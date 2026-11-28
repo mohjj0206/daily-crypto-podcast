@@ -87,6 +87,16 @@ def _safe_tags(tags):
     return kept
 
 
+def _safe_description(description):
+    """清理 YouTube 說明欄：移除禁用字元並限制 UTF-8 長度不超過 5000 bytes。"""
+    text = str(description or "").replace("<", "").replace(">", "")
+    text = re.sub(r"[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\x7F]", "", text)
+    encoded = text.encode("utf-8", errors="replace")
+    if len(encoded) > 5000:
+        text = encoded[:5000].decode("utf-8", errors="ignore").rstrip()
+    return text.strip()
+
+
 def _api_error_text(error):
     content = getattr(error, "content", b"") or b""
     if isinstance(content, bytes):
@@ -429,14 +439,18 @@ def _playlist_by_title(youtube, title):
 
 def _insert_video(youtube, path, title, description, tags, asset="影片"):
     safe_title = _safe_title(title)
+    safe_description = _safe_description(description)
     safe_tags = _safe_tags(tags)
+    original_bytes = len(str(description or "").encode("utf-8", errors="replace"))
+    if safe_description != str(description or ""):
+        print(f"[YouTube Metadata] {asset}說明欄已自動清理：原始 {original_bytes} bytes，送出 {len(safe_description.encode('utf-8'))} bytes。")
     try:
         request = youtube.videos().insert(
             part="snippet,status",
             body={
                 "snippet": {
                     "title": safe_title,
-                    "description": description,
+                    "description": safe_description,
                     "tags": safe_tags,
                     "categoryId": "27",
                 },
