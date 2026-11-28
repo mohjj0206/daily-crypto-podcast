@@ -41,6 +41,7 @@ def write_publish_bundle(
 
 
 def _write_metadata(section, title, description, mode):
+    description = _safe_description(description)
     with open("youtube_metadata.txt", mode, encoding="utf-8") as metadata_file:
         metadata_file.write(f"{section}標題：\n{title}\n\n")
         metadata_file.write(f"{section}說明欄與章節時間軸：\n{description}\n\n")
@@ -90,7 +91,7 @@ def _safe_tags(tags):
 def _safe_description(description):
     """清理 YouTube 說明欄：移除禁用字元並限制 UTF-8 長度不超過 5000 bytes。"""
     text = str(description or "").replace("<", "").replace(">", "")
-    text = re.sub(r"[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\x7F]", "", text)
+    text = re.sub(r"[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]", "", text)
     encoded = text.encode("utf-8", errors="replace")
     if len(encoded) > 5000:
         text = encoded[:5000].decode("utf-8", errors="ignore").rstrip()
