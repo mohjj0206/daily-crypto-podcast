@@ -375,6 +375,40 @@ def generate_topic_icon(topic_summary, coin_code):
             print(f"{generator_name} 生圖失敗，嘗試下一個備援：{type(exc).__name__}")
 
     try:
+        pixabay_path = media_asset_library.fetch_pixabay_image(
+            [f"{SUPPORTED_COINS[coin_code]['english']} cryptocurrency trading",
+             f"{SUPPORTED_COINS[coin_code]['english']} blockchain"],
+            orientation="horizontal",
+        )
+        if pixabay_path:
+            with Image.open(pixabay_path) as source:
+                icon = ImageOps.fit(source.convert("RGB"), (512, 512), method=Image.Resampling.LANCZOS)
+            icon.save("topic_icon.png")
+            records = media_asset_library.find_assets(
+                f"{SUPPORTED_COINS[coin_code]['english']} cryptocurrency trading",
+                media_type="image", orientation="horizontal",
+            )
+            source_record = next((item for item in records if item.get("path") == pixabay_path), {})
+            media_asset_library.register_asset_file(
+                "topic_icon.png", media_type="image", provider="Pixabay",
+                source_id=f"pixabay-topic:{source_record.get('source_id', coin_code)}:square",
+                title=f"{coin_code} Pixabay topic image",
+                creator=source_record.get("creator", ""),
+                source_url=source_record.get("source_url", ""),
+                search_query=f"{SUPPORTED_COINS[coin_code]['english']} cryptocurrency trading",
+                tags=source_record.get("tags", ""),
+                orientation="square",
+                license_name="Pixabay Content License",
+                license_url="https://pixabay.com/service/license/",
+                license_status="commercial_allowed_with_restrictions",
+                attribution_required=False, auto_reuse=True,
+            )
+            print("主題意象圖使用已記錄授權的 Pixabay 免費圖片。")
+            return icon
+    except Exception as exc:
+        print(f"Pixabay 圖片備援不可用，繼續使用幣種標誌：{type(exc).__name__}")
+
+    try:
         image_bytes = fetch_coingecko_icon(coin_code)
         with Image.open(BytesIO(image_bytes)) as source:
             icon = ImageOps.fit(source.convert("RGB"), (512, 512), method=Image.Resampling.LANCZOS)
