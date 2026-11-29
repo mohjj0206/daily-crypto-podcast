@@ -541,3 +541,10 @@
 
 - 將重複追加、重複列出相同模組的清冊改寫為按入口、data、scripts、media、tests、Workflow、使用者資料與素材分組的單一清單。
 - 明確區分來源程式、人工研究、狀態資料、備份與執行期產物，避免因「沒有程式引用」就誤刪研究資料或素材。
+
+
+## 42. 執行期快取與發布暫存檔忽略規則
+
+- 確認 `data/mvrv.py` 將資料快取寫入 `cache/mvrv_zscore_cache.json`，而 YouTube 發布 bundle 會產生根目錄 `publish_bundle.json`。
+- 將 `cache/` 與 `publish_bundle.json` 加入 `.gitignore`，避免機器本地快取與一次性發布暫存資料被誤提交。
+- 沒有忽略或刪除 `dca_portfolio.json`、`evergreen_progress.json`、`history_db/`、`knowledge_base/`、研究原稿或備份。
