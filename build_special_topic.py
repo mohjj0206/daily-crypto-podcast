@@ -13,6 +13,8 @@ from datetime import datetime, timedelta, timezone
 from io import BytesIO
 
 import feedparser
+from data.news import fetch_bytes as _fetch_bytes, fetch_json as _fetch_json
+from scripts.ai_provider import PRODUCTION_MODELS as GEMINI_MODELS, call_gemini as _call_gemini
 from data.special_topic import (
     SUPPORTED_COINS,
     calc_rsi,
@@ -46,12 +48,6 @@ OUTRO_PAUSE = 1.5
 SPECIAL_SLIDE_ANCHOR_INDEXES = {}
 SPECIAL_SLIDE_ANCHOR_TITLES = {}
 SPECIAL_SLIDE_START_TIMES = {}
-GEMINI_MODELS = [
-    "gemini-3.8-flash",
-    "gemini-3.6-flash",
-    "gemini-3.5-flash-lite",
-    "gemini-3.1-flash-lite",
-]
 FONTS = (
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
@@ -75,12 +71,12 @@ def clean_txt(value):
 
 
 def fetch_bytes(url, timeout=20):
-    request = urllib.request.Request(
+    return _fetch_bytes(
         url,
+        timeout=timeout,
         headers={"User-Agent": "Mozilla/5.0 (compatible; DeepDivePodcast/1.0)"},
+        cache_bust_param=None,
     )
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        return response.read()
 
 
 def fetch_json(url, timeout=20):
@@ -269,49 +265,13 @@ def market_report(coin_code, market):
 
 
 def call_gemini(prompt):
-    api_key = os.environ["GEMINI_API_KEY"].strip()
-    models = list(GEMINI_MODELS)
-    custom_model = os.environ.get("GEMINI_MODEL", "").strip()
-    if custom_model:
-        models = [custom_model] + [model for model in models if model != custom_model]
-    last_error = None
-    for model in models:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-        payload = json.dumps(
-            {
-                "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {"maxOutputTokens": 8192},
-            }
-        ).encode("utf-8")
-        while True:
-            request = urllib.request.Request(
-                url,
-                data=payload,
-                headers={"Content-Type": "application/json"},
-                method="POST",
-            )
-            try:
-                response = json.loads(urllib.request.urlopen(request, timeout=240).read().decode("utf-8"))
-                return response["candidates"][0]["content"]["parts"][0]["text"]
-            except urllib.error.HTTPError as exc:
-                detail = exc.read().decode("utf-8", errors="replace")
-                print(f"Gemini 模型 {model} 回應 HTTP {exc.code}：{detail[:300]}")
-                last_error = exc
-                if exc.code in (404, 429, 503):
-                    print(f"Gemini 模型 {model} 回傳 {exc.code}，立即改試下一個備援。")
-                    break
-                break
-            except (urllib.error.URLError, TimeoutError, ConnectionError, KeyError, IndexError, ValueError) as exc:
-                print(f"Gemini 模型 {model} 呼叫失敗，改試備援模型：{exc}")
-                last_error = exc
-                break
-    # Gemini 全線失敗（503/429/連線異常），自動切換 OpenRouter 免費模型第二備援
-    fallback = script_writer._call_openrouter_fallback(prompt, max_output_tokens=8192, timeout=240)
-    if fallback is not None:
-        return fallback
-    if last_error:
-        raise RuntimeError("所有 Gemini 文字模型均無法完成請求。") from None
-    raise RuntimeError("沒有可用的 Gemini 模型。")
+    """使用共用 Gemini／OpenRouter 備援策略，保留單幣專題的原呼叫介面。"""
+    return _call_gemini(
+        prompt,
+        max_output_tokens=8192,
+        timeout=240,
+        models=GEMINI_MODELS,
+    )
 
 
 def generate_illustration_prompt(topic_summary, coin_code):
@@ -1621,8 +1581,7 @@ def main():
     print("預設進入常青深度百科教學線，不跑單一幣種新聞。")
     import chart_maker
     import media_engine
-    import script_writer
-    import youtube_uploader
+        import youtube_uploader
 
     is_test = os.environ.get("TEST_MODE", "").strip().lower() == "true"
     lesson = select_evergreen_lesson()
