@@ -46,6 +46,7 @@ jobs:
             presentation.py \
             market_data.py \
             data/news.py \
+            data/indicators.py \
             chart_maker.py \
             youtube_uploader.py \
             publish_preview_to_youtube.py \
