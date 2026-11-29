@@ -51,7 +51,7 @@
 
 | 檔案 | 行數 | 建議拆分 |
 |---|---:|---|
-| `media_engine.py` | 3,442（音訊、時間軸、字幕與 TTS 抽離後） | main_renderer、shorts_renderer、avatar、tutorial_renderer |
+| `media_engine.py` | 3,441（音訊、時間軸、字幕與 TTS 抽離後） | main_renderer、shorts_renderer、avatar、tutorial_renderer |
 | `build_minimal_story.py` | 2,160 | story_source、story_script、story_visuals、story_render、story_publish |
 | `market_data.py` | 2,273 | news、quotes、technical、onchain、mvrv、dca |
 | `build_special_topic.py` | 1,775 | legacy_coin_topic 與 evergreen_tutorial pipeline |
@@ -129,7 +129,7 @@
 - `media_engine.py` 重新匯入原函式與常數，保留原呼叫介面；原本字幕函式區塊整段搬移，沒有改變演算法。
 - `tests/test_media_modules.py` 增加字幕時間格式、中文字寬、Shorts 斷句、數字標記與 reveal 時間測試。
 - `validate.yml` 將 `media/subtitles.py` 加入語法檢查，並執行 unittest；GitHub Actions run `46214865214` 成功。
-- `media_engine.py` 現在由 4,007 行降至 3,442 行，已拆出 audio、timeline、subtitles、tts 四個模組。
+- `media_engine.py` 現在由 4,007 行降至 3,441 行，已拆出 audio、timeline、subtitles、tts 四個模組。
 - 修正 `special_topic.yml`：移除廣泛的 `git checkout -- .` 與 `git clean -fd`，改為檢查是否仍有未提交的 tracked file 變更；若有則停止回寫，避免清除其他修改。保留原本只提交教學進度檔案的行為。
 
 ## 10. 第四個模組拆分：TTS 與片尾音訊
@@ -138,7 +138,7 @@
 - `media_engine.py` 保留 `synth_audio_segment()`、`create_outro_audio()`、`_split_tts_text()` 等相容介面；TTS 模組透過 callback 接收既有文字正規化、字幕顯示與發音轉換函式，避免模組循環引用。
 - 新增超長 SSML 分段測試，確認每段 UTF-8 SSML 不超過 4,500 bytes。
 - `validate.yml` 已納入 `media/tts.py` 語法檢查及上述 unittest；尚待新 Draft PR 觸發 CI，通過後才算完成驗證。
-- `media_engine.py` 現在 3,442 行，較原始 4,007 行減少 565 行。尚未呼叫 Google TTS API，也未進行 FFmpeg 片尾音訊或影片實際渲染測試。
+- `media_engine.py` 現在 3,441 行，較原始 4,007 行減少 565 行。尚未呼叫 Google TTS API，也未進行 FFmpeg 片尾音訊或影片實際渲染測試。
 
 ## 11. 建議執行階段
 
