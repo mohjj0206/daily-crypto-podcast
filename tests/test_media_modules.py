@@ -17,7 +17,7 @@ from media.thumbnails import _daily_thumb_hook, _fit_cjk_hook
 from media.tutorial_cards import tutorial_card_html
 from media.tutorial_render import record_tutorial_card
 from media.main_renderer import render_main_video
-from media.shorts_renderer import render_short_video
+from media.short_renderer import render_short_video
 from media.slide_renderer import render_animated_slide
 from media.main_renderer import render_main_video
 from media.short_renderer import render_short_video
