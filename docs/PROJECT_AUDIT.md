@@ -283,3 +283,14 @@
 - `market_data.py` 剩餘 DCA、鏈上與行情抓取功能相互依賴較多，下一步先畫出函式依賴與資料流，再以依賴注入方式拆分；禁止建立循環匯入。
 - `script_writer.py` 剩餘 Gemini／OpenRouter 呼叫、快取、編輯企劃、新聞錨點與長短稿組裝，應按職責拆分，保留舊入口與函式簽名。
 - 不以行數作為唯一拆分目標；必須先補可重現的純函式測試，再拆 API／快取等副作用功能。
+
+
+## 25. 專案瘦身與維護規範補強
+
+- 全專案 119 個 tree entries 完整盤點；12 支主要 Python、4 個 production workflows 與 README 均未引用 `dog.gif`，已從整理分支刪除，約減少 660 KB。
+- 新增 `requirements.txt` 與 `requirements-youtube.txt`，每日、Mini Story、專題與獨立發布流程改用共用依賴清單，避免多份 pip install 清單逐漸分歧。
+- `validate.yml` 現在安裝測試依賴，並將 `data/**`、`scripts/**`、`requirements*.txt` 納入 PR 觸發路徑，避免新模組單獨變更時漏掉驗證。
+- 更新 Cursor 與 Gemini 專案規範，移除自動推送 main、廣泛清除工作目錄等高風險指示；改為分支作業、測試先行、保護研究稿與禁止未授權正式上傳。
+- 重寫 README，移除已過時的固定投影片數量、固定畫面配置與錯誤的 DCA 幣別等歷史說明，改為目前入口、目錄、依賴與驗證方式。
+- `CHATGPT.TXT`、其他研究稿、DCA、history_db、教學進度、角色與音訊素材、備份均未刪除或搬移。
+- 本階段仍未執行正式製片、TTS、FFmpeg、Playwright 錄製或 YouTube 上傳；CI 尚待 GitHub 回報。
