@@ -241,3 +241,11 @@
 
 | `scripts/story_research.py` | SOURCE | Mini Story 研究稿章節辨識、實質口播覆蓋檢查與 JSON 解析。 |
 | `tests/test_story_research.py` | TEST | 研究稿章節、內容覆蓋、長度範圍與 JSON parser 離線測試。 |
+
+| `scripts/brief.py` | SOURCE | 編輯簡報 JSON 解析、新聞來源錨定、動態週條件與投影片錨點驗證。 |
+
+| `tests/test_brief_helpers.py` | TEST | 編輯簡報欄位、新聞卡、週條件與錨點順序離線測試。 |
+
+| `scripts/story_schema.py` | SOURCE | Mini Story 文字清理、KPI／圖表／逐頁內容正規化與 fallback。 |
+
+| `tests/test_story_schema.py` | TEST | Mini Story 內容清理、圖表、KPI 與保底結構離線測試。 |
