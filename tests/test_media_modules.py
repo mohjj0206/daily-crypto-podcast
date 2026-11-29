@@ -1,0 +1,78 @@
+"""共用媒體純函式模組的基本回歸測試。"""
+
+import unittest
+
+from media.audio import _ambient_pad_samples, _chime_samples
+from media.subtitles import (
+    _resolve_reveal_timestamps,
+    fmt_ass_t,
+    highlight_key_numbers,
+    short_subtitle_visual_width,
+    split_short_subtitle_text,
+)
+from media.timeline import (
+    calculate_slide_durations,
+    compute_slide_reveal_timestamps,
+    extract_dialogues_and_slide_anchors,
+)
+
+
+class AudioModuleTests(unittest.TestCase):
+    def test_builtin_audio_samples_are_generated(self):
+        ambient, ambient_rate = _ambient_pad_samples()
+        chime, chime_rate = _chime_samples()
+        self.assertTrue(ambient)
+        self.assertTrue(chime)
+        self.assertEqual(ambient_rate, 22050)
+        self.assertEqual(chime_rate, 44100)
+
+
+class SubtitleModuleTests(unittest.TestCase):
+    def test_ass_time_format(self):
+        self.assertEqual(fmt_ass_t(3661.25), "1:01:01.25")
+
+    def test_visual_width_and_short_line_splitting(self):
+        self.assertEqual(short_subtitle_visual_width("BTC"), 1.5)
+        chunks = split_short_subtitle_text("比特幣價格大幅下跌，市場情緒轉弱。")
+        self.assertTrue(chunks)
+        self.assertTrue(all(short_subtitle_visual_width(text) <= 15.5 for text, _scale in chunks))
+
+    def test_highlight_and_reveal_timestamps(self):
+        self.assertIn('<span class="hl">$60,000</span>', highlight_key_numbers("BTC 價格 $60,000"))
+        self.assertEqual(_resolve_reveal_timestamps([0.1, 0.4, 0.9], 2, 1.0), [0.1, 0.9])
+
+
+class TimelineModuleTests(unittest.TestCase):
+    def test_extract_dialogues_and_slide_anchors(self):
+        script = "男：[SLIDE_1] 比特幣市場觀察\n女：[SLIDE_2] 風險仍然存在"
+        dialogues, anchors = extract_dialogues_and_slide_anchors(script, 2)
+        self.assertEqual(len(dialogues), 2)
+        self.assertNotIn("[SLIDE_1]", dialogues[0][1])
+        self.assertEqual(anchors[1], 0.0)
+        self.assertEqual(anchors[2], 1.0)
+
+    def test_calculate_slide_durations(self):
+        durations = calculate_slide_durations(
+            {1: 0.0, 2: 10.0},
+            speech_duration=20.0,
+            video_intro_duration=0.0,
+            slide_count=2,
+            outro_pause=0.0,
+        )
+        self.assertEqual(durations, [10.0, 10.0])
+
+    def test_compute_slide_reveal_timestamps(self):
+        results = [(0, "a.mp3", "第一句", 2.0), (1, "b.mp3", "第二句", 2.0)]
+        slides = [
+            {"_body_timeline": [{"dialogue_index": 0}]},
+            {"_body_timeline": [{"dialogue_index": 1}]},
+        ]
+        reveals = compute_slide_reveal_timestamps(
+            results, {1: 0.0, 2: 1.0}, 2, visual_slides=slides
+        )
+        self.assertEqual(reveals[1], [0.0])
+        self.assertEqual(reveals[2], [0.0])
+
+
+if __name__ == "__main__":
+    unittest.main()

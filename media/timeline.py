@@ -1,0 +1,162 @@
+"""旁白對話錨點與投影片時間軸計算。"""
+
+import re
+
+
+# ── 投影片時間與對話提取 ──────────────────────────────────────────
+
+def extract_dialogues_and_slide_anchors(script, slide_count, normalize_dialogue=None):
+    dialogues = []
+    first_anchor_dialogue_indexes = {}
+    slide_anchor_pattern = re.compile(r"\[SLIDE_(\d+)\]")
+    for line in script.splitlines():
+        match = re.match(r"^(男|女)[：:]\s*(.+)", line.strip())
+        if not match:
+            continue
+        raw_dialogue_text = match.group(2).strip()
+        marker_matches = list(slide_anchor_pattern.finditer(raw_dialogue_text))
+        dialogue_text = slide_anchor_pattern.sub("", raw_dialogue_text).strip()
+        if normalize_dialogue is not None:
+            dialogue_text = normalize_dialogue(dialogue_text)
+        if not dialogue_text:
+            continue
+
+        for marker_match in marker_matches:
+            slide_number = int(marker_match.group(1))
+            if 1 <= slide_number <= slide_count:
+                first_anchor_dialogue_indexes.setdefault(
+                    slide_number, len(dialogues)
+                )
+                break
+        dialogues.append((match.group(1), dialogue_text))
+
+    ordered_anchor_points = []
+    last_dialogue_index = -1
+    for slide_number in range(1, slide_count + 1):
+        dialogue_index = first_anchor_dialogue_indexes.get(slide_number)
+        if dialogue_index is not None and dialogue_index > last_dialogue_index:
+            ordered_anchor_points.append((slide_number, float(dialogue_index)))
+            last_dialogue_index = dialogue_index
+
+    if not dialogues:
+        return dialogues, {}
+
+    anchor_points = {1: 0.0, slide_count: float(len(dialogues))}
+    anchor_points.update(ordered_anchor_points)
+    known_slides = sorted(anchor_points)
+    positions = {}
+    for slide_number in range(1, slide_count + 1):
+        if slide_number in anchor_points:
+            positions[slide_number] = anchor_points[slide_number]
+            continue
+
+        previous_slide = max(
+            known for known in known_slides if known < slide_number
+        )
+        next_slide = min(
+            known for known in known_slides if known > slide_number
+        )
+        previous_index = anchor_points[previous_slide]
+        next_index = anchor_points[next_slide]
+        fraction = (slide_number - previous_slide) / (next_slide - previous_slide)
+        positions[slide_number] = previous_index + fraction * (
+            next_index - previous_index
+        )
+
+    min_gap = len(dialogues) / (slide_count * 1000)
+    ordered_positions = [
+        min(max(positions[slide_number], 0.0), float(len(dialogues)) - min_gap)
+        for slide_number in range(1, slide_count + 1)
+    ]
+    for index in range(1, slide_count):
+        ordered_positions[index] = max(
+            ordered_positions[index], ordered_positions[index - 1] + min_gap
+        )
+    for index in range(slide_count - 2, -1, -1):
+        ordered_positions[index] = min(
+            ordered_positions[index], ordered_positions[index + 1] - min_gap
+        )
+
+    slide_anchor_positions = {
+        slide_number: ordered_positions[slide_number - 1]
+        for slide_number in range(1, slide_count + 1)
+    }
+    return dialogues, slide_anchor_positions
+
+
+def calculate_slide_durations(slide_start_times, speech_duration, video_intro_duration, slide_count, outro_pause):
+    expected_slides = set(range(1, slide_count + 1))
+    if set(slide_start_times) != expected_slides:
+        raise RuntimeError(
+            "Slide timing requires one start time for every slide; received "
+            f"{sorted(slide_start_times)}."
+        )
+
+    durations = []
+    for slide_number in range(1, slide_count + 1):
+        start_time = slide_start_times[slide_number]
+        end_time = (
+            slide_start_times[slide_number + 1]
+            if slide_number < slide_count
+            else video_intro_duration + speech_duration + outro_pause
+        )
+        duration = end_time - start_time
+        if duration <= 0:
+            raise RuntimeError(
+                f"Slide {slide_number} has invalid anchor timing: "
+                f"{start_time:.3f}s to {end_time:.3f}s."
+            )
+        durations.append(duration)
+    return durations
+
+
+def compute_slide_reveal_timestamps(results, slide_anchor_positions, slide_count, visual_slides=None):
+    """以每個簡報短句所屬的 TTS 句索引與句內位置計算揭示時間，不再跨整頁抽樣。"""
+    ordered = sorted(results, key=lambda item: item[0])
+    durations = {idx: float(dur) for idx, _fn, _line, dur in ordered}
+    starts = {}
+    cursor = 0.0
+    for idx, _fn, _line, dur in ordered:
+        starts[idx] = cursor
+        cursor += float(dur)
+
+    reveal_map = {}
+    visual_slides = visual_slides or []
+    for slide_number in range(1, slide_count + 1):
+        anchor = slide_anchor_positions.get(slide_number)
+        if anchor is None:
+            reveal_map[slide_number] = []
+            continue
+
+        anchor = max(0.0, float(anchor))
+        anchor_index = int(anchor)
+        anchor_fraction = anchor - anchor_index
+        page_start = starts.get(anchor_index, cursor)
+        if anchor_index in durations:
+            page_start += durations[anchor_index] * anchor_fraction
+
+        slide = visual_slides[slide_number - 1] if slide_number <= len(visual_slides) else {}
+        timeline = slide.get("_body_timeline") or []
+        stamps = []
+        for item in timeline:
+            try:
+                dialogue_index = int(item["dialogue_index"])
+                fragment_index = int(item.get("fragment_index", 0))
+                fragment_count = max(1, int(item.get("fragment_count", 1)))
+                duration = durations[dialogue_index]
+                dialogue_start = starts[dialogue_index]
+            except (KeyError, TypeError, ValueError):
+                continue
+            fraction = min(0.95, max(0.0, fragment_index / fragment_count))
+            absolute_time = dialogue_start + duration * fraction
+            stamps.append(max(0.0, absolute_time - page_start))
+
+        # 第一個對應口播的重點在頁面切入時即顯示，避免片頭後出現空白簡報。
+        if stamps:
+            stamps[0] = 0.0
+            stamps = [round(value, 3) for value in stamps]
+            for index in range(1, len(stamps)):
+                stamps[index] = max(stamps[index], stamps[index - 1] + 0.05)
+        reveal_map[slide_number] = stamps
+
+    return reveal_map

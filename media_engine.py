@@ -2,20 +2,47 @@ import math
 import os
 import re
 import json
-import struct
 import time
-import wave
 import base64
 import html
 import io
 import tempfile
 import subprocess
-import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 import urllib.request
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 from opencc import OpenCC
 from playwright.sync_api import sync_playwright
+
+from media.audio import (
+    _ambient_pad_samples,
+    _chime_samples,
+    _write_pcm_wav,
+    ensure_broadcast_audio,
+    mix_voice_with_bed,
+)
+
+from media.timeline import (
+    calculate_slide_durations,
+    compute_slide_reveal_timestamps,
+    extract_dialogues_and_slide_anchors as _extract_dialogues_and_slide_anchors,
+)
+
+from media.subtitles import (
+    SHORT_SUBTITLE_MAX_WIDTH,
+    SHORT_SUBTITLE_SHRINK_LIMIT,
+    SHORT_SUBTITLE_SHRINK_PERCENT,
+    SHORT_SUBTITLE_SENTENCE_END,
+    SHORT_SUBTITLE_BREAKS,
+    SHORT_SUBTITLE_CONNECTORS,
+    SHORT_SUBTITLE_EDGE_PUNCTUATION,
+    _resolve_reveal_timestamps,
+    fmt_ass_t,
+    highlight_key_numbers,
+    short_subtitle_visual_width,
+    split_short_subtitle_text,
+    wrap_by_width,
+)
 
 import presentation
 import script_writer
@@ -37,18 +64,6 @@ SHORT_VIDEO_HEIGHT = 1920
 SHORT_DESIGN_WIDTH = 720
 SHORT_DESIGN_HEIGHT = 1280
 SHORT_OUTPUT_SCALE = 1.5
-SHORT_SUBTITLE_MAX_WIDTH = 12.5
-SHORT_SUBTITLE_SHRINK_LIMIT = 15.5
-SHORT_SUBTITLE_SHRINK_PERCENT = 88
-SHORT_SUBTITLE_SENTENCE_END = re.compile(r"[。！？!?；;\n]+")
-SHORT_SUBTITLE_BREAKS = re.compile(r"[，、,]")
-SHORT_SUBTITLE_CONNECTORS = re.compile(
-    r"但是|不過|然而|因此|所以|同時|而且|此外|另外|接著|反而|因為|如果|"
-    r"雖然|並且|可是|但|而|且|或|則"
-)
-SHORT_SUBTITLE_EDGE_PUNCTUATION = re.compile(
-    r"^[，、,。！？!?；;：:]+|[，、,。！？!?；;：:]+$"
-)
 
 kw_pat = r'(\$[\d,.]+|\b\d+(?:,\d+)*(?:\.\d+)?%?\b|比特幣|以太幣|以太坊|BTC|ETH|SOL|XRP|ADA|ZEC|RSI|均線|恐慌與貪婪指數|超賣|超買|支撐|壓力|風險提醒|投資建議)'
 punct_pat = r'[，。！？、；：「」『』（）【】《》—…!?;:\(\)\[\]]+|(?<!\d)[,\.](?!\d)'
@@ -68,162 +83,15 @@ def get_system_font_path():
     return font_path
 
 
-# ── 投影片時間與對話提取 ──────────────────────────────────────────
+# ── 投影片時間與對話提取（相容介面） ──────────────────────────────
+
 
 def extract_dialogues_and_slide_anchors(script, slide_count):
-    dialogues = []
-    first_anchor_dialogue_indexes = {}
-    slide_anchor_pattern = re.compile(r"\[SLIDE_(\d+)\]")
-    for line in script.splitlines():
-        match = re.match(r"^(男|女)[：:]\s*(.+)", line.strip())
-        if not match:
-            continue
-        raw_dialogue_text = match.group(2).strip()
-        marker_matches = list(slide_anchor_pattern.finditer(raw_dialogue_text))
-        dialogue_text = slide_anchor_pattern.sub("", raw_dialogue_text).strip()
-        dialogue_text = script_writer.normalize_long_term_terms(dialogue_text)
-        if not dialogue_text:
-            continue
-
-        for marker_match in marker_matches:
-            slide_number = int(marker_match.group(1))
-            if 1 <= slide_number <= slide_count:
-                first_anchor_dialogue_indexes.setdefault(
-                    slide_number, len(dialogues)
-                )
-                break
-        dialogues.append((match.group(1), dialogue_text))
-
-    ordered_anchor_points = []
-    last_dialogue_index = -1
-    for slide_number in range(1, slide_count + 1):
-        dialogue_index = first_anchor_dialogue_indexes.get(slide_number)
-        if dialogue_index is not None and dialogue_index > last_dialogue_index:
-            ordered_anchor_points.append((slide_number, float(dialogue_index)))
-            last_dialogue_index = dialogue_index
-
-    if not dialogues:
-        return dialogues, {}
-
-    anchor_points = {1: 0.0, slide_count: float(len(dialogues))}
-    anchor_points.update(ordered_anchor_points)
-    known_slides = sorted(anchor_points)
-    positions = {}
-    for slide_number in range(1, slide_count + 1):
-        if slide_number in anchor_points:
-            positions[slide_number] = anchor_points[slide_number]
-            continue
-
-        previous_slide = max(
-            known for known in known_slides if known < slide_number
-        )
-        next_slide = min(
-            known for known in known_slides if known > slide_number
-        )
-        previous_index = anchor_points[previous_slide]
-        next_index = anchor_points[next_slide]
-        fraction = (slide_number - previous_slide) / (next_slide - previous_slide)
-        positions[slide_number] = previous_index + fraction * (
-            next_index - previous_index
-        )
-
-    min_gap = len(dialogues) / (slide_count * 1000)
-    ordered_positions = [
-        min(max(positions[slide_number], 0.0), float(len(dialogues)) - min_gap)
-        for slide_number in range(1, slide_count + 1)
-    ]
-    for index in range(1, slide_count):
-        ordered_positions[index] = max(
-            ordered_positions[index], ordered_positions[index - 1] + min_gap
-        )
-    for index in range(slide_count - 2, -1, -1):
-        ordered_positions[index] = min(
-            ordered_positions[index], ordered_positions[index + 1] - min_gap
-        )
-
-    slide_anchor_positions = {
-        slide_number: ordered_positions[slide_number - 1]
-        for slide_number in range(1, slide_count + 1)
-    }
-    return dialogues, slide_anchor_positions
-
-
-def calculate_slide_durations(slide_start_times, speech_duration, video_intro_duration, slide_count, outro_pause):
-    expected_slides = set(range(1, slide_count + 1))
-    if set(slide_start_times) != expected_slides:
-        raise RuntimeError(
-            "Slide timing requires one start time for every slide; received "
-            f"{sorted(slide_start_times)}."
-        )
-
-    durations = []
-    for slide_number in range(1, slide_count + 1):
-        start_time = slide_start_times[slide_number]
-        end_time = (
-            slide_start_times[slide_number + 1]
-            if slide_number < slide_count
-            else video_intro_duration + speech_duration + outro_pause
-        )
-        duration = end_time - start_time
-        if duration <= 0:
-            raise RuntimeError(
-                f"Slide {slide_number} has invalid anchor timing: "
-                f"{start_time:.3f}s to {end_time:.3f}s."
-            )
-        durations.append(duration)
-    return durations
-
-
-def compute_slide_reveal_timestamps(results, slide_anchor_positions, slide_count, visual_slides=None):
-    """以每個簡報短句所屬的 TTS 句索引與句內位置計算揭示時間，不再跨整頁抽樣。"""
-    ordered = sorted(results, key=lambda item: item[0])
-    durations = {idx: float(dur) for idx, _fn, _line, dur in ordered}
-    starts = {}
-    cursor = 0.0
-    for idx, _fn, _line, dur in ordered:
-        starts[idx] = cursor
-        cursor += float(dur)
-
-    reveal_map = {}
-    visual_slides = visual_slides or []
-    for slide_number in range(1, slide_count + 1):
-        anchor = slide_anchor_positions.get(slide_number)
-        if anchor is None:
-            reveal_map[slide_number] = []
-            continue
-
-        anchor = max(0.0, float(anchor))
-        anchor_index = int(anchor)
-        anchor_fraction = anchor - anchor_index
-        page_start = starts.get(anchor_index, cursor)
-        if anchor_index in durations:
-            page_start += durations[anchor_index] * anchor_fraction
-
-        slide = visual_slides[slide_number - 1] if slide_number <= len(visual_slides) else {}
-        timeline = slide.get("_body_timeline") or []
-        stamps = []
-        for item in timeline:
-            try:
-                dialogue_index = int(item["dialogue_index"])
-                fragment_index = int(item.get("fragment_index", 0))
-                fragment_count = max(1, int(item.get("fragment_count", 1)))
-                duration = durations[dialogue_index]
-                dialogue_start = starts[dialogue_index]
-            except (KeyError, TypeError, ValueError):
-                continue
-            fraction = min(0.95, max(0.0, fragment_index / fragment_count))
-            absolute_time = dialogue_start + duration * fraction
-            stamps.append(max(0.0, absolute_time - page_start))
-
-        # 第一個對應口播的重點在頁面切入時即顯示，避免片頭後出現空白簡報。
-        if stamps:
-            stamps[0] = 0.0
-            stamps = [round(value, 3) for value in stamps]
-            for index in range(1, len(stamps)):
-                stamps[index] = max(stamps[index], stamps[index - 1] + 0.05)
-        reveal_map[slide_number] = stamps
-
-    return reveal_map
+    return _extract_dialogues_and_slide_anchors(
+        script,
+        slide_count,
+        normalize_dialogue=script_writer.normalize_long_term_terms,
+    )
 
 
 # ── Google TTS 語音合成 ──────────────────────────────────────────
@@ -390,204 +258,6 @@ def create_outro_audio(outro_duration, outro_pause):
 
 
 # ── ASS 字幕格式與斷句 ──────────────────────────────────────────
-
-def fmt_ass_t(sec):
-    h, r = divmod(sec, 3600)
-    m, s = divmod(r, 60)
-    return f"{int(h)}:{int(m):02d}:{s:05.2f}"
-
-
-def short_subtitle_visual_width(text):
-    return sum(
-        1.0
-        if unicodedata.east_asian_width(char) in ("F", "W")
-        else 0.5
-        for char in text
-        if char not in "\r\n"
-    )
-
-
-def split_short_subtitle_text(text, max_width=None, shrink_limit=None):
-    width_limit = SHORT_SUBTITLE_MAX_WIDTH if max_width is None else max_width
-    shrink_at = SHORT_SUBTITLE_SHRINK_LIMIT if shrink_limit is None else shrink_limit
-    def trim_edges(value):
-        return SHORT_SUBTITLE_EDGE_PUNCTUATION.sub("", value).strip()
-
-    def split_at_midpoint(value):
-        candidates = []
-        for match in SHORT_SUBTITLE_BREAKS.finditer(value):
-            left = trim_edges(value[:match.start()])
-            right = trim_edges(value[match.end():])
-            if left and right:
-                candidates.append(
-                    (
-                        abs(
-                            short_subtitle_visual_width(left)
-                            - short_subtitle_visual_width(right)
-                        ),
-                        0,
-                        left,
-                        right,
-                    )
-                )
-
-        for match in SHORT_SUBTITLE_CONNECTORS.finditer(value):
-            for boundary in (match.start(), match.end()):
-                left = trim_edges(value[:boundary])
-                right = trim_edges(value[boundary:])
-                if left and right:
-                    candidates.append(
-                        (
-                            abs(
-                                short_subtitle_visual_width(left)
-                                - short_subtitle_visual_width(right)
-                            ),
-                            1,
-                            left,
-                            right,
-                        )
-                    )
-
-        if candidates:
-            _, _, left, right = min(candidates, key=lambda item: item[:2])
-            return left, right
-
-        number_spans = [
-            (match.start(), match.end())
-            for match in re.finditer(
-                r"\$?\d{1,3}(?:,\d{3})+(?:\.\d+)?%?|\$?\d+(?:\.\d+)?%?",
-                value,
-            )
-        ]
-        boundaries = []
-        for boundary in range(1, len(value)):
-            if any(start < boundary < end for start, end in number_spans):
-                continue
-            left = trim_edges(value[:boundary])
-            right = trim_edges(value[boundary:])
-            if left and right:
-                boundaries.append(
-                    (
-                        abs(
-                            short_subtitle_visual_width(left)
-                            - short_subtitle_visual_width(right)
-                        ),
-                        left,
-                        right,
-                    )
-                )
-        if not boundaries:
-            return value, ""
-        _, left, right = min(boundaries, key=lambda item: item[0])
-        return left, right
-
-    def split_clause(clause):
-        clause = re.sub(r"\s+", " ", trim_edges(clause))
-        width = short_subtitle_visual_width(clause)
-        if not clause:
-            return []
-        if width <= shrink_at:
-            scale = (
-                SHORT_SUBTITLE_SHRINK_PERCENT
-                if width > width_limit
-                else 100
-            )
-            return [(clause, scale)]
-
-        left, right = split_at_midpoint(clause)
-        if not right:
-            return [(clause, SHORT_SUBTITLE_SHRINK_PERCENT)]
-        return split_clause(left) + split_clause(right)
-
-    chunks = []
-    for sentence in SHORT_SUBTITLE_SENTENCE_END.split(text):
-        chunks.extend(split_clause(sentence))
-    return chunks
-
-
-def wrap_by_width(draw, text, font, max_width):
-    wrapped_lines = []
-    for paragraph in text.split("\n"):
-        line = ""
-        for ch in paragraph:
-            candidate = line + ch
-            bbox = draw.textbbox((0, 0), candidate, font=font)
-            if line and bbox[2] - bbox[0] > max_width:
-                wrapped_lines.append(line)
-                line = ch
-            else:
-                line = candidate
-        wrapped_lines.append(line)
-    return wrapped_lines
-
-
-def highlight_key_numbers(text, state=None):
-    escaped_text = html.escape(str(text))
-    highlight_state = state if state is not None else {"remaining": 3}
-    # 以完整語意片語為標示單位，避免只把「200」或「70」染黃，
-    # 卻讓「週均線」或「RSI」留在黃色區塊外面。
-    important_number_pattern = re.compile(
-        r"(?P<money>[-+]?(?:NT\$|US\$|USD\$|\$)\s?[-+]?\d+(?:,\d{3})*(?:\.\d+)?(?:\s?(?:美元|USD))?)"
-        r"|(?P<metric_group>(?:恐慌(?:與貪婪)?指數|市場情緒指數|RSI|MVRV(?:\s*Z-Score)?|Z-Score|SOPR|NUPL)\s*[:：]?\s*[+-]?\d+(?:\.\d+)?(?:\s*/\s*100)?%?)"
-        r"|(?P<technical_group>(?:[+-]?\d+(?:,\d{3})*(?:\.\d+)?\s*(?:週|日|月|年)?\s*/\s*[+-]?\d+(?:,\d{3})*(?:\.\d+)?\s*(?:週|日|月|年)?|[+-]?\d+(?:,\d{3})*(?:\.\d+)?\s*(?:週|日|月|年)?)(?:均線|線|高點|低點|支撐|壓力))"
-        r"|(?P<percent>(?:(?:上漲|下跌|漲幅|跌幅|回撤|報酬率|市占率|增幅|降幅)\s*)?[-+]?\d+(?:,\d{3})*(?:\.\d+)?\s?%)"
-        r"|(?P<unit_group>[-+]?\d+(?:,\d{3})*(?:\.\d+)?\s*(?:萬美元|億美元|美元|萬枚|億枚|枚|顆|倍|筆|家|人|次|年|月|週|日))"
-    )
-
-    def highlight(match):
-        if highlight_state.get("remaining", 0) <= 0:
-            return match.group(0)
-        # 將完整匹配片語一次包進同一個黃色標籤，不拆開名稱、數值與單位。
-        highlight_state["remaining"] -= 1
-        return f'<span class="hl">{match.group(0)}</span>'
-
-    return important_number_pattern.sub(highlight, escaped_text)
-
-
-# ── Playwright 簡報渲染 ──────────────────────────────────────────
-
-def _resolve_reveal_timestamps(reveal_timestamps, node_count, window_sec):
-    """將重點揭示點對齊整張投影片的真實口播時長，而非壓縮到短錄影窗口。"""
-    if node_count <= 0:
-        return []
-
-    window = max(0.0, float(window_sec))
-    values = []
-    if isinstance(reveal_timestamps, (list, tuple)):
-        for item in reveal_timestamps:
-            try:
-                value = float(item)
-            except (TypeError, ValueError):
-                continue
-            if value >= 0:
-                values.append(min(value, window))
-
-    # TTS 時間點包含本頁所有口播句。節點數通常少於句數，因此均勻抽樣
-    # 整段口播的時間軸，避免所有重點只在頁面前段出現、後半段長時間靜止。
-    if len(values) >= node_count:
-        if node_count == 1:
-            selected = [values[0]]
-        else:
-            selected = [
-                values[round(index * (len(values) - 1) / (node_count - 1))]
-                for index in range(node_count)
-            ]
-    else:
-        # 標記或口播句數不足時，退回整頁均勻揭示；不混接不連續的真實時間點。
-        start = min(window * 0.10, 0.5)
-        end = max(start, window * 0.88)
-        step = (end - start) / (node_count - 1) if node_count > 1 else 0.0
-        selected = [start + step * index for index in range(node_count)]
-
-    ordered = []
-    last = -1.0
-    min_gap = min(0.05, window / max(node_count * 2, 1))
-    for value in selected:
-        value = min(window, max(float(value), last + min_gap))
-        ordered.append(round(value, 3))
-        last = value
-    return ordered
-
 
 def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_timestamps=None):
     if browser is None:
@@ -2011,114 +1681,6 @@ def split_thumb_title(text, font, draw, max_width, max_lines=3):
         lines.append(current)
 
     return lines
-
-
-def _write_pcm_wav(path, samples, rate):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with wave.open(path, "w") as handle:
-        handle.setnchannels(1)
-        handle.setsampwidth(2)
-        handle.setframerate(rate)
-        frames = bytearray()
-        for sample in samples:
-            clipped = max(-1.0, min(1.0, sample))
-            frames.extend(struct.pack("<h", int(clipped * 32767)))
-        handle.writeframes(frames)
-
-
-def _ambient_pad_samples():
-    rate = 22050
-    seconds = 16
-    count = rate * seconds
-    tones = ((98.0, 0.22), (123.0, 0.14), (147.0, 0.09), (196.0, 0.04))
-    samples = []
-    for index in range(count):
-        moment = index / rate
-        tremolo = 0.84 + 0.16 * math.sin(2 * math.pi * 0.125 * moment)
-        value = 0.0
-        for frequency, gain in tones:
-            value += gain * math.sin(2 * math.pi * frequency * moment)
-        samples.append(value * tremolo * 0.5)
-    return samples, rate
-
-
-def _chime_samples():
-    rate = 44100
-    seconds = 0.35
-    count = int(rate * seconds)
-    samples = []
-    for index in range(count):
-        moment = index / rate
-        first = math.sin(2 * math.pi * 740.0 * moment) * math.exp(-11 * moment)
-        second_t = max(0.0, moment - 0.12)
-        second = math.sin(2 * math.pi * 988.0 * moment) * math.exp(-10 * second_t) * (1 if moment >= 0.12 else 0)
-        samples.append((first * 0.45 + second * 0.28) * 0.7)
-    return samples, rate
-
-
-def ensure_broadcast_audio():
-    """缺少內建音檔時用標準庫生成。自訂 mp3 優先。"""
-    folder = os.path.join("assets", "audio")
-    os.makedirs(folder, exist_ok=True)
-    bgm_path = os.path.join(folder, "bgm_ambient.wav")
-    sfx_path = os.path.join(folder, "sfx_transition.wav")
-    custom_bgm = os.path.join(folder, "custom_bgm.mp3")
-    custom_sfx = os.path.join(folder, "custom_sfx.mp3")
-    if not os.path.exists(bgm_path):
-        samples, rate = _ambient_pad_samples()
-        _write_pcm_wav(bgm_path, samples, rate)
-        print(f"已生成內建環境墊音 {bgm_path}")
-    if not os.path.exists(sfx_path):
-        samples, rate = _chime_samples()
-        _write_pcm_wav(sfx_path, samples, rate)
-        print(f"已生成內建轉場提示音 {sfx_path}")
-    return (
-        custom_bgm if os.path.exists(custom_bgm) else bgm_path,
-        custom_sfx if os.path.exists(custom_sfx) else sfx_path,
-    )
-
-
-def mix_voice_with_bed(speech_path, output_path, transition_times):
-    """人聲維持原音量，墊音約 -28dB，轉場提示音約 -18dB。"""
-    bgm_path, sfx_path = ensure_broadcast_audio()
-    stamps = []
-    for raw in transition_times or []:
-        try:
-            stamp = float(raw)
-        except (TypeError, ValueError):
-            continue
-        if stamp < 0.05 or any(abs(stamp - old) < 0.25 for old in stamps):
-            continue
-        stamps.append(stamp)
-    stamps = stamps[:24]
-    command = ["ffmpeg", "-y", "-i", speech_path, "-stream_loop", "-1", "-i", bgm_path]
-    for _stamp in stamps:
-        command.extend(["-i", sfx_path])
-    filters = [
-        "[0:a]aformat=sample_rates=44100:channel_layouts=stereo[speech]",
-        "[1:a]volume=0.0398,aformat=sample_rates=44100:channel_layouts=stereo[bgm]",
-    ]
-    labels = ["[speech]", "[bgm]"]
-    for index, stamp in enumerate(stamps):
-        delay = int(round(stamp * 1000))
-        filters.append(
-            f"[{index + 2}:a]volume=0.1259,adelay={delay}|{delay},"
-            "aformat=sample_rates=44100:channel_layouts=stereo"
-            f"[sfx{index}]"
-        )
-        labels.append(f"[sfx{index}]")
-    filters.append(
-        "".join(labels)
-        + f"amix=inputs={len(labels)}:duration=first:normalize=0:dropout_transition=0[mix]"
-    )
-    command.extend([
-        "-filter_complex", ";".join(filters),
-        "-map", "[mix]",
-        "-c:a", "libmp3lame", "-b:a", "192k",
-        output_path,
-    ])
-    subprocess.run(command, check=True)
-    print(f"已混入墊音與 {len(stamps)} 個轉場提示音：{output_path}")
 
 
 def _cjk_chars(text):

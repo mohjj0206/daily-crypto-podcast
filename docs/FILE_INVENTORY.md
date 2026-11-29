@@ -1,0 +1,171 @@
+# 檔案逐項用途盤點
+
+盤點基準：整理分支 `chore/project-cleanup-20261129`，由 main @ `85843142d85688117406f06ab9df025651bba6aa` 建立。
+狀態：本文件只分類用途與風險，不代表所有「待確認」項目已獲准刪除。
+
+## 分類代碼
+
+- **KEEP**：目前程式／Workflow／網站有引用，或是不可替代的狀態資料。
+- **KEEP-RESEARCH**：研究原稿、人工素材或歷史資料，即使程式沒有直接讀取也必須保留。
+- **KEEP-ASSET**：影片、圖片、音訊等素材，程式有使用或可能供製片使用。
+- **REFACTOR**：保留檔案，但應在架構拆分時調整位置或內容。
+- **REVIEW**：目前未找到程式引用，仍可能供人工或舊流程使用；本輪不刪除。
+- **ARCHIVE**：保留內容，後續可移到 archive/，但搬移前必須先改讀取路徑並測試。
+
+## 根目錄與文件
+
+| 路徑 | 分類 | 用途與判斷 |
+|---|---|---|
+| `README.md` | REFACTOR | 專案說明；目前與常青教學 Workflow 的實際輸入及排程有不一致，需更新。 |
+| `.gitignore` | KEEP/REFACTOR | 忽略快取、影片產物及暫存資料；後續檢查是否漏列新產物。 |
+| `CHATGPT.TXT` | KEEP-RESEARCH | Mini Story 深度研究輸入；禁止自動清空、重置或覆寫。 |
+| `CHATGPT_BTC_01` | KEEP-RESEARCH | 未找到程式直接讀取；保留為人工研究素材。 |
+| `CHATGPT_SOL.TXT` | KEEP-RESEARCH | 未找到程式直接讀取；保留為人工研究素材，內容與一份歷史備份相同但不刪除原稿。 |
+| `index.html` | KEEP | BTC DCA 網頁入口，直接讀取 `dca_portfolio.json` 與 `avatar.png`；未來可獨立網站目錄。 |
+| `dca_portfolio.json` | KEEP | DCA 帳本，網站與行情程式會讀寫，不能當成暫存檔。 |
+| `evergreen_progress.json` | KEEP | 常青教學進度，Workflow 會回寫。 |
+| `avatar.png` | KEEP-ASSET | 通用頭像及備援素材。 |
+| `info.mp3` | KEEP-ASSET | 舊專題／教學片頭音訊路徑會使用。 |
+| `info.mp4` | KEEP-ASSET | 舊專題／教學片頭影片路徑會使用。 |
+| `outro.mp3` | KEEP-ASSET | 主片與教學片片尾音樂路徑會使用。 |
+| `dog.gif` | REVIEW | 本次全數 12 支 Python、5 個 Workflow 與 README 字面搜尋未找到引用；可能是人工展示素材，暫不刪除。 |
+
+## Python 程式
+
+| 路徑 | 分類 | 用途與後續方向 |
+|---|---|---|
+| `build_and_upload.py` | KEEP/REFACTOR | 每日晨報入口；保留相容入口，未來只負責 pipeline orchestration。 |
+| `build_minimal_story.py` | KEEP/REFACTOR | Mini Story 入口；2,160 行，優先拆分內容、音訊、字幕、渲染與發布。 |
+| `build_special_topic.py` | KEEP/REFACTOR | 目前預設常青教學，另保留 MODE=coin_special 舊路徑；拆成兩個獨立 pipeline。 |
+| `market_data.py` | KEEP/REFACTOR | 2,273 行；拆分新聞、行情、技術指標、鏈上、衍生品、MVRV、DCA。 |
+| `media_engine.py` | KEEP/REFACTOR | 3,569 行；音訊、時間軸、字幕已抽至 `media/audio.py`、`media/timeline.py`、`media/subtitles.py`，其餘仍需拆分主片、Shorts、頭像、教學渲染。 |
+| `script_writer.py` | KEEP/REFACTOR | 1,731 行；拆分每日稿、教學稿、Metadata、驗證與文字處理。 |
+| `presentation.py` | KEEP/REFACTOR | 共用版型、文字格式、旁白對應與 B-roll 查詢；先保留穩定介面。 |
+| `broll_engine.py` | KEEP | Pixabay 查詢、語意篩選、下載、快取與素材清單。 |
+| `chart_maker.py` | KEEP | 技術圖、DCA 圖與教學圖。 |
+| `daily_learner.py` | KEEP | 標題去重、學習資料、內容品質稽核與每日歷史紀錄。 |
+| `youtube_uploader.py` | KEEP | YouTube API、Metadata、上傳與播放清單。 |
+| `publish_preview_to_youtube.py` | KEEP | 獨立的預覽成片上傳入口；已納入 validate.yml 的 py_compile 清單。 |
+
+## 測試
+
+| 路徑 | 分類 | 用途與判斷 |
+|---|---|---|
+| `tests/test_media_modules.py` | KEEP | 使用 unittest 驗證音訊 sample、對話錨點、投影片時長、reveal 時間、Shorts 斷句與字幕標記。 |
+
+## GitHub Actions
+
+| 路徑 | 分類 | 用途與後續方向 |
+|---|---|---|
+| `.github/workflows/render.yml` | KEEP/REFACTOR | 每日排程與手動晨報；目前同時包含產片、預覽 Release、歷史資料與 DCA 回寫。 |
+| `.github/workflows/minimal_story.yml` | KEEP/REFACTOR | 手動 Mini Story；與其他製片流程重複安裝依賴。 |
+| `.github/workflows/special_topic.yml` | KEEP/REFACTOR | 每週常青教學；含舊單幣模式；整理分支已移除 `git checkout -- .` 與 `git clean -fd`，改成檢查追蹤檔案變更後才回寫。 |
+| `.github/workflows/publish_youtube.yml` | KEEP | 僅手動發布已存在的預覽 Release；不應與產片流程混為一談。 |
+| `.github/workflows/validate.yml` | KEEP/REFACTOR | Python 語法檢查；已納入預覽上傳入口與 media 子模組，並執行 unittest。 |
+
+## IDE 與 AI 助手設定
+
+| 路徑 | 分類 | 用途與後續方向 |
+|---|---|---|
+| `.cursor/prompt.txt` | REVIEW | 2026-11-26 的舊任務提示，內容包含特定舊任務與不再適用的規則；先歸檔或改成目前專案規範。 |
+| `.cursor/output.txt` | ARCHIVE | 舊任務執行紀錄，不是程式 runtime 必需；保留歷史，後續可移到 docs/archive。 |
+| `.cursor/rules/workflow.mdc` | REFACTOR | IDE 工作規則含自動 push、checkout 與 clean 等高風險指令；應改為分支、審核與明確授權規範。 |
+| `.gemini/styleguide.md` | REFACTOR | 規則要求每次直接 push，與本專案應先驗證、避免觸發上傳的流程不一致。 |
+
+## media/（新增共用媒體模組）
+
+| 路徑 | 分類 | 用途與判斷 |
+|---|---|---|
+| `media/__init__.py` | KEEP | 共用媒體處理 package 標記。 |
+| `media/audio.py` | KEEP | 從 media_engine 抽出的背景音生成、轉場音效生成與旁白混音；保持標準庫依賴。 |
+| `media/timeline.py` | KEEP | 對話解析、投影片錨點、頁面時長與 reveal 時間計算；以 callback 保留文字正規化彈性。 |
+| `media/subtitles.py` | KEEP | ASS 時間格式、字幕視覺字寬、Shorts 斷句、換行、數字重點標示與 reveal timestamp。 |
+
+## assets/
+
+| 路徑 | 分類 | 用途與判斷 |
+|---|---|---|
+| `assets/audio/bgm_ambient.wav` | KEEP-ASSET | media_engine.ensure_broadcast_audio() 使用的內建背景音。 |
+| `assets/audio/sfx_transition.wav` | KEEP-ASSET | media_engine.ensure_broadcast_audio() 使用的轉場音效。 |
+
+## 頭像與角色素材
+
+| 路徑 | 分類 | 用途與判斷 |
+|---|---|---|
+| `cat_single.png` | KEEP-ASSET | 以太喵靜態頭像。 |
+| `dog_single.png` | KEEP-ASSET | 比特汪靜態頭像。 |
+| `dog_single.png.png` | KEEP-ASSET | 目前程式明確列為頭像備援候選，不可刪除；日後修正路徑後才重新評估。 |
+| `cat_vtober.mp4` | KEEP-ASSET | 以太喵說話動畫。 |
+| `dor_vtober.mp4` | KEEP-ASSET | 比特汪說話動畫（檔名拼法雖不一致，但程式使用此名稱）。 |
+
+## knowledge_base/
+
+| 路徑 | 分類 | 用途與判斷 |
+|---|---|---|
+| `knowledge_base/custom_sources.json` | KEEP | 額外新聞／研究來源設定。 |
+| `knowledge_base/evergreen_curriculum.json` | KEEP | 常青教學課程內容與課程順序。 |
+| `knowledge_base/host_catchphrases.json` | KEEP | 比特汪、以太喵的口頭禪與對話語氣。 |
+| `knowledge_base/recent_topics_log.json` | KEEP | 最近選題紀錄。 |
+| `knowledge_base/script_angles.json` | KEEP | 節目選題與敘事角度。 |
+| `knowledge_base/show_formats.json` | KEEP | 節目呈現格式指引。 |
+| `knowledge_base/vocab_db.json` | KEEP | 專有名詞與播報詞彙。 |
+
+## history_db/
+
+| 路徑 | 分類 | 用途與判斷 |
+|---|---|---|
+| `history_db/schema.json` | KEEP | 歷史資料結構定義。 |
+| `history_db/2026-11-25.json` | KEEP | 每日學習／節目歷史資料。 |
+| `history_db/2026-11-26.json` | KEEP | 每日學習／節目歷史資料。 |
+| `history_db/2026-11-27.json` | KEEP | 每日學習／節目歷史資料。 |
+| `history_db/2026-11-28.json` | KEEP | 每日學習／節目歷史資料。 |
+
+## 備份 backups/
+
+所有備份均保留為歷史來源，僅本次確認完全相同的 173 bytes 副本已去重。
+
+| 路徑 | 分類 | 用途與判斷 |
+|---|---|---|
+| `backups/CHATGPT.TXT.before-bitcoin-cycle-rewrite-20261129.bak` | ARCHIVE | 比特幣週期研究稿修改前備份；與 `CHATGPT_SOL.TXT` 內容相同，仍保留備份。 |
+| `backups/CHATGPT.TXT.before-btc-3m-outlook-20261128.bak` | ARCHIVE | 保留一份 173 bytes 的相同舊備份副本。 |
+| `backups/CHATGPT.TXT.before-btc-3m-outlook-40000-20261128.bak` | ARCHIVE | 研究稿歷史版本。 |
+| `backups/CHATGPT.TXT.before-btc-3m-outlook-expansion-20261128.bak` | ARCHIVE | 研究稿歷史版本。 |
+| `backups/CHATGPT.TXT.before-btc-3m-outlook-final-expansion-20261128.bak` | ARCHIVE | 研究稿歷史版本。 |
+| `backups/CHATGPT.TXT.before-btc-40000-final-20261128.bak` | ARCHIVE | 研究稿歷史版本。 |
+| `backups/broll_engine.py.before-contextual-overlays-20261129.bak` | ARCHIVE | B-roll 程式歷史版本。 |
+| `backups/broll_engine.py.before-semantic-match-20261129.bak` | ARCHIVE | B-roll 程式歷史版本。 |
+| `backups/build_minimal_story.py.before-contextual-overlays-20261129.bak` | ARCHIVE | Mini Story 程式歷史版本。 |
+| `backups/build_minimal_story.py.before-editorial-fidelity-20261128.bak` | ARCHIVE | Mini Story 程式歷史版本。 |
+| `backups/build_minimal_story.py.before-json-recovery-20261128.bak` | ARCHIVE | Mini Story 程式歷史版本。 |
+| `backups/build_minimal_story.py.before-label-free-overlay-20261129.bak` | ARCHIVE | Mini Story 程式歷史版本。 |
+| `backups/build_minimal_story.py.before-preserve-chatgpt-20261129.bak` | ARCHIVE | Mini Story 程式歷史版本；保留自動重置移除前的狀態。 |
+| `backups/build_minimal_story.py.before-section-supplement-20261128.bak` | ARCHIVE | Mini Story 程式歷史版本。 |
+| `backups/chatgpt/CHATGPT.TXT.20261129T070827919908.bak` | ARCHIVE | 研究原稿備份，必須保留。 |
+| `backups/media_engine.py.before-contextual-overlays-20261129.bak` | ARCHIVE | 影片引擎歷史版本。 |
+| `backups/media_engine.py.before-floating-overlay-20261129.bak` | ARCHIVE | 影片引擎歷史版本。 |
+| `backups/minimal_story.yml.before-preserve-chatgpt-20261129.bak` | ARCHIVE | Workflow 歷史版本。 |
+| `backups/presentation.py.before-context-broll-20261129.bak` | ARCHIVE | Presentation 歷史版本。 |
+| `backups/presentation.py.before-contextual-overlays-20261129.bak` | ARCHIVE | Presentation 歷史版本。 |
+
+## 執行產物與執行期資料
+
+以下檔案名稱在程式或 Workflow 中作為輸出／快取使用，部分被 .gitignore 忽略，因此未出現在 Git tree。它們不應在整理時被誤認為可刪除的程式垃圾：
+
+- `cache_last_script.json`、`cache_last_tutorial_script.json`、`learning_insights.json`：腳本快取與學習狀態。
+- `publish_bundle.json`、`youtube_metadata.txt`、`transcript.txt`：YouTube 發布資料與逐字稿。
+- `daily_main.mp4`、`daily_short.mp4`、`story_main.mp4`、`tutorial_main.mp4` 等：製片輸出。
+- `assets/broll_cache/`：Pixabay B-roll 快取。
+- `mvrv_zscore_cache.json`：MVRV 快取。
+
+## 本次處理結果
+
+已將原 `media_engine.py` 的音訊生成／混音抽至 `media/audio.py`、對話錨點與投影片時間抽至 `media/timeline.py`、字幕與 reveal 處理抽至 `media/subtitles.py`；原模組保留相容匯入。新增 `tests/test_media_modules.py`，CI 語法、模組 smoke test 與 unittest 均成功。另已修正 `special_topic.yml` 的廣泛清理指令，詳見 `PROJECT_AUDIT.md`。
+
+
+
+已移除：
+- `moneyPrinterTurbo`（只有一個換行字元，無引用）。
+- `backups/CHATGPT.TXT.before-video-pipeline-optimization-20261128.bak`（與保留副本完全相同）。
+- `backups/chatgpt/CHATGPT.TXT.46197924921.1.bak`（與保留副本完全相同）。
+
+未移動或刪除任何研究原稿、程式入口、Workflow、JSON 狀態資料、頭像、動畫、音樂、音效或其他備份。
