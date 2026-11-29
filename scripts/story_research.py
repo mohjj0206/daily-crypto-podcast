@@ -4,6 +4,19 @@ import json
 import re
 
 
+def _is_editorial_section(title):
+    """排除研究稿中的製作備註與參考資料，不把它們當成必須逐字口播的主章節。"""
+    title = str(title or "").strip()
+    non_narrative = (
+        "本集口播的故事線",
+        "編輯提醒",
+        "資料口徑與截至研究日",
+        "參考資料與原始來源",
+        "觀眾最常問的十個問題",
+    )
+    return any(marker in title for marker in non_narrative)
+
+
 def _extract_source_sections(material):
     """擷取研究稿的主要章節，優先辨識 Markdown H1 篇章，兼容舊式中文編號。
 
@@ -39,6 +52,7 @@ def _extract_source_sections(material):
             and len(legacy.group(1)) <= 60
             and not re.search(r"[。；;]", legacy.group(1))
             and legacy.group(1).strip() not in sections
+            and not _is_editorial_section(legacy.group(1).strip())
         ):
             sections.append(legacy.group(1).strip())
 
