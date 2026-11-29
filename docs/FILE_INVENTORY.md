@@ -208,3 +208,6 @@
 |---|---|---|
 | `requirements.txt` | KEEP | 每日、Mini Story 與專題製片共用 Python 套件。 |
 | `requirements-youtube.txt` | KEEP | 獨立 YouTube 發布所需的精簡套件。 |
+
+
+| `data/dca.py` | SOURCE | DCA 排程、帳本更新、歷史匯率換算與美元績效視圖；行情 API 以依賴注入方式提供。 |
