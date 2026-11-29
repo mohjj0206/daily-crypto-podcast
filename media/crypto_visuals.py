@@ -14,6 +14,7 @@ import urllib.request
 from PIL import Image, ImageDraw, ImageFont
 
 from data.special_topic import SUPPORTED_COINS
+import media_asset_library
 
 
 def _coin_codes(text):
@@ -102,6 +103,26 @@ def build_coin_badges_html(text, fallback_text="", max_items=4):
     badges = []
     for code in codes[:max_items]:
         raw, _source = _load_icon(code)
+        coin = SUPPORTED_COINS[code]
+        generated = _source == "generated"
+        media_asset_library.register_asset_bytes(
+            raw,
+            extension=".png",
+            provider="Original generated badge" if generated else "CoinGecko",
+            source_id=f"coin-logo:{code}:{_source}",
+            title=f"{coin['name']} ({code})",
+            creator="Daily Crypto Podcast" if generated else "CoinGecko / original icon contributor",
+            source_url=f"https://www.coingecko.com/en/coins/{coin['coingecko_id']}",
+            search_query=f"{coin['english']} {code} logo icon",
+            tags=" ".join([code, coin["english"], coin["name"], "logo icon cryptocurrency"]),
+            orientation="",
+            duration_seconds=None,
+            license_name="Original generated artwork" if generated else "Third-party logo; review applicable rights",
+            license_url="" if generated else "https://www.coingecko.com/en/terms",
+            license_status="original" if generated else "review_required",
+            attribution_required=None if generated else True,
+            auto_reuse=generated,
+        )
         encoded = base64.b64encode(raw).decode("ascii")
         label = html.escape(SUPPORTED_COINS[code]["name"])
         badges.append(
