@@ -24,6 +24,13 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("rgba(76,18,36,.91)", source)
         self.assertIn("rgba(6,70,54,.90)", source)
 
+    def test_main_renderer_has_no_obsolete_interlude_state(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertNotIn("@keyframes brollInterlude", source)
+        self.assertNotIn("@keyframes slideInterlude", source)
+        self.assertNotIn(".broll-veil", source)
+        self.assertNotIn("--broll-cycle", source)
+
     def test_title_and_active_reveal_remain_visible_until_timeline_advances(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
         self.assertNotIn("@keyframes spokenTitleLife", source)
