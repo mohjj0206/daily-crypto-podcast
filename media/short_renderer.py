@@ -3,11 +3,34 @@
 import base64
 import html
 import io
+import json
 import os
 import re
 import subprocess
 import tempfile
 import time
+
+
+
+def _build_short_speaker_timeline(short_segments, short_dialogues):
+    """依 Shorts 的實際 TTS 片段長度建立雙主持人狀態時間軸。"""
+    timeline = []
+    elapsed = 0.0
+    for segment in short_segments:
+        dialogue_index = int(segment[0])
+        duration = max(0.0, float(segment[3]))
+        role = short_dialogues[dialogue_index][0]
+        speaker = "cat" if role in ("女", "F") else "dog"
+        label = "以太喵" if speaker == "cat" else "比特汪"
+        if duration > 0:
+            timeline.append({
+                "start": round(elapsed, 3),
+                "end": round(elapsed + duration, 3),
+                "speaker": speaker,
+                "label": label,
+            })
+        elapsed += duration
+    return timeline
 
 
 def render_short_video(sdata, mdata, config, *, dependencies):
@@ -176,6 +199,8 @@ def render_short_video(sdata, mdata, config, *, dependencies):
     with open("subs_short.ass", "w", encoding="utf-8") as subtitle_file:
         subtitle_file.write(short_ass_header + "\n".join(short_subtitle_events))
 
+    speaker_timeline = _build_short_speaker_timeline(short_segments, short_dialogues)
+    speaker_timeline_json = json.dumps(speaker_timeline, ensure_ascii=False)
     avatar_markup = '<div class="avatar-placeholder">喵・汪</div>'
     if os.path.exists("avatar.png"):
         with Image.open("avatar.png") as avatar:
@@ -286,6 +311,28 @@ body {{
   from {{ opacity:0; transform:scale(.75); }}
   to {{ opacity:1; transform:scale(1); }}
 }}
+/* 保留原本雙主持人合照；依實際 TTS 片段標示當下發言者。 */
+.avatar {{ transition:border-color .18s ease, box-shadow .18s ease; }}
+.speaker-cue {{
+  position:absolute; top:326px; left:0; right:0; z-index:4;
+  width:max-content; max-width:80%; margin:0 auto; padding:8px 22px;
+  border:2px solid rgba(148,163,184,.65); border-radius:999px;
+  color:#f8fafc; background:rgba(8,15,28,.82);
+  font-size:22px; font-weight:800; letter-spacing:1px;
+  text-shadow:0 2px 8px rgba(0,0,0,.85);
+}}
+.short-stage[data-speaker="cat"] .speaker-cue {{
+  color:#ddd6fe; border-color:#a78bfa; box-shadow:0 0 18px rgba(167,139,250,.28);
+}}
+.short-stage[data-speaker="dog"] .speaker-cue {{
+  color:#fde68a; border-color:#fbbf24; box-shadow:0 0 18px rgba(251,191,36,.28);
+}}
+.short-stage[data-speaker="cat"] .avatar {{
+  border-color:#a78bfa; box-shadow:0 0 38px rgba(167,139,250,.62);
+}}
+.short-stage[data-speaker="dog"] .avatar {{
+  border-color:#fbbf24; box-shadow:0 0 38px rgba(251,191,36,.62);
+}}
 .panel {{
   position:absolute; top:348px; left:34px; right:34px; bottom:260px; z-index:3;
   padding:28px 26px; border:2px solid rgba(251,191,36,.78); border-radius:24px;
@@ -363,6 +410,7 @@ body {{
 {short_broll_markup}
 <header class="brand"></header>
 {avatar_markup}
+<div class="speaker-cue" aria-live="off">以太喵 × 比特汪</div>
 <main class="panel">
   <div class="eyebrow"></div>
   <div class="symbol">{html.escape(headline_for_short)}</div>
@@ -371,6 +419,20 @@ body {{
 </main>
 </div>
 <script>
+const speakerTimeline = {speaker_timeline_json};
+const shortStage = document.querySelector(".short-stage");
+const speakerCue = document.querySelector(".speaker-cue");
+const speakerClockStart = performance.now();
+function updateSpeakerCue() {{
+  const elapsed = (performance.now() - speakerClockStart) / 1000;
+  const active = speakerTimeline.find(item => elapsed >= item.start && elapsed < item.end);
+  const speaker = active ? active.speaker : "both";
+  shortStage.dataset.speaker = speaker;
+  speakerCue.textContent = active ? active.label + " 正在說話" : "以太喵 × 比特汪";
+  requestAnimationFrame(updateSpeakerCue);
+}}
+
+requestAnimationFrame(updateSpeakerCue);
 window.fitShortLayout = () => {{
   const panel = document.querySelector(".panel");
   const points = [...document.querySelectorAll(".points li")];

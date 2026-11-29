@@ -3,7 +3,7 @@
 import inspect
 import unittest
 
-from media.short_renderer import render_short_video
+from media.short_renderer import _build_short_speaker_timeline, render_short_video
 
 
 class ShortsOverlayTimingTests(unittest.TestCase):
@@ -26,6 +26,39 @@ class ShortsOverlayTimingTests(unittest.TestCase):
         self.assertNotIn("@keyframes shortTextLife", source)
         self.assertNotIn("--broll-cycle", source)
         self.assertNotIn("broll-veil", source)
+
+
+    def test_speaker_timeline_uses_actual_tts_durations_for_both_hosts(self):
+        segments = [
+            (0, "cat.mp3", "貓主持人開場", 2.35),
+            (1, "dog.mp3", "狗主持人補充", 3.1),
+            (2, "cat2.mp3", "貓主持人結論", 1.25),
+        ]
+        dialogues = [
+            ("女", "貓主持人開場"),
+            ("男", "狗主持人補充"),
+            ("女", "貓主持人結論"),
+        ]
+
+        timeline = _build_short_speaker_timeline(segments, dialogues)
+
+        self.assertEqual(
+            timeline,
+            [
+                {"start": 0.0, "end": 2.35, "speaker": "cat", "label": "以太喵"},
+                {"start": 2.35, "end": 5.45, "speaker": "dog", "label": "比特汪"},
+                {"start": 5.45, "end": 6.7, "speaker": "cat", "label": "以太喵"},
+            ],
+        )
+
+    def test_shorts_keep_both_hosts_visible_and_show_active_speaker_cue(self):
+        source = inspect.getsource(render_short_video)
+
+        self.assertIn("以太喵 × 比特汪", source)
+        self.assertIn("正在說話", source)
+        self.assertIn("requestAnimationFrame(updateSpeakerCue)", source)
+        self.assertIn('data-speaker="cat"', source)
+        self.assertIn('data-speaker="dog"', source)
 
 
 if __name__ == "__main__":
