@@ -1098,15 +1098,20 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
 .insight:not(.active):not(.done) {{ opacity: 0 !important; visibility: hidden !important; }}
 
 /* 無固定簡報框：保留全螢幕實景，只讓正在講述的文字短暫浮現。 */
-.stage .frame {{
-  left: 6% !important; right: 6% !important; top: 15% !important; bottom: auto !important;
-  width: 88% !important; height: auto !important; max-height: 72% !important;
-  min-height: 0 !important; padding: 0 !important; overflow: visible !important;
-  border: 0 !important; border-radius: 0 !important; background: transparent !important;
-  box-shadow: none !important; backdrop-filter: none !important; display: block !important;
+.stage {{ padding:0 !important; }}
+.stage .content {{
+  position:absolute !important; left:6% !important; right:6% !important; top:15% !important;
+  width:88% !important; height:auto !important; max-height:72% !important;
+  min-height:0 !important; padding:0 !important; margin:0 !important;
+  display:flex !important; flex-direction:column !important; gap:18px !important;
+  background:transparent !important; overflow:visible !important;
 }}
-.stage .content {{ display: block !important; min-height: 0 !important; height: auto !important;
-  padding: 0 !important; margin: 0 !important; background: transparent !important; }}
+.stage .headline {{ margin:0 !important; display:block !important; }}
+.stage .metrics {{ display:flex !important; flex-wrap:wrap !important; gap:24px !important;
+  margin:0 !important; min-height:0 !important; }}
+.stage .lower {{ display:flex !important; flex-direction:column !important; gap:18px !important;
+  flex:none !important; min-height:0 !important; margin:0 !important; }}
+.stage .content {{ backdrop-filter:none !important; }}
 .stage .topline,.stage .page-footer,.stage .headline-mark,.stage .impact-tag,
 .stage .spotlight-badge,.stage .versus-badge,.stage .step-pill,.stage .chart-placeholder {{ display: none !important; }}
 .stage .big {{ display: inline-block; max-width: 100%; margin: 0 0 22px !important;
