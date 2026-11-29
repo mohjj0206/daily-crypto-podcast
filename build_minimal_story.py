@@ -1184,7 +1184,7 @@ def concat_audio(files, out_name):
     list_name = f"{out_name}.txt"
     with open(list_name, "w", encoding="utf-8") as handle:
         for fn in files:
-            handle.write(f"file '{os.path.abspath(fn)}'\\n")
+            handle.write(f"file '{os.path.abspath(fn)}'\n")
     _concat_media(list_name, out_name)
     return out_name
 def distribute_reveal(n_lines, total_dur, dialogue_segments=None):
