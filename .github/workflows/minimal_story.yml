@@ -84,8 +84,23 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg fonts-noto-cjk
 
+      - name: Restore CLIP visual model cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .cache/torch
+            .cache/huggingface
+          key: clip-vit-b32-laion-v1-${{ runner.os }}
+          restore-keys: |
+            clip-vit-b32-laion-v1-
+
       - name: Install Python dependencies and Playwright
+        env:
+          TORCH_HOME: ${{ github.workspace }}/.cache/torch
+          HF_HOME: ${{ github.workspace }}/.cache/huggingface
         run: |
+          mkdir -p "$TORCH_HOME" "$HF_HOME"
+          pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt
           playwright install chromium --with-deps
 
@@ -97,6 +112,8 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GOOGLE_TTS_KEY: ${{ secrets.GOOGLE_TTS_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          TORCH_HOME: ${{ github.workspace }}/.cache/torch
+          HF_HOME: ${{ github.workspace }}/.cache/huggingface
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
