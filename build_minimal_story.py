@@ -54,6 +54,20 @@ OUTRO_PAUSE = 1.5
 MAIN_W, MAIN_H = media_engine.MAIN_VIDEO_WIDTH, media_engine.MAIN_VIDEO_HEIGHT
 FPS = media_engine.VIDEO_FPS
 
+# 單一主題總口播字數目標（含開場；頁數不設硬性限制）。
+TARGET_MIN_CHARS = 2600
+TARGET_MAX_CHARS = 3400
+# 每頁短句上限與每行字數上限。
+MAX_LINES_PER_SLIDE = 4
+MAX_LINE_CHARS = 14
+
+# 根目錄自訂深度素材檔（CHATGPT.txt）。
+CHATGPT_FILENAMES = ("CHATGPT.txt", "CHATGPT.TXT")
+# 有效內文超過此字數才進入專屬主題製片模式。
+CHATGPT_MIN_CHARS = 100
+# 男主播唯一名稱為「比特汪」。
+_WRONG_DOG_RE = re.compile(r"位元[汪犬]")
+
 
 # ── 頭像路徑解析（含檔案存在檢查與圓形裁切備援） ──────────────
 def _clean_text(text):
