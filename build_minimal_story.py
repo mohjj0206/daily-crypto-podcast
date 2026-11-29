@@ -1057,9 +1057,6 @@ font-family:"Noto Sans CJK TC","Microsoft JhengHei",sans-serif;}}
 background:radial-gradient(120% 90% at 50% 20%,#0d1830 0%,#0a1122 45%,#05070f 100%);}}
 .stage::before{{content:'';position:absolute;inset:-12%;z-index:1;pointer-events:none;background:radial-gradient(circle at 18% 25%,rgba(56,189,248,.24),transparent 34%),radial-gradient(circle at 82% 76%,rgba(167,139,250,.2),transparent 38%);animation:ambientDrift 16s ease-in-out infinite alternate;}}
 @keyframes ambientDrift{{from{{transform:translate3d(-1%,0,0) scale(1);}}to{{transform:translate3d(1%,-1%,0) scale(1.05);}}}}
-.coin-dock{{position:absolute;top:110px;left:0;right:0;z-index:5;display:flex;justify-content:center;gap:18px;align-items:center;}}
-.coin-badge{{display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff;font-size:22px;font-weight:900;text-shadow:0 2px 10px rgba(0,0,0,.95);}}
-.coin-badge img{{width:94px;height:94px;object-fit:contain;filter:drop-shadow(0 3px 12px rgba(0,0,0,.6));}}
 .stage::before{{content:'';position:absolute;inset:-12%;z-index:1;pointer-events:none;background:radial-gradient(circle at 18% 25%,rgba(56,189,248,.24),transparent 34%),radial-gradient(circle at 82% 76%,rgba(167,139,250,.2),transparent 38%);animation:ambientDrift 16s ease-in-out infinite alternate;}}
 @keyframes ambientDrift{{from{{transform:translate3d(-1%,0,0) scale(1);}}to{{transform:translate3d(1%,-1%,0) scale(1.05);}}}}
 .coin-dock{{position:absolute;top:110px;left:0;right:0;z-index:5;display:flex;justify-content:center;gap:18px;align-items:center;}}
@@ -1077,7 +1074,6 @@ animation:none;}}
 .stage.has-broll .center{{animation:none !important;}}
 .big{{color:#fbbf24;font-size:88px;font-weight:900;line-height:1.12;margin-bottom:70px;
 text-shadow:0 6px 40px rgba(251,191,36,.45);animation:none !important;opacity:1 !important;transform:none !important;}}
-@keyframes shortTitleLife{{0%{{opacity:0;transform:translateY(16px);}}12%,72%{{opacity:1;transform:translateY(0);}}100%{{opacity:0;transform:translateY(-10px);}}}}
 .lines{{display:flex;flex-direction:column;gap:46px;align-items:center;}}
 .line{{font-size:62px;font-weight:800;color:#5b6675;opacity:0;visibility:hidden;
 transition:color .35s,opacity .35s,text-shadow .35s,transform .35s;}}
