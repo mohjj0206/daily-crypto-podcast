@@ -53,6 +53,8 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn('node.style.removeProperty("display");', source)
         self.assertIn('frame.classList.toggle("is-overlay-hidden", !hasActiveOverlay)', source)
         self.assertIn("endTimes[activeIndex]", source)
+        self.assertIn("if (!nodes.length || !times.length)", source)
+        self.assertIn("const initialIndex = times.length ? 0 : -1", source)
         self.assertNotIn('if (i < activeIndex) node.classList.add("is-dimmed");', source)
 
     def test_readability_floor_prevents_tiny_auto_shrink(self):
