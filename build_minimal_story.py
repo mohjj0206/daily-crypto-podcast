@@ -15,7 +15,6 @@ import os
 import re
 import subprocess
 import tempfile
-import unicodedata
 from datetime import datetime, timedelta, timezone
 from concurrent.futures import ThreadPoolExecutor
 
@@ -48,6 +47,12 @@ from scripts.story_research import (
 )
 
 from media.timeline import distribute_reveal_timestamps as _distribute_reveal_impl
+from media.story_subtitles import (
+    build_ass as _build_story_ass_impl,
+    clean_subtitle_text as _clean_story_subtitle_impl,
+    fmt_ass as _fmt_story_ass_impl,
+    split_ass_subtitle as _split_story_subtitle_impl,
+)
 from media.ffmpeg_utils import (
     concat_media as _concat_media,
     escape_filter_path as _escape_filter_path,
@@ -577,99 +582,30 @@ def distribute_reveal(n_lines, total_dur, dialogue_segments=None):
     """相容入口：依 TTS 句長與文字長度安排重點揭示時間。"""
     return _distribute_reveal_impl(n_lines, total_dur, dialogue_segments)
 
-# ── 底部 54pt 自動換行字幕（ASS） ────────────────────────
+# ── Mini Story ASS 字幕（保留舊入口相容介面） ────────────
 def _fmt_ass(seconds):
-    seconds = max(0.0, seconds)
-    h, r = divmod(seconds, 3600)
-    m, s = divmod(r, 60)
-    return f"{int(h)}:{int(m):02d}:{s:05.2f}"
+    return _fmt_story_ass_impl(seconds)
 
 
 def _clean_subtitle_text(text):
-    """字幕去除中英文標點；保留 1.25、27.53% 等數字格式。"""
-    source = presentation.strip_bracket_tags(
-        presentation.sanitize_text(str(text or ""))
-    )
-    source = re.sub(r"\s+", " ", source).strip()
-    cleaned = []
-    for index, char in enumerate(source):
-        if char == "." and index > 0 and index + 1 < len(source):
-            if source[index - 1].isdigit() and source[index + 1].isdigit():
-                cleaned.append(char)
-                continue
-        if char == "%" and index > 0 and source[index - 1].isdigit():
-            cleaned.append(char)
-            continue
-        if unicodedata.category(char).startswith("P"):
-            continue
-        cleaned.append(char)
-    return re.sub(r"\s+", " ", "".join(cleaned)).strip()
+    return _clean_story_subtitle_impl(text, presentation)
 
 
 def _split_ass_subtitle(text, max_width, font_size=54):
-    """依字型實際寬度切成單行片段；每個片段獨立計時，絕不使用 ASS 多行換行。"""
-    font = ImageFont.truetype(media_engine.get_system_font_path(), font_size)
-    tokens = re.findall(r"\d+(?:\.\d+)?%?|[A-Za-z]+(?:[A-Za-z0-9._-]*[A-Za-z0-9])?|.", text)
-    chunks = []
-    current = ""
-    for token in tokens:
-        candidate = current + token
-        if current and font.getlength(candidate) > max_width:
-            if current.strip():
-                chunks.append(current.strip())
-            current = token.strip()
-        else:
-            current = candidate
-    if current.strip():
-        chunks.append(current.strip())
-    return chunks
+    return _split_story_subtitle_impl(
+        text, max_width, media_engine, font_size=font_size
+    )
 
 
 def build_ass(events, out_path):
-    """逐行字幕：同一時間只顯示一行，依口播時長分配每行顯示時間。"""
-    header = (
-        "[Script Info]\nScriptType: v4.00+\n"
-        f"PlayResX: {MAIN_W}\nPlayResY: {MAIN_H}\nWrapStyle: 2\nScaledBorderAndShadow: yes\n\n"
-        "[V4+ Styles]\n"
-        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, "
-        "BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, "
-        "BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
-        "Style: Main,Noto Sans CJK TC,54,&H00FFFFFF,&H00FFFFFF,&H00202838,&H64000000,"
-        "-1,0,0,0,100,100,0,0,1,3,1,2,300,300,72,1\n\n"
-        "[Events]\n"
-        "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
+    return _build_story_ass_impl(
+        events,
+        out_path,
+        main_width=MAIN_W,
+        main_height=MAIN_H,
+        media_engine=media_engine,
+        presentation=presentation,
     )
-    font = ImageFont.truetype(media_engine.get_system_font_path(), 54)
-    lines = []
-    max_width = max(400, MAIN_W - 560)
-    for start, end, spoken in events:
-        if end <= start:
-            continue
-        clean = _clean_subtitle_text(spoken)
-        if not clean:
-            continue
-        chunks = _split_ass_subtitle(clean, max_width, font_size=54)
-        if not chunks:
-            continue
-        weights = [max(1.0, font.getlength(chunk)) for chunk in chunks]
-        total_weight = sum(weights)
-        duration = end - start
-        elapsed_weight = 0.0
-        line_start = start
-        for index, (chunk, weight) in enumerate(zip(chunks, weights)):
-            elapsed_weight += weight
-            line_end = end if index == len(chunks) - 1 else start + duration * elapsed_weight / total_weight
-            if line_end > line_start:
-                lines.append(
-                    f"Dialogue: 0,{_fmt_ass(line_start)},{_fmt_ass(line_end)},Main,,300,300,72,,{chunk}"
-                )
-            line_start = line_end
-    if not lines:
-        lines.append("Dialogue: 0,0:00:00.00,0:00:01.00,Main,,0,0,0,,")
-    with open(out_path, "w", encoding="utf-8") as handle:
-        handle.write(header + "\n".join(lines) + "\n")
-    print(f"[Minimal] 逐行字幕完成：{len(lines)} 行；每個時間區間僅一行，已移除標點。")
-    return out_path
 
 
 # ── 把開場＋各頁整理成統一頁面列表 ────────────────────────
