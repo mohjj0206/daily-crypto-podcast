@@ -59,9 +59,9 @@
 |---|---|---|
 | `.github/workflows/render.yml` | KEEP/REFACTOR | 每日排程與手動晨報；目前同時包含產片、預覽 Release、歷史資料與 DCA 回寫。 |
 | `.github/workflows/minimal_story.yml` | KEEP/REFACTOR | 手動 Mini Story；與其他製片流程重複安裝依賴。 |
-| `.github/workflows/special_topic.yml` | KEEP/REFACTOR | 每週常青教學；含舊單幣模式；`git checkout -- .` 與 `git clean -fd` 有清除其他變更的風險，必須改成只處理指定檔案。 |
+| `.github/workflows/special_topic.yml` | KEEP/REFACTOR | 每週常青教學；含舊單幣模式；整理分支已移除 `git checkout -- .` 與 `git clean -fd`，改成檢查追蹤檔案變更後才回寫。 |
 | `.github/workflows/publish_youtube.yml` | KEEP | 僅手動發布已存在的預覽 Release；不應與產片流程混為一談。 |
-| `.github/workflows/validate.yml` | KEEP/REFACTOR | Python 語法檢查；應納入全部入口程式並增加測試。 |
+| `.github/workflows/validate.yml` | KEEP/REFACTOR | Python 語法檢查；已納入預覽上傳入口與 media 子模組，並執行 unittest。 |
 
 ## IDE 與 AI 助手設定
 
@@ -80,8 +80,6 @@
 | `media/audio.py` | KEEP | 從 media_engine 抽出的背景音生成、轉場音效生成與旁白混音；保持標準庫依賴。 |
 | `media/timeline.py` | KEEP | 對話解析、投影片錨點、頁面時長與 reveal 時間計算；以 callback 保留文字正規化彈性。 |
 | `media/subtitles.py` | KEEP | ASS 時間格式、字幕視覺字寬、Shorts 斷句、換行、數字重點標示與 reveal timestamp。 |
-| `media/subtitles.py` | KEEP | ASS 時間格式、字幕視覺字寬、Shorts 斷句、換行、數字重點標示與 reveal timestamp。 |
-| `media/subtitles.py` | KEEP | ASS 時間格式、Shorts 字寬／斷句、換行、數字標記與 reveal 時間分配。 |
 
 ## assets/
 
