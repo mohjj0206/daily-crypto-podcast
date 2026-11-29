@@ -56,8 +56,14 @@ def capture_slide_video(
                     f"[Pixabay B-Roll] 第 {idx} 頁已確認影片解碼播放："
                     f"{os.path.basename(slide_data['broll_path'])}"
                 )
+            # Prepare only the first spoken point before measuring layout. Hidden future
+            # points must not force the title/body to shrink or scale the whole frame.
+            page.evaluate("() => window.prepareSlideLayout && window.prepareSlideLayout()")
             if not page.evaluate("() => window.fitSlideLayout()"):
-                print(f"Slide {idx} required final auto-fit scaling to stay inside its safe area.")
+                print(
+                    f"Slide {idx} still overflows at the readability floor; "
+                    "kept native size instead of shrinking the entire frame."
+                )
             page.evaluate("() => window.resetSlideRevealClock && window.resetSlideRevealClock()")
             page.wait_for_timeout(max(1, round(capture_preroll * 1000)))
             capture_offset = time.monotonic() - recording_started_at
