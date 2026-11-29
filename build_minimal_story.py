@@ -25,7 +25,11 @@ import script_writer
 import market_data
 import broll_engine
 import media_engine
-from media.ffmpeg_utils import escape_filter_path as _escape_filter_path, ensure_nonempty_file as _ensure_nonempty_file_impl
+from media.ffmpeg_utils import (
+    concat_media as _concat_media,
+    escape_filter_path as _escape_filter_path,
+    ensure_nonempty_file as _ensure_nonempty_file_impl,
+)
 from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 
@@ -1180,15 +1184,9 @@ def concat_audio(files, out_name):
     list_name = f"{out_name}.txt"
     with open(list_name, "w", encoding="utf-8") as handle:
         for fn in files:
-            handle.write(f"file '{os.path.abspath(fn)}'\n")
-    subprocess.run(
-        ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_name,
-         "-c", "copy", out_name],
-        check=True,
-    )
+            handle.write(f"file '{os.path.abspath(fn)}'\\n")
+    _concat_media(list_name, out_name)
     return out_name
-
-
 def distribute_reveal(n_lines, total_dur, dialogue_segments=None):
     """依實際 TTS 句長與文字長度安排重點揭示，不再把整頁秒數平均切分。
 
