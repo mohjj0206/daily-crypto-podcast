@@ -312,10 +312,6 @@ body {{
   object-fit: cover; opacity: 1; background: #050914;
   animation: none;
 }}
-@keyframes brollInterlude {{
-  0%, 68%, 94%, 100% {{ opacity: 0; }}
-  72%, 90% {{ opacity: 1; }}
-}}
 /* B-Roll stays as the continuous base; overlays never disappear into alternating full-screen slides. */
 .slide-stage.has-broll .ticker,
 .slide-stage.has-broll .frame,
@@ -325,13 +321,6 @@ body {{
 .slide-stage.has-broll .ticker {{
   background: rgba(15, 23, 42, .42);
   backdrop-filter: blur(6px);
-}}
-@keyframes slideInterlude {{
-  0%, 68%, 94%, 100% {{ opacity: 1; }}
-  72%, 90% {{ opacity: 0; }}
-}}
-.broll-veil {{
-  display: none;
 }}
 .ticker {{
   position: absolute; inset: 0 0 auto; z-index: 2; height: 84px;
@@ -1005,7 +994,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
 </style>
 </head>
 <body>
-<div class="slide-stage kinetic scene-{(idx - 1) % 4} style-{html.escape(str(slide_data.get("visual_style") or "editorial"))}{' has-broll' if broll_path and os.path.exists(broll_path) else ''}" style="--pace:{pace:.2f}s;--mvrv-pct:{mvrv_pct}%;--broll-cycle:{min(18.0, max(8.0, float(dur_sec))):.3f}s;--slide-duration:{max(0.1, float(slide_data.get("overlay_duration") or dur_sec)):.3f}s;">
+<div class="slide-stage kinetic scene-{(idx - 1) % 4} style-{html.escape(str(slide_data.get("visual_style") or "editorial"))}{' has-broll' if broll_path and os.path.exists(broll_path) else ''}" style="--pace:{pace:.2f}s;--mvrv-pct:{mvrv_pct}%;--slide-duration:{max(0.1, float(slide_data.get("overlay_duration") or dur_sec)):.3f}s;">
 {broll_markup}
 <header class="ticker" aria-label="即時行情狀態列">{ticker_markup}</header>
 <main class="{frame_class}" style="--accent:{accent}" aria-label="{label_markup}">
