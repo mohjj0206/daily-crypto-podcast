@@ -10,13 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 from opencc import OpenCC
 from playwright.sync_api import sync_playwright
 
-from media.audio import (
-    _ambient_pad_samples,
-    _chime_samples,
-    _write_pcm_wav,
-    ensure_broadcast_audio,
-    mix_voice_with_bed,
-)
+from media.audio import mix_voice_with_bed
 
 from media.timeline import (
     calculate_slide_durations,
@@ -25,7 +19,6 @@ from media.timeline import (
 )
 
 from media.tts import (
-    TTS_SSML_BYTE_LIMIT,
     _ssml_document as _tts_ssml_document,
     _split_tts_text as _tts_split_tts_text,
     synth_audio_segment as _tts_synth_audio_segment,
@@ -33,13 +26,6 @@ from media.tts import (
 )
 
 from media.subtitles import (
-    SHORT_SUBTITLE_MAX_WIDTH,
-    SHORT_SUBTITLE_SHRINK_LIMIT,
-    SHORT_SUBTITLE_SHRINK_PERCENT,
-    SHORT_SUBTITLE_SENTENCE_END,
-    SHORT_SUBTITLE_BREAKS,
-    SHORT_SUBTITLE_CONNECTORS,
-    SHORT_SUBTITLE_EDGE_PUNCTUATION,
     _resolve_reveal_timestamps,
     fmt_ass_t,
     highlight_key_numbers,
