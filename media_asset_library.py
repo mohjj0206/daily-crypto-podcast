@@ -304,6 +304,10 @@ def fetch_pixabay_image(keywords, *, orientation="", cache_dir="assets/image_cac
             continue
 
         for hit in hits:
+            query_tokens = _tokens(query)
+            hit_tokens = _tokens(hit.get("tags") or "")
+            if not query_tokens or len(query_tokens.intersection(hit_tokens)) / len(query_tokens) < 0.45:
+                continue
             image_url = hit.get("largeImageURL") or hit.get("webformatURL")
             if not image_url:
                 continue
