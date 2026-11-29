@@ -343,3 +343,12 @@
 - `script_writer.py` 從 1,619 行降至 1,435 行；新模組約 204 行。
 - 新增不連外的測試，驗證模型清單與 REUSE_SCRIPT 環境旗標；CI 加入語法編譯及 import smoke test。
 - 本階段沒有呼叫 Gemini 或 OpenRouter，也沒有消耗任何 AI API 額度。
+
+
+## 31. 腳本產生器移除失效的舊邏輯
+
+- 全專案檢查 `script_writer.py` 的函式定義與主要呼叫端後，移除 9 個沒有任何呼叫點的舊 helper，包含舊版固定投影片 slot 清單、舊新聞標記解析／排序管線、已停用的長度 gate。
+- 舊新聞排序管線只會呼叫彼此，主流程及其他模組均沒有使用；固定 slot helper 也與目前不再強制固定分鏡的製作原則衝突。
+- 一併移除只供舊新聞排序使用的 `itertools.permutations` import。
+- `script_writer.py` 從 1,435 行降至 1,241 行，減少 194 行；保留現行主腳本與教學稿生成流程、快取及 AI provider 相容入口。
+- 修改後待 CI 執行語法、匯入與單元測試；未執行任何 AI API。
