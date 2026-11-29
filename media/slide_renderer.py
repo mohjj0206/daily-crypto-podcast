@@ -1,0 +1,1135 @@
+"""動態投影片 HTML、揭示動畫與 Playwright／FFmpeg 渲染。"""
+
+import base64
+import html
+import json
+import os
+import subprocess
+import tempfile
+
+
+def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_timestamps=None, *, script_writer, presentation, main_design_width, main_design_height, main_output_scale, main_video_width, main_video_height, video_fps, video_crf, highlight_key_numbers, resolve_reveal_timestamps):
+    if browser is None:
+        raise RuntimeError("Playwright Chromium must be started before rendering slides.")
+    if dur_sec <= 0:
+        raise ValueError(f"Slide {idx} duration must be positive.")
+
+    highlights = slide_data.get("highlights", [])
+    if isinstance(highlights, str):
+        highlights = highlights.splitlines()
+    # 強制保底：任何原因導致重點為空時，從標題／內文切出至少 3 張卡，
+    # 確保畫面永不出現「只有箭頭／VS 章、卡片全隱形」的空白頁。
+    highlights = [str(item).strip() for item in (highlights or []) if str(item).strip()]
+    if not highlights:
+        fallback_title = script_writer.clean_slide_title(slide_data.get("title", "")).strip()
+        fallback_body = script_writer.clean_slide_text(slide_data.get("body", "")).strip()
+        for source in (fallback_title, fallback_body):
+            for line in str(source).splitlines():
+                line = line.strip()
+                if line and line not in highlights:
+                    highlights.append(line)
+        highlights = highlights[:3] or [fallback_title or "先看結構再談價格"]
+    reveal_count = 0
+    highlight_state = {"remaining": 3}
+    title_markup = highlight_key_numbers(
+        script_writer.clean_slide_title(slide_data.get("title", "")), highlight_state
+    )
+    chart_markup = ""
+    chart_path = slide_data.get("chart_path")
+    if chart_path:
+        with open(chart_path, "rb") as chart_file:
+            chart_data = base64.b64encode(chart_file.read()).decode("ascii")
+        chart_markup = (
+            '<div class="visual chart"><img alt="" '
+            f'src="data:image/png;base64,{chart_data}"></div>'
+        )
+    elif slide_data.get("chart_type") == "gauge":
+        raw_gauge_value = slide_data.get("gauge_value")
+        if raw_gauge_value is None:
+            chart_markup = (
+                '<div class="visual gauge">'
+                '<div class="gauge-title">市場情緒指數</div>'
+                '</div>'
+            )
+        else:
+            gauge_value = min(100, max(0, int(raw_gauge_value)))
+            chart_markup = (
+                '<div class="visual gauge">'
+                '<div class="gauge-title">市場情緒指數</div>'
+                '<div class="gauge-track">'
+                '<span class="fear"></span><span class="caution"></span>'
+                '<span class="neutral"></span><span class="greed"></span>'
+                '<span class="extreme-greed"></span></div>'
+                f'<div class="gauge-marker" style="left:{gauge_value}%"></div>'
+                f'<div class="gauge-value">{gauge_value}<small> / 100</small></div>'
+                '</div>'
+            )
+
+    raw_layout = slide_data.get("layout")
+    layout_alias = {
+        "compare": "versus_clash",
+        "chart": "chart_spotlight",
+        "hero": "impact_quote",
+        "summary": "impact_quote",
+    }
+    layout = layout_alias.get(raw_layout, raw_layout)
+    if layout not in {"impact_quote", "versus_clash", "chart_spotlight", "timeline_steps"}:
+        layout = "chart_spotlight" if chart_markup else "impact_quote"
+    if layout == "chart_spotlight" and not chart_markup:
+        layout = "impact_quote"
+    if layout == "chart_spotlight":
+        highlights = highlights[:5]
+
+    list_markup = ""
+    if layout == "chart_spotlight":
+        spotlight_items = [item for item in highlights if str(item).strip()]
+        reveal_count = len(spotlight_items)
+        list_markup = "".join(
+            f'<li class="reveal-node">{highlight_key_numbers(script_writer.clean_slide_text(item), highlight_state)}</li>'
+            for item in spotlight_items
+        )
+    slide_caption = script_writer.clean_slide_text(str(slide_data.get("caption", ""))).strip()
+    chart_caption_markup = (
+        f'<li class="chart-caption">{html.escape(slide_caption)}</li>'
+        if slide_caption and layout == "chart_spotlight"
+        else ""
+    )
+
+    if layout == "versus_clash":
+        pos_raw = slide_data.get("compare_positive") or (highlights[0] if highlights else slide_data.get("title", ""))
+        risk_raw = slide_data.get("compare_risk") or (highlights[1] if len(highlights) > 1 else "短線量能未確認前，波動與回撤風險仍在。")
+        positive_markup = highlight_key_numbers(
+            script_writer.clean_slide_text(pos_raw), highlight_state
+        )
+        risk_markup = highlight_key_numbers(
+            script_writer.clean_slide_text(risk_raw), highlight_state
+        )
+        content_markup = (
+            '<section class="content versus-clash-layout">'
+            '<article class="versus-panel bear reveal-node">'
+            '<header class="versus-badge bear-badge">空方論點 ／ 籌碼風險</header>'
+            f'<div class="versus-body"><ul><li>{risk_markup}</li></ul></div></article>'
+            '<div class="vs-emblem" aria-hidden="true"><span>VS</span></div>'
+            '<article class="versus-panel bull reveal-node">'
+            '<header class="versus-badge bull-badge">多方反擊 ／ 支撐依據</header>'
+            f'<div class="versus-body"><ul><li>{positive_markup}</li></ul></div></article>'
+            '</section>'
+        )
+        reveal_count = 2
+    elif layout == "chart_spotlight":
+        content_markup = (
+            '<section class="content chart-spotlight-layout">'
+            f'<div class="spotlight-visual">{chart_markup}</div>'
+            '<aside class="spotlight-card">'
+            '<div class="spotlight-badge"><i class="pulse-dot"></i>關鍵價位與結構結論</div>'
+            f'<ul>{list_markup}{chart_caption_markup}</ul>'
+            '</aside></section>'
+        )
+    elif layout == "timeline_steps":
+        default_step_tags = ["情境一：放量突破", "情境二：縮量回測", "情境三：跌破防守線"]
+        step_tones = ["step-bull", "step-neutral", "step-bear"]
+        cards_html = []
+        step_items = [str(item).strip() for item in highlights if str(item).strip()][:3]
+        if not step_items:
+            step_items = [str(slide_data.get("title") or "觀察關鍵價位與量能變化")]
+        for s_idx, raw_step in enumerate(step_items):
+            tag_label = default_step_tags[s_idx % len(default_step_tags)]
+            body_text = raw_step
+            for sep in ("｜", "："):
+                if sep in raw_step:
+                    parts = raw_step.split(sep, 1)
+                    if 2 <= len(parts[0].strip()) <= 16 and parts[1].strip():
+                        tag_label = parts[0].strip()
+                        body_text = parts[1].strip()
+                        break
+            tone_cls = step_tones[s_idx % len(step_tones)]
+            body_markup = highlight_key_numbers(script_writer.clean_slide_text(body_text), highlight_state)
+            if s_idx > 0:
+                cards_html.append('<div class="timeline-arrow" aria-hidden="true">➔</div>')
+            cards_html.append(
+                f'<article class="timeline-card {tone_cls} reveal-node" style="--step-idx:{s_idx}">'
+                f'<div class="step-pill">{html.escape(tag_label)}</div>'
+                f'<p class="step-text">{body_markup}</p>'
+                '</article>'
+            )
+        reveal_count = len(step_items)
+        content_markup = (
+            '<section class="content timeline-steps-layout">'
+            + "".join(cards_html)
+            + '</section>'
+        )
+    else:
+        clean_items = [str(item).strip() for item in highlights if str(item).strip()]
+        core_quote = clean_items[0] if clean_items else str(slide_data.get("title") or "")
+        sub_lines = clean_items[1:3] if len(clean_items) > 1 else []
+        quote_markup = highlight_key_numbers(script_writer.clean_slide_text(core_quote), highlight_state)
+        sub_markup = "".join(
+            f'<p class="impact-sub reveal-node">{highlight_key_numbers(script_writer.clean_slide_text(sub), highlight_state)}</p>'
+            for sub in sub_lines
+        )
+        reveal_count = 1 + len(sub_lines)
+        content_markup = (
+            '<section class="content impact-quote-layout">'
+            '<div class="impact-quote-box">'
+            '<span class="impact-tag">CORE INSIGHT // 核心洞察</span>'
+            f'<blockquote class="impact-quote-text reveal-node">{quote_markup}</blockquote>'
+            '<div class="impact-divider"></div>'
+            f'{sub_markup}'
+            '</div></section>'
+        )
+
+    frame_class = f"frame layout-{layout}" + (" compact" if slide_data.get("compact") else "")
+    label_markup = html.escape(str(slide_data.get("label", "")))
+    accent = html.escape(str(slide_data.get("accent", "#fbbf24")))
+    ticker_markup = "".join(
+        '<div class="ticker-item">'
+        f'<span class="ticker-label">{html.escape(str(item.get("label", "")))}</span>'
+        f'<strong class="{html.escape(str(item.get("tone", "neutral")))}">'
+        f'{html.escape(str(item.get("value", "")))}</strong>'
+        f'<span class="ticker-detail {html.escape(str(item.get("tone", "neutral")))}">'
+        f'{html.escape(str(item.get("detail", "")))}</span></div>'
+        for item in slide_data.get("ticker_items", [])
+    )
+    # 讓瀏覽器動畫與 TTS 使用同一段真實時間軸。
+    # 舊版只錄 6 秒再以 tpad 凍結最後一格，造成長頁面大部分時間完全靜止。
+    # 海報前導後多錄 0.25 秒緩衝，並以 clone padding 保證投影片不短於口播時間軸。
+    capture_preroll = 0.75
+    tail_record_seconds = max(0.1, float(dur_sec) - capture_preroll + 0.25)
+    pace = max(0.22, min(0.55, float(dur_sec) / 16.0))
+    if reveal_timestamps is None:
+        reveal_timestamps = slide_data.get("reveal_timestamps")
+    # 錄影最初 0.75 秒由已載入的海報畫面補上；揭示時間同步加上錄影預熱偏移，
+    # 讓輸出影片的 0 秒仍對應口播時間軸的 0 秒。
+    reveal_list = [
+        round(value + capture_preroll, 3)
+        for value in resolve_reveal_timestamps(reveal_timestamps, reveal_count, float(dur_sec))
+    ]
+    reveal_ts_json = json.dumps(reveal_list)
+
+    # B-Roll 實景動態底圖：有 broll_path 時於 slide-stage 底層循環播放，
+    # 並疊加 55% 半透明深色暗角遮罩，確保前景字卡高對比可讀。
+    broll_path = slide_data.get("broll_path")
+    broll_markup = ""
+    if broll_path and os.path.exists(broll_path):
+        try:
+            with open(broll_path, "rb") as broll_file:
+                broll_data = base64.b64encode(broll_file.read()).decode("ascii")
+            broll_markup = (
+                '<video class="broll-bg" autoplay muted playsinline preload="auto" '
+                f'src="data:video/mp4;base64,{broll_data}"></video>'
+                '<div class="broll-veil"></div>'
+            )
+        except OSError:
+            broll_markup = ""
+
+    insights = slide_data.get("insights") or {}
+    insight_labels = slide_data.get("insight_labels") or {}
+    mvrv_pct = int(insights.get("mvrv_pct") or 40)
+    mvrv_markup = ""
+    if insights.get("mvrv_available"):
+        mvrv_markup = (
+            f"<article><small>{html.escape(str(insight_labels.get('mvrv', 'MVRV Z-Score')))}</small>"
+            f"<strong>{html.escape(str(insights.get('mvrv', '')))}</strong>"
+            f"<em>{html.escape(str(insights.get('zone', '')))}</em>"
+            "<div class=\"mvrv-bar\"><i></i></div></article>"
+        )
+    insight_markup = (
+        mvrv_markup
+        + f"<article><small>{html.escape(str(insight_labels.get('level', '支撐 / 壓力')))}</small>"
+        f"<strong class=\"pulse\">{html.escape(str(insights.get('support', '—')))}</strong>"
+        f"<em>{html.escape(str(insights.get('resistance', '—')))}</em></article>"
+        f"<article><small>{html.escape(str(insight_labels.get('indicator', 'RSI / 均線')))}</small>"
+        f"<strong>{html.escape(str(insights.get('rsi', '—')))}</strong>"
+        f"<em>{html.escape(str(insights.get('sma', '')))}</em></article>"
+        f"<article><small>{html.escape(str(insight_labels.get('conclusion', '今日結論')))}</small>"
+        f"<strong>{html.escape(str(insights.get('headline', '紀律觀察')))}</strong>"
+        f"<em>{html.escape(str(insights.get('detail', '')))}</em></article>"
+    )
+    html_doc = f"""<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width={main_video_width}, initial-scale=1">
+<style>
+{presentation.dark_css(bool(broll_markup))}
+* {{ box-sizing: border-box; }}
+html, body {{ width: {main_video_width}px; height: {main_video_height}px; margin: 0; overflow: hidden; }}
+body {{
+  position: relative; width: {main_video_width}px; height: {main_video_height}px;
+  color: #f8fafc; background: #090d16;
+  font-family: 'Noto Sans CJK TC', sans-serif;
+}}
+.slide-stage {{
+  position: relative; width: {main_design_width}px; height: {main_design_height}px;
+  overflow: hidden; background: #090d16;
+  transform: scale({main_output_scale}); transform-origin: top left;
+}}
+.slide-stage::before {{
+  position: absolute; inset: -20%; content: ""; opacity: .46;
+  background:
+    radial-gradient(ellipse at 18% 22%, rgba(56,189,248,.18), transparent 34%),
+    radial-gradient(ellipse at 82% 55%, rgba(167,139,250,.15), transparent 38%),
+    linear-gradient(rgba(56,189,248,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56,189,248,.045) 1px, transparent 1px);
+  background-size: auto, auto, 48px 48px, 48px 48px;
+  animation: gridFlow 18s linear infinite;
+}}
+@keyframes gridFlow {{
+  from {{ transform: translate3d(0, 0, 0); }}
+  to {{ transform: translate3d(48px, 24px, 0); }}
+}}
+/* 四組場景光色輪替，避免每頁都是相同的深藍網格背景。 */
+.slide-stage.scene-1::before {{
+  background:
+    radial-gradient(ellipse at 12% 78%, rgba(244,63,94,.20), transparent 36%),
+    radial-gradient(ellipse at 88% 18%, rgba(245,158,11,.17), transparent 38%),
+    linear-gradient(rgba(251,191,36,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(251,191,36,.045) 1px, transparent 1px);
+  background-size: auto, auto, 54px 54px, 54px 54px;
+  animation: gridFlow 13s linear infinite;
+}}
+.slide-stage.scene-2::before {{
+  background:
+    radial-gradient(ellipse at 18% 18%, rgba(167,139,250,.22), transparent 36%),
+    radial-gradient(ellipse at 82% 78%, rgba(52,211,153,.16), transparent 40%),
+    linear-gradient(rgba(167,139,250,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(52,211,153,.045) 1px, transparent 1px);
+  background-size: auto, auto, 44px 44px, 44px 44px;
+  animation: gridFlow 21s linear infinite reverse;
+}}
+.slide-stage.scene-3::before {{
+  background:
+    radial-gradient(ellipse at 50% 8%, rgba(56,189,248,.22), transparent 38%),
+    radial-gradient(ellipse at 50% 92%, rgba(244,114,182,.14), transparent 42%),
+    linear-gradient(rgba(56,189,248,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56,189,248,.045) 1px, transparent 1px);
+  background-size: auto, auto, 62px 62px, 62px 62px;
+  animation: gridFlow 16s linear infinite;
+}}
+.broll-bg {{
+  /* Pixabay 影片全畫面作為持續播放的底片。 */
+  position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%;
+  object-fit: cover; opacity: 1; background: #050914;
+  animation: none;
+}}
+@keyframes brollInterlude {{
+  0%, 68%, 94%, 100% {{ opacity: 0; }}
+  72%, 90% {{ opacity: 1; }}
+}}
+/* B-Roll stays as the continuous base; overlays never disappear into alternating full-screen slides. */
+.slide-stage.has-broll .ticker,
+.slide-stage.has-broll .frame,
+.slide-stage.has-broll .metric-rail {{
+  animation: none !important;
+}}
+.slide-stage.has-broll .ticker {{
+  background: rgba(15, 23, 42, .42);
+  backdrop-filter: blur(6px);
+}}
+@keyframes slideInterlude {{
+  0%, 68%, 94%, 100% {{ opacity: 1; }}
+  72%, 90% {{ opacity: 0; }}
+}}
+.broll-veil {{
+  display: none;
+}}
+.ticker {{
+  position: absolute; inset: 0 0 auto; z-index: 2; height: 84px;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center; padding: 0 26px;
+  background: rgba(15, 23, 42, .92);
+  border-bottom: 1px solid rgba(251, 191, 36, .72);
+  box-shadow: 0 2px 14px rgba(251, 191, 36, .12);
+  backdrop-filter: blur(12px);
+}}
+.ticker-item {{
+  min-width: 0; display: flex; justify-content: center; align-items: baseline;
+  gap: 8px; padding: 0 10px; white-space: nowrap; overflow: hidden;
+}}
+.ticker-item + .ticker-item {{ border-left: 1px solid rgba(148, 163, 184, .22); }}
+.ticker-label {{ color: #cbd5e1; font-size: 18px; font-weight: 700; }}
+.ticker-item strong {{ color: #f8fafc; font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }}
+.ticker-item strong.positive {{ color: #4ade80; }}
+.ticker-item strong.negative {{ color: #fb7185; }}
+.ticker-item strong.neutral {{ color: #f8fafc; }}
+.ticker-detail {{ font-size: 16px; overflow: hidden; text-overflow: ellipsis; }}
+.ticker-detail.positive {{ color: #4ade80; }}
+.ticker-detail.negative {{ color: #fb7185; }}
+.ticker-detail.neutral {{ color: #cbd5e1; }}
+.sr-only {{
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}}
+.frame {{
+  position: absolute; left: 48px; right: 34%; top: 110px; bottom: 350px;
+  z-index: 3;
+  padding: 24px 36px; border: 2px solid rgba(251,191,36,.72);
+  border-radius: 18px; background: rgba(11,17,32,.9);
+  box-shadow: 0 0 36px rgba(56,189,248,.14), inset 0 0 36px rgba(251,191,36,.04);
+  display: flex; flex-direction: column; overflow: hidden;
+}}
+.frame.layout-impact_quote {{
+  border-color: rgba(245,158,11,.85);
+  background:
+    radial-gradient(circle at 50% 45%, rgba(245,158,11,.10), transparent 60%),
+    radial-gradient(circle at 80% 20%, rgba(244,63,94,.08), transparent 45%),
+    rgba(9,13,24,.94);
+  box-shadow: 0 0 46px rgba(245,158,11,.18), inset 0 0 48px rgba(244,63,94,.08);
+}}
+h1 {{
+  position: relative; flex: 0 0 auto; max-width: 100%; margin: 0 0 18px;
+  color: #fff7d6; font-size: 42px; line-height: 1.18; font-weight: 800;
+  text-shadow: 0 2px 0 #111827, 0 0 18px rgba(245, 158, 11, .45);
+  animation: titleIn .8s cubic-bezier(.2,.8,.2,1) both;
+}}
+@keyframes titleIn {{
+  from {{ opacity: 0; transform: translateX(-58px); }}
+  to {{ opacity: 1; transform: translateX(0); }}
+}}
+.content {{
+  min-height: 0; flex: 1 1 auto; display: grid;
+  grid-template-columns: minmax(0, 1fr); align-items: stretch;
+}}
+ul {{ list-style: none; margin: 0; padding: 0; min-width: 0; }}
+li {{
+  position: relative; margin: 0 0 12px; padding-left: 24px;
+  color: #e2e8f0; font-size: 24px; line-height: 1.38; overflow-wrap: anywhere;
+  animation: fadeInUp calc(var(--pace) * 1.4) ease-out both;
+}}
+li::before {{
+  position: absolute; top: .56em; left: 0; width: 9px; height: 9px;
+  border-radius: 50%; background: var(--accent); content: "";
+  box-shadow: 0 0 12px var(--accent);
+}}
+li:nth-child(1) {{ animation-delay: calc(var(--pace) * 0.35); }}
+li:nth-child(2) {{ animation-delay: calc(var(--pace) * 1.0); }}
+li:nth-child(3) {{ animation-delay: calc(var(--pace) * 1.65); }}
+li:nth-child(4) {{ animation-delay: calc(var(--pace) * 2.3); }}
+li:nth-child(5) {{ animation-delay: calc(var(--pace) * 2.95); }}
+li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
+.frame.compact h1,
+.frame.fit-compact h1,
+.frame.fit-tight h1,
+.frame.fit-min h1 {{ font-size: 38px; margin-bottom: 10px; }}
+.frame.compact li {{ margin-bottom: 6px; padding-left: 20px; font-size: 20px; line-height: 1.24; }}
+.frame.compact li::before {{ width: 7px; height: 7px; }}
+.frame.fit-compact {{ padding: 16px 24px; }}
+.frame.fit-tight {{ padding: 12px 16px; }}
+.frame.fit-tight .versus-clash-layout {{ gap: 20px; }}
+.frame.fit-tight .versus-panel {{ padding: 14px; }}
+.frame.fit-tight .timeline-steps-layout {{ gap: 14px; }}
+.frame.fit-tight .timeline-card {{ padding: 14px; }}
+.frame.fit-min {{ padding: 8px 12px; }}
+.frame.fit-min h1 {{ margin-bottom: 6px; font-size: 34px; }}
+.frame.fit-min li {{ margin-bottom: 3px; font-size: 18px; line-height: 1.15; }}
+@keyframes fadeInUp {{
+  from {{ opacity: 0; transform: translateY(24px); }}
+  to {{ opacity: 1; transform: translateY(0); }}
+}}
+.hl {{ position: relative; z-index: 0; color: #fff7cc; white-space: nowrap; animation: levelPulse calc(var(--pace) * 2) ease-in-out 2; }}
+.hl::after {{
+  position: absolute; left: 0; bottom: -.08em; z-index: -1; width: 100%; height: .34em;
+  background: linear-gradient(90deg, rgba(251,191,36,.82), rgba(251,191,36,.18));
+  content: ""; transform: scaleX(0); transform-origin: left center;
+  animation: highlightIn .65s ease-out .45s forwards;
+}}
+@keyframes highlightIn {{ to {{ transform: scaleX(1); }} }}
+
+/* ── 版型一：impact_quote（巨幅新聞頭條金句幕） ── */
+.impact-quote-layout {{
+  display: flex; align-items: center; justify-content: center;
+  padding: 10px 24px;
+}}
+.impact-quote-box {{
+  position: relative; width: 100%; max-width: 1520px;
+  padding: 34px 48px; border-radius: 20px; text-align: center;
+  border: 1px solid rgba(251, 191, 36, .42);
+  background: linear-gradient(160deg, rgba(15, 23, 42, .85), rgba(10, 15, 28, .92));
+  box-shadow: 0 0 40px rgba(251, 191, 36, .12), inset 0 0 28px rgba(244, 63, 94, .06);
+  animation: heroPop calc(var(--pace) * 1.8) cubic-bezier(.16,1,.3,1) both;
+}}
+.impact-quote-box::before, .impact-quote-box::after {{
+  content: ""; position: absolute; width: 32px; height: 32px;
+  border-color: #fbbf24; border-style: solid; opacity: .85;
+}}
+.impact-quote-box::before {{ top: -2px; left: -2px; border-width: 4px 0 0 4px; border-radius: 12px 0 0 0; }}
+.impact-quote-box::after {{ bottom: -2px; right: -2px; border-width: 0 4px 4px 0; border-radius: 0 0 12px 0; }}
+.impact-tag {{
+  display: inline-block; margin-bottom: 16px; padding: 6px 18px;
+  border-radius: 999px; font-size: 16px; font-weight: 800; letter-spacing: 2px;
+  color: #fde68a; background: rgba(245, 158, 11, .16);
+  border: 1px solid rgba(251, 191, 36, .45);
+}}
+.impact-quote-text {{
+  margin: 0; color: #ffffff; font-size: 56px; font-weight: 900; line-height: 1.26;
+  text-shadow: 0 4px 24px rgba(251, 191, 36, .35), 0 0 42px rgba(244, 63, 94, .22);
+  animation: quoteGlow 4s ease-in-out infinite;
+}}
+@keyframes quoteGlow {{
+  0%, 100% {{ text-shadow: 0 4px 20px rgba(251, 191, 36, .28), 0 0 32px rgba(244, 63, 94, .18); }}
+  50% {{ text-shadow: 0 4px 32px rgba(251, 191, 36, .52), 0 0 48px rgba(244, 63, 94, .34); }}
+}}
+.impact-divider {{
+  width: 140px; height: 4px; margin: 22px auto 18px; border-radius: 99px;
+  background: linear-gradient(90deg, #f43f5e, #fbbf24, #38bdf8);
+}}
+.impact-sub {{
+  margin: 6px auto 0; max-width: 88%; color: #cbd5e1;
+  font-size: 27px; font-weight: 600; line-height: 1.42;
+  animation: fadeInUp calc(var(--pace) * 1.6) ease-out calc(var(--pace) * 0.7) both;
+}}
+
+/* ── 版型二：versus_clash（多空硬核對決 VS 分割幕） ── */
+.versus-clash-layout {{
+  position: relative; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 34px; align-items: stretch;
+}}
+.versus-panel {{
+  min-width: 0; padding: 26px 28px; border-radius: 18px; border: 2px solid;
+  display: flex; flex-direction: column; overflow: hidden;
+}}
+.versus-panel.bear {{
+  border-color: rgba(244, 63, 94, .82);
+  background: linear-gradient(150deg, rgba(69, 10, 26, .84), rgba(15, 23, 42, .92));
+  box-shadow: 0 0 30px rgba(244, 63, 94, .18), inset 0 0 24px rgba(244, 63, 94, .08);
+  animation: compareLeft calc(var(--pace) * 1.6) cubic-bezier(.2,.8,.2,1) .15s both;
+}}
+.versus-panel.bull {{
+  border-color: rgba(52, 211, 153, .82);
+  background: linear-gradient(150deg, rgba(6, 78, 59, .76), rgba(15, 23, 42, .92));
+  box-shadow: 0 0 30px rgba(52, 211, 153, .18), inset 0 0 24px rgba(52, 211, 153, .08);
+  animation: compareRight calc(var(--pace) * 1.6) cubic-bezier(.2,.8,.2,1) .45s both;
+}}
+.versus-badge {{
+  display: inline-block; align-self: flex-start; margin-bottom: 18px; padding: 7px 18px;
+  border-radius: 999px; font-size: 21px; font-weight: 800; letter-spacing: 1px;
+}}
+.bear-badge {{ color: #fecdd3; background: rgba(244, 63, 94, .24); border: 1px solid rgba(244, 63, 94, .65); }}
+.bull-badge {{ color: #a7f3d0; background: rgba(16, 185, 129, .24); border: 1px solid rgba(52, 211, 153, .65); }}
+.versus-body {{ flex: 1 1 auto; display: flex; align-items: center; }}
+.versus-panel li {{ margin: 0; padding-left: 22px; font-size: 27px; line-height: 1.48; color: #f1f5f9; }}
+.versus-panel.bear li::before {{ background: #fb7185; box-shadow: 0 0 12px #fb7185; }}
+.versus-panel.bull li::before {{ background: #34d399; box-shadow: 0 0 12px #34d399; }}
+.vs-emblem {{
+  position: absolute; left: 50%; top: 50%; z-index: 8;
+  width: 78px; height: 78px; transform: translate(-50%, -50%);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle, #fde047, #f59e0b 65%, #ea580c);
+  color: #090d16; font-size: 32px; font-weight: 900; font-style: italic;
+  box-shadow: 0 0 28px rgba(251, 191, 36, .85), 0 0 0 8px rgba(9, 13, 22, .94);
+  animation: vsPulse 2.4s ease-in-out infinite;
+}}
+@keyframes vsPulse {{
+  0%, 100% {{ transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 24px rgba(251, 191, 36, .75), 0 0 0 8px rgba(9, 13, 22, .94); }}
+  50% {{ transform: translate(-50%, -50%) scale(1.08); box-shadow: 0 0 40px rgba(251, 191, 36, 1), 0 0 0 8px rgba(9, 13, 22, .94); }}
+}}
+@keyframes compareLeft {{ from {{ opacity: 0; transform: translateX(-36px); }} to {{ opacity: 1; transform: translateX(0); }} }}
+@keyframes compareRight {{ from {{ opacity: 0; transform: translateX(36px); }} to {{ opacity: 1; transform: translateX(0); }} }}
+
+/* ── 版型三：chart_spotlight（全屏數據圖表焦點幕 72% / 28%） ── */
+.chart-spotlight-layout {{
+  grid-template-columns: minmax(0, 72fr) minmax(0, 28fr);
+  gap: 24px; align-items: stretch;
+}}
+.spotlight-visual {{
+  min-width: 0; height: 100%; display: flex; align-items: center; justify-content: center;
+  padding: 12px; border-radius: 16px;
+  border: 1px solid rgba(56, 189, 248, .35);
+  background: rgba(8, 13, 24, .78);
+  animation: chartIn .8s cubic-bezier(.2,.8,.2,1) .25s both;
+}}
+.spotlight-visual .visual {{ max-height: 550px; height: 100%; }}
+.spotlight-visual .chart img {{ max-height: 520px; width: 100%; height: 100%; object-fit: contain; }}
+.spotlight-card {{
+  min-width: 0; padding: 20px 22px; border-radius: 16px;
+  border: 1px solid rgba(251, 191, 36, .52);
+  background: linear-gradient(170deg, rgba(15, 23, 42, .92), rgba(9, 14, 26, .95));
+  box-shadow: 0 0 26px rgba(251, 191, 36, .12);
+  display: flex; flex-direction: column; justify-content: center; gap: 14px;
+}}
+.spotlight-badge {{
+  display: inline-flex; align-items: center; gap: 8px; align-self: flex-start;
+  padding: 6px 14px; border-radius: 999px; font-size: 16px; font-weight: 800;
+  color: #fde68a; background: rgba(245, 158, 11, .18);
+  border: 1px solid rgba(251, 191, 36, .55);
+  box-shadow: 0 0 16px rgba(245, 158, 11, .28);
+}}
+.pulse-dot {{
+  width: 9px; height: 9px; border-radius: 50%; background: #fbbf24;
+  box-shadow: 0 0 10px #fbbf24; animation: dotPulse 1.5s ease-in-out infinite;
+}}
+@keyframes dotPulse {{
+  0%, 100% {{ opacity: 1; transform: scale(1); }}
+  50% {{ opacity: .45; transform: scale(1.35); }}
+}}
+.spotlight-card ul {{ display: grid; grid-template-columns: 1fr; gap: 10px; }}
+.spotlight-card li {{ margin: 0; padding-left: 18px; font-size: 21px; line-height: 1.4; }}
+.spotlight-card li::before {{ top: .52em; width: 7px; height: 7px; }}
+.spotlight-card li.chart-caption {{
+  margin-top: 4px; padding: 10px 12px; border: 1px solid rgba(251,191,36,.42);
+  border-radius: 10px; color: #fde68a; background: rgba(120,83,9,.18);
+  font-size: 16px; line-height: 1.35;
+}}
+.spotlight-card li.chart-caption::before {{ display: none; }}
+
+/* ── 版型四：timeline_steps（因果推演／24小時驗證劇本幕） ── */
+.timeline-steps-layout {{
+  display: flex; align-items: stretch; justify-content: space-between; gap: 16px;
+  padding: 10px 4px;
+}}
+.timeline-card {{
+  flex: 1 1 0; min-width: 0; padding: 24px 22px; border-radius: 18px;
+  border: 2px solid; background: rgba(11, 18, 34, .88);
+  display: flex; flex-direction: column; gap: 16px;
+  animation: heroPop calc(var(--pace) * 1.5) cubic-bezier(.16,1,.3,1) both;
+  animation-delay: calc(var(--step-idx) * var(--pace) * 0.9);
+}}
+.timeline-card.step-bull {{ border-color: rgba(52, 211, 153, .75); box-shadow: 0 0 24px rgba(52, 211, 153, .14); }}
+.timeline-card.step-neutral {{ border-color: rgba(251, 191, 36, .75); box-shadow: 0 0 24px rgba(251, 191, 36, .14); }}
+.timeline-card.step-bear {{ border-color: rgba(244, 63, 94, .75); box-shadow: 0 0 24px rgba(244, 63, 94, .14); }}
+.step-pill {{
+  display: inline-block; align-self: flex-start; padding: 7px 16px;
+  border-radius: 999px; font-size: 19px; font-weight: 800;
+}}
+.step-bull .step-pill {{ color: #a7f3d0; background: rgba(16, 185, 129, .24); border: 1px solid rgba(52, 211, 153, .65); }}
+.step-neutral .step-pill {{ color: #fde68a; background: rgba(245, 158, 11, .24); border: 1px solid rgba(251, 191, 36, .65); }}
+.step-bear .step-pill {{ color: #fecdd3; background: rgba(244, 63, 94, .24); border: 1px solid rgba(244, 63, 94, .65); }}
+.step-text {{
+  margin: 0; color: #f1f5f9; font-size: 24px; font-weight: 600; line-height: 1.48;
+  overflow-wrap: anywhere;
+}}
+.timeline-arrow {{
+  flex: 0 0 auto; align-self: center; font-size: 32px; font-weight: 900;
+  color: #fbbf24; text-shadow: 0 0 14px rgba(251, 191, 36, .65);
+  animation: fadeInUp calc(var(--pace) * 1.2) ease both;
+}}
+
+.visual {{
+  position: relative; width: 100%; min-width: 0; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  animation: chartIn .9s cubic-bezier(.2,.8,.2,1) .45s both, breathe 5s ease-in-out 1.4s infinite;
+}}
+.chart img {{
+  display: block; width: 100%; height: 100%; object-fit: contain;
+  animation: revealRight calc(var(--pace) * 5) ease-out both;
+}}
+@keyframes revealRight {{
+  from {{ clip-path: inset(0 100% 0 0); }}
+  to {{ clip-path: inset(0 0 0 0); }}
+}}
+.metric-rail {{
+  position: absolute; left: 290px; right: 290px; bottom: 225px; z-index: 6;
+  overflow: visible;
+}}
+.disclaimer-line {{
+  margin: 0 0 4px; text-align: center; color: #94a3b8;
+  font-size: 13px; line-height: 1.2; font-weight: 600;
+}}
+.insight-dock {{
+  display: grid; grid-template-columns: 1.15fr 1fr 1.15fr 1.2fr; gap: 12px;
+}}
+.insight-dock article {{
+  border: 1px solid rgba(245, 158, 11, .45); border-radius: 12px; padding: 8px 12px;
+  background: rgba(8, 12, 22, .78); animation: fadeInUp calc(var(--pace) * 2) ease both;
+}}
+.insight-dock article:nth-child(2) {{ animation-delay: calc(var(--pace)); }}
+.insight-dock article:nth-child(3) {{ animation-delay: calc(var(--pace) * 2); }}
+.insight-dock article:nth-child(4) {{ animation-delay: calc(var(--pace) * 3); }}
+.insight-dock small {{ display: block; color: #94a3b8; font-size: 12px; margin-bottom: 2px; }}
+.insight-dock strong {{ display: block; color: #f59e0b; font-size: 21px; line-height: 1.2; }}
+.insight-dock strong.pulse {{ animation: levelPulse 1.6s ease-in-out infinite; }}
+.insight-dock em {{ display: block; margin-top: 2px; color: #e2e8f0; font-style: normal; font-size: 13px; }}
+.mvrv-bar {{ height: 12px; margin-top: 8px; border-radius: 99px; background: #1e293b; overflow: hidden; }}
+.mvrv-bar i {{
+  display: block; height: 100%; width: 0;
+  background: linear-gradient(90deg, #34d399, #f59e0b, #f87171);
+  animation: barGrow 1.5s ease forwards;
+}}
+@keyframes barGrow {{ to {{ width: var(--mvrv-pct); }} }}
+@keyframes levelPulse {{
+  50% {{ text-shadow: 0 0 14px rgba(245, 158, 11, .95); }}
+}}
+@keyframes chartIn {{
+  from {{ opacity: 0; transform: scale(.88); }}
+  to {{ opacity: 1; transform: scale(1); }}
+}}
+@keyframes breathe {{ 0%, 100% {{ filter: drop-shadow(0 0 8px rgba(56,189,248,.16)); }} 50% {{ filter: drop-shadow(0 0 18px rgba(56,189,248,.34)); }} }}
+.gauge {{ flex-direction: column; gap: 22px; }}
+.gauge-title {{ color: #cbd5e1; font-size: 30px; font-weight: 700; }}
+.gauge-track {{ width: 90%; height: 28px; display: flex; overflow: hidden; border-radius: 16px; }}
+.gauge-track span {{ flex: 1; }}
+.fear {{ background: #ef4444; }} .caution {{ background: #f97316; }}
+.neutral {{ background: #eab308; }} .greed {{ background: #84cc16; }}
+.extreme-greed {{ background: #22c55e; }}
+.gauge-marker {{ position: absolute; top: 43%; width: 5px; height: 42px; background: white; box-shadow: 0 0 12px white; }}
+.gauge-value {{ color: #fbbf24; font-size: 64px; font-weight: 800; }}
+.gauge-value small {{ color: #94a3b8; font-size: 24px; font-weight: 700; }}
+@keyframes heroPop {{ from {{ opacity: 0; transform: scale(.88) translateY(18px); }} to {{ opacity: 1; transform: scale(1) translateY(0); }} }}
+
+/* ── Progressive Kinetic Focus：卡片保留各版型自己的進場動畫，
+   語音講到哪張就加上金色發光邊框高亮，絕不隱形。 ── */
+.reveal-node {{
+  opacity: 1 !important; visibility: visible !important;
+  transform: translateY(0) scale(1);
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease, border-color 0.35s ease,
+    background 0.35s ease, filter 0.35s ease, color 0.35s ease;
+}}
+.reveal-node.is-hidden {{ opacity: 0.05 !important; visibility: visible !important; transform: translateY(0) scale(1); }}
+.reveal-node.is-active {{
+  opacity: 1 !important; visibility: visible !important; transform: translateY(0) scale(1.02);
+  border-color: rgba(251, 191, 36, .9) !important;
+  box-shadow: 0 0 24px rgba(251, 191, 36, .35), 0 0 0 1px rgba(251, 191, 36, .55) inset;
+  animation: activeNodePulse 2.8s ease-in-out infinite !important;
+}}
+@keyframes activeNodePulse {{
+  0%, 100% {{ filter: drop-shadow(0 0 0 rgba(251,191,36,0)); }}
+  50% {{ filter: drop-shadow(0 0 10px rgba(251,191,36,.34)); }}
+}}
+.timeline-card.is-active {{
+  animation: timelineFocus 2.8s ease-in-out infinite !important;
+}}
+@keyframes timelineFocus {{
+  0%, 100% {{ box-shadow: 0 0 18px rgba(251,191,36,.12); }}
+  50% {{ box-shadow: 0 0 34px rgba(251,191,36,.36); }}
+}}
+.reveal-node.is-active,
+.reveal-node.is-active .step-text,
+.reveal-node.is-active li,
+.reveal-node.is-active strong {{ color: #FBBF24 !important; }}
+.reveal-node.is-dimmed {{
+  opacity: 0.55 !important; visibility: visible !important; transform: translateY(0) scale(1);
+  border-color: rgba(148, 163, 184, .32) !important;
+  box-shadow: none !important; filter: saturate(0.85);
+}}
+/* ── Episode-level visual systems: distinct composition per show format ── */
+.slide-stage.style-debate .ticker {{ background: linear-gradient(90deg, rgba(127,29,29,.96), rgba(15,23,42,.96) 48%, rgba(8,47,73,.96)); border-bottom: 3px solid #fb7185; }}
+.slide-stage.style-debate .frame {{ left: 70px; right: 70px; top: 118px; bottom: 330px; border: 3px solid rgba(251,113,133,.72); border-radius: 8px; background: linear-gradient(135deg, rgba(39,12,25,.94), rgba(8,24,42,.94)); }}
+.slide-stage.style-debate .versus-clash-layout {{ gap: 30px; }}
+.slide-stage.style-debate .versus-panel {{ border-radius: 8px; }}
+
+.slide-stage.style-archive::before {{ background: radial-gradient(ellipse at 15% 20%, rgba(180,133,75,.24), transparent 38%), radial-gradient(ellipse at 85% 82%, rgba(120,82,45,.18), transparent 40%), linear-gradient(rgba(180,133,75,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(180,133,75,.055) 1px, transparent 1px); background-size: auto, auto, 58px 58px, 58px 58px; }}
+.slide-stage.style-archive .ticker {{ height: 68px; background: rgba(38,29,21,.96); border-bottom: 2px solid #c49a62; }}
+.slide-stage.style-archive .frame {{ left: 105px; right: 105px; top: 95px; bottom: 325px; border: 1px solid rgba(196,154,98,.8); border-radius: 3px; background: rgba(25,22,19,.94); box-shadow: 12px 12px 0 rgba(90,65,39,.22); }}
+.slide-stage.style-archive h1 {{ color: #f4dfb8; font-family: Georgia, "Noto Sans CJK TC", serif; }}
+.slide-stage.style-archive .insight-dock article {{ border-color: rgba(196,154,98,.55); border-radius: 3px; background: rgba(38,29,21,.9); }}
+
+.slide-stage.style-editorial .ticker {{ height: 70px; background: rgba(8,19,35,.97); border-bottom: 4px solid #38bdf8; }}
+.slide-stage.style-editorial .frame {{ left: 92px; right: 92px; top: 108px; bottom: 330px; border: 0; border-left: 10px solid #38bdf8; border-radius: 0 18px 18px 0; background: linear-gradient(105deg, rgba(8,19,35,.97), rgba(13,28,48,.88)); box-shadow: 18px 0 42px rgba(56,189,248,.10); }}
+.slide-stage.style-editorial h1 {{ color: #e0f2fe; text-shadow: none; }}
+
+.slide-stage.style-psychology::before {{ background: radial-gradient(ellipse at 10% 80%, rgba(244,63,94,.25), transparent 40%), radial-gradient(ellipse at 90% 15%, rgba(168,85,247,.22), transparent 40%), linear-gradient(rgba(244,63,94,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(168,85,247,.035) 1px, transparent 1px); background-size: auto, auto, 42px 42px, 42px 42px; }}
+.slide-stage.style-psychology .ticker {{ background: rgba(35,13,35,.96); border-bottom: 2px solid #e879f9; }}
+.slide-stage.style-psychology .frame {{ left: 45px; right: 45px; top: 122px; bottom: 350px; border: 2px solid rgba(232,121,249,.65); border-radius: 30px 8px 30px 8px; background: rgba(27,13,35,.88); }}
+.slide-stage.style-psychology .impact-quote-box {{ border-radius: 28px 8px 28px 8px; }}
+
+.slide-stage.style-investigation .ticker {{ height: 62px; background: rgba(24,29,39,.98); border-bottom: 3px solid #f59e0b; }}
+.slide-stage.style-investigation .frame {{ left: 135px; right: 135px; top: 92px; bottom: 318px; border: 1px solid rgba(245,158,11,.8); border-radius: 2px; background: rgba(14,19,28,.96); }}
+.slide-stage.style-investigation h1::before {{ content: "CASE FILE  /  "; color: #f59e0b; font-size: .52em; letter-spacing: .08em; }}
+.slide-stage.style-investigation .metric-rail {{ left: 210px; right: 210px; }}
+
+.slide-stage.style-terminal::before {{ background: radial-gradient(ellipse at 50% 50%, rgba(16,185,129,.12), transparent 60%), linear-gradient(rgba(16,185,129,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(16,185,129,.07) 1px, transparent 1px); background-size: auto, 32px 32px, 32px 32px; }}
+.slide-stage.style-terminal .ticker {{ background: rgba(2,24,22,.97); border-bottom: 2px solid #10b981; }}
+.slide-stage.style-terminal .frame {{ left: 34px; right: 34px; top: 108px; bottom: 345px; border: 1px solid rgba(16,185,129,.62); border-radius: 4px; background: rgba(2,18,17,.91); }}
+.slide-stage.style-terminal h1 {{ color: #a7f3d0; text-shadow: 0 0 18px rgba(16,185,129,.25); }}
+.slide-stage.style-terminal .insight-dock article {{ border-color: rgba(16,185,129,.5); border-radius: 4px; background: rgba(2,24,22,.94); }}
+
+.slide-stage.style-scenario .ticker {{ height: 92px; grid-template-columns: repeat(2, minmax(0, 1fr)); background: linear-gradient(90deg, rgba(23,37,84,.98), rgba(49,46,129,.94)); border-bottom: 3px solid #818cf8; }}
+.slide-stage.style-scenario .ticker-item {{ justify-content: flex-start; padding-left: 28px; }}
+.slide-stage.style-scenario .frame {{ left: 76px; right: 76px; top: 132px; bottom: 342px; border: 2px solid rgba(129,140,248,.72); border-radius: 26px; background: linear-gradient(145deg, rgba(15,23,58,.95), rgba(24,24,62,.91)); }}
+.slide-stage.style-scenario .timeline-steps-layout {{ gap: 26px; }}
+
+.slide-stage.style-data .ticker {{ height: 76px; background: rgba(7,25,39,.97); border-bottom: 3px solid #22d3ee; }}
+.slide-stage.style-data .frame {{ left: 55px; right: 55px; top: 112px; bottom: 336px; border: 2px solid rgba(34,211,238,.58); border-radius: 14px; background: rgba(5,21,34,.92); }}
+.slide-stage.style-data .chart-spotlight-layout {{ grid-template-columns: minmax(0, 68fr) minmax(0, 32fr); }}
+.slide-stage.style-data .insight-dock article {{ border-color: rgba(34,211,238,.52); background: rgba(5,21,34,.92); }}
+
+/* 主片採影片底層＋口播資訊浮層；Pixabay 不再與簡報輪播或被整塊深色面板蓋住。 */
+ .broll-bg {{
+   opacity: 1 !important;
+   animation: none !important;
+ }}
+ .slide-stage.has-broll .ticker,
+ .slide-stage.has-broll .frame,
+ .slide-stage.has-broll .metric-rail,
+ .slide-stage:not(.has-broll) .ticker,
+ .slide-stage:not(.has-broll) .frame,
+ .slide-stage:not(.has-broll) .metric-rail {{
+   animation: dataOverlayLifetime var(--slide-duration, 12s) linear both !important;
+   will-change: opacity;
+ }}
+ @keyframes dataOverlayLifetime {{
+   0% {{ opacity: 0; }}
+   1.5%, 98% {{ opacity: 1; }}
+   100% {{ opacity: 0; }}
+ }}
+ /* 不顯示固定行情跑馬燈與底部儀表，避免與當前口播資訊競爭。 */
+ .ticker,
+ .metric-rail {{ display: none !important; }}
+ .slide-stage .frame {{
+   left: 48px !important;
+   right: 48px !important;
+   bottom: 190px !important;
+ }}
+ /* 關鍵修正：原本 frame 的 90% 不透明底色會把整片 Pixabay 蓋掉。 */
+ /* 強制覆寫各主題版型自己的高不透明底色，避免主題 CSS 再次蓋住底片。 */
+ .slide-stage.has-broll .ticker {{
+   background: rgba(15, 23, 42, .40) !important;
+   backdrop-filter: blur(5px);
+ }}
+ .slide-stage.has-broll .insight-dock article,
+ .slide-stage.has-broll .metric-card,
+ .slide-stage.has-broll .chart-card,
+ .slide-stage.has-broll .chart-panel {{
+   background: rgba(7, 13, 26, .48) !important;
+ }}
+ .slide-stage.has-broll .frame {{
+   background: rgba(7, 13, 26, .22) !important;
+   border-color: rgba(251, 191, 36, .68);
+   box-shadow: 0 0 24px rgba(56,189,248,.10);
+   backdrop-filter: blur(3px);
+ }}
+ .slide-stage.has-broll .frame.layout-impact_quote {{
+   background: rgba(7, 13, 26, .18) !important;
+ }}
+ /* 各種版型的內層卡片也改成半透明，避免近乎不透光的底色遮蔽影片。 */
+ .slide-stage.has-broll .impact-quote-box {{
+   background: linear-gradient(160deg, rgba(15,23,42,.54), rgba(10,15,28,.60));
+ }}
+ .slide-stage.has-broll .versus-panel.bear {{
+   background: linear-gradient(150deg, rgba(69,10,26,.52), rgba(15,23,42,.58));
+ }}
+ .slide-stage.has-broll .versus-panel.bull {{
+   background: linear-gradient(150deg, rgba(6,78,59,.48), rgba(15,23,42,.58));
+ }}
+ .slide-stage.has-broll .spotlight-visual {{
+   background: rgba(8,13,24,.38);
+ }}
+ .slide-stage.has-broll .spotlight-card {{
+   background: linear-gradient(170deg, rgba(15,23,42,.58), rgba(9,14,26,.64));
+ }}
+ .slide-stage.has-broll .timeline-card {{
+   background: rgba(11,18,34,.52);
+ }}
+ /* 圖表本身保留清晰度；只降低包覆圖表的底板遮蔽程度。 */
+ /* 每一項資料只在對應口播段落高亮，播報完即退場，不把舊數據堆滿畫面。 */
+.reveal-node.is-hidden,
+.reveal-node.is-dimmed {{
+  opacity: 0 !important;
+  visibility: hidden !important;
+  box-shadow: none !important;
+}}
+
+
+/* 取消舊式簡報大框與固定欄位；影片是主體，文字才是短暫浮層。 */
+.slide-stage .ticker,.slide-stage .metric-rail,.slide-stage .topline,
+.slide-stage .page-footer,.slide-stage .impact-tag,.slide-stage .spotlight-badge,
+.slide-stage .versus-badge,.slide-stage .step-pill,.slide-stage .insight-index,
+.slide-stage .chart-placeholder {{ display:none !important; }}
+.slide-stage .frame {{
+  left: 6% !important; right: 6% !important; top: 16% !important; bottom: auto !important;
+  width: 88% !important; height: auto !important; max-height: 72% !important;
+  min-height: 0 !important; padding: 0 !important; overflow: visible !important;
+  border: 0 !important; border-radius: 0 !important; background: transparent !important;
+  box-shadow: none !important; backdrop-filter: none !important;
+}}
+.slide-stage .frame.layout-impact_quote {{ border:0 !important; background:transparent !important; box-shadow:none !important; }}
+.slide-stage .frame h1 {{
+  display:inline-block; max-width:100%; margin:0 0 20px !important; padding:0 !important;
+  border:0 !important; background:transparent !important; box-shadow:none !important;
+  animation: spokenTitleLife 3.8s ease both !important;
+}}
+@keyframes spokenTitleLife {{
+  0% {{ opacity:0; transform:translateY(16px); }}
+  12%,72% {{ opacity:1; transform:translateY(0); }}
+  100% {{ opacity:0; transform:translateY(-10px); }}
+}}
+.slide-stage .content {{ display:flex !important; flex-direction:column !important;
+  gap:20px !important; min-height:0 !important; height:auto !important;
+  padding:0 !important; margin:0 !important; background:transparent !important; }}
+.slide-stage .impact-quote-box,.slide-stage .versus-panel,.slide-stage .spotlight-card,
+.slide-stage .spotlight-visual,.slide-stage .timeline-card,.slide-stage .panel {{
+  border:0 !important; border-radius:0 !important; padding:0 !important;
+  background:transparent !important; box-shadow:none !important; backdrop-filter:none !important;
+}}
+.slide-stage .impact-quote-box::before,.slide-stage .impact-quote-box::after,
+.slide-stage .impact-divider,.slide-stage .vs-emblem,.slide-stage .timeline-arrow {{ display:none !important; }}
+.slide-stage .reveal-node {{ border:0 !important; border-radius:0 !important;
+  background:transparent !important; box-shadow:none !important; padding:0 !important; }}
+.slide-stage .reveal-node.is-hidden,.slide-stage .reveal-node.is-dimmed {{
+  opacity:0 !important; visibility:hidden !important; box-shadow:none !important;
+}}
+.slide-stage .reveal-node.is-active {{
+  opacity:1 !important; visibility:visible !important; transform:none !important;
+  border:0 !important; background:transparent !important; box-shadow:none !important;
+  animation:none !important; color:#fff !important;
+}}
+.slide-stage .reveal-node.is-active .step-text,
+.slide-stage .reveal-node.is-active li,
+.slide-stage .reveal-node.is-active strong {{ color:#fff !important; }}
+.slide-stage .insight-dock,.slide-stage .disclaimer-line {{ display:none !important; }}
+.slide-stage .chart-row {{ margin:10px 0 !important; }}
+.slide-stage .chart-track {{ background:rgba(255,255,255,.14) !important; }}
+
+/* 《幣看深潛》新版視覺：保留底層影片，只讓當下資訊以無框文字彈出。 */
+.slide-stage .ticker,
+.slide-stage .metric-rail,
+.slide-stage .disclaimer-line,
+.slide-stage .insight-dock,
+.slide-stage .impact-tag,
+.slide-stage .spotlight-badge,
+.slide-stage .versus-badge,
+.slide-stage .step-pill,
+.slide-stage .vs-emblem,
+.slide-stage .timeline-arrow {{ display:none !important; }}
+.slide-stage .frame {{
+  position:absolute !important; left:6% !important; right:6% !important;
+  top:13% !important; bottom:auto !important; width:auto !important; height:auto !important;
+  max-height:74% !important; padding:0 !important; overflow:visible !important;
+  border:0 !important; border-radius:0 !important; background:transparent !important;
+  box-shadow:none !important; transform:none !important;
+}}
+.slide-stage .frame h1 {{
+  margin:0 0 22px !important; padding:0 !important; border:0 !important;
+  background:transparent !important; box-shadow:none !important;
+  font-size:clamp(34px,4vw,66px) !important; line-height:1.16 !important;
+  text-shadow:0 3px 18px rgba(0,0,0,.82) !important;
+  animation:contentPopFade 4.6s ease both !important;
+}}
+.slide-stage .content {{
+  position:relative !important; inset:auto !important; width:100% !important;
+  height:auto !important; max-height:62vh !important; min-height:0 !important;
+  padding:0 !important; margin:0 !important; overflow:visible !important;
+  display:flex !important; flex-direction:column !important; gap:18px !important;
+  background:transparent !important;
+}}
+.slide-stage .impact-quote-box,
+.slide-stage .versus-panel,
+.slide-stage .spotlight-card,
+.slide-stage .spotlight-visual,
+.slide-stage .timeline-card,
+.slide-stage .visual,
+.slide-stage .chart,
+.slide-stage .gauge {{
+  border:0 !important; border-radius:0 !important; padding:0 !important;
+  background:transparent !important; box-shadow:none !important; backdrop-filter:none !important;
+}}
+.slide-stage .reveal-node.is-hidden,
+.slide-stage .reveal-node.is-dimmed {{
+  opacity:0 !important; visibility:hidden !important; transform:translateY(10px) !important;
+}}
+.slide-stage .reveal-node.is-active {{
+  opacity:1 !important; visibility:visible !important; transform:translateY(0) !important;
+  border:0 !important; background:transparent !important; box-shadow:none !important;
+  animation:contentPopFade 4.8s ease both !important; color:#fff !important;
+}}
+.slide-stage .reveal-node.is-active .step-text,
+.slide-stage .reveal-node.is-active li,
+.slide-stage .reveal-node.is-active strong {{ color:#fff !important; }}
+.slide-stage .reveal-node {{ transition:opacity .28s ease, transform .28s ease !important; }}
+.slide-stage .impact-quote-text,
+.slide-stage .impact-sub,
+.slide-stage .step-text,
+.slide-stage .versus-body,
+.slide-stage .spotlight-card li {{
+  color:#fff !important; text-shadow:0 3px 18px rgba(0,0,0,.9) !important;
+}}
+@keyframes contentPopFade {{
+  0% {{ opacity:0; transform:translateY(16px) scale(.985); }}
+  10%,78% {{ opacity:1; transform:translateY(0) scale(1); }}
+  100% {{ opacity:0; transform:translateY(-8px) scale(.995); }}
+}}
+</style>
+</head>
+<body>
+<div class="slide-stage kinetic scene-{(idx - 1) % 4} style-{html.escape(str(slide_data.get("visual_style") or "editorial"))}{' has-broll' if broll_path and os.path.exists(broll_path) else ''}" style="--pace:{pace:.2f}s;--mvrv-pct:{mvrv_pct}%;--broll-cycle:{min(18.0, max(8.0, float(dur_sec))):.3f}s;--slide-duration:{max(0.1, float(slide_data.get("overlay_duration") or dur_sec)):.3f}s;">
+{broll_markup}
+<header class="ticker" aria-label="即時行情狀態列">{ticker_markup}</header>
+<main class="{frame_class}" style="--accent:{accent}" aria-label="{label_markup}">
+  <h1>{title_markup}</h1>
+  {content_markup}
+</main>
+<div class="metric-rail">
+  <p class="disclaimer-line">公開資訊整理，不構成投資建議。</p>
+  <aside class="insight-dock">{insight_markup}</aside>
+</div>
+</div>
+  <script>
+  window.fitSlideLayout = () => {{
+    const frame = document.querySelector(".frame");
+    const title = document.querySelector("h1");
+    const content = document.querySelector(".content");
+    const items = [...document.querySelectorAll("li, .impact-quote-text, .impact-sub, .step-text")];
+    const overflows = () => {{
+      const contentBox = content.getBoundingClientRect();
+      return content.scrollHeight > content.clientHeight + 1 ||
+        items.some(item => item.scrollWidth > item.clientWidth + 1 ||
+          item.getBoundingClientRect().top < contentBox.top - 1 ||
+          item.getBoundingClientRect().bottom > contentBox.bottom + 1) ||
+        title.scrollWidth > title.clientWidth + 1 ||
+        title.getBoundingClientRect().bottom > contentBox.top - 8 ||
+        frame.scrollHeight > frame.clientHeight + 1;
+    }};
+    for (let attempt = 0; attempt < 14 && overflows(); attempt++) {{
+      if (attempt === 0) frame.classList.add("fit-compact");
+      if (attempt === 3) frame.classList.add("fit-tight");
+      if (attempt === 6) frame.classList.add("fit-min");
+      const titleSize = parseFloat(getComputedStyle(title).fontSize);
+      if (titleSize > 34) title.style.fontSize = `${{Math.max(34, titleSize - 2)}}px`;
+      const minBodySize = content.classList.contains("chart-spotlight-layout") ? 18 : 18;
+      for (const item of items) {{
+        const bodySize = parseFloat(getComputedStyle(item).fontSize);
+        if (bodySize > minBodySize) {{
+          item.style.fontSize = `${{Math.max(minBodySize, bodySize - 2)}}px`;
+        }}
+      }}
+    }}
+    if (!overflows()) return true;
+
+    document.querySelectorAll(".versus-panel, .timeline-card").forEach(panel => {{
+      panel.style.overflow = "visible";
+    }});
+    frame.style.overflow = "visible";
+    const frameBox = frame.getBoundingClientRect();
+    const contentBox = content.getBoundingClientRect();
+    const itemRects = items.map(item => item.getBoundingClientRect());
+    const minLeft = Math.min(
+      0, ...itemRects.map(rect => (rect.left - frameBox.left) / {main_output_scale})
+    );
+    const minTop = Math.min(
+      0, ...itemRects.map(rect => (rect.top - frameBox.top) / {main_output_scale})
+    );
+    const maxRight = Math.max(
+      frame.clientWidth,
+      (contentBox.right - frameBox.left) / {main_output_scale},
+      (contentBox.left - frameBox.left) / {main_output_scale} + content.scrollWidth,
+      ...itemRects.map((rect, index) =>
+        (rect.right - frameBox.left) / {main_output_scale} +
+          Math.max(0, items[index].scrollWidth - items[index].clientWidth)
+      )
+    );
+    const maxBottom = Math.max(
+      frame.clientHeight,
+      (contentBox.bottom - frameBox.top) / {main_output_scale},
+      (contentBox.top - frameBox.top) / {main_output_scale} + content.scrollHeight,
+      ...itemRects.map(rect => (rect.bottom - frameBox.top) / {main_output_scale})
+    );
+    const scale = Math.min(
+      1,
+      frame.clientWidth / Math.max(1, maxRight - minLeft),
+      frame.clientHeight / Math.max(1, maxBottom - minTop)
+    );
+    frame.style.transformOrigin = "top left";
+    frame.style.transform = `translate(${{-minLeft * scale}}px, ${{-minTop * scale}}px) scale(${{scale}})`;
+    return false;
+  }};
+  </script>
+  <script>
+  (function () {{
+    const nodes = Array.prototype.slice.call(document.querySelectorAll(".reveal-node"));
+    if (!nodes.length) return;
+    const times = {reveal_ts_json};
+    if (!times.length) {{
+      nodes.forEach(node => node.classList.remove("is-hidden", "is-active", "is-dimmed"));
+      return;
+    }}
+    const start = performance.now();
+    let clockOffset = 0;
+    function apply(activeIndex) {{
+      for (let i = 0; i < nodes.length; i++) {{
+        const node = nodes[i];
+        node.classList.remove("is-hidden", "is-active", "is-dimmed");
+        if (i < activeIndex) node.classList.add("is-dimmed");
+        else if (i === activeIndex) node.classList.add("is-active");
+        else node.classList.add("is-hidden");
+      }}
+    }}
+    window.resetSlideRevealClock = () => {{
+      clockOffset = (performance.now() - start) / 1000;
+      apply(-1);
+    }};
+    function tick(now) {{
+      const t = Math.max(0, (now - start) / 1000 - clockOffset);
+      let activeIndex = -1;
+      for (let i = 0; i < times.length; i++) {{
+        if (t >= times[i]) activeIndex = i;
+      }}
+      apply(activeIndex);
+      if (activeIndex < nodes.length - 1) requestAnimationFrame(tick);
+    }}
+    apply(times.length ? 0 : -1);
+    requestAnimationFrame(tick);
+  }})();
+  </script>
+</body>
+</html>"""
+
+    with tempfile.TemporaryDirectory(prefix=f"slide_{idx}_") as record_dir:
+        context = browser.new_context(
+            viewport={"width": main_video_width, "height": main_video_height},
+            device_scale_factor=2,
+            record_video_dir=record_dir,
+            record_video_size={"width": main_video_width, "height": main_video_height},
+        )
+        page = context.new_page()
+        recording_started_at = time.monotonic()
+        video = page.video
+        try:
+            page.set_content(html_doc, wait_until="load")
+            page.evaluate("() => document.fonts.ready.then(() => true)")
+            # 不只確認檔案存在：必須確認 Chromium 真正解碼並播放 Pixabay 影片，
+            # 否則禁止把「已下載」誤當成「已顯示」。
+            if slide_data.get("broll_path"):
+                page.wait_for_function(
+                    "() => { const v = document.querySelector('.broll-bg'); "
+                    "return !!v && v.readyState >= 2 && v.videoWidth > 0 && v.videoHeight > 0; }",
+                    timeout=20000,
+                )
+                page.evaluate(
+                    "() => { const v = document.querySelector('.broll-bg'); "
+                    "if (v) { v.muted = true; v.play(); } }"
+                )
+                page.wait_for_function(
+                    "() => { const v = document.querySelector('.broll-bg'); "
+                    "return !!v && v.currentTime > 0.15; }",
+                    timeout=10000,
+                )
+                print(
+                    f"[Pixabay B-Roll] 第 {idx} 頁已確認影片解碼播放："
+                    f"{os.path.basename(slide_data['broll_path'])}"
+                )
+            if not page.evaluate("() => window.fitSlideLayout()"):
+                print(f"Slide {idx} required final auto-fit scaling to stay inside its safe area.")
+            page.evaluate("() => window.resetSlideRevealClock && window.resetSlideRevealClock()")
+            page.wait_for_timeout(max(1, round(capture_preroll * 1000)))
+            capture_offset = time.monotonic() - recording_started_at
+            poster_path = os.path.join(record_dir, "poster.png")
+            page.screenshot(path=poster_path)
+            page.wait_for_timeout(max(1, round(tail_record_seconds * 1000)))
+        finally:
+            context.close()
+        recording_path = video.path()
+        tail_duration = max(0.1, float(dur_sec) - capture_preroll)
+        poster_filter = (
+            f"[0:v]fps={video_fps},scale={main_video_width}:{main_video_height}:flags=lanczos,"
+            f"trim=duration={capture_preroll:.6f},setpts=PTS-STARTPTS,format=yuv420p[poster];"
+            f"[1:v]trim=start={capture_offset:.6f},setpts=PTS-STARTPTS,fps={video_fps},"
+            f"scale={main_video_width}:{main_video_height}:flags=lanczos,"
+            f"tpad=stop_mode=clone:stop_duration={float(dur_sec):.6f},"
+            f"trim=duration={tail_duration:.6f},format=yuv420p[tail];"
+            "[poster][tail]concat=n=2:v=1:a=0[v]"
+        )
+        subprocess.run(
+            [
+                "ffmpeg", "-y",
+                "-loop", "1", "-framerate", str(video_fps),
+                "-t", f"{capture_preroll:.6f}", "-i", poster_path,
+                "-i", recording_path,
+                "-filter_complex", poster_filter, "-map", "[v]",
+                "-t", f"{dur_sec:.6f}", "-an", "-r", str(video_fps),
+                "-c:v", "libx264", "-preset", "medium", "-crf", video_crf,
+                "-pix_fmt", "yuv420p", out_mp4,
+            ],
+            check=True,
+        )
