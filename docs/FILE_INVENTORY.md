@@ -104,7 +104,7 @@
 | `tests/test_story_research.py` | 研究稿章節、內容覆蓋與篇幅。 |
 | `tests/test_story_schema.py` | Mini Story KPI、圖表與輸出 schema。 |
 | `tests/test_tutorial_helpers.py` | 教學稿正規化與 fallback。 |
-| `tests/test_youtube_metadata.py` | YouTube metadata 與章節。 |
+| `tests/test_youtube_metadata.py` | YouTube metadata 與章節。 |\n| `tests/test_youtube_uploader.py` | YouTube 上傳前驗證 helper：影片 ID、標題、標籤、說明欄與授權錯誤判斷。 |
 
 ## GitHub Actions 與依賴
 
