@@ -780,4 +780,4 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
 
 # ── Shorts 9:16 短片影音合成 ──────────────────────────────────────────
 
-from media.shorts_renderer import render_short_video as _render_short_video_impl
+from media.short_renderer import render_short_video as _render_short_video_impl
