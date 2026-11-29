@@ -88,5 +88,68 @@ class IndicatorModuleTests(unittest.TestCase):
         self.assertEqual(events[0]["low_rsi"], 20.0)
 
 
+
+from datetime import date
+
+
+from data.dca import (
+    dca_usd_view,
+    latest_close_on_or_before,
+    scheduled_dca_dates,
+)
+
+
+class DcaModuleTests(unittest.TestCase):
+    def test_schedule_generates_only_monthly_25th(self):
+        dates = scheduled_dca_dates(date(2026, 1, 20), date(2026, 3, 26))
+        self.assertEqual(
+            dates,
+            [date(2026, 1, 25), date(2026, 2, 25), date(2026, 3, 25)],
+        )
+
+    def test_latest_close_respects_maximum_age(self):
+        closes = {
+            date(2026, 1, 20): 32.0,
+            date(2026, 1, 24): 32.5,
+        }
+        self.assertEqual(
+            latest_close_on_or_before(closes, date(2026, 1, 25)),
+            32.5,
+        )
+        self.assertIsNone(
+            latest_close_on_or_before(
+                {date(2026, 1, 1): 32.0}, date(2026, 1, 25), max_age_days=7
+            )
+        )
+
+    def test_usd_view_uses_latest_position_and_current_price(self):
+        portfolio = {
+            "records": [
+                {
+                    "date": "2026-01-25",
+                    "usd_invested": 100.0,
+                    "btc_bought": 0.002,
+                    "btc_price_usd": 50000,
+                    "twd_invested": 10000,
+                    "twd_rate": 32.0,
+                },
+                {
+                    "date": "2026-02-25",
+                    "usd_invested": 100.0,
+                    "btc_bought": 0.0025,
+                    "btc_price_usd": 40000,
+                    "twd_invested": 10000,
+                    "twd_rate": 32.0,
+                },
+            ]
+        }
+        result = dca_usd_view(portfolio, 45000)
+        self.assertEqual(result["total_invested"], 200.0)
+        self.assertEqual(result["current_value"], 202.5)
+        self.assertEqual(result["total_btc"], "0.00450000")
+        self.assertEqual(result["roi_pct"], 1.25)
+        self.assertEqual(result["latest_date"], "2026-02-25")
+
+
 if __name__ == "__main__":
     unittest.main()
