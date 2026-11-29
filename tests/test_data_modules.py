@@ -75,15 +75,6 @@ class NewsModuleTests(unittest.TestCase):
 
 
 
-from data.indicators import (
-    calc_rsi,
-    calc_sma,
-    calculate_rsi_series,
-    calculate_sma_series,
-    find_rsi_oversold_events,
-)
-
-
 class IndicatorModuleTests(unittest.TestCase):
     def test_simple_moving_average_and_rsi(self):
         self.assertEqual(calc_sma([10, 20, 30], 2), "25")
