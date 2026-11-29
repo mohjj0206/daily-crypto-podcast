@@ -117,10 +117,14 @@ jobs:
         run: python build_special_topic.py
 
       - name: Pack and encrypt media asset library
-        if: ${{ always() && env.ASSET_LIBRARY_KEY != '' }}
+        if: ${{ always() }}
         env:
           ASSET_LIBRARY_KEY: ${{ secrets.ASSET_LIBRARY_KEY }}
         run: |
+          if [ -z "$ASSET_LIBRARY_KEY" ]; then
+            echo "::warning::未設定 ASSET_LIBRARY_KEY，略過跨次素材庫保存。"
+            exit 0
+          fi
           mkdir -p .asset-library-cache assets/media_library assets/coin_icons
           tar -czf .asset-library-cache/library.tar.gz assets/media_library assets/coin_icons
           openssl enc -aes-256-cbc -pbkdf2 -salt -in .asset-library-cache/library.tar.gz -out .asset-library-cache/library.tar.gz.enc -pass env:ASSET_LIBRARY_KEY
