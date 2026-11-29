@@ -334,3 +334,12 @@
 - `market_data.fetch_custom_sources()` 保留相容入口。
 - `market_data.py` 從約 493 行降至約 400 行。
 - 新增 CI 語法與 import smoke test；沒有實際連線使用者設定的來源。
+
+
+## 30. 第二十七個模組拆分：AI 生成供應商
+
+- 新增 `scripts/ai_provider.py`，集中 Gemini 與 OpenRouter API 呼叫、模型候選清單、錯誤切換與暫時性錯誤重試。
+- `script_writer.py` 改為明確匯入 AI provider 函式，保留既有 `call_gemini()`、`reuse_script_enabled()`、模型清單等名稱供舊呼叫端使用。
+- `script_writer.py` 從 1,619 行降至 1,435 行；新模組約 204 行。
+- 新增不連外的測試，驗證模型清單與 REUSE_SCRIPT 環境旗標；CI 加入語法編譯及 import smoke test。
+- 本階段沒有呼叫 Gemini 或 OpenRouter，也沒有消耗任何 AI API 額度。
