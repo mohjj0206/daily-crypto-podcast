@@ -1092,7 +1092,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
         title.getBoundingClientRect().bottom > contentBox.top - 8 ||
         frame.scrollHeight > frame.clientHeight + 1;
     }};
-    for (let attempt = 0; attempt < 14 && overflows(); attempt++) {{
+    for (let attempt = 0; attempt < 24 && overflows(); attempt++) {{
       if (attempt === 0) frame.classList.add("fit-compact");
       if (attempt === 3) frame.classList.add("fit-tight");
       if (attempt === 6) frame.classList.add("fit-min");
