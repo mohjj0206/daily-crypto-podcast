@@ -114,6 +114,13 @@ jobs:
             exit 0
           fi
           mkdir -p .asset-library-cache assets/media_library assets/coin_icons
+          asset_count="$(find assets/media_library assets/coin_icons -type f | wc -l | tr -d ' ')"
+          echo "素材庫檔案數：$asset_count"
+          if [ "$asset_count" -eq 0 ]; then
+            echo "::notice::素材庫目前沒有任何實際檔案，略過保存，避免空快取覆蓋既有素材庫。"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           rm -f .asset-library-cache/library.tar.gz .asset-library-cache/library.tar.gz.enc .asset-library-cache/library.tar.gz.enc.hmac
           tar -czf .asset-library-cache/library.tar.gz assets/media_library assets/coin_icons
           openssl enc -aes-256-cbc -pbkdf2 -salt -in .asset-library-cache/library.tar.gz -out .asset-library-cache/library.tar.gz.enc -pass env:ASSET_LIBRARY_KEY
@@ -130,7 +137,8 @@ jobs:
           key: media-library-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Publish preview to GitHub Releases
-        if: ${{ success() }}
+        # 測試模式只保留 5 天 Actions Artifact，不得更新公開 Release。
+        if: ${{ success() && inputs.test_mode != true }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
