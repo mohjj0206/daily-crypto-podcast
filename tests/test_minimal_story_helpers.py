@@ -97,6 +97,12 @@ class MiniStorySlideHtmlTests(unittest.TestCase):
 
 
 class MiniStoryConfigurationTests(unittest.TestCase):
+    def test_mini_story_requests_enough_unique_broll_clips(self):
+        import inspect
+
+        source = inspect.getsource(build_minimal_story)
+        self.assertIn("max_clips=12", source)
+
     def test_story_configuration_is_present(self):
         self.assertEqual(
             (build_minimal_story.TARGET_MIN_CHARS, build_minimal_story.TARGET_MAX_CHARS),

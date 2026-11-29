@@ -851,7 +851,7 @@ def render_main_story(story):
                         item["dur"],
                         orientation=broll_engine.HORIZONTAL,
                         clip_seconds=4.0,
-                        max_clips=6,
+                        max_clips=12,
                     )
                 except Exception as error:
                     print(f"[Minimal] 第 {i + 1} 段 Pixabay 素材搜尋失敗，改用原生動態背景：{error}")
