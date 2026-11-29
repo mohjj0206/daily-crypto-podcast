@@ -1,6 +1,7 @@
 # 專案結構盤點與整理執行紀錄
 
 盤點日期：2026-11-29
+最新執行進度：已完成初步檔案盤點、空殼／重複備份清理，並開始第一個共用媒體模組拆分。整理分支的 GitHub Actions Python Syntax Validation 已成功。
 盤點分支基準：main @ 85843142d85688117406f06ab9df025651bba6aa
 本文件目的：記錄可追溯的檔案用途、依賴關係、風險與分階段重整方案。
 
@@ -50,7 +51,7 @@
 
 | 檔案 | 行數 | 建議拆分 |
 |---|---:|---|
-| `media_engine.py` | 4,007 | audio、timeline、main_renderer、shorts_renderer、avatar、tutorial_renderer |
+| `media_engine.py` | 3,905（音訊功能抽離後） | timeline、main_renderer、shorts_renderer、avatar、tutorial_renderer |
 | `build_minimal_story.py` | 2,160 | story_source、story_script、story_visuals、story_render、story_publish |
 | `market_data.py` | 2,273 | news、quotes、technical、onchain、mvrv、dca |
 | `build_special_topic.py` | 1,775 | legacy_coin_topic 與 evergreen_tutorial pipeline |
@@ -104,7 +105,16 @@
 8. `special_topic.yml` 在提交教學進度後使用 `git checkout -- .` 與 `git clean -fd`，可能丟棄其他未提交變更或未追蹤產物；應改為只處理明確指定的進度檔案。
 9. 多個檔案存在重複 import（例如 `build_special_topic.py` 的 youtube_uploader、`script_writer.py` 的 daily_learner）；可在模組拆分階段一併清理，但需保留 import 順序與副作用行為。
 
-## 7. 建議執行階段
+## 7. 已完成的第一個模組拆分
+
+- 新增 `media/__init__.py` 與 `media/audio.py`。
+- 將原本 `media_engine.py` 中約 100 行的 WAV 音效生成、背景音素材檢查與語音混音函式原封不動搬到 `media/audio.py`。
+- `media_engine.py` 透過 `from media.audio import ...` 重新匯入原函式名稱，保留現有呼叫介面；`build_minimal_story.py` 仍可使用 `media_engine.mix_voice_with_bed()`。
+- 搬移前後函式區塊逐字比對一致；`media_engine.py` 從 4,007 行降至 3,905 行。
+- `validate.yml` 已加入 `publish_preview_to_youtube.py` 與 `media/audio.py` 語法檢查，並加入音訊模組匯入／取樣 smoke test。
+- GitHub Actions run `46214235582`：`Python Syntax Validation` 成功。這只驗證語法與音訊模組載入／取樣，不代表已實際渲染影片或測試 FFmpeg 混音。
+
+## 8. 建議執行階段
 
 ### Phase 1 — 盤點與依賴基線
 - 保留本文件。
@@ -134,7 +144,7 @@
 - 分別產生主影片、Mini Story、教學片與 Shorts 預覽。
 - 最後由使用者明確確認後，才執行正式 YouTube 上傳驗收。
 
-## 8. 執行限制
+## 9. 執行限制
 
 - 不在整理過程中觸發每日排程、製片 Workflow 或 YouTube 上傳。
 - 不清空、覆寫或自動重置 `CHATGPT.TXT`。
