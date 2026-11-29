@@ -602,66 +602,6 @@ def format_metric(value, kind):
     raise ValueError(f"unknown metric kind: {kind}")
 
 
-def classify_mvrv_ratio(value):
-    """MVRV 比率（市值／已實現價值倍數）區間判讀。"""
-    ratio = float(value)
-    if ratio < 1.0:
-        return "全網平均浮虧低估區"
-    if ratio < 1.8:
-        return "理性累積區"
-    if ratio < 2.8:
-        return "健康多頭推進區"
-    if ratio < 3.5:
-        return "市場偏熱警戒區"
-    return "極度過熱泡沫風險"
-
-
-def classify_mvrv_zscore(value):
-    """MVRV Z 分數（標準差尺度）區間判讀。"""
-    z = float(value)
-    if z < 0.1:
-        return "極度低估歷史底部"
-    if z < 1.5:
-        return "低估蓄勢"
-    if z < 3.5:
-        return "健康多頭推進"
-    if z < 6.0:
-        return "市場偏熱警戒"
-    return "極度過熱泡沫風險"
-
-
-def classify_mvrv(value, mvrv_type="ratio"):
-    """依 mvrv_type 分派到對應的區間判讀函式。"""
-    if mvrv_type == "z_score":
-        return classify_mvrv_zscore(value)
-    return classify_mvrv_ratio(value)
-
-
-def _as_float(value):
-    if value is None or value == "":
-        return None
-    try:
-        return float(str(value).replace(",", "").replace("$", ""))
-    except (TypeError, ValueError):
-        return None
-
-
-def refine_market_zone(zone, mvrv_value, is_estimate, fear_value, price, sma200):
-    """大跌或跌破年線時，不用「健康多頭」形容低位或估算 MVRV。"""
-    ratio = _as_float(mvrv_value)
-    fear = _as_float(fear_value)
-    spot = _as_float(price)
-    average = _as_float(sma200)
-    low_mvrv = ratio is not None and ratio < 2.4
-    extreme_fear = fear is not None and fear < 25
-    below_sma = spot is not None and average is not None and spot < average
-    if (extreme_fear or below_sma) and (bool(is_estimate) or low_mvrv):
-        if extreme_fear:
-            return "極度恐懼觀望區"
-        return "長線低估蓄勢區"
-    return zone or "—"
-
-
 def strip_bracket_tags(text):
     """畫面、字幕與縮圖不得留下 [serious] 這類控制標籤。"""
     return re.sub(r"\[[^\]]*\]", "", str(text or "")).strip()
