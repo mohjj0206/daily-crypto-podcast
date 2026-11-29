@@ -512,7 +512,30 @@ def build_custom_story(material, prices):
                 timeout=300,
                 json_mode=True,
             )
-            supplement_data = _parse_story_json(supplement_raw)
+            try:
+                supplement_data = _parse_story_json(supplement_raw)
+            except ValueError as parse_error:
+                print(
+                    f"[Minimal] 第 {repair_index} 輪補寫回傳的 JSON 格式錯誤，"
+                    f"啟動一次格式修復：{parse_error}"
+                )
+                supplement_json_repair_prompt = f"""你是嚴格的 JSON 格式修復器。以下是 Mini Story 缺漏章節補寫的模型回應，但 JSON 語法有錯。
+請只修復 JSON 語法，不要刪除、摘要、改寫或縮短任何內容，不要更動任何數字、章節標記、論點、口播台詞或欄位值。
+只輸出一個完整合法 JSON 物件，不要 Markdown code fence、前言或說明。
+若原回應確實在中途截斷，請依現有內容完整性盡可能補完結構，但不可自行創造新的研究事實。
+錯誤資訊：{parse_error}
+
+【待修復的原始補寫回應】
+{supplement_raw}
+"""
+                repaired_supplement = script_writer.call_gemini(
+                    STORY_SYSTEM_PROMPT + "\n\n" + supplement_json_repair_prompt,
+                    max_output_tokens=16384,
+                    timeout=300,
+                    json_mode=True,
+                )
+                supplement_data = _parse_story_json(repaired_supplement)
+                print(f"[Minimal] 第 {repair_index} 輪補寫 JSON 格式修復成功。")
             supplement_slides = [
                 slide for slide in (supplement_data.get("slides") or [])
                 if isinstance(slide, dict)
