@@ -34,7 +34,7 @@ class ShortSubtitleTests(unittest.TestCase):
         events = [(0.0, 2.5, "比特幣正在測試重要支撐位置")]
         with tempfile.TemporaryDirectory() as directory:
             output = os.path.join(directory, "short.ass")
-            with patch.object(story_subtitles.ImageFont, "truetype", return_value=_FakeFont()):
+            with patch.object(story_subtitles.ImageFont, "truetype", return_value=_FakeFont()), patch("media_engine.get_system_font_path", return_value="fake-font"):
                 story_subtitles.build_ass(
                     events, output,
                     main_width=1080,
