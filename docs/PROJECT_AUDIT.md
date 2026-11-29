@@ -479,3 +479,13 @@
 - `build_minimal_story.py` 從約 1,760 行降至約 1,481 行；移除因搬移 B-roll HTML 而不再使用的 `base64` import。
 - 新增 HTML escaping、slide duration 與 B-roll data URI 離線測試；CI 加入新模組 py_compile 及 import smoke test。
 - 沒有啟動 Playwright、FFmpeg 或正式製片。
+
+
+## Mini Story ASS 字幕模組拆分（2026-11-29）
+
+- 新增 `media/story_subtitles.py`，集中 Mini Story 專用 ASS 時間格式、字幕文字清理、依字型寬度切行，以及依口播區間分配單行字幕時間。
+- `build_minimal_story.py` 保留 `_fmt_ass`、`_clean_subtitle_text`、`_split_ass_subtitle`、`build_ass` 原函式名稱與呼叫簽名，改由新模組執行；舊入口不需調整。
+- 新模組以參數注入 `presentation`、`media_engine` 與畫面尺寸，避免反向匯入 Mini Story 主程式造成循環依賴。
+- 新增離線測試，涵蓋 ASS 時間格式，以及清理標點時保留小數與百分比；CI 加入新模組語法與 import smoke。
+- 本輪只移動字幕程式責任，沒有改動字幕規則、字體大小、畫面邊界、時間分配邏輯或影片合成流程；未執行 TTS、Playwright、FFmpeg、正式製片或 YouTube 上傳。
+- 最新版本仍需以 GitHub Actions 結果確認；靜態程式碼變更不等同於完整影片同步驗收。
