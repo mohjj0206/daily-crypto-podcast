@@ -439,3 +439,15 @@
 - 新增 `tests/test_story_schema.py`，測試錯誤主播名稱清理、模板標籤隱藏、KPI 來源要求、圖表最低數值點數、空白頁剔除與 fallback。
 - `validate.yml` 加入 story_schema 編譯與 import smoke test。
 - 本階段只測試純函式，沒有讀寫 `CHATGPT.TXT`、呼叫 Gemini 或執行製片。
+
+
+## 36. Mini Story 結構模組化與專案盤點更新
+
+- 新增 `scripts/story_schema.py`，集中 Mini Story 的主播名稱清理、KPI／圖表來源驗證、投影片文字長度限制、故事 JSON 正規化與 fallback。
+- `build_minimal_story.py` 保留原函式與設定常數的相容匯入；原始口播長度目標、每頁行數上限、每行字數上限及 CHATGPT 檔名設定均維持原值。
+- 新增離線測試驗證故事結構、來源欄位、圖表、主播名稱及保底內容；測試亦會載入 Mini Story 入口，檢查設定常數沒有因模組拆分遺失。
+- `FILE_INVENTORY.md` 已更新最新資料／腳本模組與測試清單，修正主要檔案行數，並記錄不再適用的 IDE 設定已改正。
+- 最新整理分支包含 138 個 tree entries；新增檔案多為職責拆分與測試，沒有因此增加正式製片 Workflow。
+- GitHub Actions 最新可查到的成功紀錄仍停留在較早提交；本輪新增程式尚無對應 check-run，因此不能宣稱最新版本測試通過。
+- 沒有觸發每日製片、Mini Story 製片、常青教學、TTS、Playwright 錄製、FFmpeg 或 YouTube 上傳。
+- `CHATGPT.TXT`、其他研究稿、DCA 帳本、history_db、教學進度、角色圖片／影片、音樂、音效與歷史備份均保留。
