@@ -56,7 +56,7 @@ class ShortSubtitleTests(unittest.TestCase):
     def test_empty_subtitle_events_are_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             output = os.path.join(directory, "empty.ass")
-            with patch.object(story_subtitles.ImageFont, "truetype", return_value=_FakeFont()):
+            with patch.object(story_subtitles.ImageFont, "truetype", return_value=_FakeFont()), patch("media_engine.get_system_font_path", return_value="fake-font"):
                 with self.assertRaises(ValueError):
                     story_subtitles.build_ass(
                         [], output,
