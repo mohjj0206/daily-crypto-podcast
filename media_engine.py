@@ -1,10 +1,4 @@
 import os
-import re
-import base64
-import html
-import io
-import tempfile
-import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageDraw, ImageFont
 from opencc import OpenCC
