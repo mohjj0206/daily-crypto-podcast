@@ -145,13 +145,31 @@ def render_short_video(sdata, mdata, config, *, dependencies):
     with open("short_audio_list.txt", "w", encoding="utf-8") as audio_list:
         for _, filename, _, _ in short_segments:
             audio_list.write(f"file '{filename}'\n")
+    # Decode and concatenate to lossless PCM. MP3 stream-copy can carry encoder
+    # delay/padding across segment boundaries and make the muxer cut the final words.
     subprocess.run(
         [
             "ffmpeg", "-y", "-f", "concat", "-safe", "0",
-            "-i", "short_audio_list.txt", "-c", "copy", "short_audio.mp3",
+            "-i", "short_audio_list.txt", "-vn", "-ar", "48000", "-ac", "2",
+            "-c:a", "pcm_s16le", "short_audio.wav",
         ],
         check=True,
     )
+    concatenated_audio_duration = float(subprocess.check_output(
+        [
+            "ffprobe", "-v", "error", "-show_entries", "format=duration",
+            "-of", "default=noprint_wrappers=1:nokey=1", "short_audio.wav",
+        ]
+    ).decode().strip())
+    estimated_audio_duration = short_audio_duration
+    if abs(concatenated_audio_duration - estimated_audio_duration) > 0.35:
+        raise RuntimeError(
+            "Shorts audio timeline mismatch: "
+            f"segments={estimated_audio_duration:.3f}s, "
+            f"concatenated WAV={concatenated_audio_duration:.3f}s. "
+            "Refusing to render potentially truncated narration/subtitles."
+        )
+    short_audio_duration = concatenated_audio_duration
 
     short_ass_header = (
         "[Script Info]\nScriptType: v4.00+\nWrapStyle: 2\n"
@@ -199,6 +217,11 @@ def render_short_video(sdata, mdata, config, *, dependencies):
             )
             segment_time = subtitle_end
         subtitle_time += segment_duration
+    if abs(subtitle_time - short_audio_duration) > 0.25:
+        raise RuntimeError(
+            "Shorts subtitle timeline does not cover the full narration: "
+            f"subtitles={subtitle_time:.3f}s, audio={short_audio_duration:.3f}s."
+        )
     with open("subs_short.ass", "w", encoding="utf-8") as subtitle_file:
         subtitle_file.write(short_ass_header + "\n".join(short_subtitle_events))
 
@@ -511,7 +534,7 @@ window.fitShortLayout = () => {{
             browser.close()
 
     mux_command = [
-        "ffmpeg", "-y", "-i", "short_visual.mp4", "-i", "short_audio.mp3",
+        "ffmpeg", "-y", "-i", "short_visual.mp4", "-i", "short_audio.wav",
         "-vf", "ass=subs_short.ass",
     ]
     if is_test:
@@ -528,7 +551,7 @@ window.fitShortLayout = () => {{
     subprocess.run(mux_command, check=True)
     expected_short_duration = 15.0 if is_test else short_audio_duration
     verified_duration = verify_media_output(
-        "short.mp4", expected_duration=expected_short_duration, tolerance=1.25
+        "short.mp4", expected_duration=expected_short_duration, tolerance=0.35
     )
     print(
         f"Shorts output verified: {verified_duration:.2f}s "
