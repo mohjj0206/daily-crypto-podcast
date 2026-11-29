@@ -16,6 +16,7 @@ from media.tts import _ssml_document, _split_tts_text
 from media.thumbnails import _daily_thumb_hook, _fit_cjk_hook
 from media.tutorial_cards import tutorial_card_html
 from media.tutorial_render import record_tutorial_card
+from media.shorts_renderer import render_short_video
 from media.slide_renderer import render_animated_slide
 from media.topic_art import generate_topic_icon
 from media.timeline import (
@@ -23,6 +24,11 @@ from media.timeline import (
     compute_slide_reveal_timestamps,
     extract_dialogues_and_slide_anchors,
 )
+
+
+class ShortsRendererModuleTests(unittest.TestCase):
+    def test_shorts_renderer_is_exposed_without_browser_launch(self):
+        self.assertTrue(callable(render_short_video))
 
 
 class SlideRendererModuleTests(unittest.TestCase):
