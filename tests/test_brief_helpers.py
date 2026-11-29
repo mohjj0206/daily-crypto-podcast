@@ -1,0 +1,56 @@
+"""Regression tests for editorial brief parsing and validation."""
+
+import json
+import unittest
+
+from scripts.brief import (
+    _ensure_slide_anchors,
+    _pad_slide_news,
+    _pad_slide_week,
+    _parse_editorial_brief,
+    _spoken_chars,
+)
+
+
+class EditorialBriefTests(unittest.TestCase):
+    def test_slide_anchors_require_exact_order(self):
+        script = "[SLIDE_1] 開場\n[SLIDE_2] 數據"
+        self.assertEqual(_ensure_slide_anchors(script, 2), script)
+        with self.assertRaises(RuntimeError):
+            _ensure_slide_anchors("[SLIDE_2] 數據\n[SLIDE_1] 開場", 2)
+
+    def test_news_cards_are_not_fabricated_to_fill_slots(self):
+        cards = _pad_slide_news(
+            [{"slide_title": "BTC ETF", "positive": "資金流入"}],
+            {"entries": [{"title": "其他新聞", "summary": "摘要"}]},
+        )
+        self.assertEqual(len(cards), 1)
+        self.assertEqual(cards[0]["slide_title"], "BTC ETF")
+
+    def test_week_conditions_are_filtered_and_limited(self):
+        self.assertEqual(
+            _pad_slide_week(["條件一", "", "條件二", "條件三", "條件四"], {}),
+            ["條件一", "條件二", "條件三"],
+        )
+
+    def test_editorial_brief_parses_json_and_keeps_supported_fields(self):
+        payload = {
+            "title": "BTC ETF 資金變化",
+            "editorial_lead": "BTC ETF 資金變化值得追蹤",
+            "slide_news": [{"slide_title": "ETF", "positive": "資金流入"}],
+            "slide_week": ["價格站回均線"],
+            "slide_titles": ["市場焦點"],
+            "slide_plan": [{"title": "市場焦點"}],
+        }
+        brief = _parse_editorial_brief(json.dumps(payload), mdata={})
+        self.assertEqual(brief["title"], payload["title"])
+        self.assertEqual(len(brief["slide_news"]), 1)
+        self.assertEqual(brief["slide_week"], ["價格站回均線"])
+        self.assertEqual(brief["slide_plan"], payload["slide_plan"])
+
+    def test_spoken_character_count_ignores_whitespace(self):
+        self.assertEqual(_spoken_chars("男：BTC 上漲\n女：風險仍在"), len("男：BTC上漲女：風險仍在"))
+
+
+if __name__ == "__main__":
+    unittest.main()
