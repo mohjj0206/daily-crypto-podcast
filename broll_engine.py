@@ -79,6 +79,14 @@ def _api_key():
     return (os.environ.get("PIXABAY_API_KEY") or "").strip()
 
 
+
+def _write_concat_list(list_path, media_paths):
+    """Write an FFmpeg concat-demuxer list with one real line per media file."""
+    with open(list_path, "w", encoding="utf-8") as handle:
+        for media_path in media_paths:
+            handle.write(f"file '{media_path}'\n")
+
+
 def _cache_dir(cache_dir):
     os.makedirs(cache_dir, exist_ok=True)
     return cache_dir
@@ -448,10 +456,7 @@ def fetch_pixabay_broll_reel(
             return None
 
         list_path = os.path.join(work, "concat.txt")
-        with open(list_path, "w", encoding="utf-8") as handle:
-            for path in segment_paths:
-                handle.write(f"file '{path}'\n")
-        concat_path = os.path.join(work, "reel_clips.mp4")
+        _write_concat_list(list_path, segment_paths)
         try:
             subprocess.run(
                 ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_path,
@@ -482,9 +487,7 @@ def fetch_pixabay_broll_reel(
                     ],
                     check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 )
-                with open(list_path, "w", encoding="utf-8") as handle:
-                    handle.write(f"file '{concat_path}'\\n")
-                    handle.write(f"file '{fallback_path}'\\n")
+                _write_concat_list(list_path, [concat_path, fallback_path])
                 subprocess.run(
                     ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_path,
                      "-c:v", "libx264", "-preset", "ultrafast", "-crf", "27",
