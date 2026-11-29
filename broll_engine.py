@@ -203,57 +203,63 @@ def _clean_keywords(keywords):
 
 
 def _hit_matches_query(hit, query):
-    """拒絕 Pixabay 回傳的標籤與搜尋主題無關的影片，避免搜尋 BTC 卻出現海洋天空。"""
+    """以素材標籤驗證主題；資產與市場狀態必須同時吻合，拒絕泛用標籤誤配。"""
     tags = str(hit.get("tags") or "").lower()
-    title = str(hit.get("user") or "").lower()
-    haystack = f"{tags} {title}"
-    tokens = re.findall(r"[a-z0-9]+", str(query or "").lower())
-    ignored = {
-        "the", "and", "for", "with", "from", "into", "over", "under",
-        "stock", "market", "chart", "screen", "network", "data", "global",
-        "finance", "financial", "digital", "technology", "trading", "exchange",
-        "server", "room", "business", "news", "video", "background",
-    }
-    anchors = [token for token in tokens if len(token) >= 3 and token not in ignored]
-    if not anchors:
-        return False
-    aliases = {
-        "bitcoin": ("bitcoin", "btc"),
-        "cryptocurrency": ("cryptocurrency", "crypto", "bitcoin", "blockchain"),
-        "ethereum": ("ethereum", "ether", "eth"),
-        "solana": ("solana", "sol"),
-        "bear": ("bear", "downtrend", "decline", "crash", "selloff"),
-        "panic": ("panic", "fear", "selloff", "crash"),
-        "declining": ("decline", "declining", "downtrend", "bear"),
-        "bull": ("bull", "rally", "uptrend"),
-        "mining": ("mining", "miner", "bitcoin"),
-        "blockchain": ("blockchain", "crypto", "bitcoin"),
-    }
-    # 「熊市」必須同時帶有金融／市場語境，避免 Pixabay 把 bear 解讀成野生動物。
-    if "bear" in tokens:
-        bearish = any(term in haystack for term in aliases["bear"])
-        finance_context = any(
-            term in haystack
-            for term in ("market", "stock", "finance", "crypto", "bitcoin", "trading", "chart", "economy")
-        )
-        return bearish and finance_context
-    # BTC／ETH／SOL 題材必須在素材標籤中出現對應資產或區塊鏈語境。
-    if "bitcoin" in tokens:
-        return any(term in haystack for term in aliases["bitcoin"] + aliases["cryptocurrency"])
-    if "ethereum" in tokens:
-        return any(term in haystack for term in aliases["ethereum"])
-    if "solana" in tokens:
-        return any(term in haystack for term in aliases["solana"])
-    if "xrp" in tokens or "ripple" in tokens:
-        return "xrp" in haystack or "ripple" in haystack
-    if "cardano" in tokens or "ada" in tokens:
-        return "cardano" in haystack or "ada" in haystack
-    if "zcash" in tokens or "zec" in tokens:
-        return "zcash" in haystack or "zec" in haystack
-    return any(
-        any(alias in haystack for alias in aliases.get(token, (token,)))
-        for token in anchors
+    title = str(hit.get("title") or "").lower()
+    haystack = f" {tags} {title} "
+    words = set(re.findall(r"[a-z0-9]+", str(query or "").lower()))
+
+    def has_any(*terms):
+        return any(re.search(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", haystack) for term in terms)
+
+    asset_rules = (
+        ({"bitcoin", "btc"}, ("bitcoin", "btc")),
+        ({"ethereum", "eth"}, ("ethereum", "ether", "eth")),
+        ({"solana", "sol"}, ("solana", "sol")),
+        ({"xrp", "ripple"}, ("xrp", "ripple")),
+        ({"cardano", "ada"}, ("cardano", "ada")),
+        ({"zcash", "zec"}, ("zcash", "zec")),
     )
+    matched_asset = None
+    for query_terms, aliases in asset_rules:
+        if words.intersection(query_terms):
+            matched_asset = aliases
+            break
+
+    bearish_query = bool(words.intersection({"bear", "bearish", "downtrend", "declining", "selloff", "crash"}))
+    bullish_query = bool(words.intersection({"bull", "bullish", "uptrend", "rally"}))
+    if matched_asset:
+        if not has_any(*matched_asset):
+            return False
+        if bearish_query:
+            return has_any("bear", "bearish", "downtrend", "decline", "declining", "selloff", "crash")
+        if bullish_query:
+            return has_any("bull", "bullish", "uptrend", "rally", "surge")
+        return True
+
+    if bearish_query:
+        return (
+            has_any("bear", "bearish", "downtrend", "decline", "declining", "selloff", "crash")
+            and has_any("market", "stock", "finance", "crypto", "cryptocurrency", "bitcoin", "trading", "chart", "economy")
+        )
+    if bullish_query:
+        return (
+            has_any("bull", "bullish", "uptrend", "rally", "surge")
+            and has_any("market", "stock", "finance", "crypto", "cryptocurrency", "bitcoin", "trading", "chart", "economy")
+        )
+
+    specific_terms = [
+        token for token in words
+        if len(token) >= 4 and token not in {
+            "the", "and", "for", "with", "from", "into", "over", "under",
+            "stock", "market", "chart", "screen", "network", "data", "global",
+            "finance", "financial", "digital", "technology", "trading", "exchange",
+            "server", "room", "business", "news", "video", "background",
+        }
+    ]
+    if not specific_terms:
+        return False
+    return any(has_any(term) for term in specific_terms)
 
 
 def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/broll_cache"):
