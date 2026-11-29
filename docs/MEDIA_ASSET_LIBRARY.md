@@ -18,7 +18,7 @@
 
 ## 儲存與版權安全
 
-此 GitHub repository 是公開的，因此**不會把 Pixabay 影片或圖片原檔直接 commit 到 Git**。GitHub 官方文件提醒，能對公開 repository 開 PR 的人可能讀取 base branch 的 Actions cache；所以本專案把素材庫壓縮後以 AES-256-CBC + PBKDF2 加密，再存入 Actions Cache。加密金鑰只放在 GitHub Actions Secret，不會寫進程式碼或 cache。
+此 GitHub repository 是公開的，因此**不會把 Pixabay 影片或圖片原檔直接 commit 到 Git**。GitHub 官方文件提醒，能對公開 repository 開 PR 的人可能讀取 base branch 的 Actions cache；所以本專案把素材庫壓縮後以 AES-256-CBC + PBKDF2 加密，再用同一把 Secret 計算 HMAC-SHA256 驗證完整性，最後存入 Actions Cache。加密金鑰只放在 GitHub Actions Secret，不會寫進程式碼或 cache。
 
 GitHub Actions Cache 是有保留期限與容量管理的快取，不是永久雲端硬碟；預設保留期限為 7 天。每日工作流程持續還原並建立新版本，能讓活躍素材庫持續累積；若超過保留期限沒有工作流程讀取，快取仍可能被清除。因此重要素材若未來需要永久保存，應另規劃私人儲存空間。
 
