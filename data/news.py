@@ -246,7 +246,7 @@ _NEWS_PARAGRAPH_BANS = (
 
 def _html_to_text(raw):
     """將 HTML 片段轉為純文字，供新聞正文備援擷取使用。"""
-    text = re.sub(r"(?is)<(script|style|noscript)[^>]*>.*?</\\1>", " ", raw or "")
+    text = re.sub(r"(?is)<(script|style|noscript)[^>]*>.*?</\1>", " ", raw or "")
     text = re.sub(r"(?is)<[^>]+>", " ", text)
     text = html.unescape(text)
     return re.sub(r"\s+", " ", text).strip()
