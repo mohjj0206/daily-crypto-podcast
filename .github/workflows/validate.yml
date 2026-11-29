@@ -42,4 +42,5 @@ jobs:
             market_data.py \
             chart_maker.py \
             youtube_uploader.py \
-            publish_preview_to_youtube.py
+            publish_preview_to_youtube.py \
+            media/audio.py
