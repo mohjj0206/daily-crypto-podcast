@@ -3,6 +3,7 @@
 import unittest
 
 from media.audio import _ambient_pad_samples, _chime_samples
+from media.avatars import create_speaker_avatars
 from media.subtitles import (
     _resolve_reveal_timestamps,
     fmt_ass_t,
@@ -17,6 +18,11 @@ from media.timeline import (
     compute_slide_reveal_timestamps,
     extract_dialogues_and_slide_anchors,
 )
+
+
+class AvatarModuleTests(unittest.TestCase):
+    def test_avatar_generator_is_exposed_without_eager_image_dependency(self):
+        self.assertTrue(callable(create_speaker_avatars))
 
 
 class AudioModuleTests(unittest.TestCase):
