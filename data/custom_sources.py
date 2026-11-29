@@ -95,6 +95,7 @@ def _custom_rss_items(source, tw_tz, now_utc):
             "title": title[:120],
             "excerpt": excerpt or title,
             "source_name": str(source.get("name") or source.get("id") or ""),
+            "source_type": "rss",
             "source_url": url,
             "article_url": str(entry.get("link") or ""),
             "published_at": published_at.isoformat(),
@@ -140,6 +141,7 @@ def fetch_custom_sources(tw_tz=None):
                 page = _custom_webpage(source)
                 if page:
                     page["source_name"] = str(source.get("name") or source_id)
+                    page["source_type"] = "webpage"
                     page["source_url"] = str(source.get("url") or "")
                     references.append(page)
             else:
@@ -149,7 +151,7 @@ def fetch_custom_sources(tw_tz=None):
         except Exception as error:
             print(f"custom source {source_id} 已跳過：{error}")
     enabled_count = len(_load_enabled_custom_sources())
-    rss_reference_count = sum(1 for item in references if item.get("source_url"))
+    rss_reference_count = sum(1 for item in references if item.get("source_type") == "rss")
     print(
         f"[RSS Research] total={len(references)} references "
         f"from {rss_reference_count} source items; enabled research sources={enabled_count}."
