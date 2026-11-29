@@ -231,6 +231,15 @@ def pick_assets(query, *, media_type="video", orientation="", count=1, exclude_k
     return selected
 
 
+
+def mark_asset_used(record):
+    """Update last-used timestamp and usage count for a just-selected asset."""
+    if not record or not record.get("asset_key"):
+        return
+    record["last_used_at"] = _now()
+    record["usage_count"] = int(record.get("usage_count") or 0) + 1
+    _write_record(record)
+
 def prune_library(max_bytes=MAX_LIBRARY_BYTES):
     """Keep the reusable pool bounded; evict least-recently-used assets first."""
     records = _read_records()
@@ -342,6 +351,7 @@ def fetch_pixabay_image(keywords, *, orientation="", cache_dir="assets/image_cac
                     auto_reuse=True,
                 )
                 if record:
+                    mark_asset_used(record)
                     return os.path.join(ROOT, record["relative_path"])
             except Exception as error:
                 print(f"[Asset Library] Pixabay 圖片下載失敗：{type(error).__name__}")
