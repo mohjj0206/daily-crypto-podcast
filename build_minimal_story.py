@@ -988,12 +988,8 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
             '</section>'
         )
     else:
-        chart_markup = (
-            '<section class="panel chart-placeholder">'
-            '<div class="panel-title">數據圖表</div>'
-            '<div class="placeholder-note">本頁沒有足夠的可比較數值，避免使用推測數據製圖</div>'
-            '</section>'
-        )
+        # 沒有真實圖表資料就不顯示空白模板或固定提示字。
+        chart_markup = ""
     chart_delay = float(reveal_seconds[0]) if reveal_seconds else 0.0
     chart_life = max(0.5, float(slide_duration) - chart_delay)
     chart_markup = (
@@ -1100,22 +1096,63 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
 .insight.active {{ opacity: 1 !important; visibility: visible !important; }}
 .insight.done,
 .insight:not(.active):not(.done) {{ opacity: 0 !important; visibility: hidden !important; }}
+
+/* 無固定簡報框：保留全螢幕實景，只讓正在講述的文字短暫浮現。 */
+.stage .frame {{
+  left: 6% !important; right: 6% !important; top: 15% !important; bottom: auto !important;
+  width: 88% !important; height: auto !important; max-height: 72% !important;
+  min-height: 0 !important; padding: 0 !important; overflow: visible !important;
+  border: 0 !important; border-radius: 0 !important; background: transparent !important;
+  box-shadow: none !important; backdrop-filter: none !important; display: block !important;
+}}
+.stage .content {{ display: block !important; min-height: 0 !important; height: auto !important;
+  padding: 0 !important; margin: 0 !important; background: transparent !important; }}
+.stage .topline,.stage .page-footer,.stage .headline-mark,.stage .impact-tag,
+.stage .spotlight-badge,.stage .versus-badge,.stage .step-pill,.stage .chart-placeholder {{ display: none !important; }}
+.stage .big {{ display: inline-block; max-width: 100%; margin: 0 0 22px !important;
+  padding: 0 !important; border: 0 !important; background: transparent !important;
+  box-shadow: none !important; animation: storyTitleLife 3.8s ease both !important; }}
+@keyframes storyTitleLife {{
+  0% {{ opacity: 0; transform: translateY(18px); }}
+  12%,72% {{ opacity: 1; transform: translateY(0); }}
+  100% {{ opacity: 0; transform: translateY(-10px); }}
+}}
+.stage .panel,.stage .impact-quote-box,.stage .versus-panel,.stage .spotlight-card,
+.stage .spotlight-visual,.stage .timeline-card {{
+  border: 0 !important; border-radius: 0 !important; padding: 0 !important;
+  background: transparent !important; box-shadow: none !important; backdrop-filter: none !important;
+}}
+.stage .lower {{ display: flex !important; flex-direction: column !important; gap: 18px !important;
+  align-items: flex-start !important; justify-content: flex-start !important; }}
+.stage .insights {{ display: flex !important; flex-direction: column !important; gap: 16px !important; }}
+.stage .insight {{ padding: 0 !important; margin: 0 !important; background: transparent !important;
+  border: 0 !important; box-shadow: none !important; color: #fff !important; }}
+.stage .insight-index {{ display: none !important; }}
+.stage .metric-card {{ padding: 0 !important; border: 0 !important; border-radius: 0 !important;
+  background: transparent !important; box-shadow: none !important; backdrop-filter: none !important;
+  animation: storyMetricLife var(--card-life,3s) linear both !important;
+  animation-delay: var(--card-delay,0s) !important; }}
+@keyframes storyMetricLife {{
+  0%,100% {{ opacity: 0; transform: translateY(12px); }}
+  8%,86% {{ opacity: 1; transform: translateY(0); }}
+}}
+.stage .chart-timed {{ animation: storyChartLife var(--chart-life,5s) linear both !important;
+  animation-delay: var(--chart-delay,0s) !important; }}
+@keyframes storyChartLife {{
+  0%,100% {{ opacity: 0; transform: translateY(12px); }}
+  8%,88% {{ opacity: 1; transform: translateY(0); }}
+}}
 </style></head>
 <body>
 <div class="stage{' has-broll' if broll_path and os.path.exists(broll_path) else ''}" style="--broll-cycle:{min(18.0, max(8.0, float(reveal_seconds[-1] if reveal_seconds else 18.0))):.3f}s;--slide-duration:{max(0.1, float(slide_duration)):.3f}s;">
   {_broll_background_html(broll_path)}
   <div class="content">
-    <div class="topline"><span class="brand">幣看深潛｜數據分析</span><span>{html.escape(page_label)}</span></div>
-    <div class="headline"><div class="headline-mark"></div><div class="big">{big}</div></div>
+    <div class="headline"><div class="big">{big}</div></div>
     {metrics_section}
     <div class="lower">
       {chart_markup}
-      <section class="panel">
-        <div class="panel-title">本頁解讀</div>
-        <div class="insights">{line_markup}</div>
-      </section>
+      <div class="insights">{line_markup}</div>
     </div>
-    <div class="page-footer"><span>DATA-DRIVEN DEEP DIVE</span><span>比特汪 × 以太喵</span></div>
   </div>
 </div>
 <script>
@@ -1870,7 +1907,8 @@ animation:none;}}
 .broll{{opacity:1;animation:none;transition:opacity .65s ease;}}
 .stage.has-broll .center{{animation:none !important;}}
 .big{{color:#fbbf24;font-size:88px;font-weight:900;line-height:1.12;margin-bottom:70px;
-text-shadow:0 6px 40px rgba(251,191,36,.45);}}
+text-shadow:0 6px 40px rgba(251,191,36,.45);animation:shortTitleLife 4s ease both;}}
+@keyframes shortTitleLife{{0%{{opacity:0;transform:translateY(16px);}}12%,72%{{opacity:1;transform:translateY(0);}}100%{{opacity:0;transform:translateY(-10px);}}}}
 .lines{{display:flex;flex-direction:column;gap:46px;align-items:center;}}
 .line{{font-size:62px;font-weight:800;color:#5b6675;opacity:0;visibility:hidden;
 transition:color .35s,opacity .35s,text-shadow .35s,transform .35s;}}
@@ -1922,7 +1960,7 @@ def render_short_story(story, main_result):
                         "title": item["page"].get("big", story.get("topic_title", "")),
                         "body": " ".join(item["page"].get("lines") or []),
                         "layout": "short_story",
-                    }) or story.get("broll_keywords")
+                    })
                     short_broll_path = broll_engine.fetch_pixabay_broll_reel(
                         short_broll_query,
                         clip_duration,
