@@ -325,7 +325,7 @@ class BrollLocalLibraryTests(unittest.TestCase):
                 "asset_key": "irrelevant1", "source_id": "pixabay:999:horizontal",
                 "path": cached_path, "provider": "Pixabay", "creator": "creator",
                 "source_url": "https://pixabay.com/videos/example/",
-                "title": "Bitcoin ocean", "tags": "bitcoin ocean sea",
+                "title": "Bitcoin mining rig", "tags": "bitcoin mining rig",
                 "license": "Pixabay Content License", "duration_seconds": 4,
             }
             broll_engine.reset_episode_rotation()
