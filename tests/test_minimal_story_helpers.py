@@ -68,5 +68,20 @@ class MiniStorySlideHtmlTests(unittest.TestCase):
         finally:
             os.unlink(path)
 
+
+
+class MiniStoryConfigurationTests(unittest.TestCase):
+    def test_story_configuration_is_present(self):
+        self.assertEqual(
+            (build_minimal_story.TARGET_MIN_CHARS, build_minimal_story.TARGET_MAX_CHARS),
+            (2600, 3400),
+        )
+        self.assertEqual(
+            (build_minimal_story.MAX_LINES_PER_SLIDE, build_minimal_story.MAX_LINE_CHARS),
+            (4, 14),
+        )
+        self.assertIn("CHATGPT.TXT", build_minimal_story.CHATGPT_FILENAMES)
+        self.assertEqual(build_minimal_story.CHATGPT_MIN_CHARS, 100)
+
 if __name__ == "__main__":
     unittest.main()
