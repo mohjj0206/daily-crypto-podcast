@@ -38,7 +38,7 @@
 | `build_minimal_story.py` | KEEP/REFACTOR | Mini Story 入口；2,160 行，優先拆分內容、音訊、字幕、渲染與發布。 |
 | `build_special_topic.py` | KEEP/REFACTOR | 目前預設常青教學，另保留 MODE=coin_special 舊路徑；拆成兩個獨立 pipeline。 |
 | `market_data.py` | KEEP/REFACTOR | 2,273 行；拆分新聞、行情、技術指標、鏈上、衍生品、MVRV、DCA。 |
-| `media_engine.py` | KEEP/REFACTOR | 3,442 行；音訊、時間軸、字幕、TTS 已抽至 `media/audio.py`、`media/timeline.py`、`media/subtitles.py`、`media/tts.py`，其餘仍需拆分主片、Shorts、頭像、教學渲染。 |
+| `media_engine.py` | KEEP/REFACTOR | 3,441 行；音訊、時間軸、字幕、TTS 已抽至 `media/audio.py`、`media/timeline.py`、`media/subtitles.py`、`media/tts.py`，其餘仍需拆分主片、Shorts、頭像、教學渲染。 |
 | `script_writer.py` | KEEP/REFACTOR | 1,731 行；拆分每日稿、教學稿、Metadata、驗證與文字處理。 |
 | `presentation.py` | KEEP/REFACTOR | 共用版型、文字格式、旁白對應與 B-roll 查詢；先保留穩定介面。 |
 | `broll_engine.py` | KEEP | Pixabay 查詢、語意篩選、下載、快取與素材清單。 |
