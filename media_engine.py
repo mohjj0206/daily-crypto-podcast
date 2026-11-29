@@ -1,4 +1,3 @@
-import math
 import os
 import re
 import json
@@ -9,8 +8,7 @@ import io
 import tempfile
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
-import urllib.request
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 from opencc import OpenCC
 from playwright.sync_api import sync_playwright
 
