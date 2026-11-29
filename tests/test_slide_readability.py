@@ -3,18 +3,18 @@
 import inspect
 import unittest
 
-from media import main_renderer, slide_renderer
+from media import main_renderer, slide_capture, slide_renderer
 
 
 class SlideReadabilityTests(unittest.TestCase):
     def test_overlay_title_uses_large_responsive_type(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
-        self.assertIn("font-size: clamp(52px, 4.6vw, 84px)", source)
+        self.assertIn("font-size: clamp(64px, 5vw, 96px)", source)
         self.assertIn("border-left: 9px solid #fbbf24", source)
 
     def test_spoken_content_uses_large_type_and_high_contrast(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
-        self.assertIn("font-size: clamp(40px, 3vw, 56px)", source)
+        self.assertIn("font-size: clamp(48px, 3.5vw, 68px)", source)
         self.assertIn("text-shadow: 0 3px 18px rgba(0,0,0,.98)", source)
 
     def test_active_content_has_colored_glass_card_treatment(self):
@@ -40,23 +40,49 @@ class SlideReadabilityTests(unittest.TestCase):
 
     def test_overflow_fallback_does_not_shrink_text_to_tiny_sizes(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
-        self.assertIn("titleSize > 52", source)
-        self.assertIn("const minBodySize = 38", source)
+        self.assertIn("titleSize > 64", source)
+        self.assertIn("const minBodySize = 48", source)
         self.assertIn("Math.max(minBodySize, bodySize - 2)", source)
-        self.assertIn("Math.max(52, titleSize - 2)", source)
+        self.assertIn("Math.max(64, titleSize - 2)", source)
 
 
 
     def test_previous_spoken_overlay_is_removed_when_next_point_appears(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
-        self.assertIn('if (i === activeIndex) node.classList.add("is-active");', source)
-        self.assertIn('else node.classList.add("is-hidden");', source)
+        self.assertIn('node.style.setProperty("display", "none", "important");', source)
+        self.assertIn('node.style.removeProperty("display");', source)
+        self.assertIn('frame.classList.toggle("is-overlay-hidden", !hasActiveOverlay)', source)
+        self.assertIn("endTimes[activeIndex]", source)
         self.assertNotIn('if (i < activeIndex) node.classList.add("is-dimmed");', source)
 
     def test_readability_floor_prevents_tiny_auto_shrink(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
-        self.assertIn("const minBodySize = 38", source)
-        self.assertIn("Math.max(52, titleSize - 2)", source)
+        self.assertIn("const minBodySize = 48", source)
+        self.assertIn("Math.max(64, titleSize - 2)", source)
+        self.assertNotIn("frame.style.transform =", source)
+        self.assertIn("visibleItems()", source)
+
+
+    def test_reveal_nodes_have_finite_end_times_including_the_last_node(self):
+        self.assertEqual(
+            slide_renderer.build_reveal_end_timestamps([0, 4, 8], 20),
+            [4.0, 8.0, 11.2],
+        )
+        self.assertEqual(
+            slide_renderer.build_reveal_end_timestamps([0], 20),
+            [3.2],
+        )
+        self.assertEqual(
+            slide_renderer.build_reveal_end_timestamps([0, 9], 10),
+            [9.0, 10.0],
+        )
+
+    def test_capture_prepares_active_node_before_measuring_layout(self):
+        source = inspect.getsource(slide_capture.capture_slide_video)
+        self.assertLess(
+            source.index("window.prepareSlideLayout"),
+            source.index("window.fitSlideLayout"),
+        )
 
     def test_slide_templates_do_not_force_fixed_editorial_labels(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
