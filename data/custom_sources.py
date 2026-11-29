@@ -88,7 +88,8 @@ def _custom_rss_items(source, tw_tz, now_utc):
             title = re.sub(re.escape(name), "", title, flags=re.I).strip()
             summary = re.sub(re.escape(name), "", summary, flags=re.I).strip()
         excerpt = summary[:2500].strip()
-        if len(title) < 4 and len(excerpt) < 40:
+        if len(excerpt) < 80:
+            print(f"[RSS Research] {source.get('id')}: skipped a title-only/short-summary item; no research depth counted.")
             continue
         eligible_count += 1
         found.append({
