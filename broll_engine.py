@@ -178,14 +178,17 @@ def _clean_keywords(keywords):
 
 
 def _hit_matches_query(hit, query):
-    """以素材標籤驗證主題；資產與市場狀態必須同時吻合，拒絕泛用標籤誤配。"""
+    """驗證素材標籤是否同時涵蓋幣種與場景，避免只靠單一幣名誤配。"""
     tags = str(hit.get("tags") or "").lower()
     title = str(hit.get("title") or "").lower()
     haystack = f" {tags} {title} "
     words = set(re.findall(r"[a-z0-9]+", str(query or "").lower()))
 
     def has_any(*terms):
-        return any(re.search(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", haystack) for term in terms)
+        return any(
+            re.search(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", haystack)
+            for term in terms
+        )
 
     asset_rules = (
         ({"bitcoin", "btc"}, ("bitcoin", "btc")),
@@ -201,37 +204,60 @@ def _hit_matches_query(hit, query):
             matched_asset = aliases
             break
 
+    bearish_terms = ("bear", "bearish", "downtrend", "decline", "declining", "selloff", "crash")
+    bullish_terms = ("bull", "bullish", "uptrend", "rally", "surge")
     bearish_query = bool(words.intersection({"bear", "bearish", "downtrend", "decline", "declining", "selloff", "crash"}))
-    bullish_query = bool(words.intersection({"bull", "bullish", "uptrend", "rally"}))
+    bullish_query = bool(words.intersection({"bull", "bullish", "uptrend", "rally", "surge"}))
+
     if matched_asset:
         if not has_any(*matched_asset):
             return False
         if bearish_query:
-            return has_any("bear", "bearish", "downtrend", "decline", "declining", "selloff", "crash")
+            return has_any(*bearish_terms)
         if bullish_query:
-            return has_any("bull", "bullish", "uptrend", "rally", "surge")
-        return True
+            return has_any(*bullish_terms)
+
+        # 幣種名稱本身不代表素材相關；還必須命中查詢中的場景詞或其常見同義詞。
+        context_words = words.difference(matched_asset).difference({
+            "the", "and", "for", "with", "from", "into", "over", "under",
+        })
+        context_aliases = {
+            "cryptocurrency": ("cryptocurrency", "crypto", "coin"),
+            "blockchain": ("blockchain", "network", "ledger"),
+            "trading": ("trading", "trade", "exchange", "market"),
+            "chart": ("chart", "trading", "market"),
+            "cybersecurity": ("cybersecurity", "cyber", "security", "hack", "hacking"),
+            "breach": ("breach", "hack", "hacking", "attack"),
+            "mining": ("mining", "miner", "mining rig"),
+            "payment": ("payment", "payments", "fintech"),
+            "wallet": ("wallet", "crypto wallet"),
+            "transaction": ("transaction", "transfer", "blockchain"),
+            "network": ("network", "blockchain"),
+        }
+        return any(
+            has_any(*context_aliases.get(word, (word,)))
+            for word in context_words
+            if len(word) >= 4
+        )
 
     if bearish_query:
         return (
-            has_any("bear", "bearish", "downtrend", "decline", "declining", "selloff", "crash")
+            has_any(*bearish_terms)
             and has_any("market", "stock", "finance", "crypto", "cryptocurrency", "bitcoin", "trading", "chart", "economy")
         )
     if bullish_query:
         return (
-            has_any("bull", "bullish", "uptrend", "rally", "surge")
+            has_any(*bullish_terms)
             and has_any("market", "stock", "finance", "crypto", "cryptocurrency", "bitcoin", "trading", "chart", "economy")
         )
 
-    specific_terms = [
-        token for token in words
-        if len(token) >= 4 and token not in {
-            "the", "and", "for", "with", "from", "into", "over", "under",
-            "stock", "market", "chart", "screen", "network", "data", "global",
-            "finance", "financial", "digital", "technology", "trading", "exchange",
-            "server", "room", "business", "news", "video", "background",
-        }
-    ]
+    ignored = {
+        "the", "and", "for", "with", "from", "into", "over", "under",
+        "stock", "market", "chart", "screen", "network", "data", "global",
+        "finance", "financial", "digital", "technology", "trading", "exchange",
+        "server", "room", "business", "news", "video", "background",
+    }
+    specific_terms = [word for word in words if len(word) >= 4 and word not in ignored]
     if not specific_terms:
         return False
     return any(has_any(term) for term in specific_terms)
