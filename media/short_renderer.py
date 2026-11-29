@@ -37,6 +37,10 @@ def _build_short_speaker_timeline(short_segments, short_dialogues):
 
 def render_short_video(sdata, mdata, config, *, dependencies):
     Image = dependencies["Image"]
+    ImageDraw = dependencies["ImageDraw"]
+    ImageFont = dependencies["ImageFont"]
+    get_system_font_path = dependencies["get_system_font_path"]
+    split_caption_by_pixel_width = dependencies["split_caption_by_pixel_width"]
     OpenCC = dependencies["OpenCC"]
     ThreadPoolExecutor = dependencies["ThreadPoolExecutor"]
     sync_playwright = dependencies["sync_playwright"]
@@ -184,18 +188,24 @@ def render_short_video(sdata, mdata, config, *, dependencies):
         "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, "
         "MarginV, Effect, Text\n"
     )
+    short_caption_font = ImageFont.truetype(get_system_font_path(), 68)
+    short_caption_measure = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    short_caption_max_width = SHORT_VIDEO_WIDTH - 160
     short_subtitle_events = []
     subtitle_time = 0.0
     for _, _, spoken_text, segment_duration in short_segments:
         clean_text = re.sub(r"[{}\\]", "", spoken_text).strip()
-        subtitle_chunks = split_short_subtitle_text(clean_text)
-        total_width = sum(
-            short_subtitle_visual_width(chunk)
-            for chunk, _ in subtitle_chunks
+        subtitle_chunks = split_caption_by_pixel_width(
+            short_caption_measure, clean_text, short_caption_font,
+            short_caption_max_width,
         )
+        chunk_widths = [
+            max(1, short_caption_font.getlength(chunk))
+            for chunk in subtitle_chunks
+        ]
+        total_width = sum(chunk_widths)
         segment_time = subtitle_time
-        for index, (chunk, scale_percent) in enumerate(subtitle_chunks):
-            chunk_width = short_subtitle_visual_width(chunk)
+        for index, (chunk, chunk_width) in enumerate(zip(subtitle_chunks, chunk_widths)):
             subtitle_end = (
                 subtitle_time + segment_duration
                 if index == len(subtitle_chunks) - 1
@@ -203,13 +213,9 @@ def render_short_video(sdata, mdata, config, *, dependencies):
             )
             highlighted = re.sub(
                 keyword_pattern,
-                r"{\\b1\\c&H0024BFFF&}\1{\\b0\\c&H0000D7FF&}",
+                r"{\\b1\\c&H0024BFFF&}\\1{\\b0\\c&H0000D7FF&}",
                 chunk,
             )
-            if scale_percent != 100:
-                highlighted = (
-                    f"{{\\fscx{scale_percent}\\fscy{scale_percent}}}{highlighted}"
-                )
             highlighted = r"{\an2\pos(540,1650)}" + highlighted
             short_subtitle_events.append(
                 f"Dialogue: 0,{fmt_ass_t(segment_time)},{fmt_ass_t(subtitle_end)},"
