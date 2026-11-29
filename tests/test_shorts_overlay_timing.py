@@ -7,6 +7,15 @@ from media.short_renderer import render_short_video
 
 
 class ShortsOverlayTimingTests(unittest.TestCase):
+    def test_broll_and_narration_overlay_are_not_interleaved(self):
+        source = inspect.getsource(render_short_video)
+
+        self.assertIn("object-fit:cover; opacity:1;", source)
+        self.assertIn("background:transparent !important;", source)
+        self.assertNotIn("@keyframes shortSlideInterlude", source)
+        self.assertNotIn("@keyframes shortBrollInterlude", source)
+        self.assertNotIn("animation:shortSlideInterlude", source)
+
     def test_topic_overlays_do_not_disappear_after_fixed_five_seconds(self):
         source = inspect.getsource(render_short_video)
 
