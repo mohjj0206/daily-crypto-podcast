@@ -1,0 +1,108 @@
+"""主影片縮圖標題排版與衝擊式縮圖繪製。"""
+
+import os
+import re
+from PIL import Image, ImageDraw, ImageFont
+
+
+def split_thumb_title(text, font, draw, max_width, max_lines=3):
+    text = re.sub(r'\s+', '', text).strip()
+    if not text:
+        return []
+
+    preferred_breaks = ('！', '？', '：', '｜', '，', '、')
+    lines = []
+    current = ''
+    for char in text:
+        trial = current + char
+        if draw.textbbox((0, 0), trial, font=font)[2] <= max_width:
+            current = trial
+        else:
+            if current:
+                lines.append(current)
+            current = char
+        if len(current) >= 11 and char in preferred_breaks:
+            lines.append(current)
+            current = ''
+        elif len(current) >= 12:
+            lines.append(current)
+            current = ''
+
+    if current:
+        lines.append(current)
+
+    return lines
+
+
+def _cjk_chars(text):
+    return "".join(ch for ch in str(text or "") if "\u4e00" <= ch <= "\u9fff")
+
+
+def _fit_cjk_hook(text, fallback):
+    compact = _cjk_chars(text)
+    if 6 <= len(compact) <= 9:
+        return compact
+    if len(compact) > 9:
+        return compact[:9]
+    return fallback
+
+
+def _daily_thumb_hook(mdata, sdata):
+    fng = mdata.get("fng_num")
+    pct = mdata.get("btc_pct")
+    if fng is not None and int(fng) <= 40:
+        return f"恐慌指數{int(fng)}守得住"
+    if pct is not None and float(pct) <= -3:
+        return "比特幣急跌了"
+    if pct is not None and float(pct) >= 3:
+        return "比特幣急漲了"
+    raw = re.sub(r"^【幣看趨勢】|\([^)]+\)$", "", str(sdata.get("video_title") or ""))
+    for part in re.split(r"[，。！？、\s｜|]+", raw):
+        hook = _fit_cjk_hook(part, "")
+        if hook:
+            return hook
+    return "比特幣守得住"
+
+
+def _draw_impact_thumb(image, hook, badges, avatar_box, get_system_font_path):
+    draw = ImageDraw.Draw(image)
+    width, height = image.size
+    draw.rectangle((0, 0, width, height), fill="#070b14")
+    draw.rectangle((0, 0, int(width * 0.035), height), fill="#f59e0b")
+    font_path = get_system_font_path()
+    max_text_width = int(width * 0.62)
+    hook_font = ImageFont.truetype(font_path, 72)
+    for size in range(int(height * 0.22), 48, -4):
+        candidate = ImageFont.truetype(font_path, size)
+        if draw.textbbox((0, 0), hook, font=candidate)[2] <= max_text_width:
+            hook_font = candidate
+            break
+    text_x = int(width * 0.07)
+    text_y = int(height * 0.22)
+    draw.text((text_x + 8, text_y + 8), hook, font=hook_font, fill="#000000")
+    draw.text(
+        (text_x, text_y), hook, font=hook_font, fill="#fff7ed",
+        stroke_width=max(6, hook_font.size // 12), stroke_fill="#000000",
+    )
+    badge_font = ImageFont.truetype(font_path, max(28, int(height * 0.055)))
+    badge_x = int(width * 0.68)
+    badge_y = int(height * 0.62)
+    for label, fill in badges:
+        draw.rounded_rectangle(
+            (badge_x, badge_y, width - int(width * 0.04), badge_y + int(height * 0.12)),
+            radius=18, fill=fill,
+        )
+        draw.text(
+            (badge_x + 24, badge_y + int(height * 0.025)),
+            label, font=badge_font, fill="#ffffff",
+        )
+        badge_y += int(height * 0.15)
+    if avatar_box and os.path.exists("avatar.png"):
+        left, top, box_w, box_h = avatar_box
+        with Image.open("avatar.png") as avatar:
+            avatar = avatar.convert("RGBA").resize((box_w, box_h), Image.LANCZOS)
+            image.paste(avatar, (left, top), avatar)
+        draw.rounded_rectangle(
+            (left - 8, top - 8, left + box_w + 8, top + box_h + 8),
+            radius=28, outline="#f59e0b", width=8,
+        )
