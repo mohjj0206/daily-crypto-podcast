@@ -126,6 +126,53 @@ def get_episode_audit():
     return [dict(item) for item in _episode_audit]
 
 
+def get_episode_audit_summary():
+    """彙總 metadata 與 CLIP 分數，方便直接比較素材搜尋關聯性。"""
+    screens = [
+        item for item in _episode_audit
+        if item.get("event") in ("pixabay_visual_screen", "library_visual_screen")
+    ]
+    scores = [
+        float(item["visual_relevance"]["score"])
+        for item in screens
+        if item.get("visual_relevance", {}).get("available")
+        and isinstance(item.get("visual_relevance", {}).get("score"), (int, float))
+    ]
+    selected = [
+        item.get("visual_relevance", {}).get("score")
+        for item in _episode_audit
+        if item.get("event") == "selected"
+        and item.get("visual_relevance", {}).get("available")
+        and isinstance(item.get("visual_relevance", {}).get("score"), (int, float))
+    ]
+    reasons = {}
+    for item in _episode_audit:
+        if item.get("event") not in ("candidate_rejected", "library_rejected"):
+            continue
+        reason = str(item.get("reason") or "unknown")
+        reasons[reason] = reasons.get(reason, 0) + 1
+
+    def average(values):
+        return round(sum(values) / len(values), 4) if values else None
+
+    return {
+        "visual_model": "OpenCLIP ViT-B-32 laion2b_s34b_b79k",
+        "visual_screens": len(screens),
+        "visual_scores_available": len(scores),
+        "visual_accepted": sum(
+            bool(item.get("visual_relevance", {}).get("accepted")) for item in screens
+        ),
+        "visual_rejected": sum(
+            not bool(item.get("visual_relevance", {}).get("accepted")) for item in screens
+        ),
+        "mean_visual_similarity": average(scores),
+        "mean_selected_visual_similarity": average(selected),
+        "min_visual_similarity": min(scores) if scores else None,
+        "max_visual_similarity": max(scores) if scores else None,
+        "rejection_reasons": reasons,
+    }
+
+
 def _audit_broll(event, **details):
     record = {"timestamp": round(time.time(), 3), "event": event, **details}
     _episode_audit.append(record)
