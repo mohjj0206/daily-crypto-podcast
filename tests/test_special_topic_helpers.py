@@ -54,7 +54,7 @@ class SpecialTopicSelectionTests(unittest.TestCase):
     def test_auto_selection_prefers_title_match_and_freshness(self):
         from data.special_topic import select_coin
         articles = [
-            self.article("BTC 市場觀察", published=10),
+            self.article("BTC Bitcoin 比特幣 市場觀察", published=10),
             self.article("Ethereum 市場觀察", published=20),
         ]
         self.assertEqual(select_coin("AUTO", articles), "BTC")
