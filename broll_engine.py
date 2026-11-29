@@ -85,6 +85,8 @@ def _write_concat_list(list_path, media_paths):
     with open(list_path, "w", encoding="utf-8") as handle:
         for media_path in media_paths:
             handle.write(f"file '{media_path}'\n")
+
+
 def _cache_dir(cache_dir):
     os.makedirs(cache_dir, exist_ok=True)
     return cache_dir
