@@ -1124,7 +1124,26 @@ apply(a);if(a<nodes.length-1)requestAnimationFrame(tick);}}apply(-1);requestAnim
 def render_short_story(story, main_result):
     W, H = media_engine.SHORT_VIDEO_WIDTH, media_engine.SHORT_VIDEO_HEIGHT
     short_pages = main_result["pages"][:2]
-    short_total = min(60.0, sum(item["dur"] for item in short_pages))
+    requested_short_total = min(60.0, sum(item["dur"] for item in short_pages))
+    subtitle_events = main_result.get("subtitle_events") or []
+    # Never trim a TTS segment in the middle of a spoken line. If the first two
+    # pages exceed the Shorts limit, end at the latest complete dialogue boundary.
+    if sum(item["dur"] for item in short_pages) > 60.0:
+        complete_ends = [
+            float(end) for _start, end, _spoken in subtitle_events
+            if 0 < float(end) <= 60.0
+        ]
+        if not complete_ends:
+            raise RuntimeError(
+                "[Minimal Shorts] 60 秒內沒有完整口播句可安全收尾，拒絕輸出遭截斷的短片。"
+            )
+        short_total = max(complete_ends)
+        print(
+            f"[Minimal Shorts] 原始片段超過 60 秒，改在完整口播句結尾 "
+            f"{short_total:.2f}s 收尾，不切斷句子。"
+        )
+    else:
+        short_total = requested_short_total
     remaining = short_total
     clip_durations = []
     for item in short_pages:
@@ -1227,12 +1246,10 @@ def render_short_story(story, main_result):
          "-c", "copy", "story_short_base.mp4"], check=True,
     )
     short_subtitle_events = []
-    for start, end, spoken in main_result.get("subtitle_events", []):
-        if start >= short_total:
-            continue
-        clipped_end = min(float(end), short_total)
-        if clipped_end > float(start):
-            short_subtitle_events.append((float(start), clipped_end, spoken))
+    for start, end, spoken in subtitle_events:
+        # Keep complete subtitle/audio intervals only; no partial final caption.
+        if float(start) < short_total and float(end) <= short_total + 0.001:
+            short_subtitle_events.append((float(start), float(end), spoken))
     if not short_subtitle_events:
         raise RuntimeError("[Minimal Shorts] 沒有可用的旁白字幕事件，停止輸出無字幕短影音。")
     short_ass_path = build_ass(
