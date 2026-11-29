@@ -37,7 +37,7 @@
 | 模組 | 目前主要職責 | 初步處理 |
 |---|---|---|
 | `market_data.py` | RSS、新鮮度篩選、報價、K 線、技術指標、鏈上／衍生品、穩定幣、MVRV、DCA | 後續拆成 data 子模組 |
-| `media_engine.py` | 主影片、Shorts、頭像、片頭片尾、教學渲染 | 保留相容入口；音訊、時間軸、字幕、TTS 已拆出，下一步拆渲染器 |
+| `media_engine.py` | 主影片、Shorts、頭像、片頭片尾、教學渲染 | 保留相容入口；音訊、時間軸、字幕、TTS、縮圖已拆出，下一步拆渲染器 |
 | `script_writer.py` | 每日腳本、標題與章節、快取、教學稿、對話及內容正規化 | 拆成 daily/tutorial/validation |
 | `presentation.py` | 版面、文字格式、幣價與 MVRV 格式、旁白對應投影片、B-roll 查詢 | 保留為共用 presentation 層，再視需要拆分 |
 | `broll_engine.py` | Pixabay 搜尋、素材下載、語意篩選、快取與素材清單 | 保留獨立 media 子模組 |
@@ -140,7 +140,15 @@
 - `validate.yml` 已納入 `media/tts.py` 語法檢查及上述 unittest；尚待新 Draft PR 觸發 CI，通過後才算完成驗證。
 - `media_engine.py` 現在 3,441 行，較原始 4,007 行減少 565 行。尚未呼叫 Google TTS API，也未進行 FFmpeg 片尾音訊或影片實際渲染測試。
 
-## 11. 建議執行階段
+## 11. 第五個模組拆分：縮圖排版
+
+- 新增 `media/thumbnails.py`，集中主影片縮圖標題斷行、CJK hook 長度調整、每日市場訊號縮圖 hook 與衝擊式縮圖繪製。
+- `media_engine.py` 保留既有 helper 名稱及包裝函式；字型路徑透過 callback 傳入，避免新模組依賴媒體引擎。
+- Pillow 改為只在實際繪製縮圖時延遲匯入，純文字 helper 測試不依賴影像套件。
+- 新增縮圖 hook 單元測試，並納入 CI 語法檢查。
+- 此次只移動既有邏輯，沒有更改縮圖設計或輸出規則；仍需以實際產出縮圖做視覺驗收。
+
+## 12. 建議執行階段
 
 ### Phase 1 — 盤點與依賴基線（已部分完成）
 - 已建立逐檔用途清冊與主要入口依賴圖。
@@ -170,7 +178,7 @@
 - 分別產生主影片、Mini Story、教學片與 Shorts 預覽。
 - 最後由使用者明確確認後，才執行正式 YouTube 上傳驗收。
 
-## 12. 執行限制
+## 13. 執行限制
 
 - 不在整理過程中觸發每日排程、製片 Workflow 或 YouTube 上傳。
 - 不清空、覆寫或自動重置 `CHATGPT.TXT`。
