@@ -431,3 +431,11 @@
 - `tests/test_media_modules.py` 增加逐句時間、平均備援、空項目與零時長測試。
 - `validate.yml` 增加 Mini Story 入口 import smoke test，避免新模組雖可編譯但入口匯入失敗。
 - 這是純時間計算拆分，沒有改動影片素材、字幕樣式、TTS 生成、FFmpeg、Playwright 或上傳流程；最新提交仍待 GitHub Actions 實際驗證。
+
+
+## 35. Mini Story JSON Schema 模組驗證
+
+- 確認 `scripts/story_schema.py` 已集中 Mini Story 主播文字清理、KPI／圖表欄位驗證、逐頁 JSON 正規化與 fallback；`build_minimal_story.py` 保留原函式相容匯入。
+- 新增 `tests/test_story_schema.py`，測試錯誤主播名稱清理、模板標籤隱藏、KPI 來源要求、圖表最低數值點數、空白頁剔除與 fallback。
+- `validate.yml` 加入 story_schema 編譯與 import smoke test。
+- 本階段只測試純函式，沒有讀寫 `CHATGPT.TXT`、呼叫 Gemini 或執行製片。
