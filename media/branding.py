@@ -63,3 +63,29 @@ def create_outro_frame(main_video_width, main_video_height, get_system_font_path
     )
     image = Image.alpha_composite(image.convert("RGBA"), overlay).convert("RGB")
     image.save("outro_frame.png")
+
+
+def create_outro_video(outro_duration, main_video_width, main_video_height, video_fps, video_crf):
+    """使用 outro_frame.png 輸出指定長度的 Full HD 片尾影片。"""
+    duration = max(0.1, float(outro_duration))
+    fade_in_duration = min(1.0, duration)
+    fade_out_duration = min(2.0, duration)
+    fade_out_start = max(0.0, duration - fade_out_duration)
+    video_filter = (
+        f"scale={int(main_video_width)}:{int(main_video_height)}:flags=lanczos,"
+        f"fps={video_fps},"
+        f"fade=t=in:st=0:d={fade_in_duration:g},"
+        f"fade=t=out:st={fade_out_start:g}:d={fade_out_duration:g},"
+        "format=yuv420p"
+    )
+    subprocess.run(
+        [
+            "ffmpeg", "-y", "-loop", "1", "-framerate", str(video_fps),
+            "-i", "outro_frame.png", "-t", f"{duration:g}",
+            "-vf", video_filter,
+            "-an", "-r", str(video_fps), "-c:v", "libx264",
+            "-tune", "stillimage", "-preset", "medium", "-crf", str(video_crf),
+            "-pix_fmt", "yuv420p", "outro.mp4",
+        ],
+        check=True,
+    )
