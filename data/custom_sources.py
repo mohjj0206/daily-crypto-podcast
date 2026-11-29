@@ -39,7 +39,11 @@ def _load_enabled_custom_sources():
         items = payload.get("sources") or []
     enabled = []
     for item in items:
-        if not isinstance(item, dict) or item.get("enabled") is not True:
+        if (
+            not isinstance(item, dict)
+            or item.get("enabled") is not True
+            or item.get("research_context") is not True
+        ):
             continue
         if not str(item.get("url") or "").strip():
             continue
@@ -122,16 +126,15 @@ def fetch_custom_sources(tw_tz=None):
             else:
                 print(f"custom source {source_id} 類型不支援，已跳過。")
         except urllib.error.HTTPError as error:
-            if error.code in (403, 429):
-                continue
-            print(f"custom source {source_id} 已跳過：{error}")
+            print(f"custom source {source_id} HTTP {error.code}，本次無法讀取：{error}")
         except Exception as error:
-            message = str(error)
-            if "HTTP Error 403" in message or "HTTP Error 429" in message:
-                continue
             print(f"custom source {source_id} 已跳過：{error}")
-    print(f"custom sources：啟用來源整理出 {len(references)} 則背景參考。")
-    return references[:8]
+    enabled_count = len(_load_enabled_custom_sources())
+    print(
+        f"custom research sources：{len(references)} 則背景參考；"
+        f"啟用研究來源 {enabled_count} 個。"
+    )
+    return references[:12]
 
 
 # ── 主流程：彙總所有市場數據 ──────────────────────────────────────────
