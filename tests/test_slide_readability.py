@@ -33,9 +33,10 @@ class SlideReadabilityTests(unittest.TestCase):
 
     def test_overflow_fallback_does_not_shrink_text_to_tiny_sizes(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
-        self.assertIn("titleSize > 42", source)
+        self.assertIn("titleSize > 52", source)
         self.assertIn("const minBodySize = 38", source)
         self.assertIn("Math.max(minBodySize, bodySize - 2)", source)
+        self.assertIn("Math.max(52, titleSize - 2)", source)
 
 
 
