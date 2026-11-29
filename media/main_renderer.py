@@ -5,6 +5,7 @@ import re
 import subprocess
 
 from media.ffmpeg_utils import verify_media_output
+from media.subtitles import split_caption_by_pixel_width
 
 
 def _verify_rendered_video_duration(video_path, expected_duration, tolerance=1.25):
@@ -131,6 +132,9 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     speech_elapsed = 0.0
     slide_start_times = {}
     speaker_intervals = {"F": [], "M": []}
+    caption_font = ImageFont.truetype(get_system_font_path(), 66)
+    caption_measure = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    caption_max_width = MAIN_VIDEO_WIDTH - 480
     for idx, _, txt, dur in results:
         role = dialogues[idx][0]
         speaker = "F" if role in ("女", "F") else "M"
@@ -155,10 +159,11 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         split_txt = [part.strip() for part in re.split(r'[，。！？、；：…!?;\n]+', tw_txt) if part.strip()]
         sub_segments = []
         for segment in split_txt:
-            if len(segment) > 24:
-                sub_segments.extend(presentation.split_keeping_numbers(segment, 20))
-            else:
-                sub_segments.append(segment)
+            sub_segments.extend(
+                split_caption_by_pixel_width(
+                    caption_measure, segment, caption_font, caption_max_width
+                )
+            )
 
         sub_segments = [re.sub(r'\s+', ' ', segment).strip() for segment in sub_segments if segment.strip()]
         # 依實際送入 TTS 的發音文字估算字幕片段權重，避免 0.587 等數字
