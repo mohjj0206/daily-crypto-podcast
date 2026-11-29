@@ -484,7 +484,9 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
                 "attribution_required_by_provider": False,
                 "reused_from_library": False,
             })
-            _save_short_library_clip(local, hit, orient, query)
+            library_record = _save_short_library_clip(local, hit, orient, query)
+            if library_record:
+                _episode_manifest[-1]["library_asset_key"] = library_record.get("asset_key", "")
             _record_history(_episode_manifest[-1:])
             print(
                 f"[Pixabay B-Roll] 成功套用實景動態影片：{query} -> "
