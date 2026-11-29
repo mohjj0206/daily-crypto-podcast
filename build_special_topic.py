@@ -28,6 +28,10 @@ from data.special_topic import (
     coin_match_score,
     deduplicate_articles,
     entry_timestamp,
+    select_coin,
+    search_feed_url,
+    select_trigger_article,
+    article_context,
 )
 import presentation
 import script_writer
