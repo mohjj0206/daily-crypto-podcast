@@ -159,6 +159,9 @@ def main():
     with open("daily_broll_manifest.json", "w", encoding="utf-8") as handle:
         json.dump(broll_manifest, handle, ensure_ascii=False, indent=2)
         handle.write("\n")
+    with open("daily_broll_audit.json", "w", encoding="utf-8") as handle:
+        json.dump({"search_audit": broll_engine.get_episode_audit()}, handle, ensure_ascii=False, indent=2)
+        handle.write("\n")
     broll_credits = _broll_attribution(broll_manifest)
 
     # 上傳前先確認主片與 Shorts 的影音檔案完整性；技術檔案不合格時禁止上傳。
