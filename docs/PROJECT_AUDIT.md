@@ -460,3 +460,13 @@
 - 新模組明確匯入 `time`。原投影片模組使用 `time.monotonic()` 卻未明確匯入 `time`，拆分後一併補正，避免錄製時發生 NameError。
 - `tests/test_media_modules.py` 新增模組 import 測試；`validate.yml` 加入新模組 py_compile 與 import smoke test，並移除重複的 `scripts/story_schema.py` 編譯項目。
 - 本輪未啟動 Playwright、FFmpeg、正式製片或 YouTube 上傳。新提交會由 PR 驗證 workflow 自動檢查，尚待結果確認。
+
+
+## 補充整理：共用服務與相容介面
+
+- 新增 `scripts/brief.py`，集中每日編輯簡報 JSON 解析、新聞卡來源對齊、週條件清理、投影片錨點驗證及口播字數計算；`script_writer.py` 保留原 helper 相容匯入。
+- 新增 `scripts/story_schema.py`，集中 Mini Story 主播名稱清理、KPI／圖表欄位驗證、逐頁內容正規化及 fallback；`build_minimal_story.py` 保留原 helper 相容匯入。
+- `build_special_topic.py` 改用 `scripts.ai_provider` 的 Gemini／OpenRouter 共用備援與 `data.news` 的 HTTP helper，移除重複模型清單、文字 API 呼叫及不必要的 `script_writer` AI 備援依賴；仍保留 `script_writer.generate_tutorial_script`，因常青教學流程確實使用它。
+- 單幣專題文字清理改共用 `scripts.text.clean_txt`，保留原本 HTML unescape、平台名稱正規化及空白折疊結果。
+- 新增 `tests/test_special_topic_helpers.py`，驗證 provider wrapper 與文字清理，不呼叫外部 AI 或網路。
+- 以上變更沒有啟動正式製片、TTS、FFmpeg、Playwright 或 YouTube 上傳。
