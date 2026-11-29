@@ -325,3 +325,12 @@
 - 模組直接依賴 `data.news` 的 HTTP helper，沒有反向匯入 `market_data`。
 - `market_data.py` 從約 703 行進一步降至約 480 行。
 - 新增 CI 編譯與匯入檢查；未呼叫外部 API，未改寫 MVRV 快取。
+
+
+## 29. 第二十六個模組拆分：自訂研究來源
+
+- 新增 `data/custom_sources.py`，集中讀取 `knowledge_base/custom_sources.json`、RSS 時效與主題篩選、網頁正文摘錄及來源錯誤處理。
+- 使用 `data.news` 的 HTTP、新聞分類與發布時間工具；沒有反向匯入 `market_data`。
+- `market_data.fetch_custom_sources()` 保留相容入口。
+- `market_data.py` 從約 493 行降至約 400 行。
+- 新增 CI 語法與 import smoke test；沒有實際連線使用者設定的來源。
