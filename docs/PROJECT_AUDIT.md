@@ -498,3 +498,11 @@
 - 新模組使用獨立的 Story HTML 結構與錄影時間軸，不直接套用每日主片 `media.slide_capture` 的 poster/tail 流程，避免改變既有成片時間軸。
 - `build_minimal_story.py` 從約 1,481 行降至約 1,405 行；CI 加入新模組編譯及入口匯入檢查。
 - 沒有啟動瀏覽器錄影、FFmpeg 或正式製片。
+
+
+## 常青教學入口縮排修正（2026-11-29）
+
+- 靜態檢查 build_special_topic.py 時發現 main() 內的區域匯入 youtube_uploader 多縮排一層，屬於 Python 語法錯誤，會使入口無法載入。
+- 已將該行縮排修正為與同區塊的 chart_maker、media_engine 匯入一致；沒有更動教學流程、課程選擇、進度回寫或上傳條件。
+- validate.yml 原本已將 build_special_topic.py 納入 py_compile；最新提交仍需等待 GitHub Actions 實際結果，尚未宣稱驗證通過。
+- 未執行常青教學製片、TTS、Playwright、FFmpeg、課程進度回寫或 YouTube 上傳。
