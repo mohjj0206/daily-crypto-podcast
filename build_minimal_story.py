@@ -25,6 +25,17 @@ import script_writer
 import market_data
 import broll_engine
 import media_engine
+from scripts.story_schema import (
+    MAX_LINE_CHARS,
+    MAX_LINES_PER_SLIDE,
+    _clean_text,
+    _fallback_story,
+    _len_lines,
+    _normalize_chart,
+    _normalize_metrics,
+    _normalize_story,
+)
+
 from scripts.story_research import (
     _custom_target_range,
     _extract_source_section_blocks,
@@ -58,27 +69,14 @@ FPS = media_engine.VIDEO_FPS
 # 單一主題總口播字數目標（含開場；頁數不設硬性限制）。
 TARGET_MIN_CHARS = 2600
 TARGET_MAX_CHARS = 3400
-# 每頁短句上限與每行字數上限。
-MAX_LINES_PER_SLIDE = 4
-MAX_LINE_CHARS = 14
 
 # 根目錄自訂深度素材檔（CHATGPT.txt）。
 CHATGPT_FILENAMES = ("CHATGPT.txt", "CHATGPT.TXT")
 # 有效內文超過此字數才進入專屬主題製片模式。
 CHATGPT_MIN_CHARS = 100
 # 男主播唯一名稱為「比特汪」。
-_WRONG_DOG_RE = re.compile(r"位元[汪犬]")
-
 
 # ── 頭像路徑解析（含檔案存在檢查與圓形裁切備援） ──────────────
-def _clean_text(text):
-    """共用文字清理：統一主播名稱，並移除不應出現在節目中的外部品牌字眼。"""
-    cleaned = presentation.sanitize_text(str(text or ""))
-    cleaned = _WRONG_DOG_RE.sub("比特汪", cleaned)
-    return cleaned.replace("投資家" + "富士", "").strip()
-
-
-# ── 抓取開場用 BTC／ETH 現價（CoinGecko 簡單行情） ──────────
 def fetch_opening_prices():
     """沿用 market_data 的報價驗證與備援來源，避免 Mini Story 自行維護一套行情 API。"""
     prices = {"BTC": None, "ETH": None}
@@ -269,144 +267,6 @@ def _build_story_prompt(news_items, prices):
 【今日新聞正文】
 {news_joined}
 """
-
-
-def _len_lines(slide):
-    return [str(x).strip() for x in (slide.get("lines") or []) if str(x).strip()]
-
-
-def _normalize_metrics(raw_metrics, require_source=False):
-    """整理 KPI 卡片，只保留素材明確提供的數據。"""
-    metrics = []
-    for item in raw_metrics or []:
-        if not isinstance(item, dict):
-            continue
-        label = _clean_text(item.get("label"))
-        value = _clean_text(item.get("value"))
-        detail = _clean_text(item.get("detail"))
-        source = _clean_text(item.get("source"))
-        if label.casefold() in {"本頁解讀", "數據分析", "重點整理", "核心洞察", "市場觀察", "數據圖表", "分析重點"}:
-            label = ""
-        if value and (source or not require_source):
-            metrics.append({
-                "label": label[:18], "value": value[:24],
-                "detail": detail[:42], "source": source[:90],
-            })
-        if len(metrics) >= 4:
-            break
-    return metrics
-
-
-def _normalize_chart(raw_chart, require_source=False):
-    """整理比較圖表；只接受明確數值，避免缺值或文字被誤畫成數據。"""
-    if not isinstance(raw_chart, dict):
-        return None
-    labels = raw_chart.get("labels") or []
-    values = raw_chart.get("values") or []
-    points = []
-    for label, value in zip(labels, values):
-        try:
-            number = float(value)
-        except (TypeError, ValueError):
-            continue
-        if not str(label).strip():
-            continue
-        points.append({"label": _clean_text(label)[:14], "value": number})
-        if len(points) >= 6:
-            break
-    source = _clean_text(raw_chart.get("source"))
-    if len(points) < 2 or (require_source and not source):
-        return None
-    return {
-        "title": _clean_text(raw_chart.get("title") or "數據比較")[:30],
-        "unit": _clean_text(raw_chart.get("unit") or "")[:12],
-        "source": source[:120],
-        "points": points,
-    }
-
-
-def _normalize_story(raw, news_items, prices, require_source=False):
-    data = json.loads(raw)
-    if not isinstance(data, dict):
-        raise ValueError("story JSON 不是物件")
-
-    slides_in = data.get("slides") or []
-    if not slides_in:
-        raise ValueError("story 缺少 slides")
-
-    opening = []
-    for line in data.get("opening") or []:
-        role = "男" if str(line.get("role")) == "男" else "女"
-        text = _clean_text(line.get("text"))
-        if text:
-            opening.append((role, text))
-    # 開場沒有內容時，用一句不報價的預設開場。
-    if not opening:
-        opening = [("男", f"今天我們只聊一件最關鍵的事，先把時間留給這個主題。")]
-
-    slides = []
-    for slide in slides_in:
-        lines = _len_lines(slide)[:MAX_LINES_PER_SLIDE]
-        lines = [ln[:MAX_LINE_CHARS] for ln in lines]
-        if not lines:
-            continue
-        dialogue = []
-        for line in slide.get("dialogue") or []:
-            role = "男" if str(line.get("role")) == "男" else "女"
-            text = _clean_text(line.get("text"))
-            if text:
-                dialogue.append((role, text))
-        if not dialogue:
-            continue
-        slides.append(
-            {
-                "big": _clean_text(slide.get("big"))[:16],
-                "lines": lines,
-                "metrics": _normalize_metrics(slide.get("metrics"), require_source),
-                "chart": _normalize_chart(slide.get("chart"), require_source),
-                "source_sections": [
-                    _clean_text(section) for section in (slide.get("source_sections") or [])
-                    if str(section).strip()
-                ],
-                "dialogue": dialogue,
-            }
-        )
-
-    if not slides:
-        raise ValueError("story 沒有可用的 slides")
-
-    return {
-        "topic_title": _clean_text(data.get("topic_title") or "極簡故事")[:30],
-        "topic_summary": _clean_text(data.get("topic_summary")),
-        "broll_keywords": str(data.get("broll_keywords") or "cryptocurrency,finance,data"),
-        "yt_title": _clean_text(data.get("yt_title") or data.get("topic_title") or "極簡故事"),
-        "opening": opening,
-        "slides": slides,
-    }
-
-
-def _fallback_story(news_items, prices):
-    """模型解析失敗時的內建完整保底結構，確保 build_story 永不回傳 None。"""
-    topic_title = "今日市場深度聚焦"
-    if news_items:
-        topic_title = _clean_text(news_items[0].get("title") or topic_title)[:30] or topic_title
-    summary = _clean_text(news_items[0].get("title")) if news_items else ""
-    opening = [("男", "今天我們只聊一件最關鍵的事，先把時間留給這個主題。")]
-    slides = [
-        {
-            "big": topic_title[:16],
-            "lines": ["今日重點", "一次看懂"],
-            "dialogue": [("女", "今天的市場出現關鍵變化，我們用生活化的方式把它講清楚。")],
-        }
-    ]
-    return {
-        "topic_title": topic_title,
-        "topic_summary": summary,
-        "broll_keywords": "cryptocurrency,finance,data",
-        "yt_title": topic_title,
-        "opening": opening,
-        "slides": slides,
-    }
 
 
 def build_story(news_items, prices):
