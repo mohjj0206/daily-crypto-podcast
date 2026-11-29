@@ -53,6 +53,7 @@ jobs:
             media/thumbnails.py \
             media/avatars.py \
             media/branding.py \
-            media/tutorial_cards.py
+            media/tutorial_cards.py \
+            media/tutorial_render.py
           python -c "from media.audio import _ambient_pad_samples, _chime_samples, ensure_broadcast_audio, mix_voice_with_bed; assert _ambient_pad_samples()[0] and _chime_samples()[0]"
           python -m unittest discover -s tests -v
