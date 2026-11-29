@@ -226,7 +226,7 @@ def _hit_matches_query(hit, query):
             matched_asset = aliases
             break
 
-    bearish_query = bool(words.intersection({"bear", "bearish", "downtrend", "declining", "selloff", "crash"}))
+    bearish_query = bool(words.intersection({"bear", "bearish", "downtrend", "decline", "declining", "selloff", "crash"}))
     bullish_query = bool(words.intersection({"bull", "bullish", "uptrend", "rally"}))
     if matched_asset:
         if not has_any(*matched_asset):
