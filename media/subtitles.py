@@ -136,7 +136,7 @@ def split_short_subtitle_text(text, max_width=None, shrink_limit=None):
 def split_caption_by_pixel_width(draw, text, font, max_width):
     """Wrap subtitle text using the actual font metrics; never leave an overwide token intact."""
     tokens = re.findall(
-        r"\\$?\\d+(?:,\\d{3})*(?:\\.\\d+)?%?|[A-Za-z]+(?:[A-Za-z0-9._-]*[A-Za-z0-9])?|.",
+        r"\$?\d+(?:,\d{3})*(?:\.\d+)?%?|[A-Za-z]+(?:[A-Za-z0-9._-]*[A-Za-z0-9])?|.",
         str(text or ""),
     )
     lines = []
