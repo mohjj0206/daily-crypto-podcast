@@ -1,6 +1,7 @@
 """共用媒體純函式模組的基本回歸測試。"""
 
 import os
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -76,7 +77,7 @@ class MainRendererModuleTests(unittest.TestCase):
                 handle.write(b"rendered-video")
             with patch(
                 "media.main_renderer.subprocess.run",
-                return_value=SimpleNamespace(stdout="601.42\\n"),
+                return_value=SimpleNamespace(stdout="601.42\n"),
             ) as run:
                 actual = _verify_rendered_video_duration(path, 601.0)
 
