@@ -16,11 +16,17 @@ from media.tts import _ssml_document, _split_tts_text
 from media.thumbnails import _daily_thumb_hook, _fit_cjk_hook
 from media.tutorial_cards import tutorial_card_html
 from media.tutorial_render import record_tutorial_card
+from media.topic_art import generate_topic_icon
 from media.timeline import (
     calculate_slide_durations,
     compute_slide_reveal_timestamps,
     extract_dialogues_and_slide_anchors,
 )
+
+
+class TopicArtModuleTests(unittest.TestCase):
+    def test_topic_art_generator_is_exposed_without_network_call(self):
+        self.assertTrue(callable(generate_topic_icon))
 
 
 class TutorialCardModuleTests(unittest.TestCase):
