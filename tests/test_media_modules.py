@@ -60,6 +60,12 @@ class MainRendererModuleTests(unittest.TestCase):
     def test_main_renderer_is_exposed_without_starting_pipeline(self):
         self.assertTrue(callable(render_main_video))
 
+    def test_main_renderer_requests_enough_unique_broll_clips(self):
+        import inspect
+
+        source = inspect.getsource(render_main_video)
+        self.assertIn("max_clips=12", source)
+
 
 class ShortRendererModuleTests(unittest.TestCase):
     def test_short_renderer_is_exposed_without_starting_pipeline(self):

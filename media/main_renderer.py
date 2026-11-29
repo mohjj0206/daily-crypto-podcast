@@ -440,7 +440,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                         slide_durations[idx - 1],
                         orientation=broll_engine.HORIZONTAL,
                         clip_seconds=4.0,
-                        max_clips=6,
+                        max_clips=12,
                     )
                     if broll_path:
                         print(
