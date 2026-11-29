@@ -1,11 +1,30 @@
 [
   {
+    "id": "blocktempo",
+    "name": "BlockTempo 動區",
+    "type": "rss",
+    "url": "https://www.blocktempo.com/feed/",
+    "enabled": true,
+    "priority": 5,
+    "research_context": false
+  },
+  {
+    "id": "blockcast",
+    "name": "Blockcast",
+    "type": "rss",
+    "url": "https://blockcast.it/feed/",
+    "enabled": true,
+    "priority": 10,
+    "research_context": false
+  },
+  {
     "id": "coindesk",
     "name": "CoinDesk",
     "type": "rss",
     "url": "https://www.coindesk.com/arc/outboundfeeds/rss/?outputType=xml",
     "enabled": true,
-    "priority": 10
+    "priority": 15,
+    "research_context": false
   },
   {
     "id": "cointelegraph",
@@ -13,15 +32,17 @@
     "type": "rss",
     "url": "https://cointelegraph.com/rss",
     "enabled": true,
-    "priority": 15
+    "priority": 20,
+    "research_context": false
   },
   {
     "id": "decrypt",
     "name": "Decrypt",
     "type": "rss",
-    "url": "https://decrypt.co/feed",
+    "url": "https://decrypt.co/feed/",
     "enabled": true,
-    "priority": 20
+    "priority": 25,
+    "research_context": false
   },
   {
     "id": "theblock",
@@ -29,7 +50,8 @@
     "type": "rss",
     "url": "https://www.theblock.co/rss.xml",
     "enabled": true,
-    "priority": 25
+    "priority": 30,
+    "research_context": false
   },
   {
     "id": "bitcoinmagazine",
@@ -37,7 +59,8 @@
     "type": "rss",
     "url": "https://bitcoinmagazine.com/feed",
     "enabled": true,
-    "priority": 30
+    "priority": 35,
+    "research_context": false
   },
   {
     "id": "cryptoslate",
@@ -45,7 +68,8 @@
     "type": "rss",
     "url": "https://cryptoslate.com/feed/",
     "enabled": true,
-    "priority": 35
+    "priority": 40,
+    "research_context": false
   },
   {
     "id": "dlnews",
@@ -53,15 +77,17 @@
     "type": "rss",
     "url": "https://www.dlnews.com/arc/outboundfeeds/rss/",
     "enabled": true,
-    "priority": 40
+    "priority": 45,
+    "research_context": false
   },
   {
     "id": "thedefiant",
     "name": "The Defiant",
     "type": "rss",
-    "url": "https://thedefiant.io/feed",
+    "url": "https://thedefiant.io/api/feed",
     "enabled": true,
-    "priority": 45
+    "priority": 50,
+    "research_context": false
   },
   {
     "id": "utoday",
@@ -69,14 +95,72 @@
     "type": "rss",
     "url": "https://u.today/rss",
     "enabled": true,
-    "priority": 50
+    "priority": 55,
+    "research_context": false
+  },
+  {
+    "id": "coinmetrics",
+    "name": "Coin Metrics State of the Network",
+    "type": "rss",
+    "url": "https://coinmetrics.substack.com/feed",
+    "enabled": true,
+    "priority": 60,
+    "research_context": true
+  },
+  {
+    "id": "glassnode",
+    "name": "Glassnode Insights",
+    "type": "rss",
+    "url": "https://research.glassnode.com/rss/",
+    "enabled": true,
+    "priority": 65,
+    "research_context": true
+  },
+  {
+    "id": "abmedia",
+    "name": "ABMedia 鏈新聞",
+    "type": "rss",
+    "url": "https://abmedia.io/feed/",
+    "enabled": true,
+    "priority": 70,
+    "research_context": true
+  },
+  {
+    "id": "bitcoin-optech",
+    "name": "Bitcoin Optech",
+    "type": "rss",
+    "url": "https://bitcoinops.org/feed.xml",
+    "enabled": true,
+    "priority": 75,
+    "research_context": true
+  },
+  {
+    "id": "ethereum-blog",
+    "name": "Ethereum Foundation Blog",
+    "type": "rss",
+    "url": "https://blog.ethereum.org/en/feed.xml",
+    "enabled": true,
+    "priority": 80,
+    "research_context": true
+  },
+  {
+    "id": "messari",
+    "name": "Messari Research",
+    "type": "rss",
+    "url": "https://messari.io/rss",
+    "enabled": false,
+    "priority": 85,
+    "research_context": true,
+    "disabled_reason": "舊 RSS 端點目前會重新導向 Blockworks，暫停避免將錯誤來源誤認為 Messari"
   },
   {
     "id": "blockworks",
     "name": "Blockworks",
     "type": "rss",
-    "url": "https://blockworks.co/feed",
+    "url": "https://blockworks.com/feed",
     "enabled": false,
-    "priority": 60
+    "priority": 90,
+    "research_context": false,
+    "disabled_reason": "Feed 可讀取但近期缺少新文章；待確認恢復更新後再啟用"
   }
 ]
