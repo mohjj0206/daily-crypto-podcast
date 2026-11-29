@@ -305,3 +305,13 @@
 - 新增 DCA 排程、匯率日期選擇與美元績效計算測試，並將 `data/dca.py` 加入 CI 編譯及匯入檢查。
 - 此次只移動程式碼，沒有執行 DCA 帳本更新，也沒有寫入或重置 `dca_portfolio.json`。
 - CI 結果尚待 GitHub Actions 回報。
+
+
+## 27. 第二十四個模組拆分：鏈上與衍生品資料
+
+- 新增 `data/onchain.py`，集中 OKX／Bybit 多空比、OKX 現貨成交量、Blockchain.com 鏈上活動、穩定幣總市值與市場結構／超賣報告格式化。
+- 模組直接依賴 `data.news.fetch_json` 與 `presentation`，沒有反向匯入 `market_data`，避免循環依賴。
+- `market_data.py` 保留原函式名稱的明確相容匯入；既有流程仍可使用原 API。
+- `market_data.py` 從約 1,591 行降至約 1,148 行。
+- 新增鏈上／超賣與穩定幣報告純函式測試，CI 加入編譯與 import smoke test。
+- 本階段沒有呼叫 OKX、Bybit、Blockchain.com 或 DefiLlama API，也沒有執行製片。
