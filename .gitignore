@@ -23,3 +23,22 @@ story_main.mp4
 story_short.mp4
 story_thumb.jpg
 story_metadata.txt
+
+# Local Python tooling and test caches
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Temporary images generated during rendering
+speaker_circle_mask.png
+cat_avatar.png
+cat_avatar_ring.png
+cat_avatar_speaking.png
+dog_avatar.png
+dog_avatar_ring.png
+dog_avatar_speaking.png
+outro_frame.png
