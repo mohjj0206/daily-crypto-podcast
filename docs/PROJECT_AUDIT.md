@@ -371,3 +371,13 @@
 - `script_writer.py` 移除舊固定投影片 slot、舊新聞標記解析排序及失效長度 gate；沒有刪除現行生成流程。
 - `build_special_topic.py` 移除沒有呼叫點的舊條件抽取與預設條件函式。
 - 以上以全專案根目錄 Python、媒體模組與測試的靜態引用掃描為依據；未將動態資產路徑誤判為未使用素材。研究稿、帳本、歷史資料、頭像、VTuber 影片、音樂與備份均保留。
+
+
+## 32. Mini Story 共用服務去重
+
+- `build_minimal_story.fetch_opening_prices()` 不再自行呼叫 CoinGecko simple-price API，改用 `market_data.fetch_coingecko_quotes()` 與 `fetch_market_quote()`，共用即時性驗證與 Yahoo 備援。
+- 移除 Mini Story 對 `urllib.request` 的直接依賴。
+- `media/ffmpeg_utils.py` 新增共用 `escape_filter_path()` 與 `ensure_nonempty_file()`；Mini Story 保留原 helper 名稱作相容 wrapper。
+- Mini Story 的音訊 concat 改呼叫 `media.ffmpeg_utils.concat_media()`，不再複製 FFmpeg concat 命令。
+- 新增 FFmpeg 路徑跳脫與輸入檔案驗證測試。
+- 沒有啟動 Playwright、FFmpeg、TTS 或外部行情 API。
