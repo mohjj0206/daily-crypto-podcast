@@ -19,7 +19,7 @@
 - 根目錄的 `build_*.py`：各節目入口與流程協調。
 - `script_writer.py`：每日節目腳本組裝；`scripts/ai_provider.py`：Gemini／OpenRouter API 備援。
 - `data/`：新聞擷取、行情、技術指標、DCA 帳本、鏈上／衍生品、MVRV 與自訂研究來源。
-- `scripts/`：AI 供應商呼叫、腳本文字清理、教學稿正規化與快取。
+- `scripts/`：AI 供應商呼叫、文字清理、教學稿正規化、節目編輯企劃與 YouTube metadata。
 - `media/`：音訊、TTS、字幕、時間軸、投影片、主影片、Shorts 與教學影片渲染。
 - `knowledge_base/`：選題、節目格式、詞彙與教學課程設定。
 - `history_db/`、`dca_portfolio.json`、`evergreen_progress.json`：歷史、帳本與課程進度資料。
