@@ -83,23 +83,25 @@ def _section_coverage_keywords(title):
 
 
 def _section_covered_by_content(title, slides):
-    """只檢查被標記為該章節的實際口播，不用整篇稿件的偶然撞詞冒充覆蓋。"""
+    """確認至少一張投影片有足量口播及多個主題詞，避免跨全片偶然撞詞。"""
     keywords = _section_coverage_keywords(title)
     if not keywords:
         return False, []
-    fragments = []
-    spoken_chars = 0
+    best_matches = set()
+    minimum_matches = 1 if len(keywords) == 1 else 2
     for slide in slides:
-        fragments.extend([slide.get("big", "")] + list(slide.get("lines") or []))
+        fragments = [slide.get("big", "")] + list(slide.get("lines") or [])
+        spoken_chars = 0
         for item in slide.get("dialogue") or []:
             spoken = item.get("text", "") if isinstance(item, dict) else str(item)
             fragments.append(spoken)
             spoken_chars += len(spoken)
-    content = " ".join(str(value) for value in fragments).lower()
-    matched = sorted(keyword for keyword in keywords if keyword in content)
-    # 章節必須有實際口播篇幅，且至少命中一個章節主題詞；中文標題常由少數複合詞構成，
-    # 要求 3 個重疊雙字詞會把真正講到的章節誤判為缺漏。source_sections 仍須逐字標記。
-    return spoken_chars >= 120 and len(matched) >= 1, matched
+        content = " ".join(str(value) for value in fragments).lower()
+        matched = {keyword for keyword in keywords if keyword in content}
+        best_matches.update(matched)
+        if spoken_chars >= 120 and len(matched) >= minimum_matches:
+            return True, sorted(matched)
+    return False, sorted(best_matches)
 
 
 def _custom_target_range(material):
