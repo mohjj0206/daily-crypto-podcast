@@ -1,7 +1,7 @@
 # 專案結構盤點與整理執行紀錄
 
 盤點日期：2026-11-29
-最新執行進度：已完成空殼／重複備份清理，音訊、時間軸、字幕功能已拆成獨立模組；已建立 unittest 基線並通過 GitHub Actions。另已修正教學 Workflow 的危險清理指令。
+最新執行進度：已完成空殼／重複備份清理，並將媒體引擎 10 類共用功能拆為獨立模組；已擴充 unittest 與 CI 路徑觸發。最新整理分支 head 尚無對應 Actions check-run，暫不宣稱最新版本測試通過。
 盤點分支基準：main @ 85843142d85688117406f06ab9df025651bba6aa
 本文件目的：記錄可追溯的檔案用途、依賴關係、風險與分階段重整方案。
 
@@ -9,10 +9,10 @@
 
 ## 1. 專案概況
 
-- 盤點到 87 個 tree 項目（含目錄）；其中 12 個 Python 檔案、5 個 GitHub Actions workflow。
+- 盤點初始 main 時為 87 個 tree 項目；整理分支已新增 media 子模組與測試，最新檔案數以 Git tree 為準。
 - Repository GitHub 顯示大小約 21,528 KB。
 - 主要入口：`build_and_upload.py`（每日晨報）、`build_minimal_story.py`（Mini Story）、`build_special_topic.py`（目前預設常青教學；保留 MODE=coin_special 舊路徑）、`publish_preview_to_youtube.py`（預覽成片上傳）。
-- 已建立 `tests/test_media_modules.py`，以標準庫 unittest 測試音訊、時間軸與字幕核心純函式；`validate.yml` 執行 py_compile、模組 smoke test 與 unittest。完整 TTS／FFmpeg／Playwright 影片端到端測試仍未建立。
+- 已建立 `tests/test_media_modules.py`，以標準庫 unittest 測試音訊、時間軸、字幕、TTS、縮圖、頭像、片尾、教學卡片與 topic-art 模組；`validate.yml` 執行 py_compile、模組 smoke test 與 unittest。完整 TTS／FFmpeg／Playwright 影片端到端測試仍未建立。
 
 ## 2. 入口與主要模組依賴
 
@@ -37,7 +37,7 @@
 | 模組 | 目前主要職責 | 初步處理 |
 |---|---|---|
 | `market_data.py` | RSS、新鮮度篩選、報價、K 線、技術指標、鏈上／衍生品、穩定幣、MVRV、DCA | 後續拆成 data 子模組 |
-| `media_engine.py` | 主影片、Shorts、頭像、片頭片尾、教學渲染 | 保留相容入口；音訊、時間軸、字幕、TTS、縮圖、頭像、片尾、教學卡片 HTML、Playwright 卡片錄製已拆出，下一步拆教學合成與主片／Shorts renderer |
+| `media_engine.py` | 主影片、Shorts、頭像、片頭片尾、教學渲染 | 保留相容入口；音訊、時間軸、字幕、TTS、縮圖、頭像、片尾、教學卡片 HTML、Playwright 卡片錄製、主題圖示生成已拆出，下一步拆教學合成與主片／Shorts renderer |
 | `script_writer.py` | 每日腳本、標題與章節、快取、教學稿、對話及內容正規化 | 拆成 daily/tutorial/validation |
 | `presentation.py` | 版面、文字格式、幣價與 MVRV 格式、旁白對應投影片、B-roll 查詢 | 保留為共用 presentation 層，再視需要拆分 |
 | `broll_engine.py` | Pixabay 搜尋、素材下載、語意篩選、快取與素材清單 | 保留獨立 media 子模組 |
@@ -51,7 +51,7 @@
 
 | 檔案 | 行數 | 建議拆分 |
 |---|---:|---|
-| `media_engine.py` | 3,441（音訊、時間軸、字幕與 TTS 抽離後） | main_renderer、shorts_renderer、avatar、tutorial_renderer |
+| `media_engine.py` | 3,034（10 個共用模組抽離後） | slide_renderer、main_renderer、shorts_renderer、tutorial_renderer |
 | `build_minimal_story.py` | 2,160 | story_source、story_script、story_visuals、story_render、story_publish |
 | `market_data.py` | 2,273 | news、quotes、technical、onchain、mvrv、dca |
 | `build_special_topic.py` | 1,775 | legacy_coin_topic 與 evergreen_tutorial pipeline |
@@ -95,7 +95,7 @@
 
 ## 6. 發現的結構與維護風險
 
-1. `media_engine.py` 仍集中 TTS、主片、Shorts、頭像、片頭片尾及教學渲染；音訊、時間軸與字幕已抽離，下一步應拆 renderer。
+1. `media_engine.py` 仍集中動態投影片、主片、Shorts 與教學多段合成；10 個共用功能已抽離，下一步應拆大型 slide renderer 與 main／short renderer。
 2. `build_minimal_story.py` 同時處理素材讀取、腳本生成、簡報 HTML、音訊、字幕、FFmpeg、縮圖、Metadata 與上傳。
 3. `market_data.py` 混合 RSS、報價、技術指標、鏈上、衍生品、MVRV 與 DCA。
 4. `script_writer.py` 混合每日晨報與教學腳本流程。
@@ -129,7 +129,7 @@
 - `media_engine.py` 重新匯入原函式與常數，保留原呼叫介面；原本字幕函式區塊整段搬移，沒有改變演算法。
 - `tests/test_media_modules.py` 增加字幕時間格式、中文字寬、Shorts 斷句、數字標記與 reveal 時間測試。
 - `validate.yml` 將 `media/subtitles.py` 加入語法檢查，並執行 unittest；GitHub Actions run `46214865214` 成功。
-- `media_engine.py` 現在由 4,007 行降至 3,441 行，已拆出 audio、timeline、subtitles、tts 四個模組。
+- `media_engine.py` 在後續階段已降至 3,034 行，另拆出 thumbnails、avatars、branding、tutorial_cards、tutorial_render、topic_art；詳見第 10～18 節。
 - 修正 `special_topic.yml`：移除廣泛的 `git checkout -- .` 與 `git clean -fd`，改為檢查是否仍有未提交的 tracked file 變更；若有則停止回寫，避免清除其他修改。保留原本只提交教學進度檔案的行為。
 
 ## 10. 第四個模組拆分：TTS 與片尾音訊
@@ -138,7 +138,7 @@
 - `media_engine.py` 保留 `synth_audio_segment()`、`create_outro_audio()`、`_split_tts_text()` 等相容介面；TTS 模組透過 callback 接收既有文字正規化、字幕顯示與發音轉換函式，避免模組循環引用。
 - 新增超長 SSML 分段測試，確認每段 UTF-8 SSML 不超過 4,500 bytes。
 - `validate.yml` 已納入 `media/tts.py` 語法檢查及上述 unittest；尚待新 Draft PR 觸發 CI，通過後才算完成驗證。
-- `media_engine.py` 現在 3,441 行，較原始 4,007 行減少 565 行。尚未呼叫 Google TTS API，也未進行 FFmpeg 片尾音訊或影片實際渲染測試。
+- `media_engine.py` 後續已降至 3,034 行；此模組拆分尚未呼叫 Google TTS API，也未進行 FFmpeg 片尾音訊或影片實際渲染測試。
 
 ## 11. 第五個模組拆分：縮圖排版
 
@@ -176,7 +176,14 @@
 - 移除原錄製函式內未使用的 `tpad` 空字串變數，FFmpeg filter 的實際輸出不變。
 - 新增 renderer import smoke test，CI 納入新模組語法檢查；尚未實際啟動 Playwright 或 FFmpeg。
 
-## 16. 建議執行階段
+## 16. 第十個模組拆分：主題圖示生成
+
+- 新增 `media/topic_art.py`，集中 Gemini 圖像生成、CoinGecko 官方圖示 fallback 與本地幣種徽章繪製。
+- `media_engine.py` 保留 `generate_topic_icon()` 相容入口，注入既有 `script_writer` 與字型路徑函式。
+- 圖像 API 與 CoinGecko 網路請求僅在實際呼叫函式時執行；模組 import 不會發出網路請求。
+- 新增函式暴露 smoke test，CI 納入新模組語法檢查；尚未呼叫圖像 API或產生主題圖示。
+
+## 17. 建議執行階段
 
 ### Phase 1 — 盤點與依賴基線（已部分完成）
 - 已建立逐檔用途清冊與主要入口依賴圖。
@@ -206,7 +213,7 @@
 - 分別產生主影片、Mini Story、教學片與 Shorts 預覽。
 - 最後由使用者明確確認後，才執行正式 YouTube 上傳驗收。
 
-## 17. 執行限制
+## 18. 執行限制
 
 - 不在整理過程中觸發每日排程、製片 Workflow 或 YouTube 上傳。
 - 不清空、覆寫或自動重置 `CHATGPT.TXT`。
