@@ -10,6 +10,8 @@ import subprocess
 import tempfile
 import time
 
+from media.ffmpeg_utils import verify_media_output
+
 
 
 def _build_short_speaker_timeline(short_segments, short_dialogues):
@@ -523,4 +525,12 @@ window.fitShortLayout = () => {{
         ]
     )
     subprocess.run(mux_command, check=True)
+    expected_short_duration = 15.0 if is_test else short_audio_duration
+    verified_duration = verify_media_output(
+        "short.mp4", expected_duration=expected_short_duration, tolerance=1.25
+    )
+    print(
+        f"Shorts output verified: {verified_duration:.2f}s "
+        f"(narration {expected_short_duration:.2f}s)"
+    )
     return "short.mp4"
