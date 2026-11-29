@@ -19,6 +19,8 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
     def test_shorts_refuse_audio_or_subtitle_timeline_mismatch(self):
         source = inspect.getsource(short_renderer.render_short_video)
         self.assertIn("short_audio.wav", source)
+        self.assertIn("split_caption_by_pixel_width", source)
+        self.assertIn("short_caption_max_width = SHORT_VIDEO_WIDTH - 160", source)
         self.assertIn("Shorts audio timeline mismatch", source)
         self.assertIn("Shorts subtitle timeline does not cover the full narration", source)
         self.assertIn("tolerance=0.35", source)
