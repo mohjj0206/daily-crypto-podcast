@@ -38,7 +38,7 @@
 | `build_minimal_story.py` | KEEP/REFACTOR | Mini Story 入口；2,160 行，優先拆分內容、音訊、字幕、渲染與發布。 |
 | `build_special_topic.py` | KEEP/REFACTOR | 目前預設常青教學，另保留 MODE=coin_special 舊路徑；拆成兩個獨立 pipeline。 |
 | `market_data.py` | KEEP/REFACTOR | 2,273 行；拆分新聞、行情、技術指標、鏈上、衍生品、MVRV、DCA。 |
-| `media_engine.py` | KEEP/REFACTOR | 3,441 行；音訊、時間軸、字幕、TTS 已抽至 `media/audio.py`、`media/timeline.py`、`media/subtitles.py`、`media/tts.py`，其餘仍需拆分主片、Shorts、頭像、教學渲染。 |
+| `media_engine.py` | KEEP/REFACTOR | 3,441 行；音訊、時間軸、字幕、TTS 已抽至 `media/audio.py`、`media/timeline.py`、`media/subtitles.py`、`media/tts.py`、`media/thumbnails.py`，其餘仍需拆分主片、Shorts、頭像、教學渲染。 |
 | `script_writer.py` | KEEP/REFACTOR | 1,731 行；拆分每日稿、教學稿、Metadata、驗證與文字處理。 |
 | `presentation.py` | KEEP/REFACTOR | 共用版型、文字格式、旁白對應與 B-roll 查詢；先保留穩定介面。 |
 | `broll_engine.py` | KEEP | Pixabay 查詢、語意篩選、下載、快取與素材清單。 |
@@ -81,6 +81,7 @@
 | `media/timeline.py` | KEEP | 對話解析、投影片錨點、頁面時長與 reveal 時間計算；以 callback 保留文字正規化彈性。 |
 | `media/subtitles.py` | KEEP | ASS 時間格式、字幕視覺字寬、Shorts 斷句、換行、數字重點標示與 reveal timestamp。 |
 | `media/tts.py` | KEEP | Google TTS SSML 分段、雙主持人語音合成、voice fallback、片尾音訊準備。 |
+| `media/thumbnails.py` | KEEP | 主片縮圖標題排版、CJK hook、每日市場訊號 hook 與縮圖繪製。 |
 
 ## assets/
 
