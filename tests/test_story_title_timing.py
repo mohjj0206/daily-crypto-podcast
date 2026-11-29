@@ -10,7 +10,7 @@ class MiniStoryTitleTimingTests(unittest.TestCase):
         rendered = _slide_html(
             {"big": "BTC 關鍵支撐與市場結構"},
             [0.0],
-            "unused-placeholder.mp4",
+            None,
             "測試頁",
             slide_duration=18.0,
         )
