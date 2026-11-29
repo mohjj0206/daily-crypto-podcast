@@ -55,6 +55,7 @@ jobs:
             daily_learner.py \
             broll_engine.py \
             media_asset_library.py \
+            media/broll_visual_relevance.py \
             presentation.py \
             market_data.py \
             data/news.py \
