@@ -20,11 +20,17 @@ from media.main_renderer import render_main_video
 from media.shorts_renderer import render_short_video
 from media.slide_renderer import render_animated_slide
 from media.topic_art import generate_topic_icon
+from media.tutorial_episode import render_tutorial_episode
 from media.timeline import (
     calculate_slide_durations,
     compute_slide_reveal_timestamps,
     extract_dialogues_and_slide_anchors,
 )
+
+
+class TutorialEpisodeModuleTests(unittest.TestCase):
+    def test_tutorial_episode_orchestrator_is_exposed_without_rendering(self):
+        self.assertTrue(callable(render_tutorial_episode))
 
 
 class MainRendererModuleTests(unittest.TestCase):
