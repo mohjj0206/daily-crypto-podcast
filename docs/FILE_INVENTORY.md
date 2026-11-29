@@ -28,7 +28,7 @@
 | `info.mp3` | KEEP-ASSET | 舊專題／教學片頭音訊路徑會使用。 |
 | `info.mp4` | KEEP-ASSET | 舊專題／教學片頭影片路徑會使用。 |
 | `outro.mp3` | KEEP-ASSET | 主片與教學片片尾音樂路徑會使用。 |
-| `dog.gif` | REVIEW | 本次全數 12 支 Python、5 個 Workflow 與 README 字面搜尋未找到引用；可能是人工展示素材，暫不刪除。 |
+| `dog.gif` | REMOVED | 已搜尋所有 12 支 Python、5 個 Workflow 與 README，均無引用；已從整理分支移除以減少約 660 KB。 |
 
 ## Python 程式
 
@@ -200,3 +200,11 @@
 | `tests/test_script_text.py` | TEST | 腳本文字清理與正規化回歸測試。 |
 
 `market_data.py` 與 `script_writer.py` 均保留原有公開函式名稱的相容匯入；既有呼叫端不必在本階段全面改寫。
+
+
+## 開發依賴清單
+
+| 路徑 | 分類 | 用途 |
+|---|---|---|
+| `requirements.txt` | KEEP | 每日、Mini Story 與專題製片共用 Python 套件。 |
+| `requirements-youtube.txt` | KEEP | 獨立 YouTube 發布所需的精簡套件。 |
