@@ -911,7 +911,7 @@ def render_main_story(story):
                     )
                     out = render_slide_video(
                         i, item["page"], item["dur"], item["reveal"],
-                        broll_path, browser, label,
+                        broll_path, browser, label, coin_context=story.get("topic_title", ""),
                     )
                 slide_videos.append(out)
                 broll_manifest.append({
