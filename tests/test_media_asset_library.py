@@ -93,6 +93,23 @@ class MediaAssetLibraryTests(unittest.TestCase):
         self.assertIn("desk", second["keywords"])
         self.assertEqual(len(media_asset_library._read_records()), 1)
 
+    def test_pixabay_image_lookup_reuses_local_image_before_network(self):
+        image_path = self._video("bitcoin.jpg", b"image-bytes")
+        media_asset_library.register_asset_file(
+            image_path, media_type="image", provider="Pixabay",
+            source_id="pixabay-image:456", title="Bitcoin exchange office",
+            search_query="bitcoin exchange", tags="bitcoin exchange office trading",
+            orientation="horizontal", license_name="Pixabay Content License",
+            license_url="https://pixabay.com/service/license/",
+            license_status="commercial_allowed_with_restrictions",
+            attribution_required=False, auto_reuse=True,
+        )
+        with patch.dict(os.environ, {"PIXABAY_API_KEY": ""}):
+            result = media_asset_library.fetch_pixabay_image(
+                "bitcoin exchange", orientation="horizontal"
+            )
+        self.assertIsNotNone(result)
+        self.assertTrue(os.path.isfile(result))
     def test_episode_exclusion_allows_rotation(self):
         one = self._register("one.mp4", source_id="pixabay:1:horizontal")
         two = media_asset_library.register_asset_file(
