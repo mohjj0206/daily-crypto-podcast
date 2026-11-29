@@ -380,7 +380,7 @@ def fetch_pixabay_broll_reel(
     candidate_hits = []
     query_by_id = {}
     used_queries = []
-    for query in queries[:2]:
+    for query in queries:
         used_queries.append(query)
         for hit in _query_pixabay(query, orient):
             video_id = hit.get("id")
