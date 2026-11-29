@@ -36,6 +36,7 @@ from data.special_topic import (
 import presentation
 import script_writer
 import broll_engine
+import media_asset_library
 import matplotlib
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 from opencc import OpenCC
@@ -358,16 +359,74 @@ def generate_topic_icon(topic_summary, coin_code):
             with Image.open(BytesIO(image_bytes)) as source:
                 icon = ImageOps.fit(source.convert("RGB"), (512, 512), method=Image.Resampling.LANCZOS)
             icon.save("topic_icon.png")
+            media_asset_library.register_asset_file(
+                "topic_icon.png", media_type="image",
+                provider=f"{generator_name} image generation",
+                title=f"{coin_code} special-topic illustration",
+                search_query=f"{coin_code} {topic_summary}",
+                tags=f"{coin_code} {SUPPORTED_COINS[coin_code]['english']} cryptocurrency editorial illustration",
+                orientation="square",
+                license_name="Generated image; verify applicable model terms",
+                license_status="review_required", auto_reuse=False,
+            )
             print(f"主題意象圖由 {generator_name} 生成。")
             return icon
         except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError, IndexError) as exc:
             print(f"{generator_name} 生圖失敗，嘗試下一個備援：{type(exc).__name__}")
 
     try:
+        pixabay_path = media_asset_library.fetch_pixabay_image(
+            [f"{SUPPORTED_COINS[coin_code]['english']} cryptocurrency trading",
+             f"{SUPPORTED_COINS[coin_code]['english']} blockchain"],
+            orientation="horizontal",
+        )
+        if pixabay_path:
+            with Image.open(pixabay_path) as source:
+                icon = ImageOps.fit(source.convert("RGB"), (512, 512), method=Image.Resampling.LANCZOS)
+            icon.save("topic_icon.png")
+            records = media_asset_library.find_assets(
+                f"{SUPPORTED_COINS[coin_code]['english']} cryptocurrency trading",
+                media_type="image", orientation="horizontal",
+            )
+            source_record = next((item for item in records if item.get("path") == pixabay_path), {})
+            derived_record = media_asset_library.register_asset_file(
+                "topic_icon.png", media_type="image", provider="Pixabay",
+                source_id=f"pixabay-topic:{source_record.get('source_id', coin_code)}:square",
+                title=f"{coin_code} Pixabay topic image",
+                creator=source_record.get("creator", ""),
+                source_url=source_record.get("source_url", ""),
+                search_query=f"{SUPPORTED_COINS[coin_code]['english']} cryptocurrency trading",
+                tags=source_record.get("tags", ""),
+                orientation="square",
+                license_name="Pixabay Content License",
+                license_url="https://pixabay.com/service/license/",
+                license_status="commercial_allowed_with_restrictions",
+                attribution_required=False, auto_reuse=True,
+            )
+            media_asset_library.mark_asset_used(derived_record)
+            print("主題意象圖使用已記錄授權的 Pixabay 免費圖片。")
+            return icon
+    except Exception as exc:
+        print(f"Pixabay 圖片備援不可用，繼續使用幣種標誌：{type(exc).__name__}")
+
+    try:
         image_bytes = fetch_coingecko_icon(coin_code)
         with Image.open(BytesIO(image_bytes)) as source:
             icon = ImageOps.fit(source.convert("RGB"), (512, 512), method=Image.Resampling.LANCZOS)
         icon.save("topic_icon.png")
+        media_asset_library.register_asset_file(
+            "topic_icon.png", media_type="image", provider="CoinGecko",
+            source_id=f"coingecko-topic-logo:{coin_code}",
+            title=f"{coin_code} official coin logo",
+            source_url=f"https://www.coingecko.com/en/coins/{SUPPORTED_COINS[coin_code]['coingecko_id']}",
+            search_query=f"{coin_code} {SUPPORTED_COINS[coin_code]['english']} logo icon",
+            tags=f"{coin_code} {SUPPORTED_COINS[coin_code]['english']} cryptocurrency logo",
+            orientation="square",
+            license_name="Third-party logo; review applicable rights",
+            license_url="https://www.coingecko.com/en/terms",
+            license_status="review_required", attribution_required=True,
+            auto_reuse=False,
+        )
         print("主題意象圖使用 CoinGecko 幣種圖示備援。")
         return icon
     except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError) as exc:
@@ -375,6 +434,14 @@ def generate_topic_icon(topic_summary, coin_code):
 
     icon = make_coin_badge(coin_code)
     icon.save("topic_icon.png")
+    media_asset_library.register_asset_file(
+        "topic_icon.png", media_type="image", provider="Original generated emblem",
+        title=f"{coin_code} original coin badge",
+        search_query=f"{coin_code} {SUPPORTED_COINS[coin_code]['english']} coin badge",
+        tags=f"{coin_code} {SUPPORTED_COINS[coin_code]['english']} original crypto badge",
+        orientation="square", license_name="Original generated artwork",
+        license_status="original", auto_reuse=True,
+    )
     return icon
 
 

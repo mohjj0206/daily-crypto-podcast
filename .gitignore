@@ -44,3 +44,9 @@ dog_avatar.png
 dog_avatar_ring.png
 dog_avatar_speaking.png
 outro_frame.png
+
+# Downloaded media assets are persisted only in the encrypted Actions cache
+.asset-library-cache/
+assets/media_library/
+assets/coin_icons/
+assets/image_cache/

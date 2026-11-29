@@ -8,6 +8,14 @@ import broll_engine
 
 
 class BrollQueryFallbackTests(unittest.TestCase):
+    def setUp(self):
+        from unittest.mock import patch
+        self.addCleanup(patch.stopall)
+        patcher = patch.object(broll_engine.media_asset_library, "pick_assets", return_value=[])
+        patcher.start()
+        patcher = patch.object(broll_engine.media_asset_library, "register_asset_file", return_value=None)
+        patcher.start()
+
     def test_persistent_history_is_loaded_and_saved(self):
         import json
         from unittest.mock import patch
@@ -73,6 +81,14 @@ class BrollQueryFallbackTests(unittest.TestCase):
 
 
 class BrollDurationProbeTests(unittest.TestCase):
+    def setUp(self):
+        from unittest.mock import patch
+        self.addCleanup(patch.stopall)
+        patcher = patch.object(broll_engine.media_asset_library, "pick_assets", return_value=[])
+        patcher.start()
+        patcher = patch.object(broll_engine.media_asset_library, "register_asset_file", return_value=None)
+        patcher.start()
+
     def test_uses_actual_file_duration_instead_of_pixabay_metadata(self):
         from types import SimpleNamespace
         from unittest.mock import patch
@@ -228,6 +244,79 @@ class BrollConcatListTests(unittest.TestCase):
         self.assertEqual(len(lines), 2)
         self.assertNotIn(r"\n", lines[0])
 
+
+
+class BrollLocalLibraryTests(unittest.TestCase):
+    def test_reel_uses_local_library_without_pixabay_key(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as directory:
+            cached_path = os.path.join(directory, "cached.mp4")
+            with open(cached_path, "wb") as handle:
+                handle.write(b"cached-video")
+            record = {
+                "asset_key": "reelcache1", "source_id": "pixabay:777:horizontal",
+                "path": cached_path, "provider": "Pixabay", "creator": "creator",
+                "source_url": "https://pixabay.com/videos/example/",
+                "title": "Bitcoin mining", "tags": "bitcoin mining rig",
+                "license": "Pixabay Content License",
+                "license_url": "https://pixabay.com/service/license/",
+                "duration_seconds": 4,
+            }
+            broll_engine.reset_episode_rotation()
+            def fake_ffmpeg(command, **kwargs):
+                with open(command[-1], "wb") as handle:
+                    handle.write(b"rendered-video")
+                return SimpleNamespace(stdout="4.0")
+            with (
+                patch.object(broll_engine.media_asset_library, "pick_assets", return_value=[record]),
+                patch.object(broll_engine, "_api_key", return_value=""),
+                patch.object(broll_engine, "_probe_media_duration", return_value=4.0),
+                patch.object(broll_engine.subprocess, "run", side_effect=fake_ffmpeg),
+                patch.object(broll_engine, "_query_pixabay") as online,
+            ):
+                result = broll_engine.fetch_pixabay_broll_reel(
+                    "bitcoin mining", 4, cache_dir=directory, max_clips=1
+                )
+            self.assertIsNotNone(result)
+            self.assertTrue(os.path.isfile(result))
+            online.assert_not_called()
+            self.assertTrue(broll_engine.get_episode_manifest()[0]["reused_from_library"])
+    def test_local_library_is_used_before_pixabay_even_without_api_key(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as directory:
+            cached_path = os.path.join(directory, "cached.mp4")
+            with open(cached_path, "wb") as handle:
+                handle.write(b"cached-video")
+            record = {
+                "asset_key": "abc123",
+                "source_id": "pixabay:123:horizontal",
+                "path": cached_path,
+                "provider": "Pixabay",
+                "creator": "creator",
+                "source_url": "https://pixabay.com/videos/example/",
+                "title": "Bitcoin exchange",
+                "tags": "bitcoin exchange trading",
+                "license": "Pixabay Content License",
+                "license_url": "https://pixabay.com/service/license/",
+                "duration_seconds": 4,
+            }
+            broll_engine.reset_episode_rotation()
+            with patch.object(broll_engine.media_asset_library, "pick_assets", return_value=[record]) as pick, \
+                 patch.object(broll_engine, "_api_key", return_value=""), \
+                 patch.object(broll_engine, "_query_pixabay") as online:
+                result = broll_engine.fetch_pixabay_broll(
+                    "bitcoin exchange", orientation=broll_engine.HORIZONTAL,
+                    cache_dir=directory,
+                )
+            self.assertEqual(result, cached_path)
+            pick.assert_called_once()
+            online.assert_not_called()
+            manifest = broll_engine.get_episode_manifest()
+            self.assertTrue(manifest[0]["reused_from_library"])
+            self.assertEqual(manifest[0]["library_asset_key"], "abc123")
 
 if __name__ == "__main__":
     unittest.main()

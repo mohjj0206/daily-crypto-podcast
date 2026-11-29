@@ -1,0 +1,140 @@
+import os
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import media_asset_library
+
+
+class MediaAssetLibraryTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        root = self.temp.name
+        self.root = root
+        self.files = os.path.join(root, "files")
+        self.catalog = os.path.join(root, "catalog")
+        self.patches = [
+            patch.object(media_asset_library, "ROOT", root),
+            patch.object(media_asset_library, "FILES", self.files),
+            patch.object(media_asset_library, "CATALOG", self.catalog),
+        ]
+        for item in self.patches:
+            item.start()
+
+    def tearDown(self):
+        for item in reversed(self.patches):
+            item.stop()
+        self.temp.cleanup()
+
+    def _video(self, name, content=b"test-video"):
+        path = os.path.join(self.root, name)
+        with open(path, "wb") as handle:
+            handle.write(content)
+        return path
+
+    def _register(self, name, query="bitcoin exchange", source_id="pixabay:123:horizontal", license_status="commercial_allowed_with_restrictions"):
+        return media_asset_library.register_asset_file(
+            self._video(name),
+            media_type="video",
+            provider="Pixabay",
+            source_id=source_id,
+            title="Bitcoin exchange trading",
+            creator="creator",
+            source_url="https://pixabay.com/videos/example/",
+            search_query=query,
+            tags="bitcoin cryptocurrency exchange trading",
+            orientation="horizontal",
+            duration_seconds=4,
+            license_name="Pixabay Content License",
+            license_url="https://pixabay.com/service/license/",
+            license_status=license_status,
+            attribution_required=False,
+            auto_reuse=license_status != "review_required",
+        )
+
+    def test_saves_binary_and_provenance_metadata(self):
+        record = self._register("one.mp4")
+        self.assertTrue(os.path.isfile(os.path.join(self.root, record["relative_path"])))
+        self.assertEqual(record["provider"], "Pixabay")
+        self.assertEqual(record["license_status"], "commercial_allowed_with_restrictions")
+        self.assertEqual(record["duration_seconds"], 4)
+
+    def test_reuses_keyword_match_without_network(self):
+        self._register("one.mp4")
+        matches = media_asset_library.pick_assets(
+            "bitcoin exchange", media_type="video", orientation="horizontal"
+        )
+        self.assertEqual(len(matches), 1)
+        self.assertTrue(os.path.isfile(matches[0]["path"]))
+        self.assertGreaterEqual(matches[0]["match_score"], 0.45)
+
+    def test_restricted_assets_are_not_auto_reused(self):
+        self._register("logo.png", query="bitcoin logo", source_id="coingecko:btc", license_status="review_required")
+        matches = media_asset_library.find_assets("bitcoin logo", media_type="video")
+        self.assertEqual(matches, [])
+
+    def test_existing_source_adds_new_keyword_association_without_duplicate(self):
+        first = self._register("one.mp4", query="bitcoin exchange")
+        second = media_asset_library.register_asset_file(
+            self._video("two.mp4", b"different-bytes"),
+            media_type="video",
+            provider="Pixabay",
+            source_id="pixabay:123:horizontal",
+            title="Bitcoin exchange trading",
+            search_query="bitcoin trading desk",
+            tags="bitcoin trading",
+            orientation="horizontal",
+            license_name="Pixabay Content License",
+            license_url="https://pixabay.com/service/license/",
+            license_status="commercial_allowed_with_restrictions",
+            auto_reuse=True,
+        )
+        self.assertEqual(first["asset_key"], second["asset_key"])
+        self.assertIn("desk", second["keywords"])
+        self.assertEqual(len(media_asset_library._read_records()), 1)
+
+    def test_pixabay_image_lookup_reuses_local_image_before_network(self):
+        image_path = self._video("bitcoin.jpg", b"image-bytes")
+        media_asset_library.register_asset_file(
+            image_path, media_type="image", provider="Pixabay",
+            source_id="pixabay-image:456", title="Bitcoin exchange office",
+            search_query="bitcoin exchange", tags="bitcoin exchange office trading",
+            orientation="horizontal", license_name="Pixabay Content License",
+            license_url="https://pixabay.com/service/license/",
+            license_status="commercial_allowed_with_restrictions",
+            attribution_required=False, auto_reuse=True,
+        )
+        with patch.dict(os.environ, {"PIXABAY_API_KEY": ""}):
+            result = media_asset_library.fetch_pixabay_image(
+                "bitcoin exchange", orientation="horizontal"
+            )
+        self.assertIsNotNone(result)
+        self.assertTrue(os.path.isfile(result))
+    def test_episode_exclusion_allows_rotation(self):
+        one = self._register("one.mp4", source_id="pixabay:1:horizontal")
+        two = media_asset_library.register_asset_file(
+            self._video("two.mp4", b"second-video"),
+            media_type="video",
+            provider="Pixabay",
+            source_id="pixabay:2:horizontal",
+            title="Bitcoin exchange trading",
+            search_query="bitcoin exchange",
+            tags="bitcoin cryptocurrency exchange trading",
+            orientation="horizontal",
+            license_name="Pixabay Content License",
+            license_url="https://pixabay.com/service/license/",
+            license_status="commercial_allowed_with_restrictions",
+            auto_reuse=True,
+        )
+        matches = media_asset_library.pick_assets(
+            "bitcoin exchange",
+            media_type="video",
+            orientation="horizontal",
+            count=2,
+            exclude_keys={one["asset_key"]},
+        )
+        self.assertEqual([item["asset_key"] for item in matches], [two["asset_key"]])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -54,6 +54,42 @@ jobs:
           key: broll-history-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             broll-history-v1-${{ runner.os }}-
+      - name: Prepare media asset library cache
+        run: |
+          mkdir -p .asset-library-cache assets/media_library assets/coin_icons
+
+      - name: Restore encrypted media asset library
+        uses: actions/cache/restore@v4
+        with:
+          path: .asset-library-cache/
+          key: media-library-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            media-library-v1-${{ runner.os }}-
+
+      - name: Unlock reusable media assets
+        env:
+          ASSET_LIBRARY_KEY: ${{ secrets.ASSET_LIBRARY_KEY }}
+        run: |
+          if [ -z "$ASSET_LIBRARY_KEY" ]; then
+            echo "::warning::尚未設定 ASSET_LIBRARY_KEY；本次仍可下載並使用素材，但不會跨次保存素材檔。"
+            exit 0
+          fi
+          if [ -s .asset-library-cache/library.tar.gz.enc ] && [ -s .asset-library-cache/library.tar.gz.enc.hmac ]; then
+            expected="$(cat .asset-library-cache/library.tar.gz.enc.hmac)"
+            actual="$(openssl dgst -sha256 -hmac "$ASSET_LIBRARY_KEY" .asset-library-cache/library.tar.gz.enc | awk '{print $NF}')"
+            if [ "$expected" != "$actual" ]; then
+              echo "::warning::素材庫完整性驗證失敗或加密金鑰已變更；捨棄舊快取並從空素材庫繼續。"
+              rm -f .asset-library-cache/library.tar.gz.enc .asset-library-cache/library.tar.gz.enc.hmac
+            else
+              openssl enc -d -aes-256-cbc -pbkdf2 -in .asset-library-cache/library.tar.gz.enc -out .asset-library-cache/library.tar.gz -pass env:ASSET_LIBRARY_KEY
+              tar -xzf .asset-library-cache/library.tar.gz -C .
+              rm -f .asset-library-cache/library.tar.gz
+              echo "已驗證並還原加密素材庫。"
+            fi
+          else
+            echo "尚無既有素材庫，將從空資料庫開始累積。"
+          fi
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -86,6 +122,33 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: python build_special_topic.py
+
+      - name: Pack and encrypt media asset library
+        id: pack_media_library
+        if: ${{ always() }}
+        env:
+          ASSET_LIBRARY_KEY: ${{ secrets.ASSET_LIBRARY_KEY }}
+        run: |
+          if [ -z "$ASSET_LIBRARY_KEY" ]; then
+            echo "::warning::未設定 ASSET_LIBRARY_KEY，略過跨次素材庫保存。"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          mkdir -p .asset-library-cache assets/media_library assets/coin_icons
+          rm -f .asset-library-cache/library.tar.gz .asset-library-cache/library.tar.gz.enc .asset-library-cache/library.tar.gz.enc.hmac
+          tar -czf .asset-library-cache/library.tar.gz assets/media_library assets/coin_icons
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in .asset-library-cache/library.tar.gz -out .asset-library-cache/library.tar.gz.enc -pass env:ASSET_LIBRARY_KEY
+          openssl dgst -sha256 -hmac "$ASSET_LIBRARY_KEY" .asset-library-cache/library.tar.gz.enc | awk '{print $NF}' > .asset-library-cache/library.tar.gz.enc.hmac
+          rm -f .asset-library-cache/library.tar.gz
+          ls -lh .asset-library-cache/library.tar.gz.enc .asset-library-cache/library.tar.gz.enc.hmac
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Save encrypted media asset library
+        if: ${{ always() && steps.pack_media_library.outputs.ready == 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: .asset-library-cache/
+          key: media-library-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Publish preview to GitHub Releases
         if: ${{ success() || failure() }}
