@@ -1,0 +1,261 @@
+"""Reusable, license-aware media asset library for automated video production.
+
+Binary assets live only in the runner's working directory and are persisted by the
+workflows as an encrypted GitHub Actions cache. Metadata travels with each asset.
+Never commit downloaded stock-media binaries into this public repository.
+"""
+import hashlib
+import json
+import os
+import random
+import re
+import shutil
+import time
+from datetime import datetime, timezone
+
+ROOT = os.path.join("assets", "media_library")
+FILES = os.path.join(ROOT, "files")
+CATALOG = os.path.join(ROOT, "catalog")
+MAX_LIBRARY_BYTES = 450 * 1024 * 1024
+MAX_SINGLE_ASSET_BYTES = 12 * 1024 * 1024
+GENERIC = {
+    "a", "an", "the", "and", "for", "with", "from", "into", "over", "under",
+    "video", "image", "footage", "background", "stock", "free", "clip",
+    "crypto", "cryptocurrency", "finance", "financial", "business", "technology",
+    "digital", "market", "trading", "exchange", "coin", "blockchain",
+}
+
+
+def _now():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _tokens(value):
+    text = str(value or "").lower().replace("_", " ").replace("-", " ")
+    return {
+        token for token in re.findall(r"[a-z0-9]+", text)
+        if len(token) >= 2 and token not in GENERIC
+    }
+
+
+def _ensure_dirs():
+    os.makedirs(FILES, exist_ok=True)
+    os.makedirs(CATALOG, exist_ok=True)
+
+
+def _record_path(asset_key):
+    return os.path.join(CATALOG, f"{asset_key}.json")
+
+
+def _read_records():
+    _ensure_dirs()
+    records = []
+    for name in os.listdir(CATALOG):
+        if not name.endswith(".json"):
+            continue
+        try:
+            with open(os.path.join(CATALOG, name), "r", encoding="utf-8") as handle:
+                record = json.load(handle)
+            if isinstance(record, dict) and record.get("asset_key"):
+                records.append(record)
+        except (OSError, ValueError, TypeError):
+            continue
+    return records
+
+
+def _write_record(record):
+    _ensure_dirs()
+    path = _record_path(record["asset_key"])
+    temporary = path + ".tmp"
+    with open(temporary, "w", encoding="utf-8") as handle:
+        json.dump(record, handle, ensure_ascii=False, indent=2, sort_keys=True)
+    os.replace(temporary, path)
+
+
+def _sha256_file(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def register_asset_file(
+    source_path,
+    *,
+    media_type,
+    provider,
+    source_id="",
+    title="",
+    creator="",
+    source_url="",
+    search_query="",
+    tags=None,
+    orientation="",
+    duration_seconds=None,
+    license_name="",
+    license_url="",
+    license_status="review_required",
+    attribution_required=None,
+    auto_reuse=True,
+):
+    """Copy a vetted/derived asset into the library and write its license record."""
+    if not source_path or not os.path.isfile(source_path):
+        return None
+    size = os.path.getsize(source_path)
+    if size <= 0 or size > MAX_SINGLE_ASSET_BYTES:
+        print(f"[Asset Library] 略過超出單檔大小限制的素材：{os.path.basename(source_path)} ({size} bytes)")
+        return None
+    digest = _sha256_file(source_path)
+    asset_key = digest[:32]
+    records = _read_records()
+    for record in records:
+        if record.get("asset_key") == asset_key:
+            return record
+        if source_id and record.get("source_id") == str(source_id) and record.get("media_type") == media_type and record.get("orientation") == orientation:
+            return record
+    extension = os.path.splitext(source_path)[1].lower() or (".mp4" if media_type == "video" else ".bin")
+    relative = os.path.join("files", f"{asset_key}{extension}")
+    destination = os.path.join(ROOT, relative)
+    os.makedirs(os.path.dirname(destination), exist_ok=True)
+    shutil.copy2(source_path, destination)
+    record = {
+        "schema_version": 1,
+        "asset_key": asset_key,
+        "sha256": digest,
+        "media_type": str(media_type),
+        "relative_path": relative.replace(os.sep, "/"),
+        "file_size_bytes": size,
+        "provider": str(provider or "unknown"),
+        "source_id": str(source_id or ""),
+        "title": str(title or ""),
+        "creator": str(creator or ""),
+        "source_url": str(source_url or ""),
+        "search_query": str(search_query or ""),
+        "keywords": sorted(_tokens(search_query)),
+        "tags": str(tags or ""),
+        "tag_tokens": sorted(_tokens(tags)),
+        "orientation": str(orientation or ""),
+        "duration_seconds": duration_seconds,
+        "license": str(license_name or "未確認"),
+        "license_url": str(license_url or ""),
+        "license_status": str(license_status or "review_required"),
+        "attribution_required": attribution_required,
+        "auto_reuse": bool(auto_reuse),
+        "first_saved_at": _now(),
+        "last_used_at": "",
+        "usage_count": 0,
+    }
+    _write_record(record)
+    prune_library()
+    print(f"[Asset Library] 已收錄 {media_type}：{search_query or title or asset_key} ({size // 1024} KB)")
+    return record
+
+
+def register_asset_bytes(data, *, extension=".png", **metadata):
+    """Persist an image/icon byte string with the same provenance and license record."""
+    if not data:
+        return None
+    _ensure_dirs()
+    temporary = os.path.join(ROOT, f".incoming-{time.time_ns()}{extension}")
+    try:
+        with open(temporary, "wb") as handle:
+            handle.write(data)
+        return register_asset_file(temporary, media_type=metadata.pop("media_type", "image"), **metadata)
+    finally:
+        try:
+            os.remove(temporary)
+        except OSError:
+            pass
+
+
+def find_assets(query, *, media_type="video", orientation="", limit=50, include_restricted=False):
+    """Find assets by keyword/tag similarity; return strongest matches, not first-in-list."""
+    query_tokens = _tokens(query)
+    if not query_tokens:
+        return []
+    matches = []
+    for record in _read_records():
+        if record.get("media_type") != media_type:
+            continue
+        if orientation and record.get("orientation") not in ("", orientation):
+            continue
+        if not record.get("auto_reuse", True):
+            continue
+        if not include_restricted and record.get("license_status") in ("blocked", "review_required"):
+            continue
+        path = os.path.join(ROOT, record.get("relative_path", ""))
+        if not os.path.isfile(path):
+            continue
+        stored = set(record.get("keywords") or []) | set(record.get("tag_tokens") or []) | _tokens(record.get("title"))
+        overlap = len(query_tokens.intersection(stored))
+        if not overlap:
+            continue
+        score = overlap / max(1, len(query_tokens))
+        if score < 0.45:
+            continue
+        item = dict(record)
+        item["path"] = path
+        item["match_score"] = round(score, 3)
+        matches.append(item)
+    matches.sort(key=lambda item: (item["match_score"], item.get("last_used_at") or ""), reverse=True)
+    return matches[:max(1, int(limit))]
+
+
+def pick_assets(query, *, media_type="video", orientation="", count=1, exclude_keys=None):
+    """Randomly rotate among relevant cached assets, avoiding repeats within one episode."""
+    excluded = set(exclude_keys or [])
+    candidates = [
+        item for item in find_assets(query, media_type=media_type, orientation=orientation, limit=100)
+        if item.get("asset_key") not in excluded
+    ]
+    if not candidates:
+        return []
+    best_score = candidates[0]["match_score"]
+    pool = [item for item in candidates if item["match_score"] >= best_score - 0.15]
+    random.shuffle(pool)
+    selected = pool[:max(1, int(count))]
+    for item in selected:
+        item["last_used_at"] = _now()
+        item["usage_count"] = int(item.get("usage_count") or 0) + 1
+        _write_record(item)
+    return selected
+
+
+def prune_library(max_bytes=MAX_LIBRARY_BYTES):
+    """Keep the reusable pool bounded; evict least-recently-used assets first."""
+    records = _read_records()
+    total = sum(
+        int(record.get("file_size_bytes") or 0)
+        for record in records
+        if os.path.isfile(os.path.join(ROOT, record.get("relative_path", "")))
+    )
+    if total <= max_bytes:
+        return 0
+    records.sort(key=lambda item: item.get("last_used_at") or item.get("first_saved_at") or "")
+    removed = 0
+    for record in records:
+        if total <= max_bytes:
+            break
+        path = os.path.join(ROOT, record.get("relative_path", ""))
+        try:
+            size = os.path.getsize(path)
+            os.remove(path)
+            os.remove(_record_path(record["asset_key"]))
+            total -= size
+            removed += 1
+        except OSError:
+            continue
+    if removed:
+        print(f"[Asset Library] 容量管理：移除 {removed} 個最久未使用素材，保留上限 {max_bytes // (1024 * 1024)} MB。")
+    return removed
+
+
+def library_stats():
+    records = _read_records()
+    return {
+        "assets": len(records),
+        "videos": sum(1 for item in records if item.get("media_type") == "video"),
+        "images": sum(1 for item in records if item.get("media_type") == "image"),
+        "bytes": sum(int(item.get("file_size_bytes") or 0) for item in records),
+    }
