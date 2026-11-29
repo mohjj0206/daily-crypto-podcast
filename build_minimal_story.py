@@ -959,6 +959,7 @@ def render_main_story(story):
                         "source": "Pixabay",
                         "slides": broll_manifest,
                         "source_assets": source_assets,
+                        "search_audit": broll_engine.get_episode_audit(),
                         "unique_assets": len(unique_source_ids),
                         "applied_slides": len(broll_manifest),
                     },
