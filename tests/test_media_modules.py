@@ -31,6 +31,7 @@ from media.slide_capture import capture_slide_video
 from media.topic_art import generate_topic_icon
 from media.tutorial_episode import render_tutorial_episode
 from media.ffmpeg_utils import escape_filter_path, ensure_nonempty_file
+from media.story_subtitles import fmt_ass as story_fmt_ass, clean_subtitle_text
 from media.timeline import (
     calculate_slide_durations,
     compute_slide_reveal_timestamps,
@@ -124,6 +125,26 @@ class SubtitleModuleTests(unittest.TestCase):
     def test_highlight_and_reveal_timestamps(self):
         self.assertIn('<span class="hl">$60,000</span>', highlight_key_numbers("BTC 價格 $60,000"))
         self.assertEqual(_resolve_reveal_timestamps([0.1, 0.4, 0.9], 2, 1.0), [0.1, 0.9])
+
+
+class StorySubtitleModuleTests(unittest.TestCase):
+    def test_story_ass_time_format(self):
+        self.assertEqual(story_fmt_ass(3661.25), "1:01:01.25")
+
+    def test_story_subtitle_cleanup_preserves_decimal_and_percent(self):
+        class PresentationStub:
+            @staticmethod
+            def sanitize_text(value):
+                return value
+
+            @staticmethod
+            def strip_bracket_tags(value):
+                return value
+
+        cleaned = clean_subtitle_text(
+            "BTC 價格 1.25 美元，跌幅 27.53%！", PresentationStub
+        )
+        self.assertEqual(cleaned, "BTC 價格 1.25 美元跌幅 27.53%")
 
 
 class ThumbnailModuleTests(unittest.TestCase):
