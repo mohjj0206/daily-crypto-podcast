@@ -2,9 +2,6 @@
 
 import os
 import re
-from PIL import Image, ImageDraw, ImageFont
-
-
 def split_thumb_title(text, font, draw, max_width, max_lines=3):
     text = re.sub(r'\s+', '', text).strip()
     if not text:
@@ -65,6 +62,8 @@ def _daily_thumb_hook(mdata, sdata):
 
 
 def _draw_impact_thumb(image, hook, badges, avatar_box, get_system_font_path):
+    from PIL import Image, ImageDraw, ImageFont
+
     draw = ImageDraw.Draw(image)
     width, height = image.size
     draw.rectangle((0, 0, width, height), fill="#070b14")
