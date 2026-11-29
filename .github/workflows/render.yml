@@ -131,7 +131,7 @@ jobs:
         if: ${{ always() && steps.pack_media_library.outputs.ready == 'true' }}
         uses: actions/cache/save@v4
         with:
-          path: .asset-library-cache/library.tar.gz.enc
+          path: .asset-library-cache/
           key: media-library-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Publish preview to GitHub Releases
