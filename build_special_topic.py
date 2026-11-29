@@ -389,7 +389,7 @@ def generate_topic_icon(topic_summary, coin_code):
                 media_type="image", orientation="horizontal",
             )
             source_record = next((item for item in records if item.get("path") == pixabay_path), {})
-            media_asset_library.register_asset_file(
+            derived_record = media_asset_library.register_asset_file(
                 "topic_icon.png", media_type="image", provider="Pixabay",
                 source_id=f"pixabay-topic:{source_record.get('source_id', coin_code)}:square",
                 title=f"{coin_code} Pixabay topic image",
@@ -403,6 +403,7 @@ def generate_topic_icon(topic_summary, coin_code):
                 license_status="commercial_allowed_with_restrictions",
                 attribution_required=False, auto_reuse=True,
             )
+            media_asset_library.mark_asset_used(derived_record)
             print("主題意象圖使用已記錄授權的 Pixabay 免費圖片。")
             return icon
     except Exception as exc:
