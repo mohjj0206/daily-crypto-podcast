@@ -1,0 +1,142 @@
+# 專案結構盤點與整理執行紀錄
+
+盤點日期：2026-11-29
+盤點分支基準：main @ 85843142d85688117406f06ab9df025651bba6aa
+本文件目的：記錄可追溯的檔案用途、依賴關係、風險與分階段重整方案。
+
+> 本次只進行低風險、可由 Git 歷史還原的整理。沒有移動或改寫製片入口、研究原稿、素材、資料庫、GitHub Actions 工作流程；也沒有執行任何製片、YouTube 上傳或工作流程。
+
+## 1. 專案概況
+
+- 盤點到 87 個 tree 項目（含目錄）；其中 12 個 Python 檔案、5 個 GitHub Actions workflow。
+- Repository GitHub 顯示大小約 21,528 KB。
+- 主要入口：`build_and_upload.py`（每日晨報）、`build_minimal_story.py`（Mini Story）、`build_special_topic.py`（目前預設常青教學；保留 MODE=coin_special 舊路徑）、`publish_preview_to_youtube.py`（預覽成片上傳）。
+- 目前沒有完整自動化測試套件；`validate.yml` 主要執行指定 Python 檔案的 py_compile。
+
+## 2. 入口與主要模組依賴
+
+### 每日晨報
+
+`render.yml` → `build_and_upload.py` → `market_data.py`、`chart_maker.py`、`presentation.py`、`script_writer.py`、`media_engine.py`、`broll_engine.py`、`youtube_uploader.py`、`daily_learner.py`。
+
+### Mini Story
+
+`minimal_story.yml` → `build_minimal_story.py` → `presentation.py`、`script_writer.py`、`market_data.py`、`broll_engine.py`、`media_engine.py`、`youtube_uploader.py`；並直接使用 Pillow、Playwright 與 FFmpeg。
+
+### 常青教學／舊單幣專題
+
+`special_topic.yml` → `build_special_topic.py`。目前預設執行常青教學；只有 `MODE=coin_special` 才執行舊單幣新聞專題。常青教學路徑另外使用 `chart_maker.py`、`media_engine.py`、`script_writer.py`、`youtube_uploader.py`。
+
+### 預覽上傳
+
+`publish_youtube.yml` → 下載 `latest-preview` Release → `publish_preview_to_youtube.py` → `youtube_uploader.py`。
+
+### 共用模組職責（依目前程式碼）
+
+| 模組 | 目前主要職責 | 初步處理 |
+|---|---|---|
+| `market_data.py` | RSS、新鮮度篩選、報價、K 線、技術指標、鏈上／衍生品、穩定幣、MVRV、DCA | 後續拆成 data 子模組 |
+| `media_engine.py` | TTS、投影片時間軸、主影片、Shorts、頭像、片頭片尾、音訊混音、教學渲染 | 第一優先拆分，但先建立完整回歸測試 |
+| `script_writer.py` | 每日腳本、標題與章節、快取、教學稿、對話及內容正規化 | 拆成 daily/tutorial/validation |
+| `presentation.py` | 版面、文字格式、幣價與 MVRV 格式、旁白對應投影片、B-roll 查詢 | 保留為共用 presentation 層，再視需要拆分 |
+| `broll_engine.py` | Pixabay 搜尋、素材下載、語意篩選、快取與素材清單 | 保留獨立 media 子模組 |
+| `chart_maker.py` | 技術圖、DCA 圖、通用圖與教學圖 | 保留獨立 charts 模組 |
+| `daily_learner.py` | 歷史標題比對、學習資料、播報品質稽核、每日紀錄 | 保留獨立 learning 模組 |
+| `youtube_uploader.py` | YouTube API、影片上傳、Metadata、播放清單與留言 | 保留獨立 youtube 模組 |
+
+## 3. 大型程式優先拆分順序
+
+以下行數以本次讀取的 main 版本為準：
+
+| 檔案 | 行數 | 建議拆分 |
+|---|---:|---|
+| `media_engine.py` | 4,007 | audio、timeline、main_renderer、shorts_renderer、avatar、tutorial_renderer |
+| `build_minimal_story.py` | 2,160 | story_source、story_script、story_visuals、story_render、story_publish |
+| `market_data.py` | 2,273 | news、quotes、technical、onchain、mvrv、dca |
+| `build_special_topic.py` | 1,775 | legacy_coin_topic 與 evergreen_tutorial pipeline |
+| `script_writer.py` | 1,731 | daily_script、tutorial_script、metadata、script_validation |
+
+拆分原則：入口檔案保留原名稱與 CLI／Workflow 呼叫方式，內部逐步轉交新模組；每批拆分後都要驗證 import、輸出檔名、環境變數與時間軸，不以硬性行數作為唯一拆分依據。
+
+## 4. 資料與素材依賴（不得誤刪）
+
+### 研究原稿
+
+- `CHATGPT.TXT`：Mini Story 深度研究主要輸入，必須保留，禁止製作後自動清空或重置。
+- `CHATGPT_BTC_01`、`CHATGPT_SOL.TXT`：目前未找到 Python 直接讀取，但視為人工研究素材，保留並規劃移至 research/ 前先確認使用習慣。
+- `backups/` 內的研究稿版本：保留作為可追溯歷史，不因未被 Python import 而刪除。
+
+### 狀態資料
+
+- `dca_portfolio.json`：`index.html` 與行情／DCA 程式會使用，保留。
+- `evergreen_progress.json`、`knowledge_base/evergreen_curriculum.json`：教學課程進度，保留。
+- `knowledge_base/*.json`：節目格式、主持人口頭禪、詞彙與來源設定，保留。
+- `history_db/*.json`：每日選題與學習歷史，保留。
+- `cache_last_script.json`、`cache_last_tutorial_script.json`、`learning_insights.json`：由程式讀寫，雖列於 .gitignore，仍屬執行狀態資料，不應當成無用檔案清除。
+
+### 影片／音訊素材
+
+- `cat_single.png`、`dog_single.png`、`dog_single.png.png`：頭像來源；後者仍在頭像備援候選清單中，不能刪除。
+- `cat_vtober.mp4`、`dor_vtober.mp4`：角色說話動畫，程式會檢查並使用。
+- `avatar.png`：通用頭像／備援來源，保留。
+- `assets/audio/bgm_ambient.wav`、`assets/audio/sfx_transition.wav`：音訊引擎使用；缺少時雖可產生替代音，但現有素材應保留。
+- 根目錄 `info.mp3`、`info.mp4`、`outro.mp3`：片頭／片尾路徑會使用，保留。
+- `dog.gif`：本次在 12 個 Python 檔、5 個 Workflow 與 README 的字面引用檢查中未找到引用；仍可能是人工素材，列為「待確認」，不刪除。
+
+## 5. 本次低風險清理
+
+- 移除根目錄 `moneyPrinterTurbo`：檔案內容只有一個換行字元，沒有程式或 Workflow 引用，判定為空殼檔。
+- 備份去重：三份 173 bytes 的備份經 Git Blob SHA 確認內容完全相同，保留 `backups/CHATGPT.TXT.before-btc-3m-outlook-20261128.bak`，移除另外兩份重複副本：
+  - `backups/CHATGPT.TXT.before-video-pipeline-optimization-20261128.bak`
+  - `backups/chatgpt/CHATGPT.TXT.46197924921.1.bak`
+- Git commit 歷史仍保留被移除檔案的原始版本，可由歷史 commit 還原。
+- 其餘備份均未刪除；即使檔案內容相近，也尚未確認是否代表不同時間點的重要狀態。
+
+## 6. 發現的結構與維護風險
+
+1. `media_engine.py` 將 TTS、字幕、主片、Shorts、頭像、音訊、教學渲染集中在同一模組，修改影響範圍大。
+2. `build_minimal_story.py` 同時處理素材讀取、腳本生成、簡報 HTML、音訊、字幕、FFmpeg、縮圖、Metadata 與上傳。
+3. `market_data.py` 混合 RSS、報價、技術指標、鏈上、衍生品、MVRV 與 DCA。
+4. `script_writer.py` 混合每日晨報與教學腳本流程。
+5. 三個製片 Workflow 重複安裝相同 Python 套件；建議建立共用 `requirements.txt`，但應先確認各入口完整依賴與版本，再一次改 Workflow。
+6. `validate.yml` 的 py_compile 清單未包含 `publish_preview_to_youtube.py`；後續應納入，並增加 import／資料格式測試。
+7. README 的單幣專題說明與目前 `special_topic.yml` 的常青教學輸入介面不一致，應依實際程式更新。
+8. `special_topic.yml` 在提交教學進度後使用 `git checkout -- .` 與 `git clean -fd`，可能丟棄其他未提交變更或未追蹤產物；應改為只處理明確指定的進度檔案。
+9. 多個檔案存在重複 import（例如 `build_special_topic.py` 的 youtube_uploader、`script_writer.py` 的 daily_learner）；可在模組拆分階段一併清理，但需保留 import 順序與副作用行為。
+
+## 7. 建議執行階段
+
+### Phase 1 — 盤點與依賴基線
+- 保留本文件。
+- 產生完整 import／動態檔案引用清單。
+- 確認所有 Workflow 的入口、環境變數、產物與回寫路徑。
+- 建立 py_compile 與最小 import 測試基線。
+
+### Phase 2 — 安全清理與目錄整理
+- 只移除已證實空殼或完全重複的檔案。
+- 備份與研究稿以 archive/research 分類；搬移前先修改所有讀取路徑並測試。
+- 暫時不搬動影片素材與狀態 JSON，避免 CI 相對路徑失效。
+
+### Phase 3 — 共用模組拆分
+- 先拆 media_engine，再拆 market_data、script_writer。
+- 以相容入口維持現有 Workflow 指令。
+- 每一批拆分獨立 commit，並跑語法與功能測試。
+
+### Phase 4 — Pipeline 與設定統一
+- 拆分 Mini Story 與 Evergreen pipeline。
+- 建立 requirements.txt，Workflow 改為統一安裝。
+- 修正 special_topic.yml 的危險清理指令。
+- 更新 README 與驗證工作流程。
+
+### Phase 5 — 完整驗收
+- 每個入口執行語法與 import 測試。
+- 驗證研究稿保留、狀態資料讀寫、素材路徑、字幕與音訊時間軸。
+- 分別產生主影片、Mini Story、教學片與 Shorts 預覽。
+- 最後由使用者明確確認後，才執行正式 YouTube 上傳驗收。
+
+## 8. 執行限制
+
+- 不在整理過程中觸發每日排程、製片 Workflow 或 YouTube 上傳。
+- 不清空、覆寫或自動重置 `CHATGPT.TXT`。
+- 不刪除研究原稿、DCA、課程進度、history_db、頭像或音訊素材。
+- 所有結構性修改先在整理分支進行；通過檢查後以 Pull Request 提供審核，不直接強推 main。
