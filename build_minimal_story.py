@@ -35,6 +35,7 @@ from scripts.story_schema import (
 )
 
 from media.story_slides import _broll_background_html, _slide_html
+from media.crypto_visuals import build_coin_badges_html, coin_icon_credit
 from media.story_capture import render_slide_video
 
 from scripts.story_research import (
@@ -598,14 +599,15 @@ def _split_ass_subtitle(text, max_width, font_size=54):
     )
 
 
-def build_ass(events, out_path):
+def build_ass(events, out_path, **options):
     return _build_story_ass_impl(
         events,
         out_path,
-        main_width=MAIN_W,
-        main_height=MAIN_H,
+        main_width=options.pop('main_width', MAIN_W),
+        main_height=options.pop('main_height', MAIN_H),
         media_engine=media_engine,
         presentation=presentation,
+        **options,
     )
 
 
@@ -880,7 +882,7 @@ def render_main_story(story):
                 try:
                     out = render_slide_video(
                         i, item["page"], item["dur"], item["reveal"],
-                        broll_path, browser, label,
+                        broll_path, browser, label, coin_context=story.get("topic_title", ""),
                     )
                 except RuntimeError as render_error:
                     # GitHub runner 偶發在連續錄製多頁後讓 Chromium 整個程序提前退出。
@@ -909,7 +911,7 @@ def render_main_story(story):
                     )
                     out = render_slide_video(
                         i, item["page"], item["dur"], item["reveal"],
-                        broll_path, browser, label,
+                        broll_path, browser, label, coin_context=story.get("topic_title", ""),
                     )
                 slide_videos.append(out)
                 broll_manifest.append({
@@ -999,7 +1001,7 @@ def render_main_story(story):
         speaker_intervals, dialogue_end,
     )
     print(f"[Minimal] 主片完成：story_main.mp4（口播 {dialogue_end:.1f}s + 片尾）")
-    return {"dialogue_end": dialogue_end, "pages": page_data}
+    return {"dialogue_end": dialogue_end, "pages": page_data, "subtitle_events": subtitle_events}
 
 
 # ── 縮圖 ─────────────────────────────────────────────────
@@ -1037,8 +1039,10 @@ def create_thumbnail(story):
         y += 96
     image.save("story_thumb.jpg", "JPEG", quality=92)
 # ── Shorts 直式精華（9:16） ──────────────────────────────
-def _short_html(page, reveal_seconds, broll_path=None):
+def _short_html(page, reveal_seconds, broll_path=None, coin_context=''):
     big = html.escape(page["big"])
+    coin_context_text = " ".join([str(page.get("big") or ""), " ".join(page.get("lines") or [])])
+    coin_badges = build_coin_badges_html(coin_context_text, fallback_text=coin_context)
     line_markup = "".join(
         f'<div class="line">{html.escape(ln)}</div>' for ln in page["lines"]
     )
@@ -1051,6 +1055,13 @@ html,body{{margin:0;width:{SW}px;height:{SH}px;overflow:hidden;background:#05070
 font-family:"Noto Sans CJK TC","Microsoft JhengHei",sans-serif;}}
 .stage{{position:relative;width:100%;height:100%;
 background:radial-gradient(120% 90% at 50% 20%,#0d1830 0%,#0a1122 45%,#05070f 100%);}}
+.stage::before{{content:'';position:absolute;inset:-12%;z-index:1;pointer-events:none;background:radial-gradient(circle at 18% 25%,rgba(56,189,248,.24),transparent 34%),radial-gradient(circle at 82% 76%,rgba(167,139,250,.2),transparent 38%);animation:ambientDrift 16s ease-in-out infinite alternate;}}
+@keyframes ambientDrift{{from{{transform:translate3d(-1%,0,0) scale(1);}}to{{transform:translate3d(1%,-1%,0) scale(1.05);}}}}
+.stage::before{{content:'';position:absolute;inset:-12%;z-index:1;pointer-events:none;background:radial-gradient(circle at 18% 25%,rgba(56,189,248,.24),transparent 34%),radial-gradient(circle at 82% 76%,rgba(167,139,250,.2),transparent 38%);animation:ambientDrift 16s ease-in-out infinite alternate;}}
+@keyframes ambientDrift{{from{{transform:translate3d(-1%,0,0) scale(1);}}to{{transform:translate3d(1%,-1%,0) scale(1.05);}}}}
+.coin-dock{{position:absolute;top:110px;left:0;right:0;z-index:5;display:flex;justify-content:center;gap:18px;align-items:center;}}
+.coin-badge{{display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff;font-size:22px;font-weight:900;text-shadow:0 2px 10px rgba(0,0,0,.95);}}
+.coin-badge img{{width:94px;height:94px;object-fit:contain;filter:drop-shadow(0 3px 12px rgba(0,0,0,.6));}}
  .broll{{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;opacity:1;
 animation:none;}}
 .dark-mask{{display:none;}}
@@ -1062,15 +1073,14 @@ animation:none;}}
 .broll{{opacity:1;animation:none;transition:opacity .65s ease;}}
 .stage.has-broll .center{{animation:none !important;}}
 .big{{color:#fbbf24;font-size:88px;font-weight:900;line-height:1.12;margin-bottom:70px;
-text-shadow:0 6px 40px rgba(251,191,36,.45);animation:shortTitleLife 4s ease both;}}
-@keyframes shortTitleLife{{0%{{opacity:0;transform:translateY(16px);}}12%,72%{{opacity:1;transform:translateY(0);}}100%{{opacity:0;transform:translateY(-10px);}}}}
+text-shadow:0 6px 40px rgba(251,191,36,.45);animation:none !important;opacity:1 !important;transform:none !important;}}
 .lines{{display:flex;flex-direction:column;gap:46px;align-items:center;}}
 .line{{font-size:62px;font-weight:800;color:#5b6675;opacity:0;visibility:hidden;
 transition:color .35s,opacity .35s,text-shadow .35s,transform .35s;}}
 .line.active{{color:#fff;opacity:1;visibility:visible;transform:scale(1.05);
 text-shadow:0 0 26px rgba(251,191,36,.75),0 0 54px rgba(251,191,36,.4);}}
 .line.done{{color:#3b4656;opacity:0;visibility:hidden;}}
-</style></head><body><div class="stage{' has-broll' if broll_path and os.path.exists(broll_path) else ''}" style="--broll-cycle:{min(18.0, max(8.0, float(reveal_seconds[-1] if reveal_seconds else 18.0))):.3f}s;">{broll_markup}<div class="center">
+</style></head><body><div class="stage{' has-broll' if broll_path and os.path.exists(broll_path) else ''}" style="--broll-cycle:{min(18.0, max(8.0, float(reveal_seconds[-1] if reveal_seconds else 18.0))):.3f}s;">{broll_markup}{coin_badges}<div class="center">
 <div class="big">{big}</div><div class="lines">{line_markup}</div></div></div>
 <script>(function(){{
 const nodes=[].slice.call(document.querySelectorAll(".line"));const times={reveal_json};
@@ -1128,7 +1138,7 @@ def render_short_story(story, main_result):
                     short_broll_path = None
                 if not short_broll_path:
                     print(f"[Minimal Shorts] 第 {i + 1} 段未取得新素材，改用原生動態背景。")
-                doc = _short_html(item["page"], item["reveal"], short_broll_path)
+                doc = _short_html(item["page"], item["reveal"], short_broll_path, coin_context=story.get("topic_title", ""))
                 out = f"story_short_p{i}.mp4"
                 rec_sec = clip_duration + 0.4
                 with tempfile.TemporaryDirectory() as rd:
@@ -1192,12 +1202,30 @@ def render_short_story(story, main_result):
         ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_name,
          "-c", "copy", "story_short_base.mp4"], check=True,
     )
+    short_subtitle_events = []
+    for start, end, spoken in main_result.get("subtitle_events", []):
+        if start >= short_total:
+            continue
+        clipped_end = min(float(end), short_total)
+        if clipped_end > float(start):
+            short_subtitle_events.append((float(start), clipped_end, spoken))
+    if not short_subtitle_events:
+        raise RuntimeError("[Minimal Shorts] 沒有可用的旁白字幕事件，停止輸出無字幕短影音。")
+    short_ass_path = build_ass(
+        short_subtitle_events, "story_short_subs.ass",
+        main_width=W, main_height=H, font_size=64,
+        max_width=W - 180, margin_v=250,
+    )
+    _ensure_nonempty_file(short_ass_path, "Shorts 字幕檔")
+    subtitle_filter = f"ass='{_escape_filter_path(short_ass_path)}'"
     subprocess.run(
         ["ffmpeg", "-y", "-i", "story_short_base.mp4", "-i", short_audio,
-         "-map", "0:v", "-map", "1:a", "-c:v", "copy",
-         "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
-         "story_short.mp4"], check=True,
+         "-map", "0:v", "-map", "1:a", "-vf", subtitle_filter,
+         "-c:v", "libx264", "-preset", "medium", "-crf", media_engine.VIDEO_CRF,
+         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
+         "-movflags", "+faststart", "-shortest", "story_short.mp4"], check=True,
     )
+    print(f"[Minimal Shorts] 已燒錄同步字幕：{len(short_subtitle_events)} 個語音區間。")
     verified_short_duration = verify_media_output(
         "story_short.mp4", expected_duration=short_total, tolerance=1.25
     )
@@ -1244,6 +1272,7 @@ def write_metadata(story, main_result):
         cursor += item["dur"]
     lines.append("")
     lines.append("免責聲明：本節目為市場資訊分享，不構成任何投資建議。加密貨幣波動劇烈，請審慎評估風險。")
+    lines.append(coin_icon_credit())
     credits = _broll_attribution_text()
     if credits:
         lines.append(credits)

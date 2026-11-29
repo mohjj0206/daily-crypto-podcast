@@ -53,7 +53,7 @@ def split_ass_subtitle(text, max_width, media_engine, font_size=54):
     return chunks
 
 
-def build_ass(events, out_path, *, main_width, main_height, media_engine, presentation):
+def build_ass(events, out_path, *, main_width, main_height, media_engine, presentation, font_size=54, max_width=None, margin_v=72):
     """逐行字幕：同一時間只顯示一行，依口播時長分配每行顯示時間。"""
     header = (
         "[Script Info]\nScriptType: v4.00+\n"
@@ -62,21 +62,21 @@ def build_ass(events, out_path, *, main_width, main_height, media_engine, presen
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, "
         "BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, "
         "BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
-        "Style: Main,Noto Sans CJK TC,54,&H00FFFFFF,&H00FFFFFF,&H00202838,&H64000000,"
-        "-1,0,0,0,100,100,0,0,1,3,1,2,300,300,72,1\n\n"
+        f"Style: Main,Noto Sans CJK TC,{font_size},&H00FFFFFF,&H00FFFFFF,&H00202838,&H64000000,\n"
+        f"-1,0,0,0,100,100,0,0,1,3,1,2,120,120,{margin_v},1\n\n"
         "[Events]\n"
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
     )
-    font = ImageFont.truetype(media_engine.get_system_font_path(), 54)
+    font = ImageFont.truetype(media_engine.get_system_font_path(), font_size)
     lines = []
-    max_width = max(400, main_width - 560)
+    max_width = max_width or max(400, main_width - 560)
     for start, end, spoken in events:
         if end <= start:
             continue
         clean = clean_subtitle_text(spoken, presentation)
         if not clean:
             continue
-        chunks = split_ass_subtitle(clean, max_width, media_engine, font_size=54)
+        chunks = split_ass_subtitle(clean, max_width, media_engine, font_size=font_size)
         if not chunks:
             continue
         weights = [max(1.0, font.getlength(chunk)) for chunk in chunks]
@@ -89,11 +89,11 @@ def build_ass(events, out_path, *, main_width, main_height, media_engine, presen
             line_end = end if index == len(chunks) - 1 else start + duration * elapsed_weight / total_weight
             if line_end > line_start:
                 lines.append(
-                    f"Dialogue: 0,{fmt_ass(line_start)},{fmt_ass(line_end)},Main,,300,300,72,,{chunk}"
+                    f"Dialogue: 0,{fmt_ass(line_start)},{fmt_ass(line_end)},Main,,120,120,{margin_v},,{chunk}"
                 )
             line_start = line_end
     if not lines:
-        lines.append("Dialogue: 0,0:00:00.00,0:00:01.00,Main,,0,0,0,,")
+        raise ValueError("字幕事件為空，拒絕輸出沒有字幕的影片。")
     with open(out_path, "w", encoding="utf-8") as handle:
         handle.write(header + "\n".join(lines) + "\n")
     print(f"[Minimal] 逐行字幕完成：{len(lines)} 行；每個時間區間僅一行，已移除標點。")

@@ -13,8 +13,8 @@ MAIN_H = media_engine.MAIN_VIDEO_HEIGHT
 FPS = media_engine.VIDEO_FPS
 
 
-def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser, page_label):
-    html_doc = _slide_html(slide, reveal_seconds, broll_path, page_label, dur_sec)
+def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser, page_label, coin_context=''):
+    html_doc = _slide_html(slide, reveal_seconds, broll_path, page_label, dur_sec, coin_context=coin_context)
     out_mp4 = f"story_p{idx}.mp4"
     record_seconds = dur_sec + 0.6
     tpad = ",tpad=stop_mode=clone:stop_duration=1"

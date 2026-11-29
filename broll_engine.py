@@ -10,6 +10,7 @@
 import json
 import os
 import re
+import random
 import time
 import urllib.parse
 import urllib.request
@@ -35,6 +36,8 @@ _MAX_RETRIES = 2
 _episode_used = {HORIZONTAL: [], VERTICAL: []}
 _episode_used_ids = set()
 _episode_manifest = []
+_history_used_ids = set()
+_HISTORY_LIMIT = 500
 
 # 使用者關鍵字起始輪替序位（每呼叫一次順移，避免每頁都用同一組詞命中同一支底片）。
 _query_rotation = {"index": 0}
@@ -52,8 +55,46 @@ _episode_stats = {
 _CJK_RE = re.compile(r"[\u3400-\u9fff\uf900-\ufaff]")
 
 
+def _history_file():
+    return os.path.join("assets", "broll_history.json")
+
+
+def _load_history():
+    global _history_used_ids
+    try:
+        with open(_history_file(), "r", encoding="utf-8") as handle:
+            payload = json.load(handle)
+        ids = payload.get("used_asset_ids", []) if isinstance(payload, dict) else []
+        _history_used_ids = {str(value) for value in ids if str(value).strip()}
+    except (OSError, ValueError, TypeError):
+        _history_used_ids = set()
+    return set(_history_used_ids)
+
+
+def _save_history():
+    path = _history_file()
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    payload = {"version": 1, "used_asset_ids": sorted(_history_used_ids)[-_HISTORY_LIMIT:]}
+    temporary = path + ".tmp"
+    with open(temporary, "w", encoding="utf-8") as handle:
+        json.dump(payload, handle, ensure_ascii=False, indent=2)
+    os.replace(temporary, path)
+
+
+def _record_history(items):
+    global _history_used_ids
+    for item in items or []:
+        asset_id = str(item.get("asset_id") or "").strip()
+        if asset_id:
+            _history_used_ids.add(asset_id)
+    if len(_history_used_ids) > _HISTORY_LIMIT:
+        _history_used_ids = set(sorted(_history_used_ids)[-_HISTORY_LIMIT:])
+    _save_history()
+
+
 def reset_episode_rotation():
-    """每次開新的一集前呼叫，清除同集輪換紀錄。"""
+    """每集重置片內狀態，但保留跨集素材使用歷史。"""
+    _load_history()
     _episode_used[HORIZONTAL] = []
     _episode_used[VERTICAL] = []
     _episode_used_ids.clear()
@@ -140,6 +181,7 @@ def _query_pixabay(keyword, orientation):
         # 不鎖定 business 類別；新聞事件、資安、挖礦與科技素材常被歸在其他類別。
         "safesearch": "true",
         "per_page": "20",
+        "page": str(random.randint(1, 5)),
     }
     url = "https://pixabay.com/api/videos/?" + urllib.parse.urlencode(params)
     last_error = ""
@@ -324,7 +366,7 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
         # 嚴格禁止同一支 Pixabay 影片在同一集重複使用（橫式／直式共用 ID 集合）。
         for hit in hits:
             video_id = hit.get("id")
-            if video_id is None or video_id in _episode_used_ids:
+            if video_id is None or video_id in _episode_used_ids or str(video_id) in _history_used_ids:
                 continue
             if not _hit_matches_query(hit, query):
                 continue
@@ -359,6 +401,7 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
                 "license_url": "https://pixabay.com/service/license/",
                 "attribution_required_by_provider": False,
             })
+            _record_history(_episode_manifest[-1:])
             print(
                 f"[Pixabay B-Roll] 成功套用實景動態影片：{query} -> "
                 f"{os.path.basename(local)}"
@@ -403,9 +446,11 @@ def fetch_pixabay_broll_reel(
     used_queries = []
     for query in queries:
         used_queries.append(query)
-        for hit in _query_pixabay(query, orient):
+        hits = _query_pixabay(query, orient)
+        random.shuffle(hits)
+        for hit in hits:
             video_id = hit.get("id")
-            if video_id is None or video_id in _episode_used_ids or video_id in query_by_id:
+            if video_id is None or video_id in _episode_used_ids or str(video_id) in _history_used_ids or video_id in query_by_id:
                 continue
             if not _hit_matches_query(hit, query):
                 continue
@@ -565,6 +610,7 @@ def fetch_pixabay_broll_reel(
 
     _episode_stats[orient]["success"] += successful_segments
     _episode_manifest.extend(segment_manifest)
+    _record_history(segment_manifest)
     print(
         f"[Pixabay B-Roll] 已建立 {len(segment_paths)} 段不重複素材串接，"
         f"實測 {final_duration:.1f}s / 目標 {target_duration:.1f}s。"

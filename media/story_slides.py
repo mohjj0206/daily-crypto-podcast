@@ -6,6 +6,7 @@ import json
 import os
 
 import media_engine
+from media.crypto_visuals import build_coin_badges_html
 
 
 MAIN_W = media_engine.MAIN_VIDEO_WIDTH
@@ -27,8 +28,10 @@ def _broll_background_html(broll_path):
     )
 
 
-def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12.0):
+def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12.0, coin_context=''):
     big = html.escape(slide["big"])
+    coin_context_text = " ".join([str(slide.get("big") or ""), " ".join(slide.get("lines") or [])])
+    coin_badges = build_coin_badges_html(coin_context_text, fallback_text=coin_context)
     lines = slide.get("lines") or []
     metrics = slide.get("metrics") or []
     chart = slide.get("chart")
@@ -104,6 +107,11 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
   padding: 58px 86px 54px; overflow: hidden;
   background: radial-gradient(100% 100% at 50% 0%, #142746 0%, #091426 48%, #050914 100%);
   font-family: "Noto Sans CJK TC", "Noto Sans CJK", "Microsoft JhengHei", sans-serif; }}
+.stage::before {{ content:""; position:absolute; inset:-12%; z-index:1; pointer-events:none; background:radial-gradient(circle at 18% 28%,rgba(56,189,248,.24),transparent 34%),radial-gradient(circle at 82% 72%,rgba(167,139,250,.20),transparent 38%); animation:ambientDrift 18s ease-in-out infinite alternate; }}
+@keyframes ambientDrift {{ from {{ transform:translate3d(-1.5%,0,0) scale(1); }} to {{ transform:translate3d(1.5%,-1%,0) scale(1.04); }} }}
+.coin-dock {{ position:absolute; top:42px; right:58px; z-index:5; display:flex; gap:14px; align-items:center; padding:10px 14px; border-radius:999px; background:rgba(5,12,25,.58); border:1px solid rgba(255,255,255,.22); backdrop-filter:blur(8px); }}
+.coin-badge {{ display:flex; flex-direction:column; align-items:center; gap:4px; color:#fff; font-size:17px; font-weight:900; text-shadow:0 2px 8px rgba(0,0,0,.9); }}
+.coin-badge img {{ width:68px; height:68px; object-fit:contain; filter:drop-shadow(0 2px 8px rgba(0,0,0,.55)); }}
 .broll {{ position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: cover; z-index: 2; opacity: 1;
   animation: none; }}
@@ -266,6 +274,7 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
 <body>
 <div class="stage{' has-broll' if broll_path and os.path.exists(broll_path) else ''}" style="--slide-duration:{max(0.1, float(slide_duration)):.3f}s;">
   {_broll_background_html(broll_path)}
+  {coin_badges}
   <div class="content">
     <div class="headline"><div class="big">{big}</div></div>
     {metrics_section}
