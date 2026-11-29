@@ -25,6 +25,7 @@ import script_writer
 import market_data
 import broll_engine
 import media_engine
+from media.ffmpeg_utils import escape_filter_path as _escape_filter_path, ensure_nonempty_file as _ensure_nonempty_file_impl
 from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 
@@ -1371,33 +1372,13 @@ def build_pages(story):
             }
         )
     return pages
-# ── 主片合成 ─────────────────────────────────────────────
-def _escape_filter_path(path):
-    r"""把檔案路徑轉成 FFmpeg filtergraph 內可安全使用的形式。
-
-    `subtitles=`/`ass=` 濾鏡的路徑若含 `:`、`\`、`'` 會被 filtergraph 解析器
-    誤判，導致 libass 打不開檔案而回傳 exit status 234。這裡統一轉為絕對
-    路徑、正斜線，並跳脫 filtergraph 保留字元。
-    """
-    absolute = os.path.abspath(path).replace("\\", "/")
-    return absolute.replace("\\", "\\\\").replace(":", "\\:").replace("'", "\\'")
 
 
 def _ensure_nonempty_file(path, label):
-    """確認輸入檔案存在且大小 > 0，否則丟出含檢查重點的錯誤。"""
-    if not os.path.exists(path):
-        raise FileNotFoundError(
-            f"[Minimal] 主片合成缺少輸入 [{label}]：{path} 不存在。"
-            "請檢查前一步驟是否成功產出該檔案。"
-        )
-    size = os.path.getsize(path)
-    if size <= 0:
-        raise RuntimeError(
-            f"[Minimal] 主片合成輸入 [{label}] 為空檔（0 bytes）：{path}。"
-        )
-    return size
+    return _ensure_nonempty_file_impl(path, label, context="Minimal")
 
 
+# ── 主片合成 ─────────────────────────────────────────────
 def _mux_story_avatars(video_path, audio_path, output_path, subtitle_path, speaker_intervals, speech_end):
     """沿用 Render and Upload Podcast 的 VTuber 合成方式，依實際說話時間切換兩位主持人。"""
     talk_videos = {
