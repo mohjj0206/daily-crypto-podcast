@@ -3,6 +3,13 @@
 import unittest
 
 from media.audio import _ambient_pad_samples, _chime_samples
+from media.subtitles import (
+    _resolve_reveal_timestamps,
+    fmt_ass_t,
+    highlight_key_numbers,
+    short_subtitle_visual_width,
+    split_short_subtitle_text,
+)
 from media.timeline import (
     calculate_slide_durations,
     compute_slide_reveal_timestamps,
@@ -18,6 +25,21 @@ class AudioModuleTests(unittest.TestCase):
         self.assertTrue(chime)
         self.assertEqual(ambient_rate, 22050)
         self.assertEqual(chime_rate, 44100)
+
+
+class SubtitleModuleTests(unittest.TestCase):
+    def test_ass_time_format(self):
+        self.assertEqual(fmt_ass_t(3661.25), "1:01:01.25")
+
+    def test_visual_width_and_short_line_splitting(self):
+        self.assertEqual(short_subtitle_visual_width("BTC"), 1.5)
+        chunks = split_short_subtitle_text("比特幣價格大幅下跌，市場情緒轉弱。")
+        self.assertTrue(chunks)
+        self.assertTrue(all(short_subtitle_visual_width(text) <= 15.5 for text, _scale in chunks))
+
+    def test_highlight_and_reveal_timestamps(self):
+        self.assertIn('<span class="hl">$60,000</span>', highlight_key_numbers("BTC 價格 $60,000"))
+        self.assertEqual(_resolve_reveal_timestamps([0.1, 0.4, 0.9], 2, 1.0), [0.1, 0.9])
 
 
 class TimelineModuleTests(unittest.TestCase):
