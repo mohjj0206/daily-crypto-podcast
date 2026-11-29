@@ -19,7 +19,15 @@ from data.indicators import (
     calculate_sma_series,
     find_rsi_oversold_events,
 )
-from data.news import (\n    _fetch_one_rss_source,\n    _load_rss_source_configs,\n    fetch_rss_news,\n    filter_recent_entries,\n    is_core_crypto_news,\n    is_pure_ai_news,\n    published_datetime,\n)
+from data.news import (
+    _fetch_one_rss_source,
+    _load_rss_source_configs,
+    fetch_rss_news,
+    filter_recent_entries,
+    is_core_crypto_news,
+    is_pure_ai_news,
+    published_datetime,
+)
 from data.onchain import (
     format_oversold_report,
     format_stablecoin_market_cap_report,
