@@ -932,6 +932,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
 .slide-stage .impact-sub,
 .slide-stage .step-text,
 .slide-stage .versus-body,
+.slide-stage .versus-body li,
 .slide-stage .spotlight-card li {{
   color:#fff !important; text-shadow:0 3px 18px rgba(0,0,0,.9) !important;
 }}
