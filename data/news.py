@@ -6,6 +6,8 @@ import json
 import time
 import calendar
 import urllib.request
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 import feedparser
 
@@ -93,7 +95,13 @@ def cache_busted_url(url, parameter="_t"):
 
 def fetch_bytes(url, timeout=15, headers=None, cache_bust_param="_t"):
     request_headers = {
-        "User-Agent": "Mozilla/5.0",
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/124.0.0.0 Safari/537.36"
+        ),
+        "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, text/html;q=0.9, */*;q=0.8",
+        "Accept-Language": "zh-TW,zh;q=0.9,en-US;q=0.8,en;q=0.7",
         "Cache-Control": "no-cache, no-store, must-revalidate",
         "Pragma": "no-cache",
     }
@@ -149,7 +157,13 @@ def is_core_crypto_news(entry):
 
 
 def published_datetime(entry, tw_tz):
-    published = entry.get("published_parsed")
+    # Atom、RSS 及部分新聞站使用不同時間欄位；不可只認 published。
+    published = (
+        entry.get("published_parsed")
+        or entry.get("updated_parsed")
+        or entry.get("created_parsed")
+        or entry.get("date_parsed")
+    )
     if not published:
         return None
     try:
@@ -188,44 +202,106 @@ def filter_recent_entries(source_entries, now_utc, tw_tz):
     return valid_entries, discarded
 
 
-def fetch_rss_news(tw_tz):
-    rss_urls = (
-        "".join(["https", "://", "www.blocktempo.", "com", "/feed/"]),
-        "".join(["https", "://", "blockcast.", "it", "/feed/"]),
-    )
-    source_entries = []
-    for rss_url in rss_urls:
-        try:
-            feed = feedparser.parse(fetch_bytes(rss_url, timeout=20))
-            if feed.bozo:
-                print(f"RSS feed warning for '{rss_url}': {feed.bozo_exception}")
-            entries = list(feed.entries or [])
-            if not entries:
-                print(f"RSS feed empty or invalid for '{rss_url}'; source skipped.")
-            source_entries.append(entries)
-        except Exception as e:
-            print(f"Error fetching RSS feed '{rss_url}': {e}")
-            source_entries.append([])
+def _load_rss_source_configs():
+    """從單一設定檔載入所有啟用 RSS；避免主要新聞流程只讀固定兩個網址。"""
+    config_path = Path(__file__).resolve().parent.parent / "knowledge_base" / "custom_sources.json"
+    try:
+        with config_path.open(encoding="utf-8") as handle:
+            payload = json.load(handle)
+    except (OSError, ValueError, json.JSONDecodeError) as error:
+        print(f"RSS source config unavailable; using core fallback feeds: {error}")
+        return [
+            {"id": "blocktempo", "name": "BlockTempo", "url": "https://www.blocktempo.com/feed/"},
+            {"id": "blockcast", "name": "Blockcast", "url": "https://blockcast.it/feed/"},
+        ]
+    sources = payload if isinstance(payload, list) else payload.get("sources", [])
+    enabled = [
+        source for source in sources
+        if isinstance(source, dict)
+        and source.get("enabled") is True
+        and str(source.get("type", "")).lower() == "rss"
+        and str(source.get("url", "")).startswith(("https://", "http://"))
+    ]
+    return sorted(enabled, key=lambda source: int(source.get("priority") or 100))
 
-    valid_entries, discarded_news = filter_recent_entries(
-        source_entries, datetime.now(timezone.utc), tw_tz
-    )
+
+def _fetch_one_rss_source(source):
+    source_id = source.get("id") or source.get("name") or source.get("url")
+    url = str(source["url"])
+    try:
+        raw = fetch_bytes(
+            url, timeout=20, cache_bust_param=None,
+            headers={"Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*;q=0.8"},
+        )
+        feed = feedparser.parse(raw)
+        items = list(feed.entries or [])
+        if feed.bozo:
+            print(f"[RSS] {source_id}: parser warning but kept {len(items)} entries: {feed.bozo_exception}")
+        if not items:
+            return source, [], f"empty feed (bozo={bool(feed.bozo)})"
+        return source, items, None
+    except Exception as error:
+        return source, [], str(error)
+
+
+def _rss_entry_key(entry):
+    link = str(entry.get("link") or entry.get("id") or "").strip()
+    if link:
+        return link.split("#", 1)[0].split("?", 1)[0].rstrip("/").lower()
+    return re.sub(r"\s+", " ", str(entry.get("title") or "")).strip().lower()
+
+
+def fetch_rss_news(tw_tz):
+    """並行收集設定檔中全部啟用 RSS，逐來源診斷、時效篩選並跨站去重。"""
+    sources = _load_rss_source_configs()
+    if not sources:
+        print("[RSS] No enabled RSS sources configured.")
+        return []
+
+    with ThreadPoolExecutor(max_workers=min(8, len(sources))) as executor:
+        fetched = list(executor.map(_fetch_one_rss_source, sources))
+
+    now_utc = datetime.now(timezone.utc)
+    valid_entries = []
+    discarded_total = {"invalid": 0, "future": 0, "stale": 0, "pure_ai": 0, "off_topic": 0}
+    success_sources = 0
+    raw_entry_total = 0
+    seen = set()
+    for source, source_items, error in fetched:
+        source_id = source.get("id") or source.get("name") or source.get("url")
+        if error:
+            print(f"[RSS] {source_id}: FAILED - {error}")
+            continue
+        success_sources += 1
+        raw_entry_total += len(source_items)
+        accepted, discarded = filter_recent_entries([source_items], now_utc, tw_tz)
+        for key in discarded_total:
+            discarded_total[key] += discarded[key]
+        unique_accepted = []
+        for published_at, entry in accepted:
+            key = _rss_entry_key(entry)
+            if key and key in seen:
+                continue
+            if key:
+                seen.add(key)
+            try:
+                entry["source_name"] = str(source.get("name") or source_id)
+                entry["source_url"] = str(source.get("url") or "")
+            except (TypeError, AttributeError):
+                pass
+            unique_accepted.append((published_at, entry))
+        print(f"[RSS] {source_id}: fetched={len(source_items)}, fresh_crypto={len(unique_accepted)}, discarded={sum(discarded.values())}")
+        valid_entries.extend(unique_accepted)
+
     valid_entries.sort(key=lambda item: item[0], reverse=True)
     entries = valid_entries[:10]
-    print(
-        "RSS freshness filter: "
-        f"{len(entries)} accepted; discarded {discarded_news['invalid']} invalid, "
-        f"{discarded_news['future']} future, {discarded_news['stale']} older than 36h, "
-        f"{discarded_news['pure_ai']} pure AI, "
-        f"{discarded_news['off_topic']} off-topic."
-    )
-    if len(entries) < 3:
-        print(
-            f"新聞來源軟性降級：本次只有 {len(entries)} 則通過時效與主題驗證的新聞；"
-            "不以舊聞或未驗證內容補足，改由有效市場數據支撐本集。"
-        )
+    failed_sources = len(sources) - success_sources
+    print(f"RSS collection: {success_sources}/{len(sources)} sources responded; {raw_entry_total} raw entries; {len(valid_entries)} unique fresh crypto entries; {len(entries)} selected. Failed sources={failed_sources}. Discarded={discarded_total}.")
+    if not entries:
+        print("[RSS] CRITICAL: no valid fresh crypto news collected from any enabled source.")
+    elif len(entries) < 3:
+        print(f"新聞來源軟性降級：本次只有 {len(entries)} 則通過時效與主題驗證的新聞；不以舊聞或未驗證內容補足，改由有效市場數據支撐本集。")
     return entries
-
 
 _NEWS_BODY_PATTERNS = (
     r"(?is)<article\b[^>]*>(.*?)</article>",
