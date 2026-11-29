@@ -527,3 +527,17 @@
 - 最新 GitHub Actions run 仍是早於本輪模組拆分的提交；尚無最新 HEAD 對應的測試結果。不能將 py_compile／unittest 標示為已通過。
 - PR #3 仍在整理分支，尚未合併；分支與 main 尚有 1 個提交差異，必須先檢查並同步，不能強制合併。
 - 正式製片、TTS、Playwright 錄影、FFmpeg 成片與 YouTube 上傳均未觸發。
+
+
+## 40. 單幣專題選題 helper 收斂（2026-11-29）
+
+- 將 `select_coin`、`search_feed_url`、`select_trigger_article`、`article_context` 移至 `data/special_topic.py`，統一單幣新聞選題的純函式責任。
+- `build_special_topic.py` 改為從資料模組匯入上述函式，保留相同名稱供原本流程呼叫；移除重複實作約 54 行。
+- 新增測試覆蓋指定幣種、AUTO 新聞選擇、無相關新聞時的錯誤處理、RSS URL 編碼、觸發新聞 fallback 與缺少來源時的提示。
+- 本次未執行外部 RSS、AI、TTS、Playwright、FFmpeg、製片或 YouTube 上傳。
+- GitHub Actions 尚未提供這個最新提交的實際測試結果，不能宣稱測試通過。
+
+## 41. 清冊重新整理
+
+- 將重複追加、重複列出相同模組的清冊改寫為按入口、data、scripts、media、tests、Workflow、使用者資料與素材分組的單一清單。
+- 明確區分來源程式、人工研究、狀態資料、備份與執行期產物，避免因「沒有程式引用」就誤刪研究資料或素材。
