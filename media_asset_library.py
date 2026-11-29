@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 ROOT = os.path.join("assets", "media_library")
 FILES = os.path.join(ROOT, "files")
 CATALOG = os.path.join(ROOT, "catalog")
-MAX_LIBRARY_BYTES = 450 * 1024 * 1024
+MAX_LIBRARY_BYTES = 250 * 1024 * 1024
 MAX_SINGLE_ASSET_BYTES = 12 * 1024 * 1024
 GENERIC = {
     "a", "an", "the", "and", "for", "with", "from", "into", "over", "under",
