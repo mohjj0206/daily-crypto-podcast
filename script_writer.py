@@ -76,6 +76,12 @@ from scripts.editorial import (
     suggest_editorial_lead,
 )
 
+from scripts.youtube_metadata import (
+    _generate_yt_chapters,
+    _generate_yt_highlights,
+    _generate_yt_title,
+)
+
 from scripts.brief import (
     _ensure_slide_anchors,
     _log_length_gate,
