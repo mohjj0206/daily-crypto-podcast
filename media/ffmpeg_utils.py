@@ -1,5 +1,7 @@
 """Shared FFmpeg concat and filtergraph path utilities."""
 
+import json
+import math
 import os
 import subprocess
 
@@ -30,3 +32,55 @@ def ensure_nonempty_file(path, label, context="Media"):
             f"[{context}] 主片合成輸入 [{label}] 為空檔（0 bytes）：{path}。"
         )
     return size
+
+
+
+def verify_media_output(path, expected_duration=None, tolerance=1.25, require_audio=True):
+    """Verify a rendered media file has valid streams and, optionally, expected duration."""
+    if not path or not os.path.isfile(path) or os.path.getsize(path) <= 0:
+        raise RuntimeError(f"Rendered media is missing or empty: {path}")
+    try:
+        result = subprocess.run(
+            [
+                "ffprobe", "-v", "error",
+                "-show_entries", "format=duration:stream=codec_type",
+                "-of", "json", path,
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        metadata = json.loads(result.stdout or "{}")
+        duration = float((metadata.get("format") or {}).get("duration") or 0)
+        stream_types = {
+            str(stream.get("codec_type") or "")
+            for stream in metadata.get("streams") or []
+        }
+    except (OSError, subprocess.SubprocessError, TypeError, ValueError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"Unable to inspect rendered media {path}: {exc}") from exc
+
+    required_streams = {"video", "audio"} if require_audio else {"video"}
+    if not math.isfinite(duration) or duration <= 0 or not required_streams.issubset(stream_types):
+        raise RuntimeError(
+            f"Rendered media stream validation failed for {path}: "
+            f"{duration:.3f}s, streams={sorted(stream_types)}, "
+            f"required={sorted(required_streams)}"
+        )
+
+    if expected_duration is not None:
+        try:
+            expected = float(expected_duration)
+            allowed = max(float(tolerance), 0.0)
+        except (TypeError, ValueError) as exc:
+            raise RuntimeError(f"Invalid expected media duration: {exc}") from exc
+        if not math.isfinite(expected) or expected <= 0:
+            raise RuntimeError("Expected media duration must be a positive finite number.")
+        difference = abs(duration - expected)
+        if difference > allowed:
+            raise RuntimeError(
+                f"Rendered media duration mismatch for {path}: "
+                f"expected {expected:.2f}s, got {duration:.2f}s "
+                f"(difference {difference:.2f}s)"
+            )
+    return duration

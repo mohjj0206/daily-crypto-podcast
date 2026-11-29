@@ -4,38 +4,14 @@ import os
 import re
 import subprocess
 
+from media.ffmpeg_utils import verify_media_output
+
 
 def _verify_rendered_video_duration(video_path, expected_duration, tolerance=1.25):
-    """Reject a finished MP4 whose readable duration materially differs from its timeline."""
-    try:
-        expected = float(expected_duration)
-        if expected <= 0 or expected != expected or expected == float("inf"):
-            raise ValueError("expected video duration must be a positive finite number")
-        if not os.path.isfile(video_path) or os.path.getsize(video_path) <= 0:
-            raise RuntimeError(f"Rendered video is missing or empty: {video_path}")
-        result = subprocess.run(
-            [
-                "ffprobe", "-v", "error", "-show_entries", "format=duration",
-                "-of", "default=noprint_wrappers=1:nokey=1", video_path,
-            ],
-            check=True,
-            capture_output=True,
-            text=True,
-            timeout=30,
-        )
-        actual = float((result.stdout or "").strip())
-        if actual <= 0 or actual != actual or actual == float("inf"):
-            raise RuntimeError(f"Rendered video has an invalid duration: {actual}")
-        difference = abs(actual - expected)
-        if difference > max(float(tolerance), 0.0):
-            raise RuntimeError(
-                "Rendered video duration does not match the narration timeline: "
-                f"expected {expected:.2f}s, got {actual:.2f}s "
-                f"(difference {difference:.2f}s)"
-            )
-        return actual
-    except (OSError, subprocess.SubprocessError, TypeError, ValueError) as exc:
-        raise RuntimeError(f"Unable to verify rendered video duration: {exc}") from exc
+    """Backward-compatible wrapper for final MP4 stream and timeline validation."""
+    return verify_media_output(
+        video_path, expected_duration=expected_duration, tolerance=tolerance
+    )
 
 
 def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependencies):
