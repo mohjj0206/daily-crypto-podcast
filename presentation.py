@@ -167,7 +167,11 @@ def assign_broll_query(slide):
     for terms, query in topic_rules:
         if any(term in source for term in terms):
             if asset:
-                return f"{asset} {query}, {query}"
+                # Keep the coin/entity in every alternative query. Splitting a comma-separated
+                # phrase used to drop the entity from later searches (e.g. "mining facility"),
+                # allowing unrelated generic footage to pass as a match.
+                contextual_phrases = [part.strip() for part in query.split(",") if part.strip()]
+                return ", ".join(f"{asset} {phrase}" for phrase in contextual_phrases)
             return query
 
     bearish = any(term in source for term in (
