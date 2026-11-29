@@ -515,3 +515,15 @@
 - 新模組支援注入課表路徑、進度路徑、環境變數與完成日期；測試只在 TemporaryDirectory 暫存資料中寫入，不會觸碰正式 evergreen_progress.json 或 knowledge_base/evergreen_curriculum.json。
 - 新增 tests/test_evergreen.py，覆蓋自訂題目優先、指定課號、下一堂選擇、完成回寫與 CUSTOM 不回寫；CI 加入 py_compile 與 import smoke。
 - 本次沒有執行常青教學製片、課程進度回寫、AI API、TTS、Playwright、FFmpeg 或 YouTube 上傳；測試仍須等待 GitHub Actions 結果。
+
+
+## 39. 最新整理快照（2026-11-29）
+
+- 整理分支目前共 146 個 Git tree entries；其中包含程式模組、測試、工作流程、研究稿、帳本、教學資料、角色與音訊素材及備份。
+- 主要入口／相容檔目前行數：`build_minimal_story.py` 約 1,341 行、`build_special_topic.py` 約 1,581 行、`script_writer.py` 約 640 行、`market_data.py` 約 319 行、`media_engine.py` 約 363 行。
+- `build_minimal_story.py` 已將研究解析、故事 schema、投影片 HTML、Playwright 錄影及 ASS 字幕拆至 `scripts/` 與 `media/`；原入口保留相容函式名稱。
+- 已對主要根目錄 Python 模組做函式呼叫點掃描；確認無呼叫點的舊 helper 已移除，仍有跨模組引用的 B-roll、字幕與呈現函式保留。
+- 素材盤點以動態路徑與 fallback 順序檢查，保留 `cat_single.png`、`dog_single.png`、`dog_single.png.png`、VTuber 影片、音樂、音效、片頭片尾及研究備份。
+- 最新 GitHub Actions run 仍是早於本輪模組拆分的提交；尚無最新 HEAD 對應的測試結果。不能將 py_compile／unittest 標示為已通過。
+- PR #3 仍在整理分支，尚未合併；分支與 main 尚有 1 個提交差異，必須先檢查並同步，不能強制合併。
+- 正式製片、TTS、Playwright 錄影、FFmpeg 成片與 YouTube 上傳均未觸發。
