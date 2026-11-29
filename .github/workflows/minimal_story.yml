@@ -38,6 +38,35 @@ jobs:
           restore-keys: |
             broll-history-v1-${{ runner.os }}-
 
+      - name: Prepare media asset library cache
+        run: |
+          mkdir -p .asset-library-cache assets/media_library assets/coin_icons
+
+      - name: Restore encrypted media asset library
+        uses: actions/cache/restore@v4
+        with:
+          path: .asset-library-cache/library.tar.gz.enc
+          key: media-library-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            media-library-v1-${{ runner.os }}-
+
+      - name: Unlock reusable media assets
+        env:
+          ASSET_LIBRARY_KEY: ${{ secrets.ASSET_LIBRARY_KEY }}
+        run: |
+          if [ -z "$ASSET_LIBRARY_KEY" ]; then
+            echo "::warning::尚未設定 ASSET_LIBRARY_KEY；本次仍可下載並使用素材，但不會跨次保存素材檔。"
+            exit 0
+          fi
+          if [ -s .asset-library-cache/library.tar.gz.enc ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -in .asset-library-cache/library.tar.gz.enc -out .asset-library-cache/library.tar.gz -pass env:ASSET_LIBRARY_KEY
+            tar -xzf .asset-library-cache/library.tar.gz -C .
+            rm -f .asset-library-cache/library.tar.gz
+            echo "已還原加密素材庫。"
+          else
+            echo "尚無既有素材庫，將從空資料庫開始累積。"
+          fi
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
