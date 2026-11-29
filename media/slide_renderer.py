@@ -1049,6 +1049,17 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
   opacity: 0 !important; visibility: hidden !important; pointer-events: none !important;
 }}
 .slide-stage .frame {{ transition: opacity .22s ease; }}
+
+/* Centered, complete narration overlay; preserve readable full sentences. */
+.slide-stage .frame { left:5% !important; right:5% !important; top:12% !important; width:90% !important; height:76% !important; max-height:76% !important; display:flex !important; flex-direction:column !important; overflow:visible !important; }
+.slide-stage .frame h1 { display:block !important; width:100% !important; max-width:100% !important; margin:0 0 2.2vh !important; padding:12px 24px !important; text-align:center !important; text-wrap:balance; font-size:clamp(62px,5.1vw,92px) !important; line-height:1.12 !important; overflow:visible !important; }
+.slide-stage .content { flex:1 1 auto !important; width:100% !important; min-height:0 !important; max-height:none !important; height:auto !important; display:flex !important; flex-direction:column !important; justify-content:center !important; align-items:stretch !important; gap:2vh !important; overflow:visible !important; }
+.slide-stage .reveal-node,.slide-stage .reveal-node.is-active { display:block !important; width:min(88%,1600px) !important; max-width:88% !important; height:auto !important; max-height:none !important; margin:0 auto !important; padding:20px 34px !important; text-align:center !important; white-space:normal !important; overflow:visible !important; text-overflow:clip !important; overflow-wrap:anywhere !important; word-break:normal !important; -webkit-line-clamp:unset !important; -webkit-box-orient:initial !important; }
+.slide-stage .impact-quote-text,.slide-stage .step-text,.slide-stage .versus-body,.slide-stage .versus-body li,.slide-stage .spotlight-card li { width:100% !important; max-width:100% !important; height:auto !important; max-height:none !important; overflow:visible !important; white-space:normal !important; text-overflow:clip !important; overflow-wrap:anywhere !important; -webkit-line-clamp:unset !important; text-align:center !important; line-height:1.34 !important; }
+.slide-stage .impact-sub { display:block !important; width:min(84%,1480px) !important; max-width:84% !important; margin:1.2vh auto 0 !important; font-size:clamp(38px,3.05vw,54px) !important; line-height:1.42 !important; font-weight:700 !important; text-align:center !important; white-space:normal !important; overflow:visible !important; text-overflow:clip !important; overflow-wrap:anywhere !important; -webkit-line-clamp:unset !important; }
+.slide-stage .impact-quote-box { width:100% !important; max-width:100% !important; }
+.slide-stage .versus-clash-layout,.slide-stage .chart-spotlight-layout,.slide-stage .timeline-steps-layout { width:100% !important; }
+.slide-stage .reveal-node.is-active { border-radius:18px !important; }
 </style>
 </head>
 <body>
