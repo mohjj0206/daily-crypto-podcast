@@ -226,6 +226,7 @@
 | `tests/test_ai_provider.py` | TEST | AI provider 模型設定與環境旗標離線測試。 |
 
 | `scripts/tutorial.py` | SOURCE | 教學稿 JSON 正規化、雙主持人台詞解析、圖卡 fallback 與快取讀取。 |
+| `scripts/evergreen.py` | SOURCE | 常青教學課程選擇、JSON fallback 讀取與進度回寫（路徑與日期可注入）。 |
 
 
 ## 本輪確認移除的失效程式
@@ -292,3 +293,5 @@
 
 
 | `media/story_capture.py` | SOURCE | Mini Story 投影片 Playwright 錄影、錄影驗收與 FFmpeg 轉檔。 |
+
+| `tests/test_evergreen.py` | TEST | 常青教學自訂題目、指定課號、下一堂選擇與暫存進度回寫測試。 |
