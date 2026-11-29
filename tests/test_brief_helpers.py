@@ -48,6 +48,21 @@ class EditorialBriefTests(unittest.TestCase):
         self.assertEqual(brief["slide_week"], ["價格站回均線"])
         self.assertEqual(brief["slide_plan"], payload["slide_plan"])
 
+    def test_missing_editorial_lead_uses_today_market_data_not_generic_copy(self):
+        brief = _parse_editorial_brief(
+            json.dumps({"title": "", "editorial_lead": ""}),
+            mdata={
+                "btc_pct": -3.0,
+                "eth_pct": 0.5,
+                "fng_num": 20,
+                "cur_p": "60000",
+                "ma200d": "65000",
+            },
+        )
+        self.assertIn("恐慌指數", brief["editorial_lead"])
+        self.assertNotIn("多空博弈白熱化", brief["editorial_lead"])
+        self.assertEqual(brief["title"], brief["editorial_lead"][:32])
+
     def test_spoken_character_count_ignores_whitespace(self):
         self.assertEqual(_spoken_chars("男：BTC 上漲\n女：風險仍在"), len("男：BTC上漲女：風險仍在"))
 
