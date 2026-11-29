@@ -274,8 +274,9 @@ def fetch_rss_news(tw_tz):
     """並行收集設定檔中全部啟用 RSS；未達新聞量與來源多樣性門檻即拒絕製片。"""
     sources = _load_rss_source_configs()
     if not sources:
-        print("[RSS] No enabled RSS sources configured.")
-        return []
+        raise RuntimeError(
+            "RSS 新聞品質門檻未通過：沒有任何啟用的 RSS 來源設定；已停止製片與上傳。"
+        )
 
     with ThreadPoolExecutor(max_workers=min(8, len(sources))) as executor:
         fetched = list(executor.map(_fetch_one_rss_source, sources))
@@ -421,6 +422,18 @@ def _rss_embedded_full_text(entry):
             candidates = text
     return candidates
 
+
+def rss_content_length(entry):
+    """計算 RSS 摘要／內嵌正文／已擷取全文中最長的可用文字長度。"""
+    if not isinstance(entry, dict):
+        return 0
+    candidates = [
+        str(entry.get("full_text") or ""),
+        str(entry.get("summary") or ""),
+        str(entry.get("description") or ""),
+        _rss_embedded_full_text(entry),
+    ]
+    return max((len(_html_to_text(value)) for value in candidates), default=0)
 
 def enrich_top_news_with_full_text(news_list, max_articles=4):
     """
