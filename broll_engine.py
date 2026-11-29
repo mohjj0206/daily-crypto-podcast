@@ -407,6 +407,7 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
     queries = _clean_keywords(keywords)[:4]
     if not queries:
         _episode_stats[orient]["failed"] += 1
+        _audit_broll("search_skipped", orientation=orient, reason="no_specific_keywords")
         print("[Pixabay B-Roll] 本段沒有可驗證的主題關鍵字，改用原生動態背景。")
         return None
 
@@ -448,6 +449,8 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
 
     if not _api_key():
         _episode_stats[orient]["missing_key"] += 1
+        for query in queries:
+            _audit_broll("search_skipped", provider="Pixabay", query=query, orientation=orient, reason="missing_api_key")
         print("[Pixabay B-Roll] 本地素材庫沒有命中，且未偵測到 PIXABAY_API_KEY")
         return None
 
@@ -462,10 +465,14 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
         # 嚴格禁止同一支 Pixabay 影片在同一集重複使用（橫式／直式共用 ID 集合）。
         for hit in hits:
             video_id = hit.get("id")
-            if video_id is None or video_id in _episode_used_ids or str(video_id) in _history_used_ids:
+            if video_id is None:
+                _audit_broll("candidate_skipped", provider="Pixabay", query=query, title=str(hit.get("title") or ""), tags=str(hit.get("tags") or ""), reason="missing_asset_id")
+                continue
+            if video_id in _episode_used_ids or str(video_id) in _history_used_ids:
+                _audit_broll("candidate_skipped", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or ""), tags=str(hit.get("tags") or ""), reason="already_used")
                 continue
             relevance = _score_hit_relevance(hit, query)
-            _audit_broll("candidate", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or ""), tags=str(hit.get("tags") or ""), relevance=relevance)
+            _audit_broll("candidate", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or ""), tags=str(hit.get("tags") or ""), source_url=str(hit.get("pageURL") or ""), relevance=relevance)
             if not relevance["accepted"]:
                 continue
             video_url = _pick_video_url(hit)
@@ -538,6 +545,7 @@ def fetch_pixabay_broll_reel(
     if not queries:
         _episode_stats[orient]["requested"] += required
         _episode_stats[orient]["failed"] += required
+        _audit_broll("search_skipped", orientation=orient, reason="no_specific_keywords", required_clips=required)
         print("[Pixabay B-Roll] 沒有足夠具體的主題關鍵字，不使用無關素材。")
         return None
     # 優先從本地素材庫補片；不足的段數才查詢 Pixabay。
@@ -592,6 +600,8 @@ def fetch_pixabay_broll_reel(
     query_by_id = {}
     if len(selected) < required and not _api_key():
         _episode_stats[orient]["missing_key"] += required - len(selected)
+        for query in queries:
+            _audit_broll("search_skipped", provider="Pixabay", query=query, orientation=orient, reason="missing_api_key")
     if len(selected) < required and _api_key():
         for query in queries:
             hits = _query_pixabay(query, orient)
@@ -599,10 +609,14 @@ def fetch_pixabay_broll_reel(
             random.shuffle(hits)
             for hit in hits:
                 video_id = hit.get("id")
-                if video_id is None or video_id in _episode_used_ids or str(video_id) in _history_used_ids or video_id in query_by_id:
+                if video_id is None:
+                    _audit_broll("candidate_skipped", provider="Pixabay", query=query, title=str(hit.get("title") or ""), tags=str(hit.get("tags") or ""), reason="missing_asset_id")
+                    continue
+                if video_id in _episode_used_ids or str(video_id) in _history_used_ids or video_id in query_by_id:
+                    _audit_broll("candidate_skipped", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or ""), tags=str(hit.get("tags") or ""), reason="already_used_or_duplicate")
                     continue
                 relevance = _score_hit_relevance(hit, query)
-                _audit_broll("candidate", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or ""), tags=str(hit.get("tags") or ""), relevance=relevance)
+                _audit_broll("candidate", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or ""), tags=str(hit.get("tags") or ""), source_url=str(hit.get("pageURL") or ""), relevance=relevance)
                 if not relevance["accepted"]:
                     continue
                 candidate_hits.append(hit)
