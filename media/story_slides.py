@@ -212,12 +212,9 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
 .stage .spotlight-badge,.stage .versus-badge,.stage .step-pill,.stage .chart-placeholder {{ display: none !important; }}
 .stage .big {{ display: inline-block; max-width: 100%; margin: 0 0 22px !important;
   padding: 0 !important; border: 0 !important; background: transparent !important;
-  box-shadow: none !important; animation: storyTitleLife 3.8s ease both !important; }}
-@keyframes storyTitleLife {{
-  0% {{ opacity: 0; transform: translateY(18px); }}
-  12%,72% {{ opacity: 1; transform: translateY(0); }}
-  100% {{ opacity: 0; transform: translateY(-10px); }}
-}}
+  box-shadow: none !important;
+  /* 標題是本頁語境，不應在固定 3.8 秒後消失；由整頁口播時間軸統一淡出。 */
+  animation: none !important; opacity: 1 !important; transform: none !important; }}
 .stage .panel,.stage .impact-quote-box,.stage .versus-panel,.stage .spotlight-card,
 .stage .spotlight-visual,.stage .timeline-card {{
   border: 0 !important; border-radius: 0 !important; padding: 0 !important;
