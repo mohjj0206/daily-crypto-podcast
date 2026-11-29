@@ -244,6 +244,14 @@ _NEWS_PARAGRAPH_BANS = (
 )
 
 
+def _html_to_text(raw):
+    """將 HTML 片段轉為純文字，供新聞全文擷取的低階備援使用。"""
+    text = re.sub(r"(?is)<(script|style|noscript)[^>]*>.*?</\\1>", " ", raw or "")
+    text = re.sub(r"(?is)<[^>]+>", " ", text)
+    text = html.unescape(text)
+    return re.sub(r"\\s+", " ", text).strip()
+
+
 def _news_body_candidates(html_cleaned):
     candidates = []
     for pattern in _NEWS_BODY_PATTERNS:
