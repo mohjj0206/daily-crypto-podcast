@@ -11,6 +11,15 @@ class BrollQueryFallbackTests(unittest.TestCase):
     def setUp(self):
         from unittest.mock import patch
         self.addCleanup(patch.stopall)
+        visual_patcher = patch.object(
+            broll_engine, "score_video_relevance",
+            return_value={
+                "available": True, "accepted": True, "score": 0.28,
+                "frame_scores": [0.27, 0.29, 0.28], "reason": "visual_match",
+                "model": "test",
+            },
+        )
+        visual_patcher.start()
         patcher = patch.object(broll_engine.media_asset_library, "pick_assets", return_value=[])
         patcher.start()
         patcher = patch.object(broll_engine.media_asset_library, "register_asset_file", return_value=None)
@@ -84,6 +93,15 @@ class BrollDurationProbeTests(unittest.TestCase):
     def setUp(self):
         from unittest.mock import patch
         self.addCleanup(patch.stopall)
+        visual_patcher = patch.object(
+            broll_engine, "score_video_relevance",
+            return_value={
+                "available": True, "accepted": True, "score": 0.28,
+                "frame_scores": [0.27, 0.29, 0.28], "reason": "visual_match",
+                "model": "test",
+            },
+        )
+        visual_patcher.start()
         patcher = patch.object(broll_engine.media_asset_library, "pick_assets", return_value=[])
         patcher.start()
         patcher = patch.object(broll_engine.media_asset_library, "register_asset_file", return_value=None)
