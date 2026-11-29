@@ -189,7 +189,7 @@
 - `media_engine.py` 保留 `render_animated_slide()` 相容入口，將 `script_writer`、`presentation`、畫面尺寸、FPS、CRF、數字標示與 reveal 時間函式以明確參數注入，避免新模組依賴整個媒體引擎。
 - 搬移後檢查新模組不再引用 `MAIN_*`、`VIDEO_*` 全域常數或舊 `_resolve_reveal_timestamps` 名稱。
 - 新增 import smoke test 並納入 CI 語法檢查；尚未啟動 Playwright、FFmpeg 或實際投影片輸出。
-- `media_engine.py` 由 3,034 行降至 1,468 行，減少 1,109 行。
+- `media_engine.py` 由 3,034 行降至 759 行，減少 1,109 行。
 
 ## 18. 第十二個模組拆分：Shorts renderer
 
@@ -199,7 +199,15 @@
 - 新增 renderer import smoke test，CI 加入語法檢查與 import 驗證；尚未實際生成 Shorts。
 - `media_engine.py` 由 1,911 行降至 1,468 行，減少 443 行。
 
-## 19. 建議執行階段
+## 19. 第十三個模組拆分：主影片 renderer
+
+- 新增 `media/main_renderer.py`，集中每日主片的旁白合成、片頭片尾、字幕與投影片時間軸、B-roll／圖卡渲染、主持人動畫合成、縮圖與影片描述組裝。
+- `media_engine.py` 保留 `render_main_video(sdata, mdata, dca_data, chart_paths, config)` 相容入口，將既有服務、媒體 helper、畫面尺寸與編碼參數透過 dependencies 字典注入。
+- 新模組僅在函式執行時使用注入的影像、TTS、Playwright 與 FFmpeg 依賴；import 本身不製作影片。
+- 新增 main renderer import smoke test，CI 加入語法檢查；尚未實際產生主影片或呼叫 TTS／FFmpeg。
+- `media_engine.py` 由 1,468 行降至 759 行，減少 709 行。
+
+## 20. 建議執行階段
 
 ### Phase 1 — 盤點與依賴基線（已部分完成）
 - 已建立逐檔用途清冊與主要入口依賴圖。
@@ -213,7 +221,7 @@
 - 暫時不搬動影片素材與狀態 JSON，避免 CI 相對路徑失效。
 
 ### Phase 3 — 共用模組拆分（media_engine 第一批已完成）
-- 已從 media_engine 拆出 audio、timeline、subtitles、tts、thumbnails、avatars、branding、tutorial_cards、tutorial_render、topic_art；已拆大型 slide 與 Shorts renderer；下一步拆 main renderer／教學合成，再拆 market_data、script_writer。
+- 已從 media_engine 拆出 audio、timeline、subtitles、tts、thumbnails、avatars、branding、tutorial_cards、tutorial_render、topic_art；已拆大型 slide、Shorts 與 main renderer；下一步拆教學合成，再拆 market_data、script_writer。
 - 以相容入口維持現有 Workflow 指令。
 - 每一批拆分獨立 commit，並跑語法與功能測試。
 
@@ -229,7 +237,7 @@
 - 分別產生主影片、Mini Story、教學片與 Shorts 預覽。
 - 最後由使用者明確確認後，才執行正式 YouTube 上傳驗收。
 
-## 20. 執行限制
+## 21. 執行限制
 
 - 不在整理過程中觸發每日排程、製片 Workflow 或 YouTube 上傳。
 - 不清空、覆寫或自動重置 `CHATGPT.TXT`。
