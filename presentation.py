@@ -98,7 +98,7 @@ BROLL_KEYWORD_POOL = {
 
 
 def assign_broll_query(slide):
-    """從標題與當段口播抽取具體視覺主題；無明確語意時回傳空字串。"""
+    """依本頁口播主題產生具體英文素材查詢；沒有可辨識主題就不硬塞素材。"""
     slide = slide or {}
     title = str(slide.get("title") or "")
     body = str(slide.get("body") or "")
@@ -106,41 +106,76 @@ def assign_broll_query(slide):
 
     assets = (
         (("比特幣", "bitcoin", "btc"), "bitcoin"),
-        (("以太坊", "以太幣", "ethereum", "eth "), "ethereum"),
+        (("以太坊", "以太幣", "ethereum", "ether", "eth"), "ethereum"),
         (("瑞波幣", "瑞波", "ripple", "xrp"), "xrp"),
-        (("卡爾達諾", "艾達幣", "cardano", "ada "), "cardano"),
-        (("大零幣", "零幣", "zcash", "zec "), "zcash"),
-        (("solana", "sol "), "solana"),
+        (("卡爾達諾", "艾達幣", "cardano", "ada"), "cardano"),
+        (("大零幣", "零幣", "zcash", "zec"), "zcash"),
+        (("solana", "solana"), "solana"),
     )
-    asset = next((name for terms, name in assets if any(term in source for term in terms)), "")
+    asset = next(
+        (
+            name for terms, name in assets
+            if any(term in source for term in terms if len(term) > 3)
+            or any(
+                re.search(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", source)
+                for term in terms if len(term) <= 3
+            )
+        ),
+        "",
+    )
 
-    bearish = any(term in source for term in (
-        "熊市", "空頭", "空方", "下跌趨勢", "熊市反彈", "bear market", "downtrend", "bearish"
-    ))
-    bullish = any(term in source for term in (
-        "牛市", "多頭", "多方", "上升趨勢", "bull market", "uptrend", "bullish"
-    ))
-    if asset and bearish:
-        return f"{asset} bear market chart, {asset} price decline"
-    if asset and bullish:
-        return f"{asset} bull market chart, {asset} price rally"
-    if asset:
-        return f"{asset} cryptocurrency, {asset} blockchain, {asset} trading chart"
-
+    # 事件／場景優先於幣種名稱：提到 BTC 的駭客事件，應找資安畫面而非一般幣價圖。
     topic_rules = (
-        (("ETF", "現貨基金", "資金流入", "資金流出", "基金申購", "基金贖回"), "bitcoin ETF trading, fund flows, stock exchange"),
-        (("聯準會", "美聯儲", "fed", "利率", "降息", "升息", "通膨", "通胀"), "federal reserve, central bank, interest rate decision"),
-        (("交易所", "binance", "coinbase", "okx", "交易平台"), "cryptocurrency exchange, crypto trading floor"),
-        (("駭客", "黑客", "攻擊", "漏洞", "遭竊", "被盜", "資安"), "cybersecurity breach, server security, cyber attack"),
-        (("挖礦", "礦工", "算力", "礦場"), "bitcoin mining, mining rigs, mining facility"),
-        (("穩定幣", "usdt", "usdc", "支付", "清算"), "stablecoin payment, digital payment, fintech"),
-        (("巨鯨", "鏈上", "錢包", "地址", "轉帳", "轉賬"), "blockchain transaction, crypto wallet, onchain data"),
-        (("恐慌", "貪婪", "追高", "拋售", "情緒", "散戶"), "crypto market panic, trader sentiment, market selloff"),
-        (("宏觀", "經濟", "流動性", "美元", "債券"), "global economy, bond market, dollar index"),
+        (("駭客", "黑客", "攻擊", "漏洞", "遭竊", "被盜", "資安", "cybersecurity", "hack", "breach"),
+         "cybersecurity breach, server security, cyber attack"),
+        (("挖礦", "礦工", "算力", "礦場", "mining", "miner", "hashrate"),
+         "bitcoin mining rigs, mining facility, mining hardware"),
+        (("交易所", "binance", "coinbase", "okx", "交易平台", "exchange"),
+         "cryptocurrency exchange, crypto trading platform, exchange order book"),
+        (("穩定幣", "usdt", "usdc", "支付", "清算", "stablecoin"),
+         "stablecoin payment, digital payment, fintech payment network"),
+        (("巨鯨", "鏈上", "錢包", "地址", "轉帳", "轉賬", "onchain", "whale", "wallet"),
+         "blockchain transaction, crypto wallet, onchain data"),
+        (("etf", "現貨基金", "資金流入", "資金流出", "基金申購", "基金贖回"),
+         "bitcoin ETF trading, fund flows, institutional investment"),
+        (("聯準會", "美聯儲", "fed", "利率", "降息", "升息", "通膨", "通胀"),
+         "federal reserve, central bank, interest rate decision"),
+        (("恐慌", "貪婪", "追高", "拋售", "情緒", "散戶", "panic", "sentiment", "selloff"),
+         "crypto market panic, trader sentiment, market selloff"),
+        (("宏觀", "經濟", "流動性", "美元", "債券", "macro", "liquidity", "bond"),
+         "global economy, bond market, dollar index"),
     )
     for terms, query in topic_rules:
-        if any(term.lower() in source for term in terms):
+        if any(term in source for term in terms):
+            if asset:
+                return f"{asset} {query}, {query}"
             return query
+
+    bearish = any(term in source for term in (
+        "熊市", "空頭", "空方", "下跌趨勢", "熊市反彈", "暴跌", "急跌",
+        "跌破", "下挫", "回檔", "回撤", "賣壓", "拋售", "下跌", "崩盤",
+        "bear market", "downtrend", "bearish", "price decline", "selloff",
+    ))
+    bullish = any(term in source for term in (
+        "牛市", "多頭", "多方", "上升趨勢", "暴漲", "急漲", "突破",
+        "上漲", "反彈", "拉升", "飆升", "bull market", "uptrend", "bullish", "price rally",
+    ))
+    if asset and bearish:
+        return (
+            f"{asset} bear market selloff, "
+            f"{asset} price decline trading chart, crypto market downtrend"
+        )
+    if asset and bullish:
+        return (
+            f"{asset} bull market rally, "
+            f"{asset} price surge trading chart, crypto market uptrend"
+        )
+    if asset:
+        return (
+            f"{asset} cryptocurrency coin, "
+            f"{asset} blockchain network, "
+            f"{asset} trading chart"
+        )
     return ""
 
 # 每種節目敘事形式對應不同的整集視覺主題；不只換投影片內容，也換主畫面構圖。
