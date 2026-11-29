@@ -109,15 +109,6 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
   animation: none; }}
 .dark-mask {{ display: none; }}
  .content {{ position: relative; z-index: 3; width: 100%; height: calc(100% - 150px); display: flex; flex-direction: column; }}
-.stage.has-broll .content {{ animation: none !important; }}
-@keyframes storyBrollInterlude {{
-  0%, 68%, 94%, 100% {{ opacity: 0; }}
-  72%, 90% {{ opacity: 1; }}
-}}
-@keyframes storySlideInterlude {{
-  0%, 68%, 94%, 100% {{ opacity: 1; }}
-  72%, 90% {{ opacity: 0; }}
-}}
 .topline {{ display: flex; align-items: center; justify-content: space-between;
   color: #9fb4d1; font-size: 24px; letter-spacing: 3px; font-weight: 700; }}
 .brand {{ color: #fbbf24; }}
