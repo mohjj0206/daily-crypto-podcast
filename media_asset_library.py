@@ -268,7 +268,7 @@ def fetch_pixabay_image(keywords, *, orientation="", cache_dir="assets/image_cac
     trademarks, logos, and third-party image rights still require separate review.
     """
     queries = [str(keywords)] if isinstance(keywords, str) else list(keywords or [])
-    queries = [value.strip() for value in queries if str(value).strip()]
+    queries = [str(value).strip() for value in queries if str(value).strip()]
     for query in queries[:4]:
         cached = pick_assets(query, media_type="image", orientation=orientation, count=1)
         if cached:
