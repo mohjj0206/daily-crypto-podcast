@@ -17,12 +17,18 @@ from media.thumbnails import _daily_thumb_hook, _fit_cjk_hook
 from media.tutorial_cards import tutorial_card_html
 from media.tutorial_render import record_tutorial_card
 from media.topic_art import generate_topic_icon
+from media.slide_renderer import render_animated_slide
 from media.topic_art import generate_topic_icon
 from media.timeline import (
     calculate_slide_durations,
     compute_slide_reveal_timestamps,
     extract_dialogues_and_slide_anchors,
 )
+
+
+class SlideRendererModuleTests(unittest.TestCase):
+    def test_slide_renderer_is_exposed_without_browser_launch(self):
+        self.assertTrue(callable(render_animated_slide))
 
 
 class TopicArtModuleTests(unittest.TestCase):
