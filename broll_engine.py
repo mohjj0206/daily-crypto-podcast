@@ -538,6 +538,8 @@ def fetch_pixabay_broll_reel(
         for record in cached_items:
             key = str(record.get("asset_key") or "")
             selected_library_keys.add(key)
+            _episode_used_ids.add(f"library:{key}")
+            _episode_used[orient].append(f"library:{key}")
             selected.append((
                 record["path"],
                 {
