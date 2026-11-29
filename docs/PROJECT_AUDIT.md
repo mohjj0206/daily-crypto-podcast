@@ -548,3 +548,10 @@
 - 確認 `data/mvrv.py` 將資料快取寫入 `cache/mvrv_zscore_cache.json`，而 YouTube 發布 bundle 會產生根目錄 `publish_bundle.json`。
 - 將 `cache/` 與 `publish_bundle.json` 加入 `.gitignore`，避免機器本地快取與一次性發布暫存資料被誤提交。
 - 沒有忽略或刪除 `dca_portfolio.json`、`evergreen_progress.json`、`history_db/`、`knowledge_base/`、研究原稿或備份。
+
+## 43. YouTube 上傳前驗證測試（2026-11-29）
+
+- 新增 `tests/test_youtube_uploader.py`，以離線測試覆蓋 11 碼影片 ID、標題清理與長度、標籤總長度、說明欄 UTF-8 5,000 bytes 上限，以及 OAuth 授權錯誤辨識。
+- `.github/workflows/validate.yml` 加入 YouTube uploader import smoke test，並補上 pull_request 的 `**/*.py` 路徑監看，避免未來新增子目錄 Python 模組時漏觸發驗證。
+- 測試不建立正式上傳、不呼叫 YouTube API、不寫入上傳失敗旗標；仍須等待 GitHub Actions 實際執行結果。
+- 重新比較 main 與整理分支時，發現兩個研究稿備份路徑在整理分支差異中標示為 removed；嘗試從 main 讀取這兩個路徑均回傳 404。尚未取得可安全還原的來源，因此不建立空白替代檔，也不宣稱已恢復。後續需查 Git 歷史／備份來源後再處理。
