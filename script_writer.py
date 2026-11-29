@@ -92,6 +92,12 @@ from scripts.brief import (
     _spoken_chars,
 )
 
+from scripts.youtube_metadata import (
+    _generate_yt_chapters,
+    _generate_yt_highlights,
+    _generate_yt_title,
+)
+
 # ── DCA 績效指導語 ──────────────────────────────────────────
 
 def load_cached_script():

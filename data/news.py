@@ -245,21 +245,11 @@ _NEWS_PARAGRAPH_BANS = (
 
 
 def _html_to_text(raw):
-    """將 HTML 片段轉為純文字，供新聞全文擷取的低階備援使用。"""
-    text = re.sub(r"(?is)<(script|style|noscript)[^>]*>.*?</\\1>", " ", raw or "")
+    """將 HTML 片段轉為純文字，供新聞正文備援擷取使用。"""
+    text = re.sub(r"(?is)<(script|style|noscript)[^>]*>.*?</\1>", " ", raw or "")
     text = re.sub(r"(?is)<[^>]+>", " ", text)
     text = html.unescape(text)
-    return re.sub(r"\\s+", " ", text).strip()
-
-
-def _news_body_candidates(html_cleaned):
-    candidates = []
-    for pattern in _NEWS_BODY_PATTERNS:
-        match = re.search(pattern, html_cleaned)
-        if match:
-            candidates.append(match.group(1))
-    candidates.append(html_cleaned)
-    return candidates
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def _paragraphs_from_html(container):
