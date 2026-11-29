@@ -402,7 +402,7 @@ body {{
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }}
 .frame {{
-  position: absolute; left: 48px; right: 34%; top: 110px; bottom: 350px;
+  position: absolute; left: 6%; right: 6%; top: 110px; bottom: 230px;
   z-index: 3;
   padding: 24px 36px; border: 2px solid rgba(251,191,36,.72);
   border-radius: 18px; background: rgba(11,17,32,.9);
@@ -1097,8 +1097,9 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
       if (attempt === 3) frame.classList.add("fit-tight");
       if (attempt === 6) frame.classList.add("fit-min");
       const titleSize = parseFloat(getComputedStyle(title).fontSize);
-      if (titleSize > 64) title.style.setProperty("font-size", `${{Math.max(64, titleSize - 2)}}px`, "important");
-      const minBodySize = 48;
+      const minTitleSize = 28;
+      if (titleSize > minTitleSize) title.style.setProperty("font-size", `${{Math.max(minTitleSize, titleSize - 2)}}px`, "important");
+      const minBodySize = 18;
       for (const item of visibleItems()) {{
         const bodySize = parseFloat(getComputedStyle(item).fontSize);
         if (bodySize > minBodySize) {{
@@ -1112,6 +1113,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
       panel.style.overflow = "visible";
     }});
     frame.style.overflow = "visible";
+    console.warn("[SLIDE_LAYOUT_AUDIT] Active slide content still exceeds measured frame after compacting.");
     // Never scale the entire slide to fit future, currently hidden narration nodes.
     // The active node is measured above; preserve its readable type size.
     return false;
