@@ -361,3 +361,13 @@
 - `script_writer.py` 保留原 helper 名稱與 `TUTORIAL_CACHE_PATH` 相容匯入，教學生成主流程仍由既有入口負責。
 - 新增教學 helper 單元測試，CI 納入編譯及 import smoke test。
 - 沒有呼叫 Gemini、讀寫教學快取或製作教學影片。
+
+
+## 32. 移除確認無呼叫點的舊程式
+
+- `build_minimal_story.py` 移除已被 `media.avatars.create_speaker_avatars()` 取代的舊頭像裁切 helper。
+- `broll_engine.py` 移除沒有任何呼叫點的泛用英文備援關鍵字池、輪替 helper 與狀態；避免主題素材查無結果時回退成與旁白無關的通用影片。現在無相關素材時應由既有流程退回動態簡報背景。
+- `presentation.py` 移除未被任何主流程呼叫的舊 MVRV Ratio／Z-Score 區間分類與市場區域修正程式。實際 MVRV Z-Score 資料取得與驗證仍由 `data/mvrv.py` 負責。
+- `script_writer.py` 移除舊固定投影片 slot、舊新聞標記解析排序及失效長度 gate；沒有刪除現行生成流程。
+- `build_special_topic.py` 移除沒有呼叫點的舊條件抽取與預設條件函式。
+- 以上以全專案根目錄 Python、媒體模組與測試的靜態引用掃描為依據；未將動態資產路徑誤判為未使用素材。研究稿、帳本、歷史資料、頭像、VTuber 影片、音樂與備份均保留。
