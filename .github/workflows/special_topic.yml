@@ -61,7 +61,7 @@ jobs:
       - name: Restore encrypted media asset library
         uses: actions/cache/restore@v4
         with:
-          path: .asset-library-cache/library.tar.gz.enc
+          path: .asset-library-cache/
           key: media-library-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             media-library-v1-${{ runner.os }}-
@@ -74,11 +74,17 @@ jobs:
             echo "::warning::尚未設定 ASSET_LIBRARY_KEY；本次仍可下載並使用素材，但不會跨次保存素材檔。"
             exit 0
           fi
-          if [ -s .asset-library-cache/library.tar.gz.enc ]; then
+          if [ -s .asset-library-cache/library.tar.gz.enc ] && [ -s .asset-library-cache/library.tar.gz.enc.hmac ]; then
+            expected="$(cat .asset-library-cache/library.tar.gz.enc.hmac)"
+            actual="$(openssl dgst -sha256 -hmac "$ASSET_LIBRARY_KEY" .asset-library-cache/library.tar.gz.enc | awk '{print $NF}')"
+            if [ "$expected" != "$actual" ]; then
+              echo "::error::素材庫完整性驗證失敗，拒絕解密不可信快取。"
+              exit 1
+            fi
             openssl enc -d -aes-256-cbc -pbkdf2 -in .asset-library-cache/library.tar.gz.enc -out .asset-library-cache/library.tar.gz -pass env:ASSET_LIBRARY_KEY
             tar -xzf .asset-library-cache/library.tar.gz -C .
             rm -f .asset-library-cache/library.tar.gz
-            echo "已還原加密素材庫。"
+            echo "已驗證並還原加密素材庫。"
           else
             echo "尚無既有素材庫，將從空資料庫開始累積。"
           fi
@@ -126,10 +132,12 @@ jobs:
             exit 0
           fi
           mkdir -p .asset-library-cache assets/media_library assets/coin_icons
+          rm -f .asset-library-cache/library.tar.gz .asset-library-cache/library.tar.gz.enc .asset-library-cache/library.tar.gz.enc.hmac
           tar -czf .asset-library-cache/library.tar.gz assets/media_library assets/coin_icons
           openssl enc -aes-256-cbc -pbkdf2 -salt -in .asset-library-cache/library.tar.gz -out .asset-library-cache/library.tar.gz.enc -pass env:ASSET_LIBRARY_KEY
+          openssl dgst -sha256 -hmac "$ASSET_LIBRARY_KEY" .asset-library-cache/library.tar.gz.enc | awk '{print $NF}' > .asset-library-cache/library.tar.gz.enc.hmac
           rm -f .asset-library-cache/library.tar.gz
-          ls -lh .asset-library-cache/library.tar.gz.enc
+          ls -lh .asset-library-cache/library.tar.gz.enc .asset-library-cache/library.tar.gz.enc.hmac
 
       - name: Save encrypted media asset library
         if: ${{ always() && hashFiles('.asset-library-cache/library.tar.gz.enc') != '' }}
