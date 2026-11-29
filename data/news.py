@@ -1,21 +1,13 @@
 """RSS collection, freshness filtering, and news full-text extraction."""
 
 import html
-import os
 import re
 import json
 import time
 import calendar
-import math
-import statistics
-import urllib.error
 import urllib.request
 from datetime import datetime, timezone, timedelta
-from zoneinfo import ZoneInfo
-from urllib.parse import quote
 import feedparser
-
-import presentation
 
 # ── 正則關鍵字與常數 ──────────────────────────────────────────
 
