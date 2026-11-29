@@ -34,6 +34,7 @@ from scripts.story_research import (
     _section_covered_by_content,
 )
 
+from media.timeline import distribute_reveal_timestamps as _distribute_reveal_impl
 from media.ffmpeg_utils import (
     concat_media as _concat_media,
     escape_filter_path as _escape_filter_path,
@@ -1068,50 +1069,9 @@ def concat_audio(files, out_name):
     _concat_media(list_name, out_name)
     return out_name
 def distribute_reveal(n_lines, total_dur, dialogue_segments=None):
-    """依實際 TTS 句長與文字長度安排重點揭示，不再把整頁秒數平均切分。
+    """相容入口：依 TTS 句長與文字長度安排重點揭示時間。"""
+    return _distribute_reveal_impl(n_lines, total_dur, dialogue_segments)
 
-    dialogue_segments: [(spoken_text, actual_tts_duration), ...]。
-    視覺重點仍依序呈現，但揭示點會落在相應口播進度附近。
-    """
-    if n_lines <= 0:
-        return []
-    total = max(0.0, float(total_dur))
-    if total <= 0:
-        return []
-    segments = []
-    for item in dialogue_segments or []:
-        try:
-            spoken = str(item[0] or "").strip()
-            duration = max(0.0, float(item[1]))
-        except (TypeError, ValueError, IndexError):
-            continue
-        if spoken and duration > 0:
-            segments.append((len(spoken), duration))
-    if not segments:
-        # 缺少逐句資料時保留安全退化路徑，並明確標示不是語意級同步。
-        return [round(total * (i + 1) / n_lines, 3) for i in range(n_lines)]
-
-    total_chars = sum(chars for chars, _duration in segments)
-    anchors = []
-    for i in range(n_lines):
-        # 以每個視覺重點所代表的口播區段中點觸發，避免最後一張卡到頁尾才出現。
-        target = total_chars * (i + 0.5) / n_lines
-        consumed_chars = 0
-        elapsed = 0.0
-        anchor = total
-        for chars, duration in segments:
-            if consumed_chars + chars >= target:
-                fraction = (target - consumed_chars) / max(1, chars)
-                anchor = elapsed + duration * max(0.0, min(1.0, fraction))
-                break
-            consumed_chars += chars
-            elapsed += duration
-        anchors.append(round(max(0.05, min(total, anchor)), 3))
-
-    # 確保時間嚴格遞增，避免多個短重點在同一影格同時觸發。
-    for i in range(1, len(anchors)):
-        anchors[i] = max(anchors[i], round(anchors[i - 1] + 0.08, 3))
-    return [min(total, value) for value in anchors]
 # ── 底部 54pt 自動換行字幕（ASS） ────────────────────────
 def _fmt_ass(seconds):
     seconds = max(0.0, seconds)
