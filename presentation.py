@@ -135,6 +135,22 @@ def assign_broll_query(slide):
             if len(selected) >= 3:
                 break
 
+    # 熊市素材要同時對準市場狀態與本頁實際資產，不能把 BTC、XRP、ADA 混成泛用金融片。
+    if any(term in source for term in ("熊市", "空頭", "空方", "下跌趨勢", "熊市反彈", "bear market", "downtrend", "bearish")):
+        if any(term in source for term in ("比特幣", "bitcoin", "btc")):
+            asset_query = "bitcoin bear market chart"
+        elif any(term in source for term in ("瑞波", "瑞波幣", "xrp", "ripple")):
+            asset_query = "xrp bear market chart"
+        elif any(term in source for term in ("以太坊", "以太幣", "ethereum", "eth ")):
+            asset_query = "ethereum bear market chart"
+        elif any(term in source for term in ("卡爾達諾", "艾達幣", "cardano", "ada ")):
+            asset_query = "cardano bear market chart"
+        elif any(term in source for term in ("大零幣", "零幣", "zcash", "zec ")):
+            asset_query = "zcash bear market chart"
+        else:
+            asset_query = "declining cryptocurrency chart"
+        selected = ["bear market", asset_query, "cryptocurrency selloff"]
+
     # 不再以通用金融／科技關鍵字補滿三組；沒有語意依據就回傳空值，
     # 由製片流程使用原生動態背景，避免把海洋、天空等不相關畫面放進影片。
     return ", ".join(selected[:3])
