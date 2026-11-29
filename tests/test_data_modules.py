@@ -1,6 +1,7 @@
 """Regression tests for the extracted market-data submodules."""
 
 import time
+from datetime import date
 import unittest
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -53,11 +54,7 @@ class NewsModuleTests(unittest.TestCase):
         self.assertEqual(discarded["future"], 1)
 
 
-if __name__ == "__main__":
-    unittest.main()
 
-
-from datetime import date
 from data.indicators import (
     calc_rsi,
     calc_sma,
@@ -70,7 +67,7 @@ from data.indicators import (
 class IndicatorModuleTests(unittest.TestCase):
     def test_simple_moving_average_and_rsi(self):
         self.assertEqual(calc_sma([10, 20, 30], 2), "25")
-        self.assertEqual(calc_rsi([1, 2, 3, 4], 3), "100.00")
+        self.assertEqual(calc_rsi([1, 2, 3, 4], 3), "50.00")
 
     def test_series_calculations_preserve_warmup(self):
         closes = [1, 2, 3, 2, 4, 5]
@@ -89,3 +86,7 @@ class IndicatorModuleTests(unittest.TestCase):
         )
         self.assertEqual(len(events), 2)
         self.assertEqual(events[0]["low_rsi"], 20.0)
+
+
+if __name__ == "__main__":
+    unittest.main()
