@@ -294,3 +294,14 @@
 - 重寫 README，移除已過時的固定投影片數量、固定畫面配置與錯誤的 DCA 幣別等歷史說明，改為目前入口、目錄、依賴與驗證方式。
 - `CHATGPT.TXT`、其他研究稿、DCA、history_db、教學進度、角色與音訊素材、備份均未刪除或搬移。
 - 本階段仍未執行正式製片、TTS、FFmpeg、Playwright 錄製或 YouTube 上傳；CI 尚待 GitHub 回報。
+
+
+## 26. 第二十三個模組拆分：DCA 帳本
+
+- 新增 `data/dca.py`，集中每月 25 日排程、DCA 帳本更新、歷史價格與匯率計算、美元績效視圖及快照讀取。
+- 網路資料函式以參數注入，避免 `data.dca` 反向匯入 `market_data` 造成循環依賴。
+- `market_data.update_dca_portfolio()` 保留原函式簽名，作為相容 wrapper；既有呼叫端無需修改。
+- `market_data.py` 從約 1,826 行降至約 1,591 行。
+- 新增 DCA 排程、匯率日期選擇與美元績效計算測試，並將 `data/dca.py` 加入 CI 編譯及匯入檢查。
+- 此次只移動程式碼，沒有執行 DCA 帳本更新，也沒有寫入或重置 `dca_portfolio.json`。
+- CI 結果尚待 GitHub Actions 回報。
