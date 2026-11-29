@@ -268,7 +268,7 @@ def _score_hit_relevance(hit, query):
                 normalized.add(word)
             elif len(word) > 5 and word.endswith("ies"):
                 normalized.add(word[:-3] + "y")
-            elif len(word) > 4 and word.endswith("s") and not word.endswith("ss"):
+            elif len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
                 normalized.add(word[:-1])
             else:
                 normalized.add(word)
