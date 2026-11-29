@@ -3,6 +3,7 @@
 import os
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from media.audio import _ambient_pad_samples, _chime_samples
 from media.avatars import create_speaker_avatars
@@ -95,6 +96,18 @@ class BrandingModuleTests(unittest.TestCase):
     def test_outro_helpers_are_exposed_without_eager_image_or_video_work(self):
         self.assertTrue(callable(create_outro_frame))
         self.assertTrue(callable(create_outro_video))
+
+    def test_outro_video_uses_full_hd_ffmpeg_render_and_dynamic_fade(self):
+        with patch("media.branding.subprocess.run") as run:
+            create_outro_video(12, 1920, 1080, 24, "20")
+
+        command = run.call_args.args[0]
+        video_filter = command[command.index("-vf") + 1]
+        self.assertIn("scale=1920:1080:flags=lanczos", video_filter)
+        self.assertIn("fade=t=in:st=0:d=1", video_filter)
+        self.assertIn("fade=t=out:st=10:d=2", video_filter)
+        self.assertEqual(command[-1], "outro.mp4")
+        self.assertTrue(run.call_args.kwargs["check"])
 
 
 class AvatarModuleTests(unittest.TestCase):
