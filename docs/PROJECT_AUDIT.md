@@ -263,3 +263,23 @@
 - 不清空、覆寫或自動重置 `CHATGPT.TXT`。
 - 不刪除研究原稿、DCA、課程進度、history_db、頭像或音訊素材。
 - 所有結構性修改先在整理分支進行；通過檢查後以 Pull Request 提供審核，不直接強推 main。
+
+
+## 24. 第二十至第二十二個模組拆分：市場資料與腳本文字處理
+
+- 新增 `data/news.py`：RSS 新聞擷取、時效篩選、新聞分類與全文擷取；`market_data.py` 保留明確匯入的相容入口。
+- 新增 `data/indicators.py`：SMA、RSI、技術指標序列、近 90 日市場結構與 RSI 超賣事件計算；原 `market_data` 函式名稱繼續可用。
+- 新增 `scripts/text.py`：資料缺漏句清理、旁白系統錯誤洩漏清除、新聞摘要拆分、投影片標題清理、長期持有術語正規化與來源雜訊清理；`script_writer.py` 保留原函式相容匯入。
+- `market_data.py` 目前約 1,826 行（原始盤點約 2,273 行）；`script_writer.py` 目前約 1,619 行（原始盤點約 1,731 行）。
+- 新增 `tests/test_data_modules.py` 與 `tests/test_script_text.py`，涵蓋新聞時效、新聞分類、RSI／SMA、超賣事件與文字正規化。
+- `validate.yml` 已加入新模組 py_compile 與 unittest。
+- 最新整理分支 head：`9f02e4135332c263fa6f1175d0709498a08f6fd1`。GitHub workflow-run/status 查詢尚未回傳對應 CI 結果，故不能宣稱測試通過。
+- PR #3 仍開啟、尚未合併；GitHub 回報目前不可直接合併，整理分支仍落後 `main` 1 個提交。需先釐清差異與衝突。
+- `CHATGPT.TXT` 整理分支與 `main` 的 Blob SHA 相同，確認本階段沒有更動研究原稿。
+- 本階段未執行製片、TTS、Playwright、FFmpeg 或 YouTube 上傳。
+
+### 後續拆分原則
+
+- `market_data.py` 剩餘 DCA、鏈上與行情抓取功能相互依賴較多，下一步先畫出函式依賴與資料流，再以依賴注入方式拆分；禁止建立循環匯入。
+- `script_writer.py` 剩餘 Gemini／OpenRouter 呼叫、快取、編輯企劃、新聞錨點與長短稿組裝，應按職責拆分，保留舊入口與函式簽名。
+- 不以行數作為唯一拆分目標；必須先補可重現的純函式測試，再拆 API／快取等副作用功能。
