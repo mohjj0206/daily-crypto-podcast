@@ -122,8 +122,11 @@ jobs:
           if [ -n "$(git status --porcelain evergreen_progress.json knowledge_base/evergreen_curriculum.json)" ]; then
             git add evergreen_progress.json knowledge_base/evergreen_curriculum.json
             git commit -m "chore: update evergreen tutorial progress"
-            git checkout -- .
-            git clean -fd
+            if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+              echo "發現未納入教學進度提交的追蹤檔案變更，停止回寫以避免覆蓋。"
+              git status --short
+              exit 1
+            fi
             git pull --rebase origin main
             git push origin main
           fi
