@@ -397,3 +397,12 @@
 - 新增離線測試，驗證標題備援、看點與逐字稿 slide anchor 的章節時間。
 - CI 加入新模組 py_compile 與 import smoke test。
 - 沒有呼叫 Gemini，也沒有觸發 YouTube 發布。
+
+
+## 33. 第二十九個模組拆分：節目編輯企劃
+
+- 新增 `scripts/editorial.py`，集中節目切入角度、近期主題避重、主持人口頭禪抽樣、節目形式輪替、動態標題與開場鉤子、DCA 損益旁白指引。
+- `script_writer.py` 改為明確匯入編輯企劃 helper，保留原函式與常數名稱的相容介面。
+- 模組依賴 `presentation` 與 `scripts.text`，沒有反向匯入 `script_writer`。
+- 新增動態主軸、標題 fallback、DCA 損益語氣及開場清理測試。
+- 沒有寫入 recent_topics_log、learning_insights 或呼叫 AI API。
