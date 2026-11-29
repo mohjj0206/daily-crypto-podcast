@@ -8,6 +8,21 @@ import broll_engine
 
 
 class BrollQueryFallbackTests(unittest.TestCase):
+    def test_persistent_history_is_loaded_and_saved(self):
+        import json
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as directory:
+            history_path = os.path.join(directory, "broll_history.json")
+            with open(history_path, "w", encoding="utf-8") as handle:
+                json.dump({"version": 1, "used_asset_ids": ["101", "202"]}, handle)
+            with patch.object(broll_engine, "_history_file", return_value=history_path):
+                self.assertEqual(broll_engine._load_history(), {"101", "202"})
+                broll_engine._record_history([{"asset_id": "303"}])
+            with open(history_path, "r", encoding="utf-8") as handle:
+                saved = json.load(handle)
+        self.assertEqual(set(saved["used_asset_ids"]), {"101", "202", "303"})
+
     def test_searches_later_specific_queries_when_early_queries_are_empty(self):
         from unittest.mock import patch
 
