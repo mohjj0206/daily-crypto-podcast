@@ -5,6 +5,9 @@ import unittest
 from media.audio import _ambient_pad_samples, _chime_samples
 from media.avatars import create_speaker_avatars
 from media.branding import create_outro_frame, create_outro_video
+from media.avatar_compositor import mux_tutorial_avatars
+from media.broadcast_subtitles import write_broadcast_ass
+from media.ffmpeg_utils import concat_media
 from media.subtitles import (
     _resolve_reveal_timestamps,
     fmt_ass_t,
@@ -16,6 +19,9 @@ from media.tts import _ssml_document, _split_tts_text
 from media.thumbnails import _daily_thumb_hook, _fit_cjk_hook
 from media.tutorial_cards import tutorial_card_html
 from media.tutorial_render import record_tutorial_card
+from media.tutorial_assets import tutorial_intro_and_outro
+from media.tutorial_short import render_tutorial_short
+from media.thumbnails import write_tutorial_thumb
 from media.main_renderer import render_main_video
 from media.short_renderer import render_short_video
 from media.slide_renderer import render_animated_slide
@@ -26,6 +32,16 @@ from media.timeline import (
     compute_slide_reveal_timestamps,
     extract_dialogues_and_slide_anchors,
 )
+
+
+class TutorialSupportModuleTests(unittest.TestCase):
+    def test_extracted_tutorial_helpers_are_importable(self):
+        self.assertTrue(callable(mux_tutorial_avatars))
+        self.assertTrue(callable(write_broadcast_ass))
+        self.assertTrue(callable(concat_media))
+        self.assertTrue(callable(tutorial_intro_and_outro))
+        self.assertTrue(callable(render_tutorial_short))
+        self.assertTrue(callable(write_tutorial_thumb))
 
 
 class TutorialEpisodeModuleTests(unittest.TestCase):
