@@ -1272,6 +1272,7 @@ def render_short_story(story, main_result):
         f"[Minimal] Shorts 完成並通過影音驗收：{verified_short_duration:.2f}s "
         f"（旁白 {short_total:.2f}s）"
     )
+    return short_total
 # ── Metadata ─────────────────────────────────────────────
 def _broll_attribution_text():
     """依本次實際使用素材產生可放入 YouTube 說明欄的來源與授權標註。"""
@@ -1349,7 +1350,25 @@ def main():
     print("[Minimal 3/4] 合成逐行亮起極簡舞台主片與 Shorts...")
     main_result = render_main_story(story)
     create_thumbnail(story)
-    render_short_story(story, main_result)
+    short_total = render_short_story(story, main_result)
+
+    # The main-story manifest is initially written before Shorts rendering.
+    # Refresh it here so the final artifact contains searches and assets from both outputs.
+    manifest_path = "story_broll_manifest.json"
+    if os.path.isfile(manifest_path):
+        with open(manifest_path, "r", encoding="utf-8") as manifest_file:
+            story_manifest = json.load(manifest_file)
+        source_assets = broll_engine.get_episode_manifest()
+        story_manifest["source_assets"] = source_assets
+        story_manifest["search_audit"] = broll_engine.get_episode_audit()
+        story_manifest["unique_assets"] = len({
+            (item.get("provider"), item.get("asset_id")) for item in source_assets
+        })
+        story_manifest["search_audit_scope"] = "main_and_shorts"
+        with open(manifest_path, "w", encoding="utf-8") as manifest_file:
+            json.dump(story_manifest, manifest_file, ensure_ascii=False, indent=2)
+            manifest_file.write("\n")
+
     render_validation = {
         "main": _validate_story_video("story_main.mp4", "極簡故事主片"),
         "short": _validate_story_video("story_short.mp4", "極簡故事 Shorts"),
@@ -1364,7 +1383,6 @@ def main():
         open("story_metadata.txt", encoding="utf-8").read()
         if os.path.exists("story_metadata.txt") else ""
     )
-    short_total = min(60.0, sum(item["dur"] for item in main_result["pages"][:2]))
     youtube_uploader.write_publish_bundle(
         pipeline_type="story",
         main_video_path="story_main.mp4",
