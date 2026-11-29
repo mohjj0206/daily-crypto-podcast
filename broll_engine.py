@@ -17,6 +17,8 @@ import urllib.request
 import subprocess
 import tempfile
 
+import media_asset_library
+
 # ── 常數 ──────────────────────────────────────────────
 HORIZONTAL = "horizontal"
 VERTICAL = "vertical"
@@ -326,6 +328,70 @@ def _hit_matches_query(hit, query):
     return any(has_any(term) for term in specific_terms)
 
 
+
+
+def _library_manifest(record, query, orient):
+    item = {
+        "provider": record.get("provider", "unknown"),
+        "asset_id": f"library:{record.get('asset_key', '')}",
+        "source_asset_id": record.get("source_id", ""),
+        "title": record.get("title") or record.get("tags") or query,
+        "creator": record.get("creator", ""),
+        "source_url": record.get("source_url", ""),
+        "search_query": query,
+        "orientation": orient,
+        "duration_seconds": record.get("duration_seconds"),
+        "tags": record.get("tags", ""),
+        "local_file": os.path.basename(record.get("path", "")),
+        "license": record.get("license", "未確認"),
+        "license_url": record.get("license_url", ""),
+        "attribution_required_by_provider": record.get("attribution_required"),
+        "library_asset_key": record.get("asset_key", ""),
+        "reused_from_library": True,
+    }
+    return item
+
+
+def _save_short_library_clip(source_path, metadata, orient, query):
+    """Store a compact 4-second derivative for future reuse; never store the raw stock file."""
+    width, height = _ORIENTATION_WH[orient]
+    with tempfile.TemporaryDirectory(prefix="asset_library_clip_") as work:
+        clip_path = os.path.join(work, "library_clip.mp4")
+        command = [
+            "ffmpeg", "-y", "-i", source_path, "-t", "4",
+            "-vf",
+            f"scale={width}:{height}:force_original_aspect_ratio=increase,"
+            f"crop={width}:{height},fps=24,setsar=1,format=yuv420p",
+            "-an", "-c:v", "libx264", "-preset", "ultrafast",
+            "-crf", "29", "-pix_fmt", "yuv420p", clip_path,
+        ]
+        try:
+            subprocess.run(command, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            if not os.path.isfile(clip_path):
+                return None
+            return media_asset_library.register_asset_file(
+                clip_path,
+                media_type="video",
+                provider="Pixabay",
+                source_id=f"pixabay:{metadata.get('id')}:{orient}",
+                title=str(metadata.get("tags") or query),
+                creator=str(metadata.get("user") or ""),
+                source_url=str(metadata.get("pageURL") or ""),
+                search_query=query,
+                tags=str(metadata.get("tags") or ""),
+                orientation=orient,
+                duration_seconds=4.0,
+                license_name="Pixabay Content License",
+                license_url="https://pixabay.com/service/license/",
+                license_status="commercial_allowed_with_restrictions",
+                attribution_required=False,
+                auto_reuse=True,
+            )
+        except (OSError, subprocess.CalledProcessError) as error:
+            print(f"[Asset Library] 無法建立 4 秒素材副本：{error}")
+            return None
+
+
 def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/broll_cache"):
     """取得一支 1080p 實景動態影片的本地快取路徑。
 
@@ -341,19 +407,35 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
     """
     orient = _orientation(orientation)
     _episode_stats[orient]["requested"] += 1
-    if not _api_key():
-        _episode_stats[orient]["missing_key"] += 1
-        print("[Pixabay B-Roll] 警告：未偵測到 PIXABAY_API_KEY 環境變數")
-        return None
-
     cache_path = _cache_dir(cache_dir)
     used = _episode_used[orient]
 
-    # 只搜尋由本段口播內容推導的具體關鍵字；禁止用海洋、天空或泛用金融畫面湊數。
+    # 先查本地素材庫；只要有足夠相關素材，就不必呼叫 Pixabay API。
     queries = _clean_keywords(keywords)[:4]
     if not queries:
         _episode_stats[orient]["failed"] += 1
         print("[Pixabay B-Roll] 本段沒有可驗證的主題關鍵字，改用原生動態背景。")
+        return None
+
+    for query in queries:
+        cached = media_asset_library.pick_assets(
+            query, media_type="video", orientation=orient, count=1,
+            exclude_keys={value.split(":", 1)[-1] for value in _episode_used_ids if str(value).startswith("library:")},
+        )
+        if cached:
+            record = cached[0]
+            local = record["path"]
+            library_id = f"library:{record['asset_key']}"
+            _episode_used_ids.add(library_id)
+            used.append(library_id)
+            _episode_stats[orient]["success"] += 1
+            _episode_manifest.append(_library_manifest(record, query, orient))
+            print(f"[Asset Library] 命中既有素材：{query} -> {os.path.basename(local)}")
+            return local
+
+    if not _api_key():
+        _episode_stats[orient]["missing_key"] += 1
+        print("[Pixabay B-Roll] 本地素材庫沒有命中，且未偵測到 PIXABAY_API_KEY")
         return None
 
     last_reason = "查無結果"
@@ -400,7 +482,9 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
                 "license": "Pixabay Content License",
                 "license_url": "https://pixabay.com/service/license/",
                 "attribution_required_by_provider": False,
+                "reused_from_library": False,
             })
+            _save_short_library_clip(local, hit, orient, query)
             _record_history(_episode_manifest[-1:])
             print(
                 f"[Pixabay B-Roll] 成功套用實景動態影片：{query} -> "
@@ -440,26 +524,58 @@ def fetch_pixabay_broll_reel(
         _episode_stats[orient]["failed"] += required
         print("[Pixabay B-Roll] 沒有足夠具體的主題關鍵字，不使用無關素材。")
         return None
-    # 一次搜尋取得候選池，避免每 4 秒都呼叫一次 API。
+    # 優先從本地素材庫補片；不足的段數才查詢 Pixabay。
+    selected = []
+    selected_library_keys = set()
+    for query in queries:
+        remaining = required - len(selected)
+        if remaining <= 0:
+            break
+        cached_items = media_asset_library.pick_assets(
+            query, media_type="video", orientation=orient, count=remaining,
+            exclude_keys=selected_library_keys,
+        )
+        for record in cached_items:
+            key = str(record.get("asset_key") or "")
+            selected_library_keys.add(key)
+            selected.append((
+                record["path"],
+                {
+                    "id": record.get("source_id") or key,
+                    "tags": record.get("tags", ""),
+                    "user": record.get("creator", ""),
+                    "pageURL": record.get("source_url", ""),
+                    "duration": record.get("duration_seconds"),
+                    "provider": record.get("provider", "unknown"),
+                    "license": record.get("license", ""),
+                    "license_url": record.get("license_url", ""),
+                    "library_asset_key": key,
+                    "reused_from_library": True,
+                },
+                f"library:{key}",
+                query,
+                True,
+            ))
+    if selected:
+        print(f"[Asset Library] 已從本地素材庫先取得 {len(selected)}/{required} 段。")
+
     candidate_hits = []
     query_by_id = {}
-    used_queries = []
-    for query in queries:
-        used_queries.append(query)
-        hits = _query_pixabay(query, orient)
-        random.shuffle(hits)
-        for hit in hits:
-            video_id = hit.get("id")
-            if video_id is None or video_id in _episode_used_ids or str(video_id) in _history_used_ids or video_id in query_by_id:
-                continue
-            if not _hit_matches_query(hit, query):
-                continue
-            candidate_hits.append(hit)
-            query_by_id[video_id] = query
-        if len(candidate_hits) >= required:
-            break
+    if len(selected) < required and _api_key():
+        for query in queries:
+            hits = _query_pixabay(query, orient)
+            random.shuffle(hits)
+            for hit in hits:
+                video_id = hit.get("id")
+                if video_id is None or video_id in _episode_used_ids or str(video_id) in _history_used_ids or video_id in query_by_id:
+                    continue
+                if not _hit_matches_query(hit, query):
+                    continue
+                candidate_hits.append(hit)
+                query_by_id[video_id] = query
+            if len(candidate_hits) >= required - len(selected):
+                break
 
-    selected = []
     cache_path = _cache_dir(cache_dir)
     _episode_stats[orient]["requested"] += required
     for hit in candidate_hits:
@@ -477,10 +593,11 @@ def fetch_pixabay_broll_reel(
             continue
         _episode_used[orient].append(video_id)
         _episode_used_ids.add(video_id)
-        selected.append((source_path, hit, str(video_id), query_by_id.get(video_id, queries[0] if queries else "")))
+        selected.append((source_path, hit, str(video_id), query_by_id.get(video_id, queries[0] if queries else ""), False))
 
     if not selected:
         _episode_stats[orient]["failed"] += required
+        print("[Pixabay B-Roll] 本地素材庫與線上搜尋都沒有找到合適素材。")
         return None
 
     width, height = _ORIENTATION_WH[orient]
@@ -493,7 +610,7 @@ def fetch_pixabay_broll_reel(
     with tempfile.TemporaryDirectory(prefix="broll_reel_") as work:
         segment_paths = []
         elapsed = 0.0
-        for index, (source_path, hit, video_id, source_query) in enumerate(selected):
+        for index, (source_path, hit, video_id, source_query, from_library) in enumerate(selected):
             remaining = target_duration - elapsed
             if remaining <= 0:
                 break
@@ -524,8 +641,30 @@ def fetch_pixabay_broll_reel(
                 segment_paths.append(segment_path)
                 elapsed += segment_duration
                 successful_segments += 1
+                if not from_library:
+                    library_record = media_asset_library.register_asset_file(
+                        segment_path,
+                        media_type="video",
+                        provider="Pixabay",
+                        source_id=f"pixabay:{video_id}:{orient}",
+                        title=str(hit.get("tags") or source_query or ""),
+                        creator=str(hit.get("user") or ""),
+                        source_url=str(hit.get("pageURL") or ""),
+                        search_query=str(source_query or ""),
+                        tags=str(hit.get("tags") or ""),
+                        orientation=orient,
+                        duration_seconds=round(segment_duration, 3),
+                        license_name="Pixabay Content License",
+                        license_url="https://pixabay.com/service/license/",
+                        license_status="commercial_allowed_with_restrictions",
+                        attribution_required=False,
+                        auto_reuse=True,
+                    )
+                    library_key = (library_record or {}).get("asset_key", "")
+                else:
+                    library_key = str(hit.get("library_asset_key") or "")
                 segment_manifest.append({
-                    "provider": "Pixabay",
+                    "provider": hit.get("provider", "Pixabay"),
                     "asset_id": str(video_id),
                     "title": str(hit.get("tags") or source_query or "").strip(),
                     "creator": str(hit.get("user") or "").strip(),
@@ -535,10 +674,12 @@ def fetch_pixabay_broll_reel(
                     "duration_seconds": hit.get("duration"),
                     "tags": str(hit.get("tags") or "").strip(),
                     "local_file": os.path.basename(source_path),
-                    "license": "Pixabay Content License",
-                    "license_url": "https://pixabay.com/service/license/",
+                    "license": hit.get("license") or "Pixabay Content License",
+                    "license_url": hit.get("license_url") or "https://pixabay.com/service/license/",
                     "attribution_required_by_provider": False,
                     "segment_seconds": round(segment_duration, 3),
+                    "library_asset_key": library_key,
+                    "reused_from_library": bool(from_library),
                 })
 
         if not segment_paths:
