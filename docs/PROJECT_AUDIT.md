@@ -189,7 +189,7 @@
 - `media_engine.py` 保留 `render_animated_slide()` 相容入口，將 `script_writer`、`presentation`、畫面尺寸、FPS、CRF、數字標示與 reveal 時間函式以明確參數注入，避免新模組依賴整個媒體引擎。
 - 搬移後檢查新模組不再引用 `MAIN_*`、`VIDEO_*` 全域常數或舊 `_resolve_reveal_timestamps` 名稱。
 - 新增 import smoke test 並納入 CI 語法檢查；尚未啟動 Playwright、FFmpeg 或實際投影片輸出。
-- `media_engine.py` 由 1,468 行降至 759 行，減少 709 行。
+- `media_engine.py` 由 3,034 行降至 1,911 行，減少 1,123 行。
 
 ## 18. 第十二個模組拆分：Shorts renderer
 
