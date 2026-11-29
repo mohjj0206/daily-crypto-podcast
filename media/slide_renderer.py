@@ -8,6 +8,25 @@ import os
 from media.slide_capture import capture_slide_video
 
 
+def build_reveal_end_timestamps(reveal_timestamps, window_sec, hold_seconds=3.2):
+    """Give each spoken overlay a finite lifetime; the final point must also leave."""
+    window = max(0.0, float(window_sec))
+    starts = []
+    for value in reveal_timestamps or []:
+        try:
+            starts.append(min(window, max(0.0, float(value))))
+        except (TypeError, ValueError):
+            continue
+    ends = []
+    for index, start in enumerate(starts):
+        if index + 1 < len(starts):
+            end = starts[index + 1]
+        else:
+            end = min(window, start + max(0.0, float(hold_seconds)))
+        ends.append(round(max(start, end), 3))
+    return ends
+
+
 def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_timestamps=None, *, script_writer, presentation, main_design_width, main_design_height, main_output_scale, main_video_width, main_video_height, video_fps, video_crf, highlight_key_numbers, resolve_reveal_timestamps):
     if browser is None:
         raise RuntimeError("Playwright Chromium must be started before rendering slides.")
@@ -235,6 +254,9 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
         for value in resolve_reveal_timestamps(reveal_timestamps, reveal_count, float(dur_sec))
     ]
     reveal_ts_json = json.dumps(reveal_list)
+    reveal_end_ts_json = json.dumps(
+        build_reveal_end_timestamps(reveal_list, float(dur_sec))
+    )
 
     # B-Roll 實景動態底圖：有 broll_path 時於 slide-stage 底層循環播放，
     # 並疊加 55% 半透明深色暗角遮罩，確保前景字卡高對比可讀。
@@ -961,7 +983,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
   background: linear-gradient(100deg, rgba(8, 15, 30, .88), rgba(8, 15, 30, .28) 82%, transparent) !important;
   box-shadow: 0 12px 34px rgba(0,0,0,.22) !important;
   color: #fff !important;
-  font-size: clamp(52px, 4.6vw, 84px) !important;
+  font-size: clamp(64px, 5vw, 96px) !important;
   font-weight: 900 !important;
   line-height: 1.14 !important;
   letter-spacing: .01em !important;
@@ -974,7 +996,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
 .slide-stage .versus-body,
 .slide-stage .spotlight-card li {{
   color: #fff !important;
-  font-size: clamp(40px, 3vw, 56px) !important;
+  font-size: clamp(48px, 3.5vw, 68px) !important;
   font-weight: 800 !important;
   line-height: 1.38 !important;
   letter-spacing: .015em !important;
@@ -1021,6 +1043,12 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
   color: #fde68a !important;
   font-weight: 900 !important;
 }}
+/* Only the currently narrated overlay participates in layout and remains visible. */
+.slide-stage .reveal-node.is-hidden {{ display: none !important; }}
+.slide-stage .frame.is-overlay-hidden {{
+  opacity: 0 !important; visibility: hidden !important; pointer-events: none !important;
+}}
+.slide-stage .frame {{ transition: opacity .22s ease; }}
 </style>
 </head>
 <body>
@@ -1041,11 +1069,12 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
     const frame = document.querySelector(".frame");
     const title = document.querySelector("h1");
     const content = document.querySelector(".content");
-    const items = [...document.querySelectorAll("li, .impact-quote-text, .impact-sub, .step-text")];
+    const allItems = [...document.querySelectorAll("li, .impact-quote-text, .impact-sub, .step-text")];
+    const visibleItems = () => allItems.filter(item => item.getClientRects().length > 0);
     const overflows = () => {{
       const contentBox = content.getBoundingClientRect();
       return content.scrollHeight > content.clientHeight + 1 ||
-        items.some(item => item.scrollWidth > item.clientWidth + 1 ||
+        visibleItems().some(item => item.scrollWidth > item.clientWidth + 1 ||
           item.getBoundingClientRect().top < contentBox.top - 1 ||
           item.getBoundingClientRect().bottom > contentBox.bottom + 1) ||
         title.scrollWidth > title.clientWidth + 1 ||
@@ -1057,9 +1086,9 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
       if (attempt === 3) frame.classList.add("fit-tight");
       if (attempt === 6) frame.classList.add("fit-min");
       const titleSize = parseFloat(getComputedStyle(title).fontSize);
-      if (titleSize > 52) title.style.setProperty("font-size", `${{Math.max(52, titleSize - 2)}}px`, "important");
-      const minBodySize = 38;
-      for (const item of items) {{
+      if (titleSize > 64) title.style.setProperty("font-size", `${{Math.max(64, titleSize - 2)}}px`, "important");
+      const minBodySize = 48;
+      for (const item of visibleItems()) {{
         const bodySize = parseFloat(getComputedStyle(item).fontSize);
         if (bodySize > minBodySize) {{
           item.style.setProperty("font-size", `${{Math.max(minBodySize, bodySize - 2)}}px`, "important");
@@ -1072,73 +1101,56 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
       panel.style.overflow = "visible";
     }});
     frame.style.overflow = "visible";
-    const frameBox = frame.getBoundingClientRect();
-    const contentBox = content.getBoundingClientRect();
-    const itemRects = items.map(item => item.getBoundingClientRect());
-    const minLeft = Math.min(
-      0, ...itemRects.map(rect => (rect.left - frameBox.left) / {main_output_scale})
-    );
-    const minTop = Math.min(
-      0, ...itemRects.map(rect => (rect.top - frameBox.top) / {main_output_scale})
-    );
-    const maxRight = Math.max(
-      frame.clientWidth,
-      (contentBox.right - frameBox.left) / {main_output_scale},
-      (contentBox.left - frameBox.left) / {main_output_scale} + content.scrollWidth,
-      ...itemRects.map((rect, index) =>
-        (rect.right - frameBox.left) / {main_output_scale} +
-          Math.max(0, items[index].scrollWidth - items[index].clientWidth)
-      )
-    );
-    const maxBottom = Math.max(
-      frame.clientHeight,
-      (contentBox.bottom - frameBox.top) / {main_output_scale},
-      (contentBox.top - frameBox.top) / {main_output_scale} + content.scrollHeight,
-      ...itemRects.map(rect => (rect.bottom - frameBox.top) / {main_output_scale})
-    );
-    const scale = Math.min(
-      1,
-      frame.clientWidth / Math.max(1, maxRight - minLeft),
-      frame.clientHeight / Math.max(1, maxBottom - minTop)
-    );
-    frame.style.transformOrigin = "top left";
-    frame.style.transform = `translate(${{-minLeft * scale}}px, ${{-minTop * scale}}px) scale(${{scale}})`;
+    // Never scale the entire slide to fit future, currently hidden narration nodes.
+    // The active node is measured above; preserve its readable type size.
     return false;
   }};
   </script>
   <script>
   (function () {{
     const nodes = Array.prototype.slice.call(document.querySelectorAll(".reveal-node"));
-    if (!nodes.length) return;
+    const frame = document.querySelector(".frame");
     const times = {reveal_ts_json};
-    if (!times.length) {{
-      nodes.forEach(node => node.classList.remove("is-hidden", "is-active", "is-dimmed"));
-      return;
-    }}
+    const endTimes = {reveal_end_ts_json};
+    const initialIndex = times.length ? 0 : -1;
     const start = performance.now();
     let clockOffset = 0;
     function apply(activeIndex) {{
+      const hasActiveOverlay = activeIndex >= 0 && activeIndex < nodes.length;
+      if (frame) frame.classList.toggle("is-overlay-hidden", !hasActiveOverlay);
       for (let i = 0; i < nodes.length; i++) {{
         const node = nodes[i];
+        const active = i === activeIndex;
         node.classList.remove("is-hidden", "is-active", "is-dimmed");
-        if (i === activeIndex) node.classList.add("is-active");
-        else node.classList.add("is-hidden");
+        if (active) {{
+          node.style.removeProperty("display");
+          node.classList.add("is-active");
+        }} else {{
+          node.style.setProperty("display", "none", "important");
+          node.classList.add("is-hidden");
+        }}
       }}
     }}
+    window.prepareSlideLayout = () => apply(initialIndex);
     window.resetSlideRevealClock = () => {{
       clockOffset = (performance.now() - start) / 1000;
       apply(-1);
     }};
+    if (!nodes.length || !times.length) {{
+      apply(-1);
+      return;
+    }}
     function tick(now) {{
       const t = Math.max(0, (now - start) / 1000 - clockOffset);
       let activeIndex = -1;
       for (let i = 0; i < times.length; i++) {{
         if (t >= times[i]) activeIndex = i;
       }}
+      if (activeIndex >= 0 && t >= endTimes[activeIndex]) activeIndex = -1;
       apply(activeIndex);
-      if (activeIndex < nodes.length - 1) requestAnimationFrame(tick);
+      if (t < endTimes[endTimes.length - 1]) requestAnimationFrame(tick);
     }}
-    apply(times.length ? 0 : -1);
+    apply(initialIndex);
     requestAnimationFrame(tick);
   }})();
   </script>
