@@ -192,7 +192,7 @@ def render_short_video(sdata, mdata, config, *, dependencies):
                 highlighted = (
                     f"{{\\fscx{scale_percent}\\fscy{scale_percent}}}{highlighted}"
                 )
-            highlighted = r"{\\an2\\pos(540,1650)}" + highlighted
+            highlighted = r"{\an2\pos(540,1650)}" + highlighted
             short_subtitle_events.append(
                 f"Dialogue: 0,{fmt_ass_t(segment_time)},{fmt_ass_t(subtitle_end)},"
                 f"Default,,0,0,0,,{highlighted}"
