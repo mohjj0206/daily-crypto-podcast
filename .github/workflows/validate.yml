@@ -64,6 +64,7 @@ jobs:
             data/custom_sources.py \
             scripts/text.py \
             scripts/ai_provider.py \
+            scripts/youtube_metadata.py \
             scripts/tutorial.py \
             chart_maker.py \
             youtube_uploader.py \
