@@ -11,7 +11,7 @@ from media.avatars import create_speaker_avatars
 from media.branding import create_outro_frame, create_outro_video
 from media.avatar_compositor import mux_tutorial_avatars
 from media.broadcast_subtitles import write_broadcast_ass
-from media.ffmpeg_utils import concat_media
+from media.ffmpeg_utils import concat_media, verify_media_output
 from media.subtitles import (
     _resolve_reveal_timestamps,
     fmt_ass_t,
@@ -76,8 +76,10 @@ class MainRendererModuleTests(unittest.TestCase):
             with open(path, "wb") as handle:
                 handle.write(b"rendered-video")
             with patch(
-                "media.main_renderer.subprocess.run",
-                return_value=SimpleNamespace(stdout="601.42\n"),
+                "media.ffmpeg_utils.subprocess.run",
+                return_value=SimpleNamespace(
+                    stdout='{"format":{"duration":"601.42"},"streams":[{"codec_type":"video"},{"codec_type":"audio"}]}'
+                ),
             ) as run:
                 actual = _verify_rendered_video_duration(path, 601.0)
 
@@ -93,10 +95,12 @@ class MainRendererModuleTests(unittest.TestCase):
             with open(path, "wb") as handle:
                 handle.write(b"rendered-video")
             with patch(
-                "media.main_renderer.subprocess.run",
-                return_value=SimpleNamespace(stdout="590.0"),
+                "media.ffmpeg_utils.subprocess.run",
+                return_value=SimpleNamespace(
+                    stdout='{"format":{"duration":"590.0"},"streams":[{"codec_type":"video"},{"codec_type":"audio"}]}'
+                ),
             ):
-                with self.assertRaisesRegex(RuntimeError, "does not match"):
+                with self.assertRaisesRegex(RuntimeError, "duration mismatch"):
                     _verify_rendered_video_duration(path, 601.0)
 
     def test_final_video_duration_rejects_unreadable_output(self):
@@ -105,11 +109,45 @@ class MainRendererModuleTests(unittest.TestCase):
             with open(path, "wb") as handle:
                 handle.write(b"rendered-video")
             with patch(
-                "media.main_renderer.subprocess.run",
+                "media.ffmpeg_utils.subprocess.run",
                 side_effect=subprocess.CalledProcessError(1, "ffprobe"),
             ):
-                with self.assertRaisesRegex(RuntimeError, "Unable to verify"):
+                with self.assertRaisesRegex(RuntimeError, "Unable to inspect"):
                     _verify_rendered_video_duration(path, 601.0)
+
+    def test_final_video_duration_rejects_missing_audio_stream(self):
+        from types import SimpleNamespace
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "silent.mp4")
+            with open(path, "wb") as handle:
+                handle.write(b"rendered-video")
+            with patch(
+                "media.ffmpeg_utils.subprocess.run",
+                return_value=SimpleNamespace(
+                    stdout='{"format":{"duration":"601.0"},"streams":[{"codec_type":"video"}]}'
+                ),
+            ):
+                with self.assertRaisesRegex(RuntimeError, "stream validation failed"):
+                    verify_media_output(path, expected_duration=601.0)
+
+    def test_video_only_validation_can_be_requested_explicitly(self):
+        from types import SimpleNamespace
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "silent-preview.mp4")
+            with open(path, "wb") as handle:
+                handle.write(b"rendered-video")
+            with patch(
+                "media.ffmpeg_utils.subprocess.run",
+                return_value=SimpleNamespace(
+                    stdout='{"format":{"duration":"12.0"},"streams":[{"codec_type":"video"}]}'
+                ),
+            ):
+                self.assertEqual(
+                    verify_media_output(path, expected_duration=12.0, require_audio=False),
+                    12.0,
+                )
 
 
 class ShortRendererModuleTests(unittest.TestCase):
