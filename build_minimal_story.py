@@ -53,6 +53,7 @@ from media.story_subtitles import (
     clean_subtitle_text as _clean_story_subtitle_impl,
     fmt_ass as _fmt_story_ass_impl,
     split_ass_subtitle as _split_story_subtitle_impl,
+    latest_complete_subtitle_end,
 )
 from media.ffmpeg_utils import (
     concat_media as _concat_media,
@@ -959,6 +960,7 @@ def render_main_story(story):
                         "source": "Pixabay",
                         "slides": broll_manifest,
                         "source_assets": source_assets,
+                        "search_audit": broll_engine.get_episode_audit(),
                         "unique_assets": len(unique_source_ids),
                         "applied_slides": len(broll_manifest),
                     },
@@ -1123,7 +1125,23 @@ apply(a);if(a<nodes.length-1)requestAnimationFrame(tick);}}apply(-1);requestAnim
 def render_short_story(story, main_result):
     W, H = media_engine.SHORT_VIDEO_WIDTH, media_engine.SHORT_VIDEO_HEIGHT
     short_pages = main_result["pages"][:2]
-    short_total = min(60.0, sum(item["dur"] for item in short_pages))
+    requested_short_total = min(60.0, sum(item["dur"] for item in short_pages))
+    subtitle_events = main_result.get("subtitle_events") or []
+    # Never trim a TTS segment in the middle of a spoken line. If the first two
+    # pages exceed the Shorts limit, end at the latest complete dialogue boundary.
+    if sum(item["dur"] for item in short_pages) > 60.0:
+        safe_end = latest_complete_subtitle_end(subtitle_events, max_duration=60.0)
+        if safe_end is None:
+            raise RuntimeError(
+                "[Minimal Shorts] 60 秒內沒有完整口播句可安全收尾，拒絕輸出遭截斷的短片。"
+            )
+        short_total = safe_end
+        print(
+            f"[Minimal Shorts] 原始片段超過 60 秒，改在完整口播句結尾 "
+            f"{short_total:.2f}s 收尾，不切斷句子。"
+        )
+    else:
+        short_total = requested_short_total
     remaining = short_total
     clip_durations = []
     for item in short_pages:
@@ -1226,12 +1244,10 @@ def render_short_story(story, main_result):
          "-c", "copy", "story_short_base.mp4"], check=True,
     )
     short_subtitle_events = []
-    for start, end, spoken in main_result.get("subtitle_events", []):
-        if start >= short_total:
-            continue
-        clipped_end = min(float(end), short_total)
-        if clipped_end > float(start):
-            short_subtitle_events.append((float(start), clipped_end, spoken))
+    for start, end, spoken in subtitle_events:
+        # Keep complete subtitle/audio intervals only; no partial final caption.
+        if float(start) < short_total and float(end) <= short_total + 0.001:
+            short_subtitle_events.append((float(start), float(end), spoken))
     if not short_subtitle_events:
         raise RuntimeError("[Minimal Shorts] 沒有可用的旁白字幕事件，停止輸出無字幕短影音。")
     short_ass_path = build_ass(
@@ -1256,6 +1272,7 @@ def render_short_story(story, main_result):
         f"[Minimal] Shorts 完成並通過影音驗收：{verified_short_duration:.2f}s "
         f"（旁白 {short_total:.2f}s）"
     )
+    return short_total
 # ── Metadata ─────────────────────────────────────────────
 def _broll_attribution_text():
     """依本次實際使用素材產生可放入 YouTube 說明欄的來源與授權標註。"""
@@ -1333,7 +1350,27 @@ def main():
     print("[Minimal 3/4] 合成逐行亮起極簡舞台主片與 Shorts...")
     main_result = render_main_story(story)
     create_thumbnail(story)
-    render_short_story(story, main_result)
+    short_total = render_short_story(story, main_result)
+
+    # The main-story manifest is initially written before Shorts rendering.
+    # Refresh it here so the final artifact contains searches and assets from both outputs.
+    manifest_path = "story_broll_manifest.json"
+    if os.path.isfile(manifest_path):
+        with open(manifest_path, "r", encoding="utf-8") as manifest_file:
+            story_manifest = json.load(manifest_file)
+        source_assets = broll_engine.get_episode_manifest()
+        story_manifest["source_assets"] = source_assets
+        story_manifest["search_audit"] = broll_engine.get_episode_audit()
+        story_manifest["search_audit_method"] = "Pixabay title/tag keyword relevance v1"
+        story_manifest["visual_frame_analysis"] = False
+        story_manifest["unique_assets"] = len({
+            (item.get("provider"), item.get("asset_id")) for item in source_assets
+        })
+        story_manifest["search_audit_scope"] = "main_and_shorts"
+        with open(manifest_path, "w", encoding="utf-8") as manifest_file:
+            json.dump(story_manifest, manifest_file, ensure_ascii=False, indent=2)
+            manifest_file.write("\n")
+
     render_validation = {
         "main": _validate_story_video("story_main.mp4", "極簡故事主片"),
         "short": _validate_story_video("story_short.mp4", "極簡故事 Shorts"),
@@ -1348,7 +1385,6 @@ def main():
         open("story_metadata.txt", encoding="utf-8").read()
         if os.path.exists("story_metadata.txt") else ""
     )
-    short_total = min(60.0, sum(item["dur"] for item in main_result["pages"][:2]))
     youtube_uploader.write_publish_bundle(
         pipeline_type="story",
         main_video_path="story_main.mp4",

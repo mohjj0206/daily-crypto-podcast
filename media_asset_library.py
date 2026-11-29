@@ -196,12 +196,15 @@ def find_assets(query, *, media_type="video", orientation="", limit=50, include_
         path = os.path.join(ROOT, record.get("relative_path", ""))
         if not os.path.isfile(path):
             continue
-        stored = set(record.get("keywords") or []) | set(record.get("tag_tokens") or []) | _tokens(record.get("title"))
+        # Only metadata describing the actual media may prove relevance.
+        # Search keywords are provenance, not visual evidence; including them here
+        # caused a clip to match future searches merely because it was found by an earlier query.
+        stored = set(record.get("tag_tokens") or []) | _tokens(record.get("tags")) | _tokens(record.get("title"))
         overlap = len(query_tokens.intersection(stored))
         if not overlap:
             continue
         score = overlap / max(1, len(query_tokens))
-        if score < 0.45:
+        if score < 0.55:
             continue
         item = dict(record)
         item["path"] = path

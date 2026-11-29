@@ -188,7 +188,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             if idx == results[-1][0] and index == len(sub_segments) - 1:
                 # 最後一句在進入片尾前淡出，避免結尾字幕殘留在片尾畫面。
                 hl = r"{\\fad(0,600)}" + hl
-            evs.append(f"Dialogue: 0,{fmt_ass_t(segment_cur)},{fmt_ass_t(sub_end)},Default,,315,315,0,,{hl}")
+            hl = r"{\an2\pos(960,965)}" + hl
+            evs.append(f"Dialogue: 0,{fmt_ass_t(segment_cur)},{fmt_ass_t(sub_end)},Default,,0,0,0,,{hl}")
             segment_cur = sub_end
 
         cur_t += dur
