@@ -145,7 +145,7 @@ def assign_broll_query(slide):
          "ethereum layer 2 scaling, blockchain rollup network, crypto layer two"),
         (("零知識", "zero knowledge", "zk proof", "隱私", "privacy", "匿名交易"),
          "zero knowledge proof, blockchain privacy technology, cryptography"),
-        (("監管", "法規", "合規", "訴訟", "sec", "regulation", "compliance", "legislation"),
+        (("監管", "法規", "合規", "訴訟", "sec 訴訟", "sec lawsuit", "sec approval", "sec filing", "regulation", "compliance", "legislation"),
          "crypto regulation, financial regulator, digital asset legislation"),
         (("rwa", "real world asset", "資產代幣化", "代幣化債券", "tokenization"),
          "real world asset tokenization, tokenized bonds, blockchain asset tokenization"),
