@@ -24,6 +24,8 @@ class ShortsOverlayTimingTests(unittest.TestCase):
         self.assertNotIn("animation:shortTextLife 5.5s", source)
         self.assertNotIn("animation:shortTextLife 4.8s", source)
         self.assertNotIn("@keyframes shortTextLife", source)
+        self.assertNotIn("--broll-cycle", source)
+        self.assertNotIn("broll-veil", source)
 
 
 if __name__ == "__main__":

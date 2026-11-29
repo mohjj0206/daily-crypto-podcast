@@ -231,7 +231,6 @@ def render_short_video(sdata, mdata, config, *, dependencies):
             short_broll_markup = (
                 '<video class="broll-bg" autoplay muted playsinline preload="auto" '
                 f'src="data:video/mp4;base64,{short_broll_data}"></video>'
-                '<div class="broll-veil"></div>'
             )
         except OSError:
             short_broll_markup = ""
@@ -265,7 +264,6 @@ body {{
 .short-stage.has-broll .avatar,
 .short-stage.has-broll .avatar-placeholder,
 .short-stage.has-broll .panel {{ animation:none !important; }}
-.broll-veil {{ display:none; }}
 .brand {{
   position:absolute; top:24px; width:100%; text-align:center; z-index:3;
   color:#fbbf24; font-size:29px; font-weight:800; letter-spacing:2px;
@@ -361,7 +359,7 @@ body {{
 .short-stage .points li::before {{ display:none !important; }}
 </style></head>
 <body>
-<div class="short-stage{' has-broll' if short_broll_markup else ''}" style="--broll-cycle:{min(18.0, max(8.0, float(15.0 if is_test else short_audio_duration))):.3f}s;">
+<div class="short-stage{' has-broll' if short_broll_markup else ''}">
 {short_broll_markup}
 <header class="brand"></header>
 {avatar_markup}
