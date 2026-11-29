@@ -53,6 +53,7 @@ from media.story_subtitles import (
     clean_subtitle_text as _clean_story_subtitle_impl,
     fmt_ass as _fmt_story_ass_impl,
     split_ass_subtitle as _split_story_subtitle_impl,
+    latest_complete_subtitle_end,
 )
 from media.ffmpeg_utils import (
     concat_media as _concat_media,
@@ -1129,15 +1130,12 @@ def render_short_story(story, main_result):
     # Never trim a TTS segment in the middle of a spoken line. If the first two
     # pages exceed the Shorts limit, end at the latest complete dialogue boundary.
     if sum(item["dur"] for item in short_pages) > 60.0:
-        complete_ends = [
-            float(end) for _start, end, _spoken in subtitle_events
-            if 0 < float(end) <= 60.0
-        ]
-        if not complete_ends:
+        safe_end = latest_complete_subtitle_end(subtitle_events, max_duration=60.0)
+        if safe_end is None:
             raise RuntimeError(
                 "[Minimal Shorts] 60 秒內沒有完整口播句可安全收尾，拒絕輸出遭截斷的短片。"
             )
-        short_total = max(complete_ends)
+        short_total = safe_end
         print(
             f"[Minimal Shorts] 原始片段超過 60 秒，改在完整口播句結尾 "
             f"{short_total:.2f}s 收尾，不切斷句子。"
