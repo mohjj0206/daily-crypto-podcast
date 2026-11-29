@@ -882,7 +882,7 @@ def render_main_story(story):
                 try:
                     out = render_slide_video(
                         i, item["page"], item["dur"], item["reveal"],
-                        broll_path, browser, label,
+                        broll_path, browser, label, coin_context=story.get("topic_title", ""),
                     )
                 except RuntimeError as render_error:
                     # GitHub runner 偶發在連續錄製多頁後讓 Chromium 整個程序提前退出。
@@ -1276,6 +1276,7 @@ def write_metadata(story, main_result):
         cursor += item["dur"]
     lines.append("")
     lines.append("免責聲明：本節目為市場資訊分享，不構成任何投資建議。加密貨幣波動劇烈，請審慎評估風險。")
+    lines.append(coin_icon_credit())
     credits = _broll_attribution_text()
     if credits:
         lines.append(credits)
