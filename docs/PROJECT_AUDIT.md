@@ -1,7 +1,7 @@
 # 專案結構盤點與整理執行紀錄
 
 盤點日期：2026-11-29
-最新執行進度：已完成空殼／重複備份清理，並將媒體引擎 10 類共用功能拆為獨立模組；已擴充 unittest 與 CI 路徑觸發。最新整理分支 head 尚無對應 Actions check-run，暫不宣稱最新版本測試通過。
+最新執行進度：已完成空殼／重複備份清理，並將媒體引擎 10 類共用功能拆為獨立模組；已擴充 unittest 與 CI 路徑觸發。最新整理分支 head 尚無對應 Actions check-run，暫不宣稱最新版本測試通過；CI 已明確監聽 `media/**` 與 `tests/**`。
 盤點分支基準：main @ 85843142d85688117406f06ab9df025651bba6aa
 本文件目的：記錄可追溯的檔案用途、依賴關係、風險與分階段重整方案。
 
@@ -51,7 +51,7 @@
 
 | 檔案 | 行數 | 建議拆分 |
 |---|---:|---|
-| `media_engine.py` | 3,034（10 個共用模組抽離後） | slide_renderer、main_renderer、shorts_renderer、tutorial_renderer |
+| `media_engine.py` | 3,032（10 個共用模組抽離後，另移除 4 個未使用 imports） | slide_renderer、main_renderer、shorts_renderer、tutorial_renderer |
 | `build_minimal_story.py` | 2,160 | story_source、story_script、story_visuals、story_render、story_publish |
 | `market_data.py` | 2,273 | news、quotes、technical、onchain、mvrv、dca |
 | `build_special_topic.py` | 1,775 | legacy_coin_topic 與 evergreen_tutorial pipeline |
