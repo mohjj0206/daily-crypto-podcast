@@ -352,3 +352,12 @@
 - 一併移除只供舊新聞排序使用的 `itertools.permutations` import。
 - `script_writer.py` 從 1,435 行降至 1,241 行，減少 194 行；保留現行主腳本與教學稿生成流程、快取及 AI provider 相容入口。
 - 修改後待 CI 執行語法、匯入與單元測試；未執行任何 AI API。
+
+
+## 31. 第二十八個模組拆分：常青教學稿正規化
+
+- 新增 `scripts/tutorial.py`，抽出教學稿 JSON 解析、雙主持人台詞解析、段落字數、圖卡正規化、fallback 與快取讀取。
+- 模組依賴 `presentation`、`scripts.text` 與 `scripts.ai_provider`，沒有反向匯入 `script_writer`。
+- `script_writer.py` 保留原 helper 名稱與 `TUTORIAL_CACHE_PATH` 相容匯入，教學生成主流程仍由既有入口負責。
+- 新增教學 helper 單元測試，CI 納入編譯及 import smoke test。
+- 沒有呼叫 Gemini、讀寫教學快取或製作教學影片。
