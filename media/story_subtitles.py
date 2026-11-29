@@ -18,7 +18,7 @@ def clean_subtitle_text(text, presentation):
     source = presentation.strip_bracket_tags(
         presentation.sanitize_text(str(text or ""))
     )
-    source = re.sub(r"\\s+", " ", source).strip()
+    source = re.sub(r"\s+", " ", source).strip()
     cleaned = []
     for index, char in enumerate(source):
         if char == "." and index > 0 and index + 1 < len(source):
@@ -31,13 +31,13 @@ def clean_subtitle_text(text, presentation):
         if unicodedata.category(char).startswith("P"):
             continue
         cleaned.append(char)
-    return re.sub(r"\\s+", " ", "".join(cleaned)).strip()
+    return re.sub(r"\s+", " ", "".join(cleaned)).strip()
 
 
 def split_ass_subtitle(text, max_width, media_engine, font_size=54):
     """依字型實際寬度切成單行片段；每個片段獨立計時。"""
     font = ImageFont.truetype(media_engine.get_system_font_path(), font_size)
-    tokens = re.findall(r"\\d+(?:\\.\\d+)?%?|[A-Za-z]+(?:[A-Za-z0-9._-]*[A-Za-z0-9])?|.", text)
+    tokens = re.findall(r"\d+(?:\.\d+)?%?|[A-Za-z]+(?:[A-Za-z0-9._-]*[A-Za-z0-9])?|.", text)
     chunks = []
     current = ""
     for token in tokens:
@@ -56,16 +56,16 @@ def split_ass_subtitle(text, max_width, media_engine, font_size=54):
 def build_ass(events, out_path, *, main_width, main_height, media_engine, presentation):
     """逐行字幕：同一時間只顯示一行，依口播時長分配每行顯示時間。"""
     header = (
-        "[Script Info]\\nScriptType: v4.00+\\n"
-        f"PlayResX: {main_width}\\nPlayResY: {main_height}\\nWrapStyle: 2\\nScaledBorderAndShadow: yes\\n\\n"
-        "[V4+ Styles]\\n"
+        "[Script Info]\nScriptType: v4.00+\n"
+        f"PlayResX: {main_width}\nPlayResY: {main_height}\nWrapStyle: 2\nScaledBorderAndShadow: yes\n\n"
+        "[V4+ Styles]\n"
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, "
         "BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, "
-        "BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\\n"
+        "BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
         "Style: Main,Noto Sans CJK TC,54,&H00FFFFFF,&H00FFFFFF,&H00202838,&H64000000,"
-        "-1,0,0,0,100,100,0,0,1,3,1,2,300,300,72,1\\n\\n"
-        "[Events]\\n"
-        "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\\n"
+        "-1,0,0,0,100,100,0,0,1,3,1,2,300,300,72,1\n\n"
+        "[Events]\n"
+        "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
     )
     font = ImageFont.truetype(media_engine.get_system_font_path(), 54)
     lines = []
@@ -95,6 +95,6 @@ def build_ass(events, out_path, *, main_width, main_height, media_engine, presen
     if not lines:
         lines.append("Dialogue: 0,0:00:00.00,0:00:01.00,Main,,0,0,0,,")
     with open(out_path, "w", encoding="utf-8") as handle:
-        handle.write(header + "\\n".join(lines) + "\\n")
+        handle.write(header + "\n".join(lines) + "\n")
     print(f"[Minimal] 逐行字幕完成：{len(lines)} 行；每個時間區間僅一行，已移除標點。")
     return out_path
