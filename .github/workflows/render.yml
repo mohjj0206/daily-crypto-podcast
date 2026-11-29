@@ -28,6 +28,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+
+      - name: Prepare persistent B-roll history
+        run: |
+          mkdir -p assets
+          touch assets/broll_history.json
+
+      - name: Restore cross-episode B-roll history
+        uses: actions/cache@v4
+        with:
+          path: assets/broll_history.json
+          key: broll-history-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            broll-history-v1-${{ runner.os }}-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
