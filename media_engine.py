@@ -236,25 +236,34 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config):
     )
 
 
+from media.short_renderer import render_short_video as _render_short_video_impl
+
+
 def render_short_video(sdata, mdata, config):
     return _render_short_video_impl(
         sdata, mdata, config,
-        script_writer=script_writer,
-        presentation=presentation,
-        broll_engine=broll_engine,
-        synth_audio_segment=synth_audio_segment,
-        split_short_subtitle_text=split_short_subtitle_text,
-        short_subtitle_visual_width=short_subtitle_visual_width,
-        highlight_key_numbers=highlight_key_numbers,
-        fmt_ass_t=fmt_ass_t,
-        keyword_pattern=kw_pat,
-        short_video_width=SHORT_VIDEO_WIDTH,
-        short_video_height=SHORT_VIDEO_HEIGHT,
-        short_design_width=SHORT_DESIGN_WIDTH,
-        short_design_height=SHORT_DESIGN_HEIGHT,
-        short_output_scale=SHORT_OUTPUT_SCALE,
-        video_fps=VIDEO_FPS,
-        video_crf=VIDEO_CRF,
+        dependencies={
+            "Image": Image,
+            "OpenCC": OpenCC,
+            "ThreadPoolExecutor": ThreadPoolExecutor,
+            "sync_playwright": sync_playwright,
+            "SHORT_VIDEO_WIDTH": SHORT_VIDEO_WIDTH,
+            "SHORT_VIDEO_HEIGHT": SHORT_VIDEO_HEIGHT,
+            "SHORT_DESIGN_WIDTH": SHORT_DESIGN_WIDTH,
+            "SHORT_DESIGN_HEIGHT": SHORT_DESIGN_HEIGHT,
+            "SHORT_OUTPUT_SCALE": SHORT_OUTPUT_SCALE,
+            "VIDEO_FPS": VIDEO_FPS,
+            "VIDEO_CRF": VIDEO_CRF,
+            "broll_engine": broll_engine,
+            "fmt_ass_t": fmt_ass_t,
+            "highlight_key_numbers": highlight_key_numbers,
+            "keyword_pattern": kw_pat,
+            "presentation": presentation,
+            "script_writer": script_writer,
+            "short_subtitle_visual_width": short_subtitle_visual_width,
+            "split_short_subtitle_text": split_short_subtitle_text,
+            "synth_audio_segment": synth_audio_segment,
+        },
     )
 
 
