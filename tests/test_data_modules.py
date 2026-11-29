@@ -28,6 +28,7 @@ from data.news import (
     is_core_crypto_news,
     is_pure_ai_news,
     published_datetime,
+    rss_content_length,
 )
 from data.onchain import (
     format_oversold_report,
@@ -45,6 +46,13 @@ class NewsModuleTests(unittest.TestCase):
         article = " ".join(["Bitcoin network activity and institutional demand details."] * 8)
         entry = {"content": [{"type": "html", "value": "<p>" + article + "</p>"}]}
         self.assertGreaterEqual(len(_rss_embedded_full_text(entry)), 150)
+
+    def test_rss_content_length_uses_real_summary_or_full_text(self):
+        self.assertGreaterEqual(
+            rss_content_length({"summary": "Bitcoin on-chain demand and institutional activity changed materially today."}),
+            60,
+        )
+        self.assertEqual(rss_content_length({"title": "Bitcoin update"}), 0)
 
     def test_published_datetime_accepts_atom_updated_timestamp(self):
         now = datetime.now(timezone.utc)
@@ -75,31 +83,49 @@ class NewsModuleTests(unittest.TestCase):
 
     @patch("data.news._load_rss_source_configs")
     @patch("data.news._fetch_one_rss_source")
-    def test_main_news_collection_uses_all_sources_and_deduplicates(self, fetch_one, load_sources):
+    def test_main_news_collection_requires_fresh_stories_from_three_publishers(self, fetch_one, load_sources):
         now = datetime.now(timezone.utc)
         published = time.gmtime((now - timedelta(hours=1)).timestamp())
-        entry_a = {
-            "title": "Bitcoin ETF institutional inflows increase",
-            "summary": "Bitcoin market demand grows.",
-            "link": "https://example.com/story?utm_source=feed",
-            "published_parsed": published,
-        }
-        entry_b = dict(entry_a, link="https://example.com/story")
         sources = [
-            {"id": "source-a", "name": "Source A", "url": "https://a.example/rss"},
-            {"id": "source-b", "name": "Source B", "url": "https://b.example/rss"},
+            {"id": f"source-{number}", "name": f"Source {number}", "url": f"https://{number}.example/rss"}
+            for number in range(3)
         ]
         load_sources.return_value = sources
+        batches = []
+        for source_number in range(3):
+            batches.append([
+                {
+                    "title": f"Bitcoin ETF institutional inflows update {source_number}-{item_number}",
+                    "summary": "Bitcoin market demand and institutional flows show a measurable change.",
+                    "link": f"https://{source_number}.example/story-{item_number}",
+                    "published_parsed": published,
+                }
+                for item_number in range(2)
+            ])
         fetch_one.side_effect = [
-            (sources[0], [entry_a], None),
-            (sources[1], [entry_b], None),
+            (sources[index], batches[index], None) for index in range(3)
         ]
 
         result = fetch_rss_news(ZoneInfo("Asia/Taipei"))
 
-        self.assertEqual(len(result), 1)
-        self.assertEqual(result[0][1]["source_name"], "Source A")
-        self.assertEqual(fetch_one.call_count, 2)
+        self.assertEqual(len(result), 6)
+        self.assertEqual(len({item[1]["source_name"] for item in result}), 3)
+        self.assertEqual(fetch_one.call_count, 3)
+
+    @patch("data.news._load_rss_source_configs")
+    @patch("data.news._fetch_one_rss_source")
+    def test_main_news_collection_fails_closed_when_no_rss_content(self, fetch_one, load_sources):
+        sources = [
+            {"id": "dead-a", "name": "Dead A", "url": "https://a.example/rss"},
+            {"id": "dead-b", "name": "Dead B", "url": "https://b.example/rss"},
+        ]
+        load_sources.return_value = sources
+        fetch_one.side_effect = [
+            (sources[0], [], "HTTP 403"),
+            (sources[1], [], "timeout"),
+        ]
+        with self.assertRaisesRegex(RuntimeError, "停止製片與上傳"):
+            fetch_rss_news(ZoneInfo("Asia/Taipei"))
 
     def test_crypto_news_is_recognized(self):
         entry = {
