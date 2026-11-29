@@ -87,6 +87,27 @@ def _write_concat_list(list_path, media_paths):
             handle.write(f"file '{media_path}'\n")
 
 
+def _probe_media_duration(media_path):
+    """Use the downloaded file's real duration; API metadata can be stale or rounded."""
+    try:
+        result = subprocess.run(
+            [
+                "ffprobe", "-v", "error", "-show_entries", "format=duration",
+                "-of", "default=noprint_wrappers=1:nokey=1", media_path,
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+        duration = float((result.stdout or "").strip())
+        if duration <= 0 or duration != duration or duration == float("inf"):
+            return None
+        return duration
+    except (OSError, subprocess.SubprocessError, TypeError, ValueError):
+        return None
+
+
 def _cache_dir(cache_dir):
     os.makedirs(cache_dir, exist_ok=True)
     return cache_dir
@@ -402,11 +423,6 @@ def fetch_pixabay_broll_reel(
         video_id = hit.get("id")
         if video_id is None or video_id in _episode_used_ids:
             continue
-        try:
-            if float(hit.get("duration") or clip_seconds) < 3.0:
-                continue
-        except (TypeError, ValueError):
-            pass
         video_url = _pick_video_url(hit)
         if not video_url:
             continue
@@ -434,10 +450,11 @@ def fetch_pixabay_broll_reel(
             remaining = target_duration - elapsed
             if remaining <= 0:
                 break
-            try:
-                source_duration = float(hit.get("duration") or clip_seconds)
-            except (TypeError, ValueError):
-                source_duration = clip_seconds
+            # Pixabay API 的 duration 可能是舊資料或四捨五入值；以下載檔案實測長度為準。
+            source_duration = _probe_media_duration(source_path)
+            if source_duration is None:
+                print(f"[Pixabay B-Roll] 無法確認素材實際長度，略過：{os.path.basename(source_path)}")
+                continue
             segment_duration = min(clip_seconds, remaining, source_duration)
             # 只採用至少 3 秒的完整片段；尾端不足 3 秒改由原生動態背景補齊。
             if segment_duration < 3.0:
