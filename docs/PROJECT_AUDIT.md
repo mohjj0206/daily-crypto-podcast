@@ -555,3 +555,11 @@
 - `.github/workflows/validate.yml` 加入 YouTube uploader import smoke test，並補上 pull_request 的 `**/*.py` 路徑監看，避免未來新增子目錄 Python 模組時漏觸發驗證。
 - 測試不建立正式上傳、不呼叫 YouTube API、不寫入上傳失敗旗標；仍須等待 GitHub Actions 實際執行結果。
 - 重新比較 main 與整理分支時，發現兩個研究稿備份路徑在整理分支差異中標示為 removed；嘗試從 main 讀取這兩個路徑均回傳 404。尚未取得可安全還原的來源，因此不建立空白替代檔，也不宣稱已恢復。後續需查 Git 歷史／備份來源後再處理。
+
+## 44. 金融數據格式共用化（2026-11-29）
+
+- 新增 `scripts/formatting.py`，集中處理美元四捨五入、分級幣價精度、BTC／ETH／SOL／ZEC 整數報價、XRP／ADA 四位小數、MVRV、百分比、比值及大型數字縮寫。
+- `presentation.py` 改為匯入共用函式，保留原有函式名稱與呼叫介面，避免每日主片、Mini Story、單幣專題等既有呼叫端因模組拆分而失效。
+- 新增 `tests/test_presentation_formatting.py`，覆蓋四捨五入、幣種精度、負數、compact 單位、未知格式錯誤及舊介面相容性。
+- 驗證 Workflow 加入新模組 py_compile 與 import smoke；是否通過仍以 GitHub Actions 實際結果為準。
+- 本次未修改研究稿、帳本、歷史資料、素材或 YouTube 上傳設定；未執行正式製片及上傳。
