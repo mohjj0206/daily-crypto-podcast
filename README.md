@@ -40,7 +40,7 @@ python -m py_compile build_and_upload.py build_minimal_story.py build_special_to
 python -m unittest discover -s tests -v
 ```
 
-需要瀏覽器錄製時，依環境安裝 Playwright Chromium；需要輸出影片時，需另備 FFmpeg 與 CJK 字型。
+需要瀏覽器錄製時，依環境安裝 Playwright Chromium；需要輸出影片時，需另備 FFmpeg 與 CJK 字型。渲染期間產生的頭像合成 PNG 與本機測試快取已列入 `.gitignore`，不應當作來源素材提交。
 
 ## 重要資料保護
 
