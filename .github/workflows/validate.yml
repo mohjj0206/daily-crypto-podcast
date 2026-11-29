@@ -8,7 +8,11 @@ on:
       - "*.py"
       - "**/*.py"
       - "media/**"
+      - "data/**"
+      - "scripts/**"
       - "tests/**"
+      - "requirements*.txt"
+      - "docs/**"
       - ".github/workflows/validate.yml"
   pull_request:
     paths:
