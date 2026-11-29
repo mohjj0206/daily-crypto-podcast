@@ -1,24 +1,12 @@
-import html
-import os
-import re
-import json
-import time
-import calendar
-import math
-import statistics
-import urllib.error
-import urllib.request
-from datetime import datetime, timezone, timedelta
-from zoneinfo import ZoneInfo
-from urllib.parse import quote
-import feedparser
+"""Backward-compatible facade for market data, DCA, and research metrics.
+
+New code should import from the focused modules under data/. Existing pipeline
+entry points can continue importing from market_data during migration.
+"""
 
 import presentation
 
-
-# News collection and filtering are implemented in the data package.
 from data.custom_sources import fetch_custom_sources
-
 from data.dca import (
     dca_usd_view,
     latest_close_on_or_before,
@@ -26,52 +14,6 @@ from data.dca import (
     scheduled_dca_dates,
     update_dca_portfolio as _update_dca_portfolio_impl,
 )
-
-from data.prices import (
-    parse_source_datetime,
-    normalize_fng_response,
-    fetch_fear_and_greed,
-    validate_market_series,
-    fetch_yahoo_market_series,
-    fetch_market_series,
-    validate_market_quote,
-    fetch_yahoo_quote,
-    fetch_coingecko_quotes,
-    fetch_market_quote,
-    validate_daily_history,
-    fetch_yahoo_daily_history,
-    fetch_daily_history,
-    fetch_yahoo_daily_closes,
-    _positive_price,
-    _yahoo_nearest_btc_close,
-    _binance_btc_daily_close,
-    _coingecko_btc_history_close,
-    fetch_historical_btc_close,
-)
-
-from data.mvrv import (
-    fetch_btc_mvrv,
-    fetch_mvrv,
-)
-
-from data.onchain import (
-    fetch_okx_ratio,
-    fetch_bybit_account_ratio,
-    fetch_trader_position_metrics,
-    fetch_okx_spot_volume_metrics,
-    fetch_blockchain_chart_metrics,
-    fetch_onchain_activity_metrics,
-    describe_long_short_ratio,
-    format_trader_position_report,
-    format_spot_volume_report,
-    format_onchain_activity_report,
-    format_chip_sentiment_report,
-    fetch_stablecoin_market_cap_changes,
-    format_market_structure_report,
-    format_stablecoin_market_cap_report,
-    format_oversold_report,
-)
-
 from data.indicators import (
     calc_rsi,
     calc_sma,
@@ -80,7 +22,7 @@ from data.indicators import (
     calculate_sma_series,
     find_rsi_oversold_events,
 )
-
+from data.mvrv import fetch_btc_mvrv, fetch_mvrv
 from data.news import (
     COINGECKO_IDS,
     YAHOO_SYMBOLS,
@@ -93,48 +35,44 @@ from data.news import (
     is_pure_ai_news,
     published_datetime,
 )
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+from data.onchain import (
+    describe_long_short_ratio,
+    fetch_blockchain_chart_metrics,
+    fetch_bybit_account_ratio,
+    fetch_okx_ratio,
+    fetch_okx_spot_volume_metrics,
+    fetch_onchain_activity_metrics,
+    fetch_stablecoin_market_cap_changes,
+    fetch_trader_position_metrics,
+    format_chip_sentiment_report,
+    format_market_structure_report,
+    format_onchain_activity_report,
+    format_oversold_report,
+    format_spot_volume_report,
+    format_stablecoin_market_cap_report,
+    format_trader_position_report,
+)
+from data.prices import (
+    _binance_btc_daily_close,
+    _coingecko_btc_history_close,
+    _positive_price,
+    _yahoo_nearest_btc_close,
+    fetch_coingecko_quotes,
+    fetch_daily_history,
+    fetch_fear_and_greed,
+    fetch_historical_btc_close,
+    fetch_market_quote,
+    fetch_market_series,
+    fetch_yahoo_daily_closes,
+    fetch_yahoo_daily_history,
+    fetch_yahoo_market_series,
+    fetch_yahoo_quote,
+    normalize_fng_response,
+    parse_source_datetime,
+    validate_daily_history,
+    validate_market_quote,
+    validate_market_series,
+)
 
 
 def update_dca_portfolio(current_btc_usd, now_tw):
@@ -207,10 +145,6 @@ def fetch_dca_data(current_btc_usd, now_tw):
         "highest_record": highest_record,
         "usd_view": usd_view,
     }
-
-
-
-
 
 
 def fetch_all_market_data(now_tw, is_test):
