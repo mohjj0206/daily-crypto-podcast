@@ -486,6 +486,7 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
             })
             library_record = _save_short_library_clip(local, hit, orient, query)
             if library_record:
+                media_asset_library.mark_asset_used(library_record)
                 _episode_manifest[-1]["library_asset_key"] = library_record.get("asset_key", "")
             _record_history(_episode_manifest[-1:])
             print(
@@ -661,6 +662,8 @@ def fetch_pixabay_broll_reel(
                         auto_reuse=True,
                     )
                     library_key = (library_record or {}).get("asset_key", "")
+                    if library_record:
+                        media_asset_library.mark_asset_used(library_record)
                 else:
                     library_key = str(hit.get("library_asset_key") or "")
                 segment_manifest.append({
