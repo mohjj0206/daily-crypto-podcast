@@ -156,6 +156,27 @@ def fetch_all_market_data(now_tw, is_test):
     entries = fetch_rss_news(tw_tz)
     entries = enrich_top_news_with_full_text(entries, max_articles=4)
 
+    # 研究 RSS 也是本節目深度來源；七日內完全沒有可用研究內容時，不以空泛行情分析替代。
+    custom_references = fetch_custom_sources(tw_tz)
+    research_rss_items = [
+        item for item in custom_references
+        if isinstance(item, dict) and item.get("source_type") == "rss"
+    ]
+    research_publishers = {
+        str(item.get("source_name") or "")
+        for item in research_rss_items
+        if item.get("source_name")
+    }
+    if not research_rss_items:
+        raise RuntimeError(
+            "RSS 研究資料品質門檻未通過：7 日內沒有任何啟用研究 RSS 提供可用內容；"
+            "已停止製片與上傳，不以一般行情資料冒充深度研究。"
+        )
+    print(
+        f"[RSS Research Gate] PASSED: {len(research_rss_items)} current research references "
+        f"from {len(research_publishers)} research publishers (7-day window)."
+    )
+
     # 2. 恐慌貪婪指數
     today_fng, yest_fng = fetch_fear_and_greed()
     fng_num = int(today_fng["value"]) if today_fng else None
@@ -241,7 +262,6 @@ def fetch_all_market_data(now_tw, is_test):
     else:
         mvrv = {}
     dca_snapshot = load_dca_usd_snapshot(spot_prices["BTC"])
-    custom_references = fetch_custom_sources(tw_tz)
 
     coins_lines = []
     for name, (cl, pct, rsi) in cdata.items():
