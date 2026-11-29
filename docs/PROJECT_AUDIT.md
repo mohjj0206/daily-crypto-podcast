@@ -1,7 +1,7 @@
 # 專案結構盤點與整理執行紀錄
 
 盤點日期：2026-11-29
-最新執行進度：已完成空殼／重複備份清理，並將 media_engine.py 從 4,007 行縮減至 369 行，拆出 19 個專責媒體模組；新增模組 import／純函式 unittest 與 CI py_compile 清單。最新整理分支 head 尚無對應 Actions check-run，故不宣稱最新版本測試通過。
+最新執行進度：已完成空殼／重複備份清理，並將 media_engine.py 從 4,007 行縮減至 363 行，拆出 19 個專責媒體模組；新增模組 import／純函式 unittest 與 CI py_compile 清單。最新整理分支 head 尚無對應 Actions check-run，故不宣稱最新版本測試通過。
 盤點分支起點：main @ 85843142d85688117406f06ab9df025651bba6aa；後續已同步 main 的安全修正
 本文件目的：記錄可追溯的檔案用途、依賴關係、風險與分階段重整方案。
 
@@ -51,7 +51,7 @@
 
 | 檔案 | 行數 | 建議拆分 |
 |---|---:|---|
-| `media_engine.py` | 369（19 個媒體模組抽離後） | compatibility wrappers、教學流程協調與少量共用 helper |
+| `media_engine.py` | 363（19 個媒體模組抽離後，另移除 6 個未使用 imports） | compatibility wrappers、教學流程協調與少量共用 helper |
 | `build_minimal_story.py` | 2,160 | story_source、story_script、story_visuals、story_render、story_publish |
 | `market_data.py` | 2,273 | news、quotes、technical、onchain、mvrv、dca |
 | `build_special_topic.py` | 1,775 | legacy_coin_topic 與 evergreen_tutorial pipeline |
@@ -95,7 +95,7 @@
 
 ## 6. 發現的結構與維護風險
 
-1. `media_engine.py` 已從 4,007 行降至 369 行；目前主要保留舊介面包裝，下一步應檢查各新模組間是否仍有重複責任，而非繼續為了行數切檔。
+1. `media_engine.py` 已從 4,007 行降至 363 行；目前主要保留舊介面包裝，下一步應檢查各新模組間是否仍有重複責任，而非繼續為了行數切檔。
 2. `build_minimal_story.py` 同時處理素材讀取、腳本生成、簡報 HTML、音訊、字幕、FFmpeg、縮圖、Metadata 與上傳。
 3. `market_data.py` 混合 RSS、報價、技術指標、鏈上、衍生品、MVRV 與 DCA。
 4. `script_writer.py` 混合每日晨報與教學腳本流程。
@@ -225,7 +225,7 @@
 - `media/thumbnails.py` 同時承接教學縮圖 helper，避免再建立只放一個小函式的檔案。
 - `media_engine.py` 保留既有 helper 名稱作相容入口；新模組均透過參數注入相依函式與設定。
 - 新增 import smoke test，CI 納入語法檢查；尚未實際執行教學短片、FFmpeg、Playwright 或頭像合成。
-- `media_engine.py` 從 677 行降至 369 行。
+- `media_engine.py` 從 677 行降至 363 行。
 
 ## 22. 建議執行階段
 
