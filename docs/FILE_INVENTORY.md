@@ -38,7 +38,7 @@
 | `build_minimal_story.py` | KEEP/REFACTOR | Mini Story 入口；2,160 行，優先拆分內容、音訊、字幕、渲染與發布。 |
 | `build_special_topic.py` | KEEP/REFACTOR | 目前預設常青教學，另保留 MODE=coin_special 舊路徑；拆成兩個獨立 pipeline。 |
 | `market_data.py` | KEEP/REFACTOR | 2,273 行；拆分新聞、行情、技術指標、鏈上、衍生品、MVRV、DCA。 |
-| `media_engine.py` | KEEP/REFACTOR | 3,034 行；音訊、時間軸、字幕、TTS、縮圖、頭像、片尾、教學卡片、錄製器、主題圖示已抽至 `media/audio.py`、`media/timeline.py`、`media/subtitles.py`、`media/tts.py`、`media/thumbnails.py`、`media/avatars.py`、`media/branding.py`、`media/tutorial_cards.py`、`media/tutorial_render.py`、`media/topic_art.py`，其餘仍需拆分主片、Shorts 與大型投影片 renderer。 |
+| `media_engine.py` | KEEP/REFACTOR | 3,032 行；音訊、時間軸、字幕、TTS、縮圖、頭像、片尾、教學卡片、錄製器、主題圖示已抽至 `media/audio.py`、`media/timeline.py`、`media/subtitles.py`、`media/tts.py`、`media/thumbnails.py`、`media/avatars.py`、`media/branding.py`、`media/tutorial_cards.py`、`media/tutorial_render.py`、`media/topic_art.py`，其餘仍需拆分主片、Shorts 與大型投影片 renderer。 |
 | `script_writer.py` | KEEP/REFACTOR | 1,731 行；拆分每日稿、教學稿、Metadata、驗證與文字處理。 |
 | `presentation.py` | KEEP/REFACTOR | 共用版型、文字格式、旁白對應與 B-roll 查詢；先保留穩定介面。 |
 | `broll_engine.py` | KEEP | Pixabay 查詢、語意篩選、下載、快取與素材清單。 |
@@ -51,7 +51,7 @@
 
 | 路徑 | 分類 | 用途與判斷 |
 |---|---|---|
-| `tests/test_media_modules.py` | KEEP | 使用 unittest 驗證音訊 sample、對話錨點、投影片時長、reveal 時間、Shorts 斷句與字幕標記。 |
+| `tests/test_media_modules.py` | KEEP | 使用 unittest 驗證音訊 sample、對話錨點、投影片時長、reveal 時間、Shorts 斷句、字幕標記、HTML escaping 與新模組 import。 |
 
 ## GitHub Actions
 
@@ -86,6 +86,7 @@
 | `media/branding.py` | KEEP | 片尾靜態畫面繪製與片尾影片輸出。 |
 | `media/tutorial_cards.py` | KEEP | 教學卡片 HTML、版型內容與 B-roll 背景嵌入。 |
 | `media/tutorial_render.py` | KEEP | Playwright 教學卡片錄影、B-roll 播放等待與 FFmpeg 輸出。 |
+| `media/topic_art.py` | KEEP | Gemini 圖像生成、CoinGecko 圖示 fallback 與本地幣種徽章。 |
 | `media/topic_art.py` | KEEP | Gemini 圖像生成、CoinGecko 圖示 fallback 與本地幣種徽章。 |
 
 ## assets/
