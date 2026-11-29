@@ -61,7 +61,7 @@ FONTS = (
 
 def clean_txt(value):
     text = html.unescape(re.sub(r"<[^>]+>", " ", str(value or "")))
-    return _clean_shared_text(text)
+    return re.sub(r"\\s+", " ", _clean_shared_text(text)).strip()
 
 
 def fetch_bytes(url, timeout=20):
