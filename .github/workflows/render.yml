@@ -65,13 +65,14 @@ jobs:
             expected="$(cat .asset-library-cache/library.tar.gz.enc.hmac)"
             actual="$(openssl dgst -sha256 -hmac "$ASSET_LIBRARY_KEY" .asset-library-cache/library.tar.gz.enc | awk '{print $NF}')"
             if [ "$expected" != "$actual" ]; then
-              echo "::error::素材庫完整性驗證失敗，拒絕解密不可信快取。"
-              exit 1
+              echo "::warning::素材庫完整性驗證失敗或加密金鑰已變更；捨棄舊快取並從空素材庫繼續。"
+              rm -f .asset-library-cache/library.tar.gz.enc .asset-library-cache/library.tar.gz.enc.hmac
+            else
+              openssl enc -d -aes-256-cbc -pbkdf2 -in .asset-library-cache/library.tar.gz.enc -out .asset-library-cache/library.tar.gz -pass env:ASSET_LIBRARY_KEY
+              tar -xzf .asset-library-cache/library.tar.gz -C .
+              rm -f .asset-library-cache/library.tar.gz
+              echo "已驗證並還原加密素材庫。"
             fi
-            openssl enc -d -aes-256-cbc -pbkdf2 -in .asset-library-cache/library.tar.gz.enc -out .asset-library-cache/library.tar.gz -pass env:ASSET_LIBRARY_KEY
-            tar -xzf .asset-library-cache/library.tar.gz -C .
-            rm -f .asset-library-cache/library.tar.gz
-            echo "已驗證並還原加密素材庫。"
           else
             echo "尚無既有素材庫，將從空資料庫開始累積。"
           fi
