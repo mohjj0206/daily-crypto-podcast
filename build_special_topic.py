@@ -15,6 +15,11 @@ from io import BytesIO
 import feedparser
 from data.news import fetch_bytes as _fetch_bytes, fetch_json as _fetch_json
 from scripts.ai_provider import PRODUCTION_MODELS as GEMINI_MODELS, call_gemini as _call_gemini
+from scripts.evergreen import (
+    load_json as _load_evergreen_json,
+    select_evergreen_lesson as _select_evergreen_lesson_impl,
+    mark_evergreen_complete as _mark_evergreen_complete_impl,
+)
 from scripts.text import clean_txt as _clean_shared_text
 from data.special_topic import (
     SUPPORTED_COINS,
@@ -1446,71 +1451,18 @@ def run_coin_special():
 
 
 def _load_json(path, fallback):
-    try:
-        with open(path, encoding="utf-8") as handle:
-            return json.load(handle)
-    except (OSError, ValueError, json.JSONDecodeError):
-        return fallback
+    """相容入口：共用 JSON fallback 讀取。"""
+    return _load_evergreen_json(path, fallback)
 
 
 def select_evergreen_lesson():
-    curriculum = _load_json(
-        os.path.join("knowledge_base", "evergreen_curriculum.json"),
-        {"lessons": []},
-    )
-    lessons = curriculum.get("lessons") or []
-    custom = os.environ.get("CUSTOM_TOPIC", "").strip()
-    if custom:
-        return {
-            "ep_id": "CUSTOM",
-            "series": "加更",
-            "title": custom,
-            "core_concepts": [custom, "用結構解釋，不用單日新聞"],
-            "common_misconceptions": ["把一次敘事當成必然結果", "把示意圖當成即時普查"],
-            "chart_type": "concept_bars",
-            "status": "pending",
-        }
-    target = os.environ.get("TARGET_EP_ID", "").strip().upper()
-    if target:
-        for lesson in lessons:
-            if str(lesson.get("ep_id", "")).upper() == target:
-                return lesson
-        raise RuntimeError(f"課表找不到 {target}")
-    progress = _load_json("evergreen_progress.json", {"completed": []})
-    done = {item.get("ep_id") for item in progress.get("completed") or []}
-    for lesson in lessons:
-        if lesson.get("ep_id") not in done and lesson.get("status") != "done":
-            return lesson
-    if lessons:
-        print("課表都已完成，改從 EP01 再講一輪。")
-        return lessons[0]
-    raise RuntimeError("evergreen_curriculum.json 沒有課程")
+    """相容入口：依課表與進度選擇下一堂教學。"""
+    return _select_evergreen_lesson_impl()
 
 
 def mark_evergreen_complete(lesson):
-    ep_id = lesson.get("ep_id")
-    if not ep_id or ep_id == "CUSTOM":
-        return
-    today = datetime.now(timezone(timedelta(hours=8))).date().isoformat()
-    progress = _load_json("evergreen_progress.json", {"completed": []})
-    completed = [item for item in progress.get("completed") or [] if item.get("ep_id") != ep_id]
-    completed.append({"ep_id": ep_id, "date": today, "title": lesson.get("title")})
-    remaining = []
-    curriculum_path = os.path.join("knowledge_base", "evergreen_curriculum.json")
-    curriculum = _load_json(curriculum_path, {"lessons": []})
-    for item in curriculum.get("lessons") or []:
-        if item.get("ep_id") == ep_id:
-            item["status"] = "done"
-        elif item.get("status") != "done":
-            remaining.append(item.get("ep_id"))
-    progress["completed"] = completed
-    progress["next_ep_id"] = remaining[0] if remaining else None
-    progress["updated_at"] = today
-    for path, payload in (("evergreen_progress.json", progress), (curriculum_path, curriculum)):
-        with open(path, "w", encoding="utf-8") as handle:
-            json.dump(payload, handle, ensure_ascii=False, indent=2)
-            handle.write("\n")
-    print(f"已更新教學進度：{ep_id}，下一堂 {progress['next_ep_id']}")
+    """相容入口：只在教學上傳成功後回寫課程進度。"""
+    return _mark_evergreen_complete_impl(lesson)
 
 
 def _write_tutorial_publish_bundle(rendered, tutorial, main_video_id):
