@@ -181,20 +181,6 @@ def create_outro_video(outro_duration):
 from media.avatars import create_speaker_avatars
 
 
-def create_outro_video(outro_duration):
-    subprocess.run(
-        [
-            "ffmpeg", "-y", "-loop", "1", "-framerate", str(VIDEO_FPS),
-            "-i", "outro_frame.png", "-t", f"{outro_duration:g}",
-            "-vf", f"scale={MAIN_VIDEO_WIDTH}:{MAIN_VIDEO_HEIGHT}:flags=lanczos,fps={VIDEO_FPS},fade=t=in:st=0:d=1,fade=t=out:st=10:d=2,format=yuv420p",
-            "-an", "-r", str(VIDEO_FPS), "-c:v", "libx264",
-            "-tune", "stillimage", "-preset", "medium", "-crf", VIDEO_CRF,
-            "-pix_fmt", "yuv420p", "outro.mp4",
-        ],
-        check=True,
-    )
-
-
 from media.thumbnails import (
     split_thumb_title,
     _cjk_chars,
