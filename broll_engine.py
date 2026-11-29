@@ -229,6 +229,21 @@ def _hit_matches_query(hit, query):
         "mining": ("mining", "miner", "bitcoin"),
         "blockchain": ("blockchain", "crypto", "bitcoin"),
     }
+    # 「熊市」必須同時帶有金融／市場語境，避免 Pixabay 把 bear 解讀成野生動物。
+    if "bear" in tokens:
+        bearish = any(term in haystack for term in aliases["bear"])
+        finance_context = any(
+            term in haystack
+            for term in ("market", "stock", "finance", "crypto", "bitcoin", "trading", "chart", "economy")
+        )
+        return bearish and finance_context
+    # BTC／ETH／SOL 題材必須在素材標籤中出現對應資產或區塊鏈語境。
+    if "bitcoin" in tokens:
+        return any(term in haystack for term in aliases["bitcoin"] + aliases["cryptocurrency"])
+    if "ethereum" in tokens:
+        return any(term in haystack for term in aliases["ethereum"])
+    if "solana" in tokens:
+        return any(term in haystack for term in aliases["solana"])
     return any(
         any(alias in haystack for alias in aliases.get(token, (token,)))
         for token in anchors
