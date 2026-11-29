@@ -185,3 +185,18 @@
 - `backups/chatgpt/CHATGPT.TXT.46197924921.1.bak`（與保留副本完全相同）。
 
 未移動或刪除任何研究原稿、程式入口、Workflow、JSON 狀態資料、頭像、動畫、音樂、音效或其他備份。
+
+
+## 新增模組（2026-11-29 整理分支）
+
+| 路徑 | 分類 | 用途 |
+|---|---|---|
+| `data/__init__.py` | SOURCE | 市場資料模組套件入口。 |
+| `data/news.py` | SOURCE | RSS 新聞擷取、時效篩選、新聞分類與全文擷取。 |
+| `data/indicators.py` | SOURCE | SMA、RSI、技術指標序列與市場結構分析。 |
+| `scripts/__init__.py` | SOURCE | 腳本支援模組套件入口。 |
+| `scripts/text.py` | SOURCE | 旁白、新聞摘要、投影片標題與術語文字清理。 |
+| `tests/test_data_modules.py` | TEST | 新聞與技術指標模組回歸測試。 |
+| `tests/test_script_text.py` | TEST | 腳本文字清理與正規化回歸測試。 |
+
+`market_data.py` 與 `script_writer.py` 均保留原有公開函式名稱的相容匯入；既有呼叫端不必在本階段全面改寫。
