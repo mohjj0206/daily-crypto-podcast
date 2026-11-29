@@ -1196,12 +1196,30 @@ def render_short_story(story, main_result):
         ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_name,
          "-c", "copy", "story_short_base.mp4"], check=True,
     )
+    short_subtitle_events = []
+    for start, end, spoken in main_result.get("subtitle_events", []):
+        if start >= short_total:
+            continue
+        clipped_end = min(float(end), short_total)
+        if clipped_end > float(start):
+            short_subtitle_events.append((float(start), clipped_end, spoken))
+    if not short_subtitle_events:
+        raise RuntimeError("[Minimal Shorts] 沒有可用的旁白字幕事件，停止輸出無字幕短影音。")
+    short_ass_path = build_ass(
+        short_subtitle_events, "story_short_subs.ass",
+        main_width=W, main_height=H, font_size=64,
+        max_width=W - 180, margin_v=250,
+    )
+    _ensure_nonempty_file(short_ass_path, "Shorts 字幕檔")
+    subtitle_filter = f"ass='{_escape_filter_path(short_ass_path)}'"
     subprocess.run(
         ["ffmpeg", "-y", "-i", "story_short_base.mp4", "-i", short_audio,
-         "-map", "0:v", "-map", "1:a", "-c:v", "copy",
-         "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
-         "story_short.mp4"], check=True,
+         "-map", "0:v", "-map", "1:a", "-vf", subtitle_filter,
+         "-c:v", "libx264", "-preset", "medium", "-crf", media_engine.VIDEO_CRF,
+         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
+         "-movflags", "+faststart", "-shortest", "story_short.mp4"], check=True,
     )
+    print(f"[Minimal Shorts] 已燒錄同步字幕：{len(short_subtitle_events)} 個語音區間。")
     verified_short_duration = verify_media_output(
         "story_short.mp4", expected_duration=short_total, tolerance=1.25
     )
