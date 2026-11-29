@@ -1402,6 +1402,56 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
   box-shadow: none !important;
 }}
 
+
+/* 取消舊式簡報大框與固定欄位；影片是主體，文字才是短暫浮層。 */
+.slide-stage .ticker,.slide-stage .metric-rail,.slide-stage .topline,
+.slide-stage .page-footer,.slide-stage .impact-tag,.slide-stage .spotlight-badge,
+.slide-stage .versus-badge,.slide-stage .step-pill,.slide-stage .insight-index,
+.slide-stage .chart-placeholder {{ display:none !important; }}
+.slide-stage .frame {{
+  left: 6% !important; right: 6% !important; top: 16% !important; bottom: auto !important;
+  width: 88% !important; height: auto !important; max-height: 72% !important;
+  min-height: 0 !important; padding: 0 !important; overflow: visible !important;
+  border: 0 !important; border-radius: 0 !important; background: transparent !important;
+  box-shadow: none !important; backdrop-filter: none !important;
+}}
+.slide-stage .frame.layout-impact_quote {{ border:0 !important; background:transparent !important; box-shadow:none !important; }}
+.slide-stage .frame h1 {{
+  display:inline-block; max-width:100%; margin:0 0 20px !important; padding:0 !important;
+  border:0 !important; background:transparent !important; box-shadow:none !important;
+  animation: spokenTitleLife 3.8s ease both !important;
+}}
+@keyframes spokenTitleLife {{
+  0% {{ opacity:0; transform:translateY(16px); }}
+  12%,72% {{ opacity:1; transform:translateY(0); }}
+  100% {{ opacity:0; transform:translateY(-10px); }}
+}}
+.slide-stage .content {{ display:flex !important; flex-direction:column !important;
+  gap:20px !important; min-height:0 !important; height:auto !important;
+  padding:0 !important; margin:0 !important; background:transparent !important; }}
+.slide-stage .impact-quote-box,.slide-stage .versus-panel,.slide-stage .spotlight-card,
+.slide-stage .spotlight-visual,.slide-stage .timeline-card,.slide-stage .panel {{
+  border:0 !important; border-radius:0 !important; padding:0 !important;
+  background:transparent !important; box-shadow:none !important; backdrop-filter:none !important;
+}}
+.slide-stage .impact-quote-box::before,.slide-stage .impact-quote-box::after,
+.slide-stage .impact-divider,.slide-stage .vs-emblem,.slide-stage .timeline-arrow {{ display:none !important; }}
+.slide-stage .reveal-node {{ border:0 !important; border-radius:0 !important;
+  background:transparent !important; box-shadow:none !important; padding:0 !important; }}
+.slide-stage .reveal-node.is-hidden,.slide-stage .reveal-node.is-dimmed {{
+  opacity:0 !important; visibility:hidden !important; box-shadow:none !important;
+}}
+.slide-stage .reveal-node.is-active {{
+  opacity:1 !important; visibility:visible !important; transform:none !important;
+  border:0 !important; background:transparent !important; box-shadow:none !important;
+  animation:none !important; color:#fff !important;
+}}
+.slide-stage .reveal-node.is-active .step-text,
+.slide-stage .reveal-node.is-active li,
+.slide-stage .reveal-node.is-active strong {{ color:#fff !important; }}
+.slide-stage .insight-dock,.slide-stage .disclaimer-line {{ display:none !important; }}
+.slide-stage .chart-row {{ margin:10px 0 !important; }}
+.slide-stage .chart-track {{ background:rgba(255,255,255,.14) !important; }}
 </style>
 </head>
 <body>
