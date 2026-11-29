@@ -2,7 +2,7 @@
 
 import json
 import os
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 
 
 TW_TZ = timezone(timedelta(hours=8))
