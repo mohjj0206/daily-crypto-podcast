@@ -550,9 +550,14 @@ def fetch_pixabay_broll_reel(
         cached_items = media_asset_library.find_assets(
             query, media_type="video", orientation=orient, limit=100,
         )
+        previously_used_library = {
+            str(value).split(":", 1)[-1]
+            for value in _episode_used_ids
+            if str(value).startswith("library:")
+        }
         for record in cached_items:
             key = str(record.get("asset_key") or "")
-            if key in selected_library_keys:
+            if key in selected_library_keys or key in previously_used_library:
                 continue
             relevance = _score_hit_relevance({"title": record.get("title"), "tags": record.get("tags")}, query)
             _audit_broll("library_candidate", query=query, asset_key=key, title=record.get("title", ""), tags=record.get("tags", ""), relevance=relevance)
