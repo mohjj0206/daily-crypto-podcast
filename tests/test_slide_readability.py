@@ -9,12 +9,12 @@ from media import main_renderer, slide_renderer
 class SlideReadabilityTests(unittest.TestCase):
     def test_overlay_title_uses_large_responsive_type(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
-        self.assertIn("font-size: clamp(42px, 4.2vw, 76px)", source)
+        self.assertIn("font-size: clamp(52px, 4.6vw, 84px)", source)
         self.assertIn("border-left: 9px solid #fbbf24", source)
 
     def test_spoken_content_uses_large_type_and_high_contrast(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
-        self.assertIn("font-size: clamp(30px, 2.65vw, 46px)", source)
+        self.assertIn("font-size: clamp(40px, 3vw, 56px)", source)
         self.assertIn("text-shadow: 0 3px 18px rgba(0,0,0,.98)", source)
 
     def test_active_content_has_colored_glass_card_treatment(self):
@@ -40,10 +40,23 @@ class SlideReadabilityTests(unittest.TestCase):
 
     def test_overflow_fallback_does_not_shrink_text_to_tiny_sizes(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
-        self.assertIn("titleSize > 42", source)
-        self.assertIn("const minBodySize = 28", source)
+        self.assertIn("titleSize > 52", source)
+        self.assertIn("const minBodySize = 38", source)
         self.assertIn("Math.max(minBodySize, bodySize - 2)", source)
+        self.assertIn("Math.max(52, titleSize - 2)", source)
 
+
+
+    def test_previous_spoken_overlay_is_removed_when_next_point_appears(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn('if (i === activeIndex) node.classList.add("is-active");', source)
+        self.assertIn('else node.classList.add("is-hidden");', source)
+        self.assertNotIn('if (i < activeIndex) node.classList.add("is-dimmed");', source)
+
+    def test_readability_floor_prevents_tiny_auto_shrink(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn("const minBodySize = 38", source)
+        self.assertIn("Math.max(52, titleSize - 2)", source)
 
     def test_slide_templates_do_not_force_fixed_editorial_labels(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)

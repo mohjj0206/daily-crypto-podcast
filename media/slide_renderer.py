@@ -961,7 +961,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
   background: linear-gradient(100deg, rgba(8, 15, 30, .88), rgba(8, 15, 30, .28) 82%, transparent) !important;
   box-shadow: 0 12px 34px rgba(0,0,0,.22) !important;
   color: #fff !important;
-  font-size: clamp(42px, 4.2vw, 76px) !important;
+  font-size: clamp(52px, 4.6vw, 84px) !important;
   font-weight: 900 !important;
   line-height: 1.14 !important;
   letter-spacing: .01em !important;
@@ -974,7 +974,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
 .slide-stage .versus-body,
 .slide-stage .spotlight-card li {{
   color: #fff !important;
-  font-size: clamp(30px, 2.65vw, 46px) !important;
+  font-size: clamp(40px, 3vw, 56px) !important;
   font-weight: 800 !important;
   line-height: 1.38 !important;
   letter-spacing: .015em !important;
@@ -1057,8 +1057,8 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
       if (attempt === 3) frame.classList.add("fit-tight");
       if (attempt === 6) frame.classList.add("fit-min");
       const titleSize = parseFloat(getComputedStyle(title).fontSize);
-      if (titleSize > 42) title.style.setProperty("font-size", `${{Math.max(42, titleSize - 2)}}px`, "important");
-      const minBodySize = 28;
+      if (titleSize > 52) title.style.setProperty("font-size", `${{Math.max(52, titleSize - 2)}}px`, "important");
+      const minBodySize = 38;
       for (const item of items) {{
         const bodySize = parseFloat(getComputedStyle(item).fontSize);
         if (bodySize > minBodySize) {{
@@ -1121,8 +1121,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
       for (let i = 0; i < nodes.length; i++) {{
         const node = nodes[i];
         node.classList.remove("is-hidden", "is-active", "is-dimmed");
-        if (i < activeIndex) node.classList.add("is-dimmed");
-        else if (i === activeIndex) node.classList.add("is-active");
+        if (i === activeIndex) node.classList.add("is-active");
         else node.classList.add("is-hidden");
       }}
     }}
