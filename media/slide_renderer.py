@@ -1080,7 +1080,10 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
     const frame = document.querySelector(".frame");
     const title = document.querySelector("h1");
     const content = document.querySelector(".content");
-    const allItems = [...document.querySelectorAll("li, .impact-quote-text, .impact-sub, .step-text")];
+    const allItems = [...document.querySelectorAll(
+      ".reveal-node, .reveal-node li, .impact-quote-text, .impact-sub, .step-text, " +
+      ".versus-body, .timeline-card, .spotlight-card, .metric-card"
+    )];
     const visibleItems = () => allItems.filter(item => item.getClientRects().length > 0);
     const overflows = () => {{
       const contentBox = content.getBoundingClientRect();
