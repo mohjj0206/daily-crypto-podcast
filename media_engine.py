@@ -2678,43 +2678,14 @@ def _tutorial_intro_and_outro(intro_seconds, outro_seconds, outro_pause):
 from media.tutorial_cards import tutorial_card_html as _tutorial_card_html
 
 
+from media.tutorial_render import record_tutorial_card as _record_tutorial_card_impl
+
+
 def _record_tutorial_card(browser, index, card, duration, chart_markup, broll_path=None):
-    # 必須錄完整卡片時長，否則 B-roll 只播放前 4 秒，後面會凍結成靜態畫面。
-    record_seconds = max(0.1, float(duration))
-    tpad = ""
-    with tempfile.TemporaryDirectory(prefix=f"tcard_{index}_") as record_dir:
-        context = browser.new_context(
-            viewport={"width": MAIN_VIDEO_WIDTH, "height": MAIN_VIDEO_HEIGHT},
-            record_video_dir=record_dir,
-            record_video_size={"width": MAIN_VIDEO_WIDTH, "height": MAIN_VIDEO_HEIGHT},
-        )
-        page = context.new_page()
-        video = page.video
-        try:
-            page.set_content(_tutorial_card_html(card, chart_markup, broll_path, duration), wait_until="load")
-            if broll_path:
-                page.wait_for_function(
-                    "() => { const v = document.querySelector('video'); "
-                    "return !!v && v.readyState >= 2 && v.videoWidth > 0 && v.videoHeight > 0; }",
-                    timeout=20000,
-                )
-                page.evaluate("() => { const v = document.querySelector('video'); if (v) v.play(); }")
-            page.wait_for_timeout(max(1, round(record_seconds * 1000)))
-        finally:
-            context.close()
-        subprocess.run(
-            [
-                "ffmpeg", "-y", "-i", video.path(),
-                "-vf", (
-                    f"fps={VIDEO_FPS},scale={MAIN_VIDEO_WIDTH}:{MAIN_VIDEO_HEIGHT}:flags=lanczos,"
-                    f"trim=duration={record_seconds:.6f},setpts=PTS-STARTPTS{tpad},format=yuv420p"
-                ),
-                "-t", f"{duration:.6f}", "-an", "-r", str(VIDEO_FPS),
-                "-c:v", "libx264", "-preset", "medium", "-crf", VIDEO_CRF,
-                "-pix_fmt", "yuv420p", f"tutorial_p{index}.mp4",
-            ],
-            check=True,
-        )
+    return _record_tutorial_card_impl(
+        browser, index, card, duration, chart_markup, broll_path,
+        _tutorial_card_html, MAIN_VIDEO_WIDTH, MAIN_VIDEO_HEIGHT, VIDEO_FPS, VIDEO_CRF,
+    )
 
 
 def _mux_tutorial_avatars(video_path, audio_path, output_path, speaker_intervals, intro_dur, speech_end):
