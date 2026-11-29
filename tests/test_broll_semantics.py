@@ -100,6 +100,14 @@ class BrollSemanticQueryTests(unittest.TestCase):
         self.assertGreaterEqual(len(phrases), 2)
         self.assertTrue(all("bitcoin" in phrase for phrase in phrases))
 
+    def test_plural_queries_match_singular_pixabay_tags(self):
+        result = broll_engine._score_hit_relevance(
+            {"title": "bitcoin mining rig", "tags": "bitcoin mining rig"},
+            "bitcoin mining rigs",
+        )
+        self.assertTrue(result["accepted"])
+        self.assertGreaterEqual(result["score"], 0.9)
+
     def test_generic_asset_library_metadata_is_not_a_scene_match(self):
         result = broll_engine._score_hit_relevance(
             {"title": "bitcoin ocean sea blue sky clouds", "tags": "bitcoin ocean sea blue sky clouds"},
