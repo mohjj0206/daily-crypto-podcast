@@ -102,9 +102,8 @@ def extract_dialogues_and_slide_anchors(script, slide_count):
     )
 
 
-# ── Google TTS 語音合成 ──────────────────────────────────────────
+# ── Google TTS 語音合成（相容介面） ──────────────────────────────────────────
 
-TTS_SSML_BYTE_LIMIT = 4500
 
 
 def _ssml_document(text):
