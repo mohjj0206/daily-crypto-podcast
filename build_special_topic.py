@@ -133,33 +133,8 @@ def fetch_recent_news():
 
 
 
-def select_coin(target_coin, recent_news):
-    requested = (target_coin or "AUTO").strip().upper()
-    if requested not in ("", "AUTO") and requested not in SUPPORTED_COINS:
-        raise ValueError(
-            f"TARGET_COIN 必須是 AUTO 或 {', '.join(SUPPORTED_COINS)}，收到：{requested}"
-        )
-    if requested in SUPPORTED_COINS:
-        return requested
-    if not recent_news:
-        raise RuntimeError("近 48 小時沒有可用的幣種新聞，無法自動選題。")
-
-    candidates = []
-    for article in recent_news:
-        for coin_code in SUPPORTED_COINS:
-            score = coin_match_score(article, coin_code)
-            if score:
-                freshness = article["published"] / 1_000_000_000
-                candidates.append((score, freshness, coin_code, article))
-    if not candidates:
-        raise RuntimeError("近 48 小時新聞未提及支援的主流幣，無法自動選題。")
-    _, _, coin_code, _ = max(candidates, key=lambda item: (item[0], item[1]))
-    return coin_code
 
 
-def search_feed_url(base_url, query):
-    parameters = urllib.parse.urlencode({"s": query, "feed": "rss2"})
-    return f"{base_url}/?{parameters}"
 
 
 def fetch_topic_articles(coin_code, recent_news):
@@ -189,35 +164,6 @@ def fetch_topic_articles(coin_code, recent_news):
     return deduplicate_articles(articles)[:8]
 
 
-def select_trigger_article(coin_code, recent_news, context_articles):
-    matches = [
-        article
-        for article in recent_news
-        if coin_match_score(article, coin_code)
-    ]
-    if matches:
-        return max(
-            matches,
-            key=lambda article: (coin_match_score(article, coin_code), article["published"]),
-        )
-    if context_articles:
-        return context_articles[0]
-    return {
-        "title": f"{SUPPORTED_COINS[coin_code]['name']}市場與生態發展觀察",
-        "summary": "近 48 小時沒有找到符合條件的單一幣種新聞，專題將以可查證的行情與生態資料作為導火線。",
-        "link": "",
-        "published": 0,
-        "source": "",
-    }
-
-
-def article_context(articles):
-    if not articles:
-        return "目前沒有取得可用的相關報導，請明確指出資料限制，不要虛構新聞或事件。"
-    return "\n\n".join(
-        f"{index}. {article['title']}\n摘要：{article['summary'] or '無摘要'}"
-        for index, article in enumerate(articles, 1)
-    )
 
 
 
