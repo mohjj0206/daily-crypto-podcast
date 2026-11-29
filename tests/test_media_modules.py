@@ -19,6 +19,8 @@ from media.tutorial_render import record_tutorial_card
 from media.main_renderer import render_main_video
 from media.shorts_renderer import render_short_video
 from media.slide_renderer import render_animated_slide
+from media.main_renderer import render_main_video
+from media.short_renderer import render_short_video
 from media.topic_art import generate_topic_icon
 from media.tutorial_episode import render_tutorial_episode
 from media.timeline import (
@@ -40,6 +42,16 @@ class MainRendererModuleTests(unittest.TestCase):
 
 class ShortsRendererModuleTests(unittest.TestCase):
     def test_shorts_renderer_is_exposed_without_browser_launch(self):
+        self.assertTrue(callable(render_short_video))
+
+
+class MainRendererModuleTests(unittest.TestCase):
+    def test_main_renderer_is_exposed_without_starting_pipeline(self):
+        self.assertTrue(callable(render_main_video))
+
+
+class ShortRendererModuleTests(unittest.TestCase):
+    def test_short_renderer_is_exposed_without_starting_pipeline(self):
         self.assertTrue(callable(render_short_video))
 
 
