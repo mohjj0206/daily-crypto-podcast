@@ -6,4 +6,3 @@ opencc-python-reimplemented
 google-api-python-client
 google-auth-oauthlib
 playwright
-open_clip_torch==2.32.0
