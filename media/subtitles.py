@@ -133,6 +133,50 @@ def split_short_subtitle_text(text, max_width=None, shrink_limit=None):
     return chunks
 
 
+def split_caption_by_pixel_width(draw, text, font, max_width):
+    """Wrap subtitle text using the actual font metrics; never leave an overwide token intact."""
+    tokens = re.findall(
+        r"\\$?\\d+(?:,\\d{3})*(?:\\.\\d+)?%?|[A-Za-z]+(?:[A-Za-z0-9._-]*[A-Za-z0-9])?|.",
+        str(text or ""),
+    )
+    lines = []
+    current = ""
+
+    def width(value):
+        if not value:
+            return 0
+        box = draw.textbbox((0, 0), value, font=font)
+        return box[2] - box[0]
+
+    def append_token(token):
+        nonlocal current
+        if width(token) > max_width:
+            if current.strip():
+                lines.append(current.strip())
+                current = ""
+            for char in token:
+                candidate = current + char
+                if current and width(candidate) > max_width:
+                    lines.append(current.strip())
+                    current = char
+                else:
+                    current = candidate
+            return
+        candidate = current + token
+        if current and width(candidate) > max_width:
+            if current.strip():
+                lines.append(current.strip())
+            current = token.lstrip()
+        else:
+            current = candidate
+
+    for token in tokens:
+        append_token(token)
+    if current.strip():
+        lines.append(current.strip())
+    return lines or ([str(text).strip()] if str(text or "").strip() else [])
+
+
 def wrap_by_width(draw, text, font, max_width):
     wrapped_lines = []
     for paragraph in text.split("\n"):
