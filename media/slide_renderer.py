@@ -77,6 +77,16 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
         layout = "chart_spotlight" if chart_markup else "impact_quote"
     if layout == "chart_spotlight" and not chart_markup:
         layout = "impact_quote"
+    compare_positive = str(
+        slide_data.get("compare_positive") or (highlights[0] if highlights else "")
+    ).strip()
+    compare_risk = str(
+        slide_data.get("compare_risk") or (highlights[1] if len(highlights) > 1 else "")
+    ).strip()
+    if layout == "versus_clash" and (not compare_positive or not compare_risk):
+        # 比較證據不完整時不硬湊多空對決版，改用有資料的重點呈現。
+        layout = "impact_quote"
+        highlights = [item for item in (compare_positive, compare_risk) if item] or highlights
     if layout == "chart_spotlight":
         highlights = highlights[:5]
 
@@ -88,6 +98,11 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
             f'<li class="reveal-node">{highlight_key_numbers(script_writer.clean_slide_text(item), highlight_state)}</li>'
             for item in spotlight_items
         )
+    chart_badge = html.escape(str(slide_data.get("chart_badge") or "").strip())
+    chart_badge_markup = (
+        f'<div class="spotlight-badge"><i class="pulse-dot"></i>{chart_badge}</div>'
+        if chart_badge else ""
+    )
     slide_caption = script_writer.clean_slide_text(str(slide_data.get("caption", ""))).strip()
     chart_caption_markup = (
         f'<li class="chart-caption">{html.escape(slide_caption)}</li>'
@@ -96,22 +111,30 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
     )
 
     if layout == "versus_clash":
-        pos_raw = slide_data.get("compare_positive") or (highlights[0] if highlights else slide_data.get("title", ""))
-        risk_raw = slide_data.get("compare_risk") or (highlights[1] if len(highlights) > 1 else "短線量能未確認前，波動與回撤風險仍在。")
         positive_markup = highlight_key_numbers(
-            script_writer.clean_slide_text(pos_raw), highlight_state
+            script_writer.clean_slide_text(compare_positive), highlight_state
         )
         risk_markup = highlight_key_numbers(
-            script_writer.clean_slide_text(risk_raw), highlight_state
+            script_writer.clean_slide_text(compare_risk), highlight_state
+        )
+        positive_label = html.escape(str(slide_data.get("compare_positive_label") or "").strip())
+        risk_label = html.escape(str(slide_data.get("compare_risk_label") or "").strip())
+        positive_header = (
+            f'<header class="versus-badge bull-badge">{positive_label}</header>'
+            if positive_label else ""
+        )
+        risk_header = (
+            f'<header class="versus-badge bear-badge">{risk_label}</header>'
+            if risk_label else ""
         )
         content_markup = (
             '<section class="content versus-clash-layout">'
             '<article class="versus-panel bear reveal-node">'
-            '<header class="versus-badge bear-badge">空方論點 ／ 籌碼風險</header>'
+            f'{risk_header}'
             f'<div class="versus-body"><ul><li>{risk_markup}</li></ul></div></article>'
             '<div class="vs-emblem" aria-hidden="true"><span>VS</span></div>'
             '<article class="versus-panel bull reveal-node">'
-            '<header class="versus-badge bull-badge">多方反擊 ／ 支撐依據</header>'
+            f'{positive_header}'
             f'<div class="versus-body"><ul><li>{positive_markup}</li></ul></div></article>'
             '</section>'
         )
@@ -121,19 +144,18 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
             '<section class="content chart-spotlight-layout">'
             f'<div class="spotlight-visual">{chart_markup}</div>'
             '<aside class="spotlight-card">'
-            '<div class="spotlight-badge"><i class="pulse-dot"></i>關鍵價位與結構結論</div>'
+            f'{chart_badge_markup}'
             f'<ul>{list_markup}{chart_caption_markup}</ul>'
             '</aside></section>'
         )
     elif layout == "timeline_steps":
-        default_step_tags = ["情境一：放量突破", "情境二：縮量回測", "情境三：跌破防守線"]
         step_tones = ["step-bull", "step-neutral", "step-bear"]
         cards_html = []
         step_items = [str(item).strip() for item in highlights if str(item).strip()][:3]
         if not step_items:
-            step_items = [str(slide_data.get("title") or "觀察關鍵價位與量能變化")]
+            step_items = [str(slide_data.get("title") or "")]
         for s_idx, raw_step in enumerate(step_items):
-            tag_label = default_step_tags[s_idx % len(default_step_tags)]
+            tag_label = ""
             body_text = raw_step
             for sep in ("｜", "："):
                 if sep in raw_step:
@@ -144,11 +166,15 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
                         break
             tone_cls = step_tones[s_idx % len(step_tones)]
             body_markup = highlight_key_numbers(script_writer.clean_slide_text(body_text), highlight_state)
+            tag_markup = (
+                f'<div class="step-pill">{html.escape(tag_label)}</div>'
+                if tag_label else ""
+            )
             if s_idx > 0:
                 cards_html.append('<div class="timeline-arrow" aria-hidden="true">➔</div>')
             cards_html.append(
                 f'<article class="timeline-card {tone_cls} reveal-node" style="--step-idx:{s_idx}">'
-                f'<div class="step-pill">{html.escape(tag_label)}</div>'
+                f'{tag_markup}'
                 f'<p class="step-text">{body_markup}</p>'
                 '</article>'
             )
@@ -168,10 +194,14 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
             for sub in sub_lines
         )
         reveal_count = 1 + len(sub_lines)
+        impact_tag = html.escape(str(slide_data.get("eyebrow") or "").strip())
+        impact_tag_markup = (
+            f'<span class="impact-tag">{impact_tag}</span>' if impact_tag else ""
+        )
         content_markup = (
             '<section class="content impact-quote-layout">'
             '<div class="impact-quote-box">'
-            '<span class="impact-tag">CORE INSIGHT // 核心洞察</span>'
+            f'{impact_tag_markup}'
             f'<blockquote class="impact-quote-text reveal-node">{quote_markup}</blockquote>'
             '<div class="impact-divider"></div>'
             f'{sub_markup}'
