@@ -50,8 +50,22 @@ class ShortSubtitleTests(unittest.TestCase):
         self.assertIn("PlayResX: 1080", ass)
         self.assertIn("PlayResY: 1920", ass)
         self.assertIn("Main,Noto Sans CJK TC,64", ass)
-        self.assertIn(",120,120,250,", ass)
+        self.assertIn("Main,,0,0,0,,{\\an2\\pos(540,1670)}", ass)
         self.assertIn("比特幣正在測試", ass)
+
+    def test_long_latin_token_is_split_to_fit_safe_width(self):
+        with patch.object(story_subtitles.ImageFont, "truetype", return_value=_FakeFont()), patch("media_engine.get_system_font_path", return_value="fake-font"):
+            chunks = story_subtitles.split_ass_subtitle(
+                "ANEXTREMELYLONGTECHNICALIDENTIFIER", 90,
+                __import__("media_engine"), font_size=54,
+            )
+        self.assertGreater(len(chunks), 1)
+        self.assertTrue(all(len(chunk) * 30 <= 90 for chunk in chunks))
+
+    def test_shorts_end_at_complete_caption_boundary(self):
+        events = [(0.0, 8.0, "第一句"), (8.0, 21.0, "第二句"), (21.0, 63.0, "第三句")]
+        self.assertEqual(story_subtitles.latest_complete_subtitle_end(events, 60.0), 21.0)
+        self.assertIsNone(story_subtitles.latest_complete_subtitle_end(events[:1], 5.0))
 
     def test_empty_subtitle_events_are_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
