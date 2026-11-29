@@ -3,6 +3,11 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
+from pathlib import Path
+import sys
+
+# Executing a script by path sets sys.path[0] to scripts/, so add repo root.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from data.news import (
     _fetch_one_rss_source, _html_to_text, _load_rss_source_configs,
