@@ -16,7 +16,7 @@ class EditorialHelperTests(unittest.TestCase):
         lead = suggest_editorial_lead({
             "btc_pct": 1.0,
             "eth_pct": -3.5,
-            "fng_num": 42,
+            "fng_num": 50,
             "cur_p": "65000",
             "ma200d": "60000",
         })
@@ -30,7 +30,7 @@ class EditorialHelperTests(unittest.TestCase):
             [],
             [],
         )
-        self.assertTrue(any("65000" in title for title in titles))
+        self.assertTrue(any("65,000" in title for title in titles))
         self.assertGreater(len(titles), 5)
 
     def test_dca_guidance_separates_profit_and_loss(self):
