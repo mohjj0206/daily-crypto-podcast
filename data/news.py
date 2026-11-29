@@ -198,8 +198,11 @@ def fetch_rss_news(tw_tz):
         try:
             feed = feedparser.parse(fetch_bytes(rss_url, timeout=20))
             if feed.bozo:
-                print(f"RSS feed error for '{rss_url}': {feed.bozo_exception}")
-            source_entries.append(feed.entries)
+                print(f"RSS feed warning for '{rss_url}': {feed.bozo_exception}")
+            entries = list(feed.entries or [])
+            if not entries:
+                print(f"RSS feed empty or invalid for '{rss_url}'; source skipped.")
+            source_entries.append(entries)
         except Exception as e:
             print(f"Error fetching RSS feed '{rss_url}': {e}")
             source_entries.append([])
@@ -231,6 +234,23 @@ _NEWS_BODY_PATTERNS = (
     r'(?is)<(?:div|section|article|main)\b[^>]*class=["\'][^"\']*post[^"\']*["\'][^>]*>(.*?)</(?:div|section|article|main)>',
     r"(?is)<main\b[^>]*>(.*?)</main>",
 )
+
+
+def _news_body_candidates(html_text):
+    """依常見文章容器抽取候選正文；找不到時回退整頁供段落清洗。"""
+    candidates = []
+    for pattern in _NEWS_BODY_PATTERNS:
+        try:
+            matches = re.findall(pattern, html_text or "")
+        except re.error:
+            continue
+        for match in matches:
+            if isinstance(match, tuple):
+                match = next((part for part in match if part), "")
+            if match and match not in candidates:
+                candidates.append(match)
+    return candidates or [html_text or ""]
+
 
 _NEWS_PARAGRAPH_BANS = (
     "延伸閱讀",
