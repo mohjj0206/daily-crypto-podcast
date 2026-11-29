@@ -406,3 +406,11 @@
 - 模組依賴 `presentation` 與 `scripts.text`，沒有反向匯入 `script_writer`。
 - 新增動態主軸、標題 fallback、DCA 損益語氣及開場清理測試。
 - 沒有寫入 recent_topics_log、learning_insights 或呼叫 AI API。
+
+
+## 34. 第二十九個模組拆分：Mini Story 研究素材解析
+
+- 新增 `scripts/story_research.py`，集中研究稿主要章節辨識、章節主題詞抽取、實質口播覆蓋驗證、依原稿長度決定口播篇幅、指定章節原文擷取及 JSON 解析。
+- `build_minimal_story.py` 保留原函式名稱的相容匯入，現有深度稿生成流程與 `CHATGPT.TXT` 讀取方式不變。
+- 新增離線單元測試，涵蓋 Markdown 章節、來源區段停止條件、實際口播覆蓋、動態篇幅及 JSON 格式。
+- CI 加入模組編譯與 import smoke test；沒有讀寫或重置任何研究原稿。
