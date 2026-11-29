@@ -221,3 +221,5 @@
 
 | `scripts/ai_provider.py` | SOURCE | Gemini／OpenRouter 生成 API 與模型備援策略。 |
 | `tests/test_ai_provider.py` | TEST | AI provider 模型設定與環境旗標離線測試。 |
+
+| `scripts/tutorial.py` | SOURCE | 教學稿 JSON 正規化、雙主持人台詞解析、圖卡 fallback 與快取讀取。 |
