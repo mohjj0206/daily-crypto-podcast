@@ -267,7 +267,7 @@ def _score_hit_relevance(hit, query):
         "stock", "market", "chart", "screen", "network", "data", "global",
         "finance", "financial", "digital", "technology", "trading", "exchange",
         "server", "room", "business", "news", "video", "background",
-        "crypto", "cryptocurrency", "coin",
+        "coin",
     }
     asset_groups = (
         ({"bitcoin", "btc"}, {"bitcoin", "btc"}),
@@ -283,18 +283,22 @@ def _score_hit_relevance(hit, query):
 
     bearish = {"bear", "bearish", "downtrend", "decline", "declining", "selloff", "crash"}
     bullish = {"bull", "bullish", "uptrend", "rally", "surge"}
-    if query_words & bearish and not (hit_words & bearish):
+    bearish_required = bool(query_words & bearish)
+    bullish_required = bool(query_words & bullish)
+    bearish_match = bool(hit_words & bearish)
+    bullish_match = bool(hit_words & bullish)
+    if bearish_required and not bearish_match:
         return {"accepted": False, "score": 0.0, "matched": [], "reason": "missing_bearish_context"}
-    if query_words & bullish and not (hit_words & bullish):
+    if bullish_required and not bullish_match:
         return {"accepted": False, "score": 0.0, "matched": [], "reason": "missing_bullish_context"}
 
     scene_words = query_words - stop
     if query_asset:
         scene_words -= query_asset
-    # 方向詞是必要條件，不再重複計入場景分數。
+    # 方向詞已獨立驗證，不再重複計入場景分數。
     scene_words -= bearish | bullish
     matched_scene = sorted(scene_words & hit_words)
-    required = 1 if len(scene_words) <= 1 else 2
+    required = 0 if (bearish_match or bullish_match) and not scene_words else (1 if len(scene_words) <= 1 else 2)
     if len(matched_scene) < required:
         return {
             "accepted": False,
@@ -304,7 +308,7 @@ def _score_hit_relevance(hit, query):
         }
 
     entity_bonus = 0.35 if query_asset else 0.0
-    direction_bonus = 0.2 if query_words & (bearish | bullish) else 0.0
+    direction_bonus = 0.2 if bearish_match or bullish_match else 0.0
     scene_score = min(1.0, len(matched_scene) / max(len(scene_words), 1))
     score = min(1.0, entity_bonus + direction_bonus + scene_score * (0.65 if query_asset else 1.0))
     return {
