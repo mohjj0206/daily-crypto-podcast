@@ -1,24 +1,50 @@
-# daily-crypto-podcast
-daily-crypto-podcast
+# 幣看深潛｜Daily Crypto Podcast
 
-## 單一幣種深度專題
+本專案以 GitHub Actions 自動製作加密貨幣市場節目，包含每日市場晨報、Mini Story 深度專題、單幣／常青教學專題，以及獨立的 YouTube 預覽發布流程。
 
-`.github/workflows/special_topic.yml` 每週六台灣時間 08:00 自動製作並上傳【幣看深潛】專題，也可在 GitHub Actions 手動選擇 `AUTO`、`BTC`、`ETH`、`SOL`、`XRP`、`ADA` 或 `ZEC`。手動測試可開啟 `test_mode`。
+## 自動化流程
 
-工作流執行 `build_special_topic.py`，需要設定 `GEMINI_API_KEY`、`GOOGLE_TTS_KEY`、`YT_CLIENT_ID`、`YT_CLIENT_SECRET` 與 `YT_REFRESH_TOKEN` Secrets。專題會使用公開 RSS、Binance 行情與恐慌指數資料；若根目錄同時有 `info.mp3` 和 `info.mp4`，便加入 15 秒片頭。
+| Workflow | 用途 | 入口程式 |
+|---|---|---|
+| `.github/workflows/render.yml` | 每日市場晨報、主影片與 Shorts | `build_and_upload.py` |
+| `.github/workflows/minimal_story.yml` | 手動製作 Mini Story 深度影片 | `build_minimal_story.py` |
+| `.github/workflows/special_topic.yml` | 排程或手動製作單幣／常青教學專題 | `build_special_topic.py` |
+| `.github/workflows/publish_youtube.yml` | 將已產生的預覽成片發布至 YouTube | `publish_preview_to_youtube.py` |
+| `.github/workflows/validate.yml` | Python 語法、匯入與單元測試 | `tests/` |
 
-日常版與單幣專題版都會在最後一句後保留 1.5 秒停頓，再接 12 秒動態片尾；根目錄有 `outro.mp3` 時優先使用，否則使用 `info.mp3`，兩者皆不存在時使用靜音音軌。片尾音樂以 0.35 倍音量播放，淡入 1 秒並於最後 2.5 秒淡出。
+正式製片流程可能會呼叫外部資料、AI、TTS、Pixabay、Playwright 與 FFmpeg；發布流程會使用 YouTube OAuth。請只在 GitHub Actions 的 Secrets 設定必要金鑰，不要將金鑰寫入程式碼或提交至 Git。
 
-## 日常版動態簡報
+## 程式架構
 
-`.github/workflows/render.yml` 會安裝 Playwright 與 Chromium。`build_and_upload.py` 以 1280×720 HTML/CSS 版型繪製圖卡，再以 1.5 倍畫布錄製並輸出 1920×1080、24fps Full HD 影片；片頭、簡報、片尾及縮圖皆使用 Full HD，超過 6 秒的圖卡會定格延長。簡報固定顯示 BTC、ETH、恐慌貪婪指數與 DCA 報酬狀態列，內容依頁面使用圖表、利多／風險對照或重點字卡版型。封面主題圖優先由 Gemini 圖像模型產生，失敗時依序改用 CoinGecko 幣種圖示或本機繪製的金屬幣徽。
+- 根目錄的 `build_*.py`：各節目入口與流程協調。
+- `script_writer.py`：每日節目腳本組裝；`scripts/ai_provider.py`：Gemini／OpenRouter API 備援。
+- `data/`：新聞擷取、行情、技術指標、DCA 帳本、鏈上／衍生品、MVRV、自訂研究來源與單幣專題選題純函式。
+- `scripts/`：AI 供應商呼叫、常青課程進度、文字清理、教學稿正規化、節目編輯企劃、Mini Story 研究解析與 YouTube metadata。
+- `media/`：音訊、TTS、字幕、時間軸、Mini Story／每日投影片 HTML、Playwright 錄製與 FFmpeg 輸出、頭像合成、主影片、Shorts 與教學影片渲染。
+- `knowledge_base/`：選題、節目格式、詞彙與教學課程設定。
+- `history_db/`、`dca_portfolio.json`、`evergreen_progress.json`：歷史、帳本與課程進度資料。
+- `assets/` 與根目錄媒體檔：角色、音樂、音效及片頭片尾素材。
+- `backups/`：程式與研究稿修改前的歷史備份。
 
-每日 RSS 只採用發布時間可解析、且在台灣時間計算 36 小時內的文章；不足三篇即停止產製，不以舊聞補足。RSS 與行情 API 請求會帶 no-cache 標頭及時間戳參數（Binance K 線使用有效的動態 `endTime`）。即時報價優先查 CoinGecko、備援 Yahoo Finance；均線與 RSI 序列優先查 Binance、備援 Yahoo Finance。恐慌貪婪指數優先查 Alternative.me、再以 CoinMarketCap 備援；要啟用後者，請設定 `COINMARKETCAP_API_KEY` GitHub Secret。任何來源缺少新鮮且可驗證資料時，該次產製會中止或略過指數，不會沿用昨日數據或固定值。
+根目錄的 `market_data.py`、`script_writer.py` 與 `media_engine.py` 暫時保留相容入口，讓既有 Workflow 與呼叫端可逐步遷移到新模組。
 
-正片聆聽頭像優先取自 `cat_single.png`／`dog_single.png`，缺少時再使用 VTuber 影片首幀或 `avatar.png`。若有 `cat_vtober.mp4`／`dor_vtober.mp4`，對應角色說話時會播放循環張嘴動畫、圓形裁切與霓虹外框；否則使用靜態發話頭像。Full HD 畫面中的聆聽與發話頭像分別為 225×225 與 252×252，角色只在正片對話時間顯示。主片字幕使用 66pt 字體與 315px 左右安全邊距。
+## 開發與驗證
 
-Matplotlib 圖表使用至少 18pt 粗體標題、14pt 粗體刻度與圖例；圖表簡報採 54:46 左右欄，右側重點維持單欄且最多五項。
+使用 Python 3.11。一般製片相依套件集中於 `requirements.txt`；獨立 YouTube 發布流程使用較精簡的 `requirements-youtube.txt`。
 
-主影片逐字稿以投影片錨點決定圖卡切換，時間取自每段 TTS 音檔實長；缺漏或亂序錨點會插值補齊。BTC 模擬 DCA 自 2025-10-25 起每月 25 日投入 NT$10,000；僅週五或每月 26 日加入由比特汪播報的模擬帳本與專屬圖卡，列出近期買價及歷史高低價，並依浮虧、獲利或損益兩平狀態呈現不同的風險註記，不保證未來翻正或獲利。加入 DCA 圖卡時共 15 張，其他日常版為 14 張。以太喵主打 ETH 生態與客觀風險分析，比特汪主打 BTC 長期持有；節目角色帳本屬模擬紀錄，並非真實成交。簡報每頁最多強調 3 個核心金額、百分比或指標值，日期、編號與一般描述數字不加底線。語音會將英文 HODL 縮寫統一轉成自然中文。頻道不鼓勵盲目短線或高槓桿交易；觀察卡聚焦未來 24 小時（今日至明晨）。
+本機驗證：
 
-日常版完成主影片與縮圖後，會另生成 1080×1920 的直式 Shorts：正式模式逐字稿約 230 字，測試模式影片固定為 15 秒；使用 Neural2 語音、獨立 ASS 字幕與動態 HTML 畫面。Shorts 字幕以全形／半形視覺字寬計算，單行上限 12.5 字寬，較長句優先平衡斷句，並以 `WrapStyle: 2` 禁止自動硬折行；說明欄會連回當日主影片。上傳隱私設定沿用主影片的「不公開」狀態。
+```bash
+python -m pip install -r requirements.txt
+python -m py_compile build_and_upload.py build_minimal_story.py build_special_topic.py
+python -m unittest discover -s tests -v
+```
+
+需要瀏覽器錄製時，依環境安裝 Playwright Chromium；需要輸出影片時，需另備 FFmpeg 與 CJK 字型。渲染期間產生的頭像合成 PNG 與本機測試快取已列入 `.gitignore`，不應當作來源素材提交。
+
+## 重要資料保護
+
+- `CHATGPT.TXT` 是 Mini Story 深度研究輸入，製作完成後不得自動清空、重置或覆寫。
+- 不得將研究原稿、DCA 帳本、課程進度、歷史紀錄或使用者素材當成暫存檔清除。
+- 任何刪除或搬移都必須先確認程式、Workflow、設定及執行期路徑引用。
+- 一般架構整理在獨立分支進行；未經明確授權不得合併至 `main`。

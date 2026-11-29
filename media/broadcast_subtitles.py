@@ -1,0 +1,61 @@
+"""教學與廣播口播字幕的 ASS 檔案產生。"""
+
+import re
+
+
+def write_broadcast_ass(path, timed_lines, start_time, *, presentation, opencc_class, main_video_width, main_video_height, punctuation_pattern, keyword_pattern, fmt_ass_t):
+    OpenCC = opencc_class
+    MAIN_VIDEO_WIDTH = main_video_width
+    MAIN_VIDEO_HEIGHT = main_video_height
+    punct_pat = punctuation_pattern
+    kw_pat = keyword_pattern
+    """66pt 底部字幕，左右讓開頭像，與每日晨報同一套安全區。"""
+    cc = OpenCC("s2twp")
+    events = []
+    clock = start_time
+    for spoken, duration in timed_lines:
+        text = presentation.strip_bracket_tags(presentation.display_text(spoken))
+        segments = [
+            part.strip()
+            for part in re.split(r"[，。！？、；：…!?;\n]+", cc.convert(text))
+            if part.strip()
+        ]
+        pieces = []
+        for segment in segments:
+            if len(segment) > 24:
+                pieces.extend(presentation.split_keeping_numbers(segment, 20))
+            else:
+                pieces.append(segment)
+        pieces = [re.sub(r"\s+", " ", piece).strip() for piece in pieces if piece.strip()]
+        total_chars = sum(len(piece) for piece in pieces)
+        if total_chars == 0 or duration <= 0:
+            clock += max(duration, 0)
+            continue
+        segment_cur = clock
+        for index, piece in enumerate(pieces):
+            sub_txt = re.sub(r"\s+", " ", re.sub(punct_pat, " ", piece)).strip()
+            sub_txt = presentation.strip_bracket_tags(sub_txt)
+            if not sub_txt:
+                continue
+            sub_end = clock + duration if index == len(pieces) - 1 else segment_cur + duration * (len(piece) / total_chars)
+            highlighted = re.sub(kw_pat, r"{\\b1\\c&H0024BFFF&}\1{\\b0\\c&H00FFFFFF&}", sub_txt)
+            events.append(
+                f"Dialogue: 0,{fmt_ass_t(segment_cur)},{fmt_ass_t(sub_end)},Default,,315,315,0,,{highlighted}"
+            )
+            segment_cur = sub_end
+        clock += duration
+    header = (
+        f"[Script Info]\nScriptType: v4.00+\n"
+        f"PlayResX: {MAIN_VIDEO_WIDTH}\nPlayResY: {MAIN_VIDEO_HEIGHT}\n\n"
+        "[V4+ Styles]\n"
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, "
+        "OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, "
+        "ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, "
+        "MarginL, MarginR, MarginV, Encoding\n"
+        "Style: Default,Noto Sans CJK TC,66,&H00FFFFFF,&H000000FF,&H00000000,"
+        "&H99000000,0,0,0,0,100,100,0,0,3,3,0,2,315,315,60,1\n\n"
+        "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, "
+        "MarginV, Effect, Text\n"
+    )
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(header + "\n".join(events))

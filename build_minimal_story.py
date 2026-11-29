@@ -9,15 +9,12 @@
 輸出：story_main.mp4、story_short.mp4、story_thumb.jpg、story_metadata.txt。
 """
 
-import base64
 import html
 import json
 import os
 import re
 import subprocess
 import tempfile
-import unicodedata
-import urllib.request
 from datetime import datetime, timedelta, timezone
 from concurrent.futures import ThreadPoolExecutor
 
@@ -26,6 +23,41 @@ import script_writer
 import market_data
 import broll_engine
 import media_engine
+from scripts.story_schema import (
+    MAX_LINE_CHARS,
+    MAX_LINES_PER_SLIDE,
+    _clean_text,
+    _fallback_story,
+    _len_lines,
+    _normalize_chart,
+    _normalize_metrics,
+    _normalize_story,
+)
+
+from media.story_slides import _broll_background_html, _slide_html
+from media.story_capture import render_slide_video
+
+from scripts.story_research import (
+    _custom_target_range,
+    _extract_source_section_blocks,
+    _extract_source_sections,
+    _parse_story_json,
+    _section_coverage_keywords,
+    _section_covered_by_content,
+)
+
+from media.timeline import distribute_reveal_timestamps as _distribute_reveal_impl
+from media.story_subtitles import (
+    build_ass as _build_story_ass_impl,
+    clean_subtitle_text as _clean_story_subtitle_impl,
+    fmt_ass as _fmt_story_ass_impl,
+    split_ass_subtitle as _split_story_subtitle_impl,
+)
+from media.ffmpeg_utils import (
+    concat_media as _concat_media,
+    escape_filter_path as _escape_filter_path,
+    ensure_nonempty_file as _ensure_nonempty_file_impl,
+)
 from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 
@@ -41,109 +73,32 @@ OUTRO_PAUSE = 1.5
 MAIN_W, MAIN_H = media_engine.MAIN_VIDEO_WIDTH, media_engine.MAIN_VIDEO_HEIGHT
 FPS = media_engine.VIDEO_FPS
 
-
-# ── 頭像路徑解析（含檔案存在檢查與圓形裁切備援） ──────────────
-def _circularize_avatar(path, out_path):
-    """把任意頭像圖裁成正方形並套用圓形遮罩，輸出帶 alpha 的過場 PNG。"""
-    with Image.open(path) as source:
-        avatar = source.convert("RGBA")
-    width, height = avatar.size
-    crop = min(width, height)
-    left = (width - crop) // 2
-    top = (height - crop) // 2
-    avatar = avatar.crop((left, top, left + crop, top + crop)).resize(
-        (225, 225), Image.LANCZOS
-    )
-    mask = Image.new("L", (225, 225), 0)
-    ImageDraw.Draw(mask).ellipse((0, 0, 224, 224), fill=255)
-    out = Image.new("RGBA", (225, 225), (0, 0, 0, 0))
-    out.paste(avatar, (0, 0), mask)
-    out.save(out_path)
-    return out_path
-
-
-def resolve_avatar_input(preferred, speaker):
-    """確保傳給 FFmpeg -i 的頭像一定存在且為圓形。
-
-    依序檢查 `<speaker>_avatar.png`、`<speaker>_single.png`、
-    `<speaker>_single.png.png`、`avatar.png`，取第一個存在的檔案，
-    重新裁為圓形後**確認產出檔案存在**再回傳；若某來源損壞（如 CI 產生的
-    0 位元或截圖失敗），自動跳到下一個候選，避免 FFmpeg 拿到不存在的
-    `cat_avatar.png`／`dog_avatar.png` 而 exit status 234。
-    """
-    candidates = [
-        preferred or f"{speaker}_avatar.png",
-        f"{speaker}_avatar.png",
-        f"{speaker}_single.png",
-        f"{speaker}_single.png.png",
-        "avatar.png",
-    ]
-    seen = set()
-    out_path = f"{speaker}_avatar_overlay.png"
-    for candidate in candidates:
-        if not candidate or candidate in seen:
-            continue
-        seen.add(candidate)
-        if not os.path.exists(candidate):
-            continue
-        try:
-            produced = _circularize_avatar(candidate, out_path)
-        except (OSError, ValueError) as error:
-            print(
-                f"[Minimal] 頭像來源 {candidate} 無法讀取（{error}），"
-                "改用下一個候選。"
-            )
-            continue
-        if os.path.exists(produced):
-            if candidate != preferred:
-                print(
-                    f"[Minimal] 使用圓形備援頭像 {candidate} -> {produced}。"
-                )
-            return produced
-    raise FileNotFoundError(
-        f"No usable avatar for {speaker}: tried {list(seen)}."
-    )
-
 # 單一主題總口播字數目標（含開場；頁數不設硬性限制）。
 TARGET_MIN_CHARS = 2600
 TARGET_MAX_CHARS = 3400
-# 每頁短句上限與每行字數上限。
-MAX_LINES_PER_SLIDE = 4
-MAX_LINE_CHARS = 14
 
-# 根目錄自訂深度素材檔（CHATGPT.txt）。CI 跑在 Linux 為大小寫敏感，
-# 因此同時偵測 .txt 與 .TXT 兩種檔名，避免跨平台找不到檔案。
+# 根目錄自訂深度素材檔（CHATGPT.txt）。
 CHATGPT_FILENAMES = ("CHATGPT.txt", "CHATGPT.TXT")
-# 有效內文（去除 # 註解與空白行後）超過此字數才進入專屬主題製片模式。
+# 有效內文超過此字數才進入專屬主題製片模式。
 CHATGPT_MIN_CHARS = 100
-# 男主播唯一名稱為「比特汪」：本模組自己的文字清洗函式，
-# 無條件把「位元汪／位元犬」等錯誤譯名一律修正為「比特汪」。
-_WRONG_DOG_RE = re.compile(r"位元[汪犬]")
+# 男主播唯一名稱為「比特汪」。
 
-
-def _clean_text(text):
-    """共用文字清理：統一主播名稱，並移除不應出現在節目中的外部品牌字眼。"""
-    cleaned = presentation.sanitize_text(str(text or ""))
-    cleaned = _WRONG_DOG_RE.sub("比特汪", cleaned)
-    return cleaned.replace("投資家" + "富士", "").strip()
-
-
-# ── 抓取開場用 BTC／ETH 現價（CoinGecko 簡單行情） ──────────
+# ── 頭像路徑解析（含檔案存在檢查與圓形裁切備援） ──────────────
 def fetch_opening_prices():
+    """沿用 market_data 的報價驗證與備援來源，避免 Mini Story 自行維護一套行情 API。"""
     prices = {"BTC": None, "ETH": None}
     try:
-        url = (
-            "https://api.coingecko.com/api/v3/simple/price"
-            "?ids=bitcoin,ethereum&vs_currencies=usd&include_24hr_change=true"
-        )
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        data = json.loads(urllib.request.urlopen(req, timeout=20).read().decode("utf-8"))
-        btc = data.get("bitcoin") or {}
-        eth = data.get("ethereum") or {}
-        prices["BTC"] = {"usd": btc.get("usd"), "change": btc.get("usd_24h_change")}
-        prices["ETH"] = {"usd": eth.get("usd"), "change": eth.get("usd_24h_change")}
-    except Exception as err:  # 靜默退回 None，由寫稿邏輯改成不報價開場
-        print(f"[Minimal] 開場報價抓取失敗，改以不報價開場：{err}")
+        primary_quotes = market_data.fetch_coingecko_quotes()
+    except Exception as error:
+        print(f"[Minimal] CoinGecko 批次報價不可用，改走行情備援：{error}")
+        primary_quotes = {}
+
+    for name, symbol in (("BTC", "BTCUSDT"), ("ETH", "ETHUSDT")):
+        try:
+            price, change_pct = market_data.fetch_market_quote(symbol, primary_quotes)
+            prices[name] = {"usd": price, "change": change_pct}
+        except Exception as error:
+            print(f"[Minimal] {name} 開場報價不可用，略過報價：{error}")
     return prices
 
 
@@ -321,144 +276,6 @@ def _build_story_prompt(news_items, prices):
 """
 
 
-def _len_lines(slide):
-    return [str(x).strip() for x in (slide.get("lines") or []) if str(x).strip()]
-
-
-def _normalize_metrics(raw_metrics, require_source=False):
-    """整理 KPI 卡片，只保留素材明確提供的數據。"""
-    metrics = []
-    for item in raw_metrics or []:
-        if not isinstance(item, dict):
-            continue
-        label = _clean_text(item.get("label"))
-        value = _clean_text(item.get("value"))
-        detail = _clean_text(item.get("detail"))
-        source = _clean_text(item.get("source"))
-        if label.casefold() in {"本頁解讀", "數據分析", "重點整理", "核心洞察", "市場觀察", "數據圖表", "分析重點"}:
-            label = ""
-        if value and (source or not require_source):
-            metrics.append({
-                "label": label[:18], "value": value[:24],
-                "detail": detail[:42], "source": source[:90],
-            })
-        if len(metrics) >= 4:
-            break
-    return metrics
-
-
-def _normalize_chart(raw_chart, require_source=False):
-    """整理比較圖表；只接受明確數值，避免缺值或文字被誤畫成數據。"""
-    if not isinstance(raw_chart, dict):
-        return None
-    labels = raw_chart.get("labels") or []
-    values = raw_chart.get("values") or []
-    points = []
-    for label, value in zip(labels, values):
-        try:
-            number = float(value)
-        except (TypeError, ValueError):
-            continue
-        if not str(label).strip():
-            continue
-        points.append({"label": _clean_text(label)[:14], "value": number})
-        if len(points) >= 6:
-            break
-    source = _clean_text(raw_chart.get("source"))
-    if len(points) < 2 or (require_source and not source):
-        return None
-    return {
-        "title": _clean_text(raw_chart.get("title") or "數據比較")[:30],
-        "unit": _clean_text(raw_chart.get("unit") or "")[:12],
-        "source": source[:120],
-        "points": points,
-    }
-
-
-def _normalize_story(raw, news_items, prices, require_source=False):
-    data = json.loads(raw)
-    if not isinstance(data, dict):
-        raise ValueError("story JSON 不是物件")
-
-    slides_in = data.get("slides") or []
-    if not slides_in:
-        raise ValueError("story 缺少 slides")
-
-    opening = []
-    for line in data.get("opening") or []:
-        role = "男" if str(line.get("role")) == "男" else "女"
-        text = _clean_text(line.get("text"))
-        if text:
-            opening.append((role, text))
-    # 開場沒有內容時，用一句不報價的預設開場。
-    if not opening:
-        opening = [("男", f"今天我們只聊一件最關鍵的事，先把時間留給這個主題。")]
-
-    slides = []
-    for slide in slides_in:
-        lines = _len_lines(slide)[:MAX_LINES_PER_SLIDE]
-        lines = [ln[:MAX_LINE_CHARS] for ln in lines]
-        if not lines:
-            continue
-        dialogue = []
-        for line in slide.get("dialogue") or []:
-            role = "男" if str(line.get("role")) == "男" else "女"
-            text = _clean_text(line.get("text"))
-            if text:
-                dialogue.append((role, text))
-        if not dialogue:
-            continue
-        slides.append(
-            {
-                "big": _clean_text(slide.get("big"))[:16],
-                "lines": lines,
-                "metrics": _normalize_metrics(slide.get("metrics"), require_source),
-                "chart": _normalize_chart(slide.get("chart"), require_source),
-                "source_sections": [
-                    _clean_text(section) for section in (slide.get("source_sections") or [])
-                    if str(section).strip()
-                ],
-                "dialogue": dialogue,
-            }
-        )
-
-    if not slides:
-        raise ValueError("story 沒有可用的 slides")
-
-    return {
-        "topic_title": _clean_text(data.get("topic_title") or "極簡故事")[:30],
-        "topic_summary": _clean_text(data.get("topic_summary")),
-        "broll_keywords": str(data.get("broll_keywords") or "cryptocurrency,finance,data"),
-        "yt_title": _clean_text(data.get("yt_title") or data.get("topic_title") or "極簡故事"),
-        "opening": opening,
-        "slides": slides,
-    }
-
-
-def _fallback_story(news_items, prices):
-    """模型解析失敗時的內建完整保底結構，確保 build_story 永不回傳 None。"""
-    topic_title = "今日市場深度聚焦"
-    if news_items:
-        topic_title = _clean_text(news_items[0].get("title") or topic_title)[:30] or topic_title
-    summary = _clean_text(news_items[0].get("title")) if news_items else ""
-    opening = [("男", "今天我們只聊一件最關鍵的事，先把時間留給這個主題。")]
-    slides = [
-        {
-            "big": topic_title[:16],
-            "lines": ["今日重點", "一次看懂"],
-            "dialogue": [("女", "今天的市場出現關鍵變化，我們用生活化的方式把它講清楚。")],
-        }
-    ]
-    return {
-        "topic_title": topic_title,
-        "topic_summary": summary,
-        "broll_keywords": "cryptocurrency,finance,data",
-        "yt_title": topic_title,
-        "opening": opening,
-        "slides": slides,
-    }
-
-
 def build_story(news_items, prices):
     """呼叫 Gemini 產製單一主題、生活比喻、逐頁短句的極簡故事腳本。
 
@@ -484,102 +301,6 @@ def build_story(news_items, prices):
 
 
 # ── CHATGPT.txt 自訂深度素材 × 生活比喻 寫稿引擎 ─────────────
-def _extract_source_sections(material):
-    """擷取研究稿的主要章節，優先辨識 Markdown H1 篇章，兼容舊式中文編號。
-
-    研究素材可能使用「# 第一篇｜...」與「## 1.1 ...」的 Markdown 結構；
-    不能只找「一、」格式，否則主要章節會整批漏檢。
-    """
-    sections = []
-    fallback_subsections = []
-    for line in (material or "").splitlines():
-        stripped = line.strip()
-        if (
-            "研究來源與資料使用說明" in stripped
-            or stripped.startswith("以下來源用於建立概念")
-        ):
-            break
-
-        heading = re.match(r"^(#{1,3})\s+(.+?)\s*$", stripped)
-        if heading:
-            level = len(heading.group(1))
-            title = heading.group(2).strip()
-            # 排除文件主標題；主要篇章以「第X篇」辨識，避免把封面當成一章。
-            if re.match(r"^第[一二三四五六七八九十百零〇\d]+篇[｜|：:]", title):
-                if title not in sections:
-                    sections.append(title)
-            elif level >= 2 and title not in fallback_subsections:
-                fallback_subsections.append(title)
-            continue
-
-        legacy = re.match(r"^([一二三四五六七八九十]+、\s*.+?)\s*$", stripped)
-        # 兼容舊式獨立章節標題，但排除「一、...；二、...」這類正文列點。
-        if (
-            legacy
-            and len(legacy.group(1)) <= 60
-            and not re.search(r"[。；;]", legacy.group(1))
-            and legacy.group(1).strip() not in sections
-        ):
-            sections.append(legacy.group(1).strip())
-
-    # 舊素材沒有「第X篇」時，以 H2 子章節作覆蓋清單。
-    if not sections:
-        sections = fallback_subsections
-    return sections
-
-
-def _section_coverage_keywords(title):
-    """從篇章標題抽取主題詞，排除「第X篇」等純編號文字。"""
-    text = str(title or "").strip()
-    text = re.sub(r"^第[一二三四五六七八九十百零〇\d]+篇[｜|：:]", "", text)
-    text = re.sub(r"^[一二三四五六七八九十]+、", "", text).lower()
-    for phrase in (
-        "什麼是", "它解決了", "為什麼", "憑什麼", "最容易混淆的",
-        "給一般投資人的", "實戰檢核清單", "硬核技術面深度拆解",
-        "真實用途與", "估值迷思破解", "破題懸念",
-    ):
-        text = text.replace(phrase, " ")
-    keywords = set(re.findall(r"[a-z][a-z0-9.]*|\d+(?:\.\d+)?", text))
-    for run in re.findall(r"[\u4e00-\u9fff]+", text):
-        if len(run) == 2:
-            keywords.add(run)
-        elif len(run) > 2:
-            keywords.update(run[index:index + 2] for index in range(len(run) - 1))
-    return keywords
-
-
-def _section_covered_by_content(title, slides):
-    """只檢查被標記為該章節的實際口播，不用整篇稿件的偶然撞詞冒充覆蓋。"""
-    keywords = _section_coverage_keywords(title)
-    if not keywords:
-        return False, []
-    fragments = []
-    spoken_chars = 0
-    for slide in slides:
-        fragments.extend([slide.get("big", "")] + list(slide.get("lines") or []))
-        for item in slide.get("dialogue") or []:
-            spoken = item.get("text", "") if isinstance(item, dict) else str(item)
-            fragments.append(spoken)
-            spoken_chars += len(spoken)
-    content = " ".join(str(value) for value in fragments).lower()
-    matched = sorted(keyword for keyword in keywords if keyword in content)
-    # 章節必須有實際口播篇幅，且至少命中一個章節主題詞；中文標題常由少數複合詞構成，
-    # 要求 3 個重疊雙字詞會把真正講到的章節誤判為缺漏。source_sections 仍須逐字標記。
-    return spoken_chars >= 120 and len(matched) >= 1, matched
-
-
-def _custom_target_range(material):
-    """依原始研究稿篇幅調整深度主題口播長度，避免所有素材都被壓成 9～11 分鐘。"""
-    source_chars = len(material or "")
-    if source_chars <= 8000:
-        return 2600, 3400
-    if source_chars <= 16000:
-        return 3500, 4800
-    if source_chars <= 30000:
-        return 4500, 6200
-    return 5500, 7500
-
-
 def _build_custom_prompt(material, prices, target_min_chars=None, target_max_chars=None):
     target_min_chars = target_min_chars or _custom_target_range(material)[0]
     target_max_chars = target_max_chars or _custom_target_range(material)[1]
@@ -651,53 +372,6 @@ def _build_custom_prompt(material, prices, target_min_chars=None, target_max_cha
 【自訂深度素材正文】
 {material}
 """
-
-
-def _extract_source_section_blocks(material, section_titles):
-    """只擷取指定的一級篇章原文，供缺漏內容定向補寫，避免重送整份研究稿。"""
-    wanted = {str(title).strip() for title in (section_titles or [])}
-    blocks = []
-    current_title = None
-    current_lines = []
-
-    def flush():
-        if current_title and current_lines:
-            blocks.append("\n".join(current_lines).strip())
-
-    for line in (material or "").splitlines():
-        heading = re.match(r"^#\s+(.+?)\s*$", line.strip())
-        if heading:
-            flush()
-            title = heading.group(1).strip()
-            current_title = title if title in wanted else None
-            current_lines = [line] if current_title else []
-        elif current_title:
-            current_lines.append(line)
-
-    flush()
-    return "\n\n".join(blocks)
-
-
-def _parse_story_json(raw_text):
-    """解析模型 JSON；容忍 Markdown code fence 與 JSON 前後的說明文字。"""
-    text = str(raw_text or "").strip().lstrip("\ufeff")
-    text = re.sub(r"^\s*```(?:json)?\s*", "", text, flags=re.IGNORECASE)
-    text = re.sub(r"\s*```\s*$", "", text)
-    start = text.find("{")
-    if start < 0:
-        raise ValueError("模型回應找不到 JSON 物件開頭")
-    try:
-        payload, _ = json.JSONDecoder().raw_decode(text[start:])
-    except json.JSONDecodeError as error:
-        absolute_pos = start + error.pos
-        excerpt = text[max(0, absolute_pos - 100):absolute_pos + 140].replace("\n", " ")
-        raise ValueError(
-            f"模型 JSON 格式錯誤：{error.msg}（第 {error.lineno} 行，第 {error.colno} 欄）；"
-            f"錯誤附近內容：{excerpt!r}"
-        ) from error
-    if not isinstance(payload, dict):
-        raise ValueError("模型回應的 JSON 最外層必須是物件")
-    return payload
 
 
 def build_custom_story(material, prices):
@@ -884,363 +558,6 @@ def build_custom_story(material, prices):
 
 
 # ── 極簡高留白舞台 HTML ──────────────────────────────────
-def _broll_background_html(broll_path):
-    """將 Pixabay MP4 內嵌為 data URI，避開 Playwright set_content 的 file:// 權限限制。"""
-    if not broll_path:
-        return ""
-    if not os.path.isfile(broll_path) or os.path.getsize(broll_path) < 1024:
-        raise RuntimeError(f"Pixabay 素材不存在或檔案異常：{broll_path}")
-    with open(broll_path, "rb") as handle:
-        encoded = base64.b64encode(handle.read()).decode("ascii")
-    return (
-        '<video class="broll" autoplay muted playsinline preload="auto" '
-        f'src="data:video/mp4;base64,{encoded}"></video>'
-        '<div class="dark-mask"></div>'
-    )
-
-
-def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12.0):
-    big = html.escape(slide["big"])
-    lines = slide.get("lines") or []
-    metrics = slide.get("metrics") or []
-    chart = slide.get("chart")
-    line_markup = "".join(
-        f'<div class="insight" data-i="{i}"><span class="insight-index">{i + 1:02d}</span>'
-        f'<span>{html.escape(ln)}</span></div>'
-        for i, ln in enumerate(lines[:4])
-    )
-    metric_cards = []
-    for metric_index, item in enumerate(metrics[:4]):
-        reveal_at = (
-            float(reveal_seconds[min(metric_index, len(reveal_seconds) - 1)])
-            if reveal_seconds else 0.0
-        )
-        next_reveal = (
-            float(reveal_seconds[metric_index + 1])
-            if metric_index + 1 < len(reveal_seconds)
-            else float(slide_duration)
-        )
-        card_life = max(0.5, next_reveal - reveal_at)
-        metric_label_markup = (
-            f'<div class="metric-label">{html.escape(item["label"])}</div>'
-            if item.get("label") else ""
-        )
-        metric_cards.append(
-            f'<div class="metric-card" style="--card-delay:{reveal_at:.3f}s;'
-            f'--card-life:{card_life:.3f}s">'
-            f'{metric_label_markup}'
-            f'<div class="metric-value">{html.escape(item["value"])}</div>'
-            f'<div class="metric-detail">{html.escape(item["detail"])}</div>'
-            '</div>'
-        )
-    metric_markup = "".join(metric_cards)
-    metrics_section = f'<div class="metrics">{metric_markup}</div>' if metric_markup else ""
-    chart_markup = ""
-    if chart and chart.get("points"):
-        max_value = max(abs(point["value"]) for point in chart["points"]) or 1.0
-        bars = []
-        for point in chart["points"]:
-            width = max(3.0, min(100.0, abs(point["value"]) / max_value * 100))
-            value_text = f'{point["value"]:,.2f}'.rstrip("0").rstrip(".")
-            bars.append(
-                '<div class="chart-row">'
-                f'<div class="chart-label">{html.escape(point["label"])}</div>'
-                f'<div class="chart-track"><div class="chart-bar {"negative" if point["value"] < 0 else "positive"}" '
-                f'style="width:{width:.1f}%"></div></div>'
-                f'<div class="chart-value">{value_text}{html.escape(chart.get("unit") or "")}</div>'
-                '</div>'
-            )
-        chart_markup = (
-            '<div class="chart-visual">'
-            f'{"".join(bars)}'
-            '</div>'
-        )
-    else:
-        # 沒有真實圖表資料就不顯示空白模板或固定提示字。
-        chart_markup = ""
-    chart_delay = float(reveal_seconds[0]) if reveal_seconds else 0.0
-    chart_life = max(0.5, float(slide_duration) - chart_delay)
-    chart_markup = (
-        f'<div class="chart-timed" style="--chart-delay:{chart_delay:.3f}s;'
-        f'--chart-life:{chart_life:.3f}s">{chart_markup}</div>'
-    )
-    reveal_json = json.dumps([round(x, 3) for x in reveal_seconds])
-    return f"""<!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8">
-<style>
-@page {{ margin: 0; }}
-* {{ box-sizing: border-box; }}
-html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
-  overflow: hidden; background: #050914; }}
-.stage {{ position: relative; width: {MAIN_W}px; height: {MAIN_H}px;
-  padding: 58px 86px 54px; overflow: hidden;
-  background: radial-gradient(100% 100% at 50% 0%, #142746 0%, #091426 48%, #050914 100%);
-  font-family: "Noto Sans CJK TC", "Noto Sans CJK", "Microsoft JhengHei", sans-serif; }}
-.broll {{ position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; z-index: 2; opacity: 1;
-  animation: none; }}
-.dark-mask {{ display: none; }}
- .content {{ position: relative; z-index: 3; width: 100%; height: calc(100% - 150px); display: flex; flex-direction: column; }}
-.stage.has-broll .content {{ animation: none !important; }}
-@keyframes storyBrollInterlude {{
-  0%, 68%, 94%, 100% {{ opacity: 0; }}
-  72%, 90% {{ opacity: 1; }}
-}}
-@keyframes storySlideInterlude {{
-  0%, 68%, 94%, 100% {{ opacity: 1; }}
-  72%, 90% {{ opacity: 0; }}
-}}
-.topline {{ display: flex; align-items: center; justify-content: space-between;
-  color: #9fb4d1; font-size: 24px; letter-spacing: 3px; font-weight: 700; }}
-.brand {{ color: #fbbf24; }}
-.headline {{ margin-top: 22px; display: flex; align-items: flex-end; gap: 28px; }}
-.big {{ color: #ffffff; font-size: 66px; font-weight: 900; line-height: 1.16;
-  letter-spacing: 1px; max-width: 1420px; overflow-wrap: anywhere;
-  text-shadow: 0 4px 24px rgba(0,0,0,.55); }}
-.headline-mark {{ flex: 0 0 12px; height: 62px; background: #fbbf24; border-radius: 8px; }}
-.metrics {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px; margin-top: 32px; min-height: 190px; }}
-.metric-card {{ min-width: 0; padding: 22px 24px; border: 1px solid rgba(125,160,205,.28);
-  border-radius: 18px; background: rgba(9,22,42,.42); backdrop-filter: blur(5px); opacity:0; visibility:hidden;
-  animation:metricPop var(--card-life,3s) ease both; animation-delay:var(--card-delay,0s); }}
-@keyframes metricPop {{
-  0% {{ opacity:0; visibility:hidden; transform:translateY(14px) scale(.98); }}
-  5%,88% {{ opacity:1; visibility:visible; transform:translateY(0) scale(1); }}
-  100% {{ opacity:0; visibility:hidden; transform:translateY(-8px) scale(.99); }}
-}}
-.metric-label {{ color: #9fb4d1; font-size: 24px; font-weight: 700; }}
-.metric-value {{ margin-top: 12px; color: #fbbf24; font-size: 48px; font-weight: 900;
-  line-height: 1.12; overflow-wrap: anywhere; }}
-.metric-detail {{ margin-top: 10px; color: #d5deea; font-size: 20px; line-height: 1.35; }}
-.metric-source {{ margin-top: 7px; color: #8296b2; font-size: 15px; line-height: 1.25; }}
-.chart-source {{ margin-top: 10px; color: #8296b2; font-size: 16px; line-height: 1.3; }}
-.lower {{ display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 28px;
-  flex: 1; min-height: 0; }}
-.panel {{ min-width: 0; padding: 24px 28px; border: 1px solid rgba(125,160,205,.25);
-  border-radius: 18px; background: rgba(8,19,37,.42); backdrop-filter: blur(5px); overflow: hidden; }}
-.chart-timed {{ min-width:0; min-height:0; opacity:0; visibility:hidden;
-  animation:chartPop var(--chart-life,5s) ease both;
-  animation-delay:var(--chart-delay,0s); }}
-@keyframes chartPop {{
-  0% {{ opacity:0; visibility:hidden; transform:translateY(12px); }}
-  4%,92% {{ opacity:1; visibility:visible; transform:translateY(0); }}
-  100% {{ opacity:0; visibility:hidden; transform:translateY(-8px); }}
-}}
-.panel-title {{ color: #ffffff; font-size: 30px; font-weight: 800; margin-bottom: 22px; }}
-.placeholder-note {{ color: #9fb4d1; font-size: 25px; line-height: 1.6; padding-top: 24px; }}
-.chart-row {{ display: grid; grid-template-columns: 170px 1fr 150px; gap: 16px;
-  align-items: center; margin: 22px 0; }}
-.chart-label {{ color: #c9d6e7; font-size: 22px; overflow-wrap: anywhere; }}
-.chart-track {{ height: 22px; border-radius: 20px; background: rgba(148,163,184,.18); overflow: hidden; }}
-.chart-bar {{ height: 100%; border-radius: 20px; background: linear-gradient(90deg,#38bdf8,#fbbf24); }}
-.chart-bar.negative {{ background: linear-gradient(90deg,#fb7185,#be123c); }}
-.chart-value {{ color: #fbbf24; font-size: 22px; font-weight: 800; text-align: right; }}
-.insights {{ display: flex; flex-direction: column; gap: 22px; }}
-.insight {{ display: flex; align-items: flex-start; gap: 16px; color: #e8eef7;
-  font-size: 26px; font-weight: 700; line-height: 1.35; }}
-.insight-index {{ flex: 0 0 42px; color: #fbbf24; font-size: 20px; padding-top: 5px; }}
-.insight.active {{ color: #ffffff; text-shadow: 0 0 18px rgba(251,191,36,.3); }}
-.insight.done {{ color: #9aa9bd; }}
-.page-footer {{ margin-top: 20px; display: flex; justify-content: space-between;
-  color: #8195b2; font-size: 18px; letter-spacing: 1px; }}
-
-/* 影片優先：Pixabay 底片持續播放，圖表與數據卡依本頁口播時段浮現。 */
-.broll {{ opacity: 1; animation: none; transition: opacity .65s ease; }}
-.stage .content {{
-  animation: storyDataOverlayLifetime var(--slide-duration, 12s) linear both !important;
-  will-change: opacity;
-}}
-@keyframes storyDataOverlayLifetime {{
-  0% {{ opacity: 0; }}
-  1.5%, 98% {{ opacity: 1; }}
-  100% {{ opacity: 0; }}
-}}
-.stage.has-broll .content {{
-  background: transparent;
-  backdrop-filter: none;
-}}
-/* 逐條重點只在對應口播期間顯示，講完後退場。 */
-.insight {{ transition: opacity .32s ease, transform .32s ease; }}
-.insight.active {{ opacity: 1 !important; visibility: visible !important; }}
-.insight.done,
-.insight:not(.active):not(.done) {{ opacity: 0 !important; visibility: hidden !important; }}
-
-/* 無固定簡報框：保留全螢幕實景，只讓正在講述的文字短暫浮現。 */
-.stage {{ padding:0 !important; }}
-.stage .content {{
-  position:absolute !important; left:6% !important; right:6% !important; top:15% !important;
-  width:88% !important; height:auto !important; max-height:72% !important;
-  min-height:0 !important; padding:0 !important; margin:0 !important;
-  display:flex !important; flex-direction:column !important; gap:18px !important;
-  background:transparent !important; overflow:visible !important;
-}}
-.stage .headline {{ margin:0 !important; display:block !important; }}
-.stage .metrics {{ display:flex !important; flex-wrap:wrap !important; gap:24px !important;
-  margin:0 !important; min-height:0 !important; }}
-.stage .lower {{ display:flex !important; flex-direction:column !important; gap:18px !important;
-  flex:none !important; min-height:0 !important; margin:0 !important; }}
-.stage .content {{ backdrop-filter:none !important; }}
-.stage .topline,.stage .page-footer,.stage .headline-mark,.stage .impact-tag,
-.stage .spotlight-badge,.stage .versus-badge,.stage .step-pill,.stage .chart-placeholder {{ display: none !important; }}
-.stage .big {{ display: inline-block; max-width: 100%; margin: 0 0 22px !important;
-  padding: 0 !important; border: 0 !important; background: transparent !important;
-  box-shadow: none !important; animation: storyTitleLife 3.8s ease both !important; }}
-@keyframes storyTitleLife {{
-  0% {{ opacity: 0; transform: translateY(18px); }}
-  12%,72% {{ opacity: 1; transform: translateY(0); }}
-  100% {{ opacity: 0; transform: translateY(-10px); }}
-}}
-.stage .panel,.stage .impact-quote-box,.stage .versus-panel,.stage .spotlight-card,
-.stage .spotlight-visual,.stage .timeline-card {{
-  border: 0 !important; border-radius: 0 !important; padding: 0 !important;
-  background: transparent !important; box-shadow: none !important; backdrop-filter: none !important;
-}}
-.stage .lower {{ display: flex !important; flex-direction: column !important; gap: 18px !important;
-  align-items: flex-start !important; justify-content: flex-start !important; }}
-.stage .insights {{ display: flex !important; flex-direction: column !important; gap: 16px !important; }}
-.stage .insight {{ padding: 0 !important; margin: 0 !important; background: transparent !important;
-  border: 0 !important; box-shadow: none !important; color: #fff !important; }}
-.stage .insight-index {{ display: none !important; }}
-.stage .metric-card {{ padding: 0 !important; border: 0 !important; border-radius: 0 !important;
-  background: transparent !important; box-shadow: none !important; backdrop-filter: none !important;
-  animation: storyMetricLife var(--card-life,3s) linear both !important;
-  animation-delay: var(--card-delay,0s) !important; }}
-@keyframes storyMetricLife {{
-  0%,100% {{ opacity: 0; transform: translateY(12px); }}
-  8%,86% {{ opacity: 1; transform: translateY(0); }}
-}}
-.stage .chart-timed {{ animation: storyChartLife var(--chart-life,5s) linear both !important;
-  animation-delay: var(--chart-delay,0s) !important; }}
-@keyframes storyChartLife {{
-  0%,100% {{ opacity: 0; transform: translateY(12px); }}
-  8%,88% {{ opacity: 1; transform: translateY(0); }}
-}}
-</style></head>
-<body>
-<div class="stage{' has-broll' if broll_path and os.path.exists(broll_path) else ''}" style="--broll-cycle:{min(18.0, max(8.0, float(reveal_seconds[-1] if reveal_seconds else 18.0))):.3f}s;--slide-duration:{max(0.1, float(slide_duration)):.3f}s;">
-  {_broll_background_html(broll_path)}
-  <div class="content">
-    <div class="headline"><div class="big">{big}</div></div>
-    {metrics_section}
-    <div class="lower">
-      {chart_markup}
-      <div class="insights">{line_markup}</div>
-    </div>
-  </div>
-</div>
-<script>
-(function () {{
-  const nodes = Array.prototype.slice.call(document.querySelectorAll(".insight"));
-  const times = {reveal_json};
-  const start = performance.now();
-  // 每頁素材由多個 3～5 秒片段串成完整頁面時長；整段播完才淡出，不循環。
-  const broll = document.querySelector(".broll");
-  if (broll) {{
-    const hideBroll = () => {{
-      broll.style.opacity = "0";
-      window.setTimeout(() => broll.pause(), 700);
-    }};
-    broll.addEventListener("ended", hideBroll, {{ once: true }});
-  }}
-  function apply(active) {{
-    for (let i = 0; i < nodes.length; i++) {{
-      nodes[i].classList.remove("active", "done");
-      if (i < active) nodes[i].classList.add("done");
-      else if (i === active) nodes[i].classList.add("active");
-    }}
-  }}
-  function tick(now) {{
-    const t = (now - start) / 1000;
-    let active = -1;
-    for (let i = 0; i < times.length; i++) if (t >= times[i]) active = i;
-    apply(active);
-    if (active < nodes.length - 1) requestAnimationFrame(tick);
-  }}
-  apply(-1);
-  requestAnimationFrame(tick);
-}})();
-</script>
-</body></html>"""
-
-
-
-def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser, page_label):
-    html_doc = _slide_html(slide, reveal_seconds, broll_path, page_label, dur_sec)
-    out_mp4 = f"story_p{idx}.mp4"
-    record_seconds = dur_sec + 0.6
-    tpad = ",tpad=stop_mode=clone:stop_duration=1"
-    with tempfile.TemporaryDirectory(prefix=f"story_slide_{idx}_") as record_dir:
-        context = browser.new_context(
-            viewport={"width": MAIN_W, "height": MAIN_H},
-            device_scale_factor=1,
-            record_video_dir=record_dir,
-            record_video_size={"width": MAIN_W, "height": MAIN_H},
-        )
-        page = context.new_page()
-        video = page.video
-        render_error = None
-        try:
-            page.set_content(html_doc, wait_until="load")
-            page.evaluate("() => document.fonts.ready.then(() => true)")
-            if broll_path:
-                page.wait_for_function(
-                    "() => { const v = document.querySelector('.broll'); "
-                    "return !!v && v.readyState >= 2 && v.videoWidth > 0 && v.videoHeight > 0; }",
-                    timeout=20000,
-                )
-                page.evaluate("() => document.querySelector('.broll').play()")
-                page.wait_for_function(
-                    "() => { const v = document.querySelector('.broll'); return v && v.currentTime > 0.15; }",
-                    timeout=10000,
-                )
-                print(f"[Minimal] 已確認 Pixabay 影片正在播放：{os.path.basename(broll_path)}")
-            page.wait_for_timeout(max(1, round(record_seconds * 1000)))
-        except Exception as error:
-            render_error = error
-        finally:
-            # Chromium 偶發自行關閉 page/context 時，close() 會拋出
-            # TargetClosedError；不可讓清理例外覆蓋真正的錄影結果或原始錯誤。
-            try:
-                context.close()
-            except Exception as close_error:
-                print(
-                    f"[Minimal] Playwright Context 已先行關閉，略過重複 close："
-                    f"{type(close_error).__name__}: {close_error}"
-                )
-        if render_error is not None:
-            raise RuntimeError(
-                f"[Minimal] 第 {idx + 1} 頁瀏覽器錄影失敗："
-                f"{type(render_error).__name__}: {render_error}"
-            ) from render_error
-        try:
-            recording_path = video.path()
-        except Exception as error:
-            raise RuntimeError(
-                f"[Minimal] 第 {idx + 1} 頁錄影檔無法完成："
-                f"{type(error).__name__}: {error}"
-            ) from error
-        if not os.path.isfile(recording_path) or os.path.getsize(recording_path) <= 0:
-            raise RuntimeError(
-                f"[Minimal] 第 {idx + 1} 頁錄影檔不存在或為空：{recording_path}"
-            )
-        filters = (
-            f"fps={FPS},scale={MAIN_W}:{MAIN_H}:flags=lanczos,"
-            f"trim=duration={record_seconds:.6f},setpts=PTS-STARTPTS{tpad},format=yuv420p"
-        )
-        subprocess.run(
-            [
-                "ffmpeg", "-y", "-i", recording_path,
-                "-vf", filters, "-t", f"{dur_sec:.6f}",
-                "-an", "-r", str(FPS), "-c:v", "libx264",
-                "-preset", "medium", "-crf", media_engine.VIDEO_CRF,
-                "-pix_fmt", "yuv420p", out_mp4,
-            ],
-            check=True,
-        )
-    return out_mp4
-
-
-# ── 逐頁 TTS 合成（雙軌發音） ────────────────────────────
 def synth_dialogues(groups, prefix):
     """groups: list of (role, text)。回傳 [(idx, fn, display, dur), ...]。"""
     with ThreadPoolExecutor(max_workers=5) as executor:
@@ -1259,152 +576,36 @@ def concat_audio(files, out_name):
     with open(list_name, "w", encoding="utf-8") as handle:
         for fn in files:
             handle.write(f"file '{os.path.abspath(fn)}'\n")
-    subprocess.run(
-        ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_name,
-         "-c", "copy", out_name],
-        check=True,
-    )
+    _concat_media(list_name, out_name)
     return out_name
-
-
 def distribute_reveal(n_lines, total_dur, dialogue_segments=None):
-    """依實際 TTS 句長與文字長度安排重點揭示，不再把整頁秒數平均切分。
+    """相容入口：依 TTS 句長與文字長度安排重點揭示時間。"""
+    return _distribute_reveal_impl(n_lines, total_dur, dialogue_segments)
 
-    dialogue_segments: [(spoken_text, actual_tts_duration), ...]。
-    視覺重點仍依序呈現，但揭示點會落在相應口播進度附近。
-    """
-    if n_lines <= 0:
-        return []
-    total = max(0.0, float(total_dur))
-    if total <= 0:
-        return []
-    segments = []
-    for item in dialogue_segments or []:
-        try:
-            spoken = str(item[0] or "").strip()
-            duration = max(0.0, float(item[1]))
-        except (TypeError, ValueError, IndexError):
-            continue
-        if spoken and duration > 0:
-            segments.append((len(spoken), duration))
-    if not segments:
-        # 缺少逐句資料時保留安全退化路徑，並明確標示不是語意級同步。
-        return [round(total * (i + 1) / n_lines, 3) for i in range(n_lines)]
-
-    total_chars = sum(chars for chars, _duration in segments)
-    anchors = []
-    for i in range(n_lines):
-        # 以每個視覺重點所代表的口播區段中點觸發，避免最後一張卡到頁尾才出現。
-        target = total_chars * (i + 0.5) / n_lines
-        consumed_chars = 0
-        elapsed = 0.0
-        anchor = total
-        for chars, duration in segments:
-            if consumed_chars + chars >= target:
-                fraction = (target - consumed_chars) / max(1, chars)
-                anchor = elapsed + duration * max(0.0, min(1.0, fraction))
-                break
-            consumed_chars += chars
-            elapsed += duration
-        anchors.append(round(max(0.05, min(total, anchor)), 3))
-
-    # 確保時間嚴格遞增，避免多個短重點在同一影格同時觸發。
-    for i in range(1, len(anchors)):
-        anchors[i] = max(anchors[i], round(anchors[i - 1] + 0.08, 3))
-    return [min(total, value) for value in anchors]
-# ── 底部 54pt 自動換行字幕（ASS） ────────────────────────
+# ── Mini Story ASS 字幕（保留舊入口相容介面） ────────────
 def _fmt_ass(seconds):
-    seconds = max(0.0, seconds)
-    h, r = divmod(seconds, 3600)
-    m, s = divmod(r, 60)
-    return f"{int(h)}:{int(m):02d}:{s:05.2f}"
+    return _fmt_story_ass_impl(seconds)
 
 
 def _clean_subtitle_text(text):
-    """字幕去除中英文標點；保留 1.25、27.53% 等數字格式。"""
-    source = presentation.strip_bracket_tags(
-        presentation.sanitize_text(str(text or ""))
-    )
-    source = re.sub(r"\s+", " ", source).strip()
-    cleaned = []
-    for index, char in enumerate(source):
-        if char == "." and index > 0 and index + 1 < len(source):
-            if source[index - 1].isdigit() and source[index + 1].isdigit():
-                cleaned.append(char)
-                continue
-        if char == "%" and index > 0 and source[index - 1].isdigit():
-            cleaned.append(char)
-            continue
-        if unicodedata.category(char).startswith("P"):
-            continue
-        cleaned.append(char)
-    return re.sub(r"\s+", " ", "".join(cleaned)).strip()
+    return _clean_story_subtitle_impl(text, presentation)
 
 
 def _split_ass_subtitle(text, max_width, font_size=54):
-    """依字型實際寬度切成單行片段；每個片段獨立計時，絕不使用 ASS 多行換行。"""
-    font = ImageFont.truetype(media_engine.get_system_font_path(), font_size)
-    tokens = re.findall(r"\d+(?:\.\d+)?%?|[A-Za-z]+(?:[A-Za-z0-9._-]*[A-Za-z0-9])?|.", text)
-    chunks = []
-    current = ""
-    for token in tokens:
-        candidate = current + token
-        if current and font.getlength(candidate) > max_width:
-            if current.strip():
-                chunks.append(current.strip())
-            current = token.strip()
-        else:
-            current = candidate
-    if current.strip():
-        chunks.append(current.strip())
-    return chunks
+    return _split_story_subtitle_impl(
+        text, max_width, media_engine, font_size=font_size
+    )
 
 
 def build_ass(events, out_path):
-    """逐行字幕：同一時間只顯示一行，依口播時長分配每行顯示時間。"""
-    header = (
-        "[Script Info]\nScriptType: v4.00+\n"
-        f"PlayResX: {MAIN_W}\nPlayResY: {MAIN_H}\nWrapStyle: 2\nScaledBorderAndShadow: yes\n\n"
-        "[V4+ Styles]\n"
-        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, "
-        "BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, "
-        "BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
-        "Style: Main,Noto Sans CJK TC,54,&H00FFFFFF,&H00FFFFFF,&H00202838,&H64000000,"
-        "-1,0,0,0,100,100,0,0,1,3,1,2,300,300,72,1\n\n"
-        "[Events]\n"
-        "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
+    return _build_story_ass_impl(
+        events,
+        out_path,
+        main_width=MAIN_W,
+        main_height=MAIN_H,
+        media_engine=media_engine,
+        presentation=presentation,
     )
-    font = ImageFont.truetype(media_engine.get_system_font_path(), 54)
-    lines = []
-    max_width = max(400, MAIN_W - 560)
-    for start, end, spoken in events:
-        if end <= start:
-            continue
-        clean = _clean_subtitle_text(spoken)
-        if not clean:
-            continue
-        chunks = _split_ass_subtitle(clean, max_width, font_size=54)
-        if not chunks:
-            continue
-        weights = [max(1.0, font.getlength(chunk)) for chunk in chunks]
-        total_weight = sum(weights)
-        duration = end - start
-        elapsed_weight = 0.0
-        line_start = start
-        for index, (chunk, weight) in enumerate(zip(chunks, weights)):
-            elapsed_weight += weight
-            line_end = end if index == len(chunks) - 1 else start + duration * elapsed_weight / total_weight
-            if line_end > line_start:
-                lines.append(
-                    f"Dialogue: 0,{_fmt_ass(line_start)},{_fmt_ass(line_end)},Main,,300,300,72,,{chunk}"
-                )
-            line_start = line_end
-    if not lines:
-        lines.append("Dialogue: 0,0:00:00.00,0:00:01.00,Main,,0,0,0,,")
-    with open(out_path, "w", encoding="utf-8") as handle:
-        handle.write(header + "\n".join(lines) + "\n")
-    print(f"[Minimal] 逐行字幕完成：{len(lines)} 行；每個時間區間僅一行，已移除標點。")
-    return out_path
 
 
 # ── 把開場＋各頁整理成統一頁面列表 ────────────────────────
@@ -1450,33 +651,13 @@ def build_pages(story):
             }
         )
     return pages
-# ── 主片合成 ─────────────────────────────────────────────
-def _escape_filter_path(path):
-    r"""把檔案路徑轉成 FFmpeg filtergraph 內可安全使用的形式。
-
-    `subtitles=`/`ass=` 濾鏡的路徑若含 `:`、`\`、`'` 會被 filtergraph 解析器
-    誤判，導致 libass 打不開檔案而回傳 exit status 234。這裡統一轉為絕對
-    路徑、正斜線，並跳脫 filtergraph 保留字元。
-    """
-    absolute = os.path.abspath(path).replace("\\", "/")
-    return absolute.replace("\\", "\\\\").replace(":", "\\:").replace("'", "\\'")
 
 
 def _ensure_nonempty_file(path, label):
-    """確認輸入檔案存在且大小 > 0，否則丟出含檢查重點的錯誤。"""
-    if not os.path.exists(path):
-        raise FileNotFoundError(
-            f"[Minimal] 主片合成缺少輸入 [{label}]：{path} 不存在。"
-            "請檢查前一步驟是否成功產出該檔案。"
-        )
-    size = os.path.getsize(path)
-    if size <= 0:
-        raise RuntimeError(
-            f"[Minimal] 主片合成輸入 [{label}] 為空檔（0 bytes）：{path}。"
-        )
-    return size
+    return _ensure_nonempty_file_impl(path, label, context="Minimal")
 
 
+# ── 主片合成 ─────────────────────────────────────────────
 def _mux_story_avatars(video_path, audio_path, output_path, subtitle_path, speaker_intervals, speech_end):
     """沿用 Render and Upload Podcast 的 VTuber 合成方式，依實際說話時間切換兩位主持人。"""
     talk_videos = {

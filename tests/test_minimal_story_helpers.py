@@ -1,0 +1,87 @@
+"""Regression tests for the Mini Story integration helpers."""
+
+import os
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from media.story_slides import _broll_background_html, _slide_html
+from media.story_capture import render_slide_video
+
+import build_minimal_story
+
+
+class MiniStoryMarketDataTests(unittest.TestCase):
+    @patch(
+        "build_minimal_story.market_data.fetch_market_quote",
+        side_effect=[(65000.0, 1.25), (3200.0, -0.75)],
+    )
+    @patch(
+        "build_minimal_story.market_data.fetch_coingecko_quotes",
+        return_value={"BTCUSDT": {"price": 65000.0}},
+    )
+    def test_opening_prices_use_shared_validated_quote_provider(
+        self, fetch_quotes, fetch_market_quote
+    ):
+        prices = build_minimal_story.fetch_opening_prices()
+
+        self.assertEqual(prices["BTC"], {"usd": 65000.0, "change": 1.25})
+        self.assertEqual(prices["ETH"], {"usd": 3200.0, "change": -0.75})
+        fetch_quotes.assert_called_once_with()
+        self.assertEqual(fetch_market_quote.call_count, 2)
+        self.assertEqual(
+            [call.args[0] for call in fetch_market_quote.call_args_list],
+            ["BTCUSDT", "ETHUSDT"],
+        )
+
+
+
+
+class MiniStorySlideHtmlTests(unittest.TestCase):
+    def test_slide_capture_entry_is_importable(self):
+        self.assertTrue(callable(render_slide_video))
+
+    def test_slide_html_escapes_user_text_and_applies_timing(self):
+        document = _slide_html(
+            {
+                "big": "<測試標題>",
+                "lines": ["來源支持的重點"],
+                "metrics": [],
+                "chart": None,
+            },
+            [0.75],
+            None,
+            "第 1 頁",
+            slide_duration=5.0,
+        )
+        self.assertIn("&lt;測試標題&gt;", document)
+        self.assertIn("--slide-duration:5.000s", document)
+
+    def test_broll_background_is_embedded_as_data_uri(self):
+        with tempfile.NamedTemporaryFile(suffix=".mp4", delete=False) as handle:
+            handle.write(b"x" * 2048)
+            path = handle.name
+        try:
+            markup = _broll_background_html(path)
+            self.assertIn("data:video/mp4;base64,", markup)
+            self.assertIn('class="broll"', markup)
+        finally:
+            os.unlink(path)
+
+
+
+class MiniStoryConfigurationTests(unittest.TestCase):
+    def test_story_configuration_is_present(self):
+        self.assertEqual(
+            (build_minimal_story.TARGET_MIN_CHARS, build_minimal_story.TARGET_MAX_CHARS),
+            (2600, 3400),
+        )
+        self.assertEqual(
+            (build_minimal_story.MAX_LINES_PER_SLIDE, build_minimal_story.MAX_LINE_CHARS),
+            (4, 14),
+        )
+        self.assertIn("CHATGPT.TXT", build_minimal_story.CHATGPT_FILENAMES)
+        self.assertEqual(build_minimal_story.CHATGPT_MIN_CHARS, 100)
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,255 @@
+"""Regression tests for the focused data modules."""
+
+import time
+import unittest
+from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+from data.dca import (
+    dca_usd_view,
+    latest_close_on_or_before,
+    scheduled_dca_dates,
+)
+from data.indicators import (
+    calc_rsi,
+    calc_sma,
+    calculate_rsi_series,
+    calculate_sma_series,
+    find_rsi_oversold_events,
+)
+from data.news import filter_recent_entries, is_core_crypto_news, is_pure_ai_news
+from data.onchain import (
+    format_oversold_report,
+    format_stablecoin_market_cap_report,
+)
+from data.prices import (
+    parse_source_datetime,
+    validate_market_quote,
+    validate_market_series,
+)
+
+
+class NewsModuleTests(unittest.TestCase):
+    def test_crypto_news_is_recognized(self):
+        entry = {
+            "title": "Bitcoin ETF sees renewed institutional inflows",
+            "summary": "Bitcoin demand rises as funds report fresh inflows.",
+        }
+        self.assertTrue(is_core_crypto_news(entry))
+        self.assertFalse(is_pure_ai_news(entry))
+
+    def test_pure_ai_news_is_excluded(self):
+        entry = {
+            "title": "OpenAI announces a new language model",
+            "summary": "The company introduced new model capabilities.",
+        }
+        self.assertTrue(is_pure_ai_news(entry))
+        self.assertFalse(is_core_crypto_news(entry))
+
+    def test_freshness_filter_rejects_stale_and_future_entries(self):
+        now = datetime.now(timezone.utc)
+        recent = {
+            "title": "Bitcoin market update",
+            "summary": "Bitcoin trades as crypto markets react.",
+            "published_parsed": time.gmtime((now - timedelta(hours=2)).timestamp()),
+        }
+        stale = {
+            "title": "Ethereum market update",
+            "summary": "Ethereum and crypto markets.",
+            "published_parsed": time.gmtime((now - timedelta(hours=48)).timestamp()),
+        }
+        future = {
+            "title": "Solana market update",
+            "summary": "Solana and crypto markets.",
+            "published_parsed": time.gmtime((now + timedelta(hours=1)).timestamp()),
+        }
+
+        accepted, discarded = filter_recent_entries(
+            [[recent, stale, future]], now, ZoneInfo("Asia/Taipei")
+        )
+
+        self.assertEqual(len(accepted), 1)
+        self.assertEqual(accepted[0][1]["title"], recent["title"])
+        self.assertEqual(discarded["stale"], 1)
+        self.assertEqual(discarded["future"], 1)
+
+
+
+class IndicatorModuleTests(unittest.TestCase):
+    def test_simple_moving_average_and_rsi(self):
+        self.assertEqual(calc_sma([10, 20, 30], 2), "25")
+        self.assertEqual(calc_rsi([1, 2, 3, 4], 3), "50.00")
+
+    def test_series_calculations_preserve_warmup(self):
+        closes = [1, 2, 3, 2, 4, 5]
+        sma = calculate_sma_series(closes, 3)
+        rsi = calculate_rsi_series(closes, 3)
+        self.assertEqual(sma[:2], [None, None])
+        self.assertAlmostEqual(sma[2], 2.0)
+        self.assertIsNone(rsi[2])
+        self.assertIsNotNone(rsi[3])
+
+    def test_oversold_events_are_grouped(self):
+        history = [{"date": date(2026, 1, day)} for day in (1, 2, 3, 4, 5)]
+        values = [None, 25.0, 20.0, 35.0, 28.0]
+        events = find_rsi_oversold_events(
+            history, values, date(2026, 1, 5), threshold=30
+        )
+        self.assertEqual(len(events), 2)
+        self.assertEqual(events[0]["low_rsi"], 20.0)
+
+
+
+class DcaModuleTests(unittest.TestCase):
+    def test_schedule_generates_only_monthly_25th(self):
+        dates = scheduled_dca_dates(date(2026, 1, 20), date(2026, 3, 26))
+        self.assertEqual(
+            dates,
+            [date(2026, 1, 25), date(2026, 2, 25), date(2026, 3, 25)],
+        )
+
+    def test_latest_close_respects_maximum_age(self):
+        closes = {
+            date(2026, 1, 20): 32.0,
+            date(2026, 1, 24): 32.5,
+        }
+        self.assertEqual(
+            latest_close_on_or_before(closes, date(2026, 1, 25)),
+            32.5,
+        )
+        self.assertIsNone(
+            latest_close_on_or_before(
+                {date(2026, 1, 1): 32.0}, date(2026, 1, 25), max_age_days=7
+            )
+        )
+
+    def test_usd_view_uses_latest_position_and_current_price(self):
+        portfolio = {
+            "records": [
+                {
+                    "date": "2026-01-25",
+                    "usd_invested": 100.0,
+                    "btc_bought": 0.002,
+                    "btc_price_usd": 50000,
+                    "twd_invested": 10000,
+                    "twd_rate": 32.0,
+                },
+                {
+                    "date": "2026-02-25",
+                    "usd_invested": 100.0,
+                    "btc_bought": 0.0025,
+                    "btc_price_usd": 40000,
+                    "twd_invested": 10000,
+                    "twd_rate": 32.0,
+                },
+            ]
+        }
+        result = dca_usd_view(portfolio, 45000)
+        self.assertEqual(result["total_invested"], 200.0)
+        self.assertEqual(result["current_value"], 202.5)
+        self.assertEqual(result["total_btc"], "0.00450000")
+        self.assertEqual(result["roi_pct"], 1.25)
+        self.assertEqual(result["latest_date"], "2026-02-25")
+
+
+
+class OnchainModuleTests(unittest.TestCase):
+    def test_oversold_report_explains_indicator_limit(self):
+        report = format_oversold_report(
+            [{"start_date": "2026-01-01", "low_date": "2026-01-02", "low_rsi": 21.5}],
+            [None, 28.0, 31.0],
+        )
+        self.assertIn("目前未低於30", report)
+        self.assertIn("不代表價格已見底", report)
+
+    def test_stablecoin_report_omits_missing_windows(self):
+        report = format_stablecoin_market_cap_report({
+            7: {
+                "start_date": date(2026, 1, 1),
+                "end_date": date(2026, 1, 8),
+                "change_amount": 1_000_000,
+                "change_pct": 0.5,
+            },
+            30: None,
+        })
+        self.assertIn("近7日增加", report)
+        self.assertNotIn("近30日", report)
+
+
+
+class PriceModuleTests(unittest.TestCase):
+    def test_source_datetime_normalizes_to_utc(self):
+        parsed = parse_source_datetime("2026-01-01T08:00:00+08:00")
+        self.assertEqual(parsed.isoformat(), "2026-01-01T00:00:00+00:00")
+
+    def test_market_quote_rejects_invalid_values(self):
+        now = datetime.now(timezone.utc)
+        with self.assertRaises(ValueError):
+            validate_market_quote(0, 1.0, now, "BTC", "unit-test")
+        result = validate_market_quote(50000, 1.5, now, "BTC", "unit-test")
+        self.assertEqual(result, (50000, 1.5))
+
+    def test_market_series_checks_minimum_history(self):
+        now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
+        candles = [[now_ms + i * 60000, None, None, None, 100 + i] for i in range(5)]
+        closes = validate_market_series(candles, "1d", 5, "unit-test")
+        self.assertEqual(closes, [100, 101, 102, 103, 104])
+        with self.assertRaises(ValueError):
+            validate_market_series(candles[:2], "1d", 5, "unit-test")
+
+
+
+
+from data.special_topic import (
+    SUPPORTED_COINS,
+    calc_rsi as calc_special_rsi,
+    calc_sma as calc_special_sma,
+    coin_alias_matches,
+    coin_match_score,
+    deduplicate_articles,
+    entry_timestamp,
+)
+
+
+class SpecialTopicHelperTests(unittest.TestCase):
+    def test_supported_coin_tickers_match_whole_tokens(self):
+        self.assertTrue(coin_alias_matches("BTC ETF inflows", "BTC"))
+        self.assertFalse(coin_alias_matches("BTCO ETF inflows", "BTC"))
+        self.assertTrue(coin_alias_matches("以太坊升級", "以太坊"))
+
+    def test_title_mentions_have_higher_weight_than_summary(self):
+        title_only = {"title": "Bitcoin ETF update", "summary": ""}
+        summary_only = {"title": "", "summary": "Bitcoin ETF update"}
+        self.assertGreater(
+            coin_match_score(title_only, "BTC"),
+            coin_match_score(summary_only, "BTC"),
+        )
+        self.assertEqual(len(SUPPORTED_COINS), 6)
+
+    def test_article_deduplication_keeps_newest_url_entry(self):
+        articles = [
+            {"title": "Older headline", "link": "https://example.com/a", "published": 1},
+            {"title": "Newer headline", "link": "https://example.com/a", "published": 2},
+            {"title": "No URL", "link": "", "published": 3},
+            {"title": "no url", "link": "", "published": 2},
+        ]
+        unique = deduplicate_articles(articles)
+        self.assertEqual(len(unique), 2)
+        self.assertEqual(unique[0]["title"], "No URL")
+        self.assertEqual(unique[1]["title"], "Newer headline")
+
+    def test_rss_timestamp_and_simple_indicators(self):
+        stamp = time.gmtime(1_700_000_000)
+        self.assertEqual(entry_timestamp({"published_parsed": stamp}), 1_700_000_000)
+        self.assertEqual(entry_timestamp({}), 0)
+        self.assertEqual(calc_special_sma([10, 20, 30], 2), 25)
+        self.assertIsNone(calc_special_sma([10], 2))
+        self.assertEqual(calc_special_rsi([1, 2, 3, 4], 3), 100.0)
+        self.assertEqual(calc_special_rsi([4, 4, 4, 4], 3), 50.0)
+        self.assertIsNone(calc_special_rsi([1, 2, 3], 3))
+
+
+
+
+if __name__ == "__main__":
+    unittest.main()
