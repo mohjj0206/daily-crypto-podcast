@@ -116,12 +116,6 @@ MAX_LINE_CHARS = 14
 CHATGPT_FILENAMES = ("CHATGPT.txt", "CHATGPT.TXT")
 # 有效內文（去除 # 註解與空白行後）超過此字數才進入專屬主題製片模式。
 CHATGPT_MIN_CHARS = 100
-# CHATGPT.txt 的預設註解內容（無實質素材時的狀態，也是製片後還原的內容）。
-CHATGPT_DEFAULT_CONTENT = (
-    "# 若要使用 ChatGPT 深度討論內容製片，請將完整文章貼於此檔案並執行 Minimal Story workflow；"
-    "若無實質內容則自動抓取當日即時新聞。\n"
-)
-
 # 男主播唯一名稱為「比特汪」：本模組自己的文字清洗函式，
 # 無條件把「位元汪／位元犬」等錯誤譯名一律修正為「比特汪」。
 _WRONG_DOG_RE = re.compile(r"位元[汪犬]")
@@ -246,36 +240,6 @@ def _validate_story_video(path, label):
         f"{os.path.getsize(path):,} bytes。"
     )
     return {"duration_seconds": round(duration, 3), "size_bytes": os.path.getsize(path)}
-
-
-def reset_chatgpt_file(path=None):
-    """重置前先建立並驗證不可覆寫的原始備份，備份失敗時絕不清空素材。"""
-    target = path or _chatgpt_path()
-    try:
-        if not os.path.isfile(target):
-            print(f"[Minimal] 找不到 {target}；不建立空白檔，也不執行重置。")
-            return False
-        backup_dir = os.path.join(BASE_DIR, "backups", "chatgpt")
-        os.makedirs(backup_dir, exist_ok=True)
-        stamp = datetime.now(TW_TZ).strftime("%Y%m%dT%H%M%S%f")
-        backup_path = os.path.join(
-            backup_dir, f"{os.path.basename(target)}.{stamp}.bak"
-        )
-        with open(target, "rb") as source:
-            original_bytes = source.read()
-        with open(backup_path, "xb") as backup:
-            backup.write(original_bytes)
-        with open(backup_path, "rb") as backup:
-            if backup.read() != original_bytes:
-                raise RuntimeError("原始素材備份驗證失敗")
-        print(f"[Minimal] 原始素材已備份並驗證：{backup_path}")
-        with open(target, "w", encoding="utf-8") as handle:
-            handle.write(CHATGPT_DEFAULT_CONTENT)
-        print(f"[Minimal] 已重置 {os.path.basename(target)} 為預設註解狀態。")
-        return True
-    except Exception as err:
-        print(f"[Minimal] 備份或重置 CHATGPT.txt 失敗；保留原始素材：{err}")
-        return False
 
 
 # ── 單一主題 × 生活比喻 寫稿引擎 ──────────────────────────
@@ -2189,10 +2153,6 @@ def main():
         short_title=f"{story['topic_title']} #Shorts",
         description_suffix=_broll_attribution_text(),
     )
-    # 只有主片與 Shorts 都成功上傳後才重置自訂素材；測試、預覽或任一上傳失敗都保留原稿。
-    if used_chatgpt and chatgpt_path:
-        if not reset_chatgpt_file(chatgpt_path):
-            print("[Minimal] 警告：影片已上傳，但原始 CHATGPT 素材未能重置，請保留並檢查原檔。")
 
 
 if __name__ == "__main__":
