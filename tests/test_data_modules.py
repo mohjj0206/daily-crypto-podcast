@@ -109,30 +109,6 @@ class IndicatorModuleTests(unittest.TestCase):
 
 
 
-class IndicatorModuleTests(unittest.TestCase):
-    def test_simple_moving_average_and_rsi(self):
-        self.assertEqual(calc_sma([10, 20, 30], 2), "25")
-        self.assertEqual(calc_rsi([1, 2, 3, 4], 3), "50.00")
-
-    def test_series_calculations_preserve_warmup(self):
-        closes = [1, 2, 3, 2, 4, 5]
-        sma = calculate_sma_series(closes, 3)
-        rsi = calculate_rsi_series(closes, 3)
-        self.assertEqual(sma[:2], [None, None])
-        self.assertAlmostEqual(sma[2], 2.0)
-        self.assertIsNone(rsi[2])
-        self.assertIsNotNone(rsi[3])
-
-    def test_oversold_events_are_grouped(self):
-        history = [{"date": date(2026, 1, day)} for day in (1, 2, 3, 4, 5)]
-        values = [None, 25.0, 20.0, 35.0, 28.0]
-        events = find_rsi_oversold_events(
-            history, values, date(2026, 1, 5), threshold=30
-        )
-        self.assertEqual(len(events), 2)
-        self.assertEqual(events[0]["low_rsi"], 20.0)
-
-
 class DcaModuleTests(unittest.TestCase):
     def test_schedule_generates_only_monthly_25th(self):
         dates = scheduled_dca_dates(date(2026, 1, 20), date(2026, 3, 26))
