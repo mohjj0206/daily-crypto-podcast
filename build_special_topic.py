@@ -585,28 +585,6 @@ def build_prompts(coin_code, market, trigger, articles):
     return p1_prompt, p2_prompt
 
 
-def extract_conditions(raw, defaults):
-    conditions = []
-    for index, fallback in enumerate(defaults, 1):
-        match = re.search(
-            rf"^SLIDE_CONDITION{index}:\s*(.+)$",
-            raw,
-            re.M,
-        )
-        conditions.append(clean_txt(match.group(1)) if match else fallback)
-    cleaned = re.sub(r"^SLIDE_CONDITION\d+:.*(?:\r?\n|$)", "", raw, flags=re.M)
-    return conditions, cleaned.rstrip()
-
-
-def default_conditions(coin_code, market):
-    # 通用備援只提供可驗證的研究方向，不假設每個專題都必須分析均線、量價或情緒指標。
-    return [
-        "核心證據｜後續可驗證資料是否持續支持本集的主要論點。",
-        "反方訊號｜是否出現足以推翻目前解釋的替代證據或相反變化。",
-        "實際影響｜相關技術、使用需求或經濟誘因是否出現可觀察的變化。",
-    ]
-
-
 def make_dialogues(part1, part2):
     global SPECIAL_SLIDE_ANCHOR_INDEXES, SPECIAL_SLIDE_ANCHOR_TITLES
     title_match = re.search(r"^標題[：:]\s*(.+)$", part1, re.M)
