@@ -39,7 +39,7 @@ def create_outro_frame(main_video_width, main_video_height, get_system_font_path
         bounds = draw.textbbox((0, 0), line, font=subtitle_font)
         draw.text(
             (
-                (MAIN_VIDEO_WIDTH - (bounds[2] - bounds[0])) // 2,
+                (main_video_width - (bounds[2] - bounds[0])) // 2,
                 630 + line_index * 57,
             ),
             line,
