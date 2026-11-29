@@ -18,7 +18,6 @@ def render_tutorial_episode(
     write_broadcast_ass = dependencies["write_broadcast_ass"]
     mux_tutorial_avatars = dependencies["mux_tutorial_avatars"]
     render_tutorial_short = dependencies["render_tutorial_short"]
-    """教學長片：依動態知識卡片數量渲染，搭配雙頭像與片頭片尾。"""
     write_tutorial_thumb = dependencies["write_tutorial_thumb"]
     sections = tutorial.get("sections") or []
     if not 1 <= len(sections) <= 8:
