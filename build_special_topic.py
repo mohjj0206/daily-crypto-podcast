@@ -15,6 +15,7 @@ from io import BytesIO
 import feedparser
 from data.news import fetch_bytes as _fetch_bytes, fetch_json as _fetch_json
 from scripts.ai_provider import PRODUCTION_MODELS as GEMINI_MODELS, call_gemini as _call_gemini
+from scripts.text import clean_txt as _clean_shared_text
 from data.special_topic import (
     SUPPORTED_COINS,
     calc_rsi,
@@ -58,16 +59,8 @@ FONTS = (
 
 
 def clean_txt(value):
-    text = html.unescape(re.sub(r"<[^>]+>", " ", value or ""))
-    text = re.sub(r"(?:〈.*?〉)?這篇文章最早(?:發佈|出現)於.*", "", text)
-    text = re.sub(r"(?:延伸閱讀|版權所有|copyright|©).*", "", text, flags=re.I)
-    text = re.sub(
-        r"動區動趨|動區|BlockTempo|區塊客|blockcast\.it|Blockcast",
-        "市場消息",
-        text,
-        flags=re.I,
-    )
-    return re.sub(r"\s+", " ", text).strip()
+    text = html.unescape(re.sub(r"<[^>]+>", " ", str(value or "")))
+    return _clean_shared_text(text)
 
 
 def fetch_bytes(url, timeout=20):
