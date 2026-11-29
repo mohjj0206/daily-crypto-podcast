@@ -28,6 +28,12 @@ class SpecialTopicProviderTests(unittest.TestCase):
         self.assertIsNone(args["cache_bust_param"])
         self.assertIn("DeepDivePodcast", args["headers"]["User-Agent"])
 
+    def test_special_topic_text_cleanup_uses_shared_normalizer(self):
+        self.assertEqual(
+            build_special_topic.clean_txt("<p>BlockTempo   BTC 報導</p>"),
+            "市場消息 BTC 報導",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
