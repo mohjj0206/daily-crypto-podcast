@@ -15,10 +15,10 @@ class BrollQueryFallbackTests(unittest.TestCase):
 
         def fake_query(query, orientation):
             calls.append(query)
-            if query == "server room":
+            if query == "bitcoin mining":
                 return [{
                     "id": 987654,
-                    "tags": "server room",
+                    "tags": "bitcoin mining rig",
                     "duration": 12,
                     "videos": {"large": {"url": "https://example.test/clip.mp4"}},
                     "pageURL": "https://pixabay.com/videos/example/",
@@ -43,7 +43,7 @@ class BrollQueryFallbackTests(unittest.TestCase):
                  patch.object(broll_engine, "_download", side_effect=fake_download), \
                  patch.object(broll_engine.subprocess, "run", side_effect=fake_ffmpeg):
                 result = broll_engine.fetch_pixabay_broll_reel(
-                    "bitcoin blockchain, digital ledger, server room, global finance",
+                    "bitcoin blockchain, digital ledger, bitcoin mining, global finance",
                     4,
                     cache_dir=directory,
                     max_clips=1,
@@ -51,7 +51,7 @@ class BrollQueryFallbackTests(unittest.TestCase):
 
             self.assertIsNotNone(result)
             self.assertTrue(os.path.isfile(result))
-            self.assertEqual(calls, ["bitcoin blockchain", "digital ledger", "server room"])
+            self.assertEqual(calls, ["bitcoin blockchain", "digital ledger", "bitcoin mining"])
 
 
 class BrollConcatListTests(unittest.TestCase):
