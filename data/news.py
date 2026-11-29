@@ -6,6 +6,8 @@ import json
 import time
 import calendar
 import urllib.request
+import socket
+from urllib.error import HTTPError, URLError
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
@@ -228,21 +230,33 @@ def _load_rss_source_configs():
 def _fetch_one_rss_source(source):
     source_id = source.get("id") or source.get("name") or source.get("url")
     url = str(source["url"])
-    try:
-        raw = fetch_bytes(
-            url, timeout=20, cache_bust_param=None,
-            headers={"Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*;q=0.8"},
-        )
-        feed = feedparser.parse(raw)
-        items = list(feed.entries or [])
-        if feed.bozo:
-            print(f"[RSS] {source_id}: parser warning but kept {len(items)} entries: {feed.bozo_exception}")
-        if not items:
-            return source, [], f"empty feed (bozo={bool(feed.bozo)})"
-        return source, items, None
-    except Exception as error:
-        return source, [], str(error)
-
+    transient_http_codes = {408, 425, 429, 500, 502, 503, 504}
+    last_error = None
+    for attempt in range(2):
+        try:
+            raw = fetch_bytes(
+                url, timeout=20, cache_bust_param=None,
+                headers={"Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*;q=0.8"},
+            )
+            feed = feedparser.parse(raw)
+            items = list(feed.entries or [])
+            if feed.bozo:
+                print(f"[RSS] {source_id}: parser warning but kept {len(items)} entries: {feed.bozo_exception}")
+            if not items:
+                return source, [], f"empty feed (bozo={bool(feed.bozo)})"
+            return source, items, None
+        except HTTPError as error:
+            last_error = error
+            if error.code not in transient_http_codes or attempt == 1:
+                break
+        except (URLError, TimeoutError, socket.timeout) as error:
+            last_error = error
+            if attempt == 1:
+                break
+        except Exception as error:
+            return source, [], str(error)
+        time.sleep(1.0 + attempt)
+    return source, [], str(last_error or "unknown RSS fetch error")
 
 def _rss_entry_key(entry):
     link = str(entry.get("link") or entry.get("id") or "").strip()
