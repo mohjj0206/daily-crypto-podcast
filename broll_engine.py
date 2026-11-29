@@ -260,8 +260,22 @@ def _score_hit_relevance(hit, query):
     tags = str((hit or {}).get("tags") or "").lower()
     title = str((hit or {}).get("title") or "").lower()
     haystack = f" {tags} {title} "
-    query_words = set(re.findall(r"[a-z0-9]+", str(query or "").lower()))
-    hit_words = set(re.findall(r"[a-z0-9]+", haystack))
+    def normalized_words(value):
+        words = set(re.findall(r"[a-z0-9]+", str(value or "").lower()))
+        normalized = set()
+        for word in words:
+            if word in {"status", "series", "species", "news"}:
+                normalized.add(word)
+            elif len(word) > 5 and word.endswith("ies"):
+                normalized.add(word[:-3] + "y")
+            elif len(word) > 4 and word.endswith("s") and not word.endswith("ss"):
+                normalized.add(word[:-1])
+            else:
+                normalized.add(word)
+        return normalized
+
+    query_words = normalized_words(query)
+    hit_words = normalized_words(haystack)
     stop = {
         "the", "and", "for", "with", "from", "into", "over", "under",
         "stock", "market", "screen", "global", "business", "news",
@@ -295,7 +309,22 @@ def _score_hit_relevance(hit, query):
         scene_words -= query_asset
     # 方向詞已獨立驗證，不再重複計入場景分數。
     scene_words -= bearish | bullish
-    matched_scene = sorted(scene_words & hit_words)
+    scene_aliases = {
+        "cybersecurity": {"cybersecurity", "cyber", "security", "hack", "hacking", "attack", "breach"},
+        "breach": {"breach", "hack", "hacking", "attack", "cybersecurity", "cyber", "security"},
+        "mining": {"mining", "miner", "rig"},
+        "staking": {"staking", "stake", "validator", "node"},
+        "transaction": {"transaction", "transfer", "payment"},
+        "wallet": {"wallet", "address", "custody"},
+        "facility": {"facility", "farm", "center", "plant"},
+        "blockchain": {"blockchain", "ledger", "network"},
+        "chart": {"chart", "graph", "price"},
+        "trading": {"trading", "trade", "trader", "exchange", "orderbook"},
+    }
+    matched_scene = sorted(
+        word for word in scene_words
+        if (scene_aliases.get(word, {word}) & hit_words)
+    )
     required = 0 if (bearish_match or bullish_match) and not scene_words else (1 if len(scene_words) <= 1 else 2)
     if len(matched_scene) < required:
         return {
