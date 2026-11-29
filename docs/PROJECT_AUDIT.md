@@ -1,7 +1,7 @@
 # 專案結構盤點與整理執行紀錄
 
 盤點日期：2026-11-29
-最新執行進度：已完成初步檔案盤點、空殼／重複備份清理，並開始第一個共用媒體模組拆分。整理分支的 GitHub Actions Python Syntax Validation 已成功。
+最新執行進度：已完成空殼／重複備份清理，音訊、時間軸、字幕功能已拆成獨立模組；已建立 unittest 基線並通過 GitHub Actions。另已修正教學 Workflow 的危險清理指令。
 盤點分支基準：main @ 85843142d85688117406f06ab9df025651bba6aa
 本文件目的：記錄可追溯的檔案用途、依賴關係、風險與分階段重整方案。
 
@@ -12,7 +12,7 @@
 - 盤點到 87 個 tree 項目（含目錄）；其中 12 個 Python 檔案、5 個 GitHub Actions workflow。
 - Repository GitHub 顯示大小約 21,528 KB。
 - 主要入口：`build_and_upload.py`（每日晨報）、`build_minimal_story.py`（Mini Story）、`build_special_topic.py`（目前預設常青教學；保留 MODE=coin_special 舊路徑）、`publish_preview_to_youtube.py`（預覽成片上傳）。
-- 目前沒有完整自動化測試套件；`validate.yml` 主要執行指定 Python 檔案的 py_compile。
+- 已建立 `tests/test_media_modules.py`，以標準庫 unittest 測試音訊、時間軸與字幕核心純函式；`validate.yml` 執行 py_compile、模組 smoke test 與 unittest。完整 TTS／FFmpeg／Playwright 影片端到端測試仍未建立。
 
 ## 2. 入口與主要模組依賴
 
@@ -37,7 +37,7 @@
 | 模組 | 目前主要職責 | 初步處理 |
 |---|---|---|
 | `market_data.py` | RSS、新鮮度篩選、報價、K 線、技術指標、鏈上／衍生品、穩定幣、MVRV、DCA | 後續拆成 data 子模組 |
-| `media_engine.py` | TTS、投影片時間軸、主影片、Shorts、頭像、片頭片尾、音訊混音、教學渲染 | 第一優先拆分，但先建立完整回歸測試 |
+| `media_engine.py` | TTS、主影片、Shorts、頭像、片頭片尾、教學渲染 | 保留相容入口；音訊、時間軸、字幕已拆出，下一步拆渲染器 |
 | `script_writer.py` | 每日腳本、標題與章節、快取、教學稿、對話及內容正規化 | 拆成 daily/tutorial/validation |
 | `presentation.py` | 版面、文字格式、幣價與 MVRV 格式、旁白對應投影片、B-roll 查詢 | 保留為共用 presentation 層，再視需要拆分 |
 | `broll_engine.py` | Pixabay 搜尋、素材下載、語意篩選、快取與素材清單 | 保留獨立 media 子模組 |
@@ -95,14 +95,14 @@
 
 ## 6. 發現的結構與維護風險
 
-1. `media_engine.py` 將 TTS、字幕、主片、Shorts、頭像、音訊、教學渲染集中在同一模組，修改影響範圍大。
+1. `media_engine.py` 仍集中 TTS、主片、Shorts、頭像、片頭片尾及教學渲染；音訊、時間軸與字幕已抽離，下一步應拆 renderer。
 2. `build_minimal_story.py` 同時處理素材讀取、腳本生成、簡報 HTML、音訊、字幕、FFmpeg、縮圖、Metadata 與上傳。
 3. `market_data.py` 混合 RSS、報價、技術指標、鏈上、衍生品、MVRV 與 DCA。
 4. `script_writer.py` 混合每日晨報與教學腳本流程。
 5. 三個製片 Workflow 重複安裝相同 Python 套件；建議建立共用 `requirements.txt`，但應先確認各入口完整依賴與版本，再一次改 Workflow。
-6. `validate.yml` 的 py_compile 清單未包含 `publish_preview_to_youtube.py`；後續應納入，並增加 import／資料格式測試。
+6. `validate.yml` 已納入 `publish_preview_to_youtube.py` 與三個 media 子模組，並執行 unittest；仍需擴充真實輸入樣本與影片端到端驗證。
 7. README 的單幣專題說明與目前 `special_topic.yml` 的常青教學輸入介面不一致，應依實際程式更新。
-8. `special_topic.yml` 在提交教學進度後使用 `git checkout -- .` 與 `git clean -fd`，可能丟棄其他未提交變更或未追蹤產物；應改為只處理明確指定的進度檔案。
+8. `special_topic.yml` 原本的 `git checkout -- .` 與 `git clean -fd` 已在整理分支移除，改為只提交教學進度檔案並檢查其他追蹤檔案變更；未合併 main。
 9. 多個檔案存在重複 import（例如 `build_special_topic.py` 的 youtube_uploader、`script_writer.py` 的 daily_learner）；可在模組拆分階段一併清理，但需保留 import 順序與副作用行為。
 
 ## 7. 已完成的第一個模組拆分
@@ -134,11 +134,10 @@
 
 ## 10. 建議執行階段
 
-### Phase 1 — 盤點與依賴基線
-- 保留本文件。
-- 產生完整 import／動態檔案引用清單。
-- 確認所有 Workflow 的入口、環境變數、產物與回寫路徑。
-- 建立 py_compile 與最小 import 測試基線。
+### Phase 1 — 盤點與依賴基線（已部分完成）
+- 已建立逐檔用途清冊與主要入口依賴圖。
+- 已補上 Python 語法檢查、音訊 smoke test 與 media 模組 unittest。
+- 待補：全專案動態檔案路徑盤點、各 Workflow 的環境變數／產物／回寫路徑矩陣。
 
 ### Phase 2 — 安全清理與目錄整理
 - 只移除已證實空殼或完全重複的檔案。
