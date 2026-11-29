@@ -314,6 +314,40 @@ class BrollLocalLibraryTests(unittest.TestCase):
             self.assertTrue(os.path.isfile(result))
             online.assert_not_called()
             self.assertTrue(broll_engine.get_episode_manifest()[0]["reused_from_library"])
+    def test_local_library_clip_is_rejected_when_visual_similarity_is_low(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as directory:
+            cached_path = os.path.join(directory, "irrelevant.mp4")
+            with open(cached_path, "wb") as handle:
+                handle.write(b"cached-video")
+            record = {
+                "asset_key": "irrelevant1", "source_id": "pixabay:999:horizontal",
+                "path": cached_path, "provider": "Pixabay", "creator": "creator",
+                "source_url": "https://pixabay.com/videos/example/",
+                "title": "Bitcoin ocean", "tags": "bitcoin ocean sea",
+                "license": "Pixabay Content License", "duration_seconds": 4,
+            }
+            broll_engine.reset_episode_rotation()
+            with (
+                patch.object(broll_engine.media_asset_library, "find_assets", return_value=[record]),
+                patch.object(broll_engine, "_api_key", return_value=""),
+                patch.object(broll_engine, "score_video_relevance", return_value={
+                    "available": True, "accepted": False, "score": 0.11,
+                    "frame_scores": [0.10, 0.12, 0.11],
+                    "reason": "visual_similarity_below_threshold", "model": "test",
+                }),
+            ):
+                result = broll_engine.fetch_pixabay_broll(
+                    "bitcoin mining rigs", cache_dir=directory
+                )
+            self.assertIsNone(result)
+            self.assertEqual(broll_engine.get_episode_manifest(), [])
+            self.assertTrue(any(
+                item.get("event") == "library_rejected"
+                for item in broll_engine.get_episode_audit()
+            ))
+
     def test_local_library_is_used_before_pixabay_even_without_api_key(self):
         from unittest.mock import patch
 
