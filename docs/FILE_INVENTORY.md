@@ -83,7 +83,7 @@
 | `media/tutorial_short.py` | 常青教學 Shorts 合成。 |
 | `media/slide_renderer.py` | 每日動態投影片 HTML 與內容組裝。 |
 | `media/slide_capture.py` | 每日投影片 Playwright 錄影與 FFmpeg 輸出。 |
-| `media/story_slides.py` | Mini Story 投影片 HTML、B-roll 與 KPI／圖表 reveal。 |
+| `media/story_slides.py` | Mini Story 投影片 HTML、B-roll 與 KPI／圖表 reveal；加大口播重點、標題、數據字級並強化背景影片上的文字對比。 |
 | `media/story_capture.py` | Mini Story Playwright 錄影、錄影驗收與轉檔。 |
 | `media/main_renderer.py` | 每日主影片合成。 |
 | `media/short_renderer.py` | 每日 Shorts 合成。 |

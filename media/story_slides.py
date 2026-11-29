@@ -243,6 +243,37 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
   0%,100% {{ opacity: 0; transform: translateY(12px); }}
   8%,88% {{ opacity: 1; transform: translateY(0); }}
 }}
+
+/* Mini Story readability: larger narration overlays remain legible over moving footage. */
+.stage .big {{
+  font-size: clamp(68px, 4.1vw, 82px) !important;
+  line-height: 1.12 !important;
+  text-shadow: 0 4px 22px rgba(0,0,0,.92), 0 1px 4px rgba(0,0,0,.98) !important;
+}}
+.stage .insight {{
+  font-size: clamp(30px, 2vw, 36px) !important;
+  line-height: 1.32 !important;
+  text-shadow: 0 2px 12px rgba(0,0,0,.98), 0 1px 3px rgba(0,0,0,.95) !important;
+}}
+.stage .metric-label {{
+  font-size: 28px !important;
+  text-shadow: 0 2px 10px rgba(0,0,0,.98) !important;
+}}
+.stage .metric-value {{
+  font-size: clamp(52px, 3.4vw, 64px) !important;
+  line-height: 1.08 !important;
+  text-shadow: 0 3px 16px rgba(0,0,0,.98) !important;
+}}
+.stage .metric-detail {{
+  font-size: 24px !important;
+  line-height: 1.35 !important;
+  text-shadow: 0 2px 10px rgba(0,0,0,.98) !important;
+}}
+.stage .chart-label,.stage .chart-value {{
+  font-size: 26px !important;
+  text-shadow: 0 2px 10px rgba(0,0,0,.98) !important;
+}}
+.stage .chart-track {{ height: 24px !important; }}
 </style></head>
 <body>
 <div class="stage{' has-broll' if broll_path and os.path.exists(broll_path) else ''}" style="--broll-cycle:{min(18.0, max(8.0, float(reveal_seconds[-1] if reveal_seconds else 18.0))):.3f}s;--slide-duration:{max(0.1, float(slide_duration)):.3f}s;">

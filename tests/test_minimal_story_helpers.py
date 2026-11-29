@@ -69,6 +69,32 @@ class MiniStorySlideHtmlTests(unittest.TestCase):
             os.unlink(path)
 
 
+    def test_mini_story_uses_large_high_contrast_overlays(self):
+        document = _slide_html(
+            {"big": "BTC 市場觀察", "lines": ["價格跌破重要支撐"], "metrics": [], "chart": None},
+            [0.0],
+            None,
+            "第 1 頁",
+            slide_duration=8.0,
+        )
+        self.assertIn("font-size: clamp(68px, 4.1vw, 82px)", document)
+        self.assertIn("font-size: clamp(30px, 2vw, 36px)", document)
+        self.assertIn("font-size: clamp(52px, 3.4vw, 64px)", document)
+        self.assertIn("text-shadow: 0 2px 12px rgba(0,0,0,.98)", document)
+
+    def test_broll_stays_full_screen_behind_transparent_text(self):
+        document = _slide_html(
+            {"big": "BTC 市場觀察", "lines": ["價格跌破重要支撐"], "metrics": [], "chart": None},
+            [0.0],
+            None,
+            "第 1 頁",
+            slide_duration=8.0,
+        )
+        self.assertIn("object-fit: cover; z-index: 2; opacity: 1", document)
+        self.assertIn("z-index: 3", document)
+        self.assertIn("background: transparent !important", document)
+
+
 
 class MiniStoryConfigurationTests(unittest.TestCase):
     def test_story_configuration_is_present(self):

@@ -573,3 +573,12 @@
 - 新增 `tests/test_slide_readability.py`，守住字級、對比、彩色卡片與縮字下限；檔案已加入清冊。
 - 本次修改的是每日主片共用動態投影片 renderer；Mini Story 有獨立的 `media/story_slides.py`，本輪未更動該流程，避免不同影片版型被意外改動。
 - 尚未執行實際 Playwright／FFmpeg 成片視覺驗收；必須等 GitHub Actions 執行後再確認字體在 1080p 輸出中的實際大小與版面是否溢位。
+
+
+## 46. Mini Story 動態背景上的文字可讀性（2026-11-29）
+
+- Mini Story 使用獨立的 `media/story_slides.py`，不會自動繼承每日主片 renderer 的字體調整；本次補齊獨立版型的可讀性。
+- 放大標題、逐條口播重點、KPI 數值與圖表標籤，並增加深色文字陰影，提升明亮 B-roll 畫面上的辨識度。
+- 保持 B-roll 全螢幕位於底層、文字位於上層，不新增不透明簡報底板，避免遮住背景影片。
+- 新增 Mini Story HTML regression tests，驗證字級、文字陰影與 B-roll 疊放層級。
+- 僅修改 Mini Story 投影片 HTML 與測試／文件；未執行實際 Playwright 錄影、FFmpeg 製片或 YouTube 上傳。
