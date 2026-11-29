@@ -414,3 +414,12 @@
 - `build_minimal_story.py` 保留原函式名稱的相容匯入，現有深度稿生成流程與 `CHATGPT.TXT` 讀取方式不變。
 - 新增離線單元測試，涵蓋 Markdown 章節、來源區段停止條件、實際口播覆蓋、動態篇幅及 JSON 格式。
 - CI 加入模組編譯與 import smoke test；沒有讀寫或重置任何研究原稿。
+
+## 24. 單幣專題純資料邏輯拆分（2026-11-29）
+
+- 新增 `data/special_topic.py`，集中舊單幣專題的幣種設定、RSS 時間戳、幣種別名比對、文章相關度分數、新聞去重、SMA 與 RSI 純函式。
+- `build_special_topic.py` 改為匯入上述函式，保留既有函式呼叫名稱與單幣專題執行流程；本輪未改動常青教學、TTS、FFmpeg、Playwright 或 YouTube 發布邏輯。
+- `tests/test_data_modules.py` 新增純函式測試，並移除原有重複的技術指標 import。
+- `validate.yml` 增加新模組語法檢查、import smoke test，以及 `build_special_topic` 入口載入檢查。
+- 本輪未執行任何正式製片或上傳；GitHub 目前尚未回報這批最新提交的 Actions check-run，因此測試狀態仍標示為待 CI 驗證。
+- 新模組不讀寫 DCA 帳本、研究稿、教學進度或其他執行狀態檔案。
