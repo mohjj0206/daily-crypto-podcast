@@ -2,6 +2,25 @@
 
 
 def render_short_video(
+    sdata, mdata, config, *, script_writer, presentation, broll_engine,
+    synth_audio_segment, split_short_subtitle_text, short_subtitle_visual_width,
+    highlight_key_numbers, fmt_ass_t, keyword_pattern, short_video_width,
+    short_video_height, short_design_width, short_design_height,
+    short_output_scale, video_fps, video_crf,
+):
+    import base64
+    import html
+    import io
+    import os
+    import re
+    import subprocess
+    import tempfile
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+    from opencc import OpenCC
+    from PIL import Image
+    from playwright.sync_api import sync_playwright
+
     is_test = config["is_test"]
     today_str = config["today_str"]
     short_target_chars = 45 if is_test else 230
