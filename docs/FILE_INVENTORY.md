@@ -38,7 +38,7 @@
 | `build_minimal_story.py` | KEEP/REFACTOR | Mini Story 入口；2,160 行，優先拆分內容、音訊、字幕、渲染與發布。 |
 | `build_special_topic.py` | KEEP/REFACTOR | 目前預設常青教學，另保留 MODE=coin_special 舊路徑；拆成兩個獨立 pipeline。 |
 | `market_data.py` | KEEP/REFACTOR | 2,273 行；拆分新聞、行情、技術指標、鏈上、衍生品、MVRV、DCA。 |
-| `media_engine.py` | KEEP/REFACTOR | 677 行；音訊、時間軸、字幕、TTS、縮圖、頭像、片尾、教學卡片、錄製器、主題圖示、動態投影片、Shorts 與主影片 renderer 已抽至 `media/audio.py`、`media/timeline.py`、`media/subtitles.py`、`media/tts.py`、`media/thumbnails.py`、`media/avatars.py`、`media/branding.py`、`media/tutorial_cards.py`、`media/tutorial_render.py`、`media/topic_art.py`、`media/slide_renderer.py`、`media/short_renderer.py`、`media/main_renderer.py`、`media/tutorial_episode.py`，其餘以相容包裝與少量共用 helper 為主。 |
+| `media_engine.py` | KEEP/REFACTOR | 369 行；19 個專責媒體模組已抽至 `media/`，本檔保留相容入口與教學流程協調。 |
 | `script_writer.py` | KEEP/REFACTOR | 1,731 行；拆分每日稿、教學稿、Metadata、驗證與文字處理。 |
 | `presentation.py` | KEEP/REFACTOR | 共用版型、文字格式、旁白對應與 B-roll 查詢；先保留穩定介面。 |
 | `broll_engine.py` | KEEP | Pixabay 查詢、語意篩選、下載、快取與素材清單。 |
@@ -77,28 +77,25 @@
 | 路徑 | 分類 | 用途與判斷 |
 |---|---|---|
 | `media/__init__.py` | KEEP | 共用媒體處理 package 標記。 |
-| `media/audio.py` | KEEP | 從 media_engine 抽出的背景音生成、轉場音效生成與旁白混音；保持標準庫依賴。 |
-| `media/timeline.py` | KEEP | 對話解析、投影片錨點、頁面時長與 reveal 時間計算；以 callback 保留文字正規化彈性。 |
-| `media/subtitles.py` | KEEP | ASS 時間格式、字幕視覺字寬、Shorts 斷句、換行、數字重點標示與 reveal timestamp。 |
-| `media/tts.py` | KEEP | Google TTS SSML 分段、雙主持人語音合成、voice fallback、片尾音訊準備。 |
-| `media/thumbnails.py` | KEEP | 主片縮圖標題排版、CJK hook、每日市場訊號 hook 與縮圖繪製。 |
-| `media/avatars.py` | KEEP | 雙主持人頭像來源讀取、影片首幀 fallback、裁切與 speaking/listening 素材產生。 |
-| `media/branding.py` | KEEP | 片尾靜態畫面繪製與片尾影片輸出。 |
-| `media/tutorial_cards.py` | KEEP | 教學卡片 HTML、版型內容與 B-roll 背景嵌入。 |
-| `media/tutorial_render.py` | KEEP | Playwright 教學卡片錄影、B-roll 播放等待與 FFmpeg 輸出。 |
-| `media/topic_art.py` | KEEP | Gemini 圖像生成、CoinGecko 圖示 fallback 與本地幣種徽章。 |
-| `media/slide_renderer.py` | KEEP | 動態投影片 HTML、揭示動畫、Playwright 錄影與 FFmpeg 輸出。 |
-| `media/main_renderer.py` | KEEP | 每日主影片旁白、時間軸、投影片、頭像、字幕與成片合成。 |
-| `media/short_renderer.py` | KEEP | Shorts 短稿、語音、字幕、B-roll、直式畫面與最終合成。 |
-| `media/tutorial_episode.py` | KEEP | 常青教學長片流程協調：TTS、卡片、B-roll、字幕、頭像、Shorts 與縮圖。 |
+| `media/audio.py` | KEEP | 背景音生成、轉場音效生成與旁白混音。 |
+| `media/timeline.py` | KEEP | 對話解析、投影片錨點、頁面時長與 reveal 時間計算。 |
+| `media/subtitles.py` | KEEP | ASS 時間格式、字幕視覺字寬、Shorts 斷句、換行、數字標示與 reveal 時間。 |
+| `media/tts.py` | KEEP | Google TTS SSML 分段、雙主持人語音合成、voice fallback 與片尾音訊。 |
+| `media/thumbnails.py` | KEEP | 主片與教學縮圖標題排版、CJK hook 與縮圖繪製。 |
+| `media/avatars.py` | KEEP | 雙主持人頭像讀取、影片首幀 fallback、裁切與 speaking/listening 素材。 |
 | `media/avatar_compositor.py` | KEEP | 教學長片雙主持人頭像與旁白音軌 FFmpeg 合成。 |
+| `media/branding.py` | KEEP | 片尾靜態畫面繪製與片尾影片輸出。 |
 | `media/broadcast_subtitles.py` | KEEP | 教學／廣播口播 ASS 字幕檔輸出。 |
 | `media/ffmpeg_utils.py` | KEEP | FFmpeg concat demuxer 共用工具。 |
-| `media/tutorial_assets.py` | KEEP | 教學片頭與片尾素材準備。 |
+| `media/main_renderer.py` | KEEP | 每日主影片旁白、時間軸、投影片、頭像、字幕與成片合成。 |
+| `media/short_renderer.py` | KEEP | 每日 Shorts 短稿、語音、字幕、B-roll、直式畫面與最終合成。 |
+| `media/slide_renderer.py` | KEEP | 動態投影片 HTML、揭示動畫、Playwright 錄影與 FFmpeg 輸出。 |
+| `media/topic_art.py` | KEEP | Gemini 圖像生成、CoinGecko 圖示 fallback 與本地幣種徽章。 |
+| `media/tutorial_assets.py` | KEEP | 常青教學片頭與片尾素材準備。 |
+| `media/tutorial_cards.py` | KEEP | 教學卡片 HTML、版型內容與 B-roll 背景嵌入。 |
+| `media/tutorial_episode.py` | KEEP | 常青教學長片流程協調：TTS、卡片、B-roll、字幕、頭像、Shorts 與縮圖。 |
+| `media/tutorial_render.py` | KEEP | Playwright 教學卡片錄影、B-roll 播放等待與 FFmpeg 輸出。 |
 | `media/tutorial_short.py` | KEEP | 常青教學短影音旁白、字幕、B-roll、頭像與成片合成。 |
-| `media/short_renderer.py` | KEEP | 9:16 Shorts 腳本、字幕、B-roll、Playwright 錄影與 FFmpeg 音畫合成。 |
-| `media/main_renderer.py` | KEEP | 每日主片旁白、時間軸、字幕、B-roll／圖卡、主持人動畫、縮圖與影片描述合成。 |
-| `media/tutorial_episode.py` | KEEP | 常青教學長片流程協調、課程卡片與逐句配音、字幕、主持人合成、教學 Shorts 與縮圖輸出。 |
 
 ## assets/
 
