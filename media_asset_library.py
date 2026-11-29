@@ -110,9 +110,16 @@ def register_asset_file(
     asset_key = digest[:32]
     records = _read_records()
     for record in records:
-        if record.get("asset_key") == asset_key:
-            return record
-        if source_id and record.get("source_id") == str(source_id) and record.get("media_type") == media_type and record.get("orientation") == orientation:
+        if record.get("asset_key") == asset_key or (
+            source_id and record.get("source_id") == str(source_id)
+            and record.get("media_type") == media_type
+            and record.get("orientation") == orientation
+        ):
+            record["keywords"] = sorted(set(record.get("keywords") or []) | _tokens(search_query))
+            record["tag_tokens"] = sorted(set(record.get("tag_tokens") or []) | _tokens(tags))
+            if search_query and search_query not in (record.get("search_query") or ""):
+                record["search_query"] = ", ".join(filter(None, [record.get("search_query", ""), search_query]))
+            _write_record(record)
             return record
     extension = os.path.splitext(source_path)[1].lower() or (".mp4" if media_type == "video" else ".bin")
     relative = os.path.join("files", f"{asset_key}{extension}")
