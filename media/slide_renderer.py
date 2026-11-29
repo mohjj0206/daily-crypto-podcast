@@ -940,6 +940,77 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
   10%,78% {{ opacity:1; transform:translateY(0) scale(1); }}
   100% {{ opacity:0; transform:translateY(-8px) scale(.995); }}
 }}
+/* 高可讀度資訊浮層：放大文字、增加色彩層次，但保留 B-roll 作為主畫面。 */
+.slide-stage .frame h1 {
+  display: inline-block !important;
+  max-width: 100% !important;
+  padding: 18px 26px 18px 30px !important;
+  margin: 0 0 26px !important;
+  border-left: 9px solid #fbbf24 !important;
+  border-radius: 0 18px 18px 0 !important;
+  background: linear-gradient(100deg, rgba(8, 15, 30, .88), rgba(8, 15, 30, .28) 82%, transparent) !important;
+  box-shadow: 0 12px 34px rgba(0,0,0,.22) !important;
+  color: #fff !important;
+  font-size: clamp(42px, 4.2vw, 76px) !important;
+  font-weight: 900 !important;
+  line-height: 1.14 !important;
+  letter-spacing: .01em !important;
+  text-shadow: 0 3px 20px rgba(0,0,0,.95), 0 0 22px rgba(56,189,248,.24) !important;
+}
+.slide-stage .content { gap: 24px !important; }
+.slide-stage .impact-quote-text,
+.slide-stage .impact-sub,
+.slide-stage .step-text,
+.slide-stage .versus-body,
+.slide-stage .spotlight-card li {
+  color: #fff !important;
+  font-size: clamp(30px, 2.65vw, 46px) !important;
+  font-weight: 800 !important;
+  line-height: 1.38 !important;
+  letter-spacing: .015em !important;
+  text-shadow: 0 3px 18px rgba(0,0,0,.98), 0 1px 3px rgba(0,0,0,.9) !important;
+}
+.slide-stage .reveal-node.is-active {
+  padding: 18px 26px !important;
+  border: 1px solid rgba(125,211,252,.58) !important;
+  border-left: 8px solid #38bdf8 !important;
+  border-radius: 16px !important;
+  background: linear-gradient(110deg, rgba(7,18,38,.90), rgba(15,23,42,.70)) !important;
+  box-shadow: 0 12px 34px rgba(0,0,0,.34), 0 0 24px rgba(56,189,248,.12) !important;
+  backdrop-filter: blur(8px) !important;
+}
+.slide-stage .impact-quote-text.reveal-node.is-active {
+  border-left-color: #fbbf24 !important;
+  border-color: rgba(251,191,36,.62) !important;
+  background: linear-gradient(110deg, rgba(69,39,8,.88), rgba(15,23,42,.74)) !important;
+}
+.slide-stage .impact-sub.reveal-node.is-active {
+  border-left-color: #a78bfa !important;
+  border-color: rgba(167,139,250,.55) !important;
+  background: linear-gradient(110deg, rgba(46,28,82,.86), rgba(15,23,42,.72)) !important;
+}
+.slide-stage .versus-panel.bear .reveal-node.is-active {
+  border-left-color: #fb7185 !important;
+  border-color: rgba(251,113,133,.62) !important;
+  background: linear-gradient(110deg, rgba(76,18,36,.91), rgba(15,23,42,.76)) !important;
+}
+.slide-stage .versus-panel.bull .reveal-node.is-active {
+  border-left-color: #34d399 !important;
+  border-color: rgba(52,211,153,.62) !important;
+  background: linear-gradient(110deg, rgba(6,70,54,.90), rgba(15,23,42,.76)) !important;
+}
+.slide-stage .spotlight-card li.reveal-node.is-active {
+  border-left-color: #38bdf8 !important;
+}
+.slide-stage .timeline-card.reveal-node.is-active {
+  border-left-color: #fbbf24 !important;
+  border-color: rgba(251,191,36,.62) !important;
+  background: linear-gradient(110deg, rgba(65,45,9,.88), rgba(15,23,42,.76)) !important;
+}
+.slide-stage .reveal-node.is-active strong {
+  color: #fde68a !important;
+  font-weight: 900 !important;
+}
 </style>
 </head>
 <body>
@@ -976,12 +1047,12 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
       if (attempt === 3) frame.classList.add("fit-tight");
       if (attempt === 6) frame.classList.add("fit-min");
       const titleSize = parseFloat(getComputedStyle(title).fontSize);
-      if (titleSize > 34) title.style.fontSize = `${{Math.max(34, titleSize - 2)}}px`;
-      const minBodySize = content.classList.contains("chart-spotlight-layout") ? 18 : 18;
+      if (titleSize > 42) title.style.setProperty("font-size", `${{Math.max(42, titleSize - 2)}}px`, "important");
+      const minBodySize = 28;
       for (const item of items) {{
         const bodySize = parseFloat(getComputedStyle(item).fontSize);
         if (bodySize > minBodySize) {{
-          item.style.fontSize = `${{Math.max(minBodySize, bodySize - 2)}}px`;
+          item.style.setProperty("font-size", `${{Math.max(minBodySize, bodySize - 2)}}px`, "important");
         }}
       }}
     }}
