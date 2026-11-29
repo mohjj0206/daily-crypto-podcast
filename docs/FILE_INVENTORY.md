@@ -88,6 +88,8 @@
 | `media/tutorial_render.py` | KEEP | Playwright 教學卡片錄影、B-roll 播放等待與 FFmpeg 輸出。 |
 | `media/topic_art.py` | KEEP | Gemini 圖像生成、CoinGecko 圖示 fallback 與本地幣種徽章。 |
 | `media/slide_renderer.py` | KEEP | 動態投影片 HTML、揭示動畫、Playwright 錄影與 FFmpeg 輸出。 |
+| `media/main_renderer.py` | KEEP | 每日主影片旁白、時間軸、投影片、頭像、字幕與成片合成。 |
+| `media/short_renderer.py` | KEEP | Shorts 短稿、語音、字幕、B-roll、直式畫面與最終合成。 |
 | `media/shorts_renderer.py` | KEEP | 9:16 Shorts 腳本、字幕、B-roll、Playwright 錄影與 FFmpeg 音畫合成。 |
 | `media/main_renderer.py` | KEEP | 每日主片旁白、時間軸、字幕、B-roll／圖卡、主持人動畫、縮圖與影片描述合成。 |
 | `media/tutorial_episode.py` | KEEP | 常青教學長片流程協調、課程卡片與逐句配音、字幕、主持人合成、教學 Shorts 與縮圖輸出。 |
@@ -170,7 +172,7 @@
 
 ## 本次處理結果
 
-已將原 `media_engine.py` 的音訊、時間軸、字幕、TTS、縮圖、頭像、片尾、教學卡片、教學錄製與主題圖示等 10 類共用功能已拆至 `media/`；`media_engine.py` 保留相容入口。新增 `tests/test_media_modules.py` 並擴充 CI。整理分支最新 head 尚無 check-run，因此尚不能宣稱最新版本 CI 通過。另已修正 `special_topic.yml` 的廣泛清理指令，詳見 `PROJECT_AUDIT.md`。
+已將原 `media_engine.py` 的音訊、時間軸、字幕、TTS、縮圖、頭像、片尾、教學卡片、教學錄製、主題圖示、動態投影片、主片與 Shorts 等 13 類功能已拆至 `media/`；`media_engine.py` 保留相容入口。新增 `tests/test_media_modules.py` 並擴充 CI。整理分支最新 head 尚無 check-run，因此尚不能宣稱最新版本 CI 通過。另已修正 `special_topic.yml` 的廣泛清理指令，詳見 `PROJECT_AUDIT.md`。
 
 
 
