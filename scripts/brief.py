@@ -1,0 +1,138 @@
+"""Editorial brief parsing, source grounding, and narration validation."""
+
+import json
+import re
+
+from presentation import sanitize_text
+from scripts.text import clean_slide_title, clean_txt, remove_publish_time, silence_gap_leaks
+
+
+def _reference_news(mdata):
+    if not isinstance(mdata, dict):
+        return []
+    raw = mdata.get("news") or mdata.get("entries") or []
+    items = []
+    for item in raw:
+        entry = item[1] if isinstance(item, (list, tuple)) and len(item) == 2 else item
+        if not isinstance(entry, dict):
+            continue
+        title = clean_slide_title(clean_txt(entry.get("title") or ""))[:32]
+        summary = remove_publish_time(clean_txt(entry.get("summary") or entry.get("description") or ""))[:160]
+        if title or summary:
+            items.append((title or "市場焦點", summary or title or "市場焦點"))
+    return items
+
+
+def _pad_slide_news(news, mdata):
+    """只保留有來源的新聞卡；不為了湊固定張數虛構新聞。"""
+    cleaned = []
+    if isinstance(news, list):
+        for item in news:
+            if isinstance(item, dict) and (item.get("slide_title") or item.get("positive")):
+                cleaned.append(item)
+            if len(cleaned) == 3:
+                break
+        return cleaned
+
+    for index, (title, summary) in enumerate(_reference_news(mdata)[:3], 1):
+        cleaned.append({
+            "source_news_number": index,
+            "slide_title": title,
+            "positive": summary,
+            "risk": "",
+        })
+    return cleaned
+
+
+def _pad_slide_week(week, mdata):
+    """只保留編輯判斷認為有證據支持的情境；不固定補滿三條預測。"""
+    if not isinstance(week, list):
+        return []
+    return [str(item).strip() for item in week if str(item).strip()][:3]
+
+
+def _parse_editorial_brief(raw_text, mdata=None, slide_title_count=14):
+    text = str(raw_text or "").strip()
+    text = re.sub(r"^```(?:json)?\s*", "", text)
+    text = re.sub(r"\s*```$", "", text)
+    start = text.find("{")
+    end = text.rfind("}")
+    payload = {}
+    if start >= 0 and end > start:
+        try:
+            payload = json.loads(text[start:end + 1])
+        except json.JSONDecodeError:
+            pass
+
+    title = str(payload.get("title") or "").strip() or str(payload.get("editorial_lead") or "").strip()[:32] or "加密市場焦點調查"
+    editorial_lead = silence_gap_leaks(sanitize_text(payload.get("editorial_lead") or "")).strip() or "多空博弈白熱化，從結構看清表面雜訊"
+    core_conflict = silence_gap_leaks(sanitize_text(payload.get("core_conflict") or "")).strip()
+    smart_money_intent = silence_gap_leaks(sanitize_text(payload.get("smart_money_intent") or "")).strip()
+    bull_case = silence_gap_leaks(sanitize_text(payload.get("bull_case") or "")).strip()
+    bear_case = silence_gap_leaks(sanitize_text(payload.get("bear_case") or "")).strip()
+    opening_hook = silence_gap_leaks(sanitize_text(payload.get("opening_hook") or "")).strip()
+    narrative_flow = str(payload.get("narrative_flow") or "").strip()
+    evidence_notes = silence_gap_leaks(sanitize_text(payload.get("evidence_notes") or "")).strip()
+    counter_evidence = silence_gap_leaks(sanitize_text(payload.get("counter_evidence") or "")).strip()
+    unknowns = silence_gap_leaks(sanitize_text(payload.get("unknowns") or "")).strip()
+
+    slide_news = _pad_slide_news(payload.get("slide_news"), mdata)
+    slide_week = _pad_slide_week(payload.get("slide_week"), mdata)
+    raw_titles = payload.get("slide_titles") if isinstance(payload.get("slide_titles"), list) else []
+    slide_titles = [str(item).strip() for item in raw_titles if str(item).strip()]
+    slide_plan = payload.get("slide_plan") if isinstance(payload.get("slide_plan"), list) else []
+
+    return {
+        "title": title,
+        "editorial_lead": editorial_lead,
+        "core_conflict": core_conflict,
+        "smart_money_intent": smart_money_intent,
+        "bull_case": bull_case,
+        "bear_case": bear_case,
+        "opening_hook": opening_hook,
+        "narrative_flow": narrative_flow,
+        "evidence_notes": evidence_notes,
+        "counter_evidence": counter_evidence,
+        "unknowns": unknowns,
+        "slide_titles": slide_titles,
+        "slide_plan": slide_plan,
+        "slide_news": slide_news,
+        "slide_week": slide_week,
+    }
+
+
+def _ensure_slide_anchors(script, slide_count):
+    """只驗證逐字稿明確產生的分鏡錨點；絕不把缺失錨點平均塞進錯誤段落。"""
+    anchors = [
+        int(value)
+        for value in re.findall(r"\[SLIDE_(\d+)\]", str(script or ""))
+    ]
+    expected = list(range(1, slide_count + 1))
+    if anchors != expected:
+        raise RuntimeError(
+            "逐字稿分鏡錨點缺失、重複或順序錯誤，拒絕產生與口播不一致的簡報。"
+            f" expected={expected}, actual={anchors}"
+        )
+    return script
+
+
+def _spoken_chars(text):
+    return len(re.sub(r"\s+", "", text or ""))
+
+
+def _log_length_gate(count, label):
+    if count >= 4800:
+        print(f"{label} {count} 字，進入後續流程。")
+    elif count >= 3200:
+        print(f"警告：{label} {count} 字，低於 4800，已達 3200，放行。")
+    else:
+        print(f"警告：{label} {count} 字，低於 3200，仍放行以免整集中斷。")
+
+
+# ── YouTube Metadata（由 scripts.youtube_metadata 提供）────────────
+
+from scripts.youtube_metadata import (
+    _generate_yt_chapters,
+    _generate_yt_highlights,
+    _generate_yt_title,
+)
