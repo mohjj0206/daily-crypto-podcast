@@ -482,6 +482,7 @@ def fetch_pixabay_broll_reel(
             return None
 
         list_path = os.path.join(work, "concat.txt")
+        concat_path = os.path.join(work, "pixabay_reel.mp4")
         _write_concat_list(list_path, segment_paths)
         try:
             subprocess.run(
