@@ -32,6 +32,9 @@ class BrollQueryFallbackTests(unittest.TestCase):
             return True
 
         def fake_ffmpeg(command, **kwargs):
+            if command[0] == "ffprobe":
+                from types import SimpleNamespace
+                return SimpleNamespace(stdout="12.0\\n")
             with open(command[-1], "wb") as handle:
                 handle.write(b"rendered")
             return None
