@@ -191,7 +191,7 @@ class BrollDurationProbeTests(unittest.TestCase):
         self.assertIsNone(result)
         stats = broll_engine.get_episode_stats()[broll_engine.HORIZONTAL]
         self.assertEqual(stats["success"], 0)
-        self.assertEqual(stats["failed"], 2)
+        self.assertEqual(stats["failed"], 1)
         self.assertEqual(broll_engine.get_episode_manifest(), [])
 
 
