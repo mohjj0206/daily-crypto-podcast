@@ -202,6 +202,39 @@ def _clean_keywords(keywords):
     return cleaned
 
 
+def _hit_matches_query(hit, query):
+    """拒絕 Pixabay 回傳的標籤與搜尋主題無關的影片，避免搜尋 BTC 卻出現海洋天空。"""
+    tags = str(hit.get("tags") or "").lower()
+    title = str(hit.get("user") or "").lower()
+    haystack = f"{tags} {title}"
+    tokens = re.findall(r"[a-z0-9]+", str(query or "").lower())
+    ignored = {
+        "the", "and", "for", "with", "from", "into", "over", "under",
+        "stock", "market", "chart", "screen", "network", "data", "global",
+        "finance", "financial", "digital", "technology", "trading", "exchange",
+        "server", "room", "business", "news", "video", "background",
+    }
+    anchors = [token for token in tokens if len(token) >= 3 and token not in ignored]
+    if not anchors:
+        return False
+    aliases = {
+        "bitcoin": ("bitcoin", "btc"),
+        "cryptocurrency": ("cryptocurrency", "crypto", "bitcoin", "blockchain"),
+        "ethereum": ("ethereum", "ether", "eth"),
+        "solana": ("solana", "sol"),
+        "bear": ("bear", "downtrend", "decline", "crash", "selloff"),
+        "panic": ("panic", "fear", "selloff", "crash"),
+        "declining": ("decline", "declining", "downtrend", "bear"),
+        "bull": ("bull", "rally", "uptrend"),
+        "mining": ("mining", "miner", "bitcoin"),
+        "blockchain": ("blockchain", "crypto", "bitcoin"),
+    }
+    return any(
+        any(alias in haystack for alias in aliases.get(token, (token,)))
+        for token in anchors
+    )
+
+
 def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/broll_cache"):
     """取得一支 1080p 實景動態影片的本地快取路徑。
 
@@ -225,17 +258,12 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
     cache_path = _cache_dir(cache_dir)
     used = _episode_used[orient]
 
-    # 每頁最多查 4 組，避免每張投影片為了找素材連續打十多次 API。
-    # 優先使用本頁播報衍生的前 2 組具體關鍵字，再用輪替通用詞保底。
-    queries = _clean_keywords(keywords)[:2]
-    fallback_keyword = _next_fallback_keyword()
-    if fallback_keyword not in queries:
-        queries.append(fallback_keyword)
-    fallback_index = _query_rotation["index"] % len(FALLBACK_KEYWORD_POOL)
-    fallback_keyword_2 = FALLBACK_KEYWORD_POOL[fallback_index]
-    if fallback_keyword_2 not in queries:
-        queries.append(fallback_keyword_2)
-    _query_rotation["index"] += 1
+    # 只搜尋由本段口播內容推導的具體關鍵字；禁止用海洋、天空或泛用金融畫面湊數。
+    queries = _clean_keywords(keywords)[:4]
+    if not queries:
+        _episode_stats[orient]["failed"] += 1
+        print("[Pixabay B-Roll] 本段沒有可驗證的主題關鍵字，改用原生動態背景。")
+        return None
 
     last_reason = "查無結果"
     for query in queries:
@@ -248,6 +276,8 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
         for hit in hits:
             video_id = hit.get("id")
             if video_id is None or video_id in _episode_used_ids:
+                continue
+            if not _hit_matches_query(hit, query):
                 continue
             video_url = _pick_video_url(hit)
             if not video_url:
@@ -311,9 +341,13 @@ def fetch_pixabay_broll_reel(
         print("[Pixabay B-Roll] 缺少 API Key，使用既有動態背景。")
         return None
 
-    queries = _clean_keywords(keywords)
+    # 只使用本段口播衍生的主題詞；無法找到相關素材時寧可使用原生動態底片。
+    queries = _clean_keywords(keywords)[:4]
     if not queries:
-        queries = [_next_fallback_keyword()]
+        _episode_stats[orient]["requested"] += required
+        _episode_stats[orient]["failed"] += required
+        print("[Pixabay B-Roll] 沒有足夠具體的主題關鍵字，不使用無關素材。")
+        return None
     # 一次搜尋取得候選池，避免每 4 秒都呼叫一次 API。
     candidate_hits = []
     query_by_id = {}
@@ -324,21 +358,12 @@ def fetch_pixabay_broll_reel(
             video_id = hit.get("id")
             if video_id is None or video_id in _episode_used_ids or video_id in query_by_id:
                 continue
+            if not _hit_matches_query(hit, query):
+                continue
             candidate_hits.append(hit)
             query_by_id[video_id] = query
         if len(candidate_hits) >= required:
             break
-    if len(candidate_hits) < required:
-        fallback = _next_fallback_keyword()
-        if fallback not in used_queries:
-            for hit in _query_pixabay(fallback, orient):
-                video_id = hit.get("id")
-                if video_id is None or video_id in _episode_used_ids or video_id in query_by_id:
-                    continue
-                candidate_hits.append(hit)
-                query_by_id[video_id] = fallback
-                if len(candidate_hits) >= required:
-                    break
 
     selected = []
     cache_path = _cache_dir(cache_dir)
