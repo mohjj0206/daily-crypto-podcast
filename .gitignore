@@ -1,9 +1,11 @@
 cache_last_script.json
+publish_bundle.json
 cache_last_tutorial_script.json
 learning_insights.json
 __pycache__/
 *.pyc
 assets/broll_cache/
+cache/
 youtube_metadata.txt
 transcript.txt
 UPLOAD_FAILED.flag
