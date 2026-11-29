@@ -1575,7 +1575,7 @@ def main():
     print("預設進入常青深度百科教學線，不跑單一幣種新聞。")
     import chart_maker
     import media_engine
-        import youtube_uploader
+    import youtube_uploader
 
     is_test = os.environ.get("TEST_MODE", "").strip().lower() == "true"
     lesson = select_evergreen_lesson()
