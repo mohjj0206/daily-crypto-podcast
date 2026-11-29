@@ -2,8 +2,10 @@
 
 import re
 
+from media.subtitles import split_caption_by_pixel_width
 
-def write_broadcast_ass(path, timed_lines, start_time, *, presentation, opencc_class, main_video_width, main_video_height, punctuation_pattern, keyword_pattern, fmt_ass_t):
+
+def write_broadcast_ass(path, timed_lines, start_time, *, presentation, opencc_class, image_class, image_draw_class, image_font_class, get_system_font_path, main_video_width, main_video_height, punctuation_pattern, keyword_pattern, fmt_ass_t):
     OpenCC = opencc_class
     MAIN_VIDEO_WIDTH = main_video_width
     MAIN_VIDEO_HEIGHT = main_video_height
@@ -11,6 +13,9 @@ def write_broadcast_ass(path, timed_lines, start_time, *, presentation, opencc_c
     kw_pat = keyword_pattern
     """66pt 底部字幕，左右讓開頭像，與每日晨報同一套安全區。"""
     cc = OpenCC("s2twp")
+    caption_font = image_font_class.truetype(get_system_font_path(), 66)
+    caption_measure = image_draw_class.Draw(image_class.new("RGB", (1, 1)))
+    caption_max_width = MAIN_VIDEO_WIDTH - 480
     events = []
     clock = start_time
     for spoken, duration in timed_lines:
@@ -22,10 +27,11 @@ def write_broadcast_ass(path, timed_lines, start_time, *, presentation, opencc_c
         ]
         pieces = []
         for segment in segments:
-            if len(segment) > 24:
-                pieces.extend(presentation.split_keeping_numbers(segment, 20))
-            else:
-                pieces.append(segment)
+            pieces.extend(
+                split_caption_by_pixel_width(
+                    caption_measure, segment, caption_font, caption_max_width
+                )
+            )
         pieces = [re.sub(r"\s+", " ", piece).strip() for piece in pieces if piece.strip()]
         total_chars = sum(len(piece) for piece in pieces)
         if total_chars == 0 or duration <= 0:
@@ -40,7 +46,7 @@ def write_broadcast_ass(path, timed_lines, start_time, *, presentation, opencc_c
             sub_end = clock + duration if index == len(pieces) - 1 else segment_cur + duration * (len(piece) / total_chars)
             highlighted = re.sub(kw_pat, r"{\\b1\\c&H0024BFFF&}\1{\\b0\\c&H00FFFFFF&}", sub_txt)
             events.append(
-                f"Dialogue: 0,{fmt_ass_t(segment_cur)},{fmt_ass_t(sub_end)},Default,,315,315,0,,{highlighted}"
+                f"Dialogue: 0,{fmt_ass_t(segment_cur)},{fmt_ass_t(sub_end)},Default,,0,0,0,,{{\\an2\\pos({MAIN_VIDEO_WIDTH // 2},{MAIN_VIDEO_HEIGHT - 115})}}{highlighted}"
             )
             segment_cur = sub_end
         clock += duration
