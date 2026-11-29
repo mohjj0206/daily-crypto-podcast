@@ -48,7 +48,7 @@ GitHub Actions Cache 是有保留期限與容量管理的快取，不是永久�
 - `media_asset_library.register_asset_bytes()`：保存圖片 bytes 與授權紀錄。
 - `media_asset_library.find_assets()`：依關鍵字、類型、方向找出相關素材。
 - `media_asset_library.pick_assets()`：從相近候選中隨機輪替，並排除本集已用素材。
-- `media_asset_library.fetch_pixabay_image()`：本地優先，素材不足時再搜尋 Pixabay 圖片；目前提供通用 API，供後續簡報圖片版型呼叫。
+- `media_asset_library.fetch_pixabay_image()`：本地優先，素材不足時再搜尋 Pixabay 圖片；每日主題圖與 Special Topic 主題圖在 AI 生圖失敗時會使用這個免費圖片備援，後續簡報版型也可直接呼叫。
 - `broll_engine.fetch_pixabay_broll_reel()`：主影片與 Shorts 的影片素材本地優先，缺少時才上網補足。
 
 ## 目前邊界
