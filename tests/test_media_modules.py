@@ -1,8 +1,16 @@
 """共用媒體純函式模組的基本回歸測試。"""
 
+import os
+import tempfile
 import unittest
+from unittest.mock import patch
 
 from media.audio import _ambient_pad_samples, _chime_samples
+from media.avatars import create_speaker_avatars
+from media.branding import create_outro_frame, create_outro_video
+from media.avatar_compositor import mux_tutorial_avatars
+from media.broadcast_subtitles import write_broadcast_ass
+from media.ffmpeg_utils import concat_media
 from media.subtitles import (
     _resolve_reveal_timestamps,
     fmt_ass_t,
@@ -10,11 +18,101 @@ from media.subtitles import (
     short_subtitle_visual_width,
     split_short_subtitle_text,
 )
+from media.tts import _ssml_document, _split_tts_text
+from media.thumbnails import _daily_thumb_hook, _fit_cjk_hook
+from media.tutorial_cards import tutorial_card_html
+from media.tutorial_render import record_tutorial_card
+from media.tutorial_assets import tutorial_intro_and_outro
+from media.tutorial_short import render_tutorial_short
+from media.thumbnails import write_tutorial_thumb
+from media.main_renderer import render_main_video
+from media.short_renderer import render_short_video
+from media.slide_renderer import render_animated_slide
+from media.slide_capture import capture_slide_video
+from media.topic_art import generate_topic_icon
+from media.tutorial_episode import render_tutorial_episode
+from media.ffmpeg_utils import escape_filter_path, ensure_nonempty_file
+from media.story_subtitles import fmt_ass as story_fmt_ass, clean_subtitle_text
 from media.timeline import (
     calculate_slide_durations,
     compute_slide_reveal_timestamps,
+    distribute_reveal_timestamps,
     extract_dialogues_and_slide_anchors,
 )
+
+
+class TutorialSupportModuleTests(unittest.TestCase):
+    def test_extracted_tutorial_helpers_are_importable(self):
+        self.assertTrue(callable(mux_tutorial_avatars))
+        self.assertTrue(callable(write_broadcast_ass))
+        self.assertTrue(callable(concat_media))
+        self.assertTrue(callable(tutorial_intro_and_outro))
+        self.assertTrue(callable(render_tutorial_short))
+        self.assertTrue(callable(write_tutorial_thumb))
+
+
+class TutorialEpisodeModuleTests(unittest.TestCase):
+    def test_tutorial_episode_orchestrator_is_exposed_without_rendering(self):
+        self.assertTrue(callable(render_tutorial_episode))
+
+
+class MainRendererModuleTests(unittest.TestCase):
+    def test_main_renderer_is_exposed_without_starting_pipeline(self):
+        self.assertTrue(callable(render_main_video))
+
+
+class ShortRendererModuleTests(unittest.TestCase):
+    def test_short_renderer_is_exposed_without_starting_pipeline(self):
+        self.assertTrue(callable(render_short_video))
+
+
+class SlideCaptureModuleTests(unittest.TestCase):
+    def test_slide_capture_helper_is_importable_without_launching_browser(self):
+        self.assertTrue(callable(capture_slide_video))
+
+
+class SlideRendererModuleTests(unittest.TestCase):
+    def test_slide_renderer_is_exposed_without_browser_launch(self):
+        self.assertTrue(callable(render_animated_slide))
+
+
+class TopicArtModuleTests(unittest.TestCase):
+    def test_topic_icon_generator_is_exposed_without_network_requests(self):
+        self.assertTrue(callable(generate_topic_icon))
+
+
+class TutorialCardModuleTests(unittest.TestCase):
+    def test_tutorial_renderer_is_exposed_without_launching_browser(self):
+        self.assertTrue(callable(record_tutorial_card))
+
+    def test_tutorial_card_escapes_untrusted_text(self):
+        markup = tutorial_card_html({"title": "<BTC>", "headline": "A & B", "truth": "<script>alert(1)</script>"}, "")
+        self.assertIn("&lt;BTC&gt;", markup)
+        self.assertIn("A &amp; B", markup)
+        self.assertNotIn("<script>alert(1)</script>", markup)
+
+
+class BrandingModuleTests(unittest.TestCase):
+    def test_outro_helpers_are_exposed_without_eager_image_or_video_work(self):
+        self.assertTrue(callable(create_outro_frame))
+        self.assertTrue(callable(create_outro_video))
+
+    def test_outro_video_uses_full_hd_ffmpeg_render_and_dynamic_fade(self):
+        with patch("media.branding.subprocess.run") as run:
+            create_outro_video(12, 1920, 1080, 24, "20")
+
+        command = run.call_args.args[0]
+        video_filter = command[command.index("-vf") + 1]
+        self.assertIn("scale=1920:1080:flags=lanczos", video_filter)
+        self.assertIn("fade=t=in:st=0:d=1", video_filter)
+        self.assertIn("fade=t=out:st=10:d=2", video_filter)
+        self.assertEqual(command[-1], "outro.mp4")
+        self.assertTrue(run.call_args.kwargs["check"])
+
+
+class AvatarModuleTests(unittest.TestCase):
+    def test_avatar_generator_is_exposed_without_eager_image_dependency(self):
+        self.assertTrue(callable(create_speaker_avatars))
 
 
 class AudioModuleTests(unittest.TestCase):
@@ -40,6 +138,46 @@ class SubtitleModuleTests(unittest.TestCase):
     def test_highlight_and_reveal_timestamps(self):
         self.assertIn('<span class="hl">$60,000</span>', highlight_key_numbers("BTC 價格 $60,000"))
         self.assertEqual(_resolve_reveal_timestamps([0.1, 0.4, 0.9], 2, 1.0), [0.1, 0.9])
+
+
+class StorySubtitleModuleTests(unittest.TestCase):
+    def test_story_ass_time_format(self):
+        self.assertEqual(story_fmt_ass(3661.25), "1:01:01.25")
+
+    def test_story_subtitle_cleanup_preserves_decimal_and_percent(self):
+        class PresentationStub:
+            @staticmethod
+            def sanitize_text(value):
+                return value
+
+            @staticmethod
+            def strip_bracket_tags(value):
+                return value
+
+        cleaned = clean_subtitle_text(
+            "BTC 價格 1.25 美元，跌幅 27.53%！", PresentationStub
+        )
+        self.assertEqual(cleaned, "BTC 價格 1.25 美元跌幅 27.53%")
+
+
+class ThumbnailModuleTests(unittest.TestCase):
+    def test_cjk_hook_fitting(self):
+        self.assertEqual(_fit_cjk_hook("比特幣市場觀察今天", "備用標題"), "比特幣市場觀察今天")
+        self.assertEqual(_fit_cjk_hook("BTC", "備用標題"), "備用標題")
+
+    def test_daily_thumbnail_hook_uses_market_signal(self):
+        self.assertEqual(_daily_thumb_hook({"fng_num": 20}, {}), "恐慌指數20守得住")
+        self.assertEqual(_daily_thumb_hook({"btc_pct": -4}, {}), "比特幣急跌了")
+
+
+class TTSModuleTests(unittest.TestCase):
+    def test_ssml_document_uses_presentation_builder(self):
+        self.assertEqual(_ssml_document("BTC", lambda value: value.upper()), "<speak>BTC</speak>")
+
+    def test_long_ssml_is_split_below_provider_limit(self):
+        chunks = _split_tts_text("比特幣" * 3000, lambda value: value)
+        self.assertGreater(len(chunks), 1)
+        self.assertTrue(all(len(("<speak>" + chunk + "</speak>").encode("utf-8")) <= 4500 for chunk in chunks))
 
 
 class TimelineModuleTests(unittest.TestCase):
@@ -72,6 +210,35 @@ class TimelineModuleTests(unittest.TestCase):
         )
         self.assertEqual(reveals[1], [0.0])
         self.assertEqual(reveals[2], [0.0])
+
+    def test_distribute_reveal_uses_spoken_text_and_tts_duration(self):
+        timestamps = distribute_reveal_timestamps(
+            2, 10.0, [("aaaa", 4.0), ("bbbb", 6.0)]
+        )
+        self.assertEqual(timestamps, [2.0, 7.0])
+
+    def test_distribute_reveal_has_even_fallback_without_segments(self):
+        self.assertEqual(distribute_reveal_timestamps(3, 9.0), [3.0, 6.0, 9.0])
+        self.assertEqual(distribute_reveal_timestamps(0, 9.0), [])
+        self.assertEqual(distribute_reveal_timestamps(3, 0.0), [])
+
+    def test_ffmpeg_path_is_escaped(self):
+        escaped = escape_filter_path("folder/a:b'c.mp4")
+        self.assertIn("\\:", escaped)
+        self.assertIn("\\'", escaped)
+
+    def test_nonempty_file_validation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "clip.mp4")
+            with open(path, "wb") as handle:
+                handle.write(b"video")
+            self.assertEqual(ensure_nonempty_file(path, "clip"), 5)
+            empty = os.path.join(directory, "empty.mp4")
+            open(empty, "wb").close()
+            with self.assertRaises(RuntimeError):
+                ensure_nonempty_file(empty, "empty")
+            with self.assertRaises(FileNotFoundError):
+                ensure_nonempty_file(os.path.join(directory, "missing.mp4"), "missing")
 
 
 if __name__ == "__main__":

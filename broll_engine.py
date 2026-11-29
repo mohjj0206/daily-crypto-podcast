@@ -27,27 +27,6 @@ _ORIENTATION_WH = {
 
 # 內建高質感英文金融／科技關鍵字池（Pixabay 命中率最高）。
 # 當傳入關鍵字為空或含中文字元時，依集內輪替序位取詞保底，確保每頁都有底片。
-ENGLISH_KEYWORD_POOL = [
-    "stock market chart",
-    "cryptocurrency bitcoin",
-    "server room data center",
-    "modern city night",
-    "financial trading screen",
-    "digital network technology",
-]
-
-# 查無結果時的金融／科技備援關鍵字池（英文，Pixabay 命中率最高）。
-FALLBACK_KEYWORD_POOL = [
-    "stock market",
-    "cryptocurrency",
-    "data center",
-    "abstract technology",
-    "bitcoin",
-    "trading screen",
-    "server room",
-    "global finance",
-]
-
 # 每個 API 請求的逾時秒數與重試次數。
 _REQUEST_TIMEOUT = 12
 _MAX_RETRIES = 2
@@ -56,9 +35,6 @@ _MAX_RETRIES = 2
 _episode_used = {HORIZONTAL: [], VERTICAL: []}
 _episode_used_ids = set()
 _episode_manifest = []
-
-# 英文保底關鍵字輪替序位（每呼叫一次取下一個，讓每頁底片畫面有變化）。
-_keyword_rotation = {"index": 0}
 
 # 使用者關鍵字起始輪替序位（每呼叫一次順移，避免每頁都用同一組詞命中同一支底片）。
 _query_rotation = {"index": 0}
@@ -82,7 +58,6 @@ def reset_episode_rotation():
     _episode_used[VERTICAL] = []
     _episode_used_ids.clear()
     _episode_manifest.clear()
-    _keyword_rotation["index"] = 0
     _query_rotation["index"] = 0
     for stats in _episode_stats.values():
         for key in stats:
@@ -98,14 +73,6 @@ def get_episode_stats():
 def get_episode_manifest():
     """回傳本集實際採用素材的來源與授權稽核資料。"""
     return [dict(item) for item in _episode_manifest]
-
-
-def _next_fallback_keyword():
-    """依輪替序位從內建英文池取下一個保底關鍵字。"""
-    pool = ENGLISH_KEYWORD_POOL
-    keyword = pool[_keyword_rotation["index"] % len(pool)]
-    _keyword_rotation["index"] += 1
-    return keyword
 
 
 def _api_key():

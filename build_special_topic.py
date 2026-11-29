@@ -1,5 +1,4 @@
 import base64
-import calendar
 import html
 import json
 import os
@@ -14,7 +13,28 @@ from datetime import datetime, timedelta, timezone
 from io import BytesIO
 
 import feedparser
+from data.news import fetch_bytes as _fetch_bytes, fetch_json as _fetch_json
+from scripts.ai_provider import PRODUCTION_MODELS as GEMINI_MODELS, call_gemini as _call_gemini
+from scripts.evergreen import (
+    load_json as _load_evergreen_json,
+    select_evergreen_lesson as _select_evergreen_lesson_impl,
+    mark_evergreen_complete as _mark_evergreen_complete_impl,
+)
+from scripts.text import clean_txt as _clean_shared_text
+from data.special_topic import (
+    SUPPORTED_COINS,
+    calc_rsi,
+    calc_sma,
+    coin_match_score,
+    deduplicate_articles,
+    entry_timestamp,
+    select_coin,
+    search_feed_url,
+    select_trigger_article,
+    article_context,
+)
 import presentation
+import script_writer
 import broll_engine
 import matplotlib
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
@@ -28,50 +48,7 @@ import matplotlib.pyplot as plt
 from matplotlib.font_manager import FontProperties
 
 
-SUPPORTED_COINS = {
-    "BTC": {
-        "name": "比特幣",
-        "english": "Bitcoin",
-        "aliases": ("BTC", "Bitcoin", "比特幣"),
-        "coingecko_id": "bitcoin",
-        "color": "#f59e0b",
-    },
-    "ETH": {
-        "name": "以太幣",
-        "english": "Ethereum",
-        "aliases": ("ETH", "Ethereum", "以太幣", "以太坊"),
-        "coingecko_id": "ethereum",
-        "color": "#818cf8",
-    },
-    "SOL": {
-        "name": "Solana",
-        "english": "Solana",
-        "aliases": ("SOL", "Solana", "索拉納"),
-        "coingecko_id": "solana",
-        "color": "#34d399",
-    },
-    "XRP": {
-        "name": "瑞波幣",
-        "english": "XRP",
-        "aliases": ("XRP", "Ripple", "瑞波幣"),
-        "coingecko_id": "ripple",
-        "color": "#38bdf8",
-    },
-    "ADA": {
-        "name": "艾達幣",
-        "english": "Cardano",
-        "aliases": ("ADA", "Cardano", "艾達幣"),
-        "coingecko_id": "cardano",
-        "color": "#60a5fa",
-    },
-    "ZEC": {
-        "name": "Zcash",
-        "english": "Zcash",
-        "aliases": ("ZEC", "Zcash", "大零幣"),
-        "coingecko_id": "zcash",
-        "color": "#fbbf24",
-    },
-}
+
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 TW_TZ = timezone(timedelta(hours=8))
@@ -82,12 +59,6 @@ OUTRO_PAUSE = 1.5
 SPECIAL_SLIDE_ANCHOR_INDEXES = {}
 SPECIAL_SLIDE_ANCHOR_TITLES = {}
 SPECIAL_SLIDE_START_TIMES = {}
-GEMINI_MODELS = [
-    "gemini-3.8-flash",
-    "gemini-3.6-flash",
-    "gemini-3.5-flash-lite",
-    "gemini-3.1-flash-lite",
-]
 FONTS = (
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
@@ -98,25 +69,17 @@ FONTS = (
 
 
 def clean_txt(value):
-    text = html.unescape(re.sub(r"<[^>]+>", " ", value or ""))
-    text = re.sub(r"(?:〈.*?〉)?這篇文章最早(?:發佈|出現)於.*", "", text)
-    text = re.sub(r"(?:延伸閱讀|版權所有|copyright|©).*", "", text, flags=re.I)
-    text = re.sub(
-        r"動區動趨|動區|BlockTempo|區塊客|blockcast\.it|Blockcast",
-        "市場消息",
-        text,
-        flags=re.I,
-    )
-    return re.sub(r"\s+", " ", text).strip()
+    text = html.unescape(re.sub(r"<[^>]+>", " ", str(value or "")))
+    return re.sub(r"\s+", " ", _clean_shared_text(text)).strip()
 
 
 def fetch_bytes(url, timeout=20):
-    request = urllib.request.Request(
+    return _fetch_bytes(
         url,
+        timeout=timeout,
         headers={"User-Agent": "Mozilla/5.0 (compatible; DeepDivePodcast/1.0)"},
+        cache_bust_param=None,
     )
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        return response.read()
 
 
 def fetch_json(url, timeout=20):
@@ -134,9 +97,6 @@ def fetch_feed(url):
     return parsed.entries
 
 
-def entry_timestamp(entry):
-    published = entry.get("published_parsed") or entry.get("updated_parsed")
-    return calendar.timegm(published) if published else 0
 
 
 def article_from_entry(entry, source_url):
@@ -154,19 +114,6 @@ def article_from_entry(entry, source_url):
     }
 
 
-def coin_alias_matches(text, alias):
-    if alias.isascii() and alias.isupper():
-        return re.search(rf"(?<![A-Z0-9]){re.escape(alias)}(?![A-Z0-9])", text, re.I) is not None
-    return alias.casefold() in text.casefold()
-
-
-def coin_match_score(article, coin_code):
-    metadata = SUPPORTED_COINS[coin_code]
-    title = article["title"]
-    summary = article["summary"]
-    title_matches = sum(coin_alias_matches(title, alias) for alias in metadata["aliases"])
-    summary_matches = sum(coin_alias_matches(summary, alias) for alias in metadata["aliases"])
-    return title_matches * 5 + summary_matches
 
 
 def fetch_recent_news():
@@ -184,45 +131,10 @@ def fetch_recent_news():
     return deduplicate_articles(articles)
 
 
-def deduplicate_articles(articles):
-    seen = set()
-    unique = []
-    for article in sorted(articles, key=lambda item: item["published"], reverse=True):
-        key = article["link"] or article["title"].casefold()
-        if key in seen:
-            continue
-        seen.add(key)
-        unique.append(article)
-    return unique
 
 
-def select_coin(target_coin, recent_news):
-    requested = (target_coin or "AUTO").strip().upper()
-    if requested not in ("", "AUTO") and requested not in SUPPORTED_COINS:
-        raise ValueError(
-            f"TARGET_COIN 必須是 AUTO 或 {', '.join(SUPPORTED_COINS)}，收到：{requested}"
-        )
-    if requested in SUPPORTED_COINS:
-        return requested
-    if not recent_news:
-        raise RuntimeError("近 48 小時沒有可用的幣種新聞，無法自動選題。")
-
-    candidates = []
-    for article in recent_news:
-        for coin_code in SUPPORTED_COINS:
-            score = coin_match_score(article, coin_code)
-            if score:
-                freshness = article["published"] / 1_000_000_000
-                candidates.append((score, freshness, coin_code, article))
-    if not candidates:
-        raise RuntimeError("近 48 小時新聞未提及支援的主流幣，無法自動選題。")
-    _, _, coin_code, _ = max(candidates, key=lambda item: (item[0], item[1]))
-    return coin_code
 
 
-def search_feed_url(base_url, query):
-    parameters = urllib.parse.urlencode({"s": query, "feed": "rss2"})
-    return f"{base_url}/?{parameters}"
 
 
 def fetch_topic_articles(coin_code, recent_news):
@@ -252,52 +164,8 @@ def fetch_topic_articles(coin_code, recent_news):
     return deduplicate_articles(articles)[:8]
 
 
-def select_trigger_article(coin_code, recent_news, context_articles):
-    matches = [
-        article
-        for article in recent_news
-        if coin_match_score(article, coin_code)
-    ]
-    if matches:
-        return max(
-            matches,
-            key=lambda article: (coin_match_score(article, coin_code), article["published"]),
-        )
-    if context_articles:
-        return context_articles[0]
-    return {
-        "title": f"{SUPPORTED_COINS[coin_code]['name']}市場與生態發展觀察",
-        "summary": "近 48 小時沒有找到符合條件的單一幣種新聞，專題將以可查證的行情與生態資料作為導火線。",
-        "link": "",
-        "published": 0,
-        "source": "",
-    }
 
 
-def article_context(articles):
-    if not articles:
-        return "目前沒有取得可用的相關報導，請明確指出資料限制，不要虛構新聞或事件。"
-    return "\n\n".join(
-        f"{index}. {article['title']}\n摘要：{article['summary'] or '無摘要'}"
-        for index, article in enumerate(articles, 1)
-    )
-
-
-def calc_sma(values, period):
-    if len(values) < period:
-        return None
-    return sum(values[-period:]) / period
-
-
-def calc_rsi(values, period=14):
-    if len(values) <= period:
-        return None
-    changes = [values[index] - values[index - 1] for index in range(len(values) - period, len(values))]
-    gains = sum(max(change, 0) for change in changes) / period
-    losses = sum(max(-change, 0) for change in changes) / period
-    if losses == 0:
-        return 100.0 if gains else 50.0
-    return 100 - 100 / (1 + gains / losses)
 
 
 def load_market_data(coin_code):
@@ -346,49 +214,13 @@ def market_report(coin_code, market):
 
 
 def call_gemini(prompt):
-    api_key = os.environ["GEMINI_API_KEY"].strip()
-    models = list(GEMINI_MODELS)
-    custom_model = os.environ.get("GEMINI_MODEL", "").strip()
-    if custom_model:
-        models = [custom_model] + [model for model in models if model != custom_model]
-    last_error = None
-    for model in models:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-        payload = json.dumps(
-            {
-                "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {"maxOutputTokens": 8192},
-            }
-        ).encode("utf-8")
-        while True:
-            request = urllib.request.Request(
-                url,
-                data=payload,
-                headers={"Content-Type": "application/json"},
-                method="POST",
-            )
-            try:
-                response = json.loads(urllib.request.urlopen(request, timeout=240).read().decode("utf-8"))
-                return response["candidates"][0]["content"]["parts"][0]["text"]
-            except urllib.error.HTTPError as exc:
-                detail = exc.read().decode("utf-8", errors="replace")
-                print(f"Gemini 模型 {model} 回應 HTTP {exc.code}：{detail[:300]}")
-                last_error = exc
-                if exc.code in (404, 429, 503):
-                    print(f"Gemini 模型 {model} 回傳 {exc.code}，立即改試下一個備援。")
-                    break
-                break
-            except (urllib.error.URLError, TimeoutError, ConnectionError, KeyError, IndexError, ValueError) as exc:
-                print(f"Gemini 模型 {model} 呼叫失敗，改試備援模型：{exc}")
-                last_error = exc
-                break
-    # Gemini 全線失敗（503/429/連線異常），自動切換 OpenRouter 免費模型第二備援
-    fallback = script_writer._call_openrouter_fallback(prompt, max_output_tokens=8192, timeout=240)
-    if fallback is not None:
-        return fallback
-    if last_error:
-        raise RuntimeError("所有 Gemini 文字模型均無法完成請求。") from None
-    raise RuntimeError("沒有可用的 Gemini 模型。")
+    """使用共用 Gemini／OpenRouter 備援策略，保留單幣專題的原呼叫介面。"""
+    return _call_gemini(
+        prompt,
+        max_output_tokens=8192,
+        timeout=240,
+        models=GEMINI_MODELS,
+    )
 
 
 def generate_illustration_prompt(topic_summary, coin_code):
@@ -583,28 +415,6 @@ def build_prompts(coin_code, market, trigger, articles):
 【動態畫面同步錨點】先檢查前段已使用的最大錨點編號，從下一個連續編號開始。只在接續研究出現新的、值得獨立視覺呈現的主題時才新增標記；可以新增多張，也可以完全不新增，不得為了達到固定張數而拆分或重複內容。標記格式為「[SLIDE_n]｜具體短標題」，每張卡都必須放在該主題第一次開始解說之前。前後段相同主題必須沿用原卡，不得重複開卡。整集最多 12 張只是程式安全上限，不是目標或最低要求。
 逐字稿每行只用「女：」或「男：」開頭。接續內容要帶來新的證據、機制、反方或結論，不得重複前段新聞與開場；不說分段字眼或時間問候。"""
     return p1_prompt, p2_prompt
-
-
-def extract_conditions(raw, defaults):
-    conditions = []
-    for index, fallback in enumerate(defaults, 1):
-        match = re.search(
-            rf"^SLIDE_CONDITION{index}:\s*(.+)$",
-            raw,
-            re.M,
-        )
-        conditions.append(clean_txt(match.group(1)) if match else fallback)
-    cleaned = re.sub(r"^SLIDE_CONDITION\d+:.*(?:\r?\n|$)", "", raw, flags=re.M)
-    return conditions, cleaned.rstrip()
-
-
-def default_conditions(coin_code, market):
-    # 通用備援只提供可驗證的研究方向，不假設每個專題都必須分析均線、量價或情緒指標。
-    return [
-        "核心證據｜後續可驗證資料是否持續支持本集的主要論點。",
-        "反方訊號｜是否出現足以推翻目前解釋的替代證據或相反變化。",
-        "實際影響｜相關技術、使用需求或經濟誘因是否出現可觀察的變化。",
-    ]
 
 
 def make_dialogues(part1, part2):
@@ -1591,71 +1401,18 @@ def run_coin_special():
 
 
 def _load_json(path, fallback):
-    try:
-        with open(path, encoding="utf-8") as handle:
-            return json.load(handle)
-    except (OSError, ValueError, json.JSONDecodeError):
-        return fallback
+    """相容入口：共用 JSON fallback 讀取。"""
+    return _load_evergreen_json(path, fallback)
 
 
 def select_evergreen_lesson():
-    curriculum = _load_json(
-        os.path.join("knowledge_base", "evergreen_curriculum.json"),
-        {"lessons": []},
-    )
-    lessons = curriculum.get("lessons") or []
-    custom = os.environ.get("CUSTOM_TOPIC", "").strip()
-    if custom:
-        return {
-            "ep_id": "CUSTOM",
-            "series": "加更",
-            "title": custom,
-            "core_concepts": [custom, "用結構解釋，不用單日新聞"],
-            "common_misconceptions": ["把一次敘事當成必然結果", "把示意圖當成即時普查"],
-            "chart_type": "concept_bars",
-            "status": "pending",
-        }
-    target = os.environ.get("TARGET_EP_ID", "").strip().upper()
-    if target:
-        for lesson in lessons:
-            if str(lesson.get("ep_id", "")).upper() == target:
-                return lesson
-        raise RuntimeError(f"課表找不到 {target}")
-    progress = _load_json("evergreen_progress.json", {"completed": []})
-    done = {item.get("ep_id") for item in progress.get("completed") or []}
-    for lesson in lessons:
-        if lesson.get("ep_id") not in done and lesson.get("status") != "done":
-            return lesson
-    if lessons:
-        print("課表都已完成，改從 EP01 再講一輪。")
-        return lessons[0]
-    raise RuntimeError("evergreen_curriculum.json 沒有課程")
+    """相容入口：依課表與進度選擇下一堂教學。"""
+    return _select_evergreen_lesson_impl()
 
 
 def mark_evergreen_complete(lesson):
-    ep_id = lesson.get("ep_id")
-    if not ep_id or ep_id == "CUSTOM":
-        return
-    today = datetime.now(timezone(timedelta(hours=8))).date().isoformat()
-    progress = _load_json("evergreen_progress.json", {"completed": []})
-    completed = [item for item in progress.get("completed") or [] if item.get("ep_id") != ep_id]
-    completed.append({"ep_id": ep_id, "date": today, "title": lesson.get("title")})
-    remaining = []
-    curriculum_path = os.path.join("knowledge_base", "evergreen_curriculum.json")
-    curriculum = _load_json(curriculum_path, {"lessons": []})
-    for item in curriculum.get("lessons") or []:
-        if item.get("ep_id") == ep_id:
-            item["status"] = "done"
-        elif item.get("status") != "done":
-            remaining.append(item.get("ep_id"))
-    progress["completed"] = completed
-    progress["next_ep_id"] = remaining[0] if remaining else None
-    progress["updated_at"] = today
-    for path, payload in (("evergreen_progress.json", progress), (curriculum_path, curriculum)):
-        with open(path, "w", encoding="utf-8") as handle:
-            json.dump(payload, handle, ensure_ascii=False, indent=2)
-            handle.write("\n")
-    print(f"已更新教學進度：{ep_id}，下一堂 {progress['next_ep_id']}")
+    """相容入口：只在教學上傳成功後回寫課程進度。"""
+    return _mark_evergreen_complete_impl(lesson)
 
 
 def _write_tutorial_publish_bundle(rendered, tutorial, main_video_id):
@@ -1720,7 +1477,6 @@ def main():
     print("預設進入常青深度百科教學線，不跑單一幣種新聞。")
     import chart_maker
     import media_engine
-    import script_writer
     import youtube_uploader
 
     is_test = os.environ.get("TEST_MODE", "").strip().lower() == "true"

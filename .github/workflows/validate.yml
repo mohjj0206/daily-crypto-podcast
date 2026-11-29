@@ -5,11 +5,24 @@ on:
     branches:
       - main
     paths:
-      - "**.py"
+      - "*.py"
+      - "**/*.py"
+      - "media/**"
+      - "data/**"
+      - "scripts/**"
+      - "tests/**"
+      - "requirements*.txt"
+      - "docs/**"
       - ".github/workflows/validate.yml"
   pull_request:
     paths:
-      - "**.py"
+      - "*.py"
+      - "**/*.py"
+      - "media/**"
+      - "data/**"
+      - "scripts/**"
+      - "tests/**"
+      - "requirements*.txt"
       - ".github/workflows/validate.yml"
   workflow_dispatch:
 
@@ -28,6 +41,9 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Install test dependencies
+        run: pip install -r requirements.txt
+
       - name: Compile core production modules
         run: |
           python -m py_compile \
@@ -40,11 +56,55 @@ jobs:
             broll_engine.py \
             presentation.py \
             market_data.py \
+            data/news.py \
+            data/indicators.py \
+            data/dca.py \
+            data/onchain.py \
+            data/prices.py \
+            data/mvrv.py \
+            data/custom_sources.py \
+            data/special_topic.py \
+            scripts/text.py \
+            scripts/formatting.py \
+            scripts/ai_provider.py \
+            scripts/youtube_metadata.py \
+            scripts/story_research.py \
+            scripts/story_schema.py \
+            scripts/tutorial.py \
+            scripts/evergreen.py \
+            scripts/editorial.py \
+            scripts/brief.py \
             chart_maker.py \
             youtube_uploader.py \
             publish_preview_to_youtube.py \
             media/audio.py \
             media/timeline.py \
-            media/subtitles.py
-          python -c "from media.audio import _ambient_pad_samples, _chime_samples, ensure_broadcast_audio, mix_voice_with_bed; assert _ambient_pad_samples()[0] and _chime_samples()[0]"
+            media/subtitles.py \
+            media/tts.py \
+            media/thumbnails.py \
+            media/avatars.py \
+            media/branding.py \
+            media/tutorial_cards.py \
+            media/tutorial_render.py \
+            media/topic_art.py \
+            media/slide_capture.py \
+            media/story_subtitles.py \
+            media/slide_renderer.py \
+            media/story_slides.py \
+            media/story_capture.py \
+            media/main_renderer.py \
+            media/short_renderer.py \
+            media/tutorial_episode.py \
+            media/avatar_compositor.py \
+            media/broadcast_subtitles.py \
+            media/ffmpeg_utils.py \
+            media/tutorial_assets.py \
+            media/tutorial_short.py
+          python -c "from media.story_subtitles import fmt_ass as story_fmt_ass; assert story_fmt_ass(1.0) == '0:00:01.00'"
+          python -c "from media.audio import _ambient_pad_samples, _chime_samples, ensure_broadcast_audio, mix_voice_with_bed; from media.timeline import calculate_slide_durations; from media.subtitles import fmt_ass_t; from media.tts import _ssml_document; from media.thumbnails import _daily_thumb_hook; from media.avatars import create_speaker_avatars; from media.branding import create_outro_frame; from media.tutorial_cards import tutorial_card_html; from media.tutorial_render import record_tutorial_card; from media.topic_art import generate_topic_icon; from media.slide_capture import capture_slide_video; from media.slide_renderer import render_animated_slide; from media.short_renderer import render_short_video; from media.main_renderer import render_main_video; from media.tutorial_episode import render_tutorial_episode; assert _ambient_pad_samples()[0] and _chime_samples()[0]; assert fmt_ass_t(1.0) == '0:00:01.00'; assert callable(generate_topic_icon) and callable(capture_slide_video) and callable(render_animated_slide) and callable(render_short_video) and callable(render_main_video) and callable(render_tutorial_episode)"
+          python -c "import data.news, data.dca, data.onchain, data.prices, data.mvrv, data.custom_sources, data.special_topic, market_data; assert callable(data.special_topic.select_coin) and callable(data.special_topic.select_trigger_article); assert callable(data.news.fetch_rss_news); assert callable(data.dca.update_dca_portfolio); assert callable(data.onchain.fetch_trader_position_metrics); assert callable(data.prices.fetch_market_quote); assert callable(data.mvrv.fetch_btc_mvrv); assert callable(data.custom_sources.fetch_custom_sources); assert callable(data.special_topic.coin_match_score); assert callable(market_data.fetch_all_market_data)"
+          python -c "from scripts.formatting import format_coin_price; assert format_coin_price('BTC', 1.5).endswith('2') and format_coin_price('XRP', 0.5).endswith('0.5000')"
+          python -c "import scripts.ai_provider, scripts.tutorial, scripts.evergreen, scripts.editorial, scripts.brief, script_writer, media_engine; assert callable(scripts.evergreen.select_evergreen_lesson) and callable(scripts.evergreen.mark_evergreen_complete); assert callable(scripts.ai_provider.call_gemini); assert callable(scripts.tutorial._normalize_tutorial); assert callable(scripts.editorial.suggest_editorial_lead); assert callable(scripts.brief._parse_editorial_brief); assert callable(script_writer.clean_txt); assert callable(media_engine.render_main_video)"
+          python -c "import build_special_topic; assert callable(build_special_topic.select_coin); assert callable(build_special_topic.run_coin_special); assert callable(build_special_topic.select_evergreen_lesson)"
+          python -c "import build_minimal_story, media.story_slides, media.story_capture; assert callable(build_minimal_story.distribute_reveal); assert callable(media.story_slides._slide_html); assert callable(media.story_capture.render_slide_video)"
           python -m unittest discover -s tests -v

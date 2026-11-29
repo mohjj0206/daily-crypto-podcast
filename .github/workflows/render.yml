@@ -40,7 +40,7 @@ jobs:
 
       - name: Install Python dependencies and Playwright
         run: |
-          pip install feedparser pillow matplotlib opencc-python-reimplemented google-api-python-client google-auth-oauthlib playwright
+          pip install -r requirements.txt
           playwright install chromium --with-deps
 
       - name: Run render and upload script

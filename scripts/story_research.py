@@ -1,0 +1,147 @@
+"""Research-material parsing and coverage validation for Mini Story."""
+
+import json
+import re
+
+
+def _extract_source_sections(material):
+    """擷取研究稿的主要章節，優先辨識 Markdown H1 篇章，兼容舊式中文編號。
+
+    研究素材可能使用「# 第一篇｜...」與「## 1.1 ...」的 Markdown 結構；
+    不能只找「一、」格式，否則主要章節會整批漏檢。
+    """
+    sections = []
+    fallback_subsections = []
+    for line in (material or "").splitlines():
+        stripped = line.strip()
+        if (
+            "研究來源與資料使用說明" in stripped
+            or stripped.startswith("以下來源用於建立概念")
+        ):
+            break
+
+        heading = re.match(r"^(#{1,3})\s+(.+?)\s*$", stripped)
+        if heading:
+            level = len(heading.group(1))
+            title = heading.group(2).strip()
+            # 排除文件主標題；主要篇章以「第X篇」辨識，避免把封面當成一章。
+            if re.match(r"^第[一二三四五六七八九十百零〇\d]+篇[｜|：:]", title):
+                if title not in sections:
+                    sections.append(title)
+            elif level >= 2 and title not in fallback_subsections:
+                fallback_subsections.append(title)
+            continue
+
+        legacy = re.match(r"^([一二三四五六七八九十]+、\s*.+?)\s*$", stripped)
+        # 兼容舊式獨立章節標題，但排除「一、...；二、...」這類正文列點。
+        if (
+            legacy
+            and len(legacy.group(1)) <= 60
+            and not re.search(r"[。；;]", legacy.group(1))
+            and legacy.group(1).strip() not in sections
+        ):
+            sections.append(legacy.group(1).strip())
+
+    # 舊素材沒有「第X篇」時，以 H2 子章節作覆蓋清單。
+    if not sections:
+        sections = fallback_subsections
+    return sections
+
+
+def _section_coverage_keywords(title):
+    """從篇章標題抽取主題詞，排除「第X篇」等純編號文字。"""
+    text = str(title or "").strip()
+    text = re.sub(r"^第[一二三四五六七八九十百零〇\d]+篇[｜|：:]", "", text)
+    text = re.sub(r"^[一二三四五六七八九十]+、", "", text).lower()
+    for phrase in (
+        "什麼是", "它解決了", "為什麼", "憑什麼", "最容易混淆的",
+        "給一般投資人的", "實戰檢核清單", "硬核技術面深度拆解",
+        "真實用途與", "估值迷思破解", "破題懸念",
+    ):
+        text = text.replace(phrase, " ")
+    keywords = set(re.findall(r"[a-z][a-z0-9.]*|\d+(?:\.\d+)?", text))
+    for run in re.findall(r"[\u4e00-\u9fff]+", text):
+        if len(run) == 2:
+            keywords.add(run)
+        elif len(run) > 2:
+            keywords.update(run[index:index + 2] for index in range(len(run) - 1))
+    return keywords
+
+
+def _section_covered_by_content(title, slides):
+    """只檢查被標記為該章節的實際口播，不用整篇稿件的偶然撞詞冒充覆蓋。"""
+    keywords = _section_coverage_keywords(title)
+    if not keywords:
+        return False, []
+    fragments = []
+    spoken_chars = 0
+    for slide in slides:
+        fragments.extend([slide.get("big", "")] + list(slide.get("lines") or []))
+        for item in slide.get("dialogue") or []:
+            spoken = item.get("text", "") if isinstance(item, dict) else str(item)
+            fragments.append(spoken)
+            spoken_chars += len(spoken)
+    content = " ".join(str(value) for value in fragments).lower()
+    matched = sorted(keyword for keyword in keywords if keyword in content)
+    # 章節必須有實際口播篇幅，且至少命中一個章節主題詞；中文標題常由少數複合詞構成，
+    # 要求 3 個重疊雙字詞會把真正講到的章節誤判為缺漏。source_sections 仍須逐字標記。
+    return spoken_chars >= 120 and len(matched) >= 1, matched
+
+
+def _custom_target_range(material):
+    """依原始研究稿篇幅調整深度主題口播長度，避免所有素材都被壓成 9～11 分鐘。"""
+    source_chars = len(material or "")
+    if source_chars <= 8000:
+        return 2600, 3400
+    if source_chars <= 16000:
+        return 3500, 4800
+    if source_chars <= 30000:
+        return 4500, 6200
+    return 5500, 7500
+
+
+def _extract_source_section_blocks(material, section_titles):
+    """只擷取指定的一級篇章原文，供缺漏內容定向補寫，避免重送整份研究稿。"""
+    wanted = {str(title).strip() for title in (section_titles or [])}
+    blocks = []
+    current_title = None
+    current_lines = []
+
+    def flush():
+        if current_title and current_lines:
+            blocks.append("\n".join(current_lines).strip())
+
+    for line in (material or "").splitlines():
+        heading = re.match(r"^#\s+(.+?)\s*$", line.strip())
+        if heading:
+            flush()
+            title = heading.group(1).strip()
+            current_title = title if title in wanted else None
+            current_lines = [line] if current_title else []
+        elif current_title:
+            current_lines.append(line)
+
+    flush()
+    return "\n\n".join(blocks)
+
+
+def _parse_story_json(raw_text):
+    """解析模型 JSON；容忍 Markdown code fence 與 JSON 前後的說明文字。"""
+    text = str(raw_text or "").strip().lstrip("\ufeff")
+    text = re.sub(r"^\s*```(?:json)?\s*", "", text, flags=re.IGNORECASE)
+    text = re.sub(r"\s*```\s*$", "", text)
+    start = text.find("{")
+    if start < 0:
+        raise ValueError("模型回應找不到 JSON 物件開頭")
+    try:
+        payload, _ = json.JSONDecoder().raw_decode(text[start:])
+    except json.JSONDecodeError as error:
+        absolute_pos = start + error.pos
+        excerpt = text[max(0, absolute_pos - 100):absolute_pos + 140].replace("\n", " ")
+        raise ValueError(
+            f"模型 JSON 格式錯誤：{error.msg}（第 {error.lineno} 行，第 {error.colno} 欄）；"
+            f"錯誤附近內容：{excerpt!r}"
+        ) from error
+    if not isinstance(payload, dict):
+        raise ValueError("模型回應的 JSON 最外層必須是物件")
+    return payload
