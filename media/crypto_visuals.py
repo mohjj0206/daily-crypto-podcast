@@ -85,7 +85,11 @@ def _load_icon(code):
         return raw, "CoinGecko"
     except Exception as error:
         print(f"[Coin Visual] {code} 官方圖示取得失敗，使用識別徽章備援：{type(error).__name__}")
-        return _fallback_icon(code), "generated"
+        fallback = _fallback_icon(code)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as handle:
+            handle.write(fallback)
+        return fallback, "generated"
 
 
 def build_coin_badges_html(text, fallback_text="", max_items=4):
