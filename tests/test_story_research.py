@@ -63,6 +63,15 @@ class StoryResearchTests(unittest.TestCase):
         self.assertTrue(covered)
         self.assertTrue(matched)
 
+    def test_unrelated_short_slides_cannot_combine_to_fake_chapter_coverage(self):
+        title = "第一篇｜長期持有者成本結構"
+        slides = [
+            {"big": "市場背景", "lines": [], "dialogue": [{"text": "長期持有者的觀察。" * 5}]},
+            {"big": "其他議題", "lines": [], "dialogue": [{"text": "成本結構可能影響供給。" * 5}]},
+        ]
+        covered, _ = _section_covered_by_content(title, slides)
+        self.assertFalse(covered)
+
     def test_target_length_scales_with_source_size(self):
         self.assertEqual(_custom_target_range("x" * 7000), (2600, 3400))
         self.assertEqual(_custom_target_range("x" * 12000), (3500, 4800))
