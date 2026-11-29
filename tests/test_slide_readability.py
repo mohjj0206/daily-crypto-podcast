@@ -46,12 +46,14 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertNotIn("animation:contentPopFade 4.8s", source)
         self.assertIn("animation:none !important; opacity:1 !important; transform:none !important;", source)
 
-    def test_overflow_fallback_does_not_shrink_text_to_tiny_sizes(self):
+    def test_overflow_fallback_shrinks_text_to_a_readable_floor(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
-        self.assertIn("titleSize > 64", source)
-        self.assertIn("const minBodySize = 48", source)
+        self.assertIn("titleSize > minTitleSize", source)
+        self.assertIn("const minTitleSize = 28", source)
+        self.assertIn("const minBodySize = 18", source)
         self.assertIn("Math.max(minBodySize, bodySize - 2)", source)
-        self.assertIn("Math.max(64, titleSize - 2)", source)
+        self.assertIn("Math.max(minTitleSize, titleSize - 2)", source)
+        self.assertIn("attempt < 24", source)
 
 
 
@@ -67,8 +69,9 @@ class SlideReadabilityTests(unittest.TestCase):
 
     def test_readability_floor_prevents_tiny_auto_shrink(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
-        self.assertIn("const minBodySize = 48", source)
-        self.assertIn("Math.max(64, titleSize - 2)", source)
+        self.assertIn("const minBodySize = 18", source)
+        self.assertIn("const minTitleSize = 28", source)
+        self.assertIn("Math.max(minTitleSize, titleSize - 2)", source)
         self.assertNotIn("frame.style.transform =", source)
         self.assertIn("visibleItems()", source)
 
