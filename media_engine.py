@@ -1353,64 +1353,22 @@ def generate_topic_icon(topic_summary, coin_code):
     return icon_path
 
 
+from media.branding import (
+    create_outro_frame as _create_outro_frame_impl,
+    create_outro_video as _create_outro_video_impl,
+)
+
+
 def create_outro_frame():
-    fp = get_system_font_path()
-    image = Image.new("RGB", (MAIN_VIDEO_WIDTH, MAIN_VIDEO_HEIGHT), "#090d16")
-    draw = ImageDraw.Draw(image)
-    draw.rectangle((30, 30, 1890, 1050), outline="#fbbf24", width=6)
-    if os.path.exists("avatar.png"):
-        with Image.open("avatar.png") as avatar:
-            image.paste(
-                avatar.convert("RGB").resize((390, 390), Image.LANCZOS),
-                (765, 45),
-            )
-
-    draw = ImageDraw.Draw(image)
-    title = "感謝收聽【幣看趨勢】｜別忘了按讚、訂閱、開啟小鈴鐺！"
-    title_font = ImageFont.truetype(fp, 60)
-    title_lines = wrap_by_width(draw, title, title_font, 1740)
-    for line_index, line in enumerate(title_lines):
-        bounds = draw.textbbox((0, 0), line, font=title_font)
-        draw.text(
-            (
-                (MAIN_VIDEO_WIDTH - (bounds[2] - bounds[0])) // 2,
-                472 + line_index * 75,
-            ),
-            line,
-            fill="#f8fafc",
-            font=title_font,
-        )
-    subtitle = "留言告訴以太喵與比特汪，下一集你想看哪一顆幣？"
-    subtitle_font = ImageFont.truetype(fp, 42)
-    subtitle_lines = wrap_by_width(draw, subtitle, subtitle_font, 1740)
-    for line_index, line in enumerate(subtitle_lines):
-        bounds = draw.textbbox((0, 0), line, font=subtitle_font)
-        draw.text(
-            (
-                (MAIN_VIDEO_WIDTH - (bounds[2] - bounds[0])) // 2,
-                630 + line_index * 57,
-            ),
-            line,
-            fill="#fbbf24",
-            font=subtitle_font,
-        )
-
-    overlay = Image.new("RGBA", image.size, (0, 0, 0, 0))
-    overlay_draw = ImageDraw.Draw(overlay)
-    overlay_draw.rectangle(
-        (90, 765, 900, 1020),
-        fill=(5, 8, 18, 185),
-        outline=(251, 191, 36, 210),
-        width=5,
+    return _create_outro_frame_impl(
+        MAIN_VIDEO_WIDTH, MAIN_VIDEO_HEIGHT, get_system_font_path, wrap_by_width
     )
-    overlay_draw.rectangle(
-        (1020, 765, 1830, 1020),
-        fill=(5, 8, 18, 185),
-        outline=(56, 189, 248, 210),
-        width=5,
+
+
+def create_outro_video(outro_duration):
+    return _create_outro_video_impl(
+        outro_duration, MAIN_VIDEO_WIDTH, MAIN_VIDEO_HEIGHT, VIDEO_FPS, VIDEO_CRF
     )
-    image = Image.alpha_composite(image.convert("RGBA"), overlay).convert("RGB")
-    image.save("outro_frame.png")
 
 
 from media.avatars import create_speaker_avatars
