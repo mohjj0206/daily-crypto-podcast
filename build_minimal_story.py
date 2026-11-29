@@ -957,10 +957,14 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
             else float(slide_duration)
         )
         card_life = max(0.5, next_reveal - reveal_at)
+        metric_label_markup = (
+            f'<div class="metric-label">{html.escape(item["label"])}</div>'
+            if item.get("label") else ""
+        )
         metric_cards.append(
             f'<div class="metric-card" style="--card-delay:{reveal_at:.3f}s;'
             f'--card-life:{card_life:.3f}s">'
-            f'{"<div class=\"metric-label\">" + html.escape(item["label"]) + "</div>" if item.get("label") else ""}'
+            f'{metric_label_markup}'
             f'<div class="metric-value">{html.escape(item["value"])}</div>'
             f'<div class="metric-detail">{html.escape(item["detail"])}</div>'
             '</div>'
