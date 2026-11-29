@@ -145,6 +145,3 @@ def find_rsi_oversold_events(history, rsi_series, as_of_date, threshold=30):
         event for event in events
         if cutoff_date <= event["start_date"] <= as_of_date
     ]
-
-
-# ── 大戶散戶籌碼動向與鏈上數據 ──────────────────────────────────────────
