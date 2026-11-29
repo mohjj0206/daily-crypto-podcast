@@ -2,6 +2,8 @@
 
 import time
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -17,7 +19,7 @@ from data.indicators import (
     calculate_sma_series,
     find_rsi_oversold_events,
 )
-from data.news import filter_recent_entries, is_core_crypto_news, is_pure_ai_news
+from data.news import (\n    _fetch_one_rss_source,\n    _load_rss_source_configs,\n    fetch_rss_news,\n    filter_recent_entries,\n    is_core_crypto_news,\n    is_pure_ai_news,\n    published_datetime,\n)
 from data.onchain import (
     format_oversold_report,
     format_stablecoin_market_cap_report,
@@ -30,6 +32,61 @@ from data.prices import (
 
 
 class NewsModuleTests(unittest.TestCase):
+    def test_published_datetime_accepts_atom_updated_timestamp(self):
+        now = datetime.now(timezone.utc)
+        entry = {"updated_parsed": time.gmtime(now.timestamp())}
+        self.assertIsNotNone(published_datetime(entry, ZoneInfo("Asia/Taipei")))
+
+    def test_rss_config_includes_previous_research_sources(self):
+        sources = _load_rss_source_configs()
+        ids = {source["id"] for source in sources}
+        self.assertIn("blocktempo", ids)
+        self.assertIn("coinmetrics", ids)
+        self.assertIn("glassnode", ids)
+        self.assertIn("abmedia", ids)
+        self.assertIn("bitcoin-optech", ids)
+        self.assertNotIn("messari", ids)
+
+    @patch("data.news.feedparser.parse")
+    @patch("data.news.fetch_bytes", return_value=b"<rss/>")
+    def test_malformed_feed_keeps_recoverable_entries(self, fetch_bytes_mock, parse_mock):
+        entry = {"title": "Bitcoin market update"}
+        parse_mock.return_value = SimpleNamespace(
+            entries=[entry], bozo=True, bozo_exception="mismatched tag"
+        )
+        source = {"id": "broken-but-recoverable", "url": "https://example.com/rss"}
+        _, entries, error = _fetch_one_rss_source(source)
+        self.assertIsNone(error)
+        self.assertEqual(entries, [entry])
+
+    @patch("data.news._load_rss_source_configs")
+    @patch("data.news._fetch_one_rss_source")
+    def test_main_news_collection_uses_all_sources_and_deduplicates(self, fetch_one, load_sources):
+        now = datetime.now(timezone.utc)
+        published = time.gmtime((now - timedelta(hours=1)).timestamp())
+        entry_a = {
+            "title": "Bitcoin ETF institutional inflows increase",
+            "summary": "Bitcoin market demand grows.",
+            "link": "https://example.com/story?utm_source=feed",
+            "published_parsed": published,
+        }
+        entry_b = dict(entry_a, link="https://example.com/story")
+        sources = [
+            {"id": "source-a", "name": "Source A", "url": "https://a.example/rss"},
+            {"id": "source-b", "name": "Source B", "url": "https://b.example/rss"},
+        ]
+        load_sources.return_value = sources
+        fetch_one.side_effect = [
+            (sources[0], [entry_a], None),
+            (sources[1], [entry_b], None),
+        ]
+
+        result = fetch_rss_news(ZoneInfo("Asia/Taipei"))
+
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0][1]["source_name"], "Source A")
+        self.assertEqual(fetch_one.call_count, 2)
+
     def test_crypto_news_is_recognized(self):
         entry = {
             "title": "Bitcoin ETF sees renewed institutional inflows",
