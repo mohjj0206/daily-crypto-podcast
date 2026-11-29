@@ -11,7 +11,6 @@ import feedparser
 
 from data.news import (
     fetch_bytes,
-    is_core_crypto_news,
     is_pure_ai_news,
     published_datetime,
 )
@@ -39,7 +38,11 @@ def _load_enabled_custom_sources():
         items = payload.get("sources") or []
     enabled = []
     for item in items:
-        if not isinstance(item, dict) or item.get("enabled") is not True:
+        if (
+            not isinstance(item, dict)
+            or item.get("enabled") is not True
+            or item.get("research_context") is not True
+        ):
             continue
         if not str(item.get("url") or "").strip():
             continue
@@ -51,6 +54,11 @@ def _load_enabled_custom_sources():
 def _custom_rss_items(source, tw_tz, now_utc):
     url = str(source["url"])
     feed = feedparser.parse(fetch_bytes(url, timeout=20, cache_bust_param=None))
+    if not feed.entries:
+        detail = f": {feed.bozo_exception}" if feed.bozo else ""
+        raise ValueError(f"RSS feed returned no entries{detail}")
+    if feed.bozo:
+        print(f"custom RSS feed warning for {source.get('id')}: {feed.bozo_exception}")
     cutoff = now_utc - timedelta(hours=48)
     found = []
     for entry in feed.entries:
@@ -60,12 +68,20 @@ def _custom_rss_items(source, tw_tz, now_utc):
         published_utc = published_at.astimezone(timezone.utc)
         if published_utc > now_utc or published_utc < cutoff:
             continue
-        if is_pure_ai_news(entry) or not is_core_crypto_news(entry):
+        # 這些來源已經由編輯挑選為鏈上／協議／加密研究來源；
+        # 不再用通用新聞關鍵字二次誤殺，例如 Optech 的技術文章或 Coin Metrics 研究。
+        if is_pure_ai_news(entry):
             continue
         title = _html_to_text(str(entry.get("title") or ""))
-        summary = _html_to_text(
-            str(entry.get("summary") or entry.get("description") or "")
-        )
+        summary_raw = entry.get("summary") or entry.get("description") or ""
+        if not summary_raw:
+            content_items = entry.get("content") or []
+            summary_raw = " ".join(
+                str(item.get("value") or "")
+                for item in content_items
+                if isinstance(item, dict)
+            )
+        summary = _html_to_text(str(summary_raw))
         name = str(source.get("name") or "")
         if name:
             title = re.sub(re.escape(name), "", title, flags=re.I).strip()
@@ -99,7 +115,7 @@ def _custom_webpage(source):
 
 
 def fetch_custom_sources(tw_tz=None):
-    """讀取 enabled 的自訂 RSS 與網頁，整理成不含站名的背景參考。失敗的來源直接跳過。"""
+    """讀取明確標記 research_context 的 RSS 與網頁，整理成背景參考；逐來源記錄失敗原因。"""
     if tw_tz is None:
         tw_tz = ZoneInfo("Asia/Taipei")
     now_utc = datetime.now(timezone.utc)
@@ -117,16 +133,15 @@ def fetch_custom_sources(tw_tz=None):
             else:
                 print(f"custom source {source_id} 類型不支援，已跳過。")
         except urllib.error.HTTPError as error:
-            if error.code in (403, 429):
-                continue
-            print(f"custom source {source_id} 已跳過：{error}")
+            print(f"custom source {source_id} HTTP {error.code}，本次無法讀取：{error}")
         except Exception as error:
-            message = str(error)
-            if "HTTP Error 403" in message or "HTTP Error 429" in message:
-                continue
             print(f"custom source {source_id} 已跳過：{error}")
-    print(f"custom sources：啟用來源整理出 {len(references)} 則背景參考。")
-    return references[:8]
+    enabled_count = len(_load_enabled_custom_sources())
+    print(
+        f"custom research sources：{len(references)} 則背景參考；"
+        f"啟用研究來源 {enabled_count} 個。"
+    )
+    return references[:12]
 
 
 # ── 主流程：彙總所有市場數據 ──────────────────────────────────────────

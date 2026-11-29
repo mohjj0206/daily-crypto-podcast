@@ -1,18 +1,166 @@
 [
-  {"id": "coinmetrics", "name": "Coin Metrics", "type": "rss", "url": "https://substack.com", "enabled": true, "priority": 10},
-  {"id": "glassnode", "name": "Glassnode Insights", "type": "rss", "url": "https://glassnode.com", "enabled": true, "priority": 15},
-  {"id": "coindesk", "name": "CoinDesk", "type": "rss", "url": "https://coindesk.com", "enabled": true, "priority": 20},
-  {"id": "cointelegraph", "name": "Cointelegraph", "type": "rss", "url": "https://cointelegraph.com", "enabled": true, "priority": 25},
-  {"id": "blockworks", "name": "Blockworks", "type": "rss", "url": "https://blockworks.co", "enabled": true, "priority": 30},
-  {"id": "decrypt", "name": "Decrypt", "type": "rss", "url": "https://decrypt.co", "enabled": true, "priority": 35},
-  {"id": "thedefiant", "name": "The Defiant", "type": "rss", "url": "https://thedefiant.io", "enabled": true, "priority": 40},
-  {"id": "bitcoinmagazine", "name": "Bitcoin Magazine", "type": "rss", "url": "https://bitcoinmagazine.com", "enabled": true, "priority": 45},
-  {"id": "messari", "name": "Messari Research", "type": "rss", "url": "https://messari.io", "enabled": true, "priority": 50},
-  {"id": "abmedia", "name": "ABMedia", "type": "rss", "url": "https://abmedia.io", "enabled": true, "priority": 55},
-  {"id": "bitcoin-optech", "name": "Bitcoin Optech", "type": "rss", "url": "https://bitcoinops.org", "enabled": false, "priority": 60},
-  {"id": "ethereum-blog", "name": "Ethereum Blog", "type": "rss", "url": "https://ethereum.org", "enabled": false, "priority": 65},
-  {"id": "vitalik-blog", "name": "Vitalik Buterin", "type": "rss", "url": "https://eth.limo", "enabled": false, "priority": 70},
-  {"id": "solana-news", "name": "Solana News", "type": "rss", "url": "https://solana.com", "enabled": false, "priority": 75},
-  {"id": "ripple-insights", "name": "Ripple Insights", "type": "rss", "url": "https://ripple.com", "enabled": false, "priority": 80},
-  {"id": "cardano-foundation", "name": "Cardano Foundation", "type": "rss", "url": "https://cardanofoundation.org", "enabled": false, "priority": 85}
+  {
+    "id": "blocktempo",
+    "name": "BlockTempo 動區",
+    "type": "rss",
+    "url": "https://www.blocktempo.com/feed/",
+    "enabled": true,
+    "priority": 5,
+    "research_context": false
+  },
+  {
+    "id": "blockcast",
+    "name": "Blockcast",
+    "type": "rss",
+    "url": "https://blockcast.it/feed/",
+    "enabled": true,
+    "priority": 10,
+    "research_context": false
+  },
+  {
+    "id": "coindesk",
+    "name": "CoinDesk",
+    "type": "rss",
+    "url": "https://www.coindesk.com/arc/outboundfeeds/rss/?outputType=xml",
+    "enabled": true,
+    "priority": 15,
+    "research_context": false
+  },
+  {
+    "id": "cointelegraph",
+    "name": "Cointelegraph",
+    "type": "rss",
+    "url": "https://cointelegraph.com/rss",
+    "enabled": true,
+    "priority": 20,
+    "research_context": false
+  },
+  {
+    "id": "decrypt",
+    "name": "Decrypt",
+    "type": "rss",
+    "url": "https://decrypt.co/feed/",
+    "enabled": true,
+    "priority": 25,
+    "research_context": false
+  },
+  {
+    "id": "theblock",
+    "name": "The Block",
+    "type": "rss",
+    "url": "https://www.theblock.co/rss.xml",
+    "enabled": true,
+    "priority": 30,
+    "research_context": false
+  },
+  {
+    "id": "bitcoinmagazine",
+    "name": "Bitcoin Magazine",
+    "type": "rss",
+    "url": "https://bitcoinmagazine.com/feed",
+    "enabled": true,
+    "priority": 35,
+    "research_context": false
+  },
+  {
+    "id": "cryptoslate",
+    "name": "CryptoSlate",
+    "type": "rss",
+    "url": "https://cryptoslate.com/feed/",
+    "enabled": true,
+    "priority": 40,
+    "research_context": false
+  },
+  {
+    "id": "dlnews",
+    "name": "DL News",
+    "type": "rss",
+    "url": "https://www.dlnews.com/arc/outboundfeeds/rss/",
+    "enabled": true,
+    "priority": 45,
+    "research_context": false
+  },
+  {
+    "id": "thedefiant",
+    "name": "The Defiant",
+    "type": "rss",
+    "url": "https://thedefiant.io/api/feed",
+    "enabled": true,
+    "priority": 50,
+    "research_context": false
+  },
+  {
+    "id": "utoday",
+    "name": "U.Today",
+    "type": "rss",
+    "url": "https://u.today/rss",
+    "enabled": true,
+    "priority": 55,
+    "research_context": false
+  },
+  {
+    "id": "coinmetrics",
+    "name": "Coin Metrics State of the Network",
+    "type": "rss",
+    "url": "https://coinmetrics.substack.com/feed",
+    "enabled": true,
+    "priority": 60,
+    "research_context": true
+  },
+  {
+    "id": "glassnode",
+    "name": "Glassnode Insights",
+    "type": "rss",
+    "url": "https://research.glassnode.com/rss/",
+    "enabled": true,
+    "priority": 65,
+    "research_context": true
+  },
+  {
+    "id": "abmedia",
+    "name": "ABMedia 鏈新聞",
+    "type": "rss",
+    "url": "https://abmedia.io/feed/",
+    "enabled": true,
+    "priority": 70,
+    "research_context": true
+  },
+  {
+    "id": "bitcoin-optech",
+    "name": "Bitcoin Optech",
+    "type": "rss",
+    "url": "https://bitcoinops.org/feed.xml",
+    "enabled": true,
+    "priority": 75,
+    "research_context": true
+  },
+  {
+    "id": "ethereum-blog",
+    "name": "Ethereum Foundation Blog",
+    "type": "rss",
+    "url": "https://blog.ethereum.org/en/feed.xml",
+    "enabled": true,
+    "priority": 80,
+    "research_context": true
+  },
+  {
+    "id": "messari",
+    "name": "Messari Research",
+    "type": "rss",
+    "url": "https://messari.io/rss",
+    "enabled": false,
+    "priority": 85,
+    "research_context": true,
+    "disabled_reason": "舊 RSS 端點目前會重新導向 Blockworks，暫停避免將錯誤來源誤認為 Messari"
+  },
+  {
+    "id": "blockworks",
+    "name": "Blockworks",
+    "type": "rss",
+    "url": "https://blockworks.com/feed",
+    "enabled": false,
+    "priority": 90,
+    "research_context": false,
+    "disabled_reason": "Feed 可讀取但近期缺少新文章；待確認恢復更新後再啟用"
+  }
 ]
