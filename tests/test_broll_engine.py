@@ -270,7 +270,7 @@ class BrollLocalLibraryTests(unittest.TestCase):
                     handle.write(b"rendered-video")
                 return SimpleNamespace(stdout="4.0")
             with (
-                patch.object(broll_engine.media_asset_library, "pick_assets", return_value=[record]),
+                patch.object(broll_engine.media_asset_library, "find_assets", return_value=[record]),
                 patch.object(broll_engine, "_api_key", return_value=""),
                 patch.object(broll_engine, "_probe_media_duration", return_value=4.0),
                 patch.object(broll_engine.subprocess, "run", side_effect=fake_ffmpeg),
@@ -304,7 +304,7 @@ class BrollLocalLibraryTests(unittest.TestCase):
                 "duration_seconds": 4,
             }
             broll_engine.reset_episode_rotation()
-            with patch.object(broll_engine.media_asset_library, "pick_assets", return_value=[record]) as pick, \
+            with patch.object(broll_engine.media_asset_library, "find_assets", return_value=[record]) as find, \
                  patch.object(broll_engine, "_api_key", return_value=""), \
                  patch.object(broll_engine, "_query_pixabay") as online:
                 result = broll_engine.fetch_pixabay_broll(
@@ -312,7 +312,7 @@ class BrollLocalLibraryTests(unittest.TestCase):
                     cache_dir=directory,
                 )
             self.assertEqual(result, cached_path)
-            pick.assert_called_once()
+            find.assert_called_once()
             online.assert_not_called()
             manifest = broll_engine.get_episode_manifest()
             self.assertTrue(manifest[0]["reused_from_library"])
