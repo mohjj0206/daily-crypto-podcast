@@ -5,7 +5,10 @@ on:
     branches:
       - main
     paths:
-      - "**.py"
+      - "*.py"
+      - "**/*.py"
+      - "media/**"
+      - "tests/**"
       - ".github/workflows/validate.yml"
   pull_request:
     paths:
