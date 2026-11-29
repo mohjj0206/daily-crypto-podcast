@@ -247,6 +247,19 @@ class BrollConcatListTests(unittest.TestCase):
 
 
 class BrollLocalLibraryTests(unittest.TestCase):
+    def setUp(self):
+        from unittest.mock import patch
+        self.addCleanup(patch.stopall)
+        patcher = patch.object(
+            broll_engine, "score_video_relevance",
+            return_value={
+                "available": True, "accepted": True, "score": 0.28,
+                "frame_scores": [0.27, 0.29, 0.28], "reason": "visual_match",
+                "model": "test",
+            },
+        )
+        patcher.start()
+
     def test_reel_uses_local_library_without_pixabay_key(self):
         from types import SimpleNamespace
         from unittest.mock import patch
