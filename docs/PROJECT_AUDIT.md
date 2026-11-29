@@ -51,7 +51,7 @@
 
 | 檔案 | 行數 | 建議拆分 |
 |---|---:|---|
-| `media_engine.py` | 3,764（音訊與時間軸抽離後） | main_renderer、shorts_renderer、avatar、tutorial_renderer |
+| `media_engine.py` | 3,569（音訊、時間軸與字幕抽離後） | main_renderer、shorts_renderer、avatar、tutorial_renderer |
 | `build_minimal_story.py` | 2,160 | story_source、story_script、story_visuals、story_render、story_publish |
 | `market_data.py` | 2,273 | news、quotes、technical、onchain、mvrv、dca |
 | `build_special_topic.py` | 1,775 | legacy_coin_topic 與 evergreen_tutorial pipeline |
@@ -123,7 +123,16 @@
 - GitHub Actions run `46214485678`：成功。此驗證不包含完整 TTS、Playwright、FFmpeg 或影片輸出測試。
 - `media_engine.py` 從原始 4,007 行降至 3,764 行；目前已將兩個相對獨立的共用功能模組化，但渲染核心仍未拆分。
 
-## 9. 建議執行階段
+## 9. 第三個模組拆分與 Workflow 安全修正
+
+- 新增 `media/subtitles.py`，集中 ASS 時間格式、Shorts 字寬與斷句、文字換行、重點數字標記、reveal 時間分配。
+- `media_engine.py` 重新匯入原函式與常數，保留原呼叫介面；原本字幕函式區塊整段搬移，沒有改變演算法。
+- `tests/test_media_modules.py` 增加字幕時間格式、中文字寬、Shorts 斷句、數字標記與 reveal 時間測試。
+- `validate.yml` 將 `media/subtitles.py` 加入語法檢查，並執行 unittest；GitHub Actions run `46214865214` 成功。
+- `media_engine.py` 現在由 4,007 行降至 3,569 行，已拆出 audio、timeline、subtitles 三個模組。
+- 修正 `special_topic.yml`：移除廣泛的 `git checkout -- .` 與 `git clean -fd`，改為檢查是否仍有未提交的 tracked file 變更；若有則停止回寫，避免清除其他修改。保留原本只提交教學進度檔案的行為。
+
+## 10. 建議執行階段
 
 ### Phase 1 — 盤點與依賴基線
 - 保留本文件。
@@ -153,7 +162,7 @@
 - 分別產生主影片、Mini Story、教學片與 Shorts 預覽。
 - 最後由使用者明確確認後，才執行正式 YouTube 上傳驗收。
 
-## 10. 執行限制
+## 11. 執行限制
 
 - 不在整理過程中觸發每日排程、製片 Workflow 或 YouTube 上傳。
 - 不清空、覆寫或自動重置 `CHATGPT.TXT`。
