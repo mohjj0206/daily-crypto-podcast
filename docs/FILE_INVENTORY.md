@@ -35,11 +35,11 @@
 | 路徑 | 分類 | 用途與後續方向 |
 |---|---|---|
 | `build_and_upload.py` | KEEP/REFACTOR | 每日晨報入口；保留相容入口，未來只負責 pipeline orchestration。 |
-| `build_minimal_story.py` | KEEP/REFACTOR | 約 1,760 行；研究稿解析與故事輸出結構已拆至 `scripts/`，揭示時間由 `media/timeline.py` 管理，仍可再拆渲染協調。 |
-| `build_special_topic.py` | KEEP/REFACTOR | 約 1,676 行；保留常青教學與舊單幣入口，純資料選題／指標已抽至 `data/special_topic.py`。 |
-| `market_data.py` | KEEP/REFACTOR | 約 319 行；保留既有相容入口，資料取得已拆至 `data/`。 |
+| `build_minimal_story.py` | KEEP/REFACTOR | 約 1,341 行；研究稿解析／輸出結構已拆至 `scripts/`，投影片 HTML、錄影與字幕已拆至 `media/story_*`。 |
+| `build_special_topic.py` | KEEP/REFACTOR | 約 1,581 行；保留常青教學與舊單幣入口，純資料選題／指標及常青進度管理已抽至 `data/`、`scripts/`。 |
+| `market_data.py` | KEEP/REFACTOR | 約 319 行；保留既有相容入口，新聞、報價、指標、鏈上、MVRV、DCA 等資料功能已拆至 `data/`。 |
 | `media_engine.py` | KEEP/REFACTOR | 約 363 行；19 個專責媒體模組已抽至 `media/`，本檔保留相容入口與教學流程協調。 |
-| `script_writer.py` | KEEP/REFACTOR | 約 640 行；每日稿流程保留在此，AI provider、編輯企劃、brief、教學稿與 YouTube metadata 已拆至 `scripts/`。 |
+| `script_writer.py` | KEEP/REFACTOR | 約 640 行；每日稿組裝流程保留在此，AI provider、編輯企劃、brief、教學稿與 YouTube metadata 已拆至 `scripts/`。 |
 | `presentation.py` | KEEP/REFACTOR | 共用版型、文字格式、旁白對應與 B-roll 查詢；先保留穩定介面。 |
 | `broll_engine.py` | KEEP | Pixabay 查詢、語意篩選、下載、快取與素材清單。 |
 | `chart_maker.py` | KEEP | 技術圖、DCA 圖與教學圖。 |
@@ -295,3 +295,15 @@
 | `media/story_capture.py` | SOURCE | Mini Story 投影片 Playwright 錄影、錄影驗收與 FFmpeg 轉檔。 |
 
 | `tests/test_evergreen.py` | TEST | 常青教學自訂題目、指定課號、下一堂選擇與暫存進度回寫測試。 |
+
+
+## 補充模組與測試（最新盤點）
+
+| 路徑 | 分類 | 用途 |
+|---|---|---|
+| `data/prices.py` | SOURCE | 即時報價、歷史日線與市場價格資料取得。 |
+| `scripts/evergreen.py` | SOURCE | 常青課程選擇、完成狀態及進度資料回寫。 |
+| `media/story_subtitles.py` | SOURCE | Mini Story ASS 字幕格式、文字清理、寬度切行與時間分配。 |
+| `tests/test_evergreen.py` | TEST | 常青課程選擇、課程進度回寫測試。 |
+| `tests/test_special_topic_helpers.py` | TEST | 單幣專題純資料 helper 測試。 |
+| `tests/test_story_schema.py` | TEST | Mini Story KPI、圖表與輸出 schema 測試。 |
