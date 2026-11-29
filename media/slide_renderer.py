@@ -1136,7 +1136,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
       clockOffset = (performance.now() - start) / 1000;
       apply(-1);
     }};
-    if (!nodes.length || !times.length {{
+    if (!nodes.length || !times.length) {{
       apply(-1);
       return;
     }}
