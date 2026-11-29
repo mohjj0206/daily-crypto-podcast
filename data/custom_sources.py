@@ -11,7 +11,6 @@ import feedparser
 
 from data.news import (
     fetch_bytes,
-    is_core_crypto_news,
     is_pure_ai_news,
     published_datetime,
 )
@@ -69,12 +68,20 @@ def _custom_rss_items(source, tw_tz, now_utc):
         published_utc = published_at.astimezone(timezone.utc)
         if published_utc > now_utc or published_utc < cutoff:
             continue
-        if is_pure_ai_news(entry) or not is_core_crypto_news(entry):
+        # 這些來源已經由編輯挑選為鏈上／協議／加密研究來源；
+        # 不再用通用新聞關鍵字二次誤殺，例如 Optech 的技術文章或 Coin Metrics 研究。
+        if is_pure_ai_news(entry):
             continue
         title = _html_to_text(str(entry.get("title") or ""))
-        summary = _html_to_text(
-            str(entry.get("summary") or entry.get("description") or "")
-        )
+        summary_raw = entry.get("summary") or entry.get("description") or ""
+        if not summary_raw:
+            content_items = entry.get("content") or []
+            summary_raw = " ".join(
+                str(item.get("value") or "")
+                for item in content_items
+                if isinstance(item, dict)
+            )
+        summary = _html_to_text(str(summary_raw))
         name = str(source.get("name") or "")
         if name:
             title = re.sub(re.escape(name), "", title, flags=re.I).strip()
@@ -108,7 +115,7 @@ def _custom_webpage(source):
 
 
 def fetch_custom_sources(tw_tz=None):
-    """讀取 enabled 的自訂 RSS 與網頁，整理成不含站名的背景參考。失敗的來源直接跳過。"""
+    """讀取明確標記 research_context 的 RSS 與網頁，整理成背景參考；逐來源記錄失敗原因。"""
     if tw_tz is None:
         tw_tz = ZoneInfo("Asia/Taipei")
     now_utc = datetime.now(timezone.utc)
