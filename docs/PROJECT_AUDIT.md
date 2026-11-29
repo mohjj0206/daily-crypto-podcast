@@ -37,7 +37,7 @@
 | 模組 | 目前主要職責 | 初步處理 |
 |---|---|---|
 | `market_data.py` | RSS、新鮮度篩選、報價、K 線、技術指標、鏈上／衍生品、穩定幣、MVRV、DCA | 後續拆成 data 子模組 |
-| `media_engine.py` | TTS、主影片、Shorts、頭像、片頭片尾、教學渲染 | 保留相容入口；音訊、時間軸、字幕已拆出，下一步拆渲染器 |
+| `media_engine.py` | 主影片、Shorts、頭像、片頭片尾、教學渲染 | 保留相容入口；音訊、時間軸、字幕、TTS 已拆出，下一步拆渲染器 |
 | `script_writer.py` | 每日腳本、標題與章節、快取、教學稿、對話及內容正規化 | 拆成 daily/tutorial/validation |
 | `presentation.py` | 版面、文字格式、幣價與 MVRV 格式、旁白對應投影片、B-roll 查詢 | 保留為共用 presentation 層，再視需要拆分 |
 | `broll_engine.py` | Pixabay 搜尋、素材下載、語意篩選、快取與素材清單 | 保留獨立 media 子模組 |
@@ -51,7 +51,7 @@
 
 | 檔案 | 行數 | 建議拆分 |
 |---|---:|---|
-| `media_engine.py` | 3,569（音訊、時間軸與字幕抽離後） | main_renderer、shorts_renderer、avatar、tutorial_renderer |
+| `media_engine.py` | 3,442（音訊、時間軸、字幕與 TTS 抽離後） | main_renderer、shorts_renderer、avatar、tutorial_renderer |
 | `build_minimal_story.py` | 2,160 | story_source、story_script、story_visuals、story_render、story_publish |
 | `market_data.py` | 2,273 | news、quotes、technical、onchain、mvrv、dca |
 | `build_special_topic.py` | 1,775 | legacy_coin_topic 與 evergreen_tutorial pipeline |
@@ -129,10 +129,18 @@
 - `media_engine.py` 重新匯入原函式與常數，保留原呼叫介面；原本字幕函式區塊整段搬移，沒有改變演算法。
 - `tests/test_media_modules.py` 增加字幕時間格式、中文字寬、Shorts 斷句、數字標記與 reveal 時間測試。
 - `validate.yml` 將 `media/subtitles.py` 加入語法檢查，並執行 unittest；GitHub Actions run `46214865214` 成功。
-- `media_engine.py` 現在由 4,007 行降至 3,569 行，已拆出 audio、timeline、subtitles 三個模組。
+- `media_engine.py` 現在由 4,007 行降至 3,442 行，已拆出 audio、timeline、subtitles、tts 四個模組。
 - 修正 `special_topic.yml`：移除廣泛的 `git checkout -- .` 與 `git clean -fd`，改為檢查是否仍有未提交的 tracked file 變更；若有則停止回寫，避免清除其他修改。保留原本只提交教學進度檔案的行為。
 
-## 10. 建議執行階段
+## 10. 第四個模組拆分：TTS 與片尾音訊
+
+- 新增 `media/tts.py`，集中 Google Cloud TTS SSML 包裝、長口播分段、雙主持人語音合成、聲音不可用時的 fallback，以及片尾音訊產生。
+- `media_engine.py` 保留 `synth_audio_segment()`、`create_outro_audio()`、`_split_tts_text()` 等相容介面；TTS 模組透過 callback 接收既有文字正規化、字幕顯示與發音轉換函式，避免模組循環引用。
+- 新增超長 SSML 分段測試，確認每段 UTF-8 SSML 不超過 4,500 bytes。
+- `validate.yml` 已納入 `media/tts.py` 語法檢查及上述 unittest；尚待新 Draft PR 觸發 CI，通過後才算完成驗證。
+- `media_engine.py` 現在 3,442 行，較原始 4,007 行減少 565 行。尚未呼叫 Google TTS API，也未進行 FFmpeg 片尾音訊或影片實際渲染測試。
+
+## 11. 建議執行階段
 
 ### Phase 1 — 盤點與依賴基線（已部分完成）
 - 已建立逐檔用途清冊與主要入口依賴圖。
@@ -162,7 +170,7 @@
 - 分別產生主影片、Mini Story、教學片與 Shorts 預覽。
 - 最後由使用者明確確認後，才執行正式 YouTube 上傳驗收。
 
-## 11. 執行限制
+## 12. 執行限制
 
 - 不在整理過程中觸發每日排程、製片 Workflow 或 YouTube 上傳。
 - 不清空、覆寫或自動重置 `CHATGPT.TXT`。
