@@ -34,7 +34,7 @@ class BrollQueryFallbackTests(unittest.TestCase):
         def fake_ffmpeg(command, **kwargs):
             if command[0] == "ffprobe":
                 from types import SimpleNamespace
-                return SimpleNamespace(stdout="12.0\\n")
+                return SimpleNamespace(stdout="12.0")
             with open(command[-1], "wb") as handle:
                 handle.write(b"rendered")
             return None
@@ -87,7 +87,7 @@ class BrollDurationProbeTests(unittest.TestCase):
                  patch.object(broll_engine, "_download", side_effect=fake_download), \
                  patch.object(
                      broll_engine.subprocess, "run",
-                     return_value=SimpleNamespace(stdout="2.25\\n"),
+                     return_value=SimpleNamespace(stdout="2.25"),
                  ):
                 result = broll_engine.fetch_pixabay_broll_reel(
                     "bitcoin mining", 4, cache_dir=directory, max_clips=1
