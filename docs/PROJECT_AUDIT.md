@@ -37,7 +37,7 @@
 | 模組 | 目前主要職責 | 初步處理 |
 |---|---|---|
 | `market_data.py` | RSS、新鮮度篩選、報價、K 線、技術指標、鏈上／衍生品、穩定幣、MVRV、DCA | 後續拆成 data 子模組 |
-| `media_engine.py` | 主影片、Shorts、頭像、片頭片尾、教學渲染 | 保留相容入口；音訊、時間軸、字幕、TTS、縮圖、頭像已拆出，下一步拆渲染器 |
+| `media_engine.py` | 主影片、Shorts、頭像、片頭片尾、教學渲染 | 保留相容入口；音訊、時間軸、字幕、TTS、縮圖、頭像、片尾已拆出，下一步拆渲染器 |
 | `script_writer.py` | 每日腳本、標題與章節、快取、教學稿、對話及內容正規化 | 拆成 daily/tutorial/validation |
 | `presentation.py` | 版面、文字格式、幣價與 MVRV 格式、旁白對應投影片、B-roll 查詢 | 保留為共用 presentation 層，再視需要拆分 |
 | `broll_engine.py` | Pixabay 搜尋、素材下載、語意篩選、快取與素材清單 | 保留獨立 media 子模組 |
@@ -155,7 +155,14 @@
 - Pillow 延遲至實際產生頭像時匯入，模組本身可在沒有影像套件時被 import；新增 CI 語法檢查與 import smoke test。
 - 未刪除任何頭像來源圖片或影片；`cat_single.png`、`dog_single.png` 等仍保留。
 
-## 13. 建議執行階段
+## 13. 第七個模組拆分：片尾畫面
+
+- 新增 `media/branding.py`，集中片尾靜態畫面繪製與片尾影片輸出。
+- `media_engine.py` 保留 `create_outro_frame()`、`create_outro_video()` 相容入口，並注入既有尺寸、FPS、CRF、字型與文字換行函式。
+- Pillow 僅在繪製片尾畫面時載入；FFmpeg 只會在明確呼叫片尾輸出函式時執行。
+- 新增模組 import／函式暴露 smoke test，CI 納入語法檢查。尚未實際產生片尾圖或影片。
+
+## 14. 建議執行階段
 
 ### Phase 1 — 盤點與依賴基線（已部分完成）
 - 已建立逐檔用途清冊與主要入口依賴圖。
@@ -185,7 +192,7 @@
 - 分別產生主影片、Mini Story、教學片與 Shorts 預覽。
 - 最後由使用者明確確認後，才執行正式 YouTube 上傳驗收。
 
-## 14. 執行限制
+## 15. 執行限制
 
 - 不在整理過程中觸發每日排程、製片 Workflow 或 YouTube 上傳。
 - 不清空、覆寫或自動重置 `CHATGPT.TXT`。
