@@ -264,10 +264,8 @@ def _score_hit_relevance(hit, query):
     hit_words = set(re.findall(r"[a-z0-9]+", haystack))
     stop = {
         "the", "and", "for", "with", "from", "into", "over", "under",
-        "stock", "market", "chart", "screen", "network", "data", "global",
-        "finance", "financial", "digital", "technology", "trading", "exchange",
-        "server", "room", "business", "news", "video", "background",
-        "coin",
+        "stock", "market", "screen", "global", "business", "news",
+        "video", "background", "coin",
     }
     asset_groups = (
         ({"bitcoin", "btc"}, {"bitcoin", "btc"}),
