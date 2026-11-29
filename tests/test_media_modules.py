@@ -25,7 +25,7 @@ from media.tutorial_render import record_tutorial_card
 from media.tutorial_assets import tutorial_intro_and_outro
 from media.tutorial_short import render_tutorial_short
 from media.thumbnails import write_tutorial_thumb
-from media.main_renderer import render_main_video
+from media.main_renderer import _verify_rendered_video_duration, render_main_video
 from media.short_renderer import render_short_video
 from media.slide_renderer import render_animated_slide
 from media.slide_capture import capture_slide_video
@@ -65,6 +65,50 @@ class MainRendererModuleTests(unittest.TestCase):
 
         source = inspect.getsource(render_main_video)
         self.assertIn("max_clips=12", source)
+
+
+    def test_final_video_duration_matches_expected_timeline(self):
+        from types import SimpleNamespace
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "output.mp4")
+            with open(path, "wb") as handle:
+                handle.write(b"rendered-video")
+            with patch(
+                "media.main_renderer.subprocess.run",
+                return_value=SimpleNamespace(stdout="601.42\\n"),
+            ) as run:
+                actual = _verify_rendered_video_duration(path, 601.0)
+
+        self.assertAlmostEqual(actual, 601.42)
+        self.assertEqual(run.call_args.kwargs["timeout"], 30)
+        self.assertEqual(run.call_args.kwargs["check"], True)
+
+    def test_final_video_duration_rejects_short_render(self):
+        from types import SimpleNamespace
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "output.mp4")
+            with open(path, "wb") as handle:
+                handle.write(b"rendered-video")
+            with patch(
+                "media.main_renderer.subprocess.run",
+                return_value=SimpleNamespace(stdout="590.0"),
+            ):
+                with self.assertRaisesRegex(RuntimeError, "does not match"):
+                    _verify_rendered_video_duration(path, 601.0)
+
+    def test_final_video_duration_rejects_unreadable_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "output.mp4")
+            with open(path, "wb") as handle:
+                handle.write(b"rendered-video")
+            with patch(
+                "media.main_renderer.subprocess.run",
+                side_effect=subprocess.CalledProcessError(1, "ffprobe"),
+            ):
+                with self.assertRaisesRegex(RuntimeError, "Unable to verify"):
+                    _verify_rendered_video_duration(path, 601.0)
 
 
 class ShortRendererModuleTests(unittest.TestCase):
