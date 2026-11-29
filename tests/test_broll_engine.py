@@ -109,6 +109,92 @@ class BrollDurationProbeTests(unittest.TestCase):
             self.assertIsNone(broll_engine._probe_media_duration("broken.mp4"))
 
 
+    def test_returns_none_when_final_reel_is_shorter_than_target(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        ffprobe_calls = []
+
+        def fake_query(query, orientation):
+            return [{
+                "id": 222001,
+                "tags": "bitcoin mining rig",
+                "duration": 12,
+                "videos": {"large": {"url": "https://example.test/clip.mp4"}},
+            }]
+
+        def fake_download(url, path):
+            with open(path, "wb") as handle:
+                handle.write(b"video")
+            return True
+
+        def fake_run(command, **kwargs):
+            if command[0] == "ffprobe":
+                ffprobe_calls.append(command[-1])
+                return SimpleNamespace(stdout="12.0" if len(ffprobe_calls) == 1 else "2.0")
+            with open(command[-1], "wb") as handle:
+                handle.write(b"rendered")
+            return None
+
+        broll_engine.reset_episode_rotation()
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(broll_engine, "_api_key", return_value="test-key"), \\
+                 patch.object(broll_engine, "_query_pixabay", side_effect=fake_query), \\
+                 patch.object(broll_engine, "_download", side_effect=fake_download), \\
+                 patch.object(broll_engine.subprocess, "run", side_effect=fake_run):
+                result = broll_engine.fetch_pixabay_broll_reel(
+                    "bitcoin mining", 4, cache_dir=directory, max_clips=1
+                )
+
+        self.assertIsNone(result)
+        stats = broll_engine.get_episode_stats()[broll_engine.HORIZONTAL]
+        self.assertEqual(stats["success"], 0)
+        self.assertEqual(stats["failed"], 1)
+        self.assertEqual(broll_engine.get_episode_manifest(), [])
+
+    def test_motion_fallback_failure_never_returns_short_broll(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        def fake_query(query, orientation):
+            return [{
+                "id": 222002,
+                "tags": "bitcoin mining rig",
+                "duration": 12,
+                "videos": {"large": {"url": "https://example.test/clip.mp4"}},
+            }]
+
+        def fake_download(url, path):
+            with open(path, "wb") as handle:
+                handle.write(b"video")
+            return True
+
+        def fake_run(command, **kwargs):
+            if command[0] == "ffprobe":
+                return SimpleNamespace(stdout="12.0")
+            if "lavfi" in command:
+                raise broll_engine.subprocess.CalledProcessError(1, command)
+            with open(command[-1], "wb") as handle:
+                handle.write(b"rendered")
+            return None
+
+        broll_engine.reset_episode_rotation()
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(broll_engine, "_api_key", return_value="test-key"), \\
+                 patch.object(broll_engine, "_query_pixabay", side_effect=fake_query), \\
+                 patch.object(broll_engine, "_download", side_effect=fake_download), \\
+                 patch.object(broll_engine.subprocess, "run", side_effect=fake_run):
+                result = broll_engine.fetch_pixabay_broll_reel(
+                    "bitcoin mining", 8, cache_dir=directory, max_clips=1
+                )
+
+        self.assertIsNone(result)
+        stats = broll_engine.get_episode_stats()[broll_engine.HORIZONTAL]
+        self.assertEqual(stats["success"], 0)
+        self.assertEqual(stats["failed"], 2)
+        self.assertEqual(broll_engine.get_episode_manifest(), [])
+
+
 class BrollConcatListTests(unittest.TestCase):
     def test_concat_list_uses_real_newlines_between_entries(self):
         with tempfile.TemporaryDirectory() as directory:
