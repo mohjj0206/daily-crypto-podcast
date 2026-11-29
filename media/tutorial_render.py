@@ -7,7 +7,6 @@ import tempfile
 def record_tutorial_card(browser, index, card, duration, chart_markup, broll_path, card_html, main_video_width, main_video_height, video_fps, video_crf):
     # 必須錄完整卡片時長，否則 B-roll 只播放前 4 秒，後面會凍結成靜態畫面。
     record_seconds = max(0.1, float(duration))
-    tpad = ""
     with tempfile.TemporaryDirectory(prefix=f"tcard_{index}_") as record_dir:
         context = browser.new_context(
             viewport={"width": main_video_width, "height": main_video_height},
@@ -33,7 +32,7 @@ def record_tutorial_card(browser, index, card, duration, chart_markup, broll_pat
                 "ffmpeg", "-y", "-i", video.path(),
                 "-vf", (
                     f"fps={video_fps},scale={main_video_width}:{main_video_height}:flags=lanczos,"
-                    f"trim=duration={record_seconds:.6f},setpts=PTS-STARTPTS{tpad},format=yuv420p"
+                    f"trim=duration={record_seconds:.6f},setpts=PTS-STARTPTS,format=yuv420p"
                 ),
                 "-t", f"{duration:.6f}", "-an", "-r", str(video_fps),
                 "-c:v", "libx264", "-preset", "medium", "-crf", video_crf,
