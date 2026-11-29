@@ -62,5 +62,29 @@ class StoryResearchTests(unittest.TestCase):
             _parse_story_json("[1, 2, 3]")
 
 
+
+
+from build_minimal_story import (
+    CHATGPT_FILENAMES,
+    CHATGPT_MIN_CHARS,
+    MAX_LINE_CHARS,
+    MAX_LINES_PER_SLIDE,
+    TARGET_MAX_CHARS,
+    TARGET_MIN_CHARS,
+    _clean_text,
+)
+
+
+class MiniStoryConfigurationTests(unittest.TestCase):
+    def test_story_configuration_is_present(self):
+        self.assertEqual((TARGET_MIN_CHARS, TARGET_MAX_CHARS), (2600, 3400))
+        self.assertEqual((MAX_LINES_PER_SLIDE, MAX_LINE_CHARS), (4, 14))
+        self.assertIn("CHATGPT.TXT", CHATGPT_FILENAMES)
+        self.assertEqual(CHATGPT_MIN_CHARS, 100)
+
+    def test_speaker_name_cleanup_has_its_regex(self):
+        self.assertEqual(_clean_text("位元汪"), "比特汪")
+
+
 if __name__ == "__main__":
     unittest.main()
