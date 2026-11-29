@@ -10,7 +10,7 @@ from media.subtitles import (
     short_subtitle_visual_width,
     split_short_subtitle_text,
 )
-from media.tts import _split_tts_text
+from media.tts import _ssml_document, _split_tts_text
 from media.timeline import (
     calculate_slide_durations,
     compute_slide_reveal_timestamps,
@@ -44,6 +44,9 @@ class SubtitleModuleTests(unittest.TestCase):
 
 
 class TTSModuleTests(unittest.TestCase):
+    def test_ssml_document_uses_presentation_builder(self):
+        self.assertEqual(_ssml_document("BTC", lambda value: value.upper()), "<speak>BTC</speak>")
+
     def test_long_ssml_is_split_below_provider_limit(self):
         chunks = _split_tts_text("比特幣" * 3000, lambda value: value)
         self.assertGreater(len(chunks), 1)
