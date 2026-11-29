@@ -23,7 +23,12 @@ def body_text(entry):
     summary = entry.get("summary") or entry.get("description") or ""
     content = entry.get("content") or []
     embedded = " ".join(str(x.get("value") or "") for x in content if isinstance(x, dict))
-    return _html_to_text(" ".join((str(summary), embedded, _rss_embedded_full_text(entry))))
+    full_text = _rss_embedded_full_text(entry)
+    if isinstance(full_text, (list, tuple)):
+        full_text = " ".join(str(part) for part in full_text)
+    elif not isinstance(full_text, str):
+        full_text = str(full_text or "")
+    return _html_to_text(" ".join((str(summary), embedded, full_text)))
 
 
 def audit(source):
