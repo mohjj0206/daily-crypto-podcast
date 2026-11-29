@@ -120,9 +120,9 @@ def assign_broll_query(slide):
         "牛市", "多頭", "多方", "上升趨勢", "bull market", "uptrend", "bullish"
     ))
     if asset and bearish:
-        return f"{asset} bear market chart, {asset} price decline, cryptocurrency selloff"
+        return f"{asset} bear market chart, {asset} price decline"
     if asset and bullish:
-        return f"{asset} bull market chart, {asset} price rally, cryptocurrency uptrend"
+        return f"{asset} bull market chart, {asset} price rally"
     if asset:
         return f"{asset} cryptocurrency, {asset} blockchain, {asset} trading chart"
 
