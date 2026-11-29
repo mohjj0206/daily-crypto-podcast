@@ -506,3 +506,12 @@
 - 已將該行縮排修正為與同區塊的 chart_maker、media_engine 匯入一致；沒有更動教學流程、課程選擇、進度回寫或上傳條件。
 - validate.yml 原本已將 build_special_topic.py 納入 py_compile；最新提交仍需等待 GitHub Actions 實際結果，尚未宣稱驗證通過。
 - 未執行常青教學製片、TTS、Playwright、FFmpeg、課程進度回寫或 YouTube 上傳。
+
+
+## 常青教學課程與進度模組拆分（2026-11-29）
+
+- 新增 scripts/evergreen.py，集中課表 JSON fallback 讀取、自訂題目優先、指定課號、依已完成紀錄選擇下一堂，以及成功完成後的課程／進度回寫。
+- build_special_topic.py 保留 _load_json、select_evergreen_lesson、mark_evergreen_complete 原入口名稱與參數，改由新模組處理；既有 Workflow 不需更改呼叫方式。
+- 新模組支援注入課表路徑、進度路徑、環境變數與完成日期；測試只在 TemporaryDirectory 暫存資料中寫入，不會觸碰正式 evergreen_progress.json 或 knowledge_base/evergreen_curriculum.json。
+- 新增 tests/test_evergreen.py，覆蓋自訂題目優先、指定課號、下一堂選擇、完成回寫與 CUSTOM 不回寫；CI 加入 py_compile 與 import smoke。
+- 本次沒有執行常青教學製片、課程進度回寫、AI API、TTS、Playwright、FFmpeg 或 YouTube 上傳；測試仍須等待 GitHub Actions 結果。
