@@ -254,6 +254,9 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
         for value in resolve_reveal_timestamps(reveal_timestamps, reveal_count, float(dur_sec))
     ]
     reveal_ts_json = json.dumps(reveal_list)
+    reveal_end_ts_json = json.dumps(
+        build_reveal_end_timestamps(reveal_list, float(dur_sec))
+    )
 
     # B-Roll 實景動態底圖：有 broll_path 時於 slide-stage 底層循環播放，
     # 並疊加 55% 半透明深色暗角遮罩，確保前景字卡高對比可讀。
@@ -1106,36 +1109,48 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
   <script>
   (function () {{
     const nodes = Array.prototype.slice.call(document.querySelectorAll(".reveal-node"));
-    if (!nodes.length) return;
+    const frame = document.querySelector(".frame");
     const times = {reveal_ts_json};
-    if (!times.length) {{
-      nodes.forEach(node => node.classList.remove("is-hidden", "is-active", "is-dimmed"));
-      return;
-    }}
+    const endTimes = {reveal_end_ts_json};
+    const initialIndex = times.length && times[0] <= 0 ? 0 : -1;
     const start = performance.now();
     let clockOffset = 0;
     function apply(activeIndex) {{
+      const hasActiveOverlay = activeIndex >= 0 && activeIndex < nodes.length;
+      if (frame) frame.classList.toggle("is-overlay-hidden", !hasActiveOverlay);
       for (let i = 0; i < nodes.length; i++) {{
         const node = nodes[i];
+        const active = i === activeIndex;
         node.classList.remove("is-hidden", "is-active", "is-dimmed");
-        if (i === activeIndex) node.classList.add("is-active");
-        else node.classList.add("is-hidden");
+        if (active) {{
+          node.style.removeProperty("display");
+          node.classList.add("is-active");
+        }} else {{
+          node.style.setProperty("display", "none", "important");
+          node.classList.add("is-hidden");
+        }}
       }}
     }}
+    window.prepareSlideLayout = () => apply(initialIndex);
     window.resetSlideRevealClock = () => {{
       clockOffset = (performance.now() - start) / 1000;
-      apply(-1);
+      apply(initialIndex);
     }};
+    if (!nodes.length || !times.length) {{
+      apply(-1);
+      return;
+    }}
     function tick(now) {{
       const t = Math.max(0, (now - start) / 1000 - clockOffset);
       let activeIndex = -1;
       for (let i = 0; i < times.length; i++) {{
         if (t >= times[i]) activeIndex = i;
       }}
+      if (activeIndex >= 0 && t >= endTimes[activeIndex]) activeIndex = -1;
       apply(activeIndex);
-      if (activeIndex < nodes.length - 1) requestAnimationFrame(tick);
+      if (t < endTimes[endTimes.length - 1]) requestAnimationFrame(tick);
     }}
-    apply(times.length ? 0 : -1);
+    apply(initialIndex);
     requestAnimationFrame(tick);
   }})();
   </script>
