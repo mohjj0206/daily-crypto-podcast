@@ -42,25 +42,6 @@ FPS = media_engine.VIDEO_FPS
 
 
 # ── 頭像路徑解析（含檔案存在檢查與圓形裁切備援） ──────────────
-def _circularize_avatar(path, out_path):
-    """把任意頭像圖裁成正方形並套用圓形遮罩，輸出帶 alpha 的過場 PNG。"""
-    with Image.open(path) as source:
-        avatar = source.convert("RGBA")
-    width, height = avatar.size
-    crop = min(width, height)
-    left = (width - crop) // 2
-    top = (height - crop) // 2
-    avatar = avatar.crop((left, top, left + crop, top + crop)).resize(
-        (225, 225), Image.LANCZOS
-    )
-    mask = Image.new("L", (225, 225), 0)
-    ImageDraw.Draw(mask).ellipse((0, 0, 224, 224), fill=255)
-    out = Image.new("RGBA", (225, 225), (0, 0, 0, 0))
-    out.paste(avatar, (0, 0), mask)
-    out.save(out_path)
-    return out_path
-
-
 def _clean_text(text):
     """共用文字清理：統一主播名稱，並移除不應出現在節目中的外部品牌字眼。"""
     cleaned = presentation.sanitize_text(str(text or ""))
