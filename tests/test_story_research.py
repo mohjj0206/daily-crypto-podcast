@@ -56,6 +56,30 @@ class StoryResearchTests(unittest.TestCase):
         self.assertIn("第二章內容", result)
         self.assertNotIn("第一章內容", result)
 
+    def test_extracts_requested_legacy_chapter_blocks(self):
+        material = (
+            "《研究稿》\n"
+            "一、第一個章節：核心問題\n"
+            "第一章正文第一段。\n"
+            "第一章正文第二段。\n"
+            "════════════════════════════════\n"
+            "二、第二個章節：技術機制\n"
+            "第二章正文內容。\n"
+            "三、第三個章節：風險\n"
+            "第三章正文內容。\n"
+            "════════════════════════════════\n"
+            "研究來源與資料使用說明\n"
+            "來源資料不應納入補寫。\n"
+        )
+        result = _extract_source_section_blocks(
+            material,
+            ["一、第一個章節：核心問題", "三、第三個章節：風險"],
+        )
+        self.assertIn("第一章正文第一段", result)
+        self.assertIn("第三章正文內容", result)
+        self.assertNotIn("第二章正文內容", result)
+        self.assertNotIn("來源資料不應納入", result)
+
     def test_json_parser_accepts_object_and_rejects_non_object(self):
         self.assertEqual(_parse_story_json('{"slides": []}'), {"slides": []})
         with self.assertRaises(ValueError):

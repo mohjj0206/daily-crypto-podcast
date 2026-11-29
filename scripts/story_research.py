@@ -101,7 +101,7 @@ def _custom_target_range(material):
 
 
 def _extract_source_section_blocks(material, section_titles):
-    """只擷取指定的一級篇章原文，供缺漏內容定向補寫，避免重送整份研究稿。"""
+    """擷取指定一級篇章原文，兼容 Markdown H1 與「一、標題」舊式格式。"""
     wanted = {str(title).strip() for title in (section_titles or [])}
     blocks = []
     current_title = None
@@ -111,19 +111,33 @@ def _extract_source_section_blocks(material, section_titles):
         if current_title and current_lines:
             blocks.append("\n".join(current_lines).strip())
 
+    def is_legacy_heading(text):
+        match = re.match(r"^([一二三四五六七八九十百零〇]+、\s*.+?)\s*$", text)
+        return bool(
+            match
+            and len(match.group(1)) <= 60
+            and not re.search(r"[。；;]", match.group(1))
+        )
+
     for line in (material or "").splitlines():
-        heading = re.match(r"^#\s+(.+?)\s*$", line.strip())
-        if heading:
+        stripped = line.strip()
+        markdown_heading = re.match(r"^#\s+(.+?)\s*$", stripped)
+        legacy_heading = is_legacy_heading(stripped)
+        if markdown_heading or legacy_heading:
             flush()
-            title = heading.group(1).strip()
+            title = markdown_heading.group(1).strip() if markdown_heading else stripped
             current_title = title if title in wanted else None
             current_lines = [line] if current_title else []
         elif current_title:
+            if "研究來源與資料使用說明" in stripped or stripped.startswith("以下來源用於建立概念"):
+                flush()
+                current_title = None
+                current_lines = []
+                break
             current_lines.append(line)
 
     flush()
     return "\n\n".join(blocks)
-
 
 def _parse_story_json(raw_text):
     """解析模型 JSON；容忍 Markdown code fence 與 JSON 前後的說明文字。"""
