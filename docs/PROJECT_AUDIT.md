@@ -423,3 +423,11 @@
 - `validate.yml` 增加新模組語法檢查、import smoke test，以及 `build_special_topic` 入口載入檢查。
 - 本輪未執行任何正式製片或上傳；GitHub 目前尚未回報這批最新提交的 Actions check-run，因此測試狀態仍標示為待 CI 驗證。
 - 新模組不讀寫 DCA 帳本、研究稿、教學進度或其他執行狀態檔案。
+
+## 25. Mini Story 旁白揭示時間共用化（2026-11-29）
+
+- 將 `build_minimal_story.py` 的純函式 `distribute_reveal` 移入 `media/timeline.py`，集中管理 TTS 句長與文字長度對應的揭示時間。
+- 原入口保留同名相容 wrapper，既有呼叫點不需修改；缺少逐句 TTS 資料時仍沿用原本平均分配備援。
+- `tests/test_media_modules.py` 增加逐句時間、平均備援、空項目與零時長測試。
+- `validate.yml` 增加 Mini Story 入口 import smoke test，避免新模組雖可編譯但入口匯入失敗。
+- 這是純時間計算拆分，沒有改動影片素材、字幕樣式、TTS 生成、FFmpeg、Playwright 或上傳流程；最新提交仍待 GitHub Actions 實際驗證。
