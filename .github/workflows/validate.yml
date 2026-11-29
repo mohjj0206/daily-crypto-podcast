@@ -58,5 +58,5 @@ jobs:
             media/tutorial_cards.py \
             media/tutorial_render.py \
             media/topic_art.py
-          python -c "from media.audio import _ambient_pad_samples, _chime_samples, ensure_broadcast_audio, mix_voice_with_bed; assert _ambient_pad_samples()[0] and _chime_samples()[0]"
+          python -c "from media.audio import _ambient_pad_samples, _chime_samples, ensure_broadcast_audio, mix_voice_with_bed; from media.timeline import calculate_slide_durations; from media.subtitles import fmt_ass_t; from media.tts import _ssml_document; from media.thumbnails import _daily_thumb_hook; from media.avatars import create_speaker_avatars; from media.branding import create_outro_frame; from media.tutorial_cards import tutorial_card_html; from media.tutorial_render import record_tutorial_card; from media.topic_art import generate_topic_icon; assert _ambient_pad_samples()[0] and _chime_samples()[0]; assert fmt_ass_t(1.0) == '0:00:01.00'; assert callable(generate_topic_icon)"
           python -m unittest discover -s tests -v
