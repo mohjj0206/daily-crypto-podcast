@@ -427,11 +427,10 @@ def build_custom_story(material, prices):
                     slide for slide in raw_slides
                     if section in (slide.get("source_sections") or [])
                 ]
-                candidates = assigned_slides
-                is_covered, matched = (
-                    _section_covered_by_content(section, candidates)
-                    if candidates else (False, [])
-                )
+                # 優先檢查模型明確標記的頁面；若標記漏失，再掃描全部口播，
+                # 避免內容已講到、卻因 source_sections 漏標而被誤判為缺漏。
+                candidates = assigned_slides or raw_slides
+                is_covered, matched = _section_covered_by_content(section, candidates)
                 spoken_chars = sum(
                     len(str(item.get("text", "") if isinstance(item, dict) else item))
                     for slide in candidates
@@ -439,6 +438,7 @@ def build_custom_story(material, prices):
                 )
                 section_audit[section] = {
                     "tagged": bool(assigned_slides),
+                    "audited_all_slides": not bool(assigned_slides),
                     "spoken_chars": spoken_chars,
                     "matched_terms": matched,
                 }
@@ -465,7 +465,7 @@ def build_custom_story(material, prices):
         story, page_lengths, total, missing_sections = _validate_story_output(raw)
 
         # 若篇章覆蓋不足或口播確實過短，先做定向補強；不因頁數或字數本身卡住。
-        repair_attempts = 2
+        repair_attempts = 3
         for repair_index in range(1, repair_attempts + 1):
             if not missing_sections:
                 break
@@ -494,7 +494,7 @@ def build_custom_story(material, prices):
 2. 每個缺漏篇章都必須有對應的 source_sections，標題必須逐字使用原文一級篇章標題。
 3. 每個篇章至少提供一段 120～300 字的實質口播；若該章節論證複雜，可更長。不能只念標題、列數字或一句帶過。
 4. 保留原稿的重要數據、推理、案例、反方觀點、限制與作者原本結論；不可自行補造事實。
-5. 可以把緊密相關的篇章合併到同一張新投影片，但每個篇章都必須在該頁 dialogue 中真正解釋。
+5. 每個缺漏篇章各自新增一張投影片，不要合併章節；每張投影片只標記一個缺漏篇章，並在 dialogue 中用至少 120～300 字真正解釋。
 6. **請新增補充投影片，不要把缺漏內容硬塞進既有 7 張投影片，也不要重寫或刪除既有投影片。** 頁數完全依內容需要決定。
 7. 新增口播要能自然接續整集論述，維持比特汪與以太喵的自然雙人對話。
 8. 投影片的 big、lines、metrics、chart 必須與新增口播一致；沒有原文證據的數據卡或圖表就留空或省略。
