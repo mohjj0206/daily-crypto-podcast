@@ -371,7 +371,9 @@ def _normalize_metrics(raw_metrics, require_source=False):
         value = _clean_text(item.get("value"))
         detail = _clean_text(item.get("detail"))
         source = _clean_text(item.get("source"))
-        if label and value and (source or not require_source):
+        if label.casefold() in {"本頁解讀", "數據分析", "重點整理", "核心洞察", "市場觀察", "數據圖表", "分析重點"}:
+            label = ""
+        if value and (source or not require_source):
             metrics.append({
                 "label": label[:18], "value": value[:24],
                 "detail": detail[:42], "source": source[:90],
@@ -958,10 +960,9 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
         metric_cards.append(
             f'<div class="metric-card" style="--card-delay:{reveal_at:.3f}s;'
             f'--card-life:{card_life:.3f}s">'
-            f'<div class="metric-label">{html.escape(item["label"])}</div>'
+            f'{"<div class=\"metric-label\">" + html.escape(item["label"]) + "</div>" if item.get("label") else ""}'
             f'<div class="metric-value">{html.escape(item["value"])}</div>'
             f'<div class="metric-detail">{html.escape(item["detail"])}</div>'
-            f'<div class="metric-source">{html.escape(item.get("source") or "")}</div>'
             '</div>'
         )
     metric_markup = "".join(metric_cards)
@@ -982,11 +983,9 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
                 '</div>'
             )
         chart_markup = (
-            '<section class="panel">'
-            f'<div class="panel-title">{html.escape(chart["title"])}</div>'
+            '<div class="chart-visual">'
             f'{"".join(bars)}'
-            f'<div class="chart-source">{html.escape(chart.get("source") or "")}</div>'
-            '</section>'
+            '</div>'
         )
     else:
         # 沒有真實圖表資料就不顯示空白模板或固定提示字。
