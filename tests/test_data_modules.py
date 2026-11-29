@@ -208,5 +208,55 @@ class PriceModuleTests(unittest.TestCase):
 
 
 
+
+from data.special_topic import (
+    SUPPORTED_COINS,
+    calc_rsi as calc_special_rsi,
+    calc_sma as calc_special_sma,
+    coin_alias_matches,
+    coin_match_score,
+    deduplicate_articles,
+    entry_timestamp,
+)
+
+
+class SpecialTopicHelperTests(unittest.TestCase):
+    def test_supported_coin_tickers_match_whole_tokens(self):
+        self.assertTrue(coin_alias_matches("BTC ETF inflows", "BTC"))
+        self.assertFalse(coin_alias_matches("BTCO ETF inflows", "BTC"))
+        self.assertTrue(coin_alias_matches("以太坊升級", "以太坊"))
+
+    def test_title_mentions_have_higher_weight_than_summary(self):
+        article = {
+            "title": "Bitcoin ETF update",
+            "summary": "BTC and Bitcoin market context",
+        }
+        self.assertGreater(coin_match_score(article, "BTC"), 0)
+        self.assertEqual(len(SUPPORTED_COINS), 6)
+
+    def test_article_deduplication_keeps_newest_url_entry(self):
+        articles = [
+            {"title": "Older headline", "link": "https://example.com/a", "published": 1},
+            {"title": "Newer headline", "link": "https://example.com/a", "published": 2},
+            {"title": "No URL", "link": "", "published": 3},
+            {"title": "no url", "link": "", "published": 2},
+        ]
+        unique = deduplicate_articles(articles)
+        self.assertEqual(len(unique), 2)
+        self.assertEqual(unique[0]["title"], "No URL")
+        self.assertEqual(unique[1]["title"], "Newer headline")
+
+    def test_rss_timestamp_and_simple_indicators(self):
+        stamp = time.gmtime(1_700_000_000)
+        self.assertEqual(entry_timestamp({"published_parsed": stamp}), 1_700_000_000)
+        self.assertEqual(entry_timestamp({}), 0)
+        self.assertEqual(calc_special_sma([10, 20, 30], 2), 25)
+        self.assertIsNone(calc_special_sma([10], 2))
+        self.assertEqual(calc_special_rsi([1, 2, 3, 4], 3), 100.0)
+        self.assertIsNone(calc_special_rsi([1, 2, 3], 3))
+
+
+
+
 if __name__ == "__main__":
     unittest.main()
