@@ -513,10 +513,10 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
                 _audit_broll("candidate_skipped", provider="Pixabay", query=query, title=str(hit.get("title") or hit.get("tags") or ""), tags=str(hit.get("tags") or ""), reason="missing_asset_id")
                 continue
             if video_id in _episode_used_ids or str(video_id) in _history_used_ids:
-                _audit_broll("candidate_skipped", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or ""), tags=str(hit.get("tags") or ""), reason="already_used")
+                _audit_broll("candidate_skipped", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), tags=str(hit.get("tags") or ""), reason="already_used")
                 continue
             relevance = _score_hit_relevance(hit, query)
-            _audit_broll("candidate", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or ""), tags=str(hit.get("tags") or ""), source_url=str(hit.get("pageURL") or ""), relevance=relevance)
+            _audit_broll("candidate", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), tags=str(hit.get("tags") or ""), source_url=str(hit.get("pageURL") or ""), relevance=relevance)
             if not relevance["accepted"]:
                 continue
             video_url = _pick_video_url(hit)
@@ -683,13 +683,13 @@ def fetch_pixabay_broll_reel(
             for hit in hits:
                 video_id = hit.get("id")
                 if video_id is None:
-                    _audit_broll("candidate_skipped", provider="Pixabay", query=query, title=str(hit.get("title") or ""), tags=str(hit.get("tags") or ""), reason="missing_asset_id")
+                    _audit_broll("candidate_skipped", provider="Pixabay", query=query, title=str(hit.get("title") or hit.get("tags") or ""), tags=str(hit.get("tags") or ""), reason="missing_asset_id")
                     continue
                 if video_id in _episode_used_ids or str(video_id) in _history_used_ids or video_id in query_by_id:
-                    _audit_broll("candidate_skipped", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or ""), tags=str(hit.get("tags") or ""), reason="already_used_or_duplicate")
+                    _audit_broll("candidate_skipped", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), tags=str(hit.get("tags") or ""), reason="already_used_or_duplicate")
                     continue
                 relevance = _score_hit_relevance(hit, query)
-                _audit_broll("candidate", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or ""), tags=str(hit.get("tags") or ""), source_url=str(hit.get("pageURL") or ""), relevance=relevance)
+                _audit_broll("candidate", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), tags=str(hit.get("tags") or ""), source_url=str(hit.get("pageURL") or ""), relevance=relevance)
                 if not relevance["accepted"]:
                     continue
                 candidate_hits.append(hit)
