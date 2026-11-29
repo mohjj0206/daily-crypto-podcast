@@ -6,6 +6,21 @@ from media.story_slides import _slide_html
 
 
 class MiniStoryTitleTimingTests(unittest.TestCase):
+    def test_broll_background_does_not_interleave_with_story_content(self):
+        rendered = _slide_html(
+            {"big": "BTC 關鍵支撐與市場結構"},
+            [0.0],
+            None,
+            "測試頁",
+            slide_duration=18.0,
+        )
+
+        self.assertIn("object-fit: cover; z-index: 2; opacity: 1;", rendered)
+        self.assertNotIn("@keyframes storyBrollInterlude", rendered)
+        self.assertNotIn("@keyframes storySlideInterlude", rendered)
+        self.assertNotIn("--broll-cycle", rendered)
+        self.assertIn("background: transparent;", rendered)
+
     def test_title_remains_visible_for_full_page_context(self):
         rendered = _slide_html(
             {"big": "BTC 關鍵支撐與市場結構"},
