@@ -25,6 +25,7 @@ from data.special_topic import (
     entry_timestamp,
 )
 import presentation
+import script_writer
 import broll_engine
 import matplotlib
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
