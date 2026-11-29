@@ -213,7 +213,7 @@
 - `media_engine.py` 保留 `render_tutorial_episode()` 相容入口，透過 dependencies 注入原有的 TTS、B-roll、Playwright、FFmpeg 與卡片 helper；既有檔名與輸出路徑不變。
 - 新模組 import 不會啟動 Playwright 或執行 FFmpeg；實際渲染仍待端到端驗收。
 - 新增 import smoke test，CI 加入語法檢查。
-- `media_engine.py` 由 757 行降至 668 行，減少 89 行。
+- `media_engine.py` 由 757 行降至 677 行，減少 80 行。
 
 ## 21. 建議執行階段
 
