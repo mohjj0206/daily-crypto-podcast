@@ -217,3 +217,7 @@
 | `data/mvrv.py` | SOURCE | BTC MVRV Z-Score 即時資料、來源驗證、備援與 48 小時快取。 |
 
 | `data/custom_sources.py` | SOURCE | 使用者自訂 RSS 與研究網頁來源載入、篩選及摘錄。 |
+
+
+| `scripts/ai_provider.py` | SOURCE | Gemini／OpenRouter 生成 API 與模型備援策略。 |
+| `tests/test_ai_provider.py` | TEST | AI provider 模型設定與環境旗標離線測試。 |
