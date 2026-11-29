@@ -1,5 +1,4 @@
 import base64
-import calendar
 import html
 import json
 import os
@@ -14,6 +13,14 @@ from datetime import datetime, timedelta, timezone
 from io import BytesIO
 
 import feedparser
+from data.special_topic import (
+    SUPPORTED_COINS,
+    calc_rsi,
+    calc_sma,
+    coin_match_score,
+    deduplicate_articles,
+    entry_timestamp,
+)
 import presentation
 import broll_engine
 import matplotlib
@@ -28,50 +35,7 @@ import matplotlib.pyplot as plt
 from matplotlib.font_manager import FontProperties
 
 
-SUPPORTED_COINS = {
-    "BTC": {
-        "name": "比特幣",
-        "english": "Bitcoin",
-        "aliases": ("BTC", "Bitcoin", "比特幣"),
-        "coingecko_id": "bitcoin",
-        "color": "#f59e0b",
-    },
-    "ETH": {
-        "name": "以太幣",
-        "english": "Ethereum",
-        "aliases": ("ETH", "Ethereum", "以太幣", "以太坊"),
-        "coingecko_id": "ethereum",
-        "color": "#818cf8",
-    },
-    "SOL": {
-        "name": "Solana",
-        "english": "Solana",
-        "aliases": ("SOL", "Solana", "索拉納"),
-        "coingecko_id": "solana",
-        "color": "#34d399",
-    },
-    "XRP": {
-        "name": "瑞波幣",
-        "english": "XRP",
-        "aliases": ("XRP", "Ripple", "瑞波幣"),
-        "coingecko_id": "ripple",
-        "color": "#38bdf8",
-    },
-    "ADA": {
-        "name": "艾達幣",
-        "english": "Cardano",
-        "aliases": ("ADA", "Cardano", "艾達幣"),
-        "coingecko_id": "cardano",
-        "color": "#60a5fa",
-    },
-    "ZEC": {
-        "name": "Zcash",
-        "english": "Zcash",
-        "aliases": ("ZEC", "Zcash", "大零幣"),
-        "coingecko_id": "zcash",
-        "color": "#fbbf24",
-    },
-}
+
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 TW_TZ = timezone(timedelta(hours=8))
@@ -134,9 +98,6 @@ def fetch_feed(url):
     return parsed.entries
 
 
-def entry_timestamp(entry):
-    published = entry.get("published_parsed") or entry.get("updated_parsed")
-    return calendar.timegm(published) if published else 0
 
 
 def article_from_entry(entry, source_url):
@@ -154,19 +115,6 @@ def article_from_entry(entry, source_url):
     }
 
 
-def coin_alias_matches(text, alias):
-    if alias.isascii() and alias.isupper():
-        return re.search(rf"(?<![A-Z0-9]){re.escape(alias)}(?![A-Z0-9])", text, re.I) is not None
-    return alias.casefold() in text.casefold()
-
-
-def coin_match_score(article, coin_code):
-    metadata = SUPPORTED_COINS[coin_code]
-    title = article["title"]
-    summary = article["summary"]
-    title_matches = sum(coin_alias_matches(title, alias) for alias in metadata["aliases"])
-    summary_matches = sum(coin_alias_matches(summary, alias) for alias in metadata["aliases"])
-    return title_matches * 5 + summary_matches
 
 
 def fetch_recent_news():
@@ -184,16 +132,6 @@ def fetch_recent_news():
     return deduplicate_articles(articles)
 
 
-def deduplicate_articles(articles):
-    seen = set()
-    unique = []
-    for article in sorted(articles, key=lambda item: item["published"], reverse=True):
-        key = article["link"] or article["title"].casefold()
-        if key in seen:
-            continue
-        seen.add(key)
-        unique.append(article)
-    return unique
 
 
 def select_coin(target_coin, recent_news):
@@ -283,21 +221,6 @@ def article_context(articles):
     )
 
 
-def calc_sma(values, period):
-    if len(values) < period:
-        return None
-    return sum(values[-period:]) / period
-
-
-def calc_rsi(values, period=14):
-    if len(values) <= period:
-        return None
-    changes = [values[index] - values[index - 1] for index in range(len(values) - period, len(values))]
-    gains = sum(max(change, 0) for change in changes) / period
-    losses = sum(max(-change, 0) for change in changes) / period
-    if losses == 0:
-        return 100.0 if gains else 50.0
-    return 100 - 100 / (1 + gains / losses)
 
 
 def load_market_data(coin_code):
