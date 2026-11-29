@@ -96,12 +96,21 @@ def generate_topic_icon(topic_summary, coin_code, script_writer, get_system_font
                 media_type="image", orientation="horizontal",
             )
             source_record = next((item for item in records if item.get("path") == pixabay_path), {})
-            record_icon(
-                "Pixabay", "commercial_allowed_with_restrictions", "Pixabay Content License",
-                True, source_record.get("source_url", ""),
-                f"pixabay-topic:{source_record.get('source_id', coin_code)}:square",
-                source_record.get("creator", ""),
+            derived_record = media_asset_library.register_asset_file(
+                icon_path, media_type="image", provider="Pixabay",
+                source_id=f"pixabay-topic:{source_record.get('source_id', coin_code)}:square",
+                title=f"{coin_code} topic illustration",
+                creator=source_record.get("creator", ""),
+                source_url=source_record.get("source_url", ""),
+                search_query=f"{coin_code} {topic_summary}",
+                tags=source_record.get("tags", ""),
+                orientation="square",
+                license_name="Pixabay Content License",
+                license_url="https://pixabay.com/service/license/",
+                license_status="commercial_allowed_with_restrictions",
+                attribution_required=False, auto_reuse=True,
             )
+            media_asset_library.mark_asset_used(derived_record)
             print("Using a license-tracked Pixabay image for the daily topic visual.")
             return icon_path
     except Exception as error:
