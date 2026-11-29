@@ -105,3 +105,20 @@ def _draw_impact_thumb(image, hook, badges, avatar_box, get_system_font_path):
             (left - 8, top - 8, left + box_w + 8, top + box_h + 8),
             radius=28, outline="#f59e0b", width=8,
         )
+
+
+
+def write_tutorial_thumb(tutorial, *, presentation, get_system_font_path):
+    from PIL import Image
+    title = presentation.strip_bracket_tags(
+        tutorial.get("title") or tutorial.get("lesson_title") or "成本帶怎麼看"
+    )
+    hook = _fit_cjk_hook(title, "成本帶怎麼看")
+    image = Image.new("RGB", (1280, 720), "#070b14")
+    _draw_impact_thumb(
+        image, hook,
+        [(str(tutorial.get("ep_id") or "深潛"), "#d97706")],
+        (860, 36, 360, 360) if os.path.exists("avatar.png") else None,
+    )
+    image.save("thumb_tutorial.jpg", "JPEG", quality=92)
+    return "thumb_tutorial.jpg"

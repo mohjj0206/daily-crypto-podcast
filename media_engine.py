@@ -253,63 +253,32 @@ def render_short_video(sdata, mdata, config):
     )
 
 
-def _concat_media(list_name, output_name):
-    subprocess.run(
-        ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_name, "-c", "copy", output_name],
-        check=True,
-    )
+from media.ffmpeg_utils import concat_media as _concat_media
+
+
+from media.thumbnails import write_tutorial_thumb as _write_tutorial_thumb_impl
 
 
 def _write_tutorial_thumb(tutorial):
-    title = presentation.strip_bracket_tags(
-        tutorial.get("title") or tutorial.get("lesson_title") or "成本帶怎麼看"
+    return _write_tutorial_thumb_impl(
+        tutorial, presentation=presentation, get_system_font_path=get_system_font_path
     )
-    hook = _fit_cjk_hook(title, "成本帶怎麼看")
-    image = Image.new("RGB", (1280, 720), "#070b14")
-    _draw_impact_thumb(
-        image, hook,
-        [(str(tutorial.get("ep_id") or "深潛"), "#d97706")],
-        (860, 36, 360, 360) if os.path.exists("avatar.png") else None,
-    )
-    image.save("thumb_tutorial.jpg", "JPEG", quality=92)
-    return "thumb_tutorial.jpg"
+
+
+from media.tutorial_assets import tutorial_intro_and_outro as _tutorial_intro_and_outro_impl
 
 
 def _tutorial_intro_and_outro(intro_seconds, outro_seconds, outro_pause):
-    create_outro_audio(outro_seconds, outro_pause)
-    create_outro_frame()
-    create_outro_video(outro_seconds)
-    has_intro = os.path.exists("info.mp4") and os.path.exists("info.mp3")
-    intro_dur = 0.0
-    if not has_intro:
-        print("找不到 info.mp4 或 info.mp3，教學片頭改為略過。")
-        return intro_dur, has_intro
-    subprocess.run(
-        [
-            "ffmpeg", "-y", "-i", "info.mp3", "-t", f"{intro_seconds:g}",
-            "-af", "afade=t=out:st=13.5:d=1.5,apad=whole_dur=15",
-            "-ar", "24000", "-ac", "1", "-c:a", "libmp3lame", "-b:a", "64k",
-            "intro_cut.mp3",
-        ],
-        check=True,
+    return _tutorial_intro_and_outro_impl(
+        intro_seconds, outro_seconds, outro_pause,
+        create_outro_audio=create_outro_audio,
+        create_outro_frame=create_outro_frame,
+        create_outro_video=create_outro_video,
+        main_video_width=MAIN_VIDEO_WIDTH,
+        main_video_height=MAIN_VIDEO_HEIGHT,
+        video_fps=VIDEO_FPS,
+        video_crf=VIDEO_CRF,
     )
-    intro_dur = float(subprocess.check_output(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
-         "-of", "default=noprint_wrappers=1:nokey=1", "intro_cut.mp3"]
-    ).decode().strip())
-    subprocess.run(
-        [
-            "ffmpeg", "-y", "-i", "info.mp4", "-t", f"{intro_seconds:g}",
-            "-vf", f"scale={MAIN_VIDEO_WIDTH}:{MAIN_VIDEO_HEIGHT}:flags=lanczos,fps={VIDEO_FPS},format=yuv420p",
-            "-an", "-r", str(VIDEO_FPS), "-c:v", "libx264", "-preset", "medium",
-            "-crf", VIDEO_CRF, "-pix_fmt", "yuv420p", "intro.mp4",
-        ],
-        check=True,
-    )
-    return intro_dur, has_intro
-
-
-from media.tutorial_cards import tutorial_card_html as _tutorial_card_html
 
 
 from media.tutorial_render import record_tutorial_card as _record_tutorial_card_impl
