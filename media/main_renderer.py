@@ -5,6 +5,39 @@ import re
 import subprocess
 
 
+def _verify_rendered_video_duration(video_path, expected_duration, tolerance=1.25):
+    """Reject a finished MP4 whose readable duration materially differs from its timeline."""
+    try:
+        expected = float(expected_duration)
+        if expected <= 0 or expected != expected or expected == float("inf"):
+            raise ValueError("expected video duration must be a positive finite number")
+        if not os.path.isfile(video_path) or os.path.getsize(video_path) <= 0:
+            raise RuntimeError(f"Rendered video is missing or empty: {video_path}")
+        result = subprocess.run(
+            [
+                "ffprobe", "-v", "error", "-show_entries", "format=duration",
+                "-of", "default=noprint_wrappers=1:nokey=1", video_path,
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        actual = float((result.stdout or "").strip())
+        if actual <= 0 or actual != actual or actual == float("inf"):
+            raise RuntimeError(f"Rendered video has an invalid duration: {actual}")
+        difference = abs(actual - expected)
+        if difference > max(float(tolerance), 0.0):
+            raise RuntimeError(
+                "Rendered video duration does not match the narration timeline: "
+                f"expected {expected:.2f}s, got {actual:.2f}s "
+                f"(difference {difference:.2f}s)"
+            )
+        return actual
+    except (OSError, subprocess.SubprocessError, TypeError, ValueError) as exc:
+        raise RuntimeError(f"Unable to verify rendered video duration: {exc}") from exc
+
+
 def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependencies):
     Image = dependencies["Image"]
     ImageDraw = dependencies["ImageDraw"]
@@ -709,8 +742,17 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     )
     subprocess.run(mux_command, check=True)
 
-    # 7. 計算章節時間軸
+    # 7. 驗收最終 MP4，避免合成音軌或片段提早結束卻仍回報成功。
     actual_video_duration = intro_video_duration + speech_elapsed + outro_pause + outro_duration
+    verified_duration = _verify_rendered_video_duration(
+        "output.mp4", actual_video_duration
+    )
+    print(
+        f"Final video duration verified: {verified_duration:.2f}s "
+        f"(timeline {actual_video_duration:.2f}s)"
+    )
+
+    # 8. 計算章節時間軸
     def fmt_chapter(sec):
         sec = max(0, min(int(round(sec)), int(round(actual_video_duration))))
         minutes, seconds = divmod(sec, 60)
@@ -751,7 +793,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         f"#比特幣 #加密貨幣 #區塊鏈 #BTC #ETH #SOL #技術分析 #均線 #RSI #恐慌指數 #幣看趨勢 #DCA"
     )
 
-    # 8. 製作封面縮圖 thumb.jpg
+    # 9. 製作封面縮圖 thumb.jpg
     hook = _daily_thumb_hook(mdata, sdata)
     pct_fill = "#16a34a" if mdata["btc_pct"] >= 0 else "#dc2626"
     badges = [(f"BTC {mdata['btc_pct']:+.2f}%", pct_fill)]
