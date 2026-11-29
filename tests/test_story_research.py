@@ -1,0 +1,66 @@
+"""Offline tests for Mini Story research material parsing."""
+
+import unittest
+
+from scripts.story_research import (
+    _custom_target_range,
+    _extract_source_section_blocks,
+    _extract_source_sections,
+    _parse_story_json,
+    _section_coverage_keywords,
+    _section_covered_by_content,
+)
+
+
+class StoryResearchTests(unittest.TestCase):
+    def test_extracts_primary_chapters_and_stops_at_sources(self):
+        material = (
+            "# 比特幣研究\n"
+            "## 導言\n"
+            "# 第一篇｜成本斷層\n"
+            "章節正文\n"
+            "# 第二篇｜休眠地址\n"
+            "第二章正文\n"
+            "## 研究來源與資料使用說明\n"
+            "# 不應納入的來源章節\n"
+        )
+        self.assertEqual(
+            _extract_source_sections(material),
+            ["第一篇｜成本斷層", "第二篇｜休眠地址"],
+        )
+
+    def test_section_coverage_requires_real_spoken_content(self):
+        title = "第一篇｜長期持有者成本結構"
+        self.assertIn("長期", _section_coverage_keywords(title))
+        slides = [{
+            "big": "成本結構",
+            "lines": [],
+            "dialogue": [{"text": "長期持有者的成本結構會影響市場供給。" * 8}],
+        }]
+        covered, matched = _section_covered_by_content(title, slides)
+        self.assertTrue(covered)
+        self.assertTrue(matched)
+
+    def test_target_length_scales_with_source_size(self):
+        self.assertEqual(_custom_target_range("x" * 7000), (2600, 3400))
+        self.assertEqual(_custom_target_range("x" * 12000), (3500, 4800))
+        self.assertEqual(_custom_target_range("x" * 22000), (4500, 6200))
+        self.assertEqual(_custom_target_range("x" * 40000), (5500, 7500))
+
+    def test_extracts_only_requested_h1_source_blocks(self):
+        material = (
+            "# 第一篇｜供給\n第一章內容\n"
+            "# 第二篇｜需求\n第二章內容\n"
+        )
+        result = _extract_source_section_blocks(material, ["第二篇｜需求"])
+        self.assertIn("第二章內容", result)
+        self.assertNotIn("第一章內容", result)
+
+    def test_json_parser_accepts_object_and_rejects_non_object(self):
+        self.assertEqual(_parse_story_json('{"slides": []}'), {"slides": []})
+        with self.assertRaises(ValueError):
+            _parse_story_json("[1, 2, 3]")
+
+
+if __name__ == "__main__":
+    unittest.main()
