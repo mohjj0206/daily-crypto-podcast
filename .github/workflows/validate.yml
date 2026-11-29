@@ -68,6 +68,7 @@ jobs:
             scripts/youtube_metadata.py \
             scripts/story_research.py \
             scripts/story_schema.py \
+            scripts/story_schema.py \
             scripts/tutorial.py \
             scripts/editorial.py \
             scripts/brief.py \
