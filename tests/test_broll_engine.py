@@ -138,9 +138,9 @@ class BrollDurationProbeTests(unittest.TestCase):
 
         broll_engine.reset_episode_rotation()
         with tempfile.TemporaryDirectory() as directory:
-            with patch.object(broll_engine, "_api_key", return_value="test-key"), \\
-                 patch.object(broll_engine, "_query_pixabay", side_effect=fake_query), \\
-                 patch.object(broll_engine, "_download", side_effect=fake_download), \\
+            with patch.object(broll_engine, "_api_key", return_value="test-key"), \
+                 patch.object(broll_engine, "_query_pixabay", side_effect=fake_query), \
+                 patch.object(broll_engine, "_download", side_effect=fake_download), \
                  patch.object(broll_engine.subprocess, "run", side_effect=fake_run):
                 result = broll_engine.fetch_pixabay_broll_reel(
                     "bitcoin mining", 4, cache_dir=directory, max_clips=1
@@ -180,9 +180,9 @@ class BrollDurationProbeTests(unittest.TestCase):
 
         broll_engine.reset_episode_rotation()
         with tempfile.TemporaryDirectory() as directory:
-            with patch.object(broll_engine, "_api_key", return_value="test-key"), \\
-                 patch.object(broll_engine, "_query_pixabay", side_effect=fake_query), \\
-                 patch.object(broll_engine, "_download", side_effect=fake_download), \\
+            with patch.object(broll_engine, "_api_key", return_value="test-key"), \
+                 patch.object(broll_engine, "_query_pixabay", side_effect=fake_query), \
+                 patch.object(broll_engine, "_download", side_effect=fake_download), \
                  patch.object(broll_engine.subprocess, "run", side_effect=fake_run):
                 result = broll_engine.fetch_pixabay_broll_reel(
                     "bitcoin mining", 8, cache_dir=directory, max_clips=1
