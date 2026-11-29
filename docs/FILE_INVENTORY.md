@@ -38,7 +38,7 @@
 | `build_minimal_story.py` | KEEP/REFACTOR | Mini Story 入口；2,160 行，優先拆分內容、音訊、字幕、渲染與發布。 |
 | `build_special_topic.py` | KEEP/REFACTOR | 目前預設常青教學，另保留 MODE=coin_special 舊路徑；拆成兩個獨立 pipeline。 |
 | `market_data.py` | KEEP/REFACTOR | 2,273 行；拆分新聞、行情、技術指標、鏈上、衍生品、MVRV、DCA。 |
-| `media_engine.py` | KEEP/REFACTOR | 668 行；音訊、時間軸、字幕、TTS、縮圖、頭像、片尾、教學卡片、錄製器、主題圖示、動態投影片、Shorts 與主影片 renderer 已抽至 `media/audio.py`、`media/timeline.py`、`media/subtitles.py`、`media/tts.py`、`media/thumbnails.py`、`media/avatars.py`、`media/branding.py`、`media/tutorial_cards.py`、`media/tutorial_render.py`、`media/topic_art.py`、`media/slide_renderer.py`、`media/shorts_renderer.py`、`media/main_renderer.py`、`media/tutorial_episode.py`，其餘以相容包裝與少量共用 helper 為主。 |
+| `media_engine.py` | KEEP/REFACTOR | 668 行；音訊、時間軸、字幕、TTS、縮圖、頭像、片尾、教學卡片、錄製器、主題圖示、動態投影片、Shorts 與主影片 renderer 已抽至 `media/audio.py`、`media/timeline.py`、`media/subtitles.py`、`media/tts.py`、`media/thumbnails.py`、`media/avatars.py`、`media/branding.py`、`media/tutorial_cards.py`、`media/tutorial_render.py`、`media/topic_art.py`、`media/slide_renderer.py`、`media/short_renderer.py`、`media/main_renderer.py`、`media/tutorial_episode.py`，其餘以相容包裝與少量共用 helper 為主。 |
 | `script_writer.py` | KEEP/REFACTOR | 1,731 行；拆分每日稿、教學稿、Metadata、驗證與文字處理。 |
 | `presentation.py` | KEEP/REFACTOR | 共用版型、文字格式、旁白對應與 B-roll 查詢；先保留穩定介面。 |
 | `broll_engine.py` | KEEP | Pixabay 查詢、語意篩選、下載、快取與素材清單。 |
@@ -90,7 +90,7 @@
 | `media/slide_renderer.py` | KEEP | 動態投影片 HTML、揭示動畫、Playwright 錄影與 FFmpeg 輸出。 |
 | `media/main_renderer.py` | KEEP | 每日主影片旁白、時間軸、投影片、頭像、字幕與成片合成。 |
 | `media/short_renderer.py` | KEEP | Shorts 短稿、語音、字幕、B-roll、直式畫面與最終合成。 |
-| `media/shorts_renderer.py` | KEEP | 9:16 Shorts 腳本、字幕、B-roll、Playwright 錄影與 FFmpeg 音畫合成。 |
+| `media/short_renderer.py` | KEEP | 9:16 Shorts 腳本、字幕、B-roll、Playwright 錄影與 FFmpeg 音畫合成。 |
 | `media/main_renderer.py` | KEEP | 每日主片旁白、時間軸、字幕、B-roll／圖卡、主持人動畫、縮圖與影片描述合成。 |
 | `media/tutorial_episode.py` | KEEP | 常青教學長片流程協調、課程卡片與逐句配音、字幕、主持人合成、教學 Shorts 與縮圖輸出。 |
 
