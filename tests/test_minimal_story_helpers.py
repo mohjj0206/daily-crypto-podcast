@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from media.story_slides import _broll_background_html, _slide_html
+from media.story_capture import render_slide_video
 
 import build_minimal_story
 
@@ -37,6 +38,9 @@ class MiniStoryMarketDataTests(unittest.TestCase):
 
 
 class MiniStorySlideHtmlTests(unittest.TestCase):
+    def test_slide_capture_entry_is_importable(self):
+        self.assertTrue(callable(render_slide_video))
+
     def test_slide_html_escapes_user_text_and_applies_timing(self):
         document = _slide_html(
             {
