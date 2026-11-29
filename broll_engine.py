@@ -38,6 +38,7 @@ _MAX_RETRIES = 2
 _episode_used = {HORIZONTAL: [], VERTICAL: []}
 _episode_used_ids = set()
 _episode_manifest = []
+_episode_audit = []
 _history_used_ids = set()
 _HISTORY_LIMIT = 500
 
@@ -101,6 +102,7 @@ def reset_episode_rotation():
     _episode_used[VERTICAL] = []
     _episode_used_ids.clear()
     _episode_manifest.clear()
+    _episode_audit.clear()
     _query_rotation["index"] = 0
     for stats in _episode_stats.values():
         for key in stats:
@@ -116,6 +118,17 @@ def get_episode_stats():
 def get_episode_manifest():
     """回傳本集實際採用素材的來源與授權稽核資料。"""
     return [dict(item) for item in _episode_manifest]
+
+
+def get_episode_audit():
+    """回傳本集每次搜尋、候選素材、淘汰原因與採用結果。"""
+    return [dict(item) for item in _episode_audit]
+
+
+def _audit_broll(event, **details):
+    record = {"timestamp": round(time.time(), 3), "event": event, **details}
+    _episode_audit.append(record)
+    print("[BROLL_AUDIT] " + json.dumps(record, ensure_ascii=False, sort_keys=True))
 
 
 def _api_key():
@@ -242,91 +255,69 @@ def _clean_keywords(keywords):
     return cleaned
 
 
-def _hit_matches_query(hit, query):
-    """驗證素材標籤是否同時涵蓋幣種與場景，避免只靠單一幣名誤配。"""
-    tags = str(hit.get("tags") or "").lower()
-    title = str(hit.get("title") or "").lower()
+def _score_hit_relevance(hit, query):
+    """以素材自身標籤評分；不把搜尋詞回寫的關鍵字當成視覺證據。"""
+    tags = str((hit or {}).get("tags") or "").lower()
+    title = str((hit or {}).get("title") or "").lower()
     haystack = f" {tags} {title} "
-    words = set(re.findall(r"[a-z0-9]+", str(query or "").lower()))
-
-    def has_any(*terms):
-        return any(
-            re.search(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", haystack)
-            for term in terms
-        )
-
-    asset_rules = (
-        ({"bitcoin", "btc"}, ("bitcoin", "btc")),
-        ({"ethereum", "eth"}, ("ethereum", "ether", "eth")),
-        ({"solana", "sol"}, ("solana", "sol")),
-        ({"xrp", "ripple"}, ("xrp", "ripple")),
-        ({"cardano", "ada"}, ("cardano", "ada")),
-        ({"zcash", "zec"}, ("zcash", "zec")),
-    )
-    matched_asset = None
-    for query_terms, aliases in asset_rules:
-        if words.intersection(query_terms):
-            matched_asset = aliases
-            break
-
-    bearish_terms = ("bear", "bearish", "downtrend", "decline", "declining", "selloff", "crash")
-    bullish_terms = ("bull", "bullish", "uptrend", "rally", "surge")
-    bearish_query = bool(words.intersection({"bear", "bearish", "downtrend", "decline", "declining", "selloff", "crash"}))
-    bullish_query = bool(words.intersection({"bull", "bullish", "uptrend", "rally", "surge"}))
-
-    if matched_asset:
-        if not has_any(*matched_asset):
-            return False
-        if bearish_query:
-            return has_any(*bearish_terms)
-        if bullish_query:
-            return has_any(*bullish_terms)
-
-        # 幣種名稱本身不代表素材相關；還必須命中查詢中的場景詞或其常見同義詞。
-        context_words = words.difference(matched_asset).difference({
-            "the", "and", "for", "with", "from", "into", "over", "under",
-        })
-        context_aliases = {
-            "cryptocurrency": ("cryptocurrency", "crypto", "coin"),
-            "blockchain": ("blockchain", "network", "ledger"),
-            "trading": ("trading", "trade", "exchange", "market"),
-            "chart": ("chart", "trading", "market"),
-            "cybersecurity": ("cybersecurity", "cyber", "security", "hack", "hacking"),
-            "breach": ("breach", "hack", "hacking", "attack"),
-            "mining": ("mining", "miner", "mining rig"),
-            "payment": ("payment", "payments", "fintech"),
-            "wallet": ("wallet", "crypto wallet"),
-            "transaction": ("transaction", "transfer", "blockchain"),
-            "network": ("network", "blockchain"),
-        }
-        return any(
-            has_any(*context_aliases.get(word, (word,)))
-            for word in context_words
-            if len(word) >= 4
-        )
-
-    if bearish_query:
-        return (
-            has_any(*bearish_terms)
-            and has_any("market", "stock", "finance", "crypto", "cryptocurrency", "bitcoin", "trading", "chart", "economy")
-        )
-    if bullish_query:
-        return (
-            has_any(*bullish_terms)
-            and has_any("market", "stock", "finance", "crypto", "cryptocurrency", "bitcoin", "trading", "chart", "economy")
-        )
-
-    ignored = {
+    query_words = set(re.findall(r"[a-z0-9]+", str(query or "").lower()))
+    hit_words = set(re.findall(r"[a-z0-9]+", haystack))
+    stop = {
         "the", "and", "for", "with", "from", "into", "over", "under",
         "stock", "market", "chart", "screen", "network", "data", "global",
         "finance", "financial", "digital", "technology", "trading", "exchange",
         "server", "room", "business", "news", "video", "background",
+        "crypto", "cryptocurrency", "coin",
     }
-    specific_terms = [word for word in words if len(word) >= 4 and word not in ignored]
-    if not specific_terms:
-        return False
-    return any(has_any(term) for term in specific_terms)
+    asset_groups = (
+        ({"bitcoin", "btc"}, {"bitcoin", "btc"}),
+        ({"ethereum", "eth", "ether"}, {"ethereum", "eth", "ether"}),
+        ({"solana", "sol"}, {"solana", "sol"}),
+        ({"xrp", "ripple"}, {"xrp", "ripple"}),
+        ({"cardano", "ada"}, {"cardano", "ada"}),
+        ({"zcash", "zec"}, {"zcash", "zec"}),
+    )
+    query_asset = next((aliases for names, aliases in asset_groups if query_words & names), None)
+    if query_asset and not (hit_words & query_asset):
+        return {"accepted": False, "score": 0.0, "matched": [], "reason": "missing_crypto_entity"}
 
+    bearish = {"bear", "bearish", "downtrend", "decline", "declining", "selloff", "crash"}
+    bullish = {"bull", "bullish", "uptrend", "rally", "surge"}
+    if query_words & bearish and not (hit_words & bearish):
+        return {"accepted": False, "score": 0.0, "matched": [], "reason": "missing_bearish_context"}
+    if query_words & bullish and not (hit_words & bullish):
+        return {"accepted": False, "score": 0.0, "matched": [], "reason": "missing_bullish_context"}
+
+    scene_words = query_words - stop
+    if query_asset:
+        scene_words -= query_asset
+    # 方向詞是必要條件，不再重複計入場景分數。
+    scene_words -= bearish | bullish
+    matched_scene = sorted(scene_words & hit_words)
+    required = 1 if len(scene_words) <= 1 else 2
+    if len(matched_scene) < required:
+        return {
+            "accepted": False,
+            "score": round(len(matched_scene) / max(required, 1), 3),
+            "matched": matched_scene,
+            "reason": f"insufficient_scene_tags:{len(matched_scene)}/{required}",
+        }
+
+    entity_bonus = 0.35 if query_asset else 0.0
+    direction_bonus = 0.2 if query_words & (bearish | bullish) else 0.0
+    scene_score = min(1.0, len(matched_scene) / max(len(scene_words), 1))
+    score = min(1.0, entity_bonus + direction_bonus + scene_score * (0.65 if query_asset else 1.0))
+    return {
+        "accepted": True,
+        "score": round(score, 3),
+        "matched": sorted((hit_words & (query_asset or set())) | set(matched_scene)),
+        "reason": "entity_and_scene_tags_match",
+    }
+
+
+def _hit_matches_query(hit, query):
+    """素材標籤必須同時命中幣種（若有）與至少一至兩個具體場景詞。"""
+    return bool(_score_hit_relevance(hit, query)["accepted"])
 
 
 
@@ -424,12 +415,20 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
         )
         if cached:
             record = cached[0]
+            relevance = _score_hit_relevance({"title": record.get("title"), "tags": record.get("tags")}, query)
+            _audit_broll("library_candidate", query=query, asset_key=record.get("asset_key"), title=record.get("title", ""), tags=record.get("tags", ""), relevance=relevance)
+            if not relevance["accepted"]:
+                continue
             local = record["path"]
             library_id = f"library:{record['asset_key']}"
             _episode_used_ids.add(library_id)
             used.append(library_id)
             _episode_stats[orient]["success"] += 1
-            _episode_manifest.append(_library_manifest(record, query, orient))
+            library_item = _library_manifest(record, query, orient)
+            library_item["relevance_score"] = relevance["score"]
+            library_item["relevance_reason"] = relevance["reason"]
+            _episode_manifest.append(library_item)
+            _audit_broll("selected", query=query, provider="asset_library", asset_id=library_id, title=record.get("title", ""), relevance=relevance)
             print(f"[Asset Library] 命中既有素材：{query} -> {os.path.basename(local)}")
             return local
 
@@ -441,6 +440,7 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
     last_reason = "查無結果"
     for query in queries:
         hits = _query_pixabay(query, orient)
+        _audit_broll("search", provider="Pixabay", query=query, orientation=orient, candidate_count=len(hits), error=_LAST_QUERY_ERROR or None)
         if not hits:
             if _LAST_QUERY_ERROR:
                 last_reason = _LAST_QUERY_ERROR
@@ -450,7 +450,9 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
             video_id = hit.get("id")
             if video_id is None or video_id in _episode_used_ids or str(video_id) in _history_used_ids:
                 continue
-            if not _hit_matches_query(hit, query):
+            relevance = _score_hit_relevance(hit, query)
+            _audit_broll("candidate", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or ""), tags=str(hit.get("tags") or ""), relevance=relevance)
+            if not relevance["accepted"]:
                 continue
             video_url = _pick_video_url(hit)
             if not video_url:
@@ -483,12 +485,15 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
                 "license_url": "https://pixabay.com/service/license/",
                 "attribution_required_by_provider": False,
                 "reused_from_library": False,
+                "relevance_score": relevance["score"],
+                "relevance_reason": relevance["reason"],
             })
             library_record = _save_short_library_clip(local, hit, orient, query)
             if library_record:
                 media_asset_library.mark_asset_used(library_record)
                 _episode_manifest[-1]["library_asset_key"] = library_record.get("asset_key", "")
             _record_history(_episode_manifest[-1:])
+            _audit_broll("selected", query=query, provider="Pixabay", asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), relevance=relevance)
             print(
                 f"[Pixabay B-Roll] 成功套用實景動態影片：{query} -> "
                 f"{os.path.basename(local)}"
@@ -533,6 +538,10 @@ def fetch_pixabay_broll_reel(
             exclude_keys=selected_library_keys,
         )
         for record in cached_items:
+            relevance = _score_hit_relevance({"title": record.get("title"), "tags": record.get("tags")}, query)
+            _audit_broll("library_candidate", query=query, asset_key=record.get("asset_key"), title=record.get("title", ""), tags=record.get("tags", ""), relevance=relevance)
+            if not relevance["accepted"]:
+                continue
             key = str(record.get("asset_key") or "")
             selected_library_keys.add(key)
             _episode_used_ids.add(f"library:{key}")
@@ -565,12 +574,15 @@ def fetch_pixabay_broll_reel(
     if len(selected) < required and _api_key():
         for query in queries:
             hits = _query_pixabay(query, orient)
+            _audit_broll("search", provider="Pixabay", query=query, orientation=orient, candidate_count=len(hits), error=_LAST_QUERY_ERROR or None)
             random.shuffle(hits)
             for hit in hits:
                 video_id = hit.get("id")
                 if video_id is None or video_id in _episode_used_ids or str(video_id) in _history_used_ids or video_id in query_by_id:
                     continue
-                if not _hit_matches_query(hit, query):
+                relevance = _score_hit_relevance(hit, query)
+                _audit_broll("candidate", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or ""), tags=str(hit.get("tags") or ""), relevance=relevance)
+                if not relevance["accepted"]:
                     continue
                 candidate_hits.append(hit)
                 query_by_id[video_id] = query
@@ -666,6 +678,7 @@ def fetch_pixabay_broll_reel(
                         media_asset_library.mark_asset_used(library_record)
                 else:
                     library_key = str(hit.get("library_asset_key") or "")
+                relevance = _score_hit_relevance(hit, source_query)
                 segment_manifest.append({
                     "provider": hit.get("provider", "Pixabay"),
                     "asset_id": str(video_id),
@@ -683,7 +696,10 @@ def fetch_pixabay_broll_reel(
                     "segment_seconds": round(segment_duration, 3),
                     "library_asset_key": library_key,
                     "reused_from_library": bool(from_library),
+                    "relevance_score": relevance["score"],
+                    "relevance_reason": relevance["reason"],
                 })
+                _audit_broll("selected", query=source_query, provider=hit.get("provider", "Pixabay"), asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), relevance=relevance)
 
         if not segment_paths:
             _episode_stats[orient]["failed"] += required
