@@ -234,3 +234,5 @@
 - `presentation.py`：無呼叫點的舊 MVRV 區間分類與市場區域修正 helper。
 
 | `script_writer.py` | REFACTOR | 已移除未使用的 OpenCC 匯入；繁簡與 TTS 文字正規化仍由 presentation 共用模組處理。 |
+
+| `scripts/editorial.py` | SOURCE | 節目切入角度、形式輪替、標題備援、開場鉤子與 DCA 旁白指引。 |
