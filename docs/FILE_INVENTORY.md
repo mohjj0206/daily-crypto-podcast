@@ -223,3 +223,12 @@
 | `tests/test_ai_provider.py` | TEST | AI provider 模型設定與環境旗標離線測試。 |
 
 | `scripts/tutorial.py` | SOURCE | 教學稿 JSON 正規化、雙主持人台詞解析、圖卡 fallback 與快取讀取。 |
+
+
+## 本輪確認移除的失效程式
+
+- `script_writer.py`：舊固定 slide slot、舊新聞標記解析／排序、舊長度 gate。
+- `build_minimal_story.py`：未使用的舊 avatar crop helper。
+- `build_special_topic.py`：未使用的舊條件抽取 helper。
+- `broll_engine.py`：無呼叫點的泛用 B-roll fallback keyword pool 與輪替狀態。
+- `presentation.py`：無呼叫點的舊 MVRV 區間分類與市場區域修正 helper。
