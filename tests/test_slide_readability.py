@@ -7,6 +7,14 @@ from media import main_renderer, slide_capture, slide_renderer
 
 
 class SlideReadabilityTests(unittest.TestCase):
+    def test_overlay_uses_full_width_centered_layout_and_unclipped_text(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn("left:5% !important; right:5% !important", source)
+        self.assertIn("text-align:center !important", source)
+        self.assertIn("-webkit-line-clamp:unset !important", source)
+        self.assertIn("overflow-wrap:anywhere !important", source)
+        self.assertIn("font-size:clamp(38px,3.05vw,54px)", source)
+
     def test_overlay_title_uses_large_responsive_type(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
         self.assertIn("font-size: clamp(64px, 5vw, 96px)", source)
