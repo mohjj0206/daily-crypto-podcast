@@ -2,7 +2,7 @@
 
 盤點日期：2026-11-29
 最新執行進度：已完成空殼／重複備份清理，並將媒體引擎 10 類共用功能拆為獨立模組；已擴充 unittest 與 CI 路徑觸發。最新整理分支 head 尚無對應 Actions check-run，暫不宣稱最新版本測試通過；CI 已明確監聽 `media/**` 與 `tests/**`。
-盤點分支基準：main @ 85843142d85688117406f06ab9df025651bba6aa
+盤點分支起點：main @ 85843142d85688117406f06ab9df025651bba6aa；後續已同步 main 的安全修正
 本文件目的：記錄可追溯的檔案用途、依賴關係、風險與分階段重整方案。
 
 > 本次只進行低風險、可由 Git 歷史還原的整理。沒有改寫製片入口、研究原稿、素材或狀態資料；有調整 `validate.yml` 與 `special_topic.yml`。只執行 Python 驗證工作流程，沒有執行製片、排程或 YouTube 上傳。
@@ -12,7 +12,7 @@
 - 盤點初始 main 時為 87 個 tree 項目；整理分支已新增 media 子模組與測試，最新檔案數以 Git tree 為準。
 - Repository GitHub 顯示大小約 21,528 KB。
 - 主要入口：`build_and_upload.py`（每日晨報）、`build_minimal_story.py`（Mini Story）、`build_special_topic.py`（目前預設常青教學；保留 MODE=coin_special 舊路徑）、`publish_preview_to_youtube.py`（預覽成片上傳）。
-- 已建立 `tests/test_media_modules.py`，以標準庫 unittest 測試音訊、時間軸、字幕、TTS、縮圖、頭像、片尾、教學卡片與 topic-art 模組；`validate.yml` 執行 py_compile、模組 smoke test 與 unittest。完整 TTS／FFmpeg／Playwright 影片端到端測試仍未建立。
+- 已建立 `tests/test_media_modules.py`，以標準庫 unittest 測試音訊、時間軸、字幕、TTS、縮圖、頭像、片尾、教學卡片與 topic-art 模組；`validate.yml` 執行 py_compile、模組 smoke test 與 unittest。完整 TTS／FFmpeg／Playwright 影片端到端測試仍未建立；topic-art 僅測試函式可載入，不呼叫外部 API。
 
 ## 2. 入口與主要模組依賴
 
@@ -47,7 +47,7 @@
 
 ## 3. 大型程式優先拆分順序
 
-以下行數以本次讀取的 main 版本為準：
+以下行數以整理分支目前檔案為準（非 main 舊版行數）：
 
 | 檔案 | 行數 | 建議拆分 |
 |---|---:|---|
@@ -129,7 +129,7 @@
 - `media_engine.py` 重新匯入原函式與常數，保留原呼叫介面；原本字幕函式區塊整段搬移，沒有改變演算法。
 - `tests/test_media_modules.py` 增加字幕時間格式、中文字寬、Shorts 斷句、數字標記與 reveal 時間測試。
 - `validate.yml` 將 `media/subtitles.py` 加入語法檢查，並執行 unittest；GitHub Actions run `46214865214` 成功。
-- `media_engine.py` 在後續階段已降至 3,034 行，另拆出 thumbnails、avatars、branding、tutorial_cards、tutorial_render、topic_art；詳見第 10～18 節。
+- `media_engine.py` 在後續階段已降至 3,032 行，另拆出 thumbnails、avatars、branding、tutorial_cards、tutorial_render、topic_art；詳見第 10～18 節。
 - 修正 `special_topic.yml`：移除廣泛的 `git checkout -- .` 與 `git clean -fd`，改為檢查是否仍有未提交的 tracked file 變更；若有則停止回寫，避免清除其他修改。保留原本只提交教學進度檔案的行為。
 
 ## 10. 第四個模組拆分：TTS 與片尾音訊
@@ -197,7 +197,7 @@
 - 暫時不搬動影片素材與狀態 JSON，避免 CI 相對路徑失效。
 
 ### Phase 3 — 共用模組拆分（media_engine 第一批已完成）
-- 已從 media_engine 拆出 audio、timeline、subtitles；接續拆 renderer，再拆 market_data、script_writer。
+- 已從 media_engine 拆出 audio、timeline、subtitles、tts、thumbnails、avatars、branding、tutorial_cards、tutorial_render、topic_art；下一步拆大型 slide/main/short renderer，再拆 market_data、script_writer。
 - 以相容入口維持現有 Workflow 指令。
 - 每一批拆分獨立 commit，並跑語法與功能測試。
 
