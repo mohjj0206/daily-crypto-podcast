@@ -36,7 +36,7 @@
 |---|---|---|
 | `build_and_upload.py` | KEEP/REFACTOR | 每日晨報入口；保留相容入口，未來只負責 pipeline orchestration。 |
 | `build_minimal_story.py` | KEEP/REFACTOR | Mini Story 入口；2,160 行，優先拆分內容、音訊、字幕、渲染與發布。 |
-| `build_special_topic.py` | KEEP/REFACTOR | 目前預設常青教學，另保留 MODE=coin_special 舊路徑；拆成兩個獨立 pipeline。 |
+| `build_special_topic.py` | KEEP/REFACTOR | 約 1,676 行；目前預設常青教學，另保留 MODE=coin_special 舊路徑；純資料選題與指標函式已抽至 `data/special_topic.py`。 |
 | `market_data.py` | KEEP/REFACTOR | 2,273 行；拆分新聞、行情、技術指標、鏈上、衍生品、MVRV、DCA。 |
 | `media_engine.py` | KEEP/REFACTOR | 363 行；19 個專責媒體模組已抽至 `media/`，本檔保留相容入口與教學流程協調。 |
 | `script_writer.py` | KEEP/REFACTOR | 1,731 行；拆分每日稿、教學稿、Metadata、驗證與文字處理。 |
@@ -61,7 +61,7 @@
 | `.github/workflows/minimal_story.yml` | KEEP/REFACTOR | 手動 Mini Story；與其他製片流程重複安裝依賴。 |
 | `.github/workflows/special_topic.yml` | KEEP/REFACTOR | 每週常青教學；含舊單幣模式；整理分支已移除 `git checkout -- .` 與 `git clean -fd`，改成檢查追蹤檔案變更後才回寫。 |
 | `.github/workflows/publish_youtube.yml` | KEEP | 僅手動發布已存在的預覽 Release；不應與產片流程混為一談。 |
-| `.github/workflows/validate.yml` | KEEP/REFACTOR | Python 語法檢查；已納入預覽上傳入口與 media 子模組，並執行 unittest。 |
+| `.github/workflows/validate.yml` | KEEP/REFACTOR | Python 語法檢查；納入 data/media/scripts 模組、單幣專題 import smoke test，並執行 unittest。 |
 
 ## IDE 與 AI 助手設定
 
@@ -196,7 +196,7 @@
 | `data/indicators.py` | SOURCE | SMA、RSI、技術指標序列與市場結構分析。 |
 | `scripts/__init__.py` | SOURCE | 腳本支援模組套件入口。 |
 | `scripts/text.py` | SOURCE | 旁白、新聞摘要、投影片標題與術語文字清理。 |
-| `tests/test_data_modules.py` | TEST | 新聞與技術指標模組回歸測試。 |
+| `tests/test_data_modules.py` | TEST | 新聞、技術指標、DCA、鏈上、行情與舊單幣專題純函式回歸測試。 |
 | `tests/test_script_text.py` | TEST | 腳本文字清理與正規化回歸測試。 |
 
 `market_data.py` 與 `script_writer.py` 均保留原有公開函式名稱的相容匯入；既有呼叫端不必在本階段全面改寫。
@@ -217,6 +217,7 @@
 | `data/mvrv.py` | SOURCE | BTC MVRV Z-Score 即時資料、來源驗證、備援與 48 小時快取。 |
 
 | `data/custom_sources.py` | SOURCE | 使用者自訂 RSS 與研究網頁來源載入、篩選及摘錄。 |
+| `data/special_topic.py` | SOURCE | 舊單幣專題的幣種清單、RSS 時間、幣種別名比對、新聞去重、SMA 與 RSI 純函式；不含網路或影音副作用。 |
 
 
 | `scripts/ai_provider.py` | SOURCE | Gemini／OpenRouter 生成 API 與模型備援策略。 |
