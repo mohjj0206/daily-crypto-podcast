@@ -64,8 +64,18 @@ def _parse_editorial_brief(raw_text, mdata=None, slide_title_count=14):
         except json.JSONDecodeError:
             pass
 
-    title = str(payload.get("title") or "").strip() or str(payload.get("editorial_lead") or "").strip()[:32] or "加密市場焦點調查"
-    editorial_lead = silence_gap_leaks(sanitize_text(payload.get("editorial_lead") or "")).strip() or "多空博弈白熱化，從結構看清表面雜訊"
+    editorial_lead = silence_gap_leaks(sanitize_text(payload.get("editorial_lead") or "")).strip()
+    if not editorial_lead:
+        # 模型漏填主軸時，從本次市場資料推導，不塞入每天都相同的萬用句。
+        from scripts.editorial import suggest_editorial_lead
+
+        editorial_lead = suggest_editorial_lead(mdata or {})
+    title = (
+        str(payload.get("title") or "").strip()
+        or str(payload.get("editorial_lead") or "").strip()[:32]
+        or editorial_lead[:32]
+        or "加密市場焦點調查"
+    )
     core_conflict = silence_gap_leaks(sanitize_text(payload.get("core_conflict") or "")).strip()
     smart_money_intent = silence_gap_leaks(sanitize_text(payload.get("smart_money_intent") or "")).strip()
     bull_case = silence_gap_leaks(sanitize_text(payload.get("bull_case") or "")).strip()
