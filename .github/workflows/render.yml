@@ -170,6 +170,8 @@ jobs:
           [ -f youtube_metadata.txt ] && FILES+=(youtube_metadata.txt)
           [ -f publish_bundle.json ] && FILES+=(publish_bundle.json)
           [ -f daily_broll_manifest.json ] && FILES+=(daily_broll_manifest.json)
+          [ -f daily_broll_audit.json ] && FILES+=(daily_broll_audit.json)
+          [ -f daily_slide_layout_audit.jsonl ] && FILES+=(daily_slide_layout_audit.jsonl)
 
           if [ ${#FILES[@]} -gt 0 ]; then
             echo "正在發布預覽至 latest-preview Release..."
@@ -191,6 +193,7 @@ jobs:
             *.txt
             daily_broll_manifest.json
             daily_broll_audit.json
+            daily_slide_layout_audit.jsonl
             !avatar.png
             !info.mp4
             !cat_vtober.mp4
