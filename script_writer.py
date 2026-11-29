@@ -2,7 +2,6 @@ import os
 import re
 import json
 from datetime import datetime
-from itertools import permutations
 from zoneinfo import ZoneInfo
 from opencc import OpenCC
 
@@ -290,28 +289,6 @@ def choose_show_format():
     return candidates[today.toordinal() % len(candidates)]
 
 
-def _slide_slot_names(show_dca):
-    names = ["開場鉤子，標題必須帶今日最衝突的數字"]
-    if show_dca:
-        names.append("模擬定投帳本，標題要帶出本期美元結果")
-    names.extend([
-        "恐慌與貪婪，標題要帶指數",
-        "比特幣均線與 RSI，標題要帶價格或 RSI",
-        "以太坊相對比特幣",
-        "第一則新聞，標題就是該則事件",
-        "第二則新聞，標題就是該則事件",
-        "第三則新聞，標題就是該則事件",
-        "六幣裡今天真正在動的那一個，安靜的幣不要做成標題主角",
-        "24 小時漲跌對照",
-        "比特幣支撐與壓力",
-        "未來 24 小時條件一",
-        "未來 24 小時條件二",
-        "未來 24 小時條件三",
-        "收束，仍要帶一個今日數字",
-    ])
-    return names
-
-
 def dca_performance_guidance(unrealized_pnl_usd):
     if unrealized_pnl_usd < 0:
         return (
@@ -341,165 +318,6 @@ def dca_performance_guidance(unrealized_pnl_usd):
 
 
 # ── 逐字稿結構提取與對齊 ──────────────────────────────────────────
-
-def extract_slide_notes(raw, prefix, fallback_notes):
-    notes = []
-    for index, fallback in enumerate(fallback_notes, 1):
-        match = re.search(rf'^{re.escape(prefix)}{index}:\s*(.+)$', raw, re.M)
-        notes.append(match.group(1).strip() if match else fallback)
-    raw = re.sub(rf'^{re.escape(prefix)}\d+:.*(?:\r?\n|$)', '', raw, flags=re.M)
-    return notes, raw.rstrip()
-
-
-def extract_news_anchor_dialogues(script, target_slide_numbers):
-    anchor_pattern = re.compile(r"\[SLIDE_(\d+)\]")
-    sections = {}
-    current_slide = None
-    current_lines = []
-
-    for line in script.splitlines():
-        match = re.match(r"^(?:男|女)[：:]\s*(.+)", line.strip())
-        if not match:
-            continue
-        text = match.group(1).strip()
-        marker = anchor_pattern.search(text)
-        if marker:
-            slide_num = int(marker.group(1))
-            if current_slide is not None:
-                sections[current_slide] = " ".join(current_lines)
-            current_slide = slide_num
-            current_lines = [anchor_pattern.sub("", text).strip()]
-        else:
-            if current_slide is not None:
-                current_lines.append(text)
-
-    if current_slide is not None:
-        sections[current_slide] = " ".join(current_lines)
-
-    return [sections.get(num, "") for num in target_slide_numbers]
-
-
-def score_text_overlap(text1, text2):
-    words1 = set(re.findall(r"[\u4e00-\u9fff]{2,4}|[A-Za-z0-9]{2,}", str(text1).lower()))
-    words2 = set(re.findall(r"[\u4e00-\u9fff]{2,4}|[A-Za-z0-9]{2,}", str(text2).lower()))
-    if not words1 or not words2:
-        return 0.0
-    intersection = words1.intersection(words2)
-    return len(intersection) / (len(words1) ** 0.5 * len(words2) ** 0.5)
-
-
-def align_slide_news_with_dialogue(details, script, target_slide_numbers, available_entries):
-    spoken_dialogues = extract_news_anchor_dialogues(script, target_slide_numbers)
-    if len(details) != 3 or len(spoken_dialogues) != 3:
-        return details
-
-    detail_texts = []
-    for item in details:
-        news_idx = item["source_news_number"] - 1
-        entry_title = ""
-        entry_summary = ""
-        if 0 <= news_idx < len(available_entries):
-            entry = available_entries[news_idx][1]
-            entry_title = str(entry.get("title", ""))
-            entry_summary = str(entry.get("summary", ""))
-        combined = f"{item.get('slide_title', '')} {item.get('positive', '')} {item.get('risk', '')} {entry_title} {entry_summary}"
-        detail_texts.append(combined)
-
-    best_score = -1.0
-    best_perm = (0, 1, 2)
-    for perm in permutations(range(3)):
-        total_score = sum(score_text_overlap(spoken_dialogues[i], detail_texts[perm[i]]) for i in range(3))
-        if total_score > best_score:
-            best_score = total_score
-            best_perm = perm
-
-    if best_perm != (0, 1, 2):
-        print(f"Re-aligned news slides to match spoken dialogue order: {best_perm} (score: {best_score:.3f})")
-    return [details[best_perm[i]] for i in range(3)]
-
-
-def _news_card_from_entry(entries, number):
-    if entries and 1 <= number <= len(entries):
-        entry = entries[number - 1][1]
-        title = clean_slide_title(clean_txt(entry.get("title", "")))[:32]
-        summary = remove_publish_time(clean_txt(entry.get("summary", "") or entry.get("description", "")))[:160]
-    else:
-        title = ""
-        summary = ""
-    return {
-        "source_news_number": number if entries and 1 <= number <= len(entries) else 1,
-        "slide_title": title or "價格與均線",
-        "positive": summary or "今天仍可對照已取得的價格、均線與漲跌幅。",
-        "risk": "單則消息不能當成買賣指令，仍要看價格有沒有被成交量確認。",
-    }
-
-
-def extract_slide_news_details(raw, available_entries):
-    marker_lines = re.findall(
-        r"^[ \t]*SLIDE_NEWS(\d+):[ \t]*(\{.*\})[ \t]*$", raw, flags=re.M
-    )
-    details = []
-    selected_news_numbers = set()
-    for index, payload in marker_lines:
-        try:
-            record = json.loads(payload)
-        except json.JSONDecodeError:
-            print(f"SLIDE_NEWS{index} 不是合法 JSON，改由當日新聞補齊。")
-            continue
-        if not isinstance(record, dict):
-            continue
-        news_number = record.get("source_news_number")
-        if (
-            isinstance(news_number, bool)
-            or not isinstance(news_number, int)
-            or not available_entries
-            or not 1 <= news_number <= len(available_entries)
-            or news_number in selected_news_numbers
-        ):
-            news_number = next(
-                (n for n in range(1, max(len(available_entries), 1) + 1) if n not in selected_news_numbers),
-                1,
-            )
-        fallback = _news_card_from_entry(available_entries, news_number if isinstance(news_number, int) else 1)
-        source_title = fallback["slide_title"]
-        if available_entries and 1 <= fallback["source_news_number"] <= len(available_entries):
-            source_title = clean_txt(available_entries[fallback["source_news_number"] - 1][1].get("title", "")) or source_title
-
-        slide_title = clean_slide_title(record.get("slide_title"))
-        if not slide_title or len(slide_title) < 4 or slide_title in {"今日市場焦點", "市場焦點"}:
-            slide_title = clean_slide_title(source_title)[:32] or fallback["slide_title"]
-
-        positive = remove_publish_time(str(record.get("positive") or "")).strip() or fallback["positive"]
-        risk = remove_publish_time(str(record.get("risk") or "")).strip() or fallback["risk"]
-        selected_news_numbers.add(fallback["source_news_number"])
-        details.append({
-            "source_news_number": fallback["source_news_number"],
-            "slide_title": slide_title,
-            "positive": positive,
-            "risk": risk,
-        })
-        if len(details) == 3:
-            break
-    next_number = 1
-    while len(details) < 3:
-        while next_number in selected_news_numbers:
-            next_number += 1
-        card = _news_card_from_entry(available_entries, next_number)
-        selected_news_numbers.add(card["source_news_number"])
-        details.append(card)
-        next_number += 1
-        if next_number > 12:
-            break
-    while len(details) < 3:
-        details.append(_news_card_from_entry(available_entries, len(details) + 1))
-
-    raw = re.sub(
-        r"^[ \t]*SLIDE_NEWS\d+:.*(?:\r?\n|$)", "", raw, flags=re.M
-    )
-    return details, raw.rstrip()
-
-
-# ── 主流程：生成完整 AI 腳本 ──────────────────────────────────────────
 
 def load_cached_script():
     if not reuse_script_enabled() or not os.path.isfile(SCRIPT_CACHE_PATH):
@@ -649,12 +467,6 @@ def _log_length_gate(count, label):
         print(f"警告：{label} {count} 字，低於 4800，已達 3200，放行。")
     else:
         print(f"警告：{label} {count} 字，低於 3200，仍放行以免整集中斷。")
-
-
-def _episode_long_enough(part1_raw, part2_raw, is_test):
-    if is_test:
-        return len(part1_raw) >= 40 and len(part2_raw) >= 40
-    return _spoken_chars(part1_raw) + _spoken_chars(part2_raw) >= 3200
 
 
 # ── 動態 YouTube Metadata 生成 ──────────────────────────────────
@@ -1325,12 +1137,6 @@ def _normalize_tutorial(payload, lesson):
         "cards": _structured_tutorial_cards(payload, sections, lesson),
         "catchphrases": list(payload.get("catchphrases") or []),
     }
-
-
-def _tutorial_long_enough(tutorial, is_test):
-    if is_test:
-        return tutorial["char_count"] >= 80
-    return 5800 <= tutorial["char_count"] <= 6500
 
 
 def _load_tutorial_cache():
