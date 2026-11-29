@@ -160,7 +160,12 @@ def main():
         json.dump(broll_manifest, handle, ensure_ascii=False, indent=2)
         handle.write("\n")
     with open("daily_broll_audit.json", "w", encoding="utf-8") as handle:
-        json.dump({"search_audit": broll_engine.get_episode_audit()}, handle, ensure_ascii=False, indent=2)
+        json.dump({
+            "score_method": "Pixabay title/tag keyword relevance v1",
+            "visual_frame_analysis": False,
+            "note": "分數代表素材標題與標籤的文字關聯，不等同於逐幀視覺語意辨識。",
+            "search_audit": broll_engine.get_episode_audit(),
+        }, handle, ensure_ascii=False, indent=2)
         handle.write("\n")
     broll_credits = _broll_attribution(broll_manifest)
 
