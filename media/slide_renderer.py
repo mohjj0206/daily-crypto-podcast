@@ -1086,8 +1086,8 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
       if (attempt === 3) frame.classList.add("fit-tight");
       if (attempt === 6) frame.classList.add("fit-min");
       const titleSize = parseFloat(getComputedStyle(title).fontSize);
-      if (titleSize > 52) title.style.setProperty("font-size", `${{Math.max(52, titleSize - 2)}}px`, "important");
-      const minBodySize = 38;
+      if (titleSize > 64) title.style.setProperty("font-size", `${{Math.max(64, titleSize - 2)}}px`, "important");
+      const minBodySize = 48;
       for (const item of visibleItems()) {{
         const bodySize = parseFloat(getComputedStyle(item).fontSize);
         if (bodySize > minBodySize) {{
