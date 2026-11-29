@@ -838,12 +838,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
 .slide-stage .frame h1 {{
   display:inline-block; max-width:100%; margin:0 0 20px !important; padding:0 !important;
   border:0 !important; background:transparent !important; box-shadow:none !important;
-  animation: spokenTitleLife 3.8s ease both !important;
-}}
-@keyframes spokenTitleLife {{
-  0% {{ opacity:0; transform:translateY(16px); }}
-  12%,72% {{ opacity:1; transform:translateY(0); }}
-  100% {{ opacity:0; transform:translateY(-10px); }}
+  animation: none !important; opacity: 1 !important; transform: none !important;
 }}
 .slide-stage .content {{ display:flex !important; flex-direction:column !important;
   gap:20px !important; min-height:0 !important; height:auto !important;
@@ -895,7 +890,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
   background:transparent !important; box-shadow:none !important;
   font-size:clamp(34px,4vw,66px) !important; line-height:1.16 !important;
   text-shadow:0 3px 18px rgba(0,0,0,.82) !important;
-  animation:contentPopFade 4.6s ease both !important;
+  animation:none !important; opacity:1 !important; transform:none !important;
 }}
 .slide-stage .content {{
   position:relative !important; inset:auto !important; width:100% !important;
@@ -922,7 +917,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
 .slide-stage .reveal-node.is-active {{
   opacity:1 !important; visibility:visible !important; transform:translateY(0) !important;
   border:0 !important; background:transparent !important; box-shadow:none !important;
-  animation:contentPopFade 4.8s ease both !important; color:#fff !important;
+  animation:none !important; opacity:1 !important; transform:none !important; color:#fff !important;
 }}
 .slide-stage .reveal-node.is-active .step-text,
 .slide-stage .reveal-node.is-active li,
@@ -935,11 +930,6 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
 .slide-stage .versus-body li,
 .slide-stage .spotlight-card li {{
   color:#fff !important; text-shadow:0 3px 18px rgba(0,0,0,.9) !important;
-}}
-@keyframes contentPopFade {{
-  0% {{ opacity:0; transform:translateY(16px) scale(.985); }}
-  10%,78% {{ opacity:1; transform:translateY(0) scale(1); }}
-  100% {{ opacity:0; transform:translateY(-8px) scale(.995); }}
 }}
 /* 高可讀度資訊浮層：放大文字、增加色彩層次，但保留 B-roll 作為主畫面。 */
 .slide-stage .frame h1 {

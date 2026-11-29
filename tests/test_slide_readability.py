@@ -24,6 +24,13 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("rgba(76,18,36,.91)", source)
         self.assertIn("rgba(6,70,54,.90)", source)
 
+    def test_title_and_active_reveal_remain_visible_until_timeline_advances(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertNotIn("@keyframes spokenTitleLife", source)
+        self.assertNotIn("@keyframes contentPopFade", source)
+        self.assertNotIn("animation:contentPopFade 4.8s", source)
+        self.assertIn("animation:none !important; opacity:1 !important; transform:none !important;", source)
+
     def test_overflow_fallback_does_not_shrink_text_to_tiny_sizes(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
         self.assertIn("titleSize > 42", source)
