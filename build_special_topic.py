@@ -1431,7 +1431,13 @@ def run_coin_special():
             video_list.write(f"file 'topic_p{index}.mp4'\n")
         with open("topic_broll_manifest.json", "w", encoding="utf-8") as manifest_file:
             json.dump(
-                {"timeline": broll_manifest, "sources": broll_engine.get_episode_manifest(), "search_audit": broll_engine.get_episode_audit()},
+                {
+                    "timeline": broll_manifest,
+                    "sources": broll_engine.get_episode_manifest(),
+                    "search_audit": broll_engine.get_episode_audit(),
+                    "search_audit_method": "Pixabay title/tag keyword relevance v1",
+                    "visual_frame_analysis": False,
+                },
                 manifest_file, ensure_ascii=False, indent=2
             )
         video_list.write("file 'outro.mp4'\n")
