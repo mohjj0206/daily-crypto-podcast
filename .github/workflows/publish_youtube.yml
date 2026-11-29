@@ -34,7 +34,7 @@ jobs:
 
       - name: Install Python dependencies
         run: |
-          pip install google-api-python-client google-auth-oauthlib google-auth-httplib2
+          pip install -r requirements-youtube.txt
 
       - name: Download latest preview release assets
         env:
