@@ -1,7 +1,11 @@
 """Regression tests for the Mini Story integration helpers."""
 
+import os
+import tempfile
 import unittest
 from unittest.mock import patch
+
+from media.story_slides import _broll_background_html, _slide_html
 
 import build_minimal_story
 
@@ -29,6 +33,36 @@ class MiniStoryMarketDataTests(unittest.TestCase):
             ["BTCUSDT", "ETHUSDT"],
         )
 
+
+
+
+class MiniStorySlideHtmlTests(unittest.TestCase):
+    def test_slide_html_escapes_user_text_and_applies_timing(self):
+        document = _slide_html(
+            {
+                "big": "<測試標題>",
+                "lines": ["來源支持的重點"],
+                "metrics": [],
+                "chart": None,
+            },
+            [0.75],
+            None,
+            "第 1 頁",
+            slide_duration=5.0,
+        )
+        self.assertIn("&lt;測試標題&gt;", document)
+        self.assertIn("--slide-duration:5.000s", document)
+
+    def test_broll_background_is_embedded_as_data_uri(self):
+        with tempfile.NamedTemporaryFile(suffix=".mp4", delete=False) as handle:
+            handle.write(b"x" * 2048)
+            path = handle.name
+        try:
+            markup = _broll_background_html(path)
+            self.assertIn("data:video/mp4;base64,", markup)
+            self.assertIn('class="broll"', markup)
+        finally:
+            os.unlink(path)
 
 if __name__ == "__main__":
     unittest.main()
