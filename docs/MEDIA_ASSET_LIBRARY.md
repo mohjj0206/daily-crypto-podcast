@@ -38,6 +38,7 @@ GitHub Actions Cache 是有保留期限與容量管理的快取，不是永久�
 - Pixabay Content License 可免費使用並允許改作，但禁止把素材以近似原始形式單獨重新散布；因此素材只存於加密快取，並用於整合旁白、字幕、圖表、簡報等元素的完整影片作品。官方條款仍須以來源當下版本為準。
 - Pixabay 素材會保留作者、來源頁面及授權資料，即使平台不強制標示，也保留稽核線索。
 - CoinGecko 幣種圖示會記錄來源，但因圖示的第三方權利不等同於已確認的免費素材授權，標記為 `review_required`，不會被當成一般免費素材自動重複利用。
+- Gemini／Imagen 生成的專題圖也會記錄模型來源，但在未確認相應模型條款前標記為 `review_required`，不會混入免費素材自動輪替池。
 - 自製幣種代碼徽章標記為 `original`，可自動重複使用。
 - 來源或授權無法確認的素材不得標記成免費；未經審核不會自動進入可重用素材池。
 
@@ -47,7 +48,7 @@ GitHub Actions Cache 是有保留期限與容量管理的快取，不是永久�
 - `media_asset_library.register_asset_bytes()`：保存圖片 bytes 與授權紀錄。
 - `media_asset_library.find_assets()`：依關鍵字、類型、方向找出相關素材。
 - `media_asset_library.pick_assets()`：從相近候選中隨機輪替，並排除本集已用素材。
-- `media_asset_library.fetch_pixabay_image()`：本地優先，素材不足時再搜尋 Pixabay 圖片。
+- `media_asset_library.fetch_pixabay_image()`：本地優先，素材不足時再搜尋 Pixabay 圖片；目前提供通用 API，供後續簡報圖片版型呼叫。
 - `broll_engine.fetch_pixabay_broll_reel()`：主影片與 Shorts 的影片素材本地優先，缺少時才上網補足。
 
 ## 目前邊界
