@@ -35,6 +35,7 @@ from scripts.story_schema import (
 )
 
 from media.story_slides import _broll_background_html, _slide_html
+from media.crypto_visuals import build_coin_badges_html, coin_icon_credit
 from media.story_capture import render_slide_video
 
 from scripts.story_research import (
@@ -598,14 +599,15 @@ def _split_ass_subtitle(text, max_width, font_size=54):
     )
 
 
-def build_ass(events, out_path):
+def build_ass(events, out_path, **options):
     return _build_story_ass_impl(
         events,
         out_path,
-        main_width=MAIN_W,
-        main_height=MAIN_H,
+        main_width=options.pop('main_width', MAIN_W),
+        main_height=options.pop('main_height', MAIN_H),
         media_engine=media_engine,
         presentation=presentation,
+        **options,
     )
 
 
@@ -999,7 +1001,7 @@ def render_main_story(story):
         speaker_intervals, dialogue_end,
     )
     print(f"[Minimal] 主片完成：story_main.mp4（口播 {dialogue_end:.1f}s + 片尾）")
-    return {"dialogue_end": dialogue_end, "pages": page_data}
+    return {"dialogue_end": dialogue_end, "pages": page_data, "subtitle_events": subtitle_events}
 
 
 # ── 縮圖 ─────────────────────────────────────────────────
@@ -1037,8 +1039,10 @@ def create_thumbnail(story):
         y += 96
     image.save("story_thumb.jpg", "JPEG", quality=92)
 # ── Shorts 直式精華（9:16） ──────────────────────────────
-def _short_html(page, reveal_seconds, broll_path=None):
+def _short_html(page, reveal_seconds, broll_path=None, coin_context=''):
     big = html.escape(page["big"])
+    coin_context_text = " ".join([str(page.get("big") or ""), " ".join(page.get("lines") or [])])
+    coin_badges = build_coin_badges_html(coin_context_text, fallback_text=coin_context)
     line_markup = "".join(
         f'<div class="line">{html.escape(ln)}</div>' for ln in page["lines"]
     )
@@ -1062,7 +1066,7 @@ animation:none;}}
 .broll{{opacity:1;animation:none;transition:opacity .65s ease;}}
 .stage.has-broll .center{{animation:none !important;}}
 .big{{color:#fbbf24;font-size:88px;font-weight:900;line-height:1.12;margin-bottom:70px;
-text-shadow:0 6px 40px rgba(251,191,36,.45);animation:shortTitleLife 4s ease both;}}
+text-shadow:0 6px 40px rgba(251,191,36,.45);animation:none !important;opacity:1 !important;transform:none !important;}}
 @keyframes shortTitleLife{{0%{{opacity:0;transform:translateY(16px);}}12%,72%{{opacity:1;transform:translateY(0);}}100%{{opacity:0;transform:translateY(-10px);}}}}
 .lines{{display:flex;flex-direction:column;gap:46px;align-items:center;}}
 .line{{font-size:62px;font-weight:800;color:#5b6675;opacity:0;visibility:hidden;
@@ -1070,7 +1074,7 @@ transition:color .35s,opacity .35s,text-shadow .35s,transform .35s;}}
 .line.active{{color:#fff;opacity:1;visibility:visible;transform:scale(1.05);
 text-shadow:0 0 26px rgba(251,191,36,.75),0 0 54px rgba(251,191,36,.4);}}
 .line.done{{color:#3b4656;opacity:0;visibility:hidden;}}
-</style></head><body><div class="stage{' has-broll' if broll_path and os.path.exists(broll_path) else ''}" style="--broll-cycle:{min(18.0, max(8.0, float(reveal_seconds[-1] if reveal_seconds else 18.0))):.3f}s;">{broll_markup}<div class="center">
+</style></head><body><div class="stage{' has-broll' if broll_path and os.path.exists(broll_path) else ''}" style="--broll-cycle:{min(18.0, max(8.0, float(reveal_seconds[-1] if reveal_seconds else 18.0))):.3f}s;">{broll_markup}{coin_badges}<div class="center">
 <div class="big">{big}</div><div class="lines">{line_markup}</div></div></div>
 <script>(function(){{
 const nodes=[].slice.call(document.querySelectorAll(".line"));const times={reveal_json};
@@ -1128,7 +1132,7 @@ def render_short_story(story, main_result):
                     short_broll_path = None
                 if not short_broll_path:
                     print(f"[Minimal Shorts] 第 {i + 1} 段未取得新素材，改用原生動態背景。")
-                doc = _short_html(item["page"], item["reveal"], short_broll_path)
+                doc = _short_html(item["page"], item["reveal"], short_broll_path, coin_context=story.get("topic_title", ""))
                 out = f"story_short_p{i}.mp4"
                 rec_sec = clip_duration + 0.4
                 with tempfile.TemporaryDirectory() as rd:
