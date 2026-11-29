@@ -23,6 +23,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          fetch-depth: 0
 
       - name: Prepare persistent B-roll history
         run: |
@@ -36,7 +37,6 @@ jobs:
           key: broll-history-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             broll-history-v1-${{ runner.os }}-
-          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
