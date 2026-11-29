@@ -44,3 +44,4 @@ jobs:
             youtube_uploader.py \
             publish_preview_to_youtube.py \
             media/audio.py
+          python -c "from media.audio import _ambient_pad_samples, _chime_samples, ensure_broadcast_audio, mix_voice_with_bed; assert _ambient_pad_samples()[0] and _chime_samples()[0]"
