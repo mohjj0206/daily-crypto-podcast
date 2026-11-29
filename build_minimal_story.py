@@ -1361,8 +1361,10 @@ def main():
         source_assets = broll_engine.get_episode_manifest()
         story_manifest["source_assets"] = source_assets
         story_manifest["search_audit"] = broll_engine.get_episode_audit()
-        story_manifest["search_audit_method"] = "Pixabay title/tag keyword relevance v1"
-        story_manifest["visual_frame_analysis"] = False
+        story_manifest["metadata_relevance_method"] = "Pixabay title/tag keyword relevance v1"
+        story_manifest["visual_frame_analysis"] = True
+        story_manifest["visual_score_method"] = "OpenCLIP ViT-B-32 laion2b_s34b_b79k; 3 sampled frames"
+        story_manifest["visual_acceptance_threshold"] = 0.22
         story_manifest["unique_assets"] = len({
             (item.get("provider"), item.get("asset_id")) for item in source_assets
         })
