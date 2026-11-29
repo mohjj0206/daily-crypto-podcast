@@ -59,8 +59,9 @@ def _custom_rss_items(source, tw_tz, now_utc):
         raise ValueError(f"RSS feed returned no entries{detail}")
     if feed.bozo:
         print(f"custom RSS feed warning for {source.get('id')}: {feed.bozo_exception}")
-    cutoff = now_utc - timedelta(hours=48)
+    cutoff = now_utc - timedelta(days=7)
     found = []
+    eligible_count = 0
     for entry in feed.entries:
         published_at = published_datetime(entry, tw_tz)
         if published_at is None:
@@ -89,12 +90,21 @@ def _custom_rss_items(source, tw_tz, now_utc):
         excerpt = summary[:2500].strip()
         if len(title) < 4 and len(excerpt) < 40:
             continue
+        eligible_count += 1
         found.append({
             "title": title[:120],
             "excerpt": excerpt or title,
+            "source_name": str(source.get("name") or source.get("id") or ""),
+            "source_url": url,
+            "article_url": str(entry.get("link") or ""),
+            "published_at": published_at.isoformat(),
         })
         if len(found) >= 3:
             break
+    print(
+        f"[RSS Research] {source.get('id')}: feed_entries={len(feed.entries)}, "
+        f"fresh_research_items={eligible_count}, selected={len(found)}, window=7d"
+    )
     return found
 
 
@@ -129,6 +139,8 @@ def fetch_custom_sources(tw_tz=None):
             elif kind == "webpage":
                 page = _custom_webpage(source)
                 if page:
+                    page["source_name"] = str(source.get("name") or source_id)
+                    page["source_url"] = str(source.get("url") or "")
                     references.append(page)
             else:
                 print(f"custom source {source_id} 類型不支援，已跳過。")
@@ -137,9 +149,10 @@ def fetch_custom_sources(tw_tz=None):
         except Exception as error:
             print(f"custom source {source_id} 已跳過：{error}")
     enabled_count = len(_load_enabled_custom_sources())
+    rss_reference_count = sum(1 for item in references if item.get("source_url"))
     print(
-        f"custom research sources：{len(references)} 則背景參考；"
-        f"啟用研究來源 {enabled_count} 個。"
+        f"[RSS Research] total={len(references)} references "
+        f"from {rss_reference_count} source items; enabled research sources={enabled_count}."
     )
     return references[:12]
 
