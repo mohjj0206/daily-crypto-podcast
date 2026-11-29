@@ -24,7 +24,7 @@ GENERIC = {
     "a", "an", "the", "and", "for", "with", "from", "into", "over", "under",
     "video", "image", "footage", "background", "stock", "free", "clip",
     "crypto", "cryptocurrency", "finance", "financial", "business", "technology",
-    "digital", "market", "trading", "exchange", "coin", "blockchain",
+    "digital",
 }
 
 
