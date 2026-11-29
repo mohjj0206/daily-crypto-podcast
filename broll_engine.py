@@ -664,6 +664,8 @@ def fetch_pixabay_broll_reel(
                 True,
                 visual,
             ))
+            if len(selected) >= required:
+                break
     if selected:
         print(f"[Asset Library] 已從本地素材庫先取得 {len(selected)}/{required} 段。")
 
