@@ -108,6 +108,7 @@
 | `tests/test_youtube_metadata.py` | YouTube metadata 與章節。 |
 | `tests/test_youtube_uploader.py` | YouTube 上傳前驗證 helper：影片 ID、標題、標籤、說明欄與授權錯誤判斷。 |
 | `tests/test_presentation_formatting.py` | 共用金融數據格式、幣種報價精度與舊介面相容測試。 |
+| `tests/test_slide_readability.py` | 動態投影片字體大小、對比度、彩色資訊卡與溢位縮字下限測試。 |
 
 ## GitHub Actions 與依賴
 
