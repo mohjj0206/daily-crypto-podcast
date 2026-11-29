@@ -38,14 +38,14 @@
 | `build_minimal_story.py` | KEEP/REFACTOR | Mini Story 入口；2,160 行，優先拆分內容、音訊、字幕、渲染與發布。 |
 | `build_special_topic.py` | KEEP/REFACTOR | 目前預設常青教學，另保留 MODE=coin_special 舊路徑；拆成兩個獨立 pipeline。 |
 | `market_data.py` | KEEP/REFACTOR | 2,273 行；拆分新聞、行情、技術指標、鏈上、衍生品、MVRV、DCA。 |
-| `media_engine.py` | KEEP/REFACTOR | 3,764 行；音訊與時間軸已抽至 `media/audio.py`、`media/timeline.py`，其餘仍需拆分主片、Shorts、頭像、教學渲染。 |
+| `media_engine.py` | KEEP/REFACTOR | 3,569 行；音訊、時間軸、字幕已抽至 `media/audio.py`、`media/timeline.py`、`media/subtitles.py`，其餘仍需拆分主片、Shorts、頭像、教學渲染。 |
 | `script_writer.py` | KEEP/REFACTOR | 1,731 行；拆分每日稿、教學稿、Metadata、驗證與文字處理。 |
 | `presentation.py` | KEEP/REFACTOR | 共用版型、文字格式、旁白對應與 B-roll 查詢；先保留穩定介面。 |
 | `broll_engine.py` | KEEP | Pixabay 查詢、語意篩選、下載、快取與素材清單。 |
 | `chart_maker.py` | KEEP | 技術圖、DCA 圖與教學圖。 |
 | `daily_learner.py` | KEEP | 標題去重、學習資料、內容品質稽核與每日歷史紀錄。 |
 | `youtube_uploader.py` | KEEP | YouTube API、Metadata、上傳與播放清單。 |
-| `publish_preview_to_youtube.py` | KEEP | 獨立的預覽成片上傳入口；目前 validate.yml 未將它納入 py_compile 清單。 |
+| `publish_preview_to_youtube.py` | KEEP | 獨立的預覽成片上傳入口；已納入 validate.yml 的 py_compile 清單。 |
 
 ## 測試
 
@@ -79,6 +79,8 @@
 | `media/__init__.py` | KEEP | 共用媒體處理 package 標記。 |
 | `media/audio.py` | KEEP | 從 media_engine 抽出的背景音生成、轉場音效生成與旁白混音；保持標準庫依賴。 |
 | `media/timeline.py` | KEEP | 對話解析、投影片錨點、頁面時長與 reveal 時間計算；以 callback 保留文字正規化彈性。 |
+| `media/subtitles.py` | KEEP | ASS 時間格式、字幕視覺字寬、Shorts 斷句、換行、數字重點標示與 reveal timestamp。 |
+| `media/subtitles.py` | KEEP | ASS 時間格式、字幕視覺字寬、Shorts 斷句、換行、數字重點標示與 reveal timestamp。 |
 | `media/subtitles.py` | KEEP | ASS 時間格式、Shorts 字寬／斷句、換行、數字標記與 reveal 時間分配。 |
 
 ## assets/
