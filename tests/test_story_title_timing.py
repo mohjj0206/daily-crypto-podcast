@@ -19,6 +19,8 @@ class MiniStoryTitleTimingTests(unittest.TestCase):
         self.assertNotIn("@keyframes storyBrollInterlude", rendered)
         self.assertNotIn("@keyframes storySlideInterlude", rendered)
         self.assertNotIn("stage.has-broll .content", rendered)
+        self.assertNotIn("--broll-cycle", rendered)
+        self.assertNotIn("has-broll", rendered)
 
     def test_title_remains_visible_for_full_page_context(self):
         rendered = _slide_html(
