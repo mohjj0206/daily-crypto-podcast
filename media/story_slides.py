@@ -6,6 +6,7 @@ import json
 import os
 
 import media_engine
+from media.crypto_visuals import build_coin_badges_html
 
 
 MAIN_W = media_engine.MAIN_VIDEO_WIDTH
@@ -27,8 +28,10 @@ def _broll_background_html(broll_path):
     )
 
 
-def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12.0):
+def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12.0, coin_context=''):
     big = html.escape(slide["big"])
+    coin_context_text = " ".join([str(slide.get("big") or ""), " ".join(slide.get("lines") or [])])
+    coin_badges = build_coin_badges_html(coin_context_text, fallback_text=coin_context)
     lines = slide.get("lines") or []
     metrics = slide.get("metrics") or []
     chart = slide.get("chart")
