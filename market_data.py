@@ -17,6 +17,8 @@ import presentation
 
 
 # News collection and filtering are implemented in the data package.
+from data.custom_sources import fetch_custom_sources
+
 from data.dca import (
     dca_usd_view,
     latest_close_on_or_before,
@@ -207,119 +209,9 @@ def fetch_dca_data(current_btc_usd, now_tw):
     }
 
 
-CUSTOM_SOURCES_PATH = os.path.join("knowledge_base", "custom_sources.json")
 
 
-def _html_to_text(raw):
-    text = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", raw or "")
-    text = re.sub(r"(?is)<[^>]+>", " ", text)
-    text = html.unescape(text)
-    return re.sub(r"\s+", " ", text).strip()
 
-
-def _load_enabled_custom_sources():
-    try:
-        with open(CUSTOM_SOURCES_PATH, encoding="utf-8") as handle:
-            payload = json.load(handle)
-    except (OSError, ValueError, json.JSONDecodeError) as error:
-        print(f"custom_sources.json 未讀入，外部參考留空：{error}")
-        return []
-    items = payload if isinstance(payload, list) else []
-    if isinstance(payload, dict):
-        items = payload.get("sources") or []
-    enabled = []
-    for item in items:
-        if not isinstance(item, dict) or item.get("enabled") is not True:
-            continue
-        if not str(item.get("url") or "").strip():
-            continue
-        enabled.append(item)
-    enabled.sort(key=lambda item: int(item.get("priority") or 100))
-    return enabled
-
-
-def _custom_rss_items(source, tw_tz, now_utc):
-    url = str(source["url"])
-    feed = feedparser.parse(fetch_bytes(url, timeout=20, cache_bust_param=None))
-    cutoff = now_utc - timedelta(hours=48)
-    found = []
-    for entry in feed.entries:
-        published_at = published_datetime(entry, tw_tz)
-        if published_at is None:
-            continue
-        published_utc = published_at.astimezone(timezone.utc)
-        if published_utc > now_utc or published_utc < cutoff:
-            continue
-        if is_pure_ai_news(entry) or not is_core_crypto_news(entry):
-            continue
-        title = _html_to_text(str(entry.get("title") or ""))
-        summary = _html_to_text(
-            str(entry.get("summary") or entry.get("description") or "")
-        )
-        name = str(source.get("name") or "")
-        if name:
-            title = re.sub(re.escape(name), "", title, flags=re.I).strip()
-            summary = re.sub(re.escape(name), "", summary, flags=re.I).strip()
-        excerpt = summary[:2500].strip()
-        if len(title) < 4 and len(excerpt) < 40:
-            continue
-        found.append({
-            "title": title[:120],
-            "excerpt": excerpt or title,
-        })
-        if len(found) >= 3:
-            break
-    return found
-
-
-def _custom_webpage(source):
-    raw = fetch_bytes(str(source["url"]), timeout=20, cache_bust_param=None)
-    text = _html_to_text(raw.decode("utf-8", errors="ignore"))
-    name = str(source.get("name") or "")
-    if name:
-        text = re.sub(re.escape(name), "", text, flags=re.I).strip()
-    excerpt = text[:2500].strip()
-    if len(excerpt) < 80:
-        return None
-    if len(excerpt) > 2500:
-        excerpt = excerpt[:2500]
-    title = str(source.get("note") or "研究頁正文").strip()
-    title = re.sub(re.escape(name), "", title, flags=re.I).strip() if name else title
-    return {"title": title[:80] or "研究頁正文", "excerpt": excerpt}
-
-
-def fetch_custom_sources(tw_tz=None):
-    """讀取 enabled 的自訂 RSS 與網頁，整理成不含站名的背景參考。失敗的來源直接跳過。"""
-    if tw_tz is None:
-        tw_tz = ZoneInfo("Asia/Taipei")
-    now_utc = datetime.now(timezone.utc)
-    references = []
-    for source in _load_enabled_custom_sources():
-        kind = str(source.get("type") or "").strip().lower()
-        source_id = source.get("id") or source.get("url")
-        try:
-            if kind == "rss":
-                references.extend(_custom_rss_items(source, tw_tz, now_utc))
-            elif kind == "webpage":
-                page = _custom_webpage(source)
-                if page:
-                    references.append(page)
-            else:
-                print(f"custom source {source_id} 類型不支援，已跳過。")
-        except urllib.error.HTTPError as error:
-            if error.code in (403, 429):
-                continue
-            print(f"custom source {source_id} 已跳過：{error}")
-        except Exception as error:
-            message = str(error)
-            if "HTTP Error 403" in message or "HTTP Error 429" in message:
-                continue
-            print(f"custom source {source_id} 已跳過：{error}")
-    print(f"custom sources：啟用來源整理出 {len(references)} 則背景參考。")
-    return references[:8]
-
-
-# ── 主流程：彙總所有市場數據 ──────────────────────────────────────────
 
 def fetch_all_market_data(now_tw, is_test):
     tw_tz = now_tw.tzinfo
