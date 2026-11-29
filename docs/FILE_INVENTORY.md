@@ -16,7 +16,7 @@
 
 | 路徑 | 分類 | 用途與判斷 |
 |---|---|---|
-| `README.md` | REFACTOR | 專案說明；目前與常青教學 Workflow 的實際輸入及排程有不一致，需更新。 |
+| `README.md` | KEEP | 已更新目前入口、模組職責、依賴安裝與安全驗證方式。 |
 | `.gitignore` | KEEP/REFACTOR | 忽略快取、影片產物及暫存資料；後續檢查是否漏列新產物。 |
 | `CHATGPT.TXT` | KEEP-RESEARCH | Mini Story 深度研究輸入；禁止自動清空、重置或覆寫。 |
 | `CHATGPT_BTC_01` | KEEP-RESEARCH | 未找到程式直接讀取；保留為人工研究素材。 |
@@ -35,11 +35,11 @@
 | 路徑 | 分類 | 用途與後續方向 |
 |---|---|---|
 | `build_and_upload.py` | KEEP/REFACTOR | 每日晨報入口；保留相容入口，未來只負責 pipeline orchestration。 |
-| `build_minimal_story.py` | KEEP/REFACTOR | Mini Story 入口；目前約 1,760 行；旁白揭示時間已委派至 `media/timeline.py`，仍需拆分內容、字幕與渲染協調。 |
-| `build_special_topic.py` | KEEP/REFACTOR | 約 1,676 行；目前預設常青教學，另保留 MODE=coin_special 舊路徑；純資料選題與指標函式已抽至 `data/special_topic.py`。 |
-| `market_data.py` | KEEP/REFACTOR | 2,273 行；拆分新聞、行情、技術指標、鏈上、衍生品、MVRV、DCA。 |
-| `media_engine.py` | KEEP/REFACTOR | 363 行；19 個專責媒體模組已抽至 `media/`，本檔保留相容入口與教學流程協調。 |
-| `script_writer.py` | KEEP/REFACTOR | 1,731 行；拆分每日稿、教學稿、Metadata、驗證與文字處理。 |
+| `build_minimal_story.py` | KEEP/REFACTOR | 約 1,760 行；研究稿解析與故事輸出結構已拆至 `scripts/`，揭示時間由 `media/timeline.py` 管理，仍可再拆渲染協調。 |
+| `build_special_topic.py` | KEEP/REFACTOR | 約 1,676 行；保留常青教學與舊單幣入口，純資料選題／指標已抽至 `data/special_topic.py`。 |
+| `market_data.py` | KEEP/REFACTOR | 約 319 行；保留既有相容入口，資料取得已拆至 `data/`。 |
+| `media_engine.py` | KEEP/REFACTOR | 約 363 行；19 個專責媒體模組已抽至 `media/`，本檔保留相容入口與教學流程協調。 |
+| `script_writer.py` | KEEP/REFACTOR | 約 640 行；每日稿流程保留在此，AI provider、編輯企劃、brief、教學稿與 YouTube metadata 已拆至 `scripts/`。 |
 | `presentation.py` | KEEP/REFACTOR | 共用版型、文字格式、旁白對應與 B-roll 查詢；先保留穩定介面。 |
 | `broll_engine.py` | KEEP | Pixabay 查詢、語意篩選、下載、快取與素材清單。 |
 | `chart_maker.py` | KEEP | 技術圖、DCA 圖與教學圖。 |
@@ -69,8 +69,8 @@
 |---|---|---|
 | `.cursor/prompt.txt` | REMOVED | 2026-11-26 的一次性舊任務提示，含危險的清除與切分支指令；已無任何規則引用，移除。 |
 | `.cursor/output.txt` | REMOVED | 2026-11-26 的舊任務執行日誌，不是 runtime 必需且規則已不再使用；內容仍可由 Git 歷史回溯。 |
-| `.cursor/rules/workflow.mdc` | REFACTOR | IDE 工作規則含自動 push、checkout 與 clean 等高風險指令；應改為分支、審核與明確授權規範。 |
-| `.gemini/styleguide.md` | REFACTOR | 規則要求每次直接 push，與本專案應先驗證、避免觸發上傳的流程不一致。 |
+| `.cursor/rules/workflow.mdc` | KEEP | 已改為工作分支、測試先行、保護研究稿及禁止未授權製片／上傳。 |
+| `.gemini/styleguide.md` | KEEP | 已改為安全分支作業、保護使用者資料與驗證規範。 |
 
 ## media/（新增共用媒體模組）
 
@@ -249,3 +249,26 @@
 | `scripts/story_schema.py` | SOURCE | Mini Story 文字清理、KPI／圖表／逐頁內容正規化與 fallback。 |
 
 | `tests/test_story_schema.py` | TEST | Mini Story 內容清理、圖表、KPI 與保底結構離線測試。 |
+
+
+## 最新新增模組與測試（2026-11-29）
+
+| 路徑 | 分類 | 用途 |
+|---|---|---|
+| `data/prices.py` | SOURCE | 行情報價、歷史日線、恐慌貪婪指數與價格驗證。 |
+| `data/special_topic.py` | SOURCE | 單幣專題幣種比對、新聞去重與純技術指標。 |
+| `scripts/ai_provider.py` | SOURCE | Gemini／OpenRouter API 呼叫與模型備援。 |
+| `scripts/tutorial.py` | SOURCE | 常青教學稿正規化、對話解析、圖卡 fallback 與快取。 |
+| `scripts/editorial.py` | SOURCE | 節目切入角度、形式輪替、標題備援、開場鉤子與 DCA 旁白指引。 |
+| `scripts/brief.py` | SOURCE | 編輯簡報 JSON 解析、新聞來源錨定、動態週條件與投影片錨點驗證。 |
+| `scripts/story_research.py` | SOURCE | Mini Story 研究稿章節辨識、實質口播覆蓋、篇幅與 JSON 解析。 |
+| `scripts/story_schema.py` | SOURCE | Mini Story 文字清理、投影片欄位、KPI、圖表與輸出結構正規化。 |
+| `scripts/youtube_metadata.py` | SOURCE | YouTube 標題、說明欄看點與章節時間軸。 |
+| `tests/test_ai_provider.py` | TEST | AI provider 模型清單與環境旗標離線測試。 |
+| `tests/test_brief_helpers.py` | TEST | 編輯簡報解析、新聞錨定與 slide anchor 測試。 |
+| `tests/test_editorial_helpers.py` | TEST | 節目切入角度與編輯企劃純函式測試。 |
+| `tests/test_minimal_story_helpers.py` | TEST | Mini Story 純函式與流程 helper 測試。 |
+| `tests/test_story_research.py` | TEST | 研究稿章節、內容覆蓋、篇幅與 JSON parser 測試。 |
+| `tests/test_tutorial_helpers.py` | TEST | 教學稿正規化、快取與圖卡 fallback 測試。 |
+| `tests/test_youtube_metadata.py` | TEST | YouTube metadata 純函式離線測試。 |
+
