@@ -3,7 +3,6 @@ import re
 import json
 from datetime import datetime
 from zoneinfo import ZoneInfo
-from opencc import OpenCC
 
 from presentation import (
     EXCLUDED_PLATFORMS,
