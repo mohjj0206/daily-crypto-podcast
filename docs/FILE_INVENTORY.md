@@ -38,7 +38,7 @@
 | `build_minimal_story.py` | KEEP/REFACTOR | Mini Story 入口；2,160 行，優先拆分內容、音訊、字幕、渲染與發布。 |
 | `build_special_topic.py` | KEEP/REFACTOR | 目前預設常青教學，另保留 MODE=coin_special 舊路徑；拆成兩個獨立 pipeline。 |
 | `market_data.py` | KEEP/REFACTOR | 2,273 行；拆分新聞、行情、技術指標、鏈上、衍生品、MVRV、DCA。 |
-| `media_engine.py` | KEEP/REFACTOR | 4,007 行；最高優先拆分音訊、時間軸、主片、Shorts、頭像、教學渲染。 |
+| `media_engine.py` | KEEP/REFACTOR | 3,905 行；音訊生成／混音已抽到 `media/audio.py`，其餘仍需拆分時間軸、主片、Shorts、頭像、教學渲染。 |
 | `script_writer.py` | KEEP/REFACTOR | 1,731 行；拆分每日稿、教學稿、Metadata、驗證與文字處理。 |
 | `presentation.py` | KEEP/REFACTOR | 共用版型、文字格式、旁白對應與 B-roll 查詢；先保留穩定介面。 |
 | `broll_engine.py` | KEEP | Pixabay 查詢、語意篩選、下載、快取與素材清單。 |
@@ -65,6 +65,13 @@
 | `.cursor/output.txt` | ARCHIVE | 舊任務執行紀錄，不是程式 runtime 必需；保留歷史，後續可移到 docs/archive。 |
 | `.cursor/rules/workflow.mdc` | REFACTOR | IDE 工作規則含自動 push、checkout 與 clean 等高風險指令；應改為分支、審核與明確授權規範。 |
 | `.gemini/styleguide.md` | REFACTOR | 規則要求每次直接 push，與本專案應先驗證、避免觸發上傳的流程不一致。 |
+
+## media/（新增共用媒體模組）
+
+| 路徑 | 分類 | 用途與判斷 |
+|---|---|---|
+| `media/__init__.py` | KEEP | 共用媒體處理 package 標記。 |
+| `media/audio.py` | KEEP | 從 media_engine 抽出的背景音生成、轉場音效生成與旁白混音；保持標準庫依賴。 |
 
 ## assets/
 
@@ -143,6 +150,10 @@
 - `mvrv_zscore_cache.json`：MVRV 快取。
 
 ## 本次處理結果
+
+另已將原 `media_engine.py` 的音訊素材生成與混音功能抽至 `media/audio.py`，並由原模組重新匯入以維持舊呼叫介面；完整內容與測試結果記錄於 `PROJECT_AUDIT.md`。
+
+
 
 已移除：
 - `moneyPrinterTurbo`（只有一個換行字元，無引用）。
