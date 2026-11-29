@@ -5,7 +5,7 @@
 盤點分支基準：main @ 85843142d85688117406f06ab9df025651bba6aa
 本文件目的：記錄可追溯的檔案用途、依賴關係、風險與分階段重整方案。
 
-> 本次只進行低風險、可由 Git 歷史還原的整理。沒有移動或改寫製片入口、研究原稿、素材、資料庫、GitHub Actions 工作流程；也沒有執行任何製片、YouTube 上傳或工作流程。
+> 本次只進行低風險、可由 Git 歷史還原的整理。沒有改寫製片入口、研究原稿、素材或狀態資料；有調整 `validate.yml` 與 `special_topic.yml`。只執行 Python 驗證工作流程，沒有執行製片、排程或 YouTube 上傳。
 
 ## 1. 專案概況
 
@@ -139,20 +139,21 @@
 - 已補上 Python 語法檢查、音訊 smoke test 與 media 模組 unittest。
 - 待補：全專案動態檔案路徑盤點、各 Workflow 的環境變數／產物／回寫路徑矩陣。
 
-### Phase 2 — 安全清理與目錄整理
+### Phase 2 — 安全清理與目錄整理（安全清理已完成第一批，目錄搬移待執行）
+- 已移除一個空殼檔案與兩份完全重複備份；其他待確認素材均保留。
 - 只移除已證實空殼或完全重複的檔案。
 - 備份與研究稿以 archive/research 分類；搬移前先修改所有讀取路徑並測試。
 - 暫時不搬動影片素材與狀態 JSON，避免 CI 相對路徑失效。
 
-### Phase 3 — 共用模組拆分
-- 先拆 media_engine，再拆 market_data、script_writer。
+### Phase 3 — 共用模組拆分（media_engine 第一批已完成）
+- 已從 media_engine 拆出 audio、timeline、subtitles；接續拆 renderer，再拆 market_data、script_writer。
 - 以相容入口維持現有 Workflow 指令。
 - 每一批拆分獨立 commit，並跑語法與功能測試。
 
 ### Phase 4 — Pipeline 與設定統一
 - 拆分 Mini Story 與 Evergreen pipeline。
 - 建立 requirements.txt，Workflow 改為統一安裝。
-- 修正 special_topic.yml 的危險清理指令。
+- 已修正 `special_topic.yml` 的廣泛清理指令；README 與依賴清單仍待後續整理。
 - 更新 README 與驗證工作流程。
 
 ### Phase 5 — 完整驗收
