@@ -119,7 +119,8 @@ def assign_broll_query(slide):
         (("巨鯨", "鯨魚", "鏈上", "錢包", "地址", "轉帳", "轉賬"), "blockchain data, digital network, data visualization"),
         (("川普", "特朗普", "白宮", "制裁", "戰爭", "地緣政治", "選舉"), "world news, government building, global economy"),
         (("破產", "倒閉", "清算", "債務", "裁員"), "financial district, office building, business news"),
-        (("恐慌", "貪婪", "追高", "拋售", "情緒", "散戶"), "stock market trader, trading floor, market volatility"),
+        (("熊市", "空頭", "空方", "下跌趨勢", "熊市反彈", "bear market", "downtrend", "bearish"), "bear market, declining bitcoin chart, market selloff"),
+        (("恐慌", "貪婪", "追高", "拋售", "情緒", "散戶"), "market panic, crypto selloff, fearful trader"),
         (("宏觀", "經濟", "資金", "流動性", "美元", "債券"), "global finance, stock exchange, financial district"),
     ]
     selected = []
@@ -131,25 +132,8 @@ def assign_broll_query(slide):
             if len(selected) >= 3:
                 break
 
-    if len(selected) < 3:
-        if layout == "versus_clash" or slide.get("role") == "story":
-            fallback = BROLL_KEYWORD_POOL["debate"]
-        elif any(kw in source for kw in ("心理", "恐慌", "貪婪", "追高", "觀望", "行為")):
-            fallback = BROLL_KEYWORD_POOL["psychology"]
-        elif any(kw in source for kw in ("宏觀", "經濟", "利率", "通膨", "資金")):
-            fallback = BROLL_KEYWORD_POOL["macro"]
-        elif any(kw in source for kw in ("歷史", "鏡像", "結構", "週線")):
-            fallback = BROLL_KEYWORD_POOL["history"]
-        elif any(kw in source for kw in ("新聞", "事件", "消息", "調查")):
-            fallback = BROLL_KEYWORD_POOL["news"]
-        else:
-            fallback = BROLL_KEYWORD_POOL["story"]
-        for part in fallback:
-            if part not in selected:
-                selected.append(part)
-            if len(selected) >= 3:
-                break
-
+    # 不再以通用金融／科技關鍵字補滿三組；沒有語意依據就回傳空值，
+    # 由製片流程使用原生動態背景，避免把海洋、天空等不相關畫面放進影片。
     return ", ".join(selected[:3])
 
 # 每種節目敘事形式對應不同的整集視覺主題；不只換投影片內容，也換主畫面構圖。
