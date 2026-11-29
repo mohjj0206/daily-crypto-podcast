@@ -7,6 +7,53 @@ import unittest
 import broll_engine
 
 
+class BrollQueryFallbackTests(unittest.TestCase):
+    def test_searches_later_specific_queries_when_early_queries_are_empty(self):
+        from unittest.mock import patch
+
+        calls = []
+
+        def fake_query(query, orientation):
+            calls.append(query)
+            if query == "server room":
+                return [{
+                    "id": 987654,
+                    "tags": "server room",
+                    "duration": 12,
+                    "videos": {"large": {"url": "https://example.test/clip.mp4"}},
+                    "pageURL": "https://pixabay.com/videos/example/",
+                    "user": "creator",
+                }]
+            return []
+
+        def fake_download(url, path):
+            with open(path, "wb") as handle:
+                handle.write(b"video")
+            return True
+
+        def fake_ffmpeg(command, **kwargs):
+            with open(command[-1], "wb") as handle:
+                handle.write(b"rendered")
+            return None
+
+        broll_engine.reset_episode_rotation()
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(broll_engine, "_api_key", return_value="test-key"), \
+                 patch.object(broll_engine, "_query_pixabay", side_effect=fake_query), \
+                 patch.object(broll_engine, "_download", side_effect=fake_download), \
+                 patch.object(broll_engine.subprocess, "run", side_effect=fake_ffmpeg):
+                result = broll_engine.fetch_pixabay_broll_reel(
+                    "bitcoin blockchain, digital ledger, server room, global finance",
+                    4,
+                    cache_dir=directory,
+                    max_clips=1,
+                )
+
+            self.assertIsNotNone(result)
+            self.assertTrue(os.path.isfile(result))
+            self.assertEqual(calls, ["bitcoin blockchain", "digital ledger", "server room"])
+
+
 class BrollConcatListTests(unittest.TestCase):
     def test_concat_list_uses_real_newlines_between_entries(self):
         with tempfile.TemporaryDirectory() as directory:
