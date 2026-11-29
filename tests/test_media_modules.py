@@ -33,6 +33,7 @@ from media.ffmpeg_utils import escape_filter_path, ensure_nonempty_file
 from media.timeline import (
     calculate_slide_durations,
     compute_slide_reveal_timestamps,
+    distribute_reveal_timestamps,
     extract_dialogues_and_slide_anchors,
 )
 
@@ -169,6 +170,17 @@ class TimelineModuleTests(unittest.TestCase):
         )
         self.assertEqual(reveals[1], [0.0])
         self.assertEqual(reveals[2], [0.0])
+
+    def test_distribute_reveal_uses_spoken_text_and_tts_duration(self):
+        timestamps = distribute_reveal_timestamps(
+            2, 10.0, [("aaaa", 4.0), ("bbbb", 6.0)]
+        )
+        self.assertEqual(timestamps, [2.0, 7.0])
+
+    def test_distribute_reveal_has_even_fallback_without_segments(self):
+        self.assertEqual(distribute_reveal_timestamps(3, 9.0), [3.0, 6.0, 9.0])
+        self.assertEqual(distribute_reveal_timestamps(0, 9.0), [])
+        self.assertEqual(distribute_reveal_timestamps(3, 0.0), [])
 
     def test_ffmpeg_path_is_escaped(self):
         escaped = escape_filter_path("folder/a:b'c.mp4")
