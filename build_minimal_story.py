@@ -9,7 +9,6 @@
 輸出：story_main.mp4、story_short.mp4、story_thumb.jpg、story_metadata.txt。
 """
 
-import base64
 import html
 import json
 import os
