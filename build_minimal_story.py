@@ -57,6 +57,7 @@ from media.ffmpeg_utils import (
     concat_media as _concat_media,
     escape_filter_path as _escape_filter_path,
     ensure_nonempty_file as _ensure_nonempty_file_impl,
+    verify_media_output,
 )
 from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
@@ -1197,7 +1198,13 @@ def render_short_story(story, main_result):
          "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
          "story_short.mp4"], check=True,
     )
-    print("[Minimal] Shorts 完成：story_short.mp4")
+    verified_short_duration = verify_media_output(
+        "story_short.mp4", expected_duration=short_total, tolerance=1.25
+    )
+    print(
+        f"[Minimal] Shorts 完成並通過影音驗收：{verified_short_duration:.2f}s "
+        f"（旁白 {short_total:.2f}s）"
+    )
 # ── Metadata ─────────────────────────────────────────────
 def _broll_attribution_text():
     """依本次實際使用素材產生可放入 YouTube 說明欄的來源與授權標註。"""

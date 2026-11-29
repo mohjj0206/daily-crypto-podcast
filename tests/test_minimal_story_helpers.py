@@ -103,6 +103,14 @@ class MiniStoryConfigurationTests(unittest.TestCase):
         source = inspect.getsource(build_minimal_story)
         self.assertIn("max_clips=12", source)
 
+    def test_mini_story_shorts_validate_audio_video_and_narration_duration(self):
+        import inspect
+
+        source = inspect.getsource(build_minimal_story.render_short_story)
+        self.assertIn("verify_media_output", source)
+        self.assertIn('expected_duration=short_total', source)
+        self.assertIn('tolerance=1.25', source)
+
     def test_story_configuration_is_present(self):
         self.assertEqual(
             (build_minimal_story.TARGET_MIN_CHARS, build_minimal_story.TARGET_MAX_CHARS),
