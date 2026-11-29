@@ -8,12 +8,32 @@ def generate_topic_icon(topic_summary, coin_code, script_writer, get_system_font
     import os
     import urllib.request
     from PIL import Image, ImageDraw, ImageFont
+    import media_asset_library
     icon_path = "topic_icon.png"
     coin_ids = {
         "BTC": "bitcoin", "ETH": "ethereum", "SOL": "solana",
         "XRP": "ripple", "ADA": "cardano", "ZEC": "zcash",
     }
     coin_code = str(coin_code or "BTC").upper()
+
+    def record_icon(provider, license_status, license_name, auto_reuse, source_url=""):
+        media_asset_library.register_asset_file(
+            icon_path,
+            media_type="image",
+            provider=provider,
+            title=f"{coin_code} topic illustration",
+            creator="Daily Crypto Podcast" if provider == "Original generated emblem" else provider,
+            source_url=source_url,
+            search_query=f"{coin_code} {topic_summary}",
+            tags=f"{coin_code} {coin_ids.get(coin_code, 'bitcoin')} cryptocurrency topic illustration",
+            orientation="square",
+            license_name=license_name,
+            license_url="https://www.coingecko.com/en/terms" if provider == "CoinGecko" else "",
+            license_status=license_status,
+            attribution_required=None if provider == "Original generated emblem" else True,
+            auto_reuse=auto_reuse,
+        )
+
     image_prompt = (
         f"Create a polished, cinematic 3D finance illustration inspired by {coin_code} "
         f"and this daily market topic: {topic_summary}. No letters, no words, no logos, "
@@ -49,6 +69,7 @@ def generate_topic_icon(topic_summary, coin_code, script_writer, get_system_font
         with Image.open(io.BytesIO(image_bytes)) as generated:
             generated.convert("RGB").resize((512, 512), Image.LANCZOS).save(icon_path)
         print("Generated daily topic icon with Gemini image generation.")
+        record_icon("Gemini image generation", "review_required", "Generated image; verify applicable model terms", False)
         return icon_path
     except Exception as e:
         print(f"Topic image generation failed; trying the official coin icon: {e}")
@@ -71,6 +92,10 @@ def generate_topic_icon(topic_summary, coin_code, script_writer, get_system_font
                     (512, 512), Image.LANCZOS
                 ).save(icon_path)
         print(f"Using the official CoinGecko {coin_code} icon.")
+        record_icon(
+            "CoinGecko", "review_required", "Third-party logo; review applicable rights",
+            False, f"https://www.coingecko.com/en/coins/{coin_ids.get(coin_code, 'bitcoin')}",
+        )
         return icon_path
     except Exception as e:
         print(f"CoinGecko icon unavailable; drawing a local coin emblem: {e}")
@@ -97,4 +122,5 @@ def generate_topic_icon(topic_summary, coin_code, script_writer, get_system_font
     )
     emblem.save(icon_path)
     print("Using a locally rendered metallic topic emblem.")
+    record_icon("Original generated emblem", "original", "Original generated artwork", True)
     return icon_path
