@@ -14,11 +14,20 @@ from media.subtitles import (
 )
 from media.tts import _ssml_document, _split_tts_text
 from media.thumbnails import _daily_thumb_hook, _fit_cjk_hook
+from media.tutorial_cards import tutorial_card_html
 from media.timeline import (
     calculate_slide_durations,
     compute_slide_reveal_timestamps,
     extract_dialogues_and_slide_anchors,
 )
+
+
+class TutorialCardModuleTests(unittest.TestCase):
+    def test_tutorial_card_escapes_untrusted_text(self):
+        markup = tutorial_card_html({"title": "<BTC>", "headline": "A & B", "truth": "<script>alert(1)</script>"}, "")
+        self.assertIn("&lt;BTC&gt;", markup)
+        self.assertIn("A &amp; B", markup)
+        self.assertNotIn("<script>alert(1)</script>", markup)
 
 
 class BrandingModuleTests(unittest.TestCase):
