@@ -20,6 +20,7 @@ from data.indicators import (
     find_rsi_oversold_events,
 )
 from data.news import (
+    _rss_embedded_full_text,
     _fetch_one_rss_source,
     _load_rss_source_configs,
     fetch_rss_news,
@@ -40,6 +41,11 @@ from data.prices import (
 
 
 class NewsModuleTests(unittest.TestCase):
+    def test_full_text_prefers_content_encoded_from_rss(self):
+        article = " ".join(["Bitcoin network activity and institutional demand details."] * 8)
+        entry = {"content": [{"type": "html", "value": "<p>" + article + "</p>"}]}
+        self.assertGreaterEqual(len(_rss_embedded_full_text(entry)), 150)
+
     def test_published_datetime_accepts_atom_updated_timestamp(self):
         now = datetime.now(timezone.utc)
         entry = {"updated_parsed": time.gmtime(now.timestamp())}
