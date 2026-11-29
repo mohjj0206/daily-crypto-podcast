@@ -361,6 +361,21 @@ def _paragraphs_from_html(container):
     return paragraphs
 
 
+def _rss_embedded_full_text(entry):
+    """優先讀取 RSS content:encoded / Atom content，避免已有全文卻又重抓網頁。"""
+    content_items = entry.get("content") or []
+    candidates = []
+    for item in content_items:
+        if isinstance(item, dict):
+            value = item.get("value") or item.get("content") or ""
+        else:
+            value = str(item or "")
+        text = _html_to_text(str(value))
+        if len(text) > len(candidates):
+            candidates = text
+    return candidates
+
+
 def enrich_top_news_with_full_text(news_list, max_articles=4):
     """
     對篩選出的前 max_articles 則核心新聞發送 HTTP 請求（含完整 User-Agent 與 10 秒逾時防呆），
@@ -388,8 +403,15 @@ def enrich_top_news_with_full_text(news_list, max_articles=4):
         if not isinstance(entry, dict):
             continue
 
+        embedded_text = _rss_embedded_full_text(entry)
+        if len(embedded_text) >= 150:
+            entry["full_text"] = embedded_text[:2500]
+            print(f"[News FullText] 使用 RSS 內嵌正文 ({min(len(embedded_text), 2500)} 字)：{entry.get('title', '')[:30]}")
+            continue
+
         url = entry.get("link") or entry.get("url") or ""
         if not url:
+            print(f"[News FullText] 缺少文章網址，保留 RSS 摘要：{entry.get('title', '')[:30]}")
             continue
 
         try:
@@ -415,8 +437,6 @@ def enrich_top_news_with_full_text(news_list, max_articles=4):
                 candidate = re.sub(r"\s+", " ", candidate).strip()
                 if len(candidate) > len(full_text):
                     full_text = candidate
-                if len(full_text) >= 150:
-                    break
             # 限制長度在 1,200～2,500 字以內，保留核心論據
             if len(full_text) > 2500:
                 full_text = full_text[:2500]
