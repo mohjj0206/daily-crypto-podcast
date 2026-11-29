@@ -381,3 +381,10 @@
 - Mini Story 的音訊 concat 改呼叫 `media.ffmpeg_utils.concat_media()`，不再複製 FFmpeg concat 命令。
 - 新增 FFmpeg 路徑跳脫與輸入檔案驗證測試。
 - 沒有啟動 Playwright、FFmpeg、TTS 或外部行情 API。
+
+
+## 27. 清除確認未使用的依賴引用
+
+- `script_writer.py` 的 `OpenCC` 匯入在整個檔案中只有匯入本身，沒有任何使用點；已移除這個無效匯入。
+- 專案目前由 `presentation.py` 統一處理繁簡與 TTS 文字正規化，`script_writer.py` 不需要自行初始化 OpenCC。
+- 本次沒有刪除 `opencc-python-reimplemented` 依賴，因為 `presentation.py` 等其他模組仍需要它。
