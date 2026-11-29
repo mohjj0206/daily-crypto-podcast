@@ -273,3 +273,13 @@
 | `tests/test_tutorial_helpers.py` | TEST | 教學稿正規化、快取與圖卡 fallback 測試。 |
 | `tests/test_youtube_metadata.py` | TEST | YouTube metadata 純函式離線測試。 |
 
+
+| `scripts/youtube_metadata.py` | SOURCE | YouTube 標題、說明欄看點與章節時間軸生成。 |
+
+| `tests/test_youtube_metadata.py` | TEST | YouTube metadata 與章節錨點離線測試。 |
+
+| `tests/test_editorial_helpers.py` | TEST | 節目主軸、動態標題、DCA 指引與開場鉤子測試。 |
+
+| `tests/test_tutorial_helpers.py` | TEST | 教學稿 JSON、主播對話與內容 fallback 測試。 |
+
+| `tests/test_special_topic_helpers.py` | TEST | 單幣專題共用 AI、HTTP 與文字清理 wrapper 測試。 |
