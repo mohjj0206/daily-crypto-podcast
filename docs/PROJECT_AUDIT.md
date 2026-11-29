@@ -1,7 +1,7 @@
 # 專案結構盤點與整理執行紀錄
 
 盤點日期：2026-11-29
-最新執行進度：已完成空殼／重複備份清理，並將媒體引擎 10 類共用功能拆為獨立模組；已擴充 unittest 與 CI 路徑觸發。最新整理分支 head 尚無對應 Actions check-run，暫不宣稱最新版本測試通過；CI 已明確監聽 `media/**` 與 `tests/**`。
+最新執行進度：已完成空殼／重複備份清理，並將 media_engine.py 從 4,007 行縮減至 369 行，拆出 19 個專責媒體模組；新增模組 import／純函式 unittest 與 CI py_compile 清單。最新整理分支 head 尚無對應 Actions check-run，故不宣稱最新版本測試通過。
 盤點分支起點：main @ 85843142d85688117406f06ab9df025651bba6aa；後續已同步 main 的安全修正
 本文件目的：記錄可追溯的檔案用途、依賴關係、風險與分階段重整方案。
 
@@ -37,7 +37,7 @@
 | 模組 | 目前主要職責 | 初步處理 |
 |---|---|---|
 | `market_data.py` | RSS、新鮮度篩選、報價、K 線、技術指標、鏈上／衍生品、穩定幣、MVRV、DCA | 後續拆成 data 子模組 |
-| `media_engine.py` | 主影片、Shorts、頭像、片頭片尾、教學渲染 | 保留相容入口；共用音訊、時間軸、字幕、TTS、縮圖、頭像、片尾、教學卡片、主題圖示、動態投影片、Shorts 與主影片 renderer 已拆出；剩餘以教學流程協調與相容包裝為主 |
+| `media_engine.py` | 主影片、Shorts、頭像、片頭片尾、教學渲染 | 保留相容入口；音訊、時間軸、字幕、TTS、縮圖、頭像、頭像合成、片尾、教學卡片、教學素材、FFmpeg、主題圖示、動態投影片、主片、Shorts、教學短片與教學流程協調器已拆出；目前以相容包裝與少量協調函式為主 |
 | `script_writer.py` | 每日腳本、標題與章節、快取、教學稿、對話及內容正規化 | 拆成 daily/tutorial/validation |
 | `presentation.py` | 版面、文字格式、幣價與 MVRV 格式、旁白對應投影片、B-roll 查詢 | 保留為共用 presentation 層，再視需要拆分 |
 | `broll_engine.py` | Pixabay 搜尋、素材下載、語意篩選、快取與素材清單 | 保留獨立 media 子模組 |
@@ -51,7 +51,7 @@
 
 | 檔案 | 行數 | 建議拆分 |
 |---|---:|---|
-| `media_engine.py` | 757（媒體 renderer 抽離後） | tutorial_episode orchestration、相容入口與少量共用 helper |
+| `media_engine.py` | 369（19 個媒體模組抽離後） | compatibility wrappers、教學流程協調與少量共用 helper |
 | `build_minimal_story.py` | 2,160 | story_source、story_script、story_visuals、story_render、story_publish |
 | `market_data.py` | 2,273 | news、quotes、technical、onchain、mvrv、dca |
 | `build_special_topic.py` | 1,775 | legacy_coin_topic 與 evergreen_tutorial pipeline |
@@ -95,7 +95,7 @@
 
 ## 6. 發現的結構與維護風險
 
-1. `media_engine.py` 已拆出主片、Shorts 與動態投影片 renderer；剩餘主要是教學多段合成與相容包裝，下一步可抽成 `media/tutorial_episode.py`。
+1. `media_engine.py` 已從 4,007 行降至 369 行；目前主要保留舊介面包裝，下一步應檢查各新模組間是否仍有重複責任，而非繼續為了行數切檔。
 2. `build_minimal_story.py` 同時處理素材讀取、腳本生成、簡報 HTML、音訊、字幕、FFmpeg、縮圖、Metadata 與上傳。
 3. `market_data.py` 混合 RSS、報價、技術指標、鏈上、衍生品、MVRV 與 DCA。
 4. `script_writer.py` 混合每日晨報與教學腳本流程。
@@ -215,7 +215,19 @@
 - 新增 import smoke test，CI 加入語法檢查。
 - `media_engine.py` 由 757 行降至 677 行，減少 80 行。
 
-## 21. 建議執行階段
+## 21. 第十五至第十九個模組拆分：教學支援功能
+
+- 新增 `media/avatar_compositor.py`：教學長片角色頭像與音軌 FFmpeg 合成。
+- 新增 `media/tutorial_short.py`：常青教學短影音的口播、字幕、B-roll、頭像與直式成片。
+- 新增 `media/tutorial_assets.py`：教學片頭／片尾素材準備。
+- 新增 `media/broadcast_subtitles.py`：教學與廣播口播 ASS 字幕輸出。
+- 新增 `media/ffmpeg_utils.py`：FFmpeg concat demuxer 共用工具。
+- `media/thumbnails.py` 同時承接教學縮圖 helper，避免再建立只放一個小函式的檔案。
+- `media_engine.py` 保留既有 helper 名稱作相容入口；新模組均透過參數注入相依函式與設定。
+- 新增 import smoke test，CI 納入語法檢查；尚未實際執行教學短片、FFmpeg、Playwright 或頭像合成。
+- `media_engine.py` 從 677 行降至 369 行。
+
+## 22. 建議執行階段
 
 ### Phase 1 — 盤點與依賴基線（已部分完成）
 - 已建立逐檔用途清冊與主要入口依賴圖。
@@ -245,7 +257,7 @@
 - 分別產生主影片、Mini Story、教學片與 Shorts 預覽。
 - 最後由使用者明確確認後，才執行正式 YouTube 上傳驗收。
 
-## 22. 執行限制
+## 23. 執行限制
 
 - 不在整理過程中觸發每日排程、製片 Workflow 或 YouTube 上傳。
 - 不清空、覆寫或自動重置 `CHATGPT.TXT`。
