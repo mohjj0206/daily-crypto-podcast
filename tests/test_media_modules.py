@@ -1,5 +1,7 @@
 """共用媒體純函式模組的基本回歸測試。"""
 
+import os
+import tempfile
 import unittest
 
 from media.audio import _ambient_pad_samples, _chime_samples
@@ -27,6 +29,7 @@ from media.short_renderer import render_short_video
 from media.slide_renderer import render_animated_slide
 from media.topic_art import generate_topic_icon
 from media.tutorial_episode import render_tutorial_episode
+from media.ffmpeg_utils import escape_filter_path, ensure_nonempty_file
 from media.timeline import (
     calculate_slide_durations,
     compute_slide_reveal_timestamps,
@@ -166,6 +169,24 @@ class TimelineModuleTests(unittest.TestCase):
         )
         self.assertEqual(reveals[1], [0.0])
         self.assertEqual(reveals[2], [0.0])
+
+    def test_ffmpeg_path_is_escaped(self):
+        escaped = escape_filter_path("folder/a:b'c.mp4")
+        self.assertIn("\\:", escaped)
+        self.assertIn("\\'", escaped)
+
+    def test_nonempty_file_validation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "clip.mp4")
+            with open(path, "wb") as handle:
+                handle.write(b"video")
+            self.assertEqual(ensure_nonempty_file(path, "clip"), 5)
+            empty = os.path.join(directory, "empty.mp4")
+            open(empty, "wb").close()
+            with self.assertRaises(RuntimeError):
+                ensure_nonempty_file(empty, "empty")
+            with self.assertRaises(FileNotFoundError):
+                ensure_nonempty_file(os.path.join(directory, "missing.mp4"), "missing")
 
 
 if __name__ == "__main__":
