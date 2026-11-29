@@ -51,7 +51,7 @@
 
 | 檔案 | 行數 | 建議拆分 |
 |---|---:|---|
-| `media_engine.py` | 3,905（音訊功能抽離後） | timeline、main_renderer、shorts_renderer、avatar、tutorial_renderer |
+| `media_engine.py` | 3,764（音訊與時間軸抽離後） | main_renderer、shorts_renderer、avatar、tutorial_renderer |
 | `build_minimal_story.py` | 2,160 | story_source、story_script、story_visuals、story_render、story_publish |
 | `market_data.py` | 2,273 | news、quotes、technical、onchain、mvrv、dca |
 | `build_special_topic.py` | 1,775 | legacy_coin_topic 與 evergreen_tutorial pipeline |
@@ -114,7 +114,16 @@
 - `validate.yml` 已加入 `publish_preview_to_youtube.py` 與 `media/audio.py` 語法檢查，並加入音訊模組匯入／取樣 smoke test。
 - GitHub Actions run `46214235582`：`Python Syntax Validation` 成功。這只驗證語法與音訊模組載入／取樣，不代表已實際渲染影片或測試 FFmpeg 混音。
 
-## 8. 建議執行階段
+## 8. 第二個模組拆分與測試基線
+
+- 新增 `media/timeline.py`，集中處理對話解析、投影片錨點、頁面時長與逐句 reveal 時間。
+- 原本 `media_engine.extract_dialogues_and_slide_anchors()` 仍保留相容包裝，並繼續套用 `script_writer.normalize_long_term_terms()`；其餘時間函式由 `media_engine.py` 重新匯入。
+- 新增 `tests/test_media_modules.py`，使用 Python 標準庫 unittest 測試音訊 sample 產生、對話錨點、投影片時長與 reveal 時間。
+- `validate.yml` 已執行 py_compile、音訊模組 smoke test 與 unittest。
+- GitHub Actions run `46214485678`：成功。此驗證不包含完整 TTS、Playwright、FFmpeg 或影片輸出測試。
+- `media_engine.py` 從原始 4,007 行降至 3,764 行；目前已將兩個相對獨立的共用功能模組化，但渲染核心仍未拆分。
+
+## 9. 建議執行階段
 
 ### Phase 1 — 盤點與依賴基線
 - 保留本文件。
@@ -144,7 +153,7 @@
 - 分別產生主影片、Mini Story、教學片與 Shorts 預覽。
 - 最後由使用者明確確認後，才執行正式 YouTube 上傳驗收。
 
-## 9. 執行限制
+## 10. 執行限制
 
 - 不在整理過程中觸發每日排程、製片 Workflow 或 YouTube 上傳。
 - 不清空、覆寫或自動重置 `CHATGPT.TXT`。
