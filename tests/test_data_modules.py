@@ -146,5 +146,35 @@ class DcaModuleTests(unittest.TestCase):
         self.assertEqual(result["latest_date"], "2026-02-25")
 
 
+
+from data.onchain import (
+    format_oversold_report,
+    format_stablecoin_market_cap_report,
+)
+
+
+class OnchainModuleTests(unittest.TestCase):
+    def test_oversold_report_explains_indicator_limit(self):
+        report = format_oversold_report(
+            [{"start_date": "2026-01-01", "low_date": "2026-01-02", "low_rsi": 21.5}],
+            [None, 28.0, 31.0],
+        )
+        self.assertIn("目前未低於30", report)
+        self.assertIn("不代表價格已見底", report)
+
+    def test_stablecoin_report_omits_missing_windows(self):
+        report = format_stablecoin_market_cap_report({
+            7: {
+                "start_date": date(2026, 1, 1),
+                "end_date": date(2026, 1, 8),
+                "change_amount": 1_000_000,
+                "change_pct": 0.5,
+            },
+            30: None,
+        })
+        self.assertIn("近7日增加", report)
+        self.assertNotIn("近30日", report)
+
+
 if __name__ == "__main__":
     unittest.main()
