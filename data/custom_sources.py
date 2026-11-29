@@ -51,6 +51,11 @@ def _load_enabled_custom_sources():
 def _custom_rss_items(source, tw_tz, now_utc):
     url = str(source["url"])
     feed = feedparser.parse(fetch_bytes(url, timeout=20, cache_bust_param=None))
+    if not feed.entries:
+        detail = f": {feed.bozo_exception}" if feed.bozo else ""
+        raise ValueError(f"RSS feed returned no entries{detail}")
+    if feed.bozo:
+        print(f"custom RSS feed warning for {source.get('id')}: {feed.bozo_exception}")
     cutoff = now_utc - timedelta(hours=48)
     found = []
     for entry in feed.entries:
