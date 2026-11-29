@@ -451,3 +451,12 @@
 - GitHub Actions 最新可查到的成功紀錄仍停留在較早提交；本輪新增程式尚無對應 check-run，因此不能宣稱最新版本測試通過。
 - 沒有觸發每日製片、Mini Story 製片、常青教學、TTS、Playwright 錄製、FFmpeg 或 YouTube 上傳。
 - `CHATGPT.TXT`、其他研究稿、DCA 帳本、history_db、教學進度、角色圖片／影片、音樂、音效與歷史備份均保留。
+
+## 26. 動態投影片錄製與輸出拆分（2026-11-29）
+
+- 新增 `media/slide_capture.py`，集中 Playwright context/page 建立、B-roll 解碼與播放確認、錄影時間量測、poster/tail 片段組合及 FFmpeg 輸出。
+- `media/slide_renderer.py` 保留投影片 HTML、版面計算、重點揭示動畫及素材組裝，錄製與輸出改呼叫 `capture_slide_video`。
+- 原本錄影前導 0.75 秒、尾段緩衝、時間軸 offset、B-roll 播放確認及 FFmpeg filter graph 均沿用原邏輯；本次只移動責任邊界。
+- 新模組明確匯入 `time`。原投影片模組使用 `time.monotonic()` 卻未明確匯入 `time`，拆分後一併補正，避免錄製時發生 NameError。
+- `tests/test_media_modules.py` 新增模組 import 測試；`validate.yml` 加入新模組 py_compile 與 import smoke test，並移除重複的 `scripts/story_schema.py` 編譯項目。
+- 本輪未啟動 Playwright、FFmpeg、正式製片或 YouTube 上傳。新提交會由 PR 驗證 workflow 自動檢查，尚待結果確認。
