@@ -59,6 +59,8 @@ jobs:
             media/tutorial_render.py \
             media/topic_art.py \
             media/slide_renderer.py \
+            media/main_renderer.py \
+            media/short_renderer.py \
             media/shorts_renderer.py \
             media/main_renderer.py \
             media/tutorial_episode.py
