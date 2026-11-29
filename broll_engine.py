@@ -413,16 +413,28 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
         return None
 
     for query in queries:
-        cached = media_asset_library.pick_assets(
-            query, media_type="video", orientation=orient, count=1,
-            exclude_keys={value.split(":", 1)[-1] for value in _episode_used_ids if str(value).startswith("library:")},
+        cached = media_asset_library.find_assets(
+            query, media_type="video", orientation=orient, limit=50,
         )
-        if cached:
-            record = cached[0]
-            relevance = _score_hit_relevance({"title": record.get("title"), "tags": record.get("tags")}, query)
-            _audit_broll("library_candidate", query=query, asset_key=record.get("asset_key"), title=record.get("title", ""), tags=record.get("tags", ""), relevance=relevance)
-            if not relevance["accepted"]:
+        excluded_library = {
+            value.split(":", 1)[-1]
+            for value in _episode_used_ids
+            if str(value).startswith("library:")
+        }
+        record = None
+        relevance = None
+        for candidate in cached:
+            if candidate.get("asset_key") in excluded_library:
                 continue
+            candidate_relevance = _score_hit_relevance(
+                {"title": candidate.get("title"), "tags": candidate.get("tags")}, query
+            )
+            _audit_broll("library_candidate", query=query, asset_key=candidate.get("asset_key"), title=candidate.get("title", ""), tags=candidate.get("tags", ""), relevance=candidate_relevance)
+            if candidate_relevance["accepted"]:
+                record, relevance = candidate, candidate_relevance
+                break
+        if record:
+            media_asset_library.mark_asset_used(record)
             local = record["path"]
             library_id = f"library:{record['asset_key']}"
             _episode_used_ids.add(library_id)
@@ -537,16 +549,18 @@ def fetch_pixabay_broll_reel(
         remaining = required - len(selected)
         if remaining <= 0:
             break
-        cached_items = media_asset_library.pick_assets(
-            query, media_type="video", orientation=orient, count=remaining,
-            exclude_keys=selected_library_keys,
+        cached_items = media_asset_library.find_assets(
+            query, media_type="video", orientation=orient, limit=100,
         )
         for record in cached_items:
+            key = str(record.get("asset_key") or "")
+            if key in selected_library_keys:
+                continue
             relevance = _score_hit_relevance({"title": record.get("title"), "tags": record.get("tags")}, query)
-            _audit_broll("library_candidate", query=query, asset_key=record.get("asset_key"), title=record.get("title", ""), tags=record.get("tags", ""), relevance=relevance)
+            _audit_broll("library_candidate", query=query, asset_key=key, title=record.get("title", ""), tags=record.get("tags", ""), relevance=relevance)
             if not relevance["accepted"]:
                 continue
-            key = str(record.get("asset_key") or "")
+            media_asset_library.mark_asset_used(record)
             selected_library_keys.add(key)
             _episode_used_ids.add(f"library:{key}")
             _episode_used[orient].append(f"library:{key}")
