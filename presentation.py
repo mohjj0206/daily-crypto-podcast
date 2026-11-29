@@ -97,63 +97,50 @@ BROLL_KEYWORD_POOL = {
 
 
 def assign_broll_query(slide):
-    """依該頁標題與實際播報內文產生 Pixabay 英文搜尋詞；純圖表頁不加底片。"""
+    """從標題與當段口播抽取具體視覺主題；無明確語意時回傳空字串。"""
     slide = slide or {}
-    layout = slide.get("layout") or ""
     title = str(slide.get("title") or "")
     body = str(slide.get("body") or "")
     source = f"{title} {body}".lower()
 
-    # 先依當頁播報的具體事件／名詞選圖，避免每頁都只搜泛用 bitcoin/finance。
-    topic_rules = [
-        (("sec", "證券交易委員會", "監管", "監管機構", "訴訟", "起訴"), "securities regulator, government building"),
-        (("etf", "現貨基金", "資金流入", "資金流出", "基金申購", "基金贖回"), "bitcoin etf, stock exchange trading"),
-        (("聯準會", "美聯儲", "fed", "利率", "降息", "升息", "通膨", "通胀"), "federal reserve, central bank, financial market"),
-        (("交易所", "binance", "coinbase", "okx", "交易平台"), "cryptocurrency exchange, trading floor"),
-        (("駭客", "黑客", "攻擊", "漏洞", "遭竊", "被盜", "資安"), "cybersecurity, server room, computer security"),
-        (("挖礦", "礦工", "算力", "礦場"), "bitcoin mining, data center, server racks"),
-        (("穩定幣", "usdt", "usdc", "支付", "清算"), "digital payment, fintech, financial technology"),
-        (("瑞波", "瑞波幣", "xrp", "ripple"), "xrp ripple cryptocurrency, cross border payment, blockchain transfer"),
-        (("卡爾達諾", "艾達幣", "cardano", "ada "), "cardano ada blockchain, proof of stake network, crypto validator"),
-        (("大零幣", "零幣", "zcash", "zec "), "zcash privacy cryptocurrency, blockchain transaction, digital wallet"),
-        (("熊市", "空頭", "空方", "下跌趨勢", "熊市反彈", "bear market", "downtrend", "bearish"), "bear market, declining bitcoin chart, market selloff"),
-        (("比特幣", "bitcoin", "btc"), "bitcoin cryptocurrency, blockchain network, trading screen"),
-        (("巨鯨", "鯨魚", "鏈上", "錢包", "地址", "轉帳", "轉賬"), "blockchain data, digital network, data visualization"),
-        (("solana", "sol "), "solana blockchain, validator server, digital network"),
-        (("ethereum", "以太坊", "以太幣", "eth "), "ethereum blockchain, digital network, server room"),
-        (("川普", "特朗普", "白宮", "制裁", "戰爭", "地緣政治", "選舉"), "world news, government building, global economy"),
-        (("破產", "倒閉", "清算", "債務", "裁員"), "financial district, office building, business news"),
-        (("恐慌", "貪婪", "追高", "拋售", "情緒", "散戶"), "market panic, crypto selloff, fearful trader"),
-        (("宏觀", "經濟", "資金", "流動性", "美元", "債券"), "global finance, stock exchange, financial district"),
-    ]
-    selected = []
+    assets = (
+        (("比特幣", "bitcoin", "btc"), "bitcoin"),
+        (("以太坊", "以太幣", "ethereum", "eth "), "ethereum"),
+        (("瑞波幣", "瑞波", "ripple", "xrp"), "xrp"),
+        (("卡爾達諾", "艾達幣", "cardano", "ada "), "cardano"),
+        (("大零幣", "零幣", "zcash", "zec "), "zcash"),
+        (("solana", "sol "), "solana"),
+    )
+    asset = next((name for terms, name in assets if any(term in source for term in terms)), "")
+
+    bearish = any(term in source for term in (
+        "熊市", "空頭", "空方", "下跌趨勢", "熊市反彈", "bear market", "downtrend", "bearish"
+    ))
+    bullish = any(term in source for term in (
+        "牛市", "多頭", "多方", "上升趨勢", "bull market", "uptrend", "bullish"
+    ))
+    if asset and bearish:
+        return f"{asset} bear market chart, {asset} price decline, cryptocurrency selloff"
+    if asset and bullish:
+        return f"{asset} bull market chart, {asset} price rally, cryptocurrency uptrend"
+    if asset:
+        return f"{asset} cryptocurrency, {asset} blockchain, {asset} trading chart"
+
+    topic_rules = (
+        (("ETF", "現貨基金", "資金流入", "資金流出", "基金申購", "基金贖回"), "bitcoin ETF trading, fund flows, stock exchange"),
+        (("聯準會", "美聯儲", "fed", "利率", "降息", "升息", "通膨", "通胀"), "federal reserve, central bank, interest rate decision"),
+        (("交易所", "binance", "coinbase", "okx", "交易平台"), "cryptocurrency exchange, crypto trading floor"),
+        (("駭客", "黑客", "攻擊", "漏洞", "遭竊", "被盜", "資安"), "cybersecurity breach, server security, cyber attack"),
+        (("挖礦", "礦工", "算力", "礦場"), "bitcoin mining, mining rigs, mining facility"),
+        (("穩定幣", "usdt", "usdc", "支付", "清算"), "stablecoin payment, digital payment, fintech"),
+        (("巨鯨", "鏈上", "錢包", "地址", "轉帳", "轉賬"), "blockchain transaction, crypto wallet, onchain data"),
+        (("恐慌", "貪婪", "追高", "拋售", "情緒", "散戶"), "crypto market panic, trader sentiment, market selloff"),
+        (("宏觀", "經濟", "流動性", "美元", "債券"), "global economy, bond market, dollar index"),
+    )
     for terms, query in topic_rules:
-        if any(term in source for term in terms):
-            for part in query.split(", "):
-                if part not in selected:
-                    selected.append(part)
-            if len(selected) >= 3:
-                break
-
-    # 熊市素材要同時對準市場狀態與本頁實際資產，不能把 BTC、XRP、ADA 混成泛用金融片。
-    if any(term in source for term in ("熊市", "空頭", "空方", "下跌趨勢", "熊市反彈", "bear market", "downtrend", "bearish")):
-        if any(term in source for term in ("比特幣", "bitcoin", "btc")):
-            asset_query = "bitcoin bear market chart"
-        elif any(term in source for term in ("瑞波", "瑞波幣", "xrp", "ripple")):
-            asset_query = "xrp bear market chart"
-        elif any(term in source for term in ("以太坊", "以太幣", "ethereum", "eth ")):
-            asset_query = "ethereum bear market chart"
-        elif any(term in source for term in ("卡爾達諾", "艾達幣", "cardano", "ada ")):
-            asset_query = "cardano bear market chart"
-        elif any(term in source for term in ("大零幣", "零幣", "zcash", "zec ")):
-            asset_query = "zcash bear market chart"
-        else:
-            asset_query = "declining cryptocurrency chart"
-        selected = ["bear market", asset_query, "cryptocurrency selloff"]
-
-    # 不再以通用金融／科技關鍵字補滿三組；沒有語意依據就回傳空值，
-    # 由製片流程使用原生動態背景，避免把海洋、天空等不相關畫面放進影片。
-    return ", ".join(selected[:3])
+        if any(term.lower() in source for term in terms):
+            return query
+    return ""
 
 # 每種節目敘事形式對應不同的整集視覺主題；不只換投影片內容，也換主畫面構圖。
 VISUAL_STYLE_BY_FORMAT = {
