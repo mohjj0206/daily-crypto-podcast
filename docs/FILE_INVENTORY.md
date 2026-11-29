@@ -307,3 +307,6 @@
 | `tests/test_evergreen.py` | TEST | 常青課程選擇、課程進度回寫測試。 |
 | `tests/test_special_topic_helpers.py` | TEST | 單幣專題純資料 helper 測試。 |
 | `tests/test_story_schema.py` | TEST | Mini Story KPI、圖表與輸出 schema 測試。 |
+
+
+| `data/special_topic.py` | SOURCE | 單幣專題幣種選擇、RSS 搜尋網址、觸發新聞選擇與新聞上下文組裝純函式。 |
