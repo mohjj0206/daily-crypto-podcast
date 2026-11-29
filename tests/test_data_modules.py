@@ -28,6 +28,7 @@ from data.news import (
     is_core_crypto_news,
     is_pure_ai_news,
     published_datetime,
+    rss_content_length,
 )
 from data.onchain import (
     format_oversold_report,
@@ -45,6 +46,13 @@ class NewsModuleTests(unittest.TestCase):
         article = " ".join(["Bitcoin network activity and institutional demand details."] * 8)
         entry = {"content": [{"type": "html", "value": "<p>" + article + "</p>"}]}
         self.assertGreaterEqual(len(_rss_embedded_full_text(entry)), 150)
+
+    def test_rss_content_length_uses_real_summary_or_full_text(self):
+        self.assertGreaterEqual(
+            rss_content_length({"summary": "Bitcoin on-chain demand and institutional activity changed materially today."}),
+            60,
+        )
+        self.assertEqual(rss_content_length({"title": "Bitcoin update"}), 0)
 
     def test_published_datetime_accepts_atom_updated_timestamp(self):
         now = datetime.now(timezone.utc)
