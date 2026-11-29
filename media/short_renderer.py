@@ -253,44 +253,18 @@ body {{
   overflow:hidden; background:#090d16;
   transform:scale({SHORT_OUTPUT_SCALE}); transform-origin:top left;
 }}
-.short-stage::before {{
-  position:absolute; inset:-8%; content:""; opacity:.5;
-  background:
-    radial-gradient(ellipse at 50% 38%,rgba(56,189,248,.2),transparent 40%),
-    radial-gradient(ellipse at 20% 75%,rgba(167,139,250,.16),transparent 35%),
-    linear-gradient(rgba(56,189,248,.05) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(56,189,248,.05) 1px,transparent 1px);
-  background-size:auto,auto,42px 42px,42px 42px;
-  animation:gridFlow 12s linear infinite;
-}}
-@keyframes gridFlow {{ to {{ transform:translate3d(42px,21px,0); }} }}
 .broll-bg {{
-  /* 直式 Pixabay 全螢幕插播，與簡報卡輪流播放。 */
+  /* 直式 Pixabay 影片作為全螢幕背景，口播資訊固定疊加。 */
   position:absolute; inset:0; z-index:1; width:100%; height:100%;
   object-fit:cover; opacity:1;
   animation:none;
 }}
- .short-stage.has-broll .brand, .short-stage.has-broll .avatar, .short-stage.has-broll .avatar-placeholder, .short-stage.has-broll .panel {{
-  animation:shortSlideInterlude var(--broll-cycle, 18s) linear infinite;
-}}
-@keyframes shortBrollInterlude {{
-  0%,68%,94%,100% {{ opacity:0; }}
-  72%,90% {{ opacity:1; }}
-}}
-@keyframes shortSlideInterlude {{
-  0%,68%,94%,100% {{ opacity:1; }}
-  72%,90% {{ opacity:0; }}
-}}
-/* Shorts 同樣採影片為底，主持人與資訊卡不再與 B-roll 互相輪播。 */
+/* Shorts 以全螢幕 B-roll 為底，口播資訊持續顯示。 */
 .broll-bg {{ opacity:1 !important; animation:none !important; }}
 .short-stage.has-broll .brand,
 .short-stage.has-broll .avatar,
 .short-stage.has-broll .avatar-placeholder,
 .short-stage.has-broll .panel {{ animation:none !important; }}
-.short-stage.has-broll .panel {{
-  background:rgba(15,23,42,.46) !important;
-  backdrop-filter:blur(6px);
-}}
 .broll-veil {{ display:none; }}
 .brand {{
   position:absolute; top:24px; width:100%; text-align:center; z-index:3;
@@ -358,7 +332,6 @@ body {{
 
 /* Shorts 改為全螢幕素材底片＋短暫文字，不再使用固定大面板。 */
 .short-stage {{ background:transparent !important; }}
-.short-stage::before {{ display:none !important; }}
 .short-stage .brand {{ display:none !important; }}
 .short-stage .panel {{
   position:absolute !important; left:7% !important; right:7% !important;
