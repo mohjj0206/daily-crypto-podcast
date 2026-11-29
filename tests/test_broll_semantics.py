@@ -31,6 +31,60 @@ class BrollSemanticQueryTests(unittest.TestCase):
         })
         self.assertEqual(query, "")
 
+    def test_staking_topic_gets_validator_specific_footage(self):
+        query = presentation.assign_broll_query({
+            "title": "ETH 質押與驗證者收益",
+            "body": "以太坊 staking 的參與率正在變化。",
+        })
+        self.assertIn("ethereum", query)
+        self.assertIn("crypto staking", query)
+        self.assertIn("validator node", query)
+
+    def test_defi_tvl_topic_gets_liquidity_pool_footage(self):
+        query = presentation.assign_broll_query({
+            "title": "DeFi TVL 與流動性池變化",
+            "body": "去中心化金融資金流向正在改變。",
+        })
+        self.assertIn("decentralized finance liquidity pool", query)
+        self.assertIn("yield farming", query)
+
+    def test_token_unlock_topic_gets_vesting_footage(self):
+        query = presentation.assign_broll_query({
+            "title": "Cardano 代幣解鎖時間表",
+            "body": "ADA 供給釋放與 vesting 壓力。",
+        })
+        self.assertIn("cardano", query)
+        self.assertIn("token vesting unlock", query)
+
+    def test_layer_two_topic_gets_rollup_footage(self):
+        query = presentation.assign_broll_query({
+            "title": "Ethereum Layer 2 擴容",
+            "body": "Rollup 網路與二層擴容競爭。",
+        })
+        self.assertIn("ethereum layer 2 scaling", query)
+        self.assertIn("rollup network", query)
+
+    def test_regulation_topic_gets_regulator_footage_without_sec_substring_false_positive(self):
+        query = presentation.assign_broll_query({
+            "title": "XRP 面臨 SEC 訴訟與監管變化",
+            "body": "數位資產合規與金融監管。",
+        })
+        self.assertIn("xrp", query)
+        self.assertIn("crypto regulation", query)
+        unrelated = presentation.assign_broll_query({
+            "title": "BTC 網路安全架構",
+            "body": "資安系統與節點安全性。",
+        })
+        self.assertNotIn("financial regulator", unrelated)
+
+    def test_rwa_topic_gets_asset_tokenization_footage(self):
+        query = presentation.assign_broll_query({
+            "title": "RWA 資產代幣化",
+            "body": "代幣化債券與真實世界資產。",
+        })
+        self.assertIn("real world asset tokenization", query)
+        self.assertIn("tokenized bonds", query)
+
     def test_asset_match_alone_is_not_enough_to_accept_a_clip(self):
         hit = {"tags": "bitcoin ocean sea blue sky clouds"}
         self.assertFalse(
