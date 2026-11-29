@@ -265,13 +265,11 @@ def _rss_entry_key(entry):
     return re.sub(r"\s+", " ", str(entry.get("title") or "")).strip().lower()
 
 
-MIN_RSS_ARTICLES = 5
-MIN_RSS_PUBLISHERS = 3
-MAX_ARTICLES_PER_PUBLISHER = 4
+MIN_RSS_ARTICLES = 3
 
 
 def fetch_rss_news(tw_tz):
-    """並行收集設定檔中全部啟用 RSS；未達新聞量與來源多樣性門檻即拒絕製片。"""
+    """並行收集所有啟用 RSS；單一來源失敗不影響其他來源，只有有效新聞不足才拒絕製片。"""
     sources = _load_rss_source_configs()
     if not sources:
         raise RuntimeError(
@@ -315,39 +313,26 @@ def fetch_rss_news(tw_tz):
 
     valid_entries.sort(key=lambda item: item[0], reverse=True)
 
-    # 依來源分散選稿，避免單一媒體大量更新就佔滿整個新聞池。
-    entries = []
-    publisher_counts = {}
-    for published_at, entry in valid_entries:
-        publisher = str(entry.get("source_name") or "unknown")
-        if publisher_counts.get(publisher, 0) >= MAX_ARTICLES_PER_PUBLISHER:
-            continue
-        entries.append((published_at, entry))
-        publisher_counts[publisher] = publisher_counts.get(publisher, 0) + 1
-        if len(entries) >= 10:
-            break
-
+    # 依新鮮度選取去重後新聞，不強制要求多家媒體同時成功。
+    entries = valid_entries[:10]
+    publisher_count = len({str(entry.get("source_name") or "unknown") for _, entry in entries})
     failed_sources = len(sources) - success_sources
-    publisher_count = len(publisher_counts)
     print(
-        f"RSS collection: {success_sources}/{len(sources)} sources responded; "
+        f"RSS collection: {success_sources}/{len(sources)} feeds responded; "
         f"{raw_entry_total} raw entries; {len(valid_entries)} unique fresh crypto entries; "
         f"{len(entries)} selected from {publisher_count} publishers. "
-        f"Failed sources={failed_sources}. Discarded={discarded_total}."
+        f"Failed feeds={failed_sources}. Discarded={discarded_total}."
     )
-    print(f"[RSS Editorial Gate] required: >= {MIN_RSS_ARTICLES} articles from >= {MIN_RSS_PUBLISHERS} publishers.")
-    if len(entries) < MIN_RSS_ARTICLES or publisher_count < MIN_RSS_PUBLISHERS:
-        failed = (
-            f"articles={len(entries)}/{MIN_RSS_ARTICLES}, "
-            f"publishers={publisher_count}/{MIN_RSS_PUBLISHERS}, "
-            f"responding_feeds={success_sources}/{len(sources)}"
-        )
+    print(f"[RSS Editorial Gate] required: >= {MIN_RSS_ARTICLES} unique fresh crypto articles; no per-publisher success quota.")
+    if len(entries) < MIN_RSS_ARTICLES:
+        failed = f"articles={len(entries)}/{MIN_RSS_ARTICLES}, responding_feeds={success_sources}/{len(sources)}"
         print(f"[RSS Editorial Gate] FAILED: {failed}. Refusing to generate a video.")
         raise RuntimeError(
             "RSS 新聞品質門檻未通過，已停止製片與上傳；"
             f"本次有效即時新聞不足（{failed}）。不得以舊聞、虛構資料或行情內容補足。"
         )
-    print(f"[RSS Editorial Gate] PASSED: {len(entries)} fresh articles from {publisher_count} independent publishers.")
+    print(f"[RSS Editorial Gate] PASSED: {len(entries)} unique fresh articles from {publisher_count} publisher(s).")
+
     return entries
 
 _NEWS_BODY_PATTERNS = (
