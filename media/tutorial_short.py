@@ -1,0 +1,209 @@
+"""常青教學短影音的旁白、字幕、B-roll、頭像與直式成片。"""
+
+import base64
+import html
+import io
+import os
+import re
+import subprocess
+import tempfile
+
+
+def render_tutorial_short(tutorial, *, dependencies):
+    Image = dependencies["Image"]
+    ThreadPoolExecutor = dependencies["ThreadPoolExecutor"]
+    sync_playwright = dependencies["sync_playwright"]
+    VIDEO_CRF = dependencies["VIDEO_CRF"]
+    VIDEO_FPS = dependencies["VIDEO_FPS"]
+    concat_media = dependencies["concat_media"]
+    fit_cjk_hook = dependencies["fit_cjk_hook"]
+    broll_engine = dependencies["broll_engine"]
+    create_speaker_avatars = dependencies["create_speaker_avatars"]
+    fmt_ass_t = dependencies["fmt_ass_t"]
+    presentation = dependencies["presentation"]
+    short_subtitle_visual_width = dependencies["short_subtitle_visual_width"]
+    split_short_subtitle_text = dependencies["split_short_subtitle_text"]
+    synth_audio_segment = dependencies["synth_audio_segment"]
+    lines = tutorial.get("short_lines") or []
+    if len(lines) < 2:
+        raise RuntimeError("Tutorial short script is missing dialogue lines.")
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(
+            lambda item: synth_audio_segment((item[0], (item[1]["role"], item[1]["text"])), "tshort"),
+            list(enumerate(lines)),
+        ))
+    results.sort(key=lambda item: item[0])
+    with open("tutorial_short_audio.txt", "w", encoding="utf-8") as handle:
+        for _, filename, _, _ in results:
+            handle.write(f"file '{filename}'\n")
+    concat_media("tutorial_short_audio.txt", "tutorial_short.mp3")
+    duration = float(subprocess.check_output(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+         "-of", "default=noprint_wrappers=1:nokey=1", "tutorial_short.mp3"]
+    ).decode().strip())
+    events = []
+    clock = 0.0
+    for _, _, spoken, segment_duration in results:
+        clean = presentation.strip_bracket_tags(re.sub(r"[{}\\]", "", spoken))
+        chunks = split_short_subtitle_text(clean, max_width=11, shrink_limit=11)
+        total_width = sum(short_subtitle_visual_width(chunk) for chunk, _ in chunks) or 1
+        segment_time = clock
+        for index, (chunk, scale_percent) in enumerate(chunks):
+            end = clock + segment_duration if index == len(chunks) - 1 else segment_time + segment_duration * short_subtitle_visual_width(chunk) / total_width
+            text = chunk if scale_percent == 100 else f"{{\\fscx{scale_percent}\\fscy{scale_percent}}}{chunk}"
+            events.append(
+                f"Dialogue: 0,{fmt_ass_t(segment_time)},{fmt_ass_t(end)},Default,,110,110,0,,{text}"
+            )
+            segment_time = end
+        clock += segment_duration
+    ass = (
+        "[Script Info]\nScriptType: v4.00+\nWrapStyle: 2\n"
+        "PlayResX: 1080\nPlayResY: 1920\n\n[V4+ Styles]\n"
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
+        "Style: Default,Noto Sans CJK TC,62,&H00FFFFFF,&H000000FF,&H00000000,&H96000000,1,0,0,0,100,100,0,0,1,4,0,2,110,110,420,1\n\n"
+        "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
+        + "\n".join(events)
+    )
+    with open("tutorial_short.ass", "w", encoding="utf-8") as handle:
+        handle.write(ass)
+    hook = html.escape(fit_cjk_hook(tutorial.get("title") or "", "成本帶怎麼看"))
+    badge = html.escape(presentation.tutorial_badge(tutorial.get("ep_id", "EP")))
+    cards = []
+    card_clock = 0.0
+    for index, line in enumerate(lines):
+        phrase = presentation.fit_complete_phrase(line.get("text"), 6, 18, "先看結構")
+        line_duration = (
+            float(results[index][3])
+            if index < len(results)
+            else 0.0
+        )
+        if line_duration <= 0:
+            continue
+        cards.append(
+            f'<article style="--card-delay:{card_clock:.3f}s;'
+            f'--card-duration:{line_duration:.3f}s">'
+            f'{html.escape(phrase)}</article>'
+        )
+        card_clock += line_duration
+    def png_data(path):
+        with Image.open(path) as image:
+            buffer = io.BytesIO()
+            image.convert("RGBA").save(buffer, format="PNG")
+        return base64.b64encode(buffer.getvalue()).decode("ascii")
+
+    host_assets = create_speaker_avatars({
+        "cat": "cat_vtober.mp4" if os.path.exists("cat_vtober.mp4") else None,
+        "dog": "dor_vtober.mp4" if os.path.exists("dor_vtober.mp4") else None,
+    })
+    hosts = [
+        f'<img class="host cat" alt="" src="data:image/png;base64,{png_data(host_assets["cat_idle"])}">',
+        f'<img class="host dog" alt="" src="data:image/png;base64,{png_data(host_assets["dog_idle"])}">',
+    ]
+    talk_sources = {
+        "女": png_data(host_assets["cat_speaking"]),
+        "男": png_data(host_assets["dog_speaking"]),
+    }
+    clock = 0.0
+    for index, (_, _, _, segment_duration) in enumerate(results):
+        role = lines[index].get("role") if index < len(lines) else "男"
+        side = "cat" if role == "女" else "dog"
+        hosts.append(
+            f'<img class="host {side} talk" alt="" src="data:image/png;base64,{talk_sources.get(role, talk_sources["男"])}" '
+            f'style="animation-delay:{clock:.3f}s;animation-duration:{max(segment_duration, 0.1):.3f}s">'
+        )
+        clock += segment_duration
+    avatars = "".join(hosts)
+    short_broll_path = None
+    try:
+        short_broll_path = broll_engine.fetch_pixabay_broll_reel(
+            presentation.assign_broll_query({
+                "title": tutorial.get("title", ""),
+                "body": " ".join(str(line.get("text") or "") for line in lines),
+                "layout": "",
+            }),
+            card_clock,
+            orientation=broll_engine.VERTICAL,
+            clip_seconds=4.0,
+            max_clips=12,
+        )
+    except Exception as error:
+        print(f"Tutorial Shorts Pixabay 取得失敗，改用動態背景：{error}")
+    if short_broll_path:
+        with open(short_broll_path, "rb") as handle:
+            short_broll_data = base64.b64encode(handle.read()).decode("ascii")
+        short_broll_markup = (
+            '<video class="tutorial-broll" autoplay muted playsinline preload="auto" '
+            f'src="data:video/mp4;base64,{short_broll_data}"></video>'
+        )
+    else:
+        short_broll_markup = ""
+        print("Tutorial Shorts 未取得新直式素材，改用原生動態背景，不中斷製片。")
+    short_html = f"""<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><style>
+{presentation.GLOBAL_DARK_CSS}
+html,body {{ margin:0; width:1080px; height:1920px; overflow:hidden; color:#f8fafc; font-family:'Noto Sans CJK TC',sans-serif; }}
+body {{ background:#070b14; }}
+body::before {{ content:""; position:absolute; inset:-8%;
+  background:radial-gradient(circle at 50% 30%,rgba(56,189,248,.25),transparent 42%),
+  linear-gradient(rgba(56,189,248,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.08) 1px,transparent 1px);
+  background-size:auto,48px 48px,48px 48px; animation:flow 14s linear infinite; }}
+@keyframes flow {{ to {{ transform:translate3d(48px,24px,0); }} }}
+.tutorial-broll {{ position:absolute; inset:0; width:100%; height:100%;
+  object-fit:cover; z-index:0; opacity:.76; }}
+body::after {{ content:""; position:absolute; inset:0; z-index:1; background:rgba(3,8,18,.14); }}
+.badge {{ position:absolute; top:70px; left:50px; right:50px; z-index:2; color:#f59e0b; font-size:40px; font-weight:800; }}
+h1 {{ position:absolute; top:160px; left:50px; right:50px; z-index:2; font-size:68px; line-height:1.2; }}
+.deck {{ position:absolute; left:50px; right:50px; top:460px; height:900px; z-index:2; }}
+article {{ position:absolute; inset:0; display:grid; place-items:center; padding:48px; border-radius:36px;
+  background:rgba(15,23,42,.42); border:4px solid #f59e0b; font-size:64px; font-weight:800; text-align:center;
+  opacity:0; animation:card var(--card-duration,2s) linear both;
+  animation-delay:var(--card-delay,0s); }}
+@keyframes card {{
+  0% {{ opacity:0; transform:scale(.96); }}
+  4%,94% {{ opacity:1; transform:scale(1); }}
+  100% {{ opacity:0; transform:scale(.98); }}
+}}
+.host {{ position:absolute; bottom:90px; z-index:3; width:240px; height:240px; border-radius:50%; object-fit:cover; background:#111827; }}
+.host.cat {{ left:150px; }}
+.host.dog {{ right:150px; }}
+.host.talk {{ opacity:0; animation:speak linear 1; }}
+@keyframes speak {{ 0%,100% {{ opacity:1; }} }}
+</style></head><body>{short_broll_markup}<div class="badge">{badge}</div><h1>{hook}</h1><div class="deck">{''.join(cards)}</div>{avatars}</body></html>"""
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            with tempfile.TemporaryDirectory(prefix="tshort_") as video_dir:
+                context = browser.new_context(
+                    viewport={"width": 1080, "height": 1920},
+                    record_video_dir=video_dir,
+                    record_video_size={"width": 1080, "height": 1920},
+                )
+                page = context.new_page()
+                video = page.video
+                try:
+                    page.set_content(short_html, wait_until="load")
+                    page.wait_for_timeout(max(1, round(duration * 1000)))
+                finally:
+                    context.close()
+                subprocess.run(
+                    [
+                        "ffmpeg", "-y", "-i", video.path(),
+                        "-vf", f"fps={VIDEO_FPS},scale=1080:1920:flags=lanczos,format=yuv420p",
+                        "-t", f"{duration:.6f}", "-an", "-r", str(VIDEO_FPS),
+                        "-c:v", "libx264", "-preset", "medium", "-crf", VIDEO_CRF,
+                        "-pix_fmt", "yuv420p", "tutorial_short_visual.mp4",
+                    ],
+                    check=True,
+                )
+        finally:
+            browser.close()
+    subprocess.run(
+        [
+            "ffmpeg", "-y", "-i", "tutorial_short_visual.mp4", "-i", "tutorial_short.mp3",
+            "-vf", "ass=tutorial_short.ass",
+            "-c:v", "libx264", "-preset", "medium", "-crf", VIDEO_CRF,
+            "-r", str(VIDEO_FPS), "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-b:a", "128k", "-shortest", "tutorial_short.mp4",
+        ],
+        check=True,
+    )
+    return "tutorial_short.mp4", duration
