@@ -194,11 +194,11 @@ class PriceModuleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_market_quote(0, 1.0, now, "BTC", "unit-test")
         result = validate_market_quote(50000, 1.5, now, "BTC", "unit-test")
-        self.assertEqual(result["price"], 50000)
-        self.assertEqual(result["change_pct"], 1.5)
+        self.assertEqual(result, (50000, 1.5))
 
     def test_market_series_checks_minimum_history(self):
-        candles = [[i, None, None, None, 100 + i] for i in range(5)]
+        now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
+        candles = [[now_ms + i * 60000, None, None, None, 100 + i] for i in range(5)]
         closes = validate_market_series(candles, "1d", 5, "unit-test")
         self.assertEqual(closes, [100, 101, 102, 103, 104])
         with self.assertRaises(ValueError):
