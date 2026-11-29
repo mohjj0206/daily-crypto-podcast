@@ -1691,7 +1691,7 @@ def render_main_story(story):
                         "title": item["page"].get("big", story.get("topic_title", "")),
                         "body": " ".join(item["page"].get("lines") or []),
                         "layout": "minimal_story",
-                    }) or story.get("broll_keywords")
+                    })
                     requested_broll = broll_engine.fetch_pixabay_broll_reel(
                         page_broll_query,
                         item["dur"],
