@@ -91,6 +91,31 @@ class BrollSemanticQueryTests(unittest.TestCase):
             broll_engine._hit_matches_query(hit, "bitcoin cryptocurrency")
         )
 
+    def test_every_alternative_search_keeps_the_crypto_entity(self):
+        query = presentation.assign_broll_query({
+            "title": "比特幣挖礦算力與礦工收入",
+            "body": "Bitcoin mining rigs and hashrate.",
+        })
+        phrases = [part.strip() for part in query.split(",") if part.strip()]
+        self.assertGreaterEqual(len(phrases), 2)
+        self.assertTrue(all("bitcoin" in phrase for phrase in phrases))
+
+    def test_generic_asset_library_metadata_is_not_a_scene_match(self):
+        result = broll_engine._score_hit_relevance(
+            {"title": "bitcoin ocean sea blue sky clouds", "tags": "bitcoin ocean sea blue sky clouds"},
+            "bitcoin blockchain transaction",
+        )
+        self.assertFalse(result["accepted"])
+        self.assertIn("insufficient_scene_tags", result["reason"])
+
+    def test_bearish_direction_must_be_present_even_when_asset_matches(self):
+        self.assertFalse(
+            broll_engine._hit_matches_query(
+                {"tags": "bitcoin bull market price rally"},
+                "bitcoin bear market selloff",
+            )
+        )
+
     def test_asset_and_scene_tags_must_both_match(self):
         relevant = {"tags": "bitcoin blockchain cryptocurrency digital network"}
         unrelated = {"tags": "bitcoin ocean sea blue sky clouds"}
