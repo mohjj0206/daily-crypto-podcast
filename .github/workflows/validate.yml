@@ -66,6 +66,7 @@ jobs:
             scripts/text.py \
             scripts/ai_provider.py \
             scripts/youtube_metadata.py \
+            scripts/story_research.py \
             scripts/tutorial.py \
             scripts/editorial.py \
             chart_maker.py \
