@@ -289,3 +289,6 @@
 | `media/story_slides.py` | SOURCE | Mini Story 投影片 HTML、B-roll 背景嵌入、KPI／圖表浮層與揭示時間動畫。 |
 
 | `tests/test_media_modules.py` | TEST | 包含 Mini Story ASS 字幕清理與時間格式的離線回歸測試。 |
+
+
+| `media/story_capture.py` | SOURCE | Mini Story 投影片 Playwright 錄影、錄影驗收與 FFmpeg 轉檔。 |
