@@ -18,6 +18,7 @@ import subprocess
 import tempfile
 
 import media_asset_library
+from media.broll_visual_relevance import score_video_relevance
 
 # ── 常數 ──────────────────────────────────────────────
 HORIZONTAL = "horizontal"
@@ -462,8 +463,21 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
                 record, relevance = candidate, candidate_relevance
                 break
         if record:
-            media_asset_library.mark_asset_used(record)
             local = record["path"]
+            visual = score_video_relevance(local, query)
+            _audit_broll(
+                "library_visual_screen", query=query,
+                asset_key=record.get("asset_key"), title=record.get("title", ""),
+                visual_relevance=visual,
+            )
+            if not visual.get("accepted"):
+                _audit_broll(
+                    "library_rejected", query=query,
+                    asset_key=record.get("asset_key"),
+                    reason=visual.get("reason"), visual_relevance=visual,
+                )
+                continue
+            media_asset_library.mark_asset_used(record)
             library_id = f"library:{record['asset_key']}"
             _episode_used_ids.add(library_id)
             used.append(library_id)
@@ -471,8 +485,9 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
             library_item = _library_manifest(record, query, orient)
             library_item["relevance_score"] = relevance["score"]
             library_item["relevance_reason"] = relevance["reason"]
+            library_item["visual_relevance"] = visual
             _episode_manifest.append(library_item)
-            _audit_broll("selected", query=query, provider="asset_library", asset_id=library_id, title=record.get("title", ""), relevance=relevance)
+            _audit_broll("selected", query=query, provider="asset_library", asset_id=library_id, title=record.get("title", ""), relevance=relevance, visual_relevance=visual)
             print(f"[Asset Library] 命中既有素材：{query} -> {os.path.basename(local)}")
             return local
 
@@ -516,6 +531,19 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
                     last_reason = "下載失敗"
                     continue
                 local = dest
+            visual = score_video_relevance(local, query)
+            _audit_broll(
+                "pixabay_visual_screen", query=query, asset_id=str(video_id),
+                title=str(hit.get("title") or ""), source_url=str(hit.get("pageURL") or ""),
+                visual_relevance=visual,
+            )
+            if not visual.get("accepted"):
+                last_reason = visual.get("reason", "視覺關聯性未達門檻")
+                _audit_broll(
+                    "candidate_rejected", query=query, asset_id=str(video_id),
+                    reason=last_reason, visual_relevance=visual,
+                )
+                continue
             used.append(video_id)
             _episode_used_ids.add(video_id)
             _episode_stats[orient]["success"] += 1
@@ -537,7 +565,9 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
                 "reused_from_library": False,
                 "relevance_score": relevance["score"],
                 "relevance_reason": relevance["reason"],
+                "visual_relevance": visual,
             })
+            _audit_broll("selected", query=query, provider="Pixabay", asset_id=str(video_id), title=str(hit.get("tags") or query), relevance=relevance, visual_relevance=visual)
             library_record = _save_short_library_clip(local, hit, orient, query)
             if library_record:
                 media_asset_library.mark_asset_used(library_record)
@@ -600,6 +630,17 @@ def fetch_pixabay_broll_reel(
             _audit_broll("library_candidate", query=query, asset_key=key, title=record.get("title", ""), tags=record.get("tags", ""), relevance=relevance)
             if not relevance["accepted"]:
                 continue
+            visual = score_video_relevance(record["path"], query)
+            _audit_broll(
+                "library_visual_screen", query=query, asset_key=key,
+                title=record.get("title", ""), visual_relevance=visual,
+            )
+            if not visual.get("accepted"):
+                _audit_broll(
+                    "library_rejected", query=query, asset_key=key,
+                    reason=visual.get("reason"), visual_relevance=visual,
+                )
+                continue
             media_asset_library.mark_asset_used(record)
             selected_library_keys.add(key)
             _episode_used_ids.add(f"library:{key}")
@@ -621,6 +662,7 @@ def fetch_pixabay_broll_reel(
                 f"library:{key}",
                 query,
                 True,
+                visual,
             ))
     if selected:
         print(f"[Asset Library] 已從本地素材庫先取得 {len(selected)}/{required} 段。")
@@ -668,9 +710,22 @@ def fetch_pixabay_broll_reel(
         source_path = os.path.join(cache_path, f"{orient}_{video_id}{ext}")
         if not os.path.exists(source_path) and not _download(video_url, source_path):
             continue
+        source_query = query_by_id.get(video_id, queries[0] if queries else "")
+        visual = score_video_relevance(source_path, source_query)
+        _audit_broll(
+            "pixabay_visual_screen", query=source_query, asset_id=str(video_id),
+            title=str(hit.get("title") or hit.get("tags") or ""),
+            source_url=str(hit.get("pageURL") or ""), visual_relevance=visual,
+        )
+        if not visual.get("accepted"):
+            _audit_broll(
+                "candidate_rejected", query=source_query, asset_id=str(video_id),
+                reason=visual.get("reason"), visual_relevance=visual,
+            )
+            continue
         _episode_used[orient].append(video_id)
         _episode_used_ids.add(video_id)
-        selected.append((source_path, hit, str(video_id), query_by_id.get(video_id, queries[0] if queries else ""), False))
+        selected.append((source_path, hit, str(video_id), source_query, False, visual))
 
     if not selected:
         _episode_stats[orient]["failed"] += required
@@ -687,7 +742,7 @@ def fetch_pixabay_broll_reel(
     with tempfile.TemporaryDirectory(prefix="broll_reel_") as work:
         segment_paths = []
         elapsed = 0.0
-        for index, (source_path, hit, video_id, source_query, from_library) in enumerate(selected):
+        for index, (source_path, hit, video_id, source_query, from_library, visual) in enumerate(selected):
             remaining = target_duration - elapsed
             if remaining <= 0:
                 break
@@ -762,8 +817,9 @@ def fetch_pixabay_broll_reel(
                     "reused_from_library": bool(from_library),
                     "relevance_score": relevance["score"],
                     "relevance_reason": relevance["reason"],
+                    "visual_relevance": visual,
                 })
-                _audit_broll("selected", query=source_query, provider=hit.get("provider", "Pixabay"), asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), relevance=relevance)
+                _audit_broll("selected", query=source_query, provider=hit.get("provider", "Pixabay"), asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), relevance=relevance, visual_relevance=visual)
 
         if not segment_paths:
             _episode_stats[orient]["failed"] += required
