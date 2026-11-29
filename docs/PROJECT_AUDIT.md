@@ -470,3 +470,12 @@
 - 單幣專題文字清理改共用 `scripts.text.clean_txt`，保留原本 HTML unescape、平台名稱正規化及空白折疊結果。
 - 新增 `tests/test_special_topic_helpers.py`，驗證 provider wrapper 與文字清理，不呼叫外部 AI 或網路。
 - 以上變更沒有啟動正式製片、TTS、FFmpeg、Playwright 或 YouTube 上傳。
+
+
+## 37. Mini Story 投影片 HTML 職責拆分
+
+- 新增 `media/story_slides.py`，集中 Mini Story 的投影片 HTML、B-roll data URI 嵌入、KPI／圖表顯示時段與重點揭示動畫。
+- `build_minimal_story.py` 保留原函式相容匯入，Playwright 錄製、FFmpeg 輸出與原有時間軸仍由入口流程協調。
+- `build_minimal_story.py` 從約 1,760 行降至約 1,481 行；移除因搬移 B-roll HTML 而不再使用的 `base64` import。
+- 新增 HTML escaping、slide duration 與 B-roll data URI 離線測試；CI 加入新模組 py_compile 及 import smoke test。
+- 沒有啟動 Playwright、FFmpeg 或正式製片。
