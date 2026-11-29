@@ -27,6 +27,7 @@ from media.thumbnails import write_tutorial_thumb
 from media.main_renderer import render_main_video
 from media.short_renderer import render_short_video
 from media.slide_renderer import render_animated_slide
+from media.slide_capture import capture_slide_video
 from media.topic_art import generate_topic_icon
 from media.tutorial_episode import render_tutorial_episode
 from media.ffmpeg_utils import escape_filter_path, ensure_nonempty_file
@@ -61,6 +62,11 @@ class MainRendererModuleTests(unittest.TestCase):
 class ShortRendererModuleTests(unittest.TestCase):
     def test_short_renderer_is_exposed_without_starting_pipeline(self):
         self.assertTrue(callable(render_short_video))
+
+
+class SlideCaptureModuleTests(unittest.TestCase):
+    def test_slide_capture_helper_is_importable_without_launching_browser(self):
+        self.assertTrue(callable(capture_slide_video))
 
 
 class SlideRendererModuleTests(unittest.TestCase):
