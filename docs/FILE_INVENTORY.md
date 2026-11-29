@@ -213,3 +213,5 @@
 | `data/dca.py` | SOURCE | DCA 排程、帳本更新、歷史匯率換算與美元績效視圖；行情 API 以依賴注入方式提供。 |
 
 | `data/onchain.py` | SOURCE | 鏈上活動、衍生品多空比、現貨成交量、穩定幣市值與相關報告格式化。 |
+
+| `data/mvrv.py` | SOURCE | BTC MVRV Z-Score 即時資料、來源驗證、備援與 48 小時快取。 |
