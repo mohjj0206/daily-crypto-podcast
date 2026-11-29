@@ -67,8 +67,8 @@
 
 | 路徑 | 分類 | 用途與後續方向 |
 |---|---|---|
-| `.cursor/prompt.txt` | REVIEW | 2026-11-26 的舊任務提示，內容包含特定舊任務與不再適用的規則；先歸檔或改成目前專案規範。 |
-| `.cursor/output.txt` | ARCHIVE | 舊任務執行紀錄，不是程式 runtime 必需；保留歷史，後續可移到 docs/archive。 |
+| `.cursor/prompt.txt` | REMOVED | 2026-11-26 的一次性舊任務提示，含危險的清除與切分支指令；已無任何規則引用，移除。 |
+| `.cursor/output.txt` | REMOVED | 2026-11-26 的舊任務執行日誌，不是 runtime 必需且規則已不再使用；內容仍可由 Git 歷史回溯。 |
 | `.cursor/rules/workflow.mdc` | REFACTOR | IDE 工作規則含自動 push、checkout 與 clean 等高風險指令；應改為分支、審核與明確授權規範。 |
 | `.gemini/styleguide.md` | REFACTOR | 規則要求每次直接 push，與本專案應先驗證、避免觸發上傳的流程不一致。 |
 
