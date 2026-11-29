@@ -62,65 +62,6 @@ def _circularize_avatar(path, out_path):
     return out_path
 
 
-def resolve_avatar_input(preferred, speaker):
-    """確保傳給 FFmpeg -i 的頭像一定存在且為圓形。
-
-    依序檢查 `<speaker>_avatar.png`、`<speaker>_single.png`、
-    `<speaker>_single.png.png`、`avatar.png`，取第一個存在的檔案，
-    重新裁為圓形後**確認產出檔案存在**再回傳；若某來源損壞（如 CI 產生的
-    0 位元或截圖失敗），自動跳到下一個候選，避免 FFmpeg 拿到不存在的
-    `cat_avatar.png`／`dog_avatar.png` 而 exit status 234。
-    """
-    candidates = [
-        preferred or f"{speaker}_avatar.png",
-        f"{speaker}_avatar.png",
-        f"{speaker}_single.png",
-        f"{speaker}_single.png.png",
-        "avatar.png",
-    ]
-    seen = set()
-    out_path = f"{speaker}_avatar_overlay.png"
-    for candidate in candidates:
-        if not candidate or candidate in seen:
-            continue
-        seen.add(candidate)
-        if not os.path.exists(candidate):
-            continue
-        try:
-            produced = _circularize_avatar(candidate, out_path)
-        except (OSError, ValueError) as error:
-            print(
-                f"[Minimal] 頭像來源 {candidate} 無法讀取（{error}），"
-                "改用下一個候選。"
-            )
-            continue
-        if os.path.exists(produced):
-            if candidate != preferred:
-                print(
-                    f"[Minimal] 使用圓形備援頭像 {candidate} -> {produced}。"
-                )
-            return produced
-    raise FileNotFoundError(
-        f"No usable avatar for {speaker}: tried {list(seen)}."
-    )
-
-# 單一主題總口播字數目標（含開場；頁數不設硬性限制）。
-TARGET_MIN_CHARS = 2600
-TARGET_MAX_CHARS = 3400
-# 每頁短句上限與每行字數上限。
-MAX_LINES_PER_SLIDE = 4
-MAX_LINE_CHARS = 14
-
-# 根目錄自訂深度素材檔（CHATGPT.txt）。CI 跑在 Linux 為大小寫敏感，
-# 因此同時偵測 .txt 與 .TXT 兩種檔名，避免跨平台找不到檔案。
-CHATGPT_FILENAMES = ("CHATGPT.txt", "CHATGPT.TXT")
-# 有效內文（去除 # 註解與空白行後）超過此字數才進入專屬主題製片模式。
-CHATGPT_MIN_CHARS = 100
-# 男主播唯一名稱為「比特汪」：本模組自己的文字清洗函式，
-# 無條件把「位元汪／位元犬」等錯誤譯名一律修正為「比特汪」。
-_WRONG_DOG_RE = re.compile(r"位元[汪犬]")
-
-
 def _clean_text(text):
     """共用文字清理：統一主播名稱，並移除不應出現在節目中的外部品牌字眼。"""
     cleaned = presentation.sanitize_text(str(text or ""))
