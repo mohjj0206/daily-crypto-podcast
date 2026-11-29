@@ -37,6 +37,10 @@ def _build_short_speaker_timeline(short_segments, short_dialogues):
 
 def render_short_video(sdata, mdata, config, *, dependencies):
     Image = dependencies["Image"]
+    ImageDraw = dependencies["ImageDraw"]
+    ImageFont = dependencies["ImageFont"]
+    get_system_font_path = dependencies["get_system_font_path"]
+    split_caption_by_pixel_width = dependencies["split_caption_by_pixel_width"]
     OpenCC = dependencies["OpenCC"]
     ThreadPoolExecutor = dependencies["ThreadPoolExecutor"]
     sync_playwright = dependencies["sync_playwright"]
@@ -145,13 +149,31 @@ def render_short_video(sdata, mdata, config, *, dependencies):
     with open("short_audio_list.txt", "w", encoding="utf-8") as audio_list:
         for _, filename, _, _ in short_segments:
             audio_list.write(f"file '{filename}'\n")
+    # Decode and concatenate to lossless PCM. MP3 stream-copy can carry encoder
+    # delay/padding across segment boundaries and make the muxer cut the final words.
     subprocess.run(
         [
             "ffmpeg", "-y", "-f", "concat", "-safe", "0",
-            "-i", "short_audio_list.txt", "-c", "copy", "short_audio.mp3",
+            "-i", "short_audio_list.txt", "-vn", "-ar", "48000", "-ac", "2",
+            "-c:a", "pcm_s16le", "short_audio.wav",
         ],
         check=True,
     )
+    concatenated_audio_duration = float(subprocess.check_output(
+        [
+            "ffprobe", "-v", "error", "-show_entries", "format=duration",
+            "-of", "default=noprint_wrappers=1:nokey=1", "short_audio.wav",
+        ]
+    ).decode().strip())
+    estimated_audio_duration = short_audio_duration
+    if abs(concatenated_audio_duration - estimated_audio_duration) > 0.35:
+        raise RuntimeError(
+            "Shorts audio timeline mismatch: "
+            f"segments={estimated_audio_duration:.3f}s, "
+            f"concatenated WAV={concatenated_audio_duration:.3f}s. "
+            "Refusing to render potentially truncated narration/subtitles."
+        )
+    short_audio_duration = concatenated_audio_duration
 
     short_ass_header = (
         "[Script Info]\nScriptType: v4.00+\nWrapStyle: 2\n"
@@ -166,18 +188,24 @@ def render_short_video(sdata, mdata, config, *, dependencies):
         "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, "
         "MarginV, Effect, Text\n"
     )
+    short_caption_font = ImageFont.truetype(get_system_font_path(), 68)
+    short_caption_measure = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    short_caption_max_width = SHORT_VIDEO_WIDTH - 160
     short_subtitle_events = []
     subtitle_time = 0.0
     for _, _, spoken_text, segment_duration in short_segments:
         clean_text = re.sub(r"[{}\\]", "", spoken_text).strip()
-        subtitle_chunks = split_short_subtitle_text(clean_text)
-        total_width = sum(
-            short_subtitle_visual_width(chunk)
-            for chunk, _ in subtitle_chunks
+        subtitle_chunks = split_caption_by_pixel_width(
+            short_caption_measure, clean_text, short_caption_font,
+            short_caption_max_width,
         )
+        chunk_widths = [
+            max(1, short_caption_font.getlength(chunk))
+            for chunk in subtitle_chunks
+        ]
+        total_width = sum(chunk_widths)
         segment_time = subtitle_time
-        for index, (chunk, scale_percent) in enumerate(subtitle_chunks):
-            chunk_width = short_subtitle_visual_width(chunk)
+        for index, (chunk, chunk_width) in enumerate(zip(subtitle_chunks, chunk_widths)):
             subtitle_end = (
                 subtitle_time + segment_duration
                 if index == len(subtitle_chunks) - 1
@@ -185,13 +213,9 @@ def render_short_video(sdata, mdata, config, *, dependencies):
             )
             highlighted = re.sub(
                 keyword_pattern,
-                r"{\\b1\\c&H0024BFFF&}\1{\\b0\\c&H0000D7FF&}",
+                r"{\\b1\\c&H0024BFFF&}\\1{\\b0\\c&H0000D7FF&}",
                 chunk,
             )
-            if scale_percent != 100:
-                highlighted = (
-                    f"{{\\fscx{scale_percent}\\fscy{scale_percent}}}{highlighted}"
-                )
             highlighted = r"{\an2\pos(540,1650)}" + highlighted
             short_subtitle_events.append(
                 f"Dialogue: 0,{fmt_ass_t(segment_time)},{fmt_ass_t(subtitle_end)},"
@@ -199,6 +223,11 @@ def render_short_video(sdata, mdata, config, *, dependencies):
             )
             segment_time = subtitle_end
         subtitle_time += segment_duration
+    if abs(subtitle_time - short_audio_duration) > 0.25:
+        raise RuntimeError(
+            "Shorts subtitle timeline does not cover the full narration: "
+            f"subtitles={subtitle_time:.3f}s, audio={short_audio_duration:.3f}s."
+        )
     with open("subs_short.ass", "w", encoding="utf-8") as subtitle_file:
         subtitle_file.write(short_ass_header + "\n".join(short_subtitle_events))
 
@@ -511,7 +540,7 @@ window.fitShortLayout = () => {{
             browser.close()
 
     mux_command = [
-        "ffmpeg", "-y", "-i", "short_visual.mp4", "-i", "short_audio.mp3",
+        "ffmpeg", "-y", "-i", "short_visual.mp4", "-i", "short_audio.wav",
         "-vf", "ass=subs_short.ass",
     ]
     if is_test:
@@ -528,7 +557,7 @@ window.fitShortLayout = () => {{
     subprocess.run(mux_command, check=True)
     expected_short_duration = 15.0 if is_test else short_audio_duration
     verified_duration = verify_media_output(
-        "short.mp4", expected_duration=expected_short_duration, tolerance=1.25
+        "short.mp4", expected_duration=expected_short_duration, tolerance=0.35
     )
     print(
         f"Shorts output verified: {verified_duration:.2f}s "

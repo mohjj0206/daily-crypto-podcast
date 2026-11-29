@@ -1435,8 +1435,11 @@ def run_coin_special():
                     "timeline": broll_manifest,
                     "sources": broll_engine.get_episode_manifest(),
                     "search_audit": broll_engine.get_episode_audit(),
-                    "search_audit_method": "Pixabay title/tag keyword relevance v1",
-                    "visual_frame_analysis": False,
+                    "search_audit_summary": broll_engine.get_episode_audit_summary(),
+                    "metadata_relevance_method": "Pixabay title/tag keyword relevance v1",
+                    "visual_frame_analysis": True,
+                    "visual_score_method": "OpenCLIP ViT-B-32 laion2b_s34b_b79k; 3 sampled frames",
+                    "visual_acceptance_threshold": 0.22,
                 },
                 manifest_file, ensure_ascii=False, indent=2
             )

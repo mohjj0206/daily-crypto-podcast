@@ -1,5 +1,6 @@
 """Playwright capture and FFmpeg assembly for animated presentation slides."""
 
+import json
 import os
 import subprocess
 import tempfile
@@ -59,10 +60,61 @@ def capture_slide_video(
             # Prepare only the first spoken point before measuring layout. Hidden future
             # points must not force the title/body to shrink or scale the whole frame.
             page.evaluate("() => window.prepareSlideLayout && window.prepareSlideLayout()")
-            if not page.evaluate("() => window.fitSlideLayout()"):
-                print(
-                    f"Slide {idx} still overflows at the readability floor; "
-                    "kept native size instead of shrinking the entire frame."
+            # Pin the narration panel and active content to the true viewport center.
+            page.evaluate("""() => {
+              const frame = document.querySelector('.frame');
+              if (frame) {
+                frame.style.setProperty('left', '5%', 'important');
+                frame.style.setProperty('right', '5%', 'important');
+                frame.style.setProperty('width', '90%', 'important');
+              }
+              document.querySelectorAll('.reveal-node.is-active').forEach(node => {
+                node.style.setProperty('margin-left', 'auto', 'important');
+                node.style.setProperty('margin-right', 'auto', 'important');
+              });
+            }""")
+            layout_ok = page.evaluate("() => window.fitSlideLayout()")
+            layout_audit = page.evaluate("""() => {
+              const rect = el => {
+                if (!el) return null;
+                const r = el.getBoundingClientRect();
+                return {left:+r.left.toFixed(1), right:+r.right.toFixed(1),
+                  top:+r.top.toFixed(1), bottom:+r.bottom.toFixed(1),
+                  width:+r.width.toFixed(1), height:+r.height.toFixed(1),
+                  scrollWidth:el.scrollWidth, clientWidth:el.clientWidth,
+                  scrollHeight:el.scrollHeight, clientHeight:el.clientHeight};
+              };
+              const frame = document.querySelector('.frame');
+              const content = document.querySelector('.content');
+              const active = [...document.querySelectorAll(
+                '.reveal-node.is-active, .frame li, .impact-quote-text, .impact-sub, .step-text, .versus-body, .timeline-card, .spotlight-card, .metric-card'
+              )].filter(el => el.getClientRects().length)
+                .map(el => ({text:(el.innerText || '').slice(0,240), ...rect(el)}));
+              const frameRect = frame ? frame.getBoundingClientRect() : null;
+              const centeredNodes = [...document.querySelectorAll('.reveal-node.is-active')]
+                .filter(el => el.getClientRects().length)
+                .map(el => {
+                  const r = el.getBoundingClientRect();
+                  return +Math.abs((r.left + r.right) / 2 - innerWidth / 2).toFixed(1);
+                });
+              return {viewport:{width:innerWidth,height:innerHeight},
+                frame:rect(frame), content:rect(content),
+                frame_center_offset_px: frameRect ? +Math.abs((frameRect.left + frameRect.right) / 2 - innerWidth / 2).toFixed(1) : null,
+                active_center_offsets_px:centeredNodes, active};
+            }""")
+            centered = (
+                layout_audit.get("frame_center_offset_px") is not None
+                and layout_audit["frame_center_offset_px"] <= 3
+                and all(value <= 12 for value in layout_audit.get("active_center_offsets_px", []))
+            )
+            layout_audit.update({"slide": idx, "passed": bool(layout_ok and centered)})
+            with open("daily_slide_layout_audit.jsonl", "a", encoding="utf-8") as audit_file:
+                audit_file.write(json.dumps(layout_audit, ensure_ascii=False) + "\n")
+            print("[SLIDE_LAYOUT_AUDIT] " + json.dumps(layout_audit, ensure_ascii=False))
+            if not layout_audit["passed"]:
+                raise RuntimeError(
+                    f"Slide {idx} failed final layout verification; "
+                    "refusing to render cropped slide text."
                 )
             page.evaluate("() => window.resetSlideRevealClock && window.resetSlideRevealClock()")
             page.wait_for_timeout(max(1, round(capture_preroll * 1000)))

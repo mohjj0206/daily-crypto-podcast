@@ -25,6 +25,7 @@ from media.subtitles import (
     highlight_key_numbers,
     short_subtitle_visual_width,
     split_short_subtitle_text,
+    split_caption_by_pixel_width,
     wrap_by_width,
 )
 
@@ -224,6 +225,10 @@ def render_short_video(sdata, mdata, config):
         sdata, mdata, config,
         dependencies={
             "Image": Image,
+            "ImageDraw": ImageDraw,
+            "ImageFont": ImageFont,
+            "get_system_font_path": get_system_font_path,
+            "split_caption_by_pixel_width": split_caption_by_pixel_width,
             "OpenCC": OpenCC,
             "ThreadPoolExecutor": ThreadPoolExecutor,
             "sync_playwright": sync_playwright,
@@ -330,6 +335,10 @@ def _write_broadcast_ass(path, timed_lines, start_time):
         path, timed_lines, start_time,
         presentation=presentation,
         opencc_class=OpenCC,
+        image_class=Image,
+        image_draw_class=ImageDraw,
+        image_font_class=ImageFont,
+        get_system_font_path=get_system_font_path,
         main_video_width=MAIN_VIDEO_WIDTH,
         main_video_height=MAIN_VIDEO_HEIGHT,
         punctuation_pattern=punct_pat,
