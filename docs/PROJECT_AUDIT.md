@@ -315,3 +315,13 @@
 - `market_data.py` 從約 1,591 行降至約 1,148 行。
 - 新增鏈上／超賣與穩定幣報告純函式測試，CI 加入編譯與 import smoke test。
 - 本階段沒有呼叫 OKX、Bybit、Blockchain.com 或 DefiLlama API，也沒有執行製片。
+
+
+## 28. 第二十五個模組拆分：MVRV Z-Score
+
+- 新增 `data/mvrv.py`，集中 CoinMetrics 與 MacroMicro MVRV Z-Score 資料取得、計算、時效驗證、來源標記與 48 小時快取。
+- 只接受明確標記為 Z-Score 的資料；不將 MVRV Ratio 或價格回撤代理值冒充 Z-Score。
+- `market_data.fetch_btc_mvrv()` 與 `fetch_mvrv()` 透過相容匯入維持既有介面。
+- 模組直接依賴 `data.news` 的 HTTP helper，沒有反向匯入 `market_data`。
+- `market_data.py` 從約 703 行進一步降至約 480 行。
+- 新增 CI 編譯與匯入檢查；未呼叫外部 API，未改寫 MVRV 快取。
