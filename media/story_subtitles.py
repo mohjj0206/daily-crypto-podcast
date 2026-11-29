@@ -41,6 +41,20 @@ def split_ass_subtitle(text, max_width, media_engine, font_size=54):
     chunks = []
     current = ""
     for token in tokens:
+        # A single long Latin token (URL, ticker, technical identifier) must not
+        # bypass the width guard simply because current is empty.
+        if font.getlength(token) > max_width:
+            if current.strip():
+                chunks.append(current.strip())
+                current = ""
+            for char in token:
+                candidate = current + char
+                if current and font.getlength(candidate) > max_width:
+                    chunks.append(current.strip())
+                    current = char
+                else:
+                    current = candidate
+            continue
         candidate = current + token
         if current and font.getlength(candidate) > max_width:
             if current.strip():
@@ -88,8 +102,13 @@ def build_ass(events, out_path, *, main_width, main_height, media_engine, presen
             elapsed_weight += weight
             line_end = end if index == len(chunks) - 1 else start + duration * elapsed_weight / total_weight
             if line_end > line_start:
+                # Force exact horizontal centering instead of relying only on
+                # style defaults; position remains above the platform UI safe area.
+                center_x = int(main_width / 2)
+                baseline_y = int(main_height - margin_v)
                 lines.append(
-                    f"Dialogue: 0,{fmt_ass(line_start)},{fmt_ass(line_end)},Main,,120,120,{margin_v},,{chunk}"
+                    f"Dialogue: 0,{fmt_ass(line_start)},{fmt_ass(line_end)},"
+                    f"Main,,0,0,0,,{{\\an2\\pos({center_x},{baseline_y})}}{chunk}"
                 )
             line_start = line_end
     if not lines:
