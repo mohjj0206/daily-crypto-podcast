@@ -1,11 +1,32 @@
-"""Regression tests for the extracted market-data submodules."""
+"""Regression tests for the focused data modules."""
 
 import time
 import unittest
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
+from data.dca import (
+    dca_usd_view,
+    latest_close_on_or_before,
+    scheduled_dca_dates,
+)
+from data.indicators import (
+    calc_rsi,
+    calc_sma,
+    calculate_rsi_series,
+    calculate_sma_series,
+    find_rsi_oversold_events,
+)
 from data.news import filter_recent_entries, is_core_crypto_news, is_pure_ai_news
+from data.onchain import (
+    format_oversold_report,
+    format_stablecoin_market_cap_report,
+)
+from data.prices import (
+    parse_source_datetime,
+    validate_market_quote,
+    validate_market_series,
+)
 
 
 class NewsModuleTests(unittest.TestCase):
@@ -87,11 +108,29 @@ class IndicatorModuleTests(unittest.TestCase):
         self.assertEqual(events[0]["low_rsi"], 20.0)
 
 
-from data.dca import (
-    dca_usd_view,
-    latest_close_on_or_before,
-    scheduled_dca_dates,
-)
+
+class IndicatorModuleTests(unittest.TestCase):
+    def test_simple_moving_average_and_rsi(self):
+        self.assertEqual(calc_sma([10, 20, 30], 2), "25")
+        self.assertEqual(calc_rsi([1, 2, 3, 4], 3), "50.00")
+
+    def test_series_calculations_preserve_warmup(self):
+        closes = [1, 2, 3, 2, 4, 5]
+        sma = calculate_sma_series(closes, 3)
+        rsi = calculate_rsi_series(closes, 3)
+        self.assertEqual(sma[:2], [None, None])
+        self.assertAlmostEqual(sma[2], 2.0)
+        self.assertIsNone(rsi[2])
+        self.assertIsNotNone(rsi[3])
+
+    def test_oversold_events_are_grouped(self):
+        history = [{"date": date(2026, 1, day)} for day in (1, 2, 3, 4, 5)]
+        values = [None, 25.0, 20.0, 35.0, 28.0]
+        events = find_rsi_oversold_events(
+            history, values, date(2026, 1, 5), threshold=30
+        )
+        self.assertEqual(len(events), 2)
+        self.assertEqual(events[0]["low_rsi"], 20.0)
 
 
 class DcaModuleTests(unittest.TestCase):
@@ -147,12 +186,6 @@ class DcaModuleTests(unittest.TestCase):
 
 
 
-from data.onchain import (
-    format_oversold_report,
-    format_stablecoin_market_cap_report,
-)
-
-
 class OnchainModuleTests(unittest.TestCase):
     def test_oversold_report_explains_indicator_limit(self):
         report = format_oversold_report(
@@ -177,13 +210,6 @@ class OnchainModuleTests(unittest.TestCase):
 
 
 
-from data.prices import (
-    parse_source_datetime,
-    validate_market_quote,
-    validate_market_series,
-)
-
-
 class PriceModuleTests(unittest.TestCase):
     def test_source_datetime_normalizes_to_utc(self):
         parsed = parse_source_datetime("2026-01-01T08:00:00+08:00")
@@ -203,6 +229,7 @@ class PriceModuleTests(unittest.TestCase):
         self.assertEqual(closes, [100, 101, 102, 103, 104])
         with self.assertRaises(ValueError):
             validate_market_series(candles[:2], "1d", 5, "unit-test")
+
 
 
 if __name__ == "__main__":
