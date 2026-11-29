@@ -513,12 +513,6 @@ def fetch_pixabay_broll_reel(
     max_clips = max(1, min(12, int(max_clips)))
     required = min(max_clips, max(1, int((target_duration + clip_seconds - 0.001) // clip_seconds)))
 
-    if not _api_key():
-        _episode_stats[orient]["missing_key"] += required
-        _episode_stats[orient]["requested"] += required
-        print("[Pixabay B-Roll] 缺少 API Key，使用既有動態背景。")
-        return None
-
     # 只使用本段口播衍生的主題詞；無法找到相關素材時寧可使用原生動態底片。
     queries = _clean_keywords(keywords)[:4]
     if not queries:
@@ -565,6 +559,8 @@ def fetch_pixabay_broll_reel(
 
     candidate_hits = []
     query_by_id = {}
+    if len(selected) < required and not _api_key():
+        _episode_stats[orient]["missing_key"] += required - len(selected)
     if len(selected) < required and _api_key():
         for query in queries:
             hits = _query_pixabay(query, orient)
