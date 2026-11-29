@@ -1112,7 +1112,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
     const frame = document.querySelector(".frame");
     const times = {reveal_ts_json};
     const endTimes = {reveal_end_ts_json};
-    const initialIndex = times.length && times[0] <= 0 ? 0 : -1;
+    const initialIndex = times.length ? 0 : -1;
     const start = performance.now();
     let clockOffset = 0;
     function apply(activeIndex) {{
@@ -1134,9 +1134,9 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
     window.prepareSlideLayout = () => apply(initialIndex);
     window.resetSlideRevealClock = () => {{
       clockOffset = (performance.now() - start) / 1000;
-      apply(initialIndex);
+      apply(-1);
     }};
-    if (!nodes.length || !times.length) {{
+    if (!nodes.length || !times.length {{
       apply(-1);
       return;
     }}
