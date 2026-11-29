@@ -166,6 +166,7 @@ def main():
             "visual_score_method": "OpenCLIP ViT-B-32 laion2b_s34b_b79k; 3 sampled frames",
             "visual_acceptance_threshold": 0.22,
             "note": "metadata relevance 與 CLIP frame similarity 分開記錄；視覺分數為抽樣影格的語意相似度，不代表人工逐格審片。",
+            "summary": broll_engine.get_episode_audit_summary(),
             "search_audit": broll_engine.get_episode_audit(),
         }, handle, ensure_ascii=False, indent=2)
         handle.write("\n")
