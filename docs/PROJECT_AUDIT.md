@@ -193,7 +193,7 @@
 
 ## 18. 第十二個模組拆分：Shorts renderer
 
-- 新增 `media/shorts_renderer.py`，集中 9:16 Shorts 腳本整理、雙主持人 TTS 排程、字幕切分與 ASS 產生、Pixabay 直式 B-roll、HTML 畫面、Playwright 錄影及 FFmpeg 音畫合成。
+- 新增 `media/short_renderer.py`，集中 9:16 Shorts 腳本整理、雙主持人 TTS 排程、字幕切分與 ASS 產生、Pixabay 直式 B-roll、HTML 畫面、Playwright 錄影及 FFmpeg 音畫合成。
 - `media_engine.py` 保留 `render_short_video(sdata, mdata, config)` 相容入口，透過明確參數注入 script_writer、presentation、broll_engine、TTS／字幕 helper、畫面尺寸與編碼設定。
 - 新模組內部延遲匯入 OpenCC、Pillow、Playwright；單純 import 不會啟動瀏覽器、呼叫 API 或執行 FFmpeg。
 - 新增 renderer import smoke test，CI 加入語法檢查與 import 驗證；尚未實際生成 Shorts。
