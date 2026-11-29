@@ -489,3 +489,12 @@
 - 新增離線測試，涵蓋 ASS 時間格式，以及清理標點時保留小數與百分比；CI 加入新模組語法與 import smoke。
 - 本輪只移動字幕程式責任，沒有改動字幕規則、字體大小、畫面邊界、時間分配邏輯或影片合成流程；未執行 TTS、Playwright、FFmpeg、正式製片或 YouTube 上傳。
 - 最新版本仍需以 GitHub Actions 結果確認；靜態程式碼變更不等同於完整影片同步驗收。
+
+
+## 38. Mini Story 投影片錄影與轉檔拆分
+
+- 新增 `media/story_capture.py`，將 Mini Story 的 Playwright context/page 錄影、B-roll 解碼播放確認、錄影檔驗收及 FFmpeg 輸出移出入口程式。
+- `build_minimal_story.py` 保留原 `render_slide_video()` 名稱的相容匯入；現有呼叫端不需改寫。
+- 新模組使用獨立的 Story HTML 結構與錄影時間軸，不直接套用每日主片 `media.slide_capture` 的 poster/tail 流程，避免改變既有成片時間軸。
+- `build_minimal_story.py` 從約 1,481 行降至約 1,405 行；CI 加入新模組編譯及入口匯入檢查。
+- 沒有啟動瀏覽器錄影、FFmpeg 或正式製片。
