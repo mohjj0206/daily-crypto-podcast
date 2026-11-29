@@ -207,7 +207,15 @@
 - 新增 main renderer import smoke test，CI 加入語法檢查；尚未實際產生主影片或呼叫 TTS／FFmpeg。
 - `media_engine.py` 由 1,468 行降至 759 行，減少 709 行。
 
-## 20. 建議執行階段
+## 20. 第十四個模組拆分：常青教學流程
+
+- 新增 `media/tutorial_episode.py`，抽出常青教學長片的流程協調：課程卡片與逐句語音展開、音訊時間線、教學卡片錄製、字幕／主持人合成、教學 Shorts 與縮圖輸出。
+- `media_engine.py` 保留 `render_tutorial_episode()` 相容入口，透過 dependencies 注入原有的 TTS、B-roll、Playwright、FFmpeg 與卡片 helper；既有檔名與輸出路徑不變。
+- 新模組 import 不會啟動 Playwright 或執行 FFmpeg；實際渲染仍待端到端驗收。
+- 新增 import smoke test，CI 加入語法檢查。
+- `media_engine.py` 由 757 行降至 668 行，減少 89 行。
+
+## 21. 建議執行階段
 
 ### Phase 1 — 盤點與依賴基線（已部分完成）
 - 已建立逐檔用途清冊與主要入口依賴圖。
@@ -221,7 +229,7 @@
 - 暫時不搬動影片素材與狀態 JSON，避免 CI 相對路徑失效。
 
 ### Phase 3 — 共用模組拆分（media_engine 第一批已完成）
-- 已從 media_engine 拆出 audio、timeline、subtitles、tts、thumbnails、avatars、branding、tutorial_cards、tutorial_render、topic_art；已拆大型 slide、Shorts 與 main renderer；下一步拆教學合成，再拆 market_data、script_writer。
+- 已從 media_engine 拆出 audio、timeline、subtitles、tts、thumbnails、avatars、branding、tutorial_cards、tutorial_render、topic_art；已拆大型 slide、Shorts 與 main renderer；已抽出常青教學流程協調；下一步檢查 media_engine 剩餘相容 helper，再拆 market_data、script_writer。
 - 以相容入口維持現有 Workflow 指令。
 - 每一批拆分獨立 commit，並跑語法與功能測試。
 
@@ -237,7 +245,7 @@
 - 分別產生主影片、Mini Story、教學片與 Shorts 預覽。
 - 最後由使用者明確確認後，才執行正式 YouTube 上傳驗收。
 
-## 21. 執行限制
+## 22. 執行限制
 
 - 不在整理過程中觸發每日排程、製片 Workflow 或 YouTube 上傳。
 - 不清空、覆寫或自動重置 `CHATGPT.TXT`。
