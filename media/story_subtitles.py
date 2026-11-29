@@ -34,6 +34,20 @@ def clean_subtitle_text(text, presentation):
     return re.sub(r"\s+", " ", "".join(cleaned)).strip()
 
 
+def latest_complete_subtitle_end(events, max_duration=60.0):
+    """Return the last complete spoken-caption boundary within a duration limit."""
+    ends = []
+    for event in events or []:
+        try:
+            _start, end, _spoken = event
+            value = float(end)
+        except (TypeError, ValueError):
+            continue
+        if 0 < value <= float(max_duration):
+            ends.append(value)
+    return max(ends) if ends else None
+
+
 def split_ass_subtitle(text, max_width, media_engine, font_size=54):
     """依字型實際寬度切成單行片段；每個片段獨立計時。"""
     font = ImageFont.truetype(media_engine.get_system_font_path(), font_size)
