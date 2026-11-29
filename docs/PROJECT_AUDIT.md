@@ -388,3 +388,12 @@
 - `script_writer.py` 的 `OpenCC` 匯入在整個檔案中只有匯入本身，沒有任何使用點；已移除這個無效匯入。
 - 專案目前由 `presentation.py` 統一處理繁簡與 TTS 文字正規化，`script_writer.py` 不需要自行初始化 OpenCC。
 - 本次沒有刪除 `opencc-python-reimplemented` 依賴，因為 `presentation.py` 等其他模組仍需要它。
+
+
+## 33. 第二十八個模組拆分：YouTube Metadata
+
+- 新增 `scripts/youtube_metadata.py`，將標題、說明欄看點及章節時間軸從每日腳本組裝器拆出。
+- `script_writer.py` 保留三個原函式名稱的相容匯入，既有 `generate_script()` 不需改變呼叫方式。
+- 新增離線測試，驗證標題備援、看點與逐字稿 slide anchor 的章節時間。
+- CI 加入新模組 py_compile 與 import smoke test。
+- 沒有呼叫 Gemini，也沒有觸發 YouTube 發布。
