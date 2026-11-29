@@ -3,7 +3,7 @@
 import inspect
 import unittest
 
-from media import slide_renderer
+from media import main_renderer, slide_renderer
 
 
 class SlideReadabilityTests(unittest.TestCase):
@@ -36,6 +36,38 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("titleSize > 42", source)
         self.assertIn("const minBodySize = 28", source)
         self.assertIn("Math.max(minBodySize, bodySize - 2)", source)
+
+
+    def test_slide_templates_do_not_force_fixed_editorial_labels(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+
+        for fixed_label in (
+            "CORE INSIGHT // 核心洞察",
+            "關鍵價位與結構結論",
+            "空方論點 ／ 籌碼風險",
+            "多方反擊 ／ 支撐依據",
+            "情境一：放量突破",
+            "情境二：縮量回測",
+            "情境三：跌破防守線",
+        ):
+            self.assertNotIn(fixed_label, source)
+
+    def test_editorial_labels_are_optional_and_escaped(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+
+        self.assertIn('slide_data.get("eyebrow")', source)
+        self.assertIn('slide_data.get("chart_badge")', source)
+        self.assertIn('slide_data.get("compare_positive_label")', source)
+        self.assertIn('slide_data.get("compare_risk_label")', source)
+        self.assertIn("html.escape", source)
+
+    def test_incomplete_comparison_does_not_invent_a_counterpoint(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        renderer_source = inspect.getsource(main_renderer.render_main_video)
+
+        self.assertIn("not compare_positive or not compare_risk", source)
+        self.assertIn('len(body_lines) > 1 else ""', renderer_source)
+        self.assertNotIn("若關鍵均線或量能未能確認", renderer_source)
 
 
 if __name__ == "__main__":
