@@ -443,6 +443,8 @@ def fetch_pixabay_broll_reel(
         cache_path,
         f"reel_{orient}_{int(time.time() * 1000)}_{len(selected)}.mp4",
     )
+    successful_segments = 0
+    segment_manifest = []
     with tempfile.TemporaryDirectory(prefix="broll_reel_") as work:
         segment_paths = []
         elapsed = 0.0
@@ -476,8 +478,8 @@ def fetch_pixabay_broll_reel(
             if os.path.isfile(segment_path) and os.path.getsize(segment_path) > 0:
                 segment_paths.append(segment_path)
                 elapsed += segment_duration
-                _episode_stats[orient]["success"] += 1
-                _episode_manifest.append({
+                successful_segments += 1
+                segment_manifest.append({
                     "provider": "Pixabay",
                     "asset_id": str(video_id),
                     "title": str(hit.get("tags") or source_query or "").strip(),
@@ -539,13 +541,32 @@ def fetch_pixabay_broll_reel(
                     check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 )
             except (OSError, subprocess.CalledProcessError) as error:
-                print(f"[Pixabay B-Roll] 原生動態補尾失敗，保留已取得素材：{error}")
-                os.replace(concat_path, reel_path)
+                # 不可把比旁白短的 B-roll 交給剪輯器；呼叫端會使用完整的原生動態背景。
+                _episode_stats[orient]["failed"] += required
+                print(f"[Pixabay B-Roll] 原生動態補尾失敗，整段退回原生動態背景：{error}")
+                return None
         else:
             os.replace(concat_path, reel_path)
 
+    # 最後再次量測成品，避免 FFmpeg 編碼、concat 或補尾異常造成畫面早於旁白結束。
+    final_duration = _probe_media_duration(reel_path)
+    if final_duration is None or final_duration + 0.15 < target_duration:
+        _episode_stats[orient]["failed"] += required
+        try:
+            if os.path.isfile(reel_path):
+                os.remove(reel_path)
+        except OSError:
+            pass
+        print(
+            f"[Pixabay B-Roll] 成品長度不足或無法驗證 "
+            f"({final_duration!r}s / 目標 {target_duration:.2f}s)，退回原生動態背景。"
+        )
+        return None
+
+    _episode_stats[orient]["success"] += successful_segments
+    _episode_manifest.extend(segment_manifest)
     print(
         f"[Pixabay B-Roll] 已建立 {len(segment_paths)} 段不重複素材串接，"
-        f"每段最長 {clip_seconds:.1f}s，總長目標 {target_duration:.1f}s。"
+        f"實測 {final_duration:.1f}s / 目標 {target_duration:.1f}s。"
     )
     return reel_path
