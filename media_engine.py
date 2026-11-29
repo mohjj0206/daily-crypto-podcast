@@ -2675,75 +2675,7 @@ def _tutorial_intro_and_outro(intro_seconds, outro_seconds, outro_pause):
     return intro_dur, has_intro
 
 
-def _tutorial_card_html(card, chart_markup, broll_path=None, card_duration=12.0):
-    layout = card.get("layout") or "impact"
-    title = html.escape(str(card.get("title") or ""))
-    headline = html.escape(str(card.get("headline") or ""))
-    myth = html.escape(str(card.get("myth") or ""))
-    truth = html.escape(str(card.get("truth") or ""))
-    steps = "".join(
-        f'<li><b>{index}</b><span>{html.escape(str(step))}</span></li>'
-        for index, step in enumerate(card.get("steps") or [], 1)
-    )
-    if layout == "compare":
-        body = (
-            '<div class="split"><article class="bad"><small>迷思 ❌</small>'
-            f'<p>{myth}</p></article><article class="good"><small>真相 ✅</small>'
-            f'<p>{truth}</p></article></div>'
-        )
-    elif layout == "steps":
-        body = f'<ol class="steps">{steps}</ol>'
-    elif layout == "chart" and chart_markup:
-        body = f'<div class="chart-row">{chart_markup}<aside><p>{truth}</p></aside></div>'
-    else:
-        body = f'<p class="giant">{headline}</p><p class="sub">{truth}</p>'
-    broll_markup = ""
-    if broll_path and os.path.isfile(broll_path):
-        with open(broll_path, "rb") as handle:
-            encoded = base64.b64encode(handle.read()).decode("ascii")
-        broll_markup = (
-            '<video autoplay muted playsinline preload="auto" '
-            f'src="data:video/mp4;base64,{encoded}"></video>'
-        )
-    return f"""<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
-<style>
-html,body {{ margin:0; width:1920px; height:1080px; overflow:hidden; background:#070b14; color:#f8fafc;
-  font-family:'Noto Sans CJK TC',sans-serif; }}
-video {{ position:absolute; inset:0; width:100%; height:100%; z-index:0;
-  object-fit:cover; border:0; border-radius:0; opacity:.78; }}
- .broll-shade {{ position:absolute; inset:0; z-index:1; background:rgba(3,8,18,.16); }}
-.safe {{ position:absolute; left:110px; right:110px; top:95px; bottom:150px; z-index:2;
-  padding:38px 46px; border:2px solid rgba(214,182,107,.72); border-radius:26px;
-  background:rgba(7,13,26,.34); backdrop-filter:blur(7px);
-  animation:tutorialDataCard var(--card-duration,12s) linear both; }}
-@keyframes tutorialDataCard {{
-  0% {{ opacity:0; }} 1.5%,98% {{ opacity:1; }} 100% {{ opacity:0; }}
-}}
-.kicker {{ color:#f59e0b; font-size:34px; font-weight:800; }}
-h1 {{ margin:12px 0 24px; font-size:54px; line-height:1.25; }}
-.giant {{ margin:20px 0; font-size:92px; font-weight:900; line-height:1.15; color:#fff7ed;
-  text-shadow:0 0 28px rgba(245,158,11,.45); animation:glow 2.8s ease-in-out infinite; }}
-.sub {{ font-size:36px; color:#cbd5e1; }}
-.split {{ display:grid; grid-template-columns:1fr 1fr; gap:28px; height:72%; }}
-article {{ border-radius:28px; padding:36px; }}
-.bad {{ background:rgba(63,18,24,.58); border:4px solid #ef4444; }}
-.good {{ background:rgba(5,46,26,.58); border:4px solid #22c55e; }}
-small {{ font-size:32px; font-weight:800; }}
-p {{ font-size:40px; line-height:1.35; }}
-.steps {{ list-style:none; margin:0; padding:0; position:relative; }}
-.steps::before {{ content:""; position:absolute; left:34px; top:36px; bottom:36px; width:4px; background:#f59e0b; }}
-.steps li {{ display:flex; gap:22px; align-items:center; margin:18px 0; font-size:36px;
-  animation:pop .45s ease-out both; }}
-.steps li:nth-child(2) {{ animation-delay:.15s; }}
-.steps li:nth-child(3) {{ animation-delay:.3s; }}
-.steps b {{ width:72px; height:72px; border-radius:50%; display:grid; place-items:center;
-  background:#f59e0b; color:#111827; }}
-.chart-row {{ display:grid; grid-template-columns:1.3fr .7fr; gap:24px; height:100%; }}
-.chart-row img {{ width:100%; height:620px; object-fit:contain; }}
-aside {{ border:4px solid #38bdf8; border-radius:24px; padding:28px; background:rgba(15,23,42,.52); }}
-@keyframes glow {{ 50% {{ text-shadow:0 0 42px rgba(245,158,11,.8); }} }}
-@keyframes pop {{ from {{ opacity:0; transform:translateY(16px); }} to {{ opacity:1; transform:none; }} }}
-</style></head><body>{broll_markup}{'<div class="broll-shade"></div>' if broll_markup else ''}<div class="safe" style="--card-duration:{max(0.1, float(card_duration)):.3f}s;"><div class="kicker">{title}</div><h1>{headline}</h1>{body}</div></body></html>"""
+from media.tutorial_cards import tutorial_card_html as _tutorial_card_html
 
 
 def _record_tutorial_card(browser, index, card, duration, chart_markup, broll_path=None):
