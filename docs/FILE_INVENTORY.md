@@ -35,7 +35,7 @@
 | 路徑 | 分類 | 用途與後續方向 |
 |---|---|---|
 | `build_and_upload.py` | KEEP/REFACTOR | 每日晨報入口；保留相容入口，未來只負責 pipeline orchestration。 |
-| `build_minimal_story.py` | KEEP/REFACTOR | Mini Story 入口；2,160 行，優先拆分內容、音訊、字幕、渲染與發布。 |
+| `build_minimal_story.py` | KEEP/REFACTOR | Mini Story 入口；約 2,020 行；旁白揭示時間已委派至 `media/timeline.py`，仍需拆分內容、字幕與渲染協調。 |
 | `build_special_topic.py` | KEEP/REFACTOR | 約 1,676 行；目前預設常青教學，另保留 MODE=coin_special 舊路徑；純資料選題與指標函式已抽至 `data/special_topic.py`。 |
 | `market_data.py` | KEEP/REFACTOR | 2,273 行；拆分新聞、行情、技術指標、鏈上、衍生品、MVRV、DCA。 |
 | `media_engine.py` | KEEP/REFACTOR | 363 行；19 個專責媒體模組已抽至 `media/`，本檔保留相容入口與教學流程協調。 |
@@ -51,7 +51,7 @@
 
 | 路徑 | 分類 | 用途與判斷 |
 |---|---|---|
-| `tests/test_media_modules.py` | KEEP | 使用 unittest 驗證音訊 sample、對話錨點、投影片時長、reveal 時間、Shorts 斷句、字幕標記、HTML escaping 與各新模組 import。 |
+| `tests/test_media_modules.py` | KEEP | 使用 unittest 驗證音訊 sample、對話錨點、投影片時長、逐句 reveal 時間、Shorts 斷句、字幕標記、HTML escaping 與各新模組 import。 |
 
 ## GitHub Actions
 
@@ -78,7 +78,7 @@
 |---|---|---|
 | `media/__init__.py` | KEEP | 共用媒體處理 package 標記。 |
 | `media/audio.py` | KEEP | 背景音生成、轉場音效生成與旁白混音。 |
-| `media/timeline.py` | KEEP | 對話解析、投影片錨點、頁面時長與 reveal 時間計算。 |
+| `media/timeline.py` | KEEP | 對話解析、投影片錨點、頁面時長、reveal 時間與 Mini Story 逐句 TTS 揭示計算。 |
 | `media/subtitles.py` | KEEP | ASS 時間格式、字幕視覺字寬、Shorts 斷句、換行、數字標示與 reveal 時間。 |
 | `media/tts.py` | KEEP | Google TTS SSML 分段、雙主持人語音合成、voice fallback 與片尾音訊。 |
 | `media/thumbnails.py` | KEEP | 主片與教學縮圖標題排版、CJK hook 與縮圖繪製。 |
