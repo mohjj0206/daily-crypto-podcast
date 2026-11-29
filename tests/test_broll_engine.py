@@ -269,11 +269,13 @@ class BrollLocalLibraryTests(unittest.TestCase):
                 with open(command[-1], "wb") as handle:
                     handle.write(b"rendered-video")
                 return SimpleNamespace(stdout="4.0")
-            with patch.object(broll_engine.media_asset_library, "pick_assets", return_value=[record]), \
-                 patch.object(broll_engine, "_api_key", return_value=""), \
-                 patch.object(broll_engine, "_probe_media_duration", return_value=4.0), \
-                 patch.object(broll_engine.subprocess, "run", side_effect=fake_ffmpeg), \
-                 patch.object(broll_engine, "_query_pixabay") as online:
+            with (
+                patch.object(broll_engine.media_asset_library, "pick_assets", return_value=[record]),
+                patch.object(broll_engine, "_api_key", return_value=""),
+                patch.object(broll_engine, "_probe_media_duration", return_value=4.0),
+                patch.object(broll_engine.subprocess, "run", side_effect=fake_ffmpeg),
+                patch.object(broll_engine, "_query_pixabay") as online,
+            ):
                 result = broll_engine.fetch_pixabay_broll_reel(
                     "bitcoin mining", 4, cache_dir=directory, max_clips=1
                 )
