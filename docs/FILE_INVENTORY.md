@@ -91,7 +91,8 @@
 | `media/short_renderer.py` | KEEP | 每日 Shorts 短稿、語音、字幕、B-roll、直式畫面與最終合成。 |
 | `media/slide_renderer.py` | KEEP | 動態投影片 HTML、揭示動畫與投影片內容組裝；錄影與 FFmpeg 輸出委派至 `media/slide_capture.py`。 |
 | `media/slide_capture.py` | KEEP | Playwright 錄影、B-roll 實際播放確認、poster/tail 時間軸組合與 FFmpeg 輸出。 |
-| `media/story_subtitles.py` | SOURCE | Mini Story 專用 ASS 逐行字幕清理、字寬切行與時間分配；由舊入口相容呼叫。 |\n| `media/topic_art.py` | KEEP | Gemini 圖像生成、CoinGecko 圖示 fallback 與本地幣種徽章。 |
+| `media/story_subtitles.py` | SOURCE | Mini Story 專用 ASS 逐行字幕清理、字寬切行與時間分配；由舊入口相容呼叫。 |
+| `media/topic_art.py` | KEEP | Gemini 圖像生成、CoinGecko 圖示 fallback 與本地幣種徽章。 |
 | `media/tutorial_assets.py` | KEEP | 常青教學片頭與片尾素材準備。 |
 | `media/tutorial_cards.py` | KEEP | 教學卡片 HTML、版型內容與 B-roll 背景嵌入。 |
 | `media/tutorial_episode.py` | KEEP | 常青教學長片流程協調：TTS、卡片、B-roll、字幕、頭像、Shorts 與縮圖。 |
