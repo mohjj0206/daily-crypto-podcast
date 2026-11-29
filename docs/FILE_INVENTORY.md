@@ -215,3 +215,5 @@
 | `data/onchain.py` | SOURCE | 鏈上活動、衍生品多空比、現貨成交量、穩定幣市值與相關報告格式化。 |
 
 | `data/mvrv.py` | SOURCE | BTC MVRV Z-Score 即時資料、來源驗證、備援與 48 小時快取。 |
+
+| `data/custom_sources.py` | SOURCE | 使用者自訂 RSS 與研究網頁來源載入、篩選及摘錄。 |
