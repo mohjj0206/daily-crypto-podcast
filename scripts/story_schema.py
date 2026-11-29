@@ -18,8 +18,6 @@ def _clean_text(text):
     return cleaned.replace("投資家" + "富士", "").strip()
 
 
-# ── 抓取開場用 BTC／ETH 現價（CoinGecko 簡單行情） ──────────
-
 
 def _len_lines(slide):
     return [str(x).strip() for x in (slide.get("lines") or []) if str(x).strip()]
