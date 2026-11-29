@@ -20,7 +20,7 @@ class BrollQueryFallbackTests(unittest.TestCase):
             },
         )
         visual_patcher.start()
-        patcher = patch.object(broll_engine.media_asset_library, "pick_assets", return_value=[])
+        patcher = patch.object(broll_engine.media_asset_library, "find_assets", return_value=[])
         patcher.start()
         patcher = patch.object(broll_engine.media_asset_library, "register_asset_file", return_value=None)
         patcher.start()
@@ -102,7 +102,7 @@ class BrollDurationProbeTests(unittest.TestCase):
             },
         )
         visual_patcher.start()
-        patcher = patch.object(broll_engine.media_asset_library, "pick_assets", return_value=[])
+        patcher = patch.object(broll_engine.media_asset_library, "find_assets", return_value=[])
         patcher.start()
         patcher = patch.object(broll_engine.media_asset_library, "register_asset_file", return_value=None)
         patcher.start()
