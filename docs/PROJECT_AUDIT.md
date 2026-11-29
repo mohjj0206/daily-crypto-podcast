@@ -37,7 +37,7 @@
 | 模組 | 目前主要職責 | 初步處理 |
 |---|---|---|
 | `market_data.py` | RSS、新鮮度篩選、報價、K 線、技術指標、鏈上／衍生品、穩定幣、MVRV、DCA | 後續拆成 data 子模組 |
-| `media_engine.py` | 主影片、Shorts、頭像、片頭片尾、教學渲染 | 保留相容入口；音訊、時間軸、字幕、TTS、縮圖、頭像、片尾、教學卡片 HTML、Playwright 卡片錄製、主題圖示生成已拆出，下一步拆教學合成與主片／Shorts renderer |
+| `media_engine.py` | 主影片、Shorts、頭像、片頭片尾、教學渲染 | 保留相容入口；共用音訊、時間軸、字幕、TTS、縮圖、頭像、片尾、教學卡片、主題圖示、動態投影片、Shorts 與主影片 renderer 已拆出；剩餘以教學流程協調與相容包裝為主 |
 | `script_writer.py` | 每日腳本、標題與章節、快取、教學稿、對話及內容正規化 | 拆成 daily/tutorial/validation |
 | `presentation.py` | 版面、文字格式、幣價與 MVRV 格式、旁白對應投影片、B-roll 查詢 | 保留為共用 presentation 層，再視需要拆分 |
 | `broll_engine.py` | Pixabay 搜尋、素材下載、語意篩選、快取與素材清單 | 保留獨立 media 子模組 |
@@ -51,7 +51,7 @@
 
 | 檔案 | 行數 | 建議拆分 |
 |---|---:|---|
-| `media_engine.py` | 3,032（10 個共用模組抽離後，另移除 4 個未使用 imports） | slide_renderer、main_renderer、shorts_renderer、tutorial_renderer |
+| `media_engine.py` | 757（媒體 renderer 抽離後） | tutorial_episode orchestration、相容入口與少量共用 helper |
 | `build_minimal_story.py` | 2,160 | story_source、story_script、story_visuals、story_render、story_publish |
 | `market_data.py` | 2,273 | news、quotes、technical、onchain、mvrv、dca |
 | `build_special_topic.py` | 1,775 | legacy_coin_topic 與 evergreen_tutorial pipeline |
@@ -95,7 +95,7 @@
 
 ## 6. 發現的結構與維護風險
 
-1. `media_engine.py` 仍集中主片、Shorts 與教學多段合成；動態投影片已抽至 `media/slide_renderer.py`，下一步拆 main／short renderer。
+1. `media_engine.py` 已拆出主片、Shorts 與動態投影片 renderer；剩餘主要是教學多段合成與相容包裝，下一步可抽成 `media/tutorial_episode.py`。
 2. `build_minimal_story.py` 同時處理素材讀取、腳本生成、簡報 HTML、音訊、字幕、FFmpeg、縮圖、Metadata 與上傳。
 3. `market_data.py` 混合 RSS、報價、技術指標、鏈上、衍生品、MVRV 與 DCA。
 4. `script_writer.py` 混合每日晨報與教學腳本流程。
@@ -189,7 +189,7 @@
 - `media_engine.py` 保留 `render_animated_slide()` 相容入口，將 `script_writer`、`presentation`、畫面尺寸、FPS、CRF、數字標示與 reveal 時間函式以明確參數注入，避免新模組依賴整個媒體引擎。
 - 搬移後檢查新模組不再引用 `MAIN_*`、`VIDEO_*` 全域常數或舊 `_resolve_reveal_timestamps` 名稱。
 - 新增 import smoke test 並納入 CI 語法檢查；尚未啟動 Playwright、FFmpeg 或實際投影片輸出。
-- `media_engine.py` 由 3,034 行降至 759 行，減少 1,109 行。
+- `media_engine.py` 由 1,468 行降至 759 行，減少 709 行。
 
 ## 18. 第十二個模組拆分：Shorts renderer
 
