@@ -283,3 +283,6 @@
 | `tests/test_tutorial_helpers.py` | TEST | 教學稿 JSON、主播對話與內容 fallback 測試。 |
 
 | `tests/test_special_topic_helpers.py` | TEST | 單幣專題共用 AI、HTTP 與文字清理 wrapper 測試。 |
+
+
+| `media/story_slides.py` | SOURCE | Mini Story 投影片 HTML、B-roll 背景嵌入、KPI／圖表浮層與揭示時間動畫。 |
