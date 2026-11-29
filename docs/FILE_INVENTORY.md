@@ -236,3 +236,7 @@
 | `script_writer.py` | REFACTOR | 已移除未使用的 OpenCC 匯入；繁簡與 TTS 文字正規化仍由 presentation 共用模組處理。 |
 
 | `scripts/editorial.py` | SOURCE | 節目切入角度、形式輪替、標題備援、開場鉤子與 DCA 旁白指引。 |
+
+
+| `scripts/story_research.py` | SOURCE | Mini Story 研究稿章節辨識、實質口播覆蓋檢查與 JSON 解析。 |
+| `tests/test_story_research.py` | TEST | 研究稿章節、內容覆蓋、長度範圍與 JSON parser 離線測試。 |
