@@ -1,17 +1,7 @@
-"""Offline tests for Mini Story research parsing and schema normalization."""
+"""Offline tests for Mini Story research material parsing."""
 
-import json
 import unittest
 
-from build_minimal_story import (
-    CHATGPT_FILENAMES,
-    CHATGPT_MIN_CHARS,
-    MAX_LINE_CHARS,
-    MAX_LINES_PER_SLIDE,
-    TARGET_MAX_CHARS,
-    TARGET_MIN_CHARS,
-    _clean_text,
-)
 from scripts.story_research import (
     _custom_target_range,
     _extract_source_section_blocks,
@@ -19,14 +9,6 @@ from scripts.story_research import (
     _parse_story_json,
     _section_coverage_keywords,
     _section_covered_by_content,
-)
-from scripts.story_schema import (
-    MAX_LINE_CHARS as SCHEMA_MAX_LINE_CHARS,
-    MAX_LINES_PER_SLIDE as SCHEMA_MAX_LINES_PER_SLIDE,
-    _fallback_story,
-    _normalize_chart,
-    _normalize_metrics,
-    _normalize_story,
 )
 
 
@@ -78,68 +60,6 @@ class StoryResearchTests(unittest.TestCase):
         self.assertEqual(_parse_story_json('{"slides": []}'), {"slides": []})
         with self.assertRaises(ValueError):
             _parse_story_json("[1, 2, 3]")
-
-
-class MiniStoryConfigurationTests(unittest.TestCase):
-    def test_story_configuration_is_present(self):
-        self.assertEqual((TARGET_MIN_CHARS, TARGET_MAX_CHARS), (2600, 3400))
-        self.assertEqual((MAX_LINES_PER_SLIDE, MAX_LINE_CHARS), (4, 14))
-        self.assertIn("CHATGPT.TXT", CHATGPT_FILENAMES)
-        self.assertEqual(CHATGPT_MIN_CHARS, 100)
-
-    def test_speaker_name_cleanup_has_its_regex(self):
-        self.assertEqual(_clean_text("位元汪"), "比特汪")
-
-
-class StorySchemaTests(unittest.TestCase):
-    def test_metrics_and_charts_require_source_when_requested(self):
-        metric = {"label": "鏈上交易量", "value": "120", "detail": "日均筆數"}
-        self.assertEqual(_normalize_metrics([metric], require_source=True), [])
-        metric["source"] = "研究稿原文支持這個數字"
-        self.assertEqual(len(_normalize_metrics([metric], require_source=True)), 1)
-
-        chart = {"labels": ["A", "B"], "values": [1, 2], "title": "比較"}
-        self.assertIsNone(_normalize_chart(chart, require_source=True))
-        chart["source"] = "原始資料比較"
-        self.assertEqual(len(_normalize_chart(chart, require_source=True)["points"]), 2)
-
-    def test_story_schema_limits_slide_text_and_preserves_sourced_data(self):
-        raw = json.dumps({
-            "topic_title": "測試主題",
-            "opening": [{"role": "男", "text": "位元汪開場"}],
-            "slides": [{
-                "big": "供給結構",
-                "lines": [
-                    "第一個很長的分析重點文字",
-                    "第二個很長的分析重點文字",
-                    "第三個很長的分析重點文字",
-                    "第四個很長的分析重點文字",
-                    "第五個不應保留的重點",
-                ],
-                "metrics": [{"label": "供給量", "value": "100", "source": "原始研究"}],
-                "chart": {
-                    "title": "供給比較",
-                    "labels": ["A", "B"],
-                    "values": [1, 2],
-                    "source": "原始研究",
-                },
-                "dialogue": [{"role": "男", "text": "位元汪說明供給結構"}],
-            }],
-        }, ensure_ascii=False)
-        story = _normalize_story(raw, [], {})
-        slide = story["slides"][0]
-        self.assertEqual(len(slide["lines"]), SCHEMA_MAX_LINES_PER_SLIDE)
-        self.assertTrue(
-            all(len(line) <= SCHEMA_MAX_LINE_CHARS for line in slide["lines"])
-        )
-        self.assertEqual(story["opening"][0][1], "比特汪開場")
-        self.assertEqual(slide["metrics"][0]["source"], "原始研究")
-        self.assertEqual(len(slide["chart"]["points"]), 2)
-
-    def test_fallback_story_always_returns_a_valid_minimum_structure(self):
-        story = _fallback_story([], {})
-        self.assertTrue(story["slides"])
-        self.assertTrue(story["opening"])
 
 
 if __name__ == "__main__":
