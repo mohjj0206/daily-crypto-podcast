@@ -17,7 +17,6 @@ import re
 import subprocess
 import tempfile
 import unicodedata
-import urllib.request
 from datetime import datetime, timedelta, timezone
 from concurrent.futures import ThreadPoolExecutor
 
@@ -71,20 +70,20 @@ def _clean_text(text):
 
 # ── 抓取開場用 BTC／ETH 現價（CoinGecko 簡單行情） ──────────
 def fetch_opening_prices():
+    """沿用 market_data 的報價驗證與備援來源，避免 Mini Story 自行維護一套行情 API。"""
     prices = {"BTC": None, "ETH": None}
     try:
-        url = (
-            "https://api.coingecko.com/api/v3/simple/price"
-            "?ids=bitcoin,ethereum&vs_currencies=usd&include_24hr_change=true"
-        )
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        data = json.loads(urllib.request.urlopen(req, timeout=20).read().decode("utf-8"))
-        btc = data.get("bitcoin") or {}
-        eth = data.get("ethereum") or {}
-        prices["BTC"] = {"usd": btc.get("usd"), "change": btc.get("usd_24h_change")}
-        prices["ETH"] = {"usd": eth.get("usd"), "change": eth.get("usd_24h_change")}
-    except Exception as err:  # 靜默退回 None，由寫稿邏輯改成不報價開場
-        print(f"[Minimal] 開場報價抓取失敗，改以不報價開場：{err}")
+        primary_quotes = market_data.fetch_coingecko_quotes()
+    except Exception as error:
+        print(f"[Minimal] CoinGecko 批次報價不可用，改走行情備援：{error}")
+        primary_quotes = {}
+
+    for name, symbol in (("BTC", "BTCUSDT"), ("ETH", "ETHUSDT")):
+        try:
+            price, change_pct = market_data.fetch_market_quote(symbol, primary_quotes)
+            prices[name] = {"usd": price, "change": change_pct}
+        except Exception as error:
+            print(f"[Minimal] {name} 開場報價不可用，略過報價：{error}")
     return prices
 
 
