@@ -156,21 +156,24 @@ def fetch_all_market_data(now_tw, is_test):
     # 1. 抓取 RSS 新聞並提取焦點新聞完整全文
     entries = fetch_rss_news(tw_tz)
     entries = enrich_top_news_with_full_text(entries, max_articles=4)
+    content_sample = entries[:min(4, len(entries))]
     substantive_articles = sum(
-        1 for _, entry in entries[:4]
+        1 for _, entry in content_sample
         if rss_content_length(entry) >= 120
     )
+    required_substantive = min(2, len(content_sample))
     print(
-        f"[RSS Content Gate] {substantive_articles}/4 leading articles "
-        "contain at least 120 characters of source-provided or fetched text; required >= 3."
+        f"[RSS Content Gate] {substantive_articles}/{len(content_sample)} leading articles "
+        f"contain at least 120 characters of source-provided or fetched text; "
+        f"required >= {required_substantive}."
     )
-    if substantive_articles < 3:
+    if substantive_articles < required_substantive:
         raise RuntimeError(
-            "RSS 內容深度門檻未通過：前 4 則焦點新聞中，至少 3 則沒有足夠的原始摘要、"
-            "RSS 內文或可擷取正文；已停止製片與上傳，不以標題拼湊報導。"
+            "RSS 內容深度門檻未通過：焦點新聞缺少足夠的原始摘要、RSS 內文或可擷取正文；"
+            "已停止製片與上傳，不以標題拼湊報導。"
         )
 
-    # 研究 RSS 也是本節目深度來源；七日內完全沒有可用研究內容時，不以空泛行情分析替代。
+    # 研究 RSS 是重要加值資料，但個別研究來源暫時沒有更新時，不應否決已通過的即時新聞。
     custom_references = fetch_custom_sources(tw_tz)
     research_rss_items = [
         item for item in custom_references
@@ -181,15 +184,17 @@ def fetch_all_market_data(now_tw, is_test):
         for item in research_rss_items
         if item.get("source_name")
     }
-    if not research_rss_items:
-        raise RuntimeError(
-            "RSS 研究資料品質門檻未通過：7 日內沒有任何啟用研究 RSS 提供可用內容；"
-            "已停止製片與上傳，不以一般行情資料冒充深度研究。"
+    if research_rss_items:
+        print(
+            f"[RSS Research] {len(research_rss_items)} current research references "
+            f"from {len(research_publishers)} research publisher(s) (7-day window)."
         )
-    print(
-        f"[RSS Research Gate] PASSED: {len(research_rss_items)} current research references "
-        f"from {len(research_publishers)} research publishers (7-day window)."
-    )
+    else:
+        print(
+            "[RSS Research] WARNING: no current research RSS items this run. "
+            "Continuing with verified fresh news and available article full text; "
+            "no research claims may be invented."
+        )
 
     # 2. 恐慌貪婪指數
     today_fng, yest_fng = fetch_fear_and_greed()
