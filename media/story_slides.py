@@ -264,7 +264,7 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
 .stage .chart-track {{ height: 24px !important; }}
 </style></head>
 <body>
-<div class="stage" style="--slide-duration:{max(0.1, float(slide_duration)):.3f}s;">
+<div class="stage{' has-broll' if broll_path and os.path.exists(broll_path) else ''}" style="--slide-duration:{max(0.1, float(slide_duration)):.3f}s;">
   {_broll_background_html(broll_path)}
   <div class="content">
     <div class="headline"><div class="big">{big}</div></div>
