@@ -35,5 +35,53 @@ class SpecialTopicProviderTests(unittest.TestCase):
         )
 
 
+
+
+class SpecialTopicSelectionTests(unittest.TestCase):
+    def article(self, title, summary="", published=1):
+        return {
+            "title": title,
+            "summary": summary,
+            "link": "",
+            "published": published,
+            "source": "test",
+        }
+
+    def test_explicit_coin_selection(self):
+        from data.special_topic import select_coin
+        self.assertEqual(select_coin("btc", []), "BTC")
+
+    def test_auto_selection_prefers_title_match_and_freshness(self):
+        from data.special_topic import select_coin
+        articles = [
+            self.article("BTC 市場觀察", published=10),
+            self.article("Ethereum 市場觀察", published=20),
+        ]
+        self.assertEqual(select_coin("AUTO", articles), "BTC")
+
+    def test_auto_selection_requires_relevant_news(self):
+        from data.special_topic import select_coin
+        with self.assertRaises(RuntimeError):
+            select_coin("AUTO", [self.article("今日市場", "沒有幣種名稱")])
+
+    def test_search_feed_url_encodes_query(self):
+        from data.special_topic import search_feed_url
+        self.assertEqual(
+            search_feed_url("https://example.test", "Bitcoin upgrade"),
+            "https://example.test/?s=Bitcoin+upgrade&feed=rss2",
+        )
+
+    def test_trigger_article_falls_back_without_inventing_news(self):
+        from data.special_topic import select_trigger_article
+        result = select_trigger_article("BTC", [], [])
+        self.assertEqual(result["link"], "")
+        self.assertIn("比特幣", result["title"])
+
+    def test_article_context_discloses_missing_sources(self):
+        from data.special_topic import article_context
+        self.assertIn("不要虛構新聞", article_context([]))
+
+
+
 if __name__ == "__main__":
     unittest.main()
