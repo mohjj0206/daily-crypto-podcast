@@ -1452,6 +1452,75 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
 .slide-stage .insight-dock,.slide-stage .disclaimer-line {{ display:none !important; }}
 .slide-stage .chart-row {{ margin:10px 0 !important; }}
 .slide-stage .chart-track {{ background:rgba(255,255,255,.14) !important; }}
+
+/* 《幣看深潛》新版視覺：保留底層影片，只讓當下資訊以無框文字彈出。 */
+.slide-stage .ticker,
+.slide-stage .metric-rail,
+.slide-stage .disclaimer-line,
+.slide-stage .insight-dock,
+.slide-stage .impact-tag,
+.slide-stage .spotlight-badge,
+.slide-stage .versus-badge,
+.slide-stage .step-pill,
+.slide-stage .vs-emblem,
+.slide-stage .timeline-arrow {{ display:none !important; }}
+.slide-stage .frame {{
+  position:absolute !important; left:6% !important; right:6% !important;
+  top:13% !important; bottom:auto !important; width:auto !important; height:auto !important;
+  max-height:74% !important; padding:0 !important; overflow:visible !important;
+  border:0 !important; border-radius:0 !important; background:transparent !important;
+  box-shadow:none !important; transform:none !important;
+}}
+.slide-stage .frame h1 {{
+  margin:0 0 22px !important; padding:0 !important; border:0 !important;
+  background:transparent !important; box-shadow:none !important;
+  font-size:clamp(34px,4vw,66px) !important; line-height:1.16 !important;
+  text-shadow:0 3px 18px rgba(0,0,0,.82) !important;
+  animation:contentPopFade 4.6s ease both !important;
+}}
+.slide-stage .content {{
+  position:relative !important; inset:auto !important; width:100% !important;
+  height:auto !important; max-height:62vh !important; min-height:0 !important;
+  padding:0 !important; margin:0 !important; overflow:visible !important;
+  display:flex !important; flex-direction:column !important; gap:18px !important;
+  background:transparent !important;
+}}
+.slide-stage .impact-quote-box,
+.slide-stage .versus-panel,
+.slide-stage .spotlight-card,
+.slide-stage .spotlight-visual,
+.slide-stage .timeline-card,
+.slide-stage .visual,
+.slide-stage .chart,
+.slide-stage .gauge {{
+  border:0 !important; border-radius:0 !important; padding:0 !important;
+  background:transparent !important; box-shadow:none !important; backdrop-filter:none !important;
+}}
+.slide-stage .reveal-node.is-hidden,
+.slide-stage .reveal-node.is-dimmed {{
+  opacity:0 !important; visibility:hidden !important; transform:translateY(10px) !important;
+}}
+.slide-stage .reveal-node.is-active {{
+  opacity:1 !important; visibility:visible !important; transform:translateY(0) !important;
+  border:0 !important; background:transparent !important; box-shadow:none !important;
+  animation:contentPopFade 4.8s ease both !important; color:#fff !important;
+}}
+.slide-stage .reveal-node.is-active .step-text,
+.slide-stage .reveal-node.is-active li,
+.slide-stage .reveal-node.is-active strong {{ color:#fff !important; }}
+.slide-stage .reveal-node {{ transition:opacity .28s ease, transform .28s ease !important; }}
+.slide-stage .impact-quote-text,
+.slide-stage .impact-sub,
+.slide-stage .step-text,
+.slide-stage .versus-body,
+.slide-stage .spotlight-card li {{
+  color:#fff !important; text-shadow:0 3px 18px rgba(0,0,0,.9) !important;
+}}
+@keyframes contentPopFade {{
+  0% {{ opacity:0; transform:translateY(16px) scale(.985); }}
+  10%,78% {{ opacity:1; transform:translateY(0) scale(1); }}
+  100% {{ opacity:0; transform:translateY(-8px) scale(.995); }}
+}}
 </style>
 </head>
 <body>
@@ -3199,14 +3268,50 @@ body {{
 }}
 @keyframes highlight {{ to {{ transform:scaleX(1); }} }}
 @keyframes fadeInUp {{ from {{ opacity:0; transform:translateY(20px); }} to {{ opacity:1; transform:translateY(0); }} }}
+
+/* Shorts 改為全螢幕素材底片＋短暫文字，不再使用固定大面板。 */
+.short-stage {{ background:transparent !important; }}
+.short-stage::before {{ display:none !important; }}
+.short-stage .brand {{ display:none !important; }}
+.short-stage .panel {{
+  position:absolute !important; left:7% !important; right:7% !important;
+  top:34% !important; bottom:auto !important; width:auto !important; height:auto !important;
+  min-height:0 !important; padding:0 !important; overflow:visible !important;
+  border:0 !important; border-radius:0 !important; background:transparent !important;
+  box-shadow:none !important; backdrop-filter:none !important;
+}}
+.short-stage .eyebrow {{ display:none !important; }}
+.short-stage .symbol {{
+  margin:0 0 18px !important; color:#fff !important;
+  font-size:34px !important; text-shadow:0 3px 18px rgba(0,0,0,.9) !important;
+  animation:shortTextLife 5s ease both !important;
+}}
+.short-stage .price {{
+  margin:0 0 20px !important; color:#fbbf24 !important;
+  text-shadow:0 3px 18px rgba(0,0,0,.95) !important;
+  animation:shortTextLife 5.5s ease both !important;
+}}
+.short-stage .points {{ text-align:left !important; }}
+.short-stage .points li {{
+  margin:12px 0 !important; padding:0 !important; color:#fff !important;
+  font-size:25px !important; text-shadow:0 3px 18px rgba(0,0,0,.95) !important;
+  animation:shortTextLife 4.8s ease both !important;
+  animation-delay:var(--delay) !important;
+}}
+.short-stage .points li::before {{ display:none !important; }}
+@keyframes shortTextLife {{
+  0% {{ opacity:0; transform:translateY(18px); }}
+  12%,76% {{ opacity:1; transform:translateY(0); }}
+  100% {{ opacity:0; transform:translateY(-10px); }}
+}}
 </style></head>
 <body>
 <div class="short-stage{' has-broll' if short_broll_markup else ''}" style="--broll-cycle:{min(18.0, max(8.0, float(15.0 if is_test else short_audio_duration))):.3f}s;">
 {short_broll_markup}
-<header class="brand">【幣看趨勢】｜每日市場快訊</header>
+<header class="brand"></header>
 {avatar_markup}
 <main class="panel">
-  <div class="eyebrow">本集核心主題</div>
+  <div class="eyebrow"></div>
   <div class="symbol">{html.escape(headline_for_short)}</div>
   <div class="price" style="font-size:36px;line-height:1.2;">{html.escape(short_core_conflict[:16])}</div>
   <ul class="points">{highlights_markup}</ul>
