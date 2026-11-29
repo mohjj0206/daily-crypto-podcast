@@ -15,6 +15,7 @@ from media.subtitles import (
 from media.tts import _ssml_document, _split_tts_text
 from media.thumbnails import _daily_thumb_hook, _fit_cjk_hook
 from media.tutorial_cards import tutorial_card_html
+from media.tutorial_render import record_tutorial_card
 from media.timeline import (
     calculate_slide_durations,
     compute_slide_reveal_timestamps,
@@ -23,6 +24,10 @@ from media.timeline import (
 
 
 class TutorialCardModuleTests(unittest.TestCase):
+    def test_tutorial_renderer_is_exposed_without_launching_browser(self):
+        self.assertTrue(callable(record_tutorial_card))
+
+
     def test_tutorial_card_escapes_untrusted_text(self):
         markup = tutorial_card_html({"title": "<BTC>", "headline": "A & B", "truth": "<script>alert(1)</script>"}, "")
         self.assertIn("&lt;BTC&gt;", markup)
