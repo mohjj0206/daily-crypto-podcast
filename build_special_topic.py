@@ -36,6 +36,7 @@ from data.special_topic import (
 import presentation
 import script_writer
 import broll_engine
+import media_asset_library
 import matplotlib
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 from opencc import OpenCC
@@ -358,6 +359,16 @@ def generate_topic_icon(topic_summary, coin_code):
             with Image.open(BytesIO(image_bytes)) as source:
                 icon = ImageOps.fit(source.convert("RGB"), (512, 512), method=Image.Resampling.LANCZOS)
             icon.save("topic_icon.png")
+            media_asset_library.register_asset_file(
+                "topic_icon.png", media_type="image",
+                provider=f"{generator_name} image generation",
+                title=f"{coin_code} special-topic illustration",
+                search_query=f"{coin_code} {topic_summary}",
+                tags=f"{coin_code} {SUPPORTED_COINS[coin_code]['english']} cryptocurrency editorial illustration",
+                orientation="square",
+                license_name="Generated image; verify applicable model terms",
+                license_status="review_required", auto_reuse=False,
+            )
             print(f"主題意象圖由 {generator_name} 生成。")
             return icon
         except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError, IndexError) as exc:
@@ -368,6 +379,19 @@ def generate_topic_icon(topic_summary, coin_code):
         with Image.open(BytesIO(image_bytes)) as source:
             icon = ImageOps.fit(source.convert("RGB"), (512, 512), method=Image.Resampling.LANCZOS)
         icon.save("topic_icon.png")
+        media_asset_library.register_asset_file(
+            "topic_icon.png", media_type="image", provider="CoinGecko",
+            source_id=f"coingecko-topic-logo:{coin_code}",
+            title=f"{coin_code} official coin logo",
+            source_url=f"https://www.coingecko.com/en/coins/{SUPPORTED_COINS[coin_code]['coingecko_id']}",
+            search_query=f"{coin_code} {SUPPORTED_COINS[coin_code]['english']} logo icon",
+            tags=f"{coin_code} {SUPPORTED_COINS[coin_code]['english']} cryptocurrency logo",
+            orientation="square",
+            license_name="Third-party logo; review applicable rights",
+            license_url="https://www.coingecko.com/en/terms",
+            license_status="review_required", attribution_required=True,
+            auto_reuse=False,
+        )
         print("主題意象圖使用 CoinGecko 幣種圖示備援。")
         return icon
     except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError) as exc:
@@ -375,6 +399,14 @@ def generate_topic_icon(topic_summary, coin_code):
 
     icon = make_coin_badge(coin_code)
     icon.save("topic_icon.png")
+    media_asset_library.register_asset_file(
+        "topic_icon.png", media_type="image", provider="Original generated emblem",
+        title=f"{coin_code} original coin badge",
+        search_query=f"{coin_code} {SUPPORTED_COINS[coin_code]['english']} coin badge",
+        tags=f"{coin_code} {SUPPORTED_COINS[coin_code]['english']} original crypto badge",
+        orientation="square", license_name="Original generated artwork",
+        license_status="original", auto_reuse=True,
+    )
     return icon
 
 
