@@ -140,7 +140,7 @@
 
 ## 執行期產物
 
-以下常見檔案由程式動態建立，或已被 `.gitignore` 忽略，不是可任意清除的來源程式：腳本快取、學習狀態、YouTube metadata、逐字稿、發布 bundle、影片、縮圖、Pixabay B-roll 快取、MVRV 快取及主持人合成 PNG。
+以下常見檔案由程式動態建立，或已被 `.gitignore` 忽略，不是可任意清除的來源程式：腳本快取、學習狀態、YouTube metadata、逐字稿、發布 bundle、影片、縮圖、Pixabay B-roll 快取、MVRV 的 `cache/` 資料夾及主持人合成 PNG；已將 `cache/` 與 `publish_bundle.json` 加入 `.gitignore`。
 
 ## 清理紀錄與待辦
 
