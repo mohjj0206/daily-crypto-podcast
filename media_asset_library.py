@@ -11,6 +11,8 @@ import random
 import re
 import shutil
 import time
+import urllib.parse
+import urllib.request
 from datetime import datetime, timezone
 
 ROOT = os.path.join("assets", "media_library")
@@ -205,7 +207,7 @@ def find_assets(query, *, media_type="video", orientation="", limit=50, include_
         item["path"] = path
         item["match_score"] = round(score, 3)
         matches.append(item)
-    matches.sort(key=lambda item: (item["match_score"], item.get("last_used_at") or ""), reverse=True)
+    matches.sort(key=lambda item: (-item["match_score"], item.get("last_used_at") or ""))
     return matches[:max(1, int(limit))]
 
 
@@ -256,6 +258,95 @@ def prune_library(max_bytes=MAX_LIBRARY_BYTES):
     if removed:
         print(f"[Asset Library] 容量管理：移除 {removed} 個最久未使用素材，保留上限 {max_bytes // (1024 * 1024)} MB。")
     return removed
+
+
+
+def fetch_pixabay_image(keywords, *, orientation="", cache_dir="assets/image_cache"):
+    """Reuse a matching local image first; otherwise fetch one Pixabay photo and catalog it.
+
+    Returns a local path or None. Only Pixabay Content License assets are auto-reused;
+    trademarks, logos, and third-party image rights still require separate review.
+    """
+    queries = [str(keywords)] if isinstance(keywords, str) else list(keywords or [])
+    queries = [value.strip() for value in queries if str(value).strip()]
+    for query in queries[:4]:
+        cached = pick_assets(query, media_type="image", orientation=orientation, count=1)
+        if cached:
+            print(f"[Asset Library] 命中既有圖片：{query} -> {os.path.basename(cached[0]['path'])}")
+            return cached[0]["path"]
+
+    api_key = (os.environ.get("PIXABAY_API_KEY") or "").strip()
+    if not api_key:
+        print("[Asset Library] 圖片素材庫沒有命中，且未設定 PIXABAY_API_KEY。")
+        return None
+
+    os.makedirs(cache_dir, exist_ok=True)
+    for query in queries[:4]:
+        params = {
+            "key": api_key,
+            "q": query,
+            "image_type": "photo",
+            "safesearch": "true",
+            "per_page": 30,
+            "page": random.randint(1, 5),
+        }
+        if orientation in ("horizontal", "vertical"):
+            params["orientation"] = orientation
+        url = "https://pixabay.com/api/?" + urllib.parse.urlencode(params)
+        try:
+            request = urllib.request.Request(url, headers={"User-Agent": "daily-crypto-podcast/1.0"})
+            with urllib.request.urlopen(request, timeout=12) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+            hits = list(payload.get("hits") or [])
+            random.shuffle(hits)
+        except Exception as error:
+            print(f"[Asset Library] Pixabay 圖片搜尋失敗：{type(error).__name__}")
+            continue
+
+        for hit in hits:
+            image_url = hit.get("largeImageURL") or hit.get("webformatURL")
+            if not image_url:
+                continue
+            extension = os.path.splitext(urllib.parse.urlparse(image_url).path)[1].lower()
+            if extension not in (".jpg", ".jpeg", ".png", ".webp"):
+                extension = ".jpg"
+            temporary = os.path.join(cache_dir, f"pixabay_image_{hit.get('id', time.time_ns())}{extension}")
+            try:
+                request = urllib.request.Request(image_url, headers={"User-Agent": "daily-crypto-podcast/1.0"})
+                with urllib.request.urlopen(request, timeout=20) as response:
+                    raw = response.read()
+                if not raw:
+                    continue
+                with open(temporary, "wb") as handle:
+                    handle.write(raw)
+                record = register_asset_file(
+                    temporary,
+                    media_type="image",
+                    provider="Pixabay",
+                    source_id=f"pixabay-image:{hit.get('id')}",
+                    title=str(hit.get("tags") or query),
+                    creator=str(hit.get("user") or ""),
+                    source_url=str(hit.get("pageURL") or ""),
+                    search_query=query,
+                    tags=str(hit.get("tags") or ""),
+                    orientation=orientation,
+                    duration_seconds=None,
+                    license_name="Pixabay Content License",
+                    license_url="https://pixabay.com/service/license/",
+                    license_status="commercial_allowed_with_restrictions",
+                    attribution_required=False,
+                    auto_reuse=True,
+                )
+                if record:
+                    return os.path.join(ROOT, record["relative_path"])
+            except Exception as error:
+                print(f"[Asset Library] Pixabay 圖片下載失敗：{type(error).__name__}")
+            finally:
+                try:
+                    os.remove(temporary)
+                except OSError:
+                    pass
+    return None
 
 
 def library_stats():
