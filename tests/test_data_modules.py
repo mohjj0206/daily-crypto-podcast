@@ -114,6 +114,38 @@ class NewsModuleTests(unittest.TestCase):
 
     @patch("data.news._load_rss_source_configs")
     @patch("data.news._fetch_one_rss_source")
+    def test_main_news_collection_continues_with_one_healthy_publisher(self, fetch_one, load_sources):
+        now = datetime.now(timezone.utc)
+        published = time.gmtime((now - timedelta(hours=1)).timestamp())
+        sources = [
+            {"id": "healthy", "name": "Healthy Publisher", "url": "https://healthy.example/rss"},
+            {"id": "blocked", "name": "Blocked Publisher", "url": "https://blocked.example/rss"},
+            {"id": "timeout", "name": "Timed Out Publisher", "url": "https://timeout.example/rss"},
+        ]
+        load_sources.return_value = sources
+        healthy_entries = [
+            {
+                "title": f"Bitcoin institutional market update {index}",
+                "summary": "Bitcoin institutional flows and on-chain market activity provide a substantive current update.",
+                "link": f"https://healthy.example/story-{index}",
+                "published_parsed": published,
+            }
+            for index in range(5)
+        ]
+        fetch_one.side_effect = [
+            (sources[0], healthy_entries, None),
+            (sources[1], [], "HTTP 403"),
+            (sources[2], [], "timeout"),
+        ]
+
+        result = fetch_rss_news(ZoneInfo("Asia/Taipei"))
+
+        self.assertEqual(len(result), 5)
+        self.assertEqual({item[1]["source_name"] for item in result}, {"Healthy Publisher"})
+        self.assertEqual(fetch_one.call_count, 3)
+
+    @patch("data.news._load_rss_source_configs")
+    @patch("data.news._fetch_one_rss_source")
     def test_main_news_collection_fails_closed_when_no_rss_content(self, fetch_one, load_sources):
         sources = [
             {"id": "dead-a", "name": "Dead A", "url": "https://a.example/rss"},
