@@ -10,6 +10,7 @@ from media.subtitles import (
     short_subtitle_visual_width,
     split_short_subtitle_text,
 )
+from media.tts import _split_tts_text
 from media.timeline import (
     calculate_slide_durations,
     compute_slide_reveal_timestamps,
@@ -40,6 +41,13 @@ class SubtitleModuleTests(unittest.TestCase):
     def test_highlight_and_reveal_timestamps(self):
         self.assertIn('<span class="hl">$60,000</span>', highlight_key_numbers("BTC 價格 $60,000"))
         self.assertEqual(_resolve_reveal_timestamps([0.1, 0.4, 0.9], 2, 1.0), [0.1, 0.9])
+
+
+class TTSModuleTests(unittest.TestCase):
+    def test_long_ssml_is_split_below_provider_limit(self):
+        chunks = _split_tts_text("比特幣" * 3000, lambda value: value)
+        self.assertGreater(len(chunks), 1)
+        self.assertTrue(all(len(("<speak>" + chunk + "</speak>").encode("utf-8")) <= 4500 for chunk in chunks))
 
 
 class TimelineModuleTests(unittest.TestCase):
