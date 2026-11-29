@@ -55,6 +55,7 @@
 | `scripts/story_research.py` | Mini Story 研究稿章節辨識、內容覆蓋與 JSON 解析。 |
 | `scripts/story_schema.py` | Mini Story 文字、KPI、圖表與逐頁結構正規化。 |
 | `scripts/text.py` | 旁白、新聞摘要、標題及術語文字清理。 |
+| `scripts/formatting.py` | 幣價、美元、MVRV、百分比、比值與大型數字的共用顯示格式。 |
 | `scripts/tutorial.py` | 教學稿正規化、雙主持人台詞解析、圖卡 fallback 與快取。 |
 | `scripts/youtube_metadata.py` | YouTube 標題、說明欄與章節時間軸。 |
 | `scripts/__init__.py` | Python package 標記。 |
@@ -104,7 +105,9 @@
 | `tests/test_story_research.py` | 研究稿章節、內容覆蓋與篇幅。 |
 | `tests/test_story_schema.py` | Mini Story KPI、圖表與輸出 schema。 |
 | `tests/test_tutorial_helpers.py` | 教學稿正規化與 fallback。 |
-| `tests/test_youtube_metadata.py` | YouTube metadata 與章節。 |\n| `tests/test_youtube_uploader.py` | YouTube 上傳前驗證 helper：影片 ID、標題、標籤、說明欄與授權錯誤判斷。 |
+| `tests/test_youtube_metadata.py` | YouTube metadata 與章節。 |
+| `tests/test_youtube_uploader.py` | YouTube 上傳前驗證 helper：影片 ID、標題、標籤、說明欄與授權錯誤判斷。 |
+| `tests/test_presentation_formatting.py` | 共用金融數據格式、幣種報價精度與舊介面相容測試。 |
 
 ## GitHub Actions 與依賴
 
