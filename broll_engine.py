@@ -244,6 +244,12 @@ def _hit_matches_query(hit, query):
         return any(term in haystack for term in aliases["ethereum"])
     if "solana" in tokens:
         return any(term in haystack for term in aliases["solana"])
+    if "xrp" in tokens or "ripple" in tokens:
+        return "xrp" in haystack or "ripple" in haystack
+    if "cardano" in tokens or "ada" in tokens:
+        return "cardano" in haystack or "ada" in haystack
+    if "zcash" in tokens or "zec" in tokens:
+        return "zcash" in haystack or "zec" in haystack
     return any(
         any(alias in haystack for alias in aliases.get(token, (token,)))
         for token in anchors
