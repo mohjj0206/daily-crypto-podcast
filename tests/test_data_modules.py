@@ -176,5 +176,34 @@ class OnchainModuleTests(unittest.TestCase):
         self.assertNotIn("近30日", report)
 
 
+
+from data.prices import (
+    parse_source_datetime,
+    validate_market_quote,
+    validate_market_series,
+)
+
+
+class PriceModuleTests(unittest.TestCase):
+    def test_source_datetime_normalizes_to_utc(self):
+        parsed = parse_source_datetime("2026-01-01T08:00:00+08:00")
+        self.assertEqual(parsed.isoformat(), "2026-01-01T00:00:00+00:00")
+
+    def test_market_quote_rejects_invalid_values(self):
+        now = datetime.now(timezone.utc)
+        with self.assertRaises(ValueError):
+            validate_market_quote(0, 1.0, now, "BTC", "unit-test")
+        result = validate_market_quote(50000, 1.5, now, "BTC", "unit-test")
+        self.assertEqual(result["price"], 50000)
+        self.assertEqual(result["change_pct"], 1.5)
+
+    def test_market_series_checks_minimum_history(self):
+        candles = [[i, None, None, None, 100 + i] for i in range(5)]
+        closes = validate_market_series(candles, "1d", 5, "unit-test")
+        self.assertEqual(closes, [100, 101, 102, 103, 104])
+        with self.assertRaises(ValueError):
+            validate_market_series(candles[:2], "1d", 5, "unit-test")
+
+
 if __name__ == "__main__":
     unittest.main()
