@@ -371,26 +371,21 @@ body {{
 .short-stage .symbol {{
   margin:0 0 18px !important; color:#fff !important;
   font-size:34px !important; text-shadow:0 3px 18px rgba(0,0,0,.9) !important;
-  animation:shortTextLife 5s ease both !important;
+  /* 不以 5 秒固定動畫隱藏主題；整段口播期間維持資訊脈絡。 */
+  animation:none !important; opacity:1 !important; transform:none !important;
 }}
 .short-stage .price {{
   margin:0 0 20px !important; color:#fbbf24 !important;
   text-shadow:0 3px 18px rgba(0,0,0,.95) !important;
-  animation:shortTextLife 5.5s ease both !important;
+  animation:none !important; opacity:1 !important; transform:none !important;
 }}
 .short-stage .points {{ text-align:left !important; }}
 .short-stage .points li {{
   margin:12px 0 !important; padding:0 !important; color:#fff !important;
   font-size:25px !important; text-shadow:0 3px 18px rgba(0,0,0,.95) !important;
-  animation:shortTextLife 4.8s ease both !important;
-  animation-delay:var(--delay) !important;
+  animation:none !important; opacity:1 !important; transform:none !important;
 }}
 .short-stage .points li::before {{ display:none !important; }}
-@keyframes shortTextLife {{
-  0% {{ opacity:0; transform:translateY(18px); }}
-  12%,76% {{ opacity:1; transform:translateY(0); }}
-  100% {{ opacity:0; transform:translateY(-10px); }}
-}}
 </style></head>
 <body>
 <div class="short-stage{' has-broll' if short_broll_markup else ''}" style="--broll-cycle:{min(18.0, max(8.0, float(15.0 if is_test else short_audio_duration))):.3f}s;">
