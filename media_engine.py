@@ -2520,15 +2520,12 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config):
 
                 # B-Roll：優先根據「本頁實際播報標題＋內文」即時產生搜尋詞，
                 # 不再依賴上游可能不存在的 planned_item["broll_query"]。
-                broll_query = (
-                    presentation.assign_broll_query({
-                        "title": title,
-                        "body": body,
-                        "layout": layout,
-                        "role": planned_item.get("role", ""),
-                    })
-                    or planned_item.get("broll_query", "")
-                )
+                broll_query = presentation.assign_broll_query({
+                    "title": title,
+                    "body": body,
+                    "layout": layout,
+                    "role": planned_item.get("role", ""),
+                })
                 broll_path = None
                 if broll_query:
                     print(f"[Pixabay B-Roll] 第 {idx} 頁依口播內容搜尋：{broll_query}")
@@ -3060,7 +3057,7 @@ def render_short_video(sdata, mdata, config):
         "title": headline_for_short,
         "body": short_core_conflict + " " + short_summary,
         "layout": "short_news",
-    }) or "cryptocurrency, stock market, abstract technology"
+    })
     short_broll_path = broll_engine.fetch_pixabay_broll_reel(
         short_broll_query,
         short_audio_duration,
