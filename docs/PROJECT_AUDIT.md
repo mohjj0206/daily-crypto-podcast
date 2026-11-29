@@ -95,7 +95,7 @@
 
 ## 6. 發現的結構與維護風險
 
-1. `media_engine.py` 仍集中動態投影片、主片、Shorts 與教學多段合成；10 個共用功能已抽離，下一步應拆大型 slide renderer 與 main／short renderer。
+1. `media_engine.py` 仍集中主片、Shorts 與教學多段合成；動態投影片已抽至 `media/slide_renderer.py`，下一步拆 main／short renderer。
 2. `build_minimal_story.py` 同時處理素材讀取、腳本生成、簡報 HTML、音訊、字幕、FFmpeg、縮圖、Metadata 與上傳。
 3. `market_data.py` 混合 RSS、報價、技術指標、鏈上、衍生品、MVRV 與 DCA。
 4. `script_writer.py` 混合每日晨報與教學腳本流程。
@@ -183,7 +183,15 @@
 - 圖像 API 與 CoinGecko 網路請求僅在實際呼叫函式時執行；模組 import 不會發出網路請求。
 - 新增函式暴露 smoke test，CI 納入新模組語法檢查；尚未呼叫圖像 API或產生主題圖示。
 
-## 17. 建議執行階段
+## 17. 第十一個模組拆分：動態投影片 renderer
+
+- 新增 `media/slide_renderer.py`，搬出原本約 1,128 行的動態投影片 HTML 組裝、揭示動畫時間軸、Playwright 錄影與 FFmpeg 輸出。
+- `media_engine.py` 保留 `render_animated_slide()` 相容入口，將 `script_writer`、`presentation`、畫面尺寸、FPS、CRF、數字標示與 reveal 時間函式以明確參數注入，避免新模組依賴整個媒體引擎。
+- 搬移後檢查新模組不再引用 `MAIN_*`、`VIDEO_*` 全域常數或舊 `_resolve_reveal_timestamps` 名稱。
+- 新增 import smoke test 並納入 CI 語法檢查；尚未啟動 Playwright、FFmpeg 或實際投影片輸出。
+- `media_engine.py` 由 3,034 行降至 1,925 行，減少 1,109 行。
+
+## 18. 建議執行階段
 
 ### Phase 1 — 盤點與依賴基線（已部分完成）
 - 已建立逐檔用途清冊與主要入口依賴圖。
@@ -213,7 +221,7 @@
 - 分別產生主影片、Mini Story、教學片與 Shorts 預覽。
 - 最後由使用者明確確認後，才執行正式 YouTube 上傳驗收。
 
-## 18. 執行限制
+## 19. 執行限制
 
 - 不在整理過程中觸發每日排程、製片 Workflow 或 YouTube 上傳。
 - 不清空、覆寫或自動重置 `CHATGPT.TXT`。
