@@ -495,7 +495,7 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
         for hit in hits:
             video_id = hit.get("id")
             if video_id is None:
-                _audit_broll("candidate_skipped", provider="Pixabay", query=query, title=str(hit.get("title") or ""), tags=str(hit.get("tags") or ""), reason="missing_asset_id")
+                _audit_broll("candidate_skipped", provider="Pixabay", query=query, title=str(hit.get("title") or hit.get("tags") or ""), tags=str(hit.get("tags") or ""), reason="missing_asset_id")
                 continue
             if video_id in _episode_used_ids or str(video_id) in _history_used_ids:
                 _audit_broll("candidate_skipped", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or ""), tags=str(hit.get("tags") or ""), reason="already_used")
