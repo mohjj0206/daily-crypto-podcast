@@ -211,6 +211,49 @@ class TimelineModuleTests(unittest.TestCase):
         self.assertEqual(reveals[1], [0.0])
         self.assertEqual(reveals[2], [0.0])
 
+    def test_slide_reveals_never_exceed_the_page_narration_window(self):
+        results = [
+            (0, "a.mp3", "第一句", 2.0),
+            (1, "b.mp3", "第二句", 2.0),
+        ]
+        slides = [
+            {
+                "_body_timeline": [
+                    {"dialogue_index": 1, "fragment_index": index, "fragment_count": 5}
+                    for index in range(5)
+                ]
+            },
+            {"_body_timeline": [{"dialogue_index": 1}]},
+        ]
+        reveals = compute_slide_reveal_timestamps(
+            results, {1: 0.0, 2: 1.0}, 2, visual_slides=slides
+        )
+        self.assertEqual(reveals[1][0], 0.0)
+        self.assertTrue(all(0.0 <= stamp <= 2.0 for stamp in reveals[1]))
+        self.assertEqual(reveals[1], sorted(reveals[1]))
+        self.assertEqual(reveals[1][-1], 2.0)
+
+    def test_fractional_slide_anchor_limits_reveals_to_remaining_speech(self):
+        results = [
+            (0, "a.mp3", "第一句", 4.0),
+            (1, "b.mp3", "第二句", 4.0),
+        ]
+        slides = [
+            {"_body_timeline": [{"dialogue_index": 0}]},
+            {
+                "_body_timeline": [
+                    {"dialogue_index": 0, "fragment_index": 2, "fragment_count": 4},
+                    {"dialogue_index": 1, "fragment_index": 3, "fragment_count": 4},
+                ]
+            },
+        ]
+        reveals = compute_slide_reveal_timestamps(
+            results, {1: 0.0, 2: 0.5}, 2, visual_slides=slides
+        )
+        self.assertEqual(reveals[2][0], 0.0)
+        self.assertTrue(all(0.0 <= stamp <= 6.0 for stamp in reveals[2]))
+        self.assertEqual(reveals[2], sorted(reveals[2]))
+
     def test_distribute_reveal_uses_spoken_text_and_tts_duration(self):
         timestamps = distribute_reveal_timestamps(
             2, 10.0, [("aaaa", 4.0), ("bbbb", 6.0)]
