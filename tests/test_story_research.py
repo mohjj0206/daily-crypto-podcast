@@ -29,6 +29,28 @@ class StoryResearchTests(unittest.TestCase):
             ["第一篇｜成本斷層", "第二篇｜休眠地址"],
         )
 
+    def test_editorial_appendices_are_not_required_as_spoken_chapters(self):
+        material = (
+            "二十七、主要風險\n"
+            "風險內容。\n"
+            "二十八、本集口播的故事線：整理敘事\n"
+            "製作備註。\n"
+            "二十九、編輯提醒：不可誇大\n"
+            "編輯提醒內容。\n"
+            "三十、資料口徑與截至研究日的關鍵數據\n"
+            "資料口徑。\n"
+            "三十一、參考資料與原始來源\n"
+            "來源清單。\n"
+            "三十二、最後結論：核心考驗\n"
+            "結論內容。\n"
+            "三十八、觀眾最常問的十個問題：答案方向\n"
+            "FAQ。\n"
+        )
+        self.assertEqual(
+            _extract_source_sections(material),
+            ["二十七、主要風險", "三十二、最後結論：核心考驗"],
+        )
+
     def test_section_coverage_requires_real_spoken_content(self):
         title = "第一篇｜長期持有者成本結構"
         self.assertIn("長期", _section_coverage_keywords(title))
@@ -40,6 +62,15 @@ class StoryResearchTests(unittest.TestCase):
         covered, matched = _section_covered_by_content(title, slides)
         self.assertTrue(covered)
         self.assertTrue(matched)
+
+    def test_unrelated_short_slides_cannot_combine_to_fake_chapter_coverage(self):
+        title = "第一篇｜長期持有者成本結構"
+        slides = [
+            {"big": "市場背景", "lines": [], "dialogue": [{"text": "長期持有者的觀察。" * 5}]},
+            {"big": "其他議題", "lines": [], "dialogue": [{"text": "成本結構可能影響供給。" * 5}]},
+        ]
+        covered, _ = _section_covered_by_content(title, slides)
+        self.assertFalse(covered)
 
     def test_target_length_scales_with_source_size(self):
         self.assertEqual(_custom_target_range("x" * 7000), (2600, 3400))
