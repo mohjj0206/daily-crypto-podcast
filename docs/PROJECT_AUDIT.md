@@ -37,7 +37,7 @@
 | 模組 | 目前主要職責 | 初步處理 |
 |---|---|---|
 | `market_data.py` | RSS、新鮮度篩選、報價、K 線、技術指標、鏈上／衍生品、穩定幣、MVRV、DCA | 後續拆成 data 子模組 |
-| `media_engine.py` | 主影片、Shorts、頭像、片頭片尾、教學渲染 | 保留相容入口；音訊、時間軸、字幕、TTS、縮圖已拆出，下一步拆渲染器 |
+| `media_engine.py` | 主影片、Shorts、頭像、片頭片尾、教學渲染 | 保留相容入口；音訊、時間軸、字幕、TTS、縮圖、頭像已拆出，下一步拆渲染器 |
 | `script_writer.py` | 每日腳本、標題與章節、快取、教學稿、對話及內容正規化 | 拆成 daily/tutorial/validation |
 | `presentation.py` | 版面、文字格式、幣價與 MVRV 格式、旁白對應投影片、B-roll 查詢 | 保留為共用 presentation 層，再視需要拆分 |
 | `broll_engine.py` | Pixabay 搜尋、素材下載、語意篩選、快取與素材清單 | 保留獨立 media 子模組 |
@@ -148,7 +148,14 @@
 - 新增縮圖 hook 單元測試，並納入 CI 語法檢查。
 - 此次只移動既有邏輯，沒有更改縮圖設計或輸出規則；仍需以實際產出縮圖做視覺驗收。
 
-## 12. 建議執行階段
+## 12. 第六個模組拆分：主持人頭像
+
+- 新增 `media/avatars.py`，集中雙主持人圖片載入、影片首幀 fallback、裁切與說話／聆聽狀態素材輸出。
+- `media_engine.py` 保留原 `create_speaker_avatars()` 入口，避免其他製片程式呼叫方式改變。
+- Pillow 延遲至實際產生頭像時匯入，模組本身可在沒有影像套件時被 import；新增 CI 語法檢查與 import smoke test。
+- 未刪除任何頭像來源圖片或影片；`cat_single.png`、`dog_single.png` 等仍保留。
+
+## 13. 建議執行階段
 
 ### Phase 1 — 盤點與依賴基線（已部分完成）
 - 已建立逐檔用途清冊與主要入口依賴圖。
@@ -178,7 +185,7 @@
 - 分別產生主影片、Mini Story、教學片與 Shorts 預覽。
 - 最後由使用者明確確認後，才執行正式 YouTube 上傳驗收。
 
-## 13. 執行限制
+## 14. 執行限制
 
 - 不在整理過程中觸發每日排程、製片 Workflow 或 YouTube 上傳。
 - 不清空、覆寫或自動重置 `CHATGPT.TXT`。
