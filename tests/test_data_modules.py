@@ -218,11 +218,12 @@ class SpecialTopicHelperTests(unittest.TestCase):
         self.assertTrue(coin_alias_matches("以太坊升級", "以太坊"))
 
     def test_title_mentions_have_higher_weight_than_summary(self):
-        article = {
-            "title": "Bitcoin ETF update",
-            "summary": "BTC and Bitcoin market context",
-        }
-        self.assertGreater(coin_match_score(article, "BTC"), 0)
+        title_only = {"title": "Bitcoin ETF update", "summary": ""}
+        summary_only = {"title": "", "summary": "Bitcoin ETF update"}
+        self.assertGreater(
+            coin_match_score(title_only, "BTC"),
+            coin_match_score(summary_only, "BTC"),
+        )
         self.assertEqual(len(SUPPORTED_COINS), 6)
 
     def test_article_deduplication_keeps_newest_url_entry(self):
@@ -244,6 +245,7 @@ class SpecialTopicHelperTests(unittest.TestCase):
         self.assertEqual(calc_special_sma([10, 20, 30], 2), 25)
         self.assertIsNone(calc_special_sma([10], 2))
         self.assertEqual(calc_special_rsi([1, 2, 3, 4], 3), 100.0)
+        self.assertEqual(calc_special_rsi([4, 4, 4, 4], 3), 50.0)
         self.assertIsNone(calc_special_rsi([1, 2, 3], 3))
 
 
