@@ -462,7 +462,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     else:
                         body_lines = [ln.strip() for ln in body.splitlines() if ln.strip()]
                         compare_positive = body_lines[0] if body_lines else title
-                        compare_risk = body_lines[1] if len(body_lines) > 1 else "若關鍵均線或量能未能確認，短線波動與回撤風險仍在。"
+                        compare_risk = body_lines[1] if len(body_lines) > 1 else ""
                 else:
                     compare_positive, compare_risk = ("", "")
 
