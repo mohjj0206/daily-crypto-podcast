@@ -54,8 +54,14 @@ def _fallback_icon(code):
 def _load_icon(code):
     path = os.path.join("assets", "coin_icons", f"{code.lower()}.png")
     if os.path.isfile(path) and os.path.getsize(path) > 128:
+        source = "CoinGecko"
+        try:
+            with open(path + ".source", "r", encoding="utf-8") as handle:
+                source = handle.read().strip() or source
+        except OSError:
+            pass
         with open(path, "rb") as handle:
-            return handle.read(), "CoinGecko"
+            return handle.read(), source
     metadata = SUPPORTED_COINS[code]
     try:
         endpoint = (
@@ -83,6 +89,8 @@ def _load_icon(code):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "wb") as handle:
             handle.write(raw)
+        with open(path + ".source", "w", encoding="utf-8") as handle:
+            handle.write("CoinGecko")
         return raw, "CoinGecko"
     except Exception as error:
         print(f"[Coin Visual] {code} 官方圖示取得失敗，使用識別徽章備援：{type(error).__name__}")
@@ -90,6 +98,8 @@ def _load_icon(code):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "wb") as handle:
             handle.write(fallback)
+        with open(path + ".source", "w", encoding="utf-8") as handle:
+            handle.write("generated")
         return fallback, "generated"
 
 
