@@ -12,7 +12,7 @@ def record_tutorial_card(browser, index, card, duration, chart_markup, broll_pat
         context = browser.new_context(
             viewport={"width": main_video_width, "height": main_video_height},
             record_video_dir=record_dir,
-            record_video_size={"width": MAIN_VIDEO_WIDTH, "height": MAIN_VIDEO_HEIGHT},
+            record_video_size={"width": main_video_width, "height": main_video_height},
         )
         page = context.new_page()
         video = page.video
@@ -32,10 +32,10 @@ def record_tutorial_card(browser, index, card, duration, chart_markup, broll_pat
             [
                 "ffmpeg", "-y", "-i", video.path(),
                 "-vf", (
-                    f"fps={video_fps},scale={MAIN_VIDEO_WIDTH}:{MAIN_VIDEO_HEIGHT}:flags=lanczos,"
+                    f"fps={video_fps},scale={main_video_width}:{main_video_height}:flags=lanczos,"
                     f"trim=duration={record_seconds:.6f},setpts=PTS-STARTPTS{tpad},format=yuv420p"
                 ),
-                "-t", f"{duration:.6f}", "-an", "-r", str(VIDEO_FPS),
+                "-t", f"{duration:.6f}", "-an", "-r", str(video_fps),
                 "-c:v", "libx264", "-preset", "medium", "-crf", video_crf,
                 "-pix_fmt", "yuv420p", f"tutorial_p{index}.mp4",
             ],
