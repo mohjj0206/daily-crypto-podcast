@@ -111,14 +111,23 @@ def calculate_slide_durations(slide_start_times, speech_duration, video_intro_du
 
 
 def compute_slide_reveal_timestamps(results, slide_anchor_positions, slide_count, visual_slides=None):
-    """以每個簡報短句所屬的 TTS 句索引與句內位置計算揭示時間，不再跨整頁抽樣。"""
+    """以 TTS 句錨點計算揭示時間，並限制在各頁實際口播區間內。"""
     ordered = sorted(results, key=lambda item: item[0])
-    durations = {idx: float(dur) for idx, _fn, _line, dur in ordered}
+    durations = {idx: max(0.0, float(dur)) for idx, _fn, _line, dur in ordered}
     starts = {}
     cursor = 0.0
     for idx, _fn, _line, dur in ordered:
         starts[idx] = cursor
-        cursor += float(dur)
+        cursor += max(0.0, float(dur))
+
+    def absolute_anchor(position):
+        position = max(0.0, float(position))
+        dialogue_index = int(position)
+        fraction = position - dialogue_index
+        absolute = starts.get(dialogue_index, cursor)
+        if dialogue_index in durations:
+            absolute += durations[dialogue_index] * fraction
+        return min(cursor, max(0.0, absolute))
 
     reveal_map = {}
     visual_slides = visual_slides or []
@@ -128,12 +137,10 @@ def compute_slide_reveal_timestamps(results, slide_anchor_positions, slide_count
             reveal_map[slide_number] = []
             continue
 
-        anchor = max(0.0, float(anchor))
-        anchor_index = int(anchor)
-        anchor_fraction = anchor - anchor_index
-        page_start = starts.get(anchor_index, cursor)
-        if anchor_index in durations:
-            page_start += durations[anchor_index] * anchor_fraction
+        page_start = absolute_anchor(anchor)
+        next_anchor = slide_anchor_positions.get(slide_number + 1)
+        page_end = absolute_anchor(next_anchor) if next_anchor is not None else cursor
+        page_duration = max(0.0, page_end - page_start)
 
         slide = visual_slides[slide_number - 1] if slide_number <= len(visual_slides) else {}
         timeline = slide.get("_body_timeline") or []
@@ -149,14 +156,19 @@ def compute_slide_reveal_timestamps(results, slide_anchor_positions, slide_count
                 continue
             fraction = min(0.95, max(0.0, fragment_index / fragment_count))
             absolute_time = dialogue_start + duration * fraction
-            stamps.append(max(0.0, absolute_time - page_start))
+            stamps.append(min(page_duration, max(0.0, absolute_time - page_start)))
 
-        # 第一個對應口播的重點在頁面切入時即顯示，避免片頭後出現空白簡報。
+        # 第一個重點在頁面切入時顯示；其餘重點不得晚於本頁口播結束。
         if stamps:
             stamps[0] = 0.0
+            min_gap = min(0.05, page_duration / max(1, len(stamps) - 1))
             stamps = [round(value, 3) for value in stamps]
             for index in range(1, len(stamps)):
-                stamps[index] = max(stamps[index], stamps[index - 1] + 0.05)
+                latest = page_duration - min_gap * (len(stamps) - 1 - index)
+                stamps[index] = round(
+                    min(latest, max(stamps[index], stamps[index - 1] + min_gap)),
+                    3,
+                )
         reveal_map[slide_number] = stamps
 
     return reveal_map
