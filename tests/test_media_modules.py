@@ -11,6 +11,7 @@ from media.subtitles import (
     split_short_subtitle_text,
 )
 from media.tts import _ssml_document, _split_tts_text
+from media.thumbnails import _daily_thumb_hook, _fit_cjk_hook
 from media.timeline import (
     calculate_slide_durations,
     compute_slide_reveal_timestamps,
@@ -41,6 +42,16 @@ class SubtitleModuleTests(unittest.TestCase):
     def test_highlight_and_reveal_timestamps(self):
         self.assertIn('<span class="hl">$60,000</span>', highlight_key_numbers("BTC 價格 $60,000"))
         self.assertEqual(_resolve_reveal_timestamps([0.1, 0.4, 0.9], 2, 1.0), [0.1, 0.9])
+
+
+class ThumbnailModuleTests(unittest.TestCase):
+    def test_cjk_hook_fitting(self):
+        self.assertEqual(_fit_cjk_hook("比特幣市場觀察今天", "備用標題"), "比特幣市場觀察今天")
+        self.assertEqual(_fit_cjk_hook("BTC", "備用標題"), "備用標題")
+
+    def test_daily_thumbnail_hook_uses_market_signal(self):
+        self.assertEqual(_daily_thumb_hook({"fng_num": 20}, {}), "恐慌指數20守得住")
+        self.assertEqual(_daily_thumb_hook({"btc_pct": -4}, {}), "比特幣急跌了")
 
 
 class TTSModuleTests(unittest.TestCase):
