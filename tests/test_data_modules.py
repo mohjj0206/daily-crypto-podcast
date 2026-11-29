@@ -1,9 +1,8 @@
 """Regression tests for the extracted market-data submodules."""
 
 import time
-from datetime import date
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from data.news import filter_recent_entries, is_core_crypto_news, is_pure_ai_news
@@ -86,10 +85,6 @@ class IndicatorModuleTests(unittest.TestCase):
         )
         self.assertEqual(len(events), 2)
         self.assertEqual(events[0]["low_rsi"], 20.0)
-
-
-
-from datetime import date
 
 
 from data.dca import (
