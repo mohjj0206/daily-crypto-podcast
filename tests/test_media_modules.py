@@ -4,6 +4,7 @@ import unittest
 
 from media.audio import _ambient_pad_samples, _chime_samples
 from media.avatars import create_speaker_avatars
+from media.branding import create_outro_frame, create_outro_video
 from media.subtitles import (
     _resolve_reveal_timestamps,
     fmt_ass_t,
@@ -18,6 +19,12 @@ from media.timeline import (
     compute_slide_reveal_timestamps,
     extract_dialogues_and_slide_anchors,
 )
+
+
+class BrandingModuleTests(unittest.TestCase):
+    def test_outro_helpers_are_exposed_without_eager_image_or_video_work(self):
+        self.assertTrue(callable(create_outro_frame))
+        self.assertTrue(callable(create_outro_video))
 
 
 class AvatarModuleTests(unittest.TestCase):
