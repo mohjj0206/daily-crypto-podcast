@@ -103,16 +103,18 @@ def mux_speaker_avatars(
             )
 
     active = [speaker for speaker in ("cat", "dog") if talk_videos[speaker]]
-    if len(active) == 2:
-        filters.append(
-            f"[{indexes['circle_mask']}:v]scale={avatar_size}:{avatar_size},"
-            "format=gray,split=2[cat_mask][dog_mask]"
-        )
-    elif active:
-        filters.append(
-            f"[{indexes['circle_mask']}:v]scale={avatar_size}:{avatar_size},"
-            f"format=gray[{active[0]}_mask]"
-        )
+    mask_labels = [f"{speaker}_mask" for speaker in active]
+    mask_labels.extend(
+        f"{speaker}_reaction_mask"
+        for speaker in ("cat", "dog") if reaction_videos[speaker]
+    )
+    if mask_labels:
+        mask_source = f"[{indexes['circle_mask']}:v]scale={avatar_size}:{avatar_size},format=gray"
+        if len(mask_labels) == 1:
+            filters.append(f"{mask_source}[{mask_labels[0]}]")
+        else:
+            outputs = "".join(f"[{label}]" for label in mask_labels)
+            filters.append(f"{mask_source},split={len(mask_labels)}{outputs}")
     for speaker in active:
         filters.append(
             f"[{indexes[f'{speaker}_talk']}:v]fps={video_fps},"
