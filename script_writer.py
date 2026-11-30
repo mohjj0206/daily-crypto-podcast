@@ -4,6 +4,8 @@ import json
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+from media.storyboard import apply_storyboard
+
 from presentation import (
     EXCLUDED_PLATFORMS,
     assign_broll_query,
@@ -304,7 +306,7 @@ def generate_script(mdata, dca_data, config):
 2. 列出支持核心問題的關鍵證據，優先交叉驗證不同來源；注意來源是否為原始資料、統計口徑、時間範圍及資料延遲。若只有單一來源或來源品質有限，明確降低結論強度，不可把「至少兩個來源」當成形式門檻，也不可補造證據。
 3. 對每個重要推論找出至少一個替代解釋或反證方向；特別避免把鏈上地址直接等同真實主體、把相關性說成因果、把協議使用量直接等同代幣價值。
 4. 決定敘事應從哪個問題或事件開始、如何推進、在哪裡收束；不必包含傳統開場、行情快篩、多空辯論、預測或投資心法。
-5. 從以下 {candidate_count} 個候選視覺素材中，依本集敘事需要挑選 1 到 {candidate_count} 張並重新排序；不要為了湊張數選不相關素材。每張必須回傳 source_slot（候選編號）與 title（具體標題），source_slot 不可重複。候選素材：{slide_slots}。若本集啟用 DCA，必須保留候選編號 {dca_candidate_slot} 的模擬帳本圖卡。
+5. 從以下 {candidate_count} 個候選視覺素材中，依本集敘事需要挑選 1 到 {candidate_count} 張並重新排序；不要為了湊張數選不相關素材。每張必須回傳 source_slot（候選編號）與 title（具體標題），source_slot 不可重複。並為每張分鏡指定 visual_type、visual_query（英文且具體，必須對應本頁事件／機制／數據）、visual_prompt（主體、場景、構圖）、motion、overlay_text、emphasis_words。若是可視化數據或既有圖表，visual_type 優先 chart 或 infographic；真實事件用 broll/photo；概念機制用 illustration/vector；不要把所有頁面都指定成 broll。visual_query 不得只寫 bitcoin、crypto、finance 等泛詞。候選素材：{slide_slots}。若本集啟用 DCA，必須保留候選編號 {dca_candidate_slot} 的模擬帳本圖卡。
 6. narrative_flow 用自然語言描述本集實際敘事順序、主題間因果關係、哪些主題應深入、哪些只需帶過；不得用第一幕、第二幕、第三幕或任何固定段落數。
 7. slide_news：最多 3 筆真正適合做新聞圖卡的新聞摘要；沒有足夠新聞就回傳較少筆，不要硬湊。
 8. slide_week：只有當今日資料足以支持未來 24 小時條件推演時才提供，最多 3 條；不適用時回傳空陣列。
@@ -327,7 +329,7 @@ def generate_script(mdata, dca_data, config):
   "evidence_notes": "本集證據清單，標示資料來源、日期/期間、口徑與限制",
   "counter_evidence": "最強反方證據或替代解釋",
   "unknowns": "尚未能確認、會影響結論的關鍵未知",
-  "slide_plan": [{{"source_slot": 1, "title": "具體標題"}}],
+  "slide_plan": [{{"source_slot": 1, "title": "具體標題", "visual_type": "broll|photo|illustration|vector|chart|infographic|native", "visual_query": "具體英文搜尋詞", "visual_prompt": "構圖與視覺主體描述", "motion": "slow_zoom_in|slow_zoom_out|pan_left|pan_right|pan_up|pan_down|parallax|static", "overlay_text": "畫面重點短句", "emphasis_words": ["重點詞"]}}],
   "slide_news": [],
   "slide_week": []
 }}"""
@@ -350,6 +352,9 @@ def generate_script(mdata, dca_data, config):
         title = clean_slide_title(str(item.get("title") or slide.get("title") or ""))
         if title:
             slide["title"] = title
+        for field in ("visual_type", "visual_query", "visual_prompt", "motion", "overlay_text", "emphasis_words"):
+            if field in item:
+                slide[field] = item[field]
         selected_plan.append(slide)
         used_slots.add(source_slot)
 
@@ -369,6 +374,11 @@ def generate_script(mdata, dca_data, config):
     for index, slide in enumerate(visual_plan):
         slide["layout"] = assign_daily_layout(slide, index)
         slide["broll_query"] = assign_broll_query(slide)
+    storyboard = apply_storyboard(
+        visual_plan,
+        fallback_query_builder=lambda slide: slide.get("broll_query") or assign_broll_query(slide),
+    )
+    print(f"[Storyboard] schema=v{storyboard['schema_version']} scenes={storyboard['scene_count']}")
     editorial_brief["slide_titles"] = [slide["title"] for slide in visual_plan]
     slide_anchors = "；".join(
         f"[SLIDE_{index}]{slide['title']}" for index, slide in enumerate(visual_plan, 1)
