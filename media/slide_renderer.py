@@ -431,6 +431,24 @@ h1 {{
   min-height: 0; flex: 1 1 auto; display: grid;
   grid-template-columns: minmax(0, 1fr); align-items: stretch;
 }}
+/* Keep every slide composition balanced around the screen center, not parked in the left column. */
+.frame > h1 {{ width: 100%; text-align: center !important; }}
+.frame > .content {{
+  width: 100%; justify-items: center !important; align-content: center;
+  text-align: center;
+}}
+.frame > .content > * {{
+  justify-self: center !important; margin-left: auto !important;
+  margin-right: auto !important; max-width: 100%;
+}}
+.frame > .content > ul {{
+  width: min(100%, 1440px); display: flex; flex-direction: column;
+  align-items: center;
+}}
+.frame > .content > ul > li {{
+  width: 100%; padding-left: 0 !important; text-align: center !important;
+}}
+.frame > .content > ul > li::before {{ display: none !important; }}
 ul {{ list-style: none; margin: 0; padding: 0; min-width: 0; }}
 li {{
   position: relative; margin: 0 0 12px; padding-left: 24px;
