@@ -320,7 +320,7 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
 (function () {{
   const nodes = Array.prototype.slice.call(document.querySelectorAll(".insight"));
   const times = {reveal_json};
-  const start = performance.now();
+  let start = null;
   // 每頁素材由多個 3～5 秒片段串成完整頁面時長；整段播完才淡出，不循環。
   const broll = document.querySelector(".broll");
   if (broll) {{
@@ -338,6 +338,7 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
     }}
   }}
   function tick(now) {{
+    if (start === null) return;
     const t = (now - start) / 1000;
     let active = -1;
     for (let i = 0; i < times.length; i++) if (t >= times[i]) active = i;
@@ -345,7 +346,12 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
     if (active < nodes.length - 1) requestAnimationFrame(tick);
   }}
   apply(-1);
-  requestAnimationFrame(tick);
+  // Start only after the capture pipeline has loaded and started its media.
+  window.startRevealTimeline = function () {{
+    if (start !== null) return;
+    start = performance.now();
+    requestAnimationFrame(tick);
+  }};
 }})();
 </script>
 </body></html>"""

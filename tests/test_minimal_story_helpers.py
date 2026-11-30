@@ -135,6 +135,46 @@ class MiniStoryConfigurationTests(unittest.TestCase):
         self.assertEqual(pages[0]["big"], title)
         self.assertEqual("".join(pages[0]["lines"]), "第1個完整論點第2個完整論點以及第3個完整論點")
 
+    def test_story_build_pages_appends_a_spoken_closing_page(self):
+        pages = build_minimal_story.build_pages({
+            "topic_title": "完整主題",
+            "topic_summary": "開場摘要。",
+            "opening": [("男", "先提出問題。")],
+            "slides": [
+                {
+                    "big": "核心證據",
+                    "lines": ["數據支持的重點"],
+                    "dialogue": [("女", "這是核心證據。")],
+                }
+            ],
+            "closing_title": "目前證據仍有邊界",
+            "closing": [("男", "目前證據支持這個結論。"), ("女", "後續仍要觀察新證據。")],
+        })
+        self.assertEqual(pages[-1]["big"], "目前證據仍有邊界")
+        self.assertEqual(
+            pages[-1]["dialogue"],
+            [("男", "目前證據支持這個結論。"), ("女", "後續仍要觀察新證據。")],
+        )
+
+    def test_short_story_selects_opening_content_and_closing_pages(self):
+        import inspect
+
+        source = inspect.getsource(build_minimal_story.render_short_story)
+        self.assertIn("short_pages = all_pages[:2]", source)
+        self.assertIn("short_pages.append(all_pages[-1])", source)
+        self.assertIn("short_offset + max(0.0, start - page_start)", source)
+
+    def test_reveal_timeline_starts_after_capture_assets_are_ready(self):
+        import inspect
+
+        slide_html = _slide_html(
+            {"big": "同步測試", "lines": ["第一點", "第二點"], "metrics": [], "chart": None},
+            [0.0, 2.0], None, "第 1 頁", slide_duration=5.0,
+        )
+        capture_source = inspect.getsource(render_slide_video)
+        self.assertIn("window.startRevealTimeline", slide_html)
+        self.assertIn("window.startRevealTimeline && window.startRevealTimeline()", capture_source)
+
     def test_summary_line_split_does_not_cut_or_drop_phrases(self):
         summary = "Ironwood 新池強化供給，可能改變流動性結構；Orchid 安全模型仍需觀察。"
         lines = build_minimal_story._split_summary_lines(summary)
