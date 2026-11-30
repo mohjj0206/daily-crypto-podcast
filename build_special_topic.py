@@ -1513,9 +1513,8 @@ def run_coin_special():
         video_crf="26",
         subtitle_path="subs_topic.ass",
         reaction_intervals=topic_reactions,
-        cat_position=(28, 520),
-        dog_position=(1100, 520),
-        avatar_size=168,
+        video_width=1280,
+        video_height=720,
         audio_bitrate="128k",
     )
     validate_topic_output("output_topic.mp4")
