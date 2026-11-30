@@ -753,7 +753,7 @@ def create_outro_frame():
         subtitle_line_gap=38,
         safe_width=1160,
         panels=(
-            {"rectangle": (90, 765, 900, 1020), "fill": (5, 6, 24, 185), "outline": (214, 182, 107, 210), "width": 4},
+            {"rectangle": (90, 765, 900, 960), "fill": (5, 6, 24, 185), "outline": (214, 182, 107, 210), "width": 4},
             {"rectangle": (1020, 765, 1830, 1020), "fill": (5, 6, 24, 185), "outline": (56, 217, 230, 210), "width": 4},
         ),
     )
