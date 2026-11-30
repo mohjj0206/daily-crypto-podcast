@@ -53,6 +53,23 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("def mux_speaker_avatars(", compositor)
         self.assertIn("def mux_vertical_speaker_avatars(", compositor)
 
+    def test_podcast_programs_share_contextual_mascot_reaction_scheduling(self):
+        contracts = {
+            "media/main_renderer.py": "main_host_reactions.json",
+            "build_minimal_story.py": "story_host_reactions.json",
+            "build_special_topic.py": "topic_host_reactions.json",
+            "media/tutorial_episode.py": "tutorial_host_reactions.json",
+        }
+        for path, report_name in contracts.items():
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn("build_reaction_intervals", source, path)
+            self.assertIn("write_reaction_report", source, path)
+            self.assertIn(report_name, source, path)
+        compositor = Path("media/avatar_compositor.py").read_text(encoding="utf-8")
+        self.assertIn("cat_shocked_react.mp4", compositor)
+        self.assertIn("dog_shocked_react.mp4", compositor)
+        self.assertIn("reaction_intervals=None", compositor)
+
     def test_every_publishing_pipeline_persists_ffprobe_output_validation(self):
         contracts = {
             "build_and_upload.py": (
