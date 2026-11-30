@@ -21,6 +21,19 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
         source = inspect.getsource(avatar_compositor.mux_speaker_avatars)
         self.assertIn("avatar_y = round(int(video_height) * 0.84)", source)
 
+    def test_daily_timeline_refreshes_elapsed_after_final_tts_segment(self):
+        source = inspect.getsource(main_renderer.render_main_video)
+        self.assertIn(
+            "speech_end_t = narration_timeline.cursor\\n"
+            "    # The loop's last assignment was made before appending its final TTS segment.\\n"
+            "    # Refresh elapsed time from the completed authoritative timeline",
+            source,
+        )
+        self.assertIn(
+            "actual_video_duration = intro_video_duration + speech_elapsed + outro_pause + outro_duration",
+            source,
+        )
+
     def test_shorts_refuse_audio_or_subtitle_timeline_mismatch(self):
         source = inspect.getsource(short_renderer.render_short_video)
         self.assertIn("short_audio.wav", source)
