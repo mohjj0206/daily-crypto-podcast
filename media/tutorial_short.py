@@ -235,6 +235,19 @@ article {{ position:absolute; inset:0; display:grid; place-items:center; padding
             "expected_output_duration": round(duration, 3),
             "verified_output_duration": round(actual_duration, 3),
             "timeline_source": "TTS segment timeline + ffprobe audio duration",
+            "subtitle_timeline": [
+                {
+                    "segment": index,
+                    "start_seconds": round(float(start), 3),
+                    "end_seconds": round(float(end), 3),
+                    "speaker": role,
+                }
+                for index, (start, end, role) in enumerate(short_segment_times, 1)
+            ],
+            "subtitle_window": {
+                "start_seconds": 0.0,
+                "end_seconds": round(float(duration), 3),
+            },
         },
     )
     attach_output_validation(
