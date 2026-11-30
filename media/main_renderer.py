@@ -5,7 +5,7 @@ import re
 import subprocess
 
 from media.ffmpeg_utils import concat_media, verify_media_output
-from media.branding import prepare_intro_audio, probe_video_frame_count, render_intro_video
+from media.branding import create_intro_frame, prepare_intro_audio, probe_video_frame_count, render_intro_video
 from media.timeline import NarrationTimeline
 from media.broll_policy import fetch_broll_reel
 from media.subtitles import split_caption_by_pixel_width
@@ -179,33 +179,19 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     with open("subs.ass", "w", encoding="utf-8") as f:
         f.write(ass_head + "\n".join(evs))
 
-    fp = get_system_font_path()
-    fh = ImageFont.truetype(fp, 60)
-    ft = ImageFont.truetype(fp, 51)
     if has_intro_video:
-        intro_frame = Image.new(
-            "RGB", (MAIN_VIDEO_WIDTH, MAIN_VIDEO_HEIGHT), "#090d16"
+        create_intro_frame(
+            MAIN_VIDEO_WIDTH, MAIN_VIDEO_HEIGHT, get_system_font_path,
+            title="幣看趨勢｜比特幣與加密貨幣情報",
+            subtitle=f"以太喵 ＆ 比特汪・每日市場深度解析（{today_str}）",
+            title_font_size=60, subtitle_font_size=51,
+            title_y=837, subtitle_y=918,
+            inner_frame={"rectangle": (606, 74, 1314, 782), "color": "#fbbf24", "width": 6},
+            accent_lines=(
+                {"coordinates": (60, 60, 270, 60), "color": "#38bdf8", "width": 3},
+                {"coordinates": (1650, 1020, 1860, 1020), "color": "#38bdf8", "width": 3},
+            ),
         )
-        intro_draw = ImageDraw.Draw(intro_frame)
-        intro_draw.rectangle((30, 30, 1890, 1050), outline="#fbbf24", width=6)
-        intro_draw.rectangle((606, 74, 1314, 782), outline="#fbbf24", width=6)
-        intro_draw.line((60, 60, 270, 60), fill="#38bdf8", width=3)
-        intro_draw.line((1650, 1020, 1860, 1020), fill="#38bdf8", width=3)
-        intro_draw.text(
-            (960, 837),
-            "幣看趨勢｜比特幣與加密貨幣情報",
-            fill="#f8fafc",
-            font=fh,
-            anchor="mm",
-        )
-        intro_draw.text(
-            (960, 918),
-            f"以太喵 ＆ 比特汪・每日市場深度解析（{today_str}）",
-            fill="#fbbf24",
-            font=ft,
-            anchor="mm",
-        )
-        intro_frame.save("intro_frame.png")
 
     # 4. 組裝投影片內容清單
     today_fng = mdata["today_fng"]
