@@ -257,7 +257,7 @@ def _build_story_prompt(news_items, prices):
 7. 雙人對話：由「男」（比特汪）與「女」（以太喵）自然交替。角色個性可以鮮明，但不能預設任何資產必然上漲或必須被支持；至少有一位主持人要提出有力質疑，另一位以證據回應。
 8. 所有重要數字都要寫進口播，但需交代時間、單位、比較基準及數據限制；若數字只是背景且不影響論點，可不必硬塞。
 9. 內容必須基於提供的新聞正文與數據；如資料彼此矛盾，指出矛盾，不得自行挑選有利數字或捏造未經證實的事件。
-10. 結論需說明目前證據支持什麼、仍有哪些未知，以及什麼新證據會改變判斷；不得給出沒有依據的價格預言或保證獲利。
+10. 結論需說明目前證據支持什麼、仍有哪些未知，以及什麼新證據會改變判斷；不得給出沒有依據的價格預言或保證獲利。\n11. closing 必須是 1～2 段自然雙人收尾口播，約 8～12 秒；回扣本集問題、說清楚證據支持範圍與仍待驗證處，最後自然邀請觀眾追蹤《幣看深潛》，不可只靠片尾音樂收尾。
 
 【輸出 JSON 結構】只輸出 JSON，不要 markdown 或註解：
 {{
@@ -266,6 +266,8 @@ def _build_story_prompt(news_items, prices):
   "broll_keywords": "英文 Pixabay 實景底片關鍵字，逗號分隔，3～5 個",
   "yt_title": "24～42 字元、精準反映本集內容的標題",
   "opening": [{{"role": "男", "text": "開場 20～30 秒切入主題；只有報價與主題直接相關時才提 BTC／ETH"}}],
+  "closing_title": "能準確表達本集最後判斷的完整標題",
+  "closing": [{{"role": "女", "text": "1～2 段雙人收尾口播，回扣證據結論、指出未知與待驗證證據，最後自然邀請觀眾追蹤幣看深潛"}}],
   "slides": [
     {{
       "big": "完整呈現本頁主旨的標題，不可截斷專有名詞",
@@ -315,6 +317,7 @@ def build_story(news_items, prices):
     total = sum(len(d[1]) for d in story["opening"])
     for slide in story["slides"]:
         total += sum(len(d[1]) for d in slide["dialogue"])
+    total += sum(len(d[1]) for d in story.get("closing") or [])
     print(f"[Minimal] 主題：{story['topic_title']}｜頁數 {len(story['slides'])}｜口播約 {total} 字")
     return story
 
@@ -357,7 +360,7 @@ def _build_custom_prompt(material, prices, target_min_chars=None, target_max_cha
 11. 數字不是裝飾：所有會改變結論的重要數字需納入口播並解釋意義；次要數字可省略，避免流水帳。不得更改數字、日期、百分比、價格區間或機構歸屬。
 12. 結論忠於原稿：明確交代原稿最終判斷、證據支持範圍、尚未解決的問題，以及什麼新證據會改變判斷；不可自行換成更聳動或更保守的結論。
 13. 口語品質：避免「接下來我們來看」「值得注意的是」等制式句連續堆疊；每段都要帶來新資訊、新推理、新例子或有效追問，禁止灌水與重複總結。
-14. 來源不足時誠實處理：原稿若有數字或說法缺乏可追溯來源、內部矛盾或資料時間不一致，保留其問題並明確說明，不可擅自補齊或包裝成已驗證事實。
+14. 來源不足時誠實處理：原稿若有數字或說法缺乏可追溯來源、內部矛盾或資料時間不一致，保留其問題並明確說明，不可擅自補齊或包裝成已驗證事實。\n15. closing 必須是 1～2 段自然雙人收尾口播，約 8～12 秒；回扣原稿最終判斷、指出仍待驗證處，最後自然邀請觀眾追蹤《幣看深潛》，不可只靠片尾音樂收尾。
 
 1A. 主要篇章清單：
 {section_checklist}
@@ -369,6 +372,8 @@ def _build_custom_prompt(material, prices, target_min_chars=None, target_max_cha
   "broll_keywords": "英文 Pixabay 實景底片關鍵字，逗號分隔，3～5 個",
   "yt_title": "24～42 字元、精準反映本集內容的標題",
   "opening": [{{"role": "男", "text": "開場 20～30 秒切入主題；只有報價與主題直接相關時才提 BTC／ETH"}}],
+  "closing_title": "能準確表達本集最後判斷的完整標題",
+  "closing": [{{"role": "女", "text": "1～2 段雙人收尾口播，回扣證據結論、指出未知與待驗證證據，最後自然邀請觀眾追蹤幣看深潛"}}],
   "slides": [
     {{
       "big": "完整呈現本頁主旨的標題，不可截斷專有名詞",
@@ -697,6 +702,14 @@ def build_pages(story):
                 "dialogue": slide.get("dialogue") or [],
             }
         )
+    closing = story.get("closing") or []
+    if closing:
+        closing_text = " ".join(str(item[1]) for item in closing if len(item) > 1)
+        pages.append({
+            "big": story.get("closing_title") or "本集最後判斷",
+            "lines": _split_summary_lines(closing_text),
+            "metrics": [], "chart": None, "dialogue": closing,
+        })
     return pages
 
 
@@ -1138,7 +1151,7 @@ broll.addEventListener("ended",hideBroll,{{once:true}});
 function apply(a){{for(let i=0;i<nodes.length;i++){{nodes[i].classList.remove("active","done");
 if(i<a)nodes[i].classList.add("done");else if(i===a)nodes[i].classList.add("active");}}}}
 function tick(n){{const t=(n-start)/1000;let a=-1;for(let i=0;i<times.length;i++)if(t>=times[i])a=i;
-apply(a);if(a<nodes.length-1)requestAnimationFrame(tick);}}apply(-1);requestAnimationFrame(tick);}})();
+apply(a);if(a<nodes.length-1)requestAnimationFrame(tick);}}apply(-1);window.startRevealTimeline=()=>{{if(start!==null)return;start=performance.now();requestAnimationFrame(tick);}};}})();
 </script></body></html>"""
 
 
@@ -1212,6 +1225,8 @@ def render_short_story(story, main_result):
                     try:
                         page.set_content(doc, wait_until="load")
                         page.evaluate("() => document.fonts.ready.then(() => true)")
+                        page.wait_for_function("() => { const v = document.querySelector('.broll'); return !v || (v.readyState >= 2 && v.videoWidth > 0); }", timeout=20000)
+                        page.evaluate("() => { const v = document.querySelector('.broll'); if (v) v.play(); if (window.startRevealTimeline) window.startRevealTimeline(); }")
                         page.wait_for_timeout(max(1, round(rec_sec * 1000)))
                     finally:
                         ctx.close()
