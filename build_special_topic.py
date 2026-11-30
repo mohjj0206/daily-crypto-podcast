@@ -1254,9 +1254,17 @@ def run_coin_special():
                 "setpts=PTS-STARTPTS[v]"
             )
             broll_manifest.append({
+                "segment": "opening_lead",
                 "slide": 0,
+                "start_seconds": round(float(intro_duration), 3),
+                "end_seconds": round(float(slide_starts[0]), 3),
+                "duration_seconds": round(float(lead_duration), 3),
+                "orientation": "horizontal",
                 "asset": os.path.basename(lead_broll_path),
-                "source": "Pixabay_opening",
+                "source": "Pixabay",
+                "query": f"{metadata['english']} cryptocurrency cinematic finance technology",
+                "title": "專題開場背景",
+                "layout": "opening_lead",
             })
         else:
             lead_input = [
@@ -1270,9 +1278,17 @@ def run_coin_special():
                 f"trim=duration={lead_duration:.4f},setpts=PTS-STARTPTS[v]"
             )
             broll_manifest.append({
+                "segment": "opening_lead",
                 "slide": 0,
+                "start_seconds": round(float(intro_duration), 3),
+                "end_seconds": round(float(slide_starts[0]), 3),
+                "duration_seconds": round(float(lead_duration), 3),
+                "orientation": "horizontal",
                 "asset": None,
-                "source": "native_motion_fallback",
+                "source": "native_fallback",
+                "query": f"{metadata['english']} cryptocurrency cinematic finance technology",
+                "title": "專題開場背景",
+                "layout": "opening_lead",
             })
         subprocess.run(
             [
@@ -1322,7 +1338,20 @@ def run_coin_special():
                     f"crop=1280:720,fps=24,trim=duration={duration:.4f},"
                     "setpts=PTS-STARTPTS[bg];"
                 )
-                broll_manifest.append({"slide": index, "asset": os.path.basename(broll_path), "source": "Pixabay"})
+                broll_manifest.append({
+                    "segment": f"slide_{index}",
+                    "slide": index,
+                    "start_seconds": round(float(start_time), 3),
+                    "spoken_end_seconds": round(float(end_time), 3),
+                    "end_seconds": round(float(start_time + duration), 3),
+                    "duration_seconds": round(float(duration), 3),
+                    "orientation": "horizontal",
+                    "asset": os.path.basename(broll_path),
+                    "source": "Pixabay",
+                    "query": query,
+                    "title": slide_title,
+                    "layout": "chart_spotlight" if _chart_path else "impact_quote",
+                })
             else:
                 background_input = [
                     "-f", "lavfi", "-i",
@@ -1333,7 +1362,20 @@ def run_coin_special():
                     f"scale=1280:720,fps=24,trim=duration={duration:.4f},"
                     "setpts=PTS-STARTPTS[bg];"
                 )
-                broll_manifest.append({"slide": index, "asset": None, "source": "native_motion_fallback"})
+                broll_manifest.append({
+                    "segment": f"slide_{index}",
+                    "slide": index,
+                    "start_seconds": round(float(start_time), 3),
+                    "spoken_end_seconds": round(float(end_time), 3),
+                    "end_seconds": round(float(start_time + duration), 3),
+                    "duration_seconds": round(float(duration), 3),
+                    "orientation": "horizontal",
+                    "asset": None,
+                    "source": "native_fallback",
+                    "query": query,
+                    "title": slide_title,
+                    "layout": "chart_spotlight" if _chart_path else "impact_quote",
+                })
 
             fade_out_start = max(0.0, spoken_duration - 0.35)
             overlay_filter = (
@@ -1355,12 +1397,27 @@ def run_coin_special():
                 f"背景={'Pixabay' if broll_path else '動態備援'}｜資料卡播報後淡出"
             )
             video_list.write(f"file 'topic_p{index}.mp4'\n")
+        visual_seconds = sum(float(item.get("duration_seconds") or 0) for item in broll_manifest)
+        pixabay_seconds = sum(
+            float(item.get("duration_seconds") or 0)
+            for item in broll_manifest if item.get("source") == "Pixabay"
+        )
         write_broll_report(
             "topic_broll_manifest.json",
             broll_engine,
             "special_topic",
             timeline=broll_manifest,
-            extra={"legacy_source_field": "sources"},
+            extra={
+                "legacy_source_field": "sources",
+                "timeline_source": "NarrationTimeline slide anchors + TTS durations",
+                "visual_timeline_seconds": round(visual_seconds, 3),
+                "pixabay_visual_seconds": round(pixabay_seconds, 3),
+                "pixabay_time_coverage": round(pixabay_seconds / visual_seconds, 4) if visual_seconds else 0.0,
+                "longest_visual_segment_seconds": round(
+                    max((float(item.get("duration_seconds") or 0) for item in broll_manifest), default=0.0), 3
+                ),
+                "segment_count": len(broll_manifest),
+            },
         )
         video_list.write("file 'outro.mp4'\n")
     broll_stats = broll_engine.get_episode_stats()[broll_engine.HORIZONTAL]
