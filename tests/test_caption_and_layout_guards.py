@@ -16,6 +16,11 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
         self.assertIn("split_caption_by_pixel_width", source)
         self.assertIn(r"\\an2\\q2\\pos({MAIN_VIDEO_WIDTH // 2}", source)
 
+    def test_host_avatar_defaults_to_lower_twenty_percent_safe_area(self):
+        from media import avatar_compositor
+        source = inspect.getsource(avatar_compositor.mux_speaker_avatars)
+        self.assertIn("avatar_y = round(int(video_height) * 0.84)", source)
+
     def test_shorts_refuse_audio_or_subtitle_timeline_mismatch(self):
         source = inspect.getsource(short_renderer.render_short_video)
         self.assertIn("short_audio.wav", source)
@@ -30,6 +35,8 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
         self.assertIn("daily_slide_layout_audit.jsonl", source)
         self.assertIn("refusing to render cropped slide text", source)
         self.assertIn("frame.style.setProperty('left', '5%'", source)
+        self.assertIn("frame.style.setProperty('top', '4%'", source)
+        self.assertIn("frame.style.setProperty('height', '76%'", source)
 
 
 if __name__ == "__main__":

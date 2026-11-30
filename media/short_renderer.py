@@ -13,7 +13,7 @@ import time
 from media.ffmpeg_utils import verify_media_output
 from media.broll_policy import fetch_broll_reel, write_broll_report
 from media.timeline import NarrationTimeline
-from media.subtitles import allocate_single_line_caption_events
+from media.subtitles import allocate_single_line_caption_events, clean_caption_text
 from media.storyboard import normalize_scene
 
 
@@ -200,11 +200,19 @@ def render_short_video(sdata, mdata, config, *, dependencies):
     short_subtitle_timeline = []
     subtitle_time = 0.0
     for _, _, spoken_text, segment_duration in short_segments:
-        clean_text = re.sub(r"[{}\\]", "", spoken_text).strip()
-        subtitle_chunks = split_caption_by_pixel_width(
-            short_caption_measure, clean_text, short_caption_font,
-            short_caption_max_width,
-        )
+        clean_text = clean_caption_text(re.sub(r"[{}\\]", "", spoken_text))
+        subtitle_clauses = [
+            clean_caption_text(part)
+            for part in re.split(r"[，,、。！？!?；;：:…\n]+", str(spoken_text or ""))
+        ]
+        subtitle_chunks = [
+            line
+            for clause in subtitle_clauses if clause
+            for line in split_caption_by_pixel_width(
+                short_caption_measure, clause, short_caption_font,
+                short_caption_max_width,
+            )
+        ]
         timed_chunks = allocate_single_line_caption_events(
             subtitle_chunks,
             subtitle_time,

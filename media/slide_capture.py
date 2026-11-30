@@ -67,6 +67,10 @@ def capture_slide_video(
                 frame.style.setProperty('left', '5%', 'important');
                 frame.style.setProperty('right', '5%', 'important');
                 frame.style.setProperty('width', '90%', 'important');
+                frame.style.setProperty('top', '4%', 'important');
+                frame.style.setProperty('height', '76%', 'important');
+                frame.style.setProperty('max-height', '76%', 'important');
+                frame.style.setProperty('bottom', 'auto', 'important');
               }
               document.querySelectorAll('.reveal-node.is-active').forEach(node => {
                 node.style.setProperty('margin-left', 'auto', 'important');

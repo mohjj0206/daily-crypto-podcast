@@ -19,6 +19,25 @@ SHORT_SUBTITLE_EDGE_PUNCTUATION = re.compile(
 )
 
 
+def clean_caption_text(text):
+    """Remove spoken punctuation while preserving decimal separators and identifiers."""
+    value = str(text or "")
+    cleaned = []
+    for index, char in enumerate(value):
+        if unicodedata.category(char).startswith("P"):
+            previous = value[index - 1] if index else ""
+            following = value[index + 1] if index + 1 < len(value) else ""
+            numeric_separator = char in "., " and previous.isdigit() and following.isdigit()
+            identifier_separator = (
+                char in "-_" and previous.isascii() and following.isascii()
+                and previous.isalnum() and following.isalnum()
+            )
+            cleaned.append(char if numeric_separator or identifier_separator else " ")
+        else:
+            cleaned.append(char)
+    return re.sub(r"\s+", " ", "".join(cleaned)).strip()
+
+
 def fmt_ass_t(sec):
     h, r = divmod(sec, 3600)
     m, s = divmod(r, 60)
@@ -135,6 +154,7 @@ def split_short_subtitle_text(text, max_width=None, shrink_limit=None):
 
 def split_caption_by_pixel_width(draw, text, font, max_width):
     """Wrap subtitle text using the actual font metrics; never leave an overwide token intact."""
+    text = clean_caption_text(text)
     tokens = re.findall(
         r"\$?\d+(?:,\d{3})*(?:\.\d+)?%?|[A-Za-z]+(?:[A-Za-z0-9._-]*[A-Za-z0-9])?|.",
         str(text or ""),

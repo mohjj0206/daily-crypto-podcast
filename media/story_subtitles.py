@@ -3,7 +3,7 @@
 import re
 from PIL import ImageFont
 
-from media.subtitles import allocate_single_line_caption_events
+from media.subtitles import allocate_single_line_caption_events, clean_caption_text
 
 
 def fmt_ass(seconds):
@@ -14,11 +14,11 @@ def fmt_ass(seconds):
 
 
 def clean_subtitle_text(text, presentation):
-    """保留完整口播標點，避免字幕語意邊界在清理階段消失。"""
+    """Remove subtitle punctuation after preserving spoken semantic boundaries."""
     source = presentation.strip_bracket_tags(
         presentation.sanitize_text(str(text or ""))
     )
-    return re.sub(r"\s+", " ", source).strip()
+    return clean_caption_text(source)
 
 
 def latest_complete_subtitle_end(events, max_duration=60.0):
@@ -91,7 +91,16 @@ def build_ass(events, out_path, *, main_width, main_height, media_engine, presen
         clean = clean_subtitle_text(spoken, presentation)
         if not clean:
             continue
-        chunks = split_ass_subtitle(clean, max_width, media_engine, font_size=int(font_size))
+        clauses = [
+            clean_caption_text(part)
+            for part in re.split(r"[，,、。！？!?；;：:…\n]+", str(spoken or ""))
+        ]
+        chunks = []
+        for clause in clauses:
+            if clause:
+                chunks.extend(
+                    split_ass_subtitle(clause, max_width, media_engine, font_size=int(font_size))
+                )
         timed_chunks = allocate_single_line_caption_events(
             chunks,
             start,

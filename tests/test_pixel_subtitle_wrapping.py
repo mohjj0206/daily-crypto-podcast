@@ -20,6 +20,16 @@ class PixelSubtitleWrappingTests(unittest.TestCase):
         lines = split_caption_by_pixel_width(_FakeDraw(), "BTC 123.45% 下跌", object(), 120)
         self.assertTrue(any("123.45%" in line for line in lines))
 
+    def test_caption_punctuation_is_removed_but_decimal_values_are_preserved(self):
+        lines = split_caption_by_pixel_width(
+            _FakeDraw(), "BTC 價格 1.25 美元，跌幅 27.53%！", object(), 200
+        )
+        joined = "".join(lines)
+        self.assertNotIn("，", joined)
+        self.assertNotIn("！", joined)
+        self.assertIn("1.25", joined)
+        self.assertIn("27.53%", joined)
+
     def test_long_ascii_token_is_split_instead_of_overflowing(self):
         lines = split_caption_by_pixel_width(
             _FakeDraw(), "EXTREMELYLONGTECHNICALIDENTIFIER", object(), 50

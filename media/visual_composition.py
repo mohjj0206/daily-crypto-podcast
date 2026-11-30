@@ -9,13 +9,11 @@ import re
 VISUAL_PANEL_CSS = """
 .visual-panel {
   position:relative; min-width:0; min-height:0; overflow:hidden;
-  display:flex; flex-direction:column; padding:14px;
-  border:1px solid rgba(148,163,184,.34); border-radius:22px;
-  background:linear-gradient(145deg,rgba(15,23,42,.92),rgba(7,13,26,.86));
-  box-shadow:0 18px 48px rgba(0,0,0,.34),inset 0 0 24px rgba(125,211,252,.06);
+  display:flex; flex-direction:column; padding:0;
+  border:0; border-radius:0; background:transparent; box-shadow:none;
   animation:visualPanelIn .72s cubic-bezier(.2,.8,.2,1) both;
 }
-.visual-panel__media { position:relative; flex:1; min-height:0; overflow:hidden; border-radius:14px; background:#0b1220; }
+.visual-panel__media { position:relative; flex:1; min-height:0; overflow:hidden; border-radius:0; background:transparent; }
 .visual-panel__media::after {
   content:""; position:absolute; inset:0; pointer-events:none;
   background:linear-gradient(180deg,rgba(2,6,23,.02),rgba(2,6,23,.16));

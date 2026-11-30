@@ -52,9 +52,12 @@ class StorySubtitleSemanticTests(unittest.TestCase):
             self.assertLessEqual(previous[2], current[1])
         self.assertTrue(all("\\n" not in item[0] and "\\r" not in item[0] for item in events))
 
-    def test_cleanup_preserves_sentence_punctuation(self):
+    def test_cleanup_removes_punctuation_but_preserves_numeric_decimals(self):
         text = "BTC 價格 1.25 美元，跌幅 27.53%！"
-        self.assertEqual(clean_subtitle_text(text, PresentationStub), text)
+        self.assertEqual(
+            clean_subtitle_text(text, PresentationStub),
+            "BTC 價格 1.25 美元 跌幅 27.53%",
+        )
 
     def test_long_tts_phrase_is_sequential_single_line_captions(self):
         spoken = "這是一段完整的口播句子，後面還有補充說明。"
@@ -88,7 +91,7 @@ class StorySubtitleSemanticTests(unittest.TestCase):
         for previous, current in zip(parsed, parsed[1:]):
             self.assertEqual(previous[1], current[0])
         visible_text = "".join(re.sub(r"^\{.*?\}", "", line.split(",", 9)[9]) for line in dialogue_lines)
-        self.assertEqual(visible_text, spoken)
+        self.assertEqual(visible_text, "這是一段完整的口播句子 後面還有補充說明")
 
 
 if __name__ == "__main__":

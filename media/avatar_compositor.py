@@ -84,8 +84,10 @@ def mux_speaker_avatars(
     filters = [f"[0:v]{safe_video},ass='{subtitle}'[v_sub]"]
     avatar_size = int(avatar_size or max(48, round(int(video_height) * 0.09)))
     avatar_size = max(2, avatar_size - avatar_size % 2)
-    cat_position = cat_position or (round(int(video_width) * 0.025), round(int(video_height) * 0.905))
-    dog_position = dog_position or (int(video_width) - avatar_size - round(int(video_width) * 0.025), round(int(video_height) * 0.905))
+    # Reserve the lower 20% for hosts and captions; keep avatars above the subtitle baseline.
+    avatar_y = round(int(video_height) * 0.84)
+    cat_position = cat_position or (round(int(video_width) * 0.025), avatar_y)
+    dog_position = dog_position or (int(video_width) - avatar_size - round(int(video_width) * 0.025), avatar_y)
     for speaker in ("cat", "dog"):
         filters.append(
             f"[{indexes[f'{speaker}_idle']}:v]scale={avatar_size}:{avatar_size},"
@@ -246,7 +248,8 @@ def mux_vertical_speaker_avatars(
     avatar_size = int(avatar_size or max(96, round(int(video_height) * 0.09)))
     avatar_size = max(2, avatar_size - avatar_size % 2)
     side_margin = int(side_margin if side_margin is not None else round(int(video_width) * 0.025))
-    bottom_margin = int(bottom_margin if bottom_margin is not None else round(int(video_height) * 0.005))
+    # Vertical videos use the same lower 20% safe zone for avatars and captions.
+    bottom_margin = int(bottom_margin if bottom_margin is not None else round(int(video_height) * 0.10))
     y = int(video_height) - int(avatar_size) - int(bottom_margin)
     cat_x = int(side_margin)
     dog_x = int(video_width) - int(avatar_size) - int(side_margin)

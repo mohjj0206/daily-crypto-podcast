@@ -1096,6 +1096,27 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
 .slide-stage .scene-overlay span {{ padding:7px 14px; border-radius:999px; background:rgba(2,8,23,.88); border:1px solid rgba(125,211,252,.7); color:#e0f2fe; font-size:22px; font-weight:900; }}
 .slide-stage .scene-overlay b {{ padding:6px 11px; border-radius:10px; background:#f59e0b; color:#111827; font-size:19px; font-weight:900; }}
 .slide-stage .reveal-node.is-active {{ border-radius:18px !important; }}
+
+/* Unified 80/20 composition: slides occupy the upper 80%; hosts and captions stay in the lower 20%. */
+.slide-stage .frame {
+  left:5% !important; right:5% !important; top:4% !important; bottom:auto !important;
+  width:90% !important; height:76% !important; max-height:76% !important;
+  padding:0 !important; border:0 !important; border-radius:0 !important;
+  background:transparent !important; box-shadow:none !important; backdrop-filter:none !important;
+}
+.slide-stage .frame h1 {
+  padding:0 0 18px !important; border:0 !important; border-radius:0 !important;
+  background:transparent !important; box-shadow:none !important;
+}
+.slide-stage .reveal-node.is-active,
+.slide-stage .impact-quote-text.reveal-node.is-active,
+.slide-stage .impact-sub.reveal-node.is-active,
+.slide-stage .versus-panel .reveal-node.is-active,
+.slide-stage .spotlight-card li.reveal-node.is-active,
+.slide-stage .timeline-card.reveal-node.is-active {
+  padding:0 0 12px !important; border:0 !important; border-radius:0 !important;
+  background:transparent !important; box-shadow:none !important; backdrop-filter:none !important;
+}
 </style>
 </head>
 <body>
