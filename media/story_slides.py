@@ -347,11 +347,11 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
   }}
   apply(-1);
   // Start only after the capture pipeline has loaded and started its media.
-  window.startRevealTimeline = function () {
+  window.startRevealTimeline = function () {{
     if (start !== null) return;
     start = performance.now();
     requestAnimationFrame(tick);
-  };
+  }};
 }})();
 </script>
 </body></html>"""
