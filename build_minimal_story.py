@@ -86,6 +86,15 @@ CHATGPT_FILENAMES = ("CHATGPT.txt", "CHATGPT.TXT")
 # 有效內文超過此字數才進入專屬主題製片模式。
 CHATGPT_MIN_CHARS = 100
 # 男主播唯一名稱為「比特汪」。
+STORY_CATCHPHRASE_CANDIDATES = []
+
+
+def _story_catchphrase_prompt():
+    guidance, picked = sample_host_catchphrases()
+    STORY_CATCHPHRASE_CANDIDATES[:] = picked
+    print("[Minimal] 本集雙主播口頭禪候選：" + json.dumps(picked, ensure_ascii=False))
+    return guidance
+
 
 # ── 頭像路徑解析（含檔案存在檢查與圓形裁切備援） ──────────────
 def fetch_opening_prices():
@@ -219,8 +228,7 @@ def _build_story_prompt(news_items, prices):
             f"時間：{item['published']}\n正文：{item['text'][:2400]}"
         )
     news_joined = "\n\n".join(news_block)
-    catchphrase_guidance, selected_catchphrases = sample_host_catchphrases()
-    print("[Minimal] 本集雙主播口頭禪候選：" + json.dumps(selected_catchphrases, ensure_ascii=False))
+    catchphrase_guidance = _story_catchphrase_prompt()
 
     btc = prices.get("BTC") or {}
     eth = prices.get("ETH") or {}
@@ -324,8 +332,7 @@ def _build_custom_prompt(material, prices, target_min_chars=None, target_max_cha
 
     required_sections = _extract_source_sections(material)
     section_checklist = "\n".join(f"- {section}" for section in required_sections)
-    catchphrase_guidance, selected_catchphrases = sample_host_catchphrases()
-    print("[Minimal] 本集雙主播口頭禪候選：" + json.dumps(selected_catchphrases, ensure_ascii=False))
+    catchphrase_guidance = _story_catchphrase_prompt()
     return f"""今日日期：{TODAY_STR}
 
 【任務】以下是一份使用者提供的「ChatGPT 深度研究原稿」。你的工作不是把它改寫成一般新聞摘要，而是把原稿的核心命題、獨特觀點、論證脈絡、關鍵證據與敘事張力，轉化成觀眾聽得懂、願意聽完的雙人深度節目。依原稿篇幅，本集口播目標約 {target_min_chars}～{target_max_chars} 個中文字元；頁數依論點自然安排，不預設固定頁數。不得提及、引用或模仿任何外部創作者、頻道或品牌名稱。
@@ -1310,6 +1317,37 @@ def _broll_attribution_text():
     return "\n\n🎬 動態影像素材來源與授權\n" + "\n".join(lines)
 
 
+def write_story_editorial_audit(story):
+    """Record which mascot catchphrases were offered and actually spoken."""
+    dialogue_items = []
+    for role, spoken in (story.get("opening") or []):
+        dialogue_items.append((role, str(spoken)))
+    for slide in (story.get("slides") or []):
+        for role, spoken in (slide.get("dialogue") or []):
+            dialogue_items.append((role, str(spoken)))
+
+    all_spoken = "\\n".join(text for _role, text in dialogue_items)
+    used = [phrase for phrase in STORY_CATCHPHRASE_CANDIDATES if phrase in all_spoken]
+    payload = {
+        "candidate_phrases": STORY_CATCHPHRASE_CANDIDATES,
+        "used_candidate_phrases": used,
+        "dialogue_count": len(dialogue_items),
+        "speaker_dialogue_count": {
+            "以太喵": sum(1 for role, _text in dialogue_items if role == "女"),
+            "比特汪": sum(1 for role, _text in dialogue_items if role == "男"),
+        },
+        "mascot_expression_count": sum(
+            1 for _role, text in dialogue_items
+            if re.search(r"喵|汪|貓|猫|狗|本喵|本汪", text)
+        ),
+    }
+    with open("story_editorial_audit.json", "w", encoding="utf-8") as handle:
+        json.dump(payload, handle, ensure_ascii=False, indent=2)
+        handle.write("\\n")
+    print("[Minimal] 主持人角色梗驗收：" + json.dumps(payload, ensure_ascii=False))
+    return payload
+
+
 def write_metadata(story, main_result):
     lines = [f"【極簡故事】{story['yt_title']}\n", "本集核心看點："]
     for slide in story["slides"][:3]:
@@ -1360,7 +1398,8 @@ def main():
         )
         story = build_story(news_items, prices)
 
-    print("[Minimal 3/4] 合成逐行亮起極簡舞台主片與 Shorts...")
+    write_story_editorial_audit(story)
+    print("[Minimal 3/4] 合成完整資訊圖解主片與 Shorts...")
     main_result = render_main_story(story)
     create_thumbnail(story)
     short_total = render_short_story(story, main_result)
