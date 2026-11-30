@@ -163,7 +163,7 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
 .story-composition .visual-panel {{ min-height:0; }}
 .stage::before {{ content:""; position:absolute; inset:-12%; z-index:1; pointer-events:none; background:radial-gradient(circle at 18% 28%,rgba(56,189,248,.24),transparent 34%),radial-gradient(circle at 82% 72%,rgba(167,139,250,.20),transparent 38%); animation:ambientDrift 18s ease-in-out infinite alternate; }}
 @keyframes ambientDrift {{ from {{ transform:translate3d(-1.5%,0,0) scale(1); }} to {{ transform:translate3d(1.5%,-1%,0) scale(1.04); }} }}
-.visual-overlay {{ position:absolute; left:86px; bottom:42px; z-index:6; display:flex; align-items:center; gap:12px; max-width:calc(100% - 172px); flex-wrap:wrap; }}
+.visual-overlay {{ position:absolute; left:86px; bottom:150px; z-index:6; display:flex; align-items:center; gap:12px; max-width:calc(100% - 172px); flex-wrap:wrap; }}
 .visual-overlay span {{ padding:9px 18px; border-radius:999px; background:rgba(2,8,23,.82); border:1px solid rgba(125,211,252,.65); color:#e0f2fe; font-size:24px; font-weight:900; }}
 .visual-overlay b {{ padding:8px 14px; border-radius:12px; background:rgba(245,158,11,.92); color:#111827; font-size:20px; font-weight:900; }}
 .coin-dock {{ position:absolute; top:42px; right:58px; z-index:5; display:flex; gap:14px; align-items:center; padding:10px 14px; border-radius:999px; background:rgba(5,12,25,.58); border:1px solid rgba(255,255,255,.22); backdrop-filter:blur(8px); }}
