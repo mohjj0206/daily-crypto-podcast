@@ -91,10 +91,11 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
         chart_markup = ""
     chart_delay = float(reveal_seconds[0]) if reveal_seconds else 0.0
     chart_life = max(0.5, float(slide_duration) - chart_delay)
-    chart_markup = (
-        f'<div class="chart-timed" style="--chart-delay:{chart_delay:.3f}s;'
-        f'--chart-life:{chart_life:.3f}s">{chart_markup}</div>'
-    )
+    if chart_markup:
+        chart_markup = (
+            f'<div class="chart-timed" style="--chart-delay:{chart_delay:.3f}s;'
+            f'--chart-life:{chart_life:.3f}s">{chart_markup}</div>'
+        )
     reveal_json = json.dumps([round(x, 3) for x in reveal_seconds])
     return f"""<!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
