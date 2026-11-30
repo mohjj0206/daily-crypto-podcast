@@ -259,13 +259,16 @@ def get_episode_audit_summary():
         "max_visual_similarity": max(scores) if scores else None,
         "rejection_reasons": reasons,
         "pipeline_stages": {
+            "planned_queries": sum(int(item.get("query_count") or 0) for item in _episode_audit if item.get("event") == "search_plan"),
             "search_requests": sum(1 for item in _episode_audit if item.get("event") == "search"),
+            "provider_errors": sum(1 for item in _episode_audit if item.get("event") == "search" and item.get("error")),
             "candidates_seen": sum(1 for item in _episode_audit if item.get("event") in ("candidate", "library_candidate")),
+            "metadata_accepted": sum(1 for item in _episode_audit if item.get("event") in ("candidate", "library_candidate") and item.get("relevance", {}).get("accepted")),
             "metadata_rejected": sum(1 for item in _episode_audit if item.get("event") == "metadata_rejected"),
             "visual_screened": len(screens),
             "visual_accepted": sum(bool(item.get("visual_relevance", {}).get("accepted")) for item in screens),
             "visual_rejected": sum(not bool(item.get("visual_relevance", {}).get("accepted")) for item in screens),
-            "selected_assets": sum(1 for item in _episode_audit if item.get("event") == "selected"),
+            "selected_assets": len(_episode_manifest),
             "download_failures": sum(1 for item in _episode_audit if item.get("event") == "download_failed"),
         },
     }
