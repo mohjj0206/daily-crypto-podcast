@@ -37,10 +37,11 @@ A format-specific renderer should be limited to composing its editorial layout f
 - Daily main, Special Topic, and Tutorial use the same intro audio preparation and video encoding services.
 - Daily main, Minimal Story main, Tutorial main, and Minimal Story Shorts use the shared landscape/vertical host compositor in `media/avatar_compositor.py`.
 - Speaker interval creation, contiguous interval merging, FFmpeg enable expressions, and Short timeline rebasing are centralized in `media/timeline.py`.
+- Daily, Minimal Story, and Tutorial now use `NarrationTimeline` as the canonical absolute narration clock, including elapsed time and speaker intervals; page/card-specific layouts still consume the shared clock.
 
 ### Remaining migration work
 
-1. Consolidate remaining narration/subtitle/page timing into one canonical timeline object; remove independent cursor calculations where possible.
+1. Connect timed subtitle events, slide anchors, page/card boundaries, and final duration validation to the canonical narration clock; remove remaining independent offsets.
 2. Unify B-roll policy and manifests so each format differs only by orientation and layout constraints.
 3. Route all final concatenation, audio mix, and output verification through shared media services.
 4. Add cross-entry-point contract tests and representative render smoke tests before removing compatibility wrappers.
