@@ -1476,6 +1476,8 @@ def main():
         print(f"[Minimal Shorts] 短片渲染完成，長度 {short_total:.1f}s")
     except Exception as short_error:
         # 主片已先完成；Shorts 失敗只記錄並略過，不得中止主片上傳。
+        if os.path.exists("story_short.mp4"):
+            os.remove("story_short.mp4")
         print(f"::warning::Minimal Story Shorts 製作失敗，略過短片；主片流程繼續：{type(short_error).__name__}: {short_error}")
 
     # The main-story manifest is initially written before Shorts rendering.
