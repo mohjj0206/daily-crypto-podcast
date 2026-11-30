@@ -89,6 +89,23 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("改用原生動態背景；不以無關素材補位", source)
         self.assertIn("_short_html(item[\"page\"], item[\"reveal\"], short_broll_path", source)
 
+    def test_daily_main_and_shorts_persist_subtitle_timeline_qa(self):
+        for path in ("media/main_renderer.py", "media/short_renderer.py"):
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn("subtitle_timeline", source, path)
+            self.assertIn("subtitle_window", source, path)
+
+    def test_special_topic_and_tutorial_shorts_persist_subtitle_timeline_qa(self):
+        for path in ("build_special_topic.py", "media/tutorial_short.py"):
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn("subtitle_timeline", source, path)
+            self.assertIn("subtitle_window", source, path)
+
+    def test_minimal_story_persists_main_subtitle_timeline_qa(self):
+        source = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        self.assertIn('"subtitle_timeline": subtitle_events', source)
+        self.assertIn('"subtitle_window"', source)
+
     def test_daily_shorts_writes_shared_broll_quality_manifest(self):
         source = Path("media/short_renderer.py").read_text(encoding="utf-8")
         self.assertIn("write_broll_report", source)
