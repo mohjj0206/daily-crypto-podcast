@@ -360,14 +360,12 @@ class RenderedVisualQATests(unittest.TestCase):
     def test_frame_analyzer_detects_black_and_stalled_frames(self):
         black = self._solid_frame(0, 0, 0)
         bright = self._solid_frame(180, 180, 180)
-        result = analyze_frame_samples(
-            black + bright + bright + bright + bright,
-            width=2, height=2,
-        )
+        result = analyze_frame_samples(black + bright, width=2, height=2)
+        stalled = analyze_frame_samples(bright + bright + bright + bright, width=2, height=2)
         self.assertEqual(result["black_frame_count"], 1)
-        self.assertEqual(result["near_duplicate_pair_count"], 3)
         self.assertIn("dark_frames_detected", [item["code"] for item in result["warnings"]])
-        self.assertIn("visual_stall_suspected", [item["code"] for item in result["warnings"]])
+        self.assertEqual(stalled["near_duplicate_pair_count"], 3)
+        self.assertIn("visual_stall_suspected", [item["code"] for item in stalled["warnings"]])
 
     def test_frame_analyzer_accepts_varied_non_black_scenes(self):
         frames = b"".join(
