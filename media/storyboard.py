@@ -15,7 +15,7 @@ MAX_OVERLAY_LENGTH = 48
 
 
 def _clean(value, limit):
-    value = re.sub(r"\\s+", " ", str(value or "")).strip()
+    value = re.sub(r"\s+", " ", str(value or "")).strip()
     return value[:limit]
 
 
