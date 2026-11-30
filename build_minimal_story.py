@@ -328,7 +328,7 @@ def _build_custom_prompt(material, prices, target_min_chars=None, target_max_cha
     catchphrase_guidance = _story_catchphrase_prompt()
     return f"""今日日期：{TODAY_STR}
 
-【任務】以下是一份使用者提供的「ChatGPT 深度研究原稿」。你的工作不是把它改寫成一般新聞摘要，而是把原稿的核心命題、獨特觀點、論證脈絡、關鍵證據與敘事張力，轉化成觀眾聽得懂、願意聽完的雙人深度節目。依原稿篇幅，本集口播目標約 {target_min_chars}～{target_max_chars} 個中文字元；頁數依論點自然安排，不預設固定頁數。不得提及、引用或模仿任何外部創作者、頻道或品牌名稱。
+【任務】以下是一份使用者提供的「ChatGPT 深度研究原稿」。你的工作不是把它改寫成一般新聞摘要，而是把原稿的核心命題、獨特觀點、論證脈絡、關鍵證據與敘事張力，轉化成觀眾聽得懂、願意聽完的雙人深度節目。依原稿篇幅，本集口播目標約 {target_min_chars}～{target_max_chars} 個中文字元；頁數依論點自然安排，不預設固定頁數。不得提及、引用或模仿任何外部創作者、頻道或品牌名稱。這個字數是最低品質目標，不是可任意忽略的參考值。
 
 {opening}
 
@@ -352,6 +352,8 @@ def _build_custom_prompt(material, prices, target_min_chars=None, target_max_cha
 13. 口語品質：避免「接下來我們來看」「值得注意的是」等制式句連續堆疊；每段都要帶來新資訊、新推理、新例子或有效追問，禁止灌水與重複總結。
 14. 來源不足時誠實處理：原稿若有數字或說法缺乏可追溯來源、內部矛盾或資料時間不一致，保留其問題並明確說明，不可擅自補齊或包裝成已驗證事實。
 15. closing 必須是 1～2 段自然雙人收尾口播，約 8～12 秒；回扣原稿最終判斷、指出仍待驗證處，最後自然邀請觀眾追蹤《幣看深潛》，不可只靠片尾音樂收尾。
+16. 語音情緒標記：在 dialogue.text 自然段落開頭少量使用 [serious]、[analytical]、[debate]、[excited]。嚴肅事實與風險用 [serious]，數據機制解釋用 [analytical]，質疑反問用 [debate]，真正重大且有證據支持的驚喜才用 [excited]。不可每句都標記、不可放在句子中間；這些標記會控制 Google TTS 語速、音高與停頓。
+17. 每頁不可只用一段短文帶過；依原文資訊密度安排多輪追問、數據解釋、反方與限制，不得把整章濃縮成一段百科摘要。
 
 1A. 主要篇章清單：
 {section_checklist}
@@ -480,9 +482,11 @@ def build_custom_story(material, prices):
                 sum(len(dialogue_text) for _, dialogue_text in slide["dialogue"])
                 for slide in normalized["slides"]
             ]
-            count = sum(lengths) + sum(len(d[1]) for d in normalized["opening"])
-            # 字數範圍僅作節目長度參考，不作為製片硬性門檻。
-            # 不因略短或略長而拒絕內容；實際品質由章節覆蓋與口播內容決定。
+            count = (
+                sum(lengths)
+                + sum(len(d[1]) for d in normalized["opening"])
+                + sum(len(d[1]) for d in (normalized.get("closing") or []))
+            )
             return normalized, lengths, count, missing_sections
 
         story, page_lengths, total, missing_sections = _validate_story_output(raw)
@@ -583,16 +587,50 @@ def build_custom_story(material, prices):
                 "經過定向補強後，以下篇章仍未在口播中獲得足夠呈現："
                 + "；".join(missing_sections)
             )
+        # 字數不足不再只是 warning：最多兩次依完整原稿補全，仍不足就停止製片。
+        for expansion_index in range(1, 3):
+            if total >= target_min_chars:
+                break
+            print(f"[Minimal] 第 {expansion_index}/2 次完整稿擴寫：{total:,}/{target_min_chars:,} 字。")
+            expansion_prompt = f"""你是《幣看深潛》的資深研究主筆。請擴寫目前 Mini Story 逐字稿，不是重新摘要。
+目前口播：{total:,} 字；最低要求：{target_min_chars:,} 字；目標：{target_min_chars:,}～{target_max_chars:,} 字。輸出低於最低要求即不合格。
+規則：
+1. CHATGPT.TXT 是唯一內容來源。逐章補回被省略的關鍵數據、案例、技術機制、推理、反方、限制與結論前提。
+2. 不可重複灌水、不可新增原稿沒有的事實。
+3. 保留所有現有投影片、source_sections、順序與已寫好的內容；可擴充 dialogue 或增加投影片，不可刪減。
+4. 重要數字須納入口播並解釋時間、單位、比較基準及限制。
+5. 對話自然交替，適量使用 [serious]、[analytical]、[debate]、[excited] 語氣標籤。
+6. 嚴格保留原稿不確定性及原始結論。
+7. 回傳完整合法 JSON，結構與原稿相同，只輸出 JSON。
+【目前稿件】{json.dumps(raw_data, ensure_ascii=False)}
+【CHATGPT.TXT 完整原稿】{material}
+"""
+            expanded_raw = script_writer.call_gemini(
+                STORY_SYSTEM_PROMPT + "\n\n" + expansion_prompt,
+                max_output_tokens=16384, timeout=360, json_mode=True,
+            )
+            expanded_data = _parse_story_json(expanded_raw)
+            expanded_story, expanded_lengths, expanded_total, expanded_missing = _validate_story_output(
+                json.dumps(expanded_data, ensure_ascii=False)
+            )
+            if expanded_missing:
+                print("[Minimal] 擴寫稿章節覆蓋未通過，保留上一版：" + "；".join(expanded_missing))
+                continue
+            if expanded_total > total:
+                raw_data = expanded_data
+                story, page_lengths, total, missing_sections = (
+                    expanded_story, expanded_lengths, expanded_total, expanded_missing
+                )
+                print(f"[Minimal] 擴寫後口播 {total:,} 字。")
+            else:
+                print("[Minimal] 擴寫沒有增加有效字數，保留上一版。")
+
         if total < target_min_chars:
-            print(
-                f"[Minimal] 提醒：口播 {total} 字，低於本稿參考下限 "
-                f"{target_min_chars:,} 字；字數不作為製片阻擋條件，繼續製片。"
+            raise ValueError(
+                f"口播只有 {total:,} 字，未達最低要求 {target_min_chars:,} 字；停止製片以避免再次過度濃縮。"
             )
-        elif total > target_max_chars:
-            print(
-                f"[Minimal] 提醒：口播 {total} 字，高於本稿參考上限 "
-                f"{target_max_chars:,} 字；字數不作為製片阻擋條件，繼續製片。"
-            )
+        if total > target_max_chars:
+            print(f"[Minimal] 口播 {total:,} 字，高於建議上限；以原稿完整性優先。")
         print(
             f"[Minimal] 深度報導初步檢查：{len(story['slides'])} 頁｜"
             f"口播 {total} 字（本稿參考 {target_min_chars:,}～{target_max_chars:,} 字；仍須檢視論證保真）"

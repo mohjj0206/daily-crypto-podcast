@@ -286,3 +286,19 @@ class MiniStoryConfigurationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MiniStoryQualityGuardTests(unittest.TestCase):
+    def test_custom_story_has_hard_minimum_and_expansion_attempts(self):
+        import inspect
+        source = inspect.getsource(build_minimal_story.build_custom_story)
+        self.assertIn("for expansion_index in range(1, 3)", source)
+        self.assertIn("停止製片以避免再次過度濃縮", source)
+
+    def test_custom_story_prompt_includes_tts_emotion_tags(self):
+        prompt = build_minimal_story._build_custom_prompt(
+            "# 第一篇｜測試章節\\n原稿內容" * 20,
+            {"BTC": None, "ETH": None}, 4500, 6000,
+        )
+        for tag in ("[serious]", "[analytical]", "[debate]", "[excited]"):
+            self.assertIn(tag, prompt)

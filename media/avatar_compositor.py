@@ -143,8 +143,8 @@ def mux_speaker_avatars(
             f"scale={avatar_size}:{avatar_size}:force_original_aspect_ratio=increase,"
             f"crop={avatar_size}:{avatar_size},setsar=1,format=rgba[cat_reaction_square];"
             f"[cat_reaction_square][cat_reaction_mask]alphamerge[cat_reaction_circle];"
-            f"[{stage}][cat_reaction_circle]overlay=x={cat_x}:"
-            f"y='{float(cat_y):g}+6*sin(t*14)':eval=frame:"
+            f"[{stage}][cat_reaction_circle]overlay=x='{cat_x}+4*sin(t*38)':"
+            f"y='{float(cat_y):g}+4*cos(t*31)':eval=frame:"
             f"enable='{cat_reacting}'[v_cat_reacting]"
         )
         stage = "v_cat_reacting"
@@ -168,8 +168,8 @@ def mux_speaker_avatars(
             f"scale={avatar_size}:{avatar_size}:force_original_aspect_ratio=increase,"
             f"crop={avatar_size}:{avatar_size},setsar=1,format=rgba[dog_reaction_square];"
             f"[dog_reaction_square][dog_reaction_mask]alphamerge[dog_reaction_circle];"
-            f"[{stage}][dog_reaction_circle]overlay=x={dog_x}:"
-            f"y='{float(dog_y):g}+6*sin(t*16)':eval=frame:"
+            f"[{stage}][dog_reaction_circle]overlay=x='{dog_x}+4*sin(t*41)':"
+            f"y='{float(dog_y):g}+4*cos(t*33)':eval=frame:"
             f"enable='{dog_reacting}'[v_dog_reacting]"
         )
         stage = "v_dog_reacting"
@@ -296,7 +296,7 @@ def mux_vertical_speaker_avatars(
             f"[{reaction_indexes['cat']}:v]fps={video_fps},scale={avatar_size}:{avatar_size}:"
             f"force_original_aspect_ratio=increase,crop={avatar_size}:{avatar_size},setsar=1,format=rgba[cat_reaction_src]",
             f"[cat_reaction_src][cat_reaction_mask]alphamerge[cat_reaction]",
-            f"[{stage}][cat_reaction]overlay=x={cat_x}:y={y}:enable='{cat_reacting}'[v_cat_reacted]",
+            f"[{stage}][cat_reaction]overlay=x='{cat_x}+4*sin(t*38)':y='{y}+4*cos(t*31)':eval=frame:enable='{cat_reacting}'[v_cat_reacted]",
         ])
         stage = "v_cat_reacted"
     filters.extend([
@@ -309,7 +309,7 @@ def mux_vertical_speaker_avatars(
             f"[{reaction_indexes['dog']}:v]fps={video_fps},scale={avatar_size}:{avatar_size}:"
             f"force_original_aspect_ratio=increase,crop={avatar_size}:{avatar_size},setsar=1,format=rgba[dog_reaction_src]",
             f"[dog_reaction_src][dog_reaction_mask]alphamerge[dog_reaction]",
-            f"[{stage}][dog_reaction]overlay=x={dog_x}:y={y}:enable='{dog_reacting}'[v_dog_reacted]",
+            f"[{stage}][dog_reaction]overlay=x='{dog_x}+4*sin(t*41)':y='{y}+4*cos(t*33)':eval=frame:enable='{dog_reacting}'[v_dog_reacted]",
         ])
         stage = "v_dog_reacted"
     filters.append(f"[{stage}]null[vout]")

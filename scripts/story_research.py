@@ -116,13 +116,14 @@ def _section_covered_by_content(title, slides):
 def _custom_target_range(material):
     """依原始研究稿篇幅調整深度主題口播長度，避免所有素材都被壓成 9～11 分鐘。"""
     source_chars = len(material or "")
+    # 依原稿長度提高篇幅，避免把數萬字研究稿壓縮成短摘要。
     if source_chars <= 8000:
-        return 2600, 3400
+        return 4500, 6000
     if source_chars <= 16000:
-        return 3500, 4800
+        return 6000, 8000
     if source_chars <= 30000:
-        return 4500, 6200
-    return 5500, 7500
+        return 7500, 10000
+    return 9000, 12000
 
 
 def _extract_source_section_blocks(material, section_titles):
