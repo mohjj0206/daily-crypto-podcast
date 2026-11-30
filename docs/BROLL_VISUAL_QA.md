@@ -1,5 +1,13 @@
 # B-Roll Visual Relevance QA
 
+## Search and candidate pipeline (v2)
+
+Every narration/storyboard request is converted into up to six short, concrete Pixabay queries before search. Long abstract sentences are mapped to visual scene families such as trader emotion, trading screens, central-bank buildings/meetings, investment portfolios, cybersecurity, server rooms, blockchain networks, and digital payments. A short explicit query is retained for precision; generated scene alternatives improve recall.
+
+Metadata screening now matches scene concepts and synonyms rather than requiring a crypto ticker to appear in stock-footage tags. A Bitcoin story may therefore use a relevant trader, chart, central-bank, or server-room scene. This is only a candidate pre-filter: OpenCLIP still has to validate sampled frames, and unrelated scenes remain rejected.
+
+The search audit records the plan and the number of searches, candidates, metadata rejections, visual screens, visual acceptances/rejections, downloads that failed, and selected assets. This makes it possible to distinguish no provider results from strict metadata filtering, failed downloads, and visual mismatches.
+
 ## What is checked
 
 Every candidate must pass two independent gates:
