@@ -333,10 +333,10 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
 <style>
 {presentation.dark_css(bool(broll_markup))}
 {VISUAL_PANEL_CSS}
-.visual-composition { display:grid; grid-template-columns:minmax(0,1.28fr) minmax(300px,.72fr); gap:22px; flex:1 1 auto; min-height:0; }
-.visual-composition__content { min-width:0; min-height:0; overflow:hidden; }
-.visual-composition__content > .content { height:100%; }
-.visual-composition--wide { grid-template-columns:minmax(0,1fr) minmax(360px,.86fr); }
+.visual-composition {{ display:grid; grid-template-columns:minmax(0,1.28fr) minmax(300px,.72fr); gap:22px; flex:1 1 auto; min-height:0; }}
+.visual-composition__content {{ min-width:0; min-height:0; overflow:hidden; }}
+.visual-composition__content > .content {{ height:100%; }}
+.visual-composition--wide {{ grid-template-columns:minmax(0,1fr) minmax(360px,.86fr); }}
 * {{ box-sizing: border-box; }}
 html, body {{ width: {main_video_width}px; height: {main_video_height}px; margin: 0; overflow: hidden; }}
 body {{
