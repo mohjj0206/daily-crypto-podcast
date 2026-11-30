@@ -62,3 +62,5 @@ A format-specific renderer should be limited to composing its editorial layout f
 - A code-level test pass is not treated as proof of visual quality; generated MP4s must still be inspected.
 
 - Renderers must derive spoken-segment start/end times from `NarrationTimeline`; local cursor arithmetic is reserved for visual-only animation offsets.
+
+- Short-form subtitle, card animation, and speaker-state timestamps must be derived from the same `NarrationTimeline` segment boundaries.
