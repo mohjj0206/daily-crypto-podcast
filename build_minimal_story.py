@@ -1114,7 +1114,7 @@ apply(a);if(a<nodes.length-1)requestAnimationFrame(tick);}}apply(-1);window.star
 </script></body></html>"""
 
 
-def _mux_short_story_avatars(video_path, output_path, speaker_intervals, speech_end, reaction_intervals=None):
+def _mux_short_story_avatars(video_path, output_path, speaker_intervals, speech_end, subtitle_path=None, reaction_intervals=None):
     """Minimal Story Short 直式版型交由共用主持人合成器處理。"""
     try:
         return _mux_vertical_speaker_avatars(
@@ -1124,6 +1124,7 @@ def _mux_short_story_avatars(video_path, output_path, speaker_intervals, speech_
             video_crf=media_engine.VIDEO_CRF,
             video_width=media_engine.SHORT_VIDEO_WIDTH,
             video_height=media_engine.SHORT_VIDEO_HEIGHT,
+            subtitle_path=subtitle_path,
             reaction_intervals=reaction_intervals,
         )
     except subprocess.CalledProcessError as error:
@@ -1301,13 +1302,11 @@ def render_short_story(story, main_result):
     short_ass_path = build_ass(
         short_subtitle_events, "story_short_subs.ass",
         main_width=W, main_height=H, font_size=64,
-        max_width=W - 180, margin_v=250,
+        max_width=W - 440, margin_v=18,
     )
     _ensure_nonempty_file(short_ass_path, "Shorts 字幕檔")
-    subtitle_filter = f"ass='{_escape_filter_path(short_ass_path)}'"
     mux_video_audio(
         "story_short_base.mp4", short_audio, "story_short.mp4",
-        video_filter=subtitle_filter,
         fps=FPS,
         crf=media_engine.VIDEO_CRF,
         preset="medium",
@@ -1324,6 +1323,7 @@ def render_short_story(story, main_result):
     _mux_short_story_avatars(
         "story_short.mp4", "story_short_avatars.mp4",
         short_speaker_intervals, short_total,
+        subtitle_path=short_ass_path,
         reaction_intervals=short_reactions,
     )
     os.replace("story_short_avatars.mp4", "story_short.mp4")
