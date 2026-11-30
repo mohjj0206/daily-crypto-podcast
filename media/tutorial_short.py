@@ -194,7 +194,7 @@ def render_tutorial_short(tutorial, *, dependencies):
 {presentation.GLOBAL_DARK_CSS}
 html,body {{ margin:0; width:1080px; height:1920px; overflow:hidden; color:#f8fafc; font-family:'Noto Sans CJK TC',sans-serif; }}
 body {{ background:#070b14; }}
-body::before {{ content:""; position:absolute; inset:-8%;
+body::before {{ content:""; position:absolute; inset:-8% 0 10%;
   background:radial-gradient(circle at 50% 30%,rgba(56,189,248,.25),transparent 42%),
   linear-gradient(rgba(56,189,248,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.08) 1px,transparent 1px);
   background-size:auto,48px 48px,48px 48px; animation:flow 14s linear infinite; }}
