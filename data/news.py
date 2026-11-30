@@ -435,16 +435,114 @@ def rss_content_length(entry):
     ]
     return max((len(_html_to_text(value)) for value in candidates), default=0)
 
-def enrich_top_news_with_full_text(news_list, max_articles=4):
-    """
-    對篩選出的前 max_articles 則核心新聞發送 HTTP 請求（含完整 User-Agent 與 10 秒逾時防呆），
-    依序從 <article>、class 含 article/content/post 的容器，以及 <main> 內的 <p> 提取正文
-    （每篇 1,200～2,500 字真實細節、人物引述、機構數據與事件脈絡）。
-    若某網頁無法抓取則靜默保留原摘要，絕不報錯中斷。
-    """
+def _extract_structured_article_text(html_text):
+    """從 JSON-LD Article/NewsArticle 的 articleBody 取回來源提供的正文。"""
+    candidates = []
+    scripts = re.findall(
+        r'(?is)<script\\b[^>]*type=["\\']application/ld\\+json["\\'][^>]*>(.*?)</script>',
+        html_text or "",
+    )
+
+    def visit(value):
+        if isinstance(value, dict):
+            article_body = value.get("articleBody")
+            if isinstance(article_body, str):
+                clean = _html_to_text(article_body)
+                if clean:
+                    candidates.append(clean)
+            graph = value.get("@graph")
+            if graph is not None:
+                visit(graph)
+            for key in ("mainEntity", "mainEntityOfPage", "hasPart"):
+                if key in value:
+                    visit(value[key])
+        elif isinstance(value, list):
+            for item in value:
+                visit(item)
+
+    for raw in scripts:
+        try:
+            visit(json.loads(html.unescape(raw)))
+        except (TypeError, ValueError, json.JSONDecodeError):
+            continue
+    return max(candidates, key=len, default="")
+
+
+def _extract_meta_descriptions(html_text):
+    """擷取 Open Graph、Twitter Card 與一般 description，作為正文備援。"""
+    candidates = []
+    for tag in re.findall(r"(?is)<meta\\b[^>]*>", html_text or ""):
+        attributes = {
+            key.lower(): html.unescape(value)
+            for key, value in re.findall(
+                r"""([:\\w-]+)\\s*=\\s*["']([^"']*)["']""", tag
+            )
+        }
+        key = str(attributes.get("property") or attributes.get("name") or "").lower()
+        if key in ("og:description", "twitter:description", "description"):
+            value = _html_to_text(attributes.get("content") or "")
+            if len(value) >= 40:
+                candidates.append(value)
+    return max(candidates, key=len, default="")
+
+
+def _fetch_news_full_text(entry, headers, timeout=10):
+    """下載單篇新聞，依 JSON-LD、文章容器與 meta description 擷取可用正文。"""
+    url = entry.get("link") or entry.get("url") or ""
+    if not url:
+        return ""
+    try:
+        request = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            raw_bytes = response.read()
+            charset = response.headers.get_content_charset() or "utf-8"
+            html_text = raw_bytes.decode(charset, errors="replace")
+    except Exception as error:
+        print(f"[News FullText] 抓取略過 ({url[:45]}...): {error}")
+        return ""
+
+    candidates = [
+        _extract_structured_article_text(html_text),
+        _extract_meta_descriptions(html_text),
+    ]
+    html_cleaned = re.sub(
+        r"(?is)<(script|style|noscript|header|footer|nav|aside|form)[^>]*>.*?</\\1>",
+        " ",
+        html_text,
+    )
+    for container in _news_body_candidates(html_cleaned):
+        paragraphs = _paragraphs_from_html(container)
+        candidate = "\\n".join(paragraphs).strip()
+        if len(candidate) < 150:
+            candidate = _html_to_text(container)
+        candidate = re.sub(r"\\s+", " ", candidate).strip()
+        if candidate:
+            candidates.append(candidate)
+    full_text = max(candidates, key=len, default="")
+    return re.sub(r"\\s+", " ", full_text).strip()[:2500]
+
+
+def _enrich_news_entry(index, item, headers):
+    entry = item[1] if isinstance(item, tuple) and len(item) == 2 else item
+    if not isinstance(entry, dict):
+        return index, item, "invalid entry"
+    if rss_content_length(entry) >= 120:
+        return index, item, "RSS text sufficient"
+    embedded_text = _rss_embedded_full_text(entry)
+    if len(embedded_text) >= 120:
+        entry["full_text"] = embedded_text[:2500]
+        return index, item, f"embedded RSS text {min(len(embedded_text), 2500)} chars"
+    full_text = _fetch_news_full_text(entry, headers)
+    if len(full_text) >= 120:
+        entry["full_text"] = full_text
+        return index, item, f"fetched {len(full_text)} chars"
+    return index, item, "insufficient source text"
+
+
+def enrich_top_news_with_full_text(news_list, max_articles=4, max_workers=5):
+    """並行補抓候選新聞正文；RSS 已有足夠摘要者不重複發送網路請求。"""
     if not news_list:
         return news_list
-
     headers = {
         "User-Agent": (
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -454,62 +552,28 @@ def enrich_top_news_with_full_text(news_list, max_articles=4):
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
         "Accept-Language": "zh-TW,zh;q=0.9,en-US;q=0.8,en;q=0.7",
     }
-
-    count = min(len(news_list), max_articles)
-    for i in range(count):
-        item = news_list[i]
+    count = min(len(news_list), max(0, int(max_articles)))
+    if count <= 0:
+        return news_list
+    with ThreadPoolExecutor(max_workers=min(max(1, int(max_workers)), count)) as executor:
+        results = list(executor.map(
+            lambda pair: _enrich_news_entry(pair[0], pair[1], headers),
+            enumerate(news_list[:count]),
+        ))
+    for index, item, status in results:
         entry = item[1] if isinstance(item, tuple) and len(item) == 2 else item
-        if not isinstance(entry, dict):
-            continue
-
-        embedded_text = _rss_embedded_full_text(entry)
-        if len(embedded_text) >= 150:
-            entry["full_text"] = embedded_text[:2500]
-            print(f"[News FullText] 使用 RSS 內嵌正文 ({min(len(embedded_text), 2500)} 字)：{entry.get('title', '')[:30]}")
-            continue
-
-        url = entry.get("link") or entry.get("url") or ""
-        if not url:
-            print(f"[News FullText] 缺少文章網址，保留 RSS 摘要：{entry.get('title', '')[:30]}")
-            continue
-
-        try:
-            req = urllib.request.Request(url, headers=headers)
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                raw_bytes = resp.read()
-                charset = resp.headers.get_content_charset() or "utf-8"
-                html_text = raw_bytes.decode(charset, errors="replace")
-
-            # 清理干擾標籤
-            html_cleaned = re.sub(
-                r"(?is)<(script|style|noscript|header|footer|nav|aside|form)[^>]*>.*?</\1>",
-                " ",
-                html_text,
-            )
-
-            full_text = ""
-            for container in _news_body_candidates(html_cleaned):
-                paragraphs = _paragraphs_from_html(container)
-                candidate = "\n".join(paragraphs).strip()
-                if len(candidate) < 150:
-                    candidate = _html_to_text(container)
-                candidate = re.sub(r"\s+", " ", candidate).strip()
-                if len(candidate) > len(full_text):
-                    full_text = candidate
-            # 限制長度在 1,200～2,500 字以內，保留核心論據
-            if len(full_text) > 2500:
-                full_text = full_text[:2500]
-
-            if len(full_text) >= 150:
-                entry["full_text"] = full_text
-                print(f"[News FullText] 成功抓取第 {i+1} 則全文 ({len(full_text)} 字)：{entry.get('title', '')[:30]}")
-            else:
-                print(f"[News FullText] 提取文字過短，保留原摘要：{entry.get('title', '')[:30]}")
-        except Exception as err:
-            # 靜默保留原摘要，絕不報錯中斷
-            print(f"[News FullText] 抓取略過 ({url[:45]}...): {err}")
-
+        title = str(entry.get("title") or "")[:30] if isinstance(entry, dict) else ""
+        print(f"[News FullText] 第 {index + 1} 則：{status}｜{title}")
     return news_list
+
+
+def prioritize_content_rich_news(news_list, min_chars=120):
+    """穩定排序：有足夠來源正文的新聞優先，同品質層內維持原始新鮮度順序。"""
+    def has_substantive_text(item):
+        entry = item[1] if isinstance(item, tuple) and len(item) == 2 else item
+        return isinstance(entry, dict) and rss_content_length(entry) >= int(min_chars)
+
+    return sorted(news_list or [], key=lambda item: not has_substantive_text(item))
 
 
 # ── 恐慌與貪婪指數 ──────────────────────────────────────────
