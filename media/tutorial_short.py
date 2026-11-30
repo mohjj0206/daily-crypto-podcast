@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 
 from media.broll_policy import fetch_broll_reel
+from media.timeline import NarrationTimeline
 from media.ffmpeg_utils import mux_video_audio
 
 
@@ -45,20 +46,28 @@ def render_tutorial_short(tutorial, *, dependencies):
          "-of", "default=noprint_wrappers=1:nokey=1", "tutorial_short.mp3"]
     ).decode().strip())
     events = []
-    clock = 0.0
-    for _, _, spoken, segment_duration in results:
+    narration_timeline = NarrationTimeline()
+    short_segment_times = []
+    for index, (_, _, spoken, segment_duration) in enumerate(results):
+        role = lines[index].get("role") if index < len(lines) else "男"
+        segment_start, segment_end = narration_timeline.append(role, segment_duration)
+        short_segment_times.append((segment_start, segment_end, role))
         clean = presentation.strip_bracket_tags(re.sub(r"[{}\\]", "", spoken))
         chunks = split_short_subtitle_text(clean, max_width=11, shrink_limit=11)
         total_width = sum(short_subtitle_visual_width(chunk) for chunk, _ in chunks) or 1
-        segment_time = clock
-        for index, (chunk, scale_percent) in enumerate(chunks):
-            end = clock + segment_duration if index == len(chunks) - 1 else segment_time + segment_duration * short_subtitle_visual_width(chunk) / total_width
+        segment_time = segment_start
+        for chunk_index, (chunk, scale_percent) in enumerate(chunks):
+            end_time = segment_end if chunk_index == len(chunks) - 1 else segment_time + (segment_end - segment_start) * short_subtitle_visual_width(chunk) / total_width
             text = chunk if scale_percent == 100 else f"{{\\fscx{scale_percent}\\fscy{scale_percent}}}{chunk}"
             events.append(
-                f"Dialogue: 0,{fmt_ass_t(segment_time)},{fmt_ass_t(end)},Default,,110,110,0,,{text}"
+                f"Dialogue: 0,{fmt_ass_t(segment_time)},{fmt_ass_t(end_time)},Default,,110,110,0,,{text}"
             )
-            segment_time = end
-        clock += segment_duration
+            segment_time = end_time
+    if abs(duration - narration_timeline.cursor) > 0.35:
+        raise RuntimeError(
+            f"Tutorial Shorts timeline mismatch: TTS={narration_timeline.cursor:.3f}s, "
+            f"audio={duration:.3f}s"
+        )
     ass = (
         "[Script Info]\nScriptType: v4.00+\nWrapStyle: 2\n"
         "PlayResX: 1080\nPlayResY: 1920\n\n[V4+ Styles]\n"
@@ -72,22 +81,19 @@ def render_tutorial_short(tutorial, *, dependencies):
     hook = html.escape(fit_cjk_hook(tutorial.get("title") or "", "成本帶怎麼看"))
     badge = html.escape(presentation.tutorial_badge(tutorial.get("ep_id", "EP")))
     cards = []
-    card_clock = 0.0
     for index, line in enumerate(lines):
         phrase = presentation.fit_complete_phrase(line.get("text"), 6, 18, "先看結構")
-        line_duration = (
-            float(results[index][3])
-            if index < len(results)
-            else 0.0
-        )
+        if index >= len(short_segment_times):
+            continue
+        segment_start, segment_end, _role = short_segment_times[index]
+        line_duration = segment_end - segment_start
         if line_duration <= 0:
             continue
         cards.append(
-            f'<article style="--card-delay:{card_clock:.3f}s;'
+            f'<article style="--card-delay:{segment_start:.3f}s;'
             f'--card-duration:{line_duration:.3f}s">'
             f'{html.escape(phrase)}</article>'
         )
-        card_clock += line_duration
     def png_data(path):
         with Image.open(path) as image:
             buffer = io.BytesIO()
@@ -106,15 +112,15 @@ def render_tutorial_short(tutorial, *, dependencies):
         "女": png_data(host_assets["cat_speaking"]),
         "男": png_data(host_assets["dog_speaking"]),
     }
-    clock = 0.0
-    for index, (_, _, _, segment_duration) in enumerate(results):
-        role = lines[index].get("role") if index < len(lines) else "男"
+    for index, _result in enumerate(results):
+        if index >= len(short_segment_times):
+            continue
+        segment_start, segment_end, role = short_segment_times[index]
         side = "cat" if role == "女" else "dog"
         hosts.append(
             f'<img class="host {side} talk" alt="" src="data:image/png;base64,{talk_sources.get(role, talk_sources["男"])}" '
-            f'style="animation-delay:{clock:.3f}s;animation-duration:{max(segment_duration, 0.1):.3f}s">'
+            f'style="animation-delay:{segment_start:.3f}s;animation-duration:{max(segment_end - segment_start, 0.1):.3f}s">'
         )
-        clock += segment_duration
     avatars = "".join(hosts)
     short_broll_path = None
     try:
