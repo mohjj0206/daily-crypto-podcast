@@ -13,7 +13,7 @@ import build_minimal_story
 
 class MiniStoryChatGPTSourceTests(unittest.TestCase):
     def test_chatgpt_material_preserves_full_markdown_and_blank_lines(self):
-        content = "《Mini Story 原稿》\n\n# 第一章\n\n保留第一段。\n\n## 第二節\n保留第二段。"
+        content = "《Mini Story 原稿》\n\n# 第一章\n\n" + ("保留第一段的完整研究內容與原始論證細節。\n\n" * 5) + "## 第二節\n" + ("保留第二段及其數據脈絡。\n" * 5)
         with tempfile.TemporaryDirectory() as directory:
             path = os.path.join(directory, "CHATGPT.TXT")
             with open(path, "w", encoding="utf-8") as handle:

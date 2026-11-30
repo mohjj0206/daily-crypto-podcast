@@ -34,7 +34,7 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
         import inspect
         from media import thumbnails
         source = inspect.getsource(thumbnails._draw_impact_thumb)
-        self.assertIn("avatar_box[0] - text_x", source)
+        self.assertIn("int(avatar_box[0]) - text_x", source)
         self.assertIn("stroke_width=stroke", source)
 
     def test_broll_decode_failure_falls_back_without_aborting_slide(self):
