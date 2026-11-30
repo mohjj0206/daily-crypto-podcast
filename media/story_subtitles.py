@@ -71,17 +71,17 @@ def split_ass_subtitle(text, max_width, media_engine, font_size=54):
 def build_ass(events, out_path, *, main_width, main_height, media_engine, presentation, font_size=54, max_width=None, margin_v=18, max_lines=1):
     """共用逐行字幕規格：每個 ASS Dialogue 只顯示一行，依 TTS 口播時長逐行輪播。"""
     header = (
-        "[Script Info]\\nScriptType: v4.00+\\n"
-        f"PlayResX: {main_width}\\nPlayResY: {main_height}\\n"
-        "WrapStyle: 2\\nScaledBorderAndShadow: yes\\n\\n"
-        "[V4+ Styles]\\n"
+        "[Script Info]\nScriptType: v4.00+\n"
+        f"PlayResX: {main_width}\nPlayResY: {main_height}\n"
+        "WrapStyle: 2\nScaledBorderAndShadow: yes\n\n"
+        "[V4+ Styles]\n"
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, "
         "BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, "
-        "BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\\n"
+        "BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
         f"Style: Main,Noto Sans CJK TC,{font_size},&H00FFFFFF,&H00FFFFFF,&H00202838,&H64000000,"
-        f"-1,0,0,0,100,100,0,0,1,3,1,2,120,120,{margin_v},1\\n\\n"
-        "[Events]\\n"
-        "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\\n"
+        f"-1,0,0,0,100,100,0,0,1,3,1,2,120,120,{margin_v},1\n\n"
+        "[Events]\n"
+        "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
     )
     lines = []
     max_width = max_width or max(400, main_width - 560)
@@ -101,9 +101,7 @@ def build_ass(events, out_path, *, main_width, main_height, media_engine, presen
         center_x = int(main_width / 2)
         baseline_y = int(main_height - margin_v)
         for chunk, chunk_start, chunk_end in timed_chunks:
-            # Explicit no-wrap mode plus pixel-width splitting prevents ASS
-            # from silently stacking multiple lines in the same time window.
-            safe_chunk = re.sub(r"[\\r\\n]+", " ", chunk).strip()
+            safe_chunk = re.sub(r"[\r\n]+", " ", chunk).strip()
             if not safe_chunk:
                 continue
             lines.append(
@@ -113,6 +111,6 @@ def build_ass(events, out_path, *, main_width, main_height, media_engine, presen
     if not lines:
         raise ValueError("字幕事件為空，拒絕輸出沒有字幕的影片。")
     with open(out_path, "w", encoding="utf-8") as handle:
-        handle.write(header + "\\n".join(lines) + "\\n")
+        handle.write(header + "\n".join(lines) + "\n")
     print(f"[Minimal] 共用逐行字幕完成：{len(lines)} 行；每個時間點最多顯示一行。")
     return out_path
