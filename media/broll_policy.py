@@ -42,6 +42,14 @@ def fetch_broll_reel(
         print(f"[{context}] B-Roll 搜尋／下載失敗，交由版型動態備援：{error}")
         return None
 
+    if not path and hasattr(engine, "fetch_pixabay_image_reel"):
+        try:
+            path = engine.fetch_pixabay_image_reel(keywords, duration, orientation=orientation)
+            if path:
+                print(f"[{context}] 動態影片未命中，改用通過 OpenCLIP 驗證的 Pixabay 圖片／插畫／向量圖。")
+        except Exception as error:
+            print(f"[{context}] Pixabay 圖片備援失敗，保留原生動態背景：{type(error).__name__}")
+            path = None
     if not path:
         return None
     if not os.path.isfile(path) or os.path.getsize(path) <= 0:
