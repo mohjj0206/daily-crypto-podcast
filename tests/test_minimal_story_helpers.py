@@ -156,6 +156,25 @@ class MiniStoryConfigurationTests(unittest.TestCase):
             [("男", "目前證據支持這個結論。"), ("女", "後續仍要觀察新證據。")],
         )
 
+    def test_shorts_composite_both_hosts_and_rebase_speaker_intervals(self):
+        import inspect
+
+        source = inspect.getsource(build_minimal_story)
+        short_source = inspect.getsource(build_minimal_story.render_short_story)
+        self.assertIn("def _mux_short_story_avatars", source)
+        self.assertIn("media_engine.create_speaker_avatars(talk_videos)", source)
+        self.assertIn("short_speaker_intervals", short_source)
+        self.assertIn('"story_short.mp4", "story_short_avatars.mp4"', short_source)
+        self.assertIn("以太喵與比特汪", source)
+
+    def test_shorts_requires_real_broll_and_tries_horizontal_fallback(self):
+        import inspect
+
+        source = inspect.getsource(build_minimal_story.render_short_story)
+        self.assertIn("orientation=broll_engine.VERTICAL", source)
+        self.assertIn("orientation=broll_engine.HORIZONTAL", source)
+        self.assertIn("拒絕輸出只有靜態底圖的 Shorts", source)
+
     def test_short_story_selects_opening_content_and_closing_pages(self):
         import inspect
 
