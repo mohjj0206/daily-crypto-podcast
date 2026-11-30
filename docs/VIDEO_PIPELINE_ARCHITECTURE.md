@@ -50,17 +50,30 @@ A format-specific renderer should be limited to composing its editorial layout f
 
 ## Versioned storyboard contract
 
-`media/storyboard.py` defines the shared, versioned scene schema (`schema_version=1`). Each scene can carry:
+`media/storyboard.py` defines the shared, versioned scene schema (`schema_version=2`). Each scene can carry:
 
 - `visual_type`: `broll`, `photo`, `illustration`, `vector`, `chart`, `infographic`, or `native`.
 - `visual_query` and `visual_prompt`: topic-specific retrieval terms and composition intent.
 - `motion`: a constrained camera-motion instruction, with safe fallback to `slow_zoom_in`.
+- `composition`: `side_panel`, `full_bleed`, `split_panel`, `chart_support`, or `none`; defaults are derived safely from visual type.
 - `overlay_text` and `emphasis_words`: concise on-screen emphasis metadata.
 - `transition`: scene transition intent.
 
 The Daily editorial brief now requests these fields as part of its `slide_plan`; `script_writer.py` validates and normalizes them before caching the generated script. The Daily main renderer uses `visual_query` for retrieval, honors explicit photo/illustration/vector preferences when the image fallback is needed, passes each scene's camera-motion instruction to FFmpeg `zoompan`, and avoids placing generic B-roll over a selected chart/native data visual. Visual intent is also written to `main_broll_manifest.json` for audit.
 
 The schema is deliberately additive: legacy cached scripts without these fields continue to render using the existing topic-query fallback. The storyboard metadata does not override the narration clock or invent data. Other program formats can adopt the same schema incrementally while retaining their own visual layouts and pacing.
+## Editorial visual composition
+
+`media/visual_composition.py` provides one shared, safe HTML panel builder and responsive panel styling. Concept illustrations, vectors, and relevant photos can be rendered as framed side panels instead of being flattened into full-screen backgrounds. Each panel includes a controlled crop, subtle motion, a concise visual caption, and an escaped media-type label.
+
+- Daily Main uses side panels for eligible illustration/photo/vector scenes while retaining full-bleed footage when explicitly selected; chart and head-to-head layouts keep their existing focal hierarchy.
+- Minimal Story uses the same side-panel component alongside its timed insights and metrics; chart pages retain their native chart.
+- Tutorial Main uses the same panel component for concept and process cards; comparison and chart cards retain their dedicated layouts.
+- Special Topic reserves a right-side visual area on non-chart cards and overlays the matching visual clip there; chart cards keep their chart-first composition.
+- The composition decision and visual type are written to the per-format visual QA manifests.
+
+The panel is optional: missing assets leave the existing native layout intact. It does not create a new narration clock or change TTS segment timing.
+ 
 ## Cross-format storyboard adoption
 
 The same schema is now consumed by the major format renderers without forcing their layouts into one template:
