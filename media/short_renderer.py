@@ -469,7 +469,7 @@ body {{
 .short-stage .panel {{
   position:absolute !important; left:7% !important; right:7% !important;
   top:34% !important; bottom:auto !important; width:auto !important; height:auto !important;
-  min-height:0 !important; padding:0 !important; overflow:visible !important;
+  max-height:54% !important; min-height:0 !important; padding:0 !important; overflow:hidden !important;
   border:0 !important; border-radius:0 !important; background:transparent !important;
   box-shadow:none !important; backdrop-filter:none !important;
 }}
