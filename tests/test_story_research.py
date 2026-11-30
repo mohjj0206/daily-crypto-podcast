@@ -116,6 +116,24 @@ class StoryResearchTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             _parse_story_json("[1, 2, 3]")
 
+    def test_json_parser_unwraps_single_object_array_returned_by_model(self):
+        self.assertEqual(
+            _parse_story_json('[{"topic_title": "測試", "slides": []}]'),
+            {"topic_title": "測試", "slides": []},
+        )
+
+    def test_json_parser_rejects_multi_object_array(self):
+        with self.assertRaises(ValueError):
+            _parse_story_json('[{"slides": []}, {"slides": []}]')
+
+    def test_excludes_source_and_production_note_sections_from_narration_audit(self):
+        material = (
+            "一、核心事件\n事件正文。\n"
+            "二、主要資料來源與可追溯連結\n來源清單。\n"
+            "三、寫稿與製片注意事項\n製作提醒。\n"
+        )
+        self.assertEqual(_extract_source_sections(material), ["一、核心事件"])
+
 
 if __name__ == "__main__":
     unittest.main()

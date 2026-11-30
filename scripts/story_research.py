@@ -13,6 +13,11 @@ def _is_editorial_section(title):
         "資料口徑與截至研究日",
         "參考資料與原始來源",
         "觀眾最常問的十個問題",
+        "主要資料來源",
+        "可追溯連結",
+        "寫稿與製片注意事項",
+        "製片注意事項",
+        "製作備註",
     )
     return any(marker in title for marker in non_narrative)
 
@@ -41,7 +46,11 @@ def _extract_source_sections(material):
             if re.match(r"^第[一二三四五六七八九十百零〇\d]+篇[｜|：:]", title):
                 if title not in sections:
                     sections.append(title)
-            elif level >= 2 and title not in fallback_subsections:
+            elif (
+                level >= 2
+                and title not in fallback_subsections
+                and not _is_editorial_section(title)
+            ):
                 fallback_subsections.append(title)
             continue
 
@@ -156,13 +165,14 @@ def _extract_source_section_blocks(material, section_titles):
     return "\n\n".join(blocks)
 
 def _parse_story_json(raw_text):
-    """解析模型 JSON；容忍 Markdown code fence 與 JSON 前後的說明文字。"""
+    """解析模型 JSON；容忍 Markdown code fence、前後說明與單元素物件陣列包裝。"""
     text = str(raw_text or "").strip().lstrip("\ufeff")
     text = re.sub(r"^\s*```(?:json)?\s*", "", text, flags=re.IGNORECASE)
     text = re.sub(r"\s*```\s*$", "", text)
-    start = text.find("{")
-    if start < 0:
+    starts = [position for position in (text.find("{"), text.find("[")) if position >= 0]
+    if not starts:
         raise ValueError("模型回應找不到 JSON 物件開頭")
+    start = min(starts)
     try:
         payload, _ = json.JSONDecoder().raw_decode(text[start:])
     except json.JSONDecodeError as error:
@@ -172,6 +182,14 @@ def _parse_story_json(raw_text):
             f"模型 JSON 格式錯誤：{error.msg}（第 {error.lineno} 行，第 {error.colno} 欄）；"
             f"錯誤附近內容：{excerpt!r}"
         ) from error
+
+    # 部分模型會把原本要求的單一物件包成 [{{...}}]。
+    # 只在陣列恰好只有一個 dict 時安全解包；多物件陣列仍視為結構錯誤。
+    if isinstance(payload, list):
+        if len(payload) == 1 and isinstance(payload[0], dict):
+            payload = payload[0]
+        else:
+            raise ValueError("模型回應的 JSON 最外層必須是物件（不接受多元素陣列）")
     if not isinstance(payload, dict):
         raise ValueError("模型回應的 JSON 最外層必須是物件")
     return payload

@@ -413,6 +413,10 @@ def build_custom_story(material, prices):
         )
         try:
             raw_data = _parse_story_json(raw)
+            # Normalize the accepted JSON root before downstream json.loads().
+            # This keeps a tolerated single-object array wrapper from reappearing
+            # as a top-level list during schema normalization.
+            raw = json.dumps(raw_data, ensure_ascii=False)
         except ValueError as parse_error:
             print(f"[Minimal] AI 初稿不是可解析 JSON，啟動一次格式修復：{parse_error}")
             json_repair_prompt = f"""你是嚴格的 JSON 格式修復器。上一個模型回應因格式錯誤而無法解析。
@@ -431,7 +435,7 @@ def build_custom_story(material, prices):
                 json_mode=True,
             )
             raw_data = _parse_story_json(repaired_json)
-            raw = repaired_json
+            raw = json.dumps(raw_data, ensure_ascii=False)
             print("[Minimal] JSON 格式修復成功，接續進行原稿章節覆蓋檢查。")
         required_sections = _extract_source_sections(material)
 
