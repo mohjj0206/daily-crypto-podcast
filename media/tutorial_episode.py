@@ -48,15 +48,14 @@ def render_tutorial_episode(
     line_cursor = 0
     card_durations = []
     for card in cards:
-        card_starts.append(narration_timeline.cursor)
-        card_duration = 0.0
-        for line in card.get("lines") or []:
-            duration = results[line_cursor][3]
-            speaker = "F" if line.get("role") == "女" else "M"
-            segment_start, segment_end = narration_timeline.append(speaker, duration)
-            card_duration += segment_end - segment_start
-            line_cursor += 1
-        card_durations.append(max(1.0, card_duration))
+        lines = card.get("lines") or []
+        card_timeline = narration_timeline.append_group([
+            (line.get("role") or "男", results[line_cursor + offset][3])
+            for offset, line in enumerate(lines)
+        ])
+        card_starts.append(card_timeline["start"])
+        line_cursor += len(lines)
+        card_durations.append(max(1.0, card_timeline["end"] - card_timeline["start"]))
     speech_end = narration_timeline.cursor
     with open("tutorial_audio.txt", "w", encoding="utf-8") as handle:
         if has_intro:
