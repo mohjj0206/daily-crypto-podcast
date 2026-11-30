@@ -65,6 +65,12 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             source = Path(path).read_text(encoding="utf-8")
             self.assertIn("verify_media_output", source, path)
 
+    def test_minimal_shorts_never_fills_with_generic_broll_or_fails_on_optional_media(self):
+        source = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        self.assertNotIn('["cryptocurrency technology", "financial market screens"]', source)
+        self.assertIn("改用原生動態背景；不以無關素材補位", source)
+        self.assertIn("_short_html(item[\"page\"], item[\"reveal\"], short_broll_path", source)
+
 
 @unittest.skipUnless(
     shutil.which("ffmpeg") and shutil.which("ffprobe"),
