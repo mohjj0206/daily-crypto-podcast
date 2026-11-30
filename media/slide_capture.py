@@ -89,7 +89,11 @@ def capture_slide_video(
               const active = [...document.querySelectorAll(
                 '.reveal-node.is-active, .frame li, .impact-quote-text, .impact-sub, .step-text, .versus-body, .timeline-card, .spotlight-card, .metric-card'
               )].filter(el => el.getClientRects().length)
-                .map(el => ({text:(el.innerText || '').slice(0,240), ...rect(el)}));
+                .map(el => ({text:(el.innerText || '').slice(0,240),
+                  textAlign:getComputedStyle(el).textAlign, ...rect(el)}));
+              const heading = document.querySelector('.frame > h1');
+              const visibleListItems = [...document.querySelectorAll('.frame > .content > ul > li')]
+                .filter(el => el.getClientRects().length);
               const frameRect = frame ? frame.getBoundingClientRect() : null;
               const centeredNodes = [...document.querySelectorAll('.reveal-node.is-active')]
                 .filter(el => el.getClientRects().length)
@@ -100,12 +104,16 @@ def capture_slide_video(
               return {viewport:{width:innerWidth,height:innerHeight},
                 frame:rect(frame), content:rect(content),
                 frame_center_offset_px: frameRect ? +Math.abs((frameRect.left + frameRect.right) / 2 - innerWidth / 2).toFixed(1) : null,
+                heading_text_align: heading ? getComputedStyle(heading).textAlign : null,
+                list_text_align: visibleListItems.map(el => getComputedStyle(el).textAlign),
                 active_center_offsets_px:centeredNodes, active};
             }""")
             centered = (
                 layout_audit.get("frame_center_offset_px") is not None
                 and layout_audit["frame_center_offset_px"] <= 3
                 and all(value <= 12 for value in layout_audit.get("active_center_offsets_px", []))
+                and layout_audit.get("heading_text_align") == "center"
+                and all(value == "center" for value in layout_audit.get("list_text_align", []))
             )
             layout_audit.update({"slide": idx, "passed": bool(layout_ok and centered)})
             with open("daily_slide_layout_audit.jsonl", "a", encoding="utf-8") as audit_file:
