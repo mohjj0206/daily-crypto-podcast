@@ -27,7 +27,9 @@ def clean_caption_text(text):
         if unicodedata.category(char).startswith("P"):
             previous = value[index - 1] if index else ""
             following = value[index + 1] if index + 1 < len(value) else ""
-            numeric_separator = (char in "., " and previous.isdigit() and following.isdigit()) or (char == "%" and previous.isdigit())
+            # A decimal point and a trailing percent sign are numeric notation,
+            # not spoken punctuation. Thousands commas are removed like other punctuation.
+            numeric_separator = (char == "." and previous.isdigit() and following.isdigit()) or (char == "%" and previous.isdigit())
             identifier_separator = (
                 char in "-_" and previous.isascii() and following.isascii()
                 and previous.isalnum() and following.isalnum()
@@ -146,9 +148,14 @@ def split_short_subtitle_text(text, max_width=None, shrink_limit=None):
             return [(clause, SHORT_SUBTITLE_SHRINK_PERCENT)]
         return split_clause(left) + split_clause(right)
 
+    # Split on every spoken punctuation boundary first, then remove the marks.
+    # This preserves the speaker's semantic pauses without displaying punctuation.
     chunks = []
-    for sentence in SHORT_SUBTITLE_SENTENCE_END.split(text):
-        chunks.extend(split_clause(sentence))
+    clauses = re.split(r"[，,、。！？!?；;：:…\\n]+", str(text or ""))
+    for clause in clauses:
+        cleaned_clause = clean_caption_text(clause)
+        if cleaned_clause:
+            chunks.extend(split_clause(cleaned_clause))
     return chunks
 
 

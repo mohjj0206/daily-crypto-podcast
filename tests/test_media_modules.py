@@ -602,6 +602,14 @@ class SubtitleModuleTests(unittest.TestCase):
         chunks = split_short_subtitle_text("比特幣價格大幅下跌，市場情緒轉弱。")
         self.assertTrue(chunks)
         self.assertTrue(all(short_subtitle_visual_width(text) <= 15.5 for text, _scale in chunks))
+        self.assertTrue(all(not re.search(r"[，,、。！？!?；;：:…]", text) for text, _scale in chunks))
+        clause_chunks = split_short_subtitle_text("第一段，第二段。第三段！")
+        visible = "".join(text for text, _scale in clause_chunks)
+        self.assertEqual(visible, "第一段第二段第三段")
+        numeric_chunks = split_short_subtitle_text("價格 1,250.75 美元，漲幅 2.5%")
+        numeric_visible = "".join(text for text, _scale in numeric_chunks)
+        self.assertIn("1250.75", numeric_visible)
+        self.assertIn("2.5%", numeric_visible)
 
     def test_highlight_and_reveal_timestamps(self):
         self.assertIn('<span class="hl">$60,000</span>', highlight_key_numbers("BTC 價格 $60,000"))
