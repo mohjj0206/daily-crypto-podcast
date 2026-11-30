@@ -50,6 +50,10 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
         self.assertIn("frame.style.setProperty('left', '5%'", source)
         self.assertIn("frame.style.setProperty('top', '4%'", source)
         self.assertIn("frame.style.setProperty('height', '76%'", source)
+        # Split visual compositions intentionally align their text to a column,
+        # not to the viewport center; only the overall frame is center-checked.
+        self.assertIn('layout_audit["frame_center_offset_px"] <= 3', source)
+        self.assertNotIn('all(value <= 12 for value in layout_audit.get("active_center_offsets_px", []))', source)
 
 
 if __name__ == "__main__":

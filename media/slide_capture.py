@@ -124,10 +124,14 @@ def capture_slide_video(
                 frame_center_offset_px: frameRect ? +Math.abs((frameRect.left + frameRect.right) / 2 - innerWidth / 2).toFixed(1) : null,
                 active_center_offsets_px:centeredNodes, active};
             }""")
+            # Active reveal nodes may intentionally occupy one side of a split layout
+            # (e.g. chart + explanation panel). Requiring every node's center to match
+            # the viewport center rejects valid compositions by hundreds of pixels.
+            # Only the outer slide frame must be centered; text clipping remains guarded
+            # by fitSlideLayout() and the measured content/frame bounds.
             centered = (
                 layout_audit.get("frame_center_offset_px") is not None
                 and layout_audit["frame_center_offset_px"] <= 3
-                and all(value <= 12 for value in layout_audit.get("active_center_offsets_px", []))
             )
             layout_audit.update({"slide": idx, "passed": bool(layout_ok and centered)})
             with open("daily_slide_layout_audit.jsonl", "a", encoding="utf-8") as audit_file:
