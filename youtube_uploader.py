@@ -509,12 +509,19 @@ def upload_tutorial_video(youtube, rendered, tutorial, is_test, broll_credits=""
         + (("\n\n" + str(broll_credits).strip()) if broll_credits else "")
         + "\n#Shorts #幣看深潛 #比特幣"
     )
-    short_id = _insert_video(
-        youtube, rendered["short_path"], short_title, short_description, ["Shorts", "幣看深潛"],
-        "教學Shorts",
-    )
-    print("Uploaded Tutorial Short:", short_id)
-    _print_studio_links(short_id)
+    short_path = rendered.get("short_path")
+    if short_path and os.path.isfile(short_path):
+        try:
+            short_id = _insert_video(
+                youtube, short_path, short_title, short_description, ["Shorts", "幣看深潛"],
+                "教學Shorts",
+            )
+            print("Uploaded Tutorial Short:", short_id)
+            _print_studio_links(short_id)
+        except Exception as error:
+            print(f"::warning::教學主片已成功上傳，但 Shorts 上傳失敗，不影響主片：{type(error).__name__}: {error}")
+    else:
+        print("[Tutorial Shorts] 沒有合格短片，僅發布教學主片。")
     try:
         playlist_id = _playlist_by_title(youtube, PLAYLIST_EVERGREEN)
         if playlist_id:
