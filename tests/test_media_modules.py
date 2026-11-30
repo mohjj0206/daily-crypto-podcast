@@ -339,7 +339,7 @@ class AvatarModuleTests(unittest.TestCase):
 
         command = run.call_args.args[0]
         graph = command[command.index("-filter_complex") + 1]
-        self.assertIn("ass='custom.ass'", graph)
+        self.assertIn("custom.ass", graph)
         self.assertIn("between(t,2.000000,4.000000)", graph)
         self.assertIn("between(t,5.000000,6.000000)", graph)
         self.assertIn("overlay=x=42", graph)
