@@ -204,7 +204,7 @@ def find_assets(query, *, media_type="video", orientation="", limit=50, include_
         if not overlap:
             continue
         score = overlap / max(1, len(query_tokens))
-        if score < 0.55:
+        if score < 0.30:
             continue
         item = dict(record)
         item["path"] = path
@@ -285,7 +285,7 @@ def fetch_pixabay_image(
         return None
     from media.broll_visual_relevance import score_image_relevance
 
-    for query in queries[:4]:
+    for query in queries[:6]:
         cached = pick_assets(query, media_type="image", orientation=orientation, count=8)
         for item in cached:
             evidence = score_image_relevance(item["path"], query)
@@ -317,7 +317,7 @@ def fetch_pixabay_image(
                 continue
             for hit in hits:
                 hit_tokens = _tokens(hit.get("tags") or "")
-                if not query_tokens or len(query_tokens.intersection(hit_tokens)) / len(query_tokens) < 0.45:
+                if not query_tokens or len(query_tokens.intersection(hit_tokens)) / len(query_tokens) < 0.30:
                     continue
                 image_url = hit.get("largeImageURL") or hit.get("webformatURL")
                 if not image_url:
