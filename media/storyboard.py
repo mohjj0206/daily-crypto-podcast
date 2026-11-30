@@ -4,6 +4,7 @@ import re
 
 STORYBOARD_VERSION = 1
 VISUAL_TYPES = {"broll", "photo", "illustration", "vector", "chart", "infographic", "native"}
+COMPOSITIONS = {"side_panel", "full_bleed", "split_panel", "chart_support", "none"}
 MOTIONS = {
     "slow_zoom_in", "slow_zoom_out", "pan_left", "pan_right",
     "pan_up", "pan_down", "parallax", "static",
@@ -33,6 +34,13 @@ def normalize_scene(scene, index, *, fallback_query=""):
         or _clean(scene.get("broll_query"), MAX_QUERY_LENGTH)
         or _clean(fallback_query, MAX_QUERY_LENGTH)
     )
+    composition = _clean(scene.get("composition"), 24).lower()
+    if composition not in COMPOSITIONS:
+        composition = (
+            "none" if visual_type in ("chart", "native")
+            else "side_panel" if visual_type in ("photo", "illustration", "vector", "infographic")
+            else "full_bleed"
+        )
     prompt = _clean(scene.get("visual_prompt"), MAX_PROMPT_LENGTH)
     overlay = _clean(scene.get("overlay_text"), MAX_OVERLAY_LENGTH)
     emphasis = scene.get("emphasis_words")
@@ -51,6 +59,7 @@ def normalize_scene(scene, index, *, fallback_query=""):
     return {
         "scene_id": scene_id,
         "visual_type": visual_type,
+        "composition": composition,
         "visual_query": query,
         "visual_prompt": prompt,
         "motion": motion,
