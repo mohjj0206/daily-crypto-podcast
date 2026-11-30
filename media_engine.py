@@ -263,6 +263,7 @@ def render_short_video(sdata, mdata, config):
             "short_subtitle_visual_width": short_subtitle_visual_width,
             "split_short_subtitle_text": split_short_subtitle_text,
             "synth_audio_segment": synth_audio_segment,
+            "create_speaker_avatars": create_speaker_avatars,
         },
     )
 

@@ -753,8 +753,8 @@ def create_outro_frame():
         subtitle_line_gap=38,
         safe_width=1160,
         panels=(
-            {"rectangle": (90, 765, 900, 1020), "fill": (5, 6, 24, 185), "outline": (214, 182, 107, 210), "width": 4},
-            {"rectangle": (1020, 765, 1830, 1020), "fill": (5, 6, 24, 185), "outline": (56, 217, 230, 210), "width": 4},
+            {"rectangle": (90, 765, 900, 960), "fill": (5, 6, 24, 185), "outline": (214, 182, 107, 210), "width": 4},
+            {"rectangle": (1020, 765, 1830, 960), "fill": (5, 6, 24, 185), "outline": (56, 217, 230, 210), "width": 4},
         ),
     )
 
@@ -841,7 +841,7 @@ def write_audio_and_subtitles(results, intro_duration, dialogues):
         "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, "
         "Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
         "Style: Default,Noto Sans CJK TC,44,&H00FFFFFF,&H000000FF,&H00000000,&H99000000,"
-        "0,0,0,0,100,100,0,0,3,3,0,2,27,27,42,1\n\n"
+        "0,0,0,0,100,100,0,0,3,3,0,2,27,27,12,1\n\n"
         "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
     )
     converter = OpenCC("s2twp")
@@ -1513,9 +1513,8 @@ def run_coin_special():
         video_crf="26",
         subtitle_path="subs_topic.ass",
         reaction_intervals=topic_reactions,
-        cat_position=(28, 520),
-        dog_position=(1100, 520),
-        avatar_size=168,
+        video_width=1280,
+        video_height=720,
         audio_bitrate="128k",
     )
     validate_topic_output("output_topic.mp4")

@@ -62,7 +62,7 @@ def render_tutorial_short(tutorial, *, dependencies):
             end_time = segment_end if chunk_index == len(chunks) - 1 else segment_time + (segment_end - segment_start) * short_subtitle_visual_width(chunk) / total_width
             text = chunk if scale_percent == 100 else f"{{\\fscx{scale_percent}\\fscy{scale_percent}}}{chunk}"
             events.append(
-                f"Dialogue: 0,{fmt_ass_t(segment_time)},{fmt_ass_t(end_time)},Default,,110,110,0,,{text}"
+                f"Dialogue: 0,{fmt_ass_t(segment_time)},{fmt_ass_t(end_time)},Default,,220,220,18,,{text}"
             )
             segment_time = end_time
     if abs(duration - narration_timeline.cursor) > 0.35:
@@ -74,7 +74,7 @@ def render_tutorial_short(tutorial, *, dependencies):
         "[Script Info]\nScriptType: v4.00+\nWrapStyle: 2\n"
         "PlayResX: 1080\nPlayResY: 1920\n\n[V4+ Styles]\n"
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
-        "Style: Default,Noto Sans CJK TC,62,&H00FFFFFF,&H000000FF,&H00000000,&H96000000,1,0,0,0,100,100,0,0,1,4,0,2,110,110,420,1\n\n"
+        "Style: Default,Noto Sans CJK TC,62,&H00FFFFFF,&H000000FF,&H00000000,&H96000000,1,0,0,0,100,100,0,0,1,4,0,2,220,220,18,1\n\n"
         "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
         + "\n".join(events)
     )
@@ -194,14 +194,14 @@ def render_tutorial_short(tutorial, *, dependencies):
 {presentation.GLOBAL_DARK_CSS}
 html,body {{ margin:0; width:1080px; height:1920px; overflow:hidden; color:#f8fafc; font-family:'Noto Sans CJK TC',sans-serif; }}
 body {{ background:#070b14; }}
-body::before {{ content:""; position:absolute; inset:-8%;
+body::before {{ content:""; position:absolute; inset:-8% 0 10%;
   background:radial-gradient(circle at 50% 30%,rgba(56,189,248,.25),transparent 42%),
   linear-gradient(rgba(56,189,248,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.08) 1px,transparent 1px);
   background-size:auto,48px 48px,48px 48px; animation:flow 14s linear infinite; }}
 @keyframes flow {{ to {{ transform:translate3d(48px,24px,0); }} }}
-.tutorial-broll {{ position:absolute; inset:0; width:100%; height:100%;
+.tutorial-broll {{ position:absolute; inset:0 auto auto 0; width:100%; height:90%;
   object-fit:cover; z-index:0; opacity:.76; }}
-body::after {{ content:""; position:absolute; inset:0; z-index:1; background:rgba(3,8,18,.14); }}
+body::after {{ content:""; position:absolute; inset:0 0 10%; z-index:1; background:rgba(3,8,18,.14); }}
 .badge {{ position:absolute; top:70px; left:50px; right:50px; z-index:2; color:#f59e0b; font-size:40px; font-weight:800; }}
 h1 {{ position:absolute; top:160px; left:50px; right:50px; z-index:2; font-size:68px; line-height:1.2; }}
 .deck {{ position:absolute; left:50px; right:50px; top:460px; height:900px; z-index:2; }}
@@ -214,9 +214,9 @@ article {{ position:absolute; inset:0; display:grid; place-items:center; padding
   4%,94% {{ opacity:1; transform:scale(1); }}
   100% {{ opacity:0; transform:scale(.98); }}
 }}
-.host {{ position:absolute; bottom:90px; z-index:3; width:240px; height:240px; border-radius:50%; object-fit:cover; background:#111827; }}
-.host.cat {{ left:150px; }}
-.host.dog {{ right:150px; }}
+.host {{ position:absolute; bottom:16px; z-index:3; width:160px; height:160px; border-radius:50%; object-fit:cover; background:#111827; }}
+.host.cat {{ left:36px; }}
+.host.dog {{ right:36px; }}
 .host.talk {{ opacity:0; animation:speak linear 1; }}
 .host.reaction {{ opacity:0; clip-path:circle(50%); animation:reactionVisible linear both; }}
 @keyframes reactionVisible {{

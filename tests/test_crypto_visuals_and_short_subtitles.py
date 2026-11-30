@@ -42,15 +42,15 @@ class ShortSubtitleTests(unittest.TestCase):
                     media_engine=__import__("media_engine"),
                     presentation=__import__("presentation"),
                     font_size=64,
-                    max_width=900,
-                    margin_v=250,
+                    max_width=640,
+                    margin_v=18,
                 )
             with open(output, "r", encoding="utf-8") as handle:
                 ass = handle.read()
         self.assertIn("PlayResX: 1080", ass)
         self.assertIn("PlayResY: 1920", ass)
         self.assertIn("Main,Noto Sans CJK TC,64", ass)
-        self.assertIn("Main,,0,0,0,,{\\an2\\pos(540,1670)}", ass)
+        self.assertIn("Main,,0,0,0,,{\\an2\\pos(540,1902)}", ass)
         self.assertIn("比特幣正在測試", ass)
 
     def test_long_latin_token_is_split_to_fit_safe_width(self):

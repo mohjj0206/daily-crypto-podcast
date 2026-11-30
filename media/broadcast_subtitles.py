@@ -46,7 +46,7 @@ def write_broadcast_ass(path, timed_lines, start_time, *, presentation, opencc_c
             sub_end = clock + duration if index == len(pieces) - 1 else segment_cur + duration * (len(piece) / total_chars)
             highlighted = re.sub(kw_pat, r"{\\b1\\c&H0024BFFF&}\1{\\b0\\c&H00FFFFFF&}", sub_txt)
             events.append(
-                f"Dialogue: 0,{fmt_ass_t(segment_cur)},{fmt_ass_t(sub_end)},Default,,0,0,0,,{{\\an2\\pos({MAIN_VIDEO_WIDTH // 2},{MAIN_VIDEO_HEIGHT - 115})}}{highlighted}"
+                f"Dialogue: 0,{fmt_ass_t(segment_cur)},{fmt_ass_t(sub_end)},Default,,0,0,0,,{{\\an2\\pos({MAIN_VIDEO_WIDTH // 2},{MAIN_VIDEO_HEIGHT - 18})}}{highlighted}"
             )
             segment_cur = sub_end
         clock += duration
