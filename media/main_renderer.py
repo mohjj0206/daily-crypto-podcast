@@ -9,7 +9,7 @@ from media.branding import create_intro_frame, prepare_intro_audio, probe_video_
 from media.timeline import NarrationTimeline
 from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.broll_policy import fetch_broll_reel, write_broll_report
-from media.subtitles import split_caption_by_pixel_width
+from media.subtitles import allocate_single_line_caption_events, split_caption_by_pixel_width
 
 
 def _verify_rendered_video_duration(video_path, expected_duration, tolerance=1.25):
@@ -93,7 +93,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     # 3. 建立主片字幕與投影片時間點
     cc = OpenCC("s2twp")
     ass_head = (
-        f"[Script Info]\nScriptType: v4.00+\n"
+        f"[Script Info]\nScriptType: v4.00+\nWrapStyle: 2\n"
         f"PlayResX: {MAIN_VIDEO_WIDTH}\nPlayResY: {MAIN_VIDEO_HEIGHT}\n\n"
         "[V4+ Styles]\n"
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, "
@@ -142,33 +142,24 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             )
 
         sub_segments = [re.sub(r'\s+', ' ', segment).strip() for segment in sub_segments if segment.strip()]
-        # 依實際送入 TTS 的發音文字估算字幕片段權重，避免 0.587 等數字
-        # 在字幕中只佔 5 個字元、口播卻需要較長時間而造成逐句偏移。
-        segment_weights = [
-            max(1, len(presentation.pronounce_for_tts(segment)))
-            for segment in sub_segments
-        ]
-        total_chars = sum(segment_weights)
-        if total_chars == 0:
-            continue
-
-        segment_cur = cur_t
-        for index, segment in enumerate(sub_segments):
+        # 所有節目共用同一個逐行字幕時間分配器；一個事件只輸出一行。
+        timed_segments = allocate_single_line_caption_events(
+            sub_segments,
+            cur_t,
+            cur_t + dur,
+            weight_fn=lambda segment: len(presentation.pronounce_for_tts(segment)),
+        )
+        for index, (segment, segment_cur, sub_end) in enumerate(timed_segments):
             sub_txt = re.sub(r'\s+', ' ', re.sub(punct_pat, ' ', segment)).strip()
             if not sub_txt:
                 continue
-
-            if index == len(sub_segments) - 1:
-                sub_end = cur_t + dur
-            else:
-                sub_end = segment_cur + dur * (segment_weights[index] / total_chars)
 
             hl = re.sub(kw_pat, r'{\\b1\\c&H0024BFFF&}\1{\\b0\\c&H00FFFFFF&}', sub_txt)
             if idx == results[-1][0] and index == len(sub_segments) - 1:
                 # 最後一句在進入片尾前淡出，避免結尾字幕殘留在片尾畫面。
                 hl = r"{\\fad(0,600)}" + hl
             hl = r"{\an2\pos(960,1062)}" + hl
-            evs.append(f"Dialogue: 0,{fmt_ass_t(segment_cur)},{fmt_ass_t(sub_end)},Default,,0,0,0,,{hl}")
+            evs.append(f"Dialogue: 0,{fmt_ass_t(segment_cur)},{fmt_ass_t(sub_end)},Default,,0,0,0,,{{\\q2}}{hl}")
             subtitle_timeline.append({
                 "segment": len(subtitle_timeline) + 1,
                 "start_seconds": round(segment_cur, 3),

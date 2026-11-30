@@ -14,7 +14,7 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
     def test_broadcast_captions_use_pixel_width_and_explicit_center(self):
         source = inspect.getsource(broadcast_subtitles.write_broadcast_ass)
         self.assertIn("split_caption_by_pixel_width", source)
-        self.assertIn(r"\\an2\\pos({MAIN_VIDEO_WIDTH // 2}", source)
+        self.assertIn(r"\\an2\\q2\\pos({MAIN_VIDEO_WIDTH // 2}", source)
 
     def test_shorts_refuse_audio_or_subtitle_timeline_mismatch(self):
         source = inspect.getsource(short_renderer.render_short_video)

@@ -40,6 +40,7 @@ import media_asset_library
 from media.broll_policy import attach_output_validation, fetch_broll_reel, format_broll_attribution, write_broll_report
 from media.ffmpeg_utils import concat_media as _concat_media, verify_media_output
 from media.timeline import NarrationTimeline
+from media.subtitles import allocate_single_line_caption_events
 from media.storyboard import normalize_scene
 from media.avatars import create_speaker_avatars
 from media.avatar_compositor import mux_speaker_avatars
@@ -835,7 +836,7 @@ def write_audio_and_subtitles(results, intro_duration, dialogues):
     _concat_media("audio_list.txt", "podcast_topic.mp3")
 
     style = (
-        "[Script Info]\nScriptType: v4.00+\nPlayResX: 1280\nPlayResY: 720\n\n"
+        "[Script Info]\nScriptType: v4.00+\nPlayResX: 1280\nPlayResY: 720\nWrapStyle: 2\n\n"
         "[V4+ Styles]\n"
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
         "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, "
@@ -861,16 +862,13 @@ def write_audio_and_subtitles(results, intro_duration, dialogues):
                 for index in range(0, len(chunk), 20)
                 if chunk[index:index + 20].strip()
             )
-        character_count = sum(len(segment) for segment in segments)
-        if not character_count:
-            continue
-        segment_time = current_time
-        for index, segment in enumerate(segments):
-            end_time = (
-                dialogue_segment_end
-                if index == len(segments) - 1
-                else segment_time + duration * len(segment) / character_count
-            )
+        timed_segments = allocate_single_line_caption_events(
+            segments,
+            current_time,
+            dialogue_segment_end,
+            weight_fn=lambda segment: len(segment),
+        )
+        for index, (segment, segment_time, end_time) in enumerate(timed_segments):
             clean_segment = re.sub(r"[，。！？、；：「」『』（）【】《》—…!?;:\(\)\[\]]+", " ", segment)
             clean_segment = re.sub(r"\s+", " ", clean_segment).strip()
             highlighted = re.sub(
@@ -880,7 +878,7 @@ def write_audio_and_subtitles(results, intro_duration, dialogues):
             )
             events.append(
                 f"Dialogue: 0,{fmt_ass_time(segment_time)},{fmt_ass_time(end_time)},"
-                f"Default,,0,0,0,,{highlighted}"
+                f"Default,,0,0,0,,{{\\q2}}{highlighted}"
             )
             SPECIAL_SUBTITLE_TIMELINE.append({
                 "segment": len(SPECIAL_SUBTITLE_TIMELINE) + 1,

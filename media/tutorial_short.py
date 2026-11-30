@@ -13,6 +13,7 @@ from media.timeline import NarrationTimeline
 from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.storyboard import normalize_scene
 from media.ffmpeg_utils import mux_video_audio
+from media.subtitles import allocate_single_line_caption_events
 
 
 def render_tutorial_short(tutorial, *, dependencies):
@@ -56,13 +57,16 @@ def render_tutorial_short(tutorial, *, dependencies):
         short_segment_times.append((segment_start, segment_end, role))
         clean = presentation.strip_bracket_tags(re.sub(r"[{}\\]", "", spoken))
         chunks = split_short_subtitle_text(clean, max_width=11, shrink_limit=11)
-        total_width = sum(short_subtitle_visual_width(chunk) for chunk, _ in chunks) or 1
-        segment_time = segment_start
-        for chunk_index, (chunk, scale_percent) in enumerate(chunks):
-            end_time = segment_end if chunk_index == len(chunks) - 1 else segment_time + (segment_end - segment_start) * short_subtitle_visual_width(chunk) / total_width
+        timed_chunks = allocate_single_line_caption_events(
+            [chunk for chunk, _scale in chunks],
+            segment_start,
+            segment_end,
+            weight_fn=short_subtitle_visual_width,
+        )
+        for chunk_index, ((chunk, segment_time, end_time), (_original_chunk, scale_percent)) in enumerate(zip(timed_chunks, chunks)):
             text = chunk if scale_percent == 100 else f"{{\\fscx{scale_percent}\\fscy{scale_percent}}}{chunk}"
             events.append(
-                f"Dialogue: 0,{fmt_ass_t(segment_time)},{fmt_ass_t(end_time)},Default,,220,220,18,,{text}"
+                f"Dialogue: 0,{fmt_ass_t(segment_time)},{fmt_ass_t(end_time)},Default,,220,220,18,,{{\\q2}}{text}"
             )
             segment_time = end_time
     if abs(duration - narration_timeline.cursor) > 0.35:

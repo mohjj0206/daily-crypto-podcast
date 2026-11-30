@@ -2,7 +2,7 @@
 
 import re
 
-from media.subtitles import split_caption_by_pixel_width
+from media.subtitles import allocate_single_line_caption_events, split_caption_by_pixel_width
 
 
 def write_broadcast_ass(path, timed_lines, start_time, *, presentation, opencc_class, image_class, image_draw_class, image_font_class, get_system_font_path, main_video_width, main_video_height, punctuation_pattern, keyword_pattern, fmt_ass_t):
@@ -33,26 +33,27 @@ def write_broadcast_ass(path, timed_lines, start_time, *, presentation, opencc_c
                 )
             )
         pieces = [re.sub(r"\s+", " ", piece).strip() for piece in pieces if piece.strip()]
-        total_chars = sum(len(piece) for piece in pieces)
-        if total_chars == 0 or duration <= 0:
+        if duration <= 0 or not pieces:
             clock += max(duration, 0)
             continue
-        segment_cur = clock
-        for index, piece in enumerate(pieces):
+        timed_pieces = allocate_single_line_caption_events(
+            pieces, clock, clock + duration,
+            weight_fn=lambda piece: len(presentation.pronounce_for_tts(piece)),
+        )
+        for piece, segment_cur, sub_end in timed_pieces:
             sub_txt = re.sub(r"\s+", " ", re.sub(punct_pat, " ", piece)).strip()
             sub_txt = presentation.strip_bracket_tags(sub_txt)
             if not sub_txt:
                 continue
-            sub_end = clock + duration if index == len(pieces) - 1 else segment_cur + duration * (len(piece) / total_chars)
             highlighted = re.sub(kw_pat, r"{\\b1\\c&H0024BFFF&}\1{\\b0\\c&H00FFFFFF&}", sub_txt)
             events.append(
-                f"Dialogue: 0,{fmt_ass_t(segment_cur)},{fmt_ass_t(sub_end)},Default,,0,0,0,,{{\\an2\\pos({MAIN_VIDEO_WIDTH // 2},{MAIN_VIDEO_HEIGHT - 18})}}{highlighted}"
+                f"Dialogue: 0,{fmt_ass_t(segment_cur)},{fmt_ass_t(sub_end)},Default,,0,0,0,,{{\\an2\\q2\\pos({MAIN_VIDEO_WIDTH // 2},{MAIN_VIDEO_HEIGHT - 18})}}{highlighted}"
             )
             segment_cur = sub_end
         clock += duration
     header = (
         f"[Script Info]\nScriptType: v4.00+\n"
-        f"PlayResX: {MAIN_VIDEO_WIDTH}\nPlayResY: {MAIN_VIDEO_HEIGHT}\n\n"
+        f"PlayResX: {MAIN_VIDEO_WIDTH}\nPlayResY: {MAIN_VIDEO_HEIGHT}\nWrapStyle: 2\n\n"
         "[V4+ Styles]\n"
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, "
         "OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, "

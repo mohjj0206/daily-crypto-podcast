@@ -13,6 +13,7 @@ import time
 from media.ffmpeg_utils import verify_media_output
 from media.broll_policy import fetch_broll_reel, write_broll_report
 from media.timeline import NarrationTimeline
+from media.subtitles import allocate_single_line_caption_events
 from media.storyboard import normalize_scene
 
 
@@ -204,24 +205,19 @@ def render_short_video(sdata, mdata, config, *, dependencies):
             short_caption_measure, clean_text, short_caption_font,
             short_caption_max_width,
         )
-        chunk_widths = [
-            max(1, short_caption_font.getlength(chunk))
-            for chunk in subtitle_chunks
-        ]
-        total_width = sum(chunk_widths)
-        segment_time = subtitle_time
-        for index, (chunk, chunk_width) in enumerate(zip(subtitle_chunks, chunk_widths)):
-            subtitle_end = (
-                subtitle_time + segment_duration
-                if index == len(subtitle_chunks) - 1
-                else segment_time + segment_duration * chunk_width / total_width
-            )
+        timed_chunks = allocate_single_line_caption_events(
+            subtitle_chunks,
+            subtitle_time,
+            subtitle_time + segment_duration,
+            weight_fn=short_caption_font.getlength,
+        )
+        for index, (chunk, segment_time, subtitle_end) in enumerate(timed_chunks):
             highlighted = re.sub(
                 keyword_pattern,
                 r"{\\b1\\c&H0024BFFF&}\\1{\\b0\\c&H0000D7FF&}",
                 chunk,
             )
-            highlighted = r"{\an2\pos(540,1902)}" + highlighted
+            highlighted = r"{\an2\q2\pos(540,1902)}" + highlighted
             short_subtitle_events.append(
                 f"Dialogue: 0,{fmt_ass_t(segment_time)},{fmt_ass_t(subtitle_end)},"
                 f"Default,,0,0,0,,{highlighted}"
