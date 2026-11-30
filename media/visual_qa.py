@@ -125,7 +125,7 @@ def analyze_rendered_video(path, duration_seconds, *, pipeline="unknown", label=
         result = subprocess.run(
             [
                 "ffmpeg", "-v", "error", "-i", path,
-                "-vf", f"fps=1/{effective_interval:.4f},scale={FRAME_WIDTH}:{FRAME_HEIGHT}:flags=area",
+                "-vf", f"fps={1.0 / effective_interval:.6f},scale={FRAME_WIDTH}:{FRAME_HEIGHT}:flags=area",
                 "-frames:v", str(limit), "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1",
             ],
             check=True, capture_output=True, timeout=90,
