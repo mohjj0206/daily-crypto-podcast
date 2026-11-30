@@ -58,7 +58,7 @@ A format-specific renderer should be limited to composing its editorial layout f
 - `overlay_text` and `emphasis_words`: concise on-screen emphasis metadata.
 - `transition`: scene transition intent.
 
-The Daily editorial brief now requests these fields as part of its `slide_plan`; `script_writer.py` validates and normalizes them before caching the generated script. The Daily main renderer uses `visual_query` for retrieval, honors explicit photo/illustration/vector preferences when the image fallback is needed, and avoids placing generic B-roll over a selected chart/native data visual. Visual intent is also written to `main_broll_manifest.json` for audit.
+The Daily editorial brief now requests these fields as part of its `slide_plan`; `script_writer.py` validates and normalizes them before caching the generated script. The Daily main renderer uses `visual_query` for retrieval, honors explicit photo/illustration/vector preferences when the image fallback is needed, passes each scene's camera-motion instruction to FFmpeg `zoompan`, and avoids placing generic B-roll over a selected chart/native data visual. Visual intent is also written to `main_broll_manifest.json` for audit.
 
 The schema is deliberately additive: legacy cached scripts without these fields continue to render using the existing topic-query fallback. The storyboard metadata does not override the narration clock or invent data. Other program formats can adopt the same schema incrementally while retaining their own visual layouts and pacing.
 ## Non-goals
