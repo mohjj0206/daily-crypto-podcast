@@ -235,7 +235,7 @@ def get_episode_audit_summary():
     ]
     reasons = {}
     for item in _episode_audit:
-        if item.get("event") not in ("candidate_rejected", "library_rejected"):
+        if item.get("event") not in ("candidate_rejected", "library_rejected", "metadata_rejected"):
             continue
         reason = str(item.get("reason") or "unknown")
         reasons[reason] = reasons.get(reason, 0) + 1
