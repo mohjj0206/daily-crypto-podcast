@@ -66,7 +66,7 @@ def split_ass_subtitle(text, max_width, media_engine, font_size=54):
     return chunks
 
 
-def build_ass(events, out_path, *, main_width, main_height, media_engine, presentation, font_size=54, max_width=None, margin_v=72):
+def build_ass(events, out_path, *, main_width, main_height, media_engine, presentation, font_size=54, max_width=None, margin_v=18):
     """每個 TTS 口播事件維持單一時間區間，超寬文字只做同步換行。"""
     header = (
         "[Script Info]\nScriptType: v4.00+\n"
