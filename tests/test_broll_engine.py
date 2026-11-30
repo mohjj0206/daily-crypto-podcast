@@ -448,10 +448,11 @@ class PixabayImageMotionTests(unittest.TestCase):
                 handle.write(b"image")
             with patch.object(broll_engine.media_asset_library, "fetch_pixabay_image", return_value=image):
                 with patch.object(broll_engine.media_asset_library, "_read_records", return_value=[]):
-                    with patch.object(broll_engine.subprocess, "run") as run:
-                        with patch.object(broll_engine.os.path, "isfile", side_effect=lambda p: p == image or p.endswith(".mp4")):
-                            with patch.object(broll_engine.os.path, "getsize", return_value=100):
-                                result = broll_engine.fetch_pixabay_image_reel("bitcoin mining", 8, "horizontal")
+                    def fake_ffmpeg(command, **kwargs):
+                        with open(command[-1], "wb") as handle:
+                            handle.write(b"rendered-video")
+                    with patch.object(broll_engine.subprocess, "run", side_effect=fake_ffmpeg) as run:
+                        result = broll_engine.fetch_pixabay_image_reel("bitcoin mining", 8, "horizontal")
         self.assertTrue(result.endswith(".mp4"))
         command = run.call_args.args[0]
         self.assertIn("zoompan", " ".join(command))
