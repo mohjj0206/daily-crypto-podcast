@@ -15,6 +15,17 @@ def tutorial_card_html(card, chart_markup, broll_path=None, card_duration=12.0):
         f'<li><b>{index}</b><span>{html.escape(str(step))}</span></li>'
         for index, step in enumerate(card.get("steps") or [], 1)
     )
+    overlay_text = html.escape(str(card.get("overlay_text") or "").strip())
+    emphasis_words = [
+        html.escape(str(word).strip()) for word in (card.get("emphasis_words") or [])
+        if str(word).strip()
+    ][:4]
+    visual_overlay = (
+        f'<div class="visual-overlay"><span>{overlay_text}</span>'
+        + "".join(f'<b>{word}</b>' for word in emphasis_words)
+        + '</div>'
+        if overlay_text or emphasis_words else ""
+    )
     if layout == "compare":
         body = (
             '<div class="split"><article class="bad"><small>迷思 ❌</small>'
@@ -49,6 +60,9 @@ video {{ position:absolute; inset:0; width:100%; height:100%; z-index:0;
 @keyframes tutorialDataCard {{
   0% {{ opacity:0; }} 1.5%,98% {{ opacity:1; }} 100% {{ opacity:0; }}
 }}
+.visual-overlay {{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:24px; }}
+.visual-overlay span {{ padding:9px 18px; border-radius:999px; background:rgba(2,8,23,.84); border:1px solid rgba(125,211,252,.7); color:#e0f2fe; font-size:25px; font-weight:900; }}
+.visual-overlay b {{ padding:8px 14px; border-radius:12px; background:rgba(245,158,11,.92); color:#111827; font-size:22px; font-weight:900; }}
 .kicker {{ color:#f59e0b; font-size:34px; font-weight:800; }}
 h1 {{ margin:12px 0 24px; font-size:54px; line-height:1.25; }}
 .giant {{ margin:20px 0; font-size:92px; font-weight:900; line-height:1.15; color:#fff7ed;
@@ -73,4 +87,4 @@ p {{ font-size:40px; line-height:1.35; }}
 aside {{ border:4px solid #38bdf8; border-radius:24px; padding:28px; background:rgba(15,23,42,.52); }}
 @keyframes glow {{ 50% {{ text-shadow:0 0 42px rgba(245,158,11,.8); }} }}
 @keyframes pop {{ from {{ opacity:0; transform:translateY(16px); }} to {{ opacity:1; transform:none; }} }}
-</style></head><body>{broll_markup}{'<div class="broll-shade"></div>' if broll_markup else ''}<div class="safe" style="--card-duration:{max(0.1, float(card_duration)):.3f}s;"><div class="kicker">{title}</div><h1>{headline}</h1>{body}</div></body></html>"""
+</style></head><body>{broll_markup}{'<div class="broll-shade"></div>' if broll_markup else ''}<div class="safe" style="--card-duration:{max(0.1, float(card_duration)):.3f}s;"><div class="kicker">{title}</div><h1>{headline}</h1>{body}{visual_overlay}</div></body></html>"""
