@@ -216,7 +216,9 @@ class BrandingModuleTests(unittest.TestCase):
     def test_shared_intro_frame_preserves_program_specific_branding(self):
         from unittest.mock import patch
 
-        with patch("PIL.Image.Image.save") as save:
+        with patch("PIL.Image.Image.save") as save, patch(
+            "PIL.ImageFont.truetype", return_value=None
+        ), patch("PIL.ImageDraw.ImageDraw.text"):
             output = create_intro_frame(
                 1280, 720, lambda: "/fonts/test.ttf",
                 title="測試節目", subtitle="測試副標",
