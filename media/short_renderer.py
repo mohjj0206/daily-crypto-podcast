@@ -11,6 +11,7 @@ import tempfile
 import time
 
 from media.ffmpeg_utils import verify_media_output
+from media.broll_policy import fetch_broll_reel
 
 
 
@@ -271,7 +272,7 @@ def render_short_video(sdata, mdata, config, *, dependencies):
         "body": short_core_conflict + " " + short_summary,
         "layout": "short_news",
     })
-    short_broll_path = broll_engine.fetch_pixabay_broll_reel(
+    short_broll_path = fetch_broll_reel(broll_engine,
         short_broll_query,
         short_audio_duration,
         orientation=broll_engine.VERTICAL,

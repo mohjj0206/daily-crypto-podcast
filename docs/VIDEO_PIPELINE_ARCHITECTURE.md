@@ -22,7 +22,7 @@ The following capabilities belong to shared modules. Program entry points may pa
 - Timeline: narration offsets, slide anchors, reveal events and duration validation (`media/timeline.py`).
 - Subtitles: ASS formatting, text normalization, wrapping and timed reveal (`media/subtitles.py`, `media/story_subtitles.py`, `media/broadcast_subtitles.py`).
 - Hosts: reusable host assets and speaker-state compositing (`media/avatars.py`, `media/avatar_compositor.py`).
-- B-roll: retrieval, reuse policy, validation, manifests and fallback policy (`broll_engine.py`, `media_asset_library.py`).
+- B-roll: retrieval engine and encrypted reuse pool (`broll_engine.py`, `media_asset_library.py`); request validation, fallback handoff, normalized manifests and attribution (`media/broll_policy.py`).
 - Output validation and concatenation (`media/ffmpeg_utils.py`).
 
 A format-specific renderer should be limited to composing its editorial layout from these services.
@@ -38,6 +38,8 @@ A format-specific renderer should be limited to composing its editorial layout f
 - Daily main, Minimal Story main, Tutorial main, and Minimal Story Shorts use the shared landscape/vertical host compositor in `media/avatar_compositor.py`.
 - Speaker interval creation, contiguous interval merging, FFmpeg enable expressions, and Short timeline rebasing are centralized in `media/timeline.py`.
 - Daily, Minimal Story, and Tutorial now use `NarrationTimeline` as the canonical absolute narration clock, including elapsed time and speaker intervals; page/card-specific layouts still consume the shared clock.
+- Daily, Minimal Story, Special Topic, Tutorial main and Shorts now request reels through `media/broll_policy.fetch_broll_reel()`; layout-specific fallback presentation remains in each renderer.
+- Daily, Minimal Story, Special Topic, and Tutorial use the same versioned B-roll report schema and attribution formatter from `media/broll_policy.py`.
 
 ### Remaining migration work
 

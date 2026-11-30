@@ -7,6 +7,7 @@ import subprocess
 from media.ffmpeg_utils import verify_media_output
 from media.branding import prepare_intro_audio, probe_video_frame_count, render_intro_video
 from media.timeline import NarrationTimeline
+from media.broll_policy import fetch_broll_reel
 from media.subtitles import split_caption_by_pixel_width
 
 
@@ -419,7 +420,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                 broll_path = None
                 if broll_query:
                     print(f"[Pixabay B-Roll] 第 {idx} 頁依口播內容搜尋：{broll_query}")
-                    broll_path = broll_engine.fetch_pixabay_broll_reel(
+                    broll_path = fetch_broll_reel(broll_engine,
                         broll_query,
                         slide_durations[idx - 1],
                         orientation=broll_engine.HORIZONTAL,

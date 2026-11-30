@@ -49,7 +49,10 @@ GitHub Actions Cache 是有保留期限與容量管理的快取，不是永久�
 - `media_asset_library.find_assets()`：依關鍵字、類型、方向找出相關素材。
 - `media_asset_library.pick_assets()`：從相近候選中隨機輪替，並排除本集已用素材。
 - `media_asset_library.fetch_pixabay_image()`：本地優先，素材不足時再搜尋 Pixabay 圖片；每日主題圖與 Special Topic 主題圖在 AI 生圖失敗時會使用這個免費圖片備援，後續簡報版型也可直接呼叫。
-- `broll_engine.fetch_pixabay_broll_reel()`：主影片與 Shorts 的影片素材本地優先，缺少時才上網補足。
+- `broll_engine.fetch_pixabay_broll_reel()`：底層負責本地素材優先、Pixabay 補足、語意與視覺篩選、片內去重及素材串接。
+- `media.broll_policy.fetch_broll_reel()`：各節目統一使用的請求入口，負責目標長度／搜尋詞檢查、例外處理與輸出檔驗證；無素材時交由節目版型採用動態備援。
+- `media.broll_policy.write_broll_report()`：輸出統一 schema 的來源 manifest、搜尋稽核、品質摘要與素材統計。
+- `media.broll_policy.format_broll_attribution()`：共用來源去重與授權標註，供 YouTube 說明欄使用。
 
 ## 目前邊界
 

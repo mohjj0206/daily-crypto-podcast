@@ -12,6 +12,7 @@ import media_engine
 import broll_engine
 import youtube_uploader
 import daily_learner
+from media.broll_policy import format_broll_attribution, write_broll_report
 
 
 def _validate_video_output(path, label):
@@ -59,31 +60,9 @@ def _validate_video_output(path, label):
 
 
 def _broll_attribution(manifest):
-    """將實際採用的 Pixabay 素材整理成可直接公開的來源標註。"""
-    lines = []
-    seen = set()
-    for item in manifest or []:
-        source_url = str(item.get("source_url") or "").strip()
-        creator = str(item.get("creator") or "").strip()
-        asset_id = str(item.get("asset_id") or "").strip()
-        key = source_url or asset_id
-        if not key or key in seen:
-            continue
-        seen.add(key)
-        title = str(item.get("title") or "Pixabay video").strip()
-        if source_url:
-            lines.append(f"- {title}｜{creator or 'Pixabay contributor'}｜{source_url}")
-        else:
-            lines.append(f"- {title}｜{creator or 'Pixabay contributor'}｜Pixabay asset ID: {asset_id}")
-    if not lines:
-        return ""
-    return (
-        "🎬 影片素材來源與授權\n"
-        + "\n".join(lines)
-        + "\n素材依 Pixabay Content License 使用；Pixabay 原則上不強制署名，"
-        "此處仍列出來源供觀眾查核。個別素材仍須遵守肖像、商標及第三方權利限制。"
-        + "\n授權說明：https://pixabay.com/service/license/\n\n"
-    )
+    """相容入口：共用素材授權標註。"""
+    return format_broll_attribution(manifest)
+
 
 
 def main():
@@ -147,28 +126,43 @@ def main():
             sdata, mdata, dca_data, chart_paths, config
         )
         main_broll_manifest = broll_engine.get_episode_manifest()
+        main_broll_audit = broll_engine.get_episode_audit()
+        main_broll_summary = broll_engine.get_episode_audit_summary()
+        main_broll_stats = broll_engine.get_episode_stats()
         short_video_path = media_engine.render_short_video(
             sdata, mdata, config
         )
         short_broll_manifest = broll_engine.get_episode_manifest()
+        short_broll_audit = broll_engine.get_episode_audit()
+        short_broll_summary = broll_engine.get_episode_audit_summary()
+        short_broll_stats = broll_engine.get_episode_stats()
     finally:
         tech_chart_dir.cleanup()
 
-    # 將本集實際採用的素材來源保存成稽核檔，並同步放入 YouTube 說明欄。
+    # 以共用 schema 保存主片與 Shorts 各自的素材搜尋稽核。
     broll_manifest = main_broll_manifest + short_broll_manifest
-    with open("daily_broll_manifest.json", "w", encoding="utf-8") as handle:
-        json.dump(broll_manifest, handle, ensure_ascii=False, indent=2)
-        handle.write("\n")
+    broll_report = write_broll_report(
+        "daily_broll_manifest.json",
+        broll_engine,
+        "daily",
+        source_assets=broll_manifest,
+        search_audit=main_broll_audit + short_broll_audit,
+        search_audit_summary={"main": main_broll_summary, "short": short_broll_summary},
+        stats={"main": main_broll_stats, "short": short_broll_stats},
+        extra={"scopes": ["main", "short"]},
+    )
     with open("daily_broll_audit.json", "w", encoding="utf-8") as handle:
-        json.dump({
-            "metadata_score_method": "Pixabay title/tag keyword relevance v1",
-            "visual_frame_analysis": True,
-            "visual_score_method": "OpenCLIP ViT-B-32 laion2b_s34b_b79k; 3 sampled frames",
-            "visual_acceptance_threshold": 0.22,
-            "note": "metadata relevance 與 CLIP frame similarity 分開記錄；視覺分數為抽樣影格的語意相似度，不代表人工逐格審片。",
-            "summary": broll_engine.get_episode_audit_summary(),
-            "search_audit": broll_engine.get_episode_audit(),
-        }, handle, ensure_ascii=False, indent=2)
+        json.dump(
+            {
+                "pipeline": "daily",
+                "summary": broll_report["search_audit_summary"],
+                "stats": broll_report["stats"],
+                "search_audit": broll_report["search_audit"],
+            },
+            handle,
+            ensure_ascii=False,
+            indent=2,
+        )
         handle.write("\n")
     broll_credits = _broll_attribution(broll_manifest)
 
