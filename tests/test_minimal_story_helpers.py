@@ -82,6 +82,18 @@ class MiniStorySlideHtmlTests(unittest.TestCase):
         self.assertIn("font-size: clamp(52px, 3.4vw, 64px)", document)
         self.assertIn("text-shadow: 0 2px 12px rgba(0,0,0,.98)", document)
 
+    def test_slide_reveals_accumulate_instead_of_replacing_previous_points(self):
+        document = _slide_html(
+            {"big": "完整標題", "lines": ["第一個完整重點", "第二個完整重點"], "metrics": [], "chart": None},
+            [0.0, 2.0],
+            None,
+            "第 1 頁",
+            slide_duration=8.0,
+        )
+        self.assertIn(".insight.done {{ opacity: .72 !important; visibility: visible !important; }}", document)
+        self.assertIn("grid-template-columns:minmax(0,1fr)", document)
+        self.assertIn("background:rgba(14,35,61,.74)", document)
+
     def test_broll_stays_full_screen_behind_transparent_text(self):
         document = _slide_html(
             {"big": "BTC 市場觀察", "lines": ["價格跌破重要支撐"], "metrics": [], "chart": None},
