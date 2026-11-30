@@ -64,6 +64,75 @@ def _unique_sources(source_assets):
     return unique
 
 
+def normalize_visual_timeline(timeline):
+    """將各節目既有時間軸轉成可跨節目比較的共同欄位。"""
+    normalized = []
+    cursor = 0.0
+    for index, item in enumerate(timeline or [], 1):
+        if not isinstance(item, dict):
+            continue
+        duration_value = (
+            item.get("duration_seconds")
+            or item.get("duration")
+            or item.get("playback_seconds")
+            or 0
+        )
+        try:
+            duration = max(0.0, float(duration_value))
+        except (TypeError, ValueError):
+            duration = 0.0
+        start_value = item.get("start_seconds", item.get("start"))
+        try:
+            start = max(0.0, float(start_value)) if start_value is not None else cursor
+        except (TypeError, ValueError):
+            start = cursor
+        end_value = item.get("end_seconds", item.get("end"))
+        try:
+            end = float(end_value) if end_value is not None else start + duration
+        except (TypeError, ValueError):
+            end = start + duration
+        if duration <= 0 and end >= start:
+            duration = end - start
+        source = str(item.get("source") or "unknown")
+        if source in ("native_motion_fallback", "native_fallback"):
+            source = "native_fallback"
+        normalized.append({
+            "segment": item.get("segment", item.get("slide", index)),
+            "start_seconds": round(start, 3),
+            "end_seconds": round(max(start, end), 3),
+            "duration_seconds": round(duration, 3),
+            "orientation": item.get("orientation") or "unknown",
+            "source": source,
+            "query": item.get("query") or "",
+            "title": item.get("title") or "",
+            "layout": item.get("layout") or "",
+        })
+        cursor = max(cursor, start + duration, end)
+    return normalized
+
+
+def build_visual_timeline_summary(visual_timeline):
+    """以共同時間軸欄位計算跨節目一致的視覺節奏指標。"""
+    total_seconds = sum(item["duration_seconds"] for item in visual_timeline)
+    pixabay_seconds = sum(
+        item["duration_seconds"] for item in visual_timeline
+        if item["source"].lower() == "pixabay"
+    )
+    durations = [item["duration_seconds"] for item in visual_timeline]
+    return {
+        "segment_count": len(visual_timeline),
+        "total_visual_seconds": round(total_seconds, 3),
+        "pixabay_segment_seconds": round(pixabay_seconds, 3),
+        "pixabay_segment_time_coverage": round(
+            pixabay_seconds / total_seconds, 4
+        ) if total_seconds else 0.0,
+        "longest_segment_seconds": round(max(durations, default=0.0), 3),
+        "timeline_complete": bool(visual_timeline) and all(
+            item["duration_seconds"] > 0 for item in visual_timeline
+        ),
+    }
+
+
 def build_broll_report(
     engine,
     pipeline,
@@ -108,6 +177,10 @@ def build_broll_report(
     }
     if timeline is not None:
         report["timeline"] = timeline
+        visual_timeline = normalize_visual_timeline(timeline)
+        report["visual_timeline_schema_version"] = 1
+        report["visual_timeline"] = visual_timeline
+        report["visual_timeline_summary"] = build_visual_timeline_summary(visual_timeline)
     if extra:
         report["extra"] = dict(extra)
     return report
