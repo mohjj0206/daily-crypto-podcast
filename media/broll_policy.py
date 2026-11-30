@@ -436,8 +436,23 @@ def attach_output_validation(report_path, outputs, *, default_tolerance=1.25):
             "tolerance_seconds": round(float(tolerance), 3),
             "status": "passed",
         }
+        try:
+            from media.visual_qa import analyze_rendered_video
+            entry["rendered_visual_qa"] = analyze_rendered_video(
+                media_path, duration, pipeline=report.get("pipeline", "unknown"),
+                label=str(label),
+                sample_interval_seconds=config.get("visual_sample_interval_seconds"),
+                max_samples=config.get("visual_max_samples"),
+            )
+        except Exception as error:
+            # Visual diagnostics must never invalidate an otherwise valid encoded output.
+            entry["rendered_visual_qa"] = {
+                "status": "skipped", "reason": f"analysis_error:{type(error).__name__}",
+                "sample_count": 0, "warning_count": 0, "warnings": [],
+            }
         validated[str(label)] = entry
 
+    report["rendered_visual_qa_schema_version"] = 1
     report["output_validation_schema_version"] = 1
     report["output_validation"] = validated
 
