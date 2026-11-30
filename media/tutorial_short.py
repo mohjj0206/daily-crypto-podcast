@@ -1,6 +1,7 @@
 """常青教學短影音的旁白、字幕、B-roll、頭像與直式成片。"""
 
 import base64
+from media.avatar_compositor import _scale_ass_font_sizes
 import html
 import io
 import os
@@ -256,6 +257,7 @@ article {{ position:absolute; inset:0; display:grid; place-items:center; padding
                 )
         finally:
             browser.close()
+    _scale_ass_font_sizes("tutorial_short.ass", 1.5)
     actual_duration = mux_video_audio(
         "tutorial_short_visual.mp4", "tutorial_short.mp3", "tutorial_short.mp4",
         video_filter="ass=tutorial_short.ass",
