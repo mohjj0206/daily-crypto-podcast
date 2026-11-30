@@ -109,7 +109,35 @@ def reset_episode_rotation():
             stats[key] = 0
 
 
-def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL, image_types=None):
+def _build_image_motion_filter(width, height, motion="slow_zoom_in", duration_seconds=8.0):
+    """依分鏡指示產生受限的 Ken Burns 推拉／平移濾鏡。"""
+    try:
+        frames = max(30, int(float(duration_seconds) * 30))
+    except (TypeError, ValueError):
+        frames = 240
+    frames = max(30, min(frames, 5400))
+    progress = f"min(on/{frames},1)"
+    center_x = "iw/2-(iw/zoom/2)"
+    center_y = "ih/2-(ih/zoom/2)"
+    expressions = {
+        "slow_zoom_in": ("min(1+on*0.00035,1.08)", center_x, center_y),
+        "slow_zoom_out": ("max(1.08-on*0.00035,1.0)", center_x, center_y),
+        "pan_left": ("1.08", f"(iw-iw/zoom)*(1-{progress})", center_y),
+        "pan_right": ("1.08", f"(iw-iw/zoom)*{progress}", center_y),
+        "pan_up": ("1.08", center_x, f"(ih-ih/zoom)*(1-{progress})"),
+        "pan_down": ("1.08", center_x, f"(ih-ih/zoom)*{progress}"),
+        "parallax": ("min(1+on*0.00025,1.06)", f"(iw-iw/zoom)*{progress}*0.25", center_y),
+        "static": ("1.0", center_x, center_y),
+    }
+    zoom, x_expr, y_expr = expressions.get(motion, expressions["slow_zoom_in"])
+    return (
+        f"scale={width}:{height}:force_original_aspect_ratio=increase,"
+        f"crop={width}:{height},zoompan=z='{zoom}':x='{x_expr}':y='{y_expr}':"
+        f"d=1:s={width}x{height}:fps=30,setsar=1,format=yuv420p"
+    )
+
+
+def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL, image_types=None, motion='slow_zoom_in'):
     """將通過 OpenCLIP 驗證的 Pixabay 圖片製成慢速推鏡影片，沿用既有投影片接口。"""
     try:
         duration = max(1.0, min(float(duration_seconds), 180.0))
@@ -146,11 +174,7 @@ def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL,
     if os.path.isfile(output) and os.path.getsize(output) > 0:
         return output
     width, height = _ORIENTATION_WH.get(orientation, _ORIENTATION_WH[HORIZONTAL])
-    video_filter = (
-        f"scale={width}:{height}:force_original_aspect_ratio=increase,"
-        f"crop={width}:{height},zoompan=z='min(zoom+0.00035,1.08)':d=1:"
-        f"s={width}x{height}:fps=30,setsar=1,format=yuv420p"
-    )
+    video_filter = _build_image_motion_filter(width, height, motion, duration)
     command = ["ffmpeg", "-y", "-v", "error", "-loop", "1", "-i", image_path,
                "-vf", video_filter, "-t", f"{duration:.3f}", "-r", "30",
                "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", output]
