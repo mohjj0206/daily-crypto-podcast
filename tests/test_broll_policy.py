@@ -385,6 +385,29 @@ class RenderedVisualQATests(unittest.TestCase):
             profile_for_output("daily_main", "main")["sample_interval_seconds"],
         )
 
+    def test_ffmpeg_sampler_reads_a_real_rendered_video_when_available(self):
+        import shutil
+        import subprocess
+        from media.visual_qa import analyze_rendered_video
+
+        if not shutil.which("ffmpeg"):
+            self.skipTest("FFmpeg is not installed")
+        with tempfile.TemporaryDirectory() as directory:
+            video_path = os.path.join(directory, "sample.mp4")
+            subprocess.run(
+                [
+                    "ffmpeg", "-v", "error", "-f", "lavfi", "-i",
+                    "testsrc2=size=160x90:rate=10:duration=4",
+                    "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", video_path,
+                ],
+                check=True, capture_output=True, timeout=30,
+            )
+            result = analyze_rendered_video(
+                video_path, 4.0, pipeline="daily_shorts", label="short"
+            )
+            self.assertNotEqual(result["status"], "skipped")
+            self.assertGreater(result["sample_count"], 0)
+
     def test_output_validation_attaches_non_blocking_frame_diagnostics(self):
         from media.visual_qa import analyze_rendered_video
 
