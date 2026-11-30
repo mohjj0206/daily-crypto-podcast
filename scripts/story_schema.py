@@ -94,7 +94,7 @@ def _normalize_story(raw, news_items, prices, require_source=False):
 
     slides = []
     for slide in slides_in:
-        lines = _len_lines(slide)[:MAX_LINES_PER_SLIDE]
+        lines = _len_lines(slide)
         # Preserve the complete editorial phrase. Rendering is responsible for wrapping.
         if not lines:
             continue
