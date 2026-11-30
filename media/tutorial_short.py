@@ -10,6 +10,7 @@ import tempfile
 
 from media.broll_policy import attach_output_validation, fetch_broll_reel, write_broll_report
 from media.timeline import NarrationTimeline
+from media.storyboard import normalize_scene
 from media.ffmpeg_utils import mux_video_audio
 
 
@@ -127,6 +128,16 @@ def render_tutorial_short(tutorial, *, dependencies):
         "body": " ".join(str(line.get("text") or "") for line in lines),
         "layout": "",
     })
+    short_scene = normalize_scene(
+        {
+            "visual_type": "illustration",
+            "visual_query": short_broll_query,
+            "visual_prompt": tutorial.get("title", ""),
+            "motion": "slow_zoom_in",
+        },
+        1, fallback_query=short_broll_query,
+    )
+    short_broll_query = short_scene["visual_query"]
     short_broll_path = None
     try:
         # 使用已由 ffprobe 確認的實際語音長度，避免素材請求引用不存在的時間變數。
@@ -134,8 +145,8 @@ def render_tutorial_short(tutorial, *, dependencies):
             short_broll_query,
             duration,
             orientation=broll_engine.VERTICAL,
-            clip_seconds=4.0,
-            max_clips=12,
+            clip_seconds=4.0, max_clips=12,
+            image_types=("illustration",), motion=short_scene["motion"],
         )
     except Exception as error:
         print(f"Tutorial Shorts Pixabay 取得失敗，改用動態背景：{error}")
@@ -229,6 +240,8 @@ article {{ position:absolute; inset:0; display:grid; place-items:center; padding
             "query": short_broll_query,
             "title": str(tutorial.get("title") or "教學 Shorts"),
             "layout": "full_frame_broll",
+            "visual_type": short_scene["visual_type"],
+            "motion": short_scene["motion"],
         }],
         extra={
             "output_path": "tutorial_short.mp4",

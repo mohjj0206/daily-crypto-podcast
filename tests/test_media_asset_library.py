@@ -105,11 +105,27 @@ class MediaAssetLibraryTests(unittest.TestCase):
             attribution_required=False, auto_reuse=True,
         )
         with patch.dict(os.environ, {"PIXABAY_API_KEY": ""}):
-            result = media_asset_library.fetch_pixabay_image(
-                "bitcoin exchange", orientation="horizontal"
-            )
+            with patch("media.broll_visual_relevance.score_image_relevance",
+                       return_value={"available": True, "accepted": True, "score": 0.31}):
+                result = media_asset_library.fetch_pixabay_image(
+                    "bitcoin exchange", orientation="horizontal"
+                )
         self.assertIsNotNone(result)
         self.assertTrue(os.path.isfile(result))
+    def test_pixabay_image_search_supports_photo_illustration_and_vector(self):
+        with patch.dict(os.environ, {"PIXABAY_API_KEY": "test-key"}):
+            with patch("urllib.request.urlopen") as urlopen:
+                response = urlopen.return_value.__enter__.return_value
+                response.read.return_value = b'{"hits": []}'
+                with patch("media_asset_library.random.randint", return_value=1):
+                    media_asset_library.fetch_pixabay_image(
+                        "bitcoin mining", image_types=("photo", "illustration", "vector")
+                    )
+        urls = [call.args[0].full_url for call in urlopen.call_args_list]
+        self.assertTrue(any("image_type=photo" in url for url in urls))
+        self.assertTrue(any("image_type=illustration" in url for url in urls))
+        self.assertTrue(any("image_type=vector" in url for url in urls))
+
     def test_episode_exclusion_allows_rotation(self):
         one = self._register("one.mp4", source_id="pixabay:1:horizontal")
         two = media_asset_library.register_asset_file(

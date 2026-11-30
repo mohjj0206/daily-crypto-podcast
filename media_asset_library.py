@@ -273,96 +273,93 @@ def prune_library(max_bytes=MAX_LIBRARY_BYTES):
 
 
 
-def fetch_pixabay_image(keywords, *, orientation="", cache_dir="assets/image_cache"):
-    """Reuse a matching local image first; otherwise fetch one Pixabay photo and catalog it.
-
-    Returns a local path or None. Only Pixabay Content License assets are auto-reused;
-    trademarks, logos, and third-party image rights still require separate review.
-    """
+def fetch_pixabay_image(
+    keywords, *, orientation="", image_types=("photo", "illustration", "vector"),
+    cache_dir="assets/image_cache",
+):
+    """搜尋 Pixabay 照片、插畫與向量圖；候選必須通過 OpenCLIP 語意檢查。"""
     queries = [str(keywords)] if isinstance(keywords, str) else list(keywords or [])
     queries = [str(value).strip() for value in queries if str(value).strip()]
+    valid_types = tuple(item for item in image_types if item in ("photo", "illustration", "vector"))
+    if not queries or not valid_types:
+        return None
+    from media.broll_visual_relevance import score_image_relevance
+
     for query in queries[:4]:
-        cached = pick_assets(query, media_type="image", orientation=orientation, count=1)
-        if cached:
-            print(f"[Asset Library] 命中既有圖片：{query} -> {os.path.basename(cached[0]['path'])}")
-            return cached[0]["path"]
+        cached = pick_assets(query, media_type="image", orientation=orientation, count=8)
+        for item in cached:
+            evidence = score_image_relevance(item["path"], query)
+            if evidence.get("available") and evidence.get("accepted"):
+                print(f"[Asset Library] 命中語意驗證圖片：{query} -> {os.path.basename(item['path'])}")
+                return item["path"]
 
     api_key = (os.environ.get("PIXABAY_API_KEY") or "").strip()
     if not api_key:
         print("[Asset Library] 圖片素材庫沒有命中，且未設定 PIXABAY_API_KEY。")
         return None
-
     os.makedirs(cache_dir, exist_ok=True)
     for query in queries[:4]:
-        params = {
-            "key": api_key,
-            "q": query,
-            "image_type": "photo",
-            "safesearch": "true",
-            "per_page": 30,
-            "page": random.randint(1, 5),
-        }
-        if orientation in ("horizontal", "vertical"):
-            params["orientation"] = orientation
-        url = "https://pixabay.com/api/?" + urllib.parse.urlencode(params)
-        try:
-            request = urllib.request.Request(url, headers={"User-Agent": "daily-crypto-podcast/1.0"})
-            with urllib.request.urlopen(request, timeout=12) as response:
-                payload = json.loads(response.read().decode("utf-8"))
-            hits = list(payload.get("hits") or [])
-            random.shuffle(hits)
-        except Exception as error:
-            print(f"[Asset Library] Pixabay 圖片搜尋失敗：{type(error).__name__}")
-            continue
-
-        for hit in hits:
-            query_tokens = _tokens(query)
-            hit_tokens = _tokens(hit.get("tags") or "")
-            if not query_tokens or len(query_tokens.intersection(hit_tokens)) / len(query_tokens) < 0.45:
-                continue
-            image_url = hit.get("largeImageURL") or hit.get("webformatURL")
-            if not image_url:
-                continue
-            extension = os.path.splitext(urllib.parse.urlparse(image_url).path)[1].lower()
-            if extension not in (".jpg", ".jpeg", ".png", ".webp"):
-                extension = ".jpg"
-            temporary = os.path.join(cache_dir, f"pixabay_image_{hit.get('id', time.time_ns())}{extension}")
+        query_tokens = _tokens(query)
+        for image_type in valid_types:
+            params = {"key": api_key, "q": query, "image_type": image_type,
+                      "safesearch": "true", "per_page": 30, "page": random.randint(1, 5)}
+            if orientation in ("horizontal", "vertical"):
+                params["orientation"] = orientation
+            url = "https://pixabay.com/api/?" + urllib.parse.urlencode(params)
             try:
-                request = urllib.request.Request(image_url, headers={"User-Agent": "daily-crypto-podcast/1.0"})
-                with urllib.request.urlopen(request, timeout=20) as response:
-                    raw = response.read()
-                if not raw:
-                    continue
-                with open(temporary, "wb") as handle:
-                    handle.write(raw)
-                record = register_asset_file(
-                    temporary,
-                    media_type="image",
-                    provider="Pixabay",
-                    source_id=f"pixabay-image:{hit.get('id')}",
-                    title=str(hit.get("tags") or query),
-                    creator=str(hit.get("user") or ""),
-                    source_url=str(hit.get("pageURL") or ""),
-                    search_query=query,
-                    tags=str(hit.get("tags") or ""),
-                    orientation=orientation,
-                    duration_seconds=None,
-                    license_name="Pixabay Content License",
-                    license_url="https://pixabay.com/service/license/",
-                    license_status="commercial_allowed_with_restrictions",
-                    attribution_required=False,
-                    auto_reuse=True,
-                )
-                if record:
-                    mark_asset_used(record)
-                    return os.path.join(ROOT, record["relative_path"])
+                request = urllib.request.Request(url, headers={"User-Agent": "daily-crypto-podcast/1.0"})
+                with urllib.request.urlopen(request, timeout=12) as response:
+                    payload = json.loads(response.read().decode("utf-8"))
+                hits = list(payload.get("hits") or [])
+                random.shuffle(hits)
             except Exception as error:
-                print(f"[Asset Library] Pixabay 圖片下載失敗：{type(error).__name__}")
-            finally:
+                print(f"[Asset Library] Pixabay {image_type} 搜尋失敗：{type(error).__name__}")
+                continue
+            for hit in hits:
+                hit_tokens = _tokens(hit.get("tags") or "")
+                if not query_tokens or len(query_tokens.intersection(hit_tokens)) / len(query_tokens) < 0.45:
+                    continue
+                image_url = hit.get("largeImageURL") or hit.get("webformatURL")
+                if not image_url:
+                    continue
+                extension = os.path.splitext(urllib.parse.urlparse(image_url).path)[1].lower()
+                if extension not in (".jpg", ".jpeg", ".png", ".webp"):
+                    extension = ".jpg"
+                temporary = os.path.join(cache_dir, f"pixabay_{image_type}_{hit.get('id', time.time_ns())}{extension}")
                 try:
-                    os.remove(temporary)
-                except OSError:
-                    pass
+                    request = urllib.request.Request(image_url, headers={"User-Agent": "daily-crypto-podcast/1.0"})
+                    with urllib.request.urlopen(request, timeout=20) as response:
+                        raw = response.read()
+                    if not raw:
+                        continue
+                    with open(temporary, "wb") as handle:
+                        handle.write(raw)
+                    evidence = score_image_relevance(temporary, query)
+                    if not evidence.get("available") or not evidence.get("accepted"):
+                        print(f"[Asset Library] 拒絕不相關的 {image_type}：{hit.get('tags', '')}")
+                        continue
+                    record = register_asset_file(
+                        temporary, media_type="image", provider="Pixabay",
+                        source_id=f"pixabay-image:{image_type}:{hit.get('id')}",
+                        title=str(hit.get("tags") or query), creator=str(hit.get("user") or ""),
+                        source_url=str(hit.get("pageURL") or ""), search_query=query,
+                        tags=str(hit.get("tags") or ""), orientation=orientation,
+                        duration_seconds=None, license_name="Pixabay Content License",
+                        license_url="https://pixabay.com/service/license/",
+                        license_status="commercial_allowed_with_restrictions",
+                        attribution_required=False, auto_reuse=True,
+                    )
+                    if record:
+                        mark_asset_used(record)
+                        print(f"[Asset Library] 已採用 Pixabay {image_type}：{query} (CLIP {evidence.get('score')})")
+                        return os.path.join(ROOT, record["relative_path"])
+                except Exception as error:
+                    print(f"[Asset Library] Pixabay 圖片下載／驗證失敗：{type(error).__name__}")
+                finally:
+                    try:
+                        os.remove(temporary)
+                    except OSError:
+                        pass
     return None
 
 

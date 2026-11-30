@@ -438,5 +438,71 @@ class BrollVisualCandidateRefillTests(unittest.TestCase):
         self.assertEqual(manifest[0]["asset_id"], "880002")
 
 
+class PixabayImageMotionTests(unittest.TestCase):
+    def test_image_reel_is_rendered_as_animated_video_with_ffmpeg(self):
+        import broll_engine
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as directory:
+            image = os.path.join(directory, "topic.png")
+            with open(image, "wb") as handle:
+                handle.write(b"image")
+            with patch.object(broll_engine.media_asset_library, "fetch_pixabay_image", return_value=image):
+                with patch.object(broll_engine.media_asset_library, "_read_records", return_value=[]):
+                    def fake_ffmpeg(command, **kwargs):
+                        with open(command[-1], "wb") as handle:
+                            handle.write(b"rendered-video")
+                    with patch.object(broll_engine.subprocess, "run", side_effect=fake_ffmpeg) as run:
+                        result = broll_engine.fetch_pixabay_image_reel("bitcoin mining", 8, "horizontal")
+        self.assertTrue(result.endswith(".mp4"))
+        command = run.call_args.args[0]
+        self.assertIn("zoompan", " ".join(command))
+        self.assertIn("libx264", command)
+
+
+class StoryboardCameraMotionTests(unittest.TestCase):
+    def test_all_supported_camera_moves_produce_zoompan_filters(self):
+        from broll_engine import _build_image_motion_filter
+
+        for motion in (
+            "slow_zoom_in", "slow_zoom_out", "pan_left", "pan_right",
+            "pan_up", "pan_down", "parallax", "static",
+        ):
+            with self.subTest(motion=motion):
+                video_filter = _build_image_motion_filter(1920, 1080, motion, 8)
+                self.assertIn("zoompan", video_filter)
+                self.assertIn("1920x1080", video_filter)
+                self.assertIn("fps=30", video_filter)
+
+    def test_unknown_camera_move_uses_safe_zoom_in_fallback(self):
+        from broll_engine import _build_image_motion_filter
+
+        expected = _build_image_motion_filter(1920, 1080, "slow_zoom_in", 8)
+        actual = _build_image_motion_filter(1920, 1080, "not-a-motion", 8)
+        self.assertEqual(actual, expected)
+    def test_image_motion_cache_key_includes_orientation_motion_and_duration(self):
+        import broll_engine
+        from unittest.mock import patch
+
+        engine = broll_engine
+        with patch.object(engine.media_asset_library, "fetch_pixabay_image", return_value="assets/topic.png"), patch.object(
+            engine.media_asset_library, "_read_records", return_value=[]
+        ), patch.object(engine.os.path, "isfile", side_effect=[True, False, True, True, False, True]), patch.object(
+            engine.os.path, "getsize", return_value=1
+        ), patch.object(
+            engine.subprocess, "run"
+        ):
+            horizontal = engine.fetch_pixabay_image_reel(
+                "bitcoin mining", 8, "horizontal", motion="slow_zoom_in"
+            )
+            vertical = engine.fetch_pixabay_image_reel(
+                "bitcoin mining", 8, "vertical", motion="pan_left"
+            )
+        self.assertNotEqual(horizontal, vertical)
+        self.assertIn("horizontal_slow_zoom_in", horizontal)
+        self.assertIn("vertical_pan_left", vertical)
+
+
+
+
 if __name__ == "__main__":
     unittest.main()

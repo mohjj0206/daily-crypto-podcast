@@ -68,6 +68,13 @@ def _structured_tutorial_cards(payload, sections, lesson):
             "truth": hero,
             "steps": bullets[:3],
             "lines": lines,
+            "visual_type": item.get("visual_type") or "",
+            "visual_query": item.get("visual_query") or "",
+            "visual_prompt": item.get("visual_prompt") or "",
+            "motion": item.get("motion") or "",
+            "overlay_text": item.get("overlay_text") or "",
+            "emphasis_words": item.get("emphasis_words") if isinstance(item.get("emphasis_words"), list) else [],
+            "transition": item.get("transition") or "fade",
         })
         if len(cards) == 13:
             cards[-1]["layout"] = "chart"

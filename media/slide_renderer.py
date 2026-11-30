@@ -53,6 +53,18 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
     title_markup = highlight_key_numbers(
         script_writer.clean_slide_title(slide_data.get("title", "")), highlight_state
     )
+    overlay_text = html.escape(str(slide_data.get("overlay_text") or "").strip())
+    emphasis_words = [
+        html.escape(str(word).strip())
+        for word in (slide_data.get("emphasis_words") or [])
+        if str(word).strip()
+    ][:4]
+    visual_overlay_markup = (
+        f'<div class="scene-overlay"><span>{overlay_text}</span>'
+        + "".join(f'<b>{word}</b>' for word in emphasis_words)
+        + '</div>'
+        if overlay_text or emphasis_words else ""
+    )
     chart_markup = ""
     chart_path = slide_data.get("chart_path")
     if chart_path:
@@ -1059,6 +1071,9 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
 .slide-stage .impact-sub {{ display:block !important; width:min(84%,1480px) !important; max-width:84% !important; margin:1.2vh auto 0 !important; font-size:clamp(38px,3.05vw,54px) !important; line-height:1.42 !important; font-weight:700 !important; text-align:center !important; white-space:normal !important; overflow:visible !important; text-overflow:clip !important; overflow-wrap:anywhere !important; -webkit-line-clamp:unset !important; }}
 .slide-stage .impact-quote-box {{ width:100% !important; max-width:100% !important; }}
 .slide-stage .versus-clash-layout,.slide-stage .chart-spotlight-layout,.slide-stage .timeline-steps-layout {{ width:100% !important; }}
+.slide-stage .scene-overlay {{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:12px 0 18px; min-height:0; }}
+.slide-stage .scene-overlay span {{ padding:7px 14px; border-radius:999px; background:rgba(2,8,23,.88); border:1px solid rgba(125,211,252,.7); color:#e0f2fe; font-size:22px; font-weight:900; }}
+.slide-stage .scene-overlay b {{ padding:6px 11px; border-radius:10px; background:#f59e0b; color:#111827; font-size:19px; font-weight:900; }}
 .slide-stage .reveal-node.is-active {{ border-radius:18px !important; }}
 </style>
 </head>
@@ -1068,6 +1083,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
 <header class="ticker" aria-label="即時行情狀態列">{ticker_markup}</header>
 <main class="{frame_class}" style="--accent:{accent}" aria-label="{label_markup}">
   <h1>{title_markup}</h1>
+  {visual_overlay_markup}
   {content_markup}
 </main>
 <div class="metric-rail">

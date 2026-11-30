@@ -4,6 +4,7 @@ import json
 import re
 
 import presentation
+from media.storyboard import normalize_scene
 
 
 MAX_LINES_PER_SLIDE = 4
@@ -106,12 +107,34 @@ def _normalize_story(raw, news_items, prices, require_source=False):
                 dialogue.append((role, text))
         if not dialogue:
             continue
+        normalized_chart = _normalize_chart(slide.get("chart"), require_source)
+        big = _clean_text(slide.get("big"))
+        visual_query_fallback = presentation.assign_broll_query({
+            "title": big,
+            "body": " ".join(lines),
+            "layout": "minimal_story",
+        })
+        scene = normalize_scene(
+            {
+                **slide,
+                "visual_type": slide.get("visual_type") or ("chart" if normalized_chart else "broll"),
+            },
+            len(slides) + 1,
+            fallback_query=visual_query_fallback,
+        )
         slides.append(
             {
-                "big": _clean_text(slide.get("big")),
+                "big": big,
                 "lines": lines,
                 "metrics": _normalize_metrics(slide.get("metrics"), require_source),
-                "chart": _normalize_chart(slide.get("chart"), require_source),
+                "chart": normalized_chart,
+                "visual_type": scene["visual_type"],
+                "visual_query": scene["visual_query"],
+                "visual_prompt": scene["visual_prompt"],
+                "motion": scene["motion"],
+                "overlay_text": scene["overlay_text"],
+                "emphasis_words": scene["emphasis_words"],
+                "transition": scene["transition"],
                 "source_sections": [
                     _clean_text(section) for section in (slide.get("source_sections") or [])
                     if str(section).strip()

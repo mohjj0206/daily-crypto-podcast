@@ -405,21 +405,31 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
 
                 # B-Roll：優先根據「本頁實際播報標題＋內文」即時產生搜尋詞，
                 # 不再依賴上游可能不存在的 planned_item["broll_query"]。
-                broll_query = presentation.assign_broll_query({
+                visual_type = str(planned_item.get("visual_type") or "broll").lower()
+                broll_query = str(planned_item.get("visual_query") or "").strip() or presentation.assign_broll_query({
                     "title": title,
                     "body": body,
                     "layout": layout,
                     "role": planned_item.get("role", ""),
                 })
+                # 有正式數據圖表時讓圖表成為主視覺；不以素材庫背景搶走資訊焦點。
+                use_native_data_visual = visual_type in ("chart", "native") and bool(chart_path or ctype == "gauge")
+                preferred_image_types = {
+                    "photo": ("photo",),
+                    "illustration": ("illustration",),
+                    "vector": ("vector",),
+                }.get(visual_type)
                 broll_path = None
-                if broll_query:
-                    print(f"[Pixabay B-Roll] 第 {idx} 頁依口播內容搜尋：{broll_query}")
+                if broll_query and not use_native_data_visual and visual_type != "native":
+                    print(f"[Pixabay B-Roll] 第 {idx} 頁依分鏡意圖搜尋（{visual_type}）：{broll_query}")
                     broll_path = fetch_broll_reel(broll_engine,
                         broll_query,
                         slide_durations[idx - 1],
                         orientation=broll_engine.HORIZONTAL,
                         clip_seconds=4.0,
                         max_clips=12,
+                        image_types=preferred_image_types,
+                        motion=planned_item.get("motion") or "slow_zoom_in",
                     )
                     if broll_path:
                         print(
@@ -457,6 +467,10 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "query": broll_query or "",
                     "title": title,
                     "layout": layout,
+                    "visual_type": visual_type,
+                    "motion": planned_item.get("motion") or "slow_zoom_in",
+                    "overlay_text": planned_item.get("overlay_text") or "",
+                    "emphasis_words": planned_item.get("emphasis_words") or [],
                     "reveal_count": len(slide_reveal_map.get(idx) or []),
                 })
 
@@ -479,6 +493,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "compare_positive": compare_positive,
                     "compare_risk": compare_risk,
                     "ticker_items": ticker_items,
+                    "overlay_text": planned_item.get("overlay_text") or "",
+                    "emphasis_words": planned_item.get("emphasis_words") or [],
                     "insights": slide_insights,
                     "insight_labels": {"mvrv": mvrv_info.get("display_name", "MVRV Z-Score")},
                     "broll_path": broll_path,

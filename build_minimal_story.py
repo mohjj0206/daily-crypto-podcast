@@ -36,6 +36,7 @@ from scripts.story_schema import (
 )
 
 from media.story_slides import _broll_background_html, _slide_html
+from media.storyboard import normalize_scene
 from media.crypto_visuals import build_coin_badges_html, coin_icon_credit
 from media.story_capture import render_slide_video
 from media.avatar_compositor import (mux_speaker_avatars as _mux_speaker_avatars, mux_vertical_speaker_avatars as _mux_vertical_speaker_avatars)
@@ -254,6 +255,12 @@ def _build_story_prompt(news_items, prices):
       "lines": ["分析重點1", "分析重點2", "分析重點3"],
       "metrics": [{{"label": "指標名稱", "value": "素材中的數值", "detail": "數值意義"}}],
       "chart": {{"title": "比較圖表", "unit": "%", "labels": ["項目A", "項目B"], "values": [12.5, 8.2]}},
+      "visual_type": "broll|photo|illustration|vector|chart|infographic|native",
+      "visual_query": "bitcoin mining difficulty adjustment editorial illustration",
+      "visual_prompt": "isometric mining rigs and difficulty curve, clean editorial composition",
+      "motion": "slow_zoom_in|slow_zoom_out|pan_left|pan_right|pan_up|pan_down|parallax|static",
+      "overlay_text": "挖礦難度會自動調整",
+      "emphasis_words": ["難度", "算力"],
       "dialogue": [{{"role": "女", "text": "這一頁的口播段落"}}]
     }}
   ]
@@ -266,6 +273,8 @@ def _build_story_prompt(news_items, prices):
 - 至少有 2 組可比較的真實數值時才提供 chart；labels 與 values 必須一一對應，不能自行估算。
 - lines 保留 2～4 個短分析結論，每行 ≤{MAX_LINE_CHARS} 字，作為 KPI／圖表旁的解讀。
 - **畫面與口播順序必須一致**：lines 必須依照 dialogue 實際講述的先後順序排列；每個 line 都要在 dialogue 中有明確對應的解釋，不得先顯示尚未講到的結論。
+- 每頁另指定 visual_type、visual_query、visual_prompt、motion、overlay_text、emphasis_words；visual_query 必須是對應本頁事件／機制／設備／數據的具體英文搜尋詞，不可只用 bitcoin、crypto、finance 等泛詞。
+- 真實事件或設備優先 photo/broll；概念機制優先 illustration/vector；有真實數據圖表時優先 chart，避免素材背景搶走數據主視覺。
 - metrics 依照 dialogue 中數值被提及的順序排列；只有講到該數值及其意義時才讓對應 KPI 卡出現。chart 亦須在口播開始解釋其比較內容時才出現。
 - dialogue 為該頁要唸的 1～3 段對話，必須解釋畫面 KPI、圖表及其限制。
 - big 是本頁完整主標題，不得按固定字數截斷；專有名詞、年份、協議名稱與英文詞不得切掉。
@@ -507,7 +516,8 @@ def build_custom_story(material, prices):
 6. **請新增補充投影片，不要把缺漏內容硬塞進既有 7 張投影片，也不要重寫或刪除既有投影片。** 頁數完全依內容需要決定。
 7. 新增口播要能自然接續整集論述，維持比特汪與以太喵的自然雙人對話。
 8. 投影片的 big、lines、metrics、chart 必須與新增口播一致；沒有原文證據的數據卡或圖表就留空或省略。
-9. 只輸出合法 JSON，格式為 {{"slides":[{{"big":"...","lines":[],"metrics":[],"chart":null,"source_sections":["原文篇章標題"],"dialogue":[{{"role":"男","text":"..."}}]}}]}}。只包含新增投影片，不要重送原有投影片。
+9. 每張投影片另須輸出 visual_type（broll/photo/illustration/vector/chart/infographic/native）、visual_query（精確英文畫面搜尋詞）、visual_prompt（主體與構圖）、motion（slow_zoom_in/slow_zoom_out/pan_left/pan_right/pan_up/pan_down/parallax/static）、overlay_text（不超過 48 字的補充重點）、emphasis_words（最多 5 個短詞）。真實事件優先 photo/broll；概念機制優先 illustration/vector；有真實數據圖表時使用 chart，不要讓素材背景搶走圖表焦點。visual_query 不可只寫 bitcoin、crypto、finance 等泛詞。
+10. 只輸出合法 JSON，格式為 {{"slides":[{{"big":"...","lines":[],"metrics":[],"chart":null,"visual_type":"illustration","visual_query":"bitcoin mining difficulty adjustment editorial illustration","visual_prompt":"isometric mining rigs and difficulty curve","motion":"slow_zoom_in","overlay_text":"挖礦難度會自動調整","emphasis_words":["難度","算力"],"source_sections":["原文篇章標題"],"dialogue":[{{"role":"男","text":"..."}}]}}]}}。只包含新增投影片，不要重送原有投影片。
 
 【既有投影片摘要，避免重複】
 {json.dumps(existing_outline, ensure_ascii=False)}
@@ -816,13 +826,34 @@ def render_main_story(story):
                         "body": " ".join(item["page"].get("lines") or []),
                         "layout": "minimal_story",
                     })
-                    requested_broll = fetch_broll_reel(broll_engine,
-                        page_broll_query,
-                        item["dur"],
-                        orientation=broll_engine.HORIZONTAL,
-                        clip_seconds=4.0,
-                        max_clips=12,
+                    scene = normalize_scene(
+                        {
+                            **item["page"],
+                            "visual_type": item["page"].get("visual_type") or (
+                                "chart" if item["page"].get("chart") else "broll"
+                            ),
+                        },
+                        i + 1, fallback_query=page_broll_query,
                     )
+                    item["page"].update(scene)
+                    page_broll_query = scene["visual_query"] or page_broll_query
+                    preferred_image_types = {
+                        "photo": ("photo",),
+                        "illustration": ("illustration",),
+                        "vector": ("vector",),
+                    }.get(scene["visual_type"])
+                    has_native_chart = bool(item["page"].get("chart"))
+                    if scene["visual_type"] in ("chart", "native") and has_native_chart:
+                        requested_broll = None
+                        print(f"[Minimal] 第 {i + 1} 頁使用原生數據圖表作為主視覺，不疊加泛用素材。")
+                    else:
+                        requested_broll = fetch_broll_reel(
+                            broll_engine, page_broll_query, item["dur"],
+                            orientation=broll_engine.HORIZONTAL,
+                            clip_seconds=4.0, max_clips=12,
+                            image_types=preferred_image_types,
+                            motion=scene["motion"],
+                        )
                 except Exception as error:
                     print(f"[Minimal] 第 {i + 1} 段 Pixabay 素材搜尋失敗，改用原生動態背景：{error}")
                     requested_broll = None
@@ -891,6 +922,10 @@ def render_main_story(story):
                     "query": page_broll_query or "",
                     "title": item["page"].get("big", story.get("topic_title", "")),
                     "layout": "minimal_story",
+                    "visual_type": item["page"].get("visual_type", "broll"),
+                    "motion": item["page"].get("motion", "slow_zoom_in"),
+                    "overlay_text": item["page"].get("overlay_text", ""),
+                    "emphasis_words": item["page"].get("emphasis_words", []),
                     "asset": os.path.basename(broll_path) if broll_path else None,
                     "source": "Pixabay" if broll_path else "native_fallback",
                     "reused": reused,

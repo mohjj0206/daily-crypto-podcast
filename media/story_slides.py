@@ -30,6 +30,17 @@ def _broll_background_html(broll_path):
 
 def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12.0, coin_context=''):
     big = html.escape(slide["big"])
+    overlay_text = html.escape(str(slide.get("overlay_text") or "").strip())
+    emphasis_words = [
+        html.escape(str(word).strip()) for word in (slide.get("emphasis_words") or [])
+        if str(word).strip()
+    ][:4]
+    visual_overlay = (
+        f'<div class="visual-overlay"><span>{overlay_text}</span>'
+        + "".join(f'<b>{word}</b>' for word in emphasis_words)
+        + '</div>'
+        if overlay_text or emphasis_words else ""
+    )
     coin_context_text = " ".join([str(slide.get("big") or ""), " ".join(slide.get("lines") or [])])
     coin_badges = build_coin_badges_html(coin_context_text, fallback_text=coin_context)
     lines = slide.get("lines") or []
@@ -110,6 +121,9 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
   font-family: "Noto Sans CJK TC", "Noto Sans CJK", "Microsoft JhengHei", sans-serif; }}
 .stage::before {{ content:""; position:absolute; inset:-12%; z-index:1; pointer-events:none; background:radial-gradient(circle at 18% 28%,rgba(56,189,248,.24),transparent 34%),radial-gradient(circle at 82% 72%,rgba(167,139,250,.20),transparent 38%); animation:ambientDrift 18s ease-in-out infinite alternate; }}
 @keyframes ambientDrift {{ from {{ transform:translate3d(-1.5%,0,0) scale(1); }} to {{ transform:translate3d(1.5%,-1%,0) scale(1.04); }} }}
+.visual-overlay {{ position:absolute; left:86px; bottom:42px; z-index:6; display:flex; align-items:center; gap:12px; max-width:calc(100% - 172px); flex-wrap:wrap; }}
+.visual-overlay span {{ padding:9px 18px; border-radius:999px; background:rgba(2,8,23,.82); border:1px solid rgba(125,211,252,.65); color:#e0f2fe; font-size:24px; font-weight:900; }}
+.visual-overlay b {{ padding:8px 14px; border-radius:12px; background:rgba(245,158,11,.92); color:#111827; font-size:20px; font-weight:900; }}
 .coin-dock {{ position:absolute; top:42px; right:58px; z-index:5; display:flex; gap:14px; align-items:center; padding:10px 14px; border-radius:999px; background:rgba(5,12,25,.58); border:1px solid rgba(255,255,255,.22); backdrop-filter:blur(8px); }}
 .coin-badge {{ display:flex; flex-direction:column; align-items:center; gap:4px; color:#fff; font-size:17px; font-weight:900; text-shadow:0 2px 8px rgba(0,0,0,.9); }}
 .coin-badge img {{ width:68px; height:68px; object-fit:contain; filter:drop-shadow(0 2px 8px rgba(0,0,0,.55)); }}
@@ -307,6 +321,7 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
 <div class="stage{' has-broll' if broll_path and os.path.exists(broll_path) else ''}" style="--slide-duration:{max(0.1, float(slide_duration)):.3f}s;">
   {_broll_background_html(broll_path)}
   {coin_badges}
+  {visual_overlay}
   <div class="content">
     <div class="headline"><div class="big">{big}</div></div>
     {metrics_section}

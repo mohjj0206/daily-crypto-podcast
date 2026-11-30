@@ -32,6 +32,17 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("rgba(76,18,36,.91)", source)
         self.assertIn("rgba(6,70,54,.90)", source)
 
+    def test_storyboard_overlay_and_emphasis_are_rendered_safely(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn("visual_overlay_markup", source)
+        self.assertIn("scene-overlay", source)
+        self.assertIn("html.escape(str(slide_data.get(\"overlay_text\")", source)
+        self.assertIn("html.escape(str(word).strip())", source)
+        self.assertIn("{visual_overlay_markup}", source)
+        main_source = inspect.getsource(main_renderer.render_main_video)
+        self.assertIn('"overlay_text": planned_item.get("overlay_text")', main_source)
+        self.assertIn('"emphasis_words": planned_item.get("emphasis_words")', main_source)
+
     def test_main_renderer_has_no_obsolete_interlude_state(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
         self.assertNotIn("@keyframes brollInterlude", source)

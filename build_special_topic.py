@@ -40,6 +40,7 @@ import media_asset_library
 from media.broll_policy import attach_output_validation, fetch_broll_reel, format_broll_attribution, write_broll_report
 from media.ffmpeg_utils import concat_media as _concat_media, verify_media_output
 from media.timeline import NarrationTimeline
+from media.storyboard import normalize_scene
 from media.avatars import create_speaker_avatars
 from media.avatar_compositor import mux_speaker_avatars
 from media.branding import (create_intro_frame as _create_shared_intro_frame, create_outro_frame as _create_shared_outro_frame, create_outro_video as _create_shared_outro_video, prepare_intro_audio, probe_video_frame_count, render_intro_video)
@@ -1325,15 +1326,25 @@ def run_coin_special():
                 "body": slide_body,
                 "layout": "chart_spotlight" if _chart_path else "impact_quote",
             }) or f"{metadata['english']} cryptocurrency finance blockchain"
+            scene = normalize_scene(
+                {
+                    "visual_type": "chart" if _chart_path else "broll",
+                    "visual_query": query,
+                    "visual_prompt": f"{slide_title}: {slide_body[:240]}",
+                    "motion": "slow_zoom_in",
+                },
+                index, fallback_query=query,
+            )
+            query = scene["visual_query"] or query
             broll_path = None
             try:
-                broll_path = fetch_broll_reel(broll_engine,
-                    query,
-                    duration,
-                    orientation=broll_engine.HORIZONTAL,
-                    clip_seconds=4.0,
-                    max_clips=6,
-                )
+                if scene["visual_type"] != "chart":
+                    broll_path = fetch_broll_reel(
+                        broll_engine, query, duration,
+                        orientation=broll_engine.HORIZONTAL,
+                        clip_seconds=4.0, max_clips=6,
+                        motion=scene["motion"],
+                    )
             except Exception as error:
                 print(f"[Pixabay] 第 {index} 張專題背景影片取得失敗，改用動態底圖：{error}")
             if not broll_path:
@@ -1359,6 +1370,9 @@ def run_coin_special():
                     "query": query,
                     "title": slide_title,
                     "layout": "chart_spotlight" if _chart_path else "impact_quote",
+                    "visual_type": scene["visual_type"],
+                    "motion": scene["motion"],
+                    "visual_prompt": scene["visual_prompt"],
                 })
             else:
                 background_input = [

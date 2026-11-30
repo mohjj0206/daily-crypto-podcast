@@ -88,6 +88,48 @@ class BrollPolicyTests(unittest.TestCase):
             )
         self.assertEqual(result, "assets/reel.mp4")
 
+    def test_fetch_broll_reel_uses_image_motion_after_video_search_misses(self):
+        class ImageFallbackEngine(FakeBrollEngine):
+            def fetch_pixabay_broll_reel(self, *args, **kwargs):
+                return None
+
+            def fetch_pixabay_image_reel(self, *args, **kwargs):
+                return "assets/pixabay_image_motion_test.mp4"
+
+        with patch("media.broll_policy.os.path.isfile", return_value=True), patch(
+            "media.broll_policy.os.path.getsize", return_value=1024
+        ):
+            result = fetch_broll_reel(
+                ImageFallbackEngine(), "ethereum staking validators", 12, "horizontal"
+            )
+        self.assertEqual(result, "assets/pixabay_image_motion_test.mp4")
+
+    def test_fetch_broll_reel_passes_storyboard_image_type_to_fallback(self):
+        class TypedImageEngine(FakeBrollEngine):
+            def __init__(self):
+                super().__init__()
+                self.requested_types = None
+
+            def fetch_pixabay_broll_reel(self, *args, **kwargs):
+                return None
+
+            def fetch_pixabay_image_reel(self, *args, **kwargs):
+                self.requested_types = kwargs.get("image_types")
+                self.requested_motion = kwargs.get("motion")
+                return "assets/illustration.mp4"
+
+        engine = TypedImageEngine()
+        with patch("media.broll_policy.os.path.isfile", return_value=True), patch(
+            "media.broll_policy.os.path.getsize", return_value=1024
+        ):
+            result = fetch_broll_reel(
+                engine, "bitcoin mining illustration", 8, "horizontal",
+                image_types=("illustration",), motion="pan_right",
+            )
+        self.assertEqual(result, "assets/illustration.mp4")
+        self.assertEqual(engine.requested_types, ("illustration",))
+        self.assertEqual(engine.requested_motion, "pan_right")
+
     def test_fetch_broll_reel_returns_none_for_missing_or_failed_assets(self):
         engine = FakeBrollEngine()
         with patch("media.broll_policy.os.path.isfile", return_value=False):

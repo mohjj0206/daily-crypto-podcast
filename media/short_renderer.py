@@ -13,6 +13,7 @@ import time
 from media.ffmpeg_utils import verify_media_output
 from media.broll_policy import fetch_broll_reel, write_broll_report
 from media.timeline import NarrationTimeline
+from media.storyboard import normalize_scene
 
 
 
@@ -280,12 +281,16 @@ def render_short_video(sdata, mdata, config, *, dependencies):
         "body": short_core_conflict + " " + short_summary,
         "layout": "short_news",
     })
+    short_scene = normalize_scene(
+        {"visual_type": "broll", "visual_query": short_broll_query,
+         "motion": "slow_zoom_in"},
+        1, fallback_query=short_broll_query,
+    )
+    short_broll_query = short_scene["visual_query"]
     short_broll_path = fetch_broll_reel(broll_engine,
-        short_broll_query,
-        short_audio_duration,
-        orientation=broll_engine.VERTICAL,
-        clip_seconds=4.0,
-        max_clips=12,
+        short_broll_query, short_audio_duration,
+        orientation=broll_engine.VERTICAL, clip_seconds=4.0, max_clips=12,
+        motion=short_scene["motion"],
     )
     if not short_broll_path:
         print("[Pixabay B-Roll] Shorts 未取得直式素材，改用既有動態科技背景繼續製作，不中斷成片。")
@@ -324,6 +329,8 @@ def render_short_video(sdata, mdata, config, *, dependencies):
             "orientation": "vertical",
             "source": "Pixabay" if short_broll_markup else "native_fallback",
             "query": short_broll_query,
+            "visual_type": short_scene["visual_type"],
+            "motion": short_scene["motion"],
         }],
         extra={
             "applied_segments": int(bool(short_broll_markup)),
