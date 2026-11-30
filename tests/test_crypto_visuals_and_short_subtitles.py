@@ -69,7 +69,7 @@ class ShortSubtitleTests(unittest.TestCase):
                 ass = handle.read()
         dialogue = [line for line in ass.splitlines() if line.startswith("Dialogue:")]
         self.assertEqual(len(dialogue), 1)
-        self.assertIn(r"\\N", dialogue[0])
+        self.assertIn(r"\N", dialogue[0])
         self.assertIn("安控考驗：", dialogue[0])
         self.assertIn("Ironwood", dialogue[0])
         self.assertIn("供給安全。", dialogue[0])
