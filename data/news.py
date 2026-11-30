@@ -439,7 +439,7 @@ def _extract_structured_article_text(html_text):
     """從 JSON-LD Article/NewsArticle 的 articleBody 取回來源提供的正文。"""
     candidates = []
     scripts = re.findall(
-        r'(?is)<script\\b[^>]*type=["\\']application/ld\\+json["\\'][^>]*>(.*?)</script>',
+        r'(?is)<script\b[^>]*type=["\']application/ld\+json["\'][^>]*>(.*?)</script>',
         html_text or "",
     )
 
@@ -471,11 +471,11 @@ def _extract_structured_article_text(html_text):
 def _extract_meta_descriptions(html_text):
     """擷取 Open Graph、Twitter Card 與一般 description，作為正文備援。"""
     candidates = []
-    for tag in re.findall(r"(?is)<meta\\b[^>]*>", html_text or ""):
+    for tag in re.findall(r"(?is)<meta\b[^>]*>", html_text or ""):
         attributes = {
             key.lower(): html.unescape(value)
             for key, value in re.findall(
-                r"""([:\\w-]+)\\s*=\\s*["']([^"']*)["']""", tag
+                r"""([:\w-]+)\s*=\s*["']([^"']*)["']""", tag
             )
         }
         key = str(attributes.get("property") or attributes.get("name") or "").lower()
@@ -506,20 +506,20 @@ def _fetch_news_full_text(entry, headers, timeout=10):
         _extract_meta_descriptions(html_text),
     ]
     html_cleaned = re.sub(
-        r"(?is)<(script|style|noscript|header|footer|nav|aside|form)[^>]*>.*?</\\1>",
+        r"(?is)<(script|style|noscript|header|footer|nav|aside|form)[^>]*>.*?</\1>",
         " ",
         html_text,
     )
     for container in _news_body_candidates(html_cleaned):
         paragraphs = _paragraphs_from_html(container)
-        candidate = "\\n".join(paragraphs).strip()
+        candidate = "\n".join(paragraphs).strip()
         if len(candidate) < 150:
             candidate = _html_to_text(container)
-        candidate = re.sub(r"\\s+", " ", candidate).strip()
+        candidate = re.sub(r"\s+", " ", candidate).strip()
         if candidate:
             candidates.append(candidate)
     full_text = max(candidates, key=len, default="")
-    return re.sub(r"\\s+", " ", full_text).strip()[:2500]
+    return re.sub(r"\s+", " ", full_text).strip()[:2500]
 
 
 def _enrich_news_entry(index, item, headers):
