@@ -441,6 +441,7 @@ class BrollVisualCandidateRefillTests(unittest.TestCase):
 class PixabayImageMotionTests(unittest.TestCase):
     def test_image_reel_is_rendered_as_animated_video_with_ffmpeg(self):
         import broll_engine
+        from unittest.mock import patch
         with tempfile.TemporaryDirectory() as directory:
             image = os.path.join(directory, "topic.png")
             with open(image, "wb") as handle:
