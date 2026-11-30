@@ -38,15 +38,15 @@ A format-specific renderer should be limited to composing its editorial layout f
 - Daily main, Minimal Story main, Tutorial main, and Minimal Story Shorts use the shared landscape/vertical host compositor in `media/avatar_compositor.py`.
 - Speaker interval creation, contiguous interval merging, FFmpeg enable expressions, and Short timeline rebasing are centralized in `media/timeline.py`.
 - Daily, Minimal Story, and Tutorial now use `NarrationTimeline` as the canonical absolute narration clock, including elapsed time and speaker intervals; page/card-specific layouts still consume the shared clock.
+- Finalization: shared concat, FFmpeg audio/video mux, and ffprobe output verification (`media/ffmpeg_utils.py`); voice/music mixing (`media/audio.py`).
+- Daily, Minimal Story, Special Topic, and Tutorial now use shared output validation; common concat and final mux helpers are used where a program does not require a custom multi-layer filter graph.
 - Daily, Minimal Story, Special Topic, Tutorial main and Shorts now request reels through `media/broll_policy.fetch_broll_reel()`; layout-specific fallback presentation remains in each renderer.
 - Daily, Minimal Story, Special Topic, and Tutorial use the same versioned B-roll report schema and attribution formatter from `media/broll_policy.py`.
 
 ### Remaining migration work
 
-1. Connect timed subtitle events, slide anchors, page/card boundaries, and final duration validation to the canonical narration clock; remove remaining independent offsets.
-2. Unify B-roll policy and manifests so each format differs only by orientation and layout constraints.
-3. Route all final concatenation, audio mix, and output verification through shared media services.
-4. Add cross-entry-point contract tests and representative render smoke tests before removing compatibility wrappers.
+1. Connect remaining subtitle events, slide anchors, page/card boundaries, and final duration expectations directly to the canonical narration clock.
+2. Add render smoke tests with representative MP4 artifacts and inspect visual synchronization before removing compatibility wrappers.
 
 ## Non-goals
 
