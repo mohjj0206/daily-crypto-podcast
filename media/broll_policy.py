@@ -444,6 +444,11 @@ def attach_output_validation(report_path, outputs, *, default_tolerance=1.25):
                 sample_interval_seconds=config.get("visual_sample_interval_seconds"),
                 max_samples=config.get("visual_max_samples"),
             )
+            from media.visual_qa import audit_rendered_scene_relevance
+            entry["rendered_scene_relevance_qa"] = audit_rendered_scene_relevance(
+                media_path, report.get("visual_timeline") or [],
+                max_scenes=config.get("visual_relevance_max_scenes", 12),
+            )
         except Exception as error:
             # Visual diagnostics must never invalidate an otherwise valid encoded output.
             entry["rendered_visual_qa"] = {
