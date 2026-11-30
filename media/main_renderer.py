@@ -107,6 +107,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
 
     narration_timeline = NarrationTimeline(start_time=intro_dur)
     cur_t, evs = narration_timeline.cursor, []
+    subtitle_timeline = []
     speech_elapsed = narration_timeline.elapsed
     slide_start_times = {}
     speaker_intervals = narration_timeline.speaker_intervals
@@ -167,6 +168,12 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                 hl = r"{\\fad(0,600)}" + hl
             hl = r"{\an2\pos(960,965)}" + hl
             evs.append(f"Dialogue: 0,{fmt_ass_t(segment_cur)},{fmt_ass_t(sub_end)},Default,,0,0,0,,{hl}")
+            subtitle_timeline.append({
+                "segment": len(subtitle_timeline) + 1,
+                "start_seconds": round(segment_cur, 3),
+                "end_seconds": round(sub_end, 3),
+                "text": sub_txt,
+            })
             segment_cur = sub_end
 
     speech_end_t = narration_timeline.cursor
@@ -528,6 +535,11 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                 3,
             ),
             "timeline_source": "NarrationTimeline slide anchors + TTS durations",
+            "subtitle_timeline": subtitle_timeline,
+            "subtitle_window": {
+                "start_seconds": round(intro_dur, 3),
+                "end_seconds": round(speech_end_t, 3),
+            },
         },
     )
     print(

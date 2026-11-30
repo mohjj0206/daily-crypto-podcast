@@ -67,6 +67,7 @@ SPECIAL_SLIDE_ANCHOR_INDEXES = {}
 SPECIAL_SLIDE_ANCHOR_TITLES = {}
 SPECIAL_SLIDE_START_TIMES = {}
 SPECIAL_SPEAKER_INTERVALS = {"F": [], "M": []}
+SPECIAL_SUBTITLE_TIMELINE = []
 FONTS = (
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
@@ -805,8 +806,9 @@ def fmt_ass_time(seconds):
 
 
 def write_audio_and_subtitles(results, intro_duration, dialogues):
-    global SPECIAL_SLIDE_START_TIMES, SPECIAL_SPEAKER_INTERVALS
+    global SPECIAL_SLIDE_START_TIMES, SPECIAL_SPEAKER_INTERVALS, SPECIAL_SUBTITLE_TIMELINE
     narration_timeline = NarrationTimeline(start_time=intro_duration)
+    SPECIAL_SUBTITLE_TIMELINE = []
     dialogue_starts = {}
     dialogue_intervals = {}
     for dialogue_index, _filename, _spoken_text, duration in sorted(results, key=lambda item: item[0]):
@@ -878,6 +880,12 @@ def write_audio_and_subtitles(results, intro_duration, dialogues):
                 f"Dialogue: 0,{fmt_ass_time(segment_time)},{fmt_ass_time(end_time)},"
                 f"Default,,0,0,0,,{highlighted}"
             )
+            SPECIAL_SUBTITLE_TIMELINE.append({
+                "segment": len(SPECIAL_SUBTITLE_TIMELINE) + 1,
+                "start_seconds": round(segment_time, 3),
+                "end_seconds": round(end_time, 3),
+                "text": clean_segment,
+            })
             segment_time = end_time
     with open("subs_topic.ass", "w", encoding="utf-8") as file:
         file.write(style + "\n".join(events))
@@ -1417,6 +1425,11 @@ def run_coin_special():
                     max((float(item.get("duration_seconds") or 0) for item in broll_manifest), default=0.0), 3
                 ),
                 "segment_count": len(broll_manifest),
+                "subtitle_timeline": SPECIAL_SUBTITLE_TIMELINE,
+                "subtitle_window": {
+                    "start_seconds": round(float(intro_duration), 3),
+                    "end_seconds": round(float(dialogue_end), 3),
+                },
             },
         )
         video_list.write("file 'outro.mp4'\n")

@@ -906,7 +906,14 @@ def render_main_story(story):
                 broll_engine,
                 "minimal_story",
                 timeline=broll_manifest,
-                extra={"applied_slides": len(broll_manifest)},
+                extra={
+                    "applied_slides": len(broll_manifest),
+                    "subtitle_timeline": subtitle_events,
+                    "subtitle_window": {
+                        "start_seconds": 0.0,
+                        "end_seconds": round(float(dialogue_end), 3),
+                    },
+                },
             )
             applied_broll = sum(1 for item in broll_manifest if item["source"] == "Pixabay")
             print(
@@ -1378,6 +1385,8 @@ def main():
             extra={
                 "applied_slides": len(story_manifest.get("timeline") or story_manifest.get("slides") or []),
                 "search_audit_scope": "main_and_shorts",
+                "subtitle_timeline": (story_manifest.get("extra") or {}).get("subtitle_timeline", []),
+                "subtitle_window": (story_manifest.get("extra") or {}).get("subtitle_window", {}),
             },
         )
 

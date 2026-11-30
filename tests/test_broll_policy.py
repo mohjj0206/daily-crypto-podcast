@@ -11,6 +11,7 @@ from media.broll_policy import (
     normalize_visual_timeline,
     build_visual_timeline_summary,
     analyze_visual_timeline,
+    analyze_subtitle_timeline,
     attach_output_validation,
     write_broll_report,
 )
@@ -114,6 +115,33 @@ class BrollPolicyTests(unittest.TestCase):
         self.assertIn("search_audit_summary", report)
         self.assertIn("stats", report)
 
+    def test_subtitle_timeline_analyzer_reports_overlap_and_out_of_bounds(self):
+        result = analyze_subtitle_timeline(
+            [
+                {"segment": 1, "start_seconds": 0.0, "end_seconds": 1.5},
+                {"segment": 2, "start_seconds": 1.2, "end_seconds": 2.2},
+                {"segment": 3, "start_seconds": 4.0, "end_seconds": 5.0},
+            ],
+            narration_start=0.5,
+            narration_end=4.5,
+        )
+        codes = [item["code"] for item in result["warnings"]]
+        self.assertIn("subtitle_before_narration", codes)
+        self.assertIn("subtitle_overlap", codes)
+        self.assertIn("subtitle_after_narration", codes)
+        self.assertEqual(result["status"], "warning")
+
+    def test_subtitle_timeline_analyzer_reports_missing_events_and_coverage(self):
+        missing = analyze_subtitle_timeline([], narration_start=1.0, narration_end=3.0)
+        self.assertIn("missing_subtitle_events", [item["code"] for item in missing["warnings"]])
+        complete = analyze_subtitle_timeline(
+            [(1.0, 2.0, "first"), (2.0, 3.0, "second")],
+            narration_start=1.0,
+            narration_end=3.0,
+        )
+        self.assertEqual(complete["coverage_ratio"], 1.0)
+        self.assertEqual(complete["status"], "ok")
+
     def test_visual_timeline_normalizes_all_pipeline_field_variants(self):
         timeline = normalize_visual_timeline([
             {"slide": 1, "start": 0, "end": 4, "duration_seconds": 4,
@@ -134,6 +162,22 @@ class BrollPolicyTests(unittest.TestCase):
         self.assertEqual(summary["pixabay_segment_seconds"], 9.0)
         self.assertEqual(summary["pixabay_segment_time_coverage"], 0.75)
         self.assertTrue(summary["timeline_complete"])
+
+    def test_manifest_builds_shared_subtitle_timeline_quality_summary(self):
+        report = build_broll_report(
+            FakeBrollEngine(),
+            "daily",
+            extra={
+                "subtitle_timeline": [
+                    {"start_seconds": 0, "end_seconds": 1.5},
+                    {"start_seconds": 1.5, "end_seconds": 3},
+                ],
+                "subtitle_window": {"start_seconds": 0, "end_seconds": 3},
+            },
+        )
+        self.assertEqual(report["subtitle_timeline_schema_version"], 1)
+        self.assertEqual(report["subtitle_timeline_summary"]["coverage_ratio"], 1.0)
+        self.assertEqual(report["subtitle_timeline_summary"]["status"], "ok")
 
     def test_visual_timeline_quality_analyzer_reports_gaps_overlaps_and_long_segments(self):
         timeline = normalize_visual_timeline([
