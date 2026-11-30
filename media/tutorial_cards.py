@@ -4,6 +4,8 @@ import base64
 import html
 import os
 
+from media.visual_composition import VISUAL_PANEL_CSS, build_visual_panel_markup
+
 
 def tutorial_card_html(card, chart_markup, broll_path=None, card_duration=12.0):
     layout = card.get("layout") or "impact"
@@ -38,8 +40,22 @@ def tutorial_card_html(card, chart_markup, broll_path=None, card_duration=12.0):
         body = f'<div class="chart-row">{chart_markup}<aside><p>{truth}</p></aside></div>'
     else:
         body = f'<p class="giant">{headline}</p><p class="sub">{truth}</p>'
+    visual_type = str(card.get("visual_type") or "illustration")
+    composition = str(card.get("composition") or (
+        "side_panel" if visual_type in {"photo", "illustration", "vector", "infographic"}
+        else "full_bleed"
+    ))
+    use_panel = composition in {"side_panel", "split_panel"} and layout not in {"chart", "compare"}
+    visual_panel = (
+        build_visual_panel_markup(
+            broll_path,
+            title=card.get("visual_prompt") or card.get("visual_query") or title,
+            visual_type=visual_type,
+        )
+        if use_panel else ""
+    )
     broll_markup = ""
-    if broll_path and os.path.isfile(broll_path):
+    if broll_path and os.path.isfile(broll_path) and not visual_panel:
         with open(broll_path, "rb") as handle:
             encoded = base64.b64encode(handle.read()).decode("ascii")
         broll_markup = (
@@ -48,15 +64,20 @@ def tutorial_card_html(card, chart_markup, broll_path=None, card_duration=12.0):
         )
     return f"""<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
 <style>
+{VISUAL_PANEL_CSS}
 html,body {{ margin:0; width:1920px; height:1080px; overflow:hidden; background:#070b14; color:#f8fafc;
   font-family:'Noto Sans CJK TC',sans-serif; }}
 video {{ position:absolute; inset:0; width:100%; height:100%; z-index:0;
   object-fit:cover; border:0; border-radius:0; opacity:.78; }}
  .broll-shade {{ position:absolute; inset:0; z-index:1; background:rgba(3,8,18,.16); }}
 .safe {{ position:absolute; left:110px; right:110px; top:95px; bottom:150px; z-index:2;
+  display:flex; flex-direction:column; min-height:0;
   padding:38px 46px; border:2px solid rgba(214,182,107,.72); border-radius:26px;
   background:rgba(7,13,26,.34); backdrop-filter:blur(7px);
   animation:tutorialDataCard var(--card-duration,12s) linear both; }}
+.tutorial-composition {{ display:grid; grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr); gap:26px; flex:1; min-height:0; }}
+.tutorial-copy {{ min-width:0; min-height:0; overflow:hidden; }}
+.tutorial-composition .visual-panel {{ min-height:0; }}
 @keyframes tutorialDataCard {{
   0% {{ opacity:0; }} 1.5%,98% {{ opacity:1; }} 100% {{ opacity:0; }}
 }}
@@ -87,4 +108,6 @@ p {{ font-size:40px; line-height:1.35; }}
 aside {{ border:4px solid #38bdf8; border-radius:24px; padding:28px; background:rgba(15,23,42,.52); }}
 @keyframes glow {{ 50% {{ text-shadow:0 0 42px rgba(245,158,11,.8); }} }}
 @keyframes pop {{ from {{ opacity:0; transform:translateY(16px); }} to {{ opacity:1; transform:none; }} }}
-</style></head><body>{broll_markup}{'<div class="broll-shade"></div>' if broll_markup else ''}<div class="safe" style="--card-duration:{max(0.1, float(card_duration)):.3f}s;"><div class="kicker">{title}</div><h1>{headline}</h1>{body}{visual_overlay}</div></body></html>"""
+</style></head><body>{broll_markup}{'<div class="broll-shade"></div>' if broll_markup else ''}<div class="safe" style="--card-duration:{max(0.1, float(card_duration)):.3f}s;">
+<div class="tutorial-composition"><div class="tutorial-copy"><div class="kicker">{title}</div><h1>{headline}</h1>{body}{visual_overlay}</div>{visual_panel}</div>
+</div></body></html>"""
