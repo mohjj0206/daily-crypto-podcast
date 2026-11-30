@@ -171,15 +171,30 @@ def score_metadata_relevance(hit, query):
     hit_scenes = _scene_concepts(hit_words)
     matched_scenes = sorted(query_scenes & hit_scenes)
     matched_tokens = sorted(query_words & hit_words)
+    bearish_terms = {"bear", "bearish", "downtrend", "decline", "declining", "selloff", "crash"}
+    bullish_terms = {"bull", "bullish", "uptrend", "rally", "surge", "breakout"}
+    query_bearish = bool(query_words & bearish_terms)
+    query_bullish = bool(query_words & bullish_terms)
+    hit_bearish = bool(hit_words & bearish_terms)
+    hit_bullish = bool(hit_words & bullish_terms)
+    direction_mismatch = (
+        (query_bearish and hit_bullish and not hit_bearish)
+        or (query_bullish and hit_bearish and not hit_bullish)
+    )
 
-    if query_scenes:
+    if direction_mismatch:
+        accepted = False
+        coverage = 0.0
+        reason = "direction_mismatch"
+    elif query_scenes:
         accepted = bool(matched_scenes)
         coverage = len(matched_scenes) / max(1, len(query_scenes))
         reason = "scene_concept_match" if accepted else "no_matching_scene_concept"
     elif query_assets:
-        accepted = bool(query_assets & hit_assets)
-        coverage = 1.0 if accepted else 0.0
-        reason = "crypto_entity_match" if accepted else "missing_crypto_entity"
+        # An entity-only query is too vague to establish a useful B-roll scene.
+        accepted = False
+        coverage = 0.0
+        reason = "missing_scene_concept"
     else:
         meaningful = query_words - _STOP
         overlap = meaningful & hit_words
