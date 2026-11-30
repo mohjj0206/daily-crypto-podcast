@@ -8,6 +8,8 @@ from media.broll_policy import (
     build_broll_report,
     fetch_broll_reel,
     format_broll_attribution,
+    normalize_visual_timeline,
+    build_visual_timeline_summary,
     write_broll_report,
 )
 
@@ -102,6 +104,36 @@ class BrollPolicyTests(unittest.TestCase):
         self.assertEqual(report["timeline"][0]["slide"], 1)
         self.assertIn("search_audit_summary", report)
         self.assertIn("stats", report)
+
+    def test_visual_timeline_normalizes_all_pipeline_field_variants(self):
+        timeline = normalize_visual_timeline([
+            {"slide": 1, "start": 0, "end": 4, "duration_seconds": 4,
+             "source": "Pixabay", "orientation": "horizontal"},
+            {"slide": 2, "start_seconds": 4, "duration_seconds": 3,
+             "source": "native_motion_fallback"},
+            {"slide": 3, "playback_seconds": 5, "source": "Pixabay"},
+        ])
+        self.assertEqual(timeline[0]["start_seconds"], 0.0)
+        self.assertEqual(timeline[0]["end_seconds"], 4.0)
+        self.assertEqual(timeline[1]["start_seconds"], 4.0)
+        self.assertEqual(timeline[1]["source"], "native_fallback")
+        self.assertEqual(timeline[2]["start_seconds"], 7.0)
+        self.assertEqual(timeline[2]["duration_seconds"], 5.0)
+        summary = build_visual_timeline_summary(timeline)
+        self.assertEqual(summary["segment_count"], 3)
+        self.assertEqual(summary["total_visual_seconds"], 12.0)
+        self.assertEqual(summary["pixabay_segment_seconds"], 9.0)
+        self.assertEqual(summary["pixabay_segment_time_coverage"], 0.75)
+        self.assertTrue(summary["timeline_complete"])
+
+    def test_manifest_includes_shared_visual_timeline_without_changing_legacy_timeline(self):
+        engine = FakeBrollEngine()
+        legacy = [{"slide": 1, "duration_seconds": 6, "source": "Pixabay"}]
+        report = build_broll_report(engine, "daily", timeline=legacy)
+        self.assertEqual(report["timeline"], legacy)
+        self.assertEqual(report["visual_timeline"][0]["duration_seconds"], 6.0)
+        self.assertEqual(report["visual_timeline_summary"]["pixabay_segment_time_coverage"], 1.0)
+        self.assertEqual(report["visual_timeline_schema_version"], 1)
 
     def test_write_manifest_and_attribution_use_shared_schema(self):
         engine = FakeBrollEngine()
