@@ -422,8 +422,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                 broll_path = None
                 if broll_query and not use_native_data_visual and visual_type != "native":
                     print(f"[Pixabay B-Roll] 第 {idx} 頁依分鏡意圖搜尋（{visual_type}）：{broll_query}")
-                    broll_path = fetch_broll_reel(
-                        broll_engine,
+                    broll_path = fetch_broll_reel(broll_engine,
                         broll_query,
                         slide_durations[idx - 1],
                         orientation=broll_engine.HORIZONTAL,
