@@ -1326,7 +1326,7 @@ def write_story_editorial_audit(story):
         for role, spoken in (slide.get("dialogue") or []):
             dialogue_items.append((role, str(spoken)))
 
-    all_spoken = "\\n".join(text for _role, text in dialogue_items)
+    all_spoken = "\n".join(text for _role, text in dialogue_items)
     used = [phrase for phrase in STORY_CATCHPHRASE_CANDIDATES if phrase in all_spoken]
     payload = {
         "candidate_phrases": STORY_CATCHPHRASE_CANDIDATES,
@@ -1343,7 +1343,7 @@ def write_story_editorial_audit(story):
     }
     with open("story_editorial_audit.json", "w", encoding="utf-8") as handle:
         json.dump(payload, handle, ensure_ascii=False, indent=2)
-        handle.write("\\n")
+        handle.write("\n")
     print("[Minimal] 主持人角色梗驗收：" + json.dumps(payload, ensure_ascii=False))
     return payload
 
