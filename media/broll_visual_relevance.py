@@ -72,7 +72,7 @@ def _sample_frames(path, duration, count=3):
 def _query_phrases(query):
     phrases = []
     for item in re.split(r"[,，;；|]+", str(query or "")):
-        phrase = re.sub(r"\\s+", " ", item).strip()
+        phrase = re.sub(r"\s+", " ", item).strip()
         if phrase and phrase.lower() not in {p.lower() for p in phrases}:
             phrases.append(phrase)
     return phrases[:4]
