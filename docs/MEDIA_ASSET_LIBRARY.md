@@ -12,7 +12,7 @@
 4. 候選素材有多筆時，優先挑相似度接近的素材池，再隨機抽選；避免每次都固定使用同一支。
 5. 本地素材不足時，才呼叫 Pixabay 搜尋補足。
 6. 新下載影片會另外轉成約 4 秒、對應橫式或直式的精簡版本，再放入素材庫；不保存整支原始長片。
-7. 新圖片可透過 `media_asset_library.fetch_pixabay_image()` 走相同流程。
+7. 新圖片可透過 `media_asset_library.fetch_pixabay_image()` 走相同流程，支援 Pixabay 的 photo、illustration、vector 三種 image_type。
 8. 每筆素材都保存來源、作者、原始頁面、搜尋關鍵字、標籤、素材方向、長度、SHA-256、授權名稱與授權網址。
 9. 素材庫上限約 250 MB，超過時優先清除最久未使用的素材。
 
@@ -48,7 +48,8 @@ GitHub Actions Cache 是有保留期限與容量管理的快取，不是永久�
 - `media_asset_library.register_asset_bytes()`：保存圖片 bytes 與授權紀錄。
 - `media_asset_library.find_assets()`：依關鍵字、類型、方向找出相關素材。
 - `media_asset_library.pick_assets()`：從相近候選中隨機輪替，並排除本集已用素材。
-- `media_asset_library.fetch_pixabay_image()`：本地優先，素材不足時再搜尋 Pixabay 圖片；每日主題圖與 Special Topic 主題圖在 AI 生圖失敗時會使用這個免費圖片備援，後續簡報版型也可直接呼叫。
+- `media_asset_library.fetch_pixabay_image()`：本地優先，素材不足時依序搜尋 Pixabay photo／illustration／vector；候選先過標籤關聯，再以 OpenCLIP 圖像語意相似度篩選，模型不可用或分數不足就拒絕使用。
+- `broll_engine.fetch_pixabay_image_reel()`：將通過語意驗證的靜態圖轉成緩慢推鏡影片，沿用既有投影片背景接口。
 - `broll_engine.fetch_pixabay_broll_reel()`：底層負責本地素材優先、Pixabay 補足、語意與視覺篩選、片內去重及素材串接。
 - `media.broll_policy.fetch_broll_reel()`：各節目統一使用的請求入口，負責目標長度／搜尋詞檢查、例外處理與輸出檔驗證；無素材時交由節目版型採用動態備援。
 - `media.broll_policy.write_broll_report()`：輸出統一 schema 的來源 manifest、搜尋稽核、品質摘要與素材統計。
@@ -56,7 +57,7 @@ GitHub Actions Cache 是有保留期限與容量管理的快取，不是永久�
 
 ## 目前邊界
 
-- 關鍵字關聯使用標籤／詞彙重疊，不宣稱已具備 AI 視覺語意理解。
+- Pixabay 影片使用標籤關聯與抽樣影格 OpenCLIP 雙重驗證；圖片／插畫／向量圖同樣使用標籤關聯與 OpenCLIP 單張圖像驗證。
 - 目前自動化影片來源是 Pixabay；其他圖庫要先確認 API 條款及商用授權再接入。
 - 同一素材不會在同一集重複；跨集可再次使用，但會在多個候選間隨機輪替。
 - 本地素材不足時仍會保留動態背景備援，不拿不相關素材硬湊。
