@@ -1,0 +1,107 @@
+"""情境式雙主持人驚訝反應：依字幕文字與 TTS 說話區間建立事件時間軸。"""
+
+import re
+
+
+REACTION_RULES = (
+    ("market_drop", re.compile(
+        r"暴跌|崩跌|急跌|重挫|大跌|閃崩|腰斬|跌破(?:關鍵|支撐|前低|重要)?|"
+        r"暴雷|崩盤|爆倉|清算潮|大規模清算|瀑布式下跌"
+    )),
+    ("breakout_or_surge", re.compile(
+        r"突破(?:歷史)?新高|創(?:下)?新高|歷史新高|刷新(?:歷史)?紀錄|"
+        r"飆升|暴漲|急漲|噴出|暴增|激增|天量|巨額"
+    )),
+    ("unexpected_data", re.compile(
+        r"驚人(?:數據|增幅|紀錄|發現)?|超出預期|遠超預期|大幅超預期|"
+        r"意外(?:暴增|下滑|轉向|發生)?|罕見|破紀錄|創紀錄|"
+        r"史上(?:最高|最低|最大|首次)|前所未見"
+    )),
+)
+
+DEFAULT_REACTION_DURATION = 2.4
+DEFAULT_COOLDOWN_SECONDS = 6.0
+
+
+def _event_fields(event):
+    if isinstance(event, dict):
+        start = event.get("start_seconds", event.get("start", 0))
+        end = event.get("end_seconds", event.get("end", 0))
+        text = event.get("text", event.get("spoken_text", ""))
+    elif isinstance(event, (tuple, list)) and len(event) >= 3:
+        start, end, text = event[0], event[1], event[2]
+    else:
+        return None
+    try:
+        start, end = float(start), float(end)
+    except (TypeError, ValueError):
+        return None
+    text = str(text or "").strip()
+    if end <= start or not text:
+        return None
+    return start, end, text
+
+
+def build_reaction_intervals(
+    subtitle_events,
+    speaker_intervals,
+    *,
+    reaction_duration=DEFAULT_REACTION_DURATION,
+    cooldown_seconds=DEFAULT_COOLDOWN_SECONDS,
+):
+    """將命中關鍵情境的字幕映射到當下發言主持人，回傳 cat/dog 時間區間。
+
+    反應只會在該主持人的真實 TTS 發言區間內播放；相鄰命中會受冷卻時間
+    限制，避免每一句都切換，並且不會延伸到另一位主持人的台詞。
+    """
+    result = {"cat": [], "dog": []}
+    candidates = []
+    for event in subtitle_events or []:
+        fields = _event_fields(event)
+        if not fields:
+            continue
+        start, end, text = fields
+        matched = [name for name, pattern in REACTION_RULES if pattern.search(text)]
+        if not matched:
+            continue
+        for speaker_code, speaker_name in (("F", "cat"), ("M", "dog")):
+            for speaker_start, speaker_end in (speaker_intervals or {}).get(speaker_code, []):
+                overlap_start = max(start, float(speaker_start))
+                overlap_end = min(end, float(speaker_end))
+                if overlap_end - overlap_start <= 0.05:
+                    continue
+                reaction_start = max(float(speaker_start), overlap_start)
+                reaction_end = min(
+                    float(speaker_end),
+                    max(overlap_end, reaction_start + float(reaction_duration)),
+                )
+                if reaction_end - reaction_start >= 0.35:
+                    candidates.append({
+                        "speaker": speaker_name,
+                        "start": reaction_start,
+                        "end": reaction_end,
+                        "triggers": matched,
+                        "text": text[:120],
+                    })
+                break
+
+    last_end = {"cat": -1e9, "dog": -1e9}
+    for event in sorted(candidates, key=lambda item: (item["start"], item["speaker"])):
+        speaker = event["speaker"]
+        if event["start"] < last_end[speaker] + float(cooldown_seconds):
+            continue
+        if result[speaker] and event["start"] <= result[speaker][-1]["end"]:
+            result[speaker][-1]["end"] = max(result[speaker][-1]["end"], event["end"])
+            result[speaker][-1]["triggers"] = sorted(
+                set(result[speaker][-1]["triggers"] + event["triggers"])
+            )
+            last_end[speaker] = result[speaker][-1]["end"]
+            continue
+        result[speaker].append(event)
+        last_end[speaker] = event["end"]
+
+    for speaker in result:
+        for event in result[speaker]:
+            event["start"] = round(event["start"], 3)
+            event["end"] = round(event["end"], 3)
+    return result
