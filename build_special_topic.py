@@ -37,6 +37,7 @@ import presentation
 import script_writer
 import broll_engine
 import media_asset_library
+from media.broll_policy import fetch_broll_reel
 from media.branding import (create_outro_frame as _create_shared_outro_frame, create_outro_video as _create_shared_outro_video, prepare_intro_audio, probe_video_frame_count, render_intro_video)
 import matplotlib
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
@@ -1274,7 +1275,7 @@ def run_coin_special():
     lead_broll_path = None
     if lead_duration > 0.10:
         try:
-            lead_broll_path = broll_engine.fetch_pixabay_broll_reel(
+            lead_broll_path = fetch_broll_reel(broll_engine,
                 f"{metadata['english']} cryptocurrency cinematic finance technology",
                 lead_duration,
                 orientation=broll_engine.HORIZONTAL,
@@ -1340,7 +1341,7 @@ def run_coin_special():
             }) or f"{metadata['english']} cryptocurrency finance blockchain"
             broll_path = None
             try:
-                broll_path = broll_engine.fetch_pixabay_broll_reel(
+                broll_path = fetch_broll_reel(broll_engine,
                     query,
                     duration,
                     orientation=broll_engine.HORIZONTAL,
