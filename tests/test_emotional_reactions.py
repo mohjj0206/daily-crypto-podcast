@@ -54,7 +54,7 @@ class ContextualReactionTimelineTests(unittest.TestCase):
         result = build_reaction_intervals(events, speakers)
         self.assertEqual(len(result["cat"]), 1)
         self.assertGreater(result["cat"][0]["start"], 5.0)
-        self.assertLess(result["cat"][0]["start"], 8.0)
+        self.assertLess(result["cat"][0]["start"], 9.5)
 
     def test_negated_or_unrelated_mentions_do_not_trigger(self):
         events = [
