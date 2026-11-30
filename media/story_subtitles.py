@@ -1,7 +1,6 @@
 """Mini Story 專用 ASS 字幕建置；不負責影片錄製或輸出。"""
 
 import re
-import unicodedata
 
 from PIL import ImageFont
 
@@ -14,7 +13,7 @@ def fmt_ass(seconds):
 
 
 def clean_subtitle_text(text, presentation):
-    """字幕去除中英文標點；保留 1.25、27.53% 等數字格式。"""
+    """清理字幕中的舞台標籤與多餘空白，同時保留自然標點。"""
     source = presentation.strip_bracket_tags(
         presentation.sanitize_text(str(text or ""))
     )
@@ -37,7 +36,7 @@ def latest_complete_subtitle_end(events, max_duration=60.0):
 
 
 def split_ass_subtitle(text, max_width, media_engine, font_size=54):
-    """依字型實際寬度切成單行片段；每個片段獨立計時。"""
+    """依字型實際寬度切成同時顯示的換行片段。"""
     font = ImageFont.truetype(media_engine.get_system_font_path(), font_size)
     tokens = re.findall(r"\d+(?:\.\d+)?%?|[A-Za-z]+(?:[A-Za-z0-9._-]*[A-Za-z0-9])?|.", text)
     chunks = []
@@ -70,7 +69,7 @@ def split_ass_subtitle(text, max_width, media_engine, font_size=54):
 
 
 def build_ass(events, out_path, *, main_width, main_height, media_engine, presentation, font_size=54, max_width=None, margin_v=72):
-    """逐行字幕：同一時間只顯示一行，依口播時長分配每行顯示時間。"""
+    """每段完整口播在同一時間區間顯示；超寬內容以同時換行處理。"""
     header = (
         "[Script Info]\nScriptType: v4.00+\n"
         f"PlayResX: {main_width}\nPlayResY: {main_height}\nWrapStyle: 2\nScaledBorderAndShadow: yes\n\n"
