@@ -58,6 +58,7 @@ class StorySubtitleSemanticTests(unittest.TestCase):
         self.assertIn(r"\N", dialogue_lines[0])
         self.assertIn(spoken, dialogue_lines[0].replace(r"\N", ""))
         self.assertIn("0:00:01.00,0:00:04.00", dialogue_lines[0])
+        self.assertIn(r"\\pos(960,1062)", dialogue_lines[0])
 
 
 if __name__ == "__main__":
