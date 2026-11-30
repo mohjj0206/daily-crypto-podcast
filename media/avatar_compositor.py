@@ -21,9 +21,11 @@ def mux_speaker_avatars(
     video_fps,
     video_crf,
     subtitle_path,
-    cat_position=(42, 804),
-    dog_position=(1653, 804),
-    avatar_size=252,
+    cat_position=None,
+    dog_position=None,
+    avatar_size=None,
+    video_width=1920,
+    video_height=1080,
     audio_bitrate="128k",
     threads=None,
     movflags=None,
@@ -77,8 +79,13 @@ def mux_speaker_avatars(
         if talk_videos[speaker]:
             add_input(f"{speaker}_ring", assets[f"{speaker}_ring"])
 
+    safe_video = "crop=iw:trunc(ih*0.9/2)*2:0:0,pad=iw:ih*10/9:0:0:color=0x090d16"
     subtitle = escape_filter_path(subtitle_path)
-    filters = [f"[0:v]ass='{subtitle}'[v_sub]"]
+    filters = [f"[0:v]{safe_video},ass='{subtitle}'[v_sub]"]
+    avatar_size = int(avatar_size or max(48, round(int(video_height) * 0.09)))
+    avatar_size = max(2, avatar_size - avatar_size % 2)
+    cat_position = cat_position or (round(int(video_width) * 0.025), round(int(video_height) * 0.905))
+    dog_position = dog_position or (int(video_width) - avatar_size - round(int(video_width) * 0.025), round(int(video_height) * 0.905))
     active = [speaker for speaker in ("cat", "dog") if talk_videos[speaker]]
     if len(active) == 2:
         filters.append(f"[{indexes['circle_mask']}:v]format=gray,split=2[cat_mask][dog_mask]")
@@ -98,7 +105,7 @@ def mux_speaker_avatars(
     cat_x, cat_y = cat_position
     dog_x, dog_y = dog_position
     filters.extend([
-        f"[v_sub][{indexes['cat_idle']}:v]overlay=x={cat_x}:y={float(cat_y) + 13.5:g}:"
+        f"[v_sub][{indexes['cat_idle']}:v]overlay=x={cat_x}:y={float(cat_y):g}:"
         f"enable='{speech_window}*not({cat_speaking})'[v_cat_idle]",
         f"[v_cat_idle]{cat_talk}overlay=x={cat_x}:y='{float(cat_y):g}+6*sin(t*14)':"
         f"eval=frame:enable='{cat_speaking}'[v_cat_talk]",
@@ -182,9 +189,10 @@ def mux_vertical_speaker_avatars(
     video_crf,
     video_width,
     video_height,
-    avatar_size=220,
-    side_margin=24,
-    bottom_margin=34,
+    avatar_size=None,
+    side_margin=None,
+    bottom_margin=None,
+    subtitle_path=None,
     audio_bitrate="192k",
     movflags="+faststart",
     capture_output=True,
@@ -209,6 +217,10 @@ def mux_vertical_speaker_avatars(
     ])
     cat_speaking = _interval_expression(speaker_intervals.get("F"))
     dog_speaking = _interval_expression(speaker_intervals.get("M"))
+    avatar_size = int(avatar_size or max(96, round(int(video_height) * 0.09)))
+    avatar_size = max(2, avatar_size - avatar_size % 2)
+    side_margin = int(side_margin if side_margin is not None else round(int(video_width) * 0.025))
+    bottom_margin = int(bottom_margin if bottom_margin is not None else round(int(video_height) * 0.005))
     y = int(video_height) - int(avatar_size) - int(bottom_margin)
     cat_x = int(side_margin)
     dog_x = int(video_width) - int(avatar_size) - int(side_margin)
@@ -225,12 +237,17 @@ def mux_vertical_speaker_avatars(
     if reaction_indexes:
         mask_index = 5 + len(reaction_indexes)
         command.extend(["-loop", "1", "-framerate", str(video_fps), "-i", assets["circle_mask"]])
+    safe_video = "crop=iw:trunc(ih*0.9/2)*2:0:0,pad=iw:ih*10/9:0:0:color=0x090d16"
+    base_filter = f"[0:v]{safe_video}"
+    if subtitle_path:
+        base_filter += f",ass='{escape_filter_path(subtitle_path)}'"
     filters = [
+        f"{base_filter}[v_base]",
         f"[1:v]scale={avatar_size}:{avatar_size},format=rgba[cat_idle]",
         f"[2:v]scale={avatar_size}:{avatar_size},format=rgba[cat_talk]",
         f"[3:v]scale={avatar_size}:{avatar_size},format=rgba[dog_idle]",
         f"[4:v]scale={avatar_size}:{avatar_size},format=rgba[dog_talk]",
-        f"[0:v][cat_idle]overlay=x={cat_x}:y={y}:enable='between(t,0,{float(speech_end):.6f})'[v1]",
+        f"[v_base][cat_idle]overlay=x={cat_x}:y={y}:enable='between(t,0,{float(speech_end):.6f})'[v1]",
         f"[v1][cat_talk]overlay=x={cat_x}:y={y}:enable='{cat_speaking}'[v2]",
     ]
     stage = "v2"
