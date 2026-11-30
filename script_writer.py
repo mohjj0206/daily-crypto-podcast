@@ -581,6 +581,7 @@ def generate_script(mdata, dca_data, config):
         "core_conflict": editorial_brief.get("core_conflict") or "",
         "slide_titles": slide_titles,
         "visual_slides": visual_plan,
+        "storyboard": storyboard,
         "slide_count": len(visual_plan),
         "format_id": show_format.get("id") or "",
         "format_title": show_format.get("title") or "",
