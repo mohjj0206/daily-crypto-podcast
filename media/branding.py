@@ -4,6 +4,82 @@ import os
 import subprocess
 
 
+
+def create_intro_frame(
+    width,
+    height,
+    get_system_font_path,
+    *,
+    title,
+    subtitle,
+    title_font_size=60,
+    subtitle_font_size=42,
+    title_y=837,
+    subtitle_y=918,
+    background="#090d16",
+    border="#fbbf24",
+    accent="#38bdf8",
+    border_inset=30,
+    border_width=6,
+    inner_frame=None,
+    accent_lines=(),
+    reference_width=1920,
+    reference_height=1080,
+    output_path="intro_frame.png",
+):
+    """共用品牌片頭卡片繪製器；各節目只提供文案、色彩與版型設定。"""
+    from PIL import Image, ImageDraw, ImageFont
+
+    width, height = int(width), int(height)
+    scale = min(width / float(reference_width), height / float(reference_height))
+    image = Image.new("RGB", (width, height), background)
+    draw = ImageDraw.Draw(image)
+    inset = max(1, int(border_inset * scale))
+    draw.rectangle(
+        (inset, inset, width - inset, height - inset),
+        outline=border,
+        width=max(1, int(border_width * scale)),
+    )
+
+    if inner_frame:
+        rectangle = tuple(int(value * scale) for value in inner_frame["rectangle"])
+        draw.rectangle(
+            rectangle,
+            outline=inner_frame.get("color", accent),
+            width=max(1, int(inner_frame.get("width", 3) * scale)),
+        )
+    for line in accent_lines:
+        coords = tuple(int(value * scale) for value in line["coordinates"])
+        draw.line(
+            coords,
+            fill=line.get("color", accent),
+            width=max(1, int(line.get("width", 3) * scale)),
+        )
+
+    title_font = ImageFont.truetype(
+        get_system_font_path(), max(1, int(title_font_size * scale))
+    )
+    subtitle_font = ImageFont.truetype(
+        get_system_font_path(), max(1, int(subtitle_font_size * scale))
+    )
+    draw.text(
+        (width // 2, int(title_y * scale)),
+        str(title),
+        fill="#f8fafc",
+        font=title_font,
+        anchor="mm",
+    )
+    draw.text(
+        (width // 2, int(subtitle_y * scale)),
+        str(subtitle),
+        fill=border,
+        font=subtitle_font,
+        anchor="mm",
+    )
+    image.save(output_path)
+    return output_path
+
+
 def create_outro_frame(
     main_video_width,
     main_video_height,
