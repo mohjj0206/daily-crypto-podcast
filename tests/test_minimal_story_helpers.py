@@ -20,7 +20,7 @@ class MiniStoryChatGPTSourceTests(unittest.TestCase):
                 handle.write(content)
             with patch.object(build_minimal_story, "BASE_DIR", directory):
                 material, used_path = build_minimal_story.read_chatgpt_material()
-        self.assertEqual(material, content)
+        self.assertEqual(material, content.strip())
         self.assertEqual(used_path, path)
 
     def test_chatgpt_source_is_mandatory_and_never_falls_back(self):
