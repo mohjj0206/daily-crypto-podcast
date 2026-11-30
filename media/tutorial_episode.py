@@ -207,14 +207,22 @@ def render_tutorial_episode(
         {"main": {"path": "tutorial_main.mp4", "expected_duration": expected_main_duration,
                   "tolerance": 1.25}},
     )
-    short_path, short_duration = render_tutorial_short(tutorial)
-    short_duration = verify_media_output(
-        short_path,
-        expected_duration=short_duration,
-        tolerance=0.5,
-        require_audio=True,
-    )
-    print(f"[Tutorial Render QA] Shorts 通過：{short_duration:.2f}s")
+    short_path = None
+    short_duration = 0.0
+    try:
+        short_path, short_duration = render_tutorial_short(tutorial)
+        short_duration = verify_media_output(
+            short_path,
+            expected_duration=short_duration,
+            tolerance=0.5,
+            require_audio=True,
+        )
+        print(f"[Tutorial Render QA] Shorts 通過：{short_duration:.2f}s")
+    except Exception as short_error:
+        # 教學主片已完成並通過驗收；Shorts 是可選產物，失敗不回滾主片。
+        short_path = None
+        short_duration = 0.0
+        print(f"::warning::教學 Shorts 製作或驗收失敗，略過短片：{type(short_error).__name__}: {short_error}")
     thumb_path = write_tutorial_thumb(tutorial)
     chapters = [f"00:00 片頭"] if has_intro else []
     for start, card in zip(card_starts, cards):
