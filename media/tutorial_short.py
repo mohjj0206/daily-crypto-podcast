@@ -203,7 +203,7 @@ body::before {{ content:""; position:absolute; inset:-8% 0 10%;
   linear-gradient(rgba(56,189,248,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.08) 1px,transparent 1px);
   background-size:auto,48px 48px,48px 48px; animation:flow 14s linear infinite; }}
 @keyframes flow {{ to {{ transform:translate3d(48px,24px,0); }} }}
-.tutorial-broll {{ position:absolute; inset:0 auto auto 0; width:100%; height:90%;
+.tutorial-broll {{ position:absolute; inset:0 auto auto 0; width:100%; height:80%;
   object-fit:cover; z-index:0; opacity:.76; }}
 body::after {{ content:""; position:absolute; inset:0 0 10%; z-index:1; background:rgba(3,8,18,.14); }}
 .badge {{ position:absolute; top:70px; left:50px; right:50px; z-index:2; color:#f59e0b; font-size:40px; font-weight:800; }}
@@ -218,7 +218,7 @@ article {{ position:absolute; inset:0; display:grid; place-items:center; padding
   4%,94% {{ opacity:1; transform:scale(1); }}
   100% {{ opacity:0; transform:scale(.98); }}
 }}
-.host {{ position:absolute; bottom:16px; z-index:3; width:160px; height:160px; border-radius:50%; object-fit:cover; background:#111827; }}
+.host {{ position:absolute; bottom:48px; z-index:3; width:240px; height:240px; border-radius:50%; object-fit:cover; background:#111827; }}
 .host.cat {{ left:36px; }}
 .host.dog {{ right:36px; }}
 .host.talk {{ opacity:0; animation:speak linear 1; }}
