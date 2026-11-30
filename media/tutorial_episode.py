@@ -2,7 +2,7 @@
 
 
 from media.timeline import NarrationTimeline
-from media.broll_policy import fetch_broll_reel, write_broll_report
+from media.broll_policy import attach_output_validation, fetch_broll_reel, write_broll_report
 from media.ffmpeg_utils import verify_media_output
 
 
@@ -166,6 +166,11 @@ def render_tutorial_episode(
             "verified_output_duration": round(main_duration, 3),
             "timeline_source": "NarrationTimeline card groups + intro/outro durations",
         },
+    )
+    attach_output_validation(
+        "tutorial_broll_manifest.json",
+        {"main": {"path": "tutorial_main.mp4", "expected_duration": expected_main_duration,
+                  "tolerance": 1.25}},
     )
     short_path, short_duration = render_tutorial_short(tutorial)
     short_duration = verify_media_output(
