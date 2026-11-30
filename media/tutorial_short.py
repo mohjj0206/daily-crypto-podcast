@@ -131,8 +131,7 @@ def render_tutorial_short(tutorial, *, dependencies):
     try:
         # 使用已由 ffprobe 確認的實際語音長度；card_clock 未定義會讓 B-Roll
         # 每次都落入例外備援，導致 Shorts 永遠拿不到背景影片。
-        short_broll_path = fetch_broll_reel(
-            broll_engine,
+        short_broll_path = fetch_broll_reel(broll_engine,
             short_broll_query,
             duration,
             orientation=broll_engine.VERTICAL,
