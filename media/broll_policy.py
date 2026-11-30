@@ -111,6 +111,56 @@ def normalize_visual_timeline(timeline):
     return normalized
 
 
+
+def analyze_visual_timeline(
+    visual_timeline,
+    *,
+    max_segment_seconds=None,
+    gap_tolerance_seconds=0.25,
+):
+    """以非阻斷方式檢查視覺時間軸缺漏、間隙、重疊與過長片段。"""
+    warnings = []
+    previous_end = None
+    try:
+        tolerance = max(0.0, float(gap_tolerance_seconds))
+    except (TypeError, ValueError):
+        tolerance = 0.25
+    try:
+        max_duration = float(max_segment_seconds) if max_segment_seconds is not None else None
+    except (TypeError, ValueError):
+        max_duration = None
+
+    for index, item in enumerate(visual_timeline or [], 1):
+        start = float(item.get("start_seconds") or 0.0)
+        end = float(item.get("end_seconds") or 0.0)
+        duration = float(item.get("duration_seconds") or 0.0)
+        segment = item.get("segment", index)
+        if duration <= 0:
+            warnings.append({"code": "non_positive_duration", "segment": segment,
+                             "message": "片段長度為零或無效"})
+        if end < start:
+            warnings.append({"code": "end_before_start", "segment": segment,
+                             "message": "片段結束時間早於開始時間"})
+        if previous_end is not None:
+            delta = start - previous_end
+            if delta > tolerance:
+                warnings.append({"code": "timeline_gap", "segment": segment,
+                                 "seconds": round(delta, 3),
+                                 "message": "與前一片段之間存在時間缺口"})
+            elif delta < -tolerance:
+                warnings.append({"code": "timeline_overlap", "segment": segment,
+                                 "seconds": round(abs(delta), 3),
+                                 "message": "與前一片段的時間範圍重疊"})
+        if max_duration is not None and max_duration > 0 and duration > max_duration:
+            warnings.append({"code": "long_visual_segment", "segment": segment,
+                             "seconds": round(duration, 3),
+                             "threshold_seconds": round(max_duration, 3),
+                             "message": "片段超過目前節目設定的停留時間門檻"})
+        previous_end = max(previous_end or 0.0, end)
+    return {"warning_count": len(warnings), "warnings": warnings,
+            "status": "warning" if warnings else "ok"}
+
+
 def build_visual_timeline_summary(visual_timeline):
     """以共同時間軸欄位計算跨節目一致的視覺節奏指標。"""
     total_seconds = sum(item["duration_seconds"] for item in visual_timeline)
@@ -130,6 +180,7 @@ def build_visual_timeline_summary(visual_timeline):
         "timeline_complete": bool(visual_timeline) and all(
             item["duration_seconds"] > 0 for item in visual_timeline
         ),
+        "quality": analyze_visual_timeline(visual_timeline),
     }
 
 
