@@ -552,6 +552,29 @@ class TimelineModuleTests(unittest.TestCase):
             timeline.append_group([])
         self.assertEqual(timeline.cursor, 0.0)
 
+    def test_narration_timeline_advance_supports_non_speaker_audio_segments(self):
+        timeline = NarrationTimeline(start_time=2.0)
+        self.assertEqual(timeline.advance(1.5), (2.0, 3.5))
+        self.assertEqual(timeline.append("女", 0.5), (3.5, 4.0))
+        self.assertEqual(timeline.cursor, 4.0)
+        self.assertEqual(timeline.elapsed, 2.0)
+        self.assertEqual(timeline.speaker_intervals["F"], [(3.5, 4.0)])
+
+    def test_daily_shorts_speaker_timeline_uses_shared_narration_clock(self):
+        segments = [
+            (0, "f.mp3", "貓說話", 1.25),
+            (1, "m.mp3", "狗說話", 2.0),
+        ]
+        dialogues = [("女", "貓說話"), ("男", "狗說話")]
+        result = _build_short_speaker_timeline(segments, dialogues)
+        self.assertEqual(
+            result,
+            [
+                {"start": 0.0, "end": 1.25, "speaker": "cat", "label": "以太喵"},
+                {"start": 1.25, "end": 3.25, "speaker": "dog", "label": "比特汪"},
+            ],
+        )
+
     def test_narration_timeline_rejects_non_positive_tts_duration(self):
         timeline = NarrationTimeline()
         with self.assertRaisesRegex(ValueError, "must be positive"):
