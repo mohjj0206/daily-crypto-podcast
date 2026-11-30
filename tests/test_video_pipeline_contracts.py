@@ -27,6 +27,25 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             self.assertIn("fetch_broll_reel(broll_engine,", source, path)
             self.assertNotIn("broll_engine.fetch_pixabay_broll_reel(", source, path)
 
+    def test_all_video_formats_use_shared_single_line_subtitle_timing(self):
+        paths = (
+            "media/main_renderer.py",
+            "media/short_renderer.py",
+            "media/broadcast_subtitles.py",
+            "media/tutorial_short.py",
+            "media/story_subtitles.py",
+            "build_special_topic.py",
+        )
+        for path in paths:
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn("allocate_single_line_caption_events", source, path)
+        story = Path("media/story_subtitles.py").read_text(encoding="utf-8")
+        self.assertIn("WrapStyle: 2", story)
+        self.assertIn(r"\\q2", story)
+        self.assertNotIn(r"\\N", story)
+        minimal = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        self.assertNotIn("max_lines=2", minimal)
+
     def test_all_main_and_short_programs_use_shared_narration_clock(self):
         for path in (
             "media/main_renderer.py",
