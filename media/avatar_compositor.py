@@ -137,9 +137,10 @@ def mux_speaker_avatars(
         filters.append(
             f"[{indexes['cat_reaction']}:v]fps={video_fps},"
             f"scale={avatar_size}:{avatar_size}:force_original_aspect_ratio=increase,"
-            f"crop={avatar_size}:{avatar_size},setsar=1,format=rgba"
-            f"[cat_reaction_square];[cat_reaction_square][{indexes['circle_mask']}:v]"
-            f"scale={avatar_size}:{avatar_size},format=gray,alphamerge[cat_reaction_circle];"
+            f"crop={avatar_size}:{avatar_size},setsar=1,format=rgba[cat_reaction_square];"
+            f"[{indexes['circle_mask']}:v]scale={avatar_size}:{avatar_size},"
+            f"format=gray[cat_reaction_mask];"
+            f"[cat_reaction_square][cat_reaction_mask]alphamerge[cat_reaction_circle];"
             f"[{stage}][cat_reaction_circle]overlay=x={cat_x}:"
             f"y='{float(cat_y):g}+6*sin(t*14)':eval=frame:"
             f"enable='{cat_reacting}'[v_cat_reacting]"
@@ -153,9 +154,9 @@ def mux_speaker_avatars(
         )
         stage = "v_cat_speaking"
     filters.extend([
-        f"[{stage}][{indexes['dog_idle']}:v]overlay=x={dog_x}:y={float(dog_y) + 13.5:g}:"
-        f"[v_dog_idle][dog_idle_scaled]overlay=x={dog_x}:y={float(dog_y):g}:"
-        f"[v_dog_idle][dog_idle_scaled]overlay=x={dog_x}:y={float(dog_y):g}:"
+        f"[{stage}][dog_idle_scaled]overlay=x={dog_x}:y={float(dog_y):g}:"
+        f"enable='{speech_window}*not({dog_speaking})'[v_dog_idle]",
+        f"[v_dog_idle]{dog_talk}overlay=x={dog_x}:y='{float(dog_y):g}+6*sin(t*16)':"
         f"eval=frame:enable='{dog_speaking}'[v_dog_talk]",
     ])
     stage = "v_dog_talk"
@@ -163,9 +164,10 @@ def mux_speaker_avatars(
         filters.append(
             f"[{indexes['dog_reaction']}:v]fps={video_fps},"
             f"scale={avatar_size}:{avatar_size}:force_original_aspect_ratio=increase,"
-            f"crop={avatar_size}:{avatar_size},setsar=1,format=rgba"
-            f"[dog_reaction_square];[dog_reaction_square][{indexes['circle_mask']}:v]"
-            f"scale={avatar_size}:{avatar_size},format=gray,alphamerge[dog_reaction_circle];"
+            f"crop={avatar_size}:{avatar_size},setsar=1,format=rgba[dog_reaction_square];"
+            f"[{indexes['circle_mask']}:v]scale={avatar_size}:{avatar_size},"
+            f"format=gray[dog_reaction_mask];"
+            f"[dog_reaction_square][dog_reaction_mask]alphamerge[dog_reaction_circle];"
             f"[{stage}][dog_reaction_circle]overlay=x={dog_x}:"
             f"y='{float(dog_y):g}+6*sin(t*16)':eval=frame:"
             f"enable='{dog_reacting}'[v_dog_reacting]"
