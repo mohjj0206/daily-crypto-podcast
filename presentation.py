@@ -68,10 +68,10 @@ def dark_css(has_broll=False):
 _WRONG_DOG_NAME = re.compile(r"位元[汪犬]")
 
 _EMOTION = {
-    "excited": {"rate": "108%", "pitch": "+1.5st", "break": "140ms"},
-    "serious": {"rate": "98%", "pitch": "-1.5st", "break": "220ms"},
-    "analytical": {"rate": "105%", "pitch": "+0st", "break": "110ms"},
-    "debate": {"rate": "108%", "pitch": "+0.5st", "break": "70ms"},
+    "excited": {"rate": "110%", "pitch": "+2.2st", "break": "120ms"},
+    "serious": {"rate": "96%", "pitch": "-2.0st", "break": "240ms"},
+    "analytical": {"rate": "103%", "pitch": "+0st", "break": "130ms"},
+    "debate": {"rate": "108%", "pitch": "+1.0st", "break": "80ms"},
 }
 _EMOTION_TAG = re.compile(r"\[(excited|serious|analytical|debate)\]")
 _NUMBER = re.compile(r"\$?\d{1,3}(?:,\d{3})+(?:\.\d+)?%?|\$?\d+(?:\.\d+)?%?")
@@ -791,14 +791,19 @@ def display_text(text):
 
 
 def infer_emotion(raw):
-    """沒有手寫標籤時，依漲跌用詞決定語氣。"""
+    """依語意判斷嚴肅、驚喜、質疑或分析語氣。"""
     found = _EMOTION_TAG.findall(raw)
     if found:
         return found[0]
-    if re.search(r"下跌|暴跌|回撤|跌破|下殺|風險|謹慎|浮虧|恐慌|走弱", raw):
+    if re.search(r"下跌|暴跌|回撤|跌破|下殺|風險|謹慎|浮虧|恐慌|走弱|"
+                 r"警訊|警告|不代表|未必|尚未|代價|損失|漏洞|攻擊", raw):
         return "serious"
-    if re.search(r"上漲|大漲|上攻|突破|站上|強勢|反彈|走強", raw):
+    if re.search(r"上漲|大漲|上攻|突破|站上|強勢|反彈|走強|"
+                 r"驚人|意外|超出預期|創紀錄|新高|暴增|飆升", raw):
         return "excited"
+    if re.search(r"難道|真的嗎|問題是|可是|但是|反過來|為什麼|憑什麼|"
+                 r"質疑|矛盾|反例|究竟|嗎[？?]?$|呢[？?]?$", raw):
+        return "debate"
     return "analytical"
 
 
@@ -834,24 +839,42 @@ def pronounce_for_tts(text):
 
 
 def build_ssml_inner(text):
-    """把情緒標籤轉成 prosody，關鍵數字整段連讀並加重。"""
+    """逐段落、逐語意句調整語速、音高與停頓，避免整句只有一種平板音調。"""
     raw = str(text or "")
-    emotion = infer_emotion(raw)
-    spoken = sanitize_text(raw)
-    spoken = _NUMBER.sub(lambda match: match.group(0).replace(",", "").replace("$", ""), spoken)
-    spoken = html.escape(spoken, quote=False)
-    spoken = re.sub(
-        r"(\d{3,}(?:\.\d+)?|\d+\.\d+)",
-        r'<break time="160ms"/><emphasis level="moderate"><say-as interpret-as="cardinal">\1</say-as></emphasis>',
-        spoken,
-    )
-    spoken = re.sub(r"([，、])", r'\1<break time="90ms"/>', spoken)
-    spoken = re.sub(r"([。！？!?])", r'\1<break time="200ms"/>', spoken)
-    style = _EMOTION[emotion]
-    return (
-        f'<prosody rate="{style["rate"]}" pitch="{style["pitch"]}">'
-        f'<break time="{style["break"]}"/>{spoken}</prosody>'
-    )
+    paragraphs = raw.splitlines() or [raw]
+    rendered = []
+    for paragraph in paragraphs:
+        paragraph = paragraph.strip()
+        if not paragraph:
+            continue
+        marker = _EMOTION_TAG.match(paragraph)
+        explicit_emotion = marker.group(1) if marker else None
+        if marker:
+            paragraph = paragraph[marker.end():].strip()
+        clauses = [part for part in re.split(r"(?<=[。！？!?；;])", paragraph) if part.strip()]
+        if not clauses and paragraph:
+            clauses = [paragraph]
+        for clause in clauses:
+            emotion = explicit_emotion or infer_emotion(clause)
+            spoken = sanitize_text(clause)
+            if not spoken:
+                continue
+            spoken = _NUMBER.sub(lambda match: match.group(0).replace(",", "").replace("$", ""), spoken)
+            spoken = html.escape(spoken, quote=False)
+            spoken = re.sub(
+                r"(\d{3,}(?:\.\d+)?|\d+\.\d+)",
+                r'<break time="160ms"/><emphasis level="moderate"><say-as interpret-as="cardinal">\1</say-as></emphasis>',
+                spoken,
+            )
+            spoken = re.sub(r"(關鍵在於|真正重要的是|不能忽略|核心問題)", r'<emphasis level="strong">\1</emphasis>', spoken)
+            spoken = re.sub(r"([，、])", r'\1<break time="90ms"/>', spoken)
+            spoken = re.sub(r"([。！？!?])", r'\1<break time="200ms"/>', spoken)
+            style = _EMOTION[emotion]
+            rendered.append(
+                f'<prosody rate="{style["rate"]}" pitch="{style["pitch"]}">'
+                f'<break time="{style["break"]}"/>{spoken}</prosody>'
+            )
+    return "".join(rendered)
 
 
 def split_keeping_numbers(segment, limit=20):

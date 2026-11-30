@@ -81,7 +81,7 @@ def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_te
         payload_tts = json.dumps({
             "input": {"ssml": _ssml_document(spoken_text, build_ssml_inner)},
             "voice": {"languageCode": "cmn-TW", "name": voice_name},
-            "audioConfig": {"audioEncoding": "MP3", "pitch": pitch, "speakingRate": 1.25},
+            "audioConfig": {"audioEncoding": "MP3", "pitch": pitch, "speakingRate": 1.0},
         }).encode("utf-8")
         req = urllib.request.Request(
             tts_url,

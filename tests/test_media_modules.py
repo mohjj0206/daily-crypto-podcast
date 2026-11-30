@@ -21,6 +21,7 @@ from media.subtitles import (
     split_short_subtitle_text,
 )
 from media.tts import _ssml_document, _split_tts_text
+from presentation import build_ssml_inner
 from media.thumbnails import _daily_thumb_hook, _fit_cjk_hook
 from media.tutorial_cards import tutorial_card_html
 from media.visual_composition import build_visual_panel_markup
@@ -655,6 +656,18 @@ class TTSModuleTests(unittest.TestCase):
         chunks = _split_tts_text("比特幣" * 3000, lambda value: value)
         self.assertGreater(len(chunks), 1)
         self.assertTrue(all(len(("<speak>" + chunk + "</speak>").encode("utf-8")) <= 4500 for chunk in chunks))
+
+    def test_ssml_changes_prosody_for_serious_and_excited_paragraphs(self):
+        ssml = build_ssml_inner("[serious]這項風險不能忽略。\n[excited]數據突破歷史新高！")
+        self.assertIn('rate="96%" pitch="-2.0st"', ssml)
+        self.assertIn('rate="110%" pitch="+2.2st"', ssml)
+        self.assertNotIn("[serious]", ssml)
+        self.assertNotIn("[excited]", ssml)
+
+    def test_ssml_detects_emotion_per_sentence_without_manual_tags(self):
+        ssml = build_ssml_inner("這項風險不能忽略。價格突破歷史新高！")
+        self.assertIn('rate="96%" pitch="-2.0st"', ssml)
+        self.assertIn('rate="110%" pitch="+2.2st"', ssml)
 
 
 class FinalizationModuleTests(unittest.TestCase):
