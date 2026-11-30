@@ -29,8 +29,7 @@ _ORIENTATION_WH = {
     VERTICAL: (1080, 1920),
 }
 
-# 內建高質感英文金融／科技關鍵字池（Pixabay 命中率最高）。
-# 當傳入關鍵字為空或含中文字元時，依集內輪替序位取詞保底，確保每頁都有底片。
+# 只使用由口播內容產生的具體英文關鍵字；缺少有效關鍵字時不搜尋無關通用素材。
 # 每個 API 請求的逾時秒數與重試次數。
 _REQUEST_TIMEOUT = 12
 _MAX_RETRIES = 2
@@ -466,8 +465,8 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
     """取得一支 1080p 實景動態影片的本地快取路徑。
 
     參數：
-        keywords: 英文關鍵字，可為字串（以逗號分隔）或字串清單。若為空或含中文，
-                  自動改採內建英文高質感關鍵字池輪替保底。
+        keywords: 英文關鍵字，可為字串（以逗號分隔）或字串清單。空白或含中文的項目會被排除；
+                  若沒有剩餘的有效主題詞，直接回傳 None，不使用無關通用素材。
         orientation: "horizontal"（16:9）或 "vertical"（9:16）。
         cache_dir: 快取資料夾。
 
@@ -718,6 +717,10 @@ def fetch_pixabay_broll_reel(
 
     candidate_hits = []
     query_by_id = {}
+    # CLIP 會淘汰只符合 metadata、但實際畫面不相關的候選。
+    # 因此先收集最多 3 倍候選，讓視覺淘汰後仍有補位機會。
+    remaining_needed = max(0, required - len(selected))
+    candidate_target = min(36, remaining_needed * 3)
     if len(selected) < required and not _api_key():
         _episode_stats[orient]["missing_key"] += required - len(selected)
         for query in queries:
@@ -741,7 +744,7 @@ def fetch_pixabay_broll_reel(
                     continue
                 candidate_hits.append(hit)
                 query_by_id[video_id] = query
-            if len(candidate_hits) >= required - len(selected):
+            if len(candidate_hits) >= candidate_target:
                 break
 
     cache_path = _cache_dir(cache_dir)
