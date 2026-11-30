@@ -1016,12 +1016,13 @@ def create_slides(coin_code, market, trigger, articles, dialogues):
         )
         draw.rectangle((60, 115, 1220, 610), fill=(17, 17, 38, 138), outline=(214, 182, 107, 235), width=4)
 
+        text_width = 1080 if chart_path else 650
         title_font = load_font(initial_title_size, True)
-        title_lines = wrap_by_width(draw, title, title_font, 1080)
+        title_lines = wrap_by_width(draw, title, title_font, text_width)
         title_y = 135
         while title_y + len(title_lines) * 44 + 10 > (280 if chart_path else 590) - 35 and title_font.size > 22:
             title_font = load_font(title_font.size - 2, True)
-            title_lines = wrap_by_width(draw, title, title_font, 1080)
+            title_lines = wrap_by_width(draw, title, title_font, text_width)
         if title_y + len(title_lines) * 44 + 10 > (280 if chart_path else 590) - 35:
             raise ValueError(f"第 {index} 張圖卡標題超出可用高度。")
         for line in title_lines:
@@ -1030,7 +1031,7 @@ def create_slides(coin_code, market, trigger, articles, dialogues):
 
         body_y = title_y + 10
         body_font = load_font(initial_body_size)
-        body_lines = wrap_by_width(draw, body, body_font, 1080)
+        body_lines = wrap_by_width(draw, body, body_font, text_width)
         line_height = min(40, body_font.size + 12)
         body_limit = 280 if chart_path else 590
         while body_y + len(body_lines) * line_height > body_limit and body_font.size > 16:
@@ -1326,9 +1327,12 @@ def run_coin_special():
                 "body": slide_body,
                 "layout": "chart_spotlight" if _chart_path else "impact_quote",
             }) or f"{metadata['english']} cryptocurrency finance blockchain"
+            visual_type = "chart" if _chart_path else "illustration"
+            composition = "none" if _chart_path else "side_panel"
             scene = normalize_scene(
                 {
-                    "visual_type": "chart" if _chart_path else "broll",
+                    "visual_type": visual_type,
+                    "composition": composition,
                     "visual_query": query,
                     "visual_prompt": f"{slide_title}: {slide_body[:240]}",
                     "motion": "slow_zoom_in",
@@ -1343,6 +1347,7 @@ def run_coin_special():
                         broll_engine, query, duration,
                         orientation=broll_engine.HORIZONTAL,
                         clip_seconds=4.0, max_clips=6,
+                        image_types=("illustration",) if scene["composition"] == "side_panel" else None,
                         motion=scene["motion"],
                     )
             except Exception as error:
@@ -1350,6 +1355,10 @@ def run_coin_special():
             if not broll_path:
                 print(f"[Pixabay] 第 {index} 張專題未取得新素材，改用動態底圖，不重複舊影片。")
 
+            panel_input = []
+            panel_filter = ""
+            card_input_index = 1
+            background_label = "bg"
             if broll_path:
                 background_input = ["-i", broll_path]
                 background_filter = (
@@ -1357,6 +1366,17 @@ def run_coin_special():
                     f"crop=1280:720,fps=24,trim=duration={duration:.4f},"
                     "setpts=PTS-STARTPTS[bg];"
                 )
+                if scene["composition"] == "side_panel" and not _chart_path:
+                    panel_input = ["-i", broll_path]
+                    card_input_index = 2
+                    panel_filter = (
+                        f"[1:v]scale=380:340:force_original_aspect_ratio=increase,"
+                        "crop=380:340,setsar=1,fps=24,"
+                        f"trim=duration={duration:.4f},setpts=PTS-STARTPTS,"
+                        "drawbox=x=0:y=0:w=iw:h=ih:color=0xd6b66b@0.95:t=4[visual];"
+                        "[bg][visual]overlay=850:220:shortest=1:format=auto[bgvisual];"
+                    )
+                    background_label = "bgvisual"
                 broll_manifest.append({
                     "segment": f"slide_{index}",
                     "slide": index,
@@ -1401,14 +1421,15 @@ def run_coin_special():
 
             fade_out_start = max(0.0, spoken_duration - 0.35)
             overlay_filter = (
-                f"[1:v]format=rgba,fade=t=in:st=0:d=0.28:alpha=1,"
+                f"[{card_input_index}:v]format=rgba,fade=t=in:st=0:d=0.28:alpha=1,"
                 f"fade=t=out:st={fade_out_start:.4f}:d=0.35:alpha=1[card];"
-                "[bg][card]overlay=0:0:shortest=1:format=auto[v]"
+                f"[{background_label}][card]overlay=0:0:shortest=1:format=auto[v]"
             )
             command = [
                 "ffmpeg", "-y", *background_input,
+                *panel_input,
                 "-loop", "1", "-framerate", "24", "-i", f"topic_slide{index}.png",
-                "-filter_complex", background_filter + overlay_filter,
+                "-filter_complex", background_filter + panel_filter + overlay_filter,
                 "-map", "[v]", "-an", "-t", f"{duration:.4f}",
                 "-r", "24", "-c:v", "libx264", "-preset", "ultrafast",
                 "-crf", "26", "-pix_fmt", "yuv420p", f"topic_p{index}.mp4",
