@@ -1095,6 +1095,7 @@ def render_short_story(story, main_result):
                 if clip_duration <= 0:
                     continue
                 # 每頁 Shorts 優先使用新直式實景素材；外部素材失敗時改用原生動態底圖。
+                short_broll_query = []
                 try:
                     short_broll_query = presentation.assign_broll_query({
                         "title": item["page"].get("big", story.get("topic_title", "")),
