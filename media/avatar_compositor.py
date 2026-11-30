@@ -3,7 +3,7 @@
 import os
 import subprocess
 
-from media.ffmpeg_utils import escape_filter_path
+from media.ffmpeg_utils import escape_filter_path, verify_media_output
 
 
 from media.timeline import speaker_interval_expression as _interval_expression
@@ -190,7 +190,11 @@ def mux_speaker_avatars(
         command.extend(["-threads", str(threads)])
     if movflags:
         command.extend(["-movflags", str(movflags)])
-    command.extend(["-shortest", output_path])
+    # Overlay inputs may be loop indefinitely; -shortest cannot reliably stop
+    # the filtered video while secondary inputs keep producing frames. Cap the
+    # final mux to the actual base-video duration to preserve the slide timeline.
+    base_duration = verify_media_output(video_path, require_audio=False)
+    command.extend(["-t", f"{base_duration:.6f}", "-shortest", output_path])
     result = subprocess.run(command, check=not capture_output, capture_output=capture_output, text=capture_output)
     if capture_output and result.returncode != 0:
         raise subprocess.CalledProcessError(
