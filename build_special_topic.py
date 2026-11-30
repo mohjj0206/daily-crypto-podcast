@@ -841,7 +841,7 @@ def write_audio_and_subtitles(results, intro_duration, dialogues):
         "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, "
         "Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
         "Style: Default,Noto Sans CJK TC,44,&H00FFFFFF,&H000000FF,&H00000000,&H99000000,"
-        "0,0,0,0,100,100,0,0,3,3,0,2,27,27,42,1\n\n"
+        "0,0,0,0,100,100,0,0,3,3,0,2,27,27,12,1\n\n"
         "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
     )
     converter = OpenCC("s2twp")
