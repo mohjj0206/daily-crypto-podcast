@@ -72,6 +72,16 @@ class StoryResearchTests(unittest.TestCase):
         covered, _ = _section_covered_by_content(title, slides)
         self.assertFalse(covered)
 
+    def test_chapter_coverage_can_span_multiple_related_slides(self):
+        title = "第一篇｜長期持有者成本結構"
+        slides = [
+            {"big": "長期持有者的成本", "lines": [], "dialogue": [{"text": "長期持有者的成本變化會影響願意出售的價格區間。" * 7}]},
+            {"big": "成本結構與市場供給", "lines": [], "dialogue": [{"text": "成本結構不是單一數字，而是不同買入批次形成的供給分布。" * 7}]},
+        ]
+        covered, matched = _section_covered_by_content(title, slides)
+        self.assertTrue(covered)
+        self.assertTrue(matched)
+
     def test_target_length_scales_with_source_size(self):
         self.assertEqual(_custom_target_range("x" * 7000), (7000, 9000))
         self.assertEqual(_custom_target_range("x" * 12000), (11000, 14000))
