@@ -86,9 +86,10 @@ FPS = media_engine.VIDEO_FPS
 TARGET_MIN_CHARS = 2600
 TARGET_MAX_CHARS = 3400
 
-# 根目錄自訂深度素材檔（CHATGPT.txt）。
-CHATGPT_FILENAMES = ("CHATGPT.txt", "CHATGPT.TXT")
-# 有效內文超過此字數才進入專屬主題製片模式。
+# Mini Story 唯一腳本來源：專案根目錄 CHATGPT.TXT。
+# 保留舊檔名大小寫相容，但正式檔名優先使用 CHATGPT.TXT。
+CHATGPT_FILENAMES = ("CHATGPT.TXT", "CHATGPT.txt")
+# 低於此字數視為腳本未完整，不得退回新聞或其他自動生成來源。
 CHATGPT_MIN_CHARS = 100
 # 男主播唯一名稱為「比特汪」。
 STORY_CATCHPHRASE_CANDIDATES = []
@@ -152,31 +153,29 @@ def _chatgpt_path():
 
 
 def read_chatgpt_material():
-    """讀取根目錄 CHATGPT.txt，過濾以 # 開頭的註解行與空白行後回傳純內文。
+    """讀取根目錄 CHATGPT.TXT，完整保留研究稿章節、空行與 Markdown 格式。
 
-    回傳 (material_text, used_path)：material_text 為 '' 代表無有效素材；
-    used_path 為實際讀到的檔案路徑（找不到時為 None）。
+    Mini Story 僅允許使用這份檔案作為原始腳本；缺檔、讀取失敗或內容過短
+    一律明確中止，不得靜默改用 RSS 新聞或其他生成腳本。
+    回傳 (material_text, used_path)。
     """
     path = _chatgpt_path()
-    if not os.path.exists(path):
-        return "", None
+    if not os.path.isfile(path):
+        raise FileNotFoundError(
+            f"Mini Story 必須使用專案根目錄 CHATGPT.TXT，但找不到檔案：{path}"
+        )
     try:
-        with open(path, encoding="utf-8") as handle:
+        with open(path, encoding="utf-8-sig") as handle:
             raw = handle.read()
-    except Exception as err:  # 讀檔失敗則靜默退回當日新聞流程
-        print(f"[Minimal] 讀取 CHATGPT.txt 失敗，改走當日新聞：{err}")
-        return "", None
-    kept = []
-    for line in raw.splitlines():
-        stripped = line.strip()
-        if not stripped:
-            continue
-        # 只移除程式提供的預設說明註解；Markdown 標題是研究稿結構，
-        # 絕不可因為以 # 開頭就刪掉，否則章節脈絡會在進入 AI 前消失。
-        if stripped.startswith("# 若要使用 ChatGPT 深度討論內容製片"):
-            continue
-        kept.append(stripped)
-    material = "\n".join(kept).strip()
+    except Exception as err:
+        raise RuntimeError(f"Mini Story 無法讀取 CHATGPT.TXT：{err}") from err
+
+    material = raw.strip()
+    if len(material) < CHATGPT_MIN_CHARS:
+        raise ValueError(
+            f"CHATGPT.TXT 內容不足（{len(material)} 字，至少需要 "
+            f"{CHATGPT_MIN_CHARS} 字）；為避免改用其他腳本，本次停止製片。"
+        )
     return material, path
 
 
@@ -1445,24 +1444,14 @@ def main():
     print(f"=== 極簡故事圖解線啟動 [{TODAY_STR}]（測試模式:{IS_TEST}）===")
     prices = fetch_opening_prices()
 
-    # 優先使用根目錄 CHATGPT.txt 自訂深度素材；無有效內容（<100 字）時退回當日新聞。
+    # Mini Story 唯一原稿入口：必須讀取 CHATGPT.TXT，絕不退回 RSS／新聞腳本。
     material, chatgpt_path = read_chatgpt_material()
-    used_chatgpt = len(material) >= CHATGPT_MIN_CHARS
-    if used_chatgpt:
-        print(
-            f"[Minimal] 偵測到 CHATGPT.txt 自訂深度素材（共 {len(material)} 字），"
-            "進入專屬主題製片模式！"
-        )
-        print("[Minimal 1/4] 以 CHATGPT.txt 自訂深度素材撰寫生活比喻長談...")
-        story = build_custom_story(material, prices)
-    else:
-        print("[Minimal 1/4] 抓取今日完整新聞正文...")
-        news_items = gather_news()
-        print(
-            f"[Minimal 2/4] 選定單一主題並撰寫生活比喻長談"
-            f"（{len(news_items)} 則素材）..."
-        )
-        story = build_story(news_items, prices)
+    print(
+        f"[Minimal] 已載入唯一腳本來源：{os.path.basename(chatgpt_path)}"
+        f"（{len(material)} 字）；保留原稿全文與章節格式。"
+    )
+    print("[Minimal 1/4] 依 CHATGPT.TXT 原稿整理雙人旁白與分鏡...")
+    story = build_custom_story(material, prices)
 
     write_story_editorial_audit(story)
     print("[Minimal 3/4] 合成完整資訊圖解主片與 Shorts...")

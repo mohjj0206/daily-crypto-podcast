@@ -11,6 +11,34 @@ from media.story_capture import render_slide_video
 import build_minimal_story
 
 
+class MiniStoryChatGPTSourceTests(unittest.TestCase):
+    def test_chatgpt_material_preserves_full_markdown_and_blank_lines(self):
+        content = "《Mini Story 原稿》\\n\\n# 第一章\\n\\n保留第一段。\\n\\n## 第二節\\n保留第二段。"
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "CHATGPT.TXT")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(content)
+            with patch.object(build_minimal_story, "BASE_DIR", directory):
+                material, used_path = build_minimal_story.read_chatgpt_material()
+        self.assertEqual(material, content)
+        self.assertEqual(used_path, path)
+
+    def test_chatgpt_source_is_mandatory_and_never_falls_back(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(build_minimal_story, "BASE_DIR", directory):
+                with self.assertRaisesRegex(FileNotFoundError, "必須使用"):
+                    build_minimal_story.read_chatgpt_material()
+
+    def test_chatgpt_source_too_short_stops_instead_of_using_news(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "CHATGPT.TXT")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write("太短的腳本")
+            with patch.object(build_minimal_story, "BASE_DIR", directory):
+                with self.assertRaisesRegex(ValueError, "內容不足"):
+                    build_minimal_story.read_chatgpt_material()
+
+
 class MiniStoryMarketDataTests(unittest.TestCase):
     @patch(
         "build_minimal_story.market_data.fetch_market_quote",
