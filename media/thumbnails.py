@@ -69,19 +69,33 @@ def _draw_impact_thumb(image, hook, badges, avatar_box, get_system_font_path):
     draw.rectangle((0, 0, width, height), fill="#070b14")
     draw.rectangle((0, 0, int(width * 0.035), height), fill="#f59e0b")
     font_path = get_system_font_path()
-    max_text_width = int(width * 0.62)
-    hook_font = ImageFont.truetype(font_path, 72)
-    for size in range(int(height * 0.22), 48, -4):
-        candidate = ImageFont.truetype(font_path, size)
-        if draw.textbbox((0, 0), hook, font=candidate)[2] <= max_text_width:
-            hook_font = candidate
-            break
     text_x = int(width * 0.07)
     text_y = int(height * 0.22)
-    draw.text((text_x + 8, text_y + 8), hook, font=hook_font, fill="#000000")
+    # Reserve a hard exclusion zone for the avatar. The previous fixed 62%-width
+    # title area extended underneath avatars starting at 66.7%, hiding the last glyph.
+    if avatar_box:
+        max_text_width = max(1, int(avatar_box[0]) - text_x - max(24, int(width * 0.018)))
+    else:
+        max_text_width = max(1, width - text_x - int(width * 0.06))
+    hook_font = ImageFont.truetype(font_path, 72)
+    for size in range(int(height * 0.22), 35, -2):
+        candidate = ImageFont.truetype(font_path, size)
+        stroke = max(4, candidate.size // 12)
+        bbox = draw.textbbox((0, 0), hook, font=candidate, stroke_width=stroke)
+        if bbox[2] - bbox[0] <= max_text_width:
+            hook_font = candidate
+            break
+    stroke_width = max(4, hook_font.size // 12)
+    # Final defensive fit includes the actual outline width, not only glyph width.
+    bbox = draw.textbbox((0, 0), hook, font=hook_font, stroke_width=stroke_width)
+    while bbox[2] - bbox[0] > max_text_width and hook_font.size > 34:
+        hook_font = ImageFont.truetype(font_path, hook_font.size - 2)
+        stroke_width = max(4, hook_font.size // 12)
+        bbox = draw.textbbox((0, 0), hook, font=hook_font, stroke_width=stroke_width)
+    draw.text((text_x + 8, text_y + 8), hook, font=hook_font, fill="#000000", stroke_width=stroke_width)
     draw.text(
         (text_x, text_y), hook, font=hook_font, fill="#fff7ed",
-        stroke_width=max(6, hook_font.size // 12), stroke_fill="#000000",
+        stroke_width=stroke_width, stroke_fill="#000000",
     )
     badge_font = ImageFont.truetype(font_path, max(28, int(height * 0.055)))
     badge_x = int(width * 0.68)

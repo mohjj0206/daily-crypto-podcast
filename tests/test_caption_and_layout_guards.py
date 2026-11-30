@@ -30,6 +30,19 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
         self.assertIn("Shorts subtitle timeline does not cover the full narration", source)
         self.assertIn("tolerance=0.35", source)
 
+    def test_thumbnail_text_width_reserves_avatar_exclusion_zone(self):
+        import inspect
+        from media import thumbnails
+        source = inspect.getsource(thumbnails._draw_impact_thumb)
+        self.assertIn("avatar_box[0] - text_x", source)
+        self.assertIn("stroke_width=stroke", source)
+
+    def test_broll_decode_failure_falls_back_without_aborting_slide(self):
+        source = inspect.getsource(slide_capture.capture_slide_video)
+        self.assertIn("改用簡報背景繼續渲染", source)
+        self.assertIn("video.remove()", source)
+        self.assertIn("stage.classList.remove('has-broll')", source)
+
     def test_slide_capture_records_geometry_and_fails_on_overflow(self):
         source = inspect.getsource(slide_capture.capture_slide_video)
         self.assertIn("daily_slide_layout_audit.jsonl", source)

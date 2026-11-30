@@ -39,24 +39,42 @@ def capture_slide_video(
             # 不只確認檔案存在：必須確認 Chromium 真正解碼並播放 Pixabay 影片，
             # 否則禁止把「已下載」誤當成「已顯示」。
             if slide_data.get("broll_path"):
-                page.wait_for_function(
-                    "() => { const v = document.querySelector('.broll-bg'); "
-                    "return !!v && v.readyState >= 2 && v.videoWidth > 0 && v.videoHeight > 0; }",
-                    timeout=20000,
-                )
-                page.evaluate(
-                    "() => { const v = document.querySelector('.broll-bg'); "
-                    "if (v) { v.muted = true; v.play(); } }"
-                )
-                page.wait_for_function(
-                    "() => { const v = document.querySelector('.broll-bg'); "
-                    "return !!v && v.currentTime > 0.15; }",
-                    timeout=10000,
-                )
-                print(
-                    f"[Pixabay B-Roll] 第 {idx} 頁已確認影片解碼播放："
-                    f"{os.path.basename(slide_data['broll_path'])}"
-                )
+                try:
+                    page.wait_for_function(
+                        "() => { const v = document.querySelector('.broll-bg'); "
+                        "return !!v && v.readyState >= 2 && v.videoWidth > 0 && v.videoHeight > 0; }",
+                        timeout=8000,
+                    )
+                    page.evaluate(
+                        "() => { const v = document.querySelector('.broll-bg'); "
+                        "if (v) { v.muted = true; v.play().catch(() => false); } }"
+                    )
+                    page.wait_for_function(
+                        "() => { const v = document.querySelector('.broll-bg'); "
+                        "return !!v && v.currentTime > 0.15; }",
+                        timeout=8000,
+                    )
+                    print(
+                        f"[Pixabay B-Roll] 第 {idx} 頁已確認影片解碼播放："
+                        f"{os.path.basename(slide_data['broll_path'])}"
+                    )
+                except Exception as broll_error:
+                    # A browser codec/autoplay failure is an optional visual-asset failure,
+                    # not a reason to discard the complete narrated episode.
+                    page.evaluate("""() => {
+                      const video = document.querySelector('.broll-bg');
+                      if (video) { video.pause(); video.remove(); }
+                      const veil = document.querySelector('.broll-veil');
+                      if (veil) veil.remove();
+                      document.querySelectorAll('.slide-stage.has-broll').forEach(stage => {
+                        stage.classList.remove('has-broll');
+                        stage.style.background = '#070b14';
+                      });
+                    }""")
+                    print(
+                        f"::warning::第 {idx} 頁 Pixabay 影片無法在 Chromium 解碼播放，"
+                        f"本頁改用簡報背景繼續渲染：{type(broll_error).__name__}: {broll_error}"
+                    )
             # Prepare only the first spoken point before measuring layout. Hidden future
             # points must not force the title/body to shrink or scale the whole frame.
             page.evaluate("() => window.prepareSlideLayout && window.prepareSlideLayout()")
