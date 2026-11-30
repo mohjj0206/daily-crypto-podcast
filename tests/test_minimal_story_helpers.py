@@ -133,7 +133,7 @@ class MiniStoryConfigurationTests(unittest.TestCase):
             "slides": [],
         })
         self.assertEqual(pages[0]["big"], title)
-        self.assertEqual("".join(pages[0]["lines"]), "第一個完整論點第二個完整論點以及第三個完整論點")
+        self.assertEqual("".join(pages[0]["lines"]), "第1個完整論點第2個完整論點以及第3個完整論點")
 
     def test_summary_line_split_does_not_cut_or_drop_phrases(self):
         summary = "Ironwood 新池強化供給，可能改變流動性結構；Orchid 安全模型仍需觀察。"
