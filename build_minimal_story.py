@@ -1142,7 +1142,7 @@ text-shadow:0 0 26px rgba(251,191,36,.75),0 0 54px rgba(251,191,36,.4);}}
 <div class="big">{big}</div><div class="lines">{line_markup}</div></div></div>
 <script>(function(){{
 const nodes=[].slice.call(document.querySelectorAll(".line"));const times={reveal_json};
-const start=performance.now();
+let start=null;
 const broll=document.querySelector(".broll");
 if(broll){{
 const hideBroll=()=>{{broll.style.opacity="0";window.setTimeout(()=>broll.pause(),700);}};
@@ -1157,24 +1157,19 @@ apply(a);if(a<nodes.length-1)requestAnimationFrame(tick);}}apply(-1);window.star
 
 def render_short_story(story, main_result):
     W, H = media_engine.SHORT_VIDEO_WIDTH, media_engine.SHORT_VIDEO_HEIGHT
-    short_pages = main_result["pages"][:2]
-    requested_short_total = min(60.0, sum(item["dur"] for item in short_pages))
-    subtitle_events = main_result.get("subtitle_events") or []
-    # Never trim a TTS segment in the middle of a spoken line. If the first two
-    # pages exceed the Shorts limit, end at the latest complete dialogue boundary.
-    if sum(item["dur"] for item in short_pages) > 60.0:
-        safe_end = latest_complete_subtitle_end(subtitle_events, max_duration=60.0)
-        if safe_end is None:
-            raise RuntimeError(
-                "[Minimal Shorts] 60 秒內沒有完整口播句可安全收尾，拒絕輸出遭截斷的短片。"
-            )
-        short_total = safe_end
-        print(
-            f"[Minimal Shorts] 原始片段超過 60 秒，改在完整口播句結尾 "
-            f"{short_total:.2f}s 收尾，不切斷句子。"
+    all_pages = main_result["pages"]
+    # Shorts is a standalone micro-story: opening hook, first evidence page, and
+    # the dedicated closing page. It must never be an arbitrary mid-story cut.
+    short_pages = all_pages[:2]
+    if len(all_pages) > 2 and all_pages[-1] not in short_pages:
+        short_pages.append(all_pages[-1])
+    short_total = sum(float(item["dur"]) for item in short_pages)
+    if short_total > 90.0:
+        raise RuntimeError(
+            f"[Minimal Shorts] 開場、核心內容與結尾合計 {short_total:.1f}s，"
+            "超過 90 秒品質上限；拒絕輸出沒有完整收尾的短片。"
         )
-    else:
-        short_total = requested_short_total
+    subtitle_events = main_result.get("subtitle_events") or []
     remaining = short_total
     clip_durations = []
     for item in short_pages:
@@ -1279,10 +1274,20 @@ def render_short_story(story, main_result):
          "-c", "copy", "story_short_base.mp4"], check=True,
     )
     short_subtitle_events = []
-    for start, end, spoken in subtitle_events:
-        # Keep complete subtitle/audio intervals only; no partial final caption.
-        if float(start) < short_total and float(end) <= short_total + 0.001:
-            short_subtitle_events.append((float(start), float(end), spoken))
+    # Rebase only the selected pages' captions onto the concatenated Shorts clock.
+    short_offset = 0.0
+    for page_item in short_pages:
+        page_start = float(page_item["start"])
+        page_end = page_start + float(page_item["dur"])
+        for start, end, spoken in subtitle_events:
+            start, end = float(start), float(end)
+            if start >= page_start - 0.001 and end <= page_end + 0.001:
+                short_subtitle_events.append((
+                    short_offset + max(0.0, start - page_start),
+                    short_offset + min(float(page_item["dur"]), end - page_start),
+                    spoken,
+                ))
+        short_offset += float(page_item["dur"])
     if not short_subtitle_events:
         raise RuntimeError("[Minimal Shorts] 沒有可用的旁白字幕事件，停止輸出無字幕短影音。")
     short_ass_path = build_ass(
