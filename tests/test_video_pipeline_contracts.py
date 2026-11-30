@@ -27,14 +27,21 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             self.assertIn("fetch_broll_reel(broll_engine,", source, path)
             self.assertNotIn("broll_engine.fetch_pixabay_broll_reel(", source, path)
 
-    def test_long_form_programs_use_shared_narration_clock(self):
+    def test_all_main_and_short_programs_use_shared_narration_clock(self):
         for path in (
             "media/main_renderer.py",
+            "media/short_renderer.py",
             "build_minimal_story.py",
+            "build_special_topic.py",
             "media/tutorial_episode.py",
+            "media/tutorial_short.py",
         ):
             source = Path(path).read_text(encoding="utf-8")
             self.assertIn("NarrationTimeline", source, path)
+        minimal = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        tutorial_short = Path("media/tutorial_short.py").read_text(encoding="utf-8")
+        self.assertIn("short_timeline.advance", minimal)
+        self.assertIn("short_segment_times", tutorial_short)
 
     def test_host_composition_is_owned_by_shared_compositor(self):
         daily = Path("media/main_renderer.py").read_text(encoding="utf-8")
