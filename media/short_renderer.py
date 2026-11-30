@@ -252,7 +252,7 @@ def render_short_video(sdata, mdata, config, *, dependencies):
     def host_image_data(path):
         with Image.open(path) as avatar:
             buffer = io.BytesIO()
-            avatar.convert("RGBA").resize((160, 160), Image.LANCZOS).save(buffer, format="PNG")
+            avatar.convert("RGBA").resize((110, 110), Image.LANCZOS).save(buffer, format="PNG")
         return base64.b64encode(buffer.getvalue()).decode("ascii")
 
     avatar_markup = (
@@ -388,17 +388,17 @@ body {{
   background:linear-gradient(90deg,transparent,#38bdf8,transparent); content:"";
 }}
 .avatar {{
-  position:absolute; bottom:16px; width:160px; height:160px; z-index:3;
+  position:absolute; bottom:12px; width:110px; height:110px; z-index:3;
   object-fit:cover; border:3px solid #fbbf24; border-radius:50%;
   box-shadow:0 0 20px rgba(251,191,36,.28);
 }}
 .avatar-placeholder {{
-  position:absolute; bottom:16px; left:36px; width:160px; height:160px; z-index:3;
+  position:absolute; bottom:12px; left:24px; width:110px; height:110px; z-index:3;
   display:grid; place-items:center; border:3px solid #fbbf24; border-radius:50%;
   color:#fbbf24; background:#111827; font-size:52px;
 }}
-.avatar.cat {{ left:36px; }}
-.avatar.dog {{ right:36px; }}
+.avatar.cat {{ left:24px; }}
+.avatar.dog {{ right:24px; }}
 .avatar {{ transition:border-color .18s ease, box-shadow .18s ease; }}
 .speaker-cue {{
   display:none !important;
