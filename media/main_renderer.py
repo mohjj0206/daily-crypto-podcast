@@ -169,6 +169,10 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             segment_cur = sub_end
 
     speech_end_t = narration_timeline.cursor
+    # The loop's last assignment was made before appending its final TTS segment.
+    # Refresh elapsed time from the completed authoritative timeline so slide,
+    # outro, chapter, and final mux durations all include the last spoken segment.
+    speech_elapsed = narration_timeline.elapsed
 
     if set(slide_start_times) != set(range(1, slide_count + 1)):
         raise RuntimeError(
