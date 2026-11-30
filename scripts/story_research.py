@@ -92,25 +92,27 @@ def _section_coverage_keywords(title):
 
 
 def _section_covered_by_content(title, slides):
-    """確認至少一張投影片有足量口播及多個主題詞，避免跨全片偶然撞詞。"""
+    """以整個章節所對應的投影片合併驗證，避免把跨頁完整論述誤判為缺漏。"""
     keywords = _section_coverage_keywords(title)
     if not keywords:
         return False, []
-    best_matches = set()
-    minimum_matches = 1 if len(keywords) == 1 else 2
-    for slide in slides:
-        fragments = [slide.get("big", "")] + list(slide.get("lines") or [])
-        spoken_chars = 0
+
+    fragments = []
+    spoken_chars = 0
+    for slide in slides or []:
+        fragments.extend([slide.get("big", "")] + list(slide.get("lines") or []))
         for item in slide.get("dialogue") or []:
             spoken = item.get("text", "") if isinstance(item, dict) else str(item)
             fragments.append(spoken)
             spoken_chars += len(spoken)
-        content = " ".join(str(value) for value in fragments).lower()
-        matched = {keyword for keyword in keywords if keyword in content}
-        best_matches.update(matched)
-        if spoken_chars >= 500 and len(matched) >= minimum_matches:
-            return True, sorted(matched)
-    return False, sorted(best_matches)
+
+    content = " ".join(str(value) for value in fragments).lower()
+    matched = sorted(keyword for keyword in keywords if keyword in content)
+    minimum_matches = 1 if len(keywords) == 1 else 2
+
+    # 一個章節可以合理分散在多頁／多輪對話；驗證字數與關鍵詞時必須
+    # 合併該章節所有被標記頁面，而不是要求單一頁面獨自超過 500 字。
+    return spoken_chars >= 500 and len(matched) >= minimum_matches, matched
 
 
 def _custom_target_range(material):
