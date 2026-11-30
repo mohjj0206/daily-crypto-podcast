@@ -1061,7 +1061,12 @@ def render_main_story(story):
         speaker_intervals, dialogue_end,
     )
     print(f"[Minimal] 主片完成：story_main.mp4（口播 {dialogue_end:.1f}s + 片尾）")
-    return {"dialogue_end": dialogue_end, "pages": page_data, "subtitle_events": subtitle_events}
+    return {
+        "dialogue_end": dialogue_end,
+        "pages": page_data,
+        "subtitle_events": subtitle_events,
+        "speaker_intervals": speaker_intervals,
+    }
 
 
 # ── 縮圖 ─────────────────────────────────────────────────
@@ -1157,6 +1162,61 @@ apply(a);if(a<nodes.length-1)requestAnimationFrame(tick);}}apply(-1);window.star
 </script></body></html>"""
 
 
+def _mux_short_story_avatars(video_path, output_path, speaker_intervals, speech_end):
+    """在直式 Shorts 成片上疊加雙主持人頭像，並依實際口播時間高亮說話者。"""
+    talk_videos = {
+        "cat": "cat_vtober.mp4" if os.path.exists("cat_vtober.mp4") else None,
+        "dog": "dor_vtober.mp4" if os.path.exists("dor_vtober.mp4") else None,
+    }
+    assets = media_engine.create_speaker_avatars(talk_videos)
+    width, height = media_engine.SHORT_VIDEO_WIDTH, media_engine.SHORT_VIDEO_HEIGHT
+    avatar_size = 220
+    y = height - avatar_size - 34
+    cat_x = 24
+    dog_x = width - avatar_size - 24
+
+    def enable_expression(intervals):
+        return "+".join(
+            f"between(t,{float(start):.6f},{float(end):.6f})"
+            for start, end in intervals
+        ) or "0"
+
+    cat_speaking = enable_expression(speaker_intervals.get("F") or [])
+    dog_speaking = enable_expression(speaker_intervals.get("M") or [])
+    command = ["ffmpeg", "-y", "-i", video_path]
+    for key in ("cat_idle", "cat_speaking", "dog_idle", "dog_speaking"):
+        command.extend([
+            "-loop", "1", "-framerate", str(media_engine.VIDEO_FPS),
+            "-i", assets[key],
+        ])
+    filters = [
+        f"[1:v]scale={avatar_size}:{avatar_size},format=rgba[cat_idle]",
+        f"[2:v]scale={avatar_size}:{avatar_size},format=rgba[cat_talk]",
+        f"[3:v]scale={avatar_size}:{avatar_size},format=rgba[dog_idle]",
+        f"[4:v]scale={avatar_size}:{avatar_size},format=rgba[dog_talk]",
+        f"[0:v][cat_idle]overlay=x={cat_x}:y={y}:enable='between(t,0,{float(speech_end):.6f})'[v1]",
+        f"[v1][cat_talk]overlay=x={cat_x}:y={y}:enable='{cat_speaking}'[v2]",
+        f"[v2][dog_idle]overlay=x={dog_x}:y={y}:enable='between(t,0,{float(speech_end):.6f})'[v3]",
+        f"[v3][dog_talk]overlay=x={dog_x}:y={y}:enable='{dog_speaking}'[vout]",
+    ]
+    command.extend([
+        "-filter_complex", ";".join(filters),
+        "-map", "[vout]", "-map", "0:a:0",
+        "-t", f"{float(speech_end):.4f}",
+        "-c:v", "libx264", "-preset", "medium", "-crf", media_engine.VIDEO_CRF,
+        "-r", str(media_engine.VIDEO_FPS), "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", output_path,
+    ])
+    result = subprocess.run(command, capture_output=True, text=True)
+    if result.returncode != 0:
+        print("[Minimal Shorts] 雙主持人頭像合成失敗：")
+        print((result.stderr or "")[-3000:])
+        raise subprocess.CalledProcessError(
+            result.returncode, result.args, output=result.stdout, stderr=result.stderr
+        )
+    print("[Minimal Shorts] 已加入以太喵與比特汪，並依口播時間切換說話狀態。")
+
+
 def render_short_story(story, main_result):
     W, H = media_engine.SHORT_VIDEO_WIDTH, media_engine.SHORT_VIDEO_HEIGHT
     all_pages = main_result["pages"]
@@ -1208,7 +1268,23 @@ def render_short_story(story, main_result):
                     print(f"[Minimal Shorts] 第 {i + 1} 段 Pixabay 搜尋失敗，改用動態背景：{error}")
                     short_broll_path = None
                 if not short_broll_path:
-                    print(f"[Minimal Shorts] 第 {i + 1} 段未取得新素材，改用原生動態背景。")
+                    print(f"[Minimal Shorts] 第 {i + 1} 段直式素材不足，改以橫式素材裁切補位。")
+                    try:
+                        short_broll_path = broll_engine.fetch_pixabay_broll_reel(
+                            short_broll_query or ["cryptocurrency technology", "financial market screens"],
+                            clip_duration,
+                            orientation=broll_engine.HORIZONTAL,
+                            clip_seconds=4.0,
+                            max_clips=4,
+                        )
+                    except Exception as error:
+                        print(f"[Minimal Shorts] 橫式背景素材備援失敗：{error}")
+                        short_broll_path = None
+                if not short_broll_path or not os.path.isfile(short_broll_path):
+                    raise RuntimeError(
+                        f"[Minimal Shorts] 第 {i + 1} 段沒有可用的背景影片；"
+                        "拒絕輸出只有靜態底圖的 Shorts。請檢查 Pixabay API 或素材庫。"
+                    )
                 doc = _short_html(item["page"], item["reveal"], short_broll_path, coin_context=story.get("topic_title", ""))
                 out = f"story_short_p{i}.mp4"
                 rec_sec = clip_duration + 0.4
@@ -1276,8 +1352,10 @@ def render_short_story(story, main_result):
          "-c", "copy", "story_short_base.mp4"], check=True,
     )
     short_subtitle_events = []
-    # Rebase only the selected pages' captions onto the concatenated Shorts clock.
+    short_speaker_intervals = {"F": [], "M": []}
+    # Rebase captions and speaker states onto the concatenated Shorts clock.
     short_offset = 0.0
+    source_speakers = main_result.get("speaker_intervals") or {"F": [], "M": []}
     for page_item in short_pages:
         page_start = float(page_item["start"])
         page_end = page_start + float(page_item["dur"])
@@ -1289,6 +1367,14 @@ def render_short_story(story, main_result):
                     short_offset + min(float(page_item["dur"]), end - page_start),
                     spoken,
                 ))
+        for role in ("F", "M"):
+            for start, end in source_speakers.get(role, []):
+                start, end = float(start), float(end)
+                if start >= page_start - 0.001 and end <= page_end + 0.001:
+                    short_speaker_intervals[role].append((
+                        short_offset + max(0.0, start - page_start),
+                        short_offset + min(float(page_item["dur"]), end - page_start),
+                    ))
         short_offset += float(page_item["dur"])
     if not short_subtitle_events:
         raise RuntimeError("[Minimal Shorts] 沒有可用的旁白字幕事件，停止輸出無字幕短影音。")
@@ -1307,6 +1393,11 @@ def render_short_story(story, main_result):
          "-movflags", "+faststart", "-shortest", "story_short.mp4"], check=True,
     )
     print(f"[Minimal Shorts] 已燒錄同步字幕：{len(short_subtitle_events)} 個語音區間。")
+    _mux_short_story_avatars(
+        "story_short.mp4", "story_short_avatars.mp4",
+        short_speaker_intervals, short_total,
+    )
+    os.replace("story_short_avatars.mp4", "story_short.mp4")
     verified_short_duration = verify_media_output(
         "story_short.mp4", expected_duration=short_total, tolerance=1.25
     )
