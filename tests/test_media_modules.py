@@ -22,6 +22,7 @@ from media.subtitles import (
 from media.tts import _ssml_document, _split_tts_text
 from media.thumbnails import _daily_thumb_hook, _fit_cjk_hook
 from media.tutorial_cards import tutorial_card_html
+from media.visual_composition import build_visual_panel_markup
 from media.story_slides import _slide_html
 from media.tutorial_render import record_tutorial_card
 from media.tutorial_assets import tutorial_intro_and_outro
@@ -179,6 +180,24 @@ class TutorialCardModuleTests(unittest.TestCase):
     def test_tutorial_renderer_is_exposed_without_launching_browser(self):
         self.assertTrue(callable(record_tutorial_card))
 
+    def test_shared_visual_panel_escapes_caption_and_embeds_video(self):
+        import os
+        import tempfile
+
+        with tempfile.NamedTemporaryFile(suffix=".mp4", delete=False) as handle:
+            handle.write(b"test-video-bytes")
+            path = handle.name
+        try:
+            markup = build_visual_panel_markup(
+                path, title="<UTXO> flow", visual_type="illustration"
+            )
+            self.assertIn("visual-panel--illustration", markup)
+            self.assertIn("&lt;UTXO&gt; flow", markup)
+            self.assertIn("data:video/mp4;base64,", markup)
+            self.assertIn("visual-panel__media", markup)
+        finally:
+            os.unlink(path)
+
     def test_tutorial_card_escapes_untrusted_text(self):
         markup = tutorial_card_html({"title": "<BTC>", "headline": "A & B", "truth": "<script>alert(1)</script>"}, "")
         self.assertIn("&lt;BTC&gt;", markup)
@@ -187,6 +206,27 @@ class TutorialCardModuleTests(unittest.TestCase):
 
 
 class BrandingModuleTests(unittest.TestCase):
+    def test_minimal_story_uses_side_panel_for_illustration_composition(self):
+        import os
+        import tempfile
+
+        with tempfile.NamedTemporaryFile(suffix=".mp4", delete=False) as handle:
+            handle.write(b"test-video-bytes")
+            path = handle.name
+        try:
+            markup = _slide_html({
+                "big": "UTXO 交易流程",
+                "lines": ["輸入轉換成未花費輸出"],
+                "visual_type": "illustration",
+                "composition": "side_panel",
+                "visual_prompt": "UTXO transaction flow diagram",
+            }, [], path, "01", slide_duration=8)
+            self.assertIn("story-composition", markup)
+            self.assertIn("visual-panel--illustration", markup)
+            self.assertNotIn('<video class="broll"', markup)
+        finally:
+            os.unlink(path)
+
     def test_minimal_story_renders_storyboard_emphasis_overlay_safely(self):
         markup = _slide_html({
             "big": "鏈上資金流向",
@@ -198,6 +238,29 @@ class BrandingModuleTests(unittest.TestCase):
         self.assertIn("<b>交易所</b>", markup)
         self.assertIn("&lt;BTC&gt;", markup)
         self.assertIn("visual-overlay", markup)
+
+    def test_tutorial_card_uses_side_panel_for_concept_illustration(self):
+        import os
+        import tempfile
+
+        with tempfile.NamedTemporaryFile(suffix=".mp4", delete=False) as handle:
+            handle.write(b"test-video-bytes")
+            path = handle.name
+        try:
+            markup = tutorial_card_html({
+                "layout": "impact",
+                "title": "UTXO 機制",
+                "headline": "輸入與輸出",
+                "truth": "每筆交易建立新的輸出",
+                "visual_type": "illustration",
+                "composition": "side_panel",
+                "visual_prompt": "transaction input output diagram",
+            }, "", path)
+            self.assertIn("tutorial-composition", markup)
+            self.assertIn("visual-panel--illustration", markup)
+            self.assertIn("transaction input output diagram", markup)
+        finally:
+            os.unlink(path)
 
     def test_tutorial_card_renders_storyboard_emphasis_overlay_safely(self):
         markup = tutorial_card_html({
@@ -212,6 +275,14 @@ class BrandingModuleTests(unittest.TestCase):
         self.assertIn("&lt;BTC&gt;", markup)
         self.assertIn("visual-overlay", markup)
 
+
+    def test_special_topic_reserves_a_visual_panel_beside_editorial_copy(self):
+        from pathlib import Path
+        source = Path("build_special_topic.py").read_text(encoding="utf-8")
+        self.assertIn('text_width = 1080 if chart_path else 650', source)
+        self.assertIn('scene["composition"] == "side_panel"', source)
+        self.assertIn('overlay=850:220', source)
+        self.assertIn('"composition": scene["composition"]', source)
 
     def test_special_topic_delegates_outro_rendering_to_shared_branding_core(self):
         from pathlib import Path

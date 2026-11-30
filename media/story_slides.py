@@ -7,6 +7,7 @@ import os
 
 import media_engine
 from media.crypto_visuals import build_coin_badges_html
+from media.visual_composition import VISUAL_PANEL_CSS, build_visual_panel_markup
 
 
 MAIN_W = media_engine.MAIN_VIDEO_WIDTH
@@ -108,9 +109,46 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
             f'--chart-life:{chart_life:.3f}s">{chart_markup}</div>'
         )
     reveal_json = json.dumps([round(x, 3) for x in reveal_seconds])
+    visual_type = str(slide.get("visual_type") or "broll")
+    composition = str(slide.get("composition") or (
+        "side_panel" if visual_type in {"photo", "illustration", "vector", "infographic"}
+        else "full_bleed"
+    ))
+    use_visual_panel = (
+        bool(broll_path) and composition in {"side_panel", "split_panel"}
+        and not chart_markup
+    )
+    visual_panel_markup = (
+        build_visual_panel_markup(
+            broll_path,
+            title=slide.get("visual_prompt") or slide.get("visual_query") or big,
+            visual_type=visual_type,
+        )
+        if use_visual_panel else ""
+    )
+    background_markup = (
+        _broll_background_html(broll_path)
+        if broll_path and not visual_panel_markup else ""
+    )
+    content_markup = f"""<div class="content">
+    <div class="headline"><div class="big">{big}</div></div>
+    {metrics_section}
+    <div class="lower">
+      {chart_markup}
+      <div class="insights">{line_markup}</div>
+    </div>
+  </div>"""
+    if visual_panel_markup:
+        composition_markup = (
+            '<div class="story-composition"><div class="story-composition__content">'
+            + content_markup + '</div>' + visual_panel_markup + '</div>'
+        )
+    else:
+        composition_markup = content_markup
     return f"""<!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <style>
+{VISUAL_PANEL_CSS}
 @page {{ margin: 0; }}
 * {{ box-sizing: border-box; }}
 html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
@@ -119,6 +157,10 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
   padding: 58px 86px 54px; overflow: hidden;
   background: radial-gradient(100% 100% at 50% 0%, #142746 0%, #091426 48%, #050914 100%);
   font-family: "Noto Sans CJK TC", "Noto Sans CJK", "Microsoft JhengHei", sans-serif; }}
+.story-composition {{ position:relative; z-index:3; display:grid; grid-template-columns:minmax(0,1.28fr) minmax(300px,.72fr); gap:28px; height:calc(100% - 150px); min-height:0; }}
+.story-composition__content {{ min-width:0; min-height:0; overflow:hidden; }}
+.story-composition__content > .content {{ height:100%; }}
+.story-composition .visual-panel {{ min-height:0; }}
 .stage::before {{ content:""; position:absolute; inset:-12%; z-index:1; pointer-events:none; background:radial-gradient(circle at 18% 28%,rgba(56,189,248,.24),transparent 34%),radial-gradient(circle at 82% 72%,rgba(167,139,250,.20),transparent 38%); animation:ambientDrift 18s ease-in-out infinite alternate; }}
 @keyframes ambientDrift {{ from {{ transform:translate3d(-1.5%,0,0) scale(1); }} to {{ transform:translate3d(1.5%,-1%,0) scale(1.04); }} }}
 .visual-overlay {{ position:absolute; left:86px; bottom:42px; z-index:6; display:flex; align-items:center; gap:12px; max-width:calc(100% - 172px); flex-wrap:wrap; }}
@@ -318,18 +360,11 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
 .stage .metric-value {{ overflow-wrap:anywhere !important; }}
 </style></head>
 <body>
-<div class="stage{' has-broll' if broll_path and os.path.exists(broll_path) else ''}" style="--slide-duration:{max(0.1, float(slide_duration)):.3f}s;">
-  {_broll_background_html(broll_path)}
+<div class="stage{' has-broll' if background_markup else ''}" style="--slide-duration:{max(0.1, float(slide_duration)):.3f}s;">
+  {background_markup}
   {coin_badges}
   {visual_overlay}
-  <div class="content">
-    <div class="headline"><div class="big">{big}</div></div>
-    {metrics_section}
-    <div class="lower">
-      {chart_markup}
-      <div class="insights">{line_markup}</div>
-    </div>
-  </div>
+  {composition_markup}
 </div>
 <script>
 (function () {{

@@ -306,7 +306,7 @@ def generate_script(mdata, dca_data, config):
 2. 列出支持核心問題的關鍵證據，優先交叉驗證不同來源；注意來源是否為原始資料、統計口徑、時間範圍及資料延遲。若只有單一來源或來源品質有限，明確降低結論強度，不可把「至少兩個來源」當成形式門檻，也不可補造證據。
 3. 對每個重要推論找出至少一個替代解釋或反證方向；特別避免把鏈上地址直接等同真實主體、把相關性說成因果、把協議使用量直接等同代幣價值。
 4. 決定敘事應從哪個問題或事件開始、如何推進、在哪裡收束；不必包含傳統開場、行情快篩、多空辯論、預測或投資心法。
-5. 從以下 {candidate_count} 個候選視覺素材中，依本集敘事需要挑選 1 到 {candidate_count} 張並重新排序；不要為了湊張數選不相關素材。每張必須回傳 source_slot（候選編號）與 title（具體標題），source_slot 不可重複。並為每張分鏡指定 visual_type、visual_query（英文且具體，必須對應本頁事件／機制／數據）、visual_prompt（主體、場景、構圖）、motion、overlay_text、emphasis_words。若是可視化數據或既有圖表，visual_type 優先 chart 或 infographic；真實事件用 broll/photo；概念機制用 illustration/vector；不要把所有頁面都指定成 broll。visual_query 不得只寫 bitcoin、crypto、finance 等泛詞。候選素材：{slide_slots}。若本集啟用 DCA，必須保留候選編號 {dca_candidate_slot} 的模擬帳本圖卡。
+5. 從以下 {candidate_count} 個候選視覺素材中，依本集敘事需要挑選 1 到 {candidate_count} 張並重新排序；不要為了湊張數選不相關素材。每張必須回傳 source_slot（候選編號）與 title（具體標題），source_slot 不可重複。並為每張分鏡指定 visual_type、composition、visual_query（英文且具體，必須對應本頁事件／機制／數據）、visual_prompt（主體、場景、構圖）、motion、overlay_text、emphasis_words。composition 僅可為 side_panel、full_bleed、split_panel、chart_support、none：概念插畫／向量圖通常 side_panel，真實事件實景可 full_bleed，原生圖表或數據資訊圖以 chart_support／none 為主；若畫面已有原生圖表，不要再塞入搶焦點的背景。每頁只選一個主要視覺焦點，避免素材和文字互相擠壓。若是可視化數據或既有圖表，visual_type 優先 chart 或 infographic；真實事件用 broll/photo；概念機制用 illustration/vector；不要把所有頁面都指定成 broll。visual_query 不得只寫 bitcoin、crypto、finance 等泛詞。候選素材：{slide_slots}。若本集啟用 DCA，必須保留候選編號 {dca_candidate_slot} 的模擬帳本圖卡。
 6. narrative_flow 用自然語言描述本集實際敘事順序、主題間因果關係、哪些主題應深入、哪些只需帶過；不得用第一幕、第二幕、第三幕或任何固定段落數。
 7. slide_news：最多 3 筆真正適合做新聞圖卡的新聞摘要；沒有足夠新聞就回傳較少筆，不要硬湊。
 8. slide_week：只有當今日資料足以支持未來 24 小時條件推演時才提供，最多 3 條；不適用時回傳空陣列。
@@ -329,7 +329,7 @@ def generate_script(mdata, dca_data, config):
   "evidence_notes": "本集證據清單，標示資料來源、日期/期間、口徑與限制",
   "counter_evidence": "最強反方證據或替代解釋",
   "unknowns": "尚未能確認、會影響結論的關鍵未知",
-  "slide_plan": [{{"source_slot": 1, "title": "具體標題", "visual_type": "broll|photo|illustration|vector|chart|infographic|native", "visual_query": "具體英文搜尋詞", "visual_prompt": "構圖與視覺主體描述", "motion": "slow_zoom_in|slow_zoom_out|pan_left|pan_right|pan_up|pan_down|parallax|static", "overlay_text": "畫面重點短句", "emphasis_words": ["重點詞"], "transition": "fade|cut|dissolve|wipe"}}],
+  "slide_plan": [{{"source_slot": 1, "title": "具體標題", "visual_type": "broll|photo|illustration|vector|chart|infographic|native", "composition": "side_panel|full_bleed|split_panel|chart_support|none", "visual_query": "具體英文搜尋詞", "visual_prompt": "構圖與視覺主體描述", "motion": "slow_zoom_in|slow_zoom_out|pan_left|pan_right|pan_up|pan_down|parallax|static", "overlay_text": "畫面重點短句", "emphasis_words": ["重點詞"], "transition": "fade|cut|dissolve|wipe"}}],
   "slide_news": [],
   "slide_week": []
 }}"""
@@ -352,7 +352,7 @@ def generate_script(mdata, dca_data, config):
         title = clean_slide_title(str(item.get("title") or slide.get("title") or ""))
         if title:
             slide["title"] = title
-        for field in ("visual_type", "visual_query", "visual_prompt", "motion", "overlay_text", "emphasis_words", "transition"):
+        for field in ("visual_type", "composition", "visual_query", "visual_prompt", "motion", "overlay_text", "emphasis_words", "transition"):
             if field in item:
                 slide[field] = item[field]
         selected_plan.append(slide)
@@ -639,13 +639,13 @@ def generate_tutorial_script(lesson, reference_note, config):
 {length_rule}
 請先依題目知識範圍與複雜度自行決定必要的段落數（1 到 8 段皆可，沒有必要就不要湊數），段落標題、順序、深度與篇幅皆由內容決定；不得套用固定段落順序，也不得要求每段相同句數。另外獨立輸出 18 到 30 張圖卡，每張 2 到 4 句口播，張數依知識點數量決定。
 每一張圖卡必須自帶完整欄位，禁止拿口播半句當標題：card_title 是 8 到 16 字的完整知識標題；hero_stat 是本頁核心數據或 4 到 10 字金句，例如「170 萬顆遠古沉睡幣」「UTXO 帳本機制」；bullet_points 是 2 到 3 條、每條 4 到 15 字的極簡短詞（1 個視覺符號 ＋ 4～8 字短詞 ＋ 1 個核心數字或對比箭頭，如 15 分鐘 ➔ 6 秒），禁止超過 15 字。三個欄位都要是完整語意，不能停在「也就是說」這類半截句。
-每張卡片另須輸出 visual_type（broll/photo/illustration/vector/chart/infographic/native）、visual_query（精確英文畫面搜尋詞）、visual_prompt（主體與構圖）、motion（slow_zoom_in/slow_zoom_out/pan_left/pan_right/pan_up/pan_down/parallax/static）、overlay_text（不超過 48 字的畫面補充重點）、emphasis_words（最多 5 個短詞）。圖表卡優先 chart；步驟教學優先 illustration；迷思比較優先 vector；真實事件或設備優先 photo/broll。不得只輸出 bitcoin、crypto、finance 等泛用搜尋詞。
+每張卡片另須輸出 visual_type（broll/photo/illustration/vector/chart/infographic/native）、composition（side_panel/full_bleed/split_panel/chart_support/none）、visual_query（精確英文畫面搜尋詞）、visual_prompt（主體與構圖）、motion（slow_zoom_in/slow_zoom_out/pan_left/pan_right/pan_up/pan_down/parallax/static）、overlay_text（不超過 48 字的畫面補充重點）、emphasis_words（最多 5 個短詞）。圖表卡優先 chart；步驟教學優先 illustration；迷思比較優先 vector；真實事件或設備優先 photo/broll。不得只輸出 bitcoin、crypto、finance 等泛用搜尋詞。
 開頭可依題目特性選擇問題、案例或反直覺事實，不強制使用鉤子。免責聲明「本集是公開資訊整理，不構成投資建議」自然放在適當位置。
 【專業教學與研究標準】先釐清概念的定義、運作機制、歷史背景、經濟誘因及實際限制，再轉成一般觀眾聽得懂的解釋。區分協議規格、實際部署、真實使用與市場敘事，不得把白皮書承諾寫成已實現成果。涉及 Tokenomics 時，分清總供給、流通供給、解鎖、排放、銷毀、質押毛收益與扣除稀釋後的淨效果；涉及鏈上指標時，說明指標能證明及不能證明的事。重要歷史事件與數據只使用資料邊界內可支持的內容；不確定或存在不同說法時，明確說明爭議，不自行補造。
 【反方與知識密度】禁止空泛重複。依各段主題選擇最適合的技術機制、歷史證據、數據比較或雙人交鋒；主動指出常見誤解、適用條件及至少一項重要限制。生活比喻只在能幫助理解時使用，不能取代真實機制。資料不足的面向不可以硬湊，也不要求每段都塞入相同種類的素材。
 鐵律：繁體中文。角色只有比特汪與以太喵，男主播唯一名稱就是「比特汪」，嚴禁寫成「位元汪」「位元犬」或把 Bitcoin 譯成「位元」；台詞以「男：」或「女：」開頭。美元金額一律整數加千分位，例如 $1、$35,000、$95,000。禁止小數金額、台幣、NT$、TWD。禁止 HODL、媒體名、交易所名，以及把 AI 當主題或字眼。可在角色名後加 [excited]、[serious]、[analytical]、[debate]，標籤只供配音，不要出現在 card_title、hero_stat、bullet_points。不承諾獲利，不鼓勵槓桿或借貸。禁止編造今日即時價格；價格帶若出現，必須說是早期週期區間示意或結構示意，不是即時普查。禁止說抓不到資料、無法取得數據、資料缺失或連線失敗。
 只輸出一個 JSON，不要 Markdown。格式：
-{{"title":"32字內標題","sections":[{{"title":"段名","bullets":["重點1","重點2","重點3"],"narration":"男：[analytical]...\\n女：[serious]..."}}],"cards":[{{"card_title":"完整標題","hero_stat":"核心金句","bullet_points":["完整要點一","完整要點二"],"visual_type":"illustration","visual_query":"ethereum validator staking process editorial illustration","visual_prompt":"isometric validator nodes and staking flow","motion":"slow_zoom_in","overlay_text":"本頁核心重點","emphasis_words":["驗證者","質押"],"lines":[{{"role":"男","text":"不含半截句的口播"}}]}}],"short_script":"男：...\\n女：..."}}
+{{"title":"32字內標題","sections":[{{"title":"段名","bullets":["重點1","重點2","重點3"],"narration":"男：[analytical]...\\n女：[serious]..."}}],"cards":[{{"card_title":"完整標題","hero_stat":"核心金句","bullet_points":["完整要點一","完整要點二"],"visual_type":"illustration","composition":"side_panel","visual_query":"ethereum validator staking process editorial illustration","visual_prompt":"isometric validator nodes and staking flow","motion":"slow_zoom_in","overlay_text":"本頁核心重點","emphasis_words":["驗證者","質押"],"lines":[{{"role":"男","text":"不含半截句的口播"}}]}}],"short_script":"男：...\\n女：..."}}
 sections 必須 1 到 8 段，cards 依知識點數量決定，至少 8 張、最多 30 張。short_script 要自然總結本集核心問題並引導觀眾觀看完整教學；只有課題本身涉及定期定額時，才可提及模擬帳本。"""
     raw = call_gemini(
         prompt, max_output_tokens=65536, timeout=300, json_mode=True, models=PRODUCTION_MODELS,

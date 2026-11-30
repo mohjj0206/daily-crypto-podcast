@@ -468,6 +468,11 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "title": title,
                     "layout": layout,
                     "visual_type": visual_type,
+                    "composition": planned_item.get("composition") or (
+                        "none" if visual_type in ("chart", "native")
+                        else "side_panel" if visual_type in ("photo", "illustration", "vector", "infographic")
+                        else "full_bleed"
+                    ),
                     "motion": planned_item.get("motion") or "slow_zoom_in",
                     "overlay_text": planned_item.get("overlay_text") or "",
                     "emphasis_words": planned_item.get("emphasis_words") or [],
@@ -498,6 +503,14 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "insights": slide_insights,
                     "insight_labels": {"mvrv": mvrv_info.get("display_name", "MVRV Z-Score")},
                     "broll_path": broll_path,
+                    "visual_type": visual_type,
+                    "composition": planned_item.get("composition") or (
+                        "none" if visual_type in ("chart", "native")
+                        else "side_panel" if visual_type in ("photo", "illustration", "vector", "infographic")
+                        else "full_bleed"
+                    ),
+                    "visual_query": broll_query,
+                    "visual_prompt": planned_item.get("visual_prompt") or "",
                     "overlay_duration": max(
                         0.1,
                         slide_durations[idx - 1] - (outro_pause if idx == slide_count else 0.0),

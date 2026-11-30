@@ -256,6 +256,7 @@ def _build_story_prompt(news_items, prices):
       "metrics": [{{"label": "指標名稱", "value": "素材中的數值", "detail": "數值意義"}}],
       "chart": {{"title": "比較圖表", "unit": "%", "labels": ["項目A", "項目B"], "values": [12.5, 8.2]}},
       "visual_type": "broll|photo|illustration|vector|chart|infographic|native",
+      "composition": "side_panel|full_bleed|split_panel|chart_support|none",
       "visual_query": "bitcoin mining difficulty adjustment editorial illustration",
       "visual_prompt": "isometric mining rigs and difficulty curve, clean editorial composition",
       "motion": "slow_zoom_in|slow_zoom_out|pan_left|pan_right|pan_up|pan_down|parallax|static",
@@ -516,8 +517,8 @@ def build_custom_story(material, prices):
 6. **請新增補充投影片，不要把缺漏內容硬塞進既有 7 張投影片，也不要重寫或刪除既有投影片。** 頁數完全依內容需要決定。
 7. 新增口播要能自然接續整集論述，維持比特汪與以太喵的自然雙人對話。
 8. 投影片的 big、lines、metrics、chart 必須與新增口播一致；沒有原文證據的數據卡或圖表就留空或省略。
-9. 每張投影片另須輸出 visual_type（broll/photo/illustration/vector/chart/infographic/native）、visual_query（精確英文畫面搜尋詞）、visual_prompt（主體與構圖）、motion（slow_zoom_in/slow_zoom_out/pan_left/pan_right/pan_up/pan_down/parallax/static）、overlay_text（不超過 48 字的補充重點）、emphasis_words（最多 5 個短詞）。真實事件優先 photo/broll；概念機制優先 illustration/vector；有真實數據圖表時使用 chart，不要讓素材背景搶走圖表焦點。visual_query 不可只寫 bitcoin、crypto、finance 等泛詞。
-10. 只輸出合法 JSON，格式為 {{"slides":[{{"big":"...","lines":[],"metrics":[],"chart":null,"visual_type":"illustration","visual_query":"bitcoin mining difficulty adjustment editorial illustration","visual_prompt":"isometric mining rigs and difficulty curve","motion":"slow_zoom_in","overlay_text":"挖礦難度會自動調整","emphasis_words":["難度","算力"],"source_sections":["原文篇章標題"],"dialogue":[{{"role":"男","text":"..."}}]}}]}}。只包含新增投影片，不要重送原有投影片。
+9. 每張投影片另須輸出 visual_type（broll/photo/illustration/vector/chart/infographic/native）、composition（side_panel/full_bleed/split_panel/chart_support/none）、visual_query（精確英文畫面搜尋詞）、visual_prompt（主體與構圖）、motion（slow_zoom_in/slow_zoom_out/pan_left/pan_right/pan_up/pan_down/parallax/static）、overlay_text（不超過 48 字的補充重點）、emphasis_words（最多 5 個短詞）。真實事件優先 photo/broll；概念機制優先 illustration/vector；有真實數據圖表時使用 chart，不要讓素材背景搶走圖表焦點。visual_query 不可只寫 bitcoin、crypto、finance 等泛詞。
+10. 只輸出合法 JSON，格式為 {{"slides":[{{"big":"...","lines":[],"metrics":[],"chart":null,"visual_type":"illustration","composition":"side_panel","visual_query":"bitcoin mining difficulty adjustment editorial illustration","visual_prompt":"isometric mining rigs and difficulty curve","motion":"slow_zoom_in","overlay_text":"挖礦難度會自動調整","emphasis_words":["難度","算力"],"source_sections":["原文篇章標題"],"dialogue":[{{"role":"男","text":"..."}}]}}]}}。只包含新增投影片，不要重送原有投影片。
 
 【既有投影片摘要，避免重複】
 {json.dumps(existing_outline, ensure_ascii=False)}
@@ -783,6 +784,8 @@ def render_main_story(story):
             )
         visual_timeline.append({
             "page": page_index,
+            "visual_type": item["page"].get("visual_type") or "broll",
+            "composition": item["page"].get("composition") or "full_bleed",
             "start_seconds": round(item["start"], 3),
             "duration_seconds": round(item["dur"], 3),
             "insight_reveal_seconds": reveal,
@@ -923,6 +926,7 @@ def render_main_story(story):
                     "title": item["page"].get("big", story.get("topic_title", "")),
                     "layout": "minimal_story",
                     "visual_type": item["page"].get("visual_type", "broll"),
+                    "composition": item["page"].get("composition", "full_bleed"),
                     "motion": item["page"].get("motion", "slow_zoom_in"),
                     "overlay_text": item["page"].get("overlay_text", ""),
                     "emphasis_words": item["page"].get("emphasis_words", []),
