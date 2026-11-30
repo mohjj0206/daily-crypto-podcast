@@ -43,6 +43,7 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                     timeout=10000,
                 )
                 print(f"[Minimal] 已確認 Pixabay 影片正在播放：{os.path.basename(broll_path)}")
+            page.evaluate("() => window.startRevealTimeline && window.startRevealTimeline()")
             page.wait_for_timeout(max(1, round(record_seconds * 1000)))
         except Exception as error:
             render_error = error
