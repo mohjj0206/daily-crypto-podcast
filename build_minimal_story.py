@@ -1194,10 +1194,11 @@ def render_short_story(story, main_result):
     _concat_media(list_name, "story_short_base.mp4")
     short_subtitle_events = []
     short_speaker_intervals = {"F": [], "M": []}
-    # Rebase captions and speaker states onto the concatenated Shorts clock.
-    short_offset = 0.0
+    # Rebase captions and speaker states onto the shared concatenated Shorts clock.
+    short_timeline = NarrationTimeline()
     source_speakers = main_result.get("speaker_intervals") or {"F": [], "M": []}
     for page_item in short_pages:
+        short_offset = short_timeline.cursor
         page_start = float(page_item["start"])
         page_end = page_start + float(page_item["dur"])
         for start, end, spoken in subtitle_events:
@@ -1214,7 +1215,12 @@ def render_short_story(story, main_result):
         for role in ("F", "M"):
             for start, end in rebased_speakers[role]:
                 append_speaker_interval(short_speaker_intervals, role, start, end)
-        short_offset += float(page_item["dur"])
+        short_timeline.advance(float(page_item["dur"]))
+    if abs(short_timeline.cursor - short_total) > 0.05:
+        raise RuntimeError(
+            f"[Minimal Shorts] 時間軸不一致：timeline={short_timeline.cursor:.3f}s，"
+            f"expected={short_total:.3f}s"
+        )
     if not short_subtitle_events:
         raise RuntimeError("[Minimal Shorts] 沒有可用的旁白字幕事件，停止輸出無字幕短影音。")
     short_ass_path = build_ass(
