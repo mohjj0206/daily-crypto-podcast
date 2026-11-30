@@ -228,7 +228,6 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config):
             "render_animated_slide": render_animated_slide,
             "script_writer": script_writer,
             "synth_audio_segment": synth_audio_segment,
-            "create_speaker_avatars": create_speaker_avatars,
         },
     )
 
