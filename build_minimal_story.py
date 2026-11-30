@@ -804,10 +804,12 @@ def render_main_story(story):
                 print("[Minimal] 未設定 PIXABAY_API_KEY；本集將嘗試使用可用實景素材，失敗時以動態背景備援，不中斷製片。")
             slide_videos = []
             broll_manifest = []
+            visual_timeline_cursor = 0.0
             last_broll_path = None
             validated_broll = set()
             for i, item in enumerate(page_data):
                 label = "開場" if i == 0 else f"{i:02d}"
+                page_broll_query = ""
                 try:
                     page_broll_query = presentation.assign_broll_query({
                         "title": item["page"].get("big", story.get("topic_title", "")),
@@ -879,14 +881,23 @@ def render_main_story(story):
                         broll_path, browser, label, coin_context=story.get("topic_title", ""),
                     )
                 slide_videos.append(out)
+                segment_duration = max(0.0, float(item["dur"]))
                 broll_manifest.append({
                     "slide": i + 1,
+                    "start_seconds": round(visual_timeline_cursor, 3),
+                    "end_seconds": round(visual_timeline_cursor + segment_duration, 3),
+                    "duration_seconds": round(segment_duration, 3),
+                    "orientation": "horizontal",
+                    "query": page_broll_query or "",
+                    "title": item["page"].get("big", story.get("topic_title", "")),
+                    "layout": "minimal_story",
                     "asset": os.path.basename(broll_path) if broll_path else None,
-                    "source": "Pixabay" if broll_path else "native_motion_fallback",
+                    "source": "Pixabay" if broll_path else "native_fallback",
                     "reused": reused,
-                    "playback_seconds": round(float(item["dur"]), 2) if broll_path else 0,
+                    "playback_seconds": round(segment_duration, 2) if broll_path else 0,
                     "loop": False,
                 })
+                visual_timeline_cursor += segment_duration
 
             if len(broll_manifest) != len(page_data):
                 raise RuntimeError("Minimal Story 背景素材時間軸數量不完整。")
