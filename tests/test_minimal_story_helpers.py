@@ -91,6 +91,7 @@ class MiniStorySlideHtmlTests(unittest.TestCase):
             slide_duration=8.0,
         )
         self.assertIn(".insight.done { opacity: .72 !important; visibility: visible !important; }", document)
+        self.assertIn(".insight.done { opacity:.74 !important; visibility:visible !important; }", document)
         self.assertIn("grid-template-columns:minmax(0,1fr)", document)
         self.assertIn("background:rgba(14,35,61,.74)", document)
 
