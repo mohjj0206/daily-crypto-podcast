@@ -186,6 +186,20 @@ class TutorialCardModuleTests(unittest.TestCase):
 
 
 class BrandingModuleTests(unittest.TestCase):
+    def test_tutorial_card_renders_storyboard_emphasis_overlay_safely(self):
+        markup = tutorial_card_html({
+            "title": "鏈上數據",
+            "headline": "資金正在移動",
+            "truth": "觀察交易所流入",
+            "overlay_text": "本頁核心：資金方向",
+            "emphasis_words": ["交易所", "<BTC>"],
+        }, "")
+        self.assertIn("本頁核心：資金方向", markup)
+        self.assertIn("<b>交易所</b>", markup)
+        self.assertIn("&lt;BTC&gt;", markup)
+        self.assertIn("visual-overlay", markup)
+
+
     def test_special_topic_delegates_outro_rendering_to_shared_branding_core(self):
         from pathlib import Path
         import ast
