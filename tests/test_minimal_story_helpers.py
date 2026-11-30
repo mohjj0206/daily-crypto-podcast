@@ -174,7 +174,8 @@ class MiniStoryConfigurationTests(unittest.TestCase):
         source = inspect.getsource(build_minimal_story.render_short_story)
         self.assertIn("orientation=broll_engine.VERTICAL", source)
         self.assertIn("orientation=broll_engine.HORIZONTAL", source)
-        self.assertIn("拒絕輸出只有靜態底圖的 Shorts", source)
+        self.assertIn("改用原生動態背景；不以無關素材補位", source)
+        self.assertIn("_short_html(item[\"page\"], item[\"reveal\"], short_broll_path", source)
 
     def test_short_story_selects_opening_content_and_closing_pages(self):
         import inspect

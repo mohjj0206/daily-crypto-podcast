@@ -1095,6 +1095,7 @@ def render_short_story(story, main_result):
                 if clip_duration <= 0:
                     continue
                 # 每頁 Shorts 優先使用新直式實景素材；外部素材失敗時改用原生動態底圖。
+                short_broll_query = []
                 try:
                     short_broll_query = presentation.assign_broll_query({
                         "title": item["page"].get("big", story.get("topic_title", "")),
@@ -1112,22 +1113,25 @@ def render_short_story(story, main_result):
                     print(f"[Minimal Shorts] 第 {i + 1} 段 Pixabay 搜尋失敗，改用動態背景：{error}")
                     short_broll_path = None
                 if not short_broll_path:
-                    print(f"[Minimal Shorts] 第 {i + 1} 段直式素材不足，改以橫式素材裁切補位。")
+                    print(f"[Minimal Shorts] 第 {i + 1} 段直式素材不足，嘗試以同一主題的橫式素材裁切補位。")
                     try:
-                        short_broll_path = fetch_broll_reel(broll_engine,
-                            short_broll_query or ["cryptocurrency technology", "financial market screens"],
-                            clip_duration,
-                            orientation=broll_engine.HORIZONTAL,
-                            clip_seconds=4.0,
-                            max_clips=4,
-                        )
+                        # 只沿用本段口播推導出的具體查詢詞；沒有主題詞就不拿通用金融素材充數。
+                        if short_broll_query:
+                            short_broll_path = fetch_broll_reel(broll_engine,
+                                short_broll_query,
+                                clip_duration,
+                                orientation=broll_engine.HORIZONTAL,
+                                clip_seconds=4.0,
+                                max_clips=4,
+                            )
                     except Exception as error:
-                        print(f"[Minimal Shorts] 橫式背景素材備援失敗：{error}")
+                        print(f"[Minimal Shorts] 同主題橫式背景素材備援失敗：{error}")
                         short_broll_path = None
                 if not short_broll_path or not os.path.isfile(short_broll_path):
-                    raise RuntimeError(
-                        f"[Minimal Shorts] 第 {i + 1} 段沒有可用的背景影片；"
-                        "拒絕輸出只有靜態底圖的 Shorts。請檢查 Pixabay API 或素材庫。"
+                    short_broll_path = None
+                    print(
+                        f"[Minimal Shorts] 第 {i + 1} 段沒有通過相關性檢查的背景影片，"
+                        "改用原生動態背景；不以無關素材補位，也不因此中止整支 Shorts。"
                     )
                 doc = _short_html(item["page"], item["reveal"], short_broll_path, coin_context=story.get("topic_title", ""))
                 out = f"story_short_p{i}.mp4"
