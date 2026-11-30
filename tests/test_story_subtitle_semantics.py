@@ -1,6 +1,7 @@
 """Mini Story subtitle semantic-boundary regression tests."""
 
 import os
+import re
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -59,9 +60,9 @@ class StorySubtitleSemanticTests(unittest.TestCase):
 
         dialogue_lines = [line for line in ass.splitlines() if line.startswith("Dialogue:")]
         self.assertGreater(len(dialogue_lines), 1)
-        self.assertNotIn(r"\\N", ass)
+        self.assertNotIn(r"\N", ass)
         self.assertIn("WrapStyle: 2", ass)
-        self.assertTrue(all(r"\\q2" in line for line in dialogue_lines))
+        self.assertTrue(all(r"\q2" in line for line in dialogue_lines))
         parsed = []
         for line in dialogue_lines:
             fields = line.split(",", 9)
@@ -70,7 +71,7 @@ class StorySubtitleSemanticTests(unittest.TestCase):
         self.assertEqual(parsed[-1][1], "0:00:04.00")
         for previous, current in zip(parsed, parsed[1:]):
             self.assertEqual(previous[1], current[0])
-        visible_text = "".join(line.split(",,", 1)[1].split("}", 1)[-1] for line in dialogue_lines)
+        visible_text = "".join(re.sub(r"^\\{.*?\\}", "", line.split(",", 9)[9]) for line in dialogue_lines)
         self.assertEqual(visible_text, spoken)
 
 
