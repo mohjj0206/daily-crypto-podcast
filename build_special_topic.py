@@ -878,7 +878,7 @@ def write_audio_and_subtitles(results, intro_duration, dialogues):
             )
             events.append(
                 f"Dialogue: 0,{fmt_ass_time(segment_time)},{fmt_ass_time(end_time)},"
-                f"Default,,0,0,0,,{highlighted}"
+                f"Default,,0,0,0,,{{\\q2}}{highlighted}"
             )
             SPECIAL_SUBTITLE_TIMELINE.append({
                 "segment": len(SPECIAL_SUBTITLE_TIMELINE) + 1,
