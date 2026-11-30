@@ -5,6 +5,7 @@ import re
 import subprocess
 
 from media.ffmpeg_utils import verify_media_output
+from media.branding import prepare_intro_audio, probe_video_frame_count, render_intro_video
 from media.subtitles import split_caption_by_pixel_width
 
 
@@ -68,36 +69,10 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     intro_video_duration = 15.0 if has_intro_video else 0.0
     intro_dur = 0.0
     if has_intro_video:
-        intro_source_duration = float(
-            subprocess.check_output(
-                [
-                    "ffprobe", "-v", "error", "-show_entries", "format=duration",
-                    "-of", "default=noprint_wrappers=1:nokey=1", "info.mp3",
-                ]
-            ).decode().strip()
-        )
-        fade_duration = min(1.5, intro_source_duration) if intro_source_duration > 0 else 1.5
-        fade_start = max(0.0, min(13.5, intro_source_duration - fade_duration))
-        intro_audio_filter = (
-            f"afade=t=out:st={fade_start:.3f}:d={fade_duration:.3f},"
-            "apad=whole_dur=15"
-        )
-        subprocess.run(
-            [
-                "ffmpeg", "-y", "-i", "info.mp3", "-t", "15",
-                "-af", intro_audio_filter,
-                "-ar", "24000", "-ac", "1", "-c:a", "libmp3lame", "-b:a", "64k",
-                "intro_cut.mp3",
-            ],
-            check=True,
-        )
-        intro_dur = float(
-            subprocess.check_output(
-                [
-                    "ffprobe", "-v", "error", "-show_entries", "format=duration",
-                    "-of", "default=noprint_wrappers=1:nokey=1", "intro_cut.mp3",
-                ]
-            ).decode().strip()
+        intro_dur = prepare_intro_audio(
+            "info.mp3", "intro_cut.mp3",
+            target_duration=15.0, fade_duration=1.5,
+            sample_rate=24000, channels=1, bitrate="64k",
         )
         # 投影片時間軸與字幕共用同一個「真實片頭秒數」，避免片頭 15.0s 銜接處
         # 因音檔實際長度與硬寫 15.0 的微小落差而讓簡報與播報逐漸脫鉤。
@@ -553,16 +528,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
 
     create_outro_frame()
     if has_intro_video:
-        frame_count_output = subprocess.check_output(
-            [
-                "ffprobe", "-v", "error", "-select_streams", "v:0",
-                "-count_frames", "-show_entries", "stream=nb_read_frames",
-                "-of", "default=noprint_wrappers=1:nokey=1", "info.mp4",
-            ]
-        ).decode().strip()
-        source_frame_count = int(frame_count_output)
-        if source_frame_count <= 0:
-            raise RuntimeError("info.mp4 does not contain decodable video frames.")
+        source_frame_count = probe_video_frame_count("info.mp4")
         boomerang_frames = source_frame_count * 2
         intro_filter = (
             "[1:v]setpts=PTS-STARTPTS,"
@@ -577,16 +543,10 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             "[base][animation]overlay=630:98:shortest=1,"
             "fade=t=out:st=14:d=1,format=yuv420p[output]"
         )
-        subprocess.run(
-            [
-                "ffmpeg", "-y", "-loop", "1", "-framerate", str(VIDEO_FPS),
-                "-i", "intro_frame.png", "-i", "info.mp4",
-                "-filter_complex", intro_filter, "-map", "[output]", "-an",
-                "-t", "15", "-r", str(VIDEO_FPS), "-c:v", "libx264",
-                "-tune", "stillimage", "-preset", "medium", "-crf", VIDEO_CRF,
-                "-pix_fmt", "yuv420p", "intro.mp4",
-            ],
-            check=True,
+        render_intro_video(
+            ["-loop", "1", "-framerate", str(VIDEO_FPS), "-i", "intro_frame.png", "-i", "info.mp4"],
+            intro_filter, "output", "intro.mp4",
+            duration=15, fps=VIDEO_FPS, crf=VIDEO_CRF, preset="medium",
         )
 
     create_outro_video(outro_duration)
