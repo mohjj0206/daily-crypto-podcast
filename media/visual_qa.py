@@ -12,8 +12,8 @@ FRAME_BYTES = FRAME_WIDTH * FRAME_HEIGHT * 3
 # Each format keeps its own editorial rhythm. These are sampling cadences,
 # not hard limits on how long an editorial slide may remain on screen.
 VISUAL_QA_PROFILES = {
-    "short": {"sample_interval_seconds": 1.5, "max_samples": 48},
-    "main": {"sample_interval_seconds": 6.0, "max_samples": 48},
+    "short": {"sample_interval_seconds": 1.5, "max_samples": 48, "still_run_warning_seconds": 4.5},
+    "main": {"sample_interval_seconds": 6.0, "max_samples": 48, "still_run_warning_seconds": 24.0},
 }
 
 
@@ -47,7 +47,8 @@ def analyze_frame_samples(frame_bytes, *, width=FRAME_WIDTH, height=FRAME_HEIGHT
             "sample_count": 0, "black_frame_count": 0,
             "near_duplicate_pair_count": 0, "near_duplicate_ratio": 0.0,
             "average_luma": None, "minimum_luma": None,
-            "average_frame_difference": None, "warning_count": 1,
+            "average_frame_difference": None, "longest_still_run_samples": 0,
+            "warning_count": 1,
             "warnings": [{"code": "no_frames_sampled", "message": "沒有取得可分析的影格"}],
             "status": "warning",
         }
@@ -71,6 +72,14 @@ def analyze_frame_samples(frame_bytes, *, width=FRAME_WIDTH, height=FRAME_HEIGHT
         if difference <= duplicate_difference_threshold
     )
     duplicate_ratio = duplicate_count / len(differences) if differences else 0.0
+    longest_still_run = 0
+    current_still_run = 0
+    for difference in differences:
+        if difference <= duplicate_difference_threshold:
+            current_still_run += 1
+            longest_still_run = max(longest_still_run, current_still_run)
+        else:
+            current_still_run = 0
     warnings = []
     if black_count:
         warnings.append({
@@ -90,6 +99,7 @@ def analyze_frame_samples(frame_bytes, *, width=FRAME_WIDTH, height=FRAME_HEIGHT
         "black_frame_count": black_count,
         "near_duplicate_pair_count": duplicate_count,
         "near_duplicate_ratio": round(duplicate_ratio, 4),
+        "longest_still_run_samples": longest_still_run,
         "average_luma": round(sum(luma_means) / len(luma_means), 3),
         "minimum_luma": round(min(luma_means), 3),
         "average_frame_difference": round(
@@ -131,11 +141,24 @@ def analyze_rendered_video(path, duration_seconds, *, pipeline="unknown", label=
             check=True, capture_output=True, timeout=90,
         )
         metrics = analyze_frame_samples(result.stdout)
+        still_run_seconds = round(
+            metrics.get("longest_still_run_samples", 0) * effective_interval, 3
+        )
+        metrics["longest_still_run_seconds"] = still_run_seconds
+        still_limit = float(profile["still_run_warning_seconds"])
+        if still_run_seconds >= still_limit:
+            metrics["warnings"].append({
+                "code": "long_still_run_suspected",
+                "duration_seconds": still_run_seconds,
+                "threshold_seconds": still_limit,
+                "message": "連續抽樣畫面長時間幾乎沒有變化，請檢查該段是否過度靜止",
+            })
+            metrics["warning_count"] = len(metrics["warnings"])
+            metrics["status"] = "warning"
         metrics.update({
-            "status": metrics["status"],
             "profile": profile,
             "sample_interval_seconds": round(effective_interval, 3),
-            "analysis_method": "FFmpeg sampled RGB24 frames; luminance and adjacent-frame difference",
+            "analysis_method": "FFmpeg sampled RGB24 frames; luminance, adjacent-frame difference and format-specific still-run threshold",
         })
         return metrics
     except (OSError, subprocess.SubprocessError, ValueError) as error:
