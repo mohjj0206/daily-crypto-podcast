@@ -37,6 +37,7 @@ import presentation
 import script_writer
 import broll_engine
 import media_asset_library
+from media.branding import create_outro_frame as _create_shared_outro_frame, create_outro_video as _create_shared_outro_video
 import matplotlib
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 from opencc import OpenCC
@@ -764,45 +765,41 @@ def make_intro_video(coin_code):
     return intro_duration, True
 
 
-def create_outro_frame():
-    image = Image.new("RGB", (1280, 720), "#0b0b24")
-    draw = ImageDraw.Draw(image)
-    draw.rectangle((20, 20, 1260, 700), outline="#d6b66b", width=4)
-    avatar_path = os.path.join(BASE_DIR, "avatar.png")
-    if os.path.exists(avatar_path):
-        with Image.open(avatar_path) as avatar:
-            image.paste(
-                avatar.convert("RGB").resize((260, 260), Image.Resampling.LANCZOS),
-                (510, 30),
-            )
-    draw = ImageDraw.Draw(image)
-    title = "感謝收聽【幣看趨勢】｜別忘了按讚、訂閱、開啟小鈴鐺！"
-    title_font = load_font(40, True)
-    for index, line in enumerate(wrap_by_width(draw, title, title_font, 1160)):
-        bounds = draw.textbbox((0, 0), line, font=title_font)
-        draw.text(
-            ((1280 - (bounds[2] - bounds[0])) // 2, 315 + index * 50),
-            line,
-            fill="#f8fafc",
-            font=title_font,
-        )
-    subtitle = "留言告訴以太喵與比特汪，下一集你想看哪一顆幣？"
-    subtitle_font = load_font(28)
-    for index, line in enumerate(wrap_by_width(draw, subtitle, subtitle_font, 1160)):
-        bounds = draw.textbbox((0, 0), line, font=subtitle_font)
-        draw.text(
-            ((1280 - (bounds[2] - bounds[0])) // 2, 420 + index * 38),
-            line,
-            fill="#d6b66b",
-            font=subtitle_font,
-        )
+def _get_special_topic_brand_font_path():
+    font_path = next((path for path in FONTS if os.path.isfile(path)), None)
+    if not font_path:
+        raise RuntimeError("找不到可用的繁體中文字型，無法產生專題片尾。")
+    return font_path
 
-    overlay = Image.new("RGBA", image.size, (0, 0, 0, 0))
-    overlay_draw = ImageDraw.Draw(overlay)
-    overlay_draw.rectangle((60, 510, 600, 680), fill=(5, 6, 24, 185), outline=(214, 182, 107, 210), width=3)
-    overlay_draw.rectangle((680, 510, 1220, 680), fill=(5, 6, 24, 185), outline=(56, 217, 230, 210), width=3)
-    image = Image.alpha_composite(image.convert("RGBA"), overlay).convert("RGB")
-    image.save("outro_frame.png")
+
+def create_outro_frame():
+    """專題片尾使用共用品牌繪圖核心，只保留本節目的文案與版型設定。"""
+    return _create_shared_outro_frame(
+        1280,
+        720,
+        _get_special_topic_brand_font_path,
+        wrap_by_width,
+        title="感謝收聽【幣看趨勢】｜別忘了按讚、訂閱、開啟小鈴鐺！",
+        subtitle="留言告訴以太喵與比特汪，下一集你想看哪一顆幣？",
+        avatar_path=os.path.join(BASE_DIR, "avatar.png"),
+        background="#0b0b24",
+        border="#d6b66b",
+        title_color="#f8fafc",
+        subtitle_color="#d6b66b",
+        avatar_size=260,
+        avatar_position=(510, 30),
+        title_font_size=40,
+        subtitle_font_size=28,
+        title_y=315,
+        subtitle_y=420,
+        title_line_gap=50,
+        subtitle_line_gap=38,
+        safe_width=1160,
+        panels=(
+            {"rectangle": (90, 765, 900, 1020), "fill": (5, 6, 24, 185), "outline": (214, 182, 107, 210), "width": 4},
+            {"rectangle": (1020, 765, 1830, 1020), "fill": (5, 6, 24, 185), "outline": (56, 217, 230, 210), "width": 4},
+        ),
+    )
 
 
 def make_outro_assets():
@@ -842,16 +839,8 @@ def make_outro_assets():
         ],
         check=True,
     )
-    subprocess.run(
-        [
-            "ffmpeg", "-y", "-loop", "1", "-framerate", "24",
-            "-i", "outro_frame.png", "-t", f"{OUTRO_DURATION:g}",
-            "-vf", "fade=t=in:st=0:d=1,fade=t=out:st=10:d=2,format=yuv420p",
-            "-an", "-r", "24", "-c:v", "libx264",
-            "-tune", "stillimage", "-preset", "ultrafast",
-            "-pix_fmt", "yuv420p", "outro.mp4",
-        ],
-        check=True,
+    _create_shared_outro_video(
+        OUTRO_DURATION, 1280, 720, 24, "18"
     )
 
 

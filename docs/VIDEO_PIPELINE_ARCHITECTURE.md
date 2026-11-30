@@ -1,0 +1,58 @@
+# Video Production Architecture
+
+## Goal
+
+All program formats use one production core. A program may choose its editorial structure, aspect ratio, duration, and visual theme, but must not reimplement shared media operations.
+
+## Current entry points
+
+| Program | Entry point | Main output | Short output |
+|---|---|---|---|
+| Daily podcast | `build_and_upload.py` → `media_engine.render_main_video` | Daily 16:9 | `media_engine.render_short_video` |
+| Minimal Story | `build_minimal_story.py` | `story_main.mp4` | `story_short.mp4` |
+| Special Topic | `build_special_topic.py` | `output_topic.mp4` | Topic short path |
+| Evergreen Tutorial | `build_special_topic.py` → `media_engine.render_tutorial_episode` | `tutorial_main.mp4` | `tutorial_short.mp4` |
+
+## Shared-core contract
+
+The following capabilities belong to shared modules. Program entry points may pass configuration and copy, but should not duplicate the implementation:
+
+- Branding: intro/outro frame layout, encoding, fade timing, channel copy and avatar placement (`media/branding.py`).
+- Audio: TTS segment generation, outro audio, narration/music mixing and silence handling (`media/tts.py`, `media/audio.py`).
+- Timeline: narration offsets, slide anchors, reveal events and duration validation (`media/timeline.py`).
+- Subtitles: ASS formatting, text normalization, wrapping and timed reveal (`media/subtitles.py`, `media/story_subtitles.py`, `media/broadcast_subtitles.py`).
+- Hosts: reusable host assets and speaker-state compositing (`media/avatars.py`, `media/avatar_compositor.py`).
+- B-roll: retrieval, reuse policy, validation, manifests and fallback policy (`broll_engine.py`, `media_asset_library.py`).
+- Output validation and concatenation (`media/ffmpeg_utils.py`).
+
+A format-specific renderer should be limited to composing its editorial layout from these services.
+
+## Migration status
+
+### Completed in this change
+
+- `media/branding.py` now accepts program-specific outro copy, avatar placement, colors, panel geometry, and dimensions while retaining a single frame drawing implementation.
+- Special Topic delegates its outro frame and outro video rendering to the shared branding module. Its distinctive 16:9 topic copy and two lower call-to-action panels remain configuration, not a second renderer.
+- Regression tests guard against reintroducing local outro drawing/encoding in Special Topic.
+
+### Remaining migration work
+
+1. Extract one shared intro audio/video preparation service and migrate Daily, Minimal Story, Special Topic, and Tutorial to it. Keep optional program-specific intro title cards as layout configuration.
+2. Consolidate landscape and vertical host compositing behind one compositor with explicit aspect-ratio/layout configuration.
+3. Consolidate narration/subtitle/speaker timing into one canonical timeline object; remove independent clock calculations where possible.
+4. Unify B-roll policy and manifests so each format differs only by orientation and layout constraints.
+5. Route all final concatenation, audio mix, and output verification through shared media services.
+6. Add cross-entry-point contract tests and representative render smoke tests before removing compatibility wrappers.
+
+## Non-goals
+
+- Do not force 16:9 and 9:16 to use identical layouts.
+- Do not remove program-specific charts, data cards, storytelling structure, or editorial choices.
+- Do not rewrite every renderer in one risky change. Migrate one shared capability at a time and keep every workflow runnable.
+
+## Acceptance criteria
+
+- A shared branding or media rule change reaches every applicable program without editing each program's local implementation.
+- Each program entry point passes explicit configuration to shared services instead of carrying its own FFmpeg/Pillow implementation for shared behavior.
+- Unit tests cover shared service behavior and integration tests cover all workflow entry points.
+- A code-level test pass is not treated as proof of visual quality; generated MP4s must still be inspected.
