@@ -577,8 +577,8 @@ class AvatarModuleTests(unittest.TestCase):
         self.assertIn("dog_shocked_react.mp4", command)
         self.assertIn("between(t,1.000000,3.000000)", graph)
         self.assertIn("between(t,5.000000,7.000000)", graph)
-        self.assertIn("[cat_reaction_src][7:v]alphamerge[cat_reaction]", graph)
-        self.assertIn("[dog_reaction_src][7:v]alphamerge[dog_reaction]", graph)
+        self.assertIn("[cat_reaction_src][cat_reaction_mask]alphamerge[cat_reaction]", graph)
+        self.assertIn("[dog_reaction_src][dog_reaction_mask]alphamerge[dog_reaction]", graph)
 
 
 class AudioModuleTests(unittest.TestCase):
