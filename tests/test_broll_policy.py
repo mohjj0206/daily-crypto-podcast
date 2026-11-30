@@ -142,7 +142,7 @@ class BrollPolicyTests(unittest.TestCase):
         self.assertIn("timeline_overlap", codes)
         self.assertIn("long_visual_segment", codes)
 
-    def test_visual_timeline_quality_analyzer_ignores_small_rounding_gaps(self):
+    def test_visual_timeline_normalization_preserves_end_before_start_for_diagnostics(self):\n        timeline = normalize_visual_timeline([\n            {"segment": "broken", "start_seconds": 8, "end_seconds": 5,\n             "duration_seconds": 3},\n        ])\n        self.assertEqual(timeline[0]["start_seconds"], 8.0)\n        self.assertEqual(timeline[0]["end_seconds"], 5.0)\n        result = analyze_visual_timeline(timeline)\n        codes = [item["code"] for item in result["warnings"]]\n        self.assertIn("end_before_start", codes)\n\n    def test_visual_timeline_quality_analyzer_ignores_small_rounding_gaps(self):
         timeline = normalize_visual_timeline([
             {"segment": 1, "start_seconds": 0, "duration_seconds": 4},
             {"segment": 2, "start_seconds": 4.1, "duration_seconds": 3},
