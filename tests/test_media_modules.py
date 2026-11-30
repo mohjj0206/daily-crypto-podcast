@@ -246,7 +246,7 @@ class StorySubtitleModuleTests(unittest.TestCase):
         cleaned = clean_subtitle_text(
             "BTC 價格 1.25 美元，跌幅 27.53%！", PresentationStub
         )
-        self.assertEqual(cleaned, "BTC 價格 1.25 美元跌幅 27.53%")
+        self.assertEqual(cleaned, "BTC 價格 1.25 美元，跌幅 27.53%！")
 
 
 class ThumbnailModuleTests(unittest.TestCase):
