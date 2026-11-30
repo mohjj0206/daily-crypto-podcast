@@ -925,19 +925,7 @@ def render_main_story(story):
         for fn in slide_videos:
             handle.write(f"file '{os.path.abspath(fn)}'\n")
         handle.write(f"file '{os.path.abspath('outro.mp4')}'\n")
-    base_result = subprocess.run(
-        ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", concat_list,
-         "-c", "copy", "story_base.mp4"],
-        capture_output=True,
-        text=True,
-    )
-    if base_result.returncode != 0:
-        print("[Minimal] 底片拼接（story_base.mp4）失敗，stderr 末尾內容：")
-        print(base_result.stderr[-2000:])
-        raise subprocess.CalledProcessError(
-            base_result.returncode, base_result.args,
-            output=base_result.stdout, stderr=base_result.stderr,
-        )
+    _concat_media(concat_list, "story_base.mp4")
     _ensure_nonempty_file("story_base.mp4", "主片底片")
 
     # 5. 字幕 + 雙頭像 + 混音合成最終主片。
@@ -1202,10 +1190,7 @@ def render_short_story(story, main_result):
     with open(list_name, "w", encoding="utf-8") as handle:
         for fn in clips:
             handle.write(f"file '{os.path.abspath(fn)}'\n")
-    subprocess.run(
-        ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_name,
-         "-c", "copy", "story_short_base.mp4"], check=True,
-    )
+    _concat_media(list_name, "story_short_base.mp4")
     short_subtitle_events = []
     short_speaker_intervals = {"F": [], "M": []}
     # Rebase captions and speaker states onto the concatenated Shorts clock.
