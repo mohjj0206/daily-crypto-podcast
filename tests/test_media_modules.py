@@ -460,8 +460,8 @@ class AvatarModuleTests(unittest.TestCase):
 
         command = run.call_args.args[0]
         graph = command[command.index("-filter_complex") + 1]
-        self.assertIn("overlay=x=24:y=1666", graph)
-        self.assertIn("overlay=x=836:y=1666", graph)
+        self.assertIn("overlay=x=27:y=1738", graph)
+        self.assertIn("overlay=x=881:y=1738", graph)
         self.assertIn("between(t,1.000000,2.000000)", graph)
         self.assertIn("between(t,3.000000,4.000000)", graph)
         self.assertEqual(command[-1], "short_final.mp4")
@@ -492,8 +492,8 @@ class AvatarModuleTests(unittest.TestCase):
         self.assertIn("custom.ass", graph)
         self.assertIn("between(t,2.000000,4.000000)", graph)
         self.assertIn("between(t,5.000000,6.000000)", graph)
-        self.assertIn("overlay=x=42", graph)
-        self.assertIn("overlay=x=1653", graph)
+        self.assertIn("overlay=x=48", graph)
+        self.assertIn("overlay=x=1776", graph)
         self.assertEqual(command[-1], "final.mp4")
         self.assertEqual(output, "final.mp4")
         self.assertTrue(run.call_args.kwargs["check"])
