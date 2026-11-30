@@ -57,7 +57,7 @@ class StoryResearchTests(unittest.TestCase):
         slides = [{
             "big": "成本結構",
             "lines": [],
-            "dialogue": [{"text": "長期持有者的成本結構會影響市場供給。" * 20}],
+            "dialogue": [{"text": "長期持有者的成本結構會影響市場供給。" * 30}],
         }]
         covered, matched = _section_covered_by_content(title, slides)
         self.assertTrue(covered)
@@ -66,17 +66,17 @@ class StoryResearchTests(unittest.TestCase):
     def test_unrelated_short_slides_cannot_combine_to_fake_chapter_coverage(self):
         title = "第一篇｜長期持有者成本結構"
         slides = [
-            {"big": "市場背景", "lines": [], "dialogue": [{"text": "長期持有者的觀察。" * 5}]},
-            {"big": "其他議題", "lines": [], "dialogue": [{"text": "成本結構可能影響供給。" * 5}]},
+            {"big": "市場背景", "lines": [], "dialogue": [{"text": "長期持有者的觀察。" * 15}]},
+            {"big": "其他議題", "lines": [], "dialogue": [{"text": "成本結構可能影響供給。" * 15}]},
         ]
         covered, _ = _section_covered_by_content(title, slides)
         self.assertFalse(covered)
 
     def test_target_length_scales_with_source_size(self):
-        self.assertEqual(_custom_target_range("x" * 7000), (5000, 6500))
-        self.assertEqual(_custom_target_range("x" * 12000), (7000, 9000))
-        self.assertEqual(_custom_target_range("x" * 22000), (9000, 12000))
-        self.assertEqual(_custom_target_range("x" * 40000), (11000, 14000))
+        self.assertEqual(_custom_target_range("x" * 7000), (7000, 9000))
+        self.assertEqual(_custom_target_range("x" * 12000), (11000, 14000))
+        self.assertEqual(_custom_target_range("x" * 22000), (16000, 20000))
+        self.assertEqual(_custom_target_range("x" * 40000), (22000, 26000))
 
     def test_extracts_only_requested_h1_source_blocks(self):
         material = (

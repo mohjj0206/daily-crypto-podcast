@@ -408,7 +408,7 @@ def build_custom_story(material, prices):
     try:
         raw = script_writer.call_gemini(
             STORY_SYSTEM_PROMPT + "\n\n" + prompt,
-            max_output_tokens=32768,
+            max_output_tokens=49152,
             timeout=480,
             json_mode=True,
         )
@@ -607,7 +607,7 @@ def build_custom_story(material, prices):
 """
             expanded_raw = script_writer.call_gemini(
                 STORY_SYSTEM_PROMPT + "\n\n" + expansion_prompt,
-                max_output_tokens=32768, timeout=360, json_mode=True,
+                max_output_tokens=49152, timeout=480, json_mode=True,
             )
             expanded_data = _parse_story_json(expanded_raw)
             expanded_story, expanded_lengths, expanded_total, expanded_missing = _validate_story_output(

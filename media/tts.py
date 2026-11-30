@@ -10,6 +10,7 @@ import urllib.request
 
 
 TTS_SSML_BYTE_LIMIT = 4500
+_EMOTION_TAG = re.compile(r"\[(excited|serious|analytical|debate)\]")
 
 
 def _ssml_document(text, build_ssml_inner):
@@ -28,16 +29,22 @@ def _split_tts_text(text, build_ssml_inner):
     if fits(raw):
         return [raw]
 
-    pieces = [part for part in re.split(r"(?<=[，。！？、；：…!?;\n])", raw) if part]
+    pieces = [part for part in re.split(r"(?<=[，。！？、；：…!?;\\n])", raw) if part]
     chunks = []
     buffer = ""
+    active_emotion = None
     for piece in pieces or [raw]:
+        markers = _EMOTION_TAG.findall(piece)
+        if active_emotion and not markers:
+            piece = f"[{active_emotion}]{piece}"
         candidate = f"{buffer}{piece}"
         if buffer and not fits(candidate):
             chunks.append(buffer)
             buffer = piece
         else:
             buffer = candidate
+        if markers:
+            active_emotion = markers[-1]
     if buffer:
         chunks.append(buffer)
 
@@ -47,16 +54,22 @@ def _split_tts_text(text, build_ssml_inner):
             fitted.append(chunk)
             continue
         start = 0
+        active_emotion = None
         while start < len(chunk):
+            prefix = f"[{active_emotion}]" if active_emotion and not _EMOTION_TAG.match(chunk[start:]) else ""
             low, high, best = 1, len(chunk) - start, 1
             while low <= high:
                 mid = (low + high) // 2
-                if fits(chunk[start:start + mid]):
+                if fits(prefix + chunk[start:start + mid]):
                     best = mid
                     low = mid + 1
                 else:
                     high = mid - 1
-            fitted.append(chunk[start:start + best])
+            fragment = chunk[start:start + best]
+            fitted.append(prefix + fragment)
+            markers = _EMOTION_TAG.findall(fragment)
+            if markers:
+                active_emotion = markers[-1]
             start += best
     return [part.strip() for part in fitted if part.strip()] or [raw]
 

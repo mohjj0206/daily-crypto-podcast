@@ -108,7 +108,7 @@ def _section_covered_by_content(title, slides):
         content = " ".join(str(value) for value in fragments).lower()
         matched = {keyword for keyword in keywords if keyword in content}
         best_matches.update(matched)
-        if spoken_chars >= 300 and len(matched) >= minimum_matches:
+        if spoken_chars >= 500 and len(matched) >= minimum_matches:
             return True, sorted(matched)
     return False, sorted(best_matches)
 
@@ -118,12 +118,12 @@ def _custom_target_range(material):
     source_chars = len(material or "")
     # 依原稿長度提高篇幅，避免把數萬字研究稿壓縮成短摘要。
     if source_chars <= 8000:
-        return 5000, 6500
-    if source_chars <= 16000:
         return 7000, 9000
+    if source_chars <= 16000:
+        return 11000, 14000
     if source_chars <= 30000:
-        return 9000, 12000
-    return 11000, 14000
+        return 16000, 20000
+    return 22000, 26000
 
 
 def _extract_source_section_blocks(material, section_titles):
