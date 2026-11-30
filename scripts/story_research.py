@@ -92,12 +92,15 @@ def _section_coverage_keywords(title):
 
 
 def _section_covered_by_content(title, slides):
-    """確認至少一張投影片有足量口播及多個主題詞，避免跨全片偶然撞詞。"""
+    """檢查與章節主題相關的口播；允許同一論點分散在多頁，但不累加無關頁面。"""
     keywords = _section_coverage_keywords(title)
     if not keywords:
         return False, []
-    best_matches = set()
+
     minimum_matches = 1 if len(keywords) == 1 else 2
+    relevant_spoken_chars = 0
+    relevant_matches = set()
+
     for slide in slides:
         fragments = [slide.get("big", "")] + list(slide.get("lines") or [])
         spoken_chars = 0
@@ -105,13 +108,19 @@ def _section_covered_by_content(title, slides):
             spoken = item.get("text", "") if isinstance(item, dict) else str(item)
             fragments.append(spoken)
             spoken_chars += len(spoken)
+
         content = " ".join(str(value) for value in fragments).lower()
         matched = {keyword for keyword in keywords if keyword in content}
-        best_matches.update(matched)
-        if spoken_chars >= 500 and len(matched) >= minimum_matches:
-            return True, sorted(matched)
-    return False, sorted(best_matches)
+        # 只有本頁本身命中足夠主題詞，才計入口播字數；避免把不同議題的短頁
+        # 拼在一起，誤判成某一章已經講清楚。
+        if len(matched) >= minimum_matches:
+            relevant_spoken_chars += spoken_chars
+            relevant_matches.update(matched)
 
+    return (
+        relevant_spoken_chars >= 500 and len(relevant_matches) >= minimum_matches,
+        sorted(relevant_matches),
+    )
 
 def _custom_target_range(material):
     """依原始研究稿篇幅調整深度主題口播長度，避免所有素材都被壓成 9～11 分鐘。"""
