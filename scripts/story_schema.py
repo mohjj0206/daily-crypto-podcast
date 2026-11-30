@@ -123,12 +123,26 @@ def _normalize_story(raw, news_items, prices, require_source=False):
     if not slides:
         raise ValueError("story 沒有可用的 slides")
 
+    closing = []
+    for line in data.get("closing") or []:
+        role = "男" if str(line.get("role")) == "男" else "女"
+        text = _clean_text(line.get("text"))
+        if text:
+            closing.append((role, text))
+    if not closing:
+        closing = [
+            ("女", "回到今天的問題，現有證據支持的只有我們剛才確認的這些；還沒被驗證的部分，不能先當成結論。"),
+            ("男", "後續真正值得追蹤的，是能改變這個判斷的新數據。這裡是《幣看深潛》，我們下集繼續拆解。"),
+        ]
+
     return {
         "topic_title": _clean_text(data.get("topic_title") or "極簡故事"),
         "topic_summary": _clean_text(data.get("topic_summary")),
         "broll_keywords": str(data.get("broll_keywords") or "cryptocurrency,finance,data"),
         "yt_title": _clean_text(data.get("yt_title") or data.get("topic_title") or "極簡故事"),
         "opening": opening,
+        "closing_title": _clean_text(data.get("closing_title") or "本集最後判斷"),
+        "closing": closing,
         "slides": slides,
     }
 
@@ -153,5 +167,10 @@ def _fallback_story(news_items, prices):
         "broll_keywords": "cryptocurrency,finance,data",
         "yt_title": topic_title,
         "opening": opening,
+        "closing_title": "本集最後判斷",
+        "closing": [
+            ("女", "今天的資料能支持的結論到這裡，仍有尚未驗證的部分，不能把推測當成事實。"),
+            ("男", "接下來要觀察的是能否出現新的證據。這裡是《幣看深潛》，我們下集見。"),
+        ],
         "slides": slides,
     }
