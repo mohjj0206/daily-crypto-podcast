@@ -1044,6 +1044,23 @@ def create_slides(coin_code, market, trigger, articles, dialogues):
             draw.text((100, body_y), line, fill="#f8fafc", font=body_font)
             body_y += line_height
 
+        if not chart_path:
+            # 無素材時仍保留原生向量構圖，不留下空白側欄；有 Pixabay 面板時會覆蓋此備援圖形。
+            panel_color = metadata["color"]
+            draw.rounded_rectangle(
+                (850, 220, 1210, 560),
+                radius=24,
+                fill=(7, 16, 32, 150),
+                outline=panel_color,
+                width=4,
+            )
+            node_boxes = [(900, 285, 980, 365), (1080, 285, 1160, 365), (990, 430, 1070, 510)]
+            for left, top, right, bottom in node_boxes:
+                draw.ellipse((left, top, right, bottom), fill=(10, 28, 48, 220), outline=panel_color, width=5)
+            draw.line((980, 325, 1080, 325), fill=panel_color, width=7)
+            draw.line((940, 365, 1030, 430), fill=panel_color, width=7)
+            draw.line((1120, 365, 1030, 430), fill=panel_color, width=7)
+
         if chart_path:
             chart_y = max(body_y + 12, 300)
             if chart_y + 285 > 595:
