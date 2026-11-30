@@ -1370,14 +1370,10 @@ def run_coin_special():
     )
     print("[Pixabay] 覆蓋率只作為製片品質記錄；未取得素材時已使用原生動態背景，不阻擋成片。")
     _concat_media("topic_list.txt", "topic_base.mp4")
-    subprocess.run(
-        [
-            "ffmpeg", "-y", "-i", "topic_base.mp4", "-i", "podcast_topic.mp3",
-            "-vf", "ass=subs_topic.ass", "-c:v", "libx264",
-            "-preset", "ultrafast", "-crf", "26", "-c:a", "aac",
-            "-b:a", "128k", "-shortest", "output_topic.mp4",
-        ],
-        check=True,
+    mux_video_audio(
+        "topic_base.mp4", "podcast_topic.mp3", "output_topic.mp4",
+        video_filter="ass=subs_topic.ass",
+        fps=24, crf="26", preset="ultrafast", audio_bitrate="128k",
     )
     validate_topic_output("output_topic.mp4")
     create_thumbnail(coin_code, title, market, topic_icon)
