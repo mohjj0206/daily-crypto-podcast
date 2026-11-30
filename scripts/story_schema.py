@@ -118,6 +118,7 @@ def _normalize_story(raw, news_items, prices, require_source=False):
             {
                 **slide,
                 "visual_type": slide.get("visual_type") or ("chart" if normalized_chart else "broll"),
+                "composition": slide.get("composition"),
             },
             len(slides) + 1,
             fallback_query=visual_query_fallback,
@@ -129,6 +130,7 @@ def _normalize_story(raw, news_items, prices, require_source=False):
                 "metrics": _normalize_metrics(slide.get("metrics"), require_source),
                 "chart": normalized_chart,
                 "visual_type": scene["visual_type"],
+                "composition": scene["composition"],
                 "visual_query": scene["visual_query"],
                 "visual_prompt": scene["visual_prompt"],
                 "motion": scene["motion"],
