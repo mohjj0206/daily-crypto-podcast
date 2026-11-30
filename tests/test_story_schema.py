@@ -51,7 +51,7 @@ class StorySchemaTests(unittest.TestCase):
                 {"big": "空白頁", "lines": [], "dialogue": [{"role": "男", "text": "略過"}]},
                 {
                     "big": "BTC 現價",
-                    "lines": ["市場焦點這句很長超過上限", "數據觀察"],
+                    "lines": ["市場焦點這句很長超過原本十四字上限仍須完整保留", "數據觀察"],
                     "dialogue": [{"role": "女", "text": "這裡有一個可驗證的數據。"}],
                 },
             ],
@@ -80,6 +80,7 @@ class StorySchemaTests(unittest.TestCase):
         story = _fallback_story([{"title": "BTC ETF 資金流"}], {})
         self.assertTrue(story["slides"])
         self.assertIn("BTC ETF", story["topic_title"])
+        self.assertIn("他喵的", story["slides"][0]["dialogue"][0][1])
 
 
 if __name__ == "__main__":
