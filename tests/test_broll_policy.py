@@ -1,0 +1,99 @@
+import json
+import os
+import tempfile
+import unittest
+from unittest.mock import Mock, patch
+
+from media.broll_policy import (
+    build_broll_report,
+    fetch_broll_reel,
+    format_broll_attribution,
+    write_broll_report,
+)
+
+
+class FakeBrollEngine:
+    def __init__(self):
+        self.sources = []
+        self.audit = []
+        self.summary = {"accepted": 1}
+        self.stats = {"horizontal": {"requested": 1, "success": 1}}
+
+    def fetch_pixabay_broll_reel(self, *args, **kwargs):
+        return "assets/reel.mp4"
+
+    def get_episode_manifest(self):
+        return list(self.sources)
+
+    def get_episode_audit(self):
+        return list(self.audit)
+
+    def get_episode_audit_summary(self):
+        return dict(self.summary)
+
+    def get_episode_stats(self):
+        return dict(self.stats)
+
+
+class BrollPolicyTests(unittest.TestCase):
+    def test_fetch_broll_reel_uses_shared_engine_and_validates_nonempty_file(self):
+        engine = FakeBrollEngine()
+        with patch("media.broll_policy.os.path.isfile", return_value=True), patch(
+            "media.broll_policy.os.path.getsize", return_value=1024
+        ):
+            result = fetch_broll_reel(
+                engine, "bitcoin mining", 12.0, "horizontal",
+                clip_seconds=4.0, max_clips=5,
+            )
+        self.assertEqual(result, "assets/reel.mp4")
+
+    def test_fetch_broll_reel_returns_none_for_missing_or_failed_assets(self):
+        engine = FakeBrollEngine()
+        with patch("media.broll_policy.os.path.isfile", return_value=False):
+            self.assertIsNone(
+                fetch_broll_reel(engine, "bitcoin", 8, "vertical")
+            )
+        engine.fetch_pixabay_broll_reel = Mock(side_effect=RuntimeError("API down"))
+        self.assertIsNone(fetch_broll_reel(engine, "bitcoin", 8, "vertical"))
+
+    def test_manifest_has_one_schema_and_deduplicates_source_assets(self):
+        engine = FakeBrollEngine()
+        engine.sources = [
+            {"provider": "Pixabay", "asset_id": "1", "source_url": "https://p/1"},
+            {"provider": "Pixabay", "asset_id": "1-copy", "source_url": "https://p/1"},
+            {"provider": "Pixabay", "asset_id": "2", "source_url": ""},
+        ]
+        report = build_broll_report(
+            engine, "daily", timeline=[{"slide": 1, "asset": "clip.mp4"}]
+        )
+        self.assertEqual(report["schema_version"], 1)
+        self.assertEqual(report["pipeline"], "daily")
+        self.assertEqual(report["unique_assets"], 2)
+        self.assertEqual(len(report["source_assets"]), 2)
+        self.assertEqual(report["timeline"][0]["slide"], 1)
+        self.assertIn("search_audit_summary", report)
+        self.assertIn("stats", report)
+
+    def test_write_manifest_and_attribution_use_shared_schema(self):
+        engine = FakeBrollEngine()
+        engine.sources = [{
+            "provider": "Pixabay",
+            "asset_id": "abc",
+            "title": "Bitcoin mining",
+            "creator": "Creator",
+            "source_url": "https://pixabay.com/videos/example/",
+        }]
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "manifest.json")
+            report = write_broll_report(path, engine, "tutorial")
+            with open(path, "r", encoding="utf-8") as handle:
+                saved = json.load(handle)
+        self.assertEqual(saved, report)
+        attribution = format_broll_attribution(engine.sources)
+        self.assertIn("Bitcoin mining", attribution)
+        self.assertIn("https://pixabay.com/videos/example/", attribution)
+        self.assertIn("Creator", attribution)
+
+
+if __name__ == "__main__":
+    unittest.main()
