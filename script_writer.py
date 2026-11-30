@@ -306,7 +306,7 @@ def generate_script(mdata, dca_data, config):
 2. 列出支持核心問題的關鍵證據，優先交叉驗證不同來源；注意來源是否為原始資料、統計口徑、時間範圍及資料延遲。若只有單一來源或來源品質有限，明確降低結論強度，不可把「至少兩個來源」當成形式門檻，也不可補造證據。
 3. 對每個重要推論找出至少一個替代解釋或反證方向；特別避免把鏈上地址直接等同真實主體、把相關性說成因果、把協議使用量直接等同代幣價值。
 4. 決定敘事應從哪個問題或事件開始、如何推進、在哪裡收束；不必包含傳統開場、行情快篩、多空辯論、預測或投資心法。
-5. 從以下 {candidate_count} 個候選視覺素材中，依本集敘事需要挑選 1 到 {candidate_count} 張並重新排序；不要為了湊張數選不相關素材。每張必須回傳 source_slot（候選編號）與 title（具體標題），source_slot 不可重複。並為每張分鏡指定 visual_type、visual_query（英文且具體，必須對應本頁事件／機制／數據）、visual_prompt（主體、場景、構圖）、motion、overlay_text、emphasis_words。若是可視化數據或既有圖表，visual_type 優先 chart 或 infographic；真實事件用 broll/photo；概念機制用 illustration/vector；不要把所有頁面都指定成 broll。visual_query 不得只寫 bitcoin、crypto、finance 等泛詞。候選素材：{slide_slots}。若本集啟用 DCA，必須保留候選編號 {dca_candidate_slot} 的模擬帳本圖卡。
+5. 從以下 {candidate_count} 個候選視覺素材中，依本集敘事需要挑選 1 到 {candidate_count} 張並重新排序；不要為了湊張數選不相關素材。每張必須回傳 source_slot（候選編號）與 title（具體標題），source_slot 不可重複。並為每張分鏡指定 visual_type、composition、visual_query（英文且具體，必須對應本頁事件／機制／數據）、visual_prompt（主體、場景、構圖）、motion、overlay_text、emphasis_words。composition 僅可為 side_panel、full_bleed、split_panel、chart_support、none：概念插畫／向量圖通常 side_panel，真實事件實景可 full_bleed，原生圖表或數據資訊圖以 chart_support／none 為主；若畫面已有原生圖表，不要再塞入搶焦點的背景。每頁只選一個主要視覺焦點，避免素材和文字互相擠壓。若是可視化數據或既有圖表，visual_type 優先 chart 或 infographic；真實事件用 broll/photo；概念機制用 illustration/vector；不要把所有頁面都指定成 broll。visual_query 不得只寫 bitcoin、crypto、finance 等泛詞。候選素材：{slide_slots}。若本集啟用 DCA，必須保留候選編號 {dca_candidate_slot} 的模擬帳本圖卡。
 6. narrative_flow 用自然語言描述本集實際敘事順序、主題間因果關係、哪些主題應深入、哪些只需帶過；不得用第一幕、第二幕、第三幕或任何固定段落數。
 7. slide_news：最多 3 筆真正適合做新聞圖卡的新聞摘要；沒有足夠新聞就回傳較少筆，不要硬湊。
 8. slide_week：只有當今日資料足以支持未來 24 小時條件推演時才提供，最多 3 條；不適用時回傳空陣列。
@@ -329,7 +329,7 @@ def generate_script(mdata, dca_data, config):
   "evidence_notes": "本集證據清單，標示資料來源、日期/期間、口徑與限制",
   "counter_evidence": "最強反方證據或替代解釋",
   "unknowns": "尚未能確認、會影響結論的關鍵未知",
-  "slide_plan": [{{"source_slot": 1, "title": "具體標題", "visual_type": "broll|photo|illustration|vector|chart|infographic|native", "visual_query": "具體英文搜尋詞", "visual_prompt": "構圖與視覺主體描述", "motion": "slow_zoom_in|slow_zoom_out|pan_left|pan_right|pan_up|pan_down|parallax|static", "overlay_text": "畫面重點短句", "emphasis_words": ["重點詞"], "transition": "fade|cut|dissolve|wipe"}}],
+  "slide_plan": [{{"source_slot": 1, "title": "具體標題", "visual_type": "broll|photo|illustration|vector|chart|infographic|native", "composition": "side_panel|full_bleed|split_panel|chart_support|none", "visual_query": "具體英文搜尋詞", "visual_prompt": "構圖與視覺主體描述", "motion": "slow_zoom_in|slow_zoom_out|pan_left|pan_right|pan_up|pan_down|parallax|static", "overlay_text": "畫面重點短句", "emphasis_words": ["重點詞"], "transition": "fade|cut|dissolve|wipe"}}],
   "slide_news": [],
   "slide_week": []
 }}"""
