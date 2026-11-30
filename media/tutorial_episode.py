@@ -2,7 +2,7 @@
 
 
 from media.timeline import NarrationTimeline
-from media.broll_policy import fetch_broll_reel
+from media.broll_policy import fetch_broll_reel, write_broll_report
 from media.ffmpeg_utils import verify_media_output
 
 
@@ -72,6 +72,14 @@ def render_tutorial_episode(
             encoded = base64.b64encode(chart_file.read()).decode("ascii")
         chart_markup = f'<img alt="" src="data:image/png;base64,{encoded}">'
     broll_engine.reset_episode_rotation()
+    tutorial_visual_timeline = []
+    if has_intro and intro_dur > 0:
+        tutorial_visual_timeline.append({
+            "segment": "intro", "start_seconds": 0.0,
+            "end_seconds": round(intro_dur, 3), "duration_seconds": round(intro_dur, 3),
+            "orientation": "horizontal", "source": "native_fallback",
+            "title": "教學片頭", "layout": "intro",
+        })
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         try:
@@ -97,8 +105,21 @@ def render_tutorial_episode(
                     broll_path = None
                 if not broll_path:
                     print(f"[Tutorial] 第 {index} 張沒有新 Pixabay 素材，改用動態背景，不重複舊素材。")
+                card_start = float(card_starts[index - 1])
+                card_duration = float(card_durations[index - 1])
+                tutorial_visual_timeline.append({
+                    "segment": index,
+                    "start_seconds": round(card_start, 3),
+                    "end_seconds": round(card_start + card_duration, 3),
+                    "duration_seconds": round(card_duration, 3),
+                    "orientation": "horizontal",
+                    "source": "Pixabay" if broll_path else "native_fallback",
+                    "query": query,
+                    "title": str(card.get("title") or f"教學重點 {index}"),
+                    "layout": str(card.get("layout") or "tutorial_card"),
+                })
                 record_tutorial_card(
-                    browser, index, card, card_durations[index - 1], markup, broll_path
+                    browser, index, card, card_duration, markup, broll_path
                 )
         finally:
             browser.close()
@@ -126,6 +147,26 @@ def render_tutorial_episode(
         require_audio=True,
     )
     print(f"[Tutorial Render QA] 主片通過：{main_duration:.2f}s")
+    outro_start = speech_end
+    outro_duration_total = max(0.0, expected_main_duration - outro_start)
+    if outro_duration_total > 0:
+        tutorial_visual_timeline.append({
+            "segment": "outro", "start_seconds": round(outro_start, 3),
+            "end_seconds": round(expected_main_duration, 3),
+            "duration_seconds": round(outro_duration_total, 3),
+            "orientation": "horizontal", "source": "native_fallback",
+            "title": "教學片尾", "layout": "outro",
+        })
+    write_broll_report(
+        "tutorial_broll_manifest.json", broll_engine, "tutorial_main",
+        timeline=tutorial_visual_timeline,
+        extra={
+            "output_path": "tutorial_main.mp4",
+            "expected_output_duration": round(expected_main_duration, 3),
+            "verified_output_duration": round(main_duration, 3),
+            "timeline_source": "NarrationTimeline card groups + intro/outro durations",
+        },
+    )
     short_path, short_duration = render_tutorial_short(tutorial)
     short_duration = verify_media_output(
         short_path,
