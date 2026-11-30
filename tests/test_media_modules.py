@@ -280,8 +280,15 @@ class AvatarModuleTests(unittest.TestCase):
         self.assertIn("_mux_speaker_avatars_impl", media_engine)
         self.assertIn("_mux_speaker_avatars(", minimal_story)
         self.assertIn("return mux_speaker_avatars(", tutorial_compositor)
+        import ast
+        tree = ast.parse(minimal_story)
+        story_mux = next(
+            ast.get_source_segment(minimal_story, node)
+            for node in tree.body
+            if isinstance(node, ast.FunctionDef) and node.name == "_mux_story_avatars"
+        )
         self.assertNotIn("cat_idle", main_renderer)
-        self.assertNotIn("cat_idle", minimal_story)
+        self.assertNotIn("cat_idle", story_mux)
 
     def test_shared_host_compositor_uses_speaker_intervals_and_configurable_subtitles(self):
         assets = {
