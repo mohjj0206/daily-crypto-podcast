@@ -400,7 +400,7 @@ body {{
 .avatar-placeholder {{
   position:absolute; bottom:24px; left:24px; width:165px; height:165px; z-index:3;
   display:grid; place-items:center; border:3px solid #fbbf24; border-radius:50%;
-  color:#fbbf24; background:#111827; font-size:52px;
+  color:#fbbf24; background:#111827; font-size:78px;
 }}
 .avatar.cat {{ left:24px; }}
 .avatar.dog {{ right:24px; }}
