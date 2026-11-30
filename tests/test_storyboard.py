@@ -1,0 +1,67 @@
+import unittest
+
+from media.storyboard import (
+    STORYBOARD_VERSION,
+    apply_storyboard,
+    normalize_scene,
+    normalize_storyboard,
+)
+
+
+class StoryboardSchemaTests(unittest.TestCase):
+    def test_normalize_scene_accepts_supported_visual_fields(self):
+        scene = normalize_scene({
+            "scene_id": 7,
+            "visual_type": "illustration",
+            "visual_query": "bitcoin mining facility editorial illustration",
+            "visual_prompt": "isometric cutaway of a mining facility",
+            "motion": "pan_left",
+            "overlay_text": "礦工成本正在改變",
+            "emphasis_words": ["成本", "算力"],
+        }, 1)
+        self.assertEqual(scene["scene_id"], 7)
+        self.assertEqual(scene["visual_type"], "illustration")
+        self.assertEqual(scene["motion"], "pan_left")
+        self.assertEqual(scene["emphasis_words"], ["成本", "算力"])
+
+    def test_invalid_model_values_fall_back_safely(self):
+        scene = normalize_scene({
+            "visual_type": "unknown",
+            "motion": "teleport",
+            "visual_query": "   ",
+            "overlay_text": "x" * 100,
+        }, 3, fallback_query="ethereum validator nodes")
+        self.assertEqual(scene["visual_type"], "broll")
+        self.assertEqual(scene["motion"], "slow_zoom_in")
+        self.assertEqual(scene["visual_query"], "ethereum validator nodes")
+        self.assertEqual(len(scene["overlay_text"]), 48)
+
+    def test_storyboard_has_version_and_scene_count(self):
+        storyboard = normalize_storyboard([
+            {"title": "鏈上資金流向", "visual_type": "vector"},
+            {"title": "交易所流入", "visual_type": "chart"},
+        ])
+        self.assertEqual(storyboard["schema_version"], STORYBOARD_VERSION)
+        self.assertEqual(storyboard["scene_count"], 2)
+        self.assertEqual([item["scene_id"] for item in storyboard["scenes"]], [1, 2])
+
+    def test_apply_storyboard_preserves_existing_slide_fields_and_adds_fallback(self):
+        slides = [{"title": "比特幣礦工成本", "body": "礦工收入與成本變化"}]
+        storyboard = apply_storyboard(
+            slides,
+            fallback_query_builder=lambda slide: "bitcoin mining economics",
+        )
+        self.assertEqual(slides[0]["body"], "礦工收入與成本變化")
+        self.assertEqual(slides[0]["visual_query"], "bitcoin mining economics")
+        self.assertEqual(slides[0]["broll_query"], "bitcoin mining economics")
+        self.assertEqual(storyboard["scene_count"], 1)
+
+    def test_fallback_builder_failure_does_not_break_normalization(self):
+        def broken(_slide):
+            raise RuntimeError("not available")
+        storyboard = normalize_storyboard([{"title": "測試"}], fallback_query_builder=broken)
+        self.assertEqual(storyboard["scenes"][0]["visual_query"], "")
+
+
+if __name__ == "__main__":
+    unittest.main()
