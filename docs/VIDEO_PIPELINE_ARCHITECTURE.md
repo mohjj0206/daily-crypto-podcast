@@ -40,13 +40,14 @@ A format-specific renderer should be limited to composing its editorial layout f
 - Daily, Minimal Story, and Tutorial now use `NarrationTimeline` as the canonical absolute narration clock, including elapsed time and speaker intervals; page/card-specific layouts still consume the shared clock.
 - Finalization: shared concat, FFmpeg audio/video mux, and ffprobe output verification (`media/ffmpeg_utils.py`); voice/music mixing (`media/audio.py`).
 - Daily, Minimal Story, Special Topic, and Tutorial now use shared output validation; common concat and final mux helpers are used where a program does not require a custom multi-layer filter graph.
+- `tests/test_video_pipeline_contracts.py` guards the cross-entry-point architecture and performs a real one-second FFmpeg smoke render for shared A/V muxing and dual-host compositing when FFmpeg is available.
 - Daily, Minimal Story, Special Topic, Tutorial main and Shorts now request reels through `media/broll_policy.fetch_broll_reel()`; layout-specific fallback presentation remains in each renderer.
 - Daily, Minimal Story, Special Topic, and Tutorial use the same versioned B-roll report schema and attribution formatter from `media/broll_policy.py`.
 
 ### Remaining migration work
 
 1. Connect remaining subtitle events, slide anchors, page/card boundaries, and final duration expectations directly to the canonical narration clock.
-2. Add render smoke tests with representative MP4 artifacts and inspect visual synchronization before removing compatibility wrappers.
+2. Run TEST_MODE renders for representative Daily, Minimal Story, Special Topic, and Tutorial MP4s; inspect slide/narration sync, host placement, B-roll motion, intro/outro, and audio transitions before removing compatibility wrappers.
 
 ## Non-goals
 

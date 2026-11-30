@@ -1,0 +1,149 @@
+"""Cross-entry-point contracts and real FFmpeg smoke tests for the shared video core."""
+
+import os
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+from media.avatar_compositor import mux_speaker_avatars
+from media.ffmpeg_utils import mux_video_audio, verify_media_output
+from PIL import Image
+
+
+class SharedVideoPipelineContractTests(unittest.TestCase):
+    def test_all_programs_route_broll_requests_through_shared_policy(self):
+        paths = (
+            "media/main_renderer.py",
+            "media/short_renderer.py",
+            "build_minimal_story.py",
+            "build_special_topic.py",
+            "media/tutorial_episode.py",
+            "media/tutorial_short.py",
+        )
+        for path in paths:
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn("fetch_broll_reel(broll_engine,", source, path)
+            self.assertNotIn("broll_engine.fetch_pixabay_broll_reel(", source, path)
+
+    def test_long_form_programs_use_shared_narration_clock(self):
+        for path in (
+            "media/main_renderer.py",
+            "build_minimal_story.py",
+            "media/tutorial_episode.py",
+        ):
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn("NarrationTimeline", source, path)
+
+    def test_host_composition_is_owned_by_shared_compositor(self):
+        daily = Path("media/main_renderer.py").read_text(encoding="utf-8")
+        minimal = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        compositor = Path("media/avatar_compositor.py").read_text(encoding="utf-8")
+        self.assertIn('dependencies["mux_speaker_avatars"]', daily)
+        self.assertIn("_mux_speaker_avatars(", minimal)
+        self.assertIn("_mux_vertical_speaker_avatars(", minimal)
+        self.assertIn("def mux_speaker_avatars(", compositor)
+        self.assertIn("def mux_vertical_speaker_avatars(", compositor)
+
+    def test_final_validation_is_shared_across_publishable_outputs(self):
+        for path in (
+            "build_and_upload.py",
+            "build_minimal_story.py",
+            "build_special_topic.py",
+            "media/tutorial_episode.py",
+            "media/main_renderer.py",
+            "media/short_renderer.py",
+        ):
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn("verify_media_output", source, path)
+
+
+@unittest.skipUnless(
+    shutil.which("ffmpeg") and shutil.which("ffprobe"),
+    "FFmpeg/ffprobe are not installed in this environment",
+)
+class SharedVideoRenderSmokeTests(unittest.TestCase):
+    def test_real_ffmpeg_mux_and_dual_host_compositor(self):
+        with tempfile.TemporaryDirectory(prefix="shared_video_smoke_") as directory:
+            previous_cwd = os.getcwd()
+            try:
+                os.chdir(directory)
+                subprocess.run(
+                    [
+                        "ffmpeg", "-y", "-f", "lavfi", "-i",
+                        "color=c=0x101827:s=320x180:r=24:d=1",
+                        "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", "base.mp4",
+                    ],
+                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                )
+                subprocess.run(
+                    [
+                        "ffmpeg", "-y", "-f", "lavfi", "-i",
+                        "sine=frequency=440:sample_rate=48000:duration=1",
+                        "-c:a", "libmp3lame", "-b:a", "96k", "voice.mp3",
+                    ],
+                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                )
+
+                for name, rgba in (
+                    ("cat_idle.png", (240, 170, 80, 255)),
+                    ("cat_talk.png", (255, 210, 120, 255)),
+                    ("dog_idle.png", (90, 160, 240, 255)),
+                    ("dog_talk.png", (130, 200, 255, 255)),
+                ):
+                    Image.new("RGBA", (32, 32), rgba).save(name)
+
+                with open("smoke.ass", "w", encoding="utf-8") as handle:
+                    handle.write(
+                        "[Script Info]\nScriptType: v4.00+\nPlayResX: 320\nPlayResY: 180\n\n"
+                        "[V4+ Styles]\n"
+                        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, "
+                        "OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, "
+                        "ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
+                        "Alignment, MarginL, MarginR, MarginV, Encoding\n"
+                        "Style: Default,Arial,16,&H00FFFFFF,&H000000FF,&H00000000,"
+                        "&H64000000,0,0,0,0,100,100,0,0,1,1,0,2,10,10,10,1\n\n"
+                        "[Events]\n"
+                        "Format: Layer, Start, End, Style, Name, MarginL, MarginR, "
+                        "MarginV, Effect, Text\n"
+                    )
+
+                duration = mux_video_audio(
+                    "base.mp4", "voice.mp3", "mux_smoke.mp4",
+                    video_filter="ass=smoke.ass",
+                    fps=24, crf="28", preset="ultrafast",
+                    audio_bitrate="96k",
+                    expected_duration=1.0, tolerance=0.35,
+                )
+                self.assertGreater(duration, 0.5)
+
+                mux_speaker_avatars(
+                    "base.mp4", "voice.mp3", "host_smoke.mp4",
+                    {"F": [(0.0, 0.5)], "M": [(0.5, 1.0)]},
+                    0.0, 1.0,
+                    create_speaker_avatars=lambda _talk_videos: {
+                        "cat_idle": "cat_idle.png",
+                        "cat_speaking": "cat_talk.png",
+                        "dog_idle": "dog_idle.png",
+                        "dog_speaking": "dog_talk.png",
+                    },
+                    video_fps=24,
+                    video_crf="28",
+                    subtitle_path="smoke.ass",
+                    cat_position=(8, 100),
+                    dog_position=(280, 100),
+                    avatar_size=32,
+                    audio_bitrate="96k",
+                )
+                host_duration = verify_media_output(
+                    "host_smoke.mp4", expected_duration=1.0, tolerance=0.35
+                )
+                self.assertGreater(host_duration, 0.5)
+                self.assertGreater(os.path.getsize("host_smoke.mp4"), 0)
+            finally:
+                os.chdir(previous_cwd)
+
+
+if __name__ == "__main__":
+    unittest.main()
