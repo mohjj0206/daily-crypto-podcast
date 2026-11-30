@@ -493,6 +493,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "compare_positive": compare_positive,
                     "compare_risk": compare_risk,
                     "ticker_items": ticker_items,
+                    "overlay_text": planned_item.get("overlay_text") or "",
+                    "emphasis_words": planned_item.get("emphasis_words") or [],
                     "insights": slide_insights,
                     "insight_labels": {"mvrv": mvrv_info.get("display_name", "MVRV Z-Score")},
                     "broll_path": broll_path,
