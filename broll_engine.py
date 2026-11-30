@@ -169,7 +169,17 @@ def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL,
             "local_file": os.path.basename(image_path),
         })
     digest = os.path.basename(image_path).split(".")[0][:16]
-    output = os.path.join("assets", "broll_cache", f"pixabay_image_motion_{digest}_{int(duration)}s.mp4")
+    motion_key = str(motion or "slow_zoom_in").lower()
+    if motion_key not in {
+        "slow_zoom_in", "slow_zoom_out", "pan_left", "pan_right",
+        "pan_up", "pan_down", "parallax", "static",
+    }:
+        motion_key = "slow_zoom_in"
+    orientation_key = str(orientation or "horizontal").lower().replace("/", "_")
+    output = os.path.join(
+        "assets", "broll_cache",
+        f"pixabay_image_motion_{digest}_{orientation_key}_{motion_key}_{int(duration * 1000)}ms.mp4",
+    )
     os.makedirs(os.path.dirname(output), exist_ok=True)
     if os.path.isfile(output) and os.path.getsize(output) > 0:
         return output
