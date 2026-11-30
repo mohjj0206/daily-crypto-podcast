@@ -430,6 +430,32 @@ class RenderedVisualQATests(unittest.TestCase):
                 [item["code"] for item in still_result["warnings"]],
             )
 
+    def test_rendered_scene_relevance_audits_final_frames_against_scene_queries(self):
+        from media.visual_qa import audit_rendered_scene_relevance
+
+        timeline = [
+            {"segment": 1, "start_seconds": 0, "end_seconds": 4,
+             "source": "Pixabay", "query": "bitcoin mining facility"},
+            {"segment": 2, "start_seconds": 4, "end_seconds": 8,
+             "source": "native_fallback", "query": "native chart"},
+            {"segment": 3, "start_seconds": 8, "end_seconds": 12,
+             "source": "Pixabay", "query": "ethereum validator nodes"},
+        ]
+        with patch("media.visual_qa.subprocess.run"), patch(
+            "media.broll_visual_relevance.score_image_relevance",
+            side_effect=[
+                {"available": True, "accepted": True, "score": 0.31},
+                {"available": True, "accepted": False, "score": 0.12},
+            ],
+        ) as score:
+            result = audit_rendered_scene_relevance("final.mp4", timeline)
+        self.assertEqual(score.call_count, 2)
+        self.assertEqual(result["attempted"], 2)
+        self.assertEqual(result["accepted"], 1)
+        self.assertEqual(result["rejected"], 1)
+        self.assertEqual(result["status"], "warning")
+        self.assertEqual(result["scenes"][1]["query"], "ethereum validator nodes")
+
     def test_output_validation_attaches_non_blocking_frame_diagnostics(self):
         from media.visual_qa import analyze_rendered_video
 
