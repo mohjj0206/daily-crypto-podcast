@@ -2,7 +2,7 @@
 
 
 from media.timeline import NarrationTimeline
-from media.emotional_reactions import build_reaction_intervals
+from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.storyboard import normalize_scene
 from media.broll_policy import attach_output_validation, fetch_broll_reel, write_broll_report
 from media.ffmpeg_utils import verify_media_output
@@ -168,6 +168,7 @@ def render_tutorial_episode(
     tutorial_reactions = build_reaction_intervals(
         tutorial_reaction_events, speaker_intervals
     )
+    write_reaction_report("tutorial_host_reactions.json", "tutorial_main", tutorial_reactions)
     mux_tutorial_avatars(
         "tutorial_visual.mp4", "tutorial_bed.mp3", "tutorial_main.mp4",
         speaker_intervals, intro_dur, speech_end,
