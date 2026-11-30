@@ -84,3 +84,40 @@ def verify_media_output(path, expected_duration=None, tolerance=1.25, require_au
                 f"(difference {difference:.2f}s)"
             )
     return duration
+
+
+def mux_video_audio(
+    video_path,
+    audio_path,
+    output_path,
+    *,
+    video_filter=None,
+    fps=24,
+    crf="20",
+    preset="medium",
+    audio_bitrate="128k",
+    movflags=None,
+    expected_duration=None,
+    tolerance=1.25,
+    ffmpeg="ffmpeg",
+):
+    """共用最終影音封裝：統一 H.264/AAC/yuv420p，輸出後立即 ffprobe 驗收。"""
+    command = [ffmpeg, "-y", "-i", video_path, "-i", audio_path]
+    if video_filter:
+        command.extend(["-vf", video_filter])
+    command.extend([
+        "-map", "0:v:0", "-map", "1:a:0",
+        "-c:v", "libx264", "-preset", str(preset), "-crf", str(crf),
+        "-r", str(fps), "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", str(audio_bitrate),
+    ])
+    if movflags:
+        command.extend(["-movflags", str(movflags)])
+    command.extend(["-shortest", output_path])
+    subprocess.run(command, check=True)
+    return verify_media_output(
+        output_path,
+        expected_duration=expected_duration,
+        tolerance=tolerance,
+        require_audio=True,
+    )
