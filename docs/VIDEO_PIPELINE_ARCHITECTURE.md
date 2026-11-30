@@ -48,6 +48,19 @@ A format-specific renderer should be limited to composing its editorial layout f
 
 1. Run TEST_MODE renders for representative Daily, Minimal Story, Special Topic, and Tutorial MP4s; inspect slide/narration sync, host placement, B-roll motion, intro/outro, and audio transitions before removing compatibility wrappers.
 
+## Versioned storyboard contract
+
+`media/storyboard.py` defines the shared, versioned scene schema (`schema_version=1`). Each scene can carry:
+
+- `visual_type`: `broll`, `photo`, `illustration`, `vector`, `chart`, `infographic`, or `native`.
+- `visual_query` and `visual_prompt`: topic-specific retrieval terms and composition intent.
+- `motion`: a constrained camera-motion instruction, with safe fallback to `slow_zoom_in`.
+- `overlay_text` and `emphasis_words`: concise on-screen emphasis metadata.
+- `transition`: scene transition intent.
+
+The Daily editorial brief now requests these fields as part of its `slide_plan`; `script_writer.py` validates and normalizes them before caching the generated script. The Daily main renderer uses `visual_query` for retrieval, honors explicit photo/illustration/vector preferences when the image fallback is needed, and avoids placing generic B-roll over a selected chart/native data visual. Visual intent is also written to `main_broll_manifest.json` for audit.
+
+The schema is deliberately additive: legacy cached scripts without these fields continue to render using the existing topic-query fallback. The storyboard metadata does not override the narration clock or invent data. Other program formats can adopt the same schema incrementally while retaining their own visual layouts and pacing.
 ## Non-goals
 
 - Do not force 16:9 and 9:16 to use identical layouts.
