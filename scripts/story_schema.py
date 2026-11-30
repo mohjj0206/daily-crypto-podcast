@@ -145,7 +145,7 @@ def _fallback_story(news_items, prices):
         {
             "big": topic_title,
             "lines": ["今日重點", "一次看懂"],
-            "dialogue": [("女", "今天的市場出現關鍵變化，我們用生活化的方式把它講清楚。")],
+            "dialogue": [("女", "他喵的，今天這組訊息有點不尋常；我們先把證據和風險拆清楚。")],
         }
     ]
     return {
