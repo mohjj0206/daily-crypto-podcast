@@ -38,7 +38,10 @@ import script_writer
 import broll_engine
 import media_asset_library
 from media.broll_policy import fetch_broll_reel, format_broll_attribution, write_broll_report
-from media.ffmpeg_utils import concat_media as _concat_media, mux_video_audio, verify_media_output
+from media.ffmpeg_utils import concat_media as _concat_media, verify_media_output
+from media.timeline import NarrationTimeline
+from media.avatars import create_speaker_avatars
+from media.avatar_compositor import mux_speaker_avatars
 from media.branding import (create_intro_frame as _create_shared_intro_frame, create_outro_frame as _create_shared_outro_frame, create_outro_video as _create_shared_outro_video, prepare_intro_audio, probe_video_frame_count, render_intro_video)
 import matplotlib
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
@@ -63,6 +66,7 @@ OUTRO_PAUSE = 1.5
 SPECIAL_SLIDE_ANCHOR_INDEXES = {}
 SPECIAL_SLIDE_ANCHOR_TITLES = {}
 SPECIAL_SLIDE_START_TIMES = {}
+SPECIAL_SPEAKER_INTERVALS = {"F": [], "M": []}
 FONTS = (
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
@@ -800,13 +804,16 @@ def fmt_ass_time(seconds):
     return f"{int(hours)}:{int(minutes):02d}:{remaining_seconds:05.2f}"
 
 
-def write_audio_and_subtitles(results, intro_duration):
-    global SPECIAL_SLIDE_START_TIMES
+def write_audio_and_subtitles(results, intro_duration, dialogues):
+    global SPECIAL_SLIDE_START_TIMES, SPECIAL_SPEAKER_INTERVALS
+    narration_timeline = NarrationTimeline(start_time=intro_duration)
     dialogue_starts = {}
-    dialogue_cursor = float(intro_duration)
     for dialogue_index, _filename, _spoken_text, duration in sorted(results, key=lambda item: item[0]):
-        dialogue_starts[dialogue_index] = dialogue_cursor
-        dialogue_cursor += float(duration)
+        dialogue_starts[dialogue_index] = narration_timeline.cursor
+        role = dialogues[dialogue_index][0]
+        narration_timeline.append(role, duration)
+    dialogue_cursor = narration_timeline.cursor
+    SPECIAL_SPEAKER_INTERVALS = narration_timeline.speaker_intervals
     SPECIAL_SLIDE_START_TIMES = {
         slide_number: dialogue_starts[dialogue_index]
         for slide_number, dialogue_index in SPECIAL_SLIDE_ANCHOR_INDEXES.items()
@@ -1199,7 +1206,7 @@ def run_coin_special():
     results = synthesize_dialogues(dialogues)
     intro_duration, has_intro = make_intro_video(coin_code)
     make_outro_assets()
-    dialogue_end = write_audio_and_subtitles(results, intro_duration)
+    dialogue_end = write_audio_and_subtitles(results, intro_duration, dialogues)
 
     make_topic_chart(coin_code, market)
     slides = create_slides(coin_code, market, trigger, articles, dialogues)
@@ -1368,10 +1375,17 @@ def run_coin_special():
     )
     print("[Pixabay] 覆蓋率只作為製片品質記錄；未取得素材時已使用原生動態背景，不阻擋成片。")
     _concat_media("topic_list.txt", "topic_base.mp4")
-    mux_video_audio(
+    mux_speaker_avatars(
         "topic_base.mp4", "podcast_topic.mp3", "output_topic.mp4",
-        video_filter="ass=subs_topic.ass",
-        fps=24, crf="26", preset="ultrafast", audio_bitrate="128k",
+        SPECIAL_SPEAKER_INTERVALS, intro_duration, dialogue_end,
+        create_speaker_avatars=create_speaker_avatars,
+        video_fps=24,
+        video_crf="26",
+        subtitle_path="subs_topic.ass",
+        cat_position=(28, 520),
+        dog_position=(1100, 520),
+        avatar_size=168,
+        audio_bitrate="128k",
     )
     validate_topic_output("output_topic.mp4")
     create_thumbnail(coin_code, title, market, topic_icon)
