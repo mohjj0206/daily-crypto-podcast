@@ -38,7 +38,7 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
     line_markup = "".join(
         f'<div class="insight" data-i="{i}"><span class="insight-index">{i + 1:02d}</span>'
         f'<span>{html.escape(ln)}</span></div>'
-        for i, ln in enumerate(lines[:4])
+        for i, ln in enumerate(lines)
     )
     metric_cards = []
     for metric_index, item in enumerate(metrics[:4]):
