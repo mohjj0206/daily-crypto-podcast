@@ -377,6 +377,13 @@ class RenderedVisualQATests(unittest.TestCase):
         self.assertEqual(result["sample_count"], 5)
         self.assertEqual(result["warning_count"], 0)
 
+    def test_frame_analyzer_reports_longest_consecutive_still_run(self):
+        bright = self._solid_frame(180, 180, 180)
+        result = analyze_frame_samples(
+            bright + bright + bright + bright + bright, width=2, height=2
+        )
+        self.assertEqual(result["longest_still_run_samples"], 4)
+
     def test_visual_qa_profiles_keep_short_and_main_sampling_distinct(self):
         self.assertLess(
             profile_for_output("daily_shorts", "short")["sample_interval_seconds"],
