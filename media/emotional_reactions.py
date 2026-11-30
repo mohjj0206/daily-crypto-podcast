@@ -23,6 +23,25 @@ DEFAULT_REACTION_DURATION = 2.4
 DEFAULT_COOLDOWN_SECONDS = 6.0
 
 
+
+_NEGATION_OR_HYPOTHETICAL = re.compile(
+    r"(?:並未|尚未|沒有|未曾|未見|未有|不會|不再|避免|防止|是否|會否|"
+    r"假設|如果|若是|萬一|可能會|可能出現|尚不|並非)$"
+)
+
+
+def _matched_trigger_names(text):
+    matched = []
+    for name, pattern in REACTION_RULES:
+        for match in pattern.finditer(text):
+            prefix = text[max(0, match.start() - 8):match.start()]
+            if _NEGATION_OR_HYPOTHETICAL.search(prefix):
+                continue
+            matched.append(name)
+            break
+    return matched
+
+
 def _event_fields(event):
     if isinstance(event, dict):
         start = event.get("start_seconds", event.get("start", 0))
@@ -61,7 +80,7 @@ def build_reaction_intervals(
         if not fields:
             continue
         start, end, text = fields
-        matched = [name for name, pattern in REACTION_RULES if pattern.search(text)]
+        matched = _matched_trigger_names(text)
         if not matched:
             continue
         for speaker_code, speaker_name in (("F", "cat"), ("M", "dog")):
