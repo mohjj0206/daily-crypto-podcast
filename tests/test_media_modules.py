@@ -276,6 +276,14 @@ class BrandingModuleTests(unittest.TestCase):
         self.assertIn("visual-overlay", markup)
 
 
+    def test_special_topic_reserves_a_visual_panel_beside_editorial_copy(self):
+        from pathlib import Path
+        source = Path("build_special_topic.py").read_text(encoding="utf-8")
+        self.assertIn('text_width = 1080 if chart_path else 650', source)
+        self.assertIn('scene["composition"] == "side_panel"', source)
+        self.assertIn('overlay=850:220', source)
+        self.assertIn('"composition": scene["composition"]', source)
+
     def test_special_topic_delegates_outro_rendering_to_shared_branding_core(self):
         from pathlib import Path
         import ast
