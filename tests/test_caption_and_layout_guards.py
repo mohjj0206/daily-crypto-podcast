@@ -9,7 +9,7 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
     def test_daily_report_uses_pixel_width_wrapping_and_center_position(self):
         source = inspect.getsource(main_renderer.render_main_video)
         self.assertIn("split_caption_by_pixel_width", source)
-        self.assertIn(r"\an2\pos(960,965)", source)
+        self.assertIn(r"\an2\pos(960,1062)", source)
 
     def test_broadcast_captions_use_pixel_width_and_explicit_center(self):
         source = inspect.getsource(broadcast_subtitles.write_broadcast_ass)
@@ -20,7 +20,7 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
         source = inspect.getsource(short_renderer.render_short_video)
         self.assertIn("short_audio.wav", source)
         self.assertIn("split_caption_by_pixel_width", source)
-        self.assertIn("short_caption_max_width = SHORT_VIDEO_WIDTH - 160", source)
+        self.assertIn("short_caption_max_width = SHORT_VIDEO_WIDTH - 440", source)
         self.assertIn("Shorts audio timeline mismatch", source)
         self.assertIn("Shorts subtitle timeline does not cover the full narration", source)
         self.assertIn("tolerance=0.35", source)
