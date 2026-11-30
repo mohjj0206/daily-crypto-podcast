@@ -287,8 +287,8 @@ def render_short_video(sdata, mdata, config, *, dependencies):
         1, fallback_query=short_broll_query,
     )
     short_broll_query = short_scene["visual_query"]
-    short_broll_path = fetch_broll_reel(
-        broll_engine, short_broll_query, short_audio_duration,
+    short_broll_path = fetch_broll_reel(broll_engine,
+        short_broll_query, short_audio_duration,
         orientation=broll_engine.VERTICAL, clip_seconds=4.0, max_clips=12,
         motion=short_scene["motion"],
     )
