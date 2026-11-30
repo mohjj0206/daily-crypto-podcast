@@ -833,13 +833,18 @@ def render_main_story(story):
                         "illustration": ("illustration",),
                         "vector": ("vector",),
                     }.get(scene["visual_type"])
-                    requested_broll = fetch_broll_reel(
-                        broll_engine, page_broll_query, item["dur"],
-                        orientation=broll_engine.HORIZONTAL,
-                        clip_seconds=4.0, max_clips=12,
-                        image_types=preferred_image_types,
-                        motion=scene["motion"],
-                    )
+                    has_native_chart = bool(item["page"].get("chart"))
+                    if scene["visual_type"] in ("chart", "native") and has_native_chart:
+                        requested_broll = None
+                        print(f"[Minimal] 第 {i + 1} 頁使用原生數據圖表作為主視覺，不疊加泛用素材。")
+                    else:
+                        requested_broll = fetch_broll_reel(
+                            broll_engine, page_broll_query, item["dur"],
+                            orientation=broll_engine.HORIZONTAL,
+                            clip_seconds=4.0, max_clips=12,
+                            image_types=preferred_image_types,
+                            motion=scene["motion"],
+                        )
                 except Exception as error:
                     print(f"[Minimal] 第 {i + 1} 段 Pixabay 素材搜尋失敗，改用原生動態背景：{error}")
                     requested_broll = None
