@@ -27,7 +27,7 @@ from media.tutorial_assets import tutorial_intro_and_outro
 from media.tutorial_short import render_tutorial_short
 from media.thumbnails import write_tutorial_thumb
 from media.main_renderer import _verify_rendered_video_duration, render_main_video
-from media.short_renderer import render_short_video
+from media.short_renderer import render_short_video, _build_short_speaker_timeline
 from media.slide_renderer import render_animated_slide
 from media.slide_capture import capture_slide_video
 from media.topic_art import generate_topic_icon
