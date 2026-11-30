@@ -7,7 +7,7 @@ import subprocess
 from media.ffmpeg_utils import concat_media, verify_media_output
 from media.branding import create_intro_frame, prepare_intro_audio, probe_video_frame_count, render_intro_video
 from media.timeline import NarrationTimeline
-from media.broll_policy import fetch_broll_reel
+from media.broll_policy import fetch_broll_reel, write_broll_report
 from media.subtitles import split_caption_by_pixel_width
 
 
@@ -373,6 +373,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         ),
     }
 
+    main_visual_timeline = []
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         try:
@@ -437,6 +438,21 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                 else:
                     compare_positive, compare_risk = ("", "")
 
+                slide_start = float(slide_start_times[idx])
+                slide_duration = float(slide_durations[idx - 1])
+                main_visual_timeline.append({
+                    "segment": idx,
+                    "start": round(slide_start, 3),
+                    "end": round(slide_start + slide_duration, 3),
+                    "duration_seconds": round(slide_duration, 3),
+                    "orientation": "horizontal",
+                    "source": "Pixabay" if broll_path else "native_fallback",
+                    "query": broll_query or "",
+                    "title": title,
+                    "layout": layout,
+                    "reveal_count": len(slide_reveal_map.get(idx) or []),
+                })
+
                 slide_data = {
                     "label": f"幣看趨勢｜比特幣與加密貨幣情報　{today_str}",
                     "title": title,
@@ -489,6 +505,39 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         f"{broll_stats['requested']}｜失敗 {broll_stats['failed']}｜"
         f"缺少金鑰 {broll_stats['missing_key']}｜覆蓋率 {coverage:.0%}"
     )
+    # 主片投影片時間軸品質紀錄：保留旁白錨點、停留時間、版型與 B-Roll 實際來源。
+    total_slide_seconds = sum(item["duration_seconds"] for item in main_visual_timeline)
+    broll_seconds = sum(
+        item["duration_seconds"] for item in main_visual_timeline
+        if item["source"] == "Pixabay"
+    )
+    write_broll_report(
+        "main_broll_manifest.json",
+        broll_engine,
+        "daily_main",
+        timeline=main_visual_timeline,
+        extra={
+            "slide_count": len(main_visual_timeline),
+            "total_slide_seconds": round(total_slide_seconds, 3),
+            "pixabay_slide_seconds": round(broll_seconds, 3),
+            "pixabay_time_coverage": round(
+                broll_seconds / total_slide_seconds, 4
+            ) if total_slide_seconds else 0.0,
+            "longest_slide_seconds": round(
+                max((item["duration_seconds"] for item in main_visual_timeline), default=0.0),
+                3,
+            ),
+            "timeline_source": "NarrationTimeline slide anchors + TTS durations",
+        },
+    )
+    print(
+        f"[Visual QA] 主片時間軸已輸出：{len(main_visual_timeline)} 張投影片｜"
+        f"最長停留 {max((item['duration_seconds'] for item in main_visual_timeline), default=0.0):.2f}s｜"
+        f"B-Roll 時間覆蓋 {broll_seconds / total_slide_seconds:.0%}"
+        if total_slide_seconds else
+        "[Visual QA] 主片時間軸為空，請檢查投影片錨點。"
+    )
+
     # 覆蓋率只作為品質觀察，不作為製片阻擋條件。
     # Pixabay API/金鑰/配額屬外部依賴；失敗時已由每頁原生動態簡報接手。
     if os.environ.get("PIXABAY_API_KEY", "").strip():
