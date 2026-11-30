@@ -21,8 +21,12 @@ from data.indicators import (
 )
 from data.news import (
     _rss_embedded_full_text,
+    _extract_structured_article_text,
+    _extract_meta_descriptions,
     _fetch_one_rss_source,
     _load_rss_source_configs,
+    enrich_top_news_with_full_text,
+    prioritize_content_rich_news,
     fetch_rss_news,
     filter_recent_entries,
     is_core_crypto_news,
@@ -53,6 +57,58 @@ class NewsModuleTests(unittest.TestCase):
             60,
         )
         self.assertEqual(rss_content_length({"title": "Bitcoin update"}), 0)
+
+    def test_json_ld_article_body_is_extracted_as_source_text(self):
+        body = " ".join(["Bitcoin ETF flows and exchange activity are changing materially."] * 5)
+        page = (
+            '<script type="application/ld+json">'
+            + __import__("json").dumps({
+                "@type": "NewsArticle",
+                "headline": "Bitcoin flows",
+                "articleBody": body,
+            })
+            + "</script>"
+        )
+        self.assertGreaterEqual(len(_extract_structured_article_text(page)), 120)
+
+    def test_open_graph_description_is_available_as_fallback(self):
+        description = "Bitcoin market structure and institutional demand " * 5
+        page = '<meta property="og:description" content="' + description + '">'
+        self.assertGreaterEqual(len(_extract_meta_descriptions(page)), 120)
+
+    @patch("data.news._fetch_news_full_text")
+    def test_enrichment_skips_sufficient_rss_text_and_prioritizes_later_candidates(self, fetch_text):
+        fresh = datetime.now(timezone.utc)
+        published = time.gmtime((fresh - timedelta(hours=1)).timestamp())
+        entries = [
+            (fresh - timedelta(minutes=index), {
+                "title": f"Bitcoin news candidate {index}",
+                "summary": "Short summary",
+                "link": f"https://example.com/{index}",
+                "published_parsed": published,
+            })
+            for index in range(5)
+        ]
+        entries[0][1]["summary"] = "Bitcoin institutional flows and market demand " * 5
+        fetch_text.side_effect = [
+            "Substantive Bitcoin market analysis and on-chain details " * 5,
+            "Substantive Bitcoin ETF and exchange flow report " * 5,
+            "Substantive Bitcoin network activity and liquidity report " * 5,
+            "",
+        ]
+
+        enriched = enrich_top_news_with_full_text(entries, max_articles=5, max_workers=3)
+        prioritized = prioritize_content_rich_news(enriched, min_chars=120)
+        substantive = [
+            item for item in prioritized
+            if rss_content_length(item[1]) >= 120
+        ]
+        self.assertEqual(fetch_text.call_count, 4)
+        self.assertGreaterEqual(sum(
+            1 for item in prioritized[:4] if rss_content_length(item[1]) >= 120
+        ), 3)
+        self.assertEqual(len(substantive), 4)
+        self.assertEqual(prioritized[0][1]["title"], "Bitcoin news candidate 0")
 
     def test_published_datetime_accepts_atom_updated_timestamp(self):
         now = datetime.now(timezone.utc)
