@@ -108,3 +108,95 @@ def create_outro_video(outro_duration, main_video_width, main_video_height, vide
         ],
         check=True,
     )
+
+
+
+def probe_media_duration(path, *, ffprobe="ffprobe"):
+    """以 ffprobe 取得媒體實際秒數，禁止用設定值猜測時間軸。"""
+    value = subprocess.check_output(
+        [
+            ffprobe, "-v", "error", "-show_entries", "format=duration",
+            "-of", "default=noprint_wrappers=1:nokey=1", path,
+        ]
+    ).decode().strip()
+    duration = float(value)
+    if duration <= 0:
+        raise RuntimeError(f"媒體長度無效：{path}")
+    return duration
+
+
+def probe_video_frame_count(path, *, ffprobe="ffprobe"):
+    """取得可解碼影片影格數，供循環動畫建立正確 loop 長度。"""
+    value = subprocess.check_output(
+        [
+            ffprobe, "-v", "error", "-select_streams", "v:0",
+            "-count_frames", "-show_entries", "stream=nb_read_frames",
+            "-of", "default=noprint_wrappers=1:nokey=1", path,
+        ]
+    ).decode().strip()
+    count = int(value or 0)
+    if count <= 0:
+        raise RuntimeError(f"影片沒有可解碼影格：{path}")
+    return count
+
+
+def prepare_intro_audio(
+    source_path="info.mp3",
+    output_path="intro_cut.mp3",
+    *,
+    target_duration=15.0,
+    fade_duration=1.5,
+    sample_rate=24000,
+    channels=1,
+    bitrate="64k",
+    ffmpeg="ffmpeg",
+):
+    """統一裁切／補足片頭音訊、淡出及輸出格式，回傳實際輸出秒數。"""
+    duration = float(target_duration)
+    if duration <= 0:
+        raise ValueError("片頭音訊目標長度必須大於 0。")
+    source_duration = probe_media_duration(source_path)
+    fade = min(max(0.0, float(fade_duration)), source_duration, duration)
+    fade_start = max(0.0, min(duration - fade, source_duration - fade))
+    audio_filters = []
+    if fade > 0:
+        audio_filters.append(f"afade=t=out:st={fade_start:.3f}:d={fade:.3f}")
+    audio_filters.append(f"apad=whole_dur={duration:g}")
+    subprocess.run(
+        [
+            ffmpeg, "-y", "-i", source_path, "-t", f"{duration:g}",
+            "-af", ",".join(audio_filters),
+            "-ar", str(sample_rate), "-ac", str(channels),
+            "-c:a", "libmp3lame", "-b:a", str(bitrate), output_path,
+        ],
+        check=True,
+    )
+    return probe_media_duration(output_path)
+
+
+def render_intro_video(
+    input_args,
+    filter_complex,
+    output_label,
+    output_path="intro.mp4",
+    *,
+    duration=15.0,
+    fps=24,
+    crf="18",
+    preset="medium",
+    ffmpeg="ffmpeg",
+):
+    """共用片頭 FFmpeg 輸出器；節目只提供視覺 filter graph 與輸入素材。"""
+    duration = float(duration)
+    if duration <= 0:
+        raise ValueError("片頭影片長度必須大於 0。")
+    command = [
+        ffmpeg, "-y", *list(input_args),
+        "-filter_complex", filter_complex,
+        "-map", f"[{output_label}]",
+        "-an", "-t", f"{duration:g}", "-r", str(fps),
+        "-c:v", "libx264", "-preset", str(preset), "-crf", str(crf),
+        "-pix_fmt", "yuv420p", output_path,
+    ]
+    subprocess.run(command, check=True)
+    return output_path
