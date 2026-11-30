@@ -61,6 +61,7 @@ jobs:
             daily_learner.py \
             broll_engine.py \
             media_asset_library.py \
+            media/broll_query.py \
             media/broll_visual_relevance.py \
             media/broll_policy.py \
             media/visual_qa.py \
