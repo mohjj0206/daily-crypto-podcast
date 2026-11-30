@@ -71,6 +71,14 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("改用原生動態背景；不以無關素材補位", source)
         self.assertIn("_short_html(item[\"page\"], item[\"reveal\"], short_broll_path", source)
 
+    def test_daily_shorts_writes_shared_broll_quality_manifest(self):
+        source = Path("media/short_renderer.py").read_text(encoding="utf-8")
+        self.assertIn("write_broll_report", source)
+        self.assertIn('"short_broll_manifest.json"', source)
+        self.assertIn('"daily_shorts"', source)
+        self.assertIn('"native_fallback"', source)
+        self.assertIn("short_broll_stats[\'missing_key\']", source)
+
 
 @unittest.skipUnless(
     shutil.which("ffmpeg") and shutil.which("ffprobe"),

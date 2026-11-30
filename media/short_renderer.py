@@ -11,7 +11,7 @@ import tempfile
 import time
 
 from media.ffmpeg_utils import verify_media_output
-from media.broll_policy import fetch_broll_reel
+from media.broll_policy import fetch_broll_reel, write_broll_report
 from media.timeline import NarrationTimeline
 
 
@@ -293,6 +293,33 @@ def render_short_video(sdata, mdata, config, *, dependencies):
             )
         except OSError:
             short_broll_markup = ""
+
+    # Shorts 與主片／專題使用相同 B-Roll 稽核格式，方便跨節目比較素材品質。
+    short_broll_stats = broll_engine.get_episode_stats()[broll_engine.VERTICAL]
+    short_broll_coverage = (
+        short_broll_stats["success"] / short_broll_stats["requested"]
+        if short_broll_stats["requested"] else 0.0
+    )
+    print(
+        f"[Pixabay B-Roll] Shorts 素材統計：成功 {short_broll_stats['success']}/"
+        f"{short_broll_stats['requested']}｜失敗 {short_broll_stats['failed']}｜"
+        f"缺少金鑰 {short_broll_stats['missing_key']}｜覆蓋率 {short_broll_coverage:.0%}"
+    )
+    write_broll_report(
+        "short_broll_manifest.json",
+        broll_engine,
+        "daily_shorts",
+        timeline=[{
+            "segment": 1,
+            "start": 0.0,
+            "end": round(float(short_audio_duration), 3),
+            "duration_seconds": round(float(short_audio_duration), 3),
+            "orientation": "vertical",
+            "source": "Pixabay" if short_broll_markup else "native_fallback",
+            "query": short_broll_query,
+        }],
+        extra={"applied_segments": int(bool(short_broll_markup))},
+    )
 
     short_html = f"""<!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
