@@ -267,7 +267,7 @@ def allocate_single_line_caption_events(chunks, start, end, weight_fn=None):
     shares this deterministic, contiguous timing allocator.
     """
     clean_chunks = [
-        re.sub(r"[\\r\\n]+", " ", str(chunk or "")).strip()
+        re.sub(r"[\r\n]+", " ", str(chunk or "")).strip()
         for chunk in (chunks or [])
     ]
     clean_chunks = [chunk for chunk in clean_chunks if chunk]
