@@ -54,6 +54,28 @@ class ContextualReactionTimelineTests(unittest.TestCase):
         # Phrase detection is intentionally conservative for explicit negation and hypotheticals.
         self.assertEqual(result["cat"], [])
 
+    def test_reaction_report_records_assets_and_exact_trigger_timing(self):
+        import json
+        import os
+        import tempfile
+        from unittest.mock import patch
+        from media.emotional_reactions import write_reaction_report
+
+        intervals = {
+            "cat": [{"start": 1.0, "end": 3.0, "text": "BTC 暴跌", "triggers": ["market_drop"]}],
+            "dog": [],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "host_reactions.json")
+            with patch("media.emotional_reactions.os.path.isfile", side_effect=lambda name: name == "cat_shocked_react.mp4"):
+                report = write_reaction_report(path, "daily_main", intervals)
+            with open(path, encoding="utf-8") as handle:
+                saved = json.load(handle)
+        self.assertEqual(report["reaction_count"], 1)
+        self.assertTrue(saved["asset_availability"]["cat_shocked_react.mp4"])
+        self.assertFalse(saved["asset_availability"]["dog_shocked_react.mp4"])
+        self.assertEqual(saved["reactions"]["cat"][0]["start"], 1.0)
+
     def test_no_reaction_is_returned_when_speaker_timing_does_not_overlap(self):
         events = [{"start": 4, "end": 5, "text": "市場出現驚人數據"}]
         speakers = {"F": [(0, 3)], "M": [(5, 7)]}
