@@ -30,9 +30,9 @@ class TutorialHelperTests(unittest.TestCase):
     def test_structured_tutorial_cards_preserve_visual_intent(self):
         cards = [
             {
-                "card_title": f"核心知識標題{index}",
+                "card_title": f"核心知識完整標題{index}",
                 "hero_stat": "UTXO 機制",
-                "bullet_points": ["交易輸入", "未花費輸出"],
+                "bullet_points": ["交易輸入欄位說明", "未花費輸出欄位說明"],
                 "visual_type": "illustration",
                 "visual_query": "bitcoin UTXO transaction flow editorial illustration",
                 "visual_prompt": "clean diagram of transaction inputs and outputs",
