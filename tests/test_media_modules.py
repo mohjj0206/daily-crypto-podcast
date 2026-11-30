@@ -479,8 +479,8 @@ class AvatarModuleTests(unittest.TestCase):
             "dog_speaking": "dog_talk.png",
         }
         with patch("media.avatar_compositor.os.path.exists", return_value=False), patch(
-            "media.avatar_compositor.subprocess.run"
-        ) as run:
+            "media.avatar_compositor.verify_media_output", return_value=8.0
+        ), patch("media.avatar_compositor.subprocess.run") as run:
             output = mux_speaker_avatars(
                 "base.mp4", "voice.mp3", "final.mp4",
                 {"F": [(2, 4)], "M": [(5, 6)]},
@@ -524,6 +524,8 @@ class AvatarModuleTests(unittest.TestCase):
         }
         with patch("media.avatar_compositor.os.path.exists", return_value=False), patch(
             "media.avatar_compositor.os.path.isfile", return_value=True
+        ), patch(
+            "media.avatar_compositor.verify_media_output", return_value=6.0
         ), patch("media.avatar_compositor.subprocess.run") as run:
             mux_speaker_avatars(
                 "base.mp4", "voice.mp3", "final.mp4",
