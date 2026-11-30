@@ -298,7 +298,7 @@ def fetch_pixabay_image(
         print("[Asset Library] 圖片素材庫沒有命中，且未設定 PIXABAY_API_KEY。")
         return None
     os.makedirs(cache_dir, exist_ok=True)
-    for query in queries[:4]:
+    for query in queries[:6]:
         query_tokens = _tokens(query)
         for image_type in valid_types:
             params = {"key": api_key, "q": query, "image_type": image_type,
