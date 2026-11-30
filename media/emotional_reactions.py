@@ -1,5 +1,7 @@
 """情境式雙主持人驚訝反應：依字幕文字與 TTS 說話區間建立事件時間軸。"""
 
+import json
+import os
 import re
 
 
@@ -124,3 +126,24 @@ def build_reaction_intervals(
             event["start"] = round(event["start"], 3)
             event["end"] = round(event["end"], 3)
     return result
+
+
+def write_reaction_report(path, pipeline, reaction_intervals):
+    """Persist the exact scheduled mascot reactions and whether source clips exist."""
+    intervals = reaction_intervals or {"cat": [], "dog": []}
+    report = {
+        "schema_version": 1,
+        "pipeline": str(pipeline),
+        "reaction_count": sum(len(intervals.get(name, [])) for name in ("cat", "dog")),
+        "asset_availability": {
+            "cat_shocked_react.mp4": os.path.isfile("cat_shocked_react.mp4"),
+            "dog_shocked_react.mp4": os.path.isfile("dog_shocked_react.mp4"),
+        },
+        "reactions": {
+            name: list(intervals.get(name, [])) for name in ("cat", "dog")
+        },
+    }
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(report, handle, ensure_ascii=False, indent=2)
+        handle.write("\\n")
+    return report
