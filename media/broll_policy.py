@@ -283,3 +283,81 @@ def format_broll_attribution(source_assets, *, heading="🎬 動態影像素材�
         + "\nPixabay 原則上不強制署名，此處列出來源供觀眾查核；"
         "個別素材仍須遵守肖像、商標及第三方權利限制。\n"
     )
+
+
+def attach_output_validation(report_path, outputs, *, default_tolerance=1.25):
+    """將實際成片的 ffprobe 驗收結果回寫至共用視覺素材報告。
+
+    outputs 格式：
+      {"main": "main.mp4"}
+      或 {"main": {"path": "main.mp4", "expected_duration": 120, "tolerance": 1.0}}
+    視覺時間軸可能只涵蓋內容段而不含片頭／片尾，因此時間軸與成片長度
+    的差值只記錄為診斷資訊，不擅自判定為錯誤。
+    """
+    from media.ffmpeg_utils import verify_media_output
+
+    if not os.path.isfile(report_path):
+        raise FileNotFoundError(f"Visual QA manifest not found: {report_path}")
+    with open(report_path, "r", encoding="utf-8") as handle:
+        report = json.load(handle)
+
+    validated = {}
+    for label, specification in (outputs or {}).items():
+        config = {"path": specification} if isinstance(specification, str) else dict(specification or {})
+        media_path = config.get("path")
+        if not media_path:
+            raise ValueError(f"Missing media path for output validation: {label}")
+        tolerance = config.get("tolerance", default_tolerance)
+        expected_duration = config.get("expected_duration")
+        require_audio = bool(config.get("require_audio", True))
+        duration = verify_media_output(
+            media_path,
+            expected_duration=expected_duration,
+            tolerance=tolerance,
+            require_audio=require_audio,
+        )
+        size_bytes = os.path.getsize(media_path)
+        entry = {
+            "path": os.path.basename(media_path),
+            "duration_seconds": round(duration, 3),
+            "size_bytes": size_bytes,
+            "has_video": True,
+            "has_audio": require_audio,
+            "expected_duration_seconds": (
+                round(float(expected_duration), 3)
+                if expected_duration is not None else None
+            ),
+            "duration_difference_seconds": (
+                round(duration - float(expected_duration), 3)
+                if expected_duration is not None else None
+            ),
+            "tolerance_seconds": round(float(tolerance), 3),
+            "status": "passed",
+        }
+        validated[str(label)] = entry
+
+    report["output_validation_schema_version"] = 1
+    report["output_validation"] = validated
+
+    visual_timeline = report.get("visual_timeline") or []
+    if visual_timeline:
+        first_start = min(float(item.get("start_seconds") or 0.0) for item in visual_timeline)
+        last_end = max(float(item.get("end_seconds") or 0.0) for item in visual_timeline)
+        report["visual_timeline_output_alignment"] = {
+            label: {
+                "visual_start_seconds": round(first_start, 3),
+                "visual_end_seconds": round(last_end, 3),
+                "output_duration_seconds": item["duration_seconds"],
+                "leading_offset_seconds": round(first_start, 3),
+                "trailing_offset_seconds": round(item["duration_seconds"] - last_end, 3),
+                "interpretation": (
+                    "diagnostic_only; timeline may intentionally exclude intro or outro"
+                ),
+            }
+            for label, item in validated.items()
+        }
+
+    with open(report_path, "w", encoding="utf-8") as handle:
+        json.dump(report, handle, ensure_ascii=False, indent=2)
+        handle.write("\\n")
+    return report
