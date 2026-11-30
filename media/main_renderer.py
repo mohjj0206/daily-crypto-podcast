@@ -7,6 +7,7 @@ import subprocess
 from media.ffmpeg_utils import concat_media, verify_media_output
 from media.branding import create_intro_frame, prepare_intro_audio, probe_video_frame_count, render_intro_video
 from media.timeline import NarrationTimeline
+from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.broll_policy import fetch_broll_reel, write_broll_report
 from media.subtitles import split_caption_by_pixel_width
 
@@ -632,9 +633,16 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
 
     # 6. 雙主持人合成統一交由 media/avatar_compositor.py。
     mix_voice_with_bed("podcast.mp3", "podcast_bed.mp3", slide_start_times.values())
+    reaction_intervals = build_reaction_intervals(subtitle_timeline, speaker_intervals)
+    write_reaction_report("main_host_reactions.json", "daily_main", reaction_intervals)
+    print(
+        "[Host Reactions] 情境驚訝反應："
+        f"貓 {len(reaction_intervals['cat'])} 次、狗 {len(reaction_intervals['dog'])} 次。"
+    )
     mux_speaker_avatars(
         "base.mp4", "podcast_bed.mp3", "output.mp4",
         speaker_intervals, intro_dur, speech_end_t,
+        reaction_intervals=reaction_intervals,
     )
 
     # 7. 驗收最終 MP4，避免合成音軌或片段提早結束卻仍回報成功。

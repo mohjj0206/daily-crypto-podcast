@@ -377,6 +377,13 @@ class RenderedVisualQATests(unittest.TestCase):
         self.assertEqual(result["sample_count"], 5)
         self.assertEqual(result["warning_count"], 0)
 
+    def test_frame_analyzer_reports_longest_consecutive_still_run(self):
+        bright = self._solid_frame(180, 180, 180)
+        result = analyze_frame_samples(
+            bright + bright + bright + bright + bright, width=2, height=2
+        )
+        self.assertEqual(result["longest_still_run_samples"], 4)
+
     def test_visual_qa_profiles_keep_short_and_main_sampling_distinct(self):
         self.assertLess(
             profile_for_output("daily_shorts", "short")["sample_interval_seconds"],
@@ -405,6 +412,49 @@ class RenderedVisualQATests(unittest.TestCase):
             )
             self.assertNotEqual(result["status"], "skipped")
             self.assertGreater(result["sample_count"], 0)
+
+            still_path = os.path.join(directory, "still.mp4")
+            subprocess.run(
+                [
+                    "ffmpeg", "-v", "error", "-f", "lavfi", "-i",
+                    "color=c=0x303030:size=160x90:rate=10:duration=8",
+                    "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", still_path,
+                ],
+                check=True, capture_output=True, timeout=30,
+            )
+            still_result = analyze_rendered_video(
+                still_path, 8.0, pipeline="daily_shorts", label="short"
+            )
+            self.assertIn(
+                "long_still_run_suspected",
+                [item["code"] for item in still_result["warnings"]],
+            )
+
+    def test_rendered_scene_relevance_audits_final_frames_against_scene_queries(self):
+        from media.visual_qa import audit_rendered_scene_relevance
+
+        timeline = [
+            {"segment": 1, "start_seconds": 0, "end_seconds": 4,
+             "source": "Pixabay", "query": "bitcoin mining facility"},
+            {"segment": 2, "start_seconds": 4, "end_seconds": 8,
+             "source": "native_fallback", "query": "native chart"},
+            {"segment": 3, "start_seconds": 8, "end_seconds": 12,
+             "source": "Pixabay", "query": "ethereum validator nodes"},
+        ]
+        with patch("media.visual_qa.subprocess.run"), patch(
+            "media.broll_visual_relevance.score_image_relevance",
+            side_effect=[
+                {"available": True, "accepted": True, "score": 0.31},
+                {"available": True, "accepted": False, "score": 0.12},
+            ],
+        ) as score:
+            result = audit_rendered_scene_relevance("final.mp4", timeline)
+        self.assertEqual(score.call_count, 2)
+        self.assertEqual(result["attempted"], 2)
+        self.assertEqual(result["accepted"], 1)
+        self.assertEqual(result["rejected"], 1)
+        self.assertEqual(result["status"], "warning")
+        self.assertEqual(result["scenes"][1]["query"], "ethereum validator nodes")
 
     def test_output_validation_attaches_non_blocking_frame_diagnostics(self):
         from media.visual_qa import analyze_rendered_video

@@ -502,6 +502,73 @@ class AvatarModuleTests(unittest.TestCase):
         self.assertTrue(callable(create_speaker_avatars))
 
 
+    def test_landscape_host_compositor_uses_shocked_clips_only_in_scheduled_intervals(self):
+        assets = {
+            "cat_idle": "cat_idle.png",
+            "cat_speaking": "cat_talk.png",
+            "dog_idle": "dog_idle.png",
+            "dog_speaking": "dog_talk.png",
+            "circle_mask": "speaker_circle_mask.png",
+        }
+        with patch("media.avatar_compositor.os.path.exists", return_value=False), patch(
+            "media.avatar_compositor.os.path.isfile", return_value=True
+        ), patch("media.avatar_compositor.subprocess.run") as run:
+            mux_speaker_avatars(
+                "base.mp4", "voice.mp3", "final.mp4",
+                {"F": [(0, 3)], "M": [(3, 6)]}, 0, 6,
+                create_speaker_avatars=lambda _videos: assets,
+                video_fps=24, video_crf="20", subtitle_path="subs.ass",
+                reaction_intervals={
+                    "cat": [{"start": 0.5, "end": 2.5}],
+                    "dog": [{"start": 3.5, "end": 5.5}],
+                },
+            )
+        command = run.call_args.args[0]
+        graph = command[command.index("-filter_complex") + 1]
+        self.assertIn("cat_shocked_react.mp4", command)
+        self.assertIn("dog_shocked_react.mp4", command)
+        self.assertIn("between(t,0.500000,2.500000)", graph)
+        self.assertIn("between(t,3.500000,5.500000)", graph)
+        self.assertIn("alphamerge[cat_reaction_circle]", graph)
+        self.assertIn("alphamerge[dog_reaction_circle]", graph)
+
+    def test_vertical_host_compositor_supports_contextual_reaction_video_overlays(self):
+        assets = {
+            "cat_idle": "cat_idle.png",
+            "cat_speaking": "cat_talk.png",
+            "dog_idle": "dog_idle.png",
+            "dog_speaking": "dog_talk.png",
+            "circle_mask": "speaker_circle_mask.png",
+        }
+        with patch("media.avatar_compositor.os.path.exists", return_value=False), patch(
+            "media.avatar_compositor.os.path.isfile", return_value=True
+        ), patch(
+            "media.avatar_compositor.subprocess.run",
+            return_value=__import__("types").SimpleNamespace(
+                returncode=0, args=["ffmpeg"], stdout="", stderr=""
+            ),
+        ) as run:
+            mux_vertical_speaker_avatars(
+                "short_visual.mp4", "short_final.mp4",
+                {"F": [(0, 4)], "M": [(4, 8)]}, 8,
+                create_speaker_avatars=lambda _videos: assets,
+                video_fps=24, video_crf="20",
+                video_width=1080, video_height=1920,
+                reaction_intervals={
+                    "cat": [{"start": 1, "end": 3}],
+                    "dog": [{"start": 5, "end": 7}],
+                },
+            )
+        command = run.call_args.args[0]
+        graph = command[command.index("-filter_complex") + 1]
+        self.assertIn("cat_shocked_react.mp4", command)
+        self.assertIn("dog_shocked_react.mp4", command)
+        self.assertIn("between(t,1.000000,3.000000)", graph)
+        self.assertIn("between(t,5.000000,7.000000)", graph)
+        self.assertIn("[cat_reaction_src][7:v]alphamerge[cat_reaction]", graph)
+        self.assertIn("[dog_reaction_src][7:v]alphamerge[dog_reaction]", graph)
+
+
 class AudioModuleTests(unittest.TestCase):
     def test_builtin_audio_samples_are_generated(self):
         ambient, ambient_rate = _ambient_pad_samples()

@@ -43,6 +43,7 @@ from media.timeline import NarrationTimeline
 from media.storyboard import normalize_scene
 from media.avatars import create_speaker_avatars
 from media.avatar_compositor import mux_speaker_avatars
+from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.branding import (create_intro_frame as _create_shared_intro_frame, create_outro_frame as _create_shared_outro_frame, create_outro_video as _create_shared_outro_video, prepare_intro_audio, probe_video_frame_count, render_intro_video)
 import matplotlib
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
@@ -1500,6 +1501,10 @@ def run_coin_special():
     )
     print("[Pixabay] 覆蓋率只作為製片品質記錄；未取得素材時已使用原生動態背景，不阻擋成片。")
     _concat_media("topic_list.txt", "topic_base.mp4")
+    topic_reactions = build_reaction_intervals(
+        SPECIAL_SUBTITLE_TIMELINE, SPECIAL_SPEAKER_INTERVALS
+    )
+    write_reaction_report("topic_host_reactions.json", "special_topic", topic_reactions)
     mux_speaker_avatars(
         "topic_base.mp4", "podcast_topic.mp3", "output_topic.mp4",
         SPECIAL_SPEAKER_INTERVALS, intro_duration, dialogue_end,
@@ -1507,6 +1512,7 @@ def run_coin_special():
         video_fps=24,
         video_crf="26",
         subtitle_path="subs_topic.ass",
+        reaction_intervals=topic_reactions,
         cat_position=(28, 520),
         dog_position=(1100, 520),
         avatar_size=168,

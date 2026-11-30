@@ -46,12 +46,32 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
     def test_host_composition_is_owned_by_shared_compositor(self):
         daily = Path("media/main_renderer.py").read_text(encoding="utf-8")
         minimal = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        minimal_short = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        self.assertIn("story_short_host_reactions.json", minimal_short)
         compositor = Path("media/avatar_compositor.py").read_text(encoding="utf-8")
         self.assertIn('dependencies["mux_speaker_avatars"]', daily)
         self.assertIn("_mux_speaker_avatars(", minimal)
         self.assertIn("_mux_vertical_speaker_avatars(", minimal)
         self.assertIn("def mux_speaker_avatars(", compositor)
         self.assertIn("def mux_vertical_speaker_avatars(", compositor)
+
+    def test_podcast_programs_share_contextual_mascot_reaction_scheduling(self):
+        contracts = {
+            "media/main_renderer.py": "main_host_reactions.json",
+            "build_minimal_story.py": "story_host_reactions.json",
+            "build_special_topic.py": "topic_host_reactions.json",
+            "media/tutorial_episode.py": "tutorial_host_reactions.json",
+            "media/tutorial_short.py": "tutorial_short_host_reactions.json",
+        }
+        for path, report_name in contracts.items():
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn("build_reaction_intervals", source, path)
+            self.assertIn("write_reaction_report", source, path)
+            self.assertIn(report_name, source, path)
+        compositor = Path("media/avatar_compositor.py").read_text(encoding="utf-8")
+        self.assertIn("cat_shocked_react.mp4", compositor)
+        self.assertIn("dog_shocked_react.mp4", compositor)
+        self.assertIn("reaction_intervals=None", compositor)
 
     def test_every_publishing_pipeline_persists_ffprobe_output_validation(self):
         contracts = {
@@ -223,6 +243,47 @@ class SharedVideoRenderSmokeTests(unittest.TestCase):
                     avatar_size=32,
                     audio_bitrate="96k",
                 )
+                from PIL import ImageDraw
+                circle_mask = Image.new("L", (32, 32), 0)
+                ImageDraw.Draw(circle_mask).ellipse((0, 0, 31, 31), fill=255)
+                circle_mask.save("circle_mask.png")
+                for filename, color in (
+                    ("cat_shocked_react.mp4", "red"),
+                    ("dog_shocked_react.mp4", "blue"),
+                ):
+                    subprocess.run(
+                        [
+                            "ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i",
+                            f"color=c={color}:s=64x64:r=24:d=1",
+                            "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", filename,
+                        ],
+                        check=True, capture_output=True,
+                    )
+                mux_speaker_avatars(
+                    "base.mp4", "voice.mp3", "host_reaction_smoke.mp4",
+                    {"F": [(0.0, 0.5)], "M": [(0.5, 1.0)]},
+                    0.0, 1.0,
+                    create_speaker_avatars=lambda _talk_videos: {
+                        "cat_idle": "cat_idle.png",
+                        "cat_speaking": "cat_talk.png",
+                        "dog_idle": "dog_idle.png",
+                        "dog_speaking": "dog_talk.png",
+                        "circle_mask": "circle_mask.png",
+                    },
+                    video_fps=24, video_crf="28", subtitle_path="smoke.ass",
+                    cat_position=(8, 100), dog_position=(280, 100), avatar_size=32,
+                    audio_bitrate="96k",
+                    reaction_intervals={
+                        "cat": [{"start": 0.1, "end": 0.4}],
+                        "dog": [{"start": 0.6, "end": 0.9}],
+                    },
+                )
+                reaction_duration = verify_media_output(
+                    "host_reaction_smoke.mp4", expected_duration=1.0, tolerance=0.35
+                )
+                self.assertGreater(reaction_duration, 0.5)
+                self.assertGreater(os.path.getsize("host_reaction_smoke.mp4"), 0)
+
                 host_duration = verify_media_output(
                     "host_smoke.mp4", expected_duration=1.0, tolerance=0.35
                 )

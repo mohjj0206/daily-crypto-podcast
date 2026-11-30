@@ -2,6 +2,7 @@
 
 
 from media.timeline import NarrationTimeline
+from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.storyboard import normalize_scene
 from media.broll_policy import attach_output_validation, fetch_broll_reel, write_broll_report
 from media.ffmpeg_utils import verify_media_output
@@ -154,9 +155,24 @@ def render_tutorial_episode(
         [(spoken, duration) for _, _, spoken, duration in results],
         intro_dur,
     )
+    tutorial_reaction_events = []
+    tutorial_cursor = float(intro_dur)
+    for dialogue_index, _filename, spoken_text, duration in sorted(results, key=lambda item: item[0]):
+        segment_end = tutorial_cursor + float(duration)
+        tutorial_reaction_events.append({
+            "start_seconds": tutorial_cursor,
+            "end_seconds": segment_end,
+            "text": spoken_text,
+        })
+        tutorial_cursor = segment_end
+    tutorial_reactions = build_reaction_intervals(
+        tutorial_reaction_events, speaker_intervals
+    )
+    write_reaction_report("tutorial_host_reactions.json", "tutorial_main", tutorial_reactions)
     mux_tutorial_avatars(
         "tutorial_visual.mp4", "tutorial_bed.mp3", "tutorial_main.mp4",
         speaker_intervals, intro_dur, speech_end,
+        reaction_intervals=tutorial_reactions,
     )
     expected_main_duration = speech_end + outro_pause + outro_seconds
     main_duration = verify_media_output(

@@ -51,6 +51,7 @@ from scripts.story_research import (
 )
 
 from media.timeline import (NarrationTimeline, rebase_speaker_intervals, distribute_reveal_timestamps as _distribute_reveal_impl)
+from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.broll_policy import attach_output_validation, fetch_broll_reel, format_broll_attribution, write_broll_report
 from media.story_subtitles import (
     build_ass as _build_story_ass_impl,
@@ -710,7 +711,7 @@ def _ensure_nonempty_file(path, label):
 
 
 # ── 主片合成 ─────────────────────────────────────────────
-def _mux_story_avatars(video_path, audio_path, output_path, subtitle_path, speaker_intervals, speech_end):
+def _mux_story_avatars(video_path, audio_path, output_path, subtitle_path, speaker_intervals, speech_end, reaction_intervals=None):
     """Minimal Story 使用共用主片主持人合成器，僅提供自己的字幕與時間軸。"""
     try:
         return _mux_speaker_avatars(
@@ -720,6 +721,7 @@ def _mux_story_avatars(video_path, audio_path, output_path, subtitle_path, speak
             video_fps=FPS,
             video_crf=media_engine.VIDEO_CRF,
             subtitle_path=subtitle_path,
+            reaction_intervals=reaction_intervals,
             audio_bitrate="192k",
             movflags="+faststart",
             capture_output=True,
@@ -995,9 +997,16 @@ def render_main_story(story):
     # 執行 FFmpeg 前確認主片底片與字幕存在，再依每段 TTS 時間疊入兩位主持人的動態頭像。
     _ensure_nonempty_file("story_base.mp4", "主片底片")
     _ensure_nonempty_file(ass_path, "字幕檔")
+    story_reactions = build_reaction_intervals(subtitle_events, speaker_intervals)
+    write_reaction_report("story_host_reactions.json", "minimal_story_main", story_reactions)
+    print(
+        "[Minimal Host Reactions] 情境驚訝反應："
+        f"貓 {len(story_reactions['cat'])} 次、狗 {len(story_reactions['dog'])} 次。"
+    )
     _mux_story_avatars(
         "story_base.mp4", mixed, "story_main.mp4", ass_path,
         speaker_intervals, dialogue_end,
+        reaction_intervals=story_reactions,
     )
     print(f"[Minimal] 主片完成：story_main.mp4（口播 {dialogue_end:.1f}s + 片尾）")
     return {
@@ -1101,7 +1110,7 @@ apply(a);if(a<nodes.length-1)requestAnimationFrame(tick);}}apply(-1);window.star
 </script></body></html>"""
 
 
-def _mux_short_story_avatars(video_path, output_path, speaker_intervals, speech_end):
+def _mux_short_story_avatars(video_path, output_path, speaker_intervals, speech_end, reaction_intervals=None):
     """Minimal Story Short 直式版型交由共用主持人合成器處理。"""
     try:
         return _mux_vertical_speaker_avatars(
@@ -1111,6 +1120,7 @@ def _mux_short_story_avatars(video_path, output_path, speaker_intervals, speech_
             video_crf=media_engine.VIDEO_CRF,
             video_width=media_engine.SHORT_VIDEO_WIDTH,
             video_height=media_engine.SHORT_VIDEO_HEIGHT,
+            reaction_intervals=reaction_intervals,
         )
     except subprocess.CalledProcessError as error:
         print("[Minimal Shorts] 雙主持人頭像合成失敗：")
@@ -1303,9 +1313,14 @@ def render_short_story(story, main_result):
         tolerance=0.5,
     )
     print(f"[Minimal Shorts] 已燒錄同步字幕：{len(short_subtitle_events)} 個語音區間。")
+    short_reactions = build_reaction_intervals(
+        short_subtitle_events, short_speaker_intervals
+    )
+    write_reaction_report("story_short_host_reactions.json", "minimal_story_short", short_reactions)
     _mux_short_story_avatars(
         "story_short.mp4", "story_short_avatars.mp4",
         short_speaker_intervals, short_total,
+        reaction_intervals=short_reactions,
     )
     os.replace("story_short_avatars.mp4", "story_short.mp4")
     verified_short_duration = verify_media_output(

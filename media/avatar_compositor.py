@@ -28,8 +28,9 @@ def mux_speaker_avatars(
     threads=None,
     movflags=None,
     capture_output=False,
+    reaction_intervals=None,
 ):
-    """統一主片主持人素材、說話狀態、遮罩、位置與影音輸出。
+    """統一主片主持人素材、說話狀態、情境反應、遮罩、位置與影音輸出。
 
     節目可傳入不同字幕檔、時間範圍、位置及輸出音訊規格；
     主持人素材解析、說話區間與 FFmpeg 合成只維護一份。
@@ -39,6 +40,17 @@ def mux_speaker_avatars(
         "dog": "dor_vtober.mp4" if os.path.exists("dor_vtober.mp4") else None,
     }
     assets = create_speaker_avatars(talk_videos)
+    reaction_intervals = reaction_intervals or {"cat": [], "dog": []}
+    reaction_videos = {
+        "cat": "cat_shocked_react.mp4" if reaction_intervals.get("cat") and os.path.isfile("cat_shocked_react.mp4") else None,
+        "dog": "dog_shocked_react.mp4" if reaction_intervals.get("dog") and os.path.isfile("dog_shocked_react.mp4") else None,
+    }
+    cat_reacting = _interval_expression([
+        (item["start"], item["end"]) for item in reaction_intervals.get("cat", [])
+    ])
+    dog_reacting = _interval_expression([
+        (item["start"], item["end"]) for item in reaction_intervals.get("dog", [])
+    ])
     cat_speaking = _interval_expression(speaker_intervals.get("F"))
     dog_speaking = _interval_expression(speaker_intervals.get("M"))
     speech_window = f"between(t,{float(speech_start):.6f},{float(speech_end):.6f})"
@@ -56,7 +68,10 @@ def mux_speaker_avatars(
     add_input("cat_talk", talk_videos["cat"] or assets["cat_speaking"], bool(talk_videos["cat"]))
     add_input("dog_idle", assets["dog_idle"])
     add_input("dog_talk", talk_videos["dog"] or assets["dog_speaking"], bool(talk_videos["dog"]))
-    if any(talk_videos.values()):
+    for speaker in ("cat", "dog"):
+        if reaction_videos[speaker]:
+            add_input(f"{speaker}_reaction", reaction_videos[speaker], True)
+    if any(talk_videos.values()) or any(reaction_videos.values()):
         add_input("circle_mask", assets["circle_mask"])
     for speaker in ("cat", "dog"):
         if talk_videos[speaker]:
@@ -89,6 +104,18 @@ def mux_speaker_avatars(
         f"eval=frame:enable='{cat_speaking}'[v_cat_talk]",
     ])
     stage = "v_cat_talk"
+    if reaction_videos["cat"]:
+        filters.append(
+            f"[{indexes['cat_reaction']}:v]fps={video_fps},"
+            f"scale={avatar_size}:{avatar_size}:force_original_aspect_ratio=increase,"
+            f"crop={avatar_size}:{avatar_size},setsar=1,format=rgba"
+            f"[cat_reaction_square];[cat_reaction_square][{indexes['circle_mask']}:v]"
+            f"alphamerge[cat_reaction_circle];"
+            f"[{stage}][cat_reaction_circle]overlay=x={cat_x}:"
+            f"y='{float(cat_y):g}+6*sin(t*14)':eval=frame:"
+            f"enable='{cat_reacting}'[v_cat_reacting]"
+        )
+        stage = "v_cat_reacting"
     if talk_videos["cat"]:
         filters.append(
             f"[{stage}][{indexes['cat_ring']}:v]overlay=x={cat_x}:"
@@ -103,6 +130,18 @@ def mux_speaker_avatars(
         f"eval=frame:enable='{dog_speaking}'[v_dog_talk]",
     ])
     stage = "v_dog_talk"
+    if reaction_videos["dog"]:
+        filters.append(
+            f"[{indexes['dog_reaction']}:v]fps={video_fps},"
+            f"scale={avatar_size}:{avatar_size}:force_original_aspect_ratio=increase,"
+            f"crop={avatar_size}:{avatar_size},setsar=1,format=rgba"
+            f"[dog_reaction_square];[dog_reaction_square][{indexes['circle_mask']}:v]"
+            f"alphamerge[dog_reaction_circle];"
+            f"[{stage}][dog_reaction_circle]overlay=x={dog_x}:"
+            f"y='{float(dog_y):g}+6*sin(t*16)':eval=frame:"
+            f"enable='{dog_reacting}'[v_dog_reacting]"
+        )
+        stage = "v_dog_reacting"
     if talk_videos["dog"]:
         filters.append(
             f"[{stage}][{indexes['dog_ring']}:v]overlay=x={dog_x}:"
@@ -149,13 +188,25 @@ def mux_vertical_speaker_avatars(
     audio_bitrate="192k",
     movflags="+faststart",
     capture_output=True,
+    reaction_intervals=None,
 ):
-    """直式 Shorts 使用同一套主持人素材與口播區間，僅套用直式位置版型。"""
+    """直式 Shorts 使用同一套主持人素材、口播與情境反應時間軸。"""
     talk_videos = {
         "cat": "cat_vtober.mp4" if os.path.exists("cat_vtober.mp4") else None,
         "dog": "dor_vtober.mp4" if os.path.exists("dor_vtober.mp4") else None,
     }
     assets = create_speaker_avatars(talk_videos)
+    reaction_intervals = reaction_intervals or {"cat": [], "dog": []}
+    reaction_videos = {
+        "cat": "cat_shocked_react.mp4" if reaction_intervals.get("cat") and os.path.isfile("cat_shocked_react.mp4") else None,
+        "dog": "dog_shocked_react.mp4" if reaction_intervals.get("dog") and os.path.isfile("dog_shocked_react.mp4") else None,
+    }
+    cat_reacting = _interval_expression([
+        (item["start"], item["end"]) for item in reaction_intervals.get("cat", [])
+    ])
+    dog_reacting = _interval_expression([
+        (item["start"], item["end"]) for item in reaction_intervals.get("dog", [])
+    ])
     cat_speaking = _interval_expression(speaker_intervals.get("F"))
     dog_speaking = _interval_expression(speaker_intervals.get("M"))
     y = int(video_height) - int(avatar_size) - int(bottom_margin)
@@ -164,6 +215,16 @@ def mux_vertical_speaker_avatars(
     command = ["ffmpeg", "-y", "-i", video_path]
     for key in ("cat_idle", "cat_speaking", "dog_idle", "dog_speaking"):
         command.extend(["-loop", "1", "-framerate", str(video_fps), "-i", assets[key]])
+    input_indexes = {"cat_idle": 1, "cat_talk": 2, "dog_idle": 3, "dog_talk": 4}
+    reaction_indexes = {}
+    for speaker in ("cat", "dog"):
+        if reaction_videos[speaker]:
+            reaction_indexes[speaker] = 5 + len(reaction_indexes)
+            command.extend(["-stream_loop", "-1", "-i", reaction_videos[speaker]])
+    mask_index = None
+    if reaction_indexes:
+        mask_index = 5 + len(reaction_indexes)
+        command.extend(["-loop", "1", "-framerate", str(video_fps), "-i", assets["circle_mask"]])
     filters = [
         f"[1:v]scale={avatar_size}:{avatar_size},format=rgba[cat_idle]",
         f"[2:v]scale={avatar_size}:{avatar_size},format=rgba[cat_talk]",
@@ -171,9 +232,30 @@ def mux_vertical_speaker_avatars(
         f"[4:v]scale={avatar_size}:{avatar_size},format=rgba[dog_talk]",
         f"[0:v][cat_idle]overlay=x={cat_x}:y={y}:enable='between(t,0,{float(speech_end):.6f})'[v1]",
         f"[v1][cat_talk]overlay=x={cat_x}:y={y}:enable='{cat_speaking}'[v2]",
-        f"[v2][dog_idle]overlay=x={dog_x}:y={y}:enable='between(t,0,{float(speech_end):.6f})'[v3]",
-        f"[v3][dog_talk]overlay=x={dog_x}:y={y}:enable='{dog_speaking}'[vout]",
     ]
+    stage = "v2"
+    if "cat" in reaction_indexes:
+        filters.extend([
+            f"[{reaction_indexes['cat']}:v]fps={video_fps},scale={avatar_size}:{avatar_size}:"
+            f"force_original_aspect_ratio=increase,crop={avatar_size}:{avatar_size},setsar=1,format=rgba[cat_reaction_src]",
+            f"[cat_reaction_src][{mask_index}:v]alphamerge[cat_reaction]",
+            f"[{stage}][cat_reaction]overlay=x={cat_x}:y={y}:enable='{cat_reacting}'[v_cat_reacted]",
+        ])
+        stage = "v_cat_reacted"
+    filters.extend([
+        f"[{stage}][dog_idle]overlay=x={dog_x}:y={y}:enable='between(t,0,{float(speech_end):.6f})'[v3]",
+        f"[v3][dog_talk]overlay=x={dog_x}:y={y}:enable='{dog_speaking}'[v4]",
+    ])
+    stage = "v4"
+    if "dog" in reaction_indexes:
+        filters.extend([
+            f"[{reaction_indexes['dog']}:v]fps={video_fps},scale={avatar_size}:{avatar_size}:"
+            f"force_original_aspect_ratio=increase,crop={avatar_size}:{avatar_size},setsar=1,format=rgba[dog_reaction_src]",
+            f"[dog_reaction_src][{mask_index}:v]alphamerge[dog_reaction]",
+            f"[{stage}][dog_reaction]overlay=x={dog_x}:y={y}:enable='{dog_reacting}'[v_dog_reacted]",
+        ])
+        stage = "v_dog_reacted"
+    filters.append(f"[{stage}]null[vout]")
     command.extend([
         "-filter_complex", ";".join(filters),
         "-map", "[vout]", "-map", "0:a:0",
@@ -197,7 +279,7 @@ def mux_vertical_speaker_avatars(
 
 def mux_tutorial_avatars(
     video_path, audio_path, output_path, speaker_intervals, intro_dur, speech_end,
-    *, create_speaker_avatars, video_fps, video_crf,
+    *, create_speaker_avatars, video_fps, video_crf, reaction_intervals=None,
 ):
     """舊介面相容層；教學片改由共用雙主持人合成器處理。"""
     return mux_speaker_avatars(
@@ -205,4 +287,5 @@ def mux_tutorial_avatars(
         create_speaker_avatars=create_speaker_avatars,
         video_fps=video_fps, video_crf=video_crf,
         subtitle_path="tutorial_main.ass",
+        reaction_intervals=reaction_intervals,
     )

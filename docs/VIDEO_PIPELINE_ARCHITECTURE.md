@@ -112,3 +112,19 @@ All final-output validation now runs a lightweight, local FFmpeg frame sampler a
 - Black-frame and likely-stalled-visual findings are warnings, not automatic render failures. FFmpeg absence or sampling errors are recorded as skipped diagnostics; the existing ffprobe validation remains authoritative for output integrity.
 - Sampling cadence is format-aware. It does not impose a universal maximum slide dwell time, because chart explanation, storytelling, tutorial steps, and Shorts have different editorial rhythms.
 - Frame statistics can reveal black or repeated imagery, but cannot establish semantic relevance, subtitle correctness, or text/host overlap. Those still require visual inspection of representative rendered MP4s; the manifest explicitly treats automated results as diagnostics, not human approval.
+
+
+## Contextual mascot reactions
+
+The shared host compositor supports optional emotion overlays for the existing cat/dog presenters. `media/emotional_reactions.py` derives reaction intervals from actual subtitle text and the same `NarrationTimeline` speaker intervals used by TTS.
+
+- `cat_shocked_react.mp4` and `dog_shocked_react.mp4` are optional root-level assets. They are loaded only when a matching trigger exists and the corresponding file is present; missing files leave the normal speaking animation unchanged.
+- Trigger groups cover sharp market declines/liquidations, breakouts/new highs/surges, and unusually large or unexpected data. Negated and hypothetical wording is filtered conservatively.
+- The reaction is assigned to the speaker whose real TTS interval overlaps the subtitle event, clipped to that speaker's interval, and rate-limited with a per-speaker cooldown. It cannot spill into the other host's dialogue.
+- The same circular mask and host position are retained, so the reaction replaces the speaking animation rather than covering the slide or subtitle area.
+- Daily Main, Minimal Story Main/Short, Special Topic, and Tutorial Main use the shared scheduling/compositing path. Each render writes a `*_host_reactions.json` audit file with exact trigger text, timestamps, speaker and asset availability.
+- This uses the two supplied MP4 assets and existing FFmpeg only; no new API, model, secret or paid service is introduced.
+
+## Extended rendered-frame QA
+
+The rendered-frame sampler now also records the longest run of consecutive near-identical sampled frames. Its warning threshold is format-specific (4.5 seconds for Shorts, 24 seconds for long-form) and remains diagnostic-only. This flags possible frozen or overly static passages without imposing one editorial dwell-time rule on every show format. The same output-validation pass now samples a midpoint frame from up to 12 Pixabay-backed scenes in the final encoded MP4 and compares it with that scene's narration-derived visual query using the existing local OpenCLIP scorer. Results are written to `rendered_scene_relevance_qa`; mismatches are warnings, and unavailable model/runtime support is recorded rather than blocking a render. Native chart/vector scenes are excluded from stock-footage scoring.
