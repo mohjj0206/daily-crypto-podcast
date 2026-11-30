@@ -414,14 +414,14 @@ class BrollVisualCandidateRefillTests(unittest.TestCase):
             return None
 
         broll_engine.reset_episode_rotation()
-        with tempfile.TemporaryDirectory() as directory, \\
-             patch.object(broll_engine, "_api_key", return_value="test-key"), \\
-             patch.object(broll_engine, "_query_pixabay", return_value=hits), \\
-             patch.object(broll_engine, "_download", side_effect=fake_download), \\
-             patch.object(broll_engine, "score_video_relevance", side_effect=visual_results) as score, \\
-             patch.object(broll_engine, "_probe_media_duration", side_effect=[12.0, 4.0]), \\
-             patch.object(broll_engine, "_record_history"), \\
-             patch.object(broll_engine, "_save_short_library_clip", return_value=None), \\
+        with tempfile.TemporaryDirectory() as directory, \
+             patch.object(broll_engine, "_api_key", return_value="test-key"), \
+             patch.object(broll_engine, "_query_pixabay", return_value=hits), \
+             patch.object(broll_engine, "_download", side_effect=fake_download), \
+             patch.object(broll_engine, "score_video_relevance", side_effect=visual_results) as score, \
+             patch.object(broll_engine, "_probe_media_duration", side_effect=[12.0, 4.0]), \
+             patch.object(broll_engine, "_record_history"), \
+             patch.object(broll_engine, "_save_short_library_clip", return_value=None), \
              patch.object(broll_engine.subprocess, "run", side_effect=fake_ffmpeg):
             result = broll_engine.fetch_pixabay_broll_reel(
                 "bitcoin mining", 4, cache_dir=directory, max_clips=1
