@@ -784,6 +784,8 @@ def render_main_story(story):
             )
         visual_timeline.append({
             "page": page_index,
+            "visual_type": item["page"].get("visual_type") or "broll",
+            "composition": item["page"].get("composition") or "full_bleed",
             "start_seconds": round(item["start"], 3),
             "duration_seconds": round(item["dur"], 3),
             "insight_reveal_seconds": reveal,
@@ -924,6 +926,7 @@ def render_main_story(story):
                     "title": item["page"].get("big", story.get("topic_title", "")),
                     "layout": "minimal_story",
                     "visual_type": item["page"].get("visual_type", "broll"),
+                    "composition": item["page"].get("composition", "full_bleed"),
                     "motion": item["page"].get("motion", "slow_zoom_in"),
                     "overlay_text": item["page"].get("overlay_text", ""),
                     "emphasis_words": item["page"].get("emphasis_words", []),
