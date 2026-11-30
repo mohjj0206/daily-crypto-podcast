@@ -3,6 +3,65 @@
 import re
 
 
+def normalize_speaker_key(role):
+    """將節目角色名稱統一映射至 F（以太喵）或 M（比特汪）。"""
+    value = str(role or "").strip().lower()
+    if value in ("女", "f", "female", "cat", "以太喵"):
+        return "F"
+    if value in ("男", "m", "male", "dog", "比特汪"):
+        return "M"
+    raise ValueError(f"Unknown podcast speaker role: {role!r}")
+
+
+def append_speaker_interval(intervals, role, start, end, *, merge_adjacent=True, tolerance=1e-6):
+    """把單句 TTS 的說話區間寫入共用時間軸，並合併相鄰同主持人區間。"""
+    speaker = normalize_speaker_key(role)
+    start, end = float(start), float(end)
+    if start < 0 or end <= start:
+        raise ValueError(f"Invalid speaker interval: {start:.6f}s–{end:.6f}s")
+    bucket = intervals.setdefault(speaker, [])
+    if merge_adjacent and bucket and abs(float(bucket[-1][1]) - start) <= tolerance:
+        bucket[-1] = (float(bucket[-1][0]), end)
+    else:
+        bucket.append((start, end))
+    return bucket[-1]
+
+
+def rebase_speaker_intervals(
+    intervals, source_start, source_end, target_offset=0.0, *, tolerance=1e-6
+):
+    """裁切來源時間窗並平移到新片段時間軸，供 Shorts／章節拼接共用。"""
+    source_start = float(source_start)
+    source_end = float(source_end)
+    target_offset = float(target_offset)
+    if source_end <= source_start:
+        return {"F": [], "M": []}
+    rebased = {"F": [], "M": []}
+    for role in ("F", "M"):
+        for start, end in (intervals or {}).get(role, []):
+            clipped_start = max(source_start, float(start))
+            clipped_end = min(source_end, float(end))
+            if clipped_end - clipped_start <= tolerance:
+                continue
+            append_speaker_interval(
+                rebased,
+                role,
+                target_offset + clipped_start - source_start,
+                target_offset + clipped_end - source_start,
+                tolerance=tolerance,
+            )
+    return rebased
+
+
+def speaker_interval_expression(intervals):
+    """將說話區間轉成 FFmpeg enable 表達式；無區間時安全回傳 0。"""
+    return "+".join(
+        f"between(t,{float(start):.6f},{float(end):.6f})"
+        for start, end in (intervals or [])
+        if float(end) > float(start)
+    ) or "0"
+
+
 # ── 投影片時間與對話提取 ──────────────────────────────────────────
 
 def extract_dialogues_and_slide_anchors(script, slide_count, normalize_dialogue=None):
