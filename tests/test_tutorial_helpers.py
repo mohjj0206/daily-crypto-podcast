@@ -6,6 +6,7 @@ from scripts.tutorial import (
     _dialogue_lines,
     _json_object,
     _normalize_tutorial,
+    _structured_tutorial_cards,
     _tutorial_char_count,
 )
 
@@ -25,6 +26,31 @@ class TutorialHelperTests(unittest.TestCase):
             _tutorial_char_count([{"narration": "男：比特 汪\n女：以太喵"}]),
             len("男：比特汪女：以太喵"),
         )
+
+    def test_structured_tutorial_cards_preserve_visual_intent(self):
+        cards = [
+            {
+                "card_title": f"核心知識標題{index}",
+                "hero_stat": "UTXO 機制",
+                "bullet_points": ["交易輸入", "未花費輸出"],
+                "visual_type": "illustration",
+                "visual_query": "bitcoin UTXO transaction flow editorial illustration",
+                "visual_prompt": "clean diagram of transaction inputs and outputs",
+                "motion": "pan_right",
+                "overlay_text": "每筆交易都消耗輸入",
+                "emphasis_words": ["輸入", "輸出"],
+                "lines": [{"role": "男", "text": "這是一段完整的教學口播。"}],
+            }
+            for index in range(8)
+        ]
+        result = _structured_tutorial_cards(
+            {"cards": cards}, [{"title": "UTXO", "narration": "教學內容"}], {"title": "UTXO"}
+        )
+        self.assertEqual(len(result), 8)
+        self.assertEqual(result[0]["visual_type"], "illustration")
+        self.assertEqual(result[0]["motion"], "pan_right")
+        self.assertEqual(result[0]["overlay_text"], "每筆交易都消耗輸入")
+        self.assertEqual(result[0]["emphasis_words"], ["輸入", "輸出"])
 
     def test_normalize_tutorial_supplies_safe_fallback(self):
         lesson = {
