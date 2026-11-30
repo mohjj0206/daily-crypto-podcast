@@ -38,7 +38,7 @@ from scripts.story_schema import (
 from media.story_slides import _broll_background_html, _slide_html
 from media.crypto_visuals import build_coin_badges_html, coin_icon_credit
 from media.story_capture import render_slide_video
-from media.avatar_compositor import mux_speaker_avatars as _mux_speaker_avatars
+from media.avatar_compositor import (mux_speaker_avatars as _mux_speaker_avatars, mux_vertical_speaker_avatars as _mux_vertical_speaker_avatars)
 
 from scripts.story_research import (
     _custom_target_range,
@@ -1094,58 +1094,20 @@ apply(a);if(a<nodes.length-1)requestAnimationFrame(tick);}}apply(-1);window.star
 
 
 def _mux_short_story_avatars(video_path, output_path, speaker_intervals, speech_end):
-    """在直式 Shorts 成片上疊加雙主持人頭像，並依實際口播時間高亮說話者。"""
-    talk_videos = {
-        "cat": "cat_vtober.mp4" if os.path.exists("cat_vtober.mp4") else None,
-        "dog": "dor_vtober.mp4" if os.path.exists("dor_vtober.mp4") else None,
-    }
-    assets = media_engine.create_speaker_avatars(talk_videos)
-    width, height = media_engine.SHORT_VIDEO_WIDTH, media_engine.SHORT_VIDEO_HEIGHT
-    avatar_size = 220
-    y = height - avatar_size - 34
-    cat_x = 24
-    dog_x = width - avatar_size - 24
-
-    def enable_expression(intervals):
-        return "+".join(
-            f"between(t,{float(start):.6f},{float(end):.6f})"
-            for start, end in intervals
-        ) or "0"
-
-    cat_speaking = enable_expression(speaker_intervals.get("F") or [])
-    dog_speaking = enable_expression(speaker_intervals.get("M") or [])
-    command = ["ffmpeg", "-y", "-i", video_path]
-    for key in ("cat_idle", "cat_speaking", "dog_idle", "dog_speaking"):
-        command.extend([
-            "-loop", "1", "-framerate", str(media_engine.VIDEO_FPS),
-            "-i", assets[key],
-        ])
-    filters = [
-        f"[1:v]scale={avatar_size}:{avatar_size},format=rgba[cat_idle]",
-        f"[2:v]scale={avatar_size}:{avatar_size},format=rgba[cat_talk]",
-        f"[3:v]scale={avatar_size}:{avatar_size},format=rgba[dog_idle]",
-        f"[4:v]scale={avatar_size}:{avatar_size},format=rgba[dog_talk]",
-        f"[0:v][cat_idle]overlay=x={cat_x}:y={y}:enable='between(t,0,{float(speech_end):.6f})'[v1]",
-        f"[v1][cat_talk]overlay=x={cat_x}:y={y}:enable='{cat_speaking}'[v2]",
-        f"[v2][dog_idle]overlay=x={dog_x}:y={y}:enable='between(t,0,{float(speech_end):.6f})'[v3]",
-        f"[v3][dog_talk]overlay=x={dog_x}:y={y}:enable='{dog_speaking}'[vout]",
-    ]
-    command.extend([
-        "-filter_complex", ";".join(filters),
-        "-map", "[vout]", "-map", "0:a:0",
-        "-t", f"{float(speech_end):.4f}",
-        "-c:v", "libx264", "-preset", "medium", "-crf", media_engine.VIDEO_CRF,
-        "-r", str(media_engine.VIDEO_FPS), "-pix_fmt", "yuv420p",
-        "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", output_path,
-    ])
-    result = subprocess.run(command, capture_output=True, text=True)
-    if result.returncode != 0:
-        print("[Minimal Shorts] 雙主持人頭像合成失敗：")
-        print((result.stderr or "")[-3000:])
-        raise subprocess.CalledProcessError(
-            result.returncode, result.args, output=result.stdout, stderr=result.stderr
+    """Minimal Story Short 直式版型交由共用主持人合成器處理。"""
+    try:
+        return _mux_vertical_speaker_avatars(
+            video_path, output_path, speaker_intervals, speech_end,
+            create_speaker_avatars=media_engine.create_speaker_avatars,
+            video_fps=FPS,
+            video_crf=media_engine.VIDEO_CRF,
+            video_width=media_engine.SHORT_VIDEO_WIDTH,
+            video_height=media_engine.SHORT_VIDEO_HEIGHT,
         )
-    print("[Minimal Shorts] 已加入以太喵與比特汪，並依口播時間切換說話狀態。")
+    except subprocess.CalledProcessError as error:
+        print("[Minimal Shorts] 雙主持人頭像合成失敗：")
+        print((error.stderr or "")[-3000:])
+        raise
 
 
 def render_short_story(story, main_result):
