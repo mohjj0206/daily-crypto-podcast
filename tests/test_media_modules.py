@@ -542,7 +542,12 @@ class AvatarModuleTests(unittest.TestCase):
         }
         with patch("media.avatar_compositor.os.path.exists", return_value=False), patch(
             "media.avatar_compositor.os.path.isfile", return_value=True
-        ), patch("media.avatar_compositor.subprocess.run") as run:
+        ), patch(
+            "media.avatar_compositor.subprocess.run",
+            return_value=__import__("types").SimpleNamespace(
+                returncode=0, args=["ffmpeg"], stdout="", stderr=""
+            ),
+        ) as run:
             mux_vertical_speaker_avatars(
                 "short_visual.mp4", "short_final.mp4",
                 {"F": [(0, 4)], "M": [(4, 8)]}, 8,
