@@ -298,7 +298,10 @@ class AvatarModuleTests(unittest.TestCase):
             "dog_speaking": "dog_talk.png",
         }
         with patch("media.avatar_compositor.os.path.exists", return_value=False), patch(
-            "media.avatar_compositor.subprocess.run"
+            "media.avatar_compositor.subprocess.run",
+            return_value=__import__("types").SimpleNamespace(
+                returncode=0, args=["ffmpeg"], stdout="", stderr=""
+            ),
         ) as run:
             output = mux_vertical_speaker_avatars(
                 "short_visual.mp4", "short_final.mp4",
