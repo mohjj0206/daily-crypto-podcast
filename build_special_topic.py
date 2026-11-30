@@ -1036,7 +1036,7 @@ def create_slides(coin_code, market, trigger, articles, dialogues):
         body_limit = 280 if chart_path else 590
         while body_y + len(body_lines) * line_height > body_limit and body_font.size > 16:
             body_font = load_font(body_font.size - 2)
-            body_lines = wrap_by_width(draw, body, body_font, 1080)
+            body_lines = wrap_by_width(draw, body, body_font, text_width)
             line_height = min(40, body_font.size + 12)
         if body_y + len(body_lines) * line_height > body_limit:
             raise ValueError(f"第 {index} 張圖卡內文超出可用高度。")
@@ -1391,6 +1391,7 @@ def run_coin_special():
                     "title": slide_title,
                     "layout": "chart_spotlight" if _chart_path else "impact_quote",
                     "visual_type": scene["visual_type"],
+                    "composition": scene["composition"],
                     "motion": scene["motion"],
                     "visual_prompt": scene["visual_prompt"],
                 })
@@ -1417,6 +1418,8 @@ def run_coin_special():
                     "query": query,
                     "title": slide_title,
                     "layout": "chart_spotlight" if _chart_path else "impact_quote",
+                    "visual_type": scene["visual_type"],
+                    "composition": scene["composition"],
                 })
 
             fade_out_start = max(0.0, spoken_duration - 0.35)
