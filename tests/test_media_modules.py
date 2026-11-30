@@ -9,7 +9,7 @@ from unittest.mock import patch
 from media.audio import _ambient_pad_samples, _chime_samples
 from media.avatars import create_speaker_avatars
 from media.branding import (create_outro_frame, create_outro_video, prepare_intro_audio, render_intro_video)
-from media.avatar_compositor import mux_tutorial_avatars
+from media.avatar_compositor import mux_speaker_avatars, mux_tutorial_avatars
 from media.broadcast_subtitles import write_broadcast_ass
 from media.ffmpeg_utils import concat_media, verify_media_output
 from media.subtitles import (
@@ -269,6 +269,51 @@ class BrandingModuleTests(unittest.TestCase):
 
 
 class AvatarModuleTests(unittest.TestCase):
+    def test_main_story_and_tutorial_share_one_landscape_host_compositor(self):
+        from pathlib import Path
+
+        main_renderer = Path("media/main_renderer.py").read_text(encoding="utf-8")
+        media_engine = Path("media_engine.py").read_text(encoding="utf-8")
+        minimal_story = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        tutorial_compositor = Path("media/avatar_compositor.py").read_text(encoding="utf-8")
+        self.assertIn('dependencies["mux_speaker_avatars"]', main_renderer)
+        self.assertIn("_mux_speaker_avatars_impl", media_engine)
+        self.assertIn("_mux_speaker_avatars(", minimal_story)
+        self.assertIn("return mux_speaker_avatars(", tutorial_compositor)
+        self.assertNotIn("cat_idle", main_renderer)
+        self.assertNotIn("cat_idle", minimal_story)
+
+    def test_shared_host_compositor_uses_speaker_intervals_and_configurable_subtitles(self):
+        assets = {
+            "cat_idle": "cat_idle.png",
+            "cat_speaking": "cat_talk.png",
+            "dog_idle": "dog_idle.png",
+            "dog_speaking": "dog_talk.png",
+        }
+        with patch("media.avatar_compositor.os.path.exists", return_value=False), patch(
+            "media.avatar_compositor.subprocess.run"
+        ) as run:
+            output = mux_speaker_avatars(
+                "base.mp4", "voice.mp3", "final.mp4",
+                {"F": [(2, 4)], "M": [(5, 6)]},
+                1, 8,
+                create_speaker_avatars=lambda _videos: assets,
+                video_fps=24,
+                video_crf="20",
+                subtitle_path="custom.ass",
+            )
+
+        command = run.call_args.args[0]
+        graph = command[command.index("-filter_complex") + 1]
+        self.assertIn("ass='custom.ass'", graph)
+        self.assertIn("between(t,2.000000,4.000000)", graph)
+        self.assertIn("between(t,5.000000,6.000000)", graph)
+        self.assertIn("overlay=x=42", graph)
+        self.assertIn("overlay=x=1653", graph)
+        self.assertEqual(command[-1], "final.mp4")
+        self.assertEqual(output, "final.mp4")
+        self.assertTrue(run.call_args.kwargs["check"])
+
     def test_avatar_generator_is_exposed_without_eager_image_dependency(self):
         self.assertTrue(callable(create_speaker_avatars))
 
