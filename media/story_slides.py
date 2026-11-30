@@ -359,6 +359,22 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
   border-color:rgba(251,191,36,.68) !important; background:rgba(28,45,66,.9) !important; }}
 .stage .metric-value {{ overflow-wrap:anywhere !important; }}
 
+/* Match the larger editorial typography used by Render and Upload Podcast.
+   Keep all slide copy in the upper 80%, leaving the lower 20% for captions/hosts. */
+.stage .big {{
+  font-size: clamp(68px, 4.2vw, 84px) !important;
+  line-height: 1.12 !important;
+}}
+.stage .insight {{
+  font-size: clamp(34px, 2.25vw, 42px) !important;
+  line-height: 1.3 !important;
+}}
+.stage .insight-index {{
+  flex-basis: 48px !important;
+  font-size: 24px !important;
+  line-height: 1.3 !important;
+}}
+
 /* Shared 80/20 layout: story slides use the upper 80%; lower 20% stays clear for hosts and captions. */
 .stage .content {{
   left:5% !important; right:5% !important; top:4% !important; width:90% !important;

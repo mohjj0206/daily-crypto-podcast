@@ -700,10 +700,13 @@ def build_pages(story):
         )
     closing = story.get("closing") or []
     if closing:
-        closing_text = " ".join(str(item[1]) for item in closing if len(item) > 1)
+        # Closing dialogue belongs exclusively to the narration/subtitle timeline.
+        # Never reuse spoken sentences as slide copy; the closing card shows its
+        # editorial title only unless a separate, explicitly authored summary exists.
+        closing_summary = story.get("closing_summary") or ""
         pages.append({
             "big": story.get("closing_title") or "本集最後判斷",
-            "lines": _split_summary_lines(closing_text),
+            "lines": _split_summary_lines(closing_summary) if closing_summary else [],
             "metrics": [], "chart": None, "dialogue": closing,
         })
     return pages

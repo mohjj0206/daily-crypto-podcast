@@ -183,6 +183,11 @@ class MiniStoryConfigurationTests(unittest.TestCase):
             pages[-1]["dialogue"],
             [("男", "目前證據支持這個結論。"), ("女", "後續仍要觀察新證據。")],
         )
+        self.assertEqual(
+            pages[-1]["lines"],
+            [],
+            "Closing narration must remain subtitles/audio, not be copied into slide content.",
+        )
 
     def test_shorts_composite_both_hosts_and_rebase_speaker_intervals(self):
         import inspect
