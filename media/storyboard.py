@@ -35,8 +35,17 @@ def normalize_scene(scene, index, *, fallback_query=""):
     if not isinstance(emphasis, list):
         emphasis = []
     emphasis = [_clean(word, 24) for word in emphasis if _clean(word, 24)][:5]
+    try:
+        scene_id = int(scene.get("scene_id") or index)
+        if scene_id < 1:
+            scene_id = index
+    except (TypeError, ValueError):
+        scene_id = index
+    transition = _clean(scene.get("transition") or "fade", 20).lower()
+    if transition not in {"fade", "cut", "dissolve", "wipe"}:
+        transition = "fade"
     return {
-        "scene_id": int(scene.get("scene_id") or index),
+        "scene_id": scene_id,
         "visual_type": visual_type,
         "visual_query": query,
         "visual_prompt": prompt,
