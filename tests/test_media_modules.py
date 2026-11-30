@@ -1,5 +1,6 @@
 """共用媒體純函式模組的基本回歸測試。"""
 
+import re
 import os
 import subprocess
 import tempfile
