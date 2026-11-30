@@ -413,6 +413,23 @@ class RenderedVisualQATests(unittest.TestCase):
             self.assertNotEqual(result["status"], "skipped")
             self.assertGreater(result["sample_count"], 0)
 
+            still_path = os.path.join(directory, "still.mp4")
+            subprocess.run(
+                [
+                    "ffmpeg", "-v", "error", "-f", "lavfi", "-i",
+                    "color=c=0x303030:size=160x90:rate=10:duration=8",
+                    "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", still_path,
+                ],
+                check=True, capture_output=True, timeout=30,
+            )
+            still_result = analyze_rendered_video(
+                still_path, 8.0, pipeline="daily_shorts", label="short"
+            )
+            self.assertIn(
+                "long_still_run_suspected",
+                [item["code"] for item in still_result["warnings"]],
+            )
+
     def test_output_validation_attaches_non_blocking_frame_diagnostics(self):
         from media.visual_qa import analyze_rendered_video
 
