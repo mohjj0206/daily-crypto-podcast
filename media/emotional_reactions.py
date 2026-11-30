@@ -8,17 +8,20 @@ import re
 REACTION_RULES = (
     ("market_drop", re.compile(
         r"暴跌|崩跌|急跌|重挫|大跌|閃崩|腰斬|跌破(?:關鍵|支撐|前低|重要)?|"
-        r"暴雷|崩盤|爆倉|清算潮|大規模清算|瀑布式下跌"
+        r"暴雷|崩盤|爆倉|清算潮|大規模清算|巨額清算|瀑布式下跌|"
+        r"\bcrash(?:ed)?\b|\bplunge\b|\bselloff\b|\bliquidation cascade\b", re.IGNORECASE
     )),
     ("breakout_or_surge", re.compile(
-        r"突破(?:歷史)?新高|創(?:下)?新高|歷史新高|刷新(?:歷史)?紀錄|"
-        r"飆升|暴漲|急漲|噴出|暴增|激增|天量|巨額"
+        r"突破(?:歷史)?(?:新高|高點)|突破前高|創(?:下)?(?:歷史)?新高|歷史新高|"
+        r"刷新(?:歷史)?(?:新高|紀錄)|飆升|暴漲|急漲|噴出|暴增|激增|天量|巨額|"
+        r"\ball[- ]time high\b|\bnew high\b|\bbreakout\b|\bsurge\b|\bskyrocket\b", re.IGNORECASE
     )),
     ("unexpected_data", re.compile(
         r"驚人(?:數據|增幅|紀錄|發現)?|超出預期|遠超預期|大幅超預期|"
         r"意外(?:暴增|下滑|轉向|發生)?|罕見|破紀錄|創紀錄|"
-        r"史上(?:最高|最低|最大|首次)|前所未見"
-    )),
+        r"史上(?:最高|最低|最大|首次)|前所未見|"
+        r"\bunexpected\b|\brecord[- ]breaking\b|\bsurprise\b"
+    ), re.IGNORECASE),
 )
 
 DEFAULT_REACTION_DURATION = 2.4
