@@ -34,6 +34,7 @@ class TutorialHelperTests(unittest.TestCase):
                 "hero_stat": "UTXO 機制",
                 "bullet_points": ["交易輸入欄位說明", "未花費輸出欄位說明"],
                 "visual_type": "illustration",
+                "composition": "side_panel",
                 "visual_query": "bitcoin UTXO transaction flow editorial illustration",
                 "visual_prompt": "clean diagram of transaction inputs and outputs",
                 "motion": "pan_right",
@@ -48,6 +49,7 @@ class TutorialHelperTests(unittest.TestCase):
         )
         self.assertEqual(len(result), 8)
         self.assertEqual(result[0]["visual_type"], "illustration")
+        self.assertEqual(result[0]["composition"], "side_panel")
         self.assertEqual(result[0]["motion"], "pan_right")
         self.assertEqual(result[0]["overlay_text"], "每筆交易都消耗輸入")
         self.assertEqual(result[0]["emphasis_words"], ["輸入", "輸出"])
