@@ -41,8 +41,20 @@ class ContextualReactionTimelineTests(unittest.TestCase):
         speakers = {"F": [(0.0, 10.0)], "M": []}
         result = build_reaction_intervals(events, speakers)
         self.assertEqual(len(result["cat"]), 2)
-        self.assertEqual(result["cat"][0]["start"], 0.0)
-        self.assertEqual(result["cat"][1]["start"], 9.0)
+        self.assertGreater(result["cat"][0]["start"], 0.3)
+        self.assertGreater(result["cat"][1]["start"], 9.0)
+
+    def test_reaction_begins_near_the_trigger_phrase_not_sentence_start(self):
+        events = [{
+            "start_seconds": 0.0,
+            "end_seconds": 10.0,
+            "text": "先交代市場背景，接著突然暴跌",
+        }]
+        speakers = {"F": [(0.0, 10.0)], "M": []}
+        result = build_reaction_intervals(events, speakers)
+        self.assertEqual(len(result["cat"]), 1)
+        self.assertGreater(result["cat"][0]["start"], 5.0)
+        self.assertLess(result["cat"][0]["start"], 8.0)
 
     def test_negated_or_unrelated_mentions_do_not_trigger(self):
         events = [
