@@ -809,6 +809,7 @@ def render_main_story(story):
             validated_broll = set()
             for i, item in enumerate(page_data):
                 label = "開場" if i == 0 else f"{i:02d}"
+                page_broll_query = ""
                 try:
                     page_broll_query = presentation.assign_broll_query({
                         "title": item["page"].get("big", story.get("topic_title", "")),
