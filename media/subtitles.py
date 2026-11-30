@@ -259,3 +259,34 @@ def _resolve_reveal_timestamps(reveal_timestamps, node_count, window_sec):
         ordered.append(round(value, 3))
         last = value
     return ordered
+
+def allocate_single_line_caption_events(chunks, start, end, weight_fn=None):
+    """Allocate one visible caption line at a time across a spoken interval.
+
+    The renderer owns visual measurement and splitting; every output consumer
+    shares this deterministic, contiguous timing allocator.
+    """
+    clean_chunks = [
+        re.sub(r"[\\r\\n]+", " ", str(chunk or "")).strip()
+        for chunk in (chunks or [])
+    ]
+    clean_chunks = [chunk for chunk in clean_chunks if chunk]
+    start = float(start)
+    end = float(end)
+    if end <= start or not clean_chunks:
+        return []
+    weights = []
+    for chunk in clean_chunks:
+        try:
+            weight = float(weight_fn(chunk)) if weight_fn else float(len(chunk))
+        except (TypeError, ValueError, ZeroDivisionError):
+            weight = float(len(chunk))
+        weights.append(max(weight, 1.0))
+    total = sum(weights)
+    cursor = start
+    events = []
+    for index, (chunk, weight) in enumerate(zip(clean_chunks, weights)):
+        next_time = end if index == len(clean_chunks) - 1 else cursor + (end - start) * weight / total
+        events.append((chunk, cursor, next_time))
+        cursor = next_time
+    return events
