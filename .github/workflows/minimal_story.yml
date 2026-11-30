@@ -156,7 +156,7 @@ jobs:
 
       - name: Publish preview to GitHub Releases
         # 測試模式只保留 5 天 Actions Artifact，不得更新公開 Release。
-        if: ${{ success() && inputs.test_mode != true }}
+        if: ${{ success() && inputs.test_mode != true && hashFiles('story_main.mp4') != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
