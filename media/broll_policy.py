@@ -179,8 +179,8 @@ def build_visual_timeline_summary(visual_timeline):
         "longest_segment_seconds": round(max(durations, default=0.0), 3),
         "timeline_complete": bool(visual_timeline) and all(
             item["duration_seconds"] > 0 for item in visual_timeline
-        ),,
-        "quality": analyze_visual_timeline(visual_timeline)
+        ),
+        "quality": analyze_visual_timeline(visual_timeline),
     }
 
 
