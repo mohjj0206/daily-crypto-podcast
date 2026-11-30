@@ -352,7 +352,7 @@ def generate_script(mdata, dca_data, config):
         title = clean_slide_title(str(item.get("title") or slide.get("title") or ""))
         if title:
             slide["title"] = title
-        for field in ("visual_type", "visual_query", "visual_prompt", "motion", "overlay_text", "emphasis_words", "transition"):
+        for field in ("visual_type", "composition", "visual_query", "visual_prompt", "motion", "overlay_text", "emphasis_words", "transition"):
             if field in item:
                 slide[field] = item[field]
         selected_plan.append(slide)
