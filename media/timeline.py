@@ -42,14 +42,20 @@ class NarrationTimeline:
     def elapsed(self):
         return self.cursor - self.start_time
 
-    def append(self, role, duration):
+    def advance(self, duration):
+        """推進沒有主持人標記的音訊／字幕片段，仍使用同一權威時鐘。"""
         duration = float(duration)
         if duration <= 0:
             raise ValueError(f"Narration segment duration must be positive: {duration}")
         start = self.cursor
         end = start + duration
-        append_speaker_interval(self.speaker_intervals, role, start, end)
         self.cursor = end
+        return start, end
+
+    def append(self, role, duration):
+        """推進口播片段並同步記錄主持人說話區間。"""
+        start, end = self.advance(duration)
+        append_speaker_interval(self.speaker_intervals, role, start, end)
         return start, end
 
 
