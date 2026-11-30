@@ -109,6 +109,41 @@ def reset_episode_rotation():
             stats[key] = 0
 
 
+def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL):
+    """將通過 OpenCLIP 驗證的 Pixabay 圖片製成慢速推鏡影片，沿用既有投影片接口。"""
+    try:
+        duration = max(1.0, min(float(duration_seconds), 180.0))
+    except (TypeError, ValueError):
+        return None
+    image_path = media_asset_library.fetch_pixabay_image(
+        keywords, orientation=orientation,
+        image_types=("photo", "illustration", "vector"),
+    )
+    if not image_path or not os.path.isfile(image_path):
+        return None
+    digest = os.path.basename(image_path).split(".")[0][:16]
+    output = os.path.join("assets", "broll_cache", f"pixabay_image_motion_{digest}_{int(duration)}s.mp4")
+    os.makedirs(os.path.dirname(output), exist_ok=True)
+    if os.path.isfile(output) and os.path.getsize(output) > 0:
+        return output
+    width, height = _ORIENTATION_WH.get(orientation, _ORIENTATION_WH[HORIZONTAL])
+    video_filter = (
+        f"scale={width}:{height}:force_original_aspect_ratio=increase,"
+        f"crop={width}:{height},zoompan=z='min(zoom+0.00035,1.08)':d=1:"
+        f"s={width}x{height}:fps=30,setsar=1,format=yuv420p"
+    )
+    command = ["ffmpeg", "-y", "-v", "error", "-loop", "1", "-i", image_path,
+               "-vf", video_filter, "-t", f"{duration:.3f}", "-r", "30",
+               "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", output]
+    try:
+        subprocess.run(command, check=True, capture_output=True, timeout=max(60, duration * 4))
+        if os.path.isfile(output) and os.path.getsize(output) > 0:
+            return output
+    except Exception as error:
+        print(f"[Pixabay Image] 動態圖片合成失敗：{type(error).__name__}")
+    return None
+
+
 def get_episode_stats():
     """回傳本集 Pixabay 使用統計，供製片流程檢查實際覆蓋率。"""
     return {orientation: dict(stats) for orientation, stats in _episode_stats.items()}
