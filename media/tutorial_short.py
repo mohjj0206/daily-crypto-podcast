@@ -8,7 +8,7 @@ import re
 import subprocess
 import tempfile
 
-from media.broll_policy import fetch_broll_reel
+from media.broll_policy import fetch_broll_reel, write_broll_report
 from media.timeline import NarrationTimeline
 from media.ffmpeg_utils import mux_video_audio
 
@@ -122,15 +122,17 @@ def render_tutorial_short(tutorial, *, dependencies):
             f'style="animation-delay:{segment_start:.3f}s;animation-duration:{max(segment_end - segment_start, 0.1):.3f}s">'
         )
     avatars = "".join(hosts)
+    short_broll_query = presentation.assign_broll_query({
+        "title": tutorial.get("title", ""),
+        "body": " ".join(str(line.get("text") or "") for line in lines),
+        "layout": "",
+    })
     short_broll_path = None
     try:
+        # 使用已由 ffprobe 確認的實際語音長度，避免素材請求引用不存在的時間變數。
         short_broll_path = fetch_broll_reel(broll_engine,
-            presentation.assign_broll_query({
-                "title": tutorial.get("title", ""),
-                "body": " ".join(str(line.get("text") or "") for line in lines),
-                "layout": "",
-            }),
-            card_clock,
+            short_broll_query,
+            duration,
             orientation=broll_engine.VERTICAL,
             clip_seconds=4.0,
             max_clips=12,
@@ -214,5 +216,25 @@ article {{ position:absolute; inset:0; display:grid; place-items:center; padding
         audio_bitrate="128k",
         expected_duration=duration,
         tolerance=0.5,
+    )
+    write_broll_report(
+        "tutorial_short_broll_manifest.json", broll_engine, "tutorial_short",
+        timeline=[{
+            "segment": 1,
+            "start_seconds": 0.0,
+            "end_seconds": round(actual_duration, 3),
+            "duration_seconds": round(actual_duration, 3),
+            "orientation": "vertical",
+            "source": "Pixabay" if short_broll_path else "native_fallback",
+            "query": short_broll_query,
+            "title": str(tutorial.get("title") or "教學 Shorts"),
+            "layout": "full_frame_broll",
+        }],
+        extra={
+            "output_path": "tutorial_short.mp4",
+            "expected_output_duration": round(duration, 3),
+            "verified_output_duration": round(actual_duration, 3),
+            "timeline_source": "TTS segment timeline + ffprobe audio duration",
+        },
     )
     return "tutorial_short.mp4", actual_duration

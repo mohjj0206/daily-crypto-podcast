@@ -54,6 +54,9 @@ class BrollPolicyTests(unittest.TestCase):
             source = Path(path).read_text(encoding="utf-8")
             self.assertIn("fetch_broll_reel(broll_engine,", source, path)
             self.assertNotIn("broll_engine.fetch_pixabay_broll_reel(", source, path)
+        tutorial_short = Path("media/tutorial_short.py").read_text(encoding="utf-8")
+        self.assertNotIn("card_clock", tutorial_short)
+        self.assertIn("short_broll_query,\n            duration,", tutorial_short)
 
     def test_daily_story_special_topic_and_tutorial_use_shared_reports(self):
         from pathlib import Path
@@ -61,9 +64,13 @@ class BrollPolicyTests(unittest.TestCase):
         daily = Path("build_and_upload.py").read_text(encoding="utf-8")
         story = Path("build_minimal_story.py").read_text(encoding="utf-8")
         special = Path("build_special_topic.py").read_text(encoding="utf-8")
+        tutorial_main = Path("media/tutorial_episode.py").read_text(encoding="utf-8")
+        tutorial_short = Path("media/tutorial_short.py").read_text(encoding="utf-8")
         self.assertIn("write_broll_report(", daily)
         self.assertIn("write_broll_report(", story)
         self.assertIn("write_broll_report(", special)
+        self.assertIn("tutorial_broll_manifest.json", tutorial_main)
+        self.assertIn("tutorial_short_broll_manifest.json", tutorial_short)
         self.assertIn("format_broll_attribution(", daily)
         self.assertIn("format_broll_attribution(", story)
         self.assertIn("format_broll_attribution(", special)
