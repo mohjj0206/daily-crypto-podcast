@@ -43,6 +43,14 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn('"overlay_text": planned_item.get("overlay_text")', main_source)
         self.assertIn('"emphasis_words": planned_item.get("emphasis_words")', main_source)
 
+    def test_daily_renderer_places_illustrations_in_editorial_side_panels(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn("build_visual_panel_markup", source)
+        self.assertIn("composition in {\"side_panel\", \"split_panel\"}", source)
+        self.assertIn("visual-composition__content", source)
+        main_source = inspect.getsource(main_renderer.render_main_video)
+        self.assertIn('"composition": planned_item.get("composition")', main_source)
+
     def test_main_renderer_has_no_obsolete_interlude_state(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
         self.assertNotIn("@keyframes brollInterlude", source)
