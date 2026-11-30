@@ -80,6 +80,28 @@ class StorySchemaTests(unittest.TestCase):
         self.assertEqual(slide["metrics"][0]["value"], "完整數值與單位 USD 12,345")
         self.assertEqual(slide["metrics"][0]["detail"], "這段補充說明必須完整保留，不可在固定字數位置被切掉")
 
+    def test_story_normalization_preserves_visual_storyboard_fields(self):
+        raw = {
+            "topic_title": "視覺分鏡測試",
+            "slides": [{
+                "big": "比特幣挖礦難度",
+                "lines": ["算力變化影響出塊競爭"],
+                "visual_type": "illustration",
+                "visual_query": "bitcoin mining difficulty adjustment editorial illustration",
+                "visual_prompt": "isometric mining rigs and difficulty curve",
+                "motion": "pan_left",
+                "overlay_text": "難度會自動調整",
+                "emphasis_words": ["難度", "算力"],
+                "dialogue": [{"role": "男", "text": "口播內容"}],
+            }],
+        }
+        slide = _normalize_story(json.dumps(raw, ensure_ascii=False), [], {})["slides"][0]
+        self.assertEqual(slide["visual_type"], "illustration")
+        self.assertEqual(slide["visual_query"], "bitcoin mining difficulty adjustment editorial illustration")
+        self.assertEqual(slide["motion"], "pan_left")
+        self.assertEqual(slide["overlay_text"], "難度會自動調整")
+        self.assertEqual(slide["emphasis_words"], ["難度", "算力"])
+
     def test_fallback_story_is_nonempty(self):
         story = _fallback_story([{"title": "BTC ETF 資金流"}], {})
         self.assertTrue(story["slides"])
