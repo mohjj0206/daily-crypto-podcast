@@ -3,6 +3,7 @@
 import math
 import os
 import subprocess
+import tempfile
 
 
 FRAME_WIDTH = 96
@@ -167,3 +168,92 @@ def analyze_rendered_video(path, duration_seconds, *, pipeline="unknown", label=
             "sample_count": 0, "warning_count": 0, "warnings": [],
             "profile": profile,
         }
+
+
+
+def audit_rendered_scene_relevance(video_path, visual_timeline, *, max_scenes=12):
+    """CLIP-check representative frames from the final encoded output against scene queries.
+
+    This is an optional, non-blocking post-render audit. It reuses the same local
+    OpenCLIP model and threshold as B-roll selection; unavailable model/runtime is
+    reported explicitly and never invalidates an otherwise valid MP4.
+    """
+    candidates = []
+    for item in visual_timeline or []:
+        if str(item.get("source") or "").lower() != "pixabay":
+            continue
+        query = str(item.get("query") or "").strip()
+        if not query:
+            continue
+        try:
+            start = float(item.get("start_seconds") or item.get("start") or 0.0)
+            end = float(item.get("end_seconds") or 0.0)
+        except (TypeError, ValueError):
+            continue
+        if end <= start:
+            continue
+        candidates.append({
+            "segment": item.get("segment", item.get("slide")),
+            "query": query,
+            "timestamp_seconds": round((start + end) / 2.0, 3),
+            "source": item.get("source"),
+        })
+
+    if len(candidates) > max_scenes:
+        indexes = [
+            round(index * (len(candidates) - 1) / max(1, max_scenes - 1))
+            for index in range(max_scenes)
+        ]
+        candidates = [candidates[index] for index in sorted(set(indexes))]
+
+    if not candidates:
+        return {
+            "status": "not_applicable", "attempted": 0,
+            "accepted": 0, "rejected": 0, "unavailable": 0, "scenes": [],
+        }
+
+    from media.broll_visual_relevance import score_image_relevance
+
+    results = []
+    for candidate in candidates:
+        result = dict(candidate)
+        try:
+            with tempfile.TemporaryDirectory(prefix="rendered_scene_qa_") as directory:
+                frame_path = os.path.join(directory, "scene.jpg")
+                subprocess.run(
+                    [
+                        "ffmpeg", "-v", "error", "-ss",
+                        f"{candidate['timestamp_seconds']:.3f}", "-i", video_path,
+                        "-frames:v", "1", "-vf",
+                        "scale=384:384:force_original_aspect_ratio=increase,crop=336:336",
+                        "-q:v", "3", frame_path,
+                    ],
+                    check=True, capture_output=True, timeout=35,
+                )
+                scored = score_image_relevance(frame_path, candidate["query"])
+            result["relevance"] = scored
+            result["status"] = (
+                "accepted" if scored.get("available") and scored.get("accepted")
+                else "rejected" if scored.get("available")
+                else "unavailable"
+            )
+        except (OSError, subprocess.SubprocessError, ValueError) as error:
+            result["status"] = "unavailable"
+            result["reason"] = f"frame_extraction_error:{type(error).__name__}"
+        results.append(result)
+
+    accepted = sum(item["status"] == "accepted" for item in results)
+    rejected = sum(item["status"] == "rejected" for item in results)
+    unavailable = sum(item["status"] == "unavailable" for item in results)
+    status = "warning" if rejected else "unavailable" if unavailable and not accepted else "ok"
+    return {
+        "status": status,
+        "attempted": len(results),
+        "accepted": accepted,
+        "rejected": rejected,
+        "unavailable": unavailable,
+        "model": "OpenCLIP ViT-B-32 laion2b_s34b_b79k",
+        "threshold": 0.22,
+        "sampling": "one midpoint frame from each selected final-output visual segment",
+        "scenes": results,
+    }
