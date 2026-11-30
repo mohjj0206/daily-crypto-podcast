@@ -597,7 +597,7 @@ window.fitShortLayout = () => {{
 
     mux_command = [
         "ffmpeg", "-y", "-i", "short_visual.mp4", "-i", "short_audio.wav",
-        "-vf", "crop=iw:trunc(ih*0.9/2)*2:0:0,pad=iw:ih*10/9:0:0:color=0x090d16,ass=subs_short.ass",
+        "-vf", "ass=subs_short.ass",
     ]
     if is_test:
         mux_command.extend(["-af", "apad=whole_dur=15", "-t", "15"])
