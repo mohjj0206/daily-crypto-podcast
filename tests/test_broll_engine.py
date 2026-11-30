@@ -487,6 +487,8 @@ class StoryboardCameraMotionTests(unittest.TestCase):
         with patch.object(engine.media_asset_library, "fetch_pixabay_image", return_value="assets/topic.png"), patch.object(
             engine.media_asset_library, "_read_records", return_value=[]
         ), patch.object(engine.os.path, "isfile", side_effect=[True, False, True, True, False, True]), patch.object(
+            engine.os.path, "getsize", return_value=1
+        ), patch.object(
             engine.subprocess, "run"
         ):
             horizontal = engine.fetch_pixabay_image_reel(
