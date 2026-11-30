@@ -12,13 +12,14 @@ import time
 
 from media.ffmpeg_utils import verify_media_output
 from media.broll_policy import fetch_broll_reel
+from media.timeline import NarrationTimeline
 
 
 
 def _build_short_speaker_timeline(short_segments, short_dialogues):
-    """依 Shorts 的實際 TTS 片段長度建立雙主持人狀態時間軸。"""
+    """依共用旁白時鐘建立 Shorts 雙主持人狀態時間軸。"""
+    narration_timeline = NarrationTimeline()
     timeline = []
-    elapsed = 0.0
     for segment in short_segments:
         dialogue_index = int(segment[0])
         duration = max(0.0, float(segment[3]))
@@ -26,13 +27,13 @@ def _build_short_speaker_timeline(short_segments, short_dialogues):
         speaker = "cat" if role in ("女", "F") else "dog"
         label = "以太喵" if speaker == "cat" else "比特汪"
         if duration > 0:
+            start, end = narration_timeline.append(role, duration)
             timeline.append({
-                "start": round(elapsed, 3),
-                "end": round(elapsed + duration, 3),
+                "start": round(start, 3),
+                "end": round(end, 3),
                 "speaker": speaker,
                 "label": label,
             })
-        elapsed += duration
     return timeline
 
 

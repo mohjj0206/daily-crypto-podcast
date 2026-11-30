@@ -808,10 +808,12 @@ def write_audio_and_subtitles(results, intro_duration, dialogues):
     global SPECIAL_SLIDE_START_TIMES, SPECIAL_SPEAKER_INTERVALS
     narration_timeline = NarrationTimeline(start_time=intro_duration)
     dialogue_starts = {}
+    dialogue_intervals = {}
     for dialogue_index, _filename, _spoken_text, duration in sorted(results, key=lambda item: item[0]):
-        dialogue_starts[dialogue_index] = narration_timeline.cursor
         role = dialogues[dialogue_index][0]
-        narration_timeline.append(role, duration)
+        segment_start, segment_end = narration_timeline.append(role, duration)
+        dialogue_starts[dialogue_index] = segment_start
+        dialogue_intervals[dialogue_index] = (segment_start, segment_end)
     dialogue_cursor = narration_timeline.cursor
     SPECIAL_SPEAKER_INTERVALS = narration_timeline.speaker_intervals
     SPECIAL_SLIDE_START_TIMES = {
@@ -840,8 +842,8 @@ def write_audio_and_subtitles(results, intro_duration, dialogues):
     )
     converter = OpenCC("s2twp")
     events = []
-    current_time = intro_duration
-    for _, _, spoken_text, duration in results:
+    for dialogue_index, _, spoken_text, duration in results:
+        current_time, dialogue_segment_end = dialogue_intervals[dialogue_index]
         text = converter.convert(clean_txt(spoken_text))
         chunks = [
             chunk.strip()
@@ -857,12 +859,11 @@ def write_audio_and_subtitles(results, intro_duration, dialogues):
             )
         character_count = sum(len(segment) for segment in segments)
         if not character_count:
-            current_time += duration
             continue
         segment_time = current_time
         for index, segment in enumerate(segments):
             end_time = (
-                current_time + duration
+                dialogue_segment_end
                 if index == len(segments) - 1
                 else segment_time + duration * len(segment) / character_count
             )
@@ -878,10 +879,9 @@ def write_audio_and_subtitles(results, intro_duration, dialogues):
                 f"Default,,0,0,0,,{highlighted}"
             )
             segment_time = end_time
-        current_time += duration
     with open("subs_topic.ass", "w", encoding="utf-8") as file:
         file.write(style + "\n".join(events))
-    return current_time
+    return dialogue_cursor
 
 
 def make_topic_chart(coin_code, market):
