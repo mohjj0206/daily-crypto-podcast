@@ -2,6 +2,7 @@
 
 
 from media.timeline import NarrationTimeline
+from media.broll_policy import fetch_broll_reel
 
 
 def render_tutorial_episode(
@@ -84,7 +85,7 @@ def render_tutorial_episode(
                     "layout": "",
                 })
                 try:
-                    broll_path = broll_engine.fetch_pixabay_broll_reel(
+                    broll_path = fetch_broll_reel(broll_engine,
                         query,
                         card_durations[index - 1],
                         orientation=broll_engine.HORIZONTAL,
