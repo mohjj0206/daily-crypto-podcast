@@ -1261,7 +1261,7 @@ def run_coin_special():
     lead_broll_path = None
     if lead_duration > 0.10:
         try:
-            lead_broll_path = broll_engine.fetch_pixabay_broll_reel(
+            lead_broll_path = fetch_broll_reel(broll_engine,
                 f"{metadata['english']} cryptocurrency cinematic finance technology",
                 lead_duration,
                 orientation=broll_engine.HORIZONTAL,
@@ -1327,7 +1327,7 @@ def run_coin_special():
             }) or f"{metadata['english']} cryptocurrency finance blockchain"
             broll_path = None
             try:
-                broll_path = broll_engine.fetch_pixabay_broll_reel(
+                broll_path = fetch_broll_reel(broll_engine,
                     query,
                     duration,
                     orientation=broll_engine.HORIZONTAL,
