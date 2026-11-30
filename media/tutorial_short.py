@@ -141,8 +141,8 @@ def render_tutorial_short(tutorial, *, dependencies):
     short_broll_path = None
     try:
         # 使用已由 ffprobe 確認的實際語音長度，避免素材請求引用不存在的時間變數。
-        short_broll_path = fetch_broll_reel(
-            broll_engine, short_broll_query, duration,
+        short_broll_path = fetch_broll_reel(broll_engine,
+            short_broll_query, duration,
             orientation=broll_engine.VERTICAL,
             clip_seconds=4.0, max_clips=12,
             image_types=("illustration",), motion=short_scene["motion"],
