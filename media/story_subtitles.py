@@ -66,7 +66,7 @@ def split_ass_subtitle(text, max_width, media_engine, font_size=54):
     return chunks
 
 
-def build_ass(events, out_path, *, main_width, main_height, media_engine, presentation, font_size=54, max_width=None, margin_v=18):
+def build_ass(events, out_path, *, main_width, main_height, media_engine, presentation, font_size=54, max_width=None, margin_v=18, max_lines=2):
     """每個 TTS 口播事件維持單一時間區間，超寬文字只做同步換行。"""
     header = (
         "[Script Info]\nScriptType: v4.00+\n"
@@ -88,13 +88,19 @@ def build_ass(events, out_path, *, main_width, main_height, media_engine, presen
         clean = clean_subtitle_text(spoken, presentation)
         if not clean:
             continue
-        chunks = split_ass_subtitle(clean, max_width, media_engine, font_size=font_size)
+        event_font_size = int(font_size)
+        chunks = split_ass_subtitle(clean, max_width, media_engine, font_size=event_font_size)
+        while max_lines and len(chunks) > int(max_lines) and event_font_size > 28:
+            event_font_size = max(28, event_font_size - 2)
+            chunks = split_ass_subtitle(clean, max_width, media_engine, font_size=event_font_size)
         if not chunks:
             continue
-        # A TTS segment is one semantic utterance. Wrap it visually, but keep
-        # every wrapped line on the same start/end interval so a sentence is
-        # never presented as two separately timed fragments.
+        # A TTS segment is one semantic utterance. Keep the caption inside its
+        # dedicated footer by shrinking only unusually long captions to at most
+        # the configured line count; the spoken timing remains unchanged.
         wrapped_text = r"\N".join(chunks)
+        if event_font_size != int(font_size):
+            wrapped_text = f"{{\\fs{event_font_size}}}" + wrapped_text
         center_x = int(main_width / 2)
         baseline_y = int(main_height - margin_v)
         lines.append(
