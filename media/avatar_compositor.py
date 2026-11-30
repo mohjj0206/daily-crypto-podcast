@@ -1,22 +1,52 @@
-"""教學長片雙主持人頭像與旁白音軌 FFmpeg 合成。"""
+"""跨節目共用的雙主持人合成器。"""
 
 import os
 import subprocess
 
+from media.ffmpeg_utils import escape_filter_path
 
-def mux_tutorial_avatars(video_path, audio_path, output_path, speaker_intervals, intro_dur, speech_end, *, create_speaker_avatars, video_fps, video_crf):
+
+def _interval_expression(intervals):
+    return "+".join(
+        f"between(t,{float(start):.6f},{float(end):.6f})"
+        for start, end in (intervals or [])
+        if float(end) > float(start)
+    ) or "0"
+
+
+def mux_speaker_avatars(
+    video_path,
+    audio_path,
+    output_path,
+    speaker_intervals,
+    speech_start,
+    speech_end,
+    *,
+    create_speaker_avatars,
+    video_fps,
+    video_crf,
+    subtitle_path,
+    cat_position=(42, 817.5),
+    dog_position=(1653, 817.5),
+    avatar_size=252,
+    audio_bitrate="128k",
+    threads=None,
+    movflags=None,
+    capture_output=False,
+):
+    """統一主片主持人素材、說話狀態、遮罩、位置與影音輸出。
+
+    節目可傳入不同字幕檔、時間範圍、位置及輸出音訊規格；
+    主持人素材解析、說話區間與 FFmpeg 合成只維護一份。
+    """
     talk_videos = {
         "cat": "cat_vtober.mp4" if os.path.exists("cat_vtober.mp4") else None,
         "dog": "dor_vtober.mp4" if os.path.exists("dor_vtober.mp4") else None,
     }
     assets = create_speaker_avatars(talk_videos)
-    cat_speaking = "+".join(
-        f"between(t,{start:.6f},{end:.6f})" for start, end in speaker_intervals["F"]
-    ) or "0"
-    dog_speaking = "+".join(
-        f"between(t,{start:.6f},{end:.6f})" for start, end in speaker_intervals["M"]
-    ) or "0"
-    speech_window = f"between(t,{intro_dur:.6f},{speech_end:.6f})"
+    cat_speaking = _interval_expression(speaker_intervals.get("F"))
+    dog_speaking = _interval_expression(speaker_intervals.get("M"))
+    speech_window = f"between(t,{float(speech_start):.6f},{float(speech_end):.6f})"
     command = ["ffmpeg", "-y", "-i", video_path, "-i", audio_path]
     indexes = {}
 
@@ -36,7 +66,9 @@ def mux_tutorial_avatars(video_path, audio_path, output_path, speaker_intervals,
     for speaker in ("cat", "dog"):
         if talk_videos[speaker]:
             add_input(f"{speaker}_ring", assets[f"{speaker}_ring"])
-    filters = ["[0:v]ass=tutorial_main.ass[v_sub]"]
+
+    subtitle = escape_filter_path(subtitle_path)
+    filters = [f"[0:v]ass='{subtitle}'[v_sub]"]
     active = [speaker for speaker in ("cat", "dog") if talk_videos[speaker]]
     if len(active) == 2:
         filters.append(f"[{indexes['circle_mask']}:v]format=gray,split=2[cat_mask][dog_mask]")
@@ -45,37 +77,73 @@ def mux_tutorial_avatars(video_path, audio_path, output_path, speaker_intervals,
     for speaker in active:
         filters.append(
             f"[{indexes[f'{speaker}_talk']}:v]fps={video_fps},"
-            "scale=252:252:force_original_aspect_ratio=increase,crop=252:252,setsar=1,format=rgba"
-            f"[{speaker}_square];[{speaker}_square][{speaker}_mask]alphamerge[{speaker}_talk_circle]"
+            f"scale={avatar_size}:{avatar_size}:force_original_aspect_ratio=increase,"
+            f"crop={avatar_size}:{avatar_size},setsar=1,format=rgba"
+            f"[{speaker}_square];[{speaker}_square][{speaker}_mask]alphamerge"
+            f"[{speaker}_talk_circle]"
         )
+
     cat_talk = "[cat_talk_circle]" if talk_videos["cat"] else f"[{indexes['cat_talk']}:v]"
     dog_talk = "[dog_talk_circle]" if talk_videos["dog"] else f"[{indexes['dog_talk']}:v]"
+    cat_x, cat_y = cat_position
+    dog_x, dog_y = dog_position
     filters.extend([
-        f"[v_sub][{indexes['cat_idle']}:v]overlay=x=42:y=817.5:enable='{speech_window}*not({cat_speaking})'[v_cat_idle]",
-        f"[v_cat_idle]{cat_talk}overlay=x=42:y='804+6*sin(t*14)':eval=frame:enable='{cat_speaking}'[v_cat_talk]",
+        f"[v_sub][{indexes['cat_idle']}:v]overlay=x={cat_x}:y={float(cat_y) + 13.5:g}:"
+        f"enable='{speech_window}*not({cat_speaking})'[v_cat_idle]",
+        f"[v_cat_idle]{cat_talk}overlay=x={cat_x}:y='{float(cat_y):g}+6*sin(t*14)':"
+        f"eval=frame:enable='{cat_speaking}'[v_cat_talk]",
     ])
     stage = "v_cat_talk"
     if talk_videos["cat"]:
         filters.append(
-            f"[{stage}][{indexes['cat_ring']}:v]overlay=x=42:y='804+6*sin(t*14)':eval=frame:enable='{cat_speaking}'[v_cat_speaking]"
+            f"[{stage}][{indexes['cat_ring']}:v]overlay=x={cat_x}:"
+            f"y='{float(cat_y):g}+6*sin(t*14)':eval=frame:"
+            f"enable='{cat_speaking}'[v_cat_speaking]"
         )
         stage = "v_cat_speaking"
     filters.extend([
-        f"[{stage}][{indexes['dog_idle']}:v]overlay=x=1653:y=817.5:enable='{speech_window}*not({dog_speaking})'[v_dog_idle]",
-        f"[v_dog_idle]{dog_talk}overlay=x=1653:y='804+6*sin(t*16)':eval=frame:enable='{dog_speaking}'[v_dog_talk]",
+        f"[{stage}][{indexes['dog_idle']}:v]overlay=x={dog_x}:y={float(dog_y) + 13.5:g}:"
+        f"enable='{speech_window}*not({dog_speaking})'[v_dog_idle]",
+        f"[v_dog_idle]{dog_talk}overlay=x={dog_x}:y='{float(dog_y):g}+6*sin(t*16)':"
+        f"eval=frame:enable='{dog_speaking}'[v_dog_talk]",
     ])
     stage = "v_dog_talk"
     if talk_videos["dog"]:
         filters.append(
-            f"[{stage}][{indexes['dog_ring']}:v]overlay=x=1653:y='804+6*sin(t*16)':eval=frame:enable='{dog_speaking}'[v_dog_speaking]"
+            f"[{stage}][{indexes['dog_ring']}:v]overlay=x={dog_x}:"
+            f"y='{float(dog_y):g}+6*sin(t*16)':eval=frame:"
+            f"enable='{dog_speaking}'[v_dog_speaking]"
         )
         stage = "v_dog_speaking"
     filters.append(f"[{stage}]null[v_out]")
     command.extend([
         "-filter_complex", ";".join(filters),
         "-map", "[v_out]", "-map", "1:a:0",
-        "-c:v", "libx264", "-preset", "medium", "-crf", video_crf,
+        "-c:v", "libx264", "-preset", "medium", "-crf", str(video_crf),
         "-r", str(video_fps), "-pix_fmt", "yuv420p",
-        "-c:a", "aac", "-b:a", "128k", "-shortest", output_path,
+        "-c:a", "aac", "-b:a", str(audio_bitrate),
     ])
-    subprocess.run(command, check=True)
+    if threads:
+        command.extend(["-threads", str(threads)])
+    if movflags:
+        command.extend(["-movflags", str(movflags)])
+    command.extend(["-shortest", output_path])
+    result = subprocess.run(command, check=not capture_output, capture_output=capture_output, text=capture_output)
+    if capture_output and result.returncode != 0:
+        raise subprocess.CalledProcessError(
+            result.returncode, result.args, output=result.stdout, stderr=result.stderr
+        )
+    return output_path
+
+
+def mux_tutorial_avatars(
+    video_path, audio_path, output_path, speaker_intervals, intro_dur, speech_end,
+    *, create_speaker_avatars, video_fps, video_crf,
+):
+    """舊介面相容層；教學片改由共用雙主持人合成器處理。"""
+    return mux_speaker_avatars(
+        video_path, audio_path, output_path, speaker_intervals, intro_dur, speech_end,
+        create_speaker_avatars=create_speaker_avatars,
+        video_fps=video_fps, video_crf=video_crf,
+        subtitle_path="tutorial_main.ass",
+    )
