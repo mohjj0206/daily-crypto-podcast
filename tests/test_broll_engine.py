@@ -383,5 +383,57 @@ class BrollLocalLibraryTests(unittest.TestCase):
             self.assertTrue(manifest[0]["reused_from_library"])
             self.assertEqual(manifest[0]["library_asset_key"], "abc123")
 
+
+class BrollVisualCandidateRefillTests(unittest.TestCase):
+    def test_visual_rejection_does_not_prevent_later_candidate_from_filling_reel(self):
+        from unittest.mock import patch
+
+        hits = [
+            {"id": 880001, "tags": "bitcoin mining rig", "duration": 12,
+             "videos": {"large": {"url": "https://example.test/first.mp4"}}},
+            {"id": 880002, "tags": "bitcoin mining facility", "duration": 12,
+             "videos": {"large": {"url": "https://example.test/second.mp4"}}},
+            {"id": 880003, "tags": "bitcoin mining hardware", "duration": 12,
+             "videos": {"large": {"url": "https://example.test/third.mp4"}}},
+        ]
+        visual_results = [
+            {"available": True, "accepted": False, "score": 0.10,
+             "frame_scores": [0.09, 0.10, 0.11], "reason": "visual_similarity_below_threshold"},
+            {"available": True, "accepted": True, "score": 0.28,
+             "frame_scores": [0.27, 0.29, 0.28], "reason": "visual_match"},
+        ]
+
+        def fake_download(url, path):
+            with open(path, "wb") as handle:
+                handle.write(b"video")
+            return True
+
+        def fake_ffmpeg(command, **kwargs):
+            with open(command[-1], "wb") as handle:
+                handle.write(b"rendered")
+            return None
+
+        broll_engine.reset_episode_rotation()
+        with tempfile.TemporaryDirectory() as directory, \\
+             patch.object(broll_engine, "_api_key", return_value="test-key"), \\
+             patch.object(broll_engine, "_query_pixabay", return_value=hits), \\
+             patch.object(broll_engine, "_download", side_effect=fake_download), \\
+             patch.object(broll_engine, "score_video_relevance", side_effect=visual_results) as score, \\
+             patch.object(broll_engine, "_probe_media_duration", side_effect=[12.0, 4.0]), \\
+             patch.object(broll_engine, "_record_history"), \\
+             patch.object(broll_engine.subprocess, "run", side_effect=fake_ffmpeg):
+            result = broll_engine.fetch_pixabay_broll_reel(
+                "bitcoin mining", 4, cache_dir=directory, max_clips=1
+            )
+
+        self.assertIsNotNone(result)
+        self.assertTrue(os.path.isfile(result))
+        self.assertEqual(score.call_count, 2)
+        manifest = broll_engine.get_episode_manifest()
+        self.assertEqual(len(manifest), 1)
+        self.assertEqual(manifest[0]["asset_id"], "880002")
+
+
+
 if __name__ == "__main__":
     unittest.main()
