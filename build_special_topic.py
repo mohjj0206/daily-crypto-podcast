@@ -37,7 +37,6 @@ import presentation
 import script_writer
 import broll_engine
 import media_asset_library
-from media.broll_policy import fetch_broll_reel
 from media.branding import (create_outro_frame as _create_shared_outro_frame, create_outro_video as _create_shared_outro_video, prepare_intro_audio, probe_video_frame_count, render_intro_video)
 import matplotlib
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
@@ -1134,23 +1133,9 @@ def create_thumbnail(coin_code, topic_title, market, topic_icon):
 
 
 def _broll_credits_text():
-    """列出本次實際使用的 Pixabay 來源，供主片與 Shorts 說明欄標註。"""
-    unique = {}
-    for item in broll_engine.get_episode_manifest():
-        key = (item.get("provider"), item.get("asset_id"))
-        if key not in unique:
-            unique[key] = item
-    rows = []
-    for item in unique.values():
-        source = str(item.get("source_url") or "").strip()
-        if not source:
-            continue
-        creator = str(item.get("creator") or "Pixabay contributor").strip()
-        rows.append(
-            f"- Pixabay｜{creator}｜{source}｜Pixabay Content License: "
-            "https://pixabay.com/service/license/"
-        )
-    return "\n\n🎬 動態影像素材來源與授權\n" + "\n".join(rows) if rows else ""
+    """相容入口：共用素材授權標註。"""
+    return format_broll_attribution(broll_engine.get_episode_manifest())
+
 
 
 def upload_video(coin_code, title, dialogue_end, intro_duration, has_intro, slides, market):
@@ -1275,7 +1260,7 @@ def run_coin_special():
     lead_broll_path = None
     if lead_duration > 0.10:
         try:
-            lead_broll_path = fetch_broll_reel(broll_engine,
+            lead_broll_path = broll_engine.fetch_pixabay_broll_reel(
                 f"{metadata['english']} cryptocurrency cinematic finance technology",
                 lead_duration,
                 orientation=broll_engine.HORIZONTAL,
@@ -1341,7 +1326,7 @@ def run_coin_special():
             }) or f"{metadata['english']} cryptocurrency finance blockchain"
             broll_path = None
             try:
-                broll_path = fetch_broll_reel(broll_engine,
+                broll_path = broll_engine.fetch_pixabay_broll_reel(
                     query,
                     duration,
                     orientation=broll_engine.HORIZONTAL,
@@ -1393,20 +1378,13 @@ def run_coin_special():
                 f"背景={'Pixabay' if broll_path else '動態備援'}｜資料卡播報後淡出"
             )
             video_list.write(f"file 'topic_p{index}.mp4'\n")
-        with open("topic_broll_manifest.json", "w", encoding="utf-8") as manifest_file:
-            json.dump(
-                {
-                    "timeline": broll_manifest,
-                    "sources": broll_engine.get_episode_manifest(),
-                    "search_audit": broll_engine.get_episode_audit(),
-                    "search_audit_summary": broll_engine.get_episode_audit_summary(),
-                    "metadata_relevance_method": "Pixabay title/tag keyword relevance v1",
-                    "visual_frame_analysis": True,
-                    "visual_score_method": "OpenCLIP ViT-B-32 laion2b_s34b_b79k; 3 sampled frames",
-                    "visual_acceptance_threshold": 0.22,
-                },
-                manifest_file, ensure_ascii=False, indent=2
-            )
+        write_broll_report(
+            "topic_broll_manifest.json",
+            broll_engine,
+            "special_topic",
+            timeline=broll_manifest,
+            extra={"legacy_source_field": "sources"},
+        )
         video_list.write("file 'outro.mp4'\n")
     broll_stats = broll_engine.get_episode_stats()[broll_engine.HORIZONTAL]
     broll_coverage = (
