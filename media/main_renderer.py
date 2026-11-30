@@ -4,7 +4,7 @@ import os
 import re
 import subprocess
 
-from media.ffmpeg_utils import verify_media_output
+from media.ffmpeg_utils import concat_media, verify_media_output
 from media.branding import prepare_intro_audio, probe_video_frame_count, render_intro_video
 from media.timeline import NarrationTimeline
 from media.broll_policy import fetch_broll_reel
@@ -87,7 +87,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             f.write(f"file '{fn}'\n")
         f.write("file 'outro_pause.mp3'\n")
         f.write("file 'outro_music.mp3'\n")
-    subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", "audio_list.txt", "-c", "copy", "podcast.mp3"], check=True)
+    concat_media("audio_list.txt", "podcast.mp3")
 
     # 3. 建立主片字幕與投影片時間點
     cc = OpenCC("s2twp")
@@ -552,7 +552,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             f.write(f"file 'p{i}.mp4'\n")
         f.write("file 'outro.mp4'\n")
 
-    subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", "list.txt", "-c", "copy", "base.mp4"], check=True)
+    concat_media("list.txt", "base.mp4")
 
     # 6. 雙主持人合成統一交由 media/avatar_compositor.py。
     mix_voice_with_bed("podcast.mp3", "podcast_bed.mp3", slide_start_times.values())
