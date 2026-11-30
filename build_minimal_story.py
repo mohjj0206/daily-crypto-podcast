@@ -239,7 +239,7 @@ def _build_story_prompt(news_items, prices):
 4. 因果與替代解釋：每個核心結論都要說明「為何這些證據支持該結論」，並檢查至少一個合理替代解釋。相關性不等於因果，鏈上地址不等於真實身份，交易所流出不必然等於累積，TVL 不等於收入，協議收入不必然歸代幣持有人。
 5. 依題目選擇研究維度：視相關性分析技術機制、Tokenomics、供給與解鎖、排放與銷毀、質押收益與稀釋、協議費用與收入、代幣價值捕獲、鏈上活躍與留存、競爭格局、安全、治理、流動性及宏觀因素；不相關或沒有可靠資料的維度不要硬塞。
 6. 生活比喻是選配：只在能讓抽象機制更易懂時使用，之後仍須說清楚真實技術機制與數據；禁止每個概念都先套比喻。
-7. 雙人對話：由「男」（比特汪）與「女」（以太喵）自然交替。角色個性可以鮮明，但不能預設任何資產必然上漲或必須被支持；至少有一位主持人要提出有力質疑，另一位以證據回應。
+7. 雙人對話：由「男」（比特汪）與「女」（以太喵）自然交替。角色個性可以鮮明，但不能預設任何資產必然上漲或必須被支持；至少有一位主持人要提出有力質疑，另一位以證據回應。每集自然穿插 1～2 次貓狗角色冷笑梗（例如「他喵的」「本汪先等等」「別急著汪」），優先放在開場或段落轉場；不得硬塞、連續重複，也不得犧牲研究內容。
 8. 所有重要數字都要寫進口播，但需交代時間、單位、比較基準及數據限制；若數字只是背景且不影響論點，可不必硬塞。
 9. 內容必須基於提供的新聞正文與數據；如資料彼此矛盾，指出矛盾，不得自行挑選有利數字或捏造未經證實的事件。
 10. 結論需說明目前證據支持什麼、仍有哪些未知，以及什麼新證據會改變判斷；不得給出沒有依據的價格預言或保證獲利。
@@ -332,7 +332,7 @@ def _build_custom_prompt(material, prices, target_min_chars=None, target_max_cha
 7. 研究深度：依素材實際涵蓋範圍，釐清技術機制、經濟誘因、利益關係人、資金流向、價值捕獲與風險傳導；不得為了顯得專業而添加無關指標。
 8. 反方審查：保留原稿提出的反方論點與限制；若原稿沒有反方，才補充有證據基礎的合理替代解釋，不為戲劇效果捏造衝突。
 9. 生活比喻是選配：只在能幫助理解時使用，並在比喻後說清楚真實機制；不可用比喻替代技術解釋或數據。
-10. 雙人對話：由「男」（比特汪）與「女」（以太喵）自然交流。主持人不是輪流念稿；一方提出問題、質疑或指出矛盾，另一方用原稿證據回答，必要時再追問。不得預設資產立場或價格方向。
+10. 雙人對話：由「男」（比特汪）與「女」（以太喵）自然交流。主持人不是輪流念稿；一方提出問題、質疑或指出矛盾，另一方用原稿證據回答，必要時再追問。不得預設資產立場或價格方向。每集自然穿插 1～2 次貓狗角色冷笑梗（例如「他喵的」「本汪先等等」「別急著汪」），放在開場或轉場即可；不連續重複、不硬塞。
 11. 數字不是裝飾：所有會改變結論的重要數字需納入口播並解釋意義；次要數字可省略，避免流水帳。不得更改數字、日期、百分比、價格區間或機構歸屬。
 12. 結論忠於原稿：明確交代原稿最終判斷、證據支持範圍、尚未解決的問題，以及什麼新證據會改變判斷；不可自行換成更聳動或更保守的結論。
 13. 口語品質：避免「接下來我們來看」「值得注意的是」等制式句連續堆疊；每段都要帶來新資訊、新推理、新例子或有效追問，禁止灌水與重複總結。
@@ -643,12 +643,12 @@ def _split_summary_lines(summary):
     parts = [p for p in re.split(r"[，。；、,;\n]+", summary) if p.strip()]
     lines = []
     for part in parts:
-        piece = part.strip()[:MAX_LINE_CHARS]
+        piece = part.strip()
         if piece:
             lines.append(piece)
         if len(lines) >= MAX_LINES_PER_SLIDE:
             break
-    return lines or [summary[:MAX_LINE_CHARS]]
+    return lines or [summary]
 
 
 def build_pages(story):
@@ -662,7 +662,7 @@ def build_pages(story):
     pages = []
     pages.append(
         {
-            "big": topic_title[:16],
+            "big": topic_title,
             "lines": _split_summary_lines(story.get("topic_summary") or ""),
             "dialogue": story.get("opening") or [],
         }
@@ -1090,21 +1090,21 @@ background:radial-gradient(120% 90% at 50% 20%,#0d1830 0%,#0a1122 45%,#05070f 10
  .broll{{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;opacity:1;
 animation:none;}}
 .dark-mask{{display:none;}}
-.center{{position:absolute;left:4%;top:46%;transform:translateY(-50%);width:92%;text-align:center;z-index:3;}}
+.center{{position:absolute;left:5%;top:46%;transform:translateY(-50%);width:90%;max-height:78%;overflow:visible;text-align:center;z-index:3;display:flex;flex-direction:column;justify-content:center;gap:18px;}}
 .stage.has-broll .center{{animation:none !important;}}
 @keyframes storyShortBroll{{0%,68%,94%,100%{{opacity:0;}}72%,90%{{opacity:1;}}}}
 @keyframes storyShortSlide{{0%,68%,94%,100%{{opacity:1;}}72%,90%{{opacity:0;}}}}
 /* Shorts 採影片持續播放，資訊卡只作為前景疊圖。 */
 .broll{{opacity:1;animation:none;transition:opacity .65s ease;}}
 .stage.has-broll .center{{animation:none !important;}}
-.big{{color:#fbbf24;font-size:88px;font-weight:900;line-height:1.12;margin-bottom:70px;
+.big{{color:#fbbf24;font-size:clamp(48px,7.4vw,88px);font-weight:900;line-height:1.16;margin:0 0 14px;overflow-wrap:anywhere;word-break:normal;
 text-shadow:0 6px 40px rgba(251,191,36,.45);animation:none !important;opacity:1 !important;transform:none !important;}}
-.lines{{display:flex;flex-direction:column;gap:46px;align-items:center;}}
-.line{{font-size:62px;font-weight:800;color:#5b6675;opacity:0;visibility:hidden;
+.lines{{display:flex;flex-direction:column;gap:20px;align-items:stretch;width:100%;}}
+.line{{font-size:clamp(36px,5.4vw,62px);font-weight:800;color:#5b6675;line-height:1.3;overflow-wrap:anywhere;word-break:normal;text-align:center;opacity:0;visibility:hidden;
 transition:color .35s,opacity .35s,text-shadow .35s,transform .35s;}}
 .line.active{{color:#fff;opacity:1;visibility:visible;transform:scale(1.05);
 text-shadow:0 0 26px rgba(251,191,36,.75),0 0 54px rgba(251,191,36,.4);}}
-.line.done{{color:#3b4656;opacity:0;visibility:hidden;}}
+.line.done{{color:rgba(230,238,248,.66);opacity:1;visibility:visible;transform:none;}}
 </style></head><body><div class="stage{' has-broll' if broll_path and os.path.exists(broll_path) else ''}" style="--broll-cycle:{min(18.0, max(8.0, float(reveal_seconds[-1] if reveal_seconds else 18.0))):.3f}s;">{broll_markup}{coin_badges}<div class="center">
 <div class="big">{big}</div><div class="lines">{line_markup}</div></div></div>
 <script>(function(){{
