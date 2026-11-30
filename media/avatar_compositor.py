@@ -6,12 +6,7 @@ import subprocess
 from media.ffmpeg_utils import escape_filter_path
 
 
-def _interval_expression(intervals):
-    return "+".join(
-        f"between(t,{float(start):.6f},{float(end):.6f})"
-        for start, end in (intervals or [])
-        if float(end) > float(start)
-    ) or "0"
+from media.timeline import speaker_interval_expression as _interval_expression
 
 
 def mux_speaker_avatars(

@@ -6,6 +6,7 @@ import subprocess
 
 from media.ffmpeg_utils import verify_media_output
 from media.branding import prepare_intro_audio, probe_video_frame_count, render_intro_video
+from media.timeline import append_speaker_interval
 from media.subtitles import split_caption_by_pixel_width
 
 
@@ -115,11 +116,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         speaker = "F" if role in ("女", "F") else "M"
         speaker_start = cur_t
         speaker_end = speaker_start + dur
-        intervals = speaker_intervals[speaker]
-        if intervals and abs(intervals[-1][1] - speaker_start) < 1e-6:
-            intervals[-1] = (intervals[-1][0], speaker_end)
-        else:
-            intervals.append((speaker_start, speaker_end))
+        append_speaker_interval(speaker_intervals, speaker, speaker_start, speaker_end)
 
         for slide_number, anchor_position in slide_anchor_positions.items():
             anchor_dialogue_index = int(anchor_position)

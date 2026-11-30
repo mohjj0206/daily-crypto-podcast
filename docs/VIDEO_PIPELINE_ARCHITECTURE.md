@@ -34,15 +34,16 @@ A format-specific renderer should be limited to composing its editorial layout f
 - `media/branding.py` now accepts program-specific outro copy, avatar placement, colors, panel geometry, and dimensions while retaining a single frame drawing implementation.
 - Special Topic delegates its outro frame and outro video rendering to the shared branding module. Its distinctive 16:9 topic copy and two lower call-to-action panels remain configuration, not a second renderer.
 - Regression tests guard against reintroducing local outro drawing/encoding in Special Topic.
+- Daily main, Special Topic, and Tutorial use the same intro audio preparation and video encoding services.
+- Daily main, Minimal Story main, Tutorial main, and Minimal Story Shorts use the shared landscape/vertical host compositor in `media/avatar_compositor.py`.
+- Speaker interval creation, contiguous interval merging, FFmpeg enable expressions, and Short timeline rebasing are centralized in `media/timeline.py`.
 
 ### Remaining migration work
 
-1. Extract one shared intro audio/video preparation service and migrate Daily, Minimal Story, Special Topic, and Tutorial to it. Keep optional program-specific intro title cards as layout configuration.
-2. Consolidate landscape and vertical host compositing behind one compositor with explicit aspect-ratio/layout configuration.
-3. Consolidate narration/subtitle/speaker timing into one canonical timeline object; remove independent clock calculations where possible.
-4. Unify B-roll policy and manifests so each format differs only by orientation and layout constraints.
-5. Route all final concatenation, audio mix, and output verification through shared media services.
-6. Add cross-entry-point contract tests and representative render smoke tests before removing compatibility wrappers.
+1. Consolidate remaining narration/subtitle/page timing into one canonical timeline object; remove independent cursor calculations where possible.
+2. Unify B-roll policy and manifests so each format differs only by orientation and layout constraints.
+3. Route all final concatenation, audio mix, and output verification through shared media services.
+4. Add cross-entry-point contract tests and representative render smoke tests before removing compatibility wrappers.
 
 ## Non-goals
 

@@ -39,6 +39,9 @@ from media.timeline import (
     compute_slide_reveal_timestamps,
     distribute_reveal_timestamps,
     extract_dialogues_and_slide_anchors,
+    append_speaker_interval,
+    rebase_speaker_intervals,
+    speaker_interval_expression,
 )
 
 
@@ -421,6 +424,37 @@ class TTSModuleTests(unittest.TestCase):
 
 
 class TimelineModuleTests(unittest.TestCase):
+    def test_speaker_interval_builder_normalizes_roles_and_merges_adjacent_segments(self):
+        intervals = {"F": [], "M": []}
+        append_speaker_interval(intervals, "女", 0.0, 1.0)
+        append_speaker_interval(intervals, "F", 1.0, 2.0)
+        append_speaker_interval(intervals, "男", 2.0, 3.0)
+        self.assertEqual(intervals["F"], [(0.0, 2.0)])
+        self.assertEqual(intervals["M"], [(2.0, 3.0)])
+
+    def test_speaker_interval_rebase_clips_and_shifts_to_new_short_clock(self):
+        source = {"F": [(0.0, 2.0)], "M": [(1.0, 1.5)]}
+        rebased = rebase_speaker_intervals(source, 0.5, 1.5, 3.0)
+        self.assertEqual(rebased["F"], [(3.0, 4.0)])
+        self.assertEqual(rebased["M"], [(3.5, 4.0)])
+        self.assertEqual(
+            speaker_interval_expression(rebased["F"]),
+            "between(t,3.000000,4.000000)",
+        )
+
+    def test_renderers_use_the_canonical_speaker_timeline(self):
+        from pathlib import Path
+
+        daily = Path("media/main_renderer.py").read_text(encoding="utf-8")
+        minimal = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        tutorial = Path("media/tutorial_episode.py").read_text(encoding="utf-8")
+        compositor = Path("media/avatar_compositor.py").read_text(encoding="utf-8")
+        self.assertIn("append_speaker_interval", daily)
+        self.assertIn("append_speaker_interval", minimal)
+        self.assertIn("rebase_speaker_intervals", minimal)
+        self.assertIn("append_speaker_interval", tutorial)
+        self.assertIn("speaker_interval_expression", compositor)
+
     def test_extract_dialogues_and_slide_anchors(self):
         script = "男：[SLIDE_1] 比特幣市場觀察\n女：[SLIDE_2] 風險仍然存在"
         dialogues, anchors = extract_dialogues_and_slide_anchors(script, 2)
