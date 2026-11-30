@@ -839,41 +839,59 @@ def pronounce_for_tts(text):
 
 
 def build_ssml_inner(text):
-    """逐段落、逐語意句調整語速、音高與停頓，避免整句只有一種平板音調。"""
+    """逐段落、逐情緒標記、逐語意句產生 SSML；標記可在句中切換且會延續到下一個標記。"""
     raw = str(text or "")
-    paragraphs = raw.splitlines() or [raw]
     rendered = []
-    for paragraph in paragraphs:
+
+    def render_clause(clause, explicit_emotion):
+        emotion = explicit_emotion or infer_emotion(clause)
+        spoken = sanitize_text(clause)
+        if not spoken:
+            return
+        spoken = _NUMBER.sub(
+            lambda match: match.group(0).replace(",", "").replace("$", ""), spoken
+        )
+        spoken = html.escape(spoken, quote=False)
+        spoken = re.sub(
+            r"(\d{3,}(?:\.\d+)?|\d+\.\d+)",
+            r'<break time="160ms"/><emphasis level="moderate"><say-as interpret-as="cardinal">\1</say-as></emphasis>',
+            spoken,
+        )
+        spoken = re.sub(
+            r"(關鍵在於|真正重要的是|不能忽略|核心問題)",
+            r'<emphasis level="strong">\1</emphasis>',
+            spoken,
+        )
+        spoken = re.sub(r"([，、])", r'\1<break time="90ms"/>', spoken)
+        spoken = re.sub(r"([。！？!?])", r'\1<break time="200ms"/>', spoken)
+        style = _EMOTION[emotion]
+        rendered.append(
+            f'<prosody rate="{style["rate"]}" pitch="{style["pitch"]}">'
+            f'<break time="{style["break"]}"/>{spoken}</prosody>'
+        )
+
+    for paragraph in raw.splitlines() or [raw]:
         paragraph = paragraph.strip()
         if not paragraph:
             continue
-        marker = _EMOTION_TAG.match(paragraph)
-        explicit_emotion = marker.group(1) if marker else None
-        if marker:
-            paragraph = paragraph[marker.end():].strip()
-        clauses = [part for part in re.split(r"(?<=[。！？!?；;])", paragraph) if part.strip()]
-        if not clauses and paragraph:
-            clauses = [paragraph]
-        for clause in clauses:
-            emotion = explicit_emotion or infer_emotion(clause)
-            spoken = sanitize_text(clause)
-            if not spoken:
+        active_emotion = None
+        # Split at every explicit marker, not only at the beginning of a line.
+        # The active marker remains in force until another marker appears.
+        segments = _EMOTION_TAG.split(paragraph)
+        for index, segment in enumerate(segments):
+            if not segment:
                 continue
-            spoken = _NUMBER.sub(lambda match: match.group(0).replace(",", "").replace("$", ""), spoken)
-            spoken = html.escape(spoken, quote=False)
-            spoken = re.sub(
-                r"(\d{3,}(?:\.\d+)?|\d+\.\d+)",
-                r'<break time="160ms"/><emphasis level="moderate"><say-as interpret-as="cardinal">\1</say-as></emphasis>',
-                spoken,
-            )
-            spoken = re.sub(r"(關鍵在於|真正重要的是|不能忽略|核心問題)", r'<emphasis level="strong">\1</emphasis>', spoken)
-            spoken = re.sub(r"([，、])", r'\1<break time="90ms"/>', spoken)
-            spoken = re.sub(r"([。！？!?])", r'\1<break time="200ms"/>', spoken)
-            style = _EMOTION[emotion]
-            rendered.append(
-                f'<prosody rate="{style["rate"]}" pitch="{style["pitch"]}">'
-                f'<break time="{style["break"]}"/>{spoken}</prosody>'
-            )
+            if index % 2 == 1:
+                active_emotion = segment
+                continue
+            clauses = [
+                part for part in re.split(r"(?<=[。！？!?；;])", segment)
+                if part.strip()
+            ]
+            if not clauses and segment.strip():
+                clauses = [segment]
+            for clause in clauses:
+                render_clause(clause, active_emotion)
     return "".join(rendered)
 
 
