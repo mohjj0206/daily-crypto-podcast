@@ -1,5 +1,7 @@
 import unittest
+from unittest.mock import patch
 
+import broll_engine
 from media.broll_query import build_search_queries, score_metadata_relevance
 
 
@@ -49,6 +51,30 @@ class BrollQueryPlanningTests(unittest.TestCase):
         )
         self.assertFalse(result["accepted"])
         self.assertEqual(result["reason"], "no_matching_scene_concept")
+
+
+    def test_episode_summary_exposes_pipeline_stage_counts(self):
+        audit = [
+            {"event": "search_plan", "query_count": 6},
+            {"event": "search", "candidate_count": 3, "error": None},
+            {"event": "candidate", "relevance": {"accepted": True}},
+            {"event": "candidate", "relevance": {"accepted": False}},
+            {"event": "metadata_rejected", "reason": "no_matching_scene_concept"},
+            {"event": "pixabay_visual_screen", "visual_relevance": {"available": True, "accepted": True, "score": 0.28}},
+            {"event": "selected", "asset_id": "123"},
+        ]
+        with patch.object(broll_engine, "_episode_audit", audit), patch.object(
+            broll_engine, "_episode_manifest", [{"asset_id": "123"}]
+        ):
+            summary = broll_engine.get_episode_audit_summary()
+        stages = summary["pipeline_stages"]
+        self.assertEqual(stages["planned_queries"], 6)
+        self.assertEqual(stages["search_requests"], 1)
+        self.assertEqual(stages["candidates_seen"], 2)
+        self.assertEqual(stages["metadata_accepted"], 1)
+        self.assertEqual(stages["metadata_rejected"], 1)
+        self.assertEqual(stages["visual_accepted"], 1)
+        self.assertEqual(stages["selected_assets"], 1)
 
     def test_central_bank_scene_matches_without_crypto_entity(self):
         result = score_metadata_relevance(
