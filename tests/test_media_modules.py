@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from media.audio import _ambient_pad_samples, _chime_samples
 from media.avatars import create_speaker_avatars
-from media.branding import (create_outro_frame, create_outro_video, prepare_intro_audio, render_intro_video)
+from media.branding import (create_intro_frame, create_outro_frame, create_outro_video, prepare_intro_audio, render_intro_video)
 from media.avatar_compositor import mux_speaker_avatars, mux_tutorial_avatars, mux_vertical_speaker_avatars
 from media.broadcast_subtitles import write_broadcast_ass
 from media.ffmpeg_utils import concat_media, verify_media_output
@@ -211,6 +211,38 @@ class BrandingModuleTests(unittest.TestCase):
             "avatar_position", "panels", "output_path",
         ):
             self.assertIn(parameter, signature.parameters)
+
+
+    def test_shared_intro_frame_preserves_program_specific_branding(self):
+        from unittest.mock import patch
+
+        with patch("PIL.Image.Image.save") as save:
+            output = create_intro_frame(
+                1280, 720, lambda: "/fonts/test.ttf",
+                title="測試節目", subtitle="測試副標",
+                title_font_size=42, subtitle_font_size=34,
+                title_y=558, subtitle_y=615,
+                reference_width=1280, reference_height=720,
+                inner_frame={"rectangle": (404, 49, 876, 521), "color": "#38d9e6"},
+            )
+        self.assertEqual(output, "intro_frame.png")
+        save.assert_called_once_with("intro_frame.png")
+
+    def test_daily_and_special_topic_delegate_intro_frame_to_shared_branding(self):
+        from pathlib import Path
+        import ast
+
+        daily = Path("media/main_renderer.py").read_text(encoding="utf-8")
+        special = Path("build_special_topic.py").read_text(encoding="utf-8")
+        self.assertIn("create_intro_frame(", daily)
+        self.assertIn("_create_shared_intro_frame(", special)
+        tree = ast.parse(special)
+        make_intro = next(
+            node for node in tree.body
+            if isinstance(node, ast.FunctionDef) and node.name == "make_intro_frame"
+        )
+        source = ast.get_source_segment(special, make_intro)
+        self.assertNotIn("Image.new(", source)
 
     def test_intro_audio_uses_shared_dynamic_fade_and_returns_real_duration(self):
         with patch("media.branding.probe_media_duration", side_effect=[4.0, 15.0]), patch(
