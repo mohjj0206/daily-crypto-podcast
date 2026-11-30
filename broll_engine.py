@@ -505,6 +505,11 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
             if candidate_relevance["accepted"]:
                 record, relevance = candidate, candidate_relevance
                 break
+            _audit_broll(
+                "metadata_rejected", provider="asset_library", query=query,
+                asset_id=str(candidate.get("asset_key") or ""),
+                reason=candidate_relevance.get("reason"), relevance=candidate_relevance,
+            )
         if record:
             local = record["path"]
             visual = score_video_relevance(local, query)
@@ -677,6 +682,8 @@ def fetch_pixabay_broll_reel(
             relevance = _score_hit_relevance({"title": record.get("title"), "tags": record.get("tags")}, query)
             _audit_broll("library_candidate", query=query, asset_key=key, title=record.get("title", ""), tags=record.get("tags", ""), relevance=relevance)
             if not relevance["accepted"]:
+                _audit_broll("metadata_rejected", provider="asset_library", query=query,
+                             asset_id=key, reason=relevance.get("reason"), relevance=relevance)
                 continue
             visual = score_video_relevance(record["path"], query)
             _audit_broll(
