@@ -86,11 +86,33 @@ def mux_speaker_avatars(
     avatar_size = max(2, avatar_size - avatar_size % 2)
     cat_position = cat_position or (round(int(video_width) * 0.025), round(int(video_height) * 0.905))
     dog_position = dog_position or (int(video_width) - avatar_size - round(int(video_width) * 0.025), round(int(video_height) * 0.905))
+    for speaker in ("cat", "dog"):
+        filters.append(
+            f"[{indexes[f'{speaker}_idle']}:v]scale={avatar_size}:{avatar_size},"
+            f"format=rgba[{speaker}_idle_scaled]"
+        )
+        if not talk_videos[speaker]:
+            filters.append(
+                f"[{indexes[f'{speaker}_talk']}:v]scale={avatar_size}:{avatar_size},"
+                f"format=rgba[{speaker}_talk_scaled]"
+            )
+        if talk_videos[speaker]:
+            filters.append(
+                f"[{indexes[f'{speaker}_ring']}:v]scale={avatar_size}:{avatar_size},"
+                f"format=rgba[{speaker}_ring_scaled]"
+            )
+
     active = [speaker for speaker in ("cat", "dog") if talk_videos[speaker]]
     if len(active) == 2:
-        filters.append(f"[{indexes['circle_mask']}:v]format=gray,split=2[cat_mask][dog_mask]")
+        filters.append(
+            f"[{indexes['circle_mask']}:v]scale={avatar_size}:{avatar_size},"
+            "format=gray,split=2[cat_mask][dog_mask]"
+        )
     elif active:
-        filters.append(f"[{indexes['circle_mask']}:v]format=gray[{active[0]}_mask]")
+        filters.append(
+            f"[{indexes['circle_mask']}:v]scale={avatar_size}:{avatar_size},"
+            f"format=gray[{active[0]}_mask]"
+        )
     for speaker in active:
         filters.append(
             f"[{indexes[f'{speaker}_talk']}:v]fps={video_fps},"
