@@ -136,6 +136,70 @@ def mux_speaker_avatars(
     return output_path
 
 
+
+def mux_vertical_speaker_avatars(
+    video_path,
+    output_path,
+    speaker_intervals,
+    speech_end,
+    *,
+    create_speaker_avatars,
+    video_fps,
+    video_crf,
+    video_width,
+    video_height,
+    avatar_size=220,
+    side_margin=24,
+    bottom_margin=34,
+    audio_bitrate="192k",
+    movflags="+faststart",
+    capture_output=True,
+):
+    """直式 Shorts 使用同一套主持人素材與口播區間，僅套用直式位置版型。"""
+    talk_videos = {
+        "cat": "cat_vtober.mp4" if os.path.exists("cat_vtober.mp4") else None,
+        "dog": "dor_vtober.mp4" if os.path.exists("dor_vtober.mp4") else None,
+    }
+    assets = create_speaker_avatars(talk_videos)
+    cat_speaking = _interval_expression(speaker_intervals.get("F"))
+    dog_speaking = _interval_expression(speaker_intervals.get("M"))
+    y = int(video_height) - int(avatar_size) - int(bottom_margin)
+    cat_x = int(side_margin)
+    dog_x = int(video_width) - int(avatar_size) - int(side_margin)
+    command = ["ffmpeg", "-y", "-i", video_path]
+    for key in ("cat_idle", "cat_speaking", "dog_idle", "dog_speaking"):
+        command.extend(["-loop", "1", "-framerate", str(video_fps), "-i", assets[key]])
+    filters = [
+        f"[1:v]scale={avatar_size}:{avatar_size},format=rgba[cat_idle]",
+        f"[2:v]scale={avatar_size}:{avatar_size},format=rgba[cat_talk]",
+        f"[3:v]scale={avatar_size}:{avatar_size},format=rgba[dog_idle]",
+        f"[4:v]scale={avatar_size}:{avatar_size},format=rgba[dog_talk]",
+        f"[0:v][cat_idle]overlay=x={cat_x}:y={y}:enable='between(t,0,{float(speech_end):.6f})'[v1]",
+        f"[v1][cat_talk]overlay=x={cat_x}:y={y}:enable='{cat_speaking}'[v2]",
+        f"[v2][dog_idle]overlay=x={dog_x}:y={y}:enable='between(t,0,{float(speech_end):.6f})'[v3]",
+        f"[v3][dog_talk]overlay=x={dog_x}:y={y}:enable='{dog_speaking}'[vout]",
+    ]
+    command.extend([
+        "-filter_complex", ";".join(filters),
+        "-map", "[vout]", "-map", "0:a:0",
+        "-t", f"{float(speech_end):.4f}",
+        "-c:v", "libx264", "-preset", "medium", "-crf", str(video_crf),
+        "-r", str(video_fps), "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", str(audio_bitrate),
+    ])
+    if movflags:
+        command.extend(["-movflags", str(movflags)])
+    command.extend(["-shortest", output_path])
+    result = subprocess.run(
+        command, check=not capture_output, capture_output=capture_output, text=capture_output
+    )
+    if capture_output and result.returncode != 0:
+        raise subprocess.CalledProcessError(
+            result.returncode, result.args, output=result.stdout, stderr=result.stderr
+        )
+    return output_path
+
+
 def mux_tutorial_avatars(
     video_path, audio_path, output_path, speaker_intervals, intro_dur, speech_end,
     *, create_speaker_avatars, video_fps, video_crf,
