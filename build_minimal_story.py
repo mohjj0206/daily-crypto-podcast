@@ -51,7 +51,7 @@ from scripts.story_research import (
 )
 
 from media.timeline import (NarrationTimeline, rebase_speaker_intervals, distribute_reveal_timestamps as _distribute_reveal_impl)
-from media.emotional_reactions import build_reaction_intervals
+from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.broll_policy import attach_output_validation, fetch_broll_reel, format_broll_attribution, write_broll_report
 from media.story_subtitles import (
     build_ass as _build_story_ass_impl,
@@ -998,6 +998,7 @@ def render_main_story(story):
     _ensure_nonempty_file("story_base.mp4", "主片底片")
     _ensure_nonempty_file(ass_path, "字幕檔")
     story_reactions = build_reaction_intervals(subtitle_events, speaker_intervals)
+    write_reaction_report("story_host_reactions.json", "minimal_story_main", story_reactions)
     print(
         "[Minimal Host Reactions] 情境驚訝反應："
         f"貓 {len(story_reactions['cat'])} 次、狗 {len(story_reactions['dog'])} 次。"
@@ -1315,6 +1316,7 @@ def render_short_story(story, main_result):
     short_reactions = build_reaction_intervals(
         short_subtitle_events, short_speaker_intervals
     )
+    write_reaction_report("story_short_host_reactions.json", "minimal_story_short", short_reactions)
     _mux_short_story_avatars(
         "story_short.mp4", "story_short_avatars.mp4",
         short_speaker_intervals, short_total,
