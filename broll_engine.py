@@ -18,6 +18,7 @@ import subprocess
 import tempfile
 
 import media_asset_library
+from media.broll_query import build_search_queries, score_metadata_relevance
 from media.broll_visual_relevance import score_video_relevance
 
 # ── 常數 ──────────────────────────────────────────────
@@ -234,7 +235,7 @@ def get_episode_audit_summary():
     ]
     reasons = {}
     for item in _episode_audit:
-        if item.get("event") not in ("candidate_rejected", "library_rejected"):
+        if item.get("event") not in ("candidate_rejected", "library_rejected", "metadata_rejected"):
             continue
         reason = str(item.get("reason") or "unknown")
         reasons[reason] = reasons.get(reason, 0) + 1
@@ -257,6 +258,19 @@ def get_episode_audit_summary():
         "min_visual_similarity": min(scores) if scores else None,
         "max_visual_similarity": max(scores) if scores else None,
         "rejection_reasons": reasons,
+        "pipeline_stages": {
+            "planned_queries": sum(int(item.get("query_count") or 0) for item in _episode_audit if item.get("event") == "search_plan"),
+            "search_requests": sum(1 for item in _episode_audit if item.get("event") == "search"),
+            "provider_errors": sum(1 for item in _episode_audit if item.get("event") == "search" and item.get("error")),
+            "candidates_seen": sum(1 for item in _episode_audit if item.get("event") in ("candidate", "library_candidate")),
+            "metadata_accepted": sum(1 for item in _episode_audit if item.get("event") in ("candidate", "library_candidate") and item.get("relevance", {}).get("accepted")),
+            "metadata_rejected": sum(1 for item in _episode_audit if item.get("event") == "metadata_rejected"),
+            "visual_screened": len(screens),
+            "visual_accepted": sum(bool(item.get("visual_relevance", {}).get("accepted")) for item in screens),
+            "visual_rejected": sum(not bool(item.get("visual_relevance", {}).get("accepted")) for item in screens),
+            "selected_assets": len(_episode_manifest),
+            "download_failures": sum(1 for item in _episode_audit if item.get("event") == "download_failed"),
+        },
     }
 
 
@@ -369,116 +383,13 @@ def _download(url, dest_path):
 
 
 def _clean_keywords(keywords):
-    """把傳入的關鍵字（字串或清單）整理成去重、非空且「純英文」的查詢字串清單。
-
-    含中文字元的項目一律丟棄（Pixabay 對中文查詢命中率極低），確保保底機制能接手。
-    """
-    if not keywords:
-        return []
-    if isinstance(keywords, str):
-        candidates = [part for part in keywords.replace("，", ",").split(",")]
-    else:
-        candidates = list(keywords)
-    cleaned = []
-    for item in candidates:
-        text = str(item).strip()
-        if not text or text in cleaned:
-            continue
-        if _CJK_RE.search(text):
-            continue
-        cleaned.append(text)
-    return cleaned
+    """Build short, scene-oriented Pixabay queries from narration/storyboard keywords."""
+    return build_search_queries(keywords, max_queries=6)
 
 
 def _score_hit_relevance(hit, query):
-    """以素材自身標籤評分；不把搜尋詞回寫的關鍵字當成視覺證據。"""
-    tags = str((hit or {}).get("tags") or "").lower()
-    title = str((hit or {}).get("title") or "").lower()
-    haystack = f" {tags} {title} "
-    def normalized_words(value):
-        words = set(re.findall(r"[a-z0-9]+", str(value or "").lower()))
-        normalized = set()
-        for word in words:
-            if word in {"status", "series", "species", "news"}:
-                normalized.add(word)
-            elif len(word) > 5 and word.endswith("ies"):
-                normalized.add(word[:-3] + "y")
-            elif len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
-                normalized.add(word[:-1])
-            else:
-                normalized.add(word)
-        return normalized
-
-    query_words = normalized_words(query)
-    hit_words = normalized_words(haystack)
-    stop = {
-        "the", "and", "for", "with", "from", "into", "over", "under",
-        "stock", "market", "screen", "global", "business", "news",
-        "video", "background", "coin",
-    }
-    asset_groups = (
-        ({"bitcoin", "btc"}, {"bitcoin", "btc"}),
-        ({"ethereum", "eth", "ether"}, {"ethereum", "eth", "ether"}),
-        ({"solana", "sol"}, {"solana", "sol"}),
-        ({"xrp", "ripple"}, {"xrp", "ripple"}),
-        ({"cardano", "ada"}, {"cardano", "ada"}),
-        ({"zcash", "zec"}, {"zcash", "zec"}),
-    )
-    query_asset = next((aliases for names, aliases in asset_groups if query_words & names), None)
-    if query_asset and not (hit_words & query_asset):
-        return {"accepted": False, "score": 0.0, "matched": [], "reason": "missing_crypto_entity"}
-
-    bearish = {"bear", "bearish", "downtrend", "decline", "declining", "selloff", "crash"}
-    bullish = {"bull", "bullish", "uptrend", "rally", "surge"}
-    bearish_required = bool(query_words & bearish)
-    bullish_required = bool(query_words & bullish)
-    bearish_match = bool(hit_words & bearish)
-    bullish_match = bool(hit_words & bullish)
-    if bearish_required and not bearish_match:
-        return {"accepted": False, "score": 0.0, "matched": [], "reason": "missing_bearish_context"}
-    if bullish_required and not bullish_match:
-        return {"accepted": False, "score": 0.0, "matched": [], "reason": "missing_bullish_context"}
-
-    scene_words = query_words - stop
-    if query_asset:
-        scene_words -= query_asset
-    # 方向詞已獨立驗證，不再重複計入場景分數。
-    scene_words -= bearish | bullish
-    scene_aliases = {
-        "cybersecurity": {"cybersecurity", "cyber", "security", "hack", "hacking", "attack", "breach"},
-        "breach": {"breach", "hack", "hacking", "attack", "cybersecurity", "cyber", "security"},
-        "mining": {"mining", "miner", "rig"},
-        "staking": {"staking", "stake", "validator", "node"},
-        "transaction": {"transaction", "transfer", "payment"},
-        "wallet": {"wallet", "address", "custody"},
-        "facility": {"facility", "farm", "center", "plant"},
-        "blockchain": {"blockchain", "ledger", "network"},
-        "chart": {"chart", "graph", "price"},
-        "trading": {"trading", "trade", "trader", "exchange", "orderbook"},
-    }
-    matched_scene = sorted(
-        word for word in scene_words
-        if (scene_aliases.get(word, {word}) & hit_words)
-    )
-    required = 0 if (bearish_match or bullish_match) and not scene_words else (1 if len(scene_words) <= 1 else 2)
-    if len(matched_scene) < required:
-        return {
-            "accepted": False,
-            "score": round(len(matched_scene) / max(required, 1), 3),
-            "matched": matched_scene,
-            "reason": f"insufficient_scene_tags:{len(matched_scene)}/{required}",
-        }
-
-    entity_bonus = 0.35 if query_asset else 0.0
-    direction_bonus = 0.2 if bearish_match or bullish_match else 0.0
-    scene_score = min(1.0, len(matched_scene) / max(len(scene_words), 1))
-    score = min(1.0, entity_bonus + direction_bonus + scene_score * (0.65 if query_asset else 1.0))
-    return {
-        "accepted": True,
-        "score": round(score, 3),
-        "matched": sorted((hit_words & (query_asset or set())) | set(matched_scene)),
-        "reason": "entity_and_scene_tags_match",
-    }
+    """Metadata is a recall-oriented pre-filter; OpenCLIP remains the visual gate."""
+    return score_metadata_relevance(hit, query)
 
 
 def _hit_matches_query(hit, query):
@@ -568,7 +479,8 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
     used = _episode_used[orient]
 
     # 先查本地素材庫；只要有足夠相關素材，就不必呼叫 Pixabay API。
-    queries = _clean_keywords(keywords)[:4]
+    queries = _clean_keywords(keywords)
+    _audit_broll("search_plan", orientation=orient, query_count=len(queries), queries=queries)
     if not queries:
         _episode_stats[orient]["failed"] += 1
         _audit_broll("search_skipped", orientation=orient, reason="no_specific_keywords")
@@ -596,6 +508,11 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
             if candidate_relevance["accepted"]:
                 record, relevance = candidate, candidate_relevance
                 break
+            _audit_broll(
+                "metadata_rejected", provider="asset_library", query=query,
+                asset_id=str(candidate.get("asset_key") or ""),
+                reason=candidate_relevance.get("reason"), relevance=candidate_relevance,
+            )
         if record:
             local = record["path"]
             visual = score_video_relevance(local, query)
@@ -652,6 +569,8 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
             relevance = _score_hit_relevance(hit, query)
             _audit_broll("candidate", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), tags=str(hit.get("tags") or ""), source_url=str(hit.get("pageURL") or ""), relevance=relevance)
             if not relevance["accepted"]:
+                _audit_broll("metadata_rejected", provider="Pixabay", query=query,
+                             asset_id=str(video_id), reason=relevance.get("reason"), relevance=relevance)
                 continue
             video_url = _pick_video_url(hit)
             if not video_url:
@@ -663,6 +582,8 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
             else:
                 if not _download(video_url, dest):
                     last_reason = "下載失敗"
+                    _audit_broll("download_failed", provider="Pixabay", query=query,
+                                 asset_id=str(video_id), reason=last_reason)
                     continue
                 local = dest
             visual = score_video_relevance(local, query)
@@ -734,7 +655,8 @@ def fetch_pixabay_broll_reel(
     required = min(max_clips, max(1, int((target_duration + clip_seconds - 0.001) // clip_seconds)))
 
     # 只使用本段口播衍生的主題詞；無法找到相關素材時寧可使用原生動態底片。
-    queries = _clean_keywords(keywords)[:4]
+    queries = _clean_keywords(keywords)
+    _audit_broll("search_plan", orientation=orient, query_count=len(queries), queries=queries, required_clips=required)
     if not queries:
         _episode_stats[orient]["requested"] += required
         _episode_stats[orient]["failed"] += required
@@ -763,6 +685,8 @@ def fetch_pixabay_broll_reel(
             relevance = _score_hit_relevance({"title": record.get("title"), "tags": record.get("tags")}, query)
             _audit_broll("library_candidate", query=query, asset_key=key, title=record.get("title", ""), tags=record.get("tags", ""), relevance=relevance)
             if not relevance["accepted"]:
+                _audit_broll("metadata_rejected", provider="asset_library", query=query,
+                             asset_id=key, reason=relevance.get("reason"), relevance=relevance)
                 continue
             visual = score_video_relevance(record["path"], query)
             _audit_broll(
@@ -829,6 +753,8 @@ def fetch_pixabay_broll_reel(
                 relevance = _score_hit_relevance(hit, query)
                 _audit_broll("candidate", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), tags=str(hit.get("tags") or ""), source_url=str(hit.get("pageURL") or ""), relevance=relevance)
                 if not relevance["accepted"]:
+                    _audit_broll("metadata_rejected", provider="Pixabay", query=query,
+                                 asset_id=str(video_id), reason=relevance.get("reason"), relevance=relevance)
                     continue
                 candidate_hits.append(hit)
                 query_by_id[video_id] = query
@@ -849,6 +775,8 @@ def fetch_pixabay_broll_reel(
         ext = os.path.splitext(video_url.split("?")[0])[1] or ".mp4"
         source_path = os.path.join(cache_path, f"{orient}_{video_id}{ext}")
         if not os.path.exists(source_path) and not _download(video_url, source_path):
+            _audit_broll("download_failed", provider="Pixabay", query=query_by_id.get(video_id, ""),
+                         asset_id=str(video_id), reason="下載失敗")
             continue
         source_query = query_by_id.get(video_id, queries[0] if queries else "")
         visual = score_video_relevance(source_path, source_query)

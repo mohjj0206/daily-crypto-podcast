@@ -3,8 +3,10 @@
 import json
 import os
 
+from media.broll_query import build_search_queries
 
-METADATA_RELEVANCE_METHOD = "Pixabay title/tag keyword relevance v1"
+
+METADATA_RELEVANCE_METHOD = "Narration scene-concept relevance v2; OpenCLIP visual gate"
 VISUAL_SCORE_METHOD = "OpenCLIP ViT-B-32 laion2b_s34b_b79k; 3 sampled frames"
 VISUAL_ACCEPTANCE_THRESHOLD = 0.22
 PIXABAY_LICENSE_URL = "https://pixabay.com/service/license/"
@@ -28,13 +30,15 @@ def fetch_broll_reel(
     except (TypeError, ValueError):
         print(f"[{context}] 無效的 B-Roll 目標長度：{duration_seconds!r}")
         return None
-    if duration <= 0 or not keywords:
+    search_queries = build_search_queries(keywords, max_queries=6)
+    if duration <= 0 or not search_queries:
         print(f"[{context}] 缺少有效搜尋詞或目標長度，使用版型動態背景。")
         return None
+    print(f"[{context}] B-Roll 搜尋策略：{len(search_queries)} 組短查詢 -> {', '.join(search_queries)}")
 
     try:
         path = engine.fetch_pixabay_broll_reel(
-            keywords,
+            search_queries,
             duration,
             orientation=orientation,
             clip_seconds=clip_seconds,
@@ -48,12 +52,12 @@ def fetch_broll_reel(
         try:
             if image_types or motion != "slow_zoom_in":
                 path = engine.fetch_pixabay_image_reel(
-                    keywords, duration, orientation=orientation,
+                    search_queries, duration, orientation=orientation,
                     image_types=image_types, motion=motion,
                 )
             else:
                 path = engine.fetch_pixabay_image_reel(
-                    keywords, duration, orientation=orientation
+                    search_queries, duration, orientation=orientation
                 )
             if path:
                 print(f"[{context}] 動態影片未命中，改用通過 OpenCLIP 驗證的 Pixabay 圖片／插畫／向量圖。")

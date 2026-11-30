@@ -114,7 +114,7 @@ class BrollSemanticQueryTests(unittest.TestCase):
             "bitcoin blockchain transaction",
         )
         self.assertFalse(result["accepted"])
-        self.assertIn("insufficient_scene_tags", result["reason"])
+        self.assertIn("no_matching_scene_concept", result["reason"])
 
     def test_bearish_direction_must_be_present_even_when_asset_matches(self):
         self.assertFalse(

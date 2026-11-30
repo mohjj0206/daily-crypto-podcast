@@ -479,5 +479,61 @@ class RenderedVisualQATests(unittest.TestCase):
             self.assertEqual(report["output_validation"]["short"]["status"], "passed")
 
 
+
+
+class BrollQueryPolicyIntegrationTests(unittest.TestCase):
+    def test_shared_policy_passes_expanded_scene_queries_to_video_engine(self):
+        class CaptureEngine(FakeBrollEngine):
+            def __init__(self):
+                super().__init__()
+                self.queries = None
+
+            def fetch_pixabay_broll_reel(self, keywords, *args, **kwargs):
+                self.queries = keywords
+                return "assets/reel.mp4"
+
+        engine = CaptureEngine()
+        with patch("media.broll_policy.os.path.isfile", return_value=True), patch(
+            "media.broll_policy.os.path.getsize", return_value=1024
+        ):
+            result = fetch_broll_reel(
+                engine,
+                "crypto fear and greed index history chart extreme fear 19",
+                12,
+                "horizontal",
+            )
+        self.assertEqual(result, "assets/reel.mp4")
+        self.assertIn("trader emotion", engine.queries)
+        self.assertIn("financial market chart", engine.queries)
+        self.assertLessEqual(len(engine.queries), 6)
+
+    def test_shared_policy_passes_same_query_plan_to_image_fallback(self):
+        class CaptureImageEngine(FakeBrollEngine):
+            def __init__(self):
+                super().__init__()
+                self.image_queries = None
+
+            def fetch_pixabay_broll_reel(self, *args, **kwargs):
+                return None
+
+            def fetch_pixabay_image_reel(self, keywords, *args, **kwargs):
+                self.image_queries = keywords
+                return "assets/fallback.mp4"
+
+        engine = CaptureImageEngine()
+        with patch("media.broll_policy.os.path.isfile", return_value=True), patch(
+            "media.broll_policy.os.path.getsize", return_value=1024
+        ):
+            result = fetch_broll_reel(
+                engine,
+                "disciplined asset allocation strategic trading rule checklist",
+                8,
+                "horizontal",
+            )
+        self.assertEqual(result, "assets/fallback.mp4")
+        self.assertIn("investment portfolio", engine.image_queries)
+        self.assertIn("financial planning", engine.image_queries)
+
+
 if __name__ == "__main__":
     unittest.main()

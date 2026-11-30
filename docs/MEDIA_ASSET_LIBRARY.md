@@ -6,6 +6,8 @@
 
 ## 運作順序
 
+0. 共用 `media.broll_query` 先把旁白／分鏡轉成最多 6 組短而具體的畫面查詢（例如交易員情緒、金融圖表、央行會議、投資組合、資安與伺服器機房），不再把整段抽象描述直接丟給 Pixabay。素材標籤可用場景概念匹配，不強制必須包含 BTC／ETH 等幣種代碼；OpenCLIP 仍是最後一道視覺驗證，不相關畫面不會因為搜尋命中就採用。
+
 1. 先以英文關鍵字搜尋本地素材庫。
 2. 只取關鍵字相似度達門檻、方向符合、授權狀態允許自動使用的素材。
 3. 同一集已用過的素材不再重複。
@@ -52,7 +54,7 @@ GitHub Actions Cache 是有保留期限與容量管理的快取，不是永久�
 - `broll_engine.fetch_pixabay_image_reel()`：將通過語意驗證的靜態圖轉成緩慢推鏡影片，沿用既有投影片背景接口。
 - `broll_engine.fetch_pixabay_broll_reel()`：底層負責本地素材優先、Pixabay 補足、語意與視覺篩選、片內去重及素材串接。
 - `media.broll_policy.fetch_broll_reel()`：各節目統一使用的請求入口，負責目標長度／搜尋詞檢查、例外處理與輸出檔驗證；無素材時交由節目版型採用動態備援。
-- `media.broll_policy.write_broll_report()`：輸出統一 schema 的來源 manifest、搜尋稽核、品質摘要與素材統計。
+- `media.broll_policy.write_broll_report()`：輸出統一 schema 的來源 manifest、搜尋稽核、品質摘要與素材統計；另會統計查詢組數、API 搜尋、候選數、metadata 淘汰、OpenCLIP 通過／淘汰、下載失敗及最終採用數，方便定位素材在哪一關流失。
 - `media.broll_policy.format_broll_attribution()`：共用來源去重與授權標註，供 YouTube 說明欄使用。
 
 ## 目前邊界
