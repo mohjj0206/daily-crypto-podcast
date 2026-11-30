@@ -37,7 +37,7 @@ A format-specific renderer should be limited to composing its editorial layout f
 - Daily main, Special Topic, and Tutorial use the same intro audio preparation and video encoding services.
 - Daily main, Minimal Story main, Tutorial main, and Minimal Story Shorts use the shared landscape/vertical host compositor in `media/avatar_compositor.py`.
 - Speaker interval creation, contiguous interval merging, FFmpeg enable expressions, and Short timeline rebasing are centralized in `media/timeline.py`.
-- Daily, Minimal Story, and Tutorial now use `NarrationTimeline` as the canonical absolute narration clock, including elapsed time and speaker intervals; page/card-specific layouts still consume the shared clock.
+- Daily main/Shorts, Minimal Story main/Shorts, Special Topic, and Tutorial main/Shorts now use `NarrationTimeline` for spoken segment starts/ends, subtitle timing, host animation timing, page/card offsets, and slide anchors; format-specific layout consumes the shared clock rather than maintaining independent elapsed counters.
 - Finalization: shared concat, FFmpeg audio/video mux, and ffprobe output verification (`media/ffmpeg_utils.py`); voice/music mixing (`media/audio.py`).
 - Daily, Minimal Story, Special Topic, and Tutorial now use shared output validation; common concat and final mux helpers are used where a program does not require a custom multi-layer filter graph.
 - `tests/test_video_pipeline_contracts.py` guards the cross-entry-point architecture and performs a real one-second FFmpeg smoke render for shared A/V muxing and dual-host compositing when FFmpeg is available.
@@ -46,8 +46,7 @@ A format-specific renderer should be limited to composing its editorial layout f
 
 ### Remaining migration work
 
-1. Connect remaining subtitle events, slide anchors, page/card boundaries, and final duration expectations directly to the canonical narration clock.
-2. Run TEST_MODE renders for representative Daily, Minimal Story, Special Topic, and Tutorial MP4s; inspect slide/narration sync, host placement, B-roll motion, intro/outro, and audio transitions before removing compatibility wrappers.
+1. Run TEST_MODE renders for representative Daily, Minimal Story, Special Topic, and Tutorial MP4s; inspect slide/narration sync, host placement, B-roll motion, intro/outro, and audio transitions before removing compatibility wrappers.
 
 ## Non-goals
 
