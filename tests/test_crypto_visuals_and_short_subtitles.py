@@ -52,6 +52,31 @@ class ShortSubtitleTests(unittest.TestCase):
         self.assertIn("Main,Noto Sans CJK TC,64", ass)
         self.assertIn("Main,,0,0,0,,{\\an2\\pos(540,1670)}", ass)
         self.assertIn("比特幣正在測試", ass)
+        self.assertEqual(ass.count("Dialogue: 0,"), 1)
+
+    def test_wrapped_caption_keeps_all_lines_in_same_time_interval(self):
+        events = [(1.0, 4.0, "2026年重大安控考驗：Orchid 升級之後，Ironwood 新池強化供給安全。")]
+        with tempfile.TemporaryDirectory() as directory:
+            output = os.path.join(directory, "wrapped.ass")
+            with patch.object(story_subtitles.ImageFont, "truetype", return_value=_FakeFont()), patch("media_engine.get_system_font_path", return_value="fake-font"):
+                story_subtitles.build_ass(
+                    events, output, main_width=1080, main_height=1920,
+                    media_engine=__import__("media_engine"),
+                    presentation=__import__("presentation"),
+                    font_size=64, max_width=300, margin_v=250,
+                )
+            with open(output, "r", encoding="utf-8") as handle:
+                ass = handle.read()
+        dialogue = [line for line in ass.splitlines() if line.startswith("Dialogue:")]
+        self.assertEqual(len(dialogue), 1)
+        self.assertIn(r"\\N", dialogue[0])
+        self.assertIn("安控考驗：", dialogue[0])
+        self.assertIn("Ironwood", dialogue[0])
+        self.assertIn("供給安全。", dialogue[0])
+
+    def test_subtitle_text_preserves_sentence_punctuation(self):
+        cleaned = story_subtitles.clean_subtitle_text("他喵的，這段不能硬切。", __import__("presentation"))
+        self.assertEqual(cleaned, "他喵的，這段不能硬切。")
 
     def test_long_latin_token_is_split_to_fit_safe_width(self):
         with patch.object(story_subtitles.ImageFont, "truetype", return_value=_FakeFont()), patch("media_engine.get_system_font_path", return_value="fake-font"):
