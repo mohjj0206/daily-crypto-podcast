@@ -105,9 +105,11 @@ class MediaAssetLibraryTests(unittest.TestCase):
             attribution_required=False, auto_reuse=True,
         )
         with patch.dict(os.environ, {"PIXABAY_API_KEY": ""}):
-            result = media_asset_library.fetch_pixabay_image(
-                "bitcoin exchange", orientation="horizontal"
-            )
+            with patch("media.broll_visual_relevance.score_image_relevance",
+                       return_value={"available": True, "accepted": True, "score": 0.31}):
+                result = media_asset_library.fetch_pixabay_image(
+                    "bitcoin exchange", orientation="horizontal"
+                )
         self.assertIsNotNone(result)
         self.assertTrue(os.path.isfile(result))
     def test_pixabay_image_search_supports_photo_illustration_and_vector(self):
