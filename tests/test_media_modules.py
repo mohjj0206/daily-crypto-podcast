@@ -22,6 +22,7 @@ from media.subtitles import (
 from media.tts import _ssml_document, _split_tts_text
 from media.thumbnails import _daily_thumb_hook, _fit_cjk_hook
 from media.tutorial_cards import tutorial_card_html
+from media.story_slides import _slide_html
 from media.tutorial_render import record_tutorial_card
 from media.tutorial_assets import tutorial_intro_and_outro
 from media.tutorial_short import render_tutorial_short
@@ -186,6 +187,18 @@ class TutorialCardModuleTests(unittest.TestCase):
 
 
 class BrandingModuleTests(unittest.TestCase):
+    def test_minimal_story_renders_storyboard_emphasis_overlay_safely(self):
+        markup = _slide_html({
+            "big": "鏈上資金流向",
+            "lines": ["交易所流入增加"],
+            "overlay_text": "本頁核心：資金方向",
+            "emphasis_words": ["交易所", "<BTC>"],
+        }, [], None, "01", slide_duration=8)
+        self.assertIn("本頁核心：資金方向", markup)
+        self.assertIn("<b>交易所</b>", markup)
+        self.assertIn("&lt;BTC&gt;", markup)
+        self.assertIn("visual-overlay", markup)
+
     def test_tutorial_card_renders_storyboard_emphasis_overlay_safely(self):
         markup = tutorial_card_html({
             "title": "鏈上數據",
