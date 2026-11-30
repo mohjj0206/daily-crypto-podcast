@@ -1,6 +1,9 @@
 """常青教學長片的流程協調與成片輸出。"""
 
 
+from media.timeline import append_speaker_interval
+
+
 def render_tutorial_episode(
     tutorial, chart_path, intro_seconds=15, outro_seconds=12, outro_pause=1.5, *, dependencies
 ):
@@ -48,7 +51,7 @@ def render_tutorial_episode(
         for line in card.get("lines") or []:
             duration = results[line_cursor][3]
             speaker = "F" if line.get("role") == "女" else "M"
-            speaker_intervals[speaker].append((cursor, cursor + duration))
+            append_speaker_interval(speaker_intervals, speaker, cursor, cursor + duration)
             cursor += duration
             card_duration += duration
             line_cursor += 1
