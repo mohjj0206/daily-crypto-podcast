@@ -23,12 +23,11 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
 
     def test_daily_timeline_refreshes_elapsed_after_final_tts_segment(self):
         source = inspect.getsource(main_renderer.render_main_video)
-        self.assertIn(
-            "speech_end_t = narration_timeline.cursor\\n"
-            "    # The loop's last assignment was made before appending its final TTS segment.\\n"
-            "    # Refresh elapsed time from the completed authoritative timeline",
-            source,
+        cursor_line = source.index("speech_end_t = narration_timeline.cursor")
+        refresh_line = source.index(
+            "speech_elapsed = narration_timeline.elapsed", cursor_line
         )
+        self.assertGreater(refresh_line, cursor_line)
         self.assertIn(
             "actual_video_duration = intro_video_duration + speech_elapsed + outro_pause + outro_duration",
             source,
