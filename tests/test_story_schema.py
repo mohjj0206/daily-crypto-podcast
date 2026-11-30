@@ -62,6 +62,24 @@ class StorySchemaTests(unittest.TestCase):
         self.assertLessEqual(len(result["slides"][0]["lines"][0]), MAX_LINE_CHARS)
         self.assertIn("比特汪", result["opening"][0][1])
 
+    def test_story_normalization_preserves_complete_slide_copy(self):
+        raw = {
+            "topic_title": "完整主題",
+            "opening": [{"role": "男", "text": "開場"}],
+            "slides": [{
+                "big": "2026年重大安控考驗: Orc",
+                "lines": ["Ironwood 新池強化供給，可能改變流動性結構"],
+                "metrics": [{"label": "完整指標名稱", "value": "完整數值與單位 USD 12,345",
+                             "detail": "這段補充說明必須完整保留，不可在固定字數位置被切掉"}],
+                "dialogue": [{"role": "女", "text": "完整口播"}]
+            }]
+        }
+        slide = _normalize_story(json.dumps(raw, ensure_ascii=False), [], {})["slides"][0]
+        self.assertEqual(slide["big"], "2026年重大安控考驗: Orc")
+        self.assertEqual(slide["lines"][0], "Ironwood 新池強化供給，可能改變流動性結構")
+        self.assertEqual(slide["metrics"][0]["value"], "完整數值與單位 USD 12,345")
+        self.assertEqual(slide["metrics"][0]["detail"], "這段補充說明必須完整保留，不可在固定字數位置被切掉")
+
     def test_fallback_story_is_nonempty(self):
         story = _fallback_story([{"title": "BTC ETF 資金流"}], {})
         self.assertTrue(story["slides"])

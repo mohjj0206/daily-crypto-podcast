@@ -23,6 +23,7 @@ import script_writer
 import market_data
 import broll_engine
 import media_engine
+from scripts.editorial import sample_host_catchphrases
 from scripts.story_schema import (
     MAX_LINE_CHARS,
     MAX_LINES_PER_SLIDE,
@@ -85,6 +86,15 @@ CHATGPT_FILENAMES = ("CHATGPT.txt", "CHATGPT.TXT")
 # 有效內文超過此字數才進入專屬主題製片模式。
 CHATGPT_MIN_CHARS = 100
 # 男主播唯一名稱為「比特汪」。
+STORY_CATCHPHRASE_CANDIDATES = []
+
+
+def _story_catchphrase_prompt():
+    guidance, picked = sample_host_catchphrases()
+    STORY_CATCHPHRASE_CANDIDATES[:] = picked
+    print("[Minimal] 本集雙主播口頭禪候選：" + json.dumps(picked, ensure_ascii=False))
+    return guidance
+
 
 # ── 頭像路徑解析（含檔案存在檢查與圓形裁切備援） ──────────────
 def fetch_opening_prices():
@@ -218,6 +228,7 @@ def _build_story_prompt(news_items, prices):
             f"時間：{item['published']}\n正文：{item['text'][:2400]}"
         )
     news_joined = "\n\n".join(news_block)
+    catchphrase_guidance = _story_catchphrase_prompt()
 
     btc = prices.get("BTC") or {}
     eth = prices.get("ETH") or {}
@@ -231,6 +242,10 @@ def _build_story_prompt(news_items, prices):
 【任務】只從以下今日新聞中，挑選「最震撼、最值得深挖的 1 個單一核心事件或機構研報」作為整集唯一主軸，做一檔 9～11 分鐘、約 {TARGET_MIN_CHARS}～{TARGET_MAX_CHARS} 字的精品長談。
 
 {opening}
+
+【雙主播角色梗素材】
+{catchphrase_guidance}
+每集請自然選用 1～2 句最符合當下對話的貓狗冷笑梗或互相吐槽，優先安排在質疑、轉折或接話處；不可硬塞、不可連續堆疊，也不可犧牲研究資訊。至少讓觀眾感受到以太喵與比特汪有鮮明個性。
 
 【專業研究與寫稿規則】
 1. 單一主軸：整集深挖一個核心事件或研究問題，不做逐條新聞流水帳；可使用多則新聞或背景資料作為交叉證據。
@@ -253,7 +268,7 @@ def _build_story_prompt(news_items, prices):
   "opening": [{{"role": "男", "text": "開場 20～30 秒切入主題；只有報價與主題直接相關時才提 BTC／ETH"}}],
   "slides": [
     {{
-      "big": "中央大數字對比，例如 15 分鐘 ➔ 6 秒（12 字內）",
+      "big": "完整呈現本頁主旨的標題，不可截斷專有名詞",
       "lines": ["分析重點1", "分析重點2", "分析重點3"],
       "metrics": [{{"label": "指標名稱", "value": "素材中的數值", "detail": "數值意義"}}],
       "chart": {{"title": "比較圖表", "unit": "%", "labels": ["項目A", "項目B"], "values": [12.5, 8.2]}},
@@ -271,7 +286,8 @@ def _build_story_prompt(news_items, prices):
 - **畫面與口播順序必須一致**：lines 必須依照 dialogue 實際講述的先後順序排列；每個 line 都要在 dialogue 中有明確對應的解釋，不得先顯示尚未講到的結論。
 - metrics 依照 dialogue 中數值被提及的順序排列；只有講到該數值及其意義時才讓對應 KPI 卡出現。chart 亦須在口播開始解釋其比較內容時才出現。
 - dialogue 為該頁要唸的 1～3 段對話，必須解釋畫面 KPI、圖表及其限制。
-- big 是本頁主標題，不再獨佔整張畫面的唯一資訊。
+- big 是本頁完整主標題，不得按固定字數截斷；專有名詞、年份、協議名稱與英文詞不得切掉。
+- lines 每頁建議 2～4 點，但每點必須是完整意思；不可以為符合字數而刪除句尾。畫面會依實際寬度換行。
 - big、lines、metrics.label、metrics.detail 都必須是本集實際播報的內容或數據，不是版面分類名稱；禁止輸出「本頁解讀」「數據分析」「重點整理」「核心洞察」「市場觀察」等固定模板字眼，除非主持人真的在口播中說出且有必要呈現。畫面只呈現正在講述的資訊，不替內容加上簡報標籤。
 
 【今日新聞正文】
@@ -316,11 +332,16 @@ def _build_custom_prompt(material, prices, target_min_chars=None, target_max_cha
 
     required_sections = _extract_source_sections(material)
     section_checklist = "\n".join(f"- {section}" for section in required_sections)
+    catchphrase_guidance = _story_catchphrase_prompt()
     return f"""今日日期：{TODAY_STR}
 
 【任務】以下是一份使用者提供的「ChatGPT 深度研究原稿」。你的工作不是把它改寫成一般新聞摘要，而是把原稿的核心命題、獨特觀點、論證脈絡、關鍵證據與敘事張力，轉化成觀眾聽得懂、願意聽完的雙人深度節目。依原稿篇幅，本集口播目標約 {target_min_chars}～{target_max_chars} 個中文字元；頁數依論點自然安排，不預設固定頁數。不得提及、引用或模仿任何外部創作者、頻道或品牌名稱。
 
 {opening}
+
+【雙主播角色梗素材】
+{catchphrase_guidance}
+每集請自然選用 1～2 句最符合當下對話的貓狗冷笑梗或互相吐槽，優先安排在質疑、轉折或接話處；不可硬塞、不可連續堆疊，也不可犧牲研究資訊。至少讓觀眾感受到以太喵與比特汪有鮮明個性。
 
 【專業研究與寫稿規則】
 1. 原稿保真優先：保留原稿真正想回答的問題、最重要的結論、作者獨特的觀察角度、推理順序與最後留下的判斷。不可把有鮮明論點的研究稿磨平成四平八穩、沒有立場重心的百科摘要。
@@ -350,7 +371,7 @@ def _build_custom_prompt(material, prices, target_min_chars=None, target_max_cha
   "opening": [{{"role": "男", "text": "開場 20～30 秒切入主題；只有報價與主題直接相關時才提 BTC／ETH"}}],
   "slides": [
     {{
-      "big": "中央大數字對比，例如 15 分鐘 ➔ 6 秒（12 字內）",
+      "big": "完整呈現本頁主旨的標題，不可截斷專有名詞",
       "lines": ["分析重點1", "分析重點2", "分析重點3"],
       "metrics": [{{"label": "指標名稱", "value": "素材中的數值", "detail": "數值意義", "source": "原文中支持此數值的短句"}}],
       "chart": {{"title": "比較圖表", "unit": "%", "labels": ["項目A", "項目B"], "values": [12.5, 8.2], "source": "原文中支持整組比較的短句"}},
@@ -370,7 +391,8 @@ def _build_custom_prompt(material, prices, target_min_chars=None, target_max_cha
 - **畫面與口播順序必須一致**：lines 按照 dialogue 實際講述順序排列，每個 line 都必須在 dialogue 中有明確對應解釋；不可提前顯示尚未講到的結論。
 - metrics 按照 dialogue 提及數值的先後排列；口播講到該數值時才顯示相應 KPI。chart 必須在口播開始解釋該比較時才出現。
 - dialogue 為該頁要唸的 1～3 段對話，必須解釋畫面 KPI、圖表及其限制。
-- big 是本頁主標題，不再獨佔整張畫面的唯一資訊。
+- big 是本頁完整主標題，不得按固定字數截斷；專有名詞、年份、協議名稱與英文詞不得切掉。
+- lines 每頁建議 2～4 點，但每點必須是完整意思；不可以為符合字數而刪除句尾。畫面會依實際寬度換行。
 
 【自訂深度素材正文】
 {material}
@@ -643,12 +665,10 @@ def _split_summary_lines(summary):
     parts = [p for p in re.split(r"[，。；、,;\n]+", summary) if p.strip()]
     lines = []
     for part in parts:
-        piece = part.strip()[:MAX_LINE_CHARS]
+        piece = part.strip()
         if piece:
             lines.append(piece)
-        if len(lines) >= MAX_LINES_PER_SLIDE:
-            break
-    return lines or [summary[:MAX_LINE_CHARS]]
+    return lines or [summary]
 
 
 def build_pages(story):
@@ -662,7 +682,7 @@ def build_pages(story):
     pages = []
     pages.append(
         {
-            "big": topic_title[:16],
+            "big": topic_title,
             "lines": _split_summary_lines(story.get("topic_summary") or ""),
             "dialogue": story.get("opening") or [],
         }
@@ -1097,14 +1117,14 @@ animation:none;}}
 /* Shorts 採影片持續播放，資訊卡只作為前景疊圖。 */
 .broll{{opacity:1;animation:none;transition:opacity .65s ease;}}
 .stage.has-broll .center{{animation:none !important;}}
-.big{{color:#fbbf24;font-size:88px;font-weight:900;line-height:1.12;margin-bottom:70px;
+.big{{color:#fbbf24;font-size:88px;font-weight:900;line-height:1.12;margin-bottom:70px;max-width:100%;overflow-wrap:anywhere;white-space:normal;
 text-shadow:0 6px 40px rgba(251,191,36,.45);animation:none !important;opacity:1 !important;transform:none !important;}}
 .lines{{display:flex;flex-direction:column;gap:46px;align-items:center;}}
-.line{{font-size:62px;font-weight:800;color:#5b6675;opacity:0;visibility:hidden;
+.line{{font-size:62px;font-weight:800;color:#5b6675;opacity:0;visibility:hidden;max-width:100%;overflow-wrap:anywhere;text-align:center;padding:12px 20px;border:1px solid rgba(255,255,255,.18);border-radius:18px;background:rgba(5,13,27,.62);
 transition:color .35s,opacity .35s,text-shadow .35s,transform .35s;}}
 .line.active{{color:#fff;opacity:1;visibility:visible;transform:scale(1.05);
 text-shadow:0 0 26px rgba(251,191,36,.75),0 0 54px rgba(251,191,36,.4);}}
-.line.done{{color:#3b4656;opacity:0;visibility:hidden;}}
+.line.done{{color:#d2dbe8;opacity:.72;visibility:visible;transform:none;}}
 </style></head><body><div class="stage{' has-broll' if broll_path and os.path.exists(broll_path) else ''}" style="--broll-cycle:{min(18.0, max(8.0, float(reveal_seconds[-1] if reveal_seconds else 18.0))):.3f}s;">{broll_markup}{coin_badges}<div class="center">
 <div class="big">{big}</div><div class="lines">{line_markup}</div></div></div>
 <script>(function(){{
@@ -1297,6 +1317,37 @@ def _broll_attribution_text():
     return "\n\n🎬 動態影像素材來源與授權\n" + "\n".join(lines)
 
 
+def write_story_editorial_audit(story):
+    """Record which mascot catchphrases were offered and actually spoken."""
+    dialogue_items = []
+    for role, spoken in (story.get("opening") or []):
+        dialogue_items.append((role, str(spoken)))
+    for slide in (story.get("slides") or []):
+        for role, spoken in (slide.get("dialogue") or []):
+            dialogue_items.append((role, str(spoken)))
+
+    all_spoken = "\n".join(text for _role, text in dialogue_items)
+    used = [phrase for phrase in STORY_CATCHPHRASE_CANDIDATES if phrase in all_spoken]
+    payload = {
+        "candidate_phrases": STORY_CATCHPHRASE_CANDIDATES,
+        "used_candidate_phrases": used,
+        "dialogue_count": len(dialogue_items),
+        "speaker_dialogue_count": {
+            "以太喵": sum(1 for role, _text in dialogue_items if role == "女"),
+            "比特汪": sum(1 for role, _text in dialogue_items if role == "男"),
+        },
+        "mascot_expression_count": sum(
+            1 for _role, text in dialogue_items
+            if re.search(r"喵|汪|貓|猫|狗|本喵|本汪", text)
+        ),
+    }
+    with open("story_editorial_audit.json", "w", encoding="utf-8") as handle:
+        json.dump(payload, handle, ensure_ascii=False, indent=2)
+        handle.write("\n")
+    print("[Minimal] 主持人角色梗驗收：" + json.dumps(payload, ensure_ascii=False))
+    return payload
+
+
 def write_metadata(story, main_result):
     lines = [f"【極簡故事】{story['yt_title']}\n", "本集核心看點："]
     for slide in story["slides"][:3]:
@@ -1347,7 +1398,8 @@ def main():
         )
         story = build_story(news_items, prices)
 
-    print("[Minimal 3/4] 合成逐行亮起極簡舞台主片與 Shorts...")
+    write_story_editorial_audit(story)
+    print("[Minimal 3/4] 合成完整資訊圖解主片與 Shorts...")
     main_result = render_main_story(story)
     create_thumbnail(story)
     short_total = render_short_story(story, main_result)

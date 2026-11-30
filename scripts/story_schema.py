@@ -7,7 +7,7 @@ import presentation
 
 
 MAX_LINES_PER_SLIDE = 4
-MAX_LINE_CHARS = 14
+MAX_LINE_CHARS = 42
 _WRONG_DOG_RE = re.compile(r"位元[汪犬]")
 
 
@@ -37,8 +37,8 @@ def _normalize_metrics(raw_metrics, require_source=False):
             label = ""
         if value and (source or not require_source):
             metrics.append({
-                "label": label[:18], "value": value[:24],
-                "detail": detail[:42], "source": source[:90],
+                "label": label, "value": value,
+                "detail": detail, "source": source,
             })
         if len(metrics) >= 4:
             break
@@ -59,16 +59,16 @@ def _normalize_chart(raw_chart, require_source=False):
             continue
         if not str(label).strip():
             continue
-        points.append({"label": _clean_text(label)[:14], "value": number})
+        points.append({"label": _clean_text(label), "value": number})
         if len(points) >= 6:
             break
     source = _clean_text(raw_chart.get("source"))
     if len(points) < 2 or (require_source and not source):
         return None
     return {
-        "title": _clean_text(raw_chart.get("title") or "數據比較")[:30],
-        "unit": _clean_text(raw_chart.get("unit") or "")[:12],
-        "source": source[:120],
+        "title": _clean_text(raw_chart.get("title") or "數據比較"),
+        "unit": _clean_text(raw_chart.get("unit") or ""),
+        "source": source,
         "points": points,
     }
 
@@ -94,8 +94,8 @@ def _normalize_story(raw, news_items, prices, require_source=False):
 
     slides = []
     for slide in slides_in:
-        lines = _len_lines(slide)[:MAX_LINES_PER_SLIDE]
-        lines = [ln[:MAX_LINE_CHARS] for ln in lines]
+        lines = _len_lines(slide)
+        # Preserve the complete editorial phrase. Rendering is responsible for wrapping.
         if not lines:
             continue
         dialogue = []
@@ -108,7 +108,7 @@ def _normalize_story(raw, news_items, prices, require_source=False):
             continue
         slides.append(
             {
-                "big": _clean_text(slide.get("big"))[:16],
+                "big": _clean_text(slide.get("big")),
                 "lines": lines,
                 "metrics": _normalize_metrics(slide.get("metrics"), require_source),
                 "chart": _normalize_chart(slide.get("chart"), require_source),
@@ -124,7 +124,7 @@ def _normalize_story(raw, news_items, prices, require_source=False):
         raise ValueError("story 沒有可用的 slides")
 
     return {
-        "topic_title": _clean_text(data.get("topic_title") or "極簡故事")[:30],
+        "topic_title": _clean_text(data.get("topic_title") or "極簡故事"),
         "topic_summary": _clean_text(data.get("topic_summary")),
         "broll_keywords": str(data.get("broll_keywords") or "cryptocurrency,finance,data"),
         "yt_title": _clean_text(data.get("yt_title") or data.get("topic_title") or "極簡故事"),
@@ -137,7 +137,7 @@ def _fallback_story(news_items, prices):
     """模型解析失敗時的內建完整保底結構，確保 build_story 永不回傳 None。"""
     topic_title = "今日市場深度聚焦"
     if news_items:
-        topic_title = _clean_text(news_items[0].get("title") or topic_title)[:30] or topic_title
+        topic_title = _clean_text(news_items[0].get("title") or topic_title) or topic_title
     summary = _clean_text(news_items[0].get("title")) if news_items else ""
     opening = [("男", "今天我們只聊一件最關鍵的事，先把時間留給這個主題。")]
     slides = [

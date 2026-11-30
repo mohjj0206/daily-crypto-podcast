@@ -38,7 +38,7 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
     line_markup = "".join(
         f'<div class="insight" data-i="{i}"><span class="insight-index">{i + 1:02d}</span>'
         f'<span>{html.escape(ln)}</span></div>'
-        for i, ln in enumerate(lines[:4])
+        for i, ln in enumerate(lines)
     )
     metric_cards = []
     for metric_index, item in enumerate(metrics[:4]):
@@ -51,7 +51,7 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
             if metric_index + 1 < len(reveal_seconds)
             else float(slide_duration)
         )
-        card_life = max(0.5, next_reveal - reveal_at)
+        card_life = max(0.5, float(slide_duration) - reveal_at + 0.15)
         metric_label_markup = (
             f'<div class="metric-label">{html.escape(item["label"])}</div>'
             if item.get("label") else ""
@@ -91,10 +91,11 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
         chart_markup = ""
     chart_delay = float(reveal_seconds[0]) if reveal_seconds else 0.0
     chart_life = max(0.5, float(slide_duration) - chart_delay)
-    chart_markup = (
-        f'<div class="chart-timed" style="--chart-delay:{chart_delay:.3f}s;'
-        f'--chart-life:{chart_life:.3f}s">{chart_markup}</div>'
-    )
+    if chart_markup:
+        chart_markup = (
+            f'<div class="chart-timed" style="--chart-delay:{chart_delay:.3f}s;'
+            f'--chart-life:{chart_life:.3f}s">{chart_markup}</div>'
+        )
     reveal_json = json.dumps([round(x, 3) for x in reveal_seconds])
     return f"""<!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
@@ -189,7 +190,7 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
 /* 逐條重點只在對應口播期間顯示，講完後退場。 */
 .insight {{ transition: opacity .32s ease, transform .32s ease; }}
 .insight.active {{ opacity: 1 !important; visibility: visible !important; }}
-.insight.done,
+.insight.done {{ opacity: .72 !important; visibility: visible !important; }}
 .insight:not(.active):not(.done) {{ opacity: 0 !important; visibility: hidden !important; }}
 
 /* 無固定簡報框：保留全螢幕實景，只讓正在講述的文字短暫浮現。 */
@@ -230,14 +231,14 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
   animation: storyMetricLife var(--card-life,3s) linear both !important;
   animation-delay: var(--card-delay,0s) !important; }}
 @keyframes storyMetricLife {{
-  0%,100% {{ opacity: 0; transform: translateY(12px); }}
-  8%,86% {{ opacity: 1; transform: translateY(0); }}
+  0% {{ opacity: 0; transform: translateY(12px); }}
+  8%,100% {{ opacity: 1; transform: translateY(0); }}
 }}
 .stage .chart-timed {{ animation: storyChartLife var(--chart-life,5s) linear both !important;
   animation-delay: var(--chart-delay,0s) !important; }}
 @keyframes storyChartLife {{
-  0%,100% {{ opacity: 0; transform: translateY(12px); }}
-  8%,88% {{ opacity: 1; transform: translateY(0); }}
+  0% {{ opacity: 0; transform: translateY(12px); }}
+  8%,100% {{ opacity: 1; transform: translateY(0); }}
 }}
 
 /* Mini Story readability: larger narration overlays remain legible over moving footage. */
@@ -270,6 +271,37 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
   text-shadow: 0 2px 10px rgba(0,0,0,.98) !important;
 }}
 .stage .chart-track {{ height: 24px !important; }}
+
+/* Editorial infographic layout: restore layered information rather than one floating sentence. */
+.stage .content {{
+  left:5% !important; right:5% !important; top:7% !important; width:90% !important;
+  max-height:86% !important; padding:34px 42px !important; gap:22px !important;
+  border:1px solid rgba(255,255,255,.16) !important; border-radius:28px !important;
+  background:rgba(5,13,27,.62) !important; backdrop-filter:blur(10px) !important;
+}}
+.stage .headline {{ align-items:flex-start !important; }}
+.stage .big {{ max-width:100% !important; white-space:normal !important;
+  overflow-wrap:anywhere !important; font-size:clamp(54px,3.8vw,76px) !important;
+  line-height:1.16 !important; }}
+.stage .metrics {{ display:grid !important; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)) !important;
+  gap:16px !important; align-items:stretch !important; }}
+.stage .metric-card {{ min-width:0 !important; padding:18px 22px !important;
+  border:1px solid rgba(148,180,220,.32) !important; border-radius:18px !important;
+  background:rgba(11,28,51,.78) !important; }}
+.stage .lower {{ display:grid !important; grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
+  align-items:stretch !important; gap:20px !important; }}
+.stage .lower:not(:has(.chart-timed)) {{ grid-template-columns:minmax(0,1fr) !important; }}
+.stage .panel {{ min-width:0 !important; padding:18px 22px !important;
+  border:1px solid rgba(148,180,220,.26) !important; border-radius:18px !important;
+  background:rgba(7,19,37,.72) !important; }}
+.stage .insights {{ gap:14px !important; }}
+.stage .insight {{ padding:12px 16px !important; border:1px solid rgba(148,180,220,.22) !important;
+  border-radius:14px !important; background:rgba(14,35,61,.74) !important;
+  font-size:clamp(24px,1.65vw,32px) !important; line-height:1.34 !important; }}
+.stage .insight.done {{ opacity:.74 !important; visibility:visible !important; }}
+.stage .insight.active {{ opacity:1 !important; visibility:visible !important;
+  border-color:rgba(251,191,36,.68) !important; background:rgba(28,45,66,.9) !important; }}
+.stage .metric-value {{ overflow-wrap:anywhere !important; }}
 </style></head>
 <body>
 <div class="stage{' has-broll' if broll_path and os.path.exists(broll_path) else ''}" style="--slide-duration:{max(0.1, float(slide_duration)):.3f}s;">
