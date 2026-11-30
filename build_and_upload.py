@@ -116,6 +116,8 @@ def main():
             print(f"[Shorts] 短片渲染完成：{short_video_path}")
         except Exception as short_error:
             # Shorts 是附加產物；任何渲染錯誤都不得阻止主片繼續驗收與上傳。
+            if os.path.exists("short.mp4"):
+                os.remove("short.mp4")
             print(f"::warning::Shorts 製作失敗，略過短片；主片流程繼續：{type(short_error).__name__}: {short_error}")
     finally:
         tech_chart_dir.cleanup()
