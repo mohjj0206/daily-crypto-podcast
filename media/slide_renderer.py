@@ -6,6 +6,7 @@ import json
 import os
 
 from media.slide_capture import capture_slide_video
+from media.visual_composition import VISUAL_PANEL_CSS, build_visual_panel_markup
 
 
 def build_reveal_end_timestamps(reveal_timestamps, window_sec, hold_seconds=3.2):
@@ -273,8 +274,23 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
     # B-Roll 實景動態底圖：有 broll_path 時於 slide-stage 底層循環播放，
     # 並疊加 55% 半透明深色暗角遮罩，確保前景字卡高對比可讀。
     broll_path = slide_data.get("broll_path")
+    visual_type = str(slide_data.get("visual_type") or "broll")
+    composition = str(slide_data.get("composition") or "full_bleed")
+    panel_layout_allowed = slide_data.get("layout") not in {"chart_spotlight", "versus_clash"}
+    use_visual_panel = (
+        bool(broll_path) and composition in {"side_panel", "split_panel"}
+        and panel_layout_allowed
+    )
+    visual_panel_markup = (
+        build_visual_panel_markup(
+            broll_path,
+            title=slide_data.get("visual_prompt") or slide_data.get("visual_query") or slide_data.get("title"),
+            visual_type=visual_type,
+        )
+        if use_visual_panel else ""
+    )
     broll_markup = ""
-    if broll_path and os.path.exists(broll_path):
+    if broll_path and os.path.exists(broll_path) and not visual_panel_markup:
         try:
             with open(broll_path, "rb") as broll_file:
                 broll_data = base64.b64encode(broll_file.read()).decode("ascii")
@@ -316,6 +332,11 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
 <meta name="viewport" content="width={main_video_width}, initial-scale=1">
 <style>
 {presentation.dark_css(bool(broll_markup))}
+{VISUAL_PANEL_CSS}
+.visual-composition { display:grid; grid-template-columns:minmax(0,1.28fr) minmax(300px,.72fr); gap:22px; flex:1 1 auto; min-height:0; }
+.visual-composition__content { min-width:0; min-height:0; overflow:hidden; }
+.visual-composition__content > .content { height:100%; }
+.visual-composition--wide { grid-template-columns:minmax(0,1fr) minmax(360px,.86fr); }
 * {{ box-sizing: border-box; }}
 html, body {{ width: {main_video_width}px; height: {main_video_height}px; margin: 0; overflow: hidden; }}
 body {{
@@ -1078,13 +1099,17 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
 </style>
 </head>
 <body>
-<div class="slide-stage kinetic scene-{(idx - 1) % 4} style-{html.escape(str(slide_data.get("visual_style") or "editorial"))}{' has-broll' if broll_path and os.path.exists(broll_path) else ''}" style="--pace:{pace:.2f}s;--mvrv-pct:{mvrv_pct}%;--slide-duration:{max(0.1, float(slide_data.get("overlay_duration") or dur_sec)):.3f}s;">
+<div class="slide-stage kinetic scene-{(idx - 1) % 4} style-{html.escape(str(slide_data.get("visual_style") or "editorial"))}{' has-broll' if broll_markup else ''}" style="--pace:{pace:.2f}s;--mvrv-pct:{mvrv_pct}%;--slide-duration:{max(0.1, float(slide_data.get("overlay_duration") or dur_sec)):.3f}s;">
 {broll_markup}
 <header class="ticker" aria-label="即時行情狀態列">{ticker_markup}</header>
 <main class="{frame_class}" style="--accent:{accent}" aria-label="{label_markup}">
   <h1>{title_markup}</h1>
   {visual_overlay_markup}
-  {content_markup}
+  {(
+      '<div class="visual-composition"><div class="visual-composition__content">'
+      + content_markup + '</div>' + visual_panel_markup + '</div>'
+      if visual_panel_markup else content_markup
+  )}
 </main>
 <div class="metric-rail">
   <p class="disclaimer-line">公開資訊整理，不構成投資建議。</p>
