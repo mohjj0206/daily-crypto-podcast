@@ -28,6 +28,7 @@ from data.news import (
     YAHOO_SYMBOLS,
     vb,
     enrich_top_news_with_full_text,
+    prioritize_content_rich_news,
     fetch_bytes,
     fetch_json,
     fetch_rss_news,
@@ -155,19 +156,24 @@ def fetch_all_market_data(now_tw, is_test):
 
     # 1. 抓取 RSS 新聞並提取焦點新聞完整全文
     entries = fetch_rss_news(tw_tz)
-    entries = enrich_top_news_with_full_text(entries, max_articles=4)
+    # 先檢查最多 10 則候選新聞，而非只抓最前面的 4 則；避免正文較完整的即時新聞
+    # 因排序位置較後而未被檢查，卻讓正文不足的標題新聞卡住整集。
+    entries = enrich_top_news_with_full_text(entries, max_articles=10, max_workers=5)
+    entries = prioritize_content_rich_news(entries, min_chars=120)
+    substantive_pool = sum(1 for _, entry in entries if rss_content_length(entry) >= 120)
     substantive_articles = sum(
         1 for _, entry in entries[:4]
         if rss_content_length(entry) >= 120
     )
     print(
-        f"[RSS Content Gate] {substantive_articles}/4 leading articles "
-        "contain at least 120 characters of source-provided or fetched text; required >= 3."
+        f"[RSS Content Gate] candidate pool: {substantive_pool}/{min(len(entries), 10)} substantive; "
+        f"leading selection: {substantive_articles}/4; required >= 3."
     )
     if substantive_articles < 3:
         raise RuntimeError(
-            "RSS 內容深度門檻未通過：前 4 則焦點新聞中，至少 3 則沒有足夠的原始摘要、"
-            "RSS 內文或可擷取正文；已停止製片與上傳，不以標題拼湊報導。"
+            "RSS 內容深度門檻未通過：已檢查最多 10 則即時候選新聞，"
+            f"只有 {substantive_pool} 則具有至少 120 字的原始摘要、RSS 內文或可擷取正文；"
+            "至少需要 3 則，已停止製片與上傳，不以標題拼湊報導。"
         )
 
     # 研究 RSS 也是本節目深度來源；七日內完全沒有可用研究內容時，不以空泛行情分析替代。
