@@ -118,7 +118,7 @@ class MiniStoryConfigurationTests(unittest.TestCase):
         )
         self.assertEqual(
             (build_minimal_story.MAX_LINES_PER_SLIDE, build_minimal_story.MAX_LINE_CHARS),
-            (4, 14),
+            (4, 32),
         )
         self.assertIn("CHATGPT.TXT", build_minimal_story.CHATGPT_FILENAMES)
         self.assertEqual(build_minimal_story.CHATGPT_MIN_CHARS, 100)
