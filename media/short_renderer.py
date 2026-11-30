@@ -194,6 +194,7 @@ def render_short_video(sdata, mdata, config, *, dependencies):
     short_caption_measure = ImageDraw.Draw(Image.new("RGB", (1, 1)))
     short_caption_max_width = SHORT_VIDEO_WIDTH - 160
     short_subtitle_events = []
+    short_subtitle_timeline = []
     subtitle_time = 0.0
     for _, _, spoken_text, segment_duration in short_segments:
         clean_text = re.sub(r"[{}\\]", "", spoken_text).strip()
@@ -223,6 +224,12 @@ def render_short_video(sdata, mdata, config, *, dependencies):
                 f"Dialogue: 0,{fmt_ass_t(segment_time)},{fmt_ass_t(subtitle_end)},"
                 f"Default,,0,0,0,,{highlighted}"
             )
+            short_subtitle_timeline.append({
+                "segment": len(short_subtitle_timeline) + 1,
+                "start_seconds": round(segment_time, 3),
+                "end_seconds": round(subtitle_end, 3),
+                "text": chunk,
+            })
             segment_time = subtitle_end
         subtitle_time += segment_duration
     if abs(subtitle_time - short_audio_duration) > 0.25:
@@ -318,7 +325,14 @@ def render_short_video(sdata, mdata, config, *, dependencies):
             "source": "Pixabay" if short_broll_markup else "native_fallback",
             "query": short_broll_query,
         }],
-        extra={"applied_segments": int(bool(short_broll_markup))},
+        extra={
+            "applied_segments": int(bool(short_broll_markup)),
+            "subtitle_timeline": short_subtitle_timeline,
+            "subtitle_window": {
+                "start_seconds": 0.0,
+                "end_seconds": round(float(short_audio_duration), 3),
+            },
+        },
     )
 
     short_html = f"""<!doctype html>
