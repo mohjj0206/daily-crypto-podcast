@@ -23,6 +23,7 @@ import script_writer
 import market_data
 import broll_engine
 import media_engine
+from scripts.editorial import sample_host_catchphrases
 from scripts.story_schema import (
     MAX_LINE_CHARS,
     MAX_LINES_PER_SLIDE,
@@ -218,6 +219,8 @@ def _build_story_prompt(news_items, prices):
             f"時間：{item['published']}\n正文：{item['text'][:2400]}"
         )
     news_joined = "\n\n".join(news_block)
+    catchphrase_guidance, selected_catchphrases = sample_host_catchphrases()
+    print("[Minimal] 本集雙主播口頭禪候選：" + json.dumps(selected_catchphrases, ensure_ascii=False))
 
     btc = prices.get("BTC") or {}
     eth = prices.get("ETH") or {}
@@ -231,6 +234,10 @@ def _build_story_prompt(news_items, prices):
 【任務】只從以下今日新聞中，挑選「最震撼、最值得深挖的 1 個單一核心事件或機構研報」作為整集唯一主軸，做一檔 9～11 分鐘、約 {TARGET_MIN_CHARS}～{TARGET_MAX_CHARS} 字的精品長談。
 
 {opening}
+
+【雙主播角色梗素材】
+{catchphrase_guidance}
+每集請自然選用 1～2 句最符合當下對話的貓狗冷笑梗或互相吐槽，優先安排在質疑、轉折或接話處；不可硬塞、不可連續堆疊，也不可犧牲研究資訊。至少讓觀眾感受到以太喵與比特汪有鮮明個性。
 
 【專業研究與寫稿規則】
 1. 單一主軸：整集深挖一個核心事件或研究問題，不做逐條新聞流水帳；可使用多則新聞或背景資料作為交叉證據。
@@ -316,11 +323,17 @@ def _build_custom_prompt(material, prices, target_min_chars=None, target_max_cha
 
     required_sections = _extract_source_sections(material)
     section_checklist = "\n".join(f"- {section}" for section in required_sections)
+    catchphrase_guidance, selected_catchphrases = sample_host_catchphrases()
+    print("[Minimal] 本集雙主播口頭禪候選：" + json.dumps(selected_catchphrases, ensure_ascii=False))
     return f"""今日日期：{TODAY_STR}
 
 【任務】以下是一份使用者提供的「ChatGPT 深度研究原稿」。你的工作不是把它改寫成一般新聞摘要，而是把原稿的核心命題、獨特觀點、論證脈絡、關鍵證據與敘事張力，轉化成觀眾聽得懂、願意聽完的雙人深度節目。依原稿篇幅，本集口播目標約 {target_min_chars}～{target_max_chars} 個中文字元；頁數依論點自然安排，不預設固定頁數。不得提及、引用或模仿任何外部創作者、頻道或品牌名稱。
 
 {opening}
+
+【雙主播角色梗素材】
+{catchphrase_guidance}
+每集請自然選用 1～2 句最符合當下對話的貓狗冷笑梗或互相吐槽，優先安排在質疑、轉折或接話處；不可硬塞、不可連續堆疊，也不可犧牲研究資訊。至少讓觀眾感受到以太喵與比特汪有鮮明個性。
 
 【專業研究與寫稿規則】
 1. 原稿保真優先：保留原稿真正想回答的問題、最重要的結論、作者獨特的觀察角度、推理順序與最後留下的判斷。不可把有鮮明論點的研究稿磨平成四平八穩、沒有立場重心的百科摘要。
