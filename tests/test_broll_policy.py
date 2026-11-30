@@ -4,6 +4,8 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
+from media.visual_qa import analyze_frame_samples, profile_for_output
+
 from media.broll_policy import (
     build_broll_report,
     fetch_broll_reel,
@@ -348,6 +350,62 @@ class BrollPolicyTests(unittest.TestCase):
         self.assertIn("Bitcoin mining", attribution)
         self.assertIn("https://pixabay.com/videos/example/", attribution)
         self.assertIn("Creator", attribution)
+
+
+class RenderedVisualQATests(unittest.TestCase):
+    @staticmethod
+    def _solid_frame(red, green, blue, width=2, height=2):
+        return bytes([red, green, blue] * width * height)
+
+    def test_frame_analyzer_detects_black_and_stalled_frames(self):
+        black = self._solid_frame(0, 0, 0)
+        bright = self._solid_frame(180, 180, 180)
+        result = analyze_frame_samples(
+            black + bright + bright + bright + bright,
+            width=2, height=2,
+        )
+        self.assertEqual(result["black_frame_count"], 1)
+        self.assertEqual(result["near_duplicate_pair_count"], 3)
+        self.assertIn("dark_frames_detected", [item["code"] for item in result["warnings"]])
+        self.assertIn("visual_stall_suspected", [item["code"] for item in result["warnings"]])
+
+    def test_frame_analyzer_accepts_varied_non_black_scenes(self):
+        frames = b"".join(
+            self._solid_frame(value, value // 2, 255 - value)
+            for value in (30, 80, 130, 180, 220)
+        )
+        result = analyze_frame_samples(frames, width=2, height=2)
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["sample_count"], 5)
+        self.assertEqual(result["warning_count"], 0)
+
+    def test_visual_qa_profiles_keep_short_and_main_sampling_distinct(self):
+        self.assertLess(
+            profile_for_output("daily_shorts", "short")["sample_interval_seconds"],
+            profile_for_output("daily_main", "main")["sample_interval_seconds"],
+        )
+
+    def test_output_validation_attaches_non_blocking_frame_diagnostics(self):
+        from media.visual_qa import analyze_rendered_video
+
+        with tempfile.TemporaryDirectory() as directory:
+            manifest_path = os.path.join(directory, "manifest.json")
+            media_path = os.path.join(directory, "render.mp4")
+            with open(media_path, "wb") as handle:
+                handle.write(b"video")
+            write_broll_report(manifest_path, FakeBrollEngine(), "daily_shorts")
+            with patch("media.ffmpeg_utils.verify_media_output", return_value=12.0), patch(
+                "media.visual_qa.analyze_rendered_video",
+                return_value={"status": "warning", "sample_count": 8, "warning_count": 1,
+                              "warnings": [{"code": "visual_stall_suspected"}]},
+            ) as analyze:
+                report = attach_output_validation(
+                    manifest_path, {"short": {"path": media_path, "expected_duration": 12}}
+                )
+            analyze.assert_called_once()
+            qa = report["output_validation"]["short"]["rendered_visual_qa"]
+            self.assertEqual(qa["status"], "warning")
+            self.assertEqual(report["output_validation"]["short"]["status"], "passed")
 
 
 if __name__ == "__main__":
