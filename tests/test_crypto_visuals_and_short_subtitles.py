@@ -42,8 +42,8 @@ class ShortSubtitleTests(unittest.TestCase):
                     media_engine=__import__("media_engine"),
                     presentation=__import__("presentation"),
                     font_size=64,
-                    max_width=900,
-                    margin_v=250,
+                    max_width=640,
+                    margin_v=18,
                 )
             with open(output, "r", encoding="utf-8") as handle:
                 ass = handle.read()
