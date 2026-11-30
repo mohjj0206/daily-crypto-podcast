@@ -29,7 +29,7 @@ _SCENE_ALIASES = {
     "blockchain": {"blockchain", "ledger", "network", "node", "nodes", "decentralized", "distributed"},
     "wallet": {"wallet", "address", "custody", "key", "keys", "vault"},
     "payment": {"payment", "payments", "fintech", "transfer", "transaction", "transactions", "checkout"},
-    "portfolio": {"portfolio", "allocation", "investment", "investments", "financial", "planning", "advisor", "wealth"},
+    "portfolio": {"portfolio", "allocation", "investment", "investments", "planning", "wealth"},
     "sentiment": {"sentiment", "emotion", "fear", "greed", "panic", "confidence", "psychology"},
     "volatility": {"volatility", "volatile", "crash", "selloff", "rally", "surge", "decline", "downtrend", "uptrend"},
     "money": {"money", "cash", "currency", "banknotes", "dollar", "dollars", "coins"},
@@ -39,7 +39,7 @@ _SCENE_ALIASES = {
 }
 
 _STOP = {
-    "the", "and", "for", "with", "from", "into", "over", "under", "about",
+    "the", "and", "for", "with", "from", "into", "over", "under", "about", "of", "in", "at", "by", "to", "on",
     "this", "that", "these", "those", "history", "index", "extreme", "shadow",
     "strategic", "disciplined", "long", "short", "position", "psychology",
     "matrix", "rule", "rules", "checklist", "hike", "rise", "rising",
@@ -115,8 +115,15 @@ def build_search_queries(keywords, max_queries=8):
             deferred.append(compact or raw)
 
         matched = []
+        raw_lower = raw.lower()
+        raw_tokens = _tokens(raw)
         for terms, phrases in _SEARCH_RULES:
-            if any(term in raw.lower() for term in terms):
+            rule_matches = any(
+                (term in raw_lower) if re.search(r"[\u3400-\u9fff\uf900-\ufaff]", term)
+                else bool(_tokens(term) & raw_tokens)
+                for term in terms
+            )
+            if rule_matches:
                 matched.extend(phrases)
         for phrase in matched:
             add(phrase)
