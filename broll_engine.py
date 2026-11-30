@@ -373,13 +373,15 @@ def _download(url, dest_path):
         if not data:
             return False
         with open(dest_path, "wb") as handle:
-            handle.def _clean_keywords(keywords):
+            handle.write(data)
+        return True
+    except Exception:
+        return False
+
+
+def _clean_keywords(keywords):
     """Build short, scene-oriented Pixabay queries from narration/storyboard keywords."""
     return build_search_queries(keywords, max_queries=6)
-(text):
-            continue
-        cleaned.append(text)
-    return cleaned
 
 
 def _score_hit_relevance(hit, query):
