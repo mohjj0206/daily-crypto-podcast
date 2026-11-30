@@ -12,7 +12,7 @@ import media_engine
 import broll_engine
 import youtube_uploader
 import daily_learner
-from media.broll_policy import format_broll_attribution, write_broll_report
+from media.broll_policy import attach_output_validation, format_broll_attribution, write_broll_report
 from media.ffmpeg_utils import verify_media_output
 
 
@@ -144,6 +144,22 @@ def main():
         "main": _validate_video_output(main_render.get("output_path"), "每日主片"),
         "short": _validate_video_output(short_video_path, "每日 Shorts"),
     }
+    # 將兩支實際成片的 ffprobe 結果回寫各自視覺報告及整集素材報告。
+    attach_output_validation(
+        "main_broll_manifest.json",
+        {"main": {"path": main_render.get("output_path"), "tolerance": 1.25}},
+    )
+    attach_output_validation(
+        "short_broll_manifest.json",
+        {"short": {"path": short_video_path, "tolerance": 0.35}},
+    )
+    attach_output_validation(
+        "daily_broll_manifest.json",
+        {
+            "main": {"path": main_render.get("output_path"), "tolerance": 1.25},
+            "short": {"path": short_video_path, "tolerance": 0.35},
+        },
+    )
     audit = daily_learner.audit_episode(sdata.get("full_script", ""), "subs.ass", is_test, sdata)
     # 內容品質警告與渲染完整性分開記錄；編輯警告不會阻擋已完整的影片產製。
     audit["render_status"] = "passed"
