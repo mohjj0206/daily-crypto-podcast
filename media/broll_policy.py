@@ -99,7 +99,7 @@ def normalize_visual_timeline(timeline):
         normalized.append({
             "segment": item.get("segment", item.get("slide", index)),
             "start_seconds": round(start, 3),
-            "end_seconds": round(max(start, end), 3),
+            # 保留原始結束時間；若在正規化時強制 max(start, end)，品質分析器\n            # 永遠看不到 end < start 的資料錯誤。\n            "end_seconds": round(end, 3),
             "duration_seconds": round(duration, 3),
             "orientation": item.get("orientation") or "unknown",
             "source": source,
