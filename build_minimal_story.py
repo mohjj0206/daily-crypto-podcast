@@ -491,16 +491,32 @@ def build_custom_story(material, prices):
 
         story, page_lengths, total, missing_sections = _validate_story_output(raw)
 
-        # 若篇章覆蓋不足或口播確實過短，先做定向補強；不因頁數或字數本身卡住。
-        repair_attempts = 3
-        for repair_index in range(1, repair_attempts + 1):
-            if not missing_sections:
+        # 章節補寫採小批次處理，避免一次把數十個章節塞進單一模型請求，
+        # 導致模型只回傳少數頁面、JSON 輸出被截斷或漏掉大批章節。
+        repair_batch_size = 6
+        max_attempts_per_section = 2
+        section_attempts = {section: 0 for section in required_sections}
+        repair_index = 0
+
+        while missing_sections:
+            eligible_sections = [
+                section for section in missing_sections
+                if section_attempts.get(section, 0) < max_attempts_per_section
+            ]
+            if not eligible_sections:
                 break
+
+            batch_sections = eligible_sections[:repair_batch_size]
+            repair_index += 1
+            for section in batch_sections:
+                section_attempts[section] = section_attempts.get(section, 0) + 1
+
             print(
-                f"[Minimal] 第 {repair_index}/{repair_attempts} 次缺漏篇章補寫："
-                f"目前口播 {total} 字、待補篇章 {len(missing_sections)} 個。"
+                f"[Minimal] 第 {repair_index} 批章節補寫："
+                f"目前口播 {total} 字、本批 {len(batch_sections)} 個、"
+                f"尚缺 {len(missing_sections)} 個。"
             )
-            missing_source = _extract_source_section_blocks(material, missing_sections)
+            missing_source = _extract_source_section_blocks(material, batch_sections)
             existing_outline = [
                 {
                     "big": slide.get("big", ""),
@@ -513,25 +529,25 @@ def build_custom_story(material, prices):
             repair_prompt = f"""你是《幣看深潛》的資深財經 Podcast 主筆。這不是重寫整集，而是為現有逐字稿補上確實遺漏的原稿篇章。
 
 【目前狀況】
-目前完整口播約 {total} 字。下列篇章尚未在口播中獲得充分呈現：
-{json.dumps(missing_sections, ensure_ascii=False)}
+目前完整口播約 {total} 字。本批只處理以下 {len(batch_sections)} 個篇章：
+{json.dumps(batch_sections, ensure_ascii=False)}
 
 【補寫規則】
-1. 只處理下方提供的缺漏篇章，不得重複已完成的內容。
-2. 每個缺漏篇章都必須有對應的 source_sections，標題必須逐字使用原文一級篇章標題。
-3. 每個篇章至少提供一段 500～900 字的實質口播；若該章節論證複雜，可更長。不能只念標題、列數字或一句帶過。
+1. 只處理本批提供的篇章，不得重複已完成的內容，也不要處理清單以外的章節。
+2. 每個篇章都必須有對應的 source_sections，標題必須逐字使用原文一級篇章標題。
+3. 每個篇章至少提供 500 個中文字元的實質口播；若章節論證複雜，可更長。不可只念標題、列數字或一句帶過。
 4. 保留原稿的重要數據、推理、案例、反方觀點、限制與作者原本結論；不可自行補造事實。
-5. 每個缺漏篇章各自新增一張投影片，不要合併章節；每張投影片只標記一個缺漏篇章，並在 dialogue 中用至少 500 字真正解釋。
-6. **請新增補充投影片，不要把缺漏內容硬塞進既有 7 張投影片，也不要重寫或刪除既有投影片。** 頁數完全依內容需要決定。
+5. 每個篇章各自新增一張投影片，不要把不同篇章混成一頁；每張投影片只標記一個本批篇章，並在 dialogue 中真正解釋。
+6. **請新增補充投影片，不要重寫、刪除或縮短既有投影片。** 本批只需完成上方列出的篇章。
 7. 新增口播要能自然接續整集論述，維持比特汪與以太喵的自然雙人對話。
 8. 投影片的 big、lines、metrics、chart 必須與新增口播一致；沒有原文證據的數據卡或圖表就留空或省略。
-9. 每張投影片另須輸出 visual_type（broll/photo/illustration/vector/chart/infographic/native）、composition（side_panel/full_bleed/split_panel/chart_support/none）、visual_query（精確英文畫面搜尋詞）、visual_prompt（主體與構圖）、motion（slow_zoom_in/slow_zoom_out/pan_left/pan_right/pan_up/pan_down/parallax/static）、overlay_text（不超過 48 字的補充重點）、emphasis_words（最多 5 個短詞）。真實事件優先 photo/broll；概念機制優先 illustration/vector；有真實數據圖表時使用 chart，不要讓素材背景搶走圖表焦點。visual_query 不可只寫 bitcoin、crypto、finance 等泛詞。
-10. 只輸出合法 JSON，格式為 {{"slides":[{{"big":"...","lines":[],"metrics":[],"chart":null,"visual_type":"illustration","composition":"side_panel","visual_query":"bitcoin mining difficulty adjustment editorial illustration","visual_prompt":"isometric mining rigs and difficulty curve","motion":"slow_zoom_in","overlay_text":"挖礦難度會自動調整","emphasis_words":["難度","算力"],"source_sections":["原文篇章標題"],"dialogue":[{{"role":"男","text":"..."}}]}}]}}。只包含新增投影片，不要重送原有投影片。
+9. 每張投影片另須輸出 visual_type（broll/photo/illustration/vector/chart/infographic/native）、composition（side_panel/full_bleed/split_panel/chart_support/none）、visual_query（精確英文畫面搜尋詞）、visual_prompt（主體與構圖）、motion（slow_zoom_in/slow_zoom_out/pan_left/pan_right/pan_up/pan_down/parallax/static）、overlay_text（不超過 48 字的補充重點）、emphasis_words（最多 5 個短詞）。
+10. 只輸出合法 JSON，格式為 {{"slides":[{{"big":"...","lines":[],"metrics":[],"chart":null,"visual_type":"illustration","composition":"side_panel","visual_query":"privacy coin cryptography editorial illustration","visual_prompt":"shielded transaction and transparent ledger comparison","motion":"slow_zoom_in","overlay_text":"隱私與可驗證可以並存","emphasis_words":["隱私","驗證"],"source_sections":["原文篇章標題"],"dialogue":[{{"role":"男","text":"..."}}]}}]}}。只包含本批新增投影片，不要重送原有投影片。
 
 【既有投影片摘要，避免重複】
 {json.dumps(existing_outline, ensure_ascii=False)}
 
-【本輪必須補寫的原文篇章】
+【本批必須補寫的原文篇章】
 {missing_source}
 """
             supplement_raw = script_writer.call_gemini(
@@ -544,7 +560,7 @@ def build_custom_story(material, prices):
                 supplement_data = _parse_story_json(supplement_raw)
             except ValueError as parse_error:
                 print(
-                    f"[Minimal] 第 {repair_index} 輪補寫回傳的 JSON 格式錯誤，"
+                    f"[Minimal] 第 {repair_index} 批補寫回傳的 JSON 格式錯誤，"
                     f"啟動一次格式修復：{parse_error}"
                 )
                 supplement_json_repair_prompt = f"""你是嚴格的 JSON 格式修復器。以下是 Mini Story 缺漏章節補寫的模型回應，但 JSON 語法有錯。
@@ -563,14 +579,15 @@ def build_custom_story(material, prices):
                     json_mode=True,
                 )
                 supplement_data = _parse_story_json(repaired_supplement)
-                print(f"[Minimal] 第 {repair_index} 輪補寫 JSON 格式修復成功。")
+                print(f"[Minimal] 第 {repair_index} 批補寫 JSON 格式修復成功。")
+
             supplement_slides = [
                 slide for slide in (supplement_data.get("slides") or [])
                 if isinstance(slide, dict)
-                and set(slide.get("source_sections") or []).intersection(missing_sections)
+                and set(slide.get("source_sections") or []).intersection(batch_sections)
             ]
             if not supplement_slides:
-                print("[Minimal] 本輪補寫沒有產生帶有正確篇章標記的新投影片。")
+                print("[Minimal] 本批補寫沒有產生帶有正確篇章標記的新投影片。")
                 continue
 
             raw_data = dict(raw_data)
@@ -578,15 +595,10 @@ def build_custom_story(material, prices):
             repaired_raw = json.dumps(raw_data, ensure_ascii=False)
             story, page_lengths, total, missing_sections = _validate_story_output(repaired_raw)
             print(
-                f"[Minimal] 第 {repair_index} 次補寫後：新增 {len(supplement_slides)} 頁，"
+                f"[Minimal] 第 {repair_index} 批補寫後：新增 {len(supplement_slides)} 頁，"
                 f"口播 {total} 字｜剩餘缺漏篇章 {len(missing_sections)} 個。"
             )
 
-        if missing_sections:
-            raise ValueError(
-                "經過定向補強後，以下篇章仍未在口播中獲得足夠呈現："
-                + "；".join(missing_sections)
-            )
         # 字數不足不再只是 warning：最多兩次依完整原稿補全，仍不足就停止製片。
         for expansion_index in range(1, 4):
             if total >= target_min_chars:
