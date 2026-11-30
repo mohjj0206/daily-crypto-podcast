@@ -37,7 +37,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     create_outro_audio = dependencies["create_outro_audio"]
     create_outro_frame = dependencies["create_outro_frame"]
     create_outro_video = dependencies["create_outro_video"]
-    create_speaker_avatars = dependencies["create_speaker_avatars"]
+    mux_speaker_avatars = dependencies["mux_speaker_avatars"]
     extract_dialogues_and_slide_anchors = dependencies["extract_dialogues_and_slide_anchors"]
     fmt_ass_t = dependencies["fmt_ass_t"]
     get_system_font_path = dependencies["get_system_font_path"]
@@ -559,130 +559,12 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
 
     subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", "list.txt", "-c", "copy", "base.mp4"], check=True)
 
-    # 6. VTuber 雙人動態與音軌多工合成
-    talk_videos = {
-        "cat": "cat_vtober.mp4" if os.path.exists("cat_vtober.mp4") else None,
-        "dog": "dor_vtober.mp4" if os.path.exists("dor_vtober.mp4") else None,
-    }
-    speaker_avatar_paths = create_speaker_avatars(talk_videos)
-    cat_speaking = "+".join(
-        f"between(t,{start:.6f},{end:.6f})"
-        for start, end in speaker_intervals["F"]
-    ) or "0"
-    dog_speaking = "+".join(
-        f"between(t,{start:.6f},{end:.6f})"
-        for start, end in speaker_intervals["M"]
-    ) or "0"
-    speech_window = f"between(t,{intro_dur:.6f},{speech_end_t:.6f})"
+    # 6. 雙主持人合成統一交由 media/avatar_compositor.py。
     mix_voice_with_bed("podcast.mp3", "podcast_bed.mp3", slide_start_times.values())
-    mux_command = ["ffmpeg", "-y", "-i", "base.mp4", "-i", "podcast_bed.mp3"]
-    input_indexes = {}
-
-    def add_avatar_input(name, path, is_video=False):
-        input_index = len(input_indexes) + 2
-        if is_video:
-            mux_command.extend(["-stream_loop", "-1", "-i", path])
-        else:
-            mux_command.extend(["-loop", "1", "-framerate", str(VIDEO_FPS), "-i", path])
-        input_indexes[name] = input_index
-        return input_index
-
-    add_avatar_input("cat_idle", speaker_avatar_paths["cat_idle"])
-    add_avatar_input(
-        "cat_talk",
-        talk_videos["cat"] or speaker_avatar_paths["cat_speaking"],
-        is_video=bool(talk_videos["cat"]),
+    mux_speaker_avatars(
+        "base.mp4", "podcast_bed.mp3", "output.mp4",
+        speaker_intervals, intro_dur, speech_end_t,
     )
-    add_avatar_input("dog_idle", speaker_avatar_paths["dog_idle"])
-    add_avatar_input(
-        "dog_talk",
-        talk_videos["dog"] or speaker_avatar_paths["dog_speaking"],
-        is_video=bool(talk_videos["dog"]),
-    )
-    if any(talk_videos.values()):
-        add_avatar_input("circle_mask", speaker_avatar_paths["circle_mask"])
-    for speaker in ("cat", "dog"):
-        if talk_videos[speaker]:
-            add_avatar_input(f"{speaker}_ring", speaker_avatar_paths[f"{speaker}_ring"])
-
-    avatar_filters = ["[0:v]ass=subs.ass[v_sub]"]
-    active_speakers = [speaker for speaker in ("cat", "dog") if talk_videos[speaker]]
-    if len(active_speakers) == 2:
-        avatar_filters.append(
-            f"[{input_indexes['circle_mask']}:v]format=gray,split=2"
-            "[cat_mask][dog_mask]"
-        )
-    elif active_speakers:
-        speaker = active_speakers[0]
-        avatar_filters.append(
-            f"[{input_indexes['circle_mask']}:v]format=gray[{speaker}_mask]"
-        )
-    for speaker in active_speakers:
-        input_index = input_indexes[f"{speaker}_talk"]
-        avatar_filters.extend(
-            [
-                f"[{input_index}:v]fps={VIDEO_FPS},"
-                "scale=252:252:force_original_aspect_ratio=increase,"
-                f"crop=252:252,setsar=1,format=rgba[{speaker}_square]",
-                f"[{speaker}_square][{speaker}_mask]alphamerge[{speaker}_talk_circle]",
-            ]
-        )
-
-    cat_talk_input = (
-        "[cat_talk_circle]" if talk_videos["cat"]
-        else f"[{input_indexes['cat_talk']}:v]"
-    )
-    dog_talk_input = (
-        "[dog_talk_circle]" if talk_videos["dog"]
-        else f"[{input_indexes['dog_talk']}:v]"
-    )
-    avatar_filters.extend(
-        [
-            f"[v_sub][{input_indexes['cat_idle']}:v]overlay=x=42:y=817.5:"
-            f"enable='{speech_window}*not({cat_speaking})'[v_cat_idle]",
-            f"[v_cat_idle]{cat_talk_input}"
-            f"overlay=x=42:y='804+6*sin(t*14)':eval=frame:"
-            f"enable='{cat_speaking}'[v_cat_talk]",
-        ]
-    )
-    cat_stage = "v_cat_talk"
-    if talk_videos["cat"]:
-        avatar_filters.append(
-            f"[{cat_stage}][{input_indexes['cat_ring']}:v]"
-            f"overlay=x=42:y='804+6*sin(t*14)':eval=frame:"
-            f"enable='{cat_speaking}'[v_cat_speaking]"
-        )
-        cat_stage = "v_cat_speaking"
-    avatar_filters.append(
-        f"[{cat_stage}][{input_indexes['dog_idle']}:v]overlay=x=1653:y=817.5:"
-        f"enable='{speech_window}*not({dog_speaking})'[v_dog_idle]"
-    )
-    avatar_filters.append(
-        f"[v_dog_idle]{dog_talk_input}"
-        f"overlay=x=1653:y='804+6*sin(t*16)':eval=frame:"
-        f"enable='{dog_speaking}'[v_dog_talk]"
-    )
-    dog_stage = "v_dog_talk"
-    if talk_videos["dog"]:
-        avatar_filters.append(
-            f"[{dog_stage}][{input_indexes['dog_ring']}:v]"
-            f"overlay=x=1653:y='804+6*sin(t*16)':eval=frame:"
-            f"enable='{dog_speaking}'[v_dog_speaking]"
-        )
-        dog_stage = "v_dog_speaking"
-    avatar_filters.append(f"[{dog_stage}]null[v_out]")
-    avatar_filter = ";".join(avatar_filters)
-    mux_command.extend(
-        [
-            "-filter_complex", avatar_filter,
-            "-map", "[v_out]", "-map", "1:a:0",
-            "-c:v", "libx264", "-preset", "medium", "-crf", VIDEO_CRF,
-            "-threads", "4", "-r", str(VIDEO_FPS), "-pix_fmt", "yuv420p",
-            "-c:a", "aac", "-b:a", "128k",
-            "-shortest", "output.mp4",
-        ]
-    )
-    subprocess.run(mux_command, check=True)
 
     # 7. 驗收最終 MP4，避免合成音軌或片段提早結束卻仍回報成功。
     actual_video_duration = intro_video_duration + speech_elapsed + outro_pause + outro_duration

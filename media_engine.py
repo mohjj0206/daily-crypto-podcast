@@ -158,6 +158,20 @@ def create_outro_video(outro_duration):
 
 
 from media.avatars import create_speaker_avatars
+from media.avatar_compositor import mux_speaker_avatars as _mux_speaker_avatars_impl
+
+
+def _mux_main_speaker_avatars(video_path, audio_path, output_path, speaker_intervals, speech_start, speech_end):
+    return _mux_speaker_avatars_impl(
+        video_path, audio_path, output_path, speaker_intervals, speech_start, speech_end,
+        create_speaker_avatars=create_speaker_avatars,
+        video_fps=VIDEO_FPS,
+        video_crf=VIDEO_CRF,
+        subtitle_path="subs.ass",
+        audio_bitrate="128k",
+        threads=4,
+    )
+
 
 
 from media.thumbnails import (
@@ -204,7 +218,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config):
             "create_outro_audio": create_outro_audio,
             "create_outro_frame": create_outro_frame,
             "create_outro_video": create_outro_video,
-            "create_speaker_avatars": create_speaker_avatars,
+            "mux_speaker_avatars": _mux_main_speaker_avatars,
             "extract_dialogues_and_slide_anchors": extract_dialogues_and_slide_anchors,
             "fmt_ass_t": fmt_ass_t,
             "get_system_font_path": get_system_font_path,

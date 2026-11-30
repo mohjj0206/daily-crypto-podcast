@@ -38,6 +38,7 @@ from scripts.story_schema import (
 from media.story_slides import _broll_background_html, _slide_html
 from media.crypto_visuals import build_coin_badges_html, coin_icon_credit
 from media.story_capture import render_slide_video
+from media.avatar_compositor import (mux_speaker_avatars as _mux_speaker_avatars, mux_vertical_speaker_avatars as _mux_vertical_speaker_avatars)
 
 from scripts.story_research import (
     _custom_target_range,
@@ -721,93 +722,23 @@ def _ensure_nonempty_file(path, label):
 
 # ── 主片合成 ─────────────────────────────────────────────
 def _mux_story_avatars(video_path, audio_path, output_path, subtitle_path, speaker_intervals, speech_end):
-    """沿用 Render and Upload Podcast 的 VTuber 合成方式，依實際說話時間切換兩位主持人。"""
-    talk_videos = {
-        "cat": "cat_vtober.mp4" if os.path.exists("cat_vtober.mp4") else None,
-        "dog": "dor_vtober.mp4" if os.path.exists("dor_vtober.mp4") else None,
-    }
-    assets = media_engine.create_speaker_avatars(talk_videos)
-    cat_speaking = "+".join(
-        f"between(t,{start:.6f},{end:.6f})" for start, end in speaker_intervals["F"]
-    ) or "0"
-    dog_speaking = "+".join(
-        f"between(t,{start:.6f},{end:.6f})" for start, end in speaker_intervals["M"]
-    ) or "0"
-    speech_window = f"between(t,0,{speech_end:.6f})"
-    command = ["ffmpeg", "-y", "-i", video_path, "-i", audio_path]
-    indexes = {}
-
-    def add_input(name, path, is_video=False):
-        indexes[name] = len(indexes) + 2
-        if is_video:
-            command.extend(["-stream_loop", "-1", "-i", path])
-        else:
-            command.extend(["-loop", "1", "-framerate", str(FPS), "-i", path])
-
-    add_input("cat_idle", assets["cat_idle"])
-    add_input("cat_talk", talk_videos["cat"] or assets["cat_speaking"], bool(talk_videos["cat"]))
-    add_input("dog_idle", assets["dog_idle"])
-    add_input("dog_talk", talk_videos["dog"] or assets["dog_speaking"], bool(talk_videos["dog"]))
-    if any(talk_videos.values()):
-        add_input("circle_mask", assets["circle_mask"])
-    for speaker in ("cat", "dog"):
-        if talk_videos[speaker]:
-            add_input(f"{speaker}_ring", assets[f"{speaker}_ring"])
-
-    filters = [f"[0:v]ass='{_escape_filter_path(subtitle_path)}'[v_sub]"]
-    active = [speaker for speaker in ("cat", "dog") if talk_videos[speaker]]
-    if len(active) == 2:
-        filters.append(f"[{indexes['circle_mask']}:v]format=gray,split=2[cat_mask][dog_mask]")
-    elif active:
-        filters.append(f"[{indexes['circle_mask']}:v]format=gray[{active[0]}_mask]")
-    for speaker in active:
-        filters.append(
-            f"[{indexes[f'{speaker}_talk']}:v]fps={FPS},"
-            "scale=252:252:force_original_aspect_ratio=increase,crop=252:252,setsar=1,format=rgba"
-            f"[{speaker}_square];[{speaker}_square][{speaker}_mask]alphamerge[{speaker}_talk_circle]"
+    """Minimal Story 使用共用主片主持人合成器，僅提供自己的字幕與時間軸。"""
+    try:
+        return _mux_speaker_avatars(
+            video_path, audio_path, output_path,
+            speaker_intervals, 0.0, speech_end,
+            create_speaker_avatars=media_engine.create_speaker_avatars,
+            video_fps=FPS,
+            video_crf=media_engine.VIDEO_CRF,
+            subtitle_path=subtitle_path,
+            audio_bitrate="192k",
+            movflags="+faststart",
+            capture_output=True,
         )
-    cat_talk = "[cat_talk_circle]" if talk_videos["cat"] else f"[{indexes['cat_talk']}:v]"
-    dog_talk = "[dog_talk_circle]" if talk_videos["dog"] else f"[{indexes['dog_talk']}:v]"
-    filters.extend([
-        f"[v_sub][{indexes['cat_idle']}:v]overlay=x=42:y=817.5:enable='{speech_window}*not({cat_speaking})'[v_cat_idle]",
-        f"[v_cat_idle]{cat_talk}overlay=x=42:y='804+6*sin(t*14)':eval=frame:enable='{cat_speaking}'[v_cat_talk]",
-    ])
-    stage = "v_cat_talk"
-    if talk_videos["cat"]:
-        filters.append(
-            f"[{stage}][{indexes['cat_ring']}:v]overlay=x=42:y='804+6*sin(t*14)':eval=frame:enable='{cat_speaking}'[v_cat_speaking]"
-        )
-        stage = "v_cat_speaking"
-    filters.extend([
-        f"[{stage}][{indexes['dog_idle']}:v]overlay=x=1653:y=817.5:enable='{speech_window}*not({dog_speaking})'[v_dog_idle]",
-        f"[v_dog_idle]{dog_talk}overlay=x=1653:y='804+6*sin(t*16)':eval=frame:enable='{dog_speaking}'[v_dog_talk]",
-    ])
-    stage = "v_dog_talk"
-    if talk_videos["dog"]:
-        filters.append(
-            f"[{stage}][{indexes['dog_ring']}:v]overlay=x=1653:y='804+6*sin(t*16)':eval=frame:enable='{dog_speaking}'[v_dog_speaking]"
-        )
-        stage = "v_dog_speaking"
-    filters.append(f"[{stage}]null[v_out]")
-    command.extend([
-        "-filter_complex", ";".join(filters),
-        "-map", "[v_out]", "-map", "1:a:0",
-        "-c:v", "libx264", "-preset", "medium", "-crf", media_engine.VIDEO_CRF,
-        "-r", str(FPS), "-pix_fmt", "yuv420p",
-        "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", output_path,
-    ])
-    result = subprocess.run(command, capture_output=True, text=True)
-    if result.returncode != 0:
+    except subprocess.CalledProcessError as error:
         print("[Minimal] VTuber 雙人動畫合成失敗：")
-        print(result.stderr[-3000:])
-        raise subprocess.CalledProcessError(
-            result.returncode, result.args, output=result.stdout, stderr=result.stderr
-        )
-    print(
-        "[Minimal] VTuber 動畫已合成："
-        f"以太喵={'影片動畫' if talk_videos['cat'] else '靜態說話圖'}，"
-        f"比特汪={'影片動畫' if talk_videos['dog'] else '靜態說話圖'}"
-    )
+        print((error.stderr or "")[-3000:])
+        raise
 
 
 def render_main_story(story):
@@ -1163,58 +1094,20 @@ apply(a);if(a<nodes.length-1)requestAnimationFrame(tick);}}apply(-1);window.star
 
 
 def _mux_short_story_avatars(video_path, output_path, speaker_intervals, speech_end):
-    """在直式 Shorts 成片上疊加雙主持人頭像，並依實際口播時間高亮說話者。"""
-    talk_videos = {
-        "cat": "cat_vtober.mp4" if os.path.exists("cat_vtober.mp4") else None,
-        "dog": "dor_vtober.mp4" if os.path.exists("dor_vtober.mp4") else None,
-    }
-    assets = media_engine.create_speaker_avatars(talk_videos)
-    width, height = media_engine.SHORT_VIDEO_WIDTH, media_engine.SHORT_VIDEO_HEIGHT
-    avatar_size = 220
-    y = height - avatar_size - 34
-    cat_x = 24
-    dog_x = width - avatar_size - 24
-
-    def enable_expression(intervals):
-        return "+".join(
-            f"between(t,{float(start):.6f},{float(end):.6f})"
-            for start, end in intervals
-        ) or "0"
-
-    cat_speaking = enable_expression(speaker_intervals.get("F") or [])
-    dog_speaking = enable_expression(speaker_intervals.get("M") or [])
-    command = ["ffmpeg", "-y", "-i", video_path]
-    for key in ("cat_idle", "cat_speaking", "dog_idle", "dog_speaking"):
-        command.extend([
-            "-loop", "1", "-framerate", str(media_engine.VIDEO_FPS),
-            "-i", assets[key],
-        ])
-    filters = [
-        f"[1:v]scale={avatar_size}:{avatar_size},format=rgba[cat_idle]",
-        f"[2:v]scale={avatar_size}:{avatar_size},format=rgba[cat_talk]",
-        f"[3:v]scale={avatar_size}:{avatar_size},format=rgba[dog_idle]",
-        f"[4:v]scale={avatar_size}:{avatar_size},format=rgba[dog_talk]",
-        f"[0:v][cat_idle]overlay=x={cat_x}:y={y}:enable='between(t,0,{float(speech_end):.6f})'[v1]",
-        f"[v1][cat_talk]overlay=x={cat_x}:y={y}:enable='{cat_speaking}'[v2]",
-        f"[v2][dog_idle]overlay=x={dog_x}:y={y}:enable='between(t,0,{float(speech_end):.6f})'[v3]",
-        f"[v3][dog_talk]overlay=x={dog_x}:y={y}:enable='{dog_speaking}'[vout]",
-    ]
-    command.extend([
-        "-filter_complex", ";".join(filters),
-        "-map", "[vout]", "-map", "0:a:0",
-        "-t", f"{float(speech_end):.4f}",
-        "-c:v", "libx264", "-preset", "medium", "-crf", media_engine.VIDEO_CRF,
-        "-r", str(media_engine.VIDEO_FPS), "-pix_fmt", "yuv420p",
-        "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", output_path,
-    ])
-    result = subprocess.run(command, capture_output=True, text=True)
-    if result.returncode != 0:
-        print("[Minimal Shorts] 雙主持人頭像合成失敗：")
-        print((result.stderr or "")[-3000:])
-        raise subprocess.CalledProcessError(
-            result.returncode, result.args, output=result.stdout, stderr=result.stderr
+    """Minimal Story Short 直式版型交由共用主持人合成器處理。"""
+    try:
+        return _mux_vertical_speaker_avatars(
+            video_path, output_path, speaker_intervals, speech_end,
+            create_speaker_avatars=media_engine.create_speaker_avatars,
+            video_fps=FPS,
+            video_crf=media_engine.VIDEO_CRF,
+            video_width=media_engine.SHORT_VIDEO_WIDTH,
+            video_height=media_engine.SHORT_VIDEO_HEIGHT,
         )
-    print("[Minimal Shorts] 已加入以太喵與比特汪，並依口播時間切換說話狀態。")
+    except subprocess.CalledProcessError as error:
+        print("[Minimal Shorts] 雙主持人頭像合成失敗：")
+        print((error.stderr or "")[-3000:])
+        raise
 
 
 def render_short_story(story, main_result):
