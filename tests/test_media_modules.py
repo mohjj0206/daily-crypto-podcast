@@ -182,6 +182,32 @@ class TutorialCardModuleTests(unittest.TestCase):
 
 
 class BrandingModuleTests(unittest.TestCase):
+    def test_special_topic_delegates_outro_rendering_to_shared_branding_core(self):
+        from pathlib import Path
+        import ast
+
+        source = Path("build_special_topic.py").read_text(encoding="utf-8")
+        tree = ast.parse(source)
+        functions = {
+            node.name: ast.get_source_segment(source, node)
+            for node in tree.body
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+        }
+        self.assertIn("_create_shared_outro_frame(", functions["create_outro_frame"])
+        self.assertIn("_create_shared_outro_video(", functions["make_outro_assets"])
+        self.assertNotIn("Image.new(", functions["create_outro_frame"])
+        self.assertNotIn('"outro.mp4"', functions["make_outro_assets"])
+
+    def test_shared_outro_frame_accepts_program_specific_copy_and_layout(self):
+        import inspect
+
+        signature = inspect.signature(create_outro_frame)
+        for parameter in (
+            "title", "subtitle", "avatar_path", "avatar_size",
+            "avatar_position", "panels", "output_path",
+        ):
+            self.assertIn(parameter, signature.parameters)
+
     def test_outro_helpers_are_exposed_without_eager_image_or_video_work(self):
         self.assertTrue(callable(create_outro_frame))
         self.assertTrue(callable(create_outro_video))
