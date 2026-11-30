@@ -49,7 +49,7 @@ from scripts.story_research import (
     _section_covered_by_content,
 )
 
-from media.timeline import (append_speaker_interval, rebase_speaker_intervals, distribute_reveal_timestamps as _distribute_reveal_impl)
+from media.timeline import (NarrationTimeline, rebase_speaker_intervals, distribute_reveal_timestamps as _distribute_reveal_impl)
 from media.story_subtitles import (
     build_ass as _build_story_ass_impl,
     clean_subtitle_text as _clean_story_subtitle_impl,
@@ -748,24 +748,22 @@ def render_main_story(story):
     # 1. 逐頁合成 TTS，算出每頁時長與字幕事件。
     page_data = []
     subtitle_events = []
-    speaker_intervals = {"F": [], "M": []}
-    cursor = 0.0
+    narration_timeline = NarrationTimeline()
+    speaker_intervals = narration_timeline.speaker_intervals
     all_audio = []
     global_index = 0
     for page in pages:
         groups = page["dialogue"]
         synth = synth_dialogues(groups, f"story_line{global_index}_")
         global_index += len(groups)
-        page_dur = 0.0
+        page_start = narration_timeline.cursor
         page_audio = []
         for idx, fn, display, dur in synth:
-            segment_start = cursor + page_dur
-            page_dur += dur
-            segment_end = cursor + page_dur
-            subtitle_events.append((segment_start, segment_end, display))
             role = groups[idx][0] if idx < len(groups) else "男"
-            append_speaker_interval(speaker_intervals, role, segment_start, segment_end)
+            segment_start, segment_end = narration_timeline.append(role, dur)
+            subtitle_events.append((segment_start, segment_end, display))
             page_audio.append(fn)
+        page_dur = narration_timeline.cursor - page_start
         page_audio_path = concat_audio(page_audio, f"story_page_{len(page_data)}.mp3")
         reveal_segments = [
             (groups[idx][1] if idx < len(groups) else display, dur)
@@ -780,13 +778,12 @@ def render_main_story(story):
                 "dur": page_dur,
                 "audio": page_audio_path,
                 "reveal": reveal,
-                "start": cursor,
+                "start": page_start,
             }
         )
         all_audio.append(page_audio_path)
-        cursor += page_dur
 
-    dialogue_end = cursor
+    dialogue_end = narration_timeline.cursor
 
     # 輸出口播／畫面時間軸，方便逐頁核對資料卡是否在正確口播進度浮現。
     visual_timeline = []
