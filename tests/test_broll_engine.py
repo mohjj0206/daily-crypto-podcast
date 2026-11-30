@@ -479,6 +479,27 @@ class StoryboardCameraMotionTests(unittest.TestCase):
         expected = _build_image_motion_filter(1920, 1080, "slow_zoom_in", 8)
         actual = _build_image_motion_filter(1920, 1080, "not-a-motion", 8)
         self.assertEqual(actual, expected)
+    def test_image_motion_cache_key_includes_orientation_motion_and_duration(self):
+        import broll_engine
+        from unittest.mock import patch
+
+        engine = broll_engine
+        with patch.object(engine.media_asset_library, "fetch_pixabay_image", return_value="assets/topic.png"), patch.object(
+            engine.media_asset_library, "_read_records", return_value=[]
+        ), patch.object(engine.os.path, "isfile", side_effect=[True, False, True, True, False, True]), patch.object(
+            engine.subprocess, "run"
+        ):
+            horizontal = engine.fetch_pixabay_image_reel(
+                "bitcoin mining", 8, "horizontal", motion="slow_zoom_in"
+            )
+            vertical = engine.fetch_pixabay_image_reel(
+                "bitcoin mining", 8, "vertical", motion="pan_left"
+            )
+        self.assertNotEqual(horizontal, vertical)
+        self.assertIn("horizontal_slow_zoom_in", horizontal)
+        self.assertIn("vertical_pan_left", vertical)
+
+
 
 
 if __name__ == "__main__":
