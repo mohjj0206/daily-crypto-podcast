@@ -24,6 +24,24 @@ class StoryboardSchemaTests(unittest.TestCase):
         self.assertEqual(scene["motion"], "pan_left")
         self.assertEqual(scene["emphasis_words"], ["成本", "算力"])
 
+    def test_composition_defaults_follow_visual_type_and_allow_editorial_override(self):
+        illustration = normalize_scene({"visual_type": "illustration"}, 1)
+        chart = normalize_scene({"visual_type": "chart"}, 2)
+        explicit = normalize_scene({
+            "visual_type": "photo",
+            "composition": "full_bleed",
+        }, 3)
+        self.assertEqual(illustration["composition"], "side_panel")
+        self.assertEqual(chart["composition"], "none")
+        self.assertEqual(explicit["composition"], "full_bleed")
+
+    def test_invalid_composition_uses_safe_visual_default(self):
+        scene = normalize_scene({
+            "visual_type": "vector",
+            "composition": "teleport",
+        }, 1)
+        self.assertEqual(scene["composition"], "side_panel")
+
     def test_invalid_model_values_fall_back_safely(self):
         scene = normalize_scene({
             "visual_type": "unknown",
