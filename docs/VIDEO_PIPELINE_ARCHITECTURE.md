@@ -58,3 +58,5 @@ A format-specific renderer should be limited to composing its editorial layout f
 - Each program entry point passes explicit configuration to shared services instead of carrying its own FFmpeg/Pillow implementation for shared behavior.
 - Unit tests cover shared service behavior and integration tests cover all workflow entry points.
 - A code-level test pass is not treated as proof of visual quality; generated MP4s must still be inspected.
+
+- Renderers must derive spoken-segment start/end times from `NarrationTimeline`; local cursor arithmetic is reserved for visual-only animation offsets.
