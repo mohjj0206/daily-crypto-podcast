@@ -32,7 +32,7 @@ from media.slide_renderer import render_animated_slide
 from media.slide_capture import capture_slide_video
 from media.topic_art import generate_topic_icon
 from media.tutorial_episode import render_tutorial_episode
-from media.ffmpeg_utils import escape_filter_path, ensure_nonempty_file
+from media.ffmpeg_utils import escape_filter_path, ensure_nonempty_file, mux_video_audio, verify_media_output
 from media.story_subtitles import fmt_ass as story_fmt_ass, clean_subtitle_text
 from media.timeline import (
     calculate_slide_durations,
@@ -422,6 +422,58 @@ class TTSModuleTests(unittest.TestCase):
         chunks = _split_tts_text("比特幣" * 3000, lambda value: value)
         self.assertGreater(len(chunks), 1)
         self.assertTrue(all(len(("<speak>" + chunk + "</speak>").encode("utf-8")) <= 4500 for chunk in chunks))
+
+
+class FinalizationModuleTests(unittest.TestCase):
+    def test_shared_mux_uses_standard_encoding_and_verifies_output(self):
+        with patch("media.ffmpeg_utils.subprocess.run") as run, patch(
+            "media.ffmpeg_utils.verify_media_output", return_value=12.0
+        ) as verify:
+            duration = mux_video_audio(
+                "visual.mp4", "voice.mp3", "final.mp4",
+                video_filter="ass=subs.ass",
+                fps=30, crf="21", preset="fast",
+                audio_bitrate="160k",
+                movflags="+faststart",
+                expected_duration=12.0,
+                tolerance=0.5,
+            )
+
+        command = run.call_args.args[0]
+        self.assertIn("-vf", command)
+        self.assertEqual(command[command.index("-vf") + 1], "ass=subs.ass")
+        self.assertIn("libx264", command)
+        self.assertIn("yuv420p", command)
+        self.assertIn("aac", command)
+        self.assertEqual(command[-1], "final.mp4")
+        self.assertTrue(run.call_args.kwargs["check"])
+        verify.assert_called_once_with(
+            "final.mp4", expected_duration=12.0,
+            tolerance=0.5, require_audio=True,
+        )
+        self.assertEqual(duration, 12.0)
+
+    def test_all_programs_use_shared_output_validation(self):
+        from pathlib import Path
+
+        daily = Path("build_and_upload.py").read_text(encoding="utf-8")
+        minimal = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        special = Path("build_special_topic.py").read_text(encoding="utf-8")
+        tutorial = Path("media/tutorial_episode.py").read_text(encoding="utf-8")
+        for source in (daily, minimal, special, tutorial):
+            self.assertIn("verify_media_output", source)
+
+    def test_program_video_concatenation_uses_shared_concat_service(self):
+        from pathlib import Path
+
+        daily = Path("media/main_renderer.py").read_text(encoding="utf-8")
+        minimal = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        special = Path("build_special_topic.py").read_text(encoding="utf-8")
+        tutorial = Path("media/tutorial_episode.py").read_text(encoding="utf-8")
+        self.assertIn("concat_media(", daily)
+        self.assertIn("_concat_media(", minimal)
+        self.assertIn("_concat_media(", special)
+        self.assertIn("concat_media(", tutorial)
 
 
 class TimelineModuleTests(unittest.TestCase):
