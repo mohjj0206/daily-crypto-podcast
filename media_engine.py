@@ -161,7 +161,7 @@ from media.avatars import create_speaker_avatars
 from media.avatar_compositor import mux_speaker_avatars as _mux_speaker_avatars_impl
 
 
-def _mux_main_speaker_avatars(video_path, audio_path, output_path, speaker_intervals, speech_start, speech_end):
+def _mux_main_speaker_avatars(video_path, audio_path, output_path, speaker_intervals, speech_start, speech_end, reaction_intervals=None):
     return _mux_speaker_avatars_impl(
         video_path, audio_path, output_path, speaker_intervals, speech_start, speech_end,
         create_speaker_avatars=create_speaker_avatars,
@@ -170,6 +170,7 @@ def _mux_main_speaker_avatars(video_path, audio_path, output_path, speaker_inter
         subtitle_path="subs.ass",
         audio_bitrate="128k",
         threads=4,
+        reaction_intervals=reaction_intervals,
     )
 
 
