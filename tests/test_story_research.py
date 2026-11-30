@@ -65,7 +65,7 @@ class StoryResearchTests(unittest.TestCase):
 
     def test_related_short_slides_can_accumulate_real_chapter_coverage(self):
         title = "第一篇｜長期持有者成本結構"
-        passage = "長期持有者的成本結構會影響市場供給與賣壓判斷。" * 7
+        passage = "長期持有者的成本結構會影響市場供給與賣壓判斷。" * 12
         slides = [
             {"big": "長期持有者成本", "lines": [], "dialogue": [{"text": passage}]},
             {"big": "成本結構與供給", "lines": [], "dialogue": [{"text": passage}]},
