@@ -166,7 +166,7 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
 .insight {{ display: flex; align-items: flex-start; gap: 16px; color: #e8eef7;
   font-size: 26px; font-weight: 700; line-height: 1.35; }}
 .insight-index {{ flex: 0 0 42px; color: #fbbf24; font-size: 20px; padding-top: 5px; }}
-.insight.active {{ color: #ffffff; text-shadow: 0 0 18px rgba(251,191,36,.3); }}
+.insight.active {{ color: #ffffff; text-shadow: 0 0 18px rgba(251,191,36,.3); transform: translateX(8px) scale(1.015); }}
 .insight.done {{ color: #9aa9bd; }}
 .page-footer {{ margin-top: 20px; display: flex; justify-content: space-between;
   color: #8195b2; font-size: 18px; letter-spacing: 1px; }}
@@ -186,11 +186,11 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
   background: transparent;
   backdrop-filter: none;
 }}
-/* 逐條重點只在對應口播期間顯示，講完後退場。 */
+/* 重點依口播逐條加入；已講過的內容保留為低亮度，形成累積式簡報。 */
 .insight {{ transition: opacity .32s ease, transform .32s ease; }}
 .insight.active {{ opacity: 1 !important; visibility: visible !important; }}
-.insight.done,
 .insight:not(.active):not(.done) {{ opacity: 0 !important; visibility: hidden !important; }}
+.insight.done {{ opacity: .62 !important; visibility: visible !important; }}
 
 /* 無固定簡報框：保留全螢幕實景，只讓正在講述的文字短暫浮現。 */
 .stage {{ padding:0 !important; }}
