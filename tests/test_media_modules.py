@@ -456,10 +456,14 @@ class AvatarModuleTests(unittest.TestCase):
                 create_speaker_avatars=lambda _videos: assets,
                 video_fps=24, video_crf="20",
                 video_width=1080, video_height=1920,
+                subtitle_path="short.ass",
             )
 
         command = run.call_args.args[0]
         graph = command[command.index("-filter_complex") + 1]
+        self.assertIn("crop=iw:trunc(ih*0.9/2)*2:0:0", graph)
+        self.assertIn("pad=iw:ih*10/9:0:0:color=0x090d16", graph)
+        self.assertIn("short.ass", graph)
         self.assertIn("overlay=x=27:y=1738", graph)
         self.assertIn("overlay=x=881:y=1738", graph)
         self.assertIn("between(t,1.000000,2.000000)", graph)
@@ -490,6 +494,10 @@ class AvatarModuleTests(unittest.TestCase):
         command = run.call_args.args[0]
         graph = command[command.index("-filter_complex") + 1]
         self.assertIn("custom.ass", graph)
+        self.assertIn("crop=iw:trunc(ih*0.9/2)*2:0:0", graph)
+        self.assertIn("pad=iw:ih*10/9:0:0:color=0x090d16", graph)
+        self.assertIn("overlay=x=48:y=977", graph)
+        self.assertIn("overlay=x=1776:y=977", graph)
         self.assertIn("between(t,2.000000,4.000000)", graph)
         self.assertIn("between(t,5.000000,6.000000)", graph)
         self.assertIn("overlay=x=48", graph)
