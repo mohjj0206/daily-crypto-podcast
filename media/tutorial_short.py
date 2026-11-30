@@ -8,7 +8,7 @@ import re
 import subprocess
 import tempfile
 
-from media.broll_policy import fetch_broll_reel, write_broll_report
+from media.broll_policy import attach_output_validation, fetch_broll_reel, write_broll_report
 from media.timeline import NarrationTimeline
 from media.ffmpeg_utils import mux_video_audio
 
@@ -236,5 +236,10 @@ article {{ position:absolute; inset:0; display:grid; place-items:center; padding
             "verified_output_duration": round(actual_duration, 3),
             "timeline_source": "TTS segment timeline + ffprobe audio duration",
         },
+    )
+    attach_output_validation(
+        "tutorial_short_broll_manifest.json",
+        {"short": {"path": "tutorial_short.mp4", "expected_duration": duration,
+                   "tolerance": 0.5}},
     )
     return "tutorial_short.mp4", actual_duration

@@ -50,7 +50,7 @@ from scripts.story_research import (
 )
 
 from media.timeline import (NarrationTimeline, rebase_speaker_intervals, distribute_reveal_timestamps as _distribute_reveal_impl)
-from media.broll_policy import fetch_broll_reel, format_broll_attribution, write_broll_report
+from media.broll_policy import attach_output_validation, fetch_broll_reel, format_broll_attribution, write_broll_report
 from media.story_subtitles import (
     build_ass as _build_story_ass_impl,
     clean_subtitle_text as _clean_story_subtitle_impl,
@@ -1385,6 +1385,13 @@ def main():
         "main": _validate_story_video("story_main.mp4", "極簡故事主片"),
         "short": _validate_story_video("story_short.mp4", "極簡故事 Shorts"),
     }
+    attach_output_validation(
+        "story_broll_manifest.json",
+        {
+            "main": {"path": "story_main.mp4", "tolerance": 1.25},
+            "short": {"path": "story_short.mp4", "tolerance": 1.25},
+        },
+    )
     print(f"[Minimal Render QA] 影音檔完整性通過：{render_validation}")
     print("[Minimal 4/4] 輸出 metadata...")
     write_metadata(story, main_result)

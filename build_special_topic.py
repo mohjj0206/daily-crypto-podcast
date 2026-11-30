@@ -37,7 +37,7 @@ import presentation
 import script_writer
 import broll_engine
 import media_asset_library
-from media.broll_policy import fetch_broll_reel, format_broll_attribution, write_broll_report
+from media.broll_policy import attach_output_validation, fetch_broll_reel, format_broll_attribution, write_broll_report
 from media.ffmpeg_utils import concat_media as _concat_media, verify_media_output
 from media.timeline import NarrationTimeline
 from media.avatars import create_speaker_avatars
@@ -1445,6 +1445,10 @@ def run_coin_special():
         audio_bitrate="128k",
     )
     validate_topic_output("output_topic.mp4")
+    attach_output_validation(
+        "topic_broll_manifest.json",
+        {"main": {"path": "output_topic.mp4", "tolerance": 1.25}},
+    )
     create_thumbnail(coin_code, title, market, topic_icon)
     upload_video(coin_code, title, dialogue_end, intro_duration, has_intro, slides, market)
 
