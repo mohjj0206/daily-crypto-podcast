@@ -39,8 +39,8 @@ def fetch_broll_reel(
             max_clips=max_clips,
         )
     except Exception as error:
-        print(f"[{context}] B-Roll 搜尋／下載失敗，交由版型動態備援：{error}")
-        return None
+        print(f"[{context}] B-Roll 影片搜尋／下載失敗，改試圖片素材：{type(error).__name__}")
+        path = None
 
     if not path and hasattr(engine, "fetch_pixabay_image_reel"):
         try:
