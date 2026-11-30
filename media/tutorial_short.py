@@ -115,7 +115,7 @@ def render_tutorial_short(tutorial, *, dependencies):
     avatars = "".join(hosts)
     short_broll_path = None
     try:
-        short_broll_path = broll_engine.fetch_pixabay_broll_reel(
+        short_broll_path = fetch_broll_reel(broll_engine,
             presentation.assign_broll_query({
                 "title": tutorial.get("title", ""),
                 "body": " ".join(str(line.get("text") or "") for line in lines),
