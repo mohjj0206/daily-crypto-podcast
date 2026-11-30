@@ -236,7 +236,7 @@ def mux_vertical_speaker_avatars(
 
 def mux_tutorial_avatars(
     video_path, audio_path, output_path, speaker_intervals, intro_dur, speech_end,
-    *, create_speaker_avatars, video_fps, video_crf,
+    *, create_speaker_avatars, video_fps, video_crf, reaction_intervals=None,
 ):
     """舊介面相容層；教學片改由共用雙主持人合成器處理。"""
     return mux_speaker_avatars(
@@ -244,4 +244,5 @@ def mux_tutorial_avatars(
         create_speaker_avatars=create_speaker_avatars,
         video_fps=video_fps, video_crf=video_crf,
         subtitle_path="tutorial_main.ass",
+        reaction_intervals=reaction_intervals,
     )
