@@ -459,5 +459,27 @@ class PixabayImageMotionTests(unittest.TestCase):
         self.assertIn("libx264", command)
 
 
+class StoryboardCameraMotionTests(unittest.TestCase):
+    def test_all_supported_camera_moves_produce_zoompan_filters(self):
+        from broll_engine import _build_image_motion_filter
+
+        for motion in (
+            "slow_zoom_in", "slow_zoom_out", "pan_left", "pan_right",
+            "pan_up", "pan_down", "parallax", "static",
+        ):
+            with self.subTest(motion=motion):
+                video_filter = _build_image_motion_filter(1920, 1080, motion, 8)
+                self.assertIn("zoompan", video_filter)
+                self.assertIn("1920x1080", video_filter)
+                self.assertIn("fps=30", video_filter)
+
+    def test_unknown_camera_move_uses_safe_zoom_in_fallback(self):
+        from broll_engine import _build_image_motion_filter
+
+        expected = _build_image_motion_filter(1920, 1080, "slow_zoom_in", 8)
+        actual = _build_image_motion_filter(1920, 1080, "not-a-motion", 8)
+        self.assertEqual(actual, expected)
+
+
 if __name__ == "__main__":
     unittest.main()
