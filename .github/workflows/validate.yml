@@ -63,6 +63,7 @@ jobs:
             media_asset_library.py \
             media/broll_visual_relevance.py \
             media/broll_policy.py \
+            media/visual_qa.py \
             media/storyboard.py \
             media/visual_composition.py \
             presentation.py \
