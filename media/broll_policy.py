@@ -177,6 +177,80 @@ def analyze_visual_timeline(
             "status": "warning" if warnings else "ok"}
 
 
+def analyze_subtitle_timeline(events, *, narration_start=0.0, narration_end=None, tolerance_seconds=0.25):
+    """檢查字幕事件是否落在旁白區間內，並統計字幕時間覆蓋與重疊。"""
+    warnings, normalized = [], []
+    try:
+        start_limit = float(narration_start)
+        end_limit = float(narration_end) if narration_end is not None else None
+        tolerance = max(0.0, float(tolerance_seconds))
+    except (TypeError, ValueError):
+        start_limit, end_limit, tolerance = 0.0, None, 0.25
+
+    for index, event in enumerate(events or [], 1):
+        if isinstance(event, dict):
+            start_value = event.get("start_seconds", event.get("start"))
+            end_value = event.get("end_seconds", event.get("end"))
+            label = event.get("segment", index)
+        elif isinstance(event, (list, tuple)) and len(event) >= 2:
+            start_value, end_value, label = event[0], event[1], index
+        else:
+            warnings.append({"code": "invalid_subtitle_event", "segment": index,
+                             "message": "字幕事件格式無效"})
+            continue
+        try:
+            start, end = float(start_value), float(end_value)
+        except (TypeError, ValueError):
+            warnings.append({"code": "invalid_subtitle_time", "segment": label,
+                             "message": "字幕事件缺少有效起訖時間"})
+            continue
+        if end <= start:
+            warnings.append({"code": "non_positive_subtitle_duration", "segment": label,
+                             "message": "字幕結束時間必須晚於開始時間"})
+            continue
+        normalized.append({"segment": label, "start_seconds": round(start, 3),
+                           "end_seconds": round(end, 3), "duration_seconds": round(end-start, 3)})
+
+    normalized.sort(key=lambda item: (item["start_seconds"], item["end_seconds"]))
+    covered_seconds, union_end, previous_end = 0.0, None, None
+    for item in normalized:
+        start, end = item["start_seconds"], item["end_seconds"]
+        if start < start_limit - tolerance:
+            warnings.append({"code": "subtitle_before_narration", "segment": item["segment"],
+                             "seconds": round(start_limit-start, 3), "message": "字幕早於旁白區間"})
+        if end_limit is not None and end > end_limit + tolerance:
+            warnings.append({"code": "subtitle_after_narration", "segment": item["segment"],
+                             "seconds": round(end-end_limit, 3), "message": "字幕超出旁白區間"})
+        if previous_end is not None and start < previous_end - tolerance:
+            warnings.append({"code": "subtitle_overlap", "segment": item["segment"],
+                             "seconds": round(previous_end-start, 3), "message": "字幕事件時間互相重疊"})
+        if union_end is None or start > union_end:
+            covered_seconds += end-start
+            union_end = end
+        elif end > union_end:
+            covered_seconds += end-union_end
+            union_end = end
+        previous_end = max(previous_end or end, end)
+
+    window = max(0.0, end_limit-start_limit) if end_limit is not None else (
+        max((item["end_seconds"] for item in normalized), default=0.0)-start_limit
+    )
+    if window > tolerance and not normalized:
+        warnings.append({"code": "missing_subtitle_events", "message": "旁白區間內沒有字幕事件"})
+    coverage = min(1.0, covered_seconds/window) if window > 0 else 0.0
+    return {
+        "event_count": len(normalized),
+        "narration_start_seconds": round(start_limit, 3),
+        "narration_end_seconds": round(end_limit, 3) if end_limit is not None else None,
+        "narration_window_seconds": round(window, 3),
+        "covered_seconds": round(covered_seconds, 3),
+        "coverage_ratio": round(coverage, 4),
+        "warning_count": len(warnings),
+        "warnings": warnings,
+        "status": "warning" if warnings else "ok",
+    }
+
+
 def build_visual_timeline_summary(visual_timeline):
     """以共同時間軸欄位計算跨節目一致的視覺節奏指標。"""
     total_seconds = sum(item["duration_seconds"] for item in visual_timeline)
@@ -250,6 +324,16 @@ def build_broll_report(
         report["visual_timeline_summary"] = build_visual_timeline_summary(visual_timeline)
     if extra:
         report["extra"] = dict(extra)
+        subtitle_events = extra.get("subtitle_timeline")
+        if subtitle_events is not None:
+            window = extra.get("subtitle_window") or {}
+            report["subtitle_timeline_schema_version"] = 1
+            report["subtitle_timeline"] = subtitle_events
+            report["subtitle_timeline_summary"] = analyze_subtitle_timeline(
+                subtitle_events,
+                narration_start=window.get("start_seconds", 0.0),
+                narration_end=window.get("end_seconds"),
+            )
     return report
 
 
