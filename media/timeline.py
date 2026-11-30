@@ -27,6 +27,32 @@ def append_speaker_interval(intervals, role, start, end, *, merge_adjacent=True,
     return bucket[-1]
 
 
+
+class NarrationTimeline:
+    """跨節目共用的旁白時鐘；同時維護絕對時間、經過時間與主持人區間。"""
+
+    def __init__(self, start_time=0.0):
+        self.start_time = float(start_time)
+        if self.start_time < 0:
+            raise ValueError("Narration timeline start time cannot be negative.")
+        self.cursor = self.start_time
+        self.speaker_intervals = {"F": [], "M": []}
+
+    @property
+    def elapsed(self):
+        return self.cursor - self.start_time
+
+    def append(self, role, duration):
+        duration = float(duration)
+        if duration <= 0:
+            raise ValueError(f"Narration segment duration must be positive: {duration}")
+        start = self.cursor
+        end = start + duration
+        append_speaker_interval(self.speaker_intervals, role, start, end)
+        self.cursor = end
+        return start, end
+
+
 def rebase_speaker_intervals(
     intervals, source_start, source_end, target_offset=0.0, *, tolerance=1e-6
 ):
