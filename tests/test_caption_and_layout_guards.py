@@ -2,7 +2,7 @@
 import inspect
 import unittest
 
-from media import broadcast_subtitles, main_renderer, short_renderer, slide_capture
+from media import broadcast_subtitles, main_renderer, short_renderer, slide_capture, slide_renderer
 
 
 class CaptionAndLayoutGuardTests(unittest.TestCase):
@@ -30,6 +30,12 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
         self.assertIn("daily_slide_layout_audit.jsonl", source)
         self.assertIn("refusing to render cropped slide text", source)
         self.assertIn("frame.style.setProperty('left', '5%'", source)
+
+    def test_slide_styles_center_titles_and_primary_content(self):
+        source = inspect.getsource(slide_renderer)
+        self.assertIn(".frame > h1 {{ width: 100%; text-align: center !important; }}", source)
+        self.assertIn(".frame > .content > ul > li {{", source)
+        self.assertIn("text-align: center !important;", source)
 
 
 if __name__ == "__main__":
