@@ -368,12 +368,12 @@ body {{
   transform:scale({SHORT_OUTPUT_SCALE}); transform-origin:top left;
 }}
 .short-stage::after {{
-  content:""; position:absolute; left:0; right:0; bottom:0; height:10%;
+  content:""; position:absolute; left:0; right:0; bottom:0; height:20%;
   z-index:2; background:#090d16; border-top:2px solid rgba(148,163,184,.35);
 }}
 .broll-bg {{
   /* 直式 Pixabay 影片作為全螢幕背景，口播資訊固定疊加。 */
-  position:absolute; inset:0 auto auto 0; z-index:1; width:100%; height:90%;
+  position:absolute; inset:0 auto auto 0; z-index:1; width:100%; height:80%;
   object-fit:cover; opacity:1;
   animation:none;
 }}
@@ -392,12 +392,12 @@ body {{
   background:linear-gradient(90deg,transparent,#38bdf8,transparent); content:"";
 }}
 .avatar {{
-  position:absolute; bottom:12px; width:110px; height:110px; z-index:3;
+  position:absolute; bottom:24px; width:165px; height:165px; z-index:3;
   object-fit:cover; border:3px solid #fbbf24; border-radius:50%;
   box-shadow:0 0 20px rgba(251,191,36,.28);
 }}
 .avatar-placeholder {{
-  position:absolute; bottom:12px; left:24px; width:110px; height:110px; z-index:3;
+  position:absolute; bottom:24px; left:24px; width:165px; height:165px; z-index:3;
   display:grid; place-items:center; border:3px solid #fbbf24; border-radius:50%;
   color:#fbbf24; background:#111827; font-size:52px;
 }}
