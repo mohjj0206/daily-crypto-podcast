@@ -39,7 +39,8 @@ import broll_engine
 import media_asset_library
 from media.broll_policy import fetch_broll_reel, format_broll_attribution, write_broll_report
 from media.ffmpeg_utils import concat_media as _concat_media, mux_video_audio, verify_media_output
-from media.branding import (create_outro_frame as _create_shared_outro_frame, create_outro_video as _create_shared_outro_video, prepare_intro_audio, probe_video_frame_count, render_intro_video)
+from media.timeline import NarrationTimeline
+from media.branding import (create_intro_frame as _create_shared_intro_frame, create_outro_frame as _create_shared_outro_frame, create_outro_video as _create_shared_outro_video, prepare_intro_audio, probe_video_frame_count, render_intro_video)
 import matplotlib
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 from opencc import OpenCC
@@ -671,19 +672,18 @@ def synthesize_dialogues(dialogues):
 
 
 def make_intro_frame(coin_code):
-    image = Image.new("RGB", (1280, 720), "#0b0b24")
-    draw = ImageDraw.Draw(image)
-    draw.rectangle((20, 20, 1260, 700), outline="#d6b66b", width=4)
-    draw.rectangle((404, 49, 876, 521), outline="#38d9e6", width=3)
-    draw.text((640, 558), "幣看深潛｜單一幣種深度專題", fill="#f8fafc", font=load_font(42, True), anchor="mm")
-    draw.text(
-        (640, 615),
-        f"{SUPPORTED_COINS[coin_code]['name']}・{TODAY_STR}",
-        fill="#d6b66b",
-        font=load_font(34),
-        anchor="mm",
+    """專題片頭沿用共用品牌卡片繪製器，保留幣種與節目專屬版型。"""
+    return _create_shared_intro_frame(
+        1280, 720, _get_special_topic_brand_font_path,
+        title="幣看深潛｜單一幣種深度專題",
+        subtitle=f"{SUPPORTED_COINS[coin_code]['name']}・{TODAY_STR}",
+        title_font_size=42, subtitle_font_size=34,
+        title_y=558, subtitle_y=615,
+        background="#0b0b24", border="#d6b66b", accent="#38d9e6",
+        border_inset=20, border_width=4,
+        inner_frame={"rectangle": (404, 49, 876, 521), "color": "#38d9e6", "width": 3},
+        reference_width=1280, reference_height=720,
     )
-    image.save("intro_frame.png")
 
 
 def make_intro_video(coin_code):
@@ -692,7 +692,6 @@ def make_intro_video(coin_code):
             print("info.mp3 與 info.mp4 必須同時存在，才會加入片頭；本次略過不完整片頭。")
         return 0.0, False
 
-    make_intro_frame(coin_code)
     make_intro_frame(coin_code)
     intro_duration = prepare_intro_audio(
         "info.mp3", "intro_cut.mp3",
@@ -804,11 +803,13 @@ def fmt_ass_time(seconds):
 
 def write_audio_and_subtitles(results, intro_duration):
     global SPECIAL_SLIDE_START_TIMES
+    narration_timeline = NarrationTimeline(start_time=intro_duration)
     dialogue_starts = {}
-    dialogue_cursor = float(intro_duration)
+    dialogue_intervals = {}
     for dialogue_index, _filename, _spoken_text, duration in sorted(results, key=lambda item: item[0]):
-        dialogue_starts[dialogue_index] = dialogue_cursor
-        dialogue_cursor += float(duration)
+        segment_start, segment_end = narration_timeline.advance(duration)
+        dialogue_starts[dialogue_index] = segment_start
+        dialogue_intervals[dialogue_index] = (segment_start, segment_end)
     SPECIAL_SLIDE_START_TIMES = {
         slide_number: dialogue_starts[dialogue_index]
         for slide_number, dialogue_index in SPECIAL_SLIDE_ANCHOR_INDEXES.items()
@@ -835,8 +836,8 @@ def write_audio_and_subtitles(results, intro_duration):
     )
     converter = OpenCC("s2twp")
     events = []
-    current_time = intro_duration
-    for _, _, spoken_text, duration in results:
+    for dialogue_index, _, spoken_text, duration in results:
+        current_time, dialogue_segment_end = dialogue_intervals[dialogue_index]
         text = converter.convert(clean_txt(spoken_text))
         chunks = [
             chunk.strip()
@@ -852,12 +853,11 @@ def write_audio_and_subtitles(results, intro_duration):
             )
         character_count = sum(len(segment) for segment in segments)
         if not character_count:
-            current_time += duration
             continue
         segment_time = current_time
         for index, segment in enumerate(segments):
             end_time = (
-                current_time + duration
+                dialogue_segment_end
                 if index == len(segments) - 1
                 else segment_time + duration * len(segment) / character_count
             )
@@ -873,10 +873,9 @@ def write_audio_and_subtitles(results, intro_duration):
                 f"Default,,0,0,0,,{highlighted}"
             )
             segment_time = end_time
-        current_time += duration
     with open("subs_topic.ass", "w", encoding="utf-8") as file:
         file.write(style + "\n".join(events))
-    return current_time
+    return narration_timeline.cursor
 
 
 def make_topic_chart(coin_code, market):
