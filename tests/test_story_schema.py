@@ -59,8 +59,22 @@ class StorySchemaTests(unittest.TestCase):
         result = _normalize_story(json.dumps(raw), [], {})
         self.assertEqual(result["topic_title"], "BTC 研究")
         self.assertEqual(len(result["slides"]), 1)
-        self.assertLessEqual(len(result["slides"][0]["lines"][0]), MAX_LINE_CHARS)
+        self.assertEqual(result["slides"][0]["lines"][0], "市場焦點這句很長超過上限")
         self.assertIn("比特汪", result["opening"][0][1])
+
+    def test_story_normalization_preserves_long_title_and_full_slide_text(self):
+        raw = {
+            "topic_title": "2026年重大安控考驗：Orchid 升級",
+            "opening": [{"role": "男", "text": "今天來看安全升級。"}],
+            "slides": [{
+                "big": "2026年重大安控考驗：Orchid",
+                "lines": ["Ironwood 新池強化供給安全，並改善驗證者風險。"],
+                "dialogue": [{"role": "女", "text": "這是完整的一句口播。"}],
+            }],
+        }
+        result = _normalize_story(json.dumps(raw), [], {})
+        self.assertEqual(result["slides"][0]["big"], "2026年重大安控考驗：Orchid")
+        self.assertEqual(result["slides"][0]["lines"][0], "Ironwood 新池強化供給安全，並改善驗證者風險。")
 
     def test_fallback_story_is_nonempty(self):
         story = _fallback_story([{"title": "BTC ETF 資金流"}], {})
