@@ -111,6 +111,25 @@ class MiniStoryConfigurationTests(unittest.TestCase):
         self.assertIn('expected_duration=short_total', source)
         self.assertIn('tolerance=1.25', source)
 
+    def test_story_opening_title_and_summary_keep_complete_text(self):
+        title = "2026年重大安控考驗：Orchid 與 Ironwood"
+        summary = "第一個完整論點，第二個完整論點，以及第三個完整論點。"
+        pages = build_minimal_story.build_pages({
+            "topic_title": title,
+            "topic_summary": summary,
+            "opening": [("男", "開場完整口播")],
+            "slides": [],
+        })
+        self.assertEqual(pages[0]["big"], title)
+        self.assertEqual("".join(pages[0]["lines"]), "第一個完整論點第二個完整論點以及第三個完整論點")
+
+    def test_summary_line_split_does_not_cut_or_drop_phrases(self):
+        summary = "Ironwood 新池強化供給，可能改變流動性結構；Orchid 安全模型仍需觀察。"
+        lines = build_minimal_story._split_summary_lines(summary)
+        self.assertIn("Ironwood 新池強化供給", lines[0])
+        self.assertIn("可能改變流動性結構", lines[1])
+        self.assertTrue(any("Orchid" in line for line in lines))
+
     def test_story_configuration_is_present(self):
         self.assertEqual(
             (build_minimal_story.TARGET_MIN_CHARS, build_minimal_story.TARGET_MAX_CHARS),
@@ -118,7 +137,7 @@ class MiniStoryConfigurationTests(unittest.TestCase):
         )
         self.assertEqual(
             (build_minimal_story.MAX_LINES_PER_SLIDE, build_minimal_story.MAX_LINE_CHARS),
-            (4, 14),
+            (4, 42),
         )
         self.assertIn("CHATGPT.TXT", build_minimal_story.CHATGPT_FILENAMES)
         self.assertEqual(build_minimal_story.CHATGPT_MIN_CHARS, 100)
