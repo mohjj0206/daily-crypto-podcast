@@ -477,6 +477,7 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
 
     # 先查本地素材庫；只要有足夠相關素材，就不必呼叫 Pixabay API。
     queries = _clean_keywords(keywords)
+    _audit_broll("search_plan", orientation=orient, query_count=len(queries), queries=queries)
     if not queries:
         _episode_stats[orient]["failed"] += 1
         _audit_broll("search_skipped", orientation=orient, reason="no_specific_keywords")
@@ -560,6 +561,8 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
             relevance = _score_hit_relevance(hit, query)
             _audit_broll("candidate", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), tags=str(hit.get("tags") or ""), source_url=str(hit.get("pageURL") or ""), relevance=relevance)
             if not relevance["accepted"]:
+                _audit_broll("metadata_rejected", provider="Pixabay", query=query,
+                             asset_id=str(video_id), reason=relevance.get("reason"), relevance=relevance)
                 continue
             video_url = _pick_video_url(hit)
             if not video_url:
@@ -571,6 +574,8 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
             else:
                 if not _download(video_url, dest):
                     last_reason = "下載失敗"
+                    _audit_broll("download_failed", provider="Pixabay", query=query,
+                                 asset_id=str(video_id), reason=last_reason)
                     continue
                 local = dest
             visual = score_video_relevance(local, query)
@@ -642,7 +647,8 @@ def fetch_pixabay_broll_reel(
     required = min(max_clips, max(1, int((target_duration + clip_seconds - 0.001) // clip_seconds)))
 
     # 只使用本段口播衍生的主題詞；無法找到相關素材時寧可使用原生動態底片。
-    queries = _clean_keywords(keywords)[:4]
+    queries = _clean_keywords(keywords)
+    _audit_broll("search_plan", orientation=orient, query_count=len(queries), queries=queries, required_clips=required)
     if not queries:
         _episode_stats[orient]["requested"] += required
         _episode_stats[orient]["failed"] += required
@@ -737,6 +743,8 @@ def fetch_pixabay_broll_reel(
                 relevance = _score_hit_relevance(hit, query)
                 _audit_broll("candidate", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), tags=str(hit.get("tags") or ""), source_url=str(hit.get("pageURL") or ""), relevance=relevance)
                 if not relevance["accepted"]:
+                    _audit_broll("metadata_rejected", provider="Pixabay", query=query,
+                                 asset_id=str(video_id), reason=relevance.get("reason"), relevance=relevance)
                     continue
                 candidate_hits.append(hit)
                 query_by_id[video_id] = query
@@ -757,6 +765,8 @@ def fetch_pixabay_broll_reel(
         ext = os.path.splitext(video_url.split("?")[0])[1] or ".mp4"
         source_path = os.path.join(cache_path, f"{orient}_{video_id}{ext}")
         if not os.path.exists(source_path) and not _download(video_url, source_path):
+            _audit_broll("download_failed", provider="Pixabay", query=query_by_id.get(video_id, ""),
+                         asset_id=str(video_id), reason="下載失敗")
             continue
         source_query = query_by_id.get(video_id, queries[0] if queries else "")
         visual = score_video_relevance(source_path, source_query)
