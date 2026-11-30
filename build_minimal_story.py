@@ -260,7 +260,7 @@ def _build_story_prompt(news_items, prices):
   "opening": [{{"role": "男", "text": "開場 20～30 秒切入主題；只有報價與主題直接相關時才提 BTC／ETH"}}],
   "slides": [
     {{
-      "big": "中央大數字對比，例如 15 分鐘 ➔ 6 秒（12 字內）",
+      "big": "完整呈現本頁主旨的標題，不可截斷專有名詞",
       "lines": ["分析重點1", "分析重點2", "分析重點3"],
       "metrics": [{{"label": "指標名稱", "value": "素材中的數值", "detail": "數值意義"}}],
       "chart": {{"title": "比較圖表", "unit": "%", "labels": ["項目A", "項目B"], "values": [12.5, 8.2]}},
@@ -278,7 +278,8 @@ def _build_story_prompt(news_items, prices):
 - **畫面與口播順序必須一致**：lines 必須依照 dialogue 實際講述的先後順序排列；每個 line 都要在 dialogue 中有明確對應的解釋，不得先顯示尚未講到的結論。
 - metrics 依照 dialogue 中數值被提及的順序排列；只有講到該數值及其意義時才讓對應 KPI 卡出現。chart 亦須在口播開始解釋其比較內容時才出現。
 - dialogue 為該頁要唸的 1～3 段對話，必須解釋畫面 KPI、圖表及其限制。
-- big 是本頁主標題，不再獨佔整張畫面的唯一資訊。
+- big 是本頁完整主標題，不得按固定字數截斷；專有名詞、年份、協議名稱與英文詞不得切掉。
+- lines 每頁建議 2～4 點，但每點必須是完整意思；不可以為符合字數而刪除句尾。畫面會依實際寬度換行。
 - big、lines、metrics.label、metrics.detail 都必須是本集實際播報的內容或數據，不是版面分類名稱；禁止輸出「本頁解讀」「數據分析」「重點整理」「核心洞察」「市場觀察」等固定模板字眼，除非主持人真的在口播中說出且有必要呈現。畫面只呈現正在講述的資訊，不替內容加上簡報標籤。
 
 【今日新聞正文】
@@ -363,7 +364,7 @@ def _build_custom_prompt(material, prices, target_min_chars=None, target_max_cha
   "opening": [{{"role": "男", "text": "開場 20～30 秒切入主題；只有報價與主題直接相關時才提 BTC／ETH"}}],
   "slides": [
     {{
-      "big": "中央大數字對比，例如 15 分鐘 ➔ 6 秒（12 字內）",
+      "big": "完整呈現本頁主旨的標題，不可截斷專有名詞",
       "lines": ["分析重點1", "分析重點2", "分析重點3"],
       "metrics": [{{"label": "指標名稱", "value": "素材中的數值", "detail": "數值意義", "source": "原文中支持此數值的短句"}}],
       "chart": {{"title": "比較圖表", "unit": "%", "labels": ["項目A", "項目B"], "values": [12.5, 8.2], "source": "原文中支持整組比較的短句"}},
@@ -383,7 +384,8 @@ def _build_custom_prompt(material, prices, target_min_chars=None, target_max_cha
 - **畫面與口播順序必須一致**：lines 按照 dialogue 實際講述順序排列，每個 line 都必須在 dialogue 中有明確對應解釋；不可提前顯示尚未講到的結論。
 - metrics 按照 dialogue 提及數值的先後排列；口播講到該數值時才顯示相應 KPI。chart 必須在口播開始解釋該比較時才出現。
 - dialogue 為該頁要唸的 1～3 段對話，必須解釋畫面 KPI、圖表及其限制。
-- big 是本頁主標題，不再獨佔整張畫面的唯一資訊。
+- big 是本頁完整主標題，不得按固定字數截斷；專有名詞、年份、協議名稱與英文詞不得切掉。
+- lines 每頁建議 2～4 點，但每點必須是完整意思；不可以為符合字數而刪除句尾。畫面會依實際寬度換行。
 
 【自訂深度素材正文】
 {material}
@@ -656,12 +658,10 @@ def _split_summary_lines(summary):
     parts = [p for p in re.split(r"[，。；、,;\n]+", summary) if p.strip()]
     lines = []
     for part in parts:
-        piece = part.strip()[:MAX_LINE_CHARS]
+        piece = part.strip()
         if piece:
             lines.append(piece)
-        if len(lines) >= MAX_LINES_PER_SLIDE:
-            break
-    return lines or [summary[:MAX_LINE_CHARS]]
+    return lines or [summary]
 
 
 def build_pages(story):
@@ -675,7 +675,7 @@ def build_pages(story):
     pages = []
     pages.append(
         {
-            "big": topic_title[:16],
+            "big": topic_title,
             "lines": _split_summary_lines(story.get("topic_summary") or ""),
             "dialogue": story.get("opening") or [],
         }
