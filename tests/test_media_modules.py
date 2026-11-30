@@ -533,6 +533,25 @@ class TimelineModuleTests(unittest.TestCase):
         self.assertEqual(timeline.speaker_intervals["F"], [(10.0, 11.25)])
         self.assertEqual(timeline.speaker_intervals["M"], [(11.25, 14.0)])
 
+    def test_narration_timeline_appends_card_groups_atomically(self):
+        timeline = NarrationTimeline(start_time=5.0)
+        group = timeline.append_group([("女", 1.25), ("男", 2.75)])
+        self.assertEqual(group["start"], 5.0)
+        self.assertEqual(group["end"], 9.0)
+        self.assertEqual(group["segments"], [(5.0, 6.25), (6.25, 9.0)])
+        self.assertEqual(timeline.speaker_intervals["F"], [(5.0, 6.25)])
+        self.assertEqual(timeline.speaker_intervals["M"], [(6.25, 9.0)])
+
+        with self.assertRaisesRegex(ValueError, "must be positive"):
+            timeline.append_group([("女", 1.0), ("男", 0.0)])
+        self.assertEqual(timeline.cursor, 9.0)
+
+    def test_narration_timeline_rejects_empty_group(self):
+        timeline = NarrationTimeline()
+        with self.assertRaisesRegex(ValueError, "at least one segment"):
+            timeline.append_group([])
+        self.assertEqual(timeline.cursor, 0.0)
+
     def test_narration_timeline_rejects_non_positive_tts_duration(self):
         timeline = NarrationTimeline()
         with self.assertRaisesRegex(ValueError, "must be positive"):
