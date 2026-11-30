@@ -430,6 +430,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                         clip_seconds=4.0,
                         max_clips=12,
                         image_types=preferred_image_types,
+                        motion=planned_item.get("motion") or "slow_zoom_in",
                     )
                     if broll_path:
                         print(
