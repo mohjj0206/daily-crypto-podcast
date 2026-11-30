@@ -53,6 +53,24 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("def mux_speaker_avatars(", compositor)
         self.assertIn("def mux_vertical_speaker_avatars(", compositor)
 
+    def test_every_publishing_pipeline_persists_ffprobe_output_validation(self):
+        contracts = {
+            "build_and_upload.py": (
+                '"main_broll_manifest.json"',
+                '"short_broll_manifest.json"',
+                '"daily_broll_manifest.json"',
+            ),
+            "build_minimal_story.py": ('"story_broll_manifest.json"', '"story_main.mp4"', '"story_short.mp4"'),
+            "build_special_topic.py": ('"topic_broll_manifest.json"', '"output_topic.mp4"'),
+            "media/tutorial_episode.py": ('"tutorial_broll_manifest.json"', '"tutorial_main.mp4"'),
+            "media/tutorial_short.py": ('"tutorial_short_broll_manifest.json"', '"tutorial_short.mp4"'),
+        }
+        for path, expected in contracts.items():
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn("attach_output_validation", source, path)
+            for token in expected:
+                self.assertIn(token, source, path)
+
     def test_final_validation_is_shared_across_publishable_outputs(self):
         for path in (
             "build_and_upload.py",
