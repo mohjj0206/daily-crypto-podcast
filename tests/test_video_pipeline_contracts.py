@@ -80,6 +80,17 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("short_broll_stats[\'missing_key\']", source)
 
 
+    def test_daily_main_writes_visual_timeline_quality_manifest(self):
+        source = Path("media/main_renderer.py").read_text(encoding="utf-8")
+        self.assertIn("write_broll_report", source)
+        self.assertIn('"main_broll_manifest.json"', source)
+        self.assertIn('"daily_main"', source)
+        self.assertIn('"duration_seconds"', source)
+        self.assertIn('"reveal_count"', source)
+        self.assertIn('"pixabay_time_coverage"', source)
+        self.assertIn('"NarrationTimeline slide anchors + TTS durations"', source)
+
+
 @unittest.skipUnless(
     shutil.which("ffmpeg") and shutil.which("ffprobe"),
     "FFmpeg/ffprobe are not installed in this environment",
