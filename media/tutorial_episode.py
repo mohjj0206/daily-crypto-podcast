@@ -131,6 +131,9 @@ def render_tutorial_episode(
                     "orientation": "horizontal",
                     "source": "Pixabay" if broll_path else "native_fallback",
                     "query": query,
+                    "visual_type": scene["visual_type"],
+                    "composition": scene["composition"],
+                    "motion": scene["motion"],
                     "title": str(card.get("title") or f"教學重點 {index}"),
                     "layout": str(card.get("layout") or "tutorial_card"),
                 })
