@@ -1468,7 +1468,15 @@ def main():
     print("[Minimal 3/4] 合成完整資訊圖解主片與 Shorts...")
     main_result = render_main_story(story)
     create_thumbnail(story)
-    short_total = render_short_story(story, main_result)
+    short_total = 0.0
+    short_video_path = None
+    try:
+        short_total = render_short_story(story, main_result)
+        short_video_path = "story_short.mp4"
+        print(f"[Minimal Shorts] 短片渲染完成，長度 {short_total:.1f}s")
+    except Exception as short_error:
+        # 主片已先完成；Shorts 失敗只記錄並略過，不得中止主片上傳。
+        print(f"::warning::Minimal Story Shorts 製作失敗，略過短片；主片流程繼續：{type(short_error).__name__}: {short_error}")
 
     # The main-story manifest is initially written before Shorts rendering.
     # Refresh it here so the final artifact contains searches and assets from both outputs.
@@ -1491,13 +1499,18 @@ def main():
 
     render_validation = {
         "main": _validate_story_video("story_main.mp4", "極簡故事主片"),
-        "short": _validate_story_video("story_short.mp4", "極簡故事 Shorts"),
     }
+    if short_video_path and os.path.isfile(short_video_path):
+        try:
+            render_validation["short"] = _validate_story_video(short_video_path, "極簡故事 Shorts")
+        except Exception as short_error:
+            print(f"::warning::Minimal Story Shorts 驗收失敗，略過短片上傳；主片不受影響：{type(short_error).__name__}: {short_error}")
+            short_video_path = None
     attach_output_validation(
         "story_broll_manifest.json",
         {
             "main": {"path": "story_main.mp4", "tolerance": 1.25},
-            "short": {"path": "story_short.mp4", "tolerance": 1.25},
+            **({"short": {"path": "story_short.mp4", "tolerance": 1.25}} if short_video_path else {}),
         },
     )
     print(f"[Minimal Render QA] 影音檔完整性通過：{render_validation}")
@@ -1513,11 +1526,11 @@ def main():
     youtube_uploader.write_publish_bundle(
         pipeline_type="story",
         main_video_path="story_main.mp4",
-        short_video_path="story_short.mp4",
+        short_video_path=short_video_path,
         thumb_path="story_thumb.jpg",
         main_title=story["yt_title"],
         main_description=story_description,
-        short_title=f"{story['yt_title']}｜{int(short_total)} 秒精華 #Shorts",
+        short_title=f"{story['yt_title']}｜{int(short_total)} 秒精華 #Shorts" if short_video_path else "",
         short_description=(
             f"完整極簡故事：https://is.gd/2JOYTF\n\n"
             "📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：https://is.gd/2JOYTF\n\n"
@@ -1548,12 +1561,18 @@ def main():
         tags=["加密貨幣", "比特幣", "以太幣", "區塊鏈", "極簡故事", "幣看趨勢"],
         show_dca=False, cur_p=0, btc_pct=0.0, fng_num=0, is_test=IS_TEST,
     )
-    youtube_uploader.upload_short_video(
-        youtube, short_path="story_short.mp4", main_video_id=video_id,
-        cur_p=0, fng_num=0, today_str=TODAY_STR,
-        short_title=f"{story['topic_title']} #Shorts",
-        description_suffix=_broll_attribution_text(),
-    )
+    if short_video_path:
+        try:
+            youtube_uploader.upload_short_video(
+                youtube, short_path=short_video_path, main_video_id=video_id,
+                cur_p=0, fng_num=0, today_str=TODAY_STR,
+                short_title=f"{story['topic_title']} #Shorts",
+                description_suffix=_broll_attribution_text(),
+            )
+        except Exception as short_error:
+            print(f"::warning::主片已成功上傳，但 Minimal Story Shorts 上傳失敗：{type(short_error).__name__}: {short_error}")
+    else:
+        print("[Minimal Shorts] 本次沒有合格短片，僅上傳主片。")
 
 
 if __name__ == "__main__":
