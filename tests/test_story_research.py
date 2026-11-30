@@ -57,7 +57,7 @@ class StoryResearchTests(unittest.TestCase):
         slides = [{
             "big": "成本結構",
             "lines": [],
-            "dialogue": [{"text": "長期持有者的成本結構會影響市場供給。" * 8}],
+            "dialogue": [{"text": "長期持有者的成本結構會影響市場供給。" * 20}],
         }]
         covered, matched = _section_covered_by_content(title, slides)
         self.assertTrue(covered)

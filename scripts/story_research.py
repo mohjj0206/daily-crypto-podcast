@@ -108,7 +108,7 @@ def _section_covered_by_content(title, slides):
         content = " ".join(str(value) for value in fragments).lower()
         matched = {keyword for keyword in keywords if keyword in content}
         best_matches.update(matched)
-        if spoken_chars >= 120 and len(matched) >= minimum_matches:
+        if spoken_chars >= 300 and len(matched) >= minimum_matches:
             return True, sorted(matched)
     return False, sorted(best_matches)
 

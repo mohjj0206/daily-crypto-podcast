@@ -269,7 +269,7 @@ def _build_story_prompt(news_items, prices):
 
 【slides 規則】
 - 建議依素材內容安排約 6～10 頁，但不是硬性頁數；可少於或多於此範圍。以完整論點、合理段落節奏與口播總長為優先，禁止為湊頁數拆散或重複內容。全部口播加總約 {TARGET_MIN_CHARS}～{TARGET_MAX_CHARS} 字（約 9～11 分鐘）。
-- 每頁 dialogue 依論點複雜度自然安排長度，優先把事件、機制、數據與限制講清楚；生活比喻只在能真正降低理解門檻時使用，不要求每頁都有比喻，也不要求每頁相同字數。
+- 每頁 dialogue 依論點複雜度自然安排長度，通常應有 500～1,000 字，複雜章節可更長；優先把事件、機制、數據與限制講清楚，不要用短句摘要取代完整解釋。生活比喻只在能真正降低理解門檻時使用，不要求每頁都有比喻，也不要求每頁相同字數。
 - metrics 只在本頁口播確實解釋且素材有明確證據時才提供，可為 0～4 個；沒有數值依據時不輸出 KPI，不為填滿版面拆分或重複數字。
 - 至少有 2 組可比較的真實數值時才提供 chart；labels 與 values 必須一一對應，不能自行估算。
 - lines 保留 2～4 個短分析結論，每行 ≤{MAX_LINE_CHARS} 字，作為 KPI／圖表旁的解讀。
@@ -408,8 +408,8 @@ def build_custom_story(material, prices):
     try:
         raw = script_writer.call_gemini(
             STORY_SYSTEM_PROMPT + "\n\n" + prompt,
-            max_output_tokens=16384,
-            timeout=300,
+            max_output_tokens=32768,
+            timeout=480,
             json_mode=True,
         )
         try:
@@ -431,8 +431,8 @@ def build_custom_story(material, prices):
 """
             repaired_json = script_writer.call_gemini(
                 STORY_SYSTEM_PROMPT + "\n\n" + json_repair_prompt,
-                max_output_tokens=16384,
-                timeout=300,
+                max_output_tokens=32768,
+                timeout=480,
                 json_mode=True,
             )
             raw_data = _parse_story_json(repaired_json)
@@ -519,9 +519,9 @@ def build_custom_story(material, prices):
 【補寫規則】
 1. 只處理下方提供的缺漏篇章，不得重複已完成的內容。
 2. 每個缺漏篇章都必須有對應的 source_sections，標題必須逐字使用原文一級篇章標題。
-3. 每個篇章至少提供一段 120～300 字的實質口播；若該章節論證複雜，可更長。不能只念標題、列數字或一句帶過。
+3. 每個篇章至少提供一段 500～900 字的實質口播；若該章節論證複雜，可更長。不能只念標題、列數字或一句帶過。
 4. 保留原稿的重要數據、推理、案例、反方觀點、限制與作者原本結論；不可自行補造事實。
-5. 每個缺漏篇章各自新增一張投影片，不要合併章節；每張投影片只標記一個缺漏篇章，並在 dialogue 中用至少 120～300 字真正解釋。
+5. 每個缺漏篇章各自新增一張投影片，不要合併章節；每張投影片只標記一個缺漏篇章，並在 dialogue 中用至少 500 字真正解釋。
 6. **請新增補充投影片，不要把缺漏內容硬塞進既有 7 張投影片，也不要重寫或刪除既有投影片。** 頁數完全依內容需要決定。
 7. 新增口播要能自然接續整集論述，維持比特汪與以太喵的自然雙人對話。
 8. 投影片的 big、lines、metrics、chart 必須與新增口播一致；沒有原文證據的數據卡或圖表就留空或省略。
@@ -536,8 +536,8 @@ def build_custom_story(material, prices):
 """
             supplement_raw = script_writer.call_gemini(
                 STORY_SYSTEM_PROMPT + "\n\n" + repair_prompt,
-                max_output_tokens=16384,
-                timeout=300,
+                max_output_tokens=32768,
+                timeout=480,
                 json_mode=True,
             )
             try:
@@ -558,8 +558,8 @@ def build_custom_story(material, prices):
 """
                 repaired_supplement = script_writer.call_gemini(
                     STORY_SYSTEM_PROMPT + "\n\n" + supplement_json_repair_prompt,
-                    max_output_tokens=16384,
-                    timeout=300,
+                    max_output_tokens=32768,
+                    timeout=480,
                     json_mode=True,
                 )
                 supplement_data = _parse_story_json(repaired_supplement)
@@ -588,10 +588,10 @@ def build_custom_story(material, prices):
                 + "；".join(missing_sections)
             )
         # 字數不足不再只是 warning：最多兩次依完整原稿補全，仍不足就停止製片。
-        for expansion_index in range(1, 3):
+        for expansion_index in range(1, 4):
             if total >= target_min_chars:
                 break
-            print(f"[Minimal] 第 {expansion_index}/2 次完整稿擴寫：{total:,}/{target_min_chars:,} 字。")
+            print(f"[Minimal] 第 {expansion_index}/3 次完整稿擴寫：{total:,}/{target_min_chars:,} 字。")
             expansion_prompt = f"""你是《幣看深潛》的資深研究主筆。請擴寫目前 Mini Story 逐字稿，不是重新摘要。
 目前口播：{total:,} 字；最低要求：{target_min_chars:,} 字；目標：{target_min_chars:,}～{target_max_chars:,} 字。輸出低於最低要求即不合格。
 規則：
@@ -607,7 +607,7 @@ def build_custom_story(material, prices):
 """
             expanded_raw = script_writer.call_gemini(
                 STORY_SYSTEM_PROMPT + "\n\n" + expansion_prompt,
-                max_output_tokens=16384, timeout=360, json_mode=True,
+                max_output_tokens=32768, timeout=360, json_mode=True,
             )
             expanded_data = _parse_story_json(expanded_raw)
             expanded_story, expanded_lengths, expanded_total, expanded_missing = _validate_story_output(
