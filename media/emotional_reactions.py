@@ -18,7 +18,7 @@ REACTION_RULES = (
     )),
     ("unexpected_data", re.compile(
         r"驚人(?:數據|增幅|紀錄|發現)?|令人驚訝|令人震驚|出乎意料|沒想到|難以置信|"
-        r"超出預期|遠超預期|大幅超預期|意外(?:暴增|下滑|轉向|發生)?|罕見|破紀錄|創紀錄|
+        r"超出預期|遠超預期|大幅超預期|意外(?:暴增|下滑|轉向|發生)?|罕見|破紀錄|創紀錄|"
         r"史上(?:最高|最低|最大|首次)|前所未見|"
         r"\bunexpected\b|\brecord[- ]breaking\b|\bsurprise\b",
         re.IGNORECASE,
