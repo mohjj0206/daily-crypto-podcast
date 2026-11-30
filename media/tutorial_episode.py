@@ -1,7 +1,7 @@
 """常青教學長片的流程協調與成片輸出。"""
 
 
-from media.timeline import append_speaker_interval
+from media.timeline import NarrationTimeline
 
 
 def render_tutorial_episode(
@@ -40,23 +40,22 @@ def render_tutorial_episode(
         ))
     results.sort(key=lambda item: item[0])
     intro_dur, has_intro = tutorial_intro_and_outro(intro_seconds, outro_seconds, outro_pause)
-    cursor = intro_dur
-    speaker_intervals = {"F": [], "M": []}
+    narration_timeline = NarrationTimeline(start_time=intro_dur)
+    speaker_intervals = narration_timeline.speaker_intervals
     card_starts = []
     line_cursor = 0
     card_durations = []
     for card in cards:
-        card_starts.append(cursor)
+        card_starts.append(narration_timeline.cursor)
         card_duration = 0.0
         for line in card.get("lines") or []:
             duration = results[line_cursor][3]
             speaker = "F" if line.get("role") == "女" else "M"
-            append_speaker_interval(speaker_intervals, speaker, cursor, cursor + duration)
-            cursor += duration
-            card_duration += duration
+            segment_start, segment_end = narration_timeline.append(speaker, duration)
+            card_duration += segment_end - segment_start
             line_cursor += 1
         card_durations.append(max(1.0, card_duration))
-    speech_end = cursor
+    speech_end = narration_timeline.cursor
     with open("tutorial_audio.txt", "w", encoding="utf-8") as handle:
         if has_intro:
             handle.write("file 'intro_cut.mp3'\n")

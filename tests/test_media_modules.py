@@ -40,6 +40,7 @@ from media.timeline import (
     distribute_reveal_timestamps,
     extract_dialogues_and_slide_anchors,
     append_speaker_interval,
+    NarrationTimeline,
     rebase_speaker_intervals,
     speaker_interval_expression,
 )
@@ -424,6 +425,22 @@ class TTSModuleTests(unittest.TestCase):
 
 
 class TimelineModuleTests(unittest.TestCase):
+    def test_narration_timeline_owns_absolute_cursor_elapsed_time_and_speakers(self):
+        timeline = NarrationTimeline(start_time=10.0)
+        first = timeline.append("女", 1.25)
+        second = timeline.append("M", 2.75)
+        self.assertEqual(first, (10.0, 11.25))
+        self.assertEqual(second, (11.25, 14.0))
+        self.assertEqual(timeline.cursor, 14.0)
+        self.assertEqual(timeline.elapsed, 4.0)
+        self.assertEqual(timeline.speaker_intervals["F"], [(10.0, 11.25)])
+        self.assertEqual(timeline.speaker_intervals["M"], [(11.25, 14.0)])
+
+    def test_narration_timeline_rejects_non_positive_tts_duration(self):
+        timeline = NarrationTimeline()
+        with self.assertRaisesRegex(ValueError, "must be positive"):
+            timeline.append("男", 0)
+
     def test_speaker_interval_builder_normalizes_roles_and_merges_adjacent_segments(self):
         intervals = {"F": [], "M": []}
         append_speaker_interval(intervals, "女", 0.0, 1.0)
@@ -449,10 +466,10 @@ class TimelineModuleTests(unittest.TestCase):
         minimal = Path("build_minimal_story.py").read_text(encoding="utf-8")
         tutorial = Path("media/tutorial_episode.py").read_text(encoding="utf-8")
         compositor = Path("media/avatar_compositor.py").read_text(encoding="utf-8")
-        self.assertIn("append_speaker_interval", daily)
-        self.assertIn("append_speaker_interval", minimal)
+        self.assertIn("NarrationTimeline", daily)
+        self.assertIn("NarrationTimeline", minimal)
         self.assertIn("rebase_speaker_intervals", minimal)
-        self.assertIn("append_speaker_interval", tutorial)
+        self.assertIn("NarrationTimeline", tutorial)
         self.assertIn("speaker_interval_expression", compositor)
 
     def test_extract_dialogues_and_slide_anchors(self):
