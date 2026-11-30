@@ -36,6 +36,35 @@ class FakeBrollEngine:
 
 
 class BrollPolicyTests(unittest.TestCase):
+    def test_all_video_entry_points_use_shared_broll_request_policy(self):
+        from pathlib import Path
+
+        paths = (
+            "media/main_renderer.py",
+            "media/short_renderer.py",
+            "build_minimal_story.py",
+            "build_special_topic.py",
+            "media/tutorial_episode.py",
+            "media/tutorial_short.py",
+        )
+        for path in paths:
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn("fetch_broll_reel(broll_engine,", source, path)
+            self.assertNotIn("broll_engine.fetch_pixabay_broll_reel(", source, path)
+
+    def test_daily_story_special_topic_and_tutorial_use_shared_reports(self):
+        from pathlib import Path
+
+        daily = Path("build_and_upload.py").read_text(encoding="utf-8")
+        story = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        special = Path("build_special_topic.py").read_text(encoding="utf-8")
+        self.assertIn("write_broll_report(", daily)
+        self.assertIn("write_broll_report(", story)
+        self.assertIn("write_broll_report(", special)
+        self.assertIn("format_broll_attribution(", daily)
+        self.assertIn("format_broll_attribution(", story)
+        self.assertIn("format_broll_attribution(", special)
+
     def test_fetch_broll_reel_uses_shared_engine_and_validates_nonempty_file(self):
         engine = FakeBrollEngine()
         with patch("media.broll_policy.os.path.isfile", return_value=True), patch(
