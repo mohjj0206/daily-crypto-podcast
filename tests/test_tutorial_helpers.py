@@ -1,6 +1,9 @@
 """Regression tests for tutorial-script helpers."""
 
+import inspect
 import unittest
+
+import build_special_topic
 
 from scripts.tutorial import (
     _dialogue_lines,
@@ -65,6 +68,11 @@ class TutorialHelperTests(unittest.TestCase):
         self.assertEqual(result["lesson_title"], "比特幣基本概念")
         self.assertEqual(len(result["sections"]), 1)
         self.assertGreaterEqual(len(result["short_lines"]), 2)
+
+    def test_tutorial_publish_bundle_marks_missing_shorts_as_optional(self):
+        source = inspect.getsource(build_special_topic._write_tutorial_publish_bundle)
+        self.assertIn('short_video_path=rendered.get("short_path")', source)
+        self.assertNotIn('short_video_path="tutorial_short.mp4"', source)
 
 
 if __name__ == "__main__":

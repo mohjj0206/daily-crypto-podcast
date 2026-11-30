@@ -1577,7 +1577,7 @@ def _write_tutorial_publish_bundle(rendered, tutorial, main_video_id):
     youtube_uploader.write_publish_bundle(
         pipeline_type="tutorial",
         main_video_path="tutorial_main.mp4",
-        short_video_path="tutorial_short.mp4",
+        short_video_path=rendered.get("short_path"),
         thumb_path="thumb_tutorial.jpg",
         main_title=title,
         main_description=description,
