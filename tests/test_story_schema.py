@@ -70,7 +70,7 @@ class StorySchemaTests(unittest.TestCase):
                 "lines": ["風險必須說清楚"],
                 "dialogue": [{
                     "role": "女",
-                    "text": "[serious]這項風險不能忽略。\\n[excited]但數據確實突破新高！",
+                    "text": "[serious]這項風險不能忽略。\n[excited]但數據確實突破新高！",
                 }],
             }],
         }

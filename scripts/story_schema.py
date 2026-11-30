@@ -21,16 +21,22 @@ def _clean_text(text):
 
 
 def _clean_dialogue_text(text):
-    """清理口播文字但保留段首 TTS 情緒標記，字幕輸出時再由 sanitize_text 移除。"""
+    """清理口播文字但保留所有 TTS 情緒標記，字幕輸出時再由 sanitize_text 移除。"""
     paragraphs = []
-    marker_pattern = re.compile(r"^\s*(\[(?:excited|serious|analytical|debate)\])\s*")
+    marker_pattern = re.compile(r"(\[(?:excited|serious|analytical|debate)\])")
     for paragraph in str(text or "").splitlines():
-        match = marker_pattern.match(paragraph)
-        marker = match.group(1) if match else ""
-        source = paragraph[match.end():] if match else paragraph
-        cleaned = _clean_text(source)
-        if cleaned:
-            paragraphs.append(f"{marker}{cleaned}")
+        pieces = marker_pattern.split(paragraph)
+        cleaned_parts = []
+        for piece in pieces:
+            if not piece:
+                continue
+            if marker_pattern.fullmatch(piece):
+                cleaned_parts.append(piece)
+            else:
+                cleaned_parts.append(_clean_text(piece))
+        cleaned = "".join(cleaned_parts)
+        if cleaned.strip():
+            paragraphs.append(cleaned)
     return "\n".join(paragraphs)
 
 
