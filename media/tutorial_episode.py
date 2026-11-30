@@ -109,8 +109,8 @@ def render_tutorial_episode(
                     "vector": ("vector",),
                 }.get(scene["visual_type"])
                 try:
-                    broll_path = fetch_broll_reel(
-                        broll_engine, query, card_durations[index - 1],
+                    broll_path = fetch_broll_reel(broll_engine,
+                        query, card_durations[index - 1],
                         orientation=broll_engine.HORIZONTAL,
                         clip_seconds=4.0, max_clips=4,
                         image_types=preferred_image_types,
