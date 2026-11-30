@@ -63,6 +63,7 @@ from media.ffmpeg_utils import (
     escape_filter_path as _escape_filter_path,
     ensure_nonempty_file as _ensure_nonempty_file_impl,
     verify_media_output,
+    mux_video_audio,
 )
 from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
@@ -1223,12 +1224,16 @@ def render_short_story(story, main_result):
     )
     _ensure_nonempty_file(short_ass_path, "Shorts 字幕檔")
     subtitle_filter = f"ass='{_escape_filter_path(short_ass_path)}'"
-    subprocess.run(
-        ["ffmpeg", "-y", "-i", "story_short_base.mp4", "-i", short_audio,
-         "-map", "0:v", "-map", "1:a", "-vf", subtitle_filter,
-         "-c:v", "libx264", "-preset", "medium", "-crf", media_engine.VIDEO_CRF,
-         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
-         "-movflags", "+faststart", "-shortest", "story_short.mp4"], check=True,
+    mux_video_audio(
+        "story_short_base.mp4", short_audio, "story_short.mp4",
+        video_filter=subtitle_filter,
+        fps=FPS,
+        crf=media_engine.VIDEO_CRF,
+        preset="medium",
+        audio_bitrate="192k",
+        movflags="+faststart",
+        expected_duration=short_total,
+        tolerance=0.5,
     )
     print(f"[Minimal Shorts] 已燒錄同步字幕：{len(short_subtitle_events)} 個語音區間。")
     _mux_short_story_avatars(
