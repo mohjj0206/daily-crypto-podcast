@@ -62,6 +62,23 @@ class StorySchemaTests(unittest.TestCase):
         self.assertLessEqual(len(result["slides"][0]["lines"][0]), MAX_LINE_CHARS)
         self.assertIn("比特汪", result["opening"][0][1])
 
+    def test_story_normalization_preserves_tts_emotion_markers_in_dialogue(self):
+        raw = {
+            "topic_title": "語氣標記測試",
+            "slides": [{
+                "big": "風險與驚喜",
+                "lines": ["風險必須說清楚"],
+                "dialogue": [{
+                    "role": "女",
+                    "text": "[serious]這項風險不能忽略。\\n[excited]但數據確實突破新高！",
+                }],
+            }],
+        }
+        dialogue = _normalize_story(json.dumps(raw, ensure_ascii=False), [], {})["slides"][0]["dialogue"][0][1]
+        self.assertIn("[serious]", dialogue)
+        self.assertIn("[excited]", dialogue)
+        self.assertIn("風險不能忽略", dialogue)
+
     def test_story_normalization_preserves_complete_slide_copy(self):
         raw = {
             "topic_title": "完整主題",

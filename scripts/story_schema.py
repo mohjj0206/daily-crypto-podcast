@@ -20,6 +20,20 @@ def _clean_text(text):
 
 
 
+def _clean_dialogue_text(text):
+    """清理口播文字但保留段首 TTS 情緒標記，字幕輸出時再由 sanitize_text 移除。"""
+    paragraphs = []
+    marker_pattern = re.compile(r"^\s*(\[(?:excited|serious|analytical|debate)\])\s*")
+    for paragraph in str(text or "").splitlines():
+        match = marker_pattern.match(paragraph)
+        marker = match.group(1) if match else ""
+        source = paragraph[match.end():] if match else paragraph
+        cleaned = _clean_text(source)
+        if cleaned:
+            paragraphs.append(f"{marker}{cleaned}")
+    return "\n".join(paragraphs)
+
+
 def _len_lines(slide):
     return [str(x).strip() for x in (slide.get("lines") or []) if str(x).strip()]
 
@@ -86,7 +100,7 @@ def _normalize_story(raw, news_items, prices, require_source=False):
     opening = []
     for line in data.get("opening") or []:
         role = "男" if str(line.get("role")) == "男" else "女"
-        text = _clean_text(line.get("text"))
+        text = _clean_dialogue_text(line.get("text"))
         if text:
             opening.append((role, text))
     # 開場沒有內容時，用一句不報價的預設開場。
@@ -102,7 +116,7 @@ def _normalize_story(raw, news_items, prices, require_source=False):
         dialogue = []
         for line in slide.get("dialogue") or []:
             role = "男" if str(line.get("role")) == "男" else "女"
-            text = _clean_text(line.get("text"))
+            text = _clean_dialogue_text(line.get("text"))
             if text:
                 dialogue.append((role, text))
         if not dialogue:
@@ -151,7 +165,7 @@ def _normalize_story(raw, news_items, prices, require_source=False):
     closing = []
     for line in data.get("closing") or []:
         role = "男" if str(line.get("role")) == "男" else "女"
-        text = _clean_text(line.get("text"))
+        text = _clean_dialogue_text(line.get("text"))
         if text:
             closing.append((role, text))
     if not closing:
