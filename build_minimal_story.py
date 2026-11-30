@@ -49,7 +49,7 @@ from scripts.story_research import (
     _section_covered_by_content,
 )
 
-from media.timeline import distribute_reveal_timestamps as _distribute_reveal_impl
+from media.timeline import (append_speaker_interval, rebase_speaker_intervals, distribute_reveal_timestamps as _distribute_reveal_impl)
 from media.story_subtitles import (
     build_ass as _build_story_ass_impl,
     clean_subtitle_text as _clean_story_subtitle_impl,
@@ -764,7 +764,7 @@ def render_main_story(story):
             segment_end = cursor + page_dur
             subtitle_events.append((segment_start, segment_end, display))
             role = groups[idx][0] if idx < len(groups) else "男"
-            speaker_intervals["F" if role == "女" else "M"].append((segment_start, segment_end))
+            append_speaker_interval(speaker_intervals, role, segment_start, segment_end)
             page_audio.append(fn)
         page_audio_path = concat_audio(page_audio, f"story_page_{len(page_data)}.mp3")
         reveal_segments = [
@@ -1260,14 +1260,12 @@ def render_short_story(story, main_result):
                     short_offset + min(float(page_item["dur"]), end - page_start),
                     spoken,
                 ))
+        rebased_speakers = rebase_speaker_intervals(
+            source_speakers, page_start, page_end, short_offset
+        )
         for role in ("F", "M"):
-            for start, end in source_speakers.get(role, []):
-                start, end = float(start), float(end)
-                if start >= page_start - 0.001 and end <= page_end + 0.001:
-                    short_speaker_intervals[role].append((
-                        short_offset + max(0.0, start - page_start),
-                        short_offset + min(float(page_item["dur"]), end - page_start),
-                    ))
+            for start, end in rebased_speakers[role]:
+                append_speaker_interval(short_speaker_intervals, role, start, end)
         short_offset += float(page_item["dur"])
     if not short_subtitle_events:
         raise RuntimeError("[Minimal Shorts] 沒有可用的旁白字幕事件，停止輸出無字幕短影音。")
