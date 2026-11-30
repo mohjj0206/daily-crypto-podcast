@@ -217,7 +217,7 @@ def render_short_video(sdata, mdata, config, *, dependencies):
                 r"{\\b1\\c&H0024BFFF&}\\1{\\b0\\c&H0000D7FF&}",
                 chunk,
             )
-            highlighted = r"{\an2\pos(540,1902)}" + highlighted
+            highlighted = r"{\an2\q2\pos(540,1902)}" + highlighted
             short_subtitle_events.append(
                 f"Dialogue: 0,{fmt_ass_t(segment_time)},{fmt_ass_t(subtitle_end)},"
                 f"Default,,0,0,0,,{highlighted}"
