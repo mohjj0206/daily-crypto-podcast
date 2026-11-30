@@ -240,6 +240,47 @@ class SharedVideoRenderSmokeTests(unittest.TestCase):
                     avatar_size=32,
                     audio_bitrate="96k",
                 )
+                from PIL import ImageDraw
+                circle_mask = Image.new("L", (32, 32), 0)
+                ImageDraw.Draw(circle_mask).ellipse((0, 0, 31, 31), fill=255)
+                circle_mask.save("circle_mask.png")
+                for filename, color in (
+                    ("cat_shocked_react.mp4", "red"),
+                    ("dog_shocked_react.mp4", "blue"),
+                ):
+                    subprocess.run(
+                        [
+                            "ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i",
+                            f"color=c={color}:s=64x64:r=24:d=1",
+                            "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", filename,
+                        ],
+                        check=True, capture_output=True,
+                    )
+                mux_speaker_avatars(
+                    "base.mp4", "voice.mp3", "host_reaction_smoke.mp4",
+                    {"F": [(0.0, 0.5)], "M": [(0.5, 1.0)]},
+                    0.0, 1.0,
+                    create_speaker_avatars=lambda _talk_videos: {
+                        "cat_idle": "cat_idle.png",
+                        "cat_speaking": "cat_talk.png",
+                        "dog_idle": "dog_idle.png",
+                        "dog_speaking": "dog_talk.png",
+                        "circle_mask": "circle_mask.png",
+                    },
+                    video_fps=24, video_crf="28", subtitle_path="smoke.ass",
+                    cat_position=(8, 100), dog_position=(280, 100), avatar_size=32,
+                    audio_bitrate="96k",
+                    reaction_intervals={
+                        "cat": [{"start": 0.1, "end": 0.4}],
+                        "dog": [{"start": 0.6, "end": 0.9}],
+                    },
+                )
+                reaction_duration = verify_media_output(
+                    "host_reaction_smoke.mp4", expected_duration=1.0, tolerance=0.35
+                )
+                self.assertGreater(reaction_duration, 0.5)
+                self.assertGreater(os.path.getsize("host_reaction_smoke.mp4"), 0)
+
                 host_duration = verify_media_output(
                     "host_smoke.mp4", expected_duration=1.0, tolerance=0.35
                 )
