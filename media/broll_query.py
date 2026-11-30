@@ -85,8 +85,8 @@ def _normalize_query(value):
 def build_search_queries(keywords, max_queries=8):
     """Turn long or abstract storyboard text into short Pixabay-friendly queries.
 
-    Explicit short queries are preserved first for backwards compatibility.  Long
-    prompts are followed by compact scene queries and retained last for recall.
+    All explicit short queries are preserved before generated alternatives. This
+    prevents expansion of the first topic from crowding out later specific topics.
     """
     if not keywords:
         return []
@@ -96,21 +96,22 @@ def build_search_queries(keywords, max_queries=8):
         else [str(item).strip() for item in keywords if str(item).strip()]
     )
     output = []
+    expansions = []
     deferred = []
 
-    def add(value):
+    def add(target, value):
         value = re.sub(r"\s+", " ", str(value or "")).strip()
         if not value or re.search(r"[\u3400-\u9fff\uf900-\ufaff]", value):
             return
         key = value.lower()
-        if key not in {item.lower() for item in output} and len(output) < max_queries:
-            output.append(value)
+        if key not in {item.lower() for item in target} and len(target) < max_queries:
+            target.append(value)
 
     for raw in raw_values:
         words = _tokens(raw)
         compact = _normalize_query(raw)
         if len(words) <= 5:
-            add(compact or raw)
+            add(output, compact or raw)
         else:
             deferred.append(compact or raw)
 
@@ -125,19 +126,20 @@ def build_search_queries(keywords, max_queries=8):
             )
             if rule_matches:
                 matched.extend(phrases)
-        for phrase in matched:
-            add(phrase)
+        expansions.extend(matched)
 
         # Keep entity-specific search as a late, optional precision attempt.
         for entity, aliases in _ASSET_ALIASES.items():
             if words & aliases:
                 scene = next((p for p in matched if p), "")
                 if scene and entity not in scene.lower():
-                    add(f"{entity} {scene}")
+                    expansions.append(f"{entity} {scene}")
                 break
 
+    for phrase in expansions:
+        add(output, phrase)
     for raw in deferred:
-        add(raw)
+        add(output, raw)
     return output[:max_queries]
 
 
