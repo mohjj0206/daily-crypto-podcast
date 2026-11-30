@@ -63,6 +63,7 @@ def render_short_video(sdata, mdata, config, *, dependencies):
     short_subtitle_visual_width = dependencies["short_subtitle_visual_width"]
     split_short_subtitle_text = dependencies["split_short_subtitle_text"]
     synth_audio_segment = dependencies["synth_audio_segment"]
+    create_speaker_avatars = dependencies["create_speaker_avatars"]
     is_test = config["is_test"]
     today_str = config["today_str"]
     short_target_chars = 45 if is_test else 230
@@ -191,9 +192,9 @@ def render_short_video(sdata, mdata, config, *, dependencies):
         "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, "
         "MarginV, Effect, Text\n"
     )
-    short_caption_font = ImageFont.truetype(get_system_font_path(), 68)
+    short_caption_font = ImageFont.truetype(get_system_font_path(), 54)
     short_caption_measure = ImageDraw.Draw(Image.new("RGB", (1, 1)))
-    short_caption_max_width = SHORT_VIDEO_WIDTH - 160
+    short_caption_max_width = SHORT_VIDEO_WIDTH - 440
     short_subtitle_events = []
     short_subtitle_timeline = []
     subtitle_time = 0.0
@@ -220,7 +221,7 @@ def render_short_video(sdata, mdata, config, *, dependencies):
                 r"{\\b1\\c&H0024BFFF&}\\1{\\b0\\c&H0000D7FF&}",
                 chunk,
             )
-            highlighted = r"{\an2\pos(540,1650)}" + highlighted
+            highlighted = r"{\an2\pos(540,1902)}" + highlighted
             short_subtitle_events.append(
                 f"Dialogue: 0,{fmt_ass_t(segment_time)},{fmt_ass_t(subtitle_end)},"
                 f"Default,,0,0,0,,{highlighted}"
@@ -243,18 +244,21 @@ def render_short_video(sdata, mdata, config, *, dependencies):
 
     speaker_timeline = _build_short_speaker_timeline(short_segments, short_dialogues)
     speaker_timeline_json = json.dumps(speaker_timeline, ensure_ascii=False)
-    avatar_markup = '<div class="avatar-placeholder">喵・汪</div>'
-    if os.path.exists("avatar.png"):
-        with Image.open("avatar.png") as avatar:
-            avatar_buffer = io.BytesIO()
-            avatar.convert("RGBA").resize(
-                (240, 240), Image.LANCZOS
-            ).save(avatar_buffer, format="PNG")
-        avatar_encoded = base64.b64encode(avatar_buffer.getvalue()).decode("ascii")
-        avatar_markup = (
-            '<img class="avatar" alt="以太喵與比特汪" '
-            f'src="data:image/png;base64,{avatar_encoded}">'
-        )
+    host_assets = create_speaker_avatars({
+        "cat": "cat_vtober.mp4" if os.path.exists("cat_vtober.mp4") else None,
+        "dog": "dor_vtober.mp4" if os.path.exists("dor_vtober.mp4") else None,
+    })
+
+    def host_image_data(path):
+        with Image.open(path) as avatar:
+            buffer = io.BytesIO()
+            avatar.convert("RGBA").resize((160, 160), Image.LANCZOS).save(buffer, format="PNG")
+        return base64.b64encode(buffer.getvalue()).decode("ascii")
+
+    avatar_markup = (
+        f'<img class="avatar cat" alt="以太喵" src="data:image/png;base64,{host_image_data(host_assets["cat_idle"])}">'
+        f'<img class="avatar dog" alt="比特汪" src="data:image/png;base64,{host_image_data(host_assets["dog_idle"])}">'
+    )
 
     short_highlight_state = {"remaining": 3}
     short_highlights = [
@@ -359,9 +363,13 @@ body {{
   overflow:hidden; background:#090d16;
   transform:scale({SHORT_OUTPUT_SCALE}); transform-origin:top left;
 }}
+.short-stage::after {{
+  content:""; position:absolute; left:0; right:0; bottom:0; height:10%;
+  z-index:2; background:#090d16; border-top:2px solid rgba(148,163,184,.35);
+}}
 .broll-bg {{
   /* 直式 Pixabay 影片作為全螢幕背景，口播資訊固定疊加。 */
-  position:absolute; inset:0; z-index:1; width:100%; height:100%;
+  position:absolute; inset:0 auto auto 0; z-index:1; width:100%; height:90%;
   object-fit:cover; opacity:1;
   animation:none;
 }}
@@ -380,22 +388,20 @@ body {{
   background:linear-gradient(90deg,transparent,#38bdf8,transparent); content:"";
 }}
 .avatar {{
-  position:absolute; top:78px; left:240px; width:240px; height:240px; z-index:3;
-  object-fit:contain; border:3px solid #fbbf24; border-radius:50%;
-  box-shadow:0 0 34px rgba(251,191,36,.38); animation:avatarIn .8s ease-out both;
+  position:absolute; bottom:16px; width:160px; height:160px; z-index:3;
+  object-fit:cover; border:3px solid #fbbf24; border-radius:50%;
+  box-shadow:0 0 20px rgba(251,191,36,.28);
 }}
 .avatar-placeholder {{
-  position:absolute; top:78px; left:240px; width:240px; height:240px; z-index:3;
+  position:absolute; bottom:16px; left:36px; width:160px; height:160px; z-index:3;
   display:grid; place-items:center; border:3px solid #fbbf24; border-radius:50%;
   color:#fbbf24; background:#111827; font-size:52px;
 }}
-@keyframes avatarIn {{
-  from {{ opacity:0; transform:scale(.75); }}
-  to {{ opacity:1; transform:scale(1); }}
-}}
-/* 保留原本雙主持人合照；依實際 TTS 片段標示當下發言者。 */
+.avatar.cat {{ left:36px; }}
+.avatar.dog {{ right:36px; }}
 .avatar {{ transition:border-color .18s ease, box-shadow .18s ease; }}
 .speaker-cue {{
+  display:none !important;
   position:absolute; top:326px; left:0; right:0; z-index:4;
   width:max-content; max-width:80%; margin:0 auto; padding:8px 22px;
   border:2px solid rgba(148,163,184,.65); border-radius:999px;
@@ -591,7 +597,7 @@ window.fitShortLayout = () => {{
 
     mux_command = [
         "ffmpeg", "-y", "-i", "short_visual.mp4", "-i", "short_audio.wav",
-        "-vf", "ass=subs_short.ass",
+        "-vf", "crop=iw:trunc(ih*0.9/2)*2:0:0,pad=iw:ih*10/9:0:0:color=0x090d16,ass=subs_short.ass",
     ]
     if is_test:
         mux_command.extend(["-af", "apad=whole_dur=15", "-t", "15"])
