@@ -43,7 +43,7 @@ def normalize_scene(scene, index, *, fallback_query=""):
         "motion": motion,
         "overlay_text": overlay,
         "emphasis_words": emphasis,
-        "transition": _clean(scene.get("transition") or "fade", 20).lower(),
+        "transition": transition,
     }
 
 
