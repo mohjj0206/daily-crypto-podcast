@@ -181,9 +181,45 @@ class MiniStoryConfigurationTests(unittest.TestCase):
         import inspect
 
         source = inspect.getsource(build_minimal_story.render_short_story)
-        self.assertIn("short_pages = all_pages[:2]", source)
-        self.assertIn("short_pages.append(all_pages[-1])", source)
+        self.assertIn("_select_minimal_short_story_pages", source)
         self.assertIn("short_offset + max(0.0, start - page_start)", source)
+
+    def test_short_story_selection_keeps_full_ending_under_90_seconds(self):
+        pages = [
+            {"dur": 20.0, "page": {"big": "開場"}},
+            {"dur": 25.0, "page": {"big": "核心證據"}},
+            {"dur": 30.0, "page": {"big": "補充分析"}},
+            {"dur": 25.0, "page": {"big": "結論"}},
+        ]
+
+        selected = build_minimal_story._select_minimal_short_story_pages(pages)
+
+        self.assertEqual([item["page"]["big"] for item in selected],
+                         ["開場", "核心證據", "結論"])
+        self.assertEqual(sum(item["dur"] for item in selected), 70.0)
+
+    def test_short_story_selection_stops_before_oversized_middle_page(self):
+        pages = [
+            {"dur": 20.0, "page": {"big": "開場"}},
+            {"dur": 55.0, "page": {"big": "過長核心"}},
+            {"dur": 15.0, "page": {"big": "不應跳接的後續"}},
+            {"dur": 25.0, "page": {"big": "結論"}},
+        ]
+
+        selected = build_minimal_story._select_minimal_short_story_pages(pages)
+
+        self.assertEqual([item["page"]["big"] for item in selected],
+                         ["開場", "結論"])
+        self.assertEqual(sum(item["dur"] for item in selected), 45.0)
+
+    def test_short_story_selection_rejects_opening_and_ending_over_limit(self):
+        pages = [
+            {"dur": 50.0, "page": {"big": "開場"}},
+            {"dur": 45.0, "page": {"big": "結論"}},
+        ]
+
+        with self.assertRaisesRegex(RuntimeError, "必須縮寫旁白"):
+            build_minimal_story._select_minimal_short_story_pages(pages)
 
     def test_reveal_timeline_starts_after_capture_assets_are_ready(self):
         import inspect
