@@ -87,7 +87,7 @@ class StorySubtitleSemanticTests(unittest.TestCase):
         self.assertEqual(parsed[-1][1], "0:00:04.00")
         for previous, current in zip(parsed, parsed[1:]):
             self.assertEqual(previous[1], current[0])
-        visible_text = "".join(re.sub(r"^\\{.*?\\}", "", line.split(",", 9)[9]) for line in dialogue_lines)
+        visible_text = "".join(re.sub(r"^\{.*?\}", "", line.split(",", 9)[9]) for line in dialogue_lines)
         self.assertEqual(visible_text, spoken)
 
 
