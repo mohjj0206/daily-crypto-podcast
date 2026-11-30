@@ -1,6 +1,7 @@
 """Shorts 直式短影音的旁白、字幕、B-roll 與成片合成。"""
 
 import base64
+from media.avatar_compositor import _scale_ass_font_sizes
 import html
 import io
 import json
@@ -599,6 +600,7 @@ window.fitShortLayout = () => {{
         finally:
             browser.close()
 
+    _scale_ass_font_sizes("subs_short.ass", 1.5)
     mux_command = [
         "ffmpeg", "-y", "-i", "short_visual.mp4", "-i", "short_audio.wav",
         "-vf", "ass=subs_short.ass",
