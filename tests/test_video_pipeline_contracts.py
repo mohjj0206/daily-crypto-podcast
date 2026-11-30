@@ -46,6 +46,8 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
     def test_host_composition_is_owned_by_shared_compositor(self):
         daily = Path("media/main_renderer.py").read_text(encoding="utf-8")
         minimal = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        minimal_short = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        self.assertIn("story_short_host_reactions.json", minimal_short)
         compositor = Path("media/avatar_compositor.py").read_text(encoding="utf-8")
         self.assertIn('dependencies["mux_speaker_avatars"]', daily)
         self.assertIn("_mux_speaker_avatars(", minimal)
@@ -59,6 +61,7 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             "build_minimal_story.py": "story_host_reactions.json",
             "build_special_topic.py": "topic_host_reactions.json",
             "media/tutorial_episode.py": "tutorial_host_reactions.json",
+            "media/tutorial_short.py": "tutorial_short_host_reactions.json",
         }
         for path, report_name in contracts.items():
             source = Path(path).read_text(encoding="utf-8")
