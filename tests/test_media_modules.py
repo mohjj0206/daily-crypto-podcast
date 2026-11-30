@@ -725,6 +725,33 @@ class TTSModuleTests(unittest.TestCase):
         self.assertIn('rate="96%" pitch="-2.0st"', ssml)
         self.assertIn('rate="110%" pitch="+2.2st"', ssml)
 
+    def test_ssml_switches_explicit_emotion_markers_mid_paragraph(self):
+        ssml = build_ssml_inner(
+            "[serious]這項風險不能忽略。[excited]但接下來的數據令人驚訝！"
+        )
+        serious = 'rate="96%" pitch="-2.0st"'
+        excited = 'rate="110%" pitch="+2.2st"'
+        self.assertEqual(ssml.count(serious), 1)
+        self.assertEqual(ssml.count(excited), 1)
+        self.assertLess(ssml.index(serious), ssml.index(excited))
+        self.assertNotIn("[serious]", ssml)
+        self.assertNotIn("[excited]", ssml)
+
+    def test_ssml_explicit_emotion_persists_until_next_marker(self):
+        ssml = build_ssml_inner(
+            "[serious]第一句說明風險。第二句補充風險。"
+            "[debate]第三句提出質疑？"
+        )
+        self.assertEqual(ssml.count('rate="96%" pitch="-2.0st"'), 2)
+        self.assertEqual(ssml.count('rate="108%" pitch="+1.0st"'), 1)
+
+    def test_ssml_infers_emotion_after_explicit_marker_scope_ends_only_on_new_tag(self):
+        ssml = build_ssml_inner(
+            "[serious]風險不能忽略。[excited]數據突破新高！"
+        )
+        self.assertIn("不能忽略", ssml)
+        self.assertIn("突破新高", ssml)
+
 
 class FinalizationModuleTests(unittest.TestCase):
     def test_shared_mux_uses_standard_encoding_and_verifies_output(self):
