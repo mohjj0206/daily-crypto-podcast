@@ -56,6 +56,7 @@ jobs:
             broll_engine.py \
             media_asset_library.py \
             media/broll_visual_relevance.py \
+            media/broll_policy.py \
             presentation.py \
             market_data.py \
             data/news.py \
