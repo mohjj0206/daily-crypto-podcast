@@ -42,6 +42,36 @@ class NarrationTimeline:
     def elapsed(self):
         return self.cursor - self.start_time
 
+    def append_group(self, segments):
+        """將一個頁面／卡片的多句旁白作為原子群組加入共用時鐘。
+
+        segments 為 (speaker_role, tts_duration) 序列。先完整驗證輸入，
+        再寫入區間，避免卡片資料錯誤時留下半套時間軸。
+        回傳絕對起訖秒數及每句的 (start, end)。
+        """
+        normalized = []
+        for role, duration in segments:
+            speaker = normalize_speaker_key(role)
+            duration = float(duration)
+            if duration <= 0:
+                raise ValueError(
+                    f"Narration segment duration must be positive: {duration}"
+                )
+            normalized.append((speaker, duration))
+        if not normalized:
+            raise ValueError("Narration group must contain at least one segment.")
+
+        group_start = self.cursor
+        ranges = [
+            self.append(speaker, duration)
+            for speaker, duration in normalized
+        ]
+        return {
+            "start": group_start,
+            "end": self.cursor,
+            "segments": ranges,
+        }
+
     def append(self, role, duration):
         duration = float(duration)
         if duration <= 0:
