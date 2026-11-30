@@ -46,7 +46,7 @@ def fetch_broll_reel(
 
     if not path and hasattr(engine, "fetch_pixabay_image_reel"):
         try:
-            if image_types:
+            if image_types or motion != "slow_zoom_in":
                 path = engine.fetch_pixabay_image_reel(
                     keywords, duration, orientation=orientation,
                     image_types=image_types, motion=motion,
