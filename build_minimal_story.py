@@ -178,38 +178,14 @@ def read_chatgpt_material():
 
 
 def _validate_story_video(path, label):
-    """發布前確認極簡故事影音檔案存在且同時含有影音串流。"""
-    if not path or not os.path.isfile(path) or os.path.getsize(path) <= 0:
-        raise RuntimeError(f"{label} 渲染檔不存在或為空，停止發佈。")
-    probe = subprocess.run(
-        [
-            "ffprobe", "-v", "error",
-            "-show_entries", "format=duration:stream=codec_type",
-            "-of", "json", path,
-        ],
-        check=True,
-        capture_output=True,
-        text=True,
-        timeout=30,
-    )
-    metadata = json.loads(probe.stdout or "{}")
-    stream_types = {
-        str(stream.get("codec_type") or "")
-        for stream in metadata.get("streams") or []
-    }
-    try:
-        duration = float((metadata.get("format") or {}).get("duration") or 0)
-    except (TypeError, ValueError):
-        duration = 0.0
-    if duration <= 0 or not {"video", "audio"}.issubset(stream_types):
-        raise RuntimeError(
-            f"{label} 影音串流驗收失敗：{duration:.3f}s，{sorted(stream_types)}"
-        )
+    """相容入口：使用共用 ffprobe 影音驗收並保留 Minimal QA 訊息。"""
+    duration = verify_media_output(path, require_audio=True)
+    size_bytes = os.path.getsize(path)
     print(
         f"[Minimal Render QA] {label} 通過：{duration:.2f}s，"
-        f"{os.path.getsize(path):,} bytes。"
+        f"{size_bytes:,} bytes。"
     )
-    return {"duration_seconds": round(duration, 3), "size_bytes": os.path.getsize(path)}
+    return {"duration_seconds": round(duration, 3), "size_bytes": size_bytes}
 
 
 # ── 單一主題 × 生活比喻 寫稿引擎 ──────────────────────────
