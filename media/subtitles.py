@@ -27,7 +27,7 @@ def clean_caption_text(text):
         if unicodedata.category(char).startswith("P"):
             previous = value[index - 1] if index else ""
             following = value[index + 1] if index + 1 < len(value) else ""
-            numeric_separator = char in "., " and previous.isdigit() and following.isdigit()
+            numeric_separator = (char in "., " and previous.isdigit() and following.isdigit()) or (char == "%" and previous.isdigit())
             identifier_separator = (
                 char in "-_" and previous.isascii() and following.isascii()
                 and previous.isalnum() and following.isalnum()

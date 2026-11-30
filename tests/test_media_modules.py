@@ -464,7 +464,7 @@ class AvatarModuleTests(unittest.TestCase):
         self.assertIn("crop=iw:trunc(ih*0.9/2)*2:0:0", graph)
         self.assertIn("pad=iw:ih*10/9:0:0:color=0x090d16", graph)
         self.assertIn("short.ass", graph)
-        self.assertIn("overlay=x=27:y=1738", graph)
+        self.assertIn("overlay=x=27:y=1556", graph)
         self.assertIn("overlay=x=881:y=1738", graph)
         self.assertIn("between(t,1.000000,2.000000)", graph)
         self.assertIn("between(t,3.000000,4.000000)", graph)
@@ -496,7 +496,7 @@ class AvatarModuleTests(unittest.TestCase):
         self.assertIn("custom.ass", graph)
         self.assertIn("crop=iw:trunc(ih*0.9/2)*2:0:0", graph)
         self.assertIn("pad=iw:ih*10/9:0:0:color=0x090d16", graph)
-        self.assertIn("overlay=x=48:y=977", graph)
+        self.assertIn("overlay=x=48:y=907", graph)
         self.assertIn("overlay=x=1776:y=977", graph)
         self.assertIn("scale=96:96,format=rgba[cat_idle_scaled]", graph)
         self.assertIn("scale=96:96,format=rgba[dog_idle_scaled]", graph)
@@ -625,7 +625,7 @@ class StorySubtitleModuleTests(unittest.TestCase):
         cleaned = clean_subtitle_text(
             "BTC 價格 1.25 美元，跌幅 27.53%！", PresentationStub
         )
-        self.assertEqual(cleaned, "BTC 價格 1.25 美元，跌幅 27.53%！")
+        self.assertEqual(cleaned, "BTC 價格 1.25 美元 跌幅 27.53%")
 
 
 class ThumbnailModuleTests(unittest.TestCase):

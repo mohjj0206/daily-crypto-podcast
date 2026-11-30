@@ -360,17 +360,17 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
 .stage .metric-value {{ overflow-wrap:anywhere !important; }}
 
 /* Shared 80/20 layout: story slides use the upper 80%; lower 20% stays clear for hosts and captions. */
-.stage .content {
+.stage .content {{
   left:5% !important; right:5% !important; top:4% !important; width:90% !important;
   height:auto !important; max-height:76% !important; padding:0 !important; margin:0 !important;
   border:0 !important; border-radius:0 !important; background:transparent !important;
   box-shadow:none !important; backdrop-filter:none !important;
-}
+}}
 .stage .metric-card,.stage .panel,.stage .insight,.stage .impact-quote-box,
-.stage .versus-panel,.stage .spotlight-card,.stage .spotlight-visual,.stage .timeline-card {
+.stage .versus-panel,.stage .spotlight-card,.stage .spotlight-visual,.stage .timeline-card {{
   padding:0 !important; border:0 !important; border-radius:0 !important;
   background:transparent !important; box-shadow:none !important; backdrop-filter:none !important;
-}
+}}
 </style></head>
 <body>
 <div class="stage{' has-broll' if background_markup else ''}" style="--slide-duration:{max(0.1, float(slide_duration)):.3f}s;">

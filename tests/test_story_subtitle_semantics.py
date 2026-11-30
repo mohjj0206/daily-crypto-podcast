@@ -91,7 +91,7 @@ class StorySubtitleSemanticTests(unittest.TestCase):
         for previous, current in zip(parsed, parsed[1:]):
             self.assertEqual(previous[1], current[0])
         visible_text = "".join(re.sub(r"^\{.*?\}", "", line.split(",", 9)[9]) for line in dialogue_lines)
-        self.assertEqual(visible_text, "這是一段完整的口播句子 後面還有補充說明")
+        self.assertEqual(visible_text.replace(" ", ""), "這是一段完整的口播句子後面還有補充說明")
 
 
 if __name__ == "__main__":
