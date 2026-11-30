@@ -268,7 +268,7 @@ def _build_story_prompt(news_items, prices):
   "yt_title": "24～42 字元、精準反映本集內容的標題",
   "opening": [{{"role": "男", "text": "開場 20～30 秒切入主題；只有報價與主題直接相關時才提 BTC／ETH"}}],
   "closing_title": "能準確表達本集最後判斷的完整標題",
-  "closing": [{{"role": "女", "text": "1～2 段雙人收尾口播，回扣證據結論、指出未知與待驗證證據，最後自然邀請觀眾追蹤幣看深潛"}}],
+  "closing": [{{"role": "女", "text": "先用證據收束本集核心判斷，指出仍未知的地方"}}, {{"role": "男", "text": "補充下一個值得觀察的證據，最後自然邀請觀眾追蹤幣看深潛"}}],
   "slides": [
     {{
       "big": "完整呈現本頁主旨的標題，不可截斷專有名詞",
@@ -375,7 +375,7 @@ def _build_custom_prompt(material, prices, target_min_chars=None, target_max_cha
   "yt_title": "24～42 字元、精準反映本集內容的標題",
   "opening": [{{"role": "男", "text": "開場 20～30 秒切入主題；只有報價與主題直接相關時才提 BTC／ETH"}}],
   "closing_title": "能準確表達本集最後判斷的完整標題",
-  "closing": [{{"role": "女", "text": "1～2 段雙人收尾口播，回扣證據結論、指出未知與待驗證證據，最後自然邀請觀眾追蹤幣看深潛"}}],
+  "closing": [{{"role": "女", "text": "先用證據收束本集核心判斷，指出仍未知的地方"}}, {{"role": "男", "text": "補充下一個值得觀察的證據，最後自然邀請觀眾追蹤幣看深潛"}}],
   "slides": [
     {{
       "big": "完整呈現本頁主旨的標題，不可截斷專有名詞",
