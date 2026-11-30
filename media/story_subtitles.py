@@ -97,12 +97,12 @@ def build_ass(events, out_path, *, main_width, main_height, media_engine, presen
         # A TTS segment is one semantic utterance. Wrap it visually, but keep
         # every wrapped line on the same start/end interval so a sentence is
         # never presented as two separately timed fragments.
-        wrapped_text = r"\\N".join(chunks)
+        wrapped_text = r"\N".join(chunks)
         center_x = int(main_width / 2)
         baseline_y = int(main_height - margin_v)
         lines.append(
             f"Dialogue: 0,{fmt_ass(start)},{fmt_ass(end)},"
-            f"Main,,0,0,0,,{{\\\\an2\\\\pos({center_x},{baseline_y})}}{wrapped_text}"
+            f"Main,,0,0,0,,{{\\an2\\pos({center_x},{baseline_y})}}{wrapped_text}"
         )
     if not lines:
         raise ValueError("字幕事件為空，拒絕輸出沒有字幕的影片。")
