@@ -10,6 +10,7 @@ import tempfile
 
 from media.broll_policy import attach_output_validation, fetch_broll_reel, write_broll_report
 from media.timeline import NarrationTimeline
+from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.storyboard import normalize_scene
 from media.ffmpeg_utils import mux_video_audio
 
@@ -122,6 +123,35 @@ def render_tutorial_short(tutorial, *, dependencies):
             f'<img class="host {side} talk" alt="" src="data:image/png;base64,{talk_sources.get(role, talk_sources["男"])}" '
             f'style="animation-delay:{segment_start:.3f}s;animation-duration:{max(segment_end - segment_start, 0.1):.3f}s">'
         )
+    short_reaction_events = []
+    for index, (_, _filename, spoken, _segment_duration) in enumerate(results):
+        if index >= len(short_segment_times):
+            continue
+        segment_start, segment_end, _role = short_segment_times[index]
+        short_reaction_events.append({
+            "start_seconds": segment_start,
+            "end_seconds": segment_end,
+            "text": spoken,
+        })
+    short_reactions = build_reaction_intervals(
+        short_reaction_events, narration_timeline.speaker_intervals
+    )
+    write_reaction_report(
+        "tutorial_short_host_reactions.json", "tutorial_short", short_reactions
+    )
+    for speaker in ("cat", "dog"):
+        reaction_path = f"{speaker}_shocked_react.mp4"
+        if not short_reactions.get(speaker) or not os.path.isfile(reaction_path):
+            continue
+        with open(reaction_path, "rb") as handle:
+            reaction_data = base64.b64encode(handle.read()).decode("ascii")
+        for reaction in short_reactions[speaker]:
+            hosts.append(
+                f'<video class="host {speaker} reaction" muted autoplay playsinline loop '
+                f'src="data:video/mp4;base64,{reaction_data}" '
+                f'style="animation-delay:{reaction["start"]:.3f}s;'
+                f'animation-duration:{reaction["end"] - reaction["start"]:.3f}s"></video>'
+            )
     avatars = "".join(hosts)
     short_broll_query = presentation.assign_broll_query({
         "title": tutorial.get("title", ""),
@@ -188,6 +218,10 @@ article {{ position:absolute; inset:0; display:grid; place-items:center; padding
 .host.cat {{ left:150px; }}
 .host.dog {{ right:150px; }}
 .host.talk {{ opacity:0; animation:speak linear 1; }}
+.host.reaction {{ opacity:0; clip-path:circle(50%); animation:reactionVisible linear both; }}
+@keyframes reactionVisible {{
+  0% {{ opacity:0; }} 2%,98% {{ opacity:1; }} 100% {{ opacity:0; }}
+}}
 @keyframes speak {{ 0%,100% {{ opacity:1; }} }}
 </style></head><body>{short_broll_markup}<div class="badge">{badge}</div><h1>{hook}</h1><div class="deck">{''.join(cards)}</div>{avatars}</body></html>"""
     with sync_playwright() as playwright:
