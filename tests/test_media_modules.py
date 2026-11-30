@@ -289,6 +289,17 @@ class BrandingModuleTests(unittest.TestCase):
             self.assertIn("prepare_intro_audio", source)
             self.assertIn("render_intro_video", source)
 
+
+    def test_special_topic_uses_shared_narration_timeline_and_host_compositor(self):
+        from pathlib import Path
+
+        source = Path("build_special_topic.py").read_text(encoding="utf-8")
+        self.assertIn("NarrationTimeline(start_time=intro_duration)", source)
+        self.assertIn("SPECIAL_SPEAKER_INTERVALS = narration_timeline.speaker_intervals", source)
+        self.assertIn("mux_speaker_avatars(", source)
+        self.assertIn('subtitle_path="subs_topic.ass"', source)
+        self.assertNotIn('mux_video_audio(\n        "topic_base.mp4"', source)
+
     def test_outro_helpers_are_exposed_without_eager_image_or_video_work(self):
         self.assertTrue(callable(create_outro_frame))
         self.assertTrue(callable(create_outro_video))
