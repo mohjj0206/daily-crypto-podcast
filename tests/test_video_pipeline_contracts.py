@@ -77,7 +77,7 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn('"short_broll_manifest.json"', source)
         self.assertIn('"daily_shorts"', source)
         self.assertIn('"native_fallback"', source)
-        self.assertIn("short_broll_stats[\"missing_key\"]", source)
+        self.assertIn("short_broll_stats[\'missing_key\']", source)
 
 
 @unittest.skipUnless(
