@@ -272,12 +272,23 @@ def mux_vertical_speaker_avatars(
         f"[v_base][cat_idle]overlay=x={cat_x}:y={y}:enable='between(t,0,{float(speech_end):.6f})'[v1]",
         f"[v1][cat_talk]overlay=x={cat_x}:y={y}:enable='{cat_speaking}'[v2]",
     ]
+    reaction_mask_labels = [
+        f"{speaker}_reaction_mask"
+        for speaker in ("cat", "dog") if speaker in reaction_indexes
+    ]
+    if reaction_mask_labels:
+        mask_source = f"[{mask_index}:v]scale={avatar_size}:{avatar_size},format=gray"
+        if len(reaction_mask_labels) == 1:
+            filters.insert(1, f"{mask_source}[{reaction_mask_labels[0]}]")
+        else:
+            outputs = "".join(f"[{label}]" for label in reaction_mask_labels)
+            filters.insert(1, f"{mask_source},split={len(reaction_mask_labels)}{outputs}")
     stage = "v2"
     if "cat" in reaction_indexes:
         filters.extend([
             f"[{reaction_indexes['cat']}:v]fps={video_fps},scale={avatar_size}:{avatar_size}:"
             f"force_original_aspect_ratio=increase,crop={avatar_size}:{avatar_size},setsar=1,format=rgba[cat_reaction_src]",
-            f"[cat_reaction_src][{mask_index}:v]alphamerge[cat_reaction]",
+            f"[cat_reaction_src][cat_reaction_mask]alphamerge[cat_reaction]",
             f"[{stage}][cat_reaction]overlay=x={cat_x}:y={y}:enable='{cat_reacting}'[v_cat_reacted]",
         ])
         stage = "v_cat_reacted"
@@ -290,7 +301,7 @@ def mux_vertical_speaker_avatars(
         filters.extend([
             f"[{reaction_indexes['dog']}:v]fps={video_fps},scale={avatar_size}:{avatar_size}:"
             f"force_original_aspect_ratio=increase,crop={avatar_size}:{avatar_size},setsar=1,format=rgba[dog_reaction_src]",
-            f"[dog_reaction_src][{mask_index}:v]alphamerge[dog_reaction]",
+            f"[dog_reaction_src][dog_reaction_mask]alphamerge[dog_reaction]",
             f"[{stage}][dog_reaction]overlay=x={dog_x}:y={y}:enable='{dog_reacting}'[v_dog_reacted]",
         ])
         stage = "v_dog_reacted"
