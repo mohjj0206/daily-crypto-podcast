@@ -1,8 +1,6 @@
 """Mini Story 專用 ASS 字幕建置；不負責影片錄製或輸出。"""
 
 import re
-import unicodedata
-
 from PIL import ImageFont
 
 
@@ -36,7 +34,7 @@ def latest_complete_subtitle_end(events, max_duration=60.0):
 
 
 def split_ass_subtitle(text, max_width, media_engine, font_size=54):
-    """依字型實際寬度切成單行片段；每個片段獨立計時。"""
+    """依字型實際寬度切成畫面換行片段；不改變原口播事件時間。"""
     font = ImageFont.truetype(media_engine.get_system_font_path(), font_size)
     tokens = re.findall(r"\d+(?:\.\d+)?%?|[A-Za-z]+(?:[A-Za-z0-9._-]*[A-Za-z0-9])?|.", text)
     chunks = []
@@ -69,7 +67,7 @@ def split_ass_subtitle(text, max_width, media_engine, font_size=54):
 
 
 def build_ass(events, out_path, *, main_width, main_height, media_engine, presentation, font_size=54, max_width=None, margin_v=72):
-    """逐行字幕：同一時間只顯示一行，依口播時長分配每行顯示時間。"""
+    """每個 TTS 口播事件維持單一時間區間，超寬文字只做同步換行。"""
     header = (
         "[Script Info]\nScriptType: v4.00+\n"
         f"PlayResX: {main_width}\nPlayResY: {main_height}\nWrapStyle: 0\nScaledBorderAndShadow: yes\n\n"
@@ -82,7 +80,6 @@ def build_ass(events, out_path, *, main_width, main_height, media_engine, presen
         "[Events]\n"
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
     )
-    font = ImageFont.truetype(media_engine.get_system_font_path(), font_size)
     lines = []
     max_width = max_width or max(400, main_width - 560)
     for start, end, spoken in events:
