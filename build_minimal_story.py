@@ -50,7 +50,7 @@ from scripts.story_research import (
 )
 
 from media.timeline import (NarrationTimeline, rebase_speaker_intervals, distribute_reveal_timestamps as _distribute_reveal_impl)
-from media.broll_policy import fetch_broll_reel
+from media.broll_policy import fetch_broll_reel, format_broll_attribution, write_broll_report
 from media.story_subtitles import (
     build_ass as _build_story_ass_impl,
     clean_subtitle_text as _clean_story_subtitle_impl,
@@ -913,25 +913,13 @@ def render_main_story(story):
 
             if len(broll_manifest) != len(page_data):
                 raise RuntimeError("Minimal Story 背景素材時間軸數量不完整。")
-            source_assets = broll_engine.get_episode_manifest()
-            unique_source_ids = {
-                (item.get("provider"), item.get("asset_id"))
-                for item in source_assets
-            }
-            with open("story_broll_manifest.json", "w", encoding="utf-8") as handle:
-                json.dump(
-                    {
-                        "source": "Pixabay",
-                        "slides": broll_manifest,
-                        "source_assets": source_assets,
-                        "search_audit": broll_engine.get_episode_audit(),
-                        "unique_assets": len(unique_source_ids),
-                        "applied_slides": len(broll_manifest),
-                    },
-                    handle,
-                    ensure_ascii=False,
-                    indent=2,
-                )
+            write_broll_report(
+                "story_broll_manifest.json",
+                broll_engine,
+                "minimal_story",
+                timeline=broll_manifest,
+                extra={"applied_slides": len(broll_manifest)},
+            )
             applied_broll = sum(1 for item in broll_manifest if item["source"] == "Pixabay")
             print(
                 f"[Minimal] 背景影片／動態備援已就緒：Pixabay {applied_broll}/{len(page_data)} 頁，"
@@ -1297,26 +1285,9 @@ def render_short_story(story, main_result):
     return short_total
 # ── Metadata ─────────────────────────────────────────────
 def _broll_attribution_text():
-    """依本次實際使用素材產生可放入 YouTube 說明欄的來源與授權標註。"""
-    manifest = broll_engine.get_episode_manifest()
-    unique = {}
-    for item in manifest:
-        key = (item.get("provider"), item.get("asset_id"))
-        if key not in unique:
-            unique[key] = item
-    lines = []
-    for item in unique.values():
-        creator = str(item.get("creator") or "Pixabay contributor").strip()
-        source = str(item.get("source_url") or "").strip()
-        if not source:
-            continue
-        lines.append(
-            f"- Pixabay｜{creator}｜{source}｜Pixabay Content License: "
-            "https://pixabay.com/service/license/"
-        )
-    if not lines:
-        return ""
-    return "\n\n🎬 動態影像素材來源與授權\n" + "\n".join(lines)
+    """相容入口：共用素材授權標註。"""
+    return format_broll_attribution(broll_engine.get_episode_manifest())
+
 
 
 def write_story_editorial_audit(story):
@@ -1412,21 +1383,16 @@ def main():
     if os.path.isfile(manifest_path):
         with open(manifest_path, "r", encoding="utf-8") as manifest_file:
             story_manifest = json.load(manifest_file)
-        source_assets = broll_engine.get_episode_manifest()
-        story_manifest["source_assets"] = source_assets
-        story_manifest["search_audit"] = broll_engine.get_episode_audit()
-        story_manifest["search_audit_summary"] = broll_engine.get_episode_audit_summary()
-        story_manifest["metadata_relevance_method"] = "Pixabay title/tag keyword relevance v1"
-        story_manifest["visual_frame_analysis"] = True
-        story_manifest["visual_score_method"] = "OpenCLIP ViT-B-32 laion2b_s34b_b79k; 3 sampled frames"
-        story_manifest["visual_acceptance_threshold"] = 0.22
-        story_manifest["unique_assets"] = len({
-            (item.get("provider"), item.get("asset_id")) for item in source_assets
-        })
-        story_manifest["search_audit_scope"] = "main_and_shorts"
-        with open(manifest_path, "w", encoding="utf-8") as manifest_file:
-            json.dump(story_manifest, manifest_file, ensure_ascii=False, indent=2)
-            manifest_file.write("\n")
+        write_broll_report(
+            manifest_path,
+            broll_engine,
+            "minimal_story",
+            timeline=story_manifest.get("timeline") or story_manifest.get("slides") or [],
+            extra={
+                "applied_slides": len(story_manifest.get("timeline") or story_manifest.get("slides") or []),
+                "search_audit_scope": "main_and_shorts",
+            },
+        )
 
     render_validation = {
         "main": _validate_story_video("story_main.mp4", "極簡故事主片"),
