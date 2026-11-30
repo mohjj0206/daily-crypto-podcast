@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from media.story_subtitles import build_ass, clean_subtitle_text
+from media.subtitles import allocate_single_line_caption_events
 
 
 class PresentationStub:
@@ -36,6 +37,21 @@ class FontStub:
 
 
 class StorySubtitleSemanticTests(unittest.TestCase):
+    def test_shared_allocator_creates_contiguous_non_overlapping_single_line_events(self):
+        events = allocate_single_line_caption_events(
+            ["第一行", "第二行", "第三行"],
+            2.0,
+            8.0,
+            weight_fn=len,
+        )
+        self.assertEqual([item[0] for item in events], ["第一行", "第二行", "第三行"])
+        self.assertEqual(events[0][1], 2.0)
+        self.assertEqual(events[-1][2], 8.0)
+        for previous, current in zip(events, events[1:]):
+            self.assertEqual(previous[2], current[1])
+            self.assertLessEqual(previous[2], current[1])
+        self.assertTrue(all("\\n" not in item[0] and "\\r" not in item[0] for item in events))
+
     def test_cleanup_preserves_sentence_punctuation(self):
         text = "BTC 價格 1.25 美元，跌幅 27.53%！"
         self.assertEqual(clean_subtitle_text(text, PresentationStub), text)
