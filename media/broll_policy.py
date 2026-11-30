@@ -19,6 +19,7 @@ def fetch_broll_reel(
     clip_seconds=4.0,
     max_clips=6,
     context="B-Roll",
+    image_types=None,
 ):
     """統一 B-Roll 取得、例外處理與檔案驗證；無素材交由版型做動態備援。"""
     try:
@@ -44,7 +45,14 @@ def fetch_broll_reel(
 
     if not path and hasattr(engine, "fetch_pixabay_image_reel"):
         try:
-            path = engine.fetch_pixabay_image_reel(keywords, duration, orientation=orientation)
+            if image_types:
+                path = engine.fetch_pixabay_image_reel(
+                    keywords, duration, orientation=orientation, image_types=image_types
+                )
+            else:
+                path = engine.fetch_pixabay_image_reel(
+                    keywords, duration, orientation=orientation
+                )
             if path:
                 print(f"[{context}] 動態影片未命中，改用通過 OpenCLIP 驗證的 Pixabay 圖片／插畫／向量圖。")
         except Exception as error:
