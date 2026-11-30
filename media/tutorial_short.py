@@ -8,6 +8,8 @@ import re
 import subprocess
 import tempfile
 
+from media.broll_policy import fetch_broll_reel
+
 
 def render_tutorial_short(tutorial, *, dependencies):
     Image = dependencies["Image"]
