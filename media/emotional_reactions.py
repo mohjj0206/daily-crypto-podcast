@@ -36,16 +36,18 @@ _NEGATION_OR_HYPOTHETICAL = re.compile(
 )
 
 
-def _matched_trigger_names(text):
+def _matched_trigger_details(text):
     matched = []
+    positions = []
     for name, pattern in REACTION_RULES:
         for match in pattern.finditer(text):
             prefix = text[max(0, match.start() - 8):match.start()]
             if _NEGATION_OR_HYPOTHETICAL.search(prefix):
                 continue
             matched.append(name)
+            positions.append(match.start())
             break
-    return matched
+    return matched, min(positions) if positions else None
 
 
 def _event_fields(event):
@@ -86,16 +88,20 @@ def build_reaction_intervals(
         if not fields:
             continue
         start, end, text = fields
-        matched = _matched_trigger_names(text)
-        if not matched:
+        matched, trigger_position = _matched_trigger_details(text)
+        if not matched or trigger_position is None:
             continue
+        trigger_time = start + (end - start) * min(1.0, trigger_position / max(1, len(text)))
         for speaker_code, speaker_name in (("F", "cat"), ("M", "dog")):
             for speaker_start, speaker_end in (speaker_intervals or {}).get(speaker_code, []):
                 overlap_start = max(start, float(speaker_start))
                 overlap_end = min(end, float(speaker_end))
                 if overlap_end - overlap_start <= 0.05:
                     continue
-                reaction_start = max(float(speaker_start), overlap_start)
+                reaction_start = max(
+                    float(speaker_start), overlap_start,
+                    min(overlap_end, trigger_time - 0.12),
+                )
                 reaction_end = min(
                     float(speaker_end),
                     max(overlap_end, reaction_start + float(reaction_duration)),
