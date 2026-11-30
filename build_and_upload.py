@@ -102,13 +102,21 @@ def main():
         main_broll_audit = broll_engine.get_episode_audit()
         main_broll_summary = broll_engine.get_episode_audit_summary()
         main_broll_stats = broll_engine.get_episode_stats()
-        short_video_path = media_engine.render_short_video(
-            sdata, mdata, config
-        )
-        short_broll_manifest = broll_engine.get_episode_manifest()
-        short_broll_audit = broll_engine.get_episode_audit()
-        short_broll_summary = broll_engine.get_episode_audit_summary()
-        short_broll_stats = broll_engine.get_episode_stats()
+        short_video_path = None
+        short_broll_manifest = []
+        short_broll_audit = []
+        short_broll_summary = {}
+        short_broll_stats = {}
+        try:
+            short_video_path = media_engine.render_short_video(sdata, mdata, config)
+            short_broll_manifest = broll_engine.get_episode_manifest()
+            short_broll_audit = broll_engine.get_episode_audit()
+            short_broll_summary = broll_engine.get_episode_audit_summary()
+            short_broll_stats = broll_engine.get_episode_stats()
+            print(f"[Shorts] 短片渲染完成：{short_video_path}")
+        except Exception as short_error:
+            # Shorts 是附加產物；任何渲染錯誤都不得阻止主片繼續驗收與上傳。
+            print(f"::warning::Shorts 製作失敗，略過短片；主片流程繼續：{type(short_error).__name__}: {short_error}")
     finally:
         tech_chart_dir.cleanup()
 
@@ -140,24 +148,31 @@ def main():
     broll_credits = _broll_attribution(broll_manifest)
 
     # 上傳前先確認主片與 Shorts 的影音檔案完整性；技術檔案不合格時禁止上傳。
+    # 主片驗收為必要條件；Shorts 驗收獨立處理，失敗即略過短片。
     render_validation = {
         "main": _validate_video_output(main_render.get("output_path"), "每日主片"),
-        "short": _validate_video_output(short_video_path, "每日 Shorts"),
     }
+    if short_video_path:
+        try:
+            render_validation["short"] = _validate_video_output(short_video_path, "每日 Shorts")
+        except Exception as short_error:
+            print(f"::warning::Shorts 驗收失敗，略過短片上傳；主片不受影響：{type(short_error).__name__}: {short_error}")
+            short_video_path = None
     # 將兩支實際成片的 ffprobe 結果回寫各自視覺報告及整集素材報告。
     attach_output_validation(
         "main_broll_manifest.json",
         {"main": {"path": main_render.get("output_path"), "tolerance": 1.25}},
     )
-    attach_output_validation(
-        "short_broll_manifest.json",
-        {"short": {"path": short_video_path, "tolerance": 0.35}},
-    )
+    if short_video_path and os.path.exists("short_broll_manifest.json"):
+        attach_output_validation(
+            "short_broll_manifest.json",
+            {"short": {"path": short_video_path, "tolerance": 0.35}},
+        )
     attach_output_validation(
         "daily_broll_manifest.json",
         {
             "main": {"path": main_render.get("output_path"), "tolerance": 1.25},
-            "short": {"path": short_video_path, "tolerance": 0.35},
+            **({"short": {"path": short_video_path, "tolerance": 0.35}} if short_video_path else {}),
         },
     )
     audit = daily_learner.audit_episode(sdata.get("full_script", ""), "subs.ass", is_test, sdata)
@@ -198,21 +213,22 @@ def main():
             is_test=is_test,
         )
 
-        try:
-            youtube_uploader.upload_short_video(
-                youtube,
-                short_path=short_video_path,
-                main_video_id=main_video_id,
-                cur_p=mdata["cur_p"],
-                fng_num=mdata["fng_num"],
-                today_str=today_str,
-                short_title=short_title,
-                description_suffix=broll_credits,
-            )
-        except Exception as error:
-            # 主片已成功上傳後，Shorts API 失敗不應讓整個工作流程回報全數失敗；
-            # 本機 daily_short.mp4 與發佈清單仍會保留，供後續補發。
-            print(f"警告：主片已上傳，但 Shorts 上傳失敗；保留短片檔供補發：{error}")
+        if short_video_path:
+            try:
+                youtube_uploader.upload_short_video(
+                    youtube,
+                    short_path=short_video_path,
+                    main_video_id=main_video_id,
+                    cur_p=mdata["cur_p"],
+                    fng_num=mdata["fng_num"],
+                    today_str=today_str,
+                    short_title=short_title,
+                    description_suffix=broll_credits,
+                )
+            except Exception as error:
+                print(f"::warning::主片已上傳，但 Shorts 上傳失敗；不影響主片：{type(error).__name__}: {error}")
+        else:
+            print("[Shorts] 本次沒有合格短片，僅上傳主片。")
     else:
         print("[5/5] ENABLE_YOUTUBE_UPLOAD!=true，完全跳過 YouTube 授權與上傳，保留成片供 GitHub Releases 預覽。")
         main_video_id = "PREVIEW_NO_UPLOAD"
@@ -231,7 +247,7 @@ def main():
     youtube_uploader.write_publish_bundle(
         pipeline_type="daily",
         main_video_path="daily_main.mp4",
-        short_video_path="daily_short.mp4",
+        short_video_path="daily_short.mp4" if short_video_path else None,
         thumb_path="daily_thumb.jpg",
         main_title=yt_title,
         main_description=yt_description,
@@ -247,7 +263,7 @@ def main():
     import shutil
     if os.path.exists(main_render["output_path"]):
         shutil.copyfile(main_render["output_path"], "daily_main.mp4")
-    if os.path.exists(short_video_path):
+    if short_video_path and os.path.exists(short_video_path):
         shutil.copyfile(short_video_path, "daily_short.mp4")
     if os.path.exists(main_render["thumb_path"]):
         shutil.copyfile(main_render["thumb_path"], "daily_thumb.jpg")
