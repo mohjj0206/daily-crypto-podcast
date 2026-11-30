@@ -3,6 +3,8 @@
 import re
 from PIL import ImageFont
 
+from media.subtitles import allocate_single_line_caption_events
+
 
 def fmt_ass(seconds):
     seconds = max(0.0, seconds)
@@ -66,50 +68,51 @@ def split_ass_subtitle(text, max_width, media_engine, font_size=54):
     return chunks
 
 
-def build_ass(events, out_path, *, main_width, main_height, media_engine, presentation, font_size=54, max_width=None, margin_v=18, max_lines=2):
-    """每個 TTS 口播事件維持單一時間區間，超寬文字只做同步換行。"""
+def build_ass(events, out_path, *, main_width, main_height, media_engine, presentation, font_size=54, max_width=None, margin_v=18, max_lines=1):
+    """共用逐行字幕規格：每個 ASS Dialogue 只顯示一行，依 TTS 口播時長逐行輪播。"""
     header = (
-        "[Script Info]\nScriptType: v4.00+\n"
-        f"PlayResX: {main_width}\nPlayResY: {main_height}\nWrapStyle: 0\nScaledBorderAndShadow: yes\n\n"
-        "[V4+ Styles]\n"
+        "[Script Info]\\nScriptType: v4.00+\\n"
+        f"PlayResX: {main_width}\\nPlayResY: {main_height}\\n"
+        "WrapStyle: 2\\nScaledBorderAndShadow: yes\\n\\n"
+        "[V4+ Styles]\\n"
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, "
         "BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, "
-        "BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
-        f"Style: Main,Noto Sans CJK TC,{font_size},&H00FFFFFF,&H00FFFFFF,&H00202838,&H64000000,\n"
-        f"-1,0,0,0,100,100,0,0,1,3,1,2,120,120,{margin_v},1\n\n"
-        "[Events]\n"
-        "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
+        "BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\\n"
+        f"Style: Main,Noto Sans CJK TC,{font_size},&H00FFFFFF,&H00FFFFFF,&H00202838,&H64000000,"
+        f"-1,0,0,0,100,100,0,0,1,3,1,2,120,120,{margin_v},1\\n\\n"
+        "[Events]\\n"
+        "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\\n"
     )
     lines = []
     max_width = max_width or max(400, main_width - 560)
     for start, end, spoken in events:
-        if end <= start:
+        if float(end) <= float(start):
             continue
         clean = clean_subtitle_text(spoken, presentation)
         if not clean:
             continue
-        event_font_size = int(font_size)
-        chunks = split_ass_subtitle(clean, max_width, media_engine, font_size=event_font_size)
-        while max_lines and len(chunks) > int(max_lines) and event_font_size > 28:
-            event_font_size = max(28, event_font_size - 2)
-            chunks = split_ass_subtitle(clean, max_width, media_engine, font_size=event_font_size)
-        if not chunks:
-            continue
-        # A TTS segment is one semantic utterance. Keep the caption inside its
-        # dedicated footer by shrinking only unusually long captions to at most
-        # the configured line count; the spoken timing remains unchanged.
-        wrapped_text = r"\N".join(chunks)
-        if event_font_size != int(font_size):
-            wrapped_text = f"{{\\fs{event_font_size}}}" + wrapped_text
+        chunks = split_ass_subtitle(clean, max_width, media_engine, font_size=int(font_size))
+        timed_chunks = allocate_single_line_caption_events(
+            chunks,
+            start,
+            end,
+            weight_fn=lambda chunk: len(presentation.pronounce_for_tts(chunk)),
+        )
         center_x = int(main_width / 2)
         baseline_y = int(main_height - margin_v)
-        lines.append(
-            f"Dialogue: 0,{fmt_ass(start)},{fmt_ass(end)},"
-            f"Main,,0,0,0,,{{\\an2\\pos({center_x},{baseline_y})}}{wrapped_text}"
-        )
+        for chunk, chunk_start, chunk_end in timed_chunks:
+            # Explicit no-wrap mode plus pixel-width splitting prevents ASS
+            # from silently stacking multiple lines in the same time window.
+            safe_chunk = re.sub(r"[\\r\\n]+", " ", chunk).strip()
+            if not safe_chunk:
+                continue
+            lines.append(
+                f"Dialogue: 0,{fmt_ass(chunk_start)},{fmt_ass(chunk_end)},"
+                f"Main,,0,0,0,,{{\\an2\\q2\\pos({center_x},{baseline_y})}}{safe_chunk}"
+            )
     if not lines:
         raise ValueError("字幕事件為空，拒絕輸出沒有字幕的影片。")
     with open(out_path, "w", encoding="utf-8") as handle:
-        handle.write(header + "\n".join(lines) + "\n")
-    print(f"[Minimal] 語意字幕完成：{len(lines)} 個口播事件；每段保留原標點並以同時換行顯示。")
+        handle.write(header + "\\n".join(lines) + "\\n")
+    print(f"[Minimal] 共用逐行字幕完成：{len(lines)} 行；每個時間點最多顯示一行。")
     return out_path
