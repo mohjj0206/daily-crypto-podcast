@@ -438,5 +438,24 @@ class BrollVisualCandidateRefillTests(unittest.TestCase):
         self.assertEqual(manifest[0]["asset_id"], "880002")
 
 
+class PixabayImageMotionTests(unittest.TestCase):
+    def test_image_reel_is_rendered_as_animated_video_with_ffmpeg(self):
+        import broll_engine
+        with tempfile.TemporaryDirectory() as directory:
+            image = os.path.join(directory, "topic.png")
+            with open(image, "wb") as handle:
+                handle.write(b"image")
+            with patch.object(broll_engine.media_asset_library, "fetch_pixabay_image", return_value=image):
+                with patch.object(broll_engine.media_asset_library, "_read_records", return_value=[]):
+                    with patch.object(broll_engine.subprocess, "run") as run:
+                        with patch.object(broll_engine.os.path, "isfile", side_effect=lambda p: p == image or p.endswith(".mp4")):
+                            with patch.object(broll_engine.os.path, "getsize", return_value=100):
+                                result = broll_engine.fetch_pixabay_image_reel("bitcoin mining", 8, "horizontal")
+        self.assertTrue(result.endswith(".mp4"))
+        command = run.call_args.args[0]
+        self.assertIn("zoompan", " ".join(command))
+        self.assertIn("libx264", command)
+
+
 if __name__ == "__main__":
     unittest.main()
