@@ -254,7 +254,7 @@ article {{ position:absolute; inset:0; display:grid; place-items:center; padding
             browser.close()
     actual_duration = mux_video_audio(
         "tutorial_short_visual.mp4", "tutorial_short.mp3", "tutorial_short.mp4",
-        video_filter="crop=iw:trunc(ih*0.9/2)*2:0:0,pad=iw:ih*10/9:0:0:color=0x090d16,ass=tutorial_short.ass",
+        video_filter="ass=tutorial_short.ass",
         fps=VIDEO_FPS,
         crf=VIDEO_CRF,
         preset="medium",
