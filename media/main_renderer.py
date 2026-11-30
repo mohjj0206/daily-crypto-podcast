@@ -6,7 +6,7 @@ import subprocess
 
 from media.ffmpeg_utils import verify_media_output
 from media.branding import prepare_intro_audio, probe_video_frame_count, render_intro_video
-from media.timeline import append_speaker_interval
+from media.timeline import NarrationTimeline
 from media.subtitles import split_caption_by_pixel_width
 
 
@@ -104,19 +104,20 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         "MarginV, Effect, Text\n"
     )
 
-    cur_t, evs = intro_dur, []
-    speech_elapsed = 0.0
+    narration_timeline = NarrationTimeline(start_time=intro_dur)
+    cur_t, evs = narration_timeline.cursor, []
+    speech_elapsed = narration_timeline.elapsed
     slide_start_times = {}
-    speaker_intervals = {"F": [], "M": []}
+    speaker_intervals = narration_timeline.speaker_intervals
     caption_font = ImageFont.truetype(get_system_font_path(), 66)
     caption_measure = ImageDraw.Draw(Image.new("RGB", (1, 1)))
     caption_max_width = MAIN_VIDEO_WIDTH - 480
     for idx, _, txt, dur in results:
         role = dialogues[idx][0]
         speaker = "F" if role in ("女", "F") else "M"
-        speaker_start = cur_t
-        speaker_end = speaker_start + dur
-        append_speaker_interval(speaker_intervals, speaker, speaker_start, speaker_end)
+        cur_t = narration_timeline.cursor
+        speech_elapsed = narration_timeline.elapsed
+        speaker_start, speaker_end = narration_timeline.append(speaker, dur)
 
         for slide_number, anchor_position in slide_anchor_positions.items():
             anchor_dialogue_index = int(anchor_position)
@@ -146,8 +147,6 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         ]
         total_chars = sum(segment_weights)
         if total_chars == 0:
-            cur_t += dur
-            speech_elapsed += dur
             continue
 
         segment_cur = cur_t
@@ -169,9 +168,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             evs.append(f"Dialogue: 0,{fmt_ass_t(segment_cur)},{fmt_ass_t(sub_end)},Default,,0,0,0,,{hl}")
             segment_cur = sub_end
 
-        cur_t += dur
-        speech_elapsed += dur
-    speech_end_t = cur_t
+    speech_end_t = narration_timeline.cursor
 
     if set(slide_start_times) != set(range(1, slide_count + 1)):
         raise RuntimeError(
