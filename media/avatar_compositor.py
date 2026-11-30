@@ -122,12 +122,12 @@ def mux_speaker_avatars(
             f"[{speaker}_talk_circle]"
         )
 
-    cat_talk = "[cat_talk_circle]" if talk_videos["cat"] else f"[{indexes['cat_talk']}:v]"
-    dog_talk = "[dog_talk_circle]" if talk_videos["dog"] else f"[{indexes['dog_talk']}:v]"
+    cat_talk = "[cat_talk_circle]" if talk_videos["cat"] else "[cat_talk_scaled]"
+    dog_talk = "[dog_talk_circle]" if talk_videos["dog"] else "[dog_talk_scaled]"
     cat_x, cat_y = cat_position
     dog_x, dog_y = dog_position
     filters.extend([
-        f"[v_sub][{indexes['cat_idle']}:v]overlay=x={cat_x}:y={float(cat_y):g}:"
+        f"[v_sub][cat_idle_scaled]overlay=x={cat_x}:y={float(cat_y):g}:"
         f"enable='{speech_window}*not({cat_speaking})'[v_cat_idle]",
         f"[v_cat_idle]{cat_talk}overlay=x={cat_x}:y='{float(cat_y):g}+6*sin(t*14)':"
         f"eval=frame:enable='{cat_speaking}'[v_cat_talk]",
@@ -139,7 +139,7 @@ def mux_speaker_avatars(
             f"scale={avatar_size}:{avatar_size}:force_original_aspect_ratio=increase,"
             f"crop={avatar_size}:{avatar_size},setsar=1,format=rgba"
             f"[cat_reaction_square];[cat_reaction_square][{indexes['circle_mask']}:v]"
-            f"alphamerge[cat_reaction_circle];"
+            f"scale={avatar_size}:{avatar_size},format=gray,alphamerge[cat_reaction_circle];"
             f"[{stage}][cat_reaction_circle]overlay=x={cat_x}:"
             f"y='{float(cat_y):g}+6*sin(t*14)':eval=frame:"
             f"enable='{cat_reacting}'[v_cat_reacting]"
@@ -147,15 +147,15 @@ def mux_speaker_avatars(
         stage = "v_cat_reacting"
     if talk_videos["cat"]:
         filters.append(
-            f"[{stage}][{indexes['cat_ring']}:v]overlay=x={cat_x}:"
+            f"[{stage}][cat_ring_scaled]overlay=x={cat_x}:"
             f"y='{float(cat_y):g}+6*sin(t*14)':eval=frame:"
             f"enable='{cat_speaking}'[v_cat_speaking]"
         )
         stage = "v_cat_speaking"
     filters.extend([
         f"[{stage}][{indexes['dog_idle']}:v]overlay=x={dog_x}:y={float(dog_y) + 13.5:g}:"
-        f"enable='{speech_window}*not({dog_speaking})'[v_dog_idle]",
-        f"[v_dog_idle]{dog_talk}overlay=x={dog_x}:y='{float(dog_y):g}+6*sin(t*16)':"
+        f"[v_dog_idle][dog_idle_scaled]overlay=x={dog_x}:y={float(dog_y):g}:"
+        f"[v_dog_idle][dog_idle_scaled]overlay=x={dog_x}:y={float(dog_y):g}:"
         f"eval=frame:enable='{dog_speaking}'[v_dog_talk]",
     ])
     stage = "v_dog_talk"
@@ -165,7 +165,7 @@ def mux_speaker_avatars(
             f"scale={avatar_size}:{avatar_size}:force_original_aspect_ratio=increase,"
             f"crop={avatar_size}:{avatar_size},setsar=1,format=rgba"
             f"[dog_reaction_square];[dog_reaction_square][{indexes['circle_mask']}:v]"
-            f"alphamerge[dog_reaction_circle];"
+            f"scale={avatar_size}:{avatar_size},format=gray,alphamerge[dog_reaction_circle];"
             f"[{stage}][dog_reaction_circle]overlay=x={dog_x}:"
             f"y='{float(dog_y):g}+6*sin(t*16)':eval=frame:"
             f"enable='{dog_reacting}'[v_dog_reacting]"
@@ -173,7 +173,7 @@ def mux_speaker_avatars(
         stage = "v_dog_reacting"
     if talk_videos["dog"]:
         filters.append(
-            f"[{stage}][{indexes['dog_ring']}:v]overlay=x={dog_x}:"
+            f"[{stage}][dog_ring_scaled]overlay=x={dog_x}:"
             f"y='{float(dog_y):g}+6*sin(t*16)':eval=frame:"
             f"enable='{dog_speaking}'[v_dog_speaking]"
         )
