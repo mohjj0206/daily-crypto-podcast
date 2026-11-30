@@ -38,6 +38,7 @@ import script_writer
 import broll_engine
 import media_asset_library
 from media.broll_policy import fetch_broll_reel, format_broll_attribution, write_broll_report
+from media.ffmpeg_utils import concat_media as _concat_media, mux_video_audio, verify_media_output
 from media.branding import (create_outro_frame as _create_shared_outro_frame, create_outro_video as _create_shared_outro_video, prepare_intro_audio, probe_video_frame_count, render_intro_video)
 import matplotlib
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
@@ -606,36 +607,12 @@ def run_ffprobe_duration(filename):
 
 
 def validate_topic_output(path="output_topic.mp4"):
-    """上傳前確認專題影片包含有效影音串流。"""
-    if not os.path.isfile(path) or os.path.getsize(path) <= 0:
-        raise RuntimeError(f"專題影片渲染失敗：{path} 不存在或為空。")
-    probe = subprocess.run(
-        [
-            "ffprobe", "-v", "error",
-            "-show_entries", "format=duration:stream=codec_type",
-            "-of", "json", path,
-        ],
-        check=True,
-        capture_output=True,
-        text=True,
-        timeout=30,
-    )
-    metadata = json.loads(probe.stdout or "{}")
-    stream_types = {
-        str(stream.get("codec_type") or "")
-        for stream in metadata.get("streams") or []
-    }
-    try:
-        duration = float((metadata.get("format") or {}).get("duration") or 0)
-    except (TypeError, ValueError):
-        duration = 0.0
-    if duration <= 0 or not {"video", "audio"}.issubset(stream_types):
-        raise RuntimeError(
-            f"專題影片影音串流驗收失敗：{duration:.3f}s，{sorted(stream_types)}"
-        )
+    """相容入口：使用共用 ffprobe 影音驗收。"""
+    duration = verify_media_output(path, require_audio=True)
+    size_bytes = os.path.getsize(path)
     print(
         f"[Render QA] 單一幣種專題通過：{duration:.2f}s，"
-        f"{os.path.getsize(path):,} bytes。"
+        f"{size_bytes:,} bytes。"
     )
     return duration
 
