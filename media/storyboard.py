@@ -28,7 +28,7 @@ def normalize_scene(scene, index, *, fallback_query=""):
     motion = _clean(scene.get("motion"), 24).lower()
     if motion not in MOTIONS:
         motion = DEFAULT_MOTION
-    query = _clean(scene.get("visual_query") or scene.get("broll_query") or fallback_query, MAX_QUERY_LENGTH)
+    query = (_clean(scene.get("visual_query"), MAX_QUERY_LENGTH)\n             or _clean(scene.get("broll_query"), MAX_QUERY_LENGTH)\n             or _clean(fallback_query, MAX_QUERY_LENGTH))
     prompt = _clean(scene.get("visual_prompt"), MAX_PROMPT_LENGTH)
     overlay = _clean(scene.get("overlay_text"), MAX_OVERLAY_LENGTH)
     emphasis = scene.get("emphasis_words")
