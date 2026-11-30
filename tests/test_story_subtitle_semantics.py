@@ -17,6 +17,10 @@ class PresentationStub:
     def strip_bracket_tags(value):
         return value
 
+    @staticmethod
+    def pronounce_for_tts(value):
+        return value
+
 
 class MediaEngineStub:
     @staticmethod
@@ -35,7 +39,7 @@ class StorySubtitleSemanticTests(unittest.TestCase):
         text = "BTC 價格 1.25 美元，跌幅 27.53%！"
         self.assertEqual(clean_subtitle_text(text, PresentationStub), text)
 
-    def test_one_tts_phrase_remains_one_timed_caption_with_visual_line_breaks(self):
+    def test_long_tts_phrase_is_sequential_single_line_captions(self):
         spoken = "這是一段完整的口播句子，後面還有補充說明。"
         with tempfile.TemporaryDirectory() as directory:
             output = os.path.join(directory, "story.ass")
@@ -54,11 +58,20 @@ class StorySubtitleSemanticTests(unittest.TestCase):
                 ass = handle.read()
 
         dialogue_lines = [line for line in ass.splitlines() if line.startswith("Dialogue:")]
-        self.assertEqual(len(dialogue_lines), 1)
-        self.assertIn(r"\N", dialogue_lines[0])
-        self.assertIn(spoken, dialogue_lines[0].replace(r"\N", ""))
-        self.assertIn("0:00:01.00,0:00:04.00", dialogue_lines[0])
-        self.assertIn(r"\pos(960,1062)", dialogue_lines[0])
+        self.assertGreater(len(dialogue_lines), 1)
+        self.assertNotIn(r"\\N", ass)
+        self.assertIn("WrapStyle: 2", ass)
+        self.assertTrue(all(r"\\q2" in line for line in dialogue_lines))
+        parsed = []
+        for line in dialogue_lines:
+            fields = line.split(",", 9)
+            parsed.append((fields[1], fields[2]))
+        self.assertEqual(parsed[0][0], "0:00:01.00")
+        self.assertEqual(parsed[-1][1], "0:00:04.00")
+        for previous, current in zip(parsed, parsed[1:]):
+            self.assertEqual(previous[1], current[0])
+        visible_text = "".join(line.split(",,", 1)[1].split("}", 1)[-1] for line in dialogue_lines)
+        self.assertEqual(visible_text, spoken)
 
 
 if __name__ == "__main__":
