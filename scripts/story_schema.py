@@ -7,7 +7,7 @@ import presentation
 
 
 MAX_LINES_PER_SLIDE = 4
-MAX_LINE_CHARS = 14
+MAX_LINE_CHARS = 32
 _WRONG_DOG_RE = re.compile(r"位元[汪犬]")
 
 
@@ -94,8 +94,9 @@ def _normalize_story(raw, news_items, prices, require_source=False):
 
     slides = []
     for slide in slides_in:
+        # Preserve complete phrases; the renderer wraps text to fit the viewport.
+        # Never cut a word or sentence mid-string during schema normalization.
         lines = _len_lines(slide)[:MAX_LINES_PER_SLIDE]
-        lines = [ln[:MAX_LINE_CHARS] for ln in lines]
         if not lines:
             continue
         dialogue = []
@@ -108,7 +109,7 @@ def _normalize_story(raw, news_items, prices, require_source=False):
             continue
         slides.append(
             {
-                "big": _clean_text(slide.get("big"))[:16],
+                "big": _clean_text(slide.get("big")),
                 "lines": lines,
                 "metrics": _normalize_metrics(slide.get("metrics"), require_source),
                 "chart": _normalize_chart(slide.get("chart"), require_source),
@@ -142,7 +143,7 @@ def _fallback_story(news_items, prices):
     opening = [("男", "今天我們只聊一件最關鍵的事，先把時間留給這個主題。")]
     slides = [
         {
-            "big": topic_title[:16],
+            "big": topic_title,
             "lines": ["今日重點", "一次看懂"],
             "dialogue": [("女", "今天的市場出現關鍵變化，我們用生活化的方式把它講清楚。")],
         }
