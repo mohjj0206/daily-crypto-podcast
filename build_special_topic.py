@@ -821,13 +821,7 @@ def write_audio_and_subtitles(results, intro_duration):
             file.write(f"file '{filename}'\n")
         file.write("file 'outro_pause.mp3'\n")
         file.write("file 'outro_music.mp3'\n")
-    subprocess.run(
-        [
-            "ffmpeg", "-y", "-f", "concat", "-safe", "0",
-            "-i", "audio_list.txt", "-c", "copy", "podcast_topic.mp3",
-        ],
-        check=True,
-    )
+    _concat_media("audio_list.txt", "podcast_topic.mp3")
 
     style = (
         "[Script Info]\nScriptType: v4.00+\nPlayResX: 1280\nPlayResY: 720\n\n"
@@ -1375,13 +1369,7 @@ def run_coin_special():
         f"缺少金鑰 {broll_stats['missing_key']}｜覆蓋率 {broll_coverage:.0%}"
     )
     print("[Pixabay] 覆蓋率只作為製片品質記錄；未取得素材時已使用原生動態背景，不阻擋成片。")
-    subprocess.run(
-        [
-            "ffmpeg", "-y", "-f", "concat", "-safe", "0",
-            "-i", "topic_list.txt", "-c", "copy", "topic_base.mp4",
-        ],
-        check=True,
-    )
+    _concat_media("topic_list.txt", "topic_base.mp4")
     subprocess.run(
         [
             "ffmpeg", "-y", "-i", "topic_base.mp4", "-i", "podcast_topic.mp3",
