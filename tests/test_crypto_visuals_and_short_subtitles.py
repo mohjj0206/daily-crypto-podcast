@@ -70,7 +70,7 @@ class ShortSubtitleTests(unittest.TestCase):
         dialogue = [line for line in ass.splitlines() if line.startswith("Dialogue:")]
         self.assertEqual(len(dialogue), 1)
         self.assertIn(r"\N", dialogue[0])
-        caption_text = dialogue[0].split("}}", 1)[1].replace(r"\N", "")
+        caption_text = dialogue[0].split("}", 1)[1].replace(r"\N", "")
         self.assertIn("2026年重大安控考驗", caption_text)
         self.assertIn("Orchid", caption_text)
         self.assertIn("Ironwood", caption_text)
