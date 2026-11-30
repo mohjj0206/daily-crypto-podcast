@@ -425,6 +425,42 @@ def generate_script(mdata, dca_data, config):
         full_script = str(call_gemini(retry_prompt, max_output_tokens=16384, timeout=360)).strip()
         actual_anchors = [int(value) for value in re.findall(r"\[SLIDE_(\d+)\]", full_script)]
     if actual_anchors != expected_anchors:
+        print(
+            f"第二次生成仍未通過錨點驗收：expected={expected_anchors}, actual={actual_anchors}；"
+            "啟動獨立 OpenRouter 修復，不直接把重複錨點交給剪輯流程。"
+        )
+        repair_prompt = f"""{script_prompt}
+
+【最終分鏡結構修復】
+以下是上次生成的完整逐字稿，但錨點有重複或缺漏。請重新整理並輸出完整逐字稿。
+必須且只能依序出現以下錨點，每個恰好一次：
+{"、".join(f"[SLIDE_{n}]" for n in expected_anchors)}
+不得新增任何其他 [SLIDE_n]，不得把錨點放在引用、說明或程式碼中。
+每個錨點後必須有該頁完整雙人對話，保留事實與數據，不可把不同頁內容合併。
+【待修復原稿】
+{full_script}
+只輸出修復後的完整逐字稿，不要解釋。"""
+        try:
+            repaired_script = _call_openrouter_fallback(
+                repair_prompt, max_output_tokens=16384, timeout=360
+            )
+            repaired_script = str(repaired_script or "").strip()
+            repaired_anchors = [
+                int(value) for value in re.findall(r"\[SLIDE_(\d+)\]", repaired_script)
+            ]
+            if repaired_anchors == expected_anchors:
+                full_script = repaired_script
+                actual_anchors = repaired_anchors
+                print("[OpenRouter 錨點修復] 通過：每個分鏡錨點恰好一次且順序正確。")
+            else:
+                print(
+                    "[OpenRouter 錨點修復] 未通過，拒絕使用不完整稿件："
+                    f"expected={expected_anchors}, actual={repaired_anchors}"
+                )
+        except Exception as error:
+            print(f"[OpenRouter 錨點修復] 服務失敗：{error}")
+
+    if actual_anchors != expected_anchors:
         raise RuntimeError(
             "完整逐字稿分鏡錨點缺失、重複或順序錯誤，停止製作以避免口播與簡報錯位。"
             f" expected={expected_anchors}, actual={actual_anchors}"
