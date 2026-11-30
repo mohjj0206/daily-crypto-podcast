@@ -9,7 +9,7 @@ import broll_engine
 class BrollVisualRelevanceTests(unittest.TestCase):
     def test_query_phrases_are_split_and_deduplicated(self):
         self.assertEqual(
-            visual._query_phrases("bitcoin mining rigs, bitcoin mining facility"),
+            visual._query_phrases("bitcoin   mining rigs, bitcoin mining facility"),
             ["bitcoin mining rigs", "bitcoin mining facility"],
         )
 
