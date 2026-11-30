@@ -90,6 +90,18 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn('"pixabay_time_coverage"', source)
         self.assertIn('"NarrationTimeline slide anchors + TTS durations"', source)
 
+    def test_special_topic_writes_absolute_visual_timeline_quality_manifest(self):
+        source = Path("build_special_topic.py").read_text(encoding="utf-8")
+        self.assertIn('"topic_broll_manifest.json"', source)
+        self.assertIn('"special_topic"', source)
+        self.assertIn('"start_seconds"', source)
+        self.assertIn('"spoken_end_seconds"', source)
+        self.assertIn('"duration_seconds"', source)
+        self.assertIn('"pixabay_visual_seconds"', source)
+        self.assertIn('"pixabay_time_coverage"', source)
+        self.assertIn('"NarrationTimeline slide anchors + TTS durations"', source)
+        self.assertIn('"source": "native_fallback"', source)
+
 
 @unittest.skipUnless(
     shutil.which("ffmpeg") and shutil.which("ffprobe"),
