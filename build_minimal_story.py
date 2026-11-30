@@ -1302,7 +1302,7 @@ def render_short_story(story, main_result):
     short_ass_path = build_ass(
         short_subtitle_events, "story_short_subs.ass",
         main_width=W, main_height=H, font_size=64,
-        max_width=W - 440, margin_v=18, max_lines=2,
+        max_width=W - 440, margin_v=18, max_lines=1,
     )
     _ensure_nonempty_file(short_ass_path, "Shorts 字幕檔")
     mux_video_audio(
