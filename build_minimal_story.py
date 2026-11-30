@@ -818,8 +818,13 @@ def render_main_story(story):
                         "layout": "minimal_story",
                     })
                     scene = normalize_scene(
-                        item["page"], i + 1,
-                        fallback_query=page_broll_query,
+                        {
+                            **item["page"],
+                            "visual_type": item["page"].get("visual_type") or (
+                                "chart" if item["page"].get("chart") else "broll"
+                            ),
+                        },
+                        i + 1, fallback_query=page_broll_query,
                     )
                     item["page"].update(scene)
                     page_broll_query = scene["visual_query"] or page_broll_query
@@ -903,6 +908,10 @@ def render_main_story(story):
                     "query": page_broll_query or "",
                     "title": item["page"].get("big", story.get("topic_title", "")),
                     "layout": "minimal_story",
+                    "visual_type": item["page"].get("visual_type", "broll"),
+                    "motion": item["page"].get("motion", "slow_zoom_in"),
+                    "overlay_text": item["page"].get("overlay_text", ""),
+                    "emphasis_words": item["page"].get("emphasis_words", []),
                     "asset": os.path.basename(broll_path) if broll_path else None,
                     "source": "Pixabay" if broll_path else "native_fallback",
                     "reused": reused,
