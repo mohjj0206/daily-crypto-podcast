@@ -37,6 +37,7 @@ import presentation
 import script_writer
 import broll_engine
 import media_asset_library
+from media.broll_policy import fetch_broll_reel, format_broll_attribution, write_broll_report
 from media.branding import (create_outro_frame as _create_shared_outro_frame, create_outro_video as _create_shared_outro_video, prepare_intro_audio, probe_video_frame_count, render_intro_video)
 import matplotlib
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
