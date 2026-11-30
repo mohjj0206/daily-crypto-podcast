@@ -3,6 +3,7 @@
 
 from media.timeline import NarrationTimeline
 from media.broll_policy import fetch_broll_reel
+from media.ffmpeg_utils import verify_media_output
 
 
 def render_tutorial_episode(
@@ -118,7 +119,22 @@ def render_tutorial_episode(
         "tutorial_visual.mp4", "tutorial_bed.mp3", "tutorial_main.mp4",
         speaker_intervals, intro_dur, speech_end,
     )
+    expected_main_duration = speech_end + outro_pause + outro_seconds
+    main_duration = verify_media_output(
+        "tutorial_main.mp4",
+        expected_duration=expected_main_duration,
+        tolerance=1.25,
+        require_audio=True,
+    )
+    print(f"[Tutorial Render QA] 主片通過：{main_duration:.2f}s")
     short_path, short_duration = render_tutorial_short(tutorial)
+    short_duration = verify_media_output(
+        short_path,
+        expected_duration=short_duration,
+        tolerance=0.5,
+        require_audio=True,
+    )
+    print(f"[Tutorial Render QA] Shorts 通過：{short_duration:.2f}s")
     thumb_path = write_tutorial_thumb(tutorial)
     chapters = [f"00:00 片頭"] if has_intro else []
     for start, card in zip(card_starts, cards):

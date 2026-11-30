@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 
 from media.broll_policy import fetch_broll_reel
+from media.ffmpeg_utils import mux_video_audio
 
 
 def render_tutorial_short(tutorial, *, dependencies):
@@ -198,14 +199,14 @@ article {{ position:absolute; inset:0; display:grid; place-items:center; padding
                 )
         finally:
             browser.close()
-    subprocess.run(
-        [
-            "ffmpeg", "-y", "-i", "tutorial_short_visual.mp4", "-i", "tutorial_short.mp3",
-            "-vf", "ass=tutorial_short.ass",
-            "-c:v", "libx264", "-preset", "medium", "-crf", VIDEO_CRF,
-            "-r", str(VIDEO_FPS), "-pix_fmt", "yuv420p",
-            "-c:a", "aac", "-b:a", "128k", "-shortest", "tutorial_short.mp4",
-        ],
-        check=True,
+    actual_duration = mux_video_audio(
+        "tutorial_short_visual.mp4", "tutorial_short.mp3", "tutorial_short.mp4",
+        video_filter="ass=tutorial_short.ass",
+        fps=VIDEO_FPS,
+        crf=VIDEO_CRF,
+        preset="medium",
+        audio_bitrate="128k",
+        expected_duration=duration,
+        tolerance=0.5,
     )
-    return "tutorial_short.mp4", duration
+    return "tutorial_short.mp4", actual_duration

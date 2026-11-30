@@ -63,6 +63,7 @@ from media.ffmpeg_utils import (
     escape_filter_path as _escape_filter_path,
     ensure_nonempty_file as _ensure_nonempty_file_impl,
     verify_media_output,
+    mux_video_audio,
 )
 from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
@@ -178,38 +179,14 @@ def read_chatgpt_material():
 
 
 def _validate_story_video(path, label):
-    """發布前確認極簡故事影音檔案存在且同時含有影音串流。"""
-    if not path or not os.path.isfile(path) or os.path.getsize(path) <= 0:
-        raise RuntimeError(f"{label} 渲染檔不存在或為空，停止發佈。")
-    probe = subprocess.run(
-        [
-            "ffprobe", "-v", "error",
-            "-show_entries", "format=duration:stream=codec_type",
-            "-of", "json", path,
-        ],
-        check=True,
-        capture_output=True,
-        text=True,
-        timeout=30,
-    )
-    metadata = json.loads(probe.stdout or "{}")
-    stream_types = {
-        str(stream.get("codec_type") or "")
-        for stream in metadata.get("streams") or []
-    }
-    try:
-        duration = float((metadata.get("format") or {}).get("duration") or 0)
-    except (TypeError, ValueError):
-        duration = 0.0
-    if duration <= 0 or not {"video", "audio"}.issubset(stream_types):
-        raise RuntimeError(
-            f"{label} 影音串流驗收失敗：{duration:.3f}s，{sorted(stream_types)}"
-        )
+    """相容入口：使用共用 ffprobe 影音驗收並保留 Minimal QA 訊息。"""
+    duration = verify_media_output(path, require_audio=True)
+    size_bytes = os.path.getsize(path)
     print(
         f"[Minimal Render QA] {label} 通過：{duration:.2f}s，"
-        f"{os.path.getsize(path):,} bytes。"
+        f"{size_bytes:,} bytes。"
     )
-    return {"duration_seconds": round(duration, 3), "size_bytes": os.path.getsize(path)}
+    return {"duration_seconds": round(duration, 3), "size_bytes": size_bytes}
 
 
 # ── 單一主題 × 生活比喻 寫稿引擎 ──────────────────────────
@@ -949,19 +926,7 @@ def render_main_story(story):
         for fn in slide_videos:
             handle.write(f"file '{os.path.abspath(fn)}'\n")
         handle.write(f"file '{os.path.abspath('outro.mp4')}'\n")
-    base_result = subprocess.run(
-        ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", concat_list,
-         "-c", "copy", "story_base.mp4"],
-        capture_output=True,
-        text=True,
-    )
-    if base_result.returncode != 0:
-        print("[Minimal] 底片拼接（story_base.mp4）失敗，stderr 末尾內容：")
-        print(base_result.stderr[-2000:])
-        raise subprocess.CalledProcessError(
-            base_result.returncode, base_result.args,
-            output=base_result.stdout, stderr=base_result.stderr,
-        )
+    _concat_media(concat_list, "story_base.mp4")
     _ensure_nonempty_file("story_base.mp4", "主片底片")
 
     # 5. 字幕 + 雙頭像 + 混音合成最終主片。
@@ -1226,10 +1191,7 @@ def render_short_story(story, main_result):
     with open(list_name, "w", encoding="utf-8") as handle:
         for fn in clips:
             handle.write(f"file '{os.path.abspath(fn)}'\n")
-    subprocess.run(
-        ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_name,
-         "-c", "copy", "story_short_base.mp4"], check=True,
-    )
+    _concat_media(list_name, "story_short_base.mp4")
     short_subtitle_events = []
     short_speaker_intervals = {"F": [], "M": []}
     # Rebase captions and speaker states onto the concatenated Shorts clock.
@@ -1262,12 +1224,16 @@ def render_short_story(story, main_result):
     )
     _ensure_nonempty_file(short_ass_path, "Shorts 字幕檔")
     subtitle_filter = f"ass='{_escape_filter_path(short_ass_path)}'"
-    subprocess.run(
-        ["ffmpeg", "-y", "-i", "story_short_base.mp4", "-i", short_audio,
-         "-map", "0:v", "-map", "1:a", "-vf", subtitle_filter,
-         "-c:v", "libx264", "-preset", "medium", "-crf", media_engine.VIDEO_CRF,
-         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
-         "-movflags", "+faststart", "-shortest", "story_short.mp4"], check=True,
+    mux_video_audio(
+        "story_short_base.mp4", short_audio, "story_short.mp4",
+        video_filter=subtitle_filter,
+        fps=FPS,
+        crf=media_engine.VIDEO_CRF,
+        preset="medium",
+        audio_bitrate="192k",
+        movflags="+faststart",
+        expected_duration=short_total,
+        tolerance=0.5,
     )
     print(f"[Minimal Shorts] 已燒錄同步字幕：{len(short_subtitle_events)} 個語音區間。")
     _mux_short_story_avatars(

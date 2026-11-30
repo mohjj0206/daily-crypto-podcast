@@ -13,47 +13,20 @@ import broll_engine
 import youtube_uploader
 import daily_learner
 from media.broll_policy import format_broll_attribution, write_broll_report
+from media.ffmpeg_utils import verify_media_output
 
 
 def _validate_video_output(path, label):
-    """上傳前確認檔案存在，且同時包含可解碼的影音串流。"""
-    if not path or not os.path.isfile(path):
-        raise RuntimeError(f"{label} 渲染失敗：找不到輸出檔案 {path!r}")
+    """相容入口：統一使用共用 ffprobe 影音驗收。"""
+    duration = verify_media_output(path, require_audio=True)
     size_bytes = os.path.getsize(path)
-    if size_bytes <= 0:
-        raise RuntimeError(f"{label} 渲染失敗：輸出檔案是空檔。")
-    probe = subprocess.run(
-        [
-            "ffprobe", "-v", "error",
-            "-show_entries", "format=duration:stream=codec_type",
-            "-of", "json", path,
-        ],
-        check=True,
-        capture_output=True,
-        text=True,
-        timeout=30,
-    )
-    metadata = json.loads(probe.stdout or "{}")
-    stream_types = {
-        str(stream.get("codec_type") or "")
-        for stream in metadata.get("streams") or []
-    }
-    try:
-        duration = float((metadata.get("format") or {}).get("duration") or 0)
-    except (TypeError, ValueError):
-        duration = 0.0
-    if duration <= 0 or not {"video", "audio"}.issubset(stream_types):
-        raise RuntimeError(
-            f"{label} 渲染檔不完整：duration={duration:.3f}s，"
-            f"streams={sorted(stream_types)}。拒絕上傳不完整影片。"
-        )
     result = {
         "path": os.path.basename(path),
         "duration_seconds": round(duration, 3),
         "size_bytes": size_bytes,
     }
     print(
-        f"[Render QA] {label} 通過：{result['duration_seconds']:.2f}s，"
+        f"[Render QA] {label} 通過：{duration:.2f}s，"
         f"{size_bytes:,} bytes，影音串流完整。"
     )
     return result
