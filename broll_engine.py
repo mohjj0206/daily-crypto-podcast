@@ -109,15 +109,15 @@ def reset_episode_rotation():
             stats[key] = 0
 
 
-def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL):
+def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL, image_types=None):
     """將通過 OpenCLIP 驗證的 Pixabay 圖片製成慢速推鏡影片，沿用既有投影片接口。"""
     try:
         duration = max(1.0, min(float(duration_seconds), 180.0))
     except (TypeError, ValueError):
         return None
+    selected_types = tuple(image_types or ("photo", "illustration", "vector"))
     image_path = media_asset_library.fetch_pixabay_image(
-        keywords, orientation=orientation,
-        image_types=("photo", "illustration", "vector"),
+        keywords, orientation=orientation, image_types=selected_types,
     )
     if not image_path or not os.path.isfile(image_path):
         return None
