@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from media.audio import _ambient_pad_samples, _chime_samples
 from media.avatars import create_speaker_avatars
-from media.branding import create_outro_frame, create_outro_video
+from media.branding import (create_outro_frame, create_outro_video, prepare_intro_audio, render_intro_video)
 from media.avatar_compositor import mux_tutorial_avatars
 from media.broadcast_subtitles import write_broadcast_ass
 from media.ffmpeg_utils import concat_media, verify_media_output
@@ -207,6 +207,49 @@ class BrandingModuleTests(unittest.TestCase):
             "avatar_position", "panels", "output_path",
         ):
             self.assertIn(parameter, signature.parameters)
+
+    def test_intro_audio_uses_shared_dynamic_fade_and_returns_real_duration(self):
+        with patch("media.branding.probe_media_duration", side_effect=[4.0, 15.0]), patch(
+            "media.branding.subprocess.run"
+        ) as run:
+            actual = prepare_intro_audio("source.mp3", "intro_cut.mp3")
+
+        command = run.call_args.args[0]
+        audio_filter = command[command.index("-af") + 1]
+        self.assertIn("afade=t=out:st=2.500:d=1.500", audio_filter)
+        self.assertIn("apad=whole_dur=15", audio_filter)
+        self.assertEqual(command[-1], "intro_cut.mp3")
+        self.assertEqual(actual, 15.0)
+
+    def test_intro_video_renderer_owns_common_encoding_contract(self):
+        with patch("media.branding.subprocess.run") as run:
+            output = render_intro_video(
+                ["-i", "source.mp4"],
+                "[0:v]scale=1920:1080[output]",
+                "output",
+                "intro.mp4",
+                duration=15,
+                fps=24,
+                crf="20",
+            )
+
+        command = run.call_args.args[0]
+        self.assertIn("-filter_complex", command)
+        self.assertEqual(command[command.index("-map") + 1], "[output]")
+        self.assertIn("libx264", command)
+        self.assertIn("yuv420p", command)
+        self.assertEqual(output, "intro.mp4")
+        self.assertTrue(run.call_args.kwargs["check"])
+
+    def test_daily_special_topic_and_tutorial_use_shared_intro_services(self):
+        from pathlib import Path
+
+        daily = Path("media/main_renderer.py").read_text(encoding="utf-8")
+        special = Path("build_special_topic.py").read_text(encoding="utf-8")
+        tutorial = Path("media/tutorial_assets.py").read_text(encoding="utf-8")
+        for source in (daily, special, tutorial):
+            self.assertIn("prepare_intro_audio", source)
+            self.assertIn("render_intro_video", source)
 
     def test_outro_helpers_are_exposed_without_eager_image_or_video_work(self):
         self.assertTrue(callable(create_outro_frame))

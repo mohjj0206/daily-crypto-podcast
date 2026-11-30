@@ -37,7 +37,7 @@ import presentation
 import script_writer
 import broll_engine
 import media_asset_library
-from media.branding import create_outro_frame as _create_shared_outro_frame, create_outro_video as _create_shared_outro_video
+from media.branding import (create_outro_frame as _create_shared_outro_frame, create_outro_video as _create_shared_outro_video, prepare_intro_audio, probe_video_frame_count, render_intro_video)
 import matplotlib
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 from opencc import OpenCC
@@ -715,33 +715,13 @@ def make_intro_video(coin_code):
         return 0.0, False
 
     make_intro_frame(coin_code)
-    source_duration = run_ffprobe_duration("info.mp3")
-    fade_duration = min(1.5, source_duration)
-    fade_start = max(0.0, min(13.5, source_duration - fade_duration))
-    audio_filter = (
-        f"afade=t=out:st={fade_start:.3f}:d={fade_duration:.3f},"
-        "apad=whole_dur=15"
+    make_intro_frame(coin_code)
+    intro_duration = prepare_intro_audio(
+        "info.mp3", "intro_cut.mp3",
+        target_duration=15.0, fade_duration=1.5,
+        sample_rate=24000, channels=1, bitrate="64k",
     )
-    subprocess.run(
-        [
-            "ffmpeg", "-y", "-i", "info.mp3", "-t", "15",
-            "-af", audio_filter, "-ar", "24000", "-ac", "1",
-            "-c:a", "libmp3lame", "-b:a", "64k", "intro_cut.mp3",
-        ],
-        check=True,
-    )
-    intro_duration = run_ffprobe_duration("intro_cut.mp3")
-    frame_count = int(
-        subprocess.check_output(
-            [
-                "ffprobe", "-v", "error", "-select_streams", "v:0",
-                "-count_frames", "-show_entries", "stream=nb_read_frames",
-                "-of", "default=noprint_wrappers=1:nokey=1", "info.mp4",
-            ]
-        ).decode().strip()
-    )
-    if frame_count <= 0:
-        raise RuntimeError("info.mp4 沒有可解碼的影片影格。")
+    frame_count = probe_video_frame_count("info.mp4")
     intro_filter = (
         "[1:v]setpts=PTS-STARTPTS,scale=440:440:force_original_aspect_ratio=decrease,"
         "pad=440:440:(ow-iw)/2:(oh-ih)/2,setsar=1,split=2[forward][backward];"
@@ -751,16 +731,10 @@ def make_intro_video(coin_code):
         "[0:v][animation]overlay=420:65:shortest=1,fade=t=out:st=14:d=1,"
         "format=yuv420p[output]"
     )
-    subprocess.run(
-        [
-            "ffmpeg", "-y", "-loop", "1", "-framerate", "24",
-            "-i", "intro_frame.png", "-i", "info.mp4",
-            "-filter_complex", intro_filter, "-map", "[output]", "-an",
-            "-t", "15", "-r", "24", "-c:v", "libx264",
-            "-tune", "stillimage", "-preset", "ultrafast",
-            "-pix_fmt", "yuv420p", "intro.mp4",
-        ],
-        check=True,
+    render_intro_video(
+        ["-loop", "1", "-framerate", "24", "-i", "intro_frame.png", "-i", "info.mp4"],
+        intro_filter, "output", "intro.mp4",
+        duration=15, fps=24, crf="18", preset="ultrafast",
     )
     return intro_duration, True
 
