@@ -121,6 +121,25 @@ def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL)
     )
     if not image_path or not os.path.isfile(image_path):
         return None
+    image_record = next(
+        (item for item in media_asset_library._read_records()
+         if os.path.join(media_asset_library.ROOT, item.get("relative_path", "")) == image_path),
+        {},
+    )
+    image_id = str(image_record.get("source_id") or os.path.basename(image_path))
+    if not any(str(item.get("asset_id") or "") == image_id for item in _episode_manifest):
+        _episode_manifest.append({
+            "provider": "Pixabay",
+            "asset_id": image_id,
+            "asset_type": "image",
+            "title": image_record.get("title") or str(keywords),
+            "creator": image_record.get("creator") or "",
+            "source_url": image_record.get("source_url") or "",
+            "license_url": image_record.get("license_url") or "https://pixabay.com/service/license/",
+            "search_query": str(keywords),
+            "orientation": orientation,
+            "local_file": os.path.basename(image_path),
+        })
     digest = os.path.basename(image_path).split(".")[0][:16]
     output = os.path.join("assets", "broll_cache", f"pixabay_image_motion_{digest}_{int(duration)}s.mp4")
     os.makedirs(os.path.dirname(output), exist_ok=True)
