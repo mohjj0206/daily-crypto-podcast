@@ -2,6 +2,7 @@
 
 
 from media.timeline import NarrationTimeline
+from media.storyboard import normalize_scene
 from media.broll_policy import attach_output_validation, fetch_broll_reel, write_broll_report
 from media.ffmpeg_utils import verify_media_output
 
@@ -92,13 +93,28 @@ def render_tutorial_episode(
                     "body": " ".join(str(card.get(key) or "") for key in ("headline", "myth", "truth")),
                     "layout": "",
                 })
+                inferred_type = {
+                    "chart": "chart", "steps": "illustration",
+                    "compare": "vector",
+                }.get(str(card.get("layout") or ""), "broll")
+                scene = normalize_scene(
+                    {**card, "visual_type": card.get("visual_type") or inferred_type},
+                    index, fallback_query=query,
+                )
+                card.update(scene)
+                query = scene["visual_query"] or query
+                preferred_image_types = {
+                    "photo": ("photo",),
+                    "illustration": ("illustration",),
+                    "vector": ("vector",),
+                }.get(scene["visual_type"])
                 try:
-                    broll_path = fetch_broll_reel(broll_engine,
-                        query,
-                        card_durations[index - 1],
+                    broll_path = fetch_broll_reel(
+                        broll_engine, query, card_durations[index - 1],
                         orientation=broll_engine.HORIZONTAL,
-                        clip_seconds=4.0,
-                        max_clips=4,
+                        clip_seconds=4.0, max_clips=4,
+                        image_types=preferred_image_types,
+                        motion=scene["motion"],
                     )
                 except Exception as error:
                     print(f"[Tutorial] 第 {index} 張 Pixabay 素材取得失敗，改用動態背景：{error}")
