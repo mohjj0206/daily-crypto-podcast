@@ -1110,14 +1110,14 @@ animation:none;}}
 /* Shorts 採影片持續播放，資訊卡只作為前景疊圖。 */
 .broll{{opacity:1;animation:none;transition:opacity .65s ease;}}
 .stage.has-broll .center{{animation:none !important;}}
-.big{{color:#fbbf24;font-size:88px;font-weight:900;line-height:1.12;margin-bottom:70px;
+.big{{color:#fbbf24;font-size:88px;font-weight:900;line-height:1.12;margin-bottom:70px;max-width:100%;overflow-wrap:anywhere;white-space:normal;
 text-shadow:0 6px 40px rgba(251,191,36,.45);animation:none !important;opacity:1 !important;transform:none !important;}}
 .lines{{display:flex;flex-direction:column;gap:46px;align-items:center;}}
-.line{{font-size:62px;font-weight:800;color:#5b6675;opacity:0;visibility:hidden;
+.line{{font-size:62px;font-weight:800;color:#5b6675;opacity:0;visibility:hidden;max-width:100%;overflow-wrap:anywhere;text-align:center;padding:12px 20px;border:1px solid rgba(255,255,255,.18);border-radius:18px;background:rgba(5,13,27,.62);
 transition:color .35s,opacity .35s,text-shadow .35s,transform .35s;}}
 .line.active{{color:#fff;opacity:1;visibility:visible;transform:scale(1.05);
 text-shadow:0 0 26px rgba(251,191,36,.75),0 0 54px rgba(251,191,36,.4);}}
-.line.done{{color:#3b4656;opacity:0;visibility:hidden;}}
+.line.done{{color:#d2dbe8;opacity:.72;visibility:visible;transform:none;}}
 </style></head><body><div class="stage{' has-broll' if broll_path and os.path.exists(broll_path) else ''}" style="--broll-cycle:{min(18.0, max(8.0, float(reveal_seconds[-1] if reveal_seconds else 18.0))):.3f}s;">{broll_markup}{coin_badges}<div class="center">
 <div class="big">{big}</div><div class="lines">{line_markup}</div></div></div>
 <script>(function(){{
