@@ -83,7 +83,8 @@ def normalize_visual_timeline(timeline):
             duration = 0.0
         start_value = item.get("start_seconds", item.get("start"))
         try:
-            start = max(0.0, float(start_value)) if start_value is not None else cursor
+            # 保留原始負值，讓 QA 能偵測時間軸越界；不要在正規化階段掩蓋資料錯誤。
+            start = float(start_value) if start_value is not None else cursor
         except (TypeError, ValueError):
             start = cursor
         end_value = item.get("end_seconds", item.get("end"))
@@ -99,7 +100,8 @@ def normalize_visual_timeline(timeline):
         normalized.append({
             "segment": item.get("segment", item.get("slide", index)),
             "start_seconds": round(start, 3),
-            "end_seconds": round(max(start, end), 3),
+            # 保留 end < start，否則品質分析器無法辨識無效區間。
+            "end_seconds": round(end, 3),
             "duration_seconds": round(duration, 3),
             "orientation": item.get("orientation") or "unknown",
             "source": source,
@@ -135,12 +137,26 @@ def analyze_visual_timeline(
         end = float(item.get("end_seconds") or 0.0)
         duration = float(item.get("duration_seconds") or 0.0)
         segment = item.get("segment", index)
+        if start < -tolerance:
+            warnings.append({"code": "negative_start", "segment": segment,
+                             "seconds": round(abs(start), 3),
+                             "message": "片段開始時間早於影片起點"})
         if duration <= 0:
             warnings.append({"code": "non_positive_duration", "segment": segment,
                              "message": "片段長度為零或無效"})
         if end < start:
             warnings.append({"code": "end_before_start", "segment": segment,
                              "message": "片段結束時間早於開始時間"})
+        if end >= start and duration > 0:
+            measured_duration = end - start
+            if abs(measured_duration - duration) > tolerance:
+                warnings.append({
+                    "code": "duration_mismatch",
+                    "segment": segment,
+                    "declared_seconds": round(duration, 3),
+                    "range_seconds": round(measured_duration, 3),
+                    "message": "片段宣告長度與開始／結束時間差不一致",
+                })
         if previous_end is not None:
             delta = start - previous_end
             if delta > tolerance:
