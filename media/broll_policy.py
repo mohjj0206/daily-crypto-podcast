@@ -20,6 +20,7 @@ def fetch_broll_reel(
     max_clips=6,
     context="B-Roll",
     image_types=None,
+    motion="slow_zoom_in",
 ):
     """統一 B-Roll 取得、例外處理與檔案驗證；無素材交由版型做動態備援。"""
     try:
@@ -47,7 +48,8 @@ def fetch_broll_reel(
         try:
             if image_types:
                 path = engine.fetch_pixabay_image_reel(
-                    keywords, duration, orientation=orientation, image_types=image_types
+                    keywords, duration, orientation=orientation,
+                    image_types=image_types, motion=motion,
                 )
             else:
                 path = engine.fetch_pixabay_image_reel(
