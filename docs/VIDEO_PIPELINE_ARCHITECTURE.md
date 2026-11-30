@@ -101,3 +101,14 @@ Mini Story and Tutorial card HTML now render safe, escaped overlay callouts and 
 - Renderers must derive spoken-segment start/end times from `NarrationTimeline`; local cursor arithmetic is reserved for visual-only animation offsets.
 
 - Short-form subtitle, card animation, and speaker-state timestamps must be derived from the same `NarrationTimeline` segment boundaries.
+
+
+## Rendered-video visual QA
+
+All final-output validation now runs a lightweight, local FFmpeg frame sampler after the normal ffprobe stream/duration check. The sampler scales frames to 96×54 RGB, samples at a format-specific cadence (Shorts: 1.5 seconds; long-form: 6 seconds, expanded only as needed to cap work at 48 samples), and records average/minimum luminance, adjacent-frame difference, near-duplicate ratio, and near-black samples.
+
+- `media/visual_qa.py` owns the pure frame-metric analyzer, per-format sampling profiles, and FFmpeg extraction.
+- `media/broll_policy.attach_output_validation()` attaches results to every existing output manifest, so Daily, Minimal Story, Special Topic, Tutorial, and their Shorts inherit the same diagnostics without duplicating renderer code.
+- Black-frame and likely-stalled-visual findings are warnings, not automatic render failures. FFmpeg absence or sampling errors are recorded as skipped diagnostics; the existing ffprobe validation remains authoritative for output integrity.
+- Sampling cadence is format-aware. It does not impose a universal maximum slide dwell time, because chart explanation, storytelling, tutorial steps, and Shorts have different editorial rhythms.
+- Frame statistics can reveal black or repeated imagery, but cannot establish semantic relevance, subtitle correctness, or text/host overlap. Those still require visual inspection of representative rendered MP4s; the manifest explicitly treats automated results as diagnostics, not human approval.
