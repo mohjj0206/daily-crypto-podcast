@@ -36,6 +36,7 @@ from scripts.story_schema import (
 )
 
 from media.story_slides import _broll_background_html, _slide_html
+from media.storyboard import normalize_scene
 from media.crypto_visuals import build_coin_badges_html, coin_icon_credit
 from media.story_capture import render_slide_video
 from media.avatar_compositor import (mux_speaker_avatars as _mux_speaker_avatars, mux_vertical_speaker_avatars as _mux_vertical_speaker_avatars)
@@ -816,12 +817,23 @@ def render_main_story(story):
                         "body": " ".join(item["page"].get("lines") or []),
                         "layout": "minimal_story",
                     })
-                    requested_broll = fetch_broll_reel(broll_engine,
-                        page_broll_query,
-                        item["dur"],
+                    scene = normalize_scene(
+                        item["page"], i + 1,
+                        fallback_query=page_broll_query,
+                    )
+                    item["page"].update(scene)
+                    page_broll_query = scene["visual_query"] or page_broll_query
+                    preferred_image_types = {
+                        "photo": ("photo",),
+                        "illustration": ("illustration",),
+                        "vector": ("vector",),
+                    }.get(scene["visual_type"])
+                    requested_broll = fetch_broll_reel(
+                        broll_engine, page_broll_query, item["dur"],
                         orientation=broll_engine.HORIZONTAL,
-                        clip_seconds=4.0,
-                        max_clips=12,
+                        clip_seconds=4.0, max_clips=12,
+                        image_types=preferred_image_types,
+                        motion=scene["motion"],
                     )
                 except Exception as error:
                     print(f"[Minimal] 第 {i + 1} 段 Pixabay 素材搜尋失敗，改用原生動態背景：{error}")
