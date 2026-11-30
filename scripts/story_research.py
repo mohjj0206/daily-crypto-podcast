@@ -118,12 +118,12 @@ def _custom_target_range(material):
     source_chars = len(material or "")
     # 依原稿長度提高篇幅，避免把數萬字研究稿壓縮成短摘要。
     if source_chars <= 8000:
-        return 4500, 6000
+        return 5000, 6500
     if source_chars <= 16000:
-        return 6000, 8000
+        return 7000, 9000
     if source_chars <= 30000:
-        return 7500, 10000
-    return 9000, 12000
+        return 9000, 12000
+    return 11000, 14000
 
 
 def _extract_source_section_blocks(material, section_titles):

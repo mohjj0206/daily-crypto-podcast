@@ -73,10 +73,10 @@ class StoryResearchTests(unittest.TestCase):
         self.assertFalse(covered)
 
     def test_target_length_scales_with_source_size(self):
-        self.assertEqual(_custom_target_range("x" * 7000), (4500, 6000))
-        self.assertEqual(_custom_target_range("x" * 12000), (6000, 8000))
-        self.assertEqual(_custom_target_range("x" * 22000), (7500, 10000))
-        self.assertEqual(_custom_target_range("x" * 40000), (9000, 12000))
+        self.assertEqual(_custom_target_range("x" * 7000), (5000, 6500))
+        self.assertEqual(_custom_target_range("x" * 12000), (7000, 9000))
+        self.assertEqual(_custom_target_range("x" * 22000), (9000, 12000))
+        self.assertEqual(_custom_target_range("x" * 40000), (11000, 14000))
 
     def test_extracts_only_requested_h1_source_blocks(self):
         material = (
