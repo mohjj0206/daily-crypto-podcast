@@ -75,8 +75,8 @@ class StoryResearchTests(unittest.TestCase):
     def test_chapter_coverage_can_span_multiple_related_slides(self):
         title = "第一篇｜長期持有者成本結構"
         slides = [
-            {"big": "長期持有者的成本", "lines": [], "dialogue": [{"text": "長期持有者的成本變化會影響願意出售的價格區間。" * 7}]},
-            {"big": "成本結構與市場供給", "lines": [], "dialogue": [{"text": "成本結構不是單一數字，而是不同買入批次形成的供給分布。" * 7}]},
+            {"big": "長期持有者的成本", "lines": [], "dialogue": [{"text": "長期持有者的成本變化會影響願意出售的價格區間。" * 12}]},
+            {"big": "成本結構與市場供給", "lines": [], "dialogue": [{"text": "成本結構不是單一數字，而是不同買入批次形成的供給分布。" * 12}]},
         ]
         covered, matched = _section_covered_by_content(title, slides)
         self.assertTrue(covered)
