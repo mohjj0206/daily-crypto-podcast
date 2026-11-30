@@ -73,6 +73,11 @@ def mux_speaker_avatars(
     for speaker in ("cat", "dog"):
         if reaction_videos[speaker]:
             add_input(f"{speaker}_reaction", reaction_videos[speaker], True)
+    fallback_reactions = {}
+    for speaker in ("cat", "dog"):
+        if reaction_intervals.get(speaker) and not reaction_videos[speaker]:
+            fallback_reactions[speaker] = f"{speaker}_reaction_fallback"
+            add_input(fallback_reactions[speaker], assets[f"{speaker}_speaking"])
     if any(talk_videos.values()) or any(reaction_videos.values()):
         add_input("circle_mask", assets["circle_mask"])
     for speaker in ("cat", "dog"):
@@ -140,7 +145,9 @@ def mux_speaker_avatars(
     if reaction_videos["cat"]:
         filters.append(
             f"[{indexes['cat_reaction']}:v]fps={video_fps},"
-            f"scale={avatar_size}:{avatar_size}:force_original_aspect_ratio=increase,"
+            f"scale=w='trunc({avatar_size}*(1+0.08*abs(sin(2*PI*2.5*t)))/2)*2':"
+            f"h='trunc({avatar_size}*(1+0.08*abs(sin(2*PI*2.5*t)))/2)*2':"
+            f"force_original_aspect_ratio=increase:eval=frame,"
             f"crop={avatar_size}:{avatar_size},setsar=1,format=rgba[cat_reaction_square];"
             f"[cat_reaction_square][cat_reaction_mask]alphamerge[cat_reaction_circle];"
             f"[{stage}][cat_reaction_circle]overlay=x='{cat_x}+4*sin(t*38)':"
@@ -148,6 +155,15 @@ def mux_speaker_avatars(
             f"enable='{cat_reacting}'[v_cat_reacting]"
         )
         stage = "v_cat_reacting"
+    elif "cat" in fallback_reactions:
+        filters.extend([
+            f"[{indexes[fallback_reactions['cat']]}:v]scale=w='trunc({avatar_size}*(1+0.10*abs(sin(2*PI*2.7*t)))/2)*2':"
+            f"h='trunc({avatar_size}*(1+0.10*abs(sin(2*PI*2.7*t)))/2)*2':eval=frame,format=rgba[cat_reaction_pulse]",
+            f"[{stage}][cat_reaction_pulse]overlay=x='{cat_x}-(overlay_w-{avatar_size})/2+3*sin(2*PI*4*t)':"
+            f"y='{float(cat_y):g}-(overlay_h-{avatar_size})/2+2*cos(2*PI*3*t)':eval=frame:"
+            f"enable='{cat_reacting}'[v_cat_pulse]",
+        ])
+        stage = "v_cat_pulse"
     if talk_videos["cat"]:
         filters.append(
             f"[{stage}][cat_ring_scaled]overlay=x={cat_x}:"
@@ -165,7 +181,9 @@ def mux_speaker_avatars(
     if reaction_videos["dog"]:
         filters.append(
             f"[{indexes['dog_reaction']}:v]fps={video_fps},"
-            f"scale={avatar_size}:{avatar_size}:force_original_aspect_ratio=increase,"
+            f"scale=w='trunc({avatar_size}*(1+0.08*abs(sin(2*PI*2.5*t)))/2)*2':"
+            f"h='trunc({avatar_size}*(1+0.08*abs(sin(2*PI*2.5*t)))/2)*2':"
+            f"force_original_aspect_ratio=increase:eval=frame,"
             f"crop={avatar_size}:{avatar_size},setsar=1,format=rgba[dog_reaction_square];"
             f"[dog_reaction_square][dog_reaction_mask]alphamerge[dog_reaction_circle];"
             f"[{stage}][dog_reaction_circle]overlay=x='{dog_x}+4*sin(t*41)':"
@@ -173,6 +191,15 @@ def mux_speaker_avatars(
             f"enable='{dog_reacting}'[v_dog_reacting]"
         )
         stage = "v_dog_reacting"
+    elif "dog" in fallback_reactions:
+        filters.extend([
+            f"[{indexes[fallback_reactions['dog']]}:v]scale=w='trunc({avatar_size}*(1+0.10*abs(sin(2*PI*2.7*t)))/2)*2':"
+            f"h='trunc({avatar_size}*(1+0.10*abs(sin(2*PI*2.7*t)))/2)*2':eval=frame,format=rgba[dog_reaction_pulse]",
+            f"[{stage}][dog_reaction_pulse]overlay=x='{dog_x}-(overlay_w-{avatar_size})/2+3*sin(2*PI*4*t)':"
+            f"y='{float(dog_y):g}-(overlay_h-{avatar_size})/2+2*cos(2*PI*3*t)':eval=frame:"
+            f"enable='{dog_reacting}'[v_dog_pulse]",
+        ])
+        stage = "v_dog_pulse"
     if talk_videos["dog"]:
         filters.append(
             f"[{stage}][dog_ring_scaled]overlay=x={dog_x}:"
@@ -262,9 +289,14 @@ def mux_vertical_speaker_avatars(
         if reaction_videos[speaker]:
             reaction_indexes[speaker] = 5 + len(reaction_indexes)
             command.extend(["-stream_loop", "-1", "-i", reaction_videos[speaker]])
+    fallback_indexes = {}
+    for speaker in ("cat", "dog"):
+        if reaction_intervals.get(speaker) and not reaction_videos[speaker]:
+            fallback_indexes[speaker] = 5 + len(reaction_indexes) + len(fallback_indexes)
+            command.extend(["-loop", "1", "-framerate", str(video_fps), "-i", assets[f"{speaker}_speaking"]])
     mask_index = None
     if reaction_indexes:
-        mask_index = 5 + len(reaction_indexes)
+        mask_index = 5 + len(reaction_indexes) + len(fallback_indexes)
         command.extend(["-loop", "1", "-framerate", str(video_fps), "-i", assets["circle_mask"]])
     safe_video = "crop=iw:trunc(ih*0.9/2)*2:0:0,pad=iw:ih*10/9:0:0:color=0x090d16"
     base_filter = f"[0:v]{safe_video}"
@@ -293,12 +325,24 @@ def mux_vertical_speaker_avatars(
     stage = "v2"
     if "cat" in reaction_indexes:
         filters.extend([
-            f"[{reaction_indexes['cat']}:v]fps={video_fps},scale={avatar_size}:{avatar_size}:"
-            f"force_original_aspect_ratio=increase,crop={avatar_size}:{avatar_size},setsar=1,format=rgba[cat_reaction_src]",
+            f"[{reaction_indexes['cat']}:v]fps={video_fps},"
+            f"scale=w='trunc({avatar_size}*(1+0.08*abs(sin(2*PI*2.5*t)))/2)*2':"
+            f"h='trunc({avatar_size}*(1+0.08*abs(sin(2*PI*2.5*t)))/2)*2':"
+            f"force_original_aspect_ratio=increase:eval=frame,"
+            f"crop={avatar_size}:{avatar_size},setsar=1,format=rgba[cat_reaction_src]",
             f"[cat_reaction_src][cat_reaction_mask]alphamerge[cat_reaction]",
             f"[{stage}][cat_reaction]overlay=x='{cat_x}+4*sin(t*38)':y='{y}+4*cos(t*31)':eval=frame:enable='{cat_reacting}'[v_cat_reacted]",
         ])
         stage = "v_cat_reacted"
+    elif "cat" in fallback_indexes:
+        size = int(avatar_size)
+        filters.extend([
+            f"[{fallback_indexes['cat']}:v]scale=w='trunc({size}*(1+0.10*abs(sin(2*PI*2.7*t)))/2)*2':"
+            f"h='trunc({size}*(1+0.10*abs(sin(2*PI*2.7*t)))/2)*2':eval=frame,format=rgba[cat_pulse]",
+            f"[{stage}][cat_pulse]overlay=x='{cat_x}-(overlay_w-{size})/2+3*sin(2*PI*4*t)':"
+            f"y='{y}-(overlay_h-{size})/2+2*cos(2*PI*3*t)':eval=frame:enable='{cat_reacting}'[v_cat_pulse]",
+        ])
+        stage = "v_cat_pulse"
     filters.extend([
         f"[{stage}][dog_idle]overlay=x={dog_x}:y={y}:enable='between(t,0,{float(speech_end):.6f})'[v3]",
         f"[v3][dog_talk]overlay=x={dog_x}:y={y}:enable='{dog_speaking}'[v4]",
@@ -306,12 +350,24 @@ def mux_vertical_speaker_avatars(
     stage = "v4"
     if "dog" in reaction_indexes:
         filters.extend([
-            f"[{reaction_indexes['dog']}:v]fps={video_fps},scale={avatar_size}:{avatar_size}:"
-            f"force_original_aspect_ratio=increase,crop={avatar_size}:{avatar_size},setsar=1,format=rgba[dog_reaction_src]",
+            f"[{reaction_indexes['dog']}:v]fps={video_fps},"
+            f"scale=w='trunc({avatar_size}*(1+0.08*abs(sin(2*PI*2.5*t)))/2)*2':"
+            f"h='trunc({avatar_size}*(1+0.08*abs(sin(2*PI*2.5*t)))/2)*2':"
+            f"force_original_aspect_ratio=increase:eval=frame,"
+            f"crop={avatar_size}:{avatar_size},setsar=1,format=rgba[dog_reaction_src]",
             f"[dog_reaction_src][dog_reaction_mask]alphamerge[dog_reaction]",
             f"[{stage}][dog_reaction]overlay=x='{dog_x}+4*sin(t*41)':y='{y}+4*cos(t*33)':eval=frame:enable='{dog_reacting}'[v_dog_reacted]",
         ])
         stage = "v_dog_reacted"
+    elif "dog" in fallback_indexes:
+        size = int(avatar_size)
+        filters.extend([
+            f"[{fallback_indexes['dog']}:v]scale=w='trunc({size}*(1+0.10*abs(sin(2*PI*2.7*t)))/2)*2':"
+            f"h='trunc({size}*(1+0.10*abs(sin(2*PI*2.7*t)))/2)*2':eval=frame,format=rgba[dog_pulse]",
+            f"[{stage}][dog_pulse]overlay=x='{dog_x}-(overlay_w-{size})/2+3*sin(2*PI*4*t)':"
+            f"y='{y}-(overlay_h-{size})/2+2*cos(2*PI*3*t)':eval=frame:enable='{dog_reacting}'[v_dog_pulse]",
+        ])
+        stage = "v_dog_pulse"
     filters.append(f"[{stage}]null[vout]")
     command.extend([
         "-filter_complex", ";".join(filters),

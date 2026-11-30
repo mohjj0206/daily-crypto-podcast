@@ -56,6 +56,12 @@ class ContextualReactionTimelineTests(unittest.TestCase):
         self.assertGreater(result["cat"][0]["start"], 5.0)
         self.assertLess(result["cat"][0]["start"], 9.5)
 
+    def test_genuine_surprise_phrases_trigger_a_host_reaction(self):
+        events = [{"start": 0.0, "end": 2.0, "text": "這個結果真的令人驚訝"}]
+        result = build_reaction_intervals(events, {"F": [(0.0, 2.0)], "M": []})
+        self.assertEqual(len(result["cat"]), 1)
+        self.assertEqual(result["cat"][0]["triggers"], ["unexpected_data"])
+
     def test_negated_or_unrelated_mentions_do_not_trigger(self):
         events = [
             {"start": 0, "end": 1, "text": "目前並未出現暴跌"},

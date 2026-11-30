@@ -548,6 +548,62 @@ class AvatarModuleTests(unittest.TestCase):
         self.assertIn("alphamerge[cat_reaction_circle]", graph)
         self.assertIn("alphamerge[dog_reaction_circle]", graph)
 
+    def test_landscape_host_compositor_animates_reaction_when_no_reaction_video_exists(self):
+        assets = {
+            "cat_idle": "cat_idle.png", "cat_speaking": "cat_talk.png",
+            "dog_idle": "dog_idle.png", "dog_speaking": "dog_talk.png",
+            "circle_mask": "speaker_circle_mask.png",
+        }
+        with patch("media.avatar_compositor.os.path.exists", return_value=False), patch(
+            "media.avatar_compositor.os.path.isfile", return_value=False
+        ), patch("media.avatar_compositor.verify_media_output", return_value=5.0), patch(
+            "media.avatar_compositor.subprocess.run"
+        ) as run:
+            mux_speaker_avatars(
+                "base.mp4", "voice.mp3", "final.mp4",
+                {"F": [(0, 3)], "M": [(3, 5)]}, 0, 5,
+                create_speaker_avatars=lambda _videos: assets,
+                video_fps=24, video_crf="20", subtitle_path="subs.ass",
+                reaction_intervals={
+                    "cat": [{"start": 0.5, "end": 2.5}],
+                    "dog": [{"start": 3.5, "end": 4.8}],
+                },
+            )
+        graph = run.call_args.args[0][run.call_args.args[0].index("-filter_complex") + 1]
+        self.assertIn("[cat_reaction_pulse]", graph)
+        self.assertIn("[dog_reaction_pulse]", graph)
+        self.assertIn("abs(sin(2*PI*2.7*t))", graph)
+        self.assertIn("sin(2*PI*4*t)", graph)
+
+    def test_vertical_host_compositor_animates_reaction_when_no_reaction_video_exists(self):
+        assets = {
+            "cat_idle": "cat_idle.png", "cat_speaking": "cat_talk.png",
+            "dog_idle": "dog_idle.png", "dog_speaking": "dog_talk.png",
+            "circle_mask": "speaker_circle_mask.png",
+        }
+        with patch("media.avatar_compositor.os.path.exists", return_value=False), patch(
+            "media.avatar_compositor.os.path.isfile", return_value=False
+        ), patch(
+            "media.avatar_compositor.subprocess.run",
+            return_value=__import__("types").SimpleNamespace(
+                returncode=0, args=["ffmpeg"], stdout="", stderr=""
+            ),
+        ) as run:
+            mux_vertical_speaker_avatars(
+                "short_visual.mp4", "short_final.mp4",
+                {"F": [(0, 4)], "M": [(4, 8)]}, 8,
+                create_speaker_avatars=lambda _videos: assets,
+                video_fps=24, video_crf="20",
+                video_width=1080, video_height=1920,
+                reaction_intervals={
+                    "cat": [{"start": 1, "end": 3}],
+                    "dog": [{"start": 5, "end": 7}],
+                },
+            )
+        graph = run.call_args.args[0][run.call_args.args[0].index("-filter_complex") + 1]
+        self.assertIn("[cat_pulse]", graph)
+        self.assertIn("[dog_pulse]", graph)
+        self.assertIn("abs(sin(2*PI*2.7*t))", graph)
     def test_vertical_host_compositor_supports_contextual_reaction_video_overlays(self):
         assets = {
             "cat_idle": "cat_idle.png",
