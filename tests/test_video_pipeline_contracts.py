@@ -90,6 +90,14 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn('"pixabay_time_coverage"', source)
         self.assertIn('"NarrationTimeline slide anchors + TTS durations"', source)
 
+    def test_minimal_story_writes_absolute_visual_timeline(self):
+        source = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        self.assertIn('"start_seconds"', source)
+        self.assertIn('"end_seconds"', source)
+        self.assertIn('"duration_seconds"', source)
+        self.assertIn('"orientation": "horizontal"', source)
+        self.assertIn('"source": "native_fallback"', source)
+
     def test_special_topic_writes_absolute_visual_timeline_quality_manifest(self):
         source = Path("build_special_topic.py").read_text(encoding="utf-8")
         self.assertIn('"topic_broll_manifest.json"', source)
