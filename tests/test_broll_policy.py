@@ -10,6 +10,7 @@ from media.broll_policy import (
     format_broll_attribution,
     normalize_visual_timeline,
     build_visual_timeline_summary,
+    analyze_visual_timeline,
     write_broll_report,
 )
 
@@ -125,6 +126,37 @@ class BrollPolicyTests(unittest.TestCase):
         self.assertEqual(summary["pixabay_segment_seconds"], 9.0)
         self.assertEqual(summary["pixabay_segment_time_coverage"], 0.75)
         self.assertTrue(summary["timeline_complete"])
+
+    def test_visual_timeline_quality_analyzer_reports_gaps_overlaps_and_long_segments(self):
+        timeline = normalize_visual_timeline([
+            {"segment": 1, "start_seconds": 0, "duration_seconds": 5},
+            {"segment": 2, "start_seconds": 6, "duration_seconds": 8},
+            {"segment": 3, "start_seconds": 13, "duration_seconds": 2},
+        ])
+        result = analyze_visual_timeline(
+            timeline, max_segment_seconds=7, gap_tolerance_seconds=0.25
+        )
+        codes = [item["code"] for item in result["warnings"]]
+        self.assertEqual(result["status"], "warning")
+        self.assertIn("timeline_gap", codes)
+        self.assertIn("timeline_overlap", codes)
+        self.assertIn("long_visual_segment", codes)
+
+    def test_visual_timeline_quality_analyzer_ignores_small_rounding_gaps(self):
+        timeline = normalize_visual_timeline([
+            {"segment": 1, "start_seconds": 0, "duration_seconds": 4},
+            {"segment": 2, "start_seconds": 4.1, "duration_seconds": 3},
+        ])
+        result = analyze_visual_timeline(timeline, gap_tolerance_seconds=0.25)
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["warning_count"], 0)
+
+    def test_visual_timeline_quality_analyzer_warns_on_missing_duration(self):
+        timeline = normalize_visual_timeline([
+            {"segment": 1, "start_seconds": 0, "duration_seconds": 0},
+        ])
+        result = analyze_visual_timeline(timeline)
+        self.assertEqual(result["warnings"][0]["code"], "non_positive_duration")
 
     def test_manifest_includes_shared_visual_timeline_without_changing_legacy_timeline(self):
         engine = FakeBrollEngine()
