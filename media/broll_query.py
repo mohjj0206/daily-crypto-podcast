@@ -29,7 +29,7 @@ _SCENE_ALIASES = {
     "blockchain": {"blockchain", "ledger", "network", "node", "nodes", "decentralized", "distributed"},
     "wallet": {"wallet", "address", "custody", "key", "keys", "vault"},
     "payment": {"payment", "payments", "fintech", "transfer", "transaction", "transactions", "checkout"},
-    "portfolio": {"portfolio", "allocation", "investment", "investments", "financialplanning", "wealth"},
+    "portfolio": {"portfolio", "allocation", "investment", "investments", "financial", "planning", "advisor", "wealth"},
     "sentiment": {"sentiment", "emotion", "fear", "greed", "panic", "confidence", "psychology"},
     "volatility": {"volatility", "volatile", "crash", "selloff", "rally", "surge", "decline", "downtrend", "uptrend"},
     "money": {"money", "cash", "currency", "banknotes", "dollar", "dollars", "coins"},
@@ -125,7 +125,7 @@ def build_search_queries(keywords, max_queries=8):
         for entity, aliases in _ASSET_ALIASES.items():
             if words & aliases:
                 scene = next((p for p in matched if p), "")
-                if scene:
+                if scene and entity not in scene.lower():
                     add(f"{entity} {scene}")
                 break
 
