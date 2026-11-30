@@ -78,6 +78,39 @@ def _query_phrases(query):
     return phrases[:4]
 
 
+def score_image_relevance(image_path, query):
+    """用影片相同的 OpenCLIP 模型檢查單張圖片與旁白主題的語意相似度。"""
+    phrases = _query_phrases(query)
+    if not phrases:
+        return {"available": False, "accepted": False, "score": 0.0,
+                "reason": "empty_visual_query", "model": MODEL_ID}
+    try:
+        from PIL import Image
+        torch, model, preprocess, tokenizer = _load_model()
+        with Image.open(image_path) as source:
+            image_batch = torch.stack([preprocess(source.convert("RGB"))])
+        prompts = [f"An editorial image illustrating {phrase}." for phrase in phrases]
+        text_batch = tokenizer(prompts)
+        with torch.inference_mode():
+            image_features = model.encode_image(image_batch)
+            text_features = model.encode_text(text_batch)
+            image_features = image_features / image_features.norm(dim=-1, keepdim=True)
+            text_features = text_features / text_features.norm(dim=-1, keepdim=True)
+            score = float((image_features @ text_features.T).max().item())
+        accepted = score >= MIN_MEAN_SIMILARITY
+        return {"available": True, "accepted": accepted, "score": round(score, 4),
+                "threshold": MIN_MEAN_SIMILARITY,
+                "reason": "visual_match" if accepted else "visual_similarity_below_threshold",
+                "model": MODEL_ID, "query_phrases": phrases}
+    except ImportError as error:
+        return {"available": False, "accepted": False, "score": 0.0,
+                "reason": "visual_model_dependency_missing", "detail": str(error), "model": MODEL_ID}
+    except Exception as error:
+        return {"available": False, "accepted": False, "score": 0.0,
+                "reason": "visual_analysis_error",
+                "detail": f"{error.__class__.__name__}: {error}"[:500], "model": MODEL_ID}
+
+
 def score_video_relevance(video_path, query):
     """Return CLIP cosine-similarity evidence for 3 sampled frames."""
     phrases = _query_phrases(query)
