@@ -11,6 +11,7 @@ import tempfile
 import time
 
 from media.ffmpeg_utils import verify_media_output
+from media.broll_policy import fetch_broll_reel
 
 
 
