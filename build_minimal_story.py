@@ -255,6 +255,12 @@ def _build_story_prompt(news_items, prices):
       "lines": ["分析重點1", "分析重點2", "分析重點3"],
       "metrics": [{{"label": "指標名稱", "value": "素材中的數值", "detail": "數值意義"}}],
       "chart": {{"title": "比較圖表", "unit": "%", "labels": ["項目A", "項目B"], "values": [12.5, 8.2]}},
+      "visual_type": "broll|photo|illustration|vector|chart|infographic|native",
+      "visual_query": "bitcoin mining difficulty adjustment editorial illustration",
+      "visual_prompt": "isometric mining rigs and difficulty curve, clean editorial composition",
+      "motion": "slow_zoom_in|slow_zoom_out|pan_left|pan_right|pan_up|pan_down|parallax|static",
+      "overlay_text": "挖礦難度會自動調整",
+      "emphasis_words": ["難度", "算力"],
       "dialogue": [{{"role": "女", "text": "這一頁的口播段落"}}]
     }}
   ]
@@ -267,6 +273,8 @@ def _build_story_prompt(news_items, prices):
 - 至少有 2 組可比較的真實數值時才提供 chart；labels 與 values 必須一一對應，不能自行估算。
 - lines 保留 2～4 個短分析結論，每行 ≤{MAX_LINE_CHARS} 字，作為 KPI／圖表旁的解讀。
 - **畫面與口播順序必須一致**：lines 必須依照 dialogue 實際講述的先後順序排列；每個 line 都要在 dialogue 中有明確對應的解釋，不得先顯示尚未講到的結論。
+- 每頁另指定 visual_type、visual_query、visual_prompt、motion、overlay_text、emphasis_words；visual_query 必須是對應本頁事件／機制／設備／數據的具體英文搜尋詞，不可只用 bitcoin、crypto、finance 等泛詞。
+- 真實事件或設備優先 photo/broll；概念機制優先 illustration/vector；有真實數據圖表時優先 chart，避免素材背景搶走數據主視覺。
 - metrics 依照 dialogue 中數值被提及的順序排列；只有講到該數值及其意義時才讓對應 KPI 卡出現。chart 亦須在口播開始解釋其比較內容時才出現。
 - dialogue 為該頁要唸的 1～3 段對話，必須解釋畫面 KPI、圖表及其限制。
 - big 是本頁完整主標題，不得按固定字數截斷；專有名詞、年份、協議名稱與英文詞不得切掉。
