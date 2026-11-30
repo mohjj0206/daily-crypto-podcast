@@ -50,6 +50,7 @@ from scripts.story_research import (
 )
 
 from media.timeline import (NarrationTimeline, rebase_speaker_intervals, distribute_reveal_timestamps as _distribute_reveal_impl)
+from media.broll_policy import fetch_broll_reel
 from media.story_subtitles import (
     build_ass as _build_story_ass_impl,
     clean_subtitle_text as _clean_story_subtitle_impl,
@@ -836,7 +837,7 @@ def render_main_story(story):
                         "body": " ".join(item["page"].get("lines") or []),
                         "layout": "minimal_story",
                     })
-                    requested_broll = broll_engine.fetch_pixabay_broll_reel(
+                    requested_broll = fetch_broll_reel(broll_engine,
                         page_broll_query,
                         item["dur"],
                         orientation=broll_engine.HORIZONTAL,
@@ -1147,7 +1148,7 @@ def render_short_story(story, main_result):
                         "body": " ".join(item["page"].get("lines") or []),
                         "layout": "short_story",
                     })
-                    short_broll_path = broll_engine.fetch_pixabay_broll_reel(
+                    short_broll_path = fetch_broll_reel(broll_engine,
                         short_broll_query,
                         clip_duration,
                         orientation=broll_engine.VERTICAL,
@@ -1160,7 +1161,7 @@ def render_short_story(story, main_result):
                 if not short_broll_path:
                     print(f"[Minimal Shorts] 第 {i + 1} 段直式素材不足，改以橫式素材裁切補位。")
                     try:
-                        short_broll_path = broll_engine.fetch_pixabay_broll_reel(
+                        short_broll_path = fetch_broll_reel(broll_engine,
                             short_broll_query or ["cryptocurrency technology", "financial market screens"],
                             clip_duration,
                             orientation=broll_engine.HORIZONTAL,
