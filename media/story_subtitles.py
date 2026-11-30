@@ -18,20 +18,8 @@ def clean_subtitle_text(text, presentation):
     source = presentation.strip_bracket_tags(
         presentation.sanitize_text(str(text or ""))
     )
-    source = re.sub(r"\s+", " ", source).strip()
-    cleaned = []
-    for index, char in enumerate(source):
-        if char == "." and index > 0 and index + 1 < len(source):
-            if source[index - 1].isdigit() and source[index + 1].isdigit():
-                cleaned.append(char)
-                continue
-        if char == "%" and index > 0 and source[index - 1].isdigit():
-            cleaned.append(char)
-            continue
-        if unicodedata.category(char).startswith("P"):
-            continue
-        cleaned.append(char)
-    return re.sub(r"\s+", " ", "".join(cleaned)).strip()
+    # 保留自然語氣標點；只正規化空白與移除舞台標籤。
+    return re.sub(r"\s+", " ", source).strip()
 
 
 def latest_complete_subtitle_end(events, max_duration=60.0):
@@ -107,27 +95,18 @@ def build_ass(events, out_path, *, main_width, main_height, media_engine, presen
         chunks = split_ass_subtitle(clean, max_width, media_engine, font_size=font_size)
         if not chunks:
             continue
-        weights = [max(1.0, font.getlength(chunk)) for chunk in chunks]
-        total_weight = sum(weights)
-        duration = end - start
-        elapsed_weight = 0.0
-        line_start = start
-        for index, (chunk, weight) in enumerate(zip(chunks, weights)):
-            elapsed_weight += weight
-            line_end = end if index == len(chunks) - 1 else start + duration * elapsed_weight / total_weight
-            if line_end > line_start:
-                # Force exact horizontal centering instead of relying only on
-                # style defaults; position remains above the platform UI safe area.
-                center_x = int(main_width / 2)
-                baseline_y = int(main_height - margin_v)
-                lines.append(
-                    f"Dialogue: 0,{fmt_ass(line_start)},{fmt_ass(line_end)},"
-                    f"Main,,0,0,0,,{{\\an2\\pos({center_x},{baseline_y})}}{chunk}"
-                )
-            line_start = line_end
+        # 一段 TTS 對話就是一個字幕事件。超出寬度時在同一時間顯示多行，
+        # 不再把同一句拆成數個先後閃現的字幕片段。
+        wrapped_text = r"\N".join(chunks)
+        center_x = int(main_width / 2)
+        baseline_y = int(main_height - margin_v)
+        lines.append(
+            f"Dialogue: 0,{fmt_ass(start)},{fmt_ass(end)},"
+            f"Main,,0,0,0,,{{\\an2\\pos({center_x},{baseline_y})}}{wrapped_text}"
+        )
     if not lines:
         raise ValueError("字幕事件為空，拒絕輸出沒有字幕的影片。")
     with open(out_path, "w", encoding="utf-8") as handle:
         handle.write(header + "\n".join(lines) + "\n")
-    print(f"[Minimal] 逐行字幕完成：{len(lines)} 行；每個時間區間僅一行，已移除標點。")
+    print(f"[Minimal] 口語字幕完成：{len(lines)} 個完整口播區間；超寬文字同時換行顯示，保留標點。")
     return out_path
