@@ -115,6 +115,7 @@ class BrollPolicyTests(unittest.TestCase):
 
             def fetch_pixabay_image_reel(self, *args, **kwargs):
                 self.requested_types = kwargs.get("image_types")
+                self.requested_motion = kwargs.get("motion")
                 return "assets/illustration.mp4"
 
         engine = TypedImageEngine()
@@ -123,10 +124,11 @@ class BrollPolicyTests(unittest.TestCase):
         ):
             result = fetch_broll_reel(
                 engine, "bitcoin mining illustration", 8, "horizontal",
-                image_types=("illustration",),
+                image_types=("illustration",), motion="pan_right",
             )
         self.assertEqual(result, "assets/illustration.mp4")
         self.assertEqual(engine.requested_types, ("illustration",))
+        self.assertEqual(engine.requested_motion, "pan_right")
 
     def test_fetch_broll_reel_returns_none_for_missing_or_failed_assets(self):
         engine = FakeBrollEngine()
