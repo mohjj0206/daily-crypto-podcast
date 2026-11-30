@@ -1109,7 +1109,7 @@ apply(a);if(a<nodes.length-1)requestAnimationFrame(tick);}}apply(-1);window.star
 </script></body></html>"""
 
 
-def _mux_short_story_avatars(video_path, output_path, speaker_intervals, speech_end):
+def _mux_short_story_avatars(video_path, output_path, speaker_intervals, speech_end, reaction_intervals=None):
     """Minimal Story Short 直式版型交由共用主持人合成器處理。"""
     try:
         return _mux_vertical_speaker_avatars(
@@ -1119,6 +1119,7 @@ def _mux_short_story_avatars(video_path, output_path, speaker_intervals, speech_
             video_crf=media_engine.VIDEO_CRF,
             video_width=media_engine.SHORT_VIDEO_WIDTH,
             video_height=media_engine.SHORT_VIDEO_HEIGHT,
+            reaction_intervals=reaction_intervals,
         )
     except subprocess.CalledProcessError as error:
         print("[Minimal Shorts] 雙主持人頭像合成失敗：")
@@ -1311,9 +1312,13 @@ def render_short_story(story, main_result):
         tolerance=0.5,
     )
     print(f"[Minimal Shorts] 已燒錄同步字幕：{len(short_subtitle_events)} 個語音區間。")
+    short_reactions = build_reaction_intervals(
+        short_subtitle_events, short_speaker_intervals
+    )
     _mux_short_story_avatars(
         "story_short.mp4", "story_short_avatars.mp4",
         short_speaker_intervals, short_total,
+        reaction_intervals=short_reactions,
     )
     os.replace("story_short_avatars.mp4", "story_short.mp4")
     verified_short_duration = verify_media_output(
