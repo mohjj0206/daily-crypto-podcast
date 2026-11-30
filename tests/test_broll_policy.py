@@ -11,6 +11,7 @@ from media.broll_policy import (
     normalize_visual_timeline,
     build_visual_timeline_summary,
     analyze_visual_timeline,
+    attach_output_validation,
     write_broll_report,
 )
 
@@ -195,6 +196,52 @@ class BrollPolicyTests(unittest.TestCase):
         self.assertEqual(report["visual_timeline"][0]["duration_seconds"], 6.0)
         self.assertEqual(report["visual_timeline_summary"]["pixabay_segment_time_coverage"], 1.0)
         self.assertEqual(report["visual_timeline_schema_version"], 1)
+
+    def test_output_validation_is_attached_to_manifest_with_timeline_alignment(self):
+        engine = FakeBrollEngine()
+        with tempfile.TemporaryDirectory() as directory:
+            manifest_path = os.path.join(directory, "manifest.json")
+            media_path = os.path.join(directory, "render.mp4")
+            with open(media_path, "wb") as handle:
+                handle.write(b"video")
+            write_broll_report(
+                manifest_path,
+                engine,
+                "daily",
+                timeline=[{
+                    "segment": 1,
+                    "start_seconds": 2,
+                    "end_seconds": 8,
+                    "duration_seconds": 6,
+                    "source": "Pixabay",
+                }],
+            )
+            with patch("media.ffmpeg_utils.verify_media_output", return_value=10.0) as verify:
+                report = attach_output_validation(
+                    manifest_path,
+                    {"main": {"path": media_path, "expected_duration": 10, "tolerance": 0.5}},
+                )
+            verify.assert_called_once_with(
+                media_path, expected_duration=10, tolerance=0.5, require_audio=True
+            )
+            self.assertEqual(report["output_validation"]["main"]["duration_seconds"], 10.0)
+            self.assertEqual(report["output_validation"]["main"]["status"], "passed")
+            alignment = report["visual_timeline_output_alignment"]["main"]
+            self.assertEqual(alignment["visual_start_seconds"], 2.0)
+            self.assertEqual(alignment["visual_end_seconds"], 8.0)
+            self.assertEqual(alignment["trailing_offset_seconds"], 2.0)
+            with open(manifest_path, "r", encoding="utf-8") as handle:
+                self.assertEqual(json.load(handle), report)
+
+    def test_output_validation_fails_closed_when_render_file_is_missing(self):
+        engine = FakeBrollEngine()
+        with tempfile.TemporaryDirectory() as directory:
+            manifest_path = os.path.join(directory, "manifest.json")
+            write_broll_report(manifest_path, engine, "daily")
+            with self.assertRaises(RuntimeError):
+                attach_output_validation(
+                    manifest_path, {"main": os.path.join(directory, "missing.mp4")}
+                )
 
     def test_write_manifest_and_attribution_use_shared_schema(self):
         engine = FakeBrollEngine()
