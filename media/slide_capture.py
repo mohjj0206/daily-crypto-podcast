@@ -109,13 +109,17 @@ def capture_slide_video(
               const frame = document.querySelector('.frame');
               const title = document.querySelector('.frame h1');
               const content = document.querySelector('.content');
+              const hasRenderableContent = el => {
+                const text = (el.innerText || el.textContent || '').replace(/\\s+/g, '').trim();
+                return text.length > 0 || !!el.querySelector('img, svg, canvas, video');
+              };
               const active = [...document.querySelectorAll(
                 '.reveal-node.is-active, .frame li, .impact-quote-text, .impact-sub, .step-text, .versus-body, .timeline-card, .spotlight-card, .metric-card'
-              )].filter(el => el.getClientRects().length)
+              )].filter(el => el.getClientRects().length && hasRenderableContent(el))
                 .map(el => ({text:(el.innerText || '').slice(0,240), ...rect(el)}));
               const frameRect = frame ? frame.getBoundingClientRect() : null;
               const centeredNodes = [...document.querySelectorAll('.reveal-node.is-active')]
-                .filter(el => el.getClientRects().length)
+                .filter(el => el.getClientRects().length && hasRenderableContent(el))
                 .map(el => {
                   const r = el.getBoundingClientRect();
                   return +Math.abs((r.left + r.right) / 2 - innerWidth / 2).toFixed(1);
