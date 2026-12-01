@@ -317,15 +317,21 @@ def assign_daily_layout(slide, index=0):
     slide = slide or {}
     chart = slide.get("chart")
     title = str(slide.get("title") or "")
+    body = str(slide.get("body") or slide.get("content") or "")
+    layout_hint = str(slide.get("layout") or slide.get("visual_layout") or "").strip().lower()
     role = slide.get("role") or ""
 
     if chart in ("dual", "bars", "dca", "btc_structure", "btc_rsi", "gauge"):
         return "chart_spotlight"
     if chart == "summary" and role == "thermometer":
         return "impact_quote"
-    if any(kw in title for kw in (
+    if layout_hint in {"process", "process_flow", "timeline", "timeline_steps", "flow"}:
+        return "timeline_steps"
+    process_context = title + " " + body
+    if any(kw in process_context for kw in (
         "三點", "一天", "條件", "驗證", "推演", "連鎖", "劇本", "步驟",
         "流程", "傳導", "資金流", "交易路徑", "如何運作", "生命週期",
+        "先後順序", "從…到…", "第一步", "第二步",
     )):
         return "timeline_steps"
     if chart == "compare" or any(kw in title for kw in ("反駁", "對決", "迷思", "風險", "分歧", "多頭", "空頭", "利多")):
