@@ -47,8 +47,9 @@ def build_audience_insights(videos):
         groups.setdefault(video.get("format", "long"), []).append(video)
     benchmarks = {}
     for format_name, rows in groups.items():
-        ctr_values = [row["ctr_percent"] for row in rows
-                      if row.get("ctr_percent") is not None and row.get("impressions", 0) >= 500]
+        ctr_values = ([row["ctr_percent"] for row in rows
+                       if row.get("ctr_percent") is not None and row.get("impressions", 0) >= 500]
+                      if format_name == "long" else [])
         retention_values = [row["average_view_percentage"] for row in rows
                             if row.get("average_view_percentage") is not None]
         benchmarks[format_name] = {
@@ -58,7 +59,7 @@ def build_audience_insights(videos):
         }
         benchmark = benchmarks[format_name]
         for row in rows:
-            if (row.get("impressions", 0) >= 500 and row.get("ctr_percent") is not None
+            if (format_name == "long" and row.get("impressions", 0) >= 500 and row.get("ctr_percent") is not None
                     and benchmark["median_ctr_percent"] is not None
                     and row["ctr_percent"] < benchmark["median_ctr_percent"] * 0.75):
                 recommendations.append({
@@ -130,6 +131,8 @@ def collect_channel_analytics(youtube, analytics, *, start_date, end_date,
             "title": item.get("snippet", {}).get("title", ""),
             "published_at": item.get("snippet", {}).get("publishedAt", ""),
             "duration_seconds": parse_iso_duration(item.get("contentDetails", {}).get("duration")),
+            "description": item.get("snippet", {}).get("description", ""),
+            "tags": item.get("snippet", {}).get("tags", []),
         }
     query_args = {"ids": "channel==MINE", "startDate": start_date, "endDate": end_date,
                   "dimensions": "video", "filters": "video==" + ",".join(video_ids), "sort": "-views"}
@@ -142,10 +145,14 @@ def collect_channel_analytics(youtube, analytics, *, start_date, end_date,
         video_id = str(row.get("video") or "")
         meta = metadata.get(video_id, {})
         duration = meta.get("duration_seconds", 0.0)
+        short_signal = ("shorts" in str(meta.get("title", "")).lower()
+                        or "#shorts" in str(meta.get("description", "")).lower()
+                        or any(str(tag).lower() == "shorts" for tag in meta.get("tags", [])))
+        video_format = "short" if duration <= 60 or short_signal else "long"
         videos.append({
             "video_id": video_id, "title": meta.get("title", ""),
             "published_at": meta.get("published_at", ""), "duration_seconds": duration,
-            "format": _format_for_duration(duration), "views": int(_number(row.get("views"))),
+            "format": video_format, "views": int(_number(row.get("views"))),
             "estimated_minutes_watched": round(_number(row.get("estimatedMinutesWatched")), 2),
             "average_view_duration_seconds": round(_number(row.get("averageViewDuration")), 2),
             "average_view_percentage": round(_number(row.get("averageViewPercentage")), 3),
