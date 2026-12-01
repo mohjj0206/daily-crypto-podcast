@@ -598,21 +598,6 @@ def validate_dialogue_length(dialogues):
     return dialogues
 
 
-def run_ffprobe_duration(filename):
-    output = subprocess.check_output(
-        [
-            "ffprobe",
-            "-v",
-            "error",
-            "-show_entries",
-            "format=duration",
-            "-of",
-            "default=noprint_wrappers=1:nokey=1",
-            filename,
-        ]
-    )
-    return float(output.decode().strip())
-
 
 def validate_topic_output(path="output_topic.mp4"):
     """相容入口：使用共用 ffprobe 影音驗收。"""
@@ -625,50 +610,25 @@ def validate_topic_output(path="output_topic.mp4"):
     return duration
 
 
+SPECIAL_TOPIC_TTS_PROFILE = {
+    "primary_voices": {"男": "cmn-TW-Neural2-B", "女": "cmn-TW-Neural2-A"},
+    "fallback_voices": {"男": "cmn-TW-Wavenet-B", "女": "cmn-TW-Wavenet-A"},
+    "speaking_rate": 1.2,
+    "input_format": "text",
+    "timeout_seconds": 45,
+}
+
+
 def synthesize_one(item):
-    index, (role, text) = item
-    voice_name = "cmn-TW-Neural2-B" if role == "男" else "cmn-TW-Neural2-A"
-    fallback_voice = "cmn-TW-Wavenet-B" if role == "男" else "cmn-TW-Wavenet-A"
-    pitch = -1.5 if role == "男" else 1.5
-
-    def request_tts(name):
-        payload = json.dumps(
-            {
-                "input": {"text": text},
-                "voice": {"languageCode": "cmn-TW", "name": name},
-                "audioConfig": {
-                    "audioEncoding": "MP3",
-                    "pitch": pitch,
-                    "speakingRate": 1.2,
-                },
-            }
-        ).encode("utf-8")
-        request = urllib.request.Request(
-            f"https://texttospeech.googleapis.com/v1/text:synthesize?key={os.environ['GOOGLE_TTS_KEY'].strip()}",
-            data=payload,
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        return json.loads(urllib.request.urlopen(request, timeout=45).read().decode("utf-8"))
-
-    try:
-        response = request_tts(voice_name)
-    except urllib.error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="replace")
-        lower_detail = detail.lower()
-        unsupported = exc.code in (400, 404) and "voice" in lower_detail and any(
-            phrase in lower_detail
-            for phrase in ("not supported", "unsupported", "not available", "does not exist", "invalid")
-        )
-        if not unsupported:
-            raise RuntimeError(f"Google TTS API 回應 HTTP {exc.code}: {detail[:300]}") from None
-        print(f"Neural2 聲線不可用，改用 {fallback_voice}。")
-        response = request_tts(fallback_voice)
-
-    filename = f"topic_seg_{index:04d}.mp3"
-    with open(filename, "wb") as audio_file:
-        audio_file.write(base64.b64decode(response["audioContent"], validate=True))
-    return index, filename, text, run_ffprobe_duration(filename)
+    """保留專題 Neural2 音色與 1.2 語速，API、備援、切段及 ffprobe 改由共用引擎負責。"""
+    return media_engine.synth_audio_segment(
+        item,
+        "topic_seg",
+        voice_profile=SPECIAL_TOPIC_TTS_PROFILE,
+        normalize_text=clean_txt,
+        display_text_fn=lambda value: value,
+        pronounce_text=lambda value: value,
+    )
 
 
 def synthesize_dialogues(dialogues):

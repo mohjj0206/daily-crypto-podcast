@@ -136,6 +136,7 @@
 
 - 新增 `media/tts.py`，集中 Google Cloud TTS SSML 包裝、長口播分段、雙主持人語音合成、聲音不可用時的 fallback，以及片尾音訊產生。
 - `media_engine.py` 保留 `synth_audio_segment()`、`create_outro_audio()`、`_split_tts_text()` 等相容介面；TTS 模組透過 callback 接收既有文字正規化、字幕顯示與發音轉換函式，避免模組循環引用。
+- 單幣專題也使用同一 TTS 引擎，透過 voice profile 保留 Neural2 主聲線、WaveNet 備援、純文字輸入及 1.2 語速；SSML／純文字切段、HTTP 備援、音檔合併與 ffprobe 驗收不再由節目入口重複實作。
 - 新增超長 SSML 分段測試，確認每段 UTF-8 SSML 不超過 4,500 bytes。
 - `validate.yml` 已納入 `media/tts.py` 語法檢查及上述 unittest；尚待新 Draft PR 觸發 CI，通過後才算完成驗證。
 - `media_engine.py` 後續已降至 3,034 行；此模組拆分尚未呼叫 Google TTS API，也未進行 FFmpeg 片尾音訊或影片實際渲染測試。
