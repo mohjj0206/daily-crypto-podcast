@@ -1645,17 +1645,17 @@ def main():
     if os.path.isfile(manifest_path):
         with open(manifest_path, "r", encoding="utf-8") as manifest_file:
             story_manifest = json.load(manifest_file)
+        story_extra = dict(story_manifest.get("extra") or {})
+        story_extra["applied_slides"] = len(story_manifest.get("timeline") or story_manifest.get("slides") or [])
+        story_extra["search_audit_scope"] = "main_and_shorts"
+        # Preserve narration segments and subtitle timing from the first render;
+        # rebuilding the asset inventory must never erase the editorial QA evidence.
         write_broll_report(
             manifest_path,
             broll_engine,
             "minimal_story",
             timeline=story_manifest.get("timeline") or story_manifest.get("slides") or [],
-            extra={
-                "applied_slides": len(story_manifest.get("timeline") or story_manifest.get("slides") or []),
-                "search_audit_scope": "main_and_shorts",
-                "subtitle_timeline": (story_manifest.get("extra") or {}).get("subtitle_timeline", []),
-                "subtitle_window": (story_manifest.get("extra") or {}).get("subtitle_window", {}),
-            },
+            extra=story_extra,
         )
 
     render_validation = {
@@ -1669,11 +1669,13 @@ def main():
             short_video_path = None
     attach_output_validation(
         "story_broll_manifest.json",
-        {
-            "main": {"path": "story_main.mp4", "tolerance": 1.25},
-            **({"short": {"path": "story_short.mp4", "tolerance": 1.25}} if short_video_path else {}),
-        },
+        {"main": {"path": "story_main.mp4", "tolerance": 1.25}},
     )
+    if short_video_path and os.path.isfile("story_short_broll_manifest.json"):
+        attach_output_validation(
+            "story_short_broll_manifest.json",
+            {"short": {"path": "story_short.mp4", "tolerance": 1.25}},
+        )
     print(f"[Minimal Render QA] 影音檔完整性通過：{render_validation}")
     require_publish_ready("production_qa_report.json", pipeline="story")
     print("[Minimal 4/4] 輸出 metadata...")
