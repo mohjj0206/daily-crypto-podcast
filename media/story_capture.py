@@ -37,11 +37,20 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
               if (!stage || !content) return {passed:true, reason:"no content frame"};
               const selectors = ".big, .insight, .metric-label, .metric-value, .metric-detail, .chart-label, .chart-value, .step-text";
               const targets = [...content.querySelectorAll(selectors)];
+              // Empty layout placeholders have DOM rectangles but no visible content;
+              // do not let them trigger false overflow at the safe-area boundary.
+              const hasRenderableContent = el => {
+                const text = (el.innerText || el.textContent || "").replace(/\s+/g, "").trim();
+                return text.length > 0 || !!el.querySelector("img, svg, canvas, video");
+              };
+              const visibleTargets = () => targets.filter(
+                el => el.getClientRects().length && hasRenderableContent(el)
+              );
               const safeBottom = () => stage.getBoundingClientRect().top + stage.clientHeight * 0.80;
               const overflows = () => {
                 const contentRect = content.getBoundingClientRect();
                 return content.scrollHeight > content.clientHeight + 2 || contentRect.bottom > safeBottom() + 1 ||
-                  targets.filter(el => el.getClientRects().length).some(el => {
+                  visibleTargets().some(el => {
                     const rect = el.getBoundingClientRect();
                     return el.scrollHeight > el.clientHeight + 2 || rect.bottom > safeBottom() + 1;
                   });
@@ -50,15 +59,14 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
               for (let attempt = 0; attempt < 18 && overflows(); attempt++) {
                 if (attempt === 0) stage.classList.add("fit-compact");
                 if (attempt === 5) stage.classList.add("fit-dense");
-                for (const el of targets) {
-                  if (!el.getClientRects().length) continue;
+                for (const el of visibleTargets()) {
                   const size = parseFloat(getComputedStyle(el).fontSize);
                   const floor = minSize(el);
                   if (size > floor) el.style.setProperty("font-size", `${Math.max(floor, size - 2)}px`, "important");
                 }
               }
               return {passed:!overflows(), content:{scrollHeight:content.scrollHeight, clientHeight:content.clientHeight},
-                safeBottom:+safeBottom().toFixed(1), attempts:18, visibleTargets:targets.filter(el => el.getClientRects().length).length};
+                safeBottom:+safeBottom().toFixed(1), attempts:18, visibleTargets:visibleTargets().length};
             }""")
             print("[STORY_SLIDE_LAYOUT_AUDIT] " + JSON.stringify(layout_audit))
             if not layout_audit.get("passed"):
