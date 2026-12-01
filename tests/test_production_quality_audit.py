@@ -75,6 +75,39 @@ class ProductionQualityAuditTests(unittest.TestCase):
         result = audit_production_quality(manifest, self._output())
         self.assertIn("slide_content_low_overlap", {item["code"] for item in result["findings"]})
 
+    def test_attach_output_validation_embeds_post_render_audit(self):
+        import json
+        import os
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from media.broll_policy import attach_output_validation
+
+        with tempfile.TemporaryDirectory() as directory:
+            manifest_path = Path(directory) / "manifest.json"
+            output_path = Path(directory) / "render.mp4"
+            output_path.write_bytes(b"placeholder")
+            manifest = self._manifest()
+            manifest["pipeline"] = "daily_main"
+            manifest_path.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+            with patch("media.ffmpeg_utils.verify_media_output", return_value=5.0), \
+                 patch("media.visual_qa.analyze_rendered_video", return_value={
+                     "status": "ok", "warning_count": 0, "warnings": []
+                 }), \
+                 patch("media.visual_qa.audit_rendered_scene_relevance", return_value={
+                     "status": "ok", "attempted": 1, "accepted": 1,
+                     "rejected": 0, "unavailable": 0, "scenes": []
+                 }), \
+                 patch("scripts.orchestrator.ProductionOrchestrator.ingest_manifest"):
+                attach_output_validation(str(manifest_path), {
+                    "main": {"path": str(output_path), "tolerance": 0.5}
+                })
+            saved = json.loads(manifest_path.read_text(encoding="utf-8"))
+            audit = saved["output_validation"]["main"]["production_quality_audit"]
+            self.assertEqual(audit["status"], "passed")
+            self.assertEqual(audit["technical_mp4_status"], "passed")
+            self.assertIn("narration_subtitle_content", audit["dimensions"])
+
 
 if __name__ == "__main__":
     unittest.main()
