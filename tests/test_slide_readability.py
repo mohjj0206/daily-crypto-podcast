@@ -161,7 +161,7 @@ class SlideReadabilityTests(unittest.TestCase):
         source = inspect.getsource(slide_renderer.render_animated_slide)
         self.assertIn("const minBodySize = 18", source)
         self.assertIn("const minTitleSize = 28", source)
-        self.assertIn("Math.max(floor, size * factor)", source)
+        self.assertIn("Math.max(lowerBound, size * factor)", source)
         self.assertNotIn("frame.style.transform =", source)
         self.assertIn("visibleItems()", source)
 
