@@ -1599,7 +1599,7 @@ def main():
     rendered = media_engine.render_tutorial_episode(
         tutorial, chart_path, intro_seconds=15, outro_seconds=12, outro_pause=1.5,
     )
-    enable_yt = (not is_test) and os.environ.get("ENABLE_YOUTUBE_UPLOAD", "true").strip().lower() == "true"
+    enable_yt = youtube_upload_enabled(default=True, test_mode=is_test)
     # 輸出完整逐字稿到 transcript.txt 供 Releases 與預覽
     try:
         with open("transcript.txt", "w", encoding="utf-8") as f:
