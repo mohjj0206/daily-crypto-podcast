@@ -10,6 +10,7 @@ from presentation import format_usd, sanitize_text
 from scripts.text import clean_slide_title, silence_gap_leaks
 
 
+TITLE_FRAGMENT_ENDING = re.compile(r"(?:的|和|與|以及|但|而|因為|所以|如果|當|在|從|讓|將|是|為|對|把|向|比|或|及|：|，|、)$")
 BANNED_SLIDE_TITLES = (
     "開場｜盤勢觀察與投資風險提醒",
     "開場與風險提醒",
@@ -93,9 +94,11 @@ def _learning_prompt_line():
 
 def _clean_dynamic_title(title, fallback):
     cleaned = clean_slide_title(silence_gap_leaks(sanitize_text(title)))
-    if not cleaned or any(banned in cleaned for banned in BANNED_SLIDE_TITLES):
+    if (not cleaned or len(cleaned) < 5 or TITLE_FRAGMENT_ENDING.search(cleaned)
+            or any(banned in cleaned for banned in BANNED_SLIDE_TITLES)):
         cleaned = clean_slide_title(fallback)
-    if not cleaned or any(banned in cleaned for banned in BANNED_SLIDE_TITLES):
+    if (not cleaned or len(cleaned) < 5 or TITLE_FRAGMENT_ENDING.search(cleaned)
+            or any(banned in cleaned for banned in BANNED_SLIDE_TITLES)):
         cleaned = "今天先看這組衝突數字"
     return cleaned[:36]
 
