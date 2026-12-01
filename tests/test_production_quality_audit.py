@@ -39,7 +39,7 @@ class ProductionQualityAuditTests(unittest.TestCase):
         self.assertEqual(result["status"], "passed")
         dimensions = result["dimensions"]
         self.assertEqual(dimensions["video_timeline"]["status"], "passed")
-        self.assertEqual(dimensions["narration_timing_alignment"]["status"], "ok")
+        self.assertEqual(dimensions["narration_timing_alignment"]["status"], "passed")
         self.assertEqual(dimensions["narration_subtitle_content"]["status"], "passed")
         self.assertEqual(dimensions["narration_slide_content"]["status"], "passed")
         self.assertEqual(dimensions["rendered_visual_integrity"]["status"], "passed")
