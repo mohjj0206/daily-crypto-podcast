@@ -521,6 +521,9 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
         record = None
         relevance = None
         for candidate in cached:
+            if broll_budget.exhausted("video_scores"):
+                _audit_broll("candidate_processing_stopped", reason="episode_budget_exhausted", budget=broll_budget.snapshot())
+                break
             if candidate.get("asset_key") in excluded_library:
                 continue
             candidate_relevance = _score_hit_relevance(
@@ -572,7 +575,10 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
         return None
 
     last_reason = "查無結果"
-    for query in queries:
+    for query in queries[:_MAX_QUERIES_PER_REEL]:
+        if broll_budget.exhausted("api_requests") or broll_budget.exhausted("video_scores"):
+            _audit_broll("search_stopped", reason="episode_budget_exhausted", budget=broll_budget.snapshot())
+            break
         hits = _query_pixabay(query, orient)
         _audit_broll("search", provider="Pixabay", query=query, orientation=orient, candidate_count=len(hits), error=_LAST_QUERY_ERROR or None)
         if not hits:
@@ -608,7 +614,7 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
                                  asset_id=str(video_id), reason=last_reason)
                     continue
                 local = dest
-            visual = score_video_relevance(local, query)
+            visual = _score_video_relevance(local, query)
             _audit_broll(
                 "pixabay_visual_screen", query=query, asset_id=str(video_id),
                 title=str(hit.get("title") or ""), source_url=str(hit.get("pageURL") or ""),
@@ -701,6 +707,9 @@ def fetch_pixabay_broll_reel(
             if str(value).startswith("library:")
         }
         for record in cached_items:
+            if broll_budget.exhausted("video_scores"):
+                _audit_broll("candidate_processing_stopped", reason="episode_budget_exhausted", budget=broll_budget.snapshot())
+                break
             key = str(record.get("asset_key") or "")
             if key in selected_library_keys or key in previously_used_library:
                 continue
