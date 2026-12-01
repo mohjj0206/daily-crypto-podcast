@@ -209,3 +209,30 @@ The three primary scheduled/manual video workflows (Daily, Mini Story and Evergr
 - The raw render log is not included in uploaded artifacts because third-party error messages can accidentally contain credentials. Only redacted excerpts and matched error lines are retained.
 
 All three primary video workflows now share one GitHub Actions concurrency group. This both avoids competing CPU/FFmpeg/CLIP renders and serializes read-modify-write updates to the shared production-learning cache, preventing simultaneous Daily/Story/Tutorial runs from overwriting one another's newly learned history. The report captures named setup/build step outcomes and the renderer log; it does not yet download every earlier GitHub-hosted runner step log. A later extension can add narrowly scoped job-log API retrieval if the failure snapshots show that more setup-step detail is necessary.
+
+## Phase 9 — B-roll discovery budgets and runaway protection
+
+The 2026-12-01 Mini Story run `46559801959` was manually cancelled after approximately 2h18m. Its job log shows this was not an infinite loop: it planned 37 B-roll scenes and made 191 Pixabay video-search requests, considered 2,154 metadata candidates, ran 1,203 OpenCLIP video-screen checks and built 33 reels before cancellation. The work was finite but far too expensive per episode; repeated scene-level fallback searches multiplied the cost.
+
+The shared engine now applies hard per-process/per-episode limits through `media/broll_budget.py`:
+
+| Resource | Default episode limit |
+| --- | ---: |
+| Pixabay API requests (video + image, including retries) | 48 |
+| Pixabay image API requests (subset of the total) | 12 |
+| OpenCLIP video candidate checks | 180 |
+| OpenCLIP image checks | 36 |
+| Media downloads | 60 |
+| B-roll discovery elapsed time | 25 minutes |
+
+Additional controls:
+- Each video reel may search at most two query phrases, and its online candidate pool is capped at 10 instead of collecting 36–48 candidates.
+- API retries are reduced from two retries to one retry. Each actual attempt consumes the shared request budget.
+- Local-library checks, online candidate checks and image fallback checks consume the same relevant visual-score budgets; a cache hit is not allowed to bypass the compute limit.
+- Image fallback searches at most two queries and two image types, with bounded cached candidates. It is optional enrichment, not a second unbounded search path.
+- Budget reservations are thread-safe and shared by the video and image providers. The budget resets when a new episode's B-roll rotation is reset.
+- Once any relevant budget or the 25-minute B-roll clock is exhausted, the engine stops provider requests and returns to the existing native animated background. It does not fail the video just because stock footage is unavailable.
+- The Mini Story GitHub Actions job now has `timeout-minutes: 120` as a final outer safety net.
+- The per-episode budget snapshot is included in the B-roll audit summary so future QA/learning reports can show how much time, API, download and CLIP capacity was consumed.
+
+The limits can be tuned through `BROLL_MAX_API_REQUESTS`, `BROLL_MAX_IMAGE_API_REQUESTS`, `BROLL_MAX_VIDEO_SCORES`, `BROLL_MAX_IMAGE_SCORES`, `BROLL_MAX_DOWNLOADS` and `BROLL_MAX_SECONDS`. Values are non-negative integers; invalid values fall back to safe defaults. These are caps, not targets.
