@@ -1,0 +1,270 @@
+"""Capture workflow failures as structured, redacted production-learning evidence."""
+import argparse
+import json
+import os
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+
+from scripts.production_learning import (
+    MAX_HISTORY_RUNS,
+    _atomic_json,
+    _read_json,
+    _recommendations,
+    collect_findings,
+)
+
+SECRET_PATTERNS = [
+    (re.compile(r"(?i)(authorization\s*:\s*bearer\s+)[^\s,;]+"), r"\1[REDACTED]"),
+    (re.compile(r"(?i)(bearer\s+)[A-Za-z0-9._~+/=-]{12,}"), r"\1[REDACTED]"),
+    (re.compile(r"(?i)((?:api[_-]?key|token|secret|password|client_secret)\s*[=:]\s*)[^\s,;]+"), r"\1[REDACTED]"),
+    (re.compile(r"\bAIza[0-9A-Za-z_-]{20,}\b"), "[REDACTED_API_KEY]"),
+    (re.compile(r"\b(?:ghp_|gho_|github_pat_)[A-Za-z0-9_]{20,}\b"), "[REDACTED_GITHUB_TOKEN]"),
+    (re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b"), "[REDACTED_API_KEY]"),
+]
+
+ERROR_LINE = re.compile(
+    r"(?i)(traceback|exception|\berror\b|\bfailed\b|\bfatal\b|timed?\s*out|"
+    r"no such file|killed|http\s*50[0-9]|http\s*429|quota|permission denied|"
+    r"out of memory|cannot allocate)"
+)
+
+
+def _redact(line):
+    value = str(line)
+    for pattern, replacement in SECRET_PATTERNS:
+        value = pattern.sub(replacement, value)
+    return value[:1200]
+
+
+def _log_evidence(path, max_lines=120, max_chars=12000):
+    if not path or not os.path.isfile(path):
+        return {"available": False, "path": path, "excerpt": [], "matched_error_lines": []}
+    try:
+        lines = Path(path).read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return {"available": False, "path": path, "excerpt": [], "matched_error_lines": []}
+    tail = [_redact(line) for line in lines[-max_lines:]]
+    matched = [_redact(line) for line in lines if ERROR_LINE.search(line)][-40:]
+    excerpt = "\n".join(tail)
+    if len(excerpt) > max_chars:
+        excerpt = excerpt[-max_chars:]
+    return {
+        "available": True,
+        "path": path,
+        "total_lines": len(lines),
+        "excerpt": excerpt.splitlines(),
+        "matched_error_lines": matched,
+    }
+
+
+def _classify_failure(build_outcome, job_status, log_text):
+    text = str(log_text or "").lower()
+    if "503" in text or "429" in text or "quota" in text or "rate limit" in text:
+        return "external_ai_or_api_unavailable", "外部 AI/API 服務回應失敗、限流或額度不足"
+    if "ffmpeg" in text or "avcodec" in text or "ffprobe" in text:
+        return "media_render_failed", "FFmpeg/FFprobe 媒體合成或驗證失敗"
+    if "timed out" in text or "timeout" in text:
+        return "stage_timeout", "製片階段逾時"
+    if "no such file" in text or "filenotfounderror" in text or "file not found" in text:
+        return "required_file_missing", "製片流程找不到必要檔案"
+    if "out of memory" in text or "cannot allocate memory" in text or "killed" in text:
+        return "runner_resource_exhausted", "GitHub Runner 記憶體或系統資源不足"
+    if str(build_outcome).lower() in ("failure", "cancelled", "timed_out"):
+        return "render_stage_failed", "影片製作主程式未成功完成"
+    if str(job_status).lower() != "success":
+        return "workflow_stage_failed", "影片工作流程在其他步驟失敗或中斷"
+    return "workflow_incomplete", "影片工作流程未能正常完成"
+
+
+def capture_failure_diagnostics(
+    *,
+    pipeline,
+    log_path="production_render.log",
+    report_path="production_failure_report.json",
+    qa_path="production_qa_report.json",
+    learning_path="production_learning_report.json",
+    history_path=None,
+    env=None,
+):
+    env = dict(os.environ if env is None else env)
+    job_status = env.get("JOB_STATUS", "unknown")
+    build_outcome = env.get("BUILD_OUTCOME", "unknown")
+    if job_status.lower() == "success" and build_outcome.lower() == "success":
+        return None
+
+    run_id = str(env.get("GITHUB_RUN_ID") or ("local-" + str(os.getpid())))
+    attempt = str(env.get("GITHUB_RUN_ATTEMPT") or "1")
+    evidence = _log_evidence(log_path)
+    log_text = "\n".join(evidence.get("matched_error_lines") or evidence.get("excerpt") or [])
+    code, message = _classify_failure(build_outcome, job_status, log_text)
+
+    try:
+        step_outcomes = json.loads(env.get("STEP_OUTCOMES_JSON") or "{}")
+        if not isinstance(step_outcomes, dict):
+            step_outcomes = {}
+    except (ValueError, TypeError):
+        step_outcomes = {}
+    failed_steps = [
+        {"id": str(name), "outcome": str(item.get("outcome"))}
+        for name, item in step_outcomes.items()
+        if isinstance(item, dict) and str(item.get("outcome", "")).lower() in
+        ("failure", "cancelled", "timed_out")
+    ]
+
+    snapshot = {
+        "schema_version": 1,
+        "pipeline": str(pipeline),
+        "run_id": run_id,
+        "run_attempt": attempt,
+        "captured_at_utc": datetime.now(timezone.utc).isoformat(),
+        "workflow": env.get("GITHUB_WORKFLOW"),
+        "event": env.get("GITHUB_EVENT_NAME"),
+        "ref": env.get("GITHUB_REF"),
+        "commit_sha": env.get("GITHUB_SHA"),
+        "run_url": (
+            env.get("GITHUB_SERVER_URL", "https://github.com").rstrip("/")
+            + "/" + str(env.get("GITHUB_REPOSITORY", "")).strip("/")
+            + "/actions/runs/" + run_id
+        ) if env.get("GITHUB_REPOSITORY") else None,
+        "job_status": job_status,
+        "build_step_outcome": build_outcome,
+        "failed_steps": failed_steps,
+        "failure_code": code,
+        "failure_message": message,
+        "log_evidence": evidence,
+        "log_safety": "僅保存遮蔽敏感字串後的錯誤摘要，不保存完整原始 LOG 或 Secrets。",
+        "test_mode": str(env.get("TEST_MODE", "false")).lower() == "true",
+    }
+    _atomic_json(report_path, snapshot)
+
+    qa = _read_json(qa_path)
+    if not qa:
+        qa = {
+            "schema_version": 2,
+            "pipeline": str(pipeline),
+            "run_id": run_id,
+            "technical_status": "incomplete",
+            "publish_ready": False,
+            "outputs": {"main": {"status": "failed", "reason": message}},
+            "visual_reports": {},
+            "stages": [],
+            "warnings": [],
+        }
+    qa["workflow_failure_diagnostics"] = {
+        "report_path": report_path,
+        "failure_code": code,
+        "failure_message": message,
+        "failed_steps": failed_steps,
+        "run_url": snapshot.get("run_url"),
+    }
+    findings = collect_findings(qa)
+    findings.append({
+        "code": code,
+        "message": message,
+        "source": "github_actions_workflow",
+        "severity": "critical" if code in (
+            "render_stage_failed", "media_render_failed", "required_file_missing"
+        ) else "warning",
+        "details": {
+            "failed_steps": failed_steps,
+            "build_step_outcome": build_outcome,
+            "job_status": job_status,
+            "run_url": snapshot.get("run_url"),
+            "error_lines": evidence.get("matched_error_lines", [])[-12:],
+        },
+    })
+
+    history_path = history_path or env.get(
+        "PRODUCTION_LEARNING_HISTORY", "assets/production_learning_history.json"
+    )
+    history = _read_json(history_path)
+    runs = [row for row in (history.get("runs") or []) if isinstance(row, dict)]
+    previous_codes = set()
+    for row in runs:
+        if str(row.get("run_id")) == run_id and row.get("pipeline") == pipeline:
+            previous_codes.update(row.get("finding_codes") or [])
+    codes = sorted(previous_codes | {item["code"] for item in findings})
+    current = {
+        "run_id": run_id,
+        "pipeline": str(pipeline),
+        "generated_at_utc": snapshot["captured_at_utc"],
+        "finding_codes": codes,
+        "finding_count": len(set(codes)),
+        "technical_status": qa.get("technical_status", "incomplete"),
+        "run_outcome": "failed",
+        "failure_code": code,
+        "test_mode": snapshot["test_mode"],
+    }
+    runs = [
+        row for row in runs
+        if not (str(row.get("run_id")) == run_id and row.get("pipeline") == pipeline)
+    ]
+    runs.append(current)
+    runs = runs[-MAX_HISTORY_RUNS:]
+    recent = runs[-30:]
+    counts = {}
+    for row in recent:
+        for issue_code in set(row.get("finding_codes") or []):
+            counts[issue_code] = counts.get(issue_code, 0) + 1
+    recurring = [
+        {"code": issue_code, "run_count": count, "window_runs": len(recent)}
+        for issue_code, count in sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))
+        if count >= 2
+    ]
+    learning = {
+        "schema_version": 1,
+        "pipeline": str(pipeline),
+        "run_id": run_id,
+        "generated_at_utc": snapshot["captured_at_utc"],
+        "technical_status": qa.get("technical_status", "incomplete"),
+        "workflow_status": "failed",
+        "publish_ready": bool(qa.get("publish_ready")),
+        "finding_count": len(findings),
+        "findings": findings,
+        "history": {
+            "stored_run_count": len(runs),
+            "analysis_window_runs": len(recent),
+            "recurring_issues": recurring,
+            "history_path": history_path,
+        },
+        "recommended_actions": _recommendations(findings, recurring),
+        "failure_report_path": report_path,
+        "automatic_source_changes": False,
+        "safety_policy": "失敗診斷僅產生遮蔽後證據與修正建議，不自動修改程式或發布設定。",
+    }
+    _atomic_json(history_path, {"schema_version": 1, "runs": runs})
+    _atomic_json(learning_path, learning)
+    qa["learning_report"] = learning
+    qa["learning_report_path"] = learning_path
+    _atomic_json(qa_path, qa)
+    return snapshot
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Capture a safe production workflow failure snapshot.")
+    parser.add_argument("--pipeline", required=True)
+    parser.add_argument("--log", default="production_render.log")
+    parser.add_argument("--output", default="production_failure_report.json")
+    parser.add_argument("--qa-report", default="production_qa_report.json")
+    parser.add_argument("--learning-report", default="production_learning_report.json")
+    args = parser.parse_args()
+    result = capture_failure_diagnostics(
+        pipeline=args.pipeline,
+        log_path=args.log,
+        report_path=args.output,
+        qa_path=args.qa_report,
+        learning_path=args.learning_report,
+    )
+    if result is None:
+        print("[Production Failure Diagnostics] workflow succeeded; no failure snapshot needed.")
+    else:
+        print(
+            "[Production Failure Diagnostics] captured "
+            + result["failure_code"] + "｜failed_steps="
+            + str(len(result["failed_steps"])) + "｜report=" + args.output
+        )
+
+
+if __name__ == "__main__":
+    main()
