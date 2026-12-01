@@ -11,6 +11,41 @@ MOTION_CSS = """
 .motion-running .step-card, .motion-running .chart-row {
   will-change: transform, opacity;
 }
+/* Process layouts retain completed steps while the narration advances. */
+.stage.layout-process .lower { display:block !important; }
+.stage.layout-process .insights {
+  display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  align-items:stretch !important; gap:22px !important; counter-reset:process-step;
+}
+.stage.layout-process .insight {
+  position:relative !important; display:flex !important; align-items:center !important;
+  min-height:150px; padding:22px 22px 22px 66px !important;
+  border:1px solid rgba(56,189,248,.5) !important; border-left:5px solid #38bdf8 !important;
+  border-radius:18px !important; background:rgba(8,25,46,.82) !important;
+}
+.stage.layout-process .insight::before {
+  counter-increment:process-step; content:counter(process-step);
+  position:absolute; left:18px; top:50%; transform:translateY(-50%);
+  color:#fbbf24; font-size:34px; font-weight:900;
+}
+.stage.layout-process .insight:not(:last-child)::after {
+  content:"→"; position:absolute; right:-24px; top:50%; transform:translateY(-50%);
+  color:#fbbf24; font-size:30px; font-weight:900; z-index:4;
+}
+.slide-stage .timeline-steps-layout .timeline-arrow {
+  display:flex !important; align-items:center; justify-content:center;
+  flex:0 0 42px !important; font-size:38px !important; opacity:.95 !important;
+}
+.slide-stage .timeline-steps-layout .timeline-card.reveal-node.is-dimmed {
+  display:flex !important; opacity:.66 !important; visibility:visible !important;
+  transform:scale(.985) !important; border-width:2px !important;
+}
+.slide-stage .timeline-steps-layout .timeline-card.reveal-node.is-active {
+  display:flex !important; opacity:1 !important; visibility:visible !important;
+  transform:scale(1.025) !important; border:2px solid rgba(251,191,36,.9) !important;
+  background:rgba(9,25,43,.78) !important;
+  box-shadow:0 0 28px rgba(251,191,36,.22) !important;
+}
 @media (prefers-reduced-motion: reduce) {
   .motion-running *, .motion-running *::before, .motion-running *::after {
     animation-duration: .01ms !important;
