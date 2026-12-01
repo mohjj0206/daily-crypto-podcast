@@ -67,6 +67,7 @@ class StoryboardSchemaTests(unittest.TestCase):
         self.assertEqual(storyboard["schema_version"], STORYBOARD_VERSION)
         self.assertEqual(storyboard["scene_count"], 2)
         self.assertEqual([item["scene_id"] for item in storyboard["scenes"]], [1, 2])
+        self.assertEqual(storyboard["scenes"][0]["visual_type"], "broll")
 
     def test_apply_storyboard_preserves_existing_slide_fields_and_adds_fallback(self):
         slides = [{"title": "比特幣礦工成本", "body": "礦工收入與成本變化"}]
