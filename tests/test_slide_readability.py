@@ -37,7 +37,8 @@ class SlideReadabilityTests(unittest.TestCase):
 
     def test_process_layout_is_available_and_flow_steps_replace_generic_lines(self):
         source = inspect.getsource(story_slides._slide_html)
-        self.assertIn('slide.get("flow_steps") or slide.get("lines")', source)
+        self.assertIn('raw_flow_steps = slide.get("flow_steps")', source)
+        self.assertIn('lines = raw_flow_steps if isinstance(raw_flow_steps, list)', source)
         self.assertIn('"process_flow"', source)
         self.assertIn('"process" if is_process_layout', source)
 
