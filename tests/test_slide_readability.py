@@ -14,7 +14,10 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("top:2% !important", slide_source)
         self.assertIn("max-height:78% !important", slide_source)
         self.assertIn("content.scrollHeight > content.clientHeight + 2", capture_source)
-        self.assertIn("rect.bottom > safeBottom() + 1", capture_source)
+        self.assertIn("geometryTolerance = 3", capture_source)
+        self.assertIn("safeBottom() + geometryTolerance", capture_source)
+        self.assertIn("overflowDetails", capture_source)
+        self.assertIn("requestAnimationFrame(() => requestAnimationFrame(resolve))", capture_source)
         self.assertIn("STORY_SLIDE_LAYOUT_AUDIT", capture_source)
         self.assertLess(
             capture_source.index("STORY_SLIDE_LAYOUT_AUDIT"),
