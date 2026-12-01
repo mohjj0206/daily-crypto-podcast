@@ -194,3 +194,18 @@ Every completed render that produces the shared `production_qa_report.json` also
 - Learning failures are advisory and must never turn a technically valid MP4 into a failed render. The existing main-output validation remains the only technical publish gate.
 
 The report is designed to be handed back for the next optimization cycle. Attach `production_learning_report.json` or `production_qa_report.json` to a follow-up review; the latter includes the full embedded learning report.
+
+## Workflow failure diagnostics and learning (Phase 8)
+
+The three primary scheduled/manual video workflows (Daily, Mini Story and Evergreen Tutorial) now preserve a failure snapshot even when the renderer exits before producing a normal QA manifest.
+
+- Each renderer's stdout/stderr is captured to a temporary `production_render.log` while preserving the original non-zero exit status through `pipefail`.
+- An `if: always()` diagnostic step records the job status, renderer step outcome, available named step outcomes, workflow/run/commit metadata and a bounded error excerpt.
+- The snapshot is written to `production_failure_report.json`. Error excerpts are redacted for common API keys, GitHub tokens, bearer credentials and secret-like assignments; the complete raw log is deliberately not uploaded.
+- Failures are classified conservatively (external API/rate limit, FFmpeg/media, timeout, missing file, runner resource exhaustion, renderer failure or other workflow-stage failure). Classification is a heuristic label, not a claim of proven root cause.
+- The failure finding is merged into `production_learning_history.json` using the same run/pipeline identity, so a failure after successful media QA does not erase the earlier QA findings or incorrectly change the MP4's technical status.
+- If no QA report exists, a failure-only QA report is created with `publish_ready=false`; a failed main render cannot be treated as publishable.
+- The failure snapshot and updated learning report are included in the existing Release preview and Actions artifact paths. The diagnostic step is `continue-on-error` and cannot mask the original renderer failure or independently fail a valid video run.
+- The raw render log is not included in uploaded artifacts because third-party error messages can accidentally contain credentials. Only redacted excerpts and matched error lines are retained.
+
+This phase covers workflow-level failure evidence. It does not yet fetch the GitHub-hosted logs of every earlier runner step after the job has ended; the current report captures available step outcomes plus the renderer log. A future extension can use GitHub's job-log API with narrowly scoped permissions if earlier setup-step log details prove necessary.
