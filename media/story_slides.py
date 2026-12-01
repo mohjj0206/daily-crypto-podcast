@@ -6,6 +6,7 @@ import json
 import os
 
 import media_engine
+from media.slide_motion import MOTION_CSS, build_motion_script
 from media.crypto_visuals import build_coin_badges_html
 from media.visual_composition import VISUAL_PANEL_CSS, build_visual_panel_markup
 
@@ -415,6 +416,7 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
 .stage.layout-evidence .insight {{ border-left:4px solid rgba(56,189,248,.9) !important; padding:12px 16px !important; background:rgba(14,35,61,.55) !important; }}
 .stage.layout-quote .big {{ max-width:86% !important; text-wrap:balance !important; }}
 .stage.layout-quote .insights {{ border-left:5px solid rgba(251,191,36,.9) !important; padding-left:22px !important; }}
+{MOTION_CSS}
 </style></head>
 <body>
 <div class="stage layout-{layout_variant}{' has-broll' if background_markup else ''}" style="--slide-duration:{max(0.1, float(slide_duration)):.3f}s;">
@@ -461,4 +463,5 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
   }};
 }})();
 </script>
+<script>{build_motion_script(slide_duration, "story", slide.get("motion") or "auto")}</script>
 </body></html>"""
