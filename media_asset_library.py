@@ -284,7 +284,7 @@ def fetch_pixabay_image(
     valid_types = tuple(item for item in image_types if item in ("photo", "illustration", "vector"))
     if not queries or not valid_types:
         return None
-    from media.broll_visual_relevance import score_image_relevance
+    from media.broll_visual_relevance import score_image_relevance, is_image_score_cached
 
     for query in queries[:2]:
         if broll_budget.exhausted("image_scores"):
@@ -292,10 +292,11 @@ def fetch_pixabay_image(
             return None
         cached = pick_assets(query, media_type="image", orientation=orientation, count=4)
         for item in cached:
-            allowed, reason, snapshot = broll_budget.reserve("image_scores")
-            if not allowed:
-                print(f"[Asset Library] 圖片視覺驗證額度已用完：{reason}")
-                return None
+            if not is_image_score_cached(item["path"], query):
+                allowed, reason, snapshot = broll_budget.reserve("image_scores")
+                if not allowed:
+                    print(f"[Asset Library] 圖片視覺驗證額度已用完：{reason}")
+                    return None
             evidence = score_image_relevance(item["path"], query)
             if evidence.get("available") and evidence.get("accepted"):
                 print(f"[Asset Library] 命中語意驗證圖片：{query} -> {os.path.basename(item['path'])}")
