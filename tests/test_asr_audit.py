@@ -9,6 +9,17 @@ class FinalAudioASRTests(unittest.TestCase):
         for previous, current in zip(windows, windows[1:]):
             self.assertGreaterEqual(current[0], previous[0] + previous[1])
 
+    def test_narration_windows_select_whole_short_tts_chunks(self):
+        from media.asr_audit import _narration_sample_windows
+        rows = [
+            {"start_seconds": 0, "end_seconds": 6, "text": "第一句"},
+            {"start_seconds": 6, "end_seconds": 12, "text": "第二句"},
+            {"start_seconds": 12, "end_seconds": 40, "text": "第三句"},
+            {"start_seconds": 40, "end_seconds": 46, "text": "第四句"},
+        ]
+        self.assertEqual(_narration_sample_windows(rows, count=3),
+                         [(0.0, 6.0), (6.0, 6.0), (40.0, 6.0)])
+
     def test_short_range_uses_one_window(self):
         self.assertEqual(_sample_windows(2, 8, count=3, window_seconds=18), [(2.0, 6.0)])
 
