@@ -494,6 +494,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "clip_count": sum(1 for item in slide_assets if item.get("segment_seconds") is not None),
                     "query": broll_query or "",
                     "title": title,
+                    "slide_text": title + " " + body,
                     "layout": layout,
                     "visual_type": visual_type,
                     "composition": planned_item.get("composition") or (
