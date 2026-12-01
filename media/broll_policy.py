@@ -320,9 +320,14 @@ def _interval_coverage(start, end, intervals):
     indexes = []
     for index, item in enumerate(intervals or [], 1):
         try:
-            left = float(item.get("start_seconds", item.get("start")))
-            right = float(item.get("end_seconds", item.get("end")))
-        except (AttributeError, TypeError, ValueError):
+            if isinstance(item, dict):
+                left = float(item.get("start_seconds", item.get("start")))
+                right = float(item.get("end_seconds", item.get("end")))
+            elif isinstance(item, (tuple, list)) and len(item) >= 2:
+                left, right = float(item[0]), float(item[1])
+            else:
+                continue
+        except (TypeError, ValueError):
             continue
         overlap_start = max(start, left)
         overlap_end = min(end, right)
