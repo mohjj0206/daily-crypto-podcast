@@ -71,6 +71,7 @@ jobs:
             media/broll_query.py \
             media/broll_visual_relevance.py \
             media/broll_policy.py \
+            media/production_quality_audit.py \
             media/visual_qa.py \
             media/emotional_reactions.py \
             media/storyboard.py \
