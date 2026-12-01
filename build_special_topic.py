@@ -1534,7 +1534,8 @@ def run_coin_special():
     )
     final_duration = validate_topic_output("output_topic.mp4")
     update_integrity_report(
-        {"final_video_verified": True, "final_video_duration_seconds": round(final_duration, 3),\n         "tts_timeline_verified": True},
+        {"final_video_verified": True, "final_video_duration_seconds": round(final_duration, 3),
+         "tts_timeline_verified": True},
         {"render_output": "output_topic.mp4"},
     )
     attach_output_validation(
