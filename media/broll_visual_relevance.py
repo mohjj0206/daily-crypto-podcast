@@ -11,11 +11,15 @@ import functools
 import io
 import os
 import re
+from collections import OrderedDict
 import subprocess
 
 MODEL_NAME = "ViT-B-32"
 PRETRAINED = "laion2b_s34b_b79k"
 MODEL_ID = f"open_clip:{MODEL_NAME}:{PRETRAINED}"
+_CACHE_LIMIT = 512
+_image_score_keys = OrderedDict()
+_video_score_keys = OrderedDict()
 MIN_MEAN_SIMILARITY = 0.22
 MIN_FRAME_SIMILARITY = 0.20
 
@@ -184,11 +188,34 @@ def _cache_identity(path, query):
     return absolute, int(getattr(stat, "st_mtime_ns", stat.st_mtime * 1000000000)), int(stat.st_size), query_key
 
 
+def _remember_cache_key(store, key):
+    store[key] = None
+    store.move_to_end(key)
+    while len(store) > _CACHE_LIMIT:
+        store.popitem(last=False)
+
+
+def is_image_score_cached(image_path, query):
+    try:
+        return _cache_identity(image_path, query) in _image_score_keys
+    except OSError:
+        return False
+
+
+def is_video_score_cached(video_path, query):
+    try:
+        return _cache_identity(video_path, query) in _video_score_keys
+    except OSError:
+        return False
+
+
 def score_image_relevance(image_path, query):
     """Cache identical image/query checks; file stat changes invalidate the entry."""
     try:
         key = _cache_identity(image_path, query)
-        return copy.deepcopy(_cached_image_score(*key))
+        result = _cached_image_score(*key)
+        _remember_cache_key(_image_score_keys, key)
+        return copy.deepcopy(result)
     except OSError as error:
         return {"available": False, "accepted": False, "score": 0.0,
                 "reason": "image_file_unavailable", "detail": str(error), "model": MODEL_ID}
@@ -198,7 +225,9 @@ def score_video_relevance(video_path, query):
     """Cache identical video/query checks; file stat changes invalidate the entry."""
     try:
         key = _cache_identity(video_path, query)
-        return copy.deepcopy(_cached_video_score(*key))
+        result = _cached_video_score(*key)
+        _remember_cache_key(_video_score_keys, key)
+        return copy.deepcopy(result)
     except OSError as error:
         return {"available": False, "accepted": False, "score": 0.0,
                 "reason": "video_file_unavailable", "detail": str(error), "model": MODEL_ID}
@@ -208,4 +237,6 @@ def clear_visual_relevance_cache():
     """Clear process-local visual-score caches, primarily for isolated tests."""
     _cached_image_score.cache_clear()
     _cached_video_score.cache_clear()
+    _image_score_keys.clear()
+    _video_score_keys.clear()
 
