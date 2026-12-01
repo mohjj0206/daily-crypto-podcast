@@ -287,9 +287,7 @@ def fetch_pixabay_image(
     from media.broll_visual_relevance import score_image_relevance, is_image_score_cached
 
     for query in queries[:2]:
-        if broll_budget.exhausted("image_scores"):
-            print("[Asset Library] 本集圖片視覺驗證額度已用完，改用原生動態背景。")
-            return None
+        # A cached CLIP result remains reusable even after the uncached-score budget is exhausted.
         cached = pick_assets(query, media_type="image", orientation=orientation, count=4)
         for item in cached:
             if not is_image_score_cached(item["path"], query):
