@@ -61,6 +61,12 @@ def _log_evidence(path, max_lines=120, max_chars=12000):
 
 def _classify_failure(build_outcome, job_status, log_text):
     text = str(log_text or "").lower()
+    # A transient upstream 429/503 may appear earlier in the log even when the
+    # build later reaches rendering and fails for a deterministic local reason.
+    # Prefer the terminal slide-layout failure so production learning points to
+    # the stage that actually stopped the render.
+    if "failed final layout verification" in text or "slide layout verification" in text:
+        return "slide_layout_validation_failed", "投影片版面驗證未通過，為避免文字裁切而中止渲染"
     if "503" in text or "429" in text or "quota" in text or "rate limit" in text:
         return "external_ai_or_api_unavailable", "外部 AI/API 服務回應失敗、限流或額度不足"
     if "ffmpeg" in text or "avcodec" in text or "ffprobe" in text:
@@ -170,7 +176,8 @@ def capture_failure_diagnostics(
         "message": message,
         "source": "github_actions_workflow",
         "severity": "critical" if code in (
-            "render_stage_failed", "media_render_failed", "required_file_missing"
+            "render_stage_failed", "media_render_failed", "required_file_missing",
+            "slide_layout_validation_failed"
         ) else "warning",
         "details": {
             "failed_steps": failed_steps,

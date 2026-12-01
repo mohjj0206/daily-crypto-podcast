@@ -78,6 +78,13 @@ def capture_slide_video(
             # Prepare only the first spoken point before measuring layout. Hidden future
             # points must not force the title/body to shrink or scale the whole frame.
             page.evaluate("() => window.prepareSlideLayout && window.prepareSlideLayout()")
+            # Reveal activation changes display/layout synchronously, but Chromium may
+            # not have completed style/layout and font metric propagation yet. Wait for
+            # two paint frames before measuring; this avoids treating a transient frame
+            # as a real clipping failure while keeping the strict overflow gate intact.
+            page.evaluate("""() => new Promise(resolve => {
+              requestAnimationFrame(() => requestAnimationFrame(resolve));
+            })""")
             # Pin the narration panel and active content to the true viewport center.
             page.evaluate("""() => {
               const frame = document.querySelector('.frame');
@@ -96,7 +103,7 @@ def capture_slide_video(
               });
             }""")
             layout_ok = page.evaluate("() => window.fitSlideLayout()")
-            layout_audit = page.evaluate("""() => {
+            layout_audit = page.evaluate("""(fitLayoutResult) => {
               const rect = el => {
                 if (!el) return null;
                 const r = el.getBoundingClientRect();
@@ -114,9 +121,21 @@ def capture_slide_video(
                 return text.length > 0 || !!el.querySelector('img, svg, canvas, video');
               };
               const active = [...document.querySelectorAll(
-                '.reveal-node.is-active, .frame li, .impact-quote-text, .impact-sub, .step-text, .versus-body, .timeline-card, .spotlight-card, .metric-card'
+                '.reveal-node, .frame li, .impact-quote-text, .impact-sub, .step-text, .versus-body, .timeline-card, .spotlight-card, .metric-card'
               )].filter(el => el.getClientRects().length && hasRenderableContent(el))
-                .map(el => ({text:(el.innerText || '').slice(0,240), ...rect(el)}));
+                .map(el => {
+                  const r = el.getBoundingClientRect();
+                  return {
+                    tag:el.tagName.toLowerCase(),
+                    class_name:String(el.className || '').toString(),
+                    text:(el.innerText || el.textContent || '').replace(/\\s+/g, ' ').slice(0,240),
+                    ...rect(el),
+                    overflow_width:el.scrollWidth > el.clientWidth + 1,
+                    overflow_height:el.scrollHeight > el.clientHeight + 1,
+                    above_content:r.top < (content ? content.getBoundingClientRect().top - 1 : 0),
+                    below_frame:r.bottom > (frame ? frame.getBoundingClientRect().bottom - 12 : innerHeight)
+                  };
+                });
               const frameRect = frame ? frame.getBoundingClientRect() : null;
               const centeredNodes = [...document.querySelectorAll('.reveal-node.is-active')]
                 .filter(el => el.getClientRects().length && hasRenderableContent(el))
@@ -136,10 +155,11 @@ def capture_slide_video(
               };
               return {viewport:{width:innerWidth,height:innerHeight},
                 frame:rect(frame), title:rect(title), content:rect(content),
+                fit_layout_result:fitLayoutResult,
                 overflow_checks:overflowChecks,
                 frame_center_offset_px: frameRect ? +Math.abs((frameRect.left + frameRect.right) / 2 - innerWidth / 2).toFixed(1) : null,
                 active_center_offsets_px:centeredNodes, active};
-            }""")
+            }""", layout_ok)
             # Active reveal nodes may intentionally occupy one side of a split layout
             # (e.g. chart + explanation panel). Requiring every node's center to match
             # the viewport center rejects valid compositions by hundreds of pixels.
