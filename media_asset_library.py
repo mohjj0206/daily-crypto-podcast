@@ -312,12 +312,12 @@ def fetch_pixabay_image(
         return None
     os.makedirs(cache_dir, exist_ok=True)
     for query in queries[:2]:
-        if broll_budget.exhausted("api_requests") or broll_budget.exhausted("image_api_requests"):
+        if broll_budget.exhausted("image_api_requests"):
             print("[Asset Library] 本集 Pixabay 圖片搜尋額度已用完，改用原生動態背景。")
             return None
         query_tokens = _tokens(query)
         for image_type in valid_types:
-            if broll_budget.exhausted("api_requests") or broll_budget.exhausted("image_api_requests"):
+            if broll_budget.exhausted("image_api_requests"):
                 return None
             params = {"key": api_key, "q": query, "image_type": image_type,
                       "safesearch": "true", "per_page": 30, "page": random.randint(1, 5)}
@@ -326,9 +326,8 @@ def fetch_pixabay_image(
             url = "https://pixabay.com/api/?" + urllib.parse.urlencode(params)
             try:
                 allowed_image, image_reason, image_snapshot = broll_budget.reserve("image_api_requests")
-                allowed_api, api_reason, api_snapshot = broll_budget.reserve("api_requests")
-                if not allowed_image or not allowed_api:
-                    print(f"[Asset Library] Pixabay 圖片搜尋停止：{image_reason or api_reason}")
+                if not allowed_image:
+                    print(f"[Asset Library] Pixabay 圖片搜尋停止：{image_reason}")
                     return None
                 request = urllib.request.Request(url, headers={"User-Agent": "daily-crypto-podcast/1.0"})
                 with urllib.request.urlopen(request, timeout=12) as response:
