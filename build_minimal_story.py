@@ -315,12 +315,18 @@ def build_story(news_items, prices):
     for section in required_sections:
         matching = [slide for slide in story.get("slides", [])
                     if section in (slide.get("source_sections") or [])]
+        covered, matched_terms = _section_covered_by_content(section, story.get("slides") or [])
         section_rows.append({
             "title": section,
             "tagged_slide_count": len(matching),
-            "spoken_chars": sum(len(text) for slide in matching
-                                for _, text in (slide.get("dialogue") or [])),
-            "covered": bool(matching),
+            "spoken_chars": (
+                sum(len(text) for slide in matching
+                    for _, text in (slide.get("dialogue") or []))
+                if matching else None
+            ),
+            "coverage_method": "source_sections" if matching else "content_match",
+            "matched_terms": matched_terms,
+            "covered": bool(covered),
         })
     source_chars = len(material or "")
     spoken_chars = (sum(len(text) for _, text in (story.get("opening") or []))
