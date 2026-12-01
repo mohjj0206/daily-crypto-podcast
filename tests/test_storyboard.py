@@ -12,26 +12,26 @@ class StoryboardSchemaTests(unittest.TestCase):
     def test_normalize_scene_accepts_supported_visual_fields(self):
         scene = normalize_scene({
             "scene_id": 7,
-            "visual_type": "illustration",
-            "visual_query": "bitcoin mining facility editorial illustration",
+            "visual_type": "photo",
+            "visual_query": "bitcoin mining facility photo",
             "visual_prompt": "isometric cutaway of a mining facility",
             "motion": "pan_left",
             "overlay_text": "礦工成本正在改變",
             "emphasis_words": ["成本", "算力"],
         }, 1)
         self.assertEqual(scene["scene_id"], 7)
-        self.assertEqual(scene["visual_type"], "illustration")
+        self.assertEqual(scene["visual_type"], "photo")
         self.assertEqual(scene["motion"], "pan_left")
         self.assertEqual(scene["emphasis_words"], ["成本", "算力"])
 
     def test_composition_defaults_follow_visual_type_and_allow_editorial_override(self):
-        illustration = normalize_scene({"visual_type": "illustration"}, 1)
+        photo = normalize_scene({"visual_type": "photo"}, 1)
         chart = normalize_scene({"visual_type": "chart"}, 2)
         explicit = normalize_scene({
             "visual_type": "photo",
             "composition": "full_bleed",
         }, 3)
-        self.assertEqual(illustration["composition"], "side_panel")
+        self.assertEqual(photo["composition"], "side_panel")
         self.assertEqual(chart["composition"], "none")
         self.assertEqual(explicit["composition"], "full_bleed")
 
@@ -40,7 +40,8 @@ class StoryboardSchemaTests(unittest.TestCase):
             "visual_type": "vector",
             "composition": "teleport",
         }, 1)
-        self.assertEqual(scene["composition"], "side_panel")
+        self.assertEqual(scene["visual_type"], "broll")
+        self.assertEqual(scene["composition"], "full_bleed")
 
     def test_invalid_model_values_fall_back_safely(self):
         scene = normalize_scene({
