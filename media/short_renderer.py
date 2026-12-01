@@ -14,8 +14,7 @@ import time
 from media.ffmpeg_utils import verify_media_output
 from media.broll_policy import fetch_broll_reel, write_broll_report
 from media.timeline import NarrationTimeline
-from media.subtitles import allocate_single_line_caption_events, clean_caption_text
-from media.subtitles import highlight_ass_keywords
+from media.subtitles import allocate_single_line_caption_events, clean_caption_text, highlight_ass_keywords
 from media.tts import synthesize_segments
 from media.storyboard import normalize_scene
 
