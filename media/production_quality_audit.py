@@ -1,0 +1,265 @@
+"""Post-render, cross-modal quality audit for completed programme outputs.
+
+Technical MP4 validity and editorial quality are deliberately separate:
+a valid MP4 can still carry subtitle, narration, slide or timeline defects.
+"""
+from __future__ import annotations
+
+import difflib
+import re
+
+
+def _plain_text(value):
+    text = str(value or "")
+    text = re.sub(r"\\{[^}]*\\}", "", text)
+    text = re.sub(r"<[^>]+>", "", text)
+    text = text.replace("\\N", " ").replace("\\n", " ")
+    text = re.sub(r"\\s+", "", text).lower()
+    return re.sub(r"[^0-9a-z\\u3400-\\u9fff]", "", text)
+
+
+def _tokens(value):
+    text = _plain_text(value)
+    tokens = set(re.findall(r"[a-z0-9]+", text))
+    cjk = re.findall(r"[\\u3400-\\u9fff]", text)
+    tokens.update(cjk[index] + cjk[index + 1] for index in range(len(cjk) - 1))
+    return tokens
+
+
+def _text_match(expected, actual):
+    left, right = _plain_text(expected), _plain_text(actual)
+    if not left or not right:
+        return {"ratio": 0.0, "expected_chars": len(left), "actual_chars": len(right)}
+    return {
+        "ratio": round(difflib.SequenceMatcher(None, left, right, autojunk=False).ratio(), 4),
+        "expected_chars": len(left),
+        "actual_chars": len(right),
+    }
+
+
+def _overlap_seconds(start, end, intervals):
+    pieces = []
+    ids = []
+    for index, item in enumerate(intervals or [], 1):
+        try:
+            left = float(item.get("start_seconds", item.get("start")))
+            right = float(item.get("end_seconds", item.get("end")))
+        except (AttributeError, TypeError, ValueError):
+            try:
+                left, right = float(item[0]), float(item[1])
+            except (TypeError, ValueError, IndexError):
+                continue
+        a, b = max(start, left), min(end, right)
+        if b > a:
+            pieces.append((a, b))
+            ids.append(item.get("segment", item.get("page", index)) if isinstance(item, dict) else index)
+    pieces.sort()
+    total = 0.0
+    cursor = None
+    for left, right in pieces:
+        if cursor is None or left > cursor:
+            total += right - left
+            cursor = right
+        elif right > cursor:
+            total += right - cursor
+            cursor = right
+    return total, ids
+
+
+def audit_production_quality(manifest, output_validation, *, subtitle_text_threshold=0.80,
+                             slide_relevance_threshold=0.05, timing_tolerance=0.50):
+    """Audit transcript/subtitles, speech/slide mapping and rendered output timing.
+
+    Semantic slide relevance is a lexical screening heuristic, not proof of meaning.
+    Rendered-frame/scene checks remain separately sourced from media.visual_qa.
+    """
+    manifest = manifest if isinstance(manifest, dict) else {}
+    output = output_validation if isinstance(output_validation, dict) else {}
+    extra = manifest.get("extra") or {}
+    narration = extra.get("narration_segments") or []
+    subtitles = manifest.get("subtitle_timeline") or extra.get("subtitle_timeline") or []
+    visuals = manifest.get("visual_timeline") or []
+    findings = []
+    dimensions = {}
+
+    def finding(code, message, details=None):
+        findings.append({"code": code, "message": message, "details": details or {}})
+
+    # 1. Actual MP4 duration versus the authored visual timeline.
+    try:
+        actual_duration = float(output.get("duration_seconds"))
+    except (TypeError, ValueError):
+        actual_duration = 0.0
+    if actual_duration > 0 and visuals:
+        starts, ends = [], []
+        for item in visuals:
+            try:
+                starts.append(float(item.get("start_seconds", item.get("start", 0.0))))
+                ends.append(float(item.get("end_seconds", item.get("end", 0.0))))
+            except (TypeError, ValueError):
+                continue
+        timeline_start = min(starts) if starts else 0.0
+        timeline_end = max(ends) if ends else 0.0
+        overflow = max(0.0, timeline_end - actual_duration)
+        dimensions["video_timeline"] = {
+            "status": "warning" if timeline_start < -timing_tolerance or overflow > timing_tolerance else "passed",
+            "actual_video_seconds": round(actual_duration, 3),
+            "visual_start_seconds": round(timeline_start, 3),
+            "visual_end_seconds": round(timeline_end, 3),
+            "trailing_seconds": round(max(0.0, actual_duration - timeline_end), 3),
+            "timeline_segment_count": len(visuals),
+            "interpretation": "片頭片尾可能是刻意留白；只對負起點或超出成片的時間軸發出警告",
+        }
+        if dimensions["video_timeline"]["status"] == "warning":
+            finding("visual_timeline_outside_video", "簡報／視覺時間軸超出成片範圍或出現負起點",
+                    dimensions["video_timeline"])
+    else:
+        dimensions["video_timeline"] = {"status": "not_checked", "reason": "缺少成片時長或視覺時間軸"}
+
+    # 2. Every TTS segment should have corresponding visual and subtitle coverage.
+    if narration:
+        from media.broll_policy import build_narration_visual_alignment
+        alignment = build_narration_visual_alignment(
+            narration, visuals, subtitles, coverage_tolerance=0.95
+        )
+        dimensions["narration_timing_alignment"] = {
+            "status": alignment["status"],
+            "narration_segment_count": alignment["narration_segment_count"],
+            "visual_coverage_ratio": alignment["visual_coverage_ratio"],
+            "subtitle_coverage_ratio": alignment["subtitle_coverage_ratio"],
+            "warnings": alignment["warnings"],
+            "segments": alignment["segments"],
+        }
+        for item in alignment["warnings"]:
+            finding(item.get("code", "narration_alignment"),
+                    item.get("message", "旁白時間軸對齊需要檢查"),
+                    {k: item.get(k) for k in ("segment", "coverage_ratio") if item.get(k) is not None})
+    else:
+        dimensions["narration_timing_alignment"] = {
+            "status": "not_checked", "reason": "manifest 缺少實際 TTS 逐句時間資料"
+        }
+
+    # 3. Compare actual TTS text with the concatenated subtitle event text.
+    if narration and subtitles:
+        spoken_text = " ".join(str(item.get("text") or "") for item in narration if isinstance(item, dict))
+        caption_text = " ".join(
+            str(item.get("text") or "") if isinstance(item, dict)
+            else str(item[2]) if isinstance(item, (list, tuple)) and len(item) > 2 else ""
+            for item in subtitles
+        )
+        comparison = _text_match(spoken_text, caption_text)
+        comparison["threshold"] = float(subtitle_text_threshold)
+        comparison["status"] = "passed" if comparison["ratio"] >= subtitle_text_threshold else "warning"
+        dimensions["narration_subtitle_content"] = comparison
+        if comparison["status"] == "warning":
+            finding("subtitle_text_mismatch", "字幕文字與實際 TTS 口播文字差異偏大",
+                    comparison)
+    else:
+        dimensions["narration_subtitle_content"] = {
+            "status": "not_checked", "reason": "缺少 TTS 文字或字幕文字事件"
+        }
+
+    # 4. Check whether each slide/card contains text related to the utterances
+    # occurring during that slide. This is a conservative lexical signal only.
+    slide_rows = []
+    for index, visual in enumerate(visuals, 1):
+        slide_text = " ".join(str(visual.get(key) or "") for key in (
+            "slide_text", "body", "title", "overlay_text", "headline", "myth", "truth"
+        ))
+        if not _plain_text(slide_text):
+            continue
+        try:
+            start = float(visual.get("start_seconds", visual.get("start", 0.0)))
+            end = float(visual.get("end_seconds", visual.get("end", 0.0)))
+        except (TypeError, ValueError):
+            continue
+        utterances = []
+        for segment in narration:
+            if not isinstance(segment, dict):
+                continue
+            try:
+                left = float(segment.get("start_seconds", segment.get("start")))
+                right = float(segment.get("end_seconds", segment.get("end")))
+            except (TypeError, ValueError):
+                continue
+            if min(end, right) > max(start, left):
+                utterances.append(str(segment.get("text") or ""))
+        if not utterances:
+            continue
+        speech_tokens, slide_tokens = _tokens(" ".join(utterances)), _tokens(slide_text)
+        ratio = len(speech_tokens & slide_tokens) / float(len(speech_tokens)) if speech_tokens else 0.0
+        row = {
+            "segment": visual.get("segment", visual.get("slide", index)),
+            "start_seconds": round(start, 3),
+            "end_seconds": round(end, 3),
+            "speech_token_count": len(speech_tokens),
+            "matched_token_count": len(speech_tokens & slide_tokens),
+            "relevance_ratio": round(ratio, 4),
+            "method": "CJK bigram + Latin token overlap; heuristic only",
+        }
+        slide_rows.append(row)
+        if ratio < slide_relevance_threshold:
+            finding("slide_content_low_overlap", "投影片文字與該時段口播的詞彙關聯偏低，請人工核對是否放錯頁或過度摘要",
+                    row)
+    dimensions["narration_slide_content"] = {
+        "status": (
+            "not_checked" if not narration or not slide_rows
+            else "warning" if any(item["relevance_ratio"] < slide_relevance_threshold for item in slide_rows)
+            else "passed"
+        ),
+        "checked_slide_count": len(slide_rows),
+        "threshold": float(slide_relevance_threshold),
+        "method": "僅作錯頁／無關文字的初篩，不能取代語意審稿或人工檢視",
+        "slides": slide_rows,
+    }
+    if not narration or not slide_rows:
+        dimensions["narration_slide_content"]["reason"] = "缺少投影片文字或 TTS 逐句時間資料"
+
+    # 5. Surface independent rendered-video diagnostics; absence is not a pass.
+    frame = output.get("rendered_visual_qa") or {}
+    scene = output.get("rendered_scene_relevance_qa") or {}
+    frame_checked = frame.get("status") in ("ok", "warning")
+    scene_checked = int(scene.get("attempted") or 0) > 0
+    frame_status = "warning" if frame.get("status") == "warning" or frame.get("warning_count") else (
+        "passed" if frame_checked else "not_checked"
+    )
+    scene_status = "warning" if int(scene.get("rejected") or 0) > 0 else (
+        "passed" if scene_checked else "not_checked"
+    )
+    dimensions["rendered_visual_integrity"] = {
+        "status": "warning" if frame_status == "warning" else frame_status,
+        "frame_status": frame_status,
+        "frame_warning_count": int(frame.get("warning_count") or 0),
+    }
+    dimensions["rendered_scene_relevance"] = {
+        "status": scene_status,
+        "attempted": int(scene.get("attempted") or 0),
+        "accepted": int(scene.get("accepted") or 0),
+        "rejected": int(scene.get("rejected") or 0),
+        "unavailable": int(scene.get("unavailable") or 0),
+        "method": scene.get("method") or "sampled rendered-frame semantic similarity",
+    }
+    if frame_status == "warning":
+        finding("rendered_visual_integrity_warning", "成片影格抽查發現黑畫面、停格或其他視覺異常",
+                dimensions["rendered_visual_integrity"])
+    if scene_status == "warning":
+        finding("rendered_scene_relevance_warning", "成片抽樣畫面與對應簡報主題的語意相關性不足",
+                dimensions["rendered_scene_relevance"])
+
+    statuses = [item.get("status") for item in dimensions.values()]
+    overall = "warning" if "warning" in statuses else (
+        "partial" if "not_checked" in statuses else "passed"
+    )
+    return {
+        "schema_version": 1,
+        "status": overall,
+        "checked_at_stage": "after_render_and_ffprobe",
+        "technical_mp4_status": output.get("status", "unknown"),
+        "dimension_count": len(dimensions),
+        "passed_dimension_count": sum(value == "passed" for value in statuses),
+        "warning_count": len(findings),
+        "not_checked_dimensions": [key for key, value in dimensions.items() if value.get("status") == "not_checked"],
+        "dimensions": dimensions,
+        "findings": findings,
+        "policy": "品質警告與未檢查項目不會被當成技術失敗；不得將未檢查誤標為通過。",
+    }
