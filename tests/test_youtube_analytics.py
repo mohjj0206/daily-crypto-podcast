@@ -26,6 +26,14 @@ class YouTubeAnalyticsTests(unittest.TestCase):
         self.assertIn("low_ctr", signals)
         self.assertIn("low_retention", signals)
 
+    def test_shorts_are_not_scored_by_thumbnail_ctr(self):
+        result = build_audience_insights([
+            {"video_id": "s1", "format": "short", "impressions": 10000, "ctr_percent": 0.1, "average_view_percentage": 40},
+            {"video_id": "s2", "format": "short", "impressions": 10000, "ctr_percent": 8.0, "average_view_percentage": 40},
+        ])
+        self.assertIsNone(result["format_benchmarks"]["short"]["median_ctr_percent"])
+        self.assertFalse(any(item["signal"] == "low_ctr" for item in result["recommendations"]))
+
     def test_low_impressions_do_not_trigger_ctr_alarm(self):
         result = build_audience_insights([
             {"video_id": "a", "format": "long", "impressions": 10, "ctr_percent": 0.1, "average_view_percentage": 30},
