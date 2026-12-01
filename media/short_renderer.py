@@ -341,6 +341,8 @@ def render_short_video(sdata, mdata, config, *, dependencies):
             "orientation": "vertical",
             "source": "Pixabay" if short_broll_markup else "native_fallback",
             "query": short_broll_query,
+            "title": str(sdata.get("yt_title") or "每日市場重點"),
+            "slide_text": " ".join(str(item.get("text") or "") for item in narration_segments),
             "visual_type": short_scene["visual_type"],
             "motion": short_scene["motion"],
         }],
