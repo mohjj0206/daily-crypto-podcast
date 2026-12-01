@@ -238,9 +238,36 @@ def update_production_qa_report(manifest_path, *, output_path=None, integrity_pa
     previous["warnings"] = warnings
     previous["generated_at_utc"] = datetime.now(timezone.utc).isoformat()
     _atomic_json(output_path, previous)
+
+    # Build the cross-run learning report from the same normalized QA evidence.
+    # Learning is advisory and must never make an otherwise valid render fail.
+    try:
+        from scripts.production_learning import generate_learning_report
+        learning = generate_learning_report(output_path)
+        previous = _read_json(output_path)
+        stages = _upsert_stage(
+            previous.get("stages") or [],
+            "production_learning",
+            "passed",
+            {
+                "finding_count": learning.get("finding_count", 0),
+                "recurring_issue_count": len(
+                    (learning.get("history") or {}).get("recurring_issues") or []
+                ),
+                "automatic_source_changes": False,
+            },
+        )
+        previous["stages"] = stages
+        _atomic_json(output_path, previous)
+    except Exception as error:
+        print(
+            "[Production Learning] report generation skipped: "
+            + type(error).__name__
+        )
+
     print(
         "[Production QA] " + str(pipeline) + "｜technical=" + previous["technical_status"]
-        + "｜outputs=" + str(len(outputs)) + "｜stages=" + str(len(stages))
+        + "｜outputs=" + str(len(outputs)) + "｜stages=" + str(len(previous.get("stages") or []))
         + "｜advisory_warnings=" + str(warning_count) + "｜report=" + output_path
     )
     return previous
