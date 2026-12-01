@@ -520,6 +520,62 @@ class StoryboardCameraMotionTests(unittest.TestCase):
 
 
 
+class BrollEpisodeReuseTests(unittest.TestCase):
+    def setUp(self):
+        broll_engine.reset_episode_rotation()
+
+    def test_successful_pixabay_query_is_cached_for_the_episode(self):
+        import json
+        from unittest.mock import MagicMock, patch
+
+        response = MagicMock()
+        response.__enter__.return_value.read.return_value = json.dumps({
+            "hits": [{"id": 501, "tags": "bitcoin mining", "videos": {}}]
+        }).encode("utf-8")
+        with patch.object(broll_engine.urllib.request, "urlopen", return_value=response) as urlopen:
+            first = broll_engine._query_pixabay("bitcoin mining", broll_engine.HORIZONTAL)
+            second = broll_engine._query_pixabay("bitcoin mining", broll_engine.HORIZONTAL)
+        self.assertEqual(first, second)
+        self.assertEqual(urlopen.call_count, 1)
+        self.assertEqual(broll_engine._LAST_QUERY_SOURCE, "cache")
+
+    def test_failed_query_is_cooled_down_for_the_rest_of_the_episode(self):
+        from unittest.mock import patch
+
+        with patch.object(broll_engine.urllib.request, "urlopen", side_effect=TimeoutError("timeout")) as urlopen:
+            self.assertEqual(broll_engine._query_pixabay("failed phrase", broll_engine.HORIZONTAL), [])
+            self.assertEqual(broll_engine._query_pixabay("failed phrase", broll_engine.HORIZONTAL), [])
+        self.assertEqual(urlopen.call_count, broll_engine._MAX_RETRIES + 1)
+        self.assertEqual(broll_engine._LAST_QUERY_SOURCE, "cooldown")
+
+    def test_candidates_from_an_earlier_scene_can_be_reused_without_new_api_call(self):
+        from unittest.mock import patch
+
+        broll_engine._episode_candidate_pool.append({
+            "orientation": broll_engine.HORIZONTAL,
+            "hit": {"id": 777, "tags": "bitcoin mining server"},
+            "origin_query": "bitcoin mining",
+        })
+        with patch.object(broll_engine, "_score_hit_relevance",
+                          return_value={"accepted": True, "score": 1.0}):
+            candidates = broll_engine._episode_pool_candidates(
+                "bitcoin mining rig", broll_engine.HORIZONTAL, limit=3
+            )
+        self.assertEqual(len(candidates), 1)
+        self.assertEqual(candidates[0][0]["id"], 777)
+        self.assertEqual(candidates[0][2], "bitcoin mining")
+
+    def test_cached_visual_score_does_not_consume_another_episode_budget(self):
+        from unittest.mock import patch
+        from media import broll_budget
+
+        broll_budget.reset_episode_budget()
+        with patch.object(broll_engine, "is_video_score_cached", return_value=True), \
+             patch.object(broll_engine, "score_video_relevance", return_value={"available": True, "accepted": True}):
+            broll_engine._score_video_relevance("cached.mp4", "bitcoin mining")
+        self.assertEqual(broll_budget.snapshot()["used"]["video_scores"], 0)
+
+
 class BrollEpisodeBudgetTests(unittest.TestCase):
     def test_budget_limits_are_atomic_and_reset_per_episode(self):
         from unittest.mock import patch
