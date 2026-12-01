@@ -589,6 +589,12 @@ def attach_output_validation(report_path, outputs, *, default_tolerance=1.25):
     with open(report_path, "w", encoding="utf-8") as handle:
         json.dump(report, handle, ensure_ascii=False, indent=2)
         handle.write("\n")
-    from scripts.orchestrator import update_production_qa_report
-    update_production_qa_report(report_path)
+    from scripts.orchestrator import ProductionOrchestrator
+    coordinator = ProductionOrchestrator(report.get("pipeline", "unknown"))
+    coordinator.record_stage(
+        "media_output_validation",
+        "passed",
+        {"outputs": sorted(validated), "manifest": os.path.basename(report_path)},
+    )
+    coordinator.ingest_manifest(report_path)
     return report
