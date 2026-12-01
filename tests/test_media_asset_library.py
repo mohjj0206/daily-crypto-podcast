@@ -128,6 +128,20 @@ class MediaAssetLibraryTests(unittest.TestCase):
         self.assertFalse(any("image_type=illustration" in url for url in urls))
         self.assertFalse(any("image_type=vector" in url for url in urls))
 
+    def test_photo_fallback_has_reserved_budget_after_video_search_budget_is_exhausted(self):
+        from media import broll_budget
+        with patch.dict(os.environ, {"PIXABAY_API_KEY": "test-key"}):
+            with patch.object(broll_budget, "exhausted",
+                              side_effect=lambda name: name == "api_requests"):
+                with patch.object(broll_budget, "reserve", return_value=(True, "", {})):
+                    with patch("urllib.request.urlopen") as urlopen:
+                        response = urlopen.return_value.__enter__.return_value
+                        response.read.return_value = b'{"hits": []}'
+                        media_asset_library.fetch_pixabay_image(
+                            "bitcoin mining facility", cache_dir=self.root
+                        )
+        self.assertTrue(urlopen.called)
+
     def test_episode_exclusion_allows_rotation(self):
         one = self._register("one.mp4", source_id="pixabay:1:horizontal")
         two = media_asset_library.register_asset_file(
