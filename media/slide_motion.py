@@ -45,11 +45,14 @@ MOTION_CSS = """
 }
 .slide-stage .timeline-steps-layout .timeline-card.reveal-node.is-dimmed {
   display:flex !important; opacity:.66 !important; visibility:visible !important;
-  transform:scale(.985) !important; border-width:2px !important;
+  transform:scale(.985) !important; padding:16px 20px !important;
+  border:2px solid rgba(125,160,205,.38) !important; border-radius:16px !important;
+  background:rgba(9,25,43,.58) !important;
 }
 .slide-stage .timeline-steps-layout .timeline-card.reveal-node.is-active {
   display:flex !important; opacity:1 !important; visibility:visible !important;
-  transform:scale(1.025) !important; border:2px solid rgba(251,191,36,.9) !important;
+  transform:scale(1.025) !important; padding:16px 20px !important;
+  border:2px solid rgba(251,191,36,.9) !important; border-radius:16px !important;
   background:rgba(9,25,43,.78) !important;
   box-shadow:0 0 28px rgba(251,191,36,.22) !important;
 }
