@@ -6,6 +6,7 @@ falls back to native topic graphics rather than using an unverified clip.
 """
 from __future__ import annotations
 
+import copy
 import functools
 import io
 import os
@@ -78,7 +79,7 @@ def _query_phrases(query):
     return phrases[:4]
 
 
-def score_image_relevance(image_path, query):
+def _score_image_relevance_uncached(image_path, query):
     """用影片相同的 OpenCLIP 模型檢查單張圖片與旁白主題的語意相似度。"""
     phrases = _query_phrases(query)
     if not phrases:
@@ -111,7 +112,7 @@ def score_image_relevance(image_path, query):
                 "detail": f"{error.__class__.__name__}: {error}"[:500], "model": MODEL_ID}
 
 
-def score_video_relevance(video_path, query):
+def _score_video_relevance_uncached(video_path, query):
     """Return CLIP cosine-similarity evidence for 3 sampled frames."""
     phrases = _query_phrases(query)
     if not phrases:
@@ -165,3 +166,46 @@ def score_video_relevance(video_path, query):
             "detail": f"{error.__class__.__name__}: {error}"[:500],
             "model": MODEL_ID,
         }
+
+@functools.lru_cache(maxsize=512)
+def _cached_image_score(path, mtime_ns, size_bytes, query_key):
+    return _score_image_relevance_uncached(path, query_key)
+
+
+@functools.lru_cache(maxsize=512)
+def _cached_video_score(path, mtime_ns, size_bytes, query_key):
+    return _score_video_relevance_uncached(path, query_key)
+
+
+def _cache_identity(path, query):
+    absolute = os.path.abspath(path)
+    stat = os.stat(absolute)
+    query_key = " ; ".join(_query_phrases(query))
+    return absolute, int(getattr(stat, "st_mtime_ns", stat.st_mtime * 1000000000)), int(stat.st_size), query_key
+
+
+def score_image_relevance(image_path, query):
+    """Cache identical image/query checks; file stat changes invalidate the entry."""
+    try:
+        key = _cache_identity(image_path, query)
+        return copy.deepcopy(_cached_image_score(*key))
+    except OSError as error:
+        return {"available": False, "accepted": False, "score": 0.0,
+                "reason": "image_file_unavailable", "detail": str(error), "model": MODEL_ID}
+
+
+def score_video_relevance(video_path, query):
+    """Cache identical video/query checks; file stat changes invalidate the entry."""
+    try:
+        key = _cache_identity(video_path, query)
+        return copy.deepcopy(_cached_video_score(*key))
+    except OSError as error:
+        return {"available": False, "accepted": False, "score": 0.0,
+                "reason": "video_file_unavailable", "detail": str(error), "model": MODEL_ID}
+
+
+def clear_visual_relevance_cache():
+    """Clear process-local visual-score caches, primarily for isolated tests."""
+    _cached_image_score.cache_clear()
+    _cached_video_score.cache_clear()
+
