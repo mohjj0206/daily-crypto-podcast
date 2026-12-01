@@ -823,7 +823,7 @@ def fetch_pixabay_broll_reel(
     required = min(max_clips, max(1, int((target_duration + clip_seconds - 0.001) // clip_seconds)))
 
     # 只使用本段口播衍生的主題詞；無法找到相關素材時寧可使用原生動態底片。
-    queries = _clean_keywords(keywords)
+    queries = _rank_queries_by_history(_clean_keywords(keywords))
     _audit_broll("search_plan", orientation=orient, query_count=len(queries), queries=queries, required_clips=required)
     if not queries:
         _episode_stats[orient]["requested"] += required
