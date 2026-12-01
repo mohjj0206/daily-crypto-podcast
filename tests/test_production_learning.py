@@ -117,6 +117,41 @@ class ProductionLearningTests(unittest.TestCase):
             self.assertEqual(rejected["details"]["score"], 0.12)
 
 
+    def test_post_render_quality_findings_enter_cross_run_learning(self):
+        with tempfile.TemporaryDirectory() as directory:
+            qa_path = Path(directory) / "qa.json"
+            qa_path.write_text(json.dumps({
+                "run_id": "post-render-run",
+                "pipeline": "story",
+                "technical_status": "passed",
+                "publish_ready": True,
+                "outputs": {
+                    "main": {
+                        "status": "passed",
+                        "production_quality_audit": {
+                            "status": "warning",
+                            "findings": [{
+                                "code": "subtitle_text_mismatch",
+                                "message": "字幕與口播文字不一致",
+                                "details": {"ratio": 0.42, "segment": 3},
+                            }],
+                        },
+                    },
+                },
+                "visual_reports": {},
+                "warnings": [],
+            }, ensure_ascii=False), encoding="utf-8")
+            report = generate_learning_report(
+                str(qa_path),
+                history_path=str(Path(directory) / "history.json"),
+                report_path=str(Path(directory) / "learning.json"),
+            )
+            finding = next(item for item in report["findings"] if item["code"] == "subtitle_text_mismatch")
+            self.assertEqual(finding["details"]["output"], "main")
+            self.assertEqual(finding["details"]["ratio"], 0.42)
+            self.assertTrue(report["publish_ready"])
+
+
 class ProductionFailureDiagnosticsTests(unittest.TestCase):
     def test_failure_snapshot_redacts_secrets_and_updates_learning_history(self):
         from scripts.production_failure_diagnostics import capture_failure_diagnostics
