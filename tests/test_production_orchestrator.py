@@ -12,6 +12,8 @@ from scripts.orchestrator import (
     normalize_pipeline_name,
     require_publish_ready,
     update_production_qa_report,
+    _content_integrity_summary,
+    _upsert_stage,
 )
 
 
@@ -47,7 +49,7 @@ class ProductionOrchestratorTests(unittest.TestCase):
             self.assertEqual(result["advisory_warning_count"], 4)
             self.assertEqual(result["content_integrity"]["slide_count"], 2)
             self.assertEqual(result["content_integrity"]["source"]["source_chars"], 800)
-            self.assertEqual(result["stages"][0]["name"], "render")
+            self.assertIn("render", [stage["name"] for stage in result["stages"]])
             require_publish_ready(report_path, pipeline="daily")
 
             second = {
@@ -65,6 +67,53 @@ class ProductionOrchestratorTests(unittest.TestCase):
             )
             self.assertIn("main", merged["outputs"])
             self.assertIn("short", merged["outputs"])
+
+    def test_content_integrity_measures_slide_dialogue_coverage(self):
+        result = _content_integrity_summary({
+            "pipeline": "daily",
+            "source": {"news_count": 5},
+            "stages": {"spoken_chars": 1000},
+            "slides": [{"spoken_chars": 450}, {"spoken_chars": 350}],
+        })
+        self.assertEqual(result["slide_spoken_chars"], 800)
+        self.assertEqual(result["unassigned_spoken_chars"], 200)
+        self.assertEqual(result["slide_dialogue_coverage_ratio"], 0.8)
+        self.assertEqual(result["status"], "warning")
+
+    def test_stage_ledger_upsert_is_idempotent_and_updates_status(self):
+        stages = _upsert_stage([], "render", "passed", {"duration": 10})
+        stages = _upsert_stage(stages, "render", "failed", {"reason": "bad mux"})
+        self.assertEqual(len(stages), 1)
+        self.assertEqual(stages[0]["status"], "failed")
+        self.assertEqual(stages[0]["details"]["reason"], "bad mux")
+
+    def test_content_coverage_warning_does_not_block_valid_main_mp4(self):
+        with tempfile.TemporaryDirectory() as directory:
+            report_path = os.path.join(directory, "qa.json")
+            manifest_path = os.path.join(directory, "manifest.json")
+            integrity_path = os.path.join(directory, "integrity.json")
+            with open(manifest_path, "w", encoding="utf-8") as handle:
+                json.dump({
+                    "pipeline": "daily_main",
+                    "output_validation": {"main": {"status": "passed", "duration_seconds": 90}},
+                    "visual_timeline_summary": {"segment_count": 3, "quality": {"status": "ok", "warning_count": 0}},
+                    "subtitle_timeline_summary": {"event_count": 8, "coverage_ratio": 1.0, "status": "ok", "warning_count": 0},
+                    "visual_quality_summary": {"status": "ok"},
+                }, handle)
+            with open(integrity_path, "w", encoding="utf-8") as handle:
+                json.dump({
+                    "pipeline": "daily_main",
+                    "source": {"news_count": 4},
+                    "stages": {"spoken_chars": 1000},
+                    "slides": [{"spoken_chars": 600}],
+                }, handle)
+            report = update_production_qa_report(
+                manifest_path, output_path=report_path, integrity_path=integrity_path
+            )
+            self.assertTrue(report["publish_ready"])
+            self.assertEqual(report["content_integrity"]["status"], "warning")
+            self.assertIn("content_integrity", [stage["name"] for stage in report["stages"]])
+            require_publish_ready(report_path, pipeline="daily")
 
     def test_publish_gate_rejects_missing_or_failed_main_video(self):
         with tempfile.TemporaryDirectory() as directory:
