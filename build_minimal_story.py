@@ -869,7 +869,7 @@ def build_pages(story):
         pages.append(
             {
                 "big": (slide.get("big") or "").strip(),
-                "lines": slide.get("lines") or [],
+                "lines": slide.get("flow_steps") or slide.get("lines") or [],
                 "layout": slide.get("layout") or "",
                 "flow_steps": slide.get("flow_steps") or [],
                 "motion": slide.get("motion") or "auto",
