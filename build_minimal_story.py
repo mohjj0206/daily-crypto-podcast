@@ -266,7 +266,7 @@ def _build_story_prompt(news_items, prices):
       "visual_type": "broll|photo|chart|infographic|native",
       "composition": "side_panel|full_bleed|split_panel|chart_support|none",
       "visual_query": "bitcoin mining difficulty adjustment industrial mining facility photo",
-      "visual_prompt": "isometric mining rigs and difficulty curve, clean editorial composition",
+      "visual_prompt": "realistic documentary photograph of industrial bitcoin mining rigs inside a mining facility",
       "motion": "slow_zoom_in|slow_zoom_out|pan_left|pan_right|pan_up|pan_down|parallax|static",
       "overlay_text": "挖礦難度會自動調整",
       "emphasis_words": ["難度", "算力"],
@@ -286,7 +286,7 @@ def _build_story_prompt(news_items, prices):
 - 僅使用真實事件影片或真實攝影照片；禁止 vector、illustration、卡通與抽象圖示。先找影片，影片不足時以同主題照片製作慢速推鏡；有真實數據圖表時優先 chart，避免素材背景搶走數據主視覺。
 - metrics 依照 dialogue 中數值被提及的順序排列；只有講到該數值及其意義時才讓對應 KPI 卡出現。chart 亦須在口播開始解釋其比較內容時才出現。
 - dialogue 為該頁要唸的 1～3 段對話，必須解釋畫面 KPI、圖表及其限制。
-- big 是本頁完整主標題，不得按固定字數截斷；專有名詞、年份、協議名稱與英文詞不得切掉。
+- big 必須是 8～18 個中文字的完整編輯主標，使用「明確主體＋事件／衝突／影響」結構，直接說明本頁最重要的重點；禁止取 dialogue 第一個句子的前半段、禁止只截取前 6～10 字、禁止泛稱或開場口頭禪。專有名詞、年份、協議名稱與英文詞不得切掉。
 - lines 每頁建議 2～4 點，但每點必須是完整意思；不可以為符合字數而刪除句尾。畫面會依實際寬度換行。
 - big、lines、metrics.label、metrics.detail 都必須是本集實際播報的內容或數據，不是版面分類名稱；禁止輸出「本頁解讀」「數據分析」「重點整理」「核心洞察」「市場觀察」等固定模板字眼，除非主持人真的在口播中說出且有必要呈現。畫面只呈現正在講述的資訊，不替內容加上簡報標籤。
 
@@ -436,7 +436,7 @@ def _build_custom_prompt(material, prices, target_min_chars=None, target_max_cha
 - **畫面與口播順序必須一致**：lines 按照 dialogue 實際講述順序排列，每個 line 都必須在 dialogue 中有明確對應解釋；不可提前顯示尚未講到的結論。
 - metrics 按照 dialogue 提及數值的先後排列；口播講到該數值時才顯示相應 KPI。chart 必須在口播開始解釋該比較時才出現。
 - dialogue 為該頁要唸的 1～3 段對話，必須解釋畫面 KPI、圖表及其限制。
-- big 是本頁完整主標題，不得按固定字數截斷；專有名詞、年份、協議名稱與英文詞不得切掉。
+- big 必須是 8～18 個中文字的完整編輯主標，使用「明確主體＋事件／衝突／影響」結構，直接說明本頁最重要的重點；禁止取 dialogue 第一個句子的前半段、禁止只截取前 6～10 字、禁止泛稱或開場口頭禪。專有名詞、年份、協議名稱與英文詞不得切掉。
 - lines 每頁建議 2～4 點，但每點必須是完整意思；不可以為符合字數而刪除句尾。畫面會依實際寬度換行。
 
 【自訂深度素材正文】
@@ -667,7 +667,7 @@ def build_custom_story(material, prices):
 5. 每個篇章各自新增一張投影片，不要把不同篇章混成一頁；每張投影片只標記一個本批篇章，並在 dialogue 中真正解釋。
 6. **請新增補充投影片，不要重寫、刪除或縮短既有投影片。** 本批只需完成上方列出的篇章。
 7. 新增口播要能自然接續整集論述，維持比特汪與以太喵的自然雙人對話。
-8. 投影片的 big、lines、metrics、chart 必須與新增口播一致；沒有原文證據的數據卡或圖表就留空或省略。
+8. 投影片的 big 必須是完整且抓住該篇章核心衝突／結論的主標，不能用口播第一句的開頭代替；lines、metrics、chart 必須與新增口播一致；沒有原文證據的數據卡或圖表就留空或省略。
 9. 每張投影片另須輸出 visual_type（broll/photo/chart/infographic/native）、composition（side_panel/full_bleed/split_panel/chart_support/none）、visual_query（精確英文畫面搜尋詞）、visual_prompt（主體與構圖）、motion（slow_zoom_in/slow_zoom_out/pan_left/pan_right/pan_up/pan_down/parallax/static）、overlay_text（不超過 48 字的補充重點）、emphasis_words（最多 5 個短詞）。
 10. 只輸出合法 JSON，格式為 {{"slides":[{{"big":"...","lines":[],"metrics":[],"chart":null,"visual_type":"broll","composition":"side_panel","visual_query":"privacy coin cryptography hardware security research","visual_prompt":"realistic close-up of cryptography hardware and secure server equipment","motion":"slow_zoom_in","overlay_text":"隱私與可驗證可以並存","emphasis_words":["隱私","驗證"],"source_sections":["原文篇章標題"],"dialogue":[{{"role":"男","text":"..."}}]}}]}}。只包含本批新增投影片，不要重送原有投影片。
 
