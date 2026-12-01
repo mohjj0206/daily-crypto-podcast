@@ -25,6 +25,7 @@ import broll_engine
 import media_engine
 from scripts.editorial import sample_host_catchphrases
 from scripts.production import is_test_mode, youtube_upload_enabled
+from scripts.orchestrator import require_publish_ready
 from scripts.story_schema import (
     MAX_LINE_CHARS,
     MAX_LINES_PER_SLIDE,
@@ -1619,6 +1620,7 @@ def main():
         },
     )
     print(f"[Minimal Render QA] 影音檔完整性通過：{render_validation}")
+    require_publish_ready("production_qa_report.json", pipeline="story")
     print("[Minimal 4/4] 輸出 metadata...")
     write_metadata(story, main_result)
 
