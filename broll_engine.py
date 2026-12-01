@@ -385,7 +385,7 @@ def _pick_video_url(hit):
 def _query_pixabay(keyword, orientation):
     """Episode-scoped provider cache and cooldown prevent repeated identical network calls."""
     global _LAST_QUERY_ERROR, _LAST_QUERY_SOURCE
-    normalized_query = re.sub(r"\\s+", " ", str(keyword or "")).strip().lower()
+    normalized_query = re.sub(r"\s+", " ", str(keyword or "")).strip().lower()
     cache_key = (orientation, normalized_query)
     if cache_key in _episode_query_cache:
         _LAST_QUERY_ERROR = ""
