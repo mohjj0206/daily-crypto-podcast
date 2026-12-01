@@ -96,6 +96,7 @@ def clean_slide_text(text):
     cleaned = remove_publish_time(text)
     cleaned = _SLIDE_ARTIFACT_LINE.sub("", cleaned)
     cleaned = re.sub(r"(?im)^\s*\[/?SLIDE[_\s-]*\d+\]\s*", "", cleaned)
+    cleaned = re.sub(r"(?m)^\s*(?:\d{1,2}[.)、．]|[（(]\d{1,2}[）)])\s+", "", cleaned)
     return re.sub(r"\n{3,}", "\n\n", cleaned).strip()
 
 
