@@ -99,7 +99,7 @@ class MediaAssetLibraryTests(unittest.TestCase):
         image_path = self._video("bitcoin.jpg", b"image-bytes")
         media_asset_library.register_asset_file(
             image_path, media_type="image", provider="Pixabay",
-            source_id="pixabay-image:456", title="Bitcoin exchange office",
+            source_id="pixabay-image:photo:456", title="Bitcoin exchange office",
             search_query="bitcoin exchange", tags="bitcoin exchange office trading",
             orientation="horizontal", license_name="Pixabay Content License",
             license_url="https://pixabay.com/service/license/",
@@ -114,6 +114,29 @@ class MediaAssetLibraryTests(unittest.TestCase):
                 )
         self.assertIsNotNone(result)
         self.assertTrue(os.path.isfile(result))
+    def test_cached_vector_and_illustration_assets_are_never_reused(self):
+        for name, source_id in (
+            ("vector.png", "pixabay-image:vector:999"),
+            ("illustration.png", "pixabay-image:illustration:998"),
+        ):
+            path = self._video(name, b"image-bytes")
+            media_asset_library.register_asset_file(
+                path, media_type="image", provider="Pixabay",
+                source_id=source_id, title="Bitcoin exchange illustration",
+                search_query="bitcoin exchange", tags="bitcoin exchange",
+                orientation="horizontal", license_name="Pixabay Content License",
+                license_url="https://pixabay.com/service/license/",
+                license_status="commercial_allowed_with_restrictions",
+                attribution_required=False, auto_reuse=True,
+            )
+        with patch.dict(os.environ, {"PIXABAY_API_KEY": ""}):
+            with patch("media.broll_visual_relevance.score_image_relevance",
+                       return_value={"available": True, "accepted": True, "score": 0.99}):
+                result = media_asset_library.fetch_pixabay_image(
+                    "bitcoin exchange", orientation="horizontal"
+                )
+        self.assertIsNone(result)
+
     def test_pixabay_image_search_is_photo_only_even_when_legacy_types_are_requested(self):
         with patch.dict(os.environ, {"PIXABAY_API_KEY": "test-key"}):
             with patch("urllib.request.urlopen") as urlopen:
