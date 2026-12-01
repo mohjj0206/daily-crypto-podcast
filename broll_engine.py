@@ -247,7 +247,7 @@ def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL,
                    "-vf", video_filter, "-t", f"{duration:.3f}", "-r", "30",
                    "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", output]
         try:
-            subprocess.run(command, check=True, capture_output=True, timeout=max(45, min(180, duration * 1.5)))
+            subprocess.run(command, check=True, capture_output=True, timeout=max(30, min(90, duration * 0.75)))
         except Exception as error:
             print(f"[Pixabay Image] 動態圖片合成失敗：{type(error).__name__}")
             return None
@@ -1010,7 +1010,7 @@ def fetch_pixabay_broll_reel(
         # 完全沒有影片候選時，仍必須走圖片備援；不可因「沒有影片」直接跳過圖片。
         _episode_stats[orient]["requested"] += required
         image_reel = None
-        if target_duration <= 180.0:
+        if target_duration <= 180.0 and not broll_budget.exhausted("elapsed_seconds"):
             try:
                 image_reel = fetch_pixabay_image_reel(
                     queries, target_duration, orientation=orient, motion="slow_zoom_in",
@@ -1044,6 +1044,9 @@ def fetch_pixabay_broll_reel(
         segment_paths = []
         elapsed = 0.0
         for index, (source_path, hit, video_id, source_query, from_library, visual) in enumerate(selected):
+            if broll_budget.exhausted("elapsed_seconds"):
+                _audit_broll("render_stopped", reason="episode_time_budget_exhausted", budget=broll_budget.snapshot())
+                break
             remaining = target_duration - elapsed
             if remaining <= 0:
                 break
@@ -1067,7 +1070,7 @@ def fetch_pixabay_broll_reel(
                 "-crf", "27", "-pix_fmt", "yuv420p", segment_path,
             ]
             try:
-                subprocess.run(command, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=90)
+                subprocess.run(command, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=25)
             except (OSError, subprocess.SubprocessError):
                 continue
             if os.path.isfile(segment_path) and os.path.getsize(segment_path) > 0:
@@ -1134,7 +1137,7 @@ def fetch_pixabay_broll_reel(
                 ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_path,
                  "-c:v", "libx264", "-preset", "ultrafast", "-crf", "27",
                  "-pix_fmt", "yuv420p", concat_path],
-                check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=90,
+                check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45,
             )
         except (OSError, subprocess.SubprocessError) as error:
             _episode_stats[orient]["failed"] += required
@@ -1176,10 +1179,10 @@ def fetch_pixabay_broll_reel(
                         "-an", "-c:v", "libx264", "-preset", "ultrafast",
                         "-crf", "27", "-pix_fmt", "yuv420p", fallback_path,
                     ],
-                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45,
                 )
                 timeline_paths.append(fallback_path)
-            except (OSError, subprocess.CalledProcessError) as error:
+            except (OSError, subprocess.SubprocessError) as error:
                 _episode_stats[orient]["failed"] += required
                 print(f"[Pixabay B-Roll] 原生動態補尾失敗，整段退回原生動態背景：{error}")
                 return None
@@ -1192,9 +1195,9 @@ def fetch_pixabay_broll_reel(
                     ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_path,
                      "-c:v", "libx264", "-preset", "ultrafast", "-crf", "27",
                      "-pix_fmt", "yuv420p", reel_path],
-                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45,
                 )
-            except (OSError, subprocess.CalledProcessError) as error:
+            except (OSError, subprocess.SubprocessError) as error:
                 _episode_stats[orient]["failed"] += required
                 print(f"[Pixabay B-Roll] 影片／圖片／簡報串接失敗，退回原生動態背景：{error}")
                 return None
