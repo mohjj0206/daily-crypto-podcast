@@ -1535,7 +1535,7 @@ def render_short_story(story, main_result):
     write_broll_report(
         "story_short_broll_manifest.json",
         broll_engine,
-        "minimal_story_short",
+        "minimal_story",
         timeline=short_visual_timeline,
         extra={
             "output_path": "story_short.mp4",
