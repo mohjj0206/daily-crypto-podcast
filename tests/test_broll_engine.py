@@ -63,7 +63,7 @@ class BrollQueryFallbackTests(unittest.TestCase):
 
         def fake_query(query, orientation):
             calls.append(query)
-            if query == "bitcoin mining":
+            if query == "digital ledger":
                 return [{
                     "id": 987654,
                     "tags": "bitcoin mining rig",
@@ -102,7 +102,7 @@ class BrollQueryFallbackTests(unittest.TestCase):
 
             self.assertIsNotNone(result)
             self.assertTrue(os.path.isfile(result))
-            self.assertEqual(calls[:3], ["bitcoin blockchain", "digital ledger", "bitcoin mining"])
+            self.assertEqual(calls, ["bitcoin blockchain", "digital ledger"])
 
 
 class BrollDurationProbeTests(unittest.TestCase):
