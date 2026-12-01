@@ -1,0 +1,307 @@
+"""Cross-run production diagnostics and conservative self-learning recommendations.
+
+This module learns from QA evidence, not by rewriting production source code.
+It creates a standalone report and keeps a bounded, idempotent run history.
+"""
+import json
+import os
+from datetime import datetime, timezone
+
+
+SCHEMA_VERSION = 1
+MAX_HISTORY_RUNS = 100
+
+
+def _read_json(path):
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            value = json.load(handle)
+        return value if isinstance(value, dict) else {}
+    except (OSError, ValueError, TypeError):
+        return {}
+
+
+def _atomic_json(path, payload):
+    directory = os.path.dirname(os.path.abspath(path))
+    os.makedirs(directory, exist_ok=True)
+    temporary = path + ".tmp"
+    with open(temporary, "w", encoding="utf-8") as handle:
+        json.dump(payload, handle, ensure_ascii=False, indent=2)
+        handle.write("\n")
+    os.replace(temporary, path)
+
+
+def _finding(code, message, *, source, severity="warning", details=None):
+    return {
+        "code": str(code or "unspecified"),
+        "message": str(message or "需要檢查的製片品質項目"),
+        "source": str(source),
+        "severity": str(severity),
+        "details": details or {},
+    }
+
+
+def collect_findings(qa_report):
+    """Collect actionable evidence from the shared QA report without guessing."""
+    findings = []
+    seen = set()
+
+    def add(item):
+        key = (
+            item["code"],
+            item["source"],
+            str(item["details"].get("segment")),
+            str(item["details"].get("start_seconds")),
+            item["message"],
+        )
+        if key not in seen:
+            seen.add(key)
+            findings.append(item)
+
+    for warning in qa_report.get("warnings") or []:
+        if isinstance(warning, dict):
+            add(_finding(
+                warning.get("code"), warning.get("message"),
+                source="production_qa_report",
+                details={k: warning.get(k) for k in (
+                    "segment", "coverage_ratio", "start_seconds", "end_seconds",
+                    "visual_segment_ids", "subtitle_segment_ids"
+                ) if warning.get(k) is not None},
+            ))
+
+    integrity = qa_report.get("content_integrity") or {}
+    if integrity.get("status") == "warning":
+        add(_finding(
+            "slide_dialogue_coverage",
+            integrity.get("warning") or "逐字稿與投影片口播內容覆蓋率不足",
+            source="content_integrity",
+            details={
+                "coverage_ratio": integrity.get("slide_dialogue_coverage_ratio"),
+                "unassigned_spoken_chars": integrity.get("unassigned_spoken_chars"),
+            },
+        ))
+
+    for report_name, visual in (qa_report.get("visual_reports") or {}).items():
+        if not isinstance(visual, dict):
+            continue
+        alignment = visual.get("narration_visual_alignment") or {}
+        for warning in alignment.get("warnings") or []:
+            if isinstance(warning, dict):
+                add(_finding(
+                    warning.get("code"), warning.get("message"),
+                    source=report_name,
+                    details={k: warning.get(k) for k in (
+                        "segment", "coverage_ratio", "start_seconds", "end_seconds"
+                    ) if warning.get(k) is not None},
+                ))
+        timeline = visual.get("timeline_quality") or {}
+        for warning in timeline.get("warnings") or []:
+            if isinstance(warning, dict):
+                add(_finding(
+                    warning.get("code"), warning.get("message"),
+                    source=report_name,
+                    details={k: warning.get(k) for k in (
+                        "segment", "seconds", "threshold_seconds"
+                    ) if warning.get(k) is not None},
+                ))
+        subtitle = visual.get("subtitle_timeline_summary") or {}
+        for warning in subtitle.get("warnings") or []:
+            if isinstance(warning, dict):
+                add(_finding(
+                    warning.get("code"), warning.get("message"),
+                    source=report_name + ":subtitles",
+                    details={k: warning.get(k) for k in (
+                        "segment", "seconds", "coverage_ratio"
+                    ) if warning.get(k) is not None},
+                ))
+
+    for output_name, output in (qa_report.get("outputs") or {}).items():
+        if not isinstance(output, dict):
+            continue
+        frame_qa = output.get("rendered_visual_qa") or {}
+        for warning in frame_qa.get("warnings") or []:
+            if isinstance(warning, dict):
+                add(_finding(
+                    warning.get("code") or "rendered_frame_warning",
+                    warning.get("message") or "成片影格檢查發現異常",
+                    source=output_name + ":rendered_visual_qa",
+                    details={k: warning.get(k) for k in (
+                        "timestamp_seconds", "start_seconds", "end_seconds",
+                        "sample_index", "seconds"
+                    ) if warning.get(k) is not None},
+                ))
+
+        scene_qa = output.get("rendered_scene_relevance_qa") or {}
+        for scene in scene_qa.get("scenes") or []:
+            if not isinstance(scene, dict) or scene.get("status") != "rejected":
+                continue
+            add(_finding(
+                "scene_relevance_rejected",
+                scene.get("reason") or "抽樣畫面與場景主題相似度未達門檻",
+                source=output_name + ":rendered_scene_relevance_qa",
+                details={k: scene.get(k) for k in (
+                    "scene", "segment", "start_seconds", "end_seconds",
+                    "score", "threshold", "visual_query", "asset_id"
+                ) if scene.get(k) is not None},
+            ))
+
+    if qa_report.get("technical_status") == "incomplete":
+        main = (qa_report.get("outputs") or {}).get("main") or {}
+        if main.get("status") != "passed":
+            add(_finding(
+                "main_output_not_passed",
+                "主影片未通過媒體輸出驗證；不可發布",
+                source="output_validation",
+                severity="critical",
+                details={"main_status": main.get("status", "missing")},
+            ))
+
+    return findings
+
+
+_RECOMMENDATIONS = {
+    "narration_without_visual_coverage": (
+        "檢查該口播區間的場景切換與視覺時間軸；必要時補足對應畫面，勿只延長上一張靜態圖。"
+    ),
+    "narration_without_subtitle_coverage": (
+        "檢查該段 TTS 與字幕事件是否使用同一 NarrationTimeline 時間基準。"
+    ),
+    "scene_relevance_rejected": (
+        "檢查 storyboard 的 visual_query、素材搜尋詞與實際素材；先改善查詢與素材選擇，不要直接降低相似度門檻。"
+    ),
+    "black_frame": "檢查對應時間的 FFmpeg 合成、轉場輸入與素材解碼。",
+    "frozen_frame": "檢查素材是否為靜態影格、重複影格或動畫濾鏡未生效。",
+    "long_visual_segment": "檢查場景節奏，評估拆分場景、加入動態素材或更換視覺焦點。",
+    "slide_dialogue_coverage": "回查逐字稿分配流程，找出未進入投影片的口播內容，避免摘要過度濃縮。",
+    "main_output_not_passed": "先修復主 MP4 的編碼、音訊或時長驗證；在通過前保持禁止發布。",
+}
+
+
+def _recommendations(findings, recurring):
+    recommendations = []
+    seen = set()
+    for finding in findings:
+        code = finding.get("code")
+        text = _RECOMMENDATIONS.get(
+            code, "依報告中的來源檔、時間位置與證據檢查對應製片階段。"
+        )
+        if text not in seen:
+            seen.add(text)
+            recommendations.append({
+                "issue_code": code,
+                "action": text,
+                "priority": "high" if finding.get("severity") == "critical" else "normal",
+            })
+    for item in recurring:
+        if item.get("run_count", 0) >= 3:
+            text = "此問題已跨多次製片重複發生，應列入共用核心修正，而非只對單一節目加例外處理。"
+            if text not in seen:
+                seen.add(text)
+                recommendations.append({
+                    "issue_code": item["code"],
+                    "action": text,
+                    "priority": "high",
+                })
+    return recommendations
+
+
+def generate_learning_report(
+    qa_report_path="production_qa_report.json",
+    *,
+    history_path=None,
+    report_path=None,
+):
+    """Generate one run report and update a bounded, idempotent cross-run history."""
+    qa = _read_json(qa_report_path)
+    if not qa:
+        raise FileNotFoundError("Production QA report is missing or invalid: " + str(qa_report_path))
+
+    history_path = history_path or os.environ.get(
+        "PRODUCTION_LEARNING_HISTORY", "assets/production_learning_history.json"
+    )
+    report_path = report_path or os.environ.get(
+        "PRODUCTION_LEARNING_REPORT", "production_learning_report.json"
+    )
+    run_id = str(qa.get("run_id") or os.environ.get("GITHUB_RUN_ID") or ("local-" + str(os.getpid())))
+    pipeline = str(qa.get("pipeline") or "unknown")
+    findings = collect_findings(qa)
+
+    history = _read_json(history_path)
+    runs = [row for row in (history.get("runs") or []) if isinstance(row, dict)]
+    current = {
+        "run_id": run_id,
+        "pipeline": pipeline,
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "finding_codes": sorted({item["code"] for item in findings}),
+        "finding_count": len(findings),
+        "technical_status": qa.get("technical_status", "unknown"),
+        "test_mode": str(os.environ.get("TEST_MODE", "false")).lower() == "true",
+    }
+    # A manifest may be ingested more than once in one workflow. Replace its row.
+    runs = [
+        row for row in runs
+        if not (str(row.get("run_id")) == run_id and row.get("pipeline") == pipeline)
+    ]
+    runs.append(current)
+    runs = runs[-MAX_HISTORY_RUNS:]
+
+    recent = runs[-30:]
+    counts = {}
+    for row in recent:
+        for code in set(row.get("finding_codes") or []):
+            counts[code] = counts.get(code, 0) + 1
+    recurring = [
+        {"code": code, "run_count": count, "window_runs": len(recent)}
+        for code, count in sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))
+        if count >= 2
+    ]
+
+    report = {
+        "schema_version": SCHEMA_VERSION,
+        "pipeline": pipeline,
+        "run_id": run_id,
+        "generated_at_utc": current["generated_at_utc"],
+        "technical_status": qa.get("technical_status", "unknown"),
+        "publish_ready": bool(qa.get("publish_ready")),
+        "finding_count": len(findings),
+        "findings": findings,
+        "history": {
+            "stored_run_count": len(runs),
+            "analysis_window_runs": len(recent),
+            "recurring_issues": recurring,
+            "history_path": history_path,
+        },
+        "recommended_actions": _recommendations(findings, recurring),
+        "automatic_source_changes": False,
+        "safety_policy": (
+            "本報告只歸納診斷與提出建議，不自動修改正式程式、腳本、發布設定或 API/Secrets。"
+        ),
+    }
+
+    _atomic_json(history_path, {"schema_version": SCHEMA_VERSION, "runs": runs})
+    _atomic_json(report_path, report)
+
+    # Also embed the report in the existing QA artifact, which is already uploaded
+    # by all programme workflows and attached to preview Releases.
+    qa["learning_report"] = report
+    qa["learning_report_path"] = report_path
+    _atomic_json(qa_report_path, qa)
+    return report
+
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description="Generate a production self-learning report.")
+    parser.add_argument("--qa-report", default="production_qa_report.json")
+    parser.add_argument("--history", default=None)
+    parser.add_argument("--output", default=None)
+    args = parser.parse_args()
+    result = generate_learning_report(
+        args.qa_report, history_path=args.history, report_path=args.output
+    )
+    print(
+        "[Production Learning] pipeline=" + result["pipeline"]
+        + "｜findings=" + str(result["finding_count"])
+        + "｜recurring=" + str(len(result["history"]["recurring_issues"]))
+        + "｜report=" + (args.output or os.environ.get("PRODUCTION_LEARNING_REPORT", "production_learning_report.json"))
+    )
