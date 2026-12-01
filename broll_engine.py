@@ -1007,28 +1007,74 @@ def fetch_pixabay_broll_reel(
         selected.append((source_path, hit, str(video_id), source_query, False, visual))
 
     if not selected:
-        # 完全沒有影片候選時，仍必須走圖片備援；不可因「沒有影片」直接跳過圖片。
+        # 完全沒有影片候選時，仍必須先嘗試圖片；超過 180 秒的長段以原生動態底片補尾。
         _episode_stats[orient]["requested"] += required
         image_reel = None
-        if target_duration <= 180.0 and not broll_budget.exhausted("elapsed_seconds"):
+        image_target_duration = min(target_duration, 180.0)
+        if not broll_budget.exhausted("elapsed_seconds"):
             try:
                 image_reel = fetch_pixabay_image_reel(
-                    queries, target_duration, orientation=orient, motion="slow_zoom_in",
+                    queries, image_target_duration, orientation=orient, motion="slow_zoom_in",
                 )
             except Exception as error:
                 _audit_broll("image_fallback_error", error=type(error).__name__)
         if image_reel and os.path.isfile(image_reel) and os.path.getsize(image_reel) > 0:
             image_duration = _probe_media_duration(image_reel)
-            if image_duration is not None and image_duration + 0.15 >= target_duration:
-                _episode_stats[orient]["success"] += 1
-                _audit_broll(
-                    "image_only_fallback_selected",
-                    duration_seconds=round(image_duration, 3),
-                    query_count=len(queries),
-                    path=os.path.basename(image_reel),
+            if image_duration is not None and image_duration + 0.15 >= image_target_duration:
+                if image_duration + 0.15 >= target_duration:
+                    _episode_stats[orient]["success"] += 1
+                    _audit_broll(
+                        "image_only_fallback_selected",
+                        duration_seconds=round(image_duration, 3),
+                        query_count=len(queries),
+                        path=os.path.basename(image_reel),
+                    )
+                    print("[Pixabay B-Roll] 沒有合格影片，已改用通過 OpenCLIP 驗證的動態照片。")
+                    return image_reel
+
+                # 照片先補足最多 180 秒；長段剩餘部分以原生動態簡報背景補齊，避免提前黑屏。
+                remainder = max(0.0, target_duration - image_duration)
+                width, height = _ORIENTATION_WH[orient]
+                reel_path = os.path.join(
+                    cache_path, f"reel_{orient}_image_fallback_{int(time.time() * 1000)}.mp4"
                 )
-                print("[Pixabay B-Roll] 沒有合格影片，已改用通過 OpenCLIP 驗證的動態照片。")
-                return image_reel
+                try:
+                    with tempfile.TemporaryDirectory(prefix="broll_image_fallback_") as work:
+                        fallback_path = os.path.join(work, "native_motion.mp4")
+                        concat_path = os.path.join(work, "concat.txt")
+                        subprocess.run(
+                            [
+                                "ffmpeg", "-y", "-f", "lavfi", "-i",
+                                f"color=c=#07101f:s={width}x{height}:r=24:d={remainder:.3f}",
+                                "-vf",
+                                "drawgrid=width=72:height=72:thickness=1:color=0x355070@0.42,"
+                                "zoompan=z='min(zoom+0.00035,1.04)':d=1:"
+                                f"s={width}x{height}:fps=24,format=yuv420p",
+                                "-an", "-c:v", "libx264", "-preset", "ultrafast",
+                                "-crf", "27", "-pix_fmt", "yuv420p", fallback_path,
+                            ],
+                            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45,
+                        )
+                        _write_concat_list(concat_path, [image_reel, fallback_path])
+                        subprocess.run(
+                            ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", concat_path,
+                             "-c:v", "libx264", "-preset", "ultrafast", "-crf", "27",
+                             "-pix_fmt", "yuv420p", reel_path],
+                            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45,
+                        )
+                    final_duration = _probe_media_duration(reel_path)
+                    if final_duration is not None and final_duration + 0.15 >= target_duration:
+                        _episode_stats[orient]["success"] += 1
+                        _audit_broll(
+                            "image_only_fallback_selected",
+                            duration_seconds=round(image_duration, 3),
+                            native_fallback_seconds=round(remainder, 3),
+                            query_count=len(queries),
+                            path=os.path.basename(reel_path),
+                        )
+                        return reel_path
+                except (OSError, subprocess.SubprocessError) as error:
+                    _audit_broll("image_fallback_concat_error", error=type(error).__name__)
         _episode_stats[orient]["failed"] += required
         print("[Pixabay B-Roll] 本地影片、線上影片與圖片都沒有找到合適素材，改用原生動態簡報。")
         return None
