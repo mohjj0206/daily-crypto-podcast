@@ -49,7 +49,7 @@ def collect_findings(qa_report):
     def add(item):
         key = (
             item["code"],
-            item["source"],
+            str(item["details"].get("output") or ""),
             str(item["details"].get("segment")),
             str(item["details"].get("start_seconds")),
             item["message"],
@@ -64,7 +64,7 @@ def collect_findings(qa_report):
                 warning.get("code"), warning.get("message"),
                 source="production_qa_report",
                 details={k: warning.get(k) for k in (
-                    "segment", "coverage_ratio", "start_seconds", "end_seconds",
+                    "output", "segment", "coverage_ratio", "start_seconds", "end_seconds",
                     "visual_segment_ids", "subtitle_segment_ids"
                 ) if warning.get(k) is not None},
             ))
