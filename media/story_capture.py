@@ -80,16 +80,49 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                   });
               };
               const minSize = el => el.matches(".big") ? 28 : el.matches(".metric-value") ? 26 : 18;
+              const shrinkByRatio = (el, ratio) => {
+                const size = parseFloat(getComputedStyle(el).fontSize);
+                const floor = minSize(el);
+                if (!Number.isFinite(size) || size <= floor + 0.1) return false;
+                // Scale proportionally to the measured overflow, with a small safety margin.
+                // Keep each reduction bounded so a single bad measurement cannot make text tiny.
+                const factor = Math.max(0.70, Math.min(0.98, ratio * 0.97));
+                const nextSize = Math.max(floor, size * factor);
+                if (nextSize >= size - 0.1) return false;
+                el.style.setProperty("font-size", `${nextSize.toFixed(1)}px`, "important");
+                return true;
+              };
               let fitAttempts = 0;
-              for (let attempt = 0; attempt < 40 && overflows(); attempt++) {
+              for (let attempt = 0; attempt < 16 && overflows(); attempt++) {
                 fitAttempts = attempt + 1;
                 if (attempt === 0) stage.classList.add("fit-compact");
-                if (attempt === 5) stage.classList.add("fit-dense");
-                for (const el of visibleTargets()) {
-                  const size = parseFloat(getComputedStyle(el).fontSize);
-                  const floor = minSize(el);
-                  if (size > floor) el.style.setProperty("font-size", `${Math.max(floor, size - 2)}px`, "important");
+                if (attempt === 4) stage.classList.add("fit-dense");
+                let changed = false;
+                const targetsNow = visibleTargets();
+                // If a text box itself clips glyphs/lines, shrink that exact paragraph/title.
+                for (const el of targetsNow) {
+                  if (hasClippedScrollContent(el)) {
+                    const ratio = Math.max(0.70, (el.clientHeight - 1) / Math.max(el.scrollHeight + 1, 1));
+                    changed = shrinkByRatio(el, ratio) || changed;
+                  }
                 }
+                // If the page content reaches the reserved bottom area, proportionally
+                // scale the visible text blocks together to preserve their hierarchy.
+                const contentRect = content.getBoundingClientRect();
+                const safeEdge = safeBottom();
+                if (contentRect.bottom > safeEdge + geometryTolerance) {
+                  const ratio = Math.max(0.70, (safeEdge - contentRect.top) / Math.max(contentRect.bottom - contentRect.top, 1));
+                  for (const el of targetsNow) changed = shrinkByRatio(el, ratio) || changed;
+                } else {
+                  for (const el of targetsNow) {
+                    const rect = el.getBoundingClientRect();
+                    if (rect.bottom > safeEdge + geometryTolerance) {
+                      const ratio = Math.max(0.70, (safeEdge - rect.top) / Math.max(rect.height, 1));
+                      changed = shrinkByRatio(el, ratio) || changed;
+                    }
+                  }
+                }
+                if (!changed) break;
               }
               const safeEdge = safeBottom();
               const overflowDetails = visibleTargets().map(el => {
