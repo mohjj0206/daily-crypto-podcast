@@ -14,7 +14,7 @@ MOTION_CSS = """
 /* Process layouts retain completed steps while the narration advances. */
 .stage.layout-process .lower { display:block !important; }
 .stage.layout-process .insights {
-  display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  display:grid !important; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)) !important;
   align-items:stretch !important; gap:22px !important; counter-reset:process-step;
 }
 .stage.layout-process .insight {
@@ -36,8 +36,9 @@ MOTION_CSS = """
 }
 .stage.layout-process .insight:not(:last-child)::after {
   content:"→"; position:absolute; right:-24px; top:50%; transform:translateY(-50%);
-  color:#fbbf24; font-size:30px; font-weight:900; z-index:4;
+  color:#fbbf24; font-size:30px; font-weight:900; z-index:4; opacity:0;
 }
+.stage.layout-process .insight.done::after { opacity:1; }
 .slide-stage .timeline-steps-layout .timeline-arrow {
   display:flex !important; align-items:center; justify-content:center;
   flex:0 0 42px !important; font-size:38px !important; opacity:.95 !important;
