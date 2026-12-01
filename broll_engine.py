@@ -262,6 +262,7 @@ def get_episode_audit_summary():
         "min_visual_similarity": min(scores) if scores else None,
         "max_visual_similarity": max(scores) if scores else None,
         "rejection_reasons": reasons,
+        "budget": broll_budget.snapshot(),
         "pipeline_stages": {
             "planned_queries": sum(int(item.get("query_count") or 0) for item in _episode_audit if item.get("event") == "search_plan"),
             "search_requests": sum(1 for item in _episode_audit if item.get("event") == "search"),
@@ -753,7 +754,7 @@ def fetch_pixabay_broll_reel(
     # CLIP 會淘汰只符合 metadata、但實際畫面不相關的候選。
     # 因此收集至少 36、最多 48 個候選（約 2–3 倍），讓視覺淘汰後仍有補位機會。
     remaining_needed = max(0, required - len(selected))
-    candidate_target = min(48, max(36, remaining_needed * 2))
+    candidate_target = min(_MAX_CANDIDATES_PER_REEL, max(4, remaining_needed * 2))
     _audit_broll(
         "candidate_pool_plan",
         orientation=orient,
@@ -766,7 +767,10 @@ def fetch_pixabay_broll_reel(
         for query in queries:
             _audit_broll("search_skipped", provider="Pixabay", query=query, orientation=orient, reason="missing_api_key")
     if len(selected) < required and _api_key():
-        for query in queries:
+        for query in queries[:_MAX_QUERIES_PER_REEL]:
+            if broll_budget.exhausted("api_requests") or broll_budget.exhausted("video_scores"):
+                _audit_broll("search_stopped", reason="episode_budget_exhausted", budget=broll_budget.snapshot())
+                break
             hits = _query_pixabay(query, orient)
             _audit_broll("search", provider="Pixabay", query=query, orientation=orient, candidate_count=len(hits), error=_LAST_QUERY_ERROR or None)
             random.shuffle(hits)
@@ -793,6 +797,9 @@ def fetch_pixabay_broll_reel(
     _episode_stats[orient]["requested"] += required
     for hit in candidate_hits:
         if len(selected) >= required:
+            break
+        if broll_budget.exhausted("video_scores") or broll_budget.exhausted("downloads"):
+            _audit_broll("candidate_processing_stopped", reason="episode_budget_exhausted", budget=broll_budget.snapshot())
             break
         video_id = hit.get("id")
         if video_id is None or video_id in _episode_used_ids:
