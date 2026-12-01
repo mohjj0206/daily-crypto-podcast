@@ -71,6 +71,7 @@ class ProductionQualityAuditTests(unittest.TestCase):
     def test_slide_text_with_no_relation_to_speech_is_flagged(self):
         manifest = self._manifest()
         manifest["visual_timeline"][0]["slide_text"] = "日本料理 烹飪 食譜"
+        manifest["visual_timeline"][0]["title"] = "日本料理"
         result = audit_production_quality(manifest, self._output())
         self.assertIn("slide_content_low_overlap", {item["code"] for item in result["findings"]})
 
