@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: youtube-analytics-\${{ github.ref }}
+  group: youtube-analytics-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -30,9 +30,9 @@ jobs:
           path: |
             assets/youtube_analytics_report.json
             assets/youtube_analytics_history.json
-          key: youtube-analytics-v1-\${{ runner.os }}-\${{ github.run_id }}-\${{ github.run_attempt }}
+          key: youtube-analytics-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            youtube-analytics-v1-\${{ runner.os }}-
+            youtube-analytics-v1-${{ runner.os }}-
 
       - name: Install API client dependencies
         run: pip install -r requirements.txt
@@ -40,9 +40,9 @@ jobs:
       - name: Collect read-only YouTube Analytics
         id: collect_analytics
         env:
-          YT_ANALYTICS_REFRESH_TOKEN: \${{ secrets.YT_ANALYTICS_REFRESH_TOKEN }}
-          YT_CLIENT_ID: \${{ secrets.YT_CLIENT_ID }}
-          YT_CLIENT_SECRET: \${{ secrets.YT_CLIENT_SECRET }}
+          YT_ANALYTICS_REFRESH_TOKEN: ${{ secrets.YT_ANALYTICS_REFRESH_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YOUTUBE_ANALYTICS_REPORT: assets/youtube_analytics_report.json
           YOUTUBE_ANALYTICS_HISTORY: assets/youtube_analytics_history.json
         run: |
@@ -50,10 +50,10 @@ jobs:
           python -c "import json; d=json.load(open('assets/youtube_analytics_report.json', encoding='utf-8')); print('status='+d.get('status','unknown'))" >> "$GITHUB_OUTPUT"
 
       - name: Upload analytics report
-        if: \${{ always() && hashFiles('assets/youtube_analytics_report.json') != '' }}
+        if: ${{ always() && hashFiles('assets/youtube_analytics_report.json') != '' }}
         uses: actions/upload-artifact@v4
         with:
-          name: youtube-audience-analytics-\${{ github.run_number }}
+          name: youtube-audience-analytics-${{ github.run_number }}
           path: |
             assets/youtube_analytics_report.json
             assets/youtube_analytics_history.json
@@ -61,10 +61,10 @@ jobs:
           retention-days: 30
 
       - name: Save successful analytics history
-        if: \${{ steps.collect_analytics.outputs.status == 'ok' }}
+        if: ${{ steps.collect_analytics.outputs.status == 'ok' }}
         uses: actions/cache/save@v4
         with:
           path: |
             assets/youtube_analytics_report.json
             assets/youtube_analytics_history.json
-          key: youtube-analytics-v1-\${{ runner.os }}-\${{ github.run_id }}-\${{ github.run_attempt }}
+          key: youtube-analytics-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
