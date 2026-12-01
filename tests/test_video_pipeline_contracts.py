@@ -144,6 +144,22 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             for token in expected:
                 self.assertIn(token, source, path)
 
+    def test_all_programme_tts_workers_use_the_shared_batch_service(self):
+        contracts = {
+            "media/main_renderer.py": "Daily Main",
+            "media/short_renderer.py": "Daily Shorts",
+            "media/tutorial_episode.py": "Tutorial Main",
+            "media/tutorial_short.py": "Tutorial Shorts",
+            "build_minimal_story.py": "Mini Story",
+            "build_special_topic.py": "Coin Special",
+        }
+        for path, context in contracts.items():
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn("synthesize_segments(", source, path)
+            self.assertIn(context, source, path)
+        tts = Path("media/tts.py").read_text(encoding="utf-8")
+        self.assertIn("def synthesize_segments(", tts)
+        self.assertIn("TTS segment count mismatch", tts)
     def test_final_validation_is_shared_across_publishable_outputs(self):
         for path in (
             "build_and_upload.py",
