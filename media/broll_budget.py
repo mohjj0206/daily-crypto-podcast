@@ -32,6 +32,7 @@ _lock = threading.RLock()
 _elapsed_seconds = 0.0
 _active_started_at = None
 _operation_depth = 0
+_active_operation_name = "broll_operation"
 _used = {key: 0 for key in _DEFAULT_LIMITS}
 
 
@@ -52,12 +53,13 @@ def _elapsed_locked(now=None):
 
 
 @contextmanager
-def operation():
+def operation(name="broll_operation"):
     """Accumulate elapsed time only while one or more B-roll operations are active."""
-    global _active_started_at, _operation_depth, _elapsed_seconds
+    global _active_started_at, _operation_depth, _elapsed_seconds, _active_operation_name
     with _lock:
         if _operation_depth == 0:
             _active_started_at = time.monotonic()
+            _active_operation_name = str(name or "broll_operation")
         _operation_depth += 1
     try:
         yield
@@ -65,15 +67,22 @@ def operation():
         with _lock:
             _operation_depth = max(0, _operation_depth - 1)
             if _operation_depth == 0 and _active_started_at is not None:
-                _elapsed_seconds += max(0.0, time.monotonic() - _active_started_at)
+                duration = max(0.0, time.monotonic() - _active_started_at)
+                _elapsed_seconds += duration
+                operation_name = _active_operation_name
                 _active_started_at = None
+                try:
+                    from media.production_telemetry import record_stage
+                    record_stage("broll_engine_operation", duration, operation=operation_name)
+                except Exception:
+                    pass
 
 
 def track_operation(function):
     """Decorator for public B-roll entry points; nested calls count once."""
     @functools.wraps(function)
     def wrapped(*args, **kwargs):
-        with operation():
+        with operation(function.__name__):
             return function(*args, **kwargs)
     return wrapped
 
@@ -85,6 +94,7 @@ def reset_episode_budget():
         _elapsed_seconds = 0.0
         _active_started_at = None
         _operation_depth = 0
+        _active_operation_name = "broll_operation"
         _used = {key: 0 for key in _DEFAULT_LIMITS}
 
 
