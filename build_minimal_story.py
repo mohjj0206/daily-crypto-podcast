@@ -53,6 +53,7 @@ from scripts.story_research import (
     _section_coverage_keywords,
     _section_covered_by_content,
     _section_covered_by_tagged_slides,
+    build_transcript_story_data,
 )
 
 from media.timeline import (NarrationTimeline, rebase_speaker_intervals, distribute_reveal_timestamps as _distribute_reveal_impl)
@@ -443,6 +444,55 @@ def _build_custom_prompt(material, prices, target_min_chars=None, target_max_cha
 
 
 def build_custom_story(material, prices):
+    """優先辨識已完成的主持人逐字稿，直接分鏡保留；一般研究筆記才交由 AI 編劇。"""
+    transcript_markers = len(re.findall(r"^主持人\\s*[AB]\\s*[：:]", material or "", re.MULTILINE))
+    act_markers = len(re.findall(
+        r"^第[一二三四五六七八九十百零〇\\d]+幕[：:].+$",
+        material or "", re.MULTILINE
+    ))
+    if act_markers >= 2 and transcript_markers >= 4:
+        data = build_transcript_story_data(material)
+        target_min_chars, target_max_chars = _custom_target_range(material)
+        story = _normalize_story(
+            json.dumps(data, ensure_ascii=False), [], prices, require_source=True
+        )
+        required_sections = _extract_source_sections(material)
+        spoken_chars = (
+            sum(len(text) for _, text in story["opening"])
+            + sum(len(text) for slide in story["slides"] for _, text in slide["dialogue"])
+            + sum(len(text) for _, text in story.get("closing") or [])
+        )
+        missing = [
+            section for section in required_sections
+            if not _section_covered_by_tagged_slides(
+                section, story["slides"], required_sections
+            )[0]
+        ]
+        print(
+            "[Minimal] 已辨識為完整主持人逐字稿，略過生成式 AI 改寫；"
+            f"保留 {data['_transcript_act_count']} 幕、"
+            f"{len(story['slides'])} 個分鏡、"
+            f"{data['_transcript_spoken_chars']:,} 字原始口播。"
+        )
+        if data["_transcript_spoken_chars"] < target_min_chars:
+            raise ValueError(
+                f"原稿實際口播 {data['_transcript_spoken_chars']:,} 字，"
+                f"低於最低要求 {target_min_chars:,} 字。"
+            )
+        if missing:
+            raise ValueError(
+                "逐字稿分鏡章節覆蓋不完整，拒絕製片："
+                + "；".join(missing[:8])
+            )
+        print(
+            f"[Minimal] 逐字稿完整性通過：原始口播 "
+            f"{data['_transcript_spoken_chars']:,} 字；"
+            f"標準化後口播 {spoken_chars:,} 字；章節 {len(required_sections)}/{len(required_sections)}。"
+        )
+        return story
+
+    """把 CHATGPT.txt 自訂深度素材改寫為頁數彈性的深度分析長談。"""
+
     """把 CHATGPT.txt 自訂深度素材改寫為頁數彈性的深度分析長談。
 
     模型呼叫、JSON 解析或內容品質檢查失敗時直接中止，
