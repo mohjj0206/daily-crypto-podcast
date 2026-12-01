@@ -317,7 +317,7 @@ def _event_quality(item):
     return min(body_chars, 5000) + min(summary_chars, 800) * 2 + title_terms * 8
 
 
-def cluster_news_events(entries, similarity_threshold=0.72):
+def cluster_news_events(entries, similarity_threshold=0.48):
     """Collapse syndicated headlines into events while retaining corroborating sources."""
     clusters = []
     for published_at, entry in sorted(entries or [], key=lambda item: item[0], reverse=True):
