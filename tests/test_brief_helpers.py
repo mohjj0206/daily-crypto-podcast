@@ -9,6 +9,7 @@ from scripts.brief import (
     _pad_slide_week,
     _parse_editorial_brief,
     _spoken_chars,
+    _slide_narration_metrics,
 )
 
 
@@ -21,11 +22,23 @@ class EditorialBriefTests(unittest.TestCase):
 
     def test_news_cards_are_not_fabricated_to_fill_slots(self):
         cards = _pad_slide_news(
-            [{"slide_title": "BTC ETF", "positive": "資金流入"}],
+            [{"source_news_number": 1, "slide_title": "BTC ETF", "positive": "資金流入"}],
             {"entries": [{"title": "其他新聞", "summary": "摘要"}]},
         )
         self.assertEqual(len(cards), 1)
         self.assertEqual(cards[0]["slide_title"], "BTC ETF")
+
+    def test_news_cards_without_a_valid_source_are_rejected(self):
+        cards = _pad_slide_news(
+            [
+                {"source_news_number": 99, "slide_title": "虛構新聞", "positive": "沒有來源"},
+                {"source_news_number": 1, "slide_title": "BTC ETF", "positive": "資金流入"},
+            ],
+            {"entries": [{"title": "Bitcoin ETF 資金流入", "summary": "有來源的新聞摘要"}]},
+        )
+        self.assertEqual(len(cards), 1)
+        self.assertEqual(cards[0]["source_news_number"], 1)
+        self.assertEqual(cards[0]["source_title"], "Bitcoin ETF 資金流入")
 
     def test_week_conditions_are_filtered_and_limited(self):
         self.assertEqual(
@@ -37,12 +50,15 @@ class EditorialBriefTests(unittest.TestCase):
         payload = {
             "title": "BTC ETF 資金變化",
             "editorial_lead": "BTC ETF 資金變化值得追蹤",
-            "slide_news": [{"slide_title": "ETF", "positive": "資金流入"}],
+            "slide_news": [{"source_news_number": 1, "slide_title": "ETF", "positive": "資金流入"}],
             "slide_week": ["價格站回均線"],
             "slide_titles": ["市場焦點"],
             "slide_plan": [{"title": "市場焦點"}],
         }
-        brief = _parse_editorial_brief(json.dumps(payload), mdata={})
+        brief = _parse_editorial_brief(
+            json.dumps(payload),
+            mdata={"entries": [{"title": "Bitcoin ETF 資金流入", "summary": "資金流入摘要"}]},
+        )
         self.assertEqual(brief["title"], payload["title"])
         self.assertEqual(len(brief["slide_news"]), 1)
         self.assertEqual(brief["slide_week"], ["價格站回均線"])
@@ -62,6 +78,16 @@ class EditorialBriefTests(unittest.TestCase):
         self.assertIn("恐慌指數", brief["editorial_lead"])
         self.assertNotIn("多空博弈白熱化", brief["editorial_lead"])
         self.assertEqual(brief["title"], brief["editorial_lead"][:32])
+
+    def test_slide_narration_metrics_detects_thin_and_missing_slides(self):
+        metrics = _slide_narration_metrics(
+            "[SLIDE_1]男：這一頁有足夠的完整口播內容。"
+            "[SLIDE_2]女：短。",
+            3,
+        )
+        self.assertEqual([item["slide_number"] for item in metrics], [1, 2, 3])
+        self.assertGreater(metrics[0]["spoken_chars"], metrics[1]["spoken_chars"])
+        self.assertEqual(metrics[2]["spoken_chars"], 0)
 
     def test_spoken_character_count_ignores_whitespace(self):
         self.assertEqual(_spoken_chars("男：BTC 上漲\n女：風險仍在"), len("男：BTC上漲女：風險仍在"))

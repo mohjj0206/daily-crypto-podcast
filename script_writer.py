@@ -93,6 +93,7 @@ from scripts.brief import (
     _parse_editorial_brief,
     _reference_news,
     _spoken_chars,
+    _slide_narration_metrics,
 )
 
 from scripts.youtube_metadata import (
@@ -146,9 +147,14 @@ def generate_script(mdata, dca_data, config):
             if isinstance(entry, dict):
                 summary = clean_txt(entry.get("summary") or "")
                 body = clean_txt(entry.get("full_text") or "")
-                news_rows.append({"index": index, "title": clean_txt(entry.get("title") or ""),
-                                  "summary_chars": len(summary), "full_text_chars": len(body),
-                                  "prompt_chars": len(body or summary[:300]), "has_full_text": bool(body)})
+                news_rows.append({
+                    "index": index, "title": clean_txt(entry.get("title") or ""),
+                    "summary_chars": len(summary), "full_text_chars": len(body),
+                    "prompt_chars": len(body or summary[:300]), "has_full_text": bool(body),
+                    "event_source_count": int(entry.get("event_source_count") or 1),
+                    "event_cluster_size": int(entry.get("event_cluster_size") or 1),
+                    "event_sources": list(entry.get("event_sources") or [entry.get("source_name") or ""]),
+                })
         cached_matches = list(re.finditer(r"\\[SLIDE_(\\d+)\\]", cached_script))
         cached_slide_rows = []
         for anchor_index, match in enumerate(cached_matches):
@@ -161,7 +167,10 @@ def generate_script(mdata, dca_data, config):
                 })
         cached_report = build_integrity_report(
             "daily_main",
-            {"news_count": len(news_rows), "news": news_rows},
+            {"news_count": len(news_rows), "news": news_rows,
+             "distinct_event_count": len(news_rows),
+             "corroborated_event_count": sum(1 for row in news_rows if row["event_source_count"] > 1),
+             "syndicated_articles_merged": sum(max(0, row["event_cluster_size"] - 1) for row in news_rows)},
             {"cache_hit": True, "spoken_chars": spoken_char_count(cached_script),
              "selected_slide_count": len(cached_slides), "slide_anchor_count": len(cached_matches),
              "tts_chars_pending": True, "tts_duration_pending": True},
@@ -206,7 +215,16 @@ def generate_script(mdata, dca_data, config):
         else:
             summary = clean_txt(entry.get("summary", "")).replace(chr(10), " ")[:300]
             content_desc = f"【新聞摘要】：\n{summary}"
-        news_items.append(f"{index + 1}. 【{title}】\n發布時間：{pub_time} CST\n{content_desc}")
+        event_sources = entry.get("event_sources") or [entry.get("source_name") or "未標示來源"]
+        corroboration = (
+            f"\n交叉來源：{ '、'.join(str(name) for name in event_sources) }"
+            f"（{int(entry.get('event_source_count') or len(event_sources))} 個來源；"
+            f"同事件合併 {int(entry.get('event_cluster_size') or 1)} 則報導）"
+        )
+        news_items.append(
+            f"{index + 1}. 【{title}】\n發布時間：{pub_time} CST"
+            f"{corroboration}\n{content_desc}"
+        )
     news_list = "\n\n".join(news_items)
 
     dca_report = dca_data.get("dca_report", "")
@@ -238,7 +256,7 @@ def generate_script(mdata, dca_data, config):
         "【比特幣核心技術指標】\n"
         + "\n".join(metric_lines)
         + f"\n\n{dca_report}\n\n【主流幣即時報價與RSI掃描】\n{mdata['coins_summary']}\n\n"
-        f"【近36小時通過時效驗證的焦點新聞（含前4則完整正文）】\n{news_list}"
+        f"【近36小時通過時效驗證的焦點新聞（已合併同事件跨媒體報導；含前4則完整正文）】\n{news_list}\n\n編輯選稿規則：同一事件即使有多家媒體報導，也只作為一個新聞主題；優先分析有多個獨立來源交叉佐證、原始正文較完整、且對市場或協議有實質影響的事件。每則重要新聞至少交代「事件事實、關鍵數據或機制、影響路徑、反方／限制、仍待驗證之處」。不要把同一事件拆成多頁重複播報；也不可因新聞篇數較少就刪掉必要的技術背景。"
     )
     if reference_block:
         full_report += "\n\n" + reference_block
@@ -342,7 +360,7 @@ def generate_script(mdata, dca_data, config):
 4. 決定敘事應從哪個問題或事件開始、如何推進、在哪裡收束；不必包含傳統開場、行情快篩、多空辯論、預測或投資心法。
 5. 從以下 {candidate_count} 個候選視覺素材中，依本集敘事需要挑選 1 到 {candidate_count} 張並重新排序；不要為了湊張數選不相關素材。每張必須回傳 source_slot（候選編號）與 title（具體標題），source_slot 不可重複。並為每張分鏡指定 visual_type、composition、visual_query（英文且具體，必須對應本頁事件／機制／數據）、visual_prompt（主體、場景、構圖）、motion、overlay_text、emphasis_words。composition 僅可為 side_panel、full_bleed、split_panel、chart_support、none：概念插畫／向量圖通常 side_panel，真實事件實景可 full_bleed，原生圖表或數據資訊圖以 chart_support／none 為主；若畫面已有原生圖表，不要再塞入搶焦點的背景。每頁只選一個主要視覺焦點，避免素材和文字互相擠壓。若是可視化數據或既有圖表，visual_type 優先 chart 或 infographic；真實事件用 broll/photo；概念機制用 illustration/vector；不要把所有頁面都指定成 broll。visual_query 不得只寫 bitcoin、crypto、finance 等泛詞。候選素材：{slide_slots}。若本集啟用 DCA，必須保留候選編號 {dca_candidate_slot} 的模擬帳本圖卡。
 6. narrative_flow 用自然語言描述本集實際敘事順序、主題間因果關係、哪些主題應深入、哪些只需帶過；不得用第一幕、第二幕、第三幕或任何固定段落數。
-7. slide_news：最多 3 筆真正適合做新聞圖卡的新聞摘要；沒有足夠新聞就回傳較少筆，不要硬湊。
+7. slide_news：最多 3 筆真正適合做新聞圖卡的新聞摘要；每筆必須提供 source_news_number（對應下方新聞清單編號）及 source_title（原始新聞標題），不可自行創造來源或把不同事件合併；沒有足夠新聞就回傳較少筆，不要硬湊。
 8. slide_week：只有當今日資料足以支持未來 24 小時條件推演時才提供，最多 3 條；不適用時回傳空陣列。
 9. 每日選題必須差異化，不可因固定數據欄位存在就每天照同一順序講恐慌指數、均線、六幣、新聞、多空和預測。
 10. 建立 evidence_notes：列出 3～8 項本集真正用到的關鍵證據，每項標示「主張｜資料來源或輸入欄位｜日期/觀察期間｜統計口徑｜限制」。只能引用本次資料中實際存在的來源名稱與數字；來源未提供就寫明「來源標示未提供」，不得自行補來源。
@@ -364,7 +382,7 @@ def generate_script(mdata, dca_data, config):
   "counter_evidence": "最強反方證據或替代解釋",
   "unknowns": "尚未能確認、會影響結論的關鍵未知",
   "slide_plan": [{{"source_slot": 1, "title": "具體標題", "visual_type": "broll|photo|illustration|vector|chart|infographic|native", "composition": "side_panel|full_bleed|split_panel|chart_support|none", "visual_query": "具體英文搜尋詞", "visual_prompt": "構圖與視覺主體描述", "motion": "slow_zoom_in|slow_zoom_out|pan_left|pan_right|pan_up|pan_down|parallax|static", "overlay_text": "畫面重點短句", "emphasis_words": ["重點詞"], "transition": "fade|cut|dissolve|wipe"}}],
-  "slide_news": [],
+  "slide_news": [{"source_news_number": 1, "source_title": "原始新聞標題", "slide_title": "圖卡標題", "positive": "有來源支持的事實", "risk": "限制或反方"}],
   "slide_week": []
 }}"""
 
@@ -565,6 +583,61 @@ def generate_script(mdata, dca_data, config):
     full_script = silence_gap_leaks(normalize_long_term_terms(full_script))
     _ensure_slide_anchors(full_script, slide_count)
 
+    # A healthy total word count can still hide nearly empty slides. Repair only
+    # thin sections once, preserving the validated anchor order and all source facts.
+    slide_narration_metrics = _slide_narration_metrics(full_script, slide_count)
+    thin_slides = [
+        item for item in slide_narration_metrics
+        if item["spoken_chars"] < 80
+    ]
+    if not is_test and thin_slides:
+        thin_labels = "、".join(
+            f"第{item['slide_number']}頁（{item['spoken_chars']}字）"
+            for item in thin_slides
+        )
+        print(f"[Slide Coverage] 偵測到口播過薄頁面：{thin_labels}；啟動一次定點補強。")
+        coverage_repair_prompt = f"""{script_prompt}
+
+【逐頁口播完整性補強】
+整份稿件總字數可能已達標，但以下投影片的實際口播不足 80 字：{thin_labels}。
+請只針對這些頁面補上與該頁標題直接相關的來源事實、數據／技術機制、影響路徑與限制；
+不得加入新事件、不得重複其他頁內容、不得捏造來源或數字。
+其他頁面盡量保留原稿。最重要：完整輸出全稿，所有 [SLIDE_n] 錨點必須各出現一次且順序不變。
+【原始完整逐字稿】
+{full_script}
+只輸出修訂後的完整逐字稿，不要解釋。"""
+        try:
+            repaired = str(
+                call_gemini(coverage_repair_prompt, max_output_tokens=16384, timeout=360)
+            ).strip()
+            repaired_anchors = [
+                int(value) for value in re.findall(r"\[SLIDE_(\d+)\]", repaired)
+            ]
+            if repaired_anchors == expected_anchors:
+                repaired = silence_gap_leaks(normalize_long_term_terms(repaired))
+                repaired_metrics = _slide_narration_metrics(repaired, slide_count)
+                remaining_thin = [
+                    item for item in repaired_metrics if item["spoken_chars"] < 80
+                ]
+                if not remaining_thin:
+                    full_script = repaired
+                    slide_narration_metrics = repaired_metrics
+                    print("[Slide Coverage] 定點補強通過：每頁至少 80 字有效口播。")
+                else:
+                    print(f"[Slide Coverage] 補強後仍有薄頁：{remaining_thin}；保留原稿並拒絕放行。")
+            else:
+                print(
+                    "[Slide Coverage] 補強稿錨點不合格，拒絕覆蓋原稿："
+                    f"expected={expected_anchors}, actual={repaired_anchors}"
+                )
+        except Exception as error:
+            print(f"[Slide Coverage] 定點補強失敗：{error}")
+        if any(item["spoken_chars"] < 80 for item in slide_narration_metrics):
+            raise RuntimeError(
+                "每日主片逐頁口播完整性驗收失敗：至少一頁少於 80 字；"
+                f"metrics={slide_narration_metrics}"
+            )
+
     # 舊欄位保留給既有快取與外部流程相容；僅按字元位置切分，不代表節目段落或固定結構。
     split_anchor = max(1, (slide_count + 1) // 2)
     split_match = re.search(rf"\[SLIDE_{split_anchor}\]", full_script)
@@ -660,6 +733,9 @@ def generate_script(mdata, dca_data, config):
             "full_text_chars": len(body_text),
             "prompt_chars": len(body_text or summary_text[:300]),
             "has_full_text": bool(body_text),
+            "event_source_count": int(entry.get("event_source_count") or 1),
+            "event_cluster_size": int(entry.get("event_cluster_size") or 1),
+            "event_sources": list(entry.get("event_sources") or [entry.get("source_name") or ""]),
         })
     anchor_matches = list(re.finditer(r"\\[SLIDE_(\\d+)\\]", full_script))
     slide_report_rows = []
@@ -685,6 +761,8 @@ def generate_script(mdata, dca_data, config):
          "selected_candidate_ratio": round(len(visual_plan) / max(1, candidate_count), 4),
          "spoken_chars": spoken_char_count(full_script), "target_chars": target_length,
          "slide_anchor_count": len(anchor_matches),
+         "minimum_slide_spoken_chars": min((item["spoken_chars"] for item in slide_narration_metrics), default=0),
+         "thin_slide_count": sum(1 for item in slide_narration_metrics if item["spoken_chars"] < 80),
          "tts_chars_pending": True, "tts_duration_pending": True},
         slides=slide_report_rows,
         metadata={"format_id": show_format.get("id") or "",

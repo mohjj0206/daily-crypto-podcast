@@ -24,12 +24,52 @@ def _reference_news(mdata):
 
 
 def _pad_slide_news(news, mdata):
-    """只保留有來源的新聞卡；不為了湊固定張數虛構新聞。"""
+    """只保留可回指本次 RSS 來源的新聞卡；不接受無來源的模型自創新聞。"""
+    raw = (mdata or {}).get("news") or (mdata or {}).get("entries") or []
+    source_rows = []
+    for index, item in enumerate(raw, 1):
+        entry = item[1] if isinstance(item, (list, tuple)) and len(item) == 2 else item
+        if isinstance(entry, dict):
+            source_rows.append((index, entry))
+
+    def resolve_source(item):
+        try:
+            number = int(item.get("source_news_number"))
+        except (TypeError, ValueError):
+            number = 0
+        if number:
+            return next((entry for index, entry in source_rows if index == number), None), number
+        source_title = str(item.get("source_title") or "").strip()
+        if not source_title:
+            return None, None
+        from data.news import _event_title_similarity
+        ranked = [
+            (_event_title_similarity(source_title, str(entry.get("title") or "")), index, entry)
+            for index, entry in source_rows
+        ]
+        if not ranked:
+            return None, None
+        score, index, entry = max(ranked, key=lambda row: row[0])
+        return (entry, index) if score >= 0.35 else (None, None)
+
     cleaned = []
     if isinstance(news, list):
         for item in news:
-            if isinstance(item, dict) and (item.get("slide_title") or item.get("positive")):
-                cleaned.append(item)
+            if not isinstance(item, dict) or not (item.get("slide_title") or item.get("positive")):
+                continue
+            entry, source_number = resolve_source(item)
+            if not entry:
+                continue
+            normalized = dict(item)
+            normalized["source_news_number"] = source_number
+            normalized["source_title"] = str(entry.get("title") or "")
+            normalized["event_sources"] = list(
+                entry.get("event_sources") or [entry.get("source_name") or "未標示來源"]
+            )
+            normalized["event_source_count"] = int(
+                entry.get("event_source_count") or len(normalized["event_sources"])
+            )
+            cleaned.append(normalized)
             if len(cleaned) == 3:
                 break
         return cleaned
@@ -37,6 +77,7 @@ def _pad_slide_news(news, mdata):
     for index, (title, summary) in enumerate(_reference_news(mdata)[:3], 1):
         cleaned.append({
             "source_news_number": index,
+            "source_title": title,
             "slide_title": title,
             "positive": summary,
             "risk": "",
@@ -124,6 +165,27 @@ def _ensure_slide_anchors(script, slide_count):
             f" expected={expected}, actual={anchors}"
         )
     return script
+
+
+def _slide_narration_metrics(script, slide_count):
+    """Measure real narration under each slide anchor, not just whole-script length."""
+    text = str(script or "")
+    matches = list(re.finditer(r"\[SLIDE_(\d+)\]", text))
+    metrics = []
+    for index, match in enumerate(matches):
+        end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
+        segment = text[match.end():end]
+        spoken = re.sub(r"\[[a-z_]+\]", "", segment, flags=re.IGNORECASE)
+        spoken = re.sub(r"(?m)^\s*(?:男|女|比特汪|以太喵)\s*[:：]", "", spoken)
+        metrics.append({
+            "slide_number": int(match.group(1)),
+            "spoken_chars": _spoken_chars(spoken),
+        })
+    by_number = {item["slide_number"]: item["spoken_chars"] for item in metrics}
+    return [
+        {"slide_number": number, "spoken_chars": by_number.get(number, 0)}
+        for number in range(1, max(0, int(slide_count)) + 1)
+    ]
 
 
 def _spoken_chars(text):

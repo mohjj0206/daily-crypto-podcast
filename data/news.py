@@ -265,6 +265,106 @@ def _rss_entry_key(entry):
     return re.sub(r"\s+", " ", str(entry.get("title") or "")).strip().lower()
 
 
+_EVENT_STOP_WORDS = {
+    "bitcoin", "ethereum", "crypto", "cryptocurrency", "blockchain",
+    "market", "markets", "price", "prices", "today", "latest", "update",
+    "news", "report", "says", "said", "the", "and", "for", "with", "from",
+    "after", "before", "over", "under", "into", "amid", "as", "to", "of",
+    "in", "on", "a", "an", "is", "are", "by", "at", "its", "their",
+    "比特幣", "比特币", "以太坊", "加密貨幣", "加密货币", "市場", "市场",
+    "價格", "价格", "今日", "最新", "消息", "報導", "报道", "宣布",
+    "表示", "指出", "分析", "行情", "再度", "持續", "持续",
+}
+
+
+def _event_title_terms(title):
+    """Build language-neutral headline terms without external NLP dependencies."""
+    normalized = re.sub(r"[^0-9a-z\u4e00-\u9fff]+", " ", str(title or "").lower())
+    terms = set()
+    for token in re.findall(r"[a-z0-9]{2,}|[\u4e00-\u9fff]+", normalized):
+        if token in _EVENT_STOP_WORDS:
+            continue
+        if re.fullmatch(r"[\u4e00-\u9fff]+", token):
+            if len(token) == 1:
+                continue
+            terms.update(token[index:index + 2] for index in range(len(token) - 1))
+        else:
+            terms.add(token)
+    return terms
+
+
+def _event_title_similarity(left, right):
+    left_terms = _event_title_terms(left)
+    right_terms = _event_title_terms(right)
+    if not left_terms or not right_terms:
+        return 0.0
+    shared = len(left_terms & right_terms)
+    if shared < 3:
+        return 0.0
+    union = len(left_terms | right_terms)
+    jaccard = shared / max(1, union)
+    containment = shared / max(1, min(len(left_terms), len(right_terms)))
+    return max(jaccard, containment)
+
+
+def _event_quality(item):
+    entry = item[1] if isinstance(item, tuple) and len(item) == 2 else item
+    if not isinstance(entry, dict):
+        return 0
+    body_chars = len(_html_to_text(str(entry.get("full_text") or "")))
+    summary_chars = len(_html_to_text(str(entry.get("summary") or entry.get("description") or "")))
+    title_terms = len(_event_title_terms(entry.get("title") or ""))
+    return min(body_chars, 5000) + min(summary_chars, 800) * 2 + title_terms * 8
+
+
+def cluster_news_events(entries, similarity_threshold=0.48):
+    """Collapse syndicated headlines into events while retaining corroborating sources."""
+    clusters = []
+    for published_at, entry in sorted(entries or [], key=lambda item: item[0], reverse=True):
+        if not isinstance(entry, dict):
+            continue
+        title = str(entry.get("title") or "").strip()
+        match = None
+        match_score = 0.0
+        for cluster in clusters:
+            score = max(
+                _event_title_similarity(title, str(member.get("title") or ""))
+                for member in cluster["members"]
+            )
+            if score >= similarity_threshold and score > match_score:
+                match, match_score = cluster, score
+        if match is None:
+            clusters.append({"published_at": published_at, "members": [entry]})
+        else:
+            match["members"].append(entry)
+            if published_at > match["published_at"]:
+                match["published_at"] = published_at
+
+    result = []
+    for cluster in clusters:
+        members = cluster["members"]
+        representative = max(members, key=_event_quality)
+        merged = dict(representative)
+        source_names = sorted({
+            str(member.get("source_name") or "unknown")
+            for member in members
+        })
+        merged["event_source_count"] = len(source_names)
+        merged["event_sources"] = source_names
+        merged["event_duplicate_titles"] = [
+            str(member.get("title") or "") for member in members
+            if member is not representative
+        ]
+        merged["event_links"] = [
+            str(member.get("link") or member.get("url") or "")
+            for member in members
+            if member.get("link") or member.get("url")
+        ]
+        merged["event_cluster_size"] = len(members)
+        result.append((cluster["published_at"], merged))
+    return sorted(result, key=lambda item: item[0], reverse=True)
+
+
 MIN_RSS_ARTICLES = 5
 MIN_RSS_PUBLISHERS = 3
 MAX_ARTICLES_PER_PUBLISHER = 4
@@ -313,17 +413,38 @@ def fetch_rss_news(tw_tz):
         print(f"[RSS] {source_id}: fetched={len(source_items)}, fresh_crypto={len(unique_accepted)}, discarded={sum(discarded.values())}")
         valid_entries.extend(unique_accepted)
 
-    valid_entries.sort(key=lambda item: item[0], reverse=True)
+    # Exact URL deduplication cannot detect syndicated coverage with different URLs.
+    # Cluster semantically similar headlines before the editorial quota is applied.
+    unique_event_entries = cluster_news_events(valid_entries)
+    print(
+        f"[RSS Event Clustering] {len(valid_entries)} unique URLs -> "
+        f"{len(unique_event_entries)} distinct event candidates; "
+        f"{len(valid_entries) - len(unique_event_entries)} syndicated duplicates grouped."
+    )
 
-    # 依來源分散選稿，避免單一媒體大量更新就佔滿整個新聞池。
+    # Prefer substantive source text and cross-publisher corroboration, then freshness.
+    def event_priority(item):
+        published_at, entry = item
+        return (
+            int(entry.get("event_source_count") or 1),
+            _event_quality(item),
+            published_at.timestamp() if hasattr(published_at, "timestamp") else 0,
+        )
+
+    ranked_events = sorted(unique_event_entries, key=event_priority, reverse=True)
     entries = []
     publisher_counts = {}
-    for published_at, entry in valid_entries:
-        publisher = str(entry.get("source_name") or "unknown")
-        if publisher_counts.get(publisher, 0) >= MAX_ARTICLES_PER_PUBLISHER:
+    for published_at, entry in ranked_events:
+        event_publishers = entry.get("event_sources") or [
+            str(entry.get("source_name") or "unknown")
+        ]
+        additions = [name for name in event_publishers
+                     if publisher_counts.get(name, 0) < MAX_ARTICLES_PER_PUBLISHER]
+        if not additions:
             continue
         entries.append((published_at, entry))
-        publisher_counts[publisher] = publisher_counts.get(publisher, 0) + 1
+        for publisher in additions:
+            publisher_counts[publisher] = publisher_counts.get(publisher, 0) + 1
         if len(entries) >= 10:
             break
 
