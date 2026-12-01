@@ -66,8 +66,8 @@ class MiniStoryTranscriptCoverageTests(unittest.TestCase):
         ))
 
     def test_verbatim_coverage_uses_raw_titles_before_display_sanitization(self):
-        first_narration = "第一幕的完整口播內容，保留研究脈絡、技術背景、推論依據與風險限制。" * 12
-        second_narration = "第二幕的完整口播內容，說明 AI 對密碼學的影響、可能路徑與尚待驗證的限制。" * 12
+        first_narration = "第一幕的完整口播內容，保留研究脈絡、技術背景、推論依據與風險限制。" * 20
+        second_narration = "第二幕的完整口播內容，說明 AI 對密碼學的影響、可能路徑與尚待驗證的限制。" * 20
         material = f"""第一幕：原始章節
 主持人 A：
 {first_narration}
