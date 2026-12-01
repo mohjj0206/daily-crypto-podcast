@@ -261,7 +261,7 @@ def render_short_video(sdata, mdata, config, *, dependencies):
     def host_image_data(path):
         with Image.open(path) as avatar:
             buffer = io.BytesIO()
-            avatar.convert("RGBA").resize((110, 110), Image.LANCZOS).save(buffer, format="PNG")
+            avatar.convert("RGBA").resize((132, 132), Image.LANCZOS).save(buffer, format="PNG")
         return base64.b64encode(buffer.getvalue()).decode("ascii")
 
     avatar_markup = (
@@ -404,7 +404,7 @@ body {{
   background:linear-gradient(90deg,transparent,#38bdf8,transparent); content:"";
 }}
 .avatar {{
-  position:absolute; bottom:24px; width:165px; height:165px; z-index:3;
+  position:absolute; bottom:24px; width:198px; height:198px; z-index:3;
   object-fit:cover; border:3px solid #fbbf24; border-radius:50%;
   box-shadow:0 0 20px rgba(251,191,36,.28);
 }}
@@ -611,7 +611,7 @@ window.fitShortLayout = () => {{
         finally:
             browser.close()
 
-    _scale_ass_font_sizes("subs_short.ass", 1.5)
+    _scale_ass_font_sizes("subs_short.ass", 0.8)
     mux_command = [
         "ffmpeg", "-y", "-i", "short_visual.mp4", "-i", "short_audio.wav",
         "-vf", "ass=subs_short.ass",
