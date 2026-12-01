@@ -651,7 +651,7 @@ def fetch_pixabay_broll_reel(
     orient = _orientation(orientation)
     target_duration = max(0.1, float(duration_seconds or 0.1))
     clip_seconds = max(3.0, min(5.0, float(clip_seconds)))
-    max_clips = max(1, min(12, int(max_clips)))
+    max_clips = max(1, min(24, int(max_clips)))
     required = min(max_clips, max(1, int((target_duration + clip_seconds - 0.001) // clip_seconds)))
 
     # 只使用本段口播衍生的主題詞；無法找到相關素材時寧可使用原生動態底片。
@@ -732,7 +732,14 @@ def fetch_pixabay_broll_reel(
     # CLIP 會淘汰只符合 metadata、但實際畫面不相關的候選。
     # 因此先收集最多 3 倍候選，讓視覺淘汰後仍有補位機會。
     remaining_needed = max(0, required - len(selected))
-    candidate_target = min(36, remaining_needed * 3)
+    candidate_target = min(48, max(36, remaining_needed * 2))
+    _audit_broll(
+        "candidate_pool_plan",
+        orientation=orient,
+        required_clips=required,
+        already_selected=len(selected),
+        candidate_target=candidate_target,
+    )
     if len(selected) < required and not _api_key():
         _episode_stats[orient]["missing_key"] += required - len(selected)
         for query in queries:
