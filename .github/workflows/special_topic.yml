@@ -33,7 +33,7 @@ on:
         type: string
 
 concurrency:
-  group: special-topic-${{ github.ref }}
+  group: video-production-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
