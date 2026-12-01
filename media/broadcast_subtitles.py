@@ -18,6 +18,7 @@ def write_broadcast_ass(path, timed_lines, start_time, *, presentation, opencc_c
     caption_measure = image_draw_class.Draw(image_class.new("RGB", (1, 1)))
     caption_max_width = MAIN_VIDEO_WIDTH - 480
     events = []
+    subtitle_timeline = []
     clock = start_time
     for spoken, duration in timed_lines:
         text = presentation.strip_bracket_tags(presentation.display_text(spoken))
@@ -50,6 +51,12 @@ def write_broadcast_ass(path, timed_lines, start_time, *, presentation, opencc_c
             events.append(
                 f"Dialogue: 0,{fmt_ass_t(segment_cur)},{fmt_ass_t(sub_end)},Default,,0,0,0,,{{\\an2\\q2\\pos({MAIN_VIDEO_WIDTH // 2},{MAIN_VIDEO_HEIGHT - 18})}}{highlighted}"
             )
+            subtitle_timeline.append({
+                "segment": len(subtitle_timeline) + 1,
+                "start_seconds": round(segment_cur, 3),
+                "end_seconds": round(sub_end, 3),
+                "text": sub_txt,
+            })
             segment_cur = sub_end
         clock += duration
     header = (
@@ -67,3 +74,4 @@ def write_broadcast_ass(path, timed_lines, start_time, *, presentation, opencc_c
     )
     with open(path, "w", encoding="utf-8") as handle:
         handle.write(header + "\n".join(events))
+    return subtitle_timeline
