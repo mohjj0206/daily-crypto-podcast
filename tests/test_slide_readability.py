@@ -3,6 +3,7 @@
 import inspect
 import unittest
 
+import presentation
 from media import main_renderer, slide_capture, slide_renderer
 from media import story_capture, story_slides
 
@@ -30,6 +31,10 @@ class SlideReadabilityTests(unittest.TestCase):
             capture_source.index("STORY_SLIDE_LAYOUT_AUDIT"),
             capture_source.index("window.startRevealTimeline"),
         )
+    def test_daily_layout_recognizes_process_and_fund_flow_topics(self):
+        for title in ("資金流向如何傳導", "交易流程解析", "驗證者如何運作"):
+            self.assertEqual(presentation.assign_daily_layout({"title": title}), "timeline_steps")
+
     def test_process_layout_is_available_and_flow_steps_replace_generic_lines(self):
         source = inspect.getsource(story_slides._slide_html)
         self.assertIn('slide.get("flow_steps") or slide.get("lines")', source)
