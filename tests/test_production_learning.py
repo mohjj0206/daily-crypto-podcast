@@ -246,8 +246,10 @@ class ProductionFailureWorkflowContractTests(unittest.TestCase):
             ".github/workflows/minimal_story.yml": ("story", "build_minimal_story.py"),
             ".github/workflows/special_topic.yml": ("tutorial", "build_special_topic.py"),
         }
+        concurrency_groups = set()
         for path, (pipeline, entrypoint) in workflows.items():
             source = Path(path).read_text(encoding="utf-8")
+            concurrency_groups.add(source.split("concurrency:", 1)[1].split("jobs:", 1)[0].strip())
             self.assertIn("tee production_render.log", source, path)
             self.assertIn("if: ${{ always() }}", source, path)
             self.assertIn("scripts.production_failure_diagnostics --pipeline " + pipeline, source, path)
@@ -257,6 +259,7 @@ class ProductionFailureWorkflowContractTests(unittest.TestCase):
             self.assertLess(source.index("Upload preview artifacts") if "Upload preview artifacts" in source else source.index("Upload test preview artifacts"), source.index("Capture final workflow failure diagnostics"), path)
             self.assertLess(source.index("Capture final workflow failure diagnostics"), source.index("Save cross-run production learning history"), path)
             self.assertLess(source.index("Save cross-run production learning history"), source.index("Upload final production diagnostics"), path)
+        self.assertEqual(len(concurrency_groups), 1, "shared history cache writes must be serialized across pipelines")
 
 
 if __name__ == "__main__":
