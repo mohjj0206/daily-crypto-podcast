@@ -1201,6 +1201,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
       const bodyNodes = [...frame.querySelectorAll("*")].filter(el =>
         !title.contains(el) && [...el.childNodes].some(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim())
       );
+      for (const el of bodyNodes) if (!allItems.includes(el)) allItems.push(el);
       const bodySizes = bodyNodes.map(el => [el, parseFloat(getComputedStyle(el).fontSize)]);
       for (const [el, size] of bodySizes) {
         if (Number.isFinite(size) && size > 0) el.style.setProperty("font-size", `${(size * 2).toFixed(1)}px`, "important");
