@@ -157,6 +157,8 @@ def _normalize_story(raw, news_items, prices, require_source=False):
             {
                 "big": big,
                 "lines": lines,
+                "layout": scene["layout"],
+                "flow_steps": scene["flow_steps"],
                 "metrics": _normalize_metrics(slide.get("metrics"), require_source),
                 "chart": normalized_chart,
                 "visual_type": scene["visual_type"],
