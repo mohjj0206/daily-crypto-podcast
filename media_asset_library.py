@@ -75,6 +75,53 @@ def _write_record(record):
     os.replace(temporary, path)
 
 
+def get_visual_screening(record, query, model_id):
+    """Return a persisted visual-screening result for the same asset/model/query."""
+    asset_key = str((record or {}).get("asset_key") or "")
+    if not asset_key:
+        return None
+    query_key = re.sub(r"\s+", " ", str(query or "")).strip().lower()
+    digest = hashlib.sha256((str(model_id or "") + "|" + query_key).encode("utf-8")).hexdigest()[:24]
+    stored = (record or {}).get("visual_screening") or {}
+    item = stored.get(digest) if isinstance(stored, dict) else None
+    if not isinstance(item, dict) or item.get("model") != model_id:
+        return None
+    result = item.get("result")
+    return dict(result) if isinstance(result, dict) else None
+
+
+def set_visual_screening(record, query, result, model_id=None):
+    """Persist CLIP screening so later episodes do not decode and score the same asset again."""
+    asset_key = str((record or {}).get("asset_key") or "")
+    if not asset_key or not isinstance(result, dict) or not result.get("available"):
+        return False
+    query_key = re.sub(r"\s+", " ", str(query or "")).strip().lower()
+    model = str(model_id or result.get("model") or "")
+    digest = hashlib.sha256((model + "|" + query_key).encode("utf-8")).hexdigest()[:24]
+    current = next((item for item in _read_records() if item.get("asset_key") == asset_key), None)
+    if not current:
+        current = dict(record)
+    screening = current.get("visual_screening")
+    if not isinstance(screening, dict):
+        screening = {}
+    screening[digest] = {
+        "query": query_key,
+        "model": model,
+        "result": dict(result),
+        "updated_at": _now(),
+    }
+    if len(screening) > 12:
+        ordered = sorted(
+            screening.items(),
+            key=lambda pair: str(pair[1].get("updated_at") or ""),
+            reverse=True,
+        )[:12]
+        screening = dict(ordered)
+    current["visual_screening"] = screening
+    _write_record(current)
+    return True
+
+
 def _sha256_file(path):
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
