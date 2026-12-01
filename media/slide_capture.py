@@ -191,6 +191,8 @@ def capture_slide_video(
             capture_offset = time.monotonic() - recording_started_at
             poster_path = os.path.join(record_dir, "poster.png")
             page.screenshot(path=poster_path)
+            # Start motion at the first recorded tail frame, not during the poster preroll.
+            page.evaluate("() => window.startPresentationMotion && window.startPresentationMotion()")
             page.wait_for_timeout(max(1, round(tail_record_seconds * 1000)))
         finally:
             context.close()
