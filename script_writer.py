@@ -149,13 +149,23 @@ def generate_script(mdata, dca_data, config):
                 news_rows.append({"index": index, "title": clean_txt(entry.get("title") or ""),
                                   "summary_chars": len(summary), "full_text_chars": len(body),
                                   "prompt_chars": len(body or summary[:300]), "has_full_text": bool(body)})
+        cached_matches = list(re.finditer(r"\\[SLIDE_(\\d+)\\]", cached_script))
+        cached_slide_rows = []
+        for anchor_index, match in enumerate(cached_matches):
+            slide_number = int(match.group(1))
+            end = cached_matches[anchor_index + 1].start() if anchor_index + 1 < len(cached_matches) else len(cached_script)
+            if 1 <= slide_number <= len(cached_slides):
+                cached_slide_rows.append({
+                    "big": cached_slides[slide_number - 1].get("title") or "",
+                    "dialogue": [{"text": cached_script[match.end():end].strip()}],
+                })
         cached_report = build_integrity_report(
             "daily_main",
             {"news_count": len(news_rows), "news": news_rows},
             {"cache_hit": True, "spoken_chars": spoken_char_count(cached_script),
-             "selected_slide_count": len(cached_slides), "tts_chars_pending": True,
-             "tts_duration_pending": True},
-            slides=cached_slides,
+             "selected_slide_count": len(cached_slides), "slide_anchor_count": len(cached_matches),
+             "tts_chars_pending": True, "tts_duration_pending": True},
+            slides=cached_slide_rows,
             metadata={"cache_hit": True, "video_title": cached.get("video_title", "")},
         )
         cached["content_integrity"] = cached_report
