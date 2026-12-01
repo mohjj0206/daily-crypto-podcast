@@ -22,6 +22,50 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
         )
 
 
+class MiniStoryTranscriptCoverageTests(unittest.TestCase):
+    def test_short_verbatim_act_passes_with_exact_tag_and_nonempty_dialogue(self):
+        slides = [{
+            "source_sections": ["第一幕：短章節"],
+            "dialogue": [{"role": "男", "text": "這一幕雖然短，但原文口播完整保留。"}],
+        }]
+        self.assertTrue(
+            build_minimal_story._transcript_section_has_dedicated_narration(
+                "第一幕：短章節", slides
+            )
+        )
+
+    def test_normalized_tuple_dialogue_is_recognized(self):
+        slides = [{
+            "source_sections": ["第一幕：標準化章節"],
+            "dialogue": [("男", "標準化後的旁白仍必須算作有效內容。")],
+        }]
+        self.assertTrue(
+            build_minimal_story._transcript_section_has_dedicated_narration(
+                "第一幕：標準化章節", slides
+            )
+        )
+
+    def test_transcript_act_fails_when_tag_is_missing_or_ambiguous(self):
+        dialogue = [{"role": "男", "text": "有實際口播內容。"}]
+        self.assertFalse(build_minimal_story._transcript_section_has_dedicated_narration(
+            "第一幕：缺少標籤", [{"source_sections": [], "dialogue": dialogue}]
+        ))
+        self.assertFalse(build_minimal_story._transcript_section_has_dedicated_narration(
+            "第一幕：多重標籤", [{
+                "source_sections": ["第一幕：多重標籤", "第二幕：其他章節"],
+                "dialogue": dialogue,
+            }]
+        ))
+
+    def test_transcript_act_fails_when_dialogue_is_empty(self):
+        self.assertFalse(build_minimal_story._transcript_section_has_dedicated_narration(
+            "第一幕：空白", [{
+                "source_sections": ["第一幕：空白"],
+                "dialogue": [{"role": "男", "text": "   "}],
+            }]
+        ))
+
+
 class MiniStoryChatGPTSourceTests(unittest.TestCase):
     def test_chatgpt_material_preserves_full_markdown_and_blank_lines(self):
         content = "《Mini Story 原稿》\n\n# 第一章\n\n" + ("保留第一段的完整研究內容與原始論證細節。\n\n" * 5) + "## 第二節\n" + ("保留第二段及其數據脈絡。\n" * 5)
