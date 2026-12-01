@@ -6,6 +6,7 @@ a valid MP4 can still carry subtitle, narration, slide or timeline defects.
 from __future__ import annotations
 
 import difflib
+import os
 import re
 
 
@@ -69,7 +70,8 @@ def _overlap_seconds(start, end, intervals):
 
 
 def audit_production_quality(manifest, output_validation, *, subtitle_text_threshold=0.80,
-                             slide_relevance_threshold=0.05, timing_tolerance=0.50):
+                             slide_relevance_threshold=0.05, timing_tolerance=0.50,
+                             media_path=None, enable_asr=None):
     """Audit transcript/subtitles, speech/slide mapping and rendered output timing.
 
     Semantic slide relevance is a lexical screening heuristic, not proof of meaning.
@@ -247,6 +249,35 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
     if scene_status == "warning":
         finding("rendered_scene_relevance_warning", "成片抽樣畫面與對應簡報主題的語意相關性不足",
                 dimensions["rendered_scene_relevance"])
+
+    # 6. Independently sample the final MP4 audio track with local ASR.
+    if enable_asr is None:
+        enable_asr = str(os.environ.get("ASR_AUDIT_ENABLED", "true")).strip().lower() not in {"0", "false", "no", "off"}
+    if media_path and enable_asr and narration:
+        try:
+            from media.asr_audit import audit_final_audio
+            asr_result = audit_final_audio(
+                media_path, narration, duration_seconds=output.get("duration_seconds")
+            )
+        except Exception as error:
+            asr_result = {"status": "not_checked", "reason": "asr_audit_error:" + type(error).__name__,
+                          "samples": [], "findings": []}
+    else:
+        asr_result = {"status": "not_checked", "reason": "disabled_or_missing_media_or_narration",
+                      "samples": [], "findings": []}
+    dimensions["final_audio_asr"] = {
+        "status": asr_result.get("status", "not_checked"),
+        "model": asr_result.get("model"),
+        "sample_count": asr_result.get("sample_count", len(asr_result.get("samples") or [])),
+        "sample_window_seconds": asr_result.get("sample_window_seconds", 0),
+        "reason": asr_result.get("reason"),
+        "similarity_threshold": asr_result.get("similarity_threshold"),
+        "samples": asr_result.get("samples") or [],
+    }
+    for item in asr_result.get("findings") or []:
+        finding(item.get("code", "final_audio_asr_mismatch"),
+                item.get("message", "最終音軌 ASR 抽查需要人工核對"),
+                item.get("details") or {})
 
     statuses = [item.get("status") for item in dimensions.values()]
     overall = "warning" if "warning" in statuses else (
