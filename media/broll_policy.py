@@ -589,4 +589,6 @@ def attach_output_validation(report_path, outputs, *, default_tolerance=1.25):
     with open(report_path, "w", encoding="utf-8") as handle:
         json.dump(report, handle, ensure_ascii=False, indent=2)
         handle.write("\n")
+    from scripts.orchestrator import update_production_qa_report
+    update_production_qa_report(report_path)
     return report
