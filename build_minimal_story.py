@@ -842,6 +842,7 @@ def render_main_story(story):
     # 1. 逐頁合成 TTS，算出每頁時長與字幕事件。
     page_data = []
     subtitle_events = []
+    narration_segments = []
     narration_timeline = NarrationTimeline()
     speaker_intervals = narration_timeline.speaker_intervals
     all_audio = []
@@ -855,6 +856,11 @@ def render_main_story(story):
         for idx, fn, display, dur in synth:
             role = groups[idx][0] if idx < len(groups) else "男"
             segment_start, segment_end = narration_timeline.append(role, dur)
+            narration_segments.append({
+                "segment": len(narration_segments) + 1, "speaker": role,
+                "start_seconds": round(segment_start, 3),
+                "end_seconds": round(segment_end, 3), "text": display,
+            })
             subtitle_events.append((segment_start, segment_end, display))
             page_audio.append(fn)
         page_dur = narration_timeline.cursor - page_start
@@ -1053,6 +1059,7 @@ def render_main_story(story):
                 extra={
                     "applied_slides": len(broll_manifest),
                     "subtitle_timeline": subtitle_events,
+                    "narration_segments": narration_segments,
                     "subtitle_window": {
                         "start_seconds": 0.0,
                         "end_seconds": round(float(dialogue_end), 3),
