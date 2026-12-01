@@ -4,6 +4,7 @@ import json
 import re
 
 import presentation
+from scripts.text import clean_slide_text
 from media.storyboard import normalize_scene
 
 
@@ -14,7 +15,7 @@ _WRONG_DOG_RE = re.compile(r"位元[汪犬]")
 
 def _clean_text(text):
     """共用文字清理：統一主播名稱，並移除不應出現在節目中的外部品牌字眼。"""
-    cleaned = presentation.sanitize_text(str(text or ""))
+    cleaned = clean_slide_text(presentation.sanitize_text(str(text or "")))
     cleaned = _WRONG_DOG_RE.sub("比特汪", cleaned)
     return cleaned.replace("投資家" + "富士", "").strip()
 
@@ -156,6 +157,8 @@ def _normalize_story(raw, news_items, prices, require_source=False):
             {
                 "big": big,
                 "lines": lines,
+                "layout": scene["layout"],
+                "flow_steps": scene["flow_steps"],
                 "metrics": _normalize_metrics(slide.get("metrics"), require_source),
                 "chart": normalized_chart,
                 "visual_type": scene["visual_type"],

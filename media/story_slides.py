@@ -6,6 +6,7 @@ import json
 import os
 
 import media_engine
+from media.slide_motion import MOTION_CSS, build_motion_script
 from media.crypto_visuals import build_coin_badges_html
 from media.visual_composition import VISUAL_PANEL_CSS, build_visual_panel_markup
 
@@ -42,14 +43,15 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
         + '</div>'
         if overlay_text or emphasis_words else ""
     )
-    coin_context_text = " ".join([str(slide.get("big") or ""), " ".join(slide.get("lines") or [])])
+    visual_lines = slide.get("flow_steps") or slide.get("lines") or []
+    coin_context_text = " ".join([str(slide.get("big") or ""), " ".join(visual_lines)])
     coin_badges = build_coin_badges_html(coin_context_text, fallback_text=coin_context)
-    lines = slide.get("lines") or []
+    lines = slide.get("flow_steps") or slide.get("lines") or []
     metrics = slide.get("metrics") or []
     chart = slide.get("chart")
+    # 不在正文旁插入 01/02 等裝飾序號，避免被誤認為內容殘留的孤立數字。
     line_markup = "".join(
-        f'<div class="insight" data-i="{i}"><span class="insight-index">{i + 1:02d}</span>'
-        f'<span>{html.escape(ln)}</span></div>'
+        f'<div class="insight" data-i="{i}"><span>{html.escape(ln)}</span></div>'
         for i, ln in enumerate(lines)
     )
     metric_cards = []
@@ -110,8 +112,20 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
         )
     reveal_json = json.dumps([round(x, 3) for x in reveal_seconds])
     visual_type = str(slide.get("visual_type") or "broll")
+    layout_hint = str(slide.get("layout") or slide.get("visual_layout") or "").strip().lower()
+    is_process_layout = (
+        layout_hint in {"process", "process_flow", "timeline_steps", "flow"}
+        or bool(slide.get("flow_steps"))
+    )
+    layout_variant = (
+        "process" if is_process_layout and len(lines) >= 2 else
+        "data" if chart_markup else
+        "metrics" if len(metrics) >= 2 else
+        "evidence" if len(lines) >= 3 else
+        "quote"
+    )
     composition = str(slide.get("composition") or (
-        "side_panel" if visual_type in {"photo", "illustration", "vector", "infographic"}
+        "side_panel" if visual_type in {"photo", "infographic"}
         else "full_bleed"
     ))
     use_visual_panel = (
@@ -399,9 +413,20 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
 .stage.fit-dense .content {{ gap:8px !important; }}
 .stage.fit-dense .big {{ margin-bottom:4px !important; }}
 .stage.fit-dense .metrics,.stage.fit-dense .lower,.stage.fit-dense .insights {{ gap:6px !important; }}
+/* Four editorial compositions prevent every Mini Story page from repeating one template. */
+.stage.layout-data .lower {{ grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) !important; }}
+.stage.layout-data .chart-visual {{ padding:18px 22px !important; border-radius:18px !important; background:rgba(11,28,51,.72) !important; }}
+.stage.layout-metrics .metrics {{ grid-template-columns:repeat(2,minmax(0,1fr)) !important; }}
+.stage.layout-metrics .metric-card {{ border-left:5px solid rgba(251,191,36,.9) !important; padding-left:18px !important; }}
+.stage.layout-evidence .lower {{ grid-template-columns:minmax(0,1fr) !important; }}
+.stage.layout-evidence .insights {{ display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; align-items:stretch !important; }}
+.stage.layout-evidence .insight {{ border-left:4px solid rgba(56,189,248,.9) !important; padding:12px 16px !important; background:rgba(14,35,61,.55) !important; }}
+.stage.layout-quote .big {{ max-width:86% !important; text-wrap:balance !important; }}
+.stage.layout-quote .insights {{ border-left:5px solid rgba(251,191,36,.9) !important; padding-left:22px !important; }}
+{MOTION_CSS}
 </style></head>
 <body>
-<div class="stage{' has-broll' if background_markup else ''}" style="--slide-duration:{max(0.1, float(slide_duration)):.3f}s;">
+<div class="stage layout-{layout_variant}{' has-broll' if background_markup else ''}" style="--slide-duration:{max(0.1, float(slide_duration)):.3f}s;">
   {background_markup}
   {coin_badges}
   {visual_overlay}
@@ -445,4 +470,5 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
   }};
 }})();
 </script>
+<script>{build_motion_script(slide_duration, "story", slide.get("motion") or "auto")}</script>
 </body></html>"""

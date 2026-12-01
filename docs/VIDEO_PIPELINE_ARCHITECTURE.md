@@ -53,21 +53,21 @@ A format-specific renderer should be limited to composing its editorial layout f
 
 `media/storyboard.py` defines the shared, versioned scene schema (`schema_version=2`). Each scene can carry:
 
-- `visual_type`: `broll`, `photo`, `illustration`, `vector`, `chart`, `infographic`, or `native`.
+- `visual_type`: `broll`, `photo`, `chart`, `infographic`, or `native`; vector and illustration are disabled.
 - `visual_query` and `visual_prompt`: topic-specific retrieval terms and composition intent.
 - `motion`: a constrained camera-motion instruction, with safe fallback to `slow_zoom_in`.
 - `composition`: `side_panel`, `full_bleed`, `split_panel`, `chart_support`, or `none`; defaults are derived safely from visual type.
 - `overlay_text` and `emphasis_words`: concise on-screen emphasis metadata.
 - `transition`: scene transition intent.
 
-The Daily editorial brief now requests these fields as part of its `slide_plan`; `script_writer.py` validates and normalizes them before caching the generated script. The Daily main renderer uses `visual_query` for retrieval, honors explicit photo/illustration/vector preferences when the image fallback is needed, passes each scene's camera-motion instruction to FFmpeg `zoompan`, and avoids placing generic B-roll over a selected chart/native data visual. Visual intent is also written to `main_broll_manifest.json` for audit.
+The Daily editorial brief now requests these fields as part of its `slide_plan`; `script_writer.py` validates and normalizes them before caching the generated script. The Daily main renderer uses `visual_query` for retrieval, uses photo-only fallback when the video search has no relevant result, passes each scene's camera-motion instruction to FFmpeg `zoompan`, and avoids placing generic B-roll over a selected chart/native data visual. Visual intent is also written to `main_broll_manifest.json` for audit.
 
 The schema is deliberately additive: legacy cached scripts without these fields continue to render using the existing topic-query fallback. The storyboard metadata does not override the narration clock or invent data. Other program formats can adopt the same schema incrementally while retaining their own visual layouts and pacing.
 ## Editorial visual composition
 
-`media/visual_composition.py` provides one shared, safe HTML panel builder and responsive panel styling. Concept illustrations, vectors, and relevant photos can be rendered as framed side panels instead of being flattened into full-screen backgrounds. Each panel includes a controlled crop, subtle motion, a concise visual caption, and an escaped media-type label.
+`media/visual_composition.py` provides one shared, safe HTML panel builder and responsive panel styling. Relevant photos can be rendered as framed side panels instead of being flattened into full-screen backgrounds. Each panel includes a controlled crop, subtle motion, a concise visual caption, and an escaped media-type label.
 
-- Daily Main uses side panels for eligible illustration/photo/vector scenes while retaining full-bleed footage when explicitly selected; chart and head-to-head layouts keep their existing focal hierarchy.
+- Daily Main uses side panels for eligible real-photo scenes while retaining full-bleed footage when explicitly selected; chart and head-to-head layouts keep their existing focal hierarchy. Vector and illustration stock-search fallbacks are disabled.
 - Minimal Story uses the same side-panel component alongside its timed insights and metrics; chart pages retain their native chart.
 - Tutorial Main uses the same panel component for concept and process cards; comparison and chart cards retain their dedicated layouts.
 - Special Topic reserves a right-side visual area on non-chart cards and overlays the matching visual clip there; chart cards keep their chart-first composition.
@@ -83,7 +83,7 @@ The same schema is now consumed by the major format renderers without forcing th
 - Daily Shorts: the full-frame visual request is normalized through the shared contract and its type/motion is written to the Shorts manifest.
 - Minimal Story Main: each spoken page is normalized, uses scene-specific image preferences and camera motion, and records overlay/emphasis intent in its manifest and slide HTML.
 - Special Topic: each narration-anchored slide is normalized; chart slides retain their native chart as the focal visual, while non-chart slides can use topic-matched B-roll and the same motion contract.
-- Tutorial Main and Shorts: card layout informs the default visual type (chart, illustration, vector, or B-roll); the short pipeline uses the same schema and image/motion preferences.
+- Tutorial Main and Shorts: card layout informs the default visual type (chart or photo/B-roll); the short pipeline uses the same schema and image/motion preferences.
 
 Mini Story and Tutorial card HTML now render safe, escaped overlay callouts and emphasis chips. These are actual visual elements, not only manifest metadata. Scene timing remains driven by the existing TTS/NarrationTimeline clocks; the storyboard does not create a second timing source.
 ## Production core consolidation (Phase 1–4)
@@ -157,7 +157,7 @@ The shared host compositor supports optional emotion overlays for the existing c
 
 ## Extended rendered-frame QA
 
-The rendered-frame sampler now also records the longest run of consecutive near-identical sampled frames. Its warning threshold is format-specific (4.5 seconds for Shorts, 24 seconds for long-form) and remains diagnostic-only. This flags possible frozen or overly static passages without imposing one editorial dwell-time rule on every show format. The same output-validation pass now samples a midpoint frame from up to 12 Pixabay-backed scenes in the final encoded MP4 and compares it with that scene's narration-derived visual query using the existing local OpenCLIP scorer. Results are written to `rendered_scene_relevance_qa`; mismatches are warnings, and unavailable model/runtime support is recorded rather than blocking a render. Native chart/vector scenes are excluded from stock-footage scoring.
+The rendered-frame sampler now also records the longest run of consecutive near-identical sampled frames. Its warning threshold is format-specific (4.5 seconds for Shorts, 24 seconds for long-form) and remains diagnostic-only. This flags possible frozen or overly static passages without imposing one editorial dwell-time rule on every show format. The same output-validation pass now samples a midpoint frame from up to 12 Pixabay-backed scenes in the final encoded MP4 and compares it with that scene's narration-derived visual query using the existing local OpenCLIP scorer. Results are written to `rendered_scene_relevance_qa`; mismatches are warnings, and unavailable model/runtime support is recorded rather than blocking a render. Native chart scenes are excluded from stock-footage scoring.
 
 
 ## Shared production runtime policy

@@ -179,7 +179,7 @@ def render_tutorial_short(tutorial, *, dependencies):
     })
     short_scene = normalize_scene(
         {
-            "visual_type": "illustration",
+            "visual_type": "broll",
             "visual_query": short_broll_query,
             "visual_prompt": tutorial.get("title", ""),
             "motion": "slow_zoom_in",
@@ -195,7 +195,7 @@ def render_tutorial_short(tutorial, *, dependencies):
             duration,
             orientation=broll_engine.VERTICAL,
             clip_seconds=4.0, max_clips=12,
-            image_types=("illustration",), motion=short_scene["motion"],
+            image_types=("photo",), motion=short_scene["motion"],
         )
     except Exception as error:
         print(f"Tutorial Shorts Pixabay 取得失敗，改用動態背景：{error}")
@@ -233,7 +233,7 @@ article {{ position:absolute; inset:0; display:grid; place-items:center; padding
   4%,94% {{ opacity:1; transform:scale(1); }}
   100% {{ opacity:0; transform:scale(.98); }}
 }}
-.host {{ position:absolute; bottom:48px; z-index:3; width:240px; height:240px; border-radius:50%; object-fit:cover; background:#111827; }}
+.host {{ position:absolute; bottom:48px; z-index:3; width:288px; height:288px; border-radius:50%; object-fit:cover; background:#111827; }}
 .host.cat {{ left:36px; }}
 .host.dog {{ right:36px; }}
 .host.talk {{ opacity:0; animation:speak linear 1; }}
@@ -242,6 +242,9 @@ article {{ position:absolute; inset:0; display:grid; place-items:center; padding
   0% {{ opacity:0; }} 2%,98% {{ opacity:1; }} 100% {{ opacity:0; }}
 }}
 @keyframes speak {{ 0%,100% {{ opacity:1; }} }}
+.badge {{ font-size:28px !important; }}
+h1 {{ font-size:47.6px !important; }}
+article {{ font-size:128px !important; }}
 </style></head><body>{short_broll_markup}<div class="badge">{badge}</div><h1>{hook}</h1><div class="deck">{''.join(cards)}</div>{avatars}</body></html>"""
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
@@ -271,7 +274,7 @@ article {{ position:absolute; inset:0; display:grid; place-items:center; padding
                 )
         finally:
             browser.close()
-    _scale_ass_font_sizes("tutorial_short.ass", 1.5)
+    _scale_ass_font_sizes("tutorial_short.ass", 0.8)
     actual_duration = mux_video_audio(
         "tutorial_short_visual.mp4", "tutorial_short.mp3", "tutorial_short.mp4",
         video_filter="ass=tutorial_short.ass",

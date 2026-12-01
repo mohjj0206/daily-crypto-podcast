@@ -107,8 +107,8 @@ def render_tutorial_episode(
                     "layout": "",
                 })
                 inferred_type = {
-                    "chart": "chart", "steps": "illustration",
-                    "compare": "vector",
+                    "chart": "chart", "steps": "broll",
+                    "compare": "broll",
                 }.get(str(card.get("layout") or ""), "broll")
                 scene = normalize_scene(
                     {**card, "visual_type": card.get("visual_type") or inferred_type},
@@ -116,11 +116,7 @@ def render_tutorial_episode(
                 )
                 card.update(scene)
                 query = scene["visual_query"] or query
-                preferred_image_types = {
-                    "photo": ("photo",),
-                    "illustration": ("illustration",),
-                    "vector": ("vector",),
-                }.get(scene["visual_type"])
+                preferred_image_types = ("photo",)
                 try:
                     broll_path = fetch_broll_reel(broll_engine,
                         query, card_durations[index - 1],

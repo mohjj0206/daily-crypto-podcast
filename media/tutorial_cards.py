@@ -40,9 +40,9 @@ def tutorial_card_html(card, chart_markup, broll_path=None, card_duration=12.0):
         body = f'<div class="chart-row">{chart_markup}<aside><p>{truth}</p></aside></div>'
     else:
         body = f'<p class="giant">{headline}</p><p class="sub">{truth}</p>'
-    visual_type = str(card.get("visual_type") or "illustration")
+    visual_type = str(card.get("visual_type") or "broll")
     composition = str(card.get("composition") or (
-        "side_panel" if visual_type in {"photo", "illustration", "vector", "infographic"}
+        "side_panel" if visual_type in {"photo", "infographic"}
         else "full_bleed"
     ))
     use_panel = composition in {"side_panel", "split_panel"} and layout not in {"chart", "compare"}
@@ -108,6 +108,14 @@ p {{ font-size:40px; line-height:1.35; }}
 aside {{ border:4px solid #38bdf8; border-radius:24px; padding:28px; background:rgba(15,23,42,.52); }}
 @keyframes glow {{ 50% {{ text-shadow:0 0 42px rgba(245,158,11,.8); }} }}
 @keyframes pop {{ from {{ opacity:0; transform:translateY(16px); }} to {{ opacity:1; transform:none; }} }}
+/* Match the requested editorial hierarchy across tutorial slide cards. */
+.safe .kicker {{ font-size:23.8px !important; }}
+.safe h1 {{ font-size:37.8px !important; }}
+.safe .giant {{ font-size:184px !important; }}
+.safe .sub {{ font-size:72px !important; }}
+.safe small {{ font-size:64px !important; }}
+.safe p {{ font-size:80px !important; }}
+.safe .steps li {{ font-size:72px !important; }}
 </style></head><body>{broll_markup}{'<div class="broll-shade"></div>' if broll_markup else ''}<div class="safe" style="--card-duration:{max(0.1, float(card_duration)):.3f}s;">
 <div class="tutorial-composition"><div class="tutorial-copy"><div class="kicker">{title}</div><h1>{headline}</h1>{body}{visual_overlay}</div>{visual_panel}</div>
 </div></body></html>"""

@@ -3,6 +3,8 @@
 import inspect
 import unittest
 
+import presentation
+import build_minimal_story
 from media import main_renderer, slide_capture, slide_renderer
 from media import story_capture, story_slides
 
@@ -19,7 +21,8 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("shrinkByRatio", capture_source)
         self.assertIn("ratio * 0.97", capture_source)
         self.assertIn("originalSize * 0.70", capture_source)
-        self.assertIn('const minSize = el => el.matches(".big") ? 28', capture_source)
+        self.assertIn("editorialBaseFontSize", capture_source)
+        self.assertIn('const minSize = el => el.matches(".big") ? 20', capture_source)
         self.assertIn("geometryTolerance = 3", capture_source)
         self.assertIn("safeBottom() + geometryTolerance", capture_source)
         self.assertIn("overflowDetails", capture_source)
@@ -29,6 +32,62 @@ class SlideReadabilityTests(unittest.TestCase):
             capture_source.index("STORY_SLIDE_LAYOUT_AUDIT"),
             capture_source.index("window.startRevealTimeline"),
         )
+    def test_daily_renderer_installs_shared_motion_engine(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        module_source = inspect.getsource(slide_renderer)
+        self.assertIn("from media.slide_motion import MOTION_CSS, build_motion_script", module_source)
+        self.assertIn('build_motion_script(dur_sec, "daily"', source)
+        capture_source = inspect.getsource(slide_capture.capture_slide_video)
+        self.assertIn("window.startPresentationMotion", capture_source)
+
+    def test_daily_layout_recognizes_process_and_fund_flow_topics(self):
+        for title in ("資金流向如何傳導", "交易流程解析", "驗證者如何運作"):
+            self.assertEqual(presentation.assign_daily_layout({"title": title}), "timeline_steps")
+        self.assertEqual(
+            presentation.assign_daily_layout({"title": "驗證流程", "layout": "process_flow"}),
+            "timeline_steps",
+        )
+        self.assertEqual(
+            presentation.assign_daily_layout({
+                "title": "資金驗證流程",
+                "chart": "summary",
+                "role": "thermometer",
+            }),
+            "timeline_steps",
+        )
+        self.assertEqual(
+            presentation.assign_daily_layout({"title": "資產變化", "body": "資金先流入交易所，再進入冷錢包"}),
+            "timeline_steps",
+        )
+
+    def test_process_layout_is_available_and_flow_steps_reach_the_slide(self):
+        pages = build_minimal_story.build_pages({
+            "topic_title": "流程測試",
+            "slides": [{
+                "big": "交易如何完成",
+                "layout": "process_flow",
+                "flow_steps": ["發起交易", "驗證簽章", "寫入區塊"],
+                "lines": ["不應覆蓋流程步驟"],
+            }],
+        })
+        self.assertEqual(pages[1]["layout"], "process_flow")
+        self.assertEqual(pages[1]["lines"], ["發起交易", "驗證簽章", "寫入區塊"])
+        source = inspect.getsource(story_slides._slide_html)
+        self.assertIn('"process_flow"', source)
+        self.assertIn('"process" if is_process_layout', source)
+
+    def test_daily_timeline_reveals_connectors_only_after_next_step(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn('const arrows = Array.from(document.querySelectorAll(".timeline-arrow"))', source)
+        self.assertIn('const visible = cumulativeTimeline && activeIndex > index', source)
+        self.assertIn('arrow.classList.toggle("is-flow-active", visible)', source)
+
+    def test_daily_timeline_keeps_completed_steps_visible(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn('const cumulativeTimeline = !!document.querySelector(".timeline-steps-layout")', source)
+        self.assertIn('const completed = cumulativeTimeline && i < activeIndex', source)
+        self.assertIn('node.classList.add(active ? "is-active" : "is-dimmed")', source)
+
     def test_story_layout_audit_serializes_with_python_json_and_preserves_chinese(self):
         payload = {"passed": True, "reason": "簡報版面正常"}
         serialized = story_capture._serialize_layout_audit(payload)
@@ -72,7 +131,7 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn('"overlay_text": planned_item.get("overlay_text")', main_source)
         self.assertIn('"emphasis_words": planned_item.get("emphasis_words")', main_source)
 
-    def test_daily_renderer_places_illustrations_in_editorial_side_panels(self):
+    def test_daily_renderer_places_real_photo_video_in_editorial_side_panels(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
         self.assertIn("build_visual_panel_markup", source)
         self.assertIn("composition in {\"side_panel\", \"split_panel\"}", source)
@@ -96,11 +155,12 @@ class SlideReadabilityTests(unittest.TestCase):
 
     def test_overflow_fallback_shrinks_text_to_a_readable_floor(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
-        self.assertIn("const minTitleSize = 28", source)
+        self.assertIn("const minTitleSize = 20", source)
         self.assertIn("const minBodySize = 18", source)
         self.assertIn("shrinkByRatio", source)
         self.assertIn("ratio * 0.97", source)
         self.assertIn("originalSize * 0.70", source)
+        self.assertIn("editorialBaseFontSize", source)
         self.assertIn("attempt < 16", source)
 
 
@@ -110,7 +170,7 @@ class SlideReadabilityTests(unittest.TestCase):
         # Proportional fitting reaches the required size in a few measured steps.
         self.assertIn("attempt < 16", source)
         self.assertIn("ratio * 0.97", source)
-        self.assertIn("const minTitleSize = 28", source)
+        self.assertIn("const minTitleSize = 20", source)
 
     def test_capture_reserves_bottom_safe_area_for_active_slide_text(self):
         source = inspect.getsource(slide_capture.capture_slide_video)
@@ -160,7 +220,7 @@ class SlideReadabilityTests(unittest.TestCase):
     def test_readability_floor_prevents_tiny_auto_shrink(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
         self.assertIn("const minBodySize = 18", source)
-        self.assertIn("const minTitleSize = 28", source)
+        self.assertIn("const minTitleSize = 20", source)
         self.assertIn("Math.max(lowerBound, size * factor)", source)
         self.assertNotIn("frame.style.transform =", source)
         self.assertIn("visibleItems()", source)

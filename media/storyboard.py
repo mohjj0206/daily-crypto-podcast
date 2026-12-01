@@ -2,8 +2,8 @@
 
 import re
 
-STORYBOARD_VERSION = 2
-VISUAL_TYPES = {"broll", "photo", "illustration", "vector", "chart", "infographic", "native"}
+STORYBOARD_VERSION = 3
+VISUAL_TYPES = {"broll", "photo", "chart", "infographic", "native"}
 COMPOSITIONS = {"side_panel", "full_bleed", "split_panel", "chart_support", "none"}
 MOTIONS = {
     "slow_zoom_in", "slow_zoom_out", "pan_left", "pan_right",
@@ -39,7 +39,7 @@ def normalize_scene(scene, index, *, fallback_query=""):
     if composition not in COMPOSITIONS:
         composition = (
             "none" if visual_type in ("chart", "native")
-            else "side_panel" if visual_type in ("photo", "illustration", "vector", "infographic")
+            else "side_panel" if visual_type in ("photo", "infographic")
             else "full_bleed"
         )
     prompt = _clean(scene.get("visual_prompt"), MAX_PROMPT_LENGTH)
@@ -47,7 +47,7 @@ def normalize_scene(scene, index, *, fallback_query=""):
     emphasis = scene.get("emphasis_words")
     if not isinstance(emphasis, list):
         emphasis = []
-    emphasis = [_clean(word, 24) for word in emphasis if _clean(word, 24)][:5]
+    emphasis = [_clean(word, 24) for word in emphasis if _clean(word, 24)][:4]
     try:
         scene_id = int(scene.get("scene_id") or index)
         if scene_id < 1:
@@ -57,8 +57,17 @@ def normalize_scene(scene, index, *, fallback_query=""):
     transition = _clean(scene.get("transition") or "fade", 20).lower()
     if transition not in {"fade", "cut", "dissolve", "wipe"}:
         transition = "fade"
+    layout = _clean(scene.get("layout"), 32).lower()
+    if layout not in {"process_flow", "timeline_steps", "data", "metrics", "evidence", "quote"}:
+        layout = ""
+    raw_flow_steps = scene.get("flow_steps")
+    if not isinstance(raw_flow_steps, list):
+        raw_flow_steps = []
+    flow_steps = [_clean(step, 80) for step in raw_flow_steps if _clean(step, 80)][:4]
     return {
         "scene_id": scene_id,
+        "layout": layout,
+        "flow_steps": flow_steps,
         "visual_type": visual_type,
         "composition": composition,
         "visual_query": query,

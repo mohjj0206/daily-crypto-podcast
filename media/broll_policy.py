@@ -53,14 +53,14 @@ def fetch_broll_reel(
             if image_types or motion != "slow_zoom_in":
                 path = engine.fetch_pixabay_image_reel(
                     search_queries, duration, orientation=orientation,
-                    image_types=image_types, motion=motion,
+                    image_types=("photo",), motion=motion,
                 )
             else:
                 path = engine.fetch_pixabay_image_reel(
                     search_queries, duration, orientation=orientation
                 )
             if path:
-                print(f"[{context}] 動態影片未命中，改用通過 OpenCLIP 驗證的 Pixabay 圖片／插畫／向量圖。")
+                print(f"[{context}] 動態影片未命中，改用通過 OpenCLIP 驗證的 Pixabay 真實照片並製作動態推鏡。")
         except Exception as error:
             print(f"[{context}] Pixabay 圖片備援失敗，保留原生動態背景：{type(error).__name__}")
             path = None

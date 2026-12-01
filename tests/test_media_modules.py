@@ -50,6 +50,35 @@ from media.timeline import (
 )
 
 
+class StorySlideEditorialLayoutTests(unittest.TestCase):
+    def test_tutorial_card_uses_requested_title_and_body_scale(self):
+        markup = tutorial_card_html(
+            {"title": "教學主題", "headline": "核心概念", "truth": "這是需要看懂的內容", "layout": "impact"},
+            "",
+        )
+        self.assertIn("font-size:37.8px", markup)
+        self.assertIn("font-size:80px", markup)
+        self.assertIn("font-size:184px", markup)
+
+    def test_story_slide_omits_orphan_index_numbers_and_uses_content_layout(self):
+        markup = _slide_html(
+            {
+                "big": "交易所流出增加代表什麼",
+                "lines": ["長期持有者持續提幣", "短期賣壓可能下降", "仍須觀察現貨成交量"],
+                "metrics": [
+                    {"label": "交易所流出", "value": "12,500 BTC", "detail": "近七日"},
+                    {"label": "現貨成交量", "value": "上升 8%", "detail": "同期比較"},
+                ],
+            },
+            [0.0, 2.0],
+            None,
+            "01",
+        )
+        self.assertIn("layout-metrics", markup)
+        self.assertNotIn('<span class="insight-index">', markup)
+        self.assertIn("長期持有者持續提幣", markup)
+
+
 class TutorialSupportModuleTests(unittest.TestCase):
     def test_extracted_tutorial_helpers_are_importable(self):
         self.assertTrue(callable(mux_tutorial_avatars))
@@ -70,7 +99,7 @@ class AvatarCompositorSubtitleScalingTests(unittest.TestCase):
         from media.avatar_compositor import _scale_ass_font_sizes
         with tempfile.TemporaryDirectory() as directory:
             missing = os.path.join(directory, "missing.ass")
-            _scale_ass_font_sizes(missing, 1.5)
+            _scale_ass_font_sizes(missing, 0.8)
             self.assertFalse(os.path.exists(missing))
 
     def test_ass_font_scaling_is_idempotent(self):
@@ -84,12 +113,12 @@ class AvatarCompositorSubtitleScalingTests(unittest.TestCase):
                     "Format: Name, Fontname, Fontsize, PrimaryColour\n"
                     "Style: Default,Arial,40,&H00FFFFFF\n"
                 )
-            _scale_ass_font_sizes(path, 1.5)
+            _scale_ass_font_sizes(path, 0.8)
             first = open(path, "r", encoding="utf-8").read()
-            _scale_ass_font_sizes(path, 1.5)
+            _scale_ass_font_sizes(path, 0.8)
             second = open(path, "r", encoding="utf-8").read()
             self.assertEqual(first, second)
-            self.assertIn("Style: Default,Arial,60,", second)
+            self.assertIn("Style: Default,Arial,32,", second)
 
 
 class MainRendererModuleTests(unittest.TestCase):
@@ -220,9 +249,9 @@ class TutorialCardModuleTests(unittest.TestCase):
             path = handle.name
         try:
             markup = build_visual_panel_markup(
-                path, title="<UTXO> flow", visual_type="illustration"
+                path, title="<UTXO> flow", visual_type="photo"
             )
-            self.assertIn("visual-panel--illustration", markup)
+            self.assertIn("visual-panel--photo", markup)
             self.assertIn("&lt;UTXO&gt; flow", markup)
             self.assertIn("data:video/mp4;base64,", markup)
             self.assertIn("visual-panel__media", markup)
@@ -237,7 +266,7 @@ class TutorialCardModuleTests(unittest.TestCase):
 
 
 class BrandingModuleTests(unittest.TestCase):
-    def test_minimal_story_uses_side_panel_for_illustration_composition(self):
+    def test_minimal_story_uses_side_panel_for_photo_composition(self):
         import os
         import tempfile
 
@@ -248,12 +277,12 @@ class BrandingModuleTests(unittest.TestCase):
             markup = _slide_html({
                 "big": "UTXO 交易流程",
                 "lines": ["輸入轉換成未花費輸出"],
-                "visual_type": "illustration",
+                "visual_type": "photo",
                 "composition": "side_panel",
                 "visual_prompt": "UTXO transaction flow diagram",
             }, [], path, "01", slide_duration=8)
             self.assertIn("story-composition", markup)
-            self.assertIn("visual-panel--illustration", markup)
+            self.assertIn("visual-panel--photo", markup)
             self.assertNotIn('<video class="broll"', markup)
         finally:
             os.unlink(path)
@@ -270,7 +299,7 @@ class BrandingModuleTests(unittest.TestCase):
         self.assertIn("&lt;BTC&gt;", markup)
         self.assertIn("visual-overlay", markup)
 
-    def test_tutorial_card_uses_side_panel_for_concept_illustration(self):
+    def test_tutorial_card_uses_side_panel_for_photo_composition(self):
         import os
         import tempfile
 
@@ -283,12 +312,12 @@ class BrandingModuleTests(unittest.TestCase):
                 "title": "UTXO 機制",
                 "headline": "輸入與輸出",
                 "truth": "每筆交易建立新的輸出",
-                "visual_type": "illustration",
+                "visual_type": "photo",
                 "composition": "side_panel",
                 "visual_prompt": "transaction input output diagram",
             }, "", path)
             self.assertIn("tutorial-composition", markup)
-            self.assertIn("visual-panel--illustration", markup)
+            self.assertIn("visual-panel--photo", markup)
             self.assertIn("transaction input output diagram", markup)
         finally:
             os.unlink(path)
@@ -495,8 +524,8 @@ class AvatarModuleTests(unittest.TestCase):
         self.assertIn("crop=iw:trunc(ih*0.8/2)*2:0:0", graph)
         self.assertIn("pad=iw:ih*1.25:0:0:color=0x090d16", graph)
         self.assertIn("short.ass", graph)
-        self.assertIn("overlay=x=27:y=1599", graph)
-        self.assertIn("overlay=x=795:y=1599", graph)
+        self.assertIn("overlay=x=27:y=1573", graph)
+        self.assertIn("overlay=x=743:y=1573", graph)
         self.assertIn("between(t,1.000000,2.000000)", graph)
         self.assertIn("between(t,3.000000,4.000000)", graph)
         self.assertEqual(command[-1], "short_final.mp4")
@@ -527,16 +556,16 @@ class AvatarModuleTests(unittest.TestCase):
         self.assertIn("custom.ass", graph)
         self.assertIn("crop=iw:trunc(ih*0.8/2)*2:0:0", graph)
         self.assertIn("pad=iw:ih*1.25:0:0:color=0x090d16", graph)
-        self.assertIn("overlay=x=48:y=899", graph)
-        self.assertIn("overlay=x=1726:y=899", graph)
-        self.assertIn("scale=146:146,format=rgba[cat_idle_scaled]", graph)
-        self.assertIn("scale=146:146,format=rgba[dog_idle_scaled]", graph)
+        self.assertIn("overlay=x=48:y=885", graph)
+        self.assertIn("overlay=x=1698:y=885", graph)
+        self.assertIn("scale=174:174,format=rgba[cat_idle_scaled]", graph)
+        self.assertIn("scale=174:174,format=rgba[dog_idle_scaled]", graph)
         self.assertIn("[cat_talk_scaled]", graph)
         self.assertIn("[dog_talk_scaled]", graph)
         self.assertIn("between(t,2.000000,4.000000)", graph)
         self.assertIn("between(t,5.000000,6.000000)", graph)
         self.assertIn("overlay=x=48", graph)
-        self.assertIn("overlay=x=1726", graph)
+        self.assertIn("overlay=x=1698", graph)
         self.assertEqual(command[-1], "final.mp4")
         self.assertEqual(output, "final.mp4")
         self.assertTrue(run.call_args.kwargs["check"])

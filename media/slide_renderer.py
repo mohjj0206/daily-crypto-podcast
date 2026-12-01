@@ -6,6 +6,7 @@ import json
 import os
 
 from media.slide_capture import capture_slide_video
+from media.slide_motion import MOTION_CSS, build_motion_script
 from media.visual_composition import VISUAL_PANEL_CSS, build_visual_panel_markup
 
 
@@ -1130,6 +1131,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
   padding:0 0 12px !important; border:0 !important; border-radius:0 !important;
   background:transparent !important; box-shadow:none !important; backdrop-filter:none !important;
 }}
+{MOTION_CSS}
 </style>
 </head>
 <body>
@@ -1192,10 +1194,35 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
         title.getBoundingClientRect().bottom > frameBox.bottom - 12 ||
         frame.scrollHeight > frame.clientHeight + 1;
     }};
-    const minTitleSize = 28;
+    if (!frame.dataset.editorialTypographyApplied) {{
+      const titleNodes = [title, ...title.querySelectorAll("*")];
+      const titleSizes = titleNodes.map(el => [el, parseFloat(getComputedStyle(el).fontSize)]);
+      for (const [el, size] of titleSizes) {{
+        if (Number.isFinite(size) && size > 0) el.dataset.editorialBaseFontSize = String(size);
+      }}
+      for (const [el, size] of titleSizes) {{
+        if (Number.isFinite(size) && size > 0) el.style.setProperty("font-size", `${{(size * 0.7).toFixed(1)}}px`, "important");
+      }}
+      const bodyNodes = [...frame.querySelectorAll("*")].filter(el =>
+        !title.contains(el) && [...el.childNodes].some(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim())
+      );
+      for (const el of bodyNodes) if (!allItems.includes(el)) allItems.push(el);
+      const bodySizes = bodyNodes.map(el => [el, parseFloat(getComputedStyle(el).fontSize)]);
+      for (const [el, size] of bodySizes) {{
+        if (Number.isFinite(size) && size > 0) el.dataset.editorialBaseFontSize = String(size);
+      }}
+      for (const [el, size] of bodySizes) {{
+        if (Number.isFinite(size) && size > 0) el.style.setProperty("font-size", `${{(size * 2).toFixed(1)}}px`, "important");
+      }}
+      frame.dataset.editorialTypographyApplied = "true";
+    }}
+    const minTitleSize = 20;
     const minBodySize = 18;
     const baseFontSizes = new Map(
-      [title, ...allItems].map(el => [el, parseFloat(getComputedStyle(el).fontSize)])
+      [title, ...allItems].map(el => [
+        el,
+        parseFloat(el.dataset.editorialBaseFontSize || getComputedStyle(el).fontSize)
+      ])
     );
     const shrinkByRatio = (el, ratio, floor) => {{
       const size = parseFloat(getComputedStyle(el).fontSize);
@@ -1275,19 +1302,27 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
     let clockOffset = 0;
     function apply(activeIndex) {{
       const hasActiveOverlay = activeIndex >= 0 && activeIndex < nodes.length;
+      const cumulativeTimeline = !!document.querySelector(".timeline-steps-layout");
+      const arrows = Array.from(document.querySelectorAll(".timeline-arrow"));
       if (frame) frame.classList.toggle("is-overlay-hidden", !hasActiveOverlay);
       for (let i = 0; i < nodes.length; i++) {{
         const node = nodes[i];
         const active = i === activeIndex;
+        const completed = cumulativeTimeline && i < activeIndex;
         node.classList.remove("is-hidden", "is-active", "is-dimmed");
-        if (active) {{
+        if (active || completed) {{
           node.style.removeProperty("display");
-          node.classList.add("is-active");
+          node.classList.add(active ? "is-active" : "is-dimmed");
         }} else {{
           node.style.setProperty("display", "none", "important");
           node.classList.add("is-hidden");
         }}
       }}
+      arrows.forEach((arrow, index) => {{
+        const visible = cumulativeTimeline && activeIndex > index;
+        arrow.style.visibility = visible ? "visible" : "hidden";
+        arrow.classList.toggle("is-flow-active", visible);
+      }});
     }}
     window.prepareSlideLayout = () => apply(initialIndex);
     window.resetSlideRevealClock = () => {{
@@ -1312,6 +1347,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
     requestAnimationFrame(tick);
   }})();
   </script>
+  <script>{build_motion_script(dur_sec, "daily", slide_data.get("motion") or "auto")}</script>
 </body>
 </html>"""
 

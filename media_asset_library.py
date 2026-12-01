@@ -275,20 +275,23 @@ def prune_library(max_bytes=MAX_LIBRARY_BYTES):
 
 
 def fetch_pixabay_image(
-    keywords, *, orientation="", image_types=("photo", "illustration", "vector"),
+    keywords, *, orientation="", image_types=("photo",),
     cache_dir="assets/image_cache",
 ):
-    """搜尋 Pixabay 照片、插畫與向量圖；候選必須通過 OpenCLIP 語意檢查。"""
+    """只搜尋 Pixabay 真實照片；候選必須通過 OpenCLIP 語意檢查。"""
     queries = [str(keywords)] if isinstance(keywords, str) else list(keywords or [])
     queries = [str(value).strip() for value in queries if str(value).strip()]
-    valid_types = tuple(item for item in image_types if item in ("photo", "illustration", "vector"))
+    valid_types = ("photo",)
     if not queries or not valid_types:
         return None
     from media.broll_visual_relevance import score_image_relevance, is_image_score_cached
 
     for query in queries[:2]:
         # A cached CLIP result remains reusable even after the uncached-score budget is exhausted.
-        cached = pick_assets(query, media_type="image", orientation=orientation, count=4)
+        cached = [
+            item for item in pick_assets(query, media_type="image", orientation=orientation, count=12)
+            if str(item.get("source_id") or "").startswith("pixabay-image:photo:")
+        ]
         for item in cached:
             if not is_image_score_cached(item["path"], query):
                 allowed, reason, snapshot = broll_budget.reserve("image_scores")
@@ -306,12 +309,12 @@ def fetch_pixabay_image(
         return None
     os.makedirs(cache_dir, exist_ok=True)
     for query in queries[:2]:
-        if broll_budget.exhausted("api_requests") or broll_budget.exhausted("image_api_requests"):
+        if broll_budget.exhausted("image_api_requests"):
             print("[Asset Library] 本集 Pixabay 圖片搜尋額度已用完，改用原生動態背景。")
             return None
         query_tokens = _tokens(query)
         for image_type in valid_types:
-            if broll_budget.exhausted("api_requests") or broll_budget.exhausted("image_api_requests"):
+            if broll_budget.exhausted("image_api_requests"):
                 return None
             params = {"key": api_key, "q": query, "image_type": image_type,
                       "safesearch": "true", "per_page": 30, "page": random.randint(1, 5)}
@@ -320,9 +323,8 @@ def fetch_pixabay_image(
             url = "https://pixabay.com/api/?" + urllib.parse.urlencode(params)
             try:
                 allowed_image, image_reason, image_snapshot = broll_budget.reserve("image_api_requests")
-                allowed_api, api_reason, api_snapshot = broll_budget.reserve("api_requests")
-                if not allowed_image or not allowed_api:
-                    print(f"[Asset Library] Pixabay 圖片搜尋停止：{image_reason or api_reason}")
+                if not allowed_image:
+                    print(f"[Asset Library] Pixabay 圖片搜尋停止：{image_reason}")
                     return None
                 request = urllib.request.Request(url, headers={"User-Agent": "daily-crypto-podcast/1.0"})
                 with urllib.request.urlopen(request, timeout=12) as response:

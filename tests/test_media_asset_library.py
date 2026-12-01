@@ -99,7 +99,7 @@ class MediaAssetLibraryTests(unittest.TestCase):
         image_path = self._video("bitcoin.jpg", b"image-bytes")
         media_asset_library.register_asset_file(
             image_path, media_type="image", provider="Pixabay",
-            source_id="pixabay-image:456", title="Bitcoin exchange office",
+            source_id="pixabay-image:photo:456", title="Bitcoin exchange office",
             search_query="bitcoin exchange", tags="bitcoin exchange office trading",
             orientation="horizontal", license_name="Pixabay Content License",
             license_url="https://pixabay.com/service/license/",
@@ -114,7 +114,30 @@ class MediaAssetLibraryTests(unittest.TestCase):
                 )
         self.assertIsNotNone(result)
         self.assertTrue(os.path.isfile(result))
-    def test_pixabay_image_search_supports_photo_illustration_and_vector(self):
+    def test_cached_vector_and_illustration_assets_are_never_reused(self):
+        for name, source_id in (
+            ("vector.png", "pixabay-image:vector:999"),
+            ("illustration.png", "pixabay-image:illustration:998"),
+        ):
+            path = self._video(name, b"image-bytes")
+            media_asset_library.register_asset_file(
+                path, media_type="image", provider="Pixabay",
+                source_id=source_id, title="Bitcoin exchange illustration",
+                search_query="bitcoin exchange", tags="bitcoin exchange",
+                orientation="horizontal", license_name="Pixabay Content License",
+                license_url="https://pixabay.com/service/license/",
+                license_status="commercial_allowed_with_restrictions",
+                attribution_required=False, auto_reuse=True,
+            )
+        with patch.dict(os.environ, {"PIXABAY_API_KEY": ""}):
+            with patch("media.broll_visual_relevance.score_image_relevance",
+                       return_value={"available": True, "accepted": True, "score": 0.99}):
+                result = media_asset_library.fetch_pixabay_image(
+                    "bitcoin exchange", orientation="horizontal"
+                )
+        self.assertIsNone(result)
+
+    def test_pixabay_image_search_is_photo_only_even_when_legacy_types_are_requested(self):
         with patch.dict(os.environ, {"PIXABAY_API_KEY": "test-key"}):
             with patch("urllib.request.urlopen") as urlopen:
                 response = urlopen.return_value.__enter__.return_value
@@ -125,8 +148,22 @@ class MediaAssetLibraryTests(unittest.TestCase):
                     )
         urls = [call.args[0].full_url for call in urlopen.call_args_list]
         self.assertTrue(any("image_type=photo" in url for url in urls))
-        self.assertTrue(any("image_type=illustration" in url for url in urls))
-        self.assertTrue(any("image_type=vector" in url for url in urls))
+        self.assertFalse(any("image_type=illustration" in url for url in urls))
+        self.assertFalse(any("image_type=vector" in url for url in urls))
+
+    def test_photo_fallback_has_reserved_budget_after_video_search_budget_is_exhausted(self):
+        from media import broll_budget
+        with patch.dict(os.environ, {"PIXABAY_API_KEY": "test-key"}):
+            with patch.object(broll_budget, "exhausted",
+                              side_effect=lambda name: name == "api_requests"):
+                with patch.object(broll_budget, "reserve", return_value=(True, "", {})):
+                    with patch("urllib.request.urlopen") as urlopen:
+                        response = urlopen.return_value.__enter__.return_value
+                        response.read.return_value = b'{"hits": []}'
+                        media_asset_library.fetch_pixabay_image(
+                            "bitcoin mining facility", cache_dir=self.root
+                        )
+        self.assertTrue(urlopen.called)
 
     def test_episode_exclusion_allows_rotation(self):
         one = self._register("one.mp4", source_id="pixabay:1:horizontal")
