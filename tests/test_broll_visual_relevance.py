@@ -8,10 +8,10 @@ import broll_engine
 
 class BrollVisualRelevanceTests(unittest.TestCase):
     def test_query_phrases_are_split_and_deduplicated(self):
-        self.assertEqual(
-            visual._query_phrases("bitcoin   mining rigs, bitcoin mining facility"),
-            ["bitcoin mining rigs", "bitcoin mining facility"],
-        )
+        phrases = visual._query_phrases("bitcoin   mining rigs, bitcoin mining facility")
+        self.assertEqual(phrases[:2], ["bitcoin mining rigs", "bitcoin mining facility"])
+        self.assertGreaterEqual(len(phrases), 2)
+        self.assertLessEqual(len(phrases), 6)
 
     def test_missing_visual_model_fails_closed(self):
         with patch.object(visual, "_load_model", side_effect=ImportError("missing torch")):

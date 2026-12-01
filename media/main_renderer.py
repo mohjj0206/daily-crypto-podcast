@@ -431,8 +431,10 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                 manifest_before = list(broll_engine.get_episode_manifest())
                 if broll_query and not use_native_data_visual and visual_type != "native":
                     print(f"[Pixabay B-Roll] 第 {idx} 頁依分鏡意圖搜尋（{visual_type}）：{broll_query}")
+                    # 搜尋同時使用本頁標題、分鏡意圖與正文，避免只依賴抽象 visual_query。
+                    broll_search_context = [title, broll_query, body]
                     broll_path = fetch_broll_reel(broll_engine,
-                        broll_query,
+                        broll_search_context,
                         slide_durations[idx - 1],
                         orientation=broll_engine.HORIZONTAL,
                         clip_seconds=4.0,

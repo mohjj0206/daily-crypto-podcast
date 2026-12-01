@@ -76,6 +76,28 @@ class BrollQueryPlanningTests(unittest.TestCase):
         self.assertEqual(stages["visual_accepted"], 1)
         self.assertEqual(stages["selected_assets"], 1)
 
+    def test_corporate_collateral_story_expands_to_stock_footage_scenes(self):
+        queries = build_search_queries(
+            "corporate financial documents and bitcoin collateral vault"
+        )
+        self.assertTrue(any("corporate finance" in query or "business loan" in query for query in queries))
+        self.assertTrue(any("bank" in query or "financial" in query for query in queries))
+
+    def test_metadata_accepts_topic_overlap_without_exact_scene_alias(self):
+        result = score_metadata_relevance(
+            {"title": "Corporate financial documents", "tags": "business paperwork office accounting"},
+            "corporate financial documents bitcoin collateral vault",
+        )
+        self.assertTrue(result["accepted"])
+        self.assertIn(result["reason"], ("multi_keyword_match", "scene_concept_match"))
+
+    def test_metadata_does_not_accept_entity_only_false_positive(self):
+        result = score_metadata_relevance(
+            {"title": "Bitcoin mining", "tags": "bitcoin mining hardware"},
+            "bitcoin collateral vault",
+        )
+        self.assertFalse(result["accepted"])
+
     def test_central_bank_scene_matches_without_crypto_entity(self):
         result = score_metadata_relevance(
             {"title": "Central bank meeting", "tags": "central bank meeting building"},

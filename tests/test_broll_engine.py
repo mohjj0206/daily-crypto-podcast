@@ -454,6 +454,83 @@ class BrollVisualCandidateRefillTests(unittest.TestCase):
         self.assertEqual(manifest[0]["asset_id"], "880002")
 
 
+class BrollImageGapFillTests(unittest.TestCase):
+    def test_verified_image_fills_partial_video_reel_before_native_background(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as directory:
+            image_reel = os.path.join(directory, "verified-image-reel.mp4")
+            with open(image_reel, "wb") as handle:
+                handle.write(b"image-reel")
+
+            hit = {
+                "id": 991001,
+                "tags": "bitcoin mining rig",
+                "duration": 12,
+                "videos": {"large": {"url": "https://example.test/clip.mp4"}},
+                "pageURL": "https://pixabay.com/videos/example/",
+                "user": "creator",
+            }
+
+            def fake_download(url, path):
+                with open(path, "wb") as handle:
+                    handle.write(b"source-video")
+                return True
+
+            def fake_ffmpeg(command, **kwargs):
+                output = command[-1]
+                with open(output, "wb") as handle:
+                    handle.write(b"rendered")
+                return SimpleNamespace(stdout="")
+
+            def fake_image_reel(keywords, duration, orientation, motion):
+                broll_engine._episode_manifest.append({
+                    "asset_id": "image-991", "asset_type": "image",
+                    "segment_seconds": duration,
+                })
+                return image_reel
+
+            concat_inputs = []
+            original_write_concat = broll_engine._write_concat_list
+
+            def capture_concat(list_path, media_paths):
+                concat_inputs.append(list(media_paths))
+                return original_write_concat(list_path, media_paths)
+
+            broll_engine.reset_episode_rotation()
+            with (
+                patch.object(broll_engine, "_api_key", return_value="test-key"),
+                patch.object(broll_engine.media_asset_library, "find_assets", return_value=[]),
+                patch.object(broll_engine.media_asset_library, "register_asset_file", return_value=None),
+                patch.object(broll_engine, "_query_pixabay", return_value=[hit]),
+                patch.object(broll_engine, "_download", side_effect=fake_download),
+                patch.object(broll_engine, "_score_video_relevance", return_value={
+                    "available": True, "accepted": True, "score": 0.28,
+                    "frame_scores": [0.27, 0.29, 0.28], "reason": "visual_match",
+                }),
+                patch.object(broll_engine, "_probe_media_duration", side_effect=[12.0, 8.0]),
+                patch.object(broll_engine, "_record_history"),
+                patch.object(broll_engine, "_save_short_library_clip", return_value=None),
+                patch.object(broll_engine.random, "shuffle", side_effect=lambda items: None),
+                patch.object(broll_engine, "fetch_pixabay_image_reel", side_effect=fake_image_reel) as image_fallback,
+                patch.object(broll_engine, "_write_concat_list", side_effect=capture_concat),
+                patch.object(broll_engine.subprocess, "run", side_effect=fake_ffmpeg),
+            ):
+                result = broll_engine.fetch_pixabay_broll_reel(
+                    "bitcoin mining", 8, cache_dir=directory, max_clips=2,
+                )
+
+            self.assertIsNotNone(result)
+            image_fallback.assert_called_once()
+            self.assertEqual(image_fallback.call_args.args[1], 4.0)
+            self.assertTrue(any(image_reel in paths for paths in concat_inputs))
+            self.assertTrue(any(
+                item.get("asset_type") == "image" and item.get("segment_seconds") == 4.0
+                for item in broll_engine.get_episode_manifest()
+            ))
+
+
 class PixabayImageMotionTests(unittest.TestCase):
     def test_image_reel_is_rendered_as_animated_video_with_ffmpeg(self):
         import broll_engine

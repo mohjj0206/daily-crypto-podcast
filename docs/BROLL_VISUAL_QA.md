@@ -2,7 +2,7 @@
 
 ## Search and candidate pipeline (v2)
 
-Every narration/storyboard request is converted into up to six short, concrete Pixabay queries before search. Long abstract sentences are mapped to visual scene families such as trader emotion, trading screens, central-bank buildings/meetings, investment portfolios, cybersecurity, server rooms, blockchain networks, and digital payments. A short explicit query is retained for precision; generated scene alternatives improve recall.
+Every narration/storyboard request is converted into up to six short, concrete Pixabay queries before search. Long abstract sentences are mapped to concrete stock-footage scene families, now including corporate finance documents, debt/collateral and lending, liquidity/cash flow, ETFs and institutional investment, energy/fusion, regulation/filings, mergers, cybersecurity, trading screens, and digital payments. A short explicit query is retained for precision; generated scene alternatives improve recall.
 
 Metadata screening now matches scene concepts and synonyms rather than requiring a crypto ticker to appear in stock-footage tags. A Bitcoin story may therefore use a relevant trader, chart, central-bank, or server-room scene. This is only a candidate pre-filter: OpenCLIP still has to validate sampled frames, and unrelated scenes remain rejected.
 
@@ -12,10 +12,10 @@ The search audit records the plan and the number of searches, candidates, metada
 
 Every candidate must pass two independent gates:
 
-1. **Metadata relevance** — the clip's own title and tags must match the asset/entity, scene, and direction terms from the narration-derived search query.
+1. **Metadata relevance** — the clip's own title and tags must match either a scene concept or multiple meaningful topic words from the narration-derived search query. Exact crypto tickers are a bonus, not a requirement; clearly opposite market direction is still rejected.
 2. **Visual relevance** — OpenCLIP ViT-B-32 (`laion2b_s34b_b79k`) compares three sampled frames (20%, 50%, 80% of the source clip) with the narration-derived query phrases.
 
-A clip is selected only when the mean frame cosine similarity is at least **0.22** and at least two sampled frames score **0.20** or higher. These are screening thresholds, not a claim of human editorial approval. Scores and sampled-frame evidence are saved in the B-roll manifest and search audit.
+A clip is selected only when the mean frame cosine similarity is at least **0.205** and at least two sampled frames score **0.18** or higher. These are screening thresholds, not a claim of human editorial approval. Scores and sampled-frame evidence are saved in the B-roll manifest and search audit.
 
 ## Fail-closed behavior
 
@@ -42,7 +42,7 @@ CLIP checks sampled still frames, not every frame or the full narrative. A clip 
 
 ## Final rendered-output audit
 
-The output-validation stage now samples one midpoint frame from up to 12 Pixabay-backed visual segments in the final encoded MP4 and scores each frame against that segment's own narration-derived visual query using the same local OpenCLIP image scorer and 0.22 threshold. Results are stored under each output's `rendered_scene_relevance_qa` manifest entry with accepted/rejected/unavailable counts and per-scene evidence.
+The output-validation stage now samples one midpoint frame from up to 12 Pixabay-backed visual segments in the final encoded MP4 and scores each frame against that segment's own narration-derived visual query using the same local OpenCLIP image scorer and 0.205 threshold. Results are stored under each output's `rendered_scene_relevance_qa` manifest entry with accepted/rejected/unavailable counts and per-scene evidence.
 
 This is a post-render spot check, not a claim that every frame or every word of narration has been semantically verified. Native chart fallbacks are not sent through stock-footage relevance scoring. Missing OpenCLIP/runtime support is reported as unavailable and never blocks a valid render; a measured mismatch is a QA warning for review, not an automatic publish failure.
 

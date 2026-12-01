@@ -35,7 +35,7 @@ _ORIENTATION_WH = {
 # 每個 API 請求的逾時秒數與重試次數。
 _REQUEST_TIMEOUT = 12
 _MAX_RETRIES = 1
-_MAX_QUERIES_PER_REEL = 2
+_MAX_QUERIES_PER_REEL = 4
 _MAX_CANDIDATES_PER_REEL = 10
 
 # 同集輪換狀態：記錄每個版型已用過的清單，避免重複。
@@ -153,14 +153,13 @@ def _build_image_motion_filter(width, height, motion="slow_zoom_in", duration_se
 
 
 def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL, image_types=None, motion='slow_zoom_in'):
-    """將通過 OpenCLIP 驗證的 Pixabay 圖片製成慢速推鏡影片，沿用既有投影片接口。"""
+    """將通過 OpenCLIP 驗證的 Pixabay 照片製成慢速推鏡影片。"""
     try:
         duration = max(1.0, min(float(duration_seconds), 180.0))
     except (TypeError, ValueError):
         return None
-    selected_types = ("photo",)
     image_path = media_asset_library.fetch_pixabay_image(
-        keywords, orientation=orientation, image_types=selected_types,
+        keywords, orientation=orientation, image_types=("photo",),
     )
     if not image_path or not os.path.isfile(image_path):
         return None
@@ -170,19 +169,6 @@ def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL,
         {},
     )
     image_id = str(image_record.get("source_id") or os.path.basename(image_path))
-    if not any(str(item.get("asset_id") or "") == image_id for item in _episode_manifest):
-        _episode_manifest.append({
-            "provider": "Pixabay",
-            "asset_id": image_id,
-            "asset_type": "image",
-            "title": image_record.get("title") or str(keywords),
-            "creator": image_record.get("creator") or "",
-            "source_url": image_record.get("source_url") or "",
-            "license_url": image_record.get("license_url") or "https://pixabay.com/service/license/",
-            "search_query": str(keywords),
-            "orientation": orientation,
-            "local_file": os.path.basename(image_path),
-        })
     digest = os.path.basename(image_path).split(".")[0][:16]
     motion_key = str(motion or "slow_zoom_in").lower()
     if motion_key not in {
@@ -196,21 +182,38 @@ def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL,
         f"pixabay_image_motion_{digest}_{orientation_key}_{motion_key}_{int(duration * 1000)}ms.mp4",
     )
     os.makedirs(os.path.dirname(output), exist_ok=True)
-    if os.path.isfile(output) and os.path.getsize(output) > 0:
-        return output
-    width, height = _ORIENTATION_WH.get(orientation, _ORIENTATION_WH[HORIZONTAL])
-    video_filter = _build_image_motion_filter(width, height, motion, duration)
-    command = ["ffmpeg", "-y", "-v", "error", "-loop", "1", "-i", image_path,
-               "-vf", video_filter, "-t", f"{duration:.3f}", "-r", "30",
-               "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", output]
-    try:
-        subprocess.run(command, check=True, capture_output=True, timeout=max(60, duration * 4))
-        if os.path.isfile(output) and os.path.getsize(output) > 0:
-            return output
-    except Exception as error:
-        print(f"[Pixabay Image] 動態圖片合成失敗：{type(error).__name__}")
-    return None
-
+    if not (os.path.isfile(output) and os.path.getsize(output) > 0):
+        width, height = _ORIENTATION_WH.get(orientation, _ORIENTATION_WH[HORIZONTAL])
+        video_filter = _build_image_motion_filter(width, height, motion, duration)
+        command = ["ffmpeg", "-y", "-v", "error", "-loop", "1", "-i", image_path,
+                   "-vf", video_filter, "-t", f"{duration:.3f}", "-r", "30",
+                   "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", output]
+        try:
+            subprocess.run(command, check=True, capture_output=True, timeout=max(60, duration * 4))
+        except Exception as error:
+            print(f"[Pixabay Image] 動態圖片合成失敗：{type(error).__name__}")
+            return None
+    if not os.path.isfile(output) or os.path.getsize(output) <= 0:
+        return None
+    if not any(
+        str(item.get("asset_id") or "") == image_id and item.get("asset_type") == "image"
+        for item in _episode_manifest
+    ):
+        _episode_manifest.append({
+            "provider": "Pixabay",
+            "asset_id": image_id,
+            "asset_type": "image",
+            "title": image_record.get("title") or str(keywords),
+            "creator": image_record.get("creator") or "",
+            "source_url": image_record.get("source_url") or "",
+            "license_url": image_record.get("license_url") or "https://pixabay.com/service/license/",
+            "search_query": str(keywords),
+            "orientation": orientation,
+            "local_file": os.path.basename(image_path),
+            "segment_seconds": round(duration, 3),
+            "visual_relevance": {"accepted": True, "method": "OpenCLIP image screening"},
+        })
+    return output
 
 def get_episode_stats():
     """回傳本集 Pixabay 使用統計，供製片流程檢查實際覆蓋率。"""
@@ -1050,10 +1053,29 @@ def fetch_pixabay_broll_reel(
             print(f"[Pixabay B-Roll] 串接素材失敗，退回既有動態背景：{error}")
             return None
 
-        # 素材池不足以覆蓋整段口播時，接原生動態背景，不重播舊素材。
-        if elapsed + 0.05 < target_duration:
+        # 影片不足的部分先用通過 OpenCLIP 的照片補足；照片仍不足時才用原生動態簡報。
+        timeline_paths = [concat_path]
+        remainder = max(0.0, target_duration - elapsed)
+        if remainder > 0.5:
+            image_duration = min(remainder, 180.0)
+            try:
+                image_reel = fetch_pixabay_image_reel(
+                    queries, image_duration, orientation=orient, motion="slow_zoom_in",
+                )
+            except Exception as error:
+                image_reel = None
+                _audit_broll("image_fallback_error", error=type(error).__name__)
+            if image_reel and os.path.isfile(image_reel) and os.path.getsize(image_reel) > 0:
+                timeline_paths.append(image_reel)
+                remainder = max(0.0, remainder - image_duration)
+                _audit_broll(
+                    "image_fallback_selected",
+                    duration_seconds=round(image_duration, 3),
+                    query_count=len(queries),
+                    path=os.path.basename(image_reel),
+                )
+        if remainder > 0.5:
             fallback_path = os.path.join(work, "motion_fallback.mp4")
-            remainder = target_duration - elapsed
             try:
                 subprocess.run(
                     [
@@ -1068,7 +1090,16 @@ def fetch_pixabay_broll_reel(
                     ],
                     check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 )
-                _write_concat_list(list_path, [concat_path, fallback_path])
+                timeline_paths.append(fallback_path)
+            except (OSError, subprocess.CalledProcessError) as error:
+                _episode_stats[orient]["failed"] += required
+                print(f"[Pixabay B-Roll] 原生動態補尾失敗，整段退回原生動態背景：{error}")
+                return None
+        if len(timeline_paths) == 1:
+            os.replace(concat_path, reel_path)
+        else:
+            _write_concat_list(list_path, timeline_paths)
+            try:
                 subprocess.run(
                     ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_path,
                      "-c:v", "libx264", "-preset", "ultrafast", "-crf", "27",
@@ -1076,12 +1107,9 @@ def fetch_pixabay_broll_reel(
                     check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 )
             except (OSError, subprocess.CalledProcessError) as error:
-                # 不可把比旁白短的 B-roll 交給剪輯器；呼叫端會使用完整的原生動態背景。
                 _episode_stats[orient]["failed"] += required
-                print(f"[Pixabay B-Roll] 原生動態補尾失敗，整段退回原生動態背景：{error}")
+                print(f"[Pixabay B-Roll] 影片／圖片／簡報串接失敗，退回原生動態背景：{error}")
                 return None
-        else:
-            os.replace(concat_path, reel_path)
 
     # 最後再次量測成品，避免 FFmpeg 編碼、concat 或補尾異常造成畫面早於旁白結束。
     final_duration = _probe_media_duration(reel_path)

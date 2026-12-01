@@ -212,7 +212,7 @@ def audit_rendered_scene_relevance(video_path, visual_timeline, *, max_scenes=12
             "accepted": 0, "rejected": 0, "unavailable": 0, "scenes": [],
         }
 
-    from media.broll_visual_relevance import score_image_relevance
+    from media.broll_visual_relevance import score_image_relevance, MIN_MEAN_SIMILARITY
 
     results = []
     for candidate in candidates:
@@ -253,7 +253,7 @@ def audit_rendered_scene_relevance(video_path, visual_timeline, *, max_scenes=12
         "rejected": rejected,
         "unavailable": unavailable,
         "model": "OpenCLIP ViT-B-32 laion2b_s34b_b79k",
-        "threshold": 0.22,
+        "threshold": MIN_MEAN_SIMILARITY,
         "sampling": "one midpoint frame from each selected final-output visual segment",
         "scenes": results,
     }

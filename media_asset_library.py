@@ -285,6 +285,7 @@ def fetch_pixabay_image(
     if not queries or not valid_types:
         return None
     from media.broll_visual_relevance import score_image_relevance, is_image_score_cached
+    from media.broll_query import score_metadata_relevance
 
     for query in queries[:2]:
         # A cached CLIP result remains reusable even after the uncached-score budget is exhausted.
@@ -335,8 +336,11 @@ def fetch_pixabay_image(
                 print(f"[Asset Library] Pixabay {image_type} 搜尋失敗：{type(error).__name__}")
                 continue
             for hit in hits:
-                hit_tokens = _tokens(hit.get("tags") or "")
-                if not query_tokens or len(query_tokens.intersection(hit_tokens)) / len(query_tokens) < 0.30:
+                hit_tags = str(hit.get("tags") or "")
+                metadata = score_metadata_relevance(
+                    {"title": hit_tags, "tags": hit_tags}, query,
+                )
+                if not metadata.get("accepted"):
                     continue
                 image_url = hit.get("largeImageURL") or hit.get("webformatURL")
                 if not image_url:
