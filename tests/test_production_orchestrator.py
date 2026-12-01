@@ -115,6 +115,42 @@ class ProductionOrchestratorTests(unittest.TestCase):
             self.assertIn("content_integrity", [stage["name"] for stage in report["stages"]])
             require_publish_ready(report_path, pipeline="daily")
 
+    def test_av_alignment_warnings_are_reported_but_do_not_block_publish(self):
+        with tempfile.TemporaryDirectory() as directory:
+            report_path = os.path.join(directory, "qa.json")
+            manifest_path = os.path.join(directory, "manifest.json")
+            with open(manifest_path, "w", encoding="utf-8") as handle:
+                json.dump({
+                    "pipeline": "daily_main",
+                    "output_validation": {"main": {"status": "passed"}},
+                    "narration_visual_alignment": {
+                        "status": "warning",
+                        "narration_segment_count": 2,
+                        "mapped_segment_count": 1,
+                        "visual_coverage_ratio": 0.5,
+                        "subtitle_coverage_ratio": 1.0,
+                        "warning_count": 1,
+                        "warnings": [{
+                            "code": "narration_without_visual_coverage",
+                            "segment": 2,
+                            "coverage_ratio": 0.0,
+                            "message": "第二句沒有對應畫面",
+                        }],
+                    },
+                }, handle)
+            report = update_production_qa_report(
+                manifest_path, output_path=report_path,
+                integrity_path=os.path.join(directory, "missing-integrity.json"),
+            )
+            self.assertTrue(report["publish_ready"])
+            self.assertEqual(report["technical_status"], "passed")
+            self.assertIn("narration_visual_subtitle_alignment",
+                          [stage["name"] for stage in report["stages"]])
+            self.assertEqual(report["advisory_warning_count"], 1)
+            self.assertEqual(report["warnings"][0]["code"],
+                             "narration_without_visual_coverage")
+            require_publish_ready(report_path, pipeline="daily")
+
     def test_publish_gate_rejects_missing_or_failed_main_video(self):
         with tempfile.TemporaryDirectory() as directory:
             path = os.path.join(directory, "qa.json")
