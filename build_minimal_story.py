@@ -41,7 +41,7 @@ from media.crypto_visuals import build_coin_badges_html, coin_icon_credit
 from media.story_capture import render_slide_video
 from media.avatar_compositor import (mux_speaker_avatars as _mux_speaker_avatars, mux_vertical_speaker_avatars as _mux_vertical_speaker_avatars)
 
-from scripts.content_integrity import build_integrity_report, write_integrity_report
+from scripts.content_integrity import build_integrity_report, write_integrity_report, update_integrity_report
 
 from scripts.story_research import (
     _custom_target_range,
@@ -1088,6 +1088,21 @@ def render_main_story(story):
         reaction_intervals=story_reactions,
     )
     print(f"[Minimal] 主片完成：story_main.mp4（口播 {dialogue_end:.1f}s + 片尾）")
+    final_duration = verify_media_output("story_main.mp4", require_audio=True)
+    update_integrity_report(
+        {
+            "tts_duration_seconds": round(dialogue_end, 3),
+            "expected_video_duration_seconds": round(dialogue_end + OUTRO_PAUSE + OUTRO_DURATION, 3),
+            "final_video_duration_seconds": round(final_duration, 3),
+            "video_duration_delta_seconds": round(
+                final_duration - (dialogue_end + OUTRO_PAUSE + OUTRO_DURATION), 3
+            ),
+            "tts_timeline_verified": True,
+            "final_video_verified": True,
+        },
+        {"render_output": "story_main.mp4"},
+    )
+    print(f"[Minimal] 成片時長驗證：{final_duration:.2f}s")
     return {
         "dialogue_end": dialogue_end,
         "pages": page_data,
