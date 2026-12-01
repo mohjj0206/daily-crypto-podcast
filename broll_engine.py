@@ -20,6 +20,7 @@ import tempfile
 import media_asset_library
 from media.broll_query import build_search_queries, score_metadata_relevance
 from media.broll_visual_relevance import score_video_relevance
+from media import broll_budget
 
 # ── 常數 ──────────────────────────────────────────────
 HORIZONTAL = "horizontal"
@@ -33,7 +34,9 @@ _ORIENTATION_WH = {
 # 只使用由口播內容產生的具體英文關鍵字；缺少有效關鍵字時不搜尋無關通用素材。
 # 每個 API 請求的逾時秒數與重試次數。
 _REQUEST_TIMEOUT = 12
-_MAX_RETRIES = 2
+_MAX_RETRIES = 1
+_MAX_QUERIES_PER_REEL = 2
+_MAX_CANDIDATES_PER_REEL = 10
 
 # 同集輪換狀態：記錄每個版型已用過的清單，避免重複。
 _episode_used = {HORIZONTAL: [], VERTICAL: []}
@@ -99,6 +102,7 @@ def _record_history(items):
 def reset_episode_rotation():
     """每集重置片內狀態，但保留跨集素材使用歷史。"""
     _load_history()
+    broll_budget.reset_episode_budget()
     _episode_used[HORIZONTAL] = []
     _episode_used[VERTICAL] = []
     _episode_used_ids.clear()
@@ -282,6 +286,14 @@ def _audit_broll(event, **details):
 
 def _api_key():
     return (os.environ.get("PIXABAY_API_KEY") or "").strip()
+
+
+def _score_video_relevance(path, query):
+    allowed, reason, snapshot = broll_budget.reserve("video_scores")
+    if not allowed:
+        _audit_broll("budget_exhausted", budget="video_scores", reason=reason, snapshot=snapshot)
+        return {"available": False, "accepted": False, "score": 0.0, "reason": reason, "model": "OpenCLIP budget guard"}
+    return score_video_relevance(path, query)
 
 
 
@@ -515,7 +527,7 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
             )
         if record:
             local = record["path"]
-            visual = score_video_relevance(local, query)
+            visual = _score_video_relevance(local, query)
             _audit_broll(
                 "library_visual_screen", query=query,
                 asset_key=record.get("asset_key"), title=record.get("title", ""),
