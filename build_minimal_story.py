@@ -444,6 +444,21 @@ def _build_custom_prompt(material, prices, target_min_chars=None, target_max_cha
 """
 
 
+def _transcript_section_has_dedicated_narration(title, slides):
+    """Require an exact, single-act slide tag and real narration for verbatim transcripts."""
+    for slide in slides or []:
+        tags = [
+            str(section).strip()
+            for section in (slide.get("source_sections") or [])
+            if str(section).strip()
+        ]
+        if tags == [str(title).strip()]:
+            dialogue = slide.get("dialogue") or []
+            if any(str(item.get("text") or "").strip() for item in dialogue):
+                return True
+    return False
+
+
 def build_custom_story(material, prices):
     """優先辨識已完成的主持人逐字稿，直接分鏡保留；一般研究筆記才交由 AI 編劇。"""
     transcript_markers = sum(
@@ -463,11 +478,14 @@ def build_custom_story(material, prices):
             + sum(len(text) for slide in story["slides"] for _, text in slide["dialogue"])
             + sum(len(text) for _, text in story.get("closing") or [])
         )
+        # A verbatim transcript is segmented mechanically by act, not rewritten into
+        # editorial summaries. Short but valid acts must not fail the generic 400-char
+        # semantic-coverage threshold used for AI-authored slides.
         missing = [
             section for section in required_sections
-            if not _section_covered_by_tagged_slides(
-                section, story["slides"], required_sections
-            )[0]
+            if not _transcript_section_has_dedicated_narration(
+                section, story["slides"]
+            )
         ]
         print(
             "[Minimal] 已辨識為完整主持人逐字稿，略過生成式 AI 改寫；"
