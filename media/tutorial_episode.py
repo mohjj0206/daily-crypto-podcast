@@ -6,6 +6,7 @@ from media.emotional_reactions import build_reaction_intervals, write_reaction_r
 from media.storyboard import normalize_scene
 from media.broll_policy import attach_output_validation, fetch_broll_reel, write_broll_report
 from media.ffmpeg_utils import verify_media_output
+from media.tts import synthesize_segments
 
 
 def render_tutorial_episode(
@@ -13,7 +14,6 @@ def render_tutorial_episode(
 ):
     import base64
     import os
-    from concurrent.futures import ThreadPoolExecutor
     sync_playwright = dependencies["sync_playwright"]
     presentation = dependencies["presentation"]
     broll_engine = dependencies["broll_engine"]
@@ -37,12 +37,12 @@ def render_tutorial_episode(
     for card in cards:
         for line in card.get("lines") or []:
             flat.append((line.get("role") or "男", line.get("text") or ""))
-    with ThreadPoolExecutor(max_workers=5) as pool:
-        results = list(pool.map(
-            lambda item: synth_audio_segment((item[0], item[1]), "tseg"),
-            list(enumerate(flat)),
-        ))
-    results.sort(key=lambda item: item[0])
+    results = synthesize_segments(
+        enumerate(flat),
+        lambda item: synth_audio_segment((item[0], item[1]), "tseg"),
+        max_workers=5,
+        context="Tutorial Main",
+    )
     intro_dur, has_intro = tutorial_intro_and_outro(intro_seconds, outro_seconds, outro_pause)
     narration_timeline = NarrationTimeline(start_time=intro_dur)
     speaker_intervals = narration_timeline.speaker_intervals
