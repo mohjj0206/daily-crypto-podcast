@@ -35,7 +35,7 @@ jobs:
           touch assets/broll_history.json
 
       - name: Restore cross-episode B-roll history
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: assets/broll_history.json
           key: broll-history-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -109,6 +109,7 @@ jobs:
           playwright install chromium --with-deps
 
       - name: Run render and upload script
+        id: build_video
         env:
           TEST_MODE: ${{ inputs.test_mode || 'false' }}
           # 正式渲染預設自動上傳；手動可明確關閉。測試模式由 Python 端強制跳過上傳。
@@ -125,9 +126,16 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: python build_and_upload.py
 
+      - name: Save cross-episode B-roll history
+        if: ${{ success() && inputs.test_mode != true }}
+        uses: actions/cache/save@v4
+        with:
+          path: assets/broll_history.json
+          key: broll-history-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+
       - name: Pack and encrypt media asset library
         id: pack_media_library
-        if: ${{ always() }}
+        if: ${{ always() && inputs.test_mode != true }}
         env:
           ASSET_LIBRARY_KEY: ${{ secrets.ASSET_LIBRARY_KEY }}
         run: |
@@ -153,7 +161,7 @@ jobs:
           key: media-library-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Publish preview to GitHub Releases
-        if: ${{ success() && hashFiles('daily_main.mp4') != '' }}
+        if: ${{ success() && inputs.test_mode != true && hashFiles('daily_main.mp4') != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -175,9 +183,12 @@ jobs:
           [ -f daily_slide_layout_audit.jsonl ] && FILES+=(daily_slide_layout_audit.jsonl)
 
           if [ ${#FILES[@]} -gt 0 ]; then
-            echo "正在發布預覽至 latest-preview Release..."
-            gh release view latest-preview >/dev/null 2>&1 || gh release create latest-preview --title "Latest Preview" --notes "Automated video preview"
-            gh release upload latest-preview "${FILES[@]}" --clobber
+            PREVIEW_TAG="latest-preview-daily"
+            echo "正在發布每日晨報預覽至 ${PREVIEW_TAG} Release..."
+            gh release view "${PREVIEW_TAG}" >/dev/null 2>&1 || gh release create "${PREVIEW_TAG}" --target "${GITHUB_SHA}" --title "每日晨報 Preview" --notes "Pipeline: daily\nRun: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}\nCommit: ${GITHUB_SHA}"
+            gh release upload "${PREVIEW_TAG}" "${FILES[@]}" --clobber
+            echo "預覽 Release：${PREVIEW_TAG}"
+            echo "YouTube 發布時，Workflow 選擇 daily。" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "找不到預覽影音檔案，略過 Release 發布。"
           fi

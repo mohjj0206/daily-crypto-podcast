@@ -13,7 +13,10 @@ on:
       - "tests/**"
       - "requirements*.txt"
       - "docs/**"
-      - ".github/workflows/validate.yml"
+      - ".github/workflows/**"
+      - ".github/actions/**"
+      - "*.yml"
+      - "*.yaml"
   pull_request:
     paths:
       - "*.py"
@@ -23,7 +26,10 @@ on:
       - "scripts/**"
       - "tests/**"
       - "requirements*.txt"
-      - ".github/workflows/validate.yml"
+      - ".github/workflows/**"
+      - ".github/actions/**"
+      - "*.yml"
+      - "*.yaml"
   workflow_dispatch:
 
 permissions:

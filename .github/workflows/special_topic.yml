@@ -48,7 +48,7 @@ jobs:
           touch assets/broll_history.json
 
       - name: Restore cross-episode B-roll history
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: assets/broll_history.json
           key: broll-history-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -122,6 +122,7 @@ jobs:
           playwright install chromium --with-deps
 
       - name: Render evergreen tutorial
+        id: build_video
         env:
           MODE: evergreen
           TEST_MODE: ${{ inputs.test_mode || 'false' }}
@@ -141,9 +142,16 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: python build_special_topic.py
 
+      - name: Save cross-episode B-roll history
+        if: ${{ success() && inputs.test_mode != true }}
+        uses: actions/cache/save@v4
+        with:
+          path: assets/broll_history.json
+          key: broll-history-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+
       - name: Pack and encrypt media asset library
         id: pack_media_library
-        if: ${{ always() }}
+        if: ${{ always() && inputs.test_mode != true }}
         env:
           ASSET_LIBRARY_KEY: ${{ secrets.ASSET_LIBRARY_KEY }}
         run: |
@@ -169,7 +177,7 @@ jobs:
           key: media-library-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Publish preview to GitHub Releases
-        if: ${{ (success() || failure()) && hashFiles('tutorial_main.mp4') != '' }}
+        if: ${{ success() && inputs.test_mode != true && hashFiles('tutorial_main.mp4') != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -185,9 +193,12 @@ jobs:
           [ -f topic_broll_manifest.json ] && FILES+=(topic_broll_manifest.json)
 
           if [ ${#FILES[@]} -gt 0 ]; then
-            echo "正在發布教學預覽至 latest-preview Release..."
-            gh release view latest-preview >/dev/null 2>&1 || gh release create latest-preview --title "Latest Preview" --notes "Automated video preview"
-            gh release upload latest-preview "${FILES[@]}" --clobber
+            PREVIEW_TAG="latest-preview-tutorial"
+            echo "正在發布常青教學預覽至 ${PREVIEW_TAG} Release..."
+            gh release view "${PREVIEW_TAG}" >/dev/null 2>&1 || gh release create "${PREVIEW_TAG}" --target "${GITHUB_SHA}" --title "常青教學 Preview" --notes "Pipeline: tutorial\nRun: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}\nCommit: ${GITHUB_SHA}"
+            gh release upload "${PREVIEW_TAG}" "${FILES[@]}" --clobber
+            echo "預覽 Release：${PREVIEW_TAG}"
+            echo "YouTube 發布時，Workflow 選擇 tutorial。" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "找不到預覽影音檔案，略過 Release 發布。"
           fi
