@@ -158,7 +158,7 @@ def build_transcript_story_data(material):
         if stripped.startswith(("主持人 A：", "主持人 A:", "主持人 B：", "主持人 B:")):
             flush_paragraph()
             role = "男" if stripped.startswith(("主持人 A：", "主持人 A:")) else "女"
-            speaker_text = re.sub(r"^主持人\\s*[AB]\\s*[：:]\\s*", "", stripped)
+            speaker_text = stripped.split("：", 1)[1] if "：" in stripped else stripped.split(":", 1)[1]
             if speaker_text:
                 paragraph.append(speaker_text)
             continue
