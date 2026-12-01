@@ -533,7 +533,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "visual_type": visual_type,
                     "composition": planned_item.get("composition") or (
                         "none" if visual_type in ("chart", "native")
-                        else "side_panel" if visual_type in ("photo", "illustration", "vector", "infographic")
+                        else "side_panel" if visual_type in ("photo", "infographic")
                         else "full_bleed"
                     ),
                     "visual_query": broll_query,
