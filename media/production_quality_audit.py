@@ -12,6 +12,8 @@ import re
 def _plain_text(value):
     text = str(value or "")
     text = re.sub(r"\{[^}]*\}", "", text)
+    text = re.sub(r"\[[^\]]*\]", "", text)
+    text = re.sub(r"【[^】]*】", "", text)
     text = re.sub(r"<[^>]+>", "", text)
     text = text.replace("\\N", " ").replace("\\n", " ")
     text = re.sub(r"\s+", "", text).lower()
