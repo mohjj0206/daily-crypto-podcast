@@ -377,8 +377,8 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
 
 /* Shared 80/20 layout: story slides use the upper 80%; lower 20% stays clear for hosts and captions. */
 .stage .content {{
-  left:5% !important; right:5% !important; top:4% !important; width:90% !important;
-  height:auto !important; max-height:76% !important; padding:0 !important; margin:0 !important;
+  left:5% !important; right:5% !important; top:2% !important; width:90% !important;
+  height:auto !important; max-height:78% !important; padding:0 !important; margin:0 !important;
   border:0 !important; border-radius:0 !important; background:transparent !important;
   box-shadow:none !important; backdrop-filter:none !important;
 }}
