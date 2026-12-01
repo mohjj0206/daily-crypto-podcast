@@ -57,25 +57,54 @@ def _video_duration(path):
 
 
 def _sample_frames(path, duration, count=3):
+    """Decode all CLIP sample frames in one FFmpeg process instead of one process per frame."""
     from PIL import Image
 
-    frames = []
-    for fraction in (0.2, 0.5, 0.8)[:count]:
-        timestamp = min(max(0.05, duration * fraction), max(0.05, duration - 0.05))
-        result = subprocess.run(
-            [
-                "ffmpeg", "-v", "error", "-ss", f"{timestamp:.3f}", "-i", path,
-                "-frames:v", "1", "-vf",
-                "scale=256:256:force_original_aspect_ratio=increase,crop=224:224",
-                "-f", "image2pipe", "-vcodec", "png", "pipe:1",
-            ],
-            check=True, capture_output=True, timeout=25,
+    fractions = (0.2, 0.5, 0.8)[:max(2, min(3, int(count)))]
+    timestamps = [
+        min(max(0.05, duration * fraction), max(0.05, duration - 0.05))
+        for fraction in fractions
+    ]
+    command = ["ffmpeg", "-v", "error"]
+    for timestamp in timestamps:
+        command.extend(["-ss", f"{timestamp:.3f}", "-i", path])
+    filters = []
+    labels = []
+    for index in range(len(timestamps)):
+        label = f"frame{index}"
+        filters.append(
+            f"[{index}:v]scale=224:224:force_original_aspect_ratio=increase,"
+            f"crop=224:224,setsar=1[{label}]"
         )
-        if result.stdout:
-            frames.append(Image.open(io.BytesIO(result.stdout)).convert("RGB"))
-    if len(frames) < 2:
-        raise ValueError("fewer_than_two_decodable_frames")
-    return frames
+        labels.append(f"[{label}]")
+    filters.append("".join(labels) + f"hstack=inputs={len(labels)}[contact]")
+    command.extend([
+        "-filter_complex", ";".join(filters), "-map", "[contact]",
+        "-frames:v", "1", "-f", "image2pipe", "-vcodec", "png", "pipe:1",
+    ])
+    result = subprocess.run(command, check=True, capture_output=True, timeout=30)
+    if not result.stdout:
+        raise ValueError("no_decodable_video_frames")
+    with Image.open(io.BytesIO(result.stdout)) as contact:
+        contact = contact.convert("RGB")
+        width, height = contact.size
+        if height < 1 or width < len(timestamps) * 224:
+            raise ValueError("invalid_contact_sheet_dimensions")
+        return [
+            contact.crop((index * 224, 0, (index + 1) * 224, 224)).copy()
+            for index in range(len(timestamps))
+        ]
+
+
+@functools.lru_cache(maxsize=256)
+def _cached_text_features(phrases, prompt_prefix):
+    """Encode each query's text embeddings once and reuse them across candidate assets."""
+    torch, model, _, tokenizer = _load_model()
+    prompts = [f"{prompt_prefix} {phrase}." for phrase in phrases]
+    text_batch = tokenizer(prompts)
+    with torch.inference_mode():
+        features = model.encode_text(text_batch)
+        return features / features.norm(dim=-1, keepdim=True)
 
 
 def _query_phrases(query):
@@ -106,13 +135,10 @@ def _score_image_relevance_uncached(image_path, query):
         torch, model, preprocess, tokenizer = _load_model()
         with Image.open(image_path) as source:
             image_batch = torch.stack([preprocess(source.convert("RGB"))])
-        prompts = [f"An editorial image illustrating {phrase}." for phrase in phrases]
-        text_batch = tokenizer(prompts)
         with torch.inference_mode():
             image_features = model.encode_image(image_batch)
-            text_features = model.encode_text(text_batch)
             image_features = image_features / image_features.norm(dim=-1, keepdim=True)
-            text_features = text_features / text_features.norm(dim=-1, keepdim=True)
+            text_features = _cached_text_features(tuple(phrases), "An editorial image illustrating")
             score = float((image_features @ text_features.T).max().item())
         accepted = score >= MIN_MEAN_SIMILARITY
         return {"available": True, "accepted": accepted, "score": round(score, 4),
@@ -141,13 +167,10 @@ def _score_video_relevance_uncached(video_path, query):
         duration = _video_duration(video_path)
         frames = _sample_frames(video_path, duration)
         image_batch = torch.stack([preprocess(frame) for frame in frames])
-        prompts = [f"A video frame showing {phrase}." for phrase in phrases]
-        text_batch = tokenizer(prompts)
         with torch.inference_mode():
             image_features = model.encode_image(image_batch)
-            text_features = model.encode_text(text_batch)
             image_features = image_features / image_features.norm(dim=-1, keepdim=True)
-            text_features = text_features / text_features.norm(dim=-1, keepdim=True)
+            text_features = _cached_text_features(tuple(phrases), "A video frame showing")
             similarities = (image_features @ text_features.T).max(dim=1).values
         frame_scores = [round(float(value), 4) for value in similarities.tolist()]
         mean_score = sum(frame_scores) / len(frame_scores)
@@ -247,6 +270,7 @@ def clear_visual_relevance_cache():
     """Clear process-local visual-score caches, primarily for isolated tests."""
     _cached_image_score.cache_clear()
     _cached_video_score.cache_clear()
+    _cached_text_features.cache_clear()
     _image_score_keys.clear()
     _video_score_keys.clear()
 
