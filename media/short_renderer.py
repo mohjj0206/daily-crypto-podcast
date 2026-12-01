@@ -17,6 +17,7 @@ from media.timeline import NarrationTimeline
 from media.subtitles import allocate_single_line_caption_events, clean_caption_text, highlight_ass_keywords
 from media.tts import synthesize_segments
 from media.storyboard import normalize_scene
+from media.short_strategy import build_short_beats
 
 
 
@@ -268,15 +269,19 @@ def render_short_video(sdata, mdata, config, *, dependencies):
         f'<img class="avatar dog" alt="比特汪" src="data:image/png;base64,{host_image_data(host_assets["dog_idle"])}">'
     )
 
-    short_highlight_state = {"remaining": 3}
-    short_highlights = [
-        highlight_key_numbers(headline_for_short[:34], short_highlight_state),
-        highlight_key_numbers(script_writer.clean_slide_text(short_core_conflict)[:42], short_highlight_state),
+    short_highlight_state = {"remaining": 4}
+    short_beats = build_short_beats(
+        headline_for_short, short_core_conflict, short_summary,
         "完整市場解析，點擊頻道觀看",
+        total_duration=short_audio_duration,
+    )
+    short_highlights = [
+        highlight_key_numbers(script_writer.clean_slide_text(item["text"]), short_highlight_state)
+        for item in short_beats
     ]
     highlights_markup = "".join(
-        f'<li style="--delay:{index * 0.6:.1f}s">{highlight}</li>'
-        for index, highlight in enumerate(short_highlights)
+        f'<li data-beat="{html.escape(item["role"])}" style="--delay:{item["delay_seconds"]:.2f}s">{highlight}</li>'
+        for item, highlight in zip(short_beats, short_highlights)
     )
     fear_stat = ""
     if today_fng:
