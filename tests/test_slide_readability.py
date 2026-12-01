@@ -98,6 +98,7 @@ class SlideReadabilityTests(unittest.TestCase):
     def test_capture_reserves_bottom_safe_area_for_active_slide_text(self):
         source = inspect.getsource(slide_capture.capture_slide_video)
         self.assertIn("frame.style.setProperty('height', '80%', 'important');", source)
+        self.assertIn("frame.style.setProperty('max-height', '80%', 'important');", source)
         self.assertIn("rect.bottom > frameBox.bottom - 12", inspect.getsource(slide_renderer.render_animated_slide))
 
 
