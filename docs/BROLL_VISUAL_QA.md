@@ -44,6 +44,6 @@ CLIP checks sampled still frames, not every frame or the full narrative. A clip 
 
 The output-validation stage now samples one midpoint frame from up to 12 Pixabay-backed visual segments in the final encoded MP4 and scores each frame against that segment's own narration-derived visual query using the same local OpenCLIP image scorer and 0.22 threshold. Results are stored under each output's `rendered_scene_relevance_qa` manifest entry with accepted/rejected/unavailable counts and per-scene evidence.
 
-This is a post-render spot check, not a claim that every frame or every word of narration has been semantically verified. Native chart/vector fallbacks are not sent through stock-footage relevance scoring. Missing OpenCLIP/runtime support is reported as unavailable and never blocks a valid render; a measured mismatch is a QA warning for review, not an automatic publish failure.
+This is a post-render spot check, not a claim that every frame or every word of narration has been semantically verified. Native chart fallbacks are not sent through stock-footage relevance scoring. Missing OpenCLIP/runtime support is reported as unavailable and never blocks a valid render; a measured mismatch is a QA warning for review, not an automatic publish failure.
 
 The rendered-frame sampler also records the longest consecutive near-identical frame run. Warning thresholds remain format-specific: 4.5 seconds for Shorts and 24 seconds for long-form. These are diagnostic flags, not universal editorial cut rules.
