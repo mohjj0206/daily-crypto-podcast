@@ -1147,7 +1147,7 @@ def fetch_pixabay_broll_reel(
         # 影片不足的部分先用通過 OpenCLIP 的照片補足；照片仍不足時才用原生動態簡報。
         timeline_paths = [concat_path]
         remainder = max(0.0, target_duration - elapsed)
-        if remainder > 0.5:
+        if remainder > 0.5 and not broll_budget.exhausted("elapsed_seconds"):
             image_duration = min(remainder, 180.0)
             try:
                 image_reel = fetch_pixabay_image_reel(
