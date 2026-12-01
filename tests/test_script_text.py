@@ -34,7 +34,7 @@ class ScriptTextTests(unittest.TestCase):
     def test_slide_control_number_artifacts_are_removed_without_losing_real_numbers(self):
         cleaned = clean_slide_text("[SLIDE_12]\n第 3 頁\nBTC 價格 $87,500，RSI 42。\nPage 4")
         self.assertEqual(cleaned, "BTC 價格 $87,500，RSI 42。")
-        self.assertEqual(clean_slide_text("1. BTC 價格回升\\n2) ETH 仍落後"), "BTC 價格回升\\nETH 仍落後")
+        self.assertEqual(clean_slide_text("1. BTC 價格回升\n2) ETH 仍落後"), "BTC 價格回升\nETH 仍落後")
 
     def test_fragmentary_editorial_headlines_fall_back_to_complete_topic_titles(self):
         self.assertEqual(
