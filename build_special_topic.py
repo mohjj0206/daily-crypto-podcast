@@ -1393,6 +1393,7 @@ def run_coin_special():
                     "source": "Pixabay",
                     "query": query,
                     "title": slide_title,
+                    "slide_text": slide_title + " " + slide_body,
                     "layout": "chart_spotlight" if _chart_path else "impact_quote",
                     "visual_type": scene["visual_type"],
                     "composition": scene["composition"],
