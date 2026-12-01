@@ -369,6 +369,24 @@ def generate_script(mdata, dca_data, config):
         selected_plan.append(dict(visual_candidates[dca_candidate_slot - 1]))
         print("已將本集必要的 DCA 模擬帳本圖卡加入動態簡報。")
 
+    # A daily main episode must not collapse to one or two slides merely
+    # because the editorial model returned an over-aggressive shortlist.
+    # Restore omitted source candidates in their original ranking until a
+    # minimum narrative breadth is reached; never fabricate new subjects.
+    minimum_daily_slides = min(candidate_count, 4)
+    if len(selected_plan) < minimum_daily_slides:
+        for source_slot, candidate in enumerate(visual_candidates, 1):
+            if source_slot in used_slots:
+                continue
+            selected_plan.append(dict(candidate))
+            used_slots.add(source_slot)
+            if len(selected_plan) >= minimum_daily_slides:
+                break
+        print(
+            f"[Content Integrity] 編輯選題過度縮減：補回原始候選素材，"
+            f"{len(selected_plan)}/{candidate_count} 張；最低保留 {minimum_daily_slides} 張。"
+        )
+
     visual_plan = selected_plan
     slide_count = len(visual_plan)
     for index, slide in enumerate(visual_plan):
@@ -504,8 +522,11 @@ def generate_script(mdata, dca_data, config):
                 )
         except Exception as error:
             print(f"逐字稿擴寫服務失敗，保留原本已通過同步驗證的版本：{error}")
-        if total_chars < 3200:
-            print(f"警告：完整逐字稿只有 {total_chars} 字，低於建議下限；保留已通過錨點驗證的內容繼續製作。")
+        if total_chars < 4800:
+            raise RuntimeError(
+                f"每日主片口播完整性驗收失敗：擴寫後仍只有 {total_chars} 字，"
+                "低於 4,800 字最低門檻；停止製片，避免短稿被當成完整節目。"
+            )
 
     full_script = silence_gap_leaks(normalize_long_term_terms(full_script))
     _ensure_slide_anchors(full_script, slide_count)
