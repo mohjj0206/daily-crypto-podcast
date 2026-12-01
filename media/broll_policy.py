@@ -314,6 +314,121 @@ def build_visual_timeline_summary(visual_timeline):
     }
 
 
+def _interval_coverage(start, end, intervals):
+    """Return union coverage seconds and indexes for intervals intersecting a range."""
+    clipped = []
+    indexes = []
+    for index, item in enumerate(intervals or [], 1):
+        try:
+            left = float(item.get("start_seconds", item.get("start")))
+            right = float(item.get("end_seconds", item.get("end")))
+        except (AttributeError, TypeError, ValueError):
+            continue
+        overlap_start = max(start, left)
+        overlap_end = min(end, right)
+        if overlap_end > overlap_start:
+            clipped.append((overlap_start, overlap_end))
+            indexes.append(item.get("segment", item.get("page", index)))
+    clipped.sort()
+    covered = 0.0
+    cursor_start = cursor_end = None
+    for left, right in clipped:
+        if cursor_start is None:
+            cursor_start, cursor_end = left, right
+        elif left <= cursor_end:
+            cursor_end = max(cursor_end, right)
+        else:
+            covered += cursor_end - cursor_start
+            cursor_start, cursor_end = left, right
+    if cursor_start is not None:
+        covered += cursor_end - cursor_start
+    return covered, indexes
+
+
+def build_narration_visual_alignment(
+    narration_segments, visual_timeline, subtitle_timeline, *, coverage_tolerance=0.95
+):
+    """Map every synthesized utterance to its active visual scene and subtitle events.
+
+    Uses real TTS segment intervals. A visual scene may cover several utterances and
+    one utterance may span multiple scenes; overlap mapping is therefore many-to-many.
+    """
+    visuals = normalize_visual_timeline(visual_timeline or [])
+    subtitles = list(subtitle_timeline or [])
+    rows, warnings = [], []
+    total_speech = 0.0
+    visual_covered_total = 0.0
+    subtitle_covered_total = 0.0
+    tolerance = min(1.0, max(0.0, float(coverage_tolerance)))
+
+    for index, segment in enumerate(narration_segments or [], 1):
+        if not isinstance(segment, dict):
+            warnings.append({"code": "invalid_narration_segment", "segment": index})
+            continue
+        try:
+            start = float(segment.get("start_seconds", segment.get("start")))
+            end = float(segment.get("end_seconds", segment.get("end")))
+        except (TypeError, ValueError):
+            warnings.append({"code": "invalid_narration_time", "segment": index})
+            continue
+        if end <= start:
+            warnings.append({"code": "non_positive_narration_duration", "segment": index})
+            continue
+        duration = end - start
+        visual_seconds, visual_ids = _interval_coverage(start, end, visuals)
+        subtitle_seconds, subtitle_ids = _interval_coverage(start, end, subtitles)
+        visual_ratio = min(1.0, visual_seconds / duration)
+        subtitle_ratio = min(1.0, subtitle_seconds / duration)
+        total_speech += duration
+        visual_covered_total += visual_seconds
+        subtitle_covered_total += subtitle_seconds
+        row = {
+            "segment": segment.get("segment", index),
+            "speaker": segment.get("speaker") or segment.get("role") or "",
+            "start_seconds": round(start, 3),
+            "end_seconds": round(end, 3),
+            "duration_seconds": round(duration, 3),
+            "text": str(segment.get("text") or "")[:240],
+            "visual_segment_ids": visual_ids,
+            "subtitle_segment_ids": subtitle_ids,
+            "visual_coverage_ratio": round(visual_ratio, 4),
+            "subtitle_coverage_ratio": round(subtitle_ratio, 4),
+        }
+        rows.append(row)
+        if visual_ratio < tolerance:
+            warnings.append({
+                "code": "narration_without_visual_coverage",
+                "segment": row["segment"],
+                "coverage_ratio": row["visual_coverage_ratio"],
+                "message": "部分口播時間沒有對應的有效畫面場景",
+            })
+        if subtitle_ratio < tolerance:
+            warnings.append({
+                "code": "narration_without_subtitle_coverage",
+                "segment": row["segment"],
+                "coverage_ratio": row["subtitle_coverage_ratio"],
+                "message": "部分口播時間沒有字幕事件覆蓋",
+            })
+
+    visual_ratio = visual_covered_total / total_speech if total_speech else 0.0
+    subtitle_ratio = subtitle_covered_total / total_speech if total_speech else 0.0
+    return {
+        "schema_version": 1,
+        "mapping_method": "tts_segment_interval_overlap",
+        "narration_segment_count": len(rows),
+        "visual_segment_count": len(visuals),
+        "subtitle_event_count": len(subtitles),
+        "total_narration_seconds": round(total_speech, 3),
+        "visual_coverage_ratio": round(min(1.0, visual_ratio), 4),
+        "subtitle_coverage_ratio": round(min(1.0, subtitle_ratio), 4),
+        "mapped_segment_count": sum(bool(row["visual_segment_ids"] and row["subtitle_segment_ids"]) for row in rows),
+        "warning_count": len(warnings),
+        "warnings": warnings,
+        "status": "warning" if warnings else "ok",
+        "segments": rows,
+    }
+
+
 def build_broll_report(
     engine,
     pipeline,
@@ -373,6 +488,15 @@ def build_broll_report(
                 subtitle_events,
                 narration_start=window.get("start_seconds", 0.0),
                 narration_end=window.get("end_seconds"),
+            )
+        narration_segments = extra.get("narration_segments")
+        if narration_segments is not None:
+            report["narration_visual_alignment_schema_version"] = 1
+            report["narration_visual_alignment"] = build_narration_visual_alignment(
+                narration_segments,
+                timeline or [],
+                subtitle_events or [],
+                coverage_tolerance=extra.get("alignment_coverage_tolerance", 0.95),
             )
     return report
 
