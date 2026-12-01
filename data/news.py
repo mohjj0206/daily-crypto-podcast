@@ -519,7 +519,7 @@ def _fetch_news_full_text(entry, headers, timeout=10):
         if candidate:
             candidates.append(candidate)
     full_text = max(candidates, key=len, default="")
-    return re.sub(r"\s+", " ", full_text).strip()[:2500]
+    return re.sub(r"\s+", " ", full_text).strip()[:5000]
 
 
 def _enrich_news_entry(index, item, headers):
