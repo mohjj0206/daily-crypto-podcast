@@ -199,7 +199,6 @@ def build_transcript_story_data(material):
             slide_index += 1
             title = act["title"]
             big = title if slide_index == 1 else title + "（續）"
-            spoken = " ".join(item["text"] for item in pending)
             slides.append({
                 "big": big,
                 "lines": [title.split("：", 1)[-1][:42]],
@@ -215,7 +214,7 @@ def build_transcript_story_data(material):
                 "source_sections": [title],
                 "dialogue": list(pending),
             })
-            total_spoken += len(spoken)
+            total_spoken += sum(len(item["text"]) for item in pending)
             pending = []
             pending_chars = 0
 
@@ -236,9 +235,6 @@ def build_transcript_story_data(material):
 
     topic_match = re.search(r"^主題[：:]\s*(.+)$", material or "", re.MULTILINE)
     topic_title = topic_match.group(1).strip() if topic_match else "深度專題"
-    first_spoken = next(
-        (item["text"] for slide in slides for item in slide["dialogue"]), ""
-    )
     return {
         "topic_title": topic_title[:40],
         "topic_summary": topic_title,
