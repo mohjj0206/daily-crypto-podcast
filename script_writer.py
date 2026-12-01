@@ -382,7 +382,7 @@ def generate_script(mdata, dca_data, config):
   "counter_evidence": "最強反方證據或替代解釋",
   "unknowns": "尚未能確認、會影響結論的關鍵未知",
   "slide_plan": [{{"source_slot": 1, "title": "具體標題", "visual_type": "broll|photo|illustration|vector|chart|infographic|native", "composition": "side_panel|full_bleed|split_panel|chart_support|none", "visual_query": "具體英文搜尋詞", "visual_prompt": "構圖與視覺主體描述", "motion": "slow_zoom_in|slow_zoom_out|pan_left|pan_right|pan_up|pan_down|parallax|static", "overlay_text": "畫面重點短句", "emphasis_words": ["重點詞"], "transition": "fade|cut|dissolve|wipe"}}],
-  "slide_news": [{"source_news_number": 1, "source_title": "原始新聞標題", "slide_title": "圖卡標題", "positive": "有來源支持的事實", "risk": "限制或反方"}],
+  "slide_news": [{{"source_news_number": 1, "source_title": "原始新聞標題", "slide_title": "圖卡標題", "positive": "有來源支持的事實", "risk": "限制或反方"}}],
   "slide_week": []
 }}"""
 
