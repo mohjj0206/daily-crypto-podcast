@@ -730,7 +730,7 @@ def fetch_pixabay_broll_reel(
     candidate_hits = []
     query_by_id = {}
     # CLIP 會淘汰只符合 metadata、但實際畫面不相關的候選。
-    # 因此先收集最多 3 倍候選，讓視覺淘汰後仍有補位機會。
+    # 因此收集至少 36、最多 48 個候選（約 2–3 倍），讓視覺淘汰後仍有補位機會。
     remaining_needed = max(0, required - len(selected))
     candidate_target = min(48, max(36, remaining_needed * 2))
     _audit_broll(
