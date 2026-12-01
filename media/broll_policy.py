@@ -130,6 +130,10 @@ def normalize_visual_timeline(timeline):
             "query": item.get("query") or "",
             "title": item.get("title") or "",
             "layout": item.get("layout") or "",
+            "pixabay_seconds": round(max(0.0, float(item.get("pixabay_seconds", duration if source.lower() == "pixabay" else 0.0) or 0.0)), 3),
+            "native_fallback_seconds": round(max(0.0, float(item.get("native_fallback_seconds", duration - float(item.get("pixabay_seconds", duration if source.lower() == "pixabay" else 0.0) or 0.0)) or 0.0)), 3),
+            "asset_count": max(0, int(item.get("asset_count") or 0)),
+            "clip_count": max(0, int(item.get("clip_count") or 0)),
         })
         cursor = max(cursor, start + duration, end)
     return normalized
@@ -277,16 +281,30 @@ def build_visual_timeline_summary(visual_timeline):
     """以共同時間軸欄位計算跨節目一致的視覺節奏指標。"""
     total_seconds = sum(item["duration_seconds"] for item in visual_timeline)
     pixabay_seconds = sum(
-        item["duration_seconds"] for item in visual_timeline
-        if item["source"].lower() == "pixabay"
+        item.get(
+            "pixabay_seconds",
+            item["duration_seconds"] if item["source"].lower() == "pixabay" else 0.0,
+        )
+        for item in visual_timeline
+    )
+    native_fallback_seconds = sum(
+        item.get(
+            "native_fallback_seconds",
+            item["duration_seconds"] if item["source"].lower() != "pixabay" else 0.0,
+        )
+        for item in visual_timeline
     )
     durations = [item["duration_seconds"] for item in visual_timeline]
     return {
         "segment_count": len(visual_timeline),
         "total_visual_seconds": round(total_seconds, 3),
         "pixabay_segment_seconds": round(pixabay_seconds, 3),
+        "native_fallback_seconds": round(native_fallback_seconds, 3),
         "pixabay_segment_time_coverage": round(
             pixabay_seconds / total_seconds, 4
+        ) if total_seconds else 0.0,
+        "native_fallback_time_coverage": round(
+            native_fallback_seconds / total_seconds, 4
         ) if total_seconds else 0.0,
         "longest_segment_seconds": round(max(durations, default=0.0), 3),
         "timeline_complete": bool(visual_timeline) and all(
