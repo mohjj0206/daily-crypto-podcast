@@ -15,6 +15,7 @@ from media.ffmpeg_utils import verify_media_output
 from media.broll_policy import fetch_broll_reel, write_broll_report
 from media.timeline import NarrationTimeline
 from media.subtitles import allocate_single_line_caption_events, clean_caption_text
+from media.tts import synthesize_segments
 from media.storyboard import normalize_scene
 
 
@@ -137,14 +138,12 @@ def render_short_video(sdata, mdata, config, *, dependencies):
     if not short_dialogues or {role for role, _ in short_dialogues} != {"男", "女"}:
         raise RuntimeError("Gemini did not return valid dialogue for both short-video hosts.")
 
-    with ThreadPoolExecutor(max_workers=5) as executor:
-        short_segments = list(
-            executor.map(
-                lambda item: synth_audio_segment(item, "short_seg"),
-                enumerate(short_dialogues),
-            )
-        )
-    short_segments.sort(key=lambda segment: segment[0])
+    short_segments = synthesize_segments(
+        enumerate(short_dialogues),
+        lambda item: synth_audio_segment(item, "short_seg"),
+        max_workers=5,
+        context="Daily Shorts",
+    )
     short_audio_duration = sum(segment[3] for segment in short_segments)
     if short_audio_duration <= 0 or short_audio_duration > short_duration_limit:
         raise RuntimeError(
