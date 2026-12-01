@@ -165,7 +165,7 @@ class BrollPolicyTests(unittest.TestCase):
             def fetch_pixabay_image_reel(self, *args, **kwargs):
                 self.requested_types = kwargs.get("image_types")
                 self.requested_motion = kwargs.get("motion")
-                return "assets/illustration.mp4"
+                return "assets/photo_motion.mp4"
 
         engine = TypedImageEngine()
         with patch("media.broll_policy.os.path.isfile", return_value=True), patch(
@@ -173,10 +173,10 @@ class BrollPolicyTests(unittest.TestCase):
         ):
             result = fetch_broll_reel(
                 engine, "bitcoin mining illustration", 8, "horizontal",
-                image_types=("illustration",), motion="pan_right",
+                image_types=("vector",), motion="pan_right",
             )
-        self.assertEqual(result, "assets/illustration.mp4")
-        self.assertEqual(engine.requested_types, ("illustration",))
+        self.assertEqual(result, "assets/photo_motion.mp4")
+        self.assertEqual(engine.requested_types, ("photo",))
         self.assertEqual(engine.requested_motion, "pan_right")
 
     def test_fetch_broll_reel_returns_none_for_missing_or_failed_assets(self):
