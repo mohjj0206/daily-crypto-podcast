@@ -11,6 +11,7 @@ import random
 import re
 import shutil
 import time
+from media import broll_budget
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -285,9 +286,16 @@ def fetch_pixabay_image(
         return None
     from media.broll_visual_relevance import score_image_relevance
 
-    for query in queries[:6]:
-        cached = pick_assets(query, media_type="image", orientation=orientation, count=8)
+    for query in queries[:2]:
+        if broll_budget.exhausted("image_scores"):
+            print("[Asset Library] 本集圖片視覺驗證額度已用完，改用原生動態背景。")
+            return None
+        cached = pick_assets(query, media_type="image", orientation=orientation, count=4)
         for item in cached:
+            allowed, reason, snapshot = broll_budget.reserve("image_scores")
+            if not allowed:
+                print(f"[Asset Library] 圖片視覺驗證額度已用完：{reason}")
+                return None
             evidence = score_image_relevance(item["path"], query)
             if evidence.get("available") and evidence.get("accepted"):
                 print(f"[Asset Library] 命中語意驗證圖片：{query} -> {os.path.basename(item['path'])}")
@@ -298,15 +306,25 @@ def fetch_pixabay_image(
         print("[Asset Library] 圖片素材庫沒有命中，且未設定 PIXABAY_API_KEY。")
         return None
     os.makedirs(cache_dir, exist_ok=True)
-    for query in queries[:6]:
+    for query in queries[:2]:
+        if broll_budget.exhausted("api_requests") or broll_budget.exhausted("image_api_requests"):
+            print("[Asset Library] 本集 Pixabay 圖片搜尋額度已用完，改用原生動態背景。")
+            return None
         query_tokens = _tokens(query)
-        for image_type in valid_types:
+        for image_type in valid_types[:2]:
+            if broll_budget.exhausted("api_requests") or broll_budget.exhausted("image_api_requests"):
+                return None
             params = {"key": api_key, "q": query, "image_type": image_type,
                       "safesearch": "true", "per_page": 30, "page": random.randint(1, 5)}
             if orientation in ("horizontal", "vertical"):
                 params["orientation"] = orientation
             url = "https://pixabay.com/api/?" + urllib.parse.urlencode(params)
             try:
+                allowed_image, image_reason, image_snapshot = broll_budget.reserve("image_api_requests")
+                allowed_api, api_reason, api_snapshot = broll_budget.reserve("api_requests")
+                if not allowed_image or not allowed_api:
+                    print(f"[Asset Library] Pixabay 圖片搜尋停止：{image_reason or api_reason}")
+                    return None
                 request = urllib.request.Request(url, headers={"User-Agent": "daily-crypto-podcast/1.0"})
                 with urllib.request.urlopen(request, timeout=12) as response:
                     payload = json.loads(response.read().decode("utf-8"))
@@ -327,6 +345,10 @@ def fetch_pixabay_image(
                     extension = ".jpg"
                 temporary = os.path.join(cache_dir, f"pixabay_{image_type}_{hit.get('id', time.time_ns())}{extension}")
                 try:
+                    allowed, reason, snapshot = broll_budget.reserve("downloads")
+                    if not allowed:
+                        print(f"[Asset Library] Pixabay 圖片下載停止：{reason}")
+                        return None
                     request = urllib.request.Request(image_url, headers={"User-Agent": "daily-crypto-podcast/1.0"})
                     with urllib.request.urlopen(request, timeout=20) as response:
                         raw = response.read()
@@ -334,6 +356,10 @@ def fetch_pixabay_image(
                         continue
                     with open(temporary, "wb") as handle:
                         handle.write(raw)
+                    allowed, reason, snapshot = broll_budget.reserve("image_scores")
+                    if not allowed:
+                        print(f"[Asset Library] 圖片視覺驗證額度已用完：{reason}")
+                        return None
                     evidence = score_image_relevance(temporary, query)
                     if not evidence.get("available") or not evidence.get("accepted"):
                         print(f"[Asset Library] 拒絕不相關的 {image_type}：{hit.get('tags', '')}")
