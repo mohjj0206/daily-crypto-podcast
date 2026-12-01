@@ -262,7 +262,7 @@ def _build_story_prompt(news_items, prices):
       "big": "完整呈現本頁主旨的標題，不可截斷專有名詞",
       "lines": ["分析重點1", "分析重點2", "分析重點3"],
       "layout": "process_flow|data|metrics|evidence|quote",
-      "flow_steps": ["第一步：具體動作或狀態", "第二步：造成的變化", "第三步：結果或影響"],
+      "flow_steps": ["第一步：具體動作或狀態", "第二步：造成的變化", "第三步：結果或影響", "第四步：後續影響"],
       "metrics": [{{"label": "指標名稱", "value": "素材中的數值", "detail": "數值意義"}}],
       "chart": {{"title": "比較圖表", "unit": "%", "labels": ["項目A", "項目B"], "values": [12.5, 8.2]}},
       "visual_type": "broll|photo|chart|infographic|native",
@@ -283,7 +283,7 @@ def _build_story_prompt(news_items, prices):
 - metrics 只在本頁口播確實解釋且素材有明確證據時才提供，可為 0～4 個；沒有數值依據時不輸出 KPI，不為填滿版面拆分或重複數字。
 - 至少有 2 組可比較的真實數值時才提供 chart；labels 與 values 必須一一對應，不能自行估算。
 - lines 保留 2～4 個短分析結論，每行 ≤{MAX_LINE_CHARS} 字，作為 KPI／圖表旁的解讀。
-- 若本頁內容本質上是多階段操作、資金流向、技術機制、因果傳導或事件先後關係，請設定 layout="process_flow"，並提供 3～5 個 flow_steps；每一步必須是有先後關係的具體動作／狀態／結果，不可把一般並列清單硬做成流程。若不是流程內容，選擇 data、metrics、evidence 或 quote，不要為了動畫強行使用流程版型。
+- 若本頁內容本質上是多階段操作、資金流向、技術機制、因果傳導或事件先後關係，請設定 layout="process_flow"，並提供 3～4 個 flow_steps；每一步必須是有先後關係的具體動作／狀態／結果，不可把一般並列清單硬做成流程。若不是流程內容，選擇 data、metrics、evidence 或 quote，不要為了動畫強行使用流程版型。
 - **畫面與口播順序必須一致**：lines 必須依照 dialogue 實際講述的先後順序排列；每個 line 都要在 dialogue 中有明確對應的解釋，不得先顯示尚未講到的結論。
 - 每頁另指定 visual_type、visual_query、visual_prompt、motion、overlay_text、emphasis_words；visual_query 必須是對應本頁事件／機制／設備／數據的具體英文搜尋詞，不可只用 bitcoin、crypto、finance 等泛詞。
 - 僅使用真實事件影片或真實攝影照片；禁止 vector、illustration、卡通與抽象圖示。先找影片，影片不足時以同主題照片製作慢速推鏡；有真實數據圖表時優先 chart，避免素材背景搶走數據主視覺。
