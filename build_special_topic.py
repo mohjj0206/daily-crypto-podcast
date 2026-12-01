@@ -75,6 +75,7 @@ SPECIAL_SLIDE_ANCHOR_TITLES = {}
 SPECIAL_SLIDE_START_TIMES = {}
 SPECIAL_SPEAKER_INTERVALS = {"F": [], "M": []}
 SPECIAL_SUBTITLE_TIMELINE = []
+SPECIAL_NARRATION_TIMELINE = []
 FONTS = (
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
@@ -773,14 +774,20 @@ def fmt_ass_time(seconds):
 
 
 def write_audio_and_subtitles(results, intro_duration, dialogues):
-    global SPECIAL_SLIDE_START_TIMES, SPECIAL_SPEAKER_INTERVALS, SPECIAL_SUBTITLE_TIMELINE
+    global SPECIAL_SLIDE_START_TIMES, SPECIAL_SPEAKER_INTERVALS, SPECIAL_SUBTITLE_TIMELINE, SPECIAL_NARRATION_TIMELINE
     narration_timeline = NarrationTimeline(start_time=intro_duration)
     SPECIAL_SUBTITLE_TIMELINE = []
+    SPECIAL_NARRATION_TIMELINE = []
     dialogue_starts = {}
     dialogue_intervals = {}
     for dialogue_index, _filename, _spoken_text, duration in sorted(results, key=lambda item: item[0]):
         role = dialogues[dialogue_index][0]
         segment_start, segment_end = narration_timeline.append(role, duration)
+        SPECIAL_NARRATION_TIMELINE.append({
+            "segment": int(dialogue_index) + 1, "speaker": role,
+            "start_seconds": round(segment_start, 3),
+            "end_seconds": round(segment_end, 3), "text": _spoken_text,
+        })
         dialogue_starts[dialogue_index] = segment_start
         dialogue_intervals[dialogue_index] = (segment_start, segment_end)
     dialogue_cursor = narration_timeline.cursor
@@ -1461,6 +1468,7 @@ def run_coin_special():
                 ),
                 "segment_count": len(broll_manifest),
                 "subtitle_timeline": SPECIAL_SUBTITLE_TIMELINE,
+                "narration_segments": SPECIAL_NARRATION_TIMELINE,
                 "subtitle_window": {
                     "start_seconds": round(float(intro_duration), 3),
                     "end_seconds": round(float(dialogue_end), 3),
