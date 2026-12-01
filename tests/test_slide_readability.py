@@ -18,6 +18,7 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("attempt < 16", capture_source)
         self.assertIn("shrinkByRatio", capture_source)
         self.assertIn("ratio * 0.97", capture_source)
+        self.assertIn("originalSize * 0.70", capture_source)
         self.assertIn('const minSize = el => el.matches(".big") ? 28', capture_source)
         self.assertIn("geometryTolerance = 3", capture_source)
         self.assertIn("safeBottom() + geometryTolerance", capture_source)
@@ -99,6 +100,7 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("const minBodySize = 18", source)
         self.assertIn("shrinkByRatio", source)
         self.assertIn("ratio * 0.97", source)
+        self.assertIn("originalSize * 0.70", source)
         self.assertIn("attempt < 16", source)
 
 
