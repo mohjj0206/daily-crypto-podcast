@@ -179,6 +179,26 @@ class BrollPolicyTests(unittest.TestCase):
         self.assertEqual(engine.requested_types, ("photo",))
         self.assertEqual(engine.requested_motion, "pan_right")
 
+    def test_native_engine_does_not_repeat_image_search_after_its_full_fallback_chain(self):
+        class NativeFallbackEngine(FakeBrollEngine):
+            IMAGE_FALLBACK_IN_REEL = True
+
+            def __init__(self):
+                super().__init__()
+                self.image_calls = 0
+
+            def fetch_pixabay_broll_reel(self, *args, **kwargs):
+                return None
+
+            def fetch_pixabay_image_reel(self, *args, **kwargs):
+                self.image_calls += 1
+                return "assets/duplicate-image-search.mp4"
+
+        engine = NativeFallbackEngine()
+        result = fetch_broll_reel(engine, "bitcoin mining", 12, "horizontal")
+        self.assertIsNone(result)
+        self.assertEqual(engine.image_calls, 0)
+
     def test_fetch_broll_reel_returns_none_for_missing_or_failed_assets(self):
         engine = FakeBrollEngine()
         with patch("media.broll_policy.os.path.isfile", return_value=False):
