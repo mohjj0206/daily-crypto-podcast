@@ -362,6 +362,11 @@ def _query_pixabay(keyword, orientation):
     url = "https://pixabay.com/api/videos/?" + urllib.parse.urlencode(params)
     last_error = ""
     for attempt in range(_MAX_RETRIES + 1):
+        allowed, reason, snapshot = broll_budget.reserve("api_requests")
+        if not allowed:
+            _LAST_QUERY_ERROR = reason
+            _audit_broll("budget_exhausted", budget="api_requests", reason=reason, snapshot=snapshot)
+            return []
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "daily-crypto-podcast/1.0"})
             with urllib.request.urlopen(req, timeout=_REQUEST_TIMEOUT) as resp:
@@ -380,7 +385,11 @@ def _query_pixabay(keyword, orientation):
 
 
 def _download(url, dest_path):
-    """下載 MP4 到 dest_path，失敗回傳 False。"""
+    """下載 MP4 到 dest_path，失敗或本集下載額度耗盡時回傳 False。"""
+    allowed, reason, snapshot = broll_budget.reserve("downloads")
+    if not allowed:
+        _audit_broll("budget_exhausted", budget="downloads", reason=reason, snapshot=snapshot)
+        return False
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "daily-crypto-podcast/1.0"})
         with urllib.request.urlopen(req, timeout=_REQUEST_TIMEOUT * 2) as resp:
