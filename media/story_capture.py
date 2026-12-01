@@ -65,9 +65,12 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
               const geometryTolerance = 3;
               const hasClippedScrollContent = el => {
                 const style = getComputedStyle(el);
-                const clips = [style.overflow, style.overflowX, style.overflowY]
+                const clipsX = [style.overflow, style.overflowX]
                   .some(value => value === "hidden" || value === "clip" || value === "auto" || value === "scroll");
-                return clips && el.scrollHeight > el.clientHeight + 2;
+                const clipsY = [style.overflow, style.overflowY]
+                  .some(value => value === "hidden" || value === "clip" || value === "auto" || value === "scroll");
+                return (clipsX && el.scrollWidth > el.clientWidth + 2) ||
+                  (clipsY && el.scrollHeight > el.clientHeight + 2);
               };
               const overflows = () => {
                 const contentRect = content.getBoundingClientRect();
@@ -101,8 +104,14 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                 // Shrink only the paragraph/title that clips its own text box.
                 for (const el of targetsNow) {
                   if (hasClippedScrollContent(el)) {
-                    const ratio = (el.clientHeight - 1) / Math.max(el.scrollHeight + 1, 1);
-                    changed = shrinkByRatio(el, ratio) || changed;
+                    const ratios = [];
+                    if (el.scrollHeight > el.clientHeight + 2) {
+                      ratios.push((el.clientHeight - 1) / Math.max(el.scrollHeight + 1, 1));
+                    }
+                    if (el.scrollWidth > el.clientWidth + 2) {
+                      ratios.push((el.clientWidth - 1) / Math.max(el.scrollWidth + 1, 1));
+                    }
+                    changed = shrinkByRatio(el, Math.min(...ratios)) || changed;
                   }
                 }
                 // If the slide content reaches the reserved bottom area, scale the
