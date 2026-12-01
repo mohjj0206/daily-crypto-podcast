@@ -47,7 +47,7 @@ VISUAL_PANEL_CSS = """
 """
 
 
-def build_visual_panel_markup(video_path, *, title="", visual_type="illustration"):
+def build_visual_panel_markup(video_path, *, title="", visual_type="broll"):
     """Embed a verified local visual clip as a framed editorial panel."""
     if not video_path or not os.path.isfile(video_path) or os.path.getsize(video_path) <= 0:
         return ""
