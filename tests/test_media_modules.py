@@ -70,7 +70,7 @@ class AvatarCompositorSubtitleScalingTests(unittest.TestCase):
         from media.avatar_compositor import _scale_ass_font_sizes
         with tempfile.TemporaryDirectory() as directory:
             missing = os.path.join(directory, "missing.ass")
-            _scale_ass_font_sizes(missing, 1.5)
+            _scale_ass_font_sizes(missing, 0.8)
             self.assertFalse(os.path.exists(missing))
 
     def test_ass_font_scaling_is_idempotent(self):
@@ -84,12 +84,12 @@ class AvatarCompositorSubtitleScalingTests(unittest.TestCase):
                     "Format: Name, Fontname, Fontsize, PrimaryColour\n"
                     "Style: Default,Arial,40,&H00FFFFFF\n"
                 )
-            _scale_ass_font_sizes(path, 1.5)
+            _scale_ass_font_sizes(path, 0.8)
             first = open(path, "r", encoding="utf-8").read()
             _scale_ass_font_sizes(path, 1.5)
             second = open(path, "r", encoding="utf-8").read()
             self.assertEqual(first, second)
-            self.assertIn("Style: Default,Arial,60,", second)
+            self.assertIn("Style: Default,Arial,32,", second)
 
 
 class MainRendererModuleTests(unittest.TestCase):
