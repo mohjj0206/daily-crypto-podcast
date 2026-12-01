@@ -732,5 +732,46 @@ class BrollEpisodeBudgetTests(unittest.TestCase):
         self.assertRegex(source, r"minimal-story:\n\s+runs-on: ubuntu-24.04\n\s+timeout-minutes: 120")
 
 
+
+class BrollQueryLearningTests(unittest.TestCase):
+    def test_query_feedback_persists_and_successful_queries_rank_first(self):
+        import json
+        from unittest.mock import patch
+
+        previous = dict(broll_engine._query_feedback)
+        try:
+            with tempfile.TemporaryDirectory() as directory:
+                history_path = os.path.join(directory, "broll_history.json")
+                with patch.object(broll_engine, "_history_file", return_value=history_path):
+                    broll_engine._query_feedback = {}
+                    broll_engine._record_query_feedback("slow generic query", "no_hits")
+                    broll_engine._record_query_feedback("slow generic query", "no_hits")
+                    broll_engine._record_query_feedback("specific scene query", "hits")
+                    broll_engine._record_query_feedback("specific scene query", "selected")
+                    ranked = broll_engine._rank_queries_by_history([
+                        "slow generic query", "unseen query", "specific scene query",
+                    ])
+                    with open(history_path, encoding="utf-8") as handle:
+                        saved = json.load(handle)
+            self.assertEqual(ranked[0], "specific scene query")
+            self.assertEqual(saved["version"], 2)
+            self.assertEqual(saved["query_feedback"]["specific scene query"]["selected"], 1)
+            self.assertEqual(saved["query_feedback"]["slow generic query"]["no_hits"], 2)
+        finally:
+            broll_engine._query_feedback = previous
+
+    def test_broll_history_is_saved_even_when_render_fails(self):
+        from pathlib import Path
+
+        for path in (
+            ".github/workflows/render.yml",
+            ".github/workflows/minimal_story.yml",
+            ".github/workflows/special_topic.yml",
+        ):
+            source = Path(path).read_text(encoding="utf-8")
+            section = source.split("- name: Save cross-episode B-roll history", 1)[1].split("\n      - name:", 1)[0]
+            self.assertIn("if: \${{ always() && inputs.test_mode != true }}", section, path)
+
+
 if __name__ == "__main__":
     unittest.main()
