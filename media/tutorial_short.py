@@ -206,7 +206,7 @@ body::before {{ content:""; position:absolute; inset:-8% 0 10%;
 @keyframes flow {{ to {{ transform:translate3d(48px,24px,0); }} }}
 .tutorial-broll {{ position:absolute; inset:0 auto auto 0; width:100%; height:80%;
   object-fit:cover; z-index:0; opacity:.76; }}
-body::after {{ content:""; position:absolute; inset:0 0 10%; z-index:1; background:rgba(3,8,18,.14); }}
+body::after {{ content:""; position:absolute; inset:0 0 20%; z-index:1; background:rgba(3,8,18,.14); }}
 .badge {{ position:absolute; top:70px; left:50px; right:50px; z-index:2; color:#f59e0b; font-size:40px; font-weight:800; }}
 h1 {{ position:absolute; top:160px; left:50px; right:50px; z-index:2; font-size:68px; line-height:1.2; }}
 .deck {{ position:absolute; left:50px; right:50px; top:460px; height:900px; z-index:2; }}
