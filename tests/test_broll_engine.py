@@ -770,7 +770,7 @@ class BrollQueryLearningTests(unittest.TestCase):
         ):
             source = Path(path).read_text(encoding="utf-8")
             section = source.split("- name: Save cross-episode B-roll history", 1)[1].split("\n      - name:", 1)[0]
-            self.assertIn("if: \${{ always() && inputs.test_mode != true }}", section, path)
+            self.assertIn("if: ${{ always() && inputs.test_mode != true }}", section, path)
 
 
 if __name__ == "__main__":
