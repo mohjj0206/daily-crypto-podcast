@@ -163,8 +163,14 @@ class SlideReadabilityTests(unittest.TestCase):
         source = inspect.getsource(slide_capture.capture_slide_video)
         self.assertLess(
             source.index("window.prepareSlideLayout"),
+            source.index("requestAnimationFrame(() => requestAnimationFrame(resolve))"),
+        )
+        self.assertLess(
+            source.index("requestAnimationFrame(() => requestAnimationFrame(resolve))"),
             source.index("window.fitSlideLayout"),
         )
+        self.assertIn("fit_layout_result:layout_ok", source)
+        self.assertIn("class_name:String(el.className || '').toString()", source)
 
     def test_slide_templates_do_not_force_fixed_editorial_labels(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
