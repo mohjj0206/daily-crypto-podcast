@@ -40,7 +40,7 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
               // Empty layout placeholders have DOM rectangles but no visible content;
               // do not let them trigger false overflow at the safe-area boundary.
               const hasRenderableContent = el => {
-                const text = (el.innerText || el.textContent || "").replace(/\\s+/g, "").trim();
+                const text = (el.innerText || el.textContent || "").replace(/\s+/g, "").trim();
                 return text.length > 0 || !!el.querySelector("img, svg, canvas, video");
               };
               const visibleTargets = () => targets.filter(
