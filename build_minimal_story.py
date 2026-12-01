@@ -1035,6 +1035,11 @@ def render_main_story(story):
                     "orientation": "horizontal",
                     "query": page_broll_query or "",
                     "title": item["page"].get("big", story.get("topic_title", "")),
+                    "slide_text": " ".join(
+                        [str(item["page"].get("big") or story.get("topic_title", ""))]
+                        + [str(value) for value in (item["page"].get("lines") or [])]
+                        + [str(group[1]) for group in (item["page"].get("dialogue") or []) if len(group) > 1]
+                    ),
                     "layout": "minimal_story",
                     "visual_type": item["page"].get("visual_type", "broll"),
                     "composition": item["page"].get("composition", "full_bleed"),
