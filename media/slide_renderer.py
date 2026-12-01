@@ -1303,6 +1303,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
     function apply(activeIndex) {{
       const hasActiveOverlay = activeIndex >= 0 && activeIndex < nodes.length;
       const cumulativeTimeline = !!document.querySelector(".timeline-steps-layout");
+      const arrows = Array.from(document.querySelectorAll(".timeline-arrow"));
       if (frame) frame.classList.toggle("is-overlay-hidden", !hasActiveOverlay);
       for (let i = 0; i < nodes.length; i++) {{
         const node = nodes[i];
@@ -1317,6 +1318,11 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
           node.classList.add("is-hidden");
         }}
       }}
+      arrows.forEach((arrow, index) => {{
+        const visible = cumulativeTimeline && activeIndex > index;
+        arrow.style.visibility = visible ? "visible" : "hidden";
+        arrow.classList.toggle("is-flow-active", visible);
+      }});
     }}
     window.prepareSlideLayout = () => apply(initialIndex);
     window.resetSlideRevealClock = () => {{
