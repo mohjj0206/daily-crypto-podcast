@@ -288,7 +288,10 @@ def fetch_pixabay_image(
 
     for query in queries[:2]:
         # A cached CLIP result remains reusable even after the uncached-score budget is exhausted.
-        cached = pick_assets(query, media_type="image", orientation=orientation, count=4)
+        cached = [
+            item for item in pick_assets(query, media_type="image", orientation=orientation, count=12)
+            if ":photo:" in str(item.get("source_id") or "")
+        ]
         for item in cached:
             if not is_image_score_cached(item["path"], query):
                 allowed, reason, snapshot = broll_budget.reserve("image_scores")
