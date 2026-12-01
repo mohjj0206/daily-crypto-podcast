@@ -240,9 +240,9 @@ class TutorialCardModuleTests(unittest.TestCase):
             path = handle.name
         try:
             markup = build_visual_panel_markup(
-                path, title="<UTXO> flow", visual_type="illustration"
+                path, title="<UTXO> flow", visual_type="photo"
             )
-            self.assertIn("visual-panel--illustration", markup)
+            self.assertIn("visual-panel--photo", markup)
             self.assertIn("&lt;UTXO&gt; flow", markup)
             self.assertIn("data:video/mp4;base64,", markup)
             self.assertIn("visual-panel__media", markup)
@@ -257,7 +257,7 @@ class TutorialCardModuleTests(unittest.TestCase):
 
 
 class BrandingModuleTests(unittest.TestCase):
-    def test_minimal_story_uses_side_panel_for_illustration_composition(self):
+    def test_minimal_story_uses_side_panel_for_photo_composition(self):
         import os
         import tempfile
 
@@ -268,12 +268,12 @@ class BrandingModuleTests(unittest.TestCase):
             markup = _slide_html({
                 "big": "UTXO 交易流程",
                 "lines": ["輸入轉換成未花費輸出"],
-                "visual_type": "illustration",
+                "visual_type": "photo",
                 "composition": "side_panel",
                 "visual_prompt": "UTXO transaction flow diagram",
             }, [], path, "01", slide_duration=8)
             self.assertIn("story-composition", markup)
-            self.assertIn("visual-panel--illustration", markup)
+            self.assertIn("visual-panel--photo", markup)
             self.assertNotIn('<video class="broll"', markup)
         finally:
             os.unlink(path)
@@ -290,7 +290,7 @@ class BrandingModuleTests(unittest.TestCase):
         self.assertIn("&lt;BTC&gt;", markup)
         self.assertIn("visual-overlay", markup)
 
-    def test_tutorial_card_uses_side_panel_for_concept_illustration(self):
+    def test_tutorial_card_uses_side_panel_for_photo_composition(self):
         import os
         import tempfile
 
@@ -303,12 +303,12 @@ class BrandingModuleTests(unittest.TestCase):
                 "title": "UTXO 機制",
                 "headline": "輸入與輸出",
                 "truth": "每筆交易建立新的輸出",
-                "visual_type": "illustration",
+                "visual_type": "photo",
                 "composition": "side_panel",
                 "visual_prompt": "transaction input output diagram",
             }, "", path)
             self.assertIn("tutorial-composition", markup)
-            self.assertIn("visual-panel--illustration", markup)
+            self.assertIn("visual-panel--photo", markup)
             self.assertIn("transaction input output diagram", markup)
         finally:
             os.unlink(path)
