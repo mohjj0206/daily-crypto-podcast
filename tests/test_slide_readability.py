@@ -20,6 +20,13 @@ class SlideReadabilityTests(unittest.TestCase):
             capture_source.index("STORY_SLIDE_LAYOUT_AUDIT"),
             capture_source.index("window.startRevealTimeline"),
         )
+    def test_story_layout_audit_serializes_with_python_json_and_preserves_chinese(self):
+        payload = {"passed": True, "reason": "簡報版面正常"}
+        serialized = story_capture._serialize_layout_audit(payload)
+        self.assertEqual(__import__("json").loads(serialized), payload)
+        self.assertIn("簡報版面正常", serialized)
+        self.assertNotIn("\\u7c21", serialized)
+
     def test_overlay_uses_full_width_centered_layout_and_unclipped_text(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
         self.assertIn("left:5% !important; right:5% !important", source)
