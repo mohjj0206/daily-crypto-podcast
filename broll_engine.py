@@ -945,8 +945,30 @@ def fetch_pixabay_broll_reel(
         selected.append((source_path, hit, str(video_id), source_query, False, visual))
 
     if not selected:
+        # 完全沒有影片候選時，仍必須走圖片備援；不可因「沒有影片」直接跳過圖片。
+        _episode_stats[orient]["requested"] += required
+        image_reel = None
+        if target_duration <= 180.0:
+            try:
+                image_reel = fetch_pixabay_image_reel(
+                    queries, target_duration, orientation=orient, motion="slow_zoom_in",
+                )
+            except Exception as error:
+                _audit_broll("image_fallback_error", error=type(error).__name__)
+        if image_reel and os.path.isfile(image_reel) and os.path.getsize(image_reel) > 0:
+            image_duration = _probe_media_duration(image_reel)
+            if image_duration is not None and image_duration + 0.15 >= target_duration:
+                _episode_stats[orient]["success"] += 1
+                _audit_broll(
+                    "image_only_fallback_selected",
+                    duration_seconds=round(image_duration, 3),
+                    query_count=len(queries),
+                    path=os.path.basename(image_reel),
+                )
+                print("[Pixabay B-Roll] 沒有合格影片，已改用通過 OpenCLIP 驗證的動態照片。")
+                return image_reel
         _episode_stats[orient]["failed"] += required
-        print("[Pixabay B-Roll] 本地素材庫與線上搜尋都沒有找到合適素材。")
+        print("[Pixabay B-Roll] 本地影片、線上影片與圖片都沒有找到合適素材，改用原生動態簡報。")
         return None
 
     width, height = _ORIENTATION_WH[orient]
