@@ -28,7 +28,7 @@ def _extract_source_sections(material):
     研究素材可能使用「# 第一篇｜...」與「## 1.1 ...」的 Markdown 結構；
     不能只找「一、」格式，否則主要章節會整批漏檢。
     """
-    sections = []
+    sections = _extract_transcript_act_sections(material)
     fallback_subsections = []
     for line in (material or "").splitlines():
         stripped = line.strip()
@@ -69,6 +69,193 @@ def _extract_source_sections(material):
     if not sections:
         sections = fallback_subsections
     return sections
+
+
+
+def _extract_transcript_act_sections(material):
+    """辨識已寫成主持人口播逐字稿的「第X幕」章節，排除前言中的故事大綱。"""
+    lines = (material or "").splitlines()
+    sections = []
+    current_title = None
+    has_dialogue = False
+
+    def flush():
+        if current_title and has_dialogue and current_title not in sections:
+            sections.append(current_title)
+
+    for line in lines:
+        stripped = line.strip()
+        heading = re.match(
+            r"^(第[一二三四五六七八九十百零〇\\d]+幕[：:].+)$", stripped
+        )
+        if heading:
+            flush()
+            current_title = stripped
+            has_dialogue = False
+            continue
+        if current_title and re.match(r"^主持人\\s*[AB]\\s*[：:]", stripped):
+            has_dialogue = True
+    flush()
+    return sections
+
+
+def _split_transcript_dialogue(text, max_chars=900):
+    """在句界附近切分長段落，不改寫或刪除原始口播文字。"""
+    text = str(text or "").strip()
+    if not text:
+        return []
+    chunks = []
+    remaining = text
+    boundaries = "。！？；"
+    while len(remaining) > max_chars:
+        candidates = [
+            remaining.rfind(mark, 0, max_chars + 1)
+            for mark in boundaries
+        ]
+        cut = max(candidates)
+        if cut < max_chars // 2:
+            cut = max_chars
+        else:
+            cut += 1
+        piece = remaining[:cut].strip()
+        if piece:
+            chunks.append(piece)
+        remaining = remaining[cut:].strip()
+    if remaining:
+        chunks.append(remaining)
+    return chunks
+
+
+def build_transcript_story_data(material):
+    """將已完成的主持人逐字稿直接轉成分鏡資料；保留每段口播原文，不呼叫生成式 AI。"""
+    lines = (material or "").splitlines()
+    acts = []
+    current = None
+    role = None
+    paragraph = []
+
+    def flush_paragraph():
+        nonlocal paragraph
+        text = "\\n".join(paragraph).strip()
+        if current is not None and role and text:
+            current["dialogue"].append({"role": role, "text": text})
+        paragraph = []
+
+    def flush_act():
+        nonlocal current
+        flush_paragraph()
+        if current and current["dialogue"]:
+            acts.append(current)
+        current = None
+
+    for line in lines:
+        stripped = line.strip()
+        heading = re.match(
+            r"^(第[一二三四五六七八九十百零〇\\d]+幕[：:].+)$", stripped
+        )
+        if heading:
+            flush_act()
+            current = {"title": stripped, "dialogue": []}
+            role = None
+            continue
+
+        speaker = re.match(r"^主持人\\s*([AB])\\s*[：:]\\s*(.*)$", stripped)
+        if speaker:
+            flush_paragraph()
+            role = "男" if speaker.group(1) == "A" else "女"
+            if speaker.group(2).strip():
+                paragraph.append(speaker.group(2).strip())
+            continue
+
+        if stripped.startswith(("【畫面】", "【片尾", "[畫面]", "[片尾")):
+            flush_paragraph()
+            role = None
+            continue
+
+        if not stripped:
+            flush_paragraph()
+            continue
+
+        # 只保留主持人標記之下的台詞；舞台指示與封面資料不會混入口播。
+        if current is not None and role:
+            paragraph.append(stripped)
+
+    flush_act()
+
+    if not acts:
+        raise ValueError("CHATGPT.TXT 未找到可直接使用的「第X幕＋主持人口播」逐字稿")
+
+    slides = []
+    total_spoken = 0
+    for act in acts:
+        pending = []
+        pending_chars = 0
+        slide_index = 0
+
+        def flush_slide():
+            nonlocal pending, pending_chars, slide_index
+            if not pending:
+                return
+            slide_index += 1
+            title = act["title"]
+            big = title if slide_index == 1 else title + "（續）"
+            spoken = " ".join(item["text"] for item in pending)
+            slides.append({
+                "big": big,
+                "lines": [title.split("：", 1)[-1][:42]],
+                "metrics": [],
+                "chart": None,
+                "visual_type": "illustration",
+                "composition": "side_panel",
+                "visual_query": "",
+                "visual_prompt": "",
+                "motion": "slow_zoom_in" if len(slides) % 2 == 0 else "pan_left",
+                "overlay_text": title.split("：", 1)[-1][:42],
+                "emphasis_words": [],
+                "source_sections": [title],
+                "dialogue": list(pending),
+            })
+            total_spoken += len(spoken)
+            pending = []
+            pending_chars = 0
+
+        for item in act["dialogue"]:
+            for chunk in _split_transcript_dialogue(item["text"]):
+                chunk_item = {"role": item["role"], "text": chunk}
+                chunk_len = len(chunk)
+                if pending and pending_chars + chunk_len > 1050:
+                    flush_slide()
+                pending.append(chunk_item)
+                pending_chars += chunk_len
+        flush_slide()
+
+    if not slides or total_spoken < 1000:
+        raise ValueError(
+            f"CHATGPT.TXT 逐字稿解析不完整：{total_spoken:,} 字，拒絕以摘要稿代替"
+        )
+
+    topic_match = re.search(r"^主題[：:]\\s*(.+)$", material or "", re.MULTILINE)
+    topic_title = topic_match.group(1).strip() if topic_match else "深度專題"
+    first_spoken = next(
+        (item["text"] for slide in slides for item in slide["dialogue"]), ""
+    )
+    return {
+        "topic_title": topic_title[:40],
+        "topic_summary": topic_title,
+        "broll_keywords": "bitcoin cryptography quantum computing blockchain",
+        "yt_title": topic_title[:42],
+        "opening": [
+            {"role": "男", "text": "歡迎收看《幣看深潛》。今天我們依照完整研究逐字稿，逐幕拆解這個問題，不把重要論證濃縮成短摘要。"}
+        ],
+        "closing_title": "完整研究的結論與風險提醒",
+        "closing": [
+            {"role": "女", "text": "以上內容依照原始研究逐字稿完整呈現；事實、推論與仍待驗證的風險，請務必分開理解。"},
+            {"role": "男", "text": "這裡是《幣看深潛》。長期研究、尊重風險、有紀律參與；節目內容僅供教育研究，不構成投資建議，也不保證報酬。"}
+        ],
+        "slides": slides,
+        "_transcript_spoken_chars": total_spoken,
+        "_transcript_act_count": len(acts),
+    }
 
 
 def _section_coverage_keywords(title):
