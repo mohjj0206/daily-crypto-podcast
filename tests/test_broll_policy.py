@@ -203,8 +203,8 @@ class BrollPolicyTests(unittest.TestCase):
         summary = build_visual_timeline_summary(timeline)
         self.assertEqual(summary["pixabay_segment_seconds"], 8.0)
         self.assertEqual(summary["native_fallback_seconds"], 22.0)
-        self.assertEqual(summary["pixabay_segment_time_coverage"], 8 / 30)
-        self.assertEqual(summary["native_fallback_time_coverage"], 22 / 30)
+        self.assertEqual(summary["pixabay_segment_time_coverage"], 0.2667)
+        self.assertEqual(summary["native_fallback_time_coverage"], 0.7333)
         self.assertEqual(timeline[0]["asset_count"], 2)
         self.assertEqual(timeline[0]["clip_count"], 2)
 
