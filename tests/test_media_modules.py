@@ -51,6 +51,15 @@ from media.timeline import (
 
 
 class StorySlideEditorialLayoutTests(unittest.TestCase):
+    def test_tutorial_card_uses_requested_title_and_body_scale(self):
+        markup = tutorial_card_html(
+            {"title": "教學主題", "headline": "核心概念", "truth": "這是需要看懂的內容", "layout": "impact"},
+            "",
+        )
+        self.assertIn("font-size:37.8px", markup)
+        self.assertIn("font-size:80px", markup)
+        self.assertIn("font-size:184px", markup)
+
     def test_story_slide_omits_orphan_index_numbers_and_uses_content_layout(self):
         markup = _slide_html(
             {
