@@ -216,9 +216,8 @@ def score_image_relevance(image_path, query):
         result = _cached_image_score(*key)
         _remember_cache_key(_image_score_keys, key)
         return copy.deepcopy(result)
-    except OSError as error:
-        return {"available": False, "accepted": False, "score": 0.0,
-                "reason": "image_file_unavailable", "detail": str(error), "model": MODEL_ID}
+    except OSError:
+        return _score_image_relevance_uncached(image_path, query)
 
 
 def score_video_relevance(video_path, query):
@@ -228,9 +227,8 @@ def score_video_relevance(video_path, query):
         result = _cached_video_score(*key)
         _remember_cache_key(_video_score_keys, key)
         return copy.deepcopy(result)
-    except OSError as error:
-        return {"available": False, "accepted": False, "score": 0.0,
-                "reason": "video_file_unavailable", "detail": str(error), "model": MODEL_ID}
+    except OSError:
+        return _score_video_relevance_uncached(video_path, query)
 
 
 def clear_visual_relevance_cache():
