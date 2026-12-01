@@ -55,6 +55,19 @@ class StoryboardSchemaTests(unittest.TestCase):
         self.assertEqual(scene["visual_query"], "ethereum validator nodes")
         self.assertEqual(len(scene["overlay_text"]), 48)
 
+    def test_process_flow_fields_are_normalized_and_bounded(self):
+        scene = normalize_scene({
+            "layout": "process_flow",
+            "flow_steps": ["  先發起交易  ", "驗證簽章", "寫入區塊", "多餘步驟", "第六步", "不應保留"],
+        }, 1)
+        self.assertEqual(scene["layout"], "process_flow")
+        self.assertEqual(scene["flow_steps"], ["先發起交易", "驗證簽章", "寫入區塊", "多餘步驟", "第六步"])
+
+    def test_invalid_layout_and_non_list_flow_steps_fall_back_safely(self):
+        scene = normalize_scene({"layout": "teleport", "flow_steps": "step one"}, 1)
+        self.assertEqual(scene["layout"], "")
+        self.assertEqual(scene["flow_steps"], [])
+
     def test_default_motion_varies_across_scenes(self):
         motions = [normalize_scene({}, index)["motion"] for index in range(1, 6)]
         self.assertEqual(motions, ["slow_zoom_in", "pan_left", "slow_zoom_out", "pan_right", "parallax"])
