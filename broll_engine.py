@@ -205,9 +205,16 @@ def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL,
         duration = max(1.0, min(float(duration_seconds), 180.0))
     except (TypeError, ValueError):
         return None
+    image_queries = _clean_keywords(keywords)[:2]
     image_path = media_asset_library.fetch_pixabay_image(
         keywords, orientation=orientation, image_types=("photo",),
     )
+    for image_query in image_queries:
+        _audit_broll(
+            "image_search", provider="Pixabay", query=image_query,
+            orientation=orientation,
+            candidate_count=1 if image_path and os.path.isfile(image_path) else 0,
+        )
     if not image_path or not os.path.isfile(image_path):
         return None
     image_record = next(
@@ -1071,6 +1078,7 @@ def fetch_pixabay_broll_reel(
                         _episode_stats[orient]["success"] += 1
                         _audit_broll(
                             "image_only_fallback_selected",
+                            query=(image_record.get("search_query") or (queries[0] if queries else "")),
                             duration_seconds=round(image_duration, 3),
                             native_fallback_seconds=round(remainder, 3),
                             query_count=len(queries),
@@ -1210,6 +1218,7 @@ def fetch_pixabay_broll_reel(
                 remainder = max(0.0, remainder - image_duration)
                 _audit_broll(
                     "image_fallback_selected",
+                    query=(image_record.get("search_query") or (queries[0] if queries else "")),
                     duration_seconds=round(image_duration, 3),
                     query_count=len(queries),
                     path=os.path.basename(image_reel),
