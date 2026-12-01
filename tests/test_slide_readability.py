@@ -85,9 +85,22 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("const minBodySize = 18", source)
         self.assertIn("Math.max(minBodySize, bodySize - 2)", source)
         self.assertIn("Math.max(minTitleSize, titleSize - 2)", source)
-        self.assertIn("attempt < 24", source)
+        self.assertIn("attempt < 40", source)
 
 
+
+    def test_overflow_fit_has_enough_iterations_for_large_headlines(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        # A 96px title needs 34 two-pixel reductions to reach the 28px floor.
+        self.assertIn("attempt < 40", source)
+        self.assertIn("const minTitleSize = 28", source)
+
+    def test_final_layout_audit_reports_title_overflow_dimensions(self):
+        source = inspect.getsource(slide_capture.capture_slide_video)
+        self.assertIn("title:rect(title)", source)
+        self.assertIn("title_width:", source)
+        self.assertIn("title_height:", source)
+        self.assertIn("title_below_frame:", source)
 
     def test_previous_spoken_overlay_is_removed_when_next_point_appears(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
