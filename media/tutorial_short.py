@@ -15,6 +15,7 @@ from media.emotional_reactions import build_reaction_intervals, write_reaction_r
 from media.storyboard import normalize_scene
 from media.ffmpeg_utils import mux_video_audio
 from media.subtitles import allocate_single_line_caption_events
+from media.tts import synthesize_segments
 
 
 def render_tutorial_short(tutorial, *, dependencies):
@@ -35,12 +36,12 @@ def render_tutorial_short(tutorial, *, dependencies):
     lines = tutorial.get("short_lines") or []
     if len(lines) < 2:
         raise RuntimeError("Tutorial short script is missing dialogue lines.")
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        results = list(pool.map(
-            lambda item: synth_audio_segment((item[0], (item[1]["role"], item[1]["text"])), "tshort"),
-            list(enumerate(lines)),
-        ))
-    results.sort(key=lambda item: item[0])
+    results = synthesize_segments(
+        enumerate(lines),
+        lambda item: synth_audio_segment((item[0], (item[1]["role"], item[1]["text"])), "tshort"),
+        max_workers=4,
+        context="Tutorial Shorts",
+    )
     with open("tutorial_short_audio.txt", "w", encoding="utf-8") as handle:
         for _, filename, _, _ in results:
             handle.write(f"file '{filename}'\n")
