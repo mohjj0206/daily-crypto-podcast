@@ -58,6 +58,7 @@ class ProductionPolicyTests(unittest.TestCase):
             self.assertIn("scripts.production", source, path)
             self.assertIn(marker, source, path)
             self.assertNotIn('os.environ.get("TEST_MODE"', source, path)
+            self.assertNotIn('os.environ.get("ENABLE_YOUTUBE_UPLOAD"', source, path)
 
     def test_test_mode_blocks_persistent_production_side_effects(self):
         self.assertFalse(production_side_effects_allowed(environ={"TEST_MODE": "true"}))
