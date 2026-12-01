@@ -63,7 +63,7 @@ def normalize_scene(scene, index, *, fallback_query=""):
     raw_flow_steps = scene.get("flow_steps")
     if not isinstance(raw_flow_steps, list):
         raw_flow_steps = []
-    flow_steps = [_clean(step, 80) for step in raw_flow_steps if _clean(step, 80)][:5]
+    flow_steps = [_clean(step, 80) for step in raw_flow_steps if _clean(step, 80)][:4]
     return {
         "scene_id": scene_id,
         "layout": layout,
