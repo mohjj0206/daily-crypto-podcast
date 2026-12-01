@@ -93,6 +93,7 @@ from scripts.brief import (
     _parse_editorial_brief,
     _reference_news,
     _spoken_chars,
+    _slide_narration_metrics,
 )
 
 from scripts.youtube_metadata import (
@@ -582,6 +583,61 @@ def generate_script(mdata, dca_data, config):
     full_script = silence_gap_leaks(normalize_long_term_terms(full_script))
     _ensure_slide_anchors(full_script, slide_count)
 
+    # A healthy total word count can still hide nearly empty slides. Repair only
+    # thin sections once, preserving the validated anchor order and all source facts.
+    slide_narration_metrics = _slide_narration_metrics(full_script, slide_count)
+    thin_slides = [
+        item for item in slide_narration_metrics
+        if item["spoken_chars"] < 80
+    ]
+    if not is_test and thin_slides:
+        thin_labels = "、".join(
+            f"第{item['slide_number']}頁（{item['spoken_chars']}字）"
+            for item in thin_slides
+        )
+        print(f"[Slide Coverage] 偵測到口播過薄頁面：{thin_labels}；啟動一次定點補強。")
+        coverage_repair_prompt = f"""{script_prompt}
+
+【逐頁口播完整性補強】
+整份稿件總字數可能已達標，但以下投影片的實際口播不足 80 字：{thin_labels}。
+請只針對這些頁面補上與該頁標題直接相關的來源事實、數據／技術機制、影響路徑與限制；
+不得加入新事件、不得重複其他頁內容、不得捏造來源或數字。
+其他頁面盡量保留原稿。最重要：完整輸出全稿，所有 [SLIDE_n] 錨點必須各出現一次且順序不變。
+【原始完整逐字稿】
+{full_script}
+只輸出修訂後的完整逐字稿，不要解釋。"""
+        try:
+            repaired = str(
+                call_gemini(coverage_repair_prompt, max_output_tokens=16384, timeout=360)
+            ).strip()
+            repaired_anchors = [
+                int(value) for value in re.findall(r"\[SLIDE_(\d+)\]", repaired)
+            ]
+            if repaired_anchors == expected_anchors:
+                repaired = silence_gap_leaks(normalize_long_term_terms(repaired))
+                repaired_metrics = _slide_narration_metrics(repaired, slide_count)
+                remaining_thin = [
+                    item for item in repaired_metrics if item["spoken_chars"] < 80
+                ]
+                if not remaining_thin:
+                    full_script = repaired
+                    slide_narration_metrics = repaired_metrics
+                    print("[Slide Coverage] 定點補強通過：每頁至少 80 字有效口播。")
+                else:
+                    print(f"[Slide Coverage] 補強後仍有薄頁：{remaining_thin}；保留原稿並拒絕放行。")
+            else:
+                print(
+                    "[Slide Coverage] 補強稿錨點不合格，拒絕覆蓋原稿："
+                    f"expected={expected_anchors}, actual={repaired_anchors}"
+                )
+        except Exception as error:
+            print(f"[Slide Coverage] 定點補強失敗：{error}")
+        if any(item["spoken_chars"] < 80 for item in slide_narration_metrics):
+            raise RuntimeError(
+                "每日主片逐頁口播完整性驗收失敗：至少一頁少於 80 字；"
+                f"metrics={slide_narration_metrics}"
+            )
+
     # 舊欄位保留給既有快取與外部流程相容；僅按字元位置切分，不代表節目段落或固定結構。
     split_anchor = max(1, (slide_count + 1) // 2)
     split_match = re.search(rf"\[SLIDE_{split_anchor}\]", full_script)
@@ -705,6 +761,8 @@ def generate_script(mdata, dca_data, config):
          "selected_candidate_ratio": round(len(visual_plan) / max(1, candidate_count), 4),
          "spoken_chars": spoken_char_count(full_script), "target_chars": target_length,
          "slide_anchor_count": len(anchor_matches),
+         "minimum_slide_spoken_chars": min((item["spoken_chars"] for item in slide_narration_metrics), default=0),
+         "thin_slide_count": sum(1 for item in slide_narration_metrics if item["spoken_chars"] < 80),
          "tts_chars_pending": True, "tts_duration_pending": True},
         slides=slide_report_rows,
         metadata={"format_id": show_format.get("id") or "",
