@@ -117,5 +117,123 @@ class ProductionLearningTests(unittest.TestCase):
             self.assertEqual(rejected["details"]["score"], 0.12)
 
 
+class ProductionFailureDiagnosticsTests(unittest.TestCase):
+    def test_failure_snapshot_redacts_secrets_and_updates_learning_history(self):
+        from scripts.production_failure_diagnostics import capture_failure_diagnostics
+
+        with tempfile.TemporaryDirectory() as directory:
+            log_path = Path(directory) / "render.log"
+            qa_path = Path(directory) / "qa.json"
+            history_path = Path(directory) / "history.json"
+            failure_path = Path(directory) / "failure.json"
+            learning_path = Path(directory) / "learning.json"
+            log_path.write_text(
+                "INFO starting render\\n"
+                "Traceback (most recent call last):\\n"
+                "RuntimeError: Gemini HTTP 503 API_KEY=super-secret-value\\n"
+                "Authorization: Bearer ghp_abcdefghijklmnopqrstuvwxyz012345\\n",
+                encoding="utf-8",
+            )
+            env = {
+                "GITHUB_RUN_ID": "failure-run-1",
+                "GITHUB_RUN_ATTEMPT": "2",
+                "GITHUB_REPOSITORY": "owner/repo",
+                "GITHUB_WORKFLOW": "Daily",
+                "GITHUB_EVENT_NAME": "workflow_dispatch",
+                "GITHUB_REF": "refs/heads/test",
+                "GITHUB_SHA": "abc123",
+                "JOB_STATUS": "failure",
+                "BUILD_OUTCOME": "failure",
+                "TEST_MODE": "true",
+                "STEP_OUTCOMES_JSON": json.dumps({
+                    "install_dependencies": {"outcome": "success"},
+                    "build_video": {"outcome": "failure"},
+                }),
+            }
+            result = capture_failure_diagnostics(
+                pipeline="daily",
+                log_path=str(log_path),
+                report_path=str(failure_path),
+                qa_path=str(qa_path),
+                learning_path=str(learning_path),
+                history_path=str(history_path),
+                env=env,
+            )
+            self.assertEqual(result["failure_code"], "external_ai_or_api_unavailable")
+            serialized = failure_path.read_text(encoding="utf-8")
+            self.assertNotIn("super-secret-value", serialized)
+            self.assertNotIn("ghp_abcdefghijklmnopqrstuvwxyz", serialized)
+            self.assertIn("[REDACTED]", serialized)
+            learning = json.loads(learning_path.read_text(encoding="utf-8"))
+            self.assertEqual(learning["workflow_status"], "failed")
+            self.assertIn("external_ai_or_api_unavailable", {
+                item["code"] for item in learning["findings"]
+            })
+            qa = json.loads(qa_path.read_text(encoding="utf-8"))
+            self.assertFalse(qa["publish_ready"])
+            self.assertEqual(qa["workflow_failure_diagnostics"]["failure_code"],
+                             "external_ai_or_api_unavailable")
+
+    def test_failure_ingestion_is_idempotent_and_preserves_existing_qa_status(self):
+        from scripts.production_failure_diagnostics import capture_failure_diagnostics
+
+        with tempfile.TemporaryDirectory() as directory:
+            log_path = Path(directory) / "render.log"
+            qa_path = Path(directory) / "qa.json"
+            history_path = Path(directory) / "history.json"
+            failure_path = Path(directory) / "failure.json"
+            learning_path = Path(directory) / "learning.json"
+            log_path.write_text("RuntimeError: render upload step failed\\n", encoding="utf-8")
+            qa_path.write_text(json.dumps({
+                "run_id": "run-after-render",
+                "pipeline": "daily",
+                "technical_status": "passed",
+                "publish_ready": True,
+                "outputs": {"main": {"status": "passed"}},
+                "visual_reports": {},
+                "warnings": [],
+            }), encoding="utf-8")
+            env = {
+                "GITHUB_RUN_ID": "run-after-render",
+                "JOB_STATUS": "failure",
+                "BUILD_OUTCOME": "success",
+                "STEP_OUTCOMES_JSON": "{}",
+            }
+            kwargs = dict(
+                pipeline="daily",
+                log_path=str(log_path),
+                report_path=str(failure_path),
+                qa_path=str(qa_path),
+                learning_path=str(learning_path),
+                history_path=str(history_path),
+                env=env,
+            )
+            capture_failure_diagnostics(**kwargs)
+            capture_failure_diagnostics(**kwargs)
+            history = json.loads(history_path.read_text(encoding="utf-8"))
+            self.assertEqual(len(history["runs"]), 1)
+            qa = json.loads(qa_path.read_text(encoding="utf-8"))
+            self.assertEqual(qa["technical_status"], "passed")
+            self.assertTrue(qa["publish_ready"])
+            self.assertEqual(qa["workflow_failure_diagnostics"]["failure_code"],
+                             "workflow_stage_failed")
+
+    def test_successful_workflow_does_not_create_failure_report(self):
+        from scripts.production_failure_diagnostics import capture_failure_diagnostics
+
+        with tempfile.TemporaryDirectory() as directory:
+            result = capture_failure_diagnostics(
+                pipeline="story",
+                log_path=str(Path(directory) / "missing.log"),
+                report_path=str(Path(directory) / "failure.json"),
+                qa_path=str(Path(directory) / "qa.json"),
+                learning_path=str(Path(directory) / "learning.json"),
+                history_path=str(Path(directory) / "history.json"),
+                env={"JOB_STATUS": "success", "BUILD_OUTCOME": "success"},
+            )
+            self.assertIsNone(result)
+            self.assertFalse((Path(directory) / "failure.json").exists())
+
+
 if __name__ == "__main__":
     unittest.main()
