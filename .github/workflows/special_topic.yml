@@ -32,6 +32,10 @@ on:
         default: ''
         type: string
 
+concurrency:
+  group: special-topic-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   tutorial:
     runs-on: ubuntu-24.04
