@@ -32,6 +32,10 @@ _ORIENTATION_WH = {
 }
 
 # 只使用由口播內容產生的具體英文關鍵字；缺少有效關鍵字時不搜尋無關通用素材。
+# B-roll 引擎本身已完成「影片 -> 圖片 -> 原生簡報」三級備援；
+# 共用政策層不可在影片函式回傳 None 後重複查一次圖片。
+IMAGE_FALLBACK_IN_REEL = True
+
 # 每個 API 請求的逾時秒數與重試次數。
 _REQUEST_TIMEOUT = 12
 _MAX_RETRIES = 1
