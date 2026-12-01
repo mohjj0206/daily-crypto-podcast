@@ -1331,7 +1331,7 @@ def run_coin_special():
                 "body": slide_body,
                 "layout": "chart_spotlight" if _chart_path else "impact_quote",
             }) or f"{metadata['english']} cryptocurrency finance blockchain"
-            visual_type = "chart" if _chart_path else "illustration"
+            visual_type = "chart" if _chart_path else "broll"
             composition = "none" if _chart_path else "side_panel"
             scene = normalize_scene(
                 {
@@ -1351,7 +1351,7 @@ def run_coin_special():
                         broll_engine, query, duration,
                         orientation=broll_engine.HORIZONTAL,
                         clip_seconds=4.0, max_clips=6,
-                        image_types=("illustration",) if scene["composition"] == "side_panel" else None,
+                        image_types=("photo",),
                         motion=scene["motion"],
                     )
             except Exception as error:
