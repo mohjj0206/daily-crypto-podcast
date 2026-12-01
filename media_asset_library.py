@@ -311,7 +311,7 @@ def fetch_pixabay_image(
             print("[Asset Library] 本集 Pixabay 圖片搜尋額度已用完，改用原生動態背景。")
             return None
         query_tokens = _tokens(query)
-        for image_type in valid_types[:2]:
+        for image_type in valid_types:
             if broll_budget.exhausted("api_requests") or broll_budget.exhausted("image_api_requests"):
                 return None
             params = {"key": api_key, "q": query, "image_type": image_type,
