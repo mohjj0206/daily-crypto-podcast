@@ -62,30 +62,39 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("short_timeline.advance", minimal)
         self.assertIn("short_segment_times", tutorial_short)
 
-    def test_every_format_reserves_a_physical_ten_percent_footer(self):
+    def test_every_format_reserves_a_physical_twenty_percent_footer(self):
         compositor = Path("media/avatar_compositor.py").read_text(encoding="utf-8")
-        self.assertGreaterEqual(compositor.count("crop=iw:trunc(ih*0.9/2)*2:0:0"), 2)
-        self.assertGreaterEqual(compositor.count("pad=iw:ih*10/9:0:0:color=0x090d16"), 2)
+        self.assertGreaterEqual(compositor.count("crop=iw:trunc(ih*0.8/2)*2:0:0"), 2)
+        self.assertGreaterEqual(compositor.count("pad=iw:ih*1.25:0:0:color=0x090d16"), 2)
         self.assertIn("ass='{subtitle}'[v_sub]", compositor)
         self.assertIn("subtitle_path=None", compositor)
 
         daily_short = Path("media/short_renderer.py").read_text(encoding="utf-8")
-        self.assertIn("height:10%", daily_short)
-        self.assertIn("height:90%", daily_short)
+        self.assertIn("height:20%", daily_short)
+        self.assertIn("height:80%", daily_short)
         self.assertIn("max-height:54%", daily_short)
         self.assertIn(r"\pos(540,1902)", daily_short)
         self.assertIn("avatar.cat", daily_short)
         self.assertIn("avatar.dog", daily_short)
 
         tutorial_short = Path("media/tutorial_short.py").read_text(encoding="utf-8")
-        self.assertIn("height:90%", tutorial_short)
-        self.assertIn("bottom:16px", tutorial_short)
-        self.assertIn("Default,,220,220,18,,", tutorial_short)
+        self.assertIn("height:80%", tutorial_short)
+        self.assertIn("bottom:48px", tutorial_short)
+        self.assertIn("inset:0 0 20%", tutorial_short)
 
         minimal_short = Path("build_minimal_story.py").read_text(encoding="utf-8")
         self.assertIn("subtitle_path=subtitle_path", minimal_short)
         self.assertIn("subtitle_path=short_ass_path", minimal_short)
         self.assertIn("max_width=W - 440, margin_v=18", minimal_short)
+
+    def test_landscape_slides_use_transparent_80_percent_stage_without_case_file_label(self):
+        slide_renderer = Path("media/slide_renderer.py").read_text(encoding="utf-8")
+        self.assertIn("height:76% !important; max-height:76% !important", slide_renderer)
+        self.assertIn("background:transparent !important; background-image:none !important", slide_renderer)
+        self.assertIn(
+            '.slide-stage.style-investigation h1::before {{ content:none !important; display:none !important; }}',
+            slide_renderer,
+        )
 
     def test_host_composition_is_owned_by_shared_compositor(self):
         daily = Path("media/main_renderer.py").read_text(encoding="utf-8")

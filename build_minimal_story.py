@@ -1194,10 +1194,10 @@ background:radial-gradient(120% 90% at 50% 20%,#0d1830 0%,#0a1122 45%,#05070f 10
 .coin-dock{{position:absolute;top:110px;left:0;right:0;z-index:5;display:flex;justify-content:center;gap:18px;align-items:center;}}
 .coin-badge{{display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff;font-size:22px;font-weight:900;text-shadow:0 2px 10px rgba(0,0,0,.95);}}
 .coin-badge img{{width:94px;height:94px;object-fit:contain;filter:drop-shadow(0 3px 12px rgba(0,0,0,.6));}}
- .broll{{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;opacity:1;
+ .broll{{position:absolute;inset:0 0 auto;width:100%;height:80%;object-fit:cover;z-index:2;opacity:1;
 animation:none;}}
 .dark-mask{{display:none;}}
-.center{{position:absolute;left:4%;top:46%;transform:translateY(-50%);width:92%;text-align:center;z-index:3;}}
+.center{{position:absolute;left:4%;top:38%;transform:translateY(-50%);width:92%;text-align:center;z-index:3;}}
 .stage.has-broll .center{{animation:none !important;}}
 @keyframes storyShortBroll{{0%,68%,94%,100%{{opacity:0;}}72%,90%{{opacity:1;}}}}
 @keyframes storyShortSlide{{0%,68%,94%,100%{{opacity:1;}}72%,90%{{opacity:0;}}}}

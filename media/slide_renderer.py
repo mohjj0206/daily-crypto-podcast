@@ -467,7 +467,7 @@ h1 {{
 ul {{ list-style: none; margin: 0; padding: 0; min-width: 0; }}
 li {{
   position: relative; margin: 0 0 12px; padding-left: 24px;
-  color: #e2e8f0; font-size: 24px; line-height: 1.38; overflow-wrap: anywhere;
+  color: #e2e8f0; font-size: 36px; line-height: 1.32; overflow-wrap: anywhere;
   animation: fadeInUp calc(var(--pace) * 1.4) ease-out both;
 }}
 li::before {{
@@ -485,7 +485,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
 .frame.fit-compact h1,
 .frame.fit-tight h1,
 .frame.fit-min h1 {{ font-size: 38px; margin-bottom: 10px; }}
-.frame.compact li {{ margin-bottom: 6px; padding-left: 20px; font-size: 20px; line-height: 1.24; }}
+.frame.compact li {{ margin-bottom: 6px; padding-left: 20px; font-size: 30px; line-height: 1.24; }}
 .frame.compact li::before {{ width: 7px; height: 7px; }}
 .frame.fit-compact {{ padding: 16px 24px; }}
 .frame.fit-tight {{ padding: 12px 16px; }}
@@ -495,7 +495,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
 .frame.fit-tight .timeline-card {{ padding: 14px; }}
 .frame.fit-min {{ padding: 8px 12px; }}
 .frame.fit-min h1 {{ margin-bottom: 6px; font-size: 34px; }}
-.frame.fit-min li {{ margin-bottom: 3px; font-size: 18px; line-height: 1.15; }}
+.frame.fit-min li {{ margin-bottom: 3px; font-size: 27px; line-height: 1.15; }}
 @keyframes fadeInUp {{
   from {{ opacity: 0; transform: translateY(24px); }}
   to {{ opacity: 1; transform: translateY(0); }}
@@ -800,7 +800,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
 
 .slide-stage.style-investigation .ticker {{ height: 62px; background: rgba(24,29,39,.98); border-bottom: 3px solid #f59e0b; }}
 .slide-stage.style-investigation .frame {{ left: 135px; right: 135px; top: 92px; bottom: 318px; border: 1px solid rgba(245,158,11,.8); border-radius: 2px; background: rgba(14,19,28,.96); }}
-.slide-stage.style-investigation h1::before {{ content: "CASE FILE  /  "; color: #f59e0b; font-size: .52em; letter-spacing: .08em; }}
+.slide-stage.style-investigation h1::before {{ content: none !important; display:none !important; }}
 .slide-stage.style-investigation .metric-rail {{ left: 210px; right: 210px; }}
 
 .slide-stage.style-terminal::before {{ background: radial-gradient(ellipse at 50% 50%, rgba(16,185,129,.12), transparent 60%), linear-gradient(rgba(16,185,129,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(16,185,129,.07) 1px, transparent 1px); background-size: auto, 32px 32px, 32px 32px; }}
@@ -1098,12 +1098,25 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
 .slide-stage .reveal-node.is-active {{ border-radius:18px !important; }}
 
 /* Unified 80/20 composition: slides occupy the upper 80%; hosts and captions stay in the lower 20%. */
-.slide-stage .frame {{
+.slide-stage .frame,
+.slide-stage.style-investigation .frame,
+.slide-stage.style-debate .frame,
+.slide-stage.style-archive .frame,
+.slide-stage.style-editorial .frame,
+.slide-stage.style-psychology .frame,
+.slide-stage.style-terminal .frame,
+.slide-stage.style-scenario .frame,
+.slide-stage.style-data .frame {{
   left:5% !important; right:5% !important; top:4% !important; bottom:auto !important;
   width:90% !important; height:76% !important; max-height:76% !important;
   padding:0 !important; border:0 !important; border-radius:0 !important;
-  background:transparent !important; box-shadow:none !important; backdrop-filter:none !important;
+  background:transparent !important; background-image:none !important;
+  box-shadow:none !important; backdrop-filter:none !important;
 }}
+.slide-stage.style-investigation h1::before {{ content:none !important; display:none !important; }}
+.slide-stage .frame li {{ font-size:36px !important; line-height:1.32 !important; }}
+.slide-stage .frame.compact li {{ font-size:30px !important; line-height:1.24 !important; }}
+.slide-stage .frame.fit-min li {{ font-size:27px !important; line-height:1.15 !important; }}
 .slide-stage .frame h1 {{
   padding:0 0 18px !important; border:0 !important; border-radius:0 !important;
   background:transparent !important; box-shadow:none !important;

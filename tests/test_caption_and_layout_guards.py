@@ -19,7 +19,8 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
     def test_host_avatar_defaults_to_lower_twenty_percent_safe_area(self):
         from media import avatar_compositor
         source = inspect.getsource(avatar_compositor.mux_speaker_avatars)
-        self.assertIn("avatar_y = round(int(video_height) * 0.84)", source)
+        self.assertIn("footer_top = round(int(video_height) * 0.80)", source)
+        self.assertIn("avatar_y = footer_top + max(0, (footer_height - avatar_size) // 2)", source)
 
     def test_daily_timeline_refreshes_elapsed_after_final_tts_segment(self):
         source = inspect.getsource(main_renderer.render_main_video)

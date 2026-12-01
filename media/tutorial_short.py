@@ -1,6 +1,7 @@
 """常青教學短影音的旁白、字幕、B-roll、頭像與直式成片。"""
 
 import base64
+from media.avatar_compositor import _scale_ass_font_sizes
 import html
 import io
 import os
@@ -203,9 +204,9 @@ body::before {{ content:""; position:absolute; inset:-8% 0 10%;
   linear-gradient(rgba(56,189,248,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.08) 1px,transparent 1px);
   background-size:auto,48px 48px,48px 48px; animation:flow 14s linear infinite; }}
 @keyframes flow {{ to {{ transform:translate3d(48px,24px,0); }} }}
-.tutorial-broll {{ position:absolute; inset:0 auto auto 0; width:100%; height:90%;
+.tutorial-broll {{ position:absolute; inset:0 auto auto 0; width:100%; height:80%;
   object-fit:cover; z-index:0; opacity:.76; }}
-body::after {{ content:""; position:absolute; inset:0 0 10%; z-index:1; background:rgba(3,8,18,.14); }}
+body::after {{ content:""; position:absolute; inset:0 0 20%; z-index:1; background:rgba(3,8,18,.14); }}
 .badge {{ position:absolute; top:70px; left:50px; right:50px; z-index:2; color:#f59e0b; font-size:40px; font-weight:800; }}
 h1 {{ position:absolute; top:160px; left:50px; right:50px; z-index:2; font-size:68px; line-height:1.2; }}
 .deck {{ position:absolute; left:50px; right:50px; top:460px; height:900px; z-index:2; }}
@@ -218,7 +219,7 @@ article {{ position:absolute; inset:0; display:grid; place-items:center; padding
   4%,94% {{ opacity:1; transform:scale(1); }}
   100% {{ opacity:0; transform:scale(.98); }}
 }}
-.host {{ position:absolute; bottom:16px; z-index:3; width:160px; height:160px; border-radius:50%; object-fit:cover; background:#111827; }}
+.host {{ position:absolute; bottom:48px; z-index:3; width:240px; height:240px; border-radius:50%; object-fit:cover; background:#111827; }}
 .host.cat {{ left:36px; }}
 .host.dog {{ right:36px; }}
 .host.talk {{ opacity:0; animation:speak linear 1; }}
@@ -256,6 +257,7 @@ article {{ position:absolute; inset:0; display:grid; place-items:center; padding
                 )
         finally:
             browser.close()
+    _scale_ass_font_sizes("tutorial_short.ass", 1.5)
     actual_duration = mux_video_audio(
         "tutorial_short_visual.mp4", "tutorial_short.mp3", "tutorial_short.mp4",
         video_filter="ass=tutorial_short.ass",

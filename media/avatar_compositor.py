@@ -1,6 +1,44 @@
 """跨節目共用的雙主持人合成器。"""
 
 import os
+
+def _scale_ass_font_sizes(path, factor=1.5):
+    """Scale ASS style font sizes once; missing optional subtitle files are harmless."""
+    if not path:
+        return
+    try:
+        with open(path, "r", encoding="utf-8-sig") as handle:
+            lines = handle.readlines()
+    except OSError:
+        return
+    marker = "; daily-crypto-podcast-font-scale-applied"
+    if any(marker in line for line in lines):
+        return
+    scaled = []
+    in_styles = False
+    for line in lines:
+        stripped = line.strip()
+        if stripped.startswith("["):
+            in_styles = stripped.lower() in {"[v4+ styles]", "[v4 styles]"}
+        if in_styles and stripped.lower().startswith("style:"):
+            parts = line.rstrip("\r\n").split(",")
+            if len(parts) > 2:
+                try:
+                    parts[2] = str(max(1, round(float(parts[2]) * factor)))
+                    line = ",".join(parts) + "\n"
+                except ValueError:
+                    pass
+        scaled.append(line)
+    if scaled and scaled[0].strip().lower() == "[script info]":
+        scaled.insert(1, marker + "\n")
+    else:
+        scaled.insert(0, marker + "\n")
+    try:
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.writelines(scaled)
+    except OSError:
+        return
+
 import subprocess
 
 from media.ffmpeg_utils import escape_filter_path, verify_media_output
@@ -84,13 +122,16 @@ def mux_speaker_avatars(
         if talk_videos[speaker]:
             add_input(f"{speaker}_ring", assets[f"{speaker}_ring"])
 
-    safe_video = "crop=iw:trunc(ih*0.9/2)*2:0:0,pad=iw:ih*10/9:0:0:color=0x090d16"
+    safe_video = "crop=iw:trunc(ih*0.8/2)*2:0:0,pad=iw:ih*1.25:0:0:color=0x090d16"
+    _scale_ass_font_sizes(subtitle_path, 1.5)
     subtitle = escape_filter_path(subtitle_path)
     filters = [f"[0:v]{safe_video},ass='{subtitle}'[v_sub]"]
-    avatar_size = int(avatar_size or max(48, round(int(video_height) * 0.09)))
+    avatar_size = int(avatar_size or max(72, round(int(video_height) * 0.135)))
     avatar_size = max(2, avatar_size - avatar_size % 2)
-    # Reserve the lower 20% for hosts and captions; keep avatars above the subtitle baseline.
-    avatar_y = round(int(video_height) * 0.84)
+    # Center enlarged hosts inside the physical lower 20% footer.
+    footer_top = round(int(video_height) * 0.80)
+    footer_height = int(video_height) - footer_top
+    avatar_y = footer_top + max(0, (footer_height - avatar_size) // 2)
     cat_position = cat_position or (round(int(video_width) * 0.025), avatar_y)
     dog_position = dog_position or (int(video_width) - avatar_size - round(int(video_width) * 0.025), avatar_y)
     for speaker in ("cat", "dog"):
@@ -272,12 +313,16 @@ def mux_vertical_speaker_avatars(
     ])
     cat_speaking = _interval_expression(speaker_intervals.get("F"))
     dog_speaking = _interval_expression(speaker_intervals.get("M"))
-    avatar_size = int(avatar_size or max(96, round(int(video_height) * 0.09)))
+    avatar_size = int(avatar_size or max(144, round(int(video_height) * 0.135)))
     avatar_size = max(2, avatar_size - avatar_size % 2)
     side_margin = int(side_margin if side_margin is not None else round(int(video_width) * 0.025))
-    # Vertical videos use the same lower 20% safe zone for avatars and captions.
-    bottom_margin = int(bottom_margin if bottom_margin is not None else round(int(video_height) * 0.10))
-    y = int(video_height) - int(avatar_size) - int(bottom_margin)
+    # Keep the enlarged hosts fully inside the physical lower 20% footer.
+    footer_top = round(int(video_height) * 0.80)
+    footer_height = int(video_height) - footer_top
+    if bottom_margin is None:
+        y = footer_top + max(0, (footer_height - int(avatar_size)) // 2)
+    else:
+        y = int(video_height) - int(avatar_size) - int(bottom_margin)
     cat_x = int(side_margin)
     dog_x = int(video_width) - int(avatar_size) - int(side_margin)
     command = ["ffmpeg", "-y", "-i", video_path]
@@ -298,9 +343,10 @@ def mux_vertical_speaker_avatars(
     if reaction_indexes:
         mask_index = 5 + len(reaction_indexes) + len(fallback_indexes)
         command.extend(["-loop", "1", "-framerate", str(video_fps), "-i", assets["circle_mask"]])
-    safe_video = "crop=iw:trunc(ih*0.9/2)*2:0:0,pad=iw:ih*10/9:0:0:color=0x090d16"
+    safe_video = "crop=iw:trunc(ih*0.8/2)*2:0:0,pad=iw:ih*1.25:0:0:color=0x090d16"
     base_filter = f"[0:v]{safe_video}"
     if subtitle_path:
+        _scale_ass_font_sizes(subtitle_path, 1.5)
         base_filter += f",ass='{escape_filter_path(subtitle_path)}'"
     filters = [
         f"{base_filter}[v_base]",
