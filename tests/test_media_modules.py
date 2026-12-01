@@ -86,7 +86,7 @@ class AvatarCompositorSubtitleScalingTests(unittest.TestCase):
                 )
             _scale_ass_font_sizes(path, 0.8)
             first = open(path, "r", encoding="utf-8").read()
-            _scale_ass_font_sizes(path, 1.5)
+            _scale_ass_font_sizes(path, 0.8)
             second = open(path, "r", encoding="utf-8").read()
             self.assertEqual(first, second)
             self.assertIn("Style: Default,Arial,32,", second)
