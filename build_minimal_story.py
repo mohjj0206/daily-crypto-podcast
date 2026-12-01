@@ -446,16 +446,23 @@ def build_custom_story(material, prices):
             missing_sections = []
             section_audit = {}
             for section in required_sections:
-                # 先找模型明確標記的對應頁；若未標記，才在全文口播中尋找，
-                # 但不能只因 source_sections 有填標題就直接視為合格。
+                # 先檢查明確標記頁；若標記頁內容不足，再用主題相關性掃描全片，
+                # 避免漏標造成 false negative，也不把無關頁口播灌進章節字數。
                 assigned_slides = [
                     slide for slide in raw_slides
                     if section in (slide.get("source_sections") or [])
                 ]
-                # 優先檢查模型明確標記的頁面；若標記漏失，再掃描全部口播，
-                # 避免內容已講到、卻因 source_sections 漏標而被誤判為缺漏。
-                candidates = assigned_slides or raw_slides
-                is_covered, matched = _section_covered_by_content(section, candidates)
+                is_covered, matched = _section_covered_by_content(section, assigned_slides)
+                used_all_slides = False
+                candidates = assigned_slides
+                if not is_covered and assigned_slides:
+                    is_covered, matched = _section_covered_by_content(section, raw_slides)
+                    candidates = raw_slides
+                    used_all_slides = True
+                elif not assigned_slides:
+                    candidates = raw_slides
+                    is_covered, matched = _section_covered_by_content(section, candidates)
+                    used_all_slides = True
                 spoken_chars = sum(
                     len(str(item.get("text", "") if isinstance(item, dict) else item))
                     for slide in candidates
@@ -463,7 +470,7 @@ def build_custom_story(material, prices):
                 )
                 section_audit[section] = {
                     "tagged": bool(assigned_slides),
-                    "audited_all_slides": not bool(assigned_slides),
+                    "audited_all_slides": used_all_slides,
                     "spoken_chars": spoken_chars,
                     "matched_terms": matched,
                 }
