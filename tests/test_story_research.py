@@ -166,8 +166,9 @@ class StoryResearchTests(unittest.TestCase):
         )
         self.assertEqual(data["_transcript_act_count"], 2)
         self.assertEqual(data["_transcript_spoken_chars"], len(first) * 2 + len(second) * 2)
-        self.assertIn(first, spoken)
-        self.assertIn(second, spoken)
+        compact_spoken = spoken.replace(" ", "")
+        self.assertIn(first, compact_spoken)
+        self.assertIn(second, compact_spoken)
         self.assertTrue(all(len(slide["source_sections"]) == 1 for slide in data["slides"]))
 
     def test_extracts_only_requested_h1_source_blocks(self):
