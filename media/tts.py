@@ -74,7 +74,66 @@ def _split_tts_text(text, build_ssml_inner):
     return [part.strip() for part in fitted if part.strip()] or [raw]
 
 
-def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_text, pronounce_for_tts, build_ssml_inner):
+def _split_plain_tts_text(text, byte_limit=TTS_SSML_BYTE_LIMIT):
+    """Split Google TTS plain-text input without exceeding the UTF-8 byte limit."""
+    raw = str(text or "").strip()
+    if not raw:
+        return [raw]
+    limit = max(256, int(byte_limit))
+    if len(raw.encode("utf-8")) <= limit:
+        return [raw]
+    pieces = [part for part in re.split(r"(?<=[，。！？、；：…!?;\n])", raw) if part]
+    chunks = []
+    buffer = ""
+    for piece in pieces or [raw]:
+        if len(piece.encode("utf-8")) > limit:
+            if buffer:
+                chunks.append(buffer)
+                buffer = ""
+            fragment = ""
+            for char in piece:
+                if fragment and len((fragment + char).encode("utf-8")) > limit:
+                    chunks.append(fragment)
+                    fragment = char
+                else:
+                    fragment += char
+            if fragment:
+                chunks.append(fragment)
+            continue
+        if buffer and len((buffer + piece).encode("utf-8")) > limit:
+            chunks.append(buffer)
+            buffer = piece
+        else:
+            buffer += piece
+    if buffer:
+        chunks.append(buffer)
+    return [chunk for chunk in chunks if chunk] or [raw]
+
+
+def _resolve_voice_settings(role, voice_profile=None):
+    profile = voice_profile if isinstance(voice_profile, dict) else {}
+    primary = profile.get("primary_voices") or {}
+    fallback = profile.get("fallback_voices") or {}
+    pitch_by_role = profile.get("pitch_by_role") or {}
+    input_format = str(profile.get("input_format") or "ssml").strip().lower()
+    if input_format not in {"ssml", "text"}:
+        raise ValueError(f"不支援的 Google TTS input_format：{input_format!r}")
+    return {
+        "primary_voice": primary.get(role) or ("cmn-TW-Wavenet-B" if role == "男" else "cmn-TW-Wavenet-A"),
+        "fallback_voice": fallback.get(role) or ("cmn-TW-Standard-B" if role == "男" else "cmn-TW-Standard-A"),
+        "pitch": float(pitch_by_role.get(role, -1.5 if role == "男" else 1.5)),
+        "speaking_rate": float(profile.get("speaking_rate", 1.0)),
+        "input_format": input_format,
+        "timeout_seconds": max(5.0, float(profile.get("timeout_seconds", 30))),
+    }
+
+
+def _build_tts_input(text, input_format, build_ssml_inner):
+    if input_format == "text":
+        return {"text": text}
+    return {"ssml": _ssml_document(text, build_ssml_inner)}
+
+def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_text, pronounce_for_tts, build_ssml_inner, voice_profile=None):
     tts_host = "".join(["https", "://", "texttospeech.", "googleapis.", "com"])
     tts_url = f"{tts_host}/v1/text:synthesize?key={os.environ['GOOGLE_TTS_KEY'].strip()}"
 
@@ -83,18 +142,27 @@ def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_te
     display_line = display_text(txt)
     # 雙軌分離：字幕／簡報保留原始格式，僅 TTS 發音用臨時副本做數字轉換。
     tts_speak_text = pronounce_for_tts(txt)
-    v_name = "cmn-TW-Wavenet-B" if role == "男" else "cmn-TW-Wavenet-A"
-    fallback_voice = "cmn-TW-Standard-B" if role == "男" else "cmn-TW-Standard-A"
-    pitch = -1.5 if role == "男" else 1.5
-    chunks = _split_tts_text(tts_speak_text, build_ssml_inner)
+    profile = voice_profile if isinstance(voice_profile, dict) else {}
+    settings = _resolve_voice_settings(role, profile)
+    v_name = settings["primary_voice"]
+    fallback_voice = settings["fallback_voice"]
+    pitch = settings["pitch"]
+    speaking_rate = settings["speaking_rate"]
+    input_format = settings["input_format"]
+    timeout_seconds = settings["timeout_seconds"]
+    chunks = (
+        _split_plain_tts_text(tts_speak_text, profile.get("byte_limit", TTS_SSML_BYTE_LIMIT))
+        if input_format == "text" else _split_tts_text(tts_speak_text, build_ssml_inner)
+    )
     if len(chunks) > 1:
-        print(f"口播第 {idx + 1} 句超過 TTS 5000 bytes，已切成 {len(chunks)} 段。")
+        print(f"口播第 {idx + 1} 句超過 TTS 輸入上限，已切成 {len(chunks)} 段。")
 
     def request_tts(voice_name, spoken_text):
+        tts_input = _build_tts_input(spoken_text, input_format, build_ssml_inner)
         payload_tts = json.dumps({
-            "input": {"ssml": _ssml_document(spoken_text, build_ssml_inner)},
+            "input": tts_input,
             "voice": {"languageCode": "cmn-TW", "name": voice_name},
-            "audioConfig": {"audioEncoding": "MP3", "pitch": pitch, "speakingRate": 1.0},
+            "audioConfig": {"audioEncoding": "MP3", "pitch": pitch, "speakingRate": speaking_rate},
         }).encode("utf-8")
         req = urllib.request.Request(
             tts_url,
@@ -102,7 +170,7 @@ def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_te
             headers={"Content-Type": "application/json"},
             method="POST",
         )
-        return json.loads(urllib.request.urlopen(req, timeout=30).read().decode("utf-8"))
+        return json.loads(urllib.request.urlopen(req, timeout=timeout_seconds).read().decode("utf-8"))
 
     def synthesize_chunk(spoken_text):
         try:
@@ -130,7 +198,7 @@ def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_te
         part_name = fn if len(chunks) == 1 else f"{file_prefix}_{idx:04d}_p{part_index:02d}.mp3"
         response = synthesize_chunk(chunk)
         with open(part_name, "wb") as handle:
-            handle.write(base64.b64decode(response["audioContent"]))
+            handle.write(base64.b64decode(response["audioContent"], validate=True))
         part_names.append(part_name)
     if len(part_names) > 1:
         list_name = f"{file_prefix}_{idx:04d}_parts.txt"

@@ -91,14 +91,16 @@ def _split_tts_text(text):
     return _tts_split_tts_text(text, presentation.build_ssml_inner)
 
 
-def synth_audio_segment(item, file_prefix):
+def synth_audio_segment(item, file_prefix, voice_profile=None, normalize_text=None, display_text_fn=None, pronounce_text=None):
+    """Shared TTS compatibility entry with per-program voice profiles."""
     return _tts_synth_audio_segment(
         item,
         file_prefix,
-        script_writer.normalize_long_term_terms,
-        presentation.display_text,
-        presentation.pronounce_for_tts,
+        normalize_text or script_writer.normalize_long_term_terms,
+        display_text_fn or presentation.display_text,
+        pronounce_text or presentation.pronounce_for_tts,
         presentation.build_ssml_inner,
+        voice_profile=voice_profile,
     )
 
 
