@@ -333,7 +333,10 @@ def _interval_coverage(start, end, intervals):
         overlap_end = min(end, right)
         if overlap_end > overlap_start:
             clipped.append((overlap_start, overlap_end))
-            indexes.append(item.get("segment", item.get("page", index)))
+            indexes.append(
+                item.get("segment", item.get("page", index))
+                if isinstance(item, dict) else index
+            )
     clipped.sort()
     covered = 0.0
     cursor_start = cursor_end = None
