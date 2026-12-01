@@ -41,6 +41,15 @@ jobs:
           touch assets/broll_history.json
           touch assets/production_learning_history.json
 
+      - name: Restore latest YouTube audience analytics
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            assets/youtube_analytics_report.json
+            assets/youtube_analytics_history.json
+          key: youtube-analytics-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            youtube-analytics-v1-${{ runner.os }}-
       - name: Restore cross-run production learning history
         id: restore_learning_cache
         uses: actions/cache/restore@v4
@@ -124,12 +133,16 @@ jobs:
           pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt
           pip install open_clip_torch==2.32.0
+          pip install faster-whisper==1.1.1
           playwright install chromium --with-deps
 
       - name: Run render and upload script
         id: build_video
         env:
           TEST_MODE: ${{ inputs.test_mode || 'false' }}
+          ASR_AUDIT_ENABLED: 'true'
+          ASR_MODEL: base
+          ASR_SAMPLE_COUNT: '3'
           # 正式渲染預設自動上傳；手動可明確關閉。測試模式由 Python 端強制跳過上傳。
           ENABLE_YOUTUBE_UPLOAD: ${{ github.event_name == 'workflow_dispatch' && (inputs.enable_youtube_upload && 'true' || 'false') || 'true' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

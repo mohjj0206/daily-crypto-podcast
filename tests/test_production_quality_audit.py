@@ -36,8 +36,9 @@ class ProductionQualityAuditTests(unittest.TestCase):
 
     def test_successful_mp4_also_gets_all_dimension_quality_audit(self):
         result = audit_production_quality(self._manifest(), self._output())
-        self.assertEqual(result["status"], "passed")
+        self.assertEqual(result["status"], "partial")
         dimensions = result["dimensions"]
+        self.assertEqual(dimensions["final_audio_asr"]["status"], "not_checked")
         self.assertEqual(dimensions["video_timeline"]["status"], "passed")
         self.assertEqual(dimensions["narration_timing_alignment"]["status"], "passed")
         self.assertEqual(dimensions["narration_subtitle_content"]["status"], "passed")
@@ -67,6 +68,7 @@ class ProductionQualityAuditTests(unittest.TestCase):
         self.assertEqual(result["status"], "partial")
         self.assertIn("narration_timing_alignment", result["not_checked_dimensions"])
         self.assertIn("narration_slide_content", result["not_checked_dimensions"])
+        self.assertIn("final_audio_asr", result["not_checked_dimensions"])
 
     def test_slide_text_with_no_relation_to_speech_is_flagged(self):
         manifest = self._manifest()
@@ -74,6 +76,20 @@ class ProductionQualityAuditTests(unittest.TestCase):
         manifest["visual_timeline"][0]["title"] = "日本料理"
         result = audit_production_quality(manifest, self._output())
         self.assertIn("slide_content_low_overlap", {item["code"] for item in result["findings"]})
+
+    def test_final_audio_asr_warning_is_reported_separately(self):
+        from unittest.mock import patch
+        result = None
+        with patch("media.asr_audit.audit_final_audio", return_value={
+            "status": "warning", "sample_count": 1, "samples": [],
+            "findings": [{"code": "final_audio_asr_mismatch", "message": "ASR mismatch", "details": {"sample": 1}}],
+        }):
+            result = audit_production_quality(
+                self._manifest(), self._output(), media_path="render.mp4", enable_asr=True
+            )
+        self.assertEqual(result["technical_mp4_status"], "passed")
+        self.assertEqual(result["dimensions"]["final_audio_asr"]["status"], "warning")
+        self.assertIn("final_audio_asr_mismatch", {item["code"] for item in result["findings"]})
 
     def test_attach_output_validation_embeds_post_render_audit(self):
         import json
@@ -104,7 +120,8 @@ class ProductionQualityAuditTests(unittest.TestCase):
                 })
             saved = json.loads(manifest_path.read_text(encoding="utf-8"))
             audit = saved["output_validation"]["main"]["production_quality_audit"]
-            self.assertEqual(audit["status"], "passed")
+            self.assertEqual(audit["status"], "partial")
+            self.assertEqual(audit["dimensions"]["final_audio_asr"]["status"], "not_checked")
             self.assertEqual(audit["technical_mp4_status"], "passed")
             self.assertIn("narration_subtitle_content", audit["dimensions"])
 

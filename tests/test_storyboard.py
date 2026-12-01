@@ -50,9 +50,13 @@ class StoryboardSchemaTests(unittest.TestCase):
             "overlay_text": "x" * 100,
         }, 3, fallback_query="ethereum validator nodes")
         self.assertEqual(scene["visual_type"], "broll")
-        self.assertEqual(scene["motion"], "slow_zoom_in")
+        self.assertEqual(scene["motion"], "slow_zoom_out")
         self.assertEqual(scene["visual_query"], "ethereum validator nodes")
         self.assertEqual(len(scene["overlay_text"]), 48)
+
+    def test_default_motion_varies_across_scenes(self):
+        motions = [normalize_scene({}, index)["motion"] for index in range(1, 6)]
+        self.assertEqual(motions, ["slow_zoom_in", "pan_left", "slow_zoom_out", "pan_right", "parallax"])
 
     def test_storyboard_has_version_and_scene_count(self):
         storyboard = normalize_storyboard([

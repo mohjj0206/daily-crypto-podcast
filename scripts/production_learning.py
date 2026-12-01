@@ -199,6 +199,7 @@ _RECOMMENDATIONS = {
     "rendered_visual_integrity_warning": "依報告時間點抽查成片畫面，修正黑畫面、停格、解碼或合成問題。",
     "rendered_scene_relevance_warning": "依抽樣時間點檢查實際畫面與該頁主題，修正 visual_query 或素材選擇。",
     "production_quality_audit_unavailable": "先修復成片後品質稽核模組，避免品質核對缺席卻被誤認為通過。",
+    "final_audio_asr_mismatch": "依 ASR 抽樣時間點聽取最終 MP4 音軌，確認旁白、剪接與字幕是否一致；不要只修改逐字稿來掩蓋實際音軌問題。",
 }
 
 
@@ -228,6 +229,22 @@ def _recommendations(findings, recurring):
                     "priority": "high",
                 })
     return recommendations
+
+
+
+def _audience_learning_summary(path=None):
+    """Attach read-only YouTube audience evidence when the analytics workflow has run."""
+    path = path or os.environ.get("YOUTUBE_ANALYTICS_REPORT", "assets/youtube_analytics_report.json")
+    analytics = _read_json(path)
+    if analytics.get("status") != "ok":
+        return {"status": analytics.get("status", "not_available"),
+                "reason": analytics.get("reason", "尚未取得 YouTube Analytics 資料"),
+                "video_count": 0, "format_benchmarks": {}, "recommendations": []}
+    return {"status": "available", "period": analytics.get("period") or {},
+            "video_count": len(analytics.get("videos") or []),
+            "format_benchmarks": analytics.get("format_benchmarks") or {},
+            "recommendations": analytics.get("recommendations") or [],
+            "retention_curves_requested": analytics.get("retention_curves_requested", 0)}
 
 
 def generate_learning_report(
@@ -281,6 +298,10 @@ def generate_learning_report(
         if count >= 2
     ]
 
+    audience_learning = _audience_learning_summary()
+    recommended_actions = _recommendations(findings, recurring)
+    recommended_actions.extend(audience_learning.get("recommendations") or [])
+
     report = {
         "schema_version": SCHEMA_VERSION,
         "pipeline": pipeline,
@@ -296,7 +317,8 @@ def generate_learning_report(
             "recurring_issues": recurring,
             "history_path": history_path,
         },
-        "recommended_actions": _recommendations(findings, recurring),
+        "recommended_actions": recommended_actions,
+        "audience_learning": audience_learning,
         "automatic_source_changes": False,
         "safety_policy": (
             "本報告只歸納診斷與提出建議，不自動修改正式程式、腳本、發布設定或 API/Secrets。"
