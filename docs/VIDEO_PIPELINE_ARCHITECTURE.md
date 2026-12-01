@@ -181,3 +181,16 @@ The renderers now publish a shared utterance-level alignment contract in each B-
 - Each utterance records speaker, text excerpt, start/end/duration, matched visual segment IDs, matched subtitle event IDs, and visual/subtitle time-coverage ratios.
 - Missing visual or subtitle coverage below 95% creates a diagnostic warning and is added to the shared `narration_visual_subtitle_alignment` lifecycle stage. These warnings remain advisory; only the verified main MP4 controls publishing.
 - The QA report retains per-manifest alignment details so a main video and its Shorts can be diagnosed separately. A code-level pass does not replace inspection of the rendered MP4 and representative timestamps.
+
+## Production self-learning and diagnostic feedback loop (Phase 7)
+
+Every completed render that produces the shared `production_qa_report.json` also generates `production_learning_report.json`. The learning report is embedded in the QA report as `learning_report`, so existing preview Release and Actions artifact uploads retain the evidence even if a standalone report is not separately downloaded.
+
+- `scripts/production_learning.py` normalizes findings from narration/visual/subtitle alignment, visual timeline checks, rendered-frame diagnostics, OpenCLIP scene-relevance rejection, output validation and script-to-slide coverage.
+- Findings retain source, issue code, message and available evidence such as utterance/scene identifiers, timestamps, similarity scores and coverage ratios. Missing evidence is left unknown rather than inferred.
+- `assets/production_learning_history.json` stores a bounded history of the last 100 runs. The Daily, Mini Story and Tutorial workflows restore/save it through GitHub Actions Cache; repeated ingestion of the same run replaces its history row instead of inflating recurrence counts.
+- The report analyzes the latest 30 runs and marks issue codes recurring when they appear in at least two runs. Three or more affected runs elevate the recommendation to a shared-core investigation.
+- Recommendations are deterministic and evidence-based. This is diagnostic learning, not autonomous source-code mutation: it does not edit scripts, renderer code, workflow settings, secrets, or publish policy. A proposed fix must be reviewed and pass regression tests before it becomes production behavior.
+- Learning failures are advisory and must never turn a technically valid MP4 into a failed render. The existing main-output validation remains the only technical publish gate.
+
+The report is designed to be handed back for the next optimization cycle. Attach `production_learning_report.json` or `production_qa_report.json` to a follow-up review; the latter includes the full embedded learning report.
