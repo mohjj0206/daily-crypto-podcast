@@ -183,6 +183,7 @@ jobs:
           [ -f story_subs.ass ] && FILES+=(story_subs.ass)
           [ -f story_short_subs.ass ] && FILES+=(story_short_subs.ass)
           [ -f publish_bundle.json ] && FILES+=(publish_bundle.json)
+          [ -f production_qa_report.json ] && FILES+=(production_qa_report.json)
 
           if [ ${#FILES[@]} -gt 0 ]; then
             PREVIEW_TAG="latest-preview-story"
@@ -209,6 +210,7 @@ jobs:
             story_visual_timeline.json
             story_editorial_audit.json
             content_integrity_report.json
+            production_qa_report.json
             story_subs.ass
             story_short_subs.ass
           retention-days: 5
