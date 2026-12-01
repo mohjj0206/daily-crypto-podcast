@@ -169,7 +169,7 @@ class SlideReadabilityTests(unittest.TestCase):
             source.index("requestAnimationFrame(() => requestAnimationFrame(resolve))"),
             source.index("window.fitSlideLayout"),
         )
-        self.assertIn("fit_layout_result:layout_ok", source)
+        self.assertIn("fit_layout_result:fitLayoutResult", source)
         self.assertIn("class_name:String(el.className || '').toString()", source)
 
     def test_slide_templates_do_not_force_fixed_editorial_labels(self):
