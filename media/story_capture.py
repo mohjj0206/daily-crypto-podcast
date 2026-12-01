@@ -31,6 +31,40 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
         try:
             page.set_content(html_doc, wait_until="load")
             page.evaluate("() => document.fonts.ready.then(() => true)")
+            layout_audit = page.evaluate("""() => {
+              const stage = document.querySelector(".stage");
+              const content = document.querySelector(".stage .content");
+              if (!stage || !content) return {passed:true, reason:"no content frame"};
+              const selectors = ".big, .insight, .metric-label, .metric-value, .metric-detail, .chart-label, .chart-value, .step-text";
+              const targets = [...content.querySelectorAll(selectors)];
+              const safeBottom = () => stage.getBoundingClientRect().top + stage.clientHeight * 0.80;
+              const overflows = () => {
+                const contentRect = content.getBoundingClientRect();
+                return content.scrollHeight > content.clientHeight + 2 || contentRect.bottom > safeBottom() + 1 ||
+                  targets.filter(el => el.getClientRects().length).some(el => {
+                    const rect = el.getBoundingClientRect();
+                    return el.scrollHeight > el.clientHeight + 2 || rect.bottom > safeBottom() + 1;
+                  });
+              };
+              const minSize = el => el.matches(".big") ? 34 : el.matches(".metric-value") ? 26 : 18;
+              for (let attempt = 0; attempt < 18 && overflows(); attempt++) {
+                if (attempt === 0) stage.classList.add("fit-compact");
+                if (attempt === 5) stage.classList.add("fit-dense");
+                for (const el of targets) {
+                  if (!el.getClientRects().length) continue;
+                  const size = parseFloat(getComputedStyle(el).fontSize);
+                  const floor = minSize(el);
+                  if (size > floor) el.style.setProperty("font-size", `${Math.max(floor, size - 2)}px`, "important");
+                }
+              }
+              return {passed:!overflows(), content:{scrollHeight:content.scrollHeight, clientHeight:content.clientHeight},
+                safeBottom:+safeBottom().toFixed(1), attempts:18, visibleTargets:targets.filter(el => el.getClientRects().length).length};
+            }""")
+            print("[STORY_SLIDE_LAYOUT_AUDIT] " + JSON.stringify(layout_audit))
+            if (!layout_audit.get("passed")):
+                raise RuntimeError(
+                    f"[Minimal] 第 {idx + 1} 頁簡報內容超出下方 20% 安全區：{layout_audit}"
+                )
             if broll_path:
                 page.wait_for_function(
                     "() => { const v = document.querySelector('.broll'); "
