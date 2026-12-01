@@ -34,6 +34,17 @@ class MiniStoryTranscriptCoverageTests(unittest.TestCase):
             )
         )
 
+    def test_normalized_tuple_dialogue_is_recognized(self):
+        slides = [{
+            "source_sections": ["第一幕：標準化章節"],
+            "dialogue": [("男", "標準化後的旁白仍必須算作有效內容。")],
+        }]
+        self.assertTrue(
+            build_minimal_story._transcript_section_has_dedicated_narration(
+                "第一幕：標準化章節", slides
+            )
+        )
+
     def test_transcript_act_fails_when_tag_is_missing_or_ambiguous(self):
         dialogue = [{"role": "男", "text": "有實際口播內容。"}]
         self.assertFalse(build_minimal_story._transcript_section_has_dedicated_narration(
