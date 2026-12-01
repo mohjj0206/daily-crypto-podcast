@@ -416,6 +416,7 @@ def _query_pixabay(keyword, orientation):
         allowed, reason, snapshot = broll_budget.reserve("api_requests")
         if not allowed:
             _LAST_QUERY_ERROR = reason
+            _LAST_QUERY_SOURCE = "budget"
             _audit_broll("budget_exhausted", budget="api_requests", reason=reason, snapshot=snapshot)
             return []
         try:
