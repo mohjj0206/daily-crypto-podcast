@@ -359,7 +359,7 @@ def generate_script(mdata, dca_data, config):
 4. 決定敘事應從哪個問題或事件開始、如何推進、在哪裡收束；不必包含傳統開場、行情快篩、多空辯論、預測或投資心法。
 5. 從以下 {candidate_count} 個候選視覺素材中，依本集敘事需要挑選 1 到 {candidate_count} 張並重新排序；不要為了湊張數選不相關素材。每張必須回傳 source_slot（候選編號）與 title（具體標題），source_slot 不可重複。並為每張分鏡指定 visual_type、composition、visual_query（英文且具體，必須對應本頁事件／機制／數據）、visual_prompt（主體、場景、構圖）、motion、overlay_text、emphasis_words。composition 僅可為 side_panel、full_bleed、split_panel、chart_support、none：概念插畫／向量圖通常 side_panel，真實事件實景可 full_bleed，原生圖表或數據資訊圖以 chart_support／none 為主；若畫面已有原生圖表，不要再塞入搶焦點的背景。每頁只選一個主要視覺焦點，避免素材和文字互相擠壓。若是可視化數據或既有圖表，visual_type 優先 chart 或 infographic；真實事件用 broll/photo；概念機制用 illustration/vector；不要把所有頁面都指定成 broll。visual_query 不得只寫 bitcoin、crypto、finance 等泛詞。候選素材：{slide_slots}。若本集啟用 DCA，必須保留候選編號 {dca_candidate_slot} 的模擬帳本圖卡。
 6. narrative_flow 用自然語言描述本集實際敘事順序、主題間因果關係、哪些主題應深入、哪些只需帶過；不得用第一幕、第二幕、第三幕或任何固定段落數。
-7. slide_news：最多 3 筆真正適合做新聞圖卡的新聞摘要；沒有足夠新聞就回傳較少筆，不要硬湊。
+7. slide_news：最多 3 筆真正適合做新聞圖卡的新聞摘要；每筆必須提供 source_news_number（對應下方新聞清單編號）及 source_title（原始新聞標題），不可自行創造來源或把不同事件合併；沒有足夠新聞就回傳較少筆，不要硬湊。
 8. slide_week：只有當今日資料足以支持未來 24 小時條件推演時才提供，最多 3 條；不適用時回傳空陣列。
 9. 每日選題必須差異化，不可因固定數據欄位存在就每天照同一順序講恐慌指數、均線、六幣、新聞、多空和預測。
 10. 建立 evidence_notes：列出 3～8 項本集真正用到的關鍵證據，每項標示「主張｜資料來源或輸入欄位｜日期/觀察期間｜統計口徑｜限制」。只能引用本次資料中實際存在的來源名稱與數字；來源未提供就寫明「來源標示未提供」，不得自行補來源。
@@ -381,7 +381,7 @@ def generate_script(mdata, dca_data, config):
   "counter_evidence": "最強反方證據或替代解釋",
   "unknowns": "尚未能確認、會影響結論的關鍵未知",
   "slide_plan": [{{"source_slot": 1, "title": "具體標題", "visual_type": "broll|photo|illustration|vector|chart|infographic|native", "composition": "side_panel|full_bleed|split_panel|chart_support|none", "visual_query": "具體英文搜尋詞", "visual_prompt": "構圖與視覺主體描述", "motion": "slow_zoom_in|slow_zoom_out|pan_left|pan_right|pan_up|pan_down|parallax|static", "overlay_text": "畫面重點短句", "emphasis_words": ["重點詞"], "transition": "fade|cut|dissolve|wipe"}}],
-  "slide_news": [],
+  "slide_news": [{"source_news_number": 1, "source_title": "原始新聞標題", "slide_title": "圖卡標題", "positive": "有來源支持的事實", "risk": "限制或反方"}],
   "slide_week": []
 }}"""
 
