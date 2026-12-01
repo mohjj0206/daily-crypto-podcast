@@ -52,6 +52,7 @@ _episode_query_cooldown = set()
 _episode_candidate_pool = []
 _LAST_QUERY_SOURCE = "network"
 _history_used_ids = set()
+_query_feedback = {}
 _HISTORY_LIMIT = 500
 
 # 使用者關鍵字起始輪替序位（每呼叫一次順移，避免每頁都用同一組詞命中同一支底片）。
@@ -75,25 +76,78 @@ def _history_file():
 
 
 def _load_history():
-    global _history_used_ids
+    global _history_used_ids, _query_feedback
     try:
         with open(_history_file(), "r", encoding="utf-8") as handle:
             payload = json.load(handle)
         ids = payload.get("used_asset_ids", []) if isinstance(payload, dict) else []
+        feedback = payload.get("query_feedback", {}) if isinstance(payload, dict) else {}
         _history_used_ids = {str(value) for value in ids if str(value).strip()}
+        _query_feedback = {
+            str(key): dict(value) for key, value in feedback.items()
+            if str(key).strip() and isinstance(value, dict)
+        } if isinstance(feedback, dict) else {}
     except (OSError, ValueError, TypeError):
         _history_used_ids = set()
+        _query_feedback = {}
     return set(_history_used_ids)
 
 
 def _save_history():
     path = _history_file()
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    payload = {"version": 1, "used_asset_ids": sorted(_history_used_ids)[-_HISTORY_LIMIT:]}
+    payload = {
+        "version": 2,
+        "used_asset_ids": sorted(_history_used_ids)[-_HISTORY_LIMIT:],
+        "query_feedback": _query_feedback,
+    }
     temporary = path + ".tmp"
     with open(temporary, "w", encoding="utf-8") as handle:
         json.dump(payload, handle, ensure_ascii=False, indent=2)
     os.replace(temporary, path)
+
+
+def _record_query_feedback(query, outcome):
+    """Persist query outcomes so later episodes can prioritize proven searches."""
+    key = re.sub(r"\\s+", " ", str(query or "")).strip().lower()
+    if not key or outcome not in {"hits", "no_hits", "selected", "visual_rejected"}:
+        return
+    row = _query_feedback.setdefault(key, {
+        "attempts": 0, "hits": 0, "no_hits": 0,
+        "selected": 0, "visual_rejected": 0,
+    })
+    if outcome in {"hits", "no_hits"}:
+        row["attempts"] = int(row.get("attempts", 0)) + 1
+    row[outcome] = int(row.get(outcome, 0)) + 1
+    row["last_outcome"] = outcome
+    row["updated_at"] = int(time.time())
+    if len(_query_feedback) > 120:
+        ordered = sorted(
+            _query_feedback.items(),
+            key=lambda pair: (int(pair[1].get("selected", 0)), int(pair[1].get("attempts", 0)), int(pair[1].get("updated_at", 0))),
+            reverse=True,
+        )[:120]
+        _query_feedback.clear()
+        _query_feedback.update(ordered)
+    _save_history()
+
+
+def _rank_queries_by_history(queries):
+    """Stable ordering: previously productive queries first; transient errors never count as failures."""
+    indexed = list(enumerate(queries or []))
+    def score(item):
+        index, query = item
+        row = _query_feedback.get(re.sub(r"\\s+", " ", str(query)).strip().lower(), {})
+        attempts = int(row.get("attempts", 0))
+        selected = int(row.get("selected", 0))
+        no_hits = int(row.get("no_hits", 0))
+        rejected = int(row.get("visual_rejected", 0))
+        if not attempts and not selected and not rejected:
+            return (0, 0.0, -index)
+        # A single successful query is useful evidence; repeated no-hit queries gently move later.
+        value = selected * 3.0 + int(row.get("hits", 0)) * 0.15 - no_hits * 0.35 - rejected * 0.2
+        return (1, value, -index)
+    return [query for _, query in sorted(indexed, key=score, reverse=True)]
 
 
 def _record_history(items):
@@ -581,7 +635,7 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
     used = _episode_used[orient]
 
     # 先查本地素材庫；只要有足夠相關素材，就不必呼叫 Pixabay API。
-    queries = _clean_keywords(keywords)
+    queries = _rank_queries_by_history(_clean_keywords(keywords))
     _audit_broll("search_plan", orientation=orient, query_count=len(queries), queries=queries)
     if not queries:
         _episode_stats[orient]["failed"] += 1
@@ -884,6 +938,8 @@ def fetch_pixabay_broll_reel(
                 _audit_broll("search_stopped", reason="episode_budget_exhausted", budget=broll_budget.snapshot())
                 break
             hits = _query_pixabay(query, orient)
+            if _LAST_QUERY_SOURCE == "network" and not _LAST_QUERY_ERROR:
+                _record_query_feedback(query, "hits" if hits else "no_hits")
             _audit_broll("search", provider="Pixabay", query=query, orientation=orient,
                          candidate_count=len(hits), error=_LAST_QUERY_ERROR or None,
                          request_source=_LAST_QUERY_SOURCE)
@@ -935,6 +991,7 @@ def fetch_pixabay_broll_reel(
             source_url=str(hit.get("pageURL") or ""), visual_relevance=visual,
         )
         if not visual.get("accepted"):
+            _record_query_feedback(source_query, "visual_rejected")
             _audit_broll(
                 "candidate_rejected", query=source_query, asset_id=str(video_id),
                 reason=visual.get("reason"), visual_relevance=visual,
@@ -942,6 +999,7 @@ def fetch_pixabay_broll_reel(
             continue
         _episode_used[orient].append(video_id)
         _episode_used_ids.add(video_id)
+        _record_query_feedback(source_query, "selected")
         selected.append((source_path, hit, str(video_id), source_query, False, visual))
 
     if not selected:
