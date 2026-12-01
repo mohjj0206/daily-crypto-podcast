@@ -85,15 +85,14 @@ def _extract_transcript_act_sections(material):
 
     for line in lines:
         stripped = line.strip()
-        heading = re.match(
-            r"^(第[一二三四五六七八九十百零〇\d]+幕[：:].+)$", stripped
-        )
-        if heading:
+        if stripped.startswith("第") and ("幕：" in stripped or "幕:" in stripped):
             flush()
             current_title = stripped
             has_dialogue = False
             continue
-        if current_title and re.match(r"^主持人\s*[AB]\s*[：:]", stripped):
+        if current_title and stripped.startswith((
+            "主持人 A：", "主持人 A:", "主持人 B：", "主持人 B:"
+        )):
             has_dialogue = True
     flush()
     return sections
@@ -150,21 +149,18 @@ def build_transcript_story_data(material):
 
     for line in lines:
         stripped = line.strip()
-        heading = re.match(
-            r"^(第[一二三四五六七八九十百零〇\d]+幕[：:].+)$", stripped
-        )
-        if heading:
+        if stripped.startswith("第") and ("幕：" in stripped or "幕:" in stripped):
             flush_act()
             current = {"title": stripped, "dialogue": []}
             role = None
             continue
 
-        speaker = re.match(r"^主持人\s*([AB])\s*[：:]\s*(.*)$", stripped)
-        if speaker:
+        if stripped.startswith(("主持人 A：", "主持人 A:", "主持人 B：", "主持人 B:")):
             flush_paragraph()
-            role = "男" if speaker.group(1) == "A" else "女"
-            if speaker.group(2).strip():
-                paragraph.append(speaker.group(2).strip())
+            role = "男" if stripped.startswith(("主持人 A：", "主持人 A:")) else "女"
+            speaker_text = re.sub(r"^主持人\\s*[AB]\\s*[：:]\\s*", "", stripped)
+            if speaker_text:
+                paragraph.append(speaker_text)
             continue
 
         if stripped.startswith(("【畫面】", "【片尾", "[畫面]", "[片尾")):
