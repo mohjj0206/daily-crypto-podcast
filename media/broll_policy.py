@@ -692,6 +692,23 @@ def attach_output_validation(report_path, outputs, *, default_tolerance=1.25):
             entry["rendered_visual_qa"], entry["rendered_scene_relevance_qa"]
         )
         entry["visual_quality_status"] = entry["visual_quality_summary"]["status"]
+        # This is a separate post-render editorial audit; a valid MP4 can still
+        # have subtitle, narration, slide-content or timeline discrepancies.
+        try:
+            from media.production_quality_audit import audit_production_quality
+            entry["production_quality_audit"] = audit_production_quality(report, entry)
+        except Exception as error:
+            entry["production_quality_audit"] = {
+                "schema_version": 1, "status": "not_checked",
+                "checked_at_stage": "after_render_and_ffprobe",
+                "warning_count": 1, "not_checked_dimensions": ["audit_engine"],
+                "dimensions": {},
+                "findings": [{
+                    "code": "production_quality_audit_unavailable",
+                    "message": "成片後品質稽核未能執行：" + type(error).__name__,
+                    "details": {},
+                }],
+            }
         validated[str(label)] = entry
 
     report["rendered_visual_qa_schema_version"] = 2
