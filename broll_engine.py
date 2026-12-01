@@ -510,6 +510,9 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
         return None
 
     for query in queries:
+        if broll_budget.exhausted("video_scores"):
+            _audit_broll("candidate_processing_stopped", reason="episode_budget_exhausted", budget=broll_budget.snapshot())
+            break
         cached = media_asset_library.find_assets(
             query, media_type="video", orientation=orient, limit=50,
         )
@@ -695,6 +698,9 @@ def fetch_pixabay_broll_reel(
     selected = []
     selected_library_keys = set()
     for query in queries:
+        if broll_budget.exhausted("video_scores") or broll_budget.exhausted("elapsed_seconds"):
+            _audit_broll("candidate_processing_stopped", reason="episode_budget_exhausted", budget=broll_budget.snapshot())
+            break
         remaining = required - len(selected)
         if remaining <= 0:
             break
