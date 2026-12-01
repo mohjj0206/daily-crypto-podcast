@@ -114,7 +114,7 @@ class MediaAssetLibraryTests(unittest.TestCase):
                 )
         self.assertIsNotNone(result)
         self.assertTrue(os.path.isfile(result))
-    def test_pixabay_image_search_supports_photo_illustration_and_vector(self):
+    def test_pixabay_image_search_is_photo_only_even_when_legacy_types_are_requested(self):
         with patch.dict(os.environ, {"PIXABAY_API_KEY": "test-key"}):
             with patch("urllib.request.urlopen") as urlopen:
                 response = urlopen.return_value.__enter__.return_value
@@ -125,8 +125,8 @@ class MediaAssetLibraryTests(unittest.TestCase):
                     )
         urls = [call.args[0].full_url for call in urlopen.call_args_list]
         self.assertTrue(any("image_type=photo" in url for url in urls))
-        self.assertTrue(any("image_type=illustration" in url for url in urls))
-        self.assertTrue(any("image_type=vector" in url for url in urls))
+        self.assertFalse(any("image_type=illustration" in url for url in urls))
+        self.assertFalse(any("image_type=vector" in url for url in urls))
 
     def test_episode_exclusion_allows_rotation(self):
         one = self._register("one.mp4", source_id="pixabay:1:horizontal")
