@@ -556,7 +556,7 @@ class BrollEpisodeBudgetTests(unittest.TestCase):
         from pathlib import Path
 
         source = Path(".github/workflows/minimal_story.yml").read_text(encoding="utf-8")
-        self.assertRegex(source, r"minimal-story:\n\\s+runs-on: ubuntu-24.04\n\\s+timeout-minutes: 120")
+        self.assertRegex(source, r"minimal-story:\n\s+runs-on: ubuntu-24.04\n\s+timeout-minutes: 120")
 
 
 if __name__ == "__main__":
