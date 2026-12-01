@@ -1532,7 +1532,7 @@ def run_coin_special():
         video_height=720,
         audio_bitrate="128k",
     )
-    validate_topic_output("output_topic.mp4")
+    final_duration = validate_topic_output("output_topic.mp4")
     update_integrity_report(
         {"final_video_verified": True, "final_video_duration_seconds": round(final_duration, 3),\n         "tts_timeline_verified": True},
         {"render_output": "output_topic.mp4"},
