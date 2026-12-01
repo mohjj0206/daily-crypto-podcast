@@ -13,7 +13,8 @@
 
 import json
 import os
-import subprocess
+from media.ffmpeg_utils import verify_media_output
+from scripts.orchestrator import require_publish_ready
 
 import youtube_uploader
 
@@ -44,32 +45,11 @@ def _require_file(path, label):
 
 
 def _probe_video(path, label):
-    """上傳前以 ffprobe 確認影片同時具有影像、音訊及有效時長。"""
+    """使用全專案共用 ffprobe 驗收，避免發布端另維護一套影音判斷。"""
     try:
-        result = subprocess.run(
-            [
-                "ffprobe", "-v", "error", "-show_entries",
-                "format=duration:stream=codec_type", "-of", "json", path,
-            ],
-            check=True, capture_output=True, text=True,
-        )
-    except FileNotFoundError as error:
-        raise RuntimeError("找不到 ffprobe；請先安裝 FFmpeg，再執行 YouTube 發布。") from error
-    except subprocess.CalledProcessError as error:
-        detail = (error.stderr or error.stdout or str(error)).strip()
-        raise ValueError(f"{label}無法通過 ffprobe：{detail}") from error
-    try:
-        probe = json.loads(result.stdout or "{}")
-        stream_types = {item.get("codec_type") for item in probe.get("streams", [])}
-        duration = float((probe.get("format") or {}).get("duration") or 0)
-    except (TypeError, ValueError, json.JSONDecodeError) as error:
-        raise ValueError(f"{label}的 ffprobe 結果無效。") from error
-    missing = {"video", "audio"} - stream_types
-    if missing or duration <= 0:
-        raise ValueError(
-            f"{label}影音結構不完整：missing_streams={sorted(missing)}, duration={duration}"
-        )
-    return duration
+        return verify_media_output(path, require_audio=True)
+    except RuntimeError as error:
+        raise ValueError(f"{label}無法通過共用影音驗收：{error}") from error
 
 
 def _validate_bundle(bundle):
@@ -83,10 +63,13 @@ def _validate_bundle(bundle):
         raise ValueError("發布清單缺少 main_title。")
     if not isinstance(bundle.get("tags", []), list):
         raise ValueError("發布清單 tags 必須是陣列。")
+    qa_report_path = bundle.get("qa_report_path")
+    if qa_report_path:
+        require_publish_ready(qa_report_path, pipeline=pipeline)
     main_path = _require_file(bundle.get("main_video_path"), "主片")
     _probe_video(main_path, "主片")
     short_path = bundle.get("short_video_path")
-    if short_path:
+    if short_path and _upload_shorts_enabled():
         _probe_video(_require_file(short_path, "Shorts"), "Shorts")
     thumb_path = bundle.get("thumb_path")
     if thumb_path:

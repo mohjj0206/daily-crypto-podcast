@@ -11,6 +11,8 @@ from media.timeline import NarrationTimeline
 from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.broll_policy import fetch_broll_reel, write_broll_report
 from media.subtitles import allocate_single_line_caption_events, split_caption_by_pixel_width
+from media.subtitles import highlight_ass_keywords
+from media.tts import synthesize_segments
 from scripts.content_integrity import update_integrity_report
 
 
@@ -64,9 +66,12 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     dialogues, slide_anchor_positions = extract_dialogues_and_slide_anchors(full_script, slide_count)
 
     # 1. 配音合成
-    with ThreadPoolExecutor(max_workers=5) as ex:
-        results = list(ex.map(lambda item: synth_audio_segment(item, "seg"), enumerate(dialogues)))
-    results.sort(key=lambda x: x[0])
+    results = synthesize_segments(
+        enumerate(dialogues),
+        lambda item: synth_audio_segment(item, "seg"),
+        max_workers=5,
+        context="Daily Main",
+    )
 
     # 2. 片頭片尾音樂
     create_outro_audio(outro_duration, outro_pause)
@@ -111,6 +116,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     narration_timeline = NarrationTimeline(start_time=intro_dur)
     cur_t, evs = narration_timeline.cursor, []
     subtitle_timeline = []
+    narration_segments = []
     speech_elapsed = narration_timeline.elapsed
     slide_start_times = {}
     speaker_intervals = narration_timeline.speaker_intervals
@@ -123,6 +129,11 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         cur_t = narration_timeline.cursor
         speech_elapsed = narration_timeline.elapsed
         speaker_start, speaker_end = narration_timeline.append(speaker, dur)
+        narration_segments.append({
+            "segment": idx + 1, "speaker": role,
+            "start_seconds": round(speaker_start, 3),
+            "end_seconds": round(speaker_end, 3), "text": txt,
+        })
 
         for slide_number, anchor_position in slide_anchor_positions.items():
             anchor_dialogue_index = int(anchor_position)
@@ -156,7 +167,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             if not sub_txt:
                 continue
 
-            hl = re.sub(kw_pat, r'{\\b1\\c&H0024BFFF&}\1{\\b0\\c&H00FFFFFF&}', sub_txt)
+            hl = highlight_ass_keywords(sub_txt, kw_pat, base_colour="&H00FFFFFF&")
             if idx == results[-1][0] and index == len(sub_segments) - 1:
                 # 最後一句在進入片尾前淡出，避免結尾字幕殘留在片尾畫面。
                 hl = r"{\\fad(0,600)}" + hl
@@ -483,6 +494,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "clip_count": sum(1 for item in slide_assets if item.get("segment_seconds") is not None),
                     "query": broll_query or "",
                     "title": title,
+                    "slide_text": title + " " + body,
                     "layout": layout,
                     "visual_type": visual_type,
                     "composition": planned_item.get("composition") or (
@@ -590,6 +602,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             ),
             "timeline_source": "NarrationTimeline slide anchors + TTS durations",
             "subtitle_timeline": subtitle_timeline,
+            "narration_segments": narration_segments,
             "subtitle_window": {
                 "start_seconds": round(intro_dur, 3),
                 "end_seconds": round(speech_end_t, 3),

@@ -19,6 +19,10 @@ on:
         default: true
         type: boolean
 
+concurrency:
+  group: video-production-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -26,14 +30,25 @@ jobs:
       contents: write
     steps:
       - name: Checkout repository
+        id: checkout
         uses: actions/checkout@v4
 
 
       - name: Prepare persistent B-roll history
+        id: prepare_history
         run: |
           mkdir -p assets
           touch assets/broll_history.json
+          touch assets/production_learning_history.json
 
+      - name: Restore cross-run production learning history
+        id: restore_learning_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: assets/production_learning_history.json
+          key: production-learning-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            production-learning-v1-${{ runner.os }}-
       - name: Restore cross-episode B-roll history
         uses: actions/cache/restore@v4
         with:
@@ -78,11 +93,13 @@ jobs:
           fi
 
       - name: Set up Python
+        id: setup_python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
       - name: Install FFmpeg and Traditional Chinese Fonts
+        id: install_ffmpeg
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg fonts-noto-cjk
@@ -98,6 +115,7 @@ jobs:
             clip-vit-b32-laion-v1-
 
       - name: Install Python dependencies and Playwright
+        id: install_dependencies
         env:
           TORCH_HOME: ${{ github.workspace }}/.cache/torch
           HF_HOME: ${{ github.workspace }}/.cache/huggingface
@@ -124,7 +142,10 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-        run: python build_and_upload.py
+        run: |
+          set -o pipefail
+          python build_and_upload.py 2>&1 | tee production_render.log
+
 
       - name: Save cross-episode B-roll history
         if: ${{ success() && inputs.test_mode != true }}
@@ -178,6 +199,9 @@ jobs:
           [ -f transcript.txt ] && FILES+=(transcript.txt)
           [ -f youtube_metadata.txt ] && FILES+=(youtube_metadata.txt)
           [ -f publish_bundle.json ] && FILES+=(publish_bundle.json)
+          [ -f production_qa_report.json ] && FILES+=(production_qa_report.json)
+          [ -f production_learning_report.json ] && FILES+=(production_learning_report.json)
+          [ -f production_failure_report.json ] && FILES+=(production_failure_report.json)
           [ -f daily_broll_manifest.json ] && FILES+=(daily_broll_manifest.json)
           [ -f daily_broll_audit.json ] && FILES+=(daily_broll_audit.json)
           [ -f daily_slide_layout_audit.jsonl ] && FILES+=(daily_slide_layout_audit.jsonl)
@@ -207,6 +231,9 @@ jobs:
             daily_broll_audit.json
             daily_slide_layout_audit.jsonl
             content_integrity_report.json
+            production_qa_report.json
+            production_learning_report.json
+            production_failure_report.json
             !avatar.png
             !info.mp4
             !cat_vtober.mp4
@@ -238,3 +265,47 @@ jobs:
             git -c rebase.autoStash=true pull --rebase origin main
             git push origin main
           fi
+
+      - name: Capture final workflow failure diagnostics
+        id: final_failure_diagnostics
+        if: ${{ always() }}
+        continue-on-error: true
+        env:
+          JOB_STATUS: ${{ job.status }}
+          BUILD_OUTCOME: ${{ steps.build_video.outcome || 'skipped' }}
+          STEP_OUTCOMES_JSON: ${{ toJSON(steps) }}
+          TEST_MODE: ${{ inputs.test_mode || 'false' }}
+        run: |
+          python3 -m scripts.production_failure_diagnostics --pipeline daily --log production_render.log
+
+      - name: Save cross-run production learning history
+        id: save_learning_history
+        if: ${{ always() }}
+        uses: actions/cache/save@v4
+        with:
+          path: assets/production_learning_history.json
+          key: production-learning-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Capture cache-save failure if any
+        id: final_failure_snapshot
+        if: ${{ always() }}
+        continue-on-error: true
+        env:
+          JOB_STATUS: ${{ job.status }}
+          BUILD_OUTCOME: ${{ steps.build_video.outcome || 'skipped' }}
+          STEP_OUTCOMES_JSON: ${{ toJSON(steps) }}
+          TEST_MODE: ${{ inputs.test_mode || 'false' }}
+        run: |
+          python3 -m scripts.production_failure_diagnostics --pipeline daily --log production_render.log
+
+      - name: Upload final production diagnostics
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-diagnostics-${{ github.run_number }}-daily
+          path: |
+            production_failure_report.json
+            production_learning_report.json
+            production_qa_report.json
+          if-no-files-found: ignore
+          retention-days: 14

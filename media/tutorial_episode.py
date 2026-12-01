@@ -6,6 +6,8 @@ from media.emotional_reactions import build_reaction_intervals, write_reaction_r
 from media.storyboard import normalize_scene
 from media.broll_policy import attach_output_validation, fetch_broll_reel, write_broll_report
 from media.ffmpeg_utils import verify_media_output
+from media.tts import synthesize_segments
+from scripts.orchestrator import require_publish_ready
 
 
 def render_tutorial_episode(
@@ -13,7 +15,6 @@ def render_tutorial_episode(
 ):
     import base64
     import os
-    from concurrent.futures import ThreadPoolExecutor
     sync_playwright = dependencies["sync_playwright"]
     presentation = dependencies["presentation"]
     broll_engine = dependencies["broll_engine"]
@@ -37,12 +38,12 @@ def render_tutorial_episode(
     for card in cards:
         for line in card.get("lines") or []:
             flat.append((line.get("role") or "男", line.get("text") or ""))
-    with ThreadPoolExecutor(max_workers=5) as pool:
-        results = list(pool.map(
-            lambda item: synth_audio_segment((item[0], item[1]), "tseg"),
-            list(enumerate(flat)),
-        ))
-    results.sort(key=lambda item: item[0])
+    results = synthesize_segments(
+        enumerate(flat),
+        lambda item: synth_audio_segment((item[0], item[1]), "tseg"),
+        max_workers=5,
+        context="Tutorial Main",
+    )
     intro_dur, has_intro = tutorial_intro_and_outro(intro_seconds, outro_seconds, outro_pause)
     narration_timeline = NarrationTimeline(start_time=intro_dur)
     speaker_intervals = narration_timeline.speaker_intervals
@@ -59,6 +60,17 @@ def render_tutorial_episode(
         line_cursor += len(lines)
         card_durations.append(max(1.0, card_timeline["end"] - card_timeline["start"]))
     speech_end = narration_timeline.cursor
+    narration_segments = []
+    narration_cursor = float(intro_dur)
+    for index, (dialogue_index, _filename, spoken_text, segment_duration) in enumerate(results, 1):
+        role = flat[int(dialogue_index)][0]
+        narration_segments.append({
+            "segment": index, "speaker": role,
+            "start_seconds": round(narration_cursor, 3),
+            "end_seconds": round(narration_cursor + float(segment_duration), 3),
+            "text": spoken_text,
+        })
+        narration_cursor += float(segment_duration)
     with open("tutorial_audio.txt", "w", encoding="utf-8") as handle:
         if has_intro:
             handle.write("file 'intro_cut.mp3'\n")
@@ -136,6 +148,8 @@ def render_tutorial_episode(
                     "composition": scene["composition"],
                     "motion": scene["motion"],
                     "title": str(card.get("title") or f"教學重點 {index}"),
+                    "slide_text": " ".join(str(card.get(key) or "") for key in ("title", "headline", "myth", "truth", "body"))
+                        + " " + " ".join(str(line.get("text") or "") for line in lines),
                     "layout": str(card.get("layout") or "tutorial_card"),
                 })
                 record_tutorial_card(
@@ -150,7 +164,7 @@ def render_tutorial_episode(
             handle.write(f"file 'tutorial_p{index}.mp4'\n")
         handle.write("file 'outro.mp4'\n")
     _concat_media("tutorial_video.txt", "tutorial_visual.mp4")
-    write_broadcast_ass(
+    tutorial_subtitle_timeline = write_broadcast_ass(
         "tutorial_main.ass",
         [(spoken, duration) for _, _, spoken, duration in results],
         intro_dur,
@@ -200,6 +214,12 @@ def render_tutorial_episode(
             "expected_output_duration": round(expected_main_duration, 3),
             "verified_output_duration": round(main_duration, 3),
             "timeline_source": "NarrationTimeline card groups + intro/outro durations",
+            "narration_segments": narration_segments,
+            "subtitle_timeline": tutorial_subtitle_timeline,
+            "subtitle_window": {
+                "start_seconds": round(float(intro_dur), 3),
+                "end_seconds": round(float(speech_end), 3),
+            },
         },
     )
     attach_output_validation(
@@ -226,6 +246,7 @@ def render_tutorial_episode(
         short_path = None
         short_duration = 0.0
         print(f"::warning::教學 Shorts 製作或驗收失敗，略過短片：{type(short_error).__name__}: {short_error}")
+    require_publish_ready("production_qa_report.json", pipeline="tutorial")
     thumb_path = write_tutorial_thumb(tutorial)
     chapters = [f"00:00 片頭"] if has_intro else []
     for start, card in zip(card_starts, cards):

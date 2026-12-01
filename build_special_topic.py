@@ -22,6 +22,7 @@ from scripts.evergreen import (
 )
 from scripts.text import clean_txt as _clean_shared_text
 from scripts.production import is_test_mode, youtube_upload_enabled
+from scripts.orchestrator import require_publish_ready
 from data.special_topic import (
     SUPPORTED_COINS,
     calc_rsi,
@@ -41,7 +42,9 @@ import media_asset_library
 from media.broll_policy import attach_output_validation, fetch_broll_reel, format_broll_attribution, write_broll_report
 from media.ffmpeg_utils import concat_media as _concat_media, verify_media_output
 from media.timeline import NarrationTimeline
+from media.tts import synthesize_segments
 from media.subtitles import allocate_single_line_caption_events
+from media.subtitles import highlight_ass_keywords
 from media.storyboard import normalize_scene
 from media.avatars import create_speaker_avatars
 from media.avatar_compositor import mux_speaker_avatars
@@ -72,6 +75,7 @@ SPECIAL_SLIDE_ANCHOR_TITLES = {}
 SPECIAL_SLIDE_START_TIMES = {}
 SPECIAL_SPEAKER_INTERVALS = {"F": [], "M": []}
 SPECIAL_SUBTITLE_TIMELINE = []
+SPECIAL_NARRATION_TIMELINE = []
 FONTS = (
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
@@ -633,10 +637,10 @@ def synthesize_one(item):
 
 
 def synthesize_dialogues(dialogues):
-    with ThreadPoolExecutor(max_workers=5) as executor:
-        results = list(executor.map(synthesize_one, enumerate(dialogues)))
-    results.sort(key=lambda result: result[0])
-    return results
+    return synthesize_segments(
+        enumerate(dialogues), synthesize_one,
+        max_workers=5, context="Coin Special",
+    )
 
 
 def make_intro_frame(coin_code):
@@ -770,14 +774,20 @@ def fmt_ass_time(seconds):
 
 
 def write_audio_and_subtitles(results, intro_duration, dialogues):
-    global SPECIAL_SLIDE_START_TIMES, SPECIAL_SPEAKER_INTERVALS, SPECIAL_SUBTITLE_TIMELINE
+    global SPECIAL_SLIDE_START_TIMES, SPECIAL_SPEAKER_INTERVALS, SPECIAL_SUBTITLE_TIMELINE, SPECIAL_NARRATION_TIMELINE
     narration_timeline = NarrationTimeline(start_time=intro_duration)
     SPECIAL_SUBTITLE_TIMELINE = []
+    SPECIAL_NARRATION_TIMELINE = []
     dialogue_starts = {}
     dialogue_intervals = {}
     for dialogue_index, _filename, _spoken_text, duration in sorted(results, key=lambda item: item[0]):
         role = dialogues[dialogue_index][0]
         segment_start, segment_end = narration_timeline.append(role, duration)
+        SPECIAL_NARRATION_TIMELINE.append({
+            "segment": int(dialogue_index) + 1, "speaker": role,
+            "start_seconds": round(segment_start, 3),
+            "end_seconds": round(segment_end, 3), "text": _spoken_text,
+        })
         dialogue_starts[dialogue_index] = segment_start
         dialogue_intervals[dialogue_index] = (segment_start, segment_end)
     dialogue_cursor = narration_timeline.cursor
@@ -832,10 +842,10 @@ def write_audio_and_subtitles(results, intro_duration, dialogues):
         for index, (segment, segment_time, end_time) in enumerate(timed_segments):
             clean_segment = re.sub(r"[，。！？、；：「」『』（）【】《》—…!?;:\(\)\[\]]+", " ", segment)
             clean_segment = re.sub(r"\s+", " ", clean_segment).strip()
-            highlighted = re.sub(
-                r"(\$[\d,.]+|\b\d+(?:,\d+)*(?:\.\d+)?%?\b|比特幣|以太幣|以太坊|BTC|ETH|SOL|XRP|ADA|ZEC|RSI|均線|風險提醒|投資建議)",
-                r"{\\b1\\c&H0024BFFF&}\1{\\b0\\c&H00FFFFFF&}",
+            highlighted = highlight_ass_keywords(
                 clean_segment,
+                r"(\$[\d,.]+|\b\d+(?:,\d+)*(?:\.\d+)?%?\b|比特幣|以太幣|以太坊|BTC|ETH|SOL|XRP|ADA|ZEC|RSI|均線|風險提醒|投資建議)",
+                base_colour="&H00FFFFFF&",
             )
             events.append(
                 f"Dialogue: 0,{fmt_ass_time(segment_time)},{fmt_ass_time(end_time)},"
@@ -1383,6 +1393,7 @@ def run_coin_special():
                     "source": "Pixabay",
                     "query": query,
                     "title": slide_title,
+                    "slide_text": slide_title + " " + slide_body,
                     "layout": "chart_spotlight" if _chart_path else "impact_quote",
                     "visual_type": scene["visual_type"],
                     "composition": scene["composition"],
@@ -1458,6 +1469,7 @@ def run_coin_special():
                 ),
                 "segment_count": len(broll_manifest),
                 "subtitle_timeline": SPECIAL_SUBTITLE_TIMELINE,
+                "narration_segments": SPECIAL_NARRATION_TIMELINE,
                 "subtitle_window": {
                     "start_seconds": round(float(intro_duration), 3),
                     "end_seconds": round(float(dialogue_end), 3),
@@ -1503,6 +1515,7 @@ def run_coin_special():
         "topic_broll_manifest.json",
         {"main": {"path": "output_topic.mp4", "tolerance": 1.25}},
     )
+    require_publish_ready("production_qa_report.json", pipeline="coin_special")
     create_thumbnail(coin_code, title, market, topic_icon)
     upload_video(coin_code, title, dialogue_end, intro_duration, has_intro, slides, market)
 
@@ -1599,7 +1612,7 @@ def main():
     rendered = media_engine.render_tutorial_episode(
         tutorial, chart_path, intro_seconds=15, outro_seconds=12, outro_pause=1.5,
     )
-    enable_yt = (not is_test) and os.environ.get("ENABLE_YOUTUBE_UPLOAD", "true").strip().lower() == "true"
+    enable_yt = youtube_upload_enabled(default=True, test_mode=is_test)
     # 輸出完整逐字稿到 transcript.txt 供 Releases 與預覽
     try:
         with open("transcript.txt", "w", encoding="utf-8") as f:

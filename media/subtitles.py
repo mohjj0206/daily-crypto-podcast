@@ -40,6 +40,18 @@ def clean_caption_text(text):
     return re.sub(r"\s+", " ", "".join(cleaned)).strip()
 
 
+def highlight_ass_keywords(text, pattern, primary_colour="&H0024BFFF&", base_colour="&H0000D7FF&"):
+    """Wrap matched subtitle keywords in ASS tags without replacement-string backslash parsing."""
+    return re.sub(
+        pattern,
+        lambda match: (
+            r"{\b1\c" + primary_colour + "}"
+            + match.group(0)
+            + r"{\b0\c" + base_colour + "}"
+        ),
+        str(text or ""),
+    )
+
 def fmt_ass_t(sec):
     h, r = divmod(sec, 3600)
     m, s = divmod(r, 60)

@@ -249,3 +249,43 @@ def create_outro_audio(outro_duration, outro_pause):
         ],
         check=True,
     )
+
+
+def synthesize_segments(items, synthesize_one, *, max_workers=5, context="TTS"):
+    """Run the shared TTS worker pool and return validated, index-ordered segments.
+
+    The callback owns programme-specific voice profiles and text normalization;
+    concurrency, result ordering, and duration validation are common to every show.
+    """
+    import math
+    from concurrent.futures import ThreadPoolExecutor
+
+    queued = list(items or [])
+    if not queued:
+        return []
+    workers = max(1, min(int(max_workers), len(queued)))
+    with ThreadPoolExecutor(max_workers=workers) as executor:
+        results = list(executor.map(synthesize_one, queued))
+    try:
+        results.sort(key=lambda item: int(item[0]))
+    except (TypeError, ValueError, IndexError) as error:
+        raise RuntimeError(f"[{context}] TTS returned a malformed segment index.") from error
+    indexes = []
+    for item in results:
+        if not isinstance(item, (tuple, list)) or len(item) < 4:
+            raise RuntimeError(f"[{context}] TTS returned an incomplete segment result: {item!r}")
+        try:
+            index = int(item[0])
+            duration = float(item[3])
+        except (TypeError, ValueError, IndexError) as error:
+            raise RuntimeError(f"[{context}] TTS returned invalid segment metadata: {item!r}") from error
+        if not math.isfinite(duration) or duration <= 0:
+            raise RuntimeError(f"[{context}] TTS segment {index} has invalid duration: {duration!r}")
+        if not str(item[1] or "").strip():
+            raise RuntimeError(f"[{context}] TTS segment {index} has no audio filename.")
+        indexes.append(index)
+    if len(indexes) != len(set(indexes)):
+        raise RuntimeError(f"[{context}] TTS returned duplicate segment indexes: {indexes}")
+    if len(results) != len(queued):
+        raise RuntimeError(f"[{context}] TTS segment count mismatch: expected {len(queued)}, got {len(results)}.")
+    return results

@@ -14,7 +14,8 @@ import time
 from media.ffmpeg_utils import verify_media_output
 from media.broll_policy import fetch_broll_reel, write_broll_report
 from media.timeline import NarrationTimeline
-from media.subtitles import allocate_single_line_caption_events, clean_caption_text
+from media.subtitles import allocate_single_line_caption_events, clean_caption_text, highlight_ass_keywords
+from media.tts import synthesize_segments
 from media.storyboard import normalize_scene
 
 
@@ -137,14 +138,12 @@ def render_short_video(sdata, mdata, config, *, dependencies):
     if not short_dialogues or {role for role, _ in short_dialogues} != {"男", "女"}:
         raise RuntimeError("Gemini did not return valid dialogue for both short-video hosts.")
 
-    with ThreadPoolExecutor(max_workers=5) as executor:
-        short_segments = list(
-            executor.map(
-                lambda item: synth_audio_segment(item, "short_seg"),
-                enumerate(short_dialogues),
-            )
-        )
-    short_segments.sort(key=lambda segment: segment[0])
+    short_segments = synthesize_segments(
+        enumerate(short_dialogues),
+        lambda item: synth_audio_segment(item, "short_seg"),
+        max_workers=5,
+        context="Daily Shorts",
+    )
     short_audio_duration = sum(segment[3] for segment in short_segments)
     if short_audio_duration <= 0 or short_audio_duration > short_duration_limit:
         raise RuntimeError(
@@ -199,8 +198,16 @@ def render_short_video(sdata, mdata, config, *, dependencies):
     short_caption_max_width = SHORT_VIDEO_WIDTH - 440
     short_subtitle_events = []
     short_subtitle_timeline = []
+    narration_segments = []
     subtitle_time = 0.0
-    for _, _, spoken_text, segment_duration in short_segments:
+    for dialogue_index, _, spoken_text, segment_duration in short_segments:
+        narration_segments.append({
+            "segment": int(dialogue_index) + 1,
+            "speaker": short_dialogues[int(dialogue_index)][0],
+            "start_seconds": round(subtitle_time, 3),
+            "end_seconds": round(subtitle_time + segment_duration, 3),
+            "text": spoken_text,
+        })
         clean_text = clean_caption_text(re.sub(r"[{}\\]", "", spoken_text))
         subtitle_clauses = [
             clean_caption_text(part)
@@ -221,11 +228,7 @@ def render_short_video(sdata, mdata, config, *, dependencies):
             weight_fn=short_caption_font.getlength,
         )
         for index, (chunk, segment_time, subtitle_end) in enumerate(timed_chunks):
-            highlighted = re.sub(
-                keyword_pattern,
-                r"{\\b1\\c&H0024BFFF&}\\1{\\b0\\c&H0000D7FF&}",
-                chunk,
-            )
+            highlighted = highlight_ass_keywords(chunk, keyword_pattern)
             highlighted = r"{\an2\q2\pos(540,1902)}" + highlighted
             short_subtitle_events.append(
                 f"Dialogue: 0,{fmt_ass_t(segment_time)},{fmt_ass_t(subtitle_end)},"
@@ -338,12 +341,15 @@ def render_short_video(sdata, mdata, config, *, dependencies):
             "orientation": "vertical",
             "source": "Pixabay" if short_broll_markup else "native_fallback",
             "query": short_broll_query,
+            "title": str(sdata.get("yt_title") or "每日市場重點"),
+            "slide_text": " ".join(str(item.get("text") or "") for item in narration_segments),
             "visual_type": short_scene["visual_type"],
             "motion": short_scene["motion"],
         }],
         extra={
             "applied_segments": int(bool(short_broll_markup)),
             "subtitle_timeline": short_subtitle_timeline,
+            "narration_segments": narration_segments,
             "subtitle_window": {
                 "start_seconds": 0.0,
                 "end_seconds": round(float(short_audio_duration), 3),

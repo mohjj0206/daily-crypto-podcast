@@ -15,6 +15,7 @@ from media.emotional_reactions import build_reaction_intervals, write_reaction_r
 from media.storyboard import normalize_scene
 from media.ffmpeg_utils import mux_video_audio
 from media.subtitles import allocate_single_line_caption_events
+from media.tts import synthesize_segments
 
 
 def render_tutorial_short(tutorial, *, dependencies):
@@ -35,12 +36,12 @@ def render_tutorial_short(tutorial, *, dependencies):
     lines = tutorial.get("short_lines") or []
     if len(lines) < 2:
         raise RuntimeError("Tutorial short script is missing dialogue lines.")
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        results = list(pool.map(
-            lambda item: synth_audio_segment((item[0], (item[1]["role"], item[1]["text"])), "tshort"),
-            list(enumerate(lines)),
-        ))
-    results.sort(key=lambda item: item[0])
+    results = synthesize_segments(
+        enumerate(lines),
+        lambda item: synth_audio_segment((item[0], (item[1]["role"], item[1]["text"])), "tshort"),
+        max_workers=4,
+        context="Tutorial Shorts",
+    )
     with open("tutorial_short_audio.txt", "w", encoding="utf-8") as handle:
         for _, filename, _, _ in results:
             handle.write(f"file '{filename}'\n")
@@ -50,12 +51,19 @@ def render_tutorial_short(tutorial, *, dependencies):
          "-of", "default=noprint_wrappers=1:nokey=1", "tutorial_short.mp3"]
     ).decode().strip())
     events = []
+    subtitle_timeline = []
+    narration_segments = []
     narration_timeline = NarrationTimeline()
     short_segment_times = []
     for index, (_, _, spoken, segment_duration) in enumerate(results):
         role = lines[index].get("role") if index < len(lines) else "男"
         segment_start, segment_end = narration_timeline.append(role, segment_duration)
         short_segment_times.append((segment_start, segment_end, role))
+        narration_segments.append({
+            "segment": index + 1, "speaker": role,
+            "start_seconds": round(segment_start, 3),
+            "end_seconds": round(segment_end, 3), "text": spoken,
+        })
         clean = presentation.strip_bracket_tags(re.sub(r"[{}\\]", "", spoken))
         chunks = split_short_subtitle_text(clean, max_width=11, shrink_limit=11)
         timed_chunks = allocate_single_line_caption_events(
@@ -69,6 +77,12 @@ def render_tutorial_short(tutorial, *, dependencies):
             events.append(
                 f"Dialogue: 0,{fmt_ass_t(segment_time)},{fmt_ass_t(end_time)},Default,,220,220,18,,{{\\q2}}{text}"
             )
+            subtitle_timeline.append({
+                "segment": len(subtitle_timeline) + 1,
+                "start_seconds": round(segment_time, 3),
+                "end_seconds": round(end_time, 3),
+                "text": chunk,
+            })
             segment_time = end_time
     if abs(duration - narration_timeline.cursor) > 0.35:
         raise RuntimeError(
@@ -279,6 +293,7 @@ article {{ position:absolute; inset:0; display:grid; place-items:center; padding
             "source": "Pixabay" if short_broll_path else "native_fallback",
             "query": short_broll_query,
             "title": str(tutorial.get("title") or "教學 Shorts"),
+            "slide_text": " ".join(str(line.get("text") or "") for line in lines),
             "layout": "full_frame_broll",
             "visual_type": short_scene["visual_type"],
             "motion": short_scene["motion"],
@@ -288,15 +303,8 @@ article {{ position:absolute; inset:0; display:grid; place-items:center; padding
             "expected_output_duration": round(duration, 3),
             "verified_output_duration": round(actual_duration, 3),
             "timeline_source": "TTS segment timeline + ffprobe audio duration",
-            "subtitle_timeline": [
-                {
-                    "segment": index,
-                    "start_seconds": round(float(start), 3),
-                    "end_seconds": round(float(end), 3),
-                    "speaker": role,
-                }
-                for index, (start, end, role) in enumerate(short_segment_times, 1)
-            ],
+            "subtitle_timeline": subtitle_timeline,
+            "narration_segments": narration_segments,
             "subtitle_window": {
                 "start_seconds": 0.0,
                 "end_seconds": round(float(duration), 3),

@@ -62,6 +62,26 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("short_timeline.advance", minimal)
         self.assertIn("short_segment_times", tutorial_short)
 
+    def test_every_renderer_exports_real_tts_intervals_for_shared_av_alignment(self):
+        paths = (
+            "media/main_renderer.py",
+            "media/short_renderer.py",
+            "build_minimal_story.py",
+            "build_special_topic.py",
+            "media/tutorial_episode.py",
+            "media/tutorial_short.py",
+        )
+        for path in paths:
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn("narration_segments", source, path)
+        policy = Path("media/broll_policy.py").read_text(encoding="utf-8")
+        self.assertIn("build_narration_visual_alignment", policy)
+        self.assertIn("tts_segment_interval_overlap", policy)
+        orchestrator = Path("scripts/orchestrator.py").read_text(encoding="utf-8")
+        self.assertIn("narration_visual_subtitle_alignment", orchestrator)
+        broadcast = Path("media/broadcast_subtitles.py").read_text(encoding="utf-8")
+        self.assertIn("return subtitle_timeline", broadcast)
+
     def test_every_format_reserves_a_physical_twenty_percent_footer(self):
         compositor = Path("media/avatar_compositor.py").read_text(encoding="utf-8")
         self.assertGreaterEqual(compositor.count("crop=iw:trunc(ih*0.8/2)*2:0:0"), 2)
@@ -144,6 +164,22 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             for token in expected:
                 self.assertIn(token, source, path)
 
+    def test_all_programme_tts_workers_use_the_shared_batch_service(self):
+        contracts = {
+            "media/main_renderer.py": "Daily Main",
+            "media/short_renderer.py": "Daily Shorts",
+            "media/tutorial_episode.py": "Tutorial Main",
+            "media/tutorial_short.py": "Tutorial Shorts",
+            "build_minimal_story.py": "Mini Story",
+            "build_special_topic.py": "Coin Special",
+        }
+        for path, context in contracts.items():
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn("synthesize_segments(", source, path)
+            self.assertIn(context, source, path)
+        tts = Path("media/tts.py").read_text(encoding="utf-8")
+        self.assertIn("def synthesize_segments(", tts)
+        self.assertIn("TTS segment count mismatch", tts)
     def test_final_validation_is_shared_across_publishable_outputs(self):
         for path in (
             "build_and_upload.py",

@@ -4,9 +4,22 @@ import inspect
 import unittest
 
 from media import main_renderer, slide_capture, slide_renderer
+from media import story_capture, story_slides
 
 
 class SlideReadabilityTests(unittest.TestCase):
+    def test_story_slides_fit_inside_the_upper_eighty_percent_before_recording(self):
+        capture_source = inspect.getsource(story_capture.render_slide_video)
+        slide_source = inspect.getsource(story_slides._slide_html)
+        self.assertIn("top:2% !important", slide_source)
+        self.assertIn("max-height:78% !important", slide_source)
+        self.assertIn("content.scrollHeight > content.clientHeight + 2", capture_source)
+        self.assertIn("rect.bottom > safeBottom() + 1", capture_source)
+        self.assertIn("STORY_SLIDE_LAYOUT_AUDIT", capture_source)
+        self.assertLess(
+            capture_source.index("STORY_SLIDE_LAYOUT_AUDIT"),
+            capture_source.index("window.startRevealTimeline"),
+        )
     def test_overlay_uses_full_width_centered_layout_and_unclipped_text(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
         self.assertIn("left:5% !important; right:5% !important", source)

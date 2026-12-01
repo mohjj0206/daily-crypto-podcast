@@ -20,6 +20,7 @@ def write_publish_bundle(
     tags,
     first_comment,
     bundle_path="publish_bundle.json",
+    qa_report_path="production_qa_report.json",
 ):
     """輸出標準化的發佈清單，供雲端一鍵發佈腳本（publish_preview_to_youtube.py）讀取。"""
     bundle = {
@@ -33,6 +34,7 @@ def write_publish_bundle(
         "short_description": short_description,
         "tags": list(tags or []),
         "first_comment": first_comment,
+        "qa_report_path": qa_report_path,
     }
     with open(bundle_path, "w", encoding="utf-8") as bundle_file:
         json.dump(bundle, bundle_file, ensure_ascii=False, indent=2)

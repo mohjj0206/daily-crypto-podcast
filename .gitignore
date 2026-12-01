@@ -50,3 +50,6 @@ outro_frame.png
 assets/media_library/
 assets/coin_icons/
 assets/image_cache/
+production_render.log
+production_failure_report.json
+production_learning_report.json

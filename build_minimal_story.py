@@ -25,6 +25,7 @@ import broll_engine
 import media_engine
 from scripts.editorial import sample_host_catchphrases
 from scripts.production import is_test_mode, youtube_upload_enabled
+from scripts.orchestrator import require_publish_ready
 from scripts.story_schema import (
     MAX_LINE_CHARS,
     MAX_LINES_PER_SLIDE,
@@ -55,6 +56,7 @@ from scripts.story_research import (
 )
 
 from media.timeline import (NarrationTimeline, rebase_speaker_intervals, distribute_reveal_timestamps as _distribute_reveal_impl)
+from media.tts import synthesize_segments
 from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.broll_policy import attach_output_validation, fetch_broll_reel, format_broll_attribution, write_broll_report
 from media.story_subtitles import (
@@ -707,15 +709,12 @@ def build_custom_story(material, prices):
 # ── 極簡高留白舞台 HTML ──────────────────────────────────
 def synth_dialogues(groups, prefix):
     """groups: list of (role, text)。回傳 [(idx, fn, display, dur), ...]。"""
-    with ThreadPoolExecutor(max_workers=5) as executor:
-        results = list(
-            executor.map(
-                media_engine.synth_audio_segment,
-                enumerate(groups),
-                [prefix] * len(groups),
-            )
-        )
-    return results
+    return synthesize_segments(
+        enumerate(groups),
+        lambda item: media_engine.synth_audio_segment(item, prefix),
+        max_workers=5,
+        context="Mini Story",
+    )
 
 
 def concat_audio(files, out_name):
@@ -843,6 +842,7 @@ def render_main_story(story):
     # 1. 逐頁合成 TTS，算出每頁時長與字幕事件。
     page_data = []
     subtitle_events = []
+    narration_segments = []
     narration_timeline = NarrationTimeline()
     speaker_intervals = narration_timeline.speaker_intervals
     all_audio = []
@@ -856,6 +856,11 @@ def render_main_story(story):
         for idx, fn, display, dur in synth:
             role = groups[idx][0] if idx < len(groups) else "男"
             segment_start, segment_end = narration_timeline.append(role, dur)
+            narration_segments.append({
+                "segment": len(narration_segments) + 1, "speaker": role,
+                "start_seconds": round(segment_start, 3),
+                "end_seconds": round(segment_end, 3), "text": display,
+            })
             subtitle_events.append((segment_start, segment_end, display))
             page_audio.append(fn)
         page_dur = narration_timeline.cursor - page_start
@@ -1030,6 +1035,11 @@ def render_main_story(story):
                     "orientation": "horizontal",
                     "query": page_broll_query or "",
                     "title": item["page"].get("big", story.get("topic_title", "")),
+                    "slide_text": " ".join(
+                        [str(item["page"].get("big") or story.get("topic_title", ""))]
+                        + [str(value) for value in (item["page"].get("lines") or [])]
+                        + [str(group[1]) for group in (item["page"].get("dialogue") or []) if len(group) > 1]
+                    ),
                     "layout": "minimal_story",
                     "visual_type": item["page"].get("visual_type", "broll"),
                     "composition": item["page"].get("composition", "full_bleed"),
@@ -1054,6 +1064,7 @@ def render_main_story(story):
                 extra={
                     "applied_slides": len(broll_manifest),
                     "subtitle_timeline": subtitle_events,
+                    "narration_segments": narration_segments,
                     "subtitle_window": {
                         "start_seconds": 0.0,
                         "end_seconds": round(float(dialogue_end), 3),
@@ -1133,6 +1144,7 @@ def render_main_story(story):
         "pages": page_data,
         "subtitle_events": subtitle_events,
         "speaker_intervals": speaker_intervals,
+        "narration_segments": narration_segments,
     }
 
 
@@ -1318,6 +1330,8 @@ def render_short_story(story, main_result):
         )
         try:
             clips = []
+            short_visual_timeline = []
+            short_visual_cursor = 0.0
             for i, item in enumerate(short_pages):
                 clip_duration = clip_durations[i]
                 if clip_duration <= 0:
@@ -1361,6 +1375,24 @@ def render_short_story(story, main_result):
                         f"[Minimal Shorts] 第 {i + 1} 段沒有通過相關性檢查的背景影片，"
                         "改用原生動態背景；不以無關素材補位，也不因此中止整支 Shorts。"
                     )
+                page_text = " ".join(
+                    [str(item["page"].get("big") or story.get("topic_title", ""))]
+                    + [str(value) for value in (item["page"].get("lines") or [])]
+                    + [str(group[1]) for group in (item["page"].get("dialogue") or []) if len(group) > 1]
+                )
+                short_visual_timeline.append({
+                    "segment": i + 1,
+                    "start_seconds": round(short_visual_cursor, 3),
+                    "end_seconds": round(short_visual_cursor + clip_duration, 3),
+                    "duration_seconds": round(clip_duration, 3),
+                    "orientation": "vertical",
+                    "source": "Pixabay" if short_broll_path else "native_fallback",
+                    "query": " ".join(short_broll_query) if isinstance(short_broll_query, list) else str(short_broll_query or ""),
+                    "title": str(item["page"].get("big") or story.get("topic_title", "")),
+                    "slide_text": page_text,
+                    "layout": "short_story",
+                })
+                short_visual_cursor += clip_duration
                 doc = _short_html(item["page"], item["reveal"], short_broll_path, coin_context=story.get("topic_title", ""))
                 out = f"story_short_p{i}.mp4"
                 rec_sec = clip_duration + 0.4
@@ -1425,10 +1457,12 @@ def render_short_story(story, main_result):
             handle.write(f"file '{os.path.abspath(fn)}'\n")
     _concat_media(list_name, "story_short_base.mp4")
     short_subtitle_events = []
+    short_narration_segments = []
     short_speaker_intervals = {"F": [], "M": []}
-    # Rebase captions and speaker states onto the shared concatenated Shorts clock.
+    # Rebase captions, TTS utterances and speaker states onto the Shorts clock.
     short_timeline = NarrationTimeline()
     source_speakers = main_result.get("speaker_intervals") or {"F": [], "M": []}
+    source_narration = main_result.get("narration_segments") or []
     for page_item in short_pages:
         short_offset = short_timeline.cursor
         page_start = float(page_item["start"])
@@ -1441,6 +1475,14 @@ def render_short_story(story, main_result):
                     short_offset + min(float(page_item["dur"]), end - page_start),
                     spoken,
                 ))
+        for segment in source_narration:
+            start = float(segment.get("start_seconds", 0.0))
+            end = float(segment.get("end_seconds", 0.0))
+            if start >= page_start - 0.001 and end <= page_end + 0.001:
+                rebased = dict(segment)
+                rebased["start_seconds"] = round(short_offset + max(0.0, start - page_start), 3)
+                rebased["end_seconds"] = round(short_offset + min(float(page_item["dur"]), end - page_start), 3)
+                short_narration_segments.append(rebased)
         rebased_speakers = rebase_speaker_intervals(
             source_speakers, page_start, page_end, short_offset
         )
@@ -1489,6 +1531,18 @@ def render_short_story(story, main_result):
     print(
         f"[Minimal] Shorts 完成並通過影音驗收：{verified_short_duration:.2f}s "
         f"（旁白 {short_total:.2f}s）"
+    )
+    write_broll_report(
+        "story_short_broll_manifest.json",
+        broll_engine,
+        "minimal_story",
+        timeline=short_visual_timeline,
+        extra={
+            "output_path": "story_short.mp4",
+            "subtitle_timeline": short_subtitle_events,
+            "narration_segments": short_narration_segments,
+            "subtitle_window": {"start_seconds": 0.0, "end_seconds": round(short_total, 3)},
+        },
     )
     return short_total
 # ── Metadata ─────────────────────────────────────────────
@@ -1591,17 +1645,17 @@ def main():
     if os.path.isfile(manifest_path):
         with open(manifest_path, "r", encoding="utf-8") as manifest_file:
             story_manifest = json.load(manifest_file)
+        story_extra = dict(story_manifest.get("extra") or {})
+        story_extra["applied_slides"] = len(story_manifest.get("timeline") or story_manifest.get("slides") or [])
+        story_extra["search_audit_scope"] = "main_and_shorts"
+        # Preserve narration segments and subtitle timing from the first render;
+        # rebuilding the asset inventory must never erase the editorial QA evidence.
         write_broll_report(
             manifest_path,
             broll_engine,
             "minimal_story",
             timeline=story_manifest.get("timeline") or story_manifest.get("slides") or [],
-            extra={
-                "applied_slides": len(story_manifest.get("timeline") or story_manifest.get("slides") or []),
-                "search_audit_scope": "main_and_shorts",
-                "subtitle_timeline": (story_manifest.get("extra") or {}).get("subtitle_timeline", []),
-                "subtitle_window": (story_manifest.get("extra") or {}).get("subtitle_window", {}),
-            },
+            extra=story_extra,
         )
 
     render_validation = {
@@ -1615,12 +1669,15 @@ def main():
             short_video_path = None
     attach_output_validation(
         "story_broll_manifest.json",
-        {
-            "main": {"path": "story_main.mp4", "tolerance": 1.25},
-            **({"short": {"path": "story_short.mp4", "tolerance": 1.25}} if short_video_path else {}),
-        },
+        {"main": {"path": "story_main.mp4", "tolerance": 1.25}},
     )
+    if short_video_path and os.path.isfile("story_short_broll_manifest.json"):
+        attach_output_validation(
+            "story_short_broll_manifest.json",
+            {"short": {"path": "story_short.mp4", "tolerance": 1.25}},
+        )
     print(f"[Minimal Render QA] 影音檔完整性通過：{render_validation}")
+    require_publish_ready("production_qa_report.json", pipeline="story")
     print("[Minimal 4/4] 輸出 metadata...")
     write_metadata(story, main_result)
 

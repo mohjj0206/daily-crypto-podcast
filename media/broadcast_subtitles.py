@@ -1,6 +1,7 @@
 """教學與廣播口播字幕的 ASS 檔案產生。"""
 
 import re
+from media.subtitles import highlight_ass_keywords
 
 from media.subtitles import allocate_single_line_caption_events, split_caption_by_pixel_width
 
@@ -17,6 +18,7 @@ def write_broadcast_ass(path, timed_lines, start_time, *, presentation, opencc_c
     caption_measure = image_draw_class.Draw(image_class.new("RGB", (1, 1)))
     caption_max_width = MAIN_VIDEO_WIDTH - 480
     events = []
+    subtitle_timeline = []
     clock = start_time
     for spoken, duration in timed_lines:
         text = presentation.strip_bracket_tags(presentation.display_text(spoken))
@@ -45,10 +47,16 @@ def write_broadcast_ass(path, timed_lines, start_time, *, presentation, opencc_c
             sub_txt = presentation.strip_bracket_tags(sub_txt)
             if not sub_txt:
                 continue
-            highlighted = re.sub(kw_pat, r"{\\b1\\c&H0024BFFF&}\1{\\b0\\c&H00FFFFFF&}", sub_txt)
+            highlighted = highlight_ass_keywords(sub_txt, kw_pat, base_colour="&H00FFFFFF&")
             events.append(
                 f"Dialogue: 0,{fmt_ass_t(segment_cur)},{fmt_ass_t(sub_end)},Default,,0,0,0,,{{\\an2\\q2\\pos({MAIN_VIDEO_WIDTH // 2},{MAIN_VIDEO_HEIGHT - 18})}}{highlighted}"
             )
+            subtitle_timeline.append({
+                "segment": len(subtitle_timeline) + 1,
+                "start_seconds": round(segment_cur, 3),
+                "end_seconds": round(sub_end, 3),
+                "text": sub_txt,
+            })
             segment_cur = sub_end
         clock += duration
     header = (
@@ -66,3 +74,4 @@ def write_broadcast_ass(path, timed_lines, start_time, *, presentation, opencc_c
     )
     with open(path, "w", encoding="utf-8") as handle:
         handle.write(header + "\n".join(events))
+    return subtitle_timeline

@@ -36,7 +36,7 @@ A format-specific renderer should be limited to composing its editorial layout f
 - Regression tests guard against reintroducing local outro drawing/encoding in Special Topic.
 - Daily main, Special Topic, and Tutorial use the same intro audio preparation and video encoding services.
 - Daily main, Minimal Story main, Tutorial main, and Minimal Story Shorts use the shared landscape/vertical host compositor in `media/avatar_compositor.py`.
-- All landscape and portrait outputs reserve a physically isolated bottom 10% footer: the source visual is cropped to the upper 90%, the footer is rebuilt as a solid dark band, then subtitles and cat/dog host portraits are composited only inside that band. Daily Shorts and Tutorial Shorts keep their HTML hosts inside the footer and restrict B-roll/cards to the upper 90%. Long captions are width-wrapped and reduced to a safe line count rather than allowed to spill into slide/video content.
+- All landscape and portrait outputs reserve a physically isolated bottom 20% footer: the source visual and slide content are restricted to the upper 80%, the footer is rebuilt as a solid dark band, then subtitles and cat/dog host portraits are composited only inside that band. Daily Shorts and Tutorial Shorts keep their HTML hosts inside the footer and restrict B-roll/cards to the upper 80%. Slide renderers run pre-capture layout fitting and overflow checks; dense content first uses compact spacing and readable font reduction, and must not be silently cropped into the footer. Long captions are width-wrapped and reduced to a safe line count rather than allowed to spill into slide/video content.
 - Speaker interval creation, contiguous interval merging, FFmpeg enable expressions, and Short timeline rebasing are centralized in `media/timeline.py`.
 - Daily main/Shorts, Minimal Story main/Shorts, Special Topic, and Tutorial main/Shorts now use `NarrationTimeline` for spoken segment starts/ends, subtitle timing, host animation timing, page/card offsets, and slide anchors; format-specific layout consumes the shared clock rather than maintaining independent elapsed counters.
 - Finalization: shared concat, FFmpeg audio/video mux, and ffprobe output verification (`media/ffmpeg_utils.py`); voice/music mixing (`media/audio.py`).
@@ -86,6 +86,33 @@ The same schema is now consumed by the major format renderers without forcing th
 - Tutorial Main and Shorts: card layout informs the default visual type (chart, illustration, vector, or B-roll); the short pipeline uses the same schema and image/motion preferences.
 
 Mini Story and Tutorial card HTML now render safe, escaped overlay callouts and emphasis chips. These are actual visual elements, not only manifest metadata. Scene timing remains driven by the existing TTS/NarrationTimeline clocks; the storyboard does not create a second timing source.
+## Production core consolidation (Phase 1–4)
+
+### Phase 1 — workflow and release safety
+
+- Daily, Mini Story, Evergreen/Special Topic and YouTube publishing use non-cancelling concurrency groups to prevent competing runs from overwriting programme preview releases or racing the channel publish sequence.
+- `TEST_MODE` remains the single safety override for uploads and persistent production side effects. Preview Release updates, history writes and ledger changes are gated separately from temporary Actions artifacts.
+- The YouTube preview publisher uses the same `media.ffmpeg_utils.verify_media_output()` implementation as render-time validation. Optional Shorts are only required when Shorts upload is enabled.
+
+### Phase 2 — shared TTS, branding, subtitles and publishing
+
+- `media/tts.py` owns Google Cloud TTS requests, SSML/plain-text byte-safe chunking, voice fallback, audio assembly and duration probing. All six programme render paths now use `synthesize_segments()` for the shared worker pool, stable segment ordering, result-shape checks and positive finite duration validation. Programme-specific voice profiles remain callbacks/configuration, not duplicated TTS implementations.
+- `media/branding.py` remains the single intro/outro frame and video implementation; programmes supply their own title, palette, avatar position, panels and dimensions.
+- `media/subtitles.py`, `media/story_subtitles.py` and `media.broadcast_subtitles.py` own shared text cleanup, timed caption allocation and format-specific ASS serialization. Subtitle timestamps must continue to derive from `NarrationTimeline`.
+- `youtube_uploader.write_publish_bundle()` now records the shared QA report path. The preview publisher checks that report before creating a YouTube client or uploading any asset.
+
+### Phase 3 — Production Orchestrator
+
+- `scripts/orchestrator.py` provides a shared lifecycle/QA coordinator. Editorial content acquisition and programme-specific scene composition remain in the programme entry points; shared TTS batching, media validation, QA aggregation and publish-readiness decisions are delegated to common services.
+- The orchestrator normalizes programme aliases (Daily, Story, Coin Special and Tutorial), records shared stages and merges the programme manifests produced by the existing renderers. This is an incremental migration boundary; it does not replace a working renderer with a risky all-at-once rewrite.
+
+### Phase 4 — unified quality acceptance
+
+- `media.broll_policy.attach_output_validation()` still performs the authoritative ffprobe stream/duration validation and frame/scene diagnostics, then passes the result into `ProductionOrchestrator`.
+- `production_qa_report.json` merges main/Shorts output checks, visual-timeline and subtitle-timeline summaries, frame-motion/scene-relevance diagnostics, and the source/script completeness summary from `content_integrity_report.json`.
+- Publishing is fail-closed unless the current programme's main MP4 has `status=passed` in the shared QA report. Shorts remain optional; a Shorts failure does not invalidate a technically valid main video.
+- Visual motion, stock-scene relevance and subtitle/timeline findings remain explicit diagnostics. They are not silently treated as human visual approval; visual warnings do not override a successful main MP4 integrity check.
+- The production QA report is attached to the programme GitHub Release and the temporary Actions preview artifact so it can be reviewed alongside the MP4 and manifest.
 ## Non-goals
 
 - Do not force 16:9 and 9:16 to use identical layouts.
@@ -136,3 +163,117 @@ The rendered-frame sampler now also records the longest run of consecutive near-
 ## Shared production runtime policy
 
 `scripts/production.py` is the single source of truth for `TEST_MODE`, `ENABLE_YOUTUBE_UPLOAD`, and persistent production side-effect permission. Daily, Mini Story, Evergreen/Coin Special, AI model selection, and the YouTube client must use this policy rather than parsing environment variables independently. `TEST_MODE` always overrides upload permission, even if `ENABLE_YOUTUBE_UPLOAD=true`; callers may retain different safe defaults for upload (`true` in production entry points, `false` when constructing the YouTube client directly). Offline tests cover environment normalization and cross-entry-point adoption.
+
+
+## Publishing preflight and workflow concurrency
+
+- The YouTube preview publisher now calls `media.ffmpeg_utils.verify_media_output()` instead of maintaining a second, slightly different ffprobe implementation. Render-time and publish-time checks therefore share the same file, stream, duration, timeout, and finite-duration rules.
+- Shorts are validated only when `UPLOAD_SHORTS=true`. A missing or damaged optional Shorts file cannot block a main-video-only publish when the operator explicitly disabled Shorts.
+- Daily rendering, Mini Story, Evergreen/Special Topic, and YouTube publishing each have a non-cancelling GitHub Actions concurrency group. Duplicate runs for the same workflow/ref cannot concurrently overwrite the same Release bundle or compete for the channel's publish sequence.
+- Regression tests enforce the shared environment policy, the concurrency groups, and the optional-Shorts preflight behavior.
+
+## Narration-to-visual/subtitle alignment QA
+
+The renderers now publish a shared utterance-level alignment contract in each B-roll manifest. Every record is built from the actual synthesized TTS segment start/end times, not estimated character counts.
+
+- `media.broll_policy.build_narration_visual_alignment()` intersects each utterance with the active visual scene intervals and the exact subtitle event intervals. The mapping is many-to-many: one utterance may span several scenes, and one scene may support several utterances.
+- Daily Main, Daily Shorts, Mini Story Main, Coin Special, Tutorial Main and Tutorial Shorts provide their actual TTS intervals. Tutorial broadcast subtitle generation returns the exact timed caption events used to write ASS, rather than reconstructing them later.
+- Each utterance records speaker, text excerpt, start/end/duration, matched visual segment IDs, matched subtitle event IDs, and visual/subtitle time-coverage ratios.
+- Missing visual or subtitle coverage below 95% creates a diagnostic warning and is added to the shared `narration_visual_subtitle_alignment` lifecycle stage. These warnings remain advisory; only the verified main MP4 controls publishing.
+- The QA report retains per-manifest alignment details so a main video and its Shorts can be diagnosed separately. A code-level pass does not replace inspection of the rendered MP4 and representative timestamps.
+
+## Production self-learning and diagnostic feedback loop (Phase 7)
+
+Every completed render that produces the shared `production_qa_report.json` also generates `production_learning_report.json`. The learning report is embedded in the QA report as `learning_report`, so existing preview Release and Actions artifact uploads retain the evidence even if a standalone report is not separately downloaded.
+
+- `scripts/production_learning.py` normalizes findings from narration/visual/subtitle alignment, visual timeline checks, rendered-frame diagnostics, OpenCLIP scene-relevance rejection, output validation and script-to-slide coverage.
+- Findings retain source, issue code, message and available evidence such as utterance/scene identifiers, timestamps, similarity scores and coverage ratios. Missing evidence is left unknown rather than inferred.
+- `assets/production_learning_history.json` stores a bounded history of the last 100 runs. The Daily, Mini Story and Tutorial workflows restore/save it through GitHub Actions Cache; repeated ingestion of the same run replaces its history row instead of inflating recurrence counts.
+- The report analyzes the latest 30 runs and marks issue codes recurring when they appear in at least two runs. Three or more affected runs elevate the recommendation to a shared-core investigation.
+- Recommendations are deterministic and evidence-based. This is diagnostic learning, not autonomous source-code mutation: it does not edit scripts, renderer code, workflow settings, secrets, or publish policy. A proposed fix must be reviewed and pass regression tests before it becomes production behavior.
+- Learning failures are advisory and must never turn a technically valid MP4 into a failed render. The existing main-output validation remains the only technical publish gate.
+
+The report is designed to be handed back for the next optimization cycle. Attach `production_learning_report.json` or `production_qa_report.json` to a follow-up review; the latter includes the full embedded learning report.
+
+## Workflow failure diagnostics and learning (Phase 8)
+
+The three primary scheduled/manual video workflows (Daily, Mini Story and Evergreen Tutorial) now preserve a failure snapshot even when the renderer exits before producing a normal QA manifest.
+
+- Each renderer's stdout/stderr is captured to a temporary `production_render.log` while preserving the original non-zero exit status through `pipefail`.
+- The renderer log is captured with `tee` and `pipefail`. Final `if: always()` diagnostics run after the workflow's normal publish/progress steps, so failures in later Release, artifact, cache or repository-update steps are also visible. A second snapshot runs after the learning-cache save to detect cache-save failures.
+- The snapshot is written to `production_failure_report.json`. Error excerpts are redacted for common API keys, GitHub tokens, bearer credentials and secret-like assignments; the complete raw log is deliberately not uploaded.
+- Failures are classified conservatively (external API/rate limit, FFmpeg/media, timeout, missing file, runner resource exhaustion, renderer failure or other workflow-stage failure). Classification is a heuristic label, not a claim of proven root cause.
+- The failure finding is merged into `production_learning_history.json` using the same run/pipeline identity, so a failure after successful media QA does not erase the earlier QA findings or incorrectly change the MP4's technical status.
+- If no QA report exists, a failure-only QA report is created with `publish_ready=false`; a failed main render cannot be treated as publishable.
+- The failure snapshot and updated learning report are included in the existing preview paths where available and in a dedicated 14-day final Actions artifact. Diagnostic steps use `continue-on-error` and cannot mask the original renderer failure or independently fail a valid video run.
+- The raw render log is not included in uploaded artifacts because third-party error messages can accidentally contain credentials. Only redacted excerpts and matched error lines are retained.
+
+All three primary video workflows now share one GitHub Actions concurrency group. This both avoids competing CPU/FFmpeg/CLIP renders and serializes read-modify-write updates to the shared production-learning cache, preventing simultaneous Daily/Story/Tutorial runs from overwriting one another's newly learned history. The report captures named setup/build step outcomes and the renderer log; it does not yet download every earlier GitHub-hosted runner step log. A later extension can add narrowly scoped job-log API retrieval if the failure snapshots show that more setup-step detail is necessary.
+
+## Phase 9 — B-roll discovery budgets and runaway protection
+
+The 2026-12-01 Mini Story run `46559801959` was manually cancelled after approximately 2h18m. Its job log shows this was not an infinite loop: it planned 37 B-roll scenes and made 191 Pixabay video-search requests, considered 2,154 metadata candidates, ran 1,203 OpenCLIP video-screen checks and built 33 reels before cancellation. The work was finite but far too expensive per episode; repeated scene-level fallback searches multiplied the cost.
+
+The shared engine now applies hard per-process/per-episode limits through `media/broll_budget.py`:
+
+| Resource | Default episode limit |
+| --- | ---: |
+| Pixabay API requests (video + image, including retries) | 48 |
+| Pixabay image API requests (subset of the total) | 12 |
+| OpenCLIP video candidate checks | 180 |
+| OpenCLIP image checks | 36 |
+| Media downloads | 60 |
+| B-roll discovery elapsed time | 25 minutes |
+
+Additional controls:
+- Each video reel may search at most two query phrases, and its online candidate pool is capped at 10 instead of collecting 36–48 candidates.
+- API retries are reduced from two retries to one retry. Each actual attempt consumes the shared request budget.
+- Local-library checks, online candidate checks and image fallback checks consume the same relevant visual-score budgets; a cache hit is not allowed to bypass the compute limit.
+- Image fallback searches at most two queries and two image types, with bounded cached candidates. It is optional enrichment, not a second unbounded search path.
+- Budget reservations are thread-safe and shared by the video and image providers. The budget resets when a new episode's B-roll rotation is reset.
+- Once any relevant budget or the 25-minute B-roll clock is exhausted, the engine stops provider requests and returns to the existing native animated background. It does not fail the video just because stock footage is unavailable.
+- The Mini Story GitHub Actions job now has `timeout-minutes: 120` as a final outer safety net.
+- The per-episode budget snapshot is included in the B-roll audit summary so future QA/learning reports can show how much time, API, download and CLIP capacity was consumed.
+
+The limits can be tuned through `BROLL_MAX_API_REQUESTS`, `BROLL_MAX_IMAGE_API_REQUESTS`, `BROLL_MAX_VIDEO_SCORES`, `BROLL_MAX_IMAGE_SCORES`, `BROLL_MAX_DOWNLOADS` and `BROLL_MAX_SECONDS`. Values are non-negative integers; invalid values fall back to safe defaults. These are caps, not targets.
+
+## Phase 10 — mandatory post-render editorial quality verification
+
+A successful render and a valid MP4 are necessary, but they do not prove that the finished programme is editorially correct. Every output passed to `attach_output_validation()` now receives a separate `production_quality_audit` after FFprobe and rendered-frame checks.
+
+The report keeps technical integrity and editorial quality as separate dimensions:
+
+1. **Video / timeline bounds** — compare the normalized visual timeline with the actual FFprobe duration; flag negative starts or scenes extending beyond the finished video. Intentional intro/outro margins are recorded, not automatically treated as errors.
+2. **Narration / visual / subtitle timing** — use the actual TTS utterance start/end intervals and compute overlap against each slide/scene and subtitle event. Missing or partial coverage is reported by utterance and timestamp.
+3. **Narration / subtitle text** — compare the concatenated actual TTS text with the timed subtitle-event text after removing ASS/HTML markup and punctuation. The default similarity warning threshold is 0.80.
+4. **Narration / slide content** — preserve the actual slide/card text in each visual timeline record, map the TTS utterances overlapping that slide, and calculate CJK-bigram / Latin-token overlap. This is a conservative screen for wrong-page or unrelated-slide mistakes, not a semantic proof; the report explicitly labels it as a heuristic.
+5. **Rendered video / visual relevance** — carry forward the existing sampled-frame checks for black/stalled frames and OpenCLIP scene-to-query relevance. Skipped or unavailable checks are marked `not_checked`, never silently counted as a pass.
+
+Each output receives a `production_quality_audit` object with dimension-level status, counts, timestamps, evidence and findings. The unified `production_qa_report.json` adds a `post_render_editorial_quality` stage, per-output audits and warnings. `production_learning_report.json` ingests these findings so recurring subtitle, slide, timing and rendered-scene issues become actionable next-run recommendations.
+
+Quality findings are advisory and do not invalidate an otherwise technically valid MP4 or unexpectedly block the existing publish flow. Missing evidence is reported as `partial` / `not_checked`, not `passed`. The technical publish gate remains separate.
+
+### Mini Story output-specific correction
+- The post-Shorts asset-inventory refresh previously rebuilt `story_broll_manifest.json` without carrying forward the original `narration_segments`; this could erase the main video's utterance-level alignment evidence just before final validation.
+- The refresh now preserves the complete original `extra` object.
+- Mini Story Shorts now writes its own `story_short_broll_manifest.json`, with its own rebased narration intervals, subtitle events, visual intervals and slide text. Main and Shorts are independently audited against their own timelines and actual MP4 outputs.
+
+### Phase 10 validation
+- Added tests for clean cross-modal alignment, subtitle-text mismatch, visual timeline overflow, slide-text relevance and missing-evidence handling.
+- Added a learning-history test proving post-render findings are retained even when the MP4 itself passed.
+- The validation workflow compiles the new audit module and runs the complete test suite.
+- No live production render or YouTube upload is started by these code changes.
+
+## Phase 11 — episode-scoped candidate reuse and OpenCLIP cache
+
+To reduce repeated provider requests and repeated CPU-heavy visual screening across scenes, the shared B-Roll engine now maintains an episode-scoped discovery pool:
+
+- Successful Pixabay video query results are retained in memory for the current episode, keyed by normalized query and orientation. Repeating an identical query returns the cached hits without another HTTP request.
+- Candidates discovered for an earlier scene may be re-scored against a later scene's metadata query and reused as unspent candidates when their title/tags still pass the metadata relevance gate. The final selected media IDs remain unique within the episode and are still checked by OpenCLIP against the current scene query. This reuses discovery work, not an already-used final clip.
+- An exact query that returned no hits or exhausted its retry policy enters a per-episode cooldown. The same phrase is skipped for the rest of that episode rather than repeatedly contacting Pixabay from every slide.
+- Query cache hits, cooldown skips, cross-scene candidate-pool reuse and actual provider requests are counted separately in the B-Roll audit summary.
+- Add process-local LRU caches for OpenCLIP video and image checks, keyed by absolute file path, modification timestamp, file size and normalized query phrases. File changes or query changes naturally invalidate a cached result.
+- A cached OpenCLIP result is reusable even after the uncached visual-score budget is exhausted; cached checks do not consume another CLIP budget unit. New file/query combinations still consume the episode budget before model inference.
+- Cache size is bounded to 512 entries per media type. Caches reset with the Python process; the episode-scoped Pixabay query/candidate cache resets at the start of each new episode.
+
+The cache does not bypass the visual acceptance threshold, reuse a clip already assigned elsewhere in the episode, lower relevance requirements, or turn a failed visual model check into an acceptance. It only avoids repeating work whose exact inputs have already been checked.
