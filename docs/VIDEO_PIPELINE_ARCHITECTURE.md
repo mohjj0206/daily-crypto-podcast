@@ -171,3 +171,13 @@ The rendered-frame sampler now also records the longest run of consecutive near-
 - Shorts are validated only when `UPLOAD_SHORTS=true`. A missing or damaged optional Shorts file cannot block a main-video-only publish when the operator explicitly disabled Shorts.
 - Daily rendering, Mini Story, Evergreen/Special Topic, and YouTube publishing each have a non-cancelling GitHub Actions concurrency group. Duplicate runs for the same workflow/ref cannot concurrently overwrite the same Release bundle or compete for the channel's publish sequence.
 - Regression tests enforce the shared environment policy, the concurrency groups, and the optional-Shorts preflight behavior.
+
+## Narration-to-visual/subtitle alignment QA
+
+The renderers now publish a shared utterance-level alignment contract in each B-roll manifest. Every record is built from the actual synthesized TTS segment start/end times, not estimated character counts.
+
+- `media.broll_policy.build_narration_visual_alignment()` intersects each utterance with the active visual scene intervals and the exact subtitle event intervals. The mapping is many-to-many: one utterance may span several scenes, and one scene may support several utterances.
+- Daily Main, Daily Shorts, Mini Story Main, Coin Special, Tutorial Main and Tutorial Shorts provide their actual TTS intervals. Tutorial broadcast subtitle generation returns the exact timed caption events used to write ASS, rather than reconstructing them later.
+- Each utterance records speaker, text excerpt, start/end/duration, matched visual segment IDs, matched subtitle event IDs, and visual/subtitle time-coverage ratios.
+- Missing visual or subtitle coverage below 95% creates a diagnostic warning and is added to the shared `narration_visual_subtitle_alignment` lifecycle stage. These warnings remain advisory; only the verified main MP4 controls publishing.
+- The QA report retains per-manifest alignment details so a main video and its Shorts can be diagnosed separately. A code-level pass does not replace inspection of the rendered MP4 and representative timestamps.
