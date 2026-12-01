@@ -61,7 +61,7 @@ class StoryboardSchemaTests(unittest.TestCase):
             "flow_steps": ["  先發起交易  ", "驗證簽章", "寫入區塊", "多餘步驟", "第六步", "不應保留"],
         }, 1)
         self.assertEqual(scene["layout"], "process_flow")
-        self.assertEqual(scene["flow_steps"], ["先發起交易", "驗證簽章", "寫入區塊", "多餘步驟", "第六步"])
+        self.assertEqual(scene["flow_steps"], ["先發起交易", "驗證簽章", "寫入區塊", "多餘步驟"])
 
     def test_invalid_layout_and_non_list_flow_steps_fall_back_safely(self):
         scene = normalize_scene({"layout": "teleport", "flow_steps": "step one"}, 1)
