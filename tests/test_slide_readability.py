@@ -19,6 +19,7 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("shrinkByRatio", capture_source)
         self.assertIn("ratio * 0.97", capture_source)
         self.assertIn("originalSize * 0.70", capture_source)
+        self.assertIn("editorialBaseFontSize", capture_source)
         self.assertIn('const minSize = el => el.matches(".big") ? 20', capture_source)
         self.assertIn("geometryTolerance = 3", capture_source)
         self.assertIn("safeBottom() + geometryTolerance", capture_source)
@@ -72,7 +73,7 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn('"overlay_text": planned_item.get("overlay_text")', main_source)
         self.assertIn('"emphasis_words": planned_item.get("emphasis_words")', main_source)
 
-    def test_daily_renderer_places_illustrations_in_editorial_side_panels(self):
+    def test_daily_renderer_places_real_photo_video_in_editorial_side_panels(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
         self.assertIn("build_visual_panel_markup", source)
         self.assertIn("composition in {\"side_panel\", \"split_panel\"}", source)
@@ -101,6 +102,7 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("shrinkByRatio", source)
         self.assertIn("ratio * 0.97", source)
         self.assertIn("originalSize * 0.70", source)
+        self.assertIn("editorialBaseFontSize", source)
         self.assertIn("attempt < 16", source)
 
 
