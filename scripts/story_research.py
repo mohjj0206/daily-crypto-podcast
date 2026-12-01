@@ -122,6 +122,26 @@ def _section_covered_by_content(title, slides):
         sorted(relevant_matches),
     )
 
+def _section_covered_by_tagged_slides(title, slides, required_sections):
+    """只接受唯一歸屬本章的投影片作為覆蓋證據，避免跨章重複計數與全片撞詞誤判。"""
+    required = {str(section).strip() for section in (required_sections or [])}
+    dedicated = []
+    for slide in slides or []:
+        tags = {
+            str(section).strip()
+            for section in (slide.get("source_sections") or [])
+            if str(section).strip()
+        }
+        if title in tags:
+            # 多標籤頁不能證明每個章節都有獨立口播，必須交由章節補寫流程補齊。
+            if len(tags) != 1 or not tags.issubset(required):
+                return False, []
+            dedicated.append(slide)
+    if not dedicated:
+        return False, []
+    return _section_covered_by_content(title, dedicated)
+
+
 def _custom_target_range(material):
     """依原始研究稿篇幅調整深度主題口播長度，避免所有素材都被壓成 9～11 分鐘。"""
     source_chars = len(material or "")

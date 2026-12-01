@@ -9,6 +9,7 @@ from scripts.story_research import (
     _parse_story_json,
     _section_coverage_keywords,
     _section_covered_by_content,
+    _section_covered_by_tagged_slides,
 )
 
 
@@ -82,6 +83,41 @@ class StoryResearchTests(unittest.TestCase):
         ]
         covered, _ = _section_covered_by_content(title, slides)
         self.assertFalse(covered)
+
+    def test_tagged_coverage_rejects_a_slide_shared_by_many_chapters(self):
+        first = "第一篇｜長期持有者成本結構"
+        second = "第二篇｜交易所流入與市場供給"
+        shared_dialogue = "長期持有者成本結構與交易所流入都會影響市場供給。" * 80
+        slides = [{
+            "big": "市場供給",
+            "lines": [],
+            "source_sections": [first, second],
+            "dialogue": [{"text": shared_dialogue}],
+        }]
+        self.assertFalse(
+            _section_covered_by_tagged_slides(first, slides, [first, second])[0]
+        )
+        self.assertFalse(
+            _section_covered_by_tagged_slides(second, slides, [first, second])[0]
+        )
+
+    def test_tagged_coverage_requires_an_explicit_dedicated_chapter_slide(self):
+        title = "第一篇｜長期持有者成本結構"
+        passage = "長期持有者的成本結構會影響市場供給與賣壓判斷。" * 30
+        slides = [{
+            "big": "成本結構",
+            "lines": [],
+            "source_sections": [title],
+            "dialogue": [{"text": passage}],
+        }]
+        self.assertTrue(
+            _section_covered_by_tagged_slides(title, slides, [title])[0]
+        )
+        self.assertFalse(
+            _section_covered_by_tagged_slides(title, [
+                {"big": "成本結構", "lines": [], "dialogue": [{"text": passage}]}
+            ], [title])[0]
+        )
 
     def test_target_length_scales_with_source_size(self):
         self.assertEqual(_custom_target_range("x" * 7000), (7000, 9000))
