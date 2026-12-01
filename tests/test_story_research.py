@@ -127,7 +127,7 @@ class StoryResearchTests(unittest.TestCase):
         self.assertEqual(_custom_target_range("x" * 40000), (22000, 26000))
 
     def test_detects_real_spoken_act_chapters_but_not_outline(self):
-        material = "\\n".join([
+        material = "\n".join([
             "第一幕：大綱描述，不是逐字稿",
             "第二幕：另一段大綱",
             "第一幕：真正的第一幕",
@@ -145,7 +145,7 @@ class StoryResearchTests(unittest.TestCase):
     def test_builds_scene_data_from_authored_transcript_without_rewriting(self):
         first = "這是一段不能被摘要或刪除的原始主持人口播內容。" * 50
         second = "這是另一位主持人的完整原始口播內容，也必須逐字保留。" * 50
-        material = "\\n".join([
+        material = "\n".join([
             "主題：比特幣量子風險研究",
             "第一幕：量子風險的核心問題",
             "主持人 A：",
