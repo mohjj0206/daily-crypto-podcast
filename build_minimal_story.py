@@ -487,10 +487,14 @@ def build_custom_story(material, prices):
         # A verbatim transcript is segmented mechanically by act, not rewritten into
         # editorial summaries. Short but valid acts must not fail the generic 400-char
         # semantic-coverage threshold used for AI-authored slides.
+        # Coverage ownership must be checked against the raw transcript storyboard.
+        # _normalize_story sanitizes display text (e.g. AI -> 自動化 and brand/name
+        # substitutions), so comparing its rewritten source_sections with verbatim
+        # source headings creates false missing-section failures.
         missing = [
             section for section in required_sections
             if not _transcript_section_has_dedicated_narration(
-                section, story["slides"]
+                section, data["slides"]
             )
         ]
         print(
