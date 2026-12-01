@@ -19,7 +19,7 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("shrinkByRatio", capture_source)
         self.assertIn("ratio * 0.97", capture_source)
         self.assertIn("originalSize * 0.70", capture_source)
-        self.assertIn('const minSize = el => el.matches(".big") ? 28', capture_source)
+        self.assertIn('const minSize = el => el.matches(".big") ? 20', capture_source)
         self.assertIn("geometryTolerance = 3", capture_source)
         self.assertIn("safeBottom() + geometryTolerance", capture_source)
         self.assertIn("overflowDetails", capture_source)
@@ -96,7 +96,7 @@ class SlideReadabilityTests(unittest.TestCase):
 
     def test_overflow_fallback_shrinks_text_to_a_readable_floor(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
-        self.assertIn("const minTitleSize = 28", source)
+        self.assertIn("const minTitleSize = 20", source)
         self.assertIn("const minBodySize = 18", source)
         self.assertIn("shrinkByRatio", source)
         self.assertIn("ratio * 0.97", source)
