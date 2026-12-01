@@ -119,7 +119,7 @@ class StorySchemaTests(unittest.TestCase):
             "slides": [{
                 "big": "比特幣挖礦難度",
                 "lines": ["算力變化影響出塊競爭"],
-                "visual_type": "illustration",
+                "visual_type": "photo",
                 "composition": "side_panel",
                 "visual_query": "bitcoin mining difficulty adjustment editorial illustration",
                 "visual_prompt": "isometric mining rigs and difficulty curve",
@@ -130,7 +130,7 @@ class StorySchemaTests(unittest.TestCase):
             }],
         }
         slide = _normalize_story(json.dumps(raw, ensure_ascii=False), [], {})["slides"][0]
-        self.assertEqual(slide["visual_type"], "illustration")
+        self.assertEqual(slide["visual_type"], "photo")
         self.assertEqual(slide["composition"], "side_panel")
         self.assertEqual(slide["visual_query"], "bitcoin mining difficulty adjustment editorial illustration")
         self.assertEqual(slide["motion"], "pan_left")
