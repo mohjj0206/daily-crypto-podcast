@@ -66,7 +66,7 @@ class BrollQueryFallbackTests(unittest.TestCase):
             if query == "digital ledger":
                 return [{
                     "id": 987654,
-                    "tags": "bitcoin mining rig",
+                    "tags": "digital ledger blockchain",
                     "duration": 12,
                     "videos": {"large": {"url": "https://example.test/clip.mp4"}},
                     "pageURL": "https://pixabay.com/videos/example/",
@@ -556,7 +556,7 @@ class BrollEpisodeBudgetTests(unittest.TestCase):
         from pathlib import Path
 
         source = Path(".github/workflows/minimal_story.yml").read_text(encoding="utf-8")
-        self.assertIn("minimal-story:\\n    runs-on: ubuntu-24.04\\n    timeout-minutes: 120", source)
+        self.assertRegex(source, r"minimal-story:\n\\s+runs-on: ubuntu-24.04\n\\s+timeout-minutes: 120")
 
 
 if __name__ == "__main__":
