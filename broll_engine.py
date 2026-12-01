@@ -158,7 +158,7 @@ def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL,
         duration = max(1.0, min(float(duration_seconds), 180.0))
     except (TypeError, ValueError):
         return None
-    selected_types = tuple(image_types or ("photo", "illustration", "vector"))
+    selected_types = ("photo",)
     image_path = media_asset_library.fetch_pixabay_image(
         keywords, orientation=orientation, image_types=selected_types,
     )
