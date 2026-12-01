@@ -33,6 +33,7 @@ jobs:
         run: |
           mkdir -p assets
           touch assets/broll_history.json
+          touch assets/production_learning_history.json
 
       - name: Restore cross-run production learning history
         uses: actions/cache/restore@v4
