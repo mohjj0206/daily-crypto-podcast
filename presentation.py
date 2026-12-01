@@ -328,7 +328,8 @@ def assign_daily_layout(slide, index=0):
     if layout_hint in {"process", "process_flow", "timeline", "timeline_steps", "flow"}:
         return "timeline_steps"
     process_context = title + " " + body
-    if any(kw in process_context for kw in (
+    has_ordered_sequence = "先" in process_context and "再" in process_context
+    if has_ordered_sequence or any(kw in process_context for kw in (
         "三點", "一天", "條件", "驗證", "推演", "連鎖", "劇本", "步驟",
         "流程", "傳導", "資金流", "交易路徑", "如何運作", "生命週期",
         "先後順序", "從…到…", "第一步", "第二步",
