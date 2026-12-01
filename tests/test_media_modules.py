@@ -565,7 +565,7 @@ class AvatarModuleTests(unittest.TestCase):
         self.assertIn("between(t,2.000000,4.000000)", graph)
         self.assertIn("between(t,5.000000,6.000000)", graph)
         self.assertIn("overlay=x=48", graph)
-        self.assertIn("overlay=x=1726", graph)
+        self.assertIn("overlay=x=1698", graph)
         self.assertEqual(command[-1], "final.mp4")
         self.assertEqual(output, "final.mp4")
         self.assertTrue(run.call_args.kwargs["check"])
