@@ -124,6 +124,9 @@ class BrollImageOnlyFallbackTests(unittest.TestCase):
                 )
         image_fallback.assert_called_once()
         self.assertEqual(result, image_reel)
+        self.assertEqual(
+            broll_engine.get_episode_stats()[broll_engine.HORIZONTAL]["requested"], 3
+        )
         audit = broll_engine.get_episode_audit()
         self.assertTrue(any(item.get("event") == "image_only_fallback_selected" for item in audit))
 
