@@ -110,6 +110,12 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
         )
     reveal_json = json.dumps([round(x, 3) for x in reveal_seconds])
     visual_type = str(slide.get("visual_type") or "broll")
+    layout_variant = (
+        "data" if chart_markup else
+        "metrics" if len(metrics) >= 2 else
+        "evidence" if len(lines) >= 3 else
+        "quote"
+    )
     composition = str(slide.get("composition") or (
         "side_panel" if visual_type in {"photo", "infographic"}
         else "full_bleed"
@@ -399,9 +405,19 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
 .stage.fit-dense .content {{ gap:8px !important; }}
 .stage.fit-dense .big {{ margin-bottom:4px !important; }}
 .stage.fit-dense .metrics,.stage.fit-dense .lower,.stage.fit-dense .insights {{ gap:6px !important; }}
+/* Four editorial compositions prevent every Mini Story page from repeating one template. */
+.stage.layout-data .lower {{ grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) !important; }}
+.stage.layout-data .chart-visual {{ padding:18px 22px !important; border-radius:18px !important; background:rgba(11,28,51,.72) !important; }}
+.stage.layout-metrics .metrics {{ grid-template-columns:repeat(2,minmax(0,1fr)) !important; }}
+.stage.layout-metrics .metric-card {{ border-left:5px solid rgba(251,191,36,.9) !important; padding-left:18px !important; }}
+.stage.layout-evidence .lower {{ grid-template-columns:minmax(0,1fr) !important; }}
+.stage.layout-evidence .insights {{ display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; align-items:stretch !important; }}
+.stage.layout-evidence .insight {{ border-left:4px solid rgba(56,189,248,.9) !important; padding:12px 16px !important; background:rgba(14,35,61,.55) !important; }}
+.stage.layout-quote .big {{ max-width:86% !important; text-wrap:balance !important; }}
+.stage.layout-quote .insights {{ border-left:5px solid rgba(251,191,36,.9) !important; padding-left:22px !important; }}
 </style></head>
 <body>
-<div class="stage{' has-broll' if background_markup else ''}" style="--slide-duration:{max(0.1, float(slide_duration)):.3f}s;">
+<div class="stage layout-{layout_variant}{' has-broll' if background_markup else ''}" style="--slide-duration:{max(0.1, float(slide_duration)):.3f}s;">
   {background_markup}
   {coin_badges}
   {visual_overlay}
