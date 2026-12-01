@@ -6,6 +6,7 @@ import json
 import os
 
 from media.slide_capture import capture_slide_video
+from media.slide_motion import MOTION_CSS, build_motion_script
 from media.visual_composition import VISUAL_PANEL_CSS, build_visual_panel_markup
 
 
@@ -1130,6 +1131,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
   padding:0 0 12px !important; border:0 !important; border-radius:0 !important;
   background:transparent !important; box-shadow:none !important; backdrop-filter:none !important;
 }}
+{MOTION_CSS}
 </style>
 </head>
 <body>
@@ -1337,6 +1339,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
     requestAnimationFrame(tick);
   }})();
   </script>
+  <script>{build_motion_script(dur_sec, "daily", slide_data.get("motion") or "auto")}</script>
 </body>
 </html>"""
 
