@@ -2,20 +2,21 @@
 import inspect
 import unittest
 
-from media import broadcast_subtitles, main_renderer, short_renderer, slide_capture
+from media import broadcast_subtitles, main_renderer, short_renderer, slide_capture, slide_renderer
 from media.subtitles import highlight_ass_keywords
 
 
 class CaptionAndLayoutGuardTests(unittest.TestCase):
     def test_short_ass_highlighting_never_emits_literal_backslash_one(self):
         import re
-        rendered = highlight_ass_keywords("1", re.compile(r"\\b1\\b"))
+        rendered = highlight_ass_keywords("1", re.compile(r"\b1\b"))
         self.assertEqual(
             rendered,
             r"{\b1\c&H0024BFFF&}1{\b0\c&H0000D7FF&}",
         )
         source = inspect.getsource(short_renderer.render_short_video)
         self.assertIn("highlight_ass_keywords(chunk, keyword_pattern)", source)
+
     def test_daily_report_uses_pixel_width_wrapping_and_center_position(self):
         source = inspect.getsource(main_renderer.render_main_video)
         self.assertIn("split_caption_by_pixel_width", source)
@@ -66,6 +67,11 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
         self.assertIn("video.remove()", source)
         self.assertIn("stage.classList.remove('has-broll')", source)
 
+    def test_slide_fit_detects_clipping_inside_nested_content(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn("item.scrollHeight > item.clientHeight + 1", source)
+        self.assertIn("rect.bottom > frameBox.bottom - 12", source)
+        self.assertIn("title.scrollHeight > title.clientHeight + 1", source)
     def test_slide_capture_records_geometry_and_fails_on_overflow(self):
         source = inspect.getsource(slide_capture.capture_slide_video)
         self.assertIn("daily_slide_layout_audit.jsonl", source)
@@ -73,6 +79,7 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
         self.assertIn("frame.style.setProperty('left', '5%'", source)
         self.assertIn("frame.style.setProperty('top', '2%'", source)
         self.assertIn("frame.style.setProperty('height', '78%'", source)
+        self.assertIn("frame.style.setProperty('max-height', '78%'", source)
         # Split visual compositions intentionally align their text to a column,
         # not to the viewport center; only the overall frame is center-checked.
         self.assertIn('layout_audit["frame_center_offset_px"] <= 3', source)
