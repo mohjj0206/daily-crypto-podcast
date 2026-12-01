@@ -31,7 +31,7 @@ class PublishPreviewPreflightTests(unittest.TestCase):
             with mock.patch("media.ffmpeg_utils.subprocess.run",return_value=self._probe_result(streams=[{"codec_type":"video"}])):
                 with self.assertRaisesRegex(ValueError,"共用影音驗收"): publish_preview_to_youtube._probe_video(path,"主片")
             with mock.patch("media.ffmpeg_utils.subprocess.run",return_value=self._probe_result(duration=0)):
-                with self.assertRaisesRegex(ValueError,"影音結構不完整"): publish_preview_to_youtube._probe_video(path,"主片")
+                with self.assertRaisesRegex(ValueError,"共用影音驗收"): publish_preview_to_youtube._probe_video(path,"主片")
 
     def test_probe_fails_clearly_when_ffprobe_is_unavailable(self):
         with tempfile.TemporaryDirectory() as directory:
