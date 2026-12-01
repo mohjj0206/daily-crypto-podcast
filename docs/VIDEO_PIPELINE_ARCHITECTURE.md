@@ -263,3 +263,17 @@ Quality findings are advisory and do not invalidate an otherwise technically val
 - Added a learning-history test proving post-render findings are retained even when the MP4 itself passed.
 - The validation workflow compiles the new audit module and runs the complete test suite.
 - No live production render or YouTube upload is started by these code changes.
+
+## Phase 11 — episode-scoped candidate reuse and OpenCLIP cache
+
+To reduce repeated provider requests and repeated CPU-heavy visual screening across scenes, the shared B-Roll engine now maintains an episode-scoped discovery pool:
+
+- Successful Pixabay video query results are retained in memory for the current episode, keyed by normalized query and orientation. Repeating an identical query returns the cached hits without another HTTP request.
+- Candidates discovered for an earlier scene may be re-scored against a later scene's metadata query and reused as unspent candidates when their title/tags still pass the metadata relevance gate. The final selected media IDs remain unique within the episode and are still checked by OpenCLIP against the current scene query. This reuses discovery work, not an already-used final clip.
+- An exact query that returned no hits or exhausted its retry policy enters a per-episode cooldown. The same phrase is skipped for the rest of that episode rather than repeatedly contacting Pixabay from every slide.
+- Query cache hits, cooldown skips, cross-scene candidate-pool reuse and actual provider requests are counted separately in the B-Roll audit summary.
+- Add process-local LRU caches for OpenCLIP video and image checks, keyed by absolute file path, modification timestamp, file size and normalized query phrases. File changes or query changes naturally invalidate a cached result.
+- A cached OpenCLIP result is reusable even after the uncached visual-score budget is exhausted; cached checks do not consume another CLIP budget unit. New file/query combinations still consume the episode budget before model inference.
+- Cache size is bounded to 512 entries per media type. Caches reset with the Python process; the episode-scoped Pixabay query/candidate cache resets at the start of each new episode.
+
+The cache does not bypass the visual acceptance threshold, reuse a clip already assigned elsewhere in the episode, lower relevance requirements, or turn a failed visual model check into an acceptance. It only avoids repeating work whose exact inputs have already been checked.
