@@ -293,6 +293,7 @@ article {{ position:absolute; inset:0; display:grid; place-items:center; padding
             "source": "Pixabay" if short_broll_path else "native_fallback",
             "query": short_broll_query,
             "title": str(tutorial.get("title") or "教學 Shorts"),
+            "slide_text": " ".join(str(line.get("text") or "") for line in lines),
             "layout": "full_frame_broll",
             "visual_type": short_scene["visual_type"],
             "motion": short_scene["motion"],
