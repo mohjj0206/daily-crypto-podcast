@@ -114,8 +114,8 @@ class BrollImageOnlyFallbackTests(unittest.TestCase):
             with open(image_reel, "wb") as handle:
                 handle.write(b"image-video")
             broll_engine.reset_episode_rotation()
-            with patch.object(broll_engine, "_api_key", return_value=""), \\
-                 patch.object(broll_engine, "fetch_pixabay_image_reel", return_value=image_reel) as image_fallback, \\
+            with patch.object(broll_engine, "_api_key", return_value=""), \
+                 patch.object(broll_engine, "fetch_pixabay_image_reel", return_value=image_reel) as image_fallback, \
                  patch.object(broll_engine, "_probe_media_duration", return_value=12.0):
                 result = broll_engine.fetch_pixabay_broll_reel(
                     ["ethereum staking", "validator nodes"], 12,
