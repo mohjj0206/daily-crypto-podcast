@@ -28,6 +28,7 @@ from data.news import (
     enrich_top_news_with_full_text,
     prioritize_content_rich_news,
     fetch_rss_news,
+    cluster_news_events,
     filter_recent_entries,
     is_core_crypto_news,
     is_pure_ai_news,
@@ -111,6 +112,39 @@ class NewsModuleTests(unittest.TestCase):
         self.assertEqual(len(substantive), 4)
         self.assertEqual(prioritized[0][1]["title"], "Bitcoin news candidate 0")
 
+    def test_syndicated_headlines_are_clustered_and_sources_retained(self):
+        now = datetime.now(timezone.utc)
+        entries = [
+            (now - timedelta(minutes=5), {
+                "title": "SEC approves spot XRP ETF after review",
+                "summary": "Short first report.",
+                "source_name": "Publisher A",
+                "link": "https://a.example/xrp-etf",
+            }),
+            (now - timedelta(minutes=2), {
+                "title": "SEC approval clears path for XRP ETF",
+                "summary": "A much more detailed second report on the approval process and market structure. " * 4,
+                "source_name": "Publisher B",
+                "link": "https://b.example/xrp-fund",
+            }),
+            (now - timedelta(minutes=1), {
+                "title": "Bitcoin miners adjust treasury holdings",
+                "summary": "A separate Bitcoin mining story.",
+                "source_name": "Publisher C",
+                "link": "https://c.example/miners",
+            }),
+        ]
+
+        clustered = cluster_news_events(entries)
+
+        self.assertEqual(len(clustered), 2)
+        xrp_event = next(entry for _, entry in clustered if "XRP" in entry["title"])
+        self.assertEqual(xrp_event["event_source_count"], 2)
+        self.assertEqual(set(xrp_event["event_sources"]), {"Publisher A", "Publisher B"})
+        self.assertEqual(xrp_event["event_cluster_size"], 2)
+        self.assertEqual(len(xrp_event["event_links"]), 2)
+        self.assertIn("SEC approval", xrp_event["title"])
+
     def test_published_datetime_accepts_atom_updated_timestamp(self):
         now = datetime.now(timezone.utc)
         entry = {"updated_parsed": time.gmtime(now.timestamp())}
@@ -152,8 +186,15 @@ class NewsModuleTests(unittest.TestCase):
         for source_number in range(3):
             batches.append([
                 {
-                    "title": f"Bitcoin ETF institutional inflows update {source_number}-{item_number}",
-                    "summary": "Bitcoin market demand and institutional flows show a measurable change.",
+                    "title": [
+                        "Bitcoin ETF institutional inflows report",
+                        "Ethereum staking withdrawal queue grows",
+                        "Solana validator network outage update",
+                        "XRP payment corridor volume expands",
+                        "Cardano governance proposal vote opens",
+                        "Dogecoin exchange reserve shift reported",
+                    ][source_number * 2 + item_number],
+                    "summary": "Crypto protocol activity and institutional market details show a measurable change.",
                     "link": f"https://{source_number}.example/story-{item_number}",
                     "published_parsed": published,
                 }
