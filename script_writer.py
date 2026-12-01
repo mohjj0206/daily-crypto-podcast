@@ -651,6 +651,21 @@ def generate_script(mdata, dca_data, config):
             "prompt_chars": len(body_text or summary_text[:300]),
             "has_full_text": bool(body_text),
         })
+    anchor_matches = list(re.finditer(r"\\[SLIDE_(\\d+)\\]", full_script))
+    slide_report_rows = []
+    for anchor_index, match in enumerate(anchor_matches):
+        slide_number = int(match.group(1))
+        segment_end = (
+            anchor_matches[anchor_index + 1].start()
+            if anchor_index + 1 < len(anchor_matches) else len(full_script)
+        )
+        segment = full_script[match.end():segment_end].strip()
+        if 1 <= slide_number <= len(visual_plan):
+            slide_report_rows.append({
+                "big": visual_plan[slide_number - 1].get("title") or "",
+                "dialogue": [{"text": segment}],
+                "source_sections": [],
+            })
     integrity_report = build_integrity_report(
         "daily_main",
         {"news_count": len(source_news_rows), "news": source_news_rows,
@@ -659,8 +674,9 @@ def generate_script(mdata, dca_data, config):
          "selected_slide_count": len(visual_plan),
          "selected_candidate_ratio": round(len(visual_plan) / max(1, candidate_count), 4),
          "spoken_chars": spoken_char_count(full_script), "target_chars": target_length,
+         "slide_anchor_count": len(anchor_matches),
          "tts_chars_pending": True, "tts_duration_pending": True},
-        slides=visual_plan,
+        slides=slide_report_rows,
         metadata={"format_id": show_format.get("id") or "",
                   "source_candidate_titles": [slide.get("title", "") for slide in visual_candidates],
                   "selected_titles": slide_titles},
