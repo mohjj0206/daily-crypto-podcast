@@ -195,6 +195,7 @@ jobs:
             daily_broll_manifest.json
             daily_broll_audit.json
             daily_slide_layout_audit.jsonl
+            content_integrity_report.json
             !avatar.png
             !info.mp4
             !cat_vtober.mp4

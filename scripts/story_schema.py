@@ -115,23 +115,32 @@ def _normalize_story(raw, news_items, prices, require_source=False):
 
     slides = []
     for slide in slides_in:
-        lines = _len_lines(slide)
-        # Preserve the complete editorial phrase. Rendering is responsible for wrapping.
-        if not lines:
-            continue
+        # Dialogue is the editorial source of truth. Visual copy is optional and
+        # must never decide whether narration survives normalization.
         dialogue = []
         for line in slide.get("dialogue") or []:
+            if not isinstance(line, dict):
+                continue
             role = "男" if str(line.get("role")) == "男" else "女"
             text = _clean_dialogue_text(line.get("text"))
             if text:
                 dialogue.append((role, text))
         if not dialogue:
             continue
-        normalized_chart = _normalize_chart(slide.get("chart"), require_source)
+
         big = _clean_text(slide.get("big"))
+        lines = _len_lines(slide)
+        if not lines:
+            # Keep a usable visual anchor without copying or truncating the
+            # narration itself. The full dialogue remains intact for TTS.
+            visual_anchor = big or _clean_text(dialogue[0][1])[:MAX_LINE_CHARS]
+            lines = [visual_anchor[:MAX_LINE_CHARS]] if visual_anchor else ["本頁重點"]
+        # Preserve complete editorial phrases. Rendering is responsible for wrapping.
+        normalized_chart = _normalize_chart(slide.get("chart"), require_source)
+        visual_body = " ".join(lines) or " ".join(text for _, text in dialogue)
         visual_query_fallback = presentation.assign_broll_query({
             "title": big,
-            "body": " ".join(lines),
+            "body": visual_body,
             "layout": "minimal_story",
         })
         scene = normalize_scene(

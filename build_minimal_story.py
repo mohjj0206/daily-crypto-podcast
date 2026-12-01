@@ -41,6 +41,8 @@ from media.crypto_visuals import build_coin_badges_html, coin_icon_credit
 from media.story_capture import render_slide_video
 from media.avatar_compositor import (mux_speaker_avatars as _mux_speaker_avatars, mux_vertical_speaker_avatars as _mux_vertical_speaker_avatars)
 
+from scripts.content_integrity import build_integrity_report, write_integrity_report, update_integrity_report
+
 from scripts.story_research import (
     _custom_target_range,
     _extract_source_section_blocks,
@@ -309,6 +311,45 @@ def build_story(news_items, prices):
         total += sum(len(d[1]) for d in slide["dialogue"])
     total += sum(len(d[1]) for d in story.get("closing") or [])
     print(f"[Minimal] 主題：{story['topic_title']}｜頁數 {len(story['slides'])}｜口播約 {total} 字")
+    section_rows = []
+    for section in required_sections:
+        matching = [slide for slide in story.get("slides", [])
+                    if section in (slide.get("source_sections") or [])]
+        covered, matched_terms = _section_covered_by_content(section, story.get("slides") or [])
+        section_rows.append({
+            "title": section,
+            "tagged_slide_count": len(matching),
+            "spoken_chars": (
+                sum(len(text) for slide in matching
+                    for _, text in (slide.get("dialogue") or []))
+                if matching else None
+            ),
+            "coverage_method": "source_sections" if matching else "content_match",
+            "matched_terms": matched_terms,
+            "covered": bool(covered),
+        })
+    source_chars = len(material or "")
+    spoken_chars = (sum(len(text) for _, text in (story.get("opening") or []))
+                    + sum(len(text) for slide in (story.get("slides") or [])
+                          for _, text in (slide.get("dialogue") or []))
+                    + sum(len(text) for _, text in (story.get("closing") or [])))
+    report = build_integrity_report(
+        "mini_story",
+        {"source_chars": source_chars, "source_sections": len(required_sections),
+         "section_titles": required_sections},
+        {"prompt_input_chars": len(prompt),
+         "normalized_spoken_chars": spoken_chars,
+         "source_to_spoken_ratio": round(spoken_chars / max(1, source_chars), 4),
+         "target_min_chars": target_min_chars, "target_max_chars": target_max_chars,
+         "section_coverage_count": sum(1 for item in section_rows if item["covered"]),
+         "section_coverage_ratio": round(sum(1 for item in section_rows if item["covered"])
+                                         / max(1, len(section_rows)), 4),
+         "tts_chars_pending": True, "tts_duration_pending": True},
+        slides=story.get("slides") or [],
+        metadata={"sections": section_rows, "topic_title": story.get("topic_title", "")},
+    )
+    story["content_integrity"] = report
+    write_integrity_report(report)
     return story
 
 
@@ -1053,6 +1094,21 @@ def render_main_story(story):
         reaction_intervals=story_reactions,
     )
     print(f"[Minimal] 主片完成：story_main.mp4（口播 {dialogue_end:.1f}s + 片尾）")
+    final_duration = verify_media_output("story_main.mp4", require_audio=True)
+    update_integrity_report(
+        {
+            "tts_duration_seconds": round(dialogue_end, 3),
+            "expected_video_duration_seconds": round(dialogue_end + OUTRO_PAUSE + OUTRO_DURATION, 3),
+            "final_video_duration_seconds": round(final_duration, 3),
+            "video_duration_delta_seconds": round(
+                final_duration - (dialogue_end + OUTRO_PAUSE + OUTRO_DURATION), 3
+            ),
+            "tts_timeline_verified": True,
+            "final_video_verified": True,
+        },
+        {"render_output": "story_main.mp4"},
+    )
+    print(f"[Minimal] 成片時長驗證：{final_duration:.2f}s")
     return {
         "dialogue_end": dialogue_end,
         "pages": page_data,

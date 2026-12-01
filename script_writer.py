@@ -5,6 +5,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from media.storyboard import apply_storyboard
+from scripts.content_integrity import build_integrity_report, write_integrity_report, spoken_char_count
 
 from presentation import (
     EXCLUDED_PLATFORMS,
@@ -136,6 +137,39 @@ def generate_script(mdata, dca_data, config):
         if not config["is_test"]:
             import daily_learner
             daily_learner.remember_catchphrases(cached.get("catchphrases"), is_test=False)
+        cached_script = cached.get("full_script") or ""
+        cached_slides = cached.get("visual_slides") or []
+        cached_entries = mdata.get("entries") or []
+        news_rows = []
+        for index, item in enumerate(cached_entries, 1):
+            entry = item[1] if isinstance(item, tuple) and len(item) == 2 else item
+            if isinstance(entry, dict):
+                summary = clean_txt(entry.get("summary") or "")
+                body = clean_txt(entry.get("full_text") or "")
+                news_rows.append({"index": index, "title": clean_txt(entry.get("title") or ""),
+                                  "summary_chars": len(summary), "full_text_chars": len(body),
+                                  "prompt_chars": len(body or summary[:300]), "has_full_text": bool(body)})
+        cached_matches = list(re.finditer(r"\\[SLIDE_(\\d+)\\]", cached_script))
+        cached_slide_rows = []
+        for anchor_index, match in enumerate(cached_matches):
+            slide_number = int(match.group(1))
+            end = cached_matches[anchor_index + 1].start() if anchor_index + 1 < len(cached_matches) else len(cached_script)
+            if 1 <= slide_number <= len(cached_slides):
+                cached_slide_rows.append({
+                    "big": cached_slides[slide_number - 1].get("title") or "",
+                    "dialogue": [{"text": cached_script[match.end():end].strip()}],
+                })
+        cached_report = build_integrity_report(
+            "daily_main",
+            {"news_count": len(news_rows), "news": news_rows},
+            {"cache_hit": True, "spoken_chars": spoken_char_count(cached_script),
+             "selected_slide_count": len(cached_slides), "slide_anchor_count": len(cached_matches),
+             "tts_chars_pending": True, "tts_duration_pending": True},
+            slides=cached_slide_rows,
+            metadata={"cache_hit": True, "video_title": cached.get("video_title", "")},
+        )
+        cached["content_integrity"] = cached_report
+        write_integrity_report(cached_report)
         return cached
 
     is_test = config["is_test"]
@@ -369,6 +403,24 @@ def generate_script(mdata, dca_data, config):
         selected_plan.append(dict(visual_candidates[dca_candidate_slot - 1]))
         print("已將本集必要的 DCA 模擬帳本圖卡加入動態簡報。")
 
+    # A daily main episode must not collapse to one or two slides merely
+    # because the editorial model returned an over-aggressive shortlist.
+    # Restore omitted source candidates in their original ranking until a
+    # minimum narrative breadth is reached; never fabricate new subjects.
+    minimum_daily_slides = min(candidate_count, 4)
+    if len(selected_plan) < minimum_daily_slides:
+        for source_slot, candidate in enumerate(visual_candidates, 1):
+            if source_slot in used_slots:
+                continue
+            selected_plan.append(dict(candidate))
+            used_slots.add(source_slot)
+            if len(selected_plan) >= minimum_daily_slides:
+                break
+        print(
+            f"[Content Integrity] 編輯選題過度縮減：補回原始候選素材，"
+            f"{len(selected_plan)}/{candidate_count} 張；最低保留 {minimum_daily_slides} 張。"
+        )
+
     visual_plan = selected_plan
     slide_count = len(visual_plan)
     for index, slide in enumerate(visual_plan):
@@ -504,8 +556,11 @@ def generate_script(mdata, dca_data, config):
                 )
         except Exception as error:
             print(f"逐字稿擴寫服務失敗，保留原本已通過同步驗證的版本：{error}")
-        if total_chars < 3200:
-            print(f"警告：完整逐字稿只有 {total_chars} 字，低於建議下限；保留已通過錨點驗證的內容繼續製作。")
+        if total_chars < 4800:
+            raise RuntimeError(
+                f"每日主片口播完整性驗收失敗：擴寫後仍只有 {total_chars} 字，"
+                "低於 4,800 字最低門檻；停止製片，避免短稿被當成完整節目。"
+            )
 
     full_script = silence_gap_leaks(normalize_long_term_terms(full_script))
     _ensure_slide_anchors(full_script, slide_count)
@@ -591,6 +646,54 @@ def generate_script(mdata, dca_data, config):
         "catchphrases": catchphrases,
     }
 
+    source_news_rows = []
+    for index, item in enumerate(entries, 1):
+        entry = item[1] if isinstance(item, tuple) and len(item) == 2 else item
+        if not isinstance(entry, dict):
+            continue
+        summary_text = clean_txt(entry.get("summary") or "")
+        body_text = clean_txt(entry.get("full_text") or "")
+        source_news_rows.append({
+            "index": index,
+            "title": clean_slide_title(clean_txt(entry.get("title") or "")),
+            "summary_chars": len(summary_text),
+            "full_text_chars": len(body_text),
+            "prompt_chars": len(body_text or summary_text[:300]),
+            "has_full_text": bool(body_text),
+        })
+    anchor_matches = list(re.finditer(r"\\[SLIDE_(\\d+)\\]", full_script))
+    slide_report_rows = []
+    for anchor_index, match in enumerate(anchor_matches):
+        slide_number = int(match.group(1))
+        segment_end = (
+            anchor_matches[anchor_index + 1].start()
+            if anchor_index + 1 < len(anchor_matches) else len(full_script)
+        )
+        segment = full_script[match.end():segment_end].strip()
+        if 1 <= slide_number <= len(visual_plan):
+            slide_report_rows.append({
+                "big": visual_plan[slide_number - 1].get("title") or "",
+                "dialogue": [{"text": segment}],
+                "source_sections": [],
+            })
+    integrity_report = build_integrity_report(
+        "daily_main",
+        {"news_count": len(source_news_rows), "news": source_news_rows,
+         "research_prompt_chars": len(full_report)},
+        {"prompt_input_chars": len(full_report), "candidate_slide_count": candidate_count,
+         "selected_slide_count": len(visual_plan),
+         "selected_candidate_ratio": round(len(visual_plan) / max(1, candidate_count), 4),
+         "spoken_chars": spoken_char_count(full_script), "target_chars": target_length,
+         "slide_anchor_count": len(anchor_matches),
+         "tts_chars_pending": True, "tts_duration_pending": True},
+        slides=slide_report_rows,
+        metadata={"format_id": show_format.get("id") or "",
+                  "source_candidate_titles": [slide.get("title", "") for slide in visual_candidates],
+                  "selected_titles": slide_titles},
+    )
+    result["content_integrity"] = integrity_report
+    write_integrity_report(integrity_report)
+
     # 輸出完整逐字稿到 transcript.txt 供 Releases 與預覽
     try:
         with open("transcript.txt", "w", encoding="utf-8") as f:
@@ -618,6 +721,21 @@ def generate_tutorial_script(lesson, reference_note, config):
         if not bool(config.get("is_test")):
             import daily_learner
             daily_learner.remember_catchphrases(cached.get("catchphrases"), is_test=False)
+        cached_cards = cached.get("cards") or []
+        cached_report = build_integrity_report(
+            "tutorial",
+            {"lesson_title": lesson.get("title") or "",
+             "core_concept_count": len(lesson.get("core_concepts") or []),
+             "reference_note_chars": len(reference_note or "")},
+            {"cache_hit": True, "normalized_spoken_chars": int(cached.get("char_count") or 0),
+             "section_count": len(cached.get("sections") or []), "card_count": len(cached_cards),
+             "tts_chars_pending": True, "tts_duration_pending": True},
+            slides=[{"big": card.get("card_title") or "", "dialogue": card.get("lines") or []}
+                    for card in cached_cards if isinstance(card, dict)],
+            metadata={"cache_hit": True, "title": cached.get("title", "")},
+        )
+        cached["content_integrity"] = cached_report
+        write_integrity_report(cached_report)
         return cached
     is_test = bool(config.get("is_test"))
     concepts = "；".join(lesson.get("core_concepts") or [])
@@ -689,6 +807,28 @@ sections 必須 1 到 8 段，cards 依知識點數量決定，至少 8 張、�
     if not is_test:
         _log_length_gate(tutorial["char_count"], "教學逐字稿")
     tutorial["catchphrases"] = catchphrases
+    tutorial_cards = tutorial.get("cards") or []
+    tutorial_sections = tutorial.get("sections") or []
+    tutorial_dialogue = [
+        {"big": card.get("card_title") or "", "dialogue": card.get("lines") or []}
+        for card in tutorial_cards if isinstance(card, dict)
+    ]
+    tutorial_report = build_integrity_report(
+        "tutorial",
+        {"lesson_title": lesson.get("title") or "",
+         "core_concept_count": len(lesson.get("core_concepts") or []),
+         "reference_note_chars": len(reference_note or "")},
+        {"prompt_input_chars": len(prompt),
+         "normalized_spoken_chars": int(tutorial.get("char_count") or 0),
+         "section_count": len(tutorial_sections),
+         "card_count": len(tutorial_cards),
+         "short_script_chars": spoken_char_count(tutorial.get("short_script") or ""),
+         "tts_chars_pending": True, "tts_duration_pending": True},
+        slides=tutorial_dialogue,
+        metadata={"section_titles": [item.get("title", "") for item in tutorial_sections if isinstance(item, dict)]},
+    )
+    tutorial["content_integrity"] = tutorial_report
+    write_integrity_report(tutorial_report)
     if not is_test:
         import daily_learner
         daily_learner.remember_catchphrases(catchphrases, is_test=False)

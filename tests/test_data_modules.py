@@ -77,7 +77,7 @@ class NewsModuleTests(unittest.TestCase):
         self.assertGreaterEqual(len(_extract_meta_descriptions(page)), 120)
 
     @patch("data.news._fetch_news_full_text")
-    def test_enrichment_skips_sufficient_rss_text_and_prioritizes_later_candidates(self, fetch_text):
+    def test_enrichment_fetches_full_text_even_when_rss_summary_is_long(self, fetch_text):
         fresh = datetime.now(timezone.utc)
         published = time.gmtime((fresh - timedelta(hours=1)).timestamp())
         entries = [
@@ -94,6 +94,7 @@ class NewsModuleTests(unittest.TestCase):
             "Substantive Bitcoin market analysis and on-chain details " * 5,
             "Substantive Bitcoin ETF and exchange flow report " * 5,
             "Substantive Bitcoin network activity and liquidity report " * 5,
+            "Substantive Bitcoin derivatives and market structure report " * 5,
             "",
         ]
 
@@ -103,7 +104,7 @@ class NewsModuleTests(unittest.TestCase):
             item for item in prioritized
             if rss_content_length(item[1]) >= 120
         ]
-        self.assertEqual(fetch_text.call_count, 4)
+        self.assertEqual(fetch_text.call_count, 5)
         self.assertGreaterEqual(sum(
             1 for item in prioritized[:4] if rss_content_length(item[1]) >= 120
         ), 3)
