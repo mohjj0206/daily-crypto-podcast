@@ -49,6 +49,7 @@ from scripts.story_research import (
     _custom_target_range,
     _extract_source_section_blocks,
     _extract_source_sections,
+    _extract_transcript_act_sections,
     _parse_story_json,
     _section_coverage_keywords,
     _section_covered_by_content,
