@@ -275,13 +275,13 @@ def prune_library(max_bytes=MAX_LIBRARY_BYTES):
 
 
 def fetch_pixabay_image(
-    keywords, *, orientation="", image_types=("photo", "illustration", "vector"),
+    keywords, *, orientation="", image_types=("photo",),
     cache_dir="assets/image_cache",
 ):
-    """搜尋 Pixabay 照片、插畫與向量圖；候選必須通過 OpenCLIP 語意檢查。"""
+    """只搜尋 Pixabay 真實照片；候選必須通過 OpenCLIP 語意檢查。"""
     queries = [str(keywords)] if isinstance(keywords, str) else list(keywords or [])
     queries = [str(value).strip() for value in queries if str(value).strip()]
-    valid_types = tuple(item for item in image_types if item in ("photo", "illustration", "vector"))
+    valid_types = ("photo",)
     if not queries or not valid_types:
         return None
     from media.broll_visual_relevance import score_image_relevance, is_image_score_cached
