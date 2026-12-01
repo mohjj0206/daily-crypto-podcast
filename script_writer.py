@@ -146,9 +146,14 @@ def generate_script(mdata, dca_data, config):
             if isinstance(entry, dict):
                 summary = clean_txt(entry.get("summary") or "")
                 body = clean_txt(entry.get("full_text") or "")
-                news_rows.append({"index": index, "title": clean_txt(entry.get("title") or ""),
-                                  "summary_chars": len(summary), "full_text_chars": len(body),
-                                  "prompt_chars": len(body or summary[:300]), "has_full_text": bool(body)})
+                news_rows.append({
+                    "index": index, "title": clean_txt(entry.get("title") or ""),
+                    "summary_chars": len(summary), "full_text_chars": len(body),
+                    "prompt_chars": len(body or summary[:300]), "has_full_text": bool(body),
+                    "event_source_count": int(entry.get("event_source_count") or 1),
+                    "event_cluster_size": int(entry.get("event_cluster_size") or 1),
+                    "event_sources": list(entry.get("event_sources") or [entry.get("source_name") or ""]),
+                })
         cached_matches = list(re.finditer(r"\\[SLIDE_(\\d+)\\]", cached_script))
         cached_slide_rows = []
         for anchor_index, match in enumerate(cached_matches):
@@ -161,7 +166,10 @@ def generate_script(mdata, dca_data, config):
                 })
         cached_report = build_integrity_report(
             "daily_main",
-            {"news_count": len(news_rows), "news": news_rows},
+            {"news_count": len(news_rows), "news": news_rows,
+             "distinct_event_count": len(news_rows),
+             "corroborated_event_count": sum(1 for row in news_rows if row["event_source_count"] > 1),
+             "syndicated_articles_merged": sum(max(0, row["event_cluster_size"] - 1) for row in news_rows)},
             {"cache_hit": True, "spoken_chars": spoken_char_count(cached_script),
              "selected_slide_count": len(cached_slides), "slide_anchor_count": len(cached_matches),
              "tts_chars_pending": True, "tts_duration_pending": True},
@@ -669,6 +677,9 @@ def generate_script(mdata, dca_data, config):
             "full_text_chars": len(body_text),
             "prompt_chars": len(body_text or summary_text[:300]),
             "has_full_text": bool(body_text),
+            "event_source_count": int(entry.get("event_source_count") or 1),
+            "event_cluster_size": int(entry.get("event_cluster_size") or 1),
+            "event_sources": list(entry.get("event_sources") or [entry.get("source_name") or ""]),
         })
     anchor_matches = list(re.finditer(r"\\[SLIDE_(\\d+)\\]", full_script))
     slide_report_rows = []
