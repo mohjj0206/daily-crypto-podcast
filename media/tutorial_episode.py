@@ -7,6 +7,7 @@ from media.storyboard import normalize_scene
 from media.broll_policy import attach_output_validation, fetch_broll_reel, write_broll_report
 from media.ffmpeg_utils import verify_media_output
 from media.tts import synthesize_segments
+from scripts.orchestrator import require_publish_ready
 
 
 def render_tutorial_episode(
@@ -226,6 +227,7 @@ def render_tutorial_episode(
         short_path = None
         short_duration = 0.0
         print(f"::warning::教學 Shorts 製作或驗收失敗，略過短片：{type(short_error).__name__}: {short_error}")
+    require_publish_ready("production_qa_report.json", pipeline="tutorial")
     thumb_path = write_tutorial_thumb(tutorial)
     chapters = [f"00:00 片頭"] if has_intro else []
     for start, card in zip(card_starts, cards):
