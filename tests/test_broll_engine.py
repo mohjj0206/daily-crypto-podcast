@@ -105,6 +105,28 @@ class BrollQueryFallbackTests(unittest.TestCase):
             self.assertEqual(calls, ["bitcoin blockchain", "digital ledger", "bitcoin mining", "global finance"])
 
 
+class BrollImageOnlyFallbackTests(unittest.TestCase):
+    def test_image_fallback_is_tried_when_no_video_candidate_exists(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as directory:
+            image_reel = os.path.join(directory, "image-motion.mp4")
+            with open(image_reel, "wb") as handle:
+                handle.write(b"image-video")
+            broll_engine.reset_episode_rotation()
+            with patch.object(broll_engine, "_api_key", return_value=""), \\
+                 patch.object(broll_engine, "fetch_pixabay_image_reel", return_value=image_reel) as image_fallback, \\
+                 patch.object(broll_engine, "_probe_media_duration", return_value=12.0):
+                result = broll_engine.fetch_pixabay_broll_reel(
+                    ["ethereum staking", "validator nodes"], 12,
+                    cache_dir=directory, max_clips=3,
+                )
+        image_fallback.assert_called_once()
+        self.assertEqual(result, image_reel)
+        audit = broll_engine.get_episode_audit()
+        self.assertTrue(any(item.get("event") == "image_only_fallback_selected" for item in audit))
+
+
 class BrollDurationProbeTests(unittest.TestCase):
     def setUp(self):
         from unittest.mock import patch
