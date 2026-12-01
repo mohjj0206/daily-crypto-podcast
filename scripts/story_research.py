@@ -86,14 +86,14 @@ def _extract_transcript_act_sections(material):
     for line in lines:
         stripped = line.strip()
         heading = re.match(
-            r"^(第[一二三四五六七八九十百零〇\\d]+幕[：:].+)$", stripped
+            r"^(第[一二三四五六七八九十百零〇\d]+幕[：:].+)$", stripped
         )
         if heading:
             flush()
             current_title = stripped
             has_dialogue = False
             continue
-        if current_title and re.match(r"^主持人\\s*[AB]\\s*[：:]", stripped):
+        if current_title and re.match(r"^主持人\s*[AB]\s*[：:]", stripped):
             has_dialogue = True
     flush()
     return sections
@@ -136,7 +136,7 @@ def build_transcript_story_data(material):
 
     def flush_paragraph():
         nonlocal paragraph
-        text = "\\n".join(paragraph).strip()
+        text = "\n".join(paragraph).strip()
         if current is not None and role and text:
             current["dialogue"].append({"role": role, "text": text})
         paragraph = []
@@ -151,7 +151,7 @@ def build_transcript_story_data(material):
     for line in lines:
         stripped = line.strip()
         heading = re.match(
-            r"^(第[一二三四五六七八九十百零〇\\d]+幕[：:].+)$", stripped
+            r"^(第[一二三四五六七八九十百零〇\d]+幕[：:].+)$", stripped
         )
         if heading:
             flush_act()
@@ -159,7 +159,7 @@ def build_transcript_story_data(material):
             role = None
             continue
 
-        speaker = re.match(r"^主持人\\s*([AB])\\s*[：:]\\s*(.*)$", stripped)
+        speaker = re.match(r"^主持人\s*([AB])\s*[：:]\s*(.*)$", stripped)
         if speaker:
             flush_paragraph()
             role = "男" if speaker.group(1) == "A" else "女"
@@ -234,7 +234,7 @@ def build_transcript_story_data(material):
             f"CHATGPT.TXT 逐字稿解析不完整：{total_spoken:,} 字，拒絕以摘要稿代替"
         )
 
-    topic_match = re.search(r"^主題[：:]\\s*(.+)$", material or "", re.MULTILINE)
+    topic_match = re.search(r"^主題[：:]\s*(.+)$", material or "", re.MULTILINE)
     topic_title = topic_match.group(1).strip() if topic_match else "深度專題"
     first_spoken = next(
         (item["text"] for slide in slides for item in slide["dialogue"]), ""
