@@ -83,11 +83,15 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                   });
               };
               const minSize = el => el.matches(".big") ? 28 : el.matches(".metric-value") ? 26 : 18;
+              const baseFontSizes = new Map(
+                visibleTargets().map(el => [el, parseFloat(getComputedStyle(el).fontSize)])
+              );
               const shrinkByRatio = (el, ratio) => {
                 const size = parseFloat(getComputedStyle(el).fontSize);
-                const floor = minSize(el);
+                const originalSize = baseFontSizes.get(el) || size;
+                const floor = Math.max(minSize(el), originalSize * 0.70);
                 if (!Number.isFinite(size) || size <= floor + 0.1) return false;
-                // Scale proportionally to measured overflow, with a small safety margin.
+                // Fit proportionally, but never shrink any text by more than 30% overall.
                 const factor = Math.max(0.70, Math.min(0.98, ratio * 0.97));
                 const nextSize = Math.max(floor, size * factor);
                 if (nextSize >= size - 0.1) return false;
