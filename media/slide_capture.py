@@ -86,8 +86,8 @@ def capture_slide_video(
                 frame.style.setProperty('right', '5%', 'important');
                 frame.style.setProperty('width', '90%', 'important');
                 frame.style.setProperty('top', '2%', 'important');
-                frame.style.setProperty('height', '78%', 'important');
-                frame.style.setProperty('max-height', '78%', 'important');
+                frame.style.setProperty('height', '80%', 'important');
+                frame.style.setProperty('max-height', '80%', 'important');
                 frame.style.setProperty('bottom', 'auto', 'important');
               }
               document.querySelectorAll('.reveal-node.is-active').forEach(node => {
@@ -107,6 +107,7 @@ def capture_slide_video(
                   scrollHeight:el.scrollHeight, clientHeight:el.clientHeight};
               };
               const frame = document.querySelector('.frame');
+              const title = document.querySelector('.frame h1');
               const content = document.querySelector('.content');
               const active = [...document.querySelectorAll(
                 '.reveal-node.is-active, .frame li, .impact-quote-text, .impact-sub, .step-text, .versus-body, .timeline-card, .spotlight-card, .metric-card'
@@ -119,8 +120,19 @@ def capture_slide_video(
                   const r = el.getBoundingClientRect();
                   return +Math.abs((r.left + r.right) / 2 - innerWidth / 2).toFixed(1);
                 });
+              const titleRect = title ? title.getBoundingClientRect() : null;
+              const frameRectForAudit = frame ? frame.getBoundingClientRect() : null;
+              const contentRectForAudit = content ? content.getBoundingClientRect() : null;
+              const overflowChecks = {
+                title_width: !!title && title.scrollWidth > title.clientWidth + 1,
+                title_height: !!title && title.scrollHeight > title.clientHeight + 1,
+                title_below_frame: !!titleRect && !!frameRectForAudit && titleRect.bottom > frameRectForAudit.bottom - 12,
+                content_height: !!content && content.scrollHeight > content.clientHeight + 1,
+                frame_height: !!frame && frame.scrollHeight > frame.clientHeight + 1
+              };
               return {viewport:{width:innerWidth,height:innerHeight},
-                frame:rect(frame), content:rect(content),
+                frame:rect(frame), title:rect(title), content:rect(content),
+                overflow_checks:overflowChecks,
                 frame_center_offset_px: frameRect ? +Math.abs((frameRect.left + frameRect.right) / 2 - innerWidth / 2).toFixed(1) : null,
                 active_center_offsets_px:centeredNodes, active};
             }""")

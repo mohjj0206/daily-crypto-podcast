@@ -11,6 +11,17 @@ from media.story_capture import render_slide_video
 import build_minimal_story
 
 
+class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
+    def test_build_pipeline_imports_the_transcript_act_detector(self):
+        # build_custom_story calls this helper before deciding whether to bypass AI.
+        self.assertTrue(callable(build_minimal_story._extract_transcript_act_sections))
+        from scripts.story_research import _extract_transcript_act_sections
+        self.assertIs(
+            build_minimal_story._extract_transcript_act_sections,
+            _extract_transcript_act_sections,
+        )
+
+
 class MiniStoryChatGPTSourceTests(unittest.TestCase):
     def test_chatgpt_material_preserves_full_markdown_and_blank_lines(self):
         content = "《Mini Story 原稿》\n\n# 第一章\n\n" + ("保留第一段的完整研究內容與原始論證細節。\n\n" * 5) + "## 第二節\n" + ("保留第二段及其數據脈絡。\n" * 5)
