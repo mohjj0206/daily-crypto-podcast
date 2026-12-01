@@ -242,6 +242,9 @@ article {{ position:absolute; inset:0; display:grid; place-items:center; padding
   0% {{ opacity:0; }} 2%,98% {{ opacity:1; }} 100% {{ opacity:0; }}
 }}
 @keyframes speak {{ 0%,100% {{ opacity:1; }} }}
+.badge {{ font-size:28px !important; }}
+h1 {{ font-size:47.6px !important; }}
+article {{ font-size:128px !important; }}
 </style></head><body>{short_broll_markup}<div class="badge">{badge}</div><h1>{hook}</h1><div class="deck">{''.join(cards)}</div>{avatars}</body></html>"""
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
