@@ -43,6 +43,10 @@ _episode_used = {HORIZONTAL: [], VERTICAL: []}
 _episode_used_ids = set()
 _episode_manifest = []
 _episode_audit = []
+_episode_query_cache = {}
+_episode_query_cooldown = set()
+_episode_candidate_pool = []
+_LAST_QUERY_SOURCE = "network"
 _history_used_ids = set()
 _HISTORY_LIMIT = 500
 
@@ -108,6 +112,9 @@ def reset_episode_rotation():
     _episode_used_ids.clear()
     _episode_manifest.clear()
     _episode_audit.clear()
+    _episode_query_cache.clear()
+    _episode_query_cooldown.clear()
+    _episode_candidate_pool.clear()
     _query_rotation["index"] = 0
     for stats in _episode_stats.values():
         for key in stats:
@@ -265,8 +272,11 @@ def get_episode_audit_summary():
         "budget": broll_budget.snapshot(),
         "pipeline_stages": {
             "planned_queries": sum(int(item.get("query_count") or 0) for item in _episode_audit if item.get("event") == "search_plan"),
-            "search_requests": sum(1 for item in _episode_audit if item.get("event") == "search"),
-            "provider_errors": sum(1 for item in _episode_audit if item.get("event") == "search" and item.get("error")),
+            "search_requests": sum(1 for item in _episode_audit if item.get("event") == "search" and item.get("request_source", "network") == "network"),
+            "provider_errors": sum(1 for item in _episode_audit if item.get("event") == "search" and item.get("request_source", "network") == "network" and item.get("error")),
+            "query_cache_hits": sum(1 for item in _episode_audit if item.get("event") == "query_cache_hit"),
+            "query_cooldown_skips": sum(1 for item in _episode_audit if item.get("event") == "query_cooldown_skip"),
+            "cross_scene_pool_reuses": sum(1 for item in _episode_audit if item.get("event") == "cross_scene_pool_reuse"),
             "candidates_seen": sum(1 for item in _episode_audit if item.get("event") in ("candidate", "library_candidate")),
             "metadata_accepted": sum(1 for item in _episode_audit if item.get("event") in ("candidate", "library_candidate") and item.get("relevance", {}).get("accepted")),
             "metadata_rejected": sum(1 for item in _episode_audit if item.get("event") == "metadata_rejected"),
@@ -287,6 +297,27 @@ def _audit_broll(event, **details):
 
 def _api_key():
     return (os.environ.get("PIXABAY_API_KEY") or "").strip()
+
+
+def _episode_pool_candidates(query, orientation, *, limit=10):
+    """Reuse unspent episode candidates discovered by earlier scene searches."""
+    selected = []
+    seen = set()
+    for item in _episode_candidate_pool:
+        if item.get("orientation") != orientation:
+            continue
+        hit = item.get("hit") or {}
+        asset_id = str(hit.get("id") or "")
+        if not asset_id or asset_id in seen or asset_id in _episode_used_ids or asset_id in _history_used_ids:
+            continue
+        relevance = _score_hit_relevance(hit, query)
+        if not relevance.get("accepted"):
+            continue
+        selected.append((hit, relevance, item.get("origin_query") or ""))
+        seen.add(asset_id)
+        if len(selected) >= max(0, int(limit)):
+            break
+    return selected
 
 
 def _score_video_relevance(path, query):
@@ -347,8 +378,22 @@ def _pick_video_url(hit):
 
 
 def _query_pixabay(keyword, orientation):
-    """向 Pixabay 查詢，回傳 hits 清單；任何錯誤回傳空清單並記錄失敗原因。"""
-    global _LAST_QUERY_ERROR
+    """Episode-scoped provider cache and cooldown prevent repeated identical network calls."""
+    global _LAST_QUERY_ERROR, _LAST_QUERY_SOURCE
+    normalized_query = re.sub(r"\\s+", " ", str(keyword or "")).strip().lower()
+    cache_key = (orientation, normalized_query)
+    if cache_key in _episode_query_cache:
+        _LAST_QUERY_ERROR = ""
+        _LAST_QUERY_SOURCE = "cache"
+        _audit_broll("query_cache_hit", query=keyword, orientation=orientation,
+                     candidate_count=len(_episode_query_cache[cache_key]))
+        return [dict(item) for item in _episode_query_cache[cache_key]]
+    if cache_key in _episode_query_cooldown:
+        _LAST_QUERY_ERROR = "query_cooldown"
+        _LAST_QUERY_SOURCE = "cooldown"
+        _audit_broll("query_cooldown_skip", query=keyword, orientation=orientation)
+        return []
+    _LAST_QUERY_SOURCE = "network"
     width, height = _ORIENTATION_WH[orientation]
     params = {
         "key": _api_key(),
@@ -374,11 +419,30 @@ def _query_pixabay(keyword, orientation):
                 payload = json.loads(resp.read().decode("utf-8"))
             hits = payload.get("hits") or []
             _LAST_QUERY_ERROR = ""
-            return hits
+            _LAST_QUERY_SOURCE = "network"
+            if hits:
+                _episode_query_cache[cache_key] = [dict(item) for item in hits]
+                known_ids = {
+                    str(item.get("hit", {}).get("id"))
+                    for item in _episode_candidate_pool
+                }
+                for hit in hits:
+                    asset_id = str(hit.get("id") or "")
+                    if asset_id and asset_id not in known_ids:
+                        _episode_candidate_pool.append({
+                            "orientation": orientation, "hit": dict(hit),
+                            "origin_query": str(keyword),
+                        })
+                        known_ids.add(asset_id)
+            else:
+                _episode_query_cooldown.add(cache_key)
+            return [dict(item) for item in hits]
         except Exception as exc:  # noqa: BLE001 - 任何錯誤都退回空清單
             last_error = str(exc) or exc.__class__.__name__
             if attempt >= _MAX_RETRIES:
                 _LAST_QUERY_ERROR = last_error
+                _LAST_QUERY_SOURCE = "network"
+                _episode_query_cooldown.add(cache_key)
                 return []
             time.sleep(0.6 * (attempt + 1))
     _LAST_QUERY_ERROR = last_error
@@ -786,11 +850,27 @@ def fetch_pixabay_broll_reel(
             _audit_broll("search_skipped", provider="Pixabay", query=query, orientation=orient, reason="missing_api_key")
     if len(selected) < required and _api_key():
         for query in queries[:_MAX_QUERIES_PER_REEL]:
+            # Reuse already fetched, still-unused episode candidates before making another provider request.
+            pool_hits = _episode_pool_candidates(
+                query, orient, limit=max(0, candidate_target - len(candidate_hits))
+            )
+            for hit, relevance, origin_query in pool_hits:
+                asset_id = hit.get("id")
+                if asset_id is None or str(asset_id) in query_by_id:
+                    continue
+                candidate_hits.append(hit)
+                query_by_id[asset_id] = query
+                _audit_broll("cross_scene_pool_reuse", query=query, origin_query=origin_query,
+                             asset_id=str(asset_id), relevance=relevance)
+            if len(candidate_hits) >= candidate_target:
+                break
             if broll_budget.exhausted("api_requests") or broll_budget.exhausted("video_scores"):
                 _audit_broll("search_stopped", reason="episode_budget_exhausted", budget=broll_budget.snapshot())
                 break
             hits = _query_pixabay(query, orient)
-            _audit_broll("search", provider="Pixabay", query=query, orientation=orient, candidate_count=len(hits), error=_LAST_QUERY_ERROR or None)
+            _audit_broll("search", provider="Pixabay", query=query, orientation=orient,
+                         candidate_count=len(hits), error=_LAST_QUERY_ERROR or None,
+                         request_source=_LAST_QUERY_SOURCE)
             random.shuffle(hits)
             for hit in hits:
                 video_id = hit.get("id")
