@@ -1,4 +1,4 @@
-"""Shared production lifecycle and publish-readiness coordinator."""
+"""Shared production lifecycle, content-integrity and publish-readiness coordinator."""
 
 import json
 import os
@@ -37,11 +37,118 @@ def _atomic_json(path, payload):
     os.replace(temporary, path)
 
 
-def update_production_qa_report(manifest_path, *, output_path=None, integrity_path=None):
-    """Merge each programme manifest into one run-scoped, normalized QA report.
+def _upsert_stage(stages, name, status, details=None):
+    """Keep one current row per lifecycle stage; repeated manifest ingestion is idempotent."""
+    row = {
+        "name": str(name),
+        "status": str(status),
+        "details": details or {},
+        "updated_at_utc": datetime.now(timezone.utc).isoformat(),
+    }
+    rows = list(stages or [])
+    for index, previous in enumerate(rows):
+        if isinstance(previous, dict) and previous.get("name") == row["name"]:
+            rows[index] = row
+            break
+    else:
+        rows.append(row)
+    return rows
 
-    FFprobe remains authoritative for media integrity. Frame-motion, scene relevance,
-    visual-timeline and subtitle-timeline findings are retained as diagnostics.
+
+def _content_integrity_summary(integrity):
+    """Compare script-level spoken characters with the dialogue actually assigned to slides."""
+    integrity = integrity if isinstance(integrity, dict) else {}
+    source = integrity.get("source") or {}
+    stages = integrity.get("stages") or {}
+    slides = integrity.get("slides") or []
+    try:
+        script_chars = max(0, int(stages.get("spoken_chars") or 0))
+    except (TypeError, ValueError):
+        script_chars = 0
+    slide_chars = 0
+    for slide in slides:
+        if not isinstance(slide, dict):
+            continue
+        try:
+            slide_chars += max(0, int(slide.get("spoken_chars") or 0))
+        except (TypeError, ValueError):
+            continue
+
+    result = {
+        "schema_version": integrity.get("schema_version"),
+        "pipeline": integrity.get("pipeline"),
+        "source": source,
+        "stages": stages,
+        "slide_count": len(slides),
+        "script_spoken_chars": script_chars,
+        "slide_spoken_chars": slide_chars,
+        "metadata": integrity.get("metadata") or {},
+    }
+    if script_chars > 0 and slide_chars > 0:
+        ratio = slide_chars / float(script_chars)
+        result["slide_dialogue_coverage_ratio"] = round(ratio, 4)
+        result["unassigned_spoken_chars"] = max(0, script_chars - slide_chars)
+        result["status"] = "ok" if 0.90 <= ratio <= 1.10 else "warning"
+        result["warning"] = (
+            None if result["status"] == "ok"
+            else "逐字稿口播字數與投影片分配字數差距超過 10%，請檢查內容是否漏頁或重複。"
+        )
+    else:
+        result["status"] = "unmeasured"
+        result["warning"] = "缺少可比較的逐字稿／投影片口播字數，未執行內容覆蓋率判定。"
+    return result
+
+
+def _derive_manifest_stages(manifest, integrity_summary):
+    stages = []
+    output_validation = manifest.get("output_validation") or {}
+    if output_validation:
+        main = output_validation.get("main") or {}
+        status = "passed" if main.get("status") == "passed" else "failed"
+        stages.append(("media_output_validation", status, {
+            "outputs": sorted(output_validation),
+            "main_status": main.get("status", "missing"),
+        }))
+
+    visual = manifest.get("visual_timeline_summary")
+    if visual is not None:
+        quality = (visual.get("quality") or {}).get("status", "ok")
+        stages.append(("visual_timeline", "warning" if quality == "warning" else "passed", {
+            "segment_count": visual.get("segment_count", 0),
+            "total_visual_seconds": visual.get("total_visual_seconds", 0),
+            "warning_count": (visual.get("quality") or {}).get("warning_count", 0),
+        }))
+
+    subtitles = manifest.get("subtitle_timeline_summary")
+    if subtitles is not None:
+        stages.append(("subtitle_timeline", "warning" if subtitles.get("status") == "warning" else "passed", {
+            "event_count": subtitles.get("event_count", 0),
+            "coverage_ratio": subtitles.get("coverage_ratio", 0),
+            "warning_count": subtitles.get("warning_count", 0),
+        }))
+
+    visual_quality = manifest.get("visual_quality_summary") or {}
+    if visual_quality:
+        stages.append(("visual_diagnostics", "warning" if visual_quality.get("status") == "warning" else "passed", {
+            "status": visual_quality.get("status"),
+            "frame_warning_count": visual_quality.get("frame_warning_count", 0),
+            "scene_rejected_count": visual_quality.get("scene_rejected_count", 0),
+        }))
+
+    if integrity_summary:
+        stages.append(("content_integrity", integrity_summary.get("status", "unmeasured"), {
+            "script_spoken_chars": integrity_summary.get("script_spoken_chars", 0),
+            "slide_spoken_chars": integrity_summary.get("slide_spoken_chars", 0),
+            "slide_dialogue_coverage_ratio": integrity_summary.get("slide_dialogue_coverage_ratio"),
+        }))
+    return stages
+
+
+def update_production_qa_report(manifest_path, *, output_path=None, integrity_path=None):
+    """Merge programme manifests into one run-scoped report with an idempotent stage ledger.
+
+    FFprobe remains authoritative for media integrity. Content coverage and visual
+    diagnostics are surfaced as explicit advisory findings, not silently discarded.
     """
     manifest = _read_json(manifest_path)
     if not manifest:
@@ -53,11 +160,12 @@ def update_production_qa_report(manifest_path, *, output_path=None, integrity_pa
     previous = _read_json(output_path)
     if previous.get("run_id") != run_id or previous.get("pipeline") != pipeline:
         previous = {
-            "schema_version": 1, "pipeline": pipeline, "run_id": run_id,
+            "schema_version": 2, "pipeline": pipeline, "run_id": run_id,
             "generated_at_utc": datetime.now(timezone.utc).isoformat(),
             "technical_status": "incomplete", "publish_ready": False,
-            "outputs": {}, "visual_reports": {}, "warnings": [],
+            "outputs": {}, "visual_reports": {}, "stages": [], "warnings": [],
         }
+    previous["schema_version"] = 2
 
     report_key = os.path.basename(manifest_path)
     output_validation = manifest.get("output_validation") or {}
@@ -70,26 +178,24 @@ def update_production_qa_report(manifest_path, *, output_path=None, integrity_pa
     }
 
     integrity = _read_json(integrity_path)
-    if integrity:
-        stages = integrity.get("stages") or {}
-        source = integrity.get("source") or {}
-        previous["content_integrity"] = {
-            "schema_version": integrity.get("schema_version"),
-            "pipeline": integrity.get("pipeline"),
-            "source": source,
-            "stages": stages,
-            "slide_count": len(integrity.get("slides") or []),
-            "metadata": integrity.get("metadata") or {},
-        }
+    integrity_summary = _content_integrity_summary(integrity) if integrity else {}
+    if integrity_summary:
+        previous["content_integrity"] = integrity_summary
 
-    main_output = previous.get("outputs", {}).get("main") or {}
-    main_passed = main_output.get("status") == "passed"
+    stages = previous.setdefault("stages", [])
+    for name, status, details in _derive_manifest_stages(manifest, integrity_summary):
+        stages = _upsert_stage(stages, name, status, details)
+    previous["stages"] = stages
+
     outputs = previous.get("outputs") or {}
+    main_output = outputs.get("main") or {}
+    main_passed = main_output.get("status") == "passed"
     failed_required = any(
         label == "main" and item.get("status") != "passed"
         for label, item in outputs.items()
     )
     warning_count = 0
+    warnings = []
     for visual in previous.get("visual_reports", {}).values():
         for summary_key in ("visual_timeline_summary", "subtitle_timeline_summary"):
             summary = visual.get(summary_key) or {}
@@ -97,15 +203,24 @@ def update_production_qa_report(manifest_path, *, output_path=None, integrity_pa
         visual_quality = visual.get("visual_quality_summary") or {}
         if visual_quality.get("status") == "warning":
             warning_count += 1
+    if integrity_summary.get("status") == "warning":
+        warning_count += 1
+        warnings.append({
+            "code": "slide_dialogue_coverage",
+            "message": integrity_summary.get("warning"),
+            "coverage_ratio": integrity_summary.get("slide_dialogue_coverage_ratio"),
+        })
+
     previous["technical_status"] = "passed" if main_passed and not failed_required else "incomplete"
     previous["publish_ready"] = bool(main_passed and not failed_required)
     previous["advisory_warning_count"] = warning_count
+    previous["warnings"] = warnings
     previous["generated_at_utc"] = datetime.now(timezone.utc).isoformat()
     _atomic_json(output_path, previous)
     print(
         "[Production QA] " + str(pipeline) + "｜technical=" + previous["technical_status"]
-        + "｜outputs=" + str(len(outputs)) + "｜advisory_warnings=" + str(warning_count)
-        + "｜report=" + output_path
+        + "｜outputs=" + str(len(outputs)) + "｜stages=" + str(len(stages))
+        + "｜advisory_warnings=" + str(warning_count) + "｜report=" + output_path
     )
     return previous
 
@@ -127,7 +242,7 @@ def require_publish_ready(report_path="production_qa_report.json", *, pipeline=N
 
 
 class ProductionOrchestrator:
-    """Small shared lifecycle coordinator; programme-specific editorial work stays in its entry point."""
+    """Shared coordinator for lifecycle events; editorial choices stay programme-specific."""
 
     def __init__(self, pipeline, *, report_path=None):
         self.pipeline = normalize_pipeline_name(pipeline)
@@ -135,15 +250,17 @@ class ProductionOrchestrator:
         self.stages = []
 
     def record_stage(self, name, status="passed", details=None):
-        row = {"name": str(name), "status": str(status), "details": details or {}}
-        self.stages.append(row)
-        return row
+        self.stages = _upsert_stage(self.stages, name, status, details)
+        return next(row for row in self.stages if row["name"] == str(name))
 
     def ingest_manifest(self, manifest_path, *, integrity_path=None):
         report = update_production_qa_report(
             manifest_path, output_path=self.report_path, integrity_path=integrity_path
         )
-        report.setdefault("stages", []).extend(self.stages)
+        stages = report.get("stages") or []
+        for stage in self.stages:
+            stages = _upsert_stage(stages, stage["name"], stage["status"], stage.get("details"))
+        report["stages"] = stages
         _atomic_json(self.report_path, report)
         return report
 
