@@ -118,6 +118,18 @@ def collect_findings(qa_report):
     for output_name, output in (qa_report.get("outputs") or {}).items():
         if not isinstance(output, dict):
             continue
+        quality_audit = output.get("production_quality_audit") or {}
+        for warning in quality_audit.get("findings") or []:
+            if not isinstance(warning, dict):
+                continue
+            details = dict(warning.get("details") or {})
+            details["output"] = output_name
+            add(_finding(
+                warning.get("code") or "production_quality_warning",
+                warning.get("message") or "成片後品質核對發現需要檢查的項目",
+                source=output_name + ":post_render_quality_audit",
+                details=details,
+            ))
         frame_qa = output.get("rendered_visual_qa") or {}
         for warning in frame_qa.get("warnings") or []:
             if isinstance(warning, dict):
@@ -181,6 +193,12 @@ _RECOMMENDATIONS = {
     "long_visual_segment": "檢查場景節奏，評估拆分場景、加入動態素材或更換視覺焦點。",
     "slide_dialogue_coverage": "回查逐字稿分配流程，找出未進入投影片的口播內容，避免摘要過度濃縮。",
     "main_output_not_passed": "先修復主 MP4 的編碼、音訊或時長驗證；在通過前保持禁止發布。",
+    "subtitle_text_mismatch": "逐段比對 TTS 實際文字與字幕事件，確認沒有漏句、錯字、重複或字幕時間配置錯誤。",
+    "visual_timeline_outside_video": "檢查簡報場景起訖時間與成片實際時長，確認沒有超出影片或錯誤負起點。",
+    "slide_content_low_overlap": "回查該頁投影片文字與口播內容，確認沒有錯頁、套用錯誤簡報或摘要遺漏核心名詞。",
+    "rendered_visual_integrity_warning": "依報告時間點抽查成片畫面，修正黑畫面、停格、解碼或合成問題。",
+    "rendered_scene_relevance_warning": "依抽樣時間點檢查實際畫面與該頁主題，修正 visual_query 或素材選擇。",
+    "production_quality_audit_unavailable": "先修復成片後品質稽核模組，避免品質核對缺席卻被誤認為通過。",
 }
 
 
