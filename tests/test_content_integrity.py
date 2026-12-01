@@ -12,7 +12,7 @@ class ContentIntegrityTests(unittest.TestCase):
         self.assertEqual(spoken_char_count("[SLIDE_1][serious]男：比特幣正在改變市場。"), 10)
 
     def test_dialogue_count_supports_dict_and_tuple(self):
-        self.assertEqual(dialogue_char_count([("男", "比特幣"), {"role": "女", "text": "正在改變"}]), 8)
+        self.assertEqual(dialogue_char_count([("男", "比特幣"), {"role": "女", "text": "正在改變"}]), 7)
 
     def test_report_preserves_source_stage_and_slide_trace(self):
         report = build_integrity_report("mini_story", {"source_chars": 1000}, {"spoken_chars": 500},
