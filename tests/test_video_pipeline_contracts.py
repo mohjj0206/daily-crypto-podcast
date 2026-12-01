@@ -62,6 +62,26 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("short_timeline.advance", minimal)
         self.assertIn("short_segment_times", tutorial_short)
 
+    def test_every_renderer_exports_real_tts_intervals_for_shared_av_alignment(self):
+        paths = (
+            "media/main_renderer.py",
+            "media/short_renderer.py",
+            "build_minimal_story.py",
+            "build_special_topic.py",
+            "media/tutorial_episode.py",
+            "media/tutorial_short.py",
+        )
+        for path in paths:
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn("narration_segments", source, path)
+        policy = Path("media/broll_policy.py").read_text(encoding="utf-8")
+        self.assertIn("build_narration_visual_alignment", policy)
+        self.assertIn("tts_segment_interval_overlap", policy)
+        orchestrator = Path("scripts/orchestrator.py").read_text(encoding="utf-8")
+        self.assertIn("narration_visual_subtitle_alignment", orchestrator)
+        broadcast = Path("media/broadcast_subtitles.py").read_text(encoding="utf-8")
+        self.assertIn("return subtitle_timeline", broadcast)
+
     def test_every_format_reserves_a_physical_twenty_percent_footer(self):
         compositor = Path("media/avatar_compositor.py").read_text(encoding="utf-8")
         self.assertGreaterEqual(compositor.count("crop=iw:trunc(ih*0.8/2)*2:0:0"), 2)
