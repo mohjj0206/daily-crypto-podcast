@@ -86,7 +86,7 @@ def capture_slide_video(
                 frame.style.setProperty('right', '5%', 'important');
                 frame.style.setProperty('width', '90%', 'important');
                 frame.style.setProperty('top', '2%', 'important');
-                frame.style.setProperty('height', '78%', 'important');
+                frame.style.setProperty('height', '80%', 'important');
                 frame.style.setProperty('max-height', '78%', 'important');
                 frame.style.setProperty('bottom', 'auto', 'important');
               }
