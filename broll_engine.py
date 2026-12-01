@@ -21,6 +21,7 @@ import media_asset_library
 from media.broll_query import build_search_queries, score_metadata_relevance
 from media.broll_visual_relevance import score_video_relevance, is_video_score_cached
 from media import broll_budget
+from media.broll_learning import rank_queries as _rank_learning_queries
 
 # ── 常數 ──────────────────────────────────────────────
 HORIZONTAL = "horizontal"
@@ -133,21 +134,8 @@ def _record_query_feedback(query, outcome):
 
 
 def _rank_queries_by_history(queries):
-    """Stable ordering: previously productive queries first; transient errors never count as failures."""
-    indexed = list(enumerate(queries or []))
-    def score(item):
-        index, query = item
-        row = _query_feedback.get(re.sub(r"\s+", " ", str(query)).strip().lower(), {})
-        attempts = int(row.get("attempts", 0))
-        selected = int(row.get("selected", 0))
-        no_hits = int(row.get("no_hits", 0))
-        rejected = int(row.get("visual_rejected", 0))
-        if not attempts and not selected and not rejected:
-            return (0, 0.0, -index)
-        # A single successful query is useful evidence; repeated no-hit queries gently move later.
-        value = selected * 3.0 + int(row.get("hits", 0)) * 0.15 - no_hits * 0.35 - rejected * 0.2
-        return (1, value, -index)
-    return [query for _, query in sorted(indexed, key=score, reverse=True)]
+    """Rank with cross-run production evidence while retaining exploration for unseen queries."""
+    return _rank_learning_queries(queries, local_feedback=_query_feedback)
 
 
 def _record_history(items):
@@ -667,6 +655,8 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
         cached = media_asset_library.find_assets(
             query, media_type="video", orientation=orient, limit=50,
         )
+        _audit_broll("library_search", provider="asset_library", query=query,
+                     orientation=orient, candidate_count=len(cached))
         excluded_library = {
             value.split(":", 1)[-1]
             for value in _episode_used_ids
@@ -862,6 +852,8 @@ def fetch_pixabay_broll_reel(
         cached_items = media_asset_library.find_assets(
             query, media_type="video", orientation=orient, limit=100,
         )
+        _audit_broll("library_search", provider="asset_library", query=query,
+                     orientation=orient, candidate_count=len(cached_items))
         previously_used_library = {
             str(value).split(":", 1)[-1]
             for value in _episode_used_ids
