@@ -445,11 +445,11 @@ def _build_custom_prompt(material, prices, target_min_chars=None, target_max_cha
 
 def build_custom_story(material, prices):
     """優先辨識已完成的主持人逐字稿，直接分鏡保留；一般研究筆記才交由 AI 編劇。"""
-    transcript_markers = len(re.findall(r"^主持人\s*[AB]\s*[：:]", material or "", re.MULTILINE))
-    act_markers = len(re.findall(
-        r"^第[一二三四五六七八九十百零〇\d]+幕[：:].+$",
-        material or "", re.MULTILINE
-    ))
+    transcript_markers = sum(
+        1 for line in (material or "").splitlines()
+        if line.strip().startswith(("主持人 A：", "主持人 A:", "主持人 B：", "主持人 B:"))
+    )
+    act_markers = len(_extract_transcript_act_sections(material))
     if act_markers >= 2 and transcript_markers >= 4:
         data = build_transcript_story_data(material)
         target_min_chars, target_max_chars = _custom_target_range(material)
