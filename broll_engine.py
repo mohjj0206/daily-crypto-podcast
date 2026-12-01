@@ -590,6 +590,9 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
             continue
         # 嚴格禁止同一支 Pixabay 影片在同一集重複使用（橫式／直式共用 ID 集合）。
         for hit in hits:
+            if broll_budget.exhausted("video_scores") or broll_budget.exhausted("downloads"):
+                _audit_broll("candidate_processing_stopped", reason="episode_budget_exhausted", budget=broll_budget.snapshot())
+                break
             video_id = hit.get("id")
             if video_id is None:
                 _audit_broll("candidate_skipped", provider="Pixabay", query=query, title=str(hit.get("title") or hit.get("tags") or ""), tags=str(hit.get("tags") or ""), reason="missing_asset_id")
@@ -767,7 +770,7 @@ def fetch_pixabay_broll_reel(
     candidate_hits = []
     query_by_id = {}
     # CLIP 會淘汰只符合 metadata、但實際畫面不相關的候選。
-    # 因此收集至少 36、最多 48 個候選（約 2–3 倍），讓視覺淘汰後仍有補位機會。
+    # 每段最多保留 10 個候選；全片另有 180 次視覺檢查上限，避免 CPU 搜尋拖垮整集。
     remaining_needed = max(0, required - len(selected))
     candidate_target = min(_MAX_CANDIDATES_PER_REEL, max(4, remaining_needed * 2))
     _audit_broll(
