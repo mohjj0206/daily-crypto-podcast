@@ -30,6 +30,18 @@ class SlideReadabilityTests(unittest.TestCase):
             capture_source.index("STORY_SLIDE_LAYOUT_AUDIT"),
             capture_source.index("window.startRevealTimeline"),
         )
+    def test_process_layout_is_available_and_flow_steps_replace_generic_lines(self):
+        source = inspect.getsource(story_slides._slide_html)
+        self.assertIn('slide.get("flow_steps") or slide.get("lines")', source)
+        self.assertIn('"process_flow"', source)
+        self.assertIn('"process" if is_process_layout', source)
+
+    def test_daily_timeline_keeps_completed_steps_visible(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn('const cumulativeTimeline = !!document.querySelector(".timeline-steps-layout")', source)
+        self.assertIn('const completed = cumulativeTimeline && i < activeIndex', source)
+        self.assertIn('node.classList.add(active ? "is-active" : "is-dimmed")', source)
+
     def test_story_layout_audit_serializes_with_python_json_and_preserves_chinese(self):
         payload = {"passed": True, "reason": "簡報版面正常"}
         serialized = story_capture._serialize_layout_audit(payload)
