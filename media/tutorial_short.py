@@ -179,7 +179,7 @@ def render_tutorial_short(tutorial, *, dependencies):
     })
     short_scene = normalize_scene(
         {
-            "visual_type": "illustration",
+            "visual_type": "broll",
             "visual_query": short_broll_query,
             "visual_prompt": tutorial.get("title", ""),
             "motion": "slow_zoom_in",
@@ -195,7 +195,7 @@ def render_tutorial_short(tutorial, *, dependencies):
             duration,
             orientation=broll_engine.VERTICAL,
             clip_seconds=4.0, max_clips=12,
-            image_types=("illustration",), motion=short_scene["motion"],
+            image_types=("photo",), motion=short_scene["motion"],
         )
     except Exception as error:
         print(f"Tutorial Shorts Pixabay 取得失敗，改用動態背景：{error}")
@@ -271,7 +271,7 @@ article {{ position:absolute; inset:0; display:grid; place-items:center; padding
                 )
         finally:
             browser.close()
-    _scale_ass_font_sizes("tutorial_short.ass", 1.5)
+    _scale_ass_font_sizes("tutorial_short.ass", 0.8)
     actual_duration = mux_video_audio(
         "tutorial_short_visual.mp4", "tutorial_short.mp3", "tutorial_short.mp4",
         video_filter="ass=tutorial_short.ass",
