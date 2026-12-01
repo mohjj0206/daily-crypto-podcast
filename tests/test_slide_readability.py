@@ -36,6 +36,12 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn('"process_flow"', source)
         self.assertIn('"process" if is_process_layout', source)
 
+    def test_daily_timeline_reveals_connectors_only_after_next_step(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn('const arrows = Array.from(document.querySelectorAll(".timeline-arrow"))', source)
+        self.assertIn('const visible = cumulativeTimeline && activeIndex > index', source)
+        self.assertIn('arrow.classList.toggle("is-flow-active", visible)', source)
+
     def test_daily_timeline_keeps_completed_steps_visible(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
         self.assertIn('const cumulativeTimeline = !!document.querySelector(".timeline-steps-layout")', source)
