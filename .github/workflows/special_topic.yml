@@ -67,7 +67,9 @@ jobs:
         id: restore_learning_cache
         uses: actions/cache/restore@v4
         with:
-          path: assets/production_learning_history.json
+          path: |
+            assets/production_learning_history.json
+            assets/broll_learning_policy.json
           key: production-learning-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             production-learning-v1-${{ runner.os }}-
@@ -256,6 +258,7 @@ jobs:
             topic_broll_manifest.json
             production_qa_report.json
             production_learning_report.json
+            production_stage_timings.jsonl
             production_failure_report.json
           retention-days: 5
 
@@ -293,7 +296,9 @@ jobs:
         if: ${{ always() }}
         uses: actions/cache/save@v4
         with:
-          path: assets/production_learning_history.json
+          path: |
+            assets/production_learning_history.json
+            assets/broll_learning_policy.json
           key: production-learning-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Capture cache-save failure if any
