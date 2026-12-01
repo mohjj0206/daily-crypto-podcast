@@ -308,7 +308,7 @@ def _event_title_similarity(left, right):
 
 
 def _event_quality(item):
-    published_at, entry = item
+    entry = item[1] if isinstance(item, tuple) and len(item) == 2 else item
     if not isinstance(entry, dict):
         return 0
     body_chars = len(_html_to_text(str(entry.get("full_text") or "")))
