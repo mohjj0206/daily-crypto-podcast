@@ -1238,6 +1238,23 @@ def run_coin_special():
     slides = create_slides(coin_code, market, trigger, articles, dialogues)
     # 依逐字稿中的 [SLIDE_n] 錨點安排每張資料卡的真實口播區間。
     slide_count = len(slides)
+    special_report = build_integrity_report(
+        "special_topic",
+        {"article_count": len(articles),
+         "article_summary_chars": sum(len(str(item.get("summary") or "")) for item in articles if isinstance(item, dict)),
+         "article_body_chars": sum(len(str(item.get("full_text") or "")) for item in articles if isinstance(item, dict)),
+         "market_data_fields": len(market) if isinstance(market, dict) else 0},
+        {"prompt_input_chars": len(prompt1) + len(prompt2_template),
+         "raw_generation_chars": len(part1 or "") + len(part2 or ""),
+         "spoken_chars": _dialogue_count(dialogues),
+         "dialogue_count": len(dialogues), "slide_count": slide_count,
+         "tts_duration_seconds": round(dialogue_end, 3),
+         "tts_timeline_verified": True, "final_video_pending": True},
+        metadata={"coin": coin_code, "title": title,
+                  "article_titles": [str(item.get("title") or "") for item in articles if isinstance(item, dict)],
+                  "slide_titles": [item[0] for item in slides]},
+    )
+    write_integrity_report(special_report)
     valid_anchors = all(index in SPECIAL_SLIDE_START_TIMES for index in range(1, slide_count + 1))
     if valid_anchors:
         slide_starts = [float(SPECIAL_SLIDE_START_TIMES[index]) for index in range(1, slide_count + 1)]
@@ -1516,6 +1533,10 @@ def run_coin_special():
         audio_bitrate="128k",
     )
     validate_topic_output("output_topic.mp4")
+    update_integrity_report(
+        {"final_video_verified": True, "final_video_duration_seconds": None},
+        {"render_output": "output_topic.mp4"},
+    )
     attach_output_validation(
         "topic_broll_manifest.json",
         {"main": {"path": "output_topic.mp4", "tolerance": 1.25}},
