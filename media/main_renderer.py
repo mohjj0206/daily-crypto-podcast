@@ -10,6 +10,7 @@ from media.timeline import NarrationTimeline
 from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.broll_policy import fetch_broll_reel, write_broll_report
 from media.subtitles import allocate_single_line_caption_events, split_caption_by_pixel_width
+from scripts.content_integrity import update_integrity_report
 
 
 def _verify_rendered_video_duration(video_path, expected_duration, tolerance=1.25):
@@ -648,6 +649,20 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     print(
         f"Final video duration verified: {verified_duration:.2f}s "
         f"(timeline {actual_video_duration:.2f}s)"
+    )
+
+    update_integrity_report(
+        {
+            "tts_duration_seconds": round(speech_elapsed, 3),
+            "intro_duration_seconds": round(intro_video_duration, 3),
+            "outro_duration_seconds": round(outro_duration, 3),
+            "expected_video_duration_seconds": round(actual_video_duration, 3),
+            "final_video_duration_seconds": round(verified_duration, 3),
+            "video_duration_delta_seconds": round(verified_duration - actual_video_duration, 3),
+            "tts_timeline_verified": True,
+            "final_video_verified": True,
+        },
+        {"render_output": "output.mp4"},
     )
 
     # 8. 計算章節時間軸
