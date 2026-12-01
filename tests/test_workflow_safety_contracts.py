@@ -37,9 +37,9 @@ class WorkflowSafetyContractTests(unittest.TestCase):
 
     def test_each_production_workflow_serializes_same_pipeline_runs(self):
         expected = {
-            ".github/workflows/render.yml": "daily-render-${{ github.ref }}",
-            ".github/workflows/minimal_story.yml": "mini-story-${{ github.ref }}",
-            ".github/workflows/special_topic.yml": "special-topic-${{ github.ref }}",
+            ".github/workflows/render.yml": "video-production-${{ github.ref }}",
+            ".github/workflows/minimal_story.yml": "video-production-${{ github.ref }}",
+            ".github/workflows/special_topic.yml": "video-production-${{ github.ref }}",
             ".github/workflows/publish_youtube.yml": "youtube-publish-${{ github.ref }}",
         }
         for path, group in expected.items():
