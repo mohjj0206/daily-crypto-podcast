@@ -1078,7 +1078,7 @@ def fetch_pixabay_broll_reel(
                         _episode_stats[orient]["success"] += 1
                         _audit_broll(
                             "image_only_fallback_selected",
-                            query=(image_record.get("search_query") or (queries[0] if queries else "")),
+                            query=(queries[0] if queries else ""),
                             duration_seconds=round(image_duration, 3),
                             native_fallback_seconds=round(remainder, 3),
                             query_count=len(queries),
@@ -1218,7 +1218,7 @@ def fetch_pixabay_broll_reel(
                 remainder = max(0.0, remainder - image_duration)
                 _audit_broll(
                     "image_fallback_selected",
-                    query=(image_record.get("search_query") or (queries[0] if queries else "")),
+                    query=(queries[0] if queries else ""),
                     duration_seconds=round(image_duration, 3),
                     query_count=len(queries),
                     path=os.path.basename(image_reel),
