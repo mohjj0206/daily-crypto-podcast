@@ -162,7 +162,7 @@ def render_tutorial_episode(
             handle.write(f"file 'tutorial_p{index}.mp4'\n")
         handle.write("file 'outro.mp4'\n")
     _concat_media("tutorial_video.txt", "tutorial_visual.mp4")
-    write_broadcast_ass(
+    tutorial_subtitle_timeline = write_broadcast_ass(
         "tutorial_main.ass",
         [(spoken, duration) for _, _, spoken, duration in results],
         intro_dur,
@@ -213,6 +213,11 @@ def render_tutorial_episode(
             "verified_output_duration": round(main_duration, 3),
             "timeline_source": "NarrationTimeline card groups + intro/outro durations",
             "narration_segments": narration_segments,
+            "subtitle_timeline": tutorial_subtitle_timeline,
+            "subtitle_window": {
+                "start_seconds": round(float(intro_dur), 3),
+                "end_seconds": round(float(speech_end), 3),
+            },
         },
     )
     attach_output_validation(
