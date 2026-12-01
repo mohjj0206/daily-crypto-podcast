@@ -91,6 +91,7 @@ class BrollQueryFallbackTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             with patch.object(broll_engine, "_api_key", return_value="test-key"), \
                  patch.object(broll_engine, "_query_pixabay", side_effect=fake_query), \
+                 patch.object(broll_engine, "_rank_queries_by_history", side_effect=lambda values: values), \
                  patch.object(broll_engine, "_download", side_effect=fake_download), \
                  patch.object(broll_engine.subprocess, "run", side_effect=fake_ffmpeg):
                 result = broll_engine.fetch_pixabay_broll_reel(
