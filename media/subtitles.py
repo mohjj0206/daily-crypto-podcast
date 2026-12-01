@@ -41,7 +41,7 @@ def clean_caption_text(text):
 
 
 def highlight_ass_keywords(text, pattern, primary_colour="&H0024BFFF&", base_colour="&H0000D7FF&"):
-    """Wrap matched subtitle keywords in ASS tags without replacement-string backreference parsing."""
+    """Wrap matched subtitle keywords in ASS tags without replacement-string backslash parsing."""
     return re.sub(
         pattern,
         lambda match: (
