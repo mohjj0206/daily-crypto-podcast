@@ -1,0 +1,135 @@
+"""Local, sampled ASR checks against the final rendered audio track."""
+from __future__ import annotations
+import difflib, os, re, shutil, subprocess, tempfile
+
+
+def _plain_text(value):
+    text = re.sub(r"\s+", "", str(value or "")).lower()
+    return re.sub(r"[^0-9a-z\u3400-\u9fff]", "", text)
+
+
+def _sample_windows(start_seconds, end_seconds, *, count=3, window_seconds=18.0):
+    try:
+        start, end = max(0.0, float(start_seconds)), max(0.0, float(end_seconds))
+        count, window = max(1, min(8, int(count))), max(4.0, min(30.0, float(window_seconds)))
+    except (TypeError, ValueError):
+        return []
+    span = end - start
+    if span <= 0:
+        return []
+    if span <= window:
+        return [(round(start, 3), round(span, 3))]
+    actual_window, windows = min(window, span / count), []
+    for index in range(count):
+        center = start + span * ((index + 0.5) / count)
+        left = max(start, min(end - actual_window, center - actual_window / 2))
+        candidate = (round(left, 3), round(actual_window, 3))
+        if not windows or candidate[0] >= windows[-1][0] + windows[-1][1] - 0.05:
+            windows.append(candidate)
+    return windows
+
+
+def _expected_text_for_window(narration_segments, start, end):
+    pieces = []
+    for item in narration_segments or []:
+        if not isinstance(item, dict):
+            continue
+        try:
+            left = float(item.get("start_seconds", item.get("start")))
+            right = float(item.get("end_seconds", item.get("end")))
+        except (TypeError, ValueError):
+            continue
+        if min(end, right) > max(start, left) and str(item.get("text") or "").strip():
+            pieces.append(str(item["text"]).strip())
+    return " ".join(pieces)
+
+
+def audit_final_audio(media_path, narration_segments, *, duration_seconds=None,
+                      sample_count=None, window_seconds=None, threshold=None):
+    """Transcribe selected windows from the final MP4 using local faster-whisper."""
+    if str(os.environ.get("ASR_AUDIT_ENABLED", "true")).lower() in {"0", "false", "no", "off"}:
+        return {"status": "not_checked", "reason": "disabled_by_configuration", "samples": []}
+    if not media_path or not os.path.isfile(media_path):
+        return {"status": "not_checked", "reason": "final_media_file_missing", "samples": []}
+    if not shutil.which("ffmpeg"):
+        return {"status": "not_checked", "reason": "ffmpeg_unavailable", "samples": []}
+    try:
+        from faster_whisper import WhisperModel
+    except ImportError:
+        return {"status": "not_checked", "reason": "faster_whisper_not_installed", "samples": []}
+    try:
+        duration = float(duration_seconds)
+    except (TypeError, ValueError):
+        duration = 0.0
+    spoken = []
+    for item in narration_segments or []:
+        if not isinstance(item, dict) or not str(item.get("text") or "").strip():
+            continue
+        try:
+            left = max(0.0, float(item.get("start_seconds", item.get("start"))))
+            right = float(item.get("end_seconds", item.get("end")))
+        except (TypeError, ValueError):
+            continue
+        if right > left:
+            spoken.append((left, right))
+    if not spoken:
+        return {"status": "not_checked", "reason": "narration_timeline_missing", "samples": []}
+    speech_start = min(row[0] for row in spoken)
+    speech_end = max(row[1] for row in spoken)
+    if duration > 0:
+        speech_end = min(speech_end, duration)
+    count = sample_count if sample_count is not None else int(os.environ.get("ASR_SAMPLE_COUNT", "3"))
+    window = window_seconds if window_seconds is not None else float(os.environ.get("ASR_WINDOW_SECONDS", "18"))
+    minimum = threshold if threshold is not None else float(os.environ.get("ASR_SIMILARITY_THRESHOLD", "0.36"))
+    windows = _sample_windows(speech_start, speech_end, count=count, window_seconds=window)
+    if not windows:
+        return {"status": "not_checked", "reason": "no_speech_windows", "samples": []}
+    model_name = os.environ.get("ASR_MODEL", "base").strip() or "base"
+    language = os.environ.get("ASR_LANGUAGE", "zh").strip() or "zh"
+    cache_dir = os.environ.get("HF_HOME") or os.path.join(os.path.expanduser("~"), ".cache", "huggingface")
+    samples, findings = [], []
+    try:
+        model = WhisperModel(model_name, device="cpu", compute_type="int8", download_root=cache_dir)
+        with tempfile.TemporaryDirectory(prefix="podcast-asr-") as temp_dir:
+            for index, (start, length) in enumerate(windows, 1):
+                wav_path = os.path.join(temp_dir, "sample-" + str(index) + ".wav")
+                subprocess.run([
+                    "ffmpeg", "-hide_banner", "-loglevel", "error", "-ss", str(start),
+                    "-i", media_path, "-t", str(length), "-vn", "-ac", "1", "-ar", "16000",
+                    "-c:a", "pcm_s16le", "-y", wav_path,
+                ], check=True, capture_output=True, timeout=120)
+                segments, info = model.transcribe(
+                    wav_path, language=language, beam_size=1, vad_filter=True,
+                    condition_on_previous_text=False,
+                )
+                recognized = list(segments)
+                actual = " ".join(str(row.text or "").strip() for row in recognized).strip()
+                expected = _expected_text_for_window(narration_segments, start, start + length)
+                left, right = _plain_text(expected), _plain_text(actual)
+                similarity = difflib.SequenceMatcher(None, left, right, autojunk=False).ratio() if left and right else 0.0
+                logprobs = [float(row.avg_logprob) for row in recognized if getattr(row, "avg_logprob", None) is not None]
+                samples.append({
+                    "sample": index, "start_seconds": start, "duration_seconds": length,
+                    "expected_chars": len(left), "recognized_chars": len(right),
+                    "similarity": round(similarity, 4), "threshold": round(minimum, 4),
+                    "language": getattr(info, "language", language),
+                    "avg_logprob": round(sum(logprobs) / len(logprobs), 4) if logprobs else None,
+                    "recognized_text": actual[:1200],
+                })
+                if not right or similarity < minimum:
+                    findings.append({
+                        "code": "final_audio_asr_mismatch",
+                        "message": "最終 MP4 音軌抽樣辨識結果與該時間段旁白稿差異偏大，請核對實際播報、剪接及音軌。",
+                        "details": {"sample": index, "start_seconds": start,
+                                    "similarity": round(similarity, 4), "threshold": round(minimum, 4)},
+                    })
+    except Exception as error:
+        return {"status": "not_checked", "reason": "asr_runtime_unavailable:" + type(error).__name__,
+                "model": model_name, "samples": samples, "findings": []}
+    return {
+        "status": "warning" if findings else "passed", "model": "faster-whisper/" + model_name,
+        "device": "cpu", "compute_type": "int8", "language": language,
+        "sample_count": len(samples), "sample_window_seconds": round(sum(row[1] for row in windows), 3),
+        "similarity_threshold": round(minimum, 4), "samples": samples, "findings": findings,
+        "policy": "抽查最終 MP4 音軌；ASR 是診斷工具，不取代人工聽審，也不因辨識不確定而阻斷有效成片。",
+    }
