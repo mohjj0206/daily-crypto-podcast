@@ -701,7 +701,11 @@ def attach_output_validation(report_path, outputs, *, default_tolerance=1.25):
         # have subtitle, narration, slide-content or timeline discrepancies.
         try:
             from media.production_quality_audit import audit_production_quality
-            entry["production_quality_audit"] = audit_production_quality(report, entry)
+            enable_asr = str(os.environ.get("ASR_AUDIT_SHORTS", "false")).strip().lower() in {"1", "true", "yes", "on"}
+            entry["production_quality_audit"] = audit_production_quality(
+                report, entry, media_path=media_path,
+                enable_asr=(str(label).lower() != "short" or enable_asr),
+            )
         except Exception as error:
             entry["production_quality_audit"] = {
                 "schema_version": 1, "status": "not_checked",
