@@ -193,6 +193,7 @@ jobs:
           [ -f transcript.txt ] && FILES+=(transcript.txt)
           [ -f youtube_metadata.txt ] && FILES+=(youtube_metadata.txt)
           [ -f publish_bundle.json ] && FILES+=(publish_bundle.json)
+          [ -f production_qa_report.json ] && FILES+=(production_qa_report.json)
           [ -f tutorial_broll_manifest.json ] && FILES+=(tutorial_broll_manifest.json)
           [ -f topic_broll_manifest.json ] && FILES+=(topic_broll_manifest.json)
 
@@ -221,6 +222,7 @@ jobs:
             youtube_metadata.txt
             tutorial_broll_manifest.json
             topic_broll_manifest.json
+            production_qa_report.json
           retention-days: 5
 
       - name: Commit tutorial progress
