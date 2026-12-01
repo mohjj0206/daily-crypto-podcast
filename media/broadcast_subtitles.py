@@ -1,6 +1,7 @@
 """教學與廣播口播字幕的 ASS 檔案產生。"""
 
 import re
+from media.subtitles import highlight_ass_keywords
 
 from media.subtitles import allocate_single_line_caption_events, split_caption_by_pixel_width
 
@@ -45,7 +46,7 @@ def write_broadcast_ass(path, timed_lines, start_time, *, presentation, opencc_c
             sub_txt = presentation.strip_bracket_tags(sub_txt)
             if not sub_txt:
                 continue
-            highlighted = re.sub(kw_pat, r"{\\b1\\c&H0024BFFF&}\1{\\b0\\c&H00FFFFFF&}", sub_txt)
+            highlighted = highlight_ass_keywords(sub_txt, kw_pat, base_colour="&H00FFFFFF&")
             events.append(
                 f"Dialogue: 0,{fmt_ass_t(segment_cur)},{fmt_ass_t(sub_end)},Default,,0,0,0,,{{\\an2\\q2\\pos({MAIN_VIDEO_WIDTH // 2},{MAIN_VIDEO_HEIGHT - 18})}}{highlighted}"
             )
