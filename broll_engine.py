@@ -390,16 +390,27 @@ def _episode_pool_candidates(query, orientation, *, limit=10):
     return selected
 
 
-def _score_video_relevance(path, query):
+def _score_video_relevance(path, query, asset_record=None):
+    model_id = "open_clip:ViT-B-32:laion2b_s34b_b79k"
+    if asset_record:
+        persisted = media_asset_library.get_visual_screening(asset_record, query, model_id)
+        if persisted:
+            _audit_broll("visual_persistent_cache_hit", media_type="video", query=query,
+                         asset_key=asset_record.get("asset_key"))
+            return persisted
     if is_video_score_cached(path, query):
         _audit_broll("visual_cache_hit", media_type="video", query=query,
                      path=os.path.basename(path))
-        return score_video_relevance(path, query)
-    allowed, reason, snapshot = broll_budget.reserve("video_scores")
-    if not allowed:
-        _audit_broll("budget_exhausted", budget="video_scores", reason=reason, snapshot=snapshot)
-        return {"available": False, "accepted": False, "score": 0.0, "reason": reason, "model": "OpenCLIP budget guard"}
-    return score_video_relevance(path, query)
+        result = score_video_relevance(path, query)
+    else:
+        allowed, reason, snapshot = broll_budget.reserve("video_scores")
+        if not allowed:
+            _audit_broll("budget_exhausted", budget="video_scores", reason=reason, snapshot=snapshot)
+            return {"available": False, "accepted": False, "score": 0.0, "reason": reason, "model": "OpenCLIP budget guard"}
+        result = score_video_relevance(path, query)
+    if asset_record and result.get("available"):
+        media_asset_library.set_visual_screening(asset_record, query, result, model_id)
+    return result
 
 
 
@@ -683,7 +694,7 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
             )
         if record:
             local = record["path"]
-            visual = _score_video_relevance(local, query)
+            visual = _score_video_relevance(local, query, record)
             _audit_broll(
                 "library_visual_screen", query=query,
                 asset_key=record.get("asset_key"), title=record.get("title", ""),
@@ -869,7 +880,7 @@ def fetch_pixabay_broll_reel(
                 _audit_broll("metadata_rejected", provider="asset_library", query=query,
                              asset_id=key, reason=relevance.get("reason"), relevance=relevance)
                 continue
-            visual = _score_video_relevance(record["path"], query)
+            visual = _score_video_relevance(record["path"], query, record)
             _audit_broll(
                 "library_visual_screen", query=query, asset_key=key,
                 title=record.get("title", ""), visual_relevance=visual,
