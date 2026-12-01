@@ -210,6 +210,7 @@ def _build_image_motion_filter(width, height, motion="slow_zoom_in", duration_se
     )
 
 
+@broll_budget.track_operation
 def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL, image_types=None, motion='slow_zoom_in'):
     """將通過 OpenCLIP 驗證的 Pixabay 照片製成慢速推鏡影片。"""
     try:
@@ -620,6 +621,7 @@ def _save_short_library_clip(source_path, metadata, orient, query):
             return None
 
 
+@broll_budget.track_operation
 def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/broll_cache"):
     """取得一支 1080p 實景動態影片的本地快取路徑。
 
@@ -811,6 +813,7 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
     print(f"[Pixabay B-Roll] 查詢失敗 ({last_reason})，不重複使用舊素材，回傳無素材")
     return None
 
+@broll_budget.track_operation
 def fetch_pixabay_broll_reel(
     keywords,
     duration_seconds,
