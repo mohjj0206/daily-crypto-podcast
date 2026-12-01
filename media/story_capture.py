@@ -61,7 +61,7 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                 safeBottom:+safeBottom().toFixed(1), attempts:18, visibleTargets:targets.filter(el => el.getClientRects().length).length};
             }""")
             print("[STORY_SLIDE_LAYOUT_AUDIT] " + JSON.stringify(layout_audit))
-            if (!layout_audit.get("passed")):
+            if not layout_audit.get("passed"):
                 raise RuntimeError(
                     f"[Minimal] 第 {idx + 1} 頁簡報內容超出下方 20% 安全區：{layout_audit}"
                 )
