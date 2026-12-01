@@ -65,6 +65,33 @@ class TutorialEpisodeModuleTests(unittest.TestCase):
         self.assertTrue(callable(render_tutorial_episode))
 
 
+class AvatarCompositorSubtitleScalingTests(unittest.TestCase):
+    def test_missing_optional_ass_file_is_ignored(self):
+        from media.avatar_compositor import _scale_ass_font_sizes
+        with tempfile.TemporaryDirectory() as directory:
+            missing = os.path.join(directory, "missing.ass")
+            _scale_ass_font_sizes(missing, 1.5)
+            self.assertFalse(os.path.exists(missing))
+
+    def test_ass_font_scaling_is_idempotent(self):
+        from media.avatar_compositor import _scale_ass_font_sizes
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "captions.ass")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(
+                    "[Script Info]\\nScriptType: v4.00+\\n\\n"
+                    "[V4+ Styles]\\n"
+                    "Format: Name, Fontname, Fontsize, PrimaryColour\\n"
+                    "Style: Default,Arial,40,&H00FFFFFF\\n"
+                )
+            _scale_ass_font_sizes(path, 1.5)
+            first = open(path, "r", encoding="utf-8").read()
+            _scale_ass_font_sizes(path, 1.5)
+            second = open(path, "r", encoding="utf-8").read()
+            self.assertEqual(first, second)
+            self.assertIn("Style: Default,Arial,60,", second)
+
+
 class MainRendererModuleTests(unittest.TestCase):
     def test_main_renderer_is_exposed_without_starting_pipeline(self):
         self.assertTrue(callable(render_main_video))
@@ -463,11 +490,11 @@ class AvatarModuleTests(unittest.TestCase):
 
         command = run.call_args.args[0]
         graph = command[command.index("-filter_complex") + 1]
-        self.assertIn("crop=iw:trunc(ih*0.9/2)*2:0:0", graph)
-        self.assertIn("pad=iw:ih*10/9:0:0:color=0x090d16", graph)
+        self.assertIn("crop=iw:trunc(ih*0.8/2)*2:0:0", graph)
+        self.assertIn("pad=iw:ih*1.25:0:0:color=0x090d16", graph)
         self.assertIn("short.ass", graph)
-        self.assertIn("overlay=x=27:y=1556", graph)
-        self.assertIn("overlay=x=881:y=1556", graph)
+        self.assertIn("overlay=x=27:y=1599", graph)
+        self.assertIn("overlay=x=795:y=1599", graph)
         self.assertIn("between(t,1.000000,2.000000)", graph)
         self.assertIn("between(t,3.000000,4.000000)", graph)
         self.assertEqual(command[-1], "short_final.mp4")
@@ -498,8 +525,8 @@ class AvatarModuleTests(unittest.TestCase):
         self.assertIn("custom.ass", graph)
         self.assertIn("crop=iw:trunc(ih*0.9/2)*2:0:0", graph)
         self.assertIn("pad=iw:ih*10/9:0:0:color=0x090d16", graph)
-        self.assertIn("overlay=x=48:y=907", graph)
-        self.assertIn("overlay=x=1776:y=907", graph)
+        self.assertIn("overlay=x=48:y=899", graph)
+        self.assertIn("overlay=x=1726:y=899", graph)
         self.assertIn("scale=96:96,format=rgba[cat_idle_scaled]", graph)
         self.assertIn("scale=96:96,format=rgba[dog_idle_scaled]", graph)
         self.assertIn("[cat_talk_scaled]", graph)
