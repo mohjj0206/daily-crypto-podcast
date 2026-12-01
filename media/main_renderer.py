@@ -415,6 +415,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                 # B-Roll：優先根據「本頁實際播報標題＋內文」即時產生搜尋詞，
                 # 不再依賴上游可能不存在的 planned_item["broll_query"]。
                 visual_type = str(planned_item.get("visual_type") or "broll").lower()
+                if visual_type in ("illustration", "vector"):
+                    visual_type = "broll"
                 broll_query = str(planned_item.get("visual_query") or "").strip() or presentation.assign_broll_query({
                     "title": title,
                     "body": body,
@@ -423,11 +425,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                 })
                 # 有正式數據圖表時讓圖表成為主視覺；不以素材庫背景搶走資訊焦點。
                 use_native_data_visual = visual_type in ("chart", "native") and bool(chart_path or ctype == "gauge")
-                preferred_image_types = {
-                    "photo": ("photo",),
-                    "illustration": ("illustration",),
-                    "vector": ("vector",),
-                }.get(visual_type)
+                preferred_image_types = ("photo",)
                 slide_duration = float(slide_durations[idx - 1])
                 broll_path = None
                 manifest_before = list(broll_engine.get_episode_manifest())
@@ -499,7 +497,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "visual_type": visual_type,
                     "composition": planned_item.get("composition") or (
                         "none" if visual_type in ("chart", "native")
-                        else "side_panel" if visual_type in ("photo", "illustration", "vector", "infographic")
+                        else "side_panel" if visual_type in ("photo", "infographic")
                         else "full_bleed"
                     ),
                     "motion": planned_item.get("motion") or "slow_zoom_in",
