@@ -63,19 +63,25 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
               // fractional. A 1px difference is normal rasterization noise, not visible
               // clipping; allow at most 3 CSS px while retaining a strict real-overflow gate.
               const geometryTolerance = 3;
+              const hasClippedScrollContent = el => {
+                const style = getComputedStyle(el);
+                const clips = [style.overflow, style.overflowX, style.overflowY]
+                  .some(value => value === "hidden" || value === "clip" || value === "auto" || value === "scroll");
+                return clips && el.scrollHeight > el.clientHeight + 2;
+              };
               const overflows = () => {
                 const contentRect = content.getBoundingClientRect();
-                return content.scrollHeight > content.clientHeight + 2 ||
+                return hasClippedScrollContent(content) ||
                   contentRect.bottom > safeBottom() + geometryTolerance ||
                   visibleTargets().some(el => {
                     const rect = el.getBoundingClientRect();
-                    return el.scrollHeight > el.clientHeight + 2 ||
+                    return hasClippedScrollContent(el) ||
                       rect.bottom > safeBottom() + geometryTolerance;
                   });
               };
-              const minSize = el => el.matches(".big") ? 34 : el.matches(".metric-value") ? 26 : 18;
+              const minSize = el => el.matches(".big") ? 28 : el.matches(".metric-value") ? 26 : 18;
               let fitAttempts = 0;
-              for (let attempt = 0; attempt < 24 && overflows(); attempt++) {
+              for (let attempt = 0; attempt < 40 && overflows(); attempt++) {
                 fitAttempts = attempt + 1;
                 if (attempt === 0) stage.classList.add("fit-compact");
                 if (attempt === 5) stage.classList.add("fit-dense");
@@ -95,7 +101,7 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                   safeBottom: +safeEdge.toFixed(1),
                   scrollHeight: el.scrollHeight,
                   clientHeight: el.clientHeight,
-                  clipped: el.scrollHeight > el.clientHeight + 2 ||
+                  clipped: hasClippedScrollContent(el) ||
                     rect.bottom > safeEdge + geometryTolerance
                 };
               }).filter(item => item.clipped);
