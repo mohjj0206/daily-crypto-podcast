@@ -86,8 +86,8 @@ def remove_publish_time(text):
 
 
 _SLIDE_ARTIFACT_LINE = re.compile(
-    r"(?im)^\\s*(?:\\[\\s*SLIDE[_\\s-]*\\d+\\s*\\]|"
-    r"(?:第\\s*\\d+\\s*(?:頁|張))|(?:page|slide)\\s*#?\\s*\\d+)\\s*$"
+    r"(?im)^\s*(?:\[\s*SLIDE[_\s-]*\d+\s*\]|"
+    r"(?:第\s*\d+\s*(?:頁|張))|(?:page|slide)\s*#?\s*\d+)\s*$"
 )
 
 
@@ -95,8 +95,8 @@ def clean_slide_text(text):
     """移除簡報控制標記／頁碼殘留，不碰正文中的價格、日期或指標數字。"""
     cleaned = remove_publish_time(text)
     cleaned = _SLIDE_ARTIFACT_LINE.sub("", cleaned)
-    cleaned = re.sub(r"(?im)^\\s*\\[/?SLIDE[_\\s-]*\\d+\\]\\s*", "", cleaned)
-    return re.sub(r"\\n{3,}", "\\n\\n", cleaned).strip()
+    cleaned = re.sub(r"(?im)^\s*\[/?SLIDE[_\s-]*\d+\]\s*", "", cleaned)
+    return re.sub(r"\n{3,}", "\n\n", cleaned).strip()
 
 
 def clean_slide_title(title):
