@@ -146,6 +146,8 @@ def build_motion_script(duration, mode="daily", motion="auto"):
     bars.forEach((bar,index) => play(bar, [
       {transform:"scaleX(0)"},{transform:"scaleX(1)"}
     ], {duration:900, delay:260+Math.min(index*160,960), easing:"cubic-bezier(.16,1,.3,1)"}));
+    root.querySelectorAll(".is-active, .active, .is-flow-active").forEach(animateActive);
+
     const values = Array.from(root.querySelectorAll(".metric-value, .gauge-value"));
     values.forEach((value,index) => play(value, [
       {opacity:.35, transform:"scale(.78)"},
@@ -165,7 +167,7 @@ def build_motion_script(duration, mode="daily", motion="auto"):
   }
   const observer = new MutationObserver(records => {
     for (const record of records) {
-      if (record.type !== "attributes") continue;
+      if (record.type !== "attributes" || !started) continue;
       const el = record.target;
       if (el.classList.contains("is-active") || el.classList.contains("active") ||
           el.classList.contains("is-flow-active")) {
