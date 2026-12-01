@@ -7,6 +7,8 @@ class SlideMotionTests(unittest.TestCase):
         script = build_motion_script(14, "daily", "pan_left")
         self.assertIn("window.startPresentationMotion", script)
         self.assertIn("MutationObserver", script)
+        self.assertIn('record.type !== "attributes" || !started', script)
+        self.assertIn('querySelectorAll(".is-active, .active, .is-flow-active")', script)
         self.assertIn("pan_left", script)
         self.assertIn("duration = 14.0", script)
 
