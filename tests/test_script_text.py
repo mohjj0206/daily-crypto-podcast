@@ -30,6 +30,10 @@ class ScriptTextTests(unittest.TestCase):
         self.assertEqual(clean_slide_title("1. 市場焦點一｜BTC 長期趨勢"), "BTC 長期趨勢")
         self.assertEqual(clean_slide_text("BTC（發布時間：2026-11-29）"), "BTC")
 
+    def test_slide_control_number_artifacts_are_removed_without_losing_real_numbers(self):
+        cleaned = clean_slide_text("[SLIDE_12]\n第 3 頁\nBTC 價格 $87,500，RSI 42。\nPage 4")
+        self.assertEqual(cleaned, "BTC 價格 $87,500，RSI 42。")
+
     def test_long_term_terms_and_news_summary(self):
         self.assertEqual(normalize_long_term_terms("HODLers 與位元汪"), "長期持有者 與比特汪")
         positive, risk = split_news_summary("利多：ETF 資金流入；風險：市場波動")
