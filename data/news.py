@@ -526,17 +526,22 @@ def _enrich_news_entry(index, item, headers):
     entry = item[1] if isinstance(item, tuple) and len(item) == 2 else item
     if not isinstance(entry, dict):
         return index, item, "invalid entry"
-    if rss_content_length(entry) >= 120:
-        return index, item, "RSS text sufficient"
+    # A short RSS summary is not a full article. Only skip the page fetch when
+    # an actual full_text field or embedded content is substantively long.
+    existing_full_text = _html_to_text(str(entry.get("full_text") or ""))
+    if len(existing_full_text) >= 600:
+        return index, item, f"existing full text {len(existing_full_text)} chars"
     embedded_text = _rss_embedded_full_text(entry)
-    if len(embedded_text) >= 120:
-        entry["full_text"] = embedded_text[:2500]
-        return index, item, f"embedded RSS text {min(len(embedded_text), 2500)} chars"
+    if len(embedded_text) >= 600:
+        entry["full_text"] = embedded_text[:5000]
+        return index, item, f"embedded RSS article {min(len(embedded_text), 5000)} chars"
     full_text = _fetch_news_full_text(entry, headers)
     if len(full_text) >= 120:
-        entry["full_text"] = full_text
-        return index, item, f"fetched {len(full_text)} chars"
-    return index, item, "insufficient source text"
+        entry["full_text"] = full_text[:5000]
+        return index, item, f"fetched article {len(entry['full_text'])} chars"
+    return index, item, (
+        f"short source extract ({len(full_text)} chars); retained summary separately"
+    )
 
 
 def enrich_top_news_with_full_text(news_list, max_articles=4, max_workers=5):
