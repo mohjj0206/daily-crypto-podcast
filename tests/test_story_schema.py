@@ -48,7 +48,7 @@ class StorySchemaTests(unittest.TestCase):
             "topic_title": "BTC 研究",
             "opening": [{"role": "男", "text": "位元汪開場"}],
             "slides": [
-                {"big": "空白頁", "lines": [], "dialogue": [{"role": "男", "text": "略過"}]},
+                {"big": "空白頁", "lines": [], "dialogue": []},
                 {
                     "big": "BTC 現價",
                     "lines": ["市場焦點這句很長超過上限", "數據觀察"],
@@ -61,6 +61,22 @@ class StorySchemaTests(unittest.TestCase):
         self.assertEqual(len(result["slides"]), 1)
         self.assertLessEqual(len(result["slides"][0]["lines"][0]), MAX_LINE_CHARS)
         self.assertIn("比特汪", result["opening"][0][1])
+
+    def test_dialogue_only_slide_is_preserved_without_visual_copy(self):
+        raw = {
+            "topic_title": "不能遺失口播",
+            "slides": [{
+                "big": "完整章節標題",
+                "lines": [],
+                "dialogue": [{"role": "女", "text": "這段有完整的研究口播，即使沒有視覺文案也必須保留。"}],
+                "source_sections": ["研究背景"],
+            }],
+        }
+        result = _normalize_story(json.dumps(raw, ensure_ascii=False), [], {})
+        self.assertEqual(len(result["slides"]), 1)
+        self.assertTrue(result["slides"][0]["dialogue"])
+        self.assertEqual(result["slides"][0]["lines"], ["完整章節標題"])
+        self.assertEqual(result["slides"][0]["source_sections"], ["研究背景"])
 
     def test_story_normalization_preserves_tts_emotion_markers_in_dialogue(self):
         raw = {
