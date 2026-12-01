@@ -88,17 +88,16 @@ class ProductionLearningTests(unittest.TestCase):
                 "outputs": {
                     "main": {
                         "rendered_visual_qa": {"warnings": [{
-                            "code": "frozen_frame",
+                            "code": "long_still_run_suspected",
                             "message": "停格",
                             "timestamp_seconds": 12.5,
                         }]},
                         "rendered_scene_relevance_qa": {"scenes": [{
                             "status": "rejected",
                             "reason": "相似度不足",
-                            "start_seconds": 15.0,
-                            "end_seconds": 19.0,
-                            "score": 0.12,
-                            "threshold": 0.22,
+                            "timestamp_seconds": 17.0,
+                            "query": "bitcoin mining",
+                            "relevance": {"score": 0.12, "threshold": 0.22, "reason": "visual_similarity_below_threshold"},
                         }]},
                     }
                 },
@@ -111,10 +110,11 @@ class ProductionLearningTests(unittest.TestCase):
                 report_path=str(Path(directory) / "learning.json"),
             )
             codes = {item["code"] for item in report["findings"]}
-            self.assertIn("frozen_frame", codes)
+            self.assertIn("long_still_run_suspected", codes)
             self.assertIn("scene_relevance_rejected", codes)
             rejected = next(item for item in report["findings"] if item["code"] == "scene_relevance_rejected")
-            self.assertEqual(rejected["details"]["start_seconds"], 15.0)
+            self.assertEqual(rejected["details"]["timestamp_seconds"], 17.0)
+            self.assertEqual(rejected["details"]["score"], 0.12)
 
 
 if __name__ == "__main__":
