@@ -110,7 +110,7 @@ def capture_slide_video(
               const title = document.querySelector('.frame h1');
               const content = document.querySelector('.content');
               const hasRenderableContent = el => {
-                const text = (el.innerText || el.textContent || '').replace(/\\s+/g, '').trim();
+                const text = (el.innerText || el.textContent || '').replace(/\s+/g, '').trim();
                 return text.length > 0 || !!el.querySelector('img, svg, canvas, video');
               };
               const active = [...document.querySelectorAll(
