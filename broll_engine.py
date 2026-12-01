@@ -109,7 +109,7 @@ def _save_history():
 
 def _record_query_feedback(query, outcome):
     """Persist query outcomes so later episodes can prioritize proven searches."""
-    key = re.sub(r"\\s+", " ", str(query or "")).strip().lower()
+    key = re.sub(r"\s+", " ", str(query or "")).strip().lower()
     if not key or outcome not in {"hits", "no_hits", "selected", "visual_rejected"}:
         return
     row = _query_feedback.setdefault(key, {
@@ -137,7 +137,7 @@ def _rank_queries_by_history(queries):
     indexed = list(enumerate(queries or []))
     def score(item):
         index, query = item
-        row = _query_feedback.get(re.sub(r"\\s+", " ", str(query)).strip().lower(), {})
+        row = _query_feedback.get(re.sub(r"\s+", " ", str(query)).strip().lower(), {})
         attempts = int(row.get("attempts", 0))
         selected = int(row.get("selected", 0))
         no_hits = int(row.get("no_hits", 0))
@@ -271,6 +271,10 @@ def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL,
             "segment_seconds": round(duration, 3),
             "visual_relevance": {"accepted": True, "method": "OpenCLIP image screening"},
         })
+        learned_query = image_record.get("search_query") or (
+            keywords[0] if isinstance(keywords, (list, tuple)) and keywords else keywords
+        )
+        _record_query_feedback(learned_query, "selected")
     return output
 
 def get_episode_stats():
