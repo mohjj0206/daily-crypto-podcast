@@ -236,3 +236,30 @@ Additional controls:
 - The per-episode budget snapshot is included in the B-roll audit summary so future QA/learning reports can show how much time, API, download and CLIP capacity was consumed.
 
 The limits can be tuned through `BROLL_MAX_API_REQUESTS`, `BROLL_MAX_IMAGE_API_REQUESTS`, `BROLL_MAX_VIDEO_SCORES`, `BROLL_MAX_IMAGE_SCORES`, `BROLL_MAX_DOWNLOADS` and `BROLL_MAX_SECONDS`. Values are non-negative integers; invalid values fall back to safe defaults. These are caps, not targets.
+
+## Phase 10 — mandatory post-render editorial quality verification
+
+A successful render and a valid MP4 are necessary, but they do not prove that the finished programme is editorially correct. Every output passed to `attach_output_validation()` now receives a separate `production_quality_audit` after FFprobe and rendered-frame checks.
+
+The report keeps technical integrity and editorial quality as separate dimensions:
+
+1. **Video / timeline bounds** — compare the normalized visual timeline with the actual FFprobe duration; flag negative starts or scenes extending beyond the finished video. Intentional intro/outro margins are recorded, not automatically treated as errors.
+2. **Narration / visual / subtitle timing** — use the actual TTS utterance start/end intervals and compute overlap against each slide/scene and subtitle event. Missing or partial coverage is reported by utterance and timestamp.
+3. **Narration / subtitle text** — compare the concatenated actual TTS text with the timed subtitle-event text after removing ASS/HTML markup and punctuation. The default similarity warning threshold is 0.80.
+4. **Narration / slide content** — preserve the actual slide/card text in each visual timeline record, map the TTS utterances overlapping that slide, and calculate CJK-bigram / Latin-token overlap. This is a conservative screen for wrong-page or unrelated-slide mistakes, not a semantic proof; the report explicitly labels it as a heuristic.
+5. **Rendered video / visual relevance** — carry forward the existing sampled-frame checks for black/stalled frames and OpenCLIP scene-to-query relevance. Skipped or unavailable checks are marked `not_checked`, never silently counted as a pass.
+
+Each output receives a `production_quality_audit` object with dimension-level status, counts, timestamps, evidence and findings. The unified `production_qa_report.json` adds a `post_render_editorial_quality` stage, per-output audits and warnings. `production_learning_report.json` ingests these findings so recurring subtitle, slide, timing and rendered-scene issues become actionable next-run recommendations.
+
+Quality findings are advisory and do not invalidate an otherwise technically valid MP4 or unexpectedly block the existing publish flow. Missing evidence is reported as `partial` / `not_checked`, not `passed`. The technical publish gate remains separate.
+
+### Mini Story output-specific correction
+- The post-Shorts asset-inventory refresh previously rebuilt `story_broll_manifest.json` without carrying forward the original `narration_segments`; this could erase the main video's utterance-level alignment evidence just before final validation.
+- The refresh now preserves the complete original `extra` object.
+- Mini Story Shorts now writes its own `story_short_broll_manifest.json`, with its own rebased narration intervals, subtitle events, visual intervals and slide text. Main and Shorts are independently audited against their own timelines and actual MP4 outputs.
+
+### Phase 10 validation
+- Added tests for clean cross-modal alignment, subtitle-text mismatch, visual timeline overflow, slide-text relevance and missing-evidence handling.
+- Added a learning-history test proving post-render findings are retained even when the MP4 itself passed.
+- The validation workflow compiles the new audit module and runs the complete test suite.
+- No live production render or YouTube upload is started by these code changes.
