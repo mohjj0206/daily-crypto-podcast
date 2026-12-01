@@ -445,9 +445,9 @@ def _build_custom_prompt(material, prices, target_min_chars=None, target_max_cha
 
 def build_custom_story(material, prices):
     """優先辨識已完成的主持人逐字稿，直接分鏡保留；一般研究筆記才交由 AI 編劇。"""
-    transcript_markers = len(re.findall(r"^主持人\\s*[AB]\\s*[：:]", material or "", re.MULTILINE))
+    transcript_markers = len(re.findall(r"^主持人\s*[AB]\s*[：:]", material or "", re.MULTILINE))
     act_markers = len(re.findall(
-        r"^第[一二三四五六七八九十百零〇\\d]+幕[：:].+$",
+        r"^第[一二三四五六七八九十百零〇\d]+幕[：:].+$",
         material or "", re.MULTILINE
     ))
     if act_markers >= 2 and transcript_markers >= 4:
@@ -490,8 +490,6 @@ def build_custom_story(material, prices):
             f"標準化後口播 {spoken_chars:,} 字；章節 {len(required_sections)}/{len(required_sections)}。"
         )
         return story
-
-    """把 CHATGPT.txt 自訂深度素材改寫為頁數彈性的深度分析長談。"""
 
     """把 CHATGPT.txt 自訂深度素材改寫為頁數彈性的深度分析長談。
 
