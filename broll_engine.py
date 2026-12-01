@@ -1008,7 +1008,6 @@ def fetch_pixabay_broll_reel(
 
     if not selected:
         # 完全沒有影片候選時，仍必須先嘗試圖片；超過 180 秒的長段以原生動態底片補尾。
-        _episode_stats[orient]["requested"] += required
         image_reel = None
         image_target_duration = min(target_duration, 180.0)
         if not broll_budget.exhausted("elapsed_seconds"):
