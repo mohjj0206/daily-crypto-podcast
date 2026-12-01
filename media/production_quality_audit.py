@@ -11,17 +11,17 @@ import re
 
 def _plain_text(value):
     text = str(value or "")
-    text = re.sub(r"\\{[^}]*\\}", "", text)
+    text = re.sub(r"\{[^}]*\}", "", text)
     text = re.sub(r"<[^>]+>", "", text)
     text = text.replace("\\N", " ").replace("\\n", " ")
-    text = re.sub(r"\\s+", "", text).lower()
-    return re.sub(r"[^0-9a-z\\u3400-\\u9fff]", "", text)
+    text = re.sub(r"\s+", "", text).lower()
+    return re.sub(r"[^0-9a-z\u3400-\u9fff]", "", text)
 
 
 def _tokens(value):
     text = _plain_text(value)
     tokens = set(re.findall(r"[a-z0-9]+", text))
-    cjk = re.findall(r"[\\u3400-\\u9fff]", text)
+    cjk = re.findall(r"[\u3400-\u9fff]", text)
     tokens.update(cjk[index] + cjk[index + 1] for index in range(len(cjk) - 1))
     return tokens
 
