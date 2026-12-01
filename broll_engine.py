@@ -1071,8 +1071,7 @@ def fetch_pixabay_broll_reel(
                         _write_concat_list(concat_path, [image_reel, fallback_path])
                         subprocess.run(
                             ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", concat_path,
-                             "-c:v", "libx264", "-preset", "ultrafast", "-crf", "27",
-                             "-pix_fmt", "yuv420p", reel_path],
+                             "-c:v", "copy", reel_path],
                             check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45,
                         )
                     final_duration = _probe_media_duration(reel_path)
