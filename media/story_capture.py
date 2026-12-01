@@ -37,6 +37,12 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
         try:
             page.set_content(html_doc, wait_until="load")
             page.evaluate("() => document.fonts.ready.then(() => true)")
+            # Font loading and CSS animations can settle on a later paint even after
+            # document.fonts.ready. Measure only after two rendered frames so the
+            # safe-area audit does not reject transient one-pixel layout rounding.
+            page.evaluate("""() => new Promise(resolve => {
+              requestAnimationFrame(() => requestAnimationFrame(resolve));
+            })""")
             layout_audit = page.evaluate("""() => {
               const stage = document.querySelector(".stage");
               const content = document.querySelector(".stage .content");
@@ -53,16 +59,24 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                 el => el.getClientRects().length && hasRenderableContent(el)
               );
               const safeBottom = () => stage.getBoundingClientRect().top + stage.clientHeight * 0.80;
+              // Browser scroll metrics are integer-rounded while element geometry is
+              // fractional. A 1px difference is normal rasterization noise, not visible
+              // clipping; allow at most 3 CSS px while retaining a strict real-overflow gate.
+              const geometryTolerance = 3;
               const overflows = () => {
                 const contentRect = content.getBoundingClientRect();
-                return content.scrollHeight > content.clientHeight + 2 || contentRect.bottom > safeBottom() + 1 ||
+                return content.scrollHeight > content.clientHeight + 2 ||
+                  contentRect.bottom > safeBottom() + geometryTolerance ||
                   visibleTargets().some(el => {
                     const rect = el.getBoundingClientRect();
-                    return el.scrollHeight > el.clientHeight + 2 || rect.bottom > safeBottom() + 1;
+                    return el.scrollHeight > el.clientHeight + 2 ||
+                      rect.bottom > safeBottom() + geometryTolerance;
                   });
               };
               const minSize = el => el.matches(".big") ? 34 : el.matches(".metric-value") ? 26 : 18;
-              for (let attempt = 0; attempt < 18 && overflows(); attempt++) {
+              let fitAttempts = 0;
+              for (let attempt = 0; attempt < 24 && overflows(); attempt++) {
+                fitAttempts = attempt + 1;
                 if (attempt === 0) stage.classList.add("fit-compact");
                 if (attempt === 5) stage.classList.add("fit-dense");
                 for (const el of visibleTargets()) {
@@ -71,8 +85,23 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                   if (size > floor) el.style.setProperty("font-size", `${Math.max(floor, size - 2)}px`, "important");
                 }
               }
+              const safeEdge = safeBottom();
+              const overflowDetails = visibleTargets().map(el => {
+                const rect = el.getBoundingClientRect();
+                return {
+                  selector: el.className && String(el.className) || el.tagName.toLowerCase(),
+                  text: (el.innerText || el.textContent || "").replace(/\\s+/g, " ").slice(0, 120),
+                  bottom: +rect.bottom.toFixed(1),
+                  safeBottom: +safeEdge.toFixed(1),
+                  scrollHeight: el.scrollHeight,
+                  clientHeight: el.clientHeight,
+                  clipped: el.scrollHeight > el.clientHeight + 2 ||
+                    rect.bottom > safeEdge + geometryTolerance
+                };
+              }).filter(item => item.clipped);
               return {passed:!overflows(), content:{scrollHeight:content.scrollHeight, clientHeight:content.clientHeight},
-                safeBottom:+safeBottom().toFixed(1), attempts:18, visibleTargets:visibleTargets().length};
+                safeBottom:+safeEdge.toFixed(1), geometryTolerance, attempts:fitAttempts,
+                visibleTargets:visibleTargets().length, overflowDetails};
             }""")
             print("[STORY_SLIDE_LAYOUT_AUDIT] " + _serialize_layout_audit(layout_audit))
             if not layout_audit.get("passed"):

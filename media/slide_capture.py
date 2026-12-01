@@ -120,9 +120,17 @@ def capture_slide_video(
                 const text = (el.innerText || el.textContent || '').replace(/\s+/g, '').trim();
                 return text.length > 0 || !!el.querySelector('img, svg, canvas, video');
               };
+              const isVisibleContent = el => {
+                if (!el.getClientRects().length || !hasRenderableContent(el)) return false;
+                const r = el.getBoundingClientRect();
+                const style = getComputedStyle(el);
+                return r.width > 1 && r.height > 1 &&
+                  style.display !== 'none' && style.visibility !== 'hidden' &&
+                  parseFloat(style.opacity || '1') > 0.01;
+              };
               const active = [...document.querySelectorAll(
                 '.reveal-node, .frame li, .impact-quote-text, .impact-sub, .step-text, .versus-body, .timeline-card, .spotlight-card, .metric-card'
-              )].filter(el => el.getClientRects().length && hasRenderableContent(el))
+              )].filter(isVisibleContent)
                 .map(el => {
                   const r = el.getBoundingClientRect();
                   return {
@@ -138,7 +146,7 @@ def capture_slide_video(
                 });
               const frameRect = frame ? frame.getBoundingClientRect() : null;
               const centeredNodes = [...document.querySelectorAll('.reveal-node.is-active')]
-                .filter(el => el.getClientRects().length && hasRenderableContent(el))
+                .filter(isVisibleContent)
                 .map(el => {
                   const r = el.getBoundingClientRect();
                   return +Math.abs((r.left + r.right) / 2 - innerWidth / 2).toFixed(1);

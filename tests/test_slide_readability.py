@@ -14,7 +14,10 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("top:2% !important", slide_source)
         self.assertIn("max-height:78% !important", slide_source)
         self.assertIn("content.scrollHeight > content.clientHeight + 2", capture_source)
-        self.assertIn("rect.bottom > safeBottom() + 1", capture_source)
+        self.assertIn("geometryTolerance = 3", capture_source)
+        self.assertIn("safeBottom() + geometryTolerance", capture_source)
+        self.assertIn("overflowDetails", capture_source)
+        self.assertIn("requestAnimationFrame(() => requestAnimationFrame(resolve))", capture_source)
         self.assertIn("STORY_SLIDE_LAYOUT_AUDIT", capture_source)
         self.assertLess(
             capture_source.index("STORY_SLIDE_LAYOUT_AUDIT"),
@@ -119,6 +122,10 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("hasRenderableContent(el)", daily_capture)
         self.assertIn("hasRenderableContent", daily_renderer)
         self.assertIn("hasRenderableContent(item)", daily_renderer)
+        self.assertIn("rect.width > 1 && rect.height > 1", daily_renderer)
+        self.assertIn('style.visibility !== "hidden"', daily_renderer)
+        self.assertIn("isVisibleContent", daily_capture)
+        self.assertIn("r.width > 1 && r.height > 1", daily_capture)
         self.assertIn("hasRenderableContent", story_capture_source)
         self.assertIn("visibleTargets().some(el =>", story_capture_source)
         self.assertIn("visibleTargets().length", story_capture_source)
