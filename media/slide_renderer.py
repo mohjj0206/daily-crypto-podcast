@@ -1208,7 +1208,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
       }}
       frame.dataset.editorialTypographyApplied = "true";
     }}
-    const minTitleSize = 20;
+        const minTitleSize = 20;
     const minBodySize = 18;
     const baseFontSizes = new Map(
       [title, ...allItems].map(el => [el, parseFloat(getComputedStyle(el).fontSize)])
