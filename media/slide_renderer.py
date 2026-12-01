@@ -1302,14 +1302,16 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
     let clockOffset = 0;
     function apply(activeIndex) {{
       const hasActiveOverlay = activeIndex >= 0 && activeIndex < nodes.length;
+      const cumulativeTimeline = !!document.querySelector(".timeline-steps-layout");
       if (frame) frame.classList.toggle("is-overlay-hidden", !hasActiveOverlay);
       for (let i = 0; i < nodes.length; i++) {{
         const node = nodes[i];
         const active = i === activeIndex;
+        const completed = cumulativeTimeline && i < activeIndex;
         node.classList.remove("is-hidden", "is-active", "is-dimmed");
-        if (active) {{
+        if (active || completed) {{
           node.style.removeProperty("display");
-          node.classList.add("is-active");
+          node.classList.add(active ? "is-active" : "is-dimmed");
         }} else {{
           node.style.setProperty("display", "none", "important");
           node.classList.add("is-hidden");
