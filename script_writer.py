@@ -137,6 +137,29 @@ def generate_script(mdata, dca_data, config):
         if not config["is_test"]:
             import daily_learner
             daily_learner.remember_catchphrases(cached.get("catchphrases"), is_test=False)
+        cached_script = cached.get("full_script") or ""
+        cached_slides = cached.get("visual_slides") or []
+        cached_entries = mdata.get("entries") or []
+        news_rows = []
+        for index, item in enumerate(cached_entries, 1):
+            entry = item[1] if isinstance(item, tuple) and len(item) == 2 else item
+            if isinstance(entry, dict):
+                summary = clean_txt(entry.get("summary") or "")
+                body = clean_txt(entry.get("full_text") or "")
+                news_rows.append({"index": index, "title": clean_txt(entry.get("title") or ""),
+                                  "summary_chars": len(summary), "full_text_chars": len(body),
+                                  "prompt_chars": len(body or summary[:300]), "has_full_text": bool(body)})
+        cached_report = build_integrity_report(
+            "daily_main",
+            {"news_count": len(news_rows), "news": news_rows},
+            {"cache_hit": True, "spoken_chars": spoken_char_count(cached_script),
+             "selected_slide_count": len(cached_slides), "tts_chars_pending": True,
+             "tts_duration_pending": True},
+            slides=cached_slides,
+            metadata={"cache_hit": True, "video_title": cached.get("video_title", "")},
+        )
+        cached["content_integrity"] = cached_report
+        write_integrity_report(cached_report)
         return cached
 
     is_test = config["is_test"]
@@ -672,6 +695,21 @@ def generate_tutorial_script(lesson, reference_note, config):
         if not bool(config.get("is_test")):
             import daily_learner
             daily_learner.remember_catchphrases(cached.get("catchphrases"), is_test=False)
+        cached_cards = cached.get("cards") or []
+        cached_report = build_integrity_report(
+            "tutorial",
+            {"lesson_title": lesson.get("title") or "",
+             "core_concept_count": len(lesson.get("core_concepts") or []),
+             "reference_note_chars": len(reference_note or "")},
+            {"cache_hit": True, "normalized_spoken_chars": int(cached.get("char_count") or 0),
+             "section_count": len(cached.get("sections") or []), "card_count": len(cached_cards),
+             "tts_chars_pending": True, "tts_duration_pending": True},
+            slides=[{"big": card.get("card_title") or "", "dialogue": card.get("lines") or []}
+                    for card in cached_cards if isinstance(card, dict)],
+            metadata={"cache_hit": True, "title": cached.get("title", "")},
+        )
+        cached["content_integrity"] = cached_report
+        write_integrity_report(cached_report)
         return cached
     is_test = bool(config.get("is_test"))
     concepts = "；".join(lesson.get("core_concepts") or [])
