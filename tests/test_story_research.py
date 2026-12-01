@@ -10,6 +10,7 @@ from scripts.story_research import (
     _section_coverage_keywords,
     _section_covered_by_content,
     _section_covered_by_tagged_slides,
+    build_transcript_story_data,
 )
 
 
@@ -124,6 +125,65 @@ class StoryResearchTests(unittest.TestCase):
         self.assertEqual(_custom_target_range("x" * 12000), (11000, 14000))
         self.assertEqual(_custom_target_range("x" * 22000), (16000, 20000))
         self.assertEqual(_custom_target_range("x" * 40000), (22000, 26000))
+
+    def test_detects_real_spoken_act_chapters_but_not_outline(self):
+        material = "\n".join([
+            "第一幕：大綱描述，不是逐字稿",
+            "第二幕：另一段大綱",
+            "第一幕：真正的第一幕",
+            "主持人 A：",
+            "這是第一幕的完整口播內容。" * 40,
+            "主持人 B：",
+            "這是第二段主持人內容。" * 40,
+            "第二幕：真正的第二幕",
+            "主持人 A：",
+            "第二幕也有足夠長度的原始口播內容。" * 40,
+        ])
+        sections = _extract_source_sections(material)
+        self.assertEqual(sections, ["第一幕：真正的第一幕", "第二幕：真正的第二幕"])
+
+    def test_builds_scene_data_from_authored_transcript_without_rewriting(self):
+        first = "這是一段不能被摘要或刪除的原始主持人口播內容。" * 50
+        second = "這是另一位主持人的完整原始口播內容，也必須逐字保留。" * 50
+        material = "\n".join([
+            "主題：比特幣量子風險研究",
+            "第一幕：量子風險的核心問題",
+            "主持人 A：",
+            first,
+            "主持人 B：",
+            second,
+            "第二幕：熊市與長期 DCA",
+            "主持人 A：",
+            first,
+            "主持人 B：",
+            second,
+        ])
+        data = build_transcript_story_data(material)
+        spoken = " ".join(
+            item["text"]
+            for slide in data["slides"]
+            for item in slide["dialogue"]
+        )
+        self.assertEqual(data["_transcript_act_count"], 2)
+        self.assertEqual(data["_transcript_spoken_chars"], len(first) * 2 + len(second) * 2)
+        compact_spoken = spoken.replace(" ", "")
+        self.assertIn(first, compact_spoken)
+        self.assertIn(second, compact_spoken)
+        self.assertTrue(all(len(slide["source_sections"]) == 1 for slide in data["slides"]))
+
+    def test_current_chatgpt_script_keeps_all_authored_spoken_acts(self):
+        from pathlib import Path
+
+        script_path = Path(__file__).resolve().parents[1] / "CHATGPT.TXT"
+        material = script_path.read_text(encoding="utf-8-sig")
+        data = build_transcript_story_data(material)
+        self.assertEqual(data["_transcript_act_count"], 45)
+        self.assertGreater(data["_transcript_spoken_chars"], 22000)
+        self.assertEqual(
+            _extract_source_sections(material),
+            [slide["source_sections"][0] for slide in data["slides"]
+             if slide["big"] == slide["source_sections"][0]][:45],
+        )
 
     def test_extracts_only_requested_h1_source_blocks(self):
         material = (
