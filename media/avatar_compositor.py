@@ -128,8 +128,10 @@ def mux_speaker_avatars(
     filters = [f"[0:v]{safe_video},ass='{subtitle}'[v_sub]"]
     avatar_size = int(avatar_size or max(72, round(int(video_height) * 0.135)))
     avatar_size = max(2, avatar_size - avatar_size % 2)
-    # Reserve the lower 20% for hosts and captions; keep avatars above the subtitle baseline.
-    avatar_y = round(int(video_height) * 0.825)
+    # Center enlarged hosts inside the physical lower 20% footer.
+    footer_top = round(int(video_height) * 0.80)
+    footer_height = int(video_height) - footer_top
+    avatar_y = footer_top + max(0, (footer_height - avatar_size) // 2)
     cat_position = cat_position or (round(int(video_width) * 0.025), avatar_y)
     dog_position = dog_position or (int(video_width) - avatar_size - round(int(video_width) * 0.025), avatar_y)
     for speaker in ("cat", "dog"):
