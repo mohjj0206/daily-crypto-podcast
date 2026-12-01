@@ -22,6 +22,7 @@ from scripts.evergreen import (
 )
 from scripts.text import clean_txt as _clean_shared_text
 from scripts.production import is_test_mode, youtube_upload_enabled
+from scripts.orchestrator import require_publish_ready
 from data.special_topic import (
     SUPPORTED_COINS,
     calc_rsi,
@@ -1504,6 +1505,7 @@ def run_coin_special():
         "topic_broll_manifest.json",
         {"main": {"path": "output_topic.mp4", "tolerance": 1.25}},
     )
+    require_publish_ready("production_qa_report.json", pipeline="coin_special")
     create_thumbnail(coin_code, title, market, topic_icon)
     upload_video(coin_code, title, dialogue_end, intro_duration, has_intro, slides, market)
 
