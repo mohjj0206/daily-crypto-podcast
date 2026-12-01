@@ -211,6 +211,33 @@ class ProductionFailureDiagnosticsTests(unittest.TestCase):
             self.assertEqual(qa["workflow_failure_diagnostics"]["failure_code"],
                              "external_ai_or_api_unavailable")
 
+    def test_terminal_slide_layout_failure_takes_priority_over_earlier_api_rate_limit(self):
+        from scripts.production_failure_diagnostics import capture_failure_diagnostics
+
+        with tempfile.TemporaryDirectory() as directory:
+            log_path = Path(directory) / "render.log"
+            log_path.write_text(
+                "Gemini API Error (429): quota exceeded\\n"
+                "Traceback (most recent call last):\\n"
+                "RuntimeError: Slide 1 failed final layout verification; refusing to render cropped slide text.\\n",
+                encoding="utf-8",
+            )
+            report = capture_failure_diagnostics(
+                pipeline="daily",
+                log_path=str(log_path),
+                report_path=str(Path(directory) / "failure.json"),
+                qa_path=str(Path(directory) / "qa.json"),
+                learning_path=str(Path(directory) / "learning.json"),
+                history_path=str(Path(directory) / "history.json"),
+                env={
+                    "JOB_STATUS": "failure",
+                    "BUILD_OUTCOME": "failure",
+                    "STEP_OUTCOMES_JSON": "{}",
+                    "TEST_MODE": "true",
+                },
+            )
+            self.assertEqual(report["failure_code"], "slide_layout_validation_failed")
+
     def test_failure_ingestion_is_idempotent_and_preserves_existing_qa_status(self):
         from scripts.production_failure_diagnostics import capture_failure_diagnostics
 
