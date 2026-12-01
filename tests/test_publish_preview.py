@@ -16,7 +16,7 @@ class PublishPreviewPreflightTests(unittest.TestCase):
             for path in (main,short,thumb):
                 with open(path,"wb") as handle: handle.write(b"test")
             bundle={"pipeline_type":"story","main_video_path":main,"short_video_path":short,"thumb_path":thumb,"main_title":"Mini Story","tags":["crypto"]}
-            with mock.patch("publish_preview_to_youtube.subprocess.run",side_effect=[self._probe_result(),self._probe_result()]) as probe:
+            with mock.patch("media.ffmpeg_utils.subprocess.run",side_effect=[self._probe_result(),self._probe_result()]) as probe:
                 self.assertIs(publish_preview_to_youtube._validate_bundle(bundle),bundle)
                 self.assertEqual(probe.call_count,2)
 
@@ -28,14 +28,27 @@ class PublishPreviewPreflightTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path=os.path.join(directory,"main.mp4")
             with open(path,"wb") as handle: handle.write(b"test")
-            with mock.patch("publish_preview_to_youtube.subprocess.run",return_value=self._probe_result(streams=[{"codec_type":"video"}])):
-                with self.assertRaisesRegex(ValueError,"影音結構不完整"): publish_preview_to_youtube._probe_video(path,"主片")
-            with mock.patch("publish_preview_to_youtube.subprocess.run",return_value=self._probe_result(duration=0)):
+            with mock.patch("media.ffmpeg_utils.subprocess.run",return_value=self._probe_result(streams=[{"codec_type":"video"}])):
+                with self.assertRaisesRegex(ValueError,"共用影音驗收"): publish_preview_to_youtube._probe_video(path,"主片")
+            with mock.patch("media.ffmpeg_utils.subprocess.run",return_value=self._probe_result(duration=0)):
                 with self.assertRaisesRegex(ValueError,"影音結構不完整"): publish_preview_to_youtube._probe_video(path,"主片")
 
     def test_probe_fails_clearly_when_ffprobe_is_unavailable(self):
-        with mock.patch("publish_preview_to_youtube.subprocess.run",side_effect=FileNotFoundError("ffprobe")):
-            with self.assertRaisesRegex(RuntimeError,"ffprobe"): publish_preview_to_youtube._probe_video("main.mp4","主片")
+        with tempfile.TemporaryDirectory() as directory:
+            path=os.path.join(directory,"main.mp4")
+            with open(path,"wb") as handle: handle.write(b"test")
+            with mock.patch("media.ffmpeg_utils.subprocess.run",side_effect=FileNotFoundError("ffprobe")):
+                with self.assertRaisesRegex(ValueError,"共用影音驗收"): publish_preview_to_youtube._probe_video(path,"主片")
+
+    def test_disabled_shorts_do_not_block_main_publish_preflight(self):
+        with tempfile.TemporaryDirectory() as directory:
+            main=os.path.join(directory,"main.mp4")
+            with open(main,"wb") as handle: handle.write(b"test")
+            bundle={"pipeline_type":"daily","main_video_path":main,"short_video_path":os.path.join(directory,"missing-short.mp4"),"main_title":"Daily"}
+            with mock.patch.dict(os.environ,{"UPLOAD_SHORTS":"false"}):
+                with mock.patch("media.ffmpeg_utils.subprocess.run",return_value=self._probe_result()) as probe:
+                    self.assertIs(publish_preview_to_youtube._validate_bundle(bundle),bundle)
+                    self.assertEqual(probe.call_count,1)
 
 if __name__ == "__main__":
     unittest.main()
