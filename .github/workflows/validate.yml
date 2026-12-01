@@ -66,6 +66,7 @@ jobs:
             media_engine.py \
             daily_learner.py \
             broll_engine.py \
+            media/broll_budget.py \
             media_asset_library.py \
             media/broll_query.py \
             media/broll_visual_relevance.py \
