@@ -1144,6 +1144,7 @@ def render_main_story(story):
         "pages": page_data,
         "subtitle_events": subtitle_events,
         "speaker_intervals": speaker_intervals,
+        "narration_segments": narration_segments,
     }
 
 
@@ -1329,6 +1330,8 @@ def render_short_story(story, main_result):
         )
         try:
             clips = []
+            short_visual_timeline = []
+            short_visual_cursor = 0.0
             for i, item in enumerate(short_pages):
                 clip_duration = clip_durations[i]
                 if clip_duration <= 0:
@@ -1372,6 +1375,24 @@ def render_short_story(story, main_result):
                         f"[Minimal Shorts] 第 {i + 1} 段沒有通過相關性檢查的背景影片，"
                         "改用原生動態背景；不以無關素材補位，也不因此中止整支 Shorts。"
                     )
+                page_text = " ".join(
+                    [str(item["page"].get("big") or story.get("topic_title", ""))]
+                    + [str(value) for value in (item["page"].get("lines") or [])]
+                    + [str(group[1]) for group in (item["page"].get("dialogue") or []) if len(group) > 1]
+                )
+                short_visual_timeline.append({
+                    "segment": i + 1,
+                    "start_seconds": round(short_visual_cursor, 3),
+                    "end_seconds": round(short_visual_cursor + clip_duration, 3),
+                    "duration_seconds": round(clip_duration, 3),
+                    "orientation": "vertical",
+                    "source": "Pixabay" if short_broll_path else "native_fallback",
+                    "query": " ".join(short_broll_query) if isinstance(short_broll_query, list) else str(short_broll_query or ""),
+                    "title": str(item["page"].get("big") or story.get("topic_title", "")),
+                    "slide_text": page_text,
+                    "layout": "short_story",
+                })
+                short_visual_cursor += clip_duration
                 doc = _short_html(item["page"], item["reveal"], short_broll_path, coin_context=story.get("topic_title", ""))
                 out = f"story_short_p{i}.mp4"
                 rec_sec = clip_duration + 0.4
@@ -1436,10 +1457,12 @@ def render_short_story(story, main_result):
             handle.write(f"file '{os.path.abspath(fn)}'\n")
     _concat_media(list_name, "story_short_base.mp4")
     short_subtitle_events = []
+    short_narration_segments = []
     short_speaker_intervals = {"F": [], "M": []}
-    # Rebase captions and speaker states onto the shared concatenated Shorts clock.
+    # Rebase captions, TTS utterances and speaker states onto the Shorts clock.
     short_timeline = NarrationTimeline()
     source_speakers = main_result.get("speaker_intervals") or {"F": [], "M": []}
+    source_narration = main_result.get("narration_segments") or []
     for page_item in short_pages:
         short_offset = short_timeline.cursor
         page_start = float(page_item["start"])
@@ -1452,6 +1475,14 @@ def render_short_story(story, main_result):
                     short_offset + min(float(page_item["dur"]), end - page_start),
                     spoken,
                 ))
+        for segment in source_narration:
+            start = float(segment.get("start_seconds", 0.0))
+            end = float(segment.get("end_seconds", 0.0))
+            if start >= page_start - 0.001 and end <= page_end + 0.001:
+                rebased = dict(segment)
+                rebased["start_seconds"] = round(short_offset + max(0.0, start - page_start), 3)
+                rebased["end_seconds"] = round(short_offset + min(float(page_item["dur"]), end - page_start), 3)
+                short_narration_segments.append(rebased)
         rebased_speakers = rebase_speaker_intervals(
             source_speakers, page_start, page_end, short_offset
         )
@@ -1500,6 +1531,18 @@ def render_short_story(story, main_result):
     print(
         f"[Minimal] Shorts 完成並通過影音驗收：{verified_short_duration:.2f}s "
         f"（旁白 {short_total:.2f}s）"
+    )
+    write_broll_report(
+        "story_short_broll_manifest.json",
+        broll_engine,
+        "minimal_story_short",
+        timeline=short_visual_timeline,
+        extra={
+            "output_path": "story_short.mp4",
+            "subtitle_timeline": short_subtitle_events,
+            "narration_segments": short_narration_segments,
+            "subtitle_window": {"start_seconds": 0.0, "end_seconds": round(short_total, 3)},
+        },
     )
     return short_total
 # ── Metadata ─────────────────────────────────────────────
