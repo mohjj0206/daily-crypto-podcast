@@ -1165,9 +1165,17 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
       ((item.innerText || item.textContent || "").replace(/\s+/g, "").trim().length > 0) ||
       !!item.querySelector("img, svg, canvas, video")
     );
-    const visibleItems = () => allItems.filter(
-      item => item.getClientRects().length > 0 && hasRenderableContent(item)
-    );
+    const isVisibleContent = item => {
+      if (!item.getClientRects().length || !hasRenderableContent(item)) return false;
+      const rect = item.getBoundingClientRect();
+      const style = getComputedStyle(item);
+      // Semantic wrappers can retain text while their visual card is collapsed.
+      // Zero-area placeholders are not visible content and cannot be clipped.
+      return rect.width > 1 && rect.height > 1 &&
+        style.display !== "none" && style.visibility !== "hidden" &&
+        parseFloat(style.opacity || "1") > 0.01;
+    };
+    const visibleItems = () => allItems.filter(isVisibleContent);
     const overflows = () => {{
       const contentBox = content.getBoundingClientRect();
       const frameBox = frame.getBoundingClientRect();
