@@ -5,6 +5,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from media.storyboard import apply_storyboard
+from scripts.content_integrity import build_integrity_report, write_integrity_report, spoken_char_count
 
 from presentation import (
     EXCLUDED_PLATFORMS,
@@ -611,6 +612,38 @@ def generate_script(mdata, dca_data, config):
         "opening_hook": opening_hook,
         "catchphrases": catchphrases,
     }
+
+    source_news_rows = []
+    for index, item in enumerate(entries, 1):
+        entry = item[1] if isinstance(item, tuple) and len(item) == 2 else item
+        if not isinstance(entry, dict):
+            continue
+        summary_text = clean_txt(entry.get("summary") or "")
+        body_text = clean_txt(entry.get("full_text") or "")
+        source_news_rows.append({
+            "index": index,
+            "title": clean_slide_title(clean_txt(entry.get("title") or "")),
+            "summary_chars": len(summary_text),
+            "full_text_chars": len(body_text),
+            "prompt_chars": len(body_text or summary_text[:300]),
+            "has_full_text": bool(body_text),
+        })
+    integrity_report = build_integrity_report(
+        "daily_main",
+        {"news_count": len(source_news_rows), "news": source_news_rows,
+         "research_prompt_chars": len(full_report)},
+        {"prompt_input_chars": len(full_report), "candidate_slide_count": candidate_count,
+         "selected_slide_count": len(visual_plan),
+         "selected_candidate_ratio": round(len(visual_plan) / max(1, candidate_count), 4),
+         "spoken_chars": spoken_char_count(full_script), "target_chars": target_length,
+         "tts_chars_pending": True, "tts_duration_pending": True},
+        slides=visual_plan,
+        metadata={"format_id": show_format.get("id") or "",
+                  "source_candidate_titles": [slide.get("title", "") for slide in visual_candidates],
+                  "selected_titles": slide_titles},
+    )
+    result["content_integrity"] = integrity_report
+    write_integrity_report(integrity_report)
 
     # 輸出完整逐字稿到 transcript.txt 供 Releases 與預覽
     try:
