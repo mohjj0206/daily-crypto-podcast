@@ -575,6 +575,24 @@ class BrollEpisodeReuseTests(unittest.TestCase):
             broll_engine._score_video_relevance("cached.mp4", "bitcoin mining")
         self.assertEqual(broll_budget.snapshot()["used"]["video_scores"], 0)
 
+    def test_openclip_score_cache_reuses_same_file_and_query(self):
+        from unittest.mock import patch
+        from media import broll_visual_relevance as relevance
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "sample.mp4")
+            with open(path, "wb") as handle:
+                handle.write(b"test-video")
+            relevance.clear_visual_relevance_cache()
+            evidence = {"available": True, "accepted": True, "score": 0.31, "model": "test"}
+            with patch.object(relevance, "_score_video_relevance_uncached", return_value=evidence) as scorer:
+                first = relevance.score_video_relevance(path, "bitcoin mining")
+                second = relevance.score_video_relevance(path, "bitcoin mining")
+            self.assertEqual(first, second)
+            self.assertTrue(relevance.is_video_score_cached(path, "bitcoin mining"))
+            self.assertEqual(scorer.call_count, 1)
+            relevance.clear_visual_relevance_cache()
+
 
 class BrollEpisodeBudgetTests(unittest.TestCase):
     def test_budget_limits_are_atomic_and_reset_per_episode(self):
