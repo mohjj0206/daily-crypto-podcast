@@ -111,6 +111,8 @@ All final-output validation now runs a lightweight, local FFmpeg frame sampler a
 - `media/visual_qa.py` owns the pure frame-metric analyzer, per-format sampling profiles, and FFmpeg extraction.
 - `media/broll_policy.attach_output_validation()` attaches results to every existing output manifest, so Daily, Minimal Story, Special Topic, Tutorial, and their Shorts inherit the same diagnostics without duplicating renderer code.
 - Black-frame and likely-stalled-visual findings are warnings, not automatic render failures. FFmpeg absence or sampling errors are recorded as skipped diagnostics; the existing ffprobe validation remains authoritative for output integrity.
+- Frame-motion QA and semantic scene-relevance QA run in independent error boundaries. A missing OpenCLIP model or scene-frame extraction error must not erase already-computed black-frame or still-run findings.
+- Each output now receives a `visual_quality_status`, and the manifest includes an aggregate `visual_quality_summary` with frame warnings, rejected semantic samples, unavailable diagnostics, and per-output status. These findings remain advisory; ffprobe stream/duration validation remains the upload-integrity gate.
 - Sampling cadence is format-aware. It does not impose a universal maximum slide dwell time, because chart explanation, storytelling, tutorial steps, and Shorts have different editorial rhythms.
 - Frame statistics can reveal black or repeated imagery, but cannot establish semantic relevance, subtitle correctness, or text/host overlap. Those still require visual inspection of representative rendered MP4s; the manifest explicitly treats automated results as diagnostics, not human approval.
 
