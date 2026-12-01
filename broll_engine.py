@@ -19,7 +19,7 @@ import tempfile
 
 import media_asset_library
 from media.broll_query import build_search_queries, score_metadata_relevance
-from media.broll_visual_relevance import score_video_relevance
+from media.broll_visual_relevance import score_video_relevance, is_video_score_cached
 from media import broll_budget
 
 # ── 常數 ──────────────────────────────────────────────
@@ -277,6 +277,7 @@ def get_episode_audit_summary():
             "query_cache_hits": sum(1 for item in _episode_audit if item.get("event") == "query_cache_hit"),
             "query_cooldown_skips": sum(1 for item in _episode_audit if item.get("event") == "query_cooldown_skip"),
             "cross_scene_pool_reuses": sum(1 for item in _episode_audit if item.get("event") == "cross_scene_pool_reuse"),
+            "visual_cache_hits": sum(1 for item in _episode_audit if item.get("event") == "visual_cache_hit"),
             "candidates_seen": sum(1 for item in _episode_audit if item.get("event") in ("candidate", "library_candidate")),
             "metadata_accepted": sum(1 for item in _episode_audit if item.get("event") in ("candidate", "library_candidate") and item.get("relevance", {}).get("accepted")),
             "metadata_rejected": sum(1 for item in _episode_audit if item.get("event") == "metadata_rejected"),
@@ -321,6 +322,10 @@ def _episode_pool_candidates(query, orientation, *, limit=10):
 
 
 def _score_video_relevance(path, query):
+    if is_video_score_cached(path, query):
+        _audit_broll("visual_cache_hit", media_type="video", query=query,
+                     path=os.path.basename(path))
+        return score_video_relevance(path, query)
     allowed, reason, snapshot = broll_budget.reserve("video_scores")
     if not allowed:
         _audit_broll("budget_exhausted", budget="video_scores", reason=reason, snapshot=snapshot)
