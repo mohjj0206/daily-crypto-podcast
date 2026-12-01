@@ -87,6 +87,7 @@ jobs:
             scripts/text.py \
             scripts/formatting.py \
             scripts/ai_provider.py \
+            scripts/production.py \
             scripts/youtube_metadata.py \
             scripts/story_research.py \
             scripts/story_schema.py \
