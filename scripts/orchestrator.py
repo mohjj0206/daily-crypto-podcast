@@ -146,6 +146,24 @@ def _derive_manifest_stages(manifest, integrity_summary):
             "warning_count": alignment.get("warning_count", 0),
         }))
 
+    audits = [
+        item.get("production_quality_audit") or {}
+        for item in output_validation.values() if isinstance(item, dict)
+    ]
+    if audits:
+        audit_statuses = [item.get("status", "not_checked") for item in audits]
+        audit_status = "warning" if "warning" in audit_statuses else (
+            "partial" if "partial" in audit_statuses or "not_checked" in audit_statuses
+            else "passed"
+        )
+        stages.append(("post_render_editorial_quality", audit_status, {
+            "output_count": len(audits),
+            "warning_count": sum(int(item.get("warning_count") or 0) for item in audits),
+            "not_checked_dimension_count": sum(
+                len(item.get("not_checked_dimensions") or []) for item in audits
+            ),
+        }))
+
     if integrity_summary:
         stages.append(("content_integrity", integrity_summary.get("status", "unmeasured"), {
             "script_spoken_chars": integrity_summary.get("script_spoken_chars", 0),
@@ -231,6 +249,34 @@ def update_production_qa_report(manifest_path, *, output_path=None, integrity_pa
             "message": integrity_summary.get("warning"),
             "coverage_ratio": integrity_summary.get("slide_dialogue_coverage_ratio"),
         })
+
+    quality_audits = {}
+    for output_name, output in outputs.items():
+        if not isinstance(output, dict):
+            continue
+        audit = output.get("production_quality_audit") or {}
+        if not audit:
+            continue
+        quality_audits[output_name] = audit
+        for finding in audit.get("findings") or []:
+            if not isinstance(finding, dict):
+                continue
+            detail = finding.get("details") or {}
+            warnings.append({
+                "code": finding.get("code", "production_quality_warning"),
+                "message": finding.get("message", "成片後品質核對需要檢查"),
+                "output": output_name,
+                "segment": detail.get("segment"),
+                "start_seconds": detail.get("start_seconds"),
+                "coverage_ratio": detail.get("ratio", detail.get("relevance_ratio")),
+            })
+            warning_count += 1
+    previous["post_render_quality_audits"] = quality_audits
+    previous["post_render_quality_status"] = (
+        "warning" if any(item.get("status") == "warning" for item in quality_audits.values())
+        else "partial" if any(item.get("status") in ("partial", "not_checked") for item in quality_audits.values())
+        else "passed" if quality_audits else "not_checked"
+    )
 
     previous["technical_status"] = "passed" if main_passed and not failed_required else "incomplete"
     previous["publish_ready"] = bool(main_passed and not failed_required)
