@@ -148,7 +148,8 @@ def render_tutorial_episode(
                     "composition": scene["composition"],
                     "motion": scene["motion"],
                     "title": str(card.get("title") or f"教學重點 {index}"),
-                    "slide_text": " ".join(str(card.get(key) or "") for key in ("title", "headline", "myth", "truth", "body")),
+                    "slide_text": " ".join(str(card.get(key) or "") for key in ("title", "headline", "myth", "truth", "body"))
+                        + " " + " ".join(str(line.get("text") or "") for line in lines),
                     "layout": str(card.get("layout") or "tutorial_card"),
                 })
                 record_tutorial_card(
