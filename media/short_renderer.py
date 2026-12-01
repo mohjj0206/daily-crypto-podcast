@@ -15,6 +15,7 @@ from media.ffmpeg_utils import verify_media_output
 from media.broll_policy import fetch_broll_reel, write_broll_report
 from media.timeline import NarrationTimeline
 from media.subtitles import allocate_single_line_caption_events, clean_caption_text
+from media.subtitles import highlight_ass_keywords
 from media.tts import synthesize_segments
 from media.storyboard import normalize_scene
 
@@ -220,11 +221,7 @@ def render_short_video(sdata, mdata, config, *, dependencies):
             weight_fn=short_caption_font.getlength,
         )
         for index, (chunk, segment_time, subtitle_end) in enumerate(timed_chunks):
-            highlighted = re.sub(
-                keyword_pattern,
-                r"{\\b1\\c&H0024BFFF&}\\1{\\b0\\c&H0000D7FF&}",
-                chunk,
-            )
+            highlighted = highlight_ass_keywords(chunk, keyword_pattern)
             highlighted = r"{\an2\q2\pos(540,1902)}" + highlighted
             short_subtitle_events.append(
                 f"Dialogue: 0,{fmt_ass_t(segment_time)},{fmt_ass_t(subtitle_end)},"
