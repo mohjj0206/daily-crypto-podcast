@@ -102,7 +102,7 @@ class BrollQueryFallbackTests(unittest.TestCase):
 
             self.assertIsNotNone(result)
             self.assertTrue(os.path.isfile(result))
-            self.assertEqual(calls, ["bitcoin blockchain", "digital ledger"])
+            self.assertEqual(calls, ["bitcoin blockchain", "digital ledger", "bitcoin mining", "global finance"])
 
 
 class BrollDurationProbeTests(unittest.TestCase):
@@ -687,7 +687,7 @@ class BrollEpisodeBudgetTests(unittest.TestCase):
             broll_budget.reset_episode_budget()
             self.assertEqual(broll_budget.snapshot()["used"]["api_requests"], 0)
 
-    def test_reel_only_queries_two_pixabay_phrases_per_scene(self):
+    def test_reel_queries_multiple_relevance_phrases_per_scene(self):
         from unittest.mock import patch
 
         calls = []
@@ -701,7 +701,7 @@ class BrollEpisodeBudgetTests(unittest.TestCase):
                 8, cache_dir=directory, max_clips=2,
             )
         self.assertIsNone(result)
-        self.assertEqual(len(calls), 2)
+        self.assertEqual(len(calls), broll_engine._MAX_QUERIES_PER_REEL)
 
     def test_workflow_has_a_hard_two_hour_runtime_limit(self):
         from pathlib import Path

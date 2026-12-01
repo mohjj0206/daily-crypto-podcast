@@ -229,7 +229,11 @@ def score_metadata_relevance(hit, query):
     else:
         accepted = False
         coverage = len(overlap) / max(1, len(meaningful))
-        reason = "insufficient_topic_overlap" if query_assets else "no_metadata_overlap"
+        reason = (
+            "no_matching_scene_concept" if query_scenes
+            else "insufficient_topic_overlap" if query_assets
+            else "no_metadata_overlap"
+        )
 
     entity_match = bool(query_assets & hit_assets)
     score = min(1.0, coverage * 0.85 + (0.15 if entity_match else 0.0))
