@@ -12,6 +12,7 @@ from media.broll_policy import (
     format_broll_attribution,
     normalize_visual_timeline,
     build_visual_timeline_summary,
+    build_narration_visual_alignment,
     analyze_visual_timeline,
     analyze_subtitle_timeline,
     attach_output_validation,
@@ -78,6 +79,52 @@ class BrollPolicyTests(unittest.TestCase):
         self.assertIn("format_broll_attribution(", daily)
         self.assertIn("format_broll_attribution(", story)
         self.assertIn("format_broll_attribution(", special)
+
+    def test_narration_alignment_maps_each_utterance_to_visuals_and_subtitles(self):
+        result = build_narration_visual_alignment(
+            [
+                {"segment": 1, "speaker": "男", "start_seconds": 0, "end_seconds": 2, "text": "第一句"},
+                {"segment": 2, "speaker": "女", "start_seconds": 2, "end_seconds": 4, "text": "第二句"},
+            ],
+            [
+                {"segment": 1, "start_seconds": 0, "end_seconds": 2},
+                {"segment": 2, "start_seconds": 2, "end_seconds": 4},
+            ],
+            [
+                {"segment": 1, "start_seconds": 0, "end_seconds": 1},
+                {"segment": 2, "start_seconds": 1, "end_seconds": 4},
+            ],
+        )
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["narration_segment_count"], 2)
+        self.assertEqual(result["mapped_segment_count"], 2)
+        self.assertEqual(result["visual_coverage_ratio"], 1.0)
+        self.assertEqual(result["subtitle_coverage_ratio"], 1.0)
+        self.assertEqual(result["segments"][0]["visual_segment_ids"], [1])
+
+    def test_narration_alignment_detects_visual_gaps_and_accepts_legacy_subtitle_tuples(self):
+        result = build_narration_visual_alignment(
+            [{"segment": 7, "start_seconds": 0, "end_seconds": 2, "text": "完整口播"}],
+            [{"segment": 1, "start_seconds": 0, "end_seconds": 1}],
+            [(0, 2, "完整字幕")],
+        )
+        self.assertEqual(result["status"], "warning")
+        self.assertEqual(result["visual_coverage_ratio"], 0.5)
+        self.assertEqual(result["subtitle_coverage_ratio"], 1.0)
+        self.assertEqual(result["warnings"][0]["code"], "narration_without_visual_coverage")
+
+    def test_broll_report_persists_narration_visual_alignment(self):
+        report = build_broll_report(
+            FakeBrollEngine(),
+            "daily_main",
+            timeline=[{"segment": 1, "start_seconds": 0, "end_seconds": 2, "duration_seconds": 2}],
+            extra={
+                "narration_segments": [{"segment": 1, "start_seconds": 0, "end_seconds": 2, "text": "口播"}],
+                "subtitle_timeline": [{"segment": 1, "start_seconds": 0, "end_seconds": 2, "text": "字幕"}],
+            },
+        )
+        self.assertEqual(report["narration_visual_alignment"]["status"], "ok")
+        self.assertEqual(report["narration_visual_alignment"]["mapped_segment_count"], 1)
 
     def test_fetch_broll_reel_uses_shared_engine_and_validates_nonempty_file(self):
         engine = FakeBrollEngine()
