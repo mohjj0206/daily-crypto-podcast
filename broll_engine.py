@@ -238,15 +238,15 @@ def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL,
     orientation_key = str(orientation or "horizontal").lower().replace("/", "_")
     output = os.path.join(
         "assets", "broll_cache",
-        f"pixabay_image_motion_{digest}_{orientation_key}_{motion_key}_{int(duration * 1000)}ms.mp4",
+        f"pixabay_image_motion_v2_{digest}_{orientation_key}_{motion_key}_{int(duration * 1000)}ms.mp4",
     )
     os.makedirs(os.path.dirname(output), exist_ok=True)
     if not (os.path.isfile(output) and os.path.getsize(output) > 0):
         width, height = _ORIENTATION_WH.get(orientation, _ORIENTATION_WH[HORIZONTAL])
         video_filter = _build_image_motion_filter(width, height, motion, duration)
         command = ["ffmpeg", "-y", "-v", "error", "-loop", "1", "-i", image_path,
-                   "-vf", video_filter, "-t", f"{duration:.3f}", "-r", "30",
-                   "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", output]
+                   "-vf", video_filter, "-t", f"{duration:.3f}", "-r", "24",
+                   "-an", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "27", "-pix_fmt", "yuv420p", output]
         try:
             subprocess.run(command, check=True, capture_output=True, timeout=max(30, min(90, duration * 0.75)))
         except Exception as error:
@@ -1194,8 +1194,7 @@ def fetch_pixabay_broll_reel(
         try:
             subprocess.run(
                 ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_path,
-                 "-c:v", "libx264", "-preset", "ultrafast", "-crf", "27",
-                 "-pix_fmt", "yuv420p", concat_path],
+                 "-c:v", "copy", concat_path],
                 check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45,
             )
         except (OSError, subprocess.SubprocessError) as error:
@@ -1252,8 +1251,7 @@ def fetch_pixabay_broll_reel(
             try:
                 subprocess.run(
                     ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_path,
-                     "-c:v", "libx264", "-preset", "ultrafast", "-crf", "27",
-                     "-pix_fmt", "yuv420p", reel_path],
+                     "-c:v", "copy", reel_path],
                     check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45,
                 )
             except (OSError, subprocess.SubprocessError) as error:
