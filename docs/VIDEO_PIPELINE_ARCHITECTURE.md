@@ -67,7 +67,7 @@ The schema is deliberately additive: legacy cached scripts without these fields 
 
 `media/visual_composition.py` provides one shared, safe HTML panel builder and responsive panel styling. Relevant photos can be rendered as framed side panels instead of being flattened into full-screen backgrounds. Each panel includes a controlled crop, subtle motion, a concise visual caption, and an escaped media-type label.
 
-- Daily Main uses side panels for eligible illustration/photo/vector scenes while retaining full-bleed footage when explicitly selected; chart and head-to-head layouts keep their existing focal hierarchy.
+- Daily Main uses side panels for eligible real-photo scenes while retaining full-bleed footage when explicitly selected; chart and head-to-head layouts keep their existing focal hierarchy. Vector and illustration stock-search fallbacks are disabled.
 - Minimal Story uses the same side-panel component alongside its timed insights and metrics; chart pages retain their native chart.
 - Tutorial Main uses the same panel component for concept and process cards; comparison and chart cards retain their dedicated layouts.
 - Special Topic reserves a right-side visual area on non-chart cards and overlays the matching visual clip there; chart cards keep their chart-first composition.
@@ -157,7 +157,7 @@ The shared host compositor supports optional emotion overlays for the existing c
 
 ## Extended rendered-frame QA
 
-The rendered-frame sampler now also records the longest run of consecutive near-identical sampled frames. Its warning threshold is format-specific (4.5 seconds for Shorts, 24 seconds for long-form) and remains diagnostic-only. This flags possible frozen or overly static passages without imposing one editorial dwell-time rule on every show format. The same output-validation pass now samples a midpoint frame from up to 12 Pixabay-backed scenes in the final encoded MP4 and compares it with that scene's narration-derived visual query using the existing local OpenCLIP scorer. Results are written to `rendered_scene_relevance_qa`; mismatches are warnings, and unavailable model/runtime support is recorded rather than blocking a render. Native chart/vector scenes are excluded from stock-footage scoring.
+The rendered-frame sampler now also records the longest run of consecutive near-identical sampled frames. Its warning threshold is format-specific (4.5 seconds for Shorts, 24 seconds for long-form) and remains diagnostic-only. This flags possible frozen or overly static passages without imposing one editorial dwell-time rule on every show format. The same output-validation pass now samples a midpoint frame from up to 12 Pixabay-backed scenes in the final encoded MP4 and compares it with that scene's narration-derived visual query using the existing local OpenCLIP scorer. Results are written to `rendered_scene_relevance_qa`; mismatches are warnings, and unavailable model/runtime support is recorded rather than blocking a render. Native chart scenes are excluded from stock-footage scoring.
 
 
 ## Shared production runtime policy
