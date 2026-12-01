@@ -65,6 +65,34 @@ class MiniStoryTranscriptCoverageTests(unittest.TestCase):
             }]
         ))
 
+    def test_verbatim_coverage_uses_raw_titles_before_display_sanitization(self):
+        first_narration = "第一幕的完整口播內容，保留研究脈絡、技術背景、推論依據與風險限制。" * 20
+        second_narration = "第二幕的完整口播內容，說明 AI 對密碼學的影響、可能路徑與尚待驗證的限制。" * 20
+        material = f"""第一幕：原始章節
+主持人 A：
+{first_narration}
+主持人 B：
+第一幕補充說明，逐項交代證據與判斷邊界。
+第二幕：AI 對密碼學的影響
+主持人 A：
+{second_narration}
+主持人 B：
+第二幕補充說明，逐項交代證據與判斷邊界。
+"""
+        with patch.object(
+            build_minimal_story, "_custom_target_range", return_value=(1, 10000)
+        ):
+            story = build_minimal_story.build_custom_story(material, {})
+
+        # Display normalization rewrites the acronym in the visible slide tag,
+        # but the raw transcript coverage check must still accept its exact source.
+        self.assertTrue(any(
+            "自動化 對密碼學的影響" in " ".join(slide["source_sections"])
+            for slide in story["slides"]
+        ))
+        self.assertEqual(len(story["slides"]), 2)
+
+
 
 class MiniStoryChatGPTSourceTests(unittest.TestCase):
     def test_chatgpt_material_preserves_full_markdown_and_blank_lines(self):
