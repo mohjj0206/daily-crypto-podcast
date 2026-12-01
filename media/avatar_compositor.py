@@ -1,6 +1,9 @@
 """跨節目共用的雙主持人合成器。"""
 
 import os
+import time
+
+from media.production_telemetry import record_stage
 
 def _scale_ass_font_sizes(path, factor=0.8):
     """Scale ASS style font sizes once; missing optional subtitle files are harmless."""
@@ -75,6 +78,7 @@ def mux_speaker_avatars(
     節目可傳入不同字幕檔、時間範圍、位置及輸出音訊規格；
     主持人素材解析、說話區間與 FFmpeg 合成只維護一份。
     """
+    mux_started_at = time.monotonic()
     talk_videos = {
         "cat": "cat_vtober.mp4" if os.path.exists("cat_vtober.mp4") else None,
         "dog": "dor_vtober.mp4" if os.path.exists("dor_vtober.mp4") else None,
@@ -252,7 +256,7 @@ def mux_speaker_avatars(
     command.extend([
         "-filter_complex", ";".join(filters),
         "-map", "[v_out]", "-map", "1:a:0",
-        "-c:v", "libx264", "-preset", "medium", "-crf", str(video_crf),
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", str(video_crf),
         "-r", str(video_fps), "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", str(audio_bitrate),
     ])
@@ -265,7 +269,24 @@ def mux_speaker_avatars(
     # final mux to the actual base-video duration to preserve the slide timeline.
     base_duration = verify_media_output(video_path, require_audio=False)
     command.extend(["-t", f"{base_duration:.6f}", "-shortest", output_path])
-    result = subprocess.run(command, check=not capture_output, capture_output=capture_output, text=capture_output)
+    try:
+        result = subprocess.run(
+            command, check=not capture_output, capture_output=capture_output,
+            text=capture_output, timeout=max(600, int(base_duration * 3.0)),
+        )
+    except Exception:
+        record_stage(
+            "final_avatar_mux", time.monotonic() - mux_started_at,
+            output=os.path.basename(output_path), target_seconds=round(base_duration, 3),
+            preset="veryfast", outcome="failed",
+        )
+        raise
+    outcome = "failed" if capture_output and result.returncode != 0 else "passed"
+    record_stage(
+        "final_avatar_mux", time.monotonic() - mux_started_at,
+        output=os.path.basename(output_path), target_seconds=round(base_duration, 3),
+        preset="veryfast", outcome=outcome,
+    )
     if capture_output and result.returncode != 0:
         raise subprocess.CalledProcessError(
             result.returncode, result.args, output=result.stdout, stderr=result.stderr
