@@ -14,6 +14,7 @@
 import json
 import os
 from media.ffmpeg_utils import verify_media_output
+from scripts.orchestrator import require_publish_ready
 
 import youtube_uploader
 
@@ -62,6 +63,9 @@ def _validate_bundle(bundle):
         raise ValueError("發布清單缺少 main_title。")
     if not isinstance(bundle.get("tags", []), list):
         raise ValueError("發布清單 tags 必須是陣列。")
+    qa_report_path = bundle.get("qa_report_path")
+    if qa_report_path:
+        require_publish_ready(qa_report_path, pipeline=pipeline)
     main_path = _require_file(bundle.get("main_video_path"), "主片")
     _probe_video(main_path, "主片")
     short_path = bundle.get("short_video_path")
