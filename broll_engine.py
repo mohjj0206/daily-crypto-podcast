@@ -105,6 +105,9 @@ def _record_history(items):
 
 def reset_episode_rotation():
     """每集重置片內狀態，但保留跨集素材使用歷史。"""
+    global _LAST_QUERY_ERROR, _LAST_QUERY_SOURCE
+    _LAST_QUERY_ERROR = ""
+    _LAST_QUERY_SOURCE = "network"
     _load_history()
     broll_budget.reset_episode_budget()
     _episode_used[HORIZONTAL] = []
