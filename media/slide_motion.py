@@ -28,6 +28,12 @@ MOTION_CSS = """
   position:absolute; left:18px; top:50%; transform:translateY(-50%);
   color:#fbbf24; font-size:34px; font-weight:900;
 }
+.stage.layout-process .insight.active {
+  border-color:rgba(251,191,36,.92) !important;
+  background:rgba(31,43,55,.94) !important;
+  box-shadow:0 0 28px rgba(251,191,36,.2) !important;
+  transform:scale(1.02);
+}
 .stage.layout-process .insight:not(:last-child)::after {
   content:"→"; position:absolute; right:-24px; top:50%; transform:translateY(-50%);
   color:#fbbf24; font-size:30px; font-weight:900; z-index:4;
@@ -157,7 +163,8 @@ def build_motion_script(duration, mode="daily", motion="auto"):
     for (const record of records) {
       if (record.type !== "attributes") continue;
       const el = record.target;
-      if (el.classList.contains("is-active") || el.classList.contains("active")) {
+      if (el.classList.contains("is-active") || el.classList.contains("active") ||
+          el.classList.contains("is-flow-active")) {
         animateActive(el);
       }
     }
