@@ -135,14 +135,20 @@ def collect_findings(qa_report):
         for scene in scene_qa.get("scenes") or []:
             if not isinstance(scene, dict) or scene.get("status") != "rejected":
                 continue
+            relevance = scene.get("relevance") or {}
             add(_finding(
                 "scene_relevance_rejected",
-                scene.get("reason") or "抽樣畫面與場景主題相似度未達門檻",
+                relevance.get("reason") or scene.get("reason") or "抽樣畫面與場景主題相似度未達門檻",
                 source=output_name + ":rendered_scene_relevance_qa",
-                details={k: scene.get(k) for k in (
-                    "scene", "segment", "start_seconds", "end_seconds",
-                    "score", "threshold", "visual_query", "asset_id"
-                ) if scene.get(k) is not None},
+                details={
+                    "segment": scene.get("segment"),
+                    "timestamp_seconds": scene.get("timestamp_seconds"),
+                    "query": scene.get("query"),
+                    "score": relevance.get("score"),
+                    "threshold": relevance.get("threshold"),
+                    "reason": relevance.get("reason"),
+                    "model": relevance.get("model"),
+                },
             ))
 
     if qa_report.get("technical_status") == "incomplete":
@@ -169,8 +175,9 @@ _RECOMMENDATIONS = {
     "scene_relevance_rejected": (
         "檢查 storyboard 的 visual_query、素材搜尋詞與實際素材；先改善查詢與素材選擇，不要直接降低相似度門檻。"
     ),
-    "black_frame": "檢查對應時間的 FFmpeg 合成、轉場輸入與素材解碼。",
-    "frozen_frame": "檢查素材是否為靜態影格、重複影格或動畫濾鏡未生效。",
+    "dark_frames_detected": "檢查對應時間的 FFmpeg 合成、轉場輸入與素材解碼，確認黑畫面是否只是預期轉場。",
+    "visual_stall_suspected": "檢查素材是否為靜態影格、重複影格或動畫濾鏡未生效。",
+    "long_still_run_suspected": "檢查連續靜止區間，評估替換動態素材、拆分場景或加上有效的鏡頭運動。",
     "long_visual_segment": "檢查場景節奏，評估拆分場景、加入動態素材或更換視覺焦點。",
     "slide_dialogue_coverage": "回查逐字稿分配流程，找出未進入投影片的口播內容，避免摘要過度濃縮。",
     "main_output_not_passed": "先修復主 MP4 的編碼、音訊或時長驗證；在通過前保持禁止發布。",
