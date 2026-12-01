@@ -54,7 +54,7 @@ class BrollQueryFallbackTests(unittest.TestCase):
         plan = next(item for item in audit if item.get("event") == "search_plan")
         pool = next(item for item in audit if item.get("event") == "candidate_pool_plan")
         self.assertEqual(plan["required_clips"], 24)
-        self.assertEqual(pool["candidate_target"], 48)
+        self.assertEqual(pool["candidate_target"], 10)
 
     def test_searches_later_specific_queries_when_early_queries_are_empty(self):
         from unittest.mock import patch
@@ -518,6 +518,45 @@ class StoryboardCameraMotionTests(unittest.TestCase):
         self.assertIn("vertical_pan_left", vertical)
 
 
+
+
+class BrollEpisodeBudgetTests(unittest.TestCase):
+    def test_budget_limits_are_atomic_and_reset_per_episode(self):
+        from unittest.mock import patch
+        from media import broll_budget
+
+        with patch.dict(os.environ, {"BROLL_MAX_API_REQUESTS": "2", "BROLL_MAX_SECONDS": "900"}):
+            broll_budget.reset_episode_budget()
+            self.assertTrue(broll_budget.reserve("api_requests")[0])
+            self.assertTrue(broll_budget.reserve("api_requests")[0])
+            allowed, reason, snapshot = broll_budget.reserve("api_requests")
+            self.assertFalse(allowed)
+            self.assertEqual(reason, "api_requests_budget_exhausted")
+            self.assertEqual(snapshot["used"]["api_requests"], 2)
+            broll_budget.reset_episode_budget()
+            self.assertEqual(broll_budget.snapshot()["used"]["api_requests"], 0)
+
+    def test_reel_only_queries_two_pixabay_phrases_per_scene(self):
+        from unittest.mock import patch
+
+        calls = []
+        broll_engine.reset_episode_rotation()
+        with tempfile.TemporaryDirectory() as directory, \
+             patch.object(broll_engine, "_api_key", return_value="test-key"), \
+             patch.object(broll_engine.media_asset_library, "find_assets", return_value=[]), \
+             patch.object(broll_engine, "_query_pixabay", side_effect=lambda query, orientation: calls.append(query) or []):
+            result = broll_engine.fetch_pixabay_broll_reel(
+                "bitcoin mining, server room, trading desk, blockchain network, digital payment",
+                8, cache_dir=directory, max_clips=2,
+            )
+        self.assertIsNone(result)
+        self.assertEqual(len(calls), 2)
+
+    def test_workflow_has_a_hard_two_hour_runtime_limit(self):
+        from pathlib import Path
+
+        source = Path(".github/workflows/minimal_story.yml").read_text(encoding="utf-8")
+        self.assertIn("minimal-story:\\n    runs-on: ubuntu-24.04\\n    timeout-minutes: 120", source)
 
 
 if __name__ == "__main__":
