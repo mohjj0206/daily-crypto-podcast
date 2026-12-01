@@ -1,5 +1,6 @@
 """每日主影片的腳本時間軸、旁白、投影片與成片合成。"""
 
+import math
 import os
 import re
 import subprocess
@@ -416,7 +417,9 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "illustration": ("illustration",),
                     "vector": ("vector",),
                 }.get(visual_type)
+                slide_duration = float(slide_durations[idx - 1])
                 broll_path = None
+                manifest_before = list(broll_engine.get_episode_manifest())
                 if broll_query and not use_native_data_visual and visual_type != "native":
                     print(f"[Pixabay B-Roll] 第 {idx} 頁依分鏡意圖搜尋（{visual_type}）：{broll_query}")
                     broll_path = fetch_broll_reel(broll_engine,
@@ -424,7 +427,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                         slide_durations[idx - 1],
                         orientation=broll_engine.HORIZONTAL,
                         clip_seconds=4.0,
-                        max_clips=12,
+                        max_clips=min(24, max(12, int(math.ceil(slide_duration / 4.0)))),
                         image_types=preferred_image_types,
                         motion=planned_item.get("motion") or "slow_zoom_in",
                     )
@@ -442,6 +445,20 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                             "本頁改用原生動態簡報繼續渲染，不重複舊素材。"
                         )
 
+                manifest_after = list(broll_engine.get_episode_manifest())
+                slide_assets = manifest_after[len(manifest_before):]
+                clip_seconds_used = sum(
+                    max(0.0, float(item.get("segment_seconds") or 0.0))
+                    for item in slide_assets
+                )
+                if broll_path and any(item.get("segment_seconds") is not None for item in slide_assets):
+                    pixabay_seconds = min(slide_duration, clip_seconds_used)
+                else:
+                    # A successful image-motion reel covers the whole slide; a video reel
+                    # reports its actual clip seconds and excludes its native-motion tail.
+                    pixabay_seconds = slide_duration if broll_path else 0.0
+                native_fallback_seconds = max(0.0, slide_duration - pixabay_seconds)
+
                 if layout == "versus_clash":
                     if "利多" in body or "風險" in body:
                         compare_positive, compare_risk = script_writer.split_news_summary(body)
@@ -453,14 +470,17 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     compare_positive, compare_risk = ("", "")
 
                 slide_start = float(slide_start_times[idx])
-                slide_duration = float(slide_durations[idx - 1])
                 main_visual_timeline.append({
                     "segment": idx,
                     "start": round(slide_start, 3),
                     "end": round(slide_start + slide_duration, 3),
                     "duration_seconds": round(slide_duration, 3),
                     "orientation": "horizontal",
-                    "source": "Pixabay" if broll_path else "native_fallback",
+                    "source": "Pixabay" if pixabay_seconds > 0 else "native_fallback",
+                    "pixabay_seconds": round(pixabay_seconds, 3),
+                    "native_fallback_seconds": round(native_fallback_seconds, 3),
+                    "asset_count": len(slide_assets),
+                    "clip_count": sum(1 for item in slide_assets if item.get("segment_seconds") is not None),
                     "query": broll_query or "",
                     "title": title,
                     "layout": layout,
@@ -541,8 +561,12 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     # 主片投影片時間軸品質紀錄：保留旁白錨點、停留時間、版型與 B-Roll 實際來源。
     total_slide_seconds = sum(item["duration_seconds"] for item in main_visual_timeline)
     broll_seconds = sum(
-        item["duration_seconds"] for item in main_visual_timeline
-        if item["source"] == "Pixabay"
+        float(item.get("pixabay_seconds") or 0.0)
+        for item in main_visual_timeline
+    )
+    native_fallback_seconds = sum(
+        float(item.get("native_fallback_seconds") or 0.0)
+        for item in main_visual_timeline
     )
     write_broll_report(
         "main_broll_manifest.json",
@@ -553,8 +577,12 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             "slide_count": len(main_visual_timeline),
             "total_slide_seconds": round(total_slide_seconds, 3),
             "pixabay_slide_seconds": round(broll_seconds, 3),
+            "native_fallback_seconds": round(native_fallback_seconds, 3),
             "pixabay_time_coverage": round(
                 broll_seconds / total_slide_seconds, 4
+            ) if total_slide_seconds else 0.0,
+            "native_fallback_time_coverage": round(
+                native_fallback_seconds / total_slide_seconds, 4
             ) if total_slide_seconds else 0.0,
             "longest_slide_seconds": round(
                 max((item["duration_seconds"] for item in main_visual_timeline), default=0.0),

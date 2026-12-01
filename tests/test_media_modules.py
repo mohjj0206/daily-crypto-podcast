@@ -73,7 +73,9 @@ class MainRendererModuleTests(unittest.TestCase):
         import inspect
 
         source = inspect.getsource(render_main_video)
-        self.assertIn("max_clips=12", source)
+        self.assertIn("max_clips=min(24, max(12, int(math.ceil(slide_duration / 4.0))))", source)
+        self.assertIn('"pixabay_seconds": round(pixabay_seconds, 3)', source)
+        self.assertIn('float(item.get("pixabay_seconds") or 0.0)', source)
 
 
     def test_final_video_duration_matches_expected_timeline(self):

@@ -40,6 +40,22 @@ class BrollQueryFallbackTests(unittest.TestCase):
                 saved = json.load(handle)
         self.assertEqual(set(saved["used_asset_ids"]), {"101", "202", "303"})
 
+    def test_long_slide_can_request_more_than_twelve_short_clips(self):
+        from unittest.mock import patch
+
+        broll_engine.reset_episode_rotation()
+        with patch.object(broll_engine, "_api_key", return_value=""):
+            result = broll_engine.fetch_pixabay_broll_reel(
+                "bitcoin mining", 96, cache_dir=tempfile.gettempdir(),
+                clip_seconds=4.0, max_clips=24,
+            )
+        self.assertIsNone(result)
+        audit = broll_engine.get_episode_audit()
+        plan = next(item for item in audit if item.get("event") == "search_plan")
+        pool = next(item for item in audit if item.get("event") == "candidate_pool_plan")
+        self.assertEqual(plan["required_clips"], 24)
+        self.assertEqual(pool["candidate_target"], 48)
+
     def test_searches_later_specific_queries_when_early_queries_are_empty(self):
         from unittest.mock import patch
 
