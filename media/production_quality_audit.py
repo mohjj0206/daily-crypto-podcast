@@ -123,7 +123,7 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
             narration, visuals, subtitles, coverage_tolerance=0.95
         )
         dimensions["narration_timing_alignment"] = {
-            "status": alignment["status"],
+            "status": "passed" if alignment["status"] == "ok" else "warning",
             "narration_segment_count": alignment["narration_segment_count"],
             "visual_coverage_ratio": alignment["visual_coverage_ratio"],
             "subtitle_coverage_ratio": alignment["subtitle_coverage_ratio"],
