@@ -146,24 +146,6 @@ jobs:
           set -o pipefail
           python build_and_upload.py 2>&1 | tee production_render.log
 
-      - name: Capture failure diagnostics and update learning history
-        id: failure_diagnostics
-        if: ${{ always() }}
-        continue-on-error: true
-        env:
-          JOB_STATUS: ${{ job.status }}
-          BUILD_OUTCOME: ${{ steps.build_video.outcome || 'skipped' }}
-          STEP_OUTCOMES_JSON: ${{ toJSON(steps) }}
-          TEST_MODE: ${{ inputs.test_mode || 'false' }}
-        run: |
-          python3 -m scripts.production_failure_diagnostics --pipeline daily --log production_render.log
-
-      - name: Save cross-run production learning history
-        if: ${{ always() }}
-        uses: actions/cache/save@v4
-        with:
-          path: assets/production_learning_history.json
-          key: production-learning-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Save cross-episode B-roll history
         if: ${{ success() && inputs.test_mode != true }}
@@ -283,3 +265,47 @@ jobs:
             git -c rebase.autoStash=true pull --rebase origin main
             git push origin main
           fi
+
+      - name: Capture final workflow failure diagnostics
+        id: final_failure_diagnostics
+        if: ${{ always() }}
+        continue-on-error: true
+        env:
+          JOB_STATUS: ${{ job.status }}
+          BUILD_OUTCOME: ${{ steps.build_video.outcome || 'skipped' }}
+          STEP_OUTCOMES_JSON: ${{ toJSON(steps) }}
+          TEST_MODE: ${{ inputs.test_mode || 'false' }}
+        run: |
+          python3 -m scripts.production_failure_diagnostics --pipeline daily --log production_render.log
+
+      - name: Save cross-run production learning history
+        id: save_learning_history
+        if: ${{ always() }}
+        uses: actions/cache/save@v4
+        with:
+          path: assets/production_learning_history.json
+          key: production-learning-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Capture cache-save failure if any
+        id: final_failure_snapshot
+        if: ${{ always() }}
+        continue-on-error: true
+        env:
+          JOB_STATUS: ${{ job.status }}
+          BUILD_OUTCOME: ${{ steps.build_video.outcome || 'skipped' }}
+          STEP_OUTCOMES_JSON: ${{ toJSON(steps) }}
+          TEST_MODE: ${{ inputs.test_mode || 'false' }}
+        run: |
+          python3 -m scripts.production_failure_diagnostics --pipeline daily --log production_render.log
+
+      - name: Upload final production diagnostics
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-diagnostics-${{ github.run_number }}-daily
+          path: |
+            production_failure_report.json
+            production_learning_report.json
+            production_qa_report.json
+          if-no-files-found: ignore
+          retention-days: 14
