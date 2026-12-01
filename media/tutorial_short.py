@@ -233,7 +233,7 @@ article {{ position:absolute; inset:0; display:grid; place-items:center; padding
   4%,94% {{ opacity:1; transform:scale(1); }}
   100% {{ opacity:0; transform:scale(.98); }}
 }}
-.host {{ position:absolute; bottom:48px; z-index:3; width:240px; height:240px; border-radius:50%; object-fit:cover; background:#111827; }}
+.host {{ position:absolute; bottom:48px; z-index:3; width:288px; height:288px; border-radius:50%; object-fit:cover; background:#111827; }}
 .host.cat {{ left:36px; }}
 .host.dog {{ right:36px; }}
 .host.talk {{ opacity:0; animation:speak linear 1; }}
