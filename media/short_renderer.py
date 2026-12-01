@@ -409,7 +409,7 @@ body {{
   box-shadow:0 0 20px rgba(251,191,36,.28);
 }}
 .avatar-placeholder {{
-  position:absolute; bottom:24px; left:24px; width:165px; height:165px; z-index:3;
+  position:absolute; bottom:24px; left:24px; width:198px; height:198px; z-index:3;
   display:grid; place-items:center; border:3px solid #fbbf24; border-radius:50%;
   color:#fbbf24; background:#111827; font-size:78px;
 }}
