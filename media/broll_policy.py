@@ -7,8 +7,8 @@ from media.broll_query import build_search_queries
 
 
 METADATA_RELEVANCE_METHOD = "Narration scene-concept relevance v2; OpenCLIP visual gate"
-VISUAL_SCORE_METHOD = "OpenCLIP ViT-B-32 laion2b_s34b_b79k; 3 sampled frames"
-VISUAL_ACCEPTANCE_THRESHOLD = 0.22
+VISUAL_SCORE_METHOD = "OpenCLIP ViT-B-32 laion2b_s34b_b79k; 3 sampled frames; expanded scene prompts"
+VISUAL_ACCEPTANCE_THRESHOLD = 0.205
 PIXABAY_LICENSE_URL = "https://pixabay.com/service/license/"
 
 
@@ -36,6 +36,7 @@ def fetch_broll_reel(
         return None
     print(f"[{context}] B-Roll 搜尋策略：{len(search_queries)} 組短查詢 -> {', '.join(search_queries)}")
 
+    engine_call_failed = False
     try:
         path = engine.fetch_pixabay_broll_reel(
             search_queries,
@@ -45,10 +46,18 @@ def fetch_broll_reel(
             max_clips=max_clips,
         )
     except Exception as error:
+        engine_call_failed = True
         print(f"[{context}] B-Roll 影片搜尋／下載失敗，改試圖片素材：{type(error).__name__}")
         path = None
 
-    if not path and hasattr(engine, "fetch_pixabay_image_reel"):
+    # 正式 broll_engine 在同一個呼叫內已執行影片 -> 圖片 -> 原生動態補尾。
+    # 若它正常回傳 None，代表圖片也未命中，應直接回到原生簡報；
+    # 再查一次同一組圖片關鍵字只會重複 API／CLIP 工作並拖長整集時間。
+    engine_completed_fallback_chain = (
+        bool(getattr(engine, "IMAGE_FALLBACK_IN_REEL", False))
+        and not engine_call_failed
+    )
+    if not path and not engine_completed_fallback_chain and hasattr(engine, "fetch_pixabay_image_reel"):
         try:
             if image_types or motion != "slow_zoom_in":
                 path = engine.fetch_pixabay_image_reel(

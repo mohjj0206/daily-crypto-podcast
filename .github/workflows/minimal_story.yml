@@ -157,7 +157,7 @@ jobs:
 
 
       - name: Save cross-episode B-roll history
-        if: ${{ success() && inputs.test_mode != true }}
+        if: ${{ always() && inputs.test_mode != true }}
         uses: actions/cache/save@v4
         with:
           path: assets/broll_history.json

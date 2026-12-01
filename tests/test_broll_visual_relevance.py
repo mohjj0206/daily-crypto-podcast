@@ -8,10 +8,10 @@ import broll_engine
 
 class BrollVisualRelevanceTests(unittest.TestCase):
     def test_query_phrases_are_split_and_deduplicated(self):
-        self.assertEqual(
-            visual._query_phrases("bitcoin   mining rigs, bitcoin mining facility"),
-            ["bitcoin mining rigs", "bitcoin mining facility"],
-        )
+        phrases = visual._query_phrases("bitcoin   mining rigs, bitcoin mining facility")
+        self.assertEqual(phrases[:2], ["bitcoin mining rigs", "bitcoin mining facility"])
+        self.assertGreaterEqual(len(phrases), 2)
+        self.assertLessEqual(len(phrases), 6)
 
     def test_missing_visual_model_fails_closed(self):
         with patch.object(visual, "_load_model", side_effect=ImportError("missing torch")):
@@ -21,8 +21,8 @@ class BrollVisualRelevanceTests(unittest.TestCase):
         self.assertEqual(result["reason"], "visual_model_dependency_missing")
 
     def test_visual_thresholds_require_multiple_matching_frames(self):
-        self.assertEqual(visual.MIN_MEAN_SIMILARITY, 0.22)
-        self.assertEqual(visual.MIN_FRAME_SIMILARITY, 0.20)
+        self.assertEqual(visual.MIN_MEAN_SIMILARITY, 0.205)
+        self.assertEqual(visual.MIN_FRAME_SIMILARITY, 0.18)
 
     def test_audit_summary_reports_mean_selected_visual_similarity(self):
         events = [

@@ -36,6 +36,13 @@ _SCENE_ALIASES = {
     "city": {"city", "building", "buildings", "skyline", "district", "architecture"},
     "industrial": {"factory", "industrial", "facility", "plant", "warehouse", "production"},
     "data": {"data", "analytics", "digital", "visualization", "dashboard", "statistics"},
+    "corporate_finance": {"corporate", "company", "companies", "business", "businesses", "finance", "financial", "documents", "document", "filing", "report", "reports", "balance", "sheet", "accounting", "statement", "statements"},
+    "debt_collateral": {"debt", "bond", "bonds", "loan", "loans", "lending", "credit", "collateral", "pledge", "pledged", "repayment", "refinance", "refinancing", "treasury"},
+    "liquidity": {"liquidity", "cashflow", "cash", "capital", "funding", "outflow", "inflow", "withdrawal", "reserve", "reserves", "buffer"},
+    "funds_etf": {"etf", "fund", "funds", "assetmanager", "institutional", "institution", "custody", "shares", "equity", "equities"},
+    "energy": {"energy", "power", "electricity", "fusion", "nuclear", "renewable", "solar", "grid"},
+    "legal_regulatory": {"regulation", "regulatory", "sec", "filing", "court", "lawsuit", "compliance", "government", "policy"},
+    "merger": {"merger", "acquisition", "acquire", "deal", "partnership", "contract", "negotiation"},
 }
 
 _STOP = {
@@ -65,6 +72,18 @@ _SEARCH_RULES = (
      ("blockchain network", "digital data network", "computer server", "financial transaction")),
     (("chart", "price", "market", "trading", "bull", "bear", "rally", "crash", "下跌", "上漲", "走勢", "價格", "圖表"),
      ("financial market chart", "trading desk monitors", "stock market ticker", "trader computer monitors")),
+    (("collateral", "pledge", "debt", "bond", "loan", "credit", "repayment", "refinance", "balance sheet", "財報", "債務", "債券", "抵押", "質押", "貸款", "融資"),
+     ("corporate finance documents", "business loan agreement", "financial paperwork desk", "bank lending meeting", "corporate treasury office")),
+    (("liquidity", "cash flow", "capital flow", "reserve", "funding", "outflow", "inflow", "流動性", "資金流", "現金流", "資金外流"),
+     ("cash flow financial analysis", "money transfer banking", "bank vault cash", "financial market liquidity", "business finance meeting")),
+    (("etf", "fund", "institutional", "asset manager", "shares", "equity", "基金", "ETF", "機構", "持股"),
+     ("investment fund manager", "stock exchange trading floor", "institutional investment office", "financial portfolio management")),
+    (("energy", "fusion", "nuclear", "electricity", "power", "能源", "核融合", "電力"),
+     ("fusion energy laboratory", "power plant industrial facility", "energy research laboratory", "electricity grid infrastructure")),
+    (("merger", "acquisition", "partnership", "deal", "合併", "收購", "併購", "合作"),
+     ("corporate merger business meeting", "business negotiation boardroom", "corporate headquarters meeting")),
+    (("regulation", "regulatory", "sec", "filing", "compliance", "government", "court", "lawsuit", "監管", "申報", "法規", "訴訟"),
+     ("regulatory filing documents", "government financial building", "lawyer reviewing documents", "corporate compliance office")),
     (("news", "event", "story", "事件", "新聞", "案例"),
      ("financial news studio", "business newsroom", "trading floor", "financial district")),
 )
@@ -184,25 +203,37 @@ def score_metadata_relevance(hit, query):
         or (query_bullish and hit_bearish and not hit_bullish)
     )
 
+    meaningful = query_words - _STOP - set().union(*_ASSET_ALIASES.values())
+    overlap = meaningful & hit_words
+    # Metadata is deliberately a recall-oriented pre-filter. Exact scene aliases
+    # are useful, but stock providers often tag footage with ordinary words such
+    # as "business", "documents", "cash" or "office" rather than our taxonomy.
+    # Accept either a scene-concept match or at least two meaningful topic words;
+    # the sampled-frame OpenCLIP check remains the final visual relevance gate.
+    token_threshold = 2 if len(meaningful) >= 2 else 1
     if direction_mismatch:
         accepted = False
         coverage = 0.0
         reason = "direction_mismatch"
-    elif query_scenes:
-        accepted = bool(matched_scenes)
-        coverage = len(matched_scenes) / max(1, len(query_scenes))
-        reason = "scene_concept_match" if accepted else "no_matching_scene_concept"
-    elif query_assets:
-        # An entity-only query is too vague to establish a useful B-roll scene.
-        accepted = False
-        coverage = 0.0
-        reason = "missing_scene_concept"
-    else:
-        meaningful = query_words - _STOP
-        overlap = meaningful & hit_words
+    elif matched_scenes:
+        accepted = True
+        coverage = max(
+            len(matched_scenes) / max(1, len(query_scenes)),
+            len(overlap) / max(1, len(meaningful)),
+        )
+        reason = "scene_concept_match"
+    elif len(overlap) >= token_threshold:
+        accepted = True
         coverage = len(overlap) / max(1, len(meaningful))
-        accepted = bool(overlap)
-        reason = "keyword_match" if accepted else "no_metadata_overlap"
+        reason = "multi_keyword_match"
+    else:
+        accepted = False
+        coverage = len(overlap) / max(1, len(meaningful))
+        reason = (
+            "no_matching_scene_concept" if query_scenes
+            else "insufficient_topic_overlap" if query_assets
+            else "no_metadata_overlap"
+        )
 
     entity_match = bool(query_assets & hit_assets)
     score = min(1.0, coverage * 0.85 + (0.15 if entity_match else 0.0))

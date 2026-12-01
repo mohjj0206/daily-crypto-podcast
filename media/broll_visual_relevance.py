@@ -14,14 +14,18 @@ import re
 from collections import OrderedDict
 import subprocess
 
+from media.broll_query import build_search_queries
+
 MODEL_NAME = "ViT-B-32"
 PRETRAINED = "laion2b_s34b_b79k"
 MODEL_ID = f"open_clip:{MODEL_NAME}:{PRETRAINED}"
 _CACHE_LIMIT = 512
 _image_score_keys = OrderedDict()
 _video_score_keys = OrderedDict()
-MIN_MEAN_SIMILARITY = 0.22
-MIN_FRAME_SIMILARITY = 0.20
+# Small calibration adjustment: a prior production sample at 0.2182 narrowly
+# missed 0.22. Keep a two-frame floor to avoid admitting one-frame false matches.
+MIN_MEAN_SIMILARITY = 0.205
+MIN_FRAME_SIMILARITY = 0.18
 
 
 @functools.lru_cache(maxsize=1)
@@ -75,12 +79,20 @@ def _sample_frames(path, duration, count=3):
 
 
 def _query_phrases(query):
+    """Use the original visual intent plus concise stock-footage alternatives."""
     phrases = []
-    for item in re.split(r"[,，;；|]+", str(query or "")):
-        phrase = re.sub(r"\s+", " ", item).strip()
-        if phrase and phrase.lower() not in {p.lower() for p in phrases}:
+    raw_values = query if isinstance(query, (list, tuple, set)) else [query]
+    for raw in raw_values:
+        for item in re.split(r"[,，;；|]+", str(raw or "")):
+            phrase = re.sub(r"\s+", " ", item).strip()
+            if phrase and phrase.lower() not in {p.lower() for p in phrases}:
+                phrases.append(phrase)
+    # Editorial storyboard phrases can be accurate but too abstract for CLIP.
+    # Add short concrete alternatives while retaining the original query first.
+    for phrase in build_search_queries(list(phrases), max_queries=6):
+        if phrase.lower() not in {p.lower() for p in phrases}:
             phrases.append(phrase)
-    return phrases[:4]
+    return phrases[:6]
 
 
 def _score_image_relevance_uncached(image_path, query):

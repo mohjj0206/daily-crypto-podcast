@@ -32,10 +32,14 @@ _ORIENTATION_WH = {
 }
 
 # 只使用由口播內容產生的具體英文關鍵字；缺少有效關鍵字時不搜尋無關通用素材。
+# B-roll 引擎本身已完成「影片 -> 圖片 -> 原生簡報」三級備援；
+# 共用政策層不可在影片函式回傳 None 後重複查一次圖片。
+IMAGE_FALLBACK_IN_REEL = True
+
 # 每個 API 請求的逾時秒數與重試次數。
-_REQUEST_TIMEOUT = 12
-_MAX_RETRIES = 1
-_MAX_QUERIES_PER_REEL = 2
+_REQUEST_TIMEOUT = 8
+_MAX_RETRIES = 0
+_MAX_QUERIES_PER_REEL = 4
 _MAX_CANDIDATES_PER_REEL = 10
 
 # 同集輪換狀態：記錄每個版型已用過的清單，避免重複。
@@ -48,6 +52,7 @@ _episode_query_cooldown = set()
 _episode_candidate_pool = []
 _LAST_QUERY_SOURCE = "network"
 _history_used_ids = set()
+_query_feedback = {}
 _HISTORY_LIMIT = 500
 
 # 使用者關鍵字起始輪替序位（每呼叫一次順移，避免每頁都用同一組詞命中同一支底片）。
@@ -71,25 +76,78 @@ def _history_file():
 
 
 def _load_history():
-    global _history_used_ids
+    global _history_used_ids, _query_feedback
     try:
         with open(_history_file(), "r", encoding="utf-8") as handle:
             payload = json.load(handle)
         ids = payload.get("used_asset_ids", []) if isinstance(payload, dict) else []
+        feedback = payload.get("query_feedback", {}) if isinstance(payload, dict) else {}
         _history_used_ids = {str(value) for value in ids if str(value).strip()}
+        _query_feedback = {
+            str(key): dict(value) for key, value in feedback.items()
+            if str(key).strip() and isinstance(value, dict)
+        } if isinstance(feedback, dict) else {}
     except (OSError, ValueError, TypeError):
         _history_used_ids = set()
+        _query_feedback = {}
     return set(_history_used_ids)
 
 
 def _save_history():
     path = _history_file()
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    payload = {"version": 1, "used_asset_ids": sorted(_history_used_ids)[-_HISTORY_LIMIT:]}
+    payload = {
+        "version": 2,
+        "used_asset_ids": sorted(_history_used_ids)[-_HISTORY_LIMIT:],
+        "query_feedback": _query_feedback,
+    }
     temporary = path + ".tmp"
     with open(temporary, "w", encoding="utf-8") as handle:
         json.dump(payload, handle, ensure_ascii=False, indent=2)
     os.replace(temporary, path)
+
+
+def _record_query_feedback(query, outcome):
+    """Persist query outcomes so later episodes can prioritize proven searches."""
+    key = re.sub(r"\s+", " ", str(query or "")).strip().lower()
+    if not key or outcome not in {"hits", "no_hits", "selected", "visual_rejected"}:
+        return
+    row = _query_feedback.setdefault(key, {
+        "attempts": 0, "hits": 0, "no_hits": 0,
+        "selected": 0, "visual_rejected": 0,
+    })
+    if outcome in {"hits", "no_hits"}:
+        row["attempts"] = int(row.get("attempts", 0)) + 1
+    row[outcome] = int(row.get(outcome, 0)) + 1
+    row["last_outcome"] = outcome
+    row["updated_at"] = int(time.time())
+    if len(_query_feedback) > 120:
+        ordered = sorted(
+            _query_feedback.items(),
+            key=lambda pair: (int(pair[1].get("selected", 0)), int(pair[1].get("attempts", 0)), int(pair[1].get("updated_at", 0))),
+            reverse=True,
+        )[:120]
+        _query_feedback.clear()
+        _query_feedback.update(ordered)
+    _save_history()
+
+
+def _rank_queries_by_history(queries):
+    """Stable ordering: previously productive queries first; transient errors never count as failures."""
+    indexed = list(enumerate(queries or []))
+    def score(item):
+        index, query = item
+        row = _query_feedback.get(re.sub(r"\s+", " ", str(query)).strip().lower(), {})
+        attempts = int(row.get("attempts", 0))
+        selected = int(row.get("selected", 0))
+        no_hits = int(row.get("no_hits", 0))
+        rejected = int(row.get("visual_rejected", 0))
+        if not attempts and not selected and not rejected:
+            return (0, 0.0, -index)
+        # A single successful query is useful evidence; repeated no-hit queries gently move later.
+        value = selected * 3.0 + int(row.get("hits", 0)) * 0.15 - no_hits * 0.35 - rejected * 0.2
+        return (1, value, -index)
+    return [query for _, query in sorted(indexed, key=score, reverse=True)]
 
 
 def _record_history(items):
@@ -153,14 +211,13 @@ def _build_image_motion_filter(width, height, motion="slow_zoom_in", duration_se
 
 
 def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL, image_types=None, motion='slow_zoom_in'):
-    """將通過 OpenCLIP 驗證的 Pixabay 圖片製成慢速推鏡影片，沿用既有投影片接口。"""
+    """將通過 OpenCLIP 驗證的 Pixabay 照片製成慢速推鏡影片。"""
     try:
         duration = max(1.0, min(float(duration_seconds), 180.0))
     except (TypeError, ValueError):
         return None
-    selected_types = ("photo",)
     image_path = media_asset_library.fetch_pixabay_image(
-        keywords, orientation=orientation, image_types=selected_types,
+        keywords, orientation=orientation, image_types=("photo",),
     )
     if not image_path or not os.path.isfile(image_path):
         return None
@@ -170,19 +227,6 @@ def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL,
         {},
     )
     image_id = str(image_record.get("source_id") or os.path.basename(image_path))
-    if not any(str(item.get("asset_id") or "") == image_id for item in _episode_manifest):
-        _episode_manifest.append({
-            "provider": "Pixabay",
-            "asset_id": image_id,
-            "asset_type": "image",
-            "title": image_record.get("title") or str(keywords),
-            "creator": image_record.get("creator") or "",
-            "source_url": image_record.get("source_url") or "",
-            "license_url": image_record.get("license_url") or "https://pixabay.com/service/license/",
-            "search_query": str(keywords),
-            "orientation": orientation,
-            "local_file": os.path.basename(image_path),
-        })
     digest = os.path.basename(image_path).split(".")[0][:16]
     motion_key = str(motion or "slow_zoom_in").lower()
     if motion_key not in {
@@ -196,21 +240,42 @@ def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL,
         f"pixabay_image_motion_{digest}_{orientation_key}_{motion_key}_{int(duration * 1000)}ms.mp4",
     )
     os.makedirs(os.path.dirname(output), exist_ok=True)
-    if os.path.isfile(output) and os.path.getsize(output) > 0:
-        return output
-    width, height = _ORIENTATION_WH.get(orientation, _ORIENTATION_WH[HORIZONTAL])
-    video_filter = _build_image_motion_filter(width, height, motion, duration)
-    command = ["ffmpeg", "-y", "-v", "error", "-loop", "1", "-i", image_path,
-               "-vf", video_filter, "-t", f"{duration:.3f}", "-r", "30",
-               "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", output]
-    try:
-        subprocess.run(command, check=True, capture_output=True, timeout=max(60, duration * 4))
-        if os.path.isfile(output) and os.path.getsize(output) > 0:
-            return output
-    except Exception as error:
-        print(f"[Pixabay Image] 動態圖片合成失敗：{type(error).__name__}")
-    return None
-
+    if not (os.path.isfile(output) and os.path.getsize(output) > 0):
+        width, height = _ORIENTATION_WH.get(orientation, _ORIENTATION_WH[HORIZONTAL])
+        video_filter = _build_image_motion_filter(width, height, motion, duration)
+        command = ["ffmpeg", "-y", "-v", "error", "-loop", "1", "-i", image_path,
+                   "-vf", video_filter, "-t", f"{duration:.3f}", "-r", "30",
+                   "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", output]
+        try:
+            subprocess.run(command, check=True, capture_output=True, timeout=max(30, min(90, duration * 0.75)))
+        except Exception as error:
+            print(f"[Pixabay Image] 動態圖片合成失敗：{type(error).__name__}")
+            return None
+    if not os.path.isfile(output) or os.path.getsize(output) <= 0:
+        return None
+    if not any(
+        str(item.get("asset_id") or "") == image_id and item.get("asset_type") == "image"
+        for item in _episode_manifest
+    ):
+        _episode_manifest.append({
+            "provider": "Pixabay",
+            "asset_id": image_id,
+            "asset_type": "image",
+            "title": image_record.get("title") or str(keywords),
+            "creator": image_record.get("creator") or "",
+            "source_url": image_record.get("source_url") or "",
+            "license_url": image_record.get("license_url") or "https://pixabay.com/service/license/",
+            "search_query": str(keywords),
+            "orientation": orientation,
+            "local_file": os.path.basename(image_path),
+            "segment_seconds": round(duration, 3),
+            "visual_relevance": {"accepted": True, "method": "OpenCLIP image screening"},
+        })
+        learned_query = image_record.get("search_query") or (
+            keywords[0] if isinstance(keywords, (list, tuple)) and keywords else keywords
+        )
+        _record_query_feedback(learned_query, "selected")
+    return output
 
 def get_episode_stats():
     """回傳本集 Pixabay 使用統計，供製片流程檢查實際覆蓋率。"""
@@ -574,7 +639,7 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
     used = _episode_used[orient]
 
     # 先查本地素材庫；只要有足夠相關素材，就不必呼叫 Pixabay API。
-    queries = _clean_keywords(keywords)
+    queries = _rank_queries_by_history(_clean_keywords(keywords))
     _audit_broll("search_plan", orientation=orient, query_count=len(queries), queries=queries)
     if not queries:
         _episode_stats[orient]["failed"] += 1
@@ -762,7 +827,7 @@ def fetch_pixabay_broll_reel(
     required = min(max_clips, max(1, int((target_duration + clip_seconds - 0.001) // clip_seconds)))
 
     # 只使用本段口播衍生的主題詞；無法找到相關素材時寧可使用原生動態底片。
-    queries = _clean_keywords(keywords)
+    queries = _rank_queries_by_history(_clean_keywords(keywords))
     _audit_broll("search_plan", orientation=orient, query_count=len(queries), queries=queries, required_clips=required)
     if not queries:
         _episode_stats[orient]["requested"] += required
@@ -877,6 +942,8 @@ def fetch_pixabay_broll_reel(
                 _audit_broll("search_stopped", reason="episode_budget_exhausted", budget=broll_budget.snapshot())
                 break
             hits = _query_pixabay(query, orient)
+            if _LAST_QUERY_SOURCE == "network" and not _LAST_QUERY_ERROR:
+                _record_query_feedback(query, "hits" if hits else "no_hits")
             _audit_broll("search", provider="Pixabay", query=query, orientation=orient,
                          candidate_count=len(hits), error=_LAST_QUERY_ERROR or None,
                          request_source=_LAST_QUERY_SOURCE)
@@ -928,6 +995,7 @@ def fetch_pixabay_broll_reel(
             source_url=str(hit.get("pageURL") or ""), visual_relevance=visual,
         )
         if not visual.get("accepted"):
+            _record_query_feedback(source_query, "visual_rejected")
             _audit_broll(
                 "candidate_rejected", query=source_query, asset_id=str(video_id),
                 reason=visual.get("reason"), visual_relevance=visual,
@@ -935,11 +1003,79 @@ def fetch_pixabay_broll_reel(
             continue
         _episode_used[orient].append(video_id)
         _episode_used_ids.add(video_id)
+        _record_query_feedback(source_query, "selected")
         selected.append((source_path, hit, str(video_id), source_query, False, visual))
 
     if not selected:
+        # 完全沒有影片候選時，仍必須先嘗試圖片；超過 180 秒的長段以原生動態底片補尾。
+        image_reel = None
+        image_target_duration = min(target_duration, 180.0)
+        if not broll_budget.exhausted("elapsed_seconds"):
+            try:
+                image_reel = fetch_pixabay_image_reel(
+                    queries, image_target_duration, orientation=orient, motion="slow_zoom_in",
+                )
+            except Exception as error:
+                _audit_broll("image_fallback_error", error=type(error).__name__)
+        if image_reel and os.path.isfile(image_reel) and os.path.getsize(image_reel) > 0:
+            image_duration = _probe_media_duration(image_reel)
+            if image_duration is not None and image_duration + 0.15 >= image_target_duration:
+                if image_duration + 0.15 >= target_duration:
+                    _episode_stats[orient]["success"] += 1
+                    _audit_broll(
+                        "image_only_fallback_selected",
+                        duration_seconds=round(image_duration, 3),
+                        query_count=len(queries),
+                        path=os.path.basename(image_reel),
+                    )
+                    print("[Pixabay B-Roll] 沒有合格影片，已改用通過 OpenCLIP 驗證的動態照片。")
+                    return image_reel
+
+                # 照片先補足最多 180 秒；長段剩餘部分以原生動態簡報背景補齊，避免提前黑屏。
+                remainder = max(0.0, target_duration - image_duration)
+                width, height = _ORIENTATION_WH[orient]
+                reel_path = os.path.join(
+                    cache_path, f"reel_{orient}_image_fallback_{int(time.time() * 1000)}.mp4"
+                )
+                try:
+                    with tempfile.TemporaryDirectory(prefix="broll_image_fallback_") as work:
+                        fallback_path = os.path.join(work, "native_motion.mp4")
+                        concat_path = os.path.join(work, "concat.txt")
+                        subprocess.run(
+                            [
+                                "ffmpeg", "-y", "-f", "lavfi", "-i",
+                                f"color=c=#07101f:s={width}x{height}:r=24:d={remainder:.3f}",
+                                "-vf",
+                                "drawgrid=width=72:height=72:thickness=1:color=0x355070@0.42,"
+                                "zoompan=z='min(zoom+0.00035,1.04)':d=1:"
+                                f"s={width}x{height}:fps=24,format=yuv420p",
+                                "-an", "-c:v", "libx264", "-preset", "ultrafast",
+                                "-crf", "27", "-pix_fmt", "yuv420p", fallback_path,
+                            ],
+                            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45,
+                        )
+                        _write_concat_list(concat_path, [image_reel, fallback_path])
+                        subprocess.run(
+                            ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", concat_path,
+                             "-c:v", "libx264", "-preset", "ultrafast", "-crf", "27",
+                             "-pix_fmt", "yuv420p", reel_path],
+                            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45,
+                        )
+                    final_duration = _probe_media_duration(reel_path)
+                    if final_duration is not None and final_duration + 0.15 >= target_duration:
+                        _episode_stats[orient]["success"] += 1
+                        _audit_broll(
+                            "image_only_fallback_selected",
+                            duration_seconds=round(image_duration, 3),
+                            native_fallback_seconds=round(remainder, 3),
+                            query_count=len(queries),
+                            path=os.path.basename(reel_path),
+                        )
+                        return reel_path
+                except (OSError, subprocess.SubprocessError) as error:
+                    _audit_broll("image_fallback_concat_error", error=type(error).__name__)
         _episode_stats[orient]["failed"] += required
-        print("[Pixabay B-Roll] 本地素材庫與線上搜尋都沒有找到合適素材。")
+        print("[Pixabay B-Roll] 本地影片、線上影片與圖片都沒有找到合適素材，改用原生動態簡報。")
         return None
 
     width, height = _ORIENTATION_WH[orient]
@@ -953,6 +1089,9 @@ def fetch_pixabay_broll_reel(
         segment_paths = []
         elapsed = 0.0
         for index, (source_path, hit, video_id, source_query, from_library, visual) in enumerate(selected):
+            if broll_budget.exhausted("elapsed_seconds"):
+                _audit_broll("render_stopped", reason="episode_time_budget_exhausted", budget=broll_budget.snapshot())
+                break
             remaining = target_duration - elapsed
             if remaining <= 0:
                 break
@@ -976,8 +1115,8 @@ def fetch_pixabay_broll_reel(
                 "-crf", "27", "-pix_fmt", "yuv420p", segment_path,
             ]
             try:
-                subprocess.run(command, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            except (OSError, subprocess.CalledProcessError):
+                subprocess.run(command, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=25)
+            except (OSError, subprocess.SubprocessError):
                 continue
             if os.path.isfile(segment_path) and os.path.getsize(segment_path) > 0:
                 segment_paths.append(segment_path)
@@ -1043,17 +1182,36 @@ def fetch_pixabay_broll_reel(
                 ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_path,
                  "-c:v", "libx264", "-preset", "ultrafast", "-crf", "27",
                  "-pix_fmt", "yuv420p", concat_path],
-                check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45,
             )
-        except (OSError, subprocess.CalledProcessError) as error:
+        except (OSError, subprocess.SubprocessError) as error:
             _episode_stats[orient]["failed"] += required
             print(f"[Pixabay B-Roll] 串接素材失敗，退回既有動態背景：{error}")
             return None
 
-        # 素材池不足以覆蓋整段口播時，接原生動態背景，不重播舊素材。
-        if elapsed + 0.05 < target_duration:
+        # 影片不足的部分先用通過 OpenCLIP 的照片補足；照片仍不足時才用原生動態簡報。
+        timeline_paths = [concat_path]
+        remainder = max(0.0, target_duration - elapsed)
+        if remainder > 0.5 and not broll_budget.exhausted("elapsed_seconds"):
+            image_duration = min(remainder, 180.0)
+            try:
+                image_reel = fetch_pixabay_image_reel(
+                    queries, image_duration, orientation=orient, motion="slow_zoom_in",
+                )
+            except Exception as error:
+                image_reel = None
+                _audit_broll("image_fallback_error", error=type(error).__name__)
+            if image_reel and os.path.isfile(image_reel) and os.path.getsize(image_reel) > 0:
+                timeline_paths.append(image_reel)
+                remainder = max(0.0, remainder - image_duration)
+                _audit_broll(
+                    "image_fallback_selected",
+                    duration_seconds=round(image_duration, 3),
+                    query_count=len(queries),
+                    path=os.path.basename(image_reel),
+                )
+        if remainder > 0.5:
             fallback_path = os.path.join(work, "motion_fallback.mp4")
-            remainder = target_duration - elapsed
             try:
                 subprocess.run(
                     [
@@ -1066,22 +1224,28 @@ def fetch_pixabay_broll_reel(
                         "-an", "-c:v", "libx264", "-preset", "ultrafast",
                         "-crf", "27", "-pix_fmt", "yuv420p", fallback_path,
                     ],
-                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45,
                 )
-                _write_concat_list(list_path, [concat_path, fallback_path])
+                timeline_paths.append(fallback_path)
+            except (OSError, subprocess.SubprocessError) as error:
+                _episode_stats[orient]["failed"] += required
+                print(f"[Pixabay B-Roll] 原生動態補尾失敗，整段退回原生動態背景：{error}")
+                return None
+        if len(timeline_paths) == 1:
+            os.replace(concat_path, reel_path)
+        else:
+            _write_concat_list(list_path, timeline_paths)
+            try:
                 subprocess.run(
                     ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_path,
                      "-c:v", "libx264", "-preset", "ultrafast", "-crf", "27",
                      "-pix_fmt", "yuv420p", reel_path],
-                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45,
                 )
-            except (OSError, subprocess.CalledProcessError) as error:
-                # 不可把比旁白短的 B-roll 交給剪輯器；呼叫端會使用完整的原生動態背景。
+            except (OSError, subprocess.SubprocessError) as error:
                 _episode_stats[orient]["failed"] += required
-                print(f"[Pixabay B-Roll] 原生動態補尾失敗，整段退回原生動態背景：{error}")
+                print(f"[Pixabay B-Roll] 影片／圖片／簡報串接失敗，退回原生動態背景：{error}")
                 return None
-        else:
-            os.replace(concat_path, reel_path)
 
     # 最後再次量測成品，避免 FFmpeg 編碼、concat 或補尾異常造成畫面早於旁白結束。
     final_duration = _probe_media_duration(reel_path)
