@@ -90,6 +90,7 @@ jobs:
             scripts/production.py \
             scripts/orchestrator.py \
             scripts/production_learning.py \
+            scripts/production_failure_diagnostics.py \
             scripts/youtube_metadata.py \
             scripts/story_research.py \
             scripts/story_schema.py \
