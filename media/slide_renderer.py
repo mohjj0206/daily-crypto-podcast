@@ -1161,10 +1161,16 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
     )];
     // Ignore empty structural nodes (e.g. a blank list item left at the bottom
     // of a slide). They have a DOM rectangle but contain no text/media to clip.
-    const hasRenderableContent = item => (
-      ((item.innerText || item.textContent || "").replace(/\s+/g, "").trim().length > 0) ||
-      !!item.querySelector("img, svg, canvas, video")
-    );
+    const hasRenderableContent = item => {
+      // A zero-area placeholder has no visible pixels to clip. Exclude it from
+      // fitting so hidden structural nodes cannot force a valid slide to fail.
+      const box = item.getBoundingClientRect();
+      if (box.width <= 1 || box.height <= 1) return false;
+      return (
+        ((item.innerText || item.textContent || "").replace(/\s+/g, "").trim().length > 0) ||
+        !!item.querySelector("img, svg, canvas, video")
+      );
+    };
     const visibleItems = () => allItems.filter(
       item => item.getClientRects().length > 0 && hasRenderableContent(item)
     );
