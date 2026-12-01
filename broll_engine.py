@@ -719,7 +719,7 @@ def fetch_pixabay_broll_reel(
                 _audit_broll("metadata_rejected", provider="asset_library", query=query,
                              asset_id=key, reason=relevance.get("reason"), relevance=relevance)
                 continue
-            visual = score_video_relevance(record["path"], query)
+            visual = _score_video_relevance(record["path"], query)
             _audit_broll(
                 "library_visual_screen", query=query, asset_key=key,
                 title=record.get("title", ""), visual_relevance=visual,
@@ -823,7 +823,7 @@ def fetch_pixabay_broll_reel(
                          asset_id=str(video_id), reason="下載失敗")
             continue
         source_query = query_by_id.get(video_id, queries[0] if queries else "")
-        visual = score_video_relevance(source_path, source_query)
+        visual = _score_video_relevance(source_path, source_query)
         _audit_broll(
             "pixabay_visual_screen", query=source_query, asset_id=str(video_id),
             title=str(hit.get("title") or hit.get("tags") or ""),
