@@ -346,7 +346,7 @@ def mux_vertical_speaker_avatars(
     safe_video = "crop=iw:trunc(ih*0.8/2)*2:0:0,pad=iw:ih*1.25:0:0:color=0x090d16"
     base_filter = f"[0:v]{safe_video}"
     if subtitle_path:
-        _scale_ass_font_sizes(subtitle_path, 1.5)
+        _scale_ass_font_sizes(subtitle_path, 0.8)
         base_filter += f",ass='{escape_filter_path(subtitle_path)}'"
     filters = [
         f"{base_filter}[v_base]",
