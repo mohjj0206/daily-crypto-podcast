@@ -1162,12 +1162,18 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
     const visibleItems = () => allItems.filter(item => item.getClientRects().length > 0);
     const overflows = () => {{
       const contentBox = content.getBoundingClientRect();
+      const frameBox = frame.getBoundingClientRect();
       return content.scrollHeight > content.clientHeight + 1 ||
-        visibleItems().some(item => item.scrollWidth > item.clientWidth + 1 ||
-          item.getBoundingClientRect().top < contentBox.top - 1 ||
-          item.getBoundingClientRect().bottom > contentBox.bottom + 1) ||
+        visibleItems().some(item => {{
+          const rect = item.getBoundingClientRect();
+          return item.scrollWidth > item.clientWidth + 1 ||
+            item.scrollHeight > item.clientHeight + 1 ||
+            rect.top < contentBox.top - 1 ||
+            rect.bottom > frameBox.bottom - 12;
+        }}) ||
         title.scrollWidth > title.clientWidth + 1 ||
-        title.getBoundingClientRect().bottom > contentBox.top - 8 ||
+        title.scrollHeight > title.clientHeight + 1 ||
+        title.getBoundingClientRect().bottom > frameBox.bottom - 12 ||
         frame.scrollHeight > frame.clientHeight + 1;
     }};
     for (let attempt = 0; attempt < 24 && overflows(); attempt++) {{
