@@ -870,6 +870,9 @@ def build_pages(story):
             {
                 "big": (slide.get("big") or "").strip(),
                 "lines": slide.get("lines") or [],
+                "layout": slide.get("layout") or "",
+                "flow_steps": slide.get("flow_steps") or [],
+                "motion": slide.get("motion") or "auto",
                 "metrics": slide.get("metrics") or [],
                 "chart": slide.get("chart"),
                 "dialogue": slide.get("dialogue") or [],
