@@ -98,6 +98,12 @@ class BrollQueryPlanningTests(unittest.TestCase):
         )
         self.assertFalse(result["accepted"])
 
+    def test_traditional_chinese_finance_topics_expand_to_concrete_stock_scenes(self):
+        queries = build_search_queries("企業債務再融資、抵押品與資金流動性")
+        self.assertTrue(any("loan" in query or "finance" in query for query in queries))
+        self.assertTrue(any("cash flow" in query or "bank" in query for query in queries))
+        self.assertLessEqual(len(queries), 6)
+
     def test_central_bank_scene_matches_without_crypto_entity(self):
         result = score_metadata_relevance(
             {"title": "Central bank meeting", "tags": "central bank meeting building"},
