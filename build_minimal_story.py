@@ -55,6 +55,7 @@ from scripts.story_research import (
 )
 
 from media.timeline import (NarrationTimeline, rebase_speaker_intervals, distribute_reveal_timestamps as _distribute_reveal_impl)
+from media.tts import synthesize_segments
 from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.broll_policy import attach_output_validation, fetch_broll_reel, format_broll_attribution, write_broll_report
 from media.story_subtitles import (
@@ -707,15 +708,12 @@ def build_custom_story(material, prices):
 # ── 極簡高留白舞台 HTML ──────────────────────────────────
 def synth_dialogues(groups, prefix):
     """groups: list of (role, text)。回傳 [(idx, fn, display, dur), ...]。"""
-    with ThreadPoolExecutor(max_workers=5) as executor:
-        results = list(
-            executor.map(
-                media_engine.synth_audio_segment,
-                enumerate(groups),
-                [prefix] * len(groups),
-            )
-        )
-    return results
+    return synthesize_segments(
+        enumerate(groups),
+        lambda item: media_engine.synth_audio_segment(item, prefix),
+        max_workers=5,
+        context="Mini Story",
+    )
 
 
 def concat_audio(files, out_name):
