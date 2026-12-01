@@ -10,6 +10,7 @@ MOTIONS = {
     "pan_up", "pan_down", "parallax", "static",
 }
 DEFAULT_MOTION = "slow_zoom_in"
+MOTION_SEQUENCE = ("slow_zoom_in", "pan_left", "slow_zoom_out", "pan_right", "parallax", "pan_up", "pan_down")
 MAX_QUERY_LENGTH = 240
 MAX_PROMPT_LENGTH = 500
 MAX_OVERLAY_LENGTH = 48
@@ -28,7 +29,7 @@ def normalize_scene(scene, index, *, fallback_query=""):
         visual_type = "broll"
     motion = _clean(scene.get("motion"), 24).lower()
     if motion not in MOTIONS:
-        motion = DEFAULT_MOTION
+        motion = MOTION_SEQUENCE[(max(1, int(index)) - 1) % len(MOTION_SEQUENCE)]
     query = (
         _clean(scene.get("visual_query"), MAX_QUERY_LENGTH)
         or _clean(scene.get("broll_query"), MAX_QUERY_LENGTH)
