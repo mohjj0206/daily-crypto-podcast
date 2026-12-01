@@ -15,7 +15,10 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("max-height:78% !important", slide_source)
         self.assertIn("hasClippedScrollContent", capture_source)
         self.assertIn("overflow:visible", inspect.getsource(story_slides._slide_html))
-        self.assertIn("attempt < 40", capture_source)
+        self.assertIn("attempt < 16", capture_source)
+        self.assertIn("shrinkByRatio", capture_source)
+        self.assertIn("ratio * 0.97", capture_source)
+        self.assertIn("originalSize * 0.70", capture_source)
         self.assertIn('const minSize = el => el.matches(".big") ? 28', capture_source)
         self.assertIn("geometryTolerance = 3", capture_source)
         self.assertIn("safeBottom() + geometryTolerance", capture_source)
@@ -93,19 +96,20 @@ class SlideReadabilityTests(unittest.TestCase):
 
     def test_overflow_fallback_shrinks_text_to_a_readable_floor(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
-        self.assertIn("titleSize > minTitleSize", source)
         self.assertIn("const minTitleSize = 28", source)
         self.assertIn("const minBodySize = 18", source)
-        self.assertIn("Math.max(minBodySize, bodySize - 2)", source)
-        self.assertIn("Math.max(minTitleSize, titleSize - 2)", source)
-        self.assertIn("attempt < 40", source)
+        self.assertIn("shrinkByRatio", source)
+        self.assertIn("ratio * 0.97", source)
+        self.assertIn("originalSize * 0.70", source)
+        self.assertIn("attempt < 16", source)
 
 
 
     def test_overflow_fit_has_enough_iterations_for_large_headlines(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
-        # A 96px title needs 34 two-pixel reductions to reach the 28px floor.
-        self.assertIn("attempt < 40", source)
+        # Proportional fitting reaches the required size in a few measured steps.
+        self.assertIn("attempt < 16", source)
+        self.assertIn("ratio * 0.97", source)
         self.assertIn("const minTitleSize = 28", source)
 
     def test_capture_reserves_bottom_safe_area_for_active_slide_text(self):
@@ -157,7 +161,7 @@ class SlideReadabilityTests(unittest.TestCase):
         source = inspect.getsource(slide_renderer.render_animated_slide)
         self.assertIn("const minBodySize = 18", source)
         self.assertIn("const minTitleSize = 28", source)
-        self.assertIn("Math.max(minTitleSize, titleSize - 2)", source)
+        self.assertIn("Math.max(lowerBound, size * factor)", source)
         self.assertNotIn("frame.style.transform =", source)
         self.assertIn("visibleItems()", source)
 

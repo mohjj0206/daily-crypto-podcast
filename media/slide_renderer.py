@@ -1192,20 +1192,65 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
         title.getBoundingClientRect().bottom > frameBox.bottom - 12 ||
         frame.scrollHeight > frame.clientHeight + 1;
     }};
-    for (let attempt = 0; attempt < 40 && overflows(); attempt++) {{
+    const minTitleSize = 28;
+    const minBodySize = 18;
+    const baseFontSizes = new Map(
+      [title, ...allItems].map(el => [el, parseFloat(getComputedStyle(el).fontSize)])
+    );
+    const shrinkByRatio = (el, ratio, floor) => {{
+      const size = parseFloat(getComputedStyle(el).fontSize);
+      const originalSize = baseFontSizes.get(el) || size;
+      const lowerBound = Math.max(floor, originalSize * 0.70);
+      if (!Number.isFinite(size) || size <= lowerBound + 0.1) return false;
+      // Fit proportionally, but never shrink any text by more than 30% overall.
+      const factor = Math.max(0.70, Math.min(0.98, ratio * 0.97));
+      const nextSize = Math.max(lowerBound, size * factor);
+      if (nextSize >= size - 0.1) return false;
+      el.style.setProperty("font-size", `${{nextSize.toFixed(1)}}px`, "important");
+      return true;
+    }};
+    for (let attempt = 0; attempt < 16 && overflows(); attempt++) {{
       if (attempt === 0) frame.classList.add("fit-compact");
       if (attempt === 3) frame.classList.add("fit-tight");
       if (attempt === 6) frame.classList.add("fit-min");
-      const titleSize = parseFloat(getComputedStyle(title).fontSize);
-      const minTitleSize = 28;
-      if (titleSize > minTitleSize) title.style.setProperty("font-size", `${{Math.max(minTitleSize, titleSize - 2)}}px`, "important");
-      const minBodySize = 18;
-      for (const item of visibleItems()) {{
-        const bodySize = parseFloat(getComputedStyle(item).fontSize);
-        if (bodySize > minBodySize) {{
-          item.style.setProperty("font-size", `${{Math.max(minBodySize, bodySize - 2)}}px`, "important");
+      let changed = false;
+      const frameBox = frame.getBoundingClientRect();
+      const contentBox = content.getBoundingClientRect();
+      const titleBox = title.getBoundingClientRect();
+      if (title.scrollHeight > title.clientHeight + 1 ||
+          title.scrollWidth > title.clientWidth + 1 ||
+          titleBox.bottom > frameBox.bottom - 12) {{
+        const ratio = title.scrollHeight > title.clientHeight + 1
+          ? (title.clientHeight - 1) / Math.max(title.scrollHeight + 1, 1)
+          : title.scrollWidth > title.clientWidth + 1
+            ? (title.clientWidth - 1) / Math.max(title.scrollWidth + 1, 1)
+            : (frameBox.bottom - 12 - titleBox.top) / Math.max(titleBox.height, 1);
+        changed = shrinkByRatio(title, ratio, minTitleSize) || changed;
+      }}
+      const items = visibleItems();
+      for (const item of items) {{
+        const rect = item.getBoundingClientRect();
+        if (item.scrollHeight > item.clientHeight + 1 ||
+            item.scrollWidth > item.clientWidth + 1 ||
+            rect.bottom > frameBox.bottom - 12) {{
+          const ratio = item.scrollHeight > item.clientHeight + 1
+            ? (item.clientHeight - 1) / Math.max(item.scrollHeight + 1, 1)
+            : item.scrollWidth > item.clientWidth + 1
+              ? (item.clientWidth - 1) / Math.max(item.scrollWidth + 1, 1)
+              : (frameBox.bottom - 12 - rect.top) / Math.max(rect.height, 1);
+          changed = shrinkByRatio(item, ratio, minBodySize) || changed;
         }}
       }}
+      if (content.scrollHeight > content.clientHeight + 1 ||
+          frame.scrollHeight > frame.clientHeight + 1) {{
+        const ratio = Math.min(
+          content.clientHeight / Math.max(content.scrollHeight, 1),
+          frame.clientHeight / Math.max(frame.scrollHeight, 1)
+        );
+        changed = shrinkByRatio(title, ratio, minTitleSize) || changed;
+        for (const item of items) changed = shrinkByRatio(item, ratio, minBodySize) || changed;
+      }}
+      if (!changed) break;
     }}
     if (!overflows()) return true;
 
