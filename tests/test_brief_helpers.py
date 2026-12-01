@@ -21,11 +21,23 @@ class EditorialBriefTests(unittest.TestCase):
 
     def test_news_cards_are_not_fabricated_to_fill_slots(self):
         cards = _pad_slide_news(
-            [{"slide_title": "BTC ETF", "positive": "資金流入"}],
+            [{"source_news_number": 1, "slide_title": "BTC ETF", "positive": "資金流入"}],
             {"entries": [{"title": "其他新聞", "summary": "摘要"}]},
         )
         self.assertEqual(len(cards), 1)
         self.assertEqual(cards[0]["slide_title"], "BTC ETF")
+
+    def test_news_cards_without_a_valid_source_are_rejected(self):
+        cards = _pad_slide_news(
+            [
+                {"source_news_number": 99, "slide_title": "虛構新聞", "positive": "沒有來源"},
+                {"source_news_number": 1, "slide_title": "BTC ETF", "positive": "資金流入"},
+            ],
+            {"entries": [{"title": "Bitcoin ETF 資金流入", "summary": "有來源的新聞摘要"}]},
+        )
+        self.assertEqual(len(cards), 1)
+        self.assertEqual(cards[0]["source_news_number"], 1)
+        self.assertEqual(cards[0]["source_title"], "Bitcoin ETF 資金流入")
 
     def test_week_conditions_are_filtered_and_limited(self):
         self.assertEqual(
