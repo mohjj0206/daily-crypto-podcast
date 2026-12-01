@@ -131,7 +131,8 @@ class ProductionFailureDiagnosticsTests(unittest.TestCase):
                 "INFO starting render\\n"
                 "Traceback (most recent call last):\\n"
                 "RuntimeError: Gemini HTTP 503 API_KEY=super-secret-value\\n"
-                "Authorization: Bearer ghp_abcdefghijklmnopqrstuvwxyz012345\\n",
+                "Authorization: Bearer ghp_abcdefghijklmnopqrstuvwxyz012345\\n"
+                "GET /api?access_token=query-secret-value HTTP/1.1\\n",
                 encoding="utf-8",
             )
             env = {
@@ -163,6 +164,7 @@ class ProductionFailureDiagnosticsTests(unittest.TestCase):
             serialized = failure_path.read_text(encoding="utf-8")
             self.assertNotIn("super-secret-value", serialized)
             self.assertNotIn("ghp_abcdefghijklmnopqrstuvwxyz", serialized)
+            self.assertNotIn("query-secret-value", serialized)
             self.assertIn("[REDACTED]", serialized)
             learning = json.loads(learning_path.read_text(encoding="utf-8"))
             self.assertEqual(learning["workflow_status"], "failed")
@@ -252,6 +254,9 @@ class ProductionFailureWorkflowContractTests(unittest.TestCase):
             self.assertIn("production_failure_report.json", source, path)
             self.assertIn("production_learning_history.json", source, path)
             self.assertIn(entrypoint + " 2>&1", source, path)
+            self.assertLess(source.index("Upload preview artifacts") if "Upload preview artifacts" in source else source.index("Upload test preview artifacts"), source.index("Capture final workflow failure diagnostics"), path)
+            self.assertLess(source.index("Capture final workflow failure diagnostics"), source.index("Save cross-run production learning history"), path)
+            self.assertLess(source.index("Save cross-run production learning history"), source.index("Upload final production diagnostics"), path)
 
 
 if __name__ == "__main__":
