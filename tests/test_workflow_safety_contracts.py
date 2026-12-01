@@ -11,7 +11,7 @@ class WorkflowSafetyContractTests(unittest.TestCase):
             source = self._read(path)
             self.assertIn("uses: actions/cache/restore@v4", source, path)
             self.assertIn("uses: actions/cache/save@v4", source, path)
-            self.assertIn("if: " + "$" + "{{ success() && inputs.test_mode != true }}", source, path)
+            self.assertIn("if: " + "$" + "{{ always() && inputs.test_mode != true }}", source, path)
 
     def test_preview_release_requires_success_and_non_test_run(self):
         expected_files = {".github/workflows/render.yml":"daily_main.mp4", ".github/workflows/minimal_story.yml":"story_main.mp4", ".github/workflows/special_topic.yml":"tutorial_main.mp4"}
