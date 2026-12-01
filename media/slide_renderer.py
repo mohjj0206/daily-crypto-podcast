@@ -1217,7 +1217,9 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
           titleBox.bottom > frameBox.bottom - 12) {{
         const ratio = title.scrollHeight > title.clientHeight + 1
           ? (title.clientHeight - 1) / Math.max(title.scrollHeight + 1, 1)
-          : (frameBox.bottom - 12 - titleBox.top) / Math.max(titleBox.height, 1);
+          : title.scrollWidth > title.clientWidth + 1
+            ? (title.clientWidth - 1) / Math.max(title.scrollWidth + 1, 1)
+            : (frameBox.bottom - 12 - titleBox.top) / Math.max(titleBox.height, 1);
         changed = shrinkByRatio(title, ratio, minTitleSize) || changed;
       }}
       const items = visibleItems();
@@ -1228,7 +1230,9 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
             rect.bottom > frameBox.bottom - 12) {{
           const ratio = item.scrollHeight > item.clientHeight + 1
             ? (item.clientHeight - 1) / Math.max(item.scrollHeight + 1, 1)
-            : (frameBox.bottom - 12 - rect.top) / Math.max(rect.height, 1);
+            : item.scrollWidth > item.clientWidth + 1
+              ? (item.clientWidth - 1) / Math.max(item.scrollWidth + 1, 1)
+              : (frameBox.bottom - 12 - rect.top) / Math.max(rect.height, 1);
           changed = shrinkByRatio(item, ratio, minBodySize) || changed;
         }}
       }}
