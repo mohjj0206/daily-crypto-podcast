@@ -151,8 +151,10 @@ def _merge_slide_expansions(full_script, additions, expected_anchors):
         except (TypeError, ValueError):
             continue
         dialogue = str(item.get("dialogue") or "").strip()
-        if number not in expected_anchors or not dialogue or number in by_slide:
+        if number not in expected_anchors or not dialogue:
             continue
+        if number in by_slide:
+            raise ValueError(f"投影片 {number} 收到重複的擴寫段落。")
         by_slide[number] = dialogue
     missing = [number for number in expected_anchors if number not in by_slide]
     if missing:
