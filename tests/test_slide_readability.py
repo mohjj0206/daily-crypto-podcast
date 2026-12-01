@@ -4,6 +4,7 @@ import inspect
 import unittest
 
 import presentation
+import build_minimal_story
 from media import main_renderer, slide_capture, slide_renderer
 from media import story_capture, story_slides
 
@@ -35,10 +36,19 @@ class SlideReadabilityTests(unittest.TestCase):
         for title in ("資金流向如何傳導", "交易流程解析", "驗證者如何運作"):
             self.assertEqual(presentation.assign_daily_layout({"title": title}), "timeline_steps")
 
-    def test_process_layout_is_available_and_flow_steps_replace_generic_lines(self):
+    def test_process_layout_is_available_and_flow_steps_reach_the_slide(self):
+        pages = build_minimal_story.build_pages({
+            "topic_title": "流程測試",
+            "slides": [{
+                "big": "交易如何完成",
+                "layout": "process_flow",
+                "flow_steps": ["發起交易", "驗證簽章", "寫入區塊"],
+                "lines": ["不應覆蓋流程步驟"],
+            }],
+        })
+        self.assertEqual(pages[1]["layout"], "process_flow")
+        self.assertEqual(pages[1]["lines"], ["發起交易", "驗證簽章", "寫入區塊"])
         source = inspect.getsource(story_slides._slide_html)
-        self.assertIn('raw_flow_steps = slide.get("flow_steps")', source)
-        self.assertIn('lines = raw_flow_steps if isinstance(raw_flow_steps, list)', source)
         self.assertIn('"process_flow"', source)
         self.assertIn('"process" if is_process_layout', source)
 
