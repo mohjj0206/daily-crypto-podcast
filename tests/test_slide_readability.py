@@ -126,6 +126,17 @@ class SlideReadabilityTests(unittest.TestCase):
         for source in (daily_capture, daily_renderer, story_capture_source):
             self.assertIn("img, svg, canvas, video", source)
 
+    def test_zero_area_placeholders_do_not_trigger_daily_slide_overflow(self):
+        daily_capture = inspect.getsource(slide_capture.capture_slide_video)
+        daily_renderer = inspect.getsource(slide_renderer.render_animated_slide)
+
+        # Regression from Run #46604743919: a text-bearing spotlight-card with
+        # width 1728px but height 0px at the frame boundary was treated as clipped.
+        self.assertIn("if (box.width <= 1 || box.height <= 1) return false;", daily_capture)
+        self.assertIn("if (box.width <= 1 || box.height <= 1) return false;", daily_renderer)
+        self.assertIn("const box = el.getBoundingClientRect();", daily_capture)
+        self.assertIn("const box = item.getBoundingClientRect();", daily_renderer)
+
     def test_final_layout_audit_reports_title_overflow_dimensions(self):
         source = inspect.getsource(slide_capture.capture_slide_video)
         self.assertIn("title:rect(title)", source)
