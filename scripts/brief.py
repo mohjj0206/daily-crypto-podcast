@@ -167,6 +167,27 @@ def _ensure_slide_anchors(script, slide_count):
     return script
 
 
+def _slide_narration_metrics(script, slide_count):
+    """Measure real narration under each slide anchor, not just whole-script length."""
+    text = str(script or "")
+    matches = list(re.finditer(r"\[SLIDE_(\d+)\]", text))
+    metrics = []
+    for index, match in enumerate(matches):
+        end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
+        segment = text[match.end():end]
+        spoken = re.sub(r"\[[a-z_]+\]", "", segment, flags=re.IGNORECASE)
+        spoken = re.sub(r"(?m)^\s*(?:男|女|比特汪|以太喵)\s*[:：]", "", spoken)
+        metrics.append({
+            "slide_number": int(match.group(1)),
+            "spoken_chars": _spoken_chars(spoken),
+        })
+    by_number = {item["slide_number"]: item["spoken_chars"] for item in metrics}
+    return [
+        {"slide_number": number, "spoken_chars": by_number.get(number, 0)}
+        for number in range(1, max(0, int(slide_count)) + 1)
+    ]
+
+
 def _spoken_chars(text):
     return len(re.sub(r"\s+", "", text or ""))
 
