@@ -35,6 +35,19 @@ class WorkflowSafetyContractTests(unittest.TestCase):
         self.assertIn('story) PREVIEW_TAG="latest-preview-story"', source)
         self.assertIn('tutorial) PREVIEW_TAG="latest-preview-tutorial"', source)
 
+    def test_each_production_workflow_serializes_same_pipeline_runs(self):
+        expected = {
+            ".github/workflows/render.yml": "daily-render-${{ github.ref }}",
+            ".github/workflows/minimal_story.yml": "mini-story-${{ github.ref }}",
+            ".github/workflows/special_topic.yml": "special-topic-${{ github.ref }}",
+            ".github/workflows/publish_youtube.yml": "youtube-publish-${{ github.ref }}",
+        }
+        for path, group in expected.items():
+            source = self._read(path)
+            self.assertIn("concurrency:", source, path)
+            self.assertIn(group, source, path)
+            self.assertIn("cancel-in-progress: false", source, path)
+
     def test_ci_runs_when_any_workflow_or_composite_action_changes(self):
         source = self._read(".github/workflows/validate.yml")
         self.assertGreaterEqual(source.count('".github/workflows/**"'), 2)
