@@ -323,8 +323,6 @@ def assign_daily_layout(slide, index=0):
 
     if chart in ("dual", "bars", "dca", "btc_structure", "btc_rsi", "gauge"):
         return "chart_spotlight"
-    if chart == "summary" and role == "thermometer":
-        return "impact_quote"
     if layout_hint in {"process", "process_flow", "timeline", "timeline_steps", "flow"}:
         return "timeline_steps"
     process_context = title + " " + body
@@ -335,6 +333,8 @@ def assign_daily_layout(slide, index=0):
         "先後順序", "從…到…", "第一步", "第二步",
     )):
         return "timeline_steps"
+    if chart == "summary" and role == "thermometer":
+        return "impact_quote"
     if chart == "compare" or any(kw in title for kw in ("反駁", "對決", "迷思", "風險", "分歧", "多頭", "空頭", "利多")):
         return "versus_clash"
 
