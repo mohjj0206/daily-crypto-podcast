@@ -15,7 +15,7 @@ on:
         type: boolean
 
 concurrency:
-  group: mini-story-${{ github.ref }}
+  group: video-production-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
