@@ -290,7 +290,10 @@ def fetch_pixabay_image(
         # A cached CLIP result remains reusable even after the uncached-score budget is exhausted.
         cached = [
             item for item in pick_assets(query, media_type="image", orientation=orientation, count=12)
-            if ":photo:" in str(item.get("source_id") or "")
+            if not any(
+                f":{legacy_type}:" in str(item.get("source_id") or "")
+                for legacy_type in ("vector", "illustration")
+            )
         ]
         for item in cached:
             if not is_image_score_cached(item["path"], query):
