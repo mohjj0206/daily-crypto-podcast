@@ -2,6 +2,7 @@
 
 import unittest
 
+from scripts.editorial import _clean_dynamic_title
 from scripts.text import (
     clean_slide_text,
     clean_slide_title,
@@ -33,6 +34,17 @@ class ScriptTextTests(unittest.TestCase):
     def test_slide_control_number_artifacts_are_removed_without_losing_real_numbers(self):
         cleaned = clean_slide_text("[SLIDE_12]\n第 3 頁\nBTC 價格 $87,500，RSI 42。\nPage 4")
         self.assertEqual(cleaned, "BTC 價格 $87,500，RSI 42。")
+        self.assertEqual(clean_slide_text("1. BTC 價格回升\\n2) ETH 仍落後"), "BTC 價格回升\\nETH 仍落後")
+
+    def test_fragmentary_editorial_headlines_fall_back_to_complete_topic_titles(self):
+        self.assertEqual(
+            _clean_dynamic_title("這個事件可能帶來的", "比特幣資金流向出現反轉"),
+            "比特幣資金流向出現反轉",
+        )
+        self.assertEqual(
+            _clean_dynamic_title("BTC 資金流向轉弱", "備用標題"),
+            "BTC 資金流向轉弱",
+        )
 
     def test_long_term_terms_and_news_summary(self):
         self.assertEqual(normalize_long_term_terms("HODLers 與位元汪"), "長期持有者 與比特汪")
