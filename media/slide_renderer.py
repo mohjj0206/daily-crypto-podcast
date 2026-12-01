@@ -1192,22 +1192,22 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
         title.getBoundingClientRect().bottom > frameBox.bottom - 12 ||
         frame.scrollHeight > frame.clientHeight + 1;
     }};
-    if (!frame.dataset.editorialTypographyApplied) {
+    if (!frame.dataset.editorialTypographyApplied) {{
       const titleNodes = [title, ...title.querySelectorAll("*")];
       const titleSizes = titleNodes.map(el => [el, parseFloat(getComputedStyle(el).fontSize)]);
-      for (const [el, size] of titleSizes) {
-        if (Number.isFinite(size) && size > 0) el.style.setProperty("font-size", `${(size * 0.7).toFixed(1)}px`, "important");
-      }
+      for (const [el, size] of titleSizes) {{
+        if (Number.isFinite(size) && size > 0) el.style.setProperty("font-size", `${{(size * 0.7).toFixed(1)}}px`, "important");
+      }}
       const bodyNodes = [...frame.querySelectorAll("*")].filter(el =>
         !title.contains(el) && [...el.childNodes].some(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim())
       );
       for (const el of bodyNodes) if (!allItems.includes(el)) allItems.push(el);
       const bodySizes = bodyNodes.map(el => [el, parseFloat(getComputedStyle(el).fontSize)]);
-      for (const [el, size] of bodySizes) {
-        if (Number.isFinite(size) && size > 0) el.style.setProperty("font-size", `${(size * 2).toFixed(1)}px`, "important");
-      }
+      for (const [el, size] of bodySizes) {{
+        if (Number.isFinite(size) && size > 0) el.style.setProperty("font-size", `${{(size * 2).toFixed(1)}}px`, "important");
+      }}
       frame.dataset.editorialTypographyApplied = "true";
-    }
+    }}
     const minTitleSize = 20;
     const minBodySize = 18;
     const baseFontSizes = new Map(
