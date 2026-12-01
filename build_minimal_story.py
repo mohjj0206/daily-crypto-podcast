@@ -50,6 +50,7 @@ from scripts.story_research import (
     _parse_story_json,
     _section_coverage_keywords,
     _section_covered_by_content,
+    _section_covered_by_tagged_slides,
 )
 
 from media.timeline import (NarrationTimeline, rebase_speaker_intervals, distribute_reveal_timestamps as _distribute_reveal_impl)
@@ -380,7 +381,7 @@ def _build_custom_prompt(material, prices, target_min_chars=None, target_max_cha
 【專業研究與寫稿規則】
 1. 原稿保真優先：保留原稿真正想回答的問題、最重要的結論、作者獨特的觀察角度、推理順序與最後留下的判斷。不可把有鮮明論點的研究稿磨平成四平八穩、沒有立場重心的百科摘要。
 2. 論證鏈完整：每個核心論點盡量依「主張 → 原始證據／數據 → 為何能支持主張 → 對市場或投資人的意義 → 證據限制」呈現。不可只保留結論，卻刪掉讓結論成立的關鍵推理。
-3. 章節覆蓋：下列原文主要篇章必須在口播中有實質內容；每個篇章至少標記到一個相關頁面的 source_sections，並在該頁 dialogue 中真正解釋，不可只列標題、只放投影片或在片尾一筆帶過。
+3. 章節覆蓋：下列原文主要篇章必須在口播中有實質內容；每個篇章至少有一張專屬投影片，source_sections 只能標記該一個原文篇章標題，並在該頁 dialogue 中真正解釋。不可讓同一張投影片同時標記多個不同篇章，也不可只列標題、只放投影片或在片尾一筆帶過。
 4. 保留敘事靈魂：保留原稿最有辨識度的切入問題、重要對比、關鍵反例、代表性案例、作者提出的獨特比喻與結論張力。可以改寫語句讓口語更自然，但不可用泛用開場、制式轉折或空泛勵志句取代原稿特色。
 5. 壓縮順序：篇幅不足時，優先刪除重複背景、同義反覆、次要例子與不影響結論的枝節；不得優先刪除核心數據、因果解釋、反方證據、風險限制、關鍵案例或結論成立的必要前提。
 6. 事實分級：區分可驗證事實、原稿作者的解讀與本節目的情境推演；重要數字保留日期、單位、比較基準、資料來源與口徑。不得把相關性寫成因果，也不得把模型假設或長期目標改寫成短期預測。
@@ -414,7 +415,7 @@ def _build_custom_prompt(material, prices, target_min_chars=None, target_max_cha
       "lines": ["分析重點1", "分析重點2", "分析重點3"],
       "metrics": [{{"label": "指標名稱", "value": "素材中的數值", "detail": "數值意義", "source": "原文中支持此數值的短句"}}],
       "chart": {{"title": "比較圖表", "unit": "%", "labels": ["項目A", "項目B"], "values": [12.5, 8.2], "source": "原文中支持整組比較的短句"}},
-      "source_sections": ["必須逐字引用上方清單中的原文一級章節標題"],
+      "source_sections": ["只能放一個、且必須逐字引用上方清單中的原文一級章節標題"],
       "dialogue": [{{"role": "女", "text": "這一頁的口播段落"}}]
     }}
   ]
@@ -487,31 +488,29 @@ def build_custom_story(material, prices):
             missing_sections = []
             section_audit = {}
             for section in required_sections:
-                # 先檢查明確標記頁；若標記頁內容不足，再用主題相關性掃描全片，
-                # 避免漏標造成 false negative，也不把無關頁口播灌進章節字數。
+                # 章節覆蓋只能由「唯一歸屬」該章的投影片證明。
+                # 不可把整集口播掃一遍後，因為撞到幾個常見雙字詞就宣稱章節已完成；
+                # 也不可讓同一頁同時替多個章節充當口播證據，造成字數重複計算。
                 assigned_slides = [
                     slide for slide in raw_slides
                     if section in (slide.get("source_sections") or [])
                 ]
-                is_covered, matched = _section_covered_by_content(section, assigned_slides)
-                used_all_slides = False
-                candidates = assigned_slides
-                if not is_covered and assigned_slides:
-                    is_covered, matched = _section_covered_by_content(section, raw_slides)
-                    candidates = raw_slides
-                    used_all_slides = True
-                elif not assigned_slides:
-                    candidates = raw_slides
-                    is_covered, matched = _section_covered_by_content(section, candidates)
-                    used_all_slides = True
+                is_covered, matched = _section_covered_by_tagged_slides(
+                    section, raw_slides, required_sections
+                )
                 spoken_chars = sum(
                     len(str(item.get("text", "") if isinstance(item, dict) else item))
-                    for slide in candidates
+                    for slide in assigned_slides
                     for item in (slide.get("dialogue") or [])
+                )
+                shared_slides = sum(
+                    1 for slide in assigned_slides
+                    if len(set(slide.get("source_sections") or [])) != 1
                 )
                 section_audit[section] = {
                     "tagged": bool(assigned_slides),
-                    "audited_all_slides": used_all_slides,
+                    "audited_all_slides": False,
+                    "shared_tagged_slides": shared_slides,
                     "spoken_chars": spoken_chars,
                     "matched_terms": matched,
                 }
