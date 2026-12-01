@@ -1194,12 +1194,17 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
     }};
     const minTitleSize = 28;
     const minBodySize = 18;
+    const baseFontSizes = new Map(
+      [title, ...allItems].map(el => [el, parseFloat(getComputedStyle(el).fontSize)])
+    );
     const shrinkByRatio = (el, ratio, floor) => {{
       const size = parseFloat(getComputedStyle(el).fontSize);
-      if (!Number.isFinite(size) || size <= floor + 0.1) return false;
-      // Fit to the measured clipping ratio instead of decrementing by a fixed 2px.
+      const originalSize = baseFontSizes.get(el) || size;
+      const lowerBound = Math.max(floor, originalSize * 0.70);
+      if (!Number.isFinite(size) || size <= lowerBound + 0.1) return false;
+      // Fit proportionally, but never shrink any text by more than 30% overall.
       const factor = Math.max(0.70, Math.min(0.98, ratio * 0.97));
-      const nextSize = Math.max(floor, size * factor);
+      const nextSize = Math.max(lowerBound, size * factor);
       if (nextSize >= size - 0.1) return false;
       el.style.setProperty("font-size", `${{nextSize.toFixed(1)}}px`, "important");
       return true;
