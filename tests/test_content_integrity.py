@@ -29,6 +29,17 @@ class ContentIntegrityTests(unittest.TestCase):
                 self.assertEqual(json.load(handle)["pipeline"], "test")
             self.assertFalse(os.path.exists(path + ".tmp"))
 
+    def test_update_merges_post_render_measurements(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "report.json")
+            write_integrity_report(build_integrity_report("test", {}, {"spoken_chars": 20}, []), path)
+            from scripts.content_integrity import update_integrity_report
+            update_integrity_report({"tts_duration_seconds": 12.5, "final_video_duration_seconds": 30}, path=path)
+            with open(path, encoding="utf-8") as handle:
+                report = json.load(handle)
+            self.assertEqual(report["stages"]["spoken_chars"], 20)
+            self.assertEqual(report["stages"]["tts_duration_seconds"], 12.5)
+
 
 if __name__ == "__main__":
     unittest.main()
