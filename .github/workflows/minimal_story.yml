@@ -14,6 +14,10 @@ on:
         default: true
         type: boolean
 
+concurrency:
+  group: mini-story-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   minimal-story:
     runs-on: ubuntu-24.04
