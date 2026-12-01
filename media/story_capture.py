@@ -82,7 +82,17 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                       rect.bottom > safeBottom() + geometryTolerance;
                   });
               };
-              const minSize = el => el.matches(".big") ? 28 : el.matches(".metric-value") ? 26 : 18;
+              if (!stage.dataset.editorialTypographyApplied) {
+                const targetsForScale = visibleTargets();
+                const originalSizes = targetsForScale.map(el => [el, parseFloat(getComputedStyle(el).fontSize)]);
+                for (const [el, size] of originalSizes) {
+                  if (!Number.isFinite(size) || size <= 0) continue;
+                  const factor = el.matches(".big") ? 0.7 : 2.0;
+                  el.style.setProperty("font-size", `${(size * factor).toFixed(1)}px`, "important");
+                }
+                stage.dataset.editorialTypographyApplied = "true";
+              }
+              const minSize = el => el.matches(".big") ? 20 : el.matches(".metric-value") ? 26 : 18;
               const baseFontSizes = new Map(
                 visibleTargets().map(el => [el, parseFloat(getComputedStyle(el).fontSize)])
               );
