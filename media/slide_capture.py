@@ -103,7 +103,7 @@ def capture_slide_video(
               });
             }""")
             layout_ok = page.evaluate("() => window.fitSlideLayout()")
-            layout_audit = page.evaluate("""() => {
+            layout_audit = page.evaluate("""(fitLayoutResult) => {
               const rect = el => {
                 if (!el) return null;
                 const r = el.getBoundingClientRect();
@@ -155,11 +155,11 @@ def capture_slide_video(
               };
               return {viewport:{width:innerWidth,height:innerHeight},
                 frame:rect(frame), title:rect(title), content:rect(content),
-                fit_layout_result:layout_ok,
+                fit_layout_result:fitLayoutResult,
                 overflow_checks:overflowChecks,
                 frame_center_offset_px: frameRect ? +Math.abs((frameRect.left + frameRect.right) / 2 - innerWidth / 2).toFixed(1) : null,
                 active_center_offsets_px:centeredNodes, active};
-            }""")
+            }""", layout_ok)
             # Active reveal nodes may intentionally occupy one side of a split layout
             # (e.g. chart + explanation panel). Requiring every node's center to match
             # the viewport center rejects valid compositions by hundreds of pixels.
