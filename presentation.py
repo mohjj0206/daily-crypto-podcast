@@ -323,7 +323,10 @@ def assign_daily_layout(slide, index=0):
         return "chart_spotlight"
     if chart == "summary" and role == "thermometer":
         return "impact_quote"
-    if any(kw in title for kw in ("三點", "一天", "條件", "驗證", "推演", "連鎖", "劇本", "步驟")):
+    if any(kw in title for kw in (
+        "三點", "一天", "條件", "驗證", "推演", "連鎖", "劇本", "步驟",
+        "流程", "傳導", "資金流", "交易路徑", "如何運作", "生命週期",
+    )):
         return "timeline_steps"
     if chart == "compare" or any(kw in title for kw in ("反駁", "對決", "迷思", "風險", "分歧", "多頭", "空頭", "利多")):
         return "versus_clash"
