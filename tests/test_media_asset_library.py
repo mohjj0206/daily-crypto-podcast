@@ -8,6 +8,8 @@ import media_asset_library
 
 class MediaAssetLibraryTests(unittest.TestCase):
     def setUp(self):
+        from media import broll_budget
+        broll_budget.reset_episode_budget()
         self.temp = tempfile.TemporaryDirectory()
         root = self.temp.name
         self.root = root
