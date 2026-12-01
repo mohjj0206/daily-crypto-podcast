@@ -44,6 +44,7 @@ from media.ffmpeg_utils import concat_media as _concat_media, verify_media_outpu
 from media.timeline import NarrationTimeline
 from media.tts import synthesize_segments
 from media.subtitles import allocate_single_line_caption_events
+from media.subtitles import highlight_ass_keywords
 from media.storyboard import normalize_scene
 from media.avatars import create_speaker_avatars
 from media.avatar_compositor import mux_speaker_avatars
@@ -834,10 +835,10 @@ def write_audio_and_subtitles(results, intro_duration, dialogues):
         for index, (segment, segment_time, end_time) in enumerate(timed_segments):
             clean_segment = re.sub(r"[，。！？、；：「」『』（）【】《》—…!?;:\(\)\[\]]+", " ", segment)
             clean_segment = re.sub(r"\s+", " ", clean_segment).strip()
-            highlighted = re.sub(
-                r"(\$[\d,.]+|\b\d+(?:,\d+)*(?:\.\d+)?%?\b|比特幣|以太幣|以太坊|BTC|ETH|SOL|XRP|ADA|ZEC|RSI|均線|風險提醒|投資建議)",
-                r"{\\b1\\c&H0024BFFF&}\1{\\b0\\c&H00FFFFFF&}",
+            highlighted = highlight_ass_keywords(
                 clean_segment,
+                r"(\$[\d,.]+|\b\d+(?:,\d+)*(?:\.\d+)?%?\b|比特幣|以太幣|以太坊|BTC|ETH|SOL|XRP|ADA|ZEC|RSI|均線|風險提醒|投資建議)",
+                base_colour="&H00FFFFFF&",
             )
             events.append(
                 f"Dialogue: 0,{fmt_ass_time(segment_time)},{fmt_ass_time(end_time)},"
