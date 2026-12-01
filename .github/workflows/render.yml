@@ -182,6 +182,7 @@ jobs:
           [ -f transcript.txt ] && FILES+=(transcript.txt)
           [ -f youtube_metadata.txt ] && FILES+=(youtube_metadata.txt)
           [ -f publish_bundle.json ] && FILES+=(publish_bundle.json)
+          [ -f production_qa_report.json ] && FILES+=(production_qa_report.json)
           [ -f daily_broll_manifest.json ] && FILES+=(daily_broll_manifest.json)
           [ -f daily_broll_audit.json ] && FILES+=(daily_broll_audit.json)
           [ -f daily_slide_layout_audit.jsonl ] && FILES+=(daily_slide_layout_audit.jsonl)
@@ -211,6 +212,7 @@ jobs:
             daily_broll_audit.json
             daily_slide_layout_audit.jsonl
             content_integrity_report.json
+            production_qa_report.json
             !avatar.png
             !info.mp4
             !cat_vtober.mp4
