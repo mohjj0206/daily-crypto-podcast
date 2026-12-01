@@ -2,7 +2,7 @@
 
 import re
 
-STORYBOARD_VERSION = 2
+STORYBOARD_VERSION = 3
 VISUAL_TYPES = {"broll", "photo", "chart", "infographic", "native"}
 COMPOSITIONS = {"side_panel", "full_bleed", "split_panel", "chart_support", "none"}
 MOTIONS = {
