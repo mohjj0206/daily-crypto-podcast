@@ -111,7 +111,7 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
     reveal_json = json.dumps([round(x, 3) for x in reveal_seconds])
     visual_type = str(slide.get("visual_type") or "broll")
     composition = str(slide.get("composition") or (
-        "side_panel" if visual_type in {"photo", "illustration", "vector", "infographic"}
+        "side_panel" if visual_type in {"photo", "infographic"}
         else "full_bleed"
     ))
     use_visual_panel = (
