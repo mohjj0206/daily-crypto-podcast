@@ -50,6 +50,26 @@ from media.timeline import (
 )
 
 
+class StorySlideEditorialLayoutTests(unittest.TestCase):
+    def test_story_slide_omits_orphan_index_numbers_and_uses_content_layout(self):
+        markup = _slide_html(
+            {
+                "big": "交易所流出增加代表什麼",
+                "lines": ["長期持有者持續提幣", "短期賣壓可能下降", "仍須觀察現貨成交量"],
+                "metrics": [
+                    {"label": "交易所流出", "value": "12,500 BTC", "detail": "近七日"},
+                    {"label": "現貨成交量", "value": "上升 8%", "detail": "同期比較"},
+                ],
+            },
+            [0.0, 2.0],
+            None,
+            "01",
+        )
+        self.assertIn("layout-metrics", markup)
+        self.assertNotIn("insight-index", markup)
+        self.assertIn("長期持有者持續提幣", markup)
+
+
 class TutorialSupportModuleTests(unittest.TestCase):
     def test_extracted_tutorial_helpers_are_importable(self):
         self.assertTrue(callable(mux_tutorial_avatars))
