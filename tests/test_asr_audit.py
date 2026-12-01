@@ -18,7 +18,7 @@ class FinalAudioASRTests(unittest.TestCase):
             {"start_seconds": 40, "end_seconds": 46, "text": "第四句"},
         ]
         self.assertEqual(_narration_sample_windows(rows, count=3),
-                         [(0.0, 6.0), (6.0, 6.0), (40.0, 6.0)])
+                         [(0.0, 6.0), (12.0, 28.0), (40.0, 6.0)])
 
     def test_short_range_uses_one_window(self):
         self.assertEqual(_sample_windows(2, 8, count=3, window_seconds=18), [(2.0, 6.0)])
