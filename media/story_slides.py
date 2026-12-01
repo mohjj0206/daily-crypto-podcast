@@ -47,9 +47,9 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
     lines = slide.get("lines") or []
     metrics = slide.get("metrics") or []
     chart = slide.get("chart")
+    # 不在正文旁插入 01/02 等裝飾序號，避免被誤認為內容殘留的孤立數字。
     line_markup = "".join(
-        f'<div class="insight" data-i="{i}"><span class="insight-index">{i + 1:02d}</span>'
-        f'<span>{html.escape(ln)}</span></div>'
+        f'<div class="insight" data-i="{i}"><span>{html.escape(ln)}</span></div>'
         for i, ln in enumerate(lines)
     )
     metric_cards = []
