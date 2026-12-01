@@ -41,6 +41,7 @@ import media_asset_library
 from media.broll_policy import attach_output_validation, fetch_broll_reel, format_broll_attribution, write_broll_report
 from media.ffmpeg_utils import concat_media as _concat_media, verify_media_output
 from media.timeline import NarrationTimeline
+from media.tts import synthesize_segments
 from media.subtitles import allocate_single_line_caption_events
 from media.storyboard import normalize_scene
 from media.avatars import create_speaker_avatars
@@ -633,10 +634,10 @@ def synthesize_one(item):
 
 
 def synthesize_dialogues(dialogues):
-    with ThreadPoolExecutor(max_workers=5) as executor:
-        results = list(executor.map(synthesize_one, enumerate(dialogues)))
-    results.sort(key=lambda result: result[0])
-    return results
+    return synthesize_segments(
+        enumerate(dialogues), synthesize_one,
+        max_workers=5, context="Coin Special",
+    )
 
 
 def make_intro_frame(coin_code):
