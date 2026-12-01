@@ -186,6 +186,28 @@ class BrollPolicyTests(unittest.TestCase):
         self.assertEqual(complete["coverage_ratio"], 1.0)
         self.assertEqual(complete["status"], "ok")
 
+    def test_visual_timeline_reports_partial_pixabay_and_native_seconds_accurately(self):
+        timeline = normalize_visual_timeline([
+            {
+                "segment": 1, "start_seconds": 0, "end_seconds": 20,
+                "duration_seconds": 20, "source": "Pixabay",
+                "pixabay_seconds": 8, "native_fallback_seconds": 12,
+                "asset_count": 2, "clip_count": 2,
+            },
+            {
+                "segment": 2, "start_seconds": 20, "end_seconds": 30,
+                "duration_seconds": 10, "source": "native_fallback",
+                "pixabay_seconds": 0, "native_fallback_seconds": 10,
+            },
+        ])
+        summary = build_visual_timeline_summary(timeline)
+        self.assertEqual(summary["pixabay_segment_seconds"], 8.0)
+        self.assertEqual(summary["native_fallback_seconds"], 22.0)
+        self.assertEqual(summary["pixabay_segment_time_coverage"], 8 / 30)
+        self.assertEqual(summary["native_fallback_time_coverage"], 22 / 30)
+        self.assertEqual(timeline[0]["asset_count"], 2)
+        self.assertEqual(timeline[0]["clip_count"], 2)
+
     def test_visual_timeline_normalizes_all_pipeline_field_variants(self):
         timeline = normalize_visual_timeline([
             {"slide": 1, "start": 0, "end": 4, "duration_seconds": 4,
