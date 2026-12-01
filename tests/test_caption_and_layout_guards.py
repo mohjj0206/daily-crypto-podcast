@@ -78,8 +78,8 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
         self.assertIn("refusing to render cropped slide text", source)
         self.assertIn("frame.style.setProperty('left', '5%'", source)
         self.assertIn("frame.style.setProperty('top', '2%'", source)
-        self.assertIn("frame.style.setProperty('height', '78%'", source)
-        self.assertIn("frame.style.setProperty('max-height', '78%'", source)
+        self.assertIn("frame.style.setProperty('height', '80%'", source)
+        self.assertIn("frame.style.setProperty('max-height', '80%'", source)
         # Split visual compositions intentionally align their text to a column,
         # not to the viewport center; only the overall frame is center-checked.
         self.assertIn('layout_audit["frame_center_offset_px"] <= 3', source)
