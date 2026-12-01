@@ -136,3 +136,11 @@ The rendered-frame sampler now also records the longest run of consecutive near-
 ## Shared production runtime policy
 
 `scripts/production.py` is the single source of truth for `TEST_MODE`, `ENABLE_YOUTUBE_UPLOAD`, and persistent production side-effect permission. Daily, Mini Story, Evergreen/Coin Special, AI model selection, and the YouTube client must use this policy rather than parsing environment variables independently. `TEST_MODE` always overrides upload permission, even if `ENABLE_YOUTUBE_UPLOAD=true`; callers may retain different safe defaults for upload (`true` in production entry points, `false` when constructing the YouTube client directly). Offline tests cover environment normalization and cross-entry-point adoption.
+
+
+## Publishing preflight and workflow concurrency
+
+- The YouTube preview publisher now calls `media.ffmpeg_utils.verify_media_output()` instead of maintaining a second, slightly different ffprobe implementation. Render-time and publish-time checks therefore share the same file, stream, duration, timeout, and finite-duration rules.
+- Shorts are validated only when `UPLOAD_SHORTS=true`. A missing or damaged optional Shorts file cannot block a main-video-only publish when the operator explicitly disabled Shorts.
+- Daily rendering, Mini Story, Evergreen/Special Topic, and YouTube publishing each have a non-cancelling GitHub Actions concurrency group. Duplicate runs for the same workflow/ref cannot concurrently overwrite the same Release bundle or compete for the channel's publish sequence.
+- Regression tests enforce the shared environment policy, the concurrency groups, and the optional-Shorts preflight behavior.
