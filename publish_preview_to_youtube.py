@@ -16,7 +16,6 @@ import os
 import subprocess
 
 import youtube_uploader
-from googleapiclient.http import MediaFileUpload
 
 LEDGER_URL = "https://is.gd/2JOYTF"
 VALID_PRIVACY = ("public", "unlisted", "private")
@@ -96,87 +95,24 @@ def _validate_bundle(bundle):
 
 
 def _insert_video(youtube, path, title, description, tags, privacy, asset):
-    """上傳影片並套用指定隱私狀態，回傳 11 碼 video_id。"""
-    safe_title = youtube_uploader._safe_title(title)
-    safe_tags = youtube_uploader._safe_tags(tags)
-    request = youtube.videos().insert(
-        part="snippet,status",
-        body={
-            "snippet": {
-                "title": safe_title,
-                "description": description,
-                "tags": safe_tags,
-                "categoryId": "27",
-            },
-            "status": {"privacyStatus": privacy},
-        },
-        media_body=MediaFileUpload(path, chunksize=1024 * 1024 * 5, resumable=True),
+    """相容包裝：所有節目實際共用 youtube_uploader 的上傳與狀態驗證。"""
+    return youtube_uploader._insert_video(
+        youtube, path, title, description, tags, asset=asset, privacy_status=privacy
     )
-    response = None
-    while response is None:
-        _, response = request.next_chunk()
-    video_id, _upload_status = youtube_uploader._accepted_upload(response, asset)
-    return youtube_uploader._confirm_upload_status(youtube, video_id, asset)
 
 
 def _set_thumbnail(youtube, video_id, thumb_path):
-    if not thumb_path or not os.path.exists(thumb_path):
-        print(f"封面縮圖不存在，略過：{thumb_path!r}")
-        return
-    try:
-        youtube.thumbnails().set(
-            videoId=video_id, media_body=MediaFileUpload(thumb_path)
-        ).execute()
-        print("Custom thumbnail uploaded successfully!")
-    except Exception as error:  # noqa: BLE001
-        youtube_uploader._surface_side_error("封面縮圖", error)
+    return youtube_uploader.upload_thumbnail(youtube, video_id, thumb_path, asset="封面縮圖")
 
 
 def _add_to_playlist(youtube, video_id):
-    try:
-        playlist_id = youtube_uploader._resolve_playlist_id(youtube)
-        if playlist_id:
-            youtube.playlistItems().insert(
-                part="snippet",
-                body={
-                    "snippet": {
-                        "playlistId": playlist_id,
-                        "resourceId": {"kind": "youtube#video", "videoId": video_id},
-                    }
-                },
-            ).execute()
-            print(f"影片已成功加入播放清單：{playlist_id}")
-        else:
-            print("未設定 YOUTUBE_PLAYLIST_ID 且頻道內找不到含「幣看趨勢」的播放清單，略過自動歸類。")
-    except Exception as error:  # noqa: BLE001
-        if not youtube_uploader._playlist_permission_skip(error):
-            youtube_uploader._surface_side_error("播放清單", error)
+    return youtube_uploader.add_video_to_playlist(youtube, video_id)
 
 
 def _publish_comment(youtube, video_id, first_comment):
-    text = (first_comment or "").strip()
-    if not text:
-        print("未提供 first_comment，略過留言。")
-        return
-    if LEDGER_URL not in text:
-        text = f"{text}\n\n📊 公開帳本：{LEDGER_URL}"
-    try:
-        youtube.commentThreads().insert(
-            part="snippet",
-            body={
-                "snippet": {
-                    "videoId": video_id,
-                    "topLevelComment": {"snippet": {"textOriginal": text}},
-                }
-            },
-        ).execute()
-        print(
-            "互動留言已發佈成功！\n"
-            "💡 提示：YouTube Data API v3 不支援程式自動置頂留言，"
-            "請至 YouTube Studio 後台手動點選「置頂」。"
-        )
-    except Exception as error:  # noqa: BLE001
-        youtube_uploader._surface_side_error("互動留言", error)
+    return youtube_uploader.publish_comment(
+        youtube, video_id, first_comment, append_ledger_url=True
+    )
 
 
 def _upload_short(youtube, bundle, main_video_id, privacy):

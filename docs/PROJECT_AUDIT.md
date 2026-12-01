@@ -43,7 +43,7 @@
 | `broll_engine.py` | Pixabay 搜尋、素材下載、語意篩選、快取與素材清單 | 保留獨立 media 子模組 |
 | `chart_maker.py` | 技術圖、DCA 圖、通用圖與教學圖 | 保留獨立 charts 模組 |
 | `daily_learner.py` | 歷史標題比對、學習資料、播報品質稽核、每日紀錄 | 保留獨立 learning 模組 |
-| `youtube_uploader.py` | YouTube API、影片上傳、Metadata、播放清單與留言 | 保留獨立 youtube 模組 |
+| `youtube_uploader.py` | 統一影片上傳、Metadata／狀態驗證、縮圖、播放清單、留言及 Shorts 共用服務 | 保留唯一 YouTube Publishing Service；各節目入口只負責組裝內容與呼叫服務 |
 
 ## 3. 大型程式優先拆分順序
 
