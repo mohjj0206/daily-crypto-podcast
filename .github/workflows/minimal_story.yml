@@ -21,6 +21,7 @@ concurrency:
 jobs:
   minimal-story:
     runs-on: ubuntu-24.04
+    timeout-minutes: 120
     permissions:
       contents: write
     steps:
