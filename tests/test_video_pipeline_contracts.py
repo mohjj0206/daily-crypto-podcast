@@ -87,6 +87,15 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("subtitle_path=short_ass_path", minimal_short)
         self.assertIn("max_width=W - 440, margin_v=18", minimal_short)
 
+    def test_landscape_slides_use_transparent_80_percent_stage_without_case_file_label(self):
+        slide_renderer = Path("media/slide_renderer.py").read_text(encoding="utf-8")
+        self.assertIn("height:76% !important; max-height:76% !important", slide_renderer)
+        self.assertIn("background:transparent !important; background-image:none !important", slide_renderer)
+        self.assertIn(
+            '.slide-stage.style-investigation h1::before {{ content:none !important; display:none !important; }}',
+            slide_renderer,
+        )
+
     def test_host_composition_is_owned_by_shared_compositor(self):
         daily = Path("media/main_renderer.py").read_text(encoding="utf-8")
         minimal = Path("build_minimal_story.py").read_text(encoding="utf-8")
