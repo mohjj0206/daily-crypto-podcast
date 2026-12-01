@@ -86,6 +86,33 @@ The same schema is now consumed by the major format renderers without forcing th
 - Tutorial Main and Shorts: card layout informs the default visual type (chart, illustration, vector, or B-roll); the short pipeline uses the same schema and image/motion preferences.
 
 Mini Story and Tutorial card HTML now render safe, escaped overlay callouts and emphasis chips. These are actual visual elements, not only manifest metadata. Scene timing remains driven by the existing TTS/NarrationTimeline clocks; the storyboard does not create a second timing source.
+## Production core consolidation (Phase 1–4)
+
+### Phase 1 — workflow and release safety
+
+- Daily, Mini Story, Evergreen/Special Topic and YouTube publishing use non-cancelling concurrency groups to prevent competing runs from overwriting programme preview releases or racing the channel publish sequence.
+- `TEST_MODE` remains the single safety override for uploads and persistent production side effects. Preview Release updates, history writes and ledger changes are gated separately from temporary Actions artifacts.
+- The YouTube preview publisher uses the same `media.ffmpeg_utils.verify_media_output()` implementation as render-time validation. Optional Shorts are only required when Shorts upload is enabled.
+
+### Phase 2 — shared TTS, branding, subtitles and publishing
+
+- `media/tts.py` owns Google Cloud TTS requests, SSML/plain-text byte-safe chunking, voice fallback, audio assembly and duration probing. All six programme render paths now use `synthesize_segments()` for the shared worker pool, stable segment ordering, result-shape checks and positive finite duration validation. Programme-specific voice profiles remain callbacks/configuration, not duplicated TTS implementations.
+- `media/branding.py` remains the single intro/outro frame and video implementation; programmes supply their own title, palette, avatar position, panels and dimensions.
+- `media/subtitles.py`, `media/story_subtitles.py` and `media.broadcast_subtitles.py` own shared text cleanup, timed caption allocation and format-specific ASS serialization. Subtitle timestamps must continue to derive from `NarrationTimeline`.
+- `youtube_uploader.write_publish_bundle()` now records the shared QA report path. The preview publisher checks that report before creating a YouTube client or uploading any asset.
+
+### Phase 3 — Production Orchestrator
+
+- `scripts/orchestrator.py` provides a shared lifecycle/QA coordinator. Editorial content acquisition and programme-specific scene composition remain in the programme entry points; shared TTS batching, media validation, QA aggregation and publish-readiness decisions are delegated to common services.
+- The orchestrator normalizes programme aliases (Daily, Story, Coin Special and Tutorial), records shared stages and merges the programme manifests produced by the existing renderers. This is an incremental migration boundary; it does not replace a working renderer with a risky all-at-once rewrite.
+
+### Phase 4 — unified quality acceptance
+
+- `media.broll_policy.attach_output_validation()` still performs the authoritative ffprobe stream/duration validation and frame/scene diagnostics, then passes the result into `ProductionOrchestrator`.
+- `production_qa_report.json` merges main/Shorts output checks, visual-timeline and subtitle-timeline summaries, frame-motion/scene-relevance diagnostics, and the source/script completeness summary from `content_integrity_report.json`.
+- Publishing is fail-closed unless the current programme's main MP4 has `status=passed` in the shared QA report. Shorts remain optional; a Shorts failure does not invalidate a technically valid main video.
+- Visual motion, stock-scene relevance and subtitle/timeline findings remain explicit diagnostics. They are not silently treated as human visual approval; visual warnings do not override a successful main MP4 integrity check.
+- The production QA report is attached to the programme GitHub Release and the temporary Actions preview artifact so it can be reviewed alongside the MP4 and manifest.
 ## Non-goals
 
 - Do not force 16:9 and 9:16 to use identical layouts.
