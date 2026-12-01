@@ -117,6 +117,10 @@ def capture_slide_video(
               const title = document.querySelector('.frame h1');
               const content = document.querySelector('.content');
               const hasRenderableContent = el => {
+                // Text inside a collapsed/zero-area placeholder cannot be visible or clipped.
+                // Ignore it in both the fit gate and final audit; keep real text/media boxes strict.
+                const box = el.getBoundingClientRect();
+                if (box.width <= 1 || box.height <= 1) return false;
                 const text = (el.innerText || el.textContent || '').replace(/\s+/g, '').trim();
                 return text.length > 0 || !!el.querySelector('img, svg, canvas, video');
               };
