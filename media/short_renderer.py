@@ -198,8 +198,16 @@ def render_short_video(sdata, mdata, config, *, dependencies):
     short_caption_max_width = SHORT_VIDEO_WIDTH - 440
     short_subtitle_events = []
     short_subtitle_timeline = []
+    narration_segments = []
     subtitle_time = 0.0
-    for _, _, spoken_text, segment_duration in short_segments:
+    for dialogue_index, _, spoken_text, segment_duration in short_segments:
+        narration_segments.append({
+            "segment": int(dialogue_index) + 1,
+            "speaker": short_dialogues[int(dialogue_index)][0],
+            "start_seconds": round(subtitle_time, 3),
+            "end_seconds": round(subtitle_time + segment_duration, 3),
+            "text": spoken_text,
+        })
         clean_text = clean_caption_text(re.sub(r"[{}\\]", "", spoken_text))
         subtitle_clauses = [
             clean_caption_text(part)
@@ -339,6 +347,7 @@ def render_short_video(sdata, mdata, config, *, dependencies):
         extra={
             "applied_segments": int(bool(short_broll_markup)),
             "subtitle_timeline": short_subtitle_timeline,
+            "narration_segments": narration_segments,
             "subtitle_window": {
                 "start_seconds": 0.0,
                 "end_seconds": round(float(short_audio_duration), 3),
