@@ -135,6 +135,17 @@ def _derive_manifest_stages(manifest, integrity_summary):
             "scene_rejected_count": visual_quality.get("scene_rejected_count", 0),
         }))
 
+    alignment = manifest.get("narration_visual_alignment") or {}
+    if alignment:
+        stages.append(("narration_visual_subtitle_alignment",
+                       "warning" if alignment.get("status") == "warning" else "passed", {
+            "narration_segment_count": alignment.get("narration_segment_count", 0),
+            "mapped_segment_count": alignment.get("mapped_segment_count", 0),
+            "visual_coverage_ratio": alignment.get("visual_coverage_ratio", 0),
+            "subtitle_coverage_ratio": alignment.get("subtitle_coverage_ratio", 0),
+            "warning_count": alignment.get("warning_count", 0),
+        }))
+
     if integrity_summary:
         stages.append(("content_integrity", integrity_summary.get("status", "unmeasured"), {
             "script_spoken_chars": integrity_summary.get("script_spoken_chars", 0),
@@ -174,6 +185,7 @@ def update_production_qa_report(manifest_path, *, output_path=None, integrity_pa
         "visual_timeline_summary": manifest.get("visual_timeline_summary"),
         "subtitle_timeline_summary": manifest.get("subtitle_timeline_summary"),
         "visual_quality_summary": manifest.get("visual_quality_summary"),
+        "narration_visual_alignment": manifest.get("narration_visual_alignment"),
         "timeline_quality": (manifest.get("visual_timeline_summary") or {}).get("quality"),
     }
 
@@ -203,6 +215,15 @@ def update_production_qa_report(manifest_path, *, output_path=None, integrity_pa
         visual_quality = visual.get("visual_quality_summary") or {}
         if visual_quality.get("status") == "warning":
             warning_count += 1
+        alignment = visual.get("narration_visual_alignment") or {}
+        warning_count += int(alignment.get("warning_count") or 0)
+        for warning in alignment.get("warnings") or []:
+            warnings.append({
+                "code": warning.get("code", "narration_alignment"),
+                "message": warning.get("message", "旁白、畫面或字幕對應需檢查"),
+                "segment": warning.get("segment"),
+                "coverage_ratio": warning.get("coverage_ratio"),
+            })
     if integrity_summary.get("status") == "warning":
         warning_count += 1
         warnings.append({
