@@ -57,8 +57,17 @@ def normalize_scene(scene, index, *, fallback_query=""):
     transition = _clean(scene.get("transition") or "fade", 20).lower()
     if transition not in {"fade", "cut", "dissolve", "wipe"}:
         transition = "fade"
+    layout = _clean(scene.get("layout"), 32).lower()
+    if layout not in {"process_flow", "timeline_steps", "data", "metrics", "evidence", "quote"}:
+        layout = ""
+    raw_flow_steps = scene.get("flow_steps")
+    if not isinstance(raw_flow_steps, list):
+        raw_flow_steps = []
+    flow_steps = [_clean(step, 80) for step in raw_flow_steps if _clean(step, 80)][:5]
     return {
         "scene_id": scene_id,
+        "layout": layout,
+        "flow_steps": flow_steps,
         "visual_type": visual_type,
         "composition": composition,
         "visual_query": query,
