@@ -1,6 +1,9 @@
 """Offline regression tests for YouTube upload validation helpers."""
 
+import os
+import tempfile
 import unittest
+from unittest import mock
 
 import youtube_uploader
 
@@ -30,6 +33,55 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
         self.assertLessEqual(len(description.encode("utf-8")), 5000)
         self.assertTrue(description.startswith("BTC分析"))
 
+    def test_shared_insert_uses_requested_privacy_and_confirms_upload(self):
+        youtube = mock.Mock()
+        request = mock.Mock()
+        request.next_chunk.return_value = (None, {"id": "aB3_xYz-901", "status": {"uploadStatus": "uploaded"}})
+        youtube.videos.return_value.insert.return_value = request
+        youtube.videos.return_value.list.return_value.execute.return_value = {
+            "items": [{"status": {"uploadStatus": "uploaded"}, "processingDetails": {"processingStatus": "succeeded"}}]
+        }
+        with mock.patch("youtube_uploader.MediaFileUpload", return_value="media"):
+            video_id = youtube_uploader._insert_video(
+                youtube, "main.mp4", "Test", "Description", ["BTC"],
+                asset="主片", privacy_status="public",
+            )
+        self.assertEqual(video_id, "aB3_xYz-901")
+        body = youtube.videos.return_value.insert.call_args.kwargs["body"]
+        self.assertEqual(body["status"]["privacyStatus"], "public")
+
+    def test_shared_insert_rejects_invalid_privacy_before_api_call(self):
+        youtube = mock.Mock()
+        with self.assertRaisesRegex(ValueError, "隱私狀態"):
+            youtube_uploader._insert_video(
+                youtube, "main.mp4", "Test", "Description", [], privacy_status="friends"
+            )
+        youtube.videos.assert_not_called()
+
+    def test_shared_thumbnail_and_comment_services(self):
+        youtube = mock.Mock()
+        with tempfile.TemporaryDirectory() as directory:
+            thumb = os.path.join(directory, "thumb.jpg")
+            with open(thumb, "wb") as handle:
+                handle.write(b"image")
+            with mock.patch("youtube_uploader.MediaFileUpload", return_value="media"):
+                self.assertTrue(youtube_uploader.upload_thumbnail(youtube, "aB3_xYz-901", thumb))
+        youtube.thumbnails.return_value.set.return_value.execute.assert_called_once()
+        self.assertTrue(youtube_uploader.publish_comment(
+            youtube, "aB3_xYz-901", "New episode", append_ledger_url=True
+        ))
+        comment_body = youtube.commentThreads.return_value.insert.call_args.kwargs["body"]
+        text = comment_body["snippet"]["topLevelComment"]["snippet"]["textOriginal"]
+        self.assertIn(youtube_uploader.LEDGER_URL, text)
+
+    def test_shared_playlist_service_supports_existing_and_tutorial_lists(self):
+        youtube = mock.Mock()
+        with mock.patch("youtube_uploader._resolve_playlist_id", return_value="PL_DAILY"):
+            self.assertEqual(youtube_uploader.add_video_to_playlist(youtube, "aB3_xYz-901"), "PL_DAILY")
+        with mock.patch("youtube_uploader._playlist_by_title", return_value="PL_TUTORIAL"):
+            self.assertEqual(youtube_uploader.add_video_to_playlist(
+                youtube, "aB3_xYz-901", playlist_title="Tutorial", create_if_missing=True
+            ), "PL_TUTORIAL")
     def test_auth_error_detection_distinguishes_expired_credentials(self):
         self.assertTrue(youtube_uploader._is_auth_error(RuntimeError("invalid_grant")))
         self.assertTrue(youtube_uploader._is_auth_error(RuntimeError("Invalid Credentials")))

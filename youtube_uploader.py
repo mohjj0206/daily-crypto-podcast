@@ -288,58 +288,9 @@ def upload_main_video(youtube, video_path, thumb_path, title, description, tags,
     print("Uploaded Video ID:", video_id)
     _print_studio_links(video_id)
 
-    # 上傳封面圖
-    if thumb_path and os.path.exists(thumb_path):
-        try:
-            youtube.thumbnails().set(videoId=video_id, media_body=MediaFileUpload(thumb_path)).execute()
-            print("Custom thumbnail uploaded successfully!")
-        except Exception as e:
-            _surface_side_error("封面縮圖", e)
-
-    # 自動發布互動留言
-    try:
-        comment_body = _build_engagement_comment(cur_p, btc_pct, fng_num, show_dca)
-        youtube.commentThreads().insert(
-            part="snippet",
-            body={
-                "snippet": {
-                    "videoId": video_id,
-                    "topLevelComment": {
-                        "snippet": {"textOriginal": comment_body}
-                    },
-                }
-            },
-        ).execute()
-        print(
-            "互動留言已發佈成功！\n"
-            "💡 提示：YouTube Data API v3 不支援程式自動置頂留言，"
-            "請至 YouTube Studio 後台手動點選「置頂」。"
-        )
-    except Exception as _comment_err:
-        _surface_side_error("互動留言", _comment_err)
-
-    # 自動加入播放清單。查詢失敗不得誤報成「找不到清單」。
-    try:
-        playlist_id = _resolve_playlist_id(youtube)
-        if playlist_id:
-            youtube.playlistItems().insert(
-                part="snippet",
-                body={
-                    "snippet": {
-                        "playlistId": playlist_id,
-                        "resourceId": {
-                            "kind": "youtube#video",
-                            "videoId": video_id,
-                        },
-                    }
-                },
-            ).execute()
-            print(f"影片已成功加入播放清單：{playlist_id}")
-        else:
-            print("未設定 YOUTUBE_PLAYLIST_ID 且頻道內找不到含「幣看趨勢」的播放清單，略過自動歸類。")
-    except Exception as _pl_err:
-        if not _playlist_permission_skip(_pl_err):
-            _surface_side_error("播放清單", _pl_err)
+    upload_thumbnail(youtube, video_id, thumb_path, asset="封面縮圖")
+    publish_comment(youtube, video_id, _build_engagement_comment(cur_p, btc_pct, fng_num, show_dca))
+    add_video_to_playlist(youtube, video_id)
 
     return video_id
 
@@ -438,7 +389,66 @@ def _playlist_by_title(youtube, title):
     return created.get("id")
 
 
-def _insert_video(youtube, path, title, description, tags, asset="影片"):
+def upload_thumbnail(youtube, video_id, thumb_path, asset="封面縮圖"):
+    """統一上傳自訂縮圖；附帶動作錯誤依共用授權規則處理。"""
+    if not thumb_path or not os.path.isfile(thumb_path):
+        print(f"{asset}不存在，略過：{thumb_path!r}")
+        return False
+    try:
+        youtube.thumbnails().set(videoId=video_id, media_body=MediaFileUpload(thumb_path)).execute()
+        print(f"{asset}已成功上傳。")
+        return True
+    except Exception as error:
+        _surface_side_error(asset, error)
+        return False
+
+
+def publish_comment(youtube, video_id, comment_text, append_ledger_url=False, asset="互動留言"):
+    """統一發布影片留言；可選擇補上公開帳本連結。"""
+    text = str(comment_text or "").strip()
+    if not text:
+        print(f"{asset}內容為空，略過。")
+        return False
+    if append_ledger_url and LEDGER_URL not in text:
+        text = f"{text}\n\n📊 公開帳本：{LEDGER_URL}"
+    try:
+        youtube.commentThreads().insert(
+            part="snippet",
+            body={"snippet": {"videoId": video_id, "topLevelComment": {"snippet": {"textOriginal": text}}}},
+        ).execute()
+        print(f"{asset}已成功發布。\nYouTube Data API v3 不支援程式自動置頂留言，請至 YouTube Studio 手動置頂。")
+        return True
+    except Exception as error:
+        _surface_side_error(asset, error)
+        return False
+
+
+def add_video_to_playlist(youtube, video_id, playlist_title=None, create_if_missing=False, asset="播放清單"):
+    """統一加入播放清單；可指定教學清單，或使用每日節目的既有清單解析規則。"""
+    try:
+        if playlist_title:
+            playlist_id = _playlist_by_title(youtube, playlist_title) if create_if_missing else None
+        else:
+            playlist_id = _resolve_playlist_id(youtube)
+        if not playlist_id:
+            print(f"{asset}不存在或未設定，略過。")
+            return None
+        youtube.playlistItems().insert(
+            part="snippet",
+            body={"snippet": {"playlistId": playlist_id, "resourceId": {"kind": "youtube#video", "videoId": video_id}}},
+        ).execute()
+        print(f"影片已成功加入{asset}：{playlist_id}")
+        return playlist_id
+    except Exception as error:
+        if not _playlist_permission_skip(error):
+            _surface_side_error(asset, error)
+        return None
+
+def _insert_video(youtube, path, title, description, tags, asset="影片", privacy_status="unlisted"):
+    """所有節目共用的影片上傳入口，統一 Metadata 清理與上傳狀態驗證。"""
+    privacy = str(privacy_status or "unlisted").strip().lower()
+    if privacy not in {"public", "unlisted", "private"}:
+        raise ValueError(f"不支援的 YouTube 隱私狀態：{privacy!r}")
     safe_title = _safe_title(title)
     safe_description = _safe_description(description)
     safe_tags = _safe_tags(tags)
@@ -455,7 +465,7 @@ def _insert_video(youtube, path, title, description, tags, asset="影片"):
                     "tags": safe_tags,
                     "categoryId": "27",
                 },
-                "status": {"privacyStatus": "unlisted"},
+                "status": {"privacyStatus": privacy},
             },
             media_body=MediaFileUpload(path, chunksize=1024 * 1024 * 5, resumable=True),
         )
@@ -494,13 +504,7 @@ def upload_tutorial_video(youtube, rendered, tutorial, is_test, broll_credits=""
     )
     print("Uploaded Tutorial Video ID:", video_id)
     _print_studio_links(video_id)
-    if rendered.get("thumb_path") and os.path.exists(rendered["thumb_path"]):
-        try:
-            youtube.thumbnails().set(
-                videoId=video_id, media_body=MediaFileUpload(rendered["thumb_path"])
-            ).execute()
-        except Exception as error:
-            _surface_side_error("教學縮圖", error)
+    upload_thumbnail(youtube, video_id, rendered.get("thumb_path"), asset="教學縮圖")
     short_title = f"{tutorial.get('ep_id', 'EP')} 精華｜{tutorial.get('title', '系統教學')} #Shorts"
     short_description = (
         f"完整教學：https://www.youtube.com/watch?v={video_id}\n"
@@ -522,19 +526,9 @@ def upload_tutorial_video(youtube, rendered, tutorial, is_test, broll_credits=""
             print(f"::warning::教學主片已成功上傳，但 Shorts 上傳失敗，不影響主片：{type(error).__name__}: {error}")
     else:
         print("[Tutorial Shorts] 沒有合格短片，僅發布教學主片。")
-    try:
-        playlist_id = _playlist_by_title(youtube, PLAYLIST_EVERGREEN)
-        if playlist_id:
-            youtube.playlistItems().insert(
-                part="snippet",
-                body={"snippet": {
-                    "playlistId": playlist_id,
-                    "resourceId": {"kind": "youtube#video", "videoId": video_id},
-                }},
-            ).execute()
-            print(f"已加入播放清單 {PLAYLIST_EVERGREEN}：{playlist_id}")
-    except Exception as error:
-        if not _playlist_permission_skip(error):
-            _surface_side_error("教學播放清單", error)
+    add_video_to_playlist(
+        youtube, video_id, playlist_title=PLAYLIST_EVERGREEN,
+        create_if_missing=True, asset="教學播放清單",
+    )
     return video_id
 
