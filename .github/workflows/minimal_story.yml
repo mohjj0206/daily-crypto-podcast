@@ -34,6 +34,13 @@ jobs:
           mkdir -p assets
           touch assets/broll_history.json
 
+      - name: Restore cross-run production learning history
+        uses: actions/cache/restore@v4
+        with:
+          path: assets/production_learning_history.json
+          key: production-learning-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            production-learning-v1-${{ runner.os }}-
       - name: Restore cross-episode B-roll history
         uses: actions/cache/restore@v4
         with:
@@ -125,6 +132,13 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: python build_minimal_story.py
 
+      - name: Save cross-run production learning history
+        if: ${{ always() }}
+        uses: actions/cache/save@v4
+        with:
+          path: assets/production_learning_history.json
+          key: production-learning-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+
       - name: Save cross-episode B-roll history
         if: ${{ success() && inputs.test_mode != true }}
         uses: actions/cache/save@v4
@@ -184,6 +198,7 @@ jobs:
           [ -f story_short_subs.ass ] && FILES+=(story_short_subs.ass)
           [ -f publish_bundle.json ] && FILES+=(publish_bundle.json)
           [ -f production_qa_report.json ] && FILES+=(production_qa_report.json)
+          [ -f production_learning_report.json ] && FILES+=(production_learning_report.json)
 
           if [ ${#FILES[@]} -gt 0 ]; then
             PREVIEW_TAG="latest-preview-story"
@@ -211,6 +226,7 @@ jobs:
             story_editorial_audit.json
             content_integrity_report.json
             production_qa_report.json
+            production_learning_report.json
             story_subs.ass
             story_short_subs.ass
           retention-days: 5
