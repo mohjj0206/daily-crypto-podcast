@@ -48,6 +48,14 @@ class SlideReadabilityTests(unittest.TestCase):
             "timeline_steps",
         )
         self.assertEqual(
+            presentation.assign_daily_layout({
+                "title": "資金驗證流程",
+                "chart": "summary",
+                "role": "thermometer",
+            }),
+            "timeline_steps",
+        )
+        self.assertEqual(
             presentation.assign_daily_layout({"title": "資產變化", "body": "資金先流入交易所，再進入冷錢包"}),
             "timeline_steps",
         )
