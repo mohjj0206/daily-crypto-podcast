@@ -20,7 +20,7 @@ on:
         type: boolean
 
 concurrency:
-  group: daily-render-${{ github.ref }}
+  group: video-production-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
