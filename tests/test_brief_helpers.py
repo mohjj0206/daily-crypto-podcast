@@ -9,6 +9,7 @@ from scripts.brief import (
     _pad_slide_week,
     _parse_editorial_brief,
     _spoken_chars,
+    _slide_narration_metrics,
 )
 
 
@@ -74,6 +75,16 @@ class EditorialBriefTests(unittest.TestCase):
         self.assertIn("恐慌指數", brief["editorial_lead"])
         self.assertNotIn("多空博弈白熱化", brief["editorial_lead"])
         self.assertEqual(brief["title"], brief["editorial_lead"][:32])
+
+    def test_slide_narration_metrics_detects_thin_and_missing_slides(self):
+        metrics = _slide_narration_metrics(
+            "[SLIDE_1]男：這一頁有足夠的完整口播內容。"
+            "[SLIDE_2]女：短。",
+            3,
+        )
+        self.assertEqual([item["slide_number"] for item in metrics], [1, 2, 3])
+        self.assertGreater(metrics[0]["spoken_chars"], metrics[1]["spoken_chars"])
+        self.assertEqual(metrics[2]["spoken_chars"], 0)
 
     def test_spoken_character_count_ignores_whitespace(self):
         self.assertEqual(_spoken_chars("男：BTC 上漲\n女：風險仍在"), len("男：BTC上漲女：風險仍在"))
