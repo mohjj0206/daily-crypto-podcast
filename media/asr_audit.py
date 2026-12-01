@@ -29,6 +29,34 @@ def _sample_windows(start_seconds, end_seconds, *, count=3, window_seconds=18.0)
     return windows
 
 
+
+def _narration_sample_windows(narration_segments, *, count=3, max_segment_seconds=30.0):
+    """Choose whole, short narration chunks so the ASR comparison is not clipped."""
+    rows = []
+    for item in narration_segments or []:
+        if not isinstance(item, dict) or not str(item.get("text") or "").strip():
+            continue
+        try:
+            left = max(0.0, float(item.get("start_seconds", item.get("start"))))
+            right = float(item.get("end_seconds", item.get("end")))
+        except (TypeError, ValueError):
+            continue
+        if 3.0 <= right - left <= max_segment_seconds:
+            rows.append((left, right))
+    if not rows:
+        return []
+    count = max(1, min(8, int(count)))
+    selected = []
+    if len(rows) <= count:
+        selected = rows
+    else:
+        for index in range(count):
+            position = round(index * (len(rows) - 1) / max(1, count - 1))
+            if rows[position] not in selected:
+                selected.append(rows[position])
+    return [(round(left, 3), round(right - left, 3)) for left, right in selected]
+
+
 def _expected_text_for_window(narration_segments, start, end):
     pieces = []
     for item in narration_segments or []:
@@ -39,7 +67,9 @@ def _expected_text_for_window(narration_segments, start, end):
             right = float(item.get("end_seconds", item.get("end")))
         except (TypeError, ValueError):
             continue
-        if min(end, right) > max(start, left) and str(item.get("text") or "").strip():
+        overlap = max(0.0, min(end, right) - max(start, left))
+        segment_duration = max(0.0, right - left)
+        if segment_duration and overlap / segment_duration >= 0.65 and str(item.get("text") or "").strip():
             pieces.append(str(item["text"]).strip())
     return " ".join(pieces)
 
@@ -81,7 +111,9 @@ def audit_final_audio(media_path, narration_segments, *, duration_seconds=None,
     count = sample_count if sample_count is not None else int(os.environ.get("ASR_SAMPLE_COUNT", "3"))
     window = window_seconds if window_seconds is not None else float(os.environ.get("ASR_WINDOW_SECONDS", "18"))
     minimum = threshold if threshold is not None else float(os.environ.get("ASR_SIMILARITY_THRESHOLD", "0.36"))
-    windows = _sample_windows(speech_start, speech_end, count=count, window_seconds=window)
+    windows = _narration_sample_windows(narration_segments, count=count)
+    if not windows:
+        windows = _sample_windows(speech_start, speech_end, count=count, window_seconds=window)
     if not windows:
         return {"status": "not_checked", "reason": "no_speech_windows", "samples": []}
     model_name = os.environ.get("ASR_MODEL", "base").strip() or "base"
