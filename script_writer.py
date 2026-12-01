@@ -132,6 +132,48 @@ def save_cached_script(result):
     print(f"[REUSE_SCRIPT] 已備份劇本至 {SCRIPT_CACHE_PATH}。")
 
 
+def _merge_slide_expansions(full_script, additions, expected_anchors):
+    """Append validated, source-grounded dialogue additions to their owning slide."""
+    matches = list(re.finditer(r"\[SLIDE_(\d+)\]", full_script or ""))
+    actual = [int(match.group(1)) for match in matches]
+    if actual != list(expected_anchors):
+        raise ValueError(
+            f"原始逐字稿錨點不完整，無法安全擴寫：expected={list(expected_anchors)}, actual={actual}"
+        )
+    if not isinstance(additions, list):
+        raise ValueError("逐頁擴寫結果必須是陣列。")
+    by_slide = {}
+    for item in additions:
+        if not isinstance(item, dict):
+            continue
+        try:
+            number = int(item.get("slide"))
+        except (TypeError, ValueError):
+            continue
+        dialogue = str(item.get("dialogue") or "").strip()
+        if number not in expected_anchors or not dialogue or number in by_slide:
+            continue
+        by_slide[number] = dialogue
+    missing = [number for number in expected_anchors if number not in by_slide]
+    if missing:
+        raise ValueError(f"逐頁擴寫缺少投影片：{missing}")
+    output = []
+    cursor = 0
+    for index, match in enumerate(matches):
+        end = matches[index + 1].start() if index + 1 < len(matches) else len(full_script)
+        output.append(full_script[cursor:match.end()])
+        existing = full_script[match.end():end].rstrip()
+        output.append(existing)
+        output.append("\n" + by_slide[int(match.group(1))] + "\n")
+        cursor = end
+    output.append(full_script[cursor:])
+    merged = "".join(output)
+    merged_anchors = [int(value) for value in re.findall(r"\[SLIDE_(\d+)\]", merged)]
+    if merged_anchors != list(expected_anchors):
+        raise ValueError(f"逐頁擴寫改變錨點順序：{merged_anchors}")
+    return merged
+
+
 def generate_script(mdata, dca_data, config):
     cached = load_cached_script()
     if cached is not None:
@@ -548,37 +590,57 @@ def generate_script(mdata, dca_data, config):
 
     total_chars = _spoken_chars(full_script)
     if not is_test and total_chars < 4800:
-        print(f"完整逐字稿目前 {total_chars} 字，低於 4,800，重新完整擴寫一次；不在最後一張投影片後追加，避免分鏡失衡。")
-        expansion_prompt = f"""{script_prompt}
+        missing_chars = 4800 - total_chars
+        print(
+            f"完整逐字稿目前 {total_chars} 字，低於 4,800；"
+            "改採逐頁增補，保留已驗證的原始分鏡，不再整篇重寫。"
+        )
+        expansion_prompt = f"""你是《幣看深潛》的資深財經研究主筆。請對已通過錨點驗收的逐字稿做「逐頁內容增補」，不可重寫原稿。
 
-【完整稿長度驗收未通過】
-上次完整逐字稿只有 {total_chars} 字，低於 4,800 字。
-請重新撰寫整份完整逐字稿，目標 5,500 至 6,500 字；必須保留全部 {slide_count} 個投影片錨點，且每個錨點恰好一次、順序不變。
-依各主題證據量擴寫，不可平均灌水、不可重複觀點、不可新增主題，也不可把補充內容全部塞進最後一張投影片。
-只輸出完整逐字稿，不要解釋。"""
+【硬性任務】
+- 原稿目前 {total_chars} 個口播字元，至少還需要 {missing_chars} 字；請額外產生 2,400～3,000 字的有效增補內容。
+- 每張投影片都必須提供一段新增雙人對話，每段約 500～700 個中文字元；內容只屬於該頁，且必須直接補足該頁原本未充分解釋的證據、技術機制、因果路徑、反方或限制。
+- 只能使用下方原始研究資料與已提供稿件，不可新增未提供的數字、來源或事實；不可重複改寫既有段落、不可灌水。
+- 每段以「男：」或「女：」開頭，可適量使用 [analytical]、[serious]、[debate] 語氣標記。
+- 不要輸出 [SLIDE_n] 錨點，不要輸出完整原稿，只輸出 JSON。
+
+【JSON 格式】
+{{"slide_additions":[{{"slide":1,"dialogue":"男：[analytical]... 女：[serious]..."}}]}}
+
+【既有逐字稿】
+{full_script}
+
+【本集原始資料與證據】
+{full_report}
+
+只輸出完整合法 JSON。"""
+
         try:
-            expanded_script = str(
-                call_gemini(expansion_prompt, max_output_tokens=16384, timeout=360)
-            ).strip()
-            expanded_anchors = [
-                int(value) for value in re.findall(r"\[SLIDE_(\d+)\]", expanded_script)
-            ]
-            if expanded_anchors == expected_anchors:
-                full_script = expanded_script
-                total_chars = _spoken_chars(full_script)
-                print(f"完整逐字稿重新擴寫後：{total_chars} 字。")
-            else:
-                print(
-                    "逐字稿擴寫版錨點不完整，保留原本已通過同步驗證的版本；"
-                    f"expected={expected_anchors}, actual={expanded_anchors}"
-                )
-        except Exception as error:
-            print(f"逐字稿擴寫服務失敗，保留原本已通過同步驗證的版本：{error}")
-        if total_chars < 4800:
-            raise RuntimeError(
-                f"每日主片口播完整性驗收失敗：擴寫後仍只有 {total_chars} 字，"
-                "低於 4,800 字最低門檻；停止製片，避免短稿被當成完整節目。"
+            expansion_raw = str(call_gemini(
+                expansion_prompt, max_output_tokens=12000, timeout=360, json_mode=True
+            )).strip()
+            cleaned = re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", expansion_raw, flags=re.I)
+            payload_start = cleaned.find("{")
+            payload_end = cleaned.rfind("}")
+            if payload_start < 0 or payload_end <= payload_start:
+                raise ValueError("逐頁擴寫沒有回傳完整 JSON 物件")
+            expansion_data = json.loads(cleaned[payload_start:payload_end + 1])
+            full_script = _merge_slide_expansions(
+                full_script, expansion_data.get("slide_additions"), expected_anchors
             )
+            expanded_chars = _spoken_chars(full_script)
+            added_chars = expanded_chars - total_chars
+            print(f"[逐頁口播增補] 新增 {added_chars} 字；總計 {expanded_chars} 字。")
+            if expanded_chars < 4800:
+                raise ValueError(
+                    f"逐頁增補後仍只有 {expanded_chars} 字，未達 4,800 字最低門檻"
+                )
+            total_chars = expanded_chars
+        except Exception as error:
+            raise RuntimeError(
+                f"每日主片口播完整性驗收失敗：原稿 {total_chars} 字，"
+                f"逐頁增補未能產生至少 4,800 字的完整稿；{error}"
+            ) from error
 
     full_script = silence_gap_leaks(normalize_long_term_terms(full_script))
     _ensure_slide_anchors(full_script, slide_count)
