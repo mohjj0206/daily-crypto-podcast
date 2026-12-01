@@ -171,6 +171,20 @@ class StoryResearchTests(unittest.TestCase):
         self.assertIn(second, compact_spoken)
         self.assertTrue(all(len(slide["source_sections"]) == 1 for slide in data["slides"]))
 
+    def test_current_chatgpt_script_keeps_all_authored_spoken_acts(self):
+        from pathlib import Path
+
+        script_path = Path(__file__).resolve().parents[1] / "CHATGPT.TXT"
+        material = script_path.read_text(encoding="utf-8-sig")
+        data = build_transcript_story_data(material)
+        self.assertEqual(data["_transcript_act_count"], 45)
+        self.assertGreater(data["_transcript_spoken_chars"], 22000)
+        self.assertEqual(
+            _extract_source_sections(material),
+            [slide["source_sections"][0] for slide in data["slides"]
+             if slide["big"] == slide["source_sections"][0]][:45],
+        )
+
     def test_extracts_only_requested_h1_source_blocks(self):
         material = (
             "# 第一篇｜供給\n第一章內容\n"
