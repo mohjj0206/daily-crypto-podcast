@@ -1,0 +1,44 @@
+"""Regression tests for production workflow side-effect and publishing contracts."""
+import unittest
+from pathlib import Path
+
+class WorkflowSafetyContractTests(unittest.TestCase):
+    def _read(self, path):
+        return Path(path).read_text(encoding="utf-8")
+
+    def test_all_video_workflows_restore_broll_cache_without_implicit_test_saves(self):
+        for path in (".github/workflows/render.yml", ".github/workflows/minimal_story.yml", ".github/workflows/special_topic.yml"):
+            source = self._read(path)
+            self.assertIn("uses: actions/cache/restore@v4", source, path)
+            self.assertIn("uses: actions/cache/save@v4", source, path)
+            self.assertIn("if: " + "$" + "{{ success() && inputs.test_mode != true }}", source, path)
+
+    def test_preview_release_requires_success_and_non_test_run(self):
+        expected_files = {".github/workflows/render.yml":"daily_main.mp4", ".github/workflows/minimal_story.yml":"story_main.mp4", ".github/workflows/special_topic.yml":"tutorial_main.mp4"}
+        for path, filename in expected_files.items():
+            source = self._read(path)
+            expected = "if: " + "$" + "{{ success() && inputs.test_mode != true && hashFiles('" + filename + "') != '' }}"
+            self.assertIn(expected, source, path)
+            self.assertIn('gh release upload "${PREVIEW_TAG}" "${FILES[@]}" --clobber', source, path)
+
+    def test_each_pipeline_uses_a_separate_preview_release(self):
+        expected_tags = {".github/workflows/render.yml":'PREVIEW_TAG="latest-preview-daily"', ".github/workflows/minimal_story.yml":'PREVIEW_TAG="latest-preview-story"', ".github/workflows/special_topic.yml":'PREVIEW_TAG="latest-preview-tutorial"'}
+        for path, tag in expected_tags.items():
+            self.assertIn(tag, self._read(path), path)
+
+    def test_publish_workflow_requires_pipeline_selection_and_defaults_unlisted(self):
+        source = self._read(".github/workflows/publish_youtube.yml")
+        self.assertIn("pipeline_type:", source)
+        self.assertIn("required: true", source)
+        self.assertIn("default: 'unlisted'", source)
+        self.assertIn('daily) PREVIEW_TAG="latest-preview-daily"', source)
+        self.assertIn('story) PREVIEW_TAG="latest-preview-story"', source)
+        self.assertIn('tutorial) PREVIEW_TAG="latest-preview-tutorial"', source)
+
+    def test_ci_runs_when_any_workflow_or_composite_action_changes(self):
+        source = self._read(".github/workflows/validate.yml")
+        self.assertGreaterEqual(source.count('".github/workflows/**"'), 2)
+        self.assertGreaterEqual(source.count('".github/actions/**"'), 2)
+
+if __name__ == "__main__":
+    unittest.main()

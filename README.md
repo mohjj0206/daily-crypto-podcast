@@ -12,7 +12,7 @@
 | `.github/workflows/publish_youtube.yml` | 將已產生的預覽成片發布至 YouTube | `publish_preview_to_youtube.py` |
 | `.github/workflows/validate.yml` | Python 語法、匯入與單元測試 | `tests/` |
 
-正式製片流程可能會呼叫外部資料、AI、TTS、Pixabay、Playwright 與 FFmpeg；發布流程會使用 YouTube OAuth。請只在 GitHub Actions 的 Secrets 設定必要金鑰，不要將金鑰寫入程式碼或提交至 Git。
+正式製片流程可能會呼叫外部資料、AI、TTS、Pixabay、Playwright 與 FFmpeg；發布流程會使用 YouTube OAuth。各節目預覽分別保存於 `latest-preview-daily`、`latest-preview-story`、`latest-preview-tutorial` Release，避免不同節目互相覆蓋。執行發布 Workflow 時必須選擇節目類型；隱私狀態預設為 unlisted，確認後才選 public。TEST_MODE 不得更新預覽 Release、跨集 B-roll 歷史或素材庫快取。請只在 GitHub Actions 的 Secrets 設定必要金鑰，不要將金鑰寫入程式碼或提交至 Git。
 
 ## 程式架構
 

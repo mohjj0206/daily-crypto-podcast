@@ -1,4 +1,4 @@
-"""一鍵把 GitHub Releases（latest-preview）下載的預覽成片發佈至 YouTube。
+"""一鍵把所選節目專屬 GitHub Release 的預覽成片發佈至 YouTube。
 
 讀取同目錄下的 publish_bundle.json 與對應的 .mp4／.jpg 檔，依序：
   1. 上傳主片並套用標題、說明、標籤與隱私狀態；
@@ -13,6 +13,7 @@
 
 import json
 import os
+import subprocess
 
 import youtube_uploader
 from googleapiclient.http import MediaFileUpload
@@ -36,9 +37,62 @@ def _upload_shorts_enabled():
 
 
 def _require_file(path, label):
-    if not path or not os.path.exists(path):
-        raise FileNotFoundError(f"{label}不存在：{path!r}")
+    if not path or not os.path.isfile(path):
+        raise FileNotFoundError(f"{label}不存在或不是檔案：{path!r}")
+    if os.path.getsize(path) <= 0:
+        raise ValueError(f"{label}是空檔案：{path!r}")
     return path
+
+
+def _probe_video(path, label):
+    """上傳前以 ffprobe 確認影片同時具有影像、音訊及有效時長。"""
+    try:
+        result = subprocess.run(
+            [
+                "ffprobe", "-v", "error", "-show_entries",
+                "format=duration:stream=codec_type", "-of", "json", path,
+            ],
+            check=True, capture_output=True, text=True,
+        )
+    except FileNotFoundError as error:
+        raise RuntimeError("找不到 ffprobe；請先安裝 FFmpeg，再執行 YouTube 發布。") from error
+    except subprocess.CalledProcessError as error:
+        detail = (error.stderr or error.stdout or str(error)).strip()
+        raise ValueError(f"{label}無法通過 ffprobe：{detail}") from error
+    try:
+        probe = json.loads(result.stdout or "{}")
+        stream_types = {item.get("codec_type") for item in probe.get("streams", [])}
+        duration = float((probe.get("format") or {}).get("duration") or 0)
+    except (TypeError, ValueError, json.JSONDecodeError) as error:
+        raise ValueError(f"{label}的 ffprobe 結果無效。") from error
+    missing = {"video", "audio"} - stream_types
+    if missing or duration <= 0:
+        raise ValueError(
+            f"{label}影音結構不完整：missing_streams={sorted(missing)}, duration={duration}"
+        )
+    return duration
+
+
+def _validate_bundle(bundle):
+    """在建立 YouTube 用戶端前，驗證發布清單與所有待上傳檔案。"""
+    if not isinstance(bundle, dict):
+        raise ValueError("publish_bundle.json 必須是 JSON 物件。")
+    pipeline = str(bundle.get("pipeline_type") or "").strip().lower()
+    if pipeline not in {"daily", "story", "tutorial"}:
+        raise ValueError(f"不支援或缺少 pipeline_type：{pipeline!r}")
+    if not str(bundle.get("main_title") or "").strip():
+        raise ValueError("發布清單缺少 main_title。")
+    if not isinstance(bundle.get("tags", []), list):
+        raise ValueError("發布清單 tags 必須是陣列。")
+    main_path = _require_file(bundle.get("main_video_path"), "主片")
+    _probe_video(main_path, "主片")
+    short_path = bundle.get("short_video_path")
+    if short_path:
+        _probe_video(_require_file(short_path, "Shorts"), "Shorts")
+    thumb_path = bundle.get("thumb_path")
+    if thumb_path:
+        _require_file(thumb_path, "封面縮圖")
+    return bundle
 
 
 def _insert_video(youtube, path, title, description, tags, privacy, asset):
@@ -149,7 +203,7 @@ def _upload_short(youtube, bundle, main_video_id, privacy):
 
 
 def main():
-    bundle = _load_bundle()
+    bundle = _validate_bundle(_load_bundle())
     privacy = _privacy_status()
     print(f"=== 一鍵發佈預覽成片至 YouTube（隱私：{privacy}）===")
 

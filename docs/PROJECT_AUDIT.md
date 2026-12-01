@@ -30,7 +30,7 @@
 
 ### 預覽上傳
 
-`publish_youtube.yml` → 下載 `latest-preview` Release → `publish_preview_to_youtube.py` → `youtube_uploader.py`。
+`publish_youtube.yml` → 依節目類型下載 `latest-preview-daily`／`latest-preview-story`／`latest-preview-tutorial` Release → `publish_preview_to_youtube.py`（先以 ffprobe 驗證主片與 Shorts 的影音軌及時長）→ `youtube_uploader.py`。
 
 ### 共用模組職責（依目前程式碼）
 

@@ -31,7 +31,7 @@ jobs:
           touch assets/broll_history.json
 
       - name: Restore cross-episode B-roll history
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: assets/broll_history.json
           key: broll-history-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -106,6 +106,7 @@ jobs:
           playwright install chromium --with-deps
 
       - name: Build minimal story
+        id: build_video
         env:
           TEST_MODE: ${{ inputs.test_mode || 'false' }}
           ENABLE_YOUTUBE_UPLOAD: ${{ inputs.enable_youtube_upload }}
@@ -120,9 +121,16 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: python build_minimal_story.py
 
+      - name: Save cross-episode B-roll history
+        if: ${{ success() && inputs.test_mode != true }}
+        uses: actions/cache/save@v4
+        with:
+          path: assets/broll_history.json
+          key: broll-history-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+
       - name: Pack and encrypt media asset library
         id: pack_media_library
-        if: ${{ always() }}
+        if: ${{ always() && inputs.test_mode != true }}
         env:
           ASSET_LIBRARY_KEY: ${{ secrets.ASSET_LIBRARY_KEY }}
         run: |
@@ -173,9 +181,12 @@ jobs:
           [ -f publish_bundle.json ] && FILES+=(publish_bundle.json)
 
           if [ ${#FILES[@]} -gt 0 ]; then
-            echo "正在發布極簡故事預覽至 latest-preview Release..."
-            gh release view latest-preview >/dev/null 2>&1 || gh release create latest-preview --title "Latest Preview" --notes "Automated video preview"
-            gh release upload latest-preview "${FILES[@]}" --clobber
+            PREVIEW_TAG="latest-preview-story"
+            echo "正在發布Mini Story預覽至 ${PREVIEW_TAG} Release..."
+            gh release view "${PREVIEW_TAG}" >/dev/null 2>&1 || gh release create "${PREVIEW_TAG}" --target "${GITHUB_SHA}" --title "Mini Story Preview" --notes "Pipeline: story\nRun: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}\nCommit: ${GITHUB_SHA}"
+            gh release upload "${PREVIEW_TAG}" "${FILES[@]}" --clobber
+            echo "預覽 Release：${PREVIEW_TAG}"
+            echo "YouTube 發布時，Workflow 選擇 story。" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "找不到預覽影音檔案，略過 Release 發布。"
           fi
