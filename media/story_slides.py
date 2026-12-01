@@ -111,7 +111,13 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
         )
     reveal_json = json.dumps([round(x, 3) for x in reveal_seconds])
     visual_type = str(slide.get("visual_type") or "broll")
+    layout_hint = str(slide.get("layout") or slide.get("visual_layout") or "").strip().lower()
+    is_process_layout = (
+        layout_hint in {"process", "process_flow", "timeline_steps", "flow"}
+        or bool(slide.get("flow_steps"))
+    )
     layout_variant = (
+        "process" if is_process_layout and len(lines) >= 2 else
         "data" if chart_markup else
         "metrics" if len(metrics) >= 2 else
         "evidence" if len(lines) >= 3 else
