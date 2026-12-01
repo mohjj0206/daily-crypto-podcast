@@ -18,6 +18,7 @@ SECRET_PATTERNS = [
     (re.compile(r"(?i)(authorization\s*:\s*bearer\s+)[^\s,;]+"), r"\1[REDACTED]"),
     (re.compile(r"(?i)(bearer\s+)[A-Za-z0-9._~+/=-]{12,}"), r"\1[REDACTED]"),
     (re.compile(r"(?i)((?:api[_-]?key|token|secret|password|client_secret)\s*[=:]\s*)[^\s,;]+"), r"\1[REDACTED]"),
+    (re.compile(r"(?i)([?&](?:key|token|access_token|api_key)=)[^&\s]+"), r"\1[REDACTED]"),
     (re.compile(r"\bAIza[0-9A-Za-z_-]{20,}\b"), "[REDACTED_API_KEY]"),
     (re.compile(r"\b(?:ghp_|gho_|github_pat_)[A-Za-z0-9_]{20,}\b"), "[REDACTED_GITHUB_TOKEN]"),
     (re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b"), "[REDACTED_API_KEY]"),
@@ -159,6 +160,11 @@ def capture_failure_diagnostics(
         "run_url": snapshot.get("run_url"),
     }
     findings = collect_findings(qa)
+    previous_learning = qa.get("learning_report") or _read_json(learning_path)
+    previous_findings = previous_learning.get("findings") or []
+    for item in previous_findings:
+        if isinstance(item, dict) and item not in findings:
+            findings.append(item)
     findings.append({
         "code": code,
         "message": message,
