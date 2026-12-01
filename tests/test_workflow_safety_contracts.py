@@ -48,6 +48,14 @@ class WorkflowSafetyContractTests(unittest.TestCase):
             self.assertIn(group, source, path)
             self.assertIn("cancel-in-progress: false", source, path)
 
+    def test_every_preview_release_carries_the_shared_production_qa_report(self):
+        for path in (".github/workflows/render.yml", ".github/workflows/minimal_story.yml", ".github/workflows/special_topic.yml"):
+            source = self._read(path)
+            self.assertIn("production_qa_report.json", source, path)
+        publisher = self._read("publish_preview_to_youtube.py")
+        self.assertIn("require_publish_ready(qa_report_path, pipeline=pipeline)", publisher)
+        uploader = self._read("youtube_uploader.py")
+        self.assertIn('"qa_report_path": qa_report_path', uploader)
     def test_ci_runs_when_any_workflow_or_composite_action_changes(self):
         source = self._read(".github/workflows/validate.yml")
         self.assertGreaterEqual(source.count('".github/workflows/**"'), 2)
