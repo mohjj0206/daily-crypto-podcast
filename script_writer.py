@@ -206,7 +206,16 @@ def generate_script(mdata, dca_data, config):
         else:
             summary = clean_txt(entry.get("summary", "")).replace(chr(10), " ")[:300]
             content_desc = f"【新聞摘要】：\n{summary}"
-        news_items.append(f"{index + 1}. 【{title}】\n發布時間：{pub_time} CST\n{content_desc}")
+        event_sources = entry.get("event_sources") or [entry.get("source_name") or "未標示來源"]
+        corroboration = (
+            f"\n交叉來源：{ '、'.join(str(name) for name in event_sources) }"
+            f"（{int(entry.get('event_source_count') or len(event_sources))} 個來源；"
+            f"同事件合併 {int(entry.get('event_cluster_size') or 1)} 則報導）"
+        )
+        news_items.append(
+            f"{index + 1}. 【{title}】\n發布時間：{pub_time} CST"
+            f"{corroboration}\n{content_desc}"
+        )
     news_list = "\n\n".join(news_items)
 
     dca_report = dca_data.get("dca_report", "")
@@ -238,7 +247,7 @@ def generate_script(mdata, dca_data, config):
         "【比特幣核心技術指標】\n"
         + "\n".join(metric_lines)
         + f"\n\n{dca_report}\n\n【主流幣即時報價與RSI掃描】\n{mdata['coins_summary']}\n\n"
-        f"【近36小時通過時效驗證的焦點新聞（含前4則完整正文）】\n{news_list}"
+        f"【近36小時通過時效驗證的焦點新聞（已合併同事件跨媒體報導；含前4則完整正文）】\n{news_list}\n\n編輯選稿規則：同一事件即使有多家媒體報導，也只作為一個新聞主題；優先分析有多個獨立來源交叉佐證、原始正文較完整、且對市場或協議有實質影響的事件。每則重要新聞至少交代「事件事實、關鍵數據或機制、影響路徑、反方／限制、仍待驗證之處」。不要把同一事件拆成多頁重複播報；也不可因新聞篇數較少就刪掉必要的技術背景。"
     )
     if reference_block:
         full_report += "\n\n" + reference_block
