@@ -235,5 +235,24 @@ class ProductionFailureDiagnosticsTests(unittest.TestCase):
             self.assertFalse((Path(directory) / "failure.json").exists())
 
 
+class ProductionFailureWorkflowContractTests(unittest.TestCase):
+    def test_all_primary_video_workflows_capture_and_publish_failure_reports(self):
+        from pathlib import Path
+
+        workflows = {
+            ".github/workflows/render.yml": ("daily", "build_and_upload.py"),
+            ".github/workflows/minimal_story.yml": ("story", "build_minimal_story.py"),
+            ".github/workflows/special_topic.yml": ("tutorial", "build_special_topic.py"),
+        }
+        for path, (pipeline, entrypoint) in workflows.items():
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn("tee production_render.log", source, path)
+            self.assertIn("if: ${{ always() }}", source, path)
+            self.assertIn("scripts.production_failure_diagnostics --pipeline " + pipeline, source, path)
+            self.assertIn("production_failure_report.json", source, path)
+            self.assertIn("production_learning_history.json", source, path)
+            self.assertIn(entrypoint + " 2>&1", source, path)
+
+
 if __name__ == "__main__":
     unittest.main()
