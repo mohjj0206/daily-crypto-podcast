@@ -304,7 +304,7 @@ def _event_title_similarity(left, right):
     union = len(left_terms | right_terms)
     jaccard = shared / max(1, union)
     containment = shared / max(1, min(len(left_terms), len(right_terms)))
-    return max(jaccard, containment * 0.88)
+    return max(jaccard, containment)
 
 
 def _event_quality(item):
