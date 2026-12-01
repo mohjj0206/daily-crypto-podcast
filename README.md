@@ -10,6 +10,7 @@
 | `.github/workflows/minimal_story.yml` | 手動製作 Mini Story 深度影片 | `build_minimal_story.py` |
 | `.github/workflows/special_topic.yml` | 排程或手動製作單幣／常青教學專題 | `build_special_topic.py` |
 | `.github/workflows/publish_youtube.yml` | 將已產生的預覽成片發布至 YouTube | `publish_preview_to_youtube.py` |
+| `.github/workflows/youtube_analytics.yml` | 每週唯讀擷取 CTR、觀看時間與留存資料 | `scripts/youtube_analytics.py` |
 | `.github/workflows/validate.yml` | Python 語法、匯入與單元測試 | `tests/` |
 
 正式製片流程可能會呼叫外部資料、AI、TTS、Pixabay、Playwright 與 FFmpeg；發布流程會使用 YouTube OAuth。各節目預覽分別保存於 `latest-preview-daily`、`latest-preview-story`、`latest-preview-tutorial` Release，避免不同節目互相覆蓋。執行發布 Workflow 時必須選擇節目類型；隱私狀態預設為 unlisted，確認後才選 public。TEST_MODE 不得更新預覽 Release、跨集 B-roll 歷史或素材庫快取。請只在 GitHub Actions 的 Secrets 設定必要金鑰，不要將金鑰寫入程式碼或提交至 Git。
@@ -41,6 +42,17 @@ python -m unittest discover -s tests -v
 ```
 
 需要瀏覽器錄製時，依環境安裝 Playwright Chromium；需要輸出影片時，需另備 FFmpeg 與 CJK 字型。渲染期間產生的頭像合成 PNG 與本機測試快取已列入 `.gitignore`，不應當作來源素材提交。
+
+## 觀眾數據學習（Phase 14）
+
+每週執行 `.github/workflows/youtube_analytics.yml`，唯讀擷取頻道最近 28 天影片的曝光、CTR、觀看次數、平均觀看時間、平均觀看百分比及抽樣留存曲線。製片流程會讀取最近一次分析報告，將同格式影片的 CTR 與觀看表現整理成建議；不會自動改標題、縮圖或發布設定。
+
+首次啟用需在 GitHub Secrets 設定 `YT_ANALYTICS_REFRESH_TOKEN`。此 refresh token 必須另外授權以下 OAuth scopes，與既有上傳 token 分開保存：
+
+- `https://www.googleapis.com/auth/youtube.readonly`
+- `https://www.googleapis.com/auth/yt-analytics.readonly`
+
+並沿用既有 `YT_CLIENT_ID`、`YT_CLIENT_SECRET`。未設定時，分析工作會產生 `not_configured` 報告，不影響影片製作或上傳。此流程使用 YouTube 官方唯讀 API，不呼叫付費 AI 服務。
 
 ## 重要資料保護
 
