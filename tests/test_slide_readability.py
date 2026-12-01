@@ -31,6 +31,13 @@ class SlideReadabilityTests(unittest.TestCase):
             capture_source.index("STORY_SLIDE_LAYOUT_AUDIT"),
             capture_source.index("window.startRevealTimeline"),
         )
+    def test_daily_renderer_installs_shared_motion_engine(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn("from media.slide_motion import MOTION_CSS, build_motion_script", inspect.getsource(slide_renderer))
+        self.assertIn('build_motion_script(dur_sec, "daily"', source)
+        capture_source = inspect.getsource(slide_capture.capture_slide_video)
+        self.assertIn("window.startPresentationMotion", capture_source)
+
     def test_daily_layout_recognizes_process_and_fund_flow_topics(self):
         for title in ("資金流向如何傳導", "交易流程解析", "驗證者如何運作"):
             self.assertEqual(presentation.assign_daily_layout({"title": title}), "timeline_steps")
