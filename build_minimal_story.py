@@ -41,6 +41,8 @@ from media.crypto_visuals import build_coin_badges_html, coin_icon_credit
 from media.story_capture import render_slide_video
 from media.avatar_compositor import (mux_speaker_avatars as _mux_speaker_avatars, mux_vertical_speaker_avatars as _mux_vertical_speaker_avatars)
 
+from scripts.content_integrity import build_integrity_report, write_integrity_report
+
 from scripts.story_research import (
     _custom_target_range,
     _extract_source_section_blocks,
@@ -309,6 +311,39 @@ def build_story(news_items, prices):
         total += sum(len(d[1]) for d in slide["dialogue"])
     total += sum(len(d[1]) for d in story.get("closing") or [])
     print(f"[Minimal] 主題：{story['topic_title']}｜頁數 {len(story['slides'])}｜口播約 {total} 字")
+    section_rows = []
+    for section in required_sections:
+        matching = [slide for slide in story.get("slides", [])
+                    if section in (slide.get("source_sections") or [])]
+        section_rows.append({
+            "title": section,
+            "tagged_slide_count": len(matching),
+            "spoken_chars": sum(len(text) for slide in matching
+                                for _, text in (slide.get("dialogue") or [])),
+            "covered": bool(matching),
+        })
+    source_chars = len(material or "")
+    spoken_chars = (sum(len(text) for _, text in (story.get("opening") or []))
+                    + sum(len(text) for slide in (story.get("slides") or [])
+                          for _, text in (slide.get("dialogue") or []))
+                    + sum(len(text) for _, text in (story.get("closing") or [])))
+    report = build_integrity_report(
+        "mini_story",
+        {"source_chars": source_chars, "source_sections": len(required_sections),
+         "section_titles": required_sections},
+        {"prompt_input_chars": len(prompt),
+         "normalized_spoken_chars": spoken_chars,
+         "source_to_spoken_ratio": round(spoken_chars / max(1, source_chars), 4),
+         "target_min_chars": target_min_chars, "target_max_chars": target_max_chars,
+         "section_coverage_count": sum(1 for item in section_rows if item["covered"]),
+         "section_coverage_ratio": round(sum(1 for item in section_rows if item["covered"])
+                                         / max(1, len(section_rows)), 4),
+         "tts_chars_pending": True, "tts_duration_pending": True},
+        slides=story.get("slides") or [],
+        metadata={"sections": section_rows, "topic_title": story.get("topic_title", "")},
+    )
+    story["content_integrity"] = report
+    write_integrity_report(report)
     return story
 
 
