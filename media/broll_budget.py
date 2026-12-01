@@ -10,12 +10,12 @@ import threading
 import time
 
 _DEFAULT_LIMITS = {
-    "api_requests": 32,
-    "video_scores": 90,
-    "image_scores": 24,
-    "downloads": 40,
-    "image_api_requests": 8,
-    "elapsed_seconds": 12 * 60,
+    "api_requests": 24,
+    "video_scores": 60,
+    "image_scores": 18,
+    "downloads": 30,
+    "image_api_requests": 6,
+    "elapsed_seconds": 8 * 60,
 }
 
 _ENV_NAMES = {
