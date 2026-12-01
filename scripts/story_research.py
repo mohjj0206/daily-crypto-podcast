@@ -193,7 +193,7 @@ def build_transcript_story_data(material):
         slide_index = 0
 
         def flush_slide():
-            nonlocal pending, pending_chars, slide_index
+            nonlocal pending, pending_chars, slide_index, total_spoken
             if not pending:
                 return
             slide_index += 1
