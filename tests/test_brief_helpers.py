@@ -50,12 +50,15 @@ class EditorialBriefTests(unittest.TestCase):
         payload = {
             "title": "BTC ETF 資金變化",
             "editorial_lead": "BTC ETF 資金變化值得追蹤",
-            "slide_news": [{"slide_title": "ETF", "positive": "資金流入"}],
+            "slide_news": [{"source_news_number": 1, "slide_title": "ETF", "positive": "資金流入"}],
             "slide_week": ["價格站回均線"],
             "slide_titles": ["市場焦點"],
             "slide_plan": [{"title": "市場焦點"}],
         }
-        brief = _parse_editorial_brief(json.dumps(payload), mdata={})
+        brief = _parse_editorial_brief(
+            json.dumps(payload),
+            mdata={"entries": [{"title": "Bitcoin ETF 資金流入", "summary": "資金流入摘要"}]},
+        )
         self.assertEqual(brief["title"], payload["title"])
         self.assertEqual(len(brief["slide_news"]), 1)
         self.assertEqual(brief["slide_week"], ["價格站回均線"])
