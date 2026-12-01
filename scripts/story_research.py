@@ -270,7 +270,7 @@ def _section_coverage_keywords(title):
     return keywords
 
 
-def _section_covered_by_content(title, slides):
+def _section_covered_by_content(title, slides, minimum_spoken_chars=500):
     """檢查與章節主題相關的口播；允許同一論點分散在多頁，但不累加無關頁面。"""
     keywords = _section_coverage_keywords(title)
     if not keywords:
@@ -297,7 +297,7 @@ def _section_covered_by_content(title, slides):
             relevant_matches.update(matched)
 
     return (
-        relevant_spoken_chars >= 500 and len(relevant_matches) >= minimum_matches,
+        relevant_spoken_chars >= minimum_spoken_chars and len(relevant_matches) >= minimum_matches,
         sorted(relevant_matches),
     )
 
@@ -318,7 +318,8 @@ def _section_covered_by_tagged_slides(title, slides, required_sections):
             dedicated.append(slide)
     if not dedicated:
         return False, []
-    return _section_covered_by_content(title, dedicated)
+    minimum_spoken_chars = 400 if title.startswith("第") and ("幕：" in title or "幕:" in title) else 500
+    return _section_covered_by_content(title, dedicated, minimum_spoken_chars=minimum_spoken_chars)
 
 
 def _custom_target_range(material):
