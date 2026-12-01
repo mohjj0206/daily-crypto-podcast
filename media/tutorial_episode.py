@@ -60,6 +60,17 @@ def render_tutorial_episode(
         line_cursor += len(lines)
         card_durations.append(max(1.0, card_timeline["end"] - card_timeline["start"]))
     speech_end = narration_timeline.cursor
+    narration_segments = []
+    narration_cursor = float(intro_dur)
+    for index, (dialogue_index, _filename, spoken_text, segment_duration) in enumerate(results, 1):
+        role = flat[int(dialogue_index)][0]
+        narration_segments.append({
+            "segment": index, "speaker": role,
+            "start_seconds": round(narration_cursor, 3),
+            "end_seconds": round(narration_cursor + float(segment_duration), 3),
+            "text": spoken_text,
+        })
+        narration_cursor += float(segment_duration)
     with open("tutorial_audio.txt", "w", encoding="utf-8") as handle:
         if has_intro:
             handle.write("file 'intro_cut.mp3'\n")
@@ -201,6 +212,7 @@ def render_tutorial_episode(
             "expected_output_duration": round(expected_main_duration, 3),
             "verified_output_duration": round(main_duration, 3),
             "timeline_source": "NarrationTimeline card groups + intro/outro durations",
+            "narration_segments": narration_segments,
         },
     )
     attach_output_validation(
