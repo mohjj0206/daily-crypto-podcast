@@ -105,18 +105,18 @@ class SlideReadabilityTests(unittest.TestCase):
     def test_layout_audits_ignore_empty_structural_nodes_but_keep_real_text_media(self):
         daily_capture = inspect.getsource(slide_capture.capture_slide_video)
         daily_renderer = inspect.getsource(slide_renderer.render_animated_slide)
-        story_capture = inspect.getsource(story_capture.render_slide_video)
+        story_capture_source = inspect.getsource(story_capture.render_slide_video)
 
         # Empty zero-height placeholders must not be mistaken for cropped text.
         self.assertIn("hasRenderableContent", daily_capture)
         self.assertIn("hasRenderableContent(el)", daily_capture)
         self.assertIn("hasRenderableContent", daily_renderer)
         self.assertIn("hasRenderableContent(item)", daily_renderer)
-        self.assertIn("hasRenderableContent", story_capture)
-        self.assertIn("visibleTargets().some(el =>", story_capture)
-        self.assertIn("visibleTargets().length", story_capture)
+        self.assertIn("hasRenderableContent", story_capture_source)
+        self.assertIn("visibleTargets().some(el =>", story_capture_source)
+        self.assertIn("visibleTargets().length", story_capture_source)
         # Media-only cards still count as visible content and remain audited.
-        for source in (daily_capture, daily_renderer, story_capture):
+        for source in (daily_capture, daily_renderer, story_capture_source):
             self.assertIn("img, svg, canvas, video", source)
 
     def test_final_layout_audit_reports_title_overflow_dimensions(self):
