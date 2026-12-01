@@ -113,7 +113,7 @@ def audit_final_audio(media_path, narration_segments, *, duration_seconds=None,
     minimum = threshold if threshold is not None else float(os.environ.get("ASR_SIMILARITY_THRESHOLD", "0.36"))
     windows = _narration_sample_windows(narration_segments, count=count)
     if not windows:
-        windows = _sample_windows(speech_start, speech_end, count=count, window_seconds=window)
+        return {"status": "not_checked", "reason": "no_comparable_narration_chunks", "samples": []}
     if not windows:
         return {"status": "not_checked", "reason": "no_speech_windows", "samples": []}
     model_name = os.environ.get("ASR_MODEL", "base").strip() or "base"
