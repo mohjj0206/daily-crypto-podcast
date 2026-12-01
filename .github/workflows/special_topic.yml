@@ -51,6 +51,13 @@ jobs:
           mkdir -p assets
           touch assets/broll_history.json
 
+      - name: Restore cross-run production learning history
+        uses: actions/cache/restore@v4
+        with:
+          path: assets/production_learning_history.json
+          key: production-learning-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            production-learning-v1-${{ runner.os }}-
       - name: Restore cross-episode B-roll history
         uses: actions/cache/restore@v4
         with:
@@ -153,6 +160,13 @@ jobs:
           path: assets/broll_history.json
           key: broll-history-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
 
+      - name: Save cross-run production learning history
+        if: ${{ always() }}
+        uses: actions/cache/save@v4
+        with:
+          path: assets/production_learning_history.json
+          key: production-learning-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+
       - name: Pack and encrypt media asset library
         id: pack_media_library
         if: ${{ always() && inputs.test_mode != true }}
@@ -194,6 +208,7 @@ jobs:
           [ -f youtube_metadata.txt ] && FILES+=(youtube_metadata.txt)
           [ -f publish_bundle.json ] && FILES+=(publish_bundle.json)
           [ -f production_qa_report.json ] && FILES+=(production_qa_report.json)
+          [ -f production_learning_report.json ] && FILES+=(production_learning_report.json)
           [ -f tutorial_broll_manifest.json ] && FILES+=(tutorial_broll_manifest.json)
           [ -f topic_broll_manifest.json ] && FILES+=(topic_broll_manifest.json)
 
@@ -223,6 +238,7 @@ jobs:
             tutorial_broll_manifest.json
             topic_broll_manifest.json
             production_qa_report.json
+            production_learning_report.json
           retention-days: 5
 
       - name: Commit tutorial progress
