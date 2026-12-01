@@ -21,6 +21,7 @@ from scripts.evergreen import (
     mark_evergreen_complete as _mark_evergreen_complete_impl,
 )
 from scripts.text import clean_txt as _clean_shared_text
+from scripts.production import is_test_mode, youtube_upload_enabled
 from data.special_topic import (
     SUPPORTED_COINS,
     calc_rsi,
@@ -63,7 +64,7 @@ from matplotlib.font_manager import FontProperties
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 TW_TZ = timezone(timedelta(hours=8))
 TODAY_STR = datetime.now(TW_TZ).strftime("%Y年%m月%d日")
-IS_TEST = os.environ.get("TEST_MODE", "").strip().lower() == "true"
+IS_TEST = is_test_mode()
 OUTRO_DURATION = 12.0
 OUTRO_PAUSE = 1.5
 SPECIAL_SLIDE_ANCHOR_INDEXES = {}
@@ -1102,7 +1103,7 @@ def _broll_credits_text():
 
 
 def upload_video(coin_code, title, dialogue_end, intro_duration, has_intro, slides, market):
-    if IS_TEST or os.environ.get("ENABLE_YOUTUBE_UPLOAD", "true").strip().lower() != "true":
+    if not youtube_upload_enabled(default=True, test_mode=IS_TEST):
         print("[TEST_MODE 或停用上傳] 跳過 YouTube 上傳，保留 output_topic.mp4 與 thumb_topic.jpg。")
         return
     credentials = Credentials(
@@ -1162,7 +1163,7 @@ def upload_video(coin_code, title, dialogue_end, intro_duration, has_intro, slid
 
 
 def run_coin_special():
-    enable_yt = (not IS_TEST) and os.environ.get("ENABLE_YOUTUBE_UPLOAD", "true").strip().lower() == "true"
+    enable_yt = youtube_upload_enabled(default=True, test_mode=IS_TEST)
     required = ["GEMINI_API_KEY", "GOOGLE_TTS_KEY"]
     if enable_yt:
         required.extend(["YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"])
@@ -1584,7 +1585,7 @@ def main():
     import media_engine
     import youtube_uploader
 
-    is_test = os.environ.get("TEST_MODE", "").strip().lower() == "true"
+    is_test = IS_TEST
     lesson = select_evergreen_lesson()
     print(f"本集教學：{lesson.get('ep_id')} {lesson.get('title')}")
     reference = (

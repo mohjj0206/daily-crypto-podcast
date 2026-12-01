@@ -12,6 +12,7 @@ import media_engine
 import broll_engine
 import youtube_uploader
 import daily_learner
+from scripts.production import is_test_mode, youtube_upload_enabled
 from media.broll_policy import attach_output_validation, format_broll_attribution, write_broll_report
 from media.ffmpeg_utils import verify_media_output
 
@@ -43,7 +44,7 @@ def main():
     tw_tz = ZoneInfo("Asia/Taipei")
     now_tw = datetime.now(tw_tz)
     today_str = now_tw.strftime("%Y年%m月%d日")
-    is_test = os.environ.get("TEST_MODE", "").lower() == "true"
+    is_test = is_test_mode()
     reuse_script = os.environ.get("REUSE_SCRIPT", "").strip().lower() == "true"
     show_dca = (now_tw.weekday() == 4) or (now_tw.day == 26)
     OUTRO_DURATION = 12.0
@@ -197,7 +198,7 @@ def main():
     )
     short_title = youtube_uploader.build_daily_short_title(sdata)
     # 正式製片預設上傳；TEST_MODE 永遠只產生預覽，不觸發 YouTube OAuth 或上傳。
-    enable_yt = (not is_test) and os.environ.get("ENABLE_YOUTUBE_UPLOAD", "true").strip().lower() == "true"
+    enable_yt = youtube_upload_enabled(default=True, test_mode=is_test)
     if enable_yt:
         print("[5/5] 上傳至 YouTube 並發布頻道互動...")
         youtube = youtube_uploader.build_youtube_client()

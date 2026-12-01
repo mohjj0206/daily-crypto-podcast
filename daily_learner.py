@@ -1,6 +1,8 @@
 """方案 A 第一階段：本地自檢與 90 天歷史。不呼叫 Gemini。"""
 import json
 import os
+
+from scripts.production import production_side_effects_allowed
 import re
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -366,7 +368,7 @@ def _snapshot(mdata):
 
 def archive_episode(is_test, upload_id, mdata, sdata, audit):
     """正式產片即保存選題歷史；預覽不需上傳 YouTube，也能供下一集避重。"""
-    if is_test:
+    if not production_side_effects_allowed(test_mode=is_test):
         print("[daily_learner] TEST_MODE，不寫入 history_db。")
         return None
     upload_text = str(upload_id or "")

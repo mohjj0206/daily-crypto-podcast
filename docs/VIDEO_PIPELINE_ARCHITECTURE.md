@@ -131,3 +131,8 @@ The shared host compositor supports optional emotion overlays for the existing c
 ## Extended rendered-frame QA
 
 The rendered-frame sampler now also records the longest run of consecutive near-identical sampled frames. Its warning threshold is format-specific (4.5 seconds for Shorts, 24 seconds for long-form) and remains diagnostic-only. This flags possible frozen or overly static passages without imposing one editorial dwell-time rule on every show format. The same output-validation pass now samples a midpoint frame from up to 12 Pixabay-backed scenes in the final encoded MP4 and compares it with that scene's narration-derived visual query using the existing local OpenCLIP scorer. Results are written to `rendered_scene_relevance_qa`; mismatches are warnings, and unavailable model/runtime support is recorded rather than blocking a render. Native chart/vector scenes are excluded from stock-footage scoring.
+
+
+## Shared production runtime policy
+
+`scripts/production.py` is the single source of truth for `TEST_MODE`, `ENABLE_YOUTUBE_UPLOAD`, and persistent production side-effect permission. Daily, Mini Story, Evergreen/Coin Special, AI model selection, and the YouTube client must use this policy rather than parsing environment variables independently. `TEST_MODE` always overrides upload permission, even if `ENABLE_YOUTUBE_UPLOAD=true`; callers may retain different safe defaults for upload (`true` in production entry points, `false` when constructing the YouTube client directly). Offline tests cover environment normalization and cross-entry-point adoption.

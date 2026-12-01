@@ -2,6 +2,7 @@ import json
 import os
 import re
 import presentation
+from scripts.production import is_test_mode, youtube_upload_enabled
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
@@ -206,11 +207,11 @@ def _confirm_upload_status(youtube, video_id, asset):
 
 
 def build_youtube_client():
-    if os.environ.get("ENABLE_YOUTUBE_UPLOAD", "false").strip().lower() != "true":
-        print("[ENABLE_YOUTUBE_UPLOAD=false] YouTube 上傳已停用：跳過 YouTube OAuth 驗證與影片上傳。")
-        return None
-    if os.environ.get("TEST_MODE", "").lower() == "true":
+    if is_test_mode():
         print("[TEST_MODE] 測試模式已啟用：跳過 YouTube OAuth 連線與影片上傳（保留每日上傳配額）。")
+        return None
+    if not youtube_upload_enabled(default=False):
+        print("[ENABLE_YOUTUBE_UPLOAD=false] YouTube 上傳已停用：跳過 YouTube OAuth 驗證與影片上傳。")
         return None
     creds = Credentials(
         None,
@@ -335,8 +336,7 @@ def upload_short_video(youtube, short_path, main_video_id, cur_p, fng_num, today
     _write_metadata("Shorts", short_title, short_description, "a")
 
     if (
-        os.environ.get("ENABLE_YOUTUBE_UPLOAD", "false").strip().lower() != "true"
-        or os.environ.get("TEST_MODE", "").lower() == "true"
+        not youtube_upload_enabled(default=False)
         or youtube is None
         or str(main_video_id or "").startswith(("TEST", "PREVIEW"))
     ):

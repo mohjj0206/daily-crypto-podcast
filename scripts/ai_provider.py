@@ -6,6 +6,8 @@ in script_writer.py and imports these functions through a compatibility facade.
 
 import json
 import os
+
+from scripts.production import is_test_mode
 import time
 import urllib.error
 import urllib.request
@@ -134,7 +136,7 @@ def call_gemini(prompt_txt, max_output_tokens=8192, timeout=240, json_mode=False
     if models:
         models = list(models)
     else:
-        models = list(TEST_MODELS if os.environ.get("TEST_MODE", "").strip().lower() == "true" else PRODUCTION_MODELS)
+        models = list(TEST_MODELS if is_test_mode() else PRODUCTION_MODELS)
     custom_model = os.environ.get("GEMINI_MODEL", "").strip()
     if custom_model:
         models = [custom_model] + [m for m in models if m != custom_model]

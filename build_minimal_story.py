@@ -24,6 +24,7 @@ import market_data
 import broll_engine
 import media_engine
 from scripts.editorial import sample_host_catchphrases
+from scripts.production import is_test_mode, youtube_upload_enabled
 from scripts.story_schema import (
     MAX_LINE_CHARS,
     MAX_LINES_PER_SLIDE,
@@ -78,7 +79,7 @@ from playwright.sync_api import sync_playwright
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 TW_TZ = timezone(timedelta(hours=8))
 TODAY_STR = datetime.now(TW_TZ).strftime("%Y年%m月%d日")
-IS_TEST = os.environ.get("TEST_MODE", "").strip().lower() == "true"
+IS_TEST = is_test_mode()
 
 OUTRO_DURATION = 12.0
 OUTRO_PAUSE = 1.5
@@ -1555,7 +1556,7 @@ def write_metadata(story, main_result):
 # ── 主流程 ───────────────────────────────────────────────
 def main():
     # 正式故事影片完成後預設上傳；測試模式永遠只產生預覽。
-    enable_yt = (not IS_TEST) and os.environ.get("ENABLE_YOUTUBE_UPLOAD", "true").strip().lower() == "true"
+    enable_yt = youtube_upload_enabled(default=True, test_mode=IS_TEST)
     print(f"=== 極簡故事圖解線啟動 [{TODAY_STR}]（測試模式:{IS_TEST}）===")
     prices = fetch_opening_prices()
 
