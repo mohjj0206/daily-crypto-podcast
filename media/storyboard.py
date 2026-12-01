@@ -47,7 +47,7 @@ def normalize_scene(scene, index, *, fallback_query=""):
     emphasis = scene.get("emphasis_words")
     if not isinstance(emphasis, list):
         emphasis = []
-    emphasis = [_clean(word, 24) for word in emphasis if _clean(word, 24)][:5]
+    emphasis = [_clean(word, 24) for word in emphasis if _clean(word, 24)][:4]
     try:
         scene_id = int(scene.get("scene_id") or index)
         if scene_id < 1:
