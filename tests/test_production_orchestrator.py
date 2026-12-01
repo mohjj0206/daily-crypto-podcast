@@ -98,10 +98,10 @@ class SharedTTSBatchTests(unittest.TestCase):
 
     def test_ass_highlighting_preserves_numeric_matches_without_backreferences(self):
         import re
-        rendered = highlight_ass_keywords("1 BTC 2.5%", re.compile(r"\\b1\\b|\\b2\\.5%"))
+        rendered = highlight_ass_keywords("1 BTC 2.5%", re.compile(r"\b1\b|\b2\.5%"))
         self.assertIn("}1{", rendered)
         self.assertIn("}2.5%{", rendered)
-        self.assertNotIn("\\\\1", rendered)
+        self.assertNotIn("\\1", rendered)
 
     def test_all_ass_subtitle_paths_use_the_shared_highlighter(self):
         from pathlib import Path
