@@ -3,11 +3,17 @@
 import os
 
 def _scale_ass_font_sizes(path, factor=1.5):
-    """Scale ASS style font sizes before captions are burned in."""
-    if not path or not os.path.isfile(path):
+    """Scale ASS style font sizes once; missing optional subtitle files are harmless."""
+    if not path:
         return
-    with open(path, "r", encoding="utf-8-sig") as handle:
-        lines = handle.readlines()
+    try:
+        with open(path, "r", encoding="utf-8-sig") as handle:
+            lines = handle.readlines()
+    except OSError:
+        return
+    marker = "; daily-crypto-podcast-font-scale-applied"
+    if any(marker in line for line in lines):
+        return
     scaled = []
     in_styles = False
     for line in lines:
@@ -23,8 +29,15 @@ def _scale_ass_font_sizes(path, factor=1.5):
                 except ValueError:
                     pass
         scaled.append(line)
-    with open(path, "w", encoding="utf-8") as handle:
-        handle.writelines(scaled)
+    if scaled and scaled[0].strip().lower() == "[script info]":
+        scaled.insert(1, marker + "\n")
+    else:
+        scaled.insert(0, marker + "\n")
+    try:
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.writelines(scaled)
+    except OSError:
+        return
 
 import subprocess
 
@@ -301,9 +314,13 @@ def mux_vertical_speaker_avatars(
     avatar_size = int(avatar_size or max(144, round(int(video_height) * 0.135)))
     avatar_size = max(2, avatar_size - avatar_size % 2)
     side_margin = int(side_margin if side_margin is not None else round(int(video_width) * 0.025))
-    # Vertical videos use the same lower 20% safe zone for avatars and captions.
-    bottom_margin = int(bottom_margin if bottom_margin is not None else round(int(video_height) * 0.10))
-    y = int(video_height) - int(avatar_size) - int(bottom_margin)
+    # Keep the enlarged hosts fully inside the physical lower 20% footer.
+    footer_top = round(int(video_height) * 0.80)
+    footer_height = int(video_height) - footer_top
+    if bottom_margin is None:
+        y = footer_top + max(0, (footer_height - int(avatar_size)) // 2)
+    else:
+        y = int(video_height) - int(avatar_size) - int(bottom_margin)
     cat_x = int(side_margin)
     dog_x = int(video_width) - int(avatar_size) - int(side_margin)
     command = ["ffmpeg", "-y", "-i", video_path]
