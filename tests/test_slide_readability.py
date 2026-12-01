@@ -14,6 +14,7 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("top:2% !important", slide_source)
         self.assertIn("max-height:78% !important", slide_source)
         self.assertIn("hasClippedScrollContent", capture_source)
+        self.assertIn("overflow:visible", inspect.getsource(story_slides._slide_html))
         self.assertIn("attempt < 40", capture_source)
         self.assertIn('const minSize = el => el.matches(".big") ? 28', capture_source)
         self.assertIn("geometryTolerance = 3", capture_source)
