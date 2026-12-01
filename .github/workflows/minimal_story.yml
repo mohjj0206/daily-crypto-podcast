@@ -193,6 +193,7 @@ jobs:
             story_broll_manifest.json
             story_visual_timeline.json
             story_editorial_audit.json
+            content_integrity_report.json
             story_subs.ass
             story_short_subs.ass
           retention-days: 5
