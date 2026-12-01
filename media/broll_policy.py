@@ -409,6 +409,77 @@ def format_broll_attribution(source_assets, *, heading="🎬 動態影像素材�
     )
 
 
+def _visual_output_quality_summary(frame_qa, scene_qa):
+    """Summarize independent visual diagnostics without converting warnings into render failures."""
+    frame_qa = frame_qa if isinstance(frame_qa, dict) else {}
+    scene_qa = scene_qa if isinstance(scene_qa, dict) else {}
+    frame_warnings = frame_qa.get("warnings") or []
+    scene_rejected = int(scene_qa.get("rejected") or sum(
+        1 for item in (scene_qa.get("scenes") or [])
+        if item.get("status") == "rejected"
+    ))
+    scene_unavailable = int(scene_qa.get("unavailable") or sum(
+        1 for item in (scene_qa.get("scenes") or [])
+        if item.get("status") == "unavailable"
+    ))
+    frame_warning_count = int(frame_qa.get("warning_count") or len(frame_warnings))
+    frame_status = str(frame_qa.get("status") or "skipped")
+    scene_status = str(scene_qa.get("status") or "skipped")
+
+    if frame_warning_count or scene_rejected or frame_status == "warning" or scene_status == "warning":
+        status = "warning"
+    elif frame_status == "ok" and scene_status in ("ok", "not_applicable"):
+        status = "ok"
+    elif frame_status in ("skipped", "unavailable") and scene_status in ("skipped", "unavailable"):
+        status = "unavailable"
+    else:
+        status = "partial"
+
+    return {
+        "status": status,
+        "frame_status": frame_status,
+        "frame_warning_count": frame_warning_count,
+        "scene_status": scene_status,
+        "scene_rejected_count": scene_rejected,
+        "scene_unavailable_count": scene_unavailable,
+    }
+
+
+def _build_visual_quality_summary(validated):
+    """Aggregate per-output diagnostics; visual warnings remain advisory, not upload blockers."""
+    outputs = {
+        label: item.get("visual_quality_summary") or {}
+        for label, item in (validated or {}).items()
+    }
+    statuses = [str(item.get("status") or "unavailable") for item in outputs.values()]
+    if any(status == "warning" for status in statuses):
+        status = "warning"
+    elif statuses and all(value == "ok" for value in statuses):
+        status = "ok"
+    elif statuses and all(value == "unavailable" for value in statuses):
+        status = "unavailable"
+    elif statuses:
+        status = "partial"
+    else:
+        status = "not_applicable"
+    return {
+        "status": status,
+        "output_count": len(outputs),
+        "warning_output_count": sum(value == "warning" for value in statuses),
+        "frame_warning_count": sum(
+            int(item.get("frame_warning_count") or 0) for item in outputs.values()
+        ),
+        "scene_rejected_count": sum(
+            int(item.get("scene_rejected_count") or 0) for item in outputs.values()
+        ),
+        "scene_unavailable_count": sum(
+            int(item.get("scene_unavailable_count") or 0) for item in outputs.values()
+        ),
+        "outputs": outputs,
+        "enforcement": "advisory_only; ffprobe output validation remains authoritative",
+    }
+
+
 def attach_output_validation(report_path, outputs, *, default_tolerance=1.25):
     """將實際成片的 ffprobe 驗收結果回寫至共用視覺素材報告。
 
@@ -458,6 +529,8 @@ def attach_output_validation(report_path, outputs, *, default_tolerance=1.25):
             "tolerance_seconds": round(float(tolerance), 3),
             "status": "passed",
         }
+        # Frame-motion QA and semantic scene QA are independent diagnostics.
+        # A CLIP/model failure must never erase already-computed black/stall findings.
         try:
             from media.visual_qa import analyze_rendered_video
             entry["rendered_visual_qa"] = analyze_rendered_video(
@@ -466,22 +539,34 @@ def attach_output_validation(report_path, outputs, *, default_tolerance=1.25):
                 sample_interval_seconds=config.get("visual_sample_interval_seconds"),
                 max_samples=config.get("visual_max_samples"),
             )
+        except Exception as error:
+            entry["rendered_visual_qa"] = {
+                "status": "skipped", "reason": f"analysis_error:{type(error).__name__}",
+                "sample_count": 0, "warning_count": 0, "warnings": [],
+            }
+        try:
             from media.visual_qa import audit_rendered_scene_relevance
             entry["rendered_scene_relevance_qa"] = audit_rendered_scene_relevance(
                 media_path, report.get("visual_timeline") or [],
                 max_scenes=config.get("visual_relevance_max_scenes", 12),
             )
         except Exception as error:
-            # Visual diagnostics must never invalidate an otherwise valid encoded output.
-            entry["rendered_visual_qa"] = {
+            entry["rendered_scene_relevance_qa"] = {
                 "status": "skipped", "reason": f"analysis_error:{type(error).__name__}",
-                "sample_count": 0, "warning_count": 0, "warnings": [],
+                "attempted": 0, "accepted": 0, "rejected": 0, "unavailable": 0,
+                "scenes": [],
             }
+        entry["visual_quality_summary"] = _visual_output_quality_summary(
+            entry["rendered_visual_qa"], entry["rendered_scene_relevance_qa"]
+        )
+        entry["visual_quality_status"] = entry["visual_quality_summary"]["status"]
         validated[str(label)] = entry
 
-    report["rendered_visual_qa_schema_version"] = 1
+    report["rendered_visual_qa_schema_version"] = 2
     report["output_validation_schema_version"] = 1
     report["output_validation"] = validated
+    report["visual_quality_summary_schema_version"] = 1
+    report["visual_quality_summary"] = _build_visual_quality_summary(validated)
 
     visual_timeline = report.get("visual_timeline") or []
     if visual_timeline:
