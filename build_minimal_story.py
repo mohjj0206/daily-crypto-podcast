@@ -454,7 +454,13 @@ def _transcript_section_has_dedicated_narration(title, slides):
         ]
         if tags == [str(title).strip()]:
             dialogue = slide.get("dialogue") or []
-            if any(str(item.get("text") or "").strip() for item in dialogue):
+            def has_text(item):
+                if isinstance(item, dict):
+                    return bool(str(item.get("text") or "").strip())
+                if isinstance(item, (list, tuple)) and len(item) >= 2:
+                    return bool(str(item[1] or "").strip())
+                return False
+            if any(has_text(item) for item in dialogue):
                 return True
     return False
 
