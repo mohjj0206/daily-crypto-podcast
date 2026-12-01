@@ -163,11 +163,11 @@ class ProductionFailureDiagnosticsTests(unittest.TestCase):
             failure_path = Path(directory) / "failure.json"
             learning_path = Path(directory) / "learning.json"
             log_path.write_text(
-                "INFO starting render\\n"
-                "Traceback (most recent call last):\\n"
-                "RuntimeError: Gemini HTTP 503 API_KEY=super-secret-value\\n"
-                "Authorization: Bearer ghp_abcdefghijklmnopqrstuvwxyz012345\\n"
-                "GET /api?access_token=query-secret-value HTTP/1.1\\n",
+                "INFO starting render\n"
+                "Traceback (most recent call last):\n"
+                "RuntimeError: Gemini HTTP 503 API_KEY=super-secret-value\n"
+                "Authorization: Bearer ghp_abcdefghijklmnopqrstuvwxyz012345\n"
+                "GET /api?access_token=query-secret-value HTTP/1.1\n",
                 encoding="utf-8",
             )
             env = {
@@ -217,9 +217,9 @@ class ProductionFailureDiagnosticsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             log_path = Path(directory) / "render.log"
             log_path.write_text(
-                "Gemini API Error (429): quota exceeded\\n"
-                "Traceback (most recent call last):\\n"
-                "RuntimeError: Slide 1 failed final layout verification; refusing to render cropped slide text.\\n",
+                "Gemini API Error (429): quota exceeded\n"
+                "Traceback (most recent call last):\n"
+                "RuntimeError: Slide 1 failed final layout verification; refusing to render cropped slide text.\n",
                 encoding="utf-8",
             )
             report = capture_failure_diagnostics(
@@ -247,7 +247,7 @@ class ProductionFailureDiagnosticsTests(unittest.TestCase):
             history_path = Path(directory) / "history.json"
             failure_path = Path(directory) / "failure.json"
             learning_path = Path(directory) / "learning.json"
-            log_path.write_text("RuntimeError: render upload step failed\\n", encoding="utf-8")
+            log_path.write_text("RuntimeError: render upload step failed\n", encoding="utf-8")
             qa_path.write_text(json.dumps({
                 "run_id": "run-after-render",
                 "pipeline": "daily",
