@@ -343,6 +343,73 @@ class BrollPolicyTests(unittest.TestCase):
             with open(manifest_path, "r", encoding="utf-8") as handle:
                 self.assertEqual(json.load(handle), report)
 
+    def test_frame_qa_warnings_survive_scene_relevance_analysis_failure(self):
+        engine = FakeBrollEngine()
+        with tempfile.TemporaryDirectory() as directory:
+            manifest_path = os.path.join(directory, "manifest.json")
+            media_path = os.path.join(directory, "render.mp4")
+            with open(media_path, "wb") as handle:
+                handle.write(b"video")
+            write_broll_report(
+                manifest_path, engine, "daily_main",
+                timeline=[{
+                    "segment": 1, "start_seconds": 0, "end_seconds": 8,
+                    "duration_seconds": 8, "source": "Pixabay", "query": "bitcoin mining",
+                }],
+            )
+            frame_qa = {
+                "status": "warning", "sample_count": 8, "warning_count": 1,
+                "warnings": [{"code": "long_still_run_suspected"}],
+            }
+            with patch("media.ffmpeg_utils.verify_media_output", return_value=8.0), patch(
+                "media.visual_qa.analyze_rendered_video", return_value=frame_qa
+            ), patch(
+                "media.visual_qa.audit_rendered_scene_relevance",
+                side_effect=RuntimeError("OpenCLIP model unavailable"),
+            ):
+                report = attach_output_validation(manifest_path, {"main": media_path})
+
+        output = report["output_validation"]["main"]
+        self.assertEqual(output["rendered_visual_qa"], frame_qa)
+        self.assertEqual(output["rendered_scene_relevance_qa"]["status"], "skipped")
+        self.assertEqual(output["visual_quality_status"], "warning")
+        self.assertEqual(report["visual_quality_summary"]["status"], "warning")
+        self.assertEqual(report["visual_quality_summary"]["frame_warning_count"], 1)
+        self.assertEqual(report["visual_quality_summary"]["warning_output_count"], 1)
+        self.assertEqual(
+            report["visual_quality_summary"]["enforcement"],
+            "advisory_only; ffprobe output validation remains authoritative",
+        )
+
+    def test_visual_quality_summary_aggregates_frame_and_scene_findings(self):
+        engine = FakeBrollEngine()
+        with tempfile.TemporaryDirectory() as directory:
+            manifest_path = os.path.join(directory, "manifest.json")
+            media_path = os.path.join(directory, "render.mp4")
+            with open(media_path, "wb") as handle:
+                handle.write(b"video")
+            write_broll_report(manifest_path, engine, "daily_shorts")
+            with patch("media.ffmpeg_utils.verify_media_output", return_value=8.0), patch(
+                "media.visual_qa.analyze_rendered_video",
+                return_value={"status": "ok", "sample_count": 5, "warning_count": 0, "warnings": []},
+            ), patch(
+                "media.visual_qa.audit_rendered_scene_relevance",
+                return_value={
+                    "status": "warning", "attempted": 2, "accepted": 1,
+                    "rejected": 1, "unavailable": 0,
+                    "scenes": [{"status": "accepted"}, {"status": "rejected"}],
+                },
+            ):
+                report = attach_output_validation(manifest_path, {"short": media_path})
+
+        summary = report["visual_quality_summary"]
+        self.assertEqual(summary["status"], "warning")
+        self.assertEqual(summary["scene_rejected_count"], 1)
+        self.assertEqual(summary["warning_output_count"], 1)
+        self.assertEqual(summary["outputs"]["short"]["frame_status"], "ok")
+        self.assertEqual(summary["outputs"]["short"]["scene_status"], "warning")
+        self.assertEqual(report["output_validation"]["short"]["status"], "passed")
+
     def test_output_validation_fails_closed_when_render_file_is_missing(self):
         engine = FakeBrollEngine()
         with tempfile.TemporaryDirectory() as directory:
