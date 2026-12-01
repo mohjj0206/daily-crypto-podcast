@@ -364,6 +364,11 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
 .stage .big {{
   font-size: clamp(68px, 4.2vw, 84px) !important;
   line-height: 1.12 !important;
+  display:block !important;
+  height:auto !important;
+  min-height:0 !important;
+  max-height:none !important;
+  overflow:visible !important;
 }}
 .stage .insight {{
   font-size: clamp(34px, 2.25vw, 42px) !important;

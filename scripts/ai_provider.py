@@ -154,22 +154,38 @@ def call_gemini(prompt_txt, max_output_tokens=8192, timeout=240, json_mode=False
             "contents": [{"parts": [{"text": prompt_txt}]}],
             "generationConfig": generation_config,
         }).encode("utf-8")
-        while True:
+        # A 503/429 is often a short-lived capacity spike. Retry once before
+        # abandoning this model; keep the retry bounded so CI cannot hang.
+        for attempt in range(2):
             req = urllib.request.Request(g_url, data=body, headers={"Content-Type": "application/json"}, method="POST")
             try:
                 res = json.loads(urllib.request.urlopen(req, timeout=timeout).read().decode("utf-8"))
-                return res["candidates"][0]["content"]["parts"][0]["text"]
+                text = res["candidates"][0]["content"]["parts"][0]["text"]
+                if isinstance(text, str) and text.strip():
+                    return text.strip()
+                raise ValueError(f"Gemini model '{model}' returned empty content")
             except urllib.error.HTTPError as e:
                 err_msg = e.read().decode("utf-8", errors="ignore")
                 print(f"Gemini API Error ({e.code}) for model '{model}': {err_msg}")
                 last_err = e
-                if e.code in (404, 429, 503):
-                    print(f"Gemini model '{model}' returned {e.code}; switching immediately.")
-                    break
+                transient = e.code in (408, 425, 429, 500, 502, 503, 504)
+                if transient and attempt == 0:
+                    retry_after = e.headers.get("Retry-After") if e.headers else None
+                    try:
+                        wait_seconds = min(max(float(retry_after), 1), 20) if retry_after else 2
+                    except (TypeError, ValueError):
+                        wait_seconds = 2
+                    print(f"[Gemini] 暫時性 HTTP {e.code}，{wait_seconds:.0f} 秒後重試模型 {model}。")
+                    time.sleep(wait_seconds)
+                    continue
+                print(f"Gemini model '{model}' failed; switching to next model.")
                 break
             except (TimeoutError, urllib.error.URLError, ConnectionError) as e:
-                print(f"Gemini model '{model}' timed out or lost connection; switching immediately: {e}")
+                print(f"Gemini model '{model}' timed out or lost connection: {e}")
                 last_err = e
+                if attempt == 0:
+                    time.sleep(2)
+                    continue
                 break
             except Exception as e:
                 print(f"Error calling Gemini model '{model}': {e}")
