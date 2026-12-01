@@ -128,16 +128,16 @@ class StoryResearchTests(unittest.TestCase):
 
     def test_detects_real_spoken_act_chapters_but_not_outline(self):
         material = (
-            "第一幕：大綱描述，不是逐字稿\\n"
-            "第二幕：另一段大綱\\n"
-            "第一幕：真正的第一幕\\n"
-            "主持人 A：\\n"
-            "這是第一幕的完整口播內容。" * 40 + "\\n"
-            "主持人 B：\\n"
-            "這是第二段主持人內容。" * 40 + "\\n"
-            "第二幕：真正的第二幕\\n"
-            "主持人 A：\\n"
-            "第二幕也有足夠長度的原始口播內容。" * 40 + "\\n"
+            "第一幕：大綱描述，不是逐字稿\n"
+            "第二幕：另一段大綱\n"
+            "第一幕：真正的第一幕\n"
+            "主持人 A：\n"
+            "這是第一幕的完整口播內容。" * 40 + "\n"
+            "主持人 B：\n"
+            "這是第二段主持人內容。" * 40 + "\n"
+            "第二幕：真正的第二幕\n"
+            "主持人 A：\n"
+            "第二幕也有足夠長度的原始口播內容。" * 40 + "\n"
         )
         sections = _extract_source_sections(material)
         self.assertEqual(sections, ["第一幕：真正的第一幕", "第二幕：真正的第二幕"])
@@ -146,13 +146,13 @@ class StoryResearchTests(unittest.TestCase):
         first = "這是一段不能被摘要或刪除的原始主持人口播內容。" * 50
         second = "這是另一位主持人的完整原始口播內容，也必須逐字保留。" * 50
         material = (
-            "主題：比特幣量子風險研究\\n"
-            "第一幕：量子風險的核心問題\\n"
-            "主持人 A：\\n" + first + "\\n"
-            "主持人 B：\\n" + second + "\\n"
-            "第二幕：熊市與長期 DCA\\n"
-            "主持人 A：\\n" + first + "\\n"
-            "主持人 B：\\n" + second + "\\n"
+            "主題：比特幣量子風險研究\n"
+            "第一幕：量子風險的核心問題\n"
+            "主持人 A：\n" + first + "\n"
+            "主持人 B：\n" + second + "\n"
+            "第二幕：熊市與長期 DCA\n"
+            "主持人 A：\n" + first + "\n"
+            "主持人 B：\n" + second + "\n"
         )
         data = build_transcript_story_data(material)
         spoken = " ".join(
