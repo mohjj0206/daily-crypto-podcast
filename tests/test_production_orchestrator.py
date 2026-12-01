@@ -1,0 +1,100 @@
+"""Offline tests for shared production orchestration and TTS batching."""
+
+import json
+import os
+import tempfile
+import unittest
+
+from media.tts import synthesize_segments
+from scripts.orchestrator import (
+    ProductionOrchestrator,
+    normalize_pipeline_name,
+    require_publish_ready,
+    update_production_qa_report,
+)
+
+
+class ProductionOrchestratorTests(unittest.TestCase):
+    def test_pipeline_names_are_normalized_across_programme_outputs(self):
+        self.assertEqual(normalize_pipeline_name("daily_main"), "daily")
+        self.assertEqual(normalize_pipeline_name("minimal_story_main"), "story")
+        self.assertEqual(normalize_pipeline_name("special_topic"), "coin_special")
+        self.assertEqual(normalize_pipeline_name("tutorial_short"), "tutorial")
+
+    def test_manifest_reports_merge_outputs_and_keep_visual_warnings_advisory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            report_path = os.path.join(directory, "production_qa_report.json")
+            integrity_path = os.path.join(directory, "content_integrity_report.json")
+            with open(integrity_path, "w", encoding="utf-8") as handle:
+                json.dump({"pipeline": "daily", "source": {"source_chars": 800},
+                           "stages": {"spoken_chars": 600}, "slides": [{}, {}]}, handle)
+            first = {
+                "pipeline": "daily_main",
+                "output_validation": {"main": {"status": "passed", "duration_seconds": 90.0}},
+                "visual_timeline_summary": {"warning_count": 1, "quality": {"status": "warning"}},
+                "subtitle_timeline_summary": {"warning_count": 2},
+                "visual_quality_summary": {"status": "warning"},
+            }
+            first_path = os.path.join(directory, "main_manifest.json")
+            with open(first_path, "w", encoding="utf-8") as handle:
+                json.dump(first, handle)
+            orchestrator = ProductionOrchestrator("daily", report_path=report_path)
+            orchestrator.record_stage("render", "passed", {"main": True})
+            result = orchestrator.ingest_manifest(first_path, integrity_path=integrity_path)
+            self.assertEqual(result["technical_status"], "passed")
+            self.assertTrue(result["publish_ready"])
+            self.assertEqual(result["advisory_warning_count"], 4)
+            self.assertEqual(result["content_integrity"]["slide_count"], 2)
+            self.assertEqual(result["content_integrity"]["source"]["source_chars"], 800)
+            self.assertEqual(result["stages"][0]["name"], "render")
+            require_publish_ready(report_path, pipeline="daily")
+
+            second = {
+                "pipeline": "daily_shorts",
+                "output_validation": {"short": {"status": "passed", "duration_seconds": 42.0}},
+                "visual_timeline_summary": {"warning_count": 0},
+                "subtitle_timeline_summary": {"warning_count": 0},
+                "visual_quality_summary": {"status": "ok"},
+            }
+            second_path = os.path.join(directory, "short_manifest.json")
+            with open(second_path, "w", encoding="utf-8") as handle:
+                json.dump(second, handle)
+            merged = update_production_qa_report(
+                second_path, output_path=report_path, integrity_path=integrity_path
+            )
+            self.assertIn("main", merged["outputs"])
+            self.assertIn("short", merged["outputs"])
+
+    def test_publish_gate_rejects_missing_or_failed_main_video(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "qa.json")
+            with open(path, "w", encoding="utf-8") as handle:
+                json.dump({"pipeline": "story", "technical_status": "incomplete",
+                           "outputs": {"main": {"status": "failed"}}}, handle)
+            with self.assertRaisesRegex(RuntimeError, "Publishing blocked"):
+                require_publish_ready(path, pipeline="story")
+            with self.assertRaisesRegex(RuntimeError, "another programme"):
+                require_publish_ready(path, pipeline="daily")
+
+
+class SharedTTSBatchTests(unittest.TestCase):
+    def test_synthesis_results_are_sorted_and_durations_are_validated(self):
+        items = [2, 0, 1]
+        result = synthesize_segments(
+            items, lambda index: (index, "seg_" + str(index) + ".mp3", "spoken", index + 1.0),
+            max_workers=3, context="test",
+        )
+        self.assertEqual([item[0] for item in result], [0, 1, 2])
+
+    def test_synthesis_rejects_duplicate_indexes_and_non_positive_duration(self):
+        with self.assertRaisesRegex(RuntimeError, "duplicate segment indexes"):
+            synthesize_segments([0, 1], lambda _index: (0, "same.mp3", "spoken", 1.0))
+        with self.assertRaisesRegex(RuntimeError, "invalid duration"):
+            synthesize_segments([0], lambda index: (index, "empty.mp3", "spoken", 0.0))
+
+    def test_empty_synthesis_batch_is_a_valid_noop(self):
+        self.assertEqual(synthesize_segments([], lambda item: item), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
