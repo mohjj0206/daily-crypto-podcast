@@ -132,8 +132,8 @@ def capture_slide_video(
                     ...rect(el),
                     overflow_width:el.scrollWidth > el.clientWidth + 1,
                     overflow_height:el.scrollHeight > el.clientHeight + 1,
-                    above_content:r.top < (contentRectForAudit ? contentRectForAudit.top - 1 : 0),
-                    below_frame:r.bottom > (frameRectForAudit ? frameRectForAudit.bottom - 12 : innerHeight)
+                    above_content:r.top < (content ? content.getBoundingClientRect().top - 1 : 0),
+                    below_frame:r.bottom > (frame ? frame.getBoundingClientRect().bottom - 12 : innerHeight)
                   };
                 });
               const frameRect = frame ? frame.getBoundingClientRect() : null;
