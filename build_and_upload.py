@@ -13,6 +13,7 @@ import broll_engine
 import youtube_uploader
 import daily_learner
 from scripts.production import is_test_mode, youtube_upload_enabled
+from scripts.orchestrator import require_publish_ready
 from media.broll_policy import attach_output_validation, format_broll_attribution, write_broll_report
 from media.ffmpeg_utils import verify_media_output
 
@@ -178,6 +179,7 @@ def main():
             **({"short": {"path": short_video_path, "tolerance": 0.35}} if short_video_path else {}),
         },
     )
+    require_publish_ready("production_qa_report.json", pipeline="daily")
     audit = daily_learner.audit_episode(sdata.get("full_script", ""), "subs.ass", is_test, sdata)
     # 內容品質警告與渲染完整性分開記錄；編輯警告不會阻擋已完整的影片產製。
     audit["render_status"] = "passed"
