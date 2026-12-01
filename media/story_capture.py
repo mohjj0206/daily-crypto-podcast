@@ -1,5 +1,6 @@
 """Playwright and FFmpeg capture for Mini Story slide pages."""
 
+import json
 import os
 import subprocess
 import tempfile
@@ -11,6 +12,11 @@ from media.story_slides import _slide_html
 MAIN_W = media_engine.MAIN_VIDEO_WIDTH
 MAIN_H = media_engine.MAIN_VIDEO_HEIGHT
 FPS = media_engine.VIDEO_FPS
+
+
+def _serialize_layout_audit(layout_audit):
+    """Serialize browser layout diagnostics as valid UTF-8-friendly JSON."""
+    return json.dumps(layout_audit, ensure_ascii=False)
 
 
 def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser, page_label, coin_context=''):
@@ -68,7 +74,7 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
               return {passed:!overflows(), content:{scrollHeight:content.scrollHeight, clientHeight:content.clientHeight},
                 safeBottom:+safeBottom().toFixed(1), attempts:18, visibleTargets:visibleTargets().length};
             }""")
-            print("[STORY_SLIDE_LAYOUT_AUDIT] " + JSON.stringify(layout_audit))
+            print("[STORY_SLIDE_LAYOUT_AUDIT] " + _serialize_layout_audit(layout_audit))
             if not layout_audit.get("passed"):
                 raise RuntimeError(
                     f"[Minimal] 第 {idx + 1} 頁簡報內容超出下方 20% 安全區：{layout_audit}"
