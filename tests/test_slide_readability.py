@@ -110,7 +110,7 @@ class SlideReadabilityTests(unittest.TestCase):
         # Proportional fitting reaches the required size in a few measured steps.
         self.assertIn("attempt < 16", source)
         self.assertIn("ratio * 0.97", source)
-        self.assertIn("const minTitleSize = 28", source)
+        self.assertIn("const minTitleSize = 20", source)
 
     def test_capture_reserves_bottom_safe_area_for_active_slide_text(self):
         source = inspect.getsource(slide_capture.capture_slide_video)
@@ -160,7 +160,7 @@ class SlideReadabilityTests(unittest.TestCase):
     def test_readability_floor_prevents_tiny_auto_shrink(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
         self.assertIn("const minBodySize = 18", source)
-        self.assertIn("const minTitleSize = 28", source)
+        self.assertIn("const minTitleSize = 20", source)
         self.assertIn("Math.max(lowerBound, size * factor)", source)
         self.assertNotIn("frame.style.transform =", source)
         self.assertIn("visibleItems()", source)
