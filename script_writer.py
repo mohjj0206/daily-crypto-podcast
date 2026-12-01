@@ -743,6 +743,28 @@ sections 必須 1 到 8 段，cards 依知識點數量決定，至少 8 張、�
     if not is_test:
         _log_length_gate(tutorial["char_count"], "教學逐字稿")
     tutorial["catchphrases"] = catchphrases
+    tutorial_cards = tutorial.get("cards") or []
+    tutorial_sections = tutorial.get("sections") or []
+    tutorial_dialogue = [
+        {"big": card.get("card_title") or "", "dialogue": card.get("lines") or []}
+        for card in tutorial_cards if isinstance(card, dict)
+    ]
+    tutorial_report = build_integrity_report(
+        "tutorial",
+        {"lesson_title": lesson.get("title") or "",
+         "core_concept_count": len(lesson.get("core_concepts") or []),
+         "reference_note_chars": len(reference_note or "")},
+        {"prompt_input_chars": len(prompt),
+         "normalized_spoken_chars": int(tutorial.get("char_count") or 0),
+         "section_count": len(tutorial_sections),
+         "card_count": len(tutorial_cards),
+         "short_script_chars": spoken_char_count(tutorial.get("short_script") or ""),
+         "tts_chars_pending": True, "tts_duration_pending": True},
+        slides=tutorial_dialogue,
+        metadata={"section_titles": [item.get("title", "") for item in tutorial_sections if isinstance(item, dict)]},
+    )
+    tutorial["content_integrity"] = tutorial_report
+    write_integrity_report(tutorial_report)
     if not is_test:
         import daily_learner
         daily_learner.remember_catchphrases(catchphrases, is_test=False)
