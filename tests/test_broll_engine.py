@@ -343,7 +343,10 @@ class BrollLocalLibraryTests(unittest.TestCase):
                     handle.write(b"rendered-video")
                 return SimpleNamespace(stdout="4.0")
             with (
-                patch.object(broll_engine.media_asset_library, "find_assets", return_value=[record]),
+                patch.object(
+                    broll_engine.media_asset_library, "find_assets_many",
+                    side_effect=lambda queries, **kwargs: {query: [record] for query in queries},
+                ),
                 patch.object(broll_engine, "_api_key", return_value=""),
                 patch.object(broll_engine, "_probe_media_duration", return_value=4.0),
                 patch.object(broll_engine.subprocess, "run", side_effect=fake_ffmpeg),
@@ -372,7 +375,10 @@ class BrollLocalLibraryTests(unittest.TestCase):
             }
             broll_engine.reset_episode_rotation()
             with (
-                patch.object(broll_engine.media_asset_library, "find_assets", return_value=[record]),
+                patch.object(
+                    broll_engine.media_asset_library, "find_assets_many",
+                    side_effect=lambda queries, **kwargs: {query: [record] for query in queries},
+                ),
                 patch.object(broll_engine, "_api_key", return_value=""),
                 patch.object(broll_engine, "score_video_relevance", return_value={
                     "available": True, "accepted": False, "score": 0.11,
