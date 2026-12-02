@@ -106,10 +106,6 @@ jobs:
             echo "::error::目前只有 $CANDIDATE_COUNT 部可選影片，請改選較前面的順位。"
             exit 1
           fi
-          if [ "$SOURCE_RUN_POSITION" -gt "$CANDIDATE_COUNT" ]; then
-            echo "::error::目前只有 $CANDIDATE_COUNT 部可選影片，請改選較前面的順位。"
-            exit 1
-          fi
 
           # 舊版成功製片 Artifact 可能沒有發布清單。從使用者指定順位開始，
           # 逐一檢查 bundle 與節目類型；只接受可通過發布前置條件的候選素材。
