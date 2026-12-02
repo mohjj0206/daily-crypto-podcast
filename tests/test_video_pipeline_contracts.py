@@ -345,6 +345,9 @@ class SharedVideoRenderSmokeTests(unittest.TestCase):
                 circle_mask = Image.new("L", (32, 32), 0)
                 ImageDraw.Draw(circle_mask).ellipse((0, 0, 31, 31), fill=255)
                 circle_mask.save("circle_mask.png")
+                cat_nod_asset = os.path.join(previous_cwd, "cat_think_nod_smug_ez.mp4")
+                self.assertTrue(os.path.isfile(cat_nod_asset), "cat nod reaction asset must be in the repository")
+                shutil.copy2(cat_nod_asset, "cat_think_nod_smug_ez.mp4")
                 for filename, color in (
                     ("cat_shocked_react.mp4", "red"),
                     ("dog_shocked_react.mp4", "blue"),
@@ -374,6 +377,7 @@ class SharedVideoRenderSmokeTests(unittest.TestCase):
                     reaction_intervals={
                         "cat": [{"start": 0.1, "end": 0.4}],
                         "dog": [{"start": 0.6, "end": 0.9}],
+                        "cat_nod_smug": [{"start": 0.2, "end": 0.5}],
                     },
                 )
                 reaction_duration = verify_media_output(
