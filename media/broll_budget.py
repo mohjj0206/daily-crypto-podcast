@@ -39,7 +39,10 @@ _used = {key: 0 for key in _DEFAULT_LIMITS}
 def _limit(name):
     raw = os.environ.get(_ENV_NAMES[name], "")
     try:
-        value = int(raw) if raw.strip() else _DEFAULT_LIMITS[name]
+        if raw.strip() and name == "elapsed_seconds":
+            value = float(raw)
+        else:
+            value = int(raw) if raw.strip() else _DEFAULT_LIMITS[name]
     except (TypeError, ValueError):
         value = _DEFAULT_LIMITS[name]
     return max(0, value)
