@@ -223,13 +223,27 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
     frame = output.get("rendered_visual_qa") or {}
     scene = output.get("rendered_scene_relevance_qa") or {}
     frame_checked = frame.get("status") in ("ok", "warning")
-    scene_checked = int(scene.get("attempted") or 0) > 0
+    scene_attempted = int(scene.get("attempted") or 0)
+    scene_accepted = int(scene.get("accepted") or 0)
+    scene_rejected = int(scene.get("rejected") or 0)
+    scene_unavailable = int(scene.get("unavailable") or 0)
     frame_status = "warning" if frame.get("status") == "warning" or frame.get("warning_count") else (
         "passed" if frame_checked else "not_checked"
     )
-    scene_status = "warning" if int(scene.get("rejected") or 0) > 0 else (
-        "passed" if scene_checked else "not_checked"
-    )
+    # An attempted CLIP audit is not automatically a successful audit:
+    # model/frame extraction failures must remain visible as incomplete evidence.
+    if scene_rejected or scene.get("status") == "warning":
+        scene_status = "warning"
+    elif scene_attempted <= 0 or scene_accepted + scene_rejected + scene_unavailable <= 0:
+        scene_status = "not_checked"
+    elif scene_unavailable >= scene_attempted:
+        scene_status = "not_checked"
+    elif scene_unavailable > 0:
+        scene_status = "partial"
+    elif scene_accepted > 0:
+        scene_status = "passed"
+    else:
+        scene_status = "not_checked"
     dimensions["rendered_visual_integrity"] = {
         "status": "warning" if frame_status == "warning" else frame_status,
         "frame_status": frame_status,
@@ -237,10 +251,10 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
     }
     dimensions["rendered_scene_relevance"] = {
         "status": scene_status,
-        "attempted": int(scene.get("attempted") or 0),
-        "accepted": int(scene.get("accepted") or 0),
-        "rejected": int(scene.get("rejected") or 0),
-        "unavailable": int(scene.get("unavailable") or 0),
+        "attempted": scene_attempted,
+        "accepted": scene_accepted,
+        "rejected": scene_rejected,
+        "unavailable": scene_unavailable,
         "method": scene.get("method") or "sampled rendered-frame semantic similarity",
     }
     if frame_status == "warning":
@@ -281,7 +295,7 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
 
     statuses = [item.get("status") for item in dimensions.values()]
     overall = "warning" if "warning" in statuses else (
-        "partial" if "not_checked" in statuses else "passed"
+        "partial" if any(status in ("not_checked", "partial") for status in statuses) else "passed"
     )
     return {
         "schema_version": 1,

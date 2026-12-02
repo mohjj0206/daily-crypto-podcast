@@ -33,3 +33,8 @@ Main-programme frame sampling now allows up to 360 low-resolution samples rather
 ## YouTube publish preflight is fail-closed
 
 The manual preview publisher now requires an explicit QA report path in `publish_bundle.json`. A missing/blank path is rejected before media probing or YouTube client creation, and the report must match the selected pipeline and pass the shared main-video technical gate. This prevents a malformed or legacy bundle from silently bypassing the production QA gate. Advisory editorial findings remain visible in QA and are not silently reclassified as technical failures.
+
+
+## Rendered scene relevance evidence status
+
+The post-render quality audit distinguishes a successful scene check from unavailable CLIP/frame evidence. All-unavailable samples are reported as `not_checked`; a mixture of accepted and unavailable samples is `partial`; rejected scene matches remain `warning`. An attempted sample count alone is never treated as proof of successful semantic validation. Overall quality status preserves both `partial` and `not_checked` dimensions instead of turning them into a pass.
