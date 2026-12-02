@@ -9,6 +9,15 @@ import time
 from media.production_telemetry import record_stage
 
 
+def _capture_speed():
+    """Return a conservative time-compression factor for browser slide recording."""
+    try:
+        value = float(os.environ.get("SLIDE_CAPTURE_SPEED", "2.0"))
+    except (TypeError, ValueError):
+        value = 2.0
+    return max(1.0, min(2.0, value))
+
+
 def capture_slide_video(
     *,
     idx,
@@ -26,6 +35,7 @@ def capture_slide_video(
 ):
     """Record the rendered slide and assemble its poster plus animated tail."""
     total_started_at = time.monotonic()
+    capture_speed = _capture_speed()
     with tempfile.TemporaryDirectory(prefix=f"slide_{idx}_") as record_dir:
         context = browser.new_context(
             viewport={"width": main_video_width, "height": main_video_height},
@@ -189,26 +199,36 @@ def capture_slide_video(
                     f"Slide {idx} failed final layout verification; "
                     "refusing to render cropped slide text."
                 )
+            # Compress browser wall-clock time without changing the authored slide timeline.
+            page.evaluate("(speed) => { window.__slideTimeScale = speed; }", capture_speed)
             page.evaluate("() => window.resetSlideRevealClock && window.resetSlideRevealClock()")
             page.wait_for_timeout(max(1, round(capture_preroll * 1000)))
             capture_offset = time.monotonic() - recording_started_at
             poster_path = os.path.join(record_dir, "poster.png")
             page.screenshot(path=poster_path)
             # Start motion at the first recorded tail frame, not during the poster preroll.
+            page.evaluate("""(speed) => {
+              document.getAnimations().forEach(animation => {
+                try { animation.playbackRate = speed; } catch (_) {}
+              });
+              document.querySelectorAll("video").forEach(video => {
+                try { video.playbackRate = speed; } catch (_) {}
+              });
+            }""", capture_speed)
             page.evaluate("() => window.startPresentationMotion && window.startPresentationMotion()")
-            page.wait_for_timeout(max(1, round(tail_record_seconds * 1000)))
+            page.wait_for_timeout(max(1, round(tail_record_seconds * 1000 / capture_speed)))
         finally:
             context.close()
         recording_path = video.path()
         record_stage(
             "slide_browser_capture", time.monotonic() - recording_started_at,
-            slide=idx, target_seconds=round(float(dur_sec), 3),
+            slide=idx, target_seconds=round(float(dur_sec), 3), capture_speed=capture_speed,
         )
         tail_duration = max(0.1, float(dur_sec) - capture_preroll)
         poster_filter = (
             f"[0:v]fps={video_fps},scale={main_video_width}:{main_video_height}:flags=lanczos,"
             f"trim=duration={capture_preroll:.6f},setpts=PTS-STARTPTS,format=yuv420p[poster];"
-            f"[1:v]trim=start={capture_offset:.6f},setpts=PTS-STARTPTS,fps={video_fps},"
+            f"[1:v]trim=start={capture_offset:.6f},setpts={capture_speed:.6f}*(PTS-STARTPTS),fps={video_fps},"
             f"scale={main_video_width}:{main_video_height}:flags=lanczos,"
             f"tpad=stop_mode=clone:stop_duration={float(dur_sec):.6f},"
             f"trim=duration={tail_duration:.6f},format=yuv420p[tail];"
@@ -232,13 +252,13 @@ def capture_slide_video(
         except Exception:
             record_stage(
                 "slide_ffmpeg_encode", time.monotonic() - encode_started_at,
-                slide=idx, target_seconds=round(float(dur_sec), 3),
+                slide=idx, target_seconds=round(float(dur_sec), 3), capture_speed=capture_speed,
                 preset="veryfast", outcome="failed",
             )
             raise
         record_stage(
             "slide_ffmpeg_encode", time.monotonic() - encode_started_at,
-            slide=idx, target_seconds=round(float(dur_sec), 3),
+            slide=idx, target_seconds=round(float(dur_sec), 3), capture_speed=capture_speed,
             preset="veryfast", outcome="passed",
         )
         record_stage(

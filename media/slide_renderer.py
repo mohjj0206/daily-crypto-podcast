@@ -1394,7 +1394,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
       return;
     }}
     function tick(now) {{
-      const t = Math.max(0, (now - start) / 1000 - clockOffset);
+      const t = Math.max(0, (now - start) / 1000 - clockOffset) * (window.__slideTimeScale || 1);
       let activeIndex = -1;
       for (let i = 0; i < times.length; i++) {{
         if (t >= times[i]) activeIndex = i;
