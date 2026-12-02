@@ -189,6 +189,7 @@ def _main_visual_publish_blockers(main_output):
     critical_dimensions = (
         "visual_asset_diversity",
         "visual_motion_diversity",
+        "visual_layout_diversity",
         "rendered_visual_integrity",
         "rendered_scene_relevance",
         "narration_timing_alignment",
