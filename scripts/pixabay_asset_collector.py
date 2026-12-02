@@ -136,7 +136,6 @@ def _existing_pixabay_ids():
     }
 
 
-@broll_budget.track_operation
 def _select_queries_by_group(groups, query_count, state):
     """Select queries round-robin across editorial groups, then rotate within each group."""
     normalized_groups, seen_names = [], set()
