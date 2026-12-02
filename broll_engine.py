@@ -225,8 +225,26 @@ def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL,
     except (TypeError, ValueError):
         return None
     image_queries = _clean_keywords(keywords)[:2]
+    episode_image_records = [
+        item for item in _episode_manifest if item.get("asset_type") == "image"
+    ]
+    excluded_image_keys = {
+        str(item.get("asset_key") or "")
+        for item in episode_image_records if item.get("asset_key")
+    }
+    excluded_image_keys.update(
+        str(value).split(":", 1)[1]
+        for value in _episode_used_ids
+        if str(value).startswith("library:") and str(value).split(":", 1)[1]
+    )
+    excluded_image_sources = {
+        str(item.get("asset_id") or "")
+        for item in episode_image_records if item.get("asset_id")
+    }
     image_path = media_asset_library.fetch_pixabay_image(
         keywords, orientation=orientation, image_types=("photo",),
+        exclude_keys=excluded_image_keys,
+        exclude_source_ids=excluded_image_sources,
     )
     if not image_path or not os.path.isfile(image_path):
         for image_query in image_queries:
@@ -283,6 +301,7 @@ def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL,
         _episode_manifest.append({
             "provider": "Pixabay",
             "asset_id": image_id,
+            "asset_key": image_record.get("asset_key", ""),
             "asset_type": "image",
             "title": image_record.get("title") or str(keywords),
             "creator": image_record.get("creator") or "",
@@ -297,6 +316,9 @@ def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL,
         learned_query = image_record.get("search_query") or (
             keywords[0] if isinstance(keywords, (list, tuple)) and keywords else keywords
         )
+        _episode_used_ids.add(image_id)
+        if image_record.get("asset_key"):
+            _episode_used_ids.add("library:" + str(image_record["asset_key"]))
         _record_query_feedback(learned_query, "selected")
         _audit_broll(
             "image_selected", provider="Pixabay", query=learned_query,

@@ -98,6 +98,24 @@ class ProductionQualityAuditTests(unittest.TestCase):
         self.assertIn("subtitle_overlap", {item["code"] for item in dimensions["subtitle_timeline_integrity"]["warnings"]})
         self.assertEqual(result["status"], "warning")
 
+    def test_reused_visual_asset_is_reported_as_its_own_quality_dimension(self):
+        manifest = self._manifest()
+        manifest["visual_timeline"][0]["asset_ids"] = ["pixabay:123"]
+        manifest["visual_timeline"].append({
+            "segment": 2, "start_seconds": 5.0, "end_seconds": 10.0,
+            "duration_seconds": 5.0, "asset_ids": ["pixabay:123"],
+            "title": "延伸分析", "slide_text": "比特幣挖礦與能源",
+        })
+        manifest["extra"]["narration_segments"] = [
+            {"segment": 1, "start_seconds": 0.0, "end_seconds": 5.0, "text": "比特幣挖礦需要算力與電力成本"},
+            {"segment": 2, "start_seconds": 5.0, "end_seconds": 10.0, "text": "比特幣挖礦需要算力與電力成本"},
+        ]
+        result = audit_production_quality(manifest, self._output(), enable_asr=False)
+        diversity = result["dimensions"]["visual_asset_diversity"]
+        self.assertEqual(diversity["status"], "warning")
+        self.assertEqual(diversity["reused_asset_count"], 1)
+        self.assertIn("visual_asset_reused_across_scenes", {item["code"] for item in result["findings"]})
+
     def test_scene_relevance_all_unavailable_is_not_a_false_pass(self):
         output = self._output()
         output["rendered_scene_relevance_qa"] = {

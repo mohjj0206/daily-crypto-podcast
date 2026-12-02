@@ -567,6 +567,21 @@ class BrollImageGapFillTests(unittest.TestCase):
 
 
 class PixabayImageMotionTests(unittest.TestCase):
+    def test_image_reel_excludes_previously_used_image_from_next_scene(self):
+        import broll_engine
+        from unittest.mock import patch
+        broll_engine.reset_episode_rotation()
+        broll_engine._episode_manifest.append({
+            "asset_id": "pixabay-image:photo:old-1", "asset_key": "old-key",
+            "asset_type": "image",
+        })
+        broll_engine._episode_used_ids.add("library:old-key")
+        with patch.object(broll_engine.media_asset_library, "fetch_pixabay_image", return_value=None) as fetch:
+            result = broll_engine.fetch_pixabay_image_reel("bitcoin mining", 8, "horizontal")
+        self.assertIsNone(result)
+        self.assertEqual(fetch.call_args.kwargs["exclude_keys"], {"old-key"})
+        self.assertEqual(fetch.call_args.kwargs["exclude_source_ids"], {"pixabay-image:photo:old-1"})
+
     def test_image_reel_is_rendered_as_animated_video_with_ffmpeg(self):
         import broll_engine
         from unittest.mock import patch

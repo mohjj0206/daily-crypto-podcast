@@ -406,7 +406,7 @@ def prune_library(max_bytes=MAX_LIBRARY_BYTES):
 
 def fetch_pixabay_image(
     keywords, *, orientation="", image_types=("photo",),
-    cache_dir="assets/image_cache",
+    cache_dir="assets/image_cache", exclude_keys=None, exclude_source_ids=None,
 ):
     """只搜尋 Pixabay 真實照片；候選必須通過 OpenCLIP 語意檢查。"""
     queries = [str(keywords)] if isinstance(keywords, str) else list(keywords or [])
@@ -417,11 +417,17 @@ def fetch_pixabay_image(
     from media.broll_visual_relevance import score_image_relevance, is_image_score_cached
     from media.broll_query import score_metadata_relevance
 
+    excluded_keys = {str(value) for value in (exclude_keys or []) if str(value)}
+    excluded_sources = {str(value) for value in (exclude_source_ids or []) if str(value)}
     for query in queries[:2]:
-        # A cached CLIP result remains reusable even after the uncached-score budget is exhausted.
+        # Reuse vetted cached photos, but never reuse one already assigned in this episode.
         cached = [
-            item for item in pick_assets(query, media_type="image", orientation=orientation, count=12)
+            item for item in pick_assets(
+                query, media_type="image", orientation=orientation, count=12,
+                exclude_keys=excluded_keys,
+            )
             if str(item.get("source_id") or "").startswith("pixabay-image:photo:")
+            and str(item.get("source_id") or "") not in excluded_sources
         ]
         for item in cached:
             model_id = "open_clip:ViT-B-32:laion2b_s34b_b79k"
@@ -471,6 +477,9 @@ def fetch_pixabay_image(
                 print(f"[Asset Library] Pixabay {image_type} 搜尋失敗：{type(error).__name__}")
                 continue
             for hit in hits:
+                candidate_source_id = f"pixabay-image:{image_type}:{hit.get('id')}"
+                if candidate_source_id in excluded_sources:
+                    continue
                 hit_tags = str(hit.get("tags") or "")
                 metadata = score_metadata_relevance(
                     {"title": hit_tags, "tags": hit_tags}, query,

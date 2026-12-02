@@ -503,6 +503,10 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "native_fallback_seconds": round(native_fallback_seconds, 3),
                     "asset_count": len(slide_assets),
                     "clip_count": sum(1 for item in slide_assets if item.get("segment_seconds") is not None),
+                    "asset_ids": sorted({
+                        str(item.get("asset_id") or "")
+                        for item in slide_assets if str(item.get("asset_id") or "").strip()
+                    }),
                     "query": broll_query or "",
                     "title": title,
                     "slide_text": title + " " + body,

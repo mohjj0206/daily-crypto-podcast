@@ -150,6 +150,25 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
             "status": "not_checked", "reason": "缺少旁白或字幕時間事件"
         }
 
+    from media.broll_policy import analyze_visual_asset_diversity
+    asset_diversity = analyze_visual_asset_diversity(visuals)
+    dimensions["visual_asset_diversity"] = {
+        "status": (
+            "warning" if asset_diversity["status"] == "warning"
+            else "passed" if asset_diversity["status"] == "ok"
+            else "not_checked"
+        ),
+        "asset_reference_count": asset_diversity["asset_reference_count"],
+        "unique_asset_count": asset_diversity["unique_asset_count"],
+        "reused_asset_count": asset_diversity["reused_asset_count"],
+        "reuse_ratio": asset_diversity["reuse_ratio"],
+        "warnings": asset_diversity["warnings"],
+        "method": "unique source asset IDs assigned per visual scene",
+    }
+    for item in asset_diversity["warnings"]:
+        finding(item.get("code", "visual_asset_diversity"),
+                item.get("message", "視覺素材重複率需要檢查"), item)
+
     # 1. Actual MP4 duration versus the authored visual timeline.
     try:
         actual_duration = float(output.get("duration_seconds"))
