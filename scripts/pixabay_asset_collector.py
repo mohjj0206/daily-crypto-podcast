@@ -58,6 +58,9 @@ def search_pixabay(query, api_key, orientation="horizontal", now=None):
         print("[Pixabay Collector] 使用 24 小時內的搜尋快取：" + query)
         return cached["hits"]
 
+    if not _reserve_budget("api_requests"):
+        return []
+
     params = {
         "key": api_key,
         "q": query,
@@ -161,8 +164,6 @@ def collect(keywords_path=DEFAULT_KEYWORDS, query_limit=4, max_assets=4, orienta
     for query in selected_queries:
         if len(collected) >= max(1, int(max_assets)):
             break
-        if not _reserve_budget("api_requests"):
-            break
         try:
             hits = search_pixabay(query, api_key, orientation=orientation)
             searched += 1
@@ -189,6 +190,9 @@ def collect(keywords_path=DEFAULT_KEYWORDS, query_limit=4, max_assets=4, orienta
             if not video_url:
                 rejected += 1
                 continue
+            if broll_budget.exhausted("video_scores") or broll_budget.exhausted("downloads"):
+                print("[Pixabay Collector] 下載或視覺評分預算已用完，停止採集。")
+                break
             if not _reserve_budget("downloads"):
                 break
             try:

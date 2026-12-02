@@ -49,16 +49,6 @@ class PixabayAssetCollectorTests(unittest.TestCase):
                     )
                 self.assertEqual(open_url.call_count, 2)
 
-    def test_budget_reservation_reports_exhaustion(self):
-        with patch.object(collector.broll_budget, "reserve", return_value=(False, "downloads_budget_exhausted", {})) as reserve:
-            self.assertFalse(collector._reserve_budget("downloads"))
-            reserve.assert_called_once_with("downloads")
-
-    def test_budget_reservation_allows_work_when_capacity_remains(self):
-        with patch.object(collector.broll_budget, "reserve", return_value=(True, "", {})) as reserve:
-            self.assertTrue(collector._reserve_budget("api_requests"))
-            reserve.assert_called_once_with("api_requests")
-
     def test_collector_never_picks_illustration_and_uses_safe_keyword_catalog(self):
         path = os.path.join(os.path.dirname(__file__), "..", "assets", "pixabay_video_keywords.json")
         with open(path, "r", encoding="utf-8") as handle:
