@@ -3,7 +3,7 @@ import re
 
 
 def build_short_beats(hook, conflict, context, call_to_action, *, total_duration=45.0):
-    """Build a hook -> conflict -> context -> CTA sequence without inventing facts."""
+    """Build timed, non-overlapping visual beats for a short-form story."""
     candidates = [("hook", hook), ("conflict", conflict), ("context", context),
                   ("call_to_action", call_to_action)]
     beats, seen = [], set()
@@ -20,7 +20,9 @@ def build_short_beats(hook, conflict, context, call_to_action, *, total_duration
     if not beats:
         return []
     duration = max(4.0, float(total_duration or 45.0))
-    spacing = min(0.85, max(0.35, duration / max(8.0, len(beats) * 2.2)))
+    slot = duration / len(beats)
     for index, beat in enumerate(beats):
-        beat["delay_seconds"] = round(min(duration * 0.55, index * spacing), 3)
+        beat["start_seconds"] = round(index * slot, 3)
+        beat["end_seconds"] = round(duration if index == len(beats) - 1 else (index + 1) * slot, 3)
+        beat["delay_seconds"] = beat["start_seconds"]
     return beats
