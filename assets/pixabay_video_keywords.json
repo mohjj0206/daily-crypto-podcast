@@ -1,27 +1,45 @@
 {
-  "version": 1,
-  "description": "Curated English search phrases for cinematic crypto and macro-finance B-roll. The collector rotates through this list over multiple runs.",
+  "version": 2,
+  "description": "Balanced editorial search taxonomy for reusable cinematic crypto, market-structure and macro-finance B-roll. The collector round-robins across groups and rotates queries within each group.",
   "groups": [
     {
-      "name": "Bitcoin",
+      "name": "Bitcoin and mining",
       "queries": [
         "bitcoin mining farm",
         "bitcoin blockchain network",
         "bitcoin trading screens",
-        "cryptocurrency hardware wallet"
+        "bitcoin hardware wallet"
       ]
     },
     {
       "name": "Ethereum and DeFi",
       "queries": [
-        "ethereum blockchain network",
         "ethereum staking validator",
-        "decentralized finance trading",
-        "smart contract technology"
+        "ethereum smart contract technology",
+        "decentralized finance lending",
+        "ethereum blockchain network"
       ]
     },
     {
-      "name": "Exchange and trading",
+      "name": "Major altcoins",
+      "queries": [
+        "solana blockchain network",
+        "xrp cryptocurrency payments",
+        "cardano blockchain technology",
+        "cryptocurrency digital asset market"
+      ]
+    },
+    {
+      "name": "Stablecoins and payments",
+      "queries": [
+        "stablecoin digital payments",
+        "cross border money transfer",
+        "digital payment fintech terminal",
+        "banking settlement transaction"
+      ]
+    },
+    {
+      "name": "Exchange and market structure",
       "queries": [
         "cryptocurrency exchange trading",
         "financial trading terminal",
@@ -30,16 +48,34 @@
       ]
     },
     {
-      "name": "Mining and infrastructure",
+      "name": "Derivatives and risk",
       "queries": [
-        "bitcoin mining server room",
-        "data center server racks",
-        "GPU computing hardware",
-        "cybersecurity computer network"
+        "financial futures trading",
+        "options trading market screen",
+        "risk management financial analysis",
+        "market volatility trading floor"
       ]
     },
     {
-      "name": "Macro economy",
+      "name": "Infrastructure and security",
+      "queries": [
+        "data center server racks",
+        "GPU computing hardware",
+        "cybersecurity computer network",
+        "blockchain network infrastructure"
+      ]
+    },
+    {
+      "name": "Funds and regulation",
+      "queries": [
+        "bitcoin spot ETF financial market",
+        "institutional asset management office",
+        "financial regulatory documents",
+        "government finance building"
+      ]
+    },
+    {
+      "name": "Macro economy and cross assets",
       "queries": [
         "federal reserve building",
         "global financial markets",
@@ -50,7 +86,7 @@
       ]
     },
     {
-      "name": "Transitions and abstract finance",
+      "name": "Visual transitions",
       "queries": [
         "digital data flow animation",
         "blockchain connected nodes animation",

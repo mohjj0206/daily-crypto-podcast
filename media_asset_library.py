@@ -199,6 +199,7 @@ def register_asset_file(
     license_status="review_required",
     attribution_required=None,
     auto_reuse=True,
+    editorial_group="",
 ):
     """Copy a vetted/derived asset into the library and write its license record."""
     if not source_path or not os.path.isfile(source_path):
@@ -218,6 +219,8 @@ def register_asset_file(
         ):
             record["keywords"] = sorted(set(record.get("keywords") or []) | _tokens(search_query))
             record["tag_tokens"] = sorted(set(record.get("tag_tokens") or []) | _tokens(tags))
+            if editorial_group:
+                record["editorial_group"] = str(editorial_group)
             if search_query and search_query not in (record.get("search_query") or ""):
                 record["search_query"] = ", ".join(filter(None, [record.get("search_query", ""), search_query]))
             _write_record(record)
@@ -243,6 +246,7 @@ def register_asset_file(
         "keywords": sorted(_tokens(search_query)),
         "tags": str(tags or ""),
         "tag_tokens": sorted(_tokens(tags)),
+        "editorial_group": str(editorial_group or ""),
         "orientation": str(orientation or ""),
         "duration_seconds": duration_seconds,
         "license": str(license_name or "未確認"),
@@ -323,7 +327,7 @@ def find_assets_many(queries, *, media_type="video", orientation="", limit=50, i
 
     result_limit = max(1, int(limit))
     for matches in results.values():
-        matches.sort(key=lambda item: (-item["match_score"], item.get("last_used_at") or ""))
+        matches.sort(key=lambda item: (-item["match_score"], int(item.get("usage_count") or 0), item.get("last_used_at") or ""))
         del matches[result_limit:]
     return results
 

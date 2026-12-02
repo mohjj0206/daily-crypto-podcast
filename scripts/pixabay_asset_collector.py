@@ -137,48 +137,129 @@ def _existing_pixabay_ids():
 
 
 @broll_budget.track_operation
+def _select_queries_by_group(groups, query_count, state):
+    """Select queries round-robin across editorial groups, then rotate within each group."""
+    normalized_groups, seen_names = [], set()
+    for index, group in enumerate(groups or []):
+        if not isinstance(group, dict):
+            continue
+        name = " ".join(str(group.get("name") or "group_%d" % index).split())
+        if not name or name in seen_names:
+            name = "group_%d" % index
+        seen_names.add(name)
+        queries = []
+        for raw in group.get("queries") or []:
+            query = " ".join(str(raw).split())
+            if query and query not in queries:
+                queries.append(query)
+        if queries:
+            normalized_groups.append({"name": name, "queries": queries})
+    if not normalized_groups:
+        return [], state
+    cursors = state.get("query_cursors") if isinstance(state.get("query_cursors"), dict) else {}
+    cursors = {str(key): max(0, int(value or 0)) for key, value in cursors.items()}
+    if "group_cursor" in state:
+        group_cursor = max(0, int(state.get("group_cursor") or 0)) % len(normalized_groups)
+    else:
+        # Migrate the previous flat query cursor without restarting at the first topic.
+        legacy_position = max(0, int(state.get("cursor") or 0))
+        legacy_position %= max(1, sum(len(group["queries"]) for group in normalized_groups))
+        group_cursor = 0
+        for index, group in enumerate(normalized_groups):
+            if legacy_position < len(group["queries"]):
+                group_cursor = index
+                break
+            legacy_position -= len(group["queries"])
+    limit = max(1, min(int(query_count), sum(len(group["queries"]) for group in normalized_groups)))
+    selected, rounds = [], 0
+    while len(selected) < limit:
+        progressed = False
+        for offset in range(len(normalized_groups)):
+            group_index = (group_cursor + offset) % len(normalized_groups)
+            group = normalized_groups[group_index]
+            cursor = cursors.get(group["name"], 0) % len(group["queries"])
+            if rounds >= len(group["queries"]):
+                continue
+            selected.append({"query": group["queries"][cursor], "group": group["name"]})
+            cursors[group["name"]] = (cursor + 1) % len(group["queries"])
+            progressed = True
+            if len(selected) >= limit:
+                group_cursor = (group_index + 1) % len(normalized_groups)
+                break
+        if not progressed:
+            break
+        rounds += 1
+    return selected, {"group_cursor": group_cursor, "query_cursors": cursors}
+
+
+def _theme_tokens(hit):
+    """Extract descriptive tags while ignoring generic crypto/stock-footage words."""
+    import re
+    ignored = {
+        "bitcoin", "btc", "crypto", "cryptocurrency", "finance", "financial",
+        "business", "technology", "digital", "money", "market", "video",
+        "background", "abstract", "blockchain",
+    }
+    return {
+        token for token in re.findall(r"[a-z0-9]+", str((hit or {}).get("tags") or "").lower())
+        if len(token) > 2 and token not in ignored
+    }
+
+
+def _is_duplicate_visual_theme(hit, accepted_hits, threshold=0.72):
+    """Reject near-identical tag profiles, but allow genuinely different scenes."""
+    tokens = _theme_tokens(hit)
+    if not tokens:
+        return False
+    for accepted in accepted_hits:
+        other = _theme_tokens(accepted)
+        if not other:
+            continue
+        union = tokens | other
+        similarity = len(tokens & other) / float(len(union)) if union else 0.0
+        if similarity >= threshold:
+            return True
+    return False
+
+
+@broll_budget.track_operation
 def collect(keywords_path=DEFAULT_KEYWORDS, query_limit=4, max_assets=4, orientation="horizontal"):
     api_key = (os.environ.get("PIXABAY_API_KEY") or "").strip()
     if not api_key:
         raise RuntimeError("缺少 PIXABAY_API_KEY；請確認 GitHub Secret 已傳入工作流程。")
     if orientation not in ("horizontal", "vertical"):
         raise ValueError("orientation 必須是 horizontal 或 vertical")
-
     payload = _load_json(keywords_path, {})
     groups = payload.get("groups") if isinstance(payload, dict) else None
-    queries = []
-    for group in groups or []:
-        for query in group.get("queries") or []:
-            normalized = " ".join(str(query).split())
-            if normalized and normalized not in queries:
-                queries.append(normalized)
-    if not queries:
-        raise RuntimeError("關鍵字目錄沒有有效的 queries。")
-
     state_path = os.path.join(media_asset_library.ROOT, ".pixabay_collector_state.json")
-    state = _load_json(state_path, {})
-    cursor = int(state.get("cursor") or 0) % len(queries)
-    query_count = max(1, min(int(query_limit), len(queries)))
-    selected_queries = [queries[(cursor + offset) % len(queries)] for offset in range(query_count)]
-    _write_json(state_path, {"cursor": (cursor + query_count) % len(queries), "last_queries": selected_queries, "updated_at": int(time.time())})
-
+    selected, rotation = _select_queries_by_group(groups, query_limit, _load_json(state_path, {}))
+    if not selected:
+        raise RuntimeError("關鍵字目錄沒有有效的主題群組與 queries。")
+    _write_json(state_path, {
+        **rotation,
+        "last_queries": [item["query"] for item in selected],
+        "last_groups": [item["group"] for item in selected],
+        "updated_at": int(time.time()),
+    })
     existing = _existing_pixabay_ids()
-    collected = []
-    searched = 0
-    rejected = 0
+    collected, accepted_hits = [], []
+    searched = rejected = 0
+    max_assets = max(1, int(max_assets))
+    per_query_quota = max(1, (max_assets + len(selected) - 1) // len(selected))
+    group_counts = {}
     os.makedirs(CACHE_DIR, exist_ok=True)
-
-    for query in selected_queries:
-        if len(collected) >= max(1, int(max_assets)):
+    for selection in selected:
+        query, group_name = selection["query"], selection["group"]
+        if len(collected) >= max_assets:
             break
+        if group_counts.get(group_name, 0) >= per_query_quota:
+            continue
         try:
             hits = search_pixabay(query, api_key, orientation=orientation)
             searched += 1
         except Exception as error:
             print(f"[Pixabay Collector] 搜尋失敗 {query}: {type(error).__name__}")
             continue
-
-        # Prefer metadata-relevant candidates and avoid repeated downloads.
         candidates = []
         for hit in hits:
             video_id = str(hit.get("id") or "")
@@ -189,13 +270,17 @@ def collect(keywords_path=DEFAULT_KEYWORDS, query_limit=4, max_assets=4, orienta
             if relevance.get("accepted"):
                 candidates.append((float(relevance.get("score") or 0), hit, source_id))
         candidates.sort(key=lambda row: row[0], reverse=True)
-
-        for relevance_score, hit, source_id in candidates[:3]:
-            if len(collected) >= max(1, int(max_assets)):
+        accepted_for_query = 0
+        for relevance_score, hit, source_id in candidates[:6]:
+            if len(collected) >= max_assets or accepted_for_query >= per_query_quota:
                 break
             video_url, quality = _best_video_url(hit)
             if not video_url:
                 rejected += 1
+                continue
+            if _is_duplicate_visual_theme(hit, accepted_hits):
+                rejected += 1
+                print(f"[Pixabay Collector] 略過近似畫面主題：{query} / {hit.get('id')}")
                 continue
             if broll_budget.exhausted("video_scores") or broll_budget.exhausted("downloads"):
                 print("[Pixabay Collector] 下載或視覺評分預算已用完，停止採集。")
@@ -217,52 +302,45 @@ def collect(keywords_path=DEFAULT_KEYWORDS, query_limit=4, max_assets=4, orienta
                         print(f"[Pixabay Collector] OpenCLIP 未通過：{query} / {hit.get('id')}")
                         continue
                     record = media_asset_library.register_asset_file(
-                        clip_path,
-                        media_type="video",
-                        provider="Pixabay",
-                        source_id=source_id,
-                        title=str(hit.get("tags") or query),
+                        clip_path, media_type="video", provider="Pixabay",
+                        source_id=source_id, title=str(hit.get("tags") or query),
                         creator=str(hit.get("user") or ""),
                         source_url=str(hit.get("pageURL") or ""),
-                        search_query=query,
-                        tags=str(hit.get("tags") or ""),
-                        orientation=orientation,
-                        duration_seconds=4.0,
-                        license_name="Pixabay Content License",
-                        license_url=LICENSE_URL,
+                        search_query=query, tags=str(hit.get("tags") or ""),
+                        orientation=orientation, duration_seconds=4.0,
+                        license_name="Pixabay Content License", license_url=LICENSE_URL,
                         license_status="commercial_allowed_with_restrictions",
-                        attribution_required=False,
-                        auto_reuse=True,
+                        attribution_required=False, auto_reuse=True,
+                        editorial_group=group_name,
                     )
                     if record:
                         media_asset_library.set_visual_screening(
                             record, query, visual, "open_clip:ViT-B-32:laion2b_s34b_b79k"
                         )
                         collected.append({
-                            "id": hit.get("id"),
-                            "query": query,
-                            "quality_source": quality,
-                            "size_bytes": record.get("file_size_bytes"),
+                            "id": hit.get("id"), "query": query, "group": group_name,
+                            "quality_source": quality, "size_bytes": record.get("file_size_bytes"),
                             "visual_score": visual.get("score"),
                         })
+                        accepted_hits.append(hit)
+                        group_counts[group_name] = group_counts.get(group_name, 0) + 1
                         existing.add(source_id)
-                        print(f"[Pixabay Collector] 收錄成功：{query} / {hit.get('id')} / {record.get('file_size_bytes', 0) // 1024} KB")
+                        accepted_for_query += 1
+                        print(f"[Pixabay Collector] 收錄成功：{group_name} / {query} / {hit.get('id')} / {record.get('file_size_bytes', 0) // 1024} KB")
             except Exception as error:
                 rejected += 1
                 print(f"[Pixabay Collector] 素材處理失敗 {hit.get('id')}: {type(error).__name__}")
-
     media_asset_library.prune_library()
     summary = {
-        "queries": selected_queries,
-        "searches": searched,
-        "collected": collected,
-        "rejected": rejected,
+        "queries": [item["query"] for item in selected],
+        "query_groups": [item["group"] for item in selected],
+        "searches": searched, "collected": collected, "rejected": rejected,
+        "group_counts": group_counts,
         "library_video_count": sum(1 for item in media_asset_library._read_records() if item.get("media_type") == "video"),
     }
     _write_json(os.path.join(media_asset_library.ROOT, "pixabay_collector_last_run.json"), summary)
     print("[Pixabay Collector] 本次結果：" + json.dumps(summary, ensure_ascii=False))
     return summary
-
 
 def main():
     parser = argparse.ArgumentParser(description="Pixabay B-roll asset collector")

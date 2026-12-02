@@ -144,6 +144,8 @@ jobs:
           print("## Pixabay 素材採集結果")
           print("- 搜尋關鍵字：" + "、".join(data.get("queries", [])))
           print("- 成功收錄：" + str(len(data.get("collected", []))))
+          for group, count in sorted((data.get("group_counts") or {}).items()):
+              print("- 主題覆蓋：" + group + "：" + str(count))
           print("- 未通過／失敗：" + str(data.get("rejected", 0)))
           for item in data.get("collected", []):
               print("- Pixabay #" + str(item.get("id")) + "｜" + str(item.get("query")) + "｜" + str(round((item.get("size_bytes") or 0) / 1024)) + " KB")
