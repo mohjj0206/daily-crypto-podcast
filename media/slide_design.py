@@ -343,7 +343,7 @@ SLIDE_DESIGN_CSS = """
 .comparison-bar-heading{display:flex;justify-content:space-between;align-items:baseline;gap:20px;margin-bottom:12px;color:#e2e8f0;font-size:clamp(19px,1.35vw,25px)}
 .comparison-bar-heading strong{font-weight:900}.comparison-bar-heading span{color:#fff;font-size:clamp(24px,1.8vw,34px);font-weight:950;font-variant-numeric:tabular-nums}
 .comparison-bar-track{height:24px;border-radius:99px;background:rgba(71,85,105,.48);overflow:hidden}
-.comparison-bar-track i{display:block;width:var(--bar-width);height:100%;border-radius:99px;transform-origin:left center;animation:comparisonBarGrow .95s cubic-bezier(.16,1,.3,1) both}
+.comparison-bar-track i{display:block;width:var(--bar-width);height:100%;border-radius:99px;transform-origin:left center;transform:scaleX(0)}
 .comparison-bar-track i.positive{background:linear-gradient(90deg,#0f766e,#34d399)}.comparison-bar-track i.negative{background:linear-gradient(90deg,#9f1239,#fb7185)}
 .comparison-bar-row small{display:block;margin-top:8px;color:#94a3b8;font-size:16px}
 @keyframes comparisonBarGrow{from{transform:scaleX(.02)}to{transform:scaleX(1)}}
