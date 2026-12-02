@@ -7,7 +7,7 @@ LEGACY_LAYOUTS = {"impact_quote":"quote_impact","versus_clash":"versus_split","c
 RENDER_LAYOUTS = {"quote_impact":"impact_quote","versus_split":"versus_clash","news_highlight":"news_highlight","metric_cards":"metric_cards"}
 
 def _text(value, limit=180):
-    return re.sub(r"\\s+", " ", str(value or "")).strip()[:limit]
+    return re.sub(r"\s+", " ", str(value or "")).strip()[:limit]
 
 def _items(value, limit=4, item_limit=120):
     if not isinstance(value, list): return []
@@ -66,7 +66,7 @@ def build_news_highlight_markup(elements, keywords):
     source, headline = _text(elements.get("source"),80), _text(elements.get("headline"),160)
     excerpt, takeaway = _text(elements.get("excerpt"),420), _text(elements.get("takeaway"),180)
     source_html = '<span class="news-source">' + html.escape(source) + "</span>" if source else ""
-    takeaway_html = '<p class="news-takeaway reveal-node">' + _highlight(takeaway,keywords) + "</p>" if takeaway else ""
+    takeaway_html = '<p class="news-takeaway">' + _highlight(takeaway,keywords) + "</p>" if takeaway else ""
     markup = '<section class="content news-highlight-layout"><article class="news-highlight-card reveal-node">' + source_html + '<h2>' + _highlight(headline,keywords) + '</h2><p class="news-excerpt">' + _highlight(excerpt,keywords) + "</p>" + takeaway_html + "</article></section>"
     return markup, 1
 
