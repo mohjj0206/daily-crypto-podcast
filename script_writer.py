@@ -455,6 +455,11 @@ def generate_script(mdata, dca_data, config):
         for field in ("visual_type", "composition", "visual_query", "visual_prompt", "motion", "overlay_text", "emphasis_words", "transition", "layout_type", "highlight_keywords", "visual_elements"):
             if field in item:
                 slide[field] = item[field]
+        # Explicit editorial layouts must survive the handoff into main_renderer;
+        # otherwise normalize_slide_design treats the requested layout as inferred
+        # and silently falls back to the legacy layout assigned upstream.
+        if "layout_type" in item:
+            slide["_layout_type_explicit"] = True
         selected_plan.append(slide)
         used_slots.add(source_slot)
 
