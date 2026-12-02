@@ -200,6 +200,7 @@ _RECOMMENDATIONS = {
     "slide_content_low_overlap": "回查該頁投影片文字與口播內容，確認沒有錯頁、套用錯誤簡報或摘要遺漏核心名詞。",
     "rendered_visual_integrity_warning": "依報告時間點抽查成片畫面，修正黑畫面、停格、解碼或合成問題。",
     "rendered_scene_relevance_warning": "依抽樣時間點檢查實際畫面與該頁主題，修正 visual_query 或素材選擇。",
+    "github_release_publish_failed": "影片與 YouTube 上傳可能已完成；先檢查 GitHub Releases 資產上傳錯誤並採有限次 5xx 重試，不要重跑會上傳 YouTube 的 production workflow。",
     "production_quality_audit_unavailable": "先修復成片後品質稽核模組，避免品質核對缺席卻被誤認為通過。",
     "final_audio_asr_mismatch": "依 ASR 抽樣時間點聽取最終 MP4 音軌，確認旁白、剪接與字幕是否一致；不要只修改逐字稿來掩蓋實際音軌問題。",
 }
