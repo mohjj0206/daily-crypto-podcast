@@ -128,6 +128,10 @@ def set_visual_screening(record, query, result, model_id=None):
         screening = dict(ordered)
     current["visual_screening"] = screening
     _write_record(current)
+    # Keep the caller's in-memory catalog snapshot coherent for subsequent
+    # queries in the same reel; otherwise it may rescore this asset needlessly.
+    if isinstance(record, dict):
+        record["visual_screening"] = screening
     return True
 
 
