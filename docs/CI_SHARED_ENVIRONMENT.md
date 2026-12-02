@@ -1,53 +1,69 @@
 # GitHub Actions shared production environment
 
-The daily, Mini Story, special-topic and validation workflows use
-`.github/actions/setup-production-env` so that environment setup is maintained
-in one place.
+The three production workflows (daily, Mini Story and special topic) run inside
+one versioned-at-build GHCR container image:
 
-## Profiles
+- Image: `ghcr.io/mohjj0206/daily-crypto-podcast:production`
+- Immutable build reference: `ghcr.io/mohjj0206/daily-crypto-podcast:sha-<commit>`
+- Build definition: `Dockerfile`
+- Image publisher: `.github/workflows/build-production-image.yml`
 
-- `production`: Python 3.11, requirements.txt, CPU-only PyTorch/torchvision,
-  OpenCLIP, faster-whisper, FFmpeg, Noto CJK fonts and Playwright Chromium.
-- `test`: Python 3.11, requirements.txt and FFmpeg for the validation suite.
+The validation workflow remains on GitHub-hosted Ubuntu and uses
+`.github/actions/setup-production-env` with the lightweight `test` profile.
+This keeps ordinary syntax/unit validation independent of the large production
+image.
 
-The action exposes the cached virtual environment on `PATH`, and exports
-`TORCH_HOME`, `HF_HOME` and `PLAYWRIGHT_BROWSERS_PATH` consistently.
+## What's inside the production image
 
-## What is reused
+- Python 3.11 and `requirements.txt`
+- CPU-only PyTorch 2.5.1 / torchvision 0.20.1
+- OpenCLIP 2.32.0 and faster-whisper 1.1.1
+- Playwright Chromium and its Linux runtime libraries
+- FFmpeg, Noto CJK fonts, git, GitHub CLI and OpenSSL
 
-GitHub-hosted runners are fresh virtual machines for each job. A composite
-action does not make the runner itself persistent. Reuse is provided by
-GitHub Actions caches:
+The production workflows keep checking out the repository at the requested
+commit. The image contains runtime dependencies only: it does not contain
+scripts, source data, credentials, YouTube tokens, DCA ledgers, learning
+history, or media-library contents.
 
-- `.venv`: installed Python environment, keyed by OS, Python, profile,
-  requirements and the shared action definition.
-- `~/.cache/pip`: pip download cache managed by setup-python.
-- `.cache/ms-playwright`: Chromium browser binaries, shared by production
-  workflows on the same repository/default-branch cache scope.
-- Existing `.cache/torch` and `.cache/huggingface` remain dedicated to
-  downloaded visual models.
+## Build and publish
 
-When the dependency manifest or shared action changes, the environment cache
-key changes and a clean environment is rebuilt. Cache misses are normal and
-must never prevent a workflow from reinstalling its dependencies.
+The image workflow:
+- builds (without publishing) on pull requests that change the Dockerfile,
+  requirements or image workflow;
+- publishes `:production` and an immutable `:sha-<commit>` tag on pushes to
+  `main`;
+- uses GitHub Actions BuildKit cache to avoid rebuilding unchanged layers;
+- authenticates with the repository's `GITHUB_TOKEN` and
+  `packages: write` permission.
 
-## What is still installed on each fresh runner
+The image includes the OCI source label linking it to this repository. The
+production jobs authenticate to GHCR with their own `GITHUB_TOKEN` and
+`packages: read` permission, so the package can remain private; public package
+visibility is not required.
 
-Operating-system packages and shared libraries still need to be provisioned
-on every GitHub-hosted runner. The action consolidates their setup and avoids
-duplicated workflow definitions, but it does not claim that apt packages are
-persistently installed between jobs.
+**First deployment:** after merging the image PR, wait for
+`Build Production Container Image` to finish successfully before manually
+starting any production workflow. The next scheduled daily run will then use
+the published `:production` image.
 
-If measured startup time remains too high after cache warm-up, the next
-evidence-based option is a versioned container image in GHCR containing the
-OS packages, Python dependencies and browser runtime. That is a separate
-change because it introduces image publishing, package permissions, image
-versioning and maintenance. A self-hosted runner is not required for this
-first stage.
+## What remains outside the image
 
-## Safety
+GitHub-hosted runners are still provisioned for each job. The container image
+removes repeated OS/Python/browser installation, but the runner still has to
+pull the image. Runtime caches for CLIP/Hugging Face models, B-roll history,
+production learning, encrypted media assets and generated video remain in
+their existing GitHub cache/workspace/repository flows.
 
-The action only prepares the runtime. It does not invoke production scripts,
-publish releases, upload videos, or modify production data. TEST_MODE,
-workflow-specific environment variables, output paths and publish gates
-remain owned by their existing workflows.
+The image is rebuilt only when its Dockerfile, requirements or build workflow
+changes (or when manually dispatched). The `:sha-<commit>` tag provides an
+immutable rollback point; `:production` is the current deployment pointer.
+
+## Safety and compatibility
+
+The container runs as root because GitHub-hosted container jobs need to install
+and execute existing tooling; no long-lived host is involved. Secrets are
+injected by the workflows at runtime and are never copied into the image.
+Existing `TEST_MODE`, YouTube upload controls, artifact paths, Release
+publishing, Git commits, and production self-learning steps remain in the
+workflows. No production render or YouTube upload is triggered by image builds.
