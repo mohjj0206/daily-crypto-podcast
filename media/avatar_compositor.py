@@ -102,6 +102,8 @@ def mux_speaker_avatars(
         "cat": "cat_vtober.mp4" if os.path.exists("cat_vtober.mp4") else None,
         "dog": "dor_vtober.mp4" if os.path.exists("dor_vtober.mp4") else None,
     }
+    if not full_animation_enabled:
+        talk_videos = {"cat": None, "dog": None}
     assets = create_speaker_avatars(talk_videos)
     reaction_intervals = reaction_intervals or {"cat": [], "dog": []}
     reaction_videos = {
