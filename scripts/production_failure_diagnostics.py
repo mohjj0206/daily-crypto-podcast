@@ -60,8 +60,20 @@ def _log_evidence(path, max_lines=120, max_chars=12000):
     }
 
 
-def _classify_failure(build_outcome, job_status, log_text):
+def _classify_failure(build_outcome, job_status, log_text, failed_steps=None):
     text = str(log_text or "").lower()
+    failed_step_ids = {
+        str(item.get("id") or "").lower()
+        for item in (failed_steps or [])
+        if isinstance(item, dict)
+    }
+    # A preview-release failure happens after the render/upload step. Identify it
+    # from the named Actions step before considering earlier Gemini/API warnings.
+    if "publish_preview" in failed_step_ids:
+        return (
+            "github_release_publish_failed",
+            "影片製作階段已完成，但 GitHub Release 預覽資產發布失敗",
+        )
     # A transient upstream 429/503 may appear earlier in the log even when the
     # build later reaches rendering and fails for a deterministic local reason.
     # Prefer the terminal slide-layout failure so production learning points to
@@ -115,9 +127,6 @@ def capture_failure_diagnostics(
             print("[Production Learning] B-roll evidence update skipped: " + type(error).__name__)
     attempt = str(env.get("GITHUB_RUN_ATTEMPT") or "1")
     evidence = _log_evidence(log_path)
-    log_text = "\n".join(evidence.get("matched_error_lines") or evidence.get("excerpt") or [])
-    code, message = _classify_failure(build_outcome, job_status, log_text)
-
     try:
         step_outcomes = json.loads(env.get("STEP_OUTCOMES_JSON") or "{}")
         if not isinstance(step_outcomes, dict):
@@ -130,6 +139,10 @@ def capture_failure_diagnostics(
         if isinstance(item, dict) and str(item.get("outcome", "")).lower() in
         ("failure", "cancelled", "timed_out")
     ]
+    log_text = "\n".join(evidence.get("matched_error_lines") or evidence.get("excerpt") or [])
+    code, message = _classify_failure(
+        build_outcome, job_status, log_text, failed_steps=failed_steps
+    )
 
     snapshot = {
         "schema_version": 1,
