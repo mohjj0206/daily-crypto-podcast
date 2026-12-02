@@ -13,3 +13,8 @@ B-roll now records total reel time plus separate Pixabay search, asset download,
 ## Validation boundary
 
 The validation suite includes a synthetic FFmpeg retiming test that checks a 2-second capture becomes a 1-second segment while retaining a 1-second output timeline. This is a deterministic timing regression test, not a substitute for visual review of a real episode. Production rendering and YouTube upload remain separate, explicitly triggered operations.
+
+
+## B-roll bottleneck observability
+
+The B-roll pipeline now measures local asset-library lookup, episode candidate reuse, ffprobe duration checks, compact library-clip encoding/registration, Pixabay search, downloads, OpenCLIP screening, and total reel processing. Telemetry summaries retain overall stage statistics and add pipeline-specific timing, pass/fail counts, and a ranked slow-stage shortlist. These measurements are intended to establish a real baseline before introducing concurrency or changing media quality settings.
