@@ -13,9 +13,17 @@ import tempfile
 import time
 import urllib.parse
 import urllib.request
+import sys
+
+# Executing a file under scripts/ makes scripts/ (not the repository root) sys.path[0].
+# Add the checkout root so root-level modules and the media package resolve in Actions.
+_REPOSITORY_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _REPOSITORY_ROOT not in sys.path:
+    sys.path.insert(0, _REPOSITORY_ROOT)
 
 import broll_engine
 import media_asset_library
+from media import broll_budget
 
 API_URL = "https://pixabay.com/api/videos/"
 LICENSE_URL = "https://pixabay.com/service/license/"
@@ -57,6 +65,9 @@ def search_pixabay(query, api_key, orientation="horizontal", now=None):
         print("[Pixabay Collector] 使用 24 小時內的搜尋快取：" + query)
         return cached["hits"]
 
+    if not _reserve_budget("api_requests"):
+        return []
+
     params = {
         "key": api_key,
         "q": query,
@@ -73,6 +84,14 @@ def search_pixabay(query, api_key, orientation="horizontal", now=None):
     hits = payload.get("hits") or []
     _write_json(cache_path, {"query": query, "orientation": orientation, "cached_at": now, "hits": hits})
     return hits
+
+
+def _reserve_budget(name):
+    """Reserve shared B-roll budget before network, download, or model work."""
+    allowed, reason, snapshot = broll_budget.reserve(name)
+    if not allowed:
+        print(f"[Pixabay Collector] 已達 {name} 上限，停止後續工作：{reason}")
+    return allowed
 
 
 def _best_video_url(hit):
@@ -117,6 +136,7 @@ def _existing_pixabay_ids():
     }
 
 
+@broll_budget.track_operation
 def collect(keywords_path=DEFAULT_KEYWORDS, query_limit=4, max_assets=4, orientation="horizontal"):
     api_key = (os.environ.get("PIXABAY_API_KEY") or "").strip()
     if not api_key:
@@ -177,12 +197,20 @@ def collect(keywords_path=DEFAULT_KEYWORDS, query_limit=4, max_assets=4, orienta
             if not video_url:
                 rejected += 1
                 continue
+            if broll_budget.exhausted("video_scores") or broll_budget.exhausted("downloads"):
+                print("[Pixabay Collector] 下載或視覺評分預算已用完，停止採集。")
+                break
+            if not _reserve_budget("downloads"):
+                break
             try:
                 with tempfile.TemporaryDirectory(prefix="pixabay_collector_") as work:
                     clip_path = os.path.join(work, "pixabay_clip.mp4")
                     if not _render_short_clip(video_url, clip_path, orientation):
                         rejected += 1
                         continue
+                    if not _reserve_budget("video_scores"):
+                        rejected += 1
+                        break
                     visual = broll_engine._score_video_relevance(clip_path, query)
                     if not visual.get("accepted"):
                         rejected += 1

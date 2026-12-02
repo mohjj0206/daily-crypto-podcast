@@ -1,5 +1,7 @@
 import json
 import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -8,6 +10,19 @@ from scripts import pixabay_asset_collector as collector
 
 
 class PixabayAssetCollectorTests(unittest.TestCase):
+    def test_script_entrypoint_resolves_repository_modules_outside_checkout_cwd(self):
+        script = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "scripts", "pixabay_asset_collector.py"))
+        with tempfile.TemporaryDirectory() as unrelated_cwd:
+            result = subprocess.run(
+                [sys.executable, script, "--help"],
+                cwd=unrelated_cwd,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        self.assertIn("--query-limit", result.stdout)
+
     def test_prefers_large_then_falls_back_to_medium_and_small(self):
         hit = {"videos": {
             "large": {"url": "https://example.test/large.mp4"},
