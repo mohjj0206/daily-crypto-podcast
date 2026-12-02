@@ -134,9 +134,11 @@ def mux_speaker_avatars(
             command.extend(["-loop", "1", "-framerate", str(video_fps), "-i", path])
 
     add_input("cat_idle", assets["cat_idle"])
-    add_input("cat_talk", talk_videos["cat"] or assets["cat_speaking"], bool(talk_videos["cat"]))
+    if full_animation_enabled:
+        add_input("cat_talk", talk_videos["cat"] or assets["cat_speaking"], bool(talk_videos["cat"]))
     add_input("dog_idle", assets["dog_idle"])
-    add_input("dog_talk", talk_videos["dog"] or assets["dog_speaking"], bool(talk_videos["dog"]))
+    if full_animation_enabled:
+        add_input("dog_talk", talk_videos["dog"] or assets["dog_speaking"], bool(talk_videos["dog"]))
     for speaker in ("cat", "dog"):
         if reaction_videos[speaker]:
             add_input(f"{speaker}_reaction", reaction_videos[speaker], True)
@@ -174,7 +176,7 @@ def mux_speaker_avatars(
             f"[{indexes[f'{speaker}_idle']}:v]scale={avatar_size}:{avatar_size},"
             f"format=rgba[{speaker}_idle_scaled]"
         )
-        if not talk_videos[speaker]:
+        if not talk_videos[speaker] and full_animation_enabled:
             filters.append(
                 f"[{indexes[f'{speaker}_talk']}:v]scale={avatar_size}:{avatar_size},"
                 f"format=rgba[{speaker}_talk_scaled]"
