@@ -238,6 +238,63 @@ class ProductionFailureDiagnosticsTests(unittest.TestCase):
             )
             self.assertEqual(report["failure_code"], "slide_layout_validation_failed")
 
+    def test_preview_release_failure_takes_priority_over_earlier_gemini_quota_warning(self):
+        from scripts.production_failure_diagnostics import capture_failure_diagnostics
+
+        with tempfile.TemporaryDirectory() as directory:
+            log_path = Path(directory) / "render.log"
+            qa_path = Path(directory) / "qa.json"
+            failure_path = Path(directory) / "failure.json"
+            learning_path = Path(directory) / "learning.json"
+            history_path = Path(directory) / "history.json"
+            log_path.write_text(
+                "Gemini API Error (429): daily free-tier quota exceeded\n"
+                "HTTP 500 (https://api.github.com/repos/owner/repo/releases/assets/817326854)\n",
+                encoding="utf-8",
+            )
+            qa_path.write_text(json.dumps({
+                "technical_status": "passed",
+                "publish_ready": True,
+                "outputs": {"main": {"status": "passed"}},
+                "visual_reports": {},
+                "warnings": [],
+            }), encoding="utf-8")
+            report = capture_failure_diagnostics(
+                pipeline="daily",
+                log_path=str(log_path),
+                report_path=str(failure_path),
+                qa_path=str(qa_path),
+                learning_path=str(learning_path),
+                history_path=str(history_path),
+                env={
+                    "GITHUB_RUN_ID": "release-failure-run",
+                    "JOB_STATUS": "failure",
+                    "BUILD_OUTCOME": "success",
+                    "TEST_MODE": "true",
+                    "STEP_OUTCOMES_JSON": json.dumps({
+                        "build_video": {"outcome": "success"},
+                        "publish_preview": {"outcome": "failure"},
+                    }),
+                },
+            )
+
+            self.assertEqual(report["failure_code"], "github_release_publish_failed")
+            self.assertEqual(report["failed_steps"], [
+                {"id": "publish_preview", "outcome": "failure"}
+            ])
+            learning = json.loads(learning_path.read_text(encoding="utf-8"))
+            recommendation = next(
+                item for item in learning["recommended_actions"]
+                if item["issue_code"] == "github_release_publish_failed"
+            )
+            self.assertIn("不要重跑", recommendation["action"])
+            qa = json.loads(qa_path.read_text(encoding="utf-8"))
+            self.assertTrue(qa["publish_ready"])
+            self.assertEqual(
+                qa["workflow_failure_diagnostics"]["failure_code"],
+                "github_release_publish_failed",
+            )
+
     def test_failure_ingestion_is_idempotent_and_preserves_existing_qa_status(self):
         from scripts.production_failure_diagnostics import capture_failure_diagnostics
 
