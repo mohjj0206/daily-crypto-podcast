@@ -247,6 +247,7 @@ jobs:
             production_learning_report.json
             production_stage_timings.jsonl
             ai_provider_usage.jsonl
+            production_telemetry_summary.json
             topic_host_reactions.json
             tutorial_host_reactions.json
             tutorial_short_host_reactions.json
@@ -319,6 +320,15 @@ jobs:
           TEST_MODE: ${{ inputs.test_mode || 'false' }}
         run: |
           python3 -m scripts.production_failure_diagnostics --pipeline tutorial --log production_render.log
+
+      - name: Summarize production timing and AI provider telemetry
+        if: ${{ always() }}
+        continue-on-error: true
+        run: |
+          python3 -m scripts.production_telemetry_report \
+            --stage-input production_stage_timings.jsonl \
+            --ai-input ai_provider_usage.jsonl \
+            --output production_telemetry_summary.json
 
       - name: Upload final production diagnostics
         if: ${{ always() }}

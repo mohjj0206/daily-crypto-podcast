@@ -97,6 +97,7 @@ jobs:
             scripts/production.py \
             scripts/orchestrator.py \
             scripts/production_learning.py \
+            scripts/production_telemetry_report.py \
             scripts/youtube_analytics.py \
             scripts/production_failure_diagnostics.py \
             scripts/github_release_upload.py \
