@@ -9,7 +9,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     TORCH_HOME=/opt/model-cache/torch \
     HF_HOME=/opt/model-cache/huggingface \
-    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
+    COPILOT_AUTO_UPDATE=false
 
 LABEL org.opencontainers.image.source="https://github.com/mohjj0206/daily-crypto-podcast" \
       org.opencontainers.image.description="幣看深潛 shared production runtime"
@@ -24,10 +25,16 @@ RUN apt-get update \
     && chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \
     && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
        > /etc/apt/sources.list.d/github-cli.list \
+    && curl -fsSL https://deb.nodesource.com/setup_22.x -o /tmp/nodesource_setup.sh \
+    && bash /tmp/nodesource_setup.sh \
     && apt-get update \
     && apt-get install -y --no-install-recommends \
-       bash ca-certificates curl ffmpeg fonts-noto-cjk git gh openssl \
+       bash ca-certificates curl ffmpeg fonts-noto-cjk git gh openssl nodejs \
        build-essential pkg-config \
+    && npm install --global @github/copilot \
+    && node --version \
+    && copilot --version \
+    && rm -f /tmp/nodesource_setup.sh \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /opt/podcast
