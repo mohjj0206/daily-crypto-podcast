@@ -30,6 +30,29 @@ def _sample_windows(start_seconds, end_seconds, *, count=3, window_seconds=18.0)
 
 
 
+def _merge_intervals(intervals):
+    """Return the union of valid [start, end] intervals."""
+    rows = []
+    for left, right in intervals or []:
+        try:
+            left, right = float(left), float(right)
+        except (TypeError, ValueError):
+            continue
+        if right > left:
+            rows.append((left, right))
+    merged = []
+    for left, right in sorted(rows):
+        if not merged or left > merged[-1][1]:
+            merged.append([left, right])
+        else:
+            merged[-1][1] = max(merged[-1][1], right)
+    return [(left, right) for left, right in merged]
+
+
+def _interval_union_seconds(intervals):
+    return sum(right - left for left, right in _merge_intervals(intervals))
+
+
 def _narration_sample_windows(narration_segments, *, count=3, max_segment_seconds=30.0):
     """Choose whole, short narration chunks so the ASR comparison is not clipped."""
     rows = []
@@ -108,8 +131,10 @@ def audit_final_audio(media_path, narration_segments, *, duration_seconds=None,
             spoken.append((left, right))
     if not spoken:
         return {"status": "not_checked", "reason": "narration_timeline_missing", "samples": []}
-    speech_start = min(row[0] for row in spoken)
-    speech_end = max(row[1] for row in spoken)
+    speech_intervals = _merge_intervals(spoken)
+    speech_start = min(row[0] for row in speech_intervals)
+    speech_end = max(row[1] for row in speech_intervals)
+    narration_duration = _interval_union_seconds(speech_intervals)
     if duration > 0:
         speech_end = min(speech_end, duration)
     try:
@@ -140,20 +165,19 @@ def audit_final_audio(media_path, narration_segments, *, duration_seconds=None,
             "status": "not_checked", "reason": "no_comparable_narration_chunks",
             "samples": [], "requested_sample_count": count,
             "requested_sample_window_seconds": round(window, 3),
+            "narration_span_seconds": round(max(0.0, speech_end - speech_start), 3),
+            "narration_duration_seconds": round(narration_duration, 3),
+            "sampled_narration_seconds": 0.0,
+            "sampled_narration_coverage_ratio": 0.0,
         }
-    sampled_intervals = sorted(
-        (max(speech_start, start), min(speech_end, start + length))
-        for start, length in windows if min(speech_end, start + length) > max(speech_start, start)
+    sampled_intervals = _merge_intervals(
+        (max(speech_left, start), min(speech_right, start + length))
+        for start, length in windows
+        for speech_left, speech_right in speech_intervals
     )
-    sampled_seconds, sampled_end = 0.0, None
-    for left, right in sampled_intervals:
-        if sampled_end is None or left > sampled_end:
-            sampled_seconds += right - left
-        elif right > sampled_end:
-            sampled_seconds += right - sampled_end
-        sampled_end = max(sampled_end or right, right)
+    sampled_seconds = sum(right - left for left, right in sampled_intervals)
     narration_span = max(0.0, speech_end - speech_start)
-    sampled_coverage = min(1.0, sampled_seconds / narration_span) if narration_span else 0.0
+    sampled_coverage = min(1.0, sampled_seconds / narration_duration) if narration_duration else 0.0
     model_name = os.environ.get("ASR_MODEL", "base").strip() or "base"
     language = os.environ.get("ASR_LANGUAGE", "zh").strip() or "zh"
     cache_dir = os.environ.get("HF_HOME") or os.path.join(os.path.expanduser("~"), ".cache", "huggingface")
@@ -204,6 +228,7 @@ def audit_final_audio(media_path, narration_segments, *, duration_seconds=None,
         "sample_window_seconds": round(sum(row[1] for row in windows), 3),
         "sampled_narration_seconds": round(sampled_seconds, 3),
         "narration_span_seconds": round(narration_span, 3),
+        "narration_duration_seconds": round(narration_duration, 3),
         "sampled_narration_coverage_ratio": round(sampled_coverage, 4),
         "similarity_threshold": round(minimum, 4), "samples": samples, "findings": findings,
         "policy": "抽查最終 MP4 音軌；ASR 是診斷工具，不取代人工聽審，也不因辨識不確定而阻斷有效成片。",
