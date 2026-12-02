@@ -339,10 +339,6 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertNotIn("若關鍵均線或量能未能確認", renderer_source)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class MiniStoryEditorialDiversityTests(unittest.TestCase):
     def test_layout_audit_uses_the_real_story_slide_composition(self):
         from media.story_slides import resolve_story_layout_variant
@@ -365,3 +361,7 @@ class MiniStoryEditorialDiversityTests(unittest.TestCase):
         import inspect
         source = inspect.getsource(build_minimal_story)
         self.assertIn("append_speaker_interval", source.split("from media.timeline import", 1)[1])
+
+
+if __name__ == "__main__":
+    unittest.main()
