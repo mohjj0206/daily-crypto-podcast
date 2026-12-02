@@ -604,6 +604,7 @@ class AvatarModuleTests(unittest.TestCase):
         self.assertIn("dog_shocked_react.mp4", command)
         self.assertIn("cat_think_nod_smug_ez.mp4", command)
         self.assertIn("between(t,4.000000,5.800000)", graph)
+        self.assertIn("setpts=PTS-STARTPTS+4.000000/TB", graph)
         self.assertIn("alphamerge[cat_nod_smug_circle_0]", graph)
         self.assertIn("between(t,0.500000,2.500000)", graph)
         self.assertIn("between(t,3.500000,5.500000)", graph)
@@ -666,6 +667,7 @@ class AvatarModuleTests(unittest.TestCase):
         graph = run.call_args.args[0][run.call_args.args[0].index("-filter_complex") + 1]
         self.assertIn("cat_think_nod_smug_ez.mp4", run.call_args.args[0])
         self.assertIn("between(t,2.000000,4.500000)", graph)
+        self.assertIn("setpts=PTS-STARTPTS+2.000000/TB", graph)
         self.assertIn("alphamerge[cat_nod_smug_circle_0]", graph)
         self.assertIn("[cat_pulse]", graph)
         self.assertIn("[dog_pulse]", graph)
