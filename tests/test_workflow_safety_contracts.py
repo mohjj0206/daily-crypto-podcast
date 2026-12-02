@@ -135,5 +135,14 @@ class WorkflowSafetyContractTests(unittest.TestCase):
             source = self._read(path)
             self.assertIn("            publish_bundle.json", source, path)
 
+
+    def test_publish_picker_skips_legacy_artifacts_without_valid_manifest(self):
+        source = self._read(".github/workflows/publish_youtube.yml")
+        self.assertIn("FOUND_VALID_BUNDLE", source)
+        self.assertIn("缺少 publish_bundle.json", source)
+        self.assertIn("略過節目類型不符的 Artifact", source)
+        self.assertIn("SELECTED_POSITION=$((SELECTED_POSITION + 1))", source)
+        self.assertIn("require_publish_ready(qa_report_path, pipeline=pipeline)", self._read("publish_preview_to_youtube.py"))
+
 if __name__ == "__main__":
     unittest.main()
