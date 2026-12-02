@@ -6,6 +6,7 @@ from media import main_renderer
 
 from media.slide_design import (
     build_metric_cards_markup,
+    build_process_flow_markup,
     build_news_highlight_markup,
     build_versus_split_markup,
     normalize_slide_design,
@@ -78,6 +79,74 @@ class SlideDesignTests(unittest.TestCase):
         )
         self.assertEqual(markup, "")
         self.assertEqual(count, 0)
+
+    def test_process_flow_css_supports_four_nodes_without_clipping(self):
+        from media.slide_design import SLIDE_DESIGN_CSS
+        self.assertIn(".process-flow-layout", SLIDE_DESIGN_CSS)
+        self.assertIn("min-width:0", SLIDE_DESIGN_CSS)
+        self.assertIn("overflow-wrap:anywhere", SLIDE_DESIGN_CSS)
+
+    def test_process_flow_supports_four_nodes_and_staged_reveal(self):
+        design = normalize_slide_design({
+            "layout": "process_flow",
+            "title": "資金傳導流程",
+            "highlight_keywords": ["交易所"],
+            "visual_elements": {"steps": [
+                {"label": "第一步", "detail": "資金進入交易所"},
+                {"label": "第二步", "detail": "交易所轉入鏈上錢包"},
+                {"label": "第三步", "detail": "鏈上地址進行質押"},
+                {"label": "第四步", "detail": "驗證者取得獎勵"},
+                {"label": "超出上限", "detail": "不應出現"},
+            ]},
+        })
+        self.assertEqual(design["layout"], "process_flow")
+        markup, count = build_process_flow_markup(
+            design["visual_elements"], design["highlight_keywords"]
+        )
+        self.assertEqual(count, 4)
+        self.assertEqual(markup.count('class="process-flow-node reveal-node"'), 4)
+        self.assertEqual(markup.count('class="process-flow-arrow reveal-node"'), 3)
+        self.assertIn('class="news-marker"', markup)
+        self.assertNotIn("超出上限", markup)
+
+    def test_process_flow_can_parse_ordered_body_when_structured_steps_are_missing(self):
+        design = normalize_slide_design({
+            "layout": "process_flow",
+            "title": "資金傳導流程",
+            "body": "第一步：資金進入交易所；第二步：轉入鏈上錢包；最後：進行質押",
+        })
+        self.assertEqual(design["layout"], "process_flow")
+        self.assertEqual(len(design["visual_elements"]["steps"]), 3)
+
+    def test_process_flow_escapes_html_and_falls_back_without_two_steps(self):
+        design = normalize_slide_design({
+            "layout": "process_flow",
+            "title": "<script>流程</script>",
+            "visual_elements": {"steps": [
+                {"label": "<script>攻擊</script>", "detail": "第一步"},
+                {"label": "第二步", "detail": "第二步"},
+            ]},
+        })
+        markup, count = build_process_flow_markup(design["visual_elements"], [])
+        self.assertEqual(count, 2)
+        self.assertIn("&lt;script&gt;", markup)
+        self.assertNotIn("<script>", markup)
+        fallback = normalize_slide_design({
+            "layout": "process_flow", "title": "只有一個步驟",
+            "visual_elements": {"steps": [{"label": "唯一步驟", "detail": "尚無下一步"}]},
+        })
+        self.assertEqual(fallback["layout_type"], "quote_impact")
+
+    def test_daily_layout_uses_process_flow_for_ordered_explanations(self):
+        from presentation import assign_daily_layout
+        self.assertEqual(
+            assign_daily_layout({"title": "資金流動流程", "body": "第一步進入交易所，第二步轉入鏈上錢包"}),
+            "process_flow",
+        )
+        self.assertEqual(
+            assign_daily_layout({"layout": "timeline", "title": "歷史時間線", "body": "2020年事件"}),
+            "timeline_steps",
+        )
 
     def test_metric_cards_are_bounded_to_four_and_revealed_individually(self):
         design = normalize_slide_design({

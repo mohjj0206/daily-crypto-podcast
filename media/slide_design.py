@@ -2,9 +2,9 @@
 import html
 import re
 
-LAYOUT_TYPES = {"quote_impact", "versus_split", "news_highlight", "metric_cards"}
-LEGACY_LAYOUTS = {"impact_quote":"quote_impact","versus_clash":"versus_split","chart_spotlight":"metric_cards","timeline_steps":"quote_impact","hero":"quote_impact","summary":"quote_impact","compare":"versus_split"}
-RENDER_LAYOUTS = {"quote_impact":"impact_quote","versus_split":"versus_clash","news_highlight":"news_highlight","metric_cards":"metric_cards"}
+LAYOUT_TYPES = {"quote_impact", "versus_split", "news_highlight", "metric_cards", "process_flow"}
+LEGACY_LAYOUTS = {"impact_quote":"quote_impact","versus_clash":"versus_split","chart_spotlight":"metric_cards","timeline_steps":"quote_impact","process_flow":"process_flow","hero":"quote_impact","summary":"quote_impact","compare":"versus_split"}
+RENDER_LAYOUTS = {"quote_impact":"impact_quote","versus_split":"versus_clash","news_highlight":"news_highlight","metric_cards":"metric_cards","process_flow":"process_flow"}
 
 def _text(value, limit=180):
     return re.sub(r"\s+", " ", str(value or "")).strip()[:limit]
@@ -42,6 +42,49 @@ def normalize_slide_design(slide, index=1):
         if not left and source.get("compare_positive"): left = [_text(source["compare_positive"])]
         if not right and source.get("compare_risk"): right = [_text(source["compare_risk"])]
         elements = {"left_title":_text(raw.get("left_title") or source.get("compare_positive_label") or "支持論點",48),"left_points":left,"right_title":_text(raw.get("right_title") or source.get("compare_risk_label") or "反方檢驗",48),"right_points":right}
+    elif requested == "process_flow":
+        raw_steps = raw.get("steps") if isinstance(raw.get("steps"), list) else None
+        if not raw_steps:
+            raw_steps = source.get("flow_steps") if isinstance(source.get("flow_steps"), list) else None
+        if not raw_steps:
+            raw_steps = source.get("highlights") if isinstance(source.get("highlights"), list) else []
+        if not raw_steps and isinstance(source.get("highlights"), str):
+            raw_steps = source.get("highlights").splitlines()
+        if not raw_steps:
+            body = _text(source.get("body"), 1000)
+            raw_steps = [
+                part.strip() for part in re.split(r"(?:\\n|[；;→]|->|(?<=[。！？]))", body)
+                if part.strip()
+            ]
+            if len(raw_steps) < 2 and re.search(r"第一步|第二步|接著|最後|然後", body):
+                raw_steps = [part.strip() for part in re.split(r"[，,]", body) if part.strip()]
+        steps = []
+        for item in raw_steps[:4]:
+            if isinstance(item, dict):
+                label = _text(item.get("label") or item.get("title") or item.get("step"), 36)
+                detail = _text(item.get("detail") or item.get("body") or item.get("description"), 150)
+            else:
+                text = _text(item, 180)
+                label, detail = "", text
+                for separator in ("｜", "：", "->", "→"):
+                    if separator in text:
+                        parts = text.split(separator, 1)
+                        if parts[0].strip() and parts[1].strip():
+                            label, detail = _text(parts[0], 36), _text(parts[1], 150)
+                            break
+                if not label:
+                    label = f"步驟 {len(steps) + 1}"
+            if label or detail:
+                steps.append({"label": label or f"步驟 {len(steps) + 1}", "detail": detail})
+        if len(steps) < 2:
+            requested = "quote_impact"
+            quote = _text(raw.get("quote") or raw.get("headline") or source.get("title") or source.get("body"), 220)
+            points = _items(source.get("highlights"), 3)
+            if quote:
+                elements = {"quote": quote, "supporting_points": points,
+                            "speaker_tag": "", "asset_tag": ""}
+        else:
+            elements = {"steps": steps[:4]}
     elif requested == "news_highlight":
         elements = {"source":_text(raw.get("source") or source.get("label"),80),"headline":_text(raw.get("headline") or source.get("title"),160),"excerpt":_text(raw.get("excerpt") or raw.get("summary") or source.get("body"),420),"takeaway":_text(raw.get("takeaway") or source.get("overlay_text"),180)}
     else:
@@ -70,6 +113,32 @@ def _highlight(value, keywords):
         token = html.escape(keyword)
         if token: result = re.sub(re.escape(token), lambda match: '<mark class="news-marker">' + match.group(0) + "</mark>", result, flags=re.I)
     return result
+
+def build_process_flow_markup(elements, keywords):
+    steps = elements.get("steps") if isinstance(elements, dict) else []
+    steps = steps if isinstance(steps, list) else []
+    nodes = []
+    for index, item in enumerate(steps[:4], 1):
+        if not isinstance(item, dict):
+            continue
+        label = _highlight(item.get("label") or f"步驟 {index}", keywords)
+        detail = _highlight(item.get("detail"), keywords)
+        detail_markup = '<p class="process-flow-detail">' + detail + "</p>" if detail else ""
+        nodes.append(
+            '<article class="process-flow-node reveal-node" style="--step-idx:' + str(index - 1) + '">'
+            '<span class="process-flow-number">' + f"{index:02d}" + "</span>"
+            '<div class="process-flow-copy"><strong class="process-flow-label">' + label + "</strong>"
+            + detail_markup + "</div></article>"
+        )
+    if len(nodes) < 2:
+        return "", 0
+    markup = []
+    for index, node in enumerate(nodes):
+        if index:
+            markup.append('<span class="process-flow-arrow reveal-node" aria-hidden="true">➜</span>')
+        markup.append(node)
+    return '<section class="content process-flow-layout">' + "".join(markup) + "</section>", len(nodes)
+
 
 def build_versus_split_markup(elements, keywords):
     left_title = _text(elements.get("left_title") or "左側觀點", 48)
@@ -112,6 +181,14 @@ def build_metric_cards_markup(elements, keywords):
     return '<section class="content metric-cards-layout" style="display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-content:center!important;gap:22px!important;">' + "".join(markup) + "</section>", len(markup)
 
 SLIDE_DESIGN_CSS = """
+.process-flow-layout{display:flex;align-items:stretch;justify-content:space-between;gap:12px;padding:12px 4px;width:100%}
+.process-flow-node{flex:1 1 0;min-width:0;min-height:260px;padding:22px 20px;border:1px solid rgba(56,189,248,.58);border-top:6px solid #38bdf8;border-radius:16px;background:rgba(8,22,42,.94);display:flex;flex-direction:column;gap:18px;justify-content:flex-start;animation:heroPop calc(var(--pace)*1.5) cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--step-idx)*var(--pace)*.8)}
+.process-flow-number{display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:50%;background:rgba(14,116,144,.35);border:1px solid rgba(56,189,248,.75);color:#bae6fd;font-size:24px;font-weight:950;font-variant-numeric:tabular-nums}
+.process-flow-label{display:block;color:#fff;font-size:clamp(22px,1.55vw,30px);line-height:1.3;font-weight:900}
+.process-flow-detail{margin:10px 0 0;color:#dbeafe;font-size:clamp(18px,1.25vw,24px);line-height:1.48;font-weight:600;overflow-wrap:anywhere}
+.process-flow-node:nth-of-type(3n+2){border-top-color:#34d399}.process-flow-node:nth-of-type(3n){border-top-color:#fbbf24}
+.process-flow-arrow{flex:0 0 34px;align-self:center;color:#fbbf24;font-size:30px;font-weight:950;text-shadow:0 0 14px rgba(251,191,36,.55);animation:fadeInUp calc(var(--pace)*1.2) ease both}
+@media(max-width:1100px){.process-flow-layout{gap:7px}.process-flow-node{padding:14px 12px}.process-flow-arrow{flex-basis:22px;font-size:22px}}
 .news-highlight-layout{display:flex;align-items:center;justify-content:center}
 .news-highlight-card{width:100%;max-width:1500px;padding:34px 42px;border:1px solid rgba(56,189,248,.62);border-left:10px solid #38bdf8;background:linear-gradient(120deg,rgba(8,22,42,.94),rgba(17,30,50,.82));box-shadow:0 18px 48px rgba(0,0,0,.32);text-align:left}
 .news-source{display:inline-block;margin-bottom:16px;padding:7px 14px;border-radius:5px;color:#bae6fd;background:rgba(14,116,144,.28);font-size:20px;font-weight:800}
