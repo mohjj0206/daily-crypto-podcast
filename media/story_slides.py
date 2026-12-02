@@ -470,5 +470,5 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
   }};
 }})();
 </script>
-<script>{build_motion_script(slide_duration, "story", slide.get("motion") or "auto")}</script>
+<script>{build_motion_script(slide_duration, "story", slide.get("motion") or "auto", slide.get("transition") or "fade")}</script>
 </body></html>"""

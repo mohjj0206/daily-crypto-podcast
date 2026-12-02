@@ -15,6 +15,7 @@ from media.emotional_reactions import build_reaction_intervals, write_reaction_r
 from media.broll_policy import fetch_broll_reel, write_broll_report
 from media.subtitles import allocate_single_line_caption_events, split_caption_by_pixel_width
 from media.subtitles import highlight_ass_keywords
+from media.slide_motion import resolve_slide_motion, resolve_slide_transition
 from media.tts import synthesize_segments
 from scripts.content_integrity import update_integrity_report
 
@@ -416,6 +417,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     else None
                 )
                 planned_item = planned_slides[idx - 1] if planned_slides and idx - 1 < len(planned_slides) else {}
+                slide_motion = resolve_slide_motion(idx, planned_item.get("motion"))
+                slide_transition = resolve_slide_transition(idx, planned_item.get("transition"))
                 layout = planned_item.get("layout") or presentation.assign_daily_layout(
                     {"title": title, "chart": ctype, "role": planned_item.get("role", "")},
                     idx - 1,
@@ -451,7 +454,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                         clip_seconds=4.0,
                         max_clips=min(24, max(12, int(math.ceil(slide_duration / 4.0)))),
                         image_types=preferred_image_types,
-                        motion=planned_item.get("motion") or "slow_zoom_in",
+                        motion=slide_motion,
                     )
                     if broll_path:
                         print(
@@ -503,6 +506,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "native_fallback_seconds": round(native_fallback_seconds, 3),
                     "asset_count": len(slide_assets),
                     "clip_count": sum(1 for item in slide_assets if item.get("segment_seconds") is not None),
+                    "motion": slide_motion,
+                    "transition": slide_transition,
                     "asset_ids": sorted({
                         str(item.get("asset_id") or "")
                         for item in slide_assets if str(item.get("asset_id") or "").strip()
@@ -562,6 +567,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                         else "full_bleed"
                     ),
                     "visual_query": broll_query,
+                    "motion": slide_motion,
+                    "transition": slide_transition,
                     "visual_prompt": planned_item.get("visual_prompt") or "",
                     "overlay_duration": max(
                         0.1,

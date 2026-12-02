@@ -1407,7 +1407,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
     requestAnimationFrame(tick);
   }})();
   </script>
-  <script>{build_motion_script(dur_sec, "daily", slide_data.get("motion") or "auto")}</script>
+  <script>{build_motion_script(dur_sec, "daily", slide_data.get("motion") or "auto", slide_data.get("transition") or "fade")}</script>
 </body>
 </html>"""
 

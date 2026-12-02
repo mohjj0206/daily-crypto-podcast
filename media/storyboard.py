@@ -3,6 +3,7 @@
 import re
 
 from media.slide_design import normalize_slide_design
+from media.slide_motion import resolve_slide_motion, resolve_slide_transition
 
 STORYBOARD_VERSION = 4
 VISUAL_TYPES = {"broll", "photo", "chart", "infographic", "native"}
@@ -29,9 +30,7 @@ def normalize_scene(scene, index, *, fallback_query=""):
     visual_type = _clean(scene.get("visual_type"), 24).lower()
     if visual_type not in VISUAL_TYPES:
         visual_type = "broll"
-    motion = _clean(scene.get("motion"), 24).lower()
-    if motion not in MOTIONS:
-        motion = MOTION_SEQUENCE[(max(1, int(index)) - 1) % len(MOTION_SEQUENCE)]
+    motion = resolve_slide_motion(index, _clean(scene.get("motion"), 24).lower())
     query = (
         _clean(scene.get("visual_query"), MAX_QUERY_LENGTH)
         or _clean(scene.get("broll_query"), MAX_QUERY_LENGTH)
@@ -56,9 +55,7 @@ def normalize_scene(scene, index, *, fallback_query=""):
             scene_id = index
     except (TypeError, ValueError):
         scene_id = index
-    transition = _clean(scene.get("transition") or "fade", 20).lower()
-    if transition not in {"fade", "cut", "dissolve", "wipe"}:
-        transition = "fade"
+    transition = resolve_slide_transition(index, _clean(scene.get("transition"), 20).lower())
     layout = _clean(scene.get("layout"), 32).lower()
     if layout not in {"process_flow", "timeline_steps", "data", "metrics", "evidence", "quote"}:
         layout = ""
