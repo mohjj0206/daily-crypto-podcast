@@ -279,6 +279,22 @@ jobs:
             git push origin main
           fi
 
+      - name: Commit production self-learning history
+        # 正式製片後持久保存選題、B-Roll 搜尋成敗、視覺驗證與渲染效能；測試模式不污染學習資料。
+        if: ${{ inputs.test_mode != true }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          LEARNING_PATHS="history_db assets/production_learning_history.json assets/broll_history.json assets/broll_learning_policy.json"
+          if [ -n "$(git status --porcelain -- $LEARNING_PATHS)" ]; then
+            for path in history_db assets/production_learning_history.json assets/broll_history.json assets/broll_learning_policy.json; do
+              [ -e "$path" ] && git add "$path"
+            done
+            git commit -m "chore: update production self-learning history"
+            git -c rebase.autoStash=true pull --rebase origin main
+            git push origin main
+          fi
+
       - name: Capture final workflow failure diagnostics
         id: final_failure_diagnostics
         if: ${{ always() }}
