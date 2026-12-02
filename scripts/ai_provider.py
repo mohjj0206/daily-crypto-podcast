@@ -294,6 +294,7 @@ def call_gemini(prompt_txt, max_output_tokens=8192, timeout=240, json_mode=False
 
     gemini_started_at = time.monotonic()
     last_err = None
+    quota_exhausted = False
     generation_config = {"maxOutputTokens": max_output_tokens}
     if json_mode:
         generation_config = {
@@ -334,6 +335,16 @@ def call_gemini(prompt_txt, max_output_tokens=8192, timeout=240, json_mode=False
                     err_msg = error.read().decode("utf-8", errors="ignore")
                     print(f"Gemini API Error ({error.code}) for model '{model}': {err_msg[-1200:]}")
                     last_err = error
+                    quota_text = err_msg.lower()
+                    quota_exhausted = error.code == 429 and any(
+                        marker in quota_text for marker in (
+                            "requests per day", "perday", "daily limit",
+                            "daily quota", "quota exceeded"
+                        )
+                    )
+                    if quota_exhausted:
+                        print("[Gemini] 已確認每日額度耗盡；停止嘗試其他 Gemini 型號，立即切換備援。")
+                        break
                     transient = error.code in (408, 425, 429, 500, 502, 503, 504)
                     if transient and attempt == 0:
                         retry_after = error.headers.get("Retry-After") if error.headers else None
@@ -357,6 +368,8 @@ def call_gemini(prompt_txt, max_output_tokens=8192, timeout=240, json_mode=False
                     print(f"Error calling Gemini model '{model}': {error}")
                     last_err = error
                     break
+            if quota_exhausted:
+                break
 
     if api_key:
         _record_provider_metric(
