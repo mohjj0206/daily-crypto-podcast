@@ -246,6 +246,7 @@ jobs:
             production_qa_report.json
             production_learning_report.json
             production_stage_timings.jsonl
+            ai_provider_usage.jsonl
             production_failure_report.json
           retention-days: 5
 
@@ -326,5 +327,6 @@ jobs:
             production_learning_report.json
             production_qa_report.json
             production_stage_timings.jsonl
+            ai_provider_usage.jsonl
           if-no-files-found: ignore
           retention-days: 14
