@@ -54,7 +54,7 @@ def _record_provider_metric(provider, outcome, started_at, **details):
     try:
         metrics_path = os.environ.get("AI_PROVIDER_METRICS_PATH", "ai_provider_usage.jsonl")
         with open(metrics_path, "a", encoding="utf-8") as handle:
-            handle.write(line + "\\n")
+            handle.write(line + "\n")
     except OSError as error:
         print(f"[AI Provider] 無法寫入用量紀錄（不影響製片）：{type(error).__name__}")
 
