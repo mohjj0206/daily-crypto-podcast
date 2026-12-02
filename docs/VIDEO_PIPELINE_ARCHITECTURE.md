@@ -153,8 +153,9 @@ The shared host compositor supports optional emotion overlays for the existing c
 - All reactions are scheduled from actual subtitle text against the same TTS speaker intervals, clipped to real narration time, and rate-limited independently. The cat nod can appear while either host is speaking, as a listener reaction.
 - Missing optional clips never fail production; they leave the existing host animation intact. The shared circular mask and avatar position keep the animation inside the lower host area without covering slides or subtitles.
 - Reaction reports record exact intervals, trigger phrases, and asset availability for subsequent production QA and learning.
-- Daily Main, Minimal Story Main/Short, Special Topic, and Tutorial Main use the shared scheduling/compositing path. Each render writes a `*_host_reactions.json` audit file with exact trigger text, timestamps, speaker and asset availability.
-- This uses the two supplied MP4 assets and existing FFmpeg only; no new API, model, secret or paid service is introduced.
+- Daily Main/Shorts, Minimal Story Main/Shorts, Special Topic, and Tutorial Main/Shorts use the shared semantic scheduling rules. Landscape and portrait avatar compositions use the shared FFmpeg compositor; HTML-based Shorts use the same intervals on their browser-rendered host layers.
+- Each render writes a `*_host_reactions.json` audit file with exact trigger text, timestamps, speaker intervals and asset availability.
+- The optional reactions use the existing three MP4 assets and FFmpeg/browser playback only; no new API, model, secret or paid service is introduced.
 
 ## Extended rendered-frame QA
 
