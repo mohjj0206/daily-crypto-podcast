@@ -116,12 +116,13 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
     elif layout_type == "versus_split":
         left_points = list(design.get("left_points") or [])
         right_points = list(design.get("right_points") or [])
+        # Existing renderer places the risk panel on the left and support panel on the right.
         if left_points:
-            slide_data["compare_positive"] = "；".join(left_points)
-            slide_data["compare_positive_label"] = design.get("left_title") or "左側觀點"
+            slide_data["compare_risk"] = "；".join(left_points)
+            slide_data["compare_risk_label"] = design.get("left_title") or "左側觀點"
         if right_points:
-            slide_data["compare_risk"] = "；".join(right_points)
-            slide_data["compare_risk_label"] = design.get("right_title") or "右側觀點"
+            slide_data["compare_positive"] = "；".join(right_points)
+            slide_data["compare_positive_label"] = design.get("right_title") or "右側觀點"
     raw_layout = slide_data.get("layout")
     layout_alias = {
         "compare": "versus_clash",
@@ -312,7 +313,7 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
     broll_path = slide_data.get("broll_path")
     visual_type = str(slide_data.get("visual_type") or "broll")
     composition = str(slide_data.get("composition") or "full_bleed")
-    panel_layout_allowed = slide_data.get("layout") not in {"chart_spotlight", "versus_clash"}
+    panel_layout_allowed = slide_data.get("layout") not in {"chart_spotlight", "versus_clash", "news_highlight", "metric_cards"}
     use_visual_panel = (
         bool(broll_path) and composition in {"side_panel", "split_panel"}
         and panel_layout_allowed
