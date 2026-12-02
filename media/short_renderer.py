@@ -311,8 +311,10 @@ def render_short_video(sdata, mdata, config, *, dependencies):
         for item in short_beats
     ]
     highlights_markup = "".join(
-        f'<li data-beat="{html.escape(item["role"])}" style="--delay:{item["delay_seconds"]:.2f}s">{highlight}</li>'
-        for item, highlight in zip(short_beats, short_highlights)
+        f'<li class="short-beat" data-beat="{html.escape(item["role"])}" '
+        f'data-start="{item["start_seconds"]:.3f}" data-end="{item["end_seconds"]:.3f}">'
+        f'<span class="beat-index">{index:02d}</span><span class="beat-copy">{highlight}</span></li>'
+        for index, (item, highlight) in enumerate(zip(short_beats, short_highlights), 1)
     )
     fear_stat = ""
     if today_fng:
@@ -534,13 +536,42 @@ body {{
   text-shadow:0 3px 18px rgba(0,0,0,.95) !important;
   animation:none !important; opacity:1 !important; transform:none !important;
 }}
-.short-stage .points {{ text-align:left !important; }}
-.short-stage .points li {{
-  margin:12px 0 !important; padding:0 !important; color:#fff !important;
-  font-size:25px !important; text-shadow:0 3px 18px rgba(0,0,0,.95) !important;
-  animation:none !important; opacity:1 !important; transform:none !important;
+.short-stage .points {{
+  position:relative !important; display:block !important; width:100% !important;
+  min-height:260px !important; margin:12px 0 0 !important; padding:0 !important;
+  text-align:center !important;
 }}
+.short-stage .points li {{
+  position:absolute !important; inset:0 !important; display:flex !important;
+  align-items:center !important; justify-content:center !important; gap:18px !important;
+  margin:0 !important; padding:30px 24px !important; border:2px solid rgba(125,211,252,.55) !important;
+  border-radius:22px !important; color:#fff !important; background:rgba(5,12,25,.76) !important;
+  font-size:42px !important; font-weight:900 !important; line-height:1.32 !important;
+  text-align:left !important; text-shadow:0 3px 18px rgba(0,0,0,.95) !important;
+  opacity:0 !important; visibility:hidden !important; transform:translateY(24px) scale(.97) !important;
+  transition:opacity .32s ease,transform .32s ease,visibility .32s ease !important;
+  animation:none !important;
+}}
+.short-stage .points li.is-active {{
+  opacity:1 !important; visibility:visible !important; transform:translateY(0) scale(1) !important;
+  border-color:#fbbf24 !important; box-shadow:0 16px 42px rgba(0,0,0,.34),0 0 28px rgba(251,191,36,.16) !important;
+}}
+.short-stage .beat-index {{
+  flex:0 0 66px; display:grid; place-items:center; width:66px; height:66px;
+  border-radius:50%; color:#07101f; background:#fbbf24; font-size:26px; font-weight:950;
+}}
+.short-stage .beat-copy {{ display:block; min-width:0; }}
+.short-stage .points li[data-beat="hook"] .beat-index {{ background:#38bdf8; }}
+.short-stage .points li[data-beat="conflict"] .beat-index {{ background:#fb7185; }}
+.short-stage .points li[data-beat="context"] .beat-index {{ background:#34d399; }}
+.short-stage .points li[data-beat="call_to_action"] .beat-index {{ background:#fbbf24; }}
 .short-stage .points li::before {{ display:none !important; }}
+.short-beat-progress {{
+  position:absolute; left:7%; right:7%; top:31%; height:5px; z-index:4;
+  overflow:hidden; border-radius:99px; background:rgba(255,255,255,.2);
+}}
+.short-beat-progress i {{ display:block; width:0; height:100%; background:#fbbf24; transform-origin:left center; }}
+
 </style></head>
 <body>
 <div class="short-stage{' has-broll' if short_broll_markup else ''}">
@@ -548,10 +579,10 @@ body {{
 <header class="brand"></header>
 {avatar_markup}
 <div class="speaker-cue" aria-live="off">以太喵 × 比特汪</div>
+<div class="short-beat-progress"><i></i></div>
 <main class="panel">
-  <div class="eyebrow"></div>
+  <div class="eyebrow">TODAY'S CRYPTO STORY</div>
   <div class="symbol">{html.escape(headline_for_short)}</div>
-  <div class="price" style="font-size:36px;line-height:1.2;">{html.escape(short_core_conflict[:16])}</div>
   <ul class="points">{highlights_markup}</ul>
 </main>
 </div>
@@ -562,9 +593,18 @@ const catNodVideo = document.querySelector(".cat-nod-smug");
 let activeCatNodIndex = -1;
 const shortStage = document.querySelector(".short-stage");
 const speakerCue = document.querySelector(".speaker-cue");
+const shortBeats = [...document.querySelectorAll(".short-beat")];
+const beatProgress = document.querySelector(".short-beat-progress i");
 const speakerClockStart = performance.now();
 function updateSpeakerCue() {{
   const elapsed = (performance.now() - speakerClockStart) / 1000;
+  shortBeats.forEach((beat, index) => {{
+    const start = Number(beat.dataset.start || 0);
+    const end = Number(beat.dataset.end || 0);
+    const active = elapsed >= start && (elapsed < end || index === shortBeats.length - 1);
+    beat.classList.toggle("is-active", active);
+  }});
+  if (beatProgress) beatProgress.style.width = Math.min(100, elapsed / {short_audio_duration:.3f} * 100) + "%";
   const active = speakerTimeline.find(item => elapsed >= item.start && elapsed < item.end);
   const speaker = active ? active.speaker : "both";
   shortStage.dataset.speaker = speaker;
@@ -593,8 +633,9 @@ window.fitShortLayout = () => {{
   const points = [...document.querySelectorAll(".points li")];
   for (let attempt = 0; attempt < 12 && panel.scrollHeight > panel.clientHeight + 1; attempt++) {{
     for (const point of points) {{
-      const size = parseFloat(getComputedStyle(point).fontSize);
-      if (size > 17) point.style.fontSize = `${{size - 1}}px`;
+      const copy = point.querySelector(".beat-copy") || point;
+      const size = parseFloat(getComputedStyle(copy).fontSize);
+      if (size > 28) copy.style.fontSize = `${{size - 1}}px`;
     }}
   }}
   return document.documentElement.scrollWidth <= {SHORT_VIDEO_WIDTH} &&
