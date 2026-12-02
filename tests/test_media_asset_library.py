@@ -198,7 +198,18 @@ class MediaAssetLibraryTests(unittest.TestCase):
 
     def test_find_assets_many_matches_single_query_results_and_scans_catalog_once(self):
         self._register("one.mp4", query="bitcoin exchange")
-        self._register("two.mp4", query="ethereum staking", source_id="pixabay:456:horizontal")
+        media_asset_library.register_asset_file(
+            self._video("two.mp4", b"unique-ethereum-asset"),
+            media_type="video", provider="Pixabay",
+            source_id="pixabay:456:horizontal", title="Ethereum staking validator",
+            search_query="ethereum staking",
+            tags="ethereum staking validator proof of stake",
+            orientation="horizontal", duration_seconds=4,
+            license_name="Pixabay Content License",
+            license_url="https://pixabay.com/service/license/",
+            license_status="commercial_allowed_with_restrictions",
+            attribution_required=False, auto_reuse=True,
+        )
         original = media_asset_library._read_records
         with patch.object(media_asset_library, "_read_records", wraps=original) as reader:
             many = media_asset_library.find_assets_many(
