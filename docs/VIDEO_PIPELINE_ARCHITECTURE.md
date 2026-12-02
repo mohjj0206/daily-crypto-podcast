@@ -279,3 +279,8 @@ To reduce repeated provider requests and repeated CPU-heavy visual screening acr
 - Cache size is bounded to 512 entries per media type. Caches reset with the Python process; the episode-scoped Pixabay query/candidate cache resets at the start of each new episode.
 
 The cache does not bypass the visual acceptance threshold, reuse a clip already assigned elsewhere in the episode, lower relevance requirements, or turn a failed visual model check into an acceptance. It only avoids repeating work whose exact inputs have already been checked.
+
+
+## Learning from unavailable QA evidence
+
+The production learning report records frame-analysis and scene-relevance checks that were skipped or unavailable as separate infrastructure/evidence findings. These findings generate recovery recommendations but are not counted as rejected B-roll queries. Only an actual semantic rejection may demote a search phrase; unavailable model or frame evidence must never train the asset selector as if the asset were irrelevant.

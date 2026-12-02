@@ -117,6 +117,76 @@ class ProductionLearningTests(unittest.TestCase):
             self.assertEqual(rejected["details"]["score"], 0.12)
 
 
+    def test_unavailable_visual_qa_is_learned_as_missing_evidence_not_broll_rejection(self):
+        with tempfile.TemporaryDirectory() as directory:
+            qa_path = Path(directory) / "qa.json"
+            qa_path.write_text(json.dumps({
+                "run_id": "qa-unavailable-1",
+                "pipeline": "daily",
+                "technical_status": "passed",
+                "outputs": {
+                    "main": {
+                        "rendered_visual_qa": {
+                            "status": "skipped",
+                            "reason": "frame_analysis_unavailable:RuntimeError",
+                            "sample_count": 0,
+                        },
+                        "rendered_scene_relevance_qa": {
+                            "status": "unavailable", "attempted": 2,
+                            "accepted": 0, "rejected": 0, "unavailable": 2,
+                            "scenes": [
+                                {"status": "unavailable", "query": "bitcoin mining"},
+                                {"status": "unavailable", "query": "ethereum validators"},
+                            ],
+                        },
+                    }
+                },
+                "visual_reports": {},
+                "warnings": [],
+            }, ensure_ascii=False), encoding="utf-8")
+            report = generate_learning_report(
+                str(qa_path),
+                history_path=str(Path(directory) / "history.json"),
+                report_path=str(Path(directory) / "learning.json"),
+            )
+            codes = {item["code"] for item in report["findings"]}
+            policy = json.loads((Path(directory) / "broll_learning_policy.json").read_text(encoding="utf-8"))
+        self.assertIn("rendered_visual_qa_unavailable", codes)
+        self.assertIn("rendered_scene_relevance_incomplete", codes)
+        self.assertNotIn("scene_relevance_rejected", codes)
+        self.assertEqual(policy["query_performance"], {})
+        actions = {item["issue_code"] for item in report["recommended_actions"]}
+        self.assertIn("rendered_scene_relevance_incomplete", actions)
+
+    def test_partial_scene_qa_is_recorded_without_demoting_the_query(self):
+        with tempfile.TemporaryDirectory() as directory:
+            qa_path = Path(directory) / "qa.json"
+            qa_path.write_text(json.dumps({
+                "run_id": "qa-partial-1",
+                "pipeline": "story",
+                "technical_status": "passed",
+                "outputs": {
+                    "main": {
+                        "rendered_scene_relevance_qa": {
+                            "status": "ok", "attempted": 4,
+                            "accepted": 3, "rejected": 0, "unavailable": 1,
+                            "scenes": [{"status": "unavailable", "query": "bitcoin mining"}],
+                        },
+                    }
+                },
+                "visual_reports": {},
+                "warnings": [],
+            }, ensure_ascii=False), encoding="utf-8")
+            report = generate_learning_report(
+                str(qa_path),
+                history_path=str(Path(directory) / "history.json"),
+                report_path=str(Path(directory) / "learning.json"),
+            )
+        finding = next(item for item in report["findings"] if item["code"] == "rendered_scene_relevance_incomplete")
+        self.assertEqual(finding["details"]["accepted"], 3)
+        self.assertEqual(finding["details"]["unavailable"], 1)
+        self.assertEqual(report["broll_learning"]["query_count"], 0)
+
     def test_post_render_quality_findings_enter_cross_run_learning(self):
         with tempfile.TemporaryDirectory() as directory:
             qa_path = Path(directory) / "qa.json"
