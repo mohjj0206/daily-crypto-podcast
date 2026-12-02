@@ -102,9 +102,19 @@ class SlideReadabilityTests(unittest.TestCase):
         })
         self.assertEqual(pages[1]["layout"], "process_flow")
         self.assertEqual(pages[1]["lines"], ["發起交易", "驗證簽章", "寫入區塊"])
-        source = inspect.getsource(story_slides._slide_html)
-        self.assertIn('"process_flow"', source)
-        self.assertIn('"process" if is_process_layout', source)
+        # Process-layout selection belongs to the layout resolver; _slide_html
+        # consumes its resolved variant and exposes it as a CSS class.
+        self.assertEqual(
+            story_slides.resolve_story_layout_variant(pages[1]),
+            "process",
+        )
+        rendered = story_slides._slide_html(
+            pages[1], [0.0, 2.0, 4.0], None, "流程測試", slide_duration=8.0
+        )
+        self.assertIn('class="stage layout-process"', rendered)
+        self.assertIn("發起交易", rendered)
+        self.assertIn("驗證簽章", rendered)
+        self.assertIn("寫入區塊", rendered)
 
     def test_daily_timeline_reveals_connectors_only_after_next_step(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
@@ -337,6 +347,30 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("not compare_positive or not compare_risk", source)
         self.assertIn('len(body_lines) > 1 else ""', renderer_source)
         self.assertNotIn("若關鍵均線或量能未能確認", renderer_source)
+
+
+class MiniStoryEditorialDiversityTests(unittest.TestCase):
+    def test_layout_audit_uses_the_real_story_slide_composition(self):
+        from media.story_slides import resolve_story_layout_variant
+
+        self.assertEqual(resolve_story_layout_variant({"lines": ["一"]}), "quote")
+        self.assertEqual(resolve_story_layout_variant({"lines": ["一", "二", "三"]}), "evidence")
+        self.assertEqual(resolve_story_layout_variant({"flow_steps": ["一", "二"]}), "process")
+        self.assertEqual(resolve_story_layout_variant({"chart": {"points": [{"label": "BTC", "value": 1}]}}), "data")
+        self.assertEqual(resolve_story_layout_variant({"metrics": [{"label": "A"}, {"label": "B"}]}), "metrics")
+
+    def test_story_motion_default_is_rotated_across_slides(self):
+        from media.slide_motion import resolve_slide_motion
+
+        motions = [resolve_slide_motion(index, None) for index in range(1, 8)]
+        self.assertEqual(len(set(motions)), 7)
+        self.assertEqual(motions[0], "slow_zoom_in")
+        self.assertEqual(motions[1], "pan_left")
+
+    def test_story_shorts_speaker_interval_helper_is_imported(self):
+        import inspect
+        source = inspect.getsource(build_minimal_story)
+        self.assertIn("append_speaker_interval", source.split("from media.timeline import", 1)[1])
 
 
 if __name__ == "__main__":

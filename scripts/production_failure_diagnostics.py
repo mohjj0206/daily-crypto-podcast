@@ -82,6 +82,10 @@ def _classify_failure(build_outcome, job_status, log_text, failed_steps=None):
     # the stage that actually stopped the render.
     if "failed final layout verification" in text or "slide layout verification" in text:
         return "slide_layout_validation_failed", "投影片版面驗證未通過，為避免文字裁切而中止渲染"
+    # The build step also exits non-zero when a technically valid MP4 is
+    # blocked by the editorial publish gate; this is not an external API outage.
+    if "failed the editorial visual-quality gate" in text or "publishing blocked" in text:
+        return "editorial_visual_quality_gate_failed", "主影片已完成技術渲染，但未通過編輯視覺品質發布門檻"
     if "503" in text or "429" in text or "quota" in text or "rate limit" in text:
         return "external_ai_or_api_unavailable", "外部 AI/API 服務回應失敗、限流或額度不足"
     if "ffmpeg" in text or "avcodec" in text or "ffprobe" in text:

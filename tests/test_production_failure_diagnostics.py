@@ -16,6 +16,18 @@ class ProductionFailureDiagnosticsTests(unittest.TestCase):
         self.assertEqual(code, "render_code_error")
         self.assertIn("Python", message)
 
+    def test_editorial_visual_gate_is_not_misclassified_as_external_api_failure(self):
+        code, message = _classify_failure(
+            "failure",
+            "failure",
+            "Minimal Render QA passed: main video valid.\n"
+            "RuntimeError: Publishing blocked: the main video failed the editorial visual-quality gate "
+            "(visual_dimension_visual_motion_diversity).",
+            failed_steps=[{"id": "build_video", "outcome": "failure"}],
+        )
+        self.assertEqual(code, "editorial_visual_quality_gate_failed")
+        self.assertIn("視覺品質", message)
+
     def test_provider_rate_limit_is_still_classified_when_no_code_exception_exists(self):
         code, _ = _classify_failure(
             "failure",
