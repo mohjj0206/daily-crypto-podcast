@@ -204,6 +204,28 @@ class MediaAssetLibraryTests(unittest.TestCase):
                 )
         self.assertIsNone(result)
 
+    def test_pixabay_image_lookup_excludes_assets_already_used_in_episode(self):
+        image_path = self._video("used-bitcoin.jpg", b"already-used-image")
+        record = media_asset_library.register_asset_file(
+            image_path, media_type="image", provider="Pixabay",
+            source_id="pixabay-image:photo:used-456", title="Bitcoin exchange",
+            search_query="bitcoin exchange", tags="bitcoin exchange office",
+            orientation="horizontal", license_name="Pixabay Content License",
+            license_url="https://pixabay.com/service/license/",
+            license_status="commercial_allowed_with_restrictions",
+            attribution_required=False, auto_reuse=True,
+        )
+        with patch.dict(os.environ, {"PIXABAY_API_KEY": ""}), patch(
+            "media_asset_library.pick_assets", return_value=[]
+        ) as pick:
+            result = media_asset_library.fetch_pixabay_image(
+                "bitcoin exchange", orientation="horizontal",
+                exclude_keys={record["asset_key"]},
+                exclude_source_ids={"pixabay-image:photo:used-456"},
+            )
+        self.assertIsNone(result)
+        self.assertEqual(pick.call_args.kwargs["exclude_keys"], {record["asset_key"]})
+
     def test_pixabay_image_search_is_photo_only_even_when_legacy_types_are_requested(self):
         with patch.dict(os.environ, {"PIXABAY_API_KEY": "test-key"}):
             with patch("urllib.request.urlopen") as urlopen:

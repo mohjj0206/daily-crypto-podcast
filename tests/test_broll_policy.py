@@ -299,6 +299,24 @@ class BrollPolicyTests(unittest.TestCase):
         self.assertEqual(timeline[0]["asset_count"], 2)
         self.assertEqual(timeline[0]["clip_count"], 2)
 
+    def test_visual_timeline_preserves_asset_ids_and_detects_reuse_across_scenes(self):
+        from media.broll_policy import analyze_visual_asset_diversity
+        timeline = normalize_visual_timeline([
+            {"segment": 1, "start_seconds": 0, "end_seconds": 4,
+             "duration_seconds": 4, "asset_ids": ["video-1", "image-1"]},
+            {"segment": 2, "start_seconds": 4, "end_seconds": 8,
+             "duration_seconds": 4, "asset_ids": ["video-1"]},
+            {"segment": 3, "start_seconds": 8, "end_seconds": 12,
+             "duration_seconds": 4, "asset_ids": ["video-2"]},
+        ])
+        self.assertEqual(timeline[0]["asset_ids"], ["image-1", "video-1"])
+        result = analyze_visual_asset_diversity(timeline)
+        self.assertEqual(result["status"], "warning")
+        self.assertEqual(result["unique_asset_count"], 3)
+        self.assertEqual(result["reused_asset_count"], 1)
+        self.assertEqual(result["reused_assets"][0]["segments"], [1, 2])
+        self.assertEqual(result["warnings"][0]["code"], "visual_asset_reused_across_scenes")
+
     def test_visual_timeline_normalizes_all_pipeline_field_variants(self):
         timeline = normalize_visual_timeline([
             {"slide": 1, "start": 0, "end": 4, "duration_seconds": 4,

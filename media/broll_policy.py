@@ -128,6 +128,9 @@ def normalize_visual_timeline(timeline):
         source = str(item.get("source") or "unknown")
         if source in ("native_motion_fallback", "native_fallback"):
             source = "native_fallback"
+        asset_values = item.get("asset_ids") or []
+        if isinstance(asset_values, str):
+            asset_values = [asset_values]
         normalized.append({
             "segment": item.get("segment", item.get("slide", index)),
             "start_seconds": round(start, 3),
@@ -148,6 +151,11 @@ def normalize_visual_timeline(timeline):
             "native_fallback_seconds": round(max(0.0, float(item.get("native_fallback_seconds", duration - float(item.get("pixabay_seconds", duration if source.lower() == "pixabay" else 0.0) or 0.0)) or 0.0)), 3),
             "asset_count": max(0, int(item.get("asset_count") or 0)),
             "clip_count": max(0, int(item.get("clip_count") or 0)),
+            "asset_ids": sorted({
+                str(value).strip()
+                for value in asset_values
+                if str(value).strip()
+            }),
         })
         cursor = max(cursor, start + duration, end)
     return normalized
@@ -323,6 +331,45 @@ def analyze_subtitle_timeline(events, *, narration_start=0.0, narration_end=None
     }
 
 
+def analyze_visual_asset_diversity(visual_timeline):
+    """Detect the same B-roll asset being assigned to multiple visual scenes."""
+    usage = {}
+    reference_count = 0
+    for index, item in enumerate(visual_timeline or [], 1):
+        if not isinstance(item, dict):
+            continue
+        values = item.get("asset_ids") or []
+        if isinstance(values, str):
+            values = [values]
+        segment = item.get("segment", item.get("slide", index))
+        for asset_id in sorted({str(value).strip() for value in values if str(value).strip()}):
+            reference_count += 1
+            usage.setdefault(asset_id, []).append(segment)
+    reused = [
+        {"asset_id": asset_id, "segments": segments, "reuse_count": len(segments) - 1}
+        for asset_id, segments in sorted(usage.items())
+        if len(segments) > 1
+    ]
+    warnings = [{
+        "code": "visual_asset_reused_across_scenes",
+        "asset_id": item["asset_id"],
+        "segments": item["segments"],
+        "reuse_count": item["reuse_count"],
+        "message": "同一動態／圖片素材被分配到多個簡報場景，請確認是否造成視覺重複",
+    } for item in reused]
+    return {
+        "status": "warning" if warnings else "ok" if reference_count else "not_checked",
+        "asset_reference_count": reference_count,
+        "unique_asset_count": len(usage),
+        "reused_asset_count": len(reused),
+        "reuse_ratio": round(sum(item["reuse_count"] for item in reused) / reference_count, 4)
+            if reference_count else 0.0,
+        "reused_assets": reused,
+        "warning_count": len(warnings),
+        "warnings": warnings,
+    }
+
+
 def build_visual_timeline_summary(visual_timeline):
     """以共同時間軸欄位計算跨節目一致的視覺節奏指標。"""
     total_seconds = sum(item["duration_seconds"] for item in visual_timeline)
@@ -356,6 +403,7 @@ def build_visual_timeline_summary(visual_timeline):
         "timeline_complete": bool(visual_timeline) and all(
             item["duration_seconds"] > 0 for item in visual_timeline
         ),
+        "asset_diversity": analyze_visual_asset_diversity(visual_timeline),
         "quality": analyze_visual_timeline(visual_timeline),
     }
 

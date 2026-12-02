@@ -300,3 +300,11 @@ The production learning report records frame-analysis and scene-relevance checks
 - Sample count, window length and similarity threshold are range-checked with safe defaults, so malformed environment values do not crash QA.
 - The report records requested sample settings, actual sampled seconds, narration span and the fraction of the narration timeline covered by ASR samples.
 - This remains sampled local ASR evidence, not full-episode transcription or a substitute for listening review.
+
+
+## Phase 14 — per-scene asset identity and B-roll diversity
+
+- Main visual timeline records the exact source asset IDs assigned to each slide, not only aggregate asset/clip counts.
+- Post-render QA reports source assets reused across multiple scenes as a separate visual-diversity dimension.
+- Pixabay still-image fallback receives the current episode's used image IDs and library keys, preventing the same cached or newly discovered photo from being assigned repeatedly to later scenes.
+- Asset diversity remains advisory: repeated IDs are reported with scene numbers for review; no relevance threshold is weakened and no external service is added.
