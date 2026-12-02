@@ -27,7 +27,7 @@ The media asset library now retains parsed catalog records for the lifetime of t
 
 ## Long-form rendered visual QA sampling
 
-Main-programme frame sampling now allows up to 360 low-resolution samples rather than 48, while retaining the six-second target cadence when the episode length permits. If a longer programme still forces a wider interval, the report records the actual interval and marks the sampling resolution as limited. The still-frame warning threshold is raised to at least three actual sample intervals, preventing a sparse sample sequence from implying that a 24-second freeze was reliably checked. This is an explicit detection limit, not a pass on unobserved frames.
+Main-programme frame sampling now allows up to 360 low-resolution samples rather than 48, while retaining the six-second target cadence when the episode length permits. If a longer programme still forces a wider interval, the report records the actual interval, marks the sampling resolution as limited, and raises an explicit advisory warning even if sampled frames show no freeze. The still-frame warning threshold is raised to at least three actual sample intervals, preventing a sparse sample sequence from implying that a 24-second freeze was reliably checked. This is an explicit detection limit, not a pass on unobserved frames.
 
 
 ## YouTube publish preflight is fail-closed

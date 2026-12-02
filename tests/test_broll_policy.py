@@ -554,6 +554,25 @@ class RenderedVisualQATests(unittest.TestCase):
         self.assertEqual(_still_run_warning_threshold(profile, 6.0), 24.0)
         self.assertEqual(_still_run_warning_threshold(profile, 30.0), 90.0)
 
+    def test_sparse_long_video_sampling_is_reported_as_warning_without_freeze(self):
+        from types import SimpleNamespace
+        from media.visual_qa import analyze_rendered_video
+        from media.visual_qa import FRAME_BYTES
+
+        frames = b"".join(bytes([value]) * FRAME_BYTES for value in (20, 70, 120, 170))
+        with tempfile.TemporaryDirectory() as directory:
+            video_path = os.path.join(directory, "long-moving.mp4")
+            with open(video_path, "wb") as handle:
+                handle.write(b"placeholder")
+            with patch("media.visual_qa.subprocess.run", return_value=SimpleNamespace(stdout=frames)):
+                result = analyze_rendered_video(
+                    video_path, 3600.0, pipeline="daily_main", label="main"
+                )
+        self.assertTrue(result["sampling_resolution_limited"])
+        self.assertEqual(result["status"], "warning")
+        self.assertEqual(result["warning_count"], 1)
+        self.assertEqual(result["warnings"][0]["code"], "sampling_resolution_limited")
+
     def test_long_video_qa_reports_sampling_resolution_and_scaled_still_threshold(self):
         from types import SimpleNamespace
         from media.visual_qa import analyze_rendered_video
