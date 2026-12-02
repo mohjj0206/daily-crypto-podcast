@@ -341,3 +341,27 @@ class SlideReadabilityTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MiniStoryEditorialDiversityTests(unittest.TestCase):
+    def test_layout_audit_uses_the_real_story_slide_composition(self):
+        from media.story_slides import resolve_story_layout_variant
+
+        self.assertEqual(resolve_story_layout_variant({"lines": ["一"]}), "quote")
+        self.assertEqual(resolve_story_layout_variant({"lines": ["一", "二", "三"]}), "evidence")
+        self.assertEqual(resolve_story_layout_variant({"flow_steps": ["一", "二"]}), "process")
+        self.assertEqual(resolve_story_layout_variant({"chart": {"points": [{"label": "BTC", "value": 1}]}}), "data")
+        self.assertEqual(resolve_story_layout_variant({"metrics": [{"label": "A"}, {"label": "B"}]}), "metrics")
+
+    def test_story_motion_default_is_rotated_across_slides(self):
+        from media.slide_motion import resolve_slide_motion
+
+        motions = [resolve_slide_motion(index, None) for index in range(1, 8)]
+        self.assertEqual(len(set(motions)), 7)
+        self.assertEqual(motions[0], "slow_zoom_in")
+        self.assertEqual(motions[1], "pan_left")
+
+    def test_story_shorts_speaker_interval_helper_is_imported(self):
+        import inspect
+        source = inspect.getsource(build_minimal_story)
+        self.assertIn("append_speaker_interval", source.split("from media.timeline import", 1)[1].split("\\n", 1)[0])
