@@ -89,6 +89,67 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
     def finding(code, message, details=None):
         findings.append({"code": code, "message": message, "details": details or {}})
 
+    # 0. Validate the timeline structures themselves, not only their aggregate
+    # overlap with speech. This exposes internal slide gaps/overlaps and subtitle
+    # event gaps/overlaps in the same post-render report.
+    from media.broll_policy import (
+        analyze_visual_timeline,
+        analyze_subtitle_timeline,
+        normalize_visual_timeline,
+    )
+    if visuals:
+        visual_integrity = analyze_visual_timeline(normalize_visual_timeline(visuals))
+        dimensions["visual_timeline_integrity"] = {
+            "status": "warning" if visual_integrity["warning_count"] else "passed",
+            "warning_count": visual_integrity["warning_count"],
+            "warnings": visual_integrity["warnings"],
+            "method": "ordered interval continuity, overlap and duration consistency",
+        }
+        for item in visual_integrity["warnings"]:
+            finding(item.get("code", "visual_timeline_integrity"),
+                    item.get("message", "視覺時間軸完整性需要檢查"), item)
+    else:
+        dimensions["visual_timeline_integrity"] = {
+            "status": "not_checked", "reason": "缺少視覺時間軸"
+        }
+
+    if narration and subtitles:
+        narration_starts, narration_ends = [], []
+        for item in narration:
+            if not isinstance(item, dict):
+                continue
+            try:
+                narration_starts.append(float(item.get("start_seconds", item.get("start"))))
+                narration_ends.append(float(item.get("end_seconds", item.get("end"))))
+            except (TypeError, ValueError):
+                continue
+        if narration_starts and narration_ends:
+            subtitle_integrity = analyze_subtitle_timeline(
+                subtitles,
+                narration_start=min(narration_starts),
+                narration_end=max(narration_ends),
+            )
+            dimensions["subtitle_timeline_integrity"] = {
+                "status": "warning" if subtitle_integrity["warning_count"] else "passed",
+                "warning_count": subtitle_integrity["warning_count"],
+                "coverage_ratio": subtitle_integrity["coverage_ratio"],
+                "covered_seconds": subtitle_integrity["covered_seconds"],
+                "uncovered_seconds": subtitle_integrity["uncovered_seconds"],
+                "warnings": subtitle_integrity["warnings"],
+                "method": "subtitle event bounds, overlap and clipped narration-window coverage",
+            }
+            for item in subtitle_integrity["warnings"]:
+                finding(item.get("code", "subtitle_timeline_integrity"),
+                        item.get("message", "字幕事件時間軸需要檢查"), item)
+        else:
+            dimensions["subtitle_timeline_integrity"] = {
+                "status": "not_checked", "reason": "旁白時間戳無效"
+            }
+    else:
+        dimensions["subtitle_timeline_integrity"] = {
+            "status": "not_checked", "reason": "缺少旁白或字幕時間事件"
+        }
+
     # 1. Actual MP4 duration versus the authored visual timeline.
     try:
         actual_duration = float(output.get("duration_seconds"))

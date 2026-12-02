@@ -218,7 +218,7 @@ def analyze_visual_timeline(
 
 
 def analyze_subtitle_timeline(events, *, narration_start=0.0, narration_end=None, tolerance_seconds=0.25):
-    """檢查字幕事件是否落在旁白區間內，並統計字幕時間覆蓋與重疊。"""
+    """Check subtitle bounds, overlap and actual union coverage inside the narration window."""
     warnings, normalized = [], []
     try:
         start_limit = float(narration_start)
@@ -252,7 +252,7 @@ def analyze_subtitle_timeline(events, *, narration_start=0.0, narration_end=None
                            "end_seconds": round(end, 3), "duration_seconds": round(end-start, 3)})
 
     normalized.sort(key=lambda item: (item["start_seconds"], item["end_seconds"]))
-    covered_seconds, union_end, previous_end = 0.0, None, None
+    previous_end = None
     for item in normalized:
         start, end = item["start_seconds"], item["end_seconds"]
         if start < start_limit - tolerance:
@@ -264,26 +264,58 @@ def analyze_subtitle_timeline(events, *, narration_start=0.0, narration_end=None
         if previous_end is not None and start < previous_end - tolerance:
             warnings.append({"code": "subtitle_overlap", "segment": item["segment"],
                              "seconds": round(previous_end-start, 3), "message": "字幕事件時間互相重疊"})
-        if union_end is None or start > union_end:
-            covered_seconds += end-start
-            union_end = end
-        elif end > union_end:
-            covered_seconds += end-union_end
-            union_end = end
         previous_end = max(previous_end or end, end)
 
-    window = max(0.0, end_limit-start_limit) if end_limit is not None else (
-        max((item["end_seconds"] for item in normalized), default=0.0)-start_limit
+    # Calculate coverage only inside the narration window. Events outside the
+    # window remain visible as boundary warnings but cannot inflate coverage.
+    window_end = end_limit if end_limit is not None else max(
+        (item["end_seconds"] for item in normalized), default=start_limit
     )
+    window = max(0.0, window_end - start_limit)
+    clipped = []
+    for item in normalized:
+        left = max(start_limit, item["start_seconds"])
+        right = min(window_end, item["end_seconds"])
+        if right > left:
+            clipped.append((left, right, item["segment"]))
+    clipped.sort()
+    covered_seconds = 0.0
+    gaps = []
+    cursor = start_limit
+    for left, right, label in clipped:
+        if left > cursor:
+            gap = left - cursor
+            if gap > tolerance:
+                gaps.append({"start_seconds": round(cursor, 3),
+                             "end_seconds": round(left, 3),
+                             "duration_seconds": round(gap, 3)})
+        if right > cursor:
+            covered_seconds += right - max(cursor, left)
+            cursor = right
+    if cursor < window_end:
+        gap = window_end - cursor
+        if gap > tolerance:
+            gaps.append({"start_seconds": round(cursor, 3),
+                         "end_seconds": round(window_end, 3),
+                         "duration_seconds": round(gap, 3)})
     if window > tolerance and not normalized:
         warnings.append({"code": "missing_subtitle_events", "message": "旁白區間內沒有字幕事件"})
-    coverage = min(1.0, covered_seconds/window) if window > 0 else 0.0
+    elif gaps:
+        warnings.append({
+            "code": "subtitle_coverage_gap",
+            "uncovered_seconds": round(sum(item["duration_seconds"] for item in gaps), 3),
+            "gap_count": len(gaps),
+            "gaps": gaps[:50],
+            "message": "旁白期間存在超過容許值的字幕空窗",
+        })
+    coverage = min(1.0, covered_seconds / window) if window > 0 else 0.0
     return {
         "event_count": len(normalized),
         "narration_start_seconds": round(start_limit, 3),
-        "narration_end_seconds": round(end_limit, 3) if end_limit is not None else None,
+        "narration_end_seconds": round(window_end, 3) if end_limit is not None or normalized else None,
         "narration_window_seconds": round(window, 3),
         "covered_seconds": round(covered_seconds, 3),
+        "uncovered_seconds": round(max(0.0, window-covered_seconds), 3),
         "coverage_ratio": round(coverage, 4),
         "warning_count": len(warnings),
         "warnings": warnings,
