@@ -26,7 +26,7 @@ class SlideMotionTests(unittest.TestCase):
         script = build_motion_script("bad", "unknown", "teleport")
         self.assertIn("duration = 12.0", script)
         self.assertIn('mode = "daily"', script)
-        self.assertIn('motionHint = "auto"', script)
+        self.assertIn('motionHint = "slow_zoom_in"', script)
         self.assertIn("duration = 600.0", build_motion_script(9999))
 
     def test_mini_story_process_flow_html_uses_shared_motion_engine(self):
@@ -47,6 +47,26 @@ class SlideMotionTests(unittest.TestCase):
         self.assertIn("驗證簽章", html_doc)
         self.assertIn("寫入區塊", html_doc)
         self.assertIn("window.startPresentationMotion", html_doc)
+
+    def test_camera_motion_and_transition_are_resolved_deterministically(self):
+        from media.slide_motion import resolve_slide_motion, resolve_slide_transition
+        self.assertEqual(
+            [resolve_slide_motion(index) for index in range(1, 6)],
+            ["slow_zoom_in", "pan_left", "slow_zoom_out", "pan_right", "parallax"],
+        )
+        self.assertEqual(
+            [resolve_slide_transition(index) for index in range(1, 5)],
+            ["fade", "dissolve", "wipe", "cut"],
+        )
+        self.assertEqual(resolve_slide_motion(4, "pan_down"), "pan_down")
+        self.assertEqual(resolve_slide_transition(4, "cut"), "cut")
+
+    def test_transition_animation_targets_content_without_fading_broll_background(self):
+        script = build_motion_script(14, "daily", "pan_left", "wipe")
+        self.assertIn('transitionHint = "wipe"', script)
+        self.assertIn('root.querySelector(".frame, .lower, main")', script)
+        self.assertIn('clipPath:"inset(0 100% 0 0)"', script)
+        self.assertIn('transitionHint !== "cut"', script)
 
     def test_css_respects_reduced_motion(self):
         self.assertIn("prefers-reduced-motion: reduce", MOTION_CSS)

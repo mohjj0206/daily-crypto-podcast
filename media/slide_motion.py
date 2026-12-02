@@ -64,22 +64,53 @@ MOTION_CSS = """
 }
 """
 
-def build_motion_script(duration, mode="daily", motion="auto"):
+TRANSITION_SEQUENCE = ("fade", "dissolve", "wipe", "cut")
+MOTION_SEQUENCE = (
+    "slow_zoom_in", "pan_left", "slow_zoom_out", "pan_right",
+    "parallax", "pan_up", "pan_down",
+)
+
+
+def resolve_slide_motion(index, requested=None):
+    """Preserve explicit camera moves; rotate deterministic moves for missing/auto values."""
+    value = str(requested or "").strip().lower()
+    valid = set(MOTION_SEQUENCE) | {"static"}
+    if value in valid:
+        return value
+    try:
+        position = max(1, int(index)) - 1
+    except (TypeError, ValueError):
+        position = 0
+    return MOTION_SEQUENCE[position % len(MOTION_SEQUENCE)]
+
+
+def resolve_slide_transition(index, requested=None):
+    """Preserve explicit transitions; otherwise rotate restrained entrance styles."""
+    value = str(requested or "").strip().lower()
+    if value in TRANSITION_SEQUENCE:
+        return value
+    try:
+        position = max(1, int(index)) - 1
+    except (TypeError, ValueError):
+        position = 0
+    return TRANSITION_SEQUENCE[position % len(TRANSITION_SEQUENCE)]
+
+
+def build_motion_script(duration, mode="daily", motion="auto", transition="fade"):
     """Build the shared browser animation controller."""
     try:
         duration = max(0.5, min(600.0, float(duration)))
     except (TypeError, ValueError):
         duration = 12.0
     mode = mode if mode in {"daily", "story"} else "daily"
-    motion = motion if motion in {
-        "auto", "slow_zoom_in", "slow_zoom_out", "pan_left", "pan_right",
-        "pan_up", "pan_down", "parallax", "static",
-    } else "auto"
+    motion = resolve_slide_motion(1, motion)
+    transition = transition if transition in TRANSITION_SEQUENCE else "fade"
     script = r"""
 (function () {
   const duration = __DURATION__;
   const mode = __MODE__;
   const motionHint = __MOTION__;
+  const transitionHint = __TRANSITION__;
   const root = document.querySelector(".slide-stage, .stage");
   if (!root || root.dataset.motionEngineInstalled === "1") return;
   root.dataset.motionEngineInstalled = "1";
@@ -132,6 +163,18 @@ def build_motion_script(duration, mode="daily", motion="auto"):
     if (started) return;
     started = true;
     root.classList.add("motion-running");
+    const transitionTarget = root.querySelector(".frame, .lower, main") || root;
+    const transitionFrames = {
+      fade: [{opacity:0},{opacity:1}],
+      dissolve: [{opacity:0,filter:"blur(9px)",transform:"scale(1.012)"},
+                 {opacity:1,filter:"blur(0px)",transform:"scale(1)"}],
+      wipe: [{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0 0 0)"}]
+    };
+    if (transitionHint !== "cut" && transitionFrames[transitionHint]) {
+      play(transitionTarget, transitionFrames[transitionHint], {
+        duration:520, easing:"cubic-bezier(.22,1,.36,1)"
+      });
+    }
     const media = root.querySelector(".broll, .broll-bg, .visual-panel img, .visual-panel video");
     if (media && motionHint !== "static") {
       play(media, cameraFrames(), {duration:duration*1000, easing:"linear"});
@@ -200,4 +243,5 @@ def build_motion_script(duration, mode="daily", motion="auto"):
     return (script.replace("__DURATION__", json.dumps(round(duration, 3)))
         .replace("__MODE__", json.dumps(mode))
         .replace("__MOTION__", json.dumps(motion))
+        .replace("__TRANSITION__", json.dumps(transition))
     )

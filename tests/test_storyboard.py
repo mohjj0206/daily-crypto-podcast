@@ -72,6 +72,13 @@ class StoryboardSchemaTests(unittest.TestCase):
         motions = [normalize_scene({}, index)["motion"] for index in range(1, 6)]
         self.assertEqual(motions, ["slow_zoom_in", "pan_left", "slow_zoom_out", "pan_right", "parallax"])
 
+    def test_default_scene_transitions_rotate_and_explicit_values_are_preserved(self):
+        scenes = normalize_storyboard([{}, {}, {}, {}, {"transition": "cut"}])["scenes"]
+        self.assertEqual(
+            [item["transition"] for item in scenes],
+            ["fade", "dissolve", "wipe", "cut", "cut"],
+        )
+
     def test_storyboard_has_version_and_scene_count(self):
         storyboard = normalize_storyboard([
             {"title": "鏈上資金流向", "visual_type": "vector"},

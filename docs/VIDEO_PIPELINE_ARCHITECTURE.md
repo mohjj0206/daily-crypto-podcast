@@ -308,3 +308,12 @@ The production learning report records frame-analysis and scene-relevance checks
 - Post-render QA reports source assets reused across multiple scenes as a separate visual-diversity dimension.
 - Pixabay still-image fallback receives the current episode's used image IDs and library keys, preventing the same cached or newly discovered photo from being assigned repeatedly to later scenes.
 - Asset diversity remains advisory: repeated IDs are reported with scene numbers for review; no relevance threshold is weakened and no external service is added.
+
+
+## Phase 15 — activate varied camera motion and scene entrance transitions
+
+- Daily main slides now pass the storyboard's camera motion to both the B-roll reel and the HTML slide-motion controller. Missing/auto values rotate through a deterministic zoom/pan sequence instead of every page defaulting to zoom-in.
+- Daily and Mini Story slides use the same transition resolver. Missing transitions rotate through fade, dissolve, wipe and cut; explicit valid storyboard choices are preserved.
+- Entrance transitions animate the content frame/lower panel, not the full stage, so the B-roll background remains visible and does not flash to black.
+- The transitions are short entrance treatments, not cross-fades between separate MP4 files. They use the existing Playwright/Web Animations API and honour reduced-motion preferences and capture playback speed.
+- Motion and transition choices are retained in the daily visual timeline for later QA review.
