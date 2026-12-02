@@ -50,8 +50,31 @@ def _record_path(asset_key):
     return os.path.join(CATALOG, f"{asset_key}.json")
 
 
+# The catalog is immutable between writes during one production process. Keep its
+# parsed records in memory so each scene/reel does not reopen every JSON file.
+_catalog_cache = {}
+
+
+def _catalog_signature():
+    try:
+        stat = os.stat(CATALOG)
+        return (stat.st_mtime_ns, stat.st_ino)
+    except OSError:
+        return None
+
+
+def _invalidate_catalog_cache():
+    _catalog_cache.pop(os.path.abspath(CATALOG), None)
+
+
 def _read_records():
     _ensure_dirs()
+    cache_key = os.path.abspath(CATALOG)
+    signature = _catalog_signature()
+    cached = _catalog_cache.get(cache_key)
+    if cached and cached.get("signature") == signature:
+        return cached["records"]
+
     records = []
     for name in os.listdir(CATALOG):
         if not name.endswith(".json"):
@@ -63,6 +86,10 @@ def _read_records():
                 records.append(record)
         except (OSError, ValueError, TypeError):
             continue
+    _catalog_cache[cache_key] = {
+        "signature": _catalog_signature(),
+        "records": records,
+    }
     return records
 
 
@@ -73,6 +100,17 @@ def _write_record(record):
     with open(temporary, "w", encoding="utf-8") as handle:
         json.dump(record, handle, ensure_ascii=False, indent=2, sort_keys=True)
     os.replace(temporary, path)
+
+    cached = _catalog_cache.get(os.path.abspath(CATALOG))
+    if cached:
+        records = cached["records"]
+        for index, existing in enumerate(records):
+            if existing.get("asset_key") == record["asset_key"]:
+                records[index] = record
+                break
+        else:
+            records.append(record)
+        cached["signature"] = _catalog_signature()
 
 
 def get_visual_screening(record, query, model_id):
@@ -352,6 +390,15 @@ def prune_library(max_bytes=MAX_LIBRARY_BYTES):
         except OSError:
             continue
     if removed:
+        cached = _catalog_cache.get(os.path.abspath(CATALOG))
+        if cached:
+            remaining = {item.get("asset_key") for item in records if os.path.isfile(
+                os.path.join(ROOT, item.get("relative_path", ""))
+            )}
+            cached["records"][:] = [
+                item for item in cached["records"] if item.get("asset_key") in remaining
+            ]
+            cached["signature"] = _catalog_signature()
         print(f"[Asset Library] 容量管理：移除 {removed} 個最久未使用素材，保留上限 {max_bytes // (1024 * 1024)} MB。")
     return removed
 
