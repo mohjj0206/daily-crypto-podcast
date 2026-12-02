@@ -209,19 +209,27 @@ def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL,
     image_path = media_asset_library.fetch_pixabay_image(
         keywords, orientation=orientation, image_types=("photo",),
     )
-    for image_query in image_queries:
-        _audit_broll(
-            "image_search", provider="Pixabay", query=image_query,
-            orientation=orientation,
-            candidate_count=1 if image_path and os.path.isfile(image_path) else 0,
-        )
     if not image_path or not os.path.isfile(image_path):
+        for image_query in image_queries:
+            _audit_broll(
+                "image_search", provider="Pixabay", query=image_query,
+                orientation=orientation, candidate_count=0,
+            )
         return None
     image_record = next(
         (item for item in media_asset_library._read_records()
          if os.path.join(media_asset_library.ROOT, item.get("relative_path", "")) == image_path),
         {},
     )
+    selected_image_query = str(image_record.get("search_query") or (
+        image_queries[0] if image_queries else keywords
+    )).strip()
+    for image_query in image_queries:
+        _audit_broll(
+            "image_search", provider="Pixabay", query=image_query,
+            orientation=orientation,
+            candidate_count=1 if image_query.lower() == selected_image_query.lower() else 0,
+        )
     image_id = str(image_record.get("source_id") or os.path.basename(image_path))
     digest = os.path.basename(image_path).split(".")[0][:16]
     motion_key = str(motion or "slow_zoom_in").lower()
@@ -271,6 +279,11 @@ def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL,
             keywords[0] if isinstance(keywords, (list, tuple)) and keywords else keywords
         )
         _record_query_feedback(learned_query, "selected")
+        _audit_broll(
+            "image_selected", provider="Pixabay", query=learned_query,
+            asset_id=image_id, score=(image_record.get("visual_screening") or {}).get("score"),
+            path=os.path.basename(image_path),
+        )
     return output
 
 def get_episode_stats():
