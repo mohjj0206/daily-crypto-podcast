@@ -341,14 +341,14 @@ def fetch_pixabay_image(
             if str(item.get("source_id") or "").startswith("pixabay-image:photo:")
         ]
         for item in cached:
-            if not is_image_score_cached(item["path"], query):
-                allowed, reason, snapshot = broll_budget.reserve("image_scores")
-                if not allowed:
-                    print(f"[Asset Library] 圖片視覺驗證額度已用完：{reason}")
-                    return None
             model_id = "open_clip:ViT-B-32:laion2b_s34b_b79k"
             evidence = get_visual_screening(item, query, model_id)
             if evidence is None:
+                if not is_image_score_cached(item["path"], query):
+                    allowed, reason, snapshot = broll_budget.reserve("image_scores")
+                    if not allowed:
+                        print(f"[Asset Library] 圖片視覺驗證額度已用完：{reason}")
+                        return None
                 evidence = score_image_relevance(item["path"], query)
                 if evidence.get("available"):
                     set_visual_screening(item, query, evidence, model_id)
