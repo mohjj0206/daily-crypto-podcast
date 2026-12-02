@@ -144,6 +144,9 @@ class WorkflowSafetyContractTests(unittest.TestCase):
         self.assertIn('run.get("conclusion") != "success"', selector)
         self.assertIn('not item.get("expired", False)', selector)
         self.assertIn("publish_bundle.json", source)
+        self.assertIn("while [ \"$CURRENT_SLOT\" -le 10 ]", source)
+        self.assertIn("略過舊版 Artifact", source)
+        self.assertIn("FOUND_BUNDLE", source)
         self.assertIn("require_publish_ready(qa_report_path, pipeline=pipeline)", self._read("publish_preview_to_youtube.py"))
 
 if __name__ == "__main__":
