@@ -85,7 +85,7 @@ class ProductionQualityAuditTests(unittest.TestCase):
         ]
         manifest["subtitle_timeline"] = [
             {"segment": 1, "start_seconds": 0.0, "end_seconds": 2.0, "text": "比特幣挖礦需要算力"},
-            {"segment": 2, "start_seconds": 1.8, "end_seconds": 5.0, "text": "需要電力成本"},
+            {"segment": 2, "start_seconds": 1.6, "end_seconds": 5.0, "text": "需要電力成本"},
         ]
         manifest["extra"]["narration_segments"] = [
             {"segment": 1, "start_seconds": 0.0, "end_seconds": 5.0, "text": "比特幣挖礦需要算力與電力成本"}
