@@ -106,30 +106,50 @@ jobs:
             echo "已從指定 Run Artifact 還原發布素材。"
           else
             [ -z "$SOURCE_ARTIFACT_NAME" ] || { echo "source_artifact_name 不能單獨使用；請同時提供 source_run_id。"; exit 1; }
-            echo "依照選擇順位 $VIDEO_SLOT，自動尋找最近成功製作的影片..."
-            python scripts/select_publish_artifact.py \
-              --repo "$GH_REPO" \
-              --pipeline "$PIPELINE_TYPE" \
-              --slot "$VIDEO_SLOT" \
-              --output "$RUNNER_TEMP/selected-preview.env"
-            # 選擇器只輸出由 GitHub API 回傳的值；以 shell source 載入前先驗證格式。
-            SELECTED_RUN_ID="$(sed -n 's/^run_id=//p' "$RUNNER_TEMP/selected-preview.env")"
-            SELECTED_ARTIFACT="$(sed -n 's/^artifact_name=//p' "$RUNNER_TEMP/selected-preview.env")"
-            [[ "$SELECTED_RUN_ID" =~ ^[0-9]+$ ]] || { echo "選片器回傳無效 Run ID。"; exit 1; }
-            [[ "$SELECTED_ARTIFACT" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "選片器回傳無效 Artifact 名稱。"; exit 1; }
+            echo "依照選擇順位 $VIDEO_SLOT，自動尋找符合發布格式的影片..."
+            CURRENT_SLOT="$VIDEO_SLOT"
+            FOUND_BUNDLE="false"
             DOWNLOAD_DIR="$RUNNER_TEMP/youtube-publish-artifact"
-            mkdir -p "$DOWNLOAD_DIR"
-            echo "下載選定影片：Run $SELECTED_RUN_ID / $SELECTED_ARTIFACT"
-            gh run download "$SELECTED_RUN_ID" --repo "$GH_REPO" --name "$SELECTED_ARTIFACT" --dir "$DOWNLOAD_DIR"
-            BUNDLE_FILE="$(find "$DOWNLOAD_DIR" -type f -name publish_bundle.json -print -quit)"
-            [ -n "$BUNDLE_FILE" ] || { echo "選定 Artifact 缺少 publish_bundle.json，禁止發布。"; exit 1; }
-            cp -a "$(dirname "$BUNDLE_FILE")/." "$GITHUB_WORKSPACE/"
-            echo "已從所選 Run Artifact 還原發布素材。"
-            {
-              echo "### 本次選片結果"
-              echo "- Run: [$SELECTED_RUN_ID]($GITHUB_SERVER_URL/$GH_REPO/actions/runs/$SELECTED_RUN_ID)"
-              echo "- Artifact: $SELECTED_ARTIFACT"
-            } >> "$GITHUB_STEP_SUMMARY"
+            while [ "$CURRENT_SLOT" -le 10 ]; do
+              rm -rf "$DOWNLOAD_DIR"
+              mkdir -p "$DOWNLOAD_DIR"
+              rm -f "$RUNNER_TEMP/selected-preview.env"
+              if ! python scripts/select_publish_artifact.py \
+                --repo "$GH_REPO" \
+                --pipeline "$PIPELINE_TYPE" \
+                --slot "$CURRENT_SLOT" \
+                --output "$RUNNER_TEMP/selected-preview.env"; then
+                break
+              fi
+              SELECTED_RUN_ID="$(sed -n 's/^run_id=//p' "$RUNNER_TEMP/selected-preview.env")"
+              SELECTED_ARTIFACT="$(sed -n 's/^artifact_name=//p' "$RUNNER_TEMP/selected-preview.env")"
+              [[ "$SELECTED_RUN_ID" =~ ^[0-9]+$ ]] || { echo "選片器回傳無效 Run ID。"; exit 1; }
+              [[ "$SELECTED_ARTIFACT" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "選片器回傳無效 Artifact 名稱。"; exit 1; }
+              echo "檢查候選影片第 $CURRENT_SLOT 部：Run $SELECTED_RUN_ID / $SELECTED_ARTIFACT"
+              if gh run download "$SELECTED_RUN_ID" --repo "$GH_REPO" --name "$SELECTED_ARTIFACT" --dir "$DOWNLOAD_DIR"; then
+                BUNDLE_FILE="$(find "$DOWNLOAD_DIR" -type f -name publish_bundle.json -print -quit)"
+                if [ -n "$BUNDLE_FILE" ] && [ -s "$BUNDLE_FILE" ]; then
+                  cp -a "$(dirname "$BUNDLE_FILE")/." "$GITHUB_WORKSPACE/"
+                  FOUND_BUNDLE="true"
+                  {
+                    echo "### 本次選片結果"
+                    echo "- 選擇順位：$VIDEO_SLOT（若前序舊素材不相容，已自動略過）"
+                    echo "- 實際採用：第 $CURRENT_SLOT 部"
+                    echo "- Run: [$SELECTED_RUN_ID]($GITHUB_SERVER_URL/$GH_REPO/actions/runs/$SELECTED_RUN_ID)"
+                    echo "- Artifact: $SELECTED_ARTIFACT"
+                  } >> "$GITHUB_STEP_SUMMARY"
+                  break
+                fi
+                echo "::warning::略過舊版 Artifact（Run $SELECTED_RUN_ID）：缺少 publish_bundle.json。"
+              else
+                echo "::warning::略過無法下載的 Artifact（Run $SELECTED_RUN_ID）。"
+              fi
+              CURRENT_SLOT=$((CURRENT_SLOT + 1))
+            done
+            [ "$FOUND_BUNDLE" = "true" ] || {
+              echo "::error::從所選順位起，最近 10 部候選影片都沒有可用的 publish_bundle.json。請重新執行製片流程產生新版發布素材。"
+              exit 1
+            }
           fi
 
           test -s publish_bundle.json || { echo "發布清單 publish_bundle.json 不存在或為空。"; exit 1; }
