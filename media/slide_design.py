@@ -111,7 +111,7 @@ def normalize_slide_design(slide, index=1):
                 continue
             raw_value = item.get("value")
             match = re.fullmatch(
-                r"\\s*[$€£]?\\s*([+-]?(?:\\d+(?:,\\d{3})*(?:\\.\\d+)?|\\.\\d+))\\s*([kmb])?\\s*%?\\s*",
+                r"\s*[$€£]?\s*([+-]?(?:\d+(?:,\d{3})*(?:\.\d+)?|\.\d+))\s*([kmb])?\s*%?\s*",
                 str(raw_value or ""), flags=re.I,
             )
             if not match:
