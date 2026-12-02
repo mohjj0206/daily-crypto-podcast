@@ -46,6 +46,10 @@ def _narration_sample_windows(narration_segments, *, count=3, max_segment_second
     if not rows:
         return []
     count = max(1, min(8, int(count)))
+    try:
+        max_segment_seconds = max(4.0, min(30.0, float(max_segment_seconds)))
+    except (TypeError, ValueError):
+        max_segment_seconds = 30.0
     selected = []
     if len(rows) <= count:
         selected = rows
@@ -108,14 +112,48 @@ def audit_final_audio(media_path, narration_segments, *, duration_seconds=None,
     speech_end = max(row[1] for row in spoken)
     if duration > 0:
         speech_end = min(speech_end, duration)
-    count = sample_count if sample_count is not None else int(os.environ.get("ASR_SAMPLE_COUNT", "3"))
-    window = window_seconds if window_seconds is not None else float(os.environ.get("ASR_WINDOW_SECONDS", "18"))
-    minimum = threshold if threshold is not None else float(os.environ.get("ASR_SIMILARITY_THRESHOLD", "0.36"))
-    windows = _narration_sample_windows(narration_segments, count=count)
+    try:
+        count = max(1, min(8, int(
+            sample_count if sample_count is not None else os.environ.get("ASR_SAMPLE_COUNT", "3")
+        )))
+    except (TypeError, ValueError):
+        count = 3
+    try:
+        window = max(4.0, min(30.0, float(
+            window_seconds if window_seconds is not None else os.environ.get("ASR_WINDOW_SECONDS", "18")
+        )))
+    except (TypeError, ValueError):
+        window = 18.0
+    try:
+        minimum = max(0.0, min(1.0, float(
+            threshold if threshold is not None else os.environ.get("ASR_SIMILARITY_THRESHOLD", "0.36")
+        )))
+    except (TypeError, ValueError):
+        minimum = 0.36
+    # Honour ASR_WINDOW_SECONDS: only compare complete TTS chunks that fit the
+    # requested window, avoiding silent configuration drift.
+    windows = _narration_sample_windows(
+        narration_segments, count=count, max_segment_seconds=window
+    )
     if not windows:
-        return {"status": "not_checked", "reason": "no_comparable_narration_chunks", "samples": []}
-    if not windows:
-        return {"status": "not_checked", "reason": "no_speech_windows", "samples": []}
+        return {
+            "status": "not_checked", "reason": "no_comparable_narration_chunks",
+            "samples": [], "requested_sample_count": count,
+            "requested_sample_window_seconds": round(window, 3),
+        }
+    sampled_intervals = sorted(
+        (max(speech_start, start), min(speech_end, start + length))
+        for start, length in windows if min(speech_end, start + length) > max(speech_start, start)
+    )
+    sampled_seconds, sampled_end = 0.0, None
+    for left, right in sampled_intervals:
+        if sampled_end is None or left > sampled_end:
+            sampled_seconds += right - left
+        elif right > sampled_end:
+            sampled_seconds += right - sampled_end
+        sampled_end = max(sampled_end or right, right)
+    narration_span = max(0.0, speech_end - speech_start)
+    sampled_coverage = min(1.0, sampled_seconds / narration_span) if narration_span else 0.0
     model_name = os.environ.get("ASR_MODEL", "base").strip() or "base"
     language = os.environ.get("ASR_LANGUAGE", "zh").strip() or "zh"
     cache_dir = os.environ.get("HF_HOME") or os.path.join(os.path.expanduser("~"), ".cache", "huggingface")
@@ -161,7 +199,12 @@ def audit_final_audio(media_path, narration_segments, *, duration_seconds=None,
     return {
         "status": "warning" if findings else "passed", "model": "faster-whisper/" + model_name,
         "device": "cpu", "compute_type": "int8", "language": language,
-        "sample_count": len(samples), "sample_window_seconds": round(sum(row[1] for row in windows), 3),
+        "sample_count": len(samples), "requested_sample_count": count,
+        "requested_sample_window_seconds": round(window, 3),
+        "sample_window_seconds": round(sum(row[1] for row in windows), 3),
+        "sampled_narration_seconds": round(sampled_seconds, 3),
+        "narration_span_seconds": round(narration_span, 3),
+        "sampled_narration_coverage_ratio": round(sampled_coverage, 4),
         "similarity_threshold": round(minimum, 4), "samples": samples, "findings": findings,
         "policy": "抽查最終 MP4 音軌；ASR 是診斷工具，不取代人工聽審，也不因辨識不確定而阻斷有效成片。",
     }
