@@ -125,9 +125,12 @@ def normalize_slide_design(slide, index=1):
                 continue
             bars.append({"label": _text(item.get("label"), 42), "value": _text(raw_value, 32),
                          "numeric_value": numeric, "unit": _text(item.get("unit"), 16),
-                         "detail": _text(item.get("detail") or item.get("period"), 80)})
+                         "period": _text(item.get("period"), 48),
+                         "detail": _text(item.get("detail"), 80)})
         units = {item["unit"] for item in bars}
-        if len(bars) < 2 or len(units) > 1 or not all(item["label"] for item in bars):
+        periods = {item["period"] for item in bars}
+        if (len(bars) < 2 or len(units) > 1 or len(periods) != 1
+                or not next(iter(periods), "") or not all(item["label"] for item in bars)):
             requested = "quote_impact"
             elements = {"quote": _text(raw.get("quote") or source.get("title"), 220),
                         "supporting_points": _items(source.get("highlights"), 3),
@@ -251,7 +254,7 @@ def build_bar_comparison_markup(elements, keywords):
         label = html.escape(_text(item.get("label"), 42))
         display_value = html.escape(_text(item.get("value"), 32))
         unit = html.escape(_text(item.get("unit"), 16))
-        detail = html.escape(_text(item.get("detail"), 80))
+        detail = html.escape(" · ".join(part for part in (_text(item.get("period"), 48), _text(item.get("detail"), 80)) if part))
         nodes.append('<article class="comparison-bar-row reveal-node"><div class="comparison-bar-heading"><strong>'
             + label + '</strong><span>' + display_value + unit + '</span></div><div class="comparison-bar-track">'
             + '<i class="' + tone + '" style="--bar-width:' + f"{width:.2f}" + '%"></i></div>'
