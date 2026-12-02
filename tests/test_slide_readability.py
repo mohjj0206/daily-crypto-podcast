@@ -42,10 +42,10 @@ class SlideReadabilityTests(unittest.TestCase):
 
     def test_daily_layout_recognizes_process_and_fund_flow_topics(self):
         for title in ("資金流向如何傳導", "交易流程解析", "驗證者如何運作"):
-            self.assertEqual(presentation.assign_daily_layout({"title": title}), "timeline_steps")
+            self.assertEqual(presentation.assign_daily_layout({"title": title}), "process_flow")
         self.assertEqual(
             presentation.assign_daily_layout({"title": "驗證流程", "layout": "process_flow"}),
-            "timeline_steps",
+            "process_flow",
         )
         self.assertEqual(
             presentation.assign_daily_layout({
@@ -53,11 +53,11 @@ class SlideReadabilityTests(unittest.TestCase):
                 "chart": "summary",
                 "role": "thermometer",
             }),
-            "timeline_steps",
+            "process_flow",
         )
         self.assertEqual(
             presentation.assign_daily_layout({"title": "資產變化", "body": "資金先流入交易所，再進入冷錢包"}),
-            "timeline_steps",
+            "process_flow",
         )
 
     def test_process_layout_is_available_and_flow_steps_reach_the_slide(self):
