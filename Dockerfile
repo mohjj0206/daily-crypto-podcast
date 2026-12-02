@@ -16,7 +16,9 @@ LABEL org.opencontainers.image.source="https://github.com/mohjj0206/daily-crypto
 
 # Include the tools used by the existing workflows (git commits, gh releases,
 # encrypted media-library handling, FFmpeg and Traditional Chinese typography).
-RUN mkdir -p -m 755 /etc/apt/keyrings \
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl \
+    && mkdir -p -m 755 /etc/apt/keyrings \
     && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
        -o /etc/apt/keyrings/githubcli-archive-keyring.gpg \
     && chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \
