@@ -131,6 +131,7 @@ jobs:
           ENABLE_YOUTUBE_UPLOAD: ${{ inputs.enable_youtube_upload }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
           GOOGLE_TTS_KEY: ${{ secrets.GOOGLE_TTS_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           TORCH_HOME: ${{ github.workspace }}/.cache/torch
