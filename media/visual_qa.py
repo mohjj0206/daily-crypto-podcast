@@ -14,7 +14,7 @@ FRAME_BYTES = FRAME_WIDTH * FRAME_HEIGHT * 3
 # not hard limits on how long an editorial slide may remain on screen.
 VISUAL_QA_PROFILES = {
     "short": {"sample_interval_seconds": 1.5, "max_samples": 48, "still_run_warning_seconds": 4.5},
-    "main": {"sample_interval_seconds": 6.0, "max_samples": 48, "still_run_warning_seconds": 24.0},
+    "main": {"sample_interval_seconds": 6.0, "max_samples": 360, "still_run_warning_seconds": 24.0},
 }
 
 
@@ -118,6 +118,13 @@ def profile_for_output(pipeline, label):
     return dict(VISUAL_QA_PROFILES[key])
 
 
+def _still_run_warning_threshold(profile, effective_interval):
+    """Do not claim to detect short stalls when sparse sampling cannot resolve them."""
+    configured = max(0.0, float(profile.get("still_run_warning_seconds") or 0.0))
+    sampling_resolution = max(0.0, float(effective_interval)) * 3.0
+    return round(max(configured, sampling_resolution), 3)
+
+
 def analyze_rendered_video(path, duration_seconds, *, pipeline="unknown", label="main",
                            sample_interval_seconds=None, max_samples=None):
     """Extract small RGB samples with FFmpeg and return diagnostics, never failing a render."""
@@ -146,7 +153,7 @@ def analyze_rendered_video(path, duration_seconds, *, pipeline="unknown", label=
             metrics.get("longest_still_run_samples", 0) * effective_interval, 3
         )
         metrics["longest_still_run_seconds"] = still_run_seconds
-        still_limit = float(profile["still_run_warning_seconds"])
+        still_limit = _still_run_warning_threshold(profile, effective_interval)
         if still_run_seconds >= still_limit:
             metrics["warnings"].append({
                 "code": "long_still_run_suspected",
@@ -158,7 +165,10 @@ def analyze_rendered_video(path, duration_seconds, *, pipeline="unknown", label=
             metrics["status"] = "warning"
         metrics.update({
             "profile": profile,
+            "requested_sample_interval_seconds": round(interval, 3),
             "sample_interval_seconds": round(effective_interval, 3),
+            "still_run_detection_limit_seconds": still_limit,
+            "sampling_resolution_limited": effective_interval > interval + 0.001,
             "analysis_method": "FFmpeg sampled RGB24 frames; luminance, adjacent-frame difference and format-specific still-run threshold",
         })
         return metrics

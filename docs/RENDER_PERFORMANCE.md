@@ -23,3 +23,8 @@ The B-roll pipeline now measures local asset-library lookup, episode candidate r
 ## In-process media catalog cache
 
 The media asset library now retains parsed catalog records for the lifetime of the production process. Repeated scene/reel searches reuse the parsed records instead of reopening every JSON metadata file. Catalog writes update the cached record, and pruning removes evicted entries from the cache. The cache is process-local only: it is not persisted between workflow runs and does not change asset ranking, license filters, or visual-relevance thresholds.
+
+
+## Long-form rendered visual QA sampling
+
+Main-programme frame sampling now allows up to 360 low-resolution samples rather than 48, while retaining the six-second target cadence when the episode length permits. If a longer programme still forces a wider interval, the report records the actual interval and marks the sampling resolution as limited. The still-frame warning threshold is raised to at least three actual sample intervals, preventing a sparse sample sequence from implying that a 24-second freeze was reliably checked. This is an explicit detection limit, not a pass on unobserved frames.
