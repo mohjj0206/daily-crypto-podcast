@@ -7,6 +7,9 @@ from media import main_renderer
 from media.slide_design import (
     build_metric_cards_markup,
     build_process_flow_markup,
+    build_timeline_markup,
+    build_bar_comparison_markup,
+    build_metric_spotlight_markup,
     build_news_highlight_markup,
     build_versus_split_markup,
     normalize_slide_design,
@@ -36,6 +39,73 @@ class SlideDesignTests(unittest.TestCase):
             round_trip = normalize_slide_design({**inferred, "layout": legacy})
             self.assertFalse(inferred["_layout_type_explicit"])
             self.assertEqual(round_trip["layout"], legacy)
+
+    def test_timeline_layout_builds_ordered_events_with_reveal_nodes(self):
+        design = normalize_slide_design({
+            "layout_type": "timeline",
+            "title": "監管事件發展",
+            "visual_elements": {"events": [
+                {"time": "週一", "title": "草案公布", "detail": "監管機關提出新規"},
+                {"time": "週三", "title": "市場反應", "detail": "交易量短線增加"},
+                {"time": "週五", "title": "後續觀察", "detail": "等待正式細則"},
+            ]},
+        })
+        markup, count = build_timeline_markup(design["visual_elements"], ["監管"])
+        self.assertEqual(design["layout"], "timeline_visual")
+        self.assertEqual(count, 3)
+        self.assertEqual(markup.count("editorial-timeline-event reveal-node"), 3)
+        self.assertIn("週一", markup)
+        self.assertIn("news-marker", markup)
+
+    def test_bar_comparison_only_accepts_comparable_numeric_values(self):
+        design = normalize_slide_design({
+            "layout_type": "bar_comparison",
+            "visual_elements": {"bars": [
+                {"label": "BTC", "value": 12.5, "unit": "%", "detail": "同一週"},
+                {"label": "ETH", "value": -4.0, "unit": "%", "detail": "同一週"},
+            ]},
+        })
+        markup, count = build_bar_comparison_markup(design["visual_elements"], [])
+        self.assertEqual(design["layout"], "bar_comparison")
+        self.assertEqual(count, 2)
+        self.assertIn('class="positive"', markup)
+        self.assertIn('class="negative"', markup)
+        self.assertIn("--bar-width:100.00%", markup)
+
+    def test_bar_comparison_rejects_mixed_units_and_invalid_values(self):
+        design = normalize_slide_design({
+            "layout_type": "bar_comparison",
+            "title": "不同口徑不可比較",
+            "visual_elements": {"bars": [
+                {"label": "BTC", "value": 100, "unit": "USD"},
+                {"label": "ETH", "value": 10, "unit": "%"},
+            ]},
+        })
+        self.assertEqual(design["layout_type"], "quote_impact")
+        self.assertEqual(design["layout"], "impact_quote")
+
+    def test_metric_spotlight_emphasizes_primary_value_and_period(self):
+        design = normalize_slide_design({
+            "layout_type": "metric_spotlight",
+            "visual_elements": {
+                "label": "BTC 現貨 ETF 淨流入", "value": "US$420M", "period": "單日",
+                "comparison_label": "前一交易日", "comparison_value": "US$180M",
+                "context": "資金流入明顯增加",
+            },
+        })
+        markup, count = build_metric_spotlight_markup(design["visual_elements"], ["420"])
+        self.assertEqual(design["layout"], "metric_spotlight")
+        self.assertEqual(count, 4)
+        self.assertIn("metric-spotlight-value", markup)
+        self.assertIn("US$420M", markup)
+        self.assertIn("前一交易日", markup)
+
+    def test_new_editorial_layouts_have_distinct_render_paths(self):
+        from media import slide_renderer
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn('elif layout == "timeline_visual"', source)
+        self.assertIn('elif layout == "bar_comparison"', source)
+        self.assertIn('elif layout == "metric_spotlight"', source)
 
     def test_quote_layout_keeps_speaker_and_asset_tags(self):
         design = normalize_slide_design({
