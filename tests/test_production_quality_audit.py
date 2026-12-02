@@ -77,6 +77,43 @@ class ProductionQualityAuditTests(unittest.TestCase):
         result = audit_production_quality(manifest, self._output())
         self.assertIn("slide_content_low_overlap", {item["code"] for item in result["findings"]})
 
+    def test_scene_relevance_all_unavailable_is_not_a_false_pass(self):
+        output = self._output()
+        output["rendered_scene_relevance_qa"] = {
+            "status": "unavailable", "attempted": 3,
+            "accepted": 0, "rejected": 0, "unavailable": 3,
+        }
+        result = audit_production_quality(self._manifest(), output, enable_asr=False)
+        scene = result["dimensions"]["rendered_scene_relevance"]
+        self.assertEqual(scene["status"], "not_checked")
+        self.assertEqual(scene["unavailable"], 3)
+        self.assertIn("rendered_scene_relevance", result["not_checked_dimensions"])
+        self.assertEqual(result["status"], "partial")
+
+    def test_scene_relevance_mixed_available_and_unavailable_is_partial(self):
+        output = self._output()
+        output["rendered_scene_relevance_qa"] = {
+            "status": "ok", "attempted": 4,
+            "accepted": 2, "rejected": 0, "unavailable": 2,
+        }
+        result = audit_production_quality(self._manifest(), output, enable_asr=False)
+        scene = result["dimensions"]["rendered_scene_relevance"]
+        self.assertEqual(scene["status"], "partial")
+        self.assertEqual(scene["accepted"], 2)
+        self.assertEqual(scene["unavailable"], 2)
+        self.assertEqual(result["status"], "partial")
+
+    def test_scene_relevance_rejection_remains_a_warning(self):
+        output = self._output()
+        output["rendered_scene_relevance_qa"] = {
+            "status": "warning", "attempted": 2,
+            "accepted": 1, "rejected": 1, "unavailable": 0,
+        }
+        result = audit_production_quality(self._manifest(), output, enable_asr=False)
+        self.assertEqual(result["dimensions"]["rendered_scene_relevance"]["status"], "warning")
+        self.assertIn("rendered_scene_relevance_warning", {item["code"] for item in result["findings"]})
+        self.assertEqual(result["status"], "warning")
+
     def test_final_audio_asr_warning_is_reported_separately(self):
         from unittest.mock import patch
         result = None
