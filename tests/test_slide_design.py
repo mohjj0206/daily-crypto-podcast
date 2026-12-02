@@ -17,6 +17,25 @@ from media.slide_design import (
 
 
 class SlideDesignTests(unittest.TestCase):
+    def test_editorial_plan_marks_model_selected_layout_as_explicit(self):
+        import script_writer
+        source = inspect.getsource(script_writer)
+        self.assertIn('if "layout_type" in item:', source)
+        self.assertIn('slide["_layout_type_explicit"] = True', source)
+
+    def test_explicit_timeline_layout_survives_legacy_layout_fallback(self):
+        design = normalize_slide_design({
+            "layout": "impact_quote",
+            "layout_type": "timeline",
+            "_layout_type_explicit": True,
+            "visual_elements": {"events": [
+                {"time": "週一", "title": "公告", "detail": "事件一"},
+                {"time": "週二", "title": "執行", "detail": "事件二"},
+            ]},
+        })
+        self.assertEqual(design["layout"], "timeline_visual")
+        self.assertEqual(design["layout_type"], "timeline")
+
     def test_main_renderer_forwards_explicit_layout_selection(self):
         source = inspect.getsource(main_renderer.render_main_video)
         self.assertIn('"_layout_type_explicit": planned_item.get("_layout_type_explicit", False)', source)
