@@ -22,7 +22,7 @@ class SlideDesignTests(unittest.TestCase):
         self.assertEqual(chart["layout"], "chart_spotlight")
         self.assertEqual(process["layout"], "timeline_steps")
 
-    def test_versus_split_validates_both_sides_and_escapes_html(self):
+    def test_quote_layout_keeps_speaker_and_asset_tags(self):\n        design = normalize_slide_design({\n            "layout_type": "quote_impact",\n            "visual_elements": {"quote": "BTC 的關鍵轉折", "speaker_tag": "以太喵", "asset_tag": "BTC"},\n        })\n        self.assertEqual(design["visual_elements"]["speaker_tag"], "以太喵")\n        self.assertEqual(design["visual_elements"]["asset_tag"], "BTC")\n\n    def test_versus_split_validates_both_sides_and_escapes_html(self):
         design = normalize_slide_design({
             "layout_type": "versus_split",
             "highlight_keywords": ["BTC"],
@@ -47,7 +47,7 @@ class SlideDesignTests(unittest.TestCase):
         markup, count = build_news_highlight_markup(design["visual_elements"], design["highlight_keywords"])
         self.assertEqual(count, 3)
         self.assertIn('class="news-marker"', markup)
-        self.assertEqual(markup.count('class="reveal-node"'), 3)
+        self.assertEqual(markup.count("reveal-node"), 3)
 
     def test_metric_cards_are_bounded_to_four_and_revealed_individually(self):
         design = normalize_slide_design({
