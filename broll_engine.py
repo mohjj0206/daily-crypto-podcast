@@ -599,7 +599,7 @@ def _library_manifest(record, query, orient):
     return item
 
 
-def _save_short_library_clip(source_path, metadata, orient, query):
+def _save_short_library_clip(source_path, metadata, orient, query, visual_relevance=None):
     """Store a compact 4-second derivative for future reuse; never store the raw stock file."""
     width, height = _ORIENTATION_WH[orient]
     with tempfile.TemporaryDirectory(prefix="asset_library_clip_") as work:
@@ -616,7 +616,7 @@ def _save_short_library_clip(source_path, metadata, orient, query):
             subprocess.run(command, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             if not os.path.isfile(clip_path):
                 return None
-            return media_asset_library.register_asset_file(
+            record = media_asset_library.register_asset_file(
                 clip_path,
                 media_type="video",
                 provider="Pixabay",
@@ -634,6 +634,12 @@ def _save_short_library_clip(source_path, metadata, orient, query):
                 attribution_required=False,
                 auto_reuse=True,
             )
+            if record and visual_relevance and visual_relevance.get("available"):
+                media_asset_library.set_visual_screening(
+                    record, query, visual_relevance,
+                    "open_clip:ViT-B-32:laion2b_s34b_b79k",
+                )
+            return record
         except (OSError, subprocess.CalledProcessError) as error:
             print(f"[Asset Library] 無法建立 4 秒素材副本：{error}")
             return None
@@ -817,7 +823,7 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
                 "visual_relevance": visual,
             })
             _audit_broll("selected", query=query, provider="Pixabay", asset_id=str(video_id), title=str(hit.get("tags") or query), relevance=relevance, visual_relevance=visual)
-            library_record = _save_short_library_clip(local, hit, orient, query)
+            library_record = _save_short_library_clip(local, hit, orient, query, visual)
             if library_record:
                 media_asset_library.mark_asset_used(library_record)
                 _episode_manifest[-1]["library_asset_key"] = library_record.get("asset_key", "")
@@ -1169,6 +1175,10 @@ def fetch_pixabay_broll_reel(
                     )
                     library_key = (library_record or {}).get("asset_key", "")
                     if library_record:
+                        media_asset_library.set_visual_screening(
+                            library_record, source_query, visual,
+                            "open_clip:ViT-B-32:laion2b_s34b_b79k",
+                        )
                         media_asset_library.mark_asset_used(library_record)
                 else:
                     library_key = str(hit.get("library_asset_key") or "")
