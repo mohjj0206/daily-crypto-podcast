@@ -153,9 +153,16 @@ def _aggregate_queries(runs):
         posterior = (successes + 1.0) / (attempts + 2.0)
         confidence = attempts / float(attempts + 4.0)
         exploration = 0.05 / math.sqrt(attempts + 1.0)
+        rejection_rate = row["visual_rejections"] / float(
+            max(1, row["candidate_count"] + row["visual_rejections"])
+        )
         row["bayesian_success_rate"] = round(posterior, 4)
         row["confidence"] = round(confidence, 4)
-        row["rank_score"] = round(confidence * posterior + (1.0 - confidence) * 0.5 + exploration, 5)
+        row["visual_rejection_rate"] = round(rejection_rate, 4)
+        row["rank_score"] = round(
+            confidence * posterior + (1.0 - confidence) * 0.5
+            + exploration - min(0.15, rejection_rate * 0.15), 5
+        )
         result[query] = row
     ordered = sorted(result.items(), key=lambda item: (item[1]["rank_score"], item[1]["last_seen"]), reverse=True)
     return dict(ordered[:MAX_QUERIES])
@@ -266,7 +273,7 @@ def rank_queries(queries, *, local_feedback=None, policy_path=None):
         local_selected = max(0, int(local.get("selected") or 0))
         local_no_hits = max(0, int(local.get("no_hits") or 0))
         if local_attempts or local_selected:
-            local_rate = (local_selected + 1.0) / (local_attempts + 2.0)
+            local_rate = (1.0 + (1.0 if local_selected else 0.0)) / (local_attempts + 2.0)
             local_confidence = local_attempts / float(local_attempts + 3.0)
             score_value = max(
                 score_value,
