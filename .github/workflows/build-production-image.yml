@@ -79,3 +79,40 @@ jobs:
             copilot --version
             python -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); b=p.chromium.launch(headless=True); b.close(); p.stop(); print(\"Chromium launch: OK\")"
           '
+
+  container-runtime-smoke:
+    if: ${{ github.event_name == 'push' }}
+    needs: build
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/${{ github.repository }}:sha-${{ github.sha }}
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    defaults:
+      run:
+        shell: bash
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Checkout repository inside production container
+        uses: actions/checkout@v4
+
+      - name: Verify GitHub Actions cache inside production container
+        uses: actions/cache@v4
+        with:
+          path: .container-runtime-smoke-cache
+          key: container-runtime-smoke-${{ runner.os }}-${{ github.sha }}
+
+      - name: Verify production container runtime
+        run: |
+          set -euo pipefail
+          python -c "import torch, torchvision, open_clip, faster_whisper, playwright, scripts.ai_provider; print('Production Python imports: OK')"
+          ffmpeg -version | head -n 1
+          git --version
+          gh --version | head -n 1
+          node --version
+          copilot --version
+          mkdir -p .container-runtime-smoke-cache
+          echo "GitHub Actions container runtime: OK"
