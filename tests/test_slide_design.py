@@ -22,7 +22,15 @@ class SlideDesignTests(unittest.TestCase):
         self.assertEqual(chart["layout"], "chart_spotlight")
         self.assertEqual(process["layout"], "timeline_steps")
 
-    def test_quote_layout_keeps_speaker_and_asset_tags(self):\n        design = normalize_slide_design({\n            "layout_type": "quote_impact",\n            "visual_elements": {"quote": "BTC 的關鍵轉折", "speaker_tag": "以太喵", "asset_tag": "BTC"},\n        })\n        self.assertEqual(design["visual_elements"]["speaker_tag"], "以太喵")\n        self.assertEqual(design["visual_elements"]["asset_tag"], "BTC")\n\n    def test_versus_split_validates_both_sides_and_escapes_html(self):
+    def test_quote_layout_keeps_speaker_and_asset_tags(self):
+        design = normalize_slide_design({
+            "layout_type": "quote_impact",
+            "visual_elements": {"quote": "BTC 的關鍵轉折", "speaker_tag": "以太喵", "asset_tag": "BTC"},
+        })
+        self.assertEqual(design["visual_elements"]["speaker_tag"], "以太喵")
+        self.assertEqual(design["visual_elements"]["asset_tag"], "BTC")
+
+    def test_versus_split_validates_both_sides_and_escapes_html(self):
         design = normalize_slide_design({
             "layout_type": "versus_split",
             "highlight_keywords": ["BTC"],
