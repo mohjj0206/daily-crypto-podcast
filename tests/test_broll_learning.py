@@ -145,6 +145,31 @@ class BrollLearningPolicyTests(unittest.TestCase):
             )
             self.assertEqual(ranked[0], "fresh specific topic query")
 
+
+    def test_test_mode_learning_report_does_not_persist_production_history(self):
+        from unittest.mock import patch
+        from scripts.production_learning import generate_learning_report
+
+        with tempfile.TemporaryDirectory() as directory:
+            qa_path = os.path.join(directory, "qa.json")
+            history_path = os.path.join(directory, "history.json")
+            report_path = os.path.join(directory, "report.json")
+            policy_path = os.path.join(directory, "policy.json")
+            with open(qa_path, "w", encoding="utf-8") as handle:
+                json.dump({
+                    "run_id": "test-run", "pipeline": "daily",
+                    "technical_status": "passed", "outputs": {},
+                }, handle)
+            with patch.dict(os.environ, {"TEST_MODE": "true"}):
+                report = generate_learning_report(
+                    qa_path, history_path=history_path, report_path=report_path,
+                    policy_path=policy_path,
+                )
+            self.assertTrue(report["test_mode"])
+            self.assertFalse(os.path.exists(history_path))
+            self.assertFalse(os.path.exists(policy_path))
+            self.assertTrue(os.path.isfile(report_path))
+
     def test_unseen_queries_remain_available_for_exploration(self):
         self.assertEqual(
             broll_learning.rank_queries(["first new query", "second new query"], policy_path="/missing/policy.json"),
