@@ -242,6 +242,30 @@ class BrollPolicyTests(unittest.TestCase):
         self.assertIn("subtitle_after_narration", codes)
         self.assertEqual(result["status"], "warning")
 
+    def test_subtitle_coverage_is_clipped_to_narration_window(self):
+        result = analyze_subtitle_timeline(
+            [(0.0, 1.0, "before"), (2.0, 3.0, "inside"), (4.0, 6.0, "after")],
+            narration_start=1.0,
+            narration_end=4.0,
+        )
+        self.assertEqual(result["covered_seconds"], 1.0)
+        self.assertEqual(result["uncovered_seconds"], 2.0)
+        self.assertEqual(result["coverage_ratio"], 0.3333)
+        codes = {item["code"] for item in result["warnings"]}
+        self.assertIn("subtitle_before_narration", codes)
+        self.assertIn("subtitle_after_narration", codes)
+        self.assertIn("subtitle_coverage_gap", codes)
+
+    def test_subtitle_coverage_gap_is_reported_even_with_valid_events(self):
+        result = analyze_subtitle_timeline(
+            [(1.0, 1.4, "first"), (2.0, 3.0, "second")],
+            narration_start=1.0,
+            narration_end=3.0,
+        )
+        gap = next(item for item in result["warnings"] if item["code"] == "subtitle_coverage_gap")
+        self.assertEqual(gap["uncovered_seconds"], 0.6)
+        self.assertEqual(gap["gap_count"], 1)
+
     def test_subtitle_timeline_analyzer_reports_missing_events_and_coverage(self):
         missing = analyze_subtitle_timeline([], narration_start=1.0, narration_end=3.0)
         self.assertIn("missing_subtitle_events", [item["code"] for item in missing["warnings"]])

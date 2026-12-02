@@ -77,6 +77,27 @@ class ProductionQualityAuditTests(unittest.TestCase):
         result = audit_production_quality(manifest, self._output())
         self.assertIn("slide_content_low_overlap", {item["code"] for item in result["findings"]})
 
+    def test_internal_visual_and_subtitle_timeline_defects_are_surfaced(self):
+        manifest = self._manifest()
+        manifest["visual_timeline"] = [
+            {"segment": 1, "start_seconds": 0.0, "end_seconds": 2.0, "duration_seconds": 2.0},
+            {"segment": 2, "start_seconds": 2.8, "end_seconds": 5.0, "duration_seconds": 2.2},
+        ]
+        manifest["subtitle_timeline"] = [
+            {"segment": 1, "start_seconds": 0.0, "end_seconds": 2.0, "text": "比特幣挖礦需要算力"},
+            {"segment": 2, "start_seconds": 1.6, "end_seconds": 5.0, "text": "需要電力成本"},
+        ]
+        manifest["extra"]["narration_segments"] = [
+            {"segment": 1, "start_seconds": 0.0, "end_seconds": 5.0, "text": "比特幣挖礦需要算力與電力成本"}
+        ]
+        result = audit_production_quality(manifest, self._output(), enable_asr=False)
+        dimensions = result["dimensions"]
+        self.assertEqual(dimensions["visual_timeline_integrity"]["status"], "warning")
+        self.assertIn("timeline_gap", {item["code"] for item in dimensions["visual_timeline_integrity"]["warnings"]})
+        self.assertEqual(dimensions["subtitle_timeline_integrity"]["status"], "warning")
+        self.assertIn("subtitle_overlap", {item["code"] for item in dimensions["subtitle_timeline_integrity"]["warnings"]})
+        self.assertEqual(result["status"], "warning")
+
     def test_scene_relevance_all_unavailable_is_not_a_false_pass(self):
         output = self._output()
         output["rendered_scene_relevance_qa"] = {

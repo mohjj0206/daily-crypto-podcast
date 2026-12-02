@@ -284,3 +284,11 @@ The cache does not bypass the visual acceptance threshold, reuse a clip already 
 ## Learning from unavailable QA evidence
 
 The production learning report records frame-analysis and scene-relevance checks that were skipped or unavailable as separate infrastructure/evidence findings. These findings generate recovery recommendations but are not counted as rejected B-roll queries. Only an actual semantic rejection may demote a search phrase; unavailable model or frame evidence must never train the asset selector as if the asset were irrelevant.
+
+
+## Phase 12 — internal timeline integrity surfaced in post-render QA
+
+- The post-render quality audit now exposes visual interval gaps, overlaps, non-positive durations and declared-duration mismatches as a dedicated dimension.
+- Subtitle interval integrity is audited independently: out-of-window events, overlapping caption events and uncovered narration windows are reported with exact time ranges.
+- Subtitle coverage is clipped to the narration window before calculating the ratio. Captions placed before/after speech can no longer inflate the apparent coverage score.
+- Timeline defects remain advisory quality findings; they do not silently convert an otherwise valid MP4 into a technical render failure. Missing timeline evidence remains `not_checked`.
