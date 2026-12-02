@@ -8,6 +8,7 @@ Python process. It is used only for text generation; all CLI tools are denied.
 import json
 import os
 import re
+from datetime import datetime, timezone
 import shutil
 import subprocess
 import time
@@ -40,12 +41,22 @@ def reuse_script_enabled():
 
 def _record_provider_metric(provider, outcome, started_at, **details):
     metric = {
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "provider": provider,
         "outcome": outcome,
         "duration_seconds": round(time.monotonic() - started_at, 3),
+        "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+        "pipeline": os.environ.get("MODE", "unknown"),
     }
     metric.update(details)
-    print("[AI_PROVIDER_METRIC] " + json.dumps(metric, ensure_ascii=False, sort_keys=True))
+    line = json.dumps(metric, ensure_ascii=False, sort_keys=True)
+    print("[AI_PROVIDER_METRIC] " + line)
+    try:
+        metrics_path = os.environ.get("AI_PROVIDER_METRICS_PATH", "ai_provider_usage.jsonl")
+        with open(metrics_path, "a", encoding="utf-8") as handle:
+            handle.write(line + "\\n")
+    except OSError as error:
+        print(f"[AI Provider] 無法寫入用量紀錄（不影響製片）：{type(error).__name__}")
 
 
 def _call_copilot_fallback(prompt_txt, max_output_tokens=8192, timeout=240, json_mode=False):
@@ -148,9 +159,11 @@ def _call_copilot_fallback(prompt_txt, max_output_tokens=8192, timeout=240, json
 
 def _call_openrouter_fallback(prompt_txt, max_output_tokens=8192, timeout=240, json_mode=False):
     """Gemini 失敗時使用 OpenRouter；其失敗後才嘗試 Copilot CLI。"""
+    started_at = time.monotonic()
     api_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
     if not api_key:
         print("[OpenRouter] 未設定 OPENROUTER_API_KEY，略過第二層備援。")
+        _record_provider_metric("openrouter", "skipped", started_at, reason="missing_api_key")
         return _call_copilot_fallback(
             prompt_txt, max_output_tokens=max_output_tokens, timeout=timeout, json_mode=json_mode
         )
@@ -207,6 +220,7 @@ def _call_openrouter_fallback(prompt_txt, max_output_tokens=8192, timeout=240, j
                     raise ValueError("OpenRouter 回應缺少有效的 message.content")
 
                 print(f"[OpenRouter 備援成功] 模型：{or_model}")
+                _record_provider_metric("openrouter", "success", started_at, model=or_model, output_chars=len(content))
                 return content.strip()
 
             except urllib.error.HTTPError as error:
@@ -244,6 +258,10 @@ def _call_openrouter_fallback(prompt_txt, max_output_tokens=8192, timeout=240, j
                 break
 
     print(f"[OpenRouter] 所有免費模型皆未能產生有效文字；最後錯誤：{last_err}")
+    _record_provider_metric(
+        "openrouter", "error", started_at,
+        error_type=type(last_err).__name__ if last_err else "NoUsableResponse",
+    )
     copilot_result = _call_copilot_fallback(
         prompt_txt, max_output_tokens=max_output_tokens, timeout=timeout, json_mode=json_mode
     )
@@ -266,6 +284,7 @@ def call_gemini(prompt_txt, max_output_tokens=8192, timeout=240, json_mode=False
     if custom_model:
         models = [custom_model] + [model for model in models if model != custom_model]
 
+    gemini_started_at = time.monotonic()
     last_err = None
     generation_config = {"maxOutputTokens": max_output_tokens}
     if json_mode:
@@ -276,6 +295,7 @@ def call_gemini(prompt_txt, max_output_tokens=8192, timeout=240, json_mode=False
 
     if not api_key:
         print("[Gemini] 未設定 GEMINI_API_KEY，略過第一層備援。")
+        _record_provider_metric("gemini", "skipped", gemini_started_at, reason="missing_api_key")
     else:
         for model in models:
             g_url = (
@@ -294,6 +314,7 @@ def call_gemini(prompt_txt, max_output_tokens=8192, timeout=240, json_mode=False
                     res = json.loads(urllib.request.urlopen(req, timeout=timeout).read().decode("utf-8"))
                     text = res["candidates"][0]["content"]["parts"][0]["text"]
                     if isinstance(text, str) and text.strip():
+                        _record_provider_metric("gemini", "success", gemini_started_at, model=model, output_chars=len(text))
                         return text.strip()
                     raise ValueError(f"Gemini model '{model}' returned empty content")
                 except urllib.error.HTTPError as error:
@@ -323,6 +344,12 @@ def call_gemini(prompt_txt, max_output_tokens=8192, timeout=240, json_mode=False
                     print(f"Error calling Gemini model '{model}': {error}")
                     last_err = error
                     break
+
+    if api_key:
+        _record_provider_metric(
+            "gemini", "error", gemini_started_at,
+            error_type=type(last_err).__name__ if last_err else "NoUsableResponse",
+        )
 
     # Keep the original compatibility facade: OpenRouter is always attempted
     # before Copilot, including when Gemini credentials are absent.
