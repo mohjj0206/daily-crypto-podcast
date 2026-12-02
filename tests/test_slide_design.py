@@ -129,6 +129,7 @@ class SlideDesignTests(unittest.TestCase):
         self.assertIn('elif layout == "timeline_visual"', source)
         self.assertIn('elif layout == "bar_comparison"', source)
         self.assertIn('elif layout == "metric_spotlight"', source)
+        self.assertIn('"timeline_visual", "bar_comparison", "metric_spotlight"', source)
 
     def test_quote_layout_keeps_speaker_and_asset_tags(self):
         design = normalize_slide_design({
