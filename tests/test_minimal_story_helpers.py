@@ -28,6 +28,14 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
         self.assertIn("拒絕產生過短節目", source)
         self.assertIn("拒絕再次產生超長影片", source)
 
+    def test_underlength_condensation_gets_one_expansion_retry_without_lowering_gate(self):
+        import inspect
+        source = inspect.getsource(build_minimal_story._condense_transcript_story)
+        self.assertIn("啟動一次定向擴寫", source)
+        self.assertIn("retry_spoken_chars", source)
+        self.assertIn("已嘗試一次定向擴寫仍不足", source)
+        self.assertIn("拒絕產生過短節目", source)
+
     def test_actual_tts_duration_gate_stops_overlong_render_before_browser_capture(self):
         self.assertEqual(build_minimal_story._max_story_narration_seconds(), 36.5 * 60)
         with patch.dict(os.environ, {"MINI_STORY_MAX_NARRATION_MINUTES": "32"}):
