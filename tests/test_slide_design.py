@@ -80,6 +80,14 @@ class SlideDesignTests(unittest.TestCase):
         self.assertEqual(markup, "")
         self.assertEqual(count, 0)
 
+    def test_animated_slide_css_escapes_braces_inside_python_f_string(self):
+        from media import slide_renderer
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn(".metric-cards-layout .reveal-node.is-dimmed{{display:flex", source)
+        self.assertIn(".metric-cards-layout .reveal-node.is-active{{display:flex", source)
+        self.assertIn(".news-highlight-layout .reveal-node.is-dimmed{{display:block", source)
+        self.assertIn(".news-highlight-layout .reveal-node.is-active{{display:block", source)
+
     def test_process_flow_css_supports_four_nodes_without_clipping(self):
         from media.slide_design import SLIDE_DESIGN_CSS
         self.assertIn(".process-flow-layout", SLIDE_DESIGN_CSS)
