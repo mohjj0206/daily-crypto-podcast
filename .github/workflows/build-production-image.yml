@@ -99,6 +99,9 @@ jobs:
       - name: Checkout repository inside production container
         uses: actions/checkout@v4
 
+      - name: Prepare container cache directory
+        run: mkdir -p .container-runtime-smoke-cache
+
       - name: Verify GitHub Actions cache inside production container
         uses: actions/cache@v4
         with:
