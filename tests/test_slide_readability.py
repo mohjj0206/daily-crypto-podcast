@@ -101,7 +101,7 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("text-align:center !important", source)
         self.assertIn("-webkit-line-clamp:unset !important", source)
         self.assertIn("overflow-wrap:anywhere !important", source)
-        self.assertIn("font-size:clamp(38px,3.05vw,54px)", source)
+        self.assertIn("font-size:clamp(30px,2.45vw,42px)", source)
 
     def test_overlay_title_uses_large_responsive_type(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
