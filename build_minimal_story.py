@@ -508,7 +508,7 @@ def _condense_transcript_story(material, prices, source_acts, target_min_chars, 
     accepted_slides = {}
     accepted_chars = {}
     act_attempts = {title: 0 for title in source_acts}
-    batch_size = 2
+    batch_size = 3
 
     def dialogue_chars(slides):
         total = 0
