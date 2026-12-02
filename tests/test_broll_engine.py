@@ -417,7 +417,10 @@ class BrollLocalLibraryTests(unittest.TestCase):
                 "duration_seconds": 4,
             }
             broll_engine.reset_episode_rotation()
-            with patch.object(broll_engine.media_asset_library, "find_assets", return_value=[record]) as find, \
+            with patch.object(
+                broll_engine.media_asset_library, "find_assets_many",
+                side_effect=lambda queries, **kwargs: {query: [record] for query in queries},
+            ) as find, \
                  patch.object(broll_engine, "_api_key", return_value=""), \
                  patch.object(broll_engine, "_query_pixabay") as online:
                 result = broll_engine.fetch_pixabay_broll(
