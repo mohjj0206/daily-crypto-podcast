@@ -12,6 +12,22 @@ on:
           - daily
           - story
           - tutorial
+      video_slot:
+        description: '從最近成功製作的影片中選擇（1 為最新；只列出 main 分支成功且未過期的影片）'
+        required: true
+        default: '1'
+        type: choice
+        options:
+          - '1'
+          - '2'
+          - '3'
+          - '4'
+          - '5'
+          - '6'
+          - '7'
+          - '8'
+          - '9'
+          - '10'
       source_run_id:
         description: '進階：手動指定 Run ID；一般使用請留空並從上方清單順位選擇'
         required: false
@@ -67,6 +83,7 @@ jobs:
           PIPELINE_TYPE: ${{ inputs.pipeline_type }}
           SOURCE_RUN_ID: ${{ inputs.source_run_id }}
           SOURCE_ARTIFACT_NAME: ${{ inputs.source_artifact_name }}
+          VIDEO_SLOT: ${{ inputs.video_slot }}
         run: |
           set -euo pipefail
           case "$PIPELINE_TYPE" in
