@@ -89,6 +89,8 @@ def build_versus_split_markup(elements, keywords):
 def build_news_highlight_markup(elements, keywords):
     source, headline = _text(elements.get("source"),80), _text(elements.get("headline"),160)
     excerpt, takeaway = _text(elements.get("excerpt"),420), _text(elements.get("takeaway"),180)
+    if not source or not headline or not excerpt:
+        return "", 0
     source_html = '<span class="news-source">' + html.escape(source) + "</span>" if source else ""
     takeaway_html = '<p class="news-takeaway reveal-node">' + _highlight(takeaway,keywords) + "</p>" if takeaway else ""
     headline_html = '<h2 class="reveal-node">' + _highlight(headline,keywords) + "</h2>"
@@ -106,7 +108,7 @@ def build_metric_cards_markup(elements, keywords):
         trend_html = '<span class="metric-trend">' + trend + "</span>" if trend else ""
         detail_html = '<p class="metric-detail">' + detail + "</p>" if detail else ""
         markup.append('<article class="metric-card reveal-node"><span class="metric-label">' + label + '</span><strong class="metric-value">' + value + "</strong>" + trend_html + detail_html + "</article>")
-    if not markup: return "", 0
+    if len(markup) < 2: return "", 0
     return '<section class="content metric-cards-layout" style="display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-content:center!important;gap:22px!important;">' + "".join(markup) + "</section>", len(markup)
 
 SLIDE_DESIGN_CSS = """
