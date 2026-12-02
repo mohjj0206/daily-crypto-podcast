@@ -325,15 +325,15 @@ def _section_covered_by_tagged_slides(title, slides, required_sections):
 def _custom_target_range(material):
     """依原稿規模設定可製播的深度節目篇幅，避免數萬字原稿變成兩小時以上影片。"""
     source_chars = len(material or "")
-    # 中文旁白實際速度依 TTS、數字與停頓而異；12k～15k 字通常落在約 25～35 分鐘。
-    # 仍保留足夠篇幅呈現每個章節的證據、因果、反方與限制，不以硬切音訊縮短片長。
+    # 實際 TTS 回測顯示，超過 11k 中文字可能超出 35 分鐘；長原稿先以 10k～12k 字為目標。
+    # 逐幕濃縮仍須保留每章證據、因果、反方與限制；不以硬切音訊縮短片長。
     if source_chars <= 8000:
         return 5000, 7000
     if source_chars <= 16000:
         return 8000, 10500
     if source_chars <= 30000:
         return 10000, 13000
-    return 12000, 15000
+    return 10000, 12000
 
 
 def _extract_source_section_blocks(material, section_titles):
