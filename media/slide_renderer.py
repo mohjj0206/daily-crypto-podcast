@@ -136,7 +136,7 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
         "summary": "impact_quote",
     }
     layout = layout_alias.get(raw_layout, raw_layout)
-    if layout not in {"impact_quote", "versus_clash", "chart_spotlight", "timeline_steps", "news_highlight", "metric_cards", "process_flow"}:
+    if layout not in {"impact_quote", "versus_clash", "chart_spotlight", "timeline_steps", "news_highlight", "metric_cards", "process_flow", "timeline_visual", "bar_comparison", "metric_spotlight"}:
         layout = "chart_spotlight" if chart_markup else "impact_quote"
     if layout == "chart_spotlight" and not chart_markup:
         layout = "impact_quote"
