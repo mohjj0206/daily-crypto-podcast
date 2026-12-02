@@ -1402,7 +1402,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
     let clockOffset = 0;
     function apply(activeIndex) {{
       const hasActiveOverlay = activeIndex >= 0 && activeIndex < nodes.length;
-      const cumulativeTimeline = !!document.querySelector(".timeline-steps-layout, .metric-cards-layout, .news-highlight-layout");
+      const cumulativeTimeline = !!document.querySelector(".timeline-steps-layout, .metric-cards-layout, .news-highlight-layout, .editorial-timeline-layout, .bar-comparison-layout, .metric-spotlight-layout");
       const arrows = Array.from(document.querySelectorAll(".timeline-arrow"));
       if (frame) frame.classList.toggle("is-overlay-hidden", !hasActiveOverlay);
       for (let i = 0; i < nodes.length; i++) {{
