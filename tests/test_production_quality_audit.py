@@ -119,6 +119,21 @@ class ProductionQualityAuditTests(unittest.TestCase):
         self.assertIn("visual_transition_repetition", {item["code"] for item in dimension["warnings"]})
         self.assertIn("visual_motion_repetition", {item["code"] for item in result["findings"]})
 
+    def test_incomplete_motion_and_transition_metadata_is_audited(self):
+        manifest = self._manifest()
+        manifest["visual_timeline"][0]["motion"] = "pan_left"
+        manifest["visual_timeline"][0]["transition"] = "wipe"
+        manifest["visual_timeline"].append({
+            "segment": 2, "start_seconds": 5.0, "end_seconds": 10.0,
+            "duration_seconds": 5.0, "motion": "parallax",
+            "title": "延伸分析", "slide_text": "比特幣挖礦與能源",
+        })
+        result = audit_production_quality(manifest, self._output(), enable_asr=False)
+        effects = result["dimensions"]["visual_effect_coverage"]
+        self.assertEqual(effects["status"], "partial")
+        self.assertEqual(effects["missing_transition_segments"], [2])
+        self.assertIn("visual_effect_metadata_incomplete", {item["code"] for item in result["findings"]})
+
     def test_reused_visual_asset_is_reported_as_its_own_quality_dimension(self):
         manifest = self._manifest()
         manifest["visual_timeline"][0]["asset_ids"] = ["pixabay:123"]

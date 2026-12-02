@@ -248,6 +248,7 @@ _RECOMMENDATIONS = {
     "rendered_visual_qa_unavailable": "檢查 FFmpeg 影格抽取、輸入 MP4 可讀性與抽樣執行錯誤；檢查缺席不能視為通過。",
     "visual_motion_repetition": "檢查同集簡報的 motion 分布與分鏡設定；在不犧牲資訊可讀性的前提下輪替縮放、平移與視差，避免全片只用單一鏡頭動作。",
     "visual_transition_repetition": "檢查同集 transition 分布；在保留 cut 作為中性剪接的前提下，適度輪替 fade、dissolve、wipe，避免每頁使用相同入場效果。",
+    "visual_effect_metadata_incomplete": "檢查每日簡報是否將解析後的 camera motion 與 transition 傳入渲染器，並確認主視覺時間軸保留同一組實際效果資料。",
     "rendered_scene_relevance_incomplete": "檢查 OpenCLIP 模型載入、影格擷取及執行環境；先恢復 QA 可用性，不要把無法判讀的素材當成相關或不相關。",
     "rendered_visual_integrity_warning": "依報告時間點抽查成片畫面，修正黑畫面、停格、解碼或合成問題。",
     "rendered_scene_relevance_warning": "依抽樣時間點檢查實際畫面與該頁主題，修正 visual_query 或素材選擇。",

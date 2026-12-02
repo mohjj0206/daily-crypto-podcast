@@ -526,7 +526,6 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                         else "side_panel" if visual_type in ("photo", "infographic")
                         else "full_bleed"
                     ),
-                    "motion": planned_item.get("motion") or "slow_zoom_in",
                     "overlay_text": planned_item.get("overlay_text") or "",
                     "emphasis_words": planned_item.get("emphasis_words") or [],
                     "reveal_count": len(slide_reveal_map.get(idx) or []),

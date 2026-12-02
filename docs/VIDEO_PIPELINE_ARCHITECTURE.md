@@ -333,3 +333,11 @@ The production learning report records frame-analysis and scene-relevance checks
 - The post-render QA report summarizes motion and transition distributions and flags a single camera move or animated entrance dominating more than 80% of at least five scenes.
 - Neutral hard cuts are excluded from animated-transition repetition scoring; a report with no motion/transition metadata remains `not_checked`.
 - Repetition findings feed the cross-run learning report with deterministic recommendations. The audit does not randomly change editorial choices or penalize deliberate explicit settings.
+
+
+## Phase 17 — validate the resolved slide-motion and transition contract
+
+- The Daily Main visual timeline now retains the resolved camera motion and transition exactly once; an older duplicate dictionary key that overwrote the resolved motion is removed.
+- Timeline normalization preserves transition metadata alongside motion.
+- Post-render QA reports per-scene motion/transition coverage and the distribution of applied effects. Partial metadata becomes a learning finding; fully absent metadata is marked not checked rather than passed.
+- This validates the renderer contract and its report evidence. It does not claim a human visual review of the resulting MP4.

@@ -150,7 +150,10 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
             "status": "not_checked", "reason": "缺少旁白或字幕時間事件"
         }
 
-    from media.broll_policy import analyze_visual_asset_diversity, analyze_visual_motion_diversity
+    from media.broll_policy import (
+        analyze_visual_asset_diversity, analyze_visual_motion_diversity,
+        analyze_visual_effect_coverage,
+    )
     asset_diversity = analyze_visual_asset_diversity(visuals)
     motion_diversity = analyze_visual_motion_diversity(visuals)
     dimensions["visual_asset_diversity"] = {
@@ -189,6 +192,23 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
     for item in motion_diversity["warnings"]:
         finding(item.get("code", "visual_motion_diversity"),
                 item.get("message", "鏡頭運動／轉場分布需要檢查"), item)
+
+    effect_coverage = analyze_visual_effect_coverage(visuals)
+    dimensions["visual_effect_coverage"] = {
+        **effect_coverage,
+        "status": (
+            "passed" if effect_coverage["status"] == "ok"
+            else "partial" if effect_coverage["status"] == "partial"
+            else "not_checked"
+        ),
+        "method": "resolved per-scene camera motion and entrance transition metadata",
+    }
+    if effect_coverage["status"] == "partial":
+        finding(
+            "visual_effect_metadata_incomplete",
+            "部分簡報場景缺少有效的運鏡或轉場記錄，無法完整驗收實際套用的視覺效果",
+            effect_coverage,
+        )
 
     # 1. Actual MP4 duration versus the authored visual timeline.
     try:
