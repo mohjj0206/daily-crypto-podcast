@@ -11,7 +11,7 @@ import re
 from collections import defaultdict
 from datetime import datetime, timezone
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 MAX_RUNS = 100
 MAX_QUERIES = 240
 
@@ -142,7 +142,8 @@ def _extract_run_query_metrics(audit_path, qa_report_path=None):
                 "attempts": 0, "candidate_count": 0, "selected_assets": 0,
                 "visual_rejections": 0, "post_render_rejections": 0, "selected": False,
             })
-            row["visual_rejections"] += 1
+            # Keep post-render findings in their own bucket. Counting the same
+            # rejection in both fields would overweight it in the aggregate rate.
             row["post_render_rejections"] += 1
 
     for query, row in metrics.items():
@@ -172,11 +173,16 @@ def _aggregate_queries(runs):
         posterior = (successes + 1.0) / (attempts + 2.0)
         confidence = attempts / float(attempts + 4.0)
         exploration = 0.05 / math.sqrt(attempts + 1.0)
-        rejection_rate = (
-            row["visual_rejections"] + row["post_render_rejections"]
-        ) / float(max(
-            1, row["candidate_count"] + row["visual_rejections"] + row["post_render_rejections"]
-        ))
+        rejection_count = max(0, int(row["visual_rejections"])) + max(
+            0, int(row["post_render_rejections"])
+        )
+        # Search candidate_count already includes candidates later rejected by
+        # screening. Use it as the denominator instead of adding rejected
+        # candidates a second time; guard inconsistent/legacy records as well.
+        rejection_denominator = max(
+            1, int(row["candidate_count"]), rejection_count
+        )
+        rejection_rate = min(1.0, rejection_count / float(rejection_denominator))
         row["bayesian_success_rate"] = round(posterior, 4)
         row["confidence"] = round(confidence, 4)
         row["visual_rejection_rate"] = round(rejection_rate, 4)
@@ -231,6 +237,26 @@ def update_policy(
 
     payload = _read_json(policy_path)
     runs = [row for row in payload.get("runs", []) if isinstance(row, dict)]
+    try:
+        stored_schema_version = int(payload.get("schema_version") or 1)
+    except (TypeError, ValueError):
+        stored_schema_version = 1
+    if stored_schema_version < 2:
+        # Schema v1 stored post-render rejections in both counters. Migrate
+        # only the duplicated portion so historical evidence remains usable.
+        for run in runs:
+            for metric in (run.get("queries") or {}).values():
+                if not isinstance(metric, dict):
+                    continue
+                try:
+                    visual = max(0, int(metric.get("visual_rejections") or 0))
+                except (TypeError, ValueError):
+                    visual = 0
+                try:
+                    post_render = max(0, int(metric.get("post_render_rejections") or 0))
+                except (TypeError, ValueError):
+                    post_render = 0
+                metric["visual_rejections"] = max(0, visual - post_render)
     current = {
         "run_id": current_run_id,
         "pipeline": current_pipeline,

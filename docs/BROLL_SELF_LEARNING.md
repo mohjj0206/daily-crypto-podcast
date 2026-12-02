@@ -30,10 +30,13 @@ media.broll_learning.update_policy() upserts one run by (run_id, pipeline), so s
 - search attempts and candidate counts;
 - whether a query produced selected assets in that run;
 - visual-screening rejections;
-- post-render scene-relevance rejections;
+- post-render scene-relevance rejections (kept separate from screening rejections to avoid double counting);
+- rejection rate uses the search candidate count as its denominator because rejected candidates are already included in that count;
 - a bounded Bayesian success estimate with an exploration allowance.
 
 The next episode's B-Roll engine ranks proven phrases earlier, demotes repeatedly unproductive or visually rejected phrases, and keeps unseen phrases eligible for exploration. This is a controlled policy update, not an uncontrolled code rewrite. It does not change CLIP thresholds, publishing rules, or source code automatically.
+
+Schema v1 learning history is migrated to v2 on the next policy update: the duplicated legacy post-render rejection count is removed from the screening counter while the distinct post-render evidence is retained.
 
 The persistent files are:
 
