@@ -539,6 +539,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "compact": ctype == "dca",
                     "layout": layout,
                     "layout_type": planned_item.get("layout_type") or "",
+                    "_layout_type_explicit": planned_item.get("_layout_type_explicit", False),
                     "highlight_keywords": planned_item.get("highlight_keywords") or [],
                     "visual_elements": planned_item.get("visual_elements") or {},
                     "visual_style": sdata.get("visual_style") or presentation.visual_style_for_format(sdata.get("format_id")),
