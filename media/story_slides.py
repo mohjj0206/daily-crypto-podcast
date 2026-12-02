@@ -30,6 +30,28 @@ def _broll_background_html(broll_path):
     )
 
 
+def resolve_story_layout_variant(slide):
+    """Return the actual Mini Story composition variant used by the HTML renderer."""
+    slide = slide if isinstance(slide, dict) else {}
+    lines = slide.get("flow_steps") or slide.get("lines") or []
+    metrics = slide.get("metrics") or []
+    chart = slide.get("chart")
+    layout_hint = str(slide.get("layout") or slide.get("visual_layout") or "").strip().lower()
+    is_process_layout = (
+        layout_hint in {"process", "process_flow", "timeline_steps", "flow"}
+        or bool(slide.get("flow_steps"))
+    )
+    if is_process_layout and len(lines) >= 2:
+        return "process"
+    if chart and chart.get("points"):
+        return "data"
+    if len(metrics) >= 2:
+        return "metrics"
+    if len(lines) >= 3:
+        return "evidence"
+    return "quote"
+
+
 def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12.0, coin_context=''):
     big = html.escape(slide["big"])
     overlay_text = html.escape(str(slide.get("overlay_text") or "").strip())
@@ -112,18 +134,7 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
         )
     reveal_json = json.dumps([round(x, 3) for x in reveal_seconds])
     visual_type = str(slide.get("visual_type") or "broll")
-    layout_hint = str(slide.get("layout") or slide.get("visual_layout") or "").strip().lower()
-    is_process_layout = (
-        layout_hint in {"process", "process_flow", "timeline_steps", "flow"}
-        or bool(slide.get("flow_steps"))
-    )
-    layout_variant = (
-        "process" if is_process_layout and len(lines) >= 2 else
-        "data" if chart_markup else
-        "metrics" if len(metrics) >= 2 else
-        "evidence" if len(lines) >= 3 else
-        "quote"
-    )
+    layout_variant = resolve_story_layout_variant(slide)
     composition = str(slide.get("composition") or (
         "side_panel" if visual_type in {"photo", "infographic"}
         else "full_bleed"
