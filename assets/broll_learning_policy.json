@@ -669,7 +669,7 @@
       "visual_rejections": 0
     }
   },
-  "run_count": 8,
+  "run_count": 9,
   "runs": [
     {
       "broll_audit_path": null,
@@ -2013,8 +2013,17 @@
           "total_seconds": 1559.714
         }
       }
+    },
+    {
+      "broll_audit_path": null,
+      "broll_summary": {},
+      "pipeline": "story",
+      "queries": {},
+      "recorded_at_utc": "2026-12-02T16:02:10.044352+00:00",
+      "run_id": "46919636879",
+      "stage_timings": {}
     }
   ],
   "schema_version": 2,
-  "updated_at_utc": "2026-12-02T15:42:37.032481+00:00"
+  "updated_at_utc": "2026-12-02T16:02:10.044352+00:00"
 }
