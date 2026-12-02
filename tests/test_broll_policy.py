@@ -354,6 +354,28 @@ class BrollPolicyTests(unittest.TestCase):
         self.assertEqual(result["reused_assets"][0]["segments"], [1, 2])
         self.assertEqual(result["warnings"][0]["code"], "visual_asset_reused_across_scenes")
 
+    def test_visual_effect_coverage_preserves_transition_and_reports_missing_effects(self):
+        from media.broll_policy import analyze_visual_effect_coverage
+        timeline = normalize_visual_timeline([
+            {"segment": 1, "start_seconds": 0, "end_seconds": 4,
+             "duration_seconds": 4, "motion": "slow_zoom_in", "transition": "fade"},
+            {"segment": 2, "start_seconds": 4, "end_seconds": 8,
+             "duration_seconds": 4, "motion": "pan_left"},
+        ])
+        self.assertEqual(timeline[0]["transition"], "fade")
+        result = analyze_visual_effect_coverage(timeline)
+        self.assertEqual(result["status"], "partial")
+        self.assertEqual(result["motion_covered_count"], 2)
+        self.assertEqual(result["transition_covered_count"], 1)
+        self.assertEqual(result["missing_transition_segments"], [2])
+        self.assertEqual(result["unique_motion_count"], 2)
+        complete = analyze_visual_effect_coverage([
+            {"segment": 1, "motion": "slow_zoom_in", "transition": "fade"},
+            {"segment": 2, "motion": "pan_left", "transition": "wipe"},
+        ])
+        self.assertEqual(complete["status"], "ok")
+        self.assertEqual(complete["unique_transition_count"], 2)
+
     def test_visual_timeline_normalizes_all_pipeline_field_variants(self):
         timeline = normalize_visual_timeline([
             {"slide": 1, "start": 0, "end": 4, "duration_seconds": 4,

@@ -435,6 +435,49 @@ def analyze_visual_motion_diversity(visual_timeline, *, min_scenes=5, dominant_r
     }
 
 
+def analyze_visual_effect_coverage(visual_timeline):
+    """Report whether rendered-scene motion and entrance-transition choices are recorded."""
+    valid_motion = {
+        "slow_zoom_in", "slow_zoom_out", "pan_left", "pan_right",
+        "pan_up", "pan_down", "parallax", "static",
+    }
+    valid_transition = {"fade", "dissolve", "wipe", "cut"}
+    motion_counts, transition_counts = {}, {}
+    missing_motion, missing_transition = [], []
+    scenes = [item for item in (visual_timeline or []) if isinstance(item, dict)]
+    for index, item in enumerate(scenes, 1):
+        segment = item.get("segment", item.get("slide", index))
+        motion = str(item.get("motion") or "").strip().lower()
+        transition = str(item.get("transition") or "").strip().lower()
+        if motion in valid_motion:
+            motion_counts[motion] = motion_counts.get(motion, 0) + 1
+        else:
+            missing_motion.append(segment)
+        if transition in valid_transition:
+            transition_counts[transition] = transition_counts.get(transition, 0) + 1
+        else:
+            missing_transition.append(segment)
+    evidence_count = sum(motion_counts.values()) + sum(transition_counts.values())
+    if not scenes or not evidence_count:
+        status = "not_checked"
+    elif missing_motion or missing_transition:
+        status = "partial"
+    else:
+        status = "ok"
+    return {
+        "status": status,
+        "scene_count": len(scenes),
+        "motion_covered_count": sum(motion_counts.values()),
+        "transition_covered_count": sum(transition_counts.values()),
+        "missing_motion_segments": missing_motion,
+        "missing_transition_segments": missing_transition,
+        "motion_counts": dict(sorted(motion_counts.items())),
+        "transition_counts": dict(sorted(transition_counts.items())),
+        "unique_motion_count": len(motion_counts),
+        "unique_transition_count": len(transition_counts),
+    }
+
+
 def build_visual_timeline_summary(visual_timeline):
     """以共同時間軸欄位計算跨節目一致的視覺節奏指標。"""
     total_seconds = sum(item["duration_seconds"] for item in visual_timeline)
@@ -470,6 +513,7 @@ def build_visual_timeline_summary(visual_timeline):
         ),
         "asset_diversity": analyze_visual_asset_diversity(visual_timeline),
         "motion_diversity": analyze_visual_motion_diversity(visual_timeline),
+        "effect_coverage": analyze_visual_effect_coverage(visual_timeline),
         "quality": analyze_visual_timeline(visual_timeline),
     }
 
