@@ -346,7 +346,12 @@ def fetch_pixabay_image(
                 if not allowed:
                     print(f"[Asset Library] 圖片視覺驗證額度已用完：{reason}")
                     return None
-            evidence = score_image_relevance(item["path"], query)
+            model_id = "open_clip:ViT-B-32:laion2b_s34b_b79k"
+            evidence = get_visual_screening(item, query, model_id)
+            if evidence is None:
+                evidence = score_image_relevance(item["path"], query)
+                if evidence.get("available"):
+                    set_visual_screening(item, query, evidence, model_id)
             if evidence.get("available") and evidence.get("accepted"):
                 print(f"[Asset Library] 命中語意驗證圖片：{query} -> {os.path.basename(item['path'])}")
                 return item["path"]
@@ -428,6 +433,10 @@ def fetch_pixabay_image(
                         attribution_required=False, auto_reuse=True,
                     )
                     if record:
+                        set_visual_screening(
+                            record, query, evidence,
+                            "open_clip:ViT-B-32:laion2b_s34b_b79k",
+                        )
                         mark_asset_used(record)
                         print(f"[Asset Library] 已採用 Pixabay {image_type}：{query} (CLIP {evidence.get('score')})")
                         return os.path.join(ROOT, record["relative_path"])
