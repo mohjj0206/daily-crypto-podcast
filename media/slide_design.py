@@ -62,13 +62,30 @@ def _highlight(value, keywords):
         if token: result = re.sub(re.escape(token), lambda match: '<mark class="news-marker">' + match.group(0) + "</mark>", result, flags=re.I)
     return result
 
+def build_versus_split_markup(elements, keywords):
+    left_title = _text(elements.get("left_title") or "左側觀點", 48)
+    right_title = _text(elements.get("right_title") or "右側觀點", 48)
+    left_points = _items(elements.get("left_points"), 3)
+    right_points = _items(elements.get("right_points"), 3)
+    if not left_points or not right_points: return "", 0
+    left_markup = "".join('<li class="reveal-node">' + _highlight(point, keywords) + "</li>" for point in left_points)
+    right_markup = "".join('<li class="reveal-node">' + _highlight(point, keywords) + "</li>" for point in right_points)
+    markup = (
+        '<section class="content versus-clash-layout"><article class="versus-panel bear"><header class="versus-badge bear-badge">' + html.escape(left_title) + '</header><div class="versus-body"><ul>' + left_markup + '</ul></div></article>'
+        '<div class="vs-emblem" aria-hidden="true"><span>VS</span></div>'
+        '<article class="versus-panel bull"><header class="versus-badge bull-badge">' + html.escape(right_title) + '</header><div class="versus-body"><ul>' + right_markup + '</ul></div></article></section>'
+    )
+    return markup, len(left_points) + len(right_points)
+
 def build_news_highlight_markup(elements, keywords):
     source, headline = _text(elements.get("source"),80), _text(elements.get("headline"),160)
     excerpt, takeaway = _text(elements.get("excerpt"),420), _text(elements.get("takeaway"),180)
     source_html = '<span class="news-source">' + html.escape(source) + "</span>" if source else ""
-    takeaway_html = '<p class="news-takeaway">' + _highlight(takeaway,keywords) + "</p>" if takeaway else ""
-    markup = '<section class="content news-highlight-layout"><article class="news-highlight-card reveal-node">' + source_html + '<h2>' + _highlight(headline,keywords) + '</h2><p class="news-excerpt">' + _highlight(excerpt,keywords) + "</p>" + takeaway_html + "</article></section>"
-    return markup, 1
+    takeaway_html = '<p class="news-takeaway reveal-node">' + _highlight(takeaway,keywords) + "</p>" if takeaway else ""
+    headline_html = '<h2 class="reveal-node">' + _highlight(headline,keywords) + "</h2>"
+    excerpt_html = '<p class="news-excerpt reveal-node">' + _highlight(excerpt,keywords) + "</p>"
+    markup = '<section class="content news-highlight-layout"><article class="news-highlight-card">' + source_html + headline_html + excerpt_html + takeaway_html + "</article></section>"
+    return markup, 2 + (1 if takeaway else 0)
 
 def build_metric_cards_markup(elements, keywords):
     cards = elements.get("cards") if isinstance(elements,dict) else []
