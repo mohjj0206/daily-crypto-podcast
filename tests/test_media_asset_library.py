@@ -28,6 +28,43 @@ class MediaAssetLibraryTests(unittest.TestCase):
             item.stop()
         self.temp.cleanup()
 
+    def test_catalog_json_is_loaded_once_for_repeated_searches(self):
+        self._register("one.mp4")
+        media_asset_library._invalidate_catalog_cache()
+        original = os.listdir
+        with patch("media_asset_library.os.listdir", wraps=original) as listdir:
+            first = media_asset_library.find_assets("bitcoin exchange", media_type="video")
+            second = media_asset_library.find_assets("bitcoin exchange", media_type="video")
+        self.assertEqual(len(first), 1)
+        self.assertEqual(len(second), 1)
+        self.assertEqual(listdir.call_count, 1)
+
+    def test_catalog_cache_is_updated_when_a_new_asset_is_registered(self):
+        self._register("one.mp4")
+        self.assertEqual(len(media_asset_library.find_assets("bitcoin exchange")), 1)
+        media_asset_library.register_asset_file(
+            self._video("ethereum.mp4", b"unique-ethereum-bytes"),
+            media_type="video", provider="Pixabay",
+            source_id="pixabay:ethereum:horizontal",
+            title="Ethereum staking validator",
+            search_query="ethereum staking",
+            tags="ethereum staking validator",
+            orientation="horizontal", duration_seconds=4,
+            license_name="Pixabay Content License",
+            license_url="https://pixabay.com/service/license/",
+            license_status="commercial_allowed_with_restrictions",
+            attribution_required=False, auto_reuse=True,
+        )
+        matches = media_asset_library.find_assets("ethereum staking", media_type="video")
+        self.assertEqual(len(matches), 1)
+        self.assertIn("ethereum", matches[0]["title"].lower())
+
+    def test_catalog_cache_is_updated_when_assets_are_pruned(self):
+        self._register("one.mp4")
+        self.assertEqual(len(media_asset_library.find_assets("bitcoin exchange")), 1)
+        self.assertEqual(media_asset_library.prune_library(max_bytes=0), 1)
+        self.assertEqual(media_asset_library.find_assets("bitcoin exchange"), [])
+
     def _video(self, name, content=b"test-video"):
         path = os.path.join(self.root, name)
         with open(path, "wb") as handle:
