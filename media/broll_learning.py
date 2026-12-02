@@ -73,7 +73,7 @@ def _resolve_broll_audit(path=None):
     return next((candidate for candidate in candidates if os.path.isfile(candidate)), "")
 
 
-def _extract_run_query_metrics(audit_path):
+def _extract_run_query_metrics(audit_path, qa_report_path=None):
     report = _read_json(audit_path) if audit_path else {}
     events = report.get("search_audit") or []
     metrics = {}
@@ -92,7 +92,7 @@ def _extract_run_query_metrics(audit_path):
             for query in queries:
                 row = metrics.setdefault(query, {
                     "attempts": 0, "candidate_count": 0, "selected_assets": 0,
-                    "visual_rejections": 0, "selected": False,
+                    "visual_rejections": 0, "post_render_rejections": 0, "selected": False,
                 })
                 row["attempts"] += 1
                 row["candidate_count"] += max(0, int(event.get("candidate_count") or 0))
@@ -127,6 +127,24 @@ def _extract_run_query_metrics(audit_path):
         row["selected_assets"] += 1
         selected_queries.add(query)
 
+    qa = _read_json(qa_report_path) if qa_report_path else {}
+    for output in (qa.get("outputs") or {}).values():
+        if not isinstance(output, dict):
+            continue
+        scene_qa = output.get("rendered_scene_relevance_qa") or {}
+        for scene in scene_qa.get("scenes") or []:
+            if not isinstance(scene, dict) or scene.get("status") != "rejected":
+                continue
+            query = normalize_query(scene.get("query"))
+            if not query:
+                continue
+            row = metrics.setdefault(query, {
+                "attempts": 0, "candidate_count": 0, "selected_assets": 0,
+                "visual_rejections": 0, "post_render_rejections": 0, "selected": False,
+            })
+            row["visual_rejections"] += 1
+            row["post_render_rejections"] += 1
+
     for query, row in metrics.items():
         row["selected"] = bool(row["selected"] or query in selected_queries)
     return metrics, report.get("search_audit_summary") or report.get("summary") or {}
@@ -135,7 +153,7 @@ def _extract_run_query_metrics(audit_path):
 def _aggregate_queries(runs):
     totals = defaultdict(lambda: {
         "attempts": 0, "successful_runs": 0, "selected_assets": 0,
-        "candidate_count": 0, "visual_rejections": 0, "last_seen": "",
+        "candidate_count": 0, "visual_rejections": 0, "post_render_rejections": 0, "last_seen": "",
     })
     for run in runs:
         for query, metric in (run.get("queries") or {}).items():
@@ -145,6 +163,7 @@ def _aggregate_queries(runs):
             row["selected_assets"] += max(0, int(metric.get("selected_assets") or 0))
             row["candidate_count"] += max(0, int(metric.get("candidate_count") or 0))
             row["visual_rejections"] += max(0, int(metric.get("visual_rejections") or 0))
+            row["post_render_rejections"] += max(0, int(metric.get("post_render_rejections") or 0))
             row["last_seen"] = max(row["last_seen"], str(run.get("recorded_at_utc") or ""))
     result = {}
     for query, row in totals.items():
@@ -153,9 +172,11 @@ def _aggregate_queries(runs):
         posterior = (successes + 1.0) / (attempts + 2.0)
         confidence = attempts / float(attempts + 4.0)
         exploration = 0.05 / math.sqrt(attempts + 1.0)
-        rejection_rate = row["visual_rejections"] / float(
-            max(1, row["candidate_count"] + row["visual_rejections"])
-        )
+        rejection_rate = (
+            row["visual_rejections"] + row["post_render_rejections"]
+        ) / float(max(
+            1, row["candidate_count"] + row["visual_rejections"] + row["post_render_rejections"]
+        ))
         row["bayesian_success_rate"] = round(posterior, 4)
         row["confidence"] = round(confidence, 4)
         row["visual_rejection_rate"] = round(rejection_rate, 4)
@@ -173,13 +194,14 @@ def update_policy(
     run_id,
     pipeline,
     broll_audit_path=None,
+    qa_report_path=None,
     stage_timings_path="production_stage_timings.jsonl",
     policy_path=None,
 ):
     """Upsert one run's evidence and rebuild the bounded adaptive policy."""
     policy_path = policy_path or os.environ.get("BROLL_LEARNING_POLICY", "assets/broll_learning_policy.json")
     audit_path = _resolve_broll_audit(broll_audit_path)
-    query_metrics, audit_summary = _extract_run_query_metrics(audit_path)
+    query_metrics, audit_summary = _extract_run_query_metrics(audit_path, qa_report_path)
     stage_rows = _read_stage_timings(stage_timings_path)
     current_run_id = str(run_id or os.environ.get("GITHUB_RUN_ID") or "local")
     current_pipeline = str(pipeline or "unknown")
@@ -280,7 +302,8 @@ def rank_queries(queries, *, local_feedback=None, policy_path=None):
                 local_confidence * local_rate + (1.0 - local_confidence) * 0.5
                 - min(0.2, local_no_hits * 0.025),
             )
-        if attempts == 0 and not local_attempts and not local_selected:
+        post_render_rejections = max(0, int(row.get("post_render_rejections") or 0))
+        if attempts == 0 and not local_attempts and not local_selected and not post_render_rejections:
             return (0, 0.0, -index)
         return (1, score_value, -index)
 
