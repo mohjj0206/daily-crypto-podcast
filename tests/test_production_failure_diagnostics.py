@@ -1,0 +1,30 @@
+"""Regression tests for production failure classification precedence."""
+import unittest
+
+from scripts.production_failure_diagnostics import _classify_failure
+
+
+class ProductionFailureDiagnosticsTests(unittest.TestCase):
+    def test_terminal_python_exception_beats_earlier_provider_rate_limit(self):
+        code, message = _classify_failure(
+            "failure",
+            "failure",
+            "Gemini returned HTTP 503\nTraceback (most recent call last):\n"
+            "NameError: name 'display' is not defined",
+            failed_steps=[{"id": "build_video", "outcome": "failure"}],
+        )
+        self.assertEqual(code, "render_code_error")
+        self.assertIn("Python", message)
+
+    def test_provider_rate_limit_is_still_classified_when_no_code_exception_exists(self):
+        code, _ = _classify_failure(
+            "failure",
+            "failure",
+            "Gemini returned HTTP 503 Service Unavailable",
+            failed_steps=[{"id": "build_video", "outcome": "failure"}],
+        )
+        self.assertEqual(code, "external_ai_or_api_unavailable")
+
+
+if __name__ == "__main__":
+    unittest.main()

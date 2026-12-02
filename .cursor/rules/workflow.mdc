@@ -1,0 +1,16 @@
+---
+description: 專案安全修改、驗證與版本控制規範
+alwaysApply: true
+---
+
+# 安全維護規範
+
+1. 所有說明、註解與文件使用台灣繁體中文。
+2. 開始工作前先確認目前 Git branch、工作目錄狀態與遠端差異；不得未經明確要求就 checkout、pull、rebase 或 merge 到 main。
+3. 所有修改先在獨立工作分支進行。禁止使用 `git clean -fd`、`git reset --hard`、`git checkout -- .` 或任何可能清除使用者資料的廣泛指令。
+4. 禁止自動推送 main。提交與推送只限使用者指定的工作分支；合併 main 必須另行取得明確授權。
+5. 修改後先執行對應語法檢查、單元測試與 import smoke test；未實際執行的測試不得宣稱通過。
+6. 不得刪除或重置 `CHATGPT.TXT`、研究稿、DCA 帳本、課程進度、history_db、頭像、音訊素材或其他人工資料。刪除程式／素材前必須確認全專案引用與執行期路徑。
+7. 不得在一般整理工作中觸發製片、TTS、FFmpeg、Playwright 瀏覽器錄製或 YouTube 上傳流程。
+8. 不覆蓋 `.cursor/output.txt` 作為唯一歷史紀錄；執行摘要應回報於工作對話，必要時以日期命名新增紀錄。
+9. 修改 GitHub Actions 時，確認不會意外觸發 production workflow；保留手動測試與正式上傳的明確區隔。

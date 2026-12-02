@@ -1,0 +1,62 @@
+"""Regression tests for accelerated Mini Story capture and duration preservation."""
+import os
+import shutil
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from media.slide_capture import _capture_speed
+from media.story_capture import _build_story_capture_filter
+from media.story_slides import _slide_html
+
+
+class StoryCaptureTimingTests(unittest.TestCase):
+    def test_capture_speed_uses_shared_safe_default(self):
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(_capture_speed(), 2.0)
+
+    def test_filter_discards_setup_and_retimes_motion(self):
+        filters = _build_story_capture_filter(
+            4.25, 2.6, 2.0, 1.0, width=64, height=64, fps=24
+        )
+        self.assertIn("trim=start=4.250000:duration=1.300000", filters)
+        self.assertIn("setpts=2.000000*(PTS-STARTPTS)", filters)
+        self.assertIn("trim=duration=1.000000", filters)
+
+    def test_reveal_timeline_uses_capture_time_scale(self):
+        html_doc = _slide_html(
+            {"big": "測試標題", "lines": ["第一重點", "第二重點"]},
+            [0.0, 0.5], None, "1", slide_duration=1.0,
+        )
+        self.assertIn("(now - start) / 1000 * (window.__slideTimeScale || 1)", html_doc)
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "FFmpeg is required")
+    def test_ffmpeg_retime_outputs_original_narration_duration(self):
+        with tempfile.TemporaryDirectory(prefix="story_capture_timing_") as work:
+            source = os.path.join(work, "source.mp4")
+            output = os.path.join(work, "retimed.mp4")
+            subprocess.run([
+                "ffmpeg", "-y", "-v", "error", "-f", "lavfi",
+                "-i", "color=c=black:s=64x64:r=24:d=1.3",
+                "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", source,
+            ], check=True)
+            filters = _build_story_capture_filter(
+                0.0, 2.6, 2.0, 1.0, width=64, height=64, fps=24
+            )
+            subprocess.run([
+                "ffmpeg", "-y", "-v", "error", "-i", source,
+                "-vf", filters, "-t", "1.0", "-an", "-r", "24",
+                "-c:v", "libx264", "-preset", "ultrafast",
+                "-pix_fmt", "yuv420p", output,
+            ], check=True)
+            probe = subprocess.run([
+                "ffprobe", "-v", "error", "-show_entries", "format=duration",
+                "-of", "default=noprint_wrappers=1:nokey=1", output,
+            ], check=True, capture_output=True, text=True)
+            duration = float(probe.stdout.strip())
+            self.assertAlmostEqual(duration, 1.0, delta=0.08)
+
+
+if __name__ == "__main__":
+    unittest.main()

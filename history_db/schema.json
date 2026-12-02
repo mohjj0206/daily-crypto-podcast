@@ -1,0 +1,17 @@
+{
+  "status": "phase-1",
+  "enabled": true,
+  "note": "正式產片成功後才寫 YYYY-MM-DD.json。不存逐字稿全文，不呼叫額外 API。",
+  "daily_record": {
+    "date": "YYYY-MM-DD",
+    "market_snapshot": {},
+    "mvrv": {},
+    "script_excerpt": "",
+    "angle_id": "",
+    "quality_audit": {
+      "number_format_ok": true,
+      "banned_terms": [],
+      "similarity_to_recent": 0
+    }
+  }
+}

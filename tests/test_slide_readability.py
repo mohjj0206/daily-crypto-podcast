@@ -1,0 +1,289 @@
+"""Regression checks for readable, animated narration overlays on B-roll."""
+
+import inspect
+import unittest
+
+import presentation
+import build_minimal_story
+from media import main_renderer, slide_capture, slide_renderer
+from media import story_capture, story_slides
+
+
+class SlideReadabilityTests(unittest.TestCase):
+    def test_story_slides_fit_inside_the_upper_eighty_percent_before_recording(self):
+        capture_source = inspect.getsource(story_capture.render_slide_video)
+        slide_source = inspect.getsource(story_slides._slide_html)
+        self.assertIn("top:2% !important", slide_source)
+        self.assertIn("max-height:78% !important", slide_source)
+        self.assertIn("hasClippedScrollContent", capture_source)
+        self.assertIn("overflow:visible", inspect.getsource(story_slides._slide_html))
+        self.assertIn("attempt < 16", capture_source)
+        self.assertIn("shrinkByRatio", capture_source)
+        self.assertIn("ratio * 0.97", capture_source)
+        self.assertIn("originalSize * 0.70", capture_source)
+        self.assertIn("editorialBaseFontSize", capture_source)
+        self.assertIn('const minSize = el => el.matches(".big") ? 20', capture_source)
+        self.assertIn("geometryTolerance = 3", capture_source)
+        self.assertIn("safeBottom() + geometryTolerance", capture_source)
+        self.assertIn("overflowDetails", capture_source)
+        self.assertIn("requestAnimationFrame(() => requestAnimationFrame(resolve))", capture_source)
+        self.assertIn("STORY_SLIDE_LAYOUT_AUDIT", capture_source)
+        self.assertLess(
+            capture_source.index("STORY_SLIDE_LAYOUT_AUDIT"),
+            capture_source.index("window.startRevealTimeline"),
+        )
+    def test_daily_renderer_installs_shared_motion_engine(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        module_source = inspect.getsource(slide_renderer)
+        self.assertIn("from media.slide_motion import MOTION_CSS, build_motion_script", module_source)
+        self.assertIn('build_motion_script(dur_sec, "daily"', source)
+        capture_source = inspect.getsource(slide_capture.capture_slide_video)
+        self.assertIn("window.startPresentationMotion", capture_source)
+
+    def test_daily_layout_recognizes_process_and_fund_flow_topics(self):
+        for title in ("資金流向如何傳導", "交易流程解析", "驗證者如何運作"):
+            self.assertEqual(presentation.assign_daily_layout({"title": title}), "process_flow")
+        self.assertEqual(
+            presentation.assign_daily_layout({"title": "驗證流程", "layout": "process_flow"}),
+            "process_flow",
+        )
+        self.assertEqual(
+            presentation.assign_daily_layout({
+                "title": "資金驗證流程",
+                "chart": "summary",
+                "role": "thermometer",
+            }),
+            "process_flow",
+        )
+        self.assertEqual(
+            presentation.assign_daily_layout({"title": "資產變化", "body": "資金先流入交易所，再進入冷錢包"}),
+            "process_flow",
+        )
+
+    def test_process_layout_is_available_and_flow_steps_reach_the_slide(self):
+        pages = build_minimal_story.build_pages({
+            "topic_title": "流程測試",
+            "slides": [{
+                "big": "交易如何完成",
+                "layout": "process_flow",
+                "flow_steps": ["發起交易", "驗證簽章", "寫入區塊"],
+                "lines": ["不應覆蓋流程步驟"],
+            }],
+        })
+        self.assertEqual(pages[1]["layout"], "process_flow")
+        self.assertEqual(pages[1]["lines"], ["發起交易", "驗證簽章", "寫入區塊"])
+        source = inspect.getsource(story_slides._slide_html)
+        self.assertIn('"process_flow"', source)
+        self.assertIn('"process" if is_process_layout', source)
+
+    def test_daily_timeline_reveals_connectors_only_after_next_step(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn('const arrows = Array.from(document.querySelectorAll(".timeline-arrow"))', source)
+        self.assertIn('const visible = cumulativeTimeline && activeIndex > index', source)
+        self.assertIn('arrow.classList.toggle("is-flow-active", visible)', source)
+
+    def test_daily_timeline_keeps_completed_steps_visible(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn('const cumulativeTimeline = !!document.querySelector(".timeline-steps-layout, .metric-cards-layout, .news-highlight-layout")', source)
+        self.assertIn('const completed = cumulativeTimeline && i < activeIndex', source)
+        self.assertIn('node.classList.add(active ? "is-active" : "is-dimmed")', source)
+
+    def test_story_layout_audit_serializes_with_python_json_and_preserves_chinese(self):
+        payload = {"passed": True, "reason": "簡報版面正常"}
+        serialized = story_capture._serialize_layout_audit(payload)
+        self.assertEqual(__import__("json").loads(serialized), payload)
+        self.assertIn("簡報版面正常", serialized)
+        self.assertNotIn("\\u7c21", serialized)
+
+    def test_overlay_uses_full_width_centered_layout_and_unclipped_text(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn("left:5% !important; right:5% !important", source)
+        self.assertIn("text-align:center !important", source)
+        self.assertIn("-webkit-line-clamp:unset !important", source)
+        self.assertIn("overflow-wrap:anywhere !important", source)
+        self.assertIn("font-size:clamp(38px,3.05vw,54px)", source)
+
+    def test_overlay_title_uses_large_responsive_type(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn("font-size: clamp(64px, 5vw, 96px)", source)
+        self.assertIn("border-left: 9px solid #fbbf24", source)
+
+    def test_spoken_content_uses_large_type_and_high_contrast(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn("font-size: clamp(48px, 3.5vw, 68px)", source)
+        self.assertIn("text-shadow: 0 3px 18px rgba(0,0,0,.98)", source)
+
+    def test_active_content_has_colored_glass_card_treatment(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn(".slide-stage .reveal-node.is-active", source)
+        self.assertIn("backdrop-filter: blur(8px)", source)
+        self.assertIn("rgba(76,18,36,.91)", source)
+        self.assertIn("rgba(6,70,54,.90)", source)
+
+    def test_storyboard_overlay_and_emphasis_are_rendered_safely(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn("visual_overlay_markup", source)
+        self.assertIn("scene-overlay", source)
+        self.assertIn("html.escape(str(slide_data.get(\"overlay_text\")", source)
+        self.assertIn("html.escape(str(word).strip())", source)
+        self.assertIn("{visual_overlay_markup}", source)
+        main_source = inspect.getsource(main_renderer.render_main_video)
+        self.assertIn('"overlay_text": planned_item.get("overlay_text")', main_source)
+        self.assertIn('"emphasis_words": planned_item.get("emphasis_words")', main_source)
+
+    def test_daily_renderer_places_real_photo_video_in_editorial_side_panels(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn("build_visual_panel_markup", source)
+        self.assertIn("composition in {\"side_panel\", \"split_panel\"}", source)
+        self.assertIn("visual-composition__content", source)
+        main_source = inspect.getsource(main_renderer.render_main_video)
+        self.assertIn('"composition": planned_item.get("composition")', main_source)
+
+    def test_main_renderer_has_no_obsolete_interlude_state(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertNotIn("@keyframes brollInterlude", source)
+        self.assertNotIn("@keyframes slideInterlude", source)
+        self.assertNotIn(".broll-veil", source)
+        self.assertNotIn("--broll-cycle", source)
+
+    def test_title_and_active_reveal_remain_visible_until_timeline_advances(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertNotIn("@keyframes spokenTitleLife", source)
+        self.assertNotIn("@keyframes contentPopFade", source)
+        self.assertNotIn("animation:contentPopFade 4.8s", source)
+        self.assertIn("animation:none !important; opacity:1 !important; transform:none !important;", source)
+
+    def test_overflow_fallback_shrinks_text_to_a_readable_floor(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn("const minTitleSize = 20", source)
+        self.assertIn("const minBodySize = 18", source)
+        self.assertIn("shrinkByRatio", source)
+        self.assertIn("ratio * 0.97", source)
+        self.assertIn("originalSize * 0.70", source)
+        self.assertIn("editorialBaseFontSize", source)
+        self.assertIn("attempt < 16", source)
+
+
+
+    def test_overflow_fit_has_enough_iterations_for_large_headlines(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        # Proportional fitting reaches the required size in a few measured steps.
+        self.assertIn("attempt < 16", source)
+        self.assertIn("ratio * 0.97", source)
+        self.assertIn("const minTitleSize = 20", source)
+
+    def test_capture_reserves_bottom_safe_area_for_active_slide_text(self):
+        source = inspect.getsource(slide_capture.capture_slide_video)
+        self.assertIn("frame.style.setProperty('height', '80%', 'important');", source)
+        self.assertIn("frame.style.setProperty('max-height', '80%', 'important');", source)
+        self.assertIn("rect.bottom > frameBox.bottom - 12", inspect.getsource(slide_renderer.render_animated_slide))
+
+
+    def test_layout_audits_ignore_empty_structural_nodes_but_keep_real_text_media(self):
+        daily_capture = inspect.getsource(slide_capture.capture_slide_video)
+        daily_renderer = inspect.getsource(slide_renderer.render_animated_slide)
+        story_capture_source = inspect.getsource(story_capture.render_slide_video)
+
+        # Empty zero-height placeholders must not be mistaken for cropped text.
+        self.assertIn("hasRenderableContent", daily_capture)
+        self.assertIn("hasRenderableContent(el)", daily_capture)
+        self.assertIn("hasRenderableContent", daily_renderer)
+        self.assertIn("hasRenderableContent(item)", daily_renderer)
+        self.assertIn("rect.width > 1 && rect.height > 1", daily_renderer)
+        self.assertIn('style.visibility !== "hidden"', daily_renderer)
+        self.assertIn("isVisibleContent", daily_capture)
+        self.assertIn("r.width > 1 && r.height > 1", daily_capture)
+        self.assertIn("hasRenderableContent", story_capture_source)
+        self.assertIn("visibleTargets().some(el =>", story_capture_source)
+        self.assertIn("visibleTargets().length", story_capture_source)
+        # Media-only cards still count as visible content and remain audited.
+        for source in (daily_capture, daily_renderer, story_capture_source):
+            self.assertIn("img, svg, canvas, video", source)
+
+    def test_final_layout_audit_reports_title_overflow_dimensions(self):
+        source = inspect.getsource(slide_capture.capture_slide_video)
+        self.assertIn("title:rect(title)", source)
+        self.assertIn("title_width:", source)
+        self.assertIn("title_height:", source)
+        self.assertIn("title_below_frame:", source)
+
+    def test_previous_spoken_overlay_is_removed_when_next_point_appears(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn('node.style.setProperty("display", "none", "important");', source)
+        self.assertIn('node.style.removeProperty("display");', source)
+        self.assertIn('frame.classList.toggle("is-overlay-hidden", !hasActiveOverlay)', source)
+        self.assertIn("endTimes[activeIndex]", source)
+        self.assertIn("if (!nodes.length || !times.length)", source)
+        self.assertIn("const initialIndex = times.length ? 0 : -1", source)
+        self.assertNotIn('if (i < activeIndex) node.classList.add("is-dimmed");', source)
+
+    def test_readability_floor_prevents_tiny_auto_shrink(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn("const minBodySize = 18", source)
+        self.assertIn("const minTitleSize = 20", source)
+        self.assertIn("Math.max(lowerBound, size * factor)", source)
+        self.assertNotIn("frame.style.transform =", source)
+        self.assertIn("visibleItems()", source)
+
+
+    def test_reveal_nodes_have_finite_end_times_including_the_last_node(self):
+        self.assertEqual(
+            slide_renderer.build_reveal_end_timestamps([0, 4, 8], 20),
+            [4.0, 8.0, 11.2],
+        )
+        self.assertEqual(
+            slide_renderer.build_reveal_end_timestamps([0], 20),
+            [3.2],
+        )
+        self.assertEqual(
+            slide_renderer.build_reveal_end_timestamps([0, 9], 10),
+            [9.0, 10.0],
+        )
+
+    def test_capture_prepares_active_node_before_measuring_layout(self):
+        source = inspect.getsource(slide_capture.capture_slide_video)
+        self.assertLess(
+            source.index("window.prepareSlideLayout"),
+            source.index("requestAnimationFrame(() => requestAnimationFrame(resolve))"),
+        )
+        self.assertLess(
+            source.index("requestAnimationFrame(() => requestAnimationFrame(resolve))"),
+            source.index("window.fitSlideLayout"),
+        )
+        self.assertIn("fit_layout_result:fitLayoutResult", source)
+        self.assertIn("class_name:String(el.className || '').toString()", source)
+
+    def test_slide_templates_do_not_force_fixed_editorial_labels(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+
+        for fixed_label in (
+            "CORE INSIGHT // 核心洞察",
+            "關鍵價位與結構結論",
+            "空方論點 ／ 籌碼風險",
+            "多方反擊 ／ 支撐依據",
+            "情境一：放量突破",
+            "情境二：縮量回測",
+            "情境三：跌破防守線",
+        ):
+            self.assertNotIn(fixed_label, source)
+
+    def test_editorial_labels_are_optional_and_escaped(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+
+        self.assertIn('slide_data.get("eyebrow")', source)
+        self.assertIn('slide_data.get("chart_badge")', source)
+        self.assertIn('slide_data.get("compare_positive_label")', source)
+        self.assertIn('slide_data.get("compare_risk_label")', source)
+        self.assertIn("html.escape", source)
+
+    def test_incomplete_comparison_does_not_invent_a_counterpoint(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        renderer_source = inspect.getsource(main_renderer.render_main_video)
+
+        self.assertIn("not compare_positive or not compare_risk", source)
+        self.assertIn('len(body_lines) > 1 else ""', renderer_source)
+        self.assertNotIn("若關鍵均線或量能未能確認", renderer_source)
+
+
+if __name__ == "__main__":
+    unittest.main()

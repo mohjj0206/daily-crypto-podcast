@@ -1,0 +1,85 @@
+name: Publish Preview to YouTube
+
+on:
+  workflow_dispatch:
+    inputs:
+      pipeline_type:
+        description: '選擇要發布的節目預覽'
+        required: true
+        default: 'daily'
+        type: choice
+        options:
+          - daily
+          - story
+          - tutorial
+      privacy_status:
+        description: '影片發佈隱私狀態（預設不公開，確認後可選公開）'
+        required: false
+        default: 'unlisted'
+        type: choice
+        options:
+          - public
+          - unlisted
+          - private
+      upload_shorts:
+        description: '是否一併發佈對應 Shorts'
+        required: false
+        default: true
+        type: boolean
+
+concurrency:
+  group: youtube-publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python dependencies
+        run: |
+          pip install -r requirements-youtube.txt
+
+      - name: Download selected pipeline preview release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PIPELINE_TYPE: ${{ inputs.pipeline_type }}
+        run: |
+          case "$PIPELINE_TYPE" in
+            daily) PREVIEW_TAG="latest-preview-daily" ;;
+            story) PREVIEW_TAG="latest-preview-story" ;;
+            tutorial) PREVIEW_TAG="latest-preview-tutorial" ;;
+            *) echo "不支援的節目類型：$PIPELINE_TYPE"; exit 1 ;;
+          esac
+          gh release download "$PREVIEW_TAG" --clobber || {
+            echo "找不到 $PREVIEW_TAG Release，請先成功製作對應節目的預覽影片。";
+            exit 1;
+          }
+          test -s publish_bundle.json || { echo "發布清單 publish_bundle.json 不存在或為空。"; exit 1; }
+          echo "已下載的預覽素材（$PREVIEW_TAG）："
+          ls -lh
+
+      - name: Install FFmpeg for upload preflight
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Publish to YouTube
+        env:
+          ENABLE_YOUTUBE_UPLOAD: 'true'
+          YT_PRIVACY_STATUS: ${{ inputs.privacy_status }}
+          UPLOAD_SHORTS: ${{ inputs.upload_shorts }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YOUTUBE_PLAYLIST_ID: ${{ vars.YOUTUBE_PLAYLIST_ID }}
+        run: python publish_preview_to_youtube.py

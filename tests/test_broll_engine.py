@@ -1,0 +1,827 @@
+"""Regression tests for Pixabay B-roll helpers."""
+
+import os
+import tempfile
+import unittest
+
+import broll_engine
+
+
+class BrollQueryFallbackTests(unittest.TestCase):
+    def setUp(self):
+        from unittest.mock import patch
+        self.addCleanup(patch.stopall)
+        visual_patcher = patch.object(
+            broll_engine, "score_video_relevance",
+            return_value={
+                "available": True, "accepted": True, "score": 0.28,
+                "frame_scores": [0.27, 0.29, 0.28], "reason": "visual_match",
+                "model": "test",
+            },
+        )
+        visual_patcher.start()
+        patcher = patch.object(broll_engine.media_asset_library, "find_assets", return_value=[])
+        patcher.start()
+        patcher = patch.object(broll_engine.media_asset_library, "register_asset_file", return_value=None)
+        patcher.start()
+
+    def test_persistent_history_is_loaded_and_saved(self):
+        import json
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as directory:
+            history_path = os.path.join(directory, "broll_history.json")
+            with open(history_path, "w", encoding="utf-8") as handle:
+                json.dump({"version": 1, "used_asset_ids": ["101", "202"]}, handle)
+            with patch.object(broll_engine, "_history_file", return_value=history_path):
+                self.assertEqual(broll_engine._load_history(), {"101", "202"})
+                broll_engine._record_history([{"asset_id": "303"}])
+            with open(history_path, "r", encoding="utf-8") as handle:
+                saved = json.load(handle)
+        self.assertEqual(set(saved["used_asset_ids"]), {"101", "202", "303"})
+
+    def test_long_slide_can_request_more_than_twelve_short_clips(self):
+        from unittest.mock import patch
+
+        broll_engine.reset_episode_rotation()
+        with patch.object(broll_engine, "_api_key", return_value=""):
+            result = broll_engine.fetch_pixabay_broll_reel(
+                "bitcoin mining", 96, cache_dir=tempfile.gettempdir(),
+                clip_seconds=4.0, max_clips=24,
+            )
+        self.assertIsNone(result)
+        audit = broll_engine.get_episode_audit()
+        plan = next(item for item in audit if item.get("event") == "search_plan")
+        pool = next(item for item in audit if item.get("event") == "candidate_pool_plan")
+        self.assertEqual(plan["required_clips"], 24)
+        self.assertEqual(pool["candidate_target"], 10)
+
+    def test_searches_later_specific_queries_when_early_queries_are_empty(self):
+        from unittest.mock import patch
+
+        calls = []
+
+        def fake_query(query, orientation):
+            calls.append(query)
+            if query == "digital ledger":
+                return [{
+                    "id": 987654,
+                    "tags": "digital ledger blockchain",
+                    "duration": 12,
+                    "videos": {"large": {"url": "https://example.test/clip.mp4"}},
+                    "pageURL": "https://pixabay.com/videos/example/",
+                    "user": "creator",
+                }]
+            return []
+
+        def fake_download(url, path):
+            with open(path, "wb") as handle:
+                handle.write(b"video")
+            return True
+
+        def fake_ffmpeg(command, **kwargs):
+            if command[0] == "ffprobe":
+                from types import SimpleNamespace
+                return SimpleNamespace(stdout="12.0")
+            with open(command[-1], "wb") as handle:
+                handle.write(b"rendered")
+            return None
+
+        broll_engine.reset_episode_rotation()
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(broll_engine, "_api_key", return_value="test-key"), \
+                 patch.object(broll_engine, "_query_pixabay", side_effect=fake_query), \
+                 patch.object(broll_engine, "_rank_queries_by_history", side_effect=lambda values: values), \
+                 patch.object(broll_engine, "_download", side_effect=fake_download), \
+                 patch.object(broll_engine.subprocess, "run", side_effect=fake_ffmpeg):
+                result = broll_engine.fetch_pixabay_broll_reel(
+                    "bitcoin blockchain, digital ledger, bitcoin mining, global finance",
+                    4,
+                    cache_dir=directory,
+                    max_clips=1,
+                )
+
+            self.assertIsNotNone(result)
+            self.assertTrue(os.path.isfile(result))
+            self.assertEqual(calls, ["bitcoin blockchain", "digital ledger", "bitcoin mining", "global finance"])
+
+
+class BrollImageOnlyFallbackTests(unittest.TestCase):
+    def test_image_fallback_is_tried_when_no_video_candidate_exists(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as directory:
+            image_reel = os.path.join(directory, "image-motion.mp4")
+            with open(image_reel, "wb") as handle:
+                handle.write(b"image-video")
+            broll_engine.reset_episode_rotation()
+            with patch.object(broll_engine, "_api_key", return_value=""), \
+                 patch.object(broll_engine, "fetch_pixabay_image_reel", return_value=image_reel) as image_fallback, \
+                 patch.object(broll_engine, "_probe_media_duration", return_value=12.0):
+                result = broll_engine.fetch_pixabay_broll_reel(
+                    ["ethereum staking", "validator nodes"], 12,
+                    cache_dir=directory, max_clips=3,
+                )
+        image_fallback.assert_called_once()
+        self.assertEqual(result, image_reel)
+        self.assertEqual(
+            broll_engine.get_episode_stats()[broll_engine.HORIZONTAL]["requested"], 3
+        )
+        audit = broll_engine.get_episode_audit()
+        self.assertTrue(any(item.get("event") == "image_only_fallback_selected" for item in audit))
+
+
+class BrollDurationProbeTests(unittest.TestCase):
+    def setUp(self):
+        from unittest.mock import patch
+        self.addCleanup(patch.stopall)
+        visual_patcher = patch.object(
+            broll_engine, "score_video_relevance",
+            return_value={
+                "available": True, "accepted": True, "score": 0.28,
+                "frame_scores": [0.27, 0.29, 0.28], "reason": "visual_match",
+                "model": "test",
+            },
+        )
+        visual_patcher.start()
+        patcher = patch.object(broll_engine.media_asset_library, "find_assets", return_value=[])
+        patcher.start()
+        patcher = patch.object(broll_engine.media_asset_library, "register_asset_file", return_value=None)
+        patcher.start()
+
+    def test_uses_actual_file_duration_instead_of_pixabay_metadata(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        calls = []
+
+        def fake_query(query, orientation):
+            calls.append(query)
+            if query == "bitcoin mining":
+                return [{
+                    "id": 123456,
+                    "tags": "bitcoin mining rig",
+                    "duration": 30,
+                    "videos": {"large": {"url": "https://example.test/short-clip.mp4"}},
+                }]
+            return []
+
+        def fake_download(url, path):
+            with open(path, "wb") as handle:
+                handle.write(b"video")
+            return True
+
+        broll_engine.reset_episode_rotation()
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(broll_engine, "_api_key", return_value="test-key"), \
+                 patch.object(broll_engine, "_query_pixabay", side_effect=fake_query), \
+                 patch.object(broll_engine, "_download", side_effect=fake_download), \
+                 patch.object(
+                     broll_engine.subprocess, "run",
+                     return_value=SimpleNamespace(stdout="2.25"),
+                 ):
+                result = broll_engine.fetch_pixabay_broll_reel(
+                    "bitcoin mining", 4, cache_dir=directory, max_clips=1
+                )
+
+        self.assertIsNone(result)
+        self.assertEqual(calls[0], "bitcoin mining")
+        stats = broll_engine.get_episode_stats()[broll_engine.HORIZONTAL]
+        self.assertEqual(stats["success"], 0)
+        self.assertEqual(stats["failed"], 1)
+
+    def test_probe_returns_none_when_ffprobe_cannot_read_file(self):
+        from unittest.mock import patch
+
+        with patch.object(
+            broll_engine.subprocess, "run",
+            side_effect=broll_engine.subprocess.CalledProcessError(1, "ffprobe"),
+        ):
+            self.assertIsNone(broll_engine._probe_media_duration("broken.mp4"))
+
+
+    def test_returns_none_when_final_reel_is_shorter_than_target(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        ffprobe_calls = []
+
+        def fake_query(query, orientation):
+            return [{
+                "id": 222001,
+                "tags": "bitcoin mining rig",
+                "duration": 12,
+                "videos": {"large": {"url": "https://example.test/clip.mp4"}},
+            }]
+
+        def fake_download(url, path):
+            with open(path, "wb") as handle:
+                handle.write(b"video")
+            return True
+
+        def fake_run(command, **kwargs):
+            if command[0] == "ffprobe":
+                ffprobe_calls.append(command[-1])
+                return SimpleNamespace(stdout="12.0" if len(ffprobe_calls) == 1 else "2.0")
+            with open(command[-1], "wb") as handle:
+                handle.write(b"rendered")
+            return None
+
+        broll_engine.reset_episode_rotation()
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(broll_engine, "_api_key", return_value="test-key"), \
+                 patch.object(broll_engine, "_query_pixabay", side_effect=fake_query), \
+                 patch.object(broll_engine, "_download", side_effect=fake_download), \
+                 patch.object(broll_engine.subprocess, "run", side_effect=fake_run):
+                result = broll_engine.fetch_pixabay_broll_reel(
+                    "bitcoin mining", 4, cache_dir=directory, max_clips=1
+                )
+
+        self.assertIsNone(result)
+        stats = broll_engine.get_episode_stats()[broll_engine.HORIZONTAL]
+        self.assertEqual(stats["success"], 0)
+        self.assertEqual(stats["failed"], 1)
+        self.assertEqual(broll_engine.get_episode_manifest(), [])
+
+    def test_motion_fallback_failure_never_returns_short_broll(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        def fake_query(query, orientation):
+            return [{
+                "id": 222002,
+                "tags": "bitcoin mining rig",
+                "duration": 12,
+                "videos": {"large": {"url": "https://example.test/clip.mp4"}},
+            }]
+
+        def fake_download(url, path):
+            with open(path, "wb") as handle:
+                handle.write(b"video")
+            return True
+
+        def fake_run(command, **kwargs):
+            if command[0] == "ffprobe":
+                return SimpleNamespace(stdout="12.0")
+            if "lavfi" in command:
+                raise broll_engine.subprocess.CalledProcessError(1, command)
+            with open(command[-1], "wb") as handle:
+                handle.write(b"rendered")
+            return None
+
+        broll_engine.reset_episode_rotation()
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(broll_engine, "_api_key", return_value="test-key"), \
+                 patch.object(broll_engine, "_query_pixabay", side_effect=fake_query), \
+                 patch.object(broll_engine, "_download", side_effect=fake_download), \
+                 patch.object(broll_engine.subprocess, "run", side_effect=fake_run):
+                result = broll_engine.fetch_pixabay_broll_reel(
+                    "bitcoin mining", 8, cache_dir=directory, max_clips=1
+                )
+
+        self.assertIsNone(result)
+        stats = broll_engine.get_episode_stats()[broll_engine.HORIZONTAL]
+        self.assertEqual(stats["success"], 0)
+        self.assertEqual(stats["failed"], 1)
+        self.assertEqual(broll_engine.get_episode_manifest(), [])
+
+
+class BrollConcatListTests(unittest.TestCase):
+    def test_concat_list_uses_real_newlines_between_entries(self):
+        with tempfile.TemporaryDirectory() as directory:
+            list_path = os.path.join(directory, "concat.txt")
+            paths = [
+                os.path.join(directory, "clip_a.mp4"),
+                os.path.join(directory, "motion_fallback.mp4"),
+            ]
+
+            broll_engine._write_concat_list(list_path, paths)
+
+            with open(list_path, "r", encoding="utf-8") as handle:
+                lines = handle.read().splitlines()
+
+        self.assertEqual(lines, [f"file '{path}'" for path in paths])
+        self.assertEqual(len(lines), 2)
+        self.assertNotIn(r"\n", lines[0])
+
+
+
+class BrollLocalLibraryTests(unittest.TestCase):
+    def setUp(self):
+        from unittest.mock import patch
+        self.addCleanup(patch.stopall)
+        patcher = patch.object(
+            broll_engine, "score_video_relevance",
+            return_value={
+                "available": True, "accepted": True, "score": 0.28,
+                "frame_scores": [0.27, 0.29, 0.28], "reason": "visual_match",
+                "model": "test",
+            },
+        )
+        patcher.start()
+
+    def test_reel_uses_local_library_without_pixabay_key(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as directory:
+            cached_path = os.path.join(directory, "cached.mp4")
+            with open(cached_path, "wb") as handle:
+                handle.write(b"cached-video")
+            record = {
+                "asset_key": "reelcache1", "source_id": "pixabay:777:horizontal",
+                "path": cached_path, "provider": "Pixabay", "creator": "creator",
+                "source_url": "https://pixabay.com/videos/example/",
+                "title": "Bitcoin mining", "tags": "bitcoin mining rig",
+                "license": "Pixabay Content License",
+                "license_url": "https://pixabay.com/service/license/",
+                "duration_seconds": 4,
+            }
+            broll_engine.reset_episode_rotation()
+            def fake_ffmpeg(command, **kwargs):
+                with open(command[-1], "wb") as handle:
+                    handle.write(b"rendered-video")
+                return SimpleNamespace(stdout="4.0")
+            with (
+                patch.object(
+                    broll_engine.media_asset_library, "find_assets_many",
+                    side_effect=lambda queries, **kwargs: {query: [record] for query in queries},
+                ),
+                patch.object(broll_engine, "_api_key", return_value=""),
+                patch.object(broll_engine, "_probe_media_duration", return_value=4.0),
+                patch.object(broll_engine.subprocess, "run", side_effect=fake_ffmpeg),
+                patch.object(broll_engine, "_query_pixabay") as online,
+            ):
+                result = broll_engine.fetch_pixabay_broll_reel(
+                    "bitcoin mining", 4, cache_dir=directory, max_clips=1
+                )
+            self.assertIsNotNone(result)
+            self.assertTrue(os.path.isfile(result))
+            online.assert_not_called()
+            self.assertTrue(broll_engine.get_episode_manifest()[0]["reused_from_library"])
+    def test_local_library_clip_is_rejected_when_visual_similarity_is_low(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as directory:
+            cached_path = os.path.join(directory, "irrelevant.mp4")
+            with open(cached_path, "wb") as handle:
+                handle.write(b"cached-video")
+            record = {
+                "asset_key": "irrelevant1", "source_id": "pixabay:999:horizontal",
+                "path": cached_path, "provider": "Pixabay", "creator": "creator",
+                "source_url": "https://pixabay.com/videos/example/",
+                "title": "Bitcoin mining rig", "tags": "bitcoin mining rig",
+                "license": "Pixabay Content License", "duration_seconds": 4,
+            }
+            broll_engine.reset_episode_rotation()
+            with (
+                patch.object(
+                    broll_engine.media_asset_library, "find_assets_many",
+                    side_effect=lambda queries, **kwargs: {query: [record] for query in queries},
+                ),
+                patch.object(broll_engine, "_api_key", return_value=""),
+                patch.object(broll_engine, "score_video_relevance", return_value={
+                    "available": True, "accepted": False, "score": 0.11,
+                    "frame_scores": [0.10, 0.12, 0.11],
+                    "reason": "visual_similarity_below_threshold", "model": "test",
+                }),
+            ):
+                result = broll_engine.fetch_pixabay_broll(
+                    "bitcoin mining rigs", cache_dir=directory
+                )
+            self.assertIsNone(result)
+            self.assertEqual(broll_engine.get_episode_manifest(), [])
+            self.assertTrue(any(
+                item.get("event") == "library_rejected"
+                for item in broll_engine.get_episode_audit()
+            ))
+
+    def test_local_library_is_used_before_pixabay_even_without_api_key(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as directory:
+            cached_path = os.path.join(directory, "cached.mp4")
+            with open(cached_path, "wb") as handle:
+                handle.write(b"cached-video")
+            record = {
+                "asset_key": "abc123",
+                "source_id": "pixabay:123:horizontal",
+                "path": cached_path,
+                "provider": "Pixabay",
+                "creator": "creator",
+                "source_url": "https://pixabay.com/videos/example/",
+                "title": "Bitcoin exchange",
+                "tags": "bitcoin exchange trading",
+                "license": "Pixabay Content License",
+                "license_url": "https://pixabay.com/service/license/",
+                "duration_seconds": 4,
+            }
+            broll_engine.reset_episode_rotation()
+            with patch.object(
+                broll_engine.media_asset_library, "find_assets_many",
+                side_effect=lambda queries, **kwargs: {query: [record] for query in queries},
+            ) as find, \
+                 patch.object(broll_engine, "_api_key", return_value=""), \
+                 patch.object(broll_engine, "_query_pixabay") as online:
+                result = broll_engine.fetch_pixabay_broll(
+                    "bitcoin exchange", orientation=broll_engine.HORIZONTAL,
+                    cache_dir=directory,
+                )
+            self.assertEqual(result, cached_path)
+            find.assert_called_once()
+            online.assert_not_called()
+            manifest = broll_engine.get_episode_manifest()
+            self.assertTrue(manifest[0]["reused_from_library"])
+            self.assertEqual(manifest[0]["library_asset_key"], "abc123")
+
+
+class BrollVisualCandidateRefillTests(unittest.TestCase):
+    def test_visual_rejection_does_not_prevent_later_candidate_from_filling_reel(self):
+        from unittest.mock import patch
+
+        hits = [
+            {"id": 880001, "tags": "bitcoin mining rig", "duration": 12,
+             "videos": {"large": {"url": "https://example.test/first.mp4"}}},
+            {"id": 880002, "tags": "bitcoin mining facility", "duration": 12,
+             "videos": {"large": {"url": "https://example.test/second.mp4"}}},
+            {"id": 880003, "tags": "bitcoin mining hardware", "duration": 12,
+             "videos": {"large": {"url": "https://example.test/third.mp4"}}},
+        ]
+        visual_results = [
+            {"available": True, "accepted": False, "score": 0.10,
+             "frame_scores": [0.09, 0.10, 0.11], "reason": "visual_similarity_below_threshold"},
+            {"available": True, "accepted": True, "score": 0.28,
+             "frame_scores": [0.27, 0.29, 0.28], "reason": "visual_match"},
+        ]
+
+        def fake_download(url, path):
+            with open(path, "wb") as handle:
+                handle.write(b"video")
+            return True
+
+        def fake_ffmpeg(command, **kwargs):
+            with open(command[-1], "wb") as handle:
+                handle.write(b"rendered")
+            return None
+
+        broll_engine.reset_episode_rotation()
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(broll_engine, "_api_key", return_value="test-key"),
+            patch.object(broll_engine, "_query_pixabay", return_value=hits),
+            patch.object(broll_engine, "_download", side_effect=fake_download),
+            patch.object(broll_engine, "score_video_relevance", side_effect=visual_results) as score,
+            patch.object(broll_engine, "_probe_media_duration", side_effect=[12.0, 4.0]),
+            patch.object(broll_engine, "_record_history"),
+            patch.object(broll_engine, "_save_short_library_clip", return_value=None),
+            patch.object(broll_engine.random, "shuffle", side_effect=lambda items: None),
+            patch.object(broll_engine.subprocess, "run", side_effect=fake_ffmpeg),
+        ):
+            result = broll_engine.fetch_pixabay_broll_reel(
+                "bitcoin mining", 4, cache_dir=directory, max_clips=1
+            )
+            self.assertIsNotNone(result)
+            self.assertTrue(os.path.isfile(result))
+            manifest = broll_engine.get_episode_manifest()
+
+        self.assertEqual(score.call_count, 2)
+        self.assertEqual(len(manifest), 1)
+        self.assertEqual(manifest[0]["asset_id"], "880002")
+
+
+class BrollImageGapFillTests(unittest.TestCase):
+    def test_verified_image_fills_partial_video_reel_before_native_background(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as directory:
+            image_reel = os.path.join(directory, "verified-image-reel.mp4")
+            with open(image_reel, "wb") as handle:
+                handle.write(b"image-reel")
+
+            hit = {
+                "id": 991001,
+                "tags": "bitcoin mining rig",
+                "duration": 12,
+                "videos": {"large": {"url": "https://example.test/clip.mp4"}},
+                "pageURL": "https://pixabay.com/videos/example/",
+                "user": "creator",
+            }
+
+            def fake_download(url, path):
+                with open(path, "wb") as handle:
+                    handle.write(b"source-video")
+                return True
+
+            def fake_ffmpeg(command, **kwargs):
+                output = command[-1]
+                with open(output, "wb") as handle:
+                    handle.write(b"rendered")
+                return SimpleNamespace(stdout="")
+
+            def fake_image_reel(keywords, duration, orientation, motion):
+                broll_engine._episode_manifest.append({
+                    "asset_id": "image-991", "asset_type": "image",
+                    "segment_seconds": duration,
+                })
+                return image_reel
+
+            concat_inputs = []
+            original_write_concat = broll_engine._write_concat_list
+
+            def capture_concat(list_path, media_paths):
+                concat_inputs.append(list(media_paths))
+                return original_write_concat(list_path, media_paths)
+
+            broll_engine.reset_episode_rotation()
+            with (
+                patch.object(broll_engine, "_api_key", return_value="test-key"),
+                patch.object(broll_engine.media_asset_library, "find_assets", return_value=[]),
+                patch.object(broll_engine.media_asset_library, "register_asset_file", return_value=None),
+                patch.object(broll_engine, "_query_pixabay", return_value=[hit]),
+                patch.object(broll_engine, "_download", side_effect=fake_download),
+                patch.object(broll_engine, "_score_video_relevance", return_value={
+                    "available": True, "accepted": True, "score": 0.28,
+                    "frame_scores": [0.27, 0.29, 0.28], "reason": "visual_match",
+                }),
+                patch.object(broll_engine, "_probe_media_duration", side_effect=[12.0, 8.0]),
+                patch.object(broll_engine, "_record_history"),
+                patch.object(broll_engine, "_save_short_library_clip", return_value=None),
+                patch.object(broll_engine.random, "shuffle", side_effect=lambda items: None),
+                patch.object(broll_engine, "fetch_pixabay_image_reel", side_effect=fake_image_reel) as image_fallback,
+                patch.object(broll_engine, "_write_concat_list", side_effect=capture_concat),
+                patch.object(broll_engine.subprocess, "run", side_effect=fake_ffmpeg),
+            ):
+                result = broll_engine.fetch_pixabay_broll_reel(
+                    "bitcoin mining", 8, cache_dir=directory, max_clips=2,
+                )
+
+            self.assertIsNotNone(result)
+            image_fallback.assert_called_once()
+            self.assertEqual(image_fallback.call_args.args[1], 4.0)
+            self.assertTrue(any(image_reel in paths for paths in concat_inputs))
+            self.assertTrue(any(
+                item.get("asset_type") == "image" and item.get("segment_seconds") == 4.0
+                for item in broll_engine.get_episode_manifest()
+            ))
+
+
+class PixabayImageMotionTests(unittest.TestCase):
+    def test_image_reel_excludes_previously_used_image_from_next_scene(self):
+        import broll_engine
+        from unittest.mock import patch
+        broll_engine.reset_episode_rotation()
+        broll_engine._episode_manifest.append({
+            "asset_id": "pixabay-image:photo:old-1", "asset_key": "old-key",
+            "asset_type": "image",
+        })
+        broll_engine._episode_used_ids.add("library:old-key")
+        with patch.object(broll_engine.media_asset_library, "fetch_pixabay_image", return_value=None) as fetch:
+            result = broll_engine.fetch_pixabay_image_reel("bitcoin mining", 8, "horizontal")
+        self.assertIsNone(result)
+        self.assertEqual(fetch.call_args.kwargs["exclude_keys"], {"old-key"})
+        self.assertEqual(fetch.call_args.kwargs["exclude_source_ids"], {"pixabay-image:photo:old-1"})
+
+    def test_image_reel_is_rendered_as_animated_video_with_ffmpeg(self):
+        import broll_engine
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as directory:
+            image = os.path.join(directory, "topic.png")
+            with open(image, "wb") as handle:
+                handle.write(b"image")
+            with patch.object(broll_engine.media_asset_library, "fetch_pixabay_image", return_value=image):
+                with patch.object(broll_engine.media_asset_library, "_read_records", return_value=[]):
+                    def fake_ffmpeg(command, **kwargs):
+                        with open(command[-1], "wb") as handle:
+                            handle.write(b"rendered-video")
+                    with patch.object(broll_engine.subprocess, "run", side_effect=fake_ffmpeg) as run:
+                        result = broll_engine.fetch_pixabay_image_reel("bitcoin mining", 8, "horizontal")
+        self.assertTrue(result.endswith(".mp4"))
+        command = run.call_args.args[0]
+        self.assertIn("zoompan", " ".join(command))
+        self.assertIn("libx264", command)
+
+
+class StoryboardCameraMotionTests(unittest.TestCase):
+    def test_all_supported_camera_moves_produce_zoompan_filters(self):
+        from broll_engine import _build_image_motion_filter
+
+        for motion in (
+            "slow_zoom_in", "slow_zoom_out", "pan_left", "pan_right",
+            "pan_up", "pan_down", "parallax", "static",
+        ):
+            with self.subTest(motion=motion):
+                video_filter = _build_image_motion_filter(1920, 1080, motion, 8)
+                self.assertIn("zoompan", video_filter)
+                self.assertIn("1920x1080", video_filter)
+                self.assertIn("fps=30", video_filter)
+
+    def test_unknown_camera_move_uses_safe_zoom_in_fallback(self):
+        from broll_engine import _build_image_motion_filter
+
+        expected = _build_image_motion_filter(1920, 1080, "slow_zoom_in", 8)
+        actual = _build_image_motion_filter(1920, 1080, "not-a-motion", 8)
+        self.assertEqual(actual, expected)
+    def test_image_motion_cache_key_includes_orientation_motion_and_duration(self):
+        import broll_engine
+        from unittest.mock import patch
+
+        engine = broll_engine
+        with patch.object(engine.media_asset_library, "fetch_pixabay_image", return_value="assets/topic.png"), patch.object(
+            engine.media_asset_library, "_read_records", return_value=[]
+        ), patch.object(engine.os.path, "isfile", side_effect=[True, False, True, True, False, True]), patch.object(
+            engine.os.path, "getsize", return_value=1
+        ), patch.object(
+            engine.subprocess, "run"
+        ):
+            horizontal = engine.fetch_pixabay_image_reel(
+                "bitcoin mining", 8, "horizontal", motion="slow_zoom_in"
+            )
+            vertical = engine.fetch_pixabay_image_reel(
+                "bitcoin mining", 8, "vertical", motion="pan_left"
+            )
+        self.assertNotEqual(horizontal, vertical)
+        self.assertIn("horizontal_slow_zoom_in", horizontal)
+        self.assertIn("vertical_pan_left", vertical)
+
+
+
+
+class BrollEpisodeReuseTests(unittest.TestCase):
+    def setUp(self):
+        broll_engine.reset_episode_rotation()
+
+    def test_successful_pixabay_query_is_cached_for_the_episode(self):
+        import json
+        from unittest.mock import MagicMock, patch
+
+        response = MagicMock()
+        response.__enter__.return_value.read.return_value = json.dumps({
+            "hits": [{"id": 501, "tags": "bitcoin mining", "videos": {}}]
+        }).encode("utf-8")
+        with patch.object(broll_engine.urllib.request, "urlopen", return_value=response) as urlopen:
+            first = broll_engine._query_pixabay("bitcoin mining", broll_engine.HORIZONTAL)
+            second = broll_engine._query_pixabay("bitcoin mining", broll_engine.HORIZONTAL)
+        self.assertEqual(first, second)
+        self.assertEqual(urlopen.call_count, 1)
+        self.assertEqual(broll_engine._LAST_QUERY_SOURCE, "cache")
+
+    def test_failed_query_is_cooled_down_for_the_rest_of_the_episode(self):
+        from unittest.mock import patch
+
+        with patch.object(broll_engine.urllib.request, "urlopen", side_effect=TimeoutError("timeout")) as urlopen:
+            self.assertEqual(broll_engine._query_pixabay("failed phrase", broll_engine.HORIZONTAL), [])
+            self.assertEqual(broll_engine._query_pixabay("failed phrase", broll_engine.HORIZONTAL), [])
+        self.assertEqual(urlopen.call_count, broll_engine._MAX_RETRIES + 1)
+        self.assertEqual(broll_engine._LAST_QUERY_SOURCE, "cooldown")
+
+    def test_candidates_from_an_earlier_scene_can_be_reused_without_new_api_call(self):
+        from unittest.mock import patch
+
+        broll_engine._episode_candidate_pool.append({
+            "orientation": broll_engine.HORIZONTAL,
+            "hit": {"id": 777, "tags": "bitcoin mining server"},
+            "origin_query": "bitcoin mining",
+        })
+        with patch.object(broll_engine, "_score_hit_relevance",
+                          return_value={"accepted": True, "score": 1.0}):
+            candidates = broll_engine._episode_pool_candidates(
+                "bitcoin mining rig", broll_engine.HORIZONTAL, limit=3
+            )
+        self.assertEqual(len(candidates), 1)
+        self.assertEqual(candidates[0][0]["id"], 777)
+        self.assertEqual(candidates[0][2], "bitcoin mining")
+
+    def test_cached_visual_score_does_not_consume_another_episode_budget(self):
+        from unittest.mock import patch
+        from media import broll_budget
+
+        broll_budget.reset_episode_budget()
+        with patch.object(broll_engine, "is_video_score_cached", return_value=True), \
+             patch.object(broll_engine, "score_video_relevance", return_value={"available": True, "accepted": True}):
+            broll_engine._score_video_relevance("cached.mp4", "bitcoin mining")
+        self.assertEqual(broll_budget.snapshot()["used"]["video_scores"], 0)
+
+    def test_openclip_score_cache_reuses_same_file_and_query(self):
+        from unittest.mock import patch
+        from media import broll_visual_relevance as relevance
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "sample.mp4")
+            with open(path, "wb") as handle:
+                handle.write(b"test-video")
+            relevance.clear_visual_relevance_cache()
+            evidence = {"available": True, "accepted": True, "score": 0.31, "model": "test"}
+            with patch.object(relevance, "_score_video_relevance_uncached", return_value=evidence) as scorer:
+                first = relevance.score_video_relevance(path, "bitcoin mining")
+                second = relevance.score_video_relevance(path, "bitcoin mining")
+            self.assertEqual(first, second)
+            self.assertTrue(relevance.is_video_score_cached(path, "bitcoin mining"))
+            self.assertEqual(scorer.call_count, 1)
+            relevance.clear_visual_relevance_cache()
+
+
+class BrollEpisodeBudgetTests(unittest.TestCase):
+    def test_budget_limits_are_atomic_and_reset_per_episode(self):
+        from unittest.mock import patch
+        from media import broll_budget
+
+        with patch.dict(os.environ, {"BROLL_MAX_API_REQUESTS": "2", "BROLL_MAX_SECONDS": "900"}):
+            broll_budget.reset_episode_budget()
+            self.assertTrue(broll_budget.reserve("api_requests")[0])
+            self.assertTrue(broll_budget.reserve("api_requests")[0])
+            allowed, reason, snapshot = broll_budget.reserve("api_requests")
+            self.assertFalse(allowed)
+            self.assertEqual(reason, "api_requests_budget_exhausted")
+            self.assertEqual(snapshot["used"]["api_requests"], 2)
+            broll_budget.reset_episode_budget()
+            self.assertEqual(broll_budget.snapshot()["used"]["api_requests"], 0)
+
+
+    def test_elapsed_budget_counts_only_active_broll_operations(self):
+        import time
+        from unittest.mock import patch
+        from media import broll_budget
+
+        with patch.dict(os.environ, {"BROLL_MAX_SECONDS": "0.05"}):
+            broll_budget.reset_episode_budget()
+            time.sleep(0.08)
+            allowed, reason, snapshot = broll_budget.reserve("api_requests")
+            self.assertTrue(allowed, reason)
+            self.assertEqual(snapshot["elapsed_scope"], "active_broll_operations_only")
+
+            broll_budget.reset_episode_budget()
+            with patch("media.production_telemetry.record_stage") as record_stage:
+                with broll_budget.operation("test_broll"):
+                    time.sleep(0.08)
+                    allowed, reason, snapshot = broll_budget.reserve("api_requests")
+                    self.assertFalse(allowed)
+                    self.assertEqual(reason, "broll_active_time_budget_exhausted")
+                record_stage.assert_called_once()
+
+    def test_reel_queries_multiple_relevance_phrases_per_scene(self):
+        from unittest.mock import patch
+
+        calls = []
+        broll_engine.reset_episode_rotation()
+        with tempfile.TemporaryDirectory() as directory, \
+             patch.object(broll_engine, "_api_key", return_value="test-key"), \
+             patch.object(broll_engine.media_asset_library, "find_assets", return_value=[]), \
+             patch.object(broll_engine, "_query_pixabay", side_effect=lambda query, orientation: calls.append(query) or []):
+            result = broll_engine.fetch_pixabay_broll_reel(
+                "bitcoin mining, server room, trading desk, blockchain network, digital payment",
+                8, cache_dir=directory, max_clips=2,
+            )
+        self.assertIsNone(result)
+        self.assertEqual(len(calls), broll_engine._MAX_QUERIES_PER_REEL)
+
+    def test_workflow_has_a_hard_two_hour_runtime_limit(self):
+        from pathlib import Path
+
+        source = Path(".github/workflows/minimal_story.yml").read_text(encoding="utf-8")
+        self.assertRegex(source, r"minimal-story:\n\s+runs-on: ubuntu-24.04\n\s+timeout-minutes: 120")
+
+
+
+class BrollQueryLearningTests(unittest.TestCase):
+    def test_query_feedback_persists_and_successful_queries_rank_first(self):
+        import json
+        from unittest.mock import patch
+
+        previous = dict(broll_engine._query_feedback)
+        try:
+            with tempfile.TemporaryDirectory() as directory:
+                history_path = os.path.join(directory, "broll_history.json")
+                with patch.object(broll_engine, "_history_file", return_value=history_path):
+                    broll_engine._query_feedback = {}
+                    broll_engine._record_query_feedback("slow generic query", "no_hits")
+                    broll_engine._record_query_feedback("slow generic query", "no_hits")
+                    broll_engine._record_query_feedback("specific scene query", "hits")
+                    broll_engine._record_query_feedback("specific scene query", "selected")
+                    ranked = broll_engine._rank_queries_by_history([
+                        "slow generic query", "unseen query", "specific scene query",
+                    ])
+                    with open(history_path, encoding="utf-8") as handle:
+                        saved = json.load(handle)
+            self.assertEqual(ranked[0], "specific scene query")
+            self.assertEqual(saved["version"], 2)
+            self.assertEqual(saved["query_feedback"]["specific scene query"]["selected"], 1)
+            self.assertEqual(saved["query_feedback"]["slow generic query"]["no_hits"], 2)
+        finally:
+            broll_engine._query_feedback = previous
+
+    def test_broll_history_is_saved_even_when_render_fails(self):
+        from pathlib import Path
+
+        for path in (
+            ".github/workflows/render.yml",
+            ".github/workflows/minimal_story.yml",
+            ".github/workflows/special_topic.yml",
+        ):
+            source = Path(path).read_text(encoding="utf-8")
+            section = source.split("- name: Save cross-episode B-roll history", 1)[1].split("\n      - name:", 1)[0]
+            self.assertIn("if: ${{ always() && inputs.test_mode != true }}", section, path)
+
+
+if __name__ == "__main__":
+    unittest.main()

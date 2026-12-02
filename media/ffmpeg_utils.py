@@ -1,0 +1,123 @@
+"""Shared FFmpeg concat and filtergraph path utilities."""
+
+import json
+import math
+import os
+import subprocess
+
+
+def concat_media(list_name, output_name):
+    subprocess.run(
+        ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_name, "-c", "copy", output_name],
+        check=True,
+    )
+
+
+def escape_filter_path(path):
+    """Convert a path to a safely escaped FFmpeg filtergraph path."""
+    absolute = os.path.abspath(path).replace("\\", "/")
+    return absolute.replace("\\", "\\\\").replace(":", "\\:").replace("'", "\\'")
+
+
+def ensure_nonempty_file(path, label, context="Media"):
+    """Require a generated input file to exist and contain at least one byte."""
+    if not os.path.exists(path):
+        raise FileNotFoundError(
+            f"[{context}] 主片合成缺少輸入 [{label}]：{path} 不存在。"
+            "請檢查前一步驟是否成功產出該檔案。"
+        )
+    size = os.path.getsize(path)
+    if size <= 0:
+        raise RuntimeError(
+            f"[{context}] 主片合成輸入 [{label}] 為空檔（0 bytes）：{path}。"
+        )
+    return size
+
+
+
+def verify_media_output(path, expected_duration=None, tolerance=1.25, require_audio=True):
+    """Verify a rendered media file has valid streams and, optionally, expected duration."""
+    if not path or not os.path.isfile(path) or os.path.getsize(path) <= 0:
+        raise RuntimeError(f"Rendered media is missing or empty: {path}")
+    try:
+        result = subprocess.run(
+            [
+                "ffprobe", "-v", "error",
+                "-show_entries", "format=duration:stream=codec_type",
+                "-of", "json", path,
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        metadata = json.loads(result.stdout or "{}")
+        duration = float((metadata.get("format") or {}).get("duration") or 0)
+        stream_types = {
+            str(stream.get("codec_type") or "")
+            for stream in metadata.get("streams") or []
+        }
+    except (OSError, subprocess.SubprocessError, TypeError, ValueError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"Unable to inspect rendered media {path}: {exc}") from exc
+
+    required_streams = {"video", "audio"} if require_audio else {"video"}
+    if not math.isfinite(duration) or duration <= 0 or not required_streams.issubset(stream_types):
+        raise RuntimeError(
+            f"Rendered media stream validation failed for {path}: "
+            f"{duration:.3f}s, streams={sorted(stream_types)}, "
+            f"required={sorted(required_streams)}"
+        )
+
+    if expected_duration is not None:
+        try:
+            expected = float(expected_duration)
+            allowed = max(float(tolerance), 0.0)
+        except (TypeError, ValueError) as exc:
+            raise RuntimeError(f"Invalid expected media duration: {exc}") from exc
+        if not math.isfinite(expected) or expected <= 0:
+            raise RuntimeError("Expected media duration must be a positive finite number.")
+        difference = abs(duration - expected)
+        if difference > allowed:
+            raise RuntimeError(
+                f"Rendered media duration mismatch for {path}: "
+                f"expected {expected:.2f}s, got {duration:.2f}s "
+                f"(difference {difference:.2f}s)"
+            )
+    return duration
+
+
+def mux_video_audio(
+    video_path,
+    audio_path,
+    output_path,
+    *,
+    video_filter=None,
+    fps=24,
+    crf="20",
+    preset="medium",
+    audio_bitrate="128k",
+    movflags=None,
+    expected_duration=None,
+    tolerance=1.25,
+    ffmpeg="ffmpeg",
+):
+    """共用最終影音封裝：統一 H.264/AAC/yuv420p，輸出後立即 ffprobe 驗收。"""
+    command = [ffmpeg, "-y", "-i", video_path, "-i", audio_path]
+    if video_filter:
+        command.extend(["-vf", video_filter])
+    command.extend([
+        "-map", "0:v:0", "-map", "1:a:0",
+        "-c:v", "libx264", "-preset", str(preset), "-crf", str(crf),
+        "-r", str(fps), "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", str(audio_bitrate),
+    ])
+    if movflags:
+        command.extend(["-movflags", str(movflags)])
+    command.extend(["-shortest", output_path])
+    subprocess.run(command, check=True)
+    return verify_media_output(
+        output_path,
+        expected_duration=expected_duration,
+        tolerance=tolerance,
+        require_audio=True,
+    )

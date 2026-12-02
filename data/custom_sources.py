@@ -1,0 +1,163 @@
+"""Optional user-configured RSS and research-page sources."""
+
+import html
+import json
+import re
+import urllib.error
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+import feedparser
+
+from data.news import (
+    fetch_bytes,
+    is_pure_ai_news,
+    published_datetime,
+)
+
+
+CUSTOM_SOURCES_PATH = "knowledge_base/custom_sources.json"
+
+
+def _html_to_text(raw):
+    text = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", raw or "")
+    text = re.sub(r"(?is)<[^>]+>", " ", text)
+    text = html.unescape(text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _load_enabled_custom_sources():
+    try:
+        with open(CUSTOM_SOURCES_PATH, encoding="utf-8") as handle:
+            payload = json.load(handle)
+    except (OSError, ValueError, json.JSONDecodeError) as error:
+        print(f"custom_sources.json 未讀入，外部參考留空：{error}")
+        return []
+    items = payload if isinstance(payload, list) else []
+    if isinstance(payload, dict):
+        items = payload.get("sources") or []
+    enabled = []
+    for item in items:
+        if (
+            not isinstance(item, dict)
+            or item.get("enabled") is not True
+            or item.get("research_context") is not True
+        ):
+            continue
+        if not str(item.get("url") or "").strip():
+            continue
+        enabled.append(item)
+    enabled.sort(key=lambda item: int(item.get("priority") or 100))
+    return enabled
+
+
+def _custom_rss_items(source, tw_tz, now_utc):
+    url = str(source["url"])
+    feed = feedparser.parse(fetch_bytes(url, timeout=20, cache_bust_param=None))
+    if not feed.entries:
+        detail = f": {feed.bozo_exception}" if feed.bozo else ""
+        raise ValueError(f"RSS feed returned no entries{detail}")
+    if feed.bozo:
+        print(f"custom RSS feed warning for {source.get('id')}: {feed.bozo_exception}")
+    cutoff = now_utc - timedelta(days=7)
+    found = []
+    eligible_count = 0
+    for entry in feed.entries:
+        published_at = published_datetime(entry, tw_tz)
+        if published_at is None:
+            continue
+        published_utc = published_at.astimezone(timezone.utc)
+        if published_utc > now_utc or published_utc < cutoff:
+            continue
+        # 這些來源已經由編輯挑選為鏈上／協議／加密研究來源；
+        # 不再用通用新聞關鍵字二次誤殺，例如 Optech 的技術文章或 Coin Metrics 研究。
+        if is_pure_ai_news(entry):
+            continue
+        title = _html_to_text(str(entry.get("title") or ""))
+        summary_raw = entry.get("summary") or entry.get("description") or ""
+        if not summary_raw:
+            content_items = entry.get("content") or []
+            summary_raw = " ".join(
+                str(item.get("value") or "")
+                for item in content_items
+                if isinstance(item, dict)
+            )
+        summary = _html_to_text(str(summary_raw))
+        name = str(source.get("name") or "")
+        if name:
+            title = re.sub(re.escape(name), "", title, flags=re.I).strip()
+            summary = re.sub(re.escape(name), "", summary, flags=re.I).strip()
+        excerpt = summary[:2500].strip()
+        if len(excerpt) < 80:
+            print(f"[RSS Research] {source.get('id')}: skipped a title-only/short-summary item; no research depth counted.")
+            continue
+        eligible_count += 1
+        found.append({
+            "title": title[:120],
+            "excerpt": excerpt or title,
+            "source_name": str(source.get("name") or source.get("id") or ""),
+            "source_type": "rss",
+            "source_url": url,
+            "article_url": str(entry.get("link") or ""),
+            "published_at": published_at.isoformat(),
+        })
+        if len(found) >= 3:
+            break
+    print(
+        f"[RSS Research] {source.get('id')}: feed_entries={len(feed.entries)}, "
+        f"fresh_research_items={eligible_count}, selected={len(found)}, window=7d"
+    )
+    return found
+
+
+def _custom_webpage(source):
+    raw = fetch_bytes(str(source["url"]), timeout=20, cache_bust_param=None)
+    text = _html_to_text(raw.decode("utf-8", errors="ignore"))
+    name = str(source.get("name") or "")
+    if name:
+        text = re.sub(re.escape(name), "", text, flags=re.I).strip()
+    excerpt = text[:2500].strip()
+    if len(excerpt) < 80:
+        return None
+    if len(excerpt) > 2500:
+        excerpt = excerpt[:2500]
+    title = str(source.get("note") or "研究頁正文").strip()
+    title = re.sub(re.escape(name), "", title, flags=re.I).strip() if name else title
+    return {"title": title[:80] or "研究頁正文", "excerpt": excerpt}
+
+
+def fetch_custom_sources(tw_tz=None):
+    """讀取明確標記 research_context 的 RSS 與網頁，整理成背景參考；逐來源記錄失敗原因。"""
+    if tw_tz is None:
+        tw_tz = ZoneInfo("Asia/Taipei")
+    now_utc = datetime.now(timezone.utc)
+    references = []
+    for source in _load_enabled_custom_sources():
+        kind = str(source.get("type") or "").strip().lower()
+        source_id = source.get("id") or source.get("url")
+        try:
+            if kind == "rss":
+                references.extend(_custom_rss_items(source, tw_tz, now_utc))
+            elif kind == "webpage":
+                page = _custom_webpage(source)
+                if page:
+                    page["source_name"] = str(source.get("name") or source_id)
+                    page["source_type"] = "webpage"
+                    page["source_url"] = str(source.get("url") or "")
+                    references.append(page)
+            else:
+                print(f"custom source {source_id} 類型不支援，已跳過。")
+        except urllib.error.HTTPError as error:
+            print(f"custom source {source_id} HTTP {error.code}，本次無法讀取：{error}")
+        except Exception as error:
+            print(f"custom source {source_id} 已跳過：{error}")
+    enabled_count = len(_load_enabled_custom_sources())
+    rss_reference_count = sum(1 for item in references if item.get("source_type") == "rss")
+    print(
+        f"[RSS Research] total={len(references)} references "
+        f"from {rss_reference_count} source items; enabled research sources={enabled_count}."
+    )
+    return references[:12]
+
+
+# ── 主流程：彙總所有市場數據 ──────────────────────────────────────────

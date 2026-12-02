@@ -1,0 +1,388 @@
+"""Regression tests for the Mini Story integration helpers."""
+
+import os
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from media.story_slides import _broll_background_html, _slide_html
+from media.story_capture import render_slide_video
+
+import build_minimal_story
+
+
+class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
+    def test_build_pipeline_imports_the_transcript_act_detector(self):
+        # build_custom_story calls this helper before deciding whether to bypass AI.
+        self.assertTrue(callable(build_minimal_story._extract_transcript_act_sections))
+        from scripts.story_research import _extract_transcript_act_sections
+        self.assertIs(
+            build_minimal_story._extract_transcript_act_sections,
+            _extract_transcript_act_sections,
+        )
+
+
+class MiniStoryTranscriptCoverageTests(unittest.TestCase):
+    def test_short_verbatim_act_passes_with_exact_tag_and_nonempty_dialogue(self):
+        slides = [{
+            "source_sections": ["第一幕：短章節"],
+            "dialogue": [{"role": "男", "text": "這一幕雖然短，但原文口播完整保留。"}],
+        }]
+        self.assertTrue(
+            build_minimal_story._transcript_section_has_dedicated_narration(
+                "第一幕：短章節", slides
+            )
+        )
+
+    def test_normalized_tuple_dialogue_is_recognized(self):
+        slides = [{
+            "source_sections": ["第一幕：標準化章節"],
+            "dialogue": [("男", "標準化後的旁白仍必須算作有效內容。")],
+        }]
+        self.assertTrue(
+            build_minimal_story._transcript_section_has_dedicated_narration(
+                "第一幕：標準化章節", slides
+            )
+        )
+
+    def test_transcript_act_fails_when_tag_is_missing_or_ambiguous(self):
+        dialogue = [{"role": "男", "text": "有實際口播內容。"}]
+        self.assertFalse(build_minimal_story._transcript_section_has_dedicated_narration(
+            "第一幕：缺少標籤", [{"source_sections": [], "dialogue": dialogue}]
+        ))
+        self.assertFalse(build_minimal_story._transcript_section_has_dedicated_narration(
+            "第一幕：多重標籤", [{
+                "source_sections": ["第一幕：多重標籤", "第二幕：其他章節"],
+                "dialogue": dialogue,
+            }]
+        ))
+
+    def test_transcript_act_fails_when_dialogue_is_empty(self):
+        self.assertFalse(build_minimal_story._transcript_section_has_dedicated_narration(
+            "第一幕：空白", [{
+                "source_sections": ["第一幕：空白"],
+                "dialogue": [{"role": "男", "text": "   "}],
+            }]
+        ))
+
+    def test_verbatim_coverage_uses_raw_titles_before_display_sanitization(self):
+        first_narration = "第一幕的完整口播內容，保留研究脈絡、技術背景、推論依據與風險限制。" * 20
+        second_narration = "第二幕的完整口播內容，說明 AI 對密碼學的影響、可能路徑與尚待驗證的限制。" * 20
+        material = f"""第一幕：原始章節
+主持人 A：
+{first_narration}
+主持人 B：
+第一幕補充說明，逐項交代證據與判斷邊界。
+第二幕：AI 對密碼學的影響
+主持人 A：
+{second_narration}
+主持人 B：
+第二幕補充說明，逐項交代證據與判斷邊界。
+"""
+        with patch.object(
+            build_minimal_story, "_custom_target_range", return_value=(1, 10000)
+        ):
+            story = build_minimal_story.build_custom_story(material, {})
+
+        # Display normalization rewrites the acronym in the visible slide tag,
+        # but the raw transcript coverage check must still accept its exact source.
+        self.assertTrue(any(
+            "自動化 對密碼學的影響" in " ".join(slide["source_sections"])
+            for slide in story["slides"]
+        ))
+        self.assertEqual(len(story["slides"]), 2)
+
+
+
+class MiniStoryChatGPTSourceTests(unittest.TestCase):
+    def test_chatgpt_material_preserves_full_markdown_and_blank_lines(self):
+        content = "《Mini Story 原稿》\n\n# 第一章\n\n" + ("保留第一段的完整研究內容與原始論證細節。\n\n" * 5) + "## 第二節\n" + ("保留第二段及其數據脈絡。\n" * 5)
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "CHATGPT.TXT")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(content)
+            with patch.object(build_minimal_story, "BASE_DIR", directory):
+                material, used_path = build_minimal_story.read_chatgpt_material()
+        self.assertEqual(material, content.strip())
+        self.assertEqual(used_path, path)
+
+    def test_chatgpt_source_is_mandatory_and_never_falls_back(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(build_minimal_story, "BASE_DIR", directory):
+                with self.assertRaisesRegex(FileNotFoundError, "必須使用"):
+                    build_minimal_story.read_chatgpt_material()
+
+    def test_chatgpt_source_too_short_stops_instead_of_using_news(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "CHATGPT.TXT")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write("太短的腳本")
+            with patch.object(build_minimal_story, "BASE_DIR", directory):
+                with self.assertRaisesRegex(ValueError, "內容不足"):
+                    build_minimal_story.read_chatgpt_material()
+
+
+class MiniStoryMarketDataTests(unittest.TestCase):
+    @patch(
+        "build_minimal_story.market_data.fetch_market_quote",
+        side_effect=[(65000.0, 1.25), (3200.0, -0.75)],
+    )
+    @patch(
+        "build_minimal_story.market_data.fetch_coingecko_quotes",
+        return_value={"BTCUSDT": {"price": 65000.0}},
+    )
+    def test_opening_prices_use_shared_validated_quote_provider(
+        self, fetch_quotes, fetch_market_quote
+    ):
+        prices = build_minimal_story.fetch_opening_prices()
+
+        self.assertEqual(prices["BTC"], {"usd": 65000.0, "change": 1.25})
+        self.assertEqual(prices["ETH"], {"usd": 3200.0, "change": -0.75})
+        fetch_quotes.assert_called_once_with()
+        self.assertEqual(fetch_market_quote.call_count, 2)
+        self.assertEqual(
+            [call.args[0] for call in fetch_market_quote.call_args_list],
+            ["BTCUSDT", "ETHUSDT"],
+        )
+
+
+
+
+class MiniStorySlideHtmlTests(unittest.TestCase):
+    def test_slide_capture_entry_is_importable(self):
+        self.assertTrue(callable(render_slide_video))
+
+    def test_slide_html_escapes_user_text_and_applies_timing(self):
+        document = _slide_html(
+            {
+                "big": "<測試標題>",
+                "lines": ["來源支持的重點"],
+                "metrics": [],
+                "chart": None,
+            },
+            [0.75],
+            None,
+            "第 1 頁",
+            slide_duration=5.0,
+        )
+        self.assertIn("&lt;測試標題&gt;", document)
+        self.assertIn("--slide-duration:5.000s", document)
+
+    def test_broll_background_is_embedded_as_data_uri(self):
+        with tempfile.NamedTemporaryFile(suffix=".mp4", delete=False) as handle:
+            handle.write(b"x" * 2048)
+            path = handle.name
+        try:
+            markup = _broll_background_html(path)
+            self.assertIn("data:video/mp4;base64,", markup)
+            self.assertIn('class="broll"', markup)
+        finally:
+            os.unlink(path)
+
+
+    def test_mini_story_uses_large_high_contrast_overlays(self):
+        document = _slide_html(
+            {"big": "BTC 市場觀察", "lines": ["價格跌破重要支撐"], "metrics": [], "chart": None},
+            [0.0],
+            None,
+            "第 1 頁",
+            slide_duration=8.0,
+        )
+        self.assertIn("font-size: clamp(68px, 4.1vw, 82px)", document)
+        self.assertIn("font-size: clamp(30px, 2vw, 36px)", document)
+        self.assertIn("font-size: clamp(52px, 3.4vw, 64px)", document)
+        self.assertIn("text-shadow: 0 2px 12px rgba(0,0,0,.98)", document)
+
+    def test_slide_reveals_accumulate_instead_of_replacing_previous_points(self):
+        document = _slide_html(
+            {"big": "完整標題", "lines": ["第一個完整重點", "第二個完整重點"], "metrics": [], "chart": None},
+            [0.0, 2.0],
+            None,
+            "第 1 頁",
+            slide_duration=8.0,
+        )
+        self.assertIn(".insight.done { opacity: .72 !important; visibility: visible !important; }", document)
+        self.assertIn("grid-template-columns:minmax(0,1fr)", document)
+        self.assertIn("background:rgba(14,35,61,.74)", document)
+
+    def test_broll_stays_full_screen_behind_transparent_text(self):
+        document = _slide_html(
+            {"big": "BTC 市場觀察", "lines": ["價格跌破重要支撐"], "metrics": [], "chart": None},
+            [0.0],
+            None,
+            "第 1 頁",
+            slide_duration=8.0,
+        )
+        self.assertIn("object-fit: cover; z-index: 2; opacity: 1", document)
+        self.assertIn("z-index: 3", document)
+        self.assertIn("background: transparent !important", document)
+
+
+
+class MiniStoryConfigurationTests(unittest.TestCase):
+    def test_mini_story_requests_enough_unique_broll_clips(self):
+        import inspect
+
+        source = inspect.getsource(build_minimal_story)
+        self.assertIn("max_clips=12", source)
+
+    def test_mini_story_shorts_validate_audio_video_and_narration_duration(self):
+        import inspect
+
+        source = inspect.getsource(build_minimal_story.render_short_story)
+        self.assertIn("verify_media_output", source)
+        self.assertIn('expected_duration=short_total', source)
+        self.assertIn('tolerance=1.25', source)
+
+    def test_story_opening_title_and_summary_keep_complete_text(self):
+        title = "2026年重大安控考驗：Orchid 與 Ironwood"
+        summary = "第一個完整論點，第二個完整論點，以及第三個完整論點。"
+        pages = build_minimal_story.build_pages({
+            "topic_title": title,
+            "topic_summary": summary,
+            "opening": [("男", "開場完整口播")],
+            "slides": [],
+        })
+        self.assertEqual(pages[0]["big"], title)
+        self.assertEqual("".join(pages[0]["lines"]), "第1個完整論點第2個完整論點以及第3個完整論點")
+
+    def test_story_build_pages_appends_a_spoken_closing_page(self):
+        pages = build_minimal_story.build_pages({
+            "topic_title": "完整主題",
+            "topic_summary": "開場摘要。",
+            "opening": [("男", "先提出問題。")],
+            "slides": [
+                {
+                    "big": "核心證據",
+                    "lines": ["數據支持的重點"],
+                    "dialogue": [("女", "這是核心證據。")],
+                }
+            ],
+            "closing_title": "目前證據仍有邊界",
+            "closing": [("男", "目前證據支持這個結論。"), ("女", "後續仍要觀察新證據。")],
+        })
+        self.assertEqual(pages[-1]["big"], "目前證據仍有邊界")
+        self.assertEqual(
+            pages[-1]["dialogue"],
+            [("男", "目前證據支持這個結論。"), ("女", "後續仍要觀察新證據。")],
+        )
+        self.assertEqual(
+            pages[-1]["lines"],
+            [],
+            "Closing narration must remain subtitles/audio, not be copied into slide content.",
+        )
+
+    def test_shorts_composite_both_hosts_and_rebase_speaker_intervals(self):
+        import inspect
+
+        source = inspect.getsource(build_minimal_story)
+        short_source = inspect.getsource(build_minimal_story.render_short_story)
+        self.assertIn("def _mux_short_story_avatars", source)
+        self.assertIn("mux_vertical_speaker_avatars", source)
+        self.assertIn("_mux_vertical_speaker_avatars(", source)
+        self.assertIn("short_speaker_intervals", short_source)
+        self.assertIn('"story_short.mp4", "story_short_avatars.mp4"', short_source)
+        self.assertIn("以太喵與比特汪", source)
+
+    def test_shorts_requires_real_broll_and_tries_horizontal_fallback(self):
+        import inspect
+
+        source = inspect.getsource(build_minimal_story.render_short_story)
+        self.assertIn("orientation=broll_engine.VERTICAL", source)
+        self.assertIn("orientation=broll_engine.HORIZONTAL", source)
+        self.assertIn("改用原生動態背景；不以無關素材補位", source)
+        self.assertIn("_short_html(item[\"page\"], item[\"reveal\"], short_broll_path", source)
+
+    def test_short_story_selects_opening_content_and_closing_pages(self):
+        import inspect
+
+        source = inspect.getsource(build_minimal_story.render_short_story)
+        self.assertIn("_select_minimal_short_story_pages", source)
+        self.assertIn("short_offset + max(0.0, start - page_start)", source)
+
+    def test_short_story_selection_keeps_full_ending_under_90_seconds(self):
+        pages = [
+            {"dur": 20.0, "page": {"big": "開場"}},
+            {"dur": 25.0, "page": {"big": "核心證據"}},
+            {"dur": 30.0, "page": {"big": "補充分析"}},
+            {"dur": 25.0, "page": {"big": "結論"}},
+        ]
+
+        selected = build_minimal_story._select_minimal_short_story_pages(pages)
+
+        self.assertEqual([item["page"]["big"] for item in selected],
+                         ["開場", "核心證據", "結論"])
+        self.assertEqual(sum(item["dur"] for item in selected), 70.0)
+
+    def test_short_story_selection_stops_before_oversized_middle_page(self):
+        pages = [
+            {"dur": 20.0, "page": {"big": "開場"}},
+            {"dur": 55.0, "page": {"big": "過長核心"}},
+            {"dur": 15.0, "page": {"big": "不應跳接的後續"}},
+            {"dur": 25.0, "page": {"big": "結論"}},
+        ]
+
+        selected = build_minimal_story._select_minimal_short_story_pages(pages)
+
+        self.assertEqual([item["page"]["big"] for item in selected],
+                         ["開場", "結論"])
+        self.assertEqual(sum(item["dur"] for item in selected), 45.0)
+
+    def test_short_story_selection_rejects_opening_and_ending_over_limit(self):
+        pages = [
+            {"dur": 50.0, "page": {"big": "開場"}},
+            {"dur": 45.0, "page": {"big": "結論"}},
+        ]
+
+        with self.assertRaisesRegex(RuntimeError, "必須縮寫旁白"):
+            build_minimal_story._select_minimal_short_story_pages(pages)
+
+    def test_reveal_timeline_starts_after_capture_assets_are_ready(self):
+        import inspect
+
+        slide_html = _slide_html(
+            {"big": "同步測試", "lines": ["第一點", "第二點"], "metrics": [], "chart": None},
+            [0.0, 2.0], None, "第 1 頁", slide_duration=5.0,
+        )
+        capture_source = inspect.getsource(render_slide_video)
+        self.assertIn("window.startRevealTimeline", slide_html)
+        self.assertIn("window.startRevealTimeline && window.startRevealTimeline()", capture_source)
+
+    def test_summary_line_split_does_not_cut_or_drop_phrases(self):
+        summary = "Ironwood 新池強化供給，可能改變流動性結構；Orchid 安全模型仍需觀察。"
+        lines = build_minimal_story._split_summary_lines(summary)
+        self.assertIn("Ironwood 新池強化供給", lines[0])
+        self.assertIn("可能改變流動性結構", lines[1])
+        self.assertTrue(any("Orchid" in line for line in lines))
+
+    def test_story_configuration_is_present(self):
+        self.assertEqual(
+            (build_minimal_story.TARGET_MIN_CHARS, build_minimal_story.TARGET_MAX_CHARS),
+            (2600, 3400),
+        )
+        self.assertEqual(
+            (build_minimal_story.MAX_LINES_PER_SLIDE, build_minimal_story.MAX_LINE_CHARS),
+            (4, 42),
+        )
+        self.assertIn("CHATGPT.TXT", build_minimal_story.CHATGPT_FILENAMES)
+        self.assertEqual(build_minimal_story.CHATGPT_MIN_CHARS, 100)
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class MiniStoryQualityGuardTests(unittest.TestCase):
+    def test_custom_story_has_hard_minimum_and_expansion_attempts(self):
+        import inspect
+        source = inspect.getsource(build_minimal_story.build_custom_story)
+        self.assertIn("for expansion_index in range(1, 4)", source)
+        self.assertIn("停止製片以避免再次過度濃縮", source)
+        self.assertIn("max_output_tokens=32768", source)
+
+    def test_custom_story_prompt_includes_tts_emotion_tags(self):
+        prompt = build_minimal_story._build_custom_prompt(
+            "# 第一篇｜測試章節\\n原稿內容" * 20,
+            {"BTC": None, "ETH": None}, 4500, 6000,
+        )
+        for tag in ("[serious]", "[analytical]", "[debate]", "[excited]"):
+            self.assertIn(tag, prompt)
