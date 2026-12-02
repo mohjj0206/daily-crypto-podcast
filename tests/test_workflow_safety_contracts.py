@@ -24,6 +24,11 @@ class WorkflowSafetyContractTests(unittest.TestCase):
             self.assertIn("assets/broll_learning_policy.json", source, path)
             self.assertIn("assets/production_learning_history.json", source, path)
             self.assertIn("production_stage_timings.jsonl", source, path)
+            self.assertIn(
+                "if: " + "$" + "{{ always() && inputs.test_mode != true }}",
+                source,
+                path,
+            )
             self.assertLess(
                 source.index("Capture final workflow failure diagnostics"),
                 source.index("Commit production self-learning history"),
