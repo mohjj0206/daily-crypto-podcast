@@ -24,7 +24,7 @@ def _build_story_capture_filter(capture_offset, record_seconds, capture_speed, d
     fps = int(fps or FPS)
     speed = max(1.0, min(2.0, float(capture_speed)))
     return (
-        f"trim=start={max(0.0, float(capture_offset)):.6f}:duration={max(0.1, float(record_seconds)):.6f},"
+        f"trim=start={max(0.0, float(capture_offset)):.6f}:duration={max(0.1, float(record_seconds) / speed):.6f},"
         f"setpts={speed:.6f}*(PTS-STARTPTS),fps={fps},"
         f"scale={width}:{height}:flags=lanczos,"
         "tpad=stop_mode=clone:stop_duration=1,"
