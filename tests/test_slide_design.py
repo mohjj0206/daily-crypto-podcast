@@ -84,6 +84,29 @@ class SlideDesignTests(unittest.TestCase):
         self.assertEqual(design["layout_type"], "quote_impact")
         self.assertEqual(design["layout"], "impact_quote")
 
+    def test_bar_comparison_supports_numeric_suffixes_without_losing_display_value(self):
+        design = normalize_slide_design({
+            "layout_type": "bar_comparison",
+            "visual_elements": {"bars": [
+                {"label": "BTC 淨流入", "value": "1.2M", "unit": "USD"},
+                {"label": "ETH 淨流入", "value": "850K", "unit": "USD"},
+            ]},
+        })
+        bars = design["visual_elements"]["bars"]
+        self.assertEqual(bars[0]["numeric_value"], 1_200_000)
+        self.assertEqual(bars[1]["numeric_value"], 850_000)
+        markup, count = build_bar_comparison_markup(design["visual_elements"], [])
+        self.assertEqual(count, 2)
+        self.assertIn("1.2M", markup)
+
+    def test_metric_spotlight_without_context_has_correct_reveal_count(self):
+        design = normalize_slide_design({
+            "layout_type": "metric_spotlight",
+            "visual_elements": {"label": "BTC 價格", "value": "US$90,000"},
+        })
+        _, count = build_metric_spotlight_markup(design["visual_elements"], [])
+        self.assertEqual(count, 1)
+
     def test_metric_spotlight_emphasizes_primary_value_and_period(self):
         design = normalize_slide_design({
             "layout_type": "metric_spotlight",
