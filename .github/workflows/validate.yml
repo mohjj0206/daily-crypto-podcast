@@ -42,22 +42,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Set up shared validation environment
+        uses: ./.github/actions/setup-production-env
         with:
-          python-version: "3.11"
+          profile: test
 
       # Ensure real media composition tests execute instead of being skipped.
-      - name: Ensure FFmpeg is available for media smoke tests
-        run: |
-          if ! command -v ffmpeg >/dev/null 2>&1; then
-            sudo apt-get update
-            sudo apt-get install -y ffmpeg
-          fi
-          ffmpeg -version | head -n 1
-
-      - name: Install test dependencies
-        run: pip install -r requirements.txt
+      - name: Verify FFmpeg is available for media smoke tests
+        run: ffmpeg -version | head -n 1
 
       - name: Compile core production modules
         run: |
