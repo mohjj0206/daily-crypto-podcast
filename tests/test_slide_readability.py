@@ -84,7 +84,7 @@ class SlideReadabilityTests(unittest.TestCase):
 
     def test_daily_timeline_keeps_completed_steps_visible(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
-        self.assertIn('const cumulativeTimeline = !!document.querySelector(".timeline-steps-layout")', source)
+        self.assertIn('const cumulativeTimeline = !!document.querySelector(".timeline-steps-layout, .metric-cards-layout, .news-highlight-layout")', source)
         self.assertIn('const completed = cumulativeTimeline && i < activeIndex', source)
         self.assertIn('node.classList.add(active ? "is-active" : "is-dimmed")', source)
 
