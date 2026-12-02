@@ -48,10 +48,13 @@ jobs:
           python-version: "3.11"
 
       # Ensure real media composition tests execute instead of being skipped.
-      - name: Install FFmpeg for media smoke tests
+      - name: Ensure FFmpeg is available for media smoke tests
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -version | head -n 1
 
       - name: Install test dependencies
         run: pip install -r requirements.txt
