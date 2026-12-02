@@ -34,8 +34,10 @@ runs:
       if: ${{ inputs.profile == 'test' }}
       shell: bash
       run: |
-        sudo apt-get update
-        sudo apt-get install -y ffmpeg
+        if ! command -v ffmpeg >/dev/null 2>&1; then
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+        fi
 
     - name: Create or restore Python environment
       shell: bash
