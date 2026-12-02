@@ -95,6 +95,36 @@ class MediaAssetLibraryTests(unittest.TestCase):
         self.assertIn("desk", second["keywords"])
         self.assertEqual(len(media_asset_library._read_records()), 1)
 
+
+    def test_visual_screening_is_persisted_and_reused_across_runs(self):
+        path = self._video("bitcoin-image.jpg", b"image-bytes")
+        record = media_asset_library.register_asset_file(
+            path, media_type="image", provider="Pixabay",
+            source_id="pixabay-image:photo:789", title="Bitcoin mining operation",
+            search_query="bitcoin mining", tags="bitcoin mining hardware",
+            orientation="horizontal", license_name="Pixabay Content License",
+            license_url="https://pixabay.com/service/license/",
+            license_status="commercial_allowed_with_restrictions",
+            attribution_required=False, auto_reuse=True,
+        )
+        evidence = {
+            "available": True, "accepted": True, "score": 0.31,
+            "model": "open_clip:ViT-B-32:laion2b_s34b_b79k",
+        }
+        media_asset_library.set_visual_screening(
+            record, "bitcoin mining", evidence, evidence["model"],
+        )
+        with patch.dict(os.environ, {"PIXABAY_API_KEY": ""}):
+            with patch(
+                "media.broll_visual_relevance.score_image_relevance",
+                side_effect=AssertionError("persisted visual evidence should be reused"),
+            ):
+                result = media_asset_library.fetch_pixabay_image(
+                    "bitcoin mining", orientation="horizontal",
+                )
+        self.assertTrue(os.path.isfile(result))
+        self.assertTrue(result.lower().endswith(".jpg"))
+
     def test_pixabay_image_lookup_reuses_local_image_before_network(self):
         image_path = self._video("bitcoin.jpg", b"image-bytes")
         media_asset_library.register_asset_file(

@@ -12,6 +12,7 @@ from scripts.production_learning import (
     _read_json,
     _recommendations,
     collect_findings,
+    update_broll_learning_policy,
 )
 
 SECRET_PATTERNS = [
@@ -101,6 +102,17 @@ def capture_failure_diagnostics(
         return None
 
     run_id = str(env.get("GITHUB_RUN_ID") or ("local-" + str(os.getpid())))
+    if str(env.get("TEST_MODE", "false")).lower() != "true":
+        try:
+            update_broll_learning_policy(
+                run_id=run_id,
+                pipeline=pipeline,
+                qa_report_path=qa_path,
+                stage_timings_path=env.get("PRODUCTION_STAGE_TIMINGS", "production_stage_timings.jsonl"),
+                policy_path=env.get("BROLL_LEARNING_POLICY", "assets/broll_learning_policy.json"),
+            )
+        except Exception as error:
+            print("[Production Learning] B-roll evidence update skipped: " + type(error).__name__)
     attempt = str(env.get("GITHUB_RUN_ATTEMPT") or "1")
     evidence = _log_evidence(log_path)
     log_text = "\n".join(evidence.get("matched_error_lines") or evidence.get("excerpt") or [])

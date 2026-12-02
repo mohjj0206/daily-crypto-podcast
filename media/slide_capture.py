@@ -6,6 +6,8 @@ import subprocess
 import tempfile
 import time
 
+from media.production_telemetry import record_stage
+
 
 def capture_slide_video(
     *,
@@ -23,6 +25,7 @@ def capture_slide_video(
     tail_record_seconds,
 ):
     """Record the rendered slide and assemble its poster plus animated tail."""
+    total_started_at = time.monotonic()
     with tempfile.TemporaryDirectory(prefix=f"slide_{idx}_") as record_dir:
         context = browser.new_context(
             viewport={"width": main_video_width, "height": main_video_height},
@@ -197,6 +200,10 @@ def capture_slide_video(
         finally:
             context.close()
         recording_path = video.path()
+        record_stage(
+            "slide_browser_capture", time.monotonic() - recording_started_at,
+            slide=idx, target_seconds=round(float(dur_sec), 3),
+        )
         tail_duration = max(0.1, float(dur_sec) - capture_preroll)
         poster_filter = (
             f"[0:v]fps={video_fps},scale={main_video_width}:{main_video_height}:flags=lanczos,"
@@ -207,16 +214,34 @@ def capture_slide_video(
             f"trim=duration={tail_duration:.6f},format=yuv420p[tail];"
             "[poster][tail]concat=n=2:v=1:a=0[v]"
         )
-        subprocess.run(
-            [
-                "ffmpeg", "-y",
-                "-loop", "1", "-framerate", str(video_fps),
-                "-t", f"{capture_preroll:.6f}", "-i", poster_path,
-                "-i", recording_path,
-                "-filter_complex", poster_filter, "-map", "[v]",
-                "-t", f"{dur_sec:.6f}", "-an", "-r", str(video_fps),
-                "-c:v", "libx264", "-preset", "medium", "-crf", video_crf,
-                "-pix_fmt", "yuv420p", out_mp4,
-            ],
-            check=True,
+        encode_started_at = time.monotonic()
+        try:
+            subprocess.run(
+                [
+                    "ffmpeg", "-y",
+                    "-loop", "1", "-framerate", str(video_fps),
+                    "-t", f"{capture_preroll:.6f}", "-i", poster_path,
+                    "-i", recording_path,
+                    "-filter_complex", poster_filter, "-map", "[v]",
+                    "-t", f"{dur_sec:.6f}", "-an", "-r", str(video_fps),
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", video_crf,
+                    "-pix_fmt", "yuv420p", out_mp4,
+                ],
+                check=True, timeout=max(600, int(float(dur_sec) * 3.0)),
+            )
+        except Exception:
+            record_stage(
+                "slide_ffmpeg_encode", time.monotonic() - encode_started_at,
+                slide=idx, target_seconds=round(float(dur_sec), 3),
+                preset="veryfast", outcome="failed",
+            )
+            raise
+        record_stage(
+            "slide_ffmpeg_encode", time.monotonic() - encode_started_at,
+            slide=idx, target_seconds=round(float(dur_sec), 3),
+            preset="veryfast", outcome="passed",
+        )
+        record_stage(
+            "slide_total", time.monotonic() - total_started_at,
+            slide=idx, target_seconds=round(float(dur_sec), 3),
         )

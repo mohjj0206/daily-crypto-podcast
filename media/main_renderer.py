@@ -4,6 +4,9 @@ import math
 import os
 import re
 import subprocess
+import time
+
+from media.production_telemetry import record_stage
 
 from media.ffmpeg_utils import concat_media, verify_media_output
 from media.branding import create_intro_frame, prepare_intro_audio, probe_video_frame_count, render_intro_video
@@ -24,6 +27,7 @@ def _verify_rendered_video_duration(video_path, expected_duration, tolerance=1.2
 
 
 def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependencies):
+    render_started_at = time.monotonic()
     Image = dependencies["Image"]
     ImageDraw = dependencies["ImageDraw"]
     ImageFont = dependencies["ImageFont"]
@@ -66,11 +70,16 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     dialogues, slide_anchor_positions = extract_dialogues_and_slide_anchors(full_script, slide_count)
 
     # 1. 配音合成
+    tts_started_at = time.monotonic()
     results = synthesize_segments(
         enumerate(dialogues),
         lambda item: synth_audio_segment(item, "seg"),
         max_workers=5,
         context="Daily Main",
+    )
+    record_stage(
+        "tts_synthesis", time.monotonic() - tts_started_at,
+        segment_count=len(dialogues), worker_count=5,
     )
 
     # 2. 片頭片尾音樂
@@ -95,7 +104,9 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             f.write(f"file '{fn}'\n")
         f.write("file 'outro_pause.mp3'\n")
         f.write("file 'outro_music.mp3'\n")
+    audio_concat_started_at = time.monotonic()
     concat_media("audio_list.txt", "podcast.mp3")
+    record_stage("audio_concat", time.monotonic() - audio_concat_started_at)
 
     # 3. 建立主片字幕與投影片時間點
     cc = OpenCC("s2twp")
@@ -666,10 +677,14 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             f.write(f"file 'p{i}.mp4'\n")
         f.write("file 'outro.mp4'\n")
 
+    base_concat_started_at = time.monotonic()
     concat_media("list.txt", "base.mp4")
+    record_stage("base_video_concat", time.monotonic() - base_concat_started_at)
 
     # 6. 雙主持人合成統一交由 media/avatar_compositor.py。
+    audio_mix_started_at = time.monotonic()
     mix_voice_with_bed("podcast.mp3", "podcast_bed.mp3", slide_start_times.values())
+    record_stage("audio_mix", time.monotonic() - audio_mix_started_at)
     reaction_intervals = build_reaction_intervals(subtitle_timeline, speaker_intervals)
     write_reaction_report("main_host_reactions.json", "daily_main", reaction_intervals)
     print(
@@ -764,6 +779,12 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     )
     thumb_path = "thumb.jpg"
     t_img.save(thumb_path, "JPEG", quality=92)
+    record_stage(
+        "main_render_total", time.monotonic() - render_started_at,
+        slide_count=slide_count,
+        expected_video_seconds=round(actual_video_duration, 3),
+        verified_video_seconds=round(verified_duration, 3),
+    )
 
     return {
         "output_path": "output.mp4",

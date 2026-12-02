@@ -7,6 +7,8 @@ import json
 import os
 from datetime import datetime, timezone
 
+from media.broll_learning import update_policy as update_broll_learning_policy
+
 
 SCHEMA_VERSION = 1
 MAX_HISTORY_RUNS = 100
@@ -252,6 +254,9 @@ def generate_learning_report(
     *,
     history_path=None,
     report_path=None,
+    broll_audit_path=None,
+    stage_timings_path="production_stage_timings.jsonl",
+    policy_path=None,
 ):
     """Generate one run report and update a bounded, idempotent cross-run history."""
     qa = _read_json(qa_report_path)
@@ -267,6 +272,35 @@ def generate_learning_report(
     run_id = str(qa.get("run_id") or os.environ.get("GITHUB_RUN_ID") or ("local-" + str(os.getpid())))
     pipeline = str(qa.get("pipeline") or "unknown")
     findings = collect_findings(qa)
+    if str(os.environ.get("TEST_MODE", "false")).lower() == "true":
+        report = {
+            "schema_version": SCHEMA_VERSION,
+            "run_id": run_id,
+            "pipeline": pipeline,
+            "test_mode": True,
+            "findings": findings,
+            "finding_count": len(findings),
+            "recommended_actions": _recommendations(findings, []),
+            "broll_learning": {"query_count": 0, "broll_audit_available": False},
+            "stage_performance": {"slowest_stages": [], "stage_timings": {}},
+        }
+        _atomic_json(report_path, report)
+        qa["learning_report"] = report
+        qa["learning_report_path"] = report_path
+        _atomic_json(qa_report_path, qa)
+        return report
+
+    policy_path = policy_path or os.environ.get("BROLL_LEARNING_POLICY") or os.path.join(
+        os.path.dirname(history_path) or ".", "broll_learning_policy.json"
+    )
+    broll_learning = update_broll_learning_policy(
+        run_id=run_id,
+        pipeline=pipeline,
+        broll_audit_path=broll_audit_path,
+        qa_report_path=qa_report_path,
+        stage_timings_path=stage_timings_path,
+        policy_path=policy_path,
+    )
 
     history = _read_json(history_path)
     runs = [row for row in (history.get("runs") or []) if isinstance(row, dict)]
@@ -277,6 +311,11 @@ def generate_learning_report(
         "finding_codes": sorted({item["code"] for item in findings}),
         "finding_count": len(findings),
         "technical_status": qa.get("technical_status", "unknown"),
+        "broll_learning": {
+            "query_count": broll_learning.get("query_count", 0),
+            "broll_audit_available": broll_learning.get("broll_audit_available", False),
+        },
+        "stage_timings": broll_learning.get("stage_timings") or {},
         "test_mode": str(os.environ.get("TEST_MODE", "false")).lower() == "true",
     }
     # A manifest may be ingested more than once in one workflow. Replace its row.
@@ -318,6 +357,11 @@ def generate_learning_report(
             "history_path": history_path,
         },
         "recommended_actions": recommended_actions,
+        "broll_learning": broll_learning,
+        "stage_performance": {
+            "slowest_stages": broll_learning.get("slowest_stages") or [],
+            "stage_timings": broll_learning.get("stage_timings") or {},
+        },
         "audience_learning": audience_learning,
         "automatic_source_changes": False,
         "safety_policy": (

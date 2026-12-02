@@ -262,6 +262,8 @@ class ProductionFailureDiagnosticsTests(unittest.TestCase):
                 "JOB_STATUS": "failure",
                 "BUILD_OUTCOME": "success",
                 "STEP_OUTCOMES_JSON": "{}",
+                "BROLL_LEARNING_POLICY": str(Path(directory) / "broll_policy.json"),
+                "PRODUCTION_STAGE_TIMINGS": str(Path(directory) / "stage_timings.jsonl"),
             }
             kwargs = dict(
                 pipeline="daily",
@@ -276,6 +278,8 @@ class ProductionFailureDiagnosticsTests(unittest.TestCase):
             capture_failure_diagnostics(**kwargs)
             history = json.loads(history_path.read_text(encoding="utf-8"))
             self.assertEqual(len(history["runs"]), 1)
+            policy = json.loads((Path(directory) / "broll_policy.json").read_text(encoding="utf-8"))
+            self.assertEqual(policy["run_count"], 1)
             qa = json.loads(qa_path.read_text(encoding="utf-8"))
             self.assertEqual(qa["technical_status"], "passed")
             self.assertTrue(qa["publish_ready"])

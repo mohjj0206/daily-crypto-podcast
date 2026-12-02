@@ -21,6 +21,7 @@ import media_asset_library
 from media.broll_query import build_search_queries, score_metadata_relevance
 from media.broll_visual_relevance import score_video_relevance, is_video_score_cached
 from media import broll_budget
+from media.broll_learning import rank_queries as _rank_learning_queries
 
 # ── 常數 ──────────────────────────────────────────────
 HORIZONTAL = "horizontal"
@@ -133,21 +134,8 @@ def _record_query_feedback(query, outcome):
 
 
 def _rank_queries_by_history(queries):
-    """Stable ordering: previously productive queries first; transient errors never count as failures."""
-    indexed = list(enumerate(queries or []))
-    def score(item):
-        index, query = item
-        row = _query_feedback.get(re.sub(r"\s+", " ", str(query)).strip().lower(), {})
-        attempts = int(row.get("attempts", 0))
-        selected = int(row.get("selected", 0))
-        no_hits = int(row.get("no_hits", 0))
-        rejected = int(row.get("visual_rejected", 0))
-        if not attempts and not selected and not rejected:
-            return (0, 0.0, -index)
-        # A single successful query is useful evidence; repeated no-hit queries gently move later.
-        value = selected * 3.0 + int(row.get("hits", 0)) * 0.15 - no_hits * 0.35 - rejected * 0.2
-        return (1, value, -index)
-    return [query for _, query in sorted(indexed, key=score, reverse=True)]
+    """Rank with cross-run production evidence while retaining exploration for unseen queries."""
+    return _rank_learning_queries(queries, local_feedback=_query_feedback)
 
 
 def _record_history(items):
@@ -210,22 +198,38 @@ def _build_image_motion_filter(width, height, motion="slow_zoom_in", duration_se
     )
 
 
+@broll_budget.track_operation
 def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL, image_types=None, motion='slow_zoom_in'):
     """將通過 OpenCLIP 驗證的 Pixabay 照片製成慢速推鏡影片。"""
     try:
         duration = max(1.0, min(float(duration_seconds), 180.0))
     except (TypeError, ValueError):
         return None
+    image_queries = _clean_keywords(keywords)[:2]
     image_path = media_asset_library.fetch_pixabay_image(
         keywords, orientation=orientation, image_types=("photo",),
     )
     if not image_path or not os.path.isfile(image_path):
+        for image_query in image_queries:
+            _audit_broll(
+                "image_search", provider="Pixabay", query=image_query,
+                orientation=orientation, candidate_count=0,
+            )
         return None
     image_record = next(
         (item for item in media_asset_library._read_records()
          if os.path.join(media_asset_library.ROOT, item.get("relative_path", "")) == image_path),
         {},
     )
+    selected_image_query = str(image_record.get("search_query") or (
+        image_queries[0] if image_queries else keywords
+    )).strip()
+    for image_query in image_queries:
+        _audit_broll(
+            "image_search", provider="Pixabay", query=image_query,
+            orientation=orientation,
+            candidate_count=1 if image_query.lower() == selected_image_query.lower() else 0,
+        )
     image_id = str(image_record.get("source_id") or os.path.basename(image_path))
     digest = os.path.basename(image_path).split(".")[0][:16]
     motion_key = str(motion or "slow_zoom_in").lower()
@@ -237,15 +241,15 @@ def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL,
     orientation_key = str(orientation or "horizontal").lower().replace("/", "_")
     output = os.path.join(
         "assets", "broll_cache",
-        f"pixabay_image_motion_{digest}_{orientation_key}_{motion_key}_{int(duration * 1000)}ms.mp4",
+        f"pixabay_image_motion_v2_{digest}_{orientation_key}_{motion_key}_{int(duration * 1000)}ms.mp4",
     )
     os.makedirs(os.path.dirname(output), exist_ok=True)
     if not (os.path.isfile(output) and os.path.getsize(output) > 0):
         width, height = _ORIENTATION_WH.get(orientation, _ORIENTATION_WH[HORIZONTAL])
         video_filter = _build_image_motion_filter(width, height, motion, duration)
         command = ["ffmpeg", "-y", "-v", "error", "-loop", "1", "-i", image_path,
-                   "-vf", video_filter, "-t", f"{duration:.3f}", "-r", "30",
-                   "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", output]
+                   "-vf", video_filter, "-t", f"{duration:.3f}", "-r", "24",
+                   "-an", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "27", "-pix_fmt", "yuv420p", output]
         try:
             subprocess.run(command, check=True, capture_output=True, timeout=max(30, min(90, duration * 0.75)))
         except Exception as error:
@@ -275,6 +279,10 @@ def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL,
             keywords[0] if isinstance(keywords, (list, tuple)) and keywords else keywords
         )
         _record_query_feedback(learned_query, "selected")
+        _audit_broll(
+            "image_selected", provider="Pixabay", query=learned_query,
+            asset_id=image_id, path=os.path.basename(image_path),
+        )
     return output
 
 def get_episode_stats():
@@ -389,16 +397,27 @@ def _episode_pool_candidates(query, orientation, *, limit=10):
     return selected
 
 
-def _score_video_relevance(path, query):
+def _score_video_relevance(path, query, asset_record=None):
+    model_id = "open_clip:ViT-B-32:laion2b_s34b_b79k"
+    if asset_record:
+        persisted = media_asset_library.get_visual_screening(asset_record, query, model_id)
+        if persisted:
+            _audit_broll("visual_persistent_cache_hit", media_type="video", query=query,
+                         asset_key=asset_record.get("asset_key"))
+            return persisted
     if is_video_score_cached(path, query):
         _audit_broll("visual_cache_hit", media_type="video", query=query,
                      path=os.path.basename(path))
-        return score_video_relevance(path, query)
-    allowed, reason, snapshot = broll_budget.reserve("video_scores")
-    if not allowed:
-        _audit_broll("budget_exhausted", budget="video_scores", reason=reason, snapshot=snapshot)
-        return {"available": False, "accepted": False, "score": 0.0, "reason": reason, "model": "OpenCLIP budget guard"}
-    return score_video_relevance(path, query)
+        result = score_video_relevance(path, query)
+    else:
+        allowed, reason, snapshot = broll_budget.reserve("video_scores")
+        if not allowed:
+            _audit_broll("budget_exhausted", budget="video_scores", reason=reason, snapshot=snapshot)
+            return {"available": False, "accepted": False, "score": 0.0, "reason": reason, "model": "OpenCLIP budget guard"}
+        result = score_video_relevance(path, query)
+    if asset_record and result.get("available"):
+        media_asset_library.set_visual_screening(asset_record, query, result, model_id)
+    return result
 
 
 
@@ -580,7 +599,7 @@ def _library_manifest(record, query, orient):
     return item
 
 
-def _save_short_library_clip(source_path, metadata, orient, query):
+def _save_short_library_clip(source_path, metadata, orient, query, visual_relevance=None):
     """Store a compact 4-second derivative for future reuse; never store the raw stock file."""
     width, height = _ORIENTATION_WH[orient]
     with tempfile.TemporaryDirectory(prefix="asset_library_clip_") as work:
@@ -594,10 +613,13 @@ def _save_short_library_clip(source_path, metadata, orient, query):
             "-crf", "29", "-pix_fmt", "yuv420p", clip_path,
         ]
         try:
-            subprocess.run(command, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(
+                command, check=True, stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL, timeout=45,
+            )
             if not os.path.isfile(clip_path):
                 return None
-            return media_asset_library.register_asset_file(
+            record = media_asset_library.register_asset_file(
                 clip_path,
                 media_type="video",
                 provider="Pixabay",
@@ -615,11 +637,18 @@ def _save_short_library_clip(source_path, metadata, orient, query):
                 attribution_required=False,
                 auto_reuse=True,
             )
-        except (OSError, subprocess.CalledProcessError) as error:
+            if record and visual_relevance and visual_relevance.get("available"):
+                media_asset_library.set_visual_screening(
+                    record, query, visual_relevance,
+                    "open_clip:ViT-B-32:laion2b_s34b_b79k",
+                )
+            return record
+        except (OSError, subprocess.SubprocessError) as error:
             print(f"[Asset Library] 無法建立 4 秒素材副本：{error}")
             return None
 
 
+@broll_budget.track_operation
 def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/broll_cache"):
     """取得一支 1080p 實景動態影片的本地快取路徑。
 
@@ -654,6 +683,8 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
         cached = media_asset_library.find_assets(
             query, media_type="video", orientation=orient, limit=50,
         )
+        _audit_broll("library_search", provider="asset_library", query=query,
+                     orientation=orient, candidate_count=len(cached))
         excluded_library = {
             value.split(":", 1)[-1]
             for value in _episode_used_ids
@@ -681,7 +712,7 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
             )
         if record:
             local = record["path"]
-            visual = _score_video_relevance(local, query)
+            visual = _score_video_relevance(local, query, record)
             _audit_broll(
                 "library_visual_screen", query=query,
                 asset_key=record.get("asset_key"), title=record.get("title", ""),
@@ -795,7 +826,7 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
                 "visual_relevance": visual,
             })
             _audit_broll("selected", query=query, provider="Pixabay", asset_id=str(video_id), title=str(hit.get("tags") or query), relevance=relevance, visual_relevance=visual)
-            library_record = _save_short_library_clip(local, hit, orient, query)
+            library_record = _save_short_library_clip(local, hit, orient, query, visual)
             if library_record:
                 media_asset_library.mark_asset_used(library_record)
                 _episode_manifest[-1]["library_asset_key"] = library_record.get("asset_key", "")
@@ -811,6 +842,7 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
     print(f"[Pixabay B-Roll] 查詢失敗 ({last_reason})，不重複使用舊素材，回傳無素材")
     return None
 
+@broll_budget.track_operation
 def fetch_pixabay_broll_reel(
     keywords,
     duration_seconds,
@@ -848,6 +880,8 @@ def fetch_pixabay_broll_reel(
         cached_items = media_asset_library.find_assets(
             query, media_type="video", orientation=orient, limit=100,
         )
+        _audit_broll("library_search", provider="asset_library", query=query,
+                     orientation=orient, candidate_count=len(cached_items))
         previously_used_library = {
             str(value).split(":", 1)[-1]
             for value in _episode_used_ids
@@ -866,7 +900,7 @@ def fetch_pixabay_broll_reel(
                 _audit_broll("metadata_rejected", provider="asset_library", query=query,
                              asset_id=key, reason=relevance.get("reason"), relevance=relevance)
                 continue
-            visual = _score_video_relevance(record["path"], query)
+            visual = _score_video_relevance(record["path"], query, record)
             _audit_broll(
                 "library_visual_screen", query=query, asset_key=key,
                 title=record.get("title", ""), visual_relevance=visual,
@@ -1024,6 +1058,7 @@ def fetch_pixabay_broll_reel(
                     _episode_stats[orient]["success"] += 1
                     _audit_broll(
                         "image_only_fallback_selected",
+                        query=(queries[0] if queries else ""),
                         duration_seconds=round(image_duration, 3),
                         query_count=len(queries),
                         path=os.path.basename(image_reel),
@@ -1057,8 +1092,7 @@ def fetch_pixabay_broll_reel(
                         _write_concat_list(concat_path, [image_reel, fallback_path])
                         subprocess.run(
                             ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", concat_path,
-                             "-c:v", "libx264", "-preset", "ultrafast", "-crf", "27",
-                             "-pix_fmt", "yuv420p", reel_path],
+                             "-c:v", "copy", reel_path],
                             check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45,
                         )
                     final_duration = _probe_media_duration(reel_path)
@@ -1066,6 +1100,7 @@ def fetch_pixabay_broll_reel(
                         _episode_stats[orient]["success"] += 1
                         _audit_broll(
                             "image_only_fallback_selected",
+                            query=(queries[0] if queries else ""),
                             duration_seconds=round(image_duration, 3),
                             native_fallback_seconds=round(remainder, 3),
                             query_count=len(queries),
@@ -1143,6 +1178,10 @@ def fetch_pixabay_broll_reel(
                     )
                     library_key = (library_record or {}).get("asset_key", "")
                     if library_record:
+                        media_asset_library.set_visual_screening(
+                            library_record, source_query, visual,
+                            "open_clip:ViT-B-32:laion2b_s34b_b79k",
+                        )
                         media_asset_library.mark_asset_used(library_record)
                 else:
                     library_key = str(hit.get("library_asset_key") or "")
@@ -1180,8 +1219,7 @@ def fetch_pixabay_broll_reel(
         try:
             subprocess.run(
                 ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_path,
-                 "-c:v", "libx264", "-preset", "ultrafast", "-crf", "27",
-                 "-pix_fmt", "yuv420p", concat_path],
+                 "-c:v", "copy", concat_path],
                 check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45,
             )
         except (OSError, subprocess.SubprocessError) as error:
@@ -1206,6 +1244,7 @@ def fetch_pixabay_broll_reel(
                 remainder = max(0.0, remainder - image_duration)
                 _audit_broll(
                     "image_fallback_selected",
+                    query=(queries[0] if queries else ""),
                     duration_seconds=round(image_duration, 3),
                     query_count=len(queries),
                     path=os.path.basename(image_reel),
@@ -1238,8 +1277,7 @@ def fetch_pixabay_broll_reel(
             try:
                 subprocess.run(
                     ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_path,
-                     "-c:v", "libx264", "-preset", "ultrafast", "-crf", "27",
-                     "-pix_fmt", "yuv420p", reel_path],
+                     "-c:v", "copy", reel_path],
                     check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45,
                 )
             except (OSError, subprocess.SubprocessError) as error:
