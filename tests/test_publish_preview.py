@@ -40,7 +40,8 @@ class PublishPreviewPreflightTests(unittest.TestCase):
 
     def test_bundle_rejects_unknown_pipeline_and_missing_main_file(self):
         with self.assertRaisesRegex(ValueError,"pipeline_type"): publish_preview_to_youtube._validate_bundle({"pipeline_type":"unknown"})
-        with self.assertRaises(FileNotFoundError): publish_preview_to_youtube._validate_bundle({"pipeline_type":"daily","main_video_path":"missing.mp4","main_title":"Daily","qa_report_path":"production_qa_report.json"})
+        with mock.patch("publish_preview_to_youtube.require_publish_ready", return_value={"technical_status":"passed"}):
+            with self.assertRaises(FileNotFoundError): publish_preview_to_youtube._validate_bundle({"pipeline_type":"daily","main_video_path":"missing.mp4","main_title":"Daily","qa_report_path":"production_qa_report.json"})
 
     def test_probe_rejects_missing_audio_and_invalid_duration(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -62,7 +63,7 @@ class PublishPreviewPreflightTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             main=os.path.join(directory,"main.mp4")
             with open(main,"wb") as handle: handle.write(b"test")
-            bundle={"pipeline_type":"daily","main_video_path":main,"short_video_path":os.path.join(directory,"missing-short.mp4"),"main_title":"Daily"}
+            bundle={"pipeline_type":"daily","main_video_path":main,"short_video_path":os.path.join(directory,"missing-short.mp4"),"main_title":"Daily","qa_report_path":"production_qa_report.json"}
             with mock.patch.dict(os.environ,{"UPLOAD_SHORTS":"false"}):
                 with mock.patch("publish_preview_to_youtube.require_publish_ready", return_value={"technical_status":"passed"}), mock.patch("media.ffmpeg_utils.subprocess.run",return_value=self._probe_result()) as probe:
                     self.assertIs(publish_preview_to_youtube._validate_bundle(bundle),bundle)
