@@ -264,7 +264,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           LEARNING_PATHS="history_db assets/production_learning_history.json assets/broll_history.json assets/broll_learning_policy.json"
           if [ -n "$(git status --porcelain -- $LEARNING_PATHS)" ]; then
-            git add history_db assets/production_learning_history.json assets/broll_history.json assets/broll_learning_policy.json
+            for path in history_db assets/production_learning_history.json assets/broll_history.json assets/broll_learning_policy.json; do
+              [ -e "$path" ] && git add "$path"
+            done
             git commit -m "chore: update production self-learning history"
             git -c rebase.autoStash=true pull --rebase origin main
             git push origin main
