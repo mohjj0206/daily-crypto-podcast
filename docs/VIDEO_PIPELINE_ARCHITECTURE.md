@@ -360,3 +360,10 @@ The production learning report records frame-analysis and scene-relevance checks
 - Daily slide typography is reduced to restore information hierarchy and prevent oversized text from dominating the canvas.
 - Shorts use timed hook → conflict → evidence/context → CTA beats. One visual beat is emphasized at a time, with boundaries derived from synthesized narration duration, instead of displaying every talking point simultaneously.
 - These code-level changes are not visual approval. Representative TEST_MODE main and Shorts MP4s must be rendered and inspected before release.
+
+
+## Editorial visual publication gate
+
+- FFprobe success alone is no longer sufficient for publication. A main output with a warning from rendered-frame/scene-relevance QA is blocked.
+- The main output is also blocked when the post-render audit marks any of these dimensions as warning: visual asset diversity, visual motion diversity, rendered visual integrity, or rendered scene relevance.
+- Content-integrity warnings and unavailable optional diagnostics remain visible as advisory evidence; they are not silently relabelled as a pass. The gate is intentionally scoped to severe, machine-detected visual defects to avoid blocking on every non-critical editorial warning.
