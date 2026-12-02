@@ -76,6 +76,10 @@ def main() -> int:
                 "html_url": run.get("html_url", ""),
             })
 
+        # GitHub returns runs newest-first; ten candidates are enough for the UI.
+        if len(candidates) >= 10:
+            break
+
     candidates.sort(key=lambda item: item["created_at"], reverse=True)
     if not candidates:
         raise SystemExit(
