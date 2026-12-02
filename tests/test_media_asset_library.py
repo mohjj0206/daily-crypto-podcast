@@ -195,6 +195,39 @@ class MediaAssetLibraryTests(unittest.TestCase):
                         )
         self.assertTrue(urlopen.called)
 
+
+    def test_find_assets_many_matches_single_query_results_and_scans_catalog_once(self):
+        self._register("one.mp4", query="bitcoin exchange")
+        self._register("two.mp4", query="ethereum staking", source_id="pixabay:456:horizontal")
+        original = media_asset_library._read_records
+        with patch.object(media_asset_library, "_read_records", wraps=original) as reader:
+            many = media_asset_library.find_assets_many(
+                ["bitcoin exchange", "ethereum staking", "unknown phrase"],
+                media_type="video", orientation="horizontal", limit=50,
+            )
+        self.assertEqual(reader.call_count, 1)
+        self.assertEqual(
+            [item["asset_key"] for item in many["bitcoin exchange"]],
+            [item["asset_key"] for item in media_asset_library.find_assets(
+                "bitcoin exchange", media_type="video", orientation="horizontal", limit=50,
+            )],
+        )
+        self.assertEqual(len(many["ethereum staking"]), 1)
+        self.assertEqual(many["unknown phrase"], [])
+
+    def test_visual_screening_update_reads_only_the_target_catalog_record(self):
+        record = self._register("one.mp4")
+        evidence = {"available": True, "accepted": True, "score": 0.31}
+        with patch.object(
+            media_asset_library, "_read_records",
+            side_effect=AssertionError("screening update must not scan the full catalog"),
+        ):
+            self.assertTrue(media_asset_library.set_visual_screening(
+                record, "bitcoin exchange", evidence, "test-model",
+            ))
+        stored = media_asset_library.get_visual_screening(record, "bitcoin exchange", "test-model")
+        self.assertEqual(stored["score"], 0.31)
+
     def test_episode_exclusion_allows_rotation(self):
         one = self._register("one.mp4", source_id="pixabay:1:horizontal")
         two = media_asset_library.register_asset_file(
