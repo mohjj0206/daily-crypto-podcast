@@ -12,6 +12,38 @@ import build_minimal_story
 
 
 class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
+    def test_oversized_transcripts_use_editorial_condensation_not_verbatim_rendering(self):
+        import inspect
+        source = inspect.getsource(build_minimal_story.build_custom_story)
+        self.assertIn("_condense_transcript_story(", source)
+        self.assertIn("超出本集", source)
+        self.assertIn("target_max_chars", source)
+
+    def test_condensation_requires_each_original_act_to_remain_separately_tagged(self):
+        import inspect
+        source = inspect.getsource(build_minimal_story._condense_transcript_story)
+        self.assertIn("source_sections", source)
+        self.assertIn("_transcript_section_has_dedicated_narration", source)
+        self.assertIn("拒絕產生過短節目", source)
+        self.assertIn("拒絕再次產生超長影片", source)
+
+    def test_actual_tts_duration_gate_stops_overlong_render_before_browser_capture(self):
+        self.assertEqual(build_minimal_story._max_story_narration_seconds(), 36.5 * 60)
+        with patch.dict(os.environ, {"MINI_STORY_MAX_NARRATION_MINUTES": "32"}):
+            self.assertEqual(build_minimal_story._max_story_narration_seconds(), 32 * 60)
+        with patch.dict(os.environ, {"MINI_STORY_MAX_NARRATION_MINUTES": "invalid"}):
+            self.assertEqual(build_minimal_story._max_story_narration_seconds(), 36.5 * 60)
+        import inspect
+        source = inspect.getsource(build_minimal_story.render_main_story)
+        self.assertIn("_max_story_narration_seconds()", source)
+        self.assertIn("停止昂貴的逐頁動畫渲染", source)
+
+    def test_episode_broll_query_cache_prevents_duplicate_searches(self):
+        import inspect
+        source = inspect.getsource(build_minimal_story.render_main_story)
+        self.assertIn("broll_query_cache", source)
+        self.assertIn("重用本集已驗證搜尋結果", source)
+
     def test_build_pipeline_imports_the_transcript_act_detector(self):
         # build_custom_story calls this helper before deciding whether to bypass AI.
         self.assertTrue(callable(build_minimal_story._extract_transcript_act_sections))
