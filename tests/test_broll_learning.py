@@ -58,6 +58,50 @@ class BrollLearningPolicyTests(unittest.TestCase):
             ], policy_path=policy_path)
             self.assertEqual(ranked[0], "specific bitcoin mining rig")
 
+
+    def test_production_learning_report_consumes_broll_audit_and_stage_timings(self):
+        from scripts.production_learning import generate_learning_report
+
+        with tempfile.TemporaryDirectory() as directory:
+            qa_path = os.path.join(directory, "qa.json")
+            audit_path = os.path.join(directory, "broll.json")
+            timings_path = os.path.join(directory, "timings.jsonl")
+            history_path = os.path.join(directory, "history.json")
+            report_path = os.path.join(directory, "learning.json")
+            policy_path = os.path.join(directory, "policy.json")
+            with open(qa_path, "w", encoding="utf-8") as handle:
+                json.dump({
+                    "run_id": "qa-run-7", "pipeline": "daily",
+                    "technical_status": "passed", "publish_ready": True,
+                    "outputs": {}, "visual_reports": {}, "warnings": [],
+                }, handle)
+            with open(audit_path, "w", encoding="utf-8") as handle:
+                json.dump({
+                    "search_audit": [
+                        {"event": "library_search", "query": "bitcoin mining rigs", "candidate_count": 3},
+                        {"event": "selected", "query": "bitcoin mining rigs", "asset_id": "asset-7"},
+                    ],
+                    "search_audit_summary": {"selected": 1},
+                }, handle)
+            with open(timings_path, "w", encoding="utf-8") as handle:
+                handle.write(json.dumps({
+                    "run_id": "qa-run-7", "stage": "slide_ffmpeg_encode",
+                    "duration_seconds": 17.5,
+                }) + "\n")
+
+            report = generate_learning_report(
+                qa_path, history_path=history_path, report_path=report_path,
+                broll_audit_path=audit_path, stage_timings_path=timings_path,
+                policy_path=policy_path,
+            )
+            self.assertTrue(report["broll_learning"]["broll_audit_available"])
+            self.assertEqual(report["broll_learning"]["query_count"], 1)
+            self.assertEqual(
+                report["stage_performance"]["stage_timings"]["slide_ffmpeg_encode"]["total_seconds"],
+                17.5,
+            )
+            self.assertTrue(os.path.isfile(policy_path))
+
     def test_unseen_queries_remain_available_for_exploration(self):
         self.assertEqual(
             broll_learning.rank_queries(["first new query", "second new query"], policy_path="/missing/policy.json"),
