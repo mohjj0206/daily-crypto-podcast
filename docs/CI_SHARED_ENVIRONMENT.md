@@ -42,9 +42,9 @@ production jobs authenticate to GHCR with their own `GITHUB_TOKEN` and
 `packages: read` permission, so the package can remain private; public package
 visibility is not required.
 
-**First deployment:** after merging the image PR, wait for
-`Build Production Container Image` to finish successfully before manually
-starting any production workflow. The next scheduled daily run will then use
+**First deployment:** after merging the image PR, wait for both
+`Build Production Container Image` and `container-runtime-smoke` to finish
+successfully before manually starting any production workflow. The next scheduled daily run will then use
 the published `:production` image.
 
 ## What remains outside the image
