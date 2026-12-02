@@ -122,8 +122,13 @@ class WorkflowSafetyContractTests(unittest.TestCase):
         self.assertIn("不支援或缺少 pipeline_type", self._read("publish_preview_to_youtube.py"))
         publisher = self._read("publish_preview_to_youtube.py")
         self.assertIn("require_publish_ready(qa_report_path, pipeline=pipeline)", publisher)
-        story = self._read(".github/workflows/minimal_story.yml")
-        self.assertIn("            publish_bundle.json", story)
+        for path in (
+            ".github/workflows/render.yml",
+            ".github/workflows/minimal_story.yml",
+            ".github/workflows/special_topic.yml",
+        ):
+            source = self._read(path)
+            self.assertIn("            publish_bundle.json", source, path)
 
 if __name__ == "__main__":
     unittest.main()
