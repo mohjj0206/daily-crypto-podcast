@@ -289,7 +289,26 @@ def update_production_qa_report(manifest_path, *, output_path=None, integrity_pa
     # Learning is advisory and must never make an otherwise valid render fail.
     try:
         from scripts.production_learning import generate_learning_report
-        learning = generate_learning_report(output_path)
+        report_dir = os.path.dirname(os.path.abspath(output_path))
+        learning = generate_learning_report(
+            output_path,
+            history_path=os.environ.get(
+                "PRODUCTION_LEARNING_HISTORY",
+                os.path.join(report_dir, "assets", "production_learning_history.json"),
+            ),
+            report_path=os.environ.get(
+                "PRODUCTION_LEARNING_REPORT",
+                os.path.join(report_dir, "production_learning_report.json"),
+            ),
+            policy_path=os.environ.get(
+                "BROLL_LEARNING_POLICY",
+                os.path.join(report_dir, "assets", "broll_learning_policy.json"),
+            ),
+            stage_timings_path=os.environ.get(
+                "PRODUCTION_STAGE_TIMINGS",
+                os.path.join(report_dir, "production_stage_timings.jsonl"),
+            ),
+        )
         previous = _read_json(output_path)
         stages = _upsert_stage(
             previous.get("stages") or [],
