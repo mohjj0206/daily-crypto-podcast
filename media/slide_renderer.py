@@ -400,10 +400,10 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
 {presentation.dark_css(bool(broll_markup))}
 {VISUAL_PANEL_CSS}
 {SLIDE_DESIGN_CSS}
-.slide-stage .metric-cards-layout .reveal-node.is-dimmed{display:flex!important;opacity:.72!important;visibility:visible!important;transform:scale(.985)!important;}
-.slide-stage .metric-cards-layout .reveal-node.is-active{display:flex!important;opacity:1!important;visibility:visible!important;transform:scale(1.02)!important;}
-.slide-stage .news-highlight-layout .reveal-node.is-dimmed{display:block!important;opacity:.78!important;visibility:visible!important;transform:none!important;}
-.slide-stage .news-highlight-layout .reveal-node.is-active{display:block!important;opacity:1!important;visibility:visible!important;transform:none!important;}
+.slide-stage .metric-cards-layout .reveal-node.is-dimmed{{display:flex!important;opacity:.72!important;visibility:visible!important;transform:scale(.985)!important;}}
+.slide-stage .metric-cards-layout .reveal-node.is-active{{display:flex!important;opacity:1!important;visibility:visible!important;transform:scale(1.02)!important;}}
+.slide-stage .news-highlight-layout .reveal-node.is-dimmed{{display:block!important;opacity:.78!important;visibility:visible!important;transform:none!important;}}
+.slide-stage .news-highlight-layout .reveal-node.is-active{{display:block!important;opacity:1!important;visibility:visible!important;transform:none!important;}}
 .visual-composition {{ display:grid; grid-template-columns:minmax(0,1.28fr) minmax(300px,.72fr); gap:22px; flex:1 1 auto; min-height:0; }}
 .visual-composition__content {{ min-width:0; min-height:0; overflow:hidden; }}
 .visual-composition__content > .content {{ height:100%; }}

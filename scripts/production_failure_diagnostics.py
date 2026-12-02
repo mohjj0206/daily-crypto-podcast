@@ -74,8 +74,10 @@ def _classify_failure(build_outcome, job_status, log_text, failed_steps=None):
             "github_release_publish_failed",
             "影片製作階段已完成，但 GitHub Release 預覽資產發布失敗",
         )
-    # A transient upstream 429/503 may appear earlier in the log even when the
-    # build later reaches rendering and fails for a deterministic local reason.
+    # A terminal Python exception is stronger evidence than an earlier provider
+    # warning: API retries can be logged before a later deterministic code defect.
+    if re.search(r"\b(?:NameError|UnboundLocalError|SyntaxError|IndentationError|AttributeError|TypeError)\b", text, re.IGNORECASE):
+        return "render_code_error", "影片渲染程式發生未處理的 Python 錯誤"
     # Prefer the terminal slide-layout failure so production learning points to
     # the stage that actually stopped the render.
     if "failed final layout verification" in text or "slide layout verification" in text:
