@@ -23,6 +23,18 @@ REACTION_RULES = (
         r"\bunexpected\b|\brecord[- ]breaking\b|\bsurprise\b",
         re.IGNORECASE,
     )),
+    ("cat_nod_smug", re.compile(
+        r"果然|不出所料|如(?:我們)?預期|符合(?:先前)?預期|"
+        r"正如(?:我們)?(?:先前|之前|預期|判斷)|"
+        r"(?:判斷|預測|推論|分析)(?:獲得|得到|再次)?(?:驗證|印證|支持)|"
+        r"(?:數據|結果|走勢)(?:證實|印證|驗證)|"
+        r"(?:策略|布局|判斷)(?:奏效|成功|正確)|"
+        r"(?:關鍵|核心)(?:原因|結論|邏輯|答案)|"
+        r"(?:重點|關鍵)就在於|這正是(?:關鍵|原因|重點)|"
+        r"答案很清楚|一語道破|說穿了|"
+        r"\\b(?:as expected|called it|proved our point)\\b",
+        re.IGNORECASE,
+    )),
 )
 
 DEFAULT_REACTION_DURATION = 2.4
