@@ -240,6 +240,7 @@ jobs:
             daily_broll_audit.json
             daily_slide_layout_audit.jsonl
             content_integrity_report.json
+            publish_bundle.json
             production_qa_report.json
             production_learning_report.json
             production_stage_timings.jsonl
