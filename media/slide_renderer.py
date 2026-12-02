@@ -178,6 +178,13 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
             reveal_count = 1
     elif layout == "news_highlight":
         content_markup, reveal_count = build_news_highlight_markup(design, slide_data.get("highlight_keywords") or [])
+        if not content_markup:
+            layout = "impact_quote"
+            fallback_items = [item for item in highlights if str(item).strip()]
+            core_quote = fallback_items[0] if fallback_items else str(slide_data.get("title") or "")
+            quote_markup = highlight_key_numbers(script_writer.clean_slide_text(core_quote), highlight_state)
+            content_markup = '<section class="content impact-quote-layout"><div class="impact-quote-box"><blockquote class="impact-quote-text reveal-node">' + quote_markup + '</blockquote></div></section>'
+            reveal_count = 1
     elif layout == "metric_cards":
         content_markup, reveal_count = build_metric_cards_markup(design, slide_data.get("highlight_keywords") or [])
         if not content_markup:
