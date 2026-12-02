@@ -133,6 +133,19 @@ def collect_findings(qa_report):
                 details=details,
             ))
         frame_qa = output.get("rendered_visual_qa") or {}
+        frame_status = str(frame_qa.get("status") or "")
+        if frame_qa and frame_status in ("skipped", "unavailable", "not_checked"):
+            add(_finding(
+                "rendered_visual_qa_unavailable",
+                "成片影格 QA 未能完成；這代表缺少檢查證據，不代表畫面品質通過",
+                source=output_name + ":rendered_visual_qa",
+                details={
+                    "output": output_name,
+                    "status": frame_status,
+                    "reason": frame_qa.get("reason"),
+                    "sample_count": frame_qa.get("sample_count", 0),
+                },
+            ))
         for warning in frame_qa.get("warnings") or []:
             if isinstance(warning, dict):
                 add(_finding(
@@ -146,6 +159,25 @@ def collect_findings(qa_report):
                 ))
 
         scene_qa = output.get("rendered_scene_relevance_qa") or {}
+        scene_unavailable = int(scene_qa.get("unavailable") or sum(
+            1 for scene in (scene_qa.get("scenes") or [])
+            if isinstance(scene, dict) and scene.get("status") == "unavailable"
+        ))
+        scene_status = str(scene_qa.get("status") or "")
+        if scene_unavailable > 0 or scene_status in ("unavailable", "skipped"):
+            add(_finding(
+                "rendered_scene_relevance_incomplete",
+                "成片場景語意抽查有部分或全部樣本無法判讀；不可將其視為素材相關性通過或拒絕",
+                source=output_name + ":rendered_scene_relevance_qa",
+                details={
+                    "output": output_name,
+                    "status": scene_status,
+                    "attempted": int(scene_qa.get("attempted") or 0),
+                    "accepted": int(scene_qa.get("accepted") or 0),
+                    "rejected": int(scene_qa.get("rejected") or 0),
+                    "unavailable": scene_unavailable,
+                },
+            ))
         for scene in scene_qa.get("scenes") or []:
             if not isinstance(scene, dict) or scene.get("status") != "rejected":
                 continue
@@ -198,6 +230,8 @@ _RECOMMENDATIONS = {
     "subtitle_text_mismatch": "逐段比對 TTS 實際文字與字幕事件，確認沒有漏句、錯字、重複或字幕時間配置錯誤。",
     "visual_timeline_outside_video": "檢查簡報場景起訖時間與成片實際時長，確認沒有超出影片或錯誤負起點。",
     "slide_content_low_overlap": "回查該頁投影片文字與口播內容，確認沒有錯頁、套用錯誤簡報或摘要遺漏核心名詞。",
+    "rendered_visual_qa_unavailable": "檢查 FFmpeg 影格抽取、輸入 MP4 可讀性與抽樣執行錯誤；檢查缺席不能視為通過。",
+    "rendered_scene_relevance_incomplete": "檢查 OpenCLIP 模型載入、影格擷取及執行環境；先恢復 QA 可用性，不要把無法判讀的素材當成相關或不相關。",
     "rendered_visual_integrity_warning": "依報告時間點抽查成片畫面，修正黑畫面、停格、解碼或合成問題。",
     "rendered_scene_relevance_warning": "依抽樣時間點檢查實際畫面與該頁主題，修正 visual_query 或素材選擇。",
     "github_release_publish_failed": "影片與 YouTube 上傳可能已完成；先檢查 GitHub Releases 資產上傳錯誤並採有限次 5xx 重試，不要重跑會上傳 YouTube 的 production workflow。",
