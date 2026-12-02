@@ -68,8 +68,10 @@ class ContextualReactionTimelineTests(unittest.TestCase):
             {"start": 1, "end": 2, "text": "稍後再觀察是否突破新高"},
             {"start": 2, "end": 3, "text": "這個判斷尚未獲得驗證"},
             {"start": 3, "end": 4, "text": "如果策略奏效，市場可能反彈"},
+            {"start": 4, "end": 5, "text": "這次走勢不如預期"},
+            {"start": 5, "end": 6, "text": "希望策略奏效，但還沒有數據證實"},
         ]
-        speakers = {"F": [(0, 4)], "M": []}
+        speakers = {"F": [(0, 6)], "M": []}
         result = build_reaction_intervals(events, speakers)
         # Phrase detection is intentionally conservative for explicit negation and hypotheticals.
         self.assertEqual(result["cat"], [])
