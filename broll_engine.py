@@ -281,8 +281,7 @@ def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL,
         _record_query_feedback(learned_query, "selected")
         _audit_broll(
             "image_selected", provider="Pixabay", query=learned_query,
-            asset_id=image_id, score=(image_record.get("visual_screening") or {}).get("score"),
-            path=os.path.basename(image_path),
+            asset_id=image_id, path=os.path.basename(image_path),
         )
     return output
 
