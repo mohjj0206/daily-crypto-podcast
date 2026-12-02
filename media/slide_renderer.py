@@ -342,7 +342,7 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
     broll_path = slide_data.get("broll_path")
     visual_type = str(slide_data.get("visual_type") or "broll")
     composition = str(slide_data.get("composition") or "full_bleed")
-    panel_layout_allowed = slide_data.get("layout") not in {"chart_spotlight", "versus_clash", "news_highlight", "metric_cards", "process_flow"}
+    panel_layout_allowed = slide_data.get("layout") not in {"chart_spotlight", "versus_clash", "process_flow"}
     use_visual_panel = (
         bool(broll_path) and composition in {"side_panel", "split_panel"}
         and panel_layout_allowed
@@ -538,7 +538,7 @@ h1 {{
 ul {{ list-style: none; margin: 0; padding: 0; min-width: 0; }}
 li {{
   position: relative; margin: 0 0 12px; padding-left: 24px;
-  color: #e2e8f0; font-size: 36px; line-height: 1.32; overflow-wrap: anywhere;
+  color: #e2e8f0; font-size: 29px; line-height: 1.38; overflow-wrap: anywhere;
   animation: fadeInUp calc(var(--pace) * 1.4) ease-out both;
 }}
 li::before {{
@@ -606,7 +606,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
   border: 1px solid rgba(251, 191, 36, .45);
 }}
 .impact-quote-text {{
-  margin: 0; color: #ffffff; font-size: 56px; font-weight: 900; line-height: 1.26;
+  margin: 0; color: #ffffff; font-size: clamp(38px, 3vw, 48px); font-weight: 900; line-height: 1.3;
   text-shadow: 0 4px 24px rgba(251, 191, 36, .35), 0 0 42px rgba(244, 63, 94, .22);
   animation: quoteGlow 4s ease-in-out infinite;
 }}
@@ -1087,7 +1087,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
   background: linear-gradient(100deg, rgba(8, 15, 30, .88), rgba(8, 15, 30, .28) 82%, transparent) !important;
   box-shadow: 0 12px 34px rgba(0,0,0,.22) !important;
   color: #fff !important;
-  font-size: clamp(64px, 5vw, 96px) !important;
+  font-size: clamp(44px, 3.6vw, 66px) !important;
   font-weight: 900 !important;
   line-height: 1.14 !important;
   letter-spacing: .01em !important;
@@ -1100,7 +1100,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
 .slide-stage .versus-body,
 .slide-stage .spotlight-card li {{
   color: #fff !important;
-  font-size: clamp(48px, 3.5vw, 68px) !important;
+  font-size: clamp(32px, 2.65vw, 48px) !important;
   font-weight: 800 !important;
   line-height: 1.38 !important;
   letter-spacing: .015em !important;
@@ -1160,7 +1160,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
 .slide-stage .content {{ flex:1 1 auto !important; width:100% !important; min-height:0 !important; max-height:none !important; height:auto !important; display:flex !important; flex-direction:column !important; justify-content:center !important; align-items:stretch !important; gap:2vh !important; overflow:visible !important; }}
 .slide-stage .reveal-node,.slide-stage .reveal-node.is-active {{ display:block !important; width:min(88%,1600px) !important; max-width:88% !important; height:auto !important; max-height:none !important; margin:0 auto !important; padding:20px 34px !important; text-align:center !important; white-space:normal !important; overflow:visible !important; text-overflow:clip !important; overflow-wrap:anywhere !important; word-break:normal !important; -webkit-line-clamp:unset !important; -webkit-box-orient:initial !important; }}
 .slide-stage .impact-quote-text,.slide-stage .step-text,.slide-stage .versus-body,.slide-stage .versus-body li,.slide-stage .spotlight-card li {{ width:100% !important; max-width:100% !important; height:auto !important; max-height:none !important; overflow:visible !important; white-space:normal !important; text-overflow:clip !important; overflow-wrap:anywhere !important; -webkit-line-clamp:unset !important; text-align:center !important; line-height:1.34 !important; }}
-.slide-stage .impact-sub {{ display:block !important; width:min(84%,1480px) !important; max-width:84% !important; margin:1.2vh auto 0 !important; font-size:clamp(38px,3.05vw,54px) !important; line-height:1.42 !important; font-weight:700 !important; text-align:center !important; white-space:normal !important; overflow:visible !important; text-overflow:clip !important; overflow-wrap:anywhere !important; -webkit-line-clamp:unset !important; }}
+.slide-stage .impact-sub {{ display:block !important; width:min(84%,1480px) !important; max-width:84% !important; margin:1.2vh auto 0 !important; font-size:clamp(30px,2.45vw,42px) !important; line-height:1.42 !important; font-weight:700 !important; text-align:center !important; white-space:normal !important; overflow:visible !important; text-overflow:clip !important; overflow-wrap:anywhere !important; -webkit-line-clamp:unset !important; }}
 .slide-stage .impact-quote-box {{ width:100% !important; max-width:100% !important; }}
 .slide-stage .versus-clash-layout,.slide-stage .chart-spotlight-layout,.slide-stage .timeline-steps-layout {{ width:100% !important; }}
 .slide-stage .scene-overlay {{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:12px 0 18px; min-height:0; }}
