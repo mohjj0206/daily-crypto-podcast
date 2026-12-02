@@ -98,6 +98,39 @@ class ProductionQualityAuditTests(unittest.TestCase):
         self.assertIn("subtitle_overlap", {item["code"] for item in dimensions["subtitle_timeline_integrity"]["warnings"]})
         self.assertEqual(result["status"], "warning")
 
+    def test_repetitive_slide_layouts_are_reported_as_a_quality_dimension(self):
+        manifest = self._manifest()
+        manifest["visual_timeline"] = [
+            {
+                "segment": index, "start_seconds": float(index - 1),
+                "end_seconds": float(index), "duration_seconds": 1.0,
+                "layout": "impact_quote", "layout_type": "quote_impact",
+                "title": "市場分析", "slide_text": "比特幣市場分析",
+            }
+            for index in range(1, 7)
+        ]
+        result = audit_production_quality(manifest, self._output(), enable_asr=False)
+        dimension = result["dimensions"]["visual_layout_diversity"]
+        self.assertEqual(dimension["status"], "warning")
+        self.assertEqual(dimension["unique_layout_count"], 1)
+        self.assertIn("visual_layout_repetition", {item["code"] for item in result["findings"]})
+
+    def test_three_distinct_slide_layouts_pass_layout_diversity_check(self):
+        manifest = self._manifest()
+        layouts = ["quote_impact", "metric_cards", "timeline_visual",
+                   "quote_impact", "bar_comparison", "news_highlight"]
+        manifest["visual_timeline"] = [
+            {
+                "segment": index, "start_seconds": float(index - 1),
+                "end_seconds": float(index), "duration_seconds": 1.0,
+                "layout": layout, "layout_type": layout,
+                "title": "市場分析", "slide_text": "比特幣市場分析",
+            }
+            for index, layout in enumerate(layouts, 1)
+        ]
+        result = audit_production_quality(manifest, self._output(), enable_asr=False)
+        self.assertEqual(result["dimensions"]["visual_layout_diversity"]["status"], "passed")
+
     def test_dominant_camera_motion_and_transition_are_reported(self):
         manifest = self._manifest()
         manifest["visual_timeline"] = [
