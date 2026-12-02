@@ -142,6 +142,17 @@ class AIProviderTests(unittest.TestCase):
         with patch.dict(os.environ, {}, clear=True):
             self.assertFalse(reuse_script_enabled())
 
+    def test_gemini_daily_quota_exhaustion_skips_remaining_models_and_uses_fallback(self):
+        quota_body = json.dumps({"error": {"code": 429, "status": "RESOURCE_EXHAUSTED", "message": "Generate content requests per day limit exceeded"}}).encode("utf-8")
+        quota_error = urllib.error.HTTPError("https://example.invalid", 429, "quota", {}, io.BytesIO(quota_body))
+        fallback = "備援完整回應"
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "test-key", "OPENROUTER_API_KEY": "test-openrouter", "COPILOT_GITHUB_TOKEN": ""}, clear=False):
+            with patch("scripts.ai_provider.urllib.request.urlopen", side_effect=[quota_error, io.BytesIO(json.dumps({"choices": [{"message": {"content": fallback}}]}).encode("utf-8"))]) as mocked_urlopen, patch("scripts.ai_provider.time.sleep") as mocked_sleep:
+                result = call_gemini("prompt", models=["gemini-first", "gemini-second"])
+        self.assertEqual(result, fallback)
+        self.assertEqual(mocked_urlopen.call_count, 2)
+        mocked_sleep.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -65,6 +65,22 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
         self.assertIn("_max_story_narration_seconds()", source)
         self.assertIn("停止昂貴的逐頁動畫渲染", source)
 
+
+    def test_overlength_script_is_rejected_before_any_tts_synthesis(self):
+        import inspect
+        source = inspect.getsource(build_minimal_story.render_main_story)
+        self.assertLess(source.index("_story_spoken_char_count(story)"), source.index("synth_dialogues("))
+        self.assertIn("_max_story_pre_tts_chars()", source)
+        self.assertIn("尚未產生任何語音檔", source)
+        self.assertEqual(
+            build_minimal_story._story_spoken_char_count({
+                "opening": [{"role": "男", "text": "開場"}],
+                "slides": [{"dialogue": [{"role": "女", "text": "核心內容"}]}],
+                "closing": [{"role": "男", "text": "收尾"}],
+            }),
+            8,
+        )
+
     def test_episode_broll_query_cache_prevents_duplicate_searches(self):
         import inspect
         source = inspect.getsource(build_minimal_story.render_main_story)
