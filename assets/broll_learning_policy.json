@@ -1,0 +1,29 @@
+{
+  "policy": {
+    "automatic_source_changes": false,
+    "ranking": "bounded_beta_posterior_with_exploration",
+    "visual_acceptance_threshold_changes": false
+  },
+  "query_performance": {},
+  "run_count": 1,
+  "runs": [
+    {
+      "broll_audit_path": null,
+      "broll_summary": {},
+      "pipeline": "story",
+      "queries": {},
+      "recorded_at_utc": "2026-12-02T03:13:46.213404+00:00",
+      "run_id": "46785427437",
+      "stage_timings": {
+        "broll_engine_operation": {
+          "average_seconds": 31.19,
+          "count": 13,
+          "max_seconds": 54.906,
+          "total_seconds": 405.465
+        }
+      }
+    }
+  ],
+  "schema_version": 1,
+  "updated_at_utc": "2026-12-02T03:13:46.213404+00:00"
+}
