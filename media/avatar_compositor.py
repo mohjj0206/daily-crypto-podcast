@@ -89,16 +89,10 @@ def mux_speaker_avatars(
         "cat": "cat_shocked_react.mp4" if reaction_intervals.get("cat") and os.path.isfile("cat_shocked_react.mp4") else None,
         "dog": "dog_shocked_react.mp4" if reaction_intervals.get("dog") and os.path.isfile("dog_shocked_react.mp4") else None,
     }
-    cat_nod_smug_video = (
+    cat_nod_smug_intervals = list(reaction_intervals.get("cat_nod_smug", []))
+    cat_nod_smug_available = bool(cat_nod_smug_intervals) and os.path.isfile(
         "cat_think_nod_smug_ez.mp4"
-        if reaction_intervals.get("cat_nod_smug")
-        and os.path.isfile("cat_think_nod_smug_ez.mp4")
-        else None
     )
-    cat_nod_smug = _interval_expression([
-        (item["start"], item["end"])
-        for item in reaction_intervals.get("cat_nod_smug", [])
-    ])
     cat_reacting = _interval_expression([
         (item["start"], item["end"]) for item in reaction_intervals.get("cat", [])
     ])
@@ -125,14 +119,18 @@ def mux_speaker_avatars(
     for speaker in ("cat", "dog"):
         if reaction_videos[speaker]:
             add_input(f"{speaker}_reaction", reaction_videos[speaker], True)
-    if cat_nod_smug_video:
-        add_input("cat_nod_smug", cat_nod_smug_video, True)
+    cat_nod_smug_inputs = []
+    if cat_nod_smug_available:
+        for index, _event in enumerate(cat_nod_smug_intervals):
+            input_name = f"cat_nod_smug_{index}"
+            add_input(input_name, "cat_think_nod_smug_ez.mp4", True)
+            cat_nod_smug_inputs.append(input_name)
     fallback_reactions = {}
     for speaker in ("cat", "dog"):
         if reaction_intervals.get(speaker) and not reaction_videos[speaker]:
             fallback_reactions[speaker] = f"{speaker}_reaction_fallback"
             add_input(fallback_reactions[speaker], assets[f"{speaker}_speaking"])
-    if any(talk_videos.values()) or any(reaction_videos.values()) or cat_nod_smug_video:
+    if any(talk_videos.values()) or any(reaction_videos.values()) or cat_nod_smug_inputs:
         add_input("circle_mask", assets["circle_mask"])
     for speaker in ("cat", "dog"):
         if talk_videos[speaker]:
@@ -172,8 +170,10 @@ def mux_speaker_avatars(
         f"{speaker}_reaction_mask"
         for speaker in ("cat", "dog") if reaction_videos[speaker]
     )
-    if cat_nod_smug_video:
-        mask_labels.append("cat_nod_smug_mask")
+    mask_labels.extend(
+        f"cat_nod_smug_mask_{index}"
+        for index in range(len(cat_nod_smug_inputs))
+    )
     if mask_labels:
         mask_source = f"[{indexes['circle_mask']}:v]scale={avatar_size}:{avatar_size},format=gray"
         if len(mask_labels) == 1:
@@ -230,16 +230,24 @@ def mux_speaker_avatars(
             f"enable='{cat_speaking}'[v_cat_speaking]"
         )
         stage = "v_cat_speaking"
-    if cat_nod_smug_video:
+    for index, event in enumerate(cat_nod_smug_intervals[:len(cat_nod_smug_inputs)]):
+        start = float(event["start"])
+        end = float(event["end"])
+        input_name = cat_nod_smug_inputs[index]
+        clip_label = f"cat_nod_smug_square_{index}"
+        circle_label = f"cat_nod_smug_circle_{index}"
+        mask_label = f"cat_nod_smug_mask_{index}"
+        output_label = f"v_cat_nod_smug_{index}"
         filters.append(
-            f"[{indexes['cat_nod_smug']}:v]fps={video_fps},"
+            f"[{indexes[input_name]}:v]fps={video_fps},"
+            f"setpts=PTS-STARTPTS+{start:.6f}/TB,"
             f"scale={avatar_size}:{avatar_size}:force_original_aspect_ratio=increase,"
-            f"crop={avatar_size}:{avatar_size},setsar=1,format=rgba[cat_nod_smug_square];"
-            f"[cat_nod_smug_square][cat_nod_smug_mask]alphamerge[cat_nod_smug_circle];"
-            f"[{stage}][cat_nod_smug_circle]overlay=x={cat_x}:y={float(cat_y):g}:"
-            f"eval=frame:enable='{cat_nod_smug}'[v_cat_nod_smug]"
+            f"crop={avatar_size}:{avatar_size},setsar=1,format=rgba[{clip_label}];"
+            f"[{clip_label}][{mask_label}]alphamerge[{circle_label}];"
+            f"[{stage}][{circle_label}]overlay=x={cat_x}:y={float(cat_y):g}:"
+            f"eval=frame:enable='between(t,{start:.6f},{end:.6f})'[{output_label}]"
         )
-        stage = "v_cat_nod_smug"
+        stage = output_label
     filters.extend([
         f"[{stage}][dog_idle_scaled]overlay=x={dog_x}:y={float(dog_y):g}:"
         f"enable='{speech_window}*not({dog_speaking})'[v_dog_idle]",
@@ -350,16 +358,10 @@ def mux_vertical_speaker_avatars(
         "cat": "cat_shocked_react.mp4" if reaction_intervals.get("cat") and os.path.isfile("cat_shocked_react.mp4") else None,
         "dog": "dog_shocked_react.mp4" if reaction_intervals.get("dog") and os.path.isfile("dog_shocked_react.mp4") else None,
     }
-    cat_nod_smug_video = (
+    cat_nod_smug_intervals = list(reaction_intervals.get("cat_nod_smug", []))
+    cat_nod_smug_available = bool(cat_nod_smug_intervals) and os.path.isfile(
         "cat_think_nod_smug_ez.mp4"
-        if reaction_intervals.get("cat_nod_smug")
-        and os.path.isfile("cat_think_nod_smug_ez.mp4")
-        else None
     )
-    cat_nod_smug = _interval_expression([
-        (item["start"], item["end"])
-        for item in reaction_intervals.get("cat_nod_smug", [])
-    ])
     cat_reacting = _interval_expression([
         (item["start"], item["end"]) for item in reaction_intervals.get("cat", [])
     ])
@@ -389,22 +391,24 @@ def mux_vertical_speaker_avatars(
         if reaction_videos[speaker]:
             reaction_indexes[speaker] = 5 + len(reaction_indexes)
             command.extend(["-stream_loop", "-1", "-i", reaction_videos[speaker]])
-    nod_smug_index = None
-    if cat_nod_smug_video:
-        nod_smug_index = 5 + len(reaction_indexes)
-        command.extend(["-stream_loop", "-1", "-i", cat_nod_smug_video])
+    nod_smug_indexes = []
+    if cat_nod_smug_available:
+        for _event in cat_nod_smug_intervals:
+            input_index = 5 + len(reaction_indexes) + len(nod_smug_indexes)
+            command.extend(["-stream_loop", "-1", "-i", "cat_think_nod_smug_ez.mp4"])
+            nod_smug_indexes.append(input_index)
     fallback_indexes = {}
     for speaker in ("cat", "dog"):
         if reaction_intervals.get(speaker) and not reaction_videos[speaker]:
             fallback_indexes[speaker] = (
-                5 + len(reaction_indexes) + (1 if nod_smug_index is not None else 0)
+                5 + len(reaction_indexes) + len(nod_smug_indexes)
                 + len(fallback_indexes)
             )
             command.extend(["-loop", "1", "-framerate", str(video_fps), "-i", assets[f"{speaker}_speaking"]])
     mask_index = None
-    if reaction_indexes or nod_smug_index is not None:
+    if reaction_indexes or nod_smug_indexes:
         mask_index = (
-            5 + len(reaction_indexes) + (1 if nod_smug_index is not None else 0)
+            5 + len(reaction_indexes) + len(nod_smug_indexes)
             + len(fallback_indexes)
         )
         command.extend(["-loop", "1", "-framerate", str(video_fps), "-i", assets["circle_mask"]])
@@ -426,8 +430,10 @@ def mux_vertical_speaker_avatars(
         f"{speaker}_reaction_mask"
         for speaker in ("cat", "dog") if speaker in reaction_indexes
     ]
-    if nod_smug_index is not None:
-        reaction_mask_labels.append("cat_nod_smug_mask")
+    reaction_mask_labels.extend(
+        f"cat_nod_smug_mask_{index}"
+        for index in range(len(nod_smug_indexes))
+    )
     if reaction_mask_labels:
         mask_source = f"[{mask_index}:v]scale={avatar_size}:{avatar_size},format=gray"
         if len(reaction_mask_labels) == 1:
@@ -456,16 +462,23 @@ def mux_vertical_speaker_avatars(
             f"y='{y}-(overlay_h-{size})/2+2*cos(2*PI*3*t)':eval=frame:enable='{cat_reacting}'[v_cat_pulse]",
         ])
         stage = "v_cat_pulse"
-    if nod_smug_index is not None:
+    for index, event in enumerate(cat_nod_smug_intervals[:len(nod_smug_indexes)]):
+        start = float(event["start"])
+        end = float(event["end"])
+        clip_label = f"cat_nod_smug_square_{index}"
+        circle_label = f"cat_nod_smug_circle_{index}"
+        mask_label = f"cat_nod_smug_mask_{index}"
+        output_label = f"v_cat_nod_smug_{index}"
         filters.extend([
-            f"[{nod_smug_index}:v]fps={video_fps},"
+            f"[{nod_smug_indexes[index]}:v]fps={video_fps},"
+            f"setpts=PTS-STARTPTS+{start:.6f}/TB,"
             f"scale={avatar_size}:{avatar_size}:force_original_aspect_ratio=increase,"
-            f"crop={avatar_size}:{avatar_size},setsar=1,format=rgba[cat_nod_smug_square]",
-            "[cat_nod_smug_square][cat_nod_smug_mask]alphamerge[cat_nod_smug_circle]",
-            f"[{stage}][cat_nod_smug_circle]overlay=x={cat_x}:y={y}:"
-            f"eval=frame:enable='{cat_nod_smug}'[v_cat_nod_smug]",
+            f"crop={avatar_size}:{avatar_size},setsar=1,format=rgba[{clip_label}]",
+            f"[{clip_label}][{mask_label}]alphamerge[{circle_label}]",
+            f"[{stage}][{circle_label}]overlay=x={cat_x}:y={y}:"
+            f"eval=frame:enable='between(t,{start:.6f},{end:.6f})'[{output_label}]",
         ])
-        stage = "v_cat_nod_smug"
+        stage = output_label
     filters.extend([
         f"[{stage}][dog_idle]overlay=x={dog_x}:y={y}:enable='between(t,0,{float(speech_end):.6f})'[v3]",
         f"[v3][dog_talk]overlay=x={dog_x}:y={y}:enable='{dog_speaking}'[v4]",
