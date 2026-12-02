@@ -158,6 +158,36 @@ class ProductionLearningTests(unittest.TestCase):
         actions = {item["issue_code"] for item in report["recommended_actions"]}
         self.assertIn("rendered_scene_relevance_incomplete", actions)
 
+    def test_visual_motion_repetition_produces_a_cross_run_recommendation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            qa_path = Path(directory) / "qa.json"
+            qa_path.write_text(json.dumps({
+                "run_id": "motion-repeat-1",
+                "pipeline": "daily",
+                "technical_status": "passed",
+                "outputs": {
+                    "main": {
+                        "production_quality_audit": {
+                            "findings": [
+                                {"code": "visual_motion_repetition", "message": "同一鏡頭動作重複"},
+                                {"code": "visual_transition_repetition", "message": "轉場重複"},
+                            ],
+                            "dimensions": {},
+                        }
+                    }
+                },
+                "visual_reports": {},
+                "warnings": [],
+            }, ensure_ascii=False), encoding="utf-8")
+            report = generate_learning_report(
+                str(qa_path),
+                history_path=str(Path(directory) / "history.json"),
+                report_path=str(Path(directory) / "learning.json"),
+            )
+        actions = {item["issue_code"] for item in report["recommended_actions"]}
+        self.assertIn("visual_motion_repetition", actions)
+        self.assertIn("visual_transition_repetition", actions)
+
     def test_unavailable_final_audio_asr_is_learned_without_false_mismatch(self):
         with tempfile.TemporaryDirectory() as directory:
             qa_path = Path(directory) / "qa.json"

@@ -150,8 +150,9 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
             "status": "not_checked", "reason": "缺少旁白或字幕時間事件"
         }
 
-    from media.broll_policy import analyze_visual_asset_diversity
+    from media.broll_policy import analyze_visual_asset_diversity, analyze_visual_motion_diversity
     asset_diversity = analyze_visual_asset_diversity(visuals)
+    motion_diversity = analyze_visual_motion_diversity(visuals)
     dimensions["visual_asset_diversity"] = {
         "status": (
             "warning" if asset_diversity["status"] == "warning"
@@ -168,6 +169,26 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
     for item in asset_diversity["warnings"]:
         finding(item.get("code", "visual_asset_diversity"),
                 item.get("message", "視覺素材重複率需要檢查"), item)
+
+    dimensions["visual_motion_diversity"] = {
+        "status": (
+            "warning" if motion_diversity["status"] == "warning"
+            else "passed" if motion_diversity["status"] == "passed"
+            else "not_checked"
+        ),
+        "motion_counts": motion_diversity["motion_counts"],
+        "transition_counts": motion_diversity["transition_counts"],
+        "motion_scene_count": motion_diversity["motion_scene_count"],
+        "transition_scene_count": motion_diversity["transition_scene_count"],
+        "animated_transition_scene_count": motion_diversity["animated_transition_scene_count"],
+        "unique_motion_count": motion_diversity["unique_motion_count"],
+        "unique_transition_count": motion_diversity["unique_transition_count"],
+        "warnings": motion_diversity["warnings"],
+        "method": "scene-level camera-motion and animated-transition distribution",
+    }
+    for item in motion_diversity["warnings"]:
+        finding(item.get("code", "visual_motion_diversity"),
+                item.get("message", "鏡頭運動／轉場分布需要檢查"), item)
 
     # 1. Actual MP4 duration versus the authored visual timeline.
     try:

@@ -325,3 +325,11 @@ The production learning report records frame-analysis and scene-relevance checks
 - ASR coverage ratio uses the union of actual narration intervals as its denominator, excluding silence gaps while retaining the full timeline span as a separate metric.
 - If final-audio ASR is skipped or unavailable, cross-run production learning records an explicit evidence-availability finding with the reason and configuration. It does not create a false ASR mismatch or claim that narration failed.
 - The recommendation points to local faster-whisper, FFmpeg audio extraction and the ASR enablement setting; no paid speech service or new dependency is introduced.
+
+
+## Phase 16 — post-render motion/transition variety audit
+
+- Daily Main and Mini Story visual timelines retain each scene's camera-motion and entrance-transition choice.
+- The post-render QA report summarizes motion and transition distributions and flags a single camera move or animated entrance dominating more than 80% of at least five scenes.
+- Neutral hard cuts are excluded from animated-transition repetition scoring; a report with no motion/transition metadata remains `not_checked`.
+- Repetition findings feed the cross-run learning report with deterministic recommendations. The audit does not randomly change editorial choices or penalize deliberate explicit settings.

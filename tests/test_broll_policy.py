@@ -299,6 +299,43 @@ class BrollPolicyTests(unittest.TestCase):
         self.assertEqual(timeline[0]["asset_count"], 2)
         self.assertEqual(timeline[0]["clip_count"], 2)
 
+    def test_motion_diversity_reports_repeated_camera_and_animated_transition(self):
+        from media.broll_policy import analyze_visual_motion_diversity
+        timeline = [
+            {"segment": index, "motion": "slow_zoom_in",
+             "transition": "fade" if index < 6 else "cut"}
+            for index in range(1, 7)
+        ]
+        result = analyze_visual_motion_diversity(timeline)
+        self.assertEqual(result["status"], "warning")
+        self.assertEqual(result["motion_counts"], {"slow_zoom_in": 6})
+        self.assertEqual(result["transition_counts"], {"cut": 1, "fade": 5})
+        self.assertEqual(
+            {item["code"] for item in result["warnings"]},
+            {"visual_motion_repetition", "visual_transition_repetition"},
+        )
+
+    def test_neutral_cut_only_transition_distribution_is_not_penalized(self):
+        from media.broll_policy import analyze_visual_motion_diversity
+        timeline = [
+            {"segment": index, "motion": motion, "transition": "cut"}
+            for index, motion in enumerate(
+                ["slow_zoom_in", "pan_left", "slow_zoom_out", "pan_right", "parallax"], 1
+            )
+        ]
+        result = analyze_visual_motion_diversity(timeline)
+        self.assertEqual(result["status"], "passed")
+        self.assertEqual(result["warning_count"], 0)
+        self.assertEqual(result["animated_transition_scene_count"], 0)
+
+    def test_visual_timeline_preserves_motion_and_transition_fields(self):
+        timeline = normalize_visual_timeline([{
+            "segment": 1, "start_seconds": 0, "end_seconds": 5,
+            "duration_seconds": 5, "motion": "pan_left", "transition": "wipe",
+        }])
+        self.assertEqual(timeline[0]["motion"], "pan_left")
+        self.assertEqual(timeline[0]["transition"], "wipe")
+
     def test_visual_timeline_preserves_asset_ids_and_detects_reuse_across_scenes(self):
         from media.broll_policy import analyze_visual_asset_diversity
         timeline = normalize_visual_timeline([

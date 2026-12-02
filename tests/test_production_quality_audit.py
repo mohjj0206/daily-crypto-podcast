@@ -98,6 +98,27 @@ class ProductionQualityAuditTests(unittest.TestCase):
         self.assertIn("subtitle_overlap", {item["code"] for item in dimensions["subtitle_timeline_integrity"]["warnings"]})
         self.assertEqual(result["status"], "warning")
 
+    def test_dominant_camera_motion_and_transition_are_reported(self):
+        manifest = self._manifest()
+        manifest["visual_timeline"] = [
+            {
+                "segment": index, "start_seconds": float(index - 1),
+                "end_seconds": float(index), "duration_seconds": 1.0,
+                "motion": "slow_zoom_in", "transition": "fade",
+                "title": "市場分析", "slide_text": "比特幣市場分析",
+            }
+            for index in range(1, 7)
+        ]
+        manifest["extra"]["narration_segments"] = [
+            {"segment": 1, "start_seconds": 0.0, "end_seconds": 5.0, "text": "比特幣市場分析"}
+        ]
+        result = audit_production_quality(manifest, self._output(), enable_asr=False)
+        dimension = result["dimensions"]["visual_motion_diversity"]
+        self.assertEqual(dimension["status"], "warning")
+        self.assertIn("visual_motion_repetition", {item["code"] for item in dimension["warnings"]})
+        self.assertIn("visual_transition_repetition", {item["code"] for item in dimension["warnings"]})
+        self.assertIn("visual_motion_repetition", {item["code"] for item in result["findings"]})
+
     def test_reused_visual_asset_is_reported_as_its_own_quality_dimension(self):
         manifest = self._manifest()
         manifest["visual_timeline"][0]["asset_ids"] = ["pixabay:123"]
