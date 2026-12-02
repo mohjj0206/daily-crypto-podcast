@@ -296,7 +296,7 @@ def render_short_video(sdata, mdata, config, *, dependencies):
         with open("cat_think_nod_smug_ez.mp4", "rb") as handle:
             nod_smug_data = base64.b64encode(handle.read()).decode("ascii")
         avatar_markup += (
-            '<video class="avatar cat cat-nod-smug" muted playsinline preload="auto" '
+            '<video class="avatar cat cat-nod-smug" muted playsinline preload="auto" loop '
             f'src="data:video/mp4;base64,{nod_smug_data}"></video>'
         )
 
