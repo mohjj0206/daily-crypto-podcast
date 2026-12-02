@@ -106,7 +106,15 @@ class BrollLearningPolicyTests(unittest.TestCase):
     def test_final_scene_rejection_demotes_the_failed_search_phrase(self):
         with tempfile.TemporaryDirectory() as directory:
             qa_path = os.path.join(directory, "qa.json")
+            audit_path = os.path.join(directory, "broll.json")
             policy_path = os.path.join(directory, "policy.json")
+            with open(audit_path, "w", encoding="utf-8") as handle:
+                json.dump({
+                    "search_audit": [
+                        {"event": "search", "query": "unrelated generic office footage", "candidate_count": 1},
+                        {"event": "candidate_rejected", "query": "unrelated generic office footage"},
+                    ]
+                }, handle)
             with open(qa_path, "w", encoding="utf-8") as handle:
                 json.dump({
                     "outputs": {
@@ -122,6 +130,7 @@ class BrollLearningPolicyTests(unittest.TestCase):
                 }, handle)
             broll_learning.update_policy(
                 run_id="qa-reject-1", pipeline="daily",
+                broll_audit_path=audit_path,
                 qa_report_path=qa_path,
                 stage_timings_path=os.path.join(directory, "missing.jsonl"),
                 policy_path=policy_path,
