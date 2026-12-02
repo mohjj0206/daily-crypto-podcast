@@ -173,6 +173,36 @@ def _derive_manifest_stages(manifest, integrity_summary):
     return stages
 
 
+def _main_visual_publish_blockers(main_output):
+    """Return severe, machine-detected visual defects that must block publication."""
+    main_output = main_output if isinstance(main_output, dict) else {}
+    blockers = []
+    visual_summary = main_output.get("visual_quality_summary") or {}
+    if visual_summary.get("status") == "warning":
+        blockers.append({
+            "code": "rendered_visual_quality_warning",
+            "message": "成片影格或場景相關性抽查未通過",
+            "details": visual_summary,
+        })
+    audit = main_output.get("production_quality_audit") or {}
+    dimensions = audit.get("dimensions") or {}
+    critical_dimensions = (
+        "visual_asset_diversity",
+        "visual_motion_diversity",
+        "rendered_visual_integrity",
+        "rendered_scene_relevance",
+    )
+    for name in critical_dimensions:
+        dimension = dimensions.get(name) or {}
+        if dimension.get("status") == "warning":
+            blockers.append({
+                "code": "visual_dimension_" + name,
+                "message": "主影片視覺品質維度未通過：" + name,
+                "details": dimension,
+            })
+    return blockers
+
+
 def update_production_qa_report(manifest_path, *, output_path=None, integrity_path=None):
     """Merge programme manifests into one run-scoped report with an idempotent stage ledger.
 
@@ -278,8 +308,10 @@ def update_production_qa_report(manifest_path, *, output_path=None, integrity_pa
         else "passed" if quality_audits else "not_checked"
     )
 
+    main_visual_blockers = _main_visual_publish_blockers(main_output)
+    previous["main_visual_publish_blockers"] = main_visual_blockers
     previous["technical_status"] = "passed" if main_passed and not failed_required else "incomplete"
-    previous["publish_ready"] = bool(main_passed and not failed_required)
+    previous["publish_ready"] = bool(main_passed and not failed_required and not main_visual_blockers)
     previous["advisory_warning_count"] = warning_count
     previous["warnings"] = warnings
     previous["generated_at_utc"] = datetime.now(timezone.utc).isoformat()
@@ -350,6 +382,13 @@ def require_publish_ready(report_path="production_qa_report.json", *, pipeline=N
         raise RuntimeError(
             "Publishing blocked: the main video has not passed the shared production QA gate. "
             + str(report_path)
+        )
+    visual_blockers = _main_visual_publish_blockers(main)
+    if visual_blockers:
+        codes = ", ".join(item["code"] for item in visual_blockers)
+        raise RuntimeError(
+            "Publishing blocked: the main video failed the editorial visual-quality gate "
+            + "(" + codes + "). " + str(report_path)
         )
     return report
 
