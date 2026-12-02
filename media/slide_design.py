@@ -53,7 +53,9 @@ def normalize_slide_design(slide, index=1):
             labels, values, trends = _items(raw.get("labels"),4,42), _items(raw.get("values"),4,48), _items(raw.get("trends"),4,48)
             cards = [{"label":label,"value":values[i] if i < len(values) else "","trend":trends[i] if i < len(trends) else "","detail":""} for i,label in enumerate(labels)]
         elements["cards"] = cards[:4]
-    keywords = _items(source.get("highlight_keywords"),3,32) or _items(source.get("emphasis_words"),3,32)
+    keywords = _items(source.get("highlight_keywords"),3,32) or _items(source.get("emphasis_words"),3,32) or _items(source.get("highlights"),3,32)
+    if not keywords and _text(source.get("title"),32):
+        keywords = [_text(source.get("title"),32)]
     preserved_legacy = legacy if (not explicit_layout_type and legacy in {"impact_quote", "versus_clash", "chart_spotlight", "timeline_steps"}) else ""
     render_layout = preserved_legacy or RENDER_LAYOUTS[requested]
     if not explicit_layout_type and not preserved_legacy and requested == "metric_cards":
