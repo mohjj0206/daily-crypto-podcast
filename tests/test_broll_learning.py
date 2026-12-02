@@ -103,6 +103,73 @@ class BrollLearningPolicyTests(unittest.TestCase):
             self.assertTrue(os.path.isfile(policy_path))
 
 
+    def test_rejection_rate_uses_search_candidate_count_without_double_counting(self):
+        rows = {
+            "specific mining footage": {
+                "attempts": 1, "candidate_count": 10, "selected_assets": 1,
+                "visual_rejections": 2, "post_render_rejections": 1, "selected": True,
+            }
+        }
+        result = broll_learning._aggregate_queries([{"queries": rows}])
+        self.assertEqual(result["specific mining footage"]["visual_rejection_rate"], 0.3)
+
+    def test_schema_v1_learning_history_migrates_legacy_double_count(self):
+        with tempfile.TemporaryDirectory() as directory:
+            policy_path = os.path.join(directory, "policy.json")
+            with open(policy_path, "w", encoding="utf-8") as handle:
+                json.dump({
+                    "schema_version": 1,
+                    "runs": [{
+                        "run_id": "old-run", "pipeline": "daily",
+                        "queries": {
+                            "bitcoin mining rigs": {
+                                "attempts": 1, "candidate_count": 10,
+                                "visual_rejections": 3, "post_render_rejections": 1,
+                                "selected_assets": 0, "selected": False,
+                            }
+                        },
+                    }],
+                }, handle)
+            broll_learning.update_policy(
+                run_id="new-run", pipeline="daily",
+                broll_audit_path=os.path.join(directory, "missing-broll.json"),
+                qa_report_path=os.path.join(directory, "missing-qa.json"),
+                stage_timings_path=os.path.join(directory, "missing-timings.jsonl"),
+                policy_path=policy_path,
+            )
+            with open(policy_path, encoding="utf-8") as handle:
+                migrated = json.load(handle)
+        old_run = next(row for row in migrated["runs"] if row["run_id"] == "old-run")
+        metric = old_run["queries"]["bitcoin mining rigs"]
+        self.assertEqual(migrated["schema_version"], 2)
+        self.assertEqual(metric["visual_rejections"], 2)
+        self.assertEqual(metric["post_render_rejections"], 1)
+        self.assertEqual(migrated["query_performance"]["bitcoin mining rigs"]["visual_rejection_rate"], 0.3)
+
+    def test_post_render_rejection_is_not_duplicated_as_screening_rejection(self):
+        with tempfile.TemporaryDirectory() as directory:
+            audit_path = os.path.join(directory, "broll.json")
+            qa_path = os.path.join(directory, "qa.json")
+            with open(audit_path, "w", encoding="utf-8") as handle:
+                json.dump({
+                    "search_audit": [{
+                        "event": "search", "query": "bitcoin mining rigs",
+                        "candidate_count": 10,
+                    }]
+                }, handle)
+            with open(qa_path, "w", encoding="utf-8") as handle:
+                json.dump({
+                    "outputs": {"main": {"rendered_scene_relevance_qa": {
+                        "scenes": [{
+                            "status": "rejected", "query": "bitcoin mining rigs",
+                        }]
+                    }}}
+                }, handle)
+            metrics, _ = broll_learning._extract_run_query_metrics(audit_path, qa_path)
+        row = metrics["bitcoin mining rigs"]
+        self.assertEqual(row["visual_rejections"], 0)
+        self.assertEqual(row["post_render_rejections"], 1)
+
     def test_final_scene_rejection_demotes_the_failed_search_phrase(self):
         with tempfile.TemporaryDirectory() as directory:
             qa_path = os.path.join(directory, "qa.json")
@@ -111,7 +178,7 @@ class BrollLearningPolicyTests(unittest.TestCase):
             with open(audit_path, "w", encoding="utf-8") as handle:
                 json.dump({
                     "search_audit": [
-                        {"event": "search", "query": "unrelated generic office footage", "candidate_count": 1},
+                        {"event": "search", "query": "unrelated generic office footage", "candidate_count": 2},
                         {"event": "candidate_rejected", "query": "unrelated generic office footage"},
                     ]
                 }, handle)
