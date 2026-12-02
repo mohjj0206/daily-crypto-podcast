@@ -96,7 +96,7 @@ def _extract_run_query_metrics(audit_path):
                 })
                 row["attempts"] += 1
                 row["candidate_count"] += max(0, int(event.get("candidate_count") or 0))
-        if name in {"selected", "image_fallback_selected", "image_only_fallback_selected"}:
+        if name in {"selected", "image_selected", "image_fallback_selected", "image_only_fallback_selected"}:
             for query in queries:
                 row = metrics.setdefault(query, {
                     "attempts": 0, "candidate_count": 0, "selected_assets": 0,
