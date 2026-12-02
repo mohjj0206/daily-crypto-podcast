@@ -167,6 +167,27 @@ class ProductionQualityAuditTests(unittest.TestCase):
         self.assertEqual(result["dimensions"]["final_audio_asr"]["status"], "warning")
         self.assertIn("final_audio_asr_mismatch", {item["code"] for item in result["findings"]})
 
+    def test_final_audio_asr_coverage_metrics_are_preserved_in_quality_report(self):
+        from unittest.mock import patch
+        asr_result = {
+            "status": "passed", "sample_count": 2, "requested_sample_count": 3,
+            "requested_sample_window_seconds": 18.0, "sample_window_seconds": 30.0,
+            "sampled_narration_seconds": 30.0, "narration_span_seconds": 120.0,
+            "narration_duration_seconds": 90.0, "sampled_narration_coverage_ratio": 1/3,
+            "similarity_threshold": 0.36, "samples": [], "findings": [],
+        }
+        with patch("media.asr_audit.audit_final_audio", return_value=asr_result):
+            result = audit_production_quality(
+                self._manifest(), self._output(), media_path="render.mp4", enable_asr=True
+            )
+        dimension = result["dimensions"]["final_audio_asr"]
+        self.assertEqual(dimension["requested_sample_count"], 3)
+        self.assertEqual(dimension["requested_sample_window_seconds"], 18.0)
+        self.assertEqual(dimension["sampled_narration_seconds"], 30.0)
+        self.assertEqual(dimension["narration_span_seconds"], 120.0)
+        self.assertEqual(dimension["narration_duration_seconds"], 90.0)
+        self.assertAlmostEqual(dimension["sampled_narration_coverage_ratio"], 1/3)
+
     def test_attach_output_validation_embeds_post_render_audit(self):
         import json
         import os

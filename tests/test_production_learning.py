@@ -158,6 +158,42 @@ class ProductionLearningTests(unittest.TestCase):
         actions = {item["issue_code"] for item in report["recommended_actions"]}
         self.assertIn("rendered_scene_relevance_incomplete", actions)
 
+    def test_unavailable_final_audio_asr_is_learned_without_false_mismatch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            qa_path = Path(directory) / "qa.json"
+            qa_path.write_text(json.dumps({
+                "run_id": "asr-unavailable-1",
+                "pipeline": "daily",
+                "technical_status": "passed",
+                "outputs": {
+                    "main": {
+                        "production_quality_audit": {
+                            "dimensions": {
+                                "final_audio_asr": {
+                                    "status": "not_checked",
+                                    "reason": "faster_whisper_not_installed",
+                                    "requested_sample_count": 3,
+                                    "requested_sample_window_seconds": 18.0,
+                                }
+                            },
+                            "findings": [],
+                        }
+                    }
+                },
+                "visual_reports": {},
+                "warnings": [],
+            }, ensure_ascii=False), encoding="utf-8")
+            report = generate_learning_report(
+                str(qa_path),
+                history_path=str(Path(directory) / "history.json"),
+                report_path=str(Path(directory) / "learning.json"),
+            )
+        finding = next(item for item in report["findings"] if item["code"] == "final_audio_asr_unavailable")
+        self.assertEqual(finding["details"]["reason"], "faster_whisper_not_installed")
+        self.assertNotIn("final_audio_asr_mismatch", {item["code"] for item in report["findings"]})
+        action = next(item for item in report["recommended_actions"] if item["issue_code"] == "final_audio_asr_unavailable")
+        self.assertIn("faster-whisper", action["action"])
+
     def test_partial_scene_qa_is_recorded_without_demoting_the_query(self):
         with tempfile.TemporaryDirectory() as directory:
             qa_path = Path(directory) / "qa.json"

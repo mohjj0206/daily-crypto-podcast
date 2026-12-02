@@ -317,3 +317,11 @@ The production learning report records frame-analysis and scene-relevance checks
 - Entrance transitions animate the content frame/lower panel, not the full stage, so the B-roll background remains visible and does not flash to black.
 - The transitions are short entrance treatments, not cross-fades between separate MP4 files. They use the existing Playwright/Web Animations API and honour reduced-motion preferences and capture playback speed.
 - Motion and transition choices are retained in the daily visual timeline for later QA review.
+
+
+## Phase 16 — preserve final-audio ASR coverage evidence and learn unavailable checks
+
+- The post-render quality report preserves the requested ASR sample count/window, actual sampled seconds, narration timeline span, actual spoken duration and sampled coverage ratio.
+- ASR coverage ratio uses the union of actual narration intervals as its denominator, excluding silence gaps while retaining the full timeline span as a separate metric.
+- If final-audio ASR is skipped or unavailable, cross-run production learning records an explicit evidence-availability finding with the reason and configuration. It does not create a false ASR mismatch or claim that narration failed.
+- The recommendation points to local faster-whisper, FFmpeg audio extraction and the ASR enablement setting; no paid speech service or new dependency is introduced.

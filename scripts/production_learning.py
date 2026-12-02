@@ -132,6 +132,21 @@ def collect_findings(qa_report):
                 source=output_name + ":post_render_quality_audit",
                 details=details,
             ))
+        asr_qa = quality_audit.get("dimensions", {}).get("final_audio_asr") or {}
+        asr_status = str(asr_qa.get("status") or "")
+        if asr_status in ("skipped", "unavailable", "not_checked"):
+            add(_finding(
+                "final_audio_asr_unavailable",
+                "最終 MP4 音軌 ASR 抽查未完成；這代表缺少音訊交叉核對證據，不代表旁白已通過",
+                source=output_name + ":final_audio_asr",
+                details={
+                    "output": output_name,
+                    "status": asr_status,
+                    "reason": asr_qa.get("reason"),
+                    "requested_sample_count": asr_qa.get("requested_sample_count"),
+                    "requested_sample_window_seconds": asr_qa.get("requested_sample_window_seconds"),
+                },
+            ))
         frame_qa = output.get("rendered_visual_qa") or {}
         frame_status = str(frame_qa.get("status") or "")
         if frame_qa and frame_status in ("skipped", "unavailable", "not_checked"):
@@ -237,6 +252,7 @@ _RECOMMENDATIONS = {
     "github_release_publish_failed": "影片與 YouTube 上傳可能已完成；先檢查 GitHub Releases 資產上傳錯誤並採有限次 5xx 重試，不要重跑會上傳 YouTube 的 production workflow。",
     "production_quality_audit_unavailable": "先修復成片後品質稽核模組，避免品質核對缺席卻被誤認為通過。",
     "final_audio_asr_mismatch": "依 ASR 抽樣時間點聽取最終 MP4 音軌，確認旁白、剪接與字幕是否一致；不要只修改逐字稿來掩蓋實際音軌問題。",
+    "final_audio_asr_unavailable": "檢查本機 faster-whisper、FFmpeg 音訊抽取與 ASR_AUDIT_ENABLED 設定；先恢復音軌抽查證據，不要將未檢查當成旁白通過。",
 }
 
 
