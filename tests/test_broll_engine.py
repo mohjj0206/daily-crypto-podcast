@@ -727,11 +727,13 @@ class BrollEpisodeBudgetTests(unittest.TestCase):
             self.assertEqual(snapshot["elapsed_scope"], "active_broll_operations_only")
 
             broll_budget.reset_episode_budget()
-            with broll_budget.operation("test_broll"):
-                time.sleep(0.08)
-                allowed, reason, snapshot = broll_budget.reserve("api_requests")
-                self.assertFalse(allowed)
-                self.assertEqual(reason, "broll_active_time_budget_exhausted")
+            with patch("media.production_telemetry.record_stage") as record_stage:
+                with broll_budget.operation("test_broll"):
+                    time.sleep(0.08)
+                    allowed, reason, snapshot = broll_budget.reserve("api_requests")
+                    self.assertFalse(allowed)
+                    self.assertEqual(reason, "broll_active_time_budget_exhausted")
+                record_stage.assert_called_once()
 
     def test_reel_queries_multiple_relevance_phrases_per_scene(self):
         from unittest.mock import patch
