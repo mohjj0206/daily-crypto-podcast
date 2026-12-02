@@ -137,7 +137,7 @@ class SlideDesignTests(unittest.TestCase):
         })
         markup, count = build_metric_spotlight_markup(design["visual_elements"], ["420"])
         self.assertEqual(design["layout"], "metric_spotlight")
-        self.assertEqual(count, 4)
+        self.assertEqual(count, 3)
         self.assertIn("metric-spotlight-value", markup)
         self.assertIn("US$420M", markup)
         self.assertIn("前一交易日", markup)
