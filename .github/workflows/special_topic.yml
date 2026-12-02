@@ -39,8 +39,17 @@ concurrency:
 jobs:
   tutorial:
     runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/mohjj0206/daily-crypto-podcast:production
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    defaults:
+      run:
+        shell: bash
     permissions:
       contents: write
+      packages: read
     steps:
       - name: Checkout repository
         id: checkout
@@ -126,11 +135,6 @@ jobs:
           restore-keys: |
             clip-vit-b32-laion-v1-
 
-      - name: Set up shared production environment
-        id: setup_production_env
-        uses: ./.github/actions/setup-production-env
-        with:
-          profile: production
 
       - name: Render evergreen tutorial
         id: build_video
