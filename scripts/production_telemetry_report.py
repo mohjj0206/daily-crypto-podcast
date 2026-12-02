@@ -42,6 +42,8 @@ def _percentile(values, percentile):
 def summarize_stage_timings(path):
     rows, malformed, available = _read_jsonl(path)
     grouped = defaultdict(list)
+    pipeline_grouped = defaultdict(list)
+    outcome_counts = defaultdict(lambda: {"passed": 0, "failed": 0, "unknown": 0})
     for row in rows:
         try:
             duration = float(row.get("duration_seconds"))
@@ -51,10 +53,18 @@ def summarize_stage_timings(path):
         if not math.isfinite(duration) or duration < 0:
             malformed += 1
             continue
-        grouped[str(row.get("stage") or "unknown")].append(duration)
-    stages = []
-    for name, durations in sorted(grouped.items()):
-        stages.append({
+        stage = str(row.get("stage") or "unknown")
+        pipeline = str(row.get("pipeline") or "unknown")
+        details = row.get("details") if isinstance(row.get("details"), dict) else {}
+        outcome = str(details.get("outcome") or "unknown").lower()
+        if outcome not in ("passed", "failed"):
+            outcome = "unknown"
+        grouped[stage].append(duration)
+        pipeline_grouped[(pipeline, stage)].append(duration)
+        outcome_counts[stage][outcome] += 1
+
+    def summarize(name, durations):
+        return {
             "stage": name,
             "count": len(durations),
             "total_seconds": round(sum(durations), 3),
@@ -62,13 +72,30 @@ def summarize_stage_timings(path):
             "p50_seconds": _percentile(durations, 0.50),
             "p95_seconds": _percentile(durations, 0.95),
             "max_seconds": round(max(durations), 3),
-        })
+        }
+
+    stages = [summarize(name, durations) for name, durations in sorted(grouped.items())]
+    by_pipeline = [
+        {"pipeline": pipeline, **summarize(stage, durations)}
+        for (pipeline, stage), durations in sorted(pipeline_grouped.items())
+    ]
+    slowest_stages = sorted(
+        (dict(item) for item in stages),
+        key=lambda item: (item["p95_seconds"] or 0, item["total_seconds"]),
+        reverse=True,
+    )[:10]
     return {
         "available": available,
         "record_count": len(rows),
         "malformed_record_count": malformed,
         "stage_count": len(stages),
         "stages": stages,
+        "by_pipeline": by_pipeline,
+        "outcomes": [
+            {"stage": name, **counts}
+            for name, counts in sorted(outcome_counts.items())
+        ],
+        "slowest_stages": slowest_stages,
     }
 
 
@@ -111,7 +138,7 @@ def summarize_ai_usage(path):
 
 def build_report(stage_path, ai_path):
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "stage_timings": summarize_stage_timings(stage_path),
         "ai_provider_usage": summarize_ai_usage(ai_path),
