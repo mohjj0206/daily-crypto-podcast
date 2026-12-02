@@ -131,6 +131,7 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
     def test_podcast_programs_share_contextual_mascot_reaction_scheduling(self):
         contracts = {
             "media/main_renderer.py": "main_host_reactions.json",
+            "media/short_renderer.py": "daily_short_host_reactions.json",
             "build_minimal_story.py": "story_host_reactions.json",
             "build_special_topic.py": "topic_host_reactions.json",
             "media/tutorial_episode.py": "tutorial_host_reactions.json",
@@ -148,6 +149,10 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         reactions = Path("media/emotional_reactions.py").read_text(encoding="utf-8")
         self.assertIn("cat_nod_smug", reactions)
         self.assertIn("cat_think_nod_smug_ez.mp4", reactions)
+        for path in ("media/short_renderer.py", "media/tutorial_short.py"):
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn("cat_think_nod_smug_ez.mp4", source, path)
+            self.assertIn("cat_nod_smug", source, path)
         self.assertIn("reaction_intervals=None", compositor)
 
     def test_every_publishing_pipeline_persists_ffprobe_output_validation(self):
