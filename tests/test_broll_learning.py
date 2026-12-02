@@ -102,6 +102,40 @@ class BrollLearningPolicyTests(unittest.TestCase):
             )
             self.assertTrue(os.path.isfile(policy_path))
 
+
+    def test_final_scene_rejection_demotes_the_failed_search_phrase(self):
+        with tempfile.TemporaryDirectory() as directory:
+            qa_path = os.path.join(directory, "qa.json")
+            policy_path = os.path.join(directory, "policy.json")
+            with open(qa_path, "w", encoding="utf-8") as handle:
+                json.dump({
+                    "outputs": {
+                        "main": {
+                            "rendered_scene_relevance_qa": {
+                                "scenes": [{
+                                    "status": "rejected",
+                                    "query": "unrelated generic office footage",
+                                }]
+                            }
+                        }
+                    }
+                }, handle)
+            broll_learning.update_policy(
+                run_id="qa-reject-1", pipeline="daily",
+                qa_report_path=qa_path,
+                stage_timings_path=os.path.join(directory, "missing.jsonl"),
+                policy_path=policy_path,
+            )
+            with open(policy_path, encoding="utf-8") as handle:
+                policy = json.load(handle)
+            row = policy["query_performance"]["unrelated generic office footage"]
+            self.assertEqual(row["post_render_rejections"], 1)
+            ranked = broll_learning.rank_queries(
+                ["unrelated generic office footage", "fresh specific topic query"],
+                policy_path=policy_path,
+            )
+            self.assertEqual(ranked[0], "fresh specific topic query")
+
     def test_unseen_queries_remain_available_for_exploration(self):
         self.assertEqual(
             broll_learning.rank_queries(["first new query", "second new query"], policy_path="/missing/policy.json"),
