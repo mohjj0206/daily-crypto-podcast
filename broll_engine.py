@@ -929,7 +929,8 @@ def fetch_pixabay_broll_reel(
     # 先搜尋本段口播的具體主題，再以加密貨幣頻道通用素材補足。
     # 通用查詢不是任意科技／金融素材，而是 BTC、交易所、行情圖、牛熊市。
     specific_queries = _rank_queries_by_history(_clean_keywords(keywords))
-    queries = list(specific_queries)
+    # 固定保留 4 個通用查詢名額，避免新聞關鍵字過多時把備援擠掉。
+    queries = list(specific_queries[:4])
     for fallback_query in _CRYPTO_FALLBACK_QUERIES:
         if fallback_query not in queries:
             queries.append(fallback_query)
