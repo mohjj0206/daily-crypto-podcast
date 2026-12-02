@@ -1,0 +1,75 @@
+name: Setup shared production environment
+description: Reproducible Python 3.11, media tools, ML dependencies and Playwright browser with cross-workflow caches
+inputs:
+  profile:
+    description: "Environment profile: production or test"
+    required: false
+    default: production
+runs:
+  using: composite
+  steps:
+    - name: Set up Python 3.11 and pip cache
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+        cache: pip
+        cache-dependency-path: requirements.txt
+
+    - name: Restore shared virtual environment
+      id: python-env-cache
+      uses: actions/cache@v4
+      with:
+        path: .venv
+        key: production-env-v2-${{ runner.os }}-py311-${{ inputs.profile }}-${{ hashFiles('requirements.txt', '.github/actions/setup-production-env/action.yml') }}
+
+    - name: Restore Playwright Chromium browser
+      id: browser-cache
+      if: ${{ inputs.profile == 'production' }}
+      uses: actions/cache@v4
+      with:
+        path: .cache/ms-playwright
+        key: playwright-chromium-v2-${{ runner.os }}-${{ hashFiles('requirements.txt', '.github/actions/setup-production-env/action.yml') }}
+
+    - name: Install system media packages
+      shell: bash
+      run: |
+        sudo apt-get update
+        if [ "${{ inputs.profile }}" = "production" ]; then
+          sudo apt-get install -y ffmpeg fonts-noto-cjk
+        else
+          sudo apt-get install -y ffmpeg
+        fi
+
+    - name: Create or restore Python environment
+      shell: bash
+      env:
+        PROFILE: ${{ inputs.profile }}
+      run: |
+        set -euo pipefail
+        if [ ! -x .venv/bin/python ]; then
+          python -m venv .venv
+        fi
+        if [ "${{ steps.python-env-cache.outputs.cache-hit }}" != "true" ]; then
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/python -m pip install -r requirements.txt
+          if [ "$PROFILE" = "production" ]; then
+            .venv/bin/python -m pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cpu
+            .venv/bin/python -m pip install open_clip_torch==2.32.0 faster-whisper==1.1.1
+          fi
+        fi
+        mkdir -p .cache/torch .cache/huggingface .cache/ms-playwright
+        echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+        echo "TORCH_HOME=$GITHUB_WORKSPACE/.cache/torch" >> "$GITHUB_ENV"
+        echo "HF_HOME=$GITHUB_WORKSPACE/.cache/huggingface" >> "$GITHUB_ENV"
+        echo "PLAYWRIGHT_BROWSERS_PATH=$GITHUB_WORKSPACE/.cache/ms-playwright" >> "$GITHUB_ENV"
+
+    - name: Install or verify Chromium and system browser dependencies
+      if: ${{ inputs.profile == 'production' }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        if [ "${{ steps.browser-cache.outputs.cache-hit }}" != "true" ]; then
+          python -m playwright install chromium
+        fi
+        python -m playwright install-deps chromium
+        python -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); b=p.chromium.launch(headless=True); b.close(); p.stop()"
