@@ -559,7 +559,11 @@ def _condense_transcript_story(material, prices, source_acts, target_min_chars, 
         if not matches:
             missing.append(title)
     if missing:
-        raise ValueError("AI 濃縮稿缺少獨立幕次口播：" + "；".join(missing[:8]))
+        print(
+            "[Minimal] 首輪濃縮稿缺少獨立幕次口播，"
+            "先保留目前草稿，交由一次定向補章節／擴寫流程修復："
+            + "；".join(missing[:8])
+        )
 
     story = _normalize_story(
         json.dumps(raw_data, ensure_ascii=False), [], prices, require_source=True
@@ -586,17 +590,28 @@ def _condense_transcript_story(material, prices, source_acts, target_min_chars, 
         + sum(len(text) for _, text in (story.get("closing") or []))
     )
     minimum_spoken_chars = int(target_min_chars * 0.85)
-    if spoken_chars < minimum_spoken_chars:
+    if missing or spoken_chars < minimum_spoken_chars:
+        repair_reasons = []
+        if missing:
+            repair_reasons.append("缺少獨立口播的原始章節：" + "；".join(missing))
+        if spoken_chars < minimum_spoken_chars:
+            repair_reasons.append(
+                f"口播只有 {spoken_chars:,} 字，低於最低要求 {minimum_spoken_chars:,} 字"
+            )
         print(
-            f"[Minimal] 首輪濃縮稿只有 {spoken_chars:,} 字，低於 {minimum_spoken_chars:,} 字；"
-            "啟動一次定向擴寫，不降低品質門檻。"
+            "[Minimal] 首輪濃縮稿未通過章節／篇幅檢查，"
+            "啟動一次定向補章節與擴寫，不降低品質門檻。原因："
+            + "；".join(repair_reasons)
         )
-        retry_prompt = f"""你是《幣看深潛》的總編輯。上一輪濃縮稿過短，請在保留原始證據與章節結構的前提下，完成一次真正的深度擴寫。
+        retry_prompt = f"""你是《幣看深潛》的總編輯。上一輪濃縮稿有章節遺漏或口播篇幅不足，請在保留原始證據與章節結構的前提下，完成一次定向修復。
 
 【硬性篇幅要求】
 - 全集口播字元必須落在 {target_min_chars:,}～{target_max_chars:,} 字；絕不可只交付摘要。
-- 目前稿件口播只有 {spoken_chars:,} 字，至少需要補足到 {minimum_spoken_chars:,} 字。
+- 目前稿件口播只有 {spoken_chars:,} 字，最低要求為 {minimum_spoken_chars:,} 字；若已達標，仍須優先補齊上方列出的遺漏章節。
 - 原稿共 {len(source_acts)} 幕，每一幕都必須保留原標題、獨立投影片及實質口播。
+- 上一輪缺漏章節如下，這些章節必須逐一補回，不能只在其他章節順帶提到：
+{json.dumps(missing, ensure_ascii=False)}
+- 若章節本身已存在，請保留並補足其口播；若不存在，必須新增專屬投影片。每張投影片的 source_sections 只能有一個原始幕標題。
 - 不要用 lines、big、visual_prompt 或其他非口播欄位充字數；篇幅必須實際寫在 dialogue.text。
 - 每一幕的口播應包含原稿中的具體數據、日期、比較基準、技術機制、因果推論、案例、反方解釋及風險限制；不得憑空補充。
 - 每幕至少 2～5 段雙人對話；重要章節可拆成多張投影片，但每張只能標記一個原始章節。
