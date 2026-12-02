@@ -186,7 +186,7 @@ def write_reaction_report(path, pipeline, reaction_intervals):
     """Persist the exact scheduled mascot reactions and whether source clips exist."""
     intervals = reaction_intervals or {"cat": [], "dog": [], "cat_nod_smug": []}
     report = {
-        "schema_version": 1,
+        "schema_version": 2,
         "pipeline": str(pipeline),
         "reaction_count": sum(
             len(intervals.get(name, [])) for name in ("cat", "dog", "cat_nod_smug")
