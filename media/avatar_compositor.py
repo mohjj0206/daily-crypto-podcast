@@ -332,6 +332,12 @@ def mux_speaker_avatars(
     ])
     if threads:
         command.extend(["-threads", str(threads)])
+    elif not full_animation_enabled:
+        try:
+            safe_threads = max(1, min(4, int(os.environ.get("AVATAR_FFMPEG_THREADS", "2"))))
+        except (TypeError, ValueError):
+            safe_threads = 2
+        command.extend(["-threads", str(safe_threads)])
     if movflags:
         command.extend(["-movflags", str(movflags)])
     # Overlay inputs may be loop indefinitely; -shortest cannot reliably stop
