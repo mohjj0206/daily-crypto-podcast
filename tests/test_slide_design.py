@@ -43,6 +43,7 @@ class SlideDesignTests(unittest.TestCase):
         self.assertEqual(count, 2)
         self.assertIn("&lt;script&gt;", markup)
         self.assertIn('class="reveal-node"', markup)
+        self.assertIn("grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)", markup)
         self.assertNotIn("<script>", markup)
 
     def test_news_highlight_has_staged_reveal_nodes_and_safe_keywords(self):
