@@ -184,25 +184,25 @@ SLIDE_DESIGN_CSS = """
 .process-flow-layout{display:flex;align-items:stretch;justify-content:space-between;gap:12px;padding:12px 4px;width:100%}
 .process-flow-node{flex:1 1 0;min-width:0;min-height:260px;padding:22px 20px;border:1px solid rgba(56,189,248,.58);border-top:6px solid #38bdf8;border-radius:16px;background:rgba(8,22,42,.94);display:flex;flex-direction:column;gap:18px;justify-content:flex-start;animation:heroPop calc(var(--pace)*1.5) cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--step-idx)*var(--pace)*.8)}
 .process-flow-number{display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:50%;background:rgba(14,116,144,.35);border:1px solid rgba(56,189,248,.75);color:#bae6fd;font-size:24px;font-weight:950;font-variant-numeric:tabular-nums}
-.process-flow-label{display:block;color:#fff;font-size:clamp(22px,1.55vw,30px);line-height:1.3;font-weight:900}
-.process-flow-detail{margin:10px 0 0;color:#dbeafe;font-size:clamp(18px,1.25vw,24px);line-height:1.48;font-weight:600;overflow-wrap:anywhere}
+.process-flow-label{display:block;color:#fff;font-size:clamp(19px,1.25vw,25px);line-height:1.3;font-weight:900}
+.process-flow-detail{margin:10px 0 0;color:#dbeafe;font-size:clamp(16px,1.05vw,21px);line-height:1.48;font-weight:600;overflow-wrap:anywhere}
 .process-flow-node:nth-of-type(3n+2){border-top-color:#34d399}.process-flow-node:nth-of-type(3n){border-top-color:#fbbf24}
 .process-flow-arrow{flex:0 0 34px;align-self:center;color:#fbbf24;font-size:30px;font-weight:950;text-shadow:0 0 14px rgba(251,191,36,.55);animation:fadeInUp calc(var(--pace)*1.2) ease both}
 @media(max-width:1100px){.process-flow-layout{gap:7px}.process-flow-node{padding:14px 12px}.process-flow-arrow{flex-basis:22px;font-size:22px}}
 .news-highlight-layout{display:flex;align-items:center;justify-content:center}
 .news-highlight-card{width:100%;max-width:1500px;padding:34px 42px;border:1px solid rgba(56,189,248,.62);border-left:10px solid #38bdf8;background:linear-gradient(120deg,rgba(8,22,42,.94),rgba(17,30,50,.82));box-shadow:0 18px 48px rgba(0,0,0,.32);text-align:left}
 .news-source{display:inline-block;margin-bottom:16px;padding:7px 14px;border-radius:5px;color:#bae6fd;background:rgba(14,116,144,.28);font-size:20px;font-weight:800}
-.news-highlight-card h2{margin:0 0 18px;color:#fff;font-size:48px;line-height:1.24;font-weight:900}
-.news-excerpt{margin:0;color:#e2e8f0;font-size:34px;line-height:1.45;font-weight:650}
-.news-takeaway{margin:20px 0 0;padding:14px 18px;color:#fef3c7;background:rgba(120,83,9,.28);border-left:6px solid #fbbf24;font-size:30px;font-weight:850}
+.news-highlight-card h2{margin:0 0 18px;color:#fff;font-size:clamp(34px,2.5vw,42px);line-height:1.28;font-weight:900}
+.news-excerpt{margin:0;color:#e2e8f0;font-size:clamp(25px,1.8vw,30px);line-height:1.45;font-weight:650}
+.news-takeaway{margin:20px 0 0;padding:14px 18px;color:#fef3c7;background:rgba(120,83,9,.28);border-left:6px solid #fbbf24;font-size:clamp(23px,1.6vw,27px);font-weight:850}
 .news-marker{color:#fff7cc;background:linear-gradient(transparent 55%,rgba(234,179,8,.78) 55%);background-size:0% 100%;padding:0 .04em}
 .slide-stage .news-highlight-layout .reveal-node.is-active .news-marker{animation:markerSweep .72s ease-out forwards}
 @keyframes markerSweep{to{background-size:100% 100%}}
 .metric-cards-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-content:center}
 .metric-card{min-width:0;min-height:190px;padding:22px 26px;border:1px solid rgba(56,189,248,.52);border-top:6px solid #38bdf8;background:linear-gradient(145deg,rgba(8,24,45,.94),rgba(15,23,42,.84));box-shadow:0 12px 34px rgba(0,0,0,.28);display:flex;flex-direction:column;justify-content:center;gap:10px}
-.metric-label{color:#bae6fd;font-size:23px;font-weight:800;letter-spacing:.04em}
-.metric-value{color:#fff;font-size:clamp(48px,4vw,76px);line-height:1.05;font-weight:950;font-variant-numeric:tabular-nums}
-.metric-trend{color:#fbbf24;font-size:24px;font-weight:850}
-.metric-detail{margin:0;color:#cbd5e1;font-size:22px;line-height:1.35}
+.metric-label{color:#bae6fd;font-size:20px;font-weight:800;letter-spacing:.04em}
+.metric-value{color:#fff;font-size:clamp(40px,3.2vw,60px);line-height:1.05;font-weight:950;font-variant-numeric:tabular-nums}
+.metric-trend{color:#fbbf24;font-size:21px;font-weight:850}
+.metric-detail{margin:0;color:#cbd5e1;font-size:19px;line-height:1.4}
 .metric-card:nth-child(2){border-top-color:#34d399}.metric-card:nth-child(3){border-top-color:#fbbf24}.metric-card:nth-child(4){border-top-color:#fb7185}
 """
