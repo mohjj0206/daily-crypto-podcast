@@ -100,7 +100,7 @@ def build_metric_cards_markup(elements, keywords):
     markup = []
     for card in cards[:4]:
         label, trend = html.escape(_text(card.get("label"),42)), html.escape(_text(card.get("trend"),48))
-        value, detail = _highlight(card.get("value"),keywords), _highlight(card.get("detail"),100)
+        value, detail = _highlight(card.get("value"),keywords), _highlight(card.get("detail"),keywords)
         trend_html = '<span class="metric-trend">' + trend + "</span>" if trend else ""
         detail_html = '<p class="metric-detail">' + detail + "</p>" if detail else ""
         markup.append('<article class="metric-card reveal-node"><span class="metric-label">' + label + '</span><strong class="metric-value">' + value + "</strong>" + trend_html + detail_html + "</article>")
