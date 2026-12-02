@@ -1037,6 +1037,7 @@ def fetch_pixabay_broll_reel(
                     _episode_stats[orient]["success"] += 1
                     _audit_broll(
                         "image_only_fallback_selected",
+                        query=(queries[0] if queries else ""),
                         duration_seconds=round(image_duration, 3),
                         query_count=len(queries),
                         path=os.path.basename(image_reel),
