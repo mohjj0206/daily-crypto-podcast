@@ -102,9 +102,19 @@ class SlideReadabilityTests(unittest.TestCase):
         })
         self.assertEqual(pages[1]["layout"], "process_flow")
         self.assertEqual(pages[1]["lines"], ["發起交易", "驗證簽章", "寫入區塊"])
-        source = inspect.getsource(story_slides._slide_html)
-        self.assertIn('"process_flow"', source)
-        self.assertIn('"process" if is_process_layout', source)
+        # Process-layout selection belongs to the layout resolver; _slide_html
+        # consumes its resolved variant and exposes it as a CSS class.
+        self.assertEqual(
+            story_slides.resolve_story_layout_variant(pages[1]),
+            "process",
+        )
+        rendered = story_slides._slide_html(
+            pages[1], [0.0, 2.0, 4.0], None, "流程測試", slide_duration=8.0
+        )
+        self.assertIn('class="stage layout-process"', rendered)
+        self.assertIn("發起交易", rendered)
+        self.assertIn("驗證簽章", rendered)
+        self.assertIn("寫入區塊", rendered)
 
     def test_daily_timeline_reveals_connectors_only_after_next_step(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
