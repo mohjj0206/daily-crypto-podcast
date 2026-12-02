@@ -110,10 +110,17 @@ def normalize_slide_design(slide, index=1):
             if not isinstance(item, dict):
                 continue
             raw_value = item.get("value")
-            try:
-                numeric = float(str(raw_value).replace(",", "").replace("$", "").replace("%", "").strip())
-            except (TypeError, ValueError):
+            match = re.fullmatch(
+                r"\\s*[$€£]?\\s*([+-]?(?:\\d+(?:,\\d{3})*(?:\\.\\d+)?|\\.\\d+))\\s*([kmb])?\\s*%?\\s*",
+                str(raw_value or ""), flags=re.I,
+            )
+            if not match:
                 continue
+            numeric = float(match.group(1).replace(",", ""))
+            multiplier = {"k": 1_000, "m": 1_000_000, "b": 1_000_000_000}.get(
+                (match.group(2) or "").lower(), 1
+            )
+            numeric *= multiplier
             if not (numeric == numeric and abs(numeric) != float("inf")):
                 continue
             bars.append({"label": _text(item.get("label"), 42), "value": _text(raw_value, 32),
@@ -271,7 +278,7 @@ def build_metric_spotlight_markup(elements, keywords):
     period_markup = '<span class="metric-spotlight-period">' + period + "</span>" if period else ""
     context_markup = '<p class="metric-spotlight-context reveal-node">' + context + "</p>" if context else ""
     markup = '<section class="content metric-spotlight-layout"><div class="metric-spotlight-main reveal-node"><span class="metric-spotlight-label">' + label + '</span><strong class="metric-spotlight-value">' + value + unit + "</strong>" + period_markup + "</div>" + comparison + context_markup + "</section>"
-    return markup, 2 + bool(comparison) + bool(context)
+    return markup, 1 + bool(comparison) + bool(context)
 
 
 def build_news_highlight_markup(elements, keywords):
