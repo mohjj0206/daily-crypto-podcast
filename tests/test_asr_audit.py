@@ -56,7 +56,7 @@ class FinalAudioASRTests(unittest.TestCase):
             def fake_ffmpeg(command, **kwargs):
                 with open(command[-1], "wb") as handle:
                     handle.write(b"fake wav")
-                return SimpleNamespace(stdout=b"", stderr=b", returncode=0)
+                return SimpleNamespace(stdout=b"", stderr=b"", returncode=0)
 
             with patch("media.asr_audit.shutil.which", return_value="/usr/bin/ffmpeg"), \
                  patch("media.asr_audit.subprocess.run", side_effect=fake_ffmpeg), \
