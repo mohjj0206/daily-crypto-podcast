@@ -191,6 +191,7 @@ def _main_visual_publish_blockers(main_output):
         "visual_motion_diversity",
         "rendered_visual_integrity",
         "rendered_scene_relevance",
+        "narration_timing_alignment",
     )
     for name in critical_dimensions:
         dimension = dimensions.get(name) or {}
