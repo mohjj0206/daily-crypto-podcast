@@ -1187,6 +1187,31 @@ def _max_story_narration_seconds():
         minutes = 36.5
     return max(20.0, min(60.0, minutes)) * 60.0
 
+def _story_spoken_char_count(story):
+    """Count narration only; slide copy and metadata do not affect TTS duration."""
+    groups = list(story.get("opening") or [])
+    groups.extend(
+        item for slide in (story.get("slides") or [])
+        for item in (slide.get("dialogue") or [])
+    )
+    groups.extend(story.get("closing") or [])
+    total = 0
+    for item in groups:
+        if isinstance(item, dict):
+            total += len(str(item.get("text") or "").strip())
+        elif isinstance(item, (list, tuple)) and len(item) >= 2:
+            total += len(str(item[1] or "").strip())
+    return total
+
+
+def _max_story_pre_tts_chars():
+    """Conservative pre-TTS character ceiling calibrated against 25–35 minute episodes."""
+    try:
+        limit = int(os.environ.get("MINI_STORY_MAX_PRE_TTS_CHARS", "9500"))
+    except (TypeError, ValueError):
+        limit = 9500
+    return max(3000, min(16000, limit))
+
 
 def _ensure_nonempty_file(path, label):
     return _ensure_nonempty_file_impl(path, label, context="Minimal")
@@ -1215,6 +1240,17 @@ def _mux_story_avatars(video_path, audio_path, output_path, subtitle_path, speak
 
 
 def render_main_story(story):
+    # Reject overlength scripts before generating any TTS files. The later measured
+    # duration gate remains authoritative because speaking rate varies by language.
+    spoken_chars = _story_spoken_char_count(story)
+    pre_tts_limit = _max_story_pre_tts_chars()
+    print(f"[Minimal] TTS 前口播字數檢查：{spoken_chars:,}/{pre_tts_limit:,} 字。")
+    if spoken_chars > pre_tts_limit:
+        raise RuntimeError(
+            f"[Minimal] 口播 {spoken_chars:,} 字超過 TTS 前置篇幅上限 "
+            f"{pre_tts_limit:,} 字；尚未產生任何語音檔。"
+            "請先依原稿逐幕濃縮並重新通過章節完整性驗證；不會截斷或跳過章節。"
+        )
     pages = build_pages(story)
     broll_engine.reset_episode_rotation()
 
