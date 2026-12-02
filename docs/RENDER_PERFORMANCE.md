@@ -18,3 +18,8 @@ The validation suite includes a synthetic FFmpeg retiming test that checks a 2-s
 ## B-roll bottleneck observability
 
 The B-roll pipeline now measures local asset-library lookup, episode candidate reuse, ffprobe duration checks, compact library-clip encoding/registration, Pixabay search, downloads, OpenCLIP screening, and total reel processing. Telemetry summaries retain overall stage statistics and add pipeline-specific timing, pass/fail counts, and a ranked slow-stage shortlist. These measurements are intended to establish a real baseline before introducing concurrency or changing media quality settings.
+
+
+## In-process media catalog cache
+
+The media asset library now retains parsed catalog records for the lifetime of the production process. Repeated scene/reel searches reuse the parsed records instead of reopening every JSON metadata file. Catalog writes update the cached record, and pruning removes evicted entries from the cache. The cache is process-local only: it is not persisted between workflow runs and does not change asset ranking, license filters, or visual-relevance thresholds.
