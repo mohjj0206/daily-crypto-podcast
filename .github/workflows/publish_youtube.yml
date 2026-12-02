@@ -52,6 +52,7 @@ jobs:
       - name: Download selected pipeline preview release assets
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           PIPELINE_TYPE: ${{ inputs.pipeline_type }}
         run: |
           case "$PIPELINE_TYPE" in

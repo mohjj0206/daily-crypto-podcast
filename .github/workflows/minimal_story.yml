@@ -40,6 +40,12 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Configure Git safe directory for container workspace
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git -C "$GITHUB_WORKSPACE" rev-parse --show-toplevel >/dev/null
+
       - name: Prepare persistent B-roll history
         id: prepare_history
         run: |
@@ -191,6 +197,7 @@ jobs:
         if: ${{ success() && inputs.test_mode != true && hashFiles('story_main.mp4') != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           FILES=()
           [ -f story_main.mp4 ] && FILES+=(story_main.mp4)
