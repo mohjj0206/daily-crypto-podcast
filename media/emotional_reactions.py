@@ -44,7 +44,7 @@ DEFAULT_COOLDOWN_SECONDS = 6.0
 
 _NEGATION_OR_HYPOTHETICAL = re.compile(
     r"(?:並未|尚未|沒有|未曾|未見|未有)(?:出現|發生|出現過|看到)?$|"
-    r"(?:不會|不再|避免|防止|是否|會否|假設|如果|若是|萬一|可能會|可能出現|尚不|並非)$"
+    r"(?:不會|不再|避免|防止|是否|會否|假設|如果|若是|萬一|可能會|可能出現|尚不|並非|不|希望|期待|盼望|但願|試圖|打算|計畫|目標是)$"
 )
 
 
@@ -54,7 +54,13 @@ def _matched_trigger_details(text):
     for name, pattern in REACTION_RULES:
         for match in pattern.finditer(text):
             prefix = text[max(0, match.start() - 8):match.start()]
+            suffix = text[match.end():match.end() + 8]
             if _NEGATION_OR_HYPOTHETICAL.search(prefix):
+                continue
+            if name == "cat_nod_smug" and re.match(
+                r"^\\s*(?:沒有|未|不|並非|無法|未能|失敗|落空|不成立|不正確)",
+                suffix,
+            ):
                 continue
             matched.append(name)
             positions.append(match.start())
