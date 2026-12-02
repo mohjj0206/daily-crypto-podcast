@@ -262,6 +262,8 @@ class ProductionFailureDiagnosticsTests(unittest.TestCase):
                 "JOB_STATUS": "failure",
                 "BUILD_OUTCOME": "success",
                 "STEP_OUTCOMES_JSON": "{}",
+                "BROLL_LEARNING_POLICY": str(Path(directory) / "broll_policy.json"),
+                "PRODUCTION_STAGE_TIMINGS": str(Path(directory) / "stage_timings.jsonl"),
             }
             kwargs = dict(
                 pipeline="daily",
