@@ -171,6 +171,15 @@ def render_tutorial_short(tutorial, *, dependencies):
                 f'style="animation-delay:{reaction["start"]:.3f}s;'
                 f'animation-duration:{reaction["end"] - reaction["start"]:.3f}s"></video>'
             )
+    cat_nod_smug_intervals = short_reactions.get("cat_nod_smug", [])
+    if cat_nod_smug_intervals and os.path.isfile("cat_think_nod_smug_ez.mp4"):
+        with open("cat_think_nod_smug_ez.mp4", "rb") as handle:
+            nod_smug_data = base64.b64encode(handle.read()).decode("ascii")
+        hosts.append(
+            '<video class="host cat nod-smug" muted playsinline preload="auto" '
+            f'src="data:video/mp4;base64,{nod_smug_data}"></video>'
+        )
+    cat_nod_smug_json = json.dumps(cat_nod_smug_intervals, ensure_ascii=False)
     avatars = "".join(hosts)
     short_broll_query = presentation.assign_broll_query({
         "title": tutorial.get("title", ""),
@@ -238,6 +247,8 @@ article {{ position:absolute; inset:0; display:grid; place-items:center; padding
 .host.dog {{ right:36px; }}
 .host.talk {{ opacity:0; animation:speak linear 1; }}
 .host.reaction {{ opacity:0; clip-path:circle(50%); animation:reactionVisible linear both; }}
+.host.nod-smug {{ z-index:4; opacity:0; clip-path:circle(50%); pointer-events:none; }}
+.host.nod-smug.active {{ opacity:1; }}
 @keyframes reactionVisible {{
   0% {{ opacity:0; }} 2%,98% {{ opacity:1; }} 100% {{ opacity:0; }}
 }}
@@ -245,7 +256,33 @@ article {{ position:absolute; inset:0; display:grid; place-items:center; padding
 .badge {{ font-size:28px !important; }}
 h1 {{ font-size:47.6px !important; }}
 article {{ font-size:128px !important; }}
-</style></head><body>{short_broll_markup}<div class="badge">{badge}</div><h1>{hook}</h1><div class="deck">{''.join(cards)}</div>{avatars}</body></html>"""
+</style></head><body>{short_broll_markup}<div class="badge">{badge}</div><h1>{hook}</h1><div class="deck">{''.join(cards)}</div>{avatars}
+<script>
+const catNodIntervals = {cat_nod_smug_json};
+const catNodVideo = document.querySelector(".host.nod-smug");
+let activeCatNodIndex = -1;
+const reactionClockStart = performance.now();
+function updateCatNodReaction() {{
+  const elapsed = (performance.now() - reactionClockStart) / 1000;
+  const nextIndex = catNodIntervals.findIndex(item => elapsed >= item.start && elapsed < item.end);
+  if (catNodVideo && nextIndex !== activeCatNodIndex) {{
+    if (activeCatNodIndex >= 0) {{
+      catNodVideo.pause();
+      catNodVideo.currentTime = 0;
+      catNodVideo.classList.remove("active");
+    }}
+    if (nextIndex >= 0) {{
+      catNodVideo.currentTime = 0;
+      catNodVideo.classList.add("active");
+      const playback = catNodVideo.play();
+      if (playback && playback.catch) playback.catch(() => catNodVideo.classList.remove("active"));
+    }}
+    activeCatNodIndex = nextIndex;
+  }}
+  requestAnimationFrame(updateCatNodReaction);
+}}
+requestAnimationFrame(updateCatNodReaction);
+</script></body></html>"""
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         try:
