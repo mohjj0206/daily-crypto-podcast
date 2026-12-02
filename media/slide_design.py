@@ -80,7 +80,7 @@ def build_versus_split_markup(elements, keywords):
     markup = (
         '<section class="content versus-clash-layout" style="display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important;gap:34px!important;"><article class="versus-panel bear"><header class="versus-badge bear-badge">' + html.escape(left_title) + '</header><div class="versus-body"><ul>' + left_markup + '</ul></div></article>'
         '<div class="vs-emblem" aria-hidden="true"><span>VS</span></div>'
-        '<article class="versus-panel bull"><header class="versus-badge bull-badge">' + html.escape(right_title) + '</header><div class="versus-body"><ul>' + right_markup + '</ul></div></article></section>'
+        '<article class="versus-panel bear"><header class="versus-badge bear-badge">' + html.escape(right_title) + '</header><div class="versus-body"><ul>' + right_markup + '</ul></div></article></section>'
     )
     return markup, len(left_points) + len(right_points)
 
@@ -114,7 +114,7 @@ SLIDE_DESIGN_CSS = """
 .news-highlight-card h2{margin:0 0 18px;color:#fff;font-size:48px;line-height:1.24;font-weight:900}
 .news-excerpt{margin:0;color:#e2e8f0;font-size:34px;line-height:1.45;font-weight:650}
 .news-takeaway{margin:20px 0 0;padding:14px 18px;color:#fef3c7;background:rgba(120,83,9,.28);border-left:6px solid #fbbf24;font-size:30px;font-weight:850}
-.news-marker{color:#fff7cc;background:linear-gradient(transparent 55%,rgba(234,179,8,.78) 55%);padding:0 .04em}
+.news-marker{color:#fff7cc;background:linear-gradient(transparent 55%,rgba(234,179,8,.78) 55%);background-size:0% 100%;padding:0 .04em}\n.slide-stage .news-highlight-layout .reveal-node.is-active .news-marker{animation:markerSweep .72s ease-out forwards}\n@keyframes markerSweep{to{background-size:100% 100%}}
 .metric-cards-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-content:center}
 .metric-card{min-width:0;min-height:190px;padding:22px 26px;border:1px solid rgba(56,189,248,.52);border-top:6px solid #38bdf8;background:linear-gradient(145deg,rgba(8,24,45,.94),rgba(15,23,42,.84));box-shadow:0 12px 34px rgba(0,0,0,.28);display:flex;flex-direction:column;justify-content:center;gap:10px}
 .metric-label{color:#bae6fd;font-size:23px;font-weight:800;letter-spacing:.04em}
