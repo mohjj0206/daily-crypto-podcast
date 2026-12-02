@@ -4,14 +4,14 @@ on:
   workflow_dispatch:
     inputs:
       test_mode:
-        description: '測試模式（跑完極簡故事，不上傳 YouTube）'
+        description: '測試模式（預設安全測試；正式製片請明確關閉）'
         required: false
-        default: false
+        default: true
         type: boolean
       enable_youtube_upload:
         description: '是否上傳至 YouTube（預設關閉；正式發布請明確開啟）'
         required: false
-        default: true
+        default: false
         type: boolean
 
 concurrency:
