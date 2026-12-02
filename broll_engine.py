@@ -613,7 +613,10 @@ def _save_short_library_clip(source_path, metadata, orient, query, visual_releva
             "-crf", "29", "-pix_fmt", "yuv420p", clip_path,
         ]
         try:
-            subprocess.run(command, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(
+                command, check=True, stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL, timeout=45,
+            )
             if not os.path.isfile(clip_path):
                 return None
             record = media_asset_library.register_asset_file(
@@ -640,7 +643,7 @@ def _save_short_library_clip(source_path, metadata, orient, query, visual_releva
                     "open_clip:ViT-B-32:laion2b_s34b_b79k",
                 )
             return record
-        except (OSError, subprocess.CalledProcessError) as error:
+        except (OSError, subprocess.SubprocessError) as error:
             print(f"[Asset Library] 無法建立 4 秒素材副本：{error}")
             return None
 
