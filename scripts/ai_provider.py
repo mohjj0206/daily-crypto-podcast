@@ -221,6 +221,11 @@ def _call_openrouter_fallback(prompt_txt, max_output_tokens=8192, timeout=240, j
                     )
                 if not isinstance(content, str) or not content.strip():
                     raise ValueError("OpenRouter 回應缺少有效的 message.content")
+                if json_mode:
+                    try:
+                        json.loads(content)
+                    except (TypeError, ValueError):
+                        raise ValueError("OpenRouter JSON 模式回應無法解析")
 
                 print(f"[OpenRouter 備援成功] 模型：{or_model}")
                 _record_provider_metric("openrouter", "success", started_at, model=or_model, output_chars=len(content))
@@ -317,6 +322,11 @@ def call_gemini(prompt_txt, max_output_tokens=8192, timeout=240, json_mode=False
                     res = json.loads(urllib.request.urlopen(req, timeout=timeout).read().decode("utf-8"))
                     text = res["candidates"][0]["content"]["parts"][0]["text"]
                     if isinstance(text, str) and text.strip():
+                        if json_mode:
+                            try:
+                                json.loads(text)
+                            except (TypeError, ValueError):
+                                raise ValueError(f"Gemini model '{model}' returned invalid JSON")
                         _record_provider_metric("gemini", "success", gemini_started_at, model=model, output_chars=len(text))
                         return text.strip()
                     raise ValueError(f"Gemini model '{model}' returned empty content")
