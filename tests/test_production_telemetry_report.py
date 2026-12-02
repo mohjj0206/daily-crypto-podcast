@@ -32,7 +32,7 @@ class ProductionTelemetryReportTests(unittest.TestCase):
             ]
             with open(path, "w", encoding="utf-8") as handle:
                 for row in rows:
-                    handle.write(json.dumps(row) + "\\n")
+                    handle.write(json.dumps(row) + "\n")
             result = summarize_stage_timings(path)
         self.assertEqual(len(result["by_pipeline"]), 3)
         encode = next(item for item in result["outcomes"] if item["stage"] == "encode")
