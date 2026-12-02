@@ -144,6 +144,10 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         compositor = Path("media/avatar_compositor.py").read_text(encoding="utf-8")
         self.assertIn("cat_shocked_react.mp4", compositor)
         self.assertIn("dog_shocked_react.mp4", compositor)
+        self.assertIn("cat_think_nod_smug_ez.mp4", compositor)
+        reactions = Path("media/emotional_reactions.py").read_text(encoding="utf-8")
+        self.assertIn("cat_nod_smug", reactions)
+        self.assertIn("cat_think_nod_smug_ez.mp4", reactions)
         self.assertIn("reaction_intervals=None", compositor)
 
     def test_every_publishing_pipeline_persists_ffprobe_output_validation(self):
