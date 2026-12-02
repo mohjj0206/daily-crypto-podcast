@@ -296,5 +296,6 @@ jobs:
             production_failure_report.json
             production_learning_report.json
             production_qa_report.json
+            production_stage_timings.jsonl
           if-no-files-found: ignore
           retention-days: 14
