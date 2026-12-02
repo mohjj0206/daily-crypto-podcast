@@ -239,6 +239,8 @@ jobs:
             ai_provider_usage.jsonl
             main_host_reactions.json
             daily_short_host_reactions.json
+            main_host_reactions.json
+            daily_short_host_reactions.json
             production_failure_report.json
             !avatar.png
             !info.mp4
