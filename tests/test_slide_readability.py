@@ -51,6 +51,13 @@ class SlideReadabilityTests(unittest.TestCase):
         capture_source = inspect.getsource(slide_capture.capture_slide_video)
         self.assertIn("window.startPresentationMotion", capture_source)
 
+    def test_timeline_and_comparison_keep_prior_evidence_visible(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn(".editorial-timeline-layout", source)
+        self.assertIn(".bar-comparison-layout", source)
+        self.assertIn(".metric-spotlight-layout", source)
+        self.assertIn("const completed = cumulativeTimeline && i < activeIndex", source)
+
     def test_new_slide_types_animate_when_their_narration_reveal_becomes_active(self):
         from media import slide_motion
         source = inspect.getsource(slide_motion.build_motion_script)
