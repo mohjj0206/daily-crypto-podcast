@@ -251,14 +251,19 @@ jobs:
       - name: Commit and push DCA ledger
         # DCA 帳本只在正式 YouTube 發布時更新，測試或手動關閉上傳時不寫回帳本。
         if: ${{ inputs.test_mode != true && (github.event_name != 'workflow_dispatch' || inputs.enable_youtube_upload == true) }}
+        working-directory: ${{ github.workspace }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -n "$(git status --porcelain dca_portfolio.json)" ]; then
-            git add dca_portfolio.json
-            git commit -m "chore: update BTC DCA portfolio ledger"
-            git -c rebase.autoStash=true pull --rebase origin main
-            git push origin main
+          set -euo pipefail
+          WORKSPACE="${GITHUB_WORKSPACE:?GITHUB_WORKSPACE is not set}"
+          unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+          git -C "$WORKSPACE" rev-parse --show-toplevel >/dev/null
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -n "$(git -C "$WORKSPACE" status --porcelain -- dca_portfolio.json)" ]; then
+            git -C "$WORKSPACE" add -- dca_portfolio.json
+            git -C "$WORKSPACE" commit -m "chore: update BTC DCA portfolio ledger"
+            git -C "$WORKSPACE" -c rebase.autoStash=true pull --rebase origin main
+            git -C "$WORKSPACE" push origin main
           fi
 
       - name: Capture final workflow failure diagnostics
@@ -276,17 +281,26 @@ jobs:
       - name: Commit production self-learning history
         # 正式製片後持久保存選題、B-Roll 搜尋成敗、視覺驗證與渲染效能；測試模式不污染學習資料。
         if: ${{ always() && inputs.test_mode != true }}
+        working-directory: ${{ github.workspace }}
+        continue-on-error: true
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          set -euo pipefail
+          WORKSPACE="${GITHUB_WORKSPACE:?GITHUB_WORKSPACE is not set}"
+          unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+          if ! git -C "$WORKSPACE" rev-parse --show-toplevel >/dev/null 2>&1; then
+            echo "::error::學習紀錄提交失敗：GITHUB_WORKSPACE 不是有效的 Git repository；資料仍由 Actions cache 保存。"
+            exit 1
+          fi
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           LEARNING_PATHS="history_db assets/production_learning_history.json assets/broll_history.json assets/broll_learning_policy.json"
-          if [ -n "$(git status --porcelain -- $LEARNING_PATHS)" ]; then
+          if [ -n "$(git -C "$WORKSPACE" status --porcelain -- $LEARNING_PATHS)" ]; then
             for path in history_db assets/production_learning_history.json assets/broll_history.json assets/broll_learning_policy.json; do
-              [ -e "$path" ] && git add "$path"
+              [ -e "$WORKSPACE/$path" ] && git -C "$WORKSPACE" add -- "$path"
             done
-            git commit -m "chore: update production self-learning history"
-            git -c rebase.autoStash=true pull --rebase origin main
-            git push origin main
+            git -C "$WORKSPACE" commit -m "chore: update production self-learning history"
+            git -C "$WORKSPACE" -c rebase.autoStash=true pull --rebase origin main
+            git -C "$WORKSPACE" push origin main
           fi
 
       - name: Save cross-run production learning history
