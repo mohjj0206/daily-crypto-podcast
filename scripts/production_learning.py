@@ -272,6 +272,24 @@ def generate_learning_report(
     run_id = str(qa.get("run_id") or os.environ.get("GITHUB_RUN_ID") or ("local-" + str(os.getpid())))
     pipeline = str(qa.get("pipeline") or "unknown")
     findings = collect_findings(qa)
+    if str(os.environ.get("TEST_MODE", "false")).lower() == "true":
+        report = {
+            "schema_version": SCHEMA_VERSION,
+            "run_id": run_id,
+            "pipeline": pipeline,
+            "test_mode": True,
+            "findings": findings,
+            "finding_count": len(findings),
+            "recommended_actions": _recommendations(findings),
+            "broll_learning": {"query_count": 0, "broll_audit_available": False},
+            "stage_performance": {"slowest_stages": [], "stage_timings": {}},
+        }
+        _atomic_json(report_path, report)
+        qa["learning_report"] = report
+        qa["learning_report_path"] = report_path
+        _atomic_json(qa_report_path, qa)
+        return report
+
     policy_path = policy_path or os.environ.get("BROLL_LEARNING_POLICY") or os.path.join(
         os.path.dirname(history_path) or ".", "broll_learning_policy.json"
     )
