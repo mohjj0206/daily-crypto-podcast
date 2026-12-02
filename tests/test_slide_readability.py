@@ -51,6 +51,15 @@ class SlideReadabilityTests(unittest.TestCase):
         capture_source = inspect.getsource(slide_capture.capture_slide_video)
         self.assertIn("window.startPresentationMotion", capture_source)
 
+    def test_new_slide_types_animate_when_their_narration_reveal_becomes_active(self):
+        from media import slide_motion
+        source = inspect.getsource(slide_motion.build_motion_script)
+        self.assertIn(".editorial-timeline-event", source)
+        self.assertIn(".comparison-bar-row", source)
+        self.assertIn(".metric-spotlight-comparison", source)
+        self.assertIn(".comparison-bar-track i", source)
+        self.assertIn(".metric-spotlight-value", source)
+
     def test_daily_layout_recognizes_process_and_fund_flow_topics(self):
         for title in ("資金流向如何傳導", "交易流程解析", "驗證者如何運作"):
             self.assertEqual(presentation.assign_daily_layout({"title": title}), "process_flow")
