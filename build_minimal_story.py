@@ -588,6 +588,22 @@ def _condense_transcript_story(material, prices, source_acts, target_min_chars, 
     story["_transcript_spoken_chars"] = spoken_chars
     story["_transcript_act_count"] = len(source_acts)
     story["_transcript_condensed"] = True
+    integrity_report = build_integrity_report(
+        "mini_story",
+        {"source_chars": len(material or ""), "source_sections": len(source_acts),
+         "section_titles": source_acts},
+        {"normalized_spoken_chars": spoken_chars,
+         "source_to_spoken_ratio": round(spoken_chars / max(1, len(material or "")), 4),
+         "target_min_chars": target_min_chars, "target_max_chars": target_max_chars,
+         "section_coverage_count": len(source_acts),
+         "section_coverage_ratio": 1.0,
+         "tts_chars_pending": True, "tts_duration_pending": True},
+        slides=story.get("slides") or [],
+        metadata={"sections": source_acts, "topic_title": story.get("topic_title", ""),
+                  "condensed_transcript": True},
+    )
+    story["content_integrity"] = integrity_report
+    write_integrity_report(integrity_report)
     print(
         f"[Minimal] 超長逐字稿已依幕次編輯濃縮：{spoken_chars:,} 字、"
         f"{len(source_acts)} 幕，目標 {target_min_chars:,}～{target_max_chars:,} 字。"
@@ -1028,6 +1044,15 @@ def build_pages(story):
     return pages
 
 
+def _max_story_narration_seconds():
+    """Return the hard safety ceiling for Mini Story narration duration."""
+    try:
+        minutes = float(os.environ.get("MINI_STORY_MAX_NARRATION_MINUTES", "36.5"))
+    except (TypeError, ValueError):
+        minutes = 36.5
+    return max(20.0, min(60.0, minutes)) * 60.0
+
+
 def _ensure_nonempty_file(path, label):
     return _ensure_nonempty_file_impl(path, label, context="Minimal")
 
@@ -1103,6 +1128,17 @@ def render_main_story(story):
         all_audio.append(page_audio_path)
 
     dialogue_end = narration_timeline.cursor
+    max_narration_seconds = _max_story_narration_seconds()
+    if dialogue_end > max_narration_seconds:
+        raise RuntimeError(
+            f"[Minimal] TTS 實際旁白 {dialogue_end / 60:.1f} 分鐘，"
+            f"超過安全上限 {max_narration_seconds / 60:.1f} 分鐘；"
+            "停止昂貴的逐頁動畫渲染，請先調整稿件篇幅，不會截斷旁白。"
+        )
+    print(
+        f"[Minimal] TTS 時長閘門通過：{dialogue_end / 60:.1f} 分鐘，"
+        f"上限 {max_narration_seconds / 60:.1f} 分鐘。"
+    )
 
     # 輸出口播／畫面時間軸，方便逐頁核對資料卡是否在正確口播進度浮現。
     visual_timeline = []
