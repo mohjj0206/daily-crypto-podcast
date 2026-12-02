@@ -1,5 +1,8 @@
 """Regression tests for structured, backwards-compatible daily slide designs."""
+import inspect
 import unittest
+
+from media import main_renderer
 
 from media.slide_design import (
     build_metric_cards_markup,
@@ -10,6 +13,10 @@ from media.slide_design import (
 
 
 class SlideDesignTests(unittest.TestCase):
+    def test_main_renderer_forwards_explicit_layout_selection(self):
+        source = inspect.getsource(main_renderer.render_main_video)
+        self.assertIn('"_layout_type_explicit": planned_item.get("_layout_type_explicit", False)', source)
+
     def test_missing_or_invalid_layout_falls_back_without_raising(self):
         result = normalize_slide_design({"title": "BTC 市場結構", "layout_type": "unknown"})
         self.assertEqual(result["layout_type"], "quote_impact")
