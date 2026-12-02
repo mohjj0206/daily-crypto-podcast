@@ -719,21 +719,19 @@ class BrollEpisodeBudgetTests(unittest.TestCase):
         from unittest.mock import patch
         from media import broll_budget
 
-        with patch.dict(os.environ, {"BROLL_MAX_SECONDS": "0"}):
+        with patch.dict(os.environ, {"BROLL_MAX_SECONDS": "0.05"}):
             broll_budget.reset_episode_budget()
-            time.sleep(0.02)
+            time.sleep(0.08)
             allowed, reason, snapshot = broll_budget.reserve("api_requests")
-            self.assertFalse(allowed)
-            self.assertEqual(reason, "broll_active_time_budget_exhausted")
+            self.assertTrue(allowed, reason)
             self.assertEqual(snapshot["elapsed_scope"], "active_broll_operations_only")
 
-        with patch.dict(os.environ, {"BROLL_MAX_SECONDS": "1"}):
             broll_budget.reset_episode_budget()
-            time.sleep(0.03)
-            self.assertTrue(broll_budget.reserve("api_requests")[0])
             with broll_budget.operation("test_broll"):
-                time.sleep(0.03)
-                self.assertGreater(broll_budget.snapshot()["elapsed_seconds"], 0.02)
+                time.sleep(0.08)
+                allowed, reason, snapshot = broll_budget.reserve("api_requests")
+                self.assertFalse(allowed)
+                self.assertEqual(reason, "broll_active_time_budget_exhausted")
 
     def test_reel_queries_multiple_relevance_phrases_per_scene(self):
         from unittest.mock import patch
