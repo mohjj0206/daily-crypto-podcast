@@ -34,6 +34,8 @@ def normalize_slide_design(slide, index=1):
         points = _items(raw.get("supporting_points") or source.get("highlights"), 3)
         if quote: elements["quote"] = quote
         if points: elements["supporting_points"] = points
+        elements["speaker_tag"] = _text(raw.get("speaker_tag"), 24)
+        elements["asset_tag"] = _text(raw.get("asset_tag"), 24)
     elif requested == "versus_split":
         left = _items(raw.get("left_points"), 3)
         right = _items(raw.get("right_points"), 3)
