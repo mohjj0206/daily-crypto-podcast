@@ -1,12 +1,14 @@
-"""Offline regression tests for the AI provider facade."""
+"""Offline regression tests for the AI provider fallback chain."""
 
 import io
 import json
 import os
+import subprocess
 import unittest
 import urllib.error
 from unittest.mock import patch
 
+import scripts.ai_provider as provider
 from scripts.ai_provider import (
     PRODUCTION_MODELS,
     TEST_MODELS,
@@ -16,6 +18,12 @@ from scripts.ai_provider import (
 
 
 class AIProviderTests(unittest.TestCase):
+    def setUp(self):
+        provider._copilot_attempted = False
+
+    def tearDown(self):
+        provider._copilot_attempted = False
+
     def test_model_fallback_lists_are_nonempty_and_unique(self):
         self.assertTrue(PRODUCTION_MODELS)
         self.assertTrue(TEST_MODELS)
@@ -33,7 +41,7 @@ class AIProviderTests(unittest.TestCase):
         )
         with patch.dict(
             os.environ,
-            {"GEMINI_API_KEY": "test-key", "OPENROUTER_API_KEY": ""},
+            {"GEMINI_API_KEY": "test-key", "OPENROUTER_API_KEY": "", "COPILOT_GITHUB_TOKEN": ""},
             clear=False,
         ):
             with patch(
@@ -44,6 +52,70 @@ class AIProviderTests(unittest.TestCase):
         self.assertEqual(result, "完整回應")
         self.assertEqual(mocked_urlopen.call_count, 2)
         mocked_sleep.assert_called_once_with(2)
+
+    def test_copilot_is_last_resort_when_gemini_and_openrouter_keys_are_missing(self):
+        completed = subprocess.CompletedProcess(
+            args=["copilot"], returncode=0, stdout="Copilot 完整回應", stderr=""
+        )
+        with patch.dict(
+            os.environ,
+            {"GEMINI_API_KEY": "", "OPENROUTER_API_KEY": "", "COPILOT_GITHUB_TOKEN": "github_pat_test"},
+            clear=False,
+        ), patch("scripts.ai_provider.is_test_mode", return_value=False), patch(
+            "scripts.ai_provider.shutil.which", return_value="/usr/bin/copilot"
+        ), patch("scripts.ai_provider.subprocess.run", return_value=completed) as mocked_run:
+            result = call_gemini("完整提示詞", models=["gemini-test"])
+        self.assertEqual(result, "Copilot 完整回應")
+        self.assertEqual(mocked_run.call_count, 1)
+        command = mocked_run.call_args.args[0]
+        self.assertIn("--deny-tool=shell", command)
+        self.assertIn("--deny-tool=write", command)
+        self.assertIn("--deny-tool=read", command)
+        self.assertIn("--deny-tool=url", command)
+        self.assertIn("--deny-tool=memory", command)
+        self.assertEqual(mocked_run.call_args.kwargs["env"]["COPILOT_GITHUB_TOKEN"], "github_pat_test")
+
+    def test_copilot_is_attempted_at_most_once_per_process(self):
+        completed = subprocess.CompletedProcess(
+            args=["copilot"], returncode=0, stdout="first response", stderr=""
+        )
+        with patch.dict(
+            os.environ,
+            {"GEMINI_API_KEY": "", "OPENROUTER_API_KEY": "", "COPILOT_GITHUB_TOKEN": "github_pat_test"},
+            clear=False,
+        ), patch("scripts.ai_provider.is_test_mode", return_value=False), patch(
+            "scripts.ai_provider.shutil.which", return_value="/usr/bin/copilot"
+        ), patch("scripts.ai_provider.subprocess.run", return_value=completed) as mocked_run:
+            self.assertEqual(call_gemini("first", models=[]), "first response")
+            with self.assertRaises(RuntimeError):
+                call_gemini("second", models=[])
+        self.assertEqual(mocked_run.call_count, 1)
+
+    def test_copilot_is_skipped_in_test_mode(self):
+        with patch.dict(
+            os.environ,
+            {"GEMINI_API_KEY": "", "OPENROUTER_API_KEY": "", "COPILOT_GITHUB_TOKEN": "github_pat_test"},
+            clear=False,
+        ), patch("scripts.ai_provider.is_test_mode", return_value=True), patch(
+            "scripts.ai_provider.subprocess.run"
+        ) as mocked_run:
+            with self.assertRaises(RuntimeError):
+                call_gemini("test prompt", models=[])
+        mocked_run.assert_not_called()
+
+    def test_copilot_rejects_invalid_json(self):
+        completed = subprocess.CompletedProcess(
+            args=["copilot"], returncode=0, stdout="not json", stderr=""
+        )
+        with patch.dict(
+            os.environ,
+            {"GEMINI_API_KEY": "", "OPENROUTER_API_KEY": "", "COPILOT_GITHUB_TOKEN": "github_pat_test"},
+            clear=False,
+        ), patch("scripts.ai_provider.is_test_mode", return_value=False), patch(
+            "scripts.ai_provider.shutil.which", return_value="/usr/bin/copilot"
+        ), patch("scripts.ai_provider.subprocess.run", return_value=completed):
+            with self.assertRaises(RuntimeError):
+                call_gemini("json prompt", json_mode=True, models=[])
 
     def test_reuse_script_flag_is_explicit(self):
         with patch.dict(os.environ, {"REUSE_SCRIPT": "true"}):
