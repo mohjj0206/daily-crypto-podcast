@@ -21,6 +21,7 @@ concurrency:
 jobs:
   minimal-story:
     runs-on: ubuntu-24.04
+    timeout-minutes: 120
     container:
       image: ghcr.io/mohjj0206/daily-crypto-podcast:production
       credentials:
@@ -29,7 +30,6 @@ jobs:
     defaults:
       run:
         shell: bash
-    timeout-minutes: 120
     permissions:
       contents: write
       packages: read
