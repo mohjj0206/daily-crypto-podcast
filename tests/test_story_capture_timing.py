@@ -20,7 +20,7 @@ class StoryCaptureTimingTests(unittest.TestCase):
         filters = _build_story_capture_filter(
             4.25, 2.6, 2.0, 1.0, width=64, height=64, fps=24
         )
-        self.assertIn("trim=start=4.250000:duration=2.600000", filters)
+        self.assertIn("trim=start=4.250000:duration=1.300000", filters)
         self.assertIn("setpts=2.000000*(PTS-STARTPTS)", filters)
         self.assertIn("trim=duration=1.000000", filters)
 
@@ -38,11 +38,11 @@ class StoryCaptureTimingTests(unittest.TestCase):
             output = os.path.join(work, "retimed.mp4")
             subprocess.run([
                 "ffmpeg", "-y", "-v", "error", "-f", "lavfi",
-                "-i", "color=c=black:s=64x64:r=24:d=2",
+                "-i", "color=c=black:s=64x64:r=24:d=1.3",
                 "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", source,
             ], check=True)
             filters = _build_story_capture_filter(
-                0.0, 2.0, 2.0, 1.0, width=64, height=64, fps=24
+                0.0, 2.6, 2.0, 1.0, width=64, height=64, fps=24
             )
             subprocess.run([
                 "ffmpeg", "-y", "-v", "error", "-i", source,
