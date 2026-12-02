@@ -129,8 +129,9 @@ def normalize_slide_design(slide, index=1):
                          "detail": _text(item.get("detail"), 80)})
         units = {item["unit"] for item in bars}
         periods = {item["period"] for item in bars}
-        if (len(bars) < 2 or len(units) > 1 or len(periods) != 1
-                or not next(iter(periods), "") or not all(item["label"] for item in bars)):
+        if (len(bars) < 2 or len(units) != 1 or not next(iter(units), "")
+                or len(periods) != 1 or not next(iter(periods), "")
+                or not all(item["label"] for item in bars)):
             requested = "quote_impact"
             elements = {"quote": _text(raw.get("quote") or source.get("title"), 220),
                         "supporting_points": _items(source.get("highlights"), 3),
