@@ -103,6 +103,7 @@ jobs:
             scripts/production_learning.py \
             scripts/youtube_analytics.py \
             scripts/production_failure_diagnostics.py \
+            scripts/github_release_upload.py \
             scripts/youtube_metadata.py \
             scripts/story_research.py \
             scripts/story_schema.py \

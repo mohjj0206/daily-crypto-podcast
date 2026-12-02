@@ -46,7 +46,8 @@ class WorkflowSafetyContractTests(unittest.TestCase):
             source = self._read(path)
             expected = "if: " + "$" + "{{ success() && inputs.test_mode != true && hashFiles('" + filename + "') != '' }}"
             self.assertIn(expected, source, path)
-            self.assertIn('gh release upload "${PREVIEW_TAG}" "${FILES[@]}" --clobber', source, path)
+            self.assertIn('id: publish_preview', source, path)
+            self.assertIn('python3 -m scripts.github_release_upload "${PREVIEW_TAG}" "${FILES[@]}"', source, path)
 
     def test_each_pipeline_uses_a_separate_preview_release(self):
         expected_tags = {".github/workflows/render.yml":'PREVIEW_TAG="latest-preview-daily"', ".github/workflows/minimal_story.yml":'PREVIEW_TAG="latest-preview-story"', ".github/workflows/special_topic.yml":'PREVIEW_TAG="latest-preview-tutorial"'}

@@ -197,6 +197,7 @@ jobs:
           key: media-library-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Publish preview to GitHub Releases
+        id: publish_preview
         if: ${{ success() && inputs.test_mode != true && hashFiles('daily_main.mp4') != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -225,7 +226,7 @@ jobs:
             PREVIEW_TAG="latest-preview-daily"
             echo "正在發布每日晨報預覽至 ${PREVIEW_TAG} Release..."
             gh release view "${PREVIEW_TAG}" >/dev/null 2>&1 || gh release create "${PREVIEW_TAG}" --target "${GITHUB_SHA}" --title "每日晨報 Preview" --notes "Pipeline: daily\nRun: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}\nCommit: ${GITHUB_SHA}"
-            gh release upload "${PREVIEW_TAG}" "${FILES[@]}" --clobber
+            python3 -m scripts.github_release_upload "${PREVIEW_TAG}" "${FILES[@]}"
             echo "預覽 Release：${PREVIEW_TAG}"
             echo "YouTube 發布時，Workflow 選擇 daily。" >> "$GITHUB_STEP_SUMMARY"
           else
