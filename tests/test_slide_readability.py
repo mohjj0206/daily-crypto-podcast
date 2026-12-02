@@ -32,6 +32,17 @@ class SlideReadabilityTests(unittest.TestCase):
             capture_source.index("STORY_SLIDE_LAYOUT_AUDIT"),
             capture_source.index("window.startRevealTimeline"),
         )
+    def test_daily_visual_system_has_data_comparison_timeline_and_metric_hierarchy(self):
+        from media.slide_design import SLIDE_DESIGN_CSS
+        self.assertIn(".editorial-timeline-layout", SLIDE_DESIGN_CSS)
+        self.assertIn(".bar-comparison-layout", SLIDE_DESIGN_CSS)
+        self.assertIn(".metric-spotlight-value", SLIDE_DESIGN_CSS)
+        import script_writer
+        prompt_source = inspect.getsource(script_writer)
+        self.assertIn("bar_comparison", prompt_source)
+        self.assertIn("metric_spotlight", prompt_source)
+        self.assertIn("timeline", prompt_source)
+
     def test_daily_renderer_installs_shared_motion_engine(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
         module_source = inspect.getsource(slide_renderer)
@@ -39,6 +50,22 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn('build_motion_script(dur_sec, "daily"', source)
         capture_source = inspect.getsource(slide_capture.capture_slide_video)
         self.assertIn("window.startPresentationMotion", capture_source)
+
+    def test_timeline_and_comparison_keep_prior_evidence_visible(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn(".editorial-timeline-layout", source)
+        self.assertIn(".bar-comparison-layout", source)
+        self.assertIn(".metric-spotlight-layout", source)
+        self.assertIn("const completed = cumulativeTimeline && i < activeIndex", source)
+
+    def test_new_slide_types_animate_when_their_narration_reveal_becomes_active(self):
+        from media import slide_motion
+        source = inspect.getsource(slide_motion.build_motion_script)
+        self.assertIn(".editorial-timeline-event", source)
+        self.assertIn(".comparison-bar-row", source)
+        self.assertIn(".metric-spotlight-comparison", source)
+        self.assertIn(".comparison-bar-track i", source)
+        self.assertIn(".metric-spotlight-value", source)
 
     def test_daily_layout_recognizes_process_and_fund_flow_topics(self):
         for title in ("資金流向如何傳導", "交易流程解析", "驗證者如何運作"):
@@ -84,7 +111,7 @@ class SlideReadabilityTests(unittest.TestCase):
 
     def test_daily_timeline_keeps_completed_steps_visible(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
-        self.assertIn('const cumulativeTimeline = !!document.querySelector(".timeline-steps-layout, .metric-cards-layout, .news-highlight-layout")', source)
+        self.assertIn('const cumulativeTimeline = !!document.querySelector(".timeline-steps-layout, .metric-cards-layout, .news-highlight-layout, .editorial-timeline-layout, .bar-comparison-layout, .metric-spotlight-layout")', source)
         self.assertIn('const completed = cumulativeTimeline && i < activeIndex', source)
         self.assertIn('node.classList.add(active ? "is-active" : "is-dimmed")', source)
 
@@ -101,16 +128,16 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("text-align:center !important", source)
         self.assertIn("-webkit-line-clamp:unset !important", source)
         self.assertIn("overflow-wrap:anywhere !important", source)
-        self.assertIn("font-size:clamp(38px,3.05vw,54px)", source)
+        self.assertIn("font-size:clamp(30px,2.45vw,42px)", source)
 
     def test_overlay_title_uses_large_responsive_type(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
-        self.assertIn("font-size: clamp(64px, 5vw, 96px)", source)
+        self.assertIn("font-size: clamp(44px, 3.6vw, 66px)", source)
         self.assertIn("border-left: 9px solid #fbbf24", source)
 
     def test_spoken_content_uses_large_type_and_high_contrast(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
-        self.assertIn("font-size: clamp(48px, 3.5vw, 68px)", source)
+        self.assertIn("font-size: clamp(32px, 2.65vw, 48px)", source)
         self.assertIn("text-shadow: 0 3px 18px rgba(0,0,0,.98)", source)
 
     def test_active_content_has_colored_glass_card_treatment(self):
@@ -130,6 +157,30 @@ class SlideReadabilityTests(unittest.TestCase):
         main_source = inspect.getsource(main_renderer.render_main_video)
         self.assertIn('"overlay_text": planned_item.get("overlay_text")', main_source)
         self.assertIn('"emphasis_words": planned_item.get("emphasis_words")', main_source)
+
+    def test_editorial_prompt_includes_process_flow_and_real_visual_composition(self):
+        import inspect
+        import script_writer as writer
+        source = inspect.getsource(writer)
+        self.assertIn("process_flow（有明確先後順序的流程圖）", source)
+        self.assertIn("通常優先 side_panel", source)
+        self.assertIn("連續頁不得使用相同版型", source)
+
+    def test_daily_visual_panels_are_allowed_on_editorial_news_and_metric_slides(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn('panel_layout_allowed = slide_data.get("layout") not in {"chart_spotlight", "versus_clash", "process_flow", "timeline_visual", "bar_comparison", "metric_spotlight"}', source)
+
+    def test_intro_title_is_derived_from_current_episode_topic(self):
+        source = inspect.getsource(main_renderer.render_main_video)
+        self.assertIn('sdata.get("editorial_lead")', source)
+        self.assertIn('title=f"《幣看深潛》｜{intro_topic}"', source)
+        self.assertNotIn('title="幣看趨勢｜比特幣與加密貨幣情報"', source)
+
+    def test_shorts_render_one_timed_beat_at_a_time(self):
+        source = inspect.getsource(slide_renderer) + inspect.getsource(__import__("media.short_renderer", fromlist=["render_short_video"]).render_short_video)
+        self.assertIn('data-start="{item["start_seconds"]:.3f}"', source)
+        self.assertIn('beat.classList.toggle("is-active", active)', source)
+        self.assertIn('.short-stage .points li.is-active', source)
 
     def test_daily_renderer_places_real_photo_video_in_editorial_side_panels(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)

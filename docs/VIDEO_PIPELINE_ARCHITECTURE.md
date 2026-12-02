@@ -350,3 +350,30 @@ The production learning report records frame-analysis and scene-relevance checks
 - Invalid or incomplete flow data falls back to a normal impact slide rather than rendering empty arrows or blank cards.
 - The renderer escapes all LLM-provided labels/details, keeps node count bounded, and uses responsive node sizing.
 - Existing timeline, comparison, chart and Mini Story layouts remain available.
+
+
+## Daily visual-quality redesign (December 2026)
+
+- The episode intro headline is derived from the current editorial lead/core conflict or first selected story title; channel identity remains as a prefix, not a repeated generic headline.
+- Daily editorial prompts permit process-flow slides and prioritize non-repeating layouts. Real footage is normally composed in a side panel when explanatory text is present; full-bleed footage is reserved for scene-led moments with little text.
+- Missing storyboard composition for B-roll defaults to a side panel rather than placing text over a full-screen moving background.
+- Daily slide typography is reduced to restore information hierarchy and prevent oversized text from dominating the canvas.
+- Shorts use timed hook → conflict → evidence/context → CTA beats. One visual beat is emphasized at a time, with boundaries derived from synthesized narration duration, instead of displaying every talking point simultaneously.
+- These code-level changes are not visual approval. Representative TEST_MODE main and Shorts MP4s must be rendered and inspected before release.
+
+
+## Editorial visual publication gate
+
+- FFprobe success alone is no longer sufficient for publication. A main output with a warning from rendered-frame/scene-relevance QA is blocked.
+- The main output is also blocked when the post-render audit marks any of these dimensions as warning: visual asset diversity, visual motion diversity, rendered visual integrity, or rendered scene relevance.
+- Content-integrity warnings and unavailable optional diagnostics remain visible as advisory evidence; they are not silently relabelled as a pass. The gate is intentionally scoped to severe, machine-detected visual defects to avoid blocking on every non-critical editorial warning.
+
+
+## Editorial slide-system expansion (December 2026)
+
+- The daily slide schema now supports three additional evidence-first layouts: `timeline` for dated/ordered events, `bar_comparison` for 2–4 numeric values that share the same unit and reporting period, and `metric_spotlight` for one key figure with an optional baseline and interpretation.
+- Bar comparisons reject non-numeric values and mixed units; K/M/B suffixes are parsed for scale while the original display value is preserved. Bars are revealed and animated when their narration node becomes active, not as an unrelated decorative animation at slide start.
+- Timeline events and metric spotlight blocks use the same narration reveal sequence as existing cards. Missing or malformed structured data falls back to a safe quote layout rather than inventing numbers or drawing an empty chart.
+- Three-card metric layouts use a balanced three-column grid; two/four-card layouts remain two columns.
+- Production QA now measures layout diversity from the rendered visual timeline. Five or more scenes with fewer than three distinct layouts, or excessive adjacent repeats, produce a warning and block main-video publication through the existing visual-quality gate.
+- This is a more expressive slide system, not a guarantee that every AI-produced slide will use every layout. The prompt directs layout choice by evidence type and the QA gate rejects sustained monotony.

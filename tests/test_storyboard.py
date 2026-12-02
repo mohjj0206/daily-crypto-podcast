@@ -9,6 +9,10 @@ from media.storyboard import (
 
 
 class StoryboardSchemaTests(unittest.TestCase):
+    def test_broll_defaults_to_editorial_side_panel(self):
+        scene = normalize_scene({"visual_type": "broll"}, 1)
+        self.assertEqual(scene["composition"], "side_panel")
+
     def test_normalize_scene_accepts_supported_visual_fields(self):
         scene = normalize_scene({
             "scene_id": 7,
@@ -41,7 +45,7 @@ class StoryboardSchemaTests(unittest.TestCase):
             "composition": "teleport",
         }, 1)
         self.assertEqual(scene["visual_type"], "broll")
-        self.assertEqual(scene["composition"], "full_bleed")
+        self.assertEqual(scene["composition"], "side_panel")
 
     def test_invalid_model_values_fall_back_safely(self):
         scene = normalize_scene({

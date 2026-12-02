@@ -40,7 +40,7 @@ def normalize_scene(scene, index, *, fallback_query=""):
     if composition not in COMPOSITIONS:
         composition = (
             "none" if visual_type in ("chart", "native")
-            else "side_panel" if visual_type in ("photo", "infographic")
+            else "side_panel" if visual_type in ("photo", "infographic", "broll")
             else "full_bleed"
         )
     prompt = _clean(scene.get("visual_prompt"), MAX_PROMPT_LENGTH)

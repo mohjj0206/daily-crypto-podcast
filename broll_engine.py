@@ -59,7 +59,7 @@ IMAGE_FALLBACK_IN_REEL = True
 # 每個 API 請求的逾時秒數與重試次數。
 _REQUEST_TIMEOUT = 8
 _MAX_RETRIES = 0
-_MAX_QUERIES_PER_REEL = 4
+_MAX_QUERIES_PER_REEL = 8
 _MAX_CANDIDATES_PER_REEL = 10
 
 # 同集輪換狀態：記錄每個版型已用過的清單，避免重複。
@@ -77,6 +77,15 @@ _HISTORY_LIMIT = 500
 
 # 使用者關鍵字起始輪替序位（每呼叫一次順移，避免每頁都用同一組詞命中同一支底片）。
 _query_rotation = {"index": 0}
+
+# 主題搜尋無結果時，使用頻道專屬的通用加密貨幣素材查詢。
+# 刻意涵蓋交易所、行情圖、牛熊市等可跨新聞主題使用的畫面。
+_CRYPTO_FALLBACK_QUERIES = (
+    "bitcoin trading chart",
+    "cryptocurrency exchange trading",
+    "crypto market ticker",
+    "bull market bear market trading",
+)
 
 # 最近一次 API 查詢失敗原因（供日誌印出）。
 _LAST_QUERY_ERROR = ""
@@ -917,8 +926,15 @@ def fetch_pixabay_broll_reel(
     max_clips = max(1, min(24, int(max_clips)))
     required = min(max_clips, max(1, int((target_duration + clip_seconds - 0.001) // clip_seconds)))
 
-    # 只使用本段口播衍生的主題詞；無法找到相關素材時寧可使用原生動態底片。
-    queries = _rank_queries_by_history(_clean_keywords(keywords))
+    # 先搜尋本段口播的具體主題，再以加密貨幣頻道通用素材補足。
+    # 通用查詢不是任意科技／金融素材，而是 BTC、交易所、行情圖、牛熊市。
+    specific_queries = _rank_queries_by_history(_clean_keywords(keywords))
+    # 固定保留 4 個通用查詢名額，避免新聞關鍵字過多時把備援擠掉。
+    queries = list(specific_queries[:4])
+    for fallback_query in _CRYPTO_FALLBACK_QUERIES:
+        if fallback_query not in queries:
+            queries.append(fallback_query)
+    queries = queries[:_MAX_QUERIES_PER_REEL]
     _audit_broll("search_plan", orientation=orient, query_count=len(queries), queries=queries, required_clips=required)
     if not queries:
         _episode_stats[orient]["requested"] += required
@@ -1004,7 +1020,8 @@ def fetch_pixabay_broll_reel(
     # CLIP 會淘汰只符合 metadata、但實際畫面不相關的候選。
     # 每段最多保留 10 個候選；全片另有 180 次視覺檢查上限，避免 CPU 搜尋拖垮整集。
     remaining_needed = max(0, required - len(selected))
-    candidate_target = min(_MAX_CANDIDATES_PER_REEL, max(4, remaining_needed * 2))
+    # 每個待補片段先取得一個候選即可；若主題查詢完全無命中，後續通用查詢才會啟動。
+    candidate_target = min(_MAX_CANDIDATES_PER_REEL, max(1, remaining_needed))
     _audit_broll(
         "candidate_pool_plan",
         orientation=orient,

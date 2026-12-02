@@ -47,6 +47,16 @@ import subprocess
 from media.ffmpeg_utils import escape_filter_path, verify_media_output
 
 
+def _full_avatar_animation_allowed(duration_seconds, max_seconds=None):
+    """Avoid high-complexity per-utterance FFmpeg graphs on unusually long episodes."""
+    if max_seconds is None:
+        try:
+            max_seconds = float(os.environ.get("AVATAR_FULL_ANIMATION_MAX_SECONDS", "1800"))
+        except (TypeError, ValueError):
+            max_seconds = 1800.0
+    return float(duration_seconds) <= max(60.0, float(max_seconds))
+
+
 from media.timeline import speaker_interval_expression as _interval_expression
 
 
@@ -79,10 +89,21 @@ def mux_speaker_avatars(
     主持人素材解析、說話區間與 FFmpeg 合成只維護一份。
     """
     mux_started_at = time.monotonic()
+    base_duration = verify_media_output(video_path, require_audio=False)
+    full_animation_enabled = _full_avatar_animation_allowed(base_duration)
+    if not full_animation_enabled:
+        print(
+            "[Avatar] 長片資源保護模式："
+            f"{base_duration / 60:.1f} 分鐘超過完整口型動畫門檻；"
+            "保留雙主持人常駐頭像，略過逐句口型與情境反應，降低 FFmpeg 濾鏡圖記憶體。"
+        )
+        reaction_intervals = {}
     talk_videos = {
         "cat": "cat_vtober.mp4" if os.path.exists("cat_vtober.mp4") else None,
         "dog": "dor_vtober.mp4" if os.path.exists("dor_vtober.mp4") else None,
     }
+    if not full_animation_enabled:
+        talk_videos = {"cat": None, "dog": None}
     assets = create_speaker_avatars(talk_videos)
     reaction_intervals = reaction_intervals or {"cat": [], "dog": []}
     reaction_videos = {
@@ -95,12 +116,12 @@ def mux_speaker_avatars(
     )
     cat_reacting = _interval_expression([
         (item["start"], item["end"]) for item in reaction_intervals.get("cat", [])
-    ])
+    ]) if full_animation_enabled else "0"
     dog_reacting = _interval_expression([
         (item["start"], item["end"]) for item in reaction_intervals.get("dog", [])
-    ])
-    cat_speaking = _interval_expression(speaker_intervals.get("F"))
-    dog_speaking = _interval_expression(speaker_intervals.get("M"))
+    ]) if full_animation_enabled else "0"
+    cat_speaking = _interval_expression(speaker_intervals.get("F")) if full_animation_enabled else "0"
+    dog_speaking = _interval_expression(speaker_intervals.get("M")) if full_animation_enabled else "0"
     speech_window = f"between(t,{float(speech_start):.6f},{float(speech_end):.6f})"
     command = ["ffmpeg", "-y", "-i", video_path, "-i", audio_path]
     indexes = {}
@@ -113,9 +134,11 @@ def mux_speaker_avatars(
             command.extend(["-loop", "1", "-framerate", str(video_fps), "-i", path])
 
     add_input("cat_idle", assets["cat_idle"])
-    add_input("cat_talk", talk_videos["cat"] or assets["cat_speaking"], bool(talk_videos["cat"]))
+    if full_animation_enabled:
+        add_input("cat_talk", talk_videos["cat"] or assets["cat_speaking"], bool(talk_videos["cat"]))
     add_input("dog_idle", assets["dog_idle"])
-    add_input("dog_talk", talk_videos["dog"] or assets["dog_speaking"], bool(talk_videos["dog"]))
+    if full_animation_enabled:
+        add_input("dog_talk", talk_videos["dog"] or assets["dog_speaking"], bool(talk_videos["dog"]))
     for speaker in ("cat", "dog"):
         if reaction_videos[speaker]:
             add_input(f"{speaker}_reaction", reaction_videos[speaker], True)
@@ -153,7 +176,7 @@ def mux_speaker_avatars(
             f"[{indexes[f'{speaker}_idle']}:v]scale={avatar_size}:{avatar_size},"
             f"format=rgba[{speaker}_idle_scaled]"
         )
-        if not talk_videos[speaker]:
+        if not talk_videos[speaker] and full_animation_enabled:
             filters.append(
                 f"[{indexes[f'{speaker}_talk']}:v]scale={avatar_size}:{avatar_size},"
                 f"format=rgba[{speaker}_talk_scaled]"
@@ -194,13 +217,20 @@ def mux_speaker_avatars(
     dog_talk = "[dog_talk_circle]" if talk_videos["dog"] else "[dog_talk_scaled]"
     cat_x, cat_y = cat_position
     dog_x, dog_y = dog_position
-    filters.extend([
-        f"[v_sub][cat_idle_scaled]overlay=x={cat_x}:y={float(cat_y):g}:"
-        f"enable='{speech_window}*not({cat_speaking})'[v_cat_idle]",
-        f"[v_cat_idle]{cat_talk}overlay=x={cat_x}:y='{float(cat_y):g}+6*sin(t*14)':"
-        f"eval=frame:enable='{cat_speaking}'[v_cat_talk]",
-    ])
-    stage = "v_cat_talk"
+    if full_animation_enabled:
+        filters.extend([
+            f"[v_sub][cat_idle_scaled]overlay=x={cat_x}:y={float(cat_y):g}:"
+            f"enable='{speech_window}*not({cat_speaking})'[v_cat_idle]",
+            f"[v_cat_idle]{cat_talk}overlay=x={cat_x}:y='{float(cat_y):g}+6*sin(t*14)':"
+            f"eval=frame:enable='{cat_speaking}'[v_cat_talk]",
+        ])
+        stage = "v_cat_talk"
+    else:
+        filters.append(
+            f"[v_sub][cat_idle_scaled]overlay=x={cat_x}:y={float(cat_y):g}:"
+            f"enable='{speech_window}'[v_cat_idle]"
+        )
+        stage = "v_cat_idle"
     if reaction_videos["cat"]:
         filters.append(
             f"[{indexes['cat_reaction']}:v]fps={video_fps},"
@@ -248,13 +278,20 @@ def mux_speaker_avatars(
             f"eval=frame:enable='between(t,{start:.6f},{end:.6f})'[{output_label}]"
         )
         stage = output_label
-    filters.extend([
-        f"[{stage}][dog_idle_scaled]overlay=x={dog_x}:y={float(dog_y):g}:"
-        f"enable='{speech_window}*not({dog_speaking})'[v_dog_idle]",
-        f"[v_dog_idle]{dog_talk}overlay=x={dog_x}:y='{float(dog_y):g}+6*sin(t*16)':"
-        f"eval=frame:enable='{dog_speaking}'[v_dog_talk]",
-    ])
-    stage = "v_dog_talk"
+    if full_animation_enabled:
+        filters.extend([
+            f"[{stage}][dog_idle_scaled]overlay=x={dog_x}:y={float(dog_y):g}:"
+            f"enable='{speech_window}*not({dog_speaking})'[v_dog_idle]",
+            f"[v_dog_idle]{dog_talk}overlay=x={dog_x}:y='{float(dog_y):g}+6*sin(t*16)':"
+            f"eval=frame:enable='{dog_speaking}'[v_dog_talk]",
+        ])
+        stage = "v_dog_talk"
+    else:
+        filters.append(
+            f"[{stage}][dog_idle_scaled]overlay=x={dog_x}:y={float(dog_y):g}:"
+            f"enable='{speech_window}'[v_dog_idle]"
+        )
+        stage = "v_dog_idle"
     if reaction_videos["dog"]:
         filters.append(
             f"[{indexes['dog_reaction']}:v]fps={video_fps},"
@@ -286,6 +323,7 @@ def mux_speaker_avatars(
         stage = "v_dog_speaking"
     filters.append(f"[{stage}]null[v_out]")
     command.extend([
+        "-filter_complex_threads", "1",
         "-filter_complex", ";".join(filters),
         "-map", "[v_out]", "-map", "1:a:0",
         "-c:v", "libx264", "-preset", "veryfast", "-crf", str(video_crf),
@@ -294,12 +332,17 @@ def mux_speaker_avatars(
     ])
     if threads:
         command.extend(["-threads", str(threads)])
+    elif not full_animation_enabled:
+        try:
+            safe_threads = max(1, min(4, int(os.environ.get("AVATAR_FFMPEG_THREADS", "2"))))
+        except (TypeError, ValueError):
+            safe_threads = 2
+        command.extend(["-threads", str(safe_threads)])
     if movflags:
         command.extend(["-movflags", str(movflags)])
     # Overlay inputs may be loop indefinitely; -shortest cannot reliably stop
     # the filtered video while secondary inputs keep producing frames. Cap the
     # final mux to the actual base-video duration to preserve the slide timeline.
-    base_duration = verify_media_output(video_path, require_audio=False)
     command.extend(["-t", f"{base_duration:.6f}", "-shortest", output_path])
     try:
         result = subprocess.run(
