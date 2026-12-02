@@ -14,6 +14,7 @@ import time
 from media.ffmpeg_utils import verify_media_output
 from media.broll_policy import fetch_broll_reel, write_broll_report
 from media.timeline import NarrationTimeline
+from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.subtitles import allocate_single_line_caption_events, clean_caption_text, highlight_ass_keywords
 from media.tts import synthesize_segments
 from media.storyboard import normalize_scene
@@ -253,6 +254,29 @@ def render_short_video(sdata, mdata, config, *, dependencies):
 
     speaker_timeline = _build_short_speaker_timeline(short_segments, short_dialogues)
     speaker_timeline_json = json.dumps(speaker_timeline, ensure_ascii=False)
+    short_speaker_intervals = {"F": [], "M": []}
+    for interval in speaker_timeline:
+        speaker_code = "F" if interval["speaker"] == "cat" else "M"
+        short_speaker_intervals[speaker_code].append((interval["start"], interval["end"]))
+    short_reaction_events = []
+    reaction_cursor = 0.0
+    for segment in short_segments:
+        segment_duration = max(0.0, float(segment[3]))
+        short_reaction_events.append({
+            "start_seconds": reaction_cursor,
+            "end_seconds": reaction_cursor + segment_duration,
+            "text": str(segment[2] or ""),
+        })
+        reaction_cursor += segment_duration
+    short_reactions = build_reaction_intervals(
+        short_reaction_events, short_speaker_intervals
+    )
+    write_reaction_report(
+        "daily_short_host_reactions.json", "daily_short", short_reactions
+    )
+    cat_nod_smug_json = json.dumps(
+        short_reactions.get("cat_nod_smug", []), ensure_ascii=False
+    )
     host_assets = create_speaker_avatars({
         "cat": "cat_vtober.mp4" if os.path.exists("cat_vtober.mp4") else None,
         "dog": "dor_vtober.mp4" if os.path.exists("dor_vtober.mp4") else None,
@@ -268,6 +292,13 @@ def render_short_video(sdata, mdata, config, *, dependencies):
         f'<img class="avatar cat" alt="以太喵" src="data:image/png;base64,{host_image_data(host_assets["cat_idle"])}">'
         f'<img class="avatar dog" alt="比特汪" src="data:image/png;base64,{host_image_data(host_assets["dog_idle"])}">'
     )
+    if short_reactions.get("cat_nod_smug") and os.path.isfile("cat_think_nod_smug_ez.mp4"):
+        with open("cat_think_nod_smug_ez.mp4", "rb") as handle:
+            nod_smug_data = base64.b64encode(handle.read()).decode("ascii")
+        avatar_markup += (
+            '<video class="avatar cat cat-nod-smug" muted playsinline preload="auto" loop '
+            f'src="data:video/mp4;base64,{nod_smug_data}"></video>'
+        )
 
     short_highlight_state = {"remaining": 4}
     short_beats = build_short_beats(
@@ -416,6 +447,8 @@ body {{
 .avatar.cat {{ left:24px; }}
 .avatar.dog {{ right:24px; }}
 .avatar {{ transition:border-color .18s ease, box-shadow .18s ease; }}
+.avatar.cat-nod-smug {{ z-index:4; opacity:0; pointer-events:none; }}
+.avatar.cat-nod-smug.active {{ opacity:1; }}
 .speaker-cue {{
   display:none !important;
   position:absolute; top:326px; left:0; right:0; z-index:4;
@@ -524,6 +557,9 @@ body {{
 </div>
 <script>
 const speakerTimeline = {speaker_timeline_json};
+const catNodIntervals = {cat_nod_smug_json};
+const catNodVideo = document.querySelector(".cat-nod-smug");
+let activeCatNodIndex = -1;
 const shortStage = document.querySelector(".short-stage");
 const speakerCue = document.querySelector(".speaker-cue");
 const speakerClockStart = performance.now();
@@ -533,6 +569,21 @@ function updateSpeakerCue() {{
   const speaker = active ? active.speaker : "both";
   shortStage.dataset.speaker = speaker;
   speakerCue.textContent = active ? active.label + " 正在說話" : "以太喵 × 比特汪";
+  const nodIndex = catNodIntervals.findIndex(item => elapsed >= item.start && elapsed < item.end);
+  if (catNodVideo && nodIndex !== activeCatNodIndex) {{
+    if (activeCatNodIndex >= 0) {{
+      catNodVideo.pause();
+      catNodVideo.currentTime = 0;
+      catNodVideo.classList.remove("active");
+    }}
+    if (nodIndex >= 0) {{
+      catNodVideo.currentTime = 0;
+      catNodVideo.classList.add("active");
+      const playback = catNodVideo.play();
+      if (playback && playback.catch) playback.catch(() => catNodVideo.classList.remove("active"));
+    }}
+    activeCatNodIndex = nodIndex;
+  }}
   requestAnimationFrame(updateSpeakerCue);
 }}
 

@@ -66,11 +66,16 @@ class ContextualReactionTimelineTests(unittest.TestCase):
         events = [
             {"start": 0, "end": 1, "text": "目前並未出現暴跌"},
             {"start": 1, "end": 2, "text": "稍後再觀察是否突破新高"},
+            {"start": 2, "end": 3, "text": "這個判斷尚未獲得驗證"},
+            {"start": 3, "end": 4, "text": "如果策略奏效，市場可能反彈"},
+            {"start": 4, "end": 5, "text": "這次走勢不如預期"},
+            {"start": 5, "end": 6, "text": "希望策略奏效，但還沒有數據證實"},
         ]
-        speakers = {"F": [(0, 2)], "M": []}
+        speakers = {"F": [(0, 6)], "M": []}
         result = build_reaction_intervals(events, speakers)
         # Phrase detection is intentionally conservative for explicit negation and hypotheticals.
         self.assertEqual(result["cat"], [])
+        self.assertEqual(result["cat_nod_smug"], [])
 
     def test_reaction_report_records_assets_and_exact_trigger_timing(self):
         import json
@@ -98,7 +103,58 @@ class ContextualReactionTimelineTests(unittest.TestCase):
         events = [{"start": 4, "end": 5, "text": "市場出現驚人數據"}]
         speakers = {"F": [(0, 3)], "M": [(5, 7)]}
         result = build_reaction_intervals(events, speakers)
-        self.assertEqual(result, {"cat": [], "dog": []})
+        self.assertEqual(result, {"cat": [], "dog": [], "cat_nod_smug": []})
+
+    def test_cat_nod_smug_appears_for_validated_insight_even_when_dog_is_speaking(self):
+        events = [
+            {"start_seconds": 0.0, "end_seconds": 3.0, "text": "先前的判斷，果然獲得數據驗證"},
+        ]
+        speakers = {"F": [], "M": [(0.0, 3.0)]}
+        result = build_reaction_intervals(events, speakers)
+        self.assertEqual(len(result["cat_nod_smug"]), 1)
+        self.assertEqual(result["cat_nod_smug"][0]["triggers"], ["cat_nod_smug"])
+        self.assertEqual(result["cat"], [])
+        self.assertEqual(result["dog"], [])
+        self.assertGreaterEqual(result["cat_nod_smug"][0]["start"], 1.0)
+        self.assertLessEqual(result["cat_nod_smug"][0]["end"], 3.0)
+
+    def test_cat_nod_smug_is_limited_by_cooldown(self):
+        events = [
+            {"start": 0.0, "end": 2.0, "text": "果然符合我們先前的預期"},
+            {"start": 4.0, "end": 6.0, "text": "這個推論再次獲得驗證"},
+            {"start": 16.0, "end": 18.0, "text": "數據證實了我們的判斷"},
+        ]
+        speakers = {"F": [(0.0, 18.0)], "M": []}
+        result = build_reaction_intervals(events, speakers)
+        self.assertEqual(len(result["cat_nod_smug"]), 2)
+
+    def test_reaction_report_includes_the_new_cat_asset(self):
+        import json
+        import os
+        import tempfile
+        from unittest.mock import patch
+        from media.emotional_reactions import write_reaction_report
+
+        intervals = {
+            "cat": [],
+            "dog": [],
+            "cat_nod_smug": [{
+                "start": 2.0, "end": 4.8, "text": "果然符合預期",
+                "triggers": ["cat_nod_smug"],
+            }],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "host_reactions.json")
+            with patch(
+                "media.emotional_reactions.os.path.isfile",
+                side_effect=lambda name: name == "cat_think_nod_smug_ez.mp4",
+            ):
+                report = write_reaction_report(path, "daily_main", intervals)
+            with open(path, encoding="utf-8") as handle:
+                saved = json.load(handle)
+        self.assertEqual(report["reaction_count"], 1)
+        self.assertTrue(saved["asset_availability"]["cat_think_nod_smug_ez.mp4"])
+        self.assertEqual(saved["reactions"]["cat_nod_smug"][0]["start"], 2.0)
 
 
 if __name__ == "__main__":

@@ -131,6 +131,7 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
     def test_podcast_programs_share_contextual_mascot_reaction_scheduling(self):
         contracts = {
             "media/main_renderer.py": "main_host_reactions.json",
+            "media/short_renderer.py": "daily_short_host_reactions.json",
             "build_minimal_story.py": "story_host_reactions.json",
             "build_special_topic.py": "topic_host_reactions.json",
             "media/tutorial_episode.py": "tutorial_host_reactions.json",
@@ -144,6 +145,14 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         compositor = Path("media/avatar_compositor.py").read_text(encoding="utf-8")
         self.assertIn("cat_shocked_react.mp4", compositor)
         self.assertIn("dog_shocked_react.mp4", compositor)
+        self.assertIn("cat_think_nod_smug_ez.mp4", compositor)
+        reactions = Path("media/emotional_reactions.py").read_text(encoding="utf-8")
+        self.assertIn("cat_nod_smug", reactions)
+        self.assertIn("cat_think_nod_smug_ez.mp4", reactions)
+        for path in ("media/short_renderer.py", "media/tutorial_short.py"):
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn("cat_think_nod_smug_ez.mp4", source, path)
+            self.assertIn("cat_nod_smug", source, path)
         self.assertIn("reaction_intervals=None", compositor)
 
     def test_every_publishing_pipeline_persists_ffprobe_output_validation(self):
@@ -336,6 +345,9 @@ class SharedVideoRenderSmokeTests(unittest.TestCase):
                 circle_mask = Image.new("L", (32, 32), 0)
                 ImageDraw.Draw(circle_mask).ellipse((0, 0, 31, 31), fill=255)
                 circle_mask.save("circle_mask.png")
+                cat_nod_asset = os.path.join(previous_cwd, "cat_think_nod_smug_ez.mp4")
+                self.assertTrue(os.path.isfile(cat_nod_asset), "cat nod reaction asset must be in the repository")
+                shutil.copy2(cat_nod_asset, "cat_think_nod_smug_ez.mp4")
                 for filename, color in (
                     ("cat_shocked_react.mp4", "red"),
                     ("dog_shocked_react.mp4", "blue"),
@@ -365,6 +377,7 @@ class SharedVideoRenderSmokeTests(unittest.TestCase):
                     reaction_intervals={
                         "cat": [{"start": 0.1, "end": 0.4}],
                         "dog": [{"start": 0.6, "end": 0.9}],
+                        "cat_nod_smug": [{"start": 0.2, "end": 0.5}],
                     },
                 )
                 reaction_duration = verify_media_output(

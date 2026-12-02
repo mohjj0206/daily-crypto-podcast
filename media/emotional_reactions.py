@@ -23,6 +23,18 @@ REACTION_RULES = (
         r"\bunexpected\b|\brecord[- ]breaking\b|\bsurprise\b",
         re.IGNORECASE,
     )),
+    ("cat_nod_smug", re.compile(
+        r"果然|不出所料|如(?:我們)?預期|符合(?:先前)?預期|"
+        r"正如(?:我們)?(?:先前|之前|預期|判斷)|"
+        r"(?:判斷|預測|推論|分析)(?:獲得|得到|再次)?(?:驗證|印證|支持)|"
+        r"(?:數據|結果|走勢)(?:證實|印證|驗證)|"
+        r"(?:策略|布局|判斷)(?:奏效|成功|正確)|"
+        r"(?:關鍵|核心)(?:原因|結論|邏輯|答案)|"
+        r"(?:重點|關鍵)就在於|這正是(?:關鍵|原因|重點)|"
+        r"答案很清楚|一語道破|說穿了|"
+        r"\b(?:as expected|called it|proved our point)\b",
+        re.IGNORECASE,
+    )),
 )
 
 DEFAULT_REACTION_DURATION = 2.4
@@ -32,7 +44,7 @@ DEFAULT_COOLDOWN_SECONDS = 6.0
 
 _NEGATION_OR_HYPOTHETICAL = re.compile(
     r"(?:並未|尚未|沒有|未曾|未見|未有)(?:出現|發生|出現過|看到)?$|"
-    r"(?:不會|不再|避免|防止|是否|會否|假設|如果|若是|萬一|可能會|可能出現|尚不|並非)$"
+    r"(?:不會|不再|避免|防止|是否|會否|假設|如果|若是|萬一|可能會|可能出現|尚不|並非|不|希望|期待|盼望|但願|試圖|打算|計畫|目標是)$"
 )
 
 
@@ -42,7 +54,13 @@ def _matched_trigger_details(text):
     for name, pattern in REACTION_RULES:
         for match in pattern.finditer(text):
             prefix = text[max(0, match.start() - 8):match.start()]
+            suffix = text[match.end():match.end() + 8]
             if _NEGATION_OR_HYPOTHETICAL.search(prefix):
+                continue
+            if name == "cat_nod_smug" and re.match(
+                r"^\s*(?:沒有|未|不|並非|無法|未能|失敗|落空|不成立|不正確)",
+                suffix,
+            ):
                 continue
             matched.append(name)
             positions.append(match.start())
@@ -76,12 +94,13 @@ def build_reaction_intervals(
     reaction_duration=DEFAULT_REACTION_DURATION,
     cooldown_seconds=DEFAULT_COOLDOWN_SECONDS,
 ):
-    """將命中關鍵情境的字幕映射到當下發言主持人，回傳 cat/dog 時間區間。
+    """將字幕情境映射至實際旁白時間軸，回傳驚訝與貓咪得意點頭反應。
 
-    反應只會在該主持人的真實 TTS 發言區間內播放；相鄰命中會受冷卻時間
-    限制，避免每一句都切換，並且不會延伸到另一位主持人的台詞。
+    cat/dog 保留原有驚訝動畫規則；cat_nod_smug 是獨立的貓咪反應，
+    只在判斷獲得驗證、關鍵推論明朗等肯定語境出現，且可在任一主持人
+    播報時由貓咪作為聆聽反應。所有事件都會裁切在真實 TTS 發言區間內。
     """
-    result = {"cat": [], "dog": []}
+    result = {"cat": [], "dog": [], "cat_nod_smug": []}
     candidates = []
     for event in subtitle_events or []:
         fields = _event_fields(event)
@@ -91,35 +110,66 @@ def build_reaction_intervals(
         matched, trigger_position = _matched_trigger_details(text)
         if not matched or trigger_position is None:
             continue
+
         trigger_time = start + (end - start) * min(1.0, trigger_position / max(1, len(text)))
+        nod_smug_match = "cat_nod_smug" in matched
+        standard_matches = [name for name in matched if name != "cat_nod_smug"]
+        nod_candidate_added = False
+
         for speaker_code, speaker_name in (("F", "cat"), ("M", "dog")):
             for speaker_start, speaker_end in (speaker_intervals or {}).get(speaker_code, []):
                 overlap_start = max(start, float(speaker_start))
                 overlap_end = min(end, float(speaker_end))
                 if overlap_end - overlap_start <= 0.05:
                     continue
-                reaction_start = max(
-                    float(speaker_start), overlap_start,
-                    min(overlap_end, trigger_time - 0.12),
-                )
-                reaction_end = min(
-                    float(speaker_end),
-                    max(overlap_end, reaction_start + float(reaction_duration)),
-                )
-                if reaction_end - reaction_start >= 0.35:
-                    candidates.append({
-                        "speaker": speaker_name,
-                        "start": reaction_start,
-                        "end": reaction_end,
-                        "triggers": matched,
-                        "text": text[:120],
-                    })
+
+                if standard_matches:
+                    reaction_start = max(
+                        float(speaker_start), overlap_start,
+                        min(overlap_end, trigger_time - 0.12),
+                    )
+                    reaction_end = min(
+                        float(speaker_end),
+                        max(overlap_end, reaction_start + float(reaction_duration)),
+                    )
+                    if reaction_end - reaction_start >= 0.35:
+                        candidates.append({
+                            "speaker": speaker_name,
+                            "start": reaction_start,
+                            "end": reaction_end,
+                            "triggers": standard_matches,
+                            "text": text[:120],
+                        })
+
+                if nod_smug_match and not nod_candidate_added:
+                    nod_start = max(
+                        float(speaker_start), overlap_start,
+                        min(overlap_end, trigger_time - 0.12),
+                    )
+                    nod_end = min(
+                        float(speaker_end),
+                        max(overlap_end, nod_start + 2.8),
+                    )
+                    if nod_end - nod_start >= 0.35:
+                        candidates.append({
+                            "speaker": "cat_nod_smug",
+                            "start": nod_start,
+                            "end": nod_end,
+                            "triggers": ["cat_nod_smug"],
+                            "text": text[:120],
+                        })
+                        nod_candidate_added = True
                 break
 
-    last_end = {"cat": -1e9, "dog": -1e9}
+    last_end = {"cat": -1e9, "dog": -1e9, "cat_nod_smug": -1e9}
+    cooldowns = {
+        "cat": float(cooldown_seconds),
+        "dog": float(cooldown_seconds),
+        "cat_nod_smug": max(12.0, float(cooldown_seconds)),
+    }
     for event in sorted(candidates, key=lambda item: (item["start"], item["speaker"])):
         speaker = event["speaker"]
-        if event["start"] < last_end[speaker] + float(cooldown_seconds):
+        if event["start"] < last_end[speaker] + cooldowns[speaker]:
             continue
         if result[speaker] and event["start"] <= result[speaker][-1]["end"]:
             result[speaker][-1]["end"] = max(result[speaker][-1]["end"], event["end"])
@@ -140,17 +190,21 @@ def build_reaction_intervals(
 
 def write_reaction_report(path, pipeline, reaction_intervals):
     """Persist the exact scheduled mascot reactions and whether source clips exist."""
-    intervals = reaction_intervals or {"cat": [], "dog": []}
+    intervals = reaction_intervals or {"cat": [], "dog": [], "cat_nod_smug": []}
     report = {
-        "schema_version": 1,
+        "schema_version": 2,
         "pipeline": str(pipeline),
-        "reaction_count": sum(len(intervals.get(name, [])) for name in ("cat", "dog")),
+        "reaction_count": sum(
+            len(intervals.get(name, [])) for name in ("cat", "dog", "cat_nod_smug")
+        ),
         "asset_availability": {
             "cat_shocked_react.mp4": os.path.isfile("cat_shocked_react.mp4"),
             "dog_shocked_react.mp4": os.path.isfile("dog_shocked_react.mp4"),
+            "cat_think_nod_smug_ez.mp4": os.path.isfile("cat_think_nod_smug_ez.mp4"),
         },
         "reactions": {
-            name: list(intervals.get(name, [])) for name in ("cat", "dog")
+            name: list(intervals.get(name, []))
+            for name in ("cat", "dog", "cat_nod_smug")
         },
     }
     with open(path, "w", encoding="utf-8") as handle:

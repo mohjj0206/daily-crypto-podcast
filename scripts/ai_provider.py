@@ -100,7 +100,7 @@ def _call_copilot_fallback(prompt_txt, max_output_tokens=8192, timeout=240, json
     # Pipe the prompt through stdin: avoids OS argument-length limits and keeps
     # the full editorial prompt out of the process command line.
     command = [
-        executable, "-s",
+        executable, "-s", "--no-ask-user",
         "--deny-tool=shell",
         "--deny-tool=write",
         "--deny-tool=read",

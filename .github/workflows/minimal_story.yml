@@ -236,6 +236,8 @@ jobs:
             production_learning_report.json
             production_stage_timings.jsonl
             ai_provider_usage.jsonl
+            story_host_reactions.json
+            story_short_host_reactions.json
             production_failure_report.json
             story_subs.ass
             story_short_subs.ass
