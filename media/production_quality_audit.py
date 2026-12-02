@@ -193,6 +193,52 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
         finding(item.get("code", "visual_motion_diversity"),
                 item.get("message", "鏡頭運動／轉場分布需要檢查"), item)
 
+    # Layout diversity is measured from the actual rendered visual timeline,
+    # not merely from the model's requested slide plan.
+    layout_names = [
+        str(item.get("layout_type") or item.get("layout") or "").strip()
+        for item in visuals if isinstance(item, dict)
+    ]
+    layout_names = [name for name in layout_names if name]
+    layout_counts = {}
+    for name in layout_names:
+        layout_counts[name] = layout_counts.get(name, 0) + 1
+    adjacent_repeats = sum(
+        1 for previous, current in zip(layout_names, layout_names[1:])
+        if previous == current
+    )
+    adjacent_repeat_ratio = (
+        round(adjacent_repeats / max(1, len(layout_names) - 1), 4)
+        if len(layout_names) > 1 else 0.0
+    )
+    layout_diversity_warning = (
+        len(layout_names) >= 5
+        and (len(set(layout_names)) < 3 or adjacent_repeat_ratio >= 0.60)
+    )
+    layout_warnings = []
+    if layout_diversity_warning:
+        layout_warnings.append({
+            "code": "visual_layout_repetition",
+            "message": "簡報版型種類不足或連續重複，整集視覺節奏可能過於單調",
+            "unique_layout_count": len(set(layout_names)),
+            "adjacent_repeat_ratio": adjacent_repeat_ratio,
+        })
+        finding("visual_layout_repetition", layout_warnings[0]["message"], layout_warnings[0])
+    dimensions["visual_layout_diversity"] = {
+        "status": (
+            "warning" if layout_diversity_warning
+            else "passed" if len(layout_names) >= 5
+            else "not_checked"
+        ),
+        "layout_counts": layout_counts,
+        "layout_scene_count": len(layout_names),
+        "unique_layout_count": len(set(layout_names)),
+        "adjacent_repeat_count": adjacent_repeats,
+        "adjacent_repeat_ratio": adjacent_repeat_ratio,
+        "warnings": layout_warnings,
+        "method": "actual scene layout metadata; minimum five scenes before scoring",
+    }
+
     effect_coverage = analyze_visual_effect_coverage(visuals)
     dimensions["visual_effect_coverage"] = {
         **effect_coverage,
