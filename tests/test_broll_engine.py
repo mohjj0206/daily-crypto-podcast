@@ -103,7 +103,17 @@ class BrollQueryFallbackTests(unittest.TestCase):
 
             self.assertIsNotNone(result)
             self.assertTrue(os.path.isfile(result))
-            self.assertEqual(calls, ["bitcoin blockchain", "digital ledger", "bitcoin mining", "global finance"])
+            self.assertEqual(calls, ["bitcoin blockchain", "digital ledger"])
+
+    def test_crypto_fallback_queries_cover_channel_visuals(self):
+        expected = {
+            "bitcoin trading chart",
+            "cryptocurrency exchange trading",
+            "crypto market ticker",
+            "bull market bear market trading",
+        }
+        self.assertTrue(expected.issubset(set(broll_engine._CRYPTO_FALLBACK_QUERIES)))
+        self.assertEqual(len(broll_engine._CRYPTO_FALLBACK_QUERIES), 4)
 
 
 class BrollImageOnlyFallbackTests(unittest.TestCase):
