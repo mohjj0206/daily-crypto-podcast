@@ -585,9 +585,98 @@ def _condense_transcript_story(material, prices, source_acts, target_min_chars, 
               for _, text in (slide.get("dialogue") or []))
         + sum(len(text) for _, text in (story.get("closing") or []))
     )
-    if spoken_chars < int(target_min_chars * 0.85):
+    minimum_spoken_chars = int(target_min_chars * 0.85)
+    if spoken_chars < minimum_spoken_chars:
+        print(
+            f"[Minimal] 首輪濃縮稿只有 {spoken_chars:,} 字，低於 {minimum_spoken_chars:,} 字；"
+            "啟動一次定向擴寫，不降低品質門檻。"
+        )
+        retry_prompt = f"""你是《幣看深潛》的總編輯。上一輪濃縮稿過短，請在保留原始證據與章節結構的前提下，完成一次真正的深度擴寫。
+
+【硬性篇幅要求】
+- 全集口播字元必須落在 {target_min_chars:,}～{target_max_chars:,} 字；絕不可只交付摘要。
+- 目前稿件口播只有 {spoken_chars:,} 字，至少需要補足到 {minimum_spoken_chars:,} 字。
+- 原稿共 {len(source_acts)} 幕，每一幕都必須保留原標題、獨立投影片及實質口播。
+- 不要用 lines、big、visual_prompt 或其他非口播欄位充字數；篇幅必須實際寫在 dialogue.text。
+- 每一幕的口播應包含原稿中的具體數據、日期、比較基準、技術機制、因果推論、案例、反方解釋及風險限制；不得憑空補充。
+- 每幕至少 2～5 段雙人對話；重要章節可拆成多張投影片，但每張只能標記一個原始章節。
+- 不得刪除原稿任何一幕，也不得合併章節。比特汪與以太喵自然交替。
+
+【輸出限制】
+- 只輸出合法 JSON，欄位結構與目前稿件完全相同。
+- 保留 topic_title、topic_summary、opening、closing、slides 等必要欄位。
+- 每張 slide 保留原有 source_sections 的唯一原始章節標籤。
+- 直接補足分析與證據的解說，不要重複背景、空話或灌水。
+
+【目前濃縮稿】
+{json.dumps(raw_data, ensure_ascii=False)}
+
+【完整原始逐字稿】
+{material}
+"""
+        retry_raw = script_writer.call_gemini(
+            STORY_SYSTEM_PROMPT + "\n\n" + retry_prompt,
+            max_output_tokens=32768,
+            timeout=600,
+            json_mode=True,
+        )
+        retry_data = _parse_story_json(retry_raw)
+        retry_slides = retry_data.get("slides") or []
+        retry_missing = []
+        for title in source_acts:
+            matches = [
+                slide for slide in retry_slides
+                if isinstance(slide, dict)
+                and [str(value).strip() for value in (slide.get("source_sections") or [])] == [title]
+                and any(
+                    (str(item.get("text") or "").strip() if isinstance(item, dict)
+                     else str(item[1]).strip() if isinstance(item, (list, tuple)) and len(item) > 1
+                     else "")
+                    for item in (slide.get("dialogue") or [])
+                )
+            ]
+            if not matches:
+                retry_missing.append(title)
+        if retry_missing:
+            raise ValueError(
+                "AI 定向擴寫稿缺少獨立幕次口播：" + "；".join(retry_missing[:8])
+            )
+        retry_story = _normalize_story(
+            json.dumps(retry_data, ensure_ascii=False), [], prices, require_source=True
+        )
+        retry_normalized_slides = retry_story.get("slides") or []
+        retry_invalid = [
+            index + 1 for index, slide in enumerate(retry_normalized_slides)
+            if len(slide.get("source_sections") or []) != 1
+            or not any(str(text).strip() for _role, text in (slide.get("dialogue") or []))
+        ]
+        if len(retry_normalized_slides) != len(retry_slides) or retry_invalid:
+            raise ValueError(
+                "定向擴寫稿標準化後章節覆蓋不完整："
+                f"原始 {len(retry_slides)} 頁、標準化 {len(retry_normalized_slides)} 頁、"
+                f"空白或多標籤頁 {retry_invalid[:8]}"
+            )
+        retry_spoken_chars = (
+            sum(len(text) for _, text in (retry_story.get("opening") or []))
+            + sum(len(text) for slide in retry_normalized_slides
+                  for _, text in (slide.get("dialogue") or []))
+            + sum(len(text) for _, text in (retry_story.get("closing") or []))
+        )
+        if retry_spoken_chars > spoken_chars:
+            story = retry_story
+            normalized_slides = retry_normalized_slides
+            spoken_chars = retry_spoken_chars
+            print(f"[Minimal] 定向擴寫後口播：{spoken_chars:,} 字。")
+        else:
+            print(
+                f"[Minimal] 定向擴寫未增加有效口播（{retry_spoken_chars:,} 字）；"
+                "保留首輪稿並由品質門檻安全中止。"
+            )
+
+    if spoken_chars < minimum_spoken_chars:
         raise ValueError(
-            f"濃縮稿只有 {spoken_chars:,} 字，低於目標下限的 85%；拒絕產生過短節目。"
+            f"濃縮稿只有 {spoken_chars:,} 字，低於目標下限的 85%；"
+            "已嘗試一次定向擴寫仍不足，拒絕產生過短節目。"
         )
     if spoken_chars > int(target_max_chars * 1.20):
         raise ValueError(
