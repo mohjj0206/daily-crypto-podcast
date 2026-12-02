@@ -58,7 +58,7 @@ def _matched_trigger_details(text):
             if _NEGATION_OR_HYPOTHETICAL.search(prefix):
                 continue
             if name == "cat_nod_smug" and re.match(
-                r"^\\s*(?:沒有|未|不|並非|無法|未能|失敗|落空|不成立|不正確)",
+                r"^\s*(?:沒有|未|不|並非|無法|未能|失敗|落空|不成立|不正確)",
                 suffix,
             ):
                 continue
