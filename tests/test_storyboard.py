@@ -103,6 +103,7 @@ class StoryboardSchemaTests(unittest.TestCase):
         scene = storyboard["scenes"][0]
         self.assertEqual(storyboard["schema_version"], 4)
         self.assertEqual(scene["layout_type"], "metric_cards")
+        self.assertTrue(scene["_layout_type_explicit"])
         self.assertEqual(scene["highlight_keywords"], ["BTC", "MVRV"])
         self.assertEqual(scene["visual_elements"]["cards"][0]["label"], "BTC")
 
