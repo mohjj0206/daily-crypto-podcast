@@ -121,10 +121,10 @@ class StoryResearchTests(unittest.TestCase):
         )
 
     def test_target_length_scales_with_source_size(self):
-        self.assertEqual(_custom_target_range("x" * 7000), (7000, 9000))
-        self.assertEqual(_custom_target_range("x" * 12000), (11000, 14000))
-        self.assertEqual(_custom_target_range("x" * 22000), (16000, 20000))
-        self.assertEqual(_custom_target_range("x" * 40000), (22000, 26000))
+        self.assertEqual(_custom_target_range("x" * 7000), (5000, 7000))
+        self.assertEqual(_custom_target_range("x" * 12000), (8000, 10500))
+        self.assertEqual(_custom_target_range("x" * 22000), (10000, 13000))
+        self.assertEqual(_custom_target_range("x" * 40000), (12000, 15000))
 
     def test_detects_real_spoken_act_chapters_but_not_outline(self):
         material = "\n".join([

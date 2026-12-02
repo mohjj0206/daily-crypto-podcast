@@ -134,6 +134,7 @@ jobs:
           ASR_AUDIT_ENABLED: 'true'
           ASR_MODEL: base
           ASR_SAMPLE_COUNT: '3'
+          MINI_STORY_MAX_NARRATION_MINUTES: '36.5'
           ENABLE_YOUTUBE_UPLOAD: ${{ inputs.enable_youtube_upload }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}

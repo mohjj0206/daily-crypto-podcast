@@ -468,6 +468,157 @@ def _transcript_section_has_dedicated_narration(title, slides):
     return False
 
 
+def _condense_transcript_story(material, prices, source_acts, target_min_chars, target_max_chars):
+    """將超長逐字稿按原始幕次編輯濃縮；每幕都必須保留獨立口播與證據脈絡。"""
+    per_act_target = max(280, int(target_min_chars / max(1, len(source_acts))))
+    prompt = f"""你是《幣看深潛》的總編輯與財經研究主筆。請把超長主持人逐字稿編輯成 25～35 分鐘的深度節目，而不是逐字照念，也不是一般新聞摘要。
+
+【篇幅與編輯目標】
+- 全集口播目標 {target_min_chars:,}～{target_max_chars:,} 個中文字元；每分鐘約 430～460 字，實際以自然口播為準。
+- 原稿有 {len(source_acts)} 幕；每一幕都必須保留一張以上專屬投影片，source_sections 必須逐字使用該幕原標題。
+- 每幕平均約 {per_act_target:,} 字，但依重要性調整；核心機制、數據證據、風險與結論可分配更多篇幅。
+- 不可為了達標平均分配或灌水；不可刪掉任何一幕，也不可把多幕合併成無法追溯的泛泛摘要。
+
+【必須保留】
+1. 原稿的核心命題、獨特觀點、主要論證順序與最終結論。
+2. 所有會改變結論的重要數據、數字、日期、單位、比較基準、資料截至時間及來源限制。
+3. 技術機制、因果鏈、案例、反方觀點、替代解釋、風險與不確定性。
+4. 每一幕至少保留一個具體、可驗證的核心訊息；不同幕不可重複講同一段背景。
+5. 數字不得改寫、四捨五入或自行補值；原稿矛盾處要保留並指出矛盾。
+
+【可以濃縮】
+- 重複的背景解釋、相同結論的反覆強調、過長的口語鋪陳。
+- 不影響論證的比喻、例子與重複轉場。
+- 不必要的寒暄、重述標題及同義句。
+
+【主持與視覺】
+- 由比特汪（男）與以太喵（女）自然交替，保留質疑與證據回應，不要變成單人摘要。
+- 每幕 2～5 段 dialogue；每段約 100～350 字，適度使用 [serious]、[analytical]、[debate] 等語氣標籤。
+- 投影片 big 是完整主旨；lines 2～4 點；metrics/chart 只能使用原稿有依據的資料。
+- 視覺素材描述須具體，visual_query 使用可搜尋的英文真實場景關鍵字。
+- opening 20～30 秒；closing 10～20 秒，收束證據與未知，不得加入無根據的價格預測。
+
+【輸出】
+只輸出合法 JSON，不要 Markdown。格式：
+{{
+ "topic_title":"...",
+ "topic_summary":"...",
+ "broll_keywords":"...",
+ "yt_title":"...",
+ "opening":[{{"role":"男","text":"..."}}],
+ "closing_title":"...",
+ "closing":[{{"role":"女","text":"..."}},{{"role":"男","text":"..."}}],
+ "slides":[
+  {{
+   "big":"...",
+   "lines":["..."],
+   "layout":"process_flow|data|metrics|evidence|quote",
+   "flow_steps":[],
+   "metrics":[],
+   "chart":null,
+   "visual_type":"broll|photo|chart|infographic|native",
+   "composition":"side_panel|full_bleed|split_panel|chart_support|none",
+   "visual_query":"specific English documentary footage search terms",
+   "visual_prompt":"realistic documentary photography description",
+   "motion":"slow_zoom_in|slow_zoom_out|pan_left|pan_right|pan_up|pan_down|parallax|static",
+   "overlay_text":"...",
+   "emphasis_words":[],
+   "source_sections":["原稿幕標題，必須逐字相同"],
+   "dialogue":[{{"role":"男","text":"..."}},{{"role":"女","text":"..."}}]
+  }}
+ ]
+}}
+
+【原稿幕次清單】
+{json.dumps(source_acts, ensure_ascii=False)}
+
+【完整原始逐字稿】
+{material}
+"""
+    raw = script_writer.call_gemini(
+        STORY_SYSTEM_PROMPT + "\n\n" + prompt,
+        max_output_tokens=32768,
+        timeout=600,
+        json_mode=True,
+    )
+    raw_data = _parse_story_json(raw)
+    raw_slides = raw_data.get("slides") or []
+    missing = []
+    for title in source_acts:
+        matches = [
+            slide for slide in raw_slides
+            if isinstance(slide, dict)
+            and [str(value).strip() for value in (slide.get("source_sections") or [])] == [title]
+            and any(
+                (str(item.get("text") or "").strip() if isinstance(item, dict)
+                 else str(item[1]).strip() if isinstance(item, (list, tuple)) and len(item) > 1
+                 else "")
+                for item in (slide.get("dialogue") or [])
+            )
+        ]
+        if not matches:
+            missing.append(title)
+    if missing:
+        raise ValueError("AI 濃縮稿缺少獨立幕次口播：" + "；".join(missing[:8]))
+
+    story = _normalize_story(
+        json.dumps(raw_data, ensure_ascii=False), [], prices, require_source=True
+    )
+    normalized_slides = story.get("slides") or []
+    # _normalize_story 會清理顯示文字（例如 AI -> 自動化），因此標準化後不再用原始標題逐字比對；
+    # 改以原始 JSON 已完成逐幕精確標籤驗證為前提，再確認標準化沒有丟頁或清空任何一幕。
+    normalized_missing = [
+        index + 1 for index, slide in enumerate(normalized_slides)
+        if len(slide.get("source_sections") or []) != 1
+        or not any(str(text).strip() for _role, text in (slide.get("dialogue") or []))
+    ]
+    if len(normalized_slides) != len(raw_slides) or normalized_missing:
+        raise ValueError(
+            "標準化後章節覆蓋不完整："
+            f"原始 {len(raw_slides)} 頁、標準化 {len(normalized_slides)} 頁、"
+            f"空白或多標籤頁 {normalized_missing[:8]}"
+        )
+
+    spoken_chars = (
+        sum(len(text) for _, text in (story.get("opening") or []))
+        + sum(len(text) for slide in (story.get("slides") or [])
+              for _, text in (slide.get("dialogue") or []))
+        + sum(len(text) for _, text in (story.get("closing") or []))
+    )
+    if spoken_chars < int(target_min_chars * 0.85):
+        raise ValueError(
+            f"濃縮稿只有 {spoken_chars:,} 字，低於目標下限的 85%；拒絕產生過短節目。"
+        )
+    if spoken_chars > int(target_max_chars * 1.20):
+        raise ValueError(
+            f"濃縮稿仍有 {spoken_chars:,} 字，超過目標上限 20%；拒絕再次產生超長影片。"
+        )
+    story["_transcript_spoken_chars"] = spoken_chars
+    story["_transcript_act_count"] = len(source_acts)
+    story["_transcript_condensed"] = True
+    integrity_report = build_integrity_report(
+        "mini_story",
+        {"source_chars": len(material or ""), "source_sections": len(source_acts),
+         "section_titles": source_acts},
+        {"normalized_spoken_chars": spoken_chars,
+         "source_to_spoken_ratio": round(spoken_chars / max(1, len(material or "")), 4),
+         "target_min_chars": target_min_chars, "target_max_chars": target_max_chars,
+         "section_coverage_count": len(source_acts),
+         "section_coverage_ratio": 1.0,
+         "tts_chars_pending": True, "tts_duration_pending": True},
+        slides=story.get("slides") or [],
+        metadata={"sections": source_acts, "topic_title": story.get("topic_title", ""),
+                  "condensed_transcript": True},
+    )
+    story["content_integrity"] = integrity_report
+    write_integrity_report(integrity_report)
+    print(
+        f"[Minimal] 超長逐字稿已依幕次編輯濃縮：{spoken_chars:,} 字、"
+        f"{len(source_acts)} 幕，目標 {target_min_chars:,}～{target_max_chars:,} 字。"
+    )
+    return story
+
+
 def build_custom_story(material, prices):
     """優先辨識已完成的主持人逐字稿，直接分鏡保留；一般研究筆記才交由 AI 編劇。"""
     transcript_markers = sum(
@@ -478,6 +629,15 @@ def build_custom_story(material, prices):
     if act_markers >= 2 and transcript_markers >= 4:
         data = build_transcript_story_data(material)
         target_min_chars, target_max_chars = _custom_target_range(material)
+        if data["_transcript_spoken_chars"] > target_max_chars:
+            print(
+                f"[Minimal] 原始逐字稿 {data['_transcript_spoken_chars']:,} 字，"
+                f"超出本集 {target_max_chars:,} 字上限；啟動逐幕保真濃縮。"
+            )
+            return _condense_transcript_story(
+                material, prices, _extract_transcript_act_sections(material),
+                target_min_chars, target_max_chars,
+            )
         story = _normalize_story(
             json.dumps(data, ensure_ascii=False), [], prices, require_source=True
         )
@@ -892,6 +1052,15 @@ def build_pages(story):
     return pages
 
 
+def _max_story_narration_seconds():
+    """Return the hard safety ceiling for Mini Story narration duration."""
+    try:
+        minutes = float(os.environ.get("MINI_STORY_MAX_NARRATION_MINUTES", "36.5"))
+    except (TypeError, ValueError):
+        minutes = 36.5
+    return max(20.0, min(60.0, minutes)) * 60.0
+
+
 def _ensure_nonempty_file(path, label):
     return _ensure_nonempty_file_impl(path, label, context="Minimal")
 
@@ -967,6 +1136,17 @@ def render_main_story(story):
         all_audio.append(page_audio_path)
 
     dialogue_end = narration_timeline.cursor
+    max_narration_seconds = _max_story_narration_seconds()
+    if dialogue_end > max_narration_seconds:
+        raise RuntimeError(
+            f"[Minimal] TTS 實際旁白 {dialogue_end / 60:.1f} 分鐘，"
+            f"超過安全上限 {max_narration_seconds / 60:.1f} 分鐘；"
+            "停止昂貴的逐頁動畫渲染，請先調整稿件篇幅，不會截斷旁白。"
+        )
+    print(
+        f"[Minimal] TTS 時長閘門通過：{dialogue_end / 60:.1f} 分鐘，"
+        f"上限 {max_narration_seconds / 60:.1f} 分鐘。"
+    )
 
     # 輸出口播／畫面時間軸，方便逐頁核對資料卡是否在正確口播進度浮現。
     visual_timeline = []
@@ -1014,9 +1194,12 @@ def render_main_story(story):
             visual_timeline_cursor = 0.0
             last_broll_path = None
             validated_broll = set()
+            # 相同場景關鍵字只搜尋一次；重複章節直接重用已取得的 reel，避免重複 API／素材篩選。
+            broll_query_cache = {}
             for i, item in enumerate(page_data):
                 label = "開場" if i == 0 else f"{i:02d}"
                 page_broll_query = ""
+                reused = False
                 try:
                     page_broll_query = presentation.assign_broll_query({
                         "title": item["page"].get("big", story.get("topic_title", "")),
@@ -1040,17 +1223,32 @@ def render_main_story(story):
                         requested_broll = None
                         print(f"[Minimal] 第 {i + 1} 頁使用原生數據圖表作為主視覺，不疊加泛用素材。")
                     else:
-                        requested_broll = fetch_broll_reel(
-                            broll_engine, page_broll_query, item["dur"],
-                            orientation=broll_engine.HORIZONTAL,
-                            clip_seconds=4.0, max_clips=12,
-                            image_types=preferred_image_types,
-                            motion=scene["motion"],
+                        cache_key = (
+                            " ".join(str(page_broll_query or "").lower().split()),
+                            broll_engine.HORIZONTAL,
+                            tuple(preferred_image_types),
+                            str(scene.get("motion") or "auto"),
                         )
+                        if cache_key in broll_query_cache:
+                            requested_broll = broll_query_cache[cache_key]
+                            reused = bool(requested_broll)
+                            print(
+                                f"[Minimal] 第 {i + 1} 頁重用本集已驗證搜尋結果："
+                                f"{page_broll_query}"
+                            )
+                        else:
+                            requested_broll = fetch_broll_reel(
+                                broll_engine, page_broll_query, item["dur"],
+                                orientation=broll_engine.HORIZONTAL,
+                                clip_seconds=4.0, max_clips=12,
+                                image_types=preferred_image_types,
+                                motion=scene["motion"],
+                            )
+                            if requested_broll:
+                                broll_query_cache[cache_key] = requested_broll
                 except Exception as error:
                     print(f"[Minimal] 第 {i + 1} 段 Pixabay 素材搜尋失敗，改用原生動態背景：{error}")
                     requested_broll = None
-                reused = False
                 broll_path = requested_broll if requested_broll else None
                 if broll_path:
                     last_broll_path = broll_path
