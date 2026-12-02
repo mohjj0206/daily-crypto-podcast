@@ -20,6 +20,7 @@ class SlideMotionTests(unittest.TestCase):
             self.assertIn(selector, script)
         self.assertIn("strokeDashoffset", script)
         self.assertIn("scale(1.12)", script)
+        self.assertIn("animation.playbackRate = window.__slideTimeScale || 1", script)
 
     def test_script_sanitizes_duration_mode_and_motion(self):
         script = build_motion_script("bad", "unknown", "teleport")

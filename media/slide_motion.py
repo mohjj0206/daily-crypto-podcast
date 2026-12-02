@@ -89,9 +89,10 @@ def build_motion_script(duration, mode="daily", motion="auto"):
   function play(el, frames, options) {
     if (!el || reduceMotion || typeof el.animate !== "function") return;
     try {
-      el.animate(frames, Object.assign({
+      const animation = el.animate(frames, Object.assign({
         duration: 620, easing: "cubic-bezier(.2,.8,.2,1)", fill: "both"
       }, options || {}));
+      animation.playbackRate = window.__slideTimeScale || 1;
     } catch (error) {
       console.warn("[SLIDE_MOTION] animation skipped");
     }
