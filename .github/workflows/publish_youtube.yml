@@ -106,28 +106,72 @@ jobs:
             echo "::error::目前只有 $CANDIDATE_COUNT 部可選影片，請改選較前面的順位。"
             exit 1
           fi
-          SELECTED="$(sed -n "${SOURCE_RUN_POSITION}p" "$CANDIDATES_FILE")"
-          IFS=$'\t' read -r SOURCE_RUN_ID SOURCE_ARTIFACT_NAME SOURCE_CREATED SOURCE_TITLE <<< "$SELECTED"
-          echo "已選取第 $SOURCE_RUN_POSITION 新的影片：$SOURCE_TITLE"
-          echo "選取影片：**$SOURCE_TITLE**（Run $SOURCE_RUN_ID）" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$SOURCE_RUN_POSITION" -gt "$CANDIDATE_COUNT" ]; then
+            echo "::error::目前只有 $CANDIDATE_COUNT 部可選影片，請改選較前面的順位。"
+            exit 1
+          fi
 
-          DOWNLOAD_DIR="$RUNNER_TEMP/youtube-publish-artifact"
-          mkdir -p "$DOWNLOAD_DIR"
-          gh run download "$SOURCE_RUN_ID" --repo "$GH_REPO" --name "$SOURCE_ARTIFACT_NAME" --dir "$DOWNLOAD_DIR"
-          BUNDLE_FILE="$(find "$DOWNLOAD_DIR" -type f -name publish_bundle.json -print -quit)"
-          [ -n "$BUNDLE_FILE" ] || { echo "::error::Artifact 缺少 publish_bundle.json，禁止發布。"; exit 1; }
-          cp -a "$(dirname "$BUNDLE_FILE")/." "$GITHUB_WORKSPACE/"
-          test -s publish_bundle.json || { echo "::error::發布清單不存在或為空。"; exit 1; }
-          python - <<'PY'
+          # 舊版成功製片 Artifact 可能沒有發布清單。從使用者指定順位開始，
+          # 逐一檢查 bundle 與節目類型；只接受可通過發布前置條件的候選素材。
+          FOUND_VALID_BUNDLE="false"
+          SELECTED_POSITION="$SOURCE_RUN_POSITION"
+          while [ "$SELECTED_POSITION" -le "$CANDIDATE_COUNT" ]; do
+            SELECTED="$(sed -n "${SELECTED_POSITION}p" "$CANDIDATES_FILE")"
+            IFS=$'\t' read -r SOURCE_RUN_ID SOURCE_ARTIFACT_NAME SOURCE_CREATED SOURCE_TITLE <<< "$SELECTED"
+            DOWNLOAD_DIR="$RUNNER_TEMP/youtube-publish-artifact"
+            rm -rf "$DOWNLOAD_DIR"
+            mkdir -p "$DOWNLOAD_DIR"
+            echo "檢查第 $SELECTED_POSITION 部候選影片：$SOURCE_TITLE（Run $SOURCE_RUN_ID）"
+
+            if ! gh run download "$SOURCE_RUN_ID" --repo "$GH_REPO" --name "$SOURCE_ARTIFACT_NAME" --dir "$DOWNLOAD_DIR"; then
+              echo "::warning::略過無法下載的 Artifact：$SOURCE_ARTIFACT_NAME"
+              SELECTED_POSITION=$((SELECTED_POSITION + 1))
+              continue
+            fi
+
+            BUNDLE_FILE="$(find "$DOWNLOAD_DIR" -type f -name publish_bundle.json -print -quit)"
+            if [ -z "$BUNDLE_FILE" ] || [ ! -s "$BUNDLE_FILE" ]; then
+              echo "::warning::略過舊版 Artifact（Run $SOURCE_RUN_ID）：缺少 publish_bundle.json。"
+              SELECTED_POSITION=$((SELECTED_POSITION + 1))
+              continue
+            fi
+
+            if ! EXPECTED_PIPELINE="$PIPELINE_TYPE" BUNDLE_FILE="$BUNDLE_FILE" python - <<'PY'
           import json
-          with open("publish_bundle.json", encoding="utf-8") as handle:
+          import os
+          with open(os.environ["BUNDLE_FILE"], encoding="utf-8") as handle:
               bundle = json.load(handle)
-          expected = "${{ inputs.pipeline_type }}"
+          expected = os.environ["EXPECTED_PIPELINE"]
           actual = str(bundle.get("pipeline_type") or "").strip().lower()
           if actual != expected:
               raise SystemExit(f"節目類型不符：選擇 {expected}，Artifact 是 {actual!r}")
           print(f"發布清單節目類型確認：{actual}")
           PY
+            then
+              echo "::warning::略過節目類型不符的 Artifact：$SOURCE_ARTIFACT_NAME"
+              SELECTED_POSITION=$((SELECTED_POSITION + 1))
+              continue
+            fi
+
+            cp -a "$(dirname "$BUNDLE_FILE")/." "$GITHUB_WORKSPACE/"
+            FOUND_VALID_BUNDLE="true"
+            break
+          done
+
+          [ "$FOUND_VALID_BUNDLE" = "true" ] || {
+            echo "::error::從指定順位往後找不到具有有效 publish_bundle.json 的影片。請先重新製作影片以產生新版發布素材。"
+            exit 1
+          }
+          echo "已採用第 $SELECTED_POSITION 部有效影片：$SOURCE_TITLE（Run $SOURCE_RUN_ID）"
+          {
+            echo "### 本次選片結果"
+            echo "- 使用者選擇順位：$SOURCE_RUN_POSITION"
+            echo "- 實際採用順位：$SELECTED_POSITION（已自動略過不相容的舊 Artifact）"
+            echo "- 影片：$SOURCE_TITLE"
+            echo "- Run：[$SOURCE_RUN_ID]($GITHUB_SERVER_URL/$GH_REPO/actions/runs/$SOURCE_RUN_ID)"
+            echo "- Artifact：$SOURCE_ARTIFACT_NAME"
+          } >> "$GITHUB_STEP_SUMMARY"
+          test -s publish_bundle.json || { echo "::error::發布清單不存在或為空。"; exit 1; }
           ls -lh
 
       - name: Install FFmpeg for upload preflight
