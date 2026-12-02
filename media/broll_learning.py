@@ -100,7 +100,7 @@ def _extract_run_query_metrics(audit_path, qa_report_path=None):
             for query in queries:
                 row = metrics.setdefault(query, {
                     "attempts": 0, "candidate_count": 0, "selected_assets": 0,
-                    "visual_rejections": 0, "selected": False,
+                    "visual_rejections": 0, "post_render_rejections": 0, "selected": False,
                 })
                 row["selected"] = True
                 row["selected_assets"] += 1
@@ -109,7 +109,7 @@ def _extract_run_query_metrics(audit_path, qa_report_path=None):
             for query in queries:
                 row = metrics.setdefault(query, {
                     "attempts": 0, "candidate_count": 0, "selected_assets": 0,
-                    "visual_rejections": 0, "selected": False,
+                    "visual_rejections": 0, "post_render_rejections": 0, "selected": False,
                 })
                 row["visual_rejections"] += 1
 
@@ -121,7 +121,7 @@ def _extract_run_query_metrics(audit_path, qa_report_path=None):
             continue
         row = metrics.setdefault(query, {
             "attempts": 0, "candidate_count": 0, "selected_assets": 0,
-            "visual_rejections": 0, "selected": False,
+            "visual_rejections": 0, "post_render_rejections": 0, "selected": False,
         })
         row["selected"] = True
         row["selected_assets"] += 1
