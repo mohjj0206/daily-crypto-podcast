@@ -350,3 +350,13 @@ The production learning report records frame-analysis and scene-relevance checks
 - Invalid or incomplete flow data falls back to a normal impact slide rather than rendering empty arrows or blank cards.
 - The renderer escapes all LLM-provided labels/details, keeps node count bounded, and uses responsive node sizing.
 - Existing timeline, comparison, chart and Mini Story layouts remain available.
+
+
+## Daily visual-quality redesign (December 2026)
+
+- The episode intro headline is derived from the current editorial lead/core conflict or first selected story title; channel identity remains as a prefix, not a repeated generic headline.
+- Daily editorial prompts permit process-flow slides and prioritize non-repeating layouts. Real footage is normally composed in a side panel when explanatory text is present; full-bleed footage is reserved for scene-led moments with little text.
+- Missing storyboard composition for B-roll defaults to a side panel rather than placing text over a full-screen moving background.
+- Daily slide typography is reduced to restore information hierarchy and prevent oversized text from dominating the canvas.
+- Shorts use timed hook → conflict → evidence/context → CTA beats. One visual beat is emphasized at a time, with boundaries derived from synthesized narration duration, instead of displaying every talking point simultaneously.
+- These code-level changes are not visual approval. Representative TEST_MODE main and Shorts MP4s must be rendered and inspected before release.
