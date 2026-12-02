@@ -665,10 +665,10 @@ class AvatarModuleTests(unittest.TestCase):
                 },
             )
         graph = run.call_args.args[0][run.call_args.args[0].index("-filter_complex") + 1]
-        self.assertIn("cat_think_nod_smug_ez.mp4", run.call_args.args[0])
-        self.assertIn("between(t,2.000000,4.500000)", graph)
-        self.assertIn("setpts=PTS-STARTPTS+2.000000/TB", graph)
-        self.assertIn("alphamerge[cat_nod_smug_circle_0]", graph)
+        # The clip is deliberately marked unavailable in this test. The
+        # compositor must skip it safely and retain the existing pulse fallback.
+        self.assertNotIn("cat_think_nod_smug_ez.mp4", run.call_args.args[0])
+        self.assertNotIn("cat_nod_smug", graph)
         self.assertIn("[cat_pulse]", graph)
         self.assertIn("[dog_pulse]", graph)
         self.assertIn("abs(sin(2*PI*2.7*t))", graph)
