@@ -98,7 +98,16 @@ def set_visual_screening(record, query, result, model_id=None):
     query_key = re.sub(r"\s+", " ", str(query or "")).strip().lower()
     model = str(model_id or result.get("model") or "")
     digest = hashlib.sha256((model + "|" + query_key).encode("utf-8")).hexdigest()[:24]
-    current = next((item for item in _read_records() if item.get("asset_key") == asset_key), None)
+    # The asset key maps directly to one catalog record. Avoid scanning and
+    # JSON-decoding the entire library for every candidate's CLIP evidence write.
+    current = None
+    try:
+        with open(_record_path(asset_key), "r", encoding="utf-8") as handle:
+            stored = json.load(handle)
+        if isinstance(stored, dict) and stored.get("asset_key") == asset_key:
+            current = stored
+    except (OSError, ValueError, TypeError):
+        current = None
     if not current:
         current = dict(record)
     screening = current.get("visual_screening")
@@ -119,6 +128,10 @@ def set_visual_screening(record, query, result, model_id=None):
         screening = dict(ordered)
     current["visual_screening"] = screening
     _write_record(current)
+    # Keep the caller's in-memory catalog snapshot coherent for subsequent
+    # queries in the same reel; otherwise it may rescore this asset needlessly.
+    if isinstance(record, dict):
+        record["visual_screening"] = screening
     return True
 
 
@@ -226,12 +239,22 @@ def register_asset_bytes(data, *, extension=".png", **metadata):
             pass
 
 
-def find_assets(query, *, media_type="video", orientation="", limit=50, include_restricted=False):
-    """Find assets by keyword/tag similarity; return strongest matches, not first-in-list."""
-    query_tokens = _tokens(query)
-    if not query_tokens:
-        return []
-    matches = []
+def find_assets_many(queries, *, media_type="video", orientation="", limit=50, include_restricted=False):
+    """Find matches for multiple search phrases with one catalog scan.
+
+    This preserves the same per-query scoring and ordering as find_assets(), while
+    avoiding a full metadata-directory scan once for every phrase in a B-roll reel.
+    """
+    query_tokens = {}
+    for query in queries or []:
+        key = str(query or "")
+        tokens = _tokens(key)
+        if key and tokens:
+            query_tokens[key] = tokens
+    results = {key: [] for key in query_tokens}
+    if not results:
+        return results
+
     for record in _read_records():
         if record.get("media_type") != media_type:
             continue
@@ -244,22 +267,35 @@ def find_assets(query, *, media_type="video", orientation="", limit=50, include_
         path = os.path.join(ROOT, record.get("relative_path", ""))
         if not os.path.isfile(path):
             continue
-        # Only metadata describing the actual media may prove relevance.
-        # Search keywords are provenance, not visual evidence; including them here
-        # caused a clip to match future searches merely because it was found by an earlier query.
+        # Search provenance is deliberately excluded: only descriptive metadata
+        # may prove relevance, preventing feedback loops from prior search terms.
         stored = set(record.get("tag_tokens") or []) | _tokens(record.get("tags")) | _tokens(record.get("title"))
-        overlap = len(query_tokens.intersection(stored))
-        if not overlap:
-            continue
-        score = overlap / max(1, len(query_tokens))
-        if score < 0.30:
-            continue
-        item = dict(record)
-        item["path"] = path
-        item["match_score"] = round(score, 3)
-        matches.append(item)
-    matches.sort(key=lambda item: (-item["match_score"], item.get("last_used_at") or ""))
-    return matches[:max(1, int(limit))]
+        item_base = dict(record)
+        item_base["path"] = path
+        for key, tokens in query_tokens.items():
+            overlap = len(tokens.intersection(stored))
+            if not overlap:
+                continue
+            score = overlap / max(1, len(tokens))
+            if score < 0.30:
+                continue
+            item = dict(item_base)
+            item["match_score"] = round(score, 3)
+            results[key].append(item)
+
+    result_limit = max(1, int(limit))
+    for matches in results.values():
+        matches.sort(key=lambda item: (-item["match_score"], item.get("last_used_at") or ""))
+        del matches[result_limit:]
+    return results
+
+
+def find_assets(query, *, media_type="video", orientation="", limit=50, include_restricted=False):
+    """Find assets by keyword/tag similarity; return strongest matches, not first-in-list."""
+    return find_assets_many(
+        [query], media_type=media_type, orientation=orientation,
+        limit=limit, include_restricted=include_restricted,
+    ).get(str(query or ""), [])
 
 
 def pick_assets(query, *, media_type="video", orientation="", count=1, exclude_keys=None):

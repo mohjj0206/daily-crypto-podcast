@@ -676,13 +676,14 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
         print("[Pixabay B-Roll] 本段沒有可驗證的主題關鍵字，改用原生動態背景。")
         return None
 
+    library_matches = media_asset_library.find_assets_many(
+        queries, media_type="video", orientation=orient, limit=50,
+    )
     for query in queries:
         if broll_budget.exhausted("video_scores"):
             _audit_broll("candidate_processing_stopped", reason="episode_budget_exhausted", budget=broll_budget.snapshot())
             break
-        cached = media_asset_library.find_assets(
-            query, media_type="video", orientation=orient, limit=50,
-        )
+        cached = library_matches.get(query, [])
         _audit_broll("library_search", provider="asset_library", query=query,
                      orientation=orient, candidate_count=len(cached))
         excluded_library = {
@@ -870,6 +871,9 @@ def fetch_pixabay_broll_reel(
     # 優先從本地素材庫補片；不足的段數才查詢 Pixabay。
     selected = []
     selected_library_keys = set()
+    library_matches = media_asset_library.find_assets_many(
+        queries, media_type="video", orientation=orient, limit=100,
+    )
     for query in queries:
         if broll_budget.exhausted("video_scores") or broll_budget.exhausted("elapsed_seconds"):
             _audit_broll("candidate_processing_stopped", reason="episode_budget_exhausted", budget=broll_budget.snapshot())
@@ -877,9 +881,7 @@ def fetch_pixabay_broll_reel(
         remaining = required - len(selected)
         if remaining <= 0:
             break
-        cached_items = media_asset_library.find_assets(
-            query, media_type="video", orientation=orient, limit=100,
-        )
+        cached_items = library_matches.get(query, [])
         _audit_broll("library_search", provider="asset_library", query=query,
                      orientation=orient, candidate_count=len(cached_items))
         previously_used_library = {
