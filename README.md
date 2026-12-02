@@ -43,6 +43,97 @@ python -m unittest discover -s tests -v
 
 需要瀏覽器錄製時，依環境安裝 Playwright Chromium；需要輸出影片時，需另備 FFmpeg 與 CJK 字型。渲染期間產生的頭像合成 PNG 與本機測試快取已列入 `.gitignore`，不應當作來源素材提交。
 
+## 使用技術與執行環境
+
+本專案以 **GitHub Actions 為自動化執行平台**，使用 Python 串接市場資料、AI 腳本生成、語音／字幕、動態投影片、影片合成及 YouTube 發布。正式製片工作統一使用 GitHub Container Registry（GHCR）中的共用 Docker 執行環境，避免每次工作重複安裝大型依賴。
+
+### 核心語言、平台與工具
+
+| 類別 | 技術／軟體 | 在本專案中的用途 |
+|---|---|---|
+| 程式語言 | Python 3.11 | 製片流程、資料整理、AI 串接、影片處理與自動化 |
+| 自動化／CI | GitHub Actions | 排程製片、手動工作流程、測試、發布及快取 |
+| 版本控制 | Git、GitHub CLI（gh） | 程式版本管理、Release／素材流程及 CI 操作 |
+| 容器 | Docker、Docker Buildx | 建置一致的正式製片環境 |
+| 容器映像倉庫 | GitHub Container Registry（GHCR） | 保存 production 執行映像 |
+| 瀏覽器自動化 | Playwright、Chromium | 投影片瀏覽器渲染、動畫與畫面擷取 |
+| 影片／音訊處理 | FFmpeg | 影片編碼、剪接、音訊混合及輸出 |
+| 圖像處理 | Pillow、Matplotlib | 圖片、圖表與視覺素材產生 |
+| 中文文字處理 | OpenCC（opencc-python-reimplemented）、Noto CJK Fonts | 繁簡中文轉換及中日韓字型顯示 |
+| 機器學習／視覺 | PyTorch、torchvision、OpenCLIP | 視覺模型與素材相關處理 |
+| 語音辨識 | faster-whisper | 語音辨識／逐字稿相關處理 |
+| JavaScript 執行環境 | Node.js 22 | GitHub Copilot CLI 等工具執行環境 |
+| AI CLI 備援 | GitHub Copilot CLI（選用） | AI 文字生成備援，不是每次製片的必要服務 |
+
+### Python 套件
+
+一般製片工作使用 `requirements.txt`：
+
+- `feedparser`：RSS 新聞來源解析。
+- `Pillow`：圖片處理。
+- `matplotlib`：圖表繪製。
+- `opencc-python-reimplemented`：中文簡繁轉換。
+- `playwright`：瀏覽器自動化與 Chromium 控制。
+- `google-api-python-client`、`google-auth-oauthlib`：Google／YouTube API 與 OAuth。
+
+正式 production image 另外安裝以下固定版本的運算與語音／視覺套件：
+
+- `torch==2.5.1`（CPU 版本）
+- `torchvision==0.20.1`
+- `open_clip_torch==2.32.0`
+- `faster-whisper==1.1.1`
+
+獨立 YouTube 發布工作使用 `requirements-youtube.txt`，包含 YouTube API 所需的 Google API／OAuth 套件，避免為單純發布流程安裝整套大型製片依賴。
+
+### AI、資料來源與外部服務
+
+| 服務／技術 | 用途 | 備註 |
+|---|---|---|
+| Google Gemini API | 主要 AI 腳本與內容生成服務 | 受 API 額度及服務狀態影響 |
+| OpenRouter | AI 模型備援路由 | 需設定對應 API Key；可用模型依供應商而異 |
+| GitHub Copilot CLI | 選用的 AI 備援方案 | 需設定 `COPILOT_GITHUB_TOKEN`；未設定時不會使用 |
+| RSS | 新聞與資訊來源 | 由程式訂閱及解析各來源 Feed |
+| Alternative.me | Crypto Fear & Greed Index | 作為市場情緒資料來源 |
+| Binance Public Market Data API | 加密貨幣行情／K 線資料 | 使用公開市場資料端點 |
+| Pixabay API | B-roll 影片／圖片素材搜尋 | 需設定 `PIXABAY_API_KEY` |
+| YouTube Data API／YouTube Analytics API | 影片上傳、頻道資料及成效分析 | 透過 OAuth 授權；分析功能使用唯讀權限 |
+
+外部服務的可用性、API 額度及免費方案可能變動；實際啟用項目以 GitHub Actions Secrets 與 Workflow 設定為準。未設定選用服務的金鑰時，對應功能可能停用或改走備援，不代表需要把所有服務全部安裝在個人電腦。
+
+### 正式執行環境（Docker）
+
+正式製片映像定義於根目錄的 `Dockerfile`，目前以 `python:3.11-slim-bookworm` 為基礎，包含：
+
+- Python 3.11 與專案 Python 套件。
+- CPU 版 PyTorch、torchvision、OpenCLIP、faster-whisper。
+- Playwright Chromium 與必要 Linux 瀏覽器執行函式庫。
+- FFmpeg、Noto CJK 字型。
+- Git、GitHub CLI、OpenSSL。
+- Node.js 22、GitHub Copilot CLI。
+
+映像由 `.github/workflows/build-production-image.yml` 建置並發布至 GHCR。每日晨報、Mini Story、單幣／教學專題等正式製片 Workflow 使用：
+
+`ghcr.io/mohjj0206/daily-crypto-podcast:production`
+
+映像只保存執行環境與依賴，不包含專案原始碼、API 金鑰、YouTube Token、DCA 帳本、製片學習紀錄或媒體素材；Workflow 會在執行時 checkout 指定版本的程式碼，並安全注入所需 Secrets。
+
+### 本機開發需要安裝什麼？
+
+若只要閱讀程式、修改 Python、執行一般單元測試，建議安裝：
+
+1. Git
+2. Python 3.11
+3. 專案 Python 套件（`python -m pip install -r requirements.txt`）
+
+若要在本機完整測試影片製作，再額外準備：
+
+- FFmpeg
+- Playwright Chromium（`python -m playwright install chromium`）
+- Noto CJK 或其他支援繁體中文的字型
+- PyTorch／torchvision、OpenCLIP、faster-whisper（正式 Docker 環境已包含）
+
+若只執行 GitHub Actions 正式製片，不必在個人電腦另外安裝 Docker、Node.js、FFmpeg、Chromium 或上述機器學習套件；這些執行依賴已由 production container 提供。若要自行建置或測試 production image，才需要 Docker 與 Buildx。
+
 ## 觀眾數據學習（Phase 14）
 
 每週執行 `.github/workflows/youtube_analytics.yml`，唯讀擷取頻道最近 28 天影片的曝光、CTR、觀看次數、平均觀看時間、平均觀看百分比及抽樣留存曲線。製片流程會讀取最近一次分析報告，將同格式影片的 CTR 與觀看表現整理成建議；不會自動改標題、縮圖或發布設定。
