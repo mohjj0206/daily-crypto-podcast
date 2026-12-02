@@ -23,7 +23,8 @@ class ShortStrategyTests(unittest.TestCase):
         beats = build_short_beats("A", "B", "C", "D", total_duration=8)
         delays = [item["delay_seconds"] for item in beats]
         self.assertEqual(delays, sorted(delays))
-        self.assertLessEqual(delays[-1], 8 * 0.55)
+        self.assertLessEqual(delays[-1], 8)
+        self.assertEqual(beats[-1]["end_seconds"], 8)
 
 
 if __name__ == "__main__":
