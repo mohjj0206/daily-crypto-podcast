@@ -37,7 +37,8 @@ from scripts.story_schema import (
     _normalize_story,
 )
 
-from media.story_slides import _broll_background_html, _slide_html
+from media.story_slides import _broll_background_html, _slide_html, resolve_story_layout_variant
+from media.slide_motion import resolve_slide_motion
 from media.storyboard import normalize_scene
 from media.crypto_visuals import build_coin_badges_html, coin_icon_credit
 from media.story_capture import render_slide_video
@@ -57,7 +58,7 @@ from scripts.story_research import (
     build_transcript_story_data,
 )
 
-from media.timeline import (NarrationTimeline, rebase_speaker_intervals, distribute_reveal_timestamps as _distribute_reveal_impl)
+from media.timeline import (NarrationTimeline, append_speaker_interval, rebase_speaker_intervals, distribute_reveal_timestamps as _distribute_reveal_impl)
 from media.tts import synthesize_segments
 from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.broll_policy import attach_output_validation, fetch_broll_reel, format_broll_attribution, write_broll_report
@@ -1341,6 +1342,11 @@ def render_main_story(story):
                         },
                         i + 1, fallback_query=page_broll_query,
                     )
+                    # Model responses often repeat the default slow_zoom_in on every page.
+                    # Rotate that default deterministically; preserve any deliberately
+                    # requested non-default camera move.
+                    if scene.get("motion") == "slow_zoom_in":
+                        scene["motion"] = resolve_slide_motion(i + 1, None)
                     item["page"].update(scene)
                     page_broll_query = scene["visual_query"] or page_broll_query
                     preferred_image_types = ("photo",)
@@ -1443,7 +1449,9 @@ def render_main_story(story):
                         + [str(value) for value in (item["page"].get("lines") or [])]
                         + [str(group[1]) for group in (item["page"].get("dialogue") or []) if len(group) > 1]
                     ),
-                    "layout": "minimal_story",
+                    # Record the real visual composition used by _slide_html,
+                    # not one constant pipeline label; QA can now measure layout diversity.
+                    "layout": resolve_story_layout_variant(item["page"]),
                     "visual_type": item["page"].get("visual_type", "broll"),
                     "composition": item["page"].get("composition", "full_bleed"),
                     "motion": item["page"].get("motion", "slow_zoom_in"),
