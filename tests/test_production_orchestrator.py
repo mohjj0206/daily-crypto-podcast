@@ -153,6 +153,25 @@ class ProductionOrchestratorTests(unittest.TestCase):
                              "narration_without_visual_coverage")
             require_publish_ready(report_path, pipeline="daily")
 
+    def test_publish_gate_rejects_visual_diversity_warning_even_when_mp4_is_valid(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "qa.json")
+            with open(path, "w", encoding="utf-8") as handle:
+                json.dump({
+                    "pipeline": "daily",
+                    "technical_status": "passed",
+                    "outputs": {"main": {
+                        "status": "passed",
+                        "production_quality_audit": {
+                            "dimensions": {
+                                "visual_asset_diversity": {"status": "warning", "reuse_ratio": 0.9}
+                            }
+                        },
+                    }},
+                }, handle)
+            with self.assertRaisesRegex(RuntimeError, "visual-quality gate"):
+                require_publish_ready(path, pipeline="daily")
+
     def test_publish_gate_rejects_missing_or_failed_main_video(self):
         with tempfile.TemporaryDirectory() as directory:
             path = os.path.join(directory, "qa.json")
