@@ -130,5 +130,21 @@ class WorkflowSafetyContractTests(unittest.TestCase):
             source = self._read(path)
             self.assertIn("            publish_bundle.json", source, path)
 
+
+    def test_publish_workflow_has_recent_video_picker_and_keeps_manual_override_optional(self):
+        source = self._read(".github/workflows/publish_youtube.yml")
+        selector = self._read("scripts/select_publish_artifact.py")
+        self.assertIn("video_slot:", source)
+        self.assertIn("type: choice", source)
+        self.assertIn("VIDEO_SLOT: " + "$" + "{{ inputs.video_slot }}", source)
+        self.assertIn("scripts/select_publish_artifact.py", source)
+        self.assertIn("--slot", source)
+        self.assertIn("source_run_id:", source)
+        self.assertIn('run.get("head_branch") != "main"', selector)
+        self.assertIn('run.get("conclusion") != "success"', selector)
+        self.assertIn('not item.get("expired", False)', selector)
+        self.assertIn("publish_bundle.json", source)
+        self.assertIn("require_publish_ready(qa_report_path, pipeline=pipeline)", self._read("publish_preview_to_youtube.py"))
+
 if __name__ == "__main__":
     unittest.main()
