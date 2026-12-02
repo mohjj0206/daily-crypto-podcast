@@ -158,6 +158,15 @@ def build_motion_script(duration, mode="daily", motion="auto", transition="fade"
       play(marker, [{backgroundSize:"0% 100%"},{backgroundSize:"100% 100%"}],
         {duration:720, delay:90, easing:"cubic-bezier(.16,1,.3,1)"});
     });
+    const comparisonBar = el.querySelector && el.querySelector(".comparison-bar-track i");
+    if (comparisonBar) play(comparisonBar, [
+      {transform:"scaleX(0)"},{transform:"scaleX(1)"}
+    ], {duration:950, delay:150, easing:"cubic-bezier(.16,1,.3,1)"});
+    const spotlightValue = el.querySelector && el.querySelector(".metric-spotlight-value");
+    if (spotlightValue) play(spotlightValue, [
+      {opacity:.25, transform:"scale(.78)"},{opacity:1, transform:"scale(1.04)", offset:.72},
+      {opacity:1, transform:"scale(1)"}
+    ], {duration:820, delay:100, easing:"cubic-bezier(.16,1,.3,1)"});
   }
   function start() {
     if (started) return;
@@ -185,7 +194,8 @@ def build_motion_script(duration, mode="daily", motion="auto", transition="fade"
       {opacity:1, transform:"translateY(0) scale(1)"}
     ], {duration:720});
     const cards = Array.from(root.querySelectorAll(
-      ".metric-card, .timeline-card, .step-card, .step-node, .timeline-step"
+      ".metric-card, .timeline-card, .step-card, .step-node, .timeline-step, " +
+      ".editorial-timeline-event, .comparison-bar-row, .metric-spotlight-comparison, .metric-spotlight-context"
     ));
     cards.forEach((card,index) => play(card, [
       {opacity:0, transform:"translateY(22px) scale(.91)"},
