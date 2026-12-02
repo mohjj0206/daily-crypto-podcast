@@ -672,7 +672,7 @@ def _condense_transcript_story(material, prices, source_acts, target_min_chars, 
         slides.extend(accepted_slides[title])
 
     story_data = {
-        "topic_title": (re.search(r"^主題[：:]\\s*(.+)$", material or "", re.MULTILINE) or [None, "深度專題"])[1][:40],
+        "topic_title": (re.search(r"^主題[：:]\s*(.+)$", material or "", re.MULTILINE) or [None, "深度專題"])[1][:40],
         "topic_summary": "依照原始研究逐幕整理的深度專題",
         "broll_keywords": "bitcoin blockchain cryptography financial market",
         "yt_title": "幣看深潛｜深度研究專題",
