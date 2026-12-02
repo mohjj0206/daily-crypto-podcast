@@ -164,7 +164,8 @@ class ProductionOrchestratorTests(unittest.TestCase):
                         "status": "passed",
                         "production_quality_audit": {
                             "dimensions": {
-                                "visual_asset_diversity": {"status": "warning", "reuse_ratio": 0.9}
+                                "visual_asset_diversity": {"status": "warning", "reuse_ratio": 0.9},
+                                "visual_layout_diversity": {"status": "warning", "unique_layout_count": 1}
                             }
                         },
                     }},
