@@ -33,7 +33,7 @@ class ProductionOrchestratorTests(unittest.TestCase):
                            "stages": {"spoken_chars": 600}, "slides": [{}, {}]}, handle)
             first = {
                 "pipeline": "daily_main",
-                "output_validation": {"main": {"status": "passed", "duration_seconds": 90.0}},
+                "output_validation": {"main": {"status": "passed", "duration_seconds": 90.0, "visual_quality_summary": {"status": "warning"}}},
                 "visual_timeline_summary": {"warning_count": 1, "quality": {"status": "warning"}},
                 "subtitle_timeline_summary": {"warning_count": 2},
                 "visual_quality_summary": {"status": "warning"},
