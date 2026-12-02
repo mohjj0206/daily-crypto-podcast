@@ -154,6 +154,14 @@ def analyze_rendered_video(path, duration_seconds, *, pipeline="unknown", label=
         )
         metrics["longest_still_run_seconds"] = still_run_seconds
         still_limit = _still_run_warning_threshold(profile, effective_interval)
+        sampling_limited = effective_interval > interval + 0.001
+        if sampling_limited:
+            metrics["warnings"].append({
+                "code": "sampling_resolution_limited",
+                "requested_interval_seconds": round(interval, 3),
+                "actual_interval_seconds": round(effective_interval, 3),
+                "message": "影片長度超出目前抽樣上限可維持的解析度；本次停格檢查的偵測能力受限",
+            })
         if still_run_seconds >= still_limit:
             metrics["warnings"].append({
                 "code": "long_still_run_suspected",
@@ -168,9 +176,12 @@ def analyze_rendered_video(path, duration_seconds, *, pipeline="unknown", label=
             "requested_sample_interval_seconds": round(interval, 3),
             "sample_interval_seconds": round(effective_interval, 3),
             "still_run_detection_limit_seconds": still_limit,
-            "sampling_resolution_limited": effective_interval > interval + 0.001,
+            "sampling_resolution_limited": sampling_limited,
             "analysis_method": "FFmpeg sampled RGB24 frames; luminance, adjacent-frame difference and format-specific still-run threshold",
         })
+        metrics["warning_count"] = len(metrics["warnings"])
+        if metrics["warnings"]:
+            metrics["status"] = "warning"
         return metrics
     except (OSError, subprocess.SubprocessError, ValueError) as error:
         return {
