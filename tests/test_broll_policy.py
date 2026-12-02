@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
-from media.visual_qa import analyze_frame_samples, profile_for_output
+from media.visual_qa import analyze_frame_samples, profile_for_output, _still_run_warning_threshold
 
 from media.broll_policy import (
     build_broll_report,
@@ -544,6 +544,37 @@ class RenderedVisualQATests(unittest.TestCase):
         self.assertLess(
             profile_for_output("daily_shorts", "short")["sample_interval_seconds"],
             profile_for_output("daily_main", "main")["sample_interval_seconds"],
+        )
+
+    def test_main_visual_qa_profile_has_enough_samples_for_long_episodes(self):
+        self.assertEqual(profile_for_output("daily_main", "main")["max_samples"], 360)
+
+    def test_still_warning_threshold_respects_actual_sampling_resolution(self):
+        profile = profile_for_output("daily_main", "main")
+        self.assertEqual(_still_run_warning_threshold(profile, 6.0), 24.0)
+        self.assertEqual(_still_run_warning_threshold(profile, 30.0), 90.0)
+
+    def test_long_video_qa_reports_sampling_resolution_and_scaled_still_threshold(self):
+        from types import SimpleNamespace
+        from media.visual_qa import analyze_rendered_video
+
+        bright = bytes([180, 180, 180]) * 96 * 54
+        with tempfile.TemporaryDirectory() as directory:
+            video_path = os.path.join(directory, "long.mp4")
+            with open(video_path, "wb") as handle:
+                handle.write(b"placeholder")
+            with patch("media.visual_qa.subprocess.run", return_value=SimpleNamespace(
+                stdout=bright * 4
+            )):
+                result = analyze_rendered_video(
+                    video_path, 3600.0, pipeline="daily_main", label="main"
+                )
+        self.assertEqual(result["sample_interval_seconds"], 10.0)
+        self.assertTrue(result["sampling_resolution_limited"])
+        self.assertEqual(result["still_run_detection_limit_seconds"], 30.0)
+        self.assertIn(
+            "long_still_run_suspected",
+            [item["code"] for item in result["warnings"]],
         )
 
     def test_ffmpeg_sampler_reads_a_real_rendered_video_when_available(self):
