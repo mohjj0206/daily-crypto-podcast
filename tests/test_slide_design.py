@@ -80,8 +80,8 @@ class SlideDesignTests(unittest.TestCase):
         design = normalize_slide_design({
             "layout_type": "bar_comparison",
             "visual_elements": {"bars": [
-                {"label": "BTC", "value": 12.5, "unit": "%", "detail": "同一週"},
-                {"label": "ETH", "value": -4.0, "unit": "%", "detail": "同一週"},
+                {"label": "BTC", "value": 12.5, "unit": "%", "period": "同一週", "detail": "報酬率"},
+                {"label": "ETH", "value": -4.0, "unit": "%", "period": "同一週", "detail": "報酬率"},
             ]},
         })
         markup, count = build_bar_comparison_markup(design["visual_elements"], [])
@@ -96,8 +96,8 @@ class SlideDesignTests(unittest.TestCase):
             "layout_type": "bar_comparison",
             "title": "不同口徑不可比較",
             "visual_elements": {"bars": [
-                {"label": "BTC", "value": 100, "unit": "USD"},
-                {"label": "ETH", "value": 10, "unit": "%"},
+                {"label": "BTC", "value": 100, "unit": "USD", "period": "同一週"},
+                {"label": "ETH", "value": 10, "unit": "%", "period": "同一週"},
             ]},
         })
         self.assertEqual(design["layout_type"], "quote_impact")
@@ -107,8 +107,8 @@ class SlideDesignTests(unittest.TestCase):
         design = normalize_slide_design({
             "layout_type": "bar_comparison",
             "visual_elements": {"bars": [
-                {"label": "BTC 淨流入", "value": "1.2M", "unit": "USD"},
-                {"label": "ETH 淨流入", "value": "850K", "unit": "USD"},
+                {"label": "BTC 淨流入", "value": "1.2M", "unit": "USD", "period": "同一日"},
+                {"label": "ETH 淨流入", "value": "850K", "unit": "USD", "period": "同一日"},
             ]},
         })
         bars = design["visual_elements"]["bars"]
@@ -125,6 +125,17 @@ class SlideDesignTests(unittest.TestCase):
         })
         _, count = build_metric_spotlight_markup(design["visual_elements"], [])
         self.assertEqual(count, 1)
+
+    def test_bar_comparison_rejects_different_reporting_periods(self):
+        design = normalize_slide_design({
+            "layout_type": "bar_comparison",
+            "title": "不同期間不可直接比較",
+            "visual_elements": {"bars": [
+                {"label": "BTC", "value": 10, "unit": "%", "period": "本週"},
+                {"label": "ETH", "value": 5, "unit": "%", "period": "本月"},
+            ]},
+        })
+        self.assertEqual(design["layout_type"], "quote_impact")
 
     def test_metric_spotlight_emphasizes_primary_value_and_period(self):
         design = normalize_slide_design({
