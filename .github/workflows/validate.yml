@@ -32,6 +32,10 @@ on:
       - "*.yaml"
   workflow_dispatch:
 
+concurrency:
+  group: validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

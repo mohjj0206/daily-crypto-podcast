@@ -39,8 +39,17 @@ concurrency:
 jobs:
   tutorial:
     runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/mohjj0206/daily-crypto-podcast:production
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    defaults:
+      run:
+        shell: bash
     permissions:
       contents: write
+      packages: read
     steps:
       - name: Checkout repository
         id: checkout
@@ -126,11 +135,6 @@ jobs:
           restore-keys: |
             clip-vit-b32-laion-v1-
 
-      - name: Set up shared production environment
-        id: setup_production_env
-        uses: ./.github/actions/setup-production-env
-        with:
-          profile: production
 
       - name: Render evergreen tutorial
         id: build_video
@@ -147,6 +151,7 @@ jobs:
           CUSTOM_TOPIC: ${{ inputs.custom_topic || '' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
           GOOGLE_TTS_KEY: ${{ secrets.GOOGLE_TTS_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           TORCH_HOME: ${{ github.workspace }}/.cache/torch
@@ -241,6 +246,7 @@ jobs:
             production_qa_report.json
             production_learning_report.json
             production_stage_timings.jsonl
+            ai_provider_usage.jsonl
             production_failure_report.json
           retention-days: 5
 
@@ -321,5 +327,6 @@ jobs:
             production_learning_report.json
             production_qa_report.json
             production_stage_timings.jsonl
+            ai_provider_usage.jsonl
           if-no-files-found: ignore
           retention-days: 14
