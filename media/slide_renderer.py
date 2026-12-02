@@ -271,9 +271,13 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
             for sub in sub_lines
         )
         reveal_count = 1 + len(sub_lines)
-        impact_tag = html.escape(str(slide_data.get("eyebrow") or "").strip())
-        impact_tag_markup = (
-            f'<span class="impact-tag">{impact_tag}</span>' if impact_tag else ""
+        impact_tags = [
+            html.escape(str(value).strip())
+            for value in (design.get("asset_tag"), design.get("speaker_tag"), slide_data.get("eyebrow"))
+            if str(value or "").strip()
+        ][:3]
+        impact_tag_markup = "".join(
+            f'<span class="impact-tag">{tag}</span>' for tag in impact_tags
         )
         content_markup = (
             '<section class="content impact-quote-layout">'
