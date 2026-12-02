@@ -24,19 +24,35 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
         source = inspect.getsource(build_minimal_story._condense_transcript_story)
         self.assertIn("source_sections", source)
         self.assertIn("source_sections", source)
-        self.assertIn("normalized_missing", source)
+        self.assertIn("normalized_invalid", source)
         self.assertIn("拒絕產生過短節目", source)
-        self.assertIn("拒絕再次產生超長影片", source)
+        self.assertIn("拒絕產生超長影片", source)
 
-    def test_underlength_condensation_gets_one_expansion_retry_without_lowering_gate(self):
+    def test_condensation_repairs_each_missing_act_without_rewriting_accepted_acts(self):
         import inspect
         source = inspect.getsource(build_minimal_story._condense_transcript_story)
-        self.assertIn("if missing or spoken_chars < minimum_spoken_chars", source)
-        self.assertIn("定向補章節與擴寫", source)
-        self.assertIn("json.dumps(missing, ensure_ascii=False)", source)
-        self.assertIn("retry_spoken_chars", source)
-        self.assertIn("已嘗試一次定向擴寫仍不足", source)
+        self.assertIn("batch_size = 3", source)
+        self.assertIn("for title in missing", source)
+        self.assertIn("request_batch([title]", source)
+        self.assertIn("accepted_slides[title] = valid", source)
+        self.assertIn("逐幕濃縮後仍缺少獨立口播", source)
         self.assertIn("拒絕產生過短節目", source)
+
+    def test_condensation_retries_only_underlength_acts_and_keeps_better_version(self):
+        import inspect
+        source = inspect.getsource(build_minimal_story._condense_transcript_story)
+        self.assertIn("underlength = [", source)
+        self.assertIn("for round_index in range(1, 3)", source)
+        self.assertIn("expanded_chars > accepted_chars.get(title, 0)", source)
+        self.assertIn("保留原稿", source)
+
+    def test_condensation_extracts_each_original_act_before_model_calls(self):
+        import inspect
+        source = inspect.getsource(build_minimal_story._condense_transcript_story)
+        self.assertIn("act_blocks = {}", source)
+        self.assertIn("missing_source", source)
+        self.assertIn("source_sections", source)
+        self.assertIn("逐幕濃縮完成", source)
 
     def test_actual_tts_duration_gate_stops_overlong_render_before_browser_capture(self):
         self.assertEqual(build_minimal_story._max_story_narration_seconds(), 36.5 * 60)

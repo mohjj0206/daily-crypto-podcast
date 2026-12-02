@@ -469,234 +469,255 @@ def _transcript_section_has_dedicated_narration(title, slides):
 
 
 def _condense_transcript_story(material, prices, source_acts, target_min_chars, target_max_chars):
-    """將超長逐字稿按原始幕次編輯濃縮；每幕都必須保留獨立口播與證據脈絡。"""
-    per_act_target = max(280, int(target_min_chars / max(1, len(source_acts))))
-    prompt = f"""你是《幣看深潛》的總編輯與財經研究主筆。請把超長主持人逐字稿編輯成 25～35 分鐘的深度節目，而不是逐字照念，也不是一般新聞摘要。
+    """逐幕濃縮超長逐字稿；每幕獨立生成、驗證與重試，絕不重寫已通過章節。"""
+    source_acts = [str(title).strip() for title in source_acts if str(title).strip()]
+    if not source_acts:
+        raise ValueError("逐字稿沒有可濃縮的原始幕次")
 
-【篇幅與編輯目標】
-- 全集口播目標 {target_min_chars:,}～{target_max_chars:,} 個中文字元；每分鐘約 430～460 字，實際以自然口播為準。
-- 原稿有 {len(source_acts)} 幕；每一幕都必須保留一張以上專屬投影片，source_sections 必須逐字使用該幕原標題。
-- 每幕平均約 {per_act_target:,} 字，但依重要性調整；核心機制、數據證據、風險與結論可分配更多篇幅。
-- 不可為了達標平均分配或灌水；不可刪掉任何一幕，也不可把多幕合併成無法追溯的泛泛摘要。
+    # 「第X幕」逐字稿不一定使用 Markdown H1，必須依實際幕標題切割原文。
+    act_blocks = {}
+    current_title = None
+    current_lines = []
+    def flush_act_block():
+        if current_title and current_lines:
+            act_blocks[current_title] = "\n".join(current_lines).strip()
+    for line in (material or "").splitlines():
+        stripped = line.strip()
+        if stripped.startswith("第") and ("幕：" in stripped or "幕:" in stripped):
+            flush_act_block()
+            current_title = stripped
+            current_lines = [line]
+        elif current_title:
+            current_lines.append(line)
+    flush_act_block()
 
-【必須保留】
-1. 原稿的核心命題、獨特觀點、主要論證順序與最終結論。
-2. 所有會改變結論的重要數據、數字、日期、單位、比較基準、資料截至時間及來源限制。
-3. 技術機制、因果鏈、案例、反方觀點、替代解釋、風險與不確定性。
-4. 每一幕至少保留一個具體、可驗證的核心訊息；不同幕不可重複講同一段背景。
-5. 數字不得改寫、四捨五入或自行補值；原稿矛盾處要保留並指出矛盾。
+    missing_source = [title for title in source_acts if not act_blocks.get(title)]
+    if missing_source:
+        raise ValueError("無法從原稿精確擷取幕次原文：" + "；".join(missing_source[:8]))
 
-【可以濃縮】
-- 重複的背景解釋、相同結論的反覆強調、過長的口語鋪陳。
-- 不影響論證的比喻、例子與重複轉場。
-- 不必要的寒暄、重述標題及同義句。
-
-【主持與視覺】
-- 由比特汪（男）與以太喵（女）自然交替，保留質疑與證據回應，不要變成單人摘要。
-- 每幕 2～5 段 dialogue；每段約 100～350 字，適度使用 [serious]、[analytical]、[debate] 等語氣標籤。
-- 投影片 big 是完整主旨；lines 2～4 點；metrics/chart 只能使用原稿有依據的資料。
-- 視覺素材描述須具體，visual_query 使用可搜尋的英文真實場景關鍵字。
-- opening 20～30 秒；closing 10～20 秒，收束證據與未知，不得加入無根據的價格預測。
-
-【輸出】
-只輸出合法 JSON，不要 Markdown。格式：
-{{
- "topic_title":"...",
- "topic_summary":"...",
- "broll_keywords":"...",
- "yt_title":"...",
- "opening":[{{"role":"男","text":"..."}}],
- "closing_title":"...",
- "closing":[{{"role":"女","text":"..."}},{{"role":"男","text":"..."}}],
- "slides":[
-  {{
-   "big":"...",
-   "lines":["..."],
-   "layout":"process_flow|data|metrics|evidence|quote",
-   "flow_steps":[],
-   "metrics":[],
-   "chart":null,
-   "visual_type":"broll|photo|chart|infographic|native",
-   "composition":"side_panel|full_bleed|split_panel|chart_support|none",
-   "visual_query":"specific English documentary footage search terms",
-   "visual_prompt":"realistic documentary photography description",
-   "motion":"slow_zoom_in|slow_zoom_out|pan_left|pan_right|pan_up|pan_down|parallax|static",
-   "overlay_text":"...",
-   "emphasis_words":[],
-   "source_sections":["原稿幕標題，必須逐字相同"],
-   "dialogue":[{{"role":"男","text":"..."}},{{"role":"女","text":"..."}}]
-  }}
- ]
-}}
-
-【原稿幕次清單】
-{json.dumps(source_acts, ensure_ascii=False)}
-
-【完整原始逐字稿】
-{material}
-"""
-    raw = script_writer.call_gemini(
-        STORY_SYSTEM_PROMPT + "\n\n" + prompt,
-        max_output_tokens=32768,
-        timeout=600,
-        json_mode=True,
+    source_total = sum(len(act_blocks[title]) for title in source_acts)
+    act_targets = {
+        title: max(220, int(target_min_chars * len(act_blocks[title]) / max(1, source_total)))
+        for title in source_acts
+    }
+    print(
+        f"[Minimal] 逐幕濃縮啟動：{len(source_acts)} 幕、"
+        f"{len(source_acts)} 個獨立驗證單位；不再要求模型一次重寫整份故事。"
     )
-    raw_data = _parse_story_json(raw)
-    raw_slides = raw_data.get("slides") or []
-    missing = []
-    for title in source_acts:
-        matches = [
-            slide for slide in raw_slides
-            if isinstance(slide, dict)
-            and [str(value).strip() for value in (slide.get("source_sections") or [])] == [title]
-            and any(
-                (str(item.get("text") or "").strip() if isinstance(item, dict)
-                 else str(item[1]).strip() if isinstance(item, (list, tuple)) and len(item) > 1
-                 else "")
-                for item in (slide.get("dialogue") or [])
+
+    accepted_slides = {}
+    accepted_chars = {}
+    act_attempts = {title: 0 for title in source_acts}
+    batch_size = 3
+
+    def dialogue_chars(slides):
+        total = 0
+        for slide in slides or []:
+            for item in (slide.get("dialogue") or []):
+                if isinstance(item, dict):
+                    total += len(str(item.get("text") or "").strip())
+                elif isinstance(item, (list, tuple)) and len(item) >= 2:
+                    total += len(str(item[1] or "").strip())
+        return total
+
+    def valid_act_slides(title, slides):
+        valid = []
+        for slide in slides or []:
+            if not isinstance(slide, dict):
+                continue
+            tags = [str(value).strip() for value in (slide.get("source_sections") or [])]
+            if tags == [title] and dialogue_chars([slide]) > 0:
+                valid.append(slide)
+        return valid
+
+    def make_prompt(titles, repair=False):
+        source_payload = "\n\n".join(
+            f"【原始篇章：{title}】\n{act_blocks[title]}" for title in titles
+        )
+        target_payload = {
+            title: {
+                "target_spoken_chars": act_targets[title],
+                "already_written_chars": accepted_chars.get(title, 0),
+            }
+            for title in titles
+        }
+        existing_payload = {
+            title: accepted_slides.get(title, []) for title in titles if title in accepted_slides
+        }
+        return f"""你是《幣看深潛》的財經研究主筆。請只處理指定的原始幕次，產出可直接播出的精簡深度口播。
+
+【本次任務】
+- 只處理以下 {len(titles)} 幕，不可輸出清單以外章節。
+- 每幕必須有一張以上專屬投影片；每張 source_sections 只能放該幕完整原標題，逐字相同。
+- 每幕目標口播字數：{json.dumps(target_payload, ensure_ascii=False)}
+- 必須將內容寫在 dialogue.text，不能用 big、lines、visual_prompt 或圖表欄位灌字數。
+- 逐幕保留原始命題、關鍵數據與日期、單位、比較基準、技術機制、因果、案例、反方解釋、風險與不確定性。
+- 可以刪除重複背景、同義句與冗長轉場；不可捏造原稿沒有的事實，不可改變數字或結論。
+- 角色由比特汪（男）與以太喵（女）自然交替；每幕至少 2 段實質對話。
+- 不可合併不同幕次，不可把多幕掛在同一張投影片。
+- {("這是補強任務：保留已接受的內容，只補足本幕，不可刪除或縮短已接受口播。" if repair else "這是首次濃縮任務。")}
+- 只輸出合法 JSON：{{"slides":[{{"big":"完整主標","lines":[],"layout":"evidence","flow_steps":[],"metrics":[],"chart":null,"visual_type":"broll","composition":"side_panel","visual_query":"specific English documentary footage search terms","visual_prompt":"realistic documentary photography","motion":"slow_zoom_in","overlay_text":"","emphasis_words":[],"source_sections":["原始幕標題"],"dialogue":[{{"role":"男","text":"實質口播"}}]}}]}}
+- 只回傳本次指定幕次的 slides，不要重送其他章節或整集 opening/closing。
+
+【目前已接受內容（只供避免重複；不可刪改）】
+{json.dumps(existing_payload, ensure_ascii=False)}
+
+【本次指定幕次原文】
+{source_payload}
+"""
+
+    def request_batch(titles, repair=False):
+        prompt = make_prompt(titles, repair=repair)
+        raw = script_writer.call_gemini(
+            STORY_SYSTEM_PROMPT + "\n\n" + prompt,
+            max_output_tokens=24576,
+            timeout=480,
+            json_mode=True,
+        )
+        data = _parse_story_json(raw)
+        return [slide for slide in (data.get("slides") or []) if isinstance(slide, dict)]
+
+    def accept_batch(titles, slides):
+        accepted = []
+        for title in titles:
+            valid = valid_act_slides(title, slides)
+            if not valid:
+                continue
+            accepted_slides[title] = valid
+            accepted_chars[title] = dialogue_chars(valid)
+            accepted.append(title)
+        return accepted
+
+    # 小批次首輪：每次最多兩幕，避免大型輸出遺漏尾端章節。
+    for offset in range(0, len(source_acts), batch_size):
+        batch = source_acts[offset:offset + batch_size]
+        for title in batch:
+            act_attempts[title] += 1
+        try:
+            result_slides = request_batch(batch)
+            accepted = accept_batch(batch, result_slides)
+            missing = [title for title in batch if title not in accepted_slides]
+            print(
+                f"[Minimal] 首輪幕次 {offset + 1}～{offset + len(batch)}："
+                f"成功 {len(accepted)}/{len(batch)} 幕；缺漏 {len(missing)} 幕。"
             )
-        ]
-        if not matches:
-            missing.append(title)
-    if missing:
-        print(
-            "[Minimal] 首輪濃縮稿缺少獨立幕次口播，"
-            "先保留目前草稿，交由一次定向補章節／擴寫流程修復："
-            + "；".join(missing[:8])
+        except Exception as error:
+            missing = list(batch)
+            print(
+                f"[Minimal] 首輪小批次模型請求失敗（{error}）；"
+                "保留已完成幕次，改為逐幕請求，不重做整批。"
+            )
+
+        # 只對未通過的幕次逐幕重試；已通過幕次不再送回模型。
+        for title in missing:
+            recovered = False
+            for attempt in range(1, 3):
+                act_attempts[title] += 1
+                try:
+                    retry_slides = request_batch([title], repair=(title in accepted_slides))
+                    valid = valid_act_slides(title, retry_slides)
+                    if valid:
+                        accepted_slides[title] = valid
+                        accepted_chars[title] = dialogue_chars(valid)
+                        recovered = True
+                        print(
+                            f"[Minimal] 單幕修復成功：{title}，"
+                            f"{accepted_chars[title]:,} 字（第 {attempt} 次）。"
+                        )
+                        break
+                except Exception as error:
+                    print(f"[Minimal] 單幕修復暫時失敗：{title}｜{error}")
+            if not recovered:
+                print(f"[Minimal] 單幕修復仍未成功：{title}")
+
+    still_missing = [title for title in source_acts if title not in accepted_slides]
+    if still_missing:
+        raise ValueError(
+            "逐幕濃縮後仍缺少獨立口播，停止製片：" + "；".join(still_missing[:8])
         )
 
-    story = _normalize_story(
-        json.dumps(raw_data, ensure_ascii=False), [], prices, require_source=True
-    )
+    # 逐幕補足字數：只重送低於該幕配置目標的章節，並且只接受更完整的版本。
+    for round_index in range(1, 3):
+        current_total = sum(accepted_chars.values())
+        if current_total >= int(target_min_chars * 0.85):
+            break
+        underlength = [
+            title for title in source_acts
+            if accepted_chars.get(title, 0) < int(act_targets[title] * 0.85)
+        ]
+        if not underlength:
+            underlength = sorted(
+                source_acts, key=lambda title: accepted_chars.get(title, 0) / max(1, act_targets[title])
+            )[:max(1, min(4, len(source_acts)))]
+        print(
+            f"[Minimal] 第 {round_index}/2 輪逐幕篇幅補強："
+            f"目前 {current_total:,} 字；本輪只處理 {len(underlength)} 幕。"
+        )
+        for title in underlength:
+            try:
+                expanded_slides = request_batch([title], repair=True)
+                expanded_valid = valid_act_slides(title, expanded_slides)
+                expanded_chars = dialogue_chars(expanded_valid)
+                if expanded_valid and expanded_chars > accepted_chars.get(title, 0):
+                    accepted_slides[title] = expanded_valid
+                    accepted_chars[title] = expanded_chars
+                    print(f"[Minimal] 幕次補強採用：{title}｜{expanded_chars:,} 字。")
+                else:
+                    print(f"[Minimal] 幕次補強未增加有效口播，保留原稿：{title}。")
+            except Exception as error:
+                print(f"[Minimal] 幕次補強請求失敗，保留已驗證版本：{title}｜{error}")
+
+    slides = []
+    for title in source_acts:
+        slides.extend(accepted_slides[title])
+
+    story_data = {
+        "topic_title": (re.search(r"^主題[：:]\s*(.+)$", material or "", re.MULTILINE) or [None, "深度專題"])[1][:40],
+        "topic_summary": "依照原始研究逐幕整理的深度專題",
+        "broll_keywords": "bitcoin blockchain cryptography financial market",
+        "yt_title": "幣看深潛｜深度研究專題",
+        "opening": [{"role": "男", "text": "歡迎收看《幣看深潛》。今天我們依照完整研究逐幕拆解核心證據、技術機制與風險。"}],
+        "closing_title": "研究結論與仍待驗證的風險",
+        "closing": [
+            {"role": "女", "text": "以上分析區分了原始證據、合理推論與仍待驗證的部分。"},
+            {"role": "男", "text": "這裡是《幣看深潛》，持續追蹤證據、尊重風險。節目內容僅供教育研究，不構成投資建議。"},
+        ],
+        "slides": slides,
+    }
+    raw_story = json.dumps(story_data, ensure_ascii=False)
+    # 原始 JSON 先做逐幕精確標籤驗證，再交給共用標準化器。
+    for title in source_acts:
+        if not valid_act_slides(title, slides):
+            raise ValueError(f"幕次標籤或口播驗證失敗：{title}")
+    story = _normalize_story(raw_story, [], prices, require_source=True)
     normalized_slides = story.get("slides") or []
-    # _normalize_story 會清理顯示文字（例如 AI -> 自動化），因此標準化後不再用原始標題逐字比對；
-    # 改以原始 JSON 已完成逐幕精確標籤驗證為前提，再確認標準化沒有丟頁或清空任何一幕。
-    normalized_missing = [
+    normalized_invalid = [
         index + 1 for index, slide in enumerate(normalized_slides)
         if len(slide.get("source_sections") or []) != 1
         or not any(str(text).strip() for _role, text in (slide.get("dialogue") or []))
     ]
-    if len(normalized_slides) != len(raw_slides) or normalized_missing:
+    if len(normalized_slides) != len(slides) or normalized_invalid:
         raise ValueError(
-            "標準化後章節覆蓋不完整："
-            f"原始 {len(raw_slides)} 頁、標準化 {len(normalized_slides)} 頁、"
-            f"空白或多標籤頁 {normalized_missing[:8]}"
+            f"逐幕濃縮標準化後不完整：原始 {len(slides)} 頁、"
+            f"標準化 {len(normalized_slides)} 頁、無效頁 {normalized_invalid[:8]}"
         )
 
     spoken_chars = (
         sum(len(text) for _, text in (story.get("opening") or []))
-        + sum(len(text) for slide in (story.get("slides") or [])
-              for _, text in (slide.get("dialogue") or []))
+        + sum(len(text) for slide in normalized_slides for _, text in slide.get("dialogue") or [])
         + sum(len(text) for _, text in (story.get("closing") or []))
     )
     minimum_spoken_chars = int(target_min_chars * 0.85)
-    if missing or spoken_chars < minimum_spoken_chars:
-        repair_reasons = []
-        if missing:
-            repair_reasons.append("缺少獨立口播的原始章節：" + "；".join(missing))
-        if spoken_chars < minimum_spoken_chars:
-            repair_reasons.append(
-                f"口播只有 {spoken_chars:,} 字，低於最低要求 {minimum_spoken_chars:,} 字"
-            )
-        print(
-            "[Minimal] 首輪濃縮稿未通過章節／篇幅檢查，"
-            "啟動一次定向補章節與擴寫，不降低品質門檻。原因："
-            + "；".join(repair_reasons)
-        )
-        retry_prompt = f"""你是《幣看深潛》的總編輯。上一輪濃縮稿有章節遺漏或口播篇幅不足，請在保留原始證據與章節結構的前提下，完成一次定向修復。
-
-【硬性篇幅要求】
-- 全集口播字元必須落在 {target_min_chars:,}～{target_max_chars:,} 字；絕不可只交付摘要。
-- 目前稿件口播只有 {spoken_chars:,} 字，最低要求為 {minimum_spoken_chars:,} 字；若已達標，仍須優先補齊上方列出的遺漏章節。
-- 原稿共 {len(source_acts)} 幕，每一幕都必須保留原標題、獨立投影片及實質口播。
-- 上一輪缺漏章節如下，這些章節必須逐一補回，不能只在其他章節順帶提到：
-{json.dumps(missing, ensure_ascii=False)}
-- 若章節本身已存在，請保留並補足其口播；若不存在，必須新增專屬投影片。每張投影片的 source_sections 只能有一個原始幕標題。
-- 不要用 lines、big、visual_prompt 或其他非口播欄位充字數；篇幅必須實際寫在 dialogue.text。
-- 每一幕的口播應包含原稿中的具體數據、日期、比較基準、技術機制、因果推論、案例、反方解釋及風險限制；不得憑空補充。
-- 每幕至少 2～5 段雙人對話；重要章節可拆成多張投影片，但每張只能標記一個原始章節。
-- 不得刪除原稿任何一幕，也不得合併章節。比特汪與以太喵自然交替。
-
-【輸出限制】
-- 只輸出合法 JSON，欄位結構與目前稿件完全相同。
-- 保留 topic_title、topic_summary、opening、closing、slides 等必要欄位。
-- 每張 slide 保留原有 source_sections 的唯一原始章節標籤。
-- 直接補足分析與證據的解說，不要重複背景、空話或灌水。
-
-【目前濃縮稿】
-{json.dumps(raw_data, ensure_ascii=False)}
-
-【完整原始逐字稿】
-{material}
-"""
-        retry_raw = script_writer.call_gemini(
-            STORY_SYSTEM_PROMPT + "\n\n" + retry_prompt,
-            max_output_tokens=32768,
-            timeout=600,
-            json_mode=True,
-        )
-        retry_data = _parse_story_json(retry_raw)
-        retry_slides = retry_data.get("slides") or []
-        retry_missing = []
-        for title in source_acts:
-            matches = [
-                slide for slide in retry_slides
-                if isinstance(slide, dict)
-                and [str(value).strip() for value in (slide.get("source_sections") or [])] == [title]
-                and any(
-                    (str(item.get("text") or "").strip() if isinstance(item, dict)
-                     else str(item[1]).strip() if isinstance(item, (list, tuple)) and len(item) > 1
-                     else "")
-                    for item in (slide.get("dialogue") or [])
-                )
-            ]
-            if not matches:
-                retry_missing.append(title)
-        if retry_missing:
-            raise ValueError(
-                "AI 定向擴寫稿缺少獨立幕次口播：" + "；".join(retry_missing[:8])
-            )
-        retry_story = _normalize_story(
-            json.dumps(retry_data, ensure_ascii=False), [], prices, require_source=True
-        )
-        retry_normalized_slides = retry_story.get("slides") or []
-        retry_invalid = [
-            index + 1 for index, slide in enumerate(retry_normalized_slides)
-            if len(slide.get("source_sections") or []) != 1
-            or not any(str(text).strip() for _role, text in (slide.get("dialogue") or []))
-        ]
-        if len(retry_normalized_slides) != len(retry_slides) or retry_invalid:
-            raise ValueError(
-                "定向擴寫稿標準化後章節覆蓋不完整："
-                f"原始 {len(retry_slides)} 頁、標準化 {len(retry_normalized_slides)} 頁、"
-                f"空白或多標籤頁 {retry_invalid[:8]}"
-            )
-        retry_spoken_chars = (
-            sum(len(text) for _, text in (retry_story.get("opening") or []))
-            + sum(len(text) for slide in retry_normalized_slides
-                  for _, text in (slide.get("dialogue") or []))
-            + sum(len(text) for _, text in (retry_story.get("closing") or []))
-        )
-        if retry_spoken_chars > spoken_chars:
-            story = retry_story
-            normalized_slides = retry_normalized_slides
-            spoken_chars = retry_spoken_chars
-            print(f"[Minimal] 定向擴寫後口播：{spoken_chars:,} 字。")
-        else:
-            print(
-                f"[Minimal] 定向擴寫未增加有效口播（{retry_spoken_chars:,} 字）；"
-                "保留首輪稿並由品質門檻安全中止。"
-            )
-
     if spoken_chars < minimum_spoken_chars:
         raise ValueError(
-            f"濃縮稿只有 {spoken_chars:,} 字，低於目標下限的 85%；"
-            "已嘗試一次定向擴寫仍不足，拒絕產生過短節目。"
+            f"逐幕濃縮後口播只有 {spoken_chars:,} 字，低於最低要求 "
+            f"{minimum_spoken_chars:,} 字；各幕均已獨立補強，拒絕產生過短節目。"
         )
     if spoken_chars > int(target_max_chars * 1.20):
         raise ValueError(
-            f"濃縮稿仍有 {spoken_chars:,} 字，超過目標上限 20%；拒絕再次產生超長影片。"
+            f"逐幕濃縮後口播 {spoken_chars:,} 字，超過目標上限 20%；拒絕產生超長影片。"
         )
+
     story["_transcript_spoken_chars"] = spoken_chars
     story["_transcript_act_count"] = len(source_acts)
     story["_transcript_condensed"] = True
@@ -710,15 +731,16 @@ def _condense_transcript_story(material, prices, source_acts, target_min_chars, 
          "section_coverage_count": len(source_acts),
          "section_coverage_ratio": 1.0,
          "tts_chars_pending": True, "tts_duration_pending": True},
-        slides=story.get("slides") or [],
+        slides=normalized_slides,
         metadata={"sections": source_acts, "topic_title": story.get("topic_title", ""),
-                  "condensed_transcript": True},
+                  "condensed_transcript": True, "repair_mode": "act_by_act"},
     )
     story["content_integrity"] = integrity_report
     write_integrity_report(integrity_report)
     print(
-        f"[Minimal] 超長逐字稿已依幕次編輯濃縮：{spoken_chars:,} 字、"
-        f"{len(source_acts)} 幕，目標 {target_min_chars:,}～{target_max_chars:,} 字。"
+        f"[Minimal] 逐幕濃縮完成：{spoken_chars:,} 字、"
+        f"{len(source_acts)} 幕、{len(normalized_slides)} 頁；"
+        f"目標 {target_min_chars:,}～{target_max_chars:,} 字。"
     )
     return story
 
