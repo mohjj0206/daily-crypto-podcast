@@ -47,6 +47,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Validate collector runtime imports and FFmpeg
+        run: |
+          python scripts/pixabay_asset_collector.py --help >/dev/null
+          command -v ffmpeg >/dev/null || { echo "::error::容器缺少 FFmpeg，無法製作短版素材。"; exit 1; }
+
       - name: Restore encrypted media asset library
         uses: actions/cache/restore@v4
         with:

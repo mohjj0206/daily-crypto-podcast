@@ -13,6 +13,13 @@ import tempfile
 import time
 import urllib.parse
 import urllib.request
+import sys
+
+# Executing a file under scripts/ makes scripts/ (not the repository root) sys.path[0].
+# Add the checkout root so root-level modules and the media package resolve in Actions.
+_REPOSITORY_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _REPOSITORY_ROOT not in sys.path:
+    sys.path.insert(0, _REPOSITORY_ROOT)
 
 import broll_engine
 import media_asset_library
