@@ -256,22 +256,6 @@ jobs:
             !dor_vtober.mp4
           retention-days: 5
 
-      - name: Commit production self-learning history
-        # 正式製片後持久保存選題、B-Roll 搜尋成敗、視覺驗證與渲染效能；測試模式不污染學習資料。
-        if: ${{ inputs.test_mode != true }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          LEARNING_PATHS="history_db assets/production_learning_history.json assets/broll_history.json assets/broll_learning_policy.json"
-          if [ -n "$(git status --porcelain -- $LEARNING_PATHS)" ]; then
-            for path in history_db assets/production_learning_history.json assets/broll_history.json assets/broll_learning_policy.json; do
-              [ -e "$path" ] && git add "$path"
-            done
-            git commit -m "chore: update production self-learning history"
-            git -c rebase.autoStash=true pull --rebase origin main
-            git push origin main
-          fi
-
       - name: Commit and push DCA ledger
         # DCA 帳本只在正式 YouTube 發布時更新，測試或手動關閉上傳時不寫回帳本。
         if: ${{ inputs.test_mode != true && (github.event_name != 'workflow_dispatch' || inputs.enable_youtube_upload == true) }}
@@ -296,6 +280,22 @@ jobs:
           TEST_MODE: ${{ inputs.test_mode || 'false' }}
         run: |
           python3 -m scripts.production_failure_diagnostics --pipeline daily --log production_render.log
+
+      - name: Commit production self-learning history
+        # 正式製片後持久保存選題、B-Roll 搜尋成敗、視覺驗證與渲染效能；測試模式不污染學習資料。
+        if: ${{ inputs.test_mode != true }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          LEARNING_PATHS="history_db assets/production_learning_history.json assets/broll_history.json assets/broll_learning_policy.json"
+          if [ -n "$(git status --porcelain -- $LEARNING_PATHS)" ]; then
+            for path in history_db assets/production_learning_history.json assets/broll_history.json assets/broll_learning_policy.json; do
+              [ -e "$path" ] && git add "$path"
+            done
+            git commit -m "chore: update production self-learning history"
+            git -c rebase.autoStash=true pull --rebase origin main
+            git push origin main
+          fi
 
       - name: Save cross-run production learning history
         id: save_learning_history
