@@ -507,6 +507,9 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "title": title,
                     "slide_text": title + " " + body,
                     "layout": layout,
+                    "layout_type": planned_item.get("layout_type") or "",
+                    "highlight_keywords": planned_item.get("highlight_keywords") or [],
+                    "visual_elements": planned_item.get("visual_elements") or {},
                     "visual_type": visual_type,
                     "composition": planned_item.get("composition") or (
                         "none" if visual_type in ("chart", "native")
@@ -534,6 +537,9 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "accent": color,
                     "compact": ctype == "dca",
                     "layout": layout,
+                    "layout_type": planned_item.get("layout_type") or "",
+                    "highlight_keywords": planned_item.get("highlight_keywords") or [],
+                    "visual_elements": planned_item.get("visual_elements") or {},
                     "visual_style": sdata.get("visual_style") or presentation.visual_style_for_format(sdata.get("format_id")),
                     "compare_positive": compare_positive,
                     "compare_risk": compare_risk,
