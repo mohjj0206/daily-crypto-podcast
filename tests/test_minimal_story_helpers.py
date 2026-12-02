@@ -23,7 +23,8 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
         import inspect
         source = inspect.getsource(build_minimal_story._condense_transcript_story)
         self.assertIn("source_sections", source)
-        self.assertIn("_transcript_section_has_dedicated_narration", source)
+        self.assertIn("source_sections", source)
+        self.assertIn("normalized_missing", source)
         self.assertIn("拒絕產生過短節目", source)
         self.assertIn("拒絕再次產生超長影片", source)
 
