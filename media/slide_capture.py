@@ -202,7 +202,7 @@ def capture_slide_video(
             # Compress browser wall-clock time without changing the authored slide timeline.
             page.evaluate("(speed) => { window.__slideTimeScale = speed; }", capture_speed)
             page.evaluate("() => window.resetSlideRevealClock && window.resetSlideRevealClock()")
-            page.wait_for_timeout(max(1, round(capture_preroll * 1000)))
+            page.wait_for_timeout(max(1, round(capture_preroll * 1000 / capture_speed)))
             capture_offset = time.monotonic() - recording_started_at
             poster_path = os.path.join(record_dir, "poster.png")
             page.screenshot(path=poster_path)
