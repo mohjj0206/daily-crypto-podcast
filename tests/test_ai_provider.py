@@ -4,6 +4,7 @@ import io
 import json
 import os
 import subprocess
+import tempfile
 import unittest
 import urllib.error
 from unittest.mock import patch
@@ -119,6 +120,19 @@ class AIProviderTests(unittest.TestCase):
         ), patch("scripts.ai_provider.subprocess.run", return_value=completed):
             with self.assertRaises(RuntimeError):
                 call_gemini("json prompt", json_mode=True, models=[])
+
+
+    def test_provider_metrics_are_valid_jsonl_records(self):
+        with tempfile.TemporaryDirectory() as directory:
+            metrics_path = os.path.join(directory, "providers.jsonl")
+            with patch.dict(os.environ, {"AI_PROVIDER_METRICS_PATH": metrics_path}):
+                provider._record_provider_metric("gemini", "success", provider.time.monotonic())
+                provider._record_provider_metric("copilot", "error", provider.time.monotonic())
+            with open(metrics_path, "r", encoding="utf-8") as handle:
+                lines = handle.read().splitlines()
+            self.assertEqual(len(lines), 2)
+            rows = [json.loads(line) for line in lines]
+            self.assertEqual([row["provider"] for row in rows], ["gemini", "copilot"])
 
     def test_reuse_script_flag_is_explicit(self):
         with patch.dict(os.environ, {"REUSE_SCRIPT": "true"}):
