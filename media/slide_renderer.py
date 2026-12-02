@@ -12,6 +12,9 @@ from media.slide_design import (
     SLIDE_DESIGN_CSS,
     build_metric_cards_markup,
     build_process_flow_markup,
+    build_timeline_markup,
+    build_bar_comparison_markup,
+    build_metric_spotlight_markup,
     build_news_highlight_markup,
     build_versus_split_markup,
     normalize_slide_design,
@@ -172,6 +175,33 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
 
     if layout == "versus_clash" and layout_type == "versus_split":
         content_markup, reveal_count = build_versus_split_markup(design, slide_data.get("highlight_keywords") or [])
+        if not content_markup:
+            layout = "impact_quote"
+            fallback_quote = highlights[0] if highlights else str(slide_data.get("title") or "")
+            content_markup = '<section class="content impact-quote-layout"><div class="impact-quote-box"><blockquote class="impact-quote-text reveal-node">' + highlight_key_numbers(script_writer.clean_slide_text(fallback_quote), highlight_state) + '</blockquote></div></section>'
+            reveal_count = 1
+    elif layout == "timeline_visual":
+        content_markup, reveal_count = build_timeline_markup(
+            design, slide_data.get("highlight_keywords") or []
+        )
+        if not content_markup:
+            layout = "impact_quote"
+            fallback_quote = highlights[0] if highlights else str(slide_data.get("title") or "")
+            content_markup = '<section class="content impact-quote-layout"><div class="impact-quote-box"><blockquote class="impact-quote-text reveal-node">' + highlight_key_numbers(script_writer.clean_slide_text(fallback_quote), highlight_state) + '</blockquote></div></section>'
+            reveal_count = 1
+    elif layout == "bar_comparison":
+        content_markup, reveal_count = build_bar_comparison_markup(
+            design, slide_data.get("highlight_keywords") or []
+        )
+        if not content_markup:
+            layout = "impact_quote"
+            fallback_quote = highlights[0] if highlights else str(slide_data.get("title") or "")
+            content_markup = '<section class="content impact-quote-layout"><div class="impact-quote-box"><blockquote class="impact-quote-text reveal-node">' + highlight_key_numbers(script_writer.clean_slide_text(fallback_quote), highlight_state) + '</blockquote></div></section>'
+            reveal_count = 1
+    elif layout == "metric_spotlight":
+        content_markup, reveal_count = build_metric_spotlight_markup(
+            design, slide_data.get("highlight_keywords") or []
+        )
         if not content_markup:
             layout = "impact_quote"
             fallback_quote = highlights[0] if highlights else str(slide_data.get("title") or "")
@@ -342,7 +372,7 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
     broll_path = slide_data.get("broll_path")
     visual_type = str(slide_data.get("visual_type") or "broll")
     composition = str(slide_data.get("composition") or "full_bleed")
-    panel_layout_allowed = slide_data.get("layout") not in {"chart_spotlight", "versus_clash", "process_flow"}
+    panel_layout_allowed = slide_data.get("layout") not in {"chart_spotlight", "versus_clash", "process_flow", "timeline_visual", "bar_comparison", "metric_spotlight"}
     use_visual_panel = (
         bool(broll_path) and composition in {"side_panel", "split_panel"}
         and panel_layout_allowed
