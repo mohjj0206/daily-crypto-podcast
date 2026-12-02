@@ -11,7 +11,7 @@ import sys
 import time
 
 
-_TRANSIENT_SERVER_ERROR = re.compile(r"\\bHTTP\\s+(?:500|502|503|504)\\b", re.IGNORECASE)
+_TRANSIENT_SERVER_ERROR = re.compile(r"\bHTTP\s+(?:500|502|503|504)\b", re.IGNORECASE)
 _DEFAULT_MAX_ATTEMPTS = 4
 _DEFAULT_BASE_DELAY_SECONDS = 5
 
@@ -43,7 +43,7 @@ def upload_release_assets(
                 capture_output=True,
                 text=True,
             )
-            output = "\\n".join(
+            output = "\n".join(
                 part for part in (result.stdout or "", result.stderr or "") if part
             )
             if output:
