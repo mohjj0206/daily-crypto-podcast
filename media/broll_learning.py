@@ -167,8 +167,8 @@ def _aggregate_queries(runs):
             row["last_seen"] = max(row["last_seen"], str(run.get("recorded_at_utc") or ""))
     result = {}
     for query, row in totals.items():
-        attempts = row["attempts"]
-        successes = row["successful_runs"]
+        attempts = max(row["attempts"], row["successful_runs"])
+        successes = min(row["successful_runs"], attempts)
         posterior = (successes + 1.0) / (attempts + 2.0)
         confidence = attempts / float(attempts + 4.0)
         exploration = 0.05 / math.sqrt(attempts + 1.0)
