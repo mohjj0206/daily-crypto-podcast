@@ -31,7 +31,9 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
     def test_underlength_condensation_gets_one_expansion_retry_without_lowering_gate(self):
         import inspect
         source = inspect.getsource(build_minimal_story._condense_transcript_story)
-        self.assertIn("啟動一次定向擴寫", source)
+        self.assertIn("if missing or spoken_chars < minimum_spoken_chars", source)
+        self.assertIn("定向補章節與擴寫", source)
+        self.assertIn("json.dumps(missing, ensure_ascii=False)", source)
         self.assertIn("retry_spoken_chars", source)
         self.assertIn("已嘗試一次定向擴寫仍不足", source)
         self.assertIn("拒絕產生過短節目", source)
