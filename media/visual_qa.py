@@ -213,10 +213,24 @@ def audit_rendered_scene_relevance(video_path, visual_timeline, *, max_scenes=12
             continue
         if end <= start:
             continue
+        # Main-renderer slides can contain a real B-roll lead followed by a
+        # native-motion tail. Sample inside the actual B-roll interval rather
+        # than at the midpoint of the entire slide (which may inspect the tail).
+        try:
+            broll_seconds = float(item.get(
+                "pixabay_seconds", item.get("playback_seconds", end - start)
+            ) or 0.0)
+        except (TypeError, ValueError):
+            broll_seconds = 0.0
+        broll_end = min(end, start + max(0.0, broll_seconds))
+        if broll_end <= start:
+            continue
         candidates.append({
             "segment": item.get("segment", item.get("slide")),
             "query": query,
-            "timestamp_seconds": round((start + end) / 2.0, 3),
+            "timestamp_seconds": round((start + broll_end) / 2.0, 3),
+            "broll_start_seconds": round(start, 3),
+            "broll_end_seconds": round(broll_end, 3),
             "source": item.get("source"),
         })
 

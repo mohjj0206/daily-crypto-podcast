@@ -662,6 +662,37 @@ class RenderedVisualQATests(unittest.TestCase):
         self.assertEqual(result["status"], "warning")
         self.assertEqual(result["scenes"][1]["query"], "ethereum validator nodes")
 
+    def test_rendered_scene_relevance_samples_inside_broll_before_native_tail(self):
+        from media.visual_qa import audit_rendered_scene_relevance
+
+        timeline = [{
+            "segment": 7, "start_seconds": 20, "end_seconds": 30,
+            "duration_seconds": 10, "pixabay_seconds": 2,
+            "native_fallback_seconds": 8, "source": "Pixabay",
+            "query": "bitcoin mining facility",
+        }]
+        with patch("media.visual_qa.subprocess.run") as extract, patch(
+            "media.broll_visual_relevance.score_image_relevance",
+            return_value={"available": True, "accepted": True, "score": 0.3},
+        ):
+            result = audit_rendered_scene_relevance("final.mp4", timeline)
+        command = extract.call_args.args[0]
+        self.assertEqual(command[command.index("-ss") + 1], "21.000")
+        self.assertEqual(result["scenes"][0]["broll_start_seconds"], 20.0)
+        self.assertEqual(result["scenes"][0]["broll_end_seconds"], 22.0)
+        self.assertEqual(result["scenes"][0]["timestamp_seconds"], 21.0)
+
+    def test_rendered_scene_relevance_skips_pixabay_label_without_actual_broll_seconds(self):
+        from media.visual_qa import audit_rendered_scene_relevance
+
+        result = audit_rendered_scene_relevance("final.mp4", [{
+            "segment": 8, "start_seconds": 0, "end_seconds": 10,
+            "pixabay_seconds": 0, "source": "Pixabay",
+            "query": "ethereum validator nodes",
+        }])
+        self.assertEqual(result["status"], "not_applicable")
+        self.assertEqual(result["attempted"], 0)
+
     def test_output_validation_attaches_non_blocking_frame_diagnostics(self):
         from media.visual_qa import analyze_rendered_video
 
