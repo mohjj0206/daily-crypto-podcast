@@ -272,6 +272,9 @@ def generate_learning_report(
     run_id = str(qa.get("run_id") or os.environ.get("GITHUB_RUN_ID") or ("local-" + str(os.getpid())))
     pipeline = str(qa.get("pipeline") or "unknown")
     findings = collect_findings(qa)
+    policy_path = policy_path or os.environ.get("BROLL_LEARNING_POLICY") or os.path.join(
+        os.path.dirname(history_path) or ".", "broll_learning_policy.json"
+    )
     broll_learning = update_broll_learning_policy(
         run_id=run_id,
         pipeline=pipeline,
