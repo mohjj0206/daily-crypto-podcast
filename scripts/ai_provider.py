@@ -1,16 +1,20 @@
-"""Gemini and OpenRouter text-generation providers.
+"""Gemini, OpenRouter and GitHub Copilot text-generation providers.
 
-This module owns network-facing AI provider calls. Script composition remains
-in script_writer.py and imports these functions through a compatibility facade.
+Provider order is Gemini -> OpenRouter -> Copilot CLI. Copilot is deliberately
+last-resort, optional, disabled in TEST_MODE, and limited to one invocation per
+Python process. It is used only for text generation; all CLI tools are denied.
 """
 
 import json
 import os
-
-from scripts.production import is_test_mode
+import re
+import shutil
+import subprocess
 import time
 import urllib.error
 import urllib.request
+
+from scripts.production import is_test_mode
 
 
 PRODUCTION_MODELS = [
@@ -26,17 +30,130 @@ TEST_MODELS = [
     "gemini-3.8-flash",
 ]
 
+# Copilot Free is a scarce, user-shared entitlement. Never loop or retry it.
+_copilot_attempted = False
+
 
 def reuse_script_enabled():
     return os.environ.get("REUSE_SCRIPT", "").strip().lower() == "true"
 
 
-def _call_openrouter_fallback(prompt_txt, max_output_tokens=8192, timeout=240):
-    """Gemini 全線失敗時改用 OpenRouter；只接受非空文字，暫時性錯誤會退避重試。"""
+def _record_provider_metric(provider, outcome, started_at, **details):
+    metric = {
+        "provider": provider,
+        "outcome": outcome,
+        "duration_seconds": round(time.monotonic() - started_at, 3),
+    }
+    metric.update(details)
+    print("[AI_PROVIDER_METRIC] " + json.dumps(metric, ensure_ascii=False, sort_keys=True))
+
+
+def _call_copilot_fallback(prompt_txt, max_output_tokens=8192, timeout=240, json_mode=False):
+    """Use the user's Copilot entitlement once, only after Gemini/OpenRouter fail."""
+    global _copilot_attempted
+
+    token = os.environ.get("COPILOT_GITHUB_TOKEN", "").strip()
+    if not token:
+        print("[Copilot] 未設定 COPILOT_GITHUB_TOKEN，略過第三層備援。")
+        return None
+    if is_test_mode():
+        print("[Copilot] TEST_MODE 不消耗個人免費額度，略過。")
+        return None
+    if _copilot_attempted:
+        print("[Copilot] 本次 Python 執行已嘗試過一次，依免費額度保護規則略過。")
+        return None
+
+    executable = shutil.which("copilot")
+    if not executable:
+        print("[Copilot] 執行環境未安裝 Copilot CLI，略過備援。")
+        return None
+
+    _copilot_attempted = True
+    started_at = time.monotonic()
+    tc_rule = (
+        "請全程使用道地台灣繁體中文（台灣財經習慣用語），嚴禁簡體字。"
+        "忠於使用者提供的資料，不得捏造數字、來源或事件。"
+    )
+    format_rule = (
+        "若要求 JSON，請只輸出可解析的純 JSON，不要 Markdown code fence 或解說。"
+        if json_mode else
+        "只輸出可直接使用的完整內容，不要描述你執行了哪些步驟。"
+    )
+    full_prompt = (
+        f"{prompt_txt}\n\n【語言與資料要求】{tc_rule}\n【輸出格式】{format_rule}"
+    )
+    env = os.environ.copy()
+    env["COPILOT_GITHUB_TOKEN"] = token
+    env["COPILOT_AUTO_UPDATE"] = "false"
+    env["CI"] = "true"
+    command = [
+        executable, "-p", full_prompt, "-s",
+        "--deny-tool=shell",
+        "--deny-tool=write",
+        "--deny-tool=read",
+        "--deny-tool=url",
+        "--deny-tool=memory",
+    ]
+
+    try:
+        completed = subprocess.run(
+            command,
+            cwd=os.getcwd(),
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=max(30, int(timeout)),
+            check=False,
+        )
+        if completed.returncode != 0:
+            stderr = (completed.stderr or "").strip()
+            # Avoid dumping credentials or huge provider diagnostics into Actions logs.
+            safe_error = re.sub(r"github_pat_[A-Za-z0-9_]+", "[REDACTED_TOKEN]", stderr)
+            print(f"[Copilot] CLI 失敗（exit={completed.returncode}）：{safe_error[-1200:]}")
+            _record_provider_metric("copilot", "error", started_at, exit_code=completed.returncode)
+            return None
+
+        content = (completed.stdout or "").strip()
+        if not content:
+            print("[Copilot] CLI 回傳空內容，視為備援失敗。")
+            _record_provider_metric("copilot", "empty", started_at)
+            return None
+
+        # Some CLI/model combinations may still wrap JSON in a Markdown fence.
+        if json_mode:
+            candidate = content
+            fenced = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", candidate, flags=re.DOTALL | re.IGNORECASE)
+            if fenced:
+                candidate = fenced.group(1).strip()
+            try:
+                json.loads(candidate)
+            except (TypeError, ValueError, json.JSONDecodeError):
+                print("[Copilot] JSON 模式回應無法解析，拒絕將不完整內容交給製片流程。")
+                _record_provider_metric("copilot", "invalid_json", started_at)
+                return None
+            content = candidate
+
+        print("[Copilot 備援成功] 已取得有效文字；未授予 CLI 任何檔案、Shell 或網路工具權限。")
+        _record_provider_metric("copilot", "success", started_at, output_chars=len(content))
+        return content
+    except subprocess.TimeoutExpired:
+        print("[Copilot] CLI 超時，依免費額度保護規則不重試。")
+        _record_provider_metric("copilot", "timeout", started_at)
+        return None
+    except OSError as error:
+        print(f"[Copilot] CLI 無法啟動：{type(error).__name__}: {error}")
+        _record_provider_metric("copilot", "launch_error", started_at)
+        return None
+
+
+def _call_openrouter_fallback(prompt_txt, max_output_tokens=8192, timeout=240, json_mode=False):
+    """Gemini 失敗時使用 OpenRouter；其失敗後才嘗試 Copilot CLI。"""
     api_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
     if not api_key:
-        print("[OpenRouter] 未設定 OPENROUTER_API_KEY，略過備援。")
-        return None
+        print("[OpenRouter] 未設定 OPENROUTER_API_KEY，略過第二層備援。")
+        return _call_copilot_fallback(
+            prompt_txt, max_output_tokens=max_output_tokens, timeout=timeout, json_mode=json_mode
+        )
 
     tc_rule = (
         "請全程使用道地台灣繁體中文（台灣財經習慣用語），嚴禁簡體字；"
@@ -81,7 +198,6 @@ def _call_openrouter_fallback(prompt_txt, max_output_tokens=8192, timeout=240):
                 message = choices[0].get("message") if choices else None
                 content = message.get("content") if isinstance(message, dict) else None
 
-                # 部分供應商可能回傳 content=null/空字串；不能把它誤判為備援成功。
                 if isinstance(content, list):
                     content = "".join(
                         item.get("text", "") for item in content
@@ -93,13 +209,13 @@ def _call_openrouter_fallback(prompt_txt, max_output_tokens=8192, timeout=240):
                 print(f"[OpenRouter 備援成功] 模型：{or_model}")
                 return content.strip()
 
-            except urllib.error.HTTPError as e:
-                err_msg = e.read().decode("utf-8", errors="ignore")
-                print(f"OpenRouter API Error ({e.code}) for model '{or_model}': {err_msg}")
-                last_err = e
-                if e.code in transient_http_codes and attempt < 2:
+            except urllib.error.HTTPError as error:
+                err_msg = error.read().decode("utf-8", errors="ignore")
+                print(f"OpenRouter API Error ({error.code}) for model '{or_model}': {err_msg[-1200:]}")
+                last_err = error
+                if error.code in transient_http_codes and attempt < 2:
                     wait_seconds = min(2 ** (attempt + 1), 8)
-                    retry_after = e.headers.get("Retry-After") if e.headers else None
+                    retry_after = error.headers.get("Retry-After") if error.headers else None
                     if retry_after:
                         try:
                             wait_seconds = min(max(float(retry_after), 1), 30)
@@ -109,37 +225,46 @@ def _call_openrouter_fallback(prompt_txt, max_output_tokens=8192, timeout=240):
                     time.sleep(wait_seconds)
                     continue
                 break
-            except (TimeoutError, urllib.error.URLError, ConnectionError) as e:
-                print(f"OpenRouter model '{or_model}' connection error: {e}")
-                last_err = e
+            except (TimeoutError, urllib.error.URLError, ConnectionError) as error:
+                print(f"OpenRouter model '{or_model}' connection error: {error}")
+                last_err = error
                 if attempt < 2:
                     wait_seconds = min(2 ** (attempt + 1), 8)
                     print(f"[OpenRouter] {wait_seconds} 秒後重試 ({attempt + 1}/2)。")
                     time.sleep(wait_seconds)
                     continue
                 break
-            except (ValueError, KeyError, IndexError, json.JSONDecodeError) as e:
-                print(f"OpenRouter model '{or_model}' 回應格式無效：{e}")
-                last_err = e
+            except (ValueError, KeyError, IndexError, json.JSONDecodeError) as error:
+                print(f"OpenRouter model '{or_model}' 回應格式無效：{error}")
+                last_err = error
                 break
-            except Exception as e:
-                print(f"Error calling OpenRouter model '{or_model}': {e}")
-                last_err = e
+            except Exception as error:
+                print(f"Error calling OpenRouter model '{or_model}': {error}")
+                last_err = error
                 break
 
+    print(f"[OpenRouter] 所有免費模型皆未能產生有效文字；最後錯誤：{last_err}")
+    copilot_result = _call_copilot_fallback(
+        prompt_txt, max_output_tokens=max_output_tokens, timeout=timeout, json_mode=json_mode
+    )
+    if isinstance(copilot_result, str) and copilot_result.strip():
+        return copilot_result
     if last_err:
-        raise RuntimeError(f"Gemini 與 OpenRouter 備援模型皆未能產生有效文字；最後錯誤：{last_err}") from last_err
-    raise RuntimeError("Gemini 與 OpenRouter 備援模型皆未能產生有效文字。")
+        raise RuntimeError(
+            f"Gemini 與 OpenRouter 備援模型皆未能產生有效文字；最後錯誤：{last_err}"
+        ) from last_err
+    return None
 
 
 def call_gemini(prompt_txt, max_output_tokens=8192, timeout=240, json_mode=False, models=None):
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if models:
         models = list(models)
     else:
         models = list(TEST_MODELS if is_test_mode() else PRODUCTION_MODELS)
     custom_model = os.environ.get("GEMINI_MODEL", "").strip()
     if custom_model:
-        models = [custom_model] + [m for m in models if m != custom_model]
+        models = [custom_model] + [model for model in models if model != custom_model]
 
     last_err = None
     generation_config = {"maxOutputTokens": max_output_tokens}
@@ -148,74 +273,80 @@ def call_gemini(prompt_txt, max_output_tokens=8192, timeout=240, json_mode=False
             "maxOutputTokens": max_output_tokens,
             "responseMimeType": "application/json",
         }
-    for model in models:
-        g_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={os.environ['GEMINI_API_KEY'].strip()}"
-        body = json.dumps({
-            "contents": [{"parts": [{"text": prompt_txt}]}],
-            "generationConfig": generation_config,
-        }).encode("utf-8")
-        # A 503/429 is often a short-lived capacity spike. Retry once before
-        # abandoning this model; keep the retry bounded so CI cannot hang.
-        for attempt in range(2):
-            req = urllib.request.Request(g_url, data=body, headers={"Content-Type": "application/json"}, method="POST")
-            try:
-                res = json.loads(urllib.request.urlopen(req, timeout=timeout).read().decode("utf-8"))
-                text = res["candidates"][0]["content"]["parts"][0]["text"]
-                if isinstance(text, str) and text.strip():
-                    return text.strip()
-                raise ValueError(f"Gemini model '{model}' returned empty content")
-            except urllib.error.HTTPError as e:
-                err_msg = e.read().decode("utf-8", errors="ignore")
-                print(f"Gemini API Error ({e.code}) for model '{model}': {err_msg}")
-                last_err = e
-                transient = e.code in (408, 425, 429, 500, 502, 503, 504)
-                if transient and attempt == 0:
-                    retry_after = e.headers.get("Retry-After") if e.headers else None
-                    try:
-                        wait_seconds = min(max(float(retry_after), 1), 20) if retry_after else 2
-                    except (TypeError, ValueError):
-                        wait_seconds = 2
-                    print(f"[Gemini] 暫時性 HTTP {e.code}，{wait_seconds:.0f} 秒後重試模型 {model}。")
-                    time.sleep(wait_seconds)
-                    continue
-                print(f"Gemini model '{model}' failed; switching to next model.")
-                break
-            except (TimeoutError, urllib.error.URLError, ConnectionError) as e:
-                print(f"Gemini model '{model}' timed out or lost connection: {e}")
-                last_err = e
-                if attempt == 0:
-                    time.sleep(2)
-                    continue
-                break
-            except Exception as e:
-                print(f"Error calling Gemini model '{model}': {e}")
-                last_err = e
-                break
 
-    # Gemini 全線失敗（503/429/連線異常），自動切換 OpenRouter 免費模型第二備援。
-    # 必須明確驗證回傳內容，避免空值或無效結果被誤判為成功，
-    # 也避免 OpenRouter 已成功時仍落入下方 raise last_err。
+    if not api_key:
+        print("[Gemini] 未設定 GEMINI_API_KEY，略過第一層備援。")
+    else:
+        for model in models:
+            g_url = (
+                f"https://generativelanguage.googleapis.com/v1beta/models/"
+                f"{model}:generateContent?key={api_key}"
+            )
+            body = json.dumps({
+                "contents": [{"parts": [{"text": prompt_txt}]}],
+                "generationConfig": generation_config,
+            }).encode("utf-8")
+            for attempt in range(2):
+                req = urllib.request.Request(
+                    g_url, data=body, headers={"Content-Type": "application/json"}, method="POST"
+                )
+                try:
+                    res = json.loads(urllib.request.urlopen(req, timeout=timeout).read().decode("utf-8"))
+                    text = res["candidates"][0]["content"]["parts"][0]["text"]
+                    if isinstance(text, str) and text.strip():
+                        return text.strip()
+                    raise ValueError(f"Gemini model '{model}' returned empty content")
+                except urllib.error.HTTPError as error:
+                    err_msg = error.read().decode("utf-8", errors="ignore")
+                    print(f"Gemini API Error ({error.code}) for model '{model}': {err_msg[-1200:]}")
+                    last_err = error
+                    transient = error.code in (408, 425, 429, 500, 502, 503, 504)
+                    if transient and attempt == 0:
+                        retry_after = error.headers.get("Retry-After") if error.headers else None
+                        try:
+                            wait_seconds = min(max(float(retry_after), 1), 20) if retry_after else 2
+                        except (TypeError, ValueError):
+                            wait_seconds = 2
+                        print(f"[Gemini] 暫時性 HTTP {error.code}，{wait_seconds:.0f} 秒後重試模型 {model}。")
+                        time.sleep(wait_seconds)
+                        continue
+                    print(f"Gemini model '{model}' failed; switching to next model.")
+                    break
+                except (TimeoutError, urllib.error.URLError, ConnectionError) as error:
+                    print(f"Gemini model '{model}' timed out or lost connection: {error}")
+                    last_err = error
+                    if attempt == 0:
+                        time.sleep(2)
+                        continue
+                    break
+                except Exception as error:
+                    print(f"Error calling Gemini model '{model}': {error}")
+                    last_err = error
+                    break
+
+    # Keep the original compatibility facade: OpenRouter is always attempted
+    # before Copilot, including when Gemini credentials are absent.
     try:
         fallback = _call_openrouter_fallback(
             prompt_txt,
             max_output_tokens=max_output_tokens,
             timeout=timeout,
+            json_mode=json_mode,
         )
     except Exception as fallback_err:
-        print(f"[AI 備援失敗] OpenRouter 無法完成請求：{fallback_err}")
+        print(f"[AI 備援失敗] OpenRouter／Copilot 無法完成請求：{fallback_err}")
         if last_err:
             raise RuntimeError(
-                f"Gemini 模型全部失敗，OpenRouter 備援也失敗。"
-                f"Gemini 最後錯誤：{last_err}；OpenRouter 錯誤：{fallback_err}"
+                f"Gemini 模型全部失敗，後續備援也失敗。"
+                f"Gemini 最後錯誤：{last_err}；備援錯誤：{fallback_err}"
             ) from fallback_err
         raise
 
     if isinstance(fallback, str) and fallback.strip():
-        print("[AI 備援] 已取得有效文字，回傳 OpenRouter 結果。")
+        print("[AI 備援] 已取得有效文字，回傳後續備援結果。")
         return fallback.strip()
-
     if last_err:
         raise RuntimeError(
-            f"Gemini 模型全部失敗，OpenRouter 未回傳有效內容。最後 Gemini 錯誤：{last_err}"
+            f"Gemini 模型全部失敗，後續備援未回傳有效內容。最後 Gemini 錯誤：{last_err}"
         ) from last_err
-    raise RuntimeError("No Gemini models available; OpenRouter returned no usable content.")
+    raise RuntimeError("No configured AI provider returned usable content.")
