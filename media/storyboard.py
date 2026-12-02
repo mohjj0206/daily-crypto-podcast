@@ -83,6 +83,7 @@ def normalize_scene(scene, index, *, fallback_query=""):
         design = normalize_slide_design(scene, index)
         normalized.update({
             "layout_type": design["layout_type"],
+            "_layout_type_explicit": design["_layout_type_explicit"],
             "highlight_keywords": design["highlight_keywords"],
             "visual_elements": design["visual_elements"],
         })
