@@ -107,6 +107,7 @@ def capture_failure_diagnostics(
             update_broll_learning_policy(
                 run_id=run_id,
                 pipeline=pipeline,
+                qa_report_path=qa_path,
                 stage_timings_path=env.get("PRODUCTION_STAGE_TIMINGS", "production_stage_timings.jsonl"),
                 policy_path=env.get("BROLL_LEARNING_POLICY", "assets/broll_learning_policy.json"),
             )
