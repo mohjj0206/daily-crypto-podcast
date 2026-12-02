@@ -38,3 +38,8 @@ The manual preview publisher now requires an explicit QA report path in `publish
 ## Rendered scene relevance evidence status
 
 The post-render quality audit distinguishes a successful scene check from unavailable CLIP/frame evidence. All-unavailable samples are reported as `not_checked`; a mixture of accepted and unavailable samples is `partial`; rejected scene matches remain `warning`. An attempted sample count alone is never treated as proof of successful semantic validation. Overall quality status preserves both `partial` and `not_checked` dimensions instead of turning them into a pass.
+
+
+## B-roll scene QA samples the actual B-roll window
+
+A rendered slide can combine a Pixabay clip with a native-motion tail. Scene relevance QA now samples the midpoint of the recorded B-roll interval, not the midpoint of the entire slide, so it does not accidentally judge the native tail against the B-roll search query. A scene explicitly reporting zero B-roll seconds is excluded from CLIP scene checks.
