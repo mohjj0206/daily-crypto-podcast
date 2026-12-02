@@ -93,6 +93,19 @@ class StoryboardSchemaTests(unittest.TestCase):
         self.assertEqual(slides[0]["broll_query"], "bitcoin mining economics")
         self.assertEqual(storyboard["scene_count"], 1)
 
+    def test_storyboard_carries_validated_editorial_design_fields(self):
+        storyboard = normalize_storyboard([{
+            "title": "BTC 關鍵數據",
+            "layout_type": "metric_cards",
+            "highlight_keywords": ["BTC", "MVRV"],
+            "visual_elements": {"cards": [{"label": "BTC", "value": "$90,000", "trend": "+2%"}]},
+        }])
+        scene = storyboard["scenes"][0]
+        self.assertEqual(storyboard["schema_version"], 4)
+        self.assertEqual(scene["layout_type"], "metric_cards")
+        self.assertEqual(scene["highlight_keywords"], ["BTC", "MVRV"])
+        self.assertEqual(scene["visual_elements"]["cards"][0]["label"], "BTC")
+
     def test_fallback_builder_failure_does_not_break_normalization(self):
         def broken(_slide):
             raise RuntimeError("not available")
