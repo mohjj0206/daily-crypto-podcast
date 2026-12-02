@@ -2,7 +2,9 @@
 
 import re
 
-STORYBOARD_VERSION = 3
+from media.slide_design import normalize_slide_design
+
+STORYBOARD_VERSION = 4
 VISUAL_TYPES = {"broll", "photo", "chart", "infographic", "native"}
 COMPOSITIONS = {"side_panel", "full_bleed", "split_panel", "chart_support", "none"}
 MOTIONS = {
@@ -64,7 +66,7 @@ def normalize_scene(scene, index, *, fallback_query=""):
     if not isinstance(raw_flow_steps, list):
         raw_flow_steps = []
     flow_steps = [_clean(step, 80) for step in raw_flow_steps if _clean(step, 80)][:4]
-    return {
+    normalized = {
         "scene_id": scene_id,
         "layout": layout,
         "flow_steps": flow_steps,
@@ -77,6 +79,15 @@ def normalize_scene(scene, index, *, fallback_query=""):
         "emphasis_words": emphasis,
         "transition": transition,
     }
+    if any(key in scene for key in ("layout_type", "highlight_keywords", "visual_elements")):
+        design = normalize_slide_design(scene, index)
+        normalized.update({
+            "layout_type": design["layout_type"],
+            "_layout_type_explicit": design["_layout_type_explicit"],
+            "highlight_keywords": design["highlight_keywords"],
+            "visual_elements": design["visual_elements"],
+        })
+    return normalized
 
 
 def normalize_storyboard(slides, *, fallback_query_builder=None):

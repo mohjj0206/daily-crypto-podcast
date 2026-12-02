@@ -5,6 +5,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from media.storyboard import apply_storyboard
+from media.slide_design import normalize_slide_design
 from scripts.content_integrity import build_integrity_report, write_integrity_report, spoken_char_count
 
 from presentation import (
@@ -184,6 +185,9 @@ def generate_script(mdata, dca_data, config):
             daily_learner.remember_catchphrases(cached.get("catchphrases"), is_test=False)
         cached_script = cached.get("full_script") or ""
         cached_slides = cached.get("visual_slides") or []
+        for cached_index, cached_slide in enumerate(cached_slides, 1):
+            if isinstance(cached_slide, dict):
+                cached_slide.update(normalize_slide_design(cached_slide, cached_index))
         cached_entries = mdata.get("entries") or []
         news_rows = []
         for index, item in enumerate(cached_entries, 1):
@@ -402,7 +406,7 @@ def generate_script(mdata, dca_data, config):
 2. 列出支持核心問題的關鍵證據，優先交叉驗證不同來源；注意來源是否為原始資料、統計口徑、時間範圍及資料延遲。若只有單一來源或來源品質有限，明確降低結論強度，不可把「至少兩個來源」當成形式門檻，也不可補造證據。
 3. 對每個重要推論找出至少一個替代解釋或反證方向；特別避免把鏈上地址直接等同真實主體、把相關性說成因果、把協議使用量直接等同代幣價值。
 4. 決定敘事應從哪個問題或事件開始、如何推進、在哪裡收束；不必包含傳統開場、行情快篩、多空辯論、預測或投資心法。
-5. 從以下 {candidate_count} 個候選視覺素材中，依敘事需要挑選 1 到 {candidate_count} 張並重新排序，不可為湊數選無關素材。每張回傳 source_slot 與具體 title，source_slot 不可重複，並指定 visual_type、composition、visual_query（英文具體搜尋詞，對應本頁事件／機制／數據）、visual_prompt、motion、overlay_text、emphasis_words。visual_type 僅可為 broll、photo、chart、infographic、native；嚴禁 vector、illustration、icon pack、flat vector、卡通插畫或抽象圖示。視覺素材一律優先真實事件影片／攝影照片；先搜尋影片，影片無合格素材時才搜尋真實照片並製作緩慢推鏡，不可用向量圖或插畫補位。composition 僅可為 side_panel、full_bleed、split_panel、chart_support、none：真實事件可 full_bleed，照片可 side_panel，原生圖表以 chart_support／none 為主；每頁只保留一個視覺焦點，避免文字與素材互相擠壓。數據頁優先 chart 或 infographic；visual_query 不得只寫 bitcoin、crypto、finance 等泛詞。標題必須是完整、可獨立理解的編輯主標，直接點出本頁事件、核心衝突、關鍵數字或結論至少一項；不可只取原始新聞標題或口播句子的前 6～10 個字，不可用半句、泛稱或「市場焦點」等模板。標題以 8～18 個中文字為佳，採具體主詞＋事件／轉折／影響的結構；相鄰頁標題不得重複句型。候選素材：{slide_slots}。若本集啟用 DCA，必須保留候選編號 {dca_candidate_slot} 的模擬帳本圖卡。
+5. 從以下 {candidate_count} 個候選視覺素材中，依敘事需要挑選 1 到 {candidate_count} 張並重新排序，不可為湊數選無關素材。每張回傳 source_slot 與具體 title，source_slot 不可重複，並指定 visual_type、composition、visual_query（英文具體搜尋詞，對應本頁事件／機制／數據）、visual_prompt、motion、overlay_text、emphasis_words。visual_type 僅可為 broll、photo、chart、infographic、native；嚴禁 vector、illustration、icon pack、flat vector、卡通插畫或抽象圖示。視覺素材一律優先真實事件影片／攝影照片；先搜尋影片，影片無合格素材時才搜尋真實照片並製作緩慢推鏡，不可用向量圖或插畫補位。composition 僅可為 side_panel、full_bleed、split_panel、chart_support、none：真實事件可 full_bleed，照片可 side_panel，原生圖表以 chart_support／none 為主；每頁只保留一個視覺焦點，避免文字與素材互相擠壓。數據頁優先 chart 或 infographic；visual_query 不得只寫 bitcoin、crypto、finance 等泛詞。 每張分鏡還必須輸出 layout_type、highlight_keywords、visual_elements：layout_type 只能是 quote_impact（金句主視覺）、versus_split（兩側觀點比較）、news_highlight（新聞佐證與重點標記）、metric_cards（2～4 張關鍵數據卡）；highlight_keywords 必須是 1～3 個確實出現在本頁標題／正文／數據中的字詞或數字；visual_elements 必須依版型提供結構化內容。versus_split 必須提供 left_title、left_points、right_title、right_points；左側固定呈現支持／看漲論點（綠色），右側固定呈現風險／反方論點（紅色）；news_highlight 必須提供 source、headline、excerpt、takeaway；metric_cards 必須提供 cards 陣列，每張含 label、value、trend、detail；quote_impact 可提供 quote、supporting_points、speaker_tag（主播／講者標籤）與 asset_tag（幣種／主題標籤）。不得捏造來源、數字或對照立場；資料不足時改選 quote_impact。標題必須是完整、可獨立理解的編輯主標，直接點出本頁事件、核心衝突、關鍵數字或結論至少一項；不可只取原始新聞標題或口播句子的前 6～10 個字，不可用半句、泛稱或「市場焦點」等模板。標題以 8～18 個中文字為佳，採具體主詞＋事件／轉折／影響的結構；相鄰頁標題不得重複句型。候選素材：{slide_slots}。若本集啟用 DCA，必須保留候選編號 {dca_candidate_slot} 的模擬帳本圖卡。
 6. narrative_flow 用自然語言描述本集實際敘事順序、主題間因果關係、哪些主題應深入、哪些只需帶過；不得用第一幕、第二幕、第三幕或任何固定段落數。
 7. slide_news：最多 3 筆真正適合做新聞圖卡的新聞摘要；每筆必須提供 source_news_number（對應下方新聞清單編號）及 source_title（原始新聞標題），不可自行創造來源或把不同事件合併；沒有足夠新聞就回傳較少筆，不要硬湊。
 8. slide_week：只有當今日資料足以支持未來 24 小時條件推演時才提供，最多 3 條；不適用時回傳空陣列。
@@ -425,7 +429,7 @@ def generate_script(mdata, dca_data, config):
   "evidence_notes": "本集證據清單，標示資料來源、日期/期間、口徑與限制",
   "counter_evidence": "最強反方證據或替代解釋",
   "unknowns": "尚未能確認、會影響結論的關鍵未知",
-  "slide_plan": [{{"source_slot": 1, "title": "完整編輯主標", "visual_type": "broll|photo|chart|infographic|native", "composition": "side_panel|full_bleed|split_panel|chart_support|none", "visual_query": "具體英文搜尋詞", "visual_prompt": "構圖與視覺主體描述", "motion": "slow_zoom_in|slow_zoom_out|pan_left|pan_right|pan_up|pan_down|parallax|static", "overlay_text": "畫面重點短句", "emphasis_words": ["重點詞"], "transition": "fade|cut|dissolve|wipe"}}],
+  "slide_plan": [{{"source_slot": 1, "title": "完整編輯主標", "layout_type": "quote_impact|versus_split|news_highlight|metric_cards", "highlight_keywords": ["關鍵字或數字"], "visual_elements": {{"quote": "金句", "supporting_points": [], "speaker_tag": "以太喵", "asset_tag": "BTC", "left_title": "左側標題", "left_points": [], "right_title": "右側標題", "right_points": [], "source": "已提供來源", "headline": "新聞標題", "excerpt": "新聞佐證摘要", "takeaway": "核心結論", "cards": [{{"label": "指標", "value": "數值", "trend": "變化", "detail": "口徑"}}]}}, "visual_type": "broll|photo|chart|infographic|native", "composition": "side_panel|full_bleed|split_panel|chart_support|none", "visual_query": "具體英文搜尋詞", "visual_prompt": "構圖與視覺主體描述", "motion": "slow_zoom_in|slow_zoom_out|pan_left|pan_right|pan_up|pan_down|parallax|static", "overlay_text": "畫面重點短句", "emphasis_words": ["重點詞"], "transition": "fade|cut|dissolve|wipe"}}],
   "slide_news": [{{"source_news_number": 1, "source_title": "原始新聞標題", "slide_title": "圖卡標題", "positive": "有來源支持的事實", "risk": "限制或反方"}}],
   "slide_week": []
 }}"""
@@ -448,7 +452,7 @@ def generate_script(mdata, dca_data, config):
         title = clean_slide_title(str(item.get("title") or slide.get("title") or ""))
         if title:
             slide["title"] = title
-        for field in ("visual_type", "composition", "visual_query", "visual_prompt", "motion", "overlay_text", "emphasis_words", "transition"):
+        for field in ("visual_type", "composition", "visual_query", "visual_prompt", "motion", "overlay_text", "emphasis_words", "transition", "layout_type", "highlight_keywords", "visual_elements"):
             if field in item:
                 slide[field] = item[field]
         selected_plan.append(slide)
@@ -487,6 +491,7 @@ def generate_script(mdata, dca_data, config):
     slide_count = len(visual_plan)
     for index, slide in enumerate(visual_plan):
         slide["layout"] = assign_daily_layout(slide, index)
+        slide.update(normalize_slide_design(slide, index + 1))
         slide["broll_query"] = assign_broll_query(slide)
     storyboard = apply_storyboard(
         visual_plan,

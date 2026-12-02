@@ -8,6 +8,13 @@ import os
 from media.slide_capture import capture_slide_video
 from media.slide_motion import MOTION_CSS, build_motion_script
 from media.visual_composition import VISUAL_PANEL_CSS, build_visual_panel_markup
+from media.slide_design import (
+    SLIDE_DESIGN_CSS,
+    build_metric_cards_markup,
+    build_news_highlight_markup,
+    build_versus_split_markup,
+    normalize_slide_design,
+)
 
 
 def build_reveal_end_timestamps(reveal_timestamps, window_sec, hold_seconds=3.2):
@@ -35,6 +42,10 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
     if dur_sec <= 0:
         raise ValueError(f"Slide {idx} duration must be positive.")
 
+    slide_data = dict(slide_data or {})
+    slide_data.update(normalize_slide_design(slide_data, idx))
+    design = slide_data.get("visual_elements") or {}
+    layout_type = slide_data.get("layout_type")
     highlights = slide_data.get("highlights", [])
     if isinstance(highlights, str):
         highlights = highlights.splitlines()
@@ -99,6 +110,21 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
             )
 
     raw_layout = slide_data.get("layout")
+    if layout_type == "quote_impact":
+        quote = design.get("quote")
+        if quote:
+            highlights = [quote] + list(design.get("supporting_points") or [])
+    elif layout_type == "versus_split":
+        left_points = list(design.get("left_points") or [])
+        right_points = list(design.get("right_points") or [])
+        # Existing renderer places the risk panel on the left and support panel on the right.
+        if left_points:
+            slide_data["compare_risk"] = "；".join(left_points)
+            slide_data["compare_risk_label"] = design.get("left_title") or "左側觀點"
+        if right_points:
+            slide_data["compare_positive"] = "；".join(right_points)
+            slide_data["compare_positive_label"] = design.get("right_title") or "右側觀點"
+    raw_layout = slide_data.get("layout")
     layout_alias = {
         "compare": "versus_clash",
         "chart": "chart_spotlight",
@@ -106,7 +132,7 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
         "summary": "impact_quote",
     }
     layout = layout_alias.get(raw_layout, raw_layout)
-    if layout not in {"impact_quote", "versus_clash", "chart_spotlight", "timeline_steps"}:
+    if layout not in {"impact_quote", "versus_clash", "chart_spotlight", "timeline_steps", "news_highlight", "metric_cards"}:
         layout = "chart_spotlight" if chart_markup else "impact_quote"
     if layout == "chart_spotlight" and not chart_markup:
         layout = "impact_quote"
@@ -143,7 +169,32 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
         else ""
     )
 
-    if layout == "versus_clash":
+    if layout == "versus_clash" and layout_type == "versus_split":
+        content_markup, reveal_count = build_versus_split_markup(design, slide_data.get("highlight_keywords") or [])
+        if not content_markup:
+            layout = "impact_quote"
+            fallback_quote = highlights[0] if highlights else str(slide_data.get("title") or "")
+            content_markup = '<section class="content impact-quote-layout"><div class="impact-quote-box"><blockquote class="impact-quote-text reveal-node">' + highlight_key_numbers(script_writer.clean_slide_text(fallback_quote), highlight_state) + '</blockquote></div></section>'
+            reveal_count = 1
+    elif layout == "news_highlight":
+        content_markup, reveal_count = build_news_highlight_markup(design, slide_data.get("highlight_keywords") or [])
+        if not content_markup:
+            layout = "impact_quote"
+            fallback_items = [item for item in highlights if str(item).strip()]
+            core_quote = fallback_items[0] if fallback_items else str(slide_data.get("title") or "")
+            quote_markup = highlight_key_numbers(script_writer.clean_slide_text(core_quote), highlight_state)
+            content_markup = '<section class="content impact-quote-layout"><div class="impact-quote-box"><blockquote class="impact-quote-text reveal-node">' + quote_markup + '</blockquote></div></section>'
+            reveal_count = 1
+    elif layout == "metric_cards":
+        content_markup, reveal_count = build_metric_cards_markup(design, slide_data.get("highlight_keywords") or [])
+        if not content_markup:
+            layout = "impact_quote"
+            fallback_items = [item for item in highlights if str(item).strip()]
+            core_quote = fallback_items[0] if fallback_items else str(slide_data.get("title") or "")
+            quote_markup = highlight_key_numbers(script_writer.clean_slide_text(core_quote), highlight_state)
+            content_markup = '<section class="content impact-quote-layout"><div class="impact-quote-box"><blockquote class="impact-quote-text reveal-node">' + quote_markup + '</blockquote></div></section>'
+            reveal_count = 1
+    elif layout == "versus_clash":
         positive_markup = highlight_key_numbers(
             script_writer.clean_slide_text(compare_positive), highlight_state
         )
@@ -227,9 +278,13 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
             for sub in sub_lines
         )
         reveal_count = 1 + len(sub_lines)
-        impact_tag = html.escape(str(slide_data.get("eyebrow") or "").strip())
-        impact_tag_markup = (
-            f'<span class="impact-tag">{impact_tag}</span>' if impact_tag else ""
+        impact_tags = [
+            html.escape(str(value).strip())
+            for value in (design.get("asset_tag"), design.get("speaker_tag"), slide_data.get("eyebrow"))
+            if str(value or "").strip()
+        ][:3]
+        impact_tag_markup = "".join(
+            f'<span class="impact-tag">{tag}</span>' for tag in impact_tags
         )
         content_markup = (
             '<section class="content impact-quote-layout">'
@@ -277,7 +332,7 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
     broll_path = slide_data.get("broll_path")
     visual_type = str(slide_data.get("visual_type") or "broll")
     composition = str(slide_data.get("composition") or "full_bleed")
-    panel_layout_allowed = slide_data.get("layout") not in {"chart_spotlight", "versus_clash"}
+    panel_layout_allowed = slide_data.get("layout") not in {"chart_spotlight", "versus_clash", "news_highlight", "metric_cards"}
     use_visual_panel = (
         bool(broll_path) and composition in {"side_panel", "split_panel"}
         and panel_layout_allowed
@@ -334,6 +389,11 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
 <style>
 {presentation.dark_css(bool(broll_markup))}
 {VISUAL_PANEL_CSS}
+{SLIDE_DESIGN_CSS}
+.slide-stage .metric-cards-layout .reveal-node.is-dimmed{display:flex!important;opacity:.72!important;visibility:visible!important;transform:scale(.985)!important;}
+.slide-stage .metric-cards-layout .reveal-node.is-active{display:flex!important;opacity:1!important;visibility:visible!important;transform:scale(1.02)!important;}
+.slide-stage .news-highlight-layout .reveal-node.is-dimmed{display:block!important;opacity:.78!important;visibility:visible!important;transform:none!important;}
+.slide-stage .news-highlight-layout .reveal-node.is-active{display:block!important;opacity:1!important;visibility:visible!important;transform:none!important;}
 .visual-composition {{ display:grid; grid-template-columns:minmax(0,1.28fr) minmax(300px,.72fr); gap:22px; flex:1 1 auto; min-height:0; }}
 .visual-composition__content {{ min-width:0; min-height:0; overflow:hidden; }}
 .visual-composition__content > .content {{ height:100%; }}
@@ -1302,7 +1362,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
     let clockOffset = 0;
     function apply(activeIndex) {{
       const hasActiveOverlay = activeIndex >= 0 && activeIndex < nodes.length;
-      const cumulativeTimeline = !!document.querySelector(".timeline-steps-layout");
+      const cumulativeTimeline = !!document.querySelector(".timeline-steps-layout, .metric-cards-layout, .news-highlight-layout");
       const arrows = Array.from(document.querySelectorAll(".timeline-arrow"));
       if (frame) frame.classList.toggle("is-overlay-hidden", !hasActiveOverlay);
       for (let i = 0; i < nodes.length; i++) {{

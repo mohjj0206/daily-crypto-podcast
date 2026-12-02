@@ -116,6 +116,16 @@ def build_motion_script(duration, mode="daily", motion="auto"):
       {opacity:1, transform:"translateY(0) scale(1.015)", offset:.72},
       {opacity:1, transform:"translateY(0) scale(1)"}
     ], {duration:680});
+    const metricValue = el.querySelector && el.querySelector(".metric-value");
+    if (metricValue) play(metricValue, [
+      {opacity:.25, transform:"scale(.72)"},
+      {opacity:1, transform:"scale(1.12)", offset:.72},
+      {opacity:1, transform:"scale(1)"}
+    ], {duration:760, delay:120, easing:"cubic-bezier(.16,1,.3,1)"});
+    if (el.querySelectorAll) el.querySelectorAll(".news-marker").forEach(marker => {
+      play(marker, [{backgroundSize:"0% 100%"},{backgroundSize:"100% 100%"}],
+        {duration:720, delay:90, easing:"cubic-bezier(.16,1,.3,1)"});
+    });
   }
   function start() {
     if (started) return;
