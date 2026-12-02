@@ -24,9 +24,9 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
         source = inspect.getsource(build_minimal_story._condense_transcript_story)
         self.assertIn("source_sections", source)
         self.assertIn("source_sections", source)
-        self.assertIn("normalized_missing", source)
+        self.assertIn("normalized_invalid", source)
         self.assertIn("拒絕產生過短節目", source)
-        self.assertIn("拒絕再次產生超長影片", source)
+        self.assertIn("拒絕產生超長影片", source)
 
     def test_condensation_repairs_each_missing_act_without_rewriting_accepted_acts(self):
         import inspect
