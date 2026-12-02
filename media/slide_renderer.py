@@ -12,6 +12,7 @@ from media.slide_design import (
     SLIDE_DESIGN_CSS,
     build_metric_cards_markup,
     build_news_highlight_markup,
+    build_versus_split_markup,
     normalize_slide_design,
 )
 
@@ -168,7 +169,14 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
         else ""
     )
 
-    if layout == "news_highlight":
+    if layout == "versus_clash" and layout_type == "versus_split":
+        content_markup, reveal_count = build_versus_split_markup(design, slide_data.get("highlight_keywords") or [])
+        if not content_markup:
+            layout = "impact_quote"
+            fallback_quote = highlights[0] if highlights else str(slide_data.get("title") or "")
+            content_markup = '<section class="content impact-quote-layout"><div class="impact-quote-box"><blockquote class="impact-quote-text reveal-node">' + highlight_key_numbers(script_writer.clean_slide_text(fallback_quote), highlight_state) + '</blockquote></div></section>'
+            reveal_count = 1
+    elif layout == "news_highlight":
         content_markup, reveal_count = build_news_highlight_markup(design, slide_data.get("highlight_keywords") or [])
     elif layout == "metric_cards":
         content_markup, reveal_count = build_metric_cards_markup(design, slide_data.get("highlight_keywords") or [])
@@ -371,6 +379,10 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
 {presentation.dark_css(bool(broll_markup))}
 {VISUAL_PANEL_CSS}
 {SLIDE_DESIGN_CSS}
+.slide-stage .metric-cards-layout .reveal-node.is-dimmed{display:flex!important;opacity:.72!important;visibility:visible!important;transform:scale(.985)!important;}
+.slide-stage .metric-cards-layout .reveal-node.is-active{display:flex!important;opacity:1!important;visibility:visible!important;transform:scale(1.02)!important;}
+.slide-stage .news-highlight-layout .reveal-node.is-dimmed{display:block!important;opacity:.78!important;visibility:visible!important;transform:none!important;}
+.slide-stage .news-highlight-layout .reveal-node.is-active{display:block!important;opacity:1!important;visibility:visible!important;transform:none!important;}
 .visual-composition {{ display:grid; grid-template-columns:minmax(0,1.28fr) minmax(300px,.72fr); gap:22px; flex:1 1 auto; min-height:0; }}
 .visual-composition__content {{ min-width:0; min-height:0; overflow:hidden; }}
 .visual-composition__content > .content {{ height:100%; }}
@@ -1339,7 +1351,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
     let clockOffset = 0;
     function apply(activeIndex) {{
       const hasActiveOverlay = activeIndex >= 0 && activeIndex < nodes.length;
-      const cumulativeTimeline = !!document.querySelector(".timeline-steps-layout");
+      const cumulativeTimeline = !!document.querySelector(".timeline-steps-layout, .metric-cards-layout, .news-highlight-layout");
       const arrows = Array.from(document.querySelectorAll(".timeline-arrow"));
       if (frame) frame.classList.toggle("is-overlay-hidden", !hasActiveOverlay);
       for (let i = 0; i < nodes.length; i++) {{
