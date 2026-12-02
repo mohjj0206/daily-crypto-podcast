@@ -17,6 +17,10 @@ on:
       - ".github/workflows/build-production-image.yml"
   workflow_dispatch:
 
+concurrency:
+  group: production-image-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
