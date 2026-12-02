@@ -208,9 +208,21 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         f.write(ass_head + "\n".join(evs))
 
     if has_intro_video:
+        # 片頭主標直接取本集編輯主題，不再固定顯示相同品牌口號。
+        intro_topic = (
+            sdata.get("editorial_lead")
+            or sdata.get("core_conflict")
+            or (
+                (sdata.get("slide_news_details") or [{}])[0].get("slide_title")
+                if sdata.get("slide_news_details") else ""
+            )
+            or (sdata.get("visual_slides") or [{}])[0].get("title")
+            or "今日加密貨幣市場深度解析"
+        )
+        intro_topic = script_writer.clean_slide_title(str(intro_topic)).strip()[:30]
         create_intro_frame(
             MAIN_VIDEO_WIDTH, MAIN_VIDEO_HEIGHT, get_system_font_path,
-            title="幣看趨勢｜比特幣與加密貨幣情報",
+            title=f"《幣看深潛》｜{intro_topic}",
             subtitle=f"以太喵 ＆ 比特汪・每日市場深度解析（{today_str}）",
             title_font_size=60, subtitle_font_size=51,
             title_y=837, subtitle_y=918,
