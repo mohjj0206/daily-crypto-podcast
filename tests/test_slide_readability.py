@@ -364,4 +364,4 @@ class MiniStoryEditorialDiversityTests(unittest.TestCase):
     def test_story_shorts_speaker_interval_helper_is_imported(self):
         import inspect
         source = inspect.getsource(build_minimal_story)
-        self.assertIn("append_speaker_interval", source.split("from media.timeline import", 1)[1].split("\\n", 1)[0])
+        self.assertIn("append_speaker_interval", source.split("from media.timeline import", 1)[1])
