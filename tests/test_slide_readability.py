@@ -131,6 +131,14 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn('"overlay_text": planned_item.get("overlay_text")', main_source)
         self.assertIn('"emphasis_words": planned_item.get("emphasis_words")', main_source)
 
+    def test_editorial_prompt_includes_process_flow_and_real_visual_composition(self):
+        import inspect
+        import script_writer as writer
+        source = inspect.getsource(writer)
+        self.assertIn("process_flow（有明確先後順序的流程圖）", source)
+        self.assertIn("通常優先 side_panel", source)
+        self.assertIn("連續頁不得使用相同版型", source)
+
     def test_daily_visual_panels_are_allowed_on_editorial_news_and_metric_slides(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
         self.assertIn('panel_layout_allowed = slide_data.get("layout") not in {"chart_spotlight", "versus_clash", "process_flow"}', source)
