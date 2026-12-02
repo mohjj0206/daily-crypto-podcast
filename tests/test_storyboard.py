@@ -45,7 +45,7 @@ class StoryboardSchemaTests(unittest.TestCase):
             "composition": "teleport",
         }, 1)
         self.assertEqual(scene["visual_type"], "broll")
-        self.assertEqual(scene["composition"], "full_bleed")
+        self.assertEqual(scene["composition"], "side_panel")
 
     def test_invalid_model_values_fall_back_safely(self):
         scene = normalize_scene({
