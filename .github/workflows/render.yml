@@ -256,15 +256,16 @@ jobs:
             !dor_vtober.mp4
           retention-days: 5
 
-      - name: Commit editorial learning history
-        # 正式渲染即保存選題、主軸與品質警告；即使只產生 Release 預覽、沒有上傳 YouTube 也要累積歷史。
+      - name: Commit production self-learning history
+        # 正式製片後持久保存選題、B-Roll 搜尋成敗、視覺驗證與渲染效能；測試模式不污染學習資料。
         if: ${{ inputs.test_mode != true }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -n "$(git status --porcelain history_db)" ]; then
-            git add history_db
-            git commit -m "chore: update editorial learning history"
+          LEARNING_PATHS="history_db assets/production_learning_history.json assets/broll_history.json assets/broll_learning_policy.json"
+          if [ -n "$(git status --porcelain -- $LEARNING_PATHS)" ]; then
+            git add history_db assets/production_learning_history.json assets/broll_history.json assets/broll_learning_policy.json
+            git commit -m "chore: update production self-learning history"
             git -c rebase.autoStash=true pull --rebase origin main
             git push origin main
           fi
