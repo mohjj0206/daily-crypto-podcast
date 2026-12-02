@@ -105,12 +105,12 @@ class SlideReadabilityTests(unittest.TestCase):
 
     def test_overlay_title_uses_large_responsive_type(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
-        self.assertIn("font-size: clamp(64px, 5vw, 96px)", source)
+        self.assertIn("font-size: clamp(44px, 3.6vw, 66px)", source)
         self.assertIn("border-left: 9px solid #fbbf24", source)
 
     def test_spoken_content_uses_large_type_and_high_contrast(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
-        self.assertIn("font-size: clamp(48px, 3.5vw, 68px)", source)
+        self.assertIn("font-size: clamp(32px, 2.65vw, 48px)", source)
         self.assertIn("text-shadow: 0 3px 18px rgba(0,0,0,.98)", source)
 
     def test_active_content_has_colored_glass_card_treatment(self):
@@ -130,6 +130,22 @@ class SlideReadabilityTests(unittest.TestCase):
         main_source = inspect.getsource(main_renderer.render_main_video)
         self.assertIn('"overlay_text": planned_item.get("overlay_text")', main_source)
         self.assertIn('"emphasis_words": planned_item.get("emphasis_words")', main_source)
+
+    def test_daily_visual_panels_are_allowed_on_editorial_news_and_metric_slides(self):
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn('panel_layout_allowed = slide_data.get("layout") not in {"chart_spotlight", "versus_clash", "process_flow"}', source)
+
+    def test_intro_title_is_derived_from_current_episode_topic(self):
+        source = inspect.getsource(main_renderer.render_main_video)
+        self.assertIn('sdata.get("editorial_lead")', source)
+        self.assertIn('title=f"《幣看深潛》｜{intro_topic}"', source)
+        self.assertNotIn('title="幣看趨勢｜比特幣與加密貨幣情報"', source)
+
+    def test_shorts_render_one_timed_beat_at_a_time(self):
+        source = inspect.getsource(slide_renderer) + inspect.getsource(__import__("media.short_renderer", fromlist=["render_short_video"]).render_short_video)
+        self.assertIn('data-start="{item["start_seconds"]:.3f}"', source)
+        self.assertIn('beat.classList.toggle("is-active", active)', source)
+        self.assertIn('.short-stage .points li.is-active', source)
 
     def test_daily_renderer_places_real_photo_video_in_editorial_side_panels(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
