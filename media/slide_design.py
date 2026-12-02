@@ -304,7 +304,8 @@ def build_metric_cards_markup(elements, keywords):
         detail_html = '<p class="metric-detail">' + detail + "</p>" if detail else ""
         markup.append('<article class="metric-card reveal-node"><span class="metric-label">' + label + '</span><strong class="metric-value">' + value + "</strong>" + trend_html + detail_html + "</article>")
     if len(markup) < 2: return "", 0
-    return '<section class="content metric-cards-layout" style="display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-content:center!important;gap:22px!important;">' + "".join(markup) + "</section>", len(markup)
+    columns = 3 if len(markup) == 3 else 2
+    return '<section class="content metric-cards-layout" style="display:grid!important;grid-template-columns:repeat(' + str(columns) + ',minmax(0,1fr))!important;align-content:center!important;gap:22px!important;">' + "".join(markup) + "</section>", len(markup)
 
 SLIDE_DESIGN_CSS = """
 .process-flow-layout{display:flex;align-items:stretch;justify-content:space-between;gap:12px;padding:12px 4px;width:100%}
