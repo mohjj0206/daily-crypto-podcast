@@ -13,12 +13,12 @@ on:
           - story
           - tutorial
       source_run_id:
-        description: '選填：指定要發布的 GitHub Actions Run ID（直接使用該次 Artifact，不必先建立 Release）'
+        description: '進階：手動指定 Run ID；一般使用請留空並從上方清單順位選擇'
         required: false
         default: ''
         type: string
       source_artifact_name:
-        description: '指定 Run 的 Artifact 名稱，例如 minimal-story-preview-80；留空時沿用最新 Release'
+        description: '進階：手動指定 Artifact 名稱；一般使用請留空，由系統依選擇自動尋找'
         required: false
         default: ''
         type: string
@@ -89,11 +89,30 @@ jobs:
             echo "已從指定 Run Artifact 還原發布素材。"
           else
             [ -z "$SOURCE_ARTIFACT_NAME" ] || { echo "source_artifact_name 不能單獨使用；請同時提供 source_run_id。"; exit 1; }
-            gh release download "$PREVIEW_TAG" --clobber || {
-              echo "找不到 $PREVIEW_TAG Release，請先成功製作對應節目的預覽影片。";
-              exit 1;
-            }
-            echo "已下載最新 Release 預覽素材：$PREVIEW_TAG"
+            echo "依照選擇順位 $VIDEO_SLOT，自動尋找最近成功製作的影片..."
+            python scripts/select_publish_artifact.py \
+              --repo "$GH_REPO" \
+              --pipeline "$PIPELINE_TYPE" \
+              --slot "$VIDEO_SLOT" \
+              --output "$RUNNER_TEMP/selected-preview.env"
+            # 選擇器只輸出由 GitHub API 回傳的值；以 shell source 載入前先驗證格式。
+            SELECTED_RUN_ID="$(sed -n 's/^run_id=//p' "$RUNNER_TEMP/selected-preview.env")"
+            SELECTED_ARTIFACT="$(sed -n 's/^artifact_name=//p' "$RUNNER_TEMP/selected-preview.env")"
+            [[ "$SELECTED_RUN_ID" =~ ^[0-9]+$ ]] || { echo "選片器回傳無效 Run ID。"; exit 1; }
+            [[ "$SELECTED_ARTIFACT" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "選片器回傳無效 Artifact 名稱。"; exit 1; }
+            DOWNLOAD_DIR="$RUNNER_TEMP/youtube-publish-artifact"
+            mkdir -p "$DOWNLOAD_DIR"
+            echo "下載選定影片：Run $SELECTED_RUN_ID / $SELECTED_ARTIFACT"
+            gh run download "$SELECTED_RUN_ID" --repo "$GH_REPO" --name "$SELECTED_ARTIFACT" --dir "$DOWNLOAD_DIR"
+            BUNDLE_FILE="$(find "$DOWNLOAD_DIR" -type f -name publish_bundle.json -print -quit)"
+            [ -n "$BUNDLE_FILE" ] || { echo "選定 Artifact 缺少 publish_bundle.json，禁止發布。"; exit 1; }
+            cp -a "$(dirname "$BUNDLE_FILE")/." "$GITHUB_WORKSPACE/"
+            echo "已從所選 Run Artifact 還原發布素材。"
+            {
+              echo "### 本次選片結果"
+              echo "- Run: [$SELECTED_RUN_ID]($GITHUB_SERVER_URL/$GH_REPO/actions/runs/$SELECTED_RUN_ID)"
+              echo "- Artifact: $SELECTED_ARTIFACT"
+            } >> "$GITHUB_STEP_SUMMARY"
           fi
 
           test -s publish_bundle.json || { echo "發布清單 publish_bundle.json 不存在或為空。"; exit 1; }
