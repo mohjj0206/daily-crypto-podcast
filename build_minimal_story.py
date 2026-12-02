@@ -1123,6 +1123,7 @@ def render_main_story(story):
                     "visual_type": item["page"].get("visual_type", "broll"),
                     "composition": item["page"].get("composition", "full_bleed"),
                     "motion": item["page"].get("motion", "slow_zoom_in"),
+                    "transition": item["page"].get("transition", "fade"),
                     "overlay_text": item["page"].get("overlay_text", ""),
                     "emphasis_words": item["page"].get("emphasis_words", []),
                     "asset": os.path.basename(broll_path) if broll_path else None,

@@ -129,6 +129,8 @@ def normalize_visual_timeline(timeline):
         if source in ("native_motion_fallback", "native_fallback"):
             source = "native_fallback"
         asset_values = item.get("asset_ids") or []
+        motion = str(item.get("motion") or "").strip().lower()
+        transition = str(item.get("transition") or "").strip().lower()
         if isinstance(asset_values, str):
             asset_values = [asset_values]
         normalized.append({
@@ -156,6 +158,8 @@ def normalize_visual_timeline(timeline):
                 for value in asset_values
                 if str(value).strip()
             }),
+            "motion": motion,
+            "transition": transition,
         })
         cursor = max(cursor, start + duration, end)
     return normalized
@@ -370,6 +374,67 @@ def analyze_visual_asset_diversity(visual_timeline):
     }
 
 
+def analyze_visual_motion_diversity(visual_timeline, *, min_scenes=5, dominant_ratio=0.8):
+    """Measure whether camera motion and animated entrances vary across scenes."""
+    motion_counts, transition_counts = {}, {}
+    for item in visual_timeline or []:
+        if not isinstance(item, dict):
+            continue
+        motion = str(item.get("motion") or "").strip().lower()
+        transition = str(item.get("transition") or "").strip().lower()
+        if motion:
+            motion_counts[motion] = motion_counts.get(motion, 0) + 1
+        if transition:
+            transition_counts[transition] = transition_counts.get(transition, 0) + 1
+
+    warnings = []
+    motion_total = sum(motion_counts.values())
+    if motion_total >= max(2, int(min_scenes)):
+        dominant_motion, motion_count = max(motion_counts.items(), key=lambda pair: pair[1])
+        ratio = motion_count / float(motion_total)
+        if ratio > float(dominant_ratio):
+            warnings.append({
+                "code": "visual_motion_repetition",
+                "motion": dominant_motion,
+                "count": motion_count,
+                "scene_count": motion_total,
+                "ratio": round(ratio, 4),
+                "message": "多數簡報使用相同鏡頭運動，可能造成視覺節奏單調",
+            })
+
+    # A hard cut is neutral editing, not an animated transition that needs
+    # variety. Only compare actual animated entrances (fade/dissolve/wipe).
+    animated = {key: value for key, value in transition_counts.items() if key != "cut"}
+    animated_total = sum(animated.values())
+    if animated_total >= max(2, int(min_scenes)):
+        dominant_transition, transition_count = max(animated.items(), key=lambda pair: pair[1])
+        ratio = transition_count / float(animated_total)
+        if ratio > float(dominant_ratio):
+            warnings.append({
+                "code": "visual_transition_repetition",
+                "transition": dominant_transition,
+                "count": transition_count,
+                "scene_count": animated_total,
+                "ratio": round(ratio, 4),
+                "message": "動畫入場效果過度集中於同一種類，可能造成視覺節奏單調",
+            })
+
+    return {
+        "status": "warning" if warnings else (
+            "passed" if motion_counts or transition_counts else "not_checked"
+        ),
+        "motion_counts": dict(sorted(motion_counts.items())),
+        "transition_counts": dict(sorted(transition_counts.items())),
+        "motion_scene_count": motion_total,
+        "transition_scene_count": sum(transition_counts.values()),
+        "animated_transition_scene_count": animated_total,
+        "unique_motion_count": len(motion_counts),
+        "unique_transition_count": len(transition_counts),
+        "warning_count": len(warnings),
+        "warnings": warnings,
+    }
+
+
 def build_visual_timeline_summary(visual_timeline):
     """以共同時間軸欄位計算跨節目一致的視覺節奏指標。"""
     total_seconds = sum(item["duration_seconds"] for item in visual_timeline)
@@ -404,6 +469,7 @@ def build_visual_timeline_summary(visual_timeline):
             item["duration_seconds"] > 0 for item in visual_timeline
         ),
         "asset_diversity": analyze_visual_asset_diversity(visual_timeline),
+        "motion_diversity": analyze_visual_motion_diversity(visual_timeline),
         "quality": analyze_visual_timeline(visual_timeline),
     }
 
