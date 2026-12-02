@@ -97,8 +97,10 @@ def _call_copilot_fallback(prompt_txt, max_output_tokens=8192, timeout=240, json
     env["COPILOT_GITHUB_TOKEN"] = token
     env["COPILOT_AUTO_UPDATE"] = "false"
     env["CI"] = "true"
+    # Pipe the prompt through stdin: avoids OS argument-length limits and keeps
+    # the full editorial prompt out of the process command line.
     command = [
-        executable, "-p", full_prompt, "-s",
+        executable, "-s",
         "--deny-tool=shell",
         "--deny-tool=write",
         "--deny-tool=read",
@@ -111,6 +113,7 @@ def _call_copilot_fallback(prompt_txt, max_output_tokens=8192, timeout=240, json
             command,
             cwd=os.getcwd(),
             env=env,
+            input=full_prompt,
             capture_output=True,
             text=True,
             timeout=max(30, int(timeout)),
