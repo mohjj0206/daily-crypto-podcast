@@ -564,12 +564,20 @@ def _condense_transcript_story(material, prices, source_acts, target_min_chars, 
     story = _normalize_story(
         json.dumps(raw_data, ensure_ascii=False), [], prices, require_source=True
     )
+    normalized_slides = story.get("slides") or []
+    # _normalize_story 會清理顯示文字（例如 AI -> 自動化），因此標準化後不再用原始標題逐字比對；
+    # 改以原始 JSON 已完成逐幕精確標籤驗證為前提，再確認標準化沒有丟頁或清空任何一幕。
     normalized_missing = [
-        title for title in source_acts
-        if not _transcript_section_has_dedicated_narration(title, story.get("slides") or [])
+        index + 1 for index, slide in enumerate(normalized_slides)
+        if len(slide.get("source_sections") or []) != 1
+        or not any(str(text).strip() for _role, text in (slide.get("dialogue") or []))
     ]
-    if normalized_missing:
-        raise ValueError("標準化後章節覆蓋不完整：" + "；".join(normalized_missing[:8]))
+    if len(normalized_slides) != len(raw_slides) or normalized_missing:
+        raise ValueError(
+            "標準化後章節覆蓋不完整："
+            f"原始 {len(raw_slides)} 頁、標準化 {len(normalized_slides)} 頁、"
+            f"空白或多標籤頁 {normalized_missing[:8]}"
+        )
 
     spoken_chars = (
         sum(len(text) for _, text in (story.get("opening") or []))
