@@ -24,7 +24,7 @@ class ProductionOrchestratorTests(unittest.TestCase):
         self.assertEqual(normalize_pipeline_name("special_topic"), "coin_special")
         self.assertEqual(normalize_pipeline_name("tutorial_short"), "tutorial")
 
-    def test_manifest_reports_merge_outputs_and_keep_visual_warnings_advisory(self):
+    def test_manifest_reports_merge_outputs_and_block_failed_visual_quality(self):
         with tempfile.TemporaryDirectory() as directory:
             report_path = os.path.join(directory, "production_qa_report.json")
             integrity_path = os.path.join(directory, "content_integrity_report.json")
@@ -45,12 +45,14 @@ class ProductionOrchestratorTests(unittest.TestCase):
             orchestrator.record_stage("render", "passed", {"main": True})
             result = orchestrator.ingest_manifest(first_path, integrity_path=integrity_path)
             self.assertEqual(result["technical_status"], "passed")
-            self.assertTrue(result["publish_ready"])
+            self.assertFalse(result["publish_ready"])
             self.assertEqual(result["advisory_warning_count"], 4)
+            self.assertEqual(result["main_visual_publish_blockers"][0]["code"], "rendered_visual_quality_warning")
             self.assertEqual(result["content_integrity"]["slide_count"], 2)
             self.assertEqual(result["content_integrity"]["source"]["source_chars"], 800)
             self.assertIn("render", [stage["name"] for stage in result["stages"]])
-            require_publish_ready(report_path, pipeline="daily")
+            with self.assertRaisesRegex(RuntimeError, "editorial visual-quality gate"):
+                require_publish_ready(report_path, pipeline="daily")
 
             second = {
                 "pipeline": "daily_shorts",
@@ -115,14 +117,14 @@ class ProductionOrchestratorTests(unittest.TestCase):
             self.assertIn("content_integrity", [stage["name"] for stage in report["stages"]])
             require_publish_ready(report_path, pipeline="daily")
 
-    def test_av_alignment_warnings_are_reported_but_do_not_block_publish(self):
+    def test_av_alignment_warning_remains_visible_as_advisory_when_visual_frame_checks_are_clean(self):
         with tempfile.TemporaryDirectory() as directory:
             report_path = os.path.join(directory, "qa.json")
             manifest_path = os.path.join(directory, "manifest.json")
             with open(manifest_path, "w", encoding="utf-8") as handle:
                 json.dump({
                     "pipeline": "daily_main",
-                    "output_validation": {"main": {"status": "passed"}},
+                    "output_validation": {"main": {"status": "passed", "visual_quality_summary": {"status": "ok"}}},
                     "narration_visual_alignment": {
                         "status": "warning",
                         "narration_segment_count": 2,
