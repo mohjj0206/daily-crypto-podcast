@@ -176,7 +176,7 @@ def render_tutorial_short(tutorial, *, dependencies):
         with open("cat_think_nod_smug_ez.mp4", "rb") as handle:
             nod_smug_data = base64.b64encode(handle.read()).decode("ascii")
         hosts.append(
-            '<video class="host cat nod-smug" muted playsinline preload="auto" '
+            '<video class="host cat nod-smug" muted playsinline preload="auto" loop '
             f'src="data:video/mp4;base64,{nod_smug_data}"></video>'
         )
     cat_nod_smug_json = json.dumps(cat_nod_smug_intervals, ensure_ascii=False)
