@@ -480,7 +480,7 @@ def _condense_transcript_story(material, prices, source_acts, target_min_chars, 
     current_lines = []
     def flush_act_block():
         if current_title and current_lines:
-            act_blocks[current_title] = "\\n".join(current_lines).strip()
+            act_blocks[current_title] = "\n".join(current_lines).strip()
     for line in (material or "").splitlines():
         stripped = line.strip()
         if stripped.startswith("第") and ("幕：" in stripped or "幕:" in stripped):
@@ -531,8 +531,8 @@ def _condense_transcript_story(material, prices, source_acts, target_min_chars, 
         return valid
 
     def make_prompt(titles, repair=False):
-        source_payload = "\\n\\n".join(
-            f"【原始篇章：{title}】\\n{act_blocks[title]}" for title in titles
+        source_payload = "\n\n".join(
+            f"【原始篇章：{title}】\n{act_blocks[title]}" for title in titles
         )
         target_payload = {
             title: {
@@ -569,7 +569,7 @@ def _condense_transcript_story(material, prices, source_acts, target_min_chars, 
     def request_batch(titles, repair=False):
         prompt = make_prompt(titles, repair=repair)
         raw = script_writer.call_gemini(
-            STORY_SYSTEM_PROMPT + "\\n\\n" + prompt,
+            STORY_SYSTEM_PROMPT + "\n\n" + prompt,
             max_output_tokens=24576,
             timeout=480,
             json_mode=True,
