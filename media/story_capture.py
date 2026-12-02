@@ -198,19 +198,46 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                     f"[Minimal] 第 {idx + 1} 頁簡報內容超出下方 20% 安全區：{layout_audit}"
                 )
             broll_started_at = time.monotonic()
+            broll_ready = False
             if broll_path:
-                page.wait_for_function(
-                    "() => { const v = document.querySelector('.broll'); "
-                    "return !!v && v.readyState >= 2 && v.videoWidth > 0 && v.videoHeight > 0; }",
-                    timeout=20000,
-                )
-                page.evaluate("() => document.querySelector('.broll').play()")
-                page.wait_for_function(
-                    "() => { const v = document.querySelector('.broll'); return v && v.currentTime > 0.15; }",
-                    timeout=10000,
-                )
-                print(f"[Minimal] 已確認 Pixabay 影片正在播放：{os.path.basename(broll_path)}")
-            record_stage("story_slide_broll_decode", time.monotonic() - broll_started_at, slide=idx, present=bool(broll_path))
+                try:
+                    # A corrupt/unsupported/slow B-roll asset must not abort an otherwise
+                    # valid episode. Keep the slide's own designed background and overlays.
+                    page.wait_for_function(
+                        "() => { const v = document.querySelector('.broll'); "
+                        "return !!v && v.readyState >= 2 && v.videoWidth > 0 && v.videoHeight > 0; }",
+                        timeout=8000,
+                    )
+                    page.evaluate("() => document.querySelector('.broll').play()")
+                    page.wait_for_function(
+                        "() => { const v = document.querySelector('.broll'); return v && v.currentTime > 0.15; }",
+                        timeout=4000,
+                    )
+                    broll_ready = True
+                    print(f"[Minimal] 已確認 Pixabay 影片正在播放：{os.path.basename(broll_path)}")
+                except Exception as broll_error:
+                    # Remove only the failed media layer; retain the slide content,
+                    # reveal animation, narration timing, and browser recording.
+                    page.evaluate("""() => {
+                      const video = document.querySelector('.broll');
+                      if (video) { try { video.pause(); } catch (_) {} video.remove(); }
+                      const stage = document.querySelector('.stage');
+                      if (stage) {
+                        stage.classList.remove('has-broll');
+                        stage.style.background = 'radial-gradient(circle at 18% 22%, rgba(30,64,110,.72), transparent 42%), radial-gradient(circle at 82% 78%, rgba(76,29,92,.55), transparent 44%), #071426';
+                      }
+                    }""")
+                    print(
+                        f"[Minimal] B-Roll 無法解碼，改用內建動態簡報背景繼續製片："
+                        f"{type(broll_error).__name__}: {broll_error}"
+                    )
+            record_stage(
+                "story_slide_broll_decode",
+                time.monotonic() - broll_started_at,
+                slide=idx,
+                present=bool(broll_path),
+                outcome="passed" if (not broll_path or broll_ready) else "fallback",
+            )
             page.evaluate("(speed) => { window.__slideTimeScale = speed; document.getAnimations().forEach(animation => { try { animation.playbackRate = speed; } catch (_) {} }); document.querySelectorAll('video').forEach(video => { try { video.playbackRate = speed; } catch (_) {} }); }", capture_speed)
             capture_offset = time.monotonic() - recording_started_at
             motion_started_at = time.monotonic()

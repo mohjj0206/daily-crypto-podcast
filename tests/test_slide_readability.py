@@ -28,6 +28,9 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("overflowDetails", capture_source)
         self.assertIn("requestAnimationFrame(() => requestAnimationFrame(resolve))", capture_source)
         self.assertIn("STORY_SLIDE_LAYOUT_AUDIT", capture_source)
+        self.assertIn("B-Roll 無法解碼，改用內建動態簡報背景繼續製片", capture_source)
+        self.assertIn("outcome=\"passed\" if (not broll_path or broll_ready) else \"fallback\"", capture_source)
+        self.assertIn("video.remove()", capture_source)
         self.assertLess(
             capture_source.index("STORY_SLIDE_LAYOUT_AUDIT"),
             capture_source.index("window.startRevealTimeline"),
