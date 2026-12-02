@@ -12,6 +12,16 @@ on:
           - daily
           - story
           - tutorial
+      source_run_id:
+        description: '選填：指定要發布的 GitHub Actions Run ID（直接使用該次 Artifact，不必先建立 Release）'
+        required: false
+        default: ''
+        type: string
+      source_artifact_name:
+        description: '指定 Run 的 Artifact 名稱，例如 minimal-story-preview-80；留空時沿用最新 Release'
+        required: false
+        default: ''
+        type: string
       privacy_status:
         description: '影片發佈隱私狀態（預設不公開，確認後可選公開）'
         required: false
@@ -36,6 +46,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
+      actions: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -49,24 +60,54 @@ jobs:
         run: |
           pip install -r requirements-youtube.txt
 
-      - name: Download selected pipeline preview release assets
+      - name: Download selected pipeline preview assets
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           PIPELINE_TYPE: ${{ inputs.pipeline_type }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          SOURCE_ARTIFACT_NAME: ${{ inputs.source_artifact_name }}
         run: |
+          set -euo pipefail
           case "$PIPELINE_TYPE" in
             daily) PREVIEW_TAG="latest-preview-daily" ;;
             story) PREVIEW_TAG="latest-preview-story" ;;
             tutorial) PREVIEW_TAG="latest-preview-tutorial" ;;
             *) echo "不支援的節目類型：$PIPELINE_TYPE"; exit 1 ;;
           esac
-          gh release download "$PREVIEW_TAG" --clobber || {
-            echo "找不到 $PREVIEW_TAG Release，請先成功製作對應節目的預覽影片。";
-            exit 1;
-          }
+
+          if [ -n "$SOURCE_RUN_ID" ]; then
+            [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "source_run_id 必須是純數字 Run ID。"; exit 1; }
+            [ -n "$SOURCE_ARTIFACT_NAME" ] || { echo "指定 source_run_id 時，必須同時填寫 source_artifact_name。"; exit 1; }
+            DOWNLOAD_DIR="$RUNNER_TEMP/youtube-publish-artifact"
+            mkdir -p "$DOWNLOAD_DIR"
+            echo "直接下載 Run $SOURCE_RUN_ID 的 Artifact：$SOURCE_ARTIFACT_NAME"
+            gh run download "$SOURCE_RUN_ID" --repo "$GH_REPO" --name "$SOURCE_ARTIFACT_NAME" --dir "$DOWNLOAD_DIR"
+            BUNDLE_FILE="$(find "$DOWNLOAD_DIR" -type f -name publish_bundle.json -print -quit)"
+            [ -n "$BUNDLE_FILE" ] || { echo "指定 Artifact 缺少 publish_bundle.json；請使用包含發布清單的新版本製片 Artifact。"; exit 1; }
+            cp -a "$(dirname "$BUNDLE_FILE")/." "$GITHUB_WORKSPACE/"
+            echo "已從指定 Run Artifact 還原發布素材。"
+          else
+            [ -z "$SOURCE_ARTIFACT_NAME" ] || { echo "source_artifact_name 不能單獨使用；請同時提供 source_run_id。"; exit 1; }
+            gh release download "$PREVIEW_TAG" --clobber || {
+              echo "找不到 $PREVIEW_TAG Release，請先成功製作對應節目的預覽影片。";
+              exit 1;
+            }
+            echo "已下載最新 Release 預覽素材：$PREVIEW_TAG"
+          fi
+
           test -s publish_bundle.json || { echo "發布清單 publish_bundle.json 不存在或為空。"; exit 1; }
-          echo "已下載的預覽素材（$PREVIEW_TAG）："
+          python - <<'PY'
+          import json
+          with open("publish_bundle.json", encoding="utf-8") as handle:
+              bundle = json.load(handle)
+          expected = "${{ inputs.pipeline_type }}"
+          actual = str(bundle.get("pipeline_type") or "").strip().lower()
+          if actual != expected:
+              raise SystemExit(f"節目類型不符：選擇 {expected}，Artifact/Release 是 {actual!r}")
+          print(f"發布清單節目類型確認：{actual}")
+          PY
+          echo "待發布素材："
           ls -lh
 
       - name: Install FFmpeg for upload preflight
