@@ -148,10 +148,11 @@ All final-output validation now runs a lightweight, local FFmpeg frame sampler a
 
 The shared host compositor supports optional emotion overlays for the existing cat/dog presenters. `media/emotional_reactions.py` derives reaction intervals from actual subtitle text and the same `NarrationTimeline` speaker intervals used by TTS.
 
-- `cat_shocked_react.mp4` and `dog_shocked_react.mp4` are optional root-level assets. They are loaded only when a matching trigger exists and the corresponding file is present; missing files leave the normal speaking animation unchanged.
-- Trigger groups cover sharp market declines/liquidations, breakouts/new highs/surges, and unusually large or unexpected data. Negated and hypothetical wording is filtered conservatively.
-- The reaction is assigned to the speaker whose real TTS interval overlaps the subtitle event, clipped to that speaker's interval, and rate-limited with a per-speaker cooldown. It cannot spill into the other host's dialogue.
-- The same circular mask and host position are retained, so the reaction replaces the speaking animation rather than covering the slide or subtitle area.
+- `cat_shocked_react.mp4` and `dog_shocked_react.mp4` remain optional root-level assets for sharp market declines/liquidations, breakouts/new highs/surges, and unusually large or unexpected data.
+- `cat_think_nod_smug_ez.mp4` is a separate optional cat-only reaction for confident editorial moments: a prior judgement being validated, an analysis supported by data, or a key inference becoming clear. It is not triggered by generic positive words or hypothetical/negated statements.
+- All reactions are scheduled from actual subtitle text against the same TTS speaker intervals, clipped to real narration time, and rate-limited independently. The cat nod can appear while either host is speaking, as a listener reaction.
+- Missing optional clips never fail production; they leave the existing host animation intact. The shared circular mask and avatar position keep the animation inside the lower host area without covering slides or subtitles.
+- Reaction reports record exact intervals, trigger phrases, and asset availability for subsequent production QA and learning.
 - Daily Main, Minimal Story Main/Short, Special Topic, and Tutorial Main use the shared scheduling/compositing path. Each render writes a `*_host_reactions.json` audit file with exact trigger text, timestamps, speaker and asset availability.
 - This uses the two supplied MP4 assets and existing FFmpeg only; no new API, model, secret or paid service is introduced.
 
