@@ -92,7 +92,7 @@ def track_operation(function):
 
 def reset_episode_budget():
     """Reset counters and B-roll active time at the start of a new episode."""
-    global _elapsed_seconds, _active_started_at, _operation_depth, _used
+    global _elapsed_seconds, _active_started_at, _operation_depth, _active_operation_name, _used
     with _lock:
         _elapsed_seconds = 0.0
         _active_started_at = None
