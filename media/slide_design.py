@@ -22,8 +22,9 @@ def normalize_slide_design(slide, index=1):
     """Validate LLM visual fields; malformed/missing fields fall back safely."""
     source = slide if isinstance(slide, dict) else {}
     requested = _text(source.get("layout_type"), 32).lower()
-    if requested not in LAYOUT_TYPES:
-        legacy = _text(source.get("layout"), 32).lower()
+    explicit_layout_type = requested in LAYOUT_TYPES
+    legacy = _text(source.get("layout"), 32).lower()
+    if not explicit_layout_type:
         requested = LEGACY_LAYOUTS.get(legacy, "metric_cards" if (source.get("chart") or source.get("chart_type") or source.get("chart_path")) else "quote_impact")
     raw = source.get("visual_elements")
     raw = raw if isinstance(raw, dict) else {}
@@ -53,7 +54,11 @@ def normalize_slide_design(slide, index=1):
             cards = [{"label":label,"value":values[i] if i < len(values) else "","trend":trends[i] if i < len(trends) else "","detail":""} for i,label in enumerate(labels)]
         elements["cards"] = cards[:4]
     keywords = _items(source.get("highlight_keywords"),3,32) or _items(source.get("emphasis_words"),3,32)
-    return {"layout_type":requested,"layout":RENDER_LAYOUTS[requested],"highlight_keywords":keywords,"visual_elements":elements}
+    preserved_legacy = legacy if (not explicit_layout_type and legacy in {"impact_quote", "versus_clash", "chart_spotlight", "timeline_steps"}) else ""
+    render_layout = preserved_legacy or RENDER_LAYOUTS[requested]
+    if not explicit_layout_type and not preserved_legacy and requested == "metric_cards":
+        render_layout = "chart_spotlight"
+    return {"layout_type":requested,"layout":render_layout,"highlight_keywords":keywords,"visual_elements":elements}
 
 def _highlight(value, keywords):
     result = html.escape(_text(value))
