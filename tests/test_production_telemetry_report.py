@@ -13,7 +13,7 @@ class ProductionTelemetryReportTests(unittest.TestCase):
             path = os.path.join(directory, "stages.jsonl")
             with open(path, "w", encoding="utf-8") as handle:
                 for value in (1, 2, 3, 4, 100):
-                    handle.write(json.dumps({"stage": "encode", "duration_seconds": value}) + "\\n")
+                    handle.write(json.dumps({"stage": "encode", "duration_seconds": value}) + "\n")
             result = summarize_stage_timings(path)
         stage = result["stages"][0]
         self.assertEqual(stage["count"], 5)
@@ -27,10 +27,10 @@ class ProductionTelemetryReportTests(unittest.TestCase):
             stages = os.path.join(directory, "stages.jsonl")
             ai = os.path.join(directory, "ai.jsonl")
             with open(stages, "w", encoding="utf-8") as handle:
-                handle.write("not-json\\n")
+                handle.write("not-json\n")
             with open(ai, "w", encoding="utf-8") as handle:
-                handle.write(json.dumps({"provider": "copilot", "outcome": "success", "duration_seconds": 12}) + "\\n")
-                handle.write(json.dumps({"provider": "gemini", "outcome": "error", "duration_seconds": 3}) + "\\n")
+                handle.write(json.dumps({"provider": "copilot", "outcome": "success", "duration_seconds": 12}) + "\n")
+                handle.write(json.dumps({"provider": "gemini", "outcome": "error", "duration_seconds": 3}) + "\n")
             report = build_report(stages, ai)
         self.assertEqual(report["stage_timings"]["malformed_record_count"], 1)
         providers = {row["provider"]: row for row in report["ai_provider_usage"]["providers"]}
