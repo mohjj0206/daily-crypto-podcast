@@ -80,7 +80,7 @@ def build_versus_split_markup(elements, keywords):
     left_markup = "".join('<li class="reveal-node">' + _highlight(point, keywords) + "</li>" for point in left_points)
     right_markup = "".join('<li class="reveal-node">' + _highlight(point, keywords) + "</li>" for point in right_points)
     markup = (
-        '<section class="content versus-clash-layout" style="display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important;gap:34px!important;"><article class="versus-panel bull"><header class="versus-badge bull-badge">' + html.escape(left_title) + '</header><div class="versus-body"><ul>' + left_markup + '</ul></div></article>'
+        '<section class="content versus-clash-layout" style="display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;align-items:stretch!important;gap:24px!important;"><article class="versus-panel bull"><header class="versus-badge bull-badge">' + html.escape(left_title) + '</header><div class="versus-body"><ul>' + left_markup + '</ul></div></article>'
         '<div class="vs-emblem" aria-hidden="true"><span>VS</span></div>'
         '<article class="versus-panel bear"><header class="versus-badge bear-badge">' + html.escape(right_title) + '</header><div class="versus-body"><ul>' + right_markup + '</ul></div></article></section>'
     )
