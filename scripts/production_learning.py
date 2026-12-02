@@ -280,7 +280,7 @@ def generate_learning_report(
             "test_mode": True,
             "findings": findings,
             "finding_count": len(findings),
-            "recommended_actions": _recommendations(findings),
+            "recommended_actions": _recommendations(findings, []),
             "broll_learning": {"query_count": 0, "broll_audit_available": False},
             "stage_performance": {"slowest_stages": [], "stage_timings": {}},
         }
