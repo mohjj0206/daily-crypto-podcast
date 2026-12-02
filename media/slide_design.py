@@ -78,7 +78,7 @@ def build_versus_split_markup(elements, keywords):
     left_markup = "".join('<li class="reveal-node">' + _highlight(point, keywords) + "</li>" for point in left_points)
     right_markup = "".join('<li class="reveal-node">' + _highlight(point, keywords) + "</li>" for point in right_points)
     markup = (
-        '<section class="content versus-clash-layout"><article class="versus-panel bear"><header class="versus-badge bear-badge">' + html.escape(left_title) + '</header><div class="versus-body"><ul>' + left_markup + '</ul></div></article>'
+        '<section class="content versus-clash-layout" style="display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important;gap:34px!important;"><article class="versus-panel bear"><header class="versus-badge bear-badge">' + html.escape(left_title) + '</header><div class="versus-body"><ul>' + left_markup + '</ul></div></article>'
         '<div class="vs-emblem" aria-hidden="true"><span>VS</span></div>'
         '<article class="versus-panel bull"><header class="versus-badge bull-badge">' + html.escape(right_title) + '</header><div class="versus-body"><ul>' + right_markup + '</ul></div></article></section>'
     )
@@ -105,7 +105,7 @@ def build_metric_cards_markup(elements, keywords):
         detail_html = '<p class="metric-detail">' + detail + "</p>" if detail else ""
         markup.append('<article class="metric-card reveal-node"><span class="metric-label">' + label + '</span><strong class="metric-value">' + value + "</strong>" + trend_html + detail_html + "</article>")
     if not markup: return "", 0
-    return '<section class="content metric-cards-layout">' + "".join(markup) + "</section>", len(markup)
+    return '<section class="content metric-cards-layout" style="display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-content:center!important;gap:22px!important;">' + "".join(markup) + "</section>", len(markup)
 
 SLIDE_DESIGN_CSS = """
 .news-highlight-layout{display:flex;align-items:center;justify-content:center}
