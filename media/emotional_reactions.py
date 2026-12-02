@@ -32,7 +32,7 @@ REACTION_RULES = (
         r"(?:關鍵|核心)(?:原因|結論|邏輯|答案)|"
         r"(?:重點|關鍵)就在於|這正是(?:關鍵|原因|重點)|"
         r"答案很清楚|一語道破|說穿了|"
-        r"\\b(?:as expected|called it|proved our point)\\b",
+        r"\b(?:as expected|called it|proved our point)\b",
         re.IGNORECASE,
     )),
 )
@@ -184,7 +184,7 @@ def build_reaction_intervals(
 
 def write_reaction_report(path, pipeline, reaction_intervals):
     """Persist the exact scheduled mascot reactions and whether source clips exist."""
-    intervals = reaction_intervals or {"cat": [], "dog": []}
+    intervals = reaction_intervals or {"cat": [], "dog": [], "cat_nod_smug": []}
     report = {
         "schema_version": 1,
         "pipeline": str(pipeline),
