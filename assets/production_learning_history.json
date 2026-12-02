@@ -76,6 +76,20 @@
       "run_outcome": "failed",
       "failure_code": "external_ai_or_api_unavailable",
       "test_mode": false
+    },
+    {
+      "run_id": "46880585849",
+      "pipeline": "story",
+      "generated_at_utc": "2026-12-02T12:26:12.163903+00:00",
+      "finding_codes": [
+        "external_ai_or_api_unavailable",
+        "main_output_not_passed"
+      ],
+      "finding_count": 2,
+      "technical_status": "incomplete",
+      "run_outcome": "failed",
+      "failure_code": "external_ai_or_api_unavailable",
+      "test_mode": false
     }
   ]
 }
