@@ -72,6 +72,13 @@ class SlideDesignTests(unittest.TestCase):
         self.assertIn('class="news-marker"', markup)
         self.assertEqual(markup.count("reveal-node"), 3)
 
+    def test_news_layout_requires_source_headline_and_evidence(self):
+        markup, count = build_news_highlight_markup(
+            {"headline": "監管新規公布", "excerpt": "市場需重新評估"}, []
+        )
+        self.assertEqual(markup, "")
+        self.assertEqual(count, 0)
+
     def test_metric_cards_are_bounded_to_four_and_revealed_individually(self):
         design = normalize_slide_design({
             "layout_type": "metric_cards",
@@ -87,6 +94,13 @@ class SlideDesignTests(unittest.TestCase):
         self.assertEqual(count, 4)
         self.assertEqual(markup.count('class="metric-card reveal-node"'), 4)
         self.assertNotIn("不應出現", markup)
+
+    def test_metric_cards_require_at_least_two_valid_cards(self):
+        markup, count = build_metric_cards_markup(
+            {"cards": [{"label": "BTC", "value": "$90,000"}]}, []
+        )
+        self.assertEqual(markup, "")
+        self.assertEqual(count, 0)
 
 
 if __name__ == "__main__":
