@@ -19,7 +19,7 @@ image.
 - CPU-only PyTorch 2.5.1 / torchvision 0.20.1
 - OpenCLIP 2.32.0 and faster-whisper 1.1.1
 - Playwright Chromium and its Linux runtime libraries
-- FFmpeg, Noto CJK fonts, git, GitHub CLI and OpenSSL
+- FFmpeg, Noto CJK fonts, git, GitHub CLI, OpenSSL, Node.js 22 and GitHub Copilot CLI
 
 The production workflows keep checking out the repository at the requested
 commit. The image contains runtime dependencies only: it does not contain
@@ -67,3 +67,10 @@ injected by the workflows at runtime and are never copied into the image.
 Existing `TEST_MODE`, YouTube upload controls, artifact paths, Release
 publishing, Git commits, and production self-learning steps remain in the
 workflows. No production render or YouTube upload is triggered by image builds.
+
+
+## Optional Copilot Free fallback
+
+The shared image includes Node.js 22 and GitHub Copilot CLI. The daily, Mini Story and special-topic workflows pass the optional repository secret COPILOT_GITHUB_TOKEN only to their Python production process. Create a user-owned fine-grained PAT with the Account permission Copilot Requests, then save it under Settings > Secrets and variables > Actions as COPILOT_GITHUB_TOKEN. Do not paste the token into source code or chat. The workflow deliberately does not grant copilot-requests: write to GITHUB_TOKEN, because that path is billed to an organization/installation rather than the user's personal Copilot entitlement.
+
+The provider order is Gemini > OpenRouter > Copilot CLI. Copilot is attempted only when the first two providers cannot return usable text, only when the secret exists, and at most once per Python process. TEST_MODE never invokes Copilot. The CLI is run in non-interactive silent mode with shell, file read/write, URL and memory tools denied; no repository-editing or shell permissions are granted. A timeout, invalid JSON, missing CLI, missing/expired token or exhausted Free entitlement is treated as a failed optional fallback and is never retried. Copilot Free usage is subject to GitHub's plan limits and may be shared with interactive Copilot use; the workflow cannot guarantee a fixed monthly request count.
