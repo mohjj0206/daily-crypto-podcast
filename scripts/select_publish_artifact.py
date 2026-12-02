@@ -7,9 +7,7 @@ import json
 import os
 import sys
 import urllib.error
-import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
 
 WORKFLOWS = {
     "daily": ("render.yml", "podcast-preview-"),
