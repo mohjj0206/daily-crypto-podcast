@@ -49,6 +49,29 @@ class WorkflowSafetyContractTests(unittest.TestCase):
             self.assertIn('id: publish_preview', source, path)
             self.assertIn('python3 -m scripts.github_release_upload "${PREVIEW_TAG}" "${FILES[@]}"', source, path)
 
+    def test_containerized_workflows_configure_git_safe_directory_and_explicit_gh_repo(self):
+        for path in (
+            ".github/workflows/render.yml",
+            ".github/workflows/minimal_story.yml",
+            ".github/workflows/special_topic.yml",
+        ):
+            source = self._read(path)
+            safe_step = "Configure Git safe directory for container workspace"
+            self.assertIn(safe_step, source, path)
+            self.assertIn('git config --global --add safe.directory "$GITHUB_WORKSPACE"', source, path)
+            self.assertLess(source.index(safe_step), source.index("Prepare persistent B-roll history"), path)
+            self.assertIn("GH_REPO: " + "$" + "{{ github.repository }}", source, path)
+
+        publisher = self._read(".github/workflows/publish_youtube.yml")
+        self.assertIn("GH_REPO: " + "$" + "{{ github.repository }}", publisher)
+
+    def test_daily_dca_ledger_commit_survives_non_core_preview_failure_but_requires_successful_build(self):
+        source = self._read(".github/workflows/render.yml")
+        self.assertIn(
+            "if: " + "$" + "{{ always() && steps.build_video.outcome == 'success' && inputs.test_mode != true && (github.event_name != 'workflow_dispatch' || inputs.enable_youtube_upload == true) }}",
+            source,
+        )
+
     def test_each_pipeline_uses_a_separate_preview_release(self):
         expected_tags = {".github/workflows/render.yml":'PREVIEW_TAG="latest-preview-daily"', ".github/workflows/minimal_story.yml":'PREVIEW_TAG="latest-preview-story"', ".github/workflows/special_topic.yml":'PREVIEW_TAG="latest-preview-tutorial"'}
         for path, tag in expected_tags.items():
