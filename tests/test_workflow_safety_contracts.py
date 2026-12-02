@@ -82,9 +82,12 @@ class WorkflowSafetyContractTests(unittest.TestCase):
         self.assertIn("pipeline_type:", source)
         self.assertIn("required: true", source)
         self.assertIn("default: 'unlisted'", source)
-        self.assertIn('daily) PREVIEW_TAG="latest-preview-daily"', source)
-        self.assertIn('story) PREVIEW_TAG="latest-preview-story"', source)
-        self.assertIn('tutorial) PREVIEW_TAG="latest-preview-tutorial"', source)
+        self.assertIn("source_run_position:", source)
+        self.assertIn("default: '1'", source)
+        self.assertIn("options:", source)
+        self.assertIn('daily) WORKFLOW_FILE="render.yml"', source)
+        self.assertIn('story) WORKFLOW_FILE="minimal_story.yml"', source)
+        self.assertIn('tutorial) WORKFLOW_FILE="special_topic.yml"', source)
 
     def test_each_production_workflow_serializes_same_pipeline_runs(self):
         expected = {
@@ -114,11 +117,13 @@ class WorkflowSafetyContractTests(unittest.TestCase):
 
     def test_publish_workflow_can_download_a_specific_actions_artifact_without_bypassing_qa(self):
         source = self._read(".github/workflows/publish_youtube.yml")
-        self.assertIn("source_run_id:", source)
-        self.assertIn("source_artifact_name:", source)
+        self.assertIn("source_run_position:", source)
         self.assertIn("actions: read", source)
+        self.assertIn('gh run list --repo "$GH_REPO" --workflow "$WORKFLOW_FILE"', source)
         self.assertIn('gh run download "$SOURCE_RUN_ID"', source)
         self.assertIn('find "$DOWNLOAD_DIR" -type f -name publish_bundle.json', source)
+        self.assertIn("conclusion == \"success\"", source)
+        self.assertIn("可發布影片候選清單", source)
         self.assertIn("不支援或缺少 pipeline_type", self._read("publish_preview_to_youtube.py"))
         publisher = self._read("publish_preview_to_youtube.py")
         self.assertIn("require_publish_ready(qa_report_path, pipeline=pipeline)", publisher)

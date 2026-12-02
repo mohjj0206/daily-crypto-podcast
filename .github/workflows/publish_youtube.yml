@@ -12,16 +12,17 @@ on:
           - daily
           - story
           - tutorial
-      source_run_id:
-        description: '選填：指定要發布的 GitHub Actions Run ID（直接使用該次 Artifact，不必先建立 Release）'
-        required: false
-        default: ''
-        type: string
-      source_artifact_name:
-        description: '指定 Run 的 Artifact 名稱，例如 minimal-story-preview-80；留空時沿用最新 Release'
-        required: false
-        default: ''
-        type: string
+      source_run_position:
+        description: '選擇最近完成且成功的影片：1 為最新、2 為上一部，依此類推（最多列出最近 5 部）'
+        required: true
+        default: '1'
+        type: choice
+        options:
+          - '1'
+          - '2'
+          - '3'
+          - '4'
+          - '5'
       privacy_status:
         description: '影片發佈隱私狀態（預設不公開，確認後可選公開）'
         required: false
@@ -60,43 +61,63 @@ jobs:
         run: |
           pip install -r requirements-youtube.txt
 
-      - name: Download selected pipeline preview assets
+      - name: Find and download selected video
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           PIPELINE_TYPE: ${{ inputs.pipeline_type }}
-          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
-          SOURCE_ARTIFACT_NAME: ${{ inputs.source_artifact_name }}
+          SOURCE_RUN_POSITION: ${{ inputs.source_run_position }}
         run: |
           set -euo pipefail
           case "$PIPELINE_TYPE" in
-            daily) PREVIEW_TAG="latest-preview-daily" ;;
-            story) PREVIEW_TAG="latest-preview-story" ;;
-            tutorial) PREVIEW_TAG="latest-preview-tutorial" ;;
-            *) echo "不支援的節目類型：$PIPELINE_TYPE"; exit 1 ;;
+            daily) WORKFLOW_FILE="render.yml"; ARTIFACT_PREFIX="podcast-preview-" ;;
+            story) WORKFLOW_FILE="minimal_story.yml"; ARTIFACT_PREFIX="minimal-story-preview-" ;;
+            tutorial) WORKFLOW_FILE="special_topic.yml"; ARTIFACT_PREFIX="tutorial-preview-" ;;
+            *) echo "::error::不支援的節目類型：$PIPELINE_TYPE"; exit 1 ;;
           esac
+          [[ "$SOURCE_RUN_POSITION" =~ ^[1-5]$ ]] || { echo "::error::影片順位必須介於 1 到 5。"; exit 1; }
 
-          if [ -n "$SOURCE_RUN_ID" ]; then
-            [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "source_run_id 必須是純數字 Run ID。"; exit 1; }
-            [ -n "$SOURCE_ARTIFACT_NAME" ] || { echo "指定 source_run_id 時，必須同時填寫 source_artifact_name。"; exit 1; }
-            DOWNLOAD_DIR="$RUNNER_TEMP/youtube-publish-artifact"
-            mkdir -p "$DOWNLOAD_DIR"
-            echo "直接下載 Run $SOURCE_RUN_ID 的 Artifact：$SOURCE_ARTIFACT_NAME"
-            gh run download "$SOURCE_RUN_ID" --repo "$GH_REPO" --name "$SOURCE_ARTIFACT_NAME" --dir "$DOWNLOAD_DIR"
-            BUNDLE_FILE="$(find "$DOWNLOAD_DIR" -type f -name publish_bundle.json -print -quit)"
-            [ -n "$BUNDLE_FILE" ] || { echo "指定 Artifact 缺少 publish_bundle.json；請使用包含發布清單的新版本製片 Artifact。"; exit 1; }
-            cp -a "$(dirname "$BUNDLE_FILE")/." "$GITHUB_WORKSPACE/"
-            echo "已從指定 Run Artifact 還原發布素材。"
-          else
-            [ -z "$SOURCE_ARTIFACT_NAME" ] || { echo "source_artifact_name 不能單獨使用；請同時提供 source_run_id。"; exit 1; }
-            gh release download "$PREVIEW_TAG" --clobber || {
-              echo "找不到 $PREVIEW_TAG Release，請先成功製作對應節目的預覽影片。";
-              exit 1;
-            }
-            echo "已下載最新 Release 預覽素材：$PREVIEW_TAG"
+          RUNS_JSON="$(gh run list --repo "$GH_REPO" --workflow "$WORKFLOW_FILE" --limit 50 --json databaseId,displayTitle,createdAt,conclusion | jq '[.[] | select(.conclusion == "success")]')"
+          CANDIDATES_FILE="$RUNNER_TEMP/publish-candidates.tsv"
+          : > "$CANDIDATES_FILE"
+          while IFS= read -r run; do
+            RUN_ID="$(jq -r '.databaseId' <<< "$run")"
+            RUN_TITLE="$(jq -r '.displayTitle' <<< "$run" | tr '\t\n' '  ')"
+            RUN_CREATED="$(jq -r '.createdAt' <<< "$run")"
+            ARTIFACT_NAME="$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/artifacts" --jq ".artifacts[] | select(.expired == false) | select(.name | startswith(\"$ARTIFACT_PREFIX\")) | .name" | head -n 1 || true)"
+            if [ -n "$ARTIFACT_NAME" ]; then
+              printf '%s\t%s\t%s\t%s\n' "$RUN_ID" "$ARTIFACT_NAME" "$RUN_CREATED" "$RUN_TITLE" >> "$CANDIDATES_FILE"
+            fi
+          done < <(jq -c '.[]' <<< "$RUNS_JSON")
+
+          CANDIDATE_COUNT="$(wc -l < "$CANDIDATES_FILE" | tr -d ' ')"
+          echo "## 可發布影片候選清單" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$CANDIDATE_COUNT" -eq 0 ]; then
+            echo "找不到可用的成功影片 Artifact；請確認所選節目最近有成功完成製作，且 Artifact 尚未過期。" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
           fi
+          {
+            echo "| 順位 | Run ID | 製作時間 | 影片標題 |"
+            echo "|---:|---:|---|---|"
+            awk -F '\t' '{printf "| %d | %s | %s | %s |\n", NR, $1, $3, $4}' "$CANDIDATES_FILE"
+          } >> "$GITHUB_STEP_SUMMARY"
 
-          test -s publish_bundle.json || { echo "發布清單 publish_bundle.json 不存在或為空。"; exit 1; }
+          if [ "$SOURCE_RUN_POSITION" -gt "$CANDIDATE_COUNT" ]; then
+            echo "::error::目前只有 $CANDIDATE_COUNT 部可選影片，請改選較前面的順位。"
+            exit 1
+          fi
+          SELECTED="$(sed -n "${SOURCE_RUN_POSITION}p" "$CANDIDATES_FILE")"
+          IFS=$'\t' read -r SOURCE_RUN_ID SOURCE_ARTIFACT_NAME SOURCE_CREATED SOURCE_TITLE <<< "$SELECTED"
+          echo "已選取第 $SOURCE_RUN_POSITION 新的影片：$SOURCE_TITLE"
+          echo "選取影片：**$SOURCE_TITLE**（Run $SOURCE_RUN_ID）" >> "$GITHUB_STEP_SUMMARY"
+
+          DOWNLOAD_DIR="$RUNNER_TEMP/youtube-publish-artifact"
+          mkdir -p "$DOWNLOAD_DIR"
+          gh run download "$SOURCE_RUN_ID" --repo "$GH_REPO" --name "$SOURCE_ARTIFACT_NAME" --dir "$DOWNLOAD_DIR"
+          BUNDLE_FILE="$(find "$DOWNLOAD_DIR" -type f -name publish_bundle.json -print -quit)"
+          [ -n "$BUNDLE_FILE" ] || { echo "::error::Artifact 缺少 publish_bundle.json，禁止發布。"; exit 1; }
+          cp -a "$(dirname "$BUNDLE_FILE")/." "$GITHUB_WORKSPACE/"
+          test -s publish_bundle.json || { echo "::error::發布清單不存在或為空。"; exit 1; }
           python - <<'PY'
           import json
           with open("publish_bundle.json", encoding="utf-8") as handle:
@@ -104,10 +125,9 @@ jobs:
           expected = "${{ inputs.pipeline_type }}"
           actual = str(bundle.get("pipeline_type") or "").strip().lower()
           if actual != expected:
-              raise SystemExit(f"節目類型不符：選擇 {expected}，Artifact/Release 是 {actual!r}")
+              raise SystemExit(f"節目類型不符：選擇 {expected}，Artifact 是 {actual!r}")
           print(f"發布清單節目類型確認：{actual}")
           PY
-          echo "待發布素材："
           ls -lh
 
       - name: Install FFmpeg for upload preflight
