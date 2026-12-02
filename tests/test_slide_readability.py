@@ -32,6 +32,17 @@ class SlideReadabilityTests(unittest.TestCase):
             capture_source.index("STORY_SLIDE_LAYOUT_AUDIT"),
             capture_source.index("window.startRevealTimeline"),
         )
+    def test_daily_visual_system_has_data_comparison_timeline_and_metric_hierarchy(self):
+        from media.slide_design import SLIDE_DESIGN_CSS
+        self.assertIn(".editorial-timeline-layout", SLIDE_DESIGN_CSS)
+        self.assertIn(".bar-comparison-layout", SLIDE_DESIGN_CSS)
+        self.assertIn(".metric-spotlight-value", SLIDE_DESIGN_CSS)
+        import script_writer
+        prompt_source = inspect.getsource(script_writer)
+        self.assertIn("bar_comparison", prompt_source)
+        self.assertIn("metric_spotlight", prompt_source)
+        self.assertIn("timeline", prompt_source)
+
     def test_daily_renderer_installs_shared_motion_engine(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
         module_source = inspect.getsource(slide_renderer)
