@@ -74,6 +74,8 @@ class AIProviderTests(unittest.TestCase):
         self.assertIn("--deny-tool=url", command)
         self.assertIn("--deny-tool=memory", command)
         self.assertEqual(mocked_run.call_args.kwargs["env"]["COPILOT_GITHUB_TOKEN"], "github_pat_test")
+        self.assertEqual(mocked_run.call_args.kwargs["input"].splitlines()[0], "完整提示詞")
+        self.assertNotIn("完整提示詞", command)
 
     def test_copilot_is_attempted_at_most_once_per_process(self):
         completed = subprocess.CompletedProcess(
