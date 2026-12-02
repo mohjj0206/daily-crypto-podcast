@@ -9,7 +9,7 @@ on:
         default: false
         type: boolean
       enable_youtube_upload:
-        description: '是否上傳至 YouTube（預設開啟；測試模式仍不會上傳）'
+        description: '是否上傳至 YouTube（預設關閉；正式發布請明確開啟）'
         required: false
         default: true
         type: boolean
