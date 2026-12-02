@@ -104,6 +104,73 @@
       "run_outcome": "failed",
       "failure_code": "external_ai_or_api_unavailable",
       "test_mode": false
+    },
+    {
+      "run_id": "46888493724",
+      "pipeline": "story",
+      "generated_at_utc": "2026-12-02T13:17:01.876763+00:00",
+      "finding_codes": [
+        "external_ai_or_api_unavailable",
+        "main_output_not_passed"
+      ],
+      "finding_count": 2,
+      "technical_status": "incomplete",
+      "run_outcome": "failed",
+      "failure_code": "external_ai_or_api_unavailable",
+      "test_mode": true
+    },
+    {
+      "run_id": "46894757722",
+      "pipeline": "story",
+      "generated_at_utc": "2026-12-02T13:47:59.967048+00:00",
+      "finding_codes": [
+        "main_output_not_passed",
+        "stage_timeout"
+      ],
+      "finding_count": 2,
+      "technical_status": "incomplete",
+      "run_outcome": "failed",
+      "failure_code": "stage_timeout",
+      "test_mode": true
+    },
+    {
+      "run_id": "46898447352",
+      "pipeline": "story",
+      "generated_at_utc": "2026-12-02T14:52:16.226092+00:00",
+      "finding_codes": [
+        "dark_frames_detected",
+        "external_ai_or_api_unavailable",
+        "long_still_run_suspected",
+        "rendered_scene_relevance_warning",
+        "rendered_visual_integrity_warning",
+        "scene_relevance_rejected",
+        "visual_layout_repetition",
+        "visual_motion_repetition"
+      ],
+      "finding_count": 8,
+      "technical_status": "passed",
+      "run_outcome": "failed",
+      "failure_code": "external_ai_or_api_unavailable",
+      "test_mode": true
+    },
+    {
+      "run_id": "46908560364",
+      "pipeline": "story",
+      "generated_at_utc": "2026-12-02T15:42:37.142147+00:00",
+      "finding_codes": [
+        "external_ai_or_api_unavailable",
+        "long_still_run_suspected",
+        "rendered_scene_relevance_warning",
+        "rendered_visual_integrity_warning",
+        "scene_relevance_rejected",
+        "visual_layout_repetition",
+        "visual_motion_repetition"
+      ],
+      "finding_count": 7,
+      "technical_status": "passed",
+      "run_outcome": "failed",
+      "failure_code": "external_ai_or_api_unavailable",
+      "test_mode": false
     }
   ]
 }
