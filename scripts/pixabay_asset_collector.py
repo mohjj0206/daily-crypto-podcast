@@ -1,0 +1,250 @@
+"""Curated Pixabay video collector for the reusable B-roll library.
+
+Search responses are cached for 24 hours. Raw provider videos are never committed:
+FFmpeg reads only a short segment, creates a compact 4-second 1080p derivative,
+and the derivative plus provenance is stored in the encrypted media asset library.
+"""
+import argparse
+import hashlib
+import json
+import os
+import subprocess
+import tempfile
+import time
+import urllib.parse
+import urllib.request
+
+import broll_engine
+import media_asset_library
+
+API_URL = "https://pixabay.com/api/videos/"
+LICENSE_URL = "https://pixabay.com/service/license/"
+CACHE_DIR = os.path.join(media_asset_library.ROOT, ".pixabay_search_cache")
+CACHE_TTL_SECONDS = 24 * 60 * 60
+MAX_CLIP_BYTES = media_asset_library.MAX_SINGLE_ASSET_BYTES
+DEFAULT_KEYWORDS = os.path.join("assets", "pixabay_video_keywords.json")
+
+
+def _load_json(path, fallback):
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            value = json.load(handle)
+        return value
+    except (OSError, ValueError, TypeError):
+        return fallback
+
+
+def _write_json(path, value):
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    temporary = path + ".tmp"
+    with open(temporary, "w", encoding="utf-8") as handle:
+        json.dump(value, handle, ensure_ascii=False, indent=2, sort_keys=True)
+    os.replace(temporary, path)
+
+
+def _query_cache_path(query, orientation):
+    digest = hashlib.sha256((orientation + "|" + query.lower()).encode("utf-8")).hexdigest()
+    return os.path.join(CACHE_DIR, digest + ".json")
+
+
+def search_pixabay(query, api_key, orientation="horizontal", now=None):
+    """Return Pixabay hits, reusing the same query response for at most 24 hours."""
+    now = float(now if now is not None else time.time())
+    cache_path = _query_cache_path(query, orientation)
+    cached = _load_json(cache_path, {})
+    cached_at = float(cached.get("cached_at") or 0) if isinstance(cached, dict) else 0
+    if cached_at and now - cached_at < CACHE_TTL_SECONDS and isinstance(cached.get("hits"), list):
+        print("[Pixabay Collector] 使用 24 小時內的搜尋快取：" + query)
+        return cached["hits"]
+
+    params = {
+        "key": api_key,
+        "q": query,
+        "video_type": "film",
+        "orientation": orientation,
+        "safesearch": "true",
+        "per_page": 20,
+        "page": 1,
+    }
+    url = API_URL + "?" + urllib.parse.urlencode(params)
+    request = urllib.request.Request(url, headers={"User-Agent": "daily-crypto-podcast/1.0"})
+    with urllib.request.urlopen(request, timeout=20) as response:
+        payload = json.loads(response.read().decode("utf-8"))
+    hits = payload.get("hits") or []
+    _write_json(cache_path, {"query": query, "orientation": orientation, "cached_at": now, "hits": hits})
+    return hits
+
+
+def _best_video_url(hit):
+    videos = (hit or {}).get("videos") or {}
+    # Large is normally 1080p; medium/small are fallback choices if absent.
+    for quality in ("large", "medium", "small", "tiny"):
+        item = videos.get(quality) or {}
+        if item.get("url"):
+            return item["url"], quality
+    return "", ""
+
+
+def _render_short_clip(video_url, output_path, orientation="horizontal"):
+    """Read only four seconds from the remote source; do not save the large original."""
+    width, height = (1920, 1080) if orientation == "horizontal" else (1080, 1920)
+    command = [
+        "ffmpeg", "-y", "-v", "error", "-rw_timeout", "20000000",
+        "-i", video_url, "-t", "4",
+        "-vf", (
+            f"scale={width}:{height}:force_original_aspect_ratio=increase,"
+            f"crop={width}:{height},fps=24,setsar=1,format=yuv420p"
+        ),
+        "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "27",
+        "-pix_fmt", "yuv420p", "-movflags", "+faststart", output_path,
+    ]
+    subprocess.run(command, check=True, capture_output=True, text=True, timeout=150)
+    if not os.path.isfile(output_path) or os.path.getsize(output_path) <= 0:
+        return False
+    if os.path.getsize(output_path) > MAX_CLIP_BYTES:
+        # One quality-preserving retry with a slightly more efficient encode.
+        retry = command[:]
+        retry[retry.index("27")] = "30"
+        subprocess.run(retry, check=True, capture_output=True, text=True, timeout=150)
+    return os.path.isfile(output_path) and 0 < os.path.getsize(output_path) <= MAX_CLIP_BYTES
+
+
+def _existing_pixabay_ids():
+    return {
+        str(item.get("source_id") or "")
+        for item in media_asset_library._read_records()
+        if item.get("provider") == "Pixabay" and item.get("media_type") == "video"
+    }
+
+
+def collect(keywords_path=DEFAULT_KEYWORDS, query_limit=4, max_assets=4, orientation="horizontal"):
+    api_key = (os.environ.get("PIXABAY_API_KEY") or "").strip()
+    if not api_key:
+        raise RuntimeError("缺少 PIXABAY_API_KEY；請確認 GitHub Secret 已傳入工作流程。")
+    if orientation not in ("horizontal", "vertical"):
+        raise ValueError("orientation 必須是 horizontal 或 vertical")
+
+    payload = _load_json(keywords_path, {})
+    groups = payload.get("groups") if isinstance(payload, dict) else None
+    queries = []
+    for group in groups or []:
+        for query in group.get("queries") or []:
+            normalized = " ".join(str(query).split())
+            if normalized and normalized not in queries:
+                queries.append(normalized)
+    if not queries:
+        raise RuntimeError("關鍵字目錄沒有有效的 queries。")
+
+    state_path = os.path.join(media_asset_library.ROOT, ".pixabay_collector_state.json")
+    state = _load_json(state_path, {})
+    cursor = int(state.get("cursor") or 0) % len(queries)
+    query_count = max(1, min(int(query_limit), len(queries)))
+    selected_queries = [queries[(cursor + offset) % len(queries)] for offset in range(query_count)]
+    _write_json(state_path, {"cursor": (cursor + query_count) % len(queries), "last_queries": selected_queries, "updated_at": int(time.time())})
+
+    existing = _existing_pixabay_ids()
+    collected = []
+    searched = 0
+    rejected = 0
+    os.makedirs(CACHE_DIR, exist_ok=True)
+
+    for query in selected_queries:
+        if len(collected) >= max(1, int(max_assets)):
+            break
+        try:
+            hits = search_pixabay(query, api_key, orientation=orientation)
+            searched += 1
+        except Exception as error:
+            print(f"[Pixabay Collector] 搜尋失敗 {query}: {type(error).__name__}")
+            continue
+
+        # Prefer metadata-relevant candidates and avoid repeated downloads.
+        candidates = []
+        for hit in hits:
+            video_id = str(hit.get("id") or "")
+            source_id = f"pixabay:{video_id}:{orientation}"
+            if not video_id or source_id in existing:
+                continue
+            relevance = broll_engine._score_hit_relevance(hit, query)
+            if relevance.get("accepted"):
+                candidates.append((float(relevance.get("score") or 0), hit, source_id))
+        candidates.sort(key=lambda row: row[0], reverse=True)
+
+        for relevance_score, hit, source_id in candidates[:3]:
+            if len(collected) >= max(1, int(max_assets)):
+                break
+            video_url, quality = _best_video_url(hit)
+            if not video_url:
+                rejected += 1
+                continue
+            try:
+                with tempfile.TemporaryDirectory(prefix="pixabay_collector_") as work:
+                    clip_path = os.path.join(work, "pixabay_clip.mp4")
+                    if not _render_short_clip(video_url, clip_path, orientation):
+                        rejected += 1
+                        continue
+                    visual = broll_engine._score_video_relevance(clip_path, query)
+                    if not visual.get("accepted"):
+                        rejected += 1
+                        print(f"[Pixabay Collector] OpenCLIP 未通過：{query} / {hit.get('id')}")
+                        continue
+                    record = media_asset_library.register_asset_file(
+                        clip_path,
+                        media_type="video",
+                        provider="Pixabay",
+                        source_id=source_id,
+                        title=str(hit.get("tags") or query),
+                        creator=str(hit.get("user") or ""),
+                        source_url=str(hit.get("pageURL") or ""),
+                        search_query=query,
+                        tags=str(hit.get("tags") or ""),
+                        orientation=orientation,
+                        duration_seconds=4.0,
+                        license_name="Pixabay Content License",
+                        license_url=LICENSE_URL,
+                        license_status="commercial_allowed_with_restrictions",
+                        attribution_required=False,
+                        auto_reuse=True,
+                    )
+                    if record:
+                        media_asset_library.set_visual_screening(
+                            record, query, visual, "open_clip:ViT-B-32:laion2b_s34b_b79k"
+                        )
+                        collected.append({
+                            "id": hit.get("id"),
+                            "query": query,
+                            "quality_source": quality,
+                            "size_bytes": record.get("file_size_bytes"),
+                            "visual_score": visual.get("score"),
+                        })
+                        existing.add(source_id)
+                        print(f"[Pixabay Collector] 收錄成功：{query} / {hit.get('id')} / {record.get('file_size_bytes', 0) // 1024} KB")
+            except Exception as error:
+                rejected += 1
+                print(f"[Pixabay Collector] 素材處理失敗 {hit.get('id')}: {type(error).__name__}")
+
+    media_asset_library.prune_library()
+    summary = {
+        "queries": selected_queries,
+        "searches": searched,
+        "collected": collected,
+        "rejected": rejected,
+        "library_video_count": sum(1 for item in media_asset_library._read_records() if item.get("media_type") == "video"),
+    }
+    _write_json(os.path.join(media_asset_library.ROOT, "pixabay_collector_last_run.json"), summary)
+    print("[Pixabay Collector] 本次結果：" + json.dumps(summary, ensure_ascii=False))
+    return summary
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Pixabay B-roll asset collector")
+    parser.add_argument("--keywords", default=DEFAULT_KEYWORDS)
+    parser.add_argument("--query-limit", type=int, default=4)
+    parser.add_argument("--max-assets", type=int, default=4)
+    parser.add_argument("--orientation", choices=("horizontal", "vertical"), default="horizontal")
+    args = parser.parse_args()
+    collect(args.keywords, args.query_limit, args.max_assets, args.orientation)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "description": "Curated English search phrases for cinematic crypto and macro-finance B-roll. The collector rotates through this list over multiple runs.",
+  "groups": [
+    {
+      "name": "Bitcoin",
+      "queries": [
+        "bitcoin mining farm",
+        "bitcoin blockchain network",
+        "bitcoin trading screens",
+        "cryptocurrency hardware wallet"
+      ]
+    },
+    {
+      "name": "Ethereum and DeFi",
+      "queries": [
+        "ethereum blockchain network",
+        "ethereum staking validator",
+        "decentralized finance trading",
+        "smart contract technology"
+      ]
+    },
+    {
+      "name": "Exchange and trading",
+      "queries": [
+        "cryptocurrency exchange trading",
+        "financial trading terminal",
+        "stock market trading floor",
+        "institutional investor financial charts"
+      ]
+    },
+    {
+      "name": "Mining and infrastructure",
+      "queries": [
+        "bitcoin mining server room",
+        "data center server racks",
+        "GPU computing hardware",
+        "cybersecurity computer network"
+      ]
+    },
+    {
+      "name": "Macro economy",
+      "queries": [
+        "federal reserve building",
+        "global financial markets",
+        "inflation economy finance",
+        "gold bullion investment",
+        "us dollar currency finance",
+        "government bonds financial market"
+      ]
+    },
+    {
+      "name": "Transitions and abstract finance",
+      "queries": [
+        "digital data flow animation",
+        "blockchain connected nodes animation",
+        "global digital network animation",
+        "stock market candlestick chart animation"
+      ]
+    }
+  ]
+}
