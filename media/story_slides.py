@@ -455,7 +455,7 @@ html, body {{ margin: 0; padding: 0; width: {MAIN_W}px; height: {MAIN_H}px;
   }}
   function tick(now) {{
     if (start === null) return;
-    const t = (now - start) / 1000;
+    const t = (now - start) / 1000 * (window.__slideTimeScale || 1);
     let active = -1;
     for (let i = 0; i < times.length; i++) if (t >= times[i]) active = i;
     apply(active);
