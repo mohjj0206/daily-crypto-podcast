@@ -4,14 +4,32 @@ import json
 import os
 import subprocess
 import tempfile
+import time
 
 import media_engine
 from media.story_slides import _slide_html
+from media.production_telemetry import record_stage
+from media.slide_capture import _capture_speed
 
 
 MAIN_W = media_engine.MAIN_VIDEO_WIDTH
 MAIN_H = media_engine.MAIN_VIDEO_HEIGHT
 FPS = media_engine.VIDEO_FPS
+
+
+def _build_story_capture_filter(capture_offset, record_seconds, capture_speed, duration, *, width=None, height=None, fps=None):
+    """Trim browser setup, retime accelerated capture, and preserve exact narration duration."""
+    width = int(width or MAIN_W)
+    height = int(height or MAIN_H)
+    fps = int(fps or FPS)
+    speed = max(1.0, min(2.0, float(capture_speed)))
+    return (
+        f"trim=start={max(0.0, float(capture_offset)):.6f}:duration={max(0.1, float(record_seconds)):.6f},"
+        f"setpts={speed:.6f}*(PTS-STARTPTS),fps={fps},"
+        f"scale={width}:{height}:flags=lanczos,"
+        "tpad=stop_mode=clone:stop_duration=1,"
+        f"trim=duration={max(0.1, float(duration)):.6f},format=yuv420p"
+    )
 
 
 def _serialize_layout_audit(layout_audit):
@@ -20,10 +38,11 @@ def _serialize_layout_audit(layout_audit):
 
 
 def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser, page_label, coin_context=''):
+    total_started_at = time.monotonic()
+    capture_speed = _capture_speed()
     html_doc = _slide_html(slide, reveal_seconds, broll_path, page_label, dur_sec, coin_context=coin_context)
     out_mp4 = f"story_p{idx}.mp4"
     record_seconds = dur_sec + 0.6
-    tpad = ",tpad=stop_mode=clone:stop_duration=1"
     with tempfile.TemporaryDirectory(prefix=f"story_slide_{idx}_") as record_dir:
         context = browser.new_context(
             viewport={"width": MAIN_W, "height": MAIN_H},
@@ -33,10 +52,13 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
         )
         page = context.new_page()
         video = page.video
+        recording_started_at = time.monotonic()
         render_error = None
         try:
+            setup_started_at = time.monotonic()
             page.set_content(html_doc, wait_until="load")
             page.evaluate("() => document.fonts.ready.then(() => true)")
+            record_stage("story_slide_browser_setup", time.monotonic() - setup_started_at, slide=idx)
             # Font loading and CSS animations can settle on a later paint even after
             # document.fonts.ready. Measure only after two rendered frames so the
             # safe-area audit does not reject transient one-pixel layout rounding.
@@ -175,6 +197,7 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                 raise RuntimeError(
                     f"[Minimal] 第 {idx + 1} 頁簡報內容超出下方 20% 安全區：{layout_audit}"
                 )
+            broll_started_at = time.monotonic()
             if broll_path:
                 page.wait_for_function(
                     "() => { const v = document.querySelector('.broll'); "
@@ -187,8 +210,13 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                     timeout=10000,
                 )
                 print(f"[Minimal] 已確認 Pixabay 影片正在播放：{os.path.basename(broll_path)}")
+            record_stage("story_slide_broll_decode", time.monotonic() - broll_started_at, slide=idx, present=bool(broll_path))
+            page.evaluate("(speed) => { window.__slideTimeScale = speed; document.getAnimations().forEach(animation => { try { animation.playbackRate = speed; } catch (_) {} }); document.querySelectorAll('video').forEach(video => { try { video.playbackRate = speed; } catch (_) {} }); }", capture_speed)
+            capture_offset = time.monotonic() - recording_started_at
+            motion_started_at = time.monotonic()
             page.evaluate("() => window.startRevealTimeline && window.startRevealTimeline()")
-            page.wait_for_timeout(max(1, round(record_seconds * 1000)))
+            page.wait_for_timeout(max(1, round(record_seconds * 1000 / capture_speed)))
+            record_stage("story_slide_motion_capture", time.monotonic() - motion_started_at, slide=idx, target_seconds=round(float(dur_sec), 3), capture_speed=capture_speed)
         except Exception as error:
             render_error = error
         finally:
@@ -217,20 +245,25 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
             raise RuntimeError(
                 f"[Minimal] 第 {idx + 1} 頁錄影檔不存在或為空：{recording_path}"
             )
-        filters = (
-            f"fps={FPS},scale={MAIN_W}:{MAIN_H}:flags=lanczos,"
-            f"trim=duration={record_seconds:.6f},setpts=PTS-STARTPTS{tpad},format=yuv420p"
-        )
-        subprocess.run(
-            [
-                "ffmpeg", "-y", "-i", recording_path,
-                "-vf", filters, "-t", f"{dur_sec:.6f}",
-                "-an", "-r", str(FPS), "-c:v", "libx264",
-                "-preset", "medium", "-crf", media_engine.VIDEO_CRF,
-                "-pix_fmt", "yuv420p", out_mp4,
-            ],
-            check=True,
-        )
+        record_stage("story_slide_browser_capture", time.monotonic() - recording_started_at, slide=idx, target_seconds=round(float(dur_sec), 3), capture_speed=capture_speed)
+        filters = _build_story_capture_filter(capture_offset, record_seconds, capture_speed, dur_sec)
+        encode_started_at = time.monotonic()
+        try:
+            subprocess.run(
+                [
+                    "ffmpeg", "-y", "-i", recording_path,
+                    "-vf", filters, "-t", f"{dur_sec:.6f}",
+                    "-an", "-r", str(FPS), "-c:v", "libx264",
+                    "-preset", "veryfast", "-crf", media_engine.VIDEO_CRF,
+                    "-pix_fmt", "yuv420p", out_mp4,
+                ],
+                check=True,
+            )
+        except Exception:
+            record_stage("story_slide_ffmpeg_encode", time.monotonic() - encode_started_at, slide=idx, target_seconds=round(float(dur_sec), 3), capture_speed=capture_speed, outcome="failed", preset="veryfast")
+            raise
+        record_stage("story_slide_ffmpeg_encode", time.monotonic() - encode_started_at, slide=idx, target_seconds=round(float(dur_sec), 3), capture_speed=capture_speed, outcome="passed", preset="veryfast")
+    record_stage("story_slide_total", time.monotonic() - total_started_at, slide=idx, target_seconds=round(float(dur_sec), 3), capture_speed=capture_speed)
     return out_mp4
 
 

@@ -16,12 +16,31 @@ import urllib.parse
 import urllib.request
 import subprocess
 import tempfile
+from functools import wraps
 
 import media_asset_library
 from media.broll_query import build_search_queries, score_metadata_relevance
 from media.broll_visual_relevance import score_video_relevance, is_video_score_cached
 from media import broll_budget
+from media.production_telemetry import record_stage
 from media.broll_learning import rank_queries as _rank_learning_queries
+
+def _timed_broll_stage(stage):
+    """Measure one B-roll stage without allowing telemetry failures to affect rendering."""
+    def decorate(func):
+        @wraps(func)
+        def wrapped(*args, **kwargs):
+            started_at = time.monotonic()
+            outcome = "failed"
+            try:
+                result = func(*args, **kwargs)
+                outcome = "passed"
+                return result
+            finally:
+                record_stage(stage, time.monotonic() - started_at, outcome=outcome)
+        return wrapped
+    return decorate
+
 
 # ── 常數 ──────────────────────────────────────────────
 HORIZONTAL = "horizontal"
@@ -397,6 +416,7 @@ def _episode_pool_candidates(query, orientation, *, limit=10):
     return selected
 
 
+@_timed_broll_stage("broll_openclip_screening")
 def _score_video_relevance(path, query, asset_record=None):
     model_id = "open_clip:ViT-B-32:laion2b_s34b_b79k"
     if asset_record:
@@ -469,6 +489,7 @@ def _pick_video_url(hit):
     return None
 
 
+@_timed_broll_stage("broll_pixabay_search")
 def _query_pixabay(keyword, orientation):
     """Episode-scoped provider cache and cooldown prevent repeated identical network calls."""
     global _LAST_QUERY_ERROR, _LAST_QUERY_SOURCE
@@ -542,6 +563,7 @@ def _query_pixabay(keyword, orientation):
     return []
 
 
+@_timed_broll_stage("broll_download")
 def _download(url, dest_path):
     """下載 MP4 到 dest_path，失敗或本集下載額度耗盡時回傳 False。"""
     allowed, reason, snapshot = broll_budget.reserve("downloads")
@@ -649,6 +671,7 @@ def _save_short_library_clip(source_path, metadata, orient, query, visual_releva
 
 
 @broll_budget.track_operation
+@_timed_broll_stage("broll_reel_total")
 def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/broll_cache"):
     """取得一支 1080p 實景動態影片的本地快取路徑。
 
