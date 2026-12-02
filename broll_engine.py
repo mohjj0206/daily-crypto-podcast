@@ -395,6 +395,7 @@ def _api_key():
     return (os.environ.get("PIXABAY_API_KEY") or "").strip()
 
 
+@_timed_broll_stage("broll_episode_candidate_reuse")
 def _episode_pool_candidates(query, orientation, *, limit=10):
     """Reuse unspent episode candidates discovered by earlier scene searches."""
     selected = []
@@ -448,6 +449,7 @@ def _write_concat_list(list_path, media_paths):
             handle.write(f"file '{media_path}'\n")
 
 
+@_timed_broll_stage("broll_ffprobe_duration")
 def _probe_media_duration(media_path):
     """Use the downloaded file's real duration; API metadata can be stale or rounded."""
     try:
@@ -621,6 +623,7 @@ def _library_manifest(record, query, orient):
     return item
 
 
+@_timed_broll_stage("broll_library_clip_encode_and_register")
 def _save_short_library_clip(source_path, metadata, orient, query, visual_relevance=None):
     """Store a compact 4-second derivative for future reuse; never store the raw stock file."""
     width, height = _ORIENTATION_WH[orient]
@@ -699,9 +702,19 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
         print("[Pixabay B-Roll] 本段沒有可驗證的主題關鍵字，改用原生動態背景。")
         return None
 
-    library_matches = media_asset_library.find_assets_many(
-        queries, media_type="video", orientation=orient, limit=50,
-    )
+    library_lookup_started_at = time.monotonic()
+    try:
+        library_matches = media_asset_library.find_assets_many(
+            queries, media_type="video", orientation=orient, limit=50,
+        )
+    finally:
+        record_stage(
+            "broll_asset_library_lookup",
+            time.monotonic() - library_lookup_started_at,
+            orientation=orient,
+            query_count=len(queries),
+            candidate_count=sum(len(items) for items in (library_matches.values() if "library_matches" in locals() else [])),
+        )
     for query in queries:
         if broll_budget.exhausted("video_scores"):
             _audit_broll("candidate_processing_stopped", reason="episode_budget_exhausted", budget=broll_budget.snapshot())

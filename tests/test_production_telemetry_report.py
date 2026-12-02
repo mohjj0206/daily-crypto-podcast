@@ -22,6 +22,24 @@ class ProductionTelemetryReportTests(unittest.TestCase):
         self.assertEqual(stage["p50_seconds"], 3.0)
         self.assertEqual(stage["p95_seconds"], 100.0)
 
+    def test_stage_summary_separates_pipeline_outcomes_and_slowest_stages(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "stages.jsonl")
+            rows = [
+                {"stage": "encode", "duration_seconds": 5, "pipeline": "daily", "details": {"outcome": "passed"}},
+                {"stage": "encode", "duration_seconds": 9, "pipeline": "story", "details": {"outcome": "failed"}},
+                {"stage": "download", "duration_seconds": 2, "pipeline": "daily", "details": {"outcome": "passed"}},
+            ]
+            with open(path, "w", encoding="utf-8") as handle:
+                for row in rows:
+                    handle.write(json.dumps(row) + "\n")
+            result = summarize_stage_timings(path)
+        self.assertEqual(len(result["by_pipeline"]), 3)
+        encode = next(item for item in result["outcomes"] if item["stage"] == "encode")
+        self.assertEqual(encode["passed"], 1)
+        self.assertEqual(encode["failed"], 1)
+        self.assertEqual(result["slowest_stages"][0]["stage"], "encode")
+
     def test_report_counts_malformed_records_and_aggregates_ai_outcomes(self):
         with tempfile.TemporaryDirectory() as directory:
             stages = os.path.join(directory, "stages.jsonl")
