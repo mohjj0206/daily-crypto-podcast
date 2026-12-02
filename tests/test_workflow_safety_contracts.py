@@ -13,6 +13,28 @@ class WorkflowSafetyContractTests(unittest.TestCase):
             self.assertIn("uses: actions/cache/save@v4", source, path)
             self.assertIn("if: " + "$" + "{{ always() && inputs.test_mode != true }}", source, path)
 
+
+    def test_all_production_workflows_persist_adaptive_broll_learning_after_diagnostics(self):
+        for path in (
+            ".github/workflows/render.yml",
+            ".github/workflows/minimal_story.yml",
+            ".github/workflows/special_topic.yml",
+        ):
+            source = self._read(path)
+            self.assertIn("assets/broll_learning_policy.json", source, path)
+            self.assertIn("assets/production_learning_history.json", source, path)
+            self.assertIn("production_stage_timings.jsonl", source, path)
+            self.assertLess(
+                source.index("Capture final workflow failure diagnostics"),
+                source.index("Commit production self-learning history"),
+                path,
+            )
+            self.assertLess(
+                source.index("Commit production self-learning history"),
+                source.index("Save cross-run production learning history"),
+                path,
+            )
+
     def test_preview_release_requires_success_and_non_test_run(self):
         expected_files = {".github/workflows/render.yml":"daily_main.mp4", ".github/workflows/minimal_story.yml":"story_main.mp4", ".github/workflows/special_topic.yml":"tutorial_main.mp4"}
         for path, filename in expected_files.items():
