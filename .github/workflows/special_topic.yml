@@ -250,6 +250,7 @@ jobs:
             youtube_metadata.txt
             tutorial_broll_manifest.json
             topic_broll_manifest.json
+            publish_bundle.json
             production_qa_report.json
             production_learning_report.json
             production_stage_timings.jsonl

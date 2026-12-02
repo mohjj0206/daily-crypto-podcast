@@ -235,6 +235,7 @@ jobs:
             story_main.mp4
             story_short.mp4
             story_thumb.jpg
+            publish_bundle.json
             story_metadata.txt
             story_broll_manifest.json
             story_visual_timeline.json

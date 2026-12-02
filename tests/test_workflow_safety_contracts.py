@@ -112,5 +112,23 @@ class WorkflowSafetyContractTests(unittest.TestCase):
         self.assertGreaterEqual(source.count('".github/workflows/**"'), 2)
         self.assertGreaterEqual(source.count('".github/actions/**"'), 2)
 
+    def test_publish_workflow_can_download_a_specific_actions_artifact_without_bypassing_qa(self):
+        source = self._read(".github/workflows/publish_youtube.yml")
+        self.assertIn("source_run_id:", source)
+        self.assertIn("source_artifact_name:", source)
+        self.assertIn("actions: read", source)
+        self.assertIn('gh run download "$SOURCE_RUN_ID"', source)
+        self.assertIn('find "$DOWNLOAD_DIR" -type f -name publish_bundle.json', source)
+        self.assertIn("不支援或缺少 pipeline_type", self._read("publish_preview_to_youtube.py"))
+        publisher = self._read("publish_preview_to_youtube.py")
+        self.assertIn("require_publish_ready(qa_report_path, pipeline=pipeline)", publisher)
+        for path in (
+            ".github/workflows/render.yml",
+            ".github/workflows/minimal_story.yml",
+            ".github/workflows/special_topic.yml",
+        ):
+            source = self._read(path)
+            self.assertIn("            publish_bundle.json", source, path)
+
 if __name__ == "__main__":
     unittest.main()
