@@ -304,7 +304,7 @@ def rank_queries(queries, *, local_feedback=None, policy_path=None):
             )
         post_render_rejections = max(0, int(row.get("post_render_rejections") or 0))
         if attempts == 0 and not local_attempts and not local_selected and not post_render_rejections:
-            return (0, 0.0, -index)
-        return (1, score_value, -index)
+            return (0.5, -index)
+        return (score_value, -index)
 
     return [query for _, query in sorted(indexed, key=score, reverse=True)]
