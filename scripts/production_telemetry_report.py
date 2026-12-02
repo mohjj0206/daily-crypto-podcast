@@ -132,7 +132,7 @@ def main():
     temporary = args.output + ".tmp"
     with open(temporary, "w", encoding="utf-8") as handle:
         json.dump(report, handle, ensure_ascii=False, indent=2, sort_keys=True)
-        handle.write("\\n")
+        handle.write("\n")
     os.replace(temporary, args.output)
     stage = report["stage_timings"]
     ai = report["ai_provider_usage"]
