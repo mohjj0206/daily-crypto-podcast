@@ -78,7 +78,7 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
                 "slides": [{"dialogue": [{"role": "女", "text": "核心內容"}]}],
                 "closing": [{"role": "男", "text": "收尾"}],
             }),
-            6,
+            8,
         )
 
     def test_episode_broll_query_cache_prevents_duplicate_searches(self):
