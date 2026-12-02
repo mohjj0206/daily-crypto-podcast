@@ -595,12 +595,16 @@ class AvatarModuleTests(unittest.TestCase):
                 reaction_intervals={
                     "cat": [{"start": 0.5, "end": 2.5}],
                     "dog": [{"start": 3.5, "end": 5.5}],
+                    "cat_nod_smug": [{"start": 4.0, "end": 5.8}],
                 },
             )
         command = run.call_args.args[0]
         graph = command[command.index("-filter_complex") + 1]
         self.assertIn("cat_shocked_react.mp4", command)
         self.assertIn("dog_shocked_react.mp4", command)
+        self.assertIn("cat_think_nod_smug_ez.mp4", command)
+        self.assertIn("between(t,4.000000,5.800000)", graph)
+        self.assertIn("alphamerge[cat_nod_smug_circle]", graph)
         self.assertIn("between(t,0.500000,2.500000)", graph)
         self.assertIn("between(t,3.500000,5.500000)", graph)
         self.assertIn("alphamerge[cat_reaction_circle]", graph)
@@ -656,9 +660,13 @@ class AvatarModuleTests(unittest.TestCase):
                 reaction_intervals={
                     "cat": [{"start": 1, "end": 3}],
                     "dog": [{"start": 5, "end": 7}],
+                    "cat_nod_smug": [{"start": 2, "end": 4.5}],
                 },
             )
         graph = run.call_args.args[0][run.call_args.args[0].index("-filter_complex") + 1]
+        self.assertIn("cat_think_nod_smug_ez.mp4", run.call_args.args[0])
+        self.assertIn("between(t,2.000000,4.500000)", graph)
+        self.assertIn("alphamerge[cat_nod_smug_circle]", graph)
         self.assertIn("[cat_pulse]", graph)
         self.assertIn("[dog_pulse]", graph)
         self.assertIn("abs(sin(2*PI*2.7*t))", graph)
@@ -687,10 +695,14 @@ class AvatarModuleTests(unittest.TestCase):
                 reaction_intervals={
                     "cat": [{"start": 1, "end": 3}],
                     "dog": [{"start": 5, "end": 7}],
+                    "cat_nod_smug": [{"start": 2, "end": 4.5}],
                 },
             )
         command = run.call_args.args[0]
         graph = command[command.index("-filter_complex") + 1]
+        self.assertIn("cat_think_nod_smug_ez.mp4", command)
+        self.assertIn("between(t,2.000000,4.500000)", graph)
+        self.assertIn("alphamerge[cat_nod_smug_circle]", graph)
         self.assertIn("cat_shocked_react.mp4", command)
         self.assertIn("dog_shocked_react.mp4", command)
         self.assertIn("between(t,1.000000,3.000000)", graph)
