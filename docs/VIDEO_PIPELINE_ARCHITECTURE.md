@@ -292,3 +292,11 @@ The production learning report records frame-analysis and scene-relevance checks
 - Subtitle interval integrity is audited independently: out-of-window events, overlapping caption events and uncovered narration windows are reported with exact time ranges.
 - Subtitle coverage is clipped to the narration window before calculating the ratio. Captions placed before/after speech can no longer inflate the apparent coverage score.
 - Timeline defects remain advisory quality findings; they do not silently convert an otherwise valid MP4 into a technical render failure. Missing timeline evidence remains `not_checked`.
+
+
+## Phase 13 — final-audio ASR sampling configuration and coverage
+
+- The final MP4 ASR audit now applies `ASR_WINDOW_SECONDS` to narration-chunk selection; previously the setting was read but did not affect the selected windows.
+- Sample count, window length and similarity threshold are range-checked with safe defaults, so malformed environment values do not crash QA.
+- The report records requested sample settings, actual sampled seconds, narration span and the fraction of the narration timeline covered by ASR samples.
+- This remains sampled local ASR evidence, not full-episode transcription or a substitute for listening review.
