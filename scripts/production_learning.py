@@ -279,6 +279,7 @@ def generate_learning_report(
         run_id=run_id,
         pipeline=pipeline,
         broll_audit_path=broll_audit_path,
+        qa_report_path=qa_report_path,
         stage_timings_path=stage_timings_path,
         policy_path=policy_path,
     )
