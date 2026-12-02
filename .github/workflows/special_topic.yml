@@ -279,6 +279,18 @@ jobs:
             git push origin main
           fi
 
+      - name: Capture final workflow failure diagnostics
+        id: final_failure_diagnostics
+        if: ${{ always() }}
+        continue-on-error: true
+        env:
+          JOB_STATUS: ${{ job.status }}
+          BUILD_OUTCOME: ${{ steps.build_video.outcome || 'skipped' }}
+          STEP_OUTCOMES_JSON: ${{ toJSON(steps) }}
+          TEST_MODE: ${{ inputs.test_mode || 'false' }}
+        run: |
+          python3 -m scripts.production_failure_diagnostics --pipeline tutorial --log production_render.log
+
       - name: Commit production self-learning history
         # 正式製片後持久保存選題、B-Roll 搜尋成敗、視覺驗證與渲染效能；測試模式不污染學習資料。
         if: ${{ inputs.test_mode != true }}
@@ -294,18 +306,6 @@ jobs:
             git -c rebase.autoStash=true pull --rebase origin main
             git push origin main
           fi
-
-      - name: Capture final workflow failure diagnostics
-        id: final_failure_diagnostics
-        if: ${{ always() }}
-        continue-on-error: true
-        env:
-          JOB_STATUS: ${{ job.status }}
-          BUILD_OUTCOME: ${{ steps.build_video.outcome || 'skipped' }}
-          STEP_OUTCOMES_JSON: ${{ toJSON(steps) }}
-          TEST_MODE: ${{ inputs.test_mode || 'false' }}
-        run: |
-          python3 -m scripts.production_failure_diagnostics --pipeline tutorial --log production_render.log
 
       - name: Save cross-run production learning history
         id: save_learning_history
