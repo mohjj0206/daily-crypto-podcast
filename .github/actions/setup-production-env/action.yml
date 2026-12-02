@@ -30,15 +30,12 @@ runs:
         path: .cache/ms-playwright
         key: playwright-chromium-v2-${{ runner.os }}-${{ hashFiles('requirements.txt', '.github/actions/setup-production-env/action.yml') }}
 
-    - name: Install system media packages
+    - name: Install FFmpeg for validation profile
+      if: ${{ inputs.profile == 'test' }}
       shell: bash
       run: |
         sudo apt-get update
-        if [ "${{ inputs.profile }}" = "production" ]; then
-          sudo apt-get install -y ffmpeg fonts-noto-cjk
-        else
-          sudo apt-get install -y ffmpeg
-        fi
+        sudo apt-get install -y ffmpeg
 
     - name: Create or restore Python environment
       shell: bash
@@ -72,4 +69,5 @@ runs:
           python -m playwright install chromium
         fi
         python -m playwright install-deps chromium
+        sudo apt-get install -y ffmpeg fonts-noto-cjk
         python -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); b=p.chromium.launch(headless=True); b.close(); p.stop()"
