@@ -65,6 +65,13 @@ class WorkflowSafetyContractTests(unittest.TestCase):
         publisher = self._read(".github/workflows/publish_youtube.yml")
         self.assertIn("GH_REPO: " + "$" + "{{ github.repository }}", publisher)
 
+    def test_daily_dca_ledger_commit_survives_non_core_preview_failure_but_requires_successful_build(self):
+        source = self._read(".github/workflows/render.yml")
+        self.assertIn(
+            "if: " + "$" + "{{ always() && steps.build_video.outcome == 'success' && inputs.test_mode != true && (github.event_name != 'workflow_dispatch' || inputs.enable_youtube_upload == true) }}",
+            source,
+        )
+
     def test_each_pipeline_uses_a_separate_preview_release(self):
         expected_tags = {".github/workflows/render.yml":'PREVIEW_TAG="latest-preview-daily"', ".github/workflows/minimal_story.yml":'PREVIEW_TAG="latest-preview-story"', ".github/workflows/special_topic.yml":'PREVIEW_TAG="latest-preview-tutorial"'}
         for path, tag in expected_tags.items():
