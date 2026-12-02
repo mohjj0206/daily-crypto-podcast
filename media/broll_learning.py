@@ -296,7 +296,7 @@ def rank_queries(queries, *, local_feedback=None, policy_path=None):
         local_no_hits = max(0, int(local.get("no_hits") or 0))
         if local_attempts or local_selected:
             local_rate = (1.0 + (1.0 if local_selected else 0.0)) / (local_attempts + 2.0)
-            local_confidence = local_attempts / float(local_attempts + 3.0)
+            local_confidence = min(1.0, (local_attempts + (1 if local_selected else 0)) / float(local_attempts + 3.0))
             score_value = max(
                 score_value,
                 local_confidence * local_rate + (1.0 - local_confidence) * 0.5
