@@ -16,6 +16,7 @@ import urllib.request
 
 import broll_engine
 import media_asset_library
+from media import broll_budget
 
 API_URL = "https://pixabay.com/api/videos/"
 LICENSE_URL = "https://pixabay.com/service/license/"
@@ -75,6 +76,14 @@ def search_pixabay(query, api_key, orientation="horizontal", now=None):
     return hits
 
 
+def _reserve_budget(name):
+    """Reserve shared B-roll budget before network, download, or model work."""
+    allowed, reason, snapshot = broll_budget.reserve(name)
+    if not allowed:
+        print(f"[Pixabay Collector] 已達 {name} 上限，停止後續工作：{reason}")
+    return allowed
+
+
 def _best_video_url(hit):
     videos = (hit or {}).get("videos") or {}
     # Large is normally 1080p; medium/small are fallback choices if absent.
@@ -117,6 +126,7 @@ def _existing_pixabay_ids():
     }
 
 
+@broll_budget.track_operation
 def collect(keywords_path=DEFAULT_KEYWORDS, query_limit=4, max_assets=4, orientation="horizontal"):
     api_key = (os.environ.get("PIXABAY_API_KEY") or "").strip()
     if not api_key:
@@ -151,6 +161,8 @@ def collect(keywords_path=DEFAULT_KEYWORDS, query_limit=4, max_assets=4, orienta
     for query in selected_queries:
         if len(collected) >= max(1, int(max_assets)):
             break
+        if not _reserve_budget("api_requests"):
+            break
         try:
             hits = search_pixabay(query, api_key, orientation=orientation)
             searched += 1
@@ -177,12 +189,17 @@ def collect(keywords_path=DEFAULT_KEYWORDS, query_limit=4, max_assets=4, orienta
             if not video_url:
                 rejected += 1
                 continue
+            if not _reserve_budget("downloads"):
+                break
             try:
                 with tempfile.TemporaryDirectory(prefix="pixabay_collector_") as work:
                     clip_path = os.path.join(work, "pixabay_clip.mp4")
                     if not _render_short_clip(video_url, clip_path, orientation):
                         rejected += 1
                         continue
+                    if not _reserve_budget("video_scores"):
+                        rejected += 1
+                        break
                     visual = broll_engine._score_video_relevance(clip_path, query)
                     if not visual.get("accepted"):
                         rejected += 1
