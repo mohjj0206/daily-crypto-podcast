@@ -31,7 +31,7 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
     def test_condensation_repairs_each_missing_act_without_rewriting_accepted_acts(self):
         import inspect
         source = inspect.getsource(build_minimal_story._condense_transcript_story)
-        self.assertIn("batch_size = 2", source)
+        self.assertIn("batch_size = 3", source)
         self.assertIn("for title in missing", source)
         self.assertIn("request_batch([title]", source)
         self.assertIn("accepted_slides[title] = valid", source)
