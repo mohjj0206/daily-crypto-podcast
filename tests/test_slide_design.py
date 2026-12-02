@@ -150,7 +150,7 @@ class SlideDesignTests(unittest.TestCase):
         self.assertEqual(design["layout"], "metric_spotlight")
         self.assertEqual(count, 3)
         self.assertIn("metric-spotlight-value", markup)
-        self.assertIn("US$420M", markup)
+        self.assertIn('US$<mark class="news-marker">420</mark>M', markup)
         self.assertIn("前一交易日", markup)
 
     def test_new_editorial_layouts_have_distinct_render_paths(self):
