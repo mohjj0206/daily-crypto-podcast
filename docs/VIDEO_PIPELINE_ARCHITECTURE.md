@@ -341,3 +341,12 @@ The production learning report records frame-analysis and scene-relevance checks
 - Timeline normalization preserves transition metadata alongside motion.
 - Post-render QA reports per-scene motion/transition coverage and the distribution of applied effects. Partial metadata becomes a learning finding; fully absent metadata is marked not checked rather than passed.
 - This validates the renderer contract and its report evidence. It does not claim a human visual review of the resulting MP4.
+
+
+## Phase 18 — structured process-flow slide layout
+
+- Daily Main now has a first-class `process_flow` layout for sequential/cause-and-effect explanations, distinct from the existing `timeline_steps` layout.
+- The validated schema accepts up to four structured nodes with separate labels and details; each node and connector is revealed in sequence.
+- Invalid or incomplete flow data falls back to a normal impact slide rather than rendering empty arrows or blank cards.
+- The renderer escapes all LLM-provided labels/details, keeps node count bounded, and uses responsive node sizing.
+- Existing timeline, comparison, chart and Mini Story layouts remain available.

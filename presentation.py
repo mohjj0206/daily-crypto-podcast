@@ -220,7 +220,7 @@ def visual_style_for_format(format_id):
     """將節目形式轉成主影片整集視覺模板，未知模式採用紀錄片風格。"""
     return VISUAL_STYLE_BY_FORMAT.get(str(format_id or ""), "editorial")
 
-DAILY_LAYOUTS = ("impact_quote", "versus_clash", "chart_spotlight", "timeline_steps")
+DAILY_LAYOUTS = ("impact_quote", "versus_clash", "chart_spotlight", "timeline_steps", "process_flow")
 
 DAILY_STORY_BEATS = {
     "debate": [
@@ -323,7 +323,9 @@ def assign_daily_layout(slide, index=0):
 
     if chart in ("dual", "bars", "dca", "btc_structure", "btc_rsi", "gauge"):
         return "chart_spotlight"
-    if layout_hint in {"process", "process_flow", "timeline", "timeline_steps", "flow"}:
+    if layout_hint in {"process", "process_flow", "flow"}:
+        return "process_flow"
+    if layout_hint in {"timeline", "timeline_steps"}:
         return "timeline_steps"
     process_context = title + " " + body
     has_ordered_sequence = "先" in process_context and "再" in process_context
@@ -332,7 +334,7 @@ def assign_daily_layout(slide, index=0):
         "流程", "傳導", "資金流", "交易路徑", "如何運作", "生命週期",
         "先後順序", "從…到…", "第一步", "第二步",
     )):
-        return "timeline_steps"
+        return "process_flow"
     if chart == "summary" and role == "thermometer":
         return "impact_quote"
     if chart == "compare" or any(kw in title for kw in ("反駁", "對決", "迷思", "風險", "分歧", "多頭", "空頭", "利多")):

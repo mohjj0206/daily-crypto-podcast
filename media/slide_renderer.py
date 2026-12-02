@@ -11,6 +11,7 @@ from media.visual_composition import VISUAL_PANEL_CSS, build_visual_panel_markup
 from media.slide_design import (
     SLIDE_DESIGN_CSS,
     build_metric_cards_markup,
+    build_process_flow_markup,
     build_news_highlight_markup,
     build_versus_split_markup,
     normalize_slide_design,
@@ -132,7 +133,7 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
         "summary": "impact_quote",
     }
     layout = layout_alias.get(raw_layout, raw_layout)
-    if layout not in {"impact_quote", "versus_clash", "chart_spotlight", "timeline_steps", "news_highlight", "metric_cards"}:
+    if layout not in {"impact_quote", "versus_clash", "chart_spotlight", "timeline_steps", "news_highlight", "metric_cards", "process_flow"}:
         layout = "chart_spotlight" if chart_markup else "impact_quote"
     if layout == "chart_spotlight" and not chart_markup:
         layout = "impact_quote"
@@ -184,6 +185,15 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
             core_quote = fallback_items[0] if fallback_items else str(slide_data.get("title") or "")
             quote_markup = highlight_key_numbers(script_writer.clean_slide_text(core_quote), highlight_state)
             content_markup = '<section class="content impact-quote-layout"><div class="impact-quote-box"><blockquote class="impact-quote-text reveal-node">' + quote_markup + '</blockquote></div></section>'
+            reveal_count = 1
+    elif layout == "process_flow":
+        content_markup, reveal_count = build_process_flow_markup(
+            design, slide_data.get("highlight_keywords") or []
+        )
+        if not content_markup:
+            layout = "impact_quote"
+            fallback_quote = highlights[0] if highlights else str(slide_data.get("title") or "")
+            content_markup = '<section class="content impact-quote-layout"><div class="impact-quote-box"><blockquote class="impact-quote-text reveal-node">' + highlight_key_numbers(script_writer.clean_slide_text(fallback_quote), highlight_state) + '</blockquote></div></section>'
             reveal_count = 1
     elif layout == "metric_cards":
         content_markup, reveal_count = build_metric_cards_markup(design, slide_data.get("highlight_keywords") or [])
@@ -332,7 +342,7 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
     broll_path = slide_data.get("broll_path")
     visual_type = str(slide_data.get("visual_type") or "broll")
     composition = str(slide_data.get("composition") or "full_bleed")
-    panel_layout_allowed = slide_data.get("layout") not in {"chart_spotlight", "versus_clash", "news_highlight", "metric_cards"}
+    panel_layout_allowed = slide_data.get("layout") not in {"chart_spotlight", "versus_clash", "news_highlight", "metric_cards", "process_flow"}
     use_visual_panel = (
         bool(broll_path) and composition in {"side_panel", "split_panel"}
         and panel_layout_allowed
