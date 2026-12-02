@@ -22,6 +22,13 @@ class SlideDesignTests(unittest.TestCase):
         self.assertEqual(chart["layout"], "chart_spotlight")
         self.assertEqual(process["layout"], "timeline_steps")
 
+    def test_inferred_layout_type_does_not_override_legacy_chart_or_timeline_layout(self):
+        for legacy in ("chart_spotlight", "timeline_steps"):
+            inferred = normalize_slide_design({"layout": legacy})
+            round_trip = normalize_slide_design({**inferred, "layout": legacy})
+            self.assertFalse(inferred["_layout_type_explicit"])
+            self.assertEqual(round_trip["layout"], legacy)
+
     def test_quote_layout_keeps_speaker_and_asset_tags(self):
         design = normalize_slide_design({
             "layout_type": "quote_impact",
