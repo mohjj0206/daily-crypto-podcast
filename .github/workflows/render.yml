@@ -237,11 +237,14 @@ jobs:
             production_learning_report.json
             production_stage_timings.jsonl
             ai_provider_usage.jsonl
+            main_host_reactions.json
+            daily_short_host_reactions.json
             production_failure_report.json
             !avatar.png
             !info.mp4
             !cat_vtober.mp4
             !dor_vtober.mp4
+            !cat_think_nod_smug_ez.mp4
           retention-days: 5
 
       - name: Commit and push DCA ledger
