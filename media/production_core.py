@@ -10,7 +10,7 @@ import json
 import os
 import subprocess
 
-from media.broll_policy import fetch_broll_reel
+from media.broll_policy import fetch_broll_reel, write_broll_report as _write_broll_report
 from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.ffmpeg_utils import verify_media_output
 from media.production_telemetry import StageTimer
@@ -39,6 +39,91 @@ class ProductionCore:
         self._scene_cache = {}
         self._validated_assets = set()
         self.last_asset_reused = False
+
+    def begin_episode(self):
+        """Start one episode with the canonical B-roll ledger and validation cache."""
+        if self.broll_engine is None:
+            raise RuntimeError("ProductionCore requires a B-roll engine to start an episode.")
+        self.broll_engine.reset_episode_rotation()
+        self._scene_cache.clear()
+        self._validated_assets.clear()
+        self._episode_scope = self.begin_broll_output()
+        return self._episode_scope
+
+    def begin_broll_output(self):
+        """Capture a consistent B-roll ledger checkpoint for one rendered output."""
+        if self.broll_engine is None:
+            raise RuntimeError("ProductionCore requires a B-roll engine for B-roll reporting.")
+        return {
+            "manifest_count": len(self.broll_engine.get_episode_manifest()),
+            "audit_count": len(self.broll_engine.get_episode_audit()),
+            "stats": self.broll_engine.get_episode_stats(),
+        }
+
+    def get_broll_manifest(self):
+        return self.broll_engine.get_episode_manifest()
+
+    def get_broll_stats(self, scope=None):
+        current = self.broll_engine.get_episode_stats()
+        if scope is None:
+            return current
+        baseline = scope.get("stats") or {}
+        return {
+            orientation: {
+                key: max(
+                    0,
+                    int(value or 0)
+                    - int((baseline.get(orientation) or {}).get(key) or 0),
+                )
+                for key, value in stats.items()
+            }
+            for orientation, stats in current.items()
+        }
+
+    def get_broll_scope(self, scope):
+        """Return manifest, audit, summary and stats added since a checkpoint."""
+        if self.broll_engine is None:
+            raise RuntimeError("ProductionCore requires a B-roll engine for B-roll reporting.")
+        manifest = self.broll_engine.get_episode_manifest()
+        audit = self.broll_engine.get_episode_audit()
+        manifest = manifest[int((scope or {}).get("manifest_count") or 0):]
+        audit = audit[int((scope or {}).get("audit_count") or 0):]
+        stats = self.get_broll_stats(scope)
+        return {
+            "source_assets": manifest,
+            "search_audit": audit,
+            "search_audit_summary": self.broll_engine.get_episode_audit_summary(
+                audit=audit, manifest=manifest
+            ),
+            "stats": stats,
+        }
+
+    def write_broll_output_report(self, path, *, scope, timeline=None, extra=None):
+        """Write the same versioned B-roll report for every programme/output."""
+        data = self.get_broll_scope(scope)
+        return _write_broll_report(
+            path,
+            self.broll_engine,
+            self.pipeline,
+            source_assets=data["source_assets"],
+            search_audit=data["search_audit"],
+            search_audit_summary=data["search_audit_summary"],
+            stats=data["stats"],
+            timeline=timeline,
+            extra=extra,
+        )
+
+    def write_broll_episode_report(self, path, *, timeline=None, extra=None):
+        """Write the whole-episode inventory from the episode-start checkpoint."""
+        scope = getattr(self, "_episode_scope", None)
+        if scope is None:
+            raise RuntimeError("ProductionCore.begin_episode() must run before episode reporting.")
+        return self.write_broll_output_report(
+            path, scope=scope, timeline=timeline, extra=extra
+        )
+
+    def has_broll_api_key(self):
+        return bool(self.broll_engine and self.broll_engine._api_key())
 
     def synthesize_segments(self, items, synthesize_one, *, max_workers=5, context=None):
         queued = list(items or [])
