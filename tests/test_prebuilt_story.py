@@ -17,7 +17,8 @@ class PrebuiltStoryTests(unittest.TestCase):
         )
         with open(source_path, "w", encoding="utf-8") as handle:
             handle.write(material)
-        digest = hashlib.sha256(open(source_path, "rb").read()).hexdigest()
+        with open(source_path, "rb") as source_handle:
+            digest = hashlib.sha256(source_handle.read()).hexdigest()
         story = {
             "topic_title": "測試專題",
             "topic_summary": "研究摘要",
