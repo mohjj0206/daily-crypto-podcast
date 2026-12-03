@@ -111,6 +111,7 @@ jobs:
             scripts/youtube_metadata.py \
             scripts/production_rules.py \
             scripts/story_research.py \
+            scripts/prebuilt_story.py \
             scripts/slide_planner.py \
             scripts/story_schema.py \
             scripts/tutorial.py \
