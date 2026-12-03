@@ -74,6 +74,7 @@ from media.story_subtitles import (
 )
 from media.ffmpeg_utils import (
     concat_media as _concat_media,
+    write_concat_manifest,
     escape_filter_path as _escape_filter_path,
     ensure_nonempty_file as _ensure_nonempty_file_impl,
     verify_media_output,
@@ -1425,14 +1426,12 @@ def render_main_story(story, production_core=None):
     media_engine.create_outro_frame()
     media_engine.create_outro_video(OUTRO_DURATION)
     concat_list = "story_video_concat.txt"
-    with open(concat_list, "w", encoding="utf-8") as handle:
-        for fn, frame_count in zip(slide_videos, story_slide_frame_counts):
-            handle.write(f"file '{os.path.abspath(fn)}'\\n")
-            # MP4 packet/container duration can be shorter than the encoded frame count.
-            # Explicit concat durations keep every segment on the narration clock.
-            handle.write(f"duration {frame_count / FPS:.9f}\\n")
-        handle.write(f"file '{os.path.abspath('outro.mp4')}'\\n")
-        handle.write(f"duration {OUTRO_DURATION:.9f}\\n")
+    concat_entries = [
+        (fn, frame_count / FPS)
+        for fn, frame_count in zip(slide_videos, story_slide_frame_counts)
+    ]
+    concat_entries.append(("outro.mp4", OUTRO_DURATION))
+    write_concat_manifest(concat_entries, concat_list)
     _concat_media(concat_list, "story_base.mp4")
     _ensure_nonempty_file("story_base.mp4", "主片底片")
 
