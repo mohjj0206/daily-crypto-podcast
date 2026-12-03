@@ -147,6 +147,7 @@ def _normalize_story(raw, news_items, prices, require_source=False):
         scene = normalize_scene(
             {
                 **slide,
+                "layout": slide.get("layout") or slide.get("slide_type") or "",
                 "visual_type": slide.get("visual_type") or ("chart" if normalized_chart else "broll"),
                 "composition": slide.get("composition"),
             },
