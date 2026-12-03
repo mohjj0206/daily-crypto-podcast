@@ -347,10 +347,10 @@ def mux_speaker_avatars(
     # the filtered video while secondary inputs keep producing frames. Cap the
     # final mux to the actual base-video duration to preserve the slide timeline.
     # The mixed narration/bed track can be a fraction shorter than the slide timeline
-# after MP3/AAC timestamp rounding. Pad only the missing tail with silence so
-# -shortest cannot truncate the final video frame or fail duration acceptance.
-command.extend(["-af", f"apad=whole_dur={base_duration:.6f}"])
-command.extend(["-t", f"{base_duration:.6f}", "-shortest", output_path])
+    # after MP3/AAC timestamp rounding. Pad only the missing tail with silence so
+    # -shortest cannot truncate the final video frame or fail duration acceptance.
+    command.extend(["-af", f"apad=whole_dur={base_duration:.6f}"])
+    command.extend(["-t", f"{base_duration:.6f}", "-shortest", output_path])
     try:
         result = subprocess.run(
             command, check=not capture_output, capture_output=capture_output,
