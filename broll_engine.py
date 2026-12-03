@@ -368,9 +368,9 @@ def get_episode_stats_delta(previous_stats=None):
     }
 
 
-def getaudit_items_summary(audit=None, manifest=None):
+def get_episode_audit_summary(audit=None, manifest=None):
     """彙總指定輸出範圍的 metadata 與 CLIP 分數；預設仍回傳整集摘要。"""
-    audit_items = list(audit_items if audit is None else (audit or []))
+    audit_items = list(_episode_audit if audit is None else (audit or []))
     manifest_items = list(_episode_manifest if manifest is None else (manifest or []))
     screens = [
         item for item in audit_items
