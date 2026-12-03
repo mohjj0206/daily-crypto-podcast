@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from media.slide_capture import _capture_speed
-from media.story_capture import _build_story_capture_filter, _story_frame_count, _story_frame_counts
+from media.story_capture import _build_story_capture_filter, _story_frame_count, _story_frame_counts, _story_frame_counts
 from media.story_slides import _slide_html
 
 
@@ -23,6 +23,19 @@ class StoryCaptureTimingTests(unittest.TestCase):
         self.assertIn("trim=start=4.250000:duration=1.300000", filters)
         self.assertIn("setpts=2.000000*(PTS-STARTPTS)", filters)
         self.assertIn("trim=duration=1.000000", filters)
+
+    def test_cumulative_frame_allocation_prevents_episode_drift(self):
+        durations = [37.512, 40.176, 34.704, 33.192, 39.768] * 9
+        counts = _story_frame_counts(durations, 30)
+        self.assertEqual(len(counts), len(durations))
+        self.assertEqual(sum(counts), _story_frame_count(sum(durations), 30))
+        self.assertTrue(all(count >= 1 for count in counts))
+
+    def test_explicit_global_frame_count_controls_filter_duration(self):
+        filters = _build_story_capture_filter(
+            0.0, 2.6, 2.0, 1.03, width=64, height=64, fps=24, frame_count=26
+        )
+        self.assertIn("trim=duration=1.083333", filters)
 
     def test_capture_output_uses_frame_aligned_duration(self):
         self.assertEqual(_story_frame_count(1.01, 24), 24)
