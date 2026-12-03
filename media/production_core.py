@@ -201,7 +201,7 @@ class ProductionCore:
             os.makedirs(directory, exist_ok=True)
         with open(path, "w", encoding="utf-8") as handle:
             json.dump(payload, handle, ensure_ascii=False, indent=2)
-            handle.write("\\n")
+            handle.write("\n")
         return payload
 
     def has_broll_api_key(self):
@@ -418,6 +418,14 @@ class ProductionCore:
                 require_audio=True,
             )
 
+        duration_delta = float(verified_duration) - float(expected_duration)
+        if abs(duration_delta) > 1.25:
+            print(
+                "::warning::主影片片長有輕微偏差，但影音檔案與串流有效，"
+                f"仍保留輸出：{verified_duration:.2f}s / "
+                f"目標 {float(expected_duration):.2f}s，差異 {duration_delta:+.2f}s "
+                f"（允許 ±{float(tolerance):.2f}s）。"
+            )
         self._record_output_validation(
             output_video_path, output_label, verified_duration, expected_duration, tolerance
         )
