@@ -84,7 +84,7 @@ class PrebuiltStoryTests(unittest.TestCase):
         self.assertEqual(package["source"]["sha256"], source_sha256(source))
         metrics = _mascot_banter_metrics(package["story"])
         self.assertGreaterEqual(metrics["mascot_moment_count"], 3)
-        self.assertGreaterEqual(metrics["banter_exchange_count"], 1)
+        self.assertGreaterEqual(metrics["banter_exchange_count"], 2)
 
     def test_accepts_matching_source_and_complete_chapter_coverage(self):
         with tempfile.TemporaryDirectory() as directory:
