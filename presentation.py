@@ -153,7 +153,7 @@ def assign_broll_query(slide):
          "institutional cryptocurrency investment, corporate bitcoin treasury, digital asset custody"),
         (("sha-256", "sha256", "hash", "雜湊", "nonce", "hashing"),
          "bitcoin mining hardware, bitcoin hash calculation, bitcoin mining facility"),
-        (("ecdsa", "schnorr", "signature", "簽章", "私鑰", "橢圓曲線", "cryptography", "密碼學"),
+        (("ecdsa", "schnorr", "signature", "簽章", "私鑰", "橢圓曲線"),
          "elliptic curve cryptography, digital signature verification, cryptography research lab"),
         (("格密碼", "lattice", "post quantum", "後量子", "anthropic", "ai research"),
          "post quantum cryptography research, cryptography laboratory, AI research lab"),
