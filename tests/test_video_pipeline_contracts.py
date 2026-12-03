@@ -271,7 +271,7 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
 
     def test_daily_shorts_writes_shared_broll_quality_manifest(self):
         source = Path("media/short_renderer.py").read_text(encoding="utf-8")
-        self.assertIn("write_broll_report", source)
+        self.assertIn("write_broll_output_report", source)
         self.assertIn('"short_broll_manifest.json"', source)
         self.assertIn('"daily_shorts"', source)
         self.assertIn('"native_fallback"', source)
