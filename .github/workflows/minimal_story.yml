@@ -98,6 +98,31 @@ on:
         required: false
         default: 120
         type: number
+      visual_black_mean_threshold:
+        description: '近乎全黑影格平均亮度門檻（提高會更嚴格）'
+        required: false
+        default: 7
+        type: number
+      visual_black_std_threshold:
+        description: '近乎全黑影格標準差門檻（提高會更嚴格）'
+        required: false
+        default: 5
+        type: number
+      visual_duplicate_difference_threshold:
+        description: '相鄰影格近似差異門檻（提高會更容易判定停格）'
+        required: false
+        default: 1
+        type: number
+      visual_stall_ratio_threshold:
+        description: '近似重複影格比例警告門檻（降低會更嚴格）'
+        required: false
+        default: 0.85
+        type: number
+      visual_still_run_warning_seconds:
+        description: '主影片連續停格警告秒數；達標會阻擋發布'
+        required: false
+        default: 24
+        type: number
 
 concurrency:
   group: video-production-${{ github.ref }}
@@ -125,6 +150,11 @@ jobs:
       MINI_STORY_MAX_PRE_TTS_CHARS: ${{ inputs.pre_tts_max_chars || '9500' }}
       MINI_STORY_MAX_NARRATION_MINUTES: ${{ inputs.max_narration_minutes || '36.5' }}
       MINI_STORY_JOB_TIMEOUT_MINUTES: ${{ inputs.job_timeout_minutes || '120' }}
+      PRODUCTION_VISUAL_BLACK_MEAN_THRESHOLD: ${{ inputs.visual_black_mean_threshold || '7' }}
+      PRODUCTION_VISUAL_BLACK_STD_THRESHOLD: ${{ inputs.visual_black_std_threshold || '5' }}
+      PRODUCTION_VISUAL_DUPLICATE_DIFFERENCE_THRESHOLD: ${{ inputs.visual_duplicate_difference_threshold || '1' }}
+      PRODUCTION_VISUAL_STALL_RATIO_THRESHOLD: ${{ inputs.visual_stall_ratio_threshold || '0.85' }}
+      PRODUCTION_VISUAL_MAIN_STILL_WARNING_SECONDS: ${{ inputs.visual_still_run_warning_seconds || '24' }}
     container:
       image: ghcr.io/mohjj0206/daily-crypto-podcast:production
       credentials:
