@@ -1310,12 +1310,18 @@ def render_main_story(story, production_core=None):
                     if scene.get("motion") == "slow_zoom_in":
                         scene["motion"] = resolve_slide_motion(i + 1, None)
                     item["page"].update(scene)
-                    page_broll_query = scene["visual_query"] or page_broll_query
+                    page_broll_query = scene.get("visual_query") or ""
                     preferred_image_types = ("photo",)
                     has_native_chart = bool(item["page"].get("chart"))
                     if scene["visual_type"] in ("chart", "native") and has_native_chart:
                         requested_broll = None
                         print(f"[Minimal] 第 {i + 1} 頁使用原生數據圖表作為主視覺，不疊加泛用素材。")
+                    elif not page_broll_query:
+                        requested_broll = None
+                        print(
+                            f"[Minimal] 第 {i + 1} 頁沒有足夠具體的場景搜尋詞，"
+                            "不搜尋泛用加密貨幣素材，改用原生動態背景。"
+                        )
                     else:
                         requested_broll = production_core.resolve_scene_asset(
                             page_broll_query, item["dur"],
