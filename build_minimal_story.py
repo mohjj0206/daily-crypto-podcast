@@ -1383,7 +1383,6 @@ def render_main_story(story, production_core=None):
     pages = build_pages(story)
     production_core.begin_episode()
     main_broll_scope = production_core.begin_broll_output("main")
-    production_core.main_broll_scope = main_broll_scope
 
     # 1. 所有頁面的 TTS 一次送入共用 worker pool；完成後再依頁面還原，
     #    避免舊架構逐頁等待 TTS、讓同一支影片的 TTS 批次彼此序列化。
@@ -1866,7 +1865,6 @@ def render_short_story(story, main_result, production_core=None):
         "minimal_story", broll_engine=broll_engine
     )
     short_broll_scope = production_core.begin_broll_output("short")
-    production_core.short_broll_scope = short_broll_scope
     W, H = media_engine.SHORT_VIDEO_WIDTH, media_engine.SHORT_VIDEO_HEIGHT
     all_pages = main_result["pages"]
     # Preserve a continuous story arc and its complete ending within 90 seconds.
