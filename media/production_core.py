@@ -431,7 +431,7 @@ class ProductionCore:
                 )
 
         self._record_output_validation(
-            output_video_path, output_label, verified_duration, expected_duration, tolerance
+            output_video_path, output_label, verified_duration, expected_duration, acceptance_tolerance
         )
         from scripts.content_integrity import update_integrity_report
         integrity = {
