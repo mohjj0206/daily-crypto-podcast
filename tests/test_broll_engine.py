@@ -106,15 +106,26 @@ class BrollQueryFallbackTests(unittest.TestCase):
             self.assertTrue(os.path.isfile(result))
             self.assertEqual(calls, ["bitcoin blockchain", "digital ledger"])
 
-    def test_crypto_fallback_queries_cover_channel_visuals(self):
-        expected = {
-            "bitcoin trading chart",
-            "cryptocurrency exchange trading",
-            "crypto market ticker",
-            "bull market bear market trading",
-        }
-        self.assertTrue(expected.issubset(set(broll_engine._CRYPTO_FALLBACK_QUERIES)))
-        self.assertEqual(len(broll_engine._CRYPTO_FALLBACK_QUERIES), 4)
+    def test_crypto_fallback_queries_are_contextual_not_universal(self):
+        market = broll_engine._contextual_fallback_queries(
+            ["bitcoin price decline", "financial market chart"]
+        )
+        quantum = broll_engine._contextual_fallback_queries(
+            ["bitcoin quantum computer", "quantum processor"]
+        )
+        unrelated = broll_engine._contextual_fallback_queries(
+            ["bitcoin quantum computer", "cybersecurity"]
+        )
+        self.assertEqual(market, [
+            "financial market chart analysis", "trader analyzing market screens",
+        ])
+        self.assertEqual(quantum, [
+            "quantum computing laboratory", "quantum processor research lab",
+        ])
+        self.assertFalse(any("trading" in query for query in quantum))
+        self.assertEqual(unrelated, [
+            "quantum computing laboratory", "quantum processor research lab",
+        ])
 
 
 class BrollImageOnlyFallbackTests(unittest.TestCase):
@@ -956,3 +967,44 @@ class BrollOutputScopeTests(unittest.TestCase):
         self.assertNotIn("broll_engine.get_episode_audit()", orchestrator)
         self.assertNotIn("broll_engine.get_episode_stats()", orchestrator)
 
+
+
+
+class BrollContextualFallbackTests(unittest.TestCase):
+    def test_quantum_story_does_not_fall_back_to_generic_trading_footage(self):
+        queries = broll_engine._contextual_fallback_queries(
+            ["bitcoin quantum computer", "quantum processor research lab"]
+        )
+        self.assertEqual(
+            queries,
+            ["quantum computing laboratory", "quantum processor research lab"],
+        )
+        self.assertFalse(any("trading" in query or "market" in query for query in queries))
+
+    def test_market_story_gets_market_specific_fallbacks(self):
+        queries = broll_engine._contextual_fallback_queries(
+            ["bitcoin price decline", "financial market chart"]
+        )
+        self.assertEqual(
+            queries,
+            ["financial market chart analysis", "trader analyzing market screens"],
+        )
+
+    def test_image_fallback_is_limited_to_seven_seconds_and_motion_varies(self):
+        from unittest.mock import patch
+        broll_engine.reset_episode_rotation()
+        with tempfile.TemporaryDirectory() as directory:
+            image_path = os.path.join(directory, "image.mp4")
+            with open(image_path, "wb") as handle:
+                handle.write(b"image")
+            with patch.object(broll_engine, "_api_key", return_value=""), \
+                 patch.object(broll_engine, "fetch_pixabay_image_reel", return_value=image_path) as image, \
+                 patch.object(broll_engine, "_probe_media_duration", return_value=7.0), \
+                 patch.object(broll_engine, "_write_concat_list"), \
+                 patch.object(broll_engine.subprocess, "run"):
+                broll_engine.fetch_pixabay_broll_reel(
+                    ["bitcoin mining", "bitcoin mining facility"], 32,
+                    cache_dir=directory, max_clips=1,
+                )
+        self.assertEqual(image.call_args.args[1], 7.0)
+        self.assertEqual(image.call_args.kwargs["motion"], "slow_zoom_in")

@@ -244,5 +244,45 @@ class BrollLearningPolicyTests(unittest.TestCase):
         )
 
 
+
+
+
+class BrollLearningQueryNormalizationTests(unittest.TestCase):
+    def test_legacy_stringified_query_list_is_attributed_to_lead_query_only(self):
+        with tempfile.TemporaryDirectory() as directory:
+            audit_path = os.path.join(directory, "audit.json")
+            with open(audit_path, "w", encoding="utf-8") as handle:
+                json.dump({
+                    "search_audit": [],
+                    "source_assets": [{
+                        "asset_id": "image-1",
+                        "search_query": "['bitcoin quantum computer', 'quantum processor research lab']",
+                    }],
+                }, handle)
+            metrics, _ = broll_learning._extract_run_query_metrics(audit_path)
+        self.assertIn("bitcoin quantum computer", metrics)
+        self.assertNotIn("['bitcoin quantum computer', 'quantum processor research lab']", metrics)
+        self.assertEqual(metrics["bitcoin quantum computer"]["selected_assets"], 1)
+
+    def test_query_arrays_are_expanded_and_selected_assets_are_not_double_counted(self):
+        with tempfile.TemporaryDirectory() as directory:
+            audit_path = os.path.join(directory, "audit.json")
+            with open(audit_path, "w", encoding="utf-8") as handle:
+                json.dump({
+                    "search_audit": [
+                        {"event": "search", "queries": ["bitcoin mining facility", "industrial mining hardware"], "candidate_count": 3},
+                        {"event": "selected", "query": "bitcoin mining facility", "asset_id": "video-1"},
+                    ],
+                    "source_assets": [{
+                        "asset_id": "video-1",
+                        "search_query": "bitcoin mining facility",
+                    }],
+                }, handle)
+            metrics, _ = broll_learning._extract_run_query_metrics(audit_path)
+        self.assertEqual(metrics["bitcoin mining facility"]["attempts"], 1)
+        self.assertEqual(metrics["industrial mining hardware"]["attempts"], 1)
+        self.assertEqual(metrics["bitcoin mining facility"]["selected_assets"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()

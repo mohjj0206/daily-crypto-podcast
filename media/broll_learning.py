@@ -3,6 +3,7 @@
 The policy is data-driven and bounded: it reorders searches using observed outcomes,
 but never changes source code, visual acceptance thresholds, or publication settings.
 """
+import ast
 import hashlib
 import json
 import math
@@ -38,6 +39,26 @@ def _atomic_json(path, payload):
 def normalize_query(value):
     text = re.sub(r"\s+", " ", str(value or "")).strip().lower()
     return text[:240]
+
+
+def _query_values(value, *, first_only=False):
+    """Read scalar/list queries and safely recover legacy stringified query lists."""
+    values = list(value) if isinstance(value, (list, tuple, set)) else [value]
+    if len(values) == 1 and isinstance(values[0], str):
+        raw = values[0].strip()
+        if raw.startswith("[") and raw.endswith("]"):
+            try:
+                parsed = ast.literal_eval(raw)
+            except (ValueError, SyntaxError):
+                parsed = None
+            if isinstance(parsed, (list, tuple, set)):
+                values = parsed
+    normalized = []
+    for item in values:
+        query = normalize_query(item)
+        if query and query not in normalized:
+            normalized.append(query)
+    return normalized[:1] if first_only else normalized
 
 
 def _query_hash(query):
@@ -78,16 +99,16 @@ def _extract_run_query_metrics(audit_path, qa_report_path=None):
     events = report.get("search_audit") or []
     metrics = {}
     selected_queries = set()
+    selected_asset_ids = set()
     for event in events:
         if not isinstance(event, dict):
             continue
         name = str(event.get("event") or "")
-        query_values = event.get("query") or event.get("search_query") or ""
-        if isinstance(query_values, (list, tuple, set)):
-            queries = [normalize_query(value) for value in query_values]
-        else:
-            queries = [normalize_query(query_values)]
-        queries = [value for value in queries if value]
+        query_values = (
+            event.get("query") or event.get("search_query")
+            or event.get("queries") or ""
+        )
+        queries = _query_values(query_values)
         if name in {"search", "library_search", "image_search"}:
             for query in queries:
                 row = metrics.setdefault(query, {
@@ -97,6 +118,11 @@ def _extract_run_query_metrics(audit_path, qa_report_path=None):
                 row["attempts"] += 1
                 row["candidate_count"] += max(0, int(event.get("candidate_count") or 0))
         if name in {"selected", "image_selected", "image_fallback_selected", "image_only_fallback_selected"}:
+            asset_id = str(event.get("asset_id") or "").strip()
+            if asset_id and asset_id in selected_asset_ids:
+                continue
+            if asset_id:
+                selected_asset_ids.add(asset_id)
             for query in queries:
                 row = metrics.setdefault(query, {
                     "attempts": 0, "candidate_count": 0, "selected_assets": 0,
@@ -116,9 +142,15 @@ def _extract_run_query_metrics(audit_path, qa_report_path=None):
     for asset in report.get("source_assets") or []:
         if not isinstance(asset, dict):
             continue
-        query = normalize_query(asset.get("search_query"))
-        if not query:
+        asset_id = str(asset.get("asset_id") or "").strip()
+        if asset_id and asset_id in selected_asset_ids:
             continue
+        # Legacy image manifests used str(query_list); attribute that asset only
+        # to its lead query instead of manufacturing one synthetic mega-query.
+        queries = _query_values(asset.get("search_query"), first_only=True)
+        if not queries:
+            continue
+        query = queries[0]
         row = metrics.setdefault(query, {
             "attempts": 0, "candidate_count": 0, "selected_assets": 0,
             "visual_rejections": 0, "post_render_rejections": 0, "selected": False,
@@ -158,7 +190,10 @@ def _aggregate_queries(runs):
     })
     for run in runs:
         for query, metric in (run.get("queries") or {}).items():
-            row = totals[query]
+            normalized_keys = _query_values(query, first_only=True)
+            if not normalized_keys:
+                continue
+            row = totals[normalized_keys[0]]
             row["attempts"] += max(0, int(metric.get("attempts") or 0))
             row["successful_runs"] += 1 if metric.get("selected") else 0
             row["selected_assets"] += max(0, int(metric.get("selected_assets") or 0))

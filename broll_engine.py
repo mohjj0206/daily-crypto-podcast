@@ -78,14 +78,34 @@ _HISTORY_LIMIT = 500
 # 使用者關鍵字起始輪替序位（每呼叫一次順移，避免每頁都用同一組詞命中同一支底片）。
 _query_rotation = {"index": 0}
 
-# 主題搜尋無結果時，使用頻道專屬的通用加密貨幣素材查詢。
-# 刻意涵蓋交易所、行情圖、牛熊市等可跨新聞主題使用的畫面。
-_CRYPTO_FALLBACK_QUERIES = (
-    "bitcoin trading chart",
-    "cryptocurrency exchange trading",
-    "crypto market ticker",
-    "bull market bear market trading",
+# 只有主題搜尋沒有候選時才會用這些同類型備援；不再把交易畫面套到量子、
+# 資安、支付等不相干主題。OpenCLIP 仍是最後一道視覺驗證。
+_CONTEXTUAL_FALLBACK_RULES = (
+    (("quantum", "qubit", "post quantum"), ("quantum computing laboratory", "quantum processor research lab")),
+    (("cybersecurity", "security", "hacker", "phishing", "breach"), ("cybersecurity engineer at work", "secure data center infrastructure")),
+    (("mining", "miner", "hashrate", "mining rig"), ("bitcoin mining facility", "industrial mining hardware")),
+    (("wallet", "custody", "private key"), ("hardware wallet close up", "digital asset custody security")),
+    (("blockchain", "node", "ledger", "network"), ("blockchain server infrastructure", "data center network cables")),
+    (("payment", "stablecoin", "settlement", "transfer"), ("digital payment terminal", "contactless payment transaction")),
+    (("central bank", "interest rate", "monetary", "federal reserve"), ("central bank building", "monetary policy meeting")),
+    (("trading", "chart", "market", "price", "bull", "bear", "selloff"), ("financial market chart analysis", "trader analyzing market screens")),
+    (("portfolio", "investment", "fund", "etf", "allocation"), ("investment portfolio analysis", "financial advisor portfolio meeting")),
+    (("energy", "fusion", "nuclear", "electricity"), ("energy research laboratory", "power grid infrastructure")),
 )
+
+
+def _contextual_fallback_queries(specific_queries, limit=2):
+    """Return only fallbacks that depict the same subject as the narration queries."""
+    text = " ".join(str(query or "").lower() for query in (specific_queries or []))
+    selected = []
+    for terms, phrases in _CONTEXTUAL_FALLBACK_RULES:
+        if any(term in text for term in terms):
+            for phrase in phrases:
+                if phrase not in selected:
+                    selected.append(phrase)
+                if len(selected) >= max(0, int(limit)):
+                    return selected
+    return selected
 
 # 最近一次 API 查詢失敗原因（供日誌印出）。
 _LAST_QUERY_ERROR = ""
@@ -328,7 +348,7 @@ def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL,
             "creator": image_record.get("creator") or "",
             "source_url": image_record.get("source_url") or "",
             "license_url": image_record.get("license_url") or "https://pixabay.com/service/license/",
-            "search_query": str(keywords),
+            "search_query": selected_image_query,
             "orientation": orientation,
             "local_file": os.path.basename(image_path),
             "segment_seconds": round(duration, 3),
@@ -957,13 +977,12 @@ def fetch_pixabay_broll_reel(
     max_clips = max(1, min(24, int(max_clips)))
     required = min(max_clips, max(1, int((target_duration + clip_seconds - 0.001) // clip_seconds)))
 
-    # 先搜尋本段口播的具體主題，再以加密貨幣頻道通用素材補足。
-    # 通用查詢不是任意科技／金融素材，而是 BTC、交易所、行情圖、牛熊市。
+    # 先用最多 6 組口播主題查詢；只有辨識出相同場景類型時，
+    # 才補最多 2 組同題材備援，避免每頁都搜尋交易螢幕／行情圖。
     specific_queries = _rank_queries_by_history(_clean_keywords(keywords))
-    # 固定保留 4 個通用查詢名額，避免新聞關鍵字過多時把備援擠掉。
-    queries = list(specific_queries[:4])
-    for fallback_query in _CRYPTO_FALLBACK_QUERIES:
-        if fallback_query not in queries:
+    queries = list(specific_queries[:6])
+    for fallback_query in _contextual_fallback_queries(specific_queries, limit=2):
+        if fallback_query.lower() not in {item.lower() for item in queries}:
             queries.append(fallback_query)
     queries = queries[:_MAX_QUERIES_PER_REEL]
     _audit_broll("search_plan", orientation=orient, query_count=len(queries), queries=queries, required_clips=required)
@@ -1149,13 +1168,20 @@ def fetch_pixabay_broll_reel(
         selected.append((source_path, hit, str(video_id), source_query, False, visual))
 
     if not selected:
-        # 完全沒有影片候選時，仍必須先嘗試圖片；超過 180 秒的長段以原生動態底片補尾。
+        # 完全沒有影片候選時，仍必須先嘗試圖片；超過 7 秒的長段以原生動態底片補尾。
         image_reel = None
-        image_target_duration = min(target_duration, 180.0)
+        # 一張照片最多承擔 7 秒；長口播剩餘時間交給原生動態圖表／簡報，
+        # 避免同一張照片被緩慢推鏡十幾至數十秒。
+        image_target_duration = min(target_duration, 7.0)
+        image_motions = ("slow_zoom_in", "pan_left", "slow_zoom_out", "pan_right")
+        image_motion = image_motions[
+            sum(1 for item in _episode_manifest if item.get("asset_type") == "image")
+            % len(image_motions)
+        ]
         if not broll_budget.exhausted("elapsed_seconds"):
             try:
                 image_reel = fetch_pixabay_image_reel(
-                    queries, image_target_duration, orientation=orient, motion="slow_zoom_in",
+                    queries, image_target_duration, orientation=orient, motion=image_motion,
                 )
             except Exception as error:
                 _audit_broll("image_fallback_error", error=type(error).__name__)
