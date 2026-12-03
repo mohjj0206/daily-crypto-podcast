@@ -72,6 +72,19 @@ Use the 64-character lowercase SHA-256 digest in `source.sha256`. Any edit to th
 6. Keep the complete episode within the configured Mini Story narration budget. The workflow does not repair or shorten an overlength package.
 7. Recompute the source SHA-256 and update both files together after every source edit.
 
+## Host identity, jokes, and banter
+
+Mini Story is hosted by the same two mascots as Daily:
+
+- 男 = 比特汪: energetic, curious, sometimes eager to jump to a conclusion; the other host can rein him in.
+- 女 = 以太喵: analytical, skeptical, sharp, and able to tease 比特汪 while keeping the facts precise.
+
+Before preparing the TXT/JSON pair, read `knowledge_base/host_catchphrases.json` and use it as a voice/style reference. Every episode must contain 3–5 topic-specific mascot humor/cold-joke moments, including at least two genuine back-and-forth exchanges between the hosts. Adapt the joke to the current technical or market topic instead of copying a fixed catchphrase each time.
+
+These lines must be real spoken narration in `CHATGPT.TXT` and must also appear in `story.opening`, `story.slides[].dialogue`, or `story.closing` in the JSON. Do not hide them in visual copy, metadata, or editorial notes. Place jokes only where the emotional context supports them; keep security incidents, serious risk disclosures, and factual corrections serious. Humor must never distort facts, figures, sources, risk levels, or conclusions, and must never mock victims or viewers' losses.
+
+The package validator requires at least three identifiable mascot-voiced dialogue moments and one adjacent two-host banter exchange. The production artifact records the actual spoken lines in `story_editorial_audit.json`; an empty audit is not a successful mascot review.
+
 ## Workflow behavior
 
 - Valid package: normalize and render using the shared ProductionCore.
