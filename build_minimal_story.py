@@ -1359,7 +1359,7 @@ def render_main_story(story, production_core=None):
                     "asset": os.path.basename(broll_path) if broll_path else None,
                     "source": "Pixabay" if broll_path else "native_fallback",
                     "reused": reused,
-                    "playback_seconds": round(min(segment_duration, 4.2) if item["page"].get("composition") == "full_bleed" else segment_duration, 2) if broll_path else 0,
+                    "playback_seconds": round(min(segment_duration, 4.2, max(1.8, segment_duration * 0.32)) if item["page"].get("composition") == "full_bleed" else segment_duration, 2) if broll_path else 0,
                     "loop": False,
                 })
                 visual_timeline_cursor += segment_duration
