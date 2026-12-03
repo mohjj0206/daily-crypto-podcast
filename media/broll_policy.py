@@ -133,6 +133,26 @@ def normalize_visual_timeline(timeline):
         transition = str(item.get("transition") or "").strip().lower()
         if isinstance(asset_values, str):
             asset_values = [asset_values]
+        # Mini Story records the actual B-roll lead as playback_seconds.
+        # Do not expand that interval to the full slide: the remainder is the
+        # native-motion tail, and relevance QA must sample inside the real clip.
+        pixabay_value = item.get("pixabay_seconds")
+        if pixabay_value is None:
+            pixabay_value = item.get(
+                "playback_seconds",
+                duration if source.lower() == "pixabay" else 0.0,
+            )
+        try:
+            pixabay_seconds = min(duration, max(0.0, float(pixabay_value or 0.0)))
+        except (TypeError, ValueError):
+            pixabay_seconds = duration if source.lower() == "pixabay" else 0.0
+        native_value = item.get("native_fallback_seconds")
+        if native_value is None:
+            native_value = max(0.0, duration - pixabay_seconds)
+        try:
+            native_seconds = min(duration, max(0.0, float(native_value or 0.0)))
+        except (TypeError, ValueError):
+            native_seconds = max(0.0, duration - pixabay_seconds)
         normalized.append({
             "segment": item.get("segment", item.get("slide", index)),
             "start_seconds": round(start, 3),
@@ -149,8 +169,8 @@ def normalize_visual_timeline(timeline):
             "composition": item.get("composition") or "",
             "motion": item.get("motion") or "",
             "overlay_text": item.get("overlay_text") or "",
-            "pixabay_seconds": round(max(0.0, float(item.get("pixabay_seconds", duration if source.lower() == "pixabay" else 0.0) or 0.0)), 3),
-            "native_fallback_seconds": round(max(0.0, float(item.get("native_fallback_seconds", duration - float(item.get("pixabay_seconds", duration if source.lower() == "pixabay" else 0.0) or 0.0)) or 0.0)), 3),
+            "pixabay_seconds": round(pixabay_seconds, 3),
+            "native_fallback_seconds": round(native_seconds, 3),
             "asset_count": max(0, int(item.get("asset_count") or 0)),
             "clip_count": max(0, int(item.get("clip_count") or 0)),
             "asset_ids": sorted({
