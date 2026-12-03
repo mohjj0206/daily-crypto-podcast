@@ -59,7 +59,8 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
         with patch.dict(os.environ, {"MINI_STORY_MAX_NARRATION_MINUTES": "32"}):
             self.assertEqual(build_minimal_story._max_story_narration_seconds(), 32 * 60)
         with patch.dict(os.environ, {"MINI_STORY_MAX_NARRATION_MINUTES": "invalid"}):
-            self.assertEqual(build_minimal_story._max_story_narration_seconds(), 36.5 * 60)
+            with self.assertRaisesRegex(ValueError, "必須是數字"):
+                build_minimal_story._max_story_narration_seconds()
         import inspect
         source = inspect.getsource(build_minimal_story.render_main_story)
         self.assertIn("_max_story_narration_seconds()", source)
