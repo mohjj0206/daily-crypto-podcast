@@ -194,25 +194,26 @@ def build_motion_script(duration, mode="daily", motion="auto", transition="fade"
       {opacity:1, transform:"translateY(0) scale(1)"}
     ], {duration:720});
     const cards = Array.from(root.querySelectorAll(
-      ".metric-card, .timeline-card, .step-card, .step-node, .timeline-step, " +
+      (mode === "story" ? ".timeline-card, .step-card, .step-node, .timeline-step, " :
+        ".metric-card, .timeline-card, .step-card, .step-node, .timeline-step, ") +
       ".editorial-timeline-event, .comparison-bar-row, .metric-spotlight-comparison, .metric-spotlight-context"
     ));
     cards.forEach((card,index) => play(card, [
       {opacity:0, transform:"translateY(22px) scale(.91)"},
       {opacity:1, transform:"translateY(0) scale(1)"}
     ], {duration:620, delay:Math.min(index*180,900)}));
-    const rows = Array.from(root.querySelectorAll(".chart-row"));
+    const rows = mode === "story" ? [] : Array.from(root.querySelectorAll(".chart-row"));
     rows.forEach((row,index) => play(row, [
       {opacity:0, transform:"translateX(24px)"},
       {opacity:1, transform:"translateX(0)"}
     ], {duration:560, delay:Math.min(index*140,840)}));
-    const bars = Array.from(root.querySelectorAll(".chart-bar, .chart-track > span"));
+    const bars = mode === "story" ? [] : Array.from(root.querySelectorAll(".chart-bar, .chart-track > span"));
     bars.forEach((bar,index) => play(bar, [
       {transform:"scaleX(0)"},{transform:"scaleX(1)"}
     ], {duration:900, delay:260+Math.min(index*160,960), easing:"cubic-bezier(.16,1,.3,1)"}));
     root.querySelectorAll(".is-active, .active, .is-flow-active").forEach(animateActive);
 
-    const values = Array.from(root.querySelectorAll(".metric-value, .gauge-value"));
+    const values = mode === "story" ? [] : Array.from(root.querySelectorAll(".metric-value, .gauge-value"));
     values.forEach((value,index) => play(value, [
       {opacity:.35, transform:"scale(.78)"},
       {opacity:1, transform:"scale(1.12)", offset:.72},
@@ -234,7 +235,7 @@ def build_motion_script(duration, mode="daily", motion="auto", transition="fade"
       if (record.type !== "attributes" || !started) continue;
       const el = record.target;
       if (el.classList.contains("is-active") || el.classList.contains("active") ||
-          el.classList.contains("is-flow-active")) {
+          el.classList.contains("is-flow-active") || el.classList.contains("is-revealed")) {
         animateActive(el);
       }
     }

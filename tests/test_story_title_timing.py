@@ -15,11 +15,11 @@ class MiniStoryTitleTimingTests(unittest.TestCase):
             slide_duration=18.0,
         )
 
-        self.assertIn("object-fit: cover; z-index: 2; opacity: 1;", rendered)
+        self.assertIn("object-fit:cover; z-index:0; opacity:1;", rendered)
         self.assertNotIn("@keyframes storyBrollInterlude", rendered)
         self.assertNotIn("@keyframes storySlideInterlude", rendered)
         self.assertNotIn("--broll-cycle", rendered)
-        self.assertIn("background: transparent;", rendered)
+        self.assertIn("background:rgba(10,25,46,.94)", rendered)
 
     def test_title_remains_visible_for_full_page_context(self):
         rendered = _slide_html(
@@ -30,7 +30,7 @@ class MiniStoryTitleTimingTests(unittest.TestCase):
             slide_duration=18.0,
         )
 
-        self.assertIn("animation: none !important; opacity: 1 !important", rendered)
+        self.assertIn("animation:none !important; opacity:1 !important", rendered)
         self.assertIn("--slide-duration:18.000s", rendered)
         self.assertNotIn("storyTitleLife 3.8s", rendered)
         self.assertNotIn("@keyframes storyTitleLife", rendered)

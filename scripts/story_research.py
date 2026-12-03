@@ -3,6 +3,8 @@
 import json
 import re
 
+from scripts.slide_planner import plan_transcript_slide
+
 
 def _is_editorial_section(title):
     """排除研究稿中的製作備註與參考資料，不把它們當成必須逐字口播的主章節。"""
@@ -98,7 +100,7 @@ def _extract_transcript_act_sections(material):
     return sections
 
 
-def _split_transcript_dialogue(text, max_chars=900):
+def _split_transcript_dialogue(text, max_chars=650):
     """在句界附近切分長段落，不改寫或刪除原始口播文字。"""
     text = str(text or "").strip()
     if not text:
@@ -126,7 +128,7 @@ def _split_transcript_dialogue(text, max_chars=900):
 
 
 def build_transcript_story_data(material):
-    """將已完成的主持人逐字稿直接轉成分鏡資料；保留每段口播原文，不呼叫生成式 AI。"""
+    """保留逐字稿原文，另以確定性企劃器產生語意分鏡，不呼叫生成式 AI。"""
     lines = (material or "").splitlines()
     acts = []
     current = None
@@ -154,7 +156,6 @@ def build_transcript_story_data(material):
             current = {"title": stripped, "dialogue": []}
             role = None
             continue
-
         if stripped.startswith(("主持人 A：", "主持人 A:", "主持人 B：", "主持人 B:")):
             flush_paragraph()
             role = "男" if stripped.startswith(("主持人 A：", "主持人 A:")) else "女"
@@ -162,22 +163,17 @@ def build_transcript_story_data(material):
             if speaker_text:
                 paragraph.append(speaker_text)
             continue
-
         if stripped.startswith(("【畫面】", "【片尾", "[畫面]", "[片尾")):
             flush_paragraph()
             role = None
             continue
-
         if not stripped:
             flush_paragraph()
             continue
-
-        # 只保留主持人標記之下的台詞；舞台指示與封面資料不會混入口播。
         if current is not None and role:
             paragraph.append(stripped)
 
     flush_act()
-
     if not acts:
         raise ValueError("CHATGPT.TXT 未找到可直接使用的「第X幕＋主持人口播」逐字稿")
 
@@ -193,21 +189,12 @@ def build_transcript_story_data(material):
             if not pending:
                 return
             slide_index += 1
-            title = act["title"]
-            big = title if slide_index == 1 else title + "（續）"
+            planned = plan_transcript_slide(act["title"], pending, slide_index)
             slides.append({
-                "big": big,
-                "lines": [title.split("：", 1)[-1][:42]],
+                **planned,
                 "metrics": [],
                 "chart": None,
-                "visual_type": "illustration",
-                "composition": "side_panel",
-                "visual_query": "",
-                "visual_prompt": "",
-                "motion": "slow_zoom_in" if len(slides) % 2 == 0 else "pan_left",
-                "overlay_text": title.split("：", 1)[-1][:42],
-                "emphasis_words": [],
-                "source_sections": [title],
+                "source_sections": [act["title"]],
                 "dialogue": list(pending),
             })
             total_spoken += sum(len(item["text"]) for item in pending)
@@ -218,7 +205,7 @@ def build_transcript_story_data(material):
             for chunk in _split_transcript_dialogue(item["text"]):
                 chunk_item = {"role": item["role"], "text": chunk}
                 chunk_len = len(chunk)
-                if pending and pending_chars + chunk_len > 1050:
+                if pending and pending_chars + chunk_len > 760:
                     flush_slide()
                 pending.append(chunk_item)
                 pending_chars += chunk_len
@@ -228,7 +215,6 @@ def build_transcript_story_data(material):
         raise ValueError(
             f"CHATGPT.TXT 逐字稿解析不完整：{total_spoken:,} 字，拒絕以摘要稿代替"
         )
-
     topic_match = re.search(r"^主題[：:]\s*(.+)$", material or "", re.MULTILINE)
     topic_title = topic_match.group(1).strip() if topic_match else "深度專題"
     return {
@@ -237,7 +223,7 @@ def build_transcript_story_data(material):
         "broll_keywords": "bitcoin cryptography quantum computing blockchain",
         "yt_title": topic_title[:42],
         "opening": [
-            {"role": "男", "text": "歡迎收看《幣看深潛》。今天我們依照完整研究逐字稿，逐幕拆解這個問題，不把重要論證濃縮成短摘要。"}
+            {"role": "男", "text": "歡迎收看《幣看深潛》。今天我們依照完整研究逐幕拆解這個問題，不把重要論證濃縮成短摘要。"}
         ],
         "closing_title": "完整研究的結論與風險提醒",
         "closing": [

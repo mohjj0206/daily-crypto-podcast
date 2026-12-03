@@ -283,7 +283,12 @@ def _build_story_prompt(news_items, prices):
 - 每頁 dialogue 依論點複雜度自然安排長度，通常應有 500～1,000 字，複雜章節可更長；優先把事件、機制、數據與限制講清楚，不要用短句摘要取代完整解釋。生活比喻只在能真正降低理解門檻時使用，不要求每頁都有比喻，也不要求每頁相同字數。
 - metrics 只在本頁口播確實解釋且素材有明確證據時才提供，可為 0～4 個；沒有數值依據時不輸出 KPI，不為填滿版面拆分或重複數字。
 - 至少有 2 組可比較的真實數值時才提供 chart；labels 與 values 必須一一對應，不能自行估算。
-- lines 保留 2～4 個短分析結論，每行 ≤{MAX_LINE_CHARS} 字，作為 KPI／圖表旁的解讀。
+- chapter_title 必須逐字對應 source_sections 的唯一章節；big 是本頁主標，不能用「續」字代替新內容。
+- slide_type 必須依內容選擇：comparison 用於真正雙方論點；process_flow 用於有先後步驟；timeline_steps 用於事件演進；data／metrics 用於有真實數據；evidence 用於主張與證據；quote 僅用於單一核心觀點。
+- lines 以 2～3 個畫面要點為預設，每行 ≤{MAX_LINE_CHARS} 字；保留完整意思，不要把長旁白整段貼到畫面。
+- flow_steps 僅在流程或時間演進版型提供，按實際發生順序排列 2～4 步；不可把普通條列偽裝成流程。
+- visual_query 必須是具體英文搜尋詞，visual_prompt 描述可拍攝的主體與構圖；不確定素材時可留空，不得虛構照片內容。
+- composition 與 slide_type 必須相互配合；相鄰頁盡量避免連續相同版型，但不得為了多樣性錯配內容。
 - 若本頁內容本質上是多階段操作、資金流向、技術機制、因果傳導或事件先後關係，請設定 layout="process_flow"，並提供 3～4 個 flow_steps；每一步必須是有先後關係的具體動作／狀態／結果，不可把一般並列清單硬做成流程。若不是流程內容，選擇 data、metrics、evidence 或 quote，不要為了動畫強行使用流程版型。
 - **畫面與口播順序必須一致**：lines 必須依照 dialogue 實際講述的先後順序排列；每個 line 都要在 dialogue 中有明確對應的解釋，不得先顯示尚未講到的結論。
 - 每頁另指定 visual_type、visual_query、visual_prompt、motion、overlay_text、emphasis_words；visual_query 必須是對應本頁事件／機制／設備／數據的具體英文搜尋詞，不可只用 bitcoin、crypto、finance 等泛詞。
@@ -420,12 +425,22 @@ def _build_custom_prompt(material, prices, target_min_chars=None, target_max_cha
   "closing": [{{"role": "女", "text": "先用證據收束本集核心判斷，指出仍未知的地方"}}, {{"role": "男", "text": "補充下一個值得觀察的證據，最後自然邀請觀眾追蹤幣看深潛"}}],
   "slides": [
     {{
+      "chapter_title": "逐字引用原文一級章節標題",
       "big": "完整呈現本頁主旨的標題，不可截斷專有名詞",
-      "lines": ["分析重點1", "分析重點2", "分析重點3"],
-      "metrics": [{{"label": "指標名稱", "value": "素材中的數值", "detail": "數值意義", "source": "原文中支持此數值的短句"}}],
-      "chart": {{"title": "比較圖表", "unit": "%", "labels": ["項目A", "項目B"], "values": [12.5, 8.2], "source": "原文中支持整組比較的短句"}},
+      "slide_type": "comparison|process_flow|timeline_steps|data|metrics|evidence|quote",
+      "lines": ["依口播順序排列的畫面要點1", "畫面要點2", "畫面要點3"],
+      "flow_steps": [],
+      "visual_type": "broll|photo|infographic|native|chart",
+      "composition": "side_panel|split_panel|full_bleed|chart_support|none",
+      "visual_query": "精確英文實景搜尋詞",
+      "visual_prompt": "具體主體、場景與構圖描述",
+      "motion": "slow_zoom_in|slow_zoom_out|pan_left|pan_right|pan_up|pan_down|parallax|static",
+      "overlay_text": "可選的短補充重點",
+      "emphasis_words": ["關鍵詞"],
+      "metrics": [],
+      "chart": null,
       "source_sections": ["只能放一個、且必須逐字引用上方清單中的原文一級章節標題"],
-      "dialogue": [{{"role": "女", "text": "這一頁的口播段落"}}]
+      "dialogue": [{{"role": "女", "text": "這一頁的完整口播段落"}}]
     }}
   ]
 }}

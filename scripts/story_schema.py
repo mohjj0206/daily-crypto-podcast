@@ -147,19 +147,40 @@ def _normalize_story(raw, news_items, prices, require_source=False):
         scene = normalize_scene(
             {
                 **slide,
+                "layout": slide.get("layout") or slide.get("slide_type") or "",
                 "visual_type": slide.get("visual_type") or ("chart" if normalized_chart else "broll"),
                 "composition": slide.get("composition"),
             },
             len(slides) + 1,
             fallback_query=visual_query_fallback,
         )
+        normalized_metrics = _normalize_metrics(slide.get("metrics"), require_source)
+        chapter_title = _clean_text(slide.get("chapter_title") or (
+            (slide.get("source_sections") or [""])[0]
+        ))
+        narration = [{"role": role, "text": text} for role, text in dialogue]
+        visual_data = {
+            "layout": scene["layout"],
+            "flow_steps": scene["flow_steps"],
+            "metrics": normalized_metrics,
+            "chart": normalized_chart,
+            "visual_type": scene["visual_type"],
+            "composition": scene["composition"],
+            "visual_query": scene["visual_query"],
+            "visual_prompt": scene["visual_prompt"],
+        }
         slides.append(
             {
                 "big": big,
+                "chapter_title": chapter_title,
+                "slide_type": scene["layout"] or "quote",
+                "slide_points": list(lines),
+                "narration": narration,
+                "visual_data": visual_data,
                 "lines": lines,
                 "layout": scene["layout"],
                 "flow_steps": scene["flow_steps"],
-                "metrics": _normalize_metrics(slide.get("metrics"), require_source),
+                "metrics": normalized_metrics,
                 "chart": normalized_chart,
                 "visual_type": scene["visual_type"],
                 "composition": scene["composition"],
