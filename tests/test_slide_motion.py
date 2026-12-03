@@ -20,6 +20,14 @@ class SlideMotionTests(unittest.TestCase):
         self.assertIn('duration:9000', script)
         self.assertIn('iterations:Math.max(1, Math.ceil(duration / 9))', script)
 
+    def test_story_broll_uses_repeating_camera_cycles_on_long_slides(self):
+        script = build_motion_script(60, "story", "pan_left")
+        self.assertIn('mode === "story" ? {', script)
+        self.assertIn("duration:9000", script)
+        self.assertIn("iterations:Math.max(1, Math.ceil(duration / 9))", script)
+        daily_script = build_motion_script(60, "daily", "pan_left")
+        self.assertIn("duration:duration*1000", daily_script)
+
     def test_script_animates_charts_metrics_and_process_layouts(self):
         script = build_motion_script(18, "story", "auto")
         for selector in (".chart-bar", ".metric-value", ".metric-card",
