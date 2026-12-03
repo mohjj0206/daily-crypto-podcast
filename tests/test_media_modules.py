@@ -1101,8 +1101,8 @@ class FfmpegConcatManifestTests(unittest.TestCase):
             self.assertEqual(lines[1], "duration 12.500000000")
             self.assertEqual(lines[2], f"file '{outro}'")
             self.assertEqual(lines[3], "duration 8.000000000")
-            self.assertNotIn("\\\\n", content)
-            self.assertTrue(content.endswith("\\n"))
+            self.assertNotIn("\\n", content)
+            self.assertTrue(content.endswith("\n"))
 
 
 if __name__ == "__main__":
