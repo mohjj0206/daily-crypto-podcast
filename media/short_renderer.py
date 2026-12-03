@@ -727,8 +727,9 @@ window.fitShortLayout = () => {{
     )
     subprocess.run(mux_command, check=True)
     expected_short_duration = 15.0 if is_test else short_audio_duration
-    verified_duration = verify_media_output(
-        "short.mp4", expected_duration=expected_short_duration, tolerance=0.35
+    verified_duration = production_core.validate_output(
+        "short.mp4", "Daily Shorts",
+        expected_duration=expected_short_duration, tolerance=0.35,
     )
     print(
         f"Shorts output verified: {verified_duration:.2f}s "
