@@ -163,19 +163,30 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("def mux_vertical_speaker_avatars(", compositor)
 
     def test_podcast_programs_share_contextual_mascot_reaction_scheduling(self):
-        contracts = {
+        shared_main_contracts = {
             "media/main_renderer.py": "main_host_reactions.json",
-            "media/short_renderer.py": "daily_short_host_reactions.json",
             "build_minimal_story.py": "story_host_reactions.json",
+        }
+        for path, report_name in shared_main_contracts.items():
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn("production_core.finalize_narrated_output(", source, path)
+            self.assertIn(report_name, source, path)
+
+        direct_contracts = {
+            "media/short_renderer.py": "daily_short_host_reactions.json",
             "build_special_topic.py": "topic_host_reactions.json",
             "media/tutorial_episode.py": "tutorial_host_reactions.json",
             "media/tutorial_short.py": "tutorial_short_host_reactions.json",
         }
-        for path, report_name in contracts.items():
+        for path, report_name in direct_contracts.items():
             source = Path(path).read_text(encoding="utf-8")
             self.assertIn("build_reaction_intervals", source, path)
             self.assertIn("write_reaction_report", source, path)
             self.assertIn(report_name, source, path)
+
+        core = Path("media/production_core.py").read_text(encoding="utf-8")
+        self.assertIn("build_reaction_intervals", core)
+        self.assertIn("write_reaction_report", core)
         compositor = Path("media/avatar_compositor.py").read_text(encoding="utf-8")
         self.assertIn("cat_shocked_react.mp4", compositor)
         self.assertIn("dog_shocked_react.mp4", compositor)
