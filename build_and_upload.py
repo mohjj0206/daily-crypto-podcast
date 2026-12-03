@@ -106,9 +106,7 @@ def main():
             sdata, mdata, dca_data, chart_paths, config,
             production_core=production_core,
         )
-        main_broll_data = production_core.get_broll_scope(production_core.main_broll_scope)
         short_video_path = None
-        short_broll_data = {"source_assets": [], "search_audit": [], "search_audit_summary": {}, "stats": {}}
         short_video_path = production_core.render_optional_output(
             lambda: media_engine.render_short_video(
                 sdata, mdata, config, production_core=production_core
@@ -117,41 +115,14 @@ def main():
             "Daily Shorts",
         )
         if short_video_path:
-            short_broll_data = production_core.get_broll_scope(production_core.short_broll_scope)
             print(f"[Shorts] 短片渲染完成：{short_video_path}")
     finally:
         tech_chart_dir.cleanup()
 
-    # Daily 與 Mini Story 使用同一個 ProductionCore episode/output scope 與報告 schema。
-    broll_manifest = main_broll_data["source_assets"] + short_broll_data["source_assets"]
-    broll_report = production_core.write_broll_episode_report(
-        "daily_broll_manifest.json",
-        extra={"scopes": ["main", "short"]},
-    )
-    broll_report["search_audit_summary"] = {
-        "main": main_broll_data["search_audit_summary"],
-        "short": short_broll_data["search_audit_summary"],
-    }
-    broll_report["stats"] = {
-        "main": main_broll_data["stats"],
-        "short": short_broll_data["stats"],
-    }
-    with open("daily_broll_manifest.json", "w", encoding="utf-8") as handle:
-        json.dump(broll_report, handle, ensure_ascii=False, indent=2)
-        handle.write("\n")
-    with open("daily_broll_audit.json", "w", encoding="utf-8") as handle:
-        json.dump(
-            {
-                "pipeline": "daily",
-                "summary": broll_report["search_audit_summary"],
-                "stats": broll_report["stats"],
-                "search_audit": broll_report["search_audit"],
-            },
-            handle,
-            ensure_ascii=False,
-            indent=2,
-        )
-        handle.write("\n")
+    # Both outputs are registered by their renderers; the core owns the episode aggregate.
+    broll_report = production_core.write_broll_episode_report("daily_broll_manifest.json")
+    production_core.write_broll_audit_report("daily_broll_audit.json", broll_report)
+    broll_manifest = broll_report["source_assets"]
     broll_credits = _broll_attribution(broll_manifest)
 
     # 上傳前先確認主片與 Shorts 的影音檔案完整性；技術檔案不合格時禁止上傳。
