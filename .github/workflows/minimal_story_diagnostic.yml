@@ -1,0 +1,34 @@
+name: Minimal Story Workflow Diagnostic
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  workflow-probe:
+    name: Verify GitHub Actions runner and workflow dispatch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Confirm dispatch context
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          echo "Workflow dispatch reached a runner."
+          echo "Event: $EVENT_NAME"
+          echo "Ref: $REF_NAME"
+          echo "SHA: $SHA"
+          echo "Actor: $ACTOR"
+
+      - name: Confirm runner tools
+        run: |
+          set -euo pipefail
+          bash --version | head -n 1
+          python3 --version
+          git --version
