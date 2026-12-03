@@ -810,9 +810,12 @@ class BrollEpisodeBudgetTests(unittest.TestCase):
             daily_source,
             r"build:\n\s+runs-on: ubuntu-24.04\n\s+timeout-minutes: 180(?:\n|$)",
         )
-        self.assertNotRegex(
-            daily_source,
-            r"^      (?:rss_[a-z0-9_]+|job_timeout_minutes|visual_[a-z0-9_]+):",
+        self.assertIsNone(
+            re.search(
+                r"^      (?:rss_[a-z0-9_]+|job_timeout_minutes|visual_[a-z0-9_]+):",
+                daily_source,
+                flags=re.MULTILINE,
+            )
         )
         daily_dispatch = daily_source.split("  workflow_dispatch:", 1)[1].split("\n\nconcurrency:", 1)[0]
         self.assertIn("      test_mode:", daily_dispatch)
