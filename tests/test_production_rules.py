@@ -75,25 +75,25 @@ class ProductionRulesTests(unittest.TestCase):
 
     def test_rendered_frame_blocking_thresholds_are_configurable(self):
         with patch.dict(os.environ, {
-            "PRODUCTION_VISUAL_BLACK_MEAN_THRESHOLD": "0",
-            "PRODUCTION_VISUAL_BLACK_STD_THRESHOLD": "0",
-            "PRODUCTION_VISUAL_DUPLICATE_DIFFERENCE_THRESHOLD": "0",
+            "PRODUCTION_VISUAL_BLACK_MEAN_THRESHOLD": "3",
+            "PRODUCTION_VISUAL_BLACK_STD_THRESHOLD": "3",
+            "PRODUCTION_VISUAL_DUPLICATE_DIFFERENCE_THRESHOLD": "0.2",
             "PRODUCTION_VISUAL_STALL_RATIO_THRESHOLD": "0.95",
             "PRODUCTION_VISUAL_MAIN_STILL_WARNING_SECONDS": "35",
         }):
             rules = production_rules.visual_qa_rules()
-            self.assertEqual(rules["black_mean_threshold"], 0.0)
+            self.assertEqual(rules["black_mean_threshold"], 3.0)
             self.assertEqual(rules["stall_ratio_threshold"], 0.95)
             self.assertEqual(rules["main_still_run_warning_seconds"], 35.0)
 
     def test_frame_analyzer_uses_the_configured_black_frame_thresholds(self):
         from media.visual_qa import analyze_frame_samples
-        black_frame = bytes([0, 0, 0] * 4)
+        dim_frame = bytes([4, 4, 4] * 4)
         with patch.dict(os.environ, {
-            "PRODUCTION_VISUAL_BLACK_MEAN_THRESHOLD": "0",
-            "PRODUCTION_VISUAL_BLACK_STD_THRESHOLD": "0",
+            "PRODUCTION_VISUAL_BLACK_MEAN_THRESHOLD": "3",
+            "PRODUCTION_VISUAL_BLACK_STD_THRESHOLD": "3",
         }):
-            result = analyze_frame_samples(black_frame, width=2, height=2)
+            result = analyze_frame_samples(dim_frame, width=2, height=2)
         self.assertEqual(result["black_frame_count"], 0)
 
     def test_run_summary_shows_adjustable_and_locked_rules(self):
