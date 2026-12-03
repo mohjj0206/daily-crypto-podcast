@@ -37,7 +37,11 @@ class PrebuiltStoryTests(unittest.TestCase):
                     "visual_query": "bitcoin research",
                     "motion": "slow_zoom_in",
                     "source_sections": ["第一幕：研究背景"],
-                    "dialogue": [{"role": "男", "text": "研究背景與核心問題。" * 20}],
+                    "dialogue": [
+                        {"role": "男", "text": "研究背景與核心問題。" * 20},
+                        {"role": "男", "text": "汪，本汪先把風險拆清楚。"},
+                        {"role": "女", "text": "本喵同意，先看證據再下結論。"},
+                    ],
                 },
                 {
                     "big": "風險分析",
@@ -48,7 +52,10 @@ class PrebuiltStoryTests(unittest.TestCase):
                     "visual_query": "cryptocurrency risk analysis",
                     "motion": "pan_left",
                     "source_sections": ["第二幕：風險分析"],
-                    "dialogue": [{"role": "女", "text": "風險、限制與結論。" * 20}],
+                    "dialogue": [
+                        {"role": "女", "text": "風險、限制與結論。" * 20},
+                        {"role": "男", "text": "尾巴先不搖，數據先看完。"},
+                    ],
                 },
             ],
         }
@@ -78,7 +85,10 @@ class PrebuiltStoryTests(unittest.TestCase):
             self.assertEqual(normalized["slides"], story["slides"])
             self.assertEqual(audit["section_count"], 2)
             self.assertEqual(audit["slide_count"], 2)
-            self.assertEqual(audit["spoken_chars"], 20 * (len("研究背景與核心問題。") + len("風險、限制與結論。")) + len("今天開始研究。") + len("以上是研究結論。"))
+            expected_spoken = sum(len(item["text"]) for item in story["opening"] + story["closing"]) + sum(len(line["text"]) for slide in story["slides"] for line in slide["dialogue"])
+            self.assertEqual(audit["spoken_chars"], expected_spoken)
+            self.assertEqual(audit["mascot_moment_count"], 3)
+            self.assertGreaterEqual(audit["banter_exchange_count"], 1)
 
     def test_rejects_stale_prebuilt_file_after_source_edit(self):
         with tempfile.TemporaryDirectory() as directory:
