@@ -169,7 +169,7 @@ class ProductionCore:
             os.makedirs(directory, exist_ok=True)
         with open(path, "w", encoding="utf-8") as handle:
             json.dump(report, handle, ensure_ascii=False, indent=2)
-            handle.write("\\n")
+            handle.write("\n")
         return report
 
     @staticmethod

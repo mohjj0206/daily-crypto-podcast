@@ -283,8 +283,14 @@ jobs:
               [ -e "$REPO_DIR/$path" ] && git -C "$REPO_DIR" add -- "$path"
             done
             git -C "$REPO_DIR" commit -m "chore: update production self-learning history"
-            git -C "$REPO_DIR" -c rebase.autoStash=true pull --rebase origin main
-            git -C "$REPO_DIR" push origin main
+            if ! git -C "$REPO_DIR" -c rebase.autoStash=true pull --rebase origin main; then
+              git -C "$REPO_DIR" rebase --abort || true
+              echo "::warning::Main changed the learning-history files during this run; Git persistence was skipped to avoid overwriting newer history. The run-local learning data remains available to the Actions cache."
+              exit 0
+            fi
+            if ! git -C "$REPO_DIR" push origin main; then
+              echo "::warning::Could not push this run's learning-history snapshot because main advanced concurrently. The run-local learning data remains available to the Actions cache."
+            fi
           fi
 
       - name: Save cross-run production learning history
