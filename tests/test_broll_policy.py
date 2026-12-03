@@ -812,6 +812,23 @@ class RenderedVisualQATests(unittest.TestCase):
         self.assertEqual(result["scenes"][0]["broll_end_seconds"], 22.0)
         self.assertEqual(result["scenes"][0]["timestamp_seconds"], 21.0)
 
+    def test_story_playback_seconds_keeps_rendered_relevance_sample_inside_pixabay_lead(self):
+        from media.visual_qa import audit_rendered_scene_relevance
+
+        timeline = normalize_visual_timeline([{
+            "segment": 8, "start_seconds": 100, "end_seconds": 120,
+            "duration_seconds": 20, "source": "Pixabay",
+            "playback_seconds": 4.2, "query": "quantum computer cryptography lab",
+        }])
+        with patch("media.visual_qa.subprocess.run") as extract, patch(
+            "media.broll_visual_relevance.score_image_relevance",
+            return_value={"available": True, "accepted": True, "score": 0.3},
+        ):
+            result = audit_rendered_scene_relevance("final.mp4", timeline)
+        command = extract.call_args.args[0]
+        self.assertEqual(command[command.index("-ss") + 1], "102.100")
+        self.assertEqual(result["scenes"][0]["broll_end_seconds"], 104.2)
+
     def test_rendered_scene_relevance_skips_pixabay_label_without_actual_broll_seconds(self):
         from media.visual_qa import audit_rendered_scene_relevance
 
