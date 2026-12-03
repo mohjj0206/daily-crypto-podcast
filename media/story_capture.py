@@ -112,7 +112,7 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                 }
                 for (const [el, size] of originalSizes) {
                   if (!Number.isFinite(size) || size <= 0) continue;
-                  const factor = el.matches(".big") ? 0.7 : 2.0;
+                  const factor = el.matches(".big") ? 1.0 : 0.9;
                   el.style.setProperty("font-size", `${(size * factor).toFixed(1)}px`, "important");
                 }
                 stage.dataset.editorialTypographyApplied = "true";
@@ -127,10 +127,10 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
               const shrinkByRatio = (el, ratio) => {
                 const size = parseFloat(getComputedStyle(el).fontSize);
                 const originalSize = baseFontSizes.get(el) || size;
-                const floor = Math.max(minSize(el), originalSize * 0.70);
+                const floor = Math.max(minSize(el), originalSize * 0.55);
                 if (!Number.isFinite(size) || size <= floor + 0.1) return false;
-                // Fit proportionally, but never shrink any text by more than 30% overall.
-                const factor = Math.max(0.70, Math.min(0.98, ratio * 0.97));
+                // Fit proportionally; allow up to 45% reduction for unusually dense split-panel slides.
+                const factor = Math.max(0.55, Math.min(0.98, ratio * 0.97));
                 const nextSize = Math.max(floor, size * factor);
                 if (nextSize >= size - 0.1) return false;
                 el.style.setProperty("font-size", `${nextSize.toFixed(1)}px`, "important");
@@ -224,12 +224,12 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                     page.wait_for_function(
                         "() => { const v = document.querySelector('.broll'); "
                         "return !!v && v.readyState >= 2 && v.videoWidth > 0 && v.videoHeight > 0; }",
-                        timeout=8000,
+                        timeout=3500,
                     )
                     page.evaluate("() => document.querySelector('.broll').play()")
                     page.wait_for_function(
                         "() => { const v = document.querySelector('.broll'); return v && v.currentTime > 0.15; }",
-                        timeout=4000,
+                        timeout=2000,
                     )
                     broll_ready = True
                     print(f"[Minimal] 已確認 Pixabay 影片正在播放：{os.path.basename(broll_path)}")
