@@ -16,6 +16,7 @@ from scripts.production import is_test_mode, youtube_upload_enabled
 from scripts.orchestrator import require_publish_ready
 from media.broll_policy import attach_output_validation, format_broll_attribution, write_broll_report
 from media.ffmpeg_utils import verify_media_output
+from media.production_core import ProductionCore
 
 
 def _validate_video_output(path, label):
@@ -96,9 +97,11 @@ def main():
 
     # ── 4. 語音合成、簡報渲染與 FFmpeg 影音多工合成 ───────────
     print("[4/5] 渲染 1080p 主片與 9:16 Shorts 短片...")
+    production_core = ProductionCore("daily", broll_engine=broll_engine)
     try:
         main_render = media_engine.render_main_video(
-            sdata, mdata, dca_data, chart_paths, config
+            sdata, mdata, dca_data, chart_paths, config,
+            production_core=production_core,
         )
         main_broll_manifest = broll_engine.get_episode_manifest()
         main_broll_audit = broll_engine.get_episode_audit()
@@ -109,18 +112,19 @@ def main():
         short_broll_audit = []
         short_broll_summary = {}
         short_broll_stats = {}
-        try:
-            short_video_path = media_engine.render_short_video(sdata, mdata, config)
+        short_video_path = production_core.render_optional_output(
+            lambda: media_engine.render_short_video(
+                sdata, mdata, config, production_core=production_core
+            ),
+            "short.mp4",
+            "Daily Shorts",
+        )
+        if short_video_path:
             short_broll_manifest = broll_engine.get_episode_manifest()
             short_broll_audit = broll_engine.get_episode_audit()
             short_broll_summary = broll_engine.get_episode_audit_summary()
             short_broll_stats = broll_engine.get_episode_stats()
             print(f"[Shorts] 短片渲染完成：{short_video_path}")
-        except Exception as short_error:
-            # Shorts 是附加產物；任何渲染錯誤都不得阻止主片繼續驗收與上傳。
-            if os.path.exists("short.mp4"):
-                os.remove("short.mp4")
-            print(f"::warning::Shorts 製作失敗，略過短片；主片流程繼續：{type(short_error).__name__}: {short_error}")
     finally:
         tech_chart_dir.cleanup()
 
