@@ -2216,10 +2216,13 @@ def main():
         story_extra["search_audit_scope"] = "main_and_shorts"
         # Preserve narration segments and subtitle timing from the first render;
         # rebuilding the asset inventory must never erase the editorial QA evidence.
-        production_core.write_broll_episode_report(
+        story_episode_report = production_core.write_broll_episode_report(
             manifest_path,
             timeline=story_manifest.get("timeline") or story_manifest.get("slides") or [],
             extra=story_extra,
+        )
+        production_core.write_broll_audit_report(
+            "story_broll_audit.json", story_episode_report
         )
 
     render_validation = {
