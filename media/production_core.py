@@ -31,7 +31,7 @@ def _normalise_scene_key(query, duration, orientation, clip_seconds, max_clips, 
 
 
 class ProductionCore:
-    """One reusable production runtime shared by all programme formats."""
+    """Shared execution runtime for Daily and Mini Story, extensible to other formats."""
 
     def __init__(self, pipeline, *, broll_engine=None):
         self.pipeline = str(pipeline or "unknown")
