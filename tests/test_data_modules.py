@@ -40,6 +40,7 @@ from data.onchain import (
     format_stablecoin_market_cap_report,
 )
 from data.prices import (
+    fetch_yahoo_daily_closes,
     parse_source_datetime,
     validate_market_quote,
     validate_market_series,
@@ -387,6 +388,22 @@ class OnchainModuleTests(unittest.TestCase):
 
 
 class PriceModuleTests(unittest.TestCase):
+    @patch("data.prices.fetch_json")
+    def test_yahoo_daily_closes_has_calendar_available(self, fetch_json_mock):
+        fetch_json_mock.return_value = {
+            "chart": {
+                "result": [{
+                    "meta": {"exchangeTimezoneName": "UTC"},
+                    "timestamp": [1767225600],
+                    "indicators": {"quote": [{"close": [87500.0]}]},
+                }],
+            }
+        }
+        closes = fetch_yahoo_daily_closes(
+            "BTC-USD", date(2026, 1, 1), date(2026, 1, 1)
+        )
+        self.assertEqual(closes, {date(2026, 1, 1): 87500.0})
+        self.assertIn("period1=", fetch_json_mock.call_args.args[0])
     def test_source_datetime_normalizes_to_utc(self):
         parsed = parse_source_datetime("2026-01-01T08:00:00+08:00")
         self.assertEqual(parsed.isoformat(), "2026-01-01T00:00:00+00:00")

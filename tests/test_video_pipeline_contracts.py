@@ -292,6 +292,12 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn('"pixabay_time_coverage"', source)
         self.assertIn('"NarrationTimeline slide anchors + TTS durations"', source)
 
+    def test_minimal_story_uses_absolute_concat_manifest_and_real_newlines(self):
+        source = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        self.assertIn('os.path.join(BASE_DIR, "story_video_concat.txt")', source)
+        self.assertIn('with open(concat_list, "w", encoding="utf-8", newline="\\n")', source)
+        self.assertIn('_ensure_nonempty_file(concat_list, "影片 concat 清單")', source)
+        self.assertIn('_concat_media(concat_list, story_base_path)', source)
     def test_minimal_story_writes_absolute_visual_timeline(self):
         source = Path("build_minimal_story.py").read_text(encoding="utf-8")
         self.assertIn('"start_seconds"', source)

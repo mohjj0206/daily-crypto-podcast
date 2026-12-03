@@ -1424,21 +1424,27 @@ def render_main_story(story, production_core=None):
     # 4. 拼接所有頁面影片 + 片尾影片。
     media_engine.create_outro_frame()
     media_engine.create_outro_video(OUTRO_DURATION)
-    concat_list = "story_video_concat.txt"
-    with open(concat_list, "w", encoding="utf-8") as handle:
-        for fn, frame_count in zip(slide_videos, story_slide_frame_counts):
-            handle.write(f"file '{os.path.abspath(fn)}'\\n")
-            # MP4 packet/container duration can be shorter than the encoded frame count.
-            # Explicit concat durations keep every segment on the narration clock.
-            handle.write(f"duration {frame_count / FPS:.9f}\\n")
-        handle.write(f"file '{os.path.abspath('outro.mp4')}'\\n")
-        handle.write(f"duration {OUTRO_DURATION:.9f}\\n")
-    _concat_media(concat_list, "story_base.mp4")
-    _ensure_nonempty_file("story_base.mp4", "主片底片")
+        # Use absolute paths so a renderer/helper changing its working directory cannot
+        # make FFmpeg lose the concat manifest or its output target.
+        concat_list = os.path.join(BASE_DIR, "story_video_concat.txt")
+        story_base_path = os.path.join(BASE_DIR, "story_base.mp4")
+        outro_path = os.path.join(BASE_DIR, "outro.mp4")
+        with open(concat_list, "w", encoding="utf-8", newline="\n") as handle:
+            for fn, frame_count in zip(slide_videos, story_slide_frame_counts):
+                handle.write(f"file '{os.path.abspath(fn)}'\n")
+                # MP4 packet/container duration can be shorter than the encoded frame count.
+                # Explicit concat durations keep every segment on the narration clock.
+                handle.write(f"duration {frame_count / FPS:.9f}\n")
+            handle.write(f"file '{outro_path}'\n")
+            handle.write(f"duration {OUTRO_DURATION:.9f}\n")
+        _ensure_nonempty_file(concat_list, "影片 concat 清單")
+        _ensure_nonempty_file(outro_path, "片尾影片")
+        _concat_media(concat_list, story_base_path)
+        _ensure_nonempty_file(story_base_path, "主片底片")
 
     # 5. 字幕 + 雙頭像 + 混音合成：改由 Daily 與 Mini Story 共用的 ProductionCore 統一執行。
     ass_path = build_ass(subtitle_events, "story_subs.ass")
-    _ensure_nonempty_file("story_base.mp4", "主片底片")
+    _ensure_nonempty_file(story_base_path, "主片底片")
     _ensure_nonempty_file(ass_path, "字幕檔")
     transition_times = [item["start"] for item in page_data[1:]]
     mixed = "story_mixed.mp3"
@@ -1449,7 +1455,7 @@ def render_main_story(story, production_core=None):
         speech_path=full_audio,
         mixed_audio_path=mixed,
         transition_times=transition_times,
-        base_video_path="story_base.mp4",
+        base_video_path=story_base_path,
         output_video_path="story_main.mp4",
         subtitle_path=ass_path,
         speaker_intervals=speaker_intervals,
