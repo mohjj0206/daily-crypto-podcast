@@ -29,13 +29,11 @@ class WorkflowSafetyContractTests(unittest.TestCase):
                 source,
                 path,
             )
+            self.assertIn("            history_db", source, path)
+            self.assertNotIn("Commit production self-learning history", source, path)
+            self.assertNotIn("pull --rebase origin main", source, path)
             self.assertLess(
                 source.index("Capture final workflow failure diagnostics"),
-                source.index("Commit production self-learning history"),
-                path,
-            )
-            self.assertLess(
-                source.index("Commit production self-learning history"),
                 source.index("Save cross-run production learning history"),
                 path,
             )
