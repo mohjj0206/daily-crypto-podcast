@@ -192,22 +192,22 @@
   ],
   "query_feedback": {
     "bitcoin coin": {
-      "attempts": 3,
-      "hits": 3,
+      "attempts": 4,
+      "hits": 4,
       "no_hits": 0,
-      "selected": 18,
-      "visual_rejected": 5,
+      "selected": 32,
+      "visual_rejected": 14,
       "last_outcome": "selected",
-      "updated_at": 1796270870
+      "updated_at": 1796273520
     },
     "quantum computing cybersecurity": {
       "attempts": 2,
       "hits": 2,
       "no_hits": 0,
-      "selected": 4,
-      "visual_rejected": 34,
+      "selected": 7,
+      "visual_rejected": 50,
       "last_outcome": "selected",
-      "updated_at": 1796270935
+      "updated_at": 1796273338
     },
     "hut": {
       "attempts": 1,
@@ -219,22 +219,22 @@
       "updated_at": 1796194271
     },
     "bitcoin mining rigs": {
-      "attempts": 1,
-      "hits": 1,
+      "attempts": 2,
+      "hits": 2,
       "no_hits": 0,
       "selected": 0,
-      "visual_rejected": 11,
+      "visual_rejected": 16,
       "last_outcome": "visual_rejected",
-      "updated_at": 1796197297
+      "updated_at": 1796273656
     },
     "server facility": {
-      "attempts": 2,
+      "attempts": 3,
       "hits": 1,
-      "no_hits": 1,
-      "selected": 4,
+      "no_hits": 2,
+      "selected": 5,
       "visual_rejected": 7,
-      "last_outcome": "selected",
-      "updated_at": 1796270738
+      "last_outcome": "no_hits",
+      "updated_at": 1796273644
     },
     "digital payment": {
       "attempts": 2,
@@ -246,22 +246,22 @@
       "updated_at": 1796199592
     },
     "bitcoin quantum computing cybersecurity": {
-      "attempts": 3,
-      "hits": 3,
+      "attempts": 4,
+      "hits": 4,
       "no_hits": 0,
       "selected": 0,
       "visual_rejected": 0,
       "last_outcome": "hits",
-      "updated_at": 1796270619
+      "updated_at": 1796273052
     },
     "bitcoin cryptography security": {
-      "attempts": 3,
-      "hits": 2,
+      "attempts": 4,
+      "hits": 3,
       "no_hits": 1,
-      "selected": 0,
-      "visual_rejected": 16,
+      "selected": 1,
+      "visual_rejected": 27,
       "last_outcome": "visual_rejected",
-      "updated_at": 1796270667
+      "updated_at": 1796273113
     },
     "bitcoin quantum computer": {
       "attempts": 0,
@@ -273,13 +273,13 @@
       "updated_at": 1796201785
     },
     "bitcoin blockchain network": {
-      "attempts": 3,
-      "hits": 3,
+      "attempts": 4,
+      "hits": 4,
       "no_hits": 0,
-      "selected": 10,
-      "visual_rejected": 71,
+      "selected": 15,
+      "visual_rejected": 80,
       "last_outcome": "visual_rejected",
-      "updated_at": 1796270864
+      "updated_at": 1796273485
     },
     "cryptography security": {
       "attempts": 2,
@@ -318,13 +318,13 @@
       "updated_at": 1796224991
     },
     "bitcoin bitcoin etf trading": {
-      "attempts": 1,
-      "hits": 1,
+      "attempts": 2,
+      "hits": 2,
       "no_hits": 0,
       "selected": 0,
       "visual_rejected": 0,
       "last_outcome": "hits",
-      "updated_at": 1796205302
+      "updated_at": 1796273966
     },
     "mining hardware": {
       "attempts": 1,
@@ -336,13 +336,13 @@
       "updated_at": 1796224746
     },
     "bitcoin onchain data": {
-      "attempts": 1,
+      "attempts": 2,
       "hits": 0,
-      "no_hits": 1,
+      "no_hits": 2,
       "selected": 0,
       "visual_rejected": 0,
       "last_outcome": "no_hits",
-      "updated_at": 1796225090
+      "updated_at": 1796273892
     },
     "bitcoin mining facility": {
       "attempts": 1,
