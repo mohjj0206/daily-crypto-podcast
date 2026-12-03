@@ -122,8 +122,13 @@ class WorkflowSafetyContractTests(unittest.TestCase):
         self.assertIn('gh run list --repo "$GH_REPO" --workflow "$WORKFLOW_FILE"', source)
         self.assertIn('gh run download "$SOURCE_RUN_ID"', source)
         self.assertIn('find "$DOWNLOAD_DIR" -type f -name publish_bundle.json', source)
-        self.assertIn("conclusion == \"success\"", source)
+        # Failed production runs may contain a usable preview artifact, but
+        # the uploader must still enforce the independent production QA gate.
+        self.assertIn("RUN_CONCLUSION", source)
+        self.assertNotIn('select(.conclusion == "success")', source)
         self.assertIn("可發布影片候選清單", source)
+        publisher = self._read("publish_preview_to_youtube.py")
+        self.assertIn("require_publish_ready(qa_report_path, pipeline=pipeline)", publisher)
         self.assertIn("不支援或缺少 pipeline_type", self._read("publish_preview_to_youtube.py"))
         publisher = self._read("publish_preview_to_youtube.py")
         self.assertIn("require_publish_ready(qa_report_path, pipeline=pipeline)", publisher)
