@@ -98,16 +98,8 @@ def _build_story_capture_filter(capture_offset, record_seconds, capture_speed, d
     )
 
 
-def concat_story_segments(
-    segment_paths, output_path, target_frame_count, *,
-    frame_counts=None, fps=None, crf="20", width=None, height=None,
-):
-    """Frame-accurate Story concatenation with per-segment frame repair.
-
-    Browser MP4 files can carry timestamp gaps even when their decoded frame
-    counts are correct. Normalize each segment independently to its narration
-    frame budget, then concatenate one continuous CFR stream.
-    """
+def concat_story_segments(segment_paths, output_path, target_frame_count, *, frame_counts=None, fps=None, crf="20", width=None, height=None):
+    """Rebuild one CFR stream from segments using explicit per-segment timeline durations."""
     paths = [os.fspath(path) for path in (segment_paths or [])]
     if not paths:
         raise ValueError("Mini Story 沒有可串接的影片片段。")
@@ -115,97 +107,82 @@ def concat_story_segments(
     target_frames = max(1, int(target_frame_count))
     width = int(width or MAIN_W)
     height = int(height or MAIN_H)
-    counts = [max(1, int(value)) for value in (frame_counts or [])]
-    if counts and len(counts) != len(paths):
+    expected_counts = [max(1, int(value)) for value in (frame_counts or [])]
+    if len(expected_counts) != len(paths) or sum(expected_counts) != target_frames:
         raise ValueError(
-            f"Mini Story 影格預算數量不符：segments={len(paths)}, budgets={len(counts)}"
+            "Mini Story 每段影格數必須與片段數及總影格數一致："
+            f"segments={len(paths)}, counts={len(expected_counts)}, "
+            f"sum={sum(expected_counts)}, target={target_frames}"
         )
-    if counts and sum(counts) != target_frames:
-        raise ValueError(
-            f"Mini Story 影格預算總數不符：target={target_frames}, budgets={sum(counts)}"
-        )
-    if not counts:
-        # Compatibility for callers without per-segment budgets. The production
-        # Mini Story path always supplies them explicitly.
-        counts = [target_frames // len(paths)] * len(paths)
-        for index in range(target_frames % len(paths)):
-            counts[index] += 1
     missing = [path for path in paths if not os.path.isfile(path) or os.path.getsize(path) <= 0]
     if missing:
         raise FileNotFoundError("Mini Story 串接缺少片段：" + ", ".join(missing[:5]))
 
-    inputs = []
-    filters = []
-    labels = []
-    frame_corrections = []
-    max_correction_frames = 3
-    for index, (path, expected_frames) in enumerate(zip(paths, counts)):
-        actual_frames = _probe_video_frame_count(path)
-        correction = expected_frames - actual_frames
-        if abs(correction) > max_correction_frames:
+    # The concat demuxer can accumulate a small MP4 timestamp gap for every
+    # browser-recorded segment. Explicit durations define the authoritative
+    # frame timeline; the CFR filter duplicates only the short tail of a segment
+    # before the next segment starts. A single input avoids opening 48 decoders.
+    list_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", suffix=".concat.txt", delete=False
+        ) as handle:
+            list_path = handle.name
+            for path, frames in zip(paths, expected_counts):
+                absolute = os.path.abspath(path).replace("\\\\", "/")
+                if "'" in absolute or "\\n" in absolute:
+                    raise ValueError("Mini Story 影片路徑不可包含單引號或換行。")
+                handle.write(f"file '{absolute}'\\n")
+                handle.write(f"duration {frames / float(fps):.9f}\\n")
+
+        expected_duration = target_frames / float(fps)
+        filters = (
+            f"fps={fps},scale={width}:{height}:flags=lanczos,setsar=1,"
+            f"tpad=stop_mode=clone:stop_duration={expected_duration:.6f},"
+            f"trim=end_frame={target_frames},setpts=N/({fps}*TB),format=yuv420p"
+        )
+        command = [
+            "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_path,
+            "-vf", filters, "-frames:v", str(target_frames),
+            "-an", "-r", str(fps), "-c:v", "libx264",
+            "-preset", "ultrafast", "-crf", str(crf),
+            "-pix_fmt", "yuv420p", output_path,
+        ]
+        started = time.monotonic()
+        subprocess.run(command, check=True)
+        probe = subprocess.run(
+            [
+                "ffprobe", "-v", "error", "-select_streams", "v:0",
+                "-count_frames", "-show_entries", "stream=nb_read_frames,duration",
+                "-of", "json", output_path,
+            ],
+            check=True, capture_output=True, text=True,
+        )
+        metadata = json.loads(probe.stdout or "{}")
+        streams = metadata.get("streams") or []
+        if not streams:
+            raise RuntimeError("Mini Story 串接後影片沒有可讀取的影像串流。")
+        actual_frames = int(streams[0].get("nb_read_frames") or 0)
+        actual_duration = float(streams[0].get("duration") or 0.0)
+        record_stage(
+            "story_frame_accurate_concat",
+            time.monotonic() - started,
+            segment_count=len(paths),
+            expected_frames=target_frames,
+            actual_frames=actual_frames,
+            expected_duration=round(expected_duration, 6),
+            actual_duration=round(actual_duration, 6),
+        )
+        if actual_frames != target_frames or abs(actual_duration - expected_duration) > (1.0 / fps):
             raise RuntimeError(
-                f"Mini Story 第 {index + 1} 個片段影格差距過大："
-                f"expected={expected_frames}, actual={actual_frames}, "
-                f"allowed=±{max_correction_frames}"
+                "Mini Story 影格精確串接驗證失敗："
+                f"expected={target_frames} frames/{expected_duration:.3f}s, "
+                f"actual={actual_frames} frames/{actual_duration:.3f}s"
             )
-        frame_corrections.append(correction)
-        inputs.extend(["-i", path])
-        label = f"story_segment_{index}"
-        labels.append(f"[{label}]")
-        filters.append(
-            f"[{index}:v:0]setpts=PTS-STARTPTS,fps={fps},"
-            f"scale={width}:{height}:flags=lanczos,setsar=1,format=yuv420p,"
-            f"tpad=stop_mode=clone:stop_duration={expected_frames / fps:.6f},"
-            f"trim=end_frame={expected_frames},setpts=N/({fps}*TB)[{label}]"
-        )
-    filters.append(
-        "".join(labels)
-        + f"concat=n={len(paths)}:v=1:a=0,"
-        + f"fps={fps},trim=end_frame={target_frames},"
-        + f"setpts=N/({fps}*TB)[vout]"
-    )
-    command = [
-        "ffmpeg", "-y", *inputs,
-        "-filter_complex_threads", "1",
-        "-filter_complex", ";".join(filters),
-        "-map", "[vout]", "-an", "-frames:v", str(target_frames),
-        "-r", str(fps), "-c:v", "libx264", "-preset", "ultrafast",
-        "-crf", str(crf), "-pix_fmt", "yuv420p", output_path,
-    ]
-    started = time.monotonic()
-    subprocess.run(command, check=True)
-    probe = subprocess.run(
-        [
-            "ffprobe", "-v", "error", "-select_streams", "v:0",
-            "-count_frames", "-show_entries", "stream=nb_read_frames,duration",
-            "-of", "json", output_path,
-        ],
-        check=True, capture_output=True, text=True,
-    )
-    metadata = json.loads(probe.stdout or "{}")
-    streams = metadata.get("streams") or []
-    if not streams:
-        raise RuntimeError("Mini Story 串接後影片沒有可讀取的影像串流。")
-    actual_frames = int(streams[0].get("nb_read_frames") or 0)
-    actual_duration = float(streams[0].get("duration") or 0.0)
-    expected_duration = target_frames / fps
-    record_stage(
-        "story_frame_accurate_concat",
-        time.monotonic() - started,
-        segment_count=len(paths),
-        expected_frames=target_frames,
-        actual_frames=actual_frames,
-        expected_duration=round(expected_duration, 6),
-        actual_duration=round(actual_duration, 6),
-        frame_corrections=frame_corrections,
-    )
-    if actual_frames != target_frames or abs(actual_duration - expected_duration) > (0.5 / fps + 0.001):
-        raise RuntimeError(
-            "Mini Story 影格精確串接驗證失敗："
-            f"expected={target_frames} frames/{expected_duration:.3f}s, "
-            f"actual={actual_frames} frames/{actual_duration:.3f}s"
-        )
-    return output_path
+        return output_path
+    finally:
+        if list_path and os.path.exists(list_path):
+            os.remove(list_path)
 
 
 def _serialize_layout_audit(layout_audit):
