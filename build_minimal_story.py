@@ -1464,7 +1464,8 @@ def render_main_story(story, production_core=None):
                 )
 
     # 3. 拼接語音 + 片尾停頓 + 片尾音樂。
-    media_engine.create_outro_audio(OUTRO_DURATION, OUTRO_PAUSE)
+    # The pause is part of the total 12s outro, not extra time after it.
+    media_engine.create_outro_audio(OUTRO_DURATION - OUTRO_PAUSE, OUTRO_PAUSE)
     voice = concat_audio(all_audio, "story_voice.mp3")
     full_audio = concat_audio(
         [voice, "outro_pause.mp3", "outro_music.mp3"], "story_full_audio.mp3"
