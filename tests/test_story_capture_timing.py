@@ -7,11 +7,28 @@ import unittest
 from unittest.mock import patch
 
 from media.slide_capture import _capture_speed
-from media.story_capture import _build_story_capture_filter, _story_frame_count, _story_frame_counts, _story_frame_counts
+from media.story_capture import (
+    _build_story_capture_filter,
+    _capture_offset_from_recording_duration,
+    _story_frame_count,
+    _story_frame_counts,
+)
 from media.story_slides import _slide_html
 
 
 class StoryCaptureTimingTests(unittest.TestCase):
+    def test_capture_offset_uses_actual_recording_duration(self):
+        offset = _capture_offset_from_recording_duration(
+            recording_duration=12.4,
+            record_seconds=8.0,
+            capture_speed=2.0,
+        )
+        self.assertAlmostEqual(offset, 8.4, places=6)
+        self.assertEqual(
+            _capture_offset_from_recording_duration(3.0, 8.0, 2.0),
+            0.0,
+        )
+
     def test_capture_speed_uses_shared_safe_default(self):
         with patch.dict(os.environ, {}, clear=True):
             self.assertEqual(_capture_speed(), 2.0)
