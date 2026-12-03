@@ -67,6 +67,14 @@ class ProductionFailureDiagnosticsTests(unittest.TestCase):
         )
         self.assertEqual(code, "production_report_json_invalid")
 
+    def test_post_build_upload_exception_remains_a_workflow_stage_failure(self):
+        code, _ = _classify_failure(
+            "success", "failure",
+            "RuntimeError: render upload step failed",
+            failed_steps=[{"id": "upload", "outcome": "failure"}],
+        )
+        self.assertEqual(code, "workflow_stage_failed")
+
     def test_provider_rate_limit_is_still_classified_when_no_code_exception_exists(self):
         code, _ = _classify_failure(
             "failure",
