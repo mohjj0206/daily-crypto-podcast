@@ -162,8 +162,20 @@ def _record_query_feedback(query, outcome):
 
 
 def _rank_queries_by_history(queries):
-    """Rank with cross-run production evidence while retaining exploration for unseen queries."""
-    return _rank_learning_queries(queries, local_feedback=_query_feedback)
+    """Keep the explicit lead topic first; use learning only to rank fallback queries.
+
+    The first query is the strongest signal supplied by the script/storyboard.
+    Cross-run performance may improve fallback discovery, but must never replace
+    that explicit topic with a generic high-performing query.
+    """
+    ordered = list(queries or [])
+    if len(ordered) < 2:
+        return ordered
+    primary = ordered[0]
+    ranked_fallbacks = _rank_learning_queries(
+        ordered[1:], local_feedback=_query_feedback
+    )
+    return [primary] + ranked_fallbacks
 
 
 def _record_history(items):

@@ -854,11 +854,15 @@ class BrollQueryLearningTests(unittest.TestCase):
                     broll_engine._record_query_feedback("specific scene query", "hits")
                     broll_engine._record_query_feedback("specific scene query", "selected")
                     ranked = broll_engine._rank_queries_by_history([
-                        "slow generic query", "unseen query", "specific scene query",
+                        "explicit story topic", "slow generic query",
+                        "unseen query", "specific scene query",
                     ])
                     with open(history_path, encoding="utf-8") as handle:
                         saved = json.load(handle)
-            self.assertEqual(ranked[0], "specific scene query")
+            # The script/storyboard's explicit lead topic must remain first;
+            # learned feedback ranks only the fallback queries.
+            self.assertEqual(ranked[0], "explicit story topic")
+            self.assertEqual(ranked[1], "specific scene query")
             self.assertEqual(saved["version"], 2)
             self.assertEqual(saved["query_feedback"]["specific scene query"]["selected"], 1)
             self.assertEqual(saved["query_feedback"]["slow generic query"]["no_hits"], 2)
