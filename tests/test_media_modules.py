@@ -993,7 +993,8 @@ class TimelineModuleTests(unittest.TestCase):
             slide_count=2,
             outro_pause=2.5,
         )
-        self.assertEqual(durations, [18.29, 4.21])
+        self.assertEqual(durations[0], 18.29)
+        self.assertAlmostEqual(durations[1], 4.21, places=7)
 
     def test_compute_slide_reveal_timestamps(self):
         results = [(0, "a.mp3", "第一句", 2.0), (1, "b.mp3", "第二句", 2.0)]
