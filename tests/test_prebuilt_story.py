@@ -78,7 +78,7 @@ class PrebuiltStoryTests(unittest.TestCase):
             self.assertEqual(normalized["slides"], story["slides"])
             self.assertEqual(audit["section_count"], 2)
             self.assertEqual(audit["slide_count"], 2)
-            self.assertEqual(audit["spoken_chars"], 2 * 20 * (len("研究背景與核心問題。") + len("風險、限制與結論。")) + len("今天開始研究。") + len("以上是研究結論。"))
+            self.assertEqual(audit["spoken_chars"], 20 * (len("研究背景與核心問題。") + len("風險、限制與結論。")) + len("今天開始研究。") + len("以上是研究結論。"))
 
     def test_rejects_stale_prebuilt_file_after_source_edit(self):
         with tempfile.TemporaryDirectory() as directory:
