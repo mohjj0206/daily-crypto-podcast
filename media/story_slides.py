@@ -201,12 +201,12 @@ html, body {{ margin:0; padding:0; width:{MAIN_W}px; height:{MAIN_H}px; overflow
 .story-composition .visual-panel {{ min-height:0; border-radius:22px; overflow:hidden; }}
 .chapter-kicker {{ color:#7dd3fc; font-size:21px; font-weight:800; letter-spacing:1px; padding-left:14px; border-left:4px solid #38bdf8; }}
 .headline {{ display:flex; align-items:flex-start; gap:16px; min-width:0; }}
-.big {{ color:#fff; font-size:clamp(58px,3.7vw,76px); font-weight:900; line-height:1.13; letter-spacing:.2px; max-width:100%; overflow-wrap:anywhere; text-shadow:0 3px 16px rgba(0,0,0,.55); }}
+.big {{ color:#fff; font-size:clamp(68px,4.1vw,82px); font-weight:900; animation:none !important; opacity:1 !important; line-height:1.13; letter-spacing:.2px; max-width:100%; overflow-wrap:anywhere; text-shadow:0 3px 16px rgba(0,0,0,.55); }}
 .metrics {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; min-height:0; }}
 .metric-card {{ min-width:0; padding:18px 20px; border:1px solid rgba(148,180,220,.30); border-radius:16px; background:rgba(15,38,66,.96); opacity:0; visibility:hidden; transform:translateY(10px); transition:opacity .35s ease,transform .35s ease; }}
 .metric-card.is-revealed {{ opacity:1; visibility:visible; transform:translateY(0); }}
 .metric-label {{ color:#a9c0dd; font-size:21px; font-weight:700; }}
-.metric-value {{ margin-top:8px; color:#fbbf24; font-size:clamp(42px,2.8vw,56px); font-weight:900; line-height:1.08; overflow-wrap:anywhere; }}
+.metric-value {{ margin-top:8px; color:#fbbf24; font-size:clamp(52px,3.4vw,64px); font-weight:900; line-height:1.08; overflow-wrap:anywhere; }}
 .metric-detail {{ margin-top:8px; color:#e0e8f3; font-size:19px; line-height:1.32; }}
 .lower {{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; flex:1; min-height:0; }}
 .chart-timed {{ min-width:0; min-height:0; opacity:0; visibility:hidden; transform:translateY(10px); transition:opacity .4s ease,transform .4s ease; }}
@@ -219,10 +219,10 @@ html, body {{ margin:0; padding:0; width:{MAIN_W}px; height:{MAIN_H}px; overflow
 .chart-bar.negative {{ background:linear-gradient(90deg,#fb7185,#be123c); }}
 .chart-value {{ color:#fbbf24; font-size:20px; font-weight:900; text-align:right; }}
 .insights {{ display:grid; grid-template-columns:minmax(0,1fr); gap:12px; min-width:0; align-content:start; }}
-.insight {{ display:flex; align-items:flex-start; gap:12px; min-width:0; padding:14px 18px; border:1px solid rgba(148,180,220,.30); border-radius:15px; background:rgba(13,32,56,.96); color:#e8eef7; font-size:clamp(27px,1.65vw,34px); font-weight:750; line-height:1.3; opacity:0; visibility:hidden; transform:translateY(8px); transition:opacity .35s ease,transform .35s ease,border-color .35s ease; }}
+.insight {{ display:flex; align-items:flex-start; gap:12px; min-width:0; padding:14px 18px; border:1px solid rgba(148,180,220,.30); border-radius:15px; background:rgba(13,32,56,.96); color:#e8eef7; font-size:clamp(34px,2.25vw,42px); font-weight:750; line-height:1.3; text-shadow:0 2px 12px rgba(0,0,0,.98); opacity:0; visibility:hidden; transform:translateY(8px); transition:opacity .35s ease,transform .35s ease,border-color .35s ease; }}
 .insight.active, .insight.done {{ opacity:1; visibility:visible; transform:translateY(0); }}
 .insight.active {{ border-color:rgba(251,191,36,.78); background:rgba(31,47,67,.98); box-shadow:inset 5px 0 0 #fbbf24; }}
-.insight.done {{ opacity:.78; }}
+.insight.done {{ opacity:.72 !important; visibility:visible !important; }}
 .insight-index {{ flex:0 0 36px; color:#fbbf24; font-size:19px; }}
 .layout-comparison .lower:not(:has(.chart-timed)) {{ display:block; }}
 .layout-comparison .insights {{ grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; }}
