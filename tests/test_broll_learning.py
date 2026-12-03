@@ -244,8 +244,6 @@ class BrollLearningPolicyTests(unittest.TestCase):
         )
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 
@@ -284,3 +282,7 @@ class BrollLearningQueryNormalizationTests(unittest.TestCase):
         self.assertEqual(metrics["bitcoin mining facility"]["attempts"], 1)
         self.assertEqual(metrics["industrial mining hardware"]["attempts"], 1)
         self.assertEqual(metrics["bitcoin mining facility"]["selected_assets"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

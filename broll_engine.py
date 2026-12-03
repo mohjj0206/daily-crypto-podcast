@@ -1168,7 +1168,7 @@ def fetch_pixabay_broll_reel(
         selected.append((source_path, hit, str(video_id), source_query, False, visual))
 
     if not selected:
-        # 完全沒有影片候選時，仍必須先嘗試圖片；超過 180 秒的長段以原生動態底片補尾。
+        # 完全沒有影片候選時，仍必須先嘗試圖片；超過 7 秒的長段以原生動態底片補尾。
         image_reel = None
         # 一張照片最多承擔 7 秒；長口播剩餘時間交給原生動態圖表／簡報，
         # 避免同一張照片被緩慢推鏡十幾至數十秒。
