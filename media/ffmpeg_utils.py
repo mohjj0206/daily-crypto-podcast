@@ -21,8 +21,8 @@ def write_concat_manifest(entries, output_path):
             lines.append(f"duration {seconds:.9f}")
     if not lines:
         raise ValueError("FFmpeg concat manifest cannot be empty.")
-    with open(output_path, "w", encoding="utf-8", newline="\\n") as handle:
-        handle.write("\\n".join(lines) + "\\n")
+    with open(output_path, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write("\n".join(lines) + "\n")
 
 
 def concat_media(list_name, output_name):

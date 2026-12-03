@@ -460,9 +460,6 @@ class SpecialTopicHelperTests(unittest.TestCase):
 
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 
 class YahooDailyCloseTimestampTests(unittest.TestCase):
@@ -489,3 +486,7 @@ class YahooDailyCloseTimestampTests(unittest.TestCase):
         self.assertIn("period1=", request_url)
         self.assertIn("period2=", request_url)
         self.assertIn("interval=1d", request_url)
+
+
+if __name__ == "__main__":
+    unittest.main()

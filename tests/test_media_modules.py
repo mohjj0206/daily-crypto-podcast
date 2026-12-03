@@ -1081,9 +1081,6 @@ class TimelineModuleTests(unittest.TestCase):
                 ensure_nonempty_file(os.path.join(directory, "missing.mp4"), "missing")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 
 class FfmpegConcatManifestTests(unittest.TestCase):
@@ -1106,3 +1103,7 @@ class FfmpegConcatManifestTests(unittest.TestCase):
             self.assertEqual(lines[3], "duration 8.000000000")
             self.assertNotIn("\\\\n", content)
             self.assertTrue(content.endswith("\\n"))
+
+
+if __name__ == "__main__":
+    unittest.main()
