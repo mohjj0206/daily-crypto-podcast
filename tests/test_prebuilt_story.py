@@ -1,0 +1,151 @@
+"""Tests for ChatGPT-authored Mini Story preproduction packages."""
+import hashlib
+import json
+import os
+import tempfile
+import unittest
+
+from scripts.prebuilt_story import load_prebuilt_story
+
+
+class PrebuiltStoryTests(unittest.TestCase):
+    def _fixture(self, directory):
+        source_path = os.path.join(directory, "CHATGPT.TXT")
+        material = (
+            "第一幕：研究背景\n主持人 A：背景與研究問題。\n"
+            "第二幕：風險分析\n主持人 B：風險、限制與結論。\n"
+        )
+        with open(source_path, "w", encoding="utf-8") as handle:
+            handle.write(material)
+        digest = hashlib.sha256(open(source_path, "rb").read()).hexdigest()
+        story = {
+            "topic_title": "測試專題",
+            "topic_summary": "研究摘要",
+            "broll_keywords": "bitcoin research",
+            "yt_title": "測試專題",
+            "opening": [{"role": "男", "text": "今天開始研究。"}],
+            "closing_title": "結論",
+            "closing": [{"role": "女", "text": "以上是研究結論。"}],
+            "slides": [
+                {
+                    "big": "研究背景",
+                    "lines": ["研究背景"],
+                    "layout": "evidence",
+                    "visual_type": "broll",
+                    "composition": "side_panel",
+                    "visual_query": "bitcoin research",
+                    "motion": "slow_zoom_in",
+                    "source_sections": ["第一幕：研究背景"],
+                    "dialogue": [{"role": "男", "text": "研究背景與核心問題。" * 20}],
+                },
+                {
+                    "big": "風險分析",
+                    "lines": ["風險分析"],
+                    "layout": "comparison",
+                    "visual_type": "broll",
+                    "composition": "side_panel",
+                    "visual_query": "cryptocurrency risk analysis",
+                    "motion": "pan_left",
+                    "source_sections": ["第二幕：風險分析"],
+                    "dialogue": [{"role": "女", "text": "風險、限制與結論。" * 20}],
+                },
+            ],
+        }
+        package = {
+            "schema_version": 1,
+            "prepared_by": "ChatGPT",
+            "source": {"file": "CHATGPT.TXT", "sha256": digest},
+            "story": story,
+        }
+        prebuilt_path = os.path.join(directory, "CHATGPT_MINI_STORY.json")
+        with open(prebuilt_path, "w", encoding="utf-8") as handle:
+            json.dump(package, handle, ensure_ascii=False)
+        return material, source_path, prebuilt_path, story
+
+    @staticmethod
+    def _identity_normalizer(raw, _news, _prices, require_source=False):
+        return json.loads(raw)
+
+    def test_accepts_matching_source_and_complete_chapter_coverage(self):
+        with tempfile.TemporaryDirectory() as directory:
+            material, source, prebuilt, story = self._fixture(directory)
+            normalized, audit = load_prebuilt_story(
+                material, source, prebuilt, {}, 
+                ["第一幕：研究背景", "第二幕：風險分析"],
+                100, 1000, self._identity_normalizer,
+            )
+            self.assertEqual(normalized["slides"], story["slides"])
+            self.assertEqual(audit["section_count"], 2)
+            self.assertEqual(audit["slide_count"], 2)
+            self.assertEqual(audit["spoken_chars"], 2 * 20 * (len("研究背景與核心問題。") + len("風險、限制與結論。")) + len("今天開始研究。") + len("以上是研究結論。"))
+
+    def test_rejects_stale_prebuilt_file_after_source_edit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            material, source, prebuilt, _story = self._fixture(directory)
+            with open(source, "a", encoding="utf-8") as handle:
+                handle.write("原稿已更新。")
+            with self.assertRaisesRegex(ValueError, "版本不一致"):
+                load_prebuilt_story(
+                    material, source, prebuilt, {},
+                    ["第一幕：研究背景", "第二幕：風險分析"],
+                    1, 1000, self._identity_normalizer,
+                )
+
+    def test_rejects_missing_chapter_coverage(self):
+        with tempfile.TemporaryDirectory() as directory:
+            material, source, prebuilt, _story = self._fixture(directory)
+            with open(prebuilt, "r", encoding="utf-8") as handle:
+                package = json.load(handle)
+            package["story"]["slides"].pop()
+            with open(prebuilt, "w", encoding="utf-8") as handle:
+                json.dump(package, handle, ensure_ascii=False)
+            with self.assertRaisesRegex(ValueError, "沒有涵蓋所有原稿章節"):
+                load_prebuilt_story(
+                    material, source, prebuilt, {},
+                    ["第一幕：研究背景", "第二幕：風險分析"],
+                    1, 1000, self._identity_normalizer,
+                )
+
+    def test_rejects_multi_chapter_slide_ownership(self):
+        with tempfile.TemporaryDirectory() as directory:
+            material, source, prebuilt, _story = self._fixture(directory)
+            with open(prebuilt, "r", encoding="utf-8") as handle:
+                package = json.load(handle)
+            package["story"]["slides"][0]["source_sections"].append("第二幕：風險分析")
+            with open(prebuilt, "w", encoding="utf-8") as handle:
+                json.dump(package, handle, ensure_ascii=False)
+            with self.assertRaisesRegex(ValueError, "只能歸屬一個"):
+                load_prebuilt_story(
+                    material, source, prebuilt, {},
+                    ["第一幕：研究背景", "第二幕：風險分析"],
+                    1, 1000, self._identity_normalizer,
+                )
+
+    def test_rejects_invalid_speaker_and_empty_dialogue(self):
+        with tempfile.TemporaryDirectory() as directory:
+            material, source, prebuilt, _story = self._fixture(directory)
+            with open(prebuilt, "r", encoding="utf-8") as handle:
+                package = json.load(handle)
+            package["story"]["slides"][0]["dialogue"][0]["role"] = "主持人 C"
+            with open(prebuilt, "w", encoding="utf-8") as handle:
+                json.dump(package, handle, ensure_ascii=False)
+            with self.assertRaisesRegex(ValueError, "角色必須"):
+                load_prebuilt_story(
+                    material, source, prebuilt, {},
+                    ["第一幕：研究背景", "第二幕：風險分析"],
+                    1, 1000, self._identity_normalizer,
+                )
+
+    def test_rejects_underlength_package(self):
+        with tempfile.TemporaryDirectory() as directory:
+            material, source, prebuilt, _story = self._fixture(directory)
+            with self.assertRaisesRegex(ValueError, "低於最低要求"):
+                load_prebuilt_story(
+                    material, source, prebuilt, {},
+                    ["第一幕：研究背景", "第二幕：風險分析"],
+                    10000, 20000, self._identity_normalizer,
+                )
+
+
+if __name__ == "__main__":
+    unittest.main()
