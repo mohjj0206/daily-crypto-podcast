@@ -985,6 +985,17 @@ class TimelineModuleTests(unittest.TestCase):
         )
         self.assertEqual(durations, [10.0, 10.0])
 
+    def test_daily_final_slide_keeps_a_readable_closing_hold(self):
+        durations = calculate_slide_durations(
+            {1: 0.0, 2: 18.29},
+            speech_duration=20.0,
+            video_intro_duration=0.0,
+            slide_count=2,
+            outro_pause=2.5,
+        )
+        self.assertEqual(durations[0], 18.29)
+        self.assertAlmostEqual(durations[1], 4.21, places=7)
+
     def test_compute_slide_reveal_timestamps(self):
         results = [(0, "a.mp3", "第一句", 2.0), (1, "b.mp3", "第二句", 2.0)]
         slides = [

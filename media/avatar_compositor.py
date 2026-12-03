@@ -46,6 +46,9 @@ import subprocess
 
 from media.ffmpeg_utils import escape_filter_path, verify_media_output
 
+# Auto-detect legacy full-range yuvj inputs and normalize before scaling.
+_VIDEO_RANGE_NORMALIZATION = "scale=iw:ih:in_range=auto:out_range=tv"
+
 
 def _full_avatar_animation_allowed(duration_seconds, max_seconds=None):
     """Avoid high-complexity per-utterance FFmpeg graphs on unusually long episodes."""
@@ -206,7 +209,7 @@ def mux_speaker_avatars(
             filters.append(f"{mask_source},split={len(mask_labels)}{outputs}")
     for speaker in active:
         filters.append(
-            f"[{indexes[f'{speaker}_talk']}:v]fps={video_fps},"
+            f"[{indexes[f'{speaker}_talk']}:v]{_VIDEO_RANGE_NORMALIZATION},fps={video_fps},"
             f"scale={avatar_size}:{avatar_size}:force_original_aspect_ratio=increase,"
             f"crop={avatar_size}:{avatar_size},setsar=1,format=rgba"
             f"[{speaker}_square];[{speaker}_square][{speaker}_mask]alphamerge"
@@ -233,7 +236,7 @@ def mux_speaker_avatars(
         stage = "v_cat_idle"
     if reaction_videos["cat"]:
         filters.append(
-            f"[{indexes['cat_reaction']}:v]fps={video_fps},"
+            f"[{indexes['cat_reaction']}:v]{_VIDEO_RANGE_NORMALIZATION},fps={video_fps},"
             f"scale=w='trunc({avatar_size}*(1+0.08*abs(sin(2*PI*2.5*t)))/2)*2':"
             f"h='trunc({avatar_size}*(1+0.08*abs(sin(2*PI*2.5*t)))/2)*2':"
             f"force_original_aspect_ratio=increase:eval=frame,"
@@ -269,7 +272,7 @@ def mux_speaker_avatars(
         mask_label = f"cat_nod_smug_mask_{index}"
         output_label = f"v_cat_nod_smug_{index}"
         filters.append(
-            f"[{indexes[input_name]}:v]fps={video_fps},"
+            f"[{indexes[input_name]}:v]{_VIDEO_RANGE_NORMALIZATION},fps={video_fps},"
             f"setpts=PTS-STARTPTS+{start:.6f}/TB,"
             f"scale={avatar_size}:{avatar_size}:force_original_aspect_ratio=increase,"
             f"crop={avatar_size}:{avatar_size},setsar=1,format=rgba[{clip_label}];"
@@ -294,7 +297,7 @@ def mux_speaker_avatars(
         stage = "v_dog_idle"
     if reaction_videos["dog"]:
         filters.append(
-            f"[{indexes['dog_reaction']}:v]fps={video_fps},"
+            f"[{indexes['dog_reaction']}:v]{_VIDEO_RANGE_NORMALIZATION},fps={video_fps},"
             f"scale=w='trunc({avatar_size}*(1+0.08*abs(sin(2*PI*2.5*t)))/2)*2':"
             f"h='trunc({avatar_size}*(1+0.08*abs(sin(2*PI*2.5*t)))/2)*2':"
             f"force_original_aspect_ratio=increase:eval=frame,"

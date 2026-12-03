@@ -15,6 +15,7 @@ from media.subtitles import allocate_single_line_caption_events, split_caption_b
 from media.subtitles import highlight_ass_keywords
 from media.slide_motion import resolve_slide_motion, resolve_slide_transition
 from media.production_core import ProductionCore
+from media.broll_query import build_search_queries
 
 
 def _verify_rendered_video_duration(video_path, expected_duration, tolerance=1.25):
@@ -23,6 +24,42 @@ def _verify_rendered_video_duration(video_path, expected_duration, tolerance=1.2
         video_path, expected_duration=expected_duration, tolerance=tolerance
     )
 
+
+
+def _resolve_daily_broll_query(planned_item, title, body, layout, presentation):
+    """Prefer a valid authored visual query; otherwise rebuild it from the full scene narration."""
+    planned_item = planned_item if isinstance(planned_item, dict) else {}
+    dialogue = planned_item.get("dialogue") or planned_item.get("narration") or ""
+    if isinstance(dialogue, (list, tuple)):
+        dialogue = " ".join(
+            str(item.get("text") or "") if isinstance(item, dict)
+            else str(item[-1] or "") if isinstance(item, (list, tuple)) and item
+            else str(item or "")
+            for item in dialogue
+        )
+    scene_body = " ".join(part for part in (str(body or ""), str(dialogue or "")) if part.strip())
+    candidates = [
+        str(planned_item.get("visual_query") or planned_item.get("broll_query") or "").strip(),
+        str(presentation.assign_broll_query({
+            "title": title, "body": scene_body, "layout": layout,
+            "role": planned_item.get("role", ""),
+        }) or "").strip(),
+    ]
+    seen = set()
+    for candidate in candidates:
+        key = candidate.casefold()
+        if not candidate or key in seen:
+            continue
+        seen.add(key)
+        # Chinese prose can trigger unrelated translated expansion rules (e.g. 質押
+        # becoming corporate-finance footage). Treat CJK query text as invalid and
+        # let the narration-aware English fallback rebuild the scene query.
+        if re.search(r"[\u3400-\u9fff\uf900-\ufaff]", candidate):
+            continue
+        queries = build_search_queries(candidate, max_queries=6)
+        if queries:
+            return ", ".join(queries[:4])
+    return ""
 
 def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependencies):
     render_started_at = time.monotonic()
@@ -322,6 +359,16 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     slide_durations = calculate_slide_durations(
         slide_start_times, speech_elapsed, intro_video_duration, slide_count, outro_pause
     )
+    short_slide_timings = [
+        {"slide": index, "duration_seconds": round(float(duration), 3)}
+        for index, duration in enumerate(slide_durations, 1)
+        if float(duration) < 2.0
+    ]
+    if short_slide_timings:
+        print(
+            "[Slide Timing QA] 偵測到小於 2 秒的投影片停留時間；保留真實 TTS 錨點，不以固定秒數覆蓋同步："
+            + str(short_slide_timings)
+        )
     # 依真實 TTS 子音檔秒數，算出每頁各重點節點的揭示時間點（音畫對齊 <0.1s）。
     slide_reveal_map = compute_slide_reveal_timestamps(
         results, slide_anchor_positions, slide_count, sdata.get("visual_slides")
@@ -440,12 +487,9 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                 visual_type = str(planned_item.get("visual_type") or "broll").lower()
                 if visual_type in ("illustration", "vector"):
                     visual_type = "broll"
-                broll_query = str(planned_item.get("visual_query") or "").strip() or presentation.assign_broll_query({
-                    "title": title,
-                    "body": body,
-                    "layout": layout,
-                    "role": planned_item.get("role", ""),
-                })
+                broll_query = _resolve_daily_broll_query(
+                    planned_item, title, body, layout, presentation
+                )
                 # 有正式數據圖表時讓圖表成為主視覺；不以素材庫背景搶走資訊焦點。
                 use_native_data_visual = visual_type in ("chart", "native") and bool(chart_path or ctype == "gauge")
                 preferred_image_types = ("photo",)
@@ -455,7 +499,9 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                 if broll_query and not use_native_data_visual and visual_type != "native":
                     print(f"[Pixabay B-Roll] 第 {idx} 頁依分鏡意圖搜尋（{visual_type}）：{broll_query}")
                     # 搜尋同時使用本頁標題、分鏡意圖與正文，避免只依賴抽象 visual_query。
-                    broll_search_context = [title, broll_query, body]
+                    # Only pass validated English visual queries to the shared policy.
+                    # Chinese title/body text is already used to derive the query above.
+                    broll_search_context = broll_query
                     broll_path = production_core.resolve_scene_asset(
                         broll_search_context,
                         slide_durations[idx - 1],
