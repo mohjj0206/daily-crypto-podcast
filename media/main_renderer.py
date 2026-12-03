@@ -11,7 +11,6 @@ from media.production_telemetry import record_stage
 from media.ffmpeg_utils import concat_media, verify_media_output
 from media.branding import create_intro_frame, prepare_intro_audio, probe_video_frame_count, render_intro_video
 from media.timeline import NarrationTimeline
-from media.broll_policy import write_broll_report
 from media.subtitles import allocate_single_line_caption_events, split_caption_by_pixel_width
 from media.subtitles import highlight_ass_keywords
 from media.slide_motion import resolve_slide_motion, resolve_slide_transition
@@ -66,7 +65,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     outro_pause = config["OUTRO_PAUSE"]
     slide_count = len(sdata.get("visual_slides") or []) or config["SLIDE_COUNT"]
     # 同集 B-Roll 輪換從乾淨狀態開始，避免跨集重複。
-    broll_engine.reset_episode_rotation()
+    production_core.begin_episode()
+    main_broll_scope = production_core.begin_broll_output("main")
 
     full_script = sdata["full_script"]
     dialogues, slide_anchor_positions = extract_dialogues_and_slide_anchors(full_script, slide_count)
@@ -451,7 +451,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                 preferred_image_types = ("photo",)
                 slide_duration = float(slide_durations[idx - 1])
                 broll_path = None
-                manifest_before = list(broll_engine.get_episode_manifest())
+                manifest_before = list(production_core.get_broll_manifest())
                 if broll_query and not use_native_data_visual and visual_type != "native":
                     print(f"[Pixabay B-Roll] 第 {idx} 頁依分鏡意圖搜尋（{visual_type}）：{broll_query}")
                     # 搜尋同時使用本頁標題、分鏡意圖與正文，避免只依賴抽象 visual_query。
@@ -481,7 +481,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                             "本頁改用原生動態簡報繼續渲染，不重複舊素材。"
                         )
 
-                manifest_after = list(broll_engine.get_episode_manifest())
+                manifest_after = list(production_core.get_broll_manifest())
                 slide_assets = manifest_after[len(manifest_before):]
                 clip_seconds_used = sum(
                     max(0.0, float(item.get("segment_seconds") or 0.0))
@@ -600,7 +600,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             browser.close()
 
     # 主片 B-Roll 覆蓋率驗收：有設定 API Key 卻沒有成功素材時，不再靜默輸出全暗底影片。
-    broll_stats = broll_engine.get_episode_stats()[broll_engine.HORIZONTAL]
+    broll_stats = production_core.get_broll_stats(main_broll_scope)[broll_engine.HORIZONTAL]
     coverage = (
         broll_stats["success"] / broll_stats["requested"]
         if broll_stats["requested"] else 0.0
@@ -620,10 +620,10 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         float(item.get("native_fallback_seconds") or 0.0)
         for item in main_visual_timeline
     )
-    write_broll_report(
+    production_core.write_broll_output_report(
         "main_broll_manifest.json",
-        broll_engine,
-        "daily_main",
+        scope=main_broll_scope,
+        report_pipeline="daily_main",
         timeline=main_visual_timeline,
         extra={
             "slide_count": len(main_visual_timeline),

@@ -903,22 +903,20 @@ class BrollOutputScopeTests(unittest.TestCase):
         self.assertEqual(summary["mean_selected_visual_similarity"], 0.9)
         self.assertEqual(summary["pipeline_stages"]["selected_assets"], 1)
 
-    def test_daily_shorts_report_uses_only_assets_added_after_main_render(self):
+    def test_daily_shorts_report_is_registered_only_after_validated_render(self):
         from pathlib import Path
 
-        source = (
-            Path(__file__).resolve().parents[1] / "build_and_upload.py"
-        ).read_text(encoding="utf-8")
-        self.assertIn(
-            "short_broll_manifest = current_manifest[len(main_broll_manifest):]",
-            source,
+        root = Path(__file__).resolve().parents[1]
+        orchestrator = (root / "build_and_upload.py").read_text(encoding="utf-8")
+        shorts = (root / "media" / "short_renderer.py").read_text(encoding="utf-8")
+        self.assertIn('production_core.begin_broll_output("short")', shorts)
+        self.assertLess(
+            shorts.index("production_core.validate_output("),
+            shorts.index("production_core.write_broll_output_report("),
         )
-        self.assertIn(
-            "short_broll_audit = current_audit[len(main_broll_audit):]",
-            source,
-        )
-        self.assertIn(
-            "short_broll_stats = broll_engine.get_episode_stats_delta(main_broll_stats)",
-            source,
-        )
+        self.assertIn("production_core.write_broll_episode_report(", orchestrator)
+        self.assertIn("production_core.write_broll_audit_report(", orchestrator)
+        self.assertNotIn("broll_engine.get_episode_manifest()", orchestrator)
+        self.assertNotIn("broll_engine.get_episode_audit()", orchestrator)
+        self.assertNotIn("broll_engine.get_episode_stats()", orchestrator)
 

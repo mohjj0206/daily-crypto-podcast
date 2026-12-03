@@ -98,6 +98,7 @@ class ProductionCoreTests(unittest.TestCase):
         with patch("media.production_core.build_reaction_intervals", return_value=reactions), \
              patch("media.production_core.write_reaction_report") as report, \
              patch("media.production_core.verify_media_output", return_value=123.0) as verify, \
+             patch.object(core, "_record_output_validation") as record_validation, \
              patch("scripts.content_integrity.update_integrity_report") as integrity:
             result = core.finalize_narrated_output(
                 speech_path="voice.mp3",
@@ -121,9 +122,32 @@ class ProductionCoreTests(unittest.TestCase):
         self.assertEqual(events[1], ("mux", "final.mp4", "subs.ass"))
         report.assert_called_once_with("host_reactions.json", "daily", reactions)
         verify.assert_called_once()
+        record_validation.assert_called_once_with(
+            "final.mp4", "test main", 123.0, 123.0, 1.25
+        )
         integrity.assert_called_once()
         self.assertEqual(result["verified_duration"], 123.0)
         self.assertEqual(result["reaction_intervals"], reactions)
+
+    def test_output_validation_record_is_reused_only_while_file_is_unchanged(self):
+        core = ProductionCore("daily")
+        with tempfile.NamedTemporaryFile(suffix=".mp4") as output:
+            output.write(b"valid output")
+            output.flush()
+            with patch("media.production_core.verify_media_output", return_value=8.5) as verify:
+                duration = core.validate_output(
+                    output.name, "test short", expected_duration=8.5, tolerance=0.35
+                )
+                record = core.get_output_validation(output.name)
+                self.assertEqual(duration, 8.5)
+                self.assertEqual(record["duration_seconds"], 8.5)
+                self.assertEqual(record["expected_duration_seconds"], 8.5)
+                verify.assert_called_once()
+
+            with open(output.name, "ab") as handle:
+                handle.write(b"changed")
+            with self.assertRaisesRegex(RuntimeError, "changed after acceptance"):
+                core.get_output_validation(output.name)
 
     def test_optional_shorts_failure_is_isolated_and_removes_partial_file(self):
         core = ProductionCore("daily")
@@ -138,6 +162,197 @@ class ProductionCoreTests(unittest.TestCase):
             )
             self.assertIsNone(result)
             self.assertFalse(os.path.exists(output))
+
+
+class ProductionCoreBrollLifecycleTests(unittest.TestCase):
+    class FakeBrollEngine:
+        def __init__(self):
+            self.manifest = []
+            self.audit = []
+            self.stats = {
+                "horizontal": {"requested": 0, "success": 0, "failed": 0, "missing_key": 0},
+                "vertical": {"requested": 0, "success": 0, "failed": 0, "missing_key": 0},
+            }
+            self.reset_count = 0
+
+        def reset_episode_rotation(self):
+            self.reset_count += 1
+            self.manifest.clear()
+            self.audit.clear()
+            for values in self.stats.values():
+                for key in values:
+                    values[key] = 0
+
+        def get_episode_manifest(self):
+            return [dict(item) for item in self.manifest]
+
+        def get_episode_audit(self):
+            return [dict(item) for item in self.audit]
+
+        def get_episode_stats(self):
+            return {key: dict(value) for key, value in self.stats.items()}
+
+        def get_episode_audit_summary(self, audit=None, manifest=None):
+            return {
+                "audit_count": len(self.audit if audit is None else audit),
+                "manifest_count": len(self.manifest if manifest is None else manifest),
+            }
+
+        def _api_key(self):
+            return "test-key"
+
+    def test_episode_and_output_scopes_are_owned_by_production_core(self):
+        engine = self.FakeBrollEngine()
+        core = ProductionCore("daily", broll_engine=engine)
+        episode_scope = core.begin_episode()
+        main_scope = core.begin_broll_output("main")
+
+        engine.manifest.append({"asset_id": "main-asset"})
+        engine.audit.append({"event": "main-search"})
+        engine.stats["horizontal"]["requested"] = 1
+        engine.stats["horizontal"]["success"] = 1
+
+        main_data = core.get_broll_scope(main_scope)
+        self.assertEqual(main_data["source_assets"], [{"asset_id": "main-asset"}])
+        self.assertEqual(main_data["search_audit"], [{"event": "main-search"}])
+        self.assertEqual(main_data["stats"]["horizontal"]["success"], 1)
+
+        short_scope = core.begin_broll_output("short")
+        engine.manifest.append({"asset_id": "short-asset"})
+        engine.audit.append({"event": "short-search"})
+        engine.stats["vertical"]["requested"] = 1
+        engine.stats["vertical"]["success"] = 1
+
+        short_data = core.get_broll_scope(short_scope)
+        self.assertEqual(short_data["source_assets"], [{"asset_id": "short-asset"}])
+        self.assertEqual(short_data["search_audit"], [{"event": "short-search"}])
+        self.assertEqual(short_data["stats"]["vertical"]["success"], 1)
+
+        episode_data = core.get_broll_scope(episode_scope)
+        self.assertEqual(
+            [item["asset_id"] for item in episode_data["source_assets"]],
+            ["main-asset", "short-asset"],
+        )
+        self.assertEqual(engine.reset_count, 1)
+
+    def test_named_output_reports_share_one_episode_registry_and_audit_schema(self):
+        engine = self.FakeBrollEngine()
+        core = ProductionCore("daily", broll_engine=engine)
+        core.begin_episode()
+
+        main_scope = core.begin_broll_output("main")
+        engine.manifest.append({"asset_id": "main-asset"})
+        engine.audit.append({"event": "main-search"})
+        engine.stats["horizontal"]["requested"] = 1
+        engine.stats["horizontal"]["success"] = 1
+        with patch(
+            "media.production_core._write_broll_report",
+            side_effect=lambda path, engine, pipeline, **kwargs: {
+                "schema_version": 1,
+                "pipeline": pipeline,
+                "source_assets": kwargs.get("source_assets") or [],
+                "search_audit": kwargs.get("search_audit") or [],
+                "search_audit_summary": kwargs.get("search_audit_summary") or {},
+                "stats": kwargs.get("stats") or {},
+                "unique_assets": len(kwargs.get("source_assets") or []),
+                "visual_timeline_summary": {"segment_count": 1},
+            },
+        ):
+            core.write_broll_output_report(
+                "main_manifest.json", scope=main_scope, timeline=[{"duration_seconds": 3}]
+            )
+
+            short_scope = core.begin_broll_output("short")
+            engine.manifest.append({"asset_id": "short-asset"})
+            engine.audit.append({"event": "short-search"})
+            engine.stats["vertical"]["requested"] = 1
+            engine.stats["vertical"]["success"] = 1
+            core.write_broll_output_report(
+                "short_manifest.json", scope=short_scope, timeline=[{"duration_seconds": 2}]
+            )
+
+            with tempfile.TemporaryDirectory() as folder:
+                episode_path = os.path.join(folder, "episode.json")
+                episode = core.write_broll_episode_report(episode_path)
+                audit = core.write_broll_audit_report(
+                    os.path.join(folder, "audit.json"), episode
+                )
+
+        self.assertEqual(episode["output_count"], 2)
+        self.assertEqual(set(episode["outputs"]), {"main", "short"})
+        self.assertEqual(
+            [item["asset_id"] for item in episode["source_assets"]],
+            ["main-asset", "short-asset"],
+        )
+        self.assertEqual(
+            [item["asset_id"] for item in episode["outputs"]["main"]["source_assets"]],
+            ["main-asset"],
+        )
+        self.assertEqual(
+            [item["asset_id"] for item in episode["outputs"]["short"]["source_assets"]],
+            ["short-asset"],
+        )
+        self.assertEqual(set(audit["summary"]), {"main", "short"})
+        self.assertEqual(
+            [item["event"] for item in episode["outputs"]["main"]["search_audit"]],
+            ["main-search"],
+        )
+        self.assertEqual(
+            [item["event"] for item in episode["outputs"]["short"]["search_audit"]],
+            ["short-search"],
+        )
+        self.assertEqual(set(audit["stats"]), {"main", "short"})
+        self.assertEqual(
+            [item["event"] for item in audit["outputs"]["main"]["search_audit"]],
+            ["main-search"],
+        )
+        self.assertEqual(
+            [item["event"] for item in audit["outputs"]["short"]["search_audit"]],
+            ["short-search"],
+        )
+
+    def test_daily_and_mini_story_renderers_use_the_same_broll_core_api(self):
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[1]
+        sources = {
+            "daily_main": (root / "media" / "main_renderer.py").read_text(encoding="utf-8"),
+            "daily_shorts": (root / "media" / "short_renderer.py").read_text(encoding="utf-8"),
+            "daily_orchestrator": (root / "build_and_upload.py").read_text(encoding="utf-8"),
+            "mini_story": (root / "build_minimal_story.py").read_text(encoding="utf-8"),
+        }
+        for name, source in sources.items():
+            self.assertIn("ProductionCore", source, name)
+            self.assertNotRegex(
+                source,
+                r"broll_engine\.(?:reset_episode_rotation|get_episode_manifest|get_episode_audit|get_episode_stats|get_episode_audit_summary)",
+                name,
+            )
+        self.assertIn("production_core.begin_episode()", sources["daily_main"])
+        self.assertIn("production_core.begin_episode()", sources["mini_story"])
+        self.assertIn("production_core.write_broll_output_report(", sources["daily_main"])
+        self.assertIn("production_core.write_broll_output_report(", sources["daily_shorts"])
+        self.assertLess(
+            sources["daily_shorts"].index("production_core.validate_output("),
+            sources["daily_shorts"].index("production_core.write_broll_output_report("),
+            "Daily Shorts must register its output only after final media validation",
+        )
+        self.assertLess(
+            sources["mini_story"].rindex("production_core.validate_output("),
+            sources["mini_story"].rindex("production_core.write_broll_output_report("),
+            "Mini Story Shorts must register its output only after final media validation",
+        )
+        self.assertIn("production_core.write_broll_output_report(", sources["mini_story"])
+        self.assertIn('begin_broll_output("main")', sources["daily_main"])
+        self.assertIn('begin_broll_output("short")', sources["daily_shorts"])
+        self.assertIn('begin_broll_output("main")', sources["mini_story"])
+        self.assertIn('begin_broll_output("short")', sources["mini_story"])
+        self.assertIn("production_core.write_broll_episode_report(", sources["daily_orchestrator"])
+        self.assertIn("production_core.write_broll_episode_report(", sources["mini_story"])
+        self.assertIn("production_core.write_broll_audit_report(", sources["daily_orchestrator"])
+        self.assertIn("production_core.write_broll_audit_report(", sources["mini_story"])
+        self.assertNotIn("get_broll_scope(production_core.main_broll_scope)", sources["daily_orchestrator"])
+        self.assertNotIn("get_broll_scope(production_core.short_broll_scope)", sources["daily_orchestrator"])
 
 
 if __name__ == "__main__":

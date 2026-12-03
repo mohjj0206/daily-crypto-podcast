@@ -241,10 +241,14 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             "build_special_topic.py",
             "media/tutorial_episode.py",
             "media/main_renderer.py",
-            "media/short_renderer.py",
         ):
             source = Path(path).read_text(encoding="utf-8")
             self.assertIn("verify_media_output", source, path)
+        short_source = Path("media/short_renderer.py").read_text(encoding="utf-8")
+        self.assertIn("production_core.validate_output(", short_source)
+        for path in ("build_and_upload.py", "build_minimal_story.py"):
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn("production_core.get_output_validation(", source, path)
 
     def test_minimal_shorts_never_fills_with_generic_broll_or_fails_on_optional_media(self):
         source = Path("build_minimal_story.py").read_text(encoding="utf-8")
@@ -271,7 +275,7 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
 
     def test_daily_shorts_writes_shared_broll_quality_manifest(self):
         source = Path("media/short_renderer.py").read_text(encoding="utf-8")
-        self.assertIn("write_broll_report", source)
+        self.assertIn("write_broll_output_report", source)
         self.assertIn('"short_broll_manifest.json"', source)
         self.assertIn('"daily_shorts"', source)
         self.assertIn('"native_fallback"', source)
@@ -280,7 +284,7 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
 
     def test_daily_main_writes_visual_timeline_quality_manifest(self):
         source = Path("media/main_renderer.py").read_text(encoding="utf-8")
-        self.assertIn("write_broll_report", source)
+        self.assertIn("write_broll_output_report", source)
         self.assertIn('"main_broll_manifest.json"', source)
         self.assertIn('"daily_main"', source)
         self.assertIn('"duration_seconds"', source)

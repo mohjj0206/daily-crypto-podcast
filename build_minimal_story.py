@@ -62,7 +62,7 @@ from scripts.story_research import (
 from media.timeline import (NarrationTimeline, append_speaker_interval, rebase_speaker_intervals, distribute_reveal_timestamps as _distribute_reveal_impl)
 from media.production_core import ProductionCore
 from media.emotional_reactions import build_reaction_intervals, write_reaction_report
-from media.broll_policy import attach_output_validation, format_broll_attribution, write_broll_report
+from media.broll_policy import attach_output_validation, format_broll_attribution
 from media.story_subtitles import (
     build_ass as _build_story_ass_impl,
     clean_subtitle_text as _clean_story_subtitle_impl,
@@ -193,7 +193,7 @@ def read_chatgpt_material():
 def _validate_story_video(path, label, production_core=None):
     """相容入口：使用共用 ffprobe 影音驗收並保留 Minimal QA 訊息。"""
     duration = (
-        production_core.validate_output(path, label)
+        production_core.get_output_validation(path)["duration_seconds"]
         if production_core is not None else verify_media_output(path, require_audio=True)
     )
     size_bytes = os.path.getsize(path)
@@ -1381,7 +1381,8 @@ def render_main_story(story, production_core=None):
             "請先依原稿逐幕濃縮並重新通過章節完整性驗證；不會截斷或跳過章節。"
         )
     pages = build_pages(story)
-    broll_engine.reset_episode_rotation()
+    production_core.begin_episode()
+    main_broll_scope = production_core.begin_broll_output("main")
 
     # 1. 所有頁面的 TTS 一次送入共用 worker pool；完成後再依頁面還原，
     #    避免舊架構逐頁等待 TTS、讓同一支影片的 TTS 批次彼此序列化。
@@ -1488,7 +1489,7 @@ def render_main_story(story, production_core=None):
             ],
         )
         try:
-            if not broll_engine._api_key():
+            if not production_core.has_broll_api_key():
                 print("[Minimal] 未設定 PIXABAY_API_KEY；本集將嘗試使用可用實景素材，失敗時以動態背景備援，不中斷製片。")
             slide_videos = []
             broll_manifest = []
@@ -1612,10 +1613,9 @@ def render_main_story(story, production_core=None):
 
             if len(broll_manifest) != len(page_data):
                 raise RuntimeError("Minimal Story 背景素材時間軸數量不完整。")
-            write_broll_report(
+            production_core.write_broll_output_report(
                 "story_broll_manifest.json",
-                broll_engine,
-                "minimal_story",
+                scope=main_broll_scope,
                 timeline=broll_manifest,
                 extra={
                     "applied_slides": len(broll_manifest),
@@ -1864,6 +1864,7 @@ def render_short_story(story, main_result, production_core=None):
     production_core = production_core or ProductionCore(
         "minimal_story", broll_engine=broll_engine
     )
+    short_broll_scope = production_core.begin_broll_output("short")
     W, H = media_engine.SHORT_VIDEO_WIDTH, media_engine.SHORT_VIDEO_HEIGHT
     all_pages = main_result["pages"]
     # Preserve a continuous story arc and its complete ending within 90 seconds.
@@ -1985,7 +1986,7 @@ def render_short_story(story, main_result, production_core=None):
                     )
                 clips.append(out)
 
-            broll_stats = broll_engine.get_episode_stats()[broll_engine.VERTICAL]
+            broll_stats = production_core.get_broll_stats(short_broll_scope)[broll_engine.VERTICAL]
             if os.environ.get("PIXABAY_API_KEY", "").strip():
                 coverage = (
                     broll_stats["success"] / broll_stats["requested"]
@@ -2096,10 +2097,9 @@ def render_short_story(story, main_result, production_core=None):
         f"[Minimal] Shorts 完成並通過影音驗收：{verified_short_duration:.2f}s "
         f"（旁白 {short_total:.2f}s）"
     )
-    write_broll_report(
+    production_core.write_broll_output_report(
         "story_short_broll_manifest.json",
-        broll_engine,
-        "minimal_story",
+        scope=short_broll_scope,
         timeline=short_visual_timeline,
         extra={
             "output_path": "story_short.mp4",
@@ -2110,9 +2110,10 @@ def render_short_story(story, main_result, production_core=None):
     )
     return short_total
 # ── Metadata ─────────────────────────────────────────────
-def _broll_attribution_text():
-    """相容入口：共用素材授權標註。"""
-    return format_broll_attribution(broll_engine.get_episode_manifest())
+def _broll_attribution_text(production_core=None):
+    """相容入口：授權標註仍由共用 ProductionCore 取得素材清單。"""
+    core = production_core or ProductionCore("minimal_story", broll_engine=broll_engine)
+    return format_broll_attribution(core.get_broll_manifest())
 
 
 
@@ -2147,7 +2148,7 @@ def write_story_editorial_audit(story):
     return payload
 
 
-def write_metadata(story, main_result):
+def write_metadata(story, main_result, production_core=None):
     lines = [f"【極簡故事】{story['yt_title']}\n", "本集核心看點："]
     for slide in story["slides"][:3]:
         head = slide["lines"][0] if slide["lines"] else ""
@@ -2163,7 +2164,7 @@ def write_metadata(story, main_result):
     lines.append("")
     lines.append("免責聲明：本節目為市場資訊分享，不構成任何投資建議。加密貨幣波動劇烈，請審慎評估風險。")
     lines.append(coin_icon_credit())
-    credits = _broll_attribution_text()
+    credits = _broll_attribution_text(production_core)
     if credits:
         lines.append(credits)
     with open("story_metadata.txt", "w", encoding="utf-8") as handle:
@@ -2213,12 +2214,13 @@ def main():
         story_extra["search_audit_scope"] = "main_and_shorts"
         # Preserve narration segments and subtitle timing from the first render;
         # rebuilding the asset inventory must never erase the editorial QA evidence.
-        write_broll_report(
+        story_episode_report = production_core.write_broll_episode_report(
             manifest_path,
-            broll_engine,
-            "minimal_story",
             timeline=story_manifest.get("timeline") or story_manifest.get("slides") or [],
             extra=story_extra,
+        )
+        production_core.write_broll_audit_report(
+            "story_broll_audit.json", story_episode_report
         )
 
     render_validation = {
@@ -2242,7 +2244,7 @@ def main():
     print(f"[Minimal Render QA] 影音檔完整性通過：{render_validation}")
     require_publish_ready("production_qa_report.json", pipeline="story")
     print("[Minimal 4/4] 輸出 metadata...")
-    write_metadata(story, main_result)
+    write_metadata(story, main_result, production_core=production_core)
 
     # 輸出標準化發佈清單，供雲端一鍵發佈腳本（publish_preview_to_youtube.py）使用。
     import youtube_uploader
@@ -2262,7 +2264,7 @@ def main():
             f"完整極簡故事：https://is.gd/2JOYTF\n\n"
             "📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：https://is.gd/2JOYTF\n\n"
             "本節目為市場資訊分享，不構成任何投資建議。"
-            + _broll_attribution_text()
+            + _broll_attribution_text(production_core)
             + "\n#Shorts #比特幣 #加密貨幣 #幣看趨勢"
         ),
         tags=["加密貨幣", "比特幣", "以太幣", "區塊鏈", "極簡故事", "幣看趨勢"],
@@ -2294,7 +2296,7 @@ def main():
                 youtube, short_path=short_video_path, main_video_id=video_id,
                 cur_p=0, fng_num=0, today_str=TODAY_STR,
                 short_title=f"{story['topic_title']} #Shorts",
-                description_suffix=_broll_attribution_text(),
+                description_suffix=_broll_attribution_text(production_core),
             )
         except Exception as short_error:
             print(f"::warning::主片已成功上傳，但 Minimal Story Shorts 上傳失敗：{type(short_error).__name__}: {short_error}")

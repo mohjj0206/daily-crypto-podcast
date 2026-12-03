@@ -206,6 +206,7 @@ jobs:
           [ -f story_thumb.jpg ] && FILES+=(story_thumb.jpg)
           [ -f story_metadata.txt ] && FILES+=(story_metadata.txt)
           [ -f story_broll_manifest.json ] && FILES+=(story_broll_manifest.json)
+          [ -f story_broll_audit.json ] && FILES+=(story_broll_audit.json)
           [ -f story_visual_timeline.json ] && FILES+=(story_visual_timeline.json)
           [ -f story_editorial_audit.json ] && FILES+=(story_editorial_audit.json)
           [ -f story_subs.ass ] && FILES+=(story_subs.ass)
@@ -238,6 +239,7 @@ jobs:
             publish_bundle.json
             story_metadata.txt
             story_broll_manifest.json
+            story_broll_audit.json
             story_visual_timeline.json
             story_editorial_audit.json
             content_integrity_report.json
