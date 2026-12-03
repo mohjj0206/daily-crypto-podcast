@@ -3,7 +3,6 @@
 import html
 import json
 import re
-import os
 import urllib.error
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
