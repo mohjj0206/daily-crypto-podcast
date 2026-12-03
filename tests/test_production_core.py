@@ -225,7 +225,7 @@ class ProductionCoreBrollLifecycleTests(unittest.TestCase):
             self.assertIn("ProductionCore", source, name)
             self.assertNotRegex(
                 source,
-                r"broll_engine\\.(?:reset_episode_rotation|get_episode_manifest|get_episode_audit|get_episode_stats|get_episode_audit_summary)",
+                r"broll_engine\.(?:reset_episode_rotation|get_episode_manifest|get_episode_audit|get_episode_stats|get_episode_audit_summary)",
                 name,
             )
         self.assertIn("production_core.begin_episode()", sources["daily_main"])
