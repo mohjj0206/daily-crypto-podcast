@@ -693,7 +693,7 @@ class RenderedVisualQATests(unittest.TestCase):
             with open(video_path, "wb") as handle:
                 handle.write(b"placeholder")
             with patch("media.visual_qa.subprocess.run", return_value=SimpleNamespace(
-                stdout=bright * 4
+                stdout=bright * 5
             )):
                 result = analyze_rendered_video(
                     video_path, 3600.0, pipeline="daily_main", label="main"
