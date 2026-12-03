@@ -47,15 +47,21 @@ class BrollPolicyTests(unittest.TestCase):
     def test_all_video_entry_points_use_shared_broll_request_policy(self):
         from pathlib import Path
 
-        paths = (
+        shared_core_paths = (
             "media/main_renderer.py",
             "media/short_renderer.py",
             "build_minimal_story.py",
+        )
+        for path in shared_core_paths:
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn("production_core.resolve_scene_asset(", source, path)
+            self.assertNotIn("broll_engine.fetch_pixabay_broll_reel(", source, path)
+        other_programme_paths = (
             "build_special_topic.py",
             "media/tutorial_episode.py",
             "media/tutorial_short.py",
         )
-        for path in paths:
+        for path in other_programme_paths:
             source = Path(path).read_text(encoding="utf-8")
             self.assertIn("fetch_broll_reel(broll_engine,", source, path)
             self.assertNotIn("broll_engine.fetch_pixabay_broll_reel(", source, path)

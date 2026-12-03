@@ -11,13 +11,11 @@ from media.production_telemetry import record_stage
 from media.ffmpeg_utils import concat_media, verify_media_output
 from media.branding import create_intro_frame, prepare_intro_audio, probe_video_frame_count, render_intro_video
 from media.timeline import NarrationTimeline
-from media.emotional_reactions import build_reaction_intervals, write_reaction_report
-from media.broll_policy import fetch_broll_reel, write_broll_report
+from media.broll_policy import write_broll_report
 from media.subtitles import allocate_single_line_caption_events, split_caption_by_pixel_width
 from media.subtitles import highlight_ass_keywords
 from media.slide_motion import resolve_slide_motion, resolve_slide_transition
-from media.tts import synthesize_segments
-from scripts.content_integrity import update_integrity_report
+from media.production_core import ProductionCore
 
 
 def _verify_rendered_video_duration(video_path, expected_duration, tolerance=1.25):
@@ -58,6 +56,9 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     render_animated_slide = dependencies["render_animated_slide"]
     script_writer = dependencies["script_writer"]
     synth_audio_segment = dependencies["synth_audio_segment"]
+    production_core = dependencies.get("production_core") or ProductionCore(
+        "daily", broll_engine=broll_engine
+    )
     is_test = config["is_test"]
     show_dca = config["show_dca"]
     today_str = config["today_str"]
@@ -70,17 +71,12 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     full_script = sdata["full_script"]
     dialogues, slide_anchor_positions = extract_dialogues_and_slide_anchors(full_script, slide_count)
 
-    # 1. 配音合成
-    tts_started_at = time.monotonic()
-    results = synthesize_segments(
+    # 1. 配音合成：Daily 與 Mini Story 共用 ProductionCore 的批次、排序與時長驗證。
+    results = production_core.synthesize_segments(
         enumerate(dialogues),
         lambda item: synth_audio_segment(item, "seg"),
         max_workers=5,
         context="Daily Main",
-    )
-    record_stage(
-        "tts_synthesis", time.monotonic() - tts_started_at,
-        segment_count=len(dialogues), worker_count=5,
     )
 
     # 2. 片頭片尾音樂
@@ -140,12 +136,13 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         speaker = "F" if role in ("女", "F") else "M"
         cur_t = narration_timeline.cursor
         speech_elapsed = narration_timeline.elapsed
-        speaker_start, speaker_end = narration_timeline.append(speaker, dur)
-        narration_segments.append({
-            "segment": idx + 1, "speaker": role,
-            "start_seconds": round(speaker_start, 3),
-            "end_seconds": round(speaker_end, 3), "text": txt,
-        })
+        narration_segments.append(
+            production_core.append_narration_segment(
+                narration_timeline, role, dur, txt, idx + 1
+            )
+        )
+        speaker_start = narration_timeline.cursor - float(dur)
+        speaker_end = narration_timeline.cursor
 
         for slide_number, anchor_position in slide_anchor_positions.items():
             anchor_dialogue_index = int(anchor_position)
@@ -459,14 +456,16 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     print(f"[Pixabay B-Roll] 第 {idx} 頁依分鏡意圖搜尋（{visual_type}）：{broll_query}")
                     # 搜尋同時使用本頁標題、分鏡意圖與正文，避免只依賴抽象 visual_query。
                     broll_search_context = [title, broll_query, body]
-                    broll_path = fetch_broll_reel(broll_engine,
+                    broll_path = production_core.resolve_scene_asset(
                         broll_search_context,
                         slide_durations[idx - 1],
                         orientation=broll_engine.HORIZONTAL,
                         clip_seconds=4.0,
                         max_clips=min(24, max(12, int(math.ceil(slide_duration / 4.0)))),
+                        context=f"Daily Main S{idx}",
                         image_types=preferred_image_types,
                         motion=slide_motion,
+                        cache_success=False,
                     )
                     if broll_path:
                         print(
@@ -711,45 +710,34 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     concat_media("list.txt", "base.mp4")
     record_stage("base_video_concat", time.monotonic() - base_concat_started_at)
 
-    # 6. 雙主持人合成統一交由 media/avatar_compositor.py。
-    audio_mix_started_at = time.monotonic()
-    mix_voice_with_bed("podcast.mp3", "podcast_bed.mp3", slide_start_times.values())
-    record_stage("audio_mix", time.monotonic() - audio_mix_started_at)
-    reaction_intervals = build_reaction_intervals(subtitle_timeline, speaker_intervals)
-    write_reaction_report("main_host_reactions.json", "daily_main", reaction_intervals)
-    print(
-        "[Host Reactions] 情境驚訝反應："
-        f"貓 {len(reaction_intervals['cat'])} 次、狗 {len(reaction_intervals['dog'])} 次。"
-    )
-    mux_speaker_avatars(
-        "base.mp4", "podcast_bed.mp3", "output.mp4",
-        speaker_intervals, intro_dur, speech_end_t,
-        reaction_intervals=reaction_intervals,
-    )
-
-    # 7. 驗收最終 MP4，避免合成音軌或片段提早結束卻仍回報成功。
+    # 6–7. Daily 與 Mini Story 共用同一個主片最終合成／驗收核心。
     actual_video_duration = intro_video_duration + speech_elapsed + outro_pause + outro_duration
-    verified_duration = _verify_rendered_video_duration(
-        "output.mp4", actual_video_duration
-    )
-    print(
-        f"Final video duration verified: {verified_duration:.2f}s "
-        f"(timeline {actual_video_duration:.2f}s)"
-    )
-
-    update_integrity_report(
-        {
-            "tts_duration_seconds": round(speech_elapsed, 3),
+    finalized = production_core.finalize_narrated_output(
+        speech_path="podcast.mp3",
+        mixed_audio_path="podcast_bed.mp3",
+        transition_times=slide_start_times.values(),
+        base_video_path="base.mp4",
+        output_video_path="output.mp4",
+        subtitle_path="subs.ass",
+        speaker_intervals=speaker_intervals,
+        speech_start=intro_dur,
+        speech_end=speech_end_t,
+        expected_duration=actual_video_duration,
+        mix_audio=mix_voice_with_bed,
+        mux_video=lambda **kwargs: mux_speaker_avatars(
+            kwargs["base_video_path"], kwargs["audio_path"], kwargs["output_path"],
+            kwargs["speaker_intervals"], kwargs["speech_start"], kwargs["speech_end"],
+            reaction_intervals=kwargs["reaction_intervals"],
+        ),
+        subtitle_events=subtitle_timeline,
+        reaction_report_path="main_host_reactions.json",
+        output_label="Daily Main",
+        integrity_extra={
             "intro_duration_seconds": round(intro_video_duration, 3),
             "outro_duration_seconds": round(outro_duration, 3),
-            "expected_video_duration_seconds": round(actual_video_duration, 3),
-            "final_video_duration_seconds": round(verified_duration, 3),
-            "video_duration_delta_seconds": round(verified_duration - actual_video_duration, 3),
-            "tts_timeline_verified": True,
-            "final_video_verified": True,
         },
-        {"render_output": "output.mp4"},
     )
+    verified_duration = finalized["verified_duration"]
 
     # 8. 計算章節時間軸
     def fmt_chapter(sec):

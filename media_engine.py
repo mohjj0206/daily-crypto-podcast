@@ -197,7 +197,7 @@ def _draw_impact_thumb(image, hook, badges, avatar_box):
 from media.main_renderer import render_main_video as _render_main_video_impl
 
 
-def render_main_video(sdata, mdata, dca_data, chart_paths, config):
+def render_main_video(sdata, mdata, dca_data, chart_paths, config, production_core=None):
     return _render_main_video_impl(
         sdata, mdata, dca_data, chart_paths, config,
         dependencies={
@@ -230,6 +230,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config):
             "render_animated_slide": render_animated_slide,
             "script_writer": script_writer,
             "synth_audio_segment": synth_audio_segment,
+            "production_core": production_core,
         },
     )
 
@@ -237,7 +238,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config):
 from media.short_renderer import render_short_video as _render_short_video_impl
 
 
-def render_short_video(sdata, mdata, config):
+def render_short_video(sdata, mdata, config, production_core=None):
     return _render_short_video_impl(
         sdata, mdata, config,
         dependencies={
@@ -266,6 +267,7 @@ def render_short_video(sdata, mdata, config):
             "split_short_subtitle_text": split_short_subtitle_text,
             "synth_audio_segment": synth_audio_segment,
             "create_speaker_avatars": create_speaker_avatars,
+            "production_core": production_core,
         },
     )
 

@@ -70,7 +70,7 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
     def test_overlength_script_is_rejected_before_any_tts_synthesis(self):
         import inspect
         source = inspect.getsource(build_minimal_story.render_main_story)
-        self.assertLess(source.index("_story_spoken_char_count(story)"), source.index("synth_dialogues("))
+        self.assertLess(source.index("_story_spoken_char_count(story)"), source.index("synthesize_grouped_segments("))
         self.assertIn("_max_story_pre_tts_chars()", source)
         self.assertIn("尚未產生任何語音檔", source)
         self.assertEqual(
@@ -85,8 +85,10 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
     def test_episode_broll_query_cache_prevents_duplicate_searches(self):
         import inspect
         source = inspect.getsource(build_minimal_story.render_main_story)
-        self.assertIn("broll_query_cache", source)
-        self.assertIn("重用本集已驗證搜尋結果", source)
+        self.assertIn("production_core.resolve_scene_asset(", source)
+        self.assertIn("cache_success=True", source)
+        self.assertNotIn("broll_query_cache", source)
+        self.assertIn("last_asset_reused", source)
 
     def test_build_pipeline_imports_the_transcript_act_detector(self):
         # build_custom_story calls this helper before deciding whether to bypass AI.
@@ -306,7 +308,7 @@ class MiniStoryConfigurationTests(unittest.TestCase):
         import inspect
 
         source = inspect.getsource(build_minimal_story.render_short_story)
-        self.assertIn("verify_media_output", source)
+        self.assertIn("production_core.validate_output(", source)
         self.assertIn('expected_duration=short_total', source)
         self.assertIn('tolerance=1.25', source)
 

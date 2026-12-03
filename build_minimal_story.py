@@ -1,10 +1,10 @@
-"""深度故事圖解線（數據分析版型 A）——完全獨立主程式，不修改任何舊程式。
+"""深度故事圖解線：保留獨立編輯敘事，媒體執行交由共用 ProductionCore。
 
 設計目標：
 - 深色專業財經數據分析版型：主標題、核心 KPI 卡、數據圖表與口播同步重點。
 - 僅呈現素材中有來源依據的數據；缺少可靠數值時不虛構圖表，改顯示分析重點。
 - 主片採 16:9 資訊圖解，Shorts 維持直式精華版型。
-- 雙人 TTS、逐頁字幕與 Pixabay 動態實景素材維持獨立運作。
+- 雙人 TTS、旁白時鐘、B-Roll、影音合成與驗收使用共用製片核心。
 
 輸出：story_main.mp4、story_short.mp4、story_thumb.jpg、story_metadata.txt。
 """
@@ -60,9 +60,9 @@ from scripts.story_research import (
 )
 
 from media.timeline import (NarrationTimeline, append_speaker_interval, rebase_speaker_intervals, distribute_reveal_timestamps as _distribute_reveal_impl)
-from media.tts import synthesize_segments
+from media.production_core import ProductionCore
 from media.emotional_reactions import build_reaction_intervals, write_reaction_report
-from media.broll_policy import attach_output_validation, fetch_broll_reel, format_broll_attribution, write_broll_report
+from media.broll_policy import attach_output_validation, format_broll_attribution, write_broll_report
 from media.story_subtitles import (
     build_ass as _build_story_ass_impl,
     clean_subtitle_text as _clean_story_subtitle_impl,
@@ -190,9 +190,12 @@ def read_chatgpt_material():
     return material, path
 
 
-def _validate_story_video(path, label):
+def _validate_story_video(path, label, production_core=None):
     """相容入口：使用共用 ffprobe 影音驗收並保留 Minimal QA 訊息。"""
-    duration = verify_media_output(path, require_audio=True)
+    duration = (
+        production_core.validate_output(path, label)
+        if production_core is not None else verify_media_output(path, require_audio=True)
+    )
     size_bytes = os.path.getsize(path)
     print(
         f"[Minimal Render QA] {label} 通過：{duration:.2f}s，"
@@ -1095,9 +1098,10 @@ def build_custom_story(material, prices):
 
 
 # ── 極簡高留白舞台 HTML ──────────────────────────────────
-def synth_dialogues(groups, prefix):
-    """groups: list of (role, text)。回傳 [(idx, fn, display, dur), ...]。"""
-    return synthesize_segments(
+def synth_dialogues(groups, prefix, production_core=None):
+    """相容入口：單組口播也透過 Daily／Mini Story 共用 ProductionCore 批次服務。"""
+    core = production_core or ProductionCore("minimal_story", broll_engine=broll_engine)
+    return core.synthesize_segments(
         enumerate(groups),
         lambda item: media_engine.synth_audio_segment(item, prefix),
         max_workers=5,
@@ -1253,7 +1257,10 @@ def _mux_story_avatars(video_path, audio_path, output_path, subtitle_path, speak
         raise
 
 
-def render_main_story(story):
+def render_main_story(story, production_core=None):
+    production_core = production_core or ProductionCore(
+        "minimal_story", broll_engine=broll_engine
+    )
     # Reject overlength scripts before generating any TTS files. The later measured
     # duration gate remains authoritative because speaking rate varies by language.
     spoken_chars = _story_spoken_char_count(story)
@@ -1268,36 +1275,45 @@ def render_main_story(story):
     pages = build_pages(story)
     broll_engine.reset_episode_rotation()
 
-    # 1. 逐頁合成 TTS，算出每頁時長與字幕事件。
+    # 1. 所有頁面的 TTS 一次送入共用 worker pool；完成後再依頁面還原，
+    #    避免舊架構逐頁等待 TTS、讓同一支影片的 TTS 批次彼此序列化。
     page_data = []
     subtitle_events = []
     narration_segments = []
     narration_timeline = NarrationTimeline()
     speaker_intervals = narration_timeline.speaker_intervals
     all_audio = []
-    global_index = 0
-    for page in pages:
-        groups = page["dialogue"]
-        synth = synth_dialogues(groups, f"story_line{global_index}_")
-        global_index += len(groups)
+    dialogue_groups = [list(page.get("dialogue") or []) for page in pages]
+    grouped_synth = production_core.synthesize_grouped_segments(
+        dialogue_groups,
+        lambda item: media_engine.synth_audio_segment(item, "story_line"),
+        max_workers=5,
+        context="Mini Story",
+    )
+    for page_index, (page, groups, synth) in enumerate(
+        zip(pages, dialogue_groups, grouped_synth)
+    ):
         page_start = narration_timeline.cursor
         page_audio = []
-        for idx, fn, display, dur in synth:
-            role = groups[idx][0] if idx < len(groups) else "男"
-            segment_start, segment_end = narration_timeline.append(role, dur)
-            narration_segments.append({
-                "segment": len(narration_segments) + 1, "speaker": role,
-                "start_seconds": round(segment_start, 3),
-                "end_seconds": round(segment_end, 3), "text": display,
-            })
+        reveal_segments = []
+        for local_index, (global_index, fn, display, dur) in enumerate(synth):
+            role = groups[local_index][0] if local_index < len(groups) else "男"
+            narration_segments.append(
+                production_core.append_narration_segment(
+                    narration_timeline, role, dur, display,
+                    len(narration_segments) + 1,
+                )
+            )
+            segment = narration_segments[-1]
+            segment_end = narration_timeline.cursor
+            segment_start = segment_end - float(dur)
             subtitle_events.append((segment_start, segment_end, display))
             page_audio.append(fn)
+            reveal_segments.append(
+                (groups[local_index][1] if local_index < len(groups) else display, dur)
+            )
         page_dur = narration_timeline.cursor - page_start
-        page_audio_path = concat_audio(page_audio, f"story_page_{len(page_data)}.mp3")
-        reveal_segments = [
-            (groups[idx][1] if idx < len(groups) else display, dur)
-            for idx, _fn, display, dur in synth
-        ]
+        page_audio_path = concat_audio(page_audio, f"story_page_{page_index}.mp3")
         reveal = distribute_reveal(
             len(page["lines"]), page_dur, reveal_segments
         )
@@ -1369,10 +1385,6 @@ def render_main_story(story):
             slide_videos = []
             broll_manifest = []
             visual_timeline_cursor = 0.0
-            last_broll_path = None
-            validated_broll = set()
-            # 相同場景關鍵字只搜尋一次；重複章節直接重用已取得的 reel，避免重複 API／素材篩選。
-            broll_query_cache = {}
             for i, item in enumerate(page_data):
                 label = "開場" if i == 0 else f"{i:02d}"
                 page_broll_query = ""
@@ -1405,51 +1417,25 @@ def render_main_story(story):
                         requested_broll = None
                         print(f"[Minimal] 第 {i + 1} 頁使用原生數據圖表作為主視覺，不疊加泛用素材。")
                     else:
-                        cache_key = (
-                            " ".join(str(page_broll_query or "").lower().split()),
-                            broll_engine.HORIZONTAL,
-                            tuple(preferred_image_types),
-                            str(scene.get("motion") or "auto"),
+                        requested_broll = production_core.resolve_scene_asset(
+                            page_broll_query, item["dur"],
+                            orientation=broll_engine.HORIZONTAL,
+                            clip_seconds=4.0, max_clips=12,
+                            context=f"Minimal Main S{i + 1}",
+                            image_types=preferred_image_types,
+                            motion=scene["motion"],
+                            cache_success=True,
                         )
-                        if cache_key in broll_query_cache:
-                            requested_broll = broll_query_cache[cache_key]
-                            reused = bool(requested_broll)
-                            print(
-                                f"[Minimal] 第 {i + 1} 頁重用本集已驗證搜尋結果："
-                                f"{page_broll_query}"
-                            )
-                        else:
-                            requested_broll = fetch_broll_reel(
-                                broll_engine, page_broll_query, item["dur"],
-                                orientation=broll_engine.HORIZONTAL,
-                                clip_seconds=4.0, max_clips=12,
-                                image_types=preferred_image_types,
-                                motion=scene["motion"],
-                            )
-                            if requested_broll:
-                                broll_query_cache[cache_key] = requested_broll
+                        reused = production_core.last_asset_reused
                 except Exception as error:
-                    print(f"[Minimal] 第 {i + 1} 段 Pixabay 素材搜尋失敗，改用原生動態背景：{error}")
+                    print(f"[Minimal] 第 {i + 1} 段 Pixabay 素材搜尋／驗證失敗，改用原生動態背景：{error}")
                     requested_broll = None
                 broll_path = requested_broll if requested_broll else None
-                if broll_path:
-                    last_broll_path = broll_path
-                    if broll_path not in validated_broll:
-                        probe = subprocess.check_output(
-                            [
-                                "ffprobe", "-v", "error", "-show_entries",
-                                "stream=codec_type", "-of", "json", broll_path,
-                            ],
-                            text=True,
-                        )
-                        stream_info = json.loads(probe)
-                        if not any(x.get("codec_type") == "video" for x in stream_info.get("streams", [])):
-                            print(f"[Minimal] Pixabay 素材無可解碼影像，改用原生動態背景：{broll_path}")
-                            broll_path = None
-                        else:
-                            validated_broll.add(broll_path)
-                else:
-                    print(f"[Minimal] 第 {i + 1} 段未取得 Pixabay 新素材，改用原生動態背景，不重複舊素材。")
+                if not broll_path and not (
+                    item["page"].get("visual_type") in ("chart", "native")
+                    and bool(item["page"].get("chart"))
+                ):
+                    print(f"[Minimal] 第 {i + 1} 段未取得通過驗證的 Pixabay 素材，改用原生動態背景，不重複舊素材。")
                 try:
                     out = render_slide_video(
                         i, item["page"], item["dur"], item["reveal"],
@@ -1565,42 +1551,42 @@ def render_main_story(story):
     _concat_media(concat_list, "story_base.mp4")
     _ensure_nonempty_file("story_base.mp4", "主片底片")
 
-    # 5. 字幕 + 雙頭像 + 混音合成最終主片。
+    # 5. 字幕 + 雙頭像 + 混音合成：改由 Daily 與 Mini Story 共用的 ProductionCore 統一執行。
     ass_path = build_ass(subtitle_events, "story_subs.ass")
-    transition_times = [item["start"] for item in page_data[1:]]
-    mixed = "story_mixed.mp3"
-    media_engine.mix_voice_with_bed(full_audio, mixed, transition_times)
-
-    # 執行 FFmpeg 前確認主片底片與字幕存在，再依每段 TTS 時間疊入兩位主持人的動態頭像。
     _ensure_nonempty_file("story_base.mp4", "主片底片")
     _ensure_nonempty_file(ass_path, "字幕檔")
-    story_reactions = build_reaction_intervals(subtitle_events, speaker_intervals)
-    write_reaction_report("story_host_reactions.json", "minimal_story_main", story_reactions)
-    print(
-        "[Minimal Host Reactions] 情境驚訝反應："
-        f"貓 {len(story_reactions['cat'])} 次、狗 {len(story_reactions['dog'])} 次。"
-    )
-    _mux_story_avatars(
-        "story_base.mp4", mixed, "story_main.mp4", ass_path,
-        speaker_intervals, dialogue_end,
-        reaction_intervals=story_reactions,
-    )
-    print(f"[Minimal] 主片完成：story_main.mp4（口播 {dialogue_end:.1f}s + 片尾）")
-    final_duration = verify_media_output("story_main.mp4", require_audio=True)
-    update_integrity_report(
-        {
-            "tts_duration_seconds": round(dialogue_end, 3),
-            "expected_video_duration_seconds": round(dialogue_end + OUTRO_PAUSE + OUTRO_DURATION, 3),
-            "final_video_duration_seconds": round(final_duration, 3),
-            "video_duration_delta_seconds": round(
-                final_duration - (dialogue_end + OUTRO_PAUSE + OUTRO_DURATION), 3
-            ),
-            "tts_timeline_verified": True,
-            "final_video_verified": True,
+    transition_times = [item["start"] for item in page_data[1:]]
+    mixed = "story_mixed.mp3"
+    # Story page clips end at the final TTS boundary; unlike Daily's last slide,
+    # this renderer starts the outro immediately, so the encoded video is speech + outro.
+    expected_duration = dialogue_end + OUTRO_DURATION
+    finalized = production_core.finalize_narrated_output(
+        speech_path=full_audio,
+        mixed_audio_path=mixed,
+        transition_times=transition_times,
+        base_video_path="story_base.mp4",
+        output_video_path="story_main.mp4",
+        subtitle_path=ass_path,
+        speaker_intervals=speaker_intervals,
+        speech_start=0.0,
+        speech_end=dialogue_end,
+        expected_duration=expected_duration,
+        mix_audio=media_engine.mix_voice_with_bed,
+        mux_video=lambda **kwargs: _mux_story_avatars(
+            kwargs["base_video_path"], kwargs["audio_path"], kwargs["output_path"],
+            kwargs["subtitle_path"], kwargs["speaker_intervals"],
+            kwargs["speech_end"], reaction_intervals=kwargs["reaction_intervals"],
+        ),
+        subtitle_events=subtitle_events,
+        reaction_report_path="story_host_reactions.json",
+        output_label="Mini Story Main",
+        integrity_extra={
+            "intro_duration_seconds": 0.0,
+            "outro_duration_seconds": round(OUTRO_DURATION, 3),
+            "outro_audio_lead_in_seconds": round(OUTRO_PAUSE, 3),
         },
-        {"render_output": "story_main.mp4"},
     )
-    print(f"[Minimal] 成片時長驗證：{final_duration:.2f}s")
+    final_duration = finalized["verified_duration"]
     return {
         "dialogue_end": dialogue_end,
         "pages": page_data,
@@ -1762,7 +1748,10 @@ def _select_minimal_short_story_pages(all_pages, max_duration=90.0):
     return selected
 
 
-def render_short_story(story, main_result):
+def render_short_story(story, main_result, production_core=None):
+    production_core = production_core or ProductionCore(
+        "minimal_story", broll_engine=broll_engine
+    )
     W, H = media_engine.SHORT_VIDEO_WIDTH, media_engine.SHORT_VIDEO_HEIGHT
     all_pages = main_result["pages"]
     # Preserve a continuous story arc and its complete ending within 90 seconds.
@@ -1806,12 +1795,12 @@ def render_short_story(story, main_result):
                         "body": " ".join(item["page"].get("lines") or []),
                         "layout": "short_story",
                     })
-                    short_broll_path = fetch_broll_reel(broll_engine,
-                        short_broll_query,
-                        clip_duration,
+                    short_broll_path = production_core.resolve_scene_asset(
+                        short_broll_query, clip_duration,
                         orientation=broll_engine.VERTICAL,
-                        clip_seconds=4.0,
-                        max_clips=4,
+                        clip_seconds=4.0, max_clips=4,
+                        context=f"Minimal Shorts S{i + 1}",
+                        cache_success=True,
                     )
                 except Exception as error:
                     print(f"[Minimal Shorts] 第 {i + 1} 段 Pixabay 搜尋失敗，改用動態背景：{error}")
@@ -1821,12 +1810,12 @@ def render_short_story(story, main_result):
                     try:
                         # 只沿用本段口播推導出的具體查詢詞；沒有主題詞就不拿通用金融素材充數。
                         if short_broll_query:
-                            short_broll_path = fetch_broll_reel(broll_engine,
-                                short_broll_query,
-                                clip_duration,
+                            short_broll_path = production_core.resolve_scene_asset(
+                                short_broll_query, clip_duration,
                                 orientation=broll_engine.HORIZONTAL,
-                                clip_seconds=4.0,
-                                max_clips=4,
+                                clip_seconds=4.0, max_clips=4,
+                                context=f"Minimal Shorts S{i + 1} horizontal fallback",
+                                cache_success=True,
                             )
                     except Exception as error:
                         print(f"[Minimal Shorts] 同主題橫式背景素材備援失敗：{error}")
@@ -1987,8 +1976,9 @@ def render_short_story(story, main_result):
         reaction_intervals=short_reactions,
     )
     os.replace("story_short_avatars.mp4", "story_short.mp4")
-    verified_short_duration = verify_media_output(
-        "story_short.mp4", expected_duration=short_total, tolerance=1.25
+    verified_short_duration = production_core.validate_output(
+        "story_short.mp4", "Minimal Story Shorts",
+        expected_duration=short_total, tolerance=1.25,
     )
     print(
         f"[Minimal] Shorts 完成並通過影音驗收：{verified_short_duration:.2f}s "
@@ -2073,6 +2063,7 @@ def write_metadata(story, main_result):
 def main():
     # 正式故事影片完成後預設上傳；測試模式永遠只產生預覽。
     enable_yt = youtube_upload_enabled(default=True, test_mode=IS_TEST)
+    production_core = ProductionCore("minimal_story", broll_engine=broll_engine)
     print(f"=== 極簡故事圖解線啟動 [{TODAY_STR}]（測試模式:{IS_TEST}）===")
     prices = fetch_opening_prices()
 
@@ -2087,19 +2078,17 @@ def main():
 
     write_story_editorial_audit(story)
     print("[Minimal 3/4] 合成完整資訊圖解主片與 Shorts...")
-    main_result = render_main_story(story)
+    main_result = render_main_story(story, production_core=production_core)
     create_thumbnail(story)
-    short_total = 0.0
-    short_video_path = None
-    try:
-        short_total = render_short_story(story, main_result)
-        short_video_path = "story_short.mp4"
+    short_result = production_core.render_optional_output(
+        lambda: render_short_story(story, main_result, production_core=production_core),
+        "story_short.mp4",
+        "Minimal Story Shorts",
+    )
+    short_total = float(short_result or 0.0)
+    short_video_path = "story_short.mp4" if short_result is not None else None
+    if short_video_path:
         print(f"[Minimal Shorts] 短片渲染完成，長度 {short_total:.1f}s")
-    except Exception as short_error:
-        # 主片已先完成；Shorts 失敗只記錄並略過，不得中止主片上傳。
-        if os.path.exists("story_short.mp4"):
-            os.remove("story_short.mp4")
-        print(f"::warning::Minimal Story Shorts 製作失敗，略過短片；主片流程繼續：{type(short_error).__name__}: {short_error}")
 
     # The main-story manifest is initially written before Shorts rendering.
     # Refresh it here so the final artifact contains searches and assets from both outputs.
@@ -2121,11 +2110,11 @@ def main():
         )
 
     render_validation = {
-        "main": _validate_story_video("story_main.mp4", "極簡故事主片"),
+        "main": _validate_story_video("story_main.mp4", "極簡故事主片", production_core),
     }
     if short_video_path and os.path.isfile(short_video_path):
         try:
-            render_validation["short"] = _validate_story_video(short_video_path, "極簡故事 Shorts")
+            render_validation["short"] = _validate_story_video(short_video_path, "極簡故事 Shorts", production_core)
         except Exception as short_error:
             print(f"::warning::Minimal Story Shorts 驗收失敗，略過短片上傳；主片不受影響：{type(short_error).__name__}: {short_error}")
             short_video_path = None

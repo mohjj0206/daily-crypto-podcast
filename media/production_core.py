@@ -1,0 +1,307 @@
+"""Shared execution core for programme-specific video renderers.
+
+Editorial planning and slide HTML stay programme-specific. TTS batching, narration
+clock records, scene-asset resolution, main-output finalization and media acceptance
+are owned here so Daily and Mini Story cannot drift into separate production engines.
+"""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+
+from media.broll_policy import fetch_broll_reel
+from media.emotional_reactions import build_reaction_intervals, write_reaction_report
+from media.ffmpeg_utils import verify_media_output
+from media.production_telemetry import StageTimer
+from media.timeline import NarrationTimeline
+from media.tts import synthesize_segments as _synthesize_segments
+
+
+def _normalise_scene_key(query, duration, orientation, clip_seconds, max_clips, image_types, motion):
+    return (
+        " ".join(str(query or "").lower().split()),
+        str(orientation or ""),
+        round(float(duration), 2),
+        round(float(clip_seconds), 2),
+        int(max_clips),
+        tuple(image_types or ()),
+        str(motion or "auto"),
+    )
+
+
+class ProductionCore:
+    """Shared execution runtime for Daily and Mini Story, extensible to other formats."""
+
+    def __init__(self, pipeline, *, broll_engine=None):
+        self.pipeline = str(pipeline or "unknown")
+        self.broll_engine = broll_engine
+        self._scene_cache = {}
+        self._validated_assets = set()
+        self.last_asset_reused = False
+
+    def synthesize_segments(self, items, synthesize_one, *, max_workers=5, context=None):
+        queued = list(items or [])
+        with StageTimer(
+            "tts_synthesis",
+            pipeline=self.pipeline,
+            context=str(context or self.pipeline),
+            segment_count=len(queued),
+            worker_count=max(1, min(int(max_workers), len(queued))) if queued else 0,
+        ):
+            return _synthesize_segments(
+                queued,
+                synthesize_one,
+                max_workers=max_workers,
+                context=str(context or self.pipeline),
+            )
+
+    def synthesize_grouped_segments(self, groups, synthesize_one, *, max_workers=5, context=None):
+        """Synthesize every page/scene in one bounded worker pool, then restore groups.
+
+        The callback receives the same (global_index, dialogue) pair as the flat
+        shared TTS service. Returned rows retain the standard four-field contract.
+        """
+        normalized = [list(group or []) for group in (groups or [])]
+        flat = []
+        global_index = 0
+        expected_counts = []
+        for group_index, group in enumerate(normalized):
+            if not group:
+                raise RuntimeError(
+                    f"[{context or self.pipeline}] 第 {group_index + 1} 組沒有口播，無法建立共用 TTS 時間軸。"
+                )
+            expected_counts.append(len(group))
+            for local_index, dialogue in enumerate(group):
+                flat.append((global_index, (group_index, local_index, dialogue)))
+                global_index += 1
+
+        def synthesize_tagged(item):
+            index, payload = item
+            group_index, local_index, dialogue = payload
+            result = synthesize_one((index, dialogue))
+            if not isinstance(result, (tuple, list)) or len(result) < 4:
+                raise RuntimeError(
+                    f"[{context or self.pipeline}] TTS 第 {index + 1} 段回傳格式不完整。"
+                )
+            return tuple(result[:4]) + (group_index, local_index)
+
+        tagged = self.synthesize_segments(
+            flat,
+            synthesize_tagged,
+            max_workers=max_workers,
+            context=context or self.pipeline,
+        )
+        grouped = [[] for _ in normalized]
+        for row in tagged:
+            group_index = int(row[4])
+            grouped[group_index].append(tuple(row[:4]))
+        for index, (rows, expected) in enumerate(zip(grouped, expected_counts), 1):
+            if len(rows) != expected:
+                raise RuntimeError(
+                    f"[{context or self.pipeline}] 第 {index} 組 TTS 數量不符："
+                    f"expected={expected}, actual={len(rows)}。"
+                )
+        return grouped
+
+    @staticmethod
+    def append_narration_segment(timeline, role, duration, text, segment_number):
+        """Append one real TTS duration and return the canonical QA/timeline record."""
+        if not isinstance(timeline, NarrationTimeline):
+            raise TypeError("append_narration_segment requires a NarrationTimeline.")
+        start, end = timeline.append(role, duration)
+        return {
+            "segment": int(segment_number),
+            "speaker": str(role or ""),
+            "start_seconds": round(start, 3),
+            "end_seconds": round(end, 3),
+            "text": str(text or ""),
+        }
+
+    def resolve_scene_asset(
+        self,
+        keywords,
+        duration_seconds,
+        orientation,
+        *,
+        clip_seconds=4.0,
+        max_clips=6,
+        context=None,
+        image_types=None,
+        motion="slow_zoom_in",
+        cache_success=False,
+    ):
+        """Resolve, optionally reuse, and ffprobe-validate a scene's B-roll reel."""
+        self.last_asset_reused = False
+        if self.broll_engine is None:
+            raise RuntimeError("ProductionCore requires a B-roll engine to resolve scene assets.")
+        query = keywords
+        cache_key = _normalise_scene_key(
+            query, duration_seconds, orientation, clip_seconds, max_clips, image_types, motion
+        )
+        if cache_success:
+            cached = self._scene_cache.get(cache_key)
+            if cached and os.path.isfile(cached) and os.path.getsize(cached) > 0:
+                if self._validate_video_asset(cached):
+                    self.last_asset_reused = True
+                    print(f"[{context or self.pipeline}] 重用本集已驗證場景素材：{os.path.basename(cached)}")
+                    return cached
+                self._scene_cache.pop(cache_key, None)
+
+        path = fetch_broll_reel(
+            self.broll_engine,
+            query,
+            duration_seconds,
+            orientation=orientation,
+            clip_seconds=clip_seconds,
+            max_clips=max_clips,
+            context=context or self.pipeline,
+            image_types=image_types,
+            motion=motion,
+        )
+        if not path:
+            return None
+        if not self._validate_video_asset(path):
+            print(
+                f"[{context or self.pipeline}] 素材通過下載但未通過 ffprobe 影像串流驗證，"
+                f"改用原生動態畫面：{os.path.basename(path)}"
+            )
+            return None
+        if cache_success:
+            self._scene_cache[cache_key] = path
+        return path
+
+    def _validate_video_asset(self, path):
+        if not path or not os.path.isfile(path) or os.path.getsize(path) <= 0:
+            return False
+        absolute = os.path.abspath(path)
+        if absolute in self._validated_assets:
+            return True
+        try:
+            result = subprocess.run(
+                [
+                    "ffprobe", "-v", "error", "-show_entries", "stream=codec_type",
+                    "-of", "json", absolute,
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=20,
+            )
+            payload = json.loads(result.stdout or "{}")
+            valid = any(
+                item.get("codec_type") == "video"
+                for item in payload.get("streams", [])
+                if isinstance(item, dict)
+            )
+        except (OSError, subprocess.SubprocessError, ValueError, TypeError):
+            valid = False
+        if valid:
+            self._validated_assets.add(absolute)
+        return valid
+
+    def finalize_narrated_output(
+        self,
+        *,
+        speech_path,
+        mixed_audio_path,
+        transition_times,
+        base_video_path,
+        output_video_path,
+        subtitle_path,
+        speaker_intervals,
+        speech_start,
+        speech_end,
+        expected_duration,
+        mix_audio,
+        mux_video,
+        subtitle_events,
+        reaction_report_path,
+        output_label,
+        integrity_extra=None,
+        tolerance=1.25,
+    ):
+        """Shared main-output path: bed mix → host/reaction composite → ffprobe → integrity."""
+        with StageTimer("audio_mix", pipeline=self.pipeline, output=output_label):
+            mix_audio(speech_path, mixed_audio_path, list(transition_times or []))
+
+        reactions = build_reaction_intervals(
+            subtitle_events or [],
+            speaker_intervals or {"F": [], "M": []},
+        )
+        write_reaction_report(reaction_report_path, self.pipeline, reactions)
+
+        with StageTimer("host_composite", pipeline=self.pipeline, output=output_label):
+            mux_video(
+                base_video_path=base_video_path,
+                audio_path=mixed_audio_path,
+                output_path=output_video_path,
+                speaker_intervals=speaker_intervals,
+                speech_start=float(speech_start),
+                speech_end=float(speech_end),
+                subtitle_path=subtitle_path,
+                reaction_intervals=reactions,
+            )
+
+        with StageTimer("final_output_validation", pipeline=self.pipeline, output=output_label):
+            verified_duration = verify_media_output(
+                output_video_path,
+                expected_duration=float(expected_duration),
+                tolerance=float(tolerance),
+                require_audio=True,
+            )
+
+        from scripts.content_integrity import update_integrity_report
+        integrity = {
+            "tts_duration_seconds": round(float(speech_end) - float(speech_start), 3),
+            "expected_video_duration_seconds": round(float(expected_duration), 3),
+            "final_video_duration_seconds": round(float(verified_duration), 3),
+            "video_duration_delta_seconds": round(
+                float(verified_duration) - float(expected_duration), 3
+            ),
+            "tts_timeline_verified": True,
+            "final_video_verified": True,
+        }
+        integrity.update(dict(integrity_extra or {}))
+        update_integrity_report(integrity, {"render_output": output_video_path})
+        print(
+            f"[{self.pipeline}] 共用製片核心完成 {output_label}："
+            f"{verified_duration:.2f}s（時間軸 {float(expected_duration):.2f}s）"
+        )
+        return {
+            "output_path": output_video_path,
+            "verified_duration": float(verified_duration),
+            "expected_duration": float(expected_duration),
+            "reaction_intervals": reactions,
+        }
+
+    def validate_output(self, path, label, *, expected_duration=None, tolerance=1.25):
+        """Run the authoritative shared ffprobe check and record its result."""
+        with StageTimer(
+            "output_file_validation",
+            pipeline=self.pipeline,
+            label=str(label),
+            expected_duration=expected_duration,
+        ):
+            duration = verify_media_output(
+                path,
+                expected_duration=expected_duration,
+                tolerance=tolerance,
+                require_audio=True,
+            )
+        print(f"[{self.pipeline} Render QA] {label} 通過：{duration:.2f}s，影音串流完整。")
+        return duration
+
+    @staticmethod
+    def render_optional_output(render, output_path, label):
+        """Optional Shorts failure is isolated and never deletes a valid main output."""
+        try:
+            return render()
+        except Exception as error:
+            if output_path and os.path.exists(output_path):
+                os.remove(output_path)
+            print(
+                f"::warning::{label} 製作失敗，略過短片；主片流程繼續："
+                f"{type(error).__name__}: {error}"
+            )
+            return None

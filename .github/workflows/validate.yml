@@ -68,6 +68,7 @@ jobs:
             media/broll_budget.py \
             media/broll_learning.py \
             media/production_telemetry.py \
+            media/production_core.py \
             media_asset_library.py \
             media/broll_query.py \
             media/broll_visual_relevance.py \
