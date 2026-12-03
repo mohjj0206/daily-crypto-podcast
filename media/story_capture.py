@@ -129,11 +129,11 @@ def concat_story_segments(segment_paths, output_path, target_frame_count, *, fra
         ) as handle:
             list_path = handle.name
             for path, frames in zip(paths, expected_counts):
-                absolute = os.path.abspath(path).replace("\\\\", "/")
-                if "'" in absolute or "\\n" in absolute:
+                absolute = os.path.abspath(path).replace(os.sep, "/")
+                if "'" in absolute or "\n" in absolute:
                     raise ValueError("Mini Story 影片路徑不可包含單引號或換行。")
-                handle.write(f"file '{absolute}'\\n")
-                handle.write(f"duration {frames / float(fps):.9f}\\n")
+                handle.write(f"file '{absolute}'\n")
+                handle.write(f"duration {frames / float(fps):.9f}\n")
 
         expected_duration = target_frames / float(fps)
         filters = (
