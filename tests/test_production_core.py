@@ -292,8 +292,9 @@ class ProductionCoreBrollLifecycleTests(unittest.TestCase):
             "Daily Shorts must register its output only after final media validation",
         )
         self.assertLess(
-            sources["mini_story"].index('production_core.validate_output(\\n        "story_short.mp4"'),
-            sources["mini_story"].index('production_core.write_broll_output_report(\\n        "story_short_broll_manifest.json"'),
+            sources["mini_story"].rindex("production_core.validate_output("),
+            sources["mini_story"].rindex("production_core.write_broll_output_report("),
+            "Mini Story Shorts must register its output only after final media validation",
         )
         self.assertIn("production_core.write_broll_output_report(", sources["mini_story"])
         self.assertIn('begin_broll_output("main")', sources["daily_main"])
