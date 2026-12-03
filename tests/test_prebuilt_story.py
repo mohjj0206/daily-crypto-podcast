@@ -55,6 +55,7 @@ class PrebuiltStoryTests(unittest.TestCase):
                     "dialogue": [
                         {"role": "女", "text": "風險、限制與結論。" * 20},
                         {"role": "男", "text": "尾巴先不搖，數據先看完。"},
+                        {"role": "女", "text": "喵，先把數據看完再搖尾巴。"},
                     ],
                 },
             ],
@@ -98,8 +99,8 @@ class PrebuiltStoryTests(unittest.TestCase):
             self.assertEqual(audit["slide_count"], 2)
             expected_spoken = sum(len(item["text"]) for item in story["opening"] + story["closing"]) + sum(len(line["text"]) for slide in story["slides"] for line in slide["dialogue"])
             self.assertEqual(audit["spoken_chars"], expected_spoken)
-            self.assertEqual(audit["mascot_moment_count"], 3)
-            self.assertGreaterEqual(audit["banter_exchange_count"], 1)
+            self.assertEqual(audit["mascot_moment_count"], 4)
+            self.assertGreaterEqual(audit["banter_exchange_count"], 2)
 
     def test_rejects_stale_prebuilt_file_after_source_edit(self):
         with tempfile.TemporaryDirectory() as directory:
