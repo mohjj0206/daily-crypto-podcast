@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from media.slide_capture import _capture_speed
-from media.story_capture import _build_story_capture_filter, _story_frame_count
+from media.story_capture import _build_story_capture_filter, _story_frame_count, _story_frame_counts
 from media.story_slides import _slide_html
 
 
@@ -31,6 +31,13 @@ class StoryCaptureTimingTests(unittest.TestCase):
             0.0, 2.6, 2.0, 1.03, width=64, height=64, fps=24
         )
         self.assertIn("trim=duration=1.041667", filters)
+
+    def test_cumulative_frame_allocation_does_not_accumulate_rounding_drift(self):
+        durations = [0.37, 1.13, 2.07, 3.29, 4.11] * 10
+        counts = _story_frame_counts(durations, 24)
+        self.assertEqual(len(counts), len(durations))
+        self.assertEqual(sum(counts), int(sum(durations) * 24 + 0.5))
+        self.assertTrue(all(count >= 1 for count in counts))
 
     def test_reveal_timeline_uses_capture_time_scale(self):
         html_doc = _slide_html(

@@ -136,6 +136,42 @@ class ProductionCoreTests(unittest.TestCase):
         self.assertEqual(result["verified_duration"], 123.0)
         self.assertEqual(result["reaction_intervals"], reactions)
 
+    def test_finalization_keeps_small_duration_delta_as_warning_but_caps_it(self):
+        core = ProductionCore("minimal_story")
+        events = []
+
+        with patch("media.production_core.build_reaction_intervals", return_value={}), \
+             patch("media.production_core.write_reaction_report"), \
+             patch("media.production_core.verify_media_output", return_value=120.0) as verify, \
+             patch.object(core, "_record_output_validation") as record_validation, \
+             patch("scripts.content_integrity.update_integrity_report"), \
+             patch("builtins.print") as log:
+            result = core.finalize_narrated_output(
+                speech_path="voice.mp3",
+                mixed_audio_path="mixed.mp3",
+                transition_times=[],
+                base_video_path="base.mp4",
+                output_video_path="final.mp4",
+                subtitle_path="subs.ass",
+                speaker_intervals={"F": [], "M": []},
+                speech_start=0.0,
+                speech_end=108.0,
+                expected_duration=123.0,
+                mix_audio=lambda *args: events.append("mix"),
+                mux_video=lambda **kwargs: events.append("mux"),
+                subtitle_events=[],
+                reaction_report_path="reactions.json",
+                output_label="Mini Story Main",
+                soft_duration_tolerance=5.0,
+            )
+
+        self.assertEqual(result["verified_duration"], 120.0)
+        self.assertEqual(verify.call_args.kwargs["tolerance"], 5.0)
+        record_validation.assert_called_once_with(
+            "final.mp4", "Mini Story Main", 120.0, 123.0, 5.0
+        )
+        self.assertTrue(any("時長有輕微偏差" in str(call) for call in log.call_args_list))
+
     def test_output_validation_record_is_reused_only_while_file_is_unchanged(self):
         core = ProductionCore("daily")
         with tempfile.NamedTemporaryFile(suffix=".mp4") as output:

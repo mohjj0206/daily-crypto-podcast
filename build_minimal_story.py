@@ -42,7 +42,7 @@ from media.story_slides import _broll_background_html, _slide_html, dedupe_slide
 from media.slide_motion import resolve_slide_motion
 from media.storyboard import normalize_scene
 from media.crypto_visuals import build_coin_badges_html, coin_icon_credit
-from media.story_capture import render_slide_video
+from media.story_capture import render_slide_video, _story_frame_counts
 from media.avatar_compositor import (mux_speaker_avatars as _mux_speaker_avatars, mux_vertical_speaker_avatars as _mux_vertical_speaker_avatars)
 
 from scripts.content_integrity import build_integrity_report, write_integrity_report, update_integrity_report
@@ -1238,6 +1238,11 @@ def render_main_story(story, production_core=None):
             slide_videos = []
             broll_manifest = []
             visual_timeline_cursor = 0.0
+            story_slide_frame_counts = _story_frame_counts(
+                [item["dur"] for item in page_data], FPS
+            )
+            if len(story_slide_frame_counts) != len(page_data):
+                raise RuntimeError("Mini Story 影格分配數量與簡報頁數不符。")
             for i, item in enumerate(page_data):
                 label = "開場" if i == 0 else f"{i:02d}"
                 page_broll_query = ""
@@ -1301,7 +1306,9 @@ def render_main_story(story, production_core=None):
                 try:
                     out = render_slide_video(
                         i, item["page"], item["dur"], item["reveal"],
-                        broll_path, browser, label, coin_context=story.get("topic_title", ""),
+                        broll_path, browser, label,
+                        coin_context=story.get("topic_title", ""),
+                        frame_count=story_slide_frame_counts[i],
                     )
                 except RuntimeError as render_error:
                     # GitHub runner 偶發在連續錄製多頁後讓 Chromium 整個程序提前退出。
@@ -1330,7 +1337,9 @@ def render_main_story(story, production_core=None):
                     )
                     out = render_slide_video(
                         i, item["page"], item["dur"], item["reveal"],
-                        broll_path, browser, label, coin_context=story.get("topic_title", ""),
+                        broll_path, browser, label,
+                        coin_context=story.get("topic_title", ""),
+                        frame_count=story_slide_frame_counts[i],
                     )
                 slide_videos.append(out)
                 segment_duration = max(0.0, float(item["dur"]))
@@ -1417,9 +1426,13 @@ def render_main_story(story, production_core=None):
     media_engine.create_outro_video(OUTRO_DURATION)
     concat_list = "story_video_concat.txt"
     with open(concat_list, "w", encoding="utf-8") as handle:
-        for fn in slide_videos:
-            handle.write(f"file '{os.path.abspath(fn)}'\n")
-        handle.write(f"file '{os.path.abspath('outro.mp4')}'\n")
+        for fn, frame_count in zip(slide_videos, story_slide_frame_counts):
+            handle.write(f"file '{os.path.abspath(fn)}'\\n")
+            # MP4 packet/container duration can be shorter than the encoded frame count.
+            # Explicit concat durations keep every segment on the narration clock.
+            handle.write(f"duration {frame_count / FPS:.9f}\\n")
+        handle.write(f"file '{os.path.abspath('outro.mp4')}'\\n")
+        handle.write(f"duration {OUTRO_DURATION:.9f}\\n")
     _concat_media(concat_list, "story_base.mp4")
     _ensure_nonempty_file("story_base.mp4", "主片底片")
 
@@ -1452,6 +1465,9 @@ def render_main_story(story, production_core=None):
         subtitle_events=subtitle_events,
         reaction_report_path="story_host_reactions.json",
         output_label="Mini Story Main",
+        # A small mux/container timing drift must not discard a fully rendered episode.
+        # Keep a 5-second hard ceiling; larger differences still fail for investigation.
+        soft_duration_tolerance=5.0,
         integrity_extra={
             "intro_duration_seconds": 0.0,
             "outro_duration_seconds": round(OUTRO_DURATION, 3),
