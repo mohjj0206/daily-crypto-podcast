@@ -80,8 +80,9 @@ class StoryCaptureTimingTests(unittest.TestCase):
     def test_frame_accurate_concat_keeps_every_segment_and_outro_frame(self):
         with tempfile.TemporaryDirectory(prefix="story_concat_timing_") as work:
             segments = []
-            counts = [24, 36, 48]
-            for index, frames in enumerate(counts):
+            actual_counts = [22, 36, 48]
+            expected_counts = [24, 36, 48]
+            for index, frames in enumerate(actual_counts):
                 path = os.path.join(work, f"segment_{index}.mp4")
                 subprocess.run([
                     "ffmpeg", "-y", "-v", "error", "-f", "lavfi",
@@ -93,8 +94,8 @@ class StoryCaptureTimingTests(unittest.TestCase):
                 segments.append(path)
             output = os.path.join(work, "joined.mp4")
             concat_story_segments(
-                segments, output, sum(counts), fps=24,
-                crf="23", width=64, height=64,
+                segments, output, sum(expected_counts), frame_counts=expected_counts,
+                fps=24, crf="23", width=64, height=64,
             )
             probe = subprocess.run([
                 "ffprobe", "-v", "error", "-select_streams", "v:0",
@@ -102,8 +103,8 @@ class StoryCaptureTimingTests(unittest.TestCase):
                 "-of", "json", output,
             ], check=True, capture_output=True, text=True)
             stream = json.loads(probe.stdout)["streams"][0]
-            self.assertEqual(int(stream["nb_read_frames"]), sum(counts))
-            self.assertAlmostEqual(float(stream["duration"]), sum(counts) / 24, delta=0.02)
+            self.assertEqual(int(stream["nb_read_frames"]), sum(expected_counts))
+            self.assertAlmostEqual(float(stream["duration"]), sum(expected_counts) / 24, delta=0.02)
 
     def test_reveal_timeline_uses_capture_time_scale(self):
         html_doc = _slide_html(
