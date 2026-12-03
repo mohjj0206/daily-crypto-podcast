@@ -117,14 +117,20 @@ class ProductionCoreTests(unittest.TestCase):
                 subtitle_events=[(0.0, 1.0, "測試字幕")],
                 reaction_report_path="host_reactions.json",
                 output_label="test main",
+                tolerance=3.0,
             )
 
         self.assertEqual(events[0], ("mix", "voice.mp3", "mixed.mp3", [2.0, 8.0]))
         self.assertEqual(events[1], ("mux", "final.mp4", "subs.ass"))
         report.assert_called_once_with("host_reactions.json", "daily", reactions)
-        verify.assert_called_once()
+        verify.assert_called_once_with(
+            "final.mp4",
+            expected_duration=123.0,
+            tolerance=3.0,
+            require_audio=True,
+        )
         record_validation.assert_called_once_with(
-            "final.mp4", "test main", 123.0, 123.0, 1.25
+            "final.mp4", "test main", 123.0, 123.0, 3.0
         )
         integrity.assert_called_once()
         self.assertEqual(result["verified_duration"], 123.0)
