@@ -376,6 +376,7 @@ def render_short_video(sdata, mdata, config, *, dependencies):
     production_core.write_broll_output_report(
         "short_broll_manifest.json",
         scope=short_broll_scope,
+        report_pipeline="daily_shorts",
         timeline=[{
             "segment": 1,
             "start": 0.0,
