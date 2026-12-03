@@ -140,9 +140,6 @@ class ProductionCoreTests(unittest.TestCase):
             self.assertFalse(os.path.exists(output))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 class ProductionCoreBrollLifecycleTests(unittest.TestCase):
     class FakeBrollEngine:
         def __init__(self):
@@ -239,3 +236,6 @@ class ProductionCoreBrollLifecycleTests(unittest.TestCase):
         self.assertIn("production_core.write_broll_episode_report(", sources["daily_orchestrator"])
         self.assertIn("production_core.write_broll_episode_report(", sources["mini_story"])
 
+
+if __name__ == "__main__":
+    unittest.main()
