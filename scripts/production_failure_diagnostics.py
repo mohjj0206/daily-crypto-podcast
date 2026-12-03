@@ -92,14 +92,21 @@ def _classify_failure(build_outcome, job_status, log_text, failed_steps=None):
     # blocked by the editorial publish gate; this is not an external API outage.
     if "failed the editorial visual-quality gate" in text or "publishing blocked" in text:
         return "editorial_visual_quality_gate_failed", "主影片已完成技術渲染，但未通過編輯視覺品質發布門檻"
+    terminal_errors = re.findall(
+        r"(?im)^\s*(?:[A-Za-z_][\w.]*Error|RuntimeError):[^\n]*$",
+        str(log_text or ""),
+    )
+    terminal_error = terminal_errors[-1].lower() if terminal_errors else ""
+    if terminal_error and ("timed out" in terminal_error or "timeout" in terminal_error):
+        return "stage_timeout", "製片階段逾時（依終端例外判定）"
+    if terminal_error:
+        return "render_code_error", "影片渲染程式發生未處理的終端例外"
     if "503" in text or "429" in text or "quota" in text or "rate limit" in text:
         return "external_ai_or_api_unavailable", "外部 AI/API 服務回應失敗、限流或額度不足"
     if "ffmpeg" in text or "avcodec" in text or "ffprobe" in text:
         return "media_render_failed", "FFmpeg/FFprobe 媒體合成或驗證失敗"
-    terminal_errors = re.findall(r"(?im)^\\s*(?:[A-Za-z_][\\w.]*Error|RuntimeError):[^\\n]*$", str(log_text or ""))
-    terminal_error = terminal_errors[-1].lower() if terminal_errors else ""
-    if str(build_outcome).lower() == "timed_out" or (terminal_error and ("timed out" in terminal_error or "timeout" in terminal_error)):
-        return "stage_timeout", "製片階段逾時（依終端例外判定）"
+    if str(build_outcome).lower() == "timed_out":
+        return "stage_timeout", "製片階段逾時（依工作階段結果判定）"
     if "no such file" in text or "filenotfounderror" in text or "file not found" in text:
         return "required_file_missing", "製片流程找不到必要檔案"
     if "out of memory" in text or "cannot allocate memory" in text or "killed" in text:
