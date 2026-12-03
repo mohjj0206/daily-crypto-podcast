@@ -88,6 +88,17 @@ def daily_rules():
     return rules
 
 
+def visual_qa_rules():
+    """Numeric thresholds that can turn rendered-frame diagnostics into a publish blocker."""
+    return {
+        "black_mean_threshold": rule_float("PRODUCTION_VISUAL_BLACK_MEAN_THRESHOLD", 7.0, 0.0, 30.0),
+        "black_std_threshold": rule_float("PRODUCTION_VISUAL_BLACK_STD_THRESHOLD", 5.0, 0.0, 30.0),
+        "duplicate_difference_threshold": rule_float("PRODUCTION_VISUAL_DUPLICATE_DIFFERENCE_THRESHOLD", 1.0, 0.0, 30.0),
+        "stall_ratio_threshold": rule_float("PRODUCTION_VISUAL_STALL_RATIO_THRESHOLD", 0.85, 0.50, 1.0),
+        "main_still_run_warning_seconds": rule_float("PRODUCTION_VISUAL_MAIN_STILL_WARNING_SECONDS", 24.0, 3.0, 180.0),
+    }
+
+
 def _format_rows(rows):
     return "\n".join(f"| {name} | {value} | {description} |" for name, value, description in rows)
 
@@ -128,6 +139,14 @@ def render_summary(pipeline):
         ]
         heading = "Minimal Story｜本次有效製片規則"
 
+    visual = visual_qa_rules()
+    rows.extend([
+        ("近乎全黑影格平均亮度門檻", visual["black_mean_threshold"], "低於此值且標準差也低於門檻，會標記黑畫面"),
+        ("近乎全黑影格標準差門檻", visual["black_std_threshold"], "與平均亮度門檻同時成立才判定近乎全黑"),
+        ("相鄰影格近似差異門檻", visual["duplicate_difference_threshold"], "低於此值視為近似重複影格"),
+        ("停格影格比例門檻", f'{visual["stall_ratio_threshold"]:.0%}', "近似重複影格比例達此值即警告"),
+        ("主影片連續停格警告秒數", f'{visual["main_still_run_warning_seconds"]:g} 秒', "達到此時長即警告；主影片警告會阻擋發布"),
+    ])
     fixed = [
         ("原稿章節完整性", "鎖定", "不可刪除章節或以其他來源替代"),
         ("旁白／投影片錨點與時間軸", "鎖定", "避免錯配、漏播或字幕失同步"),
