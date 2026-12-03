@@ -156,10 +156,19 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                     changed = shrinkByRatio(el, Math.min(...ratios)) || changed;
                   }
                 }
-                // If the slide content reaches the reserved bottom area, scale the
-                // visible text blocks proportionally while retaining their hierarchy.
+                // A parent content box can clip its children even when every text
+                // block is individually inside the safe edge (e.g. split-panel
+                // composition with height:100% and overflow:hidden). Fit the whole
+                // stack to the container's measured scroll height first.
                 const contentRect = content.getBoundingClientRect();
                 const safeEdge = safeBottom();
+                const contentHasInternalOverflow = hasClippedScrollContent(content);
+                if (contentHasInternalOverflow && content.scrollHeight > content.clientHeight + 2) {
+                  const contentFitRatio = (content.clientHeight - 2) / Math.max(content.scrollHeight, 1);
+                  for (const el of targetsNow) {
+                    changed = shrinkByRatio(el, contentFitRatio) || changed;
+                  }
+                }
                 if (contentRect.bottom > safeEdge + geometryTolerance) {
                   const ratio = (safeEdge - contentRect.top) / Math.max(contentRect.bottom - contentRect.top, 1);
                   for (const el of targetsNow) changed = shrinkByRatio(el, ratio) || changed;
@@ -175,6 +184,15 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                 if (!changed) break;
               }
               const safeEdge = safeBottom();
+              const containerOverflowDetails = hasClippedScrollContent(content) ? [{
+                selector: "content-container",
+                text: "combined child content exceeds clipped container",
+                bottom: +content.getBoundingClientRect().bottom.toFixed(1),
+                safeBottom: +safeEdge.toFixed(1),
+                scrollHeight: content.scrollHeight,
+                clientHeight: content.clientHeight,
+                clipped: true
+              }] : [];
               const overflowDetails = visibleTargets().map(el => {
                 const rect = el.getBoundingClientRect();
                 return {
@@ -190,7 +208,7 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
               }).filter(item => item.clipped);
               return {passed:!overflows(), content:{scrollHeight:content.scrollHeight, clientHeight:content.clientHeight},
                 safeBottom:+safeEdge.toFixed(1), geometryTolerance, attempts:fitAttempts,
-                visibleTargets:visibleTargets().length, overflowDetails};
+                visibleTargets:visibleTargets().length, overflowDetails:[...containerOverflowDetails, ...overflowDetails]};
             }""")
             print("[STORY_SLIDE_LAYOUT_AUDIT] " + _serialize_layout_audit(layout_audit))
             if not layout_audit.get("passed"):
