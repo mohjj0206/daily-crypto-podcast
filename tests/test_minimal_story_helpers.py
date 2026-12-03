@@ -14,9 +14,10 @@ from scripts.prebuilt_story import _mascot_banter_metrics, load_prebuilt_story, 
 
 class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
     def test_outro_video_timeline_includes_pause_and_full_music_duration(self):
-        self.assertEqual(build_minimal_story.OUTRO_TOTAL_DURATION, 13.5)
+        self.assertEqual(build_minimal_story.OUTRO_TOTAL_DURATION, 12.0)
         import inspect
         source = inspect.getsource(build_minimal_story.render_main_story)
+        self.assertIn("create_outro_audio(OUTRO_DURATION - OUTRO_PAUSE, OUTRO_PAUSE)", source)
         self.assertIn("create_outro_video(OUTRO_TOTAL_DURATION)", source)
         self.assertIn("expected_duration = dialogue_end + OUTRO_TOTAL_DURATION", source)
 
