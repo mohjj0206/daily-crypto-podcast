@@ -148,6 +148,20 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
         )
 
 
+    def test_shorts_uses_one_caption_source_and_adds_final_cta(self):
+        page = {
+            "big": "量子風險",
+            "lines": ["這句口播字幕會重複", "視覺摘要"],
+            "dialogue": [("男", "這句口播字幕會重複。")],
+        }
+        rendered = build_minimal_story._short_html(
+            page, [0.0, 2.0], is_last=True, cta_delay=3.0
+        )
+        self.assertNotIn("這句口播字幕會重複", rendered)
+        self.assertIn("視覺摘要", rendered)
+        self.assertIn("觀看完整版", rendered)
+        self.assertIn("追蹤訂閱《幣看深潛》", rendered)
+
 class MiniStoryTranscriptCoverageTests(unittest.TestCase):
     def test_short_verbatim_act_passes_with_exact_tag_and_nonempty_dialogue(self):
         slides = [{

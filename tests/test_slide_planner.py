@@ -1,9 +1,11 @@
 """Regression tests for deterministic Mini Story editorial planning."""
 import unittest
+import tempfile
 
 from scripts.slide_planner import plan_transcript_slide
 from scripts.story_research import build_transcript_story_data
-from media.story_slides import _slide_html, resolve_story_layout_variant
+from media.story_slides import _slide_html, dedupe_slide_lines, resolve_story_layout_variant
+from media.visual_composition import build_visual_panel_markup
 
 
 class SlidePlannerTests(unittest.TestCase):
@@ -44,6 +46,26 @@ class SlidePlannerTests(unittest.TestCase):
         self.assertFalse(any("（續）" in slide["big"] for slide in data["slides"][1:]))
         self.assertTrue(all(slide["chapter_title"] == "第一幕：供給與需求" for slide in data["slides"]))
 
+    def test_visual_copy_does_not_repeat_the_slide_headline(self):
+        self.assertEqual(
+            dedupe_slide_lines("量子電腦的真正風險", [
+                "量子電腦的真正風險",
+                "真正的風險在簽章遷移",
+                "量子電腦的真正風險仍需要長期研究",
+            ]),
+            ["真正的風險在簽章遷移"],
+        )
+
+    def test_broll_search_terms_are_not_rendered_as_visible_captions(self):
+        with tempfile.NamedTemporaryFile() as clip:
+            clip.write(b"test video bytes")
+            clip.flush()
+            rendered = build_visual_panel_markup(
+                clip.name, title="bitcoin blockchain keyword search", show_caption=False
+            )
+        self.assertNotIn("bitcoin blockchain keyword search", rendered)
+        self.assertNotIn("visual-panel__caption", rendered)
+
     def test_renderer_restores_cards_and_supports_comparison_layout(self):
         slide = {
             "big": "多空情境比較", "chapter_title": "第二幕：市場推演",
@@ -54,8 +76,12 @@ class SlidePlannerTests(unittest.TestCase):
         self.assertIn('class="stage layout-comparison"', rendered)
         self.assertIn("background:rgba(10,25,46,.94)", rendered)
         self.assertIn("border:1px solid rgba(148,180,220,.30)", rendered)
-        self.assertIn("chapter-kicker", rendered)
+        self.assertNotIn("chapter-kicker", rendered)
         self.assertIn("is-revealed", rendered)
+        self.assertIn("broll-playing", rendered)
+        self.assertIn("font-size:clamp(68px,4.1vw,82px)", rendered)
+        self.assertIn("font-size:clamp(34px,2.25vw,42px)", rendered)
+        self.assertIn("font-size:clamp(52px,3.4vw,64px)", rendered)
 
 
 if __name__ == "__main__":

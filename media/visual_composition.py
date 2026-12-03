@@ -47,16 +47,16 @@ VISUAL_PANEL_CSS = """
 """
 
 
-def build_visual_panel_markup(video_path, *, title="", visual_type="broll"):
+def build_visual_panel_markup(video_path, *, title="", visual_type="broll", show_caption=True):
     """Embed a verified local visual clip as a framed editorial panel."""
     if not video_path or not os.path.isfile(video_path) or os.path.getsize(video_path) <= 0:
         return ""
     kind = re.sub(r"[^a-z0-9_-]", "", str(visual_type or "visual").lower())[:24] or "visual"
-    label = html.escape(str(title or "").strip()[:96])
     with open(video_path, "rb") as handle:
         encoded = base64.b64encode(handle.read()).decode("ascii")
     kind_label = html.escape(kind.replace("_", " ").upper())
-    caption = f'<div class="visual-panel__caption">{label}</div>' if label else ""
+    label = html.escape(str(title or "").strip()[:96])
+    caption = f'<div class="visual-panel__caption">{label}</div>' if show_caption and label else ""
     return (
         f'<aside class="visual-panel visual-panel--{kind}" aria-label="{kind_label}">'
         f'<span class="visual-panel__kind">{kind_label}</span>'

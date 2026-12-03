@@ -38,7 +38,7 @@ from scripts.story_schema import (
     _normalize_story,
 )
 
-from media.story_slides import _broll_background_html, _slide_html, resolve_story_layout_variant
+from media.story_slides import _broll_background_html, _slide_html, dedupe_slide_lines, resolve_story_layout_variant
 from media.slide_motion import resolve_slide_motion
 from media.storyboard import normalize_scene
 from media.crypto_visuals import build_coin_badges_html, coin_icon_credit
@@ -1284,6 +1284,15 @@ def render_main_story(story, production_core=None):
                     print(f"[Minimal] 第 {i + 1} 段 Pixabay 素材搜尋／驗證失敗，改用原生動態背景：{error}")
                     requested_broll = None
                 broll_path = requested_broll if requested_broll else None
+                if broll_path and not item["page"].get("chart"):
+                    prior_broll_layouts = sum(
+                        1 for previous in page_data[:i]
+                        if previous.get("page", {}).get("_broll_composition_assigned")
+                    )
+                    item["page"]["composition"] = (
+                        "side_panel" if prior_broll_layouts % 2 == 0 else "full_bleed"
+                    )
+                    item["page"]["_broll_composition_assigned"] = True
                 if not broll_path and not (
                     item["page"].get("visual_type") in ("chart", "native")
                     and bool(item["page"].get("chart"))
@@ -1350,10 +1359,17 @@ def render_main_story(story, production_core=None):
                     "asset": os.path.basename(broll_path) if broll_path else None,
                     "source": "Pixabay" if broll_path else "native_fallback",
                     "reused": reused,
-                    "playback_seconds": round(segment_duration, 2) if broll_path else 0,
+                    "playback_seconds": round(min(segment_duration, 4.2, max(1.8, segment_duration * 0.32)) if item["page"].get("composition") == "full_bleed" else segment_duration, 2) if broll_path else 0,
                     "loop": False,
                 })
                 visual_timeline_cursor += segment_duration
+
+            for timeline_index, timeline_item in enumerate(visual_timeline):
+                actual_composition = page_data[timeline_index]["page"].get("composition", "full_bleed")
+                timeline_item["composition"] = actual_composition
+                timeline_item["background_video_continues"] = actual_composition == "side_panel"
+            with open("story_visual_timeline.json", "w", encoding="utf-8") as handle:
+                json.dump(visual_timeline, handle, ensure_ascii=False, indent=2)
 
             if len(broll_manifest) != len(page_data):
                 raise RuntimeError("Minimal Story 背景素材時間軸數量不完整。")
@@ -1487,12 +1503,37 @@ def create_thumbnail(story):
         y += 96
     image.save("story_thumb.jpg", "JPEG", quality=92)
 # ── Shorts 直式精華（9:16） ──────────────────────────────
-def _short_html(page, reveal_seconds, broll_path=None, coin_context=''):
+def _short_html(page, reveal_seconds, broll_path=None, coin_context='', *, is_last=False, cta_delay=0.0):
     big = html.escape(page["big"])
     coin_context_text = " ".join([str(page.get("big") or ""), " ".join(page.get("lines") or [])])
     coin_badges = build_coin_badges_html(coin_context_text, fallback_text=coin_context)
+    dialogue = page.get("dialogue") or []
+    spoken_texts = []
+    for item in dialogue:
+        if isinstance(item, dict):
+            spoken_texts.append(str(item.get("text") or ""))
+        elif isinstance(item, (list, tuple)) and len(item) > 1:
+            spoken_texts.append(str(item[1] or ""))
+    spoken_keys = [
+        "".join(ch.casefold() for ch in value if ch.isalnum())
+        for value in spoken_texts if value.strip()
+    ]
+    visual_lines = []
+    for line in dedupe_slide_lines(page.get("big"), page.get("lines") or []):
+        key = "".join(ch.casefold() for ch in line if ch.isalnum())
+        if len(key) >= 8 and any(
+            key in spoken or spoken in key
+            for spoken in spoken_keys if len(spoken) >= 8
+        ):
+            continue
+        visual_lines.append(line)
     line_markup = "".join(
-        f'<div class="line">{html.escape(ln)}</div>' for ln in page["lines"]
+        f'<div class="line">{html.escape(ln)}</div>' for ln in visual_lines
+    )
+    cta_markup = (
+        f'<div class="short-cta" style="animation-delay:{max(0.0, float(cta_delay)):.2f}s">'
+        '<span>想看完整分析？</span><strong>觀看完整版・追蹤訂閱《幣看深潛》</strong></div>'
+        if is_last else ""
     )
     reveal_json = json.dumps([round(x, 3) for x in reveal_seconds])
     SW, SH = media_engine.SHORT_VIDEO_WIDTH, media_engine.SHORT_VIDEO_HEIGHT
@@ -1528,8 +1569,12 @@ transition:color .35s,opacity .35s,text-shadow .35s,transform .35s;}}
 .line.active{{color:#fff;opacity:1;visibility:visible;transform:scale(1.05);
 text-shadow:0 0 26px rgba(251,191,36,.75),0 0 54px rgba(251,191,36,.4);}}
 .line.done{{color:#d2dbe8;opacity:.72;visibility:visible;transform:none;}}
+.short-cta{{position:absolute;left:6%;right:6%;bottom:22%;z-index:6;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 20px;border:1px solid rgba(251,191,36,.75);border-radius:20px;background:rgba(3,10,24,.94);color:#fff;text-align:center;opacity:0;animation:shortCtaIn .45s ease forwards;}}
+.short-cta span{{font-size:30px;font-weight:800;color:#dbeafe;}}
+.short-cta strong{{font-size:38px;font-weight:900;color:#fbbf24;}}
+@keyframes shortCtaIn{{to{{opacity:1;transform:translateY(0);}}}}
 </style></head><body><div class="stage{' has-broll' if broll_path and os.path.exists(broll_path) else ''}" style="--broll-cycle:{min(18.0, max(8.0, float(reveal_seconds[-1] if reveal_seconds else 18.0))):.3f}s;">{broll_markup}{coin_badges}<div class="center">
-<div class="big">{big}</div><div class="lines">{line_markup}</div></div></div>
+<div class="big">{big}</div><div class="lines">{line_markup}</div></div>{cta_markup}</div>
 <script>(function(){{
 const nodes=[].slice.call(document.querySelectorAll(".line"));const times={reveal_json};
 let start=null;
@@ -1701,7 +1746,7 @@ def render_short_story(story, main_result, production_core=None):
                     "layout": "short_story",
                 })
                 short_visual_cursor += clip_duration
-                doc = _short_html(item["page"], item["reveal"], short_broll_path, coin_context=story.get("topic_title", ""))
+                doc = _short_html(item["page"], item["reveal"], short_broll_path, coin_context=story.get("topic_title", ""), is_last=(i == len(short_pages) - 1), cta_delay=max(0.0, clip_duration - 3.5))
                 out = f"story_short_p{i}.mp4"
                 rec_sec = clip_duration + 0.4
                 with tempfile.TemporaryDirectory() as rd:
