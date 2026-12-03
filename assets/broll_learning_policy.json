@@ -5,12 +5,12 @@
     "visual_acceptance_threshold_changes": false
   },
   "query_performance": {
-    "['bitcoin blockchain network', 'bitcoin coin', 'computer server', 'digital data network', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
+    "['bitcoin bitcoin mining rigs', 'bitcoin mining hardware', 'industrial computer hardware', 'bitcoin mining facility', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
       "attempts": 0,
       "bayesian_success_rate": 0.6667,
       "candidate_count": 0,
       "confidence": 0.2,
-      "last_seen": "2026-12-03T05:02:58.530101+00:00",
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
       "post_render_rejections": 0,
       "rank_score": 0.56869,
       "selected_assets": 1,
@@ -18,103 +18,64 @@
       "visual_rejection_rate": 0.0,
       "visual_rejections": 0
     },
-    "['bitcoin coin', 'bitcoin blockchain network', 'bitcoin trading chart', 'blockchain network', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
+    "['bitcoin blockchain transaction', 'bitcoin wallet', 'blockchain network', 'digital data network', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
       "attempts": 0,
       "bayesian_success_rate": 0.6667,
       "candidate_count": 0,
       "confidence": 0.2,
-      "last_seen": "2026-12-02T15:42:37.032481+00:00",
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
       "post_render_rejections": 0,
       "rank_score": 0.56869,
-      "selected_assets": 3,
+      "selected_assets": 1,
       "successful_runs": 1,
       "visual_rejection_rate": 0.0,
       "visual_rejections": 0
     },
     "['bitcoin coin', 'bitcoin blockchain network', 'bitcoin trading chart', 'blockchain network', 'digital data network', 'computer server']": {
       "attempts": 0,
-      "bayesian_success_rate": 0.75,
-      "candidate_count": 0,
-      "confidence": 0.3333,
-      "last_seen": "2026-12-03T05:02:58.530101+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.6122,
-      "selected_assets": 6,
-      "successful_runs": 2,
-      "visual_rejection_rate": 0.0,
-      "visual_rejections": 0
-    },
-    "['bitcoin coin', 'bitcoin blockchain network', 'blockchain network', 'computer server', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
-      "attempts": 0,
       "bayesian_success_rate": 0.6667,
       "candidate_count": 0,
       "confidence": 0.2,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.56869,
-      "selected_assets": 6,
-      "successful_runs": 1,
-      "visual_rejection_rate": 0.0,
-      "visual_rejections": 0
-    },
-    "['bitcoin coin', 'bitcoin blockchain network', 'computer server', 'digital data network', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
-      "attempts": 0,
-      "bayesian_success_rate": 0.6667,
-      "candidate_count": 0,
-      "confidence": 0.2,
-      "last_seen": "2026-12-03T05:02:58.530101+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.56869,
-      "selected_assets": 6,
-      "successful_runs": 1,
-      "visual_rejection_rate": 0.0,
-      "visual_rejections": 0
-    },
-    "['bitcoin cryptography security', 'bitcoin quantum computing cybersecurity', 'bitcoin quantum computer', 'cybersecurity', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
-      "attempts": 0,
-      "bayesian_success_rate": 0.6667,
-      "candidate_count": 0,
-      "confidence": 0.2,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.56869,
-      "selected_assets": 3,
-      "successful_runs": 1,
-      "visual_rejection_rate": 0.0,
-      "visual_rejections": 0
-    },
-    "['bitcoin cryptography security', 'bitcoin quantum computing cybersecurity', 'computer security', 'server room', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
-      "attempts": 0,
-      "bayesian_success_rate": 0.6667,
-      "candidate_count": 0,
-      "confidence": 0.2,
-      "last_seen": "2026-12-03T05:02:58.530101+00:00",
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
       "post_render_rejections": 0,
       "rank_score": 0.56869,
       "selected_assets": 1,
+      "successful_runs": 1,
+      "visual_rejection_rate": 0.0,
+      "visual_rejections": 0
+    },
+    "['bitcoin price decline trading chart', 'financial market chart', 'trading desk monitors', 'stock market ticker', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
+      "attempts": 0,
+      "bayesian_success_rate": 0.6667,
+      "candidate_count": 0,
+      "confidence": 0.2,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
+      "post_render_rejections": 0,
+      "rank_score": 0.56869,
+      "selected_assets": 1,
+      "successful_runs": 1,
+      "visual_rejection_rate": 0.0,
+      "visual_rejections": 0
+    },
+    "['bitcoin quantum computer', 'cybersecurity', 'computer security', 'server room', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
+      "attempts": 0,
+      "bayesian_success_rate": 0.6667,
+      "candidate_count": 0,
+      "confidence": 0.2,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
+      "post_render_rejections": 0,
+      "rank_score": 0.56869,
+      "selected_assets": 4,
       "successful_runs": 1,
       "visual_rejection_rate": 0.0,
       "visual_rejections": 0
     },
     "['bitcoin quantum computing cybersecurity', 'bitcoin cryptography security', 'bitcoin quantum computer', 'cybersecurity', 'computer security', 'server room']": {
       "attempts": 0,
-      "bayesian_success_rate": 0.8333,
-      "candidate_count": 0,
-      "confidence": 0.5,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.68903,
-      "selected_assets": 4,
-      "successful_runs": 4,
-      "visual_rejection_rate": 0.0,
-      "visual_rejections": 0
-    },
-    "['bitcoin quantum computing cybersecurity', 'bitcoin cryptography security', 'computer security', 'server room', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
-      "attempts": 0,
       "bayesian_success_rate": 0.6667,
       "candidate_count": 0,
       "confidence": 0.2,
-      "last_seen": "2026-12-03T05:02:58.530101+00:00",
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
       "post_render_rejections": 0,
       "rank_score": 0.56869,
       "selected_assets": 1,
@@ -122,12 +83,12 @@
       "visual_rejection_rate": 0.0,
       "visual_rejections": 0
     },
-    "['cash flow financial analysis', 'money transfer banking', 'bank vault cash', 'financial market liquidity', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
+    "['bitcoin stablecoin payment', 'bitcoin digital payment', 'bitcoin fintech payment network', 'digital payment', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
       "attempts": 0,
       "bayesian_success_rate": 0.6667,
       "candidate_count": 0,
       "confidence": 0.2,
-      "last_seen": "2026-12-03T08:25:20.877127+00:00",
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
       "post_render_rejections": 0,
       "rank_score": 0.56869,
       "selected_assets": 1,
@@ -135,12 +96,12 @@
       "visual_rejection_rate": 0.0,
       "visual_rejections": 0
     },
-    "['cybersecurity breach', 'server security', 'cyber attack', 'cybersecurity', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
+    "['bitcoin trader sentiment', 'trader emotion', 'stock market trading screen', 'financial market chart', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
       "attempts": 0,
       "bayesian_success_rate": 0.6667,
       "candidate_count": 0,
       "confidence": 0.2,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
       "post_render_rejections": 0,
       "rank_score": 0.56869,
       "selected_assets": 1,
@@ -148,25 +109,12 @@
       "visual_rejection_rate": 0.0,
       "visual_rejections": 0
     },
-    "['quantum computer', 'quantum computing cybersecurity', 'cryptography security', 'cybersecurity', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
+    "['bitcoin trading chart', 'blockchain network', 'digital data network', 'computer server', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
       "attempts": 0,
       "bayesian_success_rate": 0.6667,
       "candidate_count": 0,
       "confidence": 0.2,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.56869,
-      "selected_assets": 1,
-      "successful_runs": 1,
-      "visual_rejection_rate": 0.0,
-      "visual_rejections": 0
-    },
-    "['quantum computing cybersecurity', 'cryptography security', 'computer security', 'server room', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
-      "attempts": 0,
-      "bayesian_success_rate": 0.6667,
-      "candidate_count": 0,
-      "confidence": 0.2,
-      "last_seen": "2026-12-03T05:02:58.530101+00:00",
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
       "post_render_rejections": 0,
       "rank_score": 0.56869,
       "selected_assets": 2,
@@ -174,12 +122,12 @@
       "visual_rejection_rate": 0.0,
       "visual_rejections": 0
     },
-    "['quantum computing cybersecurity', 'cryptography security', 'quantum computer', 'cybersecurity', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
+    "['financial market chart', 'bitcoin price decline trading chart', 'trading desk monitors', 'stock market ticker', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
       "attempts": 0,
       "bayesian_success_rate": 0.6667,
       "candidate_count": 0,
       "confidence": 0.2,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
       "post_render_rejections": 0,
       "rank_score": 0.56869,
       "selected_assets": 1,
@@ -187,25 +135,12 @@
       "visual_rejection_rate": 0.0,
       "visual_rejections": 0
     },
-    "['quantum computing cybersecurity', 'cryptography security', 'quantum computer', 'server room', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
+    "['financial market chart', 'trading desk monitors', 'stock market ticker', 'bitcoin global economy', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
       "attempts": 0,
       "bayesian_success_rate": 0.6667,
       "candidate_count": 0,
       "confidence": 0.2,
-      "last_seen": "2026-12-02T15:42:37.032481+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.56869,
-      "selected_assets": 3,
-      "successful_runs": 1,
-      "visual_rejection_rate": 0.0,
-      "visual_rejections": 0
-    },
-    "['trader computer monitors', 'bitcoin financial market chart', 'bitcoin support breakdown usd spot', 'financial market chart', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trad": {
-      "attempts": 0,
-      "bayesian_success_rate": 0.6667,
-      "candidate_count": 0,
-      "confidence": 0.2,
-      "last_seen": "2026-12-03T08:25:20.877127+00:00",
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
       "post_render_rejections": 0,
       "rank_score": 0.56869,
       "selected_assets": 1,
@@ -213,103 +148,51 @@
       "visual_rejection_rate": 0.0,
       "visual_rejections": 0
     },
-    "bank vault cash": {
-      "attempts": 1,
-      "bayesian_success_rate": 0.3333,
-      "candidate_count": 3,
+    "['mining facility', 'industrial computer hardware', 'bitcoin mining rigs', 'mining hardware', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
+      "attempts": 0,
+      "bayesian_success_rate": 0.6667,
+      "candidate_count": 0,
       "confidence": 0.2,
-      "last_seen": "2026-12-03T08:25:20.877127+00:00",
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
       "post_render_rejections": 0,
-      "rank_score": 0.50202,
-      "selected_assets": 0,
-      "successful_runs": 0,
+      "rank_score": 0.56869,
+      "selected_assets": 1,
+      "successful_runs": 1,
       "visual_rejection_rate": 0.0,
       "visual_rejections": 0
     },
-    "bitcoin bitcoin etf trading": {
-      "attempts": 11,
-      "bayesian_success_rate": 0.0769,
-      "candidate_count": 66,
-      "confidence": 0.7333,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
+    "['quantum computer', 'cybersecurity', 'computer security', 'server room', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
+      "attempts": 0,
+      "bayesian_success_rate": 0.6667,
+      "candidate_count": 0,
+      "confidence": 0.2,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
       "post_render_rejections": 0,
-      "rank_score": 0.20418,
-      "selected_assets": 0,
-      "successful_runs": 0,
+      "rank_score": 0.56869,
+      "selected_assets": 1,
+      "successful_runs": 1,
       "visual_rejection_rate": 0.0,
       "visual_rejections": 0
     },
     "bitcoin bitcoin mining rigs": {
-      "attempts": 5,
-      "bayesian_success_rate": 0.1429,
-      "candidate_count": 6,
-      "confidence": 0.5556,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
+      "attempts": 3,
+      "bayesian_success_rate": 0.4,
+      "candidate_count": 13,
+      "confidence": 0.4286,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
       "post_render_rejections": 0,
-      "rank_score": 0.322,
-      "selected_assets": 0,
-      "successful_runs": 0,
-      "visual_rejection_rate": 0.0,
-      "visual_rejections": 0
+      "rank_score": 0.45907,
+      "selected_assets": 2,
+      "successful_runs": 1,
+      "visual_rejection_rate": 0.1538,
+      "visual_rejections": 2
     },
     "bitcoin blockchain network": {
-      "attempts": 84,
-      "bayesian_success_rate": 0.0581,
-      "candidate_count": 441,
-      "confidence": 0.9545,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.04691,
-      "selected_assets": 44,
-      "successful_runs": 4,
-      "visual_rejection_rate": 0.2449,
-      "visual_rejections": 108
-    },
-    "bitcoin blockchain transaction": {
-      "attempts": 7,
-      "bayesian_success_rate": 0.1111,
-      "candidate_count": 8,
-      "confidence": 0.6364,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.2702,
-      "selected_assets": 0,
-      "successful_runs": 0,
-      "visual_rejection_rate": 0.0,
-      "visual_rejections": 0
-    },
-    "bitcoin coin": {
-      "attempts": 115,
-      "bayesian_success_rate": 0.0513,
-      "candidate_count": 894,
-      "confidence": 0.9664,
-      "last_seen": "2026-12-03T08:25:20.877127+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.06866,
-      "selected_assets": 70,
-      "successful_runs": 5,
-      "visual_rejection_rate": 0.0157,
-      "visual_rejections": 14
-    },
-    "bitcoin cryptography security": {
-      "attempts": 39,
-      "bayesian_success_rate": 0.0732,
-      "candidate_count": 138,
-      "confidence": 0.907,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.09796,
-      "selected_assets": 10,
-      "successful_runs": 2,
-      "visual_rejection_rate": 0.1522,
-      "visual_rejections": 21
-    },
-    "bitcoin digital payment": {
       "attempts": 1,
       "bayesian_success_rate": 0.3333,
       "candidate_count": 0,
       "confidence": 0.2,
-      "last_seen": "2026-12-02T08:22:55.294574+00:00",
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
       "post_render_rejections": 0,
       "rank_score": 0.50202,
       "selected_assets": 0,
@@ -317,25 +200,77 @@
       "visual_rejection_rate": 0.0,
       "visual_rejections": 0
     },
-    "bitcoin financial market chart": {
+    "bitcoin blockchain transaction": {
       "attempts": 2,
       "bayesian_success_rate": 0.5,
-      "candidate_count": 5,
+      "candidate_count": 0,
       "confidence": 0.3333,
-      "last_seen": "2026-12-03T08:25:20.877127+00:00",
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
       "post_render_rejections": 0,
-      "rank_score": 0.46887,
+      "rank_score": 0.52887,
       "selected_assets": 1,
       "successful_runs": 1,
-      "visual_rejection_rate": 0.4,
-      "visual_rejections": 2
+      "visual_rejection_rate": 0.0,
+      "visual_rejections": 0
+    },
+    "bitcoin coin": {
+      "attempts": 1,
+      "bayesian_success_rate": 0.6667,
+      "candidate_count": 1,
+      "confidence": 0.2,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
+      "post_render_rejections": 0,
+      "rank_score": 0.56869,
+      "selected_assets": 9,
+      "successful_runs": 1,
+      "visual_rejection_rate": 0.0,
+      "visual_rejections": 0
+    },
+    "bitcoin cryptography security": {
+      "attempts": 1,
+      "bayesian_success_rate": 0.3333,
+      "candidate_count": 0,
+      "confidence": 0.2,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
+      "post_render_rejections": 0,
+      "rank_score": 0.50202,
+      "selected_assets": 0,
+      "successful_runs": 0,
+      "visual_rejection_rate": 0.0,
+      "visual_rejections": 0
+    },
+    "bitcoin cybersecurity breach": {
+      "attempts": 1,
+      "bayesian_success_rate": 0.3333,
+      "candidate_count": 0,
+      "confidence": 0.2,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
+      "post_render_rejections": 0,
+      "rank_score": 0.50202,
+      "selected_assets": 0,
+      "successful_runs": 0,
+      "visual_rejection_rate": 0.0,
+      "visual_rejections": 0
+    },
+    "bitcoin digital payment": {
+      "attempts": 3,
+      "bayesian_success_rate": 0.4,
+      "candidate_count": 25,
+      "confidence": 0.4286,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
+      "post_render_rejections": 0,
+      "rank_score": 0.42814,
+      "selected_assets": 5,
+      "successful_runs": 1,
+      "visual_rejection_rate": 0.36,
+      "visual_rejections": 9
     },
     "bitcoin fintech payment network": {
       "attempts": 1,
       "bayesian_success_rate": 0.3333,
       "candidate_count": 0,
       "confidence": 0.2,
-      "last_seen": "2026-12-02T08:22:55.294574+00:00",
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
       "post_render_rejections": 0,
       "rank_score": 0.50202,
       "selected_assets": 0,
@@ -344,128 +279,11 @@
       "visual_rejections": 0
     },
     "bitcoin fund flows": {
-      "attempts": 5,
-      "bayesian_success_rate": 0.1429,
-      "candidate_count": 6,
-      "confidence": 0.5556,
-      "last_seen": "2026-12-03T05:02:58.530101+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.322,
-      "selected_assets": 0,
-      "successful_runs": 0,
-      "visual_rejection_rate": 0.0,
-      "visual_rejections": 0
-    },
-    "bitcoin institutional investment": {
-      "attempts": 6,
-      "bayesian_success_rate": 0.125,
-      "candidate_count": 8,
-      "confidence": 0.6,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.2939,
-      "selected_assets": 0,
-      "successful_runs": 0,
-      "visual_rejection_rate": 0.0,
-      "visual_rejections": 0
-    },
-    "bitcoin mining facility": {
-      "attempts": 8,
-      "bayesian_success_rate": 0.1,
-      "candidate_count": 28,
-      "confidence": 0.6667,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.25,
-      "selected_assets": 0,
-      "successful_runs": 0,
-      "visual_rejection_rate": 0.0,
-      "visual_rejections": 0
-    },
-    "bitcoin mining hardware": {
-      "attempts": 4,
-      "bayesian_success_rate": 0.1667,
-      "candidate_count": 9,
-      "confidence": 0.5,
-      "last_seen": "2026-12-03T05:02:58.530101+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.35569,
-      "selected_assets": 0,
-      "successful_runs": 0,
-      "visual_rejection_rate": 0.0,
-      "visual_rejections": 0
-    },
-    "bitcoin mining rigs": {
-      "attempts": 18,
-      "bayesian_success_rate": 0.05,
-      "candidate_count": 76,
-      "confidence": 0.8182,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.09,
-      "selected_assets": 0,
-      "successful_runs": 0,
-      "visual_rejection_rate": 0.3553,
-      "visual_rejections": 27
-    },
-    "bitcoin onchain data": {
-      "attempts": 9,
-      "bayesian_success_rate": 0.0909,
-      "candidate_count": 8,
-      "confidence": 0.6923,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.23259,
-      "selected_assets": 0,
-      "successful_runs": 0,
-      "visual_rejection_rate": 0.0,
-      "visual_rejections": 0
-    },
-    "bitcoin quantum computer": {
-      "attempts": 16,
-      "bayesian_success_rate": 0.1111,
-      "candidate_count": 94,
-      "confidence": 0.8,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.16272,
-      "selected_assets": 1,
-      "successful_runs": 1,
-      "visual_rejection_rate": 0.2553,
-      "visual_rejections": 24
-    },
-    "bitcoin quantum computing cybersecurity": {
-      "attempts": 37,
-      "bayesian_success_rate": 0.0769,
-      "candidate_count": 60,
-      "confidence": 0.9024,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.12631,
-      "selected_assets": 2,
-      "successful_runs": 2,
-      "visual_rejection_rate": 0.0,
-      "visual_rejections": 0
-    },
-    "bitcoin quantum computing cybersecurity, bitcoin cryptography security, bitcoin quantum computer": {
-      "attempts": 0,
-      "bayesian_success_rate": 0.5,
-      "candidate_count": 0,
-      "confidence": 0.0,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
-      "post_render_rejections": 2,
-      "rank_score": 0.4,
-      "selected_assets": 0,
-      "successful_runs": 0,
-      "visual_rejection_rate": 1.0,
-      "visual_rejections": 0
-    },
-    "bitcoin stablecoin payment": {
       "attempts": 2,
       "bayesian_success_rate": 0.25,
       "candidate_count": 0,
       "confidence": 0.3333,
-      "last_seen": "2026-12-02T08:22:55.294574+00:00",
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
       "post_render_rejections": 0,
       "rank_score": 0.44553,
       "selected_assets": 0,
@@ -473,12 +291,64 @@
       "visual_rejection_rate": 0.0,
       "visual_rejections": 0
     },
-    "bitcoin support breakdown usd spot": {
+    "bitcoin mining facility": {
+      "attempts": 1,
+      "bayesian_success_rate": 0.6667,
+      "candidate_count": 6,
+      "confidence": 0.2,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
+      "post_render_rejections": 0,
+      "rank_score": 0.56869,
+      "selected_assets": 1,
+      "successful_runs": 1,
+      "visual_rejection_rate": 0.0,
+      "visual_rejections": 0
+    },
+    "bitcoin mining hardware": {
+      "attempts": 4,
+      "bayesian_success_rate": 0.3333,
+      "candidate_count": 27,
+      "confidence": 0.5,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
+      "post_render_rejections": 0,
+      "rank_score": 0.34458,
+      "selected_assets": 4,
+      "successful_runs": 1,
+      "visual_rejection_rate": 0.6296,
+      "visual_rejections": 17
+    },
+    "bitcoin price decline trading chart": {
+      "attempts": 2,
+      "bayesian_success_rate": 0.5,
+      "candidate_count": 1,
+      "confidence": 0.3333,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
+      "post_render_rejections": 0,
+      "rank_score": 0.52887,
+      "selected_assets": 2,
+      "successful_runs": 1,
+      "visual_rejection_rate": 0.0,
+      "visual_rejections": 0
+    },
+    "bitcoin quantum computer": {
+      "attempts": 11,
+      "bayesian_success_rate": 0.1538,
+      "candidate_count": 45,
+      "confidence": 0.7333,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
+      "post_render_rejections": 0,
+      "rank_score": 0.19392,
+      "selected_assets": 11,
+      "successful_runs": 1,
+      "visual_rejection_rate": 0.4444,
+      "visual_rejections": 20
+    },
+    "bitcoin quantum computing cybersecurity": {
       "attempts": 1,
       "bayesian_success_rate": 0.3333,
       "candidate_count": 0,
       "confidence": 0.2,
-      "last_seen": "2026-12-03T08:25:20.877127+00:00",
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
       "post_render_rejections": 0,
       "rank_score": 0.50202,
       "selected_assets": 0,
@@ -486,699 +356,558 @@
       "visual_rejection_rate": 0.0,
       "visual_rejections": 0
     },
-    "bitcoin trading chart": {
-      "attempts": 83,
-      "bayesian_success_rate": 0.0118,
-      "candidate_count": 316,
-      "confidence": 0.954,
-      "last_seen": "2026-12-03T08:25:20.877127+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.03492,
-      "selected_assets": 0,
-      "successful_runs": 0,
-      "visual_rejection_rate": 0.0316,
-      "visual_rejections": 10
-    },
-    "bitcoin wallet": {
-      "attempts": 6,
-      "bayesian_success_rate": 0.125,
-      "candidate_count": 12,
-      "confidence": 0.6,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.2439,
-      "selected_assets": 0,
-      "successful_runs": 0,
-      "visual_rejection_rate": 0.3333,
-      "visual_rejections": 4
-    },
-    "blockchain network": {
-      "attempts": 29,
-      "bayesian_success_rate": 0.0323,
-      "candidate_count": 248,
-      "confidence": 0.8788,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.08054,
-      "selected_assets": 0,
-      "successful_runs": 0,
-      "visual_rejection_rate": 0.1169,
-      "visual_rejections": 29
-    },
-    "bull market bear market trading": {
-      "attempts": 69,
-      "bayesian_success_rate": 0.0141,
+    "bitcoin server security": {
+      "attempts": 1,
+      "bayesian_success_rate": 0.3333,
       "candidate_count": 0,
-      "confidence": 0.9452,
-      "last_seen": "2026-12-03T08:25:20.877127+00:00",
+      "confidence": 0.2,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
       "post_render_rejections": 0,
-      "rank_score": 0.04669,
+      "rank_score": 0.50202,
       "selected_assets": 0,
       "successful_runs": 0,
       "visual_rejection_rate": 0.0,
       "visual_rejections": 0
     },
-    "cash flow financial analysis": {
+    "bitcoin stablecoin payment": {
+      "attempts": 3,
+      "bayesian_success_rate": 0.4,
+      "candidate_count": 5,
+      "confidence": 0.4286,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
+      "post_render_rejections": 0,
+      "rank_score": 0.48214,
+      "selected_assets": 3,
+      "successful_runs": 1,
+      "visual_rejection_rate": 0.0,
+      "visual_rejections": 0
+    },
+    "bitcoin trader sentiment": {
       "attempts": 3,
       "bayesian_success_rate": 0.4,
       "candidate_count": 23,
       "confidence": 0.4286,
-      "last_seen": "2026-12-03T08:25:20.877127+00:00",
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
       "post_render_rejections": 0,
-      "rank_score": 0.4691,
-      "selected_assets": 6,
+      "rank_score": 0.46258,
+      "selected_assets": 1,
       "successful_runs": 1,
-      "visual_rejection_rate": 0.087,
+      "visual_rejection_rate": 0.1304,
+      "visual_rejections": 3
+    },
+    "bitcoin trading chart": {
+      "attempts": 10,
+      "bayesian_success_rate": 0.1667,
+      "candidate_count": 31,
+      "confidence": 0.7143,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
+      "post_render_rejections": 0,
+      "rank_score": 0.24311,
+      "selected_assets": 4,
+      "successful_runs": 1,
+      "visual_rejection_rate": 0.2258,
+      "visual_rejections": 7
+    },
+    "bitcoin wallet": {
+      "attempts": 2,
+      "bayesian_success_rate": 0.25,
+      "candidate_count": 0,
+      "confidence": 0.3333,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
+      "post_render_rejections": 0,
+      "rank_score": 0.44553,
+      "selected_assets": 0,
+      "successful_runs": 0,
+      "visual_rejection_rate": 0.0,
+      "visual_rejections": 0
+    },
+    "blockchain network": {
+      "attempts": 6,
+      "bayesian_success_rate": 0.25,
+      "candidate_count": 11,
+      "confidence": 0.6,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
+      "post_render_rejections": 0,
+      "rank_score": 0.34163,
+      "selected_assets": 8,
+      "successful_runs": 1,
+      "visual_rejection_rate": 0.1818,
       "visual_rejections": 2
     },
-    "computer security": {
-      "attempts": 20,
-      "bayesian_success_rate": 0.0909,
-      "candidate_count": 150,
-      "confidence": 0.8333,
-      "last_seen": "2026-12-03T05:02:58.530101+00:00",
+    "bull market bear market trading": {
+      "attempts": 4,
+      "bayesian_success_rate": 0.1667,
+      "candidate_count": 4,
+      "confidence": 0.5,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
       "post_render_rejections": 0,
-      "rank_score": 0.151,
-      "selected_assets": 1,
+      "rank_score": 0.20569,
+      "selected_assets": 0,
+      "successful_runs": 0,
+      "visual_rejection_rate": 1.0,
+      "visual_rejections": 4
+    },
+    "computer security": {
+      "attempts": 2,
+      "bayesian_success_rate": 0.5,
+      "candidate_count": 46,
+      "confidence": 0.3333,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
+      "post_render_rejections": 0,
+      "rank_score": 0.52235,
+      "selected_assets": 7,
       "successful_runs": 1,
-      "visual_rejection_rate": 0.1267,
-      "visual_rejections": 19
+      "visual_rejection_rate": 0.0435,
+      "visual_rejections": 2
     },
     "computer server": {
-      "attempts": 37,
-      "bayesian_success_rate": 0.0513,
-      "candidate_count": 289,
-      "confidence": 0.9024,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
+      "attempts": 1,
+      "bayesian_success_rate": 0.6667,
+      "candidate_count": 19,
+      "confidence": 0.2,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
       "post_render_rejections": 0,
-      "rank_score": 0.08397,
+      "rank_score": 0.545,
       "selected_assets": 2,
       "successful_runs": 1,
-      "visual_rejection_rate": 0.128,
-      "visual_rejections": 37
+      "visual_rejection_rate": 0.1579,
+      "visual_rejections": 3
     },
     "crypto market ticker": {
-      "attempts": 69,
-      "bayesian_success_rate": 0.0141,
-      "candidate_count": 2,
-      "confidence": 0.9452,
-      "last_seen": "2026-12-03T08:25:20.877127+00:00",
+      "attempts": 4,
+      "bayesian_success_rate": 0.1667,
+      "candidate_count": 8,
+      "confidence": 0.5,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
       "post_render_rejections": 0,
-      "rank_score": 0.04669,
+      "rank_score": 0.20569,
       "selected_assets": 0,
       "successful_runs": 0,
-      "visual_rejection_rate": 0.0,
-      "visual_rejections": 0
+      "visual_rejection_rate": 1.0,
+      "visual_rejections": 8
     },
     "cryptocurrency exchange trading": {
-      "attempts": 69,
-      "bayesian_success_rate": 0.0141,
-      "candidate_count": 3,
-      "confidence": 0.9452,
-      "last_seen": "2026-12-03T08:25:20.877127+00:00",
-      "post_render_rejections": 0,
-      "rank_score": -0.00331,
-      "selected_assets": 0,
-      "successful_runs": 0,
-      "visual_rejection_rate": 0.3333,
-      "visual_rejections": 1
-    },
-    "cryptography security": {
-      "attempts": 29,
-      "bayesian_success_rate": 0.0968,
-      "candidate_count": 88,
-      "confidence": 0.8788,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.13603,
-      "selected_assets": 10,
-      "successful_runs": 2,
-      "visual_rejection_rate": 0.125,
-      "visual_rejections": 11
-    },
-    "cyber attack": {
-      "attempts": 1,
-      "bayesian_success_rate": 0.3333,
-      "candidate_count": 1,
-      "confidence": 0.2,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.50202,
-      "selected_assets": 0,
-      "successful_runs": 0,
-      "visual_rejection_rate": 0.0,
-      "visual_rejections": 0
-    },
-    "cybersecurity": {
-      "attempts": 29,
-      "bayesian_success_rate": 0.0323,
-      "candidate_count": 0,
-      "confidence": 0.8788,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.09808,
-      "selected_assets": 0,
-      "successful_runs": 0,
-      "visual_rejection_rate": 0.0,
-      "visual_rejections": 0
-    },
-    "cybersecurity breach": {
-      "attempts": 3,
-      "bayesian_success_rate": 0.4,
-      "candidate_count": 0,
-      "confidence": 0.4286,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.48214,
-      "selected_assets": 1,
-      "successful_runs": 1,
-      "visual_rejection_rate": 0.0,
-      "visual_rejections": 0
-    },
-    "digital data network": {
-      "attempts": 27,
-      "bayesian_success_rate": 0.0345,
-      "candidate_count": 181,
-      "confidence": 0.871,
-      "last_seen": "2026-12-03T05:02:58.530101+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.08162,
-      "selected_assets": 0,
-      "successful_runs": 0,
-      "visual_rejection_rate": 0.1492,
-      "visual_rejections": 27
-    },
-    "digital payment": {
-      "attempts": 11,
-      "bayesian_success_rate": 0.1538,
-      "candidate_count": 60,
-      "confidence": 0.7333,
-      "last_seen": "2026-12-02T08:22:55.294574+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.25059,
-      "selected_assets": 16,
-      "successful_runs": 1,
-      "visual_rejection_rate": 0.0667,
-      "visual_rejections": 4
-    },
-    "financial market chart": {
-      "attempts": 7,
-      "bayesian_success_rate": 0.1111,
-      "candidate_count": 12,
-      "confidence": 0.6364,
-      "last_seen": "2026-12-03T08:25:20.877127+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.2202,
-      "selected_assets": 0,
-      "successful_runs": 0,
-      "visual_rejection_rate": 0.3333,
-      "visual_rejections": 4
-    },
-    "financial market liquidity": {
-      "attempts": 1,
-      "bayesian_success_rate": 0.3333,
-      "candidate_count": 1,
-      "confidence": 0.2,
-      "last_seen": "2026-12-03T08:25:20.877127+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.50202,
-      "selected_assets": 0,
-      "successful_runs": 0,
-      "visual_rejection_rate": 0.0,
-      "visual_rejections": 0
-    },
-    "financial transaction": {
-      "attempts": 5,
-      "bayesian_success_rate": 0.1429,
-      "candidate_count": 0,
-      "confidence": 0.5556,
-      "last_seen": "2026-12-02T08:22:55.294574+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.322,
-      "selected_assets": 0,
-      "successful_runs": 0,
-      "visual_rejection_rate": 0.0,
-      "visual_rejections": 0
-    },
-    "fintech payment": {
-      "attempts": 7,
-      "bayesian_success_rate": 0.1111,
-      "candidate_count": 0,
-      "confidence": 0.6364,
-      "last_seen": "2026-12-02T08:22:55.294574+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.2702,
-      "selected_assets": 0,
-      "successful_runs": 0,
-      "visual_rejection_rate": 0.0,
-      "visual_rejections": 0
-    },
-    "industrial computer hardware": {
       "attempts": 4,
       "bayesian_success_rate": 0.1667,
       "candidate_count": 12,
       "confidence": 0.5,
-      "last_seen": "2026-12-02T10:12:19.145994+00:00",
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
       "post_render_rejections": 0,
-      "rank_score": 0.33069,
+      "rank_score": 0.20569,
       "selected_assets": 0,
       "successful_runs": 0,
-      "visual_rejection_rate": 0.1667,
+      "visual_rejection_rate": 1.0,
+      "visual_rejections": 12
+    },
+    "cybersecurity": {
+      "attempts": 15,
+      "bayesian_success_rate": 0.0588,
+      "candidate_count": 0,
+      "confidence": 0.7895,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
+      "post_render_rejections": 0,
+      "rank_score": 0.1642,
+      "selected_assets": 0,
+      "successful_runs": 0,
+      "visual_rejection_rate": 0.0,
+      "visual_rejections": 0
+    },
+    "digital data network": {
+      "attempts": 1,
+      "bayesian_success_rate": 0.3333,
+      "candidate_count": 10,
+      "confidence": 0.2,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
+      "post_render_rejections": 0,
+      "rank_score": 0.47202,
+      "selected_assets": 0,
+      "successful_runs": 0,
+      "visual_rejection_rate": 0.2,
       "visual_rejections": 2
     },
-    "market panic": {
-      "attempts": 14,
-      "bayesian_success_rate": 0.0625,
-      "candidate_count": 60,
-      "confidence": 0.7778,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.17263,
-      "selected_assets": 0,
-      "successful_runs": 0,
-      "visual_rejection_rate": 0.0,
-      "visual_rejections": 0
-    },
-    "market selloff": {
-      "attempts": 12,
-      "bayesian_success_rate": 0.0714,
-      "candidate_count": 60,
-      "confidence": 0.75,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.19244,
-      "selected_assets": 0,
-      "successful_runs": 0,
-      "visual_rejection_rate": 0.0,
-      "visual_rejections": 0
-    },
-    "mining facility": {
-      "attempts": 5,
-      "bayesian_success_rate": 0.1429,
-      "candidate_count": 0,
-      "confidence": 0.5556,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.322,
-      "selected_assets": 0,
-      "successful_runs": 0,
-      "visual_rejection_rate": 0.0,
-      "visual_rejections": 0
-    },
-    "mining hardware": {
-      "attempts": 8,
-      "bayesian_success_rate": 0.1,
-      "candidate_count": 43,
-      "confidence": 0.6667,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.22209,
-      "selected_assets": 0,
-      "successful_runs": 0,
-      "visual_rejection_rate": 0.186,
-      "visual_rejections": 8
-    },
-    "money transfer banking": {
+    "digital payment": {
       "attempts": 2,
-      "bayesian_success_rate": 0.5,
-      "candidate_count": 8,
+      "bayesian_success_rate": 0.25,
+      "candidate_count": 2,
       "confidence": 0.3333,
-      "last_seen": "2026-12-03T08:25:20.877127+00:00",
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
       "post_render_rejections": 0,
-      "rank_score": 0.45387,
+      "rank_score": 0.44553,
+      "selected_assets": 0,
+      "successful_runs": 0,
+      "visual_rejection_rate": 0.0,
+      "visual_rejections": 0
+    },
+    "financial market chart": {
+      "attempts": 9,
+      "bayesian_success_rate": 0.1818,
+      "candidate_count": 7,
+      "confidence": 0.6923,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
+      "post_render_rejections": 0,
+      "rank_score": 0.25267,
       "selected_assets": 4,
       "successful_runs": 1,
-      "visual_rejection_rate": 0.5,
-      "visual_rejections": 4
+      "visual_rejection_rate": 0.2857,
+      "visual_rejections": 2
+    },
+    "industrial computer hardware": {
+      "attempts": 3,
+      "bayesian_success_rate": 0.4,
+      "candidate_count": 21,
+      "confidence": 0.4286,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
+      "post_render_rejections": 0,
+      "rank_score": 0.43929,
+      "selected_assets": 1,
+      "successful_runs": 1,
+      "visual_rejection_rate": 0.2857,
+      "visual_rejections": 6
+    },
+    "mining facility": {
+      "attempts": 1,
+      "bayesian_success_rate": 0.6667,
+      "candidate_count": 1,
+      "confidence": 0.2,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
+      "post_render_rejections": 0,
+      "rank_score": 0.56869,
+      "selected_assets": 2,
+      "successful_runs": 1,
+      "visual_rejection_rate": 0.0,
+      "visual_rejections": 0
     },
     "quantum computer": {
-      "attempts": 26,
-      "bayesian_success_rate": 0.0714,
-      "candidate_count": 141,
-      "confidence": 0.8667,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
+      "attempts": 4,
+      "bayesian_success_rate": 0.3333,
+      "candidate_count": 0,
+      "confidence": 0.5,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
       "post_render_rejections": 0,
-      "rank_score": 0.09777,
-      "selected_assets": 9,
-      "successful_runs": 1,
-      "visual_rejection_rate": 0.2695,
-      "visual_rejections": 38
-    },
-    "quantum computing cybersecurity": {
-      "attempts": 39,
-      "bayesian_success_rate": 0.122,
-      "candidate_count": 64,
-      "confidence": 0.907,
-      "last_seen": "2026-12-03T08:25:20.877127+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.09471,
-      "selected_assets": 14,
-      "successful_runs": 4,
-      "visual_rejection_rate": 0.4688,
-      "visual_rejections": 30
-    },
-    "server facility": {
-      "attempts": 18,
-      "bayesian_success_rate": 0.3,
-      "candidate_count": 12,
-      "confidence": 0.8182,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.26033,
-      "selected_assets": 6,
-      "successful_runs": 5,
-      "visual_rejection_rate": 0.5833,
-      "visual_rejections": 7
-    },
-    "server room": {
-      "attempts": 23,
-      "bayesian_success_rate": 0.08,
-      "candidate_count": 21,
-      "confidence": 0.8519,
-      "last_seen": "2026-12-03T05:02:58.530101+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.15243,
+      "rank_score": 0.43903,
       "selected_assets": 1,
       "successful_runs": 1,
       "visual_rejection_rate": 0.0,
       "visual_rejections": 0
     },
-    "server security": {
-      "attempts": 3,
-      "bayesian_success_rate": 0.4,
-      "candidate_count": 19,
-      "confidence": 0.4286,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
+    "quantum computing cybersecurity": {
+      "attempts": 0,
+      "bayesian_success_rate": 0.6667,
+      "candidate_count": 0,
+      "confidence": 0.2,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
       "post_render_rejections": 0,
-      "rank_score": 0.37162,
+      "rank_score": 0.56869,
       "selected_assets": 1,
       "successful_runs": 1,
-      "visual_rejection_rate": 0.7368,
-      "visual_rejections": 14
+      "visual_rejection_rate": 0.0,
+      "visual_rejections": 0
     },
-    "stock market ticker": {
-      "attempts": 5,
-      "bayesian_success_rate": 0.1429,
+    "server facility": {
+      "attempts": 0,
+      "bayesian_success_rate": 0.6667,
       "candidate_count": 0,
-      "confidence": 0.5556,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
+      "confidence": 0.2,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
       "post_render_rejections": 0,
-      "rank_score": 0.322,
+      "rank_score": 0.56869,
+      "selected_assets": 1,
+      "successful_runs": 1,
+      "visual_rejection_rate": 0.0,
+      "visual_rejections": 0
+    },
+    "server room": {
+      "attempts": 1,
+      "bayesian_success_rate": 0.3333,
+      "candidate_count": 2,
+      "confidence": 0.2,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
+      "post_render_rejections": 0,
+      "rank_score": 0.50202,
+      "selected_assets": 0,
+      "successful_runs": 0,
+      "visual_rejection_rate": 0.0,
+      "visual_rejections": 0
+    },
+    "stablecoin payment": {
+      "attempts": 1,
+      "bayesian_success_rate": 0.3333,
+      "candidate_count": 0,
+      "confidence": 0.2,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
+      "post_render_rejections": 0,
+      "rank_score": 0.50202,
       "selected_assets": 0,
       "successful_runs": 0,
       "visual_rejection_rate": 0.0,
       "visual_rejections": 0
     },
     "stock market trading screen": {
-      "attempts": 9,
-      "bayesian_success_rate": 0.2727,
-      "candidate_count": 24,
-      "confidence": 0.6923,
-      "last_seen": "2026-12-03T05:02:58.530101+00:00",
+      "attempts": 1,
+      "bayesian_success_rate": 0.6667,
+      "candidate_count": 10,
+      "confidence": 0.2,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
       "post_render_rejections": 0,
-      "rank_score": 0.28347,
-      "selected_assets": 4,
-      "successful_runs": 2,
-      "visual_rejection_rate": 0.5,
-      "visual_rejections": 12
-    },
-    "trader computer monitors": {
-      "attempts": 3,
-      "bayesian_success_rate": 0.4,
-      "candidate_count": 31,
-      "confidence": 0.4286,
-      "last_seen": "2026-12-03T08:25:20.877127+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.39021,
-      "selected_assets": 11,
+      "rank_score": 0.49369,
+      "selected_assets": 1,
       "successful_runs": 1,
-      "visual_rejection_rate": 0.6129,
-      "visual_rejections": 19
+      "visual_rejection_rate": 0.5,
+      "visual_rejections": 5
     },
     "trader emotion": {
-      "attempts": 6,
-      "bayesian_success_rate": 0.125,
-      "candidate_count": 0,
-      "confidence": 0.6,
-      "last_seen": "2026-12-03T08:25:20.877127+00:00",
+      "attempts": 4,
+      "bayesian_success_rate": 0.3333,
+      "candidate_count": 1,
+      "confidence": 0.5,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
       "post_render_rejections": 0,
-      "rank_score": 0.2939,
-      "selected_assets": 0,
-      "successful_runs": 0,
-      "visual_rejection_rate": 0.0,
-      "visual_rejections": 0
-    },
-    "trader sentiment": {
-      "attempts": 13,
-      "bayesian_success_rate": 0.0667,
-      "candidate_count": 10,
-      "confidence": 0.7647,
-      "last_seen": "2026-12-03T06:39:36.162430+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.18199,
-      "selected_assets": 0,
-      "successful_runs": 0,
-      "visual_rejection_rate": 0.0,
-      "visual_rejections": 0
+      "rank_score": 0.28903,
+      "selected_assets": 1,
+      "successful_runs": 1,
+      "visual_rejection_rate": 1.0,
+      "visual_rejections": 5
     },
     "trading desk monitors": {
-      "attempts": 6,
-      "bayesian_success_rate": 0.125,
-      "candidate_count": 11,
-      "confidence": 0.6,
-      "last_seen": "2026-12-03T08:25:20.877127+00:00",
-      "post_render_rejections": 0,
-      "rank_score": 0.2939,
-      "selected_assets": 0,
-      "successful_runs": 0,
-      "visual_rejection_rate": 0.0,
-      "visual_rejections": 0
-    },
-    "trading floor": {
-      "attempts": 1,
-      "bayesian_success_rate": 0.3333,
+      "attempts": 2,
+      "bayesian_success_rate": 0.25,
       "candidate_count": 0,
-      "confidence": 0.2,
-      "last_seen": "2026-12-03T08:25:20.877127+00:00",
+      "confidence": 0.3333,
+      "last_seen": "2026-12-03T11:18:45.975324+00:00",
       "post_render_rejections": 0,
-      "rank_score": 0.50202,
+      "rank_score": 0.44553,
       "selected_assets": 0,
       "successful_runs": 0,
       "visual_rejection_rate": 0.0,
       "visual_rejections": 0
     }
   },
-  "run_count": 16,
+  "run_count": 1,
   "runs": [
     {
-      "broll_audit_path": null,
-      "broll_summary": {},
-      "pipeline": "story",
-      "queries": {},
-      "recorded_at_utc": "2026-12-02T03:13:46.213404+00:00",
-      "run_id": "46785427437",
-      "stage_timings": {
-        "broll_engine_operation": {
-          "average_seconds": 31.19,
-          "count": 13,
-          "max_seconds": 54.906,
-          "total_seconds": 405.465
-        }
-      }
-    },
-    {
-      "broll_audit_path": null,
-      "broll_summary": {},
-      "pipeline": "daily",
-      "queries": {},
-      "recorded_at_utc": "2026-12-02T06:51:42.761972+00:00",
-      "run_id": "46827186149",
-      "stage_timings": {
-        "audio_concat": {
-          "average_seconds": 0.26,
-          "count": 1,
-          "max_seconds": 0.26,
-          "total_seconds": 0.26
-        },
-        "broll_download": {
-          "average_seconds": 0.786,
-          "count": 17,
-          "max_seconds": 2.417,
-          "total_seconds": 13.368
-        },
-        "broll_engine_operation": {
-          "average_seconds": 176.351,
-          "count": 1,
-          "max_seconds": 176.351,
-          "total_seconds": 176.351
-        },
-        "broll_episode_candidate_reuse": {
-          "average_seconds": 0.0,
-          "count": 1,
-          "max_seconds": 0.0,
-          "total_seconds": 0.0
-        },
-        "broll_ffprobe_duration": {
-          "average_seconds": 0.108,
-          "count": 12,
-          "max_seconds": 0.2,
-          "total_seconds": 1.302
-        },
-        "broll_openclip_screening": {
-          "average_seconds": 3.599,
-          "count": 17,
-          "max_seconds": 9.721,
-          "total_seconds": 61.178
-        },
-        "broll_pixabay_search": {
-          "average_seconds": 0.231,
-          "count": 1,
-          "max_seconds": 0.231,
-          "total_seconds": 0.231
-        },
-        "tts_synthesis": {
-          "average_seconds": 9.103,
-          "count": 1,
-          "max_seconds": 9.103,
-          "total_seconds": 9.103
-        }
-      }
-    },
-    {
-      "broll_audit_path": "daily_broll_audit.json",
+      "broll_audit_path": "story_broll_manifest.json",
       "broll_summary": {
-        "main": {
-          "budget": {
-            "elapsed_scope": "active_broll_operations_only",
-            "elapsed_seconds": 186.66,
-            "limits": {
-              "api_requests": 24,
-              "downloads": 40,
-              "elapsed_seconds": 480,
-              "image_api_requests": 8,
-              "image_scores": 24,
-              "video_scores": 90
-            },
-            "operation_depth": 0,
-            "remaining": {
-              "api_requests": 22,
-              "downloads": 0,
-              "elapsed_seconds": 480,
-              "image_api_requests": 5,
-              "image_scores": 5,
-              "video_scores": 69
-            },
-            "used": {
-              "api_requests": 2,
-              "downloads": 40,
-              "elapsed_seconds": 0,
-              "image_api_requests": 3,
-              "image_scores": 19,
-              "video_scores": 21
-            }
+        "budget": {
+          "elapsed_scope": "active_broll_operations_only",
+          "elapsed_seconds": 248.69,
+          "limits": {
+            "api_requests": 24,
+            "downloads": 60,
+            "elapsed_seconds": 480,
+            "image_api_requests": 12,
+            "image_scores": 24,
+            "video_scores": 90
           },
-          "max_visual_similarity": 0.2772,
-          "mean_selected_visual_similarity": 0.2483,
-          "mean_visual_similarity": 0.175,
-          "min_visual_similarity": 0.0994,
-          "pipeline_stages": {
-            "candidates_seen": 36,
-            "cross_scene_pool_reuses": 0,
-            "download_failures": 0,
-            "metadata_accepted": 30,
-            "metadata_rejected": 6,
-            "planned_queries": 12,
-            "provider_errors": 0,
-            "query_cache_hits": 0,
-            "query_cooldown_skips": 0,
-            "search_requests": 2,
-            "selected_assets": 1,
-            "visual_accepted": 8,
-            "visual_cache_hits": 0,
-            "visual_rejected": 13,
-            "visual_screened": 21
+          "operation_depth": 0,
+          "remaining": {
+            "api_requests": 19,
+            "downloads": 2,
+            "elapsed_seconds": 480,
+            "image_api_requests": 0,
+            "image_scores": 0,
+            "video_scores": 0
           },
-          "rejection_reasons": {
-            "no_matching_scene_concept": 6,
-            "visual_similarity_below_threshold": 13
-          },
-          "visual_accepted": 8,
-          "visual_model": "OpenCLIP ViT-B-32 laion2b_s34b_b79k",
-          "visual_rejected": 13,
-          "visual_scores_available": 21,
-          "visual_screens": 21
+          "used": {
+            "api_requests": 5,
+            "downloads": 58,
+            "elapsed_seconds": 0,
+            "image_api_requests": 12,
+            "image_scores": 24,
+            "video_scores": 90
+          }
         },
-        "short": {
-          "budget": {
-            "elapsed_scope": "active_broll_operations_only",
-            "elapsed_seconds": 187.0,
-            "limits": {
-              "api_requests": 24,
-              "downloads": 40,
-              "elapsed_seconds": 480,
-              "image_api_requests": 8,
-              "image_scores": 24,
-              "video_scores": 90
-            },
-            "operation_depth": 0,
-            "remaining": {
-              "api_requests": 21,
-              "downloads": 0,
-              "elapsed_seconds": 480,
-              "image_api_requests": 4,
-              "image_scores": 5,
-              "video_scores": 69
-            },
-            "used": {
-              "api_requests": 3,
-              "downloads": 40,
-              "elapsed_seconds": 0,
-              "image_api_requests": 4,
-              "image_scores": 19,
-              "video_scores": 21
-            }
-          },
-          "max_visual_similarity": 0.2772,
-          "mean_selected_visual_similarity": 0.2483,
-          "mean_visual_similarity": 0.175,
-          "min_visual_similarity": 0.0994,
-          "pipeline_stages": {
-            "candidates_seen": 47,
-            "cross_scene_pool_reuses": 0,
-            "download_failures": 0,
-            "metadata_accepted": 41,
-            "metadata_rejected": 6,
-            "planned_queries": 18,
-            "provider_errors": 0,
-            "query_cache_hits": 0,
-            "query_cooldown_skips": 0,
-            "search_requests": 3,
-            "selected_assets": 1,
-            "visual_accepted": 8,
-            "visual_cache_hits": 0,
-            "visual_rejected": 13,
-            "visual_screened": 21
-          },
-          "rejection_reasons": {
-            "no_matching_scene_concept": 6,
-            "visual_similarity_below_threshold": 13
-          },
-          "visual_accepted": 8,
-          "visual_model": "OpenCLIP ViT-B-32 laion2b_s34b_b79k",
-          "visual_rejected": 13,
-          "visual_scores_available": 21,
-          "visual_screens": 21
-        }
+        "max_visual_similarity": 0.3081,
+        "mean_selected_visual_similarity": 0.2403,
+        "mean_visual_similarity": 0.1851,
+        "min_visual_similarity": 0.0924,
+        "pipeline_stages": {
+          "candidates_seen": 178,
+          "cross_scene_pool_reuses": 228,
+          "download_failures": 0,
+          "metadata_accepted": 151,
+          "metadata_rejected": 27,
+          "planned_queries": 290,
+          "provider_errors": 0,
+          "query_cache_hits": 0,
+          "query_cooldown_skips": 0,
+          "search_requests": 5,
+          "selected_assets": 17,
+          "visual_accepted": 42,
+          "visual_cache_hits": 3,
+          "visual_rejected": 109,
+          "visual_screened": 151
+        },
+        "rejection_reasons": {
+          "no_matching_scene_concept": 27,
+          "visual_similarity_below_threshold": 109
+        },
+        "visual_accepted": 42,
+        "visual_model": "OpenCLIP ViT-B-32 laion2b_s34b_b79k",
+        "visual_rejected": 109,
+        "visual_scores_available": 151,
+        "visual_screens": 151
       },
-      "pipeline": "daily",
+      "pipeline": "story",
       "queries": {
-        "bitcoin digital payment": {
+        "['bitcoin bitcoin mining rigs', 'bitcoin mining hardware', 'industrial computer hardware', 'bitcoin mining facility', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
+          "attempts": 0,
+          "candidate_count": 0,
+          "post_render_rejections": 0,
+          "selected": true,
+          "selected_assets": 1,
+          "visual_rejections": 0
+        },
+        "['bitcoin blockchain transaction', 'bitcoin wallet', 'blockchain network', 'digital data network', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
+          "attempts": 0,
+          "candidate_count": 0,
+          "post_render_rejections": 0,
+          "selected": true,
+          "selected_assets": 1,
+          "visual_rejections": 0
+        },
+        "['bitcoin coin', 'bitcoin blockchain network', 'bitcoin trading chart', 'blockchain network', 'digital data network', 'computer server']": {
+          "attempts": 0,
+          "candidate_count": 0,
+          "post_render_rejections": 0,
+          "selected": true,
+          "selected_assets": 1,
+          "visual_rejections": 0
+        },
+        "['bitcoin price decline trading chart', 'financial market chart', 'trading desk monitors', 'stock market ticker', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
+          "attempts": 0,
+          "candidate_count": 0,
+          "post_render_rejections": 0,
+          "selected": true,
+          "selected_assets": 1,
+          "visual_rejections": 0
+        },
+        "['bitcoin quantum computer', 'cybersecurity', 'computer security', 'server room', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
+          "attempts": 0,
+          "candidate_count": 0,
+          "post_render_rejections": 0,
+          "selected": true,
+          "selected_assets": 4,
+          "visual_rejections": 0
+        },
+        "['bitcoin quantum computing cybersecurity', 'bitcoin cryptography security', 'bitcoin quantum computer', 'cybersecurity', 'computer security', 'server room']": {
+          "attempts": 0,
+          "candidate_count": 0,
+          "post_render_rejections": 0,
+          "selected": true,
+          "selected_assets": 1,
+          "visual_rejections": 0
+        },
+        "['bitcoin stablecoin payment', 'bitcoin digital payment', 'bitcoin fintech payment network', 'digital payment', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
+          "attempts": 0,
+          "candidate_count": 0,
+          "post_render_rejections": 0,
+          "selected": true,
+          "selected_assets": 1,
+          "visual_rejections": 0
+        },
+        "['bitcoin trader sentiment', 'trader emotion', 'stock market trading screen', 'financial market chart', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
+          "attempts": 0,
+          "candidate_count": 0,
+          "post_render_rejections": 0,
+          "selected": true,
+          "selected_assets": 1,
+          "visual_rejections": 0
+        },
+        "['bitcoin trading chart', 'blockchain network', 'digital data network', 'computer server', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
+          "attempts": 0,
+          "candidate_count": 0,
+          "post_render_rejections": 0,
+          "selected": true,
+          "selected_assets": 2,
+          "visual_rejections": 0
+        },
+        "['financial market chart', 'bitcoin price decline trading chart', 'trading desk monitors', 'stock market ticker', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
+          "attempts": 0,
+          "candidate_count": 0,
+          "post_render_rejections": 0,
+          "selected": true,
+          "selected_assets": 1,
+          "visual_rejections": 0
+        },
+        "['financial market chart', 'trading desk monitors', 'stock market ticker', 'bitcoin global economy', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
+          "attempts": 0,
+          "candidate_count": 0,
+          "post_render_rejections": 0,
+          "selected": true,
+          "selected_assets": 1,
+          "visual_rejections": 0
+        },
+        "['mining facility', 'industrial computer hardware', 'bitcoin mining rigs', 'mining hardware', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
+          "attempts": 0,
+          "candidate_count": 0,
+          "post_render_rejections": 0,
+          "selected": true,
+          "selected_assets": 1,
+          "visual_rejections": 0
+        },
+        "['quantum computer', 'cybersecurity', 'computer security', 'server room', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
+          "attempts": 0,
+          "candidate_count": 0,
+          "post_render_rejections": 0,
+          "selected": true,
+          "selected_assets": 1,
+          "visual_rejections": 0
+        },
+        "bitcoin bitcoin mining rigs": {
+          "attempts": 3,
+          "candidate_count": 13,
+          "post_render_rejections": 0,
+          "selected": true,
+          "selected_assets": 2,
+          "visual_rejections": 2
+        },
+        "bitcoin blockchain network": {
           "attempts": 1,
           "candidate_count": 0,
           "post_render_rejections": 0,
           "selected": false,
           "selected_assets": 0,
           "visual_rejections": 0
+        },
+        "bitcoin blockchain transaction": {
+          "attempts": 2,
+          "candidate_count": 0,
+          "post_render_rejections": 0,
+          "selected": true,
+          "selected_assets": 1,
+          "visual_rejections": 0
+        },
+        "bitcoin coin": {
+          "attempts": 1,
+          "candidate_count": 1,
+          "post_render_rejections": 0,
+          "selected": true,
+          "selected_assets": 9,
+          "visual_rejections": 0
+        },
+        "bitcoin cryptography security": {
+          "attempts": 1,
+          "candidate_count": 0,
+          "post_render_rejections": 0,
+          "selected": false,
+          "selected_assets": 0,
+          "visual_rejections": 0
+        },
+        "bitcoin cybersecurity breach": {
+          "attempts": 1,
+          "candidate_count": 0,
+          "post_render_rejections": 0,
+          "selected": false,
+          "selected_assets": 0,
+          "visual_rejections": 0
+        },
+        "bitcoin digital payment": {
+          "attempts": 3,
+          "candidate_count": 25,
+          "post_render_rejections": 0,
+          "selected": true,
+          "selected_assets": 5,
+          "visual_rejections": 9
         },
         "bitcoin fintech payment network": {
           "attempts": 1,
@@ -1188,353 +917,9 @@
           "selected_assets": 0,
           "visual_rejections": 0
         },
-        "bitcoin mining rigs": {
-          "attempts": 6,
-          "candidate_count": 40,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 22
-        },
-        "bitcoin stablecoin payment": {
-          "attempts": 2,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "digital payment": {
-          "attempts": 11,
-          "candidate_count": 60,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 16,
-          "visual_rejections": 4
-        },
-        "financial market chart": {
-          "attempts": 2,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "financial transaction": {
-          "attempts": 5,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "fintech payment": {
-          "attempts": 7,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "industrial computer hardware": {
-          "attempts": 2,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "server facility": {
-          "attempts": 4,
-          "candidate_count": 2,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 2,
-          "visual_rejections": 0
-        },
-        "stock market ticker": {
-          "attempts": 2,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "trading desk monitors": {
-          "attempts": 2,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        }
-      },
-      "recorded_at_utc": "2026-12-02T08:22:55.294574+00:00",
-      "run_id": "46832982552",
-      "stage_timings": {
-        "audio_concat": {
-          "average_seconds": 0.266,
-          "count": 1,
-          "max_seconds": 0.266,
-          "total_seconds": 0.266
-        },
-        "audio_mix": {
-          "average_seconds": 11.412,
-          "count": 1,
-          "max_seconds": 11.412,
-          "total_seconds": 11.412
-        },
-        "base_video_concat": {
-          "average_seconds": 0.444,
-          "count": 1,
-          "max_seconds": 0.444,
-          "total_seconds": 0.444
-        },
-        "broll_download": {
-          "average_seconds": 0.265,
-          "count": 21,
-          "max_seconds": 2.006,
-          "total_seconds": 5.562
-        },
-        "broll_engine_operation": {
-          "average_seconds": 62.332,
-          "count": 3,
-          "max_seconds": 125.043,
-          "total_seconds": 186.995
-        },
-        "broll_episode_candidate_reuse": {
-          "average_seconds": 0.0,
-          "count": 3,
-          "max_seconds": 0.001,
-          "total_seconds": 0.001
-        },
-        "broll_ffprobe_duration": {
-          "average_seconds": 0.074,
-          "count": 9,
-          "max_seconds": 0.087,
-          "total_seconds": 0.666
-        },
-        "broll_openclip_screening": {
-          "average_seconds": 1.479,
-          "count": 21,
-          "max_seconds": 9.055,
-          "total_seconds": 31.064
-        },
-        "broll_pixabay_search": {
-          "average_seconds": 0.175,
-          "count": 3,
-          "max_seconds": 0.191,
-          "total_seconds": 0.525
-        },
-        "final_avatar_mux": {
-          "average_seconds": 1257.144,
-          "count": 1,
-          "max_seconds": 1257.144,
-          "total_seconds": 1257.144
-        },
-        "main_render_total": {
-          "average_seconds": 2476.098,
-          "count": 1,
-          "max_seconds": 2476.098,
-          "total_seconds": 2476.098
-        },
-        "slide_broll_decode": {
-          "average_seconds": 0.0,
-          "count": 4,
-          "max_seconds": 0.0,
-          "total_seconds": 0.0
-        },
-        "slide_browser_capture": {
-          "average_seconds": 181.653,
-          "count": 4,
-          "max_seconds": 233.322,
-          "total_seconds": 726.611
-        },
-        "slide_browser_setup": {
-          "average_seconds": 0.03,
-          "count": 4,
-          "max_seconds": 0.053,
-          "total_seconds": 0.119
-        },
-        "slide_ffmpeg_encode": {
-          "average_seconds": 66.739,
-          "count": 4,
-          "max_seconds": 89.68,
-          "total_seconds": 266.955
-        },
-        "slide_layout_prepare_and_audit": {
-          "average_seconds": 0.057,
-          "count": 4,
-          "max_seconds": 0.065,
-          "total_seconds": 0.226
-        },
-        "slide_motion_capture": {
-          "average_seconds": 180.136,
-          "count": 4,
-          "max_seconds": 231.902,
-          "total_seconds": 720.543
-        },
-        "slide_poster_capture": {
-          "average_seconds": 1.243,
-          "count": 4,
-          "max_seconds": 1.532,
-          "total_seconds": 4.97
-        },
-        "slide_total": {
-          "average_seconds": 248.43,
-          "count": 4,
-          "max_seconds": 323.038,
-          "total_seconds": 993.72
-        },
-        "tts_synthesis": {
-          "average_seconds": 12.156,
-          "count": 1,
-          "max_seconds": 12.156,
-          "total_seconds": 12.156
-        }
-      }
-    },
-    {
-      "broll_audit_path": "story_broll_manifest.json",
-      "broll_summary": {
-        "budget": {
-          "elapsed_scope": "active_broll_operations_only",
-          "elapsed_seconds": 233.46,
-          "limits": {
-            "api_requests": 24,
-            "downloads": 40,
-            "elapsed_seconds": 480,
-            "image_api_requests": 8,
-            "image_scores": 24,
-            "video_scores": 90
-          },
-          "operation_depth": 0,
-          "remaining": {
-            "api_requests": 13,
-            "downloads": 0,
-            "elapsed_seconds": 480,
-            "image_api_requests": 0,
-            "image_scores": 10,
-            "video_scores": 50
-          },
-          "used": {
-            "api_requests": 11,
-            "downloads": 40,
-            "elapsed_seconds": 0,
-            "image_api_requests": 8,
-            "image_scores": 14,
-            "video_scores": 40
-          }
-        },
-        "max_visual_similarity": 0.2771,
-        "mean_selected_visual_similarity": 0.2438,
-        "mean_visual_similarity": 0.1791,
-        "min_visual_similarity": 0.0855,
-        "pipeline_stages": {
-          "candidates_seen": 330,
-          "cross_scene_pool_reuses": 259,
-          "download_failures": 0,
-          "metadata_accepted": 144,
-          "metadata_rejected": 186,
-          "planned_queries": 179,
-          "provider_errors": 0,
-          "query_cache_hits": 13,
-          "query_cooldown_skips": 0,
-          "search_requests": 11,
-          "selected_assets": 7,
-          "visual_accepted": 20,
-          "visual_cache_hits": 18,
-          "visual_rejected": 122,
-          "visual_screened": 142
-        },
-        "rejection_reasons": {
-          "insufficient_topic_overlap": 116,
-          "no_matching_scene_concept": 70,
-          "visual_similarity_below_threshold": 122
-        },
-        "visual_accepted": 20,
-        "visual_model": "OpenCLIP ViT-B-32 laion2b_s34b_b79k",
-        "visual_rejected": 122,
-        "visual_scores_available": 142,
-        "visual_screens": 142
-      },
-      "pipeline": "story",
-      "queries": {
-        "['bitcoin coin', 'bitcoin blockchain network', 'bitcoin trading chart', 'blockchain network', 'digital data network', 'computer server']": {
-          "attempts": 0,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 5,
-          "visual_rejections": 0
-        },
-        "['bitcoin quantum computing cybersecurity', 'bitcoin cryptography security', 'bitcoin quantum computer', 'cybersecurity', 'computer security', 'server room']": {
-          "attempts": 0,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 1,
-          "visual_rejections": 0
-        },
-        "bitcoin bitcoin etf trading": {
-          "attempts": 3,
-          "candidate_count": 20,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin bitcoin mining rigs": {
-          "attempts": 2,
-          "candidate_count": 2,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin blockchain network": {
-          "attempts": 29,
-          "candidate_count": 125,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 14,
-          "visual_rejections": 31
-        },
-        "bitcoin blockchain transaction": {
-          "attempts": 2,
-          "candidate_count": 2,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin coin": {
-          "attempts": 42,
-          "candidate_count": 337,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 13,
-          "visual_rejections": 5
-        },
-        "bitcoin cryptography security": {
-          "attempts": 8,
-          "candidate_count": 10,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
         "bitcoin fund flows": {
           "attempts": 2,
-          "candidate_count": 2,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin institutional investment": {
-          "attempts": 1,
-          "candidate_count": 2,
+          "candidate_count": 0,
           "post_render_rejections": 0,
           "selected": false,
           "selected_assets": 0,
@@ -1542,1247 +927,213 @@
         },
         "bitcoin mining facility": {
           "attempts": 1,
-          "candidate_count": 2,
+          "candidate_count": 6,
           "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
+          "selected": true,
+          "selected_assets": 1,
           "visual_rejections": 0
         },
         "bitcoin mining hardware": {
-          "attempts": 1,
-          "candidate_count": 3,
+          "attempts": 4,
+          "candidate_count": 27,
           "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
+          "selected": true,
+          "selected_assets": 4,
+          "visual_rejections": 17
         },
-        "bitcoin mining rigs": {
+        "bitcoin price decline trading chart": {
           "attempts": 2,
-          "candidate_count": 4,
+          "candidate_count": 1,
           "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin onchain data": {
-          "attempts": 1,
-          "candidate_count": 2,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
+          "selected": true,
+          "selected_assets": 2,
           "visual_rejections": 0
         },
         "bitcoin quantum computer": {
           "attempts": 11,
-          "candidate_count": 42,
+          "candidate_count": 45,
           "post_render_rejections": 0,
           "selected": true,
-          "selected_assets": 1,
+          "selected_assets": 11,
           "visual_rejections": 20
         },
         "bitcoin quantum computing cybersecurity": {
-          "attempts": 8,
-          "candidate_count": 20,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 1,
-          "visual_rejections": 0
-        },
-        "bitcoin trading chart": {
-          "attempts": 14,
-          "candidate_count": 52,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin wallet": {
-          "attempts": 2,
-          "candidate_count": 3,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 1
-        },
-        "blockchain network": {
-          "attempts": 15,
-          "candidate_count": 113,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 15
-        },
-        "computer security": {
-          "attempts": 10,
-          "candidate_count": 56,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 10
-        },
-        "computer server": {
-          "attempts": 15,
-          "candidate_count": 86,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 15
-        },
-        "cryptography security": {
-          "attempts": 6,
-          "candidate_count": 20,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "cybersecurity": {
-          "attempts": 15,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "digital data network": {
-          "attempts": 15,
-          "candidate_count": 85,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 15
-        },
-        "financial market chart": {
-          "attempts": 3,
-          "candidate_count": 6,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "industrial computer hardware": {
-          "attempts": 2,
-          "candidate_count": 12,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 2
-        },
-        "market panic": {
-          "attempts": 4,
-          "candidate_count": 20,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "market selloff": {
-          "attempts": 3,
-          "candidate_count": 20,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "mining facility": {
-          "attempts": 2,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "mining hardware": {
           "attempts": 1,
-          "candidate_count": 1,
+          "candidate_count": 0,
           "post_render_rejections": 0,
           "selected": false,
           "selected_assets": 0,
           "visual_rejections": 0
         },
-        "quantum computer": {
-          "attempts": 7,
-          "candidate_count": 24,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 4
-        },
-        "quantum computing cybersecurity": {
-          "attempts": 9,
-          "candidate_count": 20,
+        "bitcoin server security": {
+          "attempts": 1,
+          "candidate_count": 0,
           "post_render_rejections": 0,
           "selected": false,
           "selected_assets": 0,
           "visual_rejections": 0
         },
-        "server facility": {
-          "attempts": 5,
+        "bitcoin stablecoin payment": {
+          "attempts": 3,
           "candidate_count": 5,
           "post_render_rejections": 0,
           "selected": true,
-          "selected_assets": 1,
+          "selected_assets": 3,
           "visual_rejections": 0
         },
-        "server room": {
+        "bitcoin trader sentiment": {
+          "attempts": 3,
+          "candidate_count": 23,
+          "post_render_rejections": 0,
+          "selected": true,
+          "selected_assets": 1,
+          "visual_rejections": 3
+        },
+        "bitcoin trading chart": {
           "attempts": 10,
-          "candidate_count": 9,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "stock market ticker": {
-          "attempts": 1,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "stock market trading screen": {
-          "attempts": 3,
-          "candidate_count": 8,
+          "candidate_count": 31,
           "post_render_rejections": 0,
           "selected": true,
-          "selected_assets": 2,
-          "visual_rejections": 4
+          "selected_assets": 4,
+          "visual_rejections": 7
         },
-        "trader emotion": {
-          "attempts": 3,
+        "bitcoin wallet": {
+          "attempts": 2,
           "candidate_count": 0,
           "post_render_rejections": 0,
           "selected": false,
           "selected_assets": 0,
           "visual_rejections": 0
         },
-        "trader sentiment": {
+        "blockchain network": {
+          "attempts": 6,
+          "candidate_count": 11,
+          "post_render_rejections": 0,
+          "selected": true,
+          "selected_assets": 8,
+          "visual_rejections": 2
+        },
+        "bull market bear market trading": {
           "attempts": 4,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "trading desk monitors": {
-          "attempts": 1,
-          "candidate_count": 2,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        }
-      },
-      "recorded_at_utc": "2026-12-02T10:12:19.145994+00:00",
-      "run_id": "46842779362",
-      "stage_timings": {
-        "broll_download": {
-          "average_seconds": 0.135,
-          "count": 27,
-          "max_seconds": 0.694,
-          "total_seconds": 3.64
-        },
-        "broll_engine_operation": {
-          "average_seconds": 7.782,
-          "count": 30,
-          "max_seconds": 71.413,
-          "total_seconds": 233.466
-        },
-        "broll_episode_candidate_reuse": {
-          "average_seconds": 0.004,
-          "count": 51,
-          "max_seconds": 0.099,
-          "total_seconds": 0.214
-        },
-        "broll_ffprobe_duration": {
-          "average_seconds": 0.06,
-          "count": 27,
-          "max_seconds": 0.086,
-          "total_seconds": 1.62
-        },
-        "broll_openclip_screening": {
-          "average_seconds": 0.283,
-          "count": 142,
-          "max_seconds": 3.942,
-          "total_seconds": 40.169
-        },
-        "broll_pixabay_search": {
-          "average_seconds": 0.063,
-          "count": 24,
-          "max_seconds": 0.203,
-          "total_seconds": 1.508
-        },
-        "final_avatar_mux": {
-          "average_seconds": 0.451,
-          "count": 1,
-          "max_seconds": 0.451,
-          "total_seconds": 0.451
-        },
-        "story_slide_broll_decode": {
-          "average_seconds": 0.007,
-          "count": 58,
-          "max_seconds": 0.184,
-          "total_seconds": 0.383
-        },
-        "story_slide_browser_capture": {
-          "average_seconds": 71.109,
-          "count": 58,
-          "max_seconds": 111.571,
-          "total_seconds": 4124.318
-        },
-        "story_slide_browser_setup": {
-          "average_seconds": 0.147,
-          "count": 58,
-          "max_seconds": 4.965,
-          "total_seconds": 8.528
-        },
-        "story_slide_ffmpeg_encode": {
-          "average_seconds": 20.012,
-          "count": 58,
-          "max_seconds": 31.477,
-          "total_seconds": 1160.67
-        },
-        "story_slide_motion_capture": {
-          "average_seconds": 70.753,
-          "count": 58,
-          "max_seconds": 111.35,
-          "total_seconds": 4103.654
-        },
-        "story_slide_total": {
-          "average_seconds": 91.157,
-          "count": 58,
-          "max_seconds": 143.076,
-          "total_seconds": 5287.09
-        }
-      }
-    },
-    {
-      "broll_audit_path": null,
-      "broll_summary": {},
-      "pipeline": "story",
-      "queries": {},
-      "recorded_at_utc": "2026-12-02T12:12:15.175422+00:00",
-      "run_id": "46878360421",
-      "stage_timings": {}
-    },
-    {
-      "broll_audit_path": null,
-      "broll_summary": {},
-      "pipeline": "story",
-      "queries": {},
-      "recorded_at_utc": "2026-12-02T12:26:12.161057+00:00",
-      "run_id": "46880585849",
-      "stage_timings": {}
-    },
-    {
-      "broll_audit_path": null,
-      "broll_summary": {},
-      "pipeline": "story",
-      "queries": {},
-      "recorded_at_utc": "2026-12-02T12:42:55.208813+00:00",
-      "run_id": "46882488831",
-      "stage_timings": {}
-    },
-    {
-      "broll_audit_path": "story_broll_manifest.json",
-      "broll_summary": {
-        "budget": {
-          "elapsed_scope": "active_broll_operations_only",
-          "elapsed_seconds": 226.3,
-          "limits": {
-            "api_requests": 24,
-            "downloads": 40,
-            "elapsed_seconds": 480,
-            "image_api_requests": 8,
-            "image_scores": 24,
-            "video_scores": 90
-          },
-          "operation_depth": 0,
-          "remaining": {
-            "api_requests": 12,
-            "downloads": 0,
-            "elapsed_seconds": 480,
-            "image_api_requests": 0,
-            "image_scores": 19,
-            "video_scores": 34
-          },
-          "used": {
-            "api_requests": 12,
-            "downloads": 40,
-            "elapsed_seconds": 0,
-            "image_api_requests": 8,
-            "image_scores": 5,
-            "video_scores": 56
-          }
-        },
-        "max_visual_similarity": 0.3074,
-        "mean_selected_visual_similarity": 0.2505,
-        "mean_visual_similarity": 0.1512,
-        "min_visual_similarity": 0.0418,
-        "pipeline_stages": {
-          "candidates_seen": 205,
-          "cross_scene_pool_reuses": 71,
-          "download_failures": 0,
-          "metadata_accepted": 92,
-          "metadata_rejected": 113,
-          "planned_queries": 109,
-          "provider_errors": 0,
-          "query_cache_hits": 2,
-          "query_cooldown_skips": 0,
-          "search_requests": 12,
-          "selected_assets": 8,
-          "visual_accepted": 21,
-          "visual_cache_hits": 20,
-          "visual_rejected": 84,
-          "visual_screened": 105
-        },
-        "rejection_reasons": {
-          "insufficient_topic_overlap": 41,
-          "no_matching_scene_concept": 72,
-          "visual_similarity_below_threshold": 84
-        },
-        "visual_accepted": 21,
-        "visual_model": "OpenCLIP ViT-B-32 laion2b_s34b_b79k",
-        "visual_rejected": 84,
-        "visual_scores_available": 105,
-        "visual_screens": 105
-      },
-      "pipeline": "story",
-      "queries": {
-        "['bitcoin coin', 'bitcoin blockchain network', 'bitcoin trading chart', 'blockchain network', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
-          "attempts": 0,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 3,
-          "visual_rejections": 0
-        },
-        "['bitcoin quantum computing cybersecurity', 'bitcoin cryptography security', 'bitcoin quantum computer', 'cybersecurity', 'computer security', 'server room']": {
-          "attempts": 0,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 1,
-          "visual_rejections": 0
-        },
-        "['quantum computing cybersecurity', 'cryptography security', 'quantum computer', 'server room', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
-          "attempts": 0,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 3,
-          "visual_rejections": 0
-        },
-        "bitcoin bitcoin etf trading": {
-          "attempts": 2,
-          "candidate_count": 2,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin blockchain network": {
-          "attempts": 7,
-          "candidate_count": 46,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 8,
-          "visual_rejections": 31
-        },
-        "bitcoin blockchain transaction": {
-          "attempts": 2,
-          "candidate_count": 2,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin coin": {
-          "attempts": 9,
-          "candidate_count": 60,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 10,
-          "visual_rejections": 0
-        },
-        "bitcoin cryptography security": {
-          "attempts": 7,
-          "candidate_count": 28,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin fund flows": {
-          "attempts": 1,
-          "candidate_count": 2,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin institutional investment": {
-          "attempts": 2,
-          "candidate_count": 2,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin mining facility": {
-          "attempts": 3,
-          "candidate_count": 22,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin mining hardware": {
-          "attempts": 2,
-          "candidate_count": 3,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin mining rigs": {
-          "attempts": 2,
           "candidate_count": 4,
           "post_render_rejections": 0,
           "selected": false,
           "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin onchain data": {
-          "attempts": 3,
-          "candidate_count": 2,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin quantum computing cybersecurity": {
-          "attempts": 7,
-          "candidate_count": 20,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin quantum computing cybersecurity, bitcoin cryptography security, bitcoin quantum computer": {
-          "attempts": 0,
-          "candidate_count": 0,
-          "post_render_rejections": 1,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin trading chart": {
-          "attempts": 13,
-          "candidate_count": 48,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin wallet": {
-          "attempts": 1,
-          "candidate_count": 3,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 1
-        },
-        "blockchain network": {
-          "attempts": 4,
-          "candidate_count": 35,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
           "visual_rejections": 4
         },
-        "bull market bear market trading": {
-          "attempts": 13,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
         "computer security": {
-          "attempts": 3,
-          "candidate_count": 17,
+          "attempts": 2,
+          "candidate_count": 46,
           "post_render_rejections": 0,
           "selected": true,
-          "selected_assets": 1,
+          "selected_assets": 7,
           "visual_rejections": 2
         },
-        "crypto market ticker": {
-          "attempts": 13,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "cryptocurrency exchange trading": {
-          "attempts": 13,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "cryptography security": {
-          "attempts": 7,
-          "candidate_count": 28,
+        "computer server": {
+          "attempts": 1,
+          "candidate_count": 19,
           "post_render_rejections": 0,
           "selected": true,
-          "selected_assets": 8,
-          "visual_rejections": 11
+          "selected_assets": 2,
+          "visual_rejections": 3
         },
-        "market panic": {
-          "attempts": 3,
-          "candidate_count": 20,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "market selloff": {
-          "attempts": 3,
-          "candidate_count": 20,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "mining facility": {
-          "attempts": 1,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "mining hardware": {
-          "attempts": 3,
-          "candidate_count": 20,
+        "crypto market ticker": {
+          "attempts": 4,
+          "candidate_count": 8,
           "post_render_rejections": 0,
           "selected": false,
           "selected_assets": 0,
           "visual_rejections": 8
         },
-        "quantum computer": {
-          "attempts": 3,
-          "candidate_count": 23,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 4
-        },
-        "quantum computing cybersecurity": {
-          "attempts": 7,
-          "candidate_count": 21,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 4,
-          "visual_rejections": 14
-        },
-        "server facility": {
-          "attempts": 4,
-          "candidate_count": 2,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 1,
-          "visual_rejections": 7
-        },
-        "server room": {
-          "attempts": 6,
-          "candidate_count": 5,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 1,
-          "visual_rejections": 0
-        },
-        "stock market trading screen": {
-          "attempts": 1,
-          "candidate_count": 4,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 2,
-          "visual_rejections": 2
-        },
-        "trader sentiment": {
-          "attempts": 1,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "trading desk monitors": {
-          "attempts": 1,
-          "candidate_count": 2,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        }
-      },
-      "recorded_at_utc": "2026-12-02T15:42:37.032481+00:00",
-      "run_id": "46908560364",
-      "stage_timings": {
-        "broll_download": {
-          "average_seconds": 0.403,
-          "count": 38,
-          "max_seconds": 1.64,
-          "total_seconds": 15.324
-        },
-        "broll_engine_operation": {
-          "average_seconds": 15.087,
-          "count": 15,
-          "max_seconds": 63.967,
-          "total_seconds": 226.304
-        },
-        "broll_episode_candidate_reuse": {
-          "average_seconds": 0.002,
-          "count": 22,
-          "max_seconds": 0.005,
-          "total_seconds": 0.045
-        },
-        "broll_ffprobe_duration": {
-          "average_seconds": 0.056,
-          "count": 28,
-          "max_seconds": 0.08,
-          "total_seconds": 1.581
-        },
-        "broll_openclip_screening": {
-          "average_seconds": 1.265,
-          "count": 105,
-          "max_seconds": 5.948,
-          "total_seconds": 132.805
-        },
-        "broll_pixabay_search": {
-          "average_seconds": 0.12,
-          "count": 14,
-          "max_seconds": 0.263,
-          "total_seconds": 1.68
-        },
-        "final_avatar_mux": {
-          "average_seconds": 524.138,
-          "count": 1,
-          "max_seconds": 524.138,
-          "total_seconds": 524.138
-        },
-        "story_slide_broll_decode": {
-          "average_seconds": 2.725,
-          "count": 47,
-          "max_seconds": 8.011,
-          "total_seconds": 128.097
-        },
-        "story_slide_browser_capture": {
-          "average_seconds": 26.18,
-          "count": 47,
-          "max_seconds": 92.342,
-          "total_seconds": 1230.469
-        },
-        "story_slide_browser_setup": {
-          "average_seconds": 0.377,
-          "count": 47,
-          "max_seconds": 2.484,
-          "total_seconds": 17.732
-        },
-        "story_slide_ffmpeg_encode": {
-          "average_seconds": 6.965,
-          "count": 47,
-          "max_seconds": 26.699,
-          "total_seconds": 327.342
-        },
-        "story_slide_motion_capture": {
-          "average_seconds": 22.857,
-          "count": 47,
-          "max_seconds": 83.139,
-          "total_seconds": 1074.3
-        },
-        "story_slide_total": {
-          "average_seconds": 33.185,
-          "count": 47,
-          "max_seconds": 119.093,
-          "total_seconds": 1559.714
-        }
-      }
-    },
-    {
-      "broll_audit_path": null,
-      "broll_summary": {},
-      "pipeline": "story",
-      "queries": {},
-      "recorded_at_utc": "2026-12-02T16:02:10.044352+00:00",
-      "run_id": "46919636879",
-      "stage_timings": {}
-    },
-    {
-      "broll_audit_path": null,
-      "broll_summary": {},
-      "pipeline": "story",
-      "queries": {},
-      "recorded_at_utc": "2026-12-03T00:11:34.735267+00:00",
-      "run_id": "46998258145",
-      "stage_timings": {}
-    },
-    {
-      "broll_audit_path": null,
-      "broll_summary": {},
-      "pipeline": "story",
-      "queries": {},
-      "recorded_at_utc": "2026-12-03T03:15:33.340416+00:00",
-      "run_id": "47024040855",
-      "stage_timings": {}
-    },
-    {
-      "broll_audit_path": null,
-      "broll_summary": {},
-      "pipeline": "story",
-      "queries": {},
-      "recorded_at_utc": "2026-12-03T04:09:07.150299+00:00",
-      "run_id": "47029060986",
-      "stage_timings": {
-        "broll_download": {
-          "average_seconds": 0.599,
-          "count": 34,
-          "max_seconds": 2.187,
-          "total_seconds": 20.367
-        },
-        "broll_engine_operation": {
-          "average_seconds": 17.889,
-          "count": 9,
-          "max_seconds": 58.91,
-          "total_seconds": 161.005
-        },
-        "broll_episode_candidate_reuse": {
-          "average_seconds": 0.002,
-          "count": 10,
-          "max_seconds": 0.003,
-          "total_seconds": 0.016
-        },
-        "broll_ffprobe_duration": {
-          "average_seconds": 0.054,
-          "count": 25,
-          "max_seconds": 0.08,
-          "total_seconds": 1.361
-        },
-        "broll_openclip_screening": {
-          "average_seconds": 0.797,
-          "count": 93,
-          "max_seconds": 5.669,
-          "total_seconds": 74.094
-        },
-        "broll_pixabay_search": {
-          "average_seconds": 0.146,
-          "count": 6,
-          "max_seconds": 0.229,
-          "total_seconds": 0.874
-        },
-        "story_slide_broll_decode": {
-          "average_seconds": 1.849,
-          "count": 13,
-          "max_seconds": 8.014,
-          "total_seconds": 24.036
-        },
-        "story_slide_browser_capture": {
-          "average_seconds": 22.417,
-          "count": 13,
-          "max_seconds": 42.537,
-          "total_seconds": 291.424
-        },
-        "story_slide_browser_setup": {
-          "average_seconds": 0.403,
-          "count": 14,
-          "max_seconds": 2.878,
-          "total_seconds": 5.636
-        },
-        "story_slide_ffmpeg_encode": {
-          "average_seconds": 4.443,
-          "count": 13,
-          "max_seconds": 9.261,
-          "total_seconds": 57.764
-        },
-        "story_slide_motion_capture": {
-          "average_seconds": 19.418,
-          "count": 13,
-          "max_seconds": 31.403,
-          "total_seconds": 252.429
-        },
-        "story_slide_total": {
-          "average_seconds": 26.902,
-          "count": 13,
-          "max_seconds": 51.902,
-          "total_seconds": 349.728
-        },
-        "tts_synthesis": {
-          "average_seconds": 23.519,
-          "count": 1,
-          "max_seconds": 23.519,
-          "total_seconds": 23.519
-        }
-      }
-    },
-    {
-      "broll_audit_path": "story_broll_manifest.json",
-      "broll_summary": {
-        "budget": {
-          "elapsed_scope": "active_broll_operations_only",
-          "elapsed_seconds": 240.45,
-          "limits": {
-            "api_requests": 24,
-            "downloads": 40,
-            "elapsed_seconds": 480,
-            "image_api_requests": 8,
-            "image_scores": 24,
-            "video_scores": 90
-          },
-          "operation_depth": 0,
-          "remaining": {
-            "api_requests": 16,
-            "downloads": 0,
-            "elapsed_seconds": 480,
-            "image_api_requests": 0,
-            "image_scores": 14,
-            "video_scores": 47
-          },
-          "used": {
-            "api_requests": 8,
-            "downloads": 40,
-            "elapsed_seconds": 0,
-            "image_api_requests": 8,
-            "image_scores": 10,
-            "video_scores": 43
-          }
-        },
-        "max_visual_similarity": 0.3081,
-        "mean_selected_visual_similarity": 0.2445,
-        "mean_visual_similarity": 0.1773,
-        "min_visual_similarity": 0.0573,
-        "pipeline_stages": {
-          "candidates_seen": 209,
-          "cross_scene_pool_reuses": 152,
-          "download_failures": 0,
-          "metadata_accepted": 127,
-          "metadata_rejected": 82,
-          "planned_queries": 224,
-          "provider_errors": 0,
-          "query_cache_hits": 8,
-          "query_cooldown_skips": 0,
-          "search_requests": 8,
-          "selected_assets": 13,
-          "visual_accepted": 32,
-          "visual_cache_hits": 18,
-          "visual_rejected": 102,
-          "visual_screened": 134
-        },
-        "rejection_reasons": {
-          "insufficient_topic_overlap": 56,
-          "no_matching_scene_concept": 26,
-          "visual_similarity_below_threshold": 102
-        },
-        "visual_accepted": 32,
-        "visual_model": "OpenCLIP ViT-B-32 laion2b_s34b_b79k",
-        "visual_rejected": 102,
-        "visual_scores_available": 134,
-        "visual_screens": 134
-      },
-      "pipeline": "story",
-      "queries": {
-        "['bitcoin blockchain network', 'bitcoin coin', 'computer server', 'digital data network', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
-          "attempts": 0,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 1,
-          "visual_rejections": 0
-        },
-        "['bitcoin coin', 'bitcoin blockchain network', 'bitcoin trading chart', 'blockchain network', 'digital data network', 'computer server']": {
-          "attempts": 0,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 1,
-          "visual_rejections": 0
-        },
-        "['bitcoin coin', 'bitcoin blockchain network', 'computer server', 'digital data network', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
-          "attempts": 0,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 6,
-          "visual_rejections": 0
-        },
-        "['bitcoin cryptography security', 'bitcoin quantum computing cybersecurity', 'computer security', 'server room', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
-          "attempts": 0,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 1,
-          "visual_rejections": 0
-        },
-        "['bitcoin quantum computing cybersecurity', 'bitcoin cryptography security', 'bitcoin quantum computer', 'cybersecurity', 'computer security', 'server room']": {
-          "attempts": 0,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 1,
-          "visual_rejections": 0
-        },
-        "['bitcoin quantum computing cybersecurity', 'bitcoin cryptography security', 'computer security', 'server room', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
-          "attempts": 0,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 1,
-          "visual_rejections": 0
-        },
-        "['quantum computing cybersecurity', 'cryptography security', 'computer security', 'server room', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
-          "attempts": 0,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 2,
-          "visual_rejections": 0
-        },
-        "bitcoin bitcoin etf trading": {
-          "attempts": 3,
-          "candidate_count": 22,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin bitcoin mining rigs": {
-          "attempts": 2,
-          "candidate_count": 2,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin blockchain network": {
-          "attempts": 27,
-          "candidate_count": 150,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 14,
-          "visual_rejections": 22
-        },
-        "bitcoin blockchain transaction": {
-          "attempts": 2,
-          "candidate_count": 2,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin coin": {
-          "attempts": 35,
-          "candidate_count": 276,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 25,
-          "visual_rejections": 9
-        },
-        "bitcoin cryptography security": {
-          "attempts": 11,
-          "candidate_count": 50,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 5,
-          "visual_rejections": 11
-        },
-        "bitcoin fund flows": {
-          "attempts": 2,
-          "candidate_count": 2,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin institutional investment": {
-          "attempts": 1,
-          "candidate_count": 2,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin mining facility": {
-          "attempts": 2,
-          "candidate_count": 2,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin mining hardware": {
-          "attempts": 1,
-          "candidate_count": 3,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin mining rigs": {
-          "attempts": 4,
-          "candidate_count": 24,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 5
-        },
-        "bitcoin onchain data": {
-          "attempts": 3,
-          "candidate_count": 2,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin quantum computing cybersecurity": {
-          "attempts": 11,
-          "candidate_count": 20,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 1,
-          "visual_rejections": 0
-        },
-        "bitcoin trading chart": {
-          "attempts": 25,
-          "candidate_count": 100,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin wallet": {
-          "attempts": 1,
-          "candidate_count": 3,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 1
-        },
-        "bull market bear market trading": {
-          "attempts": 25,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "computer security": {
-          "attempts": 7,
-          "candidate_count": 77,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 7
-        },
-        "computer server": {
-          "attempts": 13,
-          "candidate_count": 104,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 2,
-          "visual_rejections": 13
-        },
-        "crypto market ticker": {
-          "attempts": 25,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
         "cryptocurrency exchange trading": {
-          "attempts": 25,
-          "candidate_count": 0,
+          "attempts": 4,
+          "candidate_count": 12,
           "post_render_rejections": 0,
           "selected": false,
           "selected_assets": 0,
-          "visual_rejections": 0
+          "visual_rejections": 12
         },
-        "cryptography security": {
-          "attempts": 6,
-          "candidate_count": 12,
+        "cybersecurity": {
+          "attempts": 15,
+          "candidate_count": 0,
           "post_render_rejections": 0,
           "selected": false,
           "selected_assets": 0,
           "visual_rejections": 0
         },
         "digital data network": {
-          "attempts": 12,
-          "candidate_count": 96,
+          "attempts": 1,
+          "candidate_count": 10,
           "post_render_rejections": 0,
           "selected": false,
           "selected_assets": 0,
-          "visual_rejections": 12
+          "visual_rejections": 2
         },
-        "market panic": {
+        "digital payment": {
           "attempts": 2,
-          "candidate_count": 0,
+          "candidate_count": 2,
           "post_render_rejections": 0,
           "selected": false,
           "selected_assets": 0,
           "visual_rejections": 0
         },
-        "market selloff": {
-          "attempts": 2,
-          "candidate_count": 0,
+        "financial market chart": {
+          "attempts": 9,
+          "candidate_count": 7,
           "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
+          "selected": true,
+          "selected_assets": 4,
+          "visual_rejections": 2
+        },
+        "industrial computer hardware": {
+          "attempts": 3,
+          "candidate_count": 21,
+          "post_render_rejections": 0,
+          "selected": true,
+          "selected_assets": 1,
+          "visual_rejections": 6
         },
         "mining facility": {
           "attempts": 1,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "mining hardware": {
-          "attempts": 1,
           "candidate_count": 1,
           "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
+          "selected": true,
+          "selected_assets": 2,
+          "visual_rejections": 0
+        },
+        "quantum computer": {
+          "attempts": 4,
+          "candidate_count": 0,
+          "post_render_rejections": 0,
+          "selected": true,
+          "selected_assets": 1,
           "visual_rejections": 0
         },
         "quantum computing cybersecurity": {
-          "attempts": 6,
-          "candidate_count": 2,
+          "attempts": 0,
+          "candidate_count": 0,
           "post_render_rejections": 0,
           "selected": true,
-          "selected_assets": 5,
-          "visual_rejections": 16
+          "selected_assets": 1,
+          "visual_rejections": 0
         },
         "server facility": {
-          "attempts": 3,
-          "candidate_count": 1,
+          "attempts": 0,
+          "candidate_count": 0,
           "post_render_rejections": 0,
           "selected": true,
           "selected_assets": 1,
           "visual_rejections": 0
         },
         "server room": {
-          "attempts": 7,
-          "candidate_count": 7,
+          "attempts": 1,
+          "candidate_count": 2,
           "post_render_rejections": 0,
           "selected": false,
           "selected_assets": 0,
           "visual_rejections": 0
         },
-        "stock market ticker": {
+        "stablecoin payment": {
           "attempts": 1,
           "candidate_count": 0,
           "post_render_rejections": 0,
@@ -2791,1041 +1142,138 @@
           "visual_rejections": 0
         },
         "stock market trading screen": {
-          "attempts": 5,
-          "candidate_count": 12,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 6
-        },
-        "trader sentiment": {
-          "attempts": 4,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        }
-      },
-      "recorded_at_utc": "2026-12-03T05:02:58.530101+00:00",
-      "run_id": "47034044239",
-      "stage_timings": {
-        "broll_download": {
-          "average_seconds": 0.379,
-          "count": 34,
-          "max_seconds": 1.425,
-          "total_seconds": 12.895
-        },
-        "broll_engine_operation": {
-          "average_seconds": 8.015,
-          "count": 30,
-          "max_seconds": 48.065,
-          "total_seconds": 240.456
-        },
-        "broll_episode_candidate_reuse": {
-          "average_seconds": 0.003,
-          "count": 36,
-          "max_seconds": 0.006,
-          "total_seconds": 0.093
-        },
-        "broll_ffprobe_duration": {
-          "average_seconds": 0.082,
-          "count": 43,
-          "max_seconds": 0.116,
-          "total_seconds": 3.535
-        },
-        "broll_openclip_screening": {
-          "average_seconds": 0.567,
-          "count": 134,
-          "max_seconds": 5.315,
-          "total_seconds": 76.005
-        },
-        "broll_pixabay_search": {
-          "average_seconds": 0.158,
-          "count": 16,
-          "max_seconds": 0.54,
-          "total_seconds": 2.534
-        },
-        "story_slide_broll_decode": {
-          "average_seconds": 1.232,
-          "count": 52,
-          "max_seconds": 8.014,
-          "total_seconds": 64.079
-        },
-        "story_slide_browser_capture": {
-          "average_seconds": 17.24,
-          "count": 52,
-          "max_seconds": 83.366,
-          "total_seconds": 896.472
-        },
-        "story_slide_browser_setup": {
-          "average_seconds": 0.258,
-          "count": 52,
-          "max_seconds": 3.111,
-          "total_seconds": 13.403
-        },
-        "story_slide_ffmpeg_encode": {
-          "average_seconds": 4.514,
-          "count": 52,
-          "max_seconds": 24.563,
-          "total_seconds": 234.737
-        },
-        "story_slide_motion_capture": {
-          "average_seconds": 15.123,
-          "count": 52,
-          "max_seconds": 72.723,
-          "total_seconds": 786.395
-        },
-        "story_slide_total": {
-          "average_seconds": 21.801,
-          "count": 52,
-          "max_seconds": 108.062,
-          "total_seconds": 1133.633
-        },
-        "tts_synthesis": {
-          "average_seconds": 23.437,
-          "count": 1,
-          "max_seconds": 23.437,
-          "total_seconds": 23.437
-        }
-      }
-    },
-    {
-      "broll_audit_path": "story_broll_manifest.json",
-      "broll_summary": {
-        "budget": {
-          "elapsed_scope": "active_broll_operations_only",
-          "elapsed_seconds": 297.16,
-          "limits": {
-            "api_requests": 24,
-            "downloads": 40,
-            "elapsed_seconds": 480,
-            "image_api_requests": 8,
-            "image_scores": 24,
-            "video_scores": 90
-          },
-          "operation_depth": 0,
-          "remaining": {
-            "api_requests": 11,
-            "downloads": 0,
-            "elapsed_seconds": 480,
-            "image_api_requests": 0,
-            "image_scores": 16,
-            "video_scores": 32
-          },
-          "used": {
-            "api_requests": 13,
-            "downloads": 40,
-            "elapsed_seconds": 0,
-            "image_api_requests": 8,
-            "image_scores": 8,
-            "video_scores": 58
-          }
-        },
-        "max_visual_similarity": 0.3081,
-        "mean_selected_visual_similarity": 0.2442,
-        "mean_visual_similarity": 0.1652,
-        "min_visual_similarity": 0.0581,
-        "pipeline_stages": {
-          "candidates_seen": 358,
-          "cross_scene_pool_reuses": 166,
-          "download_failures": 0,
-          "metadata_accepted": 177,
-          "metadata_rejected": 181,
-          "planned_queries": 248,
-          "provider_errors": 0,
-          "query_cache_hits": 8,
-          "query_cooldown_skips": 0,
-          "search_requests": 13,
-          "selected_assets": 13,
-          "visual_accepted": 27,
-          "visual_cache_hits": 8,
-          "visual_rejected": 108,
-          "visual_screened": 135
-        },
-        "rejection_reasons": {
-          "insufficient_topic_overlap": 119,
-          "no_matching_scene_concept": 62,
-          "visual_similarity_below_threshold": 108
-        },
-        "visual_accepted": 27,
-        "visual_model": "OpenCLIP ViT-B-32 laion2b_s34b_b79k",
-        "visual_rejected": 108,
-        "visual_scores_available": 135,
-        "visual_screens": 135
-      },
-      "pipeline": "story",
-      "queries": {
-        "['bitcoin coin', 'bitcoin blockchain network', 'blockchain network', 'computer server', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
-          "attempts": 0,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 6,
-          "visual_rejections": 0
-        },
-        "['bitcoin cryptography security', 'bitcoin quantum computing cybersecurity', 'bitcoin quantum computer', 'cybersecurity', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
-          "attempts": 0,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 3,
-          "visual_rejections": 0
-        },
-        "['bitcoin quantum computing cybersecurity', 'bitcoin cryptography security', 'bitcoin quantum computer', 'cybersecurity', 'computer security', 'server room']": {
-          "attempts": 0,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 1,
-          "visual_rejections": 0
-        },
-        "['cybersecurity breach', 'server security', 'cyber attack', 'cybersecurity', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
-          "attempts": 0,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 1,
-          "visual_rejections": 0
-        },
-        "['quantum computer', 'quantum computing cybersecurity', 'cryptography security', 'cybersecurity', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
-          "attempts": 0,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 1,
-          "visual_rejections": 0
-        },
-        "['quantum computing cybersecurity', 'cryptography security', 'quantum computer', 'cybersecurity', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
-          "attempts": 0,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 1,
-          "visual_rejections": 0
-        },
-        "bitcoin bitcoin etf trading": {
-          "attempts": 3,
-          "candidate_count": 22,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin bitcoin mining rigs": {
           "attempts": 1,
-          "candidate_count": 2,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin blockchain network": {
-          "attempts": 21,
-          "candidate_count": 120,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 8,
-          "visual_rejections": 24
-        },
-        "bitcoin blockchain transaction": {
-          "attempts": 1,
-          "candidate_count": 2,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin coin": {
-          "attempts": 29,
-          "candidate_count": 221,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 21,
-          "visual_rejections": 0
-        },
-        "bitcoin cryptography security": {
-          "attempts": 13,
-          "candidate_count": 50,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 5,
-          "visual_rejections": 10
-        },
-        "bitcoin institutional investment": {
-          "attempts": 2,
-          "candidate_count": 2,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin mining facility": {
-          "attempts": 2,
-          "candidate_count": 2,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin mining rigs": {
-          "attempts": 4,
-          "candidate_count": 4,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin onchain data": {
-          "attempts": 2,
-          "candidate_count": 2,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin quantum computer": {
-          "attempts": 5,
-          "candidate_count": 52,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 4
-        },
-        "bitcoin quantum computing cybersecurity": {
-          "attempts": 11,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin quantum computing cybersecurity, bitcoin cryptography security, bitcoin quantum computer": {
-          "attempts": 0,
-          "candidate_count": 0,
-          "post_render_rejections": 1,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin trading chart": {
-          "attempts": 29,
-          "candidate_count": 108,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 6
-        },
-        "bitcoin wallet": {
-          "attempts": 2,
-          "candidate_count": 3,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 1
-        },
-        "blockchain network": {
-          "attempts": 10,
-          "candidate_count": 100,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 10
-        },
-        "bull market bear market trading": {
-          "attempts": 29,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "computer server": {
-          "attempts": 9,
-          "candidate_count": 99,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 9
-        },
-        "crypto market ticker": {
-          "attempts": 29,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "cryptocurrency exchange trading": {
-          "attempts": 29,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "cryptography security": {
-          "attempts": 10,
-          "candidate_count": 28,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 2,
-          "visual_rejections": 0
-        },
-        "cyber attack": {
-          "attempts": 1,
-          "candidate_count": 1,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "cybersecurity": {
-          "attempts": 14,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "cybersecurity breach": {
-          "attempts": 3,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 1,
-          "visual_rejections": 0
-        },
-        "market panic": {
-          "attempts": 5,
-          "candidate_count": 20,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "market selloff": {
-          "attempts": 4,
-          "candidate_count": 20,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "mining facility": {
-          "attempts": 1,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "mining hardware": {
-          "attempts": 3,
-          "candidate_count": 21,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "quantum computer": {
-          "attempts": 16,
-          "candidate_count": 94,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 9,
-          "visual_rejections": 30
-        },
-        "quantum computing cybersecurity": {
-          "attempts": 17,
-          "candidate_count": 21,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 4,
-          "visual_rejections": 0
-        },
-        "server facility": {
-          "attempts": 2,
-          "candidate_count": 2,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 1,
-          "visual_rejections": 0
-        },
-        "server security": {
-          "attempts": 3,
-          "candidate_count": 19,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 1,
-          "visual_rejections": 14
-        },
-        "stock market ticker": {
-          "attempts": 1,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "trader emotion": {
-          "attempts": 2,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "trader sentiment": {
-          "attempts": 4,
           "candidate_count": 10,
           "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
+          "selected": true,
+          "selected_assets": 1,
+          "visual_rejections": 5
+        },
+        "trader emotion": {
+          "attempts": 4,
+          "candidate_count": 1,
+          "post_render_rejections": 0,
+          "selected": true,
+          "selected_assets": 1,
+          "visual_rejections": 5
         },
         "trading desk monitors": {
-          "attempts": 1,
-          "candidate_count": 3,
+          "attempts": 2,
+          "candidate_count": 0,
           "post_render_rejections": 0,
           "selected": false,
           "selected_assets": 0,
           "visual_rejections": 0
         }
       },
-      "recorded_at_utc": "2026-12-03T06:39:36.162430+00:00",
-      "run_id": "47040844236",
+      "recorded_at_utc": "2026-12-03T11:18:45.975324+00:00",
+      "run_id": "47087711767",
       "stage_timings": {
         "audio_mix": {
-          "average_seconds": 16.503,
+          "average_seconds": 13.548,
           "count": 1,
-          "max_seconds": 16.503,
-          "total_seconds": 16.503
+          "max_seconds": 13.548,
+          "total_seconds": 13.548
         },
         "broll_download": {
-          "average_seconds": 0.655,
-          "count": 39,
-          "max_seconds": 1.814,
-          "total_seconds": 25.544
+          "average_seconds": 0.405,
+          "count": 36,
+          "max_seconds": 1.994,
+          "total_seconds": 14.584
         },
         "broll_engine_operation": {
-          "average_seconds": 9.286,
-          "count": 32,
-          "max_seconds": 65.714,
-          "total_seconds": 297.165
-        },
-        "broll_episode_candidate_reuse": {
-          "average_seconds": 0.003,
-          "count": 43,
-          "max_seconds": 0.008,
-          "total_seconds": 0.136
-        },
-        "broll_ffprobe_duration": {
-          "average_seconds": 0.08,
+          "average_seconds": 6.377,
           "count": 39,
-          "max_seconds": 0.128,
-          "total_seconds": 3.114
-        },
-        "broll_openclip_screening": {
-          "average_seconds": 0.93,
-          "count": 135,
-          "max_seconds": 7.312,
-          "total_seconds": 125.528
-        },
-        "broll_pixabay_search": {
-          "average_seconds": 0.166,
-          "count": 21,
-          "max_seconds": 0.486,
-          "total_seconds": 3.477
-        },
-        "final_avatar_mux": {
-          "average_seconds": 1079.863,
-          "count": 1,
-          "max_seconds": 1079.863,
-          "total_seconds": 1079.863
-        },
-        "final_output_validation": {
-          "average_seconds": 0.103,
-          "count": 1,
-          "max_seconds": 0.103,
-          "total_seconds": 0.103
-        },
-        "host_composite": {
-          "average_seconds": 1079.863,
-          "count": 1,
-          "max_seconds": 1079.863,
-          "total_seconds": 1079.863
-        },
-        "output_file_validation": {
-          "average_seconds": 0.088,
-          "count": 3,
-          "max_seconds": 0.099,
-          "total_seconds": 0.265
-        },
-        "story_slide_broll_decode": {
-          "average_seconds": 1.257,
-          "count": 51,
-          "max_seconds": 8.017,
-          "total_seconds": 64.082
-        },
-        "story_slide_browser_capture": {
-          "average_seconds": 17.575,
-          "count": 51,
-          "max_seconds": 76.91,
-          "total_seconds": 896.334
-        },
-        "story_slide_browser_setup": {
-          "average_seconds": 0.256,
-          "count": 51,
-          "max_seconds": 2.681,
-          "total_seconds": 13.062
-        },
-        "story_slide_ffmpeg_encode": {
-          "average_seconds": 4.616,
-          "count": 51,
-          "max_seconds": 23.629,
-          "total_seconds": 235.397
-        },
-        "story_slide_motion_capture": {
-          "average_seconds": 15.408,
-          "count": 51,
-          "max_seconds": 65.83,
-          "total_seconds": 785.819
-        },
-        "story_slide_total": {
-          "average_seconds": 22.238,
-          "count": 51,
-          "max_seconds": 100.687,
-          "total_seconds": 1134.16
-        },
-        "tts_synthesis": {
-          "average_seconds": 23.459,
-          "count": 1,
-          "max_seconds": 23.459,
-          "total_seconds": 23.459
-        }
-      }
-    },
-    {
-      "broll_audit_path": null,
-      "broll_summary": {},
-      "pipeline": "story",
-      "queries": {},
-      "recorded_at_utc": "2026-12-03T07:33:14.515780+00:00",
-      "run_id": "47056656508",
-      "stage_timings": {
-        "broll_download": {
-          "average_seconds": 0.335,
-          "count": 40,
-          "max_seconds": 1.682,
-          "total_seconds": 13.404
-        },
-        "broll_engine_operation": {
-          "average_seconds": 10.129,
-          "count": 22,
-          "max_seconds": 50.33,
-          "total_seconds": 222.835
+          "max_seconds": 69.823,
+          "total_seconds": 248.695
         },
         "broll_episode_candidate_reuse": {
-          "average_seconds": 0.004,
-          "count": 27,
-          "max_seconds": 0.01,
-          "total_seconds": 0.105
+          "average_seconds": 0.002,
+          "count": 38,
+          "max_seconds": 0.002,
+          "total_seconds": 0.059
         },
         "broll_ffprobe_duration": {
           "average_seconds": 0.056,
-          "count": 43,
-          "max_seconds": 0.092,
-          "total_seconds": 2.426
+          "count": 57,
+          "max_seconds": 0.086,
+          "total_seconds": 3.177
         },
         "broll_openclip_screening": {
-          "average_seconds": 0.574,
-          "count": 138,
-          "max_seconds": 5.903,
-          "total_seconds": 79.231
+          "average_seconds": 0.594,
+          "count": 151,
+          "max_seconds": 5.873,
+          "total_seconds": 89.661
         },
         "broll_pixabay_search": {
-          "average_seconds": 0.12,
-          "count": 15,
-          "max_seconds": 0.181,
-          "total_seconds": 1.795
+          "average_seconds": 0.16,
+          "count": 5,
+          "max_seconds": 0.216,
+          "total_seconds": 0.801
+        },
+        "final_avatar_mux": {
+          "average_seconds": 1044.138,
+          "count": 1,
+          "max_seconds": 1044.138,
+          "total_seconds": 1044.138
+        },
+        "final_output_validation": {
+          "average_seconds": 0.071,
+          "count": 1,
+          "max_seconds": 0.071,
+          "total_seconds": 0.071
+        },
+        "host_composite": {
+          "average_seconds": 1044.138,
+          "count": 1,
+          "max_seconds": 1044.138,
+          "total_seconds": 1044.138
         },
         "story_slide_broll_decode": {
-          "average_seconds": 3.337,
-          "count": 24,
-          "max_seconds": 8.015,
-          "total_seconds": 80.081
+          "average_seconds": 0.538,
+          "count": 47,
+          "max_seconds": 3.525,
+          "total_seconds": 25.268
         },
         "story_slide_browser_capture": {
-          "average_seconds": 22.792,
-          "count": 24,
-          "max_seconds": 30.511,
-          "total_seconds": 547.019
+          "average_seconds": 20.008,
+          "count": 47,
+          "max_seconds": 27.252,
+          "total_seconds": 940.372
         },
         "story_slide_browser_setup": {
-          "average_seconds": 0.432,
-          "count": 25,
-          "max_seconds": 2.795,
-          "total_seconds": 10.797
+          "average_seconds": 0.325,
+          "count": 47,
+          "max_seconds": 2.141,
+          "total_seconds": 15.289
         },
         "story_slide_ffmpeg_encode": {
-          "average_seconds": 4.751,
-          "count": 24,
-          "max_seconds": 6.221,
-          "total_seconds": 114.027
+          "average_seconds": 4.037,
+          "count": 47,
+          "max_seconds": 5.851,
+          "total_seconds": 189.734
         },
         "story_slide_motion_capture": {
-          "average_seconds": 18.679,
-          "count": 24,
-          "max_seconds": 21.522,
-          "total_seconds": 448.297
+          "average_seconds": 18.773,
+          "count": 47,
+          "max_seconds": 26.709,
+          "total_seconds": 882.351
         },
         "story_slide_total": {
-          "average_seconds": 27.587,
-          "count": 24,
-          "max_seconds": 36.794,
-          "total_seconds": 662.09
+          "average_seconds": 24.082,
+          "count": 47,
+          "max_seconds": 32.493,
+          "total_seconds": 1131.86
         },
         "tts_synthesis": {
-          "average_seconds": 17.235,
+          "average_seconds": 18.422,
           "count": 1,
-          "max_seconds": 17.235,
-          "total_seconds": 17.235
-        }
-      }
-    },
-    {
-      "broll_audit_path": "main_broll_manifest.json",
-      "broll_summary": {
-        "budget": {
-          "elapsed_scope": "active_broll_operations_only",
-          "elapsed_seconds": 176.86,
-          "limits": {
-            "api_requests": 24,
-            "downloads": 40,
-            "elapsed_seconds": 480,
-            "image_api_requests": 8,
-            "image_scores": 24,
-            "video_scores": 90
-          },
-          "operation_depth": 0,
-          "remaining": {
-            "api_requests": 22,
-            "downloads": 16,
-            "elapsed_seconds": 480,
-            "image_api_requests": 8,
-            "image_scores": 22,
-            "video_scores": 41
-          },
-          "used": {
-            "api_requests": 2,
-            "downloads": 24,
-            "elapsed_seconds": 0,
-            "image_api_requests": 0,
-            "image_scores": 2,
-            "video_scores": 49
-          }
-        },
-        "max_visual_similarity": 0.2822,
-        "mean_selected_visual_similarity": 0.2436,
-        "mean_visual_similarity": 0.1913,
-        "min_visual_similarity": 0.0462,
-        "pipeline_stages": {
-          "candidates_seen": 72,
-          "cross_scene_pool_reuses": 5,
-          "download_failures": 0,
-          "metadata_accepted": 56,
-          "metadata_rejected": 16,
-          "planned_queries": 24,
-          "provider_errors": 0,
-          "query_cache_hits": 0,
-          "query_cooldown_skips": 0,
-          "search_requests": 2,
-          "selected_assets": 2,
-          "visual_accepted": 21,
-          "visual_cache_hits": 0,
-          "visual_rejected": 36,
-          "visual_screened": 57
-        },
-        "rejection_reasons": {
-          "no_matching_scene_concept": 16,
-          "visual_similarity_below_threshold": 36
-        },
-        "visual_accepted": 21,
-        "visual_model": "OpenCLIP ViT-B-32 laion2b_s34b_b79k",
-        "visual_rejected": 36,
-        "visual_scores_available": 57,
-        "visual_screens": 57
-      },
-      "pipeline": "daily",
-      "queries": {
-        "['cash flow financial analysis', 'money transfer banking', 'bank vault cash', 'financial market liquidity', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trading']": {
-          "attempts": 0,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 1,
-          "visual_rejections": 0
-        },
-        "['trader computer monitors', 'bitcoin financial market chart', 'bitcoin support breakdown usd spot', 'financial market chart', 'bitcoin trading chart', 'cryptocurrency exchange trading', 'crypto market ticker', 'bull market bear market trad": {
-          "attempts": 0,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 1,
-          "visual_rejections": 0
-        },
-        "bank vault cash": {
-          "attempts": 1,
-          "candidate_count": 3,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin coin": {
-          "attempts": 0,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 1,
-          "visual_rejections": 0
-        },
-        "bitcoin financial market chart": {
-          "attempts": 2,
-          "candidate_count": 5,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 1,
-          "visual_rejections": 2
-        },
-        "bitcoin support breakdown usd spot": {
-          "attempts": 1,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "bitcoin trading chart": {
-          "attempts": 2,
-          "candidate_count": 8,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 4
-        },
-        "bull market bear market trading": {
-          "attempts": 2,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "cash flow financial analysis": {
-          "attempts": 3,
-          "candidate_count": 23,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 6,
-          "visual_rejections": 2
-        },
-        "crypto market ticker": {
-          "attempts": 2,
-          "candidate_count": 2,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "cryptocurrency exchange trading": {
-          "attempts": 2,
-          "candidate_count": 3,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 1
-        },
-        "financial market chart": {
-          "attempts": 2,
-          "candidate_count": 6,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 4
-        },
-        "financial market liquidity": {
-          "attempts": 1,
-          "candidate_count": 1,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "money transfer banking": {
-          "attempts": 2,
-          "candidate_count": 8,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 4,
-          "visual_rejections": 4
-        },
-        "quantum computing cybersecurity": {
-          "attempts": 0,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 1,
-          "visual_rejections": 0
-        },
-        "trader computer monitors": {
-          "attempts": 3,
-          "candidate_count": 31,
-          "post_render_rejections": 0,
-          "selected": true,
-          "selected_assets": 11,
-          "visual_rejections": 19
-        },
-        "trader emotion": {
-          "attempts": 1,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "trading desk monitors": {
-          "attempts": 1,
-          "candidate_count": 4,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        },
-        "trading floor": {
-          "attempts": 1,
-          "candidate_count": 0,
-          "post_render_rejections": 0,
-          "selected": false,
-          "selected_assets": 0,
-          "visual_rejections": 0
-        }
-      },
-      "recorded_at_utc": "2026-12-03T08:25:20.877127+00:00",
-      "run_id": "47060437289",
-      "stage_timings": {
-        "audio_concat": {
-          "average_seconds": 0.207,
-          "count": 1,
-          "max_seconds": 0.207,
-          "total_seconds": 0.207
-        },
-        "audio_mix": {
-          "average_seconds": 8.769,
-          "count": 1,
-          "max_seconds": 8.769,
-          "total_seconds": 8.769
-        },
-        "base_video_concat": {
-          "average_seconds": 0.292,
-          "count": 1,
-          "max_seconds": 0.292,
-          "total_seconds": 0.292
-        },
-        "broll_download": {
-          "average_seconds": 0.228,
-          "count": 24,
-          "max_seconds": 1.145,
-          "total_seconds": 5.482
-        },
-        "broll_engine_operation": {
-          "average_seconds": 58.953,
-          "count": 3,
-          "max_seconds": 93.0,
-          "total_seconds": 176.859
-        },
-        "broll_episode_candidate_reuse": {
-          "average_seconds": 0.0,
-          "count": 3,
-          "max_seconds": 0.001,
-          "total_seconds": 0.001
-        },
-        "broll_ffprobe_duration": {
-          "average_seconds": 0.063,
-          "count": 23,
-          "max_seconds": 0.099,
-          "total_seconds": 1.451
-        },
-        "broll_openclip_screening": {
-          "average_seconds": 0.807,
-          "count": 57,
-          "max_seconds": 4.287,
-          "total_seconds": 46.021
-        },
-        "broll_pixabay_search": {
-          "average_seconds": 0.214,
-          "count": 2,
-          "max_seconds": 0.219,
-          "total_seconds": 0.429
-        },
-        "slide_broll_decode": {
-          "average_seconds": 0.0,
-          "count": 5,
-          "max_seconds": 0.0,
-          "total_seconds": 0.0
-        },
-        "slide_browser_capture": {
-          "average_seconds": 116.068,
-          "count": 5,
-          "max_seconds": 152.193,
-          "total_seconds": 580.342
-        },
-        "slide_browser_setup": {
-          "average_seconds": 0.023,
-          "count": 5,
-          "max_seconds": 0.028,
-          "total_seconds": 0.117
-        },
-        "slide_ffmpeg_encode": {
-          "average_seconds": 33.938,
-          "count": 5,
-          "max_seconds": 44.262,
-          "total_seconds": 169.691
-        },
-        "slide_layout_prepare_and_audit": {
-          "average_seconds": 0.053,
-          "count": 5,
-          "max_seconds": 0.071,
-          "total_seconds": 0.265
-        },
-        "slide_motion_capture": {
-          "average_seconds": 114.805,
-          "count": 5,
-          "max_seconds": 150.887,
-          "total_seconds": 574.026
-        },
-        "slide_poster_capture": {
-          "average_seconds": 1.047,
-          "count": 5,
-          "max_seconds": 1.14,
-          "total_seconds": 5.233
-        },
-        "slide_total": {
-          "average_seconds": 150.039,
-          "count": 5,
-          "max_seconds": 195.946,
-          "total_seconds": 750.195
-        },
-        "tts_synthesis": {
-          "average_seconds": 10.424,
-          "count": 1,
-          "max_seconds": 10.424,
-          "total_seconds": 10.424
+          "max_seconds": 18.422,
+          "total_seconds": 18.422
         }
       }
     }
   ],
   "schema_version": 2,
-  "updated_at_utc": "2026-12-03T08:25:20.877127+00:00"
+  "updated_at_utc": "2026-12-03T11:18:45.975324+00:00"
 }

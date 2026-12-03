@@ -24,6 +24,7 @@
     "140592",
     "14131",
     "148596",
+    "148867",
     "14900",
     "14906",
     "14907",
@@ -197,19 +198,19 @@
       "attempts": 6,
       "hits": 5,
       "no_hits": 1,
-      "selected": 51,
+      "selected": 69,
       "visual_rejected": 14,
       "last_outcome": "selected",
-      "updated_at": 1796285125
+      "updated_at": 1796294759
     },
     "quantum computing cybersecurity": {
       "attempts": 3,
       "hits": 3,
       "no_hits": 0,
-      "selected": 14,
+      "selected": 18,
       "visual_rejected": 50,
       "last_outcome": "selected",
-      "updated_at": 1796285424
+      "updated_at": 1796294795
     },
     "hut": {
       "attempts": 1,
@@ -233,10 +234,10 @@
       "attempts": 3,
       "hits": 1,
       "no_hits": 2,
-      "selected": 7,
+      "selected": 9,
       "visual_rejected": 7,
       "last_outcome": "selected",
-      "updated_at": 1796282850
+      "updated_at": 1796294565
     },
     "digital payment": {
       "attempts": 2,
@@ -248,31 +249,31 @@
       "updated_at": 1796199592
     },
     "bitcoin quantum computing cybersecurity": {
-      "attempts": 4,
-      "hits": 4,
+      "attempts": 5,
+      "hits": 5,
       "no_hits": 0,
       "selected": 0,
-      "visual_rejected": 0,
-      "last_outcome": "hits",
-      "updated_at": 1796273052
+      "visual_rejected": 20,
+      "last_outcome": "visual_rejected",
+      "updated_at": 1796286920
     },
     "bitcoin cryptography security": {
-      "attempts": 6,
-      "hits": 5,
+      "attempts": 7,
+      "hits": 6,
       "no_hits": 1,
       "selected": 1,
-      "visual_rejected": 53,
+      "visual_rejected": 69,
       "last_outcome": "visual_rejected",
-      "updated_at": 1796282486
+      "updated_at": 1796286658
     },
     "bitcoin quantum computer": {
       "attempts": 0,
       "hits": 0,
       "no_hits": 0,
-      "selected": 0,
+      "selected": 1,
       "visual_rejected": 14,
-      "last_outcome": "visual_rejected",
-      "updated_at": 1796201785
+      "last_outcome": "selected",
+      "updated_at": 1796294962
     },
     "bitcoin blockchain network": {
       "attempts": 6,
@@ -347,13 +348,13 @@
       "updated_at": 1796273892
     },
     "bitcoin mining facility": {
-      "attempts": 2,
-      "hits": 2,
+      "attempts": 3,
+      "hits": 3,
       "no_hits": 0,
-      "selected": 1,
-      "visual_rejected": 9,
+      "selected": 4,
+      "visual_rejected": 16,
       "last_outcome": "visual_rejected",
-      "updated_at": 1796282410
+      "updated_at": 1796286554
     },
     "quantum computer": {
       "attempts": 1,
@@ -383,22 +384,22 @@
       "updated_at": 1796277387
     },
     "bitcoin market panic": {
-      "attempts": 1,
-      "hits": 1,
+      "attempts": 2,
+      "hits": 2,
       "no_hits": 0,
       "selected": 0,
       "visual_rejected": 0,
       "last_outcome": "hits",
-      "updated_at": 1796282524
+      "updated_at": 1796286695
     },
     "bitcoin trader sentiment": {
-      "attempts": 1,
-      "hits": 1,
+      "attempts": 2,
+      "hits": 2,
       "no_hits": 0,
-      "selected": 0,
-      "visual_rejected": 3,
+      "selected": 2,
+      "visual_rejected": 11,
       "last_outcome": "visual_rejected",
-      "updated_at": 1796282532
+      "updated_at": 1796294470
     },
     "bitcoin market selloff": {
       "attempts": 1,
@@ -413,37 +414,37 @@
       "attempts": 0,
       "hits": 0,
       "no_hits": 0,
-      "selected": 0,
-      "visual_rejected": 5,
+      "selected": 1,
+      "visual_rejected": 9,
       "last_outcome": "visual_rejected",
-      "updated_at": 1796282533
+      "updated_at": 1796294474
     },
     "bitcoin digital payment": {
-      "attempts": 1,
-      "hits": 1,
+      "attempts": 3,
+      "hits": 3,
       "no_hits": 0,
-      "selected": 3,
-      "visual_rejected": 6,
-      "last_outcome": "selected",
-      "updated_at": 1796282583
+      "selected": 18,
+      "visual_rejected": 23,
+      "last_outcome": "visual_rejected",
+      "updated_at": 1796294520
     },
     "bitcoin bear market selloff": {
-      "attempts": 1,
-      "hits": 1,
+      "attempts": 2,
+      "hits": 2,
       "no_hits": 0,
       "selected": 0,
       "visual_rejected": 0,
       "last_outcome": "hits",
-      "updated_at": 1796282736
+      "updated_at": 1796287007
     },
     "bitcoin price decline trading chart": {
-      "attempts": 1,
-      "hits": 1,
+      "attempts": 2,
+      "hits": 2,
       "no_hits": 0,
-      "selected": 0,
-      "visual_rejected": 0,
-      "last_outcome": "hits",
-      "updated_at": 1796282736
+      "selected": 2,
+      "visual_rejected": 11,
+      "last_outcome": "selected",
+      "updated_at": 1796294674
     },
     "bitcoin global economy": {
       "attempts": 1,
@@ -507,6 +508,60 @@
       "visual_rejected": 13,
       "last_outcome": "selected",
       "updated_at": 1796285373
+    },
+    "bitcoin bitcoin mining rigs": {
+      "attempts": 1,
+      "hits": 1,
+      "no_hits": 0,
+      "selected": 0,
+      "visual_rejected": 0,
+      "last_outcome": "hits",
+      "updated_at": 1796294344
+    },
+    "bitcoin mining hardware": {
+      "attempts": 1,
+      "hits": 1,
+      "no_hits": 0,
+      "selected": 3,
+      "visual_rejected": 16,
+      "last_outcome": "visual_rejected",
+      "updated_at": 1796294401
+    },
+    "bitcoin stablecoin payment": {
+      "attempts": 1,
+      "hits": 0,
+      "no_hits": 1,
+      "selected": 0,
+      "visual_rejected": 0,
+      "last_outcome": "no_hits",
+      "updated_at": 1796294506
+    },
+    "financial market chart": {
+      "attempts": 0,
+      "hits": 0,
+      "no_hits": 0,
+      "selected": 2,
+      "visual_rejected": 0,
+      "last_outcome": "selected",
+      "updated_at": 1796294924
+    },
+    "bitcoin trading chart": {
+      "attempts": 0,
+      "hits": 0,
+      "no_hits": 0,
+      "selected": 1,
+      "visual_rejected": 0,
+      "last_outcome": "selected",
+      "updated_at": 1796294894
+    },
+    "mining facility": {
+      "attempts": 0,
+      "hits": 0,
+      "no_hits": 0,
+      "selected": 1,
+      "visual_rejected": 0,
+      "last_outcome": "selected",
+      "updated_at": 1796295019
     }
   }
 }
