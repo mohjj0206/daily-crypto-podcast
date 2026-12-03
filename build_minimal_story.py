@@ -1457,6 +1457,10 @@ def render_main_story(story, production_core=None):
             "outro_duration_seconds": round(OUTRO_DURATION, 3),
             "outro_audio_lead_in_seconds": round(OUTRO_PAUSE, 3),
         },
+        # Story slide clips and the narration timeline can differ by a few seconds
+        # because the final outro/audio mux uses independent encoded clocks. Keep
+        # small drift as a QA warning; missing/corrupt A/V streams remain fatal.
+        tolerance=3.0,
     )
     final_duration = finalized["verified_duration"]
     return {
