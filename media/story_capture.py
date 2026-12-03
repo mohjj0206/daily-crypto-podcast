@@ -227,10 +227,11 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
               const shrinkByRatio = (el, ratio) => {
                 const size = parseFloat(getComputedStyle(el).fontSize);
                 const originalSize = baseFontSizes.get(el) || size;
-                const floor = Math.max(minSize(el), originalSize * 0.55);
+                const floor = minSize(el);
                 if (!Number.isFinite(size) || size <= floor + 0.1) return false;
-                // Fit proportionally; allow up to 45% reduction for unusually dense split-panel slides.
-                const factor = Math.max(0.55, Math.min(0.98, ratio * 0.97));
+                // Dense slides may shrink to the explicit readable minimum; layout spacing
+                // is compressed separately by fit-dense rather than shrinking below it.
+                const factor = Math.max(0.42, Math.min(0.98, ratio * 0.97));
                 const nextSize = Math.max(floor, size * factor);
                 if (nextSize >= size - 0.1) return false;
                 el.style.setProperty("font-size", `${nextSize.toFixed(1)}px`, "important");
@@ -240,7 +241,7 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
               for (let attempt = 0; attempt < 16 && overflows(); attempt++) {
                 fitAttempts = attempt + 1;
                 if (attempt === 0) stage.classList.add("fit-compact");
-                if (attempt === 4) stage.classList.add("fit-dense");
+                if (attempt === 2) stage.classList.add("fit-dense");
                 let changed = false;
                 const targetsNow = visibleTargets();
                 // Shrink only the paragraph/title that clips its own text box.
