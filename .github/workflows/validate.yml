@@ -51,6 +51,12 @@ jobs:
         with:
           profile: test
 
+      # Validate GitHub Actions workflow syntax and expression contexts before Python tests.
+      - name: Validate GitHub Actions workflow files
+        uses: reviewdog/action-actionlint@v1
+        with:
+          actionlint_flags: -color
+
       # Ensure real media composition tests execute instead of being skipped.
       - name: Verify FFmpeg is available for media smoke tests
         run: ffmpeg -version | head -n 1
