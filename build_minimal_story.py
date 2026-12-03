@@ -1792,12 +1792,12 @@ def render_short_story(story, main_result, production_core=None):
                         "body": " ".join(item["page"].get("lines") or []),
                         "layout": "short_story",
                     })
-                    short_broll_path = fetch_broll_reel(broll_engine,
-                        short_broll_query,
-                        clip_duration,
+                    short_broll_path = production_core.resolve_scene_asset(
+                        short_broll_query, clip_duration,
                         orientation=broll_engine.VERTICAL,
-                        clip_seconds=4.0,
-                        max_clips=4,
+                        clip_seconds=4.0, max_clips=4,
+                        context=f"Minimal Shorts S{i + 1}",
+                        cache_success=True,
                     )
                 except Exception as error:
                     print(f"[Minimal Shorts] 第 {i + 1} 段 Pixabay 搜尋失敗，改用動態背景：{error}")
@@ -1807,12 +1807,12 @@ def render_short_story(story, main_result, production_core=None):
                     try:
                         # 只沿用本段口播推導出的具體查詢詞；沒有主題詞就不拿通用金融素材充數。
                         if short_broll_query:
-                            short_broll_path = fetch_broll_reel(broll_engine,
-                                short_broll_query,
-                                clip_duration,
+                            short_broll_path = production_core.resolve_scene_asset(
+                                short_broll_query, clip_duration,
                                 orientation=broll_engine.HORIZONTAL,
-                                clip_seconds=4.0,
-                                max_clips=4,
+                                clip_seconds=4.0, max_clips=4,
+                                context=f"Minimal Shorts S{i + 1} horizontal fallback",
+                                cache_success=True,
                             )
                     except Exception as error:
                         print(f"[Minimal Shorts] 同主題橫式背景素材備援失敗：{error}")
