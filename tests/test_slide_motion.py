@@ -22,6 +22,11 @@ class SlideMotionTests(unittest.TestCase):
         self.assertIn("scale(1.12)", script)
         self.assertIn("animation.playbackRate = window.__slideTimeScale || 1", script)
 
+    def test_story_motion_waits_for_timed_reveal_before_animating_metrics(self):
+        script = build_motion_script(18, "story", "auto")
+        self.assertIn('mode === "story" ? []', script)
+        self.assertIn('el.classList.contains("is-revealed")', script)
+
     def test_script_sanitizes_duration_mode_and_motion(self):
         script = build_motion_script("bad", "unknown", "teleport")
         self.assertIn("duration = 12.0", script)
