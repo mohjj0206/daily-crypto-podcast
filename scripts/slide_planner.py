@@ -40,7 +40,7 @@ def _visual_points(sentences):
             part.strip() for part in re.split(
                 r"(?=首先|接著|其次|最後|然而|另一方面|相反|相比|此後|之後)|[，；]",
                 sentences[0],
-            ) if len(part.strip()) >= 8
+            ) if len(part.strip()) >= 4
         ]
         if len(expanded) > 1:
             sentences = expanded
