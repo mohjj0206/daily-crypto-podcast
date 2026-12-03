@@ -547,7 +547,7 @@ class MiniStoryQualityGuardTests(unittest.TestCase):
         self.assertIn("load_prebuilt_story(", source)
         self.assertIn("CHATGPT_MINI_STORY.json", source)
         self.assertNotIn("script_writer.call_gemini(", source)
-        self.assertIn("停止製片", source)
+        self.assertIn("不會呼叫 Gemini", source)
 
     def test_custom_story_prompt_includes_tts_emotion_tags(self):
         prompt = build_minimal_story._build_custom_prompt(
