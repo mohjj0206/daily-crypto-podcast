@@ -178,9 +178,13 @@ class ProductionCore:
             "schema_version": int(report.get("schema_version") or 1),
             "pipeline": report.get("pipeline") or "unknown",
             "summary": {
+                name: item.get("search_audit_summary") or {}
+                for name, item in (report.get("outputs") or {}).items()
+            },
+            "outputs": {
                 name: {
-                    "summary": item.get("search_audit_summary") or {},
                     "search_audit": item.get("search_audit") or [],
+                    "source_assets": item.get("source_assets") or [],
                 }
                 for name, item in (report.get("outputs") or {}).items()
             },
