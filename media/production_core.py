@@ -123,6 +123,7 @@ class ProductionCore:
             self._output_reports[output_name] = {
                 "manifest_path": os.path.basename(path),
                 "source_assets": data["source_assets"],
+                "search_audit": data["search_audit"],
                 "search_audit_summary": data["search_audit_summary"],
                 "stats": data["stats"],
                 "unique_assets": report.get("unique_assets", 0),
@@ -152,6 +153,7 @@ class ProductionCore:
             name: {
                 "manifest_path": item["manifest_path"],
                 "source_assets": item["source_assets"],
+                "search_audit": item["search_audit"],
                 "search_audit_summary": item["search_audit_summary"],
                 "stats": item["stats"],
                 "unique_assets": item["unique_assets"],
@@ -176,7 +178,10 @@ class ProductionCore:
             "schema_version": int(report.get("schema_version") or 1),
             "pipeline": report.get("pipeline") or "unknown",
             "summary": {
-                name: item.get("search_audit_summary") or {}
+                name: {
+                    "summary": item.get("search_audit_summary") or {},
+                    "search_audit": item.get("search_audit") or [],
+                }
                 for name, item in (report.get("outputs") or {}).items()
             },
             "stats": {
