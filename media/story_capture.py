@@ -82,6 +82,76 @@ def _build_story_capture_filter(capture_offset, record_seconds, capture_speed, d
     )
 
 
+def concat_story_segments(segment_paths, output_path, target_frame_count, *, fps=None, crf="20"):
+    """Frame-accurate Story concatenation; do not trust MP4 container durations."""
+    paths = [os.fspath(path) for path in (segment_paths or [])]
+    if not paths:
+        raise ValueError("Mini Story 沒有可串接的影片片段。")
+    fps = max(1, int(fps or FPS))
+    target_frames = max(1, int(target_frame_count))
+    missing = [path for path in paths if not os.path.isfile(path) or os.path.getsize(path) <= 0]
+    if missing:
+        raise FileNotFoundError("Mini Story 串接缺少片段：" + ", ".join(missing[:5]))
+    inputs = []
+    filters = []
+    labels = []
+    for index, path in enumerate(paths):
+        inputs.extend(["-i", path])
+        label = f"story_segment_{index}"
+        labels.append(f"[{label}]")
+        filters.append(
+            f"[{index}:v:0]setpts=PTS-STARTPTS,fps={fps},"
+            f"scale={MAIN_W}:{MAIN_H}:flags=lanczos,setsar=1,format=yuv420p[{label}]"
+        )
+    filters.append(
+        "".join(labels)
+        + f"concat=n={len(paths)}:v=1:a=0,"
+        + f"fps={fps},tpad=stop_mode=clone:stop_duration=1,"
+        + f"trim=end_frame={target_frames},setpts=N/({fps}*TB)[vout]"
+    )
+    command = [
+        "ffmpeg", "-y", *inputs,
+        "-filter_complex_threads", "1",
+        "-filter_complex", ";".join(filters),
+        "-map", "[vout]", "-an", "-frames:v", str(target_frames),
+        "-r", str(fps), "-c:v", "libx264", "-preset", "ultrafast",
+        "-crf", str(crf), "-pix_fmt", "yuv420p", output_path,
+    ]
+    started = time.monotonic()
+    subprocess.run(command, check=True)
+    probe = subprocess.run(
+        [
+            "ffprobe", "-v", "error", "-select_streams", "v:0",
+            "-count_frames", "-show_entries", "stream=nb_read_frames,duration",
+            "-of", "json", output_path,
+        ],
+        check=True, capture_output=True, text=True,
+    )
+    metadata = json.loads(probe.stdout or "{}")
+    streams = metadata.get("streams") or []
+    if not streams:
+        raise RuntimeError("Mini Story 串接後影片沒有可讀取的影像串流。")
+    actual_frames = int(streams[0].get("nb_read_frames") or 0)
+    actual_duration = float(streams[0].get("duration") or 0.0)
+    expected_duration = target_frames / fps
+    record_stage(
+        "story_frame_accurate_concat",
+        time.monotonic() - started,
+        segment_count=len(paths),
+        expected_frames=target_frames,
+        actual_frames=actual_frames,
+        expected_duration=round(expected_duration, 6),
+        actual_duration=round(actual_duration, 6),
+    )
+    if actual_frames != target_frames or abs(actual_duration - expected_duration) > (1.0 / fps):
+        raise RuntimeError(
+            "Mini Story 影格精確串接驗證失敗："
+            f"expected={target_frames} frames/{expected_duration:.3f}s, "
+            f"actual={actual_frames} frames/{actual_duration:.3f}s"
+        )
+    return output_path
+
+
 def _serialize_layout_audit(layout_audit):
     """Serialize browser layout diagnostics as valid UTF-8-friendly JSON."""
     return json.dumps(layout_audit, ensure_ascii=False)
