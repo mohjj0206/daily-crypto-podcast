@@ -185,7 +185,7 @@ class ProductionCoreTests(unittest.TestCase):
                 parsed = json.load(handle)
             self.assertEqual(parsed["pipeline"], "minimal_story")
             with open(path, "rb") as handle:
-                self.assertTrue(handle.read().endswith(b"\\n"))
+                self.assertTrue(handle.read().endswith(b"\n"))
 
     def test_optional_shorts_failure_is_isolated_and_removes_partial_file(self):
         core = ProductionCore("daily")
