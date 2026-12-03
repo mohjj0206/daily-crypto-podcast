@@ -213,7 +213,7 @@ html, body {{ margin:0; padding:0; width:{MAIN_W}px; height:{MAIN_H}px; overflow
 .stage {{ position:relative; width:{MAIN_W}px; height:{MAIN_H}px; overflow:hidden; background:radial-gradient(100% 100% at 50% 0%,#142746 0%,#091426 48%,#050914 100%); font-family:"Noto Sans CJK TC","Noto Sans CJK","Microsoft JhengHei",sans-serif; }}
 .stage::before {{ content:""; position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(135deg,rgba(7,17,34,.22),rgba(7,17,34,.08)); }}
 .broll {{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; opacity:1; }}
-.broll-image {{ animation:visualPanelDrift 22s ease-in-out infinite alternate; }}
+.broll-image {{ animation:visualPanelDrift 9s ease-in-out infinite alternate; }}
 .stage.has-broll > .content {{ opacity:1; transition:opacity .45s ease; }}
 .stage.has-broll.broll-playing > .content,
 .stage.has-broll.broll-playing > .coin-dock,
