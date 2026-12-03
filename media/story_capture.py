@@ -582,7 +582,7 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
         actual_frame_count = _probe_video_frame_count(out_mp4)
         expected_segment_duration = target_frame_count / float(FPS)
         frame_correction = target_frame_count - actual_frame_count
-        if abs(frame_correction) > 3:
+        if frame_correction < 0 or frame_correction > 3:
             record_stage(
                 "story_slide_ffmpeg_encode",
                 time.monotonic() - encode_started_at,
@@ -599,7 +599,7 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
             raise RuntimeError(
                 f"[Minimal] 第 {idx + 1} 頁影格數差距過大："
                 f"target={target_frame_count}, actual={actual_frame_count}, "
-                "允許逐頁修正最多 3 frames。"
+                "只允許逐頁補足最多 3 個缺少影格，不接受超額影格。"
             )
         record_stage(
             "story_slide_ffmpeg_encode",
