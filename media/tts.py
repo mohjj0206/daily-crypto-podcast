@@ -219,10 +219,12 @@ def create_outro_audio(outro_duration, outro_pause):
         None,
     )
     if outro_source:
+        fade_out_duration = min(2.0, float(outro_duration))
+        fade_out_start = max(0.0, float(outro_duration) - fade_out_duration)
         audio_filter = (
             f"volume=0.35,apad=whole_dur={outro_duration:g},"
             f"afade=t=in:st=0:d=1,"
-            f"afade=t=out:st={outro_duration - 2.5:g}:d=2.5"
+            f"afade=t=out:st={fade_out_start:g}:d={fade_out_duration:g}"
         )
         subprocess.run(
             [
