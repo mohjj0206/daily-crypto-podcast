@@ -400,3 +400,25 @@ This phase does not force Daily and Mini Story into one slide template, alter th
 - Unit tests cover grouped TTS ordering, empty-page rejection, narration-clock records, B-roll cache/ffprobe validation, shared finalization and optional-Shorts isolation.
 - Cross-entry-point tests require Daily Main, Daily Shorts and Mini Story Main/Shorts to call the same `ProductionCore` services.
 - CI success validates code contracts and media primitives only. A representative TEST_MODE render of both Daily and Mini Story is still required to confirm actual slide/narration sync, visual quality, runtime and final MP4 output. No production render or YouTube upload is started by this change.
+
+
+## Phase 20 — one episode/output lifecycle and report contract for Daily + Mini Story
+
+The Phase 19 core is extended from shared helper calls into one explicit episode/output lifecycle:
+
+- Each programme creates one `ProductionCore` per episode. The core owns the episode reset, scene-validation/cache reset and named output registry.
+- Daily Main, Daily Shorts, Mini Story Main and Mini Story Shorts open named `main` / `short` scopes through `begin_broll_output()`. Renderers keep the returned scope local; they no longer attach mutable ad-hoc scope attributes to the core or expose the engine ledger to the orchestrator.
+- Per-output reports are registered by the core. The episode aggregate is generated from that registry and includes each successful output's manifest path, source assets, isolated search audit, search summary, statistics and visual-timeline summary.
+- Daily and Mini Story now use the same episode aggregate manifest and audit-sidecar schema. Daily no longer slices the engine's mutable manifest/audit/statistics by hand; Mini Story no longer calls the lower-level report writer directly.
+- The audit sidecar preserves the existing top-level `summary`, `stats` and `search_audit` fields for downstream learning compatibility, while adding an `outputs` map containing each output's own search audit and source assets.
+- Daily Shorts now registers its output report only after final MP4 validation. A failed optional Shorts render therefore cannot appear as a successful output in the episode report. Mini Story Shorts already follows this order.
+- Daily Shorts final MP4 validation now goes through `ProductionCore.validate_output()`, the same acceptance boundary used by Daily Main and both Mini Story outputs.
+- Cross-entry-point tests enforce named scopes, independent output audit/statistics, one aggregate report contract, output registration order, and the absence of direct B-roll ledger access from the four renderers/orchestrators.
+
+### Architecture boundary after Phase 20
+
+The shared core owns execution policy and lifecycle, not editorial sameness. Daily and Mini Story may still differ in source research, narration, slide/page schema, 16:9 versus 9:16 composition, subtitle design, animation and Shorts story selection. Those are inputs and callbacks to shared services. TTS batching, narration-clock records, B-roll retrieval/validation/de-duplication, output scopes, final media acceptance, optional-output isolation and episode reporting must not be reimplemented by a programme.
+
+### Validation status
+
+The complete repository validation workflow includes actionlint, FFmpeg availability, Python compilation and `python -m unittest discover -s tests -v`. CI is required before merge. Even a green test suite does not prove rendered visuals: safe TEST_MODE renders of Daily and Mini Story Main/Shorts must still be inspected before production readiness is declared. No production render, DCA ledger update or YouTube upload is triggered by this architecture change.
