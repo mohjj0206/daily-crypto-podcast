@@ -175,6 +175,7 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
             broll_path,
             title=slide.get("visual_prompt") or slide.get("visual_query") or big,
             visual_type=visual_type,
+            show_caption=False,
         )
         if use_visual_panel else ""
     )
