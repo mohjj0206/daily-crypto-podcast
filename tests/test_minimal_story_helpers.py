@@ -13,6 +13,14 @@ from scripts.prebuilt_story import _mascot_banter_metrics, load_prebuilt_story, 
 
 
 class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
+    def test_outro_video_timeline_includes_pause_and_full_music_duration(self):
+        self.assertEqual(build_minimal_story.OUTRO_TOTAL_DURATION, 12.0)
+        import inspect
+        source = inspect.getsource(build_minimal_story.render_main_story)
+        self.assertIn("create_outro_audio(OUTRO_DURATION - OUTRO_PAUSE, OUTRO_PAUSE)", source)
+        self.assertIn("create_outro_video(OUTRO_TOTAL_DURATION)", source)
+        self.assertIn("expected_duration = dialogue_end + OUTRO_TOTAL_DURATION", source)
+
     def test_story_broll_background_renders_photo_as_image(self):
         with tempfile.TemporaryDirectory() as directory:
             image_path = os.path.join(directory, "pixabay-photo.jpg")
@@ -330,7 +338,8 @@ class MiniStoryPrebuiltIntegrationTests(unittest.TestCase):
         source = inspect.getsource(render_slide_video)
         wait_source = inspect.getsource(_wait_for_broll_video)
         self.assertIn('el.matches(".big") ? 1.0 : 0.9', source)
-        self.assertIn("originalSize * 0.55", source)
+        self.assertIn("const floor = minSize(el)", source)
+        self.assertIn("Math.max(0.42, Math.min(0.98, ratio * 0.97))", source)
         self.assertIn("broll_state = _wait_for_broll_video(page)", source)
         self.assertIn("readyState >= 2 || !!v.error", wait_source)
         self.assertIn("currentTime > 0.15 || !!v.error", wait_source)
@@ -518,6 +527,44 @@ class MiniStoryConfigurationTests(unittest.TestCase):
         self.assertIn("production_core.validate_output(", source)
         self.assertIn('expected_duration=short_total', source)
         self.assertIn('tolerance=1.25', source)
+
+    def test_story_pages_preserve_model_visual_metadata(self):
+        story = {
+            "topic_title": "量子威脅",
+            "opening": [("男", "先介紹威脅。")],
+            "slides": [{
+                "big": "SHA-256 雜湊",
+                "lines": ["量子運算可能改變安全假設"],
+                "visual_type": "broll",
+                "composition": "side_panel",
+                "visual_query": "SHA-256 hashing computer security laboratory",
+                "visual_prompt": "documentary photograph of cryptographic hash computation",
+                "overlay_text": "雜湊安全性",
+                "emphasis_words": ["SHA-256"],
+                "transition": "wipe",
+                "dialogue": [("女", "量子電腦可能影響現有密碼學。")],
+            }],
+        }
+        page = build_minimal_story.build_pages(story)[1]
+        self.assertEqual(page["visual_type"], "broll")
+        self.assertEqual(page["visual_query"], "SHA-256 hashing computer security laboratory")
+        self.assertEqual(page["visual_prompt"], "documentary photograph of cryptographic hash computation")
+        self.assertEqual(page["composition"], "side_panel")
+        self.assertEqual(page["overlay_text"], "雜湊安全性")
+        self.assertEqual(page["emphasis_words"], ["SHA-256"])
+        self.assertEqual(page["transition"], "wipe")
+
+    def test_story_visual_query_rejects_generic_crypto_searches(self):
+        self.assertFalse(build_minimal_story._story_visual_query_is_specific("bitcoin trading chart"))
+        self.assertFalse(build_minimal_story._story_visual_query_is_specific(
+            "bitcoin financial market trading data chart"
+        ))
+        self.assertTrue(build_minimal_story._story_visual_query_is_specific(
+            "SHA-256 cryptographic hashing laboratory"
+        ))
+        self.assertTrue(build_minimal_story._story_visual_query_is_specific(
+            "bitcoin mining rigs industrial facility"
+        ))
 
     def test_story_opening_title_and_summary_keep_complete_text(self):
         title = "2026年重大安控考驗：Orchid 與 Ironwood"
