@@ -785,16 +785,24 @@ class BrollEpisodeBudgetTests(unittest.TestCase):
         self.assertIsNone(result)
         self.assertEqual(len(calls), broll_engine._MAX_QUERIES_PER_REEL)
 
-    def test_workflow_timeout_defaults_to_two_hours_and_is_operator_configurable(self):
+    def test_workflow_timeout_is_fixed_and_numeric_controls_are_not_exposed(self):
         from pathlib import Path
 
         source = Path(".github/workflows/minimal_story.yml").read_text(encoding="utf-8")
         self.assertRegex(
             source,
-            r"minimal-story:\n\s+runs-on: ubuntu-24.04\n\s+timeout-minutes: \$\{\{ inputs.job_timeout_minutes \|\| 120 \}\}",
+            r"minimal-story:\n\s+runs-on: ubuntu-24.04\n\s+timeout-minutes: 120(?:\n|$)",
         )
-        self.assertIn("MINI_STORY_JOB_TIMEOUT_MINUTES", source)
-        self.assertRegex(source, r"job_timeout_minutes:\n\s+description:.*\n\s+required: false\n\s+default: 120")
+        self.assertNotIn("MINI_STORY_JOB_TIMEOUT_MINUTES", source)
+        self.assertNotIn("job_timeout_minutes:", source)
+        # Keep only the two intentional safety switches in workflow_dispatch.
+        dispatch_inputs = source.split("  workflow_dispatch:", 1)[1].split("\n\nconcurrency:", 1)[0]
+        self.assertIn("      test_mode:", dispatch_inputs)
+        self.assertIn("      enable_youtube_upload:", dispatch_inputs)
+        self.assertNotRegex(
+            dispatch_inputs,
+            r"^      [a-z0-9_]*(?:chars|minutes|ratio|threshold|timeout|score|seconds|count)[a-z0-9_]*:",
+        )
 
 
 
