@@ -91,7 +91,7 @@ IS_TEST = is_test_mode()
 
 OUTRO_DURATION = 12.0
 OUTRO_PAUSE = 1.5
-OUTRO_TOTAL_DURATION = OUTRO_DURATION + OUTRO_PAUSE
+OUTRO_TOTAL_DURATION = OUTRO_DURATION
 MAIN_W, MAIN_H = media_engine.MAIN_VIDEO_WIDTH, media_engine.MAIN_VIDEO_HEIGHT
 FPS = media_engine.VIDEO_FPS
 
@@ -1529,7 +1529,7 @@ def render_main_story(story, production_core=None):
         integrity_extra={
             "intro_duration_seconds": 0.0,
             "outro_duration_seconds": round(OUTRO_TOTAL_DURATION, 3),
-            "outro_music_duration_seconds": round(OUTRO_DURATION, 3),
+            "outro_music_duration_seconds": round(OUTRO_DURATION - OUTRO_PAUSE, 3),
             "outro_audio_lead_in_seconds": round(OUTRO_PAUSE, 3),
         },
     )
