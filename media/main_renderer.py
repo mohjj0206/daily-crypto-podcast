@@ -474,6 +474,9 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                 )
                 planned_item = planned_slides[idx - 1] if planned_slides and idx - 1 < len(planned_slides) else {}
                 slide_motion = resolve_slide_motion(idx, planned_item.get("motion"))
+                if slide_motion == "static":
+                    # Daily 主片不可因上游分鏡標記而退化成長時間靜止畫面。
+                    slide_motion = resolve_slide_motion(idx)
                 slide_transition = resolve_slide_transition(idx, planned_item.get("transition"))
                 layout = planned_item.get("layout") or presentation.assign_daily_layout(
                     {"title": title, "chart": ctype, "role": planned_item.get("role", "")},
