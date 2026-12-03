@@ -57,7 +57,7 @@ def normalize_scene(scene, index, *, fallback_query=""):
         scene_id = index
     transition = resolve_slide_transition(index, _clean(scene.get("transition"), 20).lower())
     layout = _clean(scene.get("layout"), 32).lower()
-    if layout not in {"process_flow", "timeline_steps", "data", "metrics", "evidence", "quote"}:
+    if layout not in {"process_flow", "timeline_steps", "comparison", "data", "metrics", "evidence", "quote"}:
         layout = ""
     raw_flow_steps = scene.get("flow_steps")
     if not isinstance(raw_flow_steps, list):
