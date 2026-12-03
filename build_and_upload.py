@@ -19,9 +19,12 @@ from media.ffmpeg_utils import verify_media_output
 from media.production_core import ProductionCore
 
 
-def _validate_video_output(path, label):
+def _validate_video_output(path, label, production_core=None):
     """相容入口：統一使用共用 ffprobe 影音驗收。"""
-    duration = verify_media_output(path, require_audio=True)
+    duration = (
+        production_core.validate_output(path, label)
+        if production_core is not None else verify_media_output(path, require_audio=True)
+    )
     size_bytes = os.path.getsize(path)
     result = {
         "path": os.path.basename(path),
@@ -158,11 +161,11 @@ def main():
     # 上傳前先確認主片與 Shorts 的影音檔案完整性；技術檔案不合格時禁止上傳。
     # 主片驗收為必要條件；Shorts 驗收獨立處理，失敗即略過短片。
     render_validation = {
-        "main": _validate_video_output(main_render.get("output_path"), "每日主片"),
+        "main": _validate_video_output(main_render.get("output_path"), "每日主片", production_core),
     }
     if short_video_path:
         try:
-            render_validation["short"] = _validate_video_output(short_video_path, "每日 Shorts")
+            render_validation["short"] = _validate_video_output(short_video_path, "每日 Shorts", production_core)
         except Exception as short_error:
             print(f"::warning::Shorts 驗收失敗，略過短片上傳；主片不受影響：{type(short_error).__name__}: {short_error}")
             short_video_path = None
