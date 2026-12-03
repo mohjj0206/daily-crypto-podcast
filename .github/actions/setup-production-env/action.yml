@@ -24,7 +24,6 @@ runs:
 
     - name: Restore Playwright Chromium browser
       id: browser-cache
-      if: ${{ inputs.profile == 'production' }}
       uses: actions/cache@v4
       with:
         path: .cache/ms-playwright
@@ -63,7 +62,7 @@ runs:
         echo "PLAYWRIGHT_BROWSERS_PATH=$GITHUB_WORKSPACE/.cache/ms-playwright" >> "$GITHUB_ENV"
 
     - name: Install or verify Chromium and system browser dependencies
-      if: ${{ inputs.profile == 'production' }}
+      if: ${{ inputs.profile == 'production' || inputs.profile == 'test' }}
       shell: bash
       run: |
         set -euo pipefail
@@ -71,5 +70,7 @@ runs:
           python -m playwright install chromium
         fi
         python -m playwright install-deps chromium
-        sudo apt-get install -y ffmpeg fonts-noto-cjk
+        if [ "${{ inputs.profile }}" = "production" ]; then
+          sudo apt-get install -y ffmpeg fonts-noto-cjk
+        fi
         python -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); b=p.chromium.launch(headless=True); b.close(); p.stop()"
