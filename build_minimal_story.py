@@ -1272,9 +1272,12 @@ def render_main_story(story, production_core=None):
                 reused = False
                 try:
                     page_dialogue = " ".join(
-                        str(group.get("text") or "")
+                        str(
+                            group.get("text") or ""
+                            if isinstance(group, dict)
+                            else (group[1] if isinstance(group, (tuple, list)) and len(group) > 1 else "")
+                        )
                         for group in (item["page"].get("dialogue") or [])
-                        if isinstance(group, dict)
                     )
                     page_broll_query = presentation.assign_broll_query({
                         "title": item["page"].get("big", story.get("topic_title", "")),
