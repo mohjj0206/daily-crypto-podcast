@@ -1288,6 +1288,8 @@ def render_main_story(story, production_core=None):
                         ),
                         "layout": "minimal_story",
                     })
+                    if not _story_visual_query_is_specific(page_broll_query):
+                        page_broll_query = ""
                     scene = normalize_scene(
                         {
                             **item["page"],
