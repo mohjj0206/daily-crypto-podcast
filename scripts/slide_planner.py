@@ -91,6 +91,10 @@ def plan_transcript_slide(chapter_title, dialogue, slide_index=1):
         headline = points[0] if points else _visual_phrase(sentences[0] if sentences else chapter, 30)
         if headline == chapter or not headline:
             headline = _visual_phrase(sentences[0] if sentences else chapter, 30)
+        # On continuation pages, the headline carries the first visual beat;
+        # keep the remaining beats in the body to avoid repeating the same phrase.
+        if len(points) >= 3:
+            points = points[1:]
     headline = headline or chapter or "本段核心觀察"
     flow_steps = points if layout in {"process_flow", "timeline_steps"} else []
     return {
