@@ -42,7 +42,7 @@ from media.story_slides import _broll_background_html, _slide_html, dedupe_slide
 from media.slide_motion import resolve_slide_motion
 from media.storyboard import normalize_scene
 from media.crypto_visuals import build_coin_badges_html, coin_icon_credit
-from media.story_capture import render_slide_video, _story_frame_counts, concat_story_segments
+from media.story_capture import render_slide_video, _story_frame_count, _story_frame_counts, concat_story_segments
 from media.avatar_compositor import (mux_speaker_avatars as _mux_speaker_avatars, mux_vertical_speaker_avatars as _mux_vertical_speaker_avatars)
 
 from scripts.content_integrity import build_integrity_report, write_integrity_report, update_integrity_report
