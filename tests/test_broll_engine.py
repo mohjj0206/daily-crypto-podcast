@@ -55,7 +55,7 @@ class BrollQueryFallbackTests(unittest.TestCase):
         plan = next(item for item in audit if item.get("event") == "search_plan")
         pool = next(item for item in audit if item.get("event") == "candidate_pool_plan")
         self.assertEqual(plan["required_clips"], 24)
-        self.assertEqual(pool["candidate_target"], 10)
+        self.assertEqual(pool["candidate_target"], 16)
 
     def test_searches_later_specific_queries_when_early_queries_are_empty(self):
         from unittest.mock import patch

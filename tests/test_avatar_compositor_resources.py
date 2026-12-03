@@ -7,6 +7,14 @@ from media.avatar_compositor import _full_avatar_animation_allowed
 
 
 class AvatarCompositorResourceTests(unittest.TestCase):
+    def test_legacy_full_range_video_is_normalized_before_scaling(self):
+        from media.avatar_compositor import _VIDEO_RANGE_NORMALIZATION
+
+        self.assertEqual(
+            _VIDEO_RANGE_NORMALIZATION,
+            "scale=iw:ih:in_range=auto:out_range=tv",
+        )
+
     def test_full_animation_is_kept_for_normal_length_episodes(self):
         self.assertTrue(_full_avatar_animation_allowed(900))
         self.assertTrue(_full_avatar_animation_allowed(1800))
