@@ -658,11 +658,11 @@ def _condense_transcript_story(material, prices, source_acts, target_min_chars, 
     # 逐幕補足字數：只重送低於該幕配置目標的章節，並且只接受更完整的版本。
     for round_index in range(1, 3):
         current_total = sum(accepted_chars.values())
-        if current_total >= int(target_min_chars * 0.85):
+        if current_total >= int(target_min_chars * rules["minimum_ratio"]):
             break
         underlength = [
             title for title in source_acts
-            if accepted_chars.get(title, 0) < int(act_targets[title] * 0.85)
+            if accepted_chars.get(title, 0) < int(act_targets[title] * rules["minimum_ratio"])
         ]
         if not underlength:
             underlength = sorted(
