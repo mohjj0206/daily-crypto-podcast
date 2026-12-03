@@ -62,7 +62,7 @@ from scripts.story_research import (
 from media.timeline import (NarrationTimeline, append_speaker_interval, rebase_speaker_intervals, distribute_reveal_timestamps as _distribute_reveal_impl)
 from media.production_core import ProductionCore
 from media.emotional_reactions import build_reaction_intervals, write_reaction_report
-from media.broll_policy import attach_output_validation, format_broll_attribution, write_broll_report
+from media.broll_policy import attach_output_validation, format_broll_attribution
 from media.story_subtitles import (
     build_ass as _build_story_ass_impl,
     clean_subtitle_text as _clean_story_subtitle_impl,
@@ -2111,9 +2111,10 @@ def render_short_story(story, main_result, production_core=None):
     )
     return short_total
 # ── Metadata ─────────────────────────────────────────────
-def _broll_attribution_text():
-    """相容入口：共用素材授權標註。"""
-    return format_broll_attribution(broll_engine.get_episode_manifest())
+def _broll_attribution_text(production_core=None):
+    """相容入口：授權標註仍由共用 ProductionCore 取得素材清單。"""
+    core = production_core or ProductionCore("minimal_story", broll_engine=broll_engine)
+    return format_broll_attribution(core.get_broll_manifest())
 
 
 
@@ -2164,7 +2165,7 @@ def write_metadata(story, main_result):
     lines.append("")
     lines.append("免責聲明：本節目為市場資訊分享，不構成任何投資建議。加密貨幣波動劇烈，請審慎評估風險。")
     lines.append(coin_icon_credit())
-    credits = _broll_attribution_text()
+    credits = _broll_attribution_text(production_core)
     if credits:
         lines.append(credits)
     with open("story_metadata.txt", "w", encoding="utf-8") as handle:
