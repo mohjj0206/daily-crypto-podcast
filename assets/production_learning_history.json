@@ -241,6 +241,25 @@
       "run_outcome": "failed",
       "failure_code": "external_ai_or_api_unavailable",
       "test_mode": false
+    },
+    {
+      "run_id": "47040844236",
+      "pipeline": "story",
+      "generated_at_utc": "2026-12-03T06:39:36.390623+00:00",
+      "finding_codes": [
+        "editorial_visual_quality_gate_failed",
+        "final_audio_asr_unavailable",
+        "long_still_run_suspected",
+        "rendered_scene_relevance_warning",
+        "rendered_visual_integrity_warning",
+        "scene_relevance_rejected",
+        "visual_layout_repetition"
+      ],
+      "finding_count": 7,
+      "technical_status": "passed",
+      "run_outcome": "failed",
+      "failure_code": "editorial_visual_quality_gate_failed",
+      "test_mode": false
     }
   ]
 }
