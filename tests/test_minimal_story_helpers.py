@@ -108,6 +108,31 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
         self.assertNotIn("broll_query_cache", source)
         self.assertIn("last_asset_reused", source)
 
+    def test_broll_summary_counts_assets_from_the_rendered_manifest(self):
+        import inspect
+        source = inspect.getsource(build_minimal_story.render_main_story)
+        self.assertIn('validated_broll_count = len({', source)
+        self.assertIn('item["asset"] for item in broll_manifest', source)
+        self.assertNotIn('len(validated_broll)', source)
+
+    def test_minimal_story_telemetry_command_uses_valid_shell_continuations(self):
+        from pathlib import Path
+        workflow = (
+            Path(__file__).resolve().parents[1]
+            / ".github" / "workflows" / "minimal_story.yml"
+        ).read_text(encoding="utf-8")
+        self.assertIn(
+            "python3 -m scripts.production_telemetry_report \\\n"
+            "            --stage-input production_stage_timings.jsonl \\\n"
+            "            --ai-input ai_provider_usage.jsonl \\\n"
+            "            --output production_telemetry_summary.json",
+            workflow,
+        )
+        self.assertNotIn(
+            "python3 -m scripts.production_telemetry_report \\\\\n",
+            workflow,
+        )
+
     def test_build_pipeline_imports_the_transcript_act_detector(self):
         # build_custom_story calls this helper before deciding whether to bypass AI.
         self.assertTrue(callable(build_minimal_story._extract_transcript_act_sections))
