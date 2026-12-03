@@ -377,3 +377,26 @@ The production learning report records frame-analysis and scene-relevance checks
 - Three-card metric layouts use a balanced three-column grid; two/four-card layouts remain two columns.
 - Production QA now measures layout diversity from the rendered visual timeline. Five or more scenes with fewer than three distinct layouts, or excessive adjacent repeats, produce a warning and block main-video publication through the existing visual-quality gate.
 - This is a more expressive slide system, not a guarantee that every AI-produced slide will use every layout. The prompt directs layout choice by evidence type and the QA gate rejects sustained monotony.
+
+
+## Phase 19 — one shared production execution core for Daily and Mini Story
+
+`media/production_core.py` is now the execution boundary used by both requested long-form pipelines and their optional Shorts. The programmes still own their editorial prompts, page/slide layouts, charts, narration wording, and format-specific capture; they no longer maintain separate implementations for the following execution services:
+
+- **TTS batching:** Daily Main, Daily Shorts and Mini Story use `ProductionCore.synthesize_segments()`, which delegates to the validated shared TTS worker pool and records consistent stage telemetry.
+- **Grouped story TTS:** Mini Story submits all page dialogue groups through one bounded five-worker batch, then restores the original page order before page-audio assembly. It preserves per-page audio/reveal timing while removing the old page-by-page serial TTS wait.
+- **Narration records:** both main renderers use the same `append_narration_segment()` helper to update `NarrationTimeline` and emit canonical utterance records.
+- **Scene assets:** Daily Main/Shorts and Mini Story Main/Shorts use `resolve_scene_asset()` for B-roll retrieval, episode-scoped optional reuse, cache-key separation by query/orientation/duration/motion, and ffprobe video-stream validation. Each renderer still decides whether an asset is optional and what native visual fallback to show.
+- **Main output finalization:** Daily Main and Mini Story Main now use the same `finalize_narrated_output()` sequence: voice/bed mix, narration-driven mascot reaction scheduling, shared host compositor callback, expected-duration ffprobe validation, and content-integrity update.
+- **Optional Shorts isolation:** both programme entry points use the same optional-render wrapper. A Shorts failure removes only its partial Shorts file and does not invalidate a completed main video.
+- **Output acceptance:** both programmes use the same `ProductionCore.validate_output()` wrapper for final MP4 stream and expected-duration checks.
+
+The Daily entry point creates one `ProductionCore` per episode and passes that same instance through Main and Shorts. Mini Story does the same, so its main/vertical scene assets share one episode-scoped resolver while remaining separated by orientation and duration. The existing B-roll engine's semantic scoring, uniqueness rules and provider fallback remain authoritative; this layer does not lower relevance thresholds or invent substitute footage.
+
+This phase does not force Daily and Mini Story into one slide template, alter their editorial content, remove chapter completeness checks, or change upload permissions. Special Topic and Tutorial already use the same lower-level TTS, timeline, B-roll, branding, host-compositor and FFmpeg services; their migration to the higher-level `ProductionCore` adapter remains incremental rather than duplicating those services again.
+
+### Validation boundary
+
+- Unit tests cover grouped TTS ordering, empty-page rejection, narration-clock records, B-roll cache/ffprobe validation, shared finalization and optional-Shorts isolation.
+- Cross-entry-point tests require Daily Main, Daily Shorts and Mini Story Main/Shorts to call the same `ProductionCore` services.
+- CI success validates code contracts and media primitives only. A representative TEST_MODE render of both Daily and Mini Story is still required to confirm actual slide/narration sync, visual quality, runtime and final MP4 output. No production render or YouTube upload is started by this change.
