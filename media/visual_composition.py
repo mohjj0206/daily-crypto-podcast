@@ -20,11 +20,6 @@ VISUAL_PANEL_CSS = """
 }
 .visual-panel__media video { display:block; width:100%; height:100%; object-fit:cover;
   animation:visualPanelDrift 22s ease-in-out infinite alternate; }
-.visual-panel__caption {
-  flex:0 0 auto; margin:12px 4px 2px; color:#dbeafe;
-  font-size:clamp(15px,1.15vw,23px); line-height:1.3; font-weight:800;
-  letter-spacing:.02em; overflow-wrap:anywhere;
-}
 .visual-panel__kind {
   position:absolute; top:26px; left:26px; z-index:2; padding:6px 11px;
   border:1px solid rgba(255,255,255,.25); border-radius:999px;
@@ -52,11 +47,9 @@ def build_visual_panel_markup(video_path, *, title="", visual_type="broll"):
     if not video_path or not os.path.isfile(video_path) or os.path.getsize(video_path) <= 0:
         return ""
     kind = re.sub(r"[^a-z0-9_-]", "", str(visual_type or "visual").lower())[:24] or "visual"
-    label = html.escape(str(title or "").strip()[:96])
     with open(video_path, "rb") as handle:
         encoded = base64.b64encode(handle.read()).decode("ascii")
     kind_label = html.escape(kind.replace("_", " ").upper())
-    caption = f'<div class="visual-panel__caption">{label}</div>' if label else ""
     return (
         f'<aside class="visual-panel visual-panel--{kind}" aria-label="{kind_label}">'
         f'<span class="visual-panel__kind">{kind_label}</span>'
@@ -64,5 +57,5 @@ def build_visual_panel_markup(video_path, *, title="", visual_type="broll"):
         '<video autoplay muted playsinline preload="auto" loop '
         f'src="data:video/mp4;base64,{encoded}"></video>'
         '</div>'
-        f'{caption}</aside>'
+        '</aside>'
     )
