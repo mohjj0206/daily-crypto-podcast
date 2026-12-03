@@ -161,7 +161,7 @@ def capture_failure_diagnostics(
         ("failure", "cancelled", "timed_out")
     ]
     # Use the complete tail traceback; matched warnings may be recoverable B-roll failures.
-    log_text = "\n".join(evidence.get("excerpt") or []) + "\n" + "\n".join(evidence.get("matched_error_lines") or [])
+    log_text = "\n".join(evidence.get("excerpt") or evidence.get("matched_error_lines") or [])
     code, message = _classify_failure(
         build_outcome, job_status, log_text, failed_steps=failed_steps
     )
