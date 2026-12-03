@@ -1381,7 +1381,9 @@ def render_main_story(story, production_core=None):
             "請先依原稿逐幕濃縮並重新通過章節完整性驗證；不會截斷或跳過章節。"
         )
     pages = build_pages(story)
-    broll_engine.reset_episode_rotation()
+    production_core.begin_episode()
+    main_broll_scope = production_core.begin_broll_output()
+    production_core.main_broll_scope = main_broll_scope
 
     # 1. 所有頁面的 TTS 一次送入共用 worker pool；完成後再依頁面還原，
     #    避免舊架構逐頁等待 TTS、讓同一支影片的 TTS 批次彼此序列化。
@@ -1488,7 +1490,7 @@ def render_main_story(story, production_core=None):
             ],
         )
         try:
-            if not broll_engine._api_key():
+            if not production_core.has_broll_api_key():
                 print("[Minimal] 未設定 PIXABAY_API_KEY；本集將嘗試使用可用實景素材，失敗時以動態背景備援，不中斷製片。")
             slide_videos = []
             broll_manifest = []
@@ -1612,10 +1614,9 @@ def render_main_story(story, production_core=None):
 
             if len(broll_manifest) != len(page_data):
                 raise RuntimeError("Minimal Story 背景素材時間軸數量不完整。")
-            write_broll_report(
+            production_core.write_broll_output_report(
                 "story_broll_manifest.json",
-                broll_engine,
-                "minimal_story",
+                scope=main_broll_scope,
                 timeline=broll_manifest,
                 extra={
                     "applied_slides": len(broll_manifest),
@@ -1861,6 +1862,7 @@ def _select_minimal_short_story_pages(all_pages, max_duration=90.0):
 
 
 def render_short_story(story, main_result, production_core=None):
+    short_broll_scope = production_core.begin_broll_output()
     production_core = production_core or ProductionCore(
         "minimal_story", broll_engine=broll_engine
     )
@@ -1985,7 +1987,7 @@ def render_short_story(story, main_result, production_core=None):
                     )
                 clips.append(out)
 
-            broll_stats = broll_engine.get_episode_stats()[broll_engine.VERTICAL]
+            broll_stats = production_core.get_broll_stats(short_broll_scope)[broll_engine.VERTICAL]
             if os.environ.get("PIXABAY_API_KEY", "").strip():
                 coverage = (
                     broll_stats["success"] / broll_stats["requested"]
@@ -2096,10 +2098,9 @@ def render_short_story(story, main_result, production_core=None):
         f"[Minimal] Shorts 完成並通過影音驗收：{verified_short_duration:.2f}s "
         f"（旁白 {short_total:.2f}s）"
     )
-    write_broll_report(
+    production_core.write_broll_output_report(
         "story_short_broll_manifest.json",
-        broll_engine,
-        "minimal_story",
+        scope=short_broll_scope,
         timeline=short_visual_timeline,
         extra={
             "output_path": "story_short.mp4",
@@ -2213,10 +2214,8 @@ def main():
         story_extra["search_audit_scope"] = "main_and_shorts"
         # Preserve narration segments and subtitle timing from the first render;
         # rebuilding the asset inventory must never erase the editorial QA evidence.
-        write_broll_report(
+        production_core.write_broll_episode_report(
             manifest_path,
-            broll_engine,
-            "minimal_story",
             timeline=story_manifest.get("timeline") or story_manifest.get("slides") or [],
             extra=story_extra,
         )
