@@ -33,7 +33,7 @@ def _broll_background_html(broll_path):
 def resolve_story_layout_variant(slide):
     """Return the actual Mini Story composition variant used by the HTML renderer."""
     slide = slide if isinstance(slide, dict) else {}
-    lines = slide.get("flow_steps") or slide.get("lines") or []
+    lines = dedupe_slide_lines(big, slide.get("flow_steps") or slide.get("lines") or [])
     metrics = slide.get("metrics") or []
     chart = slide.get("chart")
     layout_hint = str(slide.get("slide_type") or slide.get("layout") or slide.get("visual_layout") or "").strip().lower()
@@ -58,6 +58,29 @@ def resolve_story_layout_variant(slide):
     if len(lines) >= 3:
         return "evidence"
     return "quote"
+
+
+
+def dedupe_slide_lines(title, lines):
+    """Remove visual copy that repeats the headline without changing narration."""
+    def key(value):
+        return "".join(ch.casefold() for ch in str(value or "") if ch.isalnum())
+
+    headline = key(title)
+    kept = []
+    for line in lines or []:
+        text = str(line or "").strip()
+        candidate = key(text)
+        if not candidate:
+            continue
+        if candidate == headline:
+            continue
+        if len(candidate) >= 8 and candidate in headline:
+            continue
+        if len(headline) >= 8 and headline in candidate:
+            continue
+        kept.append(text)
+    return kept
 
 
 def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12.0, coin_context=''):
@@ -159,10 +182,7 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
         _broll_background_html(broll_path)
         if broll_path and not visual_panel_markup else ""
     )
-    chapter_title = html.escape(str(slide.get("chapter_title") or "").strip())
-    chapter_markup = f'<div class="chapter-kicker">{chapter_title}</div>' if chapter_title else ""
     content_markup = f"""<div class="content">
-    {chapter_markup}
     <div class="headline"><div class="big">{big}</div></div>
     {metrics_section}
     <div class="lower">
@@ -187,6 +207,10 @@ html, body {{ margin:0; padding:0; width:{MAIN_W}px; height:{MAIN_H}px; overflow
 .stage {{ position:relative; width:{MAIN_W}px; height:{MAIN_H}px; overflow:hidden; background:radial-gradient(100% 100% at 50% 0%,#142746 0%,#091426 48%,#050914 100%); font-family:"Noto Sans CJK TC","Noto Sans CJK","Microsoft JhengHei",sans-serif; }}
 .stage::before {{ content:""; position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(135deg,rgba(7,17,34,.22),rgba(7,17,34,.08)); }}
 .broll {{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; opacity:1; }}
+.stage.has-broll > .content {{ opacity:1; transition:opacity .45s ease; }}
+.stage.has-broll.broll-playing > .content,
+.stage.has-broll.broll-playing > .coin-dock,
+.stage.has-broll.broll-playing > .visual-overlay {{ opacity:0; }}
 .dark-mask {{ display:none; }}
 .coin-dock {{ position:absolute; top:24px; right:34px; z-index:8; display:flex; gap:10px; align-items:center; padding:8px 12px; border-radius:999px; background:rgba(5,12,25,.82); border:1px solid rgba(255,255,255,.22); }}
 .coin-badge {{ display:flex; flex-direction:column; align-items:center; gap:3px; color:#fff; font-size:15px; font-weight:900; }}
@@ -199,7 +223,6 @@ html, body {{ margin:0; padding:0; width:{MAIN_W}px; height:{MAIN_H}px; overflow
 .story-composition__content {{ min-width:0; min-height:0; overflow:hidden; }}
 .story-composition__content > .content {{ position:relative; left:auto !important; right:auto !important; top:auto !important; width:100% !important; height:100%; max-height:none !important; overflow:hidden; padding:28px 30px; }}
 .story-composition .visual-panel {{ min-height:0; border-radius:22px; overflow:hidden; }}
-.chapter-kicker {{ color:#7dd3fc; font-size:21px; font-weight:800; letter-spacing:1px; padding-left:14px; border-left:4px solid #38bdf8; }}
 .headline {{ display:flex; align-items:flex-start; gap:16px; min-width:0; }}
 .big {{ color:#fff; font-size:clamp(68px,4.1vw,82px); font-weight:900; animation:none !important; opacity:1 !important; line-height:1.13; letter-spacing:.2px; max-width:100%; overflow-wrap:anywhere; text-shadow:0 3px 16px rgba(0,0,0,.55); }}
 .metrics {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; min-height:0; }}
@@ -263,12 +286,20 @@ html, body {{ margin:0; padding:0; width:{MAIN_W}px; height:{MAIN_H}px; overflow
   const duration = {max(0.1, float(slide_duration)):.3f};
   let start = null;
   const broll = document.querySelector(".broll");
-  if (broll) {{
+  const stage = document.querySelector(".stage");
+  if (broll && stage) {{
+    let brollDismissed = false;
     const hideBroll = () => {{
+      if (brollDismissed) return;
+      brollDismissed = true;
+      stage.classList.remove("broll-playing");
       broll.style.opacity = "0";
       window.setTimeout(() => broll.pause(), 700);
     }};
+    broll.addEventListener("playing", () => stage.classList.add("broll-playing"), {{ once: true }});
     broll.addEventListener("ended", hideBroll, {{ once: true }});
+    broll.addEventListener("error", hideBroll, {{ once: true }});
+    window.setTimeout(hideBroll, Math.min(4200, Math.max(1800, duration * 1000 * 0.32)));
   }}
   function apply(elapsed) {{
     let active = -1;
