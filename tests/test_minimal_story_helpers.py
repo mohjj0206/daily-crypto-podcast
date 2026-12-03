@@ -304,11 +304,18 @@ class MiniStoryPrebuiltIntegrationTests(unittest.TestCase):
 
     def test_story_capture_keeps_body_smaller_and_can_fit_dense_slides(self):
         import inspect
+        from media.story_capture import (
+            BROLL_READY_TIMEOUT_MS, BROLL_PLAY_TIMEOUT_MS, _wait_for_broll_video,
+        )
         source = inspect.getsource(render_slide_video)
+        wait_source = inspect.getsource(_wait_for_broll_video)
         self.assertIn('el.matches(".big") ? 1.0 : 0.9', source)
         self.assertIn("originalSize * 0.55", source)
-        self.assertIn("timeout=3500", source)
-        self.assertIn("timeout=2000", source)
+        self.assertIn("broll_state = _wait_for_broll_video(page)", source)
+        self.assertIn("readyState >= 2 || !!v.error", wait_source)
+        self.assertIn("currentTime > 0.15 || !!v.error", wait_source)
+        self.assertEqual(BROLL_READY_TIMEOUT_MS, 12000)
+        self.assertEqual(BROLL_PLAY_TIMEOUT_MS, 4000)
 
     def test_research_notes_without_prebuilt_package_stop_without_model_calls(self):
         with tempfile.TemporaryDirectory() as directory:
