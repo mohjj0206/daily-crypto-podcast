@@ -260,6 +260,20 @@
       "run_outcome": "failed",
       "failure_code": "editorial_visual_quality_gate_failed",
       "test_mode": false
+    },
+    {
+      "run_id": "47056656508",
+      "pipeline": "story",
+      "generated_at_utc": "2026-12-03T07:33:14.619601+00:00",
+      "finding_codes": [
+        "main_output_not_passed",
+        "stage_timeout"
+      ],
+      "finding_count": 2,
+      "technical_status": "incomplete",
+      "run_outcome": "failed",
+      "failure_code": "stage_timeout",
+      "test_mode": false
     }
   ]
 }
