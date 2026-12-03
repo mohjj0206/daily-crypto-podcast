@@ -241,10 +241,11 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             "build_special_topic.py",
             "media/tutorial_episode.py",
             "media/main_renderer.py",
-            "media/short_renderer.py",
         ):
             source = Path(path).read_text(encoding="utf-8")
             self.assertIn("verify_media_output", source, path)
+        short_source = Path("media/short_renderer.py").read_text(encoding="utf-8")
+        self.assertIn("production_core.validate_output(", short_source)
 
     def test_minimal_shorts_never_fills_with_generic_broll_or_fails_on_optional_media(self):
         source = Path("build_minimal_story.py").read_text(encoding="utf-8")
