@@ -1,6 +1,7 @@
 """Regression tests for emotion-preserving Google TTS chunking."""
 
 import unittest
+from unittest.mock import patch
 
 from media.tts import _split_tts_text
 
@@ -39,6 +40,21 @@ class TtsEmotionChunkTests(unittest.TestCase):
         self.assertEqual(settings["timeout_seconds"], 45)
         self.assertEqual(_build_tts_input("測試口播", "text", _identity_ssml), {"text": "測試口播"})
         self.assertEqual(_build_tts_input("測試口播", "ssml", _identity_ssml), {"ssml": "<speak>測試口播</speak>"})
+    def test_outro_pause_and_music_fit_inside_total_video_duration(self):
+        from media.tts import create_outro_audio
+
+        with patch("media.tts.os.path.exists", return_value=True), \
+             patch("media.tts.subprocess.run") as run:
+            create_outro_audio(10.5, 1.5)
+
+        commands = [call.args[0] for call in run.call_args_list]
+        self.assertEqual(len(commands), 2)
+        self.assertEqual(commands[0][commands[0].index("-t") + 1], "10.5")
+        self.assertEqual(commands[1][commands[1].index("-t") + 1], "1.5")
+        audio_filter = commands[0][commands[0].index("-af") + 1]
+        self.assertIn("afade=t=out:st=8.5:d=2", audio_filter)
+        self.assertEqual(10.5 + 1.5, 12.0)
+
     def test_emotion_switch_survives_chunk_boundary(self):
         text = "[serious]" + ("風險必須審慎解讀，" * 450) + "[debate]" + ("但這個推論真的成立嗎？" * 450)
         chunks = _split_tts_text(text, _identity_ssml)
