@@ -13,6 +13,14 @@ from scripts.prebuilt_story import _mascot_banter_metrics, load_prebuilt_story, 
 
 
 class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
+    def test_final_story_duration_gate_remains_strict(self):
+        import inspect
+        source = inspect.getsource(build_minimal_story.render_main_story)
+        self.assertIn("tolerance=1.25", source)
+        self.assertNotIn("soft_duration_tolerance", source)
+        self.assertNotIn("tolerance=3.0", source)
+        self.assertNotIn("tolerance=5.0", source)
+
     def test_outro_video_timeline_includes_pause_and_full_music_duration(self):
         self.assertEqual(build_minimal_story.OUTRO_TOTAL_DURATION, 12.0)
         import inspect
