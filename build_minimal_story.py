@@ -193,7 +193,7 @@ def read_chatgpt_material():
 def _validate_story_video(path, label, production_core=None):
     """相容入口：使用共用 ffprobe 影音驗收並保留 Minimal QA 訊息。"""
     duration = (
-        production_core.validate_output(path, label)
+        production_core.get_output_validation(path)["duration_seconds"]
         if production_core is not None else verify_media_output(path, require_audio=True)
     )
     size_bytes = os.path.getsize(path)
