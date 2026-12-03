@@ -137,6 +137,26 @@ class StorySchemaTests(unittest.TestCase):
         self.assertEqual(slide["overlay_text"], "難度會自動調整")
         self.assertEqual(slide["emphasis_words"], ["難度", "算力"])
 
+    def test_normalized_slide_separates_narration_from_visual_data(self):
+        raw = {
+            "topic_title": "資料分工",
+            "slides": [{
+                "big": "多空情境比較",
+                "chapter_title": "第二幕：市場推演",
+                "slide_type": "comparison",
+                "lines": ["多頭需求增加", "空頭供給壓力"],
+                "dialogue": [{"role": "男", "text": "先說明多頭，再分析空頭。"}],
+                "source_sections": ["第二幕：市場推演"],
+            }],
+        }
+        slide = _normalize_story(json.dumps(raw, ensure_ascii=False), [], {})["slides"][0]
+        self.assertEqual(slide["chapter_title"], "第二幕：市場推演")
+        self.assertEqual(slide["slide_type"], "comparison")
+        self.assertEqual(slide["slide_points"], ["多頭需求增加", "空頭供給壓力"])
+        self.assertEqual(slide["narration"][0]["text"], "先說明多頭，再分析空頭。")
+        self.assertEqual(slide["visual_data"]["layout"], "comparison")
+        self.assertEqual(slide["dialogue"][0][1], slide["narration"][0]["text"])
+
     def test_fallback_story_is_nonempty(self):
         story = _fallback_story([{"title": "BTC ETF 資金流"}], {})
         self.assertTrue(story["slides"])
