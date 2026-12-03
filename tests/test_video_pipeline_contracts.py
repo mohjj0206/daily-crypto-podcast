@@ -126,7 +126,7 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         daily_short = Path("media/short_renderer.py").read_text(encoding="utf-8")
         self.assertIn("height:20%", daily_short)
         self.assertIn("height:80%", daily_short)
-        self.assertIn("max-height:54%", daily_short)
+        self.assertIn("max-height:57%", daily_short)
         self.assertIn(r"\pos(540,1902)", daily_short)
         self.assertIn("avatar.cat", daily_short)
         self.assertIn("avatar.dog", daily_short)
