@@ -30,12 +30,13 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
         self.assertIn("request_batch(batch, compact=True)", source)
         self.assertIn("超標自動修整", source)
 
-    def test_oversized_transcripts_use_editorial_condensation_not_verbatim_rendering(self):
+    def test_oversized_transcripts_require_chatgpt_prebuilt_package_without_runtime_ai(self):
         import inspect
         source = inspect.getsource(build_minimal_story.build_custom_story)
-        self.assertIn("_condense_transcript_story(", source)
-        self.assertIn("超出本集", source)
-        self.assertIn("target_max_chars", source)
+        self.assertIn("CHATGPT_MINI_STORY.json", source)
+        self.assertIn("load_prebuilt_story(", source)
+        self.assertIn("不會呼叫 Gemini", source)
+        self.assertNotIn("script_writer.call_gemini(", source)
 
     def test_condensation_requires_each_original_act_to_remain_separately_tagged(self):
         import inspect
@@ -132,6 +133,10 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
             "python3 -m scripts.production_telemetry_report \\\\\n",
             workflow,
         )
+        self.assertNotIn("GEMINI_API_KEY", workflow)
+        self.assertNotIn("OPENROUTER_API_KEY", workflow)
+        self.assertNotIn("COPILOT_GITHUB_TOKEN", workflow)
+        self.assertIn("MINI_STORY_PREBUILT_FILE", workflow)
 
     def test_build_pipeline_imports_the_transcript_act_detector(self):
         # build_custom_story calls this helper before deciding whether to bypass AI.
@@ -214,6 +219,49 @@ class MiniStoryTranscriptCoverageTests(unittest.TestCase):
         self.assertGreaterEqual(len(story["slides"]), 2)
 
 
+
+class MiniStoryPrebuiltIntegrationTests(unittest.TestCase):
+    def test_research_notes_without_prebuilt_package_stop_without_model_calls(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(build_minimal_story, "BASE_DIR", directory):
+                with patch.object(
+                    build_minimal_story.script_writer,
+                    "call_gemini",
+                    side_effect=AssertionError("runtime Gemini call is forbidden"),
+                ):
+                    with self.assertRaisesRegex(RuntimeError, "缺少 CHATGPT_MINI_STORY.json"):
+                        build_minimal_story.build_custom_story(
+                            "# 研究主題\n" + ("這是完整研究內容。" * 80), {}
+                        )
+
+    def test_prebuilt_package_is_selected_before_transcript_fallback(self):
+        material = (
+            "第一幕：研究背景\n主持人 A：研究背景與核心問題。\n"
+            "第二幕：風險分析\n主持人 B：風險與限制。\n"
+        )
+        expected_story = {"topic_title": "預製片", "slides": [{"dialogue": [("男", "完整口播")]}]}
+        with tempfile.TemporaryDirectory() as directory:
+            source_path = os.path.join(directory, "CHATGPT.TXT")
+            package_path = os.path.join(directory, "CHATGPT_MINI_STORY.json")
+            with open(source_path, "w", encoding="utf-8") as handle:
+                handle.write(material)
+            with open(package_path, "w", encoding="utf-8") as handle:
+                handle.write("{}")
+            with patch.object(build_minimal_story, "BASE_DIR", directory):
+                with patch.object(build_minimal_story, "_custom_target_range", return_value=(1, 1000)):
+                    with patch.object(
+                        build_minimal_story, "_extract_source_sections",
+                        return_value=["第一幕：研究背景", "第二幕：風險分析"],
+                    ):
+                        with patch.object(
+                            build_minimal_story, "load_prebuilt_story",
+                            return_value=(expected_story, {
+                                "section_count": 2, "slide_count": 1, "spoken_chars": 20
+                            }),
+                        ) as loader:
+                            result = build_minimal_story.build_custom_story(material, {})
+            self.assertIs(result, expected_story)
+            loader.assert_called_once()
 
 class MiniStoryChatGPTSourceTests(unittest.TestCase):
     def test_chatgpt_material_preserves_full_markdown_and_blank_lines(self):
@@ -493,12 +541,13 @@ if __name__ == "__main__":
 
 
 class MiniStoryQualityGuardTests(unittest.TestCase):
-    def test_custom_story_has_hard_minimum_and_expansion_attempts(self):
+    def test_custom_story_requires_prebuilt_package_instead_of_runtime_expansion(self):
         import inspect
         source = inspect.getsource(build_minimal_story.build_custom_story)
-        self.assertIn("for expansion_index in range(1, 4)", source)
-        self.assertIn("停止製片以避免再次過度濃縮", source)
-        self.assertIn("max_output_tokens=32768", source)
+        self.assertIn("load_prebuilt_story(", source)
+        self.assertIn("CHATGPT_MINI_STORY.json", source)
+        self.assertNotIn("script_writer.call_gemini(", source)
+        self.assertIn("不會呼叫 Gemini", source)
 
     def test_custom_story_prompt_includes_tts_emotion_tags(self):
         prompt = build_minimal_story._build_custom_prompt(
