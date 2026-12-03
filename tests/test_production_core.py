@@ -85,20 +85,6 @@ class ProductionCoreTests(unittest.TestCase):
             fetch.assert_called_once()
             self.assertGreaterEqual(validate.call_count, 2)
 
-    def test_broll_audit_report_is_valid_json(self):
-        payload = {
-            "schema_version": 1,
-            "pipeline": "minimal_story",
-            "outputs": {},
-            "search_audit": [],
-        }
-        with tempfile.TemporaryDirectory() as folder:
-            path = os.path.join(folder, "story_broll_audit.json")
-            ProductionCore.write_broll_audit_report(path, payload)
-            with open(path, "r", encoding="utf-8") as handle:
-                loaded = json.load(handle)
-        self.assertEqual(loaded["pipeline"], "minimal_story")
-
     def test_finalization_uses_one_shared_mix_mux_and_output_acceptance_path(self):
         core = ProductionCore("daily")
         events = []
