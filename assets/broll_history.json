@@ -198,19 +198,19 @@
       "attempts": 6,
       "hits": 5,
       "no_hits": 1,
-      "selected": 69,
+      "selected": 79,
       "visual_rejected": 14,
       "last_outcome": "selected",
-      "updated_at": 1796294759
+      "updated_at": 1796301012
     },
     "quantum computing cybersecurity": {
       "attempts": 3,
       "hits": 3,
       "no_hits": 0,
-      "selected": 18,
+      "selected": 21,
       "visual_rejected": 50,
       "last_outcome": "selected",
-      "updated_at": 1796294795
+      "updated_at": 1796301559
     },
     "hut": {
       "attempts": 1,
@@ -234,10 +234,10 @@
       "attempts": 3,
       "hits": 1,
       "no_hits": 2,
-      "selected": 9,
+      "selected": 11,
       "visual_rejected": 7,
       "last_outcome": "selected",
-      "updated_at": 1796294565
+      "updated_at": 1796300470
     },
     "digital payment": {
       "attempts": 2,
@@ -267,13 +267,13 @@
       "updated_at": 1796286658
     },
     "bitcoin quantum computer": {
-      "attempts": 0,
-      "hits": 0,
+      "attempts": 1,
+      "hits": 1,
       "no_hits": 0,
-      "selected": 1,
-      "visual_rejected": 14,
-      "last_outcome": "selected",
-      "updated_at": 1796294962
+      "selected": 5,
+      "visual_rejected": 33,
+      "last_outcome": "visual_rejected",
+      "updated_at": 1796300457
     },
     "bitcoin blockchain network": {
       "attempts": 6,
@@ -411,13 +411,13 @@
       "updated_at": 1796282533
     },
     "trader emotion": {
-      "attempts": 0,
-      "hits": 0,
+      "attempts": 2,
+      "hits": 2,
       "no_hits": 0,
-      "selected": 1,
-      "visual_rejected": 9,
+      "selected": 2,
+      "visual_rejected": 31,
       "last_outcome": "visual_rejected",
-      "updated_at": 1796294474
+      "updated_at": 1796300270
     },
     "bitcoin digital payment": {
       "attempts": 3,
@@ -438,13 +438,13 @@
       "updated_at": 1796287007
     },
     "bitcoin price decline trading chart": {
-      "attempts": 2,
-      "hits": 2,
+      "attempts": 3,
+      "hits": 3,
       "no_hits": 0,
-      "selected": 2,
-      "visual_rejected": 11,
+      "selected": 5,
+      "visual_rejected": 20,
       "last_outcome": "selected",
-      "updated_at": 1796294674
+      "updated_at": 1796300739
     },
     "bitcoin global economy": {
       "attempts": 1,
@@ -505,9 +505,9 @@
       "hits": 1,
       "no_hits": 0,
       "selected": 5,
-      "visual_rejected": 13,
-      "last_outcome": "selected",
-      "updated_at": 1796285373
+      "visual_rejected": 28,
+      "last_outcome": "visual_rejected",
+      "updated_at": 1796298023
     },
     "bitcoin bitcoin mining rigs": {
       "attempts": 1,
@@ -519,13 +519,13 @@
       "updated_at": 1796294344
     },
     "bitcoin mining hardware": {
-      "attempts": 1,
-      "hits": 1,
+      "attempts": 2,
+      "hits": 2,
       "no_hits": 0,
-      "selected": 3,
-      "visual_rejected": 16,
-      "last_outcome": "visual_rejected",
-      "updated_at": 1796294401
+      "selected": 8,
+      "visual_rejected": 17,
+      "last_outcome": "selected",
+      "updated_at": 1796300192
     },
     "bitcoin stablecoin payment": {
       "attempts": 1,
@@ -537,31 +537,76 @@
       "updated_at": 1796294506
     },
     "financial market chart": {
+      "attempts": 2,
+      "hits": 2,
+      "no_hits": 0,
+      "selected": 10,
+      "visual_rejected": 46,
+      "last_outcome": "selected",
+      "updated_at": 1796301130
+    },
+    "bitcoin trading chart": {
+      "attempts": 0,
+      "hits": 0,
+      "no_hits": 0,
+      "selected": 3,
+      "visual_rejected": 0,
+      "last_outcome": "selected",
+      "updated_at": 1796300838
+    },
+    "mining facility": {
       "attempts": 0,
       "hits": 0,
       "no_hits": 0,
       "selected": 2,
       "visual_rejected": 0,
       "last_outcome": "selected",
-      "updated_at": 1796294924
+      "updated_at": 1796300948
     },
-    "bitcoin trading chart": {
+    "trading floor": {
+      "attempts": 1,
+      "hits": 1,
+      "no_hits": 0,
+      "selected": 1,
+      "visual_rejected": 14,
+      "last_outcome": "visual_rejected",
+      "updated_at": 1796297626
+    },
+    "computer server": {
+      "attempts": 1,
+      "hits": 1,
+      "no_hits": 0,
+      "selected": 5,
+      "visual_rejected": 3,
+      "last_outcome": "selected",
+      "updated_at": 1796298517
+    },
+    "blockchain data metrics analytics dashboard": {
+      "attempts": 1,
+      "hits": 1,
+      "no_hits": 0,
+      "selected": 5,
+      "visual_rejected": 5,
+      "last_outcome": "selected",
+      "updated_at": 1796298527
+    },
+    "professional financial analyst serious expression": {
       "attempts": 0,
       "hits": 0,
       "no_hits": 0,
-      "selected": 1,
-      "visual_rejected": 0,
-      "last_outcome": "selected",
-      "updated_at": 1796294894
+      "selected": 3,
+      "visual_rejected": 3,
+      "last_outcome": "visual_rejected",
+      "updated_at": 1796298784
     },
-    "mining facility": {
-      "attempts": 0,
-      "hits": 0,
+    "bitcoin fintech payment network": {
+      "attempts": 1,
+      "hits": 1,
       "no_hits": 0,
-      "selected": 1,
-      "visual_rejected": 0,
+      "selected": 10,
+      "visual_rejected": 7,
       "last_outcome": "selected",
-      "updated_at": 1796295019
+      "updated_at": 1796300351
     }
   }
 }

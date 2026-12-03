@@ -2,17 +2,21 @@
   "schema_version": 1,
   "runs": [
     {
-      "run_id": "47087711767",
+      "run_id": "47101265991",
       "pipeline": "story",
-      "generated_at_utc": "2026-12-03T11:18:46.084021+00:00",
+      "generated_at_utc": "2026-12-03T13:09:27.381919+00:00",
       "finding_codes": [
-        "main_output_not_passed",
-        "stage_timeout"
+        "editorial_visual_quality_gate_failed",
+        "final_audio_asr_unavailable",
+        "long_still_run_suspected",
+        "rendered_scene_relevance_warning",
+        "rendered_visual_integrity_warning",
+        "scene_relevance_rejected"
       ],
-      "finding_count": 2,
-      "technical_status": "incomplete",
+      "finding_count": 6,
+      "technical_status": "passed",
       "run_outcome": "failed",
-      "failure_code": "stage_timeout",
+      "failure_code": "editorial_visual_quality_gate_failed",
       "test_mode": false
     }
   ]
