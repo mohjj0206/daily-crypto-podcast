@@ -224,6 +224,12 @@ class ProductionCoreBrollLifecycleTests(unittest.TestCase):
         with patch(
             "media.production_core._write_broll_report",
             side_effect=lambda path, engine, pipeline, **kwargs: {
+                "schema_version": 1,
+                "pipeline": pipeline,
+                "source_assets": kwargs.get("source_assets") or [],
+                "search_audit": kwargs.get("search_audit") or [],
+                "search_audit_summary": kwargs.get("search_audit_summary") or {},
+                "stats": kwargs.get("stats") or {},
                 "unique_assets": len(kwargs.get("source_assets") or []),
                 "visual_timeline_summary": {"segment_count": 1},
             },
