@@ -54,7 +54,7 @@ def _resolve_daily_broll_query(planned_item, title, body, layout, presentation):
         # Chinese prose can trigger unrelated translated expansion rules (e.g. 質押
         # becoming corporate-finance footage). Treat CJK query text as invalid and
         # let the narration-aware English fallback rebuild the scene query.
-        if re.search(r"[\\u3400-\\u9fff\\uf900-\\ufaff]", candidate):
+        if re.search(r"[\u3400-\u9fff\uf900-\ufaff]", candidate):
             continue
         queries = build_search_queries(candidate, max_queries=6)
         if queries:
