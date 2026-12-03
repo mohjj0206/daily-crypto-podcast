@@ -42,7 +42,7 @@ from media.story_slides import _broll_background_html, _slide_html, dedupe_slide
 from media.slide_motion import resolve_slide_motion
 from media.storyboard import normalize_scene
 from media.crypto_visuals import build_coin_badges_html, coin_icon_credit
-from media.story_capture import render_slide_video
+from media.story_capture import render_slide_video, _story_frame_counts
 from media.avatar_compositor import (mux_speaker_avatars as _mux_speaker_avatars, mux_vertical_speaker_avatars as _mux_vertical_speaker_avatars)
 
 from scripts.content_integrity import build_integrity_report, write_integrity_report, update_integrity_report
@@ -1013,6 +1013,18 @@ def _split_summary_lines(summary):
     return lines or [summary]
 
 
+def _story_visual_query_is_specific(value):
+    """Reject generic crypto/finance searches that cannot describe this slide's actual scene."""
+    generic = {
+        "bitcoin", "btc", "crypto", "cryptocurrency", "blockchain", "finance",
+        "financial", "research", "documentary", "data", "chart", "market",
+        "trading", "coin", "network", "digital", "technology", "token",
+        "price", "investment", "asset", "assets",
+    }
+    words = set(re.findall(r"[a-z0-9]+", str(value or "").lower()))
+    return len(words - generic) >= 2
+
+
 def build_pages(story):
     # 防呆：story 若為 None／非 dict（上游漏回傳）一律降級為空 dict，確保 .get 不崩潰。
     if not isinstance(story, dict):
@@ -1039,6 +1051,15 @@ def build_pages(story):
                 "motion": slide.get("motion") or "auto",
                 "metrics": slide.get("metrics") or [],
                 "chart": slide.get("chart"),
+                # Preserve AI-authored visual direction; dropping these fields here
+                # forced the renderer to guess generic Bitcoin/finance searches.
+                "visual_type": slide.get("visual_type") or "broll",
+                "composition": slide.get("composition") or "",
+                "visual_query": slide.get("visual_query") or slide.get("broll_query") or "",
+                "visual_prompt": slide.get("visual_prompt") or "",
+                "overlay_text": slide.get("overlay_text") or "",
+                "emphasis_words": slide.get("emphasis_words") or [],
+                "transition": slide.get("transition") or "",
                 "dialogue": slide.get("dialogue") or [],
             }
         )
@@ -1238,14 +1259,29 @@ def render_main_story(story, production_core=None):
             slide_videos = []
             broll_manifest = []
             visual_timeline_cursor = 0.0
+            # Allocate frame rounding across the whole narration timeline. Rounding
+            # each slide independently accumulates drift over 40+ slides.
+            story_slide_frame_counts = _story_frame_counts(
+                [item["dur"] for item in page_data], FPS
+            )
+            if len(story_slide_frame_counts) != len(page_data):
+                raise RuntimeError("Mini Story 影格分配數量與簡報頁數不符。")
             for i, item in enumerate(page_data):
                 label = "開場" if i == 0 else f"{i:02d}"
                 page_broll_query = ""
                 reused = False
                 try:
+                    page_dialogue = " ".join(
+                        str(group.get("text") or "")
+                        for group in (item["page"].get("dialogue") or [])
+                        if isinstance(group, dict)
+                    )
                     page_broll_query = presentation.assign_broll_query({
                         "title": item["page"].get("big", story.get("topic_title", "")),
-                        "body": " ".join(item["page"].get("lines") or []),
+                        "body": " ".join(
+                            [str(line) for line in (item["page"].get("lines") or [])]
+                            + [page_dialogue]
+                        ),
                         "layout": "minimal_story",
                     })
                     scene = normalize_scene(
@@ -1257,6 +1293,14 @@ def render_main_story(story, production_core=None):
                         },
                         i + 1, fallback_query=page_broll_query,
                     )
+                    # A generic model query is not allowed to override a more specific
+                    # narration-derived scene query. If neither is specific, do not
+                    # search with unrelated crypto stock footage.
+                    if not _story_visual_query_is_specific(scene.get("visual_query")):
+                        scene["visual_query"] = (
+                            page_broll_query
+                            if _story_visual_query_is_specific(page_broll_query) else ""
+                        )
                     # Model responses often repeat the default slow_zoom_in on every page.
                     # Rotate that default deterministically; preserve any deliberately
                     # requested non-default camera move.
@@ -1301,7 +1345,9 @@ def render_main_story(story, production_core=None):
                 try:
                     out = render_slide_video(
                         i, item["page"], item["dur"], item["reveal"],
-                        broll_path, browser, label, coin_context=story.get("topic_title", ""),
+                        broll_path, browser, label,
+                        coin_context=story.get("topic_title", ""),
+                        frame_count=story_slide_frame_counts[i],
                     )
                 except RuntimeError as render_error:
                     # GitHub runner 偶發在連續錄製多頁後讓 Chromium 整個程序提前退出。
@@ -1330,7 +1376,9 @@ def render_main_story(story, production_core=None):
                     )
                     out = render_slide_video(
                         i, item["page"], item["dur"], item["reveal"],
-                        broll_path, browser, label, coin_context=story.get("topic_title", ""),
+                        broll_path, browser, label,
+                        coin_context=story.get("topic_title", ""),
+                        frame_count=story_slide_frame_counts[i],
                     )
                 slide_videos.append(out)
                 segment_duration = max(0.0, float(item["dur"]))
