@@ -669,7 +669,7 @@
       "visual_rejections": 0
     }
   },
-  "run_count": 11,
+  "run_count": 12,
   "runs": [
     {
       "broll_audit_path": null,
@@ -2040,8 +2040,96 @@
       "recorded_at_utc": "2026-12-03T03:15:33.340416+00:00",
       "run_id": "47024040855",
       "stage_timings": {}
+    },
+    {
+      "broll_audit_path": null,
+      "broll_summary": {},
+      "pipeline": "story",
+      "queries": {},
+      "recorded_at_utc": "2026-12-03T04:09:07.150299+00:00",
+      "run_id": "47029060986",
+      "stage_timings": {
+        "broll_download": {
+          "average_seconds": 0.599,
+          "count": 34,
+          "max_seconds": 2.187,
+          "total_seconds": 20.367
+        },
+        "broll_engine_operation": {
+          "average_seconds": 17.889,
+          "count": 9,
+          "max_seconds": 58.91,
+          "total_seconds": 161.005
+        },
+        "broll_episode_candidate_reuse": {
+          "average_seconds": 0.002,
+          "count": 10,
+          "max_seconds": 0.003,
+          "total_seconds": 0.016
+        },
+        "broll_ffprobe_duration": {
+          "average_seconds": 0.054,
+          "count": 25,
+          "max_seconds": 0.08,
+          "total_seconds": 1.361
+        },
+        "broll_openclip_screening": {
+          "average_seconds": 0.797,
+          "count": 93,
+          "max_seconds": 5.669,
+          "total_seconds": 74.094
+        },
+        "broll_pixabay_search": {
+          "average_seconds": 0.146,
+          "count": 6,
+          "max_seconds": 0.229,
+          "total_seconds": 0.874
+        },
+        "story_slide_broll_decode": {
+          "average_seconds": 1.849,
+          "count": 13,
+          "max_seconds": 8.014,
+          "total_seconds": 24.036
+        },
+        "story_slide_browser_capture": {
+          "average_seconds": 22.417,
+          "count": 13,
+          "max_seconds": 42.537,
+          "total_seconds": 291.424
+        },
+        "story_slide_browser_setup": {
+          "average_seconds": 0.403,
+          "count": 14,
+          "max_seconds": 2.878,
+          "total_seconds": 5.636
+        },
+        "story_slide_ffmpeg_encode": {
+          "average_seconds": 4.443,
+          "count": 13,
+          "max_seconds": 9.261,
+          "total_seconds": 57.764
+        },
+        "story_slide_motion_capture": {
+          "average_seconds": 19.418,
+          "count": 13,
+          "max_seconds": 31.403,
+          "total_seconds": 252.429
+        },
+        "story_slide_total": {
+          "average_seconds": 26.902,
+          "count": 13,
+          "max_seconds": 51.902,
+          "total_seconds": 349.728
+        },
+        "tts_synthesis": {
+          "average_seconds": 23.519,
+          "count": 1,
+          "max_seconds": 23.519,
+          "total_seconds": 23.519
+        }
+      }
     }
   ],
   "schema_version": 2,
-  "updated_at_utc": "2026-12-03T03:15:33.340416+00:00"
+  "updated_at_utc": "2026-12-03T04:09:07.150299+00:00"
 }
