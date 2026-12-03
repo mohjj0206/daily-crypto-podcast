@@ -88,7 +88,7 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
         self.assertIn("production_core.resolve_scene_asset(", source)
         self.assertIn("cache_success=True", source)
         self.assertNotIn("broll_query_cache", source)
-        self.assertIn("重用本集已驗證搜尋結果", source)
+        self.assertIn("last_asset_reused", source)
 
     def test_build_pipeline_imports_the_transcript_act_detector(self):
         # build_custom_story calls this helper before deciding whether to bypass AI.
