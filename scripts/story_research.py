@@ -100,7 +100,7 @@ def _extract_transcript_act_sections(material):
     return sections
 
 
-def _split_transcript_dialogue(text, max_chars=520):
+def _split_transcript_dialogue(text, max_chars=650):
     """在句界附近切分長段落，不改寫或刪除原始口播文字。"""
     text = str(text or "").strip()
     if not text:
@@ -205,7 +205,7 @@ def build_transcript_story_data(material):
             for chunk in _split_transcript_dialogue(item["text"]):
                 chunk_item = {"role": item["role"], "text": chunk}
                 chunk_len = len(chunk)
-                if pending and pending_chars + chunk_len > 620:
+                if pending and pending_chars + chunk_len > 760:
                     flush_slide()
                 pending.append(chunk_item)
                 pending_chars += chunk_len
