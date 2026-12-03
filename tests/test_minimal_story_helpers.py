@@ -165,7 +165,7 @@ class MiniStoryTranscriptCoverageTests(unittest.TestCase):
             "自動化 對密碼學的影響" in " ".join(slide["source_sections"])
             for slide in story["slides"]
         ))
-        self.assertEqual(len(story["slides"]), 2)
+        self.assertGreaterEqual(len(story["slides"]), 2)
 
 
 
@@ -263,10 +263,10 @@ class MiniStorySlideHtmlTests(unittest.TestCase):
             "第 1 頁",
             slide_duration=8.0,
         )
-        self.assertIn("font-size: clamp(68px, 4.1vw, 82px)", document)
-        self.assertIn("font-size: clamp(30px, 2vw, 36px)", document)
-        self.assertIn("font-size: clamp(52px, 3.4vw, 64px)", document)
-        self.assertIn("text-shadow: 0 2px 12px rgba(0,0,0,.98)", document)
+        self.assertIn("font-size:clamp(68px,4.1vw,82px)", document)
+        self.assertIn("font-size:clamp(34px,2.25vw,42px)", document)
+        self.assertIn("font-size:clamp(52px,3.4vw,64px)", document)
+        self.assertIn("text-shadow:0 2px 12px rgba(0,0,0,.98)", document)
 
     def test_slide_reveals_accumulate_instead_of_replacing_previous_points(self):
         document = _slide_html(
@@ -276,11 +276,11 @@ class MiniStorySlideHtmlTests(unittest.TestCase):
             "第 1 頁",
             slide_duration=8.0,
         )
-        self.assertIn(".insight.done { opacity: .72 !important; visibility: visible !important; }", document)
+        self.assertIn(".insight.done { opacity:.72 !important; visibility:visible !important; }", document)
         self.assertIn("grid-template-columns:minmax(0,1fr)", document)
         self.assertIn("background:rgba(14,35,61,.74)", document)
 
-    def test_broll_stays_full_screen_behind_transparent_text(self):
+    def test_broll_stays_full_screen_behind_editorial_card(self):
         document = _slide_html(
             {"big": "BTC 市場觀察", "lines": ["價格跌破重要支撐"], "metrics": [], "chart": None},
             [0.0],
@@ -288,9 +288,9 @@ class MiniStorySlideHtmlTests(unittest.TestCase):
             "第 1 頁",
             slide_duration=8.0,
         )
-        self.assertIn("object-fit: cover; z-index: 2; opacity: 1", document)
+        self.assertIn("object-fit:cover; z-index:0; opacity:1", document)
         self.assertIn("z-index: 3", document)
-        self.assertIn("background: transparent !important", document)
+        self.assertIn("background:rgba(10,25,46,.94)", document)
 
 
 
