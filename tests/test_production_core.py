@@ -1,3 +1,4 @@
+import json
 import os
 import tempfile
 import unittest
@@ -274,6 +275,11 @@ class ProductionCoreBrollLifecycleTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as folder:
                 episode_path = os.path.join(folder, "episode.json")
                 episode = core.write_broll_episode_report(episode_path)
+                with open(episode_path, "r", encoding="utf-8") as handle:
+                    serialized_episode = handle.read()
+                self.assertTrue(serialized_episode.endswith("\n"))
+                self.assertFalse(serialized_episode.endswith("\\n"))
+                self.assertEqual(json.loads(serialized_episode)["output_count"], 2)
                 audit = core.write_broll_audit_report(
                     os.path.join(folder, "audit.json"), episode
                 )
