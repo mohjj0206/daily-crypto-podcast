@@ -1935,7 +1935,7 @@ def write_story_editorial_audit(story):
         "mascot_editorial_status": (
             "pass"
             if mascot_metrics["mascot_moment_count"] >= 3
-            and mascot_metrics["banter_exchange_count"] >= 1
+            and mascot_metrics["banter_exchange_count"] >= 2
             else "review_required"
         ),
     }
