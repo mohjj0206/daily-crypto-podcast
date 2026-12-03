@@ -1548,42 +1548,39 @@ def render_main_story(story, production_core=None):
     _concat_media(concat_list, "story_base.mp4")
     _ensure_nonempty_file("story_base.mp4", "主片底片")
 
-    # 5. 字幕 + 雙頭像 + 混音合成最終主片。
+    # 5. 字幕 + 雙頭像 + 混音合成：改由 Daily 與 Mini Story 共用的 ProductionCore 統一執行。
     ass_path = build_ass(subtitle_events, "story_subs.ass")
-    transition_times = [item["start"] for item in page_data[1:]]
-    mixed = "story_mixed.mp3"
-    media_engine.mix_voice_with_bed(full_audio, mixed, transition_times)
-
-    # 執行 FFmpeg 前確認主片底片與字幕存在，再依每段 TTS 時間疊入兩位主持人的動態頭像。
     _ensure_nonempty_file("story_base.mp4", "主片底片")
     _ensure_nonempty_file(ass_path, "字幕檔")
-    story_reactions = build_reaction_intervals(subtitle_events, speaker_intervals)
-    write_reaction_report("story_host_reactions.json", "minimal_story_main", story_reactions)
-    print(
-        "[Minimal Host Reactions] 情境驚訝反應："
-        f"貓 {len(story_reactions['cat'])} 次、狗 {len(story_reactions['dog'])} 次。"
-    )
-    _mux_story_avatars(
-        "story_base.mp4", mixed, "story_main.mp4", ass_path,
-        speaker_intervals, dialogue_end,
-        reaction_intervals=story_reactions,
-    )
-    print(f"[Minimal] 主片完成：story_main.mp4（口播 {dialogue_end:.1f}s + 片尾）")
-    final_duration = verify_media_output("story_main.mp4", require_audio=True)
-    update_integrity_report(
-        {
-            "tts_duration_seconds": round(dialogue_end, 3),
-            "expected_video_duration_seconds": round(dialogue_end + OUTRO_PAUSE + OUTRO_DURATION, 3),
-            "final_video_duration_seconds": round(final_duration, 3),
-            "video_duration_delta_seconds": round(
-                final_duration - (dialogue_end + OUTRO_PAUSE + OUTRO_DURATION), 3
-            ),
-            "tts_timeline_verified": True,
-            "final_video_verified": True,
+    transition_times = [item["start"] for item in page_data[1:]]
+    mixed = "story_mixed.mp3"
+    expected_duration = dialogue_end + OUTRO_PAUSE + OUTRO_DURATION
+    finalized = production_core.finalize_narrated_output(
+        speech_path=full_audio,
+        mixed_audio_path=mixed,
+        transition_times=transition_times,
+        base_video_path="story_base.mp4",
+        output_video_path="story_main.mp4",
+        subtitle_path=ass_path,
+        speaker_intervals=speaker_intervals,
+        speech_start=0.0,
+        speech_end=dialogue_end,
+        expected_duration=expected_duration,
+        mix_audio=media_engine.mix_voice_with_bed,
+        mux_video=lambda **kwargs: _mux_story_avatars(
+            kwargs["base_video_path"], kwargs["audio_path"], kwargs["output_path"],
+            kwargs["subtitle_path"], kwargs["speaker_intervals"],
+            kwargs["speech_end"], reaction_intervals=kwargs["reaction_intervals"],
+        ),
+        subtitle_events=subtitle_events,
+        reaction_report_path="story_host_reactions.json",
+        output_label="Mini Story Main",
+        integrity_extra={
+            "intro_duration_seconds": 0.0,
+            "outro_duration_seconds": round(OUTRO_DURATION, 3),
         },
-        {"render_output": "story_main.mp4"},
     )
-    print(f"[Minimal] 成片時長驗證：{final_duration:.2f}s")
+    final_duration = finalized["verified_duration"]
     return {
         "dialogue_end": dialogue_end,
         "pages": page_data,
