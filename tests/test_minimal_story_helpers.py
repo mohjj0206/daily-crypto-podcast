@@ -36,6 +36,13 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
         ):
             self.assertEqual(page[key], story["slides"][0][key])
 
+    def test_outro_video_timeline_includes_pause_and_full_music_duration(self):
+        self.assertEqual(build_minimal_story.OUTRO_TOTAL_DURATION, 13.5)
+        import inspect
+        source = inspect.getsource(build_minimal_story.render_main_story)
+        self.assertIn("create_outro_video(OUTRO_TOTAL_DURATION)", source)
+        self.assertIn("expected_duration = dialogue_end + OUTRO_TOTAL_DURATION", source)
+
     def test_generic_crypto_visual_queries_are_not_accepted_as_scene_specific(self):
         self.assertFalse(build_minimal_story._story_visual_query_is_specific(
             "bitcoin blockchain finance documentary"
