@@ -482,7 +482,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                             "本頁改用原生動態簡報繼續渲染，不重複舊素材。"
                         )
 
-                manifest_after = list(broll_engine.get_episode_manifest())
+                manifest_after = list(production_core.get_broll_manifest())
                 slide_assets = manifest_after[len(manifest_before):]
                 clip_seconds_used = sum(
                     max(0.0, float(item.get("segment_seconds") or 0.0))
