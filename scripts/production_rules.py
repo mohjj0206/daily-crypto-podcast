@@ -91,11 +91,11 @@ def daily_rules():
 def visual_qa_rules():
     """Numeric thresholds that can turn rendered-frame diagnostics into a publish blocker."""
     return {
-        "black_mean_threshold": rule_float("PRODUCTION_VISUAL_BLACK_MEAN_THRESHOLD", 7.0, 0.0, 30.0),
-        "black_std_threshold": rule_float("PRODUCTION_VISUAL_BLACK_STD_THRESHOLD", 5.0, 0.0, 30.0),
-        "duplicate_difference_threshold": rule_float("PRODUCTION_VISUAL_DUPLICATE_DIFFERENCE_THRESHOLD", 1.0, 0.0, 30.0),
-        "stall_ratio_threshold": rule_float("PRODUCTION_VISUAL_STALL_RATIO_THRESHOLD", 0.85, 0.50, 1.0),
-        "main_still_run_warning_seconds": rule_float("PRODUCTION_VISUAL_MAIN_STILL_WARNING_SECONDS", 24.0, 3.0, 180.0),
+        "black_mean_threshold": rule_float("PRODUCTION_VISUAL_BLACK_MEAN_THRESHOLD", 7.0, 3.0, 15.0),
+        "black_std_threshold": rule_float("PRODUCTION_VISUAL_BLACK_STD_THRESHOLD", 5.0, 2.0, 12.0),
+        "duplicate_difference_threshold": rule_float("PRODUCTION_VISUAL_DUPLICATE_DIFFERENCE_THRESHOLD", 1.0, 0.1, 5.0),
+        "stall_ratio_threshold": rule_float("PRODUCTION_VISUAL_STALL_RATIO_THRESHOLD", 0.85, 0.60, 0.99),
+        "main_still_run_warning_seconds": rule_float("PRODUCTION_VISUAL_MAIN_STILL_WARNING_SECONDS", 24.0, 6.0, 90.0),
     }
 
 
