@@ -848,3 +848,77 @@ class BrollQueryLearningTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class BrollOutputScopeTests(unittest.TestCase):
+    def test_episode_stats_delta_contains_only_new_short_counters(self):
+        from unittest.mock import patch
+
+        previous = {
+            broll_engine.HORIZONTAL: {"requested": 10, "success": 7, "failed": 3, "missing_key": 0},
+            broll_engine.VERTICAL: {"requested": 2, "success": 1, "failed": 1, "missing_key": 0},
+        }
+        current = {
+            broll_engine.HORIZONTAL: {"requested": 10, "success": 7, "failed": 3, "missing_key": 0},
+            broll_engine.VERTICAL: {"requested": 5, "success": 3, "failed": 2, "missing_key": 0},
+        }
+        with patch.object(broll_engine, "get_episode_stats", return_value=current):
+            delta = broll_engine.get_episode_stats_delta(previous)
+
+        self.assertEqual(
+            delta,
+            {
+                broll_engine.HORIZONTAL: {"requested": 0, "success": 0, "failed": 0, "missing_key": 0},
+                broll_engine.VERTICAL: {"requested": 3, "success": 2, "failed": 1, "missing_key": 0},
+            },
+        )
+
+    def test_audit_summary_can_be_scoped_to_shorts_only(self):
+        from unittest.mock import patch
+
+        main_audit = {
+            "event": "pixabay_visual_screen",
+            "visual_relevance": {"available": True, "accepted": False, "score": 0.1},
+        }
+        short_audit = {
+            "event": "pixabay_visual_screen",
+            "visual_relevance": {"available": True, "accepted": True, "score": 0.8},
+        }
+        main_selected = {
+            "event": "selected",
+            "visual_relevance": {"available": True, "score": 0.2},
+        }
+        short_selected = {
+            "event": "selected",
+            "visual_relevance": {"available": True, "score": 0.9},
+        }
+        with patch.object(broll_engine.broll_budget, "snapshot", return_value={}):
+            summary = broll_engine.get_episode_audit_summary(
+                audit=[short_audit, short_selected],
+                manifest=[{"asset_id": "short-1"}],
+            )
+
+        self.assertEqual(summary["visual_screens"], 1)
+        self.assertEqual(summary["visual_accepted"], 1)
+        self.assertEqual(summary["mean_visual_similarity"], 0.8)
+        self.assertEqual(summary["mean_selected_visual_similarity"], 0.9)
+        self.assertEqual(summary["pipeline_stages"]["selected_assets"], 1)
+
+    def test_daily_shorts_report_uses_only_assets_added_after_main_render(self):
+        from pathlib import Path
+
+        source = (
+            Path(__file__).resolve().parents[1] / "build_and_upload.py"
+        ).read_text(encoding="utf-8")
+        self.assertIn(
+            "short_broll_manifest = current_manifest[len(main_broll_manifest):]",
+            source,
+        )
+        self.assertIn(
+            "short_broll_audit = current_audit[len(main_broll_audit):]",
+            source,
+        )
+        self.assertIn(
+            "short_broll_stats = broll_engine.get_episode_stats_delta(main_broll_stats)",
+            source,
+        )
+

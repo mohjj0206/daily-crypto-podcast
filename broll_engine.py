@@ -351,10 +351,29 @@ def get_episode_audit():
     return [dict(item) for item in _episode_audit]
 
 
-def get_episode_audit_summary():
-    """彙總 metadata 與 CLIP 分數，方便直接比較素材搜尋關聯性。"""
+def get_episode_stats_delta(previous_stats=None):
+    """Return only the per-orientation counters added since a prior snapshot."""
+    previous = previous_stats if isinstance(previous_stats, dict) else {}
+    current = get_episode_stats()
+    return {
+        orientation: {
+            key: max(
+                0,
+                int(value or 0)
+                - int((previous.get(orientation) or {}).get(key) or 0),
+            )
+            for key, value in stats.items()
+        }
+        for orientation, stats in current.items()
+    }
+
+
+def get_episode_audit_summary(audit=None, manifest=None):
+    """彙總指定輸出範圍的 metadata 與 CLIP 分數；預設仍回傳整集摘要。"""
+    audit_items = list(_episode_audit if audit is None else (audit or []))
+    manifest_items = list(_episode_manifest if manifest is None else (manifest or []))
     screens = [
-        item for item in _episode_audit
+        item for item in audit_items
         if item.get("event") in ("pixabay_visual_screen", "library_visual_screen")
     ]
     scores = [
@@ -365,13 +384,13 @@ def get_episode_audit_summary():
     ]
     selected = [
         item.get("visual_relevance", {}).get("score")
-        for item in _episode_audit
+        for item in audit_items
         if item.get("event") == "selected"
         and item.get("visual_relevance", {}).get("available")
         and isinstance(item.get("visual_relevance", {}).get("score"), (int, float))
     ]
     reasons = {}
-    for item in _episode_audit:
+    for item in audit_items:
         if item.get("event") not in ("candidate_rejected", "library_rejected", "metadata_rejected"):
             continue
         reason = str(item.get("reason") or "unknown")
@@ -397,21 +416,21 @@ def get_episode_audit_summary():
         "rejection_reasons": reasons,
         "budget": broll_budget.snapshot(),
         "pipeline_stages": {
-            "planned_queries": sum(int(item.get("query_count") or 0) for item in _episode_audit if item.get("event") == "search_plan"),
-            "search_requests": sum(1 for item in _episode_audit if item.get("event") == "search" and item.get("request_source", "network") == "network"),
-            "provider_errors": sum(1 for item in _episode_audit if item.get("event") == "search" and item.get("request_source", "network") == "network" and item.get("error")),
-            "query_cache_hits": sum(1 for item in _episode_audit if item.get("event") == "query_cache_hit"),
-            "query_cooldown_skips": sum(1 for item in _episode_audit if item.get("event") == "query_cooldown_skip"),
-            "cross_scene_pool_reuses": sum(1 for item in _episode_audit if item.get("event") == "cross_scene_pool_reuse"),
-            "visual_cache_hits": sum(1 for item in _episode_audit if item.get("event") == "visual_cache_hit"),
-            "candidates_seen": sum(1 for item in _episode_audit if item.get("event") in ("candidate", "library_candidate")),
-            "metadata_accepted": sum(1 for item in _episode_audit if item.get("event") in ("candidate", "library_candidate") and item.get("relevance", {}).get("accepted")),
-            "metadata_rejected": sum(1 for item in _episode_audit if item.get("event") == "metadata_rejected"),
+            "planned_queries": sum(int(item.get("query_count") or 0) for item in audit_items if item.get("event") == "search_plan"),
+            "search_requests": sum(1 for item in audit_items if item.get("event") == "search" and item.get("request_source", "network") == "network"),
+            "provider_errors": sum(1 for item in audit_items if item.get("event") == "search" and item.get("request_source", "network") == "network" and item.get("error")),
+            "query_cache_hits": sum(1 for item in audit_items if item.get("event") == "query_cache_hit"),
+            "query_cooldown_skips": sum(1 for item in audit_items if item.get("event") == "query_cooldown_skip"),
+            "cross_scene_pool_reuses": sum(1 for item in audit_items if item.get("event") == "cross_scene_pool_reuse"),
+            "visual_cache_hits": sum(1 for item in audit_items if item.get("event") == "visual_cache_hit"),
+            "candidates_seen": sum(1 for item in audit_items if item.get("event") in ("candidate", "library_candidate")),
+            "metadata_accepted": sum(1 for item in audit_items if item.get("event") in ("candidate", "library_candidate") and item.get("relevance", {}).get("accepted")),
+            "metadata_rejected": sum(1 for item in audit_items if item.get("event") == "metadata_rejected"),
             "visual_screened": len(screens),
             "visual_accepted": sum(bool(item.get("visual_relevance", {}).get("accepted")) for item in screens),
             "visual_rejected": sum(not bool(item.get("visual_relevance", {}).get("accepted")) for item in screens),
-            "selected_assets": len(_episode_manifest),
-            "download_failures": sum(1 for item in _episode_audit if item.get("event") == "download_failed"),
+            "selected_assets": len(manifest_items),
+            "download_failures": sum(1 for item in audit_items if item.get("event") == "download_failed"),
         },
     }
 
