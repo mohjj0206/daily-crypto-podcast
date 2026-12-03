@@ -669,7 +669,7 @@
       "visual_rejections": 0
     }
   },
-  "run_count": 10,
+  "run_count": 11,
   "runs": [
     {
       "broll_audit_path": null,
@@ -2031,8 +2031,17 @@
       "recorded_at_utc": "2026-12-03T00:11:34.735267+00:00",
       "run_id": "46998258145",
       "stage_timings": {}
+    },
+    {
+      "broll_audit_path": null,
+      "broll_summary": {},
+      "pipeline": "story",
+      "queries": {},
+      "recorded_at_utc": "2026-12-03T03:15:33.340416+00:00",
+      "run_id": "47024040855",
+      "stage_timings": {}
     }
   ],
   "schema_version": 2,
-  "updated_at_utc": "2026-12-03T00:11:34.735267+00:00"
+  "updated_at_utc": "2026-12-03T03:15:33.340416+00:00"
 }
