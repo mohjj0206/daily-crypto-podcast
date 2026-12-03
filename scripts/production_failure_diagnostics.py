@@ -124,7 +124,7 @@ def _classify_failure(build_outcome, job_status, log_text, failed_steps=None):
     if terminal_error and str(build_outcome).lower() == "failure":
         if "timed out" in terminal_error or "timeout" in terminal_error:
             return "stage_timeout", "製片階段逾時（依終端例外判定）"
-        return "render_code_error", "影片渲染程式發生未處理的終端例外"
+        return "render_code_error", "Python 製片程式發生未處理的終端例外"
     if "503" in text or "429" in text or "quota" in text or "rate limit" in text:
         return "external_ai_or_api_unavailable", "外部 AI/API 服務回應失敗、限流或額度不足"
     if "ffmpeg" in text or "avcodec" in text or "ffprobe" in text:
