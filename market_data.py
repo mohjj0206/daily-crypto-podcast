@@ -201,7 +201,7 @@ def fetch_all_market_data(now_tw, is_test):
         )
     print(
         f"[RSS Research Gate] PASSED: {len(research_rss_items)} current research references "
-        f"from {len(research_publishers)} research publishers ({rules["rss_research_window_days"]}-day window)."
+        f"from {len(research_publishers)} research publishers ({rules['rss_research_window_days']}-day window)."
     )
 
     # 2. 恐慌貪婪指數
