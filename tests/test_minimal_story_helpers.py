@@ -278,7 +278,7 @@ class MiniStorySlideHtmlTests(unittest.TestCase):
         )
         self.assertIn(".insight.done { opacity:.72 !important; visibility:visible !important; }", document)
         self.assertIn("grid-template-columns:minmax(0,1fr)", document)
-        self.assertIn("background:rgba(14,35,61,.74)", document)
+        self.assertIn("background:rgba(13,32,56,.96)", document)
 
     def test_broll_stays_full_screen_behind_editorial_card(self):
         document = _slide_html(
@@ -289,7 +289,7 @@ class MiniStorySlideHtmlTests(unittest.TestCase):
             slide_duration=8.0,
         )
         self.assertIn("object-fit:cover; z-index:0; opacity:1", document)
-        self.assertIn("z-index: 3", document)
+        self.assertIn("z-index:3;", document)
         self.assertIn("background:rgba(10,25,46,.94)", document)
 
 
