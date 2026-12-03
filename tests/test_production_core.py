@@ -98,6 +98,7 @@ class ProductionCoreTests(unittest.TestCase):
         with patch("media.production_core.build_reaction_intervals", return_value=reactions), \
              patch("media.production_core.write_reaction_report") as report, \
              patch("media.production_core.verify_media_output", return_value=123.0) as verify, \
+             patch.object(core, "_record_output_validation") as record_validation, \
              patch("scripts.content_integrity.update_integrity_report") as integrity:
             result = core.finalize_narrated_output(
                 speech_path="voice.mp3",
@@ -121,9 +122,32 @@ class ProductionCoreTests(unittest.TestCase):
         self.assertEqual(events[1], ("mux", "final.mp4", "subs.ass"))
         report.assert_called_once_with("host_reactions.json", "daily", reactions)
         verify.assert_called_once()
+        record_validation.assert_called_once_with(
+            "final.mp4", "test main", 123.0, 123.0, 1.25
+        )
         integrity.assert_called_once()
         self.assertEqual(result["verified_duration"], 123.0)
         self.assertEqual(result["reaction_intervals"], reactions)
+
+    def test_output_validation_record_is_reused_only_while_file_is_unchanged(self):
+        core = ProductionCore("daily")
+        with tempfile.NamedTemporaryFile(suffix=".mp4") as output:
+            output.write(b"valid output")
+            output.flush()
+            with patch("media.production_core.verify_media_output", return_value=8.5) as verify:
+                duration = core.validate_output(
+                    output.name, "test short", expected_duration=8.5, tolerance=0.35
+                )
+                record = core.get_output_validation(output.name)
+                self.assertEqual(duration, 8.5)
+                self.assertEqual(record["duration_seconds"], 8.5)
+                self.assertEqual(record["expected_duration_seconds"], 8.5)
+                verify.assert_called_once()
+
+            with open(output.name, "ab") as handle:
+                handle.write(b"changed")
+            with self.assertRaisesRegex(RuntimeError, "changed after acceptance"):
+                core.get_output_validation(output.name)
 
     def test_optional_shorts_failure_is_isolated_and_removes_partial_file(self):
         core = ProductionCore("daily")
