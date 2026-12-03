@@ -886,7 +886,8 @@ def build_custom_story(material, prices):
     Mini Story 的 GitHub Actions 不再負責編劇、濃縮、補寫或修復 JSON，
     避免執行時消耗 Gemini/OpenRouter 額度，也避免不同模型改寫已核准的研究稿。
     """
-    prebuilt_path = os.path.join(BASE_DIR, "CHATGPT_MINI_STORY.json")
+    prebuilt_name = os.path.basename(os.environ.get("MINI_STORY_PREBUILT_FILE", "CHATGPT_MINI_STORY.json"))
+    prebuilt_path = os.path.join(BASE_DIR, prebuilt_name)
     if os.path.isfile(prebuilt_path):
         target_min_chars, target_max_chars = _custom_target_range(material)
         story, audit = load_prebuilt_story(
