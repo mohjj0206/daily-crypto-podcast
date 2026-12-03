@@ -328,7 +328,6 @@ def render_short_video(sdata, mdata, config, *, dependencies):
         )
 
     short_broll_scope = production_core.begin_broll_output("short")
-    production_core.short_broll_scope = short_broll_scope
 
     # Shorts 9:16 全面優先使用直式實景動態底片。
     short_broll_query = presentation.assign_broll_query({
