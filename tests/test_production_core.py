@@ -150,6 +150,29 @@ class ProductionCoreTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "changed after acceptance"):
                 core.get_output_validation(output.name)
 
+    def test_broll_audit_report_is_valid_json_with_real_newline(self):
+        episode = {
+            "schema_version": 1,
+            "pipeline": "minimal_story",
+            "outputs": {
+                "main": {
+                    "search_audit_summary": {"count": 1},
+                    "search_audit": [{"query": "quantum cryptography"}],
+                    "source_assets": [],
+                    "stats": {},
+                }
+            },
+            "search_audit": [],
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "broll_audit.json")
+            ProductionCore.write_broll_audit_report(path, episode)
+            with open(path, "r", encoding="utf-8") as handle:
+                parsed = json.load(handle)
+            self.assertEqual(parsed["pipeline"], "minimal_story")
+            with open(path, "rb") as handle:
+                self.assertTrue(handle.read().endswith(b"\\n"))
+
     def test_optional_shorts_failure_is_isolated_and_removes_partial_file(self):
         core = ProductionCore("daily")
         with tempfile.TemporaryDirectory() as folder:
