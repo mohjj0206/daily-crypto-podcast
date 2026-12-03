@@ -21,13 +21,7 @@ on:
         description: '自動尋找時的起始順位：1 為最新（最多檢查最近 50 次製片）'
         required: false
         default: '1'
-        type: choice
-        options:
-          - '1'
-          - '2'
-          - '3'
-          - '4'
-          - '5'
+        type: string
       privacy_status:
         description: '影片發佈隱私狀態（預設不公開，確認後可選公開）'
         required: false
