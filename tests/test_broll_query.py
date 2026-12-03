@@ -26,7 +26,7 @@ class BrollQueryPlanningTests(unittest.TestCase):
     def test_sha256_story_gets_hash_and_mining_scenes(self):
         query = presentation.assign_broll_query({
             "title": "先理解 SHA-256",
-            "body": "比特幣礦工調整 nonce，反覆計算雜湊，尋找符合難度的結果",
+            "body": "SHA-256 將任意長度資料轉成固定長度雜湊值，nonce 會影響輸入結果",
         })
         self.assertIn("bitcoin mining hardware", query)
         self.assertIn("hash calculation", query)
