@@ -1359,10 +1359,17 @@ def render_main_story(story, production_core=None):
                     "asset": os.path.basename(broll_path) if broll_path else None,
                     "source": "Pixabay" if broll_path else "native_fallback",
                     "reused": reused,
-                    "playback_seconds": round(segment_duration, 2) if broll_path else 0,
+                    "playback_seconds": round(min(segment_duration, 4.2) if item["page"].get("composition") == "full_bleed" else segment_duration, 2) if broll_path else 0,
                     "loop": False,
                 })
                 visual_timeline_cursor += segment_duration
+
+            for timeline_index, timeline_item in enumerate(visual_timeline):
+                actual_composition = page_data[timeline_index]["page"].get("composition", "full_bleed")
+                timeline_item["composition"] = actual_composition
+                timeline_item["background_video_continues"] = actual_composition == "side_panel"
+            with open("story_visual_timeline.json", "w", encoding="utf-8") as handle:
+                json.dump(visual_timeline, handle, ensure_ascii=False, indent=2)
 
             if len(broll_manifest) != len(page_data):
                 raise RuntimeError("Minimal Story 背景素材時間軸數量不完整。")
