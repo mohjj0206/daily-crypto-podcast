@@ -37,12 +37,14 @@ def resolve_story_layout_variant(slide):
     metrics = slide.get("metrics") or []
     chart = slide.get("chart")
     layout_hint = str(slide.get("slide_type") or slide.get("layout") or slide.get("visual_layout") or "").strip().lower()
-    if layout_hint in {"process", "process_flow", "flow"} or slide.get("flow_steps"):
+    if layout_hint in {"process", "process_flow", "flow"}:
         return "process" if len(lines) >= 2 else "quote"
     if layout_hint in {"timeline", "timeline_steps"}:
         return "timeline" if len(lines) >= 2 else "quote"
     if layout_hint in {"comparison", "versus", "compare"}:
         return "comparison" if len(lines) >= 2 else "quote"
+    if slide.get("flow_steps"):
+        return "process" if len(lines) >= 2 else "quote"
     if layout_hint == "data":
         return "data" if chart and chart.get("points") else ("evidence" if len(lines) >= 2 else "quote")
     if layout_hint == "metrics":
