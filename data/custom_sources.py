@@ -9,6 +9,8 @@ from zoneinfo import ZoneInfo
 
 import feedparser
 
+from scripts.production_rules import daily_rules
+
 from data.news import (
     fetch_bytes,
     is_pure_ai_news,
@@ -59,7 +61,8 @@ def _custom_rss_items(source, tw_tz, now_utc):
         raise ValueError(f"RSS feed returned no entries{detail}")
     if feed.bozo:
         print(f"custom RSS feed warning for {source.get('id')}: {feed.bozo_exception}")
-    cutoff = now_utc - timedelta(days=7)
+    research_window_days = daily_rules()["rss_research_window_days"]
+    cutoff = now_utc - timedelta(days=research_window_days)
     found = []
     eligible_count = 0
     for entry in feed.entries:

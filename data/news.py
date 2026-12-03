@@ -13,6 +13,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 import feedparser
 
+from scripts.production_rules import daily_rules
+
 # ── 正則關鍵字與常數 ──────────────────────────────────────────
 
 AI_PURE_TITLE_KEYWORDS = re.compile(
@@ -178,7 +180,8 @@ def published_datetime(entry, tw_tz):
 
 
 def filter_recent_entries(source_entries, now_utc, tw_tz):
-    cutoff = now_utc - timedelta(hours=36)
+    freshness_hours = daily_rules()["rss_freshness_hours"]
+    cutoff = now_utc - timedelta(hours=freshness_hours)
     valid_entries = []
     discarded = {"invalid": 0, "future": 0, "stale": 0, "pure_ai": 0, "off_topic": 0}
     for source in source_entries:
@@ -413,6 +416,12 @@ def fetch_rss_news(tw_tz):
         print(f"[RSS] {source_id}: fetched={len(source_items)}, fresh_crypto={len(unique_accepted)}, discarded={sum(discarded.values())}")
         valid_entries.extend(unique_accepted)
 
+    rules = daily_rules()
+    min_articles = rules["rss_min_articles"]
+    min_publishers = rules["rss_min_publishers"]
+    max_per_publisher = rules["rss_max_per_publisher"]
+    candidate_limit = rules["rss_candidate_limit"]
+
     # Exact URL deduplication cannot detect syndicated coverage with different URLs.
     # Cluster semantically similar headlines before the editorial quota is applied.
     unique_event_entries = cluster_news_events(valid_entries)
@@ -439,13 +448,13 @@ def fetch_rss_news(tw_tz):
             str(entry.get("source_name") or "unknown")
         ]
         additions = [name for name in event_publishers
-                     if publisher_counts.get(name, 0) < MAX_ARTICLES_PER_PUBLISHER]
+                     if publisher_counts.get(name, 0) < max_per_publisher]
         if not additions:
             continue
         entries.append((published_at, entry))
         for publisher in additions:
             publisher_counts[publisher] = publisher_counts.get(publisher, 0) + 1
-        if len(entries) >= 10:
+        if len(entries) >= candidate_limit:
             break
 
     failed_sources = len(sources) - success_sources
@@ -456,11 +465,11 @@ def fetch_rss_news(tw_tz):
         f"{len(entries)} selected from {publisher_count} publishers. "
         f"Failed sources={failed_sources}. Discarded={discarded_total}."
     )
-    print(f"[RSS Editorial Gate] required: >= {MIN_RSS_ARTICLES} articles from >= {MIN_RSS_PUBLISHERS} publishers.")
-    if len(entries) < MIN_RSS_ARTICLES or publisher_count < MIN_RSS_PUBLISHERS:
+    print(f"[RSS Editorial Gate] required: >= {min_articles} articles from >= {min_publishers} publishers.")
+    if len(entries) < min_articles or publisher_count < min_publishers:
         failed = (
-            f"articles={len(entries)}/{MIN_RSS_ARTICLES}, "
-            f"publishers={publisher_count}/{MIN_RSS_PUBLISHERS}, "
+            f"articles={len(entries)}/{min_articles}, "
+            f"publishers={publisher_count}/{min_publishers}, "
             f"responding_feeds={success_sources}/{len(sources)}"
         )
         print(f"[RSS Editorial Gate] FAILED: {failed}. Refusing to generate a video.")

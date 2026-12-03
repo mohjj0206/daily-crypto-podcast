@@ -25,6 +25,7 @@ import broll_engine
 import media_engine
 from scripts.editorial import sample_host_catchphrases
 from scripts.production import is_test_mode, youtube_upload_enabled
+from scripts.production_rules import mini_story_rules, rule_int
 from scripts.orchestrator import require_publish_ready
 from scripts.story_schema import (
     MAX_LINE_CHARS,
@@ -180,10 +181,11 @@ def read_chatgpt_material():
         raise RuntimeError(f"Mini Story 無法讀取 CHATGPT.TXT：{err}") from err
 
     material = raw.strip()
-    if len(material) < CHATGPT_MIN_CHARS:
+    min_source_chars = rule_int("MINI_STORY_SOURCE_MIN_CHARS", CHATGPT_MIN_CHARS, 1, 10000)
+    if len(material) < min_source_chars:
         raise ValueError(
             f"CHATGPT.TXT 內容不足（{len(material)} 字，至少需要 "
-            f"{CHATGPT_MIN_CHARS} 字）；為避免改用其他腳本，本次停止製片。"
+            f"{min_source_chars} 字）；為避免改用其他腳本，本次停止製片。"
         )
     return material, path
 
@@ -486,6 +488,7 @@ def _transcript_section_has_dedicated_narration(title, slides):
 
 def _condense_transcript_story(material, prices, source_acts, target_min_chars, target_max_chars):
     """逐幕濃縮超長逐字稿；每幕獨立生成、驗證與重試，絕不重寫已通過章節。"""
+    rules = mini_story_rules()
     source_acts = [str(title).strip() for title in source_acts if str(title).strip()]
     if not source_acts:
         raise ValueError("逐字稿沒有可濃縮的原始幕次")
@@ -655,11 +658,11 @@ def _condense_transcript_story(material, prices, source_acts, target_min_chars, 
     # 逐幕補足字數：只重送低於該幕配置目標的章節，並且只接受更完整的版本。
     for round_index in range(1, 3):
         current_total = sum(accepted_chars.values())
-        if current_total >= int(target_min_chars * 0.85):
+        if current_total >= int(target_min_chars * rules["minimum_ratio"]):
             break
         underlength = [
             title for title in source_acts
-            if accepted_chars.get(title, 0) < int(act_targets[title] * 0.85)
+            if accepted_chars.get(title, 0) < int(act_targets[title] * rules["minimum_ratio"])
         ]
         if not underlength:
             underlength = sorted(
@@ -723,15 +726,18 @@ def _condense_transcript_story(material, prices, source_acts, target_min_chars, 
         + sum(len(text) for slide in normalized_slides for _, text in slide.get("dialogue") or [])
         + sum(len(text) for _, text in (story.get("closing") or []))
     )
-    minimum_spoken_chars = int(target_min_chars * 0.85)
+    minimum_spoken_chars = int(target_min_chars * rules["minimum_ratio"])
     if spoken_chars < minimum_spoken_chars:
         raise ValueError(
             f"逐幕濃縮後口播只有 {spoken_chars:,} 字，低於最低要求 "
             f"{minimum_spoken_chars:,} 字；各幕均已獨立補強，拒絕產生過短節目。"
         )
-    if spoken_chars > int(target_max_chars * 1.20):
+    maximum_spoken_chars = int(target_max_chars * (1 + rules["maximum_overrun_percent"] / 100.0))
+    if spoken_chars > maximum_spoken_chars:
         raise ValueError(
-            f"逐幕濃縮後口播 {spoken_chars:,} 字，超過目標上限 20%；拒絕產生超長影片。"
+            f"逐幕濃縮後口播 {spoken_chars:,} 字，超過本次目標上限 "
+            f"{rules['maximum_overrun_percent']:.0f}%（允許最多 {maximum_spoken_chars:,} 字）；"
+            "拒絕產生超長影片。可在 Minimal Story 的製片規則欄位調整，但仍須符合 TTS 字數與實際時長上限。"
         )
 
     story["_transcript_spoken_chars"] = spoken_chars
@@ -1195,12 +1201,9 @@ def build_pages(story):
 
 
 def _max_story_narration_seconds():
-    """Return the hard safety ceiling for Mini Story narration duration."""
-    try:
-        minutes = float(os.environ.get("MINI_STORY_MAX_NARRATION_MINUTES", "36.5"))
-    except (TypeError, ValueError):
-        minutes = 36.5
-    return max(20.0, min(60.0, minutes)) * 60.0
+    """Return the configurable hard safety ceiling for measured Mini Story TTS."""
+    minutes = mini_story_rules()["max_narration_minutes"]
+    return minutes * 60.0
 
 def _story_spoken_char_count(story):
     """Count narration only; slide copy and metadata do not affect TTS duration."""
@@ -1220,12 +1223,8 @@ def _story_spoken_char_count(story):
 
 
 def _max_story_pre_tts_chars():
-    """Conservative pre-TTS character ceiling calibrated against 25–35 minute episodes."""
-    try:
-        limit = int(os.environ.get("MINI_STORY_MAX_PRE_TTS_CHARS", "9500"))
-    except (TypeError, ValueError):
-        limit = 9500
-    return max(3000, min(16000, limit))
+    """Configurable pre-TTS character ceiling; measured TTS duration remains authoritative."""
+    return mini_story_rules()["pre_tts_max_chars"]
 
 
 def _ensure_nonempty_file(path, label):

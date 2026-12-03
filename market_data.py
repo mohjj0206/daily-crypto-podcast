@@ -7,6 +7,7 @@ entry points can continue importing from market_data during migration.
 import presentation
 
 from data.custom_sources import fetch_custom_sources
+from scripts.production_rules import daily_rules
 from data.dca import (
     dca_usd_view,
     latest_close_on_or_before,
@@ -155,28 +156,32 @@ def fetch_all_market_data(now_tw, is_test):
     data_fetched_at = now_tw.strftime("%Y-%m-%d %H:%M 台灣時間")
 
     # 1. 抓取 RSS 新聞並提取焦點新聞完整全文
+    rules = daily_rules()
+    candidate_limit = rules["rss_candidate_limit"]
+    body_min_chars = rules["rss_min_body_chars"]
+    leading_count = rules["rss_leading_selection_count"]
+    min_substantive = rules["rss_min_substantive_articles"]
     entries = fetch_rss_news(tw_tz)
-    # 先檢查最多 10 則候選新聞，而非只抓最前面的 4 則；避免正文較完整的即時新聞
-    # 因排序位置較後而未被檢查，卻讓正文不足的標題新聞卡住整集。
-    entries = enrich_top_news_with_full_text(entries, max_articles=10, max_workers=5)
-    entries = prioritize_content_rich_news(entries, min_chars=120)
-    substantive_pool = sum(1 for _, entry in entries if rss_content_length(entry) >= 120)
+    # 先擴充可調整數量的候選新聞，再依可調整的正文長度及前段篇數檢查深度。
+    entries = enrich_top_news_with_full_text(entries, max_articles=candidate_limit, max_workers=5)
+    entries = prioritize_content_rich_news(entries, min_chars=body_min_chars)
+    substantive_pool = sum(1 for _, entry in entries if rss_content_length(entry) >= body_min_chars)
     substantive_articles = sum(
-        1 for _, entry in entries[:4]
-        if rss_content_length(entry) >= 120
+        1 for _, entry in entries[:leading_count]
+        if rss_content_length(entry) >= body_min_chars
     )
     print(
-        f"[RSS Content Gate] candidate pool: {substantive_pool}/{min(len(entries), 10)} substantive; "
-        f"leading selection: {substantive_articles}/4; required >= 3."
+        f"[RSS Content Gate] candidate pool: {substantive_pool}/{min(len(entries), candidate_limit)} substantive; "
+        f"leading selection: {substantive_articles}/{leading_count}; required >= {min_substantive}."
     )
-    if substantive_articles < 3:
+    if substantive_articles < min_substantive:
         raise RuntimeError(
-            "RSS 內容深度門檻未通過：已檢查最多 10 則即時候選新聞，"
-            f"只有 {substantive_pool} 則具有至少 120 字的原始摘要、RSS 內文或可擷取正文；"
-            "至少需要 3 則，已停止製片與上傳，不以標題拼湊報導。"
+            f"RSS 內容深度門檻未通過：已檢查最多 {candidate_limit} 則即時候選新聞，"
+            f"只有 {substantive_pool} 則具有至少 {body_min_chars} 字的原始摘要、RSS 內文或可擷取正文；"
+            f"前 {leading_count} 則至少需要 {min_substantive} 則，已停止製片與上傳，不以標題拼湊報導。"
         )
 
-    # 研究 RSS 也是本節目深度來源；七日內完全沒有可用研究內容時，不以空泛行情分析替代。
+    # 研究 RSS 也是本節目深度來源；回溯窗口與最低篇數可由本次製片規則調整。
     custom_references = fetch_custom_sources(tw_tz)
     research_rss_items = [
         item for item in custom_references
@@ -187,14 +192,16 @@ def fetch_all_market_data(now_tw, is_test):
         for item in research_rss_items
         if item.get("source_name")
     }
-    if not research_rss_items:
+    min_research_items = rules["rss_min_research_items"]
+    if len(research_rss_items) < min_research_items:
         raise RuntimeError(
-            "RSS 研究資料品質門檻未通過：7 日內沒有任何啟用研究 RSS 提供可用內容；"
+            f"RSS 研究資料品質門檻未通過：近 {rules['rss_research_window_days']} 日只有 "
+            f"{len(research_rss_items)} 篇可用研究 RSS，至少需要 {min_research_items} 篇；"
             "已停止製片與上傳，不以一般行情資料冒充深度研究。"
         )
     print(
         f"[RSS Research Gate] PASSED: {len(research_rss_items)} current research references "
-        f"from {len(research_publishers)} research publishers (7-day window)."
+        f"from {len(research_publishers)} research publishers ({rules['rss_research_window_days']}-day window)."
     )
 
     # 2. 恐慌貪婪指數

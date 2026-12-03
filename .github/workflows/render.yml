@@ -18,6 +18,86 @@ on:
         required: false
         default: true
         type: boolean
+      rss_min_articles:
+        description: '有效新聞最低篇數；降低會放寬新聞量門檻'
+        required: false
+        default: 5
+        type: number
+      rss_min_publishers:
+        description: '獨立新聞來源最低數；降低會放寬來源多樣性'
+        required: false
+        default: 3
+        type: number
+      rss_max_articles_per_publisher:
+        description: '每家媒體最多採用幾篇，避免單一來源壟斷'
+        required: false
+        default: 4
+        type: number
+      rss_candidate_limit:
+        description: 'RSS 候選新聞最多檢查幾篇'
+        required: false
+        default: 10
+        type: number
+      rss_freshness_hours:
+        description: '新聞有效時間窗口（小時）'
+        required: false
+        default: 36
+        type: number
+      rss_min_body_chars:
+        description: '單篇新聞正文最低字數；降低可能讓標題式短訊進入'
+        required: false
+        default: 120
+        type: number
+      rss_leading_selection_count:
+        description: '前幾篇候選新聞必須通過正文深度檢查'
+        required: false
+        default: 4
+        type: number
+      rss_min_substantive_articles:
+        description: '前段候選新聞中，正文達標的最低篇數'
+        required: false
+        default: 3
+        type: number
+      rss_min_research_items:
+        description: '近研究窗口內研究 RSS 最低可用篇數'
+        required: false
+        default: 1
+        type: number
+      rss_research_window_days:
+        description: '研究 RSS 回溯天數'
+        required: false
+        default: 7
+        type: number
+      job_timeout_minutes:
+        description: '整個每日晨報 Workflow 最長執行分鐘數（30–360）'
+        required: false
+        default: 180
+        type: number
+      visual_black_mean_threshold:
+        description: '近乎全黑影格平均亮度門檻（提高會更嚴格）'
+        required: false
+        default: 7
+        type: number
+      visual_black_std_threshold:
+        description: '近乎全黑影格標準差門檻（提高會更嚴格）'
+        required: false
+        default: 5
+        type: number
+      visual_duplicate_difference_threshold:
+        description: '相鄰影格近似差異門檻（提高會更容易判定停格）'
+        required: false
+        default: 1
+        type: number
+      visual_stall_ratio_threshold:
+        description: '近似重複影格比例警告門檻（降低會更嚴格）'
+        required: false
+        default: 0.85
+        type: number
+      visual_still_run_warning_seconds:
+        description: '主影片連續停格警告秒數；達標會阻擋發布'
+        required: false
+        default: 24
+        type: number
 
 concurrency:
   group: video-production-${{ github.ref }}
@@ -26,6 +106,24 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    timeout-minutes: ${{ inputs.job_timeout_minutes || 180 }}
+    env:
+      DAILY_RSS_MIN_ARTICLES: ${{ inputs.rss_min_articles || '5' }}
+      DAILY_RSS_MIN_PUBLISHERS: ${{ inputs.rss_min_publishers || '3' }}
+      DAILY_RSS_MAX_ARTICLES_PER_PUBLISHER: ${{ inputs.rss_max_articles_per_publisher || '4' }}
+      DAILY_RSS_CANDIDATE_LIMIT: ${{ inputs.rss_candidate_limit || '10' }}
+      DAILY_RSS_FRESHNESS_HOURS: ${{ inputs.rss_freshness_hours || '36' }}
+      DAILY_RSS_MIN_BODY_CHARS: ${{ inputs.rss_min_body_chars || '120' }}
+      DAILY_RSS_LEADING_SELECTION_COUNT: ${{ inputs.rss_leading_selection_count || '4' }}
+      DAILY_RSS_MIN_SUBSTANTIVE_ARTICLES: ${{ inputs.rss_min_substantive_articles || '3' }}
+      DAILY_RSS_MIN_RESEARCH_ITEMS: ${{ inputs.rss_min_research_items || '1' }}
+      DAILY_RSS_RESEARCH_WINDOW_DAYS: ${{ inputs.rss_research_window_days || '7' }}
+      DAILY_JOB_TIMEOUT_MINUTES: ${{ inputs.job_timeout_minutes || '180' }}
+      PRODUCTION_VISUAL_BLACK_MEAN_THRESHOLD: ${{ inputs.visual_black_mean_threshold || '7' }}
+      PRODUCTION_VISUAL_BLACK_STD_THRESHOLD: ${{ inputs.visual_black_std_threshold || '5' }}
+      PRODUCTION_VISUAL_DUPLICATE_DIFFERENCE_THRESHOLD: ${{ inputs.visual_duplicate_difference_threshold || '1' }}
+      PRODUCTION_VISUAL_STALL_RATIO_THRESHOLD: ${{ inputs.visual_stall_ratio_threshold || '0.85' }}
+      PRODUCTION_VISUAL_MAIN_STILL_WARNING_SECONDS: ${{ inputs.visual_still_run_warning_seconds || '24' }}
     container:
       image: ghcr.io/mohjj0206/daily-crypto-podcast:production
       credentials:
@@ -48,6 +146,9 @@ jobs:
           set -euo pipefail
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git -C "$GITHUB_WORKSPACE" rev-parse --show-toplevel >/dev/null
+
+      - name: Show and validate effective production rules
+        run: python -m scripts.production_rules --pipeline daily --github-summary
 
       - name: Prepare persistent B-roll history
         id: prepare_history

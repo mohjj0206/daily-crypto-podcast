@@ -35,10 +35,19 @@ def _frame_luma_metrics(frame):
 
 
 def analyze_frame_samples(frame_bytes, *, width=FRAME_WIDTH, height=FRAME_HEIGHT,
-                          black_mean_threshold=7.0, black_std_threshold=5.0,
-                          duplicate_difference_threshold=1.0,
-                          stall_ratio_threshold=0.85):
-    """Analyze concatenated RGB24 frames; pure function for deterministic tests."""
+                          black_mean_threshold=None, black_std_threshold=None,
+                          duplicate_difference_threshold=None, stall_ratio_threshold=None):
+    """Analyze concatenated RGB24 frames using validated operator-configurable thresholds."""
+    if any(value is None for value in (
+        black_mean_threshold, black_std_threshold,
+        duplicate_difference_threshold, stall_ratio_threshold,
+    )):
+        from scripts.production_rules import visual_qa_rules
+        rules = visual_qa_rules()
+        black_mean_threshold = rules["black_mean_threshold"] if black_mean_threshold is None else black_mean_threshold
+        black_std_threshold = rules["black_std_threshold"] if black_std_threshold is None else black_std_threshold
+        duplicate_difference_threshold = rules["duplicate_difference_threshold"] if duplicate_difference_threshold is None else duplicate_difference_threshold
+        stall_ratio_threshold = rules["stall_ratio_threshold"] if stall_ratio_threshold is None else stall_ratio_threshold
     frame_size = int(width) * int(height) * 3
     if frame_size <= 0:
         raise ValueError("Frame dimensions must be positive.")
@@ -113,9 +122,13 @@ def analyze_frame_samples(frame_bytes, *, width=FRAME_WIDTH, height=FRAME_HEIGHT
 
 
 def profile_for_output(pipeline, label):
-    """Return per-format sampling cadence without imposing a global dwell limit."""
+    """Return per-format sampling cadence and configurable main-video stop-frame threshold."""
     key = "short" if "short" in str(pipeline).lower() or "short" in str(label).lower() else "main"
-    return dict(VISUAL_QA_PROFILES[key])
+    profile = dict(VISUAL_QA_PROFILES[key])
+    if key == "main":
+        from scripts.production_rules import visual_qa_rules
+        profile["still_run_warning_seconds"] = visual_qa_rules()["main_still_run_warning_seconds"]
+    return profile
 
 
 def _still_run_warning_threshold(profile, effective_interval):

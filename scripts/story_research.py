@@ -4,6 +4,7 @@ import json
 import re
 
 from scripts.slide_planner import plan_transcript_slide
+from scripts.production_rules import mini_story_rules
 
 
 def _is_editorial_section(title):
@@ -309,18 +310,16 @@ def _section_covered_by_tagged_slides(title, slides, required_sections):
 
 
 def _custom_target_range(material):
-    """依原稿規模設定篇幅；長篇上限以實際 TTS 回測校準，避免超過 35 分鐘。"""
+    """依原稿規模及本次製片設定選擇口播目標範圍。"""
+    rules = mini_story_rules()
     source_chars = len(material or "")
-    # 實測：9,547 字經補強至 11,021 字後，TTS 約 36.8 分鐘；
-    # 另有一次超過 43 分鐘。長篇不再把 10k～13k 當作安全目標。
-    # 逐幕保留證據、因果、反方與限制，不以硬切音訊或刪除整幕壓縮。
-    if source_chars <= 8000:
-        return 5000, 7000
-    if source_chars <= 16000:
-        return 7600, 9300
-    if source_chars <= 30000:
-        return 8200, 9500
-    return 8200, 9500
+    if source_chars <= rules["small_source_max"]:
+        return rules["small_min"], rules["small_max"]
+    if source_chars <= rules["medium_source_max"]:
+        return rules["medium_min"], rules["medium_max"]
+    if source_chars <= rules["long_source_max"]:
+        return rules["long_min"], rules["long_max"]
+    return rules["very_long_min"], rules["very_long_max"]
 
 
 def _extract_source_section_blocks(material, section_titles):

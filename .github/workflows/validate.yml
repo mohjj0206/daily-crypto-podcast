@@ -102,6 +102,7 @@ jobs:
             scripts/production_failure_diagnostics.py \
             scripts/github_release_upload.py \
             scripts/youtube_metadata.py \
+            scripts/production_rules.py \
             scripts/story_research.py \
             scripts/slide_planner.py \
             scripts/story_schema.py \

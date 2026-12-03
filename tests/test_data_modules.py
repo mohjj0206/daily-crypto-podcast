@@ -241,6 +241,20 @@ class NewsModuleTests(unittest.TestCase):
         self.assertTrue(is_pure_ai_news(entry))
         self.assertFalse(is_core_crypto_news(entry))
 
+    def test_freshness_window_can_be_adjusted_by_workflow_rule(self):
+        now = datetime.now(timezone.utc)
+        two_days_old = {
+            "title": "Bitcoin market update",
+            "summary": "Bitcoin and crypto market structure changed.",
+            "published_parsed": time.gmtime((now - timedelta(hours=48)).timestamp()),
+        }
+        with patch.dict("os.environ", {"DAILY_RSS_FRESHNESS_HOURS": "72"}):
+            accepted, discarded = filter_recent_entries(
+                [[two_days_old]], now, ZoneInfo("Asia/Taipei")
+            )
+        self.assertEqual(len(accepted), 1)
+        self.assertEqual(discarded["stale"], 0)
+
     def test_freshness_filter_rejects_stale_and_future_entries(self):
         now = datetime.now(timezone.utc)
         recent = {
