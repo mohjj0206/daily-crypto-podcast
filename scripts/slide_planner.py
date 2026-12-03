@@ -72,7 +72,7 @@ def _classify(text, points):
     if len(points) >= 2 and (
         _NUMBER.search(text) or re.search(r"時間軸|此前|之後|同年|隔年|年初|年末|第一階段|第二階段", text)
     ):
-        return "timeline_steps" if re.search(r"此前|之後|同年|隔年|年初|年末|第一階段|第二階段|時間軸", text) else "data"
+        return "timeline_steps" if re.search(r"此前|之後|同年|隔年|年初|年末|第一階段|第二階段|時間軸", text) else "evidence"
     if len(points) >= 2 and re.search(r"數據|研究|報告|統計|鏈上|調查|來源|證據|樣本", text):
         return "evidence"
     return "quote"
