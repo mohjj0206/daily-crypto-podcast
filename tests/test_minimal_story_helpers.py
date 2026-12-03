@@ -9,6 +9,7 @@ from media.story_slides import _broll_background_html, _slide_html
 from media.story_capture import render_slide_video
 
 import build_minimal_story
+from scripts.prebuilt_story import _mascot_banter_metrics, load_prebuilt_story, source_sha256
 
 
 class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
@@ -240,6 +241,75 @@ class MiniStoryTranscriptCoverageTests(unittest.TestCase):
 
 
 class MiniStoryPrebuiltIntegrationTests(unittest.TestCase):
+    def test_prebuilt_story_requires_contextual_mascot_banter_and_a_two_host_exchange(self):
+        material = "第一幕：研究背景\\n主持人 A：研究內容。\\n"
+        story = {
+            "opening": [{"role": "男", "text": "今天直接進入研究。"}],
+            "closing": [{"role": "女", "text": "以上是本集整理。"}],
+            "slides": [{
+                "source_sections": ["第一幕：研究背景"],
+                "dialogue": [
+                    {"role": "男", "text": "一般研究說明。"},
+                    {"role": "女", "text": "一般研究補充。"},
+                ],
+            }],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            source_path = os.path.join(directory, "CHATGPT.TXT")
+            package_path = os.path.join(directory, "CHATGPT_MINI_STORY.json")
+            with open(source_path, "w", encoding="utf-8") as handle:
+                handle.write(material)
+            package = {
+                "schema_version": 1,
+                "source": {"file": "CHATGPT.TXT", "sha256": source_sha256(source_path)},
+                "story": story,
+            }
+            with open(package_path, "w", encoding="utf-8") as handle:
+                import json
+                json.dump(package, handle, ensure_ascii=False)
+            with self.assertRaisesRegex(ValueError, "至少需要 3 段"):
+                load_prebuilt_story(
+                    material, source_path, package_path, {}, ["第一幕：研究背景"],
+                    1, 1000, lambda raw, *args, **kwargs: __import__("json").loads(raw),
+                )
+
+            story["slides"][0]["dialogue"] = [
+                {"role": "男", "text": "汪，本汪先把這個風險拆開。"},
+                {"role": "女", "text": "本喵先踩煞車，證據還沒到位。"},
+                {"role": "男", "text": "收到，尾巴先不搖，繼續看數據。"},
+            ]
+            package["story"] = story
+            with open(package_path, "w", encoding="utf-8") as handle:
+                import json
+                json.dump(package, handle, ensure_ascii=False)
+            normalized, metadata = load_prebuilt_story(
+                material, source_path, package_path, {}, ["第一幕：研究背景"],
+                1, 1000, lambda raw, *args, **kwargs: __import__("json").loads(raw),
+            )
+        self.assertEqual(metadata["mascot_moment_count"], 3)
+        self.assertGreaterEqual(metadata["banter_exchange_count"], 1)
+        self.assertEqual(len(normalized["slides"]), 1)
+
+    def test_mascot_banter_metrics_support_normalized_tuple_dialogue(self):
+        metrics = _mascot_banter_metrics({
+            "opening": [("男", "本汪先確認數據。")],
+            "slides": [{"dialogue": [
+                ("女", "本喵先踩煞車。"),
+                ("男", "收到，尾巴先不搖。"),
+            ]}],
+            "closing": [],
+        })
+        self.assertEqual(metrics["mascot_moment_count"], 3)
+        self.assertEqual(metrics["banter_exchange_count"], 1)
+
+    def test_story_capture_keeps_body_smaller_and_can_fit_dense_slides(self):
+        import inspect
+        source = inspect.getsource(render_slide_video)
+        self.assertIn('el.matches(".big") ? 1.0 : 0.9', source)
+        self.assertIn("originalSize * 0.55", source)
+        self.assertIn("timeout=3500", source)
+        self.assertIn("timeout=2000", source)
+
     def test_research_notes_without_prebuilt_package_stop_without_model_calls(self):
         with tempfile.TemporaryDirectory() as directory:
             with patch.object(build_minimal_story, "BASE_DIR", directory):
