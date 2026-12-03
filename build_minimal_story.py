@@ -91,6 +91,7 @@ IS_TEST = is_test_mode()
 
 OUTRO_DURATION = 12.0
 OUTRO_PAUSE = 1.5
+OUTRO_TOTAL_DURATION = OUTRO_DURATION + OUTRO_PAUSE
 MAIN_W, MAIN_H = media_engine.MAIN_VIDEO_WIDTH, media_engine.MAIN_VIDEO_HEIGHT
 FPS = media_engine.VIDEO_FPS
 
@@ -1471,7 +1472,7 @@ def render_main_story(story, production_core=None):
 
     # 4. 拼接所有頁面影片 + 片尾影片。
     media_engine.create_outro_frame()
-    media_engine.create_outro_video(OUTRO_DURATION)
+    media_engine.create_outro_video(OUTRO_TOTAL_DURATION)
     concat_list = "story_video_concat.txt"
     with open(concat_list, "w", encoding="utf-8") as handle:
         for fn in slide_videos:
@@ -1480,7 +1481,7 @@ def render_main_story(story, production_core=None):
     # The concat demuxer with -c copy accumulated MP4 timestamp gaps across
     # dozens of browser-recorded clips (the final output was ~2.4s short).
     # Rebuild one continuous CFR stream from decoded frames and an exact frame budget.
-    outro_frame_count = _story_frame_count(OUTRO_DURATION, FPS)
+    outro_frame_count = _story_frame_count(OUTRO_TOTAL_DURATION, FPS)
     segment_frame_counts = [*story_slide_frame_counts, outro_frame_count]
     expected_base_frames = sum(segment_frame_counts)
     concat_story_segments(
@@ -1501,7 +1502,7 @@ def render_main_story(story, production_core=None):
     mixed = "story_mixed.mp3"
     # Story page clips end at the final TTS boundary; unlike Daily's last slide,
     # this renderer starts the outro immediately, so the encoded video is speech + outro.
-    expected_duration = dialogue_end + OUTRO_DURATION
+    expected_duration = dialogue_end + OUTRO_TOTAL_DURATION
     finalized = production_core.finalize_narrated_output(
         speech_path=full_audio,
         mixed_audio_path=mixed,
@@ -1524,7 +1525,8 @@ def render_main_story(story, production_core=None):
         output_label="Mini Story Main",
         integrity_extra={
             "intro_duration_seconds": 0.0,
-            "outro_duration_seconds": round(OUTRO_DURATION, 3),
+            "outro_duration_seconds": round(OUTRO_TOTAL_DURATION, 3),
+            "outro_music_duration_seconds": round(OUTRO_DURATION, 3),
             "outro_audio_lead_in_seconds": round(OUTRO_PAUSE, 3),
         },
     )
