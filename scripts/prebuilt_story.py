@@ -6,6 +6,7 @@ preproduction JSON is bound to the exact CHATGPT.TXT bytes by SHA-256.
 import hashlib
 import json
 import os
+import re
 
 
 PREBUILT_FILENAME = "CHATGPT_MINI_STORY.json"
@@ -29,6 +30,60 @@ def _spoken_chars(story):
         if isinstance(part, dict):
             total += len(str(part.get("text") or ""))
     return total
+
+
+MASCOT_MARKER_RE = re.compile(
+    r"以太喵|比特汪|本喵|本汪|喵|汪|罐罐|貓爪|猫爪|狗耳朵|尾巴|逗貓棒|肉泥"
+)
+
+
+def _dialogue_entry(item):
+    if isinstance(item, dict):
+        return str(item.get("role") or ""), str(item.get("text") or "")
+    if isinstance(item, (list, tuple)) and len(item) >= 2:
+        return str(item[0] or ""), str(item[1] or "")
+    return "", ""
+
+
+def _mascot_banter_metrics(story):
+    """Count actual mascot-voiced dialogue and adjacent two-host banter exchanges."""
+    groups = [story.get("opening") or []]
+    groups.extend(
+        slide.get("dialogue") or []
+        for slide in (story.get("slides") or [])
+        if isinstance(slide, dict)
+    )
+    groups.append(story.get("closing") or [])
+
+    moments = []
+    exchanges = 0
+    for group_index, group in enumerate(groups):
+        entries = [_dialogue_entry(item) for item in group]
+        marked = [bool(MASCOT_MARKER_RE.search(text)) for _role, text in entries]
+        for line_index, ((role, spoken), has_marker) in enumerate(zip(entries, marked)):
+            if has_marker:
+                moments.append({
+                    "group_index": group_index,
+                    "line_index": line_index,
+                    "role": role,
+                    "text": spoken[:120],
+                })
+        for index in range(len(entries) - 1):
+            first_role, _ = entries[index]
+            second_role, _ = entries[index + 1]
+            if (
+                first_role in ("男", "女")
+                and second_role in ("男", "女")
+                and first_role != second_role
+                and marked[index]
+                and marked[index + 1]
+            ):
+                exchanges += 1
+    return {
+        "mascot_moment_count": len(moments),
+        "banter_exchange_count": exchanges,
+        "mascot_banter_lines": moments,
+    }
 
 
 def load_prebuilt_story(
@@ -128,6 +183,18 @@ def load_prebuilt_story(
             "預製片沒有涵蓋所有原稿章節：" + "；".join(missing[:10])
         )
 
+    mascot_metrics = _mascot_banter_metrics(story)
+    if mascot_metrics["mascot_moment_count"] < 3:
+        raise ValueError(
+            "Mini Story 缺少以太喵／比特汪的情境式角色梗："
+            f"目前只有 {mascot_metrics['mascot_moment_count']} 段，至少需要 3 段實際口播"
+        )
+    if mascot_metrics["banter_exchange_count"] < 1:
+        raise ValueError(
+            "Mini Story 缺少雙主持人接梗互動：至少需要 1 組男／女連續對話，"
+            "且兩句都要有自然的貓狗角色表現"
+        )
+
     spoken_chars = _spoken_chars(story)
     if spoken_chars < int(target_min_chars):
         raise ValueError(
@@ -157,4 +224,6 @@ def load_prebuilt_story(
         "section_count": len(required),
         "slide_count": len(normalized_slides),
         "spoken_chars": spoken_chars,
+        "mascot_moment_count": mascot_metrics["mascot_moment_count"],
+        "banter_exchange_count": mascot_metrics["banter_exchange_count"],
     }
