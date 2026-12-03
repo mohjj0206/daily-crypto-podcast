@@ -31,6 +31,14 @@ class BrollQueryPlanningTests(unittest.TestCase):
         self.assertIn("bitcoin mining hardware", query)
         self.assertIn("hash calculation", query)
 
+    def test_quantum_story_uses_quantum_scenes_not_ecdsa_stock_footage(self):
+        query = presentation.assign_broll_query({
+            "title": "量子電腦威脅",
+            "body": "後量子密碼學研究與量子運算",
+        })
+        self.assertIn("quantum computing cybersecurity", query)
+        self.assertNotIn("elliptic curve cryptography", query)
+
     def test_ecdsa_story_gets_digital_signature_scenes(self):
         query = presentation.assign_broll_query({
             "title": "ECDSA 與 Schnorr",
