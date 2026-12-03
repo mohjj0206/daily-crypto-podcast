@@ -2149,7 +2149,7 @@ def write_story_editorial_audit(story):
     return payload
 
 
-def write_metadata(story, main_result):
+def write_metadata(story, main_result, production_core=None):
     lines = [f"【極簡故事】{story['yt_title']}\n", "本集核心看點："]
     for slide in story["slides"][:3]:
         head = slide["lines"][0] if slide["lines"] else ""
@@ -2242,7 +2242,7 @@ def main():
     print(f"[Minimal Render QA] 影音檔完整性通過：{render_validation}")
     require_publish_ready("production_qa_report.json", pipeline="story")
     print("[Minimal 4/4] 輸出 metadata...")
-    write_metadata(story, main_result)
+    write_metadata(story, main_result, production_core=production_core)
 
     # 輸出標準化發佈清單，供雲端一鍵發佈腳本（publish_preview_to_youtube.py）使用。
     import youtube_uploader
@@ -2294,7 +2294,7 @@ def main():
                 youtube, short_path=short_video_path, main_video_id=video_id,
                 cur_p=0, fng_num=0, today_str=TODAY_STR,
                 short_title=f"{story['topic_title']} #Shorts",
-                description_suffix=_broll_attribution_text(),
+                description_suffix=_broll_attribution_text(production_core),
             )
         except Exception as short_error:
             print(f"::warning::主片已成功上傳，但 Minimal Story Shorts 上傳失敗：{type(short_error).__name__}: {short_error}")
