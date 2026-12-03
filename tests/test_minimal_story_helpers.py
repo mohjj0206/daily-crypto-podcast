@@ -556,6 +556,37 @@ class MiniStoryConfigurationTests(unittest.TestCase):
         self.assertIn('expected_duration=short_total', source)
         self.assertIn('tolerance=1.25', source)
 
+    def test_story_pages_preserve_model_visual_metadata(self):
+        story = {
+            "topic_title": "量子威脅",
+            "opening": [("男", "先介紹威脅。")],
+            "slides": [{
+                "big": "SHA-256 雜湊",
+                "lines": ["量子運算可能改變安全假設"],
+                "visual_type": "broll",
+                "composition": "side_panel",
+                "visual_query": "SHA-256 hashing computer security laboratory",
+                "visual_prompt": "documentary photograph of cryptographic hash computation",
+                "overlay_text": "雜湊安全性",
+                "emphasis_words": ["SHA-256"],
+                "transition": "wipe",
+                "dialogue": [("女", "量子電腦可能影響現有密碼學。")],
+            }],
+        }
+        page = build_minimal_story.build_pages(story)[1]
+        self.assertEqual(page["visual_query"], "SHA-256 hashing computer security laboratory")
+        self.assertEqual(page["visual_prompt"], "documentary photograph of cryptographic hash computation")
+        self.assertEqual(page["composition"], "side_panel")
+        self.assertEqual(page["overlay_text"], "雜湊安全性")
+        self.assertEqual(page["emphasis_words"], ["SHA-256"])
+        self.assertEqual(page["transition"], "wipe")
+
+    def test_story_visual_query_rejects_generic_crypto_searches(self):
+        self.assertFalse(build_minimal_story._story_visual_query_is_specific("bitcoin trading chart"))
+        self.assertTrue(build_minimal_story._story_visual_query_is_specific(
+            "SHA-256 cryptographic hashing laboratory"
+        ))
+
     def test_story_opening_title_and_summary_keep_complete_text(self):
         title = "2026年重大安控考驗：Orchid 與 Ironwood"
         summary = "第一個完整論點，第二個完整論點，以及第三個完整論點。"
