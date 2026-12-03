@@ -84,6 +84,10 @@ def _classify_failure(build_outcome, job_status, log_text, failed_steps=None):
         return "slide_layout_validation_failed", "投影片版面驗證未通過，為避免文字裁切而中止渲染"
     if "簡報內容超出下方 20% 安全區" in text or ("story_slide_layout_audit" in text and "passed" in text and "false" in text):
         return "slide_layout_validation_failed", "投影片內容超出安全區，版面驗收中止渲染"
+    if "rendered media duration mismatch" in text:
+        return "media_duration_mismatch", "主影片影格時間軸與旁白目標時長不一致"
+    if "jsondecodeerror" in text or "extra data" in text:
+        return "production_report_json_invalid", "製片品質／素材報告不是有效 JSON，後續驗收無法讀取"
     # The build step also exits non-zero when a technically valid MP4 is
     # blocked by the editorial publish gate; this is not an external API outage.
     if "failed the editorial visual-quality gate" in text or "publishing blocked" in text:
@@ -92,8 +96,10 @@ def _classify_failure(build_outcome, job_status, log_text, failed_steps=None):
         return "external_ai_or_api_unavailable", "外部 AI/API 服務回應失敗、限流或額度不足"
     if "ffmpeg" in text or "avcodec" in text or "ffprobe" in text:
         return "media_render_failed", "FFmpeg/FFprobe 媒體合成或驗證失敗"
-    if "timed out" in text or "timeout" in text:
-        return "stage_timeout", "製片階段逾時"
+    terminal_errors = re.findall(r"(?im)^\\s*(?:[A-Za-z_][\\w.]*Error|RuntimeError):[^\\n]*$", str(log_text or ""))
+    terminal_error = terminal_errors[-1].lower() if terminal_errors else ""
+    if str(build_outcome).lower() == "timed_out" or (terminal_error and ("timed out" in terminal_error or "timeout" in terminal_error)):
+        return "stage_timeout", "製片階段逾時（依終端例外判定）"
     if "no such file" in text or "filenotfounderror" in text or "file not found" in text:
         return "required_file_missing", "製片流程找不到必要檔案"
     if "out of memory" in text or "cannot allocate memory" in text or "killed" in text:
@@ -147,7 +153,8 @@ def capture_failure_diagnostics(
         if isinstance(item, dict) and str(item.get("outcome", "")).lower() in
         ("failure", "cancelled", "timed_out")
     ]
-    log_text = "\n".join(evidence.get("matched_error_lines") or evidence.get("excerpt") or [])
+    # Use the complete tail traceback; matched warnings may be recoverable B-roll failures.
+    log_text = "\n".join(evidence.get("excerpt") or []) + "\n" + "\n".join(evidence.get("matched_error_lines") or [])
     code, message = _classify_failure(
         build_outcome, job_status, log_text, failed_steps=failed_steps
     )
