@@ -31,7 +31,7 @@ class SlidePlannerTests(unittest.TestCase):
         self.assertTrue(all(len(point) <= 38 for point in plan["lines"]))
 
     def test_transcript_is_split_into_editorial_beats_without_losing_spoken_text(self):
-        first = "比特幣市場的供給結構正在發生變化，這個變化需要從長期持有者的行為開始理解。" * 15
+        first = "比特幣市場的供給結構正在發生變化，這個變化需要從長期持有者的行為開始理解。" * 20
         second = "然而，交易所流入不一定代表立即賣出，還需要搭配其他鏈上證據判斷。" * 12
         material = "\n".join([
             "主題：市場供給分析", "第一幕：供給與需求",
