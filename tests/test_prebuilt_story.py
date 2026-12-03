@@ -5,7 +5,7 @@ import os
 import tempfile
 import unittest
 
-from scripts.prebuilt_story import load_prebuilt_story
+from scripts.prebuilt_story import load_prebuilt_story, source_sha256, _mascot_banter_metrics
 
 
 class PrebuiltStoryTests(unittest.TestCase):
@@ -73,6 +73,17 @@ class PrebuiltStoryTests(unittest.TestCase):
     @staticmethod
     def _identity_normalizer(raw, _news, _prices, require_source=False):
         return json.loads(raw)
+
+    def test_checked_in_quantum_story_package_has_matching_source_and_mascot_banter(self):
+        root = os.path.dirname(os.path.dirname(__file__))
+        source = os.path.join(root, "CHATGPT.TXT")
+        prebuilt = os.path.join(root, "CHATGPT_MINI_STORY.json")
+        with open(prebuilt, "r", encoding="utf-8") as handle:
+            package = json.load(handle)
+        self.assertEqual(package["source"]["sha256"], source_sha256(source))
+        metrics = _mascot_banter_metrics(package["story"])
+        self.assertGreaterEqual(metrics["mascot_moment_count"], 3)
+        self.assertGreaterEqual(metrics["banter_exchange_count"], 1)
 
     def test_accepts_matching_source_and_complete_chapter_coverage(self):
         with tempfile.TemporaryDirectory() as directory:
