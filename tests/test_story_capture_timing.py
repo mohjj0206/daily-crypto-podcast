@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from media.slide_capture import _capture_speed
-from media.story_capture import _build_story_capture_filter
+from media.story_capture import _build_story_capture_filter, _story_frame_count
 from media.story_slides import _slide_html
 
 
@@ -23,6 +23,14 @@ class StoryCaptureTimingTests(unittest.TestCase):
         self.assertIn("trim=start=4.250000:duration=1.300000", filters)
         self.assertIn("setpts=2.000000*(PTS-STARTPTS)", filters)
         self.assertIn("trim=duration=1.000000", filters)
+
+    def test_capture_output_uses_frame_aligned_duration(self):
+        self.assertEqual(_story_frame_count(1.01, 24), 24)
+        self.assertEqual(_story_frame_count(1.03, 24), 25)
+        filters = _build_story_capture_filter(
+            0.0, 2.6, 2.0, 1.03, width=64, height=64, fps=24
+        )
+        self.assertIn("trim=duration=1.041667", filters)
 
     def test_reveal_timeline_uses_capture_time_scale(self):
         html_doc = _slide_html(
