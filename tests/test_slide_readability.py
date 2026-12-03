@@ -30,6 +30,12 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("top:2% !important", slide_source)
         self.assertIn("max-height:78% !important", slide_source)
         self.assertIn("hasClippedScrollContent", capture_source)
+        # Parent content can overflow even when no individual text element does.
+        self.assertIn("contentHasInternalOverflow", capture_source)
+        self.assertIn("content.scrollHeight > content.clientHeight + 2", capture_source)
+        self.assertIn("contentFitRatio", capture_source)
+        self.assertIn('selector: "content-container"', capture_source)
+        self.assertIn("combined child content exceeds clipped container", capture_source)
         self.assertIn("overflow:visible", inspect.getsource(story_slides._slide_html))
         self.assertIn("attempt < 16", capture_source)
         self.assertIn("shrinkByRatio", capture_source)
