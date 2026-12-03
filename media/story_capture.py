@@ -81,7 +81,7 @@ def _wait_for_broll_video(page):
         raise RuntimeError(f"B-roll did not reach decoded-frame state: {state}")
     page.evaluate("() => document.querySelector('video.broll, .visual-panel__media video').play()")
     page.wait_for_function(
-        "() => { const v = document.querySelector('.broll'); "
+        "() => { const v = document.querySelector('video.broll, .visual-panel__media video'); "
         "return !!v && (v.currentTime > 0.15 || !!v.error); }",
         timeout=BROLL_PLAY_TIMEOUT_MS,
     )
