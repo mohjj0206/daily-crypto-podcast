@@ -280,7 +280,7 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
 
     def test_daily_main_writes_visual_timeline_quality_manifest(self):
         source = Path("media/main_renderer.py").read_text(encoding="utf-8")
-        self.assertIn("write_broll_report", source)
+        self.assertIn("write_broll_output_report", source)
         self.assertIn('"main_broll_manifest.json"', source)
         self.assertIn('"daily_main"', source)
         self.assertIn('"duration_seconds"', source)
