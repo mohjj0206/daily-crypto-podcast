@@ -82,7 +82,7 @@ def _build_story_capture_filter(capture_offset, record_seconds, capture_speed, d
     )
 
 
-def concat_story_segments(segment_paths, output_path, target_frame_count, *, fps=None, crf="20", width=None, height=None):
+def concat_story_segments(segment_paths, output_path, target_frame_count, *, frame_counts=None, fps=None, crf="20", width=None, height=None):
     """Frame-accurate Story concatenation; do not trust MP4 container durations."""
     paths = [os.fspath(path) for path in (segment_paths or [])]
     if not paths:
@@ -91,6 +91,19 @@ def concat_story_segments(segment_paths, output_path, target_frame_count, *, fps
     target_frames = max(1, int(target_frame_count))
     width = int(width or MAIN_W)
     height = int(height or MAIN_H)
+    expected_counts = [max(1, int(value)) for value in (frame_counts or [])]
+    if expected_counts and (
+        len(expected_counts) != len(paths) or sum(expected_counts) != target_frames
+    ):
+        raise ValueError(
+            "Mini Story 每段影格數必須與片段數及總影格數一致："
+            f"segments={len(paths)}, counts={len(expected_counts)}, "
+            f"sum={sum(expected_counts)}, target={target_frames}"
+        )
+    if not expected_counts:
+        expected_counts = [target_frames] + [1] * (len(paths) - 1)
+        if len(paths) > 1:
+            raise ValueError("多片段串接必須提供每段預期影格數。")
     missing = [path for path in paths if not os.path.isfile(path) or os.path.getsize(path) <= 0]
     if missing:
         raise FileNotFoundError("Mini Story 串接缺少片段：" + ", ".join(missing[:5]))
@@ -103,7 +116,10 @@ def concat_story_segments(segment_paths, output_path, target_frame_count, *, fps
         labels.append(f"[{label}]")
         filters.append(
             f"[{index}:v:0]setpts=PTS-STARTPTS,fps={fps},"
-            f"scale={width}:{height}:flags=lanczos,setsar=1,format=yuv420p[{label}]"
+            f"scale={width}:{height}:flags=lanczos,setsar=1,"
+            f"tpad=stop_mode=clone:stop_duration=1,"
+            f"trim=end_frame={expected_counts[index]},"
+            f"setpts=N/({fps}*TB),format=yuv420p[{label}]"
         )
     filters.append(
         "".join(labels)
