@@ -98,13 +98,13 @@ class ProductionCore:
             "stats": stats,
         }
 
-    def write_broll_output_report(self, path, *, scope, timeline=None, extra=None):
+    def write_broll_output_report(self, path, *, scope, timeline=None, extra=None, report_pipeline=None):
         """Write the same versioned B-roll report for every programme/output."""
         data = self.get_broll_scope(scope)
         return _write_broll_report(
             path,
             self.broll_engine,
-            self.pipeline,
+            report_pipeline or self.pipeline,
             source_assets=data["source_assets"],
             search_audit=data["search_audit"],
             search_audit_summary=data["search_audit_summary"],
