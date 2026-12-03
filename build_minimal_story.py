@@ -47,6 +47,8 @@ from media.avatar_compositor import (mux_speaker_avatars as _mux_speaker_avatars
 
 from scripts.content_integrity import build_integrity_report, write_integrity_report, update_integrity_report
 
+from scripts.prebuilt_story import load_prebuilt_story
+
 from scripts.story_research import (
     _custom_target_range,
     _extract_source_section_blocks,
@@ -879,7 +881,31 @@ def _condense_transcript_story(material, prices, source_acts, target_min_chars, 
 
 
 def build_custom_story(material, prices):
-    """優先辨識已完成的主持人逐字稿，直接分鏡保留；一般研究筆記才交由 AI 編劇。"""
+    """只接受 ChatGPT 預製片 JSON；完整且未超長的逐字稿可沿用確定性分鏡。
+
+    Mini Story 的 GitHub Actions 不再負責編劇、濃縮、補寫或修復 JSON，
+    避免執行時消耗 Gemini/OpenRouter 額度，也避免不同模型改寫已核准的研究稿。
+    """
+    prebuilt_path = os.path.join(BASE_DIR, "CHATGPT_MINI_STORY.json")
+    if os.path.isfile(prebuilt_path):
+        target_min_chars, target_max_chars = _custom_target_range(material)
+        story, audit = load_prebuilt_story(
+            material=material,
+            source_path=_chatgpt_path(),
+            prebuilt_path=prebuilt_path,
+            prices=prices,
+            required_sections=_extract_source_sections(material),
+            target_min_chars=target_min_chars,
+            target_max_chars=target_max_chars,
+            normalizer=_normalize_story,
+        )
+        print(
+            "[Minimal] ChatGPT 預製片 JSON 驗證通過："
+            f"{audit['section_count']} 幕、{audit['slide_count']} 頁、"
+            f"{audit['spoken_chars']:,} 字；來源 SHA-256 已核對。"
+        )
+        return story
+
     transcript_markers = sum(
         1 for line in (material or "").splitlines()
         if line.strip().startswith(("主持人 A：", "主持人 A:", "主持人 B：", "主持人 B:"))
@@ -889,320 +915,37 @@ def build_custom_story(material, prices):
         data = build_transcript_story_data(material)
         target_min_chars, target_max_chars = _custom_target_range(material)
         if data["_transcript_spoken_chars"] > target_max_chars:
-            print(
-                f"[Minimal] 原始逐字稿 {data['_transcript_spoken_chars']:,} 字，"
-                f"超出本集 {target_max_chars:,} 字上限；啟動逐幕保真濃縮。"
-            )
-            return _condense_transcript_story(
-                material, prices, _extract_transcript_act_sections(material),
-                target_min_chars, target_max_chars,
+            raise RuntimeError(
+                "CHATGPT.TXT 是超長逐字稿，但缺少 CHATGPT_MINI_STORY.json。"
+                "請由 ChatGPT 預先完成逐幕濃縮與分鏡，並提供與原稿 SHA-256 相符的 JSON；"
+                "本次不會呼叫 Gemini，也不會在 GitHub Actions 內改寫原稿。"
             )
         story = _normalize_story(
             json.dumps(data, ensure_ascii=False), [], prices, require_source=True
         )
         required_sections = _extract_source_sections(material)
-        spoken_chars = (
-            sum(len(text) for _, text in story["opening"])
-            + sum(len(text) for slide in story["slides"] for _, text in slide["dialogue"])
-            + sum(len(text) for _, text in story.get("closing") or [])
-        )
-        # A verbatim transcript is segmented mechanically by act, not rewritten into
-        # editorial summaries. Short but valid acts must not fail the generic 400-char
-        # semantic-coverage threshold used for AI-authored slides.
-        # Coverage ownership must be checked against the raw transcript storyboard.
-        # _normalize_story sanitizes display text (e.g. AI -> 自動化 and brand/name
-        # substitutions), so comparing its rewritten source_sections with verbatim
-        # source headings creates false missing-section failures.
         missing = [
             section for section in required_sections
-            if not _transcript_section_has_dedicated_narration(
-                section, data["slides"]
-            )
+            if not _transcript_section_has_dedicated_narration(section, data["slides"])
         ]
-        print(
-            "[Minimal] 已辨識為完整主持人逐字稿，略過生成式 AI 改寫；"
-            f"保留 {data['_transcript_act_count']} 幕、"
-            f"{len(story['slides'])} 個分鏡、"
-            f"{data['_transcript_spoken_chars']:,} 字原始口播。"
-        )
-        if data["_transcript_spoken_chars"] < target_min_chars:
+        if data["_transcript_spoken_chars"] < target_min_chars or missing:
             raise ValueError(
-                f"原稿實際口播 {data['_transcript_spoken_chars']:,} 字，"
-                f"低於最低要求 {target_min_chars:,} 字。"
-            )
-        if missing:
-            raise ValueError(
-                "逐字稿分鏡章節覆蓋不完整，拒絕製片："
-                + "；".join(missing[:8])
+                "完整逐字稿未通過篇幅或章節驗證，請提供 CHATGPT_MINI_STORY.json；"
+                f"口播 {data['_transcript_spoken_chars']:,} 字，"
+                f"最低 {target_min_chars:,} 字，缺漏章節 {missing[:6]}。"
             )
         print(
-            f"[Minimal] 逐字稿完整性通過：原始口播 "
-            f"{data['_transcript_spoken_chars']:,} 字；"
-            f"標準化後口播 {spoken_chars:,} 字；章節 {len(required_sections)}/{len(required_sections)}。"
+            "[Minimal] 未提供預製 JSON；完整逐字稿符合篇幅，"
+            "使用確定性分鏡（不呼叫生成式 AI）："
+            f"{data['_transcript_act_count']} 幕、{len(story['slides'])} 頁。"
         )
         return story
 
-    """把 CHATGPT.txt 自訂深度素材改寫為頁數彈性的深度分析長談。
-
-    模型呼叫、JSON 解析或內容品質檢查失敗時直接中止，
-    不得使用通用保底故事取代使用者提供的深度報導。
-    """
-    target_min_chars, target_max_chars = _custom_target_range(material)
-    prompt = _build_custom_prompt(material, prices, target_min_chars, target_max_chars)
-    try:
-        raw = script_writer.call_gemini(
-            STORY_SYSTEM_PROMPT + "\n\n" + prompt,
-            max_output_tokens=49152,
-            timeout=480,
-            json_mode=True,
-        )
-        try:
-            raw_data = _parse_story_json(raw)
-            # Normalize the accepted JSON root before downstream json.loads().
-            # This keeps a tolerated single-object array wrapper from reappearing
-            # as a top-level list during schema normalization.
-            raw = json.dumps(raw_data, ensure_ascii=False)
-        except ValueError as parse_error:
-            print(f"[Minimal] AI 初稿不是可解析 JSON，啟動一次格式修復：{parse_error}")
-            json_repair_prompt = f"""你是嚴格的 JSON 格式修復器。上一個模型回應因格式錯誤而無法解析。
-請只修復 JSON 語法，不要刪除、摘要、改寫或縮短任何內容，不要更動任何數字、章節標記、論點、口播台詞或欄位值。
-只輸出一個完整合法 JSON 物件，不要 Markdown code fence、前言或說明。
-若原回應確實在中途截斷，請依現有內容完整性盡可能補完結構，但不可自行創造新的研究事實。
-錯誤資訊：{parse_error}
-
-【待修復的模型原始回應】
-{raw}
-"""
-            repaired_json = script_writer.call_gemini(
-                STORY_SYSTEM_PROMPT + "\n\n" + json_repair_prompt,
-                max_output_tokens=32768,
-                timeout=480,
-                json_mode=True,
-            )
-            raw_data = _parse_story_json(repaired_json)
-            raw = json.dumps(raw_data, ensure_ascii=False)
-            print("[Minimal] JSON 格式修復成功，接續進行原稿章節覆蓋檢查。")
-        required_sections = _extract_source_sections(material)
-
-        def _validate_story_output(output_text):
-            output_data = _parse_story_json(output_text)
-            raw_slides = output_data.get("slides") or []
-            missing_sections = []
-            section_audit = {}
-            for section in required_sections:
-                # 章節覆蓋只能由「唯一歸屬」該章的投影片證明。
-                # 不可把整集口播掃一遍後，因為撞到幾個常見雙字詞就宣稱章節已完成；
-                # 也不可讓同一頁同時替多個章節充當口播證據，造成字數重複計算。
-                assigned_slides = [
-                    slide for slide in raw_slides
-                    if section in (slide.get("source_sections") or [])
-                ]
-                is_covered, matched = _section_covered_by_tagged_slides(
-                    section, raw_slides, required_sections
-                )
-                spoken_chars = sum(
-                    len(str(item.get("text", "") if isinstance(item, dict) else item))
-                    for slide in assigned_slides
-                    for item in (slide.get("dialogue") or [])
-                )
-                shared_slides = sum(
-                    1 for slide in assigned_slides
-                    if len(set(slide.get("source_sections") or [])) != 1
-                )
-                section_audit[section] = {
-                    "tagged": bool(assigned_slides),
-                    "audited_all_slides": False,
-                    "shared_tagged_slides": shared_slides,
-                    "spoken_chars": spoken_chars,
-                    "matched_terms": matched,
-                }
-                if not is_covered:
-                    missing_sections.append(section)
-            if section_audit:
-                print(
-                    "[Minimal] 章節實質口播覆蓋檢查："
-                    + json.dumps(section_audit, ensure_ascii=False)
-                )
-            if missing_sections:
-                print("[Minimal] 需要補強的篇章：" + "；".join(missing_sections))
-
-            normalized = _normalize_story(output_text, [], prices, require_source=True)
-            lengths = [
-                sum(len(dialogue_text) for _, dialogue_text in slide["dialogue"])
-                for slide in normalized["slides"]
-            ]
-            count = (
-                sum(lengths)
-                + sum(len(d[1]) for d in normalized["opening"])
-                + sum(len(d[1]) for d in (normalized.get("closing") or []))
-            )
-            return normalized, lengths, count, missing_sections
-
-        story, page_lengths, total, missing_sections = _validate_story_output(raw)
-
-        # 章節補寫採小批次處理，避免一次把數十個章節塞進單一模型請求，
-        # 導致模型只回傳少數頁面、JSON 輸出被截斷或漏掉大批章節。
-        repair_batch_size = 6
-        max_attempts_per_section = 2
-        section_attempts = {section: 0 for section in required_sections}
-        repair_index = 0
-
-        while missing_sections:
-            eligible_sections = [
-                section for section in missing_sections
-                if section_attempts.get(section, 0) < max_attempts_per_section
-            ]
-            if not eligible_sections:
-                break
-
-            batch_sections = eligible_sections[:repair_batch_size]
-            repair_index += 1
-            for section in batch_sections:
-                section_attempts[section] = section_attempts.get(section, 0) + 1
-
-            print(
-                f"[Minimal] 第 {repair_index} 批章節補寫："
-                f"目前口播 {total} 字、本批 {len(batch_sections)} 個、"
-                f"尚缺 {len(missing_sections)} 個。"
-            )
-            missing_source = _extract_source_section_blocks(material, batch_sections)
-            existing_outline = [
-                {
-                    "big": slide.get("big", ""),
-                    "source_sections": slide.get("source_sections") or [],
-                    "dialogue": slide.get("dialogue") or [],
-                }
-                for slide in (raw_data.get("slides") or [])
-                if isinstance(slide, dict)
-            ]
-            repair_prompt = f"""你是《幣看深潛》的資深財經 Podcast 主筆。這不是重寫整集，而是為現有逐字稿補上確實遺漏的原稿篇章。
-
-【目前狀況】
-目前完整口播約 {total} 字。本批只處理以下 {len(batch_sections)} 個篇章：
-{json.dumps(batch_sections, ensure_ascii=False)}
-
-【補寫規則】
-1. 只處理本批提供的篇章，不得重複已完成的內容，也不要處理清單以外的章節。
-2. 每個篇章都必須有對應的 source_sections，標題必須逐字使用原文一級篇章標題。
-3. 每個篇章至少提供 500 個中文字元的實質口播；若章節論證複雜，可更長。不可只念標題、列數字或一句帶過。
-4. 保留原稿的重要數據、推理、案例、反方觀點、限制與作者原本結論；不可自行補造事實。
-5. 每個篇章各自新增一張投影片，不要把不同篇章混成一頁；每張投影片只標記一個本批篇章，並在 dialogue 中真正解釋。
-6. **請新增補充投影片，不要重寫、刪除或縮短既有投影片。** 本批只需完成上方列出的篇章。
-7. 新增口播要能自然接續整集論述，維持比特汪與以太喵的自然雙人對話。
-8. 投影片的 big 必須是完整且抓住該篇章核心衝突／結論的主標，不能用口播第一句的開頭代替；lines、metrics、chart 必須與新增口播一致；沒有原文證據的數據卡或圖表就留空或省略。
-9. 每張投影片另須輸出 visual_type（broll/photo/chart/infographic/native）、composition（side_panel/full_bleed/split_panel/chart_support/none）、visual_query（精確英文畫面搜尋詞）、visual_prompt（主體與構圖）、motion（slow_zoom_in/slow_zoom_out/pan_left/pan_right/pan_up/pan_down/parallax/static）、overlay_text（不超過 48 字的補充重點）、emphasis_words（最多 5 個短詞）。
-10. 只輸出合法 JSON，格式為 {{"slides":[{{"big":"...","lines":[],"layout":"process_flow|data|metrics|evidence|quote","flow_steps":[],"metrics":[],"chart":null,"visual_type":"broll","composition":"side_panel","visual_query":"privacy coin cryptography hardware security research","visual_prompt":"realistic close-up of cryptography hardware and secure server equipment","motion":"slow_zoom_in","overlay_text":"隱私與可驗證可以並存","emphasis_words":["隱私","驗證"],"source_sections":["原文篇章標題"],"dialogue":[{{"role":"男","text":"..."}}]}}]}}。只包含本批新增投影片，不要重送原有投影片。
-
-【既有投影片摘要，避免重複】
-{json.dumps(existing_outline, ensure_ascii=False)}
-
-【本批必須補寫的原文篇章】
-{missing_source}
-"""
-            supplement_raw = script_writer.call_gemini(
-                STORY_SYSTEM_PROMPT + "\n\n" + repair_prompt,
-                max_output_tokens=32768,
-                timeout=480,
-                json_mode=True,
-            )
-            try:
-                supplement_data = _parse_story_json(supplement_raw)
-            except ValueError as parse_error:
-                print(
-                    f"[Minimal] 第 {repair_index} 批補寫回傳的 JSON 格式錯誤，"
-                    f"啟動一次格式修復：{parse_error}"
-                )
-                supplement_json_repair_prompt = f"""你是嚴格的 JSON 格式修復器。以下是 Mini Story 缺漏章節補寫的模型回應，但 JSON 語法有錯。
-請只修復 JSON 語法，不要刪除、摘要、改寫或縮短任何內容，不要更動任何數字、章節標記、論點、口播台詞或欄位值。
-只輸出一個完整合法 JSON 物件，不要 Markdown code fence、前言或說明。
-若原回應確實在中途截斷，請依現有內容完整性盡可能補完結構，但不可自行創造新的研究事實。
-錯誤資訊：{parse_error}
-
-【待修復的原始補寫回應】
-{supplement_raw}
-"""
-                repaired_supplement = script_writer.call_gemini(
-                    STORY_SYSTEM_PROMPT + "\n\n" + supplement_json_repair_prompt,
-                    max_output_tokens=32768,
-                    timeout=480,
-                    json_mode=True,
-                )
-                supplement_data = _parse_story_json(repaired_supplement)
-                print(f"[Minimal] 第 {repair_index} 批補寫 JSON 格式修復成功。")
-
-            supplement_slides = [
-                slide for slide in (supplement_data.get("slides") or [])
-                if isinstance(slide, dict)
-                and set(slide.get("source_sections") or []).intersection(batch_sections)
-            ]
-            if not supplement_slides:
-                print("[Minimal] 本批補寫沒有產生帶有正確篇章標記的新投影片。")
-                continue
-
-            raw_data = dict(raw_data)
-            raw_data["slides"] = list(raw_data.get("slides") or []) + supplement_slides
-            repaired_raw = json.dumps(raw_data, ensure_ascii=False)
-            story, page_lengths, total, missing_sections = _validate_story_output(repaired_raw)
-            print(
-                f"[Minimal] 第 {repair_index} 批補寫後：新增 {len(supplement_slides)} 頁，"
-                f"口播 {total} 字｜剩餘缺漏篇章 {len(missing_sections)} 個。"
-            )
-
-        # 字數不足不再只是 warning：最多兩次依完整原稿補全，仍不足就停止製片。
-        for expansion_index in range(1, 4):
-            if total >= target_min_chars:
-                break
-            print(f"[Minimal] 第 {expansion_index}/3 次完整稿擴寫：{total:,}/{target_min_chars:,} 字。")
-            expansion_prompt = f"""你是《幣看深潛》的資深研究主筆。請擴寫目前 Mini Story 逐字稿，不是重新摘要。
-目前口播：{total:,} 字；最低要求：{target_min_chars:,} 字；目標：{target_min_chars:,}～{target_max_chars:,} 字。輸出低於最低要求即不合格。
-規則：
-1. CHATGPT.TXT 是唯一內容來源。逐章補回被省略的關鍵數據、案例、技術機制、推理、反方、限制與結論前提。
-2. 不可重複灌水、不可新增原稿沒有的事實。
-3. 保留所有現有投影片、source_sections、順序與已寫好的內容；可擴充 dialogue 或增加投影片，不可刪減。
-4. 重要數字須納入口播並解釋時間、單位、比較基準及限制。
-5. 對話自然交替，適量使用 [serious]、[analytical]、[debate]、[excited] 語氣標籤。
-6. 嚴格保留原稿不確定性及原始結論。
-7. 回傳完整合法 JSON，結構與原稿相同，只輸出 JSON。
-【目前稿件】{json.dumps(raw_data, ensure_ascii=False)}
-【CHATGPT.TXT 完整原稿】{material}
-"""
-            expanded_raw = script_writer.call_gemini(
-                STORY_SYSTEM_PROMPT + "\n\n" + expansion_prompt,
-                max_output_tokens=49152, timeout=480, json_mode=True,
-            )
-            expanded_data = _parse_story_json(expanded_raw)
-            expanded_story, expanded_lengths, expanded_total, expanded_missing = _validate_story_output(
-                json.dumps(expanded_data, ensure_ascii=False)
-            )
-            if expanded_missing:
-                print("[Minimal] 擴寫稿章節覆蓋未通過，保留上一版：" + "；".join(expanded_missing))
-                continue
-            if expanded_total > total:
-                raw_data = expanded_data
-                story, page_lengths, total, missing_sections = (
-                    expanded_story, expanded_lengths, expanded_total, expanded_missing
-                )
-                print(f"[Minimal] 擴寫後口播 {total:,} 字。")
-            else:
-                print("[Minimal] 擴寫沒有增加有效字數，保留上一版。")
-
-        if total < target_min_chars:
-            raise ValueError(
-                f"口播只有 {total:,} 字，未達最低要求 {target_min_chars:,} 字；停止製片以避免再次過度濃縮。"
-            )
-        if total > target_max_chars:
-            print(f"[Minimal] 口播 {total:,} 字，高於建議上限；以原稿完整性優先。")
-        print(
-            f"[Minimal] 深度報導初步檢查：{len(story['slides'])} 頁｜"
-            f"口播 {total} 字（本稿參考 {target_min_chars:,}～{target_max_chars:,} 字；仍須檢視論證保真）"
-            f"｜各頁字數 {page_lengths}"
-        )
-    except Exception as err:
-        print(f"[Minimal] CHATGPT.TXT 深度報導製稿失敗，停止本次製片以保留原始素材：{err}")
-        raise RuntimeError(
-            "CHATGPT.TXT 深度報導未通過品質檢查；已中止製片，不會改用一般新聞或保底故事。"
-        ) from err
-    return story
+    raise RuntimeError(
+        "Mini Story 缺少 CHATGPT_MINI_STORY.json。"
+        "請在準備 CHATGPT.TXT 時，同步由 ChatGPT 產生預製片 JSON；"
+        "此流程不再使用 Gemini、OpenRouter 或其他模型代寫。"
+    )
 
 
 # ── 極簡高留白舞台 HTML ──────────────────────────────────
