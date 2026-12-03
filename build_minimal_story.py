@@ -1557,7 +1557,9 @@ def render_main_story(story, production_core=None):
     _ensure_nonempty_file(ass_path, "字幕檔")
     transition_times = [item["start"] for item in page_data[1:]]
     mixed = "story_mixed.mp3"
-    expected_duration = dialogue_end + OUTRO_PAUSE + OUTRO_DURATION
+    # Story page clips end at the final TTS boundary; unlike Daily's last slide,
+    # this renderer starts the outro immediately, so the encoded video is speech + outro.
+    expected_duration = dialogue_end + OUTRO_DURATION
     finalized = production_core.finalize_narrated_output(
         speech_path=full_audio,
         mixed_audio_path=mixed,
@@ -1581,6 +1583,7 @@ def render_main_story(story, production_core=None):
         integrity_extra={
             "intro_duration_seconds": 0.0,
             "outro_duration_seconds": round(OUTRO_DURATION, 3),
+            "outro_audio_lead_in_seconds": round(OUTRO_PAUSE, 3),
         },
     )
     final_duration = finalized["verified_duration"]
