@@ -65,6 +65,22 @@ def _probe_recording_duration(path):
     return duration
 
 
+def _probe_video_frame_count(path):
+    """Count decodable frames so timestamp gaps cannot accumulate unnoticed."""
+    result = subprocess.run(
+        [
+            "ffprobe", "-v", "error", "-select_streams", "v:0",
+            "-count_frames", "-show_entries", "stream=nb_read_frames",
+            "-of", "default=noprint_wrappers=1:nokey=1", path,
+        ],
+        check=True, capture_output=True, text=True, timeout=30,
+    )
+    frames = int(result.stdout.strip() or 0)
+    if frames <= 0:
+        raise RuntimeError(f"Video has no decodable frames: {path}")
+    return frames
+
+
 def _build_story_capture_filter(capture_offset, record_seconds, capture_speed, duration, *, width=None, height=None, fps=None, frame_count=None):
     """Trim browser setup and retime capture to a deterministic frame-aligned duration."""
     width = int(width or MAIN_W)
@@ -82,8 +98,16 @@ def _build_story_capture_filter(capture_offset, record_seconds, capture_speed, d
     )
 
 
-def concat_story_segments(segment_paths, output_path, target_frame_count, *, frame_counts=None, fps=None, crf="20", width=None, height=None):
-    """Frame-accurate Story concatenation; do not trust MP4 container durations."""
+def concat_story_segments(
+    segment_paths, output_path, target_frame_count, *,
+    frame_counts=None, fps=None, crf="20", width=None, height=None,
+):
+    """Frame-accurate Story concatenation with per-segment frame repair.
+
+    Browser MP4 files can carry timestamp gaps even when their decoded frame
+    counts are correct. Normalize each segment independently to its narration
+    frame budget, then concatenate one continuous CFR stream.
+    """
     paths = [os.fspath(path) for path in (segment_paths or [])]
     if not paths:
         raise ValueError("Mini Story 沒有可串接的影片片段。")
@@ -91,41 +115,54 @@ def concat_story_segments(segment_paths, output_path, target_frame_count, *, fra
     target_frames = max(1, int(target_frame_count))
     width = int(width or MAIN_W)
     height = int(height or MAIN_H)
-    expected_counts = [max(1, int(value)) for value in (frame_counts or [])]
-    if expected_counts and (
-        len(expected_counts) != len(paths) or sum(expected_counts) != target_frames
-    ):
+    counts = [max(1, int(value)) for value in (frame_counts or [])]
+    if counts and len(counts) != len(paths):
         raise ValueError(
-            "Mini Story 每段影格數必須與片段數及總影格數一致："
-            f"segments={len(paths)}, counts={len(expected_counts)}, "
-            f"sum={sum(expected_counts)}, target={target_frames}"
+            f"Mini Story 影格預算數量不符：segments={len(paths)}, budgets={len(counts)}"
         )
-    if not expected_counts:
-        expected_counts = [target_frames] + [1] * (len(paths) - 1)
-        if len(paths) > 1:
-            raise ValueError("多片段串接必須提供每段預期影格數。")
+    if counts and sum(counts) != target_frames:
+        raise ValueError(
+            f"Mini Story 影格預算總數不符：target={target_frames}, budgets={sum(counts)}"
+        )
+    if not counts:
+        # Compatibility for callers without per-segment budgets. The production
+        # Mini Story path always supplies them explicitly.
+        counts = [target_frames // len(paths)] * len(paths)
+        for index in range(target_frames % len(paths)):
+            counts[index] += 1
     missing = [path for path in paths if not os.path.isfile(path) or os.path.getsize(path) <= 0]
     if missing:
         raise FileNotFoundError("Mini Story 串接缺少片段：" + ", ".join(missing[:5]))
+
     inputs = []
     filters = []
     labels = []
-    for index, path in enumerate(paths):
+    frame_corrections = []
+    max_correction_frames = 3
+    for index, (path, expected_frames) in enumerate(zip(paths, counts)):
+        actual_frames = _probe_video_frame_count(path)
+        correction = expected_frames - actual_frames
+        if abs(correction) > max_correction_frames:
+            raise RuntimeError(
+                f"Mini Story 第 {index + 1} 個片段影格差距過大："
+                f"expected={expected_frames}, actual={actual_frames}, "
+                f"allowed=±{max_correction_frames}"
+            )
+        frame_corrections.append(correction)
         inputs.extend(["-i", path])
         label = f"story_segment_{index}"
         labels.append(f"[{label}]")
         filters.append(
             f"[{index}:v:0]setpts=PTS-STARTPTS,fps={fps},"
-            f"scale={width}:{height}:flags=lanczos,setsar=1,"
-            f"tpad=stop_mode=clone:stop_duration=1,"
-            f"trim=end_frame={expected_counts[index]},"
-            f"setpts=N/({fps}*TB),format=yuv420p[{label}]"
+            f"scale={width}:{height}:flags=lanczos,setsar=1,format=yuv420p,"
+            f"tpad=stop_mode=clone:stop_duration={expected_frames / fps:.6f},"
+            f"trim=end_frame={expected_frames},setpts=N/({fps}*TB)[{label}]"
         )
     filters.append(
         "".join(labels)
         + f"concat=n={len(paths)}:v=1:a=0,"
-        + f"fps={fps},tpad=stop_mode=clone:stop_duration=1,"
-        + f"trim=end_frame={target_frames},setpts=N/({fps}*TB)[vout]"
+        + f"fps={fps},trim=end_frame={target_frames},"
+        + f"setpts=N/({fps}*TB)[vout]"
     )
     command = [
         "ffmpeg", "-y", *inputs,
@@ -160,8 +197,9 @@ def concat_story_segments(segment_paths, output_path, target_frame_count, *, fra
         actual_frames=actual_frames,
         expected_duration=round(expected_duration, 6),
         actual_duration=round(actual_duration, 6),
+        frame_corrections=frame_corrections,
     )
-    if actual_frames != target_frames or abs(actual_duration - expected_duration) > (1.0 / fps):
+    if actual_frames != target_frames or abs(actual_duration - expected_duration) > (0.5 / fps + 0.001):
         raise RuntimeError(
             "Mini Story 影格精確串接驗證失敗："
             f"expected={target_frames} frames/{expected_duration:.3f}s, "
@@ -553,9 +591,10 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
             record_stage("story_slide_ffmpeg_encode", time.monotonic() - encode_started_at, slide=idx, target_seconds=round(float(dur_sec), 3), capture_speed=capture_speed, outcome="failed", preset="veryfast")
             raise
         encoded_duration = _probe_recording_duration(out_mp4)
+        actual_frame_count = _probe_video_frame_count(out_mp4)
         expected_segment_duration = target_frame_count / float(FPS)
-        segment_tolerance = (0.5 / float(FPS)) + 0.001
-        if abs(encoded_duration - expected_segment_duration) > segment_tolerance:
+        frame_correction = target_frame_count - actual_frame_count
+        if abs(frame_correction) > 3:
             record_stage(
                 "story_slide_ffmpeg_encode",
                 time.monotonic() - encode_started_at,
@@ -563,14 +602,16 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                 target_seconds=round(float(dur_sec), 3),
                 encoded_seconds=round(encoded_duration, 4),
                 target_frames=target_frame_count,
+                actual_frames=actual_frame_count,
+                frame_correction=frame_correction,
                 capture_speed=capture_speed,
                 outcome="duration_mismatch",
                 preset="veryfast",
             )
             raise RuntimeError(
-                f"[Minimal] 第 {idx + 1} 頁影格時長不符："
-                f"target={expected_segment_duration:.4f}s, actual={encoded_duration:.4f}s, "
-                f"frames={target_frame_count}。"
+                f"[Minimal] 第 {idx + 1} 頁影格數差距過大："
+                f"target={target_frame_count}, actual={actual_frame_count}, "
+                "允許逐頁修正最多 3 frames。"
             )
         record_stage(
             "story_slide_ffmpeg_encode",
@@ -579,6 +620,9 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
             target_seconds=round(float(dur_sec), 3),
             encoded_seconds=round(encoded_duration, 4),
             target_frames=target_frame_count,
+            actual_frames=actual_frame_count,
+            frame_correction=frame_correction,
+            expected_segment_duration=round(expected_segment_duration, 4),
             capture_speed=capture_speed,
             outcome="passed",
             preset="veryfast",
