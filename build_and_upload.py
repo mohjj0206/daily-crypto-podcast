@@ -123,10 +123,17 @@ def main():
             "Daily Shorts",
         )
         if short_video_path:
-            short_broll_manifest = broll_engine.get_episode_manifest()
-            short_broll_audit = broll_engine.get_episode_audit()
-            short_broll_summary = broll_engine.get_episode_audit_summary()
-            short_broll_stats = broll_engine.get_episode_stats()
+            # Shorts 與主片共用同集素材輪換狀態，但報表必須只記錄 Shorts 新增項目。
+            # 以主片完成時的快照長度切出增量，避免主片素材在 Shorts 統計中重複計算。
+            current_manifest = broll_engine.get_episode_manifest()
+            current_audit = broll_engine.get_episode_audit()
+            short_broll_manifest = current_manifest[len(main_broll_manifest):]
+            short_broll_audit = current_audit[len(main_broll_audit):]
+            short_broll_summary = broll_engine.get_episode_audit_summary(
+                audit=short_broll_audit,
+                manifest=short_broll_manifest,
+            )
+            short_broll_stats = broll_engine.get_episode_stats_delta(main_broll_stats)
             print(f"[Shorts] 短片渲染完成：{short_video_path}")
     finally:
         tech_chart_dir.cleanup()
