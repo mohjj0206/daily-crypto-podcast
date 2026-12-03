@@ -1628,9 +1628,13 @@ def render_main_story(story, production_core=None):
                 },
             )
             applied_broll = sum(1 for item in broll_manifest if item["source"] == "Pixabay")
+            validated_broll_count = len({
+                item["asset"] for item in broll_manifest
+                if item.get("source") == "Pixabay" and item.get("asset")
+            })
             print(
                 f"[Minimal] 背景影片／動態備援已就緒：Pixabay {applied_broll}/{len(page_data)} 頁，"
-                f"使用 {len(validated_broll)} 支已驗證影片；各頁資訊卡依口播時段顯示。"
+                f"使用 {validated_broll_count} 支已驗證且實際套用的影片；各頁資訊卡依口播時段顯示。"
             )
         finally:
             try:
