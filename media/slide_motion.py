@@ -185,8 +185,15 @@ def build_motion_script(duration, mode="daily", motion="auto", transition="fade"
       });
     }
     const media = root.querySelector(".broll, .broll-bg, .visual-panel img, .visual-panel video");
-    if (media && motionHint !== "static") {
-      play(media, cameraFrames(), {duration:duration*1000, easing:"linear"});
+    const cameraTarget = media || root.querySelector(".frame, .visual-composition, .content");
+    if (cameraTarget && motionHint !== "static") {
+      // Native-slide fallback also needs continuous camera motion; otherwise
+      // a missing Pixabay clip leaves a technically valid but visually frozen page.
+      const frames = media ? cameraFrames() : [
+        {transform:"scale(1) translate3d(0,0,0)"},
+        {transform:"scale(1.075) translate3d(-.6%,-.35%,0)"}
+      ];
+      play(cameraTarget, frames, {duration:duration*1000, easing:"linear"});
     }
     const title = root.querySelector("h1, .big");
     if (title) play(title, [
