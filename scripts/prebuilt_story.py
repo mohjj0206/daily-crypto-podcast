@@ -183,6 +183,18 @@ def load_prebuilt_story(
             "預製片沒有涵蓋所有原稿章節：" + "；".join(missing[:10])
         )
 
+    spoken_chars = _spoken_chars(story)
+    if spoken_chars < int(target_min_chars):
+        raise ValueError(
+            f"預製片口播只有 {spoken_chars:,} 字，低於最低要求 "
+            f"{int(target_min_chars):,} 字"
+        )
+    if spoken_chars > int(target_max_chars):
+        raise ValueError(
+            f"預製片口播 {spoken_chars:,} 字，超過本集預製片上限 "
+            f"{int(target_max_chars):,} 字；請在製片前調整，不在 Actions 內呼叫模型修稿"
+        )
+
     mascot_metrics = _mascot_banter_metrics(story)
     if mascot_metrics["mascot_moment_count"] < 3:
         raise ValueError(
@@ -195,17 +207,6 @@ def load_prebuilt_story(
             "且兩句都要有自然的貓狗角色表現"
         )
 
-    spoken_chars = _spoken_chars(story)
-    if spoken_chars < int(target_min_chars):
-        raise ValueError(
-            f"預製片口播只有 {spoken_chars:,} 字，低於最低要求 "
-            f"{int(target_min_chars):,} 字"
-        )
-    if spoken_chars > int(target_max_chars):
-        raise ValueError(
-            f"預製片口播 {spoken_chars:,} 字，超過本集預製片上限 "
-            f"{int(target_max_chars):,} 字；請在製片前調整，不在 Actions 內呼叫模型修稿"
-        )
 
     normalized = normalizer(
         json.dumps(story, ensure_ascii=False), [], prices, require_source=True
