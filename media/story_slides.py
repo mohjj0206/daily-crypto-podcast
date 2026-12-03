@@ -33,7 +33,7 @@ def _broll_background_html(broll_path):
 def resolve_story_layout_variant(slide):
     """Return the actual Mini Story composition variant used by the HTML renderer."""
     slide = slide if isinstance(slide, dict) else {}
-    lines = dedupe_slide_lines(big, slide.get("flow_steps") or slide.get("lines") or [])
+    lines = slide.get("flow_steps") or slide.get("lines") or []
     metrics = slide.get("metrics") or []
     chart = slide.get("chart")
     layout_hint = str(slide.get("slide_type") or slide.get("layout") or slide.get("visual_layout") or "").strip().lower()
@@ -99,7 +99,7 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
     visual_lines = slide.get("flow_steps") or slide.get("lines") or []
     coin_context_text = " ".join([str(slide.get("big") or ""), " ".join(visual_lines)])
     coin_badges = build_coin_badges_html(coin_context_text, fallback_text=coin_context)
-    lines = slide.get("flow_steps") or slide.get("lines") or []
+    lines = dedupe_slide_lines(big, slide.get("flow_steps") or slide.get("lines") or [])
     metrics = slide.get("metrics") or []
     chart = slide.get("chart")
     # 不在正文旁插入 01/02 等裝飾序號，避免被誤認為內容殘留的孤立數字。
