@@ -12,6 +12,24 @@ import build_minimal_story
 
 
 class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
+    def test_transcript_budget_allocator_respects_one_episode_budget_without_per_act_floor_inflation(self):
+        budgets = build_minimal_story._allocate_transcript_budgets(
+            {"短幕": "短原稿", "長幕": "長原稿" * 100, "中幕": "中原稿" * 20},
+            1000,
+        )
+        self.assertEqual(sum(budgets.values()), 1000)
+        self.assertTrue(all(value > 0 for value in budgets.values()))
+        self.assertGreater(budgets["長幕"], budgets["短幕"])
+
+    def test_transcript_condensation_has_shared_tts_ceiling_and_automatic_compaction(self):
+        import inspect
+        source = inspect.getsource(build_minimal_story._condense_transcript_story)
+        self.assertIn("hard_spoken_limit", source)
+        self.assertIn('rules["pre_tts_max_chars"]', source)
+        self.assertIn("safe_spoken_budget", source)
+        self.assertIn("request_batch(batch, compact=True)", source)
+        self.assertIn("超標自動修整", source)
+
     def test_oversized_transcripts_use_editorial_condensation_not_verbatim_rendering(self):
         import inspect
         source = inspect.getsource(build_minimal_story.build_custom_story)
@@ -26,7 +44,7 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
         self.assertIn("source_sections", source)
         self.assertIn("normalized_invalid", source)
         self.assertIn("拒絕產生過短節目", source)
-        self.assertIn("拒絕產生超長影片", source)
+        self.assertIn("共用硬上限", source)
 
     def test_condensation_repairs_each_missing_act_without_rewriting_accepted_acts(self):
         import inspect

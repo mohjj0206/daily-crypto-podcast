@@ -489,6 +489,30 @@ def _transcript_section_has_dedicated_narration(title, slides):
     return False
 
 
+def _allocate_transcript_budgets(act_blocks, total_budget):
+    """依原稿各幕篇幅分配總口播預算；不使用固定每幕最低字數造成總額膨脹。"""
+    titles = list(act_blocks)
+    if not titles:
+        return {}
+    budget = max(len(titles), int(total_budget))
+    weights = {title: max(1, len(str(act_blocks[title] or ""))) for title in titles}
+    weight_total = sum(weights.values())
+    exact = {title: budget * weights[title] / weight_total for title in titles}
+    allocated = {title: max(1, int(exact[title])) for title in titles}
+    difference = budget - sum(allocated.values())
+    if difference > 0:
+        order = sorted(titles, key=lambda title: exact[title] - int(exact[title]), reverse=True)
+        for title in order[:difference]:
+            allocated[title] += 1
+    elif difference < 0:
+        order = sorted(titles, key=lambda title: exact[title] - int(exact[title]))
+        for title in order:
+            while difference < 0 and allocated[title] > 1:
+                allocated[title] -= 1
+                difference += 1
+    return allocated
+
+
 def _condense_transcript_story(material, prices, source_acts, target_min_chars, target_max_chars):
     """逐幕濃縮超長逐字稿；每幕獨立生成、驗證與重試，絕不重寫已通過章節。"""
     rules = mini_story_rules()
@@ -517,11 +541,24 @@ def _condense_transcript_story(material, prices, source_acts, target_min_chars, 
     if missing_source:
         raise ValueError("無法從原稿精確擷取幕次原文：" + "；".join(missing_source[:8]))
 
-    source_total = sum(len(act_blocks[title]) for title in source_acts)
-    act_targets = {
-        title: max(220, int(target_min_chars * len(act_blocks[title]) / max(1, source_total)))
-        for title in source_acts
-    }
+    # 濃縮階段與 TTS 前檢查必須使用同一個硬上限，避免前面放行、後面才失敗。
+    hard_spoken_limit = min(
+        int(target_max_chars * (1 + rules["maximum_overrun_percent"] / 100.0)),
+        rules["pre_tts_max_chars"],
+    )
+    minimum_spoken_chars = int(target_min_chars * rules["minimum_ratio"])
+    safe_spoken_budget = max(minimum_spoken_chars, int(hard_spoken_limit * 0.90))
+    safe_spoken_budget = min(hard_spoken_limit, safe_spoken_budget)
+    # 預留 opening / closing 空間；各幕依原稿長度分配，禁止 45 幕各自套用 220 字下限。
+    act_targets = _allocate_transcript_budgets(
+        {title: act_blocks[title] for title in source_acts},
+        max(len(source_acts), safe_spoken_budget - 180),
+    )
+    print(
+        f"[Minimal] 逐幕總字數預算：安全目標 {safe_spoken_budget:,} 字，"
+        f"TTS 前硬上限 {hard_spoken_limit:,} 字；"
+        f"各幕依原稿比例分配（不再套用固定單幕最低字數）。"
+    )
     print(
         f"[Minimal] 逐幕濃縮啟動：{len(source_acts)} 幕、"
         f"{len(source_acts)} 個獨立驗證單位；不再要求模型一次重寫整份故事。"
@@ -552,7 +589,7 @@ def _condense_transcript_story(material, prices, source_acts, target_min_chars, 
                 valid.append(slide)
         return valid
 
-    def make_prompt(titles, repair=False):
+    def make_prompt(titles, repair=False, compact=False):
         source_payload = "\n\n".join(
             f"【原始篇章：{title}】\n{act_blocks[title]}" for title in titles
         )
@@ -571,13 +608,14 @@ def _condense_transcript_story(material, prices, source_acts, target_min_chars, 
 【本次任務】
 - 只處理以下 {len(titles)} 幕，不可輸出清單以外章節。
 - 每幕必須有一張以上專屬投影片；每張 source_sections 只能放該幕完整原標題，逐字相同。
-- 每幕目標口播字數：{json.dumps(target_payload, ensure_ascii=False)}
+- 每幕口播預算（字元上限）：{json.dumps(target_payload, ensure_ascii=False)}。
+- 這是每幕的上限，不是最低字數；不得為了湊字數擴寫，也不得超出分配預算。
 - 必須將內容寫在 dialogue.text，不能用 big、lines、visual_prompt 或圖表欄位灌字數。
 - 逐幕保留原始命題、關鍵數據與日期、單位、比較基準、技術機制、因果、案例、反方解釋、風險與不確定性。
 - 可以刪除重複背景、同義句與冗長轉場；不可捏造原稿沒有的事實，不可改變數字或結論。
 - 角色由比特汪（男）與以太喵（女）自然交替；每幕至少 2 段實質對話。
 - 不可合併不同幕次，不可把多幕掛在同一張投影片。
-- {("這是補強任務：保留已接受的內容，只補足本幕，不可刪除或縮短已接受口播。" if repair else "這是首次濃縮任務。")}
+- {("這是超標修整任務：以目前已接受版本為基礎，優先刪除重複背景、同義反覆與冗長轉場，將本幕縮短至預算內；必須保留原稿中的核心命題、重要數字與日期、因果、反方解釋、案例、風險及不確定性。不得只刪句尾或截斷段落。" if compact else ("這是補強任務：保留已接受的內容，只補足本幕，不可刪除或縮短已接受口播。" if repair else "這是首次濃縮任務。"))}
 - 只輸出合法 JSON：{{"slides":[{{"big":"完整主標","lines":[],"layout":"evidence","flow_steps":[],"metrics":[],"chart":null,"visual_type":"broll","composition":"side_panel","visual_query":"specific English documentary footage search terms","visual_prompt":"realistic documentary photography","motion":"slow_zoom_in","overlay_text":"","emphasis_words":[],"source_sections":["原始幕標題"],"dialogue":[{{"role":"男","text":"實質口播"}}]}}]}}
 - 只回傳本次指定幕次的 slides，不要重送其他章節或整集 opening/closing。
 
@@ -588,8 +626,8 @@ def _condense_transcript_story(material, prices, source_acts, target_min_chars, 
 {source_payload}
 """
 
-    def request_batch(titles, repair=False):
-        prompt = make_prompt(titles, repair=repair)
+    def request_batch(titles, repair=False, compact=False):
+        prompt = make_prompt(titles, repair=repair, compact=compact)
         raw = script_writer.call_gemini(
             STORY_SYSTEM_PROMPT + "\n\n" + prompt,
             max_output_tokens=24576,
@@ -689,6 +727,74 @@ def _condense_transcript_story(material, prices, source_acts, target_min_chars, 
             except Exception as error:
                 print(f"[Minimal] 幕次補強請求失敗，保留已驗證版本：{title}｜{error}")
 
+    # 模型偶爾會超出單幕預算；自動重寫超額章節，不再直接讓整集因少量超標失敗。
+    # 只修整超額幕次，並且只接受「更短且仍有足夠內容」的版本。
+    for compact_round in range(1, 3):
+        current_spoken_estimate = sum(accepted_chars.values()) + 160
+        if current_spoken_estimate <= safe_spoken_budget:
+            break
+        needed_reduction = current_spoken_estimate - safe_spoken_budget
+        candidates = sorted(
+            [
+                title for title in source_acts
+                if accepted_chars.get(title, 0) > act_targets.get(title, 0)
+            ],
+            key=lambda title: accepted_chars.get(title, 0) - act_targets.get(title, 0),
+            reverse=True,
+        )
+        if not candidates:
+            candidates = sorted(
+                source_acts, key=lambda title: accepted_chars.get(title, 0), reverse=True
+            )
+        selected = []
+        possible_reduction = 0
+        for title in candidates:
+            selected.append(title)
+            possible_reduction += max(
+                0, accepted_chars.get(title, 0) - int(act_targets.get(title, 0) * 0.92)
+            )
+            if possible_reduction >= needed_reduction * 1.15:
+                break
+        if not selected:
+            break
+        print(
+            f"[Minimal] 第 {compact_round}/2 輪超標自動修整："
+            f"目前約 {current_spoken_estimate:,} 字，安全目標 {safe_spoken_budget:,} 字；"
+            f"只重寫 {len(selected)} 幕，不動其他已驗證章節。"
+        )
+        changed_this_round = False
+        for offset in range(0, len(selected), batch_size):
+            batch = selected[offset:offset + batch_size]
+            try:
+                compacted_slides = request_batch(batch, compact=True)
+            except Exception as error:
+                print(f"[Minimal] 超標修整批次失敗，保留原稿：{error}")
+                continue
+            for title in batch:
+                compacted_valid = valid_act_slides(title, compacted_slides)
+                compacted_chars = dialogue_chars(compacted_valid)
+                minimum_keep = max(80, int(act_targets.get(title, 0) * 0.70))
+                previous_chars = accepted_chars.get(title, 0)
+                if (
+                    compacted_valid
+                    and minimum_keep <= compacted_chars < previous_chars
+                ):
+                    accepted_slides[title] = compacted_valid
+                    accepted_chars[title] = compacted_chars
+                    changed_this_round = True
+                    print(
+                        f"[Minimal] 超標修整採用：{title}｜"
+                        f"{previous_chars:,} → {compacted_chars:,} 字。"
+                    )
+                else:
+                    print(
+                        f"[Minimal] 超標修整未取得更佳版本，保留原稿：{title}｜"
+                        f"原 {previous_chars:,} 字、新 {compacted_chars:,} 字。"
+                    )
+        if not changed_this_round:
+            print("[Minimal] 本輪沒有可安全採用的縮短版本，停止重試。")
+            break
+
     slides = []
     for title in source_acts:
         slides.extend(accepted_slides[title])
@@ -735,12 +841,14 @@ def _condense_transcript_story(material, prices, source_acts, target_min_chars, 
             f"逐幕濃縮後口播只有 {spoken_chars:,} 字，低於最低要求 "
             f"{minimum_spoken_chars:,} 字；各幕均已獨立補強，拒絕產生過短節目。"
         )
-    maximum_spoken_chars = int(target_max_chars * (1 + rules["maximum_overrun_percent"] / 100.0))
+    maximum_spoken_chars = hard_spoken_limit
     if spoken_chars > maximum_spoken_chars:
         raise ValueError(
-            f"逐幕濃縮後口播 {spoken_chars:,} 字，超過本次目標上限 "
-            f"{rules['maximum_overrun_percent']:.0f}%（允許最多 {maximum_spoken_chars:,} 字）；"
-            "拒絕產生超長影片。可在 Minimal Story 的製片規則欄位調整，但仍須符合 TTS 字數與實際時長上限。"
+            f"逐幕自動修整後仍有 {spoken_chars:,} 字，超過 TTS 前共用硬上限 "
+            f"{maximum_spoken_chars:,} 字（目標上限 {target_max_chars:,} 字、"
+            f"濃縮容許超出 {rules['maximum_overrun_percent']:.0f}%、"
+            f"TTS 前上限 {rules['pre_tts_max_chars']:,} 字）；"
+            "為避免進入 TTS 後再次失敗，本次停止製片。"
         )
 
     story["_transcript_spoken_chars"] = spoken_chars

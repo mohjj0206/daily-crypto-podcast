@@ -132,8 +132,8 @@ def render_summary(pipeline):
             ("大型口播目標", f'{r["long_min"]}～{r["long_max"]}', "字元"),
             ("超大型口播目標", f'{r["very_long_min"]}～{r["very_long_max"]}', "字元"),
             ("逐幕濃縮最低完成比例", f'{r["minimum_ratio"]:.0%}', "低於目標下限比例即停止"),
-            ("逐幕濃縮最高超出比例", f'{r["maximum_overrun_percent"]:.0f}%', "高於目標上限比例即停止"),
-            ("TTS 前口播字數上限", r["pre_tts_max_chars"], "超過即停止，避免先產生大量語音"),
+            ("逐幕濃縮最高超出比例", f'{r["maximum_overrun_percent"]:.0f}%', "僅作目標容許值；實際硬上限與 TTS 前字數上限取較低值"),
+            ("TTS 前口播字數上限", r["pre_tts_max_chars"], "逐幕濃縮與 TTS 共用硬上限；超過會在產生語音前停止"),
             ("實際 TTS 最長時間", f'{r["max_narration_minutes"]:g} 分鐘', "依實際合成音訊時間再次檢查"),
             ("Workflow 最長執行時間", f'{r["job_timeout_minutes"]} 分鐘', "超時由 GitHub Actions 終止"),
         ]
