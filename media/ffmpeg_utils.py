@@ -6,6 +6,24 @@ import os
 import subprocess
 
 
+def write_concat_manifest(entries, output_path):
+    """Write an FFmpeg concat-demuxer manifest with real line separators."""
+    lines = []
+    for path, duration in entries:
+        absolute = os.path.abspath(os.fspath(path)).replace("\\", "/")
+        if "'" in absolute:
+            absolute = absolute.replace("'", "'\\''")
+        lines.append(f"file '{absolute}'")
+        if duration is not None:
+            seconds = float(duration)
+            if not math.isfinite(seconds) or seconds <= 0:
+                raise ValueError(f"Concat segment duration must be positive: {duration}")
+            lines.append(f"duration {seconds:.9f}")
+    if not lines:
+        raise ValueError("FFmpeg concat manifest cannot be empty.")
+    with open(output_path, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write("\n".join(lines) + "\n")
+
 def concat_media(list_name, output_name):
     subprocess.run(
         ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_name, "-c", "copy", output_name],

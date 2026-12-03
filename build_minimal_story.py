@@ -74,6 +74,7 @@ from media.story_subtitles import (
 )
 from media.ffmpeg_utils import (
     concat_media as _concat_media,
+    write_concat_manifest,
     escape_filter_path as _escape_filter_path,
     ensure_nonempty_file as _ensure_nonempty_file_impl,
     verify_media_output,
@@ -1477,24 +1478,13 @@ def render_main_story(story, production_core=None):
     media_engine.create_outro_frame()
     media_engine.create_outro_video(OUTRO_TOTAL_DURATION)
     concat_list = "story_video_concat.txt"
-    with open(concat_list, "w", encoding="utf-8") as handle:
-        for fn in slide_videos:
-            handle.write(f"file '{os.path.abspath(fn)}'\n")
-        handle.write(f"file '{os.path.abspath('outro.mp4')}'\n")
-    # The concat demuxer with -c copy accumulated MP4 timestamp gaps across
-    # dozens of browser-recorded clips (the final output was ~2.4s short).
-    # Rebuild one continuous CFR stream from decoded frames and an exact frame budget.
-    outro_frame_count = _story_frame_count(OUTRO_TOTAL_DURATION, FPS)
-    segment_frame_counts = [*story_slide_frame_counts, outro_frame_count]
-    expected_base_frames = sum(segment_frame_counts)
-    concat_story_segments(
-        [*slide_videos, "outro.mp4"],
-        "story_base.mp4",
-        expected_base_frames,
-        frame_counts=segment_frame_counts,
-        fps=FPS,
-        crf=media_engine.VIDEO_CRF,
-    )
+    concat_entries = [
+        (fn, frame_count / FPS)
+        for fn, frame_count in zip(slide_videos, story_slide_frame_counts)
+    ]
+    concat_entries.append(("outro.mp4", OUTRO_DURATION))
+    write_concat_manifest(concat_entries, concat_list)
+    _concat_media(concat_list, "story_base.mp4")
     _ensure_nonempty_file("story_base.mp4", "主片底片")
 
     # 5. 字幕 + 雙頭像 + 混音合成：改由 Daily 與 Mini Story 共用的 ProductionCore 統一執行。
