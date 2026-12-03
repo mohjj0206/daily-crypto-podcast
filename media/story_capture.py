@@ -37,6 +37,54 @@ def _serialize_layout_audit(layout_audit):
     return json.dumps(layout_audit, ensure_ascii=False)
 
 
+BROLL_READY_TIMEOUT_MS = 12000
+BROLL_PLAY_TIMEOUT_MS = 4000
+
+
+def _broll_video_state(page):
+    """Return browser decode diagnostics without allowing diagnostics to mask capture errors."""
+    try:
+        return page.evaluate("""() => {
+          const video = document.querySelector('.broll');
+          if (!video) return {present:false};
+          return {
+            present:true, readyState:video.readyState, networkState:video.networkState,
+            width:video.videoWidth, height:video.videoHeight,
+            currentTime:Number(video.currentTime.toFixed(3)),
+            duration:Number.isFinite(video.duration) ? Number(video.duration.toFixed(3)) : null,
+            error:video.error ? {code:video.error.code, message:video.error.message || ''} : null
+          };
+        }""")
+    except Exception as error:
+        return {"present":None, "diagnostic_error":type(error).__name__}
+
+
+def _wait_for_broll_video(page):
+    """Wait for decoded frames or an explicit media error, then confirm playback advances."""
+    page.wait_for_function(
+        "() => { const v = document.querySelector('.broll'); "
+        "return !!v && (v.readyState >= 2 || !!v.error); }",
+        timeout=BROLL_READY_TIMEOUT_MS,
+    )
+    state = _broll_video_state(page)
+    if state.get("error"):
+        raise RuntimeError(f"B-roll decode error: {state['error']}")
+    if not state.get("present") or state.get("readyState", 0) < 2:
+        raise RuntimeError(f"B-roll did not reach decoded-frame state: {state}")
+    page.evaluate("() => document.querySelector('.broll').play()")
+    page.wait_for_function(
+        "() => { const v = document.querySelector('.broll'); "
+        "return !!v && (v.currentTime > 0.15 || !!v.error); }",
+        timeout=BROLL_PLAY_TIMEOUT_MS,
+    )
+    state = _broll_video_state(page)
+    if state.get("error"):
+        raise RuntimeError(f"B-roll playback error: {state['error']}")
+    if state.get("currentTime", 0.0) <= 0.15:
+        raise RuntimeError(f"B-roll playback did not advance: {state}")
+    return state
+
+
 def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser, page_label, coin_context=''):
     total_started_at = time.monotonic()
     capture_speed = _capture_speed()
@@ -221,17 +269,13 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                 try:
                     # A corrupt/unsupported/slow B-roll asset must not abort an otherwise
                     # valid episode. Keep the slide's own designed background and overlays.
-                    page.wait_for_function(
-                        "() => { const v = document.querySelector('.broll'); "
-                        "return !!v && v.readyState >= 2 && v.videoWidth > 0 && v.videoHeight > 0; }",
-                        timeout=3500,
-                    )
-                    page.evaluate("() => document.querySelector('.broll').play()")
-                    page.wait_for_function(
-                        "() => { const v = document.querySelector('.broll'); return v && v.currentTime > 0.15; }",
-                        timeout=2000,
-                    )
+                    broll_state = _wait_for_broll_video(page)
                     broll_ready = True
+                    print(
+                        f"[Minimal] B-Roll 解碼並開始播放：{os.path.basename(broll_path)} "
+                        f"({broll_state.get('width')}x{broll_state.get('height')}, "
+                        f"{broll_state.get('duration')}s)"
+                    )
                     print(f"[Minimal] 已確認 Pixabay 影片正在播放：{os.path.basename(broll_path)}")
                 except Exception as broll_error:
                     # Remove only the failed media layer; retain the slide content,
@@ -245,9 +289,11 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                         stage.style.background = 'radial-gradient(circle at 18% 22%, rgba(30,64,110,.72), transparent 42%), radial-gradient(circle at 82% 78%, rgba(76,29,92,.55), transparent 44%), #071426';
                       }
                     }""")
+                    broll_state = _broll_video_state(page)
                     print(
                         f"[Minimal] B-Roll 無法解碼，改用內建動態簡報背景繼續製片："
-                        f"{type(broll_error).__name__}: {broll_error}"
+                        f"{type(broll_error).__name__}: {broll_error}；"
+                        f"video_state={json.dumps(broll_state, ensure_ascii=False)}"
                     )
             record_stage(
                 "story_slide_broll_decode",
