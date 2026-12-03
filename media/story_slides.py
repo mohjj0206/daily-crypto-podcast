@@ -43,7 +43,11 @@ def resolve_story_layout_variant(slide):
         return "timeline" if len(lines) >= 2 else "quote"
     if layout_hint in {"comparison", "versus", "compare"}:
         return "comparison" if len(lines) >= 2 else "quote"
-    if layout_hint in {"data", "metrics", "evidence", "quote"}:
+    if layout_hint == "data":
+        return "data" if chart and chart.get("points") else ("evidence" if len(lines) >= 2 else "quote")
+    if layout_hint == "metrics":
+        return "metrics" if metrics else ("evidence" if len(lines) >= 2 else "quote")
+    if layout_hint in {"evidence", "quote"}:
         return layout_hint
     if chart and chart.get("points"):
         return "data"
