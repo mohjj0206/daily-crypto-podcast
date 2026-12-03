@@ -60,6 +60,36 @@ def _log_evidence(path, max_lines=120, max_chars=12000):
     }
 
 
+def _terminal_exception_from_log(log_text):
+    """Return only the exception at the end of the final traceback, not caught warnings."""
+    lines = [line.strip() for line in str(log_text or "").splitlines() if line.strip()]
+    traceback_indexes = [
+        index for index, line in enumerate(lines)
+        if "Traceback (most recent call last):" in line
+    ]
+    if not traceback_indexes:
+        return ""
+    tail_start = traceback_indexes[-1]
+    exception_pattern = re.compile(
+        r"^(?:[A-Za-z_][\w.]*Error|RuntimeError|CalledProcessError):"
+    )
+    exception_indexes = [
+        index for index in range(tail_start + 1, len(lines))
+        if exception_pattern.match(lines[index])
+    ]
+    if not exception_indexes:
+        return ""
+    exception_index = exception_indexes[-1]
+    api_markers = ("503", "429", "quota", "rate limit", "resource_exhausted")
+    if any(
+        marker in line.lower()
+        for line in lines[exception_index + 1:]
+        for marker in api_markers
+    ):
+        return ""
+    return lines[exception_index]
+
+
 def _classify_failure(build_outcome, job_status, log_text, failed_steps=None):
     text = str(log_text or "").lower()
     failed_step_ids = {
@@ -74,26 +104,33 @@ def _classify_failure(build_outcome, job_status, log_text, failed_steps=None):
             "github_release_publish_failed",
             "影片製作階段已完成，但 GitHub Release 預覽資產發布失敗",
         )
-    # A terminal Python exception is stronger evidence than an earlier provider
-    # warning: API retries can be logged before a later deterministic code defect.
-    if re.search(r"\b(?:NameError|UnboundLocalError|SyntaxError|IndentationError|AttributeError|TypeError)\b", text, re.IGNORECASE):
-        return "render_code_error", "影片渲染程式發生未處理的 Python 錯誤"
     # Prefer the terminal slide-layout failure so production learning points to
     # the stage that actually stopped the render.
     if "failed final layout verification" in text or "slide layout verification" in text:
         return "slide_layout_validation_failed", "投影片版面驗證未通過，為避免文字裁切而中止渲染"
     if "簡報內容超出下方 20% 安全區" in text or ("story_slide_layout_audit" in text and "passed" in text and "false" in text):
         return "slide_layout_validation_failed", "投影片內容超出安全區，版面驗收中止渲染"
+    if "rendered media duration mismatch" in text:
+        return "media_duration_mismatch", "主影片影格時間軸與旁白目標時長不一致"
+    if "jsondecodeerror" in text or "extra data" in text:
+        return "production_report_json_invalid", "製片品質／素材報告不是有效 JSON，後續驗收無法讀取"
     # The build step also exits non-zero when a technically valid MP4 is
     # blocked by the editorial publish gate; this is not an external API outage.
     if "failed the editorial visual-quality gate" in text or "publishing blocked" in text:
         return "editorial_visual_quality_gate_failed", "主影片已完成技術渲染，但未通過編輯視覺品質發布門檻"
+    terminal_error = _terminal_exception_from_log(log_text).lower()
+    if terminal_error and any(marker in terminal_error for marker in ("503", "429", "quota", "rate limit")):
+        return "external_ai_or_api_unavailable", "外部 AI/API 服務回應失敗、限流或額度不足"
+    if terminal_error and str(build_outcome).lower() == "failure":
+        if "timed out" in terminal_error or "timeout" in terminal_error:
+            return "stage_timeout", "製片階段逾時（依終端例外判定）"
+        return "render_code_error", "影片渲染程式發生未處理的終端例外"
     if "503" in text or "429" in text or "quota" in text or "rate limit" in text:
         return "external_ai_or_api_unavailable", "外部 AI/API 服務回應失敗、限流或額度不足"
     if "ffmpeg" in text or "avcodec" in text or "ffprobe" in text:
         return "media_render_failed", "FFmpeg/FFprobe 媒體合成或驗證失敗"
-    if "timed out" in text or "timeout" in text:
-        return "stage_timeout", "製片階段逾時"
+    if str(build_outcome).lower() == "timed_out":
+        return "stage_timeout", "製片階段逾時（依工作階段結果判定）"
     if "no such file" in text or "filenotfounderror" in text or "file not found" in text:
         return "required_file_missing", "製片流程找不到必要檔案"
     if "out of memory" in text or "cannot allocate memory" in text or "killed" in text:
@@ -147,7 +184,8 @@ def capture_failure_diagnostics(
         if isinstance(item, dict) and str(item.get("outcome", "")).lower() in
         ("failure", "cancelled", "timed_out")
     ]
-    log_text = "\n".join(evidence.get("matched_error_lines") or evidence.get("excerpt") or [])
+    # Use the complete tail traceback; matched warnings may be recoverable B-roll failures.
+    log_text = "\n".join(evidence.get("excerpt") or evidence.get("matched_error_lines") or [])
     code, message = _classify_failure(
         build_outcome, job_status, log_text, failed_steps=failed_steps
     )
