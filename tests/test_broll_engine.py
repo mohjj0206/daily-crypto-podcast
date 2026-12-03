@@ -785,11 +785,16 @@ class BrollEpisodeBudgetTests(unittest.TestCase):
         self.assertIsNone(result)
         self.assertEqual(len(calls), broll_engine._MAX_QUERIES_PER_REEL)
 
-    def test_workflow_has_a_hard_two_hour_runtime_limit(self):
+    def test_workflow_timeout_defaults_to_two_hours_and_is_operator_configurable(self):
         from pathlib import Path
 
         source = Path(".github/workflows/minimal_story.yml").read_text(encoding="utf-8")
-        self.assertRegex(source, r"minimal-story:\n\s+runs-on: ubuntu-24.04\n\s+timeout-minutes: 120")
+        self.assertRegex(
+            source,
+            r"minimal-story:\n\s+runs-on: ubuntu-24.04\n\s+timeout-minutes: \\$\{\{ inputs.job_timeout_minutes \\|\\| 120 \\}\\}",
+        )
+        self.assertIn("MINI_STORY_JOB_TIMEOUT_MINUTES", source)
+        self.assertRegex(source, r"job_timeout_minutes:\n\s+description:.*\n\s+required: false\n\s+default: 120")
 
 
 
