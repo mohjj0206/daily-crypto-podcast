@@ -197,19 +197,19 @@
       "attempts": 6,
       "hits": 5,
       "no_hits": 1,
-      "selected": 50,
+      "selected": 51,
       "visual_rejected": 14,
-      "last_outcome": "no_hits",
-      "updated_at": 1796282813
+      "last_outcome": "selected",
+      "updated_at": 1796285125
     },
     "quantum computing cybersecurity": {
       "attempts": 3,
       "hits": 3,
       "no_hits": 0,
-      "selected": 13,
+      "selected": 14,
       "visual_rejected": 50,
       "last_outcome": "selected",
-      "updated_at": 1796283126
+      "updated_at": 1796285424
     },
     "hut": {
       "attempts": 1,
@@ -480,6 +480,33 @@
       "visual_rejected": 0,
       "last_outcome": "hits",
       "updated_at": 1796283184
+    },
+    "cash flow financial analysis": {
+      "attempts": 1,
+      "hits": 1,
+      "no_hits": 0,
+      "selected": 2,
+      "visual_rejected": 2,
+      "last_outcome": "visual_rejected",
+      "updated_at": 1796285083
+    },
+    "money transfer banking": {
+      "attempts": 0,
+      "hits": 0,
+      "no_hits": 0,
+      "selected": 3,
+      "visual_rejected": 0,
+      "last_outcome": "selected",
+      "updated_at": 1796285081
+    },
+    "trader computer monitors": {
+      "attempts": 1,
+      "hits": 1,
+      "no_hits": 0,
+      "selected": 5,
+      "visual_rejected": 13,
+      "last_outcome": "selected",
+      "updated_at": 1796285373
     }
   }
 }

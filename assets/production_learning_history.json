@@ -274,6 +274,20 @@
       "run_outcome": "failed",
       "failure_code": "stage_timeout",
       "test_mode": false
+    },
+    {
+      "run_id": "47060437289",
+      "pipeline": "daily",
+      "generated_at_utc": "2026-12-03T08:25:21.067839+00:00",
+      "finding_codes": [
+        "external_ai_or_api_unavailable",
+        "main_output_not_passed"
+      ],
+      "finding_count": 2,
+      "technical_status": "incomplete",
+      "run_outcome": "failed",
+      "failure_code": "external_ai_or_api_unavailable",
+      "test_mode": false
     }
   ]
 }
