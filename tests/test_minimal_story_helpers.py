@@ -287,7 +287,7 @@ class MiniStoryPrebuiltIntegrationTests(unittest.TestCase):
                 1, 1000, lambda raw, *args, **kwargs: __import__("json").loads(raw),
             )
         self.assertEqual(metadata["mascot_moment_count"], 3)
-        self.assertGreaterEqual(metadata["banter_exchange_count"], 1)
+        self.assertGreaterEqual(metadata["banter_exchange_count"], 2)
         self.assertEqual(len(normalized["slides"]), 1)
 
     def test_mascot_banter_metrics_support_normalized_tuple_dialogue(self):
