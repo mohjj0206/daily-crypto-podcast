@@ -20,12 +20,14 @@ def source_sha256(source_path):
 def _spoken_chars(story):
     total = 0
     for part in story.get("opening") or []:
-        total += len(str((part or {}).get("text") or ""))
+        if isinstance(part, dict):
+            total += len(str(part.get("text") or ""))
     for slide in story.get("slides") or []:
         for part in slide.get("dialogue") or []:
             total += len(str((part or {}).get("text") or ""))
     for part in story.get("closing") or []:
-        total += len(str((part or {}).get("text") or ""))
+        if isinstance(part, dict):
+            total += len(str(part.get("text") or ""))
     return total
 
 
@@ -78,6 +80,17 @@ def load_prebuilt_story(
     story = package.get("story")
     if not isinstance(story, dict):
         raise ValueError("預製片 JSON 缺少 story 物件")
+    for section_name in ("opening", "closing"):
+        for index, line in enumerate(story.get(section_name) or [], 1):
+            if (
+                not isinstance(line, dict)
+                or line.get("role") not in ("男", "女")
+                or not str(line.get("text") or "").strip()
+            ):
+                raise ValueError(
+                    f"預製片 {section_name}[{index}] 必須有有效角色與非空文字"
+                )
+
     slides = story.get("slides")
     if not isinstance(slides, list) or not slides:
         raise ValueError("預製片 story.slides 必須是非空陣列")
