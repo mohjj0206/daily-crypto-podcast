@@ -82,13 +82,15 @@ def _build_story_capture_filter(capture_offset, record_seconds, capture_speed, d
     )
 
 
-def concat_story_segments(segment_paths, output_path, target_frame_count, *, fps=None, crf="20"):
+def concat_story_segments(segment_paths, output_path, target_frame_count, *, fps=None, crf="20", width=None, height=None):
     """Frame-accurate Story concatenation; do not trust MP4 container durations."""
     paths = [os.fspath(path) for path in (segment_paths or [])]
     if not paths:
         raise ValueError("Mini Story 沒有可串接的影片片段。")
     fps = max(1, int(fps or FPS))
     target_frames = max(1, int(target_frame_count))
+    width = int(width or MAIN_W)
+    height = int(height or MAIN_H)
     missing = [path for path in paths if not os.path.isfile(path) or os.path.getsize(path) <= 0]
     if missing:
         raise FileNotFoundError("Mini Story 串接缺少片段：" + ", ".join(missing[:5]))
@@ -101,7 +103,7 @@ def concat_story_segments(segment_paths, output_path, target_frame_count, *, fps
         labels.append(f"[{label}]")
         filters.append(
             f"[{index}:v:0]setpts=PTS-STARTPTS,fps={fps},"
-            f"scale={MAIN_W}:{MAIN_H}:flags=lanczos,setsar=1,format=yuv420p[{label}]"
+            f"scale={width}:{height}:flags=lanczos,setsar=1,format=yuv420p[{label}]"
         )
     filters.append(
         "".join(labels)
