@@ -430,15 +430,15 @@ def _build_custom_prompt(material, prices, target_min_chars=None, target_max_cha
       "slide_type": "comparison|process_flow|timeline_steps|data|metrics|evidence|quote",
       "lines": ["依口播順序排列的畫面要點1", "畫面要點2", "畫面要點3"],
       "flow_steps": [],
-      "visual_type": "broll|photo|infographic|native",
+      "visual_type": "broll|photo|infographic|native|chart",
       "composition": "side_panel|split_panel|full_bleed|chart_support|none",
       "visual_query": "精確英文實景搜尋詞",
       "visual_prompt": "具體主體、場景與構圖描述",
       "motion": "slow_zoom_in|slow_zoom_out|pan_left|pan_right|pan_up|pan_down|parallax|static",
       "overlay_text": "可選的短補充重點",
       "emphasis_words": ["關鍵詞"],
-      "metrics": [{{"label": "指標名稱", "value": "素材中的數值", "detail": "數值意義", "source": "原文中支持此數值的短句"}}],
-      "chart": {{"title": "比較圖表", "unit": "%", "labels": ["項目A", "項目B"], "values": [12.5, 8.2], "source": "原文中支持整組比較的短句"}},
+      "metrics": [],
+      "chart": null,
       "source_sections": ["只能放一個、且必須逐字引用上方清單中的原文一級章節標題"],
       "dialogue": [{{"role": "女", "text": "這一頁的完整口播段落"}}]
     }}
