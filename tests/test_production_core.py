@@ -272,6 +272,14 @@ class ProductionCoreBrollLifecycleTests(unittest.TestCase):
             ["short-search"],
         )
         self.assertEqual(set(audit["stats"]), {"main", "short"})
+        self.assertEqual(
+            [item["event"] for item in audit["outputs"]["main"]["search_audit"]],
+            ["main-search"],
+        )
+        self.assertEqual(
+            [item["event"] for item in audit["outputs"]["short"]["search_audit"]],
+            ["short-search"],
+        )
 
     def test_daily_and_mini_story_renderers_use_the_same_broll_core_api(self):
         from pathlib import Path
