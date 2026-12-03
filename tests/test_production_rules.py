@@ -76,7 +76,7 @@ class ProductionRulesTests(unittest.TestCase):
     def test_run_summary_shows_adjustable_and_locked_rules(self):
         daily = production_rules.render_summary("daily")
         mini = production_rules.render_summary("mini_story")
-        self.assertIn("RSS 新聞新鮮度", daily) if "RSS 新聞新鮮度" in daily else self.assertIn("新聞新鮮度窗口", daily)
+        self.assertIn("新聞新鮮度窗口", daily)
         self.assertIn("逐幕濃縮最高超出比例", mini)
         self.assertIn("FFprobe", mini)
         self.assertIn("不開放調低或關閉", mini)
