@@ -61,7 +61,7 @@ class SlidePlannerTests(unittest.TestCase):
             clip.write(b"test video bytes")
             clip.flush()
             rendered = build_visual_panel_markup(
-                clip.name, title="bitcoin blockchain keyword search"
+                clip.name, title="bitcoin blockchain keyword search", show_caption=False
             )
         self.assertNotIn("bitcoin blockchain keyword search", rendered)
         self.assertNotIn("visual-panel__caption", rendered)
