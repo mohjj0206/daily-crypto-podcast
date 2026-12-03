@@ -201,7 +201,7 @@ class ProductionCore:
             os.makedirs(directory, exist_ok=True)
         with open(path, "w", encoding="utf-8") as handle:
             json.dump(payload, handle, ensure_ascii=False, indent=2)
-            handle.write("\\n")
+            handle.write("\n")
         return payload
 
     def has_broll_api_key(self):
