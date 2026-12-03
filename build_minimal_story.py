@@ -1475,11 +1475,13 @@ def render_main_story(story, production_core=None):
     # dozens of browser-recorded clips (the final output was ~2.4s short).
     # Rebuild one continuous CFR stream from decoded frames and an exact frame budget.
     outro_frame_count = _story_frame_count(OUTRO_DURATION, FPS)
-    expected_base_frames = sum(story_slide_frame_counts) + outro_frame_count
+    segment_frame_counts = [*story_slide_frame_counts, outro_frame_count]
+    expected_base_frames = sum(segment_frame_counts)
     concat_story_segments(
         [*slide_videos, "outro.mp4"],
         "story_base.mp4",
         expected_base_frames,
+        frame_counts=segment_frame_counts,
         fps=FPS,
         crf=media_engine.VIDEO_CRF,
     )
