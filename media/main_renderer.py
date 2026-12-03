@@ -67,6 +67,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     # 同集 B-Roll 輪換從乾淨狀態開始，避免跨集重複。
     production_core.begin_episode()
     main_broll_scope = production_core.begin_broll_output()
+    production_core.main_broll_scope = main_broll_scope
 
     full_script = sdata["full_script"]
     dialogues, slide_anchor_positions = extract_dialogues_and_slide_anchors(full_script, slide_count)
