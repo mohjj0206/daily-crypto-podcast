@@ -11,13 +11,11 @@ from media.production_telemetry import record_stage
 from media.ffmpeg_utils import concat_media, verify_media_output
 from media.branding import create_intro_frame, prepare_intro_audio, probe_video_frame_count, render_intro_video
 from media.timeline import NarrationTimeline
-from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.broll_policy import write_broll_report
 from media.subtitles import allocate_single_line_caption_events, split_caption_by_pixel_width
 from media.subtitles import highlight_ass_keywords
 from media.slide_motion import resolve_slide_motion, resolve_slide_transition
 from media.production_core import ProductionCore
-from scripts.content_integrity import update_integrity_report
 
 
 def _verify_rendered_video_duration(video_path, expected_duration, tolerance=1.25):
