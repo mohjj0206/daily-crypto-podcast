@@ -129,7 +129,7 @@ jobs:
           SELECTED_POSITION="$SOURCE_RUN_POSITION"
           while [ "$SELECTED_POSITION" -le "$CANDIDATE_COUNT" ]; do
             SELECTED="$(sed -n "${SELECTED_POSITION}p" "$CANDIDATES_FILE")"
-            IFS=
+            IFS=$'\t' read -r SOURCE_RUN_ID SOURCE_ARTIFACT_NAME SOURCE_CREATED SOURCE_TITLE SOURCE_CONCLUSION <<< "$SELECTED"
             DOWNLOAD_DIR="$RUNNER_TEMP/youtube-publish-artifact"
             rm -rf "$DOWNLOAD_DIR"
             mkdir -p "$DOWNLOAD_DIR"
@@ -172,77 +172,6 @@ jobs:
 
           [ "$FOUND_VALID_BUNDLE" = "true" ] || {
             echo "::error::找到 $CANDIDATE_COUNT 個含預覽素材的製片 Run，但沒有任何一部具有有效 publish_bundle.json。這通常代表影片只有預覽、製片失敗或 QA 未通過；系統刻意阻止上傳，避免把未驗收影片公開。請查看上方候選清單與對應製片 Run 的 QA/失敗報告。"
-            exit 1
-          }
-          echo "已採用第 $SELECTED_POSITION 部有效影片：$SOURCE_TITLE（Run $SOURCE_RUN_ID）"
-          {
-            echo "### 本次選片結果"
-            echo "- 使用者選擇順位：$SOURCE_RUN_POSITION"
-            echo "- 實際採用順位：$SELECTED_POSITION（已自動略過不相容的舊 Artifact）"
-            echo "- 影片：$SOURCE_TITLE"
-            echo "- Run：[$SOURCE_RUN_ID]($GITHUB_SERVER_URL/$GH_REPO/actions/runs/$SOURCE_RUN_ID)"
-            echo "- Artifact：$SOURCE_ARTIFACT_NAME"
-          } >> "$GITHUB_STEP_SUMMARY"
-          test -s publish_bundle.json || { echo "::error::發布清單不存在或為空。"; exit 1; }
-          ls -lh
-
-      - name: Install FFmpeg for upload preflight
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
-
-      - name: Publish to YouTube
-        env:
-          ENABLE_YOUTUBE_UPLOAD: 'true'
-          YT_PRIVACY_STATUS: ${{ inputs.privacy_status }}
-          UPLOAD_SHORTS: ${{ inputs.upload_shorts }}
-          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
-          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
-          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-          YOUTUBE_PLAYLIST_ID: ${{ vars.YOUTUBE_PLAYLIST_ID }}
-        run: python publish_preview_to_youtube.py\t' read -r SOURCE_RUN_ID SOURCE_ARTIFACT_NAME SOURCE_CREATED SOURCE_TITLE SOURCE_CONCLUSION <<< "$SELECTED"
-            DOWNLOAD_DIR="$RUNNER_TEMP/youtube-publish-artifact"
-            rm -rf "$DOWNLOAD_DIR"
-            mkdir -p "$DOWNLOAD_DIR"
-            echo "檢查第 $SELECTED_POSITION 部候選影片：$SOURCE_TITLE（Run $SOURCE_RUN_ID）"
-
-            if ! gh run download "$SOURCE_RUN_ID" --repo "$GH_REPO" --name "$SOURCE_ARTIFACT_NAME" --dir "$DOWNLOAD_DIR"; then
-              echo "::warning::略過無法下載的 Artifact：$SOURCE_ARTIFACT_NAME"
-              SELECTED_POSITION=$((SELECTED_POSITION + 1))
-              continue
-            fi
-
-            BUNDLE_FILE="$(find "$DOWNLOAD_DIR" -type f -name publish_bundle.json -print -quit)"
-            if [ -z "$BUNDLE_FILE" ] || [ ! -s "$BUNDLE_FILE" ]; then
-              echo "::warning::略過舊版 Artifact（Run $SOURCE_RUN_ID）：缺少 publish_bundle.json。"
-              SELECTED_POSITION=$((SELECTED_POSITION + 1))
-              continue
-            fi
-
-            if ! EXPECTED_PIPELINE="$PIPELINE_TYPE" BUNDLE_FILE="$BUNDLE_FILE" python - <<'PY'
-          import json
-          import os
-          with open(os.environ["BUNDLE_FILE"], encoding="utf-8") as handle:
-              bundle = json.load(handle)
-          expected = os.environ["EXPECTED_PIPELINE"]
-          actual = str(bundle.get("pipeline_type") or "").strip().lower()
-          if actual != expected:
-              raise SystemExit(f"節目類型不符：選擇 {expected}，Artifact 是 {actual!r}")
-          print(f"發布清單節目類型確認：{actual}")
-          PY
-            then
-              echo "::warning::略過節目類型不符的 Artifact：$SOURCE_ARTIFACT_NAME"
-              SELECTED_POSITION=$((SELECTED_POSITION + 1))
-              continue
-            fi
-
-            cp -a "$(dirname "$BUNDLE_FILE")/." "$GITHUB_WORKSPACE/"
-            FOUND_VALID_BUNDLE="true"
-            break
-          done
-
-          [ "$FOUND_VALID_BUNDLE" = "true" ] || {
-            echo "::error::從指定順位往後找不到具有有效 publish_bundle.json 的影片。請先重新製作影片以產生新版發布素材。"
             exit 1
           }
           echo "已採用第 $SELECTED_POSITION 部有效影片：$SOURCE_TITLE（Run $SOURCE_RUN_ID）"
