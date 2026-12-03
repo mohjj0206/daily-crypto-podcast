@@ -181,7 +181,7 @@ def fetch_all_market_data(now_tw, is_test):
             f"前 {leading_count} 則至少需要 {min_substantive} 則，已停止製片與上傳，不以標題拼湊報導。"
         )
 
-    # 研究 RSS 也是本節目深度來源；七日內完全沒有可用研究內容時，不以空泛行情分析替代。
+    # 研究 RSS 也是本節目深度來源；回溯窗口與最低篇數可由本次製片規則調整。
     custom_references = fetch_custom_sources(tw_tz)
     research_rss_items = [
         item for item in custom_references
@@ -201,7 +201,7 @@ def fetch_all_market_data(now_tw, is_test):
         )
     print(
         f"[RSS Research Gate] PASSED: {len(research_rss_items)} current research references "
-        f"from {len(research_publishers)} research publishers (7-day window)."
+        f"from {len(research_publishers)} research publishers ({rules["rss_research_window_days"]}-day window)."
     )
 
     # 2. 恐慌貪婪指數
