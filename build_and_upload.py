@@ -138,7 +138,7 @@ def main():
     }
     with open("daily_broll_manifest.json", "w", encoding="utf-8") as handle:
         json.dump(broll_report, handle, ensure_ascii=False, indent=2)
-        handle.write("\\n")
+        handle.write("\n")
     with open("daily_broll_audit.json", "w", encoding="utf-8") as handle:
         json.dump(
             {
