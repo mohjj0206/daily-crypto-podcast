@@ -190,9 +190,12 @@ def read_chatgpt_material():
     return material, path
 
 
-def _validate_story_video(path, label):
+def _validate_story_video(path, label, production_core=None):
     """相容入口：使用共用 ffprobe 影音驗收並保留 Minimal QA 訊息。"""
-    duration = verify_media_output(path, require_audio=True)
+    duration = (
+        production_core.validate_output(path, label)
+        if production_core is not None else verify_media_output(path, require_audio=True)
+    )
     size_bytes = os.path.getsize(path)
     print(
         f"[Minimal Render QA] {label} 通過：{duration:.2f}s，"
@@ -1970,8 +1973,9 @@ def render_short_story(story, main_result, production_core=None):
         reaction_intervals=short_reactions,
     )
     os.replace("story_short_avatars.mp4", "story_short.mp4")
-    verified_short_duration = verify_media_output(
-        "story_short.mp4", expected_duration=short_total, tolerance=1.25
+    verified_short_duration = production_core.validate_output(
+        "story_short.mp4", "Minimal Story Shorts",
+        expected_duration=short_total, tolerance=1.25,
     )
     print(
         f"[Minimal] Shorts 完成並通過影音驗收：{verified_short_duration:.2f}s "
@@ -2103,11 +2107,11 @@ def main():
         )
 
     render_validation = {
-        "main": _validate_story_video("story_main.mp4", "極簡故事主片"),
+        "main": _validate_story_video("story_main.mp4", "極簡故事主片", production_core),
     }
     if short_video_path and os.path.isfile(short_video_path):
         try:
-            render_validation["short"] = _validate_story_video(short_video_path, "極簡故事 Shorts")
+            render_validation["short"] = _validate_story_video(short_video_path, "極簡故事 Shorts", production_core)
         except Exception as short_error:
             print(f"::warning::Minimal Story Shorts 驗收失敗，略過短片上傳；主片不受影響：{type(short_error).__name__}: {short_error}")
             short_video_path = None
