@@ -2262,7 +2262,7 @@ def main():
             f"完整極簡故事：https://is.gd/2JOYTF\n\n"
             "📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：https://is.gd/2JOYTF\n\n"
             "本節目為市場資訊分享，不構成任何投資建議。"
-            + _broll_attribution_text()
+            + _broll_attribution_text(production_core)
             + "\n#Shorts #比特幣 #加密貨幣 #幣看趨勢"
         ),
         tags=["加密貨幣", "比特幣", "以太幣", "區塊鏈", "極簡故事", "幣看趨勢"],
