@@ -28,6 +28,16 @@ class ShortsOverlayTimingTests(unittest.TestCase):
         self.assertNotIn("broll-veil", source)
 
 
+    def test_long_copy_uses_adaptive_safe_area_fit_instead_of_fixed_retry_limit(self):
+        source = inspect.getsource(render_short_video)
+
+        self.assertIn("window.shortLayoutDiagnostics", source)
+        self.assertIn("for (let attempt = 0; attempt < 24", source)
+        self.assertIn("Math.max(20, size - 1)", source)
+        self.assertIn('panel.style.maxHeight = "57%"', source)
+        self.assertIn("panel.scrollHeight <= panel.clientHeight + 1", source)
+        self.assertIn("after adaptive fitting", source)
+
     def test_speaker_timeline_uses_actual_tts_durations_for_both_hosts(self):
         segments = [
             (0, "cat.mp3", "貓主持人開場", 2.35),
