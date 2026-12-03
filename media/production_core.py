@@ -40,6 +40,7 @@ class ProductionCore:
         self._validated_assets = set()
         self.last_asset_reused = False
         self._output_reports = {}
+        self._output_validations = {}
 
     def begin_episode(self):
         """Start one episode with the canonical B-roll ledger and validation cache."""
@@ -49,6 +50,7 @@ class ProductionCore:
         self._scene_cache.clear()
         self._validated_assets.clear()
         self._output_reports.clear()
+        self._output_validations.clear()
         self._episode_scope = {
             **self.begin_broll_output(output_name="__episode__"),
             "is_episode_scope": True,
@@ -416,6 +418,9 @@ class ProductionCore:
                 require_audio=True,
             )
 
+        self._record_output_validation(
+            output_video_path, output_label, verified_duration, expected_duration, tolerance
+        )
         from scripts.content_integrity import update_integrity_report
         integrity = {
             "tts_duration_seconds": round(float(speech_end) - float(speech_start), 3),
@@ -440,6 +445,42 @@ class ProductionCore:
             "reaction_intervals": reactions,
         }
 
+    def _record_output_validation(self, path, label, duration, expected_duration, tolerance):
+        absolute = os.path.abspath(path)
+        stat = os.stat(absolute)
+        self._output_validations[absolute] = {
+            "path": absolute,
+            "label": str(label or ""),
+            "duration_seconds": float(duration),
+            "expected_duration_seconds": (
+                float(expected_duration) if expected_duration is not None else None
+            ),
+            "tolerance_seconds": float(tolerance),
+            "size_bytes": int(stat.st_size),
+            "mtime_ns": int(stat.st_mtime_ns),
+        }
+
+    def get_output_validation(self, path):
+        """Return the authoritative render-time acceptance only if the file is unchanged."""
+        absolute = os.path.abspath(path)
+        record = self._output_validations.get(absolute)
+        if record is None:
+            raise RuntimeError(
+                f"Output has no ProductionCore acceptance record: {os.path.basename(path)}"
+            )
+        try:
+            stat = os.stat(absolute)
+        except OSError as error:
+            raise RuntimeError(
+                f"Validated output is no longer available: {os.path.basename(path)}"
+            ) from error
+        if int(stat.st_size) != record["size_bytes"] or int(stat.st_mtime_ns) != record["mtime_ns"]:
+            raise RuntimeError(
+                f"Validated output changed after acceptance; revalidation required: "
+                f"{os.path.basename(path)}"
+            )
+        return dict(record)
+
     def validate_output(self, path, label, *, expected_duration=None, tolerance=1.25):
         """Run the authoritative shared ffprobe check and record its result."""
         with StageTimer(
@@ -454,6 +495,7 @@ class ProductionCore:
                 tolerance=tolerance,
                 require_audio=True,
             )
+        self._record_output_validation(path, label, duration, expected_duration, tolerance)
         print(f"[{self.pipeline} Render QA] {label} 通過：{duration:.2f}s，影音串流完整。")
         return duration
 
