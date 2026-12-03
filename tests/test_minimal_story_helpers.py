@@ -541,12 +541,13 @@ if __name__ == "__main__":
 
 
 class MiniStoryQualityGuardTests(unittest.TestCase):
-    def test_custom_story_has_hard_minimum_and_expansion_attempts(self):
+    def test_custom_story_requires_prebuilt_package_instead_of_runtime_expansion(self):
         import inspect
         source = inspect.getsource(build_minimal_story.build_custom_story)
-        self.assertIn("for expansion_index in range(1, 4)", source)
-        self.assertIn("停止製片以避免再次過度濃縮", source)
-        self.assertIn("max_output_tokens=32768", source)
+        self.assertIn("load_prebuilt_story(", source)
+        self.assertIn("CHATGPT_MINI_STORY.json", source)
+        self.assertNotIn("script_writer.call_gemini(", source)
+        self.assertIn("停止製片", source)
 
     def test_custom_story_prompt_includes_tts_emotion_tags(self):
         prompt = build_minimal_story._build_custom_prompt(
