@@ -75,7 +75,7 @@ def daily_rules():
         "rss_min_body_chars": rule_int("DAILY_RSS_MIN_BODY_CHARS", 120, 20, 5000),
         "rss_leading_selection_count": rule_int("DAILY_RSS_LEADING_SELECTION_COUNT", 4, 1, 20),
         "rss_min_substantive_articles": rule_int("DAILY_RSS_MIN_SUBSTANTIVE_ARTICLES", 3, 1, 20),
-        "rss_min_research_items": rule_int("DAILY_RSS_MIN_RESEARCH_ITEMS", 1, 1, 20),
+        "rss_min_research_items": rule_int("DAILY_RSS_MIN_RESEARCH_ITEMS", 1, 1, 12),
         "rss_research_window_days": rule_int("DAILY_RSS_RESEARCH_WINDOW_DAYS", 7, 1, 30),
         "job_timeout_minutes": rule_int("DAILY_JOB_TIMEOUT_MINUTES", 180, 30, 360),
     }
