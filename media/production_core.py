@@ -39,6 +39,7 @@ class ProductionCore:
         self._scene_cache = {}
         self._validated_assets = set()
         self.last_asset_reused = False
+        self._output_reports = {}
 
     def begin_episode(self):
         """Start one episode with the canonical B-roll ledger and validation cache."""
@@ -47,14 +48,19 @@ class ProductionCore:
         self.broll_engine.reset_episode_rotation()
         self._scene_cache.clear()
         self._validated_assets.clear()
-        self._episode_scope = self.begin_broll_output()
+        self._output_reports.clear()
+        self._episode_scope = {
+            **self.begin_broll_output(output_name="__episode__"),
+            "is_episode_scope": True,
+        }
         return self._episode_scope
 
-    def begin_broll_output(self):
-        """Capture a consistent B-roll ledger checkpoint for one rendered output."""
+    def begin_broll_output(self, output_name=None):
+        """Capture a named, isolated B-roll ledger checkpoint for one rendered output."""
         if self.broll_engine is None:
             raise RuntimeError("ProductionCore requires a B-roll engine for B-roll reporting.")
         return {
+            "output_name": str(output_name or ("output_" + str(len(self._output_reports) + 1))),
             "manifest_count": len(self.broll_engine.get_episode_manifest()),
             "audit_count": len(self.broll_engine.get_episode_audit()),
             "stats": self.broll_engine.get_episode_stats(),
@@ -101,7 +107,7 @@ class ProductionCore:
     def write_broll_output_report(self, path, *, scope, timeline=None, extra=None, report_pipeline=None):
         """Write the same versioned B-roll report for every programme/output."""
         data = self.get_broll_scope(scope)
-        return _write_broll_report(
+        report = _write_broll_report(
             path,
             self.broll_engine,
             report_pipeline or self.pipeline,
@@ -112,15 +118,80 @@ class ProductionCore:
             timeline=timeline,
             extra=extra,
         )
+        output_name = str((scope or {}).get("output_name") or "unnamed")
+        if not (scope or {}).get("is_episode_scope"):
+            self._output_reports[output_name] = {
+                "manifest_path": os.path.basename(path),
+                "source_assets": data["source_assets"],
+                "search_audit_summary": data["search_audit_summary"],
+                "stats": data["stats"],
+                "unique_assets": report.get("unique_assets", 0),
+                "timeline_summary": report.get("visual_timeline_summary") or {},
+                "extra": dict(extra or {}),
+            }
+        return report
 
     def write_broll_episode_report(self, path, *, timeline=None, extra=None):
-        """Write the whole-episode inventory from the episode-start checkpoint."""
+        """Write one canonical episode inventory plus named output summaries."""
         scope = getattr(self, "_episode_scope", None)
         if scope is None:
             raise RuntimeError("ProductionCore.begin_episode() must run before episode reporting.")
-        return self.write_broll_output_report(
-            path, scope=scope, timeline=timeline, extra=extra
+        data = self.get_broll_scope(scope)
+        report = _write_broll_report(
+            path,
+            self.broll_engine,
+            self.pipeline,
+            source_assets=data["source_assets"],
+            search_audit=data["search_audit"],
+            search_audit_summary=data["search_audit_summary"],
+            stats=data["stats"],
+            timeline=timeline,
+            extra=extra,
         )
+        report["outputs"] = {
+            name: {
+                "manifest_path": item["manifest_path"],
+                "source_assets": item["source_assets"],
+                "search_audit_summary": item["search_audit_summary"],
+                "stats": item["stats"],
+                "unique_assets": item["unique_assets"],
+                "timeline_summary": item["timeline_summary"],
+            }
+            for name, item in sorted(self._output_reports.items())
+        }
+        report["output_count"] = len(report["outputs"])
+        directory = os.path.dirname(path)
+        if directory:
+            os.makedirs(directory, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump(report, handle, ensure_ascii=False, indent=2)
+            handle.write("\\n")
+        return report
+
+    @staticmethod
+    def write_broll_audit_report(path, episode_report):
+        """Write the same audit sidecar schema for every production pipeline."""
+        report = episode_report if isinstance(episode_report, dict) else {}
+        payload = {
+            "schema_version": int(report.get("schema_version") or 1),
+            "pipeline": report.get("pipeline") or "unknown",
+            "summary": {
+                name: item.get("search_audit_summary") or {}
+                for name, item in (report.get("outputs") or {}).items()
+            },
+            "stats": {
+                name: item.get("stats") or {}
+                for name, item in (report.get("outputs") or {}).items()
+            },
+            "search_audit": report.get("search_audit") or [],
+        }
+        directory = os.path.dirname(path)
+        if directory:
+            os.makedirs(directory, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump(payload, handle, ensure_ascii=False, indent=2)
+            handle.write("\\n")
+        return payload
 
     def has_broll_api_key(self):
         return bool(self.broll_engine and self.broll_engine._api_key())
