@@ -620,8 +620,8 @@ window.fitShortLayout = () => {{
   const panel = document.querySelector(".panel");
   const points = [...document.querySelectorAll(".points li")];
   const copies = points.map(point => point.querySelector(".beat-copy") || point);
-  panel.style.top = Math.round(window.innerHeight * 0.30) + "px";
-  panel.style.maxHeight = Math.round(window.innerHeight * 0.57) + "px";
+  panel.style.top = "30%";
+  panel.style.maxHeight = "57%";
   for (let attempt = 0; attempt < 24 && panel.scrollHeight > panel.clientHeight + 1; attempt++) {{
     for (let index = 0; index < points.length; index++) {{
       const copy = copies[index];
@@ -640,8 +640,8 @@ window.fitShortLayout = () => {{
     }}
   }}
   if (panel.scrollHeight > panel.clientHeight + 1) {{
-    panel.style.top = Math.round(window.innerHeight * 0.27) + "px";
-    panel.style.maxHeight = Math.round(window.innerHeight * 0.60) + "px";
+    panel.style.top = "27%";
+    panel.style.maxHeight = "60%";
     const symbol = panel.querySelector(".symbol");
     if (symbol) {{
       symbol.style.fontSize = "26px";
