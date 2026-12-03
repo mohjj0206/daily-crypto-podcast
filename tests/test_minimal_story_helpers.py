@@ -30,12 +30,13 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
         self.assertIn("request_batch(batch, compact=True)", source)
         self.assertIn("超標自動修整", source)
 
-    def test_oversized_transcripts_use_editorial_condensation_not_verbatim_rendering(self):
+    def test_oversized_transcripts_require_chatgpt_prebuilt_package_without_runtime_ai(self):
         import inspect
         source = inspect.getsource(build_minimal_story.build_custom_story)
-        self.assertIn("_condense_transcript_story(", source)
-        self.assertIn("超出本集", source)
-        self.assertIn("target_max_chars", source)
+        self.assertIn("CHATGPT_MINI_STORY.json", source)
+        self.assertIn("load_prebuilt_story(", source)
+        self.assertIn("不會呼叫 Gemini", source)
+        self.assertNotIn("script_writer.call_gemini(", source)
 
     def test_condensation_requires_each_original_act_to_remain_separately_tagged(self):
         import inspect
