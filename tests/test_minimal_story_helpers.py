@@ -205,10 +205,15 @@ class MiniStoryTranscriptCoverageTests(unittest.TestCase):
 主持人 B：
 第二幕補充說明，逐項交代證據與判斷邊界。
 """
-        with patch.object(
-            build_minimal_story, "_custom_target_range", return_value=(1, 10000)
-        ):
-            story = build_minimal_story.build_custom_story(material, {})
+        # Keep this fallback-path test independent of real production packages
+        # in the repository root. Otherwise CHATGPT_MINI_STORY.json can hijack
+        # the test and validate unrelated source chapter names.
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(build_minimal_story, "BASE_DIR", directory):
+                with patch.object(
+                    build_minimal_story, "_custom_target_range", return_value=(1, 10000)
+                ):
+                    story = build_minimal_story.build_custom_story(material, {})
 
         # Display normalization rewrites the acronym in the visible slide tag,
         # but the raw transcript coverage check must still accept its exact source.
