@@ -42,7 +42,7 @@ from media.story_slides import _broll_background_html, _slide_html, dedupe_slide
 from media.slide_motion import resolve_slide_motion
 from media.storyboard import normalize_scene
 from media.crypto_visuals import build_coin_badges_html, coin_icon_credit
-from media.story_capture import render_slide_video, _story_frame_counts
+from media.story_capture import render_slide_video, _story_frame_counts, concat_story_segments
 from media.avatar_compositor import (mux_speaker_avatars as _mux_speaker_avatars, mux_vertical_speaker_avatars as _mux_vertical_speaker_avatars)
 
 from scripts.content_integrity import build_integrity_report, write_integrity_report, update_integrity_report
@@ -1471,7 +1471,18 @@ def render_main_story(story, production_core=None):
         for fn in slide_videos:
             handle.write(f"file '{os.path.abspath(fn)}'\n")
         handle.write(f"file '{os.path.abspath('outro.mp4')}'\n")
-    _concat_media(concat_list, "story_base.mp4")
+    # The concat demuxer with -c copy accumulated MP4 timestamp gaps across
+    # dozens of browser-recorded clips (the final output was ~2.4s short).
+    # Rebuild one continuous CFR stream from decoded frames and an exact frame budget.
+    outro_frame_count = _story_frame_count(OUTRO_DURATION, FPS)
+    expected_base_frames = sum(story_slide_frame_counts) + outro_frame_count
+    concat_story_segments(
+        [*slide_videos, "outro.mp4"],
+        "story_base.mp4",
+        expected_base_frames,
+        fps=FPS,
+        crf=media_engine.VIDEO_CRF,
+    )
     _ensure_nonempty_file("story_base.mp4", "主片底片")
 
     # 5. 字幕 + 雙頭像 + 混音合成：改由 Daily 與 Mini Story 共用的 ProductionCore 統一執行。
