@@ -1,6 +1,7 @@
 """Playwright and FFmpeg capture for Mini Story slide pages."""
 
 import json
+import math
 import os
 import subprocess
 import tempfile
@@ -21,16 +22,35 @@ def _story_frame_count(duration, fps=None):
     """Return the nearest frame-aligned length for one narrated slide."""
     fps = max(1, int(fps or FPS))
     seconds = max(0.1, float(duration))
-    return max(1, int(round(seconds * fps)))
+    return max(1, int(math.floor(seconds * fps + 0.5)))
 
 
-def _build_story_capture_filter(capture_offset, record_seconds, capture_speed, duration, *, width=None, height=None, fps=None):
+def _story_frame_counts(durations, fps=None):
+    """Allocate frame rounding at cumulative boundaries across the whole episode."""
+    fps = max(1, int(fps or FPS))
+    counts = []
+    elapsed = 0.0
+    previous_boundary = 0
+    for duration in durations or []:
+        elapsed += max(0.0, float(duration or 0.0))
+        boundary = int(math.floor(elapsed * fps + 0.5))
+        count = boundary - previous_boundary
+        if count < 1:
+            count = 1
+            boundary = previous_boundary + count
+        counts.append(count)
+        previous_boundary = boundary
+    return counts
+
+
+def _build_story_capture_filter(capture_offset, record_seconds, capture_speed, duration, *, width=None, height=None, fps=None, frame_count=None):
     """Trim browser setup and retime capture to a deterministic frame-aligned duration."""
     width = int(width or MAIN_W)
     height = int(height or MAIN_H)
     fps = max(1, int(fps or FPS))
     speed = max(1.0, min(2.0, float(capture_speed)))
-    target_duration = _story_frame_count(duration, fps) / fps
+    target_frames = max(1, int(frame_count)) if frame_count is not None else _story_frame_count(duration, fps)
+    target_duration = target_frames / fps
     return (
         f"trim=start={max(0.0, float(capture_offset)):.6f}:duration={max(0.1, float(record_seconds) / speed):.6f},"
         f"setpts={speed:.6f}*(PTS-STARTPTS),fps={fps},"
@@ -93,9 +113,10 @@ def _wait_for_broll_video(page):
     return state
 
 
-def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser, page_label, coin_context=''):
+def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser, page_label, coin_context='', frame_count=None):
     total_started_at = time.monotonic()
     capture_speed = _capture_speed()
+    target_frame_count = max(1, int(frame_count)) if frame_count is not None else _story_frame_count(dur_sec, FPS)
     html_doc = _slide_html(slide, reveal_seconds, broll_path, page_label, dur_sec, coin_context=coin_context)
     out_mp4 = f"story_p{idx}.mp4"
     record_seconds = dur_sec + 0.6
@@ -364,7 +385,10 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                 f"[Minimal] 第 {idx + 1} 頁錄影檔不存在或為空：{recording_path}"
             )
         record_stage("story_slide_browser_capture", time.monotonic() - recording_started_at, slide=idx, target_seconds=round(float(dur_sec), 3), capture_speed=capture_speed)
-        filters = _build_story_capture_filter(capture_offset, record_seconds, capture_speed, dur_sec)
+        filters = _build_story_capture_filter(
+            capture_offset, record_seconds, capture_speed, dur_sec,
+            frame_count=target_frame_count,
+        )
         encode_started_at = time.monotonic()
         try:
             subprocess.run(
