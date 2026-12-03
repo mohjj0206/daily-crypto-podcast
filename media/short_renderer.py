@@ -373,34 +373,6 @@ def render_short_video(sdata, mdata, config, *, dependencies):
         f"{short_broll_stats['requested']}｜失敗 {short_broll_stats['failed']}｜"
         f"缺少金鑰 {short_broll_stats['missing_key']}｜覆蓋率 {short_broll_coverage:.0%}"
     )
-    production_core.write_broll_output_report(
-        "short_broll_manifest.json",
-        scope=short_broll_scope,
-        report_pipeline="daily_shorts",
-        timeline=[{
-            "segment": 1,
-            "start": 0.0,
-            "end": round(float(short_audio_duration), 3),
-            "duration_seconds": round(float(short_audio_duration), 3),
-            "orientation": "vertical",
-            "source": "Pixabay" if short_broll_markup else "native_fallback",
-            "query": short_broll_query,
-            "title": str(sdata.get("yt_title") or "每日市場重點"),
-            "slide_text": " ".join(str(item.get("text") or "") for item in narration_segments),
-            "visual_type": short_scene["visual_type"],
-            "motion": short_scene["motion"],
-        }],
-        extra={
-            "applied_segments": int(bool(short_broll_markup)),
-            "subtitle_timeline": short_subtitle_timeline,
-            "narration_segments": narration_segments,
-            "subtitle_window": {
-                "start_seconds": 0.0,
-                "end_seconds": round(float(short_audio_duration), 3),
-            },
-        },
-    )
-
     short_html = f"""<!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width={SHORT_VIDEO_WIDTH}, initial-scale=1">
@@ -734,5 +706,32 @@ window.fitShortLayout = () => {{
     print(
         f"Shorts output verified: {verified_duration:.2f}s "
         f"(narration {expected_short_duration:.2f}s)"
+    )
+    production_core.write_broll_output_report(
+        "short_broll_manifest.json",
+        scope=short_broll_scope,
+        report_pipeline="daily_shorts",
+        timeline=[{
+            "segment": 1,
+            "start": 0.0,
+            "end": round(float(short_audio_duration), 3),
+            "duration_seconds": round(float(short_audio_duration), 3),
+            "orientation": "vertical",
+            "source": "Pixabay" if short_broll_markup else "native_fallback",
+            "query": short_broll_query,
+            "title": str(sdata.get("yt_title") or "每日市場重點"),
+            "slide_text": " ".join(str(item.get("text") or "") for item in narration_segments),
+            "visual_type": short_scene["visual_type"],
+            "motion": short_scene["motion"],
+        }],
+        extra={
+            "applied_segments": int(bool(short_broll_markup)),
+            "subtitle_timeline": short_subtitle_timeline,
+            "narration_segments": narration_segments,
+            "subtitle_window": {
+                "start_seconds": 0.0,
+                "end_seconds": round(float(short_audio_duration), 3),
+            },
+        },
     )
     return "short.mp4"
