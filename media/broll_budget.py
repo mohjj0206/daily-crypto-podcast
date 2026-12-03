@@ -16,8 +16,8 @@ _DEFAULT_LIMITS = {
     "api_requests": 24,
     "video_scores": 90,
     "image_scores": 24,
-    "downloads": 40,
-    "image_api_requests": 8,
+    "downloads": 60,
+    "image_api_requests": 12,
     "elapsed_seconds": 8 * 60,
 }
 _ENV_NAMES = {
