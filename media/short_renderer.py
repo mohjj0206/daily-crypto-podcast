@@ -327,7 +327,7 @@ def render_short_video(sdata, mdata, config, *, dependencies):
             f"<small>恐懼貪婪・{fear_classification}</small></div>"
         )
 
-    short_broll_scope = production_core.begin_broll_output()
+    short_broll_scope = production_core.begin_broll_output("short")
     production_core.short_broll_scope = short_broll_scope
 
     # Shorts 9:16 全面優先使用直式實景動態底片。
