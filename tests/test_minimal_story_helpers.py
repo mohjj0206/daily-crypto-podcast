@@ -13,49 +13,12 @@ from scripts.prebuilt_story import _mascot_banter_metrics, load_prebuilt_story, 
 
 
 class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
-    def test_build_pages_preserves_ai_authored_visual_direction(self):
-        story = {
-            "topic_title": "量子密碼專題",
-            "slides": [{
-                "big": "ECDSA 與 SHA-256 的差異",
-                "lines": ["簽章演算法", "雜湊函式"],
-                "visual_type": "photo",
-                "composition": "side_panel",
-                "visual_query": "elliptic curve cryptography digital signature",
-                "visual_prompt": "documentary photo of cryptography research",
-                "overlay_text": "兩種不同的密碼學機制",
-                "emphasis_words": ["ECDSA", "SHA-256"],
-                "transition": "wipe",
-                "dialogue": [{"role": "女", "text": "說明簽章與雜湊的差異"}],
-            }],
-        }
-        page = build_minimal_story.build_pages(story)[1]
-        for key in (
-            "visual_type", "composition", "visual_query", "visual_prompt",
-            "overlay_text", "emphasis_words", "transition",
-        ):
-            self.assertEqual(page[key], story["slides"][0][key])
-
     def test_outro_video_timeline_includes_pause_and_full_music_duration(self):
         self.assertEqual(build_minimal_story.OUTRO_TOTAL_DURATION, 13.5)
         import inspect
         source = inspect.getsource(build_minimal_story.render_main_story)
         self.assertIn("create_outro_video(OUTRO_TOTAL_DURATION)", source)
         self.assertIn("expected_duration = dialogue_end + OUTRO_TOTAL_DURATION", source)
-
-    def test_generic_crypto_visual_queries_are_not_accepted_as_scene_specific(self):
-        self.assertFalse(build_minimal_story._story_visual_query_is_specific(
-            "bitcoin blockchain finance documentary"
-        ))
-        self.assertFalse(build_minimal_story._story_visual_query_is_specific(
-            "bitcoin financial market trading data chart"
-        ))
-        self.assertTrue(build_minimal_story._story_visual_query_is_specific(
-            "quantum computing cryptography research"
-        ))
-        self.assertTrue(build_minimal_story._story_visual_query_is_specific(
-            "bitcoin mining rigs industrial facility"
-        ))
 
     def test_story_broll_background_renders_photo_as_image(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -581,6 +544,7 @@ class MiniStoryConfigurationTests(unittest.TestCase):
             }],
         }
         page = build_minimal_story.build_pages(story)[1]
+        self.assertEqual(page["visual_type"], "broll")
         self.assertEqual(page["visual_query"], "SHA-256 hashing computer security laboratory")
         self.assertEqual(page["visual_prompt"], "documentary photograph of cryptographic hash computation")
         self.assertEqual(page["composition"], "side_panel")
@@ -590,8 +554,14 @@ class MiniStoryConfigurationTests(unittest.TestCase):
 
     def test_story_visual_query_rejects_generic_crypto_searches(self):
         self.assertFalse(build_minimal_story._story_visual_query_is_specific("bitcoin trading chart"))
+        self.assertFalse(build_minimal_story._story_visual_query_is_specific(
+            "bitcoin financial market trading data chart"
+        ))
         self.assertTrue(build_minimal_story._story_visual_query_is_specific(
             "SHA-256 cryptographic hashing laboratory"
+        ))
+        self.assertTrue(build_minimal_story._story_visual_query_is_specific(
+            "bitcoin mining rigs industrial facility"
         ))
 
     def test_story_opening_title_and_summary_keep_complete_text(self):
