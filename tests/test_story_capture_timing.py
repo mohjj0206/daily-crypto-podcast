@@ -31,6 +31,49 @@ class StoryCaptureTimingTests(unittest.TestCase):
         )
         self.assertIn("(now - start) / 1000 * (window.__slideTimeScale || 1)", html_doc)
 
+    def test_broll_wait_detects_decode_errors_without_waiting_for_timeout(self):
+        from media.story_capture import _wait_for_broll_video
+
+        page = type("FakePage", (), {})()
+        page.wait_for_function = lambda *args, **kwargs: None
+        page.evaluate = lambda script: {
+            "present": True, "readyState": 3, "networkState": 3,
+            "width": 1920, "height": 1080, "currentTime": 0.0,
+            "duration": 4.0,
+            "error": {"code": 3, "message": "decode failed"},
+        }
+        with self.assertRaisesRegex(RuntimeError, "B-roll decode error"):
+            _wait_for_broll_video(page)
+
+    def test_broll_wait_uses_extended_decode_timeout_and_confirms_playback(self):
+        from media.story_capture import (
+            _wait_for_broll_video, BROLL_READY_TIMEOUT_MS, BROLL_PLAY_TIMEOUT_MS,
+        )
+
+        class FakePage:
+            def __init__(self):
+                self.waits = []
+                self.states = iter([
+                    {"present": True, "readyState": 2, "width": 1920, "height": 1080,
+                     "currentTime": 0.0, "duration": 4.0, "error": None},
+                    {"present": True, "readyState": 4, "width": 1920, "height": 1080,
+                     "currentTime": 0.2, "duration": 4.0, "error": None},
+                ])
+
+            def wait_for_function(self, script, timeout):
+                self.waits.append(timeout)
+
+            def evaluate(self, script):
+                if ".play()" in script:
+                    return None
+                return next(self.states)
+
+        page = FakePage()
+        state = _wait_for_broll_video(page)
+        self.assertEqual(page.waits, [BROLL_READY_TIMEOUT_MS, BROLL_PLAY_TIMEOUT_MS])
+        self.assertGreaterEqual(BROLL_READY_TIMEOUT_MS, 8000)
+        self.assertGreaterEqual(state["currentTime"], 0.15)
+
     @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "FFmpeg is required")
     def test_ffmpeg_retime_outputs_original_narration_duration(self):
         with tempfile.TemporaryDirectory(prefix="story_capture_timing_") as work:
