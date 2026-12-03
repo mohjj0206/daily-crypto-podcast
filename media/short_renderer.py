@@ -12,7 +12,6 @@ import tempfile
 import time
 
 from media.ffmpeg_utils import verify_media_output
-from media.broll_policy import write_broll_report
 from media.timeline import NarrationTimeline
 from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.subtitles import allocate_single_line_caption_events, clean_caption_text, highlight_ass_keywords
@@ -328,6 +327,8 @@ def render_short_video(sdata, mdata, config, *, dependencies):
             f"<small>恐懼貪婪・{fear_classification}</small></div>"
         )
 
+    short_broll_scope = production_core.begin_broll_output()
+
     # Shorts 9:16 全面優先使用直式實景動態底片。
     short_broll_query = presentation.assign_broll_query({
         "title": headline_for_short,
@@ -361,7 +362,7 @@ def render_short_video(sdata, mdata, config, *, dependencies):
             short_broll_markup = ""
 
     # Shorts 與主片／專題使用相同 B-Roll 稽核格式，方便跨節目比較素材品質。
-    short_broll_stats = broll_engine.get_episode_stats()[broll_engine.VERTICAL]
+    short_broll_stats = production_core.get_broll_stats(short_broll_scope)[broll_engine.VERTICAL]
     short_broll_coverage = (
         short_broll_stats["success"] / short_broll_stats["requested"]
         if short_broll_stats["requested"] else 0.0
@@ -371,10 +372,9 @@ def render_short_video(sdata, mdata, config, *, dependencies):
         f"{short_broll_stats['requested']}｜失敗 {short_broll_stats['failed']}｜"
         f"缺少金鑰 {short_broll_stats['missing_key']}｜覆蓋率 {short_broll_coverage:.0%}"
     )
-    write_broll_report(
+    production_core.write_broll_output_report(
         "short_broll_manifest.json",
-        broll_engine,
-        "daily_shorts",
+        scope=short_broll_scope,
         timeline=[{
             "segment": 1,
             "start": 0.0,
