@@ -1,7 +1,7 @@
 """Regression tests for production failure classification precedence."""
 import unittest
 
-from scripts.production_failure_diagnostics import _classify_failure
+from scripts.production_failure_diagnostics import _classify_failure, _terminal_exception_from_log
 
 
 class ProductionFailureDiagnosticsTests(unittest.TestCase):
@@ -66,6 +66,20 @@ class ProductionFailureDiagnosticsTests(unittest.TestCase):
             failed_steps=[{"id": "build_video", "outcome": "failure"}],
         )
         self.assertEqual(code, "production_report_json_invalid")
+
+    def test_terminal_exception_requires_final_traceback_context(self):
+        self.assertEqual(
+            _terminal_exception_from_log("RuntimeError: recoverable B-roll warning"),
+            "",
+        )
+        self.assertEqual(
+            _terminal_exception_from_log(
+                "INFO caught warning\\n"
+                "Traceback (most recent call last):\\n"
+                "RuntimeError: final render failure"
+            ),
+            "RuntimeError: final render failure",
+        )
 
     def test_post_build_upload_exception_remains_a_workflow_stage_failure(self):
         code, _ = _classify_failure(
