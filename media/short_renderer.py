@@ -143,7 +143,7 @@ def render_short_video(sdata, mdata, config, *, dependencies):
     if not short_dialogues or {role for role, _ in short_dialogues} != {"男", "女"}:
         raise RuntimeError("Gemini did not return valid dialogue for both short-video hosts.")
 
-    short_segments = synthesize_segments(
+    short_segments = production_core.synthesize_segments(
         enumerate(short_dialogues),
         lambda item: synth_audio_segment(item, "short_seg"),
         max_workers=5,
