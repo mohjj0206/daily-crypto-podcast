@@ -275,6 +275,23 @@ class ProductionCore:
             "reaction_intervals": reactions,
         }
 
+    def validate_output(self, path, label, *, expected_duration=None, tolerance=1.25):
+        """Run the authoritative shared ffprobe check and record its result."""
+        with StageTimer(
+            "output_file_validation",
+            pipeline=self.pipeline,
+            label=str(label),
+            expected_duration=expected_duration,
+        ):
+            duration = verify_media_output(
+                path,
+                expected_duration=expected_duration,
+                tolerance=tolerance,
+                require_audio=True,
+            )
+        print(f"[{self.pipeline} Render QA] {label} 通過：{duration:.2f}s，影音串流完整。")
+        return duration
+
     @staticmethod
     def render_optional_output(render, output_path, label):
         """Optional Shorts failure is isolated and never deletes a valid main output."""
