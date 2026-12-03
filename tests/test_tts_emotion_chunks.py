@@ -52,7 +52,7 @@ class TtsEmotionChunkTests(unittest.TestCase):
         self.assertEqual(commands[0][commands[0].index("-t") + 1], "10.5")
         self.assertEqual(commands[1][commands[1].index("-t") + 1], "1.5")
         audio_filter = commands[0][commands[0].index("-af") + 1]
-        self.assertIn("afade=t=out:st=8:d=2.5", audio_filter)
+        self.assertIn("afade=t=out:st=8.5:d=2", audio_filter)
         self.assertEqual(10.5 + 1.5, 12.0)
 
     def test_emotion_switch_survives_chunk_boundary(self):
