@@ -12,11 +12,11 @@ import tempfile
 import time
 
 from media.ffmpeg_utils import verify_media_output
-from media.broll_policy import fetch_broll_reel, write_broll_report
+from media.broll_policy import write_broll_report
 from media.timeline import NarrationTimeline
 from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.subtitles import allocate_single_line_caption_events, clean_caption_text, highlight_ass_keywords
-from media.tts import synthesize_segments
+from media.production_core import ProductionCore
 from media.storyboard import normalize_scene
 from media.short_strategy import build_short_beats
 
@@ -60,6 +60,9 @@ def render_short_video(sdata, mdata, config, *, dependencies):
     VIDEO_FPS = dependencies["VIDEO_FPS"]
     VIDEO_CRF = dependencies["VIDEO_CRF"]
     broll_engine = dependencies["broll_engine"]
+    production_core = dependencies.get("production_core") or ProductionCore(
+        "daily", broll_engine=broll_engine
+    )
     fmt_ass_t = dependencies["fmt_ass_t"]
     highlight_key_numbers = dependencies["highlight_key_numbers"]
     keyword_pattern = dependencies["keyword_pattern"]
@@ -337,10 +340,11 @@ def render_short_video(sdata, mdata, config, *, dependencies):
         1, fallback_query=short_broll_query,
     )
     short_broll_query = short_scene["visual_query"]
-    short_broll_path = fetch_broll_reel(broll_engine,
+    short_broll_path = production_core.resolve_scene_asset(
         short_broll_query, short_audio_duration,
         orientation=broll_engine.VERTICAL, clip_seconds=4.0, max_clips=12,
-        motion=short_scene["motion"],
+        context="Daily Shorts", motion=short_scene["motion"],
+        cache_success=False,
     )
     if not short_broll_path:
         print("[Pixabay B-Roll] Shorts 未取得直式素材，改用既有動態科技背景繼續製作，不中斷成片。")
