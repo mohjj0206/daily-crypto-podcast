@@ -28,6 +28,16 @@ class ProductionFailureDiagnosticsTests(unittest.TestCase):
         self.assertEqual(code, "editorial_visual_quality_gate_failed")
         self.assertIn("視覺品質", message)
 
+    def test_slide_content_overflow_is_not_mislabeled_as_timeout(self):
+        code, message = _classify_failure(
+            "failure",
+            "failure",
+            "RuntimeError: [Minimal] 第 25 頁簡報內容超出下方 20% 安全區",
+            failed_steps=[{"id": "build_video", "outcome": "failure"}],
+        )
+        self.assertEqual(code, "slide_layout_validation_failed")
+        self.assertIn("安全區", message)
+
     def test_provider_rate_limit_is_still_classified_when_no_code_exception_exists(self):
         code, _ = _classify_failure(
             "failure",
