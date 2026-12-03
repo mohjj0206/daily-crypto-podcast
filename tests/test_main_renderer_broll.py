@@ -16,13 +16,13 @@ class FakePresentation:
 
 class DailyBrollQueryTests(unittest.TestCase):
     def test_invalid_chinese_visual_query_falls_back_to_topic_aware_english_query(self):
-        presentation = FakePresentation("bitcoin mining rigs, industrial server facility")
+        presentation = FakePresentation("bitcoin mining rigs")
         query = _resolve_daily_broll_query(
             {"visual_query": "以太坊質押驗證者節點"},
             "以太坊質押收入", "驗證者節點取得質押獎勵", "data", presentation,
         )
         self.assertIn("bitcoin mining rigs", query)
-        self.assertNotIn("以太坊", query)
+        self.assertNotIn("質押", query)
 
     def test_valid_authored_query_is_preserved(self):
         presentation = FakePresentation("fallback query")

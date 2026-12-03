@@ -51,6 +51,11 @@ def _resolve_daily_broll_query(planned_item, title, body, layout, presentation):
         if not candidate or key in seen:
             continue
         seen.add(key)
+        # Chinese prose can trigger unrelated translated expansion rules (e.g. 質押
+        # becoming corporate-finance footage). Treat CJK query text as invalid and
+        # let the narration-aware English fallback rebuild the scene query.
+        if re.search(r"[\\u3400-\\u9fff\\uf900-\\ufaff]", candidate):
+            continue
         queries = build_search_queries(candidate, max_queries=6)
         if queries:
             return ", ".join(queries[:4])
