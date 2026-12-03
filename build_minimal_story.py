@@ -1862,10 +1862,11 @@ def _select_minimal_short_story_pages(all_pages, max_duration=90.0):
 
 
 def render_short_story(story, main_result, production_core=None):
-    short_broll_scope = production_core.begin_broll_output()
     production_core = production_core or ProductionCore(
         "minimal_story", broll_engine=broll_engine
     )
+    short_broll_scope = production_core.begin_broll_output()
+    production_core.short_broll_scope = short_broll_scope
     W, H = media_engine.SHORT_VIDEO_WIDTH, media_engine.SHORT_VIDEO_HEIGHT
     all_pages = main_result["pages"]
     # Preserve a continuous story arc and its complete ending within 90 seconds.
