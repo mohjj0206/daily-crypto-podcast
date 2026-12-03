@@ -133,6 +133,10 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
             "python3 -m scripts.production_telemetry_report \\\\\n",
             workflow,
         )
+        self.assertNotIn("GEMINI_API_KEY", workflow)
+        self.assertNotIn("OPENROUTER_API_KEY", workflow)
+        self.assertNotIn("COPILOT_GITHUB_TOKEN", workflow)
+        self.assertIn("MINI_STORY_PREBUILT_FILE", workflow)
 
     def test_build_pipeline_imports_the_transcript_act_detector(self):
         # build_custom_story calls this helper before deciding whether to bypass AI.
