@@ -53,7 +53,7 @@ def main():
     reuse_script = os.environ.get("REUSE_SCRIPT", "").strip().lower() == "true"
     show_dca = (now_tw.weekday() == 4) or (now_tw.day == 26)
     OUTRO_DURATION = 12.0
-    OUTRO_PAUSE = 1.5
+    OUTRO_PAUSE = 2.5
     SLIDE_COUNT = 15 if show_dca else 14
 
     config = {
