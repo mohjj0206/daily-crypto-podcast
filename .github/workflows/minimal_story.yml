@@ -121,7 +121,7 @@ jobs:
       MINI_STORY_TARGET_VERY_LONG_MIN_CHARS: ${{ inputs.target_very_long_min_chars || '8200' }}
       MINI_STORY_TARGET_VERY_LONG_MAX_CHARS: ${{ inputs.target_very_long_max_chars || '9500' }}
       MINI_STORY_TRANSCRIPT_MIN_RATIO: ${{ inputs.transcript_min_ratio || '0.85' }}
-      MINI_STORY_TRANSCRIPT_MAX_OVERRUN_PERCENT: ${{ inputs.transcript_max_overrun_percent || '20' }}
+      MINI_STORY_TRANSCRIPT_MAX_OVERRUN_PERCENT: ${{ inputs.transcript_max_overrun_percent != '' && inputs.transcript_max_overrun_percent || '20' }}
       MINI_STORY_MAX_PRE_TTS_CHARS: ${{ inputs.pre_tts_max_chars || '9500' }}
       MINI_STORY_MAX_NARRATION_MINUTES: ${{ inputs.max_narration_minutes || '36.5' }}
       MINI_STORY_JOB_TIMEOUT_MINUTES: ${{ inputs.job_timeout_minutes || '120' }}
