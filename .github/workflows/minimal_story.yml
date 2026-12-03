@@ -13,6 +13,91 @@ on:
         required: false
         default: false
         type: boolean
+      source_min_chars:
+        description: 'CHATGPT.TXT 最低字數；低於此值會停止製片'
+        required: false
+        default: 100
+        type: number
+      target_small_source_max:
+        description: '小型原稿分段上限（字元）'
+        required: false
+        default: 8000
+        type: number
+      target_medium_source_max:
+        description: '中型原稿分段上限（字元）'
+        required: false
+        default: 16000
+        type: number
+      target_long_source_max:
+        description: '大型原稿分段上限（字元）'
+        required: false
+        default: 30000
+        type: number
+      target_small_min_chars:
+        description: '小型原稿口播目標下限（字元）'
+        required: false
+        default: 5000
+        type: number
+      target_small_max_chars:
+        description: '小型原稿口播目標上限（字元）'
+        required: false
+        default: 7000
+        type: number
+      target_medium_min_chars:
+        description: '中型原稿口播目標下限（字元）'
+        required: false
+        default: 7600
+        type: number
+      target_medium_max_chars:
+        description: '中型原稿口播目標上限（字元）'
+        required: false
+        default: 9300
+        type: number
+      target_long_min_chars:
+        description: '大型原稿口播目標下限（字元）'
+        required: false
+        default: 8200
+        type: number
+      target_long_max_chars:
+        description: '大型原稿口播目標上限（字元）'
+        required: false
+        default: 9500
+        type: number
+      target_very_long_min_chars:
+        description: '超大型原稿口播目標下限（字元）'
+        required: false
+        default: 8200
+        type: number
+      target_very_long_max_chars:
+        description: '超大型原稿口播目標上限（字元）'
+        required: false
+        default: 9500
+        type: number
+      transcript_min_ratio:
+        description: '逐幕濃縮後最低完成比例（0.50–1.00；預設 0.85）'
+        required: false
+        default: 0.85
+        type: number
+      transcript_max_overrun_percent:
+        description: '逐幕濃縮允許超出目標上限百分比（預設 20）'
+        required: false
+        default: 20
+        type: number
+      pre_tts_max_chars:
+        description: '開始合成語音前的口播字數上限（預設 9500）'
+        required: false
+        default: 9500
+        type: number
+      max_narration_minutes:
+        description: '實際 TTS 口播最長分鐘數（預設 36.5）'
+        required: false
+        default: 36.5
+        type: number
+      job_timeout_minutes:
+        description: '整個 Mini Story Workflow 最長執行分鐘數（30–360）'
+        required: false
+        default: 120
+        type: number
 
 concurrency:
   group: video-production-${{ github.ref }}
@@ -21,7 +106,25 @@ concurrency:
 jobs:
   minimal-story:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: ${{ inputs.job_timeout_minutes || 120 }}
+    env:
+      MINI_STORY_SOURCE_MIN_CHARS: ${{ inputs.source_min_chars || '100' }}
+      MINI_STORY_TARGET_SMALL_SOURCE_MAX: ${{ inputs.target_small_source_max || '8000' }}
+      MINI_STORY_TARGET_MEDIUM_SOURCE_MAX: ${{ inputs.target_medium_source_max || '16000' }}
+      MINI_STORY_TARGET_LONG_SOURCE_MAX: ${{ inputs.target_long_source_max || '30000' }}
+      MINI_STORY_TARGET_SMALL_MIN_CHARS: ${{ inputs.target_small_min_chars || '5000' }}
+      MINI_STORY_TARGET_SMALL_MAX_CHARS: ${{ inputs.target_small_max_chars || '7000' }}
+      MINI_STORY_TARGET_MEDIUM_MIN_CHARS: ${{ inputs.target_medium_min_chars || '7600' }}
+      MINI_STORY_TARGET_MEDIUM_MAX_CHARS: ${{ inputs.target_medium_max_chars || '9300' }}
+      MINI_STORY_TARGET_LONG_MIN_CHARS: ${{ inputs.target_long_min_chars || '8200' }}
+      MINI_STORY_TARGET_LONG_MAX_CHARS: ${{ inputs.target_long_max_chars || '9500' }}
+      MINI_STORY_TARGET_VERY_LONG_MIN_CHARS: ${{ inputs.target_very_long_min_chars || '8200' }}
+      MINI_STORY_TARGET_VERY_LONG_MAX_CHARS: ${{ inputs.target_very_long_max_chars || '9500' }}
+      MINI_STORY_TRANSCRIPT_MIN_RATIO: ${{ inputs.transcript_min_ratio || '0.85' }}
+      MINI_STORY_TRANSCRIPT_MAX_OVERRUN_PERCENT: ${{ inputs.transcript_max_overrun_percent || '20' }}
+      MINI_STORY_MAX_PRE_TTS_CHARS: ${{ inputs.pre_tts_max_chars || '9500' }}
+      MINI_STORY_MAX_NARRATION_MINUTES: ${{ inputs.max_narration_minutes || '36.5' }}
+      MINI_STORY_JOB_TIMEOUT_MINUTES: ${{ inputs.job_timeout_minutes || '120' }}
     container:
       image: ghcr.io/mohjj0206/daily-crypto-podcast:production
       credentials:
@@ -45,6 +148,9 @@ jobs:
           set -euo pipefail
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git -C "$GITHUB_WORKSPACE" rev-parse --show-toplevel >/dev/null
+
+      - name: Show and validate effective production rules
+        run: python -m scripts.production_rules --pipeline mini_story --github-summary
 
       - name: Prepare persistent B-roll history
         id: prepare_history
@@ -134,7 +240,6 @@ jobs:
           ASR_AUDIT_ENABLED: 'true'
           ASR_MODEL: base
           ASR_SAMPLE_COUNT: '3'
-          MINI_STORY_MAX_NARRATION_MINUTES: '36.5'
           ENABLE_YOUTUBE_UPLOAD: ${{ inputs.enable_youtube_upload }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
