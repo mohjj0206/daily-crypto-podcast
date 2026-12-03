@@ -14,7 +14,7 @@ FRAME_BYTES = FRAME_WIDTH * FRAME_HEIGHT * 3
 # not hard limits on how long an editorial slide may remain on screen.
 VISUAL_QA_PROFILES = {
     "short": {"sample_interval_seconds": 1.5, "max_samples": 48, "still_run_warning_seconds": 4.5},
-    "main": {"sample_interval_seconds": 6.0, "max_samples": 360, "still_run_warning_seconds": 24.0},
+    "main": {"sample_interval_seconds": 3.0, "max_samples": 600, "still_run_warning_seconds": 24.0},
 }
 
 
