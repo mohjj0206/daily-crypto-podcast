@@ -118,10 +118,20 @@ def concat_story_segments(segment_paths, output_path, target_frame_count, *, fra
     if missing:
         raise FileNotFoundError("Mini Story 串接缺少片段：" + ", ".join(missing[:5]))
 
-    # The concat demuxer can accumulate a small MP4 timestamp gap for every
-    # browser-recorded segment. Explicit durations define the authoritative
-    # frame timeline; the CFR filter duplicates only the short tail of a segment
-    # before the next segment starts. A single input avoids opening 48 decoders.
+    # Validate each segment before concatenation. Only a small frame correction
+    # is acceptable; large deficits must fail at their source slide, not be
+    # hidden by freezing the final frame of the episode.
+    frame_corrections = []
+    for index, (path, expected) in enumerate(zip(paths, expected_counts)):
+        actual = _probe_video_frame_count(path)
+        correction = expected - actual
+        if abs(correction) > 3:
+            raise RuntimeError(
+                f"Mini Story 第 {index + 1} 個片段影格差距過大："
+                f"expected={expected}, actual={actual}, allowed=±3"
+            )
+        frame_corrections.append(correction)
+
     list_path = None
     try:
         with tempfile.NamedTemporaryFile(
@@ -138,7 +148,6 @@ def concat_story_segments(segment_paths, output_path, target_frame_count, *, fra
         expected_duration = target_frames / float(fps)
         filters = (
             f"fps={fps},scale={width}:{height}:flags=lanczos,setsar=1,"
-            f"tpad=stop_mode=clone:stop_duration={expected_duration:.6f},"
             f"trim=end_frame={target_frames},setpts=N/({fps}*TB),format=yuv420p"
         )
         command = [
@@ -172,8 +181,9 @@ def concat_story_segments(segment_paths, output_path, target_frame_count, *, fra
             actual_frames=actual_frames,
             expected_duration=round(expected_duration, 6),
             actual_duration=round(actual_duration, 6),
+            frame_corrections=frame_corrections,
         )
-        if actual_frames != target_frames or abs(actual_duration - expected_duration) > (1.0 / fps):
+        if actual_frames != target_frames or abs(actual_duration - expected_duration) > (0.5 / fps + 0.001):
             raise RuntimeError(
                 "Mini Story 影格精確串接驗證失敗："
                 f"expected={target_frames} frames/{expected_duration:.3f}s, "
