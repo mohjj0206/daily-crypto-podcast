@@ -43,6 +43,28 @@ def _story_frame_counts(durations, fps=None):
     return counts
 
 
+def _capture_offset_from_recording_duration(recording_duration, record_seconds, capture_speed):
+    """Anchor trim to the actual browser recording end, not Python wall-clock timing."""
+    speed = max(1.0, min(2.0, float(capture_speed)))
+    capture_window = max(0.1, float(record_seconds) / speed)
+    return max(0.0, float(recording_duration) - capture_window)
+
+
+def _probe_recording_duration(path):
+    """Read the browser recording's actual duration before choosing its trim offset."""
+    result = subprocess.run(
+        [
+            "ffprobe", "-v", "error", "-show_entries", "format=duration",
+            "-of", "default=noprint_wrappers=1:nokey=1", path,
+        ],
+        check=True, capture_output=True, text=True, timeout=30,
+    )
+    duration = float(result.stdout.strip())
+    if not math.isfinite(duration) or duration <= 0:
+        raise RuntimeError(f"Browser recording duration is invalid: {path} ({duration})")
+    return duration
+
+
 def _build_story_capture_filter(capture_offset, record_seconds, capture_speed, duration, *, width=None, height=None, fps=None, frame_count=None):
     """Trim browser setup and retime capture to a deterministic frame-aligned duration."""
     width = int(width or MAIN_W)
@@ -378,7 +400,6 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                 outcome="passed" if (not broll_path or broll_ready) else "fallback",
             )
             page.evaluate("(speed) => { window.__slideTimeScale = speed; document.getAnimations().forEach(animation => { try { animation.playbackRate = speed; } catch (_) {} }); document.querySelectorAll('video').forEach(video => { try { video.playbackRate = speed; } catch (_) {} }); }", capture_speed)
-            capture_offset = time.monotonic() - recording_started_at
             motion_started_at = time.monotonic()
             page.evaluate("() => window.startRevealTimeline && window.startRevealTimeline()")
             page.wait_for_timeout(max(1, round(record_seconds * 1000 / capture_speed)))
@@ -411,7 +432,19 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
             raise RuntimeError(
                 f"[Minimal] 第 {idx + 1} 頁錄影檔不存在或為空：{recording_path}"
             )
-        record_stage("story_slide_browser_capture", time.monotonic() - recording_started_at, slide=idx, target_seconds=round(float(dur_sec), 3), capture_speed=capture_speed)
+        recording_duration = _probe_recording_duration(recording_path)
+        capture_offset = _capture_offset_from_recording_duration(
+            recording_duration, record_seconds, capture_speed
+        )
+        record_stage(
+            "story_slide_browser_capture",
+            time.monotonic() - recording_started_at,
+            slide=idx,
+            target_seconds=round(float(dur_sec), 3),
+            capture_speed=capture_speed,
+            recording_seconds=round(recording_duration, 4),
+            capture_offset=round(capture_offset, 4),
+        )
         filters = _build_story_capture_filter(
             capture_offset, record_seconds, capture_speed, dur_sec,
             frame_count=target_frame_count,
@@ -431,7 +464,37 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
         except Exception:
             record_stage("story_slide_ffmpeg_encode", time.monotonic() - encode_started_at, slide=idx, target_seconds=round(float(dur_sec), 3), capture_speed=capture_speed, outcome="failed", preset="veryfast")
             raise
-        record_stage("story_slide_ffmpeg_encode", time.monotonic() - encode_started_at, slide=idx, target_seconds=round(float(dur_sec), 3), capture_speed=capture_speed, outcome="passed", preset="veryfast")
+        encoded_duration = _probe_recording_duration(out_mp4)
+        expected_segment_duration = target_frame_count / float(FPS)
+        segment_tolerance = (0.5 / float(FPS)) + 0.001
+        if abs(encoded_duration - expected_segment_duration) > segment_tolerance:
+            record_stage(
+                "story_slide_ffmpeg_encode",
+                time.monotonic() - encode_started_at,
+                slide=idx,
+                target_seconds=round(float(dur_sec), 3),
+                encoded_seconds=round(encoded_duration, 4),
+                target_frames=target_frame_count,
+                capture_speed=capture_speed,
+                outcome="duration_mismatch",
+                preset="veryfast",
+            )
+            raise RuntimeError(
+                f"[Minimal] 第 {idx + 1} 頁影格時長不符："
+                f"target={expected_segment_duration:.4f}s, actual={encoded_duration:.4f}s, "
+                f"frames={target_frame_count}。"
+            )
+        record_stage(
+            "story_slide_ffmpeg_encode",
+            time.monotonic() - encode_started_at,
+            slide=idx,
+            target_seconds=round(float(dur_sec), 3),
+            encoded_seconds=round(encoded_duration, 4),
+            target_frames=target_frame_count,
+            capture_speed=capture_speed,
+            outcome="passed",
+            preset="veryfast",
+        )
     record_stage("story_slide_total", time.monotonic() - total_started_at, slide=idx, target_seconds=round(float(dur_sec), 3), capture_speed=capture_speed)
     return out_mp4
 
