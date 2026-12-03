@@ -345,6 +345,26 @@ class BrollPolicyTests(unittest.TestCase):
         self.assertEqual(timeline[0]["motion"], "pan_left")
         self.assertEqual(timeline[0]["transition"], "wipe")
 
+    def test_story_playback_seconds_limits_broll_and_tracks_native_motion_tail(self):
+        timeline = normalize_visual_timeline([{
+            "slide": 1, "start_seconds": 0, "end_seconds": 20.232,
+            "duration_seconds": 20.232, "source": "Pixabay",
+            "playback_seconds": 4.2,
+        }])
+        self.assertEqual(timeline[0]["pixabay_seconds"], 4.2)
+        self.assertEqual(timeline[0]["native_fallback_seconds"], 16.032)
+        relevance_window = timeline[0]["start_seconds"] + timeline[0]["pixabay_seconds"]
+        self.assertEqual(round(relevance_window, 3), 4.2)
+
+    def test_explicit_pixabay_seconds_take_precedence_over_story_playback_seconds(self):
+        timeline = normalize_visual_timeline([{
+            "slide": 1, "start_seconds": 0, "end_seconds": 20,
+            "duration_seconds": 20, "source": "Pixabay",
+            "pixabay_seconds": 12, "playback_seconds": 4.2,
+        }])
+        self.assertEqual(timeline[0]["pixabay_seconds"], 12.0)
+        self.assertEqual(timeline[0]["native_fallback_seconds"], 8.0)
+
     def test_visual_timeline_preserves_asset_ids_and_detects_reuse_across_scenes(self):
         from media.broll_policy import analyze_visual_asset_diversity
         timeline = normalize_visual_timeline([
