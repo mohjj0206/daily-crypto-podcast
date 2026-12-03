@@ -25,7 +25,7 @@ def _visual_phrase(sentence, limit=38):
     text = re.sub(r"\s+", " ", str(sentence or "")).strip(" ，、；：")
     if len(text) <= limit:
         return text
-    clauses = [part.strip() for part in re.split(r"[，、；：]", text) if len(part.strip()) >= 8]
+    clauses = [part.strip() for part in re.split(r"[，、；：]", text) if len(part.strip()) >= 4]
     usable = next((part for part in clauses if len(part) <= limit), "")
     if usable:
         return usable
