@@ -22,7 +22,7 @@ from media.production_core import ProductionCore
 def _validate_video_output(path, label, production_core=None):
     """相容入口：統一使用共用 ffprobe 影音驗收。"""
     duration = (
-        production_core.validate_output(path, label)
+        production_core.get_output_validation(path)["duration_seconds"]
         if production_core is not None else verify_media_output(path, require_audio=True)
     )
     size_bytes = os.path.getsize(path)
