@@ -1382,10 +1382,6 @@ def render_main_story(story, production_core=None):
             slide_videos = []
             broll_manifest = []
             visual_timeline_cursor = 0.0
-            last_broll_path = None
-            validated_broll = set()
-            # 相同場景關鍵字只搜尋一次；重複章節直接重用已取得的 reel，避免重複 API／素材篩選。
-            broll_query_cache = {}
             for i, item in enumerate(page_data):
                 label = "開場" if i == 0 else f"{i:02d}"
                 page_broll_query = ""
@@ -1418,51 +1414,25 @@ def render_main_story(story, production_core=None):
                         requested_broll = None
                         print(f"[Minimal] 第 {i + 1} 頁使用原生數據圖表作為主視覺，不疊加泛用素材。")
                     else:
-                        cache_key = (
-                            " ".join(str(page_broll_query or "").lower().split()),
-                            broll_engine.HORIZONTAL,
-                            tuple(preferred_image_types),
-                            str(scene.get("motion") or "auto"),
+                        requested_broll = production_core.resolve_scene_asset(
+                            page_broll_query, item["dur"],
+                            orientation=broll_engine.HORIZONTAL,
+                            clip_seconds=4.0, max_clips=12,
+                            context=f"Minimal Main S{i + 1}",
+                            image_types=preferred_image_types,
+                            motion=scene["motion"],
+                            cache_success=True,
                         )
-                        if cache_key in broll_query_cache:
-                            requested_broll = broll_query_cache[cache_key]
-                            reused = bool(requested_broll)
-                            print(
-                                f"[Minimal] 第 {i + 1} 頁重用本集已驗證搜尋結果："
-                                f"{page_broll_query}"
-                            )
-                        else:
-                            requested_broll = fetch_broll_reel(
-                                broll_engine, page_broll_query, item["dur"],
-                                orientation=broll_engine.HORIZONTAL,
-                                clip_seconds=4.0, max_clips=12,
-                                image_types=preferred_image_types,
-                                motion=scene["motion"],
-                            )
-                            if requested_broll:
-                                broll_query_cache[cache_key] = requested_broll
+                        reused = production_core.last_asset_reused
                 except Exception as error:
-                    print(f"[Minimal] 第 {i + 1} 段 Pixabay 素材搜尋失敗，改用原生動態背景：{error}")
+                    print(f"[Minimal] 第 {i + 1} 段 Pixabay 素材搜尋／驗證失敗，改用原生動態背景：{error}")
                     requested_broll = None
                 broll_path = requested_broll if requested_broll else None
-                if broll_path:
-                    last_broll_path = broll_path
-                    if broll_path not in validated_broll:
-                        probe = subprocess.check_output(
-                            [
-                                "ffprobe", "-v", "error", "-show_entries",
-                                "stream=codec_type", "-of", "json", broll_path,
-                            ],
-                            text=True,
-                        )
-                        stream_info = json.loads(probe)
-                        if not any(x.get("codec_type") == "video" for x in stream_info.get("streams", [])):
-                            print(f"[Minimal] Pixabay 素材無可解碼影像，改用原生動態背景：{broll_path}")
-                            broll_path = None
-                        else:
-                            validated_broll.add(broll_path)
-                else:
-                    print(f"[Minimal] 第 {i + 1} 段未取得 Pixabay 新素材，改用原生動態背景，不重複舊素材。")
+                if not broll_path and not (
+                    item["page"].get("visual_type") in ("chart", "native")
+                    and bool(item["page"].get("chart"))
+                ):
+                    print(f"[Minimal] 第 {i + 1} 段未取得通過驗證的 Pixabay 素材，改用原生動態背景，不重複舊素材。")
                 try:
                     out = render_slide_video(
                         i, item["page"], item["dur"], item["reveal"],
