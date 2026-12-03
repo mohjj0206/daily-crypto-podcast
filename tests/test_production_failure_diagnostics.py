@@ -38,6 +38,17 @@ class ProductionFailureDiagnosticsTests(unittest.TestCase):
         self.assertEqual(code, "slide_layout_validation_failed")
         self.assertIn("安全區", message)
 
+    def test_terminal_duration_failure_beats_earlier_broll_timeout_warning(self):
+        code, message = _classify_failure(
+            "failure", "failure",
+            "[Minimal] B-Roll 無法載入：TimeoutError: video decode timeout\\n"
+            "Traceback (most recent call last):\\n"
+            "RuntimeError: Rendered media duration mismatch for story_main.mp4",
+            failed_steps=[{"id": "build_video", "outcome": "failure"}],
+        )
+        self.assertEqual(code, "media_duration_mismatch")
+        self.assertIn("時間軸", message)
+
     def test_provider_rate_limit_is_still_classified_when_no_code_exception_exists(self):
         code, _ = _classify_failure(
             "failure",
