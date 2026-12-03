@@ -125,10 +125,11 @@ def concat_story_segments(segment_paths, output_path, target_frame_count, *, fra
     for index, (path, expected) in enumerate(zip(paths, expected_counts)):
         actual = _probe_video_frame_count(path)
         correction = expected - actual
-        if abs(correction) > 3:
+        if correction < 0 or correction > 3:
             raise RuntimeError(
                 f"Mini Story 第 {index + 1} 個片段影格差距過大："
-                f"expected={expected}, actual={actual}, allowed=±3"
+                f"expected={expected}, actual={actual}, "
+                "只允許每段最多補足 3 個缺少影格，不接受超額影格。"
             )
         frame_corrections.append(correction)
 
