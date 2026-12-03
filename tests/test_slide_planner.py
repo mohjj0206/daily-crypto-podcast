@@ -1,9 +1,11 @@
 """Regression tests for deterministic Mini Story editorial planning."""
 import unittest
+import tempfile
 
 from scripts.slide_planner import plan_transcript_slide
 from scripts.story_research import build_transcript_story_data
 from media.story_slides import _slide_html, dedupe_slide_lines, resolve_story_layout_variant
+from media.visual_composition import build_visual_panel_markup
 
 
 class SlidePlannerTests(unittest.TestCase):
@@ -54,6 +56,16 @@ class SlidePlannerTests(unittest.TestCase):
             ["真正的風險在簽章遷移"],
         )
 
+    def test_broll_search_terms_are_not_rendered_as_visible_captions(self):
+        with tempfile.NamedTemporaryFile() as clip:
+            clip.write(b"test video bytes")
+            clip.flush()
+            rendered = build_visual_panel_markup(
+                clip.name, title="bitcoin blockchain keyword search"
+            )
+        self.assertNotIn("bitcoin blockchain keyword search", rendered)
+        self.assertNotIn("visual-panel__caption", rendered)
+
     def test_renderer_restores_cards_and_supports_comparison_layout(self):
         slide = {
             "big": "多空情境比較", "chapter_title": "第二幕：市場推演",
@@ -67,6 +79,9 @@ class SlidePlannerTests(unittest.TestCase):
         self.assertNotIn("chapter-kicker", rendered)
         self.assertIn("is-revealed", rendered)
         self.assertIn("broll-playing", rendered)
+        self.assertIn("font-size:clamp(68px,4.1vw,82px)", rendered)
+        self.assertIn("font-size:clamp(34px,2.25vw,42px)", rendered)
+        self.assertIn("font-size:clamp(52px,3.4vw,64px)", rendered)
 
 
 if __name__ == "__main__":
