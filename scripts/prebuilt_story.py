@@ -201,9 +201,9 @@ def load_prebuilt_story(
             "Mini Story 缺少以太喵／比特汪的情境式角色梗："
             f"目前只有 {mascot_metrics['mascot_moment_count']} 段，至少需要 3 段實際口播"
         )
-    if mascot_metrics["banter_exchange_count"] < 1:
+    if mascot_metrics["banter_exchange_count"] < 2:
         raise ValueError(
-            "Mini Story 缺少雙主持人接梗互動：至少需要 1 組男／女連續對話，"
+            "Mini Story 缺少雙主持人接梗互動：至少需要 2 組男／女連續對話，"
             "且兩句都要有自然的貓狗角色表現"
         )
 
