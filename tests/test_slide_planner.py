@@ -12,6 +12,10 @@ class SlidePlannerTests(unittest.TestCase):
         self.assertEqual(plan["layout"], "comparison")
         self.assertGreaterEqual(len(plan["lines"]), 2)
 
+    def test_timeline_steps_render_as_timeline_not_generic_process(self):
+        plan = plan_transcript_slide("市場演進", [{"text": "2023年初政策改變，此後資金流入，2024年末市場結構再次變化。"}], 2)
+        self.assertEqual(resolve_story_layout_variant(plan), "timeline")
+
     def test_process_and_timeline_are_distinguished(self):
         process = plan_transcript_slide("驗證流程", [{"text": "首先發起交易，接著驗證簽章，最後寫入區塊。"}], 2)
         timeline = plan_transcript_slide("市場演進", [{"text": "2023年初政策改變，此後資金流入，2024年末市場結構再次變化。"}], 2)
