@@ -242,7 +242,7 @@ class MiniStoryTranscriptCoverageTests(unittest.TestCase):
 
 class MiniStoryPrebuiltIntegrationTests(unittest.TestCase):
     def test_prebuilt_story_requires_contextual_mascot_banter_and_a_two_host_exchange(self):
-        material = "第一幕：研究背景\\n主持人 A：研究內容。\\n"
+        material = "第一幕：研究背景\n主持人 A：研究內容。\n"
         story = {
             "opening": [{"role": "男", "text": "今天直接進入研究。"}],
             "closing": [{"role": "女", "text": "以上是本集整理。"}],
