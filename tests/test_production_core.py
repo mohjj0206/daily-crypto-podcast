@@ -134,11 +134,11 @@ class ProductionCoreTests(unittest.TestCase):
         core = ProductionCore("minimal_story")
         events = []
 
-        with patch("media.production_core.build_reaction_intervals", return_value={}), \\
-             patch("media.production_core.write_reaction_report"), \\
-             patch("media.production_core.verify_media_output", return_value=120.0) as verify, \\
-             patch.object(core, "_record_output_validation") as record_validation, \\
-             patch("scripts.content_integrity.update_integrity_report"), \\
+        with patch("media.production_core.build_reaction_intervals", return_value={}), \
+             patch("media.production_core.write_reaction_report"), \
+             patch("media.production_core.verify_media_output", return_value=120.0) as verify, \
+             patch.object(core, "_record_output_validation") as record_validation, \
+             patch("scripts.content_integrity.update_integrity_report"), \
              patch("builtins.print") as log:
             result = core.finalize_narrated_output(
                 speech_path="voice.mp3",
