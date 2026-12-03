@@ -1,7 +1,6 @@
 """Reusable visual-panel markup and styling for editorial video compositions."""
 
 import base64
-import html
 import os
 import re
 
