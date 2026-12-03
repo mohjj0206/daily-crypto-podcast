@@ -220,6 +220,49 @@ class MiniStoryTranscriptCoverageTests(unittest.TestCase):
 
 
 
+class MiniStoryPrebuiltIntegrationTests(unittest.TestCase):
+    def test_research_notes_without_prebuilt_package_stop_without_model_calls(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(build_minimal_story, "BASE_DIR", directory):
+                with patch.object(
+                    build_minimal_story.script_writer,
+                    "call_gemini",
+                    side_effect=AssertionError("runtime Gemini call is forbidden"),
+                ):
+                    with self.assertRaisesRegex(RuntimeError, "缺少 CHATGPT_MINI_STORY.json"):
+                        build_minimal_story.build_custom_story(
+                            "# 研究主題\n" + ("這是完整研究內容。" * 80), {}
+                        )
+
+    def test_prebuilt_package_is_selected_before_transcript_fallback(self):
+        material = (
+            "第一幕：研究背景\n主持人 A：研究背景與核心問題。\n"
+            "第二幕：風險分析\n主持人 B：風險與限制。\n"
+        )
+        expected_story = {"topic_title": "預製片", "slides": [{"dialogue": [("男", "完整口播")]}]}
+        with tempfile.TemporaryDirectory() as directory:
+            source_path = os.path.join(directory, "CHATGPT.TXT")
+            package_path = os.path.join(directory, "CHATGPT_MINI_STORY.json")
+            with open(source_path, "w", encoding="utf-8") as handle:
+                handle.write(material)
+            with open(package_path, "w", encoding="utf-8") as handle:
+                handle.write("{}")
+            with patch.object(build_minimal_story, "BASE_DIR", directory):
+                with patch.object(build_minimal_story, "_custom_target_range", return_value=(1, 1000)):
+                    with patch.object(
+                        build_minimal_story, "_extract_source_sections",
+                        return_value=["第一幕：研究背景", "第二幕：風險分析"],
+                    ):
+                        with patch.object(
+                            build_minimal_story, "load_prebuilt_story",
+                            return_value=(expected_story, {
+                                "section_count": 2, "slide_count": 1, "spoken_chars": 20
+                            }),
+                        ) as loader:
+                            result = build_minimal_story.build_custom_story(material, {})
+            self.assertIs(result, expected_story)
+            loader.assert_called_once()
+
 class MiniStoryChatGPTSourceTests(unittest.TestCase):
     def test_chatgpt_material_preserves_full_markdown_and_blank_lines(self):
         content = "《Mini Story 原稿》\n\n# 第一章\n\n" + ("保留第一段的完整研究內容與原始論證細節。\n\n" * 5) + "## 第二節\n" + ("保留第二段及其數據脈絡。\n" * 5)
