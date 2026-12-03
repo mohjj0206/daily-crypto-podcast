@@ -13,6 +13,26 @@ from scripts.prebuilt_story import _mascot_banter_metrics, load_prebuilt_story, 
 
 
 class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
+    def test_story_broll_background_renders_photo_as_image(self):
+        with tempfile.TemporaryDirectory() as directory:
+            image_path = os.path.join(directory, "pixabay-photo.jpg")
+            with open(image_path, "wb") as handle:
+                handle.write(b"\xff\xd8\xff" + (b"image-data" * 150))
+            markup = _broll_background_html(image_path)
+            self.assertIn('<img class="broll broll-image"', markup)
+            self.assertIn("data:image/jpeg;base64,", markup)
+            self.assertNotIn("<video", markup)
+
+    def test_visual_panel_renders_photo_as_image(self):
+        from media.visual_composition import build_visual_panel_markup
+        with tempfile.TemporaryDirectory() as directory:
+            image_path = os.path.join(directory, "pixabay-photo.jpg")
+            with open(image_path, "wb") as handle:
+                handle.write(b"\xff\xd8\xff" + (b"image-data" * 150))
+            markup = build_visual_panel_markup(image_path, title="測試照片")
+            self.assertIn("<img src=\"data:image/jpeg;base64,", markup)
+            self.assertNotIn("<video", markup)
+
     def test_transcript_budget_allocator_respects_one_episode_budget_without_per_act_floor_inflation(self):
         budgets = build_minimal_story._allocate_transcript_budgets(
             {"短幕": "短原稿", "長幕": "長原稿" * 100, "中幕": "中原稿" * 20},

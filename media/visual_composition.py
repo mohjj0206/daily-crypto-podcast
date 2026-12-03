@@ -2,6 +2,7 @@
 
 import base64
 import html
+import mimetypes
 import os
 import re
 
@@ -18,7 +19,7 @@ VISUAL_PANEL_CSS = """
   content:""; position:absolute; inset:0; pointer-events:none;
   background:linear-gradient(180deg,rgba(2,6,23,.02),rgba(2,6,23,.16));
 }
-.visual-panel__media video { display:block; width:100%; height:100%; object-fit:cover;
+.visual-panel__media video, .visual-panel__media img { display:block; width:100%; height:100%; object-fit:cover;
   animation:visualPanelDrift 22s ease-in-out infinite alternate; }
 .visual-panel__caption {
   flex:0 0 auto; margin:12px 4px 2px; color:#dbeafe;
@@ -42,27 +43,32 @@ VISUAL_PANEL_CSS = """
 .visual-composition--wide { grid-template-columns:minmax(0,1fr) minmax(340px,.82fr); }
 .visual-composition--portrait .visual-panel__media { aspect-ratio:4/5; }
 @media (prefers-reduced-motion: reduce) {
-  .visual-panel, .visual-panel__media video { animation:none !important; }
+  .visual-panel, .visual-panel__media video, .visual-panel__media img { animation:none !important; }
 }
 """
 
 
 def build_visual_panel_markup(video_path, *, title="", visual_type="broll", show_caption=True):
-    """Embed a verified local visual clip as a framed editorial panel."""
+    """Embed a verified local video or image as a framed editorial panel."""
     if not video_path or not os.path.isfile(video_path) or os.path.getsize(video_path) <= 0:
         return ""
     kind = re.sub(r"[^a-z0-9_-]", "", str(visual_type or "visual").lower())[:24] or "visual"
+    mime_type, _ = mimetypes.guess_type(video_path)
     with open(video_path, "rb") as handle:
         encoded = base64.b64encode(handle.read()).decode("ascii")
     kind_label = html.escape(kind.replace("_", " ").upper())
     label = html.escape(str(title or "").strip()[:96])
     caption = f'<div class="visual-panel__caption">{label}</div>' if show_caption and label else ""
+    if mime_type and mime_type.startswith("image/"):
+        media_markup = f'<img src="data:{mime_type};base64,{encoded}" alt="">'
+    else:
+        media_markup = (
+            '<video autoplay muted playsinline preload="auto" loop '
+            f'src="data:video/mp4;base64,{encoded}"></video>'
+        )
     return (
         f'<aside class="visual-panel visual-panel--{kind}" aria-label="{kind_label}">'
         f'<span class="visual-panel__kind">{kind_label}</span>'
-        '<div class="visual-panel__media">'
-        '<video autoplay muted playsinline preload="auto" loop '
-        f'src="data:video/mp4;base64,{encoded}"></video>'
-        '</div>'
+        f'<div class="visual-panel__media">{media_markup}</div>'
         f'{caption}</aside>'
     )

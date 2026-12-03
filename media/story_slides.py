@@ -3,6 +3,7 @@
 import base64
 import html
 import json
+import mimetypes
 import os
 
 import media_engine
@@ -16,18 +17,22 @@ MAIN_H = media_engine.MAIN_VIDEO_HEIGHT
 
 
 def _broll_background_html(broll_path):
-    """將 Pixabay MP4 內嵌為 data URI，避開 Playwright set_content 的 file:// 權限限制。"""
+    """Embed verified video or image B-roll without mislabeling photos as MP4."""
     if not broll_path:
         return ""
     if not os.path.isfile(broll_path) or os.path.getsize(broll_path) < 1024:
         raise RuntimeError(f"Pixabay 素材不存在或檔案異常：{broll_path}")
+    mime_type, _ = mimetypes.guess_type(broll_path)
     with open(broll_path, "rb") as handle:
         encoded = base64.b64encode(handle.read()).decode("ascii")
-    return (
-        '<video class="broll" autoplay muted playsinline preload="auto" '
-        f'src="data:video/mp4;base64,{encoded}"></video>'
-        '<div class="dark-mask"></div>'
-    )
+    if mime_type and mime_type.startswith("image/"):
+        media_markup = f'<img class="broll broll-image" src="data:{mime_type};base64,{encoded}" alt="">'
+    else:
+        media_markup = (
+            '<video class="broll" autoplay muted playsinline preload="auto" '
+            f'src="data:video/mp4;base64,{encoded}"></video>'
+        )
+    return media_markup + '<div class="dark-mask"></div>'
 
 
 def resolve_story_layout_variant(slide):
@@ -208,6 +213,7 @@ html, body {{ margin:0; padding:0; width:{MAIN_W}px; height:{MAIN_H}px; overflow
 .stage {{ position:relative; width:{MAIN_W}px; height:{MAIN_H}px; overflow:hidden; background:radial-gradient(100% 100% at 50% 0%,#142746 0%,#091426 48%,#050914 100%); font-family:"Noto Sans CJK TC","Noto Sans CJK","Microsoft JhengHei",sans-serif; }}
 .stage::before {{ content:""; position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(135deg,rgba(7,17,34,.22),rgba(7,17,34,.08)); }}
 .broll {{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; opacity:1; }}
+.broll-image {{ animation:visualPanelDrift 22s ease-in-out infinite alternate; }}
 .stage.has-broll > .content {{ opacity:1; transition:opacity .45s ease; }}
 .stage.has-broll.broll-playing > .content,
 .stage.has-broll.broll-playing > .coin-dock,
