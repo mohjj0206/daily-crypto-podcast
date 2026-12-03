@@ -101,7 +101,7 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
             if item.get("label") else ""
         )
         metric_cards.append(
-            f'<div class="metric-card" data-reveal-index="{metric_index}">'
+            f'<div class="metric-card" data-reveal-index="{min(metric_index, len(reveal_seconds) - 1) if reveal_seconds else 0}">'
             f'{metric_label_markup}'
             f'<div class="metric-value">{html.escape(item["value"])}</div>'
             f'<div class="metric-detail">{html.escape(item["detail"])}</div>'
