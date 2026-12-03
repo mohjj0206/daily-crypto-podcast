@@ -36,7 +36,7 @@ class BrollQueryPlanningTests(unittest.TestCase):
             "title": "量子電腦威脅",
             "body": "後量子密碼學研究與量子運算",
         })
-        self.assertIn("quantum computing cybersecurity", query)
+        self.assertIn("post quantum cryptography research", query)
         self.assertNotIn("elliptic curve cryptography", query)
 
     def test_ecdsa_story_gets_digital_signature_scenes(self):
