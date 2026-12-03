@@ -2,6 +2,7 @@ import unittest
 from unittest.mock import patch
 
 import broll_engine
+import presentation
 from media.broll_query import build_search_queries, score_metadata_relevance
 
 
@@ -21,6 +22,22 @@ class BrollQueryPlanningTests(unittest.TestCase):
         self.assertIn("central bank building", queries)
         self.assertIn("central bank meeting", queries)
         self.assertIn("interest rate decision", queries)
+
+    def test_sha256_story_gets_hash_and_mining_scenes(self):
+        query = presentation.assign_broll_query({
+            "title": "先理解 SHA-256",
+            "body": "比特幣礦工調整 nonce，反覆計算雜湊，尋找符合難度的結果",
+        })
+        self.assertIn("bitcoin mining hardware", query)
+        self.assertIn("hash calculation", query)
+
+    def test_ecdsa_story_gets_digital_signature_scenes(self):
+        query = presentation.assign_broll_query({
+            "title": "ECDSA 與 Schnorr",
+            "body": "橢圓曲線數位簽章與私鑰",
+        })
+        self.assertIn("elliptic curve cryptography", query)
+        self.assertIn("digital signature verification", query)
 
     def test_asset_allocation_story_gets_portfolio_scenes(self):
         queries = build_search_queries(
