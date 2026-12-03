@@ -1526,6 +1526,7 @@ def render_main_story(story, production_core=None):
         subtitle_events=subtitle_events,
         reaction_report_path="story_host_reactions.json",
         output_label="Mini Story Main",
+        tolerance=1.25,
         integrity_extra={
             "intro_duration_seconds": 0.0,
             "outro_duration_seconds": round(OUTRO_TOTAL_DURATION, 3),
