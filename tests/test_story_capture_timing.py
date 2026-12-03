@@ -92,12 +92,13 @@ class StoryCaptureTimingTests(unittest.TestCase):
                 "-i", "color=c=black:s=64x64:r=24:d=1.3",
                 "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", source,
             ], check=True)
+            target_frames = _story_frame_count(1.03, 24)
             filters = _build_story_capture_filter(
-                0.0, 2.6, 2.0, 1.0, width=64, height=64, fps=24
+                0.0, 2.6, 2.0, 1.03, width=64, height=64, fps=24
             )
             subprocess.run([
                 "ffmpeg", "-y", "-v", "error", "-i", source,
-                "-vf", filters, "-t", "1.0", "-an", "-r", "24",
+                "-vf", filters, "-frames:v", str(target_frames), "-an", "-r", "24",
                 "-c:v", "libx264", "-preset", "ultrafast",
                 "-pix_fmt", "yuv420p", output,
             ], check=True)
@@ -106,7 +107,7 @@ class StoryCaptureTimingTests(unittest.TestCase):
                 "-of", "default=noprint_wrappers=1:nokey=1", output,
             ], check=True, capture_output=True, text=True)
             duration = float(probe.stdout.strip())
-            self.assertAlmostEqual(duration, 1.0, delta=0.08)
+            self.assertAlmostEqual(duration, target_frames / 24, delta=0.02)
 
 
 if __name__ == "__main__":
