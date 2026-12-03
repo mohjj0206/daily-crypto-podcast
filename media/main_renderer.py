@@ -624,6 +624,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     production_core.write_broll_output_report(
         "main_broll_manifest.json",
         scope=main_broll_scope,
+        report_pipeline="daily_main",
         timeline=main_visual_timeline,
         extra={
             "slide_count": len(main_visual_timeline),
