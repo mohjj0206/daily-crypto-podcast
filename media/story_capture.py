@@ -278,6 +278,8 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                     )
                     print(f"[Minimal] 已確認 Pixabay 影片正在播放：{os.path.basename(broll_path)}")
                 except Exception as broll_error:
+                    # Capture the failing element state before removing its media layer.
+                    broll_state = _broll_video_state(page)
                     # Remove only the failed media layer; retain the slide content,
                     # reveal animation, narration timing, and browser recording.
                     page.evaluate("""() => {
@@ -289,7 +291,6 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                         stage.style.background = 'radial-gradient(circle at 18% 22%, rgba(30,64,110,.72), transparent 42%), radial-gradient(circle at 82% 78%, rgba(76,29,92,.55), transparent 44%), #071426';
                       }
                     }""")
-                    broll_state = _broll_video_state(page)
                     print(
                         f"[Minimal] B-Roll 無法解碼，改用內建動態簡報背景繼續製片："
                         f"{type(broll_error).__name__}: {broll_error}；"
