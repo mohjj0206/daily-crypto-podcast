@@ -13,6 +13,7 @@ from media.story_capture import (
     _capture_offset_from_recording_duration,
     _story_frame_count,
     _story_frame_counts,
+    concat_story_segments,
 )
 from media.story_slides import _slide_html
 
