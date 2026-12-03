@@ -71,7 +71,7 @@ def _terminal_exception_from_log(log_text):
         return ""
     tail_start = traceback_indexes[-1]
     exception_pattern = re.compile(
-        r"^(?:[A-Za-z_][\\w.]*Error|RuntimeError|CalledProcessError):"
+        r"^(?:[A-Za-z_][\w.]*Error|RuntimeError|CalledProcessError):"
     )
     exception_indexes = [
         index for index in range(tail_start + 1, len(lines))
