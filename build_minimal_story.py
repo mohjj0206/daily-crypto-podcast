@@ -42,7 +42,7 @@ from media.story_slides import _broll_background_html, _slide_html, dedupe_slide
 from media.slide_motion import resolve_slide_motion
 from media.storyboard import normalize_scene
 from media.crypto_visuals import build_coin_badges_html, coin_icon_credit
-from media.story_capture import render_slide_video, _story_frame_counts
+from media.story_capture import render_slide_video, _story_frame_count, _story_frame_counts, concat_story_segments
 from media.avatar_compositor import (mux_speaker_avatars as _mux_speaker_avatars, mux_vertical_speaker_avatars as _mux_vertical_speaker_avatars)
 
 from scripts.content_integrity import build_integrity_report, write_integrity_report, update_integrity_report
@@ -91,6 +91,7 @@ IS_TEST = is_test_mode()
 
 OUTRO_DURATION = 12.0
 OUTRO_PAUSE = 1.5
+OUTRO_TOTAL_DURATION = OUTRO_DURATION
 MAIN_W, MAIN_H = media_engine.MAIN_VIDEO_WIDTH, media_engine.MAIN_VIDEO_HEIGHT
 FPS = media_engine.VIDEO_FPS
 
@@ -1013,6 +1014,18 @@ def _split_summary_lines(summary):
     return lines or [summary]
 
 
+def _story_visual_query_is_specific(value):
+    """Reject generic crypto/finance searches that cannot describe this slide's actual scene."""
+    generic = {
+        "bitcoin", "btc", "crypto", "cryptocurrency", "blockchain", "finance",
+        "financial", "research", "documentary", "data", "chart", "market",
+        "trading", "coin", "network", "digital", "technology", "token",
+        "price", "investment", "asset", "assets",
+    }
+    words = set(re.findall(r"[a-z0-9]+", str(value or "").lower()))
+    return len(words - generic) >= 2
+
+
 def build_pages(story):
     # 防呆：story 若為 None／非 dict（上游漏回傳）一律降級為空 dict，確保 .get 不崩潰。
     if not isinstance(story, dict):
@@ -1039,6 +1052,15 @@ def build_pages(story):
                 "motion": slide.get("motion") or "auto",
                 "metrics": slide.get("metrics") or [],
                 "chart": slide.get("chart"),
+                # Preserve AI-authored visual direction; dropping these fields here
+                # forced the renderer to guess generic Bitcoin/finance searches.
+                "visual_type": slide.get("visual_type") or "broll",
+                "composition": slide.get("composition") or "",
+                "visual_query": slide.get("visual_query") or slide.get("broll_query") or "",
+                "visual_prompt": slide.get("visual_prompt") or "",
+                "overlay_text": slide.get("overlay_text") or "",
+                "emphasis_words": slide.get("emphasis_words") or [],
+                "transition": slide.get("transition") or "",
                 "dialogue": slide.get("dialogue") or [],
             }
         )
@@ -1238,6 +1260,8 @@ def render_main_story(story, production_core=None):
             slide_videos = []
             broll_manifest = []
             visual_timeline_cursor = 0.0
+            # Allocate frame rounding across the whole narration timeline. Rounding
+            # each slide independently accumulates drift over 40+ slides.
             story_slide_frame_counts = _story_frame_counts(
                 [item["dur"] for item in page_data], FPS
             )
@@ -1248,11 +1272,24 @@ def render_main_story(story, production_core=None):
                 page_broll_query = ""
                 reused = False
                 try:
+                    page_dialogue = " ".join(
+                        str(
+                            group.get("text") or ""
+                            if isinstance(group, dict)
+                            else (group[1] if isinstance(group, (tuple, list)) and len(group) > 1 else "")
+                        )
+                        for group in (item["page"].get("dialogue") or [])
+                    )
                     page_broll_query = presentation.assign_broll_query({
                         "title": item["page"].get("big", story.get("topic_title", "")),
-                        "body": " ".join(item["page"].get("lines") or []),
+                        "body": " ".join(
+                            [str(line) for line in (item["page"].get("lines") or [])]
+                            + [page_dialogue]
+                        ),
                         "layout": "minimal_story",
                     })
+                    if not _story_visual_query_is_specific(page_broll_query):
+                        page_broll_query = ""
                     scene = normalize_scene(
                         {
                             **item["page"],
@@ -1262,18 +1299,32 @@ def render_main_story(story, production_core=None):
                         },
                         i + 1, fallback_query=page_broll_query,
                     )
+                    # A generic model query is not allowed to override a more specific
+                    # narration-derived scene query. If neither is specific, do not
+                    # search with unrelated crypto stock footage.
+                    if not _story_visual_query_is_specific(scene.get("visual_query")):
+                        scene["visual_query"] = (
+                            page_broll_query
+                            if _story_visual_query_is_specific(page_broll_query) else ""
+                        )
                     # Model responses often repeat the default slow_zoom_in on every page.
                     # Rotate that default deterministically; preserve any deliberately
                     # requested non-default camera move.
                     if scene.get("motion") == "slow_zoom_in":
                         scene["motion"] = resolve_slide_motion(i + 1, None)
                     item["page"].update(scene)
-                    page_broll_query = scene["visual_query"] or page_broll_query
+                    page_broll_query = scene.get("visual_query") or ""
                     preferred_image_types = ("photo",)
                     has_native_chart = bool(item["page"].get("chart"))
                     if scene["visual_type"] in ("chart", "native") and has_native_chart:
                         requested_broll = None
                         print(f"[Minimal] 第 {i + 1} 頁使用原生數據圖表作為主視覺，不疊加泛用素材。")
+                    elif not page_broll_query:
+                        requested_broll = None
+                        print(
+                            f"[Minimal] 第 {i + 1} 頁沒有足夠具體的場景搜尋詞，"
+                            "不搜尋泛用加密貨幣素材，改用原生動態背景。"
+                        )
                     else:
                         requested_broll = production_core.resolve_scene_asset(
                             page_broll_query, item["dur"],
@@ -1415,7 +1466,8 @@ def render_main_story(story, production_core=None):
                 )
 
     # 3. 拼接語音 + 片尾停頓 + 片尾音樂。
-    media_engine.create_outro_audio(OUTRO_DURATION, OUTRO_PAUSE)
+    # The pause is part of the total 12s outro, not extra time after it.
+    media_engine.create_outro_audio(OUTRO_DURATION - OUTRO_PAUSE, OUTRO_PAUSE)
     voice = concat_audio(all_audio, "story_voice.mp3")
     full_audio = concat_audio(
         [voice, "outro_pause.mp3", "outro_music.mp3"], "story_full_audio.mp3"
@@ -1423,17 +1475,26 @@ def render_main_story(story, production_core=None):
 
     # 4. 拼接所有頁面影片 + 片尾影片。
     media_engine.create_outro_frame()
-    media_engine.create_outro_video(OUTRO_DURATION)
+    media_engine.create_outro_video(OUTRO_TOTAL_DURATION)
     concat_list = "story_video_concat.txt"
     with open(concat_list, "w", encoding="utf-8") as handle:
-        for fn, frame_count in zip(slide_videos, story_slide_frame_counts):
-            handle.write(f"file '{os.path.abspath(fn)}'\\n")
-            # MP4 packet/container duration can be shorter than the encoded frame count.
-            # Explicit concat durations keep every segment on the narration clock.
-            handle.write(f"duration {frame_count / FPS:.9f}\\n")
-        handle.write(f"file '{os.path.abspath('outro.mp4')}'\\n")
-        handle.write(f"duration {OUTRO_DURATION:.9f}\\n")
-    _concat_media(concat_list, "story_base.mp4")
+        for fn in slide_videos:
+            handle.write(f"file '{os.path.abspath(fn)}'\n")
+        handle.write(f"file '{os.path.abspath('outro.mp4')}'\n")
+    # The concat demuxer with -c copy accumulated MP4 timestamp gaps across
+    # dozens of browser-recorded clips (the final output was ~2.4s short).
+    # Rebuild one continuous CFR stream from decoded frames and an exact frame budget.
+    outro_frame_count = _story_frame_count(OUTRO_TOTAL_DURATION, FPS)
+    segment_frame_counts = [*story_slide_frame_counts, outro_frame_count]
+    expected_base_frames = sum(segment_frame_counts)
+    concat_story_segments(
+        [*slide_videos, "outro.mp4"],
+        "story_base.mp4",
+        expected_base_frames,
+        frame_counts=segment_frame_counts,
+        fps=FPS,
+        crf=media_engine.VIDEO_CRF,
+    )
     _ensure_nonempty_file("story_base.mp4", "主片底片")
 
     # 5. 字幕 + 雙頭像 + 混音合成：改由 Daily 與 Mini Story 共用的 ProductionCore 統一執行。
@@ -1444,7 +1505,7 @@ def render_main_story(story, production_core=None):
     mixed = "story_mixed.mp3"
     # Story page clips end at the final TTS boundary; unlike Daily's last slide,
     # this renderer starts the outro immediately, so the encoded video is speech + outro.
-    expected_duration = dialogue_end + OUTRO_DURATION
+    expected_duration = dialogue_end + OUTRO_TOTAL_DURATION
     finalized = production_core.finalize_narrated_output(
         speech_path=full_audio,
         mixed_audio_path=mixed,
@@ -1465,18 +1526,13 @@ def render_main_story(story, production_core=None):
         subtitle_events=subtitle_events,
         reaction_report_path="story_host_reactions.json",
         output_label="Mini Story Main",
-        # A small mux/container timing drift must not discard a fully rendered episode.
-        # Keep a 5-second hard ceiling; larger differences still fail for investigation.
-        soft_duration_tolerance=5.0,
+        tolerance=1.25,
         integrity_extra={
             "intro_duration_seconds": 0.0,
-            "outro_duration_seconds": round(OUTRO_DURATION, 3),
+            "outro_duration_seconds": round(OUTRO_TOTAL_DURATION, 3),
+            "outro_music_duration_seconds": round(OUTRO_DURATION - OUTRO_PAUSE, 3),
             "outro_audio_lead_in_seconds": round(OUTRO_PAUSE, 3),
         },
-        # Story slide clips and the narration timeline can differ by a few seconds
-        # because the final outro/audio mux uses independent encoded clocks. Keep
-        # small drift as a QA warning; missing/corrupt A/V streams remain fatal.
-        tolerance=3.0,
     )
     final_duration = finalized["verified_duration"]
     return {

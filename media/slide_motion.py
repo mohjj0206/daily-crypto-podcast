@@ -186,17 +186,20 @@ def build_motion_script(duration, mode="daily", motion="auto", transition="fade"
     }
     const media = root.querySelector(".broll, .broll-bg, .visual-panel img, .visual-panel video");
     const cameraTarget = media || root.querySelector(".frame, .visual-composition, .content");
-    if (media && motionHint !== "static") {
-      play(media, cameraFrames(), {duration:duration*1000, easing:"linear"});
-    } else if (cameraTarget && motionHint !== "static") {
-      // Native fallback must visibly move too. A short, alternating camera
-      // cycle avoids leaving a no-B-roll slide visually frozen for minutes.
-      play(cameraTarget, cameraFrames(), {
+    if (cameraTarget && motionHint !== "static") {
+      // Mini Story uses repeated camera cycles for both B-roll and native slides.
+      // A single full-slide zoom is too subtle on long narration segments and
+      // can trigger the visual-stall QA gate despite valid footage being present.
+      const cameraOptions = mode === "story" ? {
         duration:9000,
         iterations:Math.max(1, Math.ceil(duration / 9)),
         direction:"alternate",
         easing:"ease-in-out"
-      });
+      } : {
+        duration:duration*1000,
+        easing:"linear"
+      };
+      play(cameraTarget, cameraFrames(), cameraOptions);
     }
     const title = root.querySelector("h1, .big");
     if (title) play(title, [

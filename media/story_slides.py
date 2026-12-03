@@ -213,7 +213,7 @@ html, body {{ margin:0; padding:0; width:{MAIN_W}px; height:{MAIN_H}px; overflow
 .stage {{ position:relative; width:{MAIN_W}px; height:{MAIN_H}px; overflow:hidden; background:radial-gradient(100% 100% at 50% 0%,#142746 0%,#091426 48%,#050914 100%); font-family:"Noto Sans CJK TC","Noto Sans CJK","Microsoft JhengHei",sans-serif; }}
 .stage::before {{ content:""; position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(135deg,rgba(7,17,34,.22),rgba(7,17,34,.08)); }}
 .broll {{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; opacity:1; }}
-.broll-image {{ animation:visualPanelDrift 22s ease-in-out infinite alternate; }}
+.broll-image {{ animation:visualPanelDrift 9s ease-in-out infinite alternate; }}
 .stage.has-broll > .content {{ opacity:1; transition:opacity .45s ease; }}
 .stage.has-broll.broll-playing > .content,
 .stage.has-broll.broll-playing > .coin-dock,
@@ -271,7 +271,20 @@ html, body {{ margin:0; padding:0; width:{MAIN_W}px; height:{MAIN_H}px; overflow
 .layout-evidence .insights {{ grid-template-columns:repeat(2,minmax(0,1fr)); }}
 .layout-quote .big {{ max-width:88%; }}
 .fit-compact.stage > .content {{ gap:12px; padding:24px 28px; }}
+.fit-compact .story-composition__content > .content {{ gap:12px; padding:18px 20px; }}
 .fit-compact .insight {{ padding:10px 14px; font-size:clamp(24px,1.5vw,30px); }}
+.fit-dense.stage > .content,
+.fit-dense .story-composition__content > .content {{ gap:6px !important; padding:10px 14px !important; }}
+.fit-dense .headline {{ gap:8px; }}
+.fit-dense .big {{ line-height:1.02 !important; letter-spacing:0 !important; }}
+.fit-dense .lower {{ gap:6px !important; }}
+.fit-dense .insights {{ gap:4px !important; }}
+.fit-dense .insight {{ min-height:0 !important; padding:5px 8px !important; line-height:1.08 !important; }}
+.fit-dense .metrics {{ gap:6px !important; }}
+.fit-dense .metric-card {{ padding:7px 9px !important; }}
+.fit-dense .metric-detail {{ line-height:1.15 !important; }}
+.fit-dense .chart-visual {{ min-height:90px !important; padding:7px 9px !important; }}
+.fit-dense .chart-row {{ margin:7px 0 !important; }}
 @media (prefers-reduced-motion: reduce) {{
   .insight,.metric-card,.chart-timed {{ transition:none !important; transform:none !important; }}
 }}
@@ -292,7 +305,8 @@ html, body {{ margin:0; padding:0; width:{MAIN_W}px; height:{MAIN_H}px; overflow
   const times = {reveal_json};
   const duration = {max(0.1, float(slide_duration)):.3f};
   let start = null;
-  const broll = document.querySelector(".broll");
+  // Only video elements expose pause()/playing; photo B-roll uses CSS camera motion.
+  const broll = document.querySelector("video.broll");
   const stage = document.querySelector(".stage");
   if (broll && stage) {{
     let brollDismissed = false;

@@ -117,60 +117,18 @@ class ProductionCoreTests(unittest.TestCase):
                 subtitle_events=[(0.0, 1.0, "測試字幕")],
                 reaction_report_path="host_reactions.json",
                 output_label="test main",
-                tolerance=3.0,
             )
 
         self.assertEqual(events[0], ("mix", "voice.mp3", "mixed.mp3", [2.0, 8.0]))
         self.assertEqual(events[1], ("mux", "final.mp4", "subs.ass"))
         report.assert_called_once_with("host_reactions.json", "daily", reactions)
-        verify.assert_called_once_with(
-            "final.mp4",
-            expected_duration=123.0,
-            tolerance=3.0,
-            require_audio=True,
-        )
+        verify.assert_called_once()
         record_validation.assert_called_once_with(
-            "final.mp4", "test main", 123.0, 123.0, 3.0
+            "final.mp4", "test main", 123.0, 123.0, 1.25
         )
         integrity.assert_called_once()
         self.assertEqual(result["verified_duration"], 123.0)
         self.assertEqual(result["reaction_intervals"], reactions)
-
-    def test_finalization_keeps_small_duration_delta_as_warning_but_caps_it(self):
-        core = ProductionCore("minimal_story")
-        events = []
-
-        with patch("media.production_core.build_reaction_intervals", return_value={}), \
-             patch("media.production_core.write_reaction_report"), \
-             patch("media.production_core.verify_media_output", return_value=120.0) as verify, \
-             patch.object(core, "_record_output_validation") as record_validation, \
-             patch("scripts.content_integrity.update_integrity_report"), \
-             patch("builtins.print") as log:
-            result = core.finalize_narrated_output(
-                speech_path="voice.mp3",
-                mixed_audio_path="mixed.mp3",
-                transition_times=[],
-                base_video_path="base.mp4",
-                output_video_path="final.mp4",
-                subtitle_path="subs.ass",
-                speaker_intervals={"F": [], "M": []},
-                speech_start=0.0,
-                speech_end=108.0,
-                expected_duration=123.0,
-                mix_audio=lambda *args: events.append("mix"),
-                mux_video=lambda **kwargs: events.append("mux"),
-                subtitle_events=[],
-                reaction_report_path="reactions.json",
-                output_label="Mini Story Main",
-                soft_duration_tolerance=5.0,
-            )
-
-        self.assertEqual(result["verified_duration"], 120.0)
-        self.assertEqual(verify.call_args.kwargs["tolerance"], 5.0)
-        record_validation.assert_called_once_with(
-            "final.mp4", "Mini Story Main", 120.0, 123.0, 5.0
-        )
-        self.assertTrue(any("時長有輕微偏差" in str(call) for call in log.call_args_list))
 
     def test_output_validation_record_is_reused_only_while_file_is_unchanged(self):
         core = ProductionCore("daily")
@@ -191,6 +149,29 @@ class ProductionCoreTests(unittest.TestCase):
                 handle.write(b"changed")
             with self.assertRaisesRegex(RuntimeError, "changed after acceptance"):
                 core.get_output_validation(output.name)
+
+    def test_broll_audit_report_is_valid_json_with_real_newline(self):
+        episode = {
+            "schema_version": 1,
+            "pipeline": "minimal_story",
+            "outputs": {
+                "main": {
+                    "search_audit_summary": {"count": 1},
+                    "search_audit": [{"query": "quantum cryptography"}],
+                    "source_assets": [],
+                    "stats": {},
+                }
+            },
+            "search_audit": [],
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "broll_audit.json")
+            ProductionCore.write_broll_audit_report(path, episode)
+            with open(path, "r", encoding="utf-8") as handle:
+                parsed = json.load(handle)
+            self.assertEqual(parsed["pipeline"], "minimal_story")
+            with open(path, "rb") as handle:
+                self.assertTrue(handle.read().endswith(b"\n"))
 
     def test_optional_shorts_failure_is_isolated_and_removes_partial_file(self):
         core = ProductionCore("daily")

@@ -26,7 +26,7 @@ def _story_frame_count(duration, fps=None):
 
 
 def _story_frame_counts(durations, fps=None):
-    """Allocate frame rounding at cumulative boundaries across the whole episode."""
+    """Distribute rounding at cumulative boundaries so slide frames sum to episode target."""
     fps = max(1, int(fps or FPS))
     counts = []
     elapsed = 0.0
@@ -41,6 +41,44 @@ def _story_frame_counts(durations, fps=None):
         counts.append(count)
         previous_boundary = boundary
     return counts
+
+
+def _capture_offset_from_recording_duration(recording_duration, record_seconds, capture_speed):
+    """Anchor trim to the actual browser recording end, not Python wall-clock timing."""
+    speed = max(1.0, min(2.0, float(capture_speed)))
+    capture_window = max(0.1, float(record_seconds) / speed)
+    return max(0.0, float(recording_duration) - capture_window)
+
+
+def _probe_recording_duration(path):
+    """Read the browser recording's actual duration before choosing its trim offset."""
+    result = subprocess.run(
+        [
+            "ffprobe", "-v", "error", "-show_entries", "format=duration",
+            "-of", "default=noprint_wrappers=1:nokey=1", path,
+        ],
+        check=True, capture_output=True, text=True, timeout=30,
+    )
+    duration = float(result.stdout.strip())
+    if not math.isfinite(duration) or duration <= 0:
+        raise RuntimeError(f"Browser recording duration is invalid: {path} ({duration})")
+    return duration
+
+
+def _probe_video_frame_count(path):
+    """Count decodable frames so timestamp gaps cannot accumulate unnoticed."""
+    result = subprocess.run(
+        [
+            "ffprobe", "-v", "error", "-select_streams", "v:0",
+            "-count_frames", "-show_entries", "stream=nb_read_frames",
+            "-of", "default=noprint_wrappers=1:nokey=1", path,
+        ],
+        check=True, capture_output=True, text=True, timeout=30,
+    )
+    frames = int(result.stdout.strip() or 0)
+    if frames <= 0:
+        raise RuntimeError(f"Video has no decodable frames: {path}")
+    return frames
 
 
 def _build_story_capture_filter(capture_offset, record_seconds, capture_speed, duration, *, width=None, height=None, fps=None, frame_count=None):
@@ -60,6 +98,104 @@ def _build_story_capture_filter(capture_offset, record_seconds, capture_speed, d
     )
 
 
+def concat_story_segments(segment_paths, output_path, target_frame_count, *, frame_counts=None, fps=None, crf="20", width=None, height=None):
+    """Rebuild one CFR stream from segments using explicit per-segment timeline durations."""
+    paths = [os.fspath(path) for path in (segment_paths or [])]
+    if not paths:
+        raise ValueError("Mini Story 沒有可串接的影片片段。")
+    fps = max(1, int(fps or FPS))
+    target_frames = max(1, int(target_frame_count))
+    width = int(width or MAIN_W)
+    height = int(height or MAIN_H)
+    expected_counts = [max(1, int(value)) for value in (frame_counts or [])]
+    if len(expected_counts) != len(paths) or sum(expected_counts) != target_frames:
+        raise ValueError(
+            "Mini Story 每段影格數必須與片段數及總影格數一致："
+            f"segments={len(paths)}, counts={len(expected_counts)}, "
+            f"sum={sum(expected_counts)}, target={target_frames}"
+        )
+    missing = [path for path in paths if not os.path.isfile(path) or os.path.getsize(path) <= 0]
+    if missing:
+        raise FileNotFoundError("Mini Story 串接缺少片段：" + ", ".join(missing[:5]))
+
+    # Validate each segment before concatenation. Only a small frame correction
+    # is acceptable; large deficits must fail at their source slide, not be
+    # hidden by freezing the final frame of the episode.
+    frame_corrections = []
+    for index, (path, expected) in enumerate(zip(paths, expected_counts)):
+        actual = _probe_video_frame_count(path)
+        correction = expected - actual
+        if correction < 0 or correction > 3:
+            raise RuntimeError(
+                f"Mini Story 第 {index + 1} 個片段影格差距過大："
+                f"expected={expected}, actual={actual}, "
+                "只允許每段最多補足 3 個缺少影格，不接受超額影格。"
+            )
+        frame_corrections.append(correction)
+
+    list_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", suffix=".concat.txt", delete=False
+        ) as handle:
+            list_path = handle.name
+            for path, frames in zip(paths, expected_counts):
+                absolute = os.path.abspath(path).replace(os.sep, "/")
+                if "'" in absolute or "\n" in absolute:
+                    raise ValueError("Mini Story 影片路徑不可包含單引號或換行。")
+                handle.write(f"file '{absolute}'\n")
+                handle.write(f"duration {frames / float(fps):.9f}\n")
+
+        expected_duration = target_frames / float(fps)
+        filters = (
+            f"fps={fps},scale={width}:{height}:flags=lanczos,setsar=1,"
+            f"trim=end_frame={target_frames},setpts=N/({fps}*TB),format=yuv420p"
+        )
+        command = [
+            "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_path,
+            "-vf", filters, "-frames:v", str(target_frames),
+            "-an", "-r", str(fps), "-c:v", "libx264",
+            "-preset", "ultrafast", "-crf", str(crf),
+            "-pix_fmt", "yuv420p", output_path,
+        ]
+        started = time.monotonic()
+        subprocess.run(command, check=True)
+        probe = subprocess.run(
+            [
+                "ffprobe", "-v", "error", "-select_streams", "v:0",
+                "-count_frames", "-show_entries", "stream=nb_read_frames,duration",
+                "-of", "json", output_path,
+            ],
+            check=True, capture_output=True, text=True,
+        )
+        metadata = json.loads(probe.stdout or "{}")
+        streams = metadata.get("streams") or []
+        if not streams:
+            raise RuntimeError("Mini Story 串接後影片沒有可讀取的影像串流。")
+        actual_frames = int(streams[0].get("nb_read_frames") or 0)
+        actual_duration = float(streams[0].get("duration") or 0.0)
+        record_stage(
+            "story_frame_accurate_concat",
+            time.monotonic() - started,
+            segment_count=len(paths),
+            expected_frames=target_frames,
+            actual_frames=actual_frames,
+            expected_duration=round(expected_duration, 6),
+            actual_duration=round(actual_duration, 6),
+            frame_corrections=frame_corrections,
+        )
+        if actual_frames != target_frames or abs(actual_duration - expected_duration) > (0.5 / fps + 0.001):
+            raise RuntimeError(
+                "Mini Story 影格精確串接驗證失敗："
+                f"expected={target_frames} frames/{expected_duration:.3f}s, "
+                f"actual={actual_frames} frames/{actual_duration:.3f}s"
+            )
+        return output_path
+    finally:
+        if list_path and os.path.exists(list_path):
+            os.remove(list_path)
+
+
 def _serialize_layout_audit(layout_audit):
     """Serialize browser layout diagnostics as valid UTF-8-friendly JSON."""
     return json.dumps(layout_audit, ensure_ascii=False)
@@ -67,6 +203,7 @@ def _serialize_layout_audit(layout_audit):
 
 BROLL_READY_TIMEOUT_MS = 12000
 BROLL_PLAY_TIMEOUT_MS = 4000
+BROLL_IMAGE_READY_TIMEOUT_MS = 4000
 
 
 def _broll_video_state(page):
@@ -113,10 +250,32 @@ def _wait_for_broll_video(page):
     return state
 
 
+def _wait_for_broll_image(page):
+    """Wait for an embedded photo to finish decoding before the browser recording starts."""
+    page.wait_for_function(
+        "() => { const img = document.querySelector('img.broll, .visual-panel__media img'); "
+        "return !!img && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0; }",
+        timeout=BROLL_IMAGE_READY_TIMEOUT_MS,
+    )
+    state = page.evaluate("""() => {
+      const img = document.querySelector('img.broll, .visual-panel__media img');
+      return img ? {
+        present:true, media_type:"image", complete:img.complete,
+        width:img.naturalWidth, height:img.naturalHeight
+      } : {present:false, media_type:"image"};
+    }""")
+    if not state.get("present") or not state.get("width") or not state.get("height"):
+        raise RuntimeError(f"B-roll image decode failed: {state}")
+    return state
+
+
 def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser, page_label, coin_context='', frame_count=None):
     total_started_at = time.monotonic()
     capture_speed = _capture_speed()
-    target_frame_count = max(1, int(frame_count)) if frame_count is not None else _story_frame_count(dur_sec, FPS)
+    target_frame_count = (
+        max(1, int(frame_count))
+        if frame_count is not None else _story_frame_count(dur_sec, FPS)
+    )
     html_doc = _slide_html(slide, reveal_seconds, broll_path, page_label, dur_sec, coin_context=coin_context)
     out_mp4 = f"story_p{idx}.mp4"
     record_seconds = dur_sec + 0.6
@@ -204,10 +363,11 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
               const shrinkByRatio = (el, ratio) => {
                 const size = parseFloat(getComputedStyle(el).fontSize);
                 const originalSize = baseFontSizes.get(el) || size;
-                const floor = Math.max(minSize(el), originalSize * 0.55);
+                const floor = minSize(el);
                 if (!Number.isFinite(size) || size <= floor + 0.1) return false;
-                // Fit proportionally; allow up to 45% reduction for unusually dense split-panel slides.
-                const factor = Math.max(0.55, Math.min(0.98, ratio * 0.97));
+                // Dense slides may shrink to the explicit readable minimum; layout spacing
+                // is compressed separately by fit-dense rather than shrinking below it.
+                const factor = Math.max(0.42, Math.min(0.98, ratio * 0.97));
                 const nextSize = Math.max(floor, size * factor);
                 if (nextSize >= size - 0.1) return false;
                 el.style.setProperty("font-size", `${nextSize.toFixed(1)}px`, "important");
@@ -217,7 +377,7 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
               for (let attempt = 0; attempt < 16 && overflows(); attempt++) {
                 fitAttempts = attempt + 1;
                 if (attempt === 0) stage.classList.add("fit-compact");
-                if (attempt === 4) stage.classList.add("fit-dense");
+                if (attempt === 2) stage.classList.add("fit-dense");
                 let changed = false;
                 const targetsNow = visibleTargets();
                 // Shrink only the paragraph/title that clips its own text box.
@@ -312,8 +472,11 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                             f"{broll_state.get('duration')}s)"
                         )
                     elif has_image:
-                        broll_state = {"present": True, "media_type": "image"}
-                        print(f"[Minimal] 已載入 Pixabay 動態照片素材：{os.path.basename(broll_path)}")
+                        broll_state = _wait_for_broll_image(page)
+                        print(
+                            f"[Minimal] 已解碼 Pixabay 動態照片素材：{os.path.basename(broll_path)} "
+                            f"({broll_state.get('width')}x{broll_state.get('height')})"
+                        )
                     else:
                         raise RuntimeError("B-roll visual element is missing from the slide DOM")
                     broll_ready = True
@@ -351,7 +514,6 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                 outcome="passed" if (not broll_path or broll_ready) else "fallback",
             )
             page.evaluate("(speed) => { window.__slideTimeScale = speed; document.getAnimations().forEach(animation => { try { animation.playbackRate = speed; } catch (_) {} }); document.querySelectorAll('video').forEach(video => { try { video.playbackRate = speed; } catch (_) {} }); }", capture_speed)
-            capture_offset = time.monotonic() - recording_started_at
             motion_started_at = time.monotonic()
             page.evaluate("() => window.startRevealTimeline && window.startRevealTimeline()")
             page.wait_for_timeout(max(1, round(record_seconds * 1000 / capture_speed)))
@@ -384,7 +546,19 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
             raise RuntimeError(
                 f"[Minimal] 第 {idx + 1} 頁錄影檔不存在或為空：{recording_path}"
             )
-        record_stage("story_slide_browser_capture", time.monotonic() - recording_started_at, slide=idx, target_seconds=round(float(dur_sec), 3), capture_speed=capture_speed)
+        recording_duration = _probe_recording_duration(recording_path)
+        capture_offset = _capture_offset_from_recording_duration(
+            recording_duration, record_seconds, capture_speed
+        )
+        record_stage(
+            "story_slide_browser_capture",
+            time.monotonic() - recording_started_at,
+            slide=idx,
+            target_seconds=round(float(dur_sec), 3),
+            capture_speed=capture_speed,
+            recording_seconds=round(recording_duration, 4),
+            capture_offset=round(capture_offset, 4),
+        )
         filters = _build_story_capture_filter(
             capture_offset, record_seconds, capture_speed, dur_sec,
             frame_count=target_frame_count,
@@ -394,7 +568,7 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
             subprocess.run(
                 [
                     "ffmpeg", "-y", "-i", recording_path,
-                    "-vf", filters, "-frames:v", str(_story_frame_count(dur_sec, FPS)),
+                    "-vf", filters, "-frames:v", str(target_frame_count),
                     "-an", "-r", str(FPS), "-c:v", "libx264",
                     "-preset", "veryfast", "-crf", media_engine.VIDEO_CRF,
                     "-pix_fmt", "yuv420p", out_mp4,
@@ -404,7 +578,43 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
         except Exception:
             record_stage("story_slide_ffmpeg_encode", time.monotonic() - encode_started_at, slide=idx, target_seconds=round(float(dur_sec), 3), capture_speed=capture_speed, outcome="failed", preset="veryfast")
             raise
-        record_stage("story_slide_ffmpeg_encode", time.monotonic() - encode_started_at, slide=idx, target_seconds=round(float(dur_sec), 3), capture_speed=capture_speed, outcome="passed", preset="veryfast")
+        encoded_duration = _probe_recording_duration(out_mp4)
+        actual_frame_count = _probe_video_frame_count(out_mp4)
+        expected_segment_duration = target_frame_count / float(FPS)
+        frame_correction = target_frame_count - actual_frame_count
+        if frame_correction < 0 or frame_correction > 3:
+            record_stage(
+                "story_slide_ffmpeg_encode",
+                time.monotonic() - encode_started_at,
+                slide=idx,
+                target_seconds=round(float(dur_sec), 3),
+                encoded_seconds=round(encoded_duration, 4),
+                target_frames=target_frame_count,
+                actual_frames=actual_frame_count,
+                frame_correction=frame_correction,
+                capture_speed=capture_speed,
+                outcome="duration_mismatch",
+                preset="veryfast",
+            )
+            raise RuntimeError(
+                f"[Minimal] 第 {idx + 1} 頁影格數差距過大："
+                f"target={target_frame_count}, actual={actual_frame_count}, "
+                "只允許逐頁補足最多 3 個缺少影格，不接受超額影格。"
+            )
+        record_stage(
+            "story_slide_ffmpeg_encode",
+            time.monotonic() - encode_started_at,
+            slide=idx,
+            target_seconds=round(float(dur_sec), 3),
+            encoded_seconds=round(encoded_duration, 4),
+            target_frames=target_frame_count,
+            actual_frames=actual_frame_count,
+            frame_correction=frame_correction,
+            expected_segment_duration=round(expected_segment_duration, 4),
+            capture_speed=capture_speed,
+            outcome="passed",
+            preset="veryfast",
+        )
     record_stage("story_slide_total", time.monotonic() - total_started_at, slide=idx, target_seconds=round(float(dur_sec), 3), capture_speed=capture_speed)
     return out_mp4
 

@@ -387,7 +387,6 @@ class ProductionCore:
         output_label,
         integrity_extra=None,
         tolerance=1.25,
-        soft_duration_tolerance=None,
     ):
         """Shared main-output path: bed mix → host/reaction composite → ffprobe → integrity."""
         with StageTimer("audio_mix", pipeline=self.pipeline, output=output_label):
@@ -412,34 +411,15 @@ class ProductionCore:
             )
 
         with StageTimer("final_output_validation", pipeline=self.pipeline, output=output_label):
-            acceptance_tolerance = (
-                max(float(tolerance), float(soft_duration_tolerance))
-                if soft_duration_tolerance is not None else float(tolerance)
-            )
             verified_duration = verify_media_output(
                 output_video_path,
                 expected_duration=float(expected_duration),
-                tolerance=acceptance_tolerance,
+                tolerance=float(tolerance),
                 require_audio=True,
             )
-            duration_delta = abs(float(verified_duration) - float(expected_duration))
-            if duration_delta > float(tolerance):
-                print(
-                    f"::warning::[{self.pipeline}] {output_label} 時長有輕微偏差 "
-                    f"{duration_delta:.2f}s（原嚴格門檻 {float(tolerance):.2f}s；"
-                    f"容許上限 {acceptance_tolerance:.2f}s），保留影片並記錄 QA。"
-                )
 
-        duration_delta = float(verified_duration) - float(expected_duration)
-        if abs(duration_delta) > 1.25:
-            print(
-                "::warning::主影片片長有輕微偏差，但影音檔案與串流有效，"
-                f"仍保留輸出：{verified_duration:.2f}s / "
-                f"目標 {float(expected_duration):.2f}s，差異 {duration_delta:+.2f}s "
-                f"（允許 ±{float(tolerance):.2f}s）。"
-            )
         self._record_output_validation(
-            output_video_path, output_label, verified_duration, expected_duration, acceptance_tolerance
+            output_video_path, output_label, verified_duration, expected_duration, tolerance
         )
         from scripts.content_integrity import update_integrity_report
         integrity = {
