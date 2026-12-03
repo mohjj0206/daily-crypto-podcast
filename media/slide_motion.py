@@ -186,10 +186,17 @@ def build_motion_script(duration, mode="daily", motion="auto", transition="fade"
     }
     const media = root.querySelector(".broll, .broll-bg, .visual-panel img, .visual-panel video");
     const cameraTarget = media || root.querySelector(".frame, .visual-composition, .content");
-    if (cameraTarget && motionHint !== "static") {
-      // Native-slide fallback also needs continuous camera motion; otherwise
-      // a missing Pixabay clip leaves a technically valid but visually frozen page.
-      play(cameraTarget, cameraFrames(), {duration:duration*1000, easing:"linear"});
+    if (media && motionHint !== "static") {
+      play(media, cameraFrames(), {duration:duration*1000, easing:"linear"});
+    } else if (cameraTarget && motionHint !== "static") {
+      // Native fallback must visibly move too. A short, alternating camera
+      // cycle avoids leaving a no-B-roll slide visually frozen for minutes.
+      play(cameraTarget, cameraFrames(), {
+        duration:9000,
+        iterations:Math.max(1, Math.ceil(duration / 9)),
+        direction:"alternate",
+        easing:"ease-in-out"
+      });
     }
     const title = root.querySelector("h1, .big");
     if (title) play(title, [
