@@ -13,6 +13,43 @@ from scripts.prebuilt_story import _mascot_banter_metrics, load_prebuilt_story, 
 
 
 class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
+    def test_build_pages_preserves_ai_authored_visual_direction(self):
+        story = {
+            "topic_title": "量子密碼專題",
+            "slides": [{
+                "big": "ECDSA 與 SHA-256 的差異",
+                "lines": ["簽章演算法", "雜湊函式"],
+                "visual_type": "photo",
+                "composition": "side_panel",
+                "visual_query": "elliptic curve cryptography digital signature",
+                "visual_prompt": "documentary photo of cryptography research",
+                "overlay_text": "兩種不同的密碼學機制",
+                "emphasis_words": ["ECDSA", "SHA-256"],
+                "transition": "wipe",
+                "dialogue": [{"role": "女", "text": "說明簽章與雜湊的差異"}],
+            }],
+        }
+        page = build_minimal_story.build_pages(story)[1]
+        for key in (
+            "visual_type", "composition", "visual_query", "visual_prompt",
+            "overlay_text", "emphasis_words", "transition",
+        ):
+            self.assertEqual(page[key], story["slides"][0][key])
+
+    def test_generic_crypto_visual_queries_are_not_accepted_as_scene_specific(self):
+        self.assertFalse(build_minimal_story._story_visual_query_is_specific(
+            "bitcoin blockchain finance documentary"
+        ))
+        self.assertFalse(build_minimal_story._story_visual_query_is_specific(
+            "bitcoin financial market trading data chart"
+        ))
+        self.assertTrue(build_minimal_story._story_visual_query_is_specific(
+            "quantum computing cryptography research"
+        ))
+        self.assertTrue(build_minimal_story._story_visual_query_is_specific(
+            "bitcoin mining rigs industrial facility"
+        ))
+
     def test_story_broll_background_renders_photo_as_image(self):
         with tempfile.TemporaryDirectory() as directory:
             image_path = os.path.join(directory, "pixabay-photo.jpg")
