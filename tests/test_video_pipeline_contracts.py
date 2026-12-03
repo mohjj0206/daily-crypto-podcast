@@ -13,19 +13,53 @@ from PIL import Image
 
 
 class SharedVideoPipelineContractTests(unittest.TestCase):
-    def test_all_programs_route_broll_requests_through_shared_policy(self):
+    def test_daily_and_mini_story_route_scene_assets_through_production_core(self):
         paths = (
             "media/main_renderer.py",
             "media/short_renderer.py",
             "build_minimal_story.py",
-            "build_special_topic.py",
-            "media/tutorial_episode.py",
-            "media/tutorial_short.py",
         )
         for path in paths:
             source = Path(path).read_text(encoding="utf-8")
+            self.assertIn("production_core.resolve_scene_asset(", source, path)
+            self.assertNotIn("broll_engine.fetch_pixabay_broll_reel(", source, path)
+
+    def test_other_programmes_keep_using_the_same_shared_broll_policy(self):
+        for path in ("build_special_topic.py", "media/tutorial_episode.py", "media/tutorial_short.py"):
+            source = Path(path).read_text(encoding="utf-8")
             self.assertIn("fetch_broll_reel(broll_engine,", source, path)
             self.assertNotIn("broll_engine.fetch_pixabay_broll_reel(", source, path)
+
+    def test_daily_and_mini_story_share_the_production_execution_core(self):
+        contracts = {
+            "media/main_renderer.py": (
+                "production_core.synthesize_segments(",
+                "production_core.append_narration_segment(",
+                "production_core.resolve_scene_asset(",
+                "production_core.finalize_narrated_output(",
+            ),
+            "build_minimal_story.py": (
+                "production_core.synthesize_grouped_segments(",
+                "production_core.append_narration_segment(",
+                "production_core.resolve_scene_asset(",
+                "production_core.finalize_narrated_output(",
+                "production_core.render_optional_output(",
+            ),
+            "media/short_renderer.py": (
+                "production_core.synthesize_segments(",
+                "production_core.resolve_scene_asset(",
+            ),
+        }
+        for path, tokens in contracts.items():
+            source = Path(path).read_text(encoding="utf-8")
+            for token in tokens:
+                self.assertIn(token, source, f"{path}: {token}")
+        daily_entry = Path("build_and_upload.py").read_text(encoding="utf-8")
+        story_entry = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        self.assertIn('ProductionCore("daily", broll_engine=broll_engine)', daily_entry)
+        self.assertIn('ProductionCore("minimal_story", broll_engine=broll_engine)', story_entry)
+        self.assertIn("production_core=production_core", daily_entry)
+        self.assertIn("production_core=production_core", story_entry)
 
     def test_all_video_formats_use_shared_single_line_subtitle_timing(self):
         paths = (
