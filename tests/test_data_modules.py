@@ -387,6 +387,25 @@ class OnchainModuleTests(unittest.TestCase):
 
 
 class PriceModuleTests(unittest.TestCase):
+    def test_yahoo_daily_close_query_builds_utc_period_and_returns_exchange_dates(self):
+        from data.prices import fetch_yahoo_daily_closes
+
+        start = date(2026, 12, 1)
+        end = date(2026, 12, 2)
+        timestamp = int(datetime(2026, 12, 1, tzinfo=timezone.utc).timestamp())
+        payload = {"chart": {"result": [{
+            "meta": {"exchangeTimezoneName": "UTC"},
+            "timestamp": [timestamp],
+            "indicators": {"quote": [{"close": [91234.5]}]},
+        }]}}
+        with patch("data.prices.fetch_json", return_value=payload) as fetch:
+            result = fetch_yahoo_daily_closes("USDTWD=X", start, end)
+
+        self.assertEqual(result, {start: 91234.5})
+        self.assertIn("period1=", fetch.call_args.args[0])
+        self.assertIn("period2=", fetch.call_args.args[0])
+        self.assertIn("interval=1d", fetch.call_args.args[0])
+
     def test_source_datetime_normalizes_to_utc(self):
         parsed = parse_source_datetime("2026-01-01T08:00:00+08:00")
         self.assertEqual(parsed.isoformat(), "2026-01-01T00:00:00+00:00")

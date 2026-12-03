@@ -12,7 +12,7 @@ from media.avatars import create_speaker_avatars
 from media.branding import (create_intro_frame, create_outro_frame, create_outro_video, prepare_intro_audio, render_intro_video)
 from media.avatar_compositor import mux_speaker_avatars, mux_tutorial_avatars, mux_vertical_speaker_avatars
 from media.broadcast_subtitles import write_broadcast_ass
-from media.ffmpeg_utils import concat_media, verify_media_output
+from media.ffmpeg_utils import concat_media, verify_media_output, write_concat_manifest
 from media.subtitles import (
     _resolve_reveal_timestamps,
     fmt_ass_t,
@@ -1079,6 +1079,25 @@ class TimelineModuleTests(unittest.TestCase):
                 ensure_nonempty_file(empty, "empty")
             with self.assertRaises(FileNotFoundError):
                 ensure_nonempty_file(os.path.join(directory, "missing.mp4"), "missing")
+
+
+class FfmpegConcatManifestTests(unittest.TestCase):
+    def test_manifest_uses_real_newlines_and_separate_duration_directives(self):
+        with tempfile.TemporaryDirectory() as directory:
+            first = os.path.join(directory, "story_p0.mp4")
+            outro = os.path.join(directory, "outro.mp4")
+            manifest = os.path.join(directory, "concat.txt")
+            write_concat_manifest([(first, 12.5), (outro, 8.0)], manifest)
+            with open(manifest, encoding="utf-8") as handle:
+                content = handle.read()
+            lines = content.splitlines()
+            self.assertEqual(len(lines), 4)
+            self.assertEqual(lines[0], f"file '{first}'")
+            self.assertEqual(lines[1], "duration 12.500000000")
+            self.assertEqual(lines[2], f"file '{outro}'")
+            self.assertEqual(lines[3], "duration 8.000000000")
+            self.assertNotIn("\\\\n", content)
+            self.assertTrue(content.endswith("\n"))
 
 
 if __name__ == "__main__":
