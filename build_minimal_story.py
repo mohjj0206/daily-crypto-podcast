@@ -60,7 +60,7 @@ from scripts.story_research import (
 )
 
 from media.timeline import (NarrationTimeline, append_speaker_interval, rebase_speaker_intervals, distribute_reveal_timestamps as _distribute_reveal_impl)
-from media.tts import synthesize_segments
+from media.production_core import ProductionCore
 from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.broll_policy import attach_output_validation, fetch_broll_reel, format_broll_attribution, write_broll_report
 from media.story_subtitles import (
@@ -1095,9 +1095,10 @@ def build_custom_story(material, prices):
 
 
 # ── 極簡高留白舞台 HTML ──────────────────────────────────
-def synth_dialogues(groups, prefix):
-    """groups: list of (role, text)。回傳 [(idx, fn, display, dur), ...]。"""
-    return synthesize_segments(
+def synth_dialogues(groups, prefix, production_core=None):
+    """相容入口：單組口播也透過 Daily／Mini Story 共用 ProductionCore 批次服務。"""
+    core = production_core or ProductionCore("minimal_story", broll_engine=broll_engine)
+    return core.synthesize_segments(
         enumerate(groups),
         lambda item: media_engine.synth_audio_segment(item, prefix),
         max_workers=5,
@@ -1253,7 +1254,10 @@ def _mux_story_avatars(video_path, audio_path, output_path, subtitle_path, speak
         raise
 
 
-def render_main_story(story):
+def render_main_story(story, production_core=None):
+    production_core = production_core or ProductionCore(
+        "minimal_story", broll_engine=broll_engine
+    )
     # Reject overlength scripts before generating any TTS files. The later measured
     # duration gate remains authoritative because speaking rate varies by language.
     spoken_chars = _story_spoken_char_count(story)
@@ -1762,7 +1766,10 @@ def _select_minimal_short_story_pages(all_pages, max_duration=90.0):
     return selected
 
 
-def render_short_story(story, main_result):
+def render_short_story(story, main_result, production_core=None):
+    production_core = production_core or ProductionCore(
+        "minimal_story", broll_engine=broll_engine
+    )
     W, H = media_engine.SHORT_VIDEO_WIDTH, media_engine.SHORT_VIDEO_HEIGHT
     all_pages = main_result["pages"]
     # Preserve a continuous story arc and its complete ending within 90 seconds.
