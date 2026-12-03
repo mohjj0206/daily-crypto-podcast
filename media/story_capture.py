@@ -17,18 +17,26 @@ MAIN_H = media_engine.MAIN_VIDEO_HEIGHT
 FPS = media_engine.VIDEO_FPS
 
 
+def _story_frame_count(duration, fps=None):
+    """Return the nearest frame-aligned length for one narrated slide."""
+    fps = max(1, int(fps or FPS))
+    seconds = max(0.1, float(duration))
+    return max(1, int(round(seconds * fps)))
+
+
 def _build_story_capture_filter(capture_offset, record_seconds, capture_speed, duration, *, width=None, height=None, fps=None):
-    """Trim browser setup, retime accelerated capture, and preserve exact narration duration."""
+    """Trim browser setup and retime capture to a deterministic frame-aligned duration."""
     width = int(width or MAIN_W)
     height = int(height or MAIN_H)
-    fps = int(fps or FPS)
+    fps = max(1, int(fps or FPS))
     speed = max(1.0, min(2.0, float(capture_speed)))
+    target_duration = _story_frame_count(duration, fps) / fps
     return (
         f"trim=start={max(0.0, float(capture_offset)):.6f}:duration={max(0.1, float(record_seconds) / speed):.6f},"
         f"setpts={speed:.6f}*(PTS-STARTPTS),fps={fps},"
         f"scale={width}:{height}:flags=lanczos,"
         "tpad=stop_mode=clone:stop_duration=1,"
-        f"trim=duration={max(0.1, float(duration)):.6f},format=yuv420p"
+        f"trim=duration={target_duration:.6f},format=yuv420p"
     )
 
 
@@ -45,7 +53,7 @@ def _broll_video_state(page):
     """Return browser decode diagnostics without allowing diagnostics to mask capture errors."""
     try:
         return page.evaluate("""() => {
-          const video = document.querySelector('.broll');
+          const video = document.querySelector('video.broll, .visual-panel__media video');
           if (!video) return {present:false};
           return {
             present:true, readyState:video.readyState, networkState:video.networkState,
@@ -62,7 +70,7 @@ def _broll_video_state(page):
 def _wait_for_broll_video(page):
     """Wait for decoded frames or an explicit media error, then confirm playback advances."""
     page.wait_for_function(
-        "() => { const v = document.querySelector('.broll'); "
+        "() => { const v = document.querySelector('video.broll, .visual-panel__media video'); "
         "return !!v && (v.readyState >= 2 || !!v.error); }",
         timeout=BROLL_READY_TIMEOUT_MS,
     )
@@ -71,7 +79,7 @@ def _wait_for_broll_video(page):
         raise RuntimeError(f"B-roll decode error: {state['error']}")
     if not state.get("present") or state.get("readyState", 0) < 2:
         raise RuntimeError(f"B-roll did not reach decoded-frame state: {state}")
-    page.evaluate("() => document.querySelector('.broll').play()")
+    page.evaluate("() => document.querySelector('video.broll, .visual-panel__media video').play()")
     page.wait_for_function(
         "() => { const v = document.querySelector('.broll'); "
         "return !!v && (v.currentTime > 0.15 || !!v.error); }",
@@ -267,24 +275,42 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
             broll_ready = False
             if broll_path:
                 try:
-                    # A corrupt/unsupported/slow B-roll asset must not abort an otherwise
-                    # valid episode. Keep the slide's own designed background and overlays.
-                    broll_state = _wait_for_broll_video(page)
-                    broll_ready = True
-                    print(
-                        f"[Minimal] B-Roll 解碼並開始播放：{os.path.basename(broll_path)} "
-                        f"({broll_state.get('width')}x{broll_state.get('height')}, "
-                        f"{broll_state.get('duration')}s)"
+                    # Full-bleed clips and side-panel clips use different DOM containers.
+                    # Image assets are rendered as <img> and do not need video decoding.
+                    has_video = page.evaluate(
+                        "() => !!document.querySelector('video.broll, .visual-panel__media video')"
                     )
-                    print(f"[Minimal] 已確認 Pixabay 影片正在播放：{os.path.basename(broll_path)}")
+                    has_image = page.evaluate(
+                        "() => !!document.querySelector('img.broll, .visual-panel__media img')"
+                    )
+                    if has_video:
+                        broll_state = _wait_for_broll_video(page)
+                        print(
+                            f"[Minimal] B-Roll 解碼並開始播放：{os.path.basename(broll_path)} "
+                            f"({broll_state.get('width')}x{broll_state.get('height')}, "
+                            f"{broll_state.get('duration')}s)"
+                        )
+                    elif has_image:
+                        broll_state = {"present": True, "media_type": "image"}
+                        print(f"[Minimal] 已載入 Pixabay 動態照片素材：{os.path.basename(broll_path)}")
+                    else:
+                        raise RuntimeError("B-roll visual element is missing from the slide DOM")
+                    broll_ready = True
                 except Exception as broll_error:
                     # Capture the failing element state before removing its media layer.
                     broll_state = _broll_video_state(page)
-                    # Remove only the failed media layer; retain the slide content,
-                    # reveal animation, narration timing, and browser recording.
                     page.evaluate("""() => {
-                      const video = document.querySelector('.broll');
-                      if (video) { try { video.pause(); } catch (_) {} video.remove(); }
+                      const video = document.querySelector('video.broll, .visual-panel__media video');
+                      if (video) { try { video.pause(); } catch (_) {} }
+                      const panel = video && video.closest('.visual-panel');
+                      if (panel) panel.remove();
+                      else if (video) video.remove();
+                      const image = document.querySelector('img.broll, .visual-panel__media img');
+                      if (image) {
+                        const imagePanel = image.closest('.visual-panel');
+                        if (imagePanel) imagePanel.remove();
+                        else image.remove();
+                      }
                       const stage = document.querySelector('.stage');
                       if (stage) {
                         stage.classList.remove('has-broll');
@@ -292,7 +318,7 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                       }
                     }""")
                     print(
-                        f"[Minimal] B-Roll 無法解碼，改用內建動態簡報背景繼續製片："
+                        f"[Minimal] B-Roll 無法載入，改用內建動態簡報背景繼續製片："
                         f"{type(broll_error).__name__}: {broll_error}；"
                         f"video_state={json.dumps(broll_state, ensure_ascii=False)}"
                     )
@@ -344,7 +370,7 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
             subprocess.run(
                 [
                     "ffmpeg", "-y", "-i", recording_path,
-                    "-vf", filters, "-t", f"{dur_sec:.6f}",
+                    "-vf", filters, "-frames:v", str(_story_frame_count(dur_sec, FPS)),
                     "-an", "-r", str(FPS), "-c:v", "libx264",
                     "-preset", "veryfast", "-crf", media_engine.VIDEO_CRF,
                     "-pix_fmt", "yuv420p", out_mp4,
