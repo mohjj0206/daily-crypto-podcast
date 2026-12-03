@@ -37,13 +37,13 @@ def _atomic_json(path, payload):
 
 
 def normalize_query(value):
-    text = re.sub(r"\\s+", " ", str(value or "")).strip().lower()
+    text = re.sub(r"\s+", " ", str(value or "")).strip().lower()
     return text[:240]
 
 
 def _query_values(value, *, first_only=False):
     """Read scalar/list queries and safely recover legacy stringified query lists."""
-    values = value if isinstance(value, (list, tuple, set)) else [value]
+    values = list(value) if isinstance(value, (list, tuple, set)) else [value]
     if len(values) == 1 and isinstance(values[0], str):
         raw = values[0].strip()
         if raw.startswith("[") and raw.endswith("]"):
@@ -99,6 +99,7 @@ def _extract_run_query_metrics(audit_path, qa_report_path=None):
     events = report.get("search_audit") or []
     metrics = {}
     selected_queries = set()
+    selected_asset_ids = set()
     for event in events:
         if not isinstance(event, dict):
             continue
@@ -117,6 +118,11 @@ def _extract_run_query_metrics(audit_path, qa_report_path=None):
                 row["attempts"] += 1
                 row["candidate_count"] += max(0, int(event.get("candidate_count") or 0))
         if name in {"selected", "image_selected", "image_fallback_selected", "image_only_fallback_selected"}:
+            asset_id = str(event.get("asset_id") or "").strip()
+            if asset_id and asset_id in selected_asset_ids:
+                continue
+            if asset_id:
+                selected_asset_ids.add(asset_id)
             for query in queries:
                 row = metrics.setdefault(query, {
                     "attempts": 0, "candidate_count": 0, "selected_assets": 0,
@@ -133,16 +139,6 @@ def _extract_run_query_metrics(audit_path, qa_report_path=None):
                 })
                 row["visual_rejections"] += 1
 
-    selected_asset_ids = {
-        str(event.get("asset_id") or "").strip()
-        for event in events
-        if isinstance(event, dict)
-        and event.get("event") in {
-            "selected", "image_selected", "image_fallback_selected",
-            "image_only_fallback_selected",
-        }
-        and str(event.get("asset_id") or "").strip()
-    }
     for asset in report.get("source_assets") or []:
         if not isinstance(asset, dict):
             continue

@@ -106,15 +106,26 @@ class BrollQueryFallbackTests(unittest.TestCase):
             self.assertTrue(os.path.isfile(result))
             self.assertEqual(calls, ["bitcoin blockchain", "digital ledger"])
 
-    def test_crypto_fallback_queries_cover_channel_visuals(self):
-        expected = {
-            "bitcoin trading chart",
-            "cryptocurrency exchange trading",
-            "crypto market ticker",
-            "bull market bear market trading",
-        }
-        self.assertTrue(expected.issubset(set(broll_engine._CRYPTO_FALLBACK_QUERIES)))
-        self.assertEqual(len(broll_engine._CRYPTO_FALLBACK_QUERIES), 4)
+    def test_crypto_fallback_queries_are_contextual_not_universal(self):
+        market = broll_engine._contextual_fallback_queries(
+            ["bitcoin price decline", "financial market chart"]
+        )
+        quantum = broll_engine._contextual_fallback_queries(
+            ["bitcoin quantum computer", "quantum processor"]
+        )
+        unrelated = broll_engine._contextual_fallback_queries(
+            ["bitcoin quantum computer", "cybersecurity"]
+        )
+        self.assertEqual(market, [
+            "financial market chart analysis", "trader analyzing market screens",
+        ])
+        self.assertEqual(quantum, [
+            "quantum computing laboratory", "quantum processor research lab",
+        ])
+        self.assertFalse(any("trading" in query for query in quantum))
+        self.assertEqual(unrelated, [
+            "quantum computing laboratory", "quantum processor research lab",
+        ])
 
 
 class BrollImageOnlyFallbackTests(unittest.TestCase):
