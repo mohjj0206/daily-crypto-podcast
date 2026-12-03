@@ -1465,6 +1465,9 @@ def render_main_story(story, production_core=None):
         subtitle_events=subtitle_events,
         reaction_report_path="story_host_reactions.json",
         output_label="Mini Story Main",
+        # A small mux/container timing drift must not discard a fully rendered episode.
+        # Keep a 5-second hard ceiling; larger differences still fail for investigation.
+        soft_duration_tolerance=5.0,
         integrity_extra={
             "intro_duration_seconds": 0.0,
             "outro_duration_seconds": round(OUTRO_DURATION, 3),
