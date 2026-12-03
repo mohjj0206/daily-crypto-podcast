@@ -1272,36 +1272,45 @@ def render_main_story(story, production_core=None):
     pages = build_pages(story)
     broll_engine.reset_episode_rotation()
 
-    # 1. 逐頁合成 TTS，算出每頁時長與字幕事件。
+    # 1. 所有頁面的 TTS 一次送入共用 worker pool；完成後再依頁面還原，
+    #    避免舊架構逐頁等待 TTS、讓同一支影片的 TTS 批次彼此序列化。
     page_data = []
     subtitle_events = []
     narration_segments = []
     narration_timeline = NarrationTimeline()
     speaker_intervals = narration_timeline.speaker_intervals
     all_audio = []
-    global_index = 0
-    for page in pages:
-        groups = page["dialogue"]
-        synth = synth_dialogues(groups, f"story_line{global_index}_")
-        global_index += len(groups)
+    dialogue_groups = [list(page.get("dialogue") or []) for page in pages]
+    grouped_synth = production_core.synthesize_grouped_segments(
+        dialogue_groups,
+        lambda item: media_engine.synth_audio_segment(item, "story_line"),
+        max_workers=5,
+        context="Mini Story",
+    )
+    for page_index, (page, groups, synth) in enumerate(
+        zip(pages, dialogue_groups, grouped_synth)
+    ):
         page_start = narration_timeline.cursor
         page_audio = []
-        for idx, fn, display, dur in synth:
-            role = groups[idx][0] if idx < len(groups) else "男"
-            segment_start, segment_end = narration_timeline.append(role, dur)
-            narration_segments.append({
-                "segment": len(narration_segments) + 1, "speaker": role,
-                "start_seconds": round(segment_start, 3),
-                "end_seconds": round(segment_end, 3), "text": display,
-            })
+        reveal_segments = []
+        for local_index, (global_index, fn, display, dur) in enumerate(synth):
+            role = groups[local_index][0] if local_index < len(groups) else "男"
+            narration_segments.append(
+                production_core.append_narration_segment(
+                    narration_timeline, role, dur, display,
+                    len(narration_segments) + 1,
+                )
+            )
+            segment = narration_segments[-1]
+            segment_start = segment["start_seconds"]
+            segment_end = segment["end_seconds"]
             subtitle_events.append((segment_start, segment_end, display))
             page_audio.append(fn)
+            reveal_segments.append(
+                (groups[local_index][1] if local_index < len(groups) else display, dur)
+            )
         page_dur = narration_timeline.cursor - page_start
-        page_audio_path = concat_audio(page_audio, f"story_page_{len(page_data)}.mp3")
-        reveal_segments = [
-            (groups[idx][1] if idx < len(groups) else display, dur)
-            for idx, _fn, display, dur in synth
-        ]
+        page_audio_path = concat_audio(page_audio, f"story_page_{page_index}.mp3")
         reveal = distribute_reveal(
             len(page["lines"]), page_dur, reveal_segments
         )
