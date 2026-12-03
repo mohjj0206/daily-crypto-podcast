@@ -10,6 +10,20 @@ from media import story_capture, story_slides
 
 
 class SlideReadabilityTests(unittest.TestCase):
+    def test_story_renderer_keeps_editorial_card_surfaces_after_shared_css(self):
+        source = inspect.getsource(story_slides._slide_html)
+        self.assertIn("background:rgba(10,25,46,.94)", source)
+        self.assertIn("border:1px solid rgba(148,180,220,.30)", source)
+        self.assertIn(".layout-comparison .insights", source)
+        self.assertIn(".layout-process .insights", source)
+        self.assertNotIn(".stage .metric-card,.stage .panel,.stage .insight", source)
+
+    def test_story_reveal_is_started_by_capture_timeline_and_cumulatively_keeps_points(self):
+        source = inspect.getsource(story_slides._slide_html)
+        self.assertIn("window.startRevealTimeline", source)
+        self.assertIn('classList.toggle("is-revealed"', source)
+        self.assertIn('nodes[i].classList.add("done")', source)
+
     def test_story_slides_fit_inside_the_upper_eighty_percent_before_recording(self):
         capture_source = inspect.getsource(story_capture.render_slide_video)
         slide_source = inspect.getsource(story_slides._slide_html)
