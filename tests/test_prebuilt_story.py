@@ -5,7 +5,7 @@ import os
 import tempfile
 import unittest
 
-from scripts.prebuilt_story import load_prebuilt_story
+from scripts.prebuilt_story import load_prebuilt_story, source_sha256, _mascot_banter_metrics
 
 
 class PrebuiltStoryTests(unittest.TestCase):
@@ -37,7 +37,11 @@ class PrebuiltStoryTests(unittest.TestCase):
                     "visual_query": "bitcoin research",
                     "motion": "slow_zoom_in",
                     "source_sections": ["第一幕：研究背景"],
-                    "dialogue": [{"role": "男", "text": "研究背景與核心問題。" * 20}],
+                    "dialogue": [
+                        {"role": "男", "text": "研究背景與核心問題。" * 20},
+                        {"role": "男", "text": "汪，本汪先把風險拆清楚。"},
+                        {"role": "女", "text": "本喵同意，先看證據再下結論。"},
+                    ],
                 },
                 {
                     "big": "風險分析",
@@ -48,7 +52,11 @@ class PrebuiltStoryTests(unittest.TestCase):
                     "visual_query": "cryptocurrency risk analysis",
                     "motion": "pan_left",
                     "source_sections": ["第二幕：風險分析"],
-                    "dialogue": [{"role": "女", "text": "風險、限制與結論。" * 20}],
+                    "dialogue": [
+                        {"role": "女", "text": "風險、限制與結論。" * 20},
+                        {"role": "男", "text": "尾巴先不搖，數據先看完。"},
+                        {"role": "女", "text": "喵，先把數據看完再搖尾巴。"},
+                    ],
                 },
             ],
         }
@@ -67,6 +75,17 @@ class PrebuiltStoryTests(unittest.TestCase):
     def _identity_normalizer(raw, _news, _prices, require_source=False):
         return json.loads(raw)
 
+    def test_checked_in_quantum_story_package_has_matching_source_and_mascot_banter(self):
+        root = os.path.dirname(os.path.dirname(__file__))
+        source = os.path.join(root, "CHATGPT.TXT")
+        prebuilt = os.path.join(root, "CHATGPT_MINI_STORY.json")
+        with open(prebuilt, "r", encoding="utf-8") as handle:
+            package = json.load(handle)
+        self.assertEqual(package["source"]["sha256"], source_sha256(source))
+        metrics = _mascot_banter_metrics(package["story"])
+        self.assertGreaterEqual(metrics["mascot_moment_count"], 3)
+        self.assertGreaterEqual(metrics["banter_exchange_count"], 2)
+
     def test_accepts_matching_source_and_complete_chapter_coverage(self):
         with tempfile.TemporaryDirectory() as directory:
             material, source, prebuilt, story = self._fixture(directory)
@@ -78,7 +97,10 @@ class PrebuiltStoryTests(unittest.TestCase):
             self.assertEqual(normalized["slides"], story["slides"])
             self.assertEqual(audit["section_count"], 2)
             self.assertEqual(audit["slide_count"], 2)
-            self.assertEqual(audit["spoken_chars"], 20 * (len("研究背景與核心問題。") + len("風險、限制與結論。")) + len("今天開始研究。") + len("以上是研究結論。"))
+            expected_spoken = sum(len(item["text"]) for item in story["opening"] + story["closing"]) + sum(len(line["text"]) for slide in story["slides"] for line in slide["dialogue"])
+            self.assertEqual(audit["spoken_chars"], expected_spoken)
+            self.assertEqual(audit["mascot_moment_count"], 4)
+            self.assertGreaterEqual(audit["banter_exchange_count"], 2)
 
     def test_rejects_stale_prebuilt_file_after_source_edit(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -35,6 +35,10 @@ media.story_slides now uses one compact stylesheet rather than conflicting layer
 
 The reveal controller starts only when the capture pipeline calls window.startRevealTimeline. Visual points accumulate as narration advances. KPI cards and chart panels use the same reveal timestamps. In story mode, the shared motion engine no longer pre-animates all metric cards and chart rows at page start; it animates them when their reveal class is applied.
 
+## Two-host identity and editorial banter
+
+Mini Story uses the same hosts as Daily: 男 is 比特汪 and 女 is 以太喵. The prebuilt narration must preserve their recognizable personalities rather than becoming a neutral two-voice audiobook. Each episode includes 3–5 context-specific cold-joke or mascot-banter moments, with at least two genuine back-and-forth exchanges. The lines belong in dialogue and must be spoken; visual-only jokes do not count. The shared catchphrase bank in `knowledge_base/host_catchphrases.json` is a style reference, not a list to copy mechanically. Serious risk disclosures remain serious.
+
 ## Safety and compatibility
 
 - Narration remains the source of truth and is not shortened by the visual planner.

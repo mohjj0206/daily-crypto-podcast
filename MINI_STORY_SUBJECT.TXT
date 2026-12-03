@@ -43,7 +43,13 @@
 - 男主持人＝比特汪：負責主線、破題、提問、追問、提出一般觀眾的疑惑，有時提出質疑或反例。
 - 女主持人＝以太喵：負責拆解機制、研究證據、數據與反方觀點，也可以主動質疑男主持人的推論。
 - 兩人是有個性的共同主持人，不是輪流念百科全書；對話要自然、有來有往，避免每一頁都固定一問一答的僵化模板。
-- 可以自然使用 1～2 句符合當集情境的貓狗冷笑話或互相吐槽；不可硬塞、不可連續堆疊、不可犧牲研究資訊。
+- 每集必須有 3～5 個符合本集主題與當下情緒的以太喵／比特汪角色笑點或冷笑話；其中至少 2 組是兩位主持人有來有往的接梗／互相吐槽，不是只有單人自稱「喵」或「汪」。
+- 先閱讀 knowledge_base/host_catchphrases.json，參考兩位主持人的 opening_reactions、skeptical_pushback、banter_pairs、analytical_transitions 與 closing_encouragement；可改寫成符合本集內容的原創笑點，不要每集照抄同一句。
+- 笑點必須寫進 CHATGPT.TXT 的實際主持人口播段落，並同步出現在 CHATGPT_MINI_STORY.json 的 opening、slides[].dialogue 或 closing；不能只放在編輯備註、visual_prompt、lines、metadata 或另設未播出的欄位。
+- 每組接梗至少有一來一往兩句，角色要正確：男＝比特汪、女＝以太喵。台詞要聽得出貓狗個性，可用「本汪／汪」、「本喵／喵」、尾巴、貓爪、罐罐、狗碗等意象，但要配合當頁議題創作。
+- 笑點要跟著情緒走：技術解釋可用比喻型冷笑話，市場恐慌可用緩和情緒但不嘲笑受害者的吐槽，風險與重大安全議題以嚴肅說明為主，不能在重大風險揭露中硬插笑話。
+- 不可為了梗改動事實、數字、來源、風險強度或結論；不可把市場參與者、受害者或虧損觀眾當笑柄；不可連續堆梗或每頁都硬塞。笑點是主持人互動的調味，不是研究內容的替代品。
+- 完稿後檢查 JSON 的實際 dialogue：至少 3 段帶有可辨識貓狗角色語氣的口播，至少 1 組相鄰的男女主持人接梗；若不足，必須補寫後再交付。
 - 不得模仿或提及其他創作者、頻道或品牌的寫作風格。
 
 ======================================================================
@@ -374,7 +380,7 @@ https://github.com/mohjj0206/daily-crypto-podcast
 
 每次收到新主題時：
 1. 先讀取 main 分支的 MINI_STORY_SUBJECT.TXT，將本檔當成完整製作規格。
-2. 同時讀取目前 main 分支的 docs/MINISTORY_CHATGPT_PREPRODUCTION.md、docs/MINISTORY_EDITORIAL_SLIDE_SYSTEM.md、docs/MINISTORY_TEXT_SUBTITLE_EDITORIAL_QA.md、docs/PRODUCTION_RULES.md，以及目前 CHATGPT.TXT／CHATGPT_MINI_STORY.json，確認最新程式契約與既有格式。
+2. 同時讀取目前 main 分支的 docs/MINISTORY_CHATGPT_PREPRODUCTION.md、docs/MINISTORY_EDITORIAL_SLIDE_SYSTEM.md、docs/MINISTORY_TEXT_SUBTITLE_EDITORIAL_QA.md、docs/PRODUCTION_RULES.md、knowledge_base/host_catchphrases.json，以及目前 CHATGPT.TXT／CHATGPT_MINI_STORY.json，確認最新程式契約、主持人口吻素材與既有格式。
 3. 讀取目前程式使用的 scripts/prebuilt_story.py、scripts/story_schema.py、scripts/story_research.py；以當前 main 分支實際程式為準，避免沿用已過時欄位或錯誤假設。
 4. 先完成主題研究與完整 CHATGPT.TXT，再根據最終版 TXT 產生 CHATGPT_MINI_STORY.json。
 5. 兩份檔案必須在同一個變更批次更新；不要只更新其中一份。

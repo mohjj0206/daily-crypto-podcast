@@ -47,7 +47,7 @@ from media.avatar_compositor import (mux_speaker_avatars as _mux_speaker_avatars
 
 from scripts.content_integrity import build_integrity_report, write_integrity_report, update_integrity_report
 
-from scripts.prebuilt_story import load_prebuilt_story
+from scripts.prebuilt_story import load_prebuilt_story, _mascot_banter_metrics
 
 from scripts.story_research import (
     _custom_target_range,
@@ -1907,16 +1907,19 @@ def _broll_attribution_text(production_core=None):
 
 
 def write_story_editorial_audit(story):
-    """Record which mascot catchphrases were offered and actually spoken."""
+    """Record mascot catchphrase candidates and actual two-host banter."""
     dialogue_items = []
     for role, spoken in (story.get("opening") or []):
         dialogue_items.append((role, str(spoken)))
     for slide in (story.get("slides") or []):
         for role, spoken in (slide.get("dialogue") or []):
             dialogue_items.append((role, str(spoken)))
+    for role, spoken in (story.get("closing") or []):
+        dialogue_items.append((role, str(spoken)))
 
     all_spoken = "\n".join(text for _role, text in dialogue_items)
     used = [phrase for phrase in STORY_CATCHPHRASE_CANDIDATES if phrase in all_spoken]
+    mascot_metrics = _mascot_banter_metrics(story)
     payload = {
         "candidate_phrases": STORY_CATCHPHRASE_CANDIDATES,
         "used_candidate_phrases": used,
@@ -1925,9 +1928,15 @@ def write_story_editorial_audit(story):
             "以太喵": sum(1 for role, _text in dialogue_items if role == "女"),
             "比特汪": sum(1 for role, _text in dialogue_items if role == "男"),
         },
-        "mascot_expression_count": sum(
-            1 for _role, text in dialogue_items
-            if re.search(r"喵|汪|貓|猫|狗|本喵|本汪", text)
+        "mascot_expression_count": mascot_metrics["mascot_moment_count"],
+        "mascot_moment_count": mascot_metrics["mascot_moment_count"],
+        "banter_exchange_count": mascot_metrics["banter_exchange_count"],
+        "mascot_banter_lines": mascot_metrics["mascot_banter_lines"],
+        "mascot_editorial_status": (
+            "pass"
+            if mascot_metrics["mascot_moment_count"] >= 3
+            and mascot_metrics["banter_exchange_count"] >= 2
+            else "review_required"
         ),
     }
     with open("story_editorial_audit.json", "w", encoding="utf-8") as handle:
@@ -1978,6 +1987,9 @@ def main():
     print("[Minimal 1/4] 依 CHATGPT.TXT 原稿整理雙人旁白與分鏡...")
     story = build_custom_story(material, prices)
 
+    if not STORY_CATCHPHRASE_CANDIDATES:
+        _guidance, picked = sample_host_catchphrases()
+        STORY_CATCHPHRASE_CANDIDATES[:] = picked
     write_story_editorial_audit(story)
     print("[Minimal 3/4] 合成完整資訊圖解主片與 Shorts...")
     main_result = render_main_story(story, production_core=production_core)

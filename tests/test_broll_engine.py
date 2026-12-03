@@ -733,6 +733,17 @@ class BrollEpisodeReuseTests(unittest.TestCase):
 
 
 class BrollEpisodeBudgetTests(unittest.TestCase):
+    def test_default_asset_budget_covers_long_mini_story_episode(self):
+        from unittest.mock import patch
+        from media import broll_budget
+
+        with patch.dict(os.environ, {
+            "BROLL_MAX_DOWNLOADS": "",
+            "BROLL_MAX_IMAGE_API_REQUESTS": "",
+        }):
+            self.assertEqual(broll_budget._limit("downloads"), 60)
+            self.assertEqual(broll_budget._limit("image_api_requests"), 12)
+
     def test_budget_limits_are_atomic_and_reset_per_episode(self):
         from unittest.mock import patch
         from media import broll_budget
