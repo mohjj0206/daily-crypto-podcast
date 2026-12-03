@@ -1,3 +1,7 @@
+==
+這是給 CHATGPT 的提示詞 說明: 
+新 Mini Story 主題：比特幣的量子電腦威脅，依 MINI_STORY_SUBJECT.TXT 全規格製作兩份檔案。
+==
 《幣看深潛》MINI STORY 主題製作總提示詞
 檔名：MINI_STORY_SUBJECT.TXT
 用途：每次製作新 Mini Story 時，只替換最下方「本集唯一主題」欄位。其餘規則均為固定製作規格，不得要求使用者重複提供。
