@@ -14,7 +14,7 @@ FRAME_BYTES = FRAME_WIDTH * FRAME_HEIGHT * 3
 # not hard limits on how long an editorial slide may remain on screen.
 VISUAL_QA_PROFILES = {
     "short": {"sample_interval_seconds": 1.5, "max_samples": 48, "still_run_warning_seconds": 4.5},
-    "main": {"sample_interval_seconds": 6.0, "max_samples": 360, "still_run_warning_seconds": 24.0},
+    "main": {"sample_interval_seconds": 3.0, "max_samples": 600, "still_run_warning_seconds": 24.0},
 }
 
 
@@ -36,7 +36,8 @@ def _frame_luma_metrics(frame):
 
 def analyze_frame_samples(frame_bytes, *, width=FRAME_WIDTH, height=FRAME_HEIGHT,
                           black_mean_threshold=None, black_std_threshold=None,
-                          duplicate_difference_threshold=None, stall_ratio_threshold=None):
+                          duplicate_difference_threshold=None, stall_ratio_threshold=None,
+                          sample_interval_seconds=6.0):
     """Analyze concatenated RGB24 frames using validated operator-configurable thresholds."""
     if any(value is None for value in (
         black_mean_threshold, black_std_threshold,
@@ -63,7 +64,7 @@ def analyze_frame_samples(frame_bytes, *, width=FRAME_WIDTH, height=FRAME_HEIGHT
             "status": "warning",
         }
 
-    luma_means, black_count, differences = [], 0, []
+    luma_means, black_indices, differences = [], [], []
     previous = None
     for index in range(frame_count):
         start = index * frame_size
@@ -71,7 +72,7 @@ def analyze_frame_samples(frame_bytes, *, width=FRAME_WIDTH, height=FRAME_HEIGHT
         mean, deviation = _frame_luma_metrics(frame)
         luma_means.append(mean)
         if mean < black_mean_threshold and deviation < black_std_threshold:
-            black_count += 1
+            black_indices.append(index)
         if previous is not None:
             diff = sum(abs(a - b) for a, b in zip(frame, previous)) / frame_size
             differences.append(diff)
@@ -84,18 +85,54 @@ def analyze_frame_samples(frame_bytes, *, width=FRAME_WIDTH, height=FRAME_HEIGHT
     duplicate_ratio = duplicate_count / len(differences) if differences else 0.0
     longest_still_run = 0
     current_still_run = 0
-    for difference in differences:
+    current_still_start = None
+    longest_still_start = None
+    for pair_index, difference in enumerate(differences):
         if difference <= duplicate_difference_threshold:
+            if current_still_start is None:
+                current_still_start = pair_index
             current_still_run += 1
-            longest_still_run = max(longest_still_run, current_still_run)
+            if current_still_run > longest_still_run:
+                longest_still_run = current_still_run
+                longest_still_start = current_still_start
         else:
             current_still_run = 0
+            current_still_start = None
+    interval = max(0.001, float(sample_interval_seconds or 6.0))
+    longest_still_start_seconds = (
+        round(longest_still_start * interval, 3)
+        if longest_still_start is not None else None
+    )
+    longest_still_end_seconds = (
+        round((longest_still_start + longest_still_run) * interval, 3)
+        if longest_still_start is not None else None
+    )
+    black_runs = []
+    for index in black_indices:
+        if not black_runs or index > black_runs[-1][-1] + 1:
+            black_runs.append([index])
+        else:
+            black_runs[-1].append(index)
+    longest_black_run = max((len(run) for run in black_runs), default=0)
+    black_count = len(black_indices)
+    black_ratio = black_count / frame_count if frame_count else 0.0
+    persistent_black = longest_black_run >= 2 or black_ratio >= 0.01
     warnings = []
-    if black_count:
+    observations = []
+    if black_count and not persistent_black:
+        observations.append({
+            "code": "isolated_dark_frame",
+            "count": black_count,
+            "timestamps_seconds": [round(index * interval, 3) for index in black_indices],
+            "message": "僅有孤立的近黑抽樣影格，視為轉場觀察項，不單獨阻擋發布",
+        })
+    if persistent_black:
         warnings.append({
             "code": "dark_frames_detected", "count": black_count,
-            "ratio": round(black_count / frame_count, 4),
-            "message": "抽樣影格中出現近乎全黑畫面，需確認是否為預期轉場",
+            "ratio": round(black_ratio, 4),
+            "timestamps_seconds": [round(index * interval, 3) for index in black_indices],
+            "longest_consecutive_samples": longest_black_run,
+            "message": "連續或占比明顯的近乎全黑畫面，需要修正",
         })
     if len(differences) >= 3 and duplicate_ratio >= stall_ratio_threshold:
         warnings.append({
@@ -110,6 +147,10 @@ def analyze_frame_samples(frame_bytes, *, width=FRAME_WIDTH, height=FRAME_HEIGHT
         "near_duplicate_pair_count": duplicate_count,
         "near_duplicate_ratio": round(duplicate_ratio, 4),
         "longest_still_run_samples": longest_still_run,
+        "longest_still_run_start_seconds": longest_still_start_seconds,
+        "longest_still_run_end_seconds": longest_still_end_seconds,
+        "dark_frame_timestamps_seconds": [round(index * interval, 3) for index in black_indices],
+        "observations": observations,
         "average_luma": round(sum(luma_means) / len(luma_means), 3),
         "minimum_luma": round(min(luma_means), 3),
         "average_frame_difference": round(
@@ -161,7 +202,7 @@ def analyze_rendered_video(path, duration_seconds, *, pipeline="unknown", label=
             ],
             check=True, capture_output=True, timeout=90,
         )
-        metrics = analyze_frame_samples(result.stdout)
+        metrics = analyze_frame_samples(result.stdout, sample_interval_seconds=effective_interval)
         still_run_seconds = round(
             metrics.get("longest_still_run_samples", 0) * effective_interval, 3
         )
@@ -179,6 +220,8 @@ def analyze_rendered_video(path, duration_seconds, *, pipeline="unknown", label=
             metrics["warnings"].append({
                 "code": "long_still_run_suspected",
                 "duration_seconds": still_run_seconds,
+                "start_seconds": metrics.get("longest_still_run_start_seconds"),
+                "end_seconds": metrics.get("longest_still_run_end_seconds"),
                 "threshold_seconds": still_limit,
                 "message": "連續抽樣畫面長時間幾乎沒有變化，請檢查該段是否過度靜止",
             })

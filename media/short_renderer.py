@@ -496,8 +496,8 @@ body {{
 .short-stage .brand {{ display:none !important; }}
 .short-stage .panel {{
   position:absolute !important; left:7% !important; right:7% !important;
-  top:34% !important; bottom:auto !important; width:auto !important; height:auto !important;
-  max-height:54% !important; min-height:0 !important; padding:0 !important; overflow:hidden !important;
+  top:30% !important; bottom:auto !important; width:auto !important; height:auto !important;
+  max-height:57% !important; min-height:0 !important; padding:0 !important; overflow:hidden !important;
   border:0 !important; border-radius:0 !important; background:transparent !important;
   box-shadow:none !important; backdrop-filter:none !important;
 }}
@@ -515,15 +515,15 @@ body {{
 }}
 .short-stage .points {{
   position:relative !important; display:block !important; width:100% !important;
-  min-height:260px !important; margin:12px 0 0 !important; padding:0 !important;
+  min-height:210px !important; margin:10px 0 0 !important; padding:0 !important;
   text-align:center !important;
 }}
 .short-stage .points li {{
   position:absolute !important; inset:0 !important; display:flex !important;
   align-items:center !important; justify-content:center !important; gap:18px !important;
-  margin:0 !important; padding:30px 24px !important; border:2px solid rgba(125,211,252,.55) !important;
+  margin:0 !important; padding:18px 18px !important; border:2px solid rgba(125,211,252,.55) !important;
   border-radius:22px !important; color:#fff !important; background:rgba(5,12,25,.76) !important;
-  font-size:42px !important; font-weight:900 !important; line-height:1.32 !important;
+  font-size:36px !important; font-weight:900 !important; line-height:1.32 !important;
   text-align:left !important; text-shadow:0 3px 18px rgba(0,0,0,.95) !important;
   opacity:0 !important; visibility:hidden !important; transform:translateY(24px) scale(.97) !important;
   transition:opacity .32s ease,transform .32s ease,visibility .32s ease !important;
@@ -534,8 +534,8 @@ body {{
   border-color:#fbbf24 !important; box-shadow:0 16px 42px rgba(0,0,0,.34),0 0 28px rgba(251,191,36,.16) !important;
 }}
 .short-stage .beat-index {{
-  flex:0 0 66px; display:grid; place-items:center; width:66px; height:66px;
-  border-radius:50%; color:#07101f; background:#fbbf24; font-size:26px; font-weight:950;
+  flex:0 0 54px; display:grid; place-items:center; width:54px; height:54px;
+  border-radius:50%; color:#07101f; background:#fbbf24; font-size:22px; font-weight:950;
 }}
 .short-stage .beat-copy {{ display:block; min-width:0; }}
 .short-stage .points li[data-beat="hook"] .beat-index {{ background:#38bdf8; }}
@@ -605,19 +605,56 @@ function updateSpeakerCue() {{
 }}
 
 requestAnimationFrame(updateSpeakerCue);
+window.shortLayoutDiagnostics = () => {{
+  const panel = document.querySelector(".panel");
+  const rect = panel.getBoundingClientRect();
+  return {{
+    viewport: [window.innerWidth, window.innerHeight],
+    panel: [Math.round(rect.left), Math.round(rect.top), Math.round(rect.width), Math.round(rect.height)],
+    panelScrollHeight: panel.scrollHeight,
+    panelClientHeight: panel.clientHeight,
+    pointFontSizes: [...document.querySelectorAll(".beat-copy")].map(node => getComputedStyle(node).fontSize)
+  }};
+}};
 window.fitShortLayout = () => {{
   const panel = document.querySelector(".panel");
   const points = [...document.querySelectorAll(".points li")];
-  for (let attempt = 0; attempt < 12 && panel.scrollHeight > panel.clientHeight + 1; attempt++) {{
-    for (const point of points) {{
-      const copy = point.querySelector(".beat-copy") || point;
+  const copies = points.map(point => point.querySelector(".beat-copy") || point);
+  panel.style.top = "30%";
+  panel.style.maxHeight = "57%";
+  for (let attempt = 0; attempt < 24 && panel.scrollHeight > panel.clientHeight + 1; attempt++) {{
+    for (let index = 0; index < points.length; index++) {{
+      const copy = copies[index];
       const size = parseFloat(getComputedStyle(copy).fontSize);
-      if (size > 28) copy.style.fontSize = `${{size - 1}}px`;
+      if (size > 20) copy.style.fontSize = Math.max(20, size - 1) + "px";
+      if (size <= 25) {{
+        points[index].style.padding = "10px 12px";
+        const badge = points[index].querySelector(".beat-index");
+        if (badge) {{
+          badge.style.width = "44px";
+          badge.style.height = "44px";
+          badge.style.flexBasis = "44px";
+          badge.style.fontSize = "19px";
+        }}
+      }}
     }}
   }}
+  if (panel.scrollHeight > panel.clientHeight + 1) {{
+    panel.style.top = "27%";
+    panel.style.maxHeight = "60%";
+    const symbol = panel.querySelector(".symbol");
+    if (symbol) {{
+      symbol.style.fontSize = "26px";
+      symbol.style.marginBottom = "8px";
+    }}
+    const list = panel.querySelector(".points");
+    if (list) list.style.minHeight = "180px";
+  }}
+  const rect = panel.getBoundingClientRect();
   return document.documentElement.scrollWidth <= {SHORT_VIDEO_WIDTH} &&
     document.documentElement.scrollHeight <= {SHORT_VIDEO_HEIGHT} &&
-    panel.scrollHeight <= panel.clientHeight + 1;
+    panel.scrollHeight <= panel.clientHeight + 1 &&
+    rect.bottom <= window.innerHeight * 0.90;
 }};
 </script>
 </body></html>"""
@@ -643,7 +680,11 @@ window.fitShortLayout = () => {{
                     page.set_content(short_html, wait_until="load")
                     page.evaluate("() => document.fonts.ready.then(() => true)")
                     if not page.evaluate("() => window.fitShortLayout()"):
-                        raise ValueError("Short-video HTML exceeds its safe area.")
+                        diagnostics = page.evaluate("() => window.shortLayoutDiagnostics()")
+                        raise ValueError(
+                            "Short-video HTML exceeds its safe area after adaptive fitting: "
+                            + str(diagnostics)
+                        )
                     capture_preroll = 0.75
                     page.wait_for_timeout(round(capture_preroll * 1000))
                     capture_offset = time.monotonic() - recording_started_at

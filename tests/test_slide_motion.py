@@ -13,6 +13,13 @@ class SlideMotionTests(unittest.TestCase):
         self.assertIn("pan_left", script)
         self.assertIn("duration = 14.0", script)
 
+    def test_native_slide_fallback_keeps_camera_motion_when_broll_is_missing(self):
+        script = build_motion_script(120, "daily", "pan_left")
+        self.assertIn('const cameraTarget = media || root.querySelector(".frame, .visual-composition, .content")', script)
+        self.assertIn('play(cameraTarget, cameraFrames()', script)
+        self.assertIn('duration:9000', script)
+        self.assertIn('iterations:Math.max(1, Math.ceil(duration / 9))', script)
+
     def test_script_animates_charts_metrics_and_process_layouts(self):
         script = build_motion_script(18, "story", "auto")
         for selector in (".chart-bar", ".metric-value", ".metric-card",

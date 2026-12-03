@@ -91,6 +91,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: |
+            history_db
             assets/production_learning_history.json
             assets/broll_learning_policy.json
           key: production-learning-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -307,37 +308,13 @@ jobs:
         run: |
           python3 -m scripts.production_failure_diagnostics --pipeline daily --log production_render.log
 
-      - name: Commit production self-learning history
-        # 正式製片後持久保存選題、B-Roll 搜尋成敗、視覺驗證與渲染效能；測試模式不污染學習資料。
-        if: ${{ always() && inputs.test_mode != true }}
-        working-directory: ${{ github.workspace }}
-        continue-on-error: true
-        run: |
-          set -euo pipefail
-          WORKSPACE="${GITHUB_WORKSPACE:?GITHUB_WORKSPACE is not set}"
-          unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
-          if ! git -C "$WORKSPACE" rev-parse --show-toplevel >/dev/null 2>&1; then
-            echo "::error::學習紀錄提交失敗：GITHUB_WORKSPACE 不是有效的 Git repository；資料仍由 Actions cache 保存。"
-            exit 1
-          fi
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          LEARNING_PATHS="history_db assets/production_learning_history.json assets/broll_history.json assets/broll_learning_policy.json"
-          if [ -n "$(git -C "$WORKSPACE" status --porcelain -- $LEARNING_PATHS)" ]; then
-            for path in history_db assets/production_learning_history.json assets/broll_history.json assets/broll_learning_policy.json; do
-              [ -e "$WORKSPACE/$path" ] && git -C "$WORKSPACE" add -- "$path"
-            done
-            git -C "$WORKSPACE" commit -m "chore: update production self-learning history"
-            git -C "$WORKSPACE" -c rebase.autoStash=true pull --rebase origin main
-            git -C "$WORKSPACE" push origin main
-          fi
-
       - name: Save cross-run production learning history
         id: save_learning_history
-        if: ${{ always() }}
+        if: ${{ always() && inputs.test_mode != true }}
         uses: actions/cache/save@v4
         with:
           path: |
+            history_db
             assets/production_learning_history.json
             assets/broll_learning_policy.json
           key: production-learning-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}

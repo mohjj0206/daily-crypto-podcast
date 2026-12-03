@@ -657,7 +657,7 @@ class RenderedVisualQATests(unittest.TestCase):
         )
 
     def test_main_visual_qa_profile_has_enough_samples_for_long_episodes(self):
-        self.assertEqual(profile_for_output("daily_main", "main")["max_samples"], 360)
+        self.assertEqual(profile_for_output("daily_main", "main")["max_samples"], 600)
 
     def test_still_warning_threshold_respects_actual_sampling_resolution(self):
         profile = profile_for_output("daily_main", "main")
@@ -693,14 +693,14 @@ class RenderedVisualQATests(unittest.TestCase):
             with open(video_path, "wb") as handle:
                 handle.write(b"placeholder")
             with patch("media.visual_qa.subprocess.run", return_value=SimpleNamespace(
-                stdout=bright * 4
+                stdout=bright * 5
             )):
                 result = analyze_rendered_video(
                     video_path, 3600.0, pipeline="daily_main", label="main"
                 )
-        self.assertEqual(result["sample_interval_seconds"], 10.0)
+        self.assertEqual(result["sample_interval_seconds"], 6.0)
         self.assertTrue(result["sampling_resolution_limited"])
-        self.assertEqual(result["still_run_detection_limit_seconds"], 30.0)
+        self.assertEqual(result["still_run_detection_limit_seconds"], 24.0)
         self.assertIn(
             "long_still_run_suspected",
             [item["code"] for item in result["warnings"]],
