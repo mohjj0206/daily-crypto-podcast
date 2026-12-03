@@ -808,7 +808,7 @@ class BrollEpisodeBudgetTests(unittest.TestCase):
         daily_source = Path(".github/workflows/render.yml").read_text(encoding="utf-8")
         self.assertRegex(
             daily_source,
-            r"build:\n\\s+runs-on: ubuntu-24.04\n\\s+timeout-minutes: 180(?:\n|$)",
+            r"build:\n\s+runs-on: ubuntu-24.04\n\s+timeout-minutes: 180(?:\n|$)",
         )
         self.assertNotRegex(
             daily_source,
