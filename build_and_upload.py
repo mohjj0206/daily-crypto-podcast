@@ -14,7 +14,7 @@ import youtube_uploader
 import daily_learner
 from scripts.production import is_test_mode, youtube_upload_enabled
 from scripts.orchestrator import require_publish_ready
-from media.broll_policy import attach_output_validation, format_broll_attribution, write_broll_report
+from media.broll_policy import attach_output_validation, format_broll_attribution
 from media.ffmpeg_utils import verify_media_output
 from media.production_core import ProductionCore
 
@@ -106,15 +106,9 @@ def main():
             sdata, mdata, dca_data, chart_paths, config,
             production_core=production_core,
         )
-        main_broll_manifest = broll_engine.get_episode_manifest()
-        main_broll_audit = broll_engine.get_episode_audit()
-        main_broll_summary = broll_engine.get_episode_audit_summary()
-        main_broll_stats = broll_engine.get_episode_stats()
+        main_broll_data = production_core.get_broll_scope(production_core.main_broll_scope)
         short_video_path = None
-        short_broll_manifest = []
-        short_broll_audit = []
-        short_broll_summary = {}
-        short_broll_stats = {}
+        short_broll_data = {"source_assets": [], "search_audit": [], "search_audit_summary": {}, "stats": {}}
         short_video_path = production_core.render_optional_output(
             lambda: media_engine.render_short_video(
                 sdata, mdata, config, production_core=production_core
@@ -123,33 +117,28 @@ def main():
             "Daily Shorts",
         )
         if short_video_path:
-            # Shorts 與主片共用同集素材輪換狀態，但報表必須只記錄 Shorts 新增項目。
-            # 以主片完成時的快照長度切出增量，避免主片素材在 Shorts 統計中重複計算。
-            current_manifest = broll_engine.get_episode_manifest()
-            current_audit = broll_engine.get_episode_audit()
-            short_broll_manifest = current_manifest[len(main_broll_manifest):]
-            short_broll_audit = current_audit[len(main_broll_audit):]
-            short_broll_summary = broll_engine.get_episode_audit_summary(
-                audit=short_broll_audit,
-                manifest=short_broll_manifest,
-            )
-            short_broll_stats = broll_engine.get_episode_stats_delta(main_broll_stats)
+            short_broll_data = production_core.get_broll_scope(production_core.short_broll_scope)
             print(f"[Shorts] 短片渲染完成：{short_video_path}")
     finally:
         tech_chart_dir.cleanup()
 
-    # 以共用 schema 保存主片與 Shorts 各自的素材搜尋稽核。
-    broll_manifest = main_broll_manifest + short_broll_manifest
-    broll_report = write_broll_report(
+    # Daily 與 Mini Story 使用同一個 ProductionCore episode/output scope 與報告 schema。
+    broll_manifest = main_broll_data["source_assets"] + short_broll_data["source_assets"]
+    broll_report = production_core.write_broll_episode_report(
         "daily_broll_manifest.json",
-        broll_engine,
-        "daily",
-        source_assets=broll_manifest,
-        search_audit=main_broll_audit + short_broll_audit,
-        search_audit_summary={"main": main_broll_summary, "short": short_broll_summary},
-        stats={"main": main_broll_stats, "short": short_broll_stats},
         extra={"scopes": ["main", "short"]},
     )
+    broll_report["search_audit_summary"] = {
+        "main": main_broll_data["search_audit_summary"],
+        "short": short_broll_data["search_audit_summary"],
+    }
+    broll_report["stats"] = {
+        "main": main_broll_data["stats"],
+        "short": short_broll_data["stats"],
+    }
+    with open("daily_broll_manifest.json", "w", encoding="utf-8") as handle:
+        json.dump(broll_report, handle, ensure_ascii=False, indent=2)
+        handle.write("\\n")
     with open("daily_broll_audit.json", "w", encoding="utf-8") as handle:
         json.dump(
             {
