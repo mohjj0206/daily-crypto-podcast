@@ -910,15 +910,11 @@ class BrollOutputScopeTests(unittest.TestCase):
             Path(__file__).resolve().parents[1] / "build_and_upload.py"
         ).read_text(encoding="utf-8")
         self.assertIn(
-            "short_broll_manifest = current_manifest[len(main_broll_manifest):]",
+            "production_core.get_broll_scope(production_core.short_broll_scope)",
             source,
         )
-        self.assertIn(
-            "short_broll_audit = current_audit[len(main_broll_audit):]",
-            source,
-        )
-        self.assertIn(
-            "short_broll_stats = broll_engine.get_episode_stats_delta(main_broll_stats)",
-            source,
-        )
+        self.assertIn("production_core.write_broll_episode_report(", source)
+        self.assertNotIn("broll_engine.get_episode_manifest()", source)
+        self.assertNotIn("broll_engine.get_episode_audit()", source)
+        self.assertNotIn("broll_engine.get_episode_stats()", source)
 
