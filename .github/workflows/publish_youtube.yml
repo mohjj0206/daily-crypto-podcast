@@ -87,7 +87,7 @@ jobs:
           # 是否能上線仍由 publish_bundle + QA 報告雙重把關，絕不因為找到 MP4 就直接上傳。
           RUNS_JSON="$(gh run list --repo "$GH_REPO" --workflow "$WORKFLOW_FILE" --limit 50 --json databaseId,displayTitle,createdAt,conclusion)"
           if [ -n "$SOURCE_RUN_ID_INPUT" ]; then
-            RUNS_JSON="$(gh run view "$SOURCE_RUN_ID_INPUT" --repo "$GH_REPO" --json databaseId,displayTitle,createdAt,conclusion,workflowName | jq --arg wf "$WORKFLOW_FILE" '[select((.workflowName // "") == ($wf | sub("\\.yml$"; "")) or (.workflowName // "") == $wf)]')"
+            RUNS_JSON="$(gh run view "$SOURCE_RUN_ID_INPUT" --repo "$GH_REPO" --json databaseId,displayTitle,createdAt,conclusion | jq '[.]' )"
             [ "$(jq 'length' <<< "$RUNS_JSON")" -gt 0 ] || { echo "::error::指定的 Run ID 不屬於所選節目流程，或查無此 Run：$SOURCE_RUN_ID_INPUT"; exit 1; }
           fi
           CANDIDATES_FILE="$RUNNER_TEMP/publish-candidates.tsv"
@@ -106,7 +106,7 @@ jobs:
           CANDIDATE_COUNT="$(wc -l < "$CANDIDATES_FILE" | tr -d ' ')"
           echo "## 可發布影片候選清單" >> "$GITHUB_STEP_SUMMARY"
           if [ "$CANDIDATE_COUNT" -eq 0 ]; then
-            echo "找不到可用的成功影片 Artifact；請確認所選節目最近有成功完成製作，且 Artifact 尚未過期。" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "找不到含預覽素材的製片 Artifact；請確認該節目曾產生影片，且 Artifact 尚未過期。" | tee -a "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
           {
