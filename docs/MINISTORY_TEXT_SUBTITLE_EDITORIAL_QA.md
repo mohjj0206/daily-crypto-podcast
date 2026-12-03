@@ -36,7 +36,7 @@
 ## 預製 JSON 主持人角色梗驗收補充
 
 - 預製 JSON 路徑必須讀取與 DAILY 共用的 `knowledge_base/host_catchphrases.json` 作為主持人口吻參考。
-- 每集至少 3 段實際口播角色梗，且至少 1 組相鄰的男女主持人接梗；完整稽核包含 `mascot_moment_count`、`banter_exchange_count` 與實際台詞。
+- 每集至少 3 段實際口播角色梗，且至少 2 組相鄰的男女主持人接梗；完整稽核包含 `mascot_moment_count`、`banter_exchange_count` 與實際台詞。
 - 候選口頭禪存在但實際口播為零，或只有單人角色詞而沒有雙人互動，不可視為通過。
 - `CHATGPT.TXT` 與 JSON 的 SHA-256 綁定不變；新增笑點時兩份檔案必須同步更新。
 
