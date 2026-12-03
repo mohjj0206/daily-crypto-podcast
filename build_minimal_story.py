@@ -62,7 +62,7 @@ from scripts.story_research import (
 from media.timeline import (NarrationTimeline, append_speaker_interval, rebase_speaker_intervals, distribute_reveal_timestamps as _distribute_reveal_impl)
 from media.production_core import ProductionCore
 from media.emotional_reactions import build_reaction_intervals, write_reaction_report
-from media.broll_policy import attach_output_validation, fetch_broll_reel, format_broll_attribution, write_broll_report
+from media.broll_policy import attach_output_validation, format_broll_attribution, write_broll_report
 from media.story_subtitles import (
     build_ass as _build_story_ass_impl,
     clean_subtitle_text as _clean_story_subtitle_impl,
@@ -1302,8 +1302,8 @@ def render_main_story(story, production_core=None):
                 )
             )
             segment = narration_segments[-1]
-            segment_start = segment["start_seconds"]
-            segment_end = segment["end_seconds"]
+            segment_end = narration_timeline.cursor
+            segment_start = segment_end - float(dur)
             subtitle_events.append((segment_start, segment_end, display))
             page_audio.append(fn)
             reveal_segments.append(
@@ -2056,6 +2056,7 @@ def write_metadata(story, main_result):
 def main():
     # 正式故事影片完成後預設上傳；測試模式永遠只產生預覽。
     enable_yt = youtube_upload_enabled(default=True, test_mode=IS_TEST)
+    production_core = ProductionCore("minimal_story", broll_engine=broll_engine)
     print(f"=== 極簡故事圖解線啟動 [{TODAY_STR}]（測試模式:{IS_TEST}）===")
     prices = fetch_opening_prices()
 
@@ -2070,19 +2071,17 @@ def main():
 
     write_story_editorial_audit(story)
     print("[Minimal 3/4] 合成完整資訊圖解主片與 Shorts...")
-    main_result = render_main_story(story)
+    main_result = render_main_story(story, production_core=production_core)
     create_thumbnail(story)
-    short_total = 0.0
-    short_video_path = None
-    try:
-        short_total = render_short_story(story, main_result)
-        short_video_path = "story_short.mp4"
+    short_result = production_core.render_optional_output(
+        lambda: render_short_story(story, main_result, production_core=production_core),
+        "story_short.mp4",
+        "Minimal Story Shorts",
+    )
+    short_total = float(short_result or 0.0)
+    short_video_path = "story_short.mp4" if short_result is not None else None
+    if short_video_path:
         print(f"[Minimal Shorts] 短片渲染完成，長度 {short_total:.1f}s")
-    except Exception as short_error:
-        # 主片已先完成；Shorts 失敗只記錄並略過，不得中止主片上傳。
-        if os.path.exists("story_short.mp4"):
-            os.remove("story_short.mp4")
-        print(f"::warning::Minimal Story Shorts 製作失敗，略過短片；主片流程繼續：{type(short_error).__name__}: {short_error}")
 
     # The main-story manifest is initially written before Shorts rendering.
     # Refresh it here so the final artifact contains searches and assets from both outputs.
