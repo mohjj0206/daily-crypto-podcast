@@ -65,6 +65,8 @@ class ProductionCoreTests(unittest.TestCase):
     def test_scene_asset_resolver_reuses_only_validated_matching_asset(self):
         core = ProductionCore("minimal_story", broll_engine=object())
         with tempfile.NamedTemporaryFile(suffix=".mp4") as asset:
+            asset.write(b"validated video fixture")
+            asset.flush()
             with patch("media.production_core.fetch_broll_reel", return_value=asset.name) as fetch, \
                  patch.object(core, "_validate_video_asset", return_value=True) as validate:
                 first = core.resolve_scene_asset(
