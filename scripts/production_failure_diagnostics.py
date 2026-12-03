@@ -60,6 +60,36 @@ def _log_evidence(path, max_lines=120, max_chars=12000):
     }
 
 
+def _terminal_exception_from_log(log_text):
+    """Return only the exception at the end of the final traceback, not caught warnings."""
+    lines = [line.strip() for line in str(log_text or "").splitlines() if line.strip()]
+    traceback_indexes = [
+        index for index, line in enumerate(lines)
+        if "Traceback (most recent call last):" in line
+    ]
+    if not traceback_indexes:
+        return ""
+    tail_start = traceback_indexes[-1]
+    exception_pattern = re.compile(
+        r"^(?:[A-Za-z_][\\w.]*Error|RuntimeError|CalledProcessError):"
+    )
+    exception_indexes = [
+        index for index in range(tail_start + 1, len(lines))
+        if exception_pattern.match(lines[index])
+    ]
+    if not exception_indexes:
+        return ""
+    exception_index = exception_indexes[-1]
+    api_markers = ("503", "429", "quota", "rate limit", "resource_exhausted")
+    if any(
+        marker in line.lower()
+        for line in lines[exception_index + 1:]
+        for marker in api_markers
+    ):
+        return ""
+    return lines[exception_index]
+
+
 def _classify_failure(build_outcome, job_status, log_text, failed_steps=None):
     text = str(log_text or "").lower()
     failed_step_ids = {
@@ -74,10 +104,6 @@ def _classify_failure(build_outcome, job_status, log_text, failed_steps=None):
             "github_release_publish_failed",
             "影片製作階段已完成，但 GitHub Release 預覽資產發布失敗",
         )
-    # A terminal Python exception is stronger evidence than an earlier provider
-    # warning: API retries can be logged before a later deterministic code defect.
-    if re.search(r"\b(?:NameError|UnboundLocalError|SyntaxError|IndentationError|AttributeError|TypeError)\b", text, re.IGNORECASE):
-        return "render_code_error", "影片渲染程式發生未處理的 Python 錯誤"
     # Prefer the terminal slide-layout failure so production learning points to
     # the stage that actually stopped the render.
     if "failed final layout verification" in text or "slide layout verification" in text:
@@ -92,11 +118,7 @@ def _classify_failure(build_outcome, job_status, log_text, failed_steps=None):
     # blocked by the editorial publish gate; this is not an external API outage.
     if "failed the editorial visual-quality gate" in text or "publishing blocked" in text:
         return "editorial_visual_quality_gate_failed", "主影片已完成技術渲染，但未通過編輯視覺品質發布門檻"
-    terminal_errors = re.findall(
-        r"(?im)^\s*(?:[A-Za-z_][\w.]*Error|RuntimeError):[^\n]*$",
-        str(log_text or ""),
-    )
-    terminal_error = terminal_errors[-1].lower() if terminal_errors else ""
+    terminal_error = _terminal_exception_from_log(log_text).lower()
     if terminal_error and any(marker in terminal_error for marker in ("503", "429", "quota", "rate limit")):
         return "external_ai_or_api_unavailable", "外部 AI/API 服務回應失敗、限流或額度不足"
     if terminal_error and str(build_outcome).lower() == "failure":
