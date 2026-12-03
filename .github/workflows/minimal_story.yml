@@ -311,9 +311,9 @@ jobs:
         if: ${{ always() }}
         continue-on-error: true
         run: |
-          python3 -m scripts.production_telemetry_report \\
-            --stage-input production_stage_timings.jsonl \\
-            --ai-input ai_provider_usage.jsonl \\
+          python3 -m scripts.production_telemetry_report \
+            --stage-input production_stage_timings.jsonl \
+            --ai-input ai_provider_usage.jsonl \
             --output production_telemetry_summary.json
 
       - name: Upload final production diagnostics
