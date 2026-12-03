@@ -49,6 +49,24 @@ class ProductionFailureDiagnosticsTests(unittest.TestCase):
         self.assertEqual(code, "media_duration_mismatch")
         self.assertIn("時間軸", message)
 
+    def test_duration_mismatch_is_not_mislabeled_as_timeout(self):
+        code, _ = _classify_failure(
+            "failure",
+            "failure",
+            "recoverable B-roll TimeoutError; RuntimeError: Rendered media duration mismatch for story_main.mp4",
+            failed_steps=[{"id": "build_video", "outcome": "failure"}],
+        )
+        self.assertEqual(code, "media_duration_mismatch")
+
+    def test_invalid_json_report_is_classified_before_recoverable_timeouts(self):
+        code, _ = _classify_failure(
+            "failure",
+            "failure",
+            "B-roll TimeoutError was recovered.\nJSONDecodeError: Extra data",
+            failed_steps=[{"id": "build_video", "outcome": "failure"}],
+        )
+        self.assertEqual(code, "production_report_json_invalid")
+
     def test_provider_rate_limit_is_still_classified_when_no_code_exception_exists(self):
         code, _ = _classify_failure(
             "failure",
