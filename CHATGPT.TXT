@@ -1,7 +1,7 @@
 《幣看深潛》MINI STORY 深度研究腳本
-主題：比特幣真的會被量子電腦攻破嗎？從 SHA-256、Anthropic 密碼研究，到史上最長熊市與下一輪長牛
-副標：ECDSA 不是 SHA-256、格密碼不是比特幣、技術風險不是幣價下跌的唯一解釋
-研究基準日：2026 年 12 月 1 日（台灣時間）
+主題：RSA-2048 傳聞如何引爆比特幣恐慌？從 SHA-256、中本聰備援思路，到 StarkWare 抗量子 L1
+副標：RSA-2048 傳聞不等於比特幣被破解；簽章、雜湊與後量子遷移必須分開理解
+研究基準日：2026 年 12 月 4 日（台灣時間）
 節目類型：MINI STORY 深度專題
 建議成片：依完整旁白長度製作，不得為了壓縮片長刪除核心論證
 敘事方式：雙主持人對談；主持人 A 負責主線與提問，主持人 B 負責拆解、反例與風險提醒
@@ -199,6 +199,9 @@ ECDSA 是橢圓曲線數位簽章演算法。比特幣早期使用 ECDSA，Tapro
 
 ======================================================================
 第四幕：Anthropic 到底研究出了什麼？沒有破解比特幣，也不是破解 RSA
+
+【2026-12-04 時事更新】RSA-2048 傳聞並非從公開破解論文開始。Reuters 11 月 30 日報導，社群流傳前沿 AI 實驗室可能破解 RSA-2048，名人回覆聽過此說法，但沒有點名實驗室、公開金鑰或攻擊方法。沒有公開分解出的 2048 位 RSA 金鑰，也沒有實驗室承認完成此攻擊。Anthropic 同期格密碼研究的對象不是 RSA。另一方面，ONCD、NSA、CISA 於 12 月 2 日確認業界披露影響部分現行密碼系統的新發現，同一聲明也明確表示，當前評估尚未構成立即且廣泛威脅。NSA 要求加速後量子遷移，代表必須提前準備，不等於公開宣布 RSA-2048 或比特幣 secp256k1 已被實用攻擊。
+
 ======================================================================
 
 【畫面】出現 Anthropic 標誌、格子點陣動畫，接著出現兩個標籤：「結構化格」與「無結構格」。畫面不呈現駭客攻破銀行的誇張動畫，而以數學結構的路徑圖呈現。
@@ -371,6 +374,9 @@ BIP-360 是比特幣社群討論的量子防護相關提案之一，方向是透
 
 ======================================================================
 第七幕：量子新聞與近期幣價疲弱，究竟有沒有關係？
+
+【2026-12-04 時事更新】Reuters 於 12 月 3 日報導，比特幣當日一度下跌逾 5%，報導時約在 56,000 美元附近；市場將科技公司呼籲加速後量子遷移的消息視為當日風險情緒催化因素之一。但這不能證明整段熊市由量子威脅造成。要確認因果，需要交易資料、衍生品清算、資金流與宏觀事件比較，不能只看新聞和 K 線同日出現。BlockTempo 的報導把傳聞、政府聲明與價格下跌串連，本稿只把它們視為可能的短期情緒催化，而非已證明的唯一跌因。
+
 ======================================================================
 
 【畫面】比特幣價格線下跌，背景疊上量子電腦、Anthropic、ETF 資金流、穩定幣總市值、礦工錢包等不同圖層。畫面逐一亮起「可能因素」，而不是只留一個量子圖示。
@@ -1133,6 +1139,9 @@ E. Theia Research：
 
 ======================================================================
 第二十一幕：SHA-256 如果真的出現重大弱點，網路會如何應對？
+
+【原始史料校正】Bitcointalk「Dealing with SHA-256 Collisions」由 lachesis 於 2010 年 6 月 14 日發問。管理員 theymos 在第 2 則回覆提出逐步改用 SHA-512 等新雜湊；但「若 SHA-256 完全被攻破，社群可對出事前誠實鏈達成共識、鎖定該鏈，再以新雜湊繼續」以及「若逐步被攻破，就在指定區塊高度後切換」是中本聰本人第 6 則留言，時間為當日 20:39。這不是今天已採用的升級計畫，而是早期應變構想。它處理 SHA-256 雜湊與區塊鏈承諾；若 ECDSA／Schnorr 簽章被攻破，攻擊者可能偽造花費授權，單靠鎖定誠實鏈不能保護已暴露公鑰的 UTXO。
+
 ======================================================================
 
 主持人 A：
@@ -1762,6 +1771,9 @@ PANews 還提到礦工持有量下降與上市礦企賣幣。很多人看到礦�
 
 ======================================================================
 第三十八幕：如果 Theia 的長牛真的來了，誰可能受益？誰可能被淘汰？
+
+【時事案例：StarkWare 抗量子 L1】BlockTempo 報導 STRK 在相關消息期間逆勢上漲 64%；這是該報導採用的觀察窗口，不能單憑此數字推論漲幅完全由提案造成。StarkWare 官方 10 月 22 日說明，Starknet 非約束性 Snapshot 投票中 93.52% 投票權支持進一步研究是否成為獨立 L1，共 3,236 票參與；投票授權研究，不是正式批准遷移。Starknet 目前仍以 Ethereum L2 身分運作，橋接、訊息與資料可用性仍依賴 Ethereum。STARK proving layer、部分協議雜湊更新與後量子帳戶已有進展，但既有合約遷移、錢包支援、橋接與資料可用性仍有工作。STRK 漲幅只能當成市場敘事反應，不能當成技術驗收或代幣價值捕獲保證。
+
 ======================================================================
 
 主持人 A：
@@ -2032,3 +2044,20 @@ PANews 還提到礦工持有量下降與上市礦企賣幣。很多人看到礦�
 理解風險，不代表一定要離開市場；相信長期，也不代表可以忽略風險。讓證據決定判斷，讓紀律管理行為，讓時間檢驗假設。這就是本集最後想留下的訊息。
 
 【片尾】《幣看深潛》Logo 淡出。
+
+
+【2026-12-04 研究來源更新】
+BlockTempo：
+https://www.blocktempo.com/how-rsa-2048-broken-rumor-spread-bitcoin-crash-panic/
+https://www.blocktempo.com/strk-surges-64-percent-as-starkware-proposes-post-quantum-vault-l1/
+https://www.blocktempo.com/okx-satoshi-sha256-honest-chain-plan-16-years-ago/
+https://www.blocktempo.com/satoshi-nakamoto-2010-sha256-broken-lock-honest-chain-new-hash/
+原始論壇：Bitcointalk「Dealing with SHA-256 Collisions」2010-06-14，中本聰第 6 則回覆：https://bitcointalk.org/index.php?topic=191.0
+政府來源：ONCD／NSA／CISA 2026-12-02 聯合聲明：https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/
+NSA 後量子遷移公告：https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/
+StarkWare 官方投票結果：https://starkware.co/blog/whats-next-following-the-starknet-l1-vote/
+StarkWare Quantum Hub：https://quantum.starkware.co/roadmap
+Reuters 2026-11-30：https://www.reuters.com/legal/government/ai-encryption-scare-ebbs-new-security-fears-emerge-2026-11-30/
+Reuters 2026-12-03：https://www.reuters.com/legal/government/crypto-prices-sink-as-us-tech-companies-sound-quantum-security-alarm-2026-12-03/
+
+事實分級：RSA-2048 已被破解沒有公開證據；政府確認業界披露影響部分現行密碼系統的新發現，但同時評估尚未構成立即且廣泛威脅。STRK +64% 是 BlockTempo 特定觀察窗口的報導值，不代表已獨立驗證的即時價格或單一因果。Starknet 93.52% 為支持研究的非約束性投票。RSA、secp256k1、SHA-256 與格密碼屬不同數學問題，不能互相代換。
