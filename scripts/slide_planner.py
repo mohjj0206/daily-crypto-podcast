@@ -35,6 +35,15 @@ def _visual_phrase(sentence, limit=38):
 def _visual_points(sentences):
     if not sentences:
         return []
+    if len(sentences) == 1:
+        expanded = [
+            part.strip() for part in re.split(
+                r"(?=首先|接著|其次|最後|然而|另一方面|相反|相比|此後|之後)|[，；]",
+                sentences[0],
+            ) if len(part.strip()) >= 8
+        ]
+        if len(expanded) > 1:
+            sentences = expanded
     indexes = [0]
     if len(sentences) > 2:
         middle = max(
