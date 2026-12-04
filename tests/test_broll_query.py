@@ -204,6 +204,27 @@ class BrollQueryPlanningTests(unittest.TestCase):
             ["quantum computer laboratory", "superconducting quantum processor"],
         )
 
+    def test_image_fallback_searches_only_the_explicit_editorial_queries(self):
+        with patch.object(
+            broll_engine, "_clean_keywords",
+            return_value=["quantum computer laboratory", "quantum processor closeup"],
+        ) as clean, patch.object(
+            broll_engine.media_asset_library, "fetch_pixabay_image", return_value=None,
+        ) as search:
+            broll_engine.fetch_pixabay_image_reel(
+                ["quantum computer laboratory", "quantum processor closeup"],
+                5.0,
+                explicit_scenes=True,
+            )
+
+        clean.assert_called_once_with(
+            ["quantum computer laboratory", "quantum processor closeup"],
+            explicit_scenes=True,
+        )
+        self.assertEqual(search.call_args.args[0], [
+            "quantum computer laboratory", "quantum processor closeup",
+        ])
+
     def test_engine_search_plan_does_not_add_contextual_fallbacks_for_editorial_scenes(self):
         with patch.object(broll_engine, "_rank_queries_by_history", side_effect=lambda values: list(values)), \
              patch.object(broll_engine.media_asset_library, "find_assets_many", return_value={}), \
