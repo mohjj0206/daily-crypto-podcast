@@ -145,7 +145,7 @@ class StoryResearchTests(unittest.TestCase):
     def test_extracts_and_parses_host_aliases_in_authored_transcript(self):
         first = "這是比特汪完整的逐字稿內容，必須保留。 " * 45
         second = "這是以太喵完整的逐字稿內容，也必須保留。 " * 45
-        material = "\\n".join([
+        material = "\n".join([
             "第一幕：含主持人角色別名的逐字稿",
             "主持人 A（比特汪）：",
             first,
