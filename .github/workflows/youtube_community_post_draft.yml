@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       article_url:
-        description: "公開文章網址（HTTPS）"
+        description: "公開文章網址（HTTPS）；貼文內容上限 500 字"
         required: true
         type: string
 permissions:
