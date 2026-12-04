@@ -1,0 +1,8 @@
+# Shared dependencies for daily, Mini Story, and special-topic production.
+feedparser
+Pillow
+matplotlib
+opencc-python-reimplemented
+google-api-python-client
+google-auth-oauthlib
+playwright

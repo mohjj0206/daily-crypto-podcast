@@ -1,0 +1,153 @@
+name: Collect Pixabay B-roll Assets
+
+on:
+  workflow_dispatch:
+    inputs:
+      query_limit:
+        description: "最多搜尋幾組關鍵字（每次最多 8 組）"
+        required: false
+        default: "4"
+        type: choice
+        options: ["2", "4", "6", "8"]
+      max_assets:
+        description: "本次最多收錄幾支短素材（每次最多 6 支）"
+        required: false
+        default: "4"
+        type: choice
+        options: ["2", "4", "6"]
+      orientation:
+        description: "素材方向"
+        required: false
+        default: "horizontal"
+        type: choice
+        options: ["horizontal", "vertical"]
+  schedule:
+    # 每週日台灣時間 04:00；每次少量採集，避免大量／系統性下載。
+    - cron: "0 20 * * 6"
+
+concurrency:
+  group: pixabay-asset-collector
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/mohjj0206/daily-crypto-podcast:production
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    defaults:
+      run:
+        shell: bash
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate collector runtime imports and FFmpeg
+        run: |
+          python scripts/pixabay_asset_collector.py --help >/dev/null
+          command -v ffmpeg >/dev/null || { echo "::error::容器缺少 FFmpeg，無法製作短版素材。"; exit 1; }
+
+      - name: Restore encrypted media asset library
+        uses: actions/cache/restore@v4
+        with:
+          path: .asset-library-cache/
+          key: media-library-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            media-library-v1-${{ runner.os }}-
+
+      - name: Unlock reusable media assets
+        env:
+          ASSET_LIBRARY_KEY: ${{ secrets.ASSET_LIBRARY_KEY }}
+        run: |
+          mkdir -p .asset-library-cache assets/media_library assets/coin_icons
+          if [ -z "$ASSET_LIBRARY_KEY" ]; then
+            echo "::error::未設定 ASSET_LIBRARY_KEY，無法安全保存素材庫。"
+            exit 1
+          fi
+          if [ -s .asset-library-cache/library.tar.gz.enc ] && [ -s .asset-library-cache/library.tar.gz.enc.hmac ]; then
+            expected="$(cat .asset-library-cache/library.tar.gz.enc.hmac)"
+            actual="$(openssl dgst -sha256 -hmac "$ASSET_LIBRARY_KEY" .asset-library-cache/library.tar.gz.enc | awk '{print $NF}')"
+            if [ "$expected" != "$actual" ]; then
+              echo "::error::素材庫完整性驗證失敗；為避免覆蓋既有資料，本次停止。"
+              exit 1
+            fi
+            openssl enc -d -aes-256-cbc -pbkdf2 -in .asset-library-cache/library.tar.gz.enc -out .asset-library-cache/library.tar.gz -pass env:ASSET_LIBRARY_KEY
+            tar -xzf .asset-library-cache/library.tar.gz -C .
+            rm -f .asset-library-cache/library.tar.gz
+            echo "已驗證並還原加密素材庫。"
+          else
+            echo "::error::找不到既有加密素材庫快取；請先執行一次日常影片流程建立素材庫快取。"
+            exit 1
+          fi
+
+      - name: Restore OpenCLIP model cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .cache/torch
+            .cache/huggingface
+          key: clip-vit-b32-laion-v1-${{ runner.os }}
+          restore-keys: |
+            clip-vit-b32-laion-v1-
+
+      - name: Collect curated Pixabay videos
+        env:
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          TORCH_HOME: ${{ github.workspace }}/.cache/torch
+          HF_HOME: ${{ github.workspace }}/.cache/huggingface
+          QUERY_LIMIT: ${{ inputs.query_limit || '4' }}
+          MAX_ASSETS: ${{ inputs.max_assets || '4' }}
+          ORIENTATION: ${{ inputs.orientation || 'horizontal' }}
+        run: |
+          python scripts/pixabay_asset_collector.py \
+            --query-limit "$QUERY_LIMIT" \
+            --max-assets "$MAX_ASSETS" \
+            --orientation "$ORIENTATION"
+
+      - name: Pack encrypted media asset library
+        id: pack
+        if: ${{ always() }}
+        env:
+          ASSET_LIBRARY_KEY: ${{ secrets.ASSET_LIBRARY_KEY }}
+        run: |
+          if [ ! -d assets/media_library/catalog ]; then
+            echo "::error::素材庫目錄不存在，拒絕保存。"
+            exit 1
+          fi
+          rm -f .asset-library-cache/library.tar.gz .asset-library-cache/library.tar.gz.enc .asset-library-cache/library.tar.gz.enc.hmac
+          tar -czf .asset-library-cache/library.tar.gz assets/media_library assets/coin_icons
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in .asset-library-cache/library.tar.gz -out .asset-library-cache/library.tar.gz.enc -pass env:ASSET_LIBRARY_KEY
+          openssl dgst -sha256 -hmac "$ASSET_LIBRARY_KEY" .asset-library-cache/library.tar.gz.enc | awk '{print $NF}' > .asset-library-cache/library.tar.gz.enc.hmac
+          rm -f .asset-library-cache/library.tar.gz
+          echo "encrypted=true" >> "$GITHUB_OUTPUT"
+
+      - name: Save encrypted media asset library
+        if: ${{ success() && steps.pack.outputs.encrypted == 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: .asset-library-cache/
+          key: media-library-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Publish collector summary
+        if: ${{ always() }}
+        run: |
+          if [ -f assets/media_library/pixabay_collector_last_run.json ]; then
+            python - <<'PY'
+          import json
+          with open("assets/media_library/pixabay_collector_last_run.json", encoding="utf-8") as f:
+              data = json.load(f)
+          print("## Pixabay 素材採集結果")
+          print("- 搜尋關鍵字：" + "、".join(data.get("queries", [])))
+          print("- 成功收錄：" + str(len(data.get("collected", []))))
+          for group, count in sorted((data.get("group_counts") or {}).items()):
+              print("- 主題覆蓋：" + group + "：" + str(count))
+          print("- 未通過／失敗：" + str(data.get("rejected", 0)))
+          for item in data.get("collected", []):
+              print("- Pixabay #" + str(item.get("id")) + "｜" + str(item.get("query")) + "｜" + str(round((item.get("size_bytes") or 0) / 1024)) + " KB")
+          PY
+          fi

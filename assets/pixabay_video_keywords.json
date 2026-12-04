@@ -1,0 +1,98 @@
+{
+  "version": 2,
+  "description": "Balanced editorial search taxonomy for reusable cinematic crypto, market-structure and macro-finance B-roll. The collector round-robins across groups and rotates queries within each group.",
+  "groups": [
+    {
+      "name": "Bitcoin and mining",
+      "queries": [
+        "bitcoin mining farm",
+        "bitcoin blockchain network",
+        "bitcoin trading screens",
+        "bitcoin hardware wallet"
+      ]
+    },
+    {
+      "name": "Ethereum and DeFi",
+      "queries": [
+        "ethereum staking validator",
+        "ethereum smart contract technology",
+        "decentralized finance lending",
+        "ethereum blockchain network"
+      ]
+    },
+    {
+      "name": "Major altcoins",
+      "queries": [
+        "solana blockchain network",
+        "xrp cryptocurrency payments",
+        "cardano blockchain technology",
+        "cryptocurrency digital asset market"
+      ]
+    },
+    {
+      "name": "Stablecoins and payments",
+      "queries": [
+        "stablecoin digital payments",
+        "cross border money transfer",
+        "digital payment fintech terminal",
+        "banking settlement transaction"
+      ]
+    },
+    {
+      "name": "Exchange and market structure",
+      "queries": [
+        "cryptocurrency exchange trading",
+        "financial trading terminal",
+        "stock market trading floor",
+        "institutional investor financial charts"
+      ]
+    },
+    {
+      "name": "Derivatives and risk",
+      "queries": [
+        "financial futures trading",
+        "options trading market screen",
+        "risk management financial analysis",
+        "market volatility trading floor"
+      ]
+    },
+    {
+      "name": "Infrastructure and security",
+      "queries": [
+        "data center server racks",
+        "GPU computing hardware",
+        "cybersecurity computer network",
+        "blockchain network infrastructure"
+      ]
+    },
+    {
+      "name": "Funds and regulation",
+      "queries": [
+        "bitcoin spot ETF financial market",
+        "institutional asset management office",
+        "financial regulatory documents",
+        "government finance building"
+      ]
+    },
+    {
+      "name": "Macro economy and cross assets",
+      "queries": [
+        "federal reserve building",
+        "global financial markets",
+        "inflation economy finance",
+        "gold bullion investment",
+        "us dollar currency finance",
+        "government bonds financial market"
+      ]
+    },
+    {
+      "name": "Visual transitions",
+      "queries": [
+        "digital data flow animation",
+        "blockchain connected nodes animation",
+        "global digital network animation",
+        "stock market candlestick chart animation"
+      ]
+    }
+  ]
+}

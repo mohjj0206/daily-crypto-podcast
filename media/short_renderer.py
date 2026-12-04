@@ -1,0 +1,777 @@
+"""Shorts 直式短影音的旁白、字幕、B-roll 與成片合成。"""
+
+import base64
+from media.avatar_compositor import _scale_ass_font_sizes
+import html
+import io
+import json
+import os
+import re
+import subprocess
+import tempfile
+import time
+
+from media.ffmpeg_utils import verify_media_output
+from media.timeline import NarrationTimeline
+from media.emotional_reactions import build_reaction_intervals, write_reaction_report
+from media.subtitles import allocate_single_line_caption_events, clean_caption_text, highlight_ass_keywords
+from media.production_core import ProductionCore
+from media.storyboard import normalize_scene
+from media.short_strategy import build_short_beats
+
+
+
+def _build_short_speaker_timeline(short_segments, short_dialogues):
+    """依共用旁白時鐘建立 Shorts 雙主持人狀態時間軸。"""
+    narration_timeline = NarrationTimeline()
+    timeline = []
+    for segment in short_segments:
+        dialogue_index = int(segment[0])
+        duration = max(0.0, float(segment[3]))
+        role = short_dialogues[dialogue_index][0]
+        speaker = "cat" if role in ("女", "F") else "dog"
+        label = "以太喵" if speaker == "cat" else "比特汪"
+        if duration > 0:
+            start, end = narration_timeline.append(role, duration)
+            timeline.append({
+                "start": round(start, 3),
+                "end": round(end, 3),
+                "speaker": speaker,
+                "label": label,
+            })
+    return timeline
+
+
+def render_short_video(sdata, mdata, config, *, dependencies):
+    Image = dependencies["Image"]
+    ImageDraw = dependencies["ImageDraw"]
+    ImageFont = dependencies["ImageFont"]
+    get_system_font_path = dependencies["get_system_font_path"]
+    split_caption_by_pixel_width = dependencies["split_caption_by_pixel_width"]
+    OpenCC = dependencies["OpenCC"]
+    ThreadPoolExecutor = dependencies["ThreadPoolExecutor"]
+    sync_playwright = dependencies["sync_playwright"]
+    SHORT_VIDEO_WIDTH = dependencies["SHORT_VIDEO_WIDTH"]
+    SHORT_VIDEO_HEIGHT = dependencies["SHORT_VIDEO_HEIGHT"]
+    SHORT_DESIGN_WIDTH = dependencies["SHORT_DESIGN_WIDTH"]
+    SHORT_DESIGN_HEIGHT = dependencies["SHORT_DESIGN_HEIGHT"]
+    SHORT_OUTPUT_SCALE = dependencies["SHORT_OUTPUT_SCALE"]
+    VIDEO_FPS = dependencies["VIDEO_FPS"]
+    VIDEO_CRF = dependencies["VIDEO_CRF"]
+    broll_engine = dependencies["broll_engine"]
+    production_core = dependencies.get("production_core") or ProductionCore(
+        "daily", broll_engine=broll_engine
+    )
+    fmt_ass_t = dependencies["fmt_ass_t"]
+    highlight_key_numbers = dependencies["highlight_key_numbers"]
+    keyword_pattern = dependencies["keyword_pattern"]
+    presentation = dependencies["presentation"]
+    script_writer = dependencies["script_writer"]
+    short_subtitle_visual_width = dependencies["short_subtitle_visual_width"]
+    split_short_subtitle_text = dependencies["split_short_subtitle_text"]
+    synth_audio_segment = dependencies["synth_audio_segment"]
+    create_speaker_avatars = dependencies["create_speaker_avatars"]
+    is_test = config["is_test"]
+    today_str = config["today_str"]
+    short_target_chars = 45 if is_test else 230
+    short_duration_limit = 15.0 if is_test else 60.0
+
+    headline_for_short = script_writer.clean_slide_title(
+        sdata.get("editorial_lead")
+        or sdata.get("core_conflict")
+        or (
+            sdata["slide_news_details"][0]["slide_title"]
+            if sdata.get("slide_news_details")
+            else "今日市場焦點"
+        )
+    )[:22]
+    today_fng = mdata.get("today_fng")
+    fng_num = mdata.get("fng_num")
+    slide_news_items = sdata.get("slide_news") or []
+    short_summary = next(
+        (str(item).strip() for item in slide_news_items if item and str(item).strip()),
+        "本集依核心主軸與已提供數據進行分析，不自行補入未證實事件。",
+    )
+    short_core_conflict = str(
+        sdata.get("core_conflict") or sdata.get("editorial_lead") or short_summary
+    ).strip()
+    short_news = (
+        f"資料抓取時間：{mdata['data_fetched_at']}\n"
+        f"核心主題：{headline_for_short}\n"
+        f"核心矛盾：{short_core_conflict}\n"
+        f"補充證據：{short_summary}\n"
+        f"BTC：{presentation.format_usd(mdata['cur_p'])}，24H {'+' if mdata['btc_pct'] >= 0 else ''}{mdata['btc_pct']:.2f}%，"
+        f"100日均線 {presentation.format_usd(mdata['ma100d'])}，200日均線 {presentation.format_usd(mdata['ma200d'])}，RSI {mdata['btc_rsi']}\n"
+        f"ETH：{presentation.format_usd(mdata['spot_prices']['ETH'])}，24H {'+' if mdata['eth_pct'] >= 0 else ''}{mdata['eth_pct']:.2f}%，"
+        f"RSI {mdata['eth_rsi']}\n"
+        + (
+            f"恐慌與貪婪指數：{today_fng['value']}（{today_fng['value_classification']}）"
+            if today_fng else ""
+        )
+    )
+
+    short_prompt = f"""你是【幣看趨勢】短影音編劇，請使用下方當日頭條與市場數據，寫一段約{short_target_chars}字的繁體中文雙人快節奏短影音逐字稿。
+【資料依循最高優先級】只能依據下列本次資料及抓取時間，不可使用預訓練記憶補入價格、事件日期或新聞；缺少的指標直接略過，不猜測或編造。
+資料：
+{short_news}
+
+規格：
+1. 正式模式總長約230字，適合1.25倍速配音約45至50秒；測試模式總長約45字，控制在15秒內。
+2. 第一位主持人在開頭3秒內用反直覺問題或數據落差當鉤子。
+3. 全片只聚焦 1 個最值得觀眾理解的核心事件或數據矛盾；BTC／ETH 報價、均線、RSI 或恐慌指數只有在直接解釋這個核心問題時才可使用，不得為了每日例行格式全部塞入。
+4. 口播要形成完整微型敘事：先提出具體問題，再用本次資料中的證據解釋，最後指出一個實際影響或仍待驗證的關鍵；不可只是把長片摘要縮短。
+5. 結尾自然引導觀眾觀看完整市場解析，不得預設或宣稱固定片長；不得誇大、製造假危機或承諾價格方向。
+6. 以「男：」與「女：」自然交替，至少各說一次；只輸出逐字稿，不要標題、註解或 Markdown。"""
+
+    if script_writer.reuse_script_enabled():
+        raw_short_script = (
+            f"男：{headline_for_short}，這是本集最值得追查的核心問題。\n"
+            f"女：{short_core_conflict[:70]}。完整證據與反方分析，請看今天的正片。"
+        )
+        print("[REUSE_SCRIPT] Shorts 使用快取頭條，不呼叫 Gemini。")
+    else:
+        raw_short_script = script_writer.call_gemini(short_prompt)
+    cc = OpenCC("s2twp")
+    short_dialogues = []
+    for line in raw_short_script.splitlines():
+        match = re.match(r"^(男|女)[：:]\s*(.+)", line.strip())
+        if match:
+            short_dialogues.append(
+                (match.group(1), cc.convert(match.group(2).strip()))
+            )
+    if not short_dialogues or {role for role, _ in short_dialogues} != {"男", "女"}:
+        raise RuntimeError("Gemini did not return valid dialogue for both short-video hosts.")
+
+    short_segments = production_core.synthesize_segments(
+        enumerate(short_dialogues),
+        lambda item: synth_audio_segment(item, "short_seg"),
+        max_workers=5,
+        context="Daily Shorts",
+    )
+    short_audio_duration = sum(segment[3] for segment in short_segments)
+    if short_audio_duration <= 0 or short_audio_duration > short_duration_limit:
+        raise RuntimeError(
+            f"Short-video speech duration {short_audio_duration:.2f}s exceeds "
+            f"the {short_duration_limit:g}s limit; refusing to cut off speech."
+        )
+
+    with open("short_audio_list.txt", "w", encoding="utf-8") as audio_list:
+        for _, filename, _, _ in short_segments:
+            audio_list.write(f"file '{filename}'\n")
+    # Decode and concatenate to lossless PCM. MP3 stream-copy can carry encoder
+    # delay/padding across segment boundaries and make the muxer cut the final words.
+    subprocess.run(
+        [
+            "ffmpeg", "-y", "-f", "concat", "-safe", "0",
+            "-i", "short_audio_list.txt", "-vn", "-ar", "48000", "-ac", "2",
+            "-c:a", "pcm_s16le", "short_audio.wav",
+        ],
+        check=True,
+    )
+    concatenated_audio_duration = float(subprocess.check_output(
+        [
+            "ffprobe", "-v", "error", "-show_entries", "format=duration",
+            "-of", "default=noprint_wrappers=1:nokey=1", "short_audio.wav",
+        ]
+    ).decode().strip())
+    estimated_audio_duration = short_audio_duration
+    if abs(concatenated_audio_duration - estimated_audio_duration) > 0.35:
+        raise RuntimeError(
+            "Shorts audio timeline mismatch: "
+            f"segments={estimated_audio_duration:.3f}s, "
+            f"concatenated WAV={concatenated_audio_duration:.3f}s. "
+            "Refusing to render potentially truncated narration/subtitles."
+        )
+    short_audio_duration = concatenated_audio_duration
+
+    short_ass_header = (
+        "[Script Info]\nScriptType: v4.00+\nWrapStyle: 2\n"
+        f"PlayResX: {SHORT_VIDEO_WIDTH}\nPlayResY: {SHORT_VIDEO_HEIGHT}\n\n"
+        "[V4+ Styles]\n"
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, "
+        "OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, "
+        "ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, "
+        "MarginL, MarginR, MarginV, Encoding\n"
+        "Style: Default,Noto Sans CJK TC,68,&H0000D7FF,&H000000FF,&H00101010,"
+        "&HAA000000,1,0,0,0,100,100,0,0,1,4,2,2,100,100,90,1\n\n"
+        "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, "
+        "MarginV, Effect, Text\n"
+    )
+    short_caption_font = ImageFont.truetype(get_system_font_path(), 54)
+    short_caption_measure = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    short_caption_max_width = SHORT_VIDEO_WIDTH - 440
+    short_subtitle_events = []
+    short_subtitle_timeline = []
+    narration_segments = []
+    subtitle_time = 0.0
+    for dialogue_index, _, spoken_text, segment_duration in short_segments:
+        narration_segments.append({
+            "segment": int(dialogue_index) + 1,
+            "speaker": short_dialogues[int(dialogue_index)][0],
+            "start_seconds": round(subtitle_time, 3),
+            "end_seconds": round(subtitle_time + segment_duration, 3),
+            "text": spoken_text,
+        })
+        clean_text = clean_caption_text(re.sub(r"[{}\\]", "", spoken_text))
+        subtitle_clauses = [
+            clean_caption_text(part)
+            for part in re.split(r"[，,、。！？!?；;：:…\n]+", str(spoken_text or ""))
+        ]
+        subtitle_chunks = [
+            line
+            for clause in subtitle_clauses if clause
+            for line in split_caption_by_pixel_width(
+                short_caption_measure, clause, short_caption_font,
+                short_caption_max_width,
+            )
+        ]
+        timed_chunks = allocate_single_line_caption_events(
+            subtitle_chunks,
+            subtitle_time,
+            subtitle_time + segment_duration,
+            weight_fn=short_caption_font.getlength,
+        )
+        for index, (chunk, segment_time, subtitle_end) in enumerate(timed_chunks):
+            highlighted = highlight_ass_keywords(chunk, keyword_pattern)
+            highlighted = r"{\an2\q2\pos(540,1902)}" + highlighted
+            short_subtitle_events.append(
+                f"Dialogue: 0,{fmt_ass_t(segment_time)},{fmt_ass_t(subtitle_end)},"
+                f"Default,,0,0,0,,{highlighted}"
+            )
+            short_subtitle_timeline.append({
+                "segment": len(short_subtitle_timeline) + 1,
+                "start_seconds": round(segment_time, 3),
+                "end_seconds": round(subtitle_end, 3),
+                "text": chunk,
+            })
+            segment_time = subtitle_end
+        subtitle_time += segment_duration
+    if abs(subtitle_time - short_audio_duration) > 0.25:
+        raise RuntimeError(
+            "Shorts subtitle timeline does not cover the full narration: "
+            f"subtitles={subtitle_time:.3f}s, audio={short_audio_duration:.3f}s."
+        )
+    with open("subs_short.ass", "w", encoding="utf-8") as subtitle_file:
+        subtitle_file.write(short_ass_header + "\n".join(short_subtitle_events))
+
+    speaker_timeline = _build_short_speaker_timeline(short_segments, short_dialogues)
+    speaker_timeline_json = json.dumps(speaker_timeline, ensure_ascii=False)
+    short_speaker_intervals = {"F": [], "M": []}
+    for interval in speaker_timeline:
+        speaker_code = "F" if interval["speaker"] == "cat" else "M"
+        short_speaker_intervals[speaker_code].append((interval["start"], interval["end"]))
+    short_reaction_events = []
+    reaction_cursor = 0.0
+    for segment in short_segments:
+        segment_duration = max(0.0, float(segment[3]))
+        short_reaction_events.append({
+            "start_seconds": reaction_cursor,
+            "end_seconds": reaction_cursor + segment_duration,
+            "text": str(segment[2] or ""),
+        })
+        reaction_cursor += segment_duration
+    short_reactions = build_reaction_intervals(
+        short_reaction_events, short_speaker_intervals
+    )
+    write_reaction_report(
+        "daily_short_host_reactions.json", "daily_short", short_reactions
+    )
+    cat_nod_smug_json = json.dumps(
+        short_reactions.get("cat_nod_smug", []), ensure_ascii=False
+    )
+    host_assets = create_speaker_avatars({
+        "cat": "cat_vtober.mp4" if os.path.exists("cat_vtober.mp4") else None,
+        "dog": "dor_vtober.mp4" if os.path.exists("dor_vtober.mp4") else None,
+    })
+
+    def host_image_data(path):
+        with Image.open(path) as avatar:
+            buffer = io.BytesIO()
+            avatar.convert("RGBA").resize((132, 132), Image.LANCZOS).save(buffer, format="PNG")
+        return base64.b64encode(buffer.getvalue()).decode("ascii")
+
+    avatar_markup = (
+        f'<img class="avatar cat" alt="以太喵" src="data:image/png;base64,{host_image_data(host_assets["cat_idle"])}">'
+        f'<img class="avatar dog" alt="比特汪" src="data:image/png;base64,{host_image_data(host_assets["dog_idle"])}">'
+    )
+    if short_reactions.get("cat_nod_smug") and os.path.isfile("cat_think_nod_smug_ez.mp4"):
+        with open("cat_think_nod_smug_ez.mp4", "rb") as handle:
+            nod_smug_data = base64.b64encode(handle.read()).decode("ascii")
+        avatar_markup += (
+            '<video class="avatar cat cat-nod-smug" muted playsinline preload="auto" loop '
+            f'src="data:video/mp4;base64,{nod_smug_data}"></video>'
+        )
+
+    short_highlight_state = {"remaining": 4}
+    short_beats = build_short_beats(
+        headline_for_short, short_core_conflict, short_summary,
+        "完整市場解析，點擊頻道觀看",
+        total_duration=short_audio_duration,
+    )
+    short_highlights = [
+        highlight_key_numbers(script_writer.clean_slide_text(item["text"]), short_highlight_state)
+        for item in short_beats
+    ]
+    highlights_markup = "".join(
+        f'<li class="short-beat" data-beat="{html.escape(item["role"])}" '
+        f'data-start="{item["start_seconds"]:.3f}" data-end="{item["end_seconds"]:.3f}">'
+        f'<span class="beat-index">{index:02d}</span><span class="beat-copy">{highlight}</span></li>'
+        for index, (item, highlight) in enumerate(zip(short_beats, short_highlights), 1)
+    )
+    fear_stat = ""
+    if today_fng:
+        fear_value = html.escape(str(today_fng["value"]))
+        fear_classification = html.escape(str(today_fng["value_classification"]))
+        fear_stat = (
+            f'<div class="stat"><strong>{fear_value}</strong>'
+            f"<small>恐懼貪婪・{fear_classification}</small></div>"
+        )
+
+    short_broll_scope = production_core.begin_broll_output("short")
+
+    # Shorts 9:16 全面優先使用直式實景動態底片。
+    short_broll_query = presentation.assign_broll_query({
+        "title": headline_for_short,
+        "body": short_core_conflict + " " + short_summary,
+        "layout": "short_news",
+    })
+    short_scene = normalize_scene(
+        {"visual_type": "broll", "visual_query": short_broll_query,
+         "motion": "slow_zoom_in"},
+        1, fallback_query=short_broll_query,
+    )
+    short_broll_query = short_scene["visual_query"]
+    short_broll_path = production_core.resolve_scene_asset(
+        short_broll_query, short_audio_duration,
+        orientation=broll_engine.VERTICAL, clip_seconds=4.0, max_clips=12,
+        context="Daily Shorts", motion=short_scene["motion"],
+        cache_success=False,
+    )
+    if not short_broll_path:
+        print("[Pixabay B-Roll] Shorts 未取得直式素材，改用既有動態科技背景繼續製作，不中斷成片。")
+    short_broll_markup = ""
+    if short_broll_path and os.path.exists(short_broll_path):
+        try:
+            with open(short_broll_path, "rb") as short_broll_file:
+                short_broll_data = base64.b64encode(short_broll_file.read()).decode("ascii")
+            short_broll_markup = (
+                '<video class="broll-bg" autoplay muted playsinline preload="auto" '
+                f'src="data:video/mp4;base64,{short_broll_data}"></video>'
+            )
+        except OSError:
+            short_broll_markup = ""
+
+    # Shorts 與主片／專題使用相同 B-Roll 稽核格式，方便跨節目比較素材品質。
+    short_broll_stats = production_core.get_broll_stats(short_broll_scope)[broll_engine.VERTICAL]
+    short_broll_coverage = (
+        short_broll_stats["success"] / short_broll_stats["requested"]
+        if short_broll_stats["requested"] else 0.0
+    )
+    print(
+        f"[Pixabay B-Roll] Shorts 素材統計：成功 {short_broll_stats['success']}/"
+        f"{short_broll_stats['requested']}｜失敗 {short_broll_stats['failed']}｜"
+        f"缺少金鑰 {short_broll_stats['missing_key']}｜覆蓋率 {short_broll_coverage:.0%}"
+    )
+    short_html = f"""<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width={SHORT_VIDEO_WIDTH}, initial-scale=1">
+<style>
+{presentation.dark_css(bool(short_broll_markup))}
+* {{ box-sizing: border-box; }}
+html, body {{ width:{SHORT_VIDEO_WIDTH}px; height:{SHORT_VIDEO_HEIGHT}px; margin:0; overflow:hidden; }}
+body {{
+  position:relative; width:{SHORT_VIDEO_WIDTH}px; height:{SHORT_VIDEO_HEIGHT}px;
+  color:#f8fafc; background:#090d16;
+  font-family:'Noto Sans CJK TC',sans-serif;
+}}
+.short-stage {{
+  position:relative; width:{SHORT_DESIGN_WIDTH}px; height:{SHORT_DESIGN_HEIGHT}px;
+  overflow:hidden; background:#090d16;
+  transform:scale({SHORT_OUTPUT_SCALE}); transform-origin:top left;
+}}
+.short-stage::after {{
+  content:""; position:absolute; left:0; right:0; bottom:0; height:20%;
+  z-index:2; background:#090d16; border-top:2px solid rgba(148,163,184,.35);
+}}
+.broll-bg {{
+  /* 直式 Pixabay 影片作為全螢幕背景，口播資訊固定疊加。 */
+  position:absolute; inset:0 auto auto 0; z-index:1; width:100%; height:80%;
+  object-fit:cover; opacity:1;
+  animation:none;
+}}
+/* Shorts 以全螢幕 B-roll 為底，口播資訊持續顯示。 */
+.broll-bg {{ opacity:1 !important; animation:none !important; }}
+.short-stage.has-broll .brand,
+.short-stage.has-broll .avatar,
+.short-stage.has-broll .avatar-placeholder,
+.short-stage.has-broll .panel {{ animation:none !important; }}
+.brand {{
+  position:absolute; top:24px; width:100%; text-align:center; z-index:3;
+  color:#fbbf24; font-size:29px; font-weight:800; letter-spacing:2px;
+}}
+.brand::after {{
+  display:block; width:210px; height:3px; margin:10px auto 0;
+  background:linear-gradient(90deg,transparent,#38bdf8,transparent); content:"";
+}}
+.avatar {{
+  position:absolute; bottom:24px; width:198px; height:198px; z-index:3;
+  object-fit:cover; border:3px solid #fbbf24; border-radius:50%;
+  box-shadow:0 0 20px rgba(251,191,36,.28);
+}}
+.avatar-placeholder {{
+  position:absolute; bottom:24px; left:24px; width:198px; height:198px; z-index:3;
+  display:grid; place-items:center; border:3px solid #fbbf24; border-radius:50%;
+  color:#fbbf24; background:#111827; font-size:78px;
+}}
+.avatar.cat {{ left:24px; }}
+.avatar.dog {{ right:24px; }}
+.avatar {{ transition:border-color .18s ease, box-shadow .18s ease; }}
+.avatar.cat-nod-smug {{ z-index:4; opacity:0; pointer-events:none; }}
+.avatar.cat-nod-smug.active {{ opacity:1; }}
+.speaker-cue {{
+  display:none !important;
+  position:absolute; top:326px; left:0; right:0; z-index:4;
+  width:max-content; max-width:80%; margin:0 auto; padding:8px 22px;
+  border:2px solid rgba(148,163,184,.65); border-radius:999px;
+  color:#f8fafc; background:rgba(8,15,28,.82);
+  font-size:22px; font-weight:800; letter-spacing:1px;
+  text-shadow:0 2px 8px rgba(0,0,0,.85);
+}}
+.short-stage[data-speaker="cat"] .speaker-cue {{
+  color:#ddd6fe; border-color:#a78bfa; box-shadow:0 0 18px rgba(167,139,250,.28);
+}}
+.short-stage[data-speaker="dog"] .speaker-cue {{
+  color:#fde68a; border-color:#fbbf24; box-shadow:0 0 18px rgba(251,191,36,.28);
+}}
+.short-stage[data-speaker="cat"] .avatar {{
+  border-color:#a78bfa; box-shadow:0 0 38px rgba(167,139,250,.62);
+}}
+.short-stage[data-speaker="dog"] .avatar {{
+  border-color:#fbbf24; box-shadow:0 0 38px rgba(251,191,36,.62);
+}}
+.panel {{
+  position:absolute; top:348px; left:34px; right:34px; bottom:260px; z-index:3;
+  padding:28px 26px; border:2px solid rgba(251,191,36,.78); border-radius:24px;
+  background:rgba(15,23,42,.9); box-shadow:0 0 35px rgba(56,189,248,.14);
+  overflow:hidden; text-align:center;
+}}
+.eyebrow {{ color:#94a3b8; font-size:22px; letter-spacing:4px; }}
+.symbol {{ margin-top:6px; color:#38bdf8; font-size:26px; font-weight:800; }}
+.price {{
+  margin:2px 0 12px; color:#fbbf24; font-size:68px; font-weight:900;
+  text-shadow:0 0 26px rgba(251,191,36,.38);
+  animation:numberIn .8s cubic-bezier(.2,.8,.2,1) both,numberPulse 3.5s ease-in-out 1s infinite;
+}}
+@keyframes numberIn {{ from {{ opacity:0; transform:translateY(25px) scale(.92); }} to {{ opacity:1; transform:translateY(0) scale(1); }} }}
+@keyframes numberPulse {{ 0%,100% {{ text-shadow:0 0 18px rgba(251,191,36,.25); }} 50% {{ text-shadow:0 0 34px rgba(251,191,36,.62); }} }}
+.stats {{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:12px 0 20px; }}
+.stat {{
+  padding:12px 6px; border:1px solid rgba(56,189,248,.35); border-radius:14px;
+  background:rgba(8,15,28,.8); animation:fadeInUp .6s ease-out .55s both;
+}}
+.stat strong {{ display:block; color:#fbbf24; font-size:29px; }}
+.stat small {{ color:#94a3b8; font-size:17px; }}
+.points {{ list-style:none; margin:0; padding:0; text-align:left; }}
+.points li {{
+  position:relative; margin:13px 0; padding:0 4px 0 28px;
+  color:#e2e8f0; font-size:22px; line-height:1.35; overflow-wrap:anywhere;
+  animation:fadeInUp .6s ease-out var(--delay) both;
+}}
+.points li::before {{
+  position:absolute; top:.48em; left:2px; width:9px; height:9px;
+  border-radius:50%; background:#38bdf8; box-shadow:0 0 12px #38bdf8; content:"";
+}}
+.hl {{ position:relative; z-index:0; color:#fff2b3; }}
+.hl::after {{
+  position:absolute; z-index:-1; left:0; bottom:-.06em; width:100%; height:.32em;
+  background:linear-gradient(90deg,rgba(251,191,36,.8),rgba(251,191,36,.14));
+  content:""; transform:scaleX(0); transform-origin:left;
+  animation:highlight .65s ease-out .6s forwards;
+}}
+@keyframes highlight {{ to {{ transform:scaleX(1); }} }}
+@keyframes fadeInUp {{ from {{ opacity:0; transform:translateY(20px); }} to {{ opacity:1; transform:translateY(0); }} }}
+
+/* Shorts 改為全螢幕素材底片＋短暫文字，不再使用固定大面板。 */
+.short-stage {{ background:transparent !important; }}
+.short-stage .brand {{ display:none !important; }}
+.short-stage .panel {{
+  position:absolute !important; left:7% !important; right:7% !important;
+  top:30% !important; bottom:auto !important; width:auto !important; height:auto !important;
+  max-height:57% !important; min-height:0 !important; padding:0 !important; overflow:hidden !important;
+  border:0 !important; border-radius:0 !important; background:transparent !important;
+  box-shadow:none !important; backdrop-filter:none !important;
+}}
+.short-stage .eyebrow {{ display:none !important; }}
+.short-stage .symbol {{
+  margin:0 0 18px !important; color:#fff !important;
+  font-size:34px !important; text-shadow:0 3px 18px rgba(0,0,0,.9) !important;
+  /* 不以 5 秒固定動畫隱藏主題；整段口播期間維持資訊脈絡。 */
+  animation:none !important; opacity:1 !important; transform:none !important;
+}}
+.short-stage .price {{
+  margin:0 0 20px !important; color:#fbbf24 !important;
+  text-shadow:0 3px 18px rgba(0,0,0,.95) !important;
+  animation:none !important; opacity:1 !important; transform:none !important;
+}}
+.short-stage .points {{
+  position:relative !important; display:block !important; width:100% !important;
+  min-height:210px !important; margin:10px 0 0 !important; padding:0 !important;
+  text-align:center !important;
+}}
+.short-stage .points li {{
+  position:absolute !important; inset:0 !important; display:flex !important;
+  align-items:center !important; justify-content:center !important; gap:18px !important;
+  margin:0 !important; padding:18px 18px !important; border:2px solid rgba(125,211,252,.55) !important;
+  border-radius:22px !important; color:#fff !important; background:rgba(5,12,25,.76) !important;
+  font-size:36px !important; font-weight:900 !important; line-height:1.32 !important;
+  text-align:left !important; text-shadow:0 3px 18px rgba(0,0,0,.95) !important;
+  opacity:0 !important; visibility:hidden !important; transform:translateY(24px) scale(.97) !important;
+  transition:opacity .32s ease,transform .32s ease,visibility .32s ease !important;
+  animation:none !important;
+}}
+.short-stage .points li.is-active {{
+  opacity:1 !important; visibility:visible !important; transform:translateY(0) scale(1) !important;
+  border-color:#fbbf24 !important; box-shadow:0 16px 42px rgba(0,0,0,.34),0 0 28px rgba(251,191,36,.16) !important;
+}}
+.short-stage .beat-index {{
+  flex:0 0 54px; display:grid; place-items:center; width:54px; height:54px;
+  border-radius:50%; color:#07101f; background:#fbbf24; font-size:22px; font-weight:950;
+}}
+.short-stage .beat-copy {{ display:block; min-width:0; }}
+.short-stage .points li[data-beat="hook"] .beat-index {{ background:#38bdf8; }}
+.short-stage .points li[data-beat="conflict"] .beat-index {{ background:#fb7185; }}
+.short-stage .points li[data-beat="context"] .beat-index {{ background:#34d399; }}
+.short-stage .points li[data-beat="call_to_action"] .beat-index {{ background:#fbbf24; }}
+.short-stage .points li::before {{ display:none !important; }}
+.short-beat-progress {{
+  position:absolute; left:7%; right:7%; top:31%; height:5px; z-index:4;
+  overflow:hidden; border-radius:99px; background:rgba(255,255,255,.2);
+}}
+.short-beat-progress i {{ display:block; width:0; height:100%; background:#fbbf24; transform-origin:left center; }}
+
+</style></head>
+<body>
+<div class="short-stage{' has-broll' if short_broll_markup else ''}">
+{short_broll_markup}
+<header class="brand"></header>
+{avatar_markup}
+<div class="speaker-cue" aria-live="off">以太喵 × 比特汪</div>
+<div class="short-beat-progress"><i></i></div>
+<main class="panel">
+  <div class="eyebrow">TODAY'S CRYPTO STORY</div>
+  <div class="symbol">{html.escape(headline_for_short)}</div>
+  <ul class="points">{highlights_markup}</ul>
+</main>
+</div>
+<script>
+const speakerTimeline = {speaker_timeline_json};
+const catNodIntervals = {cat_nod_smug_json};
+const catNodVideo = document.querySelector(".cat-nod-smug");
+let activeCatNodIndex = -1;
+const shortStage = document.querySelector(".short-stage");
+const speakerCue = document.querySelector(".speaker-cue");
+const shortBeats = [...document.querySelectorAll(".short-beat")];
+const beatProgress = document.querySelector(".short-beat-progress i");
+const speakerClockStart = performance.now();
+function updateSpeakerCue() {{
+  const elapsed = (performance.now() - speakerClockStart) / 1000;
+  shortBeats.forEach((beat, index) => {{
+    const start = Number(beat.dataset.start || 0);
+    const end = Number(beat.dataset.end || 0);
+    const active = elapsed >= start && (elapsed < end || index === shortBeats.length - 1);
+    beat.classList.toggle("is-active", active);
+  }});
+  if (beatProgress) beatProgress.style.width = Math.min(100, elapsed / {short_audio_duration:.3f} * 100) + "%";
+  const active = speakerTimeline.find(item => elapsed >= item.start && elapsed < item.end);
+  const speaker = active ? active.speaker : "both";
+  shortStage.dataset.speaker = speaker;
+  speakerCue.textContent = active ? active.label + " 正在說話" : "以太喵 × 比特汪";
+  const nodIndex = catNodIntervals.findIndex(item => elapsed >= item.start && elapsed < item.end);
+  if (catNodVideo && nodIndex !== activeCatNodIndex) {{
+    if (activeCatNodIndex >= 0) {{
+      catNodVideo.pause();
+      catNodVideo.currentTime = 0;
+      catNodVideo.classList.remove("active");
+    }}
+    if (nodIndex >= 0) {{
+      catNodVideo.currentTime = 0;
+      catNodVideo.classList.add("active");
+      const playback = catNodVideo.play();
+      if (playback && playback.catch) playback.catch(() => catNodVideo.classList.remove("active"));
+    }}
+    activeCatNodIndex = nodIndex;
+  }}
+  requestAnimationFrame(updateSpeakerCue);
+}}
+
+requestAnimationFrame(updateSpeakerCue);
+window.shortLayoutDiagnostics = () => {{
+  const panel = document.querySelector(".panel");
+  const rect = panel.getBoundingClientRect();
+  return {{
+    viewport: [window.innerWidth, window.innerHeight],
+    panel: [Math.round(rect.left), Math.round(rect.top), Math.round(rect.width), Math.round(rect.height)],
+    panelScrollHeight: panel.scrollHeight,
+    panelClientHeight: panel.clientHeight,
+    pointFontSizes: [...document.querySelectorAll(".beat-copy")].map(node => getComputedStyle(node).fontSize)
+  }};
+}};
+window.fitShortLayout = () => {{
+  const panel = document.querySelector(".panel");
+  const points = [...document.querySelectorAll(".points li")];
+  const copies = points.map(point => point.querySelector(".beat-copy") || point);
+  panel.style.top = "30%";
+  panel.style.maxHeight = "57%";
+  for (let attempt = 0; attempt < 24 && panel.scrollHeight > panel.clientHeight + 1; attempt++) {{
+    for (let index = 0; index < points.length; index++) {{
+      const copy = copies[index];
+      const size = parseFloat(getComputedStyle(copy).fontSize);
+      if (size > 20) copy.style.fontSize = Math.max(20, size - 1) + "px";
+      if (size <= 25) {{
+        points[index].style.padding = "10px 12px";
+        const badge = points[index].querySelector(".beat-index");
+        if (badge) {{
+          badge.style.width = "44px";
+          badge.style.height = "44px";
+          badge.style.flexBasis = "44px";
+          badge.style.fontSize = "19px";
+        }}
+      }}
+    }}
+  }}
+  if (panel.scrollHeight > panel.clientHeight + 1) {{
+    panel.style.top = "27%";
+    panel.style.maxHeight = "60%";
+    const symbol = panel.querySelector(".symbol");
+    if (symbol) {{
+      symbol.style.fontSize = "26px";
+      symbol.style.marginBottom = "8px";
+    }}
+    const list = panel.querySelector(".points");
+    if (list) list.style.minHeight = "180px";
+  }}
+  const rect = panel.getBoundingClientRect();
+  return document.documentElement.scrollWidth <= {SHORT_VIDEO_WIDTH} &&
+    document.documentElement.scrollHeight <= {SHORT_VIDEO_HEIGHT} &&
+    panel.scrollHeight <= panel.clientHeight + 1 &&
+    rect.bottom <= window.innerHeight * 0.90;
+}};
+</script>
+</body></html>"""
+
+    render_duration = 15.0 if is_test else short_audio_duration
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            with tempfile.TemporaryDirectory(prefix="short_render_") as video_dir:
+                context = browser.new_context(
+                    viewport={"width": SHORT_VIDEO_WIDTH, "height": SHORT_VIDEO_HEIGHT},
+                    device_scale_factor=2,
+                    record_video_dir=video_dir,
+                    record_video_size={
+                        "width": SHORT_VIDEO_WIDTH,
+                        "height": SHORT_VIDEO_HEIGHT,
+                    },
+                )
+                page = context.new_page()
+                recording_started_at = time.monotonic()
+                video = page.video
+                try:
+                    page.set_content(short_html, wait_until="load")
+                    page.evaluate("() => document.fonts.ready.then(() => true)")
+                    if not page.evaluate("() => window.fitShortLayout()"):
+                        diagnostics = page.evaluate("() => window.shortLayoutDiagnostics()")
+                        raise ValueError(
+                            "Short-video HTML exceeds its safe area after adaptive fitting: "
+                            + str(diagnostics)
+                        )
+                    capture_preroll = 0.75
+                    page.wait_for_timeout(round(capture_preroll * 1000))
+                    capture_offset = time.monotonic() - recording_started_at
+                    poster_path = os.path.join(video_dir, "short_poster.png")
+                    page.screenshot(path=poster_path)
+                    short_tail_record_seconds = max(0.1, render_duration - capture_preroll + 0.25)
+                    page.wait_for_timeout(round(short_tail_record_seconds * 1000))
+                finally:
+                    context.close()
+                recording_path = video.path()
+                short_tail_duration = max(0.1, render_duration - capture_preroll)
+                short_poster_filter = (
+                    f"[0:v]fps={VIDEO_FPS},scale={SHORT_VIDEO_WIDTH}:{SHORT_VIDEO_HEIGHT}:flags=lanczos,"
+                    f"trim=duration={capture_preroll:.6f},setpts=PTS-STARTPTS,format=yuv420p[poster];"
+                    f"[1:v]trim=start={capture_offset:.6f},setpts=PTS-STARTPTS,fps={VIDEO_FPS},"
+                    f"scale={SHORT_VIDEO_WIDTH}:{SHORT_VIDEO_HEIGHT}:flags=lanczos,"
+                    f"tpad=stop_mode=clone:stop_duration={render_duration:.6f},"
+                    f"trim=duration={short_tail_duration:.6f},format=yuv420p[tail];"
+                    "[poster][tail]concat=n=2:v=1:a=0[v]"
+                )
+                subprocess.run(
+                    [
+                        "ffmpeg", "-y",
+                        "-loop", "1", "-framerate", str(VIDEO_FPS),
+                        "-t", f"{capture_preroll:.6f}", "-i", poster_path,
+                        "-i", recording_path,
+                        "-filter_complex", short_poster_filter, "-map", "[v]",
+                        "-t", f"{render_duration:.6f}", "-an", "-r", str(VIDEO_FPS),
+                        "-c:v", "libx264", "-preset", "medium", "-crf", VIDEO_CRF,
+                        "-pix_fmt", "yuv420p", "short_visual.mp4",
+                    ],
+                    check=True,
+                )
+        finally:
+            browser.close()
+
+    _scale_ass_font_sizes("subs_short.ass", 0.8)
+    mux_command = [
+        "ffmpeg", "-y", "-i", "short_visual.mp4", "-i", "short_audio.wav",
+        "-vf", "ass=subs_short.ass",
+    ]
+    if is_test:
+        mux_command.extend(["-af", "apad=whole_dur=15", "-t", "15"])
+    else:
+        mux_command.extend(["-t", f"{short_audio_duration:.6f}"])
+    mux_command.extend(
+        [
+            "-c:v", "libx264", "-preset", "medium", "-crf", VIDEO_CRF,
+            "-r", str(VIDEO_FPS), "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-b:a", "128k", "-shortest", "short.mp4",
+        ]
+    )
+    subprocess.run(mux_command, check=True)
+    expected_short_duration = 15.0 if is_test else short_audio_duration
+    verified_duration = production_core.validate_output(
+        "short.mp4", "Daily Shorts",
+        expected_duration=expected_short_duration, tolerance=0.35,
+    )
+    print(
+        f"Shorts output verified: {verified_duration:.2f}s "
+        f"(narration {expected_short_duration:.2f}s)"
+    )
+    production_core.write_broll_output_report(
+        "short_broll_manifest.json",
+        scope=short_broll_scope,
+        report_pipeline="daily_shorts",
+        timeline=[{
+            "segment": 1,
+            "start": 0.0,
+            "end": round(float(short_audio_duration), 3),
+            "duration_seconds": round(float(short_audio_duration), 3),
+            "orientation": "vertical",
+            "source": "Pixabay" if short_broll_markup else "native_fallback",
+            "query": short_broll_query,
+            "title": str(sdata.get("yt_title") or "每日市場重點"),
+            "slide_text": " ".join(str(item.get("text") or "") for item in narration_segments),
+            "visual_type": short_scene["visual_type"],
+            "motion": short_scene["motion"],
+        }],
+        extra={
+            "applied_segments": int(bool(short_broll_markup)),
+            "subtitle_timeline": short_subtitle_timeline,
+            "narration_segments": narration_segments,
+            "subtitle_window": {
+                "start_seconds": 0.0,
+                "end_seconds": round(float(short_audio_duration), 3),
+            },
+        },
+    )
+    return "short.mp4"

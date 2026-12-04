@@ -1,0 +1,158 @@
+name: Python Syntax Validation
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "*.py"
+      - "**/*.py"
+      - "media/**"
+      - "data/**"
+      - "scripts/**"
+      - "tests/**"
+      - "requirements*.txt"
+      - "docs/**"
+      - ".github/workflows/**"
+      - ".github/actions/**"
+      - "*.yml"
+      - "*.yaml"
+  pull_request:
+    paths:
+      - "*.py"
+      - "**/*.py"
+      - "media/**"
+      - "data/**"
+      - "scripts/**"
+      - "tests/**"
+      - "requirements*.txt"
+      - ".github/workflows/**"
+      - ".github/actions/**"
+      - "*.yml"
+      - "*.yaml"
+  workflow_dispatch:
+
+concurrency:
+  group: validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up shared validation environment
+        uses: ./.github/actions/setup-production-env
+        with:
+          profile: test
+
+      # Validate GitHub Actions workflow syntax and expression contexts before Python tests.
+      - name: Validate GitHub Actions workflow files
+        uses: reviewdog/action-actionlint@v1
+        with:
+          actionlint_flags: -color
+
+      # Ensure real media composition tests execute instead of being skipped.
+      - name: Verify FFmpeg is available for media smoke tests
+        run: ffmpeg -version | head -n 1
+
+      - name: Compile core production modules
+        run: |
+          python -m py_compile \
+            build_and_upload.py \
+            build_special_topic.py \
+            build_minimal_story.py \
+            script_writer.py \
+            media_engine.py \
+            daily_learner.py \
+            broll_engine.py \
+            media/broll_budget.py \
+            media/broll_learning.py \
+            media/production_telemetry.py \
+            media/production_core.py \
+            media_asset_library.py \
+            media/broll_query.py \
+            media/broll_visual_relevance.py \
+            media/broll_policy.py \
+            media/production_quality_audit.py \
+            media/asr_audit.py \
+            media/short_strategy.py \
+            media/visual_qa.py \
+            media/emotional_reactions.py \
+            media/storyboard.py \
+            media/slide_design.py \
+            media/slide_motion.py \
+            media/visual_composition.py \
+            presentation.py \
+            market_data.py \
+            data/news.py \
+            data/indicators.py \
+            data/dca.py \
+            data/onchain.py \
+            data/prices.py \
+            data/mvrv.py \
+            data/custom_sources.py \
+            data/special_topic.py \
+            scripts/text.py \
+            scripts/formatting.py \
+            scripts/ai_provider.py \
+            scripts/production.py \
+            scripts/orchestrator.py \
+            scripts/production_learning.py \
+            scripts/production_telemetry_report.py \
+            scripts/youtube_analytics.py \
+            scripts/production_failure_diagnostics.py \
+            scripts/github_release_upload.py \
+            scripts/youtube_metadata.py \
+            scripts/production_rules.py \
+            scripts/story_research.py \
+            scripts/prebuilt_story.py \
+            scripts/slide_planner.py \
+            scripts/story_schema.py \
+            scripts/tutorial.py \
+            scripts/evergreen.py \
+            scripts/editorial.py \
+            scripts/brief.py \
+            chart_maker.py \
+            youtube_uploader.py \
+            publish_preview_to_youtube.py \
+            media/audio.py \
+            media/timeline.py \
+            media/subtitles.py \
+            media/tts.py \
+            media/thumbnails.py \
+            media/avatars.py \
+            media/branding.py \
+            media/tutorial_cards.py \
+            media/tutorial_render.py \
+            media/topic_art.py \
+            media/slide_capture.py \
+            media/story_subtitles.py \
+            media/slide_renderer.py \
+            media/story_slides.py \
+            media/crypto_visuals.py \
+            media/story_capture.py \
+            media/main_renderer.py \
+            media/short_renderer.py \
+            media/tutorial_episode.py \
+            media/avatar_compositor.py \
+            media/broadcast_subtitles.py \
+            media/ffmpeg_utils.py \
+            media/tutorial_assets.py \
+            media/tutorial_short.py
+          python -c "import media_asset_library, media.crypto_visuals, media.storyboard, media.slide_design, media.visual_composition; assert callable(media_asset_library.pick_assets) and callable(media.crypto_visuals.build_coin_badges_html) and callable(media.storyboard.normalize_storyboard) and callable(media.slide_design.normalize_slide_design) and callable(media.visual_composition.build_visual_panel_markup)"
+          python -c "from media.story_subtitles import fmt_ass as story_fmt_ass; assert story_fmt_ass(1.0) == '0:00:01.00'"
+          python -c "from media.visual_qa import audit_rendered_scene_relevance, analyze_rendered_video; assert callable(audit_rendered_scene_relevance) and callable(analyze_rendered_video)"
+          python -c "from media.emotional_reactions import build_reaction_intervals, write_reaction_report; assert callable(build_reaction_intervals) and callable(write_reaction_report)"
+          python -c "from media.audio import _ambient_pad_samples, _chime_samples, ensure_broadcast_audio, mix_voice_with_bed; from media.timeline import calculate_slide_durations; from media.subtitles import fmt_ass_t; from media.tts import _ssml_document; from media.thumbnails import _daily_thumb_hook; from media.avatars import create_speaker_avatars; from media.branding import create_outro_frame; from media.tutorial_cards import tutorial_card_html; from media.tutorial_render import record_tutorial_card; from media.topic_art import generate_topic_icon; from media.slide_capture import capture_slide_video; from media.slide_renderer import render_animated_slide; from media.short_renderer import render_short_video; from media.main_renderer import render_main_video; from media.tutorial_episode import render_tutorial_episode; assert _ambient_pad_samples()[0] and _chime_samples()[0]; assert fmt_ass_t(1.0) == '0:00:01.00'; assert callable(generate_topic_icon) and callable(capture_slide_video) and callable(render_animated_slide) and callable(render_short_video) and callable(render_main_video) and callable(render_tutorial_episode)"
+          python -c "import data.news, data.dca, data.onchain, data.prices, data.mvrv, data.custom_sources, data.special_topic, market_data; assert callable(data.special_topic.select_coin) and callable(data.special_topic.select_trigger_article); assert callable(data.news.fetch_rss_news); assert callable(data.dca.update_dca_portfolio); assert callable(data.onchain.fetch_trader_position_metrics); assert callable(data.prices.fetch_market_quote); assert callable(data.mvrv.fetch_btc_mvrv); assert callable(data.custom_sources.fetch_custom_sources); assert callable(data.special_topic.coin_match_score); assert callable(market_data.fetch_all_market_data)"
+          python -c "from scripts.formatting import format_coin_price; assert format_coin_price('BTC', 1.5).endswith('2') and format_coin_price('XRP', 0.5).endswith('0.5000')"
+          python -c "import scripts.ai_provider, scripts.tutorial, scripts.evergreen, scripts.editorial, scripts.brief, scripts.orchestrator, script_writer, media_engine; assert callable(scripts.evergreen.select_evergreen_lesson) and callable(scripts.evergreen.mark_evergreen_complete); assert callable(scripts.ai_provider.call_gemini); assert callable(scripts.tutorial._normalize_tutorial); assert callable(scripts.editorial.suggest_editorial_lead); assert callable(scripts.brief._parse_editorial_brief); assert callable(scripts.orchestrator.require_publish_ready); assert callable(script_writer.clean_txt); assert callable(media_engine.render_main_video)"
+          python -c "import build_special_topic; assert callable(build_special_topic.select_coin); assert callable(build_special_topic.run_coin_special); assert callable(build_special_topic.select_evergreen_lesson)"
+          python -c "import build_minimal_story, media.story_slides, media.story_capture; assert callable(build_minimal_story.distribute_reveal); assert callable(media.story_slides._slide_html); assert callable(media.story_capture.render_slide_video)"
+          python -m unittest discover -s tests -v

@@ -1,0 +1,331 @@
+"""字幕格式、短句斷行與重點揭示時間處理。"""
+
+import html
+import re
+import unicodedata
+
+
+SHORT_SUBTITLE_MAX_WIDTH = 12.5
+SHORT_SUBTITLE_SHRINK_LIMIT = 15.5
+SHORT_SUBTITLE_SHRINK_PERCENT = 88
+SHORT_SUBTITLE_SENTENCE_END = re.compile(r"[。！？!?；;\n]+")
+SHORT_SUBTITLE_BREAKS = re.compile(r"[，、,]")
+SHORT_SUBTITLE_CONNECTORS = re.compile(
+    r"但是|不過|然而|因此|所以|同時|而且|此外|另外|接著|反而|因為|如果|"
+    r"雖然|並且|可是|但|而|且|或|則"
+)
+SHORT_SUBTITLE_EDGE_PUNCTUATION = re.compile(
+    r"^[，、,。！？!?；;：:]+|[，、,。！？!?；;：:]+$"
+)
+
+
+def clean_caption_text(text):
+    """Remove spoken punctuation while preserving decimal separators and identifiers."""
+    value = str(text or "")
+    cleaned = []
+    for index, char in enumerate(value):
+        if unicodedata.category(char).startswith("P"):
+            previous = value[index - 1] if index else ""
+            following = value[index + 1] if index + 1 < len(value) else ""
+            # A decimal point and a trailing percent sign are numeric notation,
+            # not spoken punctuation. Thousands commas are removed like other punctuation.
+            numeric_separator = (char == "." and previous.isdigit() and following.isdigit()) or (char == "%" and previous.isdigit())
+            identifier_separator = (
+                char in "-_" and previous.isascii() and following.isascii()
+                and previous.isalnum() and following.isalnum()
+            )
+            cleaned.append(char if numeric_separator or identifier_separator else " ")
+        else:
+            cleaned.append(char)
+    return re.sub(r"\s+", " ", "".join(cleaned)).strip()
+
+
+def highlight_ass_keywords(text, pattern, primary_colour="&H0024BFFF&", base_colour="&H0000D7FF&"):
+    """Wrap matched subtitle keywords in ASS tags without replacement-string backslash parsing."""
+    return re.sub(
+        pattern,
+        lambda match: (
+            r"{\b1\c" + primary_colour + "}"
+            + match.group(0)
+            + r"{\b0\c" + base_colour + "}"
+        ),
+        str(text or ""),
+    )
+
+def fmt_ass_t(sec):
+    h, r = divmod(sec, 3600)
+    m, s = divmod(r, 60)
+    return f"{int(h)}:{int(m):02d}:{s:05.2f}"
+
+
+def short_subtitle_visual_width(text):
+    return sum(
+        1.0
+        if unicodedata.east_asian_width(char) in ("F", "W")
+        else 0.5
+        for char in text
+        if char not in "\r\n"
+    )
+
+
+def split_short_subtitle_text(text, max_width=None, shrink_limit=None):
+    width_limit = SHORT_SUBTITLE_MAX_WIDTH if max_width is None else max_width
+    shrink_at = SHORT_SUBTITLE_SHRINK_LIMIT if shrink_limit is None else shrink_limit
+    def trim_edges(value):
+        return SHORT_SUBTITLE_EDGE_PUNCTUATION.sub("", value).strip()
+
+    def split_at_midpoint(value):
+        candidates = []
+        for match in SHORT_SUBTITLE_BREAKS.finditer(value):
+            left = trim_edges(value[:match.start()])
+            right = trim_edges(value[match.end():])
+            if left and right:
+                candidates.append(
+                    (
+                        abs(
+                            short_subtitle_visual_width(left)
+                            - short_subtitle_visual_width(right)
+                        ),
+                        0,
+                        left,
+                        right,
+                    )
+                )
+
+        for match in SHORT_SUBTITLE_CONNECTORS.finditer(value):
+            for boundary in (match.start(), match.end()):
+                left = trim_edges(value[:boundary])
+                right = trim_edges(value[boundary:])
+                if left and right:
+                    candidates.append(
+                        (
+                            abs(
+                                short_subtitle_visual_width(left)
+                                - short_subtitle_visual_width(right)
+                            ),
+                            1,
+                            left,
+                            right,
+                        )
+                    )
+
+        if candidates:
+            _, _, left, right = min(candidates, key=lambda item: item[:2])
+            return left, right
+
+        number_spans = [
+            (match.start(), match.end())
+            for match in re.finditer(
+                r"\$?\d{1,3}(?:,\d{3})+(?:\.\d+)?%?|\$?\d+(?:\.\d+)?%?",
+                value,
+            )
+        ]
+        boundaries = []
+        for boundary in range(1, len(value)):
+            if any(start < boundary < end for start, end in number_spans):
+                continue
+            left = trim_edges(value[:boundary])
+            right = trim_edges(value[boundary:])
+            if left and right:
+                boundaries.append(
+                    (
+                        abs(
+                            short_subtitle_visual_width(left)
+                            - short_subtitle_visual_width(right)
+                        ),
+                        left,
+                        right,
+                    )
+                )
+        if not boundaries:
+            return value, ""
+        _, left, right = min(boundaries, key=lambda item: item[0])
+        return left, right
+
+    def split_clause(clause):
+        clause = re.sub(r"\s+", " ", trim_edges(clause))
+        width = short_subtitle_visual_width(clause)
+        if not clause:
+            return []
+        if width <= shrink_at:
+            scale = (
+                SHORT_SUBTITLE_SHRINK_PERCENT
+                if width > width_limit
+                else 100
+            )
+            return [(clause, scale)]
+
+        left, right = split_at_midpoint(clause)
+        if not right:
+            return [(clause, SHORT_SUBTITLE_SHRINK_PERCENT)]
+        return split_clause(left) + split_clause(right)
+
+    # Split on every spoken punctuation boundary first, then remove the marks.
+    # This preserves the speaker's semantic pauses without displaying punctuation.
+    chunks = []
+    clauses = re.split(r"[，,、。！？!?；;：:…\\n]+", str(text or ""))
+    for clause in clauses:
+        cleaned_clause = clean_caption_text(clause)
+        if cleaned_clause:
+            chunks.extend(split_clause(cleaned_clause))
+    return chunks
+
+
+def split_caption_by_pixel_width(draw, text, font, max_width):
+    """Wrap subtitle text using the actual font metrics; never leave an overwide token intact."""
+    text = clean_caption_text(text)
+    tokens = re.findall(
+        r"\$?\d+(?:,\d{3})*(?:\.\d+)?%?|[A-Za-z]+(?:[A-Za-z0-9._-]*[A-Za-z0-9])?|.",
+        str(text or ""),
+    )
+    lines = []
+    current = ""
+
+    def width(value):
+        if not value:
+            return 0
+        box = draw.textbbox((0, 0), value, font=font)
+        return box[2] - box[0]
+
+    def append_token(token):
+        nonlocal current
+        if width(token) > max_width:
+            if current.strip():
+                lines.append(current.strip())
+                current = ""
+            for char in token:
+                candidate = current + char
+                if current and width(candidate) > max_width:
+                    lines.append(current.strip())
+                    current = char
+                else:
+                    current = candidate
+            return
+        candidate = current + token
+        if current and width(candidate) > max_width:
+            if current.strip():
+                lines.append(current.strip())
+            current = token.lstrip()
+        else:
+            current = candidate
+
+    for token in tokens:
+        append_token(token)
+    if current.strip():
+        lines.append(current.strip())
+    return lines or ([str(text).strip()] if str(text or "").strip() else [])
+
+
+def wrap_by_width(draw, text, font, max_width):
+    wrapped_lines = []
+    for paragraph in text.split("\n"):
+        line = ""
+        for ch in paragraph:
+            candidate = line + ch
+            bbox = draw.textbbox((0, 0), candidate, font=font)
+            if line and bbox[2] - bbox[0] > max_width:
+                wrapped_lines.append(line)
+                line = ch
+            else:
+                line = candidate
+        wrapped_lines.append(line)
+    return wrapped_lines
+
+
+def highlight_key_numbers(text, state=None):
+    escaped_text = html.escape(str(text))
+    highlight_state = state if state is not None else {"remaining": 3}
+    # 以完整語意片語為標示單位，避免只把「200」或「70」染黃，
+    # 卻讓「週均線」或「RSI」留在黃色區塊外面。
+    important_number_pattern = re.compile(
+        r"(?P<money>[-+]?(?:NT\$|US\$|USD\$|\$)\s?[-+]?\d+(?:,\d{3})*(?:\.\d+)?(?:\s?(?:美元|USD))?)"
+        r"|(?P<metric_group>(?:恐慌(?:與貪婪)?指數|市場情緒指數|RSI|MVRV(?:\s*Z-Score)?|Z-Score|SOPR|NUPL)\s*[:：]?\s*[+-]?\d+(?:\.\d+)?(?:\s*/\s*100)?%?)"
+        r"|(?P<technical_group>(?:[+-]?\d+(?:,\d{3})*(?:\.\d+)?\s*(?:週|日|月|年)?\s*/\s*[+-]?\d+(?:,\d{3})*(?:\.\d+)?\s*(?:週|日|月|年)?|[+-]?\d+(?:,\d{3})*(?:\.\d+)?\s*(?:週|日|月|年)?)(?:均線|線|高點|低點|支撐|壓力))"
+        r"|(?P<percent>(?:(?:上漲|下跌|漲幅|跌幅|回撤|報酬率|市占率|增幅|降幅)\s*)?[-+]?\d+(?:,\d{3})*(?:\.\d+)?\s?%)"
+        r"|(?P<unit_group>[-+]?\d+(?:,\d{3})*(?:\.\d+)?\s*(?:萬美元|億美元|美元|萬枚|億枚|枚|顆|倍|筆|家|人|次|年|月|週|日))"
+    )
+
+    def highlight(match):
+        if highlight_state.get("remaining", 0) <= 0:
+            return match.group(0)
+        # 將完整匹配片語一次包進同一個黃色標籤，不拆開名稱、數值與單位。
+        highlight_state["remaining"] -= 1
+        return f'<span class="hl">{match.group(0)}</span>'
+
+    return important_number_pattern.sub(highlight, escaped_text)
+
+
+# ── Playwright 簡報渲染 ──────────────────────────────────────────
+
+def _resolve_reveal_timestamps(reveal_timestamps, node_count, window_sec):
+    """將重點揭示點對齊整張投影片的真實口播時長，而非壓縮到短錄影窗口。"""
+    if node_count <= 0:
+        return []
+
+    window = max(0.0, float(window_sec))
+    values = []
+    if isinstance(reveal_timestamps, (list, tuple)):
+        for item in reveal_timestamps:
+            try:
+                value = float(item)
+            except (TypeError, ValueError):
+                continue
+            if value >= 0:
+                values.append(min(value, window))
+
+    # TTS 時間點包含本頁所有口播句。節點數通常少於句數，因此均勻抽樣
+    # 整段口播的時間軸，避免所有重點只在頁面前段出現、後半段長時間靜止。
+    if len(values) >= node_count:
+        if node_count == 1:
+            selected = [values[0]]
+        else:
+            selected = [
+                values[round(index * (len(values) - 1) / (node_count - 1))]
+                for index in range(node_count)
+            ]
+    else:
+        # 標記或口播句數不足時，退回整頁均勻揭示；不混接不連續的真實時間點。
+        start = min(window * 0.10, 0.5)
+        end = max(start, window * 0.88)
+        step = (end - start) / (node_count - 1) if node_count > 1 else 0.0
+        selected = [start + step * index for index in range(node_count)]
+
+    ordered = []
+    last = -1.0
+    min_gap = min(0.05, window / max(node_count * 2, 1))
+    for value in selected:
+        value = min(window, max(float(value), last + min_gap))
+        ordered.append(round(value, 3))
+        last = value
+    return ordered
+
+def allocate_single_line_caption_events(chunks, start, end, weight_fn=None):
+    """Allocate one visible caption line at a time across a spoken interval.
+
+    The renderer owns visual measurement and splitting; every output consumer
+    shares this deterministic, contiguous timing allocator.
+    """
+    clean_chunks = [
+        re.sub(r"[\r\n]+", " ", str(chunk or "")).strip()
+        for chunk in (chunks or [])
+    ]
+    clean_chunks = [chunk for chunk in clean_chunks if chunk]
+    start = float(start)
+    end = float(end)
+    if end <= start or not clean_chunks:
+        return []
+    weights = []
+    for chunk in clean_chunks:
+        try:
+            weight = float(weight_fn(chunk)) if weight_fn else float(len(chunk))
+        except (TypeError, ValueError, ZeroDivisionError):
+            weight = float(len(chunk))
+        weights.append(max(weight, 1.0))
+    total = sum(weights)
+    cursor = start
+    events = []
+    for index, (chunk, weight) in enumerate(zip(clean_chunks, weights)):
+        next_time = end if index == len(clean_chunks) - 1 else cursor + (end - start) * weight / total
+        events.append((chunk, cursor, next_time))
+        cursor = next_time
+    return events

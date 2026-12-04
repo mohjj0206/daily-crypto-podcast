@@ -1,0 +1,278 @@
+"""共用品牌片尾畫面與影片輸出。"""
+
+import os
+import subprocess
+
+
+
+def create_intro_frame(
+    width,
+    height,
+    get_system_font_path,
+    *,
+    title,
+    subtitle,
+    title_font_size=60,
+    subtitle_font_size=42,
+    title_y=837,
+    subtitle_y=918,
+    background="#090d16",
+    border="#fbbf24",
+    accent="#38bdf8",
+    border_inset=30,
+    border_width=6,
+    inner_frame=None,
+    accent_lines=(),
+    reference_width=1920,
+    reference_height=1080,
+    output_path="intro_frame.png",
+):
+    """共用品牌片頭卡片繪製器；各節目只提供文案、色彩與版型設定。"""
+    from PIL import Image, ImageDraw, ImageFont
+
+    width, height = int(width), int(height)
+    scale = min(width / float(reference_width), height / float(reference_height))
+    image = Image.new("RGB", (width, height), background)
+    draw = ImageDraw.Draw(image)
+    inset = max(1, int(border_inset * scale))
+    draw.rectangle(
+        (inset, inset, width - inset, height - inset),
+        outline=border,
+        width=max(1, int(border_width * scale)),
+    )
+
+    if inner_frame:
+        rectangle = tuple(int(value * scale) for value in inner_frame["rectangle"])
+        draw.rectangle(
+            rectangle,
+            outline=inner_frame.get("color", accent),
+            width=max(1, int(inner_frame.get("width", 3) * scale)),
+        )
+    for line in accent_lines:
+        coords = tuple(int(value * scale) for value in line["coordinates"])
+        draw.line(
+            coords,
+            fill=line.get("color", accent),
+            width=max(1, int(line.get("width", 3) * scale)),
+        )
+
+    title_font = ImageFont.truetype(
+        get_system_font_path(), max(1, int(title_font_size * scale))
+    )
+    subtitle_font = ImageFont.truetype(
+        get_system_font_path(), max(1, int(subtitle_font_size * scale))
+    )
+    draw.text(
+        (width // 2, int(title_y * scale)),
+        str(title),
+        fill="#f8fafc",
+        font=title_font,
+        anchor="mm",
+    )
+    draw.text(
+        (width // 2, int(subtitle_y * scale)),
+        str(subtitle),
+        fill=border,
+        font=subtitle_font,
+        anchor="mm",
+    )
+    image.save(output_path)
+    return output_path
+
+
+def create_outro_frame(
+    main_video_width,
+    main_video_height,
+    get_system_font_path,
+    wrap_by_width,
+    *,
+    title="感謝收聽【幣看趨勢】｜別忘了按讚、訂閱、開啟小鈴鐺！",
+    subtitle="留言告訴以太喵與比特汪，下一集你想看哪一顆幣？",
+    avatar_path="avatar.png",
+    background="#090d16",
+    border="#fbbf24",
+    title_color="#f8fafc",
+    subtitle_color="#fbbf24",
+    avatar_size=None,
+    avatar_position=None,
+    title_font_size=None,
+    subtitle_font_size=None,
+    title_y=None,
+    subtitle_y=None,
+    title_line_gap=None,
+    subtitle_line_gap=None,
+    safe_width=None,
+    panels=(),
+    output_path="outro_frame.png",
+):
+    """依共用品牌規則繪製片尾；各節目可調整文案與版型，不必複製繪圖流程。"""
+    from PIL import Image, ImageDraw, ImageFont
+
+    width, height = int(main_video_width), int(main_video_height)
+    fp = get_system_font_path()
+    scale = min(width / 1920.0, height / 1080.0)
+    image = Image.new("RGB", (width, height), background)
+    draw = ImageDraw.Draw(image)
+    inset = max(12, int(30 * scale))
+    draw.rectangle((inset, inset, width - inset, height - inset), outline=border, width=max(2, int(6 * scale)))
+
+    avatar_size = avatar_size or int(390 * scale)
+    if avatar_position is None:
+        avatar_position = ((width - avatar_size) // 2, int(45 * scale))
+    if avatar_path and os.path.exists(avatar_path):
+        with Image.open(avatar_path) as avatar:
+            image.paste(
+                avatar.convert("RGB").resize((avatar_size, avatar_size), Image.Resampling.LANCZOS),
+                avatar_position,
+            )
+
+    draw = ImageDraw.Draw(image)
+    title_font = ImageFont.truetype(fp, int(title_font_size or 60 * scale))
+    subtitle_font = ImageFont.truetype(fp, int(subtitle_font_size or 42 * scale))
+    max_width = int(safe_width or 1740 * scale)
+    title_lines = wrap_by_width(draw, title, title_font, max_width)
+    title_y = int(title_y if title_y is not None else 472 * scale)
+    title_gap = int(title_line_gap or 75 * scale)
+    for index, line in enumerate(title_lines):
+        bounds = draw.textbbox((0, 0), line, font=title_font)
+        draw.text(((width - (bounds[2] - bounds[0])) // 2, title_y + index * title_gap),
+                  line, fill=title_color, font=title_font)
+
+    subtitle_lines = wrap_by_width(draw, subtitle, subtitle_font, max_width)
+    subtitle_y = int(subtitle_y if subtitle_y is not None else 630 * scale)
+    subtitle_gap = int(subtitle_line_gap or 57 * scale)
+    for index, line in enumerate(subtitle_lines):
+        bounds = draw.textbbox((0, 0), line, font=subtitle_font)
+        draw.text(((width - (bounds[2] - bounds[0])) // 2, subtitle_y + index * subtitle_gap),
+                  line, fill=subtitle_color, font=subtitle_font)
+
+    if panels:
+        overlay = Image.new("RGBA", image.size, (0, 0, 0, 0))
+        overlay_draw = ImageDraw.Draw(overlay)
+        for panel in panels:
+            rectangle = tuple(int(value * scale) for value in panel["rectangle"])
+            fill = tuple(panel.get("fill", (5, 8, 18, 185)))
+            outline = tuple(panel.get("outline", (251, 191, 36, 210)))
+            overlay_draw.rectangle(rectangle, fill=fill, outline=outline, width=max(1, int(panel.get("width", 4) * scale)))
+        image = Image.alpha_composite(image.convert("RGBA"), overlay).convert("RGB")
+
+    image.save(output_path)
+    return output_path
+
+
+def create_outro_video(outro_duration, main_video_width, main_video_height, video_fps, video_crf):
+    """以統一編碼、淡入淡出與輸出規格產生片尾影片。"""
+    duration = max(0.1, float(outro_duration))
+    fade_in_duration = min(1.0, duration)
+    fade_out_duration = min(2.0, duration)
+    fade_out_start = max(0.0, duration - fade_out_duration)
+    video_filter = (
+        f"scale={int(main_video_width)}:{int(main_video_height)}:flags=lanczos,"
+        f"fps={video_fps},"
+        f"fade=t=in:st=0:d={fade_in_duration:g},"
+        f"fade=t=out:st={fade_out_start:g}:d={fade_out_duration:g},"
+        "format=yuv420p"
+    )
+    subprocess.run(
+        [
+            "ffmpeg", "-y", "-loop", "1", "-framerate", str(video_fps),
+            "-i", "outro_frame.png", "-t", f"{duration:g}",
+            "-vf", video_filter,
+            "-an", "-r", str(video_fps), "-c:v", "libx264",
+            "-tune", "stillimage", "-preset", "medium", "-crf", str(video_crf),
+            "-pix_fmt", "yuv420p", "outro.mp4",
+        ],
+        check=True,
+    )
+
+
+
+def probe_media_duration(path, *, ffprobe="ffprobe"):
+    """以 ffprobe 取得媒體實際秒數，禁止用設定值猜測時間軸。"""
+    value = subprocess.check_output(
+        [
+            ffprobe, "-v", "error", "-show_entries", "format=duration",
+            "-of", "default=noprint_wrappers=1:nokey=1", path,
+        ]
+    ).decode().strip()
+    duration = float(value)
+    if duration <= 0:
+        raise RuntimeError(f"媒體長度無效：{path}")
+    return duration
+
+
+def probe_video_frame_count(path, *, ffprobe="ffprobe"):
+    """取得可解碼影片影格數，供循環動畫建立正確 loop 長度。"""
+    value = subprocess.check_output(
+        [
+            ffprobe, "-v", "error", "-select_streams", "v:0",
+            "-count_frames", "-show_entries", "stream=nb_read_frames",
+            "-of", "default=noprint_wrappers=1:nokey=1", path,
+        ]
+    ).decode().strip()
+    count = int(value or 0)
+    if count <= 0:
+        raise RuntimeError(f"影片沒有可解碼影格：{path}")
+    return count
+
+
+def prepare_intro_audio(
+    source_path="info.mp3",
+    output_path="intro_cut.mp3",
+    *,
+    target_duration=15.0,
+    fade_duration=1.5,
+    sample_rate=24000,
+    channels=1,
+    bitrate="64k",
+    ffmpeg="ffmpeg",
+):
+    """統一裁切／補足片頭音訊、淡出及輸出格式，回傳實際輸出秒數。"""
+    duration = float(target_duration)
+    if duration <= 0:
+        raise ValueError("片頭音訊目標長度必須大於 0。")
+    source_duration = probe_media_duration(source_path)
+    fade = min(max(0.0, float(fade_duration)), source_duration, duration)
+    fade_start = max(0.0, min(duration - fade, source_duration - fade))
+    audio_filters = []
+    if fade > 0:
+        audio_filters.append(f"afade=t=out:st={fade_start:.3f}:d={fade:.3f}")
+    audio_filters.append(f"apad=whole_dur={duration:g}")
+    subprocess.run(
+        [
+            ffmpeg, "-y", "-i", source_path, "-t", f"{duration:g}",
+            "-af", ",".join(audio_filters),
+            "-ar", str(sample_rate), "-ac", str(channels),
+            "-c:a", "libmp3lame", "-b:a", str(bitrate), output_path,
+        ],
+        check=True,
+    )
+    return probe_media_duration(output_path)
+
+
+def render_intro_video(
+    input_args,
+    filter_complex,
+    output_label,
+    output_path="intro.mp4",
+    *,
+    duration=15.0,
+    fps=24,
+    crf="18",
+    preset="medium",
+    ffmpeg="ffmpeg",
+):
+    """共用片頭 FFmpeg 輸出器；節目只提供視覺 filter graph 與輸入素材。"""
+    duration = float(duration)
+    if duration <= 0:
+        raise ValueError("片頭影片長度必須大於 0。")
+    command = [
+        ffmpeg, "-y", *list(input_args),
+        "-filter_complex", filter_complex,
+        "-map", f"[{output_label}]",
+        "-an", "-t", f"{duration:g}", "-r", str(fps),
+        "-c:v", "libx264", "-preset", str(preset), "-crf", str(crf),
+        "-pix_fmt", "yuv420p", output_path,
+    ]
+    subprocess.run(command, check=True)
+    return output_path
