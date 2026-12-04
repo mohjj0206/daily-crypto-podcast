@@ -1322,15 +1322,15 @@ def render_main_story(story, production_core=None):
         "[backward]reverse,setpts=PTS-STARTPTS[reversed];"
         f"[forward][reversed]concat=n=2:v=1:a=0,"
         f"loop=loop=-1:size={boomerang_frames}:start=0,"
-        f"fps={FPS},trim=duration=15,setpts=PTS-STARTPTS[animation];"
+        f"fps={FPS},trim=duration={intro_duration:.6f},setpts=PTS-STARTPTS[animation];"
         f"[0:v]scale={MAIN_W}:{MAIN_H}:flags=lanczos,setsar=1[base];"
         "[base][animation]overlay=630:98:shortest=1,"
-        "fade=t=out:st=14:d=1,format=yuv420p[output]"
+        f"fade=t=out:st={max(0.0, intro_duration - 1.0):.6f}:d=1,format=yuv420p[output]"
     )
     render_intro_video(
         ["-loop", "1", "-framerate", str(FPS), "-i", "intro_frame.png", "-i", "info.mp4"],
         intro_filter, "output", "intro.mp4",
-        duration=15, fps=FPS, crf=media_engine.VIDEO_CRF, preset="medium",
+        duration=intro_duration, fps=FPS, crf=media_engine.VIDEO_CRF, preset="medium",
     )
 
     # 1. 所有頁面的 TTS 一次送入共用 worker pool；完成後再依頁面還原，
@@ -1832,6 +1832,7 @@ def render_main_story(story, production_core=None):
     final_duration = finalized["verified_duration"]
     return {
         "dialogue_end": dialogue_end,
+        "intro_duration_seconds": round(intro_duration, 3),
         "pages": page_data,
         "subtitle_events": subtitle_events,
         "speaker_intervals": speaker_intervals,
@@ -2345,7 +2346,7 @@ def write_metadata(story, main_result, production_core=None):
         lines.append(f"• {slide['big']}｜{head}")
     lines.append("")
     lines.append("⏱️ 章節（依實際語音秒數）")
-    cursor = 15.0
+    cursor = float(main_result.get("intro_duration_seconds", 15.0))
     for item in main_result["pages"]:
         label = item["page"]["big"] or "開場"
         m, s = divmod(int(cursor), 60)
