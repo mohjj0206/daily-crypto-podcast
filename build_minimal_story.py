@@ -1130,6 +1130,18 @@ def build_pages(story):
             "[Minimal Layout QA] 品質提醒：本集可用頁數已達 5 頁，"
             "但可辨識版型少於 3 種；請檢查 AI 是否忽略場景與內容版型指示。"
         )
+    with open("story_layout_audit.json", "w", encoding="utf-8") as handle:
+        json.dump({
+            "slide_count": len(pages),
+            "distinct_layout_count": distinct_layouts,
+            "layout_distribution": layout_counts,
+            "slides": [
+                {"slide": index, "title": page.get("big", ""), "layout": page.get("layout", "quote")}
+                for index, page in enumerate(pages, 1)
+            ],
+            "warning": bool(len(pages) >= 5 and distinct_layouts < 3),
+        }, handle, ensure_ascii=False, indent=2)
+        handle.write("\\n")
     closing = story.get("closing") or []
     if closing:
         # Closing dialogue belongs exclusively to the narration/subtitle timeline.
