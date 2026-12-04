@@ -1384,11 +1384,11 @@ def fetch_pixabay_broll_reel(
             print(f"[Pixabay B-Roll] 串接素材失敗，退回既有動態背景：{error}")
             return None
 
-        # 影片不足的部分先用通過 OpenCLIP 的照片補足；照片仍不足時才用原生動態簡報。
+        # 影片不足的部分最多以 8 秒通過 OpenCLIP 的照片補充；剩餘時間使用原生動態簡報，避免單張照片停留過久。
         timeline_paths = [concat_path]
         remainder = max(0.0, target_duration - elapsed)
         if remainder > 0.5 and not broll_budget.exhausted("elapsed_seconds"):
-            image_duration = min(remainder, 180.0)
+            image_duration = min(remainder, 8.0)
             try:
                 image_reel = fetch_pixabay_image_reel(
                     queries, image_duration, orientation=orient, motion="slow_zoom_in",
