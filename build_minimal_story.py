@@ -2266,6 +2266,7 @@ def render_short_story(story, main_result, production_core=None):
 
     # Shorts 使用獨立、無音樂的共用直式片尾；3 秒靜音音軌只為保持
     # concat demuxer 的影音串流一致，不會疊加任何片尾音樂。
+    normalize_short_audio_for_concat("story_short.mp4", "story_short_normalized.mp4")
     short_outro_path = create_short_outro_video(
         get_system_font_path=media_engine.get_system_font_path,
         width=media_engine.SHORT_VIDEO_WIDTH,
@@ -2275,7 +2276,7 @@ def render_short_story(story, main_result, production_core=None):
         crf=media_engine.VIDEO_CRF,
     )
     write_concat_manifest(
-        [("story_short.mp4", short_total), (short_outro_path, SHORT_OUTRO_DURATION)],
+        [("story_short_normalized.mp4", short_total), (short_outro_path, SHORT_OUTRO_DURATION)],
         "story_short_final_concat.txt",
     )
     _concat_media("story_short_final_concat.txt", "story_short_with_outro.mp4")
