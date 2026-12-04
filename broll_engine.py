@@ -1008,9 +1008,11 @@ def fetch_pixabay_broll_reel(
 
     # 先用最多 6 組口播主題查詢；只有辨識出相同場景類型時，
     # 才補最多 2 組同題材備援，避免每頁都搜尋交易螢幕／行情圖。
-    specific_queries = _rank_queries_by_history(
-        _clean_keywords(keywords, explicit_scenes=explicit_scenes)
+    specific_queries = _clean_keywords(
+        keywords, explicit_scenes=explicit_scenes,
     )
+    if not explicit_scenes:
+        specific_queries = _rank_queries_by_history(specific_queries)
     queries = list(specific_queries[:6])
     if not explicit_scenes:
         for fallback_query in _contextual_fallback_queries(specific_queries, limit=2):
