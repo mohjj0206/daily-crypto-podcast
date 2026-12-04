@@ -41,6 +41,15 @@ class DraftTests(unittest.TestCase):
             self.assertFalse(history.exists())
             self.assertEqual(json.loads(output.read_text(encoding="utf-8"))["source_hash"], digest)
 
+    def test_community_post_requests_reasonable_generation_budget(self):
+        with patch.object(app, "call_gemini", return_value=json.dumps({
+            "summary": "這是摘要。",
+            "keywords": ["比特幣", "量子威脅", "密碼學"],
+        })) as mocked:
+            app.make_draft("標題", "正文", "https://example.com")
+        self.assertEqual(mocked.call_args.kwargs["max_output_tokens"], 3600)
+        self.assertTrue(mocked.call_args.kwargs["json_mode"])
+
     def test_500_character_limit_is_enforced(self):
         with patch.object(app,"call_gemini",return_value=json.dumps({"summary":"測試"*260,"keywords":["比特幣","量子威脅","密碼學"]})):
             with self.assertRaises(ValueError): app.make_draft("標題","正文","https://example.com")
