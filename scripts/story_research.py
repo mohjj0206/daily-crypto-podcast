@@ -75,6 +75,17 @@ def _extract_source_sections(material):
 
 
 
+def _parse_transcript_speaker_line(line):
+    """解析逐字稿主持人標籤，兼容「主持人 A：」與「主持人 A（比特汪）：」。"""
+    match = re.match(
+        r"^主持人\\s*([AB])(?:（[^）]*）|\\([^)]*\\))?[：:]\\s*(.*)$",
+        str(line or "").strip(),
+    )
+    if not match:
+        return None
+    return ("男" if match.group(1) == "A" else "女", match.group(2))
+
+
 def _extract_transcript_act_sections(material):
     """辨識已寫成主持人口播逐字稿的「第X幕」章節，排除前言中的故事大綱。"""
     lines = (material or "").splitlines()
@@ -93,9 +104,7 @@ def _extract_transcript_act_sections(material):
             current_title = stripped
             has_dialogue = False
             continue
-        if current_title and stripped.startswith((
-            "主持人 A：", "主持人 A:", "主持人 B：", "主持人 B:"
-        )):
+        if current_title and _parse_transcript_speaker_line(stripped):
             has_dialogue = True
     flush()
     return sections
@@ -157,10 +166,10 @@ def build_transcript_story_data(material):
             current = {"title": stripped, "dialogue": []}
             role = None
             continue
-        if stripped.startswith(("主持人 A：", "主持人 A:", "主持人 B：", "主持人 B:")):
+        speaker_line = _parse_transcript_speaker_line(stripped)
+        if speaker_line:
             flush_paragraph()
-            role = "男" if stripped.startswith(("主持人 A：", "主持人 A:")) else "女"
-            speaker_text = stripped.split("：", 1)[1] if "：" in stripped else stripped.split(":", 1)[1]
+            role, speaker_text = speaker_line
             if speaker_text:
                 paragraph.append(speaker_text)
             continue
