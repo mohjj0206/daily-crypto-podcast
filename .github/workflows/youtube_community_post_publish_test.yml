@@ -22,27 +22,42 @@ jobs:
           python-version: "3.11"
       - name: Install Google authentication dependencies
         run: python -m pip install --disable-pip-version-check google-auth requests
+      - name: Validate required publishing secrets before article processing
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          missing=()
+          for name in YT_CLIENT_ID YT_CLIENT_SECRET YT_REFRESH_TOKEN; do
+            if [ -z "${!name}" ]; then missing+=("$name"); fi
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error::缺少必要的 YouTube OAuth Secrets：${missing[*]}"
+            exit 1
+          fi
+          echo "YouTube OAuth Secrets 已設定；不輸出任何密鑰內容。"
       - name: Restore processed article history
         uses: actions/cache/restore@v4
         with:
           path: community_post_history.json
-          key: community-post-history-${ github.run_id }}
+          key: community-post-history-${{ github.run_id }}
           restore-keys: |
             community-post-history-
       - name: Generate post draft
         env:
-          ARTICLE_URL: ${ inputs.article_url }}
-          OPENROUTER_API_KEY: ${ secrets.OPENROUTER_API_KEY }}
+          ARTICLE_URL: ${{ inputs.article_url }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           TEST_MODE: "true"
           COMMUNITY_POST_OUTPUT: community_post_draft.json
           COMMUNITY_POST_HISTORY: community_post_history.json
-          GITHUB_STEP_SUMMARY: ${ github.step_summary }}
+          GITHUB_STEP_SUMMARY: ${{ github.step_summary }}
         run: python website_community_post.py
       - name: Attempt one-time public post
         env:
-          YT_CLIENT_ID: ${ secrets.YT_CLIENT_ID }}
-          YT_CLIENT_SECRET: ${ secrets.YT_CLIENT_SECRET }}
-          YT_REFRESH_TOKEN: ${ secrets.YT_REFRESH_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           EXPECTED_YOUTUBE_CHANNEL_ID: "UC8Nc6vGrOHw7HhINaOmU3LQ"
           COMMUNITY_POST_OUTPUT: community_post_draft.json
         run: python publish_community_post.py
@@ -51,7 +66,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: community_post_history.json
-          key: community-post-history-${ github.run_id }}
+          key: community-post-history-${{ github.run_id }}
       - name: Upload draft and publish result
         if: always() && (hashFiles('community_post_draft.json') != '' || hashFiles('community_post_publish_result.json') != '')
         uses: actions/upload-artifact@v4

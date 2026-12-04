@@ -396,9 +396,12 @@ def audit_rendered_scene_relevance(video_path, visual_timeline, *, max_scenes=12
                     "model": "open_clip:ViT-B-32:laion2b_s34b_b79k",
                 }
                 result["status"] = "accepted" if accepted_scene else "rejected"
-        except (OSError, subprocess.SubprocessError, ValueError) as error:
+        except Exception as error:
+            # QA/model failures are diagnostics, not render failures. The caller keeps
+            # the scene and records this as unavailable unless technical media QA fails.
             result["status"] = "unavailable"
-            result["reason"] = f"frame_extraction_error:{type(error).__name__}"
+            result["reason"] = f"scene_relevance_unavailable:{type(error).__name__}"
+            result["error"] = str(error)[:500]
         results.append(result)
 
     accepted = sum(item["status"] == "accepted" for item in results)
