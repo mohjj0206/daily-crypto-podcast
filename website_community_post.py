@@ -85,10 +85,16 @@ def main():
     title,article,final=fetch_article(url)
     digest=hashlib.sha256(final.encode()).hexdigest()
     history=json.loads(HISTORY.read_text(encoding="utf-8")) if HISTORY.exists() else []
+    if not isinstance(history, list):
+        raise ValueError("社群貼文歷史檔格式錯誤，必須是 JSON array")
     if digest in history: raise ValueError("此文章已處理過，為避免重複而停止")
     draft=make_draft(title,article,final); draft["source_hash"]=digest
     OUTPUT.write_text(json.dumps(draft,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    HISTORY.write_text(json.dumps((history+[digest])[-500:],indent=2)+"\n",encoding="utf-8")
+    record_history=os.getenv("COMMUNITY_POST_RECORD_HISTORY","true").strip().lower() not in ("0","false","no")
+    if record_history:
+        HISTORY.write_text(json.dumps((history+[digest])[-500:],indent=2)+"\n",encoding="utf-8")
+    else:
+        print("[社群貼文] 暫不寫入歷史；發布成功後才會登記，避免草稿或失敗發布污染去重紀錄。")
     print("=== 社群貼文草稿（不會發布）==="); print(draft["text"])
     print(f"字數：{draft['character_count']}/500；狀態：DRAFT_ONLY")
     with open(os.getenv("GITHUB_STEP_SUMMARY","/dev/null"),"a",encoding="utf-8") as f:
