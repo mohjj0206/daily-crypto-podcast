@@ -215,6 +215,7 @@ jobs:
           [ -f production_qa_report.json ] && FILES+=(production_qa_report.json)
           [ -f production_learning_report.json ] && FILES+=(production_learning_report.json)
           [ -f production_failure_report.json ] && FILES+=(production_failure_report.json)
+          [ -f story_scene_preflight.json ] && FILES+=(story_scene_preflight.json)
 
           if [ ${#FILES[@]} -gt 0 ]; then
             PREVIEW_TAG="latest-preview-story"
@@ -252,6 +253,7 @@ jobs:
             story_host_reactions.json
             story_short_host_reactions.json
             production_failure_report.json
+            story_scene_preflight.json
             story_subs.ass
             story_short_subs.ass
           retention-days: 5
