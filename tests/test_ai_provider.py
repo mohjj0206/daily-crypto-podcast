@@ -52,6 +52,36 @@ class AIProviderTests(unittest.TestCase):
                 "error": {"code": 429, "message": "rate limit exceeded"}
             })
 
+    def test_openrouter_retries_truncated_reasoning_response_with_larger_budget(self):
+        truncated = {"choices": [{
+            "message": {"content": None, "reasoning": "internal reasoning"},
+            "finish_reason": "length",
+        }]}
+        complete = {"choices": [{
+            "message": {"content": "{\"summary\":\"完成摘要\",\"keywords\":[\"比特幣\",\"量子威脅\",\"密碼學\"]}"},
+            "finish_reason": "stop",
+        }]}
+        responses = [
+            io.BytesIO(json.dumps(truncated).encode("utf-8")),
+            io.BytesIO(json.dumps(complete).encode("utf-8")),
+        ]
+        with patch.dict(os.environ, {
+            "OPENROUTER_API_KEY": "test-openrouter",
+            "GEMINI_API_KEY": "",
+            "COPILOT_GITHUB_TOKEN": "",
+        }, clear=False), patch(
+            "scripts.ai_provider.urllib.request.urlopen", side_effect=responses
+        ) as mocked_urlopen:
+            result = provider._call_openrouter_fallback(
+                "prompt", max_output_tokens=900, timeout=5, json_mode=True
+            )
+        self.assertEqual(json.loads(result)["summary"], "完成摘要")
+        first_body = json.loads(mocked_urlopen.call_args_list[0].args[0].data)
+        second_body = json.loads(mocked_urlopen.call_args_list[1].args[0].data)
+        self.assertEqual(first_body["max_tokens"], 900)
+        self.assertEqual(second_body["max_tokens"], 3600)
+        self.assertEqual(second_body["reasoning"]["effort"], "low")
+
     def test_model_fallback_lists_are_nonempty_and_unique(self):
         self.assertTrue(PRODUCTION_MODELS)
         self.assertTrue(TEST_MODELS)
