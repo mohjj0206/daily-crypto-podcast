@@ -165,7 +165,10 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
     def test_overlength_script_is_rejected_before_any_tts_synthesis(self):
         import inspect
         source = inspect.getsource(build_minimal_story.render_main_story)
-        self.assertLess(source.index("_story_spoken_char_count(story)"), source.index("synthesize_grouped_segments("))
+        self.assertLess(
+            source.index("_story_spoken_char_count(story)"),
+            source.index("_synthesize_story_dialogue_with_checkpoint("),
+        )
         self.assertIn("_max_story_pre_tts_chars()", source)
         self.assertIn("尚未產生任何語音檔", source)
         self.assertEqual(
