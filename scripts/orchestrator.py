@@ -205,7 +205,7 @@ def _main_visual_publish_blockers(main_output):
     )
     for name in critical_dimensions:
         dimension = dimensions.get(name) or {}
-        if dimension.get("status") == "warning" and name != "rendered_visual_integrity":
+        if dimension.get("status") == "warning":
             blockers.append({
                 "code": "visual_dimension_" + name,
                 "message": "主影片視覺品質維度未通過：" + name,
