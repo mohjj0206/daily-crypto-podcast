@@ -68,7 +68,7 @@ def _restore_checkpoint_archive(archive_path, destination_root, story_id):
             for member in bundle.getmembers():
                 name = member.name
                 if (
-                    not name or name.startswith("/") or "\\\\" in name
+                    not name or name.startswith("/") or "\\" in name
                     or any(part in ("", ".", "..") for part in name.split("/"))
                     or name in seen
                 ):
@@ -78,9 +78,9 @@ def _restore_checkpoint_archive(archive_path, destination_root, story_id):
                     raise RuntimeError("Checkpoint archive may contain regular files only.")
                 if name == "manifest.json":
                     relative = Path("manifest.json")
-                elif re.fullmatch(r"scenes/scene_\\d{4}\\.mp4", name):
+                elif re.fullmatch(r"scenes/scene_\d{4}\.mp4", name):
                     relative = Path(name)
-                elif re.fullmatch(r"tts/[0-9a-f]{64}\\.mp3", name):
+                elif re.fullmatch(r"tts/[0-9a-f]{64}\.mp3", name):
                     relative = Path(name)
                 else:
                     raise RuntimeError(f"Checkpoint archive contains an unexpected file: {name}")
@@ -118,7 +118,7 @@ def _restore_checkpoint_archive(archive_path, destination_root, story_id):
                 raise RuntimeError("Checkpoint manifest contains an invalid scene entry.")
             filename = str(entry.get("filename") or "")
             if (
-                not re.fullmatch(r"scene_\\d{4}\\.mp4", filename)
+                not re.fullmatch(r"scene_\d{4}\.mp4", filename)
                 or filename != f"scene_{int(scene_number):04d}.mp4"
                 or not re.fullmatch(r"[0-9a-f]{64}", str(entry.get("scene_key") or ""))
                 or not re.fullmatch(r"[0-9a-f]{64}", str(entry.get("sha256") or ""))
