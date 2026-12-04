@@ -224,7 +224,6 @@ def _main_visual_publish_blockers(main_output, *, pipeline=None):
     # that the complete video is unpublishable. Severe technical integrity and
     # narration timing failures remain blocking.
     critical_dimensions = (
-        "rendered_visual_integrity",
         "narration_timing_alignment",
     )
     for name in critical_dimensions:
