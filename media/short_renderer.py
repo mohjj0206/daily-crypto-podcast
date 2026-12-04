@@ -12,7 +12,7 @@ import tempfile
 import time
 
 from media.ffmpeg_utils import verify_media_output, concat_media, write_concat_manifest
-from media.branding import create_short_outro_video
+from media.branding import create_short_outro_video, normalize_short_audio_for_concat
 from media.timeline import NarrationTimeline
 from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.subtitles import allocate_single_line_caption_events, clean_caption_text, highlight_ass_keywords
@@ -740,6 +740,7 @@ window.fitShortLayout = () => {{
     )
     subprocess.run(mux_command, check=True)
     expected_short_duration = 15.0 if is_test else short_audio_duration
+    normalize_short_audio_for_concat("short.mp4", "short_normalized.mp4")
     short_outro_duration = 3.0
     short_outro_path = create_short_outro_video(
         get_system_font_path=get_system_font_path,
@@ -750,7 +751,7 @@ window.fitShortLayout = () => {{
         crf=VIDEO_CRF,
     )
     write_concat_manifest(
-        [("short.mp4", expected_short_duration), (short_outro_path, short_outro_duration)],
+        [("short_normalized.mp4", expected_short_duration), (short_outro_path, short_outro_duration)],
         "short_final_concat.txt",
     )
     concat_media("short_final_concat.txt", "short_with_outro.mp4")
