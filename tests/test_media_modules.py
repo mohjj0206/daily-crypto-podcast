@@ -767,6 +767,56 @@ class StorySubtitleModuleTests(unittest.TestCase):
 
 
 class ThumbnailModuleTests(unittest.TestCase):
+    def test_mini_story_thumbnail_selects_existing_topic_matched_image(self):
+        from PIL import Image
+        from media.story_thumbnail import select_story_thumbnail_image
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as directory:
+            bitcoin = os.path.join(directory, "bitcoin.jpg")
+            unrelated = os.path.join(directory, "unrelated.jpg")
+            Image.new("RGB", (800, 450), "#aa8833").save(bitcoin)
+            Image.new("RGB", (800, 450), "#3388aa").save(unrelated)
+            catalog = [
+                {"asset_key": "btc", "media_type": "image", "relative_path": "bitcoin.jpg"},
+                {"asset_key": "other", "media_type": "image", "relative_path": "unrelated.jpg"},
+            ]
+            manifest = [
+                {"asset_type": "image", "asset_key": "btc", "search_query": "bitcoin golden coin blockchain"},
+                {"asset_type": "image", "asset_key": "other", "search_query": "tropical beach sunset"},
+            ]
+            story = {"slides": [
+                {"visual_query": "bitcoin golden coin blockchain technology"},
+            ]}
+            selected = select_story_thumbnail_image(story, manifest, catalog, directory)
+            self.assertEqual(selected, bitcoin)
+
+    def test_mini_story_thumbnail_uses_no_unmatched_or_missing_image(self):
+        from media.story_thumbnail import select_story_thumbnail_image
+
+        story = {"slides": [{"visual_query": "quantum computing laboratory"}]}
+        manifest = [
+            {"asset_type": "image", "asset_key": "x", "search_query": "beach ocean"},
+        ]
+        catalog = [{
+            "asset_key": "x", "media_type": "image",
+            "relative_path": "not-present.jpg",
+        }]
+        self.assertIsNone(select_story_thumbnail_image(story, manifest, catalog, "."))
+
+    def test_mini_story_thumbnail_photo_is_cropped_to_canvas(self):
+        from PIL import Image
+        from media.story_thumbnail import compose_thumbnail_background
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "photo.jpg")
+            Image.new("RGB", (400, 900), "#ffffff").save(path)
+            canvas = Image.new("RGB", (1280, 720), "#000000")
+            result = compose_thumbnail_background(canvas, path, darken=0.4)
+            self.assertEqual(result.size, (1280, 720))
+            self.assertLess(sum(result.getpixel((640, 360))), 765)
+
     def test_mini_story_thumbnail_text_fits_measured_safe_area_without_loss(self):
         from PIL import Image, ImageDraw
         from media.story_thumbnail import fit_thumbnail_text, centered_text_position
