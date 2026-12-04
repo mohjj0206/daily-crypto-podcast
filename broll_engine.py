@@ -575,6 +575,7 @@ def _concat_reencode(list_path, output_path, width, height, *, timeout=90):
         check=True, capture_output=True, text=True, timeout=timeout,
     )
 
+
 def _cache_dir(cache_dir):
     os.makedirs(cache_dir, exist_ok=True)
     return cache_dir
