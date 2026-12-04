@@ -101,7 +101,7 @@ def _normalize_query(value):
     return " ".join(words[:5]).strip()
 
 
-def build_search_queries(keywords, max_queries=8):
+def build_search_queries(keywords, max_queries=8, *, explicit_scenes=False):
     """Turn long or abstract storyboard text into short Pixabay-friendly queries.
 
     All explicit short queries are preserved before generated alternatives. This
@@ -118,9 +118,9 @@ def build_search_queries(keywords, max_queries=8):
     expansions = []
     deferred = []
 
-    # A comma-separated/list input is already an editorially authored set of
-    # concrete scenes. Do not broaden it with unrelated taxonomy fallbacks.
-    explicit_scenes = isinstance(keywords, (list, tuple, set)) or (
+    # Delimited strings are authored alternatives. Lists remain legacy seed
+    # collections unless the caller explicitly opts into scene-list semantics.
+    explicit_scenes = bool(explicit_scenes) or (
         isinstance(keywords, str) and bool(re.search(r"[,，;；\n]", keywords))
     )
 

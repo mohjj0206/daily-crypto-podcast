@@ -76,12 +76,21 @@ class BrollQueryPlanningTests(unittest.TestCase):
         queries = build_search_queries([
             "quantum computer laboratory",
             "superconducting quantum processor",
-        ])
+        ], explicit_scenes=True)
         self.assertEqual(queries, [
             "quantum computer laboratory",
             "superconducting quantum processor",
         ])
 
+
+    def test_list_seed_keywords_keep_legacy_taxonomy_expansion_for_reels(self):
+        queries = build_search_queries([
+            "fear greed sentiment panic",
+            "bitcoin trading chart",
+        ], max_queries=8)
+        self.assertIn("trader emotion", queries)
+        self.assertIn("financial market chart", queries)
+        self.assertGreaterEqual(len(queries), 8)
 
     def test_relevant_financial_scene_does_not_require_ticker_in_stock_tags(self):
         result = score_metadata_relevance(
