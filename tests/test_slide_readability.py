@@ -400,5 +400,18 @@ class MiniStoryEditorialDiversityTests(unittest.TestCase):
         self.assertIn("append_speaker_interval", source.split("from media.timeline import", 1)[1])
 
 
+
+class MiniStoryOverflowAuditRegressionTests(unittest.TestCase):
+    def test_auto_height_text_line_box_rounding_is_not_vertical_overflow(self):
+        source = inspect.getsource(story_capture.render_slide_video)
+        self.assertIn("const hasVerticalTextOverflow = el => {", source)
+        self.assertIn('const hasMaxHeight = style.maxHeight !== "none";', source)
+        self.assertIn("hasInlineHeightConstraint", source)
+        self.assertIn("el.scrollHeight > el.clientHeight + 2;", source)
+        self.assertIn("el.scrollWidth > el.clientWidth + 2 || hasVerticalTextOverflow(el)", source)
+        self.assertIn("if (hasVerticalTextOverflow(el))", source)
+        self.assertIn("hasVerticalTextOverflow(el) ? \"vertical\" : \"geometry\"", source)
+
+
 if __name__ == "__main__":
     unittest.main()
