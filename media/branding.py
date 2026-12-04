@@ -185,8 +185,9 @@ def create_outro_video(outro_duration, main_video_width, main_video_height, vide
         ],
         check=True,
     )
-    import shutil
-    shutil.copy2("outro.mp4", "assets/branding/main_outro.mp4")
+    if os.path.isfile("outro.mp4"):
+        import shutil
+        shutil.copy2("outro.mp4", "assets/branding/main_outro.mp4")
 
 
 
@@ -252,7 +253,7 @@ def prepare_intro_audio(
         check=True,
     )
     actual_duration = probe_media_duration(output_path)
-    if output_path == "intro_cut.mp3":
+    if output_path == "intro_cut.mp3" and os.path.isfile(output_path):
         os.makedirs("assets/branding", exist_ok=True)
         import shutil
         shutil.copy2(output_path, "assets/branding/main_intro_theme.mp3")
@@ -284,7 +285,7 @@ def render_intro_video(
         "-pix_fmt", "yuv420p", output_path,
     ]
     subprocess.run(command, check=True)
-    if output_path == "intro.mp4":
+    if output_path == "intro.mp4" and os.path.isfile(output_path):
         os.makedirs("assets/branding", exist_ok=True)
         import shutil
         shutil.copy2(output_path, "assets/branding/main_intro.mp4")
@@ -339,13 +340,26 @@ def create_short_outro_video(
         avatar.putalpha(mask)
         image.paste(avatar, position, avatar)
 
-    font_path = get_system_font_path() if callable(get_system_font_path) else None
-    if font_path:
+    font_path = None
+    if callable(get_system_font_path):
+        try:
+            font_path = get_system_font_path()
+        except (RuntimeError, OSError):
+            font_path = None
+    if font_path and os.path.isfile(font_path):
         title_font = ImageFont.truetype(font_path, int(width * 0.075))
         body_font = ImageFont.truetype(font_path, int(width * 0.048))
     else:
-        title_font = ImageFont.load_default()
-        body_font = ImageFont.load_default()
+        # The production image includes Noto Sans CJK. Keep the helper testable
+        # in the lightweight CI profile, where only Latin fallback fonts exist.
+        title = "WATCH THE FULL EPISODE"
+        subtitle = "FOLLOW • SUBSCRIBE • DEEP DIVE"
+        try:
+            title_font = ImageFont.truetype("DejaVuSans.ttf", int(width * 0.075))
+            body_font = ImageFont.truetype("DejaVuSans.ttf", int(width * 0.048))
+        except OSError:
+            title_font = ImageFont.load_default()
+            body_font = ImageFont.load_default()
     draw = ImageDraw.Draw(image)
     title = "完整分析看主片"
     subtitle = "追蹤訂閱《幣看深潛》"
