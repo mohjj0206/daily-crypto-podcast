@@ -1118,6 +1118,19 @@ def build_pages(story):
                 "dialogue": slide.get("dialogue") or [],
             }
         )
+    closing = story.get("closing") or []
+    if closing:
+        # Closing dialogue belongs exclusively to the narration/subtitle timeline.
+        # Never reuse spoken sentences as slide copy; the closing card shows its
+        # editorial title only unless a separate, explicitly authored summary exists.
+        closing_summary = story.get("closing_summary") or ""
+        pages.append({
+            "big": story.get("closing_title") or "本集最後判斷",
+            "lines": _split_summary_lines(closing_summary) if closing_summary else [],
+            "metrics": [], "chart": None, "dialogue": closing,
+        })
+
+    # Include opening and closing cards in the episode-level visual distribution.
     layout_counts = assign_story_layouts(pages)
     distinct_layouts = len(layout_counts)
     print(
@@ -1142,17 +1155,6 @@ def build_pages(story):
             "warning": bool(len(pages) >= 5 and distinct_layouts < 3),
         }, handle, ensure_ascii=False, indent=2)
         handle.write("\\n")
-    closing = story.get("closing") or []
-    if closing:
-        # Closing dialogue belongs exclusively to the narration/subtitle timeline.
-        # Never reuse spoken sentences as slide copy; the closing card shows its
-        # editorial title only unless a separate, explicitly authored summary exists.
-        closing_summary = story.get("closing_summary") or ""
-        pages.append({
-            "big": story.get("closing_title") or "本集最後判斷",
-            "lines": _split_summary_lines(closing_summary) if closing_summary else [],
-            "metrics": [], "chart": None, "dialogue": closing,
-        })
     return pages
 
 
