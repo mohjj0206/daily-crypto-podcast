@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from media.branding import create_short_outro_video
+import media_engine
 
 
 class BrandingAssetTests(unittest.TestCase):
@@ -19,6 +20,7 @@ class BrandingAssetTests(unittest.TestCase):
                     frame_path=frame_path,
                     cat_avatar_path=os.path.join(directory, "missing-cat.png"),
                     dog_avatar_path=os.path.join(directory, "missing-dog.png"),
+                    get_system_font_path=media_engine.get_system_font_path,
                     width=360,
                     height=640,
                     duration=3.0,
