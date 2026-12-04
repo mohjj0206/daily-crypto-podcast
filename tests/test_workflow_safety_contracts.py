@@ -6,6 +6,30 @@ class WorkflowSafetyContractTests(unittest.TestCase):
     def _read(self, path):
         return Path(path).read_text(encoding="utf-8")
 
+
+    def test_community_post_publish_workflow_uses_valid_actions_expressions_and_preflights_secrets(self):
+        source = self._read(".github/workflows/youtube_community_post_publish_test.yml")
+        for expression in (
+            "${{ inputs.article_url }}",
+            "${{ secrets.OPENROUTER_API_KEY }}",
+            "${{ secrets.YT_CLIENT_ID }}",
+            "${{ secrets.YT_CLIENT_SECRET }}",
+            "${{ secrets.YT_REFRESH_TOKEN }}",
+            "${{ github.step_summary }}",
+            "${{ github.run_id }}",
+        ):
+            self.assertIn(expression, source)
+        self.assertNotIn("${ inputs.", source)
+        self.assertNotIn("${ secrets.", source)
+        self.assertNotIn("${ github.", source)
+        self.assertLess(
+            source.index("Validate required publishing secrets before article processing"),
+            source.index("Generate post draft"),
+        )
+        self.assertIn("actions/cache/restore@v4", source)
+        self.assertIn("actions/cache/save@v4", source)
+        self.assertIn("run: python publish_community_post.py", source)
+
     def test_all_video_workflows_restore_broll_cache_without_implicit_test_saves(self):
         for path in (".github/workflows/render.yml", ".github/workflows/minimal_story.yml", ".github/workflows/special_topic.yml"):
             source = self._read(path)

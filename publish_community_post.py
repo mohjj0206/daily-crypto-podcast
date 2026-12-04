@@ -13,6 +13,21 @@ TOKEN_URI = "https://oauth2.googleapis.com/token"
 POSTS_URL = "https://youtube.googleapis.com/youtube/v3/posts"
 CHANNELS_URL = "https://youtube.googleapis.com/youtube/v3/channels"
 
+def _http_error_details(error):
+    """Preserve actionable YouTube API diagnostics without logging OAuth credentials."""
+    response = getattr(error, "response", None)
+    if response is None:
+        return {}
+    try:
+        api_error = response.json()
+    except Exception:
+        api_error = str(getattr(response, "text", "") or "")[:2000]
+    return {
+        "http_status": getattr(response, "status_code", None),
+        "api_error": api_error,
+    }
+
+
 def publish_once(draft, session, expected_channel_id):
     channel_response = session.get(CHANNELS_URL, params={"part": "id", "mine": "true"}, timeout=20)
     channel_response.raise_for_status()
@@ -73,6 +88,7 @@ def main():
             "error": str(exc),
             "note": "沒有自動重試 posts.insert；若錯誤發生於送出後，請先到 YouTube 頻道確認是否已出現貼文，再決定是否手動重試。",
             "draft": draft,
+            **_http_error_details(exc),
         }
         REPORT_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         raise

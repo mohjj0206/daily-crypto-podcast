@@ -90,7 +90,7 @@ def main():
     OUTPUT.write_text(json.dumps(draft,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     HISTORY.write_text(json.dumps((history+[digest])[-500:],indent=2)+"\n",encoding="utf-8")
     print("=== 社群貼文草稿（不會發布）==="); print(draft["text"])
-    print(f"字數：{draft['character_count']}/300；狀態：DRAFT_ONLY")
+    print(f"字數：{draft['character_count']}/500；狀態：DRAFT_ONLY")
     with open(os.getenv("GITHUB_STEP_SUMMARY","/dev/null"),"a",encoding="utf-8") as f:
         f.write("# YouTube 社群貼文草稿\n\n"+draft["text"]+"\n\n")
         f.write(f"**字數：{draft['character_count']}/500**\n\n**狀態：草稿，未發布**\n")

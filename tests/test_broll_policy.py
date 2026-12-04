@@ -781,11 +781,15 @@ class RenderedVisualQATests(unittest.TestCase):
             "media.broll_visual_relevance.score_image_relevance",
             side_effect=[
                 {"available": True, "accepted": True, "score": 0.31},
+                {"available": True, "accepted": True, "score": 0.30},
+                {"available": True, "accepted": True, "score": 0.29},
                 {"available": True, "accepted": False, "score": 0.12},
+                {"available": True, "accepted": False, "score": 0.13},
+                {"available": True, "accepted": False, "score": 0.11},
             ],
         ) as score:
             result = audit_rendered_scene_relevance("final.mp4", timeline)
-        self.assertEqual(score.call_count, 2)
+        self.assertEqual(score.call_count, 6)
         self.assertEqual(result["attempted"], 2)
         self.assertEqual(result["accepted"], 1)
         self.assertEqual(result["rejected"], 1)
@@ -806,8 +810,12 @@ class RenderedVisualQATests(unittest.TestCase):
             return_value={"available": True, "accepted": True, "score": 0.3},
         ):
             result = audit_rendered_scene_relevance("final.mp4", timeline)
-        command = extract.call_args.args[0]
-        self.assertEqual(command[command.index("-ss") + 1], "21.000")
+        sampled_times = [
+            call.args[0][call.args[0].index("-ss") + 1]
+            for call in extract.call_args_list
+        ]
+        self.assertEqual(sampled_times, ["20.400", "21.000", "21.600"])
+        self.assertEqual(len(extract.call_args_list), 3)
         self.assertEqual(result["scenes"][0]["broll_start_seconds"], 20.0)
         self.assertEqual(result["scenes"][0]["broll_end_seconds"], 22.0)
         self.assertEqual(result["scenes"][0]["timestamp_seconds"], 21.0)
@@ -825,9 +833,31 @@ class RenderedVisualQATests(unittest.TestCase):
             return_value={"available": True, "accepted": True, "score": 0.3},
         ):
             result = audit_rendered_scene_relevance("final.mp4", timeline)
-        command = extract.call_args.args[0]
-        self.assertEqual(command[command.index("-ss") + 1], "102.100")
+        sampled_times = [
+            call.args[0][call.args[0].index("-ss") + 1]
+            for call in extract.call_args_list
+        ]
+        self.assertEqual(sampled_times, ["100.840", "102.100", "103.360"])
         self.assertEqual(result["scenes"][0]["broll_end_seconds"], 104.2)
+
+
+    def test_rendered_scene_relevance_model_exception_is_recorded_as_unavailable(self):
+        from media.visual_qa import audit_rendered_scene_relevance
+
+        timeline = [{
+            "segment": 9, "start_seconds": 0, "end_seconds": 4,
+            "source": "Pixabay", "query": "bitcoin mining facility",
+        }]
+        with patch("media.visual_qa.subprocess.run"), patch(
+            "media.broll_visual_relevance.score_image_relevance",
+            side_effect=RuntimeError("model weights unavailable"),
+        ):
+            result = audit_rendered_scene_relevance("final.mp4", timeline)
+        self.assertEqual(result["status"], "unavailable")
+        self.assertEqual(result["unavailable"], 1)
+        self.assertEqual(result["scenes"][0]["status"], "unavailable")
+        self.assertIn("RuntimeError", result["scenes"][0]["reason"])
+        self.assertIn("model weights unavailable", result["scenes"][0]["error"])
 
     def test_rendered_scene_relevance_skips_pixabay_label_without_actual_broll_seconds(self):
         from media.visual_qa import audit_rendered_scene_relevance
