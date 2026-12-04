@@ -53,6 +53,28 @@ class MiniStoryCheckpointTests(unittest.TestCase):
             self.assertEqual(restored["scene_record"], scene_record)
             self.assertEqual(restored["broll_record"], broll_record)
 
+    def test_force_flush_persists_tts_even_before_first_scene(self):
+        import os
+        import subprocess
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as root:
+            with patch.dict(os.environ, {"GH_TOKEN": "test-token", "GITHUB_REPOSITORY": "owner/repo"}):
+                manager = StoryCheckpoint({"topic_title": "測試"}, enabled=True, root=root)
+                Path(manager.tts_cache_dir, "sample.mp3").write_bytes(b"tts-audio")
+                calls = []
+
+                def fake_gh(args, check=True):
+                    calls.append(list(args))
+                    return subprocess.CompletedProcess(args, 0, "", "")
+
+                with patch.object(manager, "_run_gh", side_effect=fake_gh):
+                    self.assertTrue(manager.flush(force=True))
+
+                self.assertTrue(any("upload" in call for call in calls))
+                self.assertEqual(manager.pending_scenes, [])
+                self.assertIn("sample.mp3", manager._uploaded_tts)
+
     def test_episode_identity_is_stable_when_individual_scene_content_changes(self):
         with tempfile.TemporaryDirectory() as root:
             first = StoryCheckpoint({"topic_title": "同一主題", "yt_title": "同一標題", "slides": [{"big": "A"}]}, enabled=False, root=root)
