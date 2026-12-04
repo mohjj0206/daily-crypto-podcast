@@ -14,7 +14,7 @@ from media.timeline import NarrationTimeline
 from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.storyboard import normalize_scene
 from media.ffmpeg_utils import mux_video_audio, write_concat_manifest
-from media.branding import create_short_outro_video
+from media.branding import create_short_outro_video, normalize_short_audio_for_concat
 from media.subtitles import allocate_single_line_caption_events
 from media.tts import synthesize_segments
 
@@ -324,6 +324,7 @@ requestAnimationFrame(updateCatNodReaction);
         expected_duration=duration,
         tolerance=0.5,
     )
+    normalize_short_audio_for_concat("tutorial_short.mp4", "tutorial_short_normalized.mp4")
     short_outro_duration = 3.0
     short_outro_path = create_short_outro_video(
         get_system_font_path=get_system_font_path,
@@ -334,7 +335,7 @@ requestAnimationFrame(updateCatNodReaction);
         crf=VIDEO_CRF,
     )
     write_concat_manifest(
-        [("tutorial_short.mp4", speech_duration), (short_outro_path, short_outro_duration)],
+        [("tutorial_short_normalized.mp4", speech_duration), (short_outro_path, short_outro_duration)],
         "tutorial_short_final_concat.txt",
     )
     concat_media("tutorial_short_final_concat.txt", "tutorial_short_with_outro.mp4")
