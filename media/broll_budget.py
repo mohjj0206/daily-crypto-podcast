@@ -15,7 +15,7 @@ from contextlib import contextmanager
 _DEFAULT_LIMITS = {
     "api_requests": 24,
     "video_scores": 220,
-    "image_scores": 24,
+    "image_scores": 56,
     "downloads": 180,
     "image_api_requests": 12,
     "elapsed_seconds": 12 * 60,
