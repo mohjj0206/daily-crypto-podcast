@@ -1854,6 +1854,12 @@ def render_main_story(story, production_core=None):
                     "loop": False,
                 }
                 broll_manifest.append(broll_record)
+                # Store the final visual choice (including native fallback) in the key.
+                # This prevents a rejected B-roll render from being cached under its old asset key.
+                scene_cache_key = checkpoint.scene_key(
+                    item["page"], item["dur"], item["reveal"],
+                    story_slide_frame_counts[i], broll_path,
+                )
                 checkpoint.save_scene(
                     scene_number, scene_cache_key, out,
                     scene_record=scene_record, broll_record=broll_record,
