@@ -23,14 +23,21 @@ def fetch_broll_reel(
     context="B-Roll",
     image_types=None,
     motion="slow_zoom_in",
+    explicit_scenes=False,
 ):
-    """統一 B-Roll 取得、例外處理與檔案驗證；無素材交由版型做動態備援。"""
+    """統一 B-Roll 取得、例外處理與檔案驗證；無素材交由版型做動態備援。
+
+    explicit_scenes is reserved for storyboard-authored scene alternatives (Mini Story).
+    Reel keyword seeds keep the legacy taxonomy expansion by default.
+    """
     try:
         duration = float(duration_seconds)
     except (TypeError, ValueError):
         print(f"[{context}] 無效的 B-Roll 目標長度：{duration_seconds!r}")
         return None
-    search_queries = build_search_queries(keywords, max_queries=6)
+    search_queries = build_search_queries(
+        keywords, max_queries=6, explicit_scenes=explicit_scenes,
+    )
     if duration <= 0 or not search_queries:
         print(f"[{context}] 缺少有效搜尋詞或目標長度，使用版型動態背景。")
         return None
@@ -38,12 +45,15 @@ def fetch_broll_reel(
 
     engine_call_failed = False
     try:
+        engine_kwargs = {
+            "orientation": orientation,
+            "clip_seconds": clip_seconds,
+            "max_clips": max_clips,
+        }
+        if explicit_scenes:
+            engine_kwargs["explicit_scenes"] = True
         path = engine.fetch_pixabay_broll_reel(
-            search_queries,
-            duration,
-            orientation=orientation,
-            clip_seconds=clip_seconds,
-            max_clips=max_clips,
+            search_queries, duration, **engine_kwargs,
         )
     except Exception as error:
         engine_call_failed = True
@@ -59,15 +69,14 @@ def fetch_broll_reel(
     )
     if not path and not engine_completed_fallback_chain and hasattr(engine, "fetch_pixabay_image_reel"):
         try:
+            image_kwargs = {"orientation": orientation}
             if image_types or motion != "slow_zoom_in":
-                path = engine.fetch_pixabay_image_reel(
-                    search_queries, duration, orientation=orientation,
-                    image_types=("photo",), motion=motion,
-                )
-            else:
-                path = engine.fetch_pixabay_image_reel(
-                    search_queries, duration, orientation=orientation
-                )
+                image_kwargs.update(image_types=("photo",), motion=motion)
+            if explicit_scenes:
+                image_kwargs["explicit_scenes"] = True
+            path = engine.fetch_pixabay_image_reel(
+                search_queries, duration, **image_kwargs,
+            )
             if path:
                 print(f"[{context}] 動態影片未命中，改用通過 OpenCLIP 驗證的 Pixabay 真實照片並製作動態推鏡。")
         except Exception as error:

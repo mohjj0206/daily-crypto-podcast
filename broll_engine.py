@@ -259,13 +259,16 @@ def _build_image_motion_filter(width, height, motion="slow_zoom_in", duration_se
 
 
 @broll_budget.track_operation
-def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL, image_types=None, motion='slow_zoom_in'):
+def fetch_pixabay_image_reel(
+    keywords, duration_seconds, orientation=HORIZONTAL, image_types=None,
+    motion='slow_zoom_in', explicit_scenes=False,
+):
     """將通過 OpenCLIP 驗證的 Pixabay 照片製成慢速推鏡影片。"""
     try:
         duration = max(1.0, min(float(duration_seconds), 180.0))
     except (TypeError, ValueError):
         return None
-    image_queries = _clean_keywords(keywords)[:2]
+    image_queries = _clean_keywords(keywords, explicit_scenes=explicit_scenes)[:2]
     episode_image_records = [
         item for item in _episode_manifest if item.get("asset_type") == "image"
     ]
@@ -282,8 +285,9 @@ def fetch_pixabay_image_reel(keywords, duration_seconds, orientation=HORIZONTAL,
         str(item.get("asset_id") or "")
         for item in episode_image_records if item.get("asset_id")
     }
+    image_search_keywords = image_queries if explicit_scenes else keywords
     image_path = media_asset_library.fetch_pixabay_image(
-        keywords, orientation=orientation, image_types=("photo",),
+        image_search_keywords, orientation=orientation, image_types=("photo",),
         exclude_keys=excluded_image_keys,
         exclude_source_ids=excluded_image_sources,
     )
@@ -690,9 +694,11 @@ def _download(url, dest_path):
         return False
 
 
-def _clean_keywords(keywords):
-    """Build short, scene-oriented Pixabay queries from narration/storyboard keywords."""
-    return build_search_queries(keywords, max_queries=6)
+def _clean_keywords(keywords, *, explicit_scenes=False):
+    """Build short Pixabay queries; editorial scene lists bypass taxonomy expansion."""
+    return build_search_queries(
+        keywords, max_queries=6, explicit_scenes=explicit_scenes,
+    )
 
 
 def _score_hit_relevance(hit, query):
@@ -992,6 +998,7 @@ def fetch_pixabay_broll_reel(
     cache_dir="assets/broll_cache",
     clip_seconds=4.0,
     max_clips=4,
+    explicit_scenes=False,
 ):
     """建立不循環的動態背景串接：每個來源只取約 4 秒，素材不夠時接原生動態底片。"""
     orient = _orientation(orientation)
@@ -1002,11 +1009,16 @@ def fetch_pixabay_broll_reel(
 
     # 先用最多 6 組口播主題查詢；只有辨識出相同場景類型時，
     # 才補最多 2 組同題材備援，避免每頁都搜尋交易螢幕／行情圖。
-    specific_queries = _rank_queries_by_history(_clean_keywords(keywords))
+    specific_queries = _clean_keywords(
+        keywords, explicit_scenes=explicit_scenes,
+    )
+    if not explicit_scenes:
+        specific_queries = _rank_queries_by_history(specific_queries)
     queries = list(specific_queries[:6])
-    for fallback_query in _contextual_fallback_queries(specific_queries, limit=2):
-        if fallback_query.lower() not in {item.lower() for item in queries}:
-            queries.append(fallback_query)
+    if not explicit_scenes:
+        for fallback_query in _contextual_fallback_queries(specific_queries, limit=2):
+            if fallback_query.lower() not in {item.lower() for item in queries}:
+                queries.append(fallback_query)
     queries = queries[:_MAX_QUERIES_PER_REEL]
     _audit_broll("search_plan", orientation=orient, query_count=len(queries), queries=queries, required_clips=required)
     if not queries:
@@ -1203,8 +1215,11 @@ def fetch_pixabay_broll_reel(
         ]
         if not broll_budget.exhausted("elapsed_seconds"):
             try:
+                image_kwargs = {"orientation": orient, "motion": image_motion}
+                if explicit_scenes:
+                    image_kwargs["explicit_scenes"] = True
                 image_reel = fetch_pixabay_image_reel(
-                    queries, image_target_duration, orientation=orient, motion=image_motion,
+                    queries, image_target_duration, **image_kwargs,
                 )
             except Exception as error:
                 _audit_broll("image_fallback_error", error=type(error).__name__)
@@ -1391,8 +1406,11 @@ def fetch_pixabay_broll_reel(
         if remainder > 0.5 and not broll_budget.exhausted("elapsed_seconds"):
             image_duration = min(remainder, 8.0)
             try:
+                image_kwargs = {"orientation": orient, "motion": "slow_zoom_in"}
+                if explicit_scenes:
+                    image_kwargs["explicit_scenes"] = True
                 image_reel = fetch_pixabay_image_reel(
-                    queries, image_duration, orientation=orient, motion="slow_zoom_in",
+                    queries, image_duration, **image_kwargs,
                 )
             except Exception as error:
                 image_reel = None

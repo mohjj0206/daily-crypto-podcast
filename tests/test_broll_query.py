@@ -4,6 +4,7 @@ from unittest.mock import patch
 import broll_engine
 import presentation
 from media.broll_query import build_search_queries, score_metadata_relevance
+from media.production_core import ProductionCore
 
 
 class BrollQueryPlanningTests(unittest.TestCase):
@@ -170,6 +171,76 @@ class BrollQueryPlanningTests(unittest.TestCase):
         self.assertTrue(any("loan" in query or "finance" in query for query in queries))
         self.assertTrue(any("cash flow" in query or "bank" in query for query in queries))
         self.assertLessEqual(len(queries), 6)
+
+    def test_production_core_preserves_authored_scenes_through_broll_policy(self):
+        class Engine:
+            IMAGE_FALLBACK_IN_REEL = True
+
+            def fetch_pixabay_broll_reel(self, keywords, duration, **kwargs):
+                self.received = (keywords, kwargs)
+                return None
+
+        engine = Engine()
+        core = ProductionCore("minimal_story", broll_engine=engine)
+        core.resolve_scene_asset(
+            "quantum computer laboratory, superconducting quantum processor",
+            10.0,
+            "horizontal",
+            explicit_scenes=True,
+        )
+
+        self.assertEqual(engine.received[0], [
+            "quantum computer laboratory",
+            "superconducting quantum processor",
+        ])
+        self.assertTrue(engine.received[1]["explicit_scenes"])
+
+    def test_engine_keyword_cleaner_keeps_exact_editorial_scenes(self):
+        self.assertEqual(
+            broll_engine._clean_keywords(
+                ["quantum computer laboratory", "superconducting quantum processor"],
+                explicit_scenes=True,
+            ),
+            ["quantum computer laboratory", "superconducting quantum processor"],
+        )
+
+    def test_image_fallback_searches_only_the_explicit_editorial_queries(self):
+        with patch.object(
+            broll_engine, "_clean_keywords",
+            return_value=["quantum computer laboratory", "quantum processor closeup"],
+        ) as clean, patch.object(
+            broll_engine.media_asset_library, "fetch_pixabay_image", return_value=None,
+        ) as search:
+            broll_engine.fetch_pixabay_image_reel(
+                ["quantum computer laboratory", "quantum processor closeup"],
+                5.0,
+                explicit_scenes=True,
+            )
+
+        clean.assert_called_once_with(
+            ["quantum computer laboratory", "quantum processor closeup"],
+            explicit_scenes=True,
+        )
+        self.assertEqual(search.call_args.args[0], [
+            "quantum computer laboratory", "quantum processor closeup",
+        ])
+
+    def test_engine_search_plan_does_not_add_contextual_fallbacks_for_editorial_scenes(self):
+        with patch.object(broll_engine, "_rank_queries_by_history", side_effect=lambda values: list(values)), \
+             patch.object(broll_engine.media_asset_library, "find_assets_many", return_value={}), \
+             patch.object(broll_engine.broll_budget, "exhausted", return_value=True), \
+             patch.object(broll_engine, "_audit_broll") as audit:
+            broll_engine.fetch_pixabay_broll_reel(
+                "quantum computer laboratory, superconducting quantum processor",
+                10.0,
+                explicit_scenes=True,
+            )
+
+        plan = next(call for call in audit.call_args_list if call.args[0] == "search_plan")
+        self.assertEqual(plan.kwargs["queries"], [
+            "quantum computer laboratory",
+            "superconducting quantum processor",
+        ])
 
     def test_central_bank_scene_matches_without_crypto_entity(self):
         result = score_metadata_relevance(
