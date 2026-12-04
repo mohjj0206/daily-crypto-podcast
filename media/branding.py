@@ -86,7 +86,7 @@ def create_outro_frame(
     get_system_font_path,
     wrap_by_width,
     *,
-    title="感謝收聽【幣看趨勢】｜別忘了按讚、訂閱、開啟小鈴鐺！",
+    title="感謝收聽《幣看深潛》｜別忘了按讚、訂閱、開啟小鈴鐺！",
     subtitle="留言告訴以太喵與比特汪，下一集你想看哪一顆幣？",
     avatar_path="avatar.png",
     background="#090d16",
@@ -173,6 +173,7 @@ def create_outro_video(outro_duration, main_video_width, main_video_height, vide
         f"fade=t=out:st={fade_out_start:g}:d={fade_out_duration:g},"
         "format=yuv420p"
     )
+    os.makedirs("assets/branding", exist_ok=True)
     subprocess.run(
         [
             "ffmpeg", "-y", "-loop", "1", "-framerate", str(video_fps),
@@ -184,6 +185,9 @@ def create_outro_video(outro_duration, main_video_width, main_video_height, vide
         ],
         check=True,
     )
+    import shutil
+    shutil.copy2("outro.mp4", "assets/branding/main_outro.mp4")
+
 
 
 
@@ -275,6 +279,10 @@ def render_intro_video(
         "-pix_fmt", "yuv420p", output_path,
     ]
     subprocess.run(command, check=True)
+    if output_path == "intro.mp4":
+        os.makedirs("assets/branding", exist_ok=True)
+        import shutil
+        shutil.copy2(output_path, "assets/branding/main_intro.mp4")
     return output_path
 
 
