@@ -361,8 +361,25 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                 return (clipsY || hasMaxHeight || hasInlineHeightConstraint) &&
                   el.scrollHeight > el.clientHeight + 2;
               };
+              // scrollWidth can include descendants that paint outside an overflow:visible
+              // card. That is not clipping by itself: audit the text span's actual box
+              // against the card's content box, and use scroll metrics only when X clips.
+              const hasHorizontalTextOverflow = el => {
+                const style = getComputedStyle(el);
+                const clipsX = [style.overflow, style.overflowX]
+                  .some(value => value === "hidden" || value === "clip" || value === "auto" || value === "scroll");
+                if (clipsX) return el.scrollWidth > el.clientWidth + 2;
+                const text = el.querySelector(":scope > span");
+                if (!text) return false;
+                const cardRect = el.getBoundingClientRect();
+                const textRect = text.getBoundingClientRect();
+                const contentLeft = cardRect.left + el.clientLeft;
+                const contentRight = contentLeft + el.clientWidth;
+                return text.scrollWidth > text.clientWidth + 2 ||
+                  textRect.left < contentLeft - 2 || textRect.right > contentRight + 2;
+              };
               const hasTextBoxOverflow = el =>
-                el.scrollWidth > el.clientWidth + 2 || hasVerticalTextOverflow(el);
+                hasHorizontalTextOverflow(el) || hasVerticalTextOverflow(el);
               const overflows = () => {
                 const contentRect = content.getBoundingClientRect();
                 return hasClippedScrollContent(content) ||
@@ -420,8 +437,11 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                     if (hasVerticalTextOverflow(el)) {
                       ratios.push((el.clientHeight - 1) / Math.max(el.scrollHeight + 1, 1));
                     }
-                    if (el.scrollWidth > el.clientWidth + 2) {
-                      ratios.push((el.clientWidth - 1) / Math.max(el.scrollWidth + 1, 1));
+                    if (hasHorizontalTextOverflow(el)) {
+                      const text = el.querySelector(":scope > span");
+                      const measuredWidth = text ? text.scrollWidth : el.scrollWidth;
+                      const availableWidth = text ? text.clientWidth : el.clientWidth;
+                      ratios.push((availableWidth - 1) / Math.max(measuredWidth + 1, 1));
                     }
                     changed = shrinkByRatio(el, Math.min(...ratios)) || changed;
                   }
@@ -492,8 +512,8 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                   clientWidth: el.clientWidth,
                   scrollHeight: el.scrollHeight,
                   clientHeight: el.clientHeight,
-                  overflowAxis: el.scrollWidth > el.clientWidth + 2 && hasVerticalTextOverflow(el)
-                    ? "both" : el.scrollWidth > el.clientWidth + 2 ? "horizontal"
+                  overflowAxis: hasHorizontalTextOverflow(el) && hasVerticalTextOverflow(el)
+                    ? "both" : hasHorizontalTextOverflow(el) ? "horizontal"
                     : hasVerticalTextOverflow(el) ? "vertical" : "geometry",
                   textChild: (() => {
                     const child = el.querySelector(":scope > span");
