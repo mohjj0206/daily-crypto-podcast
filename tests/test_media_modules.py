@@ -823,8 +823,11 @@ class ThumbnailModuleTests(unittest.TestCase):
 
         image = Image.new("RGB", (1280, 720), "#000000")
         draw = ImageDraw.Draw(image)
-        font_path = __import__("media_engine").get_system_font_path()
-        source = "比特幣只有儲存價值嗎？如果那一天比特幣歸零"
+        # Use a predictable runner-provided Latin font: this test verifies
+        # measured layout and clipping, not the production CJK font install.
+        font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+        self.assertTrue(os.path.isfile(font_path))
+        source = "Bitcoin store of value? What if BTC fell to zero?"
         font, lines = fit_thumbnail_text(
             source, font_path, draw,
             max_width=1088, max_height=300,
