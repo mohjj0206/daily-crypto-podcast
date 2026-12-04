@@ -38,7 +38,10 @@ from scripts.story_schema import (
     _normalize_story,
 )
 
-from media.story_slides import _broll_background_html, _slide_html, dedupe_slide_lines, resolve_story_layout_variant
+from media.story_slides import (
+    _broll_background_html, _slide_html, dedupe_slide_lines,
+    resolve_story_layout_variant, assign_story_layouts,
+)
 from media.slide_motion import resolve_slide_motion
 from media.storyboard import normalize_scene
 from media.crypto_visuals import build_coin_badges_html, coin_icon_credit
@@ -294,6 +297,8 @@ def _build_story_prompt(news_items, prices):
 - 至少有 2 組可比較的真實數值時才提供 chart；labels 與 values 必須一一對應，不能自行估算。
 - chapter_title 必須逐字對應 source_sections 的唯一章節；big 是本頁主標，不能用「續」字代替新內容。
 - slide_type 必須依內容選擇：comparison 用於真正雙方論點；process_flow 用於有先後步驟；timeline_steps 用於事件演進；data／metrics 用於有真實數據；evidence 用於主張與證據；quote 僅用於單一核心觀點。
+- 整集視覺編排必須有變化：依各頁場景與論點，在 evidence、comparison、process_flow、timeline_steps、data、metrics、quote 間選擇；素材足夠時至少使用 3 種不同版型，避免連續 3 頁使用相同版型。
+- 不得為了版型多樣而捏造 KPI、數據或流程；沒有真實數據就不要使用 data／metrics，沒有先後順序就不要使用 process_flow／timeline_steps。雙方差異要分開呈現，事件演進要按時間順序呈現。
 - lines 以 2～3 個畫面要點為預設，每行 ≤{MAX_LINE_CHARS} 字；保留完整意思，不要把長旁白整段貼到畫面。
 - flow_steps 僅在流程或時間演進版型提供，按實際發生順序排列 2～4 步；不可把普通條列偽裝成流程。
 - visual_query 必須是具體英文搜尋詞，visual_prompt 描述可拍攝的主體與構圖；不確定素材時可留空，不得虛構照片內容。
@@ -1105,6 +1110,8 @@ def build_pages(story):
                 "dialogue": slide.get("dialogue") or [],
             }
         )
+    layout_counts = assign_story_layouts(pages)
+    print("[Minimal Layout QA] 本集版型分布：" + json.dumps(layout_counts, ensure_ascii=False))
     closing = story.get("closing") or []
     if closing:
         # Closing dialogue belongs exclusively to the narration/subtitle timeline.
