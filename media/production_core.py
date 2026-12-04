@@ -297,6 +297,7 @@ class ProductionCore:
         image_types=None,
         motion="slow_zoom_in",
         cache_success=False,
+        explicit_scenes=False,
     ):
         """Resolve, optionally reuse, and ffprobe-validate a scene's B-roll reel."""
         self.last_asset_reused = False
@@ -325,6 +326,7 @@ class ProductionCore:
             context=context or self.pipeline,
             image_types=image_types,
             motion=motion,
+            explicit_scenes=explicit_scenes,
         )
         if not path:
             return None
