@@ -65,7 +65,7 @@ class StoryCheckpoint:
         self.pending_scenes = []
         self.restored_scene_count = 0
         self._next_batch = 1
-        self._uploaded_tts = set()
+        self._uploaded_tts = {}
         self.manifest = {
             "schema_version": CHECKPOINT_VERSION,
             "story_id": self.story_id,
@@ -102,23 +102,33 @@ class StoryCheckpoint:
                 match = re.search(r"checkpoint-batch-(\d+)", archive.name)
                 if match:
                     self._next_batch = max(self._next_batch, int(match.group(1)) + 1)
-                with tarfile.open(archive, "r:gz") as bundle:
-                    members = bundle.getmembers()
-                    for member in members:
-                        target = (self.root / member.name).resolve()
-                        if self.root.resolve() not in target.parents and target != self.root.resolve():
-                            raise RuntimeError("Mini Story checkpoint archive contains an unsafe path.")
-                    bundle.extractall(self.root)
+                try:
+                    with tarfile.open(archive, "r:gz") as bundle:
+                        members = bundle.getmembers()
+                        for member in members:
+                            target = (self.root / member.name).resolve()
+                            if self.root.resolve() not in target.parents and target != self.root.resolve():
+                                raise RuntimeError("Mini Story checkpoint archive contains an unsafe path.")
+                        bundle.extractall(self.root)
+                except Exception as error:
+                    print(f"::warning::[Mini Story Checkpoint] 忽略損毀或不安全的批次 {archive.name}：{type(error).__name__}: {error}")
+                    continue
             if self.manifest_path.is_file():
-                with open(self.manifest_path, "r", encoding="utf-8") as handle:
-                    restored = json.load(handle)
-                if restored.get("story_id") == self.story_id and restored.get("schema_version") == CHECKPOINT_VERSION:
-                    self.manifest = restored
+                try:
+                    with open(self.manifest_path, "r", encoding="utf-8") as handle:
+                        restored = json.load(handle)
+                    if restored.get("story_id") == self.story_id and restored.get("schema_version") == CHECKPOINT_VERSION:
+                        self.manifest = restored
+                except Exception as error:
+                    print(f"::warning::[Mini Story Checkpoint] manifest 無法讀取，將重新驗收並補製：{type(error).__name__}: {error}")
             for scene in self.manifest.get("scenes", {}).values():
                 path = self.scenes_dir / scene.get("filename", "")
                 if path.is_file() and _sha256_file(path) == scene.get("sha256"):
                     self.restored_scene_count += 1
-            self._uploaded_tts = {item.name for item in Path(self.tts_cache_dir).glob("*.mp3")}
+            self._uploaded_tts = {
+                item.name: _sha256_file(item)
+                for item in Path(self.tts_cache_dir).glob("*.mp3")
+            }
         print(
             f"[Mini Story Checkpoint] 已還原 {self.restored_scene_count} 幕、"
             f"{len(self._uploaded_tts)} 段 TTS 快取；批次將從 {self._next_batch:04d} 接續。"
@@ -191,7 +201,7 @@ class StoryCheckpoint:
                 shutil.copy2(self.scenes_dir / filename, stage / "scenes" / filename)
             new_tts = [
                 item for item in Path(self.tts_cache_dir).glob("*.mp3")
-                if item.name not in self._uploaded_tts
+                if self._uploaded_tts.get(item.name) != _sha256_file(item)
             ]
             if new_tts:
                 (stage / "tts").mkdir()
@@ -226,7 +236,7 @@ class StoryCheckpoint:
                 return False
             saved_count = len(self.pending_scenes)
             self.pending_scenes.clear()
-            self._uploaded_tts.update(item.name for item in new_tts)
+            self._uploaded_tts.update({item.name: _sha256_file(item) for item in new_tts})
             print(
                 f"[Mini Story Checkpoint] 已保存第 {self._next_batch:04d} 批："
                 f"{saved_count} 幕、{len(new_tts)} 段新 TTS；"
