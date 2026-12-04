@@ -103,6 +103,7 @@ IS_TEST = is_test_mode()
 OUTRO_DURATION = 12.0
 OUTRO_PAUSE = 1.5
 OUTRO_TOTAL_DURATION = OUTRO_DURATION
+SHORT_OUTRO_DURATION = 3.0
 MAIN_W, MAIN_H = media_engine.MAIN_VIDEO_WIDTH, media_engine.MAIN_VIDEO_HEIGHT
 FPS = media_engine.VIDEO_FPS
 
@@ -2246,13 +2247,31 @@ def render_short_story(story, main_result, production_core=None):
         reaction_intervals=short_reactions,
     )
     os.replace("story_short_avatars.mp4", "story_short.mp4")
+
+    # Shorts 使用獨立、無音樂的共用直式片尾；3 秒靜音音軌只為保持
+    # concat demuxer 的影音串流一致，不會疊加任何片尾音樂。
+    short_outro_path = create_short_outro_video(
+        get_system_font_path=media_engine.get_system_font_path,
+        width=media_engine.SHORT_VIDEO_WIDTH,
+        height=media_engine.SHORT_VIDEO_HEIGHT,
+        duration=SHORT_OUTRO_DURATION,
+        fps=FPS,
+        crf=media_engine.VIDEO_CRF,
+    )
+    write_concat_manifest(
+        [("story_short.mp4", short_total), (short_outro_path, SHORT_OUTRO_DURATION)],
+        "story_short_final_concat.txt",
+    )
+    _concat_media("story_short_final_concat.txt", "story_short_with_outro.mp4")
+    os.replace("story_short_with_outro.mp4", "story_short.mp4")
+    short_final_duration = short_total + SHORT_OUTRO_DURATION
     verified_short_duration = production_core.validate_output(
         "story_short.mp4", "Minimal Story Shorts",
-        expected_duration=short_total, tolerance=1.25,
+        expected_duration=short_final_duration, tolerance=1.25,
     )
     print(
         f"[Minimal] Shorts 完成並通過影音驗收：{verified_short_duration:.2f}s "
-        f"（旁白 {short_total:.2f}s）"
+        f"（旁白 {short_total:.2f}s＋無音樂共用片尾 {SHORT_OUTRO_DURATION:.1f}s）"
     )
     production_core.write_broll_output_report(
         "story_short_broll_manifest.json",
@@ -2260,6 +2279,11 @@ def render_short_story(story, main_result, production_core=None):
         timeline=short_visual_timeline,
         extra={
             "output_path": "story_short.mp4",
+            "brand_outro": {
+                "path": short_outro_path,
+                "duration_seconds": SHORT_OUTRO_DURATION,
+                "music": False,
+            },
             "subtitle_timeline": short_subtitle_events,
             "narration_segments": short_narration_segments,
             "subtitle_window": {"start_seconds": 0.0, "end_seconds": round(short_total, 3)},
