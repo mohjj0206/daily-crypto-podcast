@@ -4,6 +4,7 @@ import hashlib
 import math
 import os
 import re
+import shutil
 import subprocess
 import time
 
@@ -534,6 +535,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "ticker_items": ticker_items,
                     "insights": slide_insights,
                     "today": today_str,
+                    "visual_style": sdata.get("visual_style") or presentation.visual_style_for_format(sdata.get("format_id")),
                     "gauge_value": fng_num,
                     "accent": color,
                     "dca_caption": sdata.get("dca_slide_caption", "") if ctype == "dca" else "",
@@ -551,6 +553,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     if not isinstance(cached_timeline, dict):
                         print(f"[Daily Checkpoint] 第 {idx} 頁快取缺少時間軸，重新渲染。")
                     else:
+                        shutil.copy2(cached_entry["path"], f"p{idx}.mp4")
                         production_core.restore_broll_output_records(
                             cached_entry.get("broll_record") or {}
                         )
