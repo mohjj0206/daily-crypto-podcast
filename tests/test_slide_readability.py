@@ -413,5 +413,19 @@ class MiniStoryOverflowAuditRegressionTests(unittest.TestCase):
         self.assertIn("hasVerticalTextOverflow(el) ? \"vertical\" : \"geometry\"", source)
 
 
+
+class MiniStoryNestedTextSizingTests(unittest.TestCase):
+    def test_nested_insight_text_is_explicitly_wrappable_and_shrinkable(self):
+        source = inspect.getsource(story_capture.render_slide_video)
+        self.assertIn("const normalizeTextTargets = () => {", source)
+        self.assertIn('el.querySelector(":scope > span")', source)
+        self.assertIn('text.style.setProperty("min-width", "0", "important")', source)
+        self.assertIn('text.style.setProperty("max-width", "100%", "important")', source)
+        self.assertIn('text.style.setProperty("overflow-wrap", "anywhere", "important")', source)
+        self.assertIn('text.style.setProperty("word-break", "break-all", "important")', source)
+        self.assertIn("textChild:", source)
+        self.assertIn("whiteSpace: style.whiteSpace", source)
+
+
 if __name__ == "__main__":
     unittest.main()
