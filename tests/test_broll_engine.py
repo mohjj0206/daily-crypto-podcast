@@ -342,6 +342,17 @@ class BrollConcatListTests(unittest.TestCase):
         self.assertEqual(len(lines), 2)
         self.assertNotIn(r"\n", lines[0])
 
+    def test_concat_list_resolves_relative_media_paths_before_temp_workdir_changes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            list_path = os.path.join(directory, "concat.txt")
+            relative_path = os.path.relpath(os.path.join(directory, "assets", "image-motion.mp4"))
+
+            broll_engine._write_concat_list(list_path, [relative_path])
+
+            with open(list_path, "r", encoding="utf-8") as handle:
+                line = handle.read().strip()
+
+        self.assertEqual(line, f"file '{os.path.abspath(relative_path)}'")
 
 
 class BrollLocalLibraryTests(unittest.TestCase):
