@@ -252,6 +252,7 @@ jobs:
             production_telemetry_summary.json
             story_host_reactions.json
             story_short_host_reactions.json
+            assets/branding/
             production_failure_report.json
             story_scene_preflight.json
             story_subs.ass
