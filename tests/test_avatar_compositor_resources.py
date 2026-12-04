@@ -3,7 +3,7 @@
 import unittest
 from unittest.mock import patch
 
-from media.avatar_compositor import _full_avatar_animation_allowed
+from media.avatar_compositor import _full_avatar_animation_allowed, _sample_reaction_intervals
 
 
 class AvatarCompositorResourceTests(unittest.TestCase):
@@ -22,6 +22,15 @@ class AvatarCompositorResourceTests(unittest.TestCase):
     def test_long_episodes_use_low_complexity_avatar_mode(self):
         self.assertFalse(_full_avatar_animation_allowed(1800.1))
         self.assertFalse(_full_avatar_animation_allowed(8160))
+
+    def test_long_episode_reactions_are_sampled_across_the_full_timeline(self):
+        intervals = [{"start": index * 10, "end": index * 10 + 2} for index in range(20)]
+        selected = _sample_reaction_intervals(intervals, 5)
+        self.assertEqual(len(selected), 5)
+        self.assertEqual(selected[0]["start"], 0)
+        self.assertEqual(selected[-1]["start"], 190)
+        self.assertGreater(selected[1]["start"], selected[0]["start"])
+        self.assertGreater(selected[-1]["start"], selected[-2]["start"])
 
     def test_animation_threshold_can_be_configured(self):
         with patch.dict("os.environ", {"AVATAR_FULL_ANIMATION_MAX_SECONDS": "2400"}):
