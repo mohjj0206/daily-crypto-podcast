@@ -59,6 +59,7 @@ from media.avatar_compositor import (mux_speaker_avatars as _mux_speaker_avatars
 from scripts.content_integrity import build_integrity_report, write_integrity_report, update_integrity_report
 
 from scripts.prebuilt_story import load_prebuilt_story, _mascot_banter_metrics
+from scripts.mini_story_checkpoint import StoryCheckpoint
 
 from scripts.story_research import (
     _custom_target_range,
@@ -1345,6 +1346,10 @@ def render_main_story(story, production_core=None):
             "請先依原稿逐幕濃縮並重新通過章節完整性驗證；不會截斷或跳過章節。"
         )
     pages = build_pages(story)
+    checkpoint = StoryCheckpoint(story, enabled=not IS_TEST)
+    checkpoint.restore()
+    os.environ["MINI_STORY_TTS_CACHE_DIR"] = checkpoint.tts_cache_dir
+    print(f"[Mini Story Checkpoint] 主題指紋={checkpoint.story_id}｜已恢復 {checkpoint.restored_scene_count} 幕")
     production_core.begin_episode()
     main_broll_scope = production_core.begin_broll_output("main")
 
@@ -1619,13 +1624,22 @@ def render_main_story(story, production_core=None):
                     and bool(item["page"].get("chart"))
                 ):
                     print(f"[Minimal] 第 {i + 1} 段未取得通過驗證的 Pixabay 素材，改用原生動態背景，不重複舊素材。")
+                scene_cache_key = checkpoint.scene_key(
+                    item["page"], item["dur"], item["reveal"],
+                    story_slide_frame_counts[i], broll_path,
+                )
+                cached_scene = checkpoint.load_scene(i + 1, scene_cache_key)
                 try:
-                    out = render_slide_video(
-                        i, item["page"], item["dur"], item["reveal"],
-                        broll_path, browser, label,
-                        coin_context=story.get("topic_title", ""),
-                        frame_count=story_slide_frame_counts[i],
-                    )
+                    if cached_scene:
+                        out = cached_scene
+                        print(f"[Mini Story Checkpoint] 第 {i + 1}/{len(page_data)} 幕命中快取，略過瀏覽器錄影。")
+                    else:
+                        out = render_slide_video(
+                            i, item["page"], item["dur"], item["reveal"],
+                            broll_path, browser, label,
+                            coin_context=story.get("topic_title", ""),
+                            frame_count=story_slide_frame_counts[i],
+                        )
                 except RuntimeError as render_error:
                     # GitHub runner 偶發在連續錄製多頁後讓 Chromium 整個程序提前退出。
                     # 只在 Playwright 明確回報 target/browser closed 時重啟並重試當頁一次；
@@ -1805,7 +1819,7 @@ def render_main_story(story, production_core=None):
                     segment_duration, pixabay_video_seconds + pixabay_image_seconds,
                 )
                 native_fallback_seconds = max(0.0, segment_duration - pixabay_seconds)
-                broll_manifest.append({
+                broll_record = {
                     "slide": i + 1,
                     "start_seconds": round(visual_timeline_cursor, 3),
                     "end_seconds": round(visual_timeline_cursor + segment_duration, 3),
@@ -1838,7 +1852,19 @@ def render_main_story(story, production_core=None):
                     "reused": reused,
                     "playback_seconds": round(min(segment_duration, 4.2, max(1.8, segment_duration * 0.32)) if item["page"].get("composition") == "full_bleed" else segment_duration, 2) if broll_path else 0,
                     "loop": False,
-                })
+                }
+                broll_manifest.append(broll_record)
+                # Store the final visual choice (including native fallback) in the key.
+                # This prevents a rejected B-roll render from being cached under its old asset key.
+                scene_cache_key = checkpoint.scene_key(
+                    item["page"], item["dur"], item["reveal"],
+                    story_slide_frame_counts[i], broll_path,
+                )
+                checkpoint.save_scene(
+                    scene_number, scene_cache_key, out,
+                    scene_record=scene_record, broll_record=broll_record,
+                )
+                checkpoint.flush_if_due()
                 visual_timeline_cursor += segment_duration
 
             for timeline_index, timeline_item in enumerate(visual_timeline):
@@ -1888,6 +1914,7 @@ def render_main_story(story, production_core=None):
                     "[Minimal] Chromium 結束時已關閉，略過重複 close："
                     f"{type(close_error).__name__}: {close_error}"
                 )
+            checkpoint.flush(force=True)
 
     # 3. 拼接語音 + 片尾停頓 + 片尾音樂。
     # The pause is part of the total 12s outro, not extra time after it.
