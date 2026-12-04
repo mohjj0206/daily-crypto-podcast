@@ -95,7 +95,7 @@ def assign_story_layouts(slides):
         }.get(layout, layout)
         slide['layout'] = canonical_layout
         slide['slide_type'] = canonical_layout
-        counts[layout] += 1
+        counts[canonical_layout] += 1
         previous = layout
     return dict(counts)
 
