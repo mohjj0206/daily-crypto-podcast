@@ -10,6 +10,18 @@ import media_engine
 
 
 class BrandingAssetTests(unittest.TestCase):
+    def test_short_audio_is_normalized_to_common_concat_format(self):
+        from media.branding import normalize_short_audio_for_concat
+
+        with patch("media.branding.subprocess.run") as run:
+            result = normalize_short_audio_for_concat("input.mp4", "normalized.mp4")
+        self.assertEqual(result, "normalized.mp4")
+        command = run.call_args.args[0]
+        self.assertIn("aresample=48000:async=1", command)
+        self.assertIn("48000", command)
+        self.assertIn("128k", command)
+        self.assertIn("normalized.mp4", command)
+
     def test_short_outro_is_a_vertical_silent_common_asset(self):
         with tempfile.TemporaryDirectory() as directory:
             output_path = os.path.join(directory, "short_outro.mp4")
