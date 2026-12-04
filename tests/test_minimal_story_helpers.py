@@ -607,7 +607,8 @@ class MiniStoryConfigurationTests(unittest.TestCase):
         import inspect
 
         source = inspect.getsource(build_minimal_story)
-        self.assertIn("max_clips=12", source)
+        self.assertIn("max_clips=3", source)
+        self.assertIn("clip_seconds=5.0", source)
 
     def test_mini_story_shorts_validate_audio_video_and_narration_duration(self):
         import inspect
