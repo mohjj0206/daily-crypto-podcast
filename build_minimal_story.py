@@ -1457,6 +1457,7 @@ def render_main_story(story, production_core=None):
                 print("[Minimal] 未設定 PIXABAY_API_KEY；本集將嘗試使用可用實景素材，失敗時以動態背景備援，不中斷製片。")
             slide_videos = []
             broll_manifest = []
+            broll_reel_metrics = {}
             visual_timeline_cursor = 0.0
             scene_preflight = {
                 "schema_version": 1,
@@ -1480,6 +1481,7 @@ def render_main_story(story, production_core=None):
             if len(story_slide_frame_counts) != len(page_data):
                 raise RuntimeError("Mini Story 影格分配數量與簡報頁數不符。")
             for i, item in enumerate(page_data):
+                broll_manifest_start = len(production_core.get_broll_manifest())
                 label = "開場" if i == 0 else f"{i:02d}"
                 page_broll_query = ""
                 reused = False
@@ -1521,7 +1523,7 @@ def render_main_story(story, production_core=None):
                         requested_broll = production_core.resolve_scene_asset(
                             page_broll_query, item["dur"],
                             orientation=broll_engine.HORIZONTAL,
-                            clip_seconds=4.0, max_clips=12,
+                            clip_seconds=5.0, max_clips=3,
                             context=f"Minimal Main S{i + 1}",
                             image_types=preferred_image_types,
                             motion=scene["motion"],
@@ -1705,6 +1707,33 @@ def render_main_story(story, production_core=None):
                 scene_preflight["scenes"].append(scene_record)
                 _write_story_scene_preflight(scene_preflight)
                 slide_videos.append(out)
+                pixabay_video_seconds = 0.0
+                pixabay_image_seconds = 0.0
+                if broll_path:
+                    reel_key = os.path.abspath(broll_path)
+                    cached_metrics = broll_reel_metrics.get(reel_key) if reused else None
+                    if cached_metrics:
+                        pixabay_video_seconds = cached_metrics["video_seconds"]
+                        pixabay_image_seconds = cached_metrics["image_seconds"]
+                    else:
+                        scene_assets = production_core.get_broll_manifest()[broll_manifest_start:]
+                        for asset in scene_assets:
+                            try:
+                                asset_seconds = max(0.0, float(asset.get("segment_seconds") or 0.0))
+                            except (TypeError, ValueError):
+                                asset_seconds = 0.0
+                            if asset.get("asset_type") == "image":
+                                pixabay_image_seconds += asset_seconds
+                            else:
+                                pixabay_video_seconds += asset_seconds
+                        broll_reel_metrics[reel_key] = {
+                            "video_seconds": pixabay_video_seconds,
+                            "image_seconds": pixabay_image_seconds,
+                        }
+                pixabay_seconds = min(
+                    segment_duration, pixabay_video_seconds + pixabay_image_seconds,
+                )
+                native_fallback_seconds = max(0.0, segment_duration - pixabay_seconds)
                 broll_manifest.append({
                     "slide": i + 1,
                     "start_seconds": round(visual_timeline_cursor, 3),
@@ -1728,7 +1757,11 @@ def render_main_story(story, production_core=None):
                     "overlay_text": item["page"].get("overlay_text", ""),
                     "emphasis_words": item["page"].get("emphasis_words", []),
                     "asset": os.path.basename(broll_path) if broll_path else None,
-                    "source": "Pixabay" if broll_path else "native_fallback",
+                    "source": "Pixabay" if pixabay_seconds > 0 else "native_fallback",
+                    "pixabay_seconds": round(pixabay_seconds, 3),
+                    "pixabay_video_seconds": round(pixabay_video_seconds, 3),
+                    "pixabay_image_seconds": round(pixabay_image_seconds, 3),
+                    "native_fallback_seconds": round(native_fallback_seconds, 3),
                     "preflight_status": scene_record.get("status"),
                     "preflight_decision": scene_record.get("decision"),
                     "reused": reused,

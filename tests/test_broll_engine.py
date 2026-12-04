@@ -153,6 +153,22 @@ class BrollImageOnlyFallbackTests(unittest.TestCase):
         self.assertTrue(any(item.get("event") == "image_only_fallback_selected" for item in audit))
 
 
+class BrollConcatNormalizationTests(unittest.TestCase):
+    def test_mixed_concat_is_reencoded_to_normalized_h264(self):
+        from unittest.mock import patch
+
+        with patch.object(broll_engine.subprocess, "run") as run:
+            broll_engine._concat_reencode(
+                "concat.txt", "output.mp4", 1920, 1080, timeout=90,
+            )
+
+        command = run.call_args.args[0]
+        self.assertIn("-c:v", command)
+        self.assertEqual(command[command.index("-c:v") + 1], "libx264")
+        self.assertIn("fps=24", command[command.index("-vf") + 1])
+        self.assertIn("yuv420p", command)
+        self.assertTrue(run.call_args.kwargs["check"])
+
 class BrollDurationProbeTests(unittest.TestCase):
     def setUp(self):
         from unittest.mock import patch
@@ -750,9 +766,15 @@ class BrollEpisodeBudgetTests(unittest.TestCase):
 
         with patch.dict(os.environ, {
             "BROLL_MAX_DOWNLOADS": "",
+            "BROLL_MAX_VIDEO_SCORES": "",
+            "BROLL_MAX_IMAGE_SCORES": "",
+            "BROLL_MAX_SECONDS": "",
             "BROLL_MAX_IMAGE_API_REQUESTS": "",
         }):
-            self.assertEqual(broll_budget._limit("downloads"), 60)
+            self.assertEqual(broll_budget._limit("downloads"), 180)
+            self.assertEqual(broll_budget._limit("video_scores"), 220)
+            self.assertEqual(broll_budget._limit("image_scores"), 56)
+            self.assertEqual(broll_budget._limit("elapsed_seconds"), 720)
             self.assertEqual(broll_budget._limit("image_api_requests"), 12)
 
     def test_budget_limits_are_atomic_and_reset_per_episode(self):

@@ -298,7 +298,10 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn('"end_seconds"', source)
         self.assertIn('"duration_seconds"', source)
         self.assertIn('"orientation": "horizontal"', source)
-        self.assertIn('"source": "Pixabay" if broll_path else "native_fallback"', source)
+        self.assertIn('"source": "Pixabay" if pixabay_seconds > 0 else "native_fallback"', source)
+        self.assertIn('"pixabay_video_seconds"', source)
+        self.assertIn('"pixabay_image_seconds"', source)
+        self.assertIn('"native_fallback_seconds"', source)
 
     def test_special_topic_writes_absolute_visual_timeline_quality_manifest(self):
         source = Path("build_special_topic.py").read_text(encoding="utf-8")

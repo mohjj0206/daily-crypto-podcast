@@ -553,6 +553,29 @@ def _probe_media_duration(media_path):
         return None
 
 
+def _concat_reencode(list_path, output_path, width, height, *, timeout=90):
+    """Join mixed B-roll/photo/native clips using one normalized video profile.
+
+    Stream-copy concat is fragile when photo-motion and native clips have
+    different H.264 time bases or encoder metadata. Re-encode the mixed
+    timeline to a predictable 24fps/yuv420p profile instead.
+    """
+    video_filter = (
+        f"scale={width}:{height}:force_original_aspect_ratio=increase,"
+        f"crop={width}:{height},fps=24,setsar=1,format=yuv420p"
+    )
+    return subprocess.run(
+        [
+            "ffmpeg", "-y", "-v", "error",
+            "-f", "concat", "-safe", "0", "-i", list_path,
+            "-vf", video_filter, "-an",
+            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "27",
+            "-r", "24", "-pix_fmt", "yuv420p", output_path,
+        ],
+        check=True, capture_output=True, text=True, timeout=timeout,
+    )
+
+
 def _cache_dir(cache_dir):
     os.makedirs(cache_dir, exist_ok=True)
     return cache_dir
@@ -1068,7 +1091,7 @@ def fetch_pixabay_broll_reel(
     candidate_hits = []
     query_by_id = {}
     # CLIP 會淘汰只符合 metadata、但實際畫面不相關的候選。
-    # 每段最多保留 10 個候選；全片另有 180 次視覺檢查上限，避免 CPU 搜尋拖垮整集。
+    # 每段最多保留 10 個候選；全片另有 episode-scoped 視覺檢查上限，避免 CPU 搜尋拖垮整集。
     remaining_needed = max(0, required - len(selected))
     # 每個待補片段先取得一個候選即可；若主題查詢完全無命中，後續通用查詢才會啟動。
     candidate_target = min(_MAX_CANDIDATES_PER_REEL, max(1, remaining_needed))
@@ -1224,10 +1247,8 @@ def fetch_pixabay_broll_reel(
                             check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45,
                         )
                         _write_concat_list(concat_path, [image_reel, fallback_path])
-                        subprocess.run(
-                            ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", concat_path,
-                             "-c:v", "copy", reel_path],
-                            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45,
+                        _concat_reencode(
+                            concat_path, reel_path, width, height, timeout=90,
                         )
                     final_duration = _probe_media_duration(reel_path)
                     if final_duration is not None and final_duration + 0.15 >= target_duration:
@@ -1242,7 +1263,10 @@ def fetch_pixabay_broll_reel(
                         )
                         return reel_path
                 except (OSError, subprocess.SubprocessError) as error:
-                    _audit_broll("image_fallback_concat_error", error=type(error).__name__)
+                    _audit_broll(
+                        "image_fallback_concat_error", error=type(error).__name__,
+                        detail=str(getattr(error, "stderr", ""))[:500],
+                    )
         _episode_stats[orient]["failed"] += required
         print("[Pixabay B-Roll] 本地影片、線上影片與圖片都沒有找到合適素材，改用原生動態簡報。")
         return None
@@ -1361,11 +1385,11 @@ def fetch_pixabay_broll_reel(
             print(f"[Pixabay B-Roll] 串接素材失敗，退回既有動態背景：{error}")
             return None
 
-        # 影片不足的部分先用通過 OpenCLIP 的照片補足；照片仍不足時才用原生動態簡報。
+        # 影片不足的部分最多以 8 秒通過 OpenCLIP 的照片補充；剩餘時間使用原生動態簡報，避免單張照片停留過久。
         timeline_paths = [concat_path]
         remainder = max(0.0, target_duration - elapsed)
         if remainder > 0.5 and not broll_budget.exhausted("elapsed_seconds"):
-            image_duration = min(remainder, 180.0)
+            image_duration = min(remainder, 8.0)
             try:
                 image_reel = fetch_pixabay_image_reel(
                     queries, image_duration, orientation=orient, motion="slow_zoom_in",
@@ -1409,10 +1433,8 @@ def fetch_pixabay_broll_reel(
         else:
             _write_concat_list(list_path, timeline_paths)
             try:
-                subprocess.run(
-                    ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_path,
-                     "-c:v", "copy", reel_path],
-                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45,
+                _concat_reencode(
+                    list_path, reel_path, width, height, timeout=120,
                 )
             except (OSError, subprocess.SubprocessError) as error:
                 _episode_stats[orient]["failed"] += required

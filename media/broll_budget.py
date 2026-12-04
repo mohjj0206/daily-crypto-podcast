@@ -14,11 +14,11 @@ from contextlib import contextmanager
 
 _DEFAULT_LIMITS = {
     "api_requests": 24,
-    "video_scores": 90,
-    "image_scores": 24,
-    "downloads": 60,
+    "video_scores": 220,
+    "image_scores": 56,
+    "downloads": 180,
     "image_api_requests": 12,
-    "elapsed_seconds": 8 * 60,
+    "elapsed_seconds": 12 * 60,
 }
 _ENV_NAMES = {
     "api_requests": "BROLL_MAX_API_REQUESTS",
