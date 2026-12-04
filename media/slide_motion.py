@@ -185,11 +185,11 @@ def build_motion_script(duration, mode="daily", motion="auto", transition="fade"
       });
     }
     const media = root.querySelector(".broll, .broll-bg, .visual-panel img, .visual-panel video");
-    const cameraTarget = media || root.querySelector(".frame, .visual-composition, .content");
+    const cameraTarget = media;
     if (cameraTarget && motionHint !== "static") {
-      // Mini Story uses repeated camera cycles for both B-roll and native slides.
-      // A single full-slide zoom is too subtle on long narration segments and
-      // can trigger the visual-stall QA gate despite valid footage being present.
+      // Camera movement is reserved for real photographic/video media.
+      // Native slide regions and content cards never receive automatic camera
+      // transforms; purposeful reveal animations below remain enabled.
       const cameraOptions = mode === "story" ? {
         duration:9000,
         iterations:Math.max(1, Math.ceil(duration / 9)),
