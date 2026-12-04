@@ -42,6 +42,13 @@ from media.story_slides import (
     _broll_background_html, _slide_html, dedupe_slide_lines,
     resolve_story_layout_variant, assign_story_layouts,
 )
+from media.branding import (
+    create_intro_frame as create_brand_intro_frame,
+    prepare_intro_audio,
+    probe_video_frame_count,
+    render_intro_video,
+    create_short_outro_video,
+)
 from media.slide_motion import resolve_slide_motion
 from media.storyboard import normalize_scene
 from media.crypto_visuals import build_coin_badges_html, coin_icon_credit
@@ -1280,12 +1287,57 @@ def render_main_story(story, production_core=None):
     production_core.begin_episode()
     main_broll_scope = production_core.begin_broll_output("main")
 
+    # Mini Story 主片沿用 Daily 共用品牌片頭素材與合成規格。
+    has_intro_video = os.path.isfile("info.mp4") and os.path.isfile("info.mp3")
+    if not has_intro_video:
+        raise RuntimeError(
+            "Mini Story 主片缺少共用品牌片頭素材 info.mp4／info.mp3；"
+            "為避免無品牌影片被當成正式成品，不繼續輸出。"
+        )
+    intro_duration = prepare_intro_audio(
+        "info.mp3", "intro_cut.mp3",
+        target_duration=15.0, fade_duration=1.5,
+        sample_rate=24000, channels=1, bitrate="64k",
+    )
+    create_brand_intro_frame(
+        MAIN_W, MAIN_H, media_engine.get_system_font_path,
+        title=f"《幣看深潛》｜{story.get('topic_title') or '本集深度解析'}",
+        subtitle="以太喵 ＆ 比特汪・加密資產深度解析",
+        title_font_size=60, subtitle_font_size=51,
+        title_y=837, subtitle_y=918,
+        inner_frame={"rectangle": (606, 74, 1314, 782), "color": "#fbbf24", "width": 6},
+        accent_lines=(
+            {"coordinates": (60, 60, 270, 60), "color": "#38bdf8", "width": 3},
+            {"coordinates": (1650, 1020, 1860, 1020), "color": "#38bdf8", "width": 3},
+        ),
+    )
+    source_frame_count = probe_video_frame_count("info.mp4")
+    boomerang_frames = source_frame_count * 2
+    intro_filter = (
+        "[1:v]setpts=PTS-STARTPTS,"
+        "scale=660:660:force_original_aspect_ratio=decrease,"
+        "pad=660:660:(ow-iw)/2:(oh-ih)/2,setsar=1,"
+        "split=2[forward][backward];"
+        "[backward]reverse,setpts=PTS-STARTPTS[reversed];"
+        f"[forward][reversed]concat=n=2:v=1:a=0,"
+        f"loop=loop=-1:size={boomerang_frames}:start=0,"
+        f"fps={FPS},trim=duration=15,setpts=PTS-STARTPTS[animation];"
+        f"[0:v]scale={MAIN_W}:{MAIN_H}:flags=lanczos,setsar=1[base];"
+        "[base][animation]overlay=630:98:shortest=1,"
+        "fade=t=out:st=14:d=1,format=yuv420p[output]"
+    )
+    render_intro_video(
+        ["-loop", "1", "-framerate", str(FPS), "-i", "intro_frame.png", "-i", "info.mp4"],
+        intro_filter, "output", "intro.mp4",
+        duration=15, fps=FPS, crf=media_engine.VIDEO_CRF, preset="medium",
+    )
+
     # 1. 所有頁面的 TTS 一次送入共用 worker pool；完成後再依頁面還原，
     #    避免舊架構逐頁等待 TTS、讓同一支影片的 TTS 批次彼此序列化。
     page_data = []
     subtitle_events = []
     narration_segments = []
-    narration_timeline = NarrationTimeline()
+    narration_timeline = NarrationTimeline(start_time=intro_duration)
     speaker_intervals = narration_timeline.speaker_intervals
     all_audio = []
     dialogue_groups = [list(page.get("dialogue") or []) for page in pages]
@@ -1722,14 +1774,15 @@ def render_main_story(story, production_core=None):
     media_engine.create_outro_audio(OUTRO_DURATION - OUTRO_PAUSE, OUTRO_PAUSE)
     voice = concat_audio(all_audio, "story_voice.mp3")
     full_audio = concat_audio(
-        [voice, "outro_pause.mp3", "outro_music.mp3"], "story_full_audio.mp3"
+        ["intro_cut.mp3", voice, "outro_pause.mp3", "outro_music.mp3"],
+        "story_full_audio.mp3",
     )
 
     # 4. 拼接所有頁面影片 + 片尾影片。
     media_engine.create_outro_frame()
     media_engine.create_outro_video(OUTRO_TOTAL_DURATION)
     concat_list = "story_video_concat.txt"
-    concat_entries = [
+    concat_entries = [("intro.mp4", intro_duration)] + [
         (fn, frame_count / FPS)
         for fn, frame_count in zip(slide_videos, story_slide_frame_counts)
     ]
@@ -1755,7 +1808,7 @@ def render_main_story(story, production_core=None):
         output_video_path="story_main.mp4",
         subtitle_path=ass_path,
         speaker_intervals=speaker_intervals,
-        speech_start=0.0,
+        speech_start=intro_duration,
         speech_end=dialogue_end,
         expected_duration=expected_duration,
         mix_audio=media_engine.mix_voice_with_bed,
@@ -1769,7 +1822,7 @@ def render_main_story(story, production_core=None):
         output_label="Mini Story Main",
         tolerance=1.25,
         integrity_extra={
-            "intro_duration_seconds": 0.0,
+            "intro_duration_seconds": round(intro_duration, 3),
             "outro_duration_seconds": round(OUTRO_TOTAL_DURATION, 3),
             "outro_music_duration_seconds": round(OUTRO_DURATION - OUTRO_PAUSE, 3),
             "outro_audio_lead_in_seconds": round(OUTRO_PAUSE, 3),
@@ -2268,7 +2321,7 @@ def write_metadata(story, main_result, production_core=None):
         lines.append(f"• {slide['big']}｜{head}")
     lines.append("")
     lines.append("⏱️ 章節（依實際語音秒數）")
-    cursor = 0.0
+    cursor = 15.0
     for item in main_result["pages"]:
         label = item["page"]["big"] or "開場"
         m, s = divmod(int(cursor), 60)
