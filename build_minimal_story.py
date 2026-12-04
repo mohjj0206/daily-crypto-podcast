@@ -1331,9 +1331,9 @@ def _audit_story_scene_preflight(video_path, duration, query, composition, *, ha
 
 
 def _synthesize_story_dialogue_with_checkpoint(production_core, dialogue_groups, checkpoint):
-    """Persist completed utterance cache files if grouped TTS fails partway through."""
+    """Persist utterance cache files before later audio assembly or scene rendering."""
     try:
-        return production_core.synthesize_grouped_segments(
+        grouped_synth = production_core.synthesize_grouped_segments(
             dialogue_groups,
             lambda item: media_engine.synth_audio_segment(item, "story_line"),
             max_workers=5,
@@ -1348,6 +1348,11 @@ def _synthesize_story_dialogue_with_checkpoint(production_core, dialogue_groups,
                 f"{type(checkpoint_error).__name__}: {checkpoint_error}"
             )
         raise
+    # Save all completed TTS before per-page concatenation. A later audio,
+    # layout, browser, or render failure must not discard successfully synthesized
+    # utterances from this run.
+    checkpoint.flush(force=True)
+    return grouped_synth
 
 
 def render_main_story(story, production_core=None):
