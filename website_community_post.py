@@ -69,7 +69,7 @@ def make_draft(title,article,url):
 網址：{url}
 正文：
 {article}"""
-    data=json.loads(call_gemini(prompt,max_output_tokens=900,timeout=90,json_mode=True))
+    data=json.loads(call_gemini(prompt,max_output_tokens=3600,timeout=120,json_mode=True))
     summary=re.sub(r"\s+"," ",str(data.get("summary",""))).strip()
     keys=list(dict.fromkeys(re.sub(r"\s+"," ",str(x)).strip().lstrip("#") for x in data.get("keywords",[]) if str(x).strip()))[:5]
     if not summary or not 3<=len(keys)<=5: raise ValueError("AI 摘要或關鍵字格式不合格")
