@@ -31,7 +31,9 @@ class DraftTests(unittest.TestCase):
                 "COMMUNITY_POST_OUTPUT": str(output),
                 "COMMUNITY_POST_RECORD_HISTORY": "false",
                 "GITHUB_STEP_SUMMARY": str(Path(directory) / "summary.md"),
-            }), patch.object(app, "fetch_article", return_value=("標題", "文章正文" * 200, article_url)), patch.object(
+            }), patch.object(app, "OUTPUT", output), patch.object(app, "HISTORY", history), patch.object(
+                app, "fetch_article", return_value=("標題", "文章正文" * 200, article_url)
+            ), patch.object(
                 app, "make_draft", return_value={"text": "草稿", "character_count": 2, "published": False}
             ):
                 app.main()
