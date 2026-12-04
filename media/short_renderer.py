@@ -740,6 +740,11 @@ window.fitShortLayout = () => {{
     )
     subprocess.run(mux_command, check=True)
     expected_short_duration = 15.0 if is_test else short_audio_duration
+    # Preserve the strict narration/audio guard before appending the silent end card.
+    production_core.validate_output(
+        "short.mp4", "Daily Shorts narration",
+        expected_duration=expected_short_duration, tolerance=0.35,
+    )
     normalize_short_audio_for_concat("short.mp4", "short_normalized.mp4")
     short_outro_duration = 3.0
     short_outro_path = create_short_outro_video(
