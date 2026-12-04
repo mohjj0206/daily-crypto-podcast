@@ -153,6 +153,87 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
         self.assertIn('item["asset"] for item in broll_manifest', source)
         self.assertNotIn('len(validated_broll)', source)
 
+    def test_story_title_query_overrides_mismatched_model_visual_query(self):
+        page = {
+            "big": "ECDSA 與 Schnorr 簽章如何保護比特幣",
+            "lines": ["量子電腦帶來的長期風險"],
+            "visual_query": "quantum computing cryptography bitcoin research",
+            "dialogue": [{"role": "女", "text": "ECDSA 與 Schnorr 都是橢圓曲線簽章。"}],
+        }
+        with patch.object(
+            build_minimal_story.presentation,
+            "assign_broll_query",
+            side_effect=[
+                "bitcoin elliptic curve cryptography, bitcoin digital signature verification",
+                "quantum computing cybersecurity, cryptography research lab",
+            ],
+        ):
+            query = build_minimal_story._resolve_story_broll_query(page)
+
+        self.assertIn("elliptic curve", query)
+        self.assertNotIn("quantum computing", query)
+
+    def test_story_narration_query_precedes_authored_query_when_title_is_generic(self):
+        page = {
+            "big": "這項技術真正改變了什麼？",
+            "lines": ["比特幣挖礦與雜湊計算"],
+            "visual_query": "quantum computing cryptography bitcoin research",
+            "dialogue": [{"role": "男", "text": "礦工透過 SHA-256 不斷調整 nonce。"}],
+        }
+        with patch.object(
+            build_minimal_story.presentation,
+            "assign_broll_query",
+            side_effect=[
+                "",
+                "bitcoin mining hardware, bitcoin hash calculation, bitcoin mining facility",
+            ],
+        ):
+            query = build_minimal_story._resolve_story_broll_query(page)
+
+        self.assertIn("mining hardware", query)
+        self.assertNotIn("quantum computing", query)
+
+    def test_story_uses_authored_query_only_when_mapper_cannot_identify_scene(self):
+        page = {
+            "big": "一個尚未有對應規則的技術主題",
+            "visual_query": "post quantum cryptography research laboratory",
+            "dialogue": [{"role": "男", "text": "這段內容沒有已知關鍵詞。"}],
+        }
+        with patch.object(
+            build_minimal_story.presentation, "assign_broll_query", return_value=""
+        ):
+            query = build_minimal_story._resolve_story_broll_query(page)
+        self.assertEqual(query, "post quantum cryptography research laboratory")
+
+    def test_generic_authored_query_does_not_trigger_unrelated_stock_footage(self):
+        page = {
+            "big": "市場與技術",
+            "visual_query": "bitcoin blockchain finance documentary",
+            "dialogue": [],
+        }
+        with patch.object(
+            build_minimal_story.presentation, "assign_broll_query", return_value=""
+        ):
+            query = build_minimal_story._resolve_story_broll_query(page)
+        self.assertEqual(query, "")
+
+    def test_ecdsa_signature_scene_takes_priority_over_sha256_mining_scene(self):
+        query = build_minimal_story.presentation.assign_broll_query({
+            "title": "ECDSA、Schnorr 與 SHA-256，三種東西不能混成一團",
+            "body": "",
+        })
+        self.assertIn("elliptic curve", query.lower())
+        self.assertNotIn("mining hardware", query.lower())
+
+    def test_shorts_native_fallback_uses_visible_ambient_motion(self):
+        rendered = build_minimal_story._short_html(
+            {"big": "動態背景測試", "lines": [], "dialogue": []},
+            [0.0], broll_path=None,
+        )
+        self.assertIn("ambientDrift 7s", rendered)
+        self.assertIn("translate3d(-5%,2%,0)", rendered)
+        self.assertIn("translate3d(5%,-4%,0)", rendered)
+
     def test_minimal_story_telemetry_command_uses_valid_shell_continuations(self):
         from pathlib import Path
         workflow = (
