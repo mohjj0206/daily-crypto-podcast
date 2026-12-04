@@ -30,6 +30,29 @@ class MiniStoryCheckpointTests(unittest.TestCase):
             Path(cached).write_bytes(b"tampered")
             self.assertIsNone(manager.load_scene(1, key))
 
+    def test_scene_cache_key_does_not_depend_on_resolved_broll_filename(self):
+        with tempfile.TemporaryDirectory() as root:
+            manager = StoryCheckpoint({"topic_title": "測試"}, enabled=False, root=root)
+            page = {"big": "標題", "visual_query": "bitcoin mining facility"}
+            first = manager.scene_key(page, 12.0, [2.0], 360, "asset-a.mp4")
+            second = manager.scene_key(page, 12.0, [2.0], 360, "asset-b.mp4")
+            self.assertEqual(first, second)
+
+    def test_load_scene_entry_restores_scene_and_broll_metadata(self):
+        with tempfile.TemporaryDirectory() as root:
+            manager = StoryCheckpoint({"topic_title": "測試"}, enabled=False, root=root)
+            source = Path(root) / "rendered.mp4"
+            source.write_bytes(b"test-video-bytes")
+            key = manager.scene_key({"big": "A"}, 1.0, [], 30)
+            scene_record = {"status": "passed", "decision": "keep_selected_visual"}
+            broll_record = {"source": "Pixabay", "asset": "asset-a.mp4", "composition": "side_panel"}
+            manager.save_scene(1, key, source, scene_record=scene_record, broll_record=broll_record)
+            restored = manager.load_scene_entry(1, key)
+            self.assertIsNotNone(restored)
+            self.assertEqual(Path(restored["path"]).read_bytes(), b"test-video-bytes")
+            self.assertEqual(restored["scene_record"], scene_record)
+            self.assertEqual(restored["broll_record"], broll_record)
+
     def test_episode_identity_is_stable_when_individual_scene_content_changes(self):
         with tempfile.TemporaryDirectory() as root:
             first = StoryCheckpoint({"topic_title": "同一主題", "yt_title": "同一標題", "slides": [{"big": "A"}]}, enabled=False, root=root)
