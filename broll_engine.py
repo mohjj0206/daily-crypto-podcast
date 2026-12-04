@@ -1215,9 +1215,11 @@ def fetch_pixabay_broll_reel(
         ]
         if not broll_budget.exhausted("elapsed_seconds"):
             try:
+                image_kwargs = {"orientation": orient, "motion": image_motion}
+                if explicit_scenes:
+                    image_kwargs["explicit_scenes"] = True
                 image_reel = fetch_pixabay_image_reel(
-                    queries, image_target_duration, orientation=orient, motion=image_motion,
-                    explicit_scenes=explicit_scenes,
+                    queries, image_target_duration, **image_kwargs,
                 )
             except Exception as error:
                 _audit_broll("image_fallback_error", error=type(error).__name__)
@@ -1404,9 +1406,11 @@ def fetch_pixabay_broll_reel(
         if remainder > 0.5 and not broll_budget.exhausted("elapsed_seconds"):
             image_duration = min(remainder, 8.0)
             try:
+                image_kwargs = {"orientation": orient, "motion": "slow_zoom_in"}
+                if explicit_scenes:
+                    image_kwargs["explicit_scenes"] = True
                 image_reel = fetch_pixabay_image_reel(
-                    queries, image_duration, orientation=orient, motion="slow_zoom_in",
-                    explicit_scenes=explicit_scenes,
+                    queries, image_duration, **image_kwargs,
                 )
             except Exception as error:
                 image_reel = None
