@@ -121,11 +121,24 @@ class StoryCheckpoint:
                     with open(self.manifest_path, "r", encoding="utf-8") as handle:
                         restored = json.load(handle)
                     if restored.get("story_id") == self.story_id and restored.get("schema_version") == CHECKPOINT_VERSION:
+                        scenes = restored.get("scenes")
+                        if not isinstance(scenes, dict):
+                            print("::warning::[Mini Story Checkpoint] manifest 的 scenes 結構無效，將重新製作場景。")
+                            restored["scenes"] = {}
                         self.manifest = restored
                 except Exception as error:
                     print(f"::warning::[Mini Story Checkpoint] manifest 無法讀取，將重新驗收並補製：{type(error).__name__}: {error}")
-            for scene in self.manifest.get("scenes", {}).values():
-                path = self.scenes_dir / scene.get("filename", "")
+            scenes = self.manifest.get("scenes")
+            if not isinstance(scenes, dict):
+                scenes = {}
+                self.manifest["scenes"] = scenes
+            for scene in scenes.values():
+                if not isinstance(scene, dict):
+                    continue
+                filename = str(scene.get("filename") or "")
+                if not filename or Path(filename).name != filename:
+                    continue
+                path = self.scenes_dir / filename
                 if path.is_file() and _sha256_file(path) == scene.get("sha256"):
                     self.restored_scene_count += 1
             self._uploaded_tts = {
@@ -152,8 +165,11 @@ class StoryCheckpoint:
 
     def load_scene_entry(self, scene_number, scene_key):
         """Return a verified scene path and its saved QA/B-roll metadata."""
-        entry = (self.manifest.get("scenes") or {}).get(str(int(scene_number))) or {}
-        if entry.get("scene_key") != scene_key:
+        scenes = self.manifest.get("scenes")
+        if not isinstance(scenes, dict):
+            return None
+        entry = scenes.get(str(int(scene_number))) or {}
+        if not isinstance(entry, dict) or entry.get("scene_key") != scene_key:
             return None
         filename = str(entry.get("filename") or "")
         if not filename or Path(filename).name != filename:
@@ -165,10 +181,12 @@ class StoryCheckpoint:
         if _sha256_file(path) != entry.get("sha256"):
             print(f"[Mini Story Checkpoint] 第 {scene_number} 幕快取雜湊不符，重新製作。")
             return None
+        scene_record = entry.get("scene_record")
+        broll_record = entry.get("broll_record")
         return {
             "path": str(path),
-            "scene_record": dict(entry.get("scene_record") or {}),
-            "broll_record": dict(entry.get("broll_record") or {}),
+            "scene_record": dict(scene_record) if isinstance(scene_record, dict) else {},
+            "broll_record": dict(broll_record) if isinstance(broll_record, dict) else {},
         }
 
     def load_scene(self, scene_number, scene_key):
