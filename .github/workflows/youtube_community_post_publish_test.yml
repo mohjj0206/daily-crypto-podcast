@@ -1,0 +1,64 @@
+name: YouTube Community Post Publish Test
+on:
+  workflow_dispatch:
+    inputs:
+      article_url:
+        description: "公開文章網址（將產生 500 字內貼文並立即嘗試公開發布）"
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: youtube-community-post-publish
+  cancel-in-progress: false
+jobs:
+  publish-community-post:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Google authentication dependencies
+        run: python -m pip install --disable-pip-version-check google-auth requests
+      - name: Restore processed article history
+        uses: actions/cache/restore@v4
+        with:
+          path: community_post_history.json
+          key: community-post-history-${ github.run_id }}
+          restore-keys: |
+            community-post-history-
+      - name: Generate post draft
+        env:
+          ARTICLE_URL: ${ inputs.article_url }}
+          OPENROUTER_API_KEY: ${ secrets.OPENROUTER_API_KEY }}
+          TEST_MODE: "true"
+          COMMUNITY_POST_OUTPUT: community_post_draft.json
+          COMMUNITY_POST_HISTORY: community_post_history.json
+          GITHUB_STEP_SUMMARY: ${ github.step_summary }}
+        run: python website_community_post.py
+      - name: Attempt one-time public post
+        env:
+          YT_CLIENT_ID: ${ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${ secrets.YT_REFRESH_TOKEN }}
+          EXPECTED_YOUTUBE_CHANNEL_ID: "UC8Nc6vGrOHw7HhINaOmU3LQ"
+          COMMUNITY_POST_OUTPUT: community_post_draft.json
+        run: python publish_community_post.py
+      - name: Save processed article history
+        if: success()
+        uses: actions/cache/save@v4
+        with:
+          path: community_post_history.json
+          key: community-post-history-${ github.run_id }}
+      - name: Upload draft and publish result
+        if: always() && (hashFiles('community_post_draft.json') != '' || hashFiles('community_post_publish_result.json') != '')
+        uses: actions/upload-artifact@v4
+        with:
+          name: youtube-community-post-publish-result
+          path: |
+            community_post_draft.json
+            community_post_publish_result.json
+          if-no-files-found: ignore
+          retention-days: 14
