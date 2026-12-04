@@ -298,6 +298,7 @@ def _build_story_prompt(news_items, prices):
     }}
   ]
 }}
+
 【slides 規則】
 - 建議依素材內容安排約 6～10 頁，但不是硬性頁數；可少於或多於此範圍。以完整論點、合理段落節奏與口播總長為優先，禁止為湊頁數拆散或重複內容。全部口播加總約 {TARGET_MIN_CHARS}～{TARGET_MAX_CHARS} 字（約 9～11 分鐘）。
 - 每頁 dialogue 依論點複雜度自然安排長度，通常應有 500～1,000 字，複雜章節可更長；優先把事件、機制、數據與限制講清楚，不要用短句摘要取代完整解釋。生活比喻只在能真正降低理解門檻時使用，不要求每頁都有比喻，也不要求每頁相同字數。
@@ -596,6 +597,7 @@ def _condense_transcript_story(material, prices, source_acts, target_min_chars, 
                 elif isinstance(item, (list, tuple)) and len(item) >= 2:
                     total += len(str(item[1] or "").strip())
         return total
+
     def valid_act_slides(title, slides):
         valid = []
         for slide in slides or []:
@@ -895,7 +897,8 @@ def _condense_transcript_story(material, prices, source_acts, target_min_chars, 
     return story
 
 
-def build_custom_story(material, prices):    """只接受 ChatGPT 預製片 JSON；完整且未超長的逐字稿可沿用確定性分鏡。
+def build_custom_story(material, prices):
+    """只接受 ChatGPT 預製片 JSON；完整且未超長的逐字稿可沿用確定性分鏡。
 
     Mini Story 的 GitHub Actions 不再負責編劇、濃縮、補寫或修復 JSON，
     避免執行時消耗 Gemini/OpenRouter 額度，也避免不同模型改寫已核准的研究稿。
@@ -1198,7 +1201,8 @@ def _max_story_narration_seconds():
 def _story_spoken_char_count(story):
     """Count narration only; slide copy and metadata do not affect TTS duration."""
     groups = list(story.get("opening") or [])
-    groups.extend(        item for slide in (story.get("slides") or [])
+    groups.extend(
+        item for slide in (story.get("slides") or [])
         for item in (slide.get("dialogue") or [])
     )
     groups.extend(story.get("closing") or [])
@@ -1497,7 +1501,8 @@ def render_main_story(story, production_core=None):
                     "persistent_black_frames": "stop_immediately",
                     "broll_relevance_failure": "rerender_this_scene_with_native_motion",
                     "motion_and_visual_relevance_warnings": "record_and_continue",
-                    "final_full_video_qa": "still_required",                },
+                    "final_full_video_qa": "still_required",
+                },
                 "scene_count": len(page_data),
                 "scenes": [],
             }
@@ -1796,7 +1801,8 @@ def render_main_story(story, production_core=None):
                     "slide_text": " ".join(
                         [str(item["page"].get("big") or story.get("topic_title", ""))]
                         + [str(value) for value in (item["page"].get("lines") or [])]
-                        + [str(group[1]) for group in (item["page"].get("dialogue") or []) if len(group) > 1]                    ),
+                        + [str(group[1]) for group in (item["page"].get("dialogue") or []) if len(group) > 1]
+                    ),
                     # Record the real visual composition used by _slide_html,
                     # not one constant pipeline label; QA can now measure layout diversity.
                     "layout": resolve_story_layout_variant(item["page"]),
@@ -2095,7 +2101,8 @@ def _select_minimal_short_story_pages(all_pages, max_duration=90.0):
     mandatory_duration = float(opening["dur"])
     if closing is not None:
         mandatory_duration += float(closing["dur"])
-    if mandatory_duration > limit + 0.001:        raise RuntimeError(
+    if mandatory_duration > limit + 0.001:
+        raise RuntimeError(
             f"[Minimal Shorts] 開場與完整結尾本身需要 {mandatory_duration:.1f}s，"
             f"已超過 {limit:.0f}s 上限；必須縮寫旁白，不能截斷語音。"
         )
@@ -2395,6 +2402,7 @@ def _broll_attribution_text(production_core=None):
     """相容入口：授權標註仍由共用 ProductionCore 取得素材清單。"""
     core = production_core or ProductionCore("minimal_story", broll_engine=broll_engine)
     return format_broll_attribution(core.get_broll_manifest())
+
 
 
 def write_story_editorial_audit(story):
