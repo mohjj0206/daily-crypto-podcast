@@ -46,18 +46,17 @@ jobs:
       - name: Restore processed article history
         uses: actions/cache/restore@v4
         with:
-          path: community_post_history.json
-          key: community-post-published-v2-${{ github.run_id }}
+          path: community_post_published_history.json
+          key: community-post-published-v1-${{ github.run_id }}
           restore-keys: |
-            community-post-published-v2-
-            community-post-history-
+            community-post-published-v1-
       - name: Generate post draft
         env:
           ARTICLE_URL: ${{ inputs.article_url }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           TEST_MODE: "true"
           COMMUNITY_POST_OUTPUT: community_post_draft.json
-          COMMUNITY_POST_HISTORY: community_post_history.json
+          COMMUNITY_POST_HISTORY: community_post_published_history.json
           COMMUNITY_POST_RECORD_HISTORY: "false"
           GITHUB_STEP_SUMMARY: ${{ github.step_summary }}
         run: python website_community_post.py
@@ -69,15 +68,15 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           EXPECTED_YOUTUBE_CHANNEL_ID: "UC8Nc6vGrOHw7HhINaOmU3LQ"
           COMMUNITY_POST_OUTPUT: community_post_draft.json
-          COMMUNITY_POST_HISTORY: community_post_history.json
+          COMMUNITY_POST_HISTORY: community_post_published_history.json
           CONFIRM_PUBLIC_PUBLISH: ${{ inputs.confirm_public_publish }}
         run: python publish_community_post.py
       - name: Save processed article history
         if: success() && inputs.confirm_public_publish == true
         uses: actions/cache/save@v4
         with:
-          path: community_post_history.json
-          key: community-post-published-v2-${{ github.run_id }}
+          path: community_post_published_history.json
+          key: community-post-published-v1-${{ github.run_id }}
       - name: Upload draft and publish result
         if: always() && (hashFiles('community_post_draft.json') != '' || hashFiles('community_post_publish_result.json') != '')
         uses: actions/upload-artifact@v4
