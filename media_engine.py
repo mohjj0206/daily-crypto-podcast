@@ -105,7 +105,12 @@ def synth_audio_segment(item, file_prefix, voice_profile=None, normalize_text=No
 
 
 def create_outro_audio(outro_duration, outro_pause):
-    return _tts_create_outro_audio(outro_duration, outro_pause)
+    result = _tts_create_outro_audio(outro_duration, outro_pause)
+    os.makedirs("assets/branding", exist_ok=True)
+    if os.path.isfile("outro_music.mp3"):
+        import shutil
+        shutil.copy2("outro_music.mp3", "assets/branding/main_outro_music.mp3")
+    return result
 
 
 # ── ASS 字幕格式與斷句 ──────────────────────────────────────────
