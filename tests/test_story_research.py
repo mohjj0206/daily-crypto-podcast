@@ -165,7 +165,7 @@ class StoryResearchTests(unittest.TestCase):
         self.assertEqual(data["_transcript_act_count"], 2)
         self.assertEqual(
             data["_transcript_spoken_chars"],
-            len(first) * 2 + len(second) * 2,
+            len(first.strip()) * 2 + len(second.strip()) * 2,
         )
         self.assertEqual(
             {line["role"] for slide in data["slides"] for line in slide["dialogue"]},
