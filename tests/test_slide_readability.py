@@ -419,7 +419,8 @@ class MiniStoryOverflowAuditRegressionTests(unittest.TestCase):
         self.assertIn('const hasMaxHeight = style.maxHeight !== "none";', source)
         self.assertIn("hasInlineHeightConstraint", source)
         self.assertIn("el.scrollHeight > el.clientHeight + 2;", source)
-        self.assertIn("el.scrollWidth > el.clientWidth + 2 || hasVerticalTextOverflow(el)", source)
+        self.assertIn("hasHorizontalTextOverflow(el) || hasVerticalTextOverflow(el)", source)
+        self.assertIn("text.scrollWidth > text.clientWidth + 2", source)
         self.assertIn("if (hasVerticalTextOverflow(el))", source)
         self.assertIn("hasVerticalTextOverflow(el) ? \"vertical\" : \"geometry\"", source)
 
