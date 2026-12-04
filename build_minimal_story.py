@@ -1330,6 +1330,31 @@ def _audit_story_scene_preflight(video_path, duration, query, composition, *, ha
     }
 
 
+def _synthesize_story_dialogue_with_checkpoint(production_core, dialogue_groups, checkpoint):
+    """Persist utterance cache files before later audio assembly or scene rendering."""
+    try:
+        grouped_synth = production_core.synthesize_grouped_segments(
+            dialogue_groups,
+            lambda item: media_engine.synth_audio_segment(item, "story_line"),
+            max_workers=5,
+            context="Mini Story",
+        )
+    except Exception:
+        try:
+            checkpoint.flush(force=True)
+        except Exception as checkpoint_error:
+            print(
+                "::warning::[Mini Story Checkpoint] TTS 失敗後保存快取也發生錯誤："
+                f"{type(checkpoint_error).__name__}: {checkpoint_error}"
+            )
+        raise
+    # Save all completed TTS before per-page concatenation. A later audio,
+    # layout, browser, or render failure must not discard successfully synthesized
+    # utterances from this run.
+    checkpoint.flush(force=True)
+    return grouped_synth
+
+
 def render_main_story(story, production_core=None):
     production_core = production_core or ProductionCore(
         "minimal_story", broll_engine=broll_engine
@@ -1407,11 +1432,8 @@ def render_main_story(story, production_core=None):
     speaker_intervals = narration_timeline.speaker_intervals
     all_audio = []
     dialogue_groups = [list(page.get("dialogue") or []) for page in pages]
-    grouped_synth = production_core.synthesize_grouped_segments(
-        dialogue_groups,
-        lambda item: media_engine.synth_audio_segment(item, "story_line"),
-        max_workers=5,
-        context="Mini Story",
+    grouped_synth = _synthesize_story_dialogue_with_checkpoint(
+        production_core, dialogue_groups, checkpoint
     )
     for page_index, (page, groups, synth) in enumerate(
         zip(pages, dialogue_groups, grouped_synth)
