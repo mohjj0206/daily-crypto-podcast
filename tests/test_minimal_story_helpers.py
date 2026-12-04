@@ -13,6 +13,16 @@ from scripts.prebuilt_story import _mascot_banter_metrics, load_prebuilt_story, 
 
 
 class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
+    def test_broll_manifest_timeline_uses_absolute_narration_origin_after_intro(self):
+        self.assertEqual(
+            build_minimal_story._story_visual_timeline_origin([
+                {"start": 15.048, "dur": 26.16},
+                {"start": 41.208, "dur": 44.424},
+            ]),
+            15.048,
+        )
+        self.assertEqual(build_minimal_story._story_visual_timeline_origin([]), 0.0)
+
     def test_final_story_duration_gate_remains_strict(self):
         import inspect
         source = inspect.getsource(build_minimal_story.render_main_story)
