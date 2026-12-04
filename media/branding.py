@@ -276,3 +276,84 @@ def render_intro_video(
     ]
     subprocess.run(command, check=True)
     return output_path
+
+
+
+def create_short_outro_video(
+    *,
+    output_path="assets/branding/short_outro.mp4",
+    frame_path="assets/branding/short_outro_frame.png",
+    cat_avatar_path="cat_single.png",
+    dog_avatar_path="dog_single.png",
+    get_system_font_path=None,
+    width=1080,
+    height=1920,
+    duration=3.0,
+    fps=30,
+    crf="22",
+    ffmpeg="ffmpeg",
+):
+    """Build the reusable silent vertical Shorts end card from tracked mascot art."""
+    from PIL import Image, ImageDraw, ImageFont, ImageOps
+
+    os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
+    os.makedirs(os.path.dirname(frame_path) or ".", exist_ok=True)
+    image = Image.new("RGB", (int(width), int(height)), "#07101f")
+    draw = ImageDraw.Draw(image)
+    for y in range(int(height)):
+        ratio = y / max(1, int(height))
+        draw.line((0, y, int(width), y), fill=(7, int(16 + 12 * ratio), int(31 + 18 * ratio)))
+    inset = int(width * 0.055)
+    draw.rounded_rectangle(
+        (inset, inset, int(width) - inset, int(height) - inset),
+        radius=34, outline="#fbbf24", width=6,
+    )
+
+    avatar_size = int(width * 0.31)
+    avatar_y = int(height * 0.19)
+    gap = int(width * 0.045)
+    positions = [
+        (int(width / 2 - gap / 2 - avatar_size), avatar_y),
+        (int(width / 2 + gap / 2), avatar_y),
+    ]
+    for path, position in ((cat_avatar_path, positions[0]), (dog_avatar_path, positions[1])):
+        if not os.path.isfile(path):
+            continue
+        with Image.open(path) as source:
+            avatar = ImageOps.fit(source.convert("RGBA"), (avatar_size, avatar_size))
+        mask = Image.new("L", (avatar_size, avatar_size), 0)
+        ImageDraw.Draw(mask).ellipse((0, 0, avatar_size - 1, avatar_size - 1), fill=255)
+        avatar.putalpha(mask)
+        image.paste(avatar, position, avatar)
+
+    font_path = get_system_font_path() if callable(get_system_font_path) else None
+    if font_path:
+        title_font = ImageFont.truetype(font_path, int(width * 0.075))
+        body_font = ImageFont.truetype(font_path, int(width * 0.048))
+    else:
+        title_font = ImageFont.load_default()
+        body_font = ImageFont.load_default()
+    draw = ImageDraw.Draw(image)
+    title = "完整分析看主片"
+    subtitle = "追蹤訂閱《幣看深潛》"
+    for text, font, y, fill in (
+        (title, title_font, int(height * 0.55), "#f8fafc"),
+        (subtitle, body_font, int(height * 0.64), "#fbbf24"),
+    ):
+        bounds = draw.textbbox((0, 0), text, font=font)
+        draw.text(((int(width) - (bounds[2] - bounds[0])) // 2, y), text, fill=fill, font=font)
+
+    image.save(frame_path)
+    subprocess.run(
+        [
+            ffmpeg, "-y", "-loop", "1", "-framerate", str(fps), "-i", frame_path,
+            "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
+            "-t", f"{float(duration):.3f}",
+            "-vf", f"scale={int(width)}:{int(height)}:flags=lanczos,fps={fps},format=yuv420p",
+            "-r", str(fps), "-c:v", "libx264", "-preset", "medium", "-crf", str(crf),
+            "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart",
+            output_path,
+        ],
+        check=True,
+    )
+    return output_path
