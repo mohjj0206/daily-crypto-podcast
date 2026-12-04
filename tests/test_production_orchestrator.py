@@ -45,13 +45,14 @@ class ProductionOrchestratorTests(unittest.TestCase):
             orchestrator.record_stage("render", "passed", {"main": True})
             result = orchestrator.ingest_manifest(first_path, integrity_path=integrity_path)
             self.assertEqual(result["technical_status"], "passed")
-            self.assertTrue(result["publish_ready"])
+            self.assertFalse(result["publish_ready"])
             self.assertEqual(result["advisory_warning_count"], 4)
-            self.assertEqual(result["main_visual_publish_blockers"], [])
+            self.assertEqual(result["main_visual_publish_blockers"][0]["code"], "rendered_visual_quality_warning")
             self.assertEqual(result["content_integrity"]["slide_count"], 2)
             self.assertEqual(result["content_integrity"]["source"]["source_chars"], 800)
             self.assertIn("render", [stage["name"] for stage in result["stages"]])
-            require_publish_ready(report_path, pipeline="daily")
+            with self.assertRaisesRegex(RuntimeError, "editorial visual-quality gate"):
+                require_publish_ready(report_path, pipeline="daily")
 
             second = {
                 "pipeline": "daily_shorts",
