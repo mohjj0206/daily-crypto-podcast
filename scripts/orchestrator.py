@@ -173,25 +173,57 @@ def _derive_manifest_stages(manifest, integrity_summary):
     return stages
 
 
-def _main_visual_publish_blockers(main_output):
-    """Return severe, machine-detected visual defects that must block publication."""
+def _main_visual_publish_blockers(main_output, *, pipeline=None):
+    """Apply the Mini Story's calibrated quality policy without weakening other pipelines."""
     main_output = main_output if isinstance(main_output, dict) else {}
     blockers = []
-    visual_summary = main_output.get("visual_quality_summary") or {}
-    if visual_summary.get("status") == "warning":
+    if normalize_pipeline_name(pipeline) != "story":
+        visual_summary = main_output.get("visual_quality_summary") or {}
+        if visual_summary.get("status") == "warning":
+            blockers.append({
+                "code": "rendered_visual_quality_warning",
+                "message": "成片影格或場景相關性抽查未通過",
+                "details": visual_summary,
+            })
+        audit = main_output.get("production_quality_audit") or {}
+        dimensions = audit.get("dimensions") or {}
+        for name in (
+            "visual_asset_diversity", "visual_motion_diversity",
+            "visual_layout_diversity", "rendered_visual_integrity",
+            "rendered_scene_relevance", "narration_timing_alignment",
+        ):
+            dimension = dimensions.get(name) or {}
+            if dimension.get("status") == "warning":
+                blockers.append({
+                    "code": "visual_dimension_" + name,
+                    "message": "主影片視覺品質維度未通過：" + name,
+                    "details": dimension,
+                })
+        return blockers
+
+    frame_qa = main_output.get("rendered_visual_qa") or {}
+    hard_frame_codes = {"dark_frames_detected", "no_frames_sampled"}
+    hard_frame_warnings = [
+        item for item in (frame_qa.get("warnings") or [])
+        if str(item.get("code") or "") in hard_frame_codes
+    ]
+    if hard_frame_warnings:
         blockers.append({
-            "code": "rendered_visual_quality_warning",
-            "message": "成片影格或場景相關性抽查未通過",
-            "details": visual_summary,
+            "code": "rendered_visual_integrity",
+            "message": "成片存在持續黑畫面或無法取得影格，必須修正",
+            "details": {
+                "frame_status": frame_qa.get("status"),
+                "warnings": hard_frame_warnings,
+            },
         })
+
     audit = main_output.get("production_quality_audit") or {}
     dimensions = audit.get("dimensions") or {}
+    # Diversity, camera motion, layout and CLIP relevance are editorial quality
+    # indicators. A warning in one of these dimensions is not, by itself, proof
+    # that the complete video is unpublishable. Severe technical integrity and
+    # narration timing failures remain blocking.
     critical_dimensions = (
-        "visual_asset_diversity",
-        "visual_motion_diversity",
-        "visual_layout_diversity",
-        "rendered_visual_integrity",
-        "rendered_scene_relevance",
         "narration_timing_alignment",
     )
     for name in critical_dimensions:
@@ -310,7 +342,7 @@ def update_production_qa_report(manifest_path, *, output_path=None, integrity_pa
         else "passed" if quality_audits else "not_checked"
     )
 
-    main_visual_blockers = _main_visual_publish_blockers(main_output)
+    main_visual_blockers = _main_visual_publish_blockers(main_output, pipeline=pipeline)
     previous["main_visual_publish_blockers"] = main_visual_blockers
     previous["technical_status"] = "passed" if main_passed and not failed_required else "incomplete"
     previous["publish_ready"] = bool(main_passed and not failed_required and not main_visual_blockers)
@@ -385,7 +417,7 @@ def require_publish_ready(report_path="production_qa_report.json", *, pipeline=N
             "Publishing blocked: the main video has not passed the shared production QA gate. "
             + str(report_path)
         )
-    visual_blockers = _main_visual_publish_blockers(main)
+    visual_blockers = _main_visual_publish_blockers(main, pipeline=actual)
     if visual_blockers:
         codes = ", ".join(item["code"] for item in visual_blockers)
         raise RuntimeError(

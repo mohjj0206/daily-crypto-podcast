@@ -1172,6 +1172,78 @@ def _mux_story_avatars(video_path, audio_path, output_path, subtitle_path, speak
         raise
 
 
+def _write_story_scene_preflight(report, path="story_scene_preflight.json"):
+    """Persist scene-by-scene QA evidence immediately so failed runs remain diagnosable."""
+    report["updated_at_utc"] = datetime.now(timezone.utc).isoformat()
+    report["completed_scenes"] = len(report.get("scenes") or [])
+    report["fallback_scene_count"] = sum(
+        1 for item in report.get("scenes") or []
+        if item.get("decision") == "recovered_with_native_fallback"
+    )
+    report["failed_scene_count"] = sum(
+        1 for item in report.get("scenes") or []
+        if item.get("status") == "failed"
+    )
+    temporary = path + ".tmp"
+    with open(temporary, "w", encoding="utf-8") as handle:
+        json.dump(report, handle, ensure_ascii=False, indent=2)
+        handle.write("\n")
+    os.replace(temporary, path)
+
+
+def _audit_story_scene_preflight(video_path, duration, query, composition, *, has_broll):
+    """Fast per-slide gate: validate the encoded segment, detect black frames, and score B-roll."""
+    from media.ffmpeg_utils import verify_media_output
+    from media.visual_qa import analyze_rendered_video, audit_rendered_scene_relevance
+
+    actual_duration = verify_media_output(
+        video_path, expected_duration=duration, tolerance=1.25, require_audio=False
+    )
+    frame_qa = analyze_rendered_video(
+        video_path, actual_duration, pipeline="story", label="short",
+        sample_interval_seconds=1.0, max_samples=24,
+    )
+    hard_frame_warnings = [
+        item for item in (frame_qa.get("warnings") or [])
+        if item.get("code") in {"dark_frames_detected", "no_frames_sampled"}
+    ]
+    relevance = {
+        "status": "not_applicable", "attempted": 0, "accepted": 0,
+        "rejected": 0, "unavailable": 0, "scenes": [],
+    }
+    if has_broll and query:
+        relevance = audit_rendered_scene_relevance(
+            video_path,
+            [{
+                "segment": 1,
+                "source": "pixabay",
+                "query": query,
+                "start_seconds": 0.0,
+                "end_seconds": float(actual_duration),
+                "pixabay_seconds": (
+                    float(actual_duration)
+                    if str(composition or "").lower() == "side_panel"
+                    else min(float(actual_duration), 4.2, max(1.8, float(duration) * 0.32))
+                ),
+                "composition": composition,
+            }],
+            max_scenes=1,
+        )
+    return {
+        "status": "failed" if hard_frame_warnings else (
+            "warning" if (
+                frame_qa.get("warnings")
+                or relevance.get("status") in {"warning", "unavailable", "partial", "skipped"}
+            ) else "passed"
+        ),
+        "duration_seconds": round(actual_duration, 3),
+        "frame_qa": frame_qa,
+        "hard_frame_warnings": hard_frame_warnings,
+        "scene_relevance": relevance,
+        "relevance_status": relevance.get("status"),
+    }
+
+
 def render_main_story(story, production_core=None):
     production_core = production_core or ProductionCore(
         "minimal_story", broll_engine=broll_engine
@@ -1301,6 +1373,20 @@ def render_main_story(story, production_core=None):
             slide_videos = []
             broll_manifest = []
             visual_timeline_cursor = 0.0
+            scene_preflight = {
+                "schema_version": 1,
+                "pipeline": "minimal_story",
+                "policy": {
+                    "technical_failure": "stop_immediately",
+                    "persistent_black_frames": "stop_immediately",
+                    "broll_relevance_failure": "rerender_this_scene_with_native_motion",
+                    "motion_and_visual_relevance_warnings": "record_and_continue",
+                    "final_full_video_qa": "still_required",
+                },
+                "scene_count": len(page_data),
+                "scenes": [],
+            }
+            _write_story_scene_preflight(scene_preflight)
             # Allocate frame rounding across the whole narration timeline. Rounding
             # each slide independently accumulates drift over 40+ slides.
             story_slide_frame_counts = _story_frame_counts(
@@ -1385,15 +1471,26 @@ def render_main_story(story, production_core=None):
                 except RuntimeError as render_error:
                     # GitHub runner 偶發在連續錄製多頁後讓 Chromium 整個程序提前退出。
                     # 只在 Playwright 明確回報 target/browser closed 時重啟並重試當頁一次；
-                    # 一般 HTML、素材或 FFmpeg 錯誤仍直接失敗，避免掩蓋真正問題。
+                    # 其他錯誤立即保存失敗幕次與錯誤摘要，避免只剩一段長 traceback。
                     error_text = str(render_error).lower()
-                    if not any(token in error_text for token in (
+                    retryable_browser_error = any(token in error_text for token in (
                         "targetclosederror", "target page", "browser has been closed",
-                    )):
+                    ))
+                    if not retryable_browser_error:
+                        scene_preflight["scenes"].append({
+                            "scene": i + 1,
+                            "title": str(item["page"].get("big") or ""),
+                            "stage": "slide_render",
+                            "status": "failed",
+                            "failure_reason": f"{type(render_error).__name__}: {str(render_error)[:1000]}",
+                        })
+                        scene_preflight["status"] = "failed"
+                        scene_preflight["failure_scene"] = i + 1
+                        _write_story_scene_preflight(scene_preflight)
                         raise
                     print(
                         f"[Minimal] 第 {i + 1} 頁偵測到 Chromium 提前關閉，"
-                        "重新啟動瀏覽器並重試一次。"
+                        "重新啟動瀏覽器並重試當頁一次。"
                     )
                     try:
                         browser.close()
@@ -1407,14 +1504,122 @@ def render_main_story(story, production_core=None):
                             "--autoplay-policy=no-user-gesture-required",
                         ],
                     )
-                    out = render_slide_video(
-                        i, item["page"], item["dur"], item["reveal"],
-                        broll_path, browser, label,
-                        coin_context=story.get("topic_title", ""),
-                        frame_count=story_slide_frame_counts[i],
-                    )
-                slide_videos.append(out)
+                    try:
+                        out = render_slide_video(
+                            i, item["page"], item["dur"], item["reveal"],
+                            broll_path, browser, label,
+                            coin_context=story.get("topic_title", ""),
+                            frame_count=story_slide_frame_counts[i],
+                        )
+                    except Exception as retry_error:
+                        scene_preflight["scenes"].append({
+                            "scene": i + 1,
+                            "title": str(item["page"].get("big") or ""),
+                            "stage": "slide_render_retry",
+                            "status": "failed",
+                            "failure_reason": f"{type(retry_error).__name__}: {str(retry_error)[:1000]}",
+                        })
+                        scene_preflight["status"] = "failed"
+                        scene_preflight["failure_scene"] = i + 1
+                        _write_story_scene_preflight(scene_preflight)
+                        raise
+                except Exception as render_error:
+                    scene_preflight["scenes"].append({
+                        "scene": i + 1,
+                        "title": str(item["page"].get("big") or ""),
+                        "stage": "slide_render",
+                        "status": "failed",
+                        "failure_reason": f"{type(render_error).__name__}: {str(render_error)[:1000]}",
+                    })
+                    scene_preflight["status"] = "failed"
+                    scene_preflight["failure_scene"] = i + 1
+                    _write_story_scene_preflight(scene_preflight)
+                    raise
                 segment_duration = max(0.0, float(item["dur"]))
+                scene_number = i + 1
+                scene_record = {
+                    "scene": scene_number,
+                    "title": str(item["page"].get("big") or ""),
+                    "query": page_broll_query,
+                    "asset": os.path.basename(broll_path) if broll_path else None,
+                    "composition": item["page"].get("composition", "full_bleed"),
+                    "status": "checking",
+                    "decision": "keep_selected_visual",
+                }
+                try:
+                    preflight = _audit_story_scene_preflight(
+                        out, segment_duration, page_broll_query,
+                        item["page"].get("composition", "full_bleed"),
+                        has_broll=bool(broll_path),
+                    )
+                    scene_record["initial_check"] = preflight
+                    if (
+                        broll_path
+                        and preflight.get("relevance_status") == "warning"
+                        and int((preflight.get("scene_relevance") or {}).get("rejected") or 0) > 0
+                    ):
+                        print(
+                            f"[Mini Story Scene Preflight] 第 {scene_number}/{len(page_data)} 幕 B-roll "
+                            "成片相關性未達標；立即改用原生動態版重製本幕，不等整片完成。"
+                        )
+                        item["page"]["composition"] = "full_bleed"
+                        item["page"].pop("_broll_composition_assigned", None)
+                        fallback_out = render_slide_video(
+                            i, item["page"], item["dur"], item["reveal"],
+                            None, browser, label,
+                            coin_context=story.get("topic_title", ""),
+                            frame_count=story_slide_frame_counts[i],
+                        )
+                        fallback_check = _audit_story_scene_preflight(
+                            fallback_out, segment_duration, "", "full_bleed",
+                            has_broll=False,
+                        )
+                        scene_record["fallback_check"] = fallback_check
+                        scene_record["decision"] = "recovered_with_native_fallback"
+                        scene_record["asset"] = None
+                        scene_record["composition"] = "full_bleed"
+                        broll_path = None
+                        out = fallback_out
+                        preflight = fallback_check
+                    if preflight.get("status") == "failed":
+                        scene_record["status"] = "failed"
+                        scene_record["failure_reason"] = "persistent_black_or_undecodable_frames"
+                        scene_preflight["scenes"].append(scene_record)
+                        scene_preflight["status"] = "failed"
+                        scene_preflight["failure_scene"] = scene_number
+                        _write_story_scene_preflight(scene_preflight)
+                        print(
+                            f"::error::[Mini Story Scene Preflight] 第 {scene_number} 幕未通過技術／黑畫面檢查，"
+                            "已提前停止後續製作。詳見 story_scene_preflight.json。"
+                        )
+                        raise RuntimeError(
+                            f"Mini Story 第 {scene_number} 幕前置驗收失敗；"
+                            "已停止後續場景渲染，請檢查 story_scene_preflight.json。"
+                        )
+                    scene_record["status"] = "passed" if preflight.get("status") == "passed" else "warning"
+                    scene_record["final_check"] = preflight
+                    if preflight.get("status") == "warning":
+                        print(
+                            f"::warning::[Mini Story Scene Preflight] 第 {scene_number} 幕有非致命視覺警告，"
+                            "保留紀錄並繼續；不因單一美學指標中止整片。"
+                        )
+                    print(
+                        f"[Mini Story Scene Preflight] 第 {scene_number}/{len(page_data)} 幕 "
+                        f"{scene_record['status']}｜B-roll={bool(broll_path)}｜"
+                        f"決策={scene_record['decision']}"
+                    )
+                except Exception as preflight_error:
+                    if scene_record.get("status") != "failed":
+                        scene_record["status"] = "failed"
+                        scene_record["failure_reason"] = (
+                            f"{type(preflight_error).__name__}: {str(preflight_error)[:500]}"
+                        )
+                        scene_preflight["scenes"].append(scene_record)
+                        _write_story_scene_preflight(scene_preflight)
+                    raise
+                scene_preflight["scenes"].append(scene_record)
+                _write_story_scene_preflight(scene_preflight)
+                slide_videos.append(out)
                 broll_manifest.append({
                     "slide": i + 1,
                     "start_seconds": round(visual_timeline_cursor, 3),
@@ -1439,6 +1644,8 @@ def render_main_story(story, production_core=None):
                     "emphasis_words": item["page"].get("emphasis_words", []),
                     "asset": os.path.basename(broll_path) if broll_path else None,
                     "source": "Pixabay" if broll_path else "native_fallback",
+                    "preflight_status": scene_record.get("status"),
+                    "preflight_decision": scene_record.get("decision"),
                     "reused": reused,
                     "playback_seconds": round(min(segment_duration, 4.2, max(1.8, segment_duration * 0.32)) if item["page"].get("composition") == "full_bleed" else segment_duration, 2) if broll_path else 0,
                     "loop": False,
@@ -1454,6 +1661,13 @@ def render_main_story(story, production_core=None):
 
             if len(broll_manifest) != len(page_data):
                 raise RuntimeError("Minimal Story 背景素材時間軸數量不完整。")
+            scene_preflight["status"] = (
+                "passed_with_warnings"
+                if any(item.get("status") == "warning" for item in scene_preflight["scenes"])
+                else "passed"
+            )
+            scene_preflight["completed_at_utc"] = datetime.now(timezone.utc).isoformat()
+            _write_story_scene_preflight(scene_preflight)
             production_core.write_broll_output_report(
                 "story_broll_manifest.json",
                 scope=main_broll_scope,
