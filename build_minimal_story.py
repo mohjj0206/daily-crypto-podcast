@@ -1027,6 +1027,46 @@ def _story_visual_query_is_specific(value):
     return len(words - generic) >= 2
 
 
+def _resolve_story_broll_query(page):
+    """Prefer the slide-title intent, then narration-derived intent, and only then AI query text.
+
+    Model-authored visual_query can be syntactically specific yet describe a different
+    subject (for example, a SHA-256 mining slide labelled as quantum-computer footage).
+    The deterministic title/narration mapper is therefore authoritative when it can
+    identify a concrete scene. AI-authored text is a last-resort fallback only.
+    """
+    page = page if isinstance(page, dict) else {}
+    title = str(page.get("big") or page.get("title") or "").strip()
+    lines = [str(value) for value in (page.get("lines") or []) if str(value).strip()]
+    dialogue = []
+    for group in (page.get("dialogue") or []):
+        if isinstance(group, dict):
+            value = group.get("text") or ""
+        elif isinstance(group, (tuple, list)) and len(group) > 1:
+            value = group[1]
+        else:
+            value = ""
+        if str(value).strip():
+            dialogue.append(str(value).strip())
+    body = " ".join(lines + dialogue)
+
+    title_query = presentation.assign_broll_query({
+        "title": title, "body": "", "layout": "minimal_story",
+    })
+    narration_query = presentation.assign_broll_query({
+        "title": title, "body": body, "layout": "minimal_story",
+    })
+    authored_query = str(
+        page.get("visual_query") or page.get("broll_query") or ""
+    ).strip()
+
+    for candidate in (title_query, narration_query, authored_query):
+        candidate = str(candidate or "").strip()
+        if _story_visual_query_is_specific(candidate):
+            return candidate
+    return ""
+
+
 def build_pages(story):
     # 防呆：story 若為 None／非 dict（上游漏回傳）一律降級為空 dict，確保 .get 不崩潰。
     if not isinstance(story, dict):
@@ -1273,41 +1313,21 @@ def render_main_story(story, production_core=None):
                 page_broll_query = ""
                 reused = False
                 try:
-                    page_dialogue = " ".join(
-                        str(
-                            group.get("text") or ""
-                            if isinstance(group, dict)
-                            else (group[1] if isinstance(group, (tuple, list)) and len(group) > 1 else "")
-                        )
-                        for group in (item["page"].get("dialogue") or [])
-                    )
-                    page_broll_query = presentation.assign_broll_query({
-                        "title": item["page"].get("big", story.get("topic_title", "")),
-                        "body": " ".join(
-                            [str(line) for line in (item["page"].get("lines") or [])]
-                            + [page_dialogue]
-                        ),
-                        "layout": "minimal_story",
-                    })
-                    if not _story_visual_query_is_specific(page_broll_query):
-                        page_broll_query = ""
+                    page_broll_query = _resolve_story_broll_query(item["page"])
                     scene = normalize_scene(
                         {
                             **item["page"],
+                            # Override model-authored visual_query with the validated
+                            # title/narration-derived scene intent before normalization.
+                            "visual_query": page_broll_query,
                             "visual_type": item["page"].get("visual_type") or (
                                 "chart" if item["page"].get("chart") else "broll"
                             ),
                         },
                         i + 1, fallback_query=page_broll_query,
                     )
-                    # A generic model query is not allowed to override a more specific
-                    # narration-derived scene query. If neither is specific, do not
-                    # search with unrelated crypto stock footage.
                     if not _story_visual_query_is_specific(scene.get("visual_query")):
-                        scene["visual_query"] = (
-                            page_broll_query
-                            if _story_visual_query_is_specific(page_broll_query) else ""
-                        )
+                        scene["visual_query"] = ""
                     # Model responses often repeat the default slow_zoom_in on every page.
                     # Rotate that default deterministically; preserve any deliberately
                     # requested non-default camera move.
