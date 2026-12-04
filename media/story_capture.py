@@ -307,6 +307,23 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
               if (!stage || !content) return {passed:true, reason:"no content frame"};
               const selectors = ".big, .insight, .metric-label, .metric-value, .metric-detail, .chart-label, .chart-value, .step-text";
               const targets = [...content.querySelectorAll(selectors)];
+              // Keep nested insight text spans shrinkable and wrappable even when
+              // a composition/grid rule overrides their intrinsic sizing.
+              const normalizeTextTargets = () => {
+                for (const el of targets) {
+                  const text = el.querySelector(":scope > span");
+                  if (!text) continue;
+                  text.style.setProperty("display", "block", "important");
+                  text.style.setProperty("box-sizing", "border-box", "important");
+                  text.style.setProperty("width", "100%", "important");
+                  text.style.setProperty("min-width", "0", "important");
+                  text.style.setProperty("max-width", "100%", "important");
+                  text.style.setProperty("white-space", "normal", "important");
+                  text.style.setProperty("overflow-wrap", "anywhere", "important");
+                  text.style.setProperty("word-break", "break-all", "important");
+                }
+              };
+              normalizeTextTargets();
               // Empty layout placeholders have DOM rectangles but no visible content;
               // do not let them trigger false overflow at the safe-area boundary.
               const hasRenderableContent = el => {
@@ -478,6 +495,22 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                   overflowAxis: el.scrollWidth > el.clientWidth + 2 && hasVerticalTextOverflow(el)
                     ? "both" : el.scrollWidth > el.clientWidth + 2 ? "horizontal"
                     : hasVerticalTextOverflow(el) ? "vertical" : "geometry",
+                  textChild: (() => {
+                    const child = el.querySelector(":scope > span");
+                    if (!child) return null;
+                    const style = getComputedStyle(child);
+                    return {
+                      scrollWidth: child.scrollWidth,
+                      clientWidth: child.clientWidth,
+                      width: +child.getBoundingClientRect().width.toFixed(1),
+                      whiteSpace: style.whiteSpace,
+                      wordBreak: style.wordBreak,
+                      overflowWrap: style.overflowWrap,
+                      fontSize: style.fontSize,
+                      minWidth: style.minWidth,
+                      maxWidth: style.maxWidth
+                    };
+                  })(),
                   clipped: hasTextBoxOverflow(el) || hasClippedScrollContent(el) ||
                     rect.bottom > safeEdge + geometryTolerance
                 };
