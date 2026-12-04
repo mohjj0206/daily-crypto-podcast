@@ -1231,7 +1231,10 @@ def _audit_story_scene_preflight(video_path, duration, query, composition, *, ha
         )
     return {
         "status": "failed" if hard_frame_warnings else (
-            "warning" if frame_qa.get("warnings") else "passed"
+            "warning" if (
+                frame_qa.get("warnings")
+                or relevance.get("status") in {"warning", "unavailable", "partial", "skipped"}
+            ) else "passed"
         ),
         "duration_seconds": round(actual_duration, 3),
         "frame_qa": frame_qa,
@@ -1546,6 +1549,8 @@ def render_main_story(story, production_core=None):
                         scene_record["status"] = "failed"
                         scene_record["failure_reason"] = "persistent_black_or_undecodable_frames"
                         scene_preflight["scenes"].append(scene_record)
+                        scene_preflight["status"] = "failed"
+                        scene_preflight["failure_scene"] = scene_number
                         _write_story_scene_preflight(scene_preflight)
                         print(
                             f"::error::[Mini Story Scene Preflight] 第 {scene_number} 幕未通過技術／黑畫面檢查，"
@@ -1625,6 +1630,7 @@ def render_main_story(story, production_core=None):
                 if any(item.get("status") == "warning" for item in scene_preflight["scenes"])
                 else "passed"
             )
+            scene_preflight["completed_at_utc"] = datetime.now(timezone.utc).isoformat()
             _write_story_scene_preflight(scene_preflight)
             production_core.write_broll_output_report(
                 "story_broll_manifest.json",
