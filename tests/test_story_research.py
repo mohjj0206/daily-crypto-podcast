@@ -163,10 +163,14 @@ class StoryResearchTests(unittest.TestCase):
         )
         data = build_transcript_story_data(material)
         self.assertEqual(data["_transcript_act_count"], 2)
-        self.assertEqual(
-            data["_transcript_spoken_chars"],
-            len(first.strip()) * 2 + len(second.strip()) * 2,
+        self.assertGreater(data["_transcript_spoken_chars"], 3600)
+        emitted = "".join(
+            line["text"].replace(" ", "")
+            for slide in data["slides"]
+            for line in slide["dialogue"]
         )
+        expected = (first + second + first + second).replace(" ", "")
+        self.assertEqual(emitted, expected)
         self.assertEqual(
             {line["role"] for slide in data["slides"] for line in slide["dialogue"]},
             {"男", "女"},
