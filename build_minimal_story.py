@@ -2063,18 +2063,41 @@ def render_main_story(story, production_core=None):
 
 
 # ── 縮圖 ─────────────────────────────────────────────────
-def create_thumbnail(story):
-    from media.story_thumbnail import fit_thumbnail_text, centered_text_position
+def create_thumbnail(story, production_core=None):
+    from media.story_thumbnail import (
+        fit_thumbnail_text, centered_text_position,
+        select_story_thumbnail_image, compose_thumbnail_background,
+    )
 
     W, H = 1280, 720
     image = Image.new("RGB", (W, H), "#05070f")
+    photo_path = None
+    if production_core is not None:
+        try:
+            import media_asset_library
+            photo_path = select_story_thumbnail_image(
+                story,
+                production_core.get_broll_manifest(),
+                media_asset_library._read_records(),
+                media_asset_library.ROOT,
+            )
+        except Exception as error:
+            print(
+                "[Minimal Thumbnail] 主題圖片選取失敗，使用品牌背景備援："
+                f"{type(error).__name__}: {error}"
+            )
+    if photo_path:
+        compose_thumbnail_background(image, photo_path, darken=0.38)
+        print(f"[Minimal Thumbnail] 已套用本集主題匹配素材：{os.path.basename(photo_path)}")
+    else:
+        draw = ImageDraw.Draw(image)
+        for y in range(H):
+            ratio = y / H
+            r = max(int(13 - 8 * ratio), 5)
+            g = max(int(24 - 16 * ratio), 7)
+            b = max(int(48 - 33 * ratio), 15)
+            draw.line([(0, y), (W, y)], fill=(r, g, b))
     draw = ImageDraw.Draw(image)
-    for y in range(H):
-        ratio = y / H
-        r = max(int(13 - 8 * ratio), 5)
-        g = max(int(24 - 16 * ratio), 7)
-        b = max(int(48 - 33 * ratio), 15)
-        draw.line([(0, y), (W, y)], fill=(r, g, b))
     font_path = media_engine.get_system_font_path()
 
     topic = story["topic_title"]
@@ -2620,7 +2643,7 @@ def main():
     write_story_editorial_audit(story)
     print("[Minimal 3/4] 合成完整資訊圖解主片與 Shorts...")
     main_result = render_main_story(story, production_core=production_core)
-    create_thumbnail(story)
+    create_thumbnail(story, production_core=production_core)
     short_result = production_core.render_optional_output(
         lambda: render_short_story(story, main_result, production_core=production_core),
         "story_short.mp4",
