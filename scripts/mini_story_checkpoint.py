@@ -29,6 +29,20 @@ def _sha256_file(path):
     return digest.hexdigest()
 
 
+def _is_missing_release_error(result):
+    """Distinguish an absent topic release from auth, permission, or API failures."""
+    message = "\\n".join((
+        str(getattr(result, "stdout", "") or ""),
+        str(getattr(result, "stderr", "") or ""),
+    )).strip().lower()
+    return any(token in message for token in (
+        "release not found",
+        "no release found",
+        "could not find release",
+        "http 404: not found",
+    ))
+
+
 def _renderer_fingerprint():
     root = Path(__file__).resolve().parents[1]
     paths = (
@@ -95,8 +109,14 @@ class StoryCheckpoint:
                 check=False,
             )
             if result.returncode:
-                print(f"[Mini Story Checkpoint] 尚無既有檢查點，從頭建立：{result.stderr.strip()[:300]}")
-                return 0
+                if _is_missing_release_error(result):
+                    print(f"[Mini Story Checkpoint] 尚無此主題的檢查點，從頭建立：{result.stderr.strip()[:300]}")
+                    return 0
+                detail = (result.stderr or result.stdout or "unknown GitHub CLI error").strip()[:500]
+                raise RuntimeError(
+                    "Mini Story 無法讀取既有檢查點 Release；為避免誤判成全新製片而重做已完成場景，"
+                    f"本次停止續跑。GitHub CLI：{detail}"
+                )
             archives = sorted(
                 Path(download_dir).glob("checkpoint-batch-*.tar.gz"),
                 key=lambda item: item.name,
@@ -254,6 +274,9 @@ class StoryCheckpoint:
             try:
                 view = self._run_gh(["release", "view", self.release_tag], check=False)
                 if view.returncode:
+                    if not _is_missing_release_error(view):
+                        detail = (view.stderr or view.stdout or "unknown GitHub CLI error").strip()[:500]
+                        raise RuntimeError(f"無法確認 Mini Story checkpoint Release 狀態：{detail}")
                     self._run_gh([
                         "release", "create", self.release_tag,
                         "--title", f"Mini Story Checkpoint {self.story_id}",
