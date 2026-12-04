@@ -197,7 +197,7 @@ def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_te
     fn = f"{file_prefix}_{idx:04d}.mp3"
     cache_root = os.environ.get("MINI_STORY_TTS_CACHE_DIR", "").strip()
     cache_path = None
-    if cache_root and str(file_prefix).startswith("story_line"):
+    if cache_root and (str(file_prefix).startswith("story_line") or str(file_prefix) == "seg"):
         cache_key = hashlib.sha256(json.dumps({
             "version": 1, "role": role, "spoken_text": tts_speak_text,
             "chunks": chunks, "settings": settings,
@@ -213,7 +213,7 @@ def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_te
                     "-of", "default=noprint_wrappers=1:nokey=1", fn,
                 ], stderr=subprocess.DEVNULL).decode().strip())
                 if cached_duration > 0:
-                    print(f"[Mini Story TTS Cache] 命中第 {idx + 1} 段（{cached_duration:.2f}s）。")
+                    print(f"[Production TTS Cache] 命中第 {idx + 1} 段（{cached_duration:.2f}s）。")
                     return idx, fn, display_line, cached_duration
             except Exception:
                 pass
@@ -242,7 +242,7 @@ def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_te
         temporary_cache = cache_path + ".tmp"
         shutil.copy2(fn, temporary_cache)
         os.replace(temporary_cache, cache_path)
-        print(f"[Mini Story TTS Cache] 已保存第 {idx + 1} 段語音快取。")
+        print(f"[Production TTS Cache] 已保存第 {idx + 1} 段語音快取。")
     return idx, fn, display_line, dur
 
 
