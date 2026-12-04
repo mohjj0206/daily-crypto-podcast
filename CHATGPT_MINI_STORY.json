@@ -4,7 +4,7 @@
   "prepared_at": "2026-12-05T17:00:00+08:00",
   "source": {
     "file": "CHATGPT.TXT",
-    "sha256": "315f0343eef8b3c5cf51078dd2b7a5362cc3efda0a285137b4606f08f3ad2828"
+    "sha256": "5561563be144910f74883888242a6f515b8f0731b7ee88ae6e3a2d76b41b577e"
   },
   "story": {
     "topic_title": "比特幣歸零，加密市場會跟著消失嗎？",
@@ -48,7 +48,7 @@
         "visual_query": "bitcoin whitepaper peer to peer payment research",
         "visual_prompt": "早期電子現金研究文件與筆記型電腦的紀錄片畫面。",
         "motion": "slow_zoom_in",
-        "overlay_text": "假設明天醒來，比特幣的市場價格真的跌到零，交易所沒有買盤，加密貨幣市場會",
+        "overlay_text": "儲值是市場角色之一",
         "emphasis_words": [],
         "source_sections": [
           "第一幕：比特幣只有儲存價值嗎？先回到它原本要解決的問題"
@@ -56,11 +56,11 @@
         "dialogue": [
           {
             "role": "男",
-            "text": "[debate] 假設明天醒來，比特幣的市場價格真的跌到零，交易所沒有買盤，加密貨幣市場會不會一起消失？還是說，沒有比特幣，穩定幣、以太坊和鏈上金融仍然能活下去？"
+            "text": "先把問題拆成兩個層次：資產是否被市場視為長期儲值工具，和底層網路實際提供哪些功能。前者取決於需求、信任與流動性，後者則要回到協議如何記帳、排序和防止雙重支付。"
           },
           {
             "role": "女",
-            "text": "這題不能只用支持或反對比特幣回答。我們要分清楚比特幣提供哪些功能、價格依靠什麼，以及歸零究竟是需求消失、流動性枯竭，還是網路安全與共識崩潰。三種情境，對產業的衝擊完全不同。"
+            "text": "把比特幣稱為數位黃金，是在描述市場賦予它的稀缺資產敘事；但這個稱呼不會抹去它作為公開結算網路的技術功能。今天我們要做的，就是不讓一個市場標籤取代整套機制分析。"
           }
         ]
       },
@@ -79,7 +79,7 @@
         "visual_query": "bitcoin node public ledger transaction verification server",
         "visual_prompt": "真實節點設備與公開帳本驗證操作，不加入虛構交易數字。",
         "motion": "slow_pan_left",
-        "overlay_text": "很多人介紹比特幣，第一個標籤就是數位黃金：總量有限、沒有中央銀行、可以自",
+        "overlay_text": "公開帳本與交易結算",
         "emphasis_words": [],
         "source_sections": [
           "第一幕：比特幣只有儲存價值嗎？先回到它原本要解決的問題"
@@ -114,7 +114,7 @@
         "visual_query": "bitcoin mining supply issuance ASIC facility",
         "visual_prompt": "比特幣礦場與挖礦設備，呈現發行規則與供給機制。",
         "motion": "slow_zoom_out",
-        "overlay_text": "所以要拆開兩件事：網路能做什麼，和市場願意給 BTC 多少價格。節點能驗",
+        "overlay_text": "供給上限不會自動創造需求",
         "emphasis_words": [],
         "source_sections": [
           "第一幕：比特幣只有儲存價值嗎？先回到它原本要解決的問題"
@@ -145,7 +145,7 @@
         "visual_query": "bitcoin market liquidity order book financial trading",
         "visual_prompt": "交易市場深度與交易員螢幕，呈現需求和流動性。",
         "motion": "slow_pan_right",
-        "overlay_text": "比特幣最有名的規則，是供給上限約兩千一百萬枚，新幣透過區塊補貼發行，補貼",
+        "overlay_text": "流動性、保管與共識",
         "emphasis_words": [],
         "source_sections": [
           "第二幕：稀缺性不會自動變成價值，市場還需要需求與信任"
@@ -176,7 +176,7 @@
         "visual_query": "bitcoin wallet cross border payment documentary",
         "visual_prompt": "使用者自行保管錢包與跨境轉帳的真實紀錄片場景。",
         "motion": "slow_zoom_in",
-        "overlay_text": "那比特幣的價值是不是只靠大家相信它有價值？聽起來很像大家相信就有，不相信",
+        "overlay_text": "市場基準、交易對與抵押品",
         "emphasis_words": [],
         "source_sections": [
           "第二幕：稀缺性不會自動變成價值，市場還需要需求與信任"
@@ -211,7 +211,7 @@
         "visual_query": "crypto collateral lending risk management trading desk",
         "visual_prompt": "機構風控人員檢視抵押品與保證金報表。",
         "motion": "slow_pan_left",
-        "overlay_text": "除了長期持有，BTC 也能在公開網路上轉移，讓使用者不必完全依賴單一金融",
+        "overlay_text": "槓桿追加保證金",
         "emphasis_words": [],
         "source_sections": [
           "第三幕：比特幣的其他角色——結算、抵押品與市場基準"
@@ -246,7 +246,7 @@
         "visual_query": "cryptocurrency market crash empty trading screens",
         "visual_prompt": "市場流動性急縮的抽象金融市場畫面，不呈現虛構價格。",
         "motion": "slow_zoom_out",
-        "overlay_text": "所以即使其他公鏈沒有使用比特幣挖礦機制，BTC 崩跌也可能先透過投資人情",
+        "overlay_text": "需求消失、流動性枯竭",
         "emphasis_words": [],
         "source_sections": [
           "第三幕：比特幣的其他角色——結算、抵押品與市場基準"
@@ -281,7 +281,7 @@
         "visual_query": "blockchain cybersecurity operations center nodes",
         "visual_prompt": "資安研究人員檢視區塊鏈節點與共識監控設備。",
         "motion": "slow_pan_right",
-        "overlay_text": "現在進入最極端的假設：BTC 價格歸零。但這句話至少可能代表三件事。第一",
+        "overlay_text": "節點可能持續運作",
         "emphasis_words": [],
         "source_sections": [
           "第四幕：所謂比特幣歸零，其實是三種不同的災難"
@@ -312,7 +312,7 @@
         "visual_query": "crypto exchange liquidation margin call risk office",
         "visual_prompt": "交易所風控團隊監控清算與流動性指標。",
         "motion": "slow_zoom_in",
-        "overlay_text": "如果只是大家不再想持有 BTC，但節點、礦工和交易仍繼續運作，網路可能還",
+        "overlay_text": "信心、保證金與結算",
         "emphasis_words": [],
         "source_sections": [
           "第四幕：所謂比特幣歸零，其實是三種不同的災難"
@@ -343,7 +343,7 @@
         "visual_query": "financial institution custody bitcoin ETF portfolio",
         "visual_prompt": "金融機構託管與投資組合風險檢視場景。",
         "motion": "slow_pan_left",
-        "overlay_text": "第一條傳染路徑是市場定價。BTC 長期是加密市場的重要基準資產，交易對、",
+        "overlay_text": "市場傳染不等於必然崩潰",
         "emphasis_words": [],
         "source_sections": [
           "第五幕：BTC 崩跌會怎麼傳染？槓桿、抵押品與金融機構"
@@ -381,7 +381,7 @@
         "visual_query": "stablecoin cross border remittance smartphone wallet",
         "visual_prompt": "使用者透過手機錢包進行跨境匯款的真實場景。",
         "motion": "slow_zoom_out",
-        "overlay_text": "那這種衝擊會不會一路傳到傳統金融？",
+        "overlay_text": "儲備資產、贖回與銀行通道",
         "emphasis_words": [],
         "source_sections": [
           "第五幕：BTC 崩跌會怎麼傳染？槓桿、抵押品與金融機構"
@@ -416,7 +416,7 @@
         "visual_query": "stablecoin reserve treasury bills banking custody",
         "visual_prompt": "金融機構檢視短期國債與穩定幣儲備資產。",
         "motion": "slow_pan_right",
-        "overlay_text": "加密市場不只有 BTC。穩定幣通常以美元等法幣計價，透過銀行存款、短期國",
+        "overlay_text": "包含交易所與 DeFi 流轉",
         "emphasis_words": [],
         "source_sections": [
           "第六幕：沒有 BTC，穩定幣與智能合約還能運作嗎？"
@@ -451,7 +451,7 @@
         "visual_query": "ethereum proof of stake validator server racks",
         "visual_prompt": "權益證明驗證者機房與節點監控實景。",
         "motion": "slow_zoom_in",
-        "overlay_text": "那以太坊這類智能合約平台呢？只要 BTC 歸零，智能合約是不是還能照常執",
+        "overlay_text": "ETH 質押與驗證者罰沒",
         "emphasis_words": [],
         "source_sections": [
           "第六幕：沒有 BTC，穩定幣與智能合約還能運作嗎？"
@@ -521,7 +521,7 @@
         "visual_query": "smart contract developer blockchain code laptop",
         "visual_prompt": "工程師檢視智能合約程式碼與測試環境。",
         "motion": "slow_pan_left",
-        "overlay_text": "要判斷其他公鏈能不能活，不能只看它們是不是比比特幣更快、手續費更低。真正",
+        "overlay_text": "用戶、費用、流動性與治理",
         "emphasis_words": [],
         "source_sections": [
           "第七幕：其他公鏈能否獨立存活？關鍵是自己的安全預算"
@@ -552,7 +552,7 @@
         "visual_query": "bitcoin mining ASIC data center electricity infrastructure",
         "visual_prompt": "比特幣礦機、電力與散熱設備的紀錄片畫面。",
         "motion": "slow_zoom_out",
-        "overlay_text": "比特幣自己也有安全預算問題。劍橋 CCAF 2026 年報告指出，在截至",
+        "overlay_text": "PoW 礦工與 PoS 驗證者",
         "emphasis_words": [],
         "source_sections": [
           "第七幕：其他公鏈能否獨立存活？關鍵是自己的安全預算"
@@ -583,7 +583,7 @@
         "visual_query": "proof of stake validator staking operations monitoring",
         "visual_prompt": "驗證者質押與網路監控設備的實景。",
         "motion": "slow_pan_right",
-        "overlay_text": "把今天的問題整理成三種情境。第一，BTC 因投資偏好或競爭者改變而失去主",
+        "overlay_text": "手續費占礦工收入 0.67%",
         "emphasis_words": [],
         "source_sections": [
           "第八幕：三種未來情境，與真正值得追蹤的指標"
@@ -614,7 +614,7 @@
         "visual_query": "blockchain developer open source governance meeting",
         "visual_prompt": "開源協議開發者檢視程式碼與治理討論。",
         "motion": "slow_zoom_in",
-        "overlay_text": "未來要追蹤什麼？本汪會看 BTC 市場深度、實際轉帳需求、礦工收入、算力",
+        "overlay_text": "偏好轉移、協議危機、制度退潮",
         "emphasis_words": [],
         "source_sections": [
           "第八幕：三種未來情境，與真正值得追蹤的指標"
@@ -649,7 +649,7 @@
         "visual_query": "digital finance payment infrastructure financial stability",
         "visual_prompt": "金融支付基礎設施與風險管理團隊的紀錄片畫面。",
         "motion": "slow_pan_left",
-        "overlay_text": "現在可以回答開場問題了。比特幣不只有儲存價值，它還提供公開結算、可自行驗",
+        "overlay_text": "觀察收入、使用、留存與安全",
         "emphasis_words": [],
         "source_sections": [
           "第九幕：回到核心問題——比特幣歸零，不代表加密市場必然歸零"
@@ -684,7 +684,7 @@
         "visual_query": "bitcoin whitepaper peer to peer payment research",
         "visual_prompt": "早期電子現金研究文件與筆記型電腦的紀錄片畫面。",
         "motion": "slow_zoom_out",
-        "overlay_text": "最重要的判斷是：BTC 因需求偏好轉移而失去價值，和 BTC 因底層安全",
+        "overlay_text": "技術可運作不代表經濟可持續",
         "emphasis_words": [],
         "source_sections": [
           "第九幕：回到核心問題——比特幣歸零，不代表加密市場必然歸零"
