@@ -400,10 +400,18 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                 const contentRect = content.getBoundingClientRect();
                 const safeEdge = safeBottom();
                 const contentHasInternalOverflow = hasClippedScrollContent(content);
+                // A parent can clip horizontally even when vertical scroll metrics
+                // match, especially with long CJK headlines inside a side-panel grid.
                 if (contentHasInternalOverflow && content.scrollHeight > content.clientHeight + 2) {
                   const contentFitRatio = (content.clientHeight - 2) / Math.max(content.scrollHeight, 1);
                   for (const el of targetsNow) {
                     changed = shrinkByRatio(el, contentFitRatio) || changed;
+                  }
+                }
+                if (content.scrollWidth > content.clientWidth + 2) {
+                  const contentWidthFitRatio = (content.clientWidth - 2) / Math.max(content.scrollWidth, 1);
+                  for (const el of targetsNow) {
+                    changed = shrinkByRatio(el, contentWidthFitRatio) || changed;
                   }
                 }
                 if (contentRect.bottom > safeEdge + geometryTolerance) {
@@ -418,16 +426,26 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                     }
                   }
                 }
-                if (!changed) break;
+                // Reach the dense-spacing pass before giving up. Parent-level overflow
+                // may not belong to one text node, so the compact pass can make no change.
+                if (!changed && attempt >= 2) break;
               }
               const safeEdge = safeBottom();
+              const contentHorizontalOverflow = content.scrollWidth > content.clientWidth + 2;
+              const contentVerticalOverflow = content.scrollHeight > content.clientHeight + 2;
               const containerOverflowDetails = hasClippedScrollContent(content) ? [{
                 selector: "content-container",
-                text: "combined child content exceeds clipped container",
+                text: contentHorizontalOverflow
+                  ? "combined child content exceeds clipped container horizontally"
+                  : "combined child content exceeds clipped container vertically",
                 bottom: +content.getBoundingClientRect().bottom.toFixed(1),
                 safeBottom: +safeEdge.toFixed(1),
+                scrollWidth: content.scrollWidth,
+                clientWidth: content.clientWidth,
                 scrollHeight: content.scrollHeight,
                 clientHeight: content.clientHeight,
+                overflowAxis: contentHorizontalOverflow && contentVerticalOverflow
+                  ? "both" : contentHorizontalOverflow ? "horizontal" : "vertical",
                 clipped: true
               }] : [];
               const overflowDetails = visibleTargets().map(el => {
@@ -443,8 +461,10 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                     rect.bottom > safeEdge + geometryTolerance
                 };
               }).filter(item => item.clipped);
-              return {passed:!overflows(), content:{scrollHeight:content.scrollHeight, clientHeight:content.clientHeight},
-                safeBottom:+safeEdge.toFixed(1), geometryTolerance, attempts:fitAttempts,
+              return {passed:!overflows(), content:{
+                  scrollWidth:content.scrollWidth, clientWidth:content.clientWidth,
+                  scrollHeight:content.scrollHeight, clientHeight:content.clientHeight
+                }, safeBottom:+safeEdge.toFixed(1), geometryTolerance, attempts:fitAttempts,
                 visibleTargets:visibleTargets().length, overflowDetails:[...containerOverflowDetails, ...overflowDetails]};
             }""")
             print("[STORY_SLIDE_LAYOUT_AUDIT] " + _serialize_layout_audit(layout_audit))
