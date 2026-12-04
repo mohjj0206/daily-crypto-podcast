@@ -173,7 +173,7 @@ def _normalize_story(raw, news_items, prices, require_source=False):
             {
                 "big": big,
                 "chapter_title": chapter_title,
-                "slide_type": scene["layout"] or "quote",
+                "slide_type": scene["layout"] or "",
                 "slide_points": list(lines),
                 "narration": narration,
                 "visual_data": visual_data,
