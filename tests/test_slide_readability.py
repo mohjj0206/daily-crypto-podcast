@@ -155,6 +155,17 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn('const completed = cumulativeTimeline && i < activeIndex', source)
         self.assertIn('node.classList.add(active ? "is-active" : "is-dimmed")', source)
 
+    def test_story_overflow_audit_does_not_treat_visible_card_scroll_extent_as_clipping(self):
+        source = inspect.getsource(story_capture.render_slide_video)
+        self.assertIn("const hasHorizontalTextOverflow = el =>", source)
+        self.assertIn("if (clipsX) return el.scrollWidth > el.clientWidth + 2", source)
+        self.assertIn("const textRect = text.getBoundingClientRect()", source)
+        self.assertIn("textRect.right > contentRight + 2", source)
+        self.assertIn("hasHorizontalTextOverflow(el) || hasVerticalTextOverflow(el)", source)
+        # A visible card may have scrollWidth from paint overflow; it is not
+        # evidence of clipped text unless its own text span exceeds its box.
+        self.assertNotIn("const hasTextBoxOverflow = el =>\\n                el.scrollWidth > el.clientWidth + 2", source)
+
     def test_story_layout_audit_serializes_with_python_json_and_preserves_chinese(self):
         payload = {"passed": True, "reason": "簡報版面正常"}
         serialized = story_capture._serialize_layout_audit(payload)
