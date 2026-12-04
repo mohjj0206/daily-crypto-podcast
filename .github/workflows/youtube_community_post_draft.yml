@@ -1,0 +1,52 @@
+name: YouTube Community Post Draft
+on:
+  workflow_dispatch:
+    inputs:
+      article_url:
+        description: "公開文章網址（HTTPS）"
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: youtube-community-post-draft
+  cancel-in-progress: false
+jobs:
+  create-draft:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Restore processed article history
+        uses: actions/cache/restore@v4
+        with:
+          path: community_post_history.json
+          key: community-post-history-${{ github.run_id }}
+          restore-keys: |
+            community-post-history-
+      - name: Generate draft
+        env:
+          ARTICLE_URL: ${{ inputs.article_url }}
+          # Gemini is intentionally omitted to prevent unintended API billing.
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          TEST_MODE: "true"
+          COMMUNITY_POST_OUTPUT: community_post_draft.json
+          COMMUNITY_POST_HISTORY: community_post_history.json
+          GITHUB_STEP_SUMMARY: ${{ github.step_summary }}
+        run: python website_community_post.py
+      - name: Save processed article history
+        if: success()
+        uses: actions/cache/save@v4
+        with:
+          path: community_post_history.json
+          key: community-post-history-${{ github.run_id }}
+      - name: Upload draft artifact
+        if: always() && hashFiles('community_post_draft.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: youtube-community-post-draft
+          path: community_post_draft.json
+          retention-days: 14
