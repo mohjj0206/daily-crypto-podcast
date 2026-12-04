@@ -265,7 +265,7 @@ html, body {{ margin:0; padding:0; width:{MAIN_W}px; height:{MAIN_H}px; overflow
 .story-composition__content > .content {{ position:relative; left:auto !important; right:auto !important; top:auto !important; width:100% !important; height:100%; max-height:none !important; overflow:hidden; padding:28px 30px; }}
 .story-composition .visual-panel {{ min-height:0; border-radius:22px; overflow:hidden; }}
 .headline {{ display:flex; align-items:flex-start; gap:16px; min-width:0; }}
-.big {{ color:#fff; font-size:clamp(68px,4.1vw,82px); font-weight:900; animation:none !important; opacity:1 !important; line-height:1.13; letter-spacing:.2px; max-width:100%; overflow-wrap:anywhere; text-shadow:0 3px 16px rgba(0,0,0,.55); }}
+.big {{ min-width:0; color:#fff; font-size:clamp(68px,4.1vw,82px); font-weight:900; animation:none !important; opacity:1 !important; line-height:1.13; letter-spacing:.2px; max-width:100%; overflow-wrap:anywhere; text-shadow:0 3px 16px rgba(0,0,0,.55); }}
 .metrics {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; min-height:0; }}
 .metric-card {{ min-width:0; padding:18px 20px; border:1px solid rgba(148,180,220,.30); border-radius:16px; background:rgba(15,38,66,.96); opacity:0; visibility:hidden; transform:translateY(10px); transition:opacity .35s ease,transform .35s ease; }}
 .metric-card.is-revealed {{ opacity:1; visibility:visible; transform:translateY(0); }}
@@ -284,6 +284,7 @@ html, body {{ margin:0; padding:0; width:{MAIN_W}px; height:{MAIN_H}px; overflow
 .chart-value {{ color:#fbbf24; font-size:20px; font-weight:900; text-align:right; }}
 .insights {{ display:grid; grid-template-columns:minmax(0,1fr); gap:12px; min-width:0; align-content:start; }}
 .insight {{ display:flex; align-items:flex-start; gap:12px; min-width:0; padding:14px 18px; border:1px solid rgba(148,180,220,.30); border-radius:15px; background:rgba(13,32,56,.96); color:#e8eef7; font-size:clamp(34px,2.25vw,42px); font-weight:750; line-height:1.3; text-shadow:0 2px 12px rgba(0,0,0,.98); opacity:0; visibility:hidden; transform:translateY(8px); transition:opacity .35s ease,transform .35s ease,border-color .35s ease; }}
+.insight > span {{ flex:1 1 0; min-width:0; max-width:100%; overflow-wrap:anywhere; }}
 .insight.active, .insight.done {{ opacity:1; visibility:visible; transform:translateY(0); }}
 .insight.active {{ border-color:rgba(251,191,36,.78); background:rgba(31,47,67,.98); box-shadow:inset 5px 0 0 #fbbf24; }}
 .insight.done {{ opacity:.72 !important; visibility:visible !important; }}
