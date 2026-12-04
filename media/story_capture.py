@@ -330,9 +330,22 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                 return (clipsX && el.scrollWidth > el.clientWidth + 2) ||
                   (clipsY && el.scrollHeight > el.clientHeight + 2);
               };
+              // Vertical scroll metrics on auto-height text nodes can exceed
+              // clientHeight by a few pixels because of font line-box rounding.
+              // Treat vertical overflow as actionable only when the text box is
+              // actually height-constrained or clips its contents. Horizontal
+              // overflow remains measurable independently.
+              const hasVerticalTextOverflow = el => {
+                const style = getComputedStyle(el);
+                const clipsY = [style.overflow, style.overflowY]
+                  .some(value => value === "hidden" || value === "clip" || value === "auto" || value === "scroll");
+                const hasMaxHeight = style.maxHeight !== "none";
+                const hasInlineHeightConstraint = !!el.style.height && el.style.height !== "auto";
+                return (clipsY || hasMaxHeight || hasInlineHeightConstraint) &&
+                  el.scrollHeight > el.clientHeight + 2;
+              };
               const hasTextBoxOverflow = el =>
-                el.scrollWidth > el.clientWidth + 2 ||
-                el.scrollHeight > el.clientHeight + 2;
+                el.scrollWidth > el.clientWidth + 2 || hasVerticalTextOverflow(el);
               const overflows = () => {
                 const contentRect = content.getBoundingClientRect();
                 return hasClippedScrollContent(content) ||
@@ -387,7 +400,7 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                 for (const el of targetsNow) {
                   if (hasClippedScrollContent(el) || hasTextBoxOverflow(el)) {
                     const ratios = [];
-                    if (el.scrollHeight > el.clientHeight + 2) {
+                    if (hasVerticalTextOverflow(el)) {
                       ratios.push((el.clientHeight - 1) / Math.max(el.scrollHeight + 1, 1));
                     }
                     if (el.scrollWidth > el.clientWidth + 2) {
@@ -462,9 +475,9 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                   clientWidth: el.clientWidth,
                   scrollHeight: el.scrollHeight,
                   clientHeight: el.clientHeight,
-                  overflowAxis: el.scrollWidth > el.clientWidth + 2 && el.scrollHeight > el.clientHeight + 2
+                  overflowAxis: el.scrollWidth > el.clientWidth + 2 && hasVerticalTextOverflow(el)
                     ? "both" : el.scrollWidth > el.clientWidth + 2 ? "horizontal"
-                    : el.scrollHeight > el.clientHeight + 2 ? "vertical" : "geometry",
+                    : hasVerticalTextOverflow(el) ? "vertical" : "geometry",
                   clipped: hasTextBoxOverflow(el) || hasClippedScrollContent(el) ||
                     rect.bottom > safeEdge + geometryTolerance
                 };
