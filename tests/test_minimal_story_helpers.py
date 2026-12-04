@@ -788,6 +788,72 @@ class MiniStoryConfigurationTests(unittest.TestCase):
         self.assertIn("CHATGPT.TXT", build_minimal_story.CHATGPT_FILENAMES)
         self.assertEqual(build_minimal_story.CHATGPT_MIN_CHARS, 100)
 
+class MiniStoryScenePreflightTests(unittest.TestCase):
+    def test_preflight_report_is_written_incrementally_with_counts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "scene_preflight.json")
+            report = {
+                "scenes": [
+                    {"scene": 1, "status": "passed", "decision": "keep_selected_visual"},
+                    {"scene": 2, "status": "warning", "decision": "recovered_with_native_fallback"},
+                ],
+            }
+            build_minimal_story._write_story_scene_preflight(report, path)
+            with open(path, "r", encoding="utf-8") as handle:
+                saved = __import__("json").load(handle)
+            self.assertEqual(saved["completed_scenes"], 2)
+            self.assertEqual(saved["fallback_scene_count"], 1)
+            self.assertEqual(saved["failed_scene_count"], 0)
+            self.assertFalse(os.path.exists(path + ".tmp"))
+
+    def test_scene_preflight_rejects_unreadable_or_wrong_duration_segment(self):
+        with patch(
+            "media.ffmpeg_utils.verify_media_output",
+            side_effect=RuntimeError("segment_duration_invalid"),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "segment_duration_invalid"):
+                build_minimal_story._audit_story_scene_preflight(
+                    "scene.mp4", 12.0, "bitcoin mining hardware", "full_bleed",
+                    has_broll=True,
+                )
+
+    def test_scene_preflight_keeps_motion_warning_advisory_but_reports_it(self):
+        with patch("media.ffmpeg_utils.verify_media_output", return_value=12.0), patch(
+            "media.visual_qa.analyze_rendered_video",
+            return_value={
+                "status": "warning",
+                "warnings": [{"code": "visual_stall_suspected"}],
+            },
+        ), patch(
+            "media.visual_qa.audit_rendered_scene_relevance",
+            return_value={"status": "ok", "accepted": 1, "rejected": 0},
+        ):
+            result = build_minimal_story._audit_story_scene_preflight(
+                "scene.mp4", 12.0, "bitcoin mining hardware", "full_bleed",
+                has_broll=True,
+            )
+        self.assertEqual(result["status"], "warning")
+        self.assertEqual(result["hard_frame_warnings"], [])
+
+    def test_scene_preflight_flags_persistent_black_frames_as_hard_failure(self):
+        with patch("media.ffmpeg_utils.verify_media_output", return_value=12.0), patch(
+            "media.visual_qa.analyze_rendered_video",
+            return_value={
+                "status": "warning",
+                "warnings": [{"code": "dark_frames_detected"}],
+            },
+        ), patch(
+            "media.visual_qa.audit_rendered_scene_relevance",
+            return_value={"status": "ok", "accepted": 1, "rejected": 0},
+        ):
+            result = build_minimal_story._audit_story_scene_preflight(
+                "scene.mp4", 12.0, "bitcoin mining hardware", "full_bleed",
+                has_broll=True,
+            )
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(result["hard_frame_warnings"][0]["code"], "dark_frames_detected")
+
+
 if __name__ == "__main__":
     unittest.main()
 
