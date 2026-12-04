@@ -31,7 +31,7 @@ def _sha256_file(path):
 
 def _is_missing_release_error(result):
     """Distinguish an absent topic release from auth, permission, or API failures."""
-    message = "\\n".join((
+    message = "\n".join((
         str(getattr(result, "stdout", "") or ""),
         str(getattr(result, "stderr", "") or ""),
     )).strip().lower()
