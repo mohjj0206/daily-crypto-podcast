@@ -30,6 +30,21 @@ class WorkflowSafetyContractTests(unittest.TestCase):
         self.assertIn("actions/cache/save@v4", source)
         self.assertIn("run: python publish_community_post.py", source)
 
+    def test_community_post_workflows_separate_draft_history_and_require_publish_confirmation(self):
+        publish = self._read(".github/workflows/youtube_community_post_publish_test.yml")
+        draft = self._read(".github/workflows/youtube_community_post_draft.yml")
+        self.assertIn("confirm_public_publish:", publish)
+        self.assertIn("default: false", publish)
+        self.assertIn("if: inputs.confirm_public_publish == true", publish)
+        self.assertIn("CONFIRM_PUBLIC_PUBLISH: " + "$" + "{{ inputs.confirm_public_publish }}", publish)
+        self.assertIn('COMMUNITY_POST_RECORD_HISTORY: "false"', publish)
+        self.assertIn("community-post-published-v1-", publish)
+        self.assertIn("community_post_published_history.json", publish)
+        self.assertIn("community_post_draft_history.json", draft)
+        self.assertIn("community-post-draft-history-v1-", draft)
+        self.assertNotIn("community_post_history.json", draft)
+        self.assertIn('COMMUNITY_POST_RECORD_HISTORY: "true"', draft)
+
     def test_all_video_workflows_restore_broll_cache_without_implicit_test_saves(self):
         for path in (".github/workflows/render.yml", ".github/workflows/minimal_story.yml", ".github/workflows/special_topic.yml"):
             source = self._read(path)

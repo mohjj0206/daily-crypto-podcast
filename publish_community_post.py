@@ -2,6 +2,7 @@
 """Publish one generated YouTube Community post. A single POST is attempted; never retry."""
 import json
 import os
+import re
 import sys
 from pathlib import Path
 from google.auth.transport.requests import AuthorizedSession, Request
@@ -9,6 +10,7 @@ from google.oauth2.credentials import Credentials
 
 DRAFT_PATH = Path(os.getenv("COMMUNITY_POST_OUTPUT", "community_post_draft.json"))
 REPORT_PATH = Path("community_post_publish_result.json")
+HISTORY_PATH = Path(os.getenv("COMMUNITY_POST_HISTORY", "community_post_published_history.json"))
 TOKEN_URI = "https://oauth2.googleapis.com/token"
 POSTS_URL = "https://youtube.googleapis.com/youtube/v3/posts"
 CHANNELS_URL = "https://youtube.googleapis.com/youtube/v3/channels"
@@ -56,9 +58,20 @@ def publish_once(draft, session, expected_channel_id):
     return {"published": True, "channel_id": channel_id, "post_id": post_id, "text": text, "response": result}
 
 def main():
+    if os.getenv("CONFIRM_PUBLIC_PUBLISH", "").strip().lower() != "true":
+        raise RuntimeError("安全中止：必須明確設定 CONFIRM_PUBLIC_PUBLISH=true 才能公開發布")
     if not DRAFT_PATH.is_file():
         raise FileNotFoundError(f"找不到草稿檔：{DRAFT_PATH}")
     draft = json.loads(DRAFT_PATH.read_text(encoding="utf-8"))
+    digest = str(draft.get("source_hash") or "").strip()
+    if not re.fullmatch(r"[0-9a-f]{64}", digest):
+        raise ValueError("草稿缺少有效 source_hash，拒絕發布")
+    history = json.loads(HISTORY_PATH.read_text(encoding="utf-8")) if HISTORY_PATH.exists() else []
+    if not isinstance(history, list):
+        raise ValueError("社群貼文發布歷史檔格式錯誤，必須是 JSON array")
+    if digest in history:
+        raise ValueError("此文章已有成功發布紀錄，為避免重複發布而停止")
+
     required = ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN")
     missing = [name for name in required if not os.getenv(name)]
     if missing:
@@ -75,11 +88,6 @@ def main():
     session = AuthorizedSession(creds)
     try:
         result = publish_once(draft, session, os.getenv("EXPECTED_YOUTUBE_CHANNEL_ID", "").strip())
-        REPORT_PATH.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print("YouTube 社群貼文已成功發布。")
-        print("頻道 ID：" + result["channel_id"])
-        print("貼文 ID：" + result["post_id"])
-        print("貼文內容：\n" + result["text"])
     except Exception as exc:
         report = {
             "published": False,
@@ -92,6 +100,22 @@ def main():
         }
         REPORT_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         raise
+
+    # The API has confirmed success. Persist this fact before any further reporting.
+    result["history_recorded"] = False
+    REPORT_PATH.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    try:
+        HISTORY_PATH.write_text(json.dumps((history + [digest])[-500:], indent=2) + "\n", encoding="utf-8")
+        result["history_recorded"] = True
+        REPORT_PATH.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    except OSError as error:
+        print(f"WARNING: 貼文已成功發布，但無法保存去重歷史：{type(error).__name__}: {error}")
+        print("請先確認 YouTube 貼文存在，再人工補登歷史；不可直接重跑發布。")
+
+    print("YouTube 社群貼文已成功發布。")
+    print("頻道 ID：" + result["channel_id"])
+    print("貼文 ID：" + result["post_id"])
+    print("貼文內容：\n" + result["text"])
 
 if __name__ == "__main__":
     try:

@@ -1,11 +1,16 @@
-name: YouTube Community Post Publish Test
+name: YouTube Community Post Publish (Explicit Confirmation)
 on:
   workflow_dispatch:
     inputs:
       article_url:
-        description: "公開文章網址（將產生 500 字內貼文並立即嘗試公開發布）"
+        description: "公開文章網址（預設只產生草稿；勾選公開發布才會發文）"
         required: true
         type: string
+      confirm_public_publish:
+        description: "必須明確勾選才會公開發布；未勾選時只產生草稿"
+        required: true
+        default: false
+        type: boolean
 permissions:
   contents: read
 concurrency:
@@ -23,6 +28,7 @@ jobs:
       - name: Install Google authentication dependencies
         run: python -m pip install --disable-pip-version-check google-auth requests
       - name: Validate required publishing secrets before article processing
+        if: inputs.confirm_public_publish == true
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
@@ -40,33 +46,37 @@ jobs:
       - name: Restore processed article history
         uses: actions/cache/restore@v4
         with:
-          path: community_post_history.json
-          key: community-post-history-${{ github.run_id }}
+          path: community_post_published_history.json
+          key: community-post-published-v1-${{ github.run_id }}
           restore-keys: |
-            community-post-history-
+            community-post-published-v1-
       - name: Generate post draft
         env:
           ARTICLE_URL: ${{ inputs.article_url }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           TEST_MODE: "true"
           COMMUNITY_POST_OUTPUT: community_post_draft.json
-          COMMUNITY_POST_HISTORY: community_post_history.json
+          COMMUNITY_POST_HISTORY: community_post_published_history.json
+          COMMUNITY_POST_RECORD_HISTORY: "false"
           GITHUB_STEP_SUMMARY: ${{ github.step_summary }}
         run: python website_community_post.py
       - name: Attempt one-time public post
+        if: inputs.confirm_public_publish == true
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           EXPECTED_YOUTUBE_CHANNEL_ID: "UC8Nc6vGrOHw7HhINaOmU3LQ"
           COMMUNITY_POST_OUTPUT: community_post_draft.json
+          COMMUNITY_POST_HISTORY: community_post_published_history.json
+          CONFIRM_PUBLIC_PUBLISH: ${{ inputs.confirm_public_publish }}
         run: python publish_community_post.py
       - name: Save processed article history
-        if: success()
+        if: success() && inputs.confirm_public_publish == true
         uses: actions/cache/save@v4
         with:
-          path: community_post_history.json
-          key: community-post-history-${{ github.run_id }}
+          path: community_post_published_history.json
+          key: community-post-published-v1-${{ github.run_id }}
       - name: Upload draft and publish result
         if: always() && (hashFiles('community_post_draft.json') != '' || hashFiles('community_post_publish_result.json') != '')
         uses: actions/upload-artifact@v4

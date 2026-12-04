@@ -160,6 +160,59 @@ def _call_copilot_fallback(prompt_txt, max_output_tokens=8192, timeout=240, json
         return None
 
 
+def _extract_openrouter_content(response):
+    """Extract usable text and report response shape without logging generated content."""
+    if not isinstance(response, dict):
+        raise ValueError("OpenRouter 回應不是 JSON object")
+
+    api_error = response.get("error")
+    if isinstance(api_error, dict):
+        message = str(api_error.get("message") or api_error.get("code") or "unknown error")
+        raise ValueError(f"OpenRouter API error: {message[:300]}")
+
+    choices = response.get("choices")
+    if not isinstance(choices, list) or not choices:
+        keys = ",".join(sorted(str(key) for key in response.keys())[:20])
+        raise ValueError(f"OpenRouter 回應沒有 choices（response_keys={keys or 'none'}）")
+
+    choice = choices[0] if isinstance(choices[0], dict) else {}
+    message = choice.get("message") if isinstance(choice.get("message"), dict) else {}
+    content = message.get("content")
+    if isinstance(content, str):
+        text = content
+    elif isinstance(content, list):
+        chunks = []
+        for item in content:
+            if isinstance(item, str):
+                chunks.append(item)
+            elif isinstance(item, dict):
+                value = item.get("text")
+                if isinstance(value, str):
+                    chunks.append(value)
+        text = "".join(chunks)
+    elif isinstance(content, dict):
+        text = content.get("text", "") if isinstance(content.get("text"), str) else ""
+    else:
+        text = ""
+
+    # A few OpenAI-compatible gateways still return legacy completion text.
+    if not text.strip() and isinstance(choice.get("text"), str):
+        text = choice["text"]
+
+    if not text.strip():
+        finish_reason = str(choice.get("finish_reason") or "unknown")
+        message_keys = ",".join(sorted(str(key) for key in message.keys())[:20])
+        refusal = str(message.get("refusal") or "")[:160]
+        detail = (
+            f"OpenRouter 無有效文字（choices={len(choices)}, "
+            f"finish_reason={finish_reason}, message_keys={message_keys or 'none'}"
+        )
+        if refusal:
+            detail += f", refusal={refusal}"
+        raise ValueError(detail + ")")
+    return text.strip()
+
+
 def _call_openrouter_fallback(prompt_txt, max_output_tokens=8192, timeout=240, json_mode=False):
     """Gemini 失敗時使用 OpenRouter；其失敗後才嘗試 Copilot CLI。"""
     started_at = time.monotonic()
@@ -210,17 +263,7 @@ def _call_openrouter_fallback(prompt_txt, max_output_tokens=8192, timeout=240, j
             try:
                 raw = urllib.request.urlopen(req, timeout=timeout).read().decode("utf-8")
                 res = json.loads(raw)
-                choices = res.get("choices") or []
-                message = choices[0].get("message") if choices else None
-                content = message.get("content") if isinstance(message, dict) else None
-
-                if isinstance(content, list):
-                    content = "".join(
-                        item.get("text", "") for item in content
-                        if isinstance(item, dict) and item.get("type") == "text"
-                    )
-                if not isinstance(content, str) or not content.strip():
-                    raise ValueError("OpenRouter 回應缺少有效的 message.content")
+                content = _extract_openrouter_content(res)
                 if json_mode:
                     try:
                         json.loads(content)
