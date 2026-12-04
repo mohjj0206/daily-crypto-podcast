@@ -244,12 +244,9 @@ def _call_openrouter_fallback(prompt_txt, max_output_tokens=8192, timeout=240, j
     transient_http_codes = (408, 425, 429, 500, 502, 503, 504)
 
     for or_model in openrouter_models:
-        # Some free reasoning models spend most of a small token allowance on
-        # hidden reasoning and return finish_reason=length with empty content.
-        # Retry that specific condition once with a larger output budget before
-        # abandoning the model; ordinary transient HTTP retries remain separate.
+        # Reasoning models may spend a small output budget on hidden reasoning.
+        # Retry a truncated response once with a larger budget before fallback.
         token_budgets = [max_output_tokens, max(max_output_tokens * 4, 3600)]
-
         for budget_index, token_budget in enumerate(token_budgets):
             body = json.dumps({
                 "model": or_model,
@@ -260,72 +257,71 @@ def _call_openrouter_fallback(prompt_txt, max_output_tokens=8192, timeout=240, j
                 "max_tokens": token_budget,
                 "reasoning": {"effort": "low"},
             }).encode("utf-8")
-
+            truncated = False
             for attempt in range(3):
-            req = urllib.request.Request(
-                "https://openrouter.ai/api/v1/chat/completions",
-                data=body,
-                headers=headers,
-                method="POST",
-            )
-            try:
-                raw = urllib.request.urlopen(req, timeout=timeout).read().decode("utf-8")
-                res = json.loads(raw)
-                content = _extract_openrouter_content(res)
-                if json_mode:
-                    try:
-                        json.loads(content)
-                    except (TypeError, ValueError):
-                        raise ValueError("OpenRouter JSON 模式回應無法解析")
-
-                print(f"[OpenRouter 備援成功] 模型：{or_model}")
-                _record_provider_metric("openrouter", "success", started_at, model=or_model, output_chars=len(content))
-                return content.strip()
-
-            except urllib.error.HTTPError as error:
-                err_msg = error.read().decode("utf-8", errors="ignore")
-                print(f"OpenRouter API Error ({error.code}) for model '{or_model}': {err_msg[-1200:]}")
-                last_err = error
-                if error.code in transient_http_codes and attempt < 2:
-                    wait_seconds = min(2 ** (attempt + 1), 8)
-                    retry_after = error.headers.get("Retry-After") if error.headers else None
-                    if retry_after:
+                req = urllib.request.Request(
+                    "https://openrouter.ai/api/v1/chat/completions",
+                    data=body,
+                    headers=headers,
+                    method="POST",
+                )
+                try:
+                    raw = urllib.request.urlopen(req, timeout=timeout).read().decode("utf-8")
+                    res = json.loads(raw)
+                    content = _extract_openrouter_content(res)
+                    if json_mode:
                         try:
-                            wait_seconds = min(max(float(retry_after), 1), 30)
+                            json.loads(content)
                         except (TypeError, ValueError):
-                            pass
-                    print(f"[OpenRouter] 暫時性錯誤，{wait_seconds:.0f} 秒後重試 ({attempt + 1}/2)。")
-                    time.sleep(wait_seconds)
-                    continue
-                break
-            except (TimeoutError, urllib.error.URLError, ConnectionError) as error:
-                print(f"OpenRouter model '{or_model}' connection error: {error}")
-                last_err = error
-                if attempt < 2:
-                    wait_seconds = min(2 ** (attempt + 1), 8)
-                    print(f"[OpenRouter] {wait_seconds} 秒後重試 ({attempt + 1}/2)。")
-                    time.sleep(wait_seconds)
-                    continue
-                break
-            except (ValueError, KeyError, IndexError, json.JSONDecodeError) as error:
-                print(f"OpenRouter model '{or_model}' 回應格式無效：{error}")
-                last_err = error
-                is_truncated = "finish_reason=length" in str(error)
-                if is_truncated and budget_index == 0:
-                    print(
-                        f"[OpenRouter] 模型 {or_model} 因輸出長度限制未交付文字；"
-                        f"提高 max_tokens 至 {token_budgets[1]} 並降低推理強度重試一次。"
-                    )
-                    break
-                break
-            except Exception as error:
-                print(f"Error calling OpenRouter model '{or_model}': {error}")
-                last_err = error
-                break
+                            raise ValueError("OpenRouter JSON 模式回應無法解析")
 
-            # Only retry the same model with a larger budget when the response
-            # was truncated. Other failures move directly to the next model.
-            if "finish_reason=length" in str(last_err) and budget_index == 0:
+                    print(f"[OpenRouter 備援成功] 模型：{or_model}")
+                    _record_provider_metric(
+                        "openrouter", "success", started_at,
+                        model=or_model, output_chars=len(content), max_tokens=token_budget,
+                    )
+                    return content.strip()
+
+                except urllib.error.HTTPError as error:
+                    err_msg = error.read().decode("utf-8", errors="ignore")
+                    print(f"OpenRouter API Error ({error.code}) for model '{or_model}': {err_msg[-1200:]}")
+                    last_err = error
+                    if error.code in transient_http_codes and attempt < 2:
+                        wait_seconds = min(2 ** (attempt + 1), 8)
+                        retry_after = error.headers.get("Retry-After") if error.headers else None
+                        if retry_after:
+                            try:
+                                wait_seconds = min(max(float(retry_after), 1), 30)
+                            except (TypeError, ValueError):
+                                pass
+                        print(f"[OpenRouter] 暫時性錯誤，{wait_seconds:.0f} 秒後重試 ({attempt + 1}/2)。")
+                        time.sleep(wait_seconds)
+                        continue
+                    break
+                except (TimeoutError, urllib.error.URLError, ConnectionError) as error:
+                    print(f"OpenRouter model '{or_model}' connection error: {error}")
+                    last_err = error
+                    if attempt < 2:
+                        wait_seconds = min(2 ** (attempt + 1), 8)
+                        print(f"[OpenRouter] {wait_seconds} 秒後重試 ({attempt + 1}/2)。")
+                        time.sleep(wait_seconds)
+                        continue
+                    break
+                except (ValueError, KeyError, IndexError, json.JSONDecodeError) as error:
+                    print(f"OpenRouter model '{or_model}' 回應格式無效：{error}")
+                    last_err = error
+                    truncated = "finish_reason=length" in str(error)
+                    break
+                except Exception as error:
+                    print(f"Error calling OpenRouter model '{or_model}': {error}")
+                    last_err = error
+                    break
+
+            if truncated and budget_index == 0:
+                print(
+                    f"[OpenRouter] 模型 {or_model} 因輸出長度限制未交付文字；"
+                    f"提高 max_tokens 至 {token_budgets[1]} 並降低推理強度重試一次。"
+                )
                 continue
             break
 
