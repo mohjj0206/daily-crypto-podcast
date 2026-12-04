@@ -529,10 +529,11 @@ def _score_video_relevance(path, query, asset_record=None):
 
 
 def _write_concat_list(list_path, media_paths):
-    """Write an FFmpeg concat-demuxer list with one real line per media file."""
+    """Write absolute media paths so FFmpeg resolves files outside the list directory."""
     with open(list_path, "w", encoding="utf-8") as handle:
         for media_path in media_paths:
-            handle.write(f"file '{media_path}'\n")
+            absolute_path = os.path.abspath(os.fspath(media_path))
+            handle.write(f"file '{absolute_path}'\n")
 
 
 @_timed_broll_stage("broll_ffprobe_duration")
