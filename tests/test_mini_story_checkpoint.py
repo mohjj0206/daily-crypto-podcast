@@ -7,13 +7,13 @@ from scripts.mini_story_checkpoint import StoryCheckpoint
 
 
 class MiniStoryCheckpointTests(unittest.TestCase):
-    def test_scene_fingerprint_changes_with_content_timing_or_asset(self):
+    def test_scene_fingerprint_changes_with_content_or_timing_not_asset_filename(self):
         with tempfile.TemporaryDirectory() as root:
             manager = StoryCheckpoint({"topic_title": "測試", "yt_title": "測試標題"}, enabled=False, root=root)
             page = {"big": "標題", "dialogue": [{"role": "女", "text": "原稿"}]}
             key = manager.scene_key(page, 12.0, [2.0], 360, "broll-a.mp4")
             self.assertEqual(key, manager.scene_key(page, 12.0, [2.0], 360, "broll-a.mp4"))
-            self.assertNotEqual(key, manager.scene_key(page, 12.0, [2.0], 360, "broll-b.mp4"))
+            self.assertEqual(key, manager.scene_key(page, 12.0, [2.0], 360, "broll-b.mp4"))
             self.assertNotEqual(key, manager.scene_key(page, 13.0, [2.0], 360, "broll-a.mp4"))
             self.assertNotEqual(key, manager.scene_key({"big": "標題2"}, 12.0, [2.0], 360, "broll-a.mp4"))
 
