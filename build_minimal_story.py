@@ -48,6 +48,7 @@ from media.branding import (
     probe_video_frame_count,
     render_intro_video,
     create_short_outro_video,
+    normalize_short_audio_for_concat,
 )
 from media.slide_motion import resolve_slide_motion
 from media.storyboard import normalize_scene
