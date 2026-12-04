@@ -1481,7 +1481,7 @@ def render_main_story(story, production_core=None):
             if len(story_slide_frame_counts) != len(page_data):
                 raise RuntimeError("Mini Story 影格分配數量與簡報頁數不符。")
             for i, item in enumerate(page_data):
-                broll_manifest_start = len(broll_engine.get_episode_manifest())
+                broll_manifest_start = len(production_core.get_broll_manifest())
                 label = "開場" if i == 0 else f"{i:02d}"
                 page_broll_query = ""
                 reused = False
@@ -1716,7 +1716,7 @@ def render_main_story(story, production_core=None):
                         pixabay_video_seconds = cached_metrics["video_seconds"]
                         pixabay_image_seconds = cached_metrics["image_seconds"]
                     else:
-                        scene_assets = broll_engine.get_episode_manifest()[broll_manifest_start:]
+                        scene_assets = production_core.get_broll_manifest()[broll_manifest_start:]
                         for asset in scene_assets:
                             try:
                                 asset_seconds = max(0.0, float(asset.get("segment_seconds") or 0.0))
