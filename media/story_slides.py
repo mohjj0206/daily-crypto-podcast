@@ -89,8 +89,12 @@ def assign_story_layouts(slides):
             text_blob = ' '.join([str(slide.get('big') or ''), *[str(x) for x in (slide.get('lines') or [])]])
             if len(slide.get('lines') or []) >= 2 and any(token in text_blob for token in ('然而', '但是', '相反', '另一方面', '差異', '比較')):
                 layout = 'comparison'
-        slide['layout'] = layout
-        slide['slide_type'] = layout
+        canonical_layout = {
+            'process': 'process_flow',
+            'timeline': 'timeline_steps',
+        }.get(layout, layout)
+        slide['layout'] = canonical_layout
+        slide['slide_type'] = canonical_layout
         counts[layout] += 1
         previous = layout
     return dict(counts)
