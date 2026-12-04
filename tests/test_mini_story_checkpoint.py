@@ -63,7 +63,8 @@ class MiniStoryCheckpointTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             with patch.dict(os.environ, {"GH_TOKEN": "test-token", "GITHUB_REPOSITORY": "owner/repo"}):
                 manager = StoryCheckpoint({"topic_title": "測試"}, enabled=True, root=root)
-                Path(manager.tts_cache_dir, "sample.mp3").write_bytes(b"tts-audio")
+                tts_name = ("b" * 64) + ".mp3"
+                Path(manager.tts_cache_dir, tts_name).write_bytes(b"tts-audio")
                 calls = []
 
                 def fake_gh(args, check=True):
@@ -75,7 +76,7 @@ class MiniStoryCheckpointTests(unittest.TestCase):
 
                 self.assertTrue(any("upload" in call for call in calls))
                 self.assertEqual(manager.pending_scenes, [])
-                self.assertIn("sample.mp3", manager._uploaded_tts)
+                self.assertIn(tts_name, manager._uploaded_tts)
 
     def test_corrupt_scene_metadata_is_ignored_without_aborting_resume(self):
         with tempfile.TemporaryDirectory() as root:
