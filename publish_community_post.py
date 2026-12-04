@@ -63,6 +63,15 @@ def main():
     if not DRAFT_PATH.is_file():
         raise FileNotFoundError(f"找不到草稿檔：{DRAFT_PATH}")
     draft = json.loads(DRAFT_PATH.read_text(encoding="utf-8"))
+    digest = str(draft.get("source_hash") or "").strip()
+    if not re.fullmatch(r"[0-9a-f]{64}", digest):
+        raise ValueError("草稿缺少有效 source_hash，拒絕發布")
+    history = json.loads(HISTORY_PATH.read_text(encoding="utf-8")) if HISTORY_PATH.exists() else []
+    if not isinstance(history, list):
+        raise ValueError("社群貼文發布歷史檔格式錯誤，必須是 JSON array")
+    if digest in history:
+        raise ValueError("此文章已有成功發布紀錄，為避免重複發布而停止")
+
     required = ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN")
     missing = [name for name in required if not os.getenv(name)]
     if missing:
@@ -79,19 +88,6 @@ def main():
     session = AuthorizedSession(creds)
     try:
         result = publish_once(draft, session, os.getenv("EXPECTED_YOUTUBE_CHANNEL_ID", "").strip())
-        REPORT_PATH.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        digest = str(draft.get("source_hash") or "").strip()
-        if not re.fullmatch(r"[0-9a-f]{64}", digest):
-            raise RuntimeError("貼文已發布，但草稿缺少有效 source_hash；請人工核對發布結果，勿自動重試")
-        history = json.loads(HISTORY_PATH.read_text(encoding="utf-8")) if HISTORY_PATH.exists() else []
-        if not isinstance(history, list):
-            raise RuntimeError("貼文已發布，但歷史檔格式錯誤；請人工核對發布結果")
-        if digest not in history:
-            HISTORY_PATH.write_text(json.dumps((history + [digest])[-500:], indent=2) + "\n", encoding="utf-8")
-        print("YouTube 社群貼文已成功發布。")
-        print("頻道 ID：" + result["channel_id"])
-        print("貼文 ID：" + result["post_id"])
-        print("貼文內容：\n" + result["text"])
     except Exception as exc:
         report = {
             "published": False,
@@ -104,6 +100,22 @@ def main():
         }
         REPORT_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         raise
+
+    # The API has confirmed success. Persist this fact before any further reporting.
+    result["history_recorded"] = False
+    REPORT_PATH.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    try:
+        HISTORY_PATH.write_text(json.dumps((history + [digest])[-500:], indent=2) + "\n", encoding="utf-8")
+        result["history_recorded"] = True
+        REPORT_PATH.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    except OSError as error:
+        print(f"WARNING: 貼文已成功發布，但無法保存去重歷史：{type(error).__name__}: {error}")
+        print("請先確認 YouTube 貼文存在，再人工補登歷史；不可直接重跑發布。")
+
+    print("YouTube 社群貼文已成功發布。")
+    print("頻道 ID：" + result["channel_id"])
+    print("貼文 ID：" + result["post_id"])
+    print("貼文內容：\n" + result["text"])
 
 if __name__ == "__main__":
     try:
