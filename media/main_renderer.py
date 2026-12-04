@@ -256,8 +256,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         intro_topic = script_writer.clean_slide_title(str(intro_topic)).strip()[:30]
         create_intro_frame(
             MAIN_VIDEO_WIDTH, MAIN_VIDEO_HEIGHT, get_system_font_path,
-            title=f"《幣看深潛》｜{intro_topic}",
-            subtitle=f"以太喵 ＆ 比特汪・每日市場深度解析（{today_str}）",
+            title="《幣看深潛》",
+            subtitle="以太喵 × 比特汪｜加密資產深度解析",
             title_font_size=60, subtitle_font_size=51,
             title_y=837, subtitle_y=918,
             inner_frame={"rectangle": (606, 74, 1314, 782), "color": "#fbbf24", "width": 6},
