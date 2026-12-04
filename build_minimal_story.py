@@ -1316,8 +1316,8 @@ def render_main_story(story, production_core=None):
     )
     create_brand_intro_frame(
         MAIN_W, MAIN_H, media_engine.get_system_font_path,
-        title=f"《幣看深潛》｜{story.get('topic_title') or '本集深度解析'}",
-        subtitle="以太喵 ＆ 比特汪・加密資產深度解析",
+        title="《幣看深潛》",
+        subtitle="以太喵 × 比特汪｜加密資產深度解析",
         title_font_size=60, subtitle_font_size=51,
         title_y=837, subtitle_y=918,
         inner_frame={"rectangle": (606, 74, 1314, 782), "color": "#fbbf24", "width": 6},
