@@ -339,6 +339,7 @@ def _render_tutorial_short(tutorial):
             "sync_playwright": sync_playwright,
             "VIDEO_CRF": VIDEO_CRF,
             "VIDEO_FPS": VIDEO_FPS,
+            "get_system_font_path": get_system_font_path,
             "concat_media": _concat_media,
             "fit_cjk_hook": _fit_cjk_hook,
             "broll_engine": broll_engine,
