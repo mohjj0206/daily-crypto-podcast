@@ -1,9 +1,11 @@
 """Regression tests for resumable Mini Story scene checkpoints."""
+import json
+import tarfile
 import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.mini_story_checkpoint import StoryCheckpoint
+from scripts.mini_story_checkpoint import StoryCheckpoint, _restore_checkpoint_archive
 
 
 class MiniStoryCheckpointTests(unittest.TestCase):
@@ -82,6 +84,87 @@ class MiniStoryCheckpointTests(unittest.TestCase):
             self.assertIsNone(manager.load_scene_entry(1, "any-key"))
             manager.manifest["scenes"] = ["invalid-container"]
             self.assertIsNone(manager.load_scene_entry(1, "any-key"))
+
+    def _write_checkpoint_archive(self, archive, root, *, scene_bytes=b"scene-video", unsafe_link=False, corrupt_manifest=False):
+        root = Path(root)
+        root.mkdir(parents=True, exist_ok=True)
+        manager = StoryCheckpoint({"topic_title": "安全還原測試"}, enabled=False, root=root / "manager")
+        scene_number = 1
+        filename = "scene_0001.mp4"
+        scene_key = "a" * 64
+        manifest = {
+            "schema_version": 1,
+            "story_id": manager.story_id,
+            "scenes": {
+                "1": {
+                    "scene": 1,
+                    "filename": filename,
+                    "scene_key": scene_key,
+                    "sha256": "0" * 64 if corrupt_manifest else __import__("hashlib").sha256(scene_bytes).hexdigest(),
+                    "size_bytes": len(scene_bytes),
+                    "scene_record": {"status": "passed"},
+                    "broll_record": {},
+                }
+            },
+        }
+        with tarfile.open(archive, "w:gz") as bundle:
+            manifest_bytes = json.dumps(manifest).encode("utf-8")
+            info = tarfile.TarInfo("manifest.json")
+            info.size = len(manifest_bytes)
+            import io
+            bundle.addfile(info, io.BytesIO(manifest_bytes))
+            if unsafe_link:
+                link = tarfile.TarInfo("scenes/scene_0001.mp4")
+                link.type = tarfile.SYMTYPE
+                link.linkname = "../../outside.mp4"
+                bundle.addfile(link)
+            else:
+                info = tarfile.TarInfo("scenes/scene_0001.mp4")
+                info.size = len(scene_bytes)
+                import io
+                bundle.addfile(info, io.BytesIO(scene_bytes))
+        return manager.story_id
+
+    def test_checkpoint_archive_restores_only_after_manifest_and_scene_hash_validation(self):
+        with tempfile.TemporaryDirectory() as root:
+            root = Path(root)
+            archive = root / "valid.tar.gz"
+            story_id = self._write_checkpoint_archive(archive, root / "source")
+            restored = _restore_checkpoint_archive(archive, root / "destination", story_id)
+            self.assertEqual(restored["story_id"], story_id)
+            self.assertEqual(
+                (root / "destination" / "scenes" / "scene_0001.mp4").read_bytes(),
+                b"scene-video",
+            )
+
+    def test_checkpoint_archive_rejects_scene_hash_mismatch_without_overwriting_existing_files(self):
+        with tempfile.TemporaryDirectory() as root:
+            root = Path(root)
+            destination = root / "destination"
+            (destination / "scenes").mkdir(parents=True)
+            existing_scene = destination / "scenes" / "scene_0001.mp4"
+            existing_scene.write_bytes(b"known-good")
+            existing_manifest = destination / "manifest.json"
+            existing_manifest.write_text('{"story_id":"previous"}', encoding="utf-8")
+            archive = root / "corrupt.tar.gz"
+            story_id = self._write_checkpoint_archive(
+                archive, root / "source", scene_bytes=b"tampered", corrupt_manifest=True
+            )
+            with self.assertRaises(RuntimeError):
+                _restore_checkpoint_archive(archive, destination, story_id)
+            self.assertEqual(existing_scene.read_bytes(), b"known-good")
+            self.assertEqual(json.loads(existing_manifest.read_text(encoding="utf-8"))["story_id"], "previous")
+
+    def test_checkpoint_archive_rejects_symlink_members(self):
+        with tempfile.TemporaryDirectory() as root:
+            root = Path(root)
+            archive = root / "symlink.tar.gz"
+            story_id = self._write_checkpoint_archive(
+                archive, root / "source", unsafe_link=True
+            )
+            with self.assertRaises(RuntimeError):
+                _restore_checkpoint_archive(archive, root / "destination", story_id)
+            self.assertFalse((root / "destination" / "manifest.json").exists())
 
     def test_episode_identity_is_stable_when_individual_scene_content_changes(self):
         with tempfile.TemporaryDirectory() as root:
