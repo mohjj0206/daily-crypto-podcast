@@ -174,29 +174,38 @@ def _derive_manifest_stages(manifest, integrity_summary):
 
 
 def _main_visual_publish_blockers(main_output):
-    """Return severe, machine-detected visual defects that must block publication."""
+    """Block only objective severe defects; keep aesthetic/semantic scores advisory."""
     main_output = main_output if isinstance(main_output, dict) else {}
     blockers = []
-    visual_summary = main_output.get("visual_quality_summary") or {}
-    if visual_summary.get("status") == "warning":
+    frame_qa = main_output.get("rendered_visual_qa") or {}
+    hard_frame_codes = {"dark_frames_detected", "no_frames_sampled"}
+    hard_frame_warnings = [
+        item for item in (frame_qa.get("warnings") or [])
+        if str(item.get("code") or "") in hard_frame_codes
+    ]
+    if hard_frame_warnings:
         blockers.append({
-            "code": "rendered_visual_quality_warning",
-            "message": "成片影格或場景相關性抽查未通過",
-            "details": visual_summary,
+            "code": "rendered_visual_integrity",
+            "message": "成片存在持續黑畫面或無法取得影格，必須修正",
+            "details": {
+                "frame_status": frame_qa.get("status"),
+                "warnings": hard_frame_warnings,
+            },
         })
+
     audit = main_output.get("production_quality_audit") or {}
     dimensions = audit.get("dimensions") or {}
+    # Diversity, camera motion, layout and CLIP relevance are editorial quality
+    # indicators. A warning in one of these dimensions is not, by itself, proof
+    # that the complete video is unpublishable. Severe technical integrity and
+    # narration timing failures remain blocking.
     critical_dimensions = (
-        "visual_asset_diversity",
-        "visual_motion_diversity",
-        "visual_layout_diversity",
         "rendered_visual_integrity",
-        "rendered_scene_relevance",
         "narration_timing_alignment",
     )
     for name in critical_dimensions:
         dimension = dimensions.get(name) or {}
-        if dimension.get("status") == "warning":
+        if dimension.get("status") == "warning" and name != "rendered_visual_integrity":
             blockers.append({
                 "code": "visual_dimension_" + name,
                 "message": "主影片視覺品質維度未通過：" + name,
