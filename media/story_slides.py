@@ -64,7 +64,6 @@ def resolve_story_layout_variant(slide):
         return 'timeline'
     if len(lines) >= 2 and (
         len(slide.get('flow_steps') or []) >= 2
-        or hint in {'process', 'process_flow', 'flow'}
         or any(word in context for word in process)
     ):
         return 'process'
