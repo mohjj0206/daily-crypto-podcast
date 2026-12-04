@@ -204,7 +204,13 @@ class StoryCheckpoint:
 
     def flush(self, *, force=False):
         """Upload only new scenes and newly-created TTS cache entries."""
-        if not self.enabled or not self.pending_scenes:
+        if not self.enabled:
+            return False
+        new_tts = [
+            item for item in Path(self.tts_cache_dir).glob("*.mp3")
+            if self._uploaded_tts.get(item.name) != _sha256_file(item)
+        ]
+        if not self.pending_scenes and not new_tts:
             return False
         if not force and len(self.pending_scenes) < self.batch_size:
             return False
@@ -217,10 +223,6 @@ class StoryCheckpoint:
             (stage / "scenes").mkdir()
             for filename in self.pending_scenes:
                 shutil.copy2(self.scenes_dir / filename, stage / "scenes" / filename)
-            new_tts = [
-                item for item in Path(self.tts_cache_dir).glob("*.mp3")
-                if self._uploaded_tts.get(item.name) != _sha256_file(item)
-            ]
             if new_tts:
                 (stage / "tts").mkdir()
                 for item in new_tts:
