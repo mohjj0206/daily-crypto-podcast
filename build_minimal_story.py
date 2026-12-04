@@ -2064,6 +2064,8 @@ def render_main_story(story, production_core=None):
 
 # ── 縮圖 ─────────────────────────────────────────────────
 def create_thumbnail(story):
+    from media.story_thumbnail import fit_thumbnail_text, centered_text_position
+
     W, H = 1280, 720
     image = Image.new("RGB", (W, H), "#05070f")
     draw = ImageDraw.Draw(image)
@@ -2074,27 +2076,36 @@ def create_thumbnail(story):
         b = max(int(48 - 33 * ratio), 15)
         draw.line([(0, y), (W, y)], fill=(r, g, b))
     font_path = media_engine.get_system_font_path()
-    title_font = ImageFont.truetype(font_path, 78)
-    big_font = ImageFont.truetype(font_path, 96)
 
     topic = story["topic_title"]
     big = story["slides"][0]["big"] if story.get("slides") else topic
-    bbox = draw.textbbox((0, 0), big, font=big_font)
-    draw.text(((W - (bbox[2] - bbox[0])) / 2, 120), big, fill="#fbbf24", font=big_font)
-    lines, cur = [], ""
-    for ch in list(topic):
-        if draw.textbbox((0, 0), cur + ch, font=title_font)[2] > 1080:
-            lines.append(cur)
-            cur = ch
-        else:
-            cur += ch
-    if cur:
-        lines.append(cur)
-    y = 300
-    for ln in lines[:3]:
-        bbox = draw.textbbox((0, 0), ln, font=title_font)
-        draw.text(((W - (bbox[2] - bbox[0])) / 2, y), ln, fill="#ffffff", font=title_font)
-        y += 96
+    # Two independent measured text regions: no overlap and a 7.5% side safe area.
+    safe_width = int(W * 0.85)
+    big_font, big_lines = fit_thumbnail_text(
+        big, font_path, draw, max_width=safe_width, max_height=170,
+        preferred_size=96, min_size=42,
+    )
+    big_line_height = max(big_font.size, int(big_font.size * 1.12))
+    big_y = 78
+    for line in big_lines:
+        draw.text(
+            centered_text_position(draw, line, big_font, W, big_y),
+            line, fill="#fbbf24", font=big_font,
+        )
+        big_y += big_line_height
+
+    title_font, title_lines = fit_thumbnail_text(
+        topic, font_path, draw, max_width=safe_width, max_height=max(120, 650 - max(300, big_y + 28)),
+        preferred_size=78, min_size=30,
+    )
+    title_line_height = max(title_font.size, int(title_font.size * 1.16))
+    title_y = max(300, big_y + 28)
+    for line in title_lines:
+        draw.text(
+            centered_text_position(draw, line, title_font, W, title_y),
+            line, fill="#ffffff", font=title_font,
+        )
+        title_y += title_line_height
     image.save("story_thumb.jpg", "JPEG", quality=92)
 # ── Shorts 直式精華（9:16） ──────────────────────────────
 def _short_html(page, reveal_seconds, broll_path=None, coin_context='', *, is_last=False, cta_delay=0.0):
