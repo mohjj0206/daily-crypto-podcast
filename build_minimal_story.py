@@ -1521,7 +1521,7 @@ def render_main_story(story, production_core=None):
                         requested_broll = production_core.resolve_scene_asset(
                             page_broll_query, item["dur"],
                             orientation=broll_engine.HORIZONTAL,
-                            clip_seconds=4.0, max_clips=12,
+                            clip_seconds=5.0, max_clips=4,
                             context=f"Minimal Main S{i + 1}",
                             image_types=preferred_image_types,
                             motion=scene["motion"],
