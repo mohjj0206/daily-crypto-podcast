@@ -1202,6 +1202,13 @@ def _max_story_narration_seconds():
     minutes = mini_story_rules()["max_narration_minutes"]
     return minutes * 60.0
 
+
+def _story_visual_timeline_origin(page_data):
+    """Use the same absolute clock as TTS, including the intro before narration."""
+    if not page_data:
+        return 0.0
+    return round(float(page_data[0].get("start", 0.0)), 3)
+
 def _story_spoken_char_count(story):
     """Count narration only; slide copy and metadata do not affect TTS duration."""
     groups = list(story.get("opening") or [])
@@ -1496,7 +1503,10 @@ def render_main_story(story, production_core=None):
             slide_videos = []
             broll_manifest = []
             broll_reel_metrics = {}
-            visual_timeline_cursor = 0.0
+            # B-roll manifest timestamps must share the narration clock. The first
+            # slide starts after the intro; zero-based B-roll time shifts every
+            # scene early and makes the final narration appear visually uncovered.
+            visual_timeline_cursor = _story_visual_timeline_origin(page_data)
             scene_preflight = {
                 "schema_version": 1,
                 "pipeline": "minimal_story",
