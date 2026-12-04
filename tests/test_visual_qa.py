@@ -1,8 +1,9 @@
 """Regression tests for final-render visual QA diagnostics."""
 
 import unittest
+from unittest.mock import patch
 
-from media.visual_qa import analyze_frame_samples
+from media.visual_qa import analyze_frame_samples, audit_rendered_scene_relevance
 
 
 def _gray_frame(value, width=2, height=2):
@@ -48,6 +49,66 @@ class VisualQATests(unittest.TestCase):
 
         self.assertEqual(result["status"], "warning")
         self.assertIn("dark_frames_detected", {item["code"] for item in result["warnings"]})
+
+    def test_rendered_scene_qa_samples_visual_panel_and_uses_two_of_three_frames(self):
+        scores = iter([0.17, 0.22, 0.24])
+        with patch("media.visual_qa.subprocess.run") as ffmpeg, patch(
+            "media.broll_visual_relevance.score_image_relevance",
+            side_effect=lambda _path, _query: {
+                "available": True,
+                "accepted": False,
+                "score": next(scores),
+                "query_phrases": ["elliptic curve cryptography"],
+            },
+        ):
+            result = audit_rendered_scene_relevance(
+                "story_main.mp4",
+                [{
+                    "segment": 4,
+                    "source": "Pixabay",
+                    "query": "elliptic curve cryptography",
+                    "start_seconds": 100.0,
+                    "end_seconds": 110.0,
+                    "pixabay_seconds": 10.0,
+                    "composition": "side_panel",
+                }],
+            )
+
+        self.assertEqual(ffmpeg.call_count, 3)
+        self.assertEqual(
+            result["scenes"][0]["sample_timestamps_seconds"], [102.0, 105.0, 108.0]
+        )
+        self.assertEqual(result["scenes"][0]["status"], "accepted")
+        self.assertEqual(result["scenes"][0]["relevance"]["matching_frames"], 2)
+        filters = [
+            call.args[0][call.args[0].index("-vf") + 1]
+            for call in ffmpeg.call_args_list
+        ]
+        self.assertTrue(all("crop=iw*0.38:ih*0.78:iw*0.60" in value for value in filters))
+
+    def test_rendered_scene_qa_still_rejects_weak_multi_frame_matches(self):
+        scores = iter([0.22, 0.22, 0.10])
+        with patch("media.visual_qa.subprocess.run"), patch(
+            "media.broll_visual_relevance.score_image_relevance",
+            side_effect=lambda _path, _query: {
+                "available": True, "accepted": True, "score": next(scores),
+            },
+        ):
+            result = audit_rendered_scene_relevance(
+                "story_main.mp4",
+                [{
+                    "segment": 1, "source": "Pixabay",
+                    "query": "bitcoin mining hardware",
+                    "start_seconds": 0.0, "end_seconds": 10.0,
+                    "pixabay_seconds": 10.0, "composition": "full_bleed",
+                }],
+            )
+
+        self.assertEqual(result["scenes"][0]["status"], "rejected")
+        self.assertLess(
+            result["scenes"][0]["relevance"]["score"],
+            result["scenes"][0]["relevance"]["threshold"],
+        )
 
 
 if __name__ == "__main__":
