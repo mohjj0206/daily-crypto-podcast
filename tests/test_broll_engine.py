@@ -1003,6 +1003,34 @@ class BrollOutputScopeTests(unittest.TestCase):
 
 
 
+class BrollCheckpointRestoreTests(unittest.TestCase):
+    def test_cached_scene_restores_manifest_audit_and_stats(self):
+        broll_engine.reset_episode_rotation()
+        records = {
+            "source_assets": [{
+                "asset_id": "cached-asset-42",
+                "orientation": broll_engine.HORIZONTAL,
+                "provider": "Pixabay",
+            }],
+            "search_audit": [{"event": "selected", "asset_id": "cached-asset-42"}],
+            "stats": {
+                broll_engine.HORIZONTAL: {
+                    "requested": 1, "success": 1, "failed": 0, "missing_key": 0,
+                },
+                broll_engine.VERTICAL: {
+                    "requested": 0, "success": 0, "failed": 0, "missing_key": 0,
+                },
+            },
+        }
+        restored = broll_engine.restore_episode_records(records)
+        self.assertEqual(restored, 1)
+        self.assertEqual(broll_engine.get_episode_manifest()[0]["asset_id"], "cached-asset-42")
+        self.assertEqual(broll_engine.get_episode_audit()[0]["event"], "selected")
+        self.assertEqual(broll_engine.get_episode_stats()[broll_engine.HORIZONTAL]["success"], 1)
+        self.assertIn("cached-asset-42", broll_engine._episode_used_ids)
+        broll_engine.reset_episode_rotation()
+
+
 class BrollContextualFallbackTests(unittest.TestCase):
     def test_quantum_story_does_not_fall_back_to_generic_trading_footage(self):
         queries = broll_engine._contextual_fallback_queries(
