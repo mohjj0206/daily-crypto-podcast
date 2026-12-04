@@ -256,8 +256,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         intro_topic = script_writer.clean_slide_title(str(intro_topic)).strip()[:30]
         create_intro_frame(
             MAIN_VIDEO_WIDTH, MAIN_VIDEO_HEIGHT, get_system_font_path,
-            title=f"《幣看深潛》｜{intro_topic}",
-            subtitle=f"以太喵 ＆ 比特汪・每日市場深度解析（{today_str}）",
+            title="《幣看深潛》",
+            subtitle="以太喵 × 比特汪｜加密資產深度解析",
             title_font_size=60, subtitle_font_size=51,
             title_y=837, subtitle_y=918,
             inner_frame={"rectangle": (606, 74, 1314, 782), "color": "#fbbf24", "width": 6},
@@ -736,15 +736,15 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             "[backward]reverse,setpts=PTS-STARTPTS[reversed];"
             f"[forward][reversed]concat=n=2:v=1:a=0,"
             f"loop=loop=-1:size={boomerang_frames}:start=0,"
-            f"fps={VIDEO_FPS},trim=duration=15,setpts=PTS-STARTPTS[animation];"
+            f"fps={VIDEO_FPS},trim=duration={intro_video_duration:.6f},setpts=PTS-STARTPTS[animation];"
             f"[0:v]scale={MAIN_VIDEO_WIDTH}:{MAIN_VIDEO_HEIGHT}:flags=lanczos,setsar=1[base];"
             "[base][animation]overlay=630:98:shortest=1,"
-            "fade=t=out:st=14:d=1,format=yuv420p[output]"
+            f"fade=t=out:st={max(0.0, intro_video_duration - 1.0):.6f}:d=1,format=yuv420p[output]"
         )
         render_intro_video(
             ["-loop", "1", "-framerate", str(VIDEO_FPS), "-i", "intro_frame.png", "-i", "info.mp4"],
             intro_filter, "output", "intro.mp4",
-            duration=15, fps=VIDEO_FPS, crf=VIDEO_CRF, preset="medium",
+            duration=intro_video_duration, fps=VIDEO_FPS, crf=VIDEO_CRF, preset="medium",
         )
 
     create_outro_video(outro_duration)

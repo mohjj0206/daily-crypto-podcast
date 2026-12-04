@@ -13,12 +13,29 @@ class SlideMotionTests(unittest.TestCase):
         self.assertIn("pan_left", script)
         self.assertIn("duration = 14.0", script)
 
-    def test_native_slide_fallback_keeps_camera_motion_when_broll_is_missing(self):
+    def test_native_slides_never_receive_automatic_camera_zoom(self):
         script = build_motion_script(120, "daily", "pan_left")
-        self.assertIn('const cameraTarget = media || root.querySelector(".frame, .visual-composition, .content")', script)
+        self.assertIn("const cameraTarget = media", script)
+        self.assertNotIn("media || root.querySelector", script)
         self.assertIn('play(cameraTarget, cameraFrames()', script)
         self.assertIn('duration:9000', script)
         self.assertIn('iterations:Math.max(1, Math.ceil(duration / 9))', script)
+
+    def test_story_layouts_use_multiple_content_appropriate_compositions(self):
+        from media.story_slides import assign_story_layouts, resolve_story_layout_variant
+        slides = [
+            {"big": "鏈上數據", "chart": {"points": [{"label": "A", "value": 1}]}},
+            {"big": "核心指標", "metrics": [{"label": "TVL", "value": "10", "detail": "USD"}, {"label": "收入", "value": "2", "detail": "USD"}]},
+            {"big": "事件演進", "lines": ["2024 年事件", "2025 年事件"]},
+            {"big": "雙方差異", "lines": ["一方主張", "另一方主張"]},
+            {"big": "核心證據", "lines": ["證據一", "證據二"]},
+        ]
+        counts = assign_story_layouts(slides)
+        self.assertEqual(
+            [resolve_story_layout_variant(slide) for slide in slides],
+            ["data", "metrics", "timeline", "comparison", "evidence"],
+        )
+        self.assertGreaterEqual(len(counts), 4)
 
     def test_story_broll_uses_repeating_camera_cycles_on_long_slides(self):
         script = build_motion_script(60, "story", "pan_left")

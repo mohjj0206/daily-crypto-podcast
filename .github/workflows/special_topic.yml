@@ -260,6 +260,7 @@ jobs:
             topic_host_reactions.json
             tutorial_host_reactions.json
             tutorial_short_host_reactions.json
+            assets/branding/
             production_failure_report.json
           retention-days: 5
 

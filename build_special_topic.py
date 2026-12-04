@@ -644,17 +644,18 @@ def synthesize_dialogues(dialogues):
 
 
 def make_intro_frame(coin_code):
-    """專題片頭沿用共用品牌卡片繪製器，保留幣種與節目專屬版型。"""
+    """所有主片共用固定品牌識別；幣種資訊留在本集第一幕呈現。"""
     return _create_shared_intro_frame(
-        1280, 720, _get_special_topic_brand_font_path,
-        title="幣看深潛｜單一幣種深度專題",
-        subtitle=f"{SUPPORTED_COINS[coin_code]['name']}・{TODAY_STR}",
-        title_font_size=42, subtitle_font_size=34,
-        title_y=558, subtitle_y=615,
-        background="#0b0b24", border="#d6b66b", accent="#38d9e6",
-        border_inset=20, border_width=4,
-        inner_frame={"rectangle": (404, 49, 876, 521), "color": "#38d9e6", "width": 3},
-        reference_width=1280, reference_height=720,
+        1920, 1080, _get_special_topic_brand_font_path,
+        title="《幣看深潛》",
+        subtitle="以太喵 × 比特汪｜加密資產深度解析",
+        title_font_size=60, subtitle_font_size=51,
+        title_y=837, subtitle_y=918,
+        inner_frame={"rectangle": (606, 74, 1314, 782), "color": "#fbbf24", "width": 6},
+        accent_lines=(
+            {"coordinates": (60, 60, 270, 60), "color": "#38bdf8", "width": 3},
+            {"coordinates": (1650, 1020, 1860, 1020), "color": "#38bdf8", "width": 3},
+        ),
     )
 
 
@@ -676,14 +677,15 @@ def make_intro_video(coin_code):
         "pad=440:440:(ow-iw)/2:(oh-ih)/2,setsar=1,split=2[forward][backward];"
         "[backward]reverse,setpts=PTS-STARTPTS[reversed];"
         f"[forward][reversed]concat=n=2:v=1:a=0,loop=loop=-1:size={frame_count * 2}:start=0,"
-        "fps=24,trim=duration=15,setpts=PTS-STARTPTS[animation];"
-        "[0:v][animation]overlay=420:65:shortest=1,fade=t=out:st=14:d=1,"
-        "format=yuv420p[output]"
+        f"fps=24,trim=duration={intro_duration:.6f},setpts=PTS-STARTPTS[animation];"
+        f"[0:v]scale=1920:1080:flags=lanczos,setsar=1[base];"
+        "[base][animation]overlay=630:98:shortest=1,"
+        f"fade=t=out:st={max(0.0, intro_duration - 1.0):.6f}:d=1,format=yuv420p[output]"
     )
     render_intro_video(
         ["-loop", "1", "-framerate", "24", "-i", "intro_frame.png", "-i", "info.mp4"],
         intro_filter, "output", "intro.mp4",
-        duration=15, fps=24, crf="18", preset="ultrafast",
+        duration=intro_duration, fps=24, crf="18", preset="ultrafast",
     )
     return intro_duration, True
 

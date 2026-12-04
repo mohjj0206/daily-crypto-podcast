@@ -105,7 +105,12 @@ def synth_audio_segment(item, file_prefix, voice_profile=None, normalize_text=No
 
 
 def create_outro_audio(outro_duration, outro_pause):
-    return _tts_create_outro_audio(outro_duration, outro_pause)
+    result = _tts_create_outro_audio(outro_duration, outro_pause)
+    os.makedirs("assets/branding", exist_ok=True)
+    if os.path.isfile("outro_music.mp3"):
+        import shutil
+        shutil.copy2("outro_music.mp3", "assets/branding/main_outro_music.mp3")
+    return result
 
 
 # ── ASS 字幕格式與斷句 ──────────────────────────────────────────
@@ -293,6 +298,7 @@ def _tutorial_intro_and_outro(intro_seconds, outro_seconds, outro_pause):
         create_outro_audio=create_outro_audio,
         create_outro_frame=create_outro_frame,
         create_outro_video=create_outro_video,
+        get_system_font_path=get_system_font_path,
         main_video_width=MAIN_VIDEO_WIDTH,
         main_video_height=MAIN_VIDEO_HEIGHT,
         video_fps=VIDEO_FPS,
@@ -334,6 +340,7 @@ def _render_tutorial_short(tutorial):
             "sync_playwright": sync_playwright,
             "VIDEO_CRF": VIDEO_CRF,
             "VIDEO_FPS": VIDEO_FPS,
+            "get_system_font_path": get_system_font_path,
             "concat_media": _concat_media,
             "fit_cjk_hook": _fit_cjk_hook,
             "broll_engine": broll_engine,

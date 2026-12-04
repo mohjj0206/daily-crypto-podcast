@@ -38,7 +38,18 @@ from scripts.story_schema import (
     _normalize_story,
 )
 
-from media.story_slides import _broll_background_html, _slide_html, dedupe_slide_lines, resolve_story_layout_variant
+from media.story_slides import (
+    _broll_background_html, _slide_html, dedupe_slide_lines,
+    resolve_story_layout_variant, assign_story_layouts,
+)
+from media.branding import (
+    create_intro_frame as create_brand_intro_frame,
+    prepare_intro_audio,
+    probe_video_frame_count,
+    render_intro_video,
+    create_short_outro_video,
+    normalize_short_audio_for_concat,
+)
 from media.slide_motion import resolve_slide_motion
 from media.storyboard import normalize_scene
 from media.crypto_visuals import build_coin_badges_html, coin_icon_credit
@@ -93,6 +104,7 @@ IS_TEST = is_test_mode()
 OUTRO_DURATION = 12.0
 OUTRO_PAUSE = 1.5
 OUTRO_TOTAL_DURATION = OUTRO_DURATION
+SHORT_OUTRO_DURATION = 3.0
 MAIN_W, MAIN_H = media_engine.MAIN_VIDEO_WIDTH, media_engine.MAIN_VIDEO_HEIGHT
 FPS = media_engine.VIDEO_FPS
 
@@ -294,6 +306,8 @@ def _build_story_prompt(news_items, prices):
 - 至少有 2 組可比較的真實數值時才提供 chart；labels 與 values 必須一一對應，不能自行估算。
 - chapter_title 必須逐字對應 source_sections 的唯一章節；big 是本頁主標，不能用「續」字代替新內容。
 - slide_type 必須依內容選擇：comparison 用於真正雙方論點；process_flow 用於有先後步驟；timeline_steps 用於事件演進；data／metrics 用於有真實數據；evidence 用於主張與證據；quote 僅用於單一核心觀點。
+- 整集視覺編排必須有變化：依各頁場景與論點，在 evidence、comparison、process_flow、timeline_steps、data、metrics、quote 間選擇；素材足夠時至少使用 3 種不同版型，避免連續 3 頁使用相同版型。
+- 不得為了版型多樣而捏造 KPI、數據或流程；沒有真實數據就不要使用 data／metrics，沒有先後順序就不要使用 process_flow／timeline_steps。雙方差異要分開呈現，事件演進要按時間順序呈現。
 - lines 以 2～3 個畫面要點為預設，每行 ≤{MAX_LINE_CHARS} 字；保留完整意思，不要把長旁白整段貼到畫面。
 - flow_steps 僅在流程或時間演進版型提供，按實際發生順序排列 2～4 步；不可把普通條列偽裝成流程。
 - visual_query 必須是具體英文搜尋詞，visual_prompt 描述可拍攝的主體與構圖；不確定素材時可留空，不得虛構照片內容。
@@ -1116,6 +1130,32 @@ def build_pages(story):
             "lines": _split_summary_lines(closing_summary) if closing_summary else [],
             "metrics": [], "chart": None, "dialogue": closing,
         })
+
+    # Include opening and closing cards in the episode-level visual distribution.
+    layout_counts = assign_story_layouts(pages)
+    distinct_layouts = len(layout_counts)
+    print(
+        "[Minimal Layout QA] 本集版型分布："
+        + json.dumps(layout_counts, ensure_ascii=False)
+        + f"｜共 {distinct_layouts} 種版型"
+    )
+    if len(pages) >= 5 and distinct_layouts < 3:
+        print(
+            "[Minimal Layout QA] 品質提醒：本集可用頁數已達 5 頁，"
+            "但可辨識版型少於 3 種；請檢查 AI 是否忽略場景與內容版型指示。"
+        )
+    with open("story_layout_audit.json", "w", encoding="utf-8") as handle:
+        json.dump({
+            "slide_count": len(pages),
+            "distinct_layout_count": distinct_layouts,
+            "layout_distribution": layout_counts,
+            "slides": [
+                {"slide": index, "title": page.get("big", ""), "layout": page.get("layout", "quote")}
+                for index, page in enumerate(pages, 1)
+            ],
+            "warning": bool(len(pages) >= 5 and distinct_layouts < 3),
+        }, handle, ensure_ascii=False, indent=2)
+        handle.write("\n")
     return pages
 
 
@@ -1151,12 +1191,12 @@ def _ensure_nonempty_file(path, label):
 
 
 # ── 主片合成 ─────────────────────────────────────────────
-def _mux_story_avatars(video_path, audio_path, output_path, subtitle_path, speaker_intervals, speech_end, reaction_intervals=None):
+def _mux_story_avatars(video_path, audio_path, output_path, subtitle_path, speaker_intervals, speech_start, speech_end, reaction_intervals=None):
     """Minimal Story 使用共用主片主持人合成器，僅提供自己的字幕與時間軸。"""
     try:
         return _mux_speaker_avatars(
             video_path, audio_path, output_path,
-            speaker_intervals, 0.0, speech_end,
+            speaker_intervals, speech_start, speech_end,
             create_speaker_avatars=media_engine.create_speaker_avatars,
             video_fps=FPS,
             video_crf=media_engine.VIDEO_CRF,
@@ -1263,12 +1303,57 @@ def render_main_story(story, production_core=None):
     production_core.begin_episode()
     main_broll_scope = production_core.begin_broll_output("main")
 
+    # Mini Story 主片沿用 Daily 共用品牌片頭素材與合成規格。
+    has_intro_video = os.path.isfile("info.mp4") and os.path.isfile("info.mp3")
+    if not has_intro_video:
+        raise RuntimeError(
+            "Mini Story 主片缺少共用品牌片頭素材 info.mp4／info.mp3；"
+            "為避免無品牌影片被當成正式成品，不繼續輸出。"
+        )
+    intro_duration = prepare_intro_audio(
+        "info.mp3", "intro_cut.mp3",
+        target_duration=15.0, fade_duration=1.5,
+        sample_rate=24000, channels=1, bitrate="64k",
+    )
+    create_brand_intro_frame(
+        MAIN_W, MAIN_H, media_engine.get_system_font_path,
+        title="《幣看深潛》",
+        subtitle="以太喵 × 比特汪｜加密資產深度解析",
+        title_font_size=60, subtitle_font_size=51,
+        title_y=837, subtitle_y=918,
+        inner_frame={"rectangle": (606, 74, 1314, 782), "color": "#fbbf24", "width": 6},
+        accent_lines=(
+            {"coordinates": (60, 60, 270, 60), "color": "#38bdf8", "width": 3},
+            {"coordinates": (1650, 1020, 1860, 1020), "color": "#38bdf8", "width": 3},
+        ),
+    )
+    source_frame_count = probe_video_frame_count("info.mp4")
+    boomerang_frames = source_frame_count * 2
+    intro_filter = (
+        "[1:v]setpts=PTS-STARTPTS,"
+        "scale=660:660:force_original_aspect_ratio=decrease,"
+        "pad=660:660:(ow-iw)/2:(oh-ih)/2,setsar=1,"
+        "split=2[forward][backward];"
+        "[backward]reverse,setpts=PTS-STARTPTS[reversed];"
+        f"[forward][reversed]concat=n=2:v=1:a=0,"
+        f"loop=loop=-1:size={boomerang_frames}:start=0,"
+        f"fps={FPS},trim=duration={intro_duration:.6f},setpts=PTS-STARTPTS[animation];"
+        f"[0:v]scale={MAIN_W}:{MAIN_H}:flags=lanczos,setsar=1[base];"
+        "[base][animation]overlay=630:98:shortest=1,"
+        f"fade=t=out:st={max(0.0, intro_duration - 1.0):.6f}:d=1,format=yuv420p[output]"
+    )
+    render_intro_video(
+        ["-loop", "1", "-framerate", str(FPS), "-i", "intro_frame.png", "-i", "info.mp4"],
+        intro_filter, "output", "intro.mp4",
+        duration=intro_duration, fps=FPS, crf=media_engine.VIDEO_CRF, preset="medium",
+    )
+
     # 1. 所有頁面的 TTS 一次送入共用 worker pool；完成後再依頁面還原，
     #    避免舊架構逐頁等待 TTS、讓同一支影片的 TTS 批次彼此序列化。
     page_data = []
     subtitle_events = []
     narration_segments = []
-    narration_timeline = NarrationTimeline()
+    narration_timeline = NarrationTimeline(start_time=intro_duration)
     speaker_intervals = narration_timeline.speaker_intervals
     all_audio = []
     dialogue_groups = [list(page.get("dialogue") or []) for page in pages]
@@ -1705,14 +1790,15 @@ def render_main_story(story, production_core=None):
     media_engine.create_outro_audio(OUTRO_DURATION - OUTRO_PAUSE, OUTRO_PAUSE)
     voice = concat_audio(all_audio, "story_voice.mp3")
     full_audio = concat_audio(
-        [voice, "outro_pause.mp3", "outro_music.mp3"], "story_full_audio.mp3"
+        ["intro_cut.mp3", voice, "outro_pause.mp3", "outro_music.mp3"],
+        "story_full_audio.mp3",
     )
 
     # 4. 拼接所有頁面影片 + 片尾影片。
     media_engine.create_outro_frame()
     media_engine.create_outro_video(OUTRO_TOTAL_DURATION)
     concat_list = "story_video_concat.txt"
-    concat_entries = [
+    concat_entries = [("intro.mp4", intro_duration)] + [
         (fn, frame_count / FPS)
         for fn, frame_count in zip(slide_videos, story_slide_frame_counts)
     ]
@@ -1738,21 +1824,22 @@ def render_main_story(story, production_core=None):
         output_video_path="story_main.mp4",
         subtitle_path=ass_path,
         speaker_intervals=speaker_intervals,
-        speech_start=0.0,
+        speech_start=intro_duration,
         speech_end=dialogue_end,
         expected_duration=expected_duration,
         mix_audio=media_engine.mix_voice_with_bed,
         mux_video=lambda **kwargs: _mux_story_avatars(
             kwargs["base_video_path"], kwargs["audio_path"], kwargs["output_path"],
             kwargs["subtitle_path"], kwargs["speaker_intervals"],
-            kwargs["speech_end"], reaction_intervals=kwargs["reaction_intervals"],
+            kwargs["speech_start"], kwargs["speech_end"],
+            reaction_intervals=kwargs["reaction_intervals"],
         ),
         subtitle_events=subtitle_events,
         reaction_report_path="story_host_reactions.json",
         output_label="Mini Story Main",
         tolerance=1.25,
         integrity_extra={
-            "intro_duration_seconds": 0.0,
+            "intro_duration_seconds": round(intro_duration, 3),
             "outro_duration_seconds": round(OUTRO_TOTAL_DURATION, 3),
             "outro_music_duration_seconds": round(OUTRO_DURATION - OUTRO_PAUSE, 3),
             "outro_audio_lead_in_seconds": round(OUTRO_PAUSE, 3),
@@ -1761,6 +1848,7 @@ def render_main_story(story, production_core=None):
     final_duration = finalized["verified_duration"]
     return {
         "dialogue_end": dialogue_end,
+        "intro_duration_seconds": round(intro_duration, 3),
         "pages": page_data,
         "subtitle_events": subtitle_events,
         "speaker_intervals": speaker_intervals,
@@ -2176,13 +2264,32 @@ def render_short_story(story, main_result, production_core=None):
         reaction_intervals=short_reactions,
     )
     os.replace("story_short_avatars.mp4", "story_short.mp4")
+
+    # Shorts 使用獨立、無音樂的共用直式片尾；3 秒靜音音軌只為保持
+    # concat demuxer 的影音串流一致，不會疊加任何片尾音樂。
+    normalize_short_audio_for_concat("story_short.mp4", "story_short_normalized.mp4")
+    short_outro_path = create_short_outro_video(
+        get_system_font_path=media_engine.get_system_font_path,
+        width=media_engine.SHORT_VIDEO_WIDTH,
+        height=media_engine.SHORT_VIDEO_HEIGHT,
+        duration=SHORT_OUTRO_DURATION,
+        fps=FPS,
+        crf=media_engine.VIDEO_CRF,
+    )
+    write_concat_manifest(
+        [("story_short_normalized.mp4", short_total), (short_outro_path, SHORT_OUTRO_DURATION)],
+        "story_short_final_concat.txt",
+    )
+    _concat_media("story_short_final_concat.txt", "story_short_with_outro.mp4")
+    os.replace("story_short_with_outro.mp4", "story_short.mp4")
+    short_final_duration = short_total + SHORT_OUTRO_DURATION
     verified_short_duration = production_core.validate_output(
         "story_short.mp4", "Minimal Story Shorts",
-        expected_duration=short_total, tolerance=1.25,
+        expected_duration=short_final_duration, tolerance=1.25,
     )
     print(
         f"[Minimal] Shorts 完成並通過影音驗收：{verified_short_duration:.2f}s "
-        f"（旁白 {short_total:.2f}s）"
+        f"（旁白 {short_total:.2f}s＋無音樂共用片尾 {SHORT_OUTRO_DURATION:.1f}s）"
     )
     production_core.write_broll_output_report(
         "story_short_broll_manifest.json",
@@ -2190,6 +2297,11 @@ def render_short_story(story, main_result, production_core=None):
         timeline=short_visual_timeline,
         extra={
             "output_path": "story_short.mp4",
+            "brand_outro": {
+                "path": short_outro_path,
+                "duration_seconds": SHORT_OUTRO_DURATION,
+                "music": False,
+            },
             "subtitle_timeline": short_subtitle_events,
             "narration_segments": short_narration_segments,
             "subtitle_window": {"start_seconds": 0.0, "end_seconds": round(short_total, 3)},
@@ -2251,7 +2363,7 @@ def write_metadata(story, main_result, production_core=None):
         lines.append(f"• {slide['big']}｜{head}")
     lines.append("")
     lines.append("⏱️ 章節（依實際語音秒數）")
-    cursor = 0.0
+    cursor = float(main_result.get("intro_duration_seconds", 15.0))
     for item in main_result["pages"]:
         label = item["page"]["big"] or "開場"
         m, s = divmod(int(cursor), 60)

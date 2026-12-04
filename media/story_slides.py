@@ -5,6 +5,7 @@ import html
 import json
 import mimetypes
 import os
+import re
 
 import media_engine
 from media.slide_motion import MOTION_CSS, build_motion_script
@@ -36,34 +37,67 @@ def _broll_background_html(broll_path):
 
 
 def resolve_story_layout_variant(slide):
-    """Return the actual Mini Story composition variant used by the HTML renderer."""
-    slide = slide if isinstance(slide, dict) else {}
-    lines = slide.get("flow_steps") or slide.get("lines") or []
-    metrics = slide.get("metrics") or []
-    chart = slide.get("chart")
-    layout_hint = str(slide.get("slide_type") or slide.get("layout") or slide.get("visual_layout") or "").strip().lower()
-    if layout_hint in {"process", "process_flow", "flow"}:
-        return "process" if len(lines) >= 2 else "quote"
-    if layout_hint in {"timeline", "timeline_steps"}:
-        return "timeline" if len(lines) >= 2 else "quote"
-    if layout_hint in {"comparison", "versus", "compare"}:
-        return "comparison" if len(lines) >= 2 else "quote"
-    if slide.get("flow_steps"):
-        return "process" if len(lines) >= 2 else "quote"
-    if layout_hint == "data":
-        return "data" if chart and chart.get("points") else ("evidence" if len(lines) >= 2 else "quote")
-    if layout_hint == "metrics":
-        return "metrics" if metrics else ("evidence" if len(lines) >= 2 else "quote")
-    if layout_hint in {"evidence", "quote"}:
-        return layout_hint
-    if chart and chart.get("points"):
-        return "data"
-    if len(metrics) >= 2:
-        return "metrics"
-    if len(lines) >= 3:
-        return "evidence"
-    return "quote"
+    """Choose a composition from the evidence available on this slide.
 
+    Structured data takes precedence over a generic quote hint, so the
+    normalizer default "quote" cannot mask charts, metrics or timelines.
+    """
+    slide = slide if isinstance(slide, dict) else {}
+    lines = slide.get('flow_steps') or slide.get('lines') or []
+    metrics = slide.get('metrics') or []
+    chart = slide.get('chart')
+    hint = str(slide.get('layout') or slide.get('slide_type') or slide.get('visual_layout') or '').strip().lower()
+    if chart and chart.get('points'):
+        return 'data'
+    if len(metrics) >= 2:
+        return 'metrics'
+    context = ' '.join([str(slide.get('big') or ''), *[str(x) for x in lines], *[str(x) for x in (slide.get('dialogue') or [])]]).lower()
+    temporal = ('時間線', '演進', '歷程', '先是', '接著', '隨後', '之後', '此前', '同日', '第一階段', '第二階段')
+    comparison = ('比較', '對比', '差異', '相較', '優劣', ' vs ', 'versus')
+    process = ('流程', '步驟', '如何運作', '運作方式', '依序', '首先', '接下來', '最後')
+    has_dates = bool(re.search(r'(?:19|20)\d{2}年|\d{1,2}月\d{1,2}日', context))
+    if len(lines) >= 2 and (
+        hint in {'timeline', 'timeline_steps'}
+        or any(word in context for word in temporal)
+        or has_dates
+    ):
+        return 'timeline'
+    if len(lines) >= 2 and (
+        len(slide.get('flow_steps') or []) >= 2
+        or any(word in context for word in process)
+    ):
+        return 'process'
+    if len(lines) >= 2 and (hint in {'comparison', 'versus', 'compare'} or any(w in context for w in comparison)):
+        return 'comparison'
+    if len(lines) >= 2:
+        return 'evidence'
+    if hint in {'evidence', 'quote'}:
+        return hint
+    return 'quote'
+
+
+def assign_story_layouts(slides):
+    """Assign evidence-backed layouts and return the actual layout distribution."""
+    from collections import Counter
+    counts = Counter()
+    previous = None
+    for slide in slides or []:
+        if not isinstance(slide, dict):
+            continue
+        layout = resolve_story_layout_variant(slide)
+        if layout == 'evidence' and previous == 'evidence':
+            text_blob = ' '.join([str(slide.get('big') or ''), *[str(x) for x in (slide.get('lines') or [])]])
+            if len(slide.get('lines') or []) >= 2 and any(token in text_blob for token in ('然而', '但是', '相反', '另一方面', '差異', '比較')):
+                layout = 'comparison'
+        canonical_layout = {
+            'process': 'process_flow',
+            'timeline': 'timeline_steps',
+        }.get(layout, layout)
+        slide['layout'] = canonical_layout
+        slide['slide_type'] = canonical_layout
+        counts[canonical_layout] += 1
+        previous = layout
+    return dict(counts)
 
 
 def dedupe_slide_lines(title, lines):

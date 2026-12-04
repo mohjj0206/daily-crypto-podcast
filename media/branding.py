@@ -86,7 +86,7 @@ def create_outro_frame(
     get_system_font_path,
     wrap_by_width,
     *,
-    title="感謝收聽【幣看趨勢】｜別忘了按讚、訂閱、開啟小鈴鐺！",
+    title="感謝收聽《幣看深潛》｜別忘了按讚、訂閱、開啟小鈴鐺！",
     subtitle="留言告訴以太喵與比特汪，下一集你想看哪一顆幣？",
     avatar_path="avatar.png",
     background="#090d16",
@@ -173,6 +173,7 @@ def create_outro_video(outro_duration, main_video_width, main_video_height, vide
         f"fade=t=out:st={fade_out_start:g}:d={fade_out_duration:g},"
         "format=yuv420p"
     )
+    os.makedirs("assets/branding", exist_ok=True)
     subprocess.run(
         [
             "ffmpeg", "-y", "-loop", "1", "-framerate", str(video_fps),
@@ -184,6 +185,10 @@ def create_outro_video(outro_duration, main_video_width, main_video_height, vide
         ],
         check=True,
     )
+    if os.path.isfile("outro.mp4"):
+        import shutil
+        shutil.copy2("outro.mp4", "assets/branding/main_outro.mp4")
+
 
 
 
@@ -247,7 +252,12 @@ def prepare_intro_audio(
         ],
         check=True,
     )
-    return probe_media_duration(output_path)
+    actual_duration = probe_media_duration(output_path)
+    if output_path == "intro_cut.mp3" and os.path.isfile(output_path):
+        os.makedirs("assets/branding", exist_ok=True)
+        import shutil
+        shutil.copy2(output_path, "assets/branding/main_intro_theme.mp3")
+    return actual_duration
 
 
 def render_intro_video(
@@ -275,4 +285,123 @@ def render_intro_video(
         "-pix_fmt", "yuv420p", output_path,
     ]
     subprocess.run(command, check=True)
+    if output_path == "intro.mp4" and os.path.isfile(output_path):
+        os.makedirs("assets/branding", exist_ok=True)
+        import shutil
+        shutil.copy2(output_path, "assets/branding/main_intro.mp4")
+    return output_path
+
+
+
+def create_short_outro_video(
+    *,
+    output_path="assets/branding/short_outro.mp4",
+    frame_path="assets/branding/short_outro_frame.png",
+    cat_avatar_path="cat_single.png",
+    dog_avatar_path="dog_single.png",
+    get_system_font_path=None,
+    width=1080,
+    height=1920,
+    duration=3.0,
+    fps=30,
+    crf="22",
+    ffmpeg="ffmpeg",
+):
+    """Build the reusable silent vertical Shorts end card from tracked mascot art."""
+    from PIL import Image, ImageDraw, ImageFont, ImageOps
+
+    os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
+    os.makedirs(os.path.dirname(frame_path) or ".", exist_ok=True)
+    image = Image.new("RGB", (int(width), int(height)), "#07101f")
+    draw = ImageDraw.Draw(image)
+    for y in range(int(height)):
+        ratio = y / max(1, int(height))
+        draw.line((0, y, int(width), y), fill=(7, int(16 + 12 * ratio), int(31 + 18 * ratio)))
+    inset = int(width * 0.055)
+    draw.rounded_rectangle(
+        (inset, inset, int(width) - inset, int(height) - inset),
+        radius=34, outline="#fbbf24", width=6,
+    )
+
+    avatar_size = int(width * 0.31)
+    avatar_y = int(height * 0.19)
+    gap = int(width * 0.045)
+    positions = [
+        (int(width / 2 - gap / 2 - avatar_size), avatar_y),
+        (int(width / 2 + gap / 2), avatar_y),
+    ]
+    for path, position in ((cat_avatar_path, positions[0]), (dog_avatar_path, positions[1])):
+        if not os.path.isfile(path):
+            continue
+        with Image.open(path) as source:
+            avatar = ImageOps.fit(source.convert("RGBA"), (avatar_size, avatar_size))
+        mask = Image.new("L", (avatar_size, avatar_size), 0)
+        ImageDraw.Draw(mask).ellipse((0, 0, avatar_size - 1, avatar_size - 1), fill=255)
+        avatar.putalpha(mask)
+        image.paste(avatar, position, avatar)
+
+    font_path = None
+    if callable(get_system_font_path):
+        try:
+            font_path = get_system_font_path()
+        except (RuntimeError, OSError):
+            font_path = None
+    if font_path and os.path.isfile(font_path):
+        title_font = ImageFont.truetype(font_path, int(width * 0.075))
+        body_font = ImageFont.truetype(font_path, int(width * 0.048))
+    else:
+        # The production image includes Noto Sans CJK. Keep the helper testable
+        # in the lightweight CI profile, where only Latin fallback fonts exist.
+        title = "WATCH THE FULL EPISODE"
+        subtitle = "FOLLOW / SUBSCRIBE / DEEP DIVE"
+        title_font = ImageFont.load_default()
+        body_font = ImageFont.load_default()
+    draw = ImageDraw.Draw(image)
+    title = "完整分析看主片"
+    subtitle = "追蹤訂閱《幣看深潛》"
+    for text, font, y, fill in (
+        (title, title_font, int(height * 0.55), "#f8fafc"),
+        (subtitle, body_font, int(height * 0.64), "#fbbf24"),
+    ):
+        bounds = draw.textbbox((0, 0), text, font=font)
+        draw.text(((int(width) - (bounds[2] - bounds[0])) // 2, y), text, fill=fill, font=font)
+
+    image.save(frame_path)
+    subprocess.run(
+        [
+            ffmpeg, "-y", "-loop", "1", "-framerate", str(fps), "-i", frame_path,
+            "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
+            "-t", f"{float(duration):.3f}",
+            "-vf", f"scale={int(width)}:{int(height)}:flags=lanczos,fps={fps},format=yuv420p",
+            "-r", str(fps), "-c:v", "libx264", "-preset", "medium", "-crf", str(crf),
+            "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart",
+            output_path,
+        ],
+        check=True,
+    )
+    return output_path
+
+
+def normalize_short_audio_for_concat(
+    input_path,
+    output_path,
+    *,
+    sample_rate=48000,
+    channels=2,
+    bitrate="128k",
+    ffmpeg="ffmpeg",
+):
+    """Normalize Shorts audio streams so silent outro MP4s concatenate reliably."""
+    subprocess.run(
+        [
+            ffmpeg, "-y", "-i", input_path,
+            "-map", "0:v:0", "-map", "0:a:0",
+            "-c:v", "copy",
+            "-af", f"aresample={int(sample_rate)}:async=1",
+            "-ar", str(int(sample_rate)), "-ac", str(int(channels)),
+            "-c:a", "aac", "-b:a", str(bitrate),
+            "-movflags", "+faststart", output_path,
+        ],
+        check=True,
+    )
     return output_path

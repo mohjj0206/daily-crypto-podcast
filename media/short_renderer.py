@@ -11,7 +11,8 @@ import subprocess
 import tempfile
 import time
 
-from media.ffmpeg_utils import verify_media_output
+from media.ffmpeg_utils import verify_media_output, concat_media, write_concat_manifest
+from media.branding import create_short_outro_video, normalize_short_audio_for_concat
 from media.timeline import NarrationTimeline
 from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.subtitles import allocate_single_line_caption_events, clean_caption_text, highlight_ass_keywords
@@ -739,13 +740,35 @@ window.fitShortLayout = () => {{
     )
     subprocess.run(mux_command, check=True)
     expected_short_duration = 15.0 if is_test else short_audio_duration
+    # Preserve the strict narration/audio guard before appending the silent end card.
+    production_core.validate_output(
+        "short.mp4", "Daily Shorts narration",
+        expected_duration=expected_short_duration, tolerance=0.35,
+    )
+    normalize_short_audio_for_concat("short.mp4", "short_normalized.mp4")
+    short_outro_duration = 3.0
+    short_outro_path = create_short_outro_video(
+        get_system_font_path=get_system_font_path,
+        width=SHORT_VIDEO_WIDTH,
+        height=SHORT_VIDEO_HEIGHT,
+        duration=short_outro_duration,
+        fps=VIDEO_FPS,
+        crf=VIDEO_CRF,
+    )
+    write_concat_manifest(
+        [("short_normalized.mp4", expected_short_duration), (short_outro_path, short_outro_duration)],
+        "short_final_concat.txt",
+    )
+    concat_media("short_final_concat.txt", "short_with_outro.mp4")
+    os.replace("short_with_outro.mp4", "short.mp4")
+    final_short_duration = expected_short_duration + short_outro_duration
     verified_duration = production_core.validate_output(
         "short.mp4", "Daily Shorts",
-        expected_duration=expected_short_duration, tolerance=0.35,
+        expected_duration=final_short_duration, tolerance=0.5,
     )
     print(
         f"Shorts output verified: {verified_duration:.2f}s "
-        f"(narration {expected_short_duration:.2f}s)"
+        f"(narration {expected_short_duration:.2f}s + silent brand outro {short_outro_duration:.1f}s)"
     )
     production_core.write_broll_output_report(
         "short_broll_manifest.json",
@@ -766,6 +789,11 @@ window.fitShortLayout = () => {{
         }],
         extra={
             "applied_segments": int(bool(short_broll_markup)),
+            "brand_outro": {
+                "path": short_outro_path,
+                "duration_seconds": short_outro_duration,
+                "music": False,
+            },
             "subtitle_timeline": short_subtitle_timeline,
             "narration_segments": narration_segments,
             "subtitle_window": {
