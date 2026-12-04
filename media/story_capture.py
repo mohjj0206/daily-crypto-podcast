@@ -330,13 +330,16 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                 return (clipsX && el.scrollWidth > el.clientWidth + 2) ||
                   (clipsY && el.scrollHeight > el.clientHeight + 2);
               };
+              const hasTextBoxOverflow = el =>
+                el.scrollWidth > el.clientWidth + 2 ||
+                el.scrollHeight > el.clientHeight + 2;
               const overflows = () => {
                 const contentRect = content.getBoundingClientRect();
                 return hasClippedScrollContent(content) ||
                   contentRect.bottom > safeBottom() + geometryTolerance ||
                   visibleTargets().some(el => {
                     const rect = el.getBoundingClientRect();
-                    return hasClippedScrollContent(el) ||
+                    return hasTextBoxOverflow(el) || hasClippedScrollContent(el) ||
                       rect.bottom > safeBottom() + geometryTolerance;
                   });
               };
@@ -382,7 +385,7 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                 const targetsNow = visibleTargets();
                 // Shrink only the paragraph/title that clips its own text box.
                 for (const el of targetsNow) {
-                  if (hasClippedScrollContent(el)) {
+                  if (hasClippedScrollContent(el) || hasTextBoxOverflow(el)) {
                     const ratios = [];
                     if (el.scrollHeight > el.clientHeight + 2) {
                       ratios.push((el.clientHeight - 1) / Math.max(el.scrollHeight + 1, 1));
@@ -455,9 +458,14 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                   text: (el.innerText || el.textContent || "").replace(/\\s+/g, " ").slice(0, 120),
                   bottom: +rect.bottom.toFixed(1),
                   safeBottom: +safeEdge.toFixed(1),
+                  scrollWidth: el.scrollWidth,
+                  clientWidth: el.clientWidth,
                   scrollHeight: el.scrollHeight,
                   clientHeight: el.clientHeight,
-                  clipped: hasClippedScrollContent(el) ||
+                  overflowAxis: el.scrollWidth > el.clientWidth + 2 && el.scrollHeight > el.clientHeight + 2
+                    ? "both" : el.scrollWidth > el.clientWidth + 2 ? "horizontal"
+                    : el.scrollHeight > el.clientHeight + 2 ? "vertical" : "geometry",
+                  clipped: hasTextBoxOverflow(el) || hasClippedScrollContent(el) ||
                     rect.bottom > safeEdge + geometryTolerance
                 };
               }).filter(item => item.clipped);
