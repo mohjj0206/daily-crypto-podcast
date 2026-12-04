@@ -160,6 +160,8 @@ jobs:
           ASR_SAMPLE_COUNT: '3'
           # 正式渲染預設自動上傳；手動可明確關閉。測試模式由 Python 端強制跳過上傳。
           ENABLE_YOUTUBE_UPLOAD: ${{ github.event_name == 'workflow_dispatch' && (inputs.enable_youtube_upload && 'true' || 'false') || 'true' }}
+          # Daily 分幕檢查點使用同一個 workflow token 寫入專屬 GitHub Release。
+          GH_TOKEN: ${{ github.token }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
