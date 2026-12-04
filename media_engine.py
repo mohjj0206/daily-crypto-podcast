@@ -298,6 +298,7 @@ def _tutorial_intro_and_outro(intro_seconds, outro_seconds, outro_pause):
         create_outro_audio=create_outro_audio,
         create_outro_frame=create_outro_frame,
         create_outro_video=create_outro_video,
+        get_system_font_path=get_system_font_path,
         main_video_width=MAIN_VIDEO_WIDTH,
         main_video_height=MAIN_VIDEO_HEIGHT,
         video_fps=VIDEO_FPS,
