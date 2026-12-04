@@ -12,7 +12,7 @@ import tempfile
 from pathlib import Path
 
 CHECKPOINT_VERSION = 1
-RENDERER_VERSION = "mini-story-scene-v2"
+RENDERER_VERSION = "mini-story-scene-v3-cache-before-broll"
 DEFAULT_ROOT = ".mini-story-checkpoint"
 
 
@@ -37,6 +37,9 @@ def _renderer_fingerprint():
         root / "media" / "story_slides.py",
         root / "media" / "slide_motion.py",
         root / "media" / "visual_composition.py",
+        root / "media" / "crypto_visuals.py",
+        root / "media" / "slide_capture.py",
+        root / "media_engine.py",
     )
     digest = hashlib.sha256()
     for path in paths:
@@ -143,20 +146,35 @@ class StoryCheckpoint:
             "duration": round(float(duration), 4),
             "reveal": [round(float(value), 4) for value in (reveal or [])],
             "frame_count": int(frame_count),
-            "broll_asset": os.path.basename(broll_path) if broll_path else None,
+            # The MP4 already embeds the selected visual asset. Do not require a
+            # fresh external B-roll lookup to reuse an unchanged rendered scene.
         })
 
-    def load_scene(self, scene_number, scene_key):
+    def load_scene_entry(self, scene_number, scene_key):
+        """Return a verified scene path and its saved QA/B-roll metadata."""
         entry = (self.manifest.get("scenes") or {}).get(str(int(scene_number))) or {}
         if entry.get("scene_key") != scene_key:
             return None
-        path = self.scenes_dir / entry.get("filename", "")
+        filename = str(entry.get("filename") or "")
+        if not filename or Path(filename).name != filename:
+            print(f"[Mini Story Checkpoint] 第 {scene_number} 幕快取檔名不安全，重新製作。")
+            return None
+        path = self.scenes_dir / filename
         if not path.is_file() or path.stat().st_size <= 0:
             return None
         if _sha256_file(path) != entry.get("sha256"):
             print(f"[Mini Story Checkpoint] 第 {scene_number} 幕快取雜湊不符，重新製作。")
             return None
-        return str(path)
+        return {
+            "path": str(path),
+            "scene_record": dict(entry.get("scene_record") or {}),
+            "broll_record": dict(entry.get("broll_record") or {}),
+        }
+
+    def load_scene(self, scene_number, scene_key):
+        """Backward-compatible path-only cache lookup."""
+        entry = self.load_scene_entry(scene_number, scene_key)
+        return entry.get("path") if entry else None
 
     def save_scene(self, scene_number, scene_key, video_path, *, scene_record, broll_record):
         source = Path(video_path)
