@@ -5,6 +5,45 @@ from media.story_slides import _slide_html
 
 
 class StoryBrowserRenderTests(unittest.TestCase):
+    def test_long_mixed_language_insight_does_not_overflow_horizontally(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest("Playwright is not installed in this environment")
+
+        document = _slide_html(
+            {
+                "big": "市場研究結論",
+                "layout": "comparison",
+                "lines": [
+                    "前面我們談的是比特幣熊市與市場疲弱。最後一篇文章，Theia Research 提出五年熊市與十年長牛的不同論點"
+                ],
+            },
+            [0.0],
+            None,
+            "水平溢位回歸測試",
+            slide_duration=8.0,
+        )
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(headless=True, args=["--no-sandbox"])
+            page = browser.new_page(viewport={"width": 1920, "height": 1080})
+            page.set_content(document, wait_until="load")
+            page.evaluate("window.startRevealTimeline()")
+            page.wait_for_timeout(250)
+            measurements = page.evaluate("""() => Array.from(document.querySelectorAll(".insight")).map(node => ({
+                text: node.innerText,
+                width: node.clientWidth,
+                scrollWidth: node.scrollWidth,
+                childWidth: node.firstElementChild ? node.firstElementChild.clientWidth : 0,
+                childScrollWidth: node.firstElementChild ? node.firstElementChild.scrollWidth : 0
+            }))""")
+            self.assertTrue(measurements)
+            for item in measurements:
+                with self.subTest(text=item["text"]):
+                    self.assertLessEqual(item["scrollWidth"], item["width"] + 2, item)
+                    self.assertLessEqual(item["childScrollWidth"], item["childWidth"] + 2, item)
+            browser.close()
+
     def test_comparison_card_and_cumulative_reveal_render_in_chromium(self):
         try:
             from playwright.sync_api import sync_playwright
