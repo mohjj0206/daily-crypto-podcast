@@ -13,7 +13,8 @@ from media.broll_policy import attach_output_validation, fetch_broll_reel, write
 from media.timeline import NarrationTimeline
 from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.storyboard import normalize_scene
-from media.ffmpeg_utils import mux_video_audio
+from media.ffmpeg_utils import mux_video_audio, write_concat_manifest
+from media.branding import create_short_outro_video
 from media.subtitles import allocate_single_line_caption_events
 from media.tts import synthesize_segments
 
@@ -24,6 +25,7 @@ def render_tutorial_short(tutorial, *, dependencies):
     sync_playwright = dependencies["sync_playwright"]
     VIDEO_CRF = dependencies["VIDEO_CRF"]
     VIDEO_FPS = dependencies["VIDEO_FPS"]
+    get_system_font_path = dependencies["get_system_font_path"]
     concat_media = dependencies["concat_media"]
     fit_cjk_hook = dependencies["fit_cjk_hook"]
     broll_engine = dependencies["broll_engine"]
@@ -312,7 +314,7 @@ requestAnimationFrame(updateCatNodReaction);
         finally:
             browser.close()
     _scale_ass_font_sizes("tutorial_short.ass", 0.8)
-    actual_duration = mux_video_audio(
+    speech_duration = mux_video_audio(
         "tutorial_short_visual.mp4", "tutorial_short.mp3", "tutorial_short.mp4",
         video_filter="ass=tutorial_short.ass",
         fps=VIDEO_FPS,
@@ -322,13 +324,29 @@ requestAnimationFrame(updateCatNodReaction);
         expected_duration=duration,
         tolerance=0.5,
     )
+    short_outro_duration = 3.0
+    short_outro_path = create_short_outro_video(
+        get_system_font_path=get_system_font_path,
+        width=1080,
+        height=1920,
+        duration=short_outro_duration,
+        fps=VIDEO_FPS,
+        crf=VIDEO_CRF,
+    )
+    write_concat_manifest(
+        [("tutorial_short.mp4", speech_duration), (short_outro_path, short_outro_duration)],
+        "tutorial_short_final_concat.txt",
+    )
+    concat_media("tutorial_short_final_concat.txt", "tutorial_short_with_outro.mp4")
+    os.replace("tutorial_short_with_outro.mp4", "tutorial_short.mp4")
+    actual_duration = speech_duration + short_outro_duration
     write_broll_report(
         "tutorial_short_broll_manifest.json", broll_engine, "tutorial_short",
         timeline=[{
             "segment": 1,
             "start_seconds": 0.0,
-            "end_seconds": round(actual_duration, 3),
-            "duration_seconds": round(actual_duration, 3),
+            "end_seconds": round(speech_duration, 3),
+            "duration_seconds": round(speech_duration, 3),
             "orientation": "vertical",
             "source": "Pixabay" if short_broll_path else "native_fallback",
             "query": short_broll_query,
@@ -340,20 +358,25 @@ requestAnimationFrame(updateCatNodReaction);
         }],
         extra={
             "output_path": "tutorial_short.mp4",
-            "expected_output_duration": round(duration, 3),
+            "expected_output_duration": round(actual_duration, 3),
             "verified_output_duration": round(actual_duration, 3),
+            "brand_outro": {
+                "path": short_outro_path,
+                "duration_seconds": short_outro_duration,
+                "music": False,
+            },
             "timeline_source": "TTS segment timeline + ffprobe audio duration",
             "subtitle_timeline": subtitle_timeline,
             "narration_segments": narration_segments,
             "subtitle_window": {
                 "start_seconds": 0.0,
-                "end_seconds": round(float(duration), 3),
+                "end_seconds": round(float(speech_duration), 3),
             },
         },
     )
     attach_output_validation(
         "tutorial_short_broll_manifest.json",
-        {"short": {"path": "tutorial_short.mp4", "expected_duration": duration,
+        {"short": {"path": "tutorial_short.mp4", "expected_duration": actual_duration,
                    "tolerance": 0.5}},
     )
     return "tutorial_short.mp4", actual_duration
