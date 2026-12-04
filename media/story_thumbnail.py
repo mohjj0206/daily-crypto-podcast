@@ -135,6 +135,7 @@ def select_story_thumbnail_image(story, source_assets, catalog_records, library_
 
 def compose_thumbnail_background(image, photo_path, *, darken=0.48):
     """Crop a matched photo to 16:9 and darken it for legible headline text."""
+    import os
     from PIL import Image, ImageEnhance, ImageOps
 
     if not photo_path or not os.path.isfile(photo_path):
