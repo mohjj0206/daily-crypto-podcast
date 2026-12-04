@@ -23,10 +23,10 @@ jobs:
       - name: Restore processed article history
         uses: actions/cache/restore@v4
         with:
-          path: community_post_history.json
-          key: community-post-history-${{ github.run_id }}
+          path: community_post_draft_history.json
+          key: community-post-draft-history-v1-${{ github.run_id }}
           restore-keys: |
-            community-post-history-
+            community-post-draft-history-v1-
       - name: Generate draft
         env:
           ARTICLE_URL: ${{ inputs.article_url }}
@@ -34,15 +34,16 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           TEST_MODE: "true"
           COMMUNITY_POST_OUTPUT: community_post_draft.json
-          COMMUNITY_POST_HISTORY: community_post_history.json
+          COMMUNITY_POST_HISTORY: community_post_draft_history.json
+          COMMUNITY_POST_RECORD_HISTORY: "true"
           GITHUB_STEP_SUMMARY: ${{ github.step_summary }}
         run: python website_community_post.py
       - name: Save processed article history
         if: success()
         uses: actions/cache/save@v4
         with:
-          path: community_post_history.json
-          key: community-post-history-${{ github.run_id }}
+          path: community_post_draft_history.json
+          key: community-post-draft-history-v1-${{ github.run_id }}
       - name: Upload draft artifact
         if: always() && hashFiles('community_post_draft.json') != ''
         uses: actions/upload-artifact@v4
