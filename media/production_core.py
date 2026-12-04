@@ -88,6 +88,15 @@ class ProductionCore:
             for orientation, stats in current.items()
         }
 
+    def restore_broll_output_records(self, records):
+        """Rehydrate the shared B-roll ledger for a verified cached scene."""
+        if self.broll_engine is None:
+            raise RuntimeError("ProductionCore requires a B-roll engine to restore cached records.")
+        restore = getattr(self.broll_engine, "restore_episode_records", None)
+        if not callable(restore):
+            raise RuntimeError("B-roll engine does not support restoring cached episode records.")
+        return restore(records)
+
     def get_broll_scope(self, scope):
         """Return manifest, audit, summary and stats added since a checkpoint."""
         if self.broll_engine is None:

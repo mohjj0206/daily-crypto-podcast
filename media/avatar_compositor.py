@@ -54,7 +54,7 @@ def _full_avatar_animation_allowed(duration_seconds, max_seconds=None):
     """Avoid high-complexity per-utterance FFmpeg graphs on unusually long episodes."""
     if max_seconds is None:
         try:
-            max_seconds = float(os.environ.get("AVATAR_FULL_ANIMATION_MAX_SECONDS", "1800"))
+            max_seconds = float(os.environ.get("AVATAR_FULL_ANIMATION_MAX_SECONDS", "3600"))
         except (TypeError, ValueError):
             max_seconds = 1800.0
     return float(duration_seconds) <= max(60.0, float(max_seconds))

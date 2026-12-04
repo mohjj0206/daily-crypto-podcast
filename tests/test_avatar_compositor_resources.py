@@ -19,8 +19,14 @@ class AvatarCompositorResourceTests(unittest.TestCase):
         self.assertTrue(_full_avatar_animation_allowed(900))
         self.assertTrue(_full_avatar_animation_allowed(1800))
 
-    def test_long_episodes_use_low_complexity_avatar_mode(self):
-        self.assertFalse(_full_avatar_animation_allowed(1800.1))
+    def test_full_animation_remains_enabled_for_30_minute_mini_stories(self):
+        # Run #112 rendered 30:53; the old 1,800s cutoff disabled speaking clips
+        # while leaving reaction clips active, producing static hosts except reactions.
+        self.assertTrue(_full_avatar_animation_allowed(1853))
+        self.assertTrue(_full_avatar_animation_allowed(3599))
+
+    def test_unusually_long_episodes_still_use_low_complexity_avatar_mode(self):
+        self.assertFalse(_full_avatar_animation_allowed(3600.1))
         self.assertFalse(_full_avatar_animation_allowed(8160))
 
     def test_long_episode_reactions_are_sampled_across_the_full_timeline(self):

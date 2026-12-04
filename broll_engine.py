@@ -387,6 +387,34 @@ def get_episode_audit():
     return [dict(item) for item in _episode_audit]
 
 
+def restore_episode_records(records):
+    """Restore a previously rendered scene's B-roll ledger without repeating searches."""
+    payload = records if isinstance(records, dict) else {}
+    manifest = payload.get("source_assets") or []
+    audit = payload.get("search_audit") or []
+    stats = payload.get("stats") or {}
+    if not isinstance(manifest, list) or not isinstance(audit, list):
+        raise ValueError("Restored B-roll records must contain manifest and audit lists.")
+    for item in manifest:
+        if not isinstance(item, dict):
+            continue
+        _episode_manifest.append(dict(item))
+        asset_id = str(item.get("asset_id") or "").strip()
+        orientation = _orientation(item.get("orientation"))
+        if asset_id:
+            _episode_used_ids.add(asset_id)
+            if asset_id not in _episode_used[orientation]:
+                _episode_used[orientation].append(asset_id)
+    _episode_audit.extend(dict(item) for item in audit if isinstance(item, dict))
+    for orientation, values in stats.items():
+        normalized = _orientation(orientation)
+        if not isinstance(values, dict):
+            continue
+        for key in _episode_stats[normalized]:
+            _episode_stats[normalized][key] += max(0, int(values.get(key) or 0))
+    return len(manifest)
+
+
 def get_episode_stats_delta(previous_stats=None):
     """Return only the per-orientation counters added since a prior snapshot."""
     previous = previous_stats if isinstance(previous_stats, dict) else {}

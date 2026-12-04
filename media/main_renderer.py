@@ -1,8 +1,10 @@
 """每日主影片的腳本時間軸、旁白、投影片與成片合成。"""
 
+import hashlib
 import math
 import os
 import re
+import shutil
 import subprocess
 import time
 
@@ -16,6 +18,7 @@ from media.subtitles import highlight_ass_keywords
 from media.slide_motion import resolve_slide_motion, resolve_slide_transition
 from media.production_core import ProductionCore
 from media.broll_query import build_search_queries
+from scripts.mini_story_checkpoint import StoryCheckpoint
 
 
 def _verify_rendered_video_duration(video_path, expected_duration, tolerance=1.25):
@@ -108,13 +111,30 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     full_script = sdata["full_script"]
     dialogues, slide_anchor_positions = extract_dialogues_and_slide_anchors(full_script, slide_count)
 
-    # 1. 配音合成：Daily 與 Mini Story 共用 ProductionCore 的批次、排序與時長驗證。
-    results = production_core.synthesize_segments(
-        enumerate(dialogues),
-        lambda item: synth_audio_segment(item, "seg"),
-        max_workers=5,
-        context="Daily Main",
+    # Daily 與 Mini Story 共用內容定址檢查點：同一日期的逐頁內容／時間軸相同才重用，
+    # 已完成 TTS 與投影片可跨 workflow run 接續，不會把不同日期或不同畫面混在一起。
+    checkpoint = StoryCheckpoint(
+        {"topic_title": today_str},
+        enabled=not is_test,
+        pipeline="daily",
+        identity={"pipeline": "daily", "date": today_str},
+        batch_size=3,
     )
+    checkpoint.restore()
+    os.environ["MINI_STORY_TTS_CACHE_DIR"] = checkpoint.tts_cache_dir
+
+    # 1. 配音合成：每句 TTS 以內容雜湊保存；失敗時先提交已完成語音再中止。
+    try:
+        results = production_core.synthesize_segments(
+            enumerate(dialogues),
+            lambda item: synth_audio_segment(item, "seg"),
+            max_workers=5,
+            context="Daily Main",
+        )
+    except Exception:
+        checkpoint.flush(force=True)
+        raise
+    checkpoint.flush(force=True)
 
     # 2. 片頭片尾音樂
     create_outro_audio(outro_duration, outro_pause)
@@ -497,6 +517,53 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                 use_native_data_visual = visual_type in ("chart", "native") and bool(chart_path or ctype == "gauge")
                 preferred_image_types = ("photo",)
                 slide_duration = float(slide_durations[idx - 1])
+                chart_fingerprint = ""
+                if chart_path and os.path.isfile(chart_path):
+                    with open(chart_path, "rb") as chart_file:
+                        chart_fingerprint = hashlib.sha256(chart_file.read()).hexdigest()
+                scene_cache_spec = {
+                    "title": title,
+                    "body": body,
+                    "chart_type": ctype,
+                    "chart_sha256": chart_fingerprint,
+                    "planned_item": planned_item,
+                    "layout": layout,
+                    "motion": slide_motion,
+                    "transition": slide_transition,
+                    "visual_type": visual_type,
+                    "visual_query": broll_query,
+                    "ticker_items": ticker_items,
+                    "insights": slide_insights,
+                    "today": today_str,
+                    "visual_style": sdata.get("visual_style") or presentation.visual_style_for_format(sdata.get("format_id")),
+                    "gauge_value": fng_num,
+                    "accent": color,
+                    "dca_caption": sdata.get("dca_slide_caption", "") if ctype == "dca" else "",
+                }
+                scene_cache_key = checkpoint.scene_key(
+                    scene_cache_spec,
+                    slide_duration,
+                    slide_reveal_map.get(idx) or [],
+                    max(1, round(slide_duration * VIDEO_FPS)),
+                )
+                cached_entry = checkpoint.load_scene_entry(idx, scene_cache_key)
+                if cached_entry:
+                    cached_record = cached_entry.get("scene_record") or {}
+                    cached_timeline = cached_record.get("timeline")
+                    if not isinstance(cached_timeline, dict):
+                        print(f"[Daily Checkpoint] 第 {idx} 頁快取缺少時間軸，重新渲染。")
+                    else:
+                        shutil.copy2(cached_entry["path"], f"p{idx}.mp4")
+                        production_core.restore_broll_output_records(
+                            cached_entry.get("broll_record") or {}
+                        )
+                        main_visual_timeline.append(dict(cached_timeline))
+                        print(
+                            f"[Daily Checkpoint] 重用第 {idx}/{slide_count} 頁："
+                            f"{os.path.basename(cached_entry['path'])}；略過 B-Roll 搜尋與投影片渲染。"
+                        )
+                        continue
+                slide_broll_scope = production_core.begin_broll_output(f"daily_main_s{idx}")
                 broll_path = None
                 manifest_before = list(production_core.get_broll_manifest())
                 if broll_query and not use_native_data_visual and visual_type != "native":
@@ -645,8 +712,20 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     idx, slide_data, slide_durations[idx - 1], f"p{idx}.mp4", browser,
                     reveal_timestamps=slide_reveal_map.get(idx),
                 )
+                broll_records = production_core.get_broll_scope(slide_broll_scope)
+                checkpoint.save_scene(
+                    idx,
+                    scene_cache_key,
+                    f"p{idx}.mp4",
+                    scene_record={"timeline": dict(main_visual_timeline[-1])},
+                    broll_record=broll_records,
+                )
+                checkpoint.flush_if_due()
         finally:
-            browser.close()
+            try:
+                checkpoint.flush(force=True)
+            finally:
+                browser.close()
 
     # 主片 B-Roll 覆蓋率驗收：有設定 API Key 卻沒有成功素材時，不再靜默輸出全暗底影片。
     broll_stats = production_core.get_broll_stats(main_broll_scope)[broll_engine.HORIZONTAL]

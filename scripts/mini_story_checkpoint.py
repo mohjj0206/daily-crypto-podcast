@@ -43,18 +43,31 @@ def _is_missing_release_error(result):
     ))
 
 
-def _renderer_fingerprint():
+def _renderer_fingerprint(pipeline="mini_story"):
     root = Path(__file__).resolve().parents[1]
-    paths = (
-        root / "build_minimal_story.py",
-        root / "media" / "story_capture.py",
-        root / "media" / "story_slides.py",
-        root / "media" / "slide_motion.py",
-        root / "media" / "visual_composition.py",
-        root / "media" / "crypto_visuals.py",
-        root / "media" / "slide_capture.py",
-        root / "media_engine.py",
-    )
+    if str(pipeline) == "daily":
+        paths = (
+            root / "media" / "main_renderer.py",
+            root / "media" / "slide_capture.py",
+            root / "media" / "slide_motion.py",
+            root / "media" / "visual_composition.py",
+            root / "media" / "broll_policy.py",
+            root / "media" / "broll_query.py",
+            root / "broll_engine.py",
+            root / "presentation.py",
+            root / "media_engine.py",
+        )
+    else:
+        paths = (
+            root / "build_minimal_story.py",
+            root / "media" / "story_capture.py",
+            root / "media" / "story_slides.py",
+            root / "media" / "slide_motion.py",
+            root / "media" / "visual_composition.py",
+            root / "media" / "crypto_visuals.py",
+            root / "media" / "slide_capture.py",
+            root / "media_engine.py",
+        )
     digest = hashlib.sha256()
     for path in paths:
         digest.update(path.name.encode("utf-8"))
@@ -174,17 +187,21 @@ def _restore_checkpoint_archive(archive_path, destination_root, story_id):
 class StoryCheckpoint:
     """Restore/save validated scene MP4s and per-utterance TTS cache across runs."""
 
-    def __init__(self, story, *, enabled=True, root=None, batch_size=3):
-        identity = {
+    def __init__(self, story, *, enabled=True, root=None, batch_size=3, pipeline="mini_story", identity=None):
+        self.pipeline = str(pipeline or "mini_story").strip().lower().replace("-", "_")
+        identity = identity if isinstance(identity, dict) else {
             "topic_title": str((story or {}).get("topic_title") or ""),
             "yt_title": str((story or {}).get("yt_title") or ""),
         }
-        self.root = Path(root or os.environ.get("MINI_STORY_CHECKPOINT_DIR", DEFAULT_ROOT))
+        default_root = DEFAULT_ROOT if self.pipeline == "mini_story" else f".{self.pipeline.replace('_', '-')}-checkpoint"
+        root_env = "MINI_STORY_CHECKPOINT_DIR" if self.pipeline == "mini_story" else f"{self.pipeline.upper()}_CHECKPOINT_DIR"
+        self.root = Path(root or os.environ.get(root_env, default_root))
         self.scenes_dir = self.root / "scenes"
         self.tts_cache_dir = str(self.root / "tts")
         self.manifest_path = self.root / "manifest.json"
         self.story_id = _canonical_hash(identity)[:20]
-        self.release_tag = "mini-story-checkpoint-" + self.story_id
+        release_prefix = "mini-story-checkpoint" if self.pipeline == "mini_story" else f"{self.pipeline.replace('_', '-')}-checkpoint"
+        self.release_tag = release_prefix + "-" + self.story_id
         self.enabled = bool(enabled and os.environ.get("GH_TOKEN") and os.environ.get("GITHUB_REPOSITORY"))
         self.batch_size = max(1, int(batch_size))
         self.pending_scenes = []
@@ -276,8 +293,8 @@ class StoryCheckpoint:
 
     def scene_key(self, page, duration, reveal, frame_count, broll_path=None):
         return _canonical_hash({
-            "renderer": RENDERER_VERSION,
-            "renderer_fingerprint": _renderer_fingerprint(),
+            "renderer": RENDERER_VERSION if self.pipeline == "mini_story" else f"{self.pipeline}-scene-v1",
+            "renderer_fingerprint": _renderer_fingerprint(self.pipeline),
             "page": page,
             "duration": round(float(duration), 4),
             "reveal": [round(float(value), 4) for value in (reveal or [])],
