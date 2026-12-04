@@ -3,10 +3,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import os
 import re
 import shutil
 import subprocess
+import tarfile
 import tarfile
 import tempfile
 from pathlib import Path
@@ -47,6 +49,114 @@ def _renderer_fingerprint():
         if path.is_file():
             digest.update(path.read_bytes())
     return digest.hexdigest()
+
+
+def _restore_checkpoint_archive(archive_path, destination_root, story_id):
+    """Validate a complete checkpoint batch before atomically applying its files."""
+    root = Path(destination_root)
+    root.mkdir(parents=True, exist_ok=True)
+    for directory in (root / "scenes", root / "tts"):
+        if directory.is_symlink():
+            raise RuntimeError("Checkpoint destination directory must not be a symlink.")
+        directory.mkdir(parents=True, exist_ok=True)
+
+    with tempfile.TemporaryDirectory(prefix="mini-story-validated-batch-") as staging:
+        stage = Path(staging)
+        seen = set()
+        staged_files = {}
+        with tarfile.open(archive_path, "r:gz") as bundle:
+            for member in bundle.getmembers():
+                name = member.name
+                if (
+                    not name or name.startswith("/") or "\\\\" in name
+                    or any(part in ("", ".", "..") for part in name.split("/"))
+                    or name in seen
+                ):
+                    raise RuntimeError("Checkpoint archive contains an unsafe or duplicate path.")
+                seen.add(name)
+                if not member.isfile():
+                    raise RuntimeError("Checkpoint archive may contain regular files only.")
+                if name == "manifest.json":
+                    relative = Path("manifest.json")
+                elif re.fullmatch(r"scenes/scene_\\d{4}\\.mp4", name):
+                    relative = Path(name)
+                elif re.fullmatch(r"tts/[0-9a-f]{64}\\.mp3", name):
+                    relative = Path(name)
+                else:
+                    raise RuntimeError(f"Checkpoint archive contains an unexpected file: {name}")
+                source = bundle.extractfile(member)
+                if source is None:
+                    raise RuntimeError(f"Checkpoint archive member cannot be read: {name}")
+                target = stage / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with source, open(target, "wb") as output:
+                    shutil.copyfileobj(source, output)
+                if target.stat().st_size != member.size:
+                    raise RuntimeError(f"Checkpoint archive member size mismatch: {name}")
+                staged_files[name] = target
+
+        manifest_path = staged_files.get("manifest.json")
+        if manifest_path is None or manifest_path.stat().st_size <= 0:
+            raise RuntimeError("Checkpoint batch does not contain a manifest.")
+        with open(manifest_path, "r", encoding="utf-8") as handle:
+            manifest = json.load(handle)
+        if (
+            not isinstance(manifest, dict)
+            or manifest.get("story_id") != story_id
+            or manifest.get("schema_version") != CHECKPOINT_VERSION
+            or not isinstance(manifest.get("scenes"), dict)
+        ):
+            raise RuntimeError("Checkpoint batch manifest identity or structure is invalid.")
+
+        scenes = manifest["scenes"]
+        for scene_number, entry in scenes.items():
+            if (
+                not isinstance(scene_number, str)
+                or not scene_number.isdigit()
+                or not isinstance(entry, dict)
+            ):
+                raise RuntimeError("Checkpoint manifest contains an invalid scene entry.")
+            filename = str(entry.get("filename") or "")
+            if (
+                not re.fullmatch(r"scene_\\d{4}\\.mp4", filename)
+                or filename != f"scene_{int(scene_number):04d}.mp4"
+                or not re.fullmatch(r"[0-9a-f]{64}", str(entry.get("scene_key") or ""))
+                or not re.fullmatch(r"[0-9a-f]{64}", str(entry.get("sha256") or ""))
+                or int(entry.get("size_bytes") or 0) <= 0
+            ):
+                raise RuntimeError("Checkpoint manifest contains invalid scene metadata.")
+            if not isinstance(entry.get("scene_record") or {}, dict) or not isinstance(entry.get("broll_record") or {}, dict):
+                raise RuntimeError("Checkpoint manifest contains invalid scene audit metadata.")
+
+        for name, staged_path in staged_files.items():
+            if not name.startswith("scenes/"):
+                continue
+            filename = Path(name).name
+            scene_number = str(int(filename[6:10]))
+            entry = scenes.get(scene_number)
+            if (
+                not isinstance(entry, dict)
+                or entry.get("filename") != filename
+                or entry.get("sha256") != _sha256_file(staged_path)
+                or int(entry.get("size_bytes") or 0) != staged_path.stat().st_size
+            ):
+                raise RuntimeError(f"Checkpoint scene does not match its manifest: {filename}")
+
+        # Apply only after every archive member and manifest reference passed.
+        # The manifest is replaced last, so readers never see it pointing at files
+        # that this batch has not yet installed.
+        for name, staged_path in staged_files.items():
+            if name == "manifest.json":
+                continue
+            target = root / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            temporary = target.with_name(target.name + ".restore.tmp")
+            shutil.copy2(staged_path, temporary)
+            os.replace(temporary, target)
+        manifest_temporary = root / "manifest.json.restore.tmp"
+        shutil.copy2(manifest_path, manifest_temporary)
+        os.replace(manifest_temporary, root / "manifest.json")
+        return manifest
 
 
 class StoryCheckpoint:
@@ -106,15 +216,9 @@ class StoryCheckpoint:
                 if match:
                     self._next_batch = max(self._next_batch, int(match.group(1)) + 1)
                 try:
-                    with tarfile.open(archive, "r:gz") as bundle:
-                        members = bundle.getmembers()
-                        for member in members:
-                            target = (self.root / member.name).resolve()
-                            if self.root.resolve() not in target.parents and target != self.root.resolve():
-                                raise RuntimeError("Mini Story checkpoint archive contains an unsafe path.")
-                        bundle.extractall(self.root)
+                    _restore_checkpoint_archive(archive, self.root, self.story_id)
                 except Exception as error:
-                    print(f"::warning::[Mini Story Checkpoint] 忽略損毀或不安全的批次 {archive.name}：{type(error).__name__}: {error}")
+                    print(f"::warning::[Mini Story Checkpoint] 忽略未通過完整驗證的批次 {archive.name}：{type(error).__name__}: {error}")
                     continue
             if self.manifest_path.is_file():
                 try:
