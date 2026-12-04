@@ -133,6 +133,21 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
         self.assertIn("停止昂貴的逐頁動畫渲染", source)
 
 
+    def test_successful_tts_flushes_audio_before_later_page_assembly(self):
+        from unittest.mock import Mock
+
+        production_core = Mock()
+        expected = [[(0, "story_line_0.mp3", "第一句", 2.0)]]
+        production_core.synthesize_grouped_segments.return_value = expected
+        checkpoint = Mock()
+
+        result = build_minimal_story._synthesize_story_dialogue_with_checkpoint(
+            production_core, [[("女", "第一句")]], checkpoint
+        )
+
+        self.assertEqual(result, expected)
+        checkpoint.flush.assert_called_once_with(force=True)
+
     def test_partial_tts_failure_flushes_completed_checkpoint_audio(self):
         from unittest.mock import Mock
 
