@@ -51,6 +51,9 @@ def _renderer_fingerprint(pipeline="mini_story"):
             root / "media" / "slide_capture.py",
             root / "media" / "slide_motion.py",
             root / "media" / "visual_composition.py",
+            root / "media" / "broll_policy.py",
+            root / "media" / "broll_query.py",
+            root / "broll_engine.py",
             root / "presentation.py",
             root / "media_engine.py",
         )
