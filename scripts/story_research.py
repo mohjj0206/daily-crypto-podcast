@@ -78,7 +78,7 @@ def _extract_source_sections(material):
 def _parse_transcript_speaker_line(line):
     """解析逐字稿主持人標籤，兼容「主持人 A：」與「主持人 A（比特汪）：」。"""
     match = re.match(
-        r"^主持人\\s*([AB])(?:（[^）]*）|\\([^)]*\\))?[：:]\\s*(.*)$",
+        r"^主持人\s*([AB])(?:（[^）]*）|\([^)]*\))?[：:]\s*(.*)$",
         str(line or "").strip(),
     )
     if not match:
