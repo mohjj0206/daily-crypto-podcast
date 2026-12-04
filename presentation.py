@@ -179,7 +179,12 @@ def assign_broll_query(slide):
                 # phrase used to drop the entity from later searches (e.g. "mining facility"),
                 # allowing unrelated generic footage to pass as a match.
                 contextual_phrases = [part.strip() for part in query.split(",") if part.strip()]
-                return ", ".join(f"{asset} {phrase}" for phrase in contextual_phrases)
+                prefixed_phrases = [
+                    phrase if re.match(rf"^{re.escape(asset)}(?:\\s|$)", phrase, re.IGNORECASE)
+                    else f"{asset} {phrase}"
+                    for phrase in contextual_phrases
+                ]
+                return ", ".join(prefixed_phrases)
             return query
 
     bearish = any(term in source for term in (
