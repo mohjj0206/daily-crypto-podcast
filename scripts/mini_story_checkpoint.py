@@ -12,7 +12,7 @@ import tempfile
 from pathlib import Path
 
 CHECKPOINT_VERSION = 1
-RENDERER_VERSION = "mini-story-scene-v2"
+RENDERER_VERSION = "mini-story-scene-v3-cache-before-broll"
 DEFAULT_ROOT = ".mini-story-checkpoint"
 
 
@@ -37,6 +37,9 @@ def _renderer_fingerprint():
         root / "media" / "story_slides.py",
         root / "media" / "slide_motion.py",
         root / "media" / "visual_composition.py",
+        root / "media" / "crypto_visuals.py",
+        root / "media" / "slide_capture.py",
+        root / "media_engine.py",
     )
     digest = hashlib.sha256()
     for path in paths:
@@ -118,11 +121,24 @@ class StoryCheckpoint:
                     with open(self.manifest_path, "r", encoding="utf-8") as handle:
                         restored = json.load(handle)
                     if restored.get("story_id") == self.story_id and restored.get("schema_version") == CHECKPOINT_VERSION:
+                        scenes = restored.get("scenes")
+                        if not isinstance(scenes, dict):
+                            print("::warning::[Mini Story Checkpoint] manifest 的 scenes 結構無效，將重新製作場景。")
+                            restored["scenes"] = {}
                         self.manifest = restored
                 except Exception as error:
                     print(f"::warning::[Mini Story Checkpoint] manifest 無法讀取，將重新驗收並補製：{type(error).__name__}: {error}")
-            for scene in self.manifest.get("scenes", {}).values():
-                path = self.scenes_dir / scene.get("filename", "")
+            scenes = self.manifest.get("scenes")
+            if not isinstance(scenes, dict):
+                scenes = {}
+                self.manifest["scenes"] = scenes
+            for scene in scenes.values():
+                if not isinstance(scene, dict):
+                    continue
+                filename = str(scene.get("filename") or "")
+                if not filename or Path(filename).name != filename:
+                    continue
+                path = self.scenes_dir / filename
                 if path.is_file() and _sha256_file(path) == scene.get("sha256"):
                     self.restored_scene_count += 1
             self._uploaded_tts = {
@@ -143,20 +159,40 @@ class StoryCheckpoint:
             "duration": round(float(duration), 4),
             "reveal": [round(float(value), 4) for value in (reveal or [])],
             "frame_count": int(frame_count),
-            "broll_asset": os.path.basename(broll_path) if broll_path else None,
+            # The MP4 already embeds the selected visual asset. Do not require a
+            # fresh external B-roll lookup to reuse an unchanged rendered scene.
         })
 
-    def load_scene(self, scene_number, scene_key):
-        entry = (self.manifest.get("scenes") or {}).get(str(int(scene_number))) or {}
-        if entry.get("scene_key") != scene_key:
+    def load_scene_entry(self, scene_number, scene_key):
+        """Return a verified scene path and its saved QA/B-roll metadata."""
+        scenes = self.manifest.get("scenes")
+        if not isinstance(scenes, dict):
             return None
-        path = self.scenes_dir / entry.get("filename", "")
+        entry = scenes.get(str(int(scene_number))) or {}
+        if not isinstance(entry, dict) or entry.get("scene_key") != scene_key:
+            return None
+        filename = str(entry.get("filename") or "")
+        if not filename or Path(filename).name != filename:
+            print(f"[Mini Story Checkpoint] 第 {scene_number} 幕快取檔名不安全，重新製作。")
+            return None
+        path = self.scenes_dir / filename
         if not path.is_file() or path.stat().st_size <= 0:
             return None
         if _sha256_file(path) != entry.get("sha256"):
             print(f"[Mini Story Checkpoint] 第 {scene_number} 幕快取雜湊不符，重新製作。")
             return None
-        return str(path)
+        scene_record = entry.get("scene_record")
+        broll_record = entry.get("broll_record")
+        return {
+            "path": str(path),
+            "scene_record": dict(scene_record) if isinstance(scene_record, dict) else {},
+            "broll_record": dict(broll_record) if isinstance(broll_record, dict) else {},
+        }
+
+    def load_scene(self, scene_number, scene_key):
+        """Backward-compatible path-only cache lookup."""
+        entry = self.load_scene_entry(scene_number, scene_key)
+        return entry.get("path") if entry else None
 
     def save_scene(self, scene_number, scene_key, video_path, *, scene_record, broll_record):
         source = Path(video_path)
@@ -186,7 +222,13 @@ class StoryCheckpoint:
 
     def flush(self, *, force=False):
         """Upload only new scenes and newly-created TTS cache entries."""
-        if not self.enabled or not self.pending_scenes:
+        if not self.enabled:
+            return False
+        new_tts = [
+            item for item in Path(self.tts_cache_dir).glob("*.mp3")
+            if self._uploaded_tts.get(item.name) != _sha256_file(item)
+        ]
+        if not self.pending_scenes and not new_tts:
             return False
         if not force and len(self.pending_scenes) < self.batch_size:
             return False
@@ -199,10 +241,6 @@ class StoryCheckpoint:
             (stage / "scenes").mkdir()
             for filename in self.pending_scenes:
                 shutil.copy2(self.scenes_dir / filename, stage / "scenes" / filename)
-            new_tts = [
-                item for item in Path(self.tts_cache_dir).glob("*.mp3")
-                if self._uploaded_tts.get(item.name) != _sha256_file(item)
-            ]
             if new_tts:
                 (stage / "tts").mkdir()
                 for item in new_tts:

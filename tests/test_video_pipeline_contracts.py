@@ -298,7 +298,14 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn('"end_seconds"', source)
         self.assertIn('"duration_seconds"', source)
         self.assertIn('"orientation": "horizontal"', source)
-        self.assertIn('"source": "Pixabay" if pixabay_seconds > 0 else "native_fallback"', source)
+        self.assertIn('"source": (', source)
+        self.assertIn('cached_broll_record.get("source")', source)
+        self.assertIn('"Pixabay" if pixabay_seconds > 0 else "native_fallback"', source)
+        self.assertLess(
+            source.index("checkpoint.load_scene_entry"),
+            source.index("production_core.resolve_scene_asset", source.index("checkpoint.load_scene_entry")),
+        )
+        self.assertIn("沿用已燒錄的視覺素材", source)
         self.assertIn('"pixabay_video_seconds"', source)
         self.assertIn('"pixabay_image_seconds"', source)
         self.assertIn('"native_fallback_seconds"', source)
