@@ -30,7 +30,7 @@ jobs:
       - name: Generate draft
         env:
           ARTICLE_URL: ${{ inputs.article_url }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          # Gemini is intentionally omitted to prevent unintended API billing.
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           TEST_MODE: "true"
           COMMUNITY_POST_OUTPUT: community_post_draft.json

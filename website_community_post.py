@@ -74,7 +74,7 @@ def make_draft(title,article,url):
     keys=list(dict.fromkeys(re.sub(r"\s+"," ",str(x)).strip().lstrip("#") for x in data.get("keywords",[]) if str(x).strip()))[:5]
     if not summary or not 3<=len(keys)<=5: raise ValueError("AI 摘要或關鍵字格式不合格")
     text=f"{summary}\n來源：{title}\n搜尋關鍵字：{'、'.join(keys)}\n文章連結：{url}"
-    count=len(f"{summary}來源：{title}搜尋關鍵字：{'、'.join(keys)}")
+    count=len(summary + "來源：" + title + "搜尋關鍵字：" + "、".join(keys) + "文章連結：")
     if count>300: raise ValueError(f"貼文超過 300 字：{count} 字，拒絕自動截斷")
     return {"summary":summary,"source_title":title,"source_url":url,"keywords":keys,"text":text,
             "character_count":count,"limit":300,"published":False,"mode":"DRAFT_ONLY"}
