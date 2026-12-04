@@ -121,7 +121,7 @@ def build_search_queries(keywords, max_queries=8):
     # A comma-separated/list input is already an editorially authored set of
     # concrete scenes. Do not broaden it with unrelated taxonomy fallbacks.
     explicit_scenes = isinstance(keywords, (list, tuple, set)) or (
-        isinstance(keywords, str) and bool(re.search(r"[,，;；\\n]", keywords))
+        isinstance(keywords, str) and bool(re.search(r"[,，;；\n]", keywords))
     )
 
     def add(target, value):
