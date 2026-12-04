@@ -766,6 +766,9 @@ class BrollEpisodeBudgetTests(unittest.TestCase):
 
         with patch.dict(os.environ, {
             "BROLL_MAX_DOWNLOADS": "",
+            "BROLL_MAX_VIDEO_SCORES": "",
+            "BROLL_MAX_IMAGE_SCORES": "",
+            "BROLL_MAX_SECONDS": "",
             "BROLL_MAX_IMAGE_API_REQUESTS": "",
         }):
             self.assertEqual(broll_budget._limit("downloads"), 180)
