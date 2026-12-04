@@ -133,6 +133,20 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
         self.assertIn("停止昂貴的逐頁動畫渲染", source)
 
 
+    def test_partial_tts_failure_flushes_completed_checkpoint_audio(self):
+        from unittest.mock import Mock
+
+        production_core = Mock()
+        production_core.synthesize_grouped_segments.side_effect = RuntimeError("TTS provider failed")
+        checkpoint = Mock()
+
+        with self.assertRaisesRegex(RuntimeError, "TTS provider failed"):
+            build_minimal_story._synthesize_story_dialogue_with_checkpoint(
+                production_core, [[("女", "第一句")], [("男", "第二句")]], checkpoint
+            )
+
+        checkpoint.flush.assert_called_once_with(force=True)
+
     def test_overlength_script_is_rejected_before_any_tts_synthesis(self):
         import inspect
         source = inspect.getsource(build_minimal_story.render_main_story)
