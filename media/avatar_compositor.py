@@ -63,6 +63,18 @@ def _full_avatar_animation_allowed(duration_seconds, max_seconds=None):
 from media.timeline import speaker_interval_expression as _interval_expression
 
 
+def _sample_reaction_intervals(items, limit):
+    """Keep representative moments across the full episode with a bounded filter graph."""
+    rows = list(items or [])
+    limit = max(1, int(limit))
+    if len(rows) <= limit:
+        return rows
+    if limit == 1:
+        return [rows[len(rows) // 2]]
+    indexes = [round(index * (len(rows) - 1) / (limit - 1)) for index in range(limit)]
+    return [rows[index] for index in indexes]
+
+
 def mux_speaker_avatars(
     video_path,
     audio_path,
@@ -109,20 +121,25 @@ def mux_speaker_avatars(
         talk_videos = {"cat": None, "dog": None}
     assets = create_speaker_avatars(talk_videos)
     reaction_intervals = reaction_intervals or {"cat": [], "dog": []}
+    # Sample reaction moments across the whole episode. The complete report/timeline
+    # remains intact, while the FFmpeg graph decodes a bounded number of clips.
+    cat_reaction_intervals = _sample_reaction_intervals(reaction_intervals.get("cat"), 8)
+    dog_reaction_intervals = _sample_reaction_intervals(reaction_intervals.get("dog"), 8)
+    cat_nod_smug_intervals = _sample_reaction_intervals(
+        reaction_intervals.get("cat_nod_smug"), 6
+    )
     reaction_videos = {
-        "cat": "cat_shocked_react.mp4" if reaction_intervals.get("cat") and os.path.isfile("cat_shocked_react.mp4") else None,
-        "dog": "dog_shocked_react.mp4" if reaction_intervals.get("dog") and os.path.isfile("dog_shocked_react.mp4") else None,
+        "cat": "cat_shocked_react.mp4" if cat_reaction_intervals and os.path.isfile("cat_shocked_react.mp4") else None,
+        "dog": "dog_shocked_react.mp4" if dog_reaction_intervals and os.path.isfile("dog_shocked_react.mp4") else None,
     }
-    # Cap separately decoded reaction inputs so long episodes keep a bounded FFmpeg graph.
-    cat_nod_smug_intervals = list(reaction_intervals.get("cat_nod_smug", []))[:6]
     cat_nod_smug_available = bool(cat_nod_smug_intervals) and os.path.isfile(
         "cat_think_nod_smug_ez.mp4"
     )
     cat_reacting = _interval_expression([
-        (item["start"], item["end"]) for item in reaction_intervals.get("cat", [])
+        (item["start"], item["end"]) for item in cat_reaction_intervals
     ]) if reaction_animation_enabled else "0"
     dog_reacting = _interval_expression([
-        (item["start"], item["end"]) for item in reaction_intervals.get("dog", [])
+        (item["start"], item["end"]) for item in dog_reaction_intervals
     ]) if reaction_animation_enabled else "0"
     cat_speaking = _interval_expression(speaker_intervals.get("F")) if full_animation_enabled else "0"
     dog_speaking = _interval_expression(speaker_intervals.get("M")) if full_animation_enabled else "0"
