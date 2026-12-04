@@ -1588,6 +1588,7 @@ def render_main_story(story, production_core=None):
                             image_types=preferred_image_types,
                             motion=scene["motion"],
                             cache_success=True,
+                            explicit_scenes=True,
                         )
                         reused = production_core.last_asset_reused
                 except Exception as error:
