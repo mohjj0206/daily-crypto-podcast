@@ -32,6 +32,11 @@ def _extract_source_sections(material):
     不能只找「一、」格式，否則主要章節會整批漏檢。
     """
     sections = _extract_transcript_act_sections(material)
+    # 若已找到真正含主持人口播的幕次，這份逐字稿就是本集的口播來源。
+    # 後段研究附錄中的 H1／中文編號標題不能混入「必須口播」清單。
+    if sections:
+        return sections
+
     fallback_subsections = []
     for line in (material or "").splitlines():
         stripped = line.strip()
