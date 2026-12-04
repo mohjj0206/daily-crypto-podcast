@@ -63,7 +63,7 @@ def fetch_article(url):
 
 def make_draft(title,article,url):
     prompt=f"""你是台灣專業加密貨幣媒體編輯。根據文章撰寫 YouTube 社群貼文。
-只輸出 JSON：{{"summary":"繁體中文摘要，2至3句","keywords":["3至5個搜尋關鍵字"]}}
+只輸出 JSON：{{"summary":"繁體中文摘要，3至5句，盡量提供背景、事件經過、技術解釋與影響","keywords":["3至5個搜尋關鍵字"]}}
 不得捏造事實、價格或推論；明確區分已證實事實與傳聞。
 標題：{title}
 網址：{url}
@@ -75,9 +75,9 @@ def make_draft(title,article,url):
     if not summary or not 3<=len(keys)<=5: raise ValueError("AI 摘要或關鍵字格式不合格")
     text=f"{summary}\n來源：{title}\n搜尋關鍵字：{'、'.join(keys)}\n文章連結：{url}"
     count=len(summary + "來源：" + title + "搜尋關鍵字：" + "、".join(keys) + "文章連結：")
-    if count>300: raise ValueError(f"貼文超過 300 字：{count} 字，拒絕自動截斷")
+    if count>500: raise ValueError(f"貼文超過 500 字：{count} 字，拒絕自動截斷")
     return {"summary":summary,"source_title":title,"source_url":url,"keywords":keys,"text":text,
-            "character_count":count,"limit":300,"published":False,"mode":"DRAFT_ONLY"}
+            "character_count":count,"limit":500,"published":False,"mode":"DRAFT_ONLY"}
 
 def main():
     url=os.getenv("ARTICLE_URL","").strip()
@@ -93,7 +93,7 @@ def main():
     print(f"字數：{draft['character_count']}/300；狀態：DRAFT_ONLY")
     with open(os.getenv("GITHUB_STEP_SUMMARY","/dev/null"),"a",encoding="utf-8") as f:
         f.write("# YouTube 社群貼文草稿\n\n"+draft["text"]+"\n\n")
-        f.write(f"**字數：{draft['character_count']}/300**\n\n**狀態：草稿，未發布**\n")
+        f.write(f"**字數：{draft['character_count']}/500**\n\n**狀態：草稿，未發布**\n")
 if __name__=="__main__":
     try: main()
     except Exception as e:
