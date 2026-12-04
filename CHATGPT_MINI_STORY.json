@@ -1,52 +1,43 @@
 {
   "schema_version": 1,
   "prepared_by": "ChatGPT",
-  "prepared_at": "2026-12-04T07:00:00+08:00",
+  "prepared_at": "2026-12-05T17:00:00+08:00",
   "source": {
     "file": "CHATGPT.TXT",
-    "sha256": "6cf08be835dddbc4a1ecf8b16b586813aedbe32114d5f539286842b10afdeefe"
+    "sha256": "725caf9c41f4039bf1bb703d12e287effe1bd06b90bd1eec00159906208fbd38"
   },
   "story": {
-    "topic_title": "RSA-2048 傳聞如何引爆比特幣恐慌？從 SHA-256、中本聰備援思路到 StarkWare 抗量子 L1",
-    "topic_summary": "拆解 RSA-2048 傳聞的傳播鏈、政府正式披露的後量子警訊、比特幣真正使用的密碼學，以及 StarkWare L1 研究與 STRK 價格敘事的界線。",
-    "broll_keywords": "RSA cryptography research laboratory, Bitcoin market selloff trading screens, Satoshi Nakamoto Bitcoin forum archive, StarkWare Starknet blockchain engineering, post quantum cryptography research",
-    "yt_title": "RSA-2048 被攻破了？比特幣為何暴跌、STRK 卻逆勢漲｜中本聰早有 SHA-256 備案？｜幣看深潛",
+    "topic_title": "比特幣歸零，加密市場會跟著消失嗎？",
+    "topic_summary": "比特幣不只有儲存價值；本集拆解 BTC 失去市場價值時，其他公鏈、穩定幣與鏈上金融是否仍有獨立需求與安全基礎。",
+    "broll_keywords": "bitcoin network documentary, cryptocurrency market liquidity, stablecoin payment infrastructure, blockchain validator security",
+    "yt_title": "比特幣如果歸零，加密貨幣市場還能存在嗎？",
     "opening": [
       {
         "role": "男",
-        "text": "汪！比特幣暴跌、RSA-2048 傳聞、政府要求加速抗量子升級，還有 STRK 逆勢上漲。本汪先問一句：到底是哪一把密碼鎖出事了？"
+        "text": "[debate] 假設明天醒來，比特幣的市場價格真的跌到零，交易所沒有買盤，加密貨幣市場會不會一起消失？還是說，沒有比特幣，穩定幣、以太坊和鏈上金融仍然能活下去？"
       },
       {
         "role": "女",
-        "text": "先別急著把所有警報接成同一條線。本喵今天要把傳聞、官方確認、比特幣真正使用的演算法，以及市場交易的抗量子故事逐一拆開。"
+        "text": "這題不能只用支持或反對比特幣回答。我們要分清楚比特幣提供哪些功能、價格依靠什麼，以及歸零究竟是需求消失、流動性枯竭，還是網路安全與共識崩潰。三種情境，對整個產業的衝擊完全不同。"
       }
     ],
-    "closing_title": "傳聞不是破解證據，準備也不能等到危機發生",
+    "closing_title": "BTC 歸零不等於所有區塊鏈歸零，但市場傳染不可低估",
     "closing": [
       {
-        "role": "男",
-        "text": "今天的答案很清楚：沒有公開證據證明 RSA-2048 已被實用破解，更不能因此說比特幣已經被攻破。"
-      },
-      {
         "role": "女",
-        "text": "但政府已確認有新研究影響部分現行密碼系統，並要求加速後量子遷移。比特幣仍要面對簽章升級、舊幣遷移與社群治理；Starknet 的抗量子路線也還有依賴與工程工作未完成。"
+        "text": "本集結論不是比特幣永遠不會失敗，也不是其他公鏈一定能接棒。現有證據支持的是：BTC 歸零不必然讓所有加密網路在技術上停止，但市場與金融傳染可能非常劇烈。真正的分水嶺，是其他系統有沒有獨立使用需求、可持續的安全預算，以及可信的資產與治理安排。"
       },
       {
         "role": "男",
-        "text": "本汪今天學到，聽到「加密出事」先不要亂咬新聞標題，先問它是哪一種演算法、哪一個證據、哪一個階段。"
-      },
-      {
-        "role": "女",
-        "text": "追蹤原始資料，分清已確認與未知，也別把代幣短期漲跌當成技術保證。這裡是《幣看深潛》，我們下集見。"
+        "text": "本汪今天巡邏完畢，提醒大家不要只盯著代幣價格，也要看誰在使用、誰在付費、誰在維護安全。這裡是《幣看深潛》，我們下集見！"
       }
     ],
     "slides": [
       {
-        "big": "比特幣最可怕的敵人，可能不是你以為的那一個",
+        "big": "比特幣只有儲存價值嗎？先回到它原本要",
         "lines": [
-          "如果有一天，有人告訴你，比特幣真正的死穴不是大家一直在討論的 ECDSA",
-          "先不要急著替比特幣寫訃聞。這個說法值得研究，但要把它拆成兩個層次。",
-          "所以我們今天不是要問「比特幣是不是完蛋」，而是要問：比特幣到底靠哪幾把鎖"
+          "假設明天醒來，比特幣的市場價格真的跌到零，交易所沒有買盤，加密貨幣市場會不會",
+          "這題不能只用支持或反對比特幣回答。我們要分清楚比特幣提供哪些功能、價格依靠什"
         ],
         "layout": "evidence",
         "flow_steps": [],
@@ -54,43 +45,30 @@
         "chart": null,
         "visual_type": "broll",
         "composition": "side_panel",
-        "visual_query": "bitcoin blockchain finance documentary",
-        "visual_prompt": "以紀錄片方式呈現「比特幣最可怕的敵人，可能不是你以為的那一個」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
+        "visual_query": "bitcoin whitepaper peer to peer payment research",
+        "visual_prompt": "早期電子現金研究文件與筆記型電腦的紀錄片畫面。",
         "motion": "slow_zoom_in",
-        "overlay_text": "比特幣最可怕的敵人，可能不是你以為的那一個",
+        "overlay_text": "假設明天醒來，比特幣的市場價格真的跌到零，交易所沒有買盤，加密貨幣市場會",
         "emphasis_words": [],
         "source_sections": [
-          "第一幕：比特幣最可怕的敵人，可能不是你以為的那一個"
+          "第一幕：比特幣只有儲存價值嗎？先回到它原本要解決的問題"
         ],
         "dialogue": [
           {
             "role": "男",
-            "text": "如果有一天，有人告訴你，比特幣真正的死穴不是大家一直在討論的 ECDSA，而是 SHA-256，你第一個反應會是什麼？是不是覺得：完了，連挖礦用的底層雜湊函式都可能被破解，那比特幣是不是就真的要結束了？"
+            "text": "[debate] 假設明天醒來，比特幣的市場價格真的跌到零，交易所沒有買盤，加密貨幣市場會不會一起消失？還是說，沒有比特幣，穩定幣、以太坊和鏈上金融仍然能活下去？"
           },
           {
             "role": "女",
-            "text": "先不要急著替比特幣寫訃聞。這個說法值得研究，但要把它拆成兩個層次。"
-          },
-          {
-            "role": "男",
-            "text": "汪，我的訃聞稿先收起來；連 SHA-256 都還沒蓋章，怎麼能先宣布比特幣退場？"
-          },
-          {
-            "role": "女",
-            "text": "本喵同意先別急著寫訃聞，先把兩把鎖分清楚再說。"
-          },
-          {
-            "role": "男",
-            "text": "所以我們今天不是要問「比特幣是不是完蛋」，而是要問：比特幣到底靠哪幾把鎖在保護？"
+            "text": "這題不能只用支持或反對比特幣回答。我們要分清楚比特幣提供哪些功能、價格依靠什麼，以及歸零究竟是需求消失、流動性枯竭，還是網路安全與共識崩潰。三種情境，對產業的衝擊完全不同。"
           }
         ]
       },
       {
-        "big": "先理解 SHA-256，才知道所謂「真正死穴」有多嚴重",
+        "big": "比特幣只有儲存價值嗎？先回到它原本要",
         "lines": [
-          "我們先從 SHA-256 開始。很多人知道比特幣挖礦要一直算雜湊，但不一",
-          "比特幣礦工要把區塊標頭等資料輸入 SHA-256，透過不斷調整 nonc",
-          "所以礦工不是在解一道有標準答案的數學題，而是在反覆試不同的輸入。"
+          "很多人介紹比特幣，第一個標籤就是數位黃金：總量有限、沒有中央銀行、可以自己保",
+          "2008 年中本聰發表的白皮書，標題是《Bitcoin: A Peer-to"
         ],
         "layout": "comparison",
         "flow_steps": [],
@@ -98,147 +76,475 @@
         "chart": null,
         "visual_type": "broll",
         "composition": "side_panel",
-        "visual_query": "quantum computing cryptography bitcoin research",
-        "visual_prompt": "以紀錄片方式呈現「先理解 SHA-256，才知道所謂「真正死穴」有多嚴重」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
+        "visual_query": "bitcoin node public ledger transaction verification server",
+        "visual_prompt": "真實節點設備與公開帳本驗證操作，不加入虛構交易數字。",
         "motion": "slow_pan_left",
-        "overlay_text": "先理解 SHA-256，才知道所謂「真正死穴」有多嚴重",
+        "overlay_text": "很多人介紹比特幣，第一個標籤就是數位黃金：總量有限、沒有中央銀行、可以自",
         "emphasis_words": [],
         "source_sections": [
-          "第二幕：先理解 SHA-256，才知道所謂「真正死穴」有多嚴重"
+          "第一幕：比特幣只有儲存價值嗎？先回到它原本要解決的問題"
         ],
         "dialogue": [
           {
             "role": "男",
-            "text": "我們先從 SHA-256 開始。很多人知道比特幣挖礦要一直算雜湊，但不一定知道礦工到底在算什麼。"
+            "text": "很多人介紹比特幣，第一個標籤就是數位黃金：總量有限、沒有中央銀行、可以自己保管。久而久之，好像只剩下買進、放進錢包、等待升值。但如果只把它當成儲值商品，我們就忽略了它原本想解決的問題。"
           },
           {
             "role": "女",
-            "text": "比特幣礦工要把區塊標頭等資料輸入 SHA-256，透過不斷調整 nonce，以及必要時調整其他區塊欄位，尋找一個符合當前難度目標的雜湊結果。你可以想像成一場全球抽獎：每一次計算都是一次嘗試，輸出值必須小於某個門檻，才算找到有效區塊。"
-          },
-          {
-            "role": "男",
-            "text": "所以礦工不是在解一道有標準答案的數學題，而是在反覆試不同的輸入。"
+            "text": "2008 年中本聰發表的白皮書，標題是《Bitcoin: A Peer-to-Peer Electronic Cash System》，也就是點對點電子現金系統。它要處理的是網路付款如何在沒有金融機構替雙重支付背書的情況下完成。比特幣因此同時是一套公開帳本、交易排序與結算系統，以及可以自行保管和轉移的原生資產。儲存價值是後來形成的重要市場角色，不是唯一的協議功能。"
           }
         ]
       },
       {
-        "big": "RSA 與比特幣簽章不是同一把密碼鎖",
+        "big": "比特幣只有儲存價值嗎？先回到它原本要",
         "lines": [
-          "RSA：大整數分解問題",
-          "Bitcoin：secp256k1 橢圓曲線簽章",
-          "SHA-256：雜湊與工作量證明"
+          "所以要拆開兩件事：網路能做什麼，和市場願意給 BTC 多少價格。節點能驗證交",
+          "沒錯。比特幣提供不必先取得銀行許可、可以自行驗證的價值轉移方式，但使用體驗仍"
         ],
-        "layout": "comparison",
-        "flow_steps": [],
+        "layout": "process_flow",
+        "flow_steps": [
+          "使用者提出需求並發起交易",
+          "網路依共識規則驗證與排序",
+          "費用與獎勵支撐網路安全"
+        ],
         "metrics": [],
         "chart": null,
         "visual_type": "broll",
         "composition": "side_panel",
-        "visual_query": "cryptography engineer analyzing RSA public key algorithms computer terminal",
-        "visual_prompt": "真實研究室與密碼學工程師檢視公開金鑰演算法的紀錄片畫面，近景拍攝螢幕數學與程式碼。",
+        "visual_query": "bitcoin mining supply issuance ASIC facility",
+        "visual_prompt": "比特幣礦場與挖礦設備，呈現發行規則與供給機制。",
         "motion": "slow_zoom_out",
-        "overlay_text": "RSA 與比特幣簽章不是同一把密碼鎖",
+        "overlay_text": "所以要拆開兩件事：網路能做什麼，和市場願意給 BTC 多少價格。節點能驗",
         "emphasis_words": [],
         "source_sections": [
-          "第三幕：ECDSA、Schnorr 與 SHA-256，三種東西不能混成一團"
+          "第一幕：比特幣只有儲存價值嗎？先回到它原本要解決的問題"
         ],
         "dialogue": [
           {
             "role": "男",
-            "text": "[analytical] 先把三把鎖分開：RSA 用大整數分解問題；比特幣交易授權主要用 secp256k1 橢圓曲線簽章，早期是 ECDSA，Taproot 使用 Schnorr；SHA-256 則參與工作量證明與多種雜湊承諾。RSA 傳聞不能直接等同比特幣私鑰被破解。"
+            "text": "所以要拆開兩件事：網路能做什麼，和市場願意給 BTC 多少價格。節點能驗證交易，不代表幣價一定上漲；價格很高，也不代表每個人都拿它買東西。"
           },
           {
             "role": "女",
-            "text": "[serious] 即使有人找到 RSA 實用分解方法，也不能直接推導 secp256k1 私鑰；威脅比特幣簽章必須對橢圓曲線離散對數問題有可行攻擊。SHA-256 又是另一個問題。把三者混在一起，才會把未證實傳聞擴大成比特幣已失守。"
+            "text": "沒錯。比特幣提供不必先取得銀行許可、可以自行驗證的價值轉移方式，但使用體驗仍受區塊空間、交易費、確認時間、保管風險和價格波動影響。它能提供某些金融功能，不等於每一種功能都比傳統支付更便宜、更快或更適合所有人。"
           }
         ]
       },
       {
-        "big": "RSA-2048 傳聞如何從聽說變成恐慌",
+        "big": "稀缺性不會自動變成價值，市場還需要需",
         "lines": [
-          "沒有公開分解金鑰或可重現攻擊",
-          "Anthropic 格密碼研究不是 RSA 破解",
-          "政府確認新發現，但評估尚非立即廣泛威脅"
+          "比特幣最有名的規則，是供給上限約兩千一百萬枚，新幣透過區塊補貼發行，補貼約每",
+          "價值仍然需要需求。持有人必須相信它可以被安全保管、轉移、驗證，而且未來仍有人"
         ],
-        "layout": "timeline",
+        "layout": "timeline_steps",
         "flow_steps": [],
         "metrics": [],
         "chart": null,
         "visual_type": "broll",
         "composition": "side_panel",
-        "visual_query": "cryptography incident review group researchers conference cybersecurity briefing",
-        "visual_prompt": "真實會議、研究人員檢視論文與政府網路安全公告的紀錄片素材，不製作假新聞現場。",
+        "visual_query": "bitcoin market liquidity order book financial trading",
+        "visual_prompt": "交易市場深度與交易員螢幕，呈現需求和流動性。",
+        "motion": "slow_pan_right",
+        "overlay_text": "比特幣最有名的規則，是供給上限約兩千一百萬枚，新幣透過區塊補貼發行，補貼",
+        "emphasis_words": [],
+        "source_sections": [
+          "第二幕：稀缺性不會自動變成價值，市場還需要需求與信任"
+        ],
+        "dialogue": [
+          {
+            "role": "男",
+            "text": "比特幣最有名的規則，是供給上限約兩千一百萬枚，新幣透過區塊補貼發行，補貼約每二十一萬個區塊減半。這讓未來供給路徑相對透明，但稀少本身不會自動讓東西值錢。"
+          },
+          {
+            "role": "女",
+            "text": "價值仍然需要需求。持有人必須相信它可以被安全保管、轉移、驗證，而且未來仍有人願意接受。流動性、交易深度、錢包與託管服務、商家接受度、監管環境和社會共識，都會影響需求。稀缺規則可以被程式驗證，卻不能保證市場永遠願意付出正價格。"
+          }
+        ]
+      },
+      {
+        "big": "稀缺性不會自動變成價值，市場還需要需",
+        "lines": [
+          "那比特幣的價值是不是只靠大家相信它有價值？聽起來很像大家相信就有，不相信就沒",
+          "信任不是憑空喊口號。它部分來自開源程式、節點共同執行規則、工作量證明、透明發"
+        ],
+        "layout": "comparison",
+        "flow_steps": [],
+        "metrics": [],
+        "chart": null,
+        "visual_type": "broll",
+        "composition": "side_panel",
+        "visual_query": "bitcoin wallet cross border payment documentary",
+        "visual_prompt": "使用者自行保管錢包與跨境轉帳的真實紀錄片場景。",
         "motion": "slow_zoom_in",
-        "overlay_text": "RSA-2048 傳聞如何從聽說變成恐慌",
+        "overlay_text": "那比特幣的價值是不是只靠大家相信它有價值？聽起來很像大家相信就有，不相信",
         "emphasis_words": [],
         "source_sections": [
-          "第四幕：Anthropic 到底研究出了什麼？沒有破解比特幣，也不是破解 RSA"
+          "第二幕：稀缺性不會自動變成價值，市場還需要需求與信任"
         ],
         "dialogue": [
           {
             "role": "男",
-            "text": "[debate] RSA-2048 傳聞怎麼被放大？最初沒有公開論文、沒有被分解的 2048 位金鑰，也沒有實驗室承認。社群先傳出前沿 AI 實驗室有密碼學突破，接著名人回覆聽過傳聞，標題就逐漸把「聽說」寫成「破解」。"
+            "text": "那比特幣的價值是不是只靠大家相信它有價值？聽起來很像大家相信就有，不相信就沒有。"
           },
           {
             "role": "女",
-            "text": "[analytical] Reuters 11 月 30 日查證指出，沒有公開證據證明 RSA-2048 已被分解。Anthropic 同期格密碼研究的對象也不是 RSA。查證要追問：有沒有公開金鑰、可重現方法、論文、程式碼，以及獨立研究者驗證？"
+            "text": "信任不是憑空喊口號。它部分來自開源程式、節點共同執行規則、工作量證明、透明發行機制，以及多年形成的流動性和基礎設施。但這些條件也不是永遠不會改變。Bitcoin.org 官方 FAQ 承認，技術失敗、競爭貨幣和政治因素，都可能使比特幣失去價值。比特汪，你先別把稀缺當成永動機。"
           },
           {
             "role": "男",
-            "text": "但 12 月 2 日政府與科技公司又發出警訊，這是不是代表傳聞被證實？"
-          },
-          {
-            "role": "女",
-            "text": "[serious] 不能跳躍推論。ONCD、NSA、CISA 確認業界披露影響部分現行密碼系統的新發現，同一聲明卻表示，當前評估尚未構成立即且廣泛威脅。加速後量子遷移是風險管理，不等於宣布 RSA-2048 或比特幣已被攻破。"
+            "text": "汪！本汪把「總量有限」貼在狗碗上了，但本喵提醒得對，碗很稀有，不代表每天都有人願意買裡面的飼料。"
           }
         ]
       },
       {
-        "big": "為什麼銀行可能比比特幣更頭痛？",
+        "big": "比特幣的其他角色——結算、抵押品與市",
         "lines": [
-          "第二篇 Anthropic 相關報導提出一個很有意思的觀點：這次格密碼的",
-          "因為銀行、支付網路、政府機關與大型企業，已經在大量系統裡部署或準備部署後",
-          "例如？"
+          "除了長期持有，BTC 也能在公開網路上轉移，讓使用者不必完全依賴單一金融機構",
+          "它還是許多交易所、基金和投資人的市場基準，也被部分借貸、衍生品和資產負債表當"
         ],
-        "layout": "process",
+        "layout": "evidence",
         "flow_steps": [],
         "metrics": [],
         "chart": null,
         "visual_type": "broll",
         "composition": "side_panel",
-        "visual_query": "bank cybersecurity data center infrastructure",
-        "visual_prompt": "以紀錄片方式呈現「為什麼銀行可能比比特幣更頭痛？」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
+        "visual_query": "crypto collateral lending risk management trading desk",
+        "visual_prompt": "機構風控人員檢視抵押品與保證金報表。",
         "motion": "slow_pan_left",
-        "overlay_text": "為什麼銀行可能比比特幣更頭痛？",
+        "overlay_text": "除了長期持有，BTC 也能在公開網路上轉移，讓使用者不必完全依賴單一金融",
         "emphasis_words": [],
         "source_sections": [
-          "第五幕：為什麼銀行可能比比特幣更頭痛？"
+          "第三幕：比特幣的其他角色——結算、抵押品與市場基準"
         ],
         "dialogue": [
           {
             "role": "男",
-            "text": "第二篇 Anthropic 相關報導提出一個很有意思的觀點：這次格密碼的研究，銀行和傳統金融可能比比特幣更頭痛。為什麼？"
+            "text": "除了長期持有，BTC 也能在公開網路上轉移，讓使用者不必完全依賴單一金融機構的帳本。這對跨境移轉、自行保管和某些金融限制環境可能有意義。不過主鏈區塊空間有限，交易費會隨需求變動，價格波動也讓它不一定適合日常標價。"
           },
           {
             "role": "女",
-            "text": "因為銀行、支付網路、政府機關與大型企業，已經在大量系統裡部署或準備部署後量子密碼。它們的問題不只是「有沒有更安全的演算法」，而是如何把演算法換進幾十年累積的軟硬體架構裡。"
-          },
-          {
-            "role": "男",
-            "text": "例如？"
-          },
-          {
-            "role": "女",
-            "text": "銀行的網路通訊、TLS 握手、憑證簽章、硬體安全模組、晶片卡、跨境支付報文、備援系統、舊式主機、第三方供應商，都可能依賴不同的密碼套件。"
+            "text": "它還是許多交易所、基金和投資人的市場基準，也被部分借貸、衍生品和資產負債表當作抵押品或儲備。這些用途都依賴市場深度。抵押品如果突然失去流動性，借貸協議可能提高折扣、追加保證金或清算部位；交易所也可能面臨客戶提款與資產負債表壓力。"
           }
         ]
       },
       {
-        "big": "比特幣到底會不會被量子電腦攻破？",
+        "big": "比特幣的其他角色——結算、抵押品與市",
         "lines": [
-          "我們現在把問題收斂回來。比特幣會不會被量子電腦攻破？",
-          "最精確的回答是：未來足夠強大的、具備錯誤修正能力的量子電腦，理論上可能威",
-          "那 SHA-256 呢？"
+          "所以即使其他公鏈沒有使用比特幣挖礦機制，BTC 崩跌也可能先透過投資人情緒、",
+          "對，但要區分經濟連動和技術依賴。市場恐慌時，資產相關性可能升高，資金會一起撤"
+        ],
+        "layout": "process_flow",
+        "flow_steps": [
+          "使用者提出需求並發起交易",
+          "網路依共識規則驗證與排序",
+          "費用與獎勵支撐網路安全"
+        ],
+        "metrics": [],
+        "chart": null,
+        "visual_type": "broll",
+        "composition": "side_panel",
+        "visual_query": "cryptocurrency market crash empty trading screens",
+        "visual_prompt": "市場流動性急縮的抽象金融市場畫面，不呈現虛構價格。",
+        "motion": "slow_zoom_out",
+        "overlay_text": "所以即使其他公鏈沒有使用比特幣挖礦機制，BTC 崩跌也可能先透過投資人情",
+        "emphasis_words": [],
+        "source_sections": [
+          "第三幕：比特幣的其他角色——結算、抵押品與市場基準"
+        ],
+        "dialogue": [
+          {
+            "role": "男",
+            "text": "所以即使其他公鏈沒有使用比特幣挖礦機制，BTC 崩跌也可能先透過投資人情緒、交易對、槓桿和抵押品傳染。"
+          },
+          {
+            "role": "女",
+            "text": "對，但要區分經濟連動和技術依賴。市場恐慌時，資產相關性可能升高，資金會一起撤出；這不代表每條鏈的程式碼都需要 BTC 才能出塊。比特汪，你可以把 BTC 想成市場裡重要的主幹道，但不能說每一條巷子都鋪在同一塊柏油上。"
+          },
+          {
+            "role": "男",
+            "text": "收到！本汪把地圖攤開，不再把每個路口都畫成比特幣專用道。"
+          }
+        ]
+      },
+      {
+        "big": "所謂比特幣歸零，其實是三種不同的災難",
+        "lines": [
+          "現在進入最極端的假設：BTC 價格歸零。但這句話至少可能代表三件事。第一，市",
+          "嚴格來說，只要還有任何買家願意用正價格買入，就不是數學意義上的零。這裡的歸零"
+        ],
+        "layout": "comparison",
+        "flow_steps": [],
+        "metrics": [],
+        "chart": null,
+        "visual_type": "broll",
+        "composition": "side_panel",
+        "visual_query": "blockchain cybersecurity operations center nodes",
+        "visual_prompt": "資安研究人員檢視區塊鏈節點與共識監控設備。",
+        "motion": "slow_pan_right",
+        "overlay_text": "現在進入最極端的假設：BTC 價格歸零。但這句話至少可能代表三件事。第一",
+        "emphasis_words": [],
+        "source_sections": [
+          "第四幕：所謂比特幣歸零，其實是三種不同的災難"
+        ],
+        "dialogue": [
+          {
+            "role": "男",
+            "text": "現在進入最極端的假設：BTC 價格歸零。但這句話至少可能代表三件事。第一，市場需求大幅消失，報價接近零；第二，流動性完全枯竭，找不到可信成交價格；第三，比特幣網路的共識、安全或社會協調機制也一起失效。"
+          },
+          {
+            "role": "女",
+            "text": "嚴格來說，只要還有任何買家願意用正價格買入，就不是數學意義上的零。這裡的歸零是思想實驗，指有效市場與可交換價值幾乎消失。市場需求崩潰，不等於節點立刻停止運作；反過來，若密碼學或共識遭到根本破壞，價格下跌可能只是更深層故障的表面結果。"
+          }
+        ]
+      },
+      {
+        "big": "所謂比特幣歸零，其實是三種不同的災難",
+        "lines": [
+          "如果只是大家不再想持有 BTC，但節點、礦工和交易仍繼續運作，網路可能還會存",
+          "因此，討論歸零一定要先問原因。偏好轉移主要打擊需求；安全事故會打擊信任與結算"
+        ],
+        "layout": "evidence",
+        "flow_steps": [],
+        "metrics": [],
+        "chart": null,
+        "visual_type": "broll",
+        "composition": "side_panel",
+        "visual_query": "crypto exchange liquidation margin call risk office",
+        "visual_prompt": "交易所風控團隊監控清算與流動性指標。",
+        "motion": "slow_zoom_in",
+        "overlay_text": "如果只是大家不再想持有 BTC，但節點、礦工和交易仍繼續運作，網路可能還",
+        "emphasis_words": [],
+        "source_sections": [
+          "第四幕：所謂比特幣歸零，其實是三種不同的災難"
+        ],
+        "dialogue": [
+          {
+            "role": "男",
+            "text": "如果只是大家不再想持有 BTC，但節點、礦工和交易仍繼續運作，網路可能還會存在一段時間。可是如果攻擊者能竄改交易歷史，或社群無法就修補方案達成共識，那就不是單純的市場熊市。"
+          },
+          {
+            "role": "女",
+            "text": "因此，討論歸零一定要先問原因。偏好轉移主要打擊需求；安全事故會打擊信任與結算可靠性；制度性退潮則可能讓交易所、託管商、銀行通道和穩定幣發行人同時收縮。三種情境不能混成一句「比特幣沒了，所以區塊鏈全滅」。"
+          }
+        ]
+      },
+      {
+        "big": "BTC 崩跌會怎麼傳染？槓桿、抵押品",
+        "lines": [
+          "第一條傳染路徑是市場定價。BTC 長期是加密市場的重要基準資產，交易對、基金",
+          "第二條是槓桿與抵押品。若 BTC 被拿來借貸或作為保證金，價格急跌可能觸發追"
+        ],
+        "layout": "timeline_steps",
+        "flow_steps": [],
+        "metrics": [],
+        "chart": null,
+        "visual_type": "broll",
+        "composition": "side_panel",
+        "visual_query": "financial institution custody bitcoin ETF portfolio",
+        "visual_prompt": "金融機構託管與投資組合風險檢視場景。",
+        "motion": "slow_pan_left",
+        "overlay_text": "第一條傳染路徑是市場定價。BTC 長期是加密市場的重要基準資產，交易對、",
+        "emphasis_words": [],
+        "source_sections": [
+          "第五幕：BTC 崩跌會怎麼傳染？槓桿、抵押品與金融機構"
+        ],
+        "dialogue": [
+          {
+            "role": "男",
+            "text": "第一條傳染路徑是市場定價。BTC 長期是加密市場的重要基準資產，交易對、基金配置和投資人風險模型都可能參考它。當基準資產失去信任，資金未必會冷靜地逐一比較每條鏈，而可能先全面撤出。"
+          },
+          {
+            "role": "女",
+            "text": "第二條是槓桿與抵押品。若 BTC 被拿來借貸或作為保證金，價格急跌可能觸發追加保證金和清算，迫使參與者出售 ETH、其他代幣或流動性資產。第三條是交易所、基金與託管商的資產負債表：客戶提款、抵押品折價和交易中斷，會讓單一資產風險擴大成機構流動性風險。"
+          }
+        ]
+      },
+      {
+        "big": "BTC 崩跌會怎麼傳染？槓桿、抵押品",
+        "lines": [
+          "那這種衝擊會不會一路傳到傳統金融？",
+          "傳導程度取決於金融機構持有多少相關資產、產品如何設計，以及託管、借貸和衍生品"
+        ],
+        "layout": "comparison",
+        "flow_steps": [],
+        "metrics": [
+          {
+            "label": "兩大穩定幣合計市值",
+            "value": "約 USD 260B",
+            "detail": "IMF 文章引用的 2025 年當時資料，非今日即時市值",
+            "source": "IMF, 2025-12-04"
+          }
+        ],
+        "chart": null,
+        "visual_type": "broll",
+        "composition": "side_panel",
+        "visual_query": "stablecoin cross border remittance smartphone wallet",
+        "visual_prompt": "使用者透過手機錢包進行跨境匯款的真實場景。",
+        "motion": "slow_zoom_out",
+        "overlay_text": "那這種衝擊會不會一路傳到傳統金融？",
+        "emphasis_words": [],
+        "source_sections": [
+          "第五幕：BTC 崩跌會怎麼傳染？槓桿、抵押品與金融機構"
+        ],
+        "dialogue": [
+          {
+            "role": "男",
+            "text": "那這種衝擊會不會一路傳到傳統金融？"
+          },
+          {
+            "role": "女",
+            "text": "傳導程度取決於金融機構持有多少相關資產、產品如何設計，以及託管、借貸和衍生品曝險。劍橋替代金融研究中心 2026 年報告指出，比特幣與受監管金融產品的連結，讓網路安全風險可能透過信心、保證金和結算中斷傳到更廣市場。這是風險路徑分析，不代表傳統金融一定因此崩潰。"
+          },
+          {
+            "role": "男",
+            "text": "本汪先把警報器打開，但不把每個金融機構都判成同一艘船。"
+          }
+        ]
+      },
+      {
+        "big": "沒有 BTC，穩定幣與智能合約還能運",
+        "lines": [
+          "加密市場不只有 BTC。穩定幣通常以美元等法幣計價，透過銀行存款、短期國債或",
+          "IMF 在 2025 年 12 月文章引用當時資料指出，兩大穩定幣合計市值約"
+        ],
+        "layout": "evidence",
+        "flow_steps": [],
+        "metrics": [],
+        "chart": null,
+        "visual_type": "broll",
+        "composition": "side_panel",
+        "visual_query": "stablecoin reserve treasury bills banking custody",
+        "visual_prompt": "金融機構檢視短期國債與穩定幣儲備資產。",
+        "motion": "slow_pan_right",
+        "overlay_text": "加密市場不只有 BTC。穩定幣通常以美元等法幣計價，透過銀行存款、短期國",
+        "emphasis_words": [],
+        "source_sections": [
+          "第六幕：沒有 BTC，穩定幣與智能合約還能運作嗎？"
+        ],
+        "dialogue": [
+          {
+            "role": "男",
+            "text": "加密市場不只有 BTC。穩定幣通常以美元等法幣計價，透過銀行存款、短期國債或其他儲備安排支撐兌付。它們被用於交易結算、跨境轉移、交易所出入金和 DeFi 抵押，價值來源主要是發行人的儲備、贖回能力、法律安排與使用者信心，而不是 BTC 的稀缺性。"
+          },
+          {
+            "role": "女",
+            "text": "IMF 在 2025 年 12 月文章引用當時資料指出，兩大穩定幣合計市值約 USD 260 billion，2024 年交易量約 USD 23 trillion，較前一年增加 90%。要注意，交易量不是終端消費者支付額，可能包含交易所成交、套利、DeFi 和自動化轉帳。這說明穩定幣有自己的使用場景，但不能證明它已取代傳統支付。"
+          }
+        ]
+      },
+      {
+        "big": "沒有 BTC，穩定幣與智能合約還能運",
+        "lines": [
+          "那以太坊這類智能合約平台呢？只要 BTC 歸零，智能合約是不是還能照常執行？",
+          "從技術架構看，Ethereum 有自己的帳戶狀態、執行環境和權益證明共識；驗"
+        ],
+        "layout": "process_flow",
+        "flow_steps": [
+          "使用者提出需求並發起交易",
+          "網路依共識規則驗證與排序",
+          "費用與獎勵支撐網路安全"
+        ],
+        "metrics": [],
+        "chart": null,
+        "visual_type": "broll",
+        "composition": "side_panel",
+        "visual_query": "ethereum proof of stake validator server racks",
+        "visual_prompt": "權益證明驗證者機房與節點監控實景。",
+        "motion": "slow_zoom_in",
+        "overlay_text": "那以太坊這類智能合約平台呢？只要 BTC 歸零，智能合約是不是還能照常執",
+        "emphasis_words": [],
+        "source_sections": [
+          "第六幕：沒有 BTC，穩定幣與智能合約還能運作嗎？"
+        ],
+        "dialogue": [
+          {
+            "role": "男",
+            "text": "那以太坊這類智能合約平台呢？只要 BTC 歸零，智能合約是不是還能照常執行？"
+          },
+          {
+            "role": "女",
+            "text": "從技術架構看，Ethereum 有自己的帳戶狀態、執行環境和權益證明共識；驗證者質押 ETH 參與出塊與驗證，並可能因不誠實行為遭到罰沒。智能合約不需要 BTC 當作每筆交易的底層燃料。但技術能執行不等於經濟上一定存活，還要看用戶、費用收入、流動性、開發者和安全誘因是否持續。"
+          },
+          {
+            "role": "男",
+            "text": "所以 BTC 不見了，程式碼不會自動跟著拔插頭；但如果使用者和資金都離開，機房還亮著燈也不代表生意做得下去。"
+          }
+        ]
+      },
+      {
+        "big": "其他公鏈能否獨立存活？關鍵是自己的安",
+        "lines": [
+          "要判斷其他公鏈能不能活，不能只看它們是不是比比特幣更快、手續費更低。真正要問",
+          "不同共識機制的安全預算不同。比特幣透過區塊補貼和交易手續費支付礦工；Ethe"
+        ],
+        "layout": "comparison",
+        "flow_steps": [],
+        "metrics": [
+          {
+            "label": "交易費占礦工收入",
+            "value": "0.67%",
+            "detail": "截至 2026-10-04 的 90 天平均",
+            "source": "Cambridge CCAF, 2026"
+          }
+        ],
+        "chart": null,
+        "visual_type": "broll",
+        "composition": "side_panel",
+        "visual_query": "smart contract developer blockchain code laptop",
+        "visual_prompt": "工程師檢視智能合約程式碼與測試環境。",
+        "motion": "slow_pan_left",
+        "overlay_text": "要判斷其他公鏈能不能活，不能只看它們是不是比比特幣更快、手續費更低。真正",
+        "emphasis_words": [],
+        "source_sections": [
+          "第七幕：其他公鏈能否獨立存活？關鍵是自己的安全預算"
+        ],
+        "dialogue": [
+          {
+            "role": "男",
+            "text": "要判斷其他公鏈能不能活，不能只看它們是不是比比特幣更快、手續費更低。真正要問的是：使用者為什麼需要它？有沒有願意持續付費的應用？資產是否有流動性？網路遭遇攻擊時，驗證者或礦工是否有足夠誘因維持安全？"
+          },
+          {
+            "role": "女",
+            "text": "不同共識機制的安全預算不同。比特幣透過區塊補貼和交易手續費支付礦工；Ethereum 的權益證明則以質押資產、獎勵與罰沒機制約束驗證者。它們都需要經濟誘因，但不能把不同鏈的安全成本直接畫上等號。原生代幣價格下跌會影響獎勵購買力，實際影響仍取決於費用收入、質押分布、成本和治理。"
+          }
+        ]
+      },
+      {
+        "big": "其他公鏈能否獨立存活？關鍵是自己的安",
+        "lines": [
+          "比特幣自己也有安全預算問題。劍橋 CCAF 2026 年報告指出，在截至 2",
+          "這代表在該觀察期間，礦工收入仍高度依賴區塊補貼，手續費市場還沒有穩定接手。這"
+        ],
+        "layout": "evidence",
+        "flow_steps": [],
+        "metrics": [],
+        "chart": null,
+        "visual_type": "broll",
+        "composition": "side_panel",
+        "visual_query": "bitcoin mining ASIC data center electricity infrastructure",
+        "visual_prompt": "比特幣礦機、電力與散熱設備的紀錄片畫面。",
+        "motion": "slow_zoom_out",
+        "overlay_text": "比特幣自己也有安全預算問題。劍橋 CCAF 2026 年報告指出，在截至",
+        "emphasis_words": [],
+        "source_sections": [
+          "第七幕：其他公鏈能否獨立存活？關鍵是自己的安全預算"
+        ],
+        "dialogue": [
+          {
+            "role": "男",
+            "text": "比特幣自己也有安全預算問題。劍橋 CCAF 2026 年報告指出，在截至 2026 年 10 月 4 日的 90 天期間，交易手續費平均只占礦工收入 0.67%，日交易費收入波動幅度是同期 BTC 價格波動的 11.7 倍。"
+          },
+          {
+            "role": "女",
+            "text": "這代表在該觀察期間，礦工收入仍高度依賴區塊補貼，手續費市場還沒有穩定接手。這不代表比特幣必然失敗，也不能直接推算攻擊一定會發生；但提醒我們，價格、補貼、手續費、算力和礦池集中度都要一起追蹤。其他公鏈也必須用自己的費用收入和驗證者分布，證明安全預算可持續。"
+          }
+        ]
+      },
+      {
+        "big": "三種未來情境，與真正值得追蹤的指標",
+        "lines": [
+          "把今天的問題整理成三種情境。第一，BTC 因投資偏好或競爭者改變而失去主導地",
+          "第三，是整個加密產業失去制度信任：監管、銀行通道、發行人贖回、交易所流動性、"
         ],
         "layout": "quote",
         "flow_steps": [],
@@ -246,43 +552,30 @@
         "chart": null,
         "visual_type": "broll",
         "composition": "side_panel",
-        "visual_query": "quantum computing cryptography bitcoin research",
-        "visual_prompt": "以紀錄片方式呈現「比特幣到底會不會被量子電腦攻破？」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_zoom_out",
-        "overlay_text": "比特幣到底會不會被量子電腦攻破？",
+        "visual_query": "proof of stake validator staking operations monitoring",
+        "visual_prompt": "驗證者質押與網路監控設備的實景。",
+        "motion": "slow_pan_right",
+        "overlay_text": "把今天的問題整理成三種情境。第一，BTC 因投資偏好或競爭者改變而失去主",
         "emphasis_words": [],
         "source_sections": [
-          "第六幕：比特幣到底會不會被量子電腦攻破？"
+          "第八幕：三種未來情境，與真正值得追蹤的指標"
         ],
         "dialogue": [
           {
             "role": "男",
-            "text": "我們現在把問題收斂回來。比特幣會不會被量子電腦攻破？"
+            "text": "把今天的問題整理成三種情境。第一，BTC 因投資偏好或競爭者改變而失去主導地位，但穩定幣、智能合約和其他鏈仍有獨立需求，市場可能縮小和重組，不一定消失。第二，BTC 因安全或共識危機崩潰，槓桿、抵押品和信心傳染會更嚴重，整個產業可能經歷深度清算。"
           },
           {
             "role": "女",
-            "text": "最精確的回答是：未來足夠強大的、具備錯誤修正能力的量子電腦，理論上可能威脅比特幣現行的橢圓曲線簽章；但這不等於今天已經有實際能力攻破比特幣，也不等於比特幣整個系統無法升級。"
-          },
-          {
-            "role": "男",
-            "text": "那 SHA-256 呢？"
-          },
-          {
-            "role": "女",
-            "text": "量子演算法對雜湊搜尋有理論上的加速，但與 Shor 演算法破解橢圓曲線離散對數不同。"
-          },
-          {
-            "role": "男",
-            "text": "所以目前的風險排序，不能把 SHA-256 和 ECDSA 說成一樣急迫。"
+            "text": "第三，是整個加密產業失去制度信任：監管、銀行通道、發行人贖回、交易所流動性、開發者資金和用戶需求一起萎縮。這時即使程式碼仍能運行，也可能只剩技術上存在、經濟上沒有足夠需求的空殼。這三種都是條件推演，沒有可靠資料可以替它們指定精確機率。"
           }
         ]
       },
       {
-        "big": "比特幣急跌與量子消息同時出現，不等於單一因果",
+        "big": "三種未來情境，與真正值得追蹤的指標",
         "lines": [
-          "Reuters：12 月 3 日報導一度跌逾 5%",
-          "市場情緒可能放大短期賣壓",
-          "仍須檢查清算、資金流與宏觀因素"
+          "未來要追蹤什麼？本汪會看 BTC 市場深度、實際轉帳需求、礦工收入、算力、難",
+          "應用端還要看穩定幣是否被真實使用者持續轉移，DeFi 是否有非補貼型需求，開"
         ],
         "layout": "evidence",
         "flow_steps": [],
@@ -290,38 +583,34 @@
         "chart": null,
         "visual_type": "broll",
         "composition": "side_panel",
-        "visual_query": "Bitcoin cryptocurrency market selloff trading floor price screens December 2026",
-        "visual_prompt": "真實交易市場螢幕與交易員觀察比特幣價格波動的紀錄片畫面。",
+        "visual_query": "blockchain developer open source governance meeting",
+        "visual_prompt": "開源協議開發者檢視程式碼與治理討論。",
         "motion": "slow_zoom_in",
-        "overlay_text": "比特幣急跌與量子消息同時出現，不等於單一因果",
+        "overlay_text": "未來要追蹤什麼？本汪會看 BTC 市場深度、實際轉帳需求、礦工收入、算力",
         "emphasis_words": [],
         "source_sections": [
-          "第七幕：量子新聞與近期幣價疲弱，究竟有沒有關係？"
+          "第八幕：三種未來情境，與真正值得追蹤的指標"
         ],
         "dialogue": [
           {
             "role": "男",
-            "text": "[serious] 12 月 3 日，比特幣在量子安全消息發酵時大幅下跌。Reuters 當天報導比特幣一度跌逾 5%，報導時約在 56,000 美元附近。市場把科技巨頭呼籲加速後量子遷移視為風險情緒催化因素之一。"
+            "text": "未來要追蹤什麼？本汪會看 BTC 市場深度、實際轉帳需求、礦工收入、算力、難度與礦池集中度；也看其他鏈的手續費、驗證者收入、質押集中度、穩定幣供給和贖回能力。"
           },
           {
             "role": "女",
-            "text": "但不能把同日事件說成整輪熊市的唯一原因。價格下跌可能同時受到槓桿清算、流動性、ETF 資金、宏觀風險偏好與既有持倉影響。要確認量子新聞造成多少賣壓，需要交易與資金流證據，而不是只看新聞發布日和 K 線重疊。"
+            "text": "應用端還要看穩定幣是否被真實使用者持續轉移，DeFi 是否有非補貼型需求，開發者是否維護協議，安全事件發生時治理能否透明處理。反方也要記得：BTC 的市場地位、網路效應與品牌信任並非一夕可複製；其他鏈即使技術上能運作，也不保證能接收 BTC 的需求。"
           },
           {
             "role": "男",
-            "text": "所以新聞可能是點火器，卻不一定是整座房子的燃料？"
-          },
-          {
-            "role": "女",
-            "text": "這個比喻可以，但還要保留條件。本喵不會把相關性當因果，也不會把市場恐慌當成密碼學漏洞已被實際利用的證明。"
+            "text": "汪！本汪把尾巴收好，改拿放大鏡巡邏。這次不追著每根 K 線跑，先追蹤真的有人使用、真的有人付費，以及網路能不能持續安全運作。"
           }
         ]
       },
       {
-        "big": "為什麼這輪熊市看起來沒有以前跌得深，卻更磨人？",
+        "big": "回到核心問題——比特幣歸零，不代表加",
         "lines": [
-          "PANews 還提出一個很值得注意的現象：本輪回撤約 56%，比過去幾輪",
-          "因為價格跌幅與投資人的心理痛苦，不一定成正比。過去某些熊市快速跌七成、八"
+          "現在可以回答開場問題了。比特幣不只有儲存價值，它還提供公開結算、可自行驗證的",
+          "可是其他區塊鏈和穩定幣不一定會跟著消失。它們在技術和經濟上有自己的機制與需求"
         ],
         "layout": "comparison",
         "flow_steps": [],
@@ -329,1293 +618,61 @@
         "chart": null,
         "visual_type": "broll",
         "composition": "side_panel",
-        "visual_query": "bitcoin financial market trading data chart",
-        "visual_prompt": "以紀錄片方式呈現「為什麼這輪熊市看起來沒有以前跌得深，卻更磨人？」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
+        "visual_query": "digital finance payment infrastructure financial stability",
+        "visual_prompt": "金融支付基礎設施與風險管理團隊的紀錄片畫面。",
         "motion": "slow_pan_left",
-        "overlay_text": "為什麼這輪熊市看起來沒有以前跌得深，卻更磨人？",
+        "overlay_text": "現在可以回答開場問題了。比特幣不只有儲存價值，它還提供公開結算、可自行驗",
         "emphasis_words": [],
         "source_sections": [
-          "第八幕：為什麼這輪熊市看起來沒有以前跌得深，卻更磨人？"
+          "第九幕：回到核心問題——比特幣歸零，不代表加密市場必然歸零"
         ],
         "dialogue": [
           {
-            "role": "男",
-            "text": "PANews 還提出一個很值得注意的現象：本輪回撤約 56%，比過去幾輪熊市的極端跌幅小，但市場卻覺得格外難熬。為什麼？"
-          },
-          {
             "role": "女",
-            "text": "因為價格跌幅與投資人的心理痛苦，不一定成正比。過去某些熊市快速跌七成、八成，市場雖然非常慘烈，但大量槓桿與短期投機資金被迅速清理。這輪如果是長期盤整、反覆下跌、反彈失敗，投資人可能長時間處於不確定狀態。資金被套住、機會成本增加、情緒疲乏，這些都會讓熊市顯得更漫長。"
+            "text": "現在可以回答開場問題了。比特幣不只有儲存價值，它還提供公開結算、可自行驗證的價值轉移，並在市場中扮演重要的抵押品與基準資產。但這些角色高度依賴安全、流動性和社會共識；若 BTC 失去價值，衝擊絕不會只停留在一張價格圖上。"
           },
           {
             "role": "男",
-            "text": "這輪熊市像慢火燉湯，本汪的耐心都快燉成高湯了。"
-          },
-          {
-            "role": "女",
-            "text": "喵，耐心可以慢慢燉，數據可不能跟著熬到失真；先看回撤和資金流。"
+            "text": "可是其他區塊鏈和穩定幣不一定會跟著消失。它們在技術和經濟上有自己的機制與需求，只是能不能活下來，不能靠一句「去中心化」或「速度更快」保證。"
           }
         ]
       },
       {
-        "big": "Theia Research 說五年熊市已經清場，下一輪十年長牛要來了？",
+        "big": "回到核心問題——比特幣歸零，不代表加",
         "lines": [
-          "前面我們談的是比特幣熊市與市場疲弱。最後一篇文章，Theia Resea",
-          "這是一個值得研究的長期產業論點，但一定要先釐清：Theia Resear"
+          "最重要的判斷是：BTC 因需求偏好轉移而失去價值，和 BTC 因底層安全、共",
+          "本汪今天把狗碗分成兩個：一個裝比特幣的市場溢價，一個裝區塊鏈實際提供的服務。"
         ],
-        "layout": "metrics",
-        "flow_steps": [],
+        "layout": "process_flow",
+        "flow_steps": [
+          "使用者提出需求並發起交易",
+          "網路依共識規則驗證與排序",
+          "費用與獎勵支撐網路安全"
+        ],
         "metrics": [],
         "chart": null,
         "visual_type": "broll",
         "composition": "side_panel",
-        "visual_query": "bitcoin financial market trading data chart",
-        "visual_prompt": "以紀錄片方式呈現「Theia Research 說五年熊市已經清場，下一輪十年長牛要來了？」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
+        "visual_query": "bitcoin whitepaper peer to peer payment research",
+        "visual_prompt": "早期電子現金研究文件與筆記型電腦的紀錄片畫面。",
         "motion": "slow_zoom_out",
-        "overlay_text": "Theia Research 說五年熊市已經清場，下一輪",
+        "overlay_text": "最重要的判斷是：BTC 因需求偏好轉移而失去價值，和 BTC 因底層安全",
         "emphasis_words": [],
         "source_sections": [
-          "第九幕：Theia Research 說五年熊市已經清場，下一輪十年長牛要來了？"
+          "第九幕：回到核心問題——比特幣歸零，不代表加密市場必然歸零"
         ],
         "dialogue": [
           {
+            "role": "女",
+            "text": "最重要的判斷是：BTC 因需求偏好轉移而失去價值，和 BTC 因底層安全、共識或制度信任崩潰，是完全不同的世界。前者可能讓市場重組；後者會讓整個產業重新檢查密碼學、抵押品、金融機構和治理風險。"
+          },
+          {
             "role": "男",
-            "text": "前面我們談的是比特幣熊市與市場疲弱。最後一篇文章，Theia Research 卻提出一個非常樂觀的看法：五年熊市已經把產業的問題清理掉，代幣估值便宜得不像話，未來可能迎來長達十年的牛市。"
+            "text": "本汪今天把狗碗分成兩個：一個裝比特幣的市場溢價，一個裝區塊鏈實際提供的服務。兩個碗可能一起被打翻，但不能假設裡面的東西完全相同。"
           },
           {
             "role": "女",
-            "text": "這是一個值得研究的長期產業論點，但一定要先釐清：Theia Research 談的是整個加密產業、尤其是代幣與鏈上金融業務的估值，不等於直接預測比特幣一定在某個日期創新高，也不等於所有代幣都值得買。"
-          }
-        ]
-      },
-      {
-        "big": "市銷率從 980 倍降到 10 倍，真的代表代幣便宜嗎？",
-        "lines": [
-          "Theia Research 提到，代幣市場的市銷率從高峰約 980 倍",
-          "它代表某種估值指標大幅下降，但必須先問：這個市銷率怎麼算？分母是協議收入",
-          "也就是不能只拿 980 和 10 這兩個數字，就說現在一定是便宜價。"
-        ],
-        "layout": "timeline",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "blockchain finance tokenization stablecoin",
-        "visual_prompt": "以紀錄片方式呈現「市銷率從 980 倍降到 10 倍，真的代表代幣便宜嗎？」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_zoom_in",
-        "overlay_text": "市銷率從 980 倍降到 10 倍，真的代表代幣便宜嗎？",
-        "emphasis_words": [],
-        "source_sections": [
-          "第十幕：市銷率從 980 倍降到 10 倍，真的代表代幣便宜嗎？"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "Theia Research 提到，代幣市場的市銷率從高峰約 980 倍降到約 10 倍。這個數字很驚人，代表整個市場真的便宜很多嗎？"
-          },
-          {
-            "role": "女",
-            "text": "它代表某種估值指標大幅下降，但必須先問：這個市銷率怎麼算？分母是協議收入、平台手續費、淨收入，還是估算的年化收入？分子是流通市值、完全稀釋估值，還是企業價值？不同口徑會產生不同結果。"
-          },
-          {
-            "role": "男",
-            "text": "也就是不能只拿 980 和 10 這兩個數字，就說現在一定是便宜價。"
-          }
-        ]
-      },
-      {
-        "big": "比特幣和其他代幣，為什麼不能用同一把尺？",
-        "lines": [
-          "既然 Theia 談的是代幣估值與鏈上金融現金流，那比特幣在這個論述裡扮",
-          "比特幣和許多應用型代幣的價值來源不同。比特幣沒有像借貸協議那樣直接產生企",
-          "所以不能拿比特幣的市銷率去和 Maple 或 Kamino 比。"
-        ],
-        "layout": "process",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "blockchain finance tokenization stablecoin",
-        "visual_prompt": "以紀錄片方式呈現「比特幣和其他代幣，為什麼不能用同一把尺？」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_pan_left",
-        "overlay_text": "比特幣和其他代幣，為什麼不能用同一把尺？",
-        "emphasis_words": [],
-        "source_sections": [
-          "第十一幕：比特幣和其他代幣，為什麼不能用同一把尺？"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "既然 Theia 談的是代幣估值與鏈上金融現金流，那比特幣在這個論述裡扮演什麼角色？"
-          },
-          {
-            "role": "女",
-            "text": "比特幣和許多應用型代幣的價值來源不同。比特幣沒有像借貸協議那樣直接產生企業收入，也不是持有後就能分享交易手續費的股權。比特幣的長期價值論述，主要建立在稀缺供給、去中心化貨幣政策、抗審查、全球可轉移性、網路安全與市場共識上。"
-          },
-          {
-            "role": "男",
-            "text": "所以不能拿比特幣的市銷率去和 Maple 或 Kamino 比。"
-          }
-        ]
-      },
-      {
-        "big": "長期 DCA 到底在相信什麼？",
-        "lines": [
-          "最後，我們要把這五篇內容放回本頻道的核心精神。幣看深潛長期研究比特幣，也",
-          "因為 DCA 的核心不是保證你買到最低點，也不是保證二十年後一定賺錢。它"
-        ],
-        "layout": "quote",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "long term investing calendar family finance",
-        "visual_prompt": "以紀錄片方式呈現「長期 DCA 到底在相信什麼？」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_zoom_out",
-        "overlay_text": "長期 DCA 到底在相信什麼？",
-        "emphasis_words": [],
-        "source_sections": [
-          "第十二幕：長期 DCA 到底在相信什麼？"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "最後，我們要把這五篇內容放回本頻道的核心精神。幣看深潛長期研究比特幣，也認同長期 DCA 的紀律。但如果比特幣有量子風險、價格又可能長時間熊市，那我們為什麼還要談長期定期定額？"
-          },
-          {
-            "role": "女",
-            "text": "因為 DCA 的核心不是保證你買到最低點，也不是保證二十年後一定賺錢。它的核心是把投資決策從「猜今天是不是底部」轉成「在可承受的資金範圍內，依照預先制定的規則持續投入」。"
-          }
-        ]
-      },
-      {
-        "big": "如果未來真的出現量子威脅，長期持有人應該怎麼看？",
-        "lines": [
-          "假設十年後，量子電腦真的逼近可以破解橢圓曲線簽章的門檻，那長期持有人是不",
-          "不能用十年後的假設直接推導今天必須放棄。比較合理的做法，是把量子風險當成"
-        ],
-        "layout": "evidence",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "quantum computing cryptography bitcoin research",
-        "visual_prompt": "以紀錄片方式呈現「如果未來真的出現量子威脅，長期持有人應該怎麼看？」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_zoom_in",
-        "overlay_text": "如果未來真的出現量子威脅，長期持有人應該怎麼看？",
-        "emphasis_words": [],
-        "source_sections": [
-          "第十三幕：如果未來真的出現量子威脅，長期持有人應該怎麼看？"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "假設十年後，量子電腦真的逼近可以破解橢圓曲線簽章的門檻，那長期持有人是不是應該現在就放棄比特幣？"
-          },
-          {
-            "role": "女",
-            "text": "不能用十年後的假設直接推導今天必須放棄。比較合理的做法，是把量子風險當成長期技術路線圖的一部分。比特幣社群要提前研究後量子簽章、地址格式、交易大小、硬體錢包、舊幣遷移與共識升級。持有人則要關注正式提案是否成熟、是否經過審查、錢包是否支援、遷移是否有足夠時間。"
-          }
-        ]
-      },
-      {
-        "big": "比特幣價格低迷，長期投資者要追蹤哪些真正有用的訊號？",
-        "lines": [
-          "如果我們不想每天只看價格，那長期 DCA 的人應該追蹤什麼？",
-          "可以分成五個面向。第一，網路安全與技術升級。第二，資金與流動性。第三，持",
-          "先說網路安全。"
-        ],
-        "layout": "comparison",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "bitcoin blockchain finance documentary",
-        "visual_prompt": "以紀錄片方式呈現「比特幣價格低迷，長期投資者要追蹤哪些真正有用的訊號？」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_pan_left",
-        "overlay_text": "比特幣價格低迷，長期投資者要追蹤哪些真正有用的訊號？",
-        "emphasis_words": [],
-        "source_sections": [
-          "第十四幕：比特幣價格低迷，長期投資者要追蹤哪些真正有用的訊號？"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "如果我們不想每天只看價格，那長期 DCA 的人應該追蹤什麼？"
-          },
-          {
-            "role": "女",
-            "text": "可以分成五個面向。第一，網路安全與技術升級。第二，資金與流動性。第三，持倉成本與供給結構。第四，機構與企業需求。第五，宏觀金融環境。"
-          },
-          {
-            "role": "男",
-            "text": "先說網路安全。"
-          },
-          {
-            "role": "女",
-            "text": "包括算力分布、礦工收入、區塊產生穩定性、節點軟體更新、重大漏洞、協議升級與後量子研究。這些資料能幫助我們理解比特幣網路是否仍然穩健，以及未來是否有能力處理新的安全挑戰。"
-          }
-        ]
-      },
-      {
-        "big": "Theia 的長牛情境，還需要通過哪些反方考驗？",
-        "lines": [
-          "我們再回到 Theia。它認為五年熊市已經把估值荒唐、代幣品質差與資本錯",
-          "第一，產業收入是否真的持續成長，而不是靠短期補貼、代幣獎勵或市場投機。第"
-        ],
-        "layout": "metrics",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "blockchain finance tokenization stablecoin",
-        "visual_prompt": "以紀錄片方式呈現「Theia 的長牛情境，還需要通過哪些反方考驗？」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_zoom_out",
-        "overlay_text": "Theia 的長牛情境，還需要通過哪些反方考驗？",
-        "emphasis_words": [],
-        "source_sections": [
-          "第十五幕：Theia 的長牛情境，還需要通過哪些反方考驗？"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "我們再回到 Theia。它認為五年熊市已經把估值荒唐、代幣品質差與資本錯配清理掉，接下來可能進入十年長牛。這個論點最需要被質疑的地方是什麼？"
-          },
-          {
-            "role": "女",
-            "text": "第一，產業收入是否真的持續成長，而不是靠短期補貼、代幣獎勵或市場投機。第二，收入是否能轉化為可持續現金流。第三，代幣是否真的擁有價值捕獲機制。第四，監管是否提供清楚、穩定的制度。第五，鏈上金融是否能在安全、隱私、合規與使用體驗上勝過傳統金融的某些場景。"
-          }
-        ]
-      },
-      {
-        "big": "把五篇文章放在一起，會得到什麼完整答案？",
-        "lines": [
-          "我們現在把整集的五篇文章重新串起來。第一篇 DeSo 創辦人說，比特幣真"
-        ],
-        "layout": "timeline",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "bitcoin blockchain finance documentary",
-        "visual_prompt": "以紀錄片方式呈現「把五篇文章放在一起，會得到什麼完整答案？」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_zoom_in",
-        "overlay_text": "把五篇文章放在一起，會得到什麼完整答案？",
-        "emphasis_words": [],
-        "source_sections": [
-          "第十六幕：把五篇文章放在一起，會得到什麼完整答案？"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "我們現在把整集的五篇文章重新串起來。第一篇 DeSo 創辦人說，比特幣真正的死穴可能是 SHA-256，而不是 ECDSA。第二、三篇 Anthropic 的格密碼研究，提醒大家後量子密碼也不是絕對無懈可擊。第四篇說比特幣經歷超過 400 天熊市，新買家正在流失。第五篇 Theia Research 卻認為五年熊市可能清理了產業問題，下一輪長牛正在醞釀。"
-          }
-        ]
-      },
-      {
-        "big": "本頻道的核心——長期 DCA 比特幣，但不盲目、不梭哈、不神化",
-        "lines": [
-          "聊了這麼多技術風險、熊市數據與長牛論述，最後我們回到幣看深潛自己的立場。",
-          "我們倡導的是一種有紀律的長期參與方式。先理解自己買的是什麼，再決定投入多",
-          "如果你每個月固定投入一筆自己承受得起的金額，價格下跌時能買到比較多單位，"
-        ],
-        "layout": "process",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "long term investing calendar family finance",
-        "visual_prompt": "以紀錄片方式呈現「本頻道的核心——長期 DCA 比特幣，但不盲目、不梭哈、不神化」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_pan_left",
-        "overlay_text": "本頻道的核心——長期 DCA 比特幣，但不盲目、不梭哈、",
-        "emphasis_words": [],
-        "source_sections": [
-          "第十七幕：本頻道的核心——長期 DCA 比特幣，但不盲目、不梭哈、不神化"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "聊了這麼多技術風險、熊市數據與長牛論述，最後我們回到幣看深潛自己的立場。本頻道長期研究比特幣，也認同長期 DCA 的精神。但我們倡導的不是盲目信仰，更不是叫所有人把所有資產都換成比特幣。"
-          },
-          {
-            "role": "女",
-            "text": "我們倡導的是一種有紀律的長期參與方式。先理解自己買的是什麼，再決定投入多少；先確保生活現金流，再安排投資；先設好規則，再讓規則抵抗情緒。"
-          },
-          {
-            "role": "男",
-            "text": "如果你每個月固定投入一筆自己承受得起的金額，價格下跌時能買到比較多單位，價格上漲時買到比較少單位。"
-          }
-        ]
-      },
-      {
-        "big": "結尾——比特幣的考驗，不是明天會不會歸零，而是能不能持續進化",
-        "lines": [
-          "今天我們從一個很嚇人的問題開始：比特幣真正的死穴是不是 SHA-256？",
-          "如果要用最簡單的方式總結，我會說：比特幣不是沒有風險，但現在也沒有證據顯",
-          "而近期價格疲弱，也不能只用量子威脅解釋。"
-        ],
-        "layout": "quote",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "bitcoin blockchain finance documentary",
-        "visual_prompt": "以紀錄片方式呈現「結尾——比特幣的考驗，不是明天會不會歸零，而是能不能持續進化」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_zoom_out",
-        "overlay_text": "結尾——比特幣的考驗，不是明天會不會歸零，而是能不能持續",
-        "emphasis_words": [],
-        "source_sections": [
-          "第十八幕：結尾——比特幣的考驗，不是明天會不會歸零，而是能不能持續進化"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "今天我們從一個很嚇人的問題開始：比特幣真正的死穴是不是 SHA-256？接著談到 Anthropic 的格密碼研究、量子電腦、ECDSA、比特幣的熊市，以及 Theia Research 對下一輪長牛的期待。"
-          },
-          {
-            "role": "女",
-            "text": "如果要用最簡單的方式總結，我會說：比特幣不是沒有風險，但現在也沒有證據顯示它已經被攻破。"
-          },
-          {
-            "role": "男",
-            "text": "而近期價格疲弱，也不能只用量子威脅解釋。"
-          },
-          {
-            "role": "女",
-            "text": "至於 Theia Research 的長牛主張，它提醒我們，熊市不只是在淘汰價格，也可能在淘汰錯誤的商業模式。"
-          }
-        ]
-      },
-      {
-        "big": "把「破解」拆成四種不同程度，避免被標題帶著走",
-        "lines": [
-          "我想再多花一點時間談「破解」這兩個字。因為每次看到加密貨幣新聞，只要出現",
-          "完全正確。第一種，是理論上的複雜度改善。研究者找到一種方法，在數學模型裡",
-          "所以新聞說「AI 找到破解方法」，我們第一個問題應該是：它破解的是哪一個"
-        ],
-        "layout": "evidence",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "bitcoin blockchain finance documentary",
-        "visual_prompt": "以紀錄片方式呈現「把「破解」拆成四種不同程度，避免被標題帶著走」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_zoom_in",
-        "overlay_text": "把「破解」拆成四種不同程度，避免被標題帶著走",
-        "emphasis_words": [],
-        "source_sections": [
-          "第十九幕：把「破解」拆成四種不同程度，避免被標題帶著走"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "我想再多花一點時間談「破解」這兩個字。因為每次看到加密貨幣新聞，只要出現破解，很多人就會直接理解成所有資產都不安全。但從剛才的內容來看，破解其實有很多不同層次。"
-          },
-          {
-            "role": "女",
-            "text": "完全正確。第一種，是理論上的複雜度改善。研究者找到一種方法，在數學模型裡比舊方法更有效率，但在實際參數與現有硬體下仍然無法執行。"
-          },
-          {
-            "role": "男",
-            "text": "所以新聞說「AI 找到破解方法」，我們第一個問題應該是：它破解的是哪一個參數、哪一個問題、在哪一種硬體、成本是多少？"
-          }
-        ]
-      },
-      {
-        "big": "SHA-256 的三種安全性，為什麼不能把碰撞等同挖礦被破解",
-        "lines": [
-          "回到 SHA-256。你剛才提到原像、第二原像與碰撞。可不可以用更生活化",
-          "可以。先想像你有一個文件，經過 SHA-256 後，得到一個固定長度的指"
-        ],
-        "layout": "comparison",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "quantum computing cryptography bitcoin research",
-        "visual_prompt": "以紀錄片方式呈現「SHA-256 的三種安全性，為什麼不能把碰撞等同挖礦被破解」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_pan_left",
-        "overlay_text": "SHA-256 的三種安全性，為什麼不能把碰撞等同挖礦被",
-        "emphasis_words": [],
-        "source_sections": [
-          "第二十幕：SHA-256 的三種安全性，為什麼不能把碰撞等同挖礦被破解"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "回到 SHA-256。你剛才提到原像、第二原像與碰撞。可不可以用更生活化的方式，讓觀眾真正知道這三件事差在哪裡？"
-          },
-          {
-            "role": "女",
-            "text": "可以。先想像你有一個文件，經過 SHA-256 後，得到一個固定長度的指紋。第一個問題是：如果我只拿到指紋，能不能反推出原本的文件？這是原像問題。第二個問題是：我已經有一份文件，能不能再造出另一份不同文件，卻讓兩份文件的指紋一模一樣？"
-          }
-        ]
-      },
-      {
-        "big": "中本聰 2010 年已談過 SHA-256 升級退路",
-        "lines": [
-          "完全失效：鎖定問題發生前的誠實鏈",
-          "逐步弱化：依區塊高度分階段切換",
-          "原始回覆：Bitcointalk 第 6 則留言"
-        ],
-        "layout": "evidence",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "BitcoinTalk forum 2010 archived discussion computer screen Satoshi Nakamoto",
-        "visual_prompt": "拍攝真實電腦螢幕上的 Bitcointalk 2010 年討論串存檔，特寫原始論壇文字與日期，不虛構中本聰人物形象。",
-        "motion": "slow_zoom_out",
-        "overlay_text": "中本聰 2010 年已談過 SHA-256 升級退路",
-        "emphasis_words": [],
-        "source_sections": [
-          "第二十一幕：SHA-256 如果真的出現重大弱點，網路會如何應對？"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "[analytical] 回到 2010 年那篇「Dealing with SHA-256 Collisions」。管理員 theymos 先在第 2 則回覆談逐步換雜湊；但「鎖定問題發生前的誠實鏈，再換新雜湊」是中本聰本人第 6 則留言提出。"
-          },
-          {
-            "role": "女",
-            "text": "[serious] 中本聰區分兩種情況：若 SHA-256 突然完全失效，社群先對出事前可信鏈狀態取得共識並鎖定，再用新雜湊繼續；若逐步弱化，就設定區塊高度，先並行接受新舊雜湊，再切換預設，最後停止接受舊雜湊。"
-          },
-          {
-            "role": "男",
-            "text": "所以不是一句「比特幣隨時能換演算法」就能帶過，還要有社群共識、軟體升級與歷史資料承諾。"
-          },
-          {
-            "role": "女",
-            "text": "沒錯，而且它處理的是雜湊失效。若 ECDSA 或 Schnorr 簽章被攻破，攻擊者可能偽造花費授權；鎖定舊鏈本身不會替已暴露公鑰的幣補上新簽章。兩種危機不能用同一個補丁。"
-          }
-        ]
-      },
-      {
-        "big": "公鑰暴露的比特幣，究竟是立即危險還是未來風險？",
-        "lines": [
-          "我們再深入公鑰暴露。為什麼有些研究說數百萬枚比特幣可能受到量子威脅？",
-          "因為比特幣的不同輸出格式，公開資訊不一樣。早期 Pay-to-Publi"
-        ],
-        "layout": "timeline",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "quantum computing cryptography bitcoin research",
-        "visual_prompt": "以紀錄片方式呈現「公鑰暴露的比特幣，究竟是立即危險還是未來風險？」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_zoom_in",
-        "overlay_text": "公鑰暴露的比特幣，究竟是立即危險還是未來風險？",
-        "emphasis_words": [],
-        "source_sections": [
-          "第二十二幕：公鑰暴露的比特幣，究竟是立即危險還是未來風險？"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "我們再深入公鑰暴露。為什麼有些研究說數百萬枚比特幣可能受到量子威脅？"
-          },
-          {
-            "role": "女",
-            "text": "因為比特幣的不同輸出格式，公開資訊不一樣。早期 Pay-to-Public-Key，也就是 P2PK，直接把公鑰放在鎖定腳本裡。只要那筆輸出還沒有花費，公鑰就已經公開。某些地址在花費後，也會把公鑰公開。Taproot 的輸出格式也有其公鑰揭露特性。因此，研究者會統計鏈上已經可見的公鑰，估算未來量子攻擊可能觸及的資產範圍。"
-          }
-        ]
-      },
-      {
-        "big": "市場如何把技術風險折算成價格？",
-        "lines": [
-          "我們回到市場。假設投資人真的擔心量子風險，他們會怎麼把這個風險反映在比特",
-          "市場通常不是等到風險真正發生才定價。只要投資人認為未來某種風險的機率上升",
-          "也就是量子風險可能是一種折價因素，但不一定是目前主要折價因素。"
-        ],
-        "layout": "process",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "bitcoin financial market trading data chart",
-        "visual_prompt": "以紀錄片方式呈現「市場如何把技術風險折算成價格？」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_pan_left",
-        "overlay_text": "市場如何把技術風險折算成價格？",
-        "emphasis_words": [],
-        "source_sections": [
-          "第二十三幕：市場如何把技術風險折算成價格？"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "我們回到市場。假設投資人真的擔心量子風險，他們會怎麼把這個風險反映在比特幣價格上？"
-          },
-          {
-            "role": "女",
-            "text": "市場通常不是等到風險真正發生才定價。只要投資人認為未來某種風險的機率上升，可能就會要求更高風險溢價，降低願意支付的估值。但這種定價非常難直接觀察，因為價格同時受到很多因素影響。"
-          },
-          {
-            "role": "男",
-            "text": "也就是量子風險可能是一種折價因素，但不一定是目前主要折價因素。"
-          },
-          {
-            "role": "女",
-            "text": "對。"
-          },
-          {
-            "role": "男",
-            "text": "如果 ETF 出現大額淨流出，這是比量子恐慌更直接的價格壓力嗎？"
-          }
-        ]
-      },
-      {
-        "big": "DCA 的數學直覺與它做不到的事",
-        "lines": [
-          "我們已經多次提到 DCA。可不可以用一個不帶實際報酬承諾的例子，讓觀眾理",
-          "假設一個人每個月投入固定的 100 美元，連續四個月。第一個月比特幣價格",
-          "這個例子看起來很漂亮，但它沒有考慮手續費、滑價，也沒有考慮第四個月後價格"
-        ],
-        "layout": "quote",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "long term investing calendar family finance",
-        "visual_prompt": "以紀錄片方式呈現「DCA 的數學直覺與它做不到的事」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_zoom_out",
-        "overlay_text": "DCA 的數學直覺與它做不到的事",
-        "emphasis_words": [],
-        "source_sections": [
-          "第二十四幕：DCA 的數學直覺與它做不到的事"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "我們已經多次提到 DCA。可不可以用一個不帶實際報酬承諾的例子，讓觀眾理解定期定額的數學直覺？"
-          },
-          {
-            "role": "女",
-            "text": "假設一個人每個月投入固定的 100 美元，連續四個月。第一個月比特幣價格是 100 美元，他買到 1 枚；第二個月價格跌到 50 美元，他買到 2 枚；第三個月價格跌到 25 美元，他買到 4 枚；第四個月價格回到 50 美元，他買到 2 枚。"
-          },
-          {
-            "role": "男",
-            "text": "這個例子看起來很漂亮，但它沒有考慮手續費、滑價，也沒有考慮第四個月後價格可能繼續跌。"
-          }
-        ]
-      },
-      {
-        "big": "怎麼判斷比特幣的長期論點是否真的改變？",
-        "lines": [
-          "如果我們倡導長期 DCA，是否應該有一些條件，讓自己知道什麼時候必須重新",
-          "一定要有。長期持有不等於永遠不修正。可以把比特幣的長期論點分成幾個核心假"
-        ],
-        "layout": "evidence",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "bitcoin blockchain finance documentary",
-        "visual_prompt": "以紀錄片方式呈現「怎麼判斷比特幣的長期論點是否真的改變？」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_zoom_in",
-        "overlay_text": "怎麼判斷比特幣的長期論點是否真的改變？",
-        "emphasis_words": [],
-        "source_sections": [
-          "第二十五幕：怎麼判斷比特幣的長期論點是否真的改變？"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "如果我們倡導長期 DCA，是否應該有一些條件，讓自己知道什麼時候必須重新檢查原本的投資論點？"
-          },
-          {
-            "role": "女",
-            "text": "一定要有。長期持有不等於永遠不修正。可以把比特幣的長期論點分成幾個核心假設。 第一，貨幣政策與供給規則是否仍然可信。比特幣的固定供給上限與發行節奏，是它的核心敘事之一。如果出現未經廣泛共識的重大供給變更，或者某個漏洞讓資產可以被無限制創造，就必須重新評估。"
-          },
-          {
-            "role": "男",
-            "text": "長期持有不是把眼睛閉起來，不然本汪閉眼也能當投資大師了。"
-          },
-          {
-            "role": "女",
-            "text": "那不叫長期投資，叫長期裝睡；每季還是要檢查核心假設。喵。"
-          }
-        ]
-      },
-      {
-        "big": "Theia 的「現金流大於市值」要如何正確解讀？",
-        "lines": [
-          "Theia Research 提出一些案例，甚至用「現金流大於市值」作為",
-          "首先要區分營收、毛利、EBITDA、自由現金流與代幣持有人實際可取得的價"
-        ],
-        "layout": "comparison",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "blockchain finance tokenization stablecoin",
-        "visual_prompt": "以紀錄片方式呈現「Theia 的「現金流大於市值」要如何正確解讀？」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_pan_left",
-        "overlay_text": "Theia 的「現金流大於市值」要如何正確解讀？",
-        "emphasis_words": [],
-        "source_sections": [
-          "第二十六幕：Theia 的「現金流大於市值」要如何正確解讀？"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "Theia Research 提出一些案例，甚至用「現金流大於市值」作為吸引注意的標準。這句話聽起來很有吸引力，但要怎麼避免被它誤導？"
-          },
-          {
-            "role": "女",
-            "text": "首先要區分營收、毛利、EBITDA、自由現金流與代幣持有人實際可取得的價值。營收是企業提供產品或服務取得的收入；毛利扣除了直接成本；EBITDA 是息稅折舊攤銷前利潤；自由現金流還要考慮資本支出、營運資金與其他現金流項目。"
-          }
-        ]
-      },
-      {
-        "big": "市場熊市中的「新買家」為什麼重要？",
-        "lines": [
-          "PANews 的標題問，比特幣還能不能吸引新買家。為什麼新買家這麼重要？",
-          "任何資產的價格，都需要邊際買家。長期持有者可以不賣，但如果市場沒有新的資",
-          "如果 ETF 買盤減少，企業財庫停止買入，散戶又沒有進場，市場就少了幾個"
-        ],
-        "layout": "metrics",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "bitcoin financial market trading data chart",
-        "visual_prompt": "以紀錄片方式呈現「市場熊市中的「新買家」為什麼重要？」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_zoom_out",
-        "overlay_text": "市場熊市中的「新買家」為什麼重要？",
-        "emphasis_words": [],
-        "source_sections": [
-          "第二十七幕：市場熊市中的「新買家」為什麼重要？"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "PANews 的標題問，比特幣還能不能吸引新買家。為什麼新買家這麼重要？"
-          },
-          {
-            "role": "女",
-            "text": "任何資產的價格，都需要邊際買家。長期持有者可以不賣，但如果市場沒有新的資金願意用更高價格接手，價格就很難持續上升。新買家可能來自散戶、ETF、企業財庫、家族辦公室、基金、退休金或跨境資產配置。不同買家的持有期限、風險偏好與資金來源不同。"
-          },
-          {
-            "role": "男",
-            "text": "如果 ETF 買盤減少，企業財庫停止買入，散戶又沒有進場，市場就少了幾個重要需求來源。"
-          }
-        ]
-      },
-      {
-        "big": "把新聞情緒與真正的風險分開",
-        "lines": [
-          "我們這集有很多新聞，也有很多看法。觀眾要怎麼避免被新聞情緒帶著走？",
-          "可以先問四個問題。第一，這是已發生的事實，還是某個人的預測？第二，數據的",
-          "例如「Anthropic 破解加密」這個說法。"
-        ],
-        "layout": "timeline",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "bitcoin blockchain finance documentary",
-        "visual_prompt": "以紀錄片方式呈現「把新聞情緒與真正的風險分開」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_zoom_in",
-        "overlay_text": "把新聞情緒與真正的風險分開",
-        "emphasis_words": [],
-        "source_sections": [
-          "第二十八幕：把新聞情緒與真正的風險分開"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "我們這集有很多新聞，也有很多看法。觀眾要怎麼避免被新聞情緒帶著走？"
-          },
-          {
-            "role": "女",
-            "text": "可以先問四個問題。第一，這是已發生的事實，還是某個人的預測？第二，數據的來源與日期是什麼？第三，這個事件影響的是哪一個技術環節或哪一種資產？第四，它是否有證據能解釋目前市場價格？"
-          },
-          {
-            "role": "男",
-            "text": "例如「Anthropic 破解加密」這個說法。"
-          },
-          {
-            "role": "女",
-            "text": "我們就要拆成：Anthropic 公布了什麼研究？"
-          }
-        ]
-      },
-      {
-        "big": "給觀眾的具體行動原則",
-        "lines": [
-          "最後，如果觀眾今天看完這集，想要採取一些實際行動，我們可以給哪些原則？",
-          "第一，不要因為量子新聞就把資產轉到陌生網站或不明錢包。任何遷移都要等官方"
-        ],
-        "layout": "process",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "bitcoin blockchain finance documentary",
-        "visual_prompt": "以紀錄片方式呈現「給觀眾的具體行動原則」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_pan_left",
-        "overlay_text": "給觀眾的具體行動原則",
-        "emphasis_words": [],
-        "source_sections": [
-          "第二十九幕：給觀眾的具體行動原則"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "最後，如果觀眾今天看完這集，想要採取一些實際行動，我們可以給哪些原則？"
-          },
-          {
-            "role": "女",
-            "text": "第一，不要因為量子新聞就把資產轉到陌生網站或不明錢包。任何遷移都要等官方、可驗證且經過審查的方案。 第二，做好基本的錢包安全。使用可信錢包，保管好助記詞與私鑰，不要把助記詞輸入陌生網站，不要讓任何人遠端控制你的設備。 第三，不要重複使用地址，盡可能理解自己使用的地址類型與公鑰揭露方式。"
-          }
-        ]
-      },
-      {
-        "big": "結尾延伸——長期 DCA 是一種紀律，不是一種信仰測驗",
-        "lines": [
-          "我們最後再把本集的精神說清楚。幣看深潛長期研究比特幣，也認同長期 DCA",
-          "因為如果一項資產真的值得長期研究，它就應該能接受嚴格的問題。比特幣的密碼"
-        ],
-        "layout": "quote",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "long term investing calendar family finance",
-        "visual_prompt": "以紀錄片方式呈現「結尾延伸——長期 DCA 是一種紀律，不是一種信仰測驗」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_zoom_out",
-        "overlay_text": "結尾延伸——長期 DCA 是一種紀律，不是一種信仰測驗",
-        "emphasis_words": [],
-        "source_sections": [
-          "第三十幕：結尾延伸——長期 DCA 是一種紀律，不是一種信仰測驗"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "我們最後再把本集的精神說清楚。幣看深潛長期研究比特幣，也認同長期 DCA 的價值。但我們不會要求觀眾相信比特幣永遠不會跌，也不會把任何技術風險說成不存在。"
-          },
-          {
-            "role": "女",
-            "text": "因為如果一項資產真的值得長期研究，它就應該能接受嚴格的問題。比特幣的密碼學基礎是否安全？量子電腦未來會造成什麼影響？SHA-256 是否有可替代路線？簽章遷移如何保護舊資產？網路能否維持去中心化？"
-          }
-        ]
-      },
-      {
-        "big": "比特幣不是把所有資料都加密，這也是理解風險的起點",
-        "lines": [
-          "我們一直在講加密、簽章、雜湊，觀眾可能會以為比特幣整條區塊鏈都是加密資料",
-          "不是。比特幣的區塊鏈本質上是公開帳本。任何人都可以下載區塊資料，驗證交易",
-          "所以這裡的「加密貨幣」，不是說所有交易內容都像銀行資料一樣加密。"
-        ],
-        "layout": "evidence",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "bitcoin blockchain finance documentary",
-        "visual_prompt": "以紀錄片方式呈現「比特幣不是把所有資料都加密，這也是理解風險的起點」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_zoom_in",
-        "overlay_text": "比特幣不是把所有資料都加密，這也是理解風險的起點",
-        "emphasis_words": [],
-        "source_sections": [
-          "第三十一幕：比特幣不是把所有資料都加密，這也是理解風險的起點"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "我們一直在講加密、簽章、雜湊，觀眾可能會以為比特幣整條區塊鏈都是加密資料。其實不是，對吧？"
-          },
-          {
-            "role": "女",
-            "text": "不是。比特幣的區塊鏈本質上是公開帳本。任何人都可以下載區塊資料，驗證交易、檢查輸入輸出、計算餘額與追蹤資產流動。比特幣不是靠把帳本藏起來維持安全，而是靠公開規則、數位簽章、雜湊、工作量證明與全節點驗證維持一致性。"
-          },
-          {
-            "role": "男",
-            "text": "所以這裡的「加密貨幣」，不是說所有交易內容都像銀行資料一樣加密。"
-          }
-        ]
-      },
-      {
-        "big": "比特幣的地址類型與公鑰揭露，觀眾至少要懂這四件事",
-        "lines": [
-          "我們再把地址類型講得更具體一點。很多人知道自己有一串比特幣地址，卻不知道",
-          "這是很重要的基本觀念。地址通常是用來接收資產的識別資訊，但它不一定就是公",
-          "所以一個只收款、從未花費的傳統地址，公鑰可能還沒有在鏈上直接曝光。"
-        ],
-        "layout": "comparison",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "quantum computing cryptography bitcoin research",
-        "visual_prompt": "以紀錄片方式呈現「比特幣的地址類型與公鑰揭露，觀眾至少要懂這四件事」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_pan_left",
-        "overlay_text": "比特幣的地址類型與公鑰揭露，觀眾至少要懂這四件事",
-        "emphasis_words": [],
-        "source_sections": [
-          "第三十二幕：比特幣的地址類型與公鑰揭露，觀眾至少要懂這四件事"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "我們再把地址類型講得更具體一點。很多人知道自己有一串比特幣地址，卻不知道地址和公鑰其實不是同一個東西。"
-          },
-          {
-            "role": "女",
-            "text": "這是很重要的基本觀念。地址通常是用來接收資產的識別資訊，但它不一定就是公鑰本身。某些地址格式是由公鑰經過雜湊與編碼形成，鏈上看到的是公鑰雜湊，而不是完整公鑰。當持有人花費資產時，交易可能需要公開公鑰，讓網路能驗證簽章。"
-          },
-          {
-            "role": "男",
-            "text": "所以一個只收款、從未花費的傳統地址，公鑰可能還沒有在鏈上直接曝光。"
-          }
-        ]
-      },
-      {
-        "big": "後量子簽章為什麼可能變大？安全不是只看數學強度",
-        "lines": [
-          "如果比特幣未來要改用後量子簽章，為什麼不能直接選一個安全性最強的方案就好",
-          "因為密碼學演算法要進入真實系統，不能只看數學安全強度。它還要考慮公鑰大小",
-          "簽章變大會造成什麼影響？"
-        ],
-        "layout": "metrics",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "quantum computing cryptography bitcoin research",
-        "visual_prompt": "以紀錄片方式呈現「後量子簽章為什麼可能變大？安全不是只看數學強度」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_zoom_out",
-        "overlay_text": "後量子簽章為什麼可能變大？安全不是只看數學強度",
-        "emphasis_words": [],
-        "source_sections": [
-          "第三十三幕：後量子簽章為什麼可能變大？安全不是只看數學強度"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "如果比特幣未來要改用後量子簽章，為什麼不能直接選一個安全性最強的方案就好了？"
-          },
-          {
-            "role": "女",
-            "text": "因為密碼學演算法要進入真實系統，不能只看數學安全強度。它還要考慮公鑰大小、簽章大小、驗證速度、簽章生成成本、硬體支援、實作複雜度、金鑰備份方式，以及是否容易被側通道攻擊。"
-          },
-          {
-            "role": "男",
-            "text": "簽章變大會造成什麼影響？"
-          },
-          {
-            "role": "女",
-            "text": "比特幣區塊空間有限。每筆交易如果需要攜帶更大的簽章資料，單位區塊能容納的交易數可能下降。"
-          }
-        ]
-      },
-      {
-        "big": "AI 對密碼學的影響，可能不只是找到一個新演算法",
-        "lines": [
-          "Anthropic 這次的研究，讓大家開始擔心 AI 會不會讓密碼學攻防",
-          "第一，AI 可能協助研究者探索更大的數學搜尋空間。密碼學問題常常有很多候"
-        ],
-        "layout": "timeline",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "artificial intelligence cryptography research",
-        "visual_prompt": "以紀錄片方式呈現「AI 對密碼學的影響，可能不只是找到一個新演算法」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_zoom_in",
-        "overlay_text": "AI 對密碼學的影響，可能不只是找到一個新演算法",
-        "emphasis_words": [],
-        "source_sections": [
-          "第三十四幕：AI 對密碼學的影響，可能不只是找到一個新演算法"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "Anthropic 這次的研究，讓大家開始擔心 AI 會不會讓密碼學攻防進入一個新的時代。除了找到理論演算法，AI 還可能帶來哪些改變？"
-          },
-          {
-            "role": "女",
-            "text": "第一，AI 可能協助研究者探索更大的數學搜尋空間。密碼學問題常常有很多候選結構、參數與推導路線，人類研究者可以用模型幫忙提出假設、整理證明思路、檢查計算或搜尋特殊案例。 第二，AI 可能加速密碼實作審查。"
-          }
-        ]
-      },
-      {
-        "big": "熊市數字背後的統計陷阱",
-        "lines": [
-          "我們再回頭檢查 PANews 的熊市數字。文章裡有 400 天、56% ",
-          "第一個陷阱是時間起點。熊市可以從歷史高點、局部高點、趨勢轉弱日或某個均線"
-        ],
-        "layout": "process",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "bitcoin financial market trading data chart",
-        "visual_prompt": "以紀錄片方式呈現「熊市數字背後的統計陷阱」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_pan_left",
-        "overlay_text": "熊市數字背後的統計陷阱",
-        "emphasis_words": [],
-        "source_sections": [
-          "第三十五幕：熊市數字背後的統計陷阱"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "我們再回頭檢查 PANews 的熊市數字。文章裡有 400 天、56% 回撤、1,110 萬枚虧損供應、44.7% 盈利供應。這些數字很有力，但統計上有什麼陷阱？"
-          },
-          {
-            "role": "女",
-            "text": "第一個陷阱是時間起點。熊市可以從歷史高點、局部高點、趨勢轉弱日或某個均線跌破日開始計算。起點不同，持續天數就不同。第二個陷阱是價格口徑。盤中高點、日收盤價、週收盤價與交易所指數可能不同。"
-          }
-        ]
-      },
-      {
-        "big": "為什麼 ETF 淨流出不等於機構拋棄比特幣？",
-        "lines": [
-          "文章提到 11 月 ETF 淨流出超過 57 億美元，這個數字非常大。是",
-          "不能這樣直接推論。ETF 淨流出代表在該期間，產品的流出大於流入。它可能",
-          "那為什麼 ETF 流量仍然值得重視？"
-        ],
-        "layout": "quote",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "bitcoin financial market trading data chart",
-        "visual_prompt": "以紀錄片方式呈現「為什麼 ETF 淨流出不等於機構拋棄比特幣？」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_zoom_out",
-        "overlay_text": "為什麼 ETF 淨流出不等於機構拋棄比特幣？",
-        "emphasis_words": [],
-        "source_sections": [
-          "第三十六幕：為什麼 ETF 淨流出不等於機構拋棄比特幣？"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "文章提到 11 月 ETF 淨流出超過 57 億美元，這個數字非常大。是不是代表機構已經不看好比特幣？"
-          },
-          {
-            "role": "女",
-            "text": "不能這樣直接推論。ETF 淨流出代表在該期間，產品的流出大於流入。它可能來自部分投資人降低風險、資產配置再平衡、基金贖回、套利部位解除或短期交易者離場。它不代表所有機構都賣出，也不代表所有長期配置者都改變看法。"
-          },
-          {
-            "role": "男",
-            "text": "那為什麼 ETF 流量仍然值得重視？"
-          }
-        ]
-      },
-      {
-        "big": "礦工賣幣不是背叛比特幣，而是企業現金流管理",
-        "lines": [
-          "PANews 還提到礦工持有量下降與上市礦企賣幣。很多人看到礦工賣幣，就",
-          "這種說法太簡化。礦工不是只有一個身份，他們同時是網路安全的參與者，也是有",
-          "如果幣價下跌、挖礦難度沒有同步下降，礦工的現金流就會受壓。"
-        ],
-        "layout": "evidence",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "blockchain finance tokenization stablecoin",
-        "visual_prompt": "以紀錄片方式呈現「礦工賣幣不是背叛比特幣，而是企業現金流管理」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_zoom_in",
-        "overlay_text": "礦工賣幣不是背叛比特幣，而是企業現金流管理",
-        "emphasis_words": [],
-        "source_sections": [
-          "第三十七幕：礦工賣幣不是背叛比特幣，而是企業現金流管理"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "PANews 還提到礦工持有量下降與上市礦企賣幣。很多人看到礦工賣幣，就會說礦工不看好比特幣了。"
-          },
-          {
-            "role": "女",
-            "text": "這種說法太簡化。礦工不是只有一個身份，他們同時是網路安全的參與者，也是有營運成本的企業或個人。礦工要支付電力、設備維護、場地租金、人事、融資利息與設備折舊。挖到比特幣後，可能選擇持有，也可能出售一部分來支付成本。"
-          },
-          {
-            "role": "男",
-            "text": "如果幣價下跌、挖礦難度沒有同步下降，礦工的現金流就會受壓。"
-          }
-        ]
-      },
-      {
-        "big": "STRK 上漲 64%，抗量子 L1 仍在研究階段",
-        "lines": [
-          "93.52% 支持研究，不是通過遷移",
-          "Starknet 目前仍依賴 Ethereum",
-          "代幣漲幅不等於技術完成或價值捕獲"
-        ],
-        "layout": "comparison",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "Starknet StarkWare blockchain engineering team cryptography research server infrastructure",
-        "visual_prompt": "真實區塊鏈工程團隊、伺服器機房與 Starknet 技術活動紀錄素材，不暗示獨立 L1 已經上線。",
-        "motion": "slow_pan_left",
-        "overlay_text": "STRK 上漲 64%，抗量子 L1 仍在研究階段",
-        "emphasis_words": [],
-        "source_sections": [
-          "第三十八幕：如果 Theia 的長牛真的來了，誰可能受益？誰可能被淘汰？"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "[excited] 另一個市場反差是 STRK。BlockTempo 報導它在相關消息期間逆勢上漲 64%，並連結到 StarkWare 研究抗量子 L1 的構想。這個漲幅值得追，但不是已證明的因果。"
-          },
-          {
-            "role": "女",
-            "text": "[analytical] StarkWare 官方資料顯示，10 月 Snapshot 投票有 93.52% 投票權支持進一步研究 Starknet 是否成為獨立 L1，這是非約束性研究投票，不是正式遷移決議。Starknet 目前仍是 Ethereum L2，橋接、訊息與資料可用性仍依賴 Ethereum。"
-          },
-          {
-            "role": "男",
-            "text": "那抗量子能力已經全部完成了嗎？"
-          },
-          {
-            "role": "女",
-            "text": "還沒有。STARK proving layer 與部分協議雜湊更新已有進展，後量子帳戶也有展示；但既有合約遷移、錢包支援、橋接與資料可用性仍有工作。STRK 上漲不能當成技術驗收，也不能保證代幣持有人捕獲新增價值。"
-          }
-        ]
-      },
-      {
-        "big": "把長期 DCA 放進家庭財務，而不是放進情緒裡",
-        "lines": [
-          "我們最後再把 DCA 講得更實際一點。很多人聽到長期定期定額，就會想知道",
-          "這個問題沒有一個適合所有人的固定答案。合理的投入金額，應該從家庭現金流開",
-          "如果一個人每月能存下 500 美元，也不代表他就應該全部拿去買比特幣。"
-        ],
-        "layout": "metrics",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "long term investing calendar family finance",
-        "visual_prompt": "以紀錄片方式呈現「把長期 DCA 放進家庭財務，而不是放進情緒裡」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_zoom_out",
-        "overlay_text": "把長期 DCA 放進家庭財務，而不是放進情緒裡",
-        "emphasis_words": [],
-        "source_sections": [
-          "第三十九幕：把長期 DCA 放進家庭財務，而不是放進情緒裡"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "長期投入前，先檢查必要支出、債務、緊急預備金與資金期限。不能因為一則抗量子新聞就恐慌，也不能因為長期看好就忽略家庭現金流。"
-          },
-          {
-            "role": "女",
-            "text": "DCA 只能降低單次進場時點依賴，不能消除資產風險，更不能保證獲利。"
-          }
-        ]
-      },
-      {
-        "big": "最終總結——真正要問的不是比特幣會不會跌，而是風險是否被理解",
-        "lines": [
-          "我們已經從 SHA-256 談到 ECDSA，從 Anthropic 的",
-          "第一，比特幣不是今天已經被量子電腦攻破。現行比特幣簽章存在未來量子風險，"
-        ],
-        "layout": "timeline",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "bitcoin blockchain finance documentary",
-        "visual_prompt": "以紀錄片方式呈現「最終總結——真正要問的不是比特幣會不會跌，而是風險是否被理解」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_zoom_in",
-        "overlay_text": "最終總結——真正要問的不是比特幣會不會跌，而是風險是否被",
-        "emphasis_words": [],
-        "source_sections": [
-          "第四十幕：最終總結——真正要問的不是比特幣會不會跌，而是風險是否被理解"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "成熟的長期參與者，不因恐慌標題放棄研究，也不因樂觀報告失去警覺。"
-          },
-          {
-            "role": "女",
-            "text": "讓證據決定判斷，讓紀律管理行為，持續檢查風險假設。"
-          }
-        ]
-      },
-      {
-        "big": "觀眾常見問題——如果量子電腦真的出現，會不會一夜之間偷走所有比特幣？",
-        "lines": [
-          "我們來做一段觀眾問答。第一個問題：如果某一天真的出現能破解橢圓曲線的量子",
-          "不會這麼簡單。首先，量子電腦必須有足夠的邏輯量子位元、低錯誤率與足夠深的"
-        ],
-        "layout": "process",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "quantum computing cryptography bitcoin research",
-        "visual_prompt": "以紀錄片方式呈現「觀眾常見問題——如果量子電腦真的出現，會不會一夜之間偷走所有比特幣？」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_pan_left",
-        "overlay_text": "觀眾常見問題——如果量子電腦真的出現，會不會一夜之間偷走",
-        "emphasis_words": [],
-        "source_sections": [
-          "第四十一幕：觀眾常見問題——如果量子電腦真的出現，會不會一夜之間偷走所有比特幣？"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "我們來做一段觀眾問答。第一個問題：如果某一天真的出現能破解橢圓曲線的量子電腦，是不是全世界所有比特幣會在一夜之間被偷走？"
-          },
-          {
-            "role": "女",
-            "text": "不會這麼簡單。首先，量子電腦必須有足夠的邏輯量子位元、低錯誤率與足夠深的電路能力。其次，攻擊者必須知道目標公鑰，並且要能在可行時間內推導私鑰。第三，攻擊者還需要把推導結果轉成有效交易，並在網路確認前完成攻擊。第四，市場與節點可能會偵測到異常，社群也可能啟動緊急應對。"
-          }
-        ]
-      },
-      {
-        "big": "用一張風險矩陣看懂比特幣的量子威脅",
-        "lines": [
-          "如果要把今天的量子風險整理成一張矩陣，讓觀眾一眼看懂，應該怎麼分？",
-          "可以用「攻擊目標」與「目前實際能力」兩個維度。第一類是交易簽章，也就是 "
-        ],
-        "layout": "quote",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "quantum computing cryptography bitcoin research",
-        "visual_prompt": "以紀錄片方式呈現「用一張風險矩陣看懂比特幣的量子威脅」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_zoom_out",
-        "overlay_text": "用一張風險矩陣看懂比特幣的量子威脅",
-        "emphasis_words": [],
-        "source_sections": [
-          "第四十二幕：用一張風險矩陣看懂比特幣的量子威脅"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "如果要把今天的量子風險整理成一張矩陣，讓觀眾一眼看懂，應該怎麼分？"
-          },
-          {
-            "role": "女",
-            "text": "可以用「攻擊目標」與「目前實際能力」兩個維度。第一類是交易簽章，也就是 ECDSA 與 Schnorr。理論上，足夠強大的量子電腦可透過 Shor 演算法威脅橢圓曲線離散對數。今天沒有已知設備能實際完成這種攻擊，因此屬於需要提前遷移的長期風險。 第二類是 SHA-256 原像搜尋與工作量證明。"
-          }
-        ]
-      },
-      {
-        "big": "把新聞轉成可以持續追蹤的觀察清單",
-        "lines": [
-          "最後一段，我們把本集內容轉成未來每個月都能追蹤的清單。因為量子威脅不是今",
-          "技術方面，第一個追蹤項目是比特幣後量子簽章研究。要看是否有正式 BIP、"
-        ],
-        "layout": "evidence",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "bitcoin blockchain finance documentary",
-        "visual_prompt": "以紀錄片方式呈現「把新聞轉成可以持續追蹤的觀察清單」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_zoom_in",
-        "overlay_text": "把新聞轉成可以持續追蹤的觀察清單",
-        "emphasis_words": [],
-        "source_sections": [
-          "第四十三幕：把新聞轉成可以持續追蹤的觀察清單"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "最後一段，我們把本集內容轉成未來每個月都能追蹤的清單。因為量子威脅不是今天聽完就結束，熊市也不是今天看完就知道底部在哪裡。"
-          },
-          {
-            "role": "女",
-            "text": "技術方面，第一個追蹤項目是比特幣後量子簽章研究。要看是否有正式 BIP、是否有參考實作、是否進入測試網、是否有獨立審查、是否有錢包與硬體錢包支援。只有當這些環節逐步完成，才代表方案從研究走向實際部署。 第二個項目是量子硬體能力。"
-          }
-        ]
-      },
-      {
-        "big": "最終片尾補充——把不確定性留在畫面上",
-        "lines": [
-          "我們今天談了很多未來的不確定性。量子電腦什麼時候能破解橢圓曲線？SHA-",
-          "但不確定性不代表我們什麼都不能做。技術研究者可以持續檢查安全假設，開發者"
-        ],
-        "layout": "comparison",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "bitcoin blockchain finance documentary",
-        "visual_prompt": "以紀錄片方式呈現「最終片尾補充——把不確定性留在畫面上」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_pan_left",
-        "overlay_text": "最終片尾補充——把不確定性留在畫面上",
-        "emphasis_words": [],
-        "source_sections": [
-          "第四十四幕：最終片尾補充——把不確定性留在畫面上"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "我們今天談了很多未來的不確定性。量子電腦什麼時候能破解橢圓曲線？SHA-256 是否會出現重大弱點？比特幣能不能完成後量子遷移？熊市還會持續多久？Theia 所說的長牛會不會出現？這些問題沒有一個可以用一句話保證答案。"
-          },
-          {
-            "role": "女",
-            "text": "但不確定性不代表我們什麼都不能做。技術研究者可以持續檢查安全假設，開發者可以提前準備遷移方案，使用者可以做好錢包安全，投資者可以控制投入金額、分散風險並定期檢查自己的投資論點。"
-          }
-        ]
-      },
-      {
-        "big": "最後提醒——不要把任何一種未來當成已經發生",
-        "lines": [
-          "在結束前，我想用一個很簡單的原則收尾：我們今天談到的每一件事，都有不同的"
-        ],
-        "layout": "metrics",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "bitcoin blockchain finance documentary",
-        "visual_prompt": "以紀錄片方式呈現「最後提醒——不要把任何一種未來當成已經發生」的核心概念；畫面貼近旁白，不加入原稿未支持的數據或結論。",
-        "motion": "slow_zoom_out",
-        "overlay_text": "最後提醒——不要把任何一種未來當成已經發生",
-        "emphasis_words": [],
-        "source_sections": [
-          "第四十五幕：最後提醒——不要把任何一種未來當成已經發生"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "在結束前，我想用一個很簡單的原則收尾：我們今天談到的每一件事，都有不同的時間尺度。Anthropic 的論文是已經公開的研究結果，但它不是現行比特幣被攻破的證據；量子電腦對橢圓曲線的威脅是需要提前準備的未來風險，但不是今天已經發生的盜幣事件；熊市數據是特定時間點的市場觀察，不是永遠不變的結論；Theia 的長牛論述是研究者對產業的樂觀情境，不是已經兌現的報酬。"
+            "text": "這裡是《幣看深潛》。追蹤我們，持續用證據拆解加密世界。記住，能運作不代表有價值，有需求也不代表沒有風險；真正重要的是看清楚需求、安全與信任從哪裡來。"
           }
         ]
       }
