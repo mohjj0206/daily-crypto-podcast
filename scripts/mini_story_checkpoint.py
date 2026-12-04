@@ -218,7 +218,8 @@ class StoryCheckpoint:
             )
             if result.returncode:
                 if _is_missing_release_error(result):
-                    print(f"[Mini Story Checkpoint] 尚無此主題的檢查點，從頭建立：{result.stderr.strip()[:300]}")
+                    detail = (result.stderr or result.stdout or "").strip()[:300]
+                    print(f"[Mini Story Checkpoint] 尚無此主題的檢查點，從頭建立：{detail}")
                     return 0
                 detail = (result.stderr or result.stdout or "unknown GitHub CLI error").strip()[:500]
                 raise RuntimeError(
