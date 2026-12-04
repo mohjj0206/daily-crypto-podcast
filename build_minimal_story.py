@@ -1523,6 +1523,18 @@ def render_main_story(story, production_core=None):
                         scene_preflight["failure_scene"] = i + 1
                         _write_story_scene_preflight(scene_preflight)
                         raise
+                except Exception as render_error:
+                    scene_preflight["scenes"].append({
+                        "scene": i + 1,
+                        "title": str(item["page"].get("big") or ""),
+                        "stage": "slide_render",
+                        "status": "failed",
+                        "failure_reason": f"{type(render_error).__name__}: {str(render_error)[:1000]}",
+                    })
+                    scene_preflight["status"] = "failed"
+                    scene_preflight["failure_scene"] = i + 1
+                    _write_story_scene_preflight(scene_preflight)
+                    raise
                 segment_duration = max(0.0, float(item["dur"]))
                 scene_number = i + 1
                 scene_record = {
