@@ -1190,12 +1190,12 @@ def _ensure_nonempty_file(path, label):
 
 
 # ── 主片合成 ─────────────────────────────────────────────
-def _mux_story_avatars(video_path, audio_path, output_path, subtitle_path, speaker_intervals, speech_end, reaction_intervals=None):
+def _mux_story_avatars(video_path, audio_path, output_path, subtitle_path, speaker_intervals, speech_start, speech_end, reaction_intervals=None):
     """Minimal Story 使用共用主片主持人合成器，僅提供自己的字幕與時間軸。"""
     try:
         return _mux_speaker_avatars(
             video_path, audio_path, output_path,
-            speaker_intervals, 0.0, speech_end,
+            speaker_intervals, speech_start, speech_end,
             create_speaker_avatars=media_engine.create_speaker_avatars,
             video_fps=FPS,
             video_crf=media_engine.VIDEO_CRF,
@@ -1830,7 +1830,8 @@ def render_main_story(story, production_core=None):
         mux_video=lambda **kwargs: _mux_story_avatars(
             kwargs["base_video_path"], kwargs["audio_path"], kwargs["output_path"],
             kwargs["subtitle_path"], kwargs["speaker_intervals"],
-            kwargs["speech_end"], reaction_intervals=kwargs["reaction_intervals"],
+            kwargs["speech_start"], kwargs["speech_end"],
+            reaction_intervals=kwargs["reaction_intervals"],
         ),
         subtitle_events=subtitle_events,
         reaction_report_path="story_host_reactions.json",
