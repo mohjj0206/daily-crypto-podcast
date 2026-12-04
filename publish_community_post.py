@@ -10,7 +10,7 @@ from google.oauth2.credentials import Credentials
 
 DRAFT_PATH = Path(os.getenv("COMMUNITY_POST_OUTPUT", "community_post_draft.json"))
 REPORT_PATH = Path("community_post_publish_result.json")
-HISTORY_PATH = Path(os.getenv("COMMUNITY_POST_HISTORY", "community_post_history.json"))
+HISTORY_PATH = Path(os.getenv("COMMUNITY_POST_HISTORY", "community_post_published_history.json"))
 TOKEN_URI = "https://oauth2.googleapis.com/token"
 POSTS_URL = "https://youtube.googleapis.com/youtube/v3/posts"
 CHANNELS_URL = "https://youtube.googleapis.com/youtube/v3/channels"
