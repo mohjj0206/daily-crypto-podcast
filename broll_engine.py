@@ -285,8 +285,9 @@ def fetch_pixabay_image_reel(
         str(item.get("asset_id") or "")
         for item in episode_image_records if item.get("asset_id")
     }
+    image_search_keywords = image_queries if explicit_scenes else keywords
     image_path = media_asset_library.fetch_pixabay_image(
-        image_queries, orientation=orientation, image_types=("photo",),
+        image_search_keywords, orientation=orientation, image_types=("photo",),
         exclude_keys=excluded_image_keys,
         exclude_source_ids=excluded_image_sources,
     )
