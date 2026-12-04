@@ -1471,15 +1471,26 @@ def render_main_story(story, production_core=None):
                 except RuntimeError as render_error:
                     # GitHub runner 偶發在連續錄製多頁後讓 Chromium 整個程序提前退出。
                     # 只在 Playwright 明確回報 target/browser closed 時重啟並重試當頁一次；
-                    # 一般 HTML、素材或 FFmpeg 錯誤仍直接失敗，避免掩蓋真正問題。
+                    # 其他錯誤立即保存失敗幕次與錯誤摘要，避免只剩一段長 traceback。
                     error_text = str(render_error).lower()
-                    if not any(token in error_text for token in (
+                    retryable_browser_error = any(token in error_text for token in (
                         "targetclosederror", "target page", "browser has been closed",
-                    )):
+                    ))
+                    if not retryable_browser_error:
+                        scene_preflight["scenes"].append({
+                            "scene": i + 1,
+                            "title": str(item["page"].get("big") or ""),
+                            "stage": "slide_render",
+                            "status": "failed",
+                            "failure_reason": f"{type(render_error).__name__}: {str(render_error)[:1000]}",
+                        })
+                        scene_preflight["status"] = "failed"
+                        scene_preflight["failure_scene"] = i + 1
+                        _write_story_scene_preflight(scene_preflight)
                         raise
                     print(
                         f"[Minimal] 第 {i + 1} 頁偵測到 Chromium 提前關閉，"
-                        "重新啟動瀏覽器並重試一次。"
+                        "重新啟動瀏覽器並重試當頁一次。"
                     )
                     try:
                         browser.close()
@@ -1493,12 +1504,25 @@ def render_main_story(story, production_core=None):
                             "--autoplay-policy=no-user-gesture-required",
                         ],
                     )
-                    out = render_slide_video(
-                        i, item["page"], item["dur"], item["reveal"],
-                        broll_path, browser, label,
-                        coin_context=story.get("topic_title", ""),
-                        frame_count=story_slide_frame_counts[i],
-                    )
+                    try:
+                        out = render_slide_video(
+                            i, item["page"], item["dur"], item["reveal"],
+                            broll_path, browser, label,
+                            coin_context=story.get("topic_title", ""),
+                            frame_count=story_slide_frame_counts[i],
+                        )
+                    except Exception as retry_error:
+                        scene_preflight["scenes"].append({
+                            "scene": i + 1,
+                            "title": str(item["page"].get("big") or ""),
+                            "stage": "slide_render_retry",
+                            "status": "failed",
+                            "failure_reason": f"{type(retry_error).__name__}: {str(retry_error)[:1000]}",
+                        })
+                        scene_preflight["status"] = "failed"
+                        scene_preflight["failure_scene"] = i + 1
+                        _write_story_scene_preflight(scene_preflight)
+                        raise
                 segment_duration = max(0.0, float(item["dur"]))
                 scene_number = i + 1
                 scene_record = {
