@@ -85,6 +85,15 @@ class BrollSemanticQueryTests(unittest.TestCase):
         self.assertIn("real world asset tokenization", query)
         self.assertIn("tokenized bonds", query)
 
+    def test_asset_prefix_is_not_duplicated_in_scene_queries(self):
+        query = presentation.assign_broll_query({
+            "title": "比特幣挖礦算力與礦工收入",
+            "body": "Bitcoin mining rigs and hashrate.",
+        })
+        phrases = [part.strip() for part in query.split(",") if part.strip()]
+        self.assertTrue(any(phrase.startswith("bitcoin mining") for phrase in phrases))
+        self.assertFalse(any("bitcoin bitcoin" in phrase for phrase in phrases))
+
     def test_asset_match_alone_is_not_enough_to_accept_a_clip(self):
         hit = {"tags": "bitcoin ocean sea blue sky clouds"}
         self.assertFalse(
