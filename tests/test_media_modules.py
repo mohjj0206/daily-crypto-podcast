@@ -767,6 +767,27 @@ class StorySubtitleModuleTests(unittest.TestCase):
 
 
 class ThumbnailModuleTests(unittest.TestCase):
+    def test_mini_story_thumbnail_text_fits_measured_safe_area_without_loss(self):
+        from PIL import Image, ImageDraw
+        from media.story_thumbnail import fit_thumbnail_text, centered_text_position
+
+        image = Image.new("RGB", (1280, 720), "#000000")
+        draw = ImageDraw.Draw(image)
+        font_path = __import__("media_engine").get_system_font_path()
+        source = "比特幣只有儲存價值嗎？如果那一天比特幣歸零"
+        font, lines = fit_thumbnail_text(
+            source, font_path, draw,
+            max_width=1088, max_height=300,
+            preferred_size=96, min_size=30,
+        )
+        self.assertEqual("".join(lines), source)
+        for line in lines:
+            x, y = centered_text_position(draw, line, font, 1280, 100)
+            bbox = draw.textbbox((x, y), line, font=font)
+            self.assertGreaterEqual(bbox[0], 0)
+            self.assertLessEqual(bbox[2], 1280)
+            self.assertLessEqual(bbox[2] - bbox[0], 1088)
+
     def test_cjk_hook_fitting(self):
         self.assertEqual(_fit_cjk_hook("比特幣市場觀察今天", "備用標題"), "比特幣市場觀察今天")
         self.assertEqual(_fit_cjk_hook("BTC", "備用標題"), "備用標題")
