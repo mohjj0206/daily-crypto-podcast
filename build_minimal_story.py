@@ -1654,7 +1654,7 @@ def render_main_story(story, production_core=None):
                         "side_panel" if prior_broll_layouts % 2 == 0 else "full_bleed"
                     )
                     item["page"]["_broll_composition_assigned"] = True
-                if not broll_path and not (
+                if not broll_path and not cached_entry and not (
                     item["page"].get("visual_type") in ("chart", "native")
                     and bool(item["page"].get("chart"))
                 ):
