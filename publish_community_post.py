@@ -2,6 +2,7 @@
 """Publish one generated YouTube Community post. A single POST is attempted; never retry."""
 import json
 import os
+import re
 import sys
 from pathlib import Path
 from google.auth.transport.requests import AuthorizedSession, Request
@@ -9,6 +10,7 @@ from google.oauth2.credentials import Credentials
 
 DRAFT_PATH = Path(os.getenv("COMMUNITY_POST_OUTPUT", "community_post_draft.json"))
 REPORT_PATH = Path("community_post_publish_result.json")
+HISTORY_PATH = Path(os.getenv("COMMUNITY_POST_HISTORY", "community_post_history.json"))
 TOKEN_URI = "https://oauth2.googleapis.com/token"
 POSTS_URL = "https://youtube.googleapis.com/youtube/v3/posts"
 CHANNELS_URL = "https://youtube.googleapis.com/youtube/v3/channels"
@@ -56,6 +58,8 @@ def publish_once(draft, session, expected_channel_id):
     return {"published": True, "channel_id": channel_id, "post_id": post_id, "text": text, "response": result}
 
 def main():
+    if os.getenv("CONFIRM_PUBLIC_PUBLISH", "").strip().lower() != "true":
+        raise RuntimeError("安全中止：必須明確設定 CONFIRM_PUBLIC_PUBLISH=true 才能公開發布")
     if not DRAFT_PATH.is_file():
         raise FileNotFoundError(f"找不到草稿檔：{DRAFT_PATH}")
     draft = json.loads(DRAFT_PATH.read_text(encoding="utf-8"))
@@ -76,6 +80,14 @@ def main():
     try:
         result = publish_once(draft, session, os.getenv("EXPECTED_YOUTUBE_CHANNEL_ID", "").strip())
         REPORT_PATH.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        digest = str(draft.get("source_hash") or "").strip()
+        if not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise RuntimeError("貼文已發布，但草稿缺少有效 source_hash；請人工核對發布結果，勿自動重試")
+        history = json.loads(HISTORY_PATH.read_text(encoding="utf-8")) if HISTORY_PATH.exists() else []
+        if not isinstance(history, list):
+            raise RuntimeError("貼文已發布，但歷史檔格式錯誤；請人工核對發布結果")
+        if digest not in history:
+            HISTORY_PATH.write_text(json.dumps((history + [digest])[-500:], indent=2) + "\n", encoding="utf-8")
         print("YouTube 社群貼文已成功發布。")
         print("頻道 ID：" + result["channel_id"])
         print("貼文 ID：" + result["post_id"])
