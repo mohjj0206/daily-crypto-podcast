@@ -768,7 +768,9 @@ class BrollEpisodeBudgetTests(unittest.TestCase):
             "BROLL_MAX_DOWNLOADS": "",
             "BROLL_MAX_IMAGE_API_REQUESTS": "",
         }):
-            self.assertEqual(broll_budget._limit("downloads"), 60)
+            self.assertEqual(broll_budget._limit("downloads"), 180)
+            self.assertEqual(broll_budget._limit("video_scores"), 220)
+            self.assertEqual(broll_budget._limit("elapsed_seconds"), 720)
             self.assertEqual(broll_budget._limit("image_api_requests"), 12)
 
     def test_budget_limits_are_atomic_and_reset_per_episode(self):
