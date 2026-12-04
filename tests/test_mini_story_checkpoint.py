@@ -75,6 +75,14 @@ class MiniStoryCheckpointTests(unittest.TestCase):
                 self.assertEqual(manager.pending_scenes, [])
                 self.assertIn("sample.mp3", manager._uploaded_tts)
 
+    def test_corrupt_scene_metadata_is_ignored_without_aborting_resume(self):
+        with tempfile.TemporaryDirectory() as root:
+            manager = StoryCheckpoint({"topic_title": "測試"}, enabled=False, root=root)
+            manager.manifest["scenes"] = {"1": "corrupt-entry"}
+            self.assertIsNone(manager.load_scene_entry(1, "any-key"))
+            manager.manifest["scenes"] = ["invalid-container"]
+            self.assertIsNone(manager.load_scene_entry(1, "any-key"))
+
     def test_episode_identity_is_stable_when_individual_scene_content_changes(self):
         with tempfile.TemporaryDirectory() as root:
             first = StoryCheckpoint({"topic_title": "同一主題", "yt_title": "同一標題", "slides": [{"big": "A"}]}, enabled=False, root=root)
