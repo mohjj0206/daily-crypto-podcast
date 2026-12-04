@@ -34,7 +34,11 @@ class MiniStoryHorizontalOverflowRegressionTests(unittest.TestCase):
         self.assertIn("const hasTextBoxOverflow = el =>", source)
         self.assertIn("hasTextBoxOverflow(el) || hasClippedScrollContent(el)", source)
         self.assertIn("scrollWidth: el.scrollWidth", source)
-        self.assertIn('overflowAxis: el.scrollWidth > el.clientWidth + 2', source)
+        self.assertIn("const hasHorizontalTextOverflow = el => {", source)
+        self.assertIn("if (clipsX) return el.scrollWidth > el.clientWidth + 2", source)
+        self.assertIn("text.scrollWidth > text.clientWidth + 2", source)
+        self.assertIn("textRect.right > contentRight + 2", source)
+        self.assertIn("overflowAxis: hasHorizontalTextOverflow(el)", source)
 
 
 if __name__ == "__main__":
