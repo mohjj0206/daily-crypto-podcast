@@ -142,6 +142,36 @@ class StoryResearchTests(unittest.TestCase):
         sections = _extract_source_sections(material)
         self.assertEqual(sections, ["第一幕：真正的第一幕", "第二幕：真正的第二幕"])
 
+    def test_extracts_and_parses_host_aliases_in_authored_transcript(self):
+        first = "這是比特汪完整的逐字稿內容，必須保留。 " * 45
+        second = "這是以太喵完整的逐字稿內容，也必須保留。 " * 45
+        material = "\\n".join([
+            "第一幕：含主持人角色別名的逐字稿",
+            "主持人 A（比特汪）：",
+            first,
+            "主持人 B（以太喵）：",
+            second,
+            "第二幕：第二段逐字稿",
+            "主持人 A（比特汪）：",
+            first,
+            "主持人 B（以太喵）：",
+            second,
+        ])
+        self.assertEqual(
+            _extract_source_sections(material),
+            ["第一幕：含主持人角色別名的逐字稿", "第二幕：第二段逐字稿"],
+        )
+        data = build_transcript_story_data(material)
+        self.assertEqual(data["_transcript_act_count"], 2)
+        self.assertEqual(
+            data["_transcript_spoken_chars"],
+            len(first) * 2 + len(second) * 2,
+        )
+        self.assertEqual(
+            {line["role"] for slide in data["slides"] for line in slide["dialogue"]},
+            {"男", "女"},
+        )
+
     def test_builds_scene_data_from_authored_transcript_without_rewriting(self):
         first = "這是一段不能被摘要或刪除的原始主持人口播內容。" * 50
         second = "這是另一位主持人的完整原始口播內容，也必須逐字保留。" * 50
