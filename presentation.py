@@ -180,7 +180,7 @@ def assign_broll_query(slide):
                 # allowing unrelated generic footage to pass as a match.
                 contextual_phrases = [part.strip() for part in query.split(",") if part.strip()]
                 prefixed_phrases = [
-                    phrase if re.match(rf"^{re.escape(asset)}(?:\\s|$)", phrase, re.IGNORECASE)
+                    phrase if re.match(rf"^{re.escape(asset)}(?:\s|$)", phrase, re.IGNORECASE)
                     else f"{asset} {phrase}"
                     for phrase in contextual_phrases
                 ]
