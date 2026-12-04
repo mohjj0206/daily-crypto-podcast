@@ -204,6 +204,23 @@ class BrollQueryPlanningTests(unittest.TestCase):
             ["quantum computer laboratory", "superconducting quantum processor"],
         )
 
+    def test_engine_search_plan_does_not_add_contextual_fallbacks_for_editorial_scenes(self):
+        with patch.object(broll_engine, "_rank_queries_by_history", side_effect=lambda values: list(values)), \
+             patch.object(broll_engine.media_asset_library, "find_assets_many", return_value={}), \
+             patch.object(broll_engine.broll_budget, "exhausted", return_value=True), \
+             patch.object(broll_engine, "_audit_broll") as audit:
+            broll_engine.fetch_pixabay_broll_reel(
+                "quantum computer laboratory, superconducting quantum processor",
+                10.0,
+                explicit_scenes=True,
+            )
+
+        plan = next(call for call in audit.call_args_list if call.args[0] == "search_plan")
+        self.assertEqual(plan.kwargs["queries"], [
+            "quantum computer laboratory",
+            "superconducting quantum processor",
+        ])
+
     def test_central_bank_scene_matches_without_crypto_entity(self):
         result = score_metadata_relevance(
             {"title": "Central bank meeting", "tags": "central bank meeting building"},
