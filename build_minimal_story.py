@@ -1111,7 +1111,17 @@ def build_pages(story):
             }
         )
     layout_counts = assign_story_layouts(pages)
-    print("[Minimal Layout QA] 本集版型分布：" + json.dumps(layout_counts, ensure_ascii=False))
+    distinct_layouts = len(layout_counts)
+    print(
+        "[Minimal Layout QA] 本集版型分布："
+        + json.dumps(layout_counts, ensure_ascii=False)
+        + f"｜共 {distinct_layouts} 種版型"
+    )
+    if len(pages) >= 5 and distinct_layouts < 3:
+        print(
+            "[Minimal Layout QA] 品質提醒：本集可用頁數已達 5 頁，"
+            "但可辨識版型少於 3 種；請檢查 AI 是否忽略場景與內容版型指示。"
+        )
     closing = story.get("closing") or []
     if closing:
         # Closing dialogue belongs exclusively to the narration/subtitle timeline.
