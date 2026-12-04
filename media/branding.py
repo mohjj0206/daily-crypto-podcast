@@ -251,7 +251,12 @@ def prepare_intro_audio(
         ],
         check=True,
     )
-    return probe_media_duration(output_path)
+    actual_duration = probe_media_duration(output_path)
+    if output_path == "intro_cut.mp3":
+        os.makedirs("assets/branding", exist_ok=True)
+        import shutil
+        shutil.copy2(output_path, "assets/branding/main_intro_theme.mp3")
+    return actual_duration
 
 
 def render_intro_video(
