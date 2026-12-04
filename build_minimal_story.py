@@ -1538,6 +1538,9 @@ def render_main_story(story, production_core=None):
                 label = "開場" if i == 0 else f"{i:02d}"
                 page_broll_query = ""
                 reused = False
+                cached_entry = None
+                cached_broll_record = {}
+                scene_cache_key = None
                 try:
                     page_broll_query = _resolve_story_broll_query(item["page"])
                     page_dialogue = " ".join(
@@ -1583,33 +1586,65 @@ def render_main_story(story, production_core=None):
                         scene["motion"] = resolve_slide_motion(i + 1, None)
                     item["page"].update(scene)
                     page_broll_query = scene.get("visual_query") or ""
-                    preferred_image_types = ("photo",)
-                    has_native_chart = bool(item["page"].get("chart"))
-                    if scene["visual_type"] in ("chart", "native") and has_native_chart:
-                        requested_broll = None
-                        print(f"[Minimal] 第 {i + 1} 頁使用原生數據圖表作為主視覺，不疊加泛用素材。")
-                    elif not page_broll_query:
+                    # Cache identity is based on normalized scene intent before
+                    # runtime B-roll composition is assigned. A completed MP4
+                    # already embeds its visual asset, so reuse must not call Pixabay.
+                    scene_cache_spec = dict(item["page"])
+                    scene_cache_spec.pop("_broll_composition_assigned", None)
+                    scene_cache_key = checkpoint.scene_key(
+                        scene_cache_spec, item["dur"], item["reveal"],
+                        story_slide_frame_counts[i],
+                    )
+                    cached_entry = checkpoint.load_scene_entry(i + 1, scene_cache_key)
+                    if cached_entry:
+                        cached_broll_record = dict(cached_entry.get("broll_record") or {})
+                        page_broll_query = cached_broll_record.get("query") or page_broll_query
+                        saved_composition = cached_broll_record.get("composition")
+                        if saved_composition:
+                            item["page"]["composition"] = saved_composition
+                        if cached_broll_record.get("source") == "Pixabay":
+                            item["page"]["_broll_composition_assigned"] = True
+                        reused = bool(cached_broll_record.get("reused"))
                         requested_broll = None
                         print(
-                            f"[Minimal] 第 {i + 1} 頁沒有足夠具體的場景搜尋詞，"
-                            "不搜尋泛用加密貨幣素材，改用原生動態背景。"
+                            f"[Mini Story Checkpoint] 第 {i + 1}/{len(page_data)} 幕命中快取；"
+                            "沿用已燒錄的視覺素材，略過 Pixabay 搜尋與瀏覽器錄影。"
                         )
                     else:
-                        requested_broll = production_core.resolve_scene_asset(
-                            page_broll_query, item["dur"],
-                            orientation=broll_engine.HORIZONTAL,
-                            clip_seconds=5.0, max_clips=3,
-                            context=f"Minimal Main S{i + 1}",
-                            image_types=preferred_image_types,
-                            motion=scene["motion"],
-                            cache_success=True,
-                            explicit_scenes=True,
-                        )
-                        reused = production_core.last_asset_reused
+                        preferred_image_types = ("photo",)
+                        has_native_chart = bool(item["page"].get("chart"))
+                        if scene["visual_type"] in ("chart", "native") and has_native_chart:
+                            requested_broll = None
+                            print(f"[Minimal] 第 {i + 1} 頁使用原生數據圖表作為主視覺，不疊加泛用素材。")
+                        elif not page_broll_query:
+                            requested_broll = None
+                            print(
+                                f"[Minimal] 第 {i + 1} 頁沒有足夠具體的場景搜尋詞，"
+                                "不搜尋泛用加密貨幣素材，改用原生動態背景。"
+                            )
+                        else:
+                            requested_broll = production_core.resolve_scene_asset(
+                                page_broll_query, item["dur"],
+                                orientation=broll_engine.HORIZONTAL,
+                                clip_seconds=5.0, max_clips=3,
+                                context=f"Minimal Main S{i + 1}",
+                                image_types=preferred_image_types,
+                                motion=scene["motion"],
+                                cache_success=True,
+                                explicit_scenes=True,
+                            )
+                            reused = production_core.last_asset_reused
                 except Exception as error:
                     print(f"[Minimal] 第 {i + 1} 段 Pixabay 素材搜尋／驗證失敗，改用原生動態背景：{error}")
                     requested_broll = None
-                broll_path = requested_broll if requested_broll else None
+                if cached_entry:
+                    broll_path = None
+                    cached_scene = cached_entry["path"]
+                    has_broll_visual = cached_broll_record.get("source") == "Pixabay"
+                else:
+                    broll_path = requested_broll if requested_broll else None
+                    cached_scene = None
+                    has_broll_visual = bool(broll_path)
                 if broll_path and not item["page"].get("chart"):
                     prior_broll_layouts = sum(
                         1 for previous in page_data[:i]
@@ -1624,15 +1659,9 @@ def render_main_story(story, production_core=None):
                     and bool(item["page"].get("chart"))
                 ):
                     print(f"[Minimal] 第 {i + 1} 段未取得通過驗證的 Pixabay 素材，改用原生動態背景，不重複舊素材。")
-                scene_cache_key = checkpoint.scene_key(
-                    item["page"], item["dur"], item["reveal"],
-                    story_slide_frame_counts[i], broll_path,
-                )
-                cached_scene = checkpoint.load_scene(i + 1, scene_cache_key)
                 try:
                     if cached_scene:
                         out = cached_scene
-                        print(f"[Mini Story Checkpoint] 第 {i + 1}/{len(page_data)} 幕命中快取，略過瀏覽器錄影。")
                     else:
                         out = render_slide_video(
                             i, item["page"], item["dur"], item["reveal"],
@@ -1709,24 +1738,28 @@ def render_main_story(story, production_core=None):
                     raise
                 segment_duration = max(0.0, float(item["dur"]))
                 scene_number = i + 1
-                scene_record = {
+                scene_record = dict(cached_entry.get("scene_record") or {}) if cached_entry else {}
+                scene_record.update({
                     "scene": scene_number,
                     "title": str(item["page"].get("big") or ""),
                     "query": page_broll_query,
-                    "asset": os.path.basename(broll_path) if broll_path else None,
+                    "asset": (
+                        cached_broll_record.get("asset")
+                        if cached_entry else os.path.basename(broll_path) if broll_path else None
+                    ),
                     "composition": item["page"].get("composition", "full_bleed"),
                     "status": "checking",
-                    "decision": "keep_selected_visual",
-                }
+                    "decision": "reuse_cached_scene" if cached_entry else "keep_selected_visual",
+                })
                 try:
                     preflight = _audit_story_scene_preflight(
                         out, segment_duration, page_broll_query,
                         item["page"].get("composition", "full_bleed"),
-                        has_broll=bool(broll_path),
+                        has_broll=has_broll_visual,
                     )
                     scene_record["initial_check"] = preflight
                     if (
-                        broll_path
+                        has_broll_visual
                         and preflight.get("relevance_status") == "warning"
                         and int((preflight.get("scene_relevance") or {}).get("rejected") or 0) > 0
                     ):
@@ -1751,6 +1784,9 @@ def render_main_story(story, production_core=None):
                         scene_record["asset"] = None
                         scene_record["composition"] = "full_bleed"
                         broll_path = None
+                        has_broll_visual = False
+                        cached_entry = None
+                        cached_broll_record = {}
                         out = fallback_out
                         preflight = fallback_check
                     if preflight.get("status") == "failed":
@@ -1794,7 +1830,13 @@ def render_main_story(story, production_core=None):
                 slide_videos.append(out)
                 pixabay_video_seconds = 0.0
                 pixabay_image_seconds = 0.0
-                if broll_path:
+                if cached_entry:
+                    try:
+                        pixabay_video_seconds = max(0.0, float(cached_broll_record.get("pixabay_video_seconds") or 0.0))
+                        pixabay_image_seconds = max(0.0, float(cached_broll_record.get("pixabay_image_seconds") or 0.0))
+                    except (TypeError, ValueError):
+                        pixabay_video_seconds = pixabay_image_seconds = 0.0
+                elif broll_path:
                     reel_key = os.path.abspath(broll_path)
                     cached_metrics = broll_reel_metrics.get(reel_key) if reused else None
                     if cached_metrics:
@@ -1819,7 +1861,8 @@ def render_main_story(story, production_core=None):
                     segment_duration, pixabay_video_seconds + pixabay_image_seconds,
                 )
                 native_fallback_seconds = max(0.0, segment_duration - pixabay_seconds)
-                broll_record = {
+                broll_record = dict(cached_broll_record) if cached_entry else {}
+                broll_record.update({
                     "slide": i + 1,
                     "start_seconds": round(visual_timeline_cursor, 3),
                     "end_seconds": round(visual_timeline_cursor + segment_duration, 3),
@@ -1841,8 +1884,14 @@ def render_main_story(story, production_core=None):
                     "transition": item["page"].get("transition", "fade"),
                     "overlay_text": item["page"].get("overlay_text", ""),
                     "emphasis_words": item["page"].get("emphasis_words", []),
-                    "asset": os.path.basename(broll_path) if broll_path else None,
-                    "source": "Pixabay" if pixabay_seconds > 0 else "native_fallback",
+                    "asset": (
+                        cached_broll_record.get("asset")
+                        if cached_entry else os.path.basename(broll_path) if broll_path else None
+                    ),
+                    "source": (
+                        cached_broll_record.get("source")
+                        if cached_entry else "Pixabay" if pixabay_seconds > 0 else "native_fallback"
+                    ),
                     "pixabay_seconds": round(pixabay_seconds, 3),
                     "pixabay_video_seconds": round(pixabay_video_seconds, 3),
                     "pixabay_image_seconds": round(pixabay_image_seconds, 3),
@@ -1850,16 +1899,13 @@ def render_main_story(story, production_core=None):
                     "preflight_status": scene_record.get("status"),
                     "preflight_decision": scene_record.get("decision"),
                     "reused": reused,
-                    "playback_seconds": round(min(segment_duration, 4.2, max(1.8, segment_duration * 0.32)) if item["page"].get("composition") == "full_bleed" else segment_duration, 2) if broll_path else 0,
+                    "playback_seconds": (
+                        cached_broll_record.get("playback_seconds", 0)
+                        if cached_entry else round(min(segment_duration, 4.2, max(1.8, segment_duration * 0.32)) if item["page"].get("composition") == "full_bleed" else segment_duration, 2) if broll_path else 0
+                    ),
                     "loop": False,
-                }
+                })
                 broll_manifest.append(broll_record)
-                # Store the final visual choice (including native fallback) in the key.
-                # This prevents a rejected B-roll render from being cached under its old asset key.
-                scene_cache_key = checkpoint.scene_key(
-                    item["page"], item["dur"], item["reveal"],
-                    story_slide_frame_counts[i], broll_path,
-                )
                 checkpoint.save_scene(
                     scene_number, scene_cache_key, out,
                     scene_record=scene_record, broll_record=broll_record,
