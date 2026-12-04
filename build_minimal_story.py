@@ -1154,7 +1154,7 @@ def build_pages(story):
             ],
             "warning": bool(len(pages) >= 5 and distinct_layouts < 3),
         }, handle, ensure_ascii=False, indent=2)
-        handle.write("\\n")
+        handle.write("\n")
     return pages
 
 
