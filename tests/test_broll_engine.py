@@ -770,6 +770,7 @@ class BrollEpisodeBudgetTests(unittest.TestCase):
         }):
             self.assertEqual(broll_budget._limit("downloads"), 180)
             self.assertEqual(broll_budget._limit("video_scores"), 220)
+            self.assertEqual(broll_budget._limit("image_scores"), 56)
             self.assertEqual(broll_budget._limit("elapsed_seconds"), 720)
             self.assertEqual(broll_budget._limit("image_api_requests"), 12)
 
