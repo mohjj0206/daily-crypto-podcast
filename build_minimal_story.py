@@ -1637,6 +1637,13 @@ def render_main_story(story, production_core=None):
                 except Exception as error:
                     print(f"[Minimal] 第 {i + 1} 段 Pixabay 素材搜尋／驗證失敗，改用原生動態背景：{error}")
                     requested_broll = None
+                if scene_cache_key is None:
+                    scene_cache_spec = dict(item["page"])
+                    scene_cache_spec.pop("_broll_composition_assigned", None)
+                    scene_cache_key = checkpoint.scene_key(
+                        scene_cache_spec, item["dur"], item["reveal"],
+                        story_slide_frame_counts[i],
+                    )
                 if cached_entry:
                     broll_path = None
                     cached_scene = cached_entry["path"]
