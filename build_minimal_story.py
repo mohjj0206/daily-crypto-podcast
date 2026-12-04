@@ -1340,7 +1340,13 @@ def _synthesize_story_dialogue_with_checkpoint(production_core, dialogue_groups,
             context="Mini Story",
         )
     except Exception:
-        checkpoint.flush(force=True)
+        try:
+            checkpoint.flush(force=True)
+        except Exception as checkpoint_error:
+            print(
+                "::warning::[Mini Story Checkpoint] TTS 失敗後保存快取也發生錯誤："
+                f"{type(checkpoint_error).__name__}: {checkpoint_error}"
+            )
         raise
 
 
