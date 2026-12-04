@@ -243,6 +243,7 @@ jobs:
             story_broll_manifest.json
             story_broll_audit.json
             story_visual_timeline.json
+            story_layout_audit.json
             story_editorial_audit.json
             content_integrity_report.json
             production_qa_report.json
