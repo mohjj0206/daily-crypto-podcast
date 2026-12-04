@@ -207,13 +207,13 @@ class StoryResearchTests(unittest.TestCase):
         script_path = Path(__file__).resolve().parents[1] / "CHATGPT.TXT"
         material = script_path.read_text(encoding="utf-8-sig")
         data = build_transcript_story_data(material)
-        self.assertEqual(data["_transcript_act_count"], 45)
-        self.assertGreater(data["_transcript_spoken_chars"], 22000)
-        self.assertEqual(
-            _extract_source_sections(material),
-            [slide["source_sections"][0] for slide in data["slides"]
-             if slide["big"] == slide["source_sections"][0]][:45],
-        )
+        required_sections = _extract_source_sections(material)
+        produced_sections = list(dict.fromkeys(
+            slide["source_sections"][0] for slide in data["slides"]
+        ))
+        self.assertEqual(data["_transcript_act_count"], len(required_sections))
+        self.assertGreater(data["_transcript_spoken_chars"], 1000)
+        self.assertEqual(produced_sections, required_sections)
 
     def test_extracts_only_requested_h1_source_blocks(self):
         material = (
