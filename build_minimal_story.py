@@ -1187,7 +1187,7 @@ def _write_story_scene_preflight(report, path="story_scene_preflight.json"):
     temporary = path + ".tmp"
     with open(temporary, "w", encoding="utf-8") as handle:
         json.dump(report, handle, ensure_ascii=False, indent=2)
-        handle.write("\\n")
+        handle.write("\n")
     os.replace(temporary, path)
 
 
