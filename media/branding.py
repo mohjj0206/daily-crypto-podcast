@@ -370,3 +370,28 @@ def create_short_outro_video(
         check=True,
     )
     return output_path
+
+
+def normalize_short_audio_for_concat(
+    input_path,
+    output_path,
+    *,
+    sample_rate=48000,
+    channels=2,
+    bitrate="128k",
+    ffmpeg="ffmpeg",
+):
+    """Normalize Shorts audio streams so silent outro MP4s concatenate reliably."""
+    subprocess.run(
+        [
+            ffmpeg, "-y", "-i", input_path,
+            "-map", "0:v:0", "-map", "0:a:0",
+            "-c:v", "copy",
+            "-af", f"aresample={int(sample_rate)}:async=1",
+            "-ar", str(int(sample_rate)), "-ac", str(int(channels)),
+            "-c:a", "aac", "-b:a", str(bitrate),
+            "-movflags", "+faststart", output_path,
+        ],
+        check=True,
+    )
+    return output_path
