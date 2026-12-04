@@ -9,6 +9,26 @@ from scripts.mini_story_checkpoint import StoryCheckpoint, _restore_checkpoint_a
 
 
 class MiniStoryCheckpointTests(unittest.TestCase):
+    def test_daily_checkpoint_has_separate_identity_and_release_namespace(self):
+        with tempfile.TemporaryDirectory() as root:
+            checkpoint = StoryCheckpoint(
+                {"topic_title": "每日晨報"},
+                enabled=False,
+                root=root,
+                pipeline="daily",
+                identity={"pipeline": "daily", "date": "2026年12月05日"},
+            )
+            self.assertEqual(checkpoint.pipeline, "daily")
+            self.assertTrue(checkpoint.release_tag.startswith("daily-checkpoint-"))
+            self.assertNotIn("mini-story", checkpoint.release_tag)
+            self.assertEqual(checkpoint.story_id, StoryCheckpoint(
+                {"topic_title": "每日晨報"},
+                enabled=False,
+                root=root,
+                pipeline="daily",
+                identity={"pipeline": "daily", "date": "2026年12月05日"},
+            ).story_id)
+
     def test_scene_fingerprint_changes_with_content_or_timing_not_asset_filename(self):
         with tempfile.TemporaryDirectory() as root:
             manager = StoryCheckpoint({"topic_title": "測試", "yt_title": "測試標題"}, enabled=False, root=root)
