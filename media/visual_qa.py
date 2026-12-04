@@ -248,12 +248,38 @@ def analyze_rendered_video(path, duration_seconds, *, pipeline="unknown", label=
 
 
 
-def audit_rendered_scene_relevance(video_path, visual_timeline, *, max_scenes=12):
-    """CLIP-check representative frames from the final encoded output against scene queries.
+def _rendered_scene_sample_times(start, end):
+    """Sample three points within the actual B-roll interval, not one fragile midpoint."""
+    duration = max(0.0, float(end) - float(start))
+    if duration <= 0:
+        return []
+    if duration < 1.5:
+        return [round((float(start) + float(end)) / 2.0, 3)]
+    return [
+        round(float(start) + duration * fraction, 3)
+        for fraction in (0.20, 0.50, 0.80)
+    ]
 
-    This is an optional, non-blocking post-render audit. It reuses the same local
-    OpenCLIP model and threshold as B-roll selection; unavailable model/runtime is
-    reported explicitly and never invalidates an otherwise valid MP4.
+
+def _rendered_scene_crop_filter(composition):
+    """Inspect the actual photo/video panel for split layouts instead of cropping the text column."""
+    if str(composition or "").lower() in {"side_panel", "split_panel"}:
+        # Mini Story places its visual panel in the rightmost ~34% of the frame.
+        return (
+            "crop=iw*0.38:ih*0.78:iw*0.60:ih*0.01,"
+            "scale=336:336:force_original_aspect_ratio=decrease,"
+            "pad=336:336:(ow-iw)/2:(oh-ih)/2"
+        )
+    return "scale=384:384:force_original_aspect_ratio=increase,crop=336:336"
+
+
+def audit_rendered_scene_relevance(video_path, visual_timeline, *, max_scenes=12):
+    """CLIP-check three representative frames from the actual rendered B-roll region.
+
+    Side-panel layouts are cropped to the visual panel, not the central text column.
+    A scene uses the same two-of-three frame floor as B-roll selection. This avoids
+    blocking a valid clip because one midpoint frame or the wrong half of a split
+    slide happened to be sampled; the CLIP threshold itself is not lowered.
     """
     candidates = []
     for item in visual_timeline or []:
@@ -269,9 +295,6 @@ def audit_rendered_scene_relevance(video_path, visual_timeline, *, max_scenes=12
             continue
         if end <= start:
             continue
-        # Main-renderer slides can contain a real B-roll lead followed by a
-        # native-motion tail. Sample inside the actual B-roll interval rather
-        # than at the midpoint of the entire slide (which may inspect the tail).
         try:
             broll_seconds = float(item.get(
                 "pixabay_seconds", item.get("playback_seconds", end - start)
@@ -279,15 +302,18 @@ def audit_rendered_scene_relevance(video_path, visual_timeline, *, max_scenes=12
         except (TypeError, ValueError):
             broll_seconds = 0.0
         broll_end = min(end, start + max(0.0, broll_seconds))
-        if broll_end <= start:
+        sample_times = _rendered_scene_sample_times(start, broll_end)
+        if not sample_times:
             continue
         candidates.append({
             "segment": item.get("segment", item.get("slide")),
             "query": query,
-            "timestamp_seconds": round((start + broll_end) / 2.0, 3),
+            "timestamp_seconds": sample_times[1] if len(sample_times) == 3 else sample_times[0],
+            "sample_timestamps_seconds": sample_times,
             "broll_start_seconds": round(start, 3),
             "broll_end_seconds": round(broll_end, 3),
             "source": item.get("source"),
+            "composition": item.get("composition") or "",
         })
 
     if len(candidates) > max_scenes:
@@ -303,31 +329,73 @@ def audit_rendered_scene_relevance(video_path, visual_timeline, *, max_scenes=12
             "accepted": 0, "rejected": 0, "unavailable": 0, "scenes": [],
         }
 
-    from media.broll_visual_relevance import score_image_relevance, MIN_MEAN_SIMILARITY
+    from media.broll_visual_relevance import (
+        score_image_relevance, MIN_MEAN_SIMILARITY, MIN_FRAME_SIMILARITY,
+    )
 
     results = []
     for candidate in candidates:
         result = dict(candidate)
         try:
+            frame_scores = []
+            frame_details = []
             with tempfile.TemporaryDirectory(prefix="rendered_scene_qa_") as directory:
-                frame_path = os.path.join(directory, "scene.jpg")
-                subprocess.run(
-                    [
-                        "ffmpeg", "-v", "error", "-ss",
-                        f"{candidate['timestamp_seconds']:.3f}", "-i", video_path,
-                        "-frames:v", "1", "-vf",
-                        "scale=384:384:force_original_aspect_ratio=increase,crop=336:336",
-                        "-q:v", "3", frame_path,
-                    ],
-                    check=True, capture_output=True, timeout=35,
+                for sample_index, timestamp in enumerate(candidate["sample_timestamps_seconds"], 1):
+                    frame_path = os.path.join(directory, f"scene-{sample_index}.jpg")
+                    subprocess.run(
+                        [
+                            "ffmpeg", "-v", "error", "-ss", f"{timestamp:.3f}",
+                            "-i", video_path, "-frames:v", "1", "-vf",
+                            _rendered_scene_crop_filter(candidate.get("composition")),
+                            "-q:v", "3", frame_path,
+                        ],
+                        check=True, capture_output=True, timeout=35,
+                    )
+                    scored = score_image_relevance(frame_path, candidate["query"])
+                    if scored.get("available"):
+                        try:
+                            frame_scores.append(float(scored.get("score") or 0.0))
+                        except (TypeError, ValueError):
+                            pass
+                        frame_details.append(scored)
+            if len(frame_scores) < 2:
+                result["status"] = "unavailable"
+                result["reason"] = "insufficient_rendered_frame_samples"
+                result["relevance"] = {
+                    "available": False,
+                    "accepted": False,
+                    "score": round(sum(frame_scores) / len(frame_scores), 4) if frame_scores else 0.0,
+                    "frame_scores": [round(value, 4) for value in frame_scores],
+                    "sampled_frames": len(frame_scores),
+                    "reason": "insufficient_rendered_frame_samples",
+                }
+            else:
+                mean_score = sum(frame_scores) / len(frame_scores)
+                matching_frames = sum(
+                    value >= MIN_FRAME_SIMILARITY for value in frame_scores
                 )
-                scored = score_image_relevance(frame_path, candidate["query"])
-            result["relevance"] = scored
-            result["status"] = (
-                "accepted" if scored.get("available") and scored.get("accepted")
-                else "rejected" if scored.get("available")
-                else "unavailable"
-            )
+                accepted_scene = (
+                    mean_score >= MIN_MEAN_SIMILARITY
+                    and matching_frames >= 2
+                )
+                result["relevance"] = {
+                    "available": True,
+                    "accepted": accepted_scene,
+                    "score": round(mean_score, 4),
+                    "frame_scores": [round(value, 4) for value in frame_scores],
+                    "matching_frames": matching_frames,
+                    "sampled_frames": len(frame_scores),
+                    "threshold": MIN_MEAN_SIMILARITY,
+                    "frame_threshold": MIN_FRAME_SIMILARITY,
+                    "query_phrases": list(dict.fromkeys(
+                        phrase
+                        for detail in frame_details
+                        for phrase in (detail.get("query_phrases") or [])
+                    )),
+                    "reason": "visual_match" if accepted_scene else "visual_similarity_below_threshold",
+                    "model": "open_clip:ViT-B-32:laion2b_s34b_b79k",
+                }
+                result["status"] = "accepted" if accepted_scene else "rejected"
         except (OSError, subprocess.SubprocessError, ValueError) as error:
             result["status"] = "unavailable"
             result["reason"] = f"frame_extraction_error:{type(error).__name__}"
@@ -345,6 +413,7 @@ def audit_rendered_scene_relevance(video_path, visual_timeline, *, max_scenes=12
         "unavailable": unavailable,
         "model": "OpenCLIP ViT-B-32 laion2b_s34b_b79k",
         "threshold": MIN_MEAN_SIMILARITY,
-        "sampling": "one midpoint frame from each selected final-output visual segment",
+        "frame_threshold": MIN_FRAME_SIMILARITY,
+        "sampling": "three frames at 20/50/80% of each actual B-roll interval; side-panel layouts crop the visual panel",
         "scenes": results,
     }
