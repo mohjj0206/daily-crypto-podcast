@@ -1090,22 +1090,26 @@ def _resolve_story_broll_query(page):
         page.get("visual_query") or page.get("broll_query") or ""
     ).strip()
     # assign_broll_query returns comma-separated alternatives. Validate each scene
-    # independently; treating the whole list as one phrase can discard valid terms.
-    mapped_queries = []
-    for value in (title_query, narration_query):
-        mapped_queries.extend(
+    # independently; the slide title is the primary subject and narration is secondary.
+    def scene_candidates(value):
+        return [
             candidate.strip()
             for candidate in re.split(r"[,，;；\n]+", str(value or ""))
             if candidate.strip() and _story_visual_query_is_specific(candidate)
-        )
+        ]
+
+    title_candidates = scene_candidates(title_query)
+    narration_candidates = scene_candidates(narration_query)
+    mapped_queries = title_candidates + narration_candidates
 
     if _story_visual_query_is_specific(authored_query):
-        if not mapped_queries:
+        reference_queries = title_candidates or narration_candidates
+        if not reference_queries:
             return authored_query
         authored_terms = _story_query_tokens(authored_query)
         if any(
             len(authored_terms & _story_query_tokens(mapped)) >= 2
-            for mapped in mapped_queries
+            for mapped in reference_queries
         ):
             return authored_query
 

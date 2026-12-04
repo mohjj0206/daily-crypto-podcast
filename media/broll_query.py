@@ -118,11 +118,9 @@ def build_search_queries(keywords, max_queries=8, *, explicit_scenes=False):
     expansions = []
     deferred = []
 
-    # Delimited strings are authored alternatives. Lists remain legacy seed
-    # collections unless the caller explicitly opts into scene-list semantics.
-    explicit_scenes = bool(explicit_scenes) or (
-        isinstance(keywords, str) and bool(re.search(r"[,，;；\n]", keywords))
-    )
+    # Reel inputs may also be comma-delimited seed collections. Only callers
+    # that explicitly opt in may bypass the legacy taxonomy expansion.
+    explicit_scenes = bool(explicit_scenes)
 
     def add(target, value):
         value = re.sub(r"\s+", " ", str(value or "")).strip()
