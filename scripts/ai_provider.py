@@ -244,16 +244,24 @@ def _call_openrouter_fallback(prompt_txt, max_output_tokens=8192, timeout=240, j
     transient_http_codes = (408, 425, 429, 500, 502, 503, 504)
 
     for or_model in openrouter_models:
-        body = json.dumps({
-            "model": or_model,
-            "messages": [
-                {"role": "system", "content": tc_rule},
-                {"role": "user", "content": full_prompt},
-            ],
-            "max_tokens": max_output_tokens,
-        }).encode("utf-8")
+        # Some free reasoning models spend most of a small token allowance on
+        # hidden reasoning and return finish_reason=length with empty content.
+        # Retry that specific condition once with a larger output budget before
+        # abandoning the model; ordinary transient HTTP retries remain separate.
+        token_budgets = [max_output_tokens, max(max_output_tokens * 4, 3600)]
 
-        for attempt in range(3):
+        for budget_index, token_budget in enumerate(token_budgets):
+            body = json.dumps({
+                "model": or_model,
+                "messages": [
+                    {"role": "system", "content": tc_rule},
+                    {"role": "user", "content": full_prompt},
+                ],
+                "max_tokens": token_budget,
+                "reasoning": {"effort": "low"},
+            }).encode("utf-8")
+
+            for attempt in range(3):
             req = urllib.request.Request(
                 "https://openrouter.ai/api/v1/chat/completions",
                 data=body,
@@ -302,11 +310,24 @@ def _call_openrouter_fallback(prompt_txt, max_output_tokens=8192, timeout=240, j
             except (ValueError, KeyError, IndexError, json.JSONDecodeError) as error:
                 print(f"OpenRouter model '{or_model}' 回應格式無效：{error}")
                 last_err = error
+                is_truncated = "finish_reason=length" in str(error)
+                if is_truncated and budget_index == 0:
+                    print(
+                        f"[OpenRouter] 模型 {or_model} 因輸出長度限制未交付文字；"
+                        f"提高 max_tokens 至 {token_budgets[1]} 並降低推理強度重試一次。"
+                    )
+                    break
                 break
             except Exception as error:
                 print(f"Error calling OpenRouter model '{or_model}': {error}")
                 last_err = error
                 break
+
+            # Only retry the same model with a larger budget when the response
+            # was truncated. Other failures move directly to the next model.
+            if "finish_reason=length" in str(last_err) and budget_index == 0:
+                continue
+            break
 
     print(f"[OpenRouter] 所有免費模型皆未能產生有效文字；最後錯誤：{last_err}")
     _record_provider_metric(
