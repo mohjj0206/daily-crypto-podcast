@@ -85,6 +85,87 @@ class MiniStoryCheckpointTests(unittest.TestCase):
             manager.manifest["scenes"] = ["invalid-container"]
             self.assertIsNone(manager.load_scene_entry(1, "any-key"))
 
+    def test_restore_distinguishes_missing_release_from_access_failure(self):
+        import os
+        import subprocess
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as root:
+            with patch.dict(os.environ, {"GH_TOKEN": "test-token", "GITHUB_REPOSITORY": "owner/repo"}):
+                manager = StoryCheckpoint({"topic_title": "測試"}, enabled=True, root=root)
+                missing = subprocess.CompletedProcess(
+                    ["gh", "release", "download"], 1, "", "release not found"
+                )
+                with patch.object(manager, "_run_gh", return_value=missing):
+                    self.assertEqual(manager.restore(), 0)
+
+                denied = subprocess.CompletedProcess(
+                    ["gh", "release", "download"], 1, "", "HTTP 403: Resource not accessible by integration"
+                )
+                with patch.object(manager, "_run_gh", return_value=denied):
+                    with self.assertRaisesRegex(RuntimeError, "無法讀取既有檢查點 Release"):
+                        manager.restore()
+
+    def test_restore_round_trips_scene_tts_and_next_batch_from_release_archive(self):
+        import os
+        import shutil
+        import subprocess
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as root:
+            with patch.dict(os.environ, {"GH_TOKEN": "test-token", "GITHUB_REPOSITORY": "owner/repo"}):
+                root_path = Path(root)
+                story = {"topic_title": "測試續跑", "yt_title": "測試續跑"}
+                producer = StoryCheckpoint(story, enabled=True, root=root_path / "producer")
+                source = root_path / "scene.mp4"
+                source.write_bytes(b"verified-scene-video")
+                page = {"big": "已完成場景", "visual_query": "bitcoin mining facility"}
+                key = producer.scene_key(page, 8.0, [2.0], 192)
+                producer.save_scene(
+                    1, key, source,
+                    scene_record={"status": "passed"},
+                    broll_record={"source": "Pixabay", "asset": "asset.mp4"},
+                )
+                tts_name = ("a" * 64) + ".mp3"
+                tts_file = Path(producer.tts_cache_dir) / tts_name
+                tts_file.write_bytes(b"verified-tts-audio")
+                producer.manifest_path.write_text(
+                    json.dumps(producer.manifest, ensure_ascii=False),
+                    encoding="utf-8",
+                )
+
+                staging = root_path / "staging"
+                (staging / "scenes").mkdir(parents=True)
+                (staging / "tts").mkdir()
+                shutil.copy2(producer.manifest_path, staging / "manifest.json")
+                shutil.copy2(producer.scenes_dir / "scene_0001.mp4", staging / "scenes" / "scene_0001.mp4")
+                shutil.copy2(tts_file, staging / "tts" / tts_name)
+                archive = root_path / "checkpoint-batch-0001.tar.gz"
+                with tarfile.open(archive, "w:gz") as bundle:
+                    for item in staging.rglob("*"):
+                        if item.is_file():
+                            bundle.add(item, arcname=str(item.relative_to(staging)))
+
+                consumer = StoryCheckpoint(story, enabled=True, root=root_path / "consumer")
+
+                def fake_gh(args, check=True):
+                    if args[:2] == ["release", "download"]:
+                        download_dir = Path(args[args.index("--dir") + 1])
+                        shutil.copy2(archive, download_dir / archive.name)
+                    return subprocess.CompletedProcess(args, 0, "", "")
+
+                with patch.object(consumer, "_run_gh", side_effect=fake_gh):
+                    self.assertEqual(consumer.restore(), 1)
+
+                restored = consumer.load_scene_entry(1, key)
+                self.assertIsNotNone(restored)
+                self.assertEqual(Path(restored["path"]).read_bytes(), b"verified-scene-video")
+                self.assertEqual(
+                    Path(consumer.tts_cache_dir, tts_name).read_bytes(),
+                    b"verified-tts-audio",
+                )
+                self.assertEqual(consumer._next_batch, 2)
+
     def _write_checkpoint_archive(self, archive, root, *, scene_bytes=b"scene-video", unsafe_link=False, corrupt_manifest=False):
         root = Path(root)
         root.mkdir(parents=True, exist_ok=True)
