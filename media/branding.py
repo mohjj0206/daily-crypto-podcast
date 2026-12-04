@@ -353,13 +353,9 @@ def create_short_outro_video(
         # The production image includes Noto Sans CJK. Keep the helper testable
         # in the lightweight CI profile, where only Latin fallback fonts exist.
         title = "WATCH THE FULL EPISODE"
-        subtitle = "FOLLOW • SUBSCRIBE • DEEP DIVE"
-        try:
-            title_font = ImageFont.truetype("DejaVuSans.ttf", int(width * 0.075))
-            body_font = ImageFont.truetype("DejaVuSans.ttf", int(width * 0.048))
-        except OSError:
-            title_font = ImageFont.load_default()
-            body_font = ImageFont.load_default()
+        subtitle = "FOLLOW / SUBSCRIBE / DEEP DIVE"
+        title_font = ImageFont.load_default()
+        body_font = ImageFont.load_default()
     draw = ImageDraw.Draw(image)
     title = "完整分析看主片"
     subtitle = "追蹤訂閱《幣看深潛》"
