@@ -118,6 +118,12 @@ def build_search_queries(keywords, max_queries=8):
     expansions = []
     deferred = []
 
+    # A comma-separated/list input is already an editorially authored set of
+    # concrete scenes. Do not broaden it with unrelated taxonomy fallbacks.
+    explicit_scenes = isinstance(keywords, (list, tuple, set)) or (
+        isinstance(keywords, str) and bool(re.search(r"[,，;；\\n]", keywords))
+    )
+
     def add(target, value):
         value = re.sub(r"\s+", " ", str(value or "")).strip()
         if not value or re.search(r"[\u3400-\u9fff\uf900-\ufaff]", value):
@@ -129,7 +135,9 @@ def build_search_queries(keywords, max_queries=8):
     for raw in raw_values:
         words = _tokens(raw)
         compact = _normalize_query(raw)
-        if len(words) <= 5:
+        if explicit_scenes:
+            add(output, compact or raw)
+        elif len(words) <= 5:
             add(output, compact or raw)
         else:
             deferred.append(compact or raw)
@@ -154,6 +162,11 @@ def build_search_queries(keywords, max_queries=8):
                 if scene and entity not in scene.lower():
                     expansions.append(f"{entity} {scene}")
                 break
+
+    if explicit_scenes:
+        # Preserve authored alternatives in order; never add generic "server room"
+        # or "trading floor" phrases that dilute a precise query.
+        return output[:max_queries]
 
     for phrase in expansions:
         add(output, phrase)

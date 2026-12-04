@@ -14,7 +14,6 @@ import re
 from collections import OrderedDict
 import subprocess
 
-from media.broll_query import build_search_queries
 
 MODEL_NAME = "ViT-B-32"
 PRETRAINED = "laion2b_s34b_b79k"
@@ -116,11 +115,9 @@ def _query_phrases(query):
             phrase = re.sub(r"\s+", " ", item).strip()
             if phrase and phrase.lower() not in {p.lower() for p in phrases}:
                 phrases.append(phrase)
-    # Editorial storyboard phrases can be accurate but too abstract for CLIP.
-    # Add short concrete alternatives while retaining the original query first.
-    for phrase in build_search_queries(list(phrases), max_queries=6):
-        if phrase.lower() not in {p.lower() for p in phrases}:
-            phrases.append(phrase)
+    # Validate against the exact editorial intent used for the provider search.
+    # Broad taxonomy alternatives can make an unrelated frame pass CLIP merely
+    # because it resembles "server room", "trading floor", and similar stock scenes.
     return phrases[:6]
 
 

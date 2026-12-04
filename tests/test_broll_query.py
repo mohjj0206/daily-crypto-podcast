@@ -60,6 +60,29 @@ class BrollQueryPlanningTests(unittest.TestCase):
             "bitcoin mining",
         )
 
+    def test_authored_comma_separated_scene_queries_are_not_broadened(self):
+        queries = build_search_queries(
+            "bitcoin mining rigs, bitcoin ASIC chip closeup, bitcoin mining facility"
+        )
+        self.assertEqual(queries, [
+            "bitcoin mining rigs",
+            "bitcoin asic chip closeup",
+            "bitcoin mining facility",
+        ])
+        self.assertFalse(any("trading floor" in query for query in queries))
+        self.assertFalse(any("server facility" in query for query in queries))
+
+    def test_explicit_scene_list_does_not_add_generic_clips(self):
+        queries = build_search_queries([
+            "quantum computer laboratory",
+            "superconducting quantum processor",
+        ])
+        self.assertEqual(queries, [
+            "quantum computer laboratory",
+            "superconducting quantum processor",
+        ])
+
+
     def test_relevant_financial_scene_does_not_require_ticker_in_stock_tags(self):
         result = score_metadata_relevance(
             {"title": "Trader at work", "tags": "stock market trader computer screen"},
