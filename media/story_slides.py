@@ -283,8 +283,8 @@ html, body {{ margin:0; padding:0; width:{MAIN_W}px; height:{MAIN_H}px; overflow
 .chart-bar.negative {{ background:linear-gradient(90deg,#fb7185,#be123c); }}
 .chart-value {{ color:#fbbf24; font-size:20px; font-weight:900; text-align:right; }}
 .insights {{ display:grid; grid-template-columns:minmax(0,1fr); gap:12px; min-width:0; align-content:start; }}
-.insight {{ display:block; box-sizing:border-box; min-width:0; max-width:100%; padding:14px 18px; border:1px solid rgba(148,180,220,.30); border-radius:15px; background:rgba(13,32,56,.96); color:#e8eef7; font-size:clamp(34px,2.25vw,42px); font-weight:750; line-height:1.3; text-shadow:0 2px 12px rgba(0,0,0,.98); opacity:0; visibility:hidden; transform:translateY(8px); transition:opacity .35s ease,transform .35s ease,border-color .35s ease; }}
-.insight > span {{ display:block; box-sizing:border-box; width:100%; min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere; word-break:break-word; }}
+.insight {{ display:block; box-sizing:border-box; min-width:0; width:100%; max-width:100%; padding:14px 18px; border:1px solid rgba(148,180,220,.30); border-radius:15px; background:rgba(13,32,56,.96); color:#e8eef7; font-size:clamp(34px,2.25vw,42px); font-weight:750; line-height:1.3; text-shadow:0 2px 12px rgba(0,0,0,.98); opacity:0; visibility:hidden; transform:translateY(8px); transition:opacity .35s ease,transform .35s ease,border-color .35s ease; overflow-wrap:anywhere; word-break:break-all; white-space:normal; }}
+.insight > span {{ display:block; box-sizing:border-box; width:100%; min-width:0; max-width:100%; white-space:normal !important; overflow-wrap:anywhere !important; word-break:break-all !important; }}
 .insight.active, .insight.done {{ opacity:1; visibility:visible; transform:translateY(0); }}
 .insight.active {{ border-color:rgba(251,191,36,.78); background:rgba(31,47,67,.98); box-shadow:inset 5px 0 0 #fbbf24; }}
 .insight.done {{ opacity:.72 !important; visibility:visible !important; }}

@@ -1,9 +1,11 @@
 """Google Cloud TTS 合成、SSML 分段與片尾音訊準備。"""
 
 import base64
+import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import urllib.error
 import urllib.request
@@ -193,6 +195,32 @@ def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_te
             return request_tts(fallback_voice, spoken_text)
 
     fn = f"{file_prefix}_{idx:04d}.mp3"
+    cache_root = os.environ.get("MINI_STORY_TTS_CACHE_DIR", "").strip()
+    cache_path = None
+    if cache_root and str(file_prefix).startswith("story_line"):
+        cache_key = hashlib.sha256(json.dumps({
+            "version": 1, "role": role, "spoken_text": tts_speak_text,
+            "chunks": chunks, "settings": settings,
+            "engine": hashlib.sha256(open(__file__, "rb").read()).hexdigest(),
+        }, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+        os.makedirs(cache_root, exist_ok=True)
+        cache_path = os.path.join(cache_root, cache_key + ".mp3")
+        if os.path.isfile(cache_path) and os.path.getsize(cache_path) > 0:
+            shutil.copy2(cache_path, fn)
+            try:
+                cached_duration = float(subprocess.check_output([
+                    "ffprobe", "-v", "error", "-show_entries", "format=duration",
+                    "-of", "default=noprint_wrappers=1:nokey=1", fn,
+                ], stderr=subprocess.DEVNULL).decode().strip())
+                if cached_duration > 0:
+                    print(f"[Mini Story TTS Cache] 命中第 {idx + 1} 段（{cached_duration:.2f}s）。")
+                    return idx, fn, display_line, cached_duration
+            except Exception:
+                pass
+            try:
+                os.remove(cache_path)
+            except OSError:
+                pass
     part_names = []
     for part_index, chunk in enumerate(chunks):
         part_name = fn if len(chunks) == 1 else f"{file_prefix}_{idx:04d}_p{part_index:02d}.mp3"
@@ -210,6 +238,11 @@ def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_te
             check=True,
         )
     dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", fn]).decode().strip())
+    if cache_path and dur > 0:
+        temporary_cache = cache_path + ".tmp"
+        shutil.copy2(fn, temporary_cache)
+        os.replace(temporary_cache, cache_path)
+        print(f"[Mini Story TTS Cache] 已保存第 {idx + 1} 段語音快取。")
     return idx, fn, display_line, dur
 
 

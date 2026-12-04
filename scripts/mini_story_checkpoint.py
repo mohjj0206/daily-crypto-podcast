@@ -1,0 +1,236 @@
+"""Durable, content-addressed Mini Story scene and TTS checkpoints."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import tarfile
+import tempfile
+from pathlib import Path
+
+CHECKPOINT_VERSION = 1
+RENDERER_VERSION = "mini-story-scene-v2"
+DEFAULT_ROOT = ".mini-story-checkpoint"
+
+
+def _canonical_hash(value):
+    payload = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def _sha256_file(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _renderer_fingerprint():
+    root = Path(__file__).resolve().parents[1]
+    paths = (
+        root / "build_minimal_story.py",
+        root / "media" / "story_capture.py",
+        root / "media" / "story_slides.py",
+        root / "media" / "slide_motion.py",
+        root / "media" / "visual_composition.py",
+    )
+    digest = hashlib.sha256()
+    for path in paths:
+        digest.update(path.name.encode("utf-8"))
+        if path.is_file():
+            digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
+class StoryCheckpoint:
+    """Restore/save validated scene MP4s and per-utterance TTS cache across runs."""
+
+    def __init__(self, story, *, enabled=True, root=None, batch_size=3):
+        identity = {
+            "topic_title": str((story or {}).get("topic_title") or ""),
+            "yt_title": str((story or {}).get("yt_title") or ""),
+        }
+        self.root = Path(root or os.environ.get("MINI_STORY_CHECKPOINT_DIR", DEFAULT_ROOT))
+        self.scenes_dir = self.root / "scenes"
+        self.tts_cache_dir = str(self.root / "tts")
+        self.manifest_path = self.root / "manifest.json"
+        self.story_id = _canonical_hash(identity)[:20]
+        self.release_tag = "mini-story-checkpoint-" + self.story_id
+        self.enabled = bool(enabled and os.environ.get("GH_TOKEN") and os.environ.get("GITHUB_REPOSITORY"))
+        self.batch_size = max(1, int(batch_size))
+        self.pending_scenes = []
+        self.restored_scene_count = 0
+        self._next_batch = 1
+        self._uploaded_tts = set()
+        self.manifest = {
+            "schema_version": CHECKPOINT_VERSION,
+            "story_id": self.story_id,
+            "scenes": {},
+        }
+        self.scenes_dir.mkdir(parents=True, exist_ok=True)
+        Path(self.tts_cache_dir).mkdir(parents=True, exist_ok=True)
+
+    def _run_gh(self, args, *, check=True):
+        env = dict(os.environ)
+        env["GH_TOKEN"] = env.get("GH_TOKEN") or env.get("GITHUB_TOKEN", "")
+        return subprocess.run(
+            ["gh"] + list(args), check=check, capture_output=True, text=True, env=env
+        )
+
+    def restore(self):
+        """Download all checkpoint batches for this story and verify each scene hash."""
+        if not self.enabled:
+            print("[Mini Story Checkpoint] 未啟用跨次 Release 保存（測試模式或缺少 GH_TOKEN）。")
+            return 0
+        with tempfile.TemporaryDirectory(prefix="mini-story-restore-") as download_dir:
+            result = self._run_gh(
+                ["release", "download", self.release_tag, "--dir", download_dir],
+                check=False,
+            )
+            if result.returncode:
+                print(f"[Mini Story Checkpoint] 尚無既有檢查點，從頭建立：{result.stderr.strip()[:300]}")
+                return 0
+            archives = sorted(
+                Path(download_dir).glob("checkpoint-batch-*.tar.gz"),
+                key=lambda item: item.name,
+            )
+            for archive in archives:
+                match = re.search(r"checkpoint-batch-(\d+)", archive.name)
+                if match:
+                    self._next_batch = max(self._next_batch, int(match.group(1)) + 1)
+                with tarfile.open(archive, "r:gz") as bundle:
+                    members = bundle.getmembers()
+                    for member in members:
+                        target = (self.root / member.name).resolve()
+                        if self.root.resolve() not in target.parents and target != self.root.resolve():
+                            raise RuntimeError("Mini Story checkpoint archive contains an unsafe path.")
+                    bundle.extractall(self.root)
+            if self.manifest_path.is_file():
+                with open(self.manifest_path, "r", encoding="utf-8") as handle:
+                    restored = json.load(handle)
+                if restored.get("story_id") == self.story_id and restored.get("schema_version") == CHECKPOINT_VERSION:
+                    self.manifest = restored
+            for scene in self.manifest.get("scenes", {}).values():
+                path = self.scenes_dir / scene.get("filename", "")
+                if path.is_file() and _sha256_file(path) == scene.get("sha256"):
+                    self.restored_scene_count += 1
+            self._uploaded_tts = {item.name for item in Path(self.tts_cache_dir).glob("*.mp3")}
+        print(
+            f"[Mini Story Checkpoint] 已還原 {self.restored_scene_count} 幕、"
+            f"{len(self._uploaded_tts)} 段 TTS 快取；批次將從 {self._next_batch:04d} 接續。"
+        )
+        return self.restored_scene_count
+
+    def scene_key(self, page, duration, reveal, frame_count, broll_path=None):
+        return _canonical_hash({
+            "renderer": RENDERER_VERSION,
+            "renderer_fingerprint": _renderer_fingerprint(),
+            "page": page,
+            "duration": round(float(duration), 4),
+            "reveal": [round(float(value), 4) for value in (reveal or [])],
+            "frame_count": int(frame_count),
+            "broll_asset": os.path.basename(broll_path) if broll_path else None,
+        })
+
+    def load_scene(self, scene_number, scene_key):
+        entry = (self.manifest.get("scenes") or {}).get(str(int(scene_number))) or {}
+        if entry.get("scene_key") != scene_key:
+            return None
+        path = self.scenes_dir / entry.get("filename", "")
+        if not path.is_file() or path.stat().st_size <= 0:
+            return None
+        if _sha256_file(path) != entry.get("sha256"):
+            print(f"[Mini Story Checkpoint] 第 {scene_number} 幕快取雜湊不符，重新製作。")
+            return None
+        return str(path)
+
+    def save_scene(self, scene_number, scene_key, video_path, *, scene_record, broll_record):
+        source = Path(video_path)
+        if not source.is_file() or source.stat().st_size <= 0:
+            raise RuntimeError(f"Mini Story 第 {scene_number} 幕沒有可保存的影片檔。")
+        filename = f"scene_{int(scene_number):04d}.mp4"
+        destination = self.scenes_dir / filename
+        temporary = destination.with_suffix(".mp4.tmp")
+        shutil.copy2(source, temporary)
+        os.replace(temporary, destination)
+        self.manifest.setdefault("scenes", {})[str(int(scene_number))] = {
+            "scene": int(scene_number),
+            "filename": filename,
+            "scene_key": scene_key,
+            "sha256": _sha256_file(destination),
+            "size_bytes": destination.stat().st_size,
+            "scene_record": scene_record,
+            "broll_record": broll_record,
+        }
+        if filename not in self.pending_scenes:
+            self.pending_scenes.append(filename)
+
+    def flush_if_due(self):
+        if len(self.pending_scenes) >= self.batch_size:
+            return self.flush()
+        return False
+
+    def flush(self, *, force=False):
+        """Upload only new scenes and newly-created TTS cache entries."""
+        if not self.enabled or not self.pending_scenes:
+            return False
+        if not force and len(self.pending_scenes) < self.batch_size:
+            return False
+        self.root.mkdir(parents=True, exist_ok=True)
+        with open(self.manifest_path, "w", encoding="utf-8") as handle:
+            json.dump(self.manifest, handle, ensure_ascii=False, indent=2)
+            handle.write("\n")
+        with tempfile.TemporaryDirectory(prefix="mini-story-batch-") as staging:
+            stage = Path(staging)
+            (stage / "scenes").mkdir()
+            for filename in self.pending_scenes:
+                shutil.copy2(self.scenes_dir / filename, stage / "scenes" / filename)
+            new_tts = [
+                item for item in Path(self.tts_cache_dir).glob("*.mp3")
+                if item.name not in self._uploaded_tts
+            ]
+            if new_tts:
+                (stage / "tts").mkdir()
+                for item in new_tts:
+                    shutil.copy2(item, stage / "tts" / item.name)
+            shutil.copy2(self.manifest_path, stage / "manifest.json")
+            archive = Path(staging) / f"checkpoint-batch-{self._next_batch:04d}.tar.gz"
+            with tarfile.open(archive, "w:gz") as bundle:
+                for item in stage.rglob("*"):
+                    if item.is_file():
+                        bundle.add(item, arcname=str(item.relative_to(stage)))
+            try:
+                view = self._run_gh(["release", "view", self.release_tag], check=False)
+                if view.returncode:
+                    self._run_gh([
+                        "release", "create", self.release_tag,
+                        "--title", f"Mini Story Checkpoint {self.story_id}",
+                        "--notes", (
+                            "自動化 Mini Story 分幕接力檢查點。\n"
+                            f"Story fingerprint: {self.story_id}\n"
+                            "此 Release 僅供同一主題的中斷續製與素材重用。"
+                        ),
+                    ])
+                self._run_gh([
+                    "release", "upload", self.release_tag, str(archive), "--clobber"
+                ])
+            except Exception as error:
+                print(
+                    f"::warning::[Mini Story Checkpoint] 第 {self._next_batch:04d} 批上傳失敗；"
+                    f"本次工作目錄仍保留檢查點：{type(error).__name__}: {error}"
+                )
+                return False
+            saved_count = len(self.pending_scenes)
+            self.pending_scenes.clear()
+            self._uploaded_tts.update(item.name for item in new_tts)
+            print(
+                f"[Mini Story Checkpoint] 已保存第 {self._next_batch:04d} 批："
+                f"{saved_count} 幕、{len(new_tts)} 段新 TTS；"
+                f"累計 {len(self.manifest.get('scenes') or {})} 幕。"
+            )
+            self._next_batch += 1
+            return True
