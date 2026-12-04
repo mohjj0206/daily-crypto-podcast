@@ -205,11 +205,11 @@ class SlideReadabilityTests(unittest.TestCase):
         source = inspect.getsource(slide_renderer.render_animated_slide)
         self.assertIn('panel_layout_allowed = slide_data.get("layout") not in {"chart_spotlight", "versus_clash", "process_flow", "timeline_visual", "bar_comparison", "metric_spotlight"}', source)
 
-    def test_intro_title_is_derived_from_current_episode_topic(self):
+    def test_intro_title_uses_fixed_common_brand_identity(self):
         source = inspect.getsource(main_renderer.render_main_video)
-        self.assertIn('sdata.get("editorial_lead")', source)
-        self.assertIn('title=f"《幣看深潛》｜{intro_topic}"', source)
-        self.assertNotIn('title="幣看趨勢｜比特幣與加密貨幣情報"', source)
+        self.assertIn('title="《幣看深潛》"', source)
+        self.assertIn('subtitle="以太喵 × 比特汪｜加密資產深度解析"', source)
+        self.assertNotIn('title=f"《幣看深潛》｜{intro_topic}"', source)
 
     def test_shorts_render_one_timed_beat_at_a_time(self):
         source = inspect.getsource(slide_renderer) + inspect.getsource(__import__("media.short_renderer", fromlist=["render_short_video"]).render_short_video)
