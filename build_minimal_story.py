@@ -1220,7 +1220,11 @@ def _audit_story_scene_preflight(video_path, duration, query, composition, *, ha
                 "query": query,
                 "start_seconds": 0.0,
                 "end_seconds": float(actual_duration),
-                "pixabay_seconds": min(float(actual_duration), max(1.8, float(duration) * 0.32)),
+                "pixabay_seconds": (
+                    float(actual_duration)
+                    if str(composition or "").lower() == "side_panel"
+                    else min(float(actual_duration), 4.2, max(1.8, float(duration) * 0.32))
+                ),
                 "composition": composition,
             }],
             max_scenes=1,
