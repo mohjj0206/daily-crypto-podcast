@@ -5,6 +5,7 @@ import html
 import json
 import mimetypes
 import os
+import re
 
 import media_engine
 from media.slide_motion import MOTION_CSS, build_motion_script
@@ -51,12 +52,21 @@ def resolve_story_layout_variant(slide):
     if len(metrics) >= 2:
         return 'metrics'
     context = ' '.join([str(slide.get('big') or ''), *[str(x) for x in lines], *[str(x) for x in (slide.get('dialogue') or [])]]).lower()
-    temporal = ('時間線', '演進', '歷程', '先是', '接著', '之後', '此前', '同日', '年', '月')
-    comparison = ('比較', '對比', '差異', '相較', '優劣', 'vs', 'versus')
-    process = ('流程', '步驟', '機制', '如何運作', '運作方式', '依序', '首先', '最後')
-    if len(lines) >= 2 and (hint in {'timeline', 'timeline_steps'} or any(w in context for w in temporal)):
+    temporal = ('時間線', '演進', '歷程', '先是', '接著', '隨後', '之後', '此前', '同日', '第一階段', '第二階段')
+    comparison = ('比較', '對比', '差異', '相較', '優劣', ' vs ', 'versus')
+    process = ('流程', '步驟', '如何運作', '運作方式', '依序', '首先', '接下來', '最後')
+    has_dates = bool(re.search(r'(?:19|20)\\d{2}年|\\d{1,2}月\\d{1,2}日', context))
+    if len(lines) >= 2 and (
+        hint in {'timeline', 'timeline_steps'}
+        or any(word in context for word in temporal)
+        or has_dates
+    ):
         return 'timeline'
-    if len(lines) >= 2 and (hint in {'process', 'process_flow', 'flow'} or slide.get('flow_steps') or any(w in context for w in process)):
+    if len(lines) >= 2 and (
+        len(slide.get('flow_steps') or []) >= 2
+        or hint in {'process', 'process_flow', 'flow'}
+        or any(word in context for word in process)
+    ):
         return 'process'
     if len(lines) >= 2 and (hint in {'comparison', 'versus', 'compare'} or any(w in context for w in comparison)):
         return 'comparison'
