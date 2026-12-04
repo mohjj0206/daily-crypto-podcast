@@ -1,0 +1,77 @@
+name: YouTube Community Post Qualification Check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: youtube-community-post-qualification
+  cancel-in-progress: false
+
+jobs:
+  qualification-check:
+    name: Read-only OAuth and API eligibility check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements-youtube.txt
+
+      - name: Install YouTube API dependencies
+        run: python -m pip install --disable-pip-version-check -r requirements-youtube.txt
+
+      - name: Check OAuth, channel and read-only Posts API access
+        id: qualification
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          COMMUNITY_POST_REPORT: community_post_qualification.json
+        run: python check_youtube_community_post_qualification.py
+
+      - name: Add qualification report to workflow summary
+        if: always()
+        run: |
+          if [ -f community_post_qualification.json ]; then
+            python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          data = json.loads(Path("community_post_qualification.json").read_text(encoding="utf-8"))
+          print("# YouTube 社群貼文 API 資格檢查")
+          print()
+          print("- 模式：唯讀檢查，未發布貼文")
+          print(f"- 整體狀態：**{data.get('overall', 'UNKNOWN')}**")
+          print(f"- OAuth：{data.get('oauth', {}).get('status', 'UNKNOWN')}")
+          print(f"- 頻道：{data.get('channel', {}).get('status', 'UNKNOWN')}")
+          channel = data.get("channel", {})
+          if channel.get("channel_title"):
+              print(f"- 頻道名稱：{channel['channel_title']}")
+              print(f"- 頻道 ID：{channel['channel_id']}")
+          print(f"- Scope：{data.get('scope', {}).get('status', 'UNKNOWN')}")
+          print(f"- posts.list（唯讀）：{data.get('posts_list', {}).get('status', 'UNKNOWN')}")
+          print()
+          print(f"**下一步：** {data.get('next_step', '請檢查工作流程日誌。')}")
+          print()
+          print("> 注意：posts.list 成功不等於 posts.insert 已獲准；本工作流程不會呼叫 posts.insert。")
+          PY
+          else
+            echo "資格檢查未產生報告，請查看上方日誌。" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload qualification report
+        if: always() && hashFiles('community_post_qualification.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: youtube-community-post-qualification
+          path: community_post_qualification.json
+          if-no-files-found: warn
+          retention-days: 30
