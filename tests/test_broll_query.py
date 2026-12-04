@@ -60,6 +60,48 @@ class BrollQueryPlanningTests(unittest.TestCase):
             "bitcoin mining",
         )
 
+    def test_authored_comma_separated_scene_queries_are_not_broadened(self):
+        queries = build_search_queries(
+            "bitcoin mining rigs, bitcoin ASIC chip closeup, bitcoin mining facility",
+            explicit_scenes=True,
+        )
+        self.assertEqual(queries, [
+            "bitcoin mining rigs",
+            "bitcoin asic chip closeup",
+            "bitcoin mining facility",
+        ])
+        self.assertFalse(any("trading floor" in query for query in queries))
+        self.assertFalse(any("server facility" in query for query in queries))
+
+    def test_explicit_scene_list_does_not_add_generic_clips(self):
+        queries = build_search_queries([
+            "quantum computer laboratory",
+            "superconducting quantum processor",
+        ], explicit_scenes=True)
+        self.assertEqual(queries, [
+            "quantum computer laboratory",
+            "superconducting quantum processor",
+        ])
+
+
+    def test_list_seed_keywords_keep_legacy_taxonomy_expansion_for_reels(self):
+        queries = build_search_queries([
+            "fear greed sentiment panic",
+            "bitcoin trading chart",
+        ], max_queries=8)
+        self.assertIn("trader emotion", queries)
+        self.assertIn("financial market chart", queries)
+        self.assertGreaterEqual(len(queries), 8)
+
+    def test_comma_delimited_reel_seed_keywords_keep_eight_query_budget(self):
+        queries = build_search_queries(
+            "bitcoin mining, server room, trading desk, blockchain network, digital payment",
+            max_queries=8,
+        )
+        self.assertEqual(len(queries), 8)
+        self.assertIn("bitcoin mining", queries)
+        self.assertTrue(any("trading" in query for query in queries))
+
     def test_relevant_financial_scene_does_not_require_ticker_in_stock_tags(self):
         result = score_metadata_relevance(
             {"title": "Trader at work", "tags": "stock market trader computer screen"},

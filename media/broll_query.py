@@ -101,7 +101,7 @@ def _normalize_query(value):
     return " ".join(words[:5]).strip()
 
 
-def build_search_queries(keywords, max_queries=8):
+def build_search_queries(keywords, max_queries=8, *, explicit_scenes=False):
     """Turn long or abstract storyboard text into short Pixabay-friendly queries.
 
     All explicit short queries are preserved before generated alternatives. This
@@ -118,6 +118,10 @@ def build_search_queries(keywords, max_queries=8):
     expansions = []
     deferred = []
 
+    # Reel inputs may also be comma-delimited seed collections. Only callers
+    # that explicitly opt in may bypass the legacy taxonomy expansion.
+    explicit_scenes = bool(explicit_scenes)
+
     def add(target, value):
         value = re.sub(r"\s+", " ", str(value or "")).strip()
         if not value or re.search(r"[\u3400-\u9fff\uf900-\ufaff]", value):
@@ -129,7 +133,9 @@ def build_search_queries(keywords, max_queries=8):
     for raw in raw_values:
         words = _tokens(raw)
         compact = _normalize_query(raw)
-        if len(words) <= 5:
+        if explicit_scenes:
+            add(output, compact or raw)
+        elif len(words) <= 5:
             add(output, compact or raw)
         else:
             deferred.append(compact or raw)
@@ -154,6 +160,11 @@ def build_search_queries(keywords, max_queries=8):
                 if scene and entity not in scene.lower():
                     expansions.append(f"{entity} {scene}")
                 break
+
+    if explicit_scenes:
+        # Preserve authored alternatives in order; never add generic "server room"
+        # or "trading floor" phrases that dilute a precise query.
+        return output[:max_queries]
 
     for phrase in expansions:
         add(output, phrase)

@@ -205,6 +205,44 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
             query = build_minimal_story._resolve_story_broll_query(page)
         self.assertEqual(query, "post quantum cryptography research laboratory")
 
+    def test_authored_query_is_used_when_two_scene_terms_match_content_mapper(self):
+        page = {
+            "big": "比特幣挖礦設備如何計算雜湊",
+            "lines": ["ASIC 礦機持續執行 SHA-256 運算"],
+            "visual_query": "bitcoin mining rigs hash calculation",
+            "dialogue": [{"role": "男", "text": "礦機透過 ASIC 晶片執行雜湊運算。"}],
+        }
+        with patch.object(
+            build_minimal_story.presentation,
+            "assign_broll_query",
+            side_effect=[
+                "bitcoin mining rigs, mining facility, mining hardware",
+                "bitcoin mining rigs, bitcoin hash calculation, mining hardware",
+            ],
+        ):
+            query = build_minimal_story._resolve_story_broll_query(page)
+        self.assertEqual(query, "bitcoin mining rigs hash calculation")
+
+    def test_authored_query_with_only_one_scene_term_overlap_is_rejected(self):
+        page = {
+            "big": "ECDSA 與 Schnorr 數位簽章",
+            "lines": ["橢圓曲線簽章保護私鑰"],
+            "visual_query": "quantum computing cryptography bitcoin research",
+            "dialogue": [{"role": "女", "text": "ECDSA 與 Schnorr 都是橢圓曲線數位簽章。"}],
+        }
+        with patch.object(
+            build_minimal_story.presentation,
+            "assign_broll_query",
+            side_effect=[
+                "bitcoin elliptic curve cryptography, digital signature verification",
+                "bitcoin elliptic curve cryptography, digital signature verification",
+            ],
+        ):
+            query = build_minimal_story._resolve_story_broll_query(page)
+        self.assertIn("elliptic curve", query)
+        self.assertNotIn("quantum computing", query)
+
+
     def test_generic_authored_query_does_not_trigger_unrelated_stock_footage(self):
         page = {
             "big": "市場與技術",

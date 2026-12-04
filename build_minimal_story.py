@@ -310,7 +310,8 @@ def _build_story_prompt(news_items, prices):
 - 不得為了版型多樣而捏造 KPI、數據或流程；沒有真實數據就不要使用 data／metrics，沒有先後順序就不要使用 process_flow／timeline_steps。雙方差異要分開呈現，事件演進要按時間順序呈現。
 - lines 以 2～3 個畫面要點為預設，每行 ≤{MAX_LINE_CHARS} 字；保留完整意思，不要把長旁白整段貼到畫面。
 - flow_steps 僅在流程或時間演進版型提供，按實際發生順序排列 2～4 步；不可把普通條列偽裝成流程。
-- visual_query 必須是具體英文搜尋詞，visual_prompt 描述可拍攝的主體與構圖；不確定素材時可留空，不得虛構照片內容。
+- visual_query 必須是 2～5 個英文詞組成的「單一畫面」搜尋詞，明確包含本頁唯一主要主體＋正在發生的動作／狀態＋必要場景；禁止把整段旁白摘要、數個不同主題、泛用類別或不會出現在畫面中的抽象概念塞進搜尋詞。
+- visual_prompt 必須描述可實際拍攝的主體、動作、環境與鏡頭構圖，且必須與 visual_query、big、lines、dialogue 講述的是同一件事；不得用相鄰頁或旁白順帶提及的概念替代本頁主題。若本頁重點是抽象數學／密碼學原理，請選擇最接近的真實實驗室、晶片、設備或研究人員畫面，不要假裝 Pixabay 有該原理的直接影像；若沒有可信的實景對應，visual_query 與 visual_prompt 可留空，交由原生視覺呈現。
 - composition 與 slide_type 必須相互配合；相鄰頁盡量避免連續相同版型，但不得為了多樣性錯配內容。
 - 若本頁內容本質上是多階段操作、資金流向、技術機制、因果傳導或事件先後關係，請設定 layout="process_flow"，並提供 3～4 個 flow_steps；每一步必須是有先後關係的具體動作／狀態／結果，不可把一般並列清單硬做成流程。若不是流程內容，選擇 data、metrics、evidence 或 quote，不要為了動畫強行使用流程版型。
 - **畫面與口播順序必須一致**：lines 必須依照 dialogue 實際講述的先後順序排列；每個 line 都要在 dialogue 中有明確對應的解釋，不得先顯示尚未講到的結論。
@@ -1041,13 +1042,28 @@ def _story_visual_query_is_specific(value):
     return len(words - generic) >= 2
 
 
-def _resolve_story_broll_query(page):
-    """Prefer the slide-title intent, then narration-derived intent, and only then AI query text.
+def _story_query_tokens(value):
+    """Return meaningful English scene terms, excluding coin names and generic labels."""
+    generic = {
+        "bitcoin", "btc", "ethereum", "eth", "xrp", "cardano", "solana",
+        "crypto", "cryptocurrency", "blockchain", "finance", "financial",
+        "research", "documentary", "data", "chart", "market", "trading",
+        "coin", "network", "digital", "technology", "token", "price",
+        "investment", "asset", "assets", "photo", "video", "footage",
+        "realistic", "illustrating", "showing",
+    }
+    return {
+        word for word in re.findall(r"[a-z0-9]+", str(value or "").lower())
+        if len(word) > 2 and word not in generic and not word.isdigit()
+    }
 
-    Model-authored visual_query can be syntactically specific yet describe a different
-    subject (for example, a SHA-256 mining slide labelled as quantum-computer footage).
-    The deterministic title/narration mapper is therefore authoritative when it can
-    identify a concrete scene. AI-authored text is a last-resort fallback only.
+
+def _resolve_story_broll_query(page):
+    """Prefer a model-authored scene query only when it agrees with the spoken content.
+
+    AI often knows the precise scene better than broad keyword rules, but a specific-
+    looking query can still describe the wrong subject. Require at least two meaningful
+    scene terms to agree with a deterministic title/narration interpretation.
     """
     page = page if isinstance(page, dict) else {}
     title = str(page.get("big") or page.get("title") or "").strip()
@@ -1073,12 +1089,34 @@ def _resolve_story_broll_query(page):
     authored_query = str(
         page.get("visual_query") or page.get("broll_query") or ""
     ).strip()
+    # assign_broll_query returns comma-separated alternatives. Validate each scene
+    # independently; the slide title is the primary subject and narration is secondary.
+    def scene_candidates(value):
+        return [
+            candidate.strip()
+            for candidate in re.split(r"[,，;；\n]+", str(value or ""))
+            if candidate.strip() and _story_visual_query_is_specific(candidate)
+        ]
 
-    for candidate in (title_query, narration_query, authored_query):
-        candidate = str(candidate or "").strip()
-        if _story_visual_query_is_specific(candidate):
+    title_candidates = scene_candidates(title_query)
+    narration_candidates = scene_candidates(narration_query)
+    mapped_queries = title_candidates + narration_candidates
+
+    if _story_visual_query_is_specific(authored_query):
+        reference_queries = title_candidates or narration_candidates
+        if not reference_queries:
+            return authored_query
+        authored_terms = _story_query_tokens(authored_query)
+        if any(
+            len(authored_terms & _story_query_tokens(mapped)) >= 2
+            for mapped in reference_queries
+        ):
+            return authored_query
+
+    for candidate in mapped_queries:
+        if candidate:
             return candidate
-    return ""
+    return authored_query if _story_visual_query_is_specific(authored_query) else ""
 
 
 def build_pages(story):
@@ -1487,6 +1525,28 @@ def render_main_story(story, production_core=None):
                 reused = False
                 try:
                     page_broll_query = _resolve_story_broll_query(item["page"])
+                    page_dialogue = " ".join(
+                        str(group.get("text") or "") if isinstance(group, dict)
+                        else str(group[1]) if isinstance(group, (tuple, list)) and len(group) > 1
+                        else ""
+                        for group in (item["page"].get("dialogue") or [])
+                    )
+                    authored_visual_query = str(
+                        item["page"].get("visual_query") or item["page"].get("broll_query") or ""
+                    ).strip()
+                    print("[Minimal B-roll Query QA] " + json.dumps({
+                        "page": i + 1,
+                        "title": str(item["page"].get("big") or ""),
+                        "narration_excerpt": page_dialogue[:360],
+                        "ai_visual_query": authored_visual_query,
+                        "ai_visual_prompt": str(item["page"].get("visual_prompt") or ""),
+                        "selected_pixabay_query": page_broll_query,
+                        "query_decision": (
+                            "ai_visual_query_consistent"
+                            if page_broll_query == authored_visual_query
+                            else "deterministic_content_fallback"
+                        ),
+                    }, ensure_ascii=False))
                     scene = normalize_scene(
                         {
                             **item["page"],
