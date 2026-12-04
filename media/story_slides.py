@@ -55,7 +55,7 @@ def resolve_story_layout_variant(slide):
     temporal = ('時間線', '演進', '歷程', '先是', '接著', '隨後', '之後', '此前', '同日', '第一階段', '第二階段')
     comparison = ('比較', '對比', '差異', '相較', '優劣', ' vs ', 'versus')
     process = ('流程', '步驟', '如何運作', '運作方式', '依序', '首先', '接下來', '最後')
-    has_dates = bool(re.search(r'(?:19|20)\\d{2}年|\\d{1,2}月\\d{1,2}日', context))
+    has_dates = bool(re.search(r'(?:19|20)\d{2}年|\d{1,2}月\d{1,2}日', context))
     if len(lines) >= 2 and (
         hint in {'timeline', 'timeline_steps'}
         or any(word in context for word in temporal)
