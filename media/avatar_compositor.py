@@ -94,13 +94,13 @@ def mux_speaker_avatars(
     mux_started_at = time.monotonic()
     base_duration = verify_media_output(video_path, require_audio=False)
     full_animation_enabled = _full_avatar_animation_allowed(base_duration)
+    reaction_animation_enabled = True
     if not full_animation_enabled:
         print(
             "[Avatar] 長片資源保護模式："
-            f"{base_duration / 60:.1f} 分鐘超過完整口型動畫門檻；"
-            "保留雙主持人常駐頭像，略過逐句口型與情境反應，降低 FFmpeg 濾鏡圖記憶體。"
+            f"{base_duration / 60:.1f} 分鐘超過逐句口型動畫門檻；"
+            "停用高成本逐句口型，但保留精簡情境反應時間軸。"
         )
-        reaction_intervals = {}
     talk_videos = {
         "cat": "cat_vtober.mp4" if os.path.exists("cat_vtober.mp4") else None,
         "dog": "dor_vtober.mp4" if os.path.exists("dor_vtober.mp4") else None,
@@ -113,16 +113,17 @@ def mux_speaker_avatars(
         "cat": "cat_shocked_react.mp4" if reaction_intervals.get("cat") and os.path.isfile("cat_shocked_react.mp4") else None,
         "dog": "dog_shocked_react.mp4" if reaction_intervals.get("dog") and os.path.isfile("dog_shocked_react.mp4") else None,
     }
-    cat_nod_smug_intervals = list(reaction_intervals.get("cat_nod_smug", []))
+    # Cap separately decoded reaction inputs so long episodes keep a bounded FFmpeg graph.
+    cat_nod_smug_intervals = list(reaction_intervals.get("cat_nod_smug", []))[:6]
     cat_nod_smug_available = bool(cat_nod_smug_intervals) and os.path.isfile(
         "cat_think_nod_smug_ez.mp4"
     )
     cat_reacting = _interval_expression([
         (item["start"], item["end"]) for item in reaction_intervals.get("cat", [])
-    ]) if full_animation_enabled else "0"
+    ]) if reaction_animation_enabled else "0"
     dog_reacting = _interval_expression([
         (item["start"], item["end"]) for item in reaction_intervals.get("dog", [])
-    ]) if full_animation_enabled else "0"
+    ]) if reaction_animation_enabled else "0"
     cat_speaking = _interval_expression(speaker_intervals.get("F")) if full_animation_enabled else "0"
     dog_speaking = _interval_expression(speaker_intervals.get("M")) if full_animation_enabled else "0"
     speech_window = f"between(t,{float(speech_start):.6f},{float(speech_end):.6f})"
