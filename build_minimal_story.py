@@ -1630,10 +1630,8 @@ html,body{{margin:0;width:{SW}px;height:{SH}px;overflow:hidden;background:#05070
 font-family:"Noto Sans CJK TC","Microsoft JhengHei",sans-serif;}}
 .stage{{position:relative;width:100%;height:100%;
 background:radial-gradient(120% 90% at 50% 20%,#0d1830 0%,#0a1122 45%,#05070f 100%);}}
-.stage::before{{content:'';position:absolute;inset:-12%;z-index:1;pointer-events:none;background:radial-gradient(circle at 18% 25%,rgba(56,189,248,.24),transparent 34%),radial-gradient(circle at 82% 76%,rgba(167,139,250,.2),transparent 38%);animation:ambientDrift 16s ease-in-out infinite alternate;}}
-@keyframes ambientDrift{{from{{transform:translate3d(-1%,0,0) scale(1);}}to{{transform:translate3d(1%,-1%,0) scale(1.05);}}}}
-.stage::before{{content:'';position:absolute;inset:-12%;z-index:1;pointer-events:none;background:radial-gradient(circle at 18% 25%,rgba(56,189,248,.24),transparent 34%),radial-gradient(circle at 82% 76%,rgba(167,139,250,.2),transparent 38%);animation:ambientDrift 16s ease-in-out infinite alternate;}}
-@keyframes ambientDrift{{from{{transform:translate3d(-1%,0,0) scale(1);}}to{{transform:translate3d(1%,-1%,0) scale(1.05);}}}}
+.stage::before{{content:'';position:absolute;inset:-18%;z-index:1;pointer-events:none;background:radial-gradient(circle at 18% 25%,rgba(56,189,248,.28),transparent 34%),radial-gradient(circle at 82% 76%,rgba(167,139,250,.24),transparent 38%);animation:ambientDrift 7s ease-in-out infinite alternate;}}
+@keyframes ambientDrift{{from{{transform:translate3d(-5%,2%,0) scale(1);}}to{{transform:translate3d(5%,-4%,0) scale(1.12);}}}}
 .coin-dock{{position:absolute;top:110px;left:0;right:0;z-index:5;display:flex;justify-content:center;gap:18px;align-items:center;}}
 .coin-badge{{display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff;font-size:22px;font-weight:900;text-shadow:0 2px 10px rgba(0,0,0,.95);}}
 .coin-badge img{{width:94px;height:94px;object-fit:contain;filter:drop-shadow(0 3px 12px rgba(0,0,0,.6));}}
