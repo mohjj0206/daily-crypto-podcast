@@ -20,7 +20,7 @@ class MiniStoryHorizontalOverflowRegressionTests(unittest.TestCase):
             slide_duration=8.0,
         )
         self.assertIn(
-            ".insight > span { flex:1 1 0; min-width:0; max-width:100%; overflow-wrap:anywhere; }",
+            ".insight > span { display:block; flex:1 1 0%; width:0; min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere; word-break:break-word; }",
             rendered,
         )
         self.assertIn(".big { min-width:0;", rendered)
