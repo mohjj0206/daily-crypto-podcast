@@ -25,6 +25,33 @@ class AIProviderTests(unittest.TestCase):
     def tearDown(self):
         provider._copilot_attempted = False
 
+    def test_openrouter_extracts_string_and_multimodal_text_content(self):
+        self.assertEqual(provider._extract_openrouter_content({
+            "choices": [{"message": {"content": "純文字回應"}}]
+        }), "純文字回應")
+        self.assertEqual(provider._extract_openrouter_content({
+            "choices": [{"message": {"content": [
+                {"type": "text", "text": "第一段"},
+                {"type": "image", "image_url": "ignored"},
+                {"type": "text", "text": "第二段"},
+            ]}}]
+        }), "第一段第二段")
+        self.assertEqual(provider._extract_openrouter_content({
+            "choices": [{"text": "legacy completion"}]
+        }), "legacy completion")
+
+    def test_openrouter_empty_response_reports_shape_without_content(self):
+        with self.assertRaisesRegex(ValueError, "finish_reason=length"):
+            provider._extract_openrouter_content({
+                "choices": [{"message": {"content": None}, "finish_reason": "length"}]
+            })
+
+    def test_openrouter_provider_error_is_actionable(self):
+        with self.assertRaisesRegex(ValueError, "rate limit"):
+            provider._extract_openrouter_content({
+                "error": {"code": 429, "message": "rate limit exceeded"}
+            })
+
     def test_model_fallback_lists_are_nonempty_and_unique(self):
         self.assertTrue(PRODUCTION_MODELS)
         self.assertTrue(TEST_MODELS)
