@@ -520,6 +520,88 @@ class ProductionCore:
             "reaction_intervals": reactions,
         }
 
+    def finalize_composed_output(
+        self,
+        *,
+        audio_path,
+        base_video_path,
+        output_video_path,
+        subtitle_path,
+        speaker_intervals,
+        speech_start,
+        speech_end,
+        expected_duration,
+        mux_video,
+        subtitle_events,
+        reaction_report_path,
+        output_label,
+        integrity_extra=None,
+        tolerance=1.25,
+    ):
+        """Shared final mux/mascot/subtitle/ffprobe boundary for pre-mixed episode audio."""
+        reactions = self.schedule_reactions(
+            subtitle_events,
+            speaker_intervals,
+            reaction_report_path,
+        )
+        with StageTimer("host_composite", pipeline=self.pipeline, output=output_label):
+            mux_video(
+                base_video_path=base_video_path,
+                audio_path=audio_path,
+                output_path=output_video_path,
+                speaker_intervals=speaker_intervals,
+                speech_start=float(speech_start),
+                speech_end=float(speech_end),
+                subtitle_path=subtitle_path,
+                reaction_intervals=reactions,
+            )
+        with StageTimer("final_output_validation", pipeline=self.pipeline, output=output_label):
+            verified_duration = verify_media_output(
+                output_video_path,
+                expected_duration=(
+                    float(expected_duration) if expected_duration is not None else None
+                ),
+                tolerance=float(tolerance),
+                require_audio=True,
+            )
+        self._record_output_validation(
+            output_video_path, output_label, verified_duration,
+            expected_duration, tolerance,
+        )
+        from scripts.content_integrity import update_integrity_report
+        integrity = {
+            "tts_duration_seconds": round(float(speech_end) - float(speech_start), 3),
+            "expected_video_duration_seconds": (
+                round(float(expected_duration), 3)
+                if expected_duration is not None else None
+            ),
+            "final_video_duration_seconds": round(float(verified_duration), 3),
+            "video_duration_delta_seconds": (
+                round(float(verified_duration) - float(expected_duration), 3)
+                if expected_duration is not None else None
+            ),
+            "tts_timeline_verified": True,
+            "final_video_verified": True,
+        }
+        integrity.update(dict(integrity_extra or {}))
+        update_integrity_report(integrity, {"render_output": output_video_path})
+        print(
+            f"[{self.pipeline}] 共用製片核心完成 {output_label}："
+            f"{verified_duration:.2f}s"
+            + (
+                f"（時間軸 {float(expected_duration):.2f}s）"
+                if expected_duration is not None else ""
+            )
+        )
+        return {
+            "output_path": output_video_path,
+            "verified_duration": float(verified_duration),
+            "expected_duration": (
+                float(expected_duration) if expected_duration is not None else None
+            ),
+            "reaction_intervals": reactions,
+        }
+
     def _record_output_validation(
         self, path, label, duration, expected_duration, tolerance,
         expected_dimensions=None,
