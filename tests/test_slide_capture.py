@@ -22,5 +22,13 @@ class SlideCaptureSpeedTests(unittest.TestCase):
             self.assertEqual(_capture_speed(), 2.0)
 
 
+    def test_layout_audit_uses_four_pixel_parent_rounding_tolerance(self):
+        import inspect
+        from media import slide_capture
+        source = inspect.getsource(slide_capture.capture_slide_video)
+        self.assertIn("const contentRoundingTolerancePx = 4;", source)
+        self.assertIn("contentOverflowPx > contentRoundingTolerancePx", source)
+        self.assertIn("content_overflow_px:contentOverflowPx", source)
+
 if __name__ == "__main__":
     unittest.main()
