@@ -264,12 +264,16 @@ def _resolve_playlist_id(youtube):
     return None
 
 
-def upload_main_video(youtube, video_path, thumb_path, title, description, tags, show_dca, cur_p, btc_pct, fng_num, is_test):
+def upload_main_video(
+    youtube, video_path, thumb_path, title, description, tags, show_dca,
+    cur_p, btc_pct, fng_num, is_test, *, privacy_status="unlisted",
+    publish_engagement=True, add_to_playlist=True, asset="主片",
+):
     try:
         os.remove("UPLOAD_FAILED.flag")
     except FileNotFoundError:
         pass
-    _write_metadata("主片", title, description, "w")
+    _write_metadata(asset, title, description, "w")
 
     if is_test or youtube is None:
         print("\n" + "=" * 50)
@@ -277,7 +281,8 @@ def upload_main_video(youtube, video_path, thumb_path, title, description, tags,
         print(f"[TEST_MODE] 封面縮圖已就緒：{thumb_path}")
         print(f"[TEST_MODE] 預計主片標題：{title[:95]}")
         print(f"[TEST_MODE] 預計說明欄與章節：\n{description}")
-        print(f"[TEST_MODE] 互動留言預覽：\n{_build_engagement_comment(cur_p, btc_pct, fng_num, show_dca)}")
+        if publish_engagement:
+            print(f"[TEST_MODE] 互動留言預覽：\n{_build_engagement_comment(cur_p, btc_pct, fng_num, show_dca)}")
         print("=" * 50 + "\n")
         return "TEST_MAIN_VIDEO_ID"
 
@@ -287,14 +292,17 @@ def upload_main_video(youtube, video_path, thumb_path, title, description, tags,
         title,
         description,
         tags or ["比特幣", "加密貨幣", "BTC", "ETH", "SOL", "技術分析", "均線", "RSI", "幣看趨勢"],
-        "主片",
+        asset,
+        privacy_status=privacy_status,
     )
     print("Uploaded Video ID:", video_id)
     _print_studio_links(video_id)
 
-    upload_thumbnail(youtube, video_id, thumb_path, asset="封面縮圖")
-    publish_comment(youtube, video_id, _build_engagement_comment(cur_p, btc_pct, fng_num, show_dca))
-    add_video_to_playlist(youtube, video_id)
+    upload_thumbnail(youtube, video_id, thumb_path, asset=f"{asset}縮圖")
+    if publish_engagement:
+        publish_comment(youtube, video_id, _build_engagement_comment(cur_p, btc_pct, fng_num, show_dca))
+    if add_to_playlist:
+        add_video_to_playlist(youtube, video_id)
 
     return video_id
 
@@ -318,6 +326,10 @@ def upload_episode_outputs(
     today_str="",
     short_description_suffix="",
     short_asset="Shorts",
+    privacy_status="unlisted",
+    publish_engagement=True,
+    add_to_playlist=True,
+    main_asset="主片",
 ):
     """Run the shared main → optional Shorts upload lifecycle for every programme.
 
@@ -337,6 +349,10 @@ def upload_episode_outputs(
         btc_pct=btc_pct,
         fng_num=fng_num,
         is_test=bool(is_test),
+        privacy_status=privacy_status,
+        publish_engagement=bool(publish_engagement),
+        add_to_playlist=bool(add_to_playlist),
+        asset=main_asset,
     )
     short_video_id = None
     if short_video_path:
