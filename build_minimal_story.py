@@ -2595,6 +2595,8 @@ def write_metadata(story, main_result, production_core=None):
     lines.append("")
     lines.append("⏱️ 章節（依實際語音秒數）")
     cursor = float(main_result.get("intro_duration_seconds", 15.0))
+    # YouTube chapters must begin at 00:00; the first story page follows the intro.
+    lines.append("00:00 主題動畫片頭")
     for item in main_result["pages"]:
         label = item["page"]["big"] or "開場"
         m, s = divmod(int(cursor), 60)
