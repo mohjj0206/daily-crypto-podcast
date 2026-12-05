@@ -299,6 +299,64 @@ def _resolve_reveal_timestamps(reveal_timestamps, node_count, window_sec):
         last = value
     return ordered
 
+def validate_caption_timeline(events, expected_start, expected_end, *, tolerance=0.025):
+    """Reject missing, empty, non-finite, overlapping or gapped caption coverage."""
+    import math
+
+    expected_start = float(expected_start)
+    expected_end = float(expected_end)
+    tolerance = max(0.0, float(tolerance))
+    if not math.isfinite(expected_start) or not math.isfinite(expected_end):
+        raise RuntimeError("字幕同步驗證失敗：預期時間軸不是有限數值。")
+    if expected_end <= expected_start:
+        raise RuntimeError(
+            f"字幕同步驗證失敗：預期區間無效 {expected_start:.3f}-{expected_end:.3f}s。"
+        )
+    if not events:
+        raise RuntimeError("字幕同步驗證失敗：沒有產生任何字幕事件。")
+
+    normalized = []
+    for index, event in enumerate(events, 1):
+        if not isinstance(event, dict):
+            raise RuntimeError(f"字幕同步驗證失敗：第 {index} 個事件格式錯誤。")
+        try:
+            start = float(event.get("start_seconds", event.get("start")))
+            end = float(event.get("end_seconds", event.get("end")))
+        except (TypeError, ValueError):
+            raise RuntimeError(f"字幕同步驗證失敗：第 {index} 個事件缺少有效時間。")
+        text = str(event.get("text") or "").strip()
+        if not math.isfinite(start) or not math.isfinite(end) or end <= start or not text:
+            raise RuntimeError(
+                f"字幕同步驗證失敗：第 {index} 個事件時間或文字無效：{event!r}"
+            )
+        normalized.append((start, end, index))
+
+    if abs(normalized[0][0] - expected_start) > tolerance:
+        raise RuntimeError(
+            "字幕同步驗證失敗：字幕起點未對齊實際口播："
+            f"{normalized[0][0]:.3f}s != {expected_start:.3f}s。"
+        )
+    for previous, current in zip(normalized, normalized[1:]):
+        delta = current[0] - previous[1]
+        if abs(delta) > tolerance:
+            kind = "缺口" if delta > 0 else "重疊"
+            raise RuntimeError(
+                f"字幕同步驗證失敗：第 {previous[2]} 與第 {current[2]} 個事件有{kind}："
+                f"{delta:+.3f}s。"
+            )
+    if abs(normalized[-1][1] - expected_end) > tolerance:
+        raise RuntimeError(
+            "字幕同步驗證失敗：字幕終點未覆蓋實際口播："
+            f"{normalized[-1][1]:.3f}s != {expected_end:.3f}s。"
+        )
+    return {
+        "event_count": len(normalized),
+        "start_seconds": normalized[0][0],
+        "end_seconds": normalized[-1][1],
+        "covered_seconds": normalized[-1][1] - normalized[0][0],
+    }
+
+
 def allocate_single_line_caption_events(chunks, start, end, weight_fn=None):
     """Allocate one visible caption line at a time across a spoken interval.
 
