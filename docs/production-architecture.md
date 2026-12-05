@@ -82,3 +82,12 @@ is changed. Tutorial Shorts now use the shared `finalize_short_output()`
 path with the same portrait dimensions, silent brand outro and validation
 tolerance as before. The programme-specific outro filename prevents
 cross-programme artifact collisions.
+
+
+The final output boundary now covers all four programme renderers. Daily and
+Mini Story continue through finalize_narrated_output() with their existing
+voice/music bed mixing. Special Topic and Tutorial use
+finalize_composed_output() because their programme-specific audio tracks are
+already mixed before final mux. Both paths share mascot reaction scheduling,
+host composition, subtitle integration, ffprobe validation and integrity
+reporting without changing the programme-specific audio preparation.
