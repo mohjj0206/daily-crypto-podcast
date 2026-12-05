@@ -34,6 +34,38 @@ class ProductionQualityAuditTests(unittest.TestCase):
             },
         }
 
+    def test_daily_and_mini_story_have_explicit_qa_profiles_without_threshold_drift(self):
+        from media.production_profiles import resolve_production_qa_profile
+        daily = resolve_production_qa_profile("daily_main")
+        story = resolve_production_qa_profile("minimal_story")
+        self.assertEqual(daily["name"], "daily")
+        self.assertEqual(story["name"], "minimal_story")
+        expected = {
+            "subtitle_text_threshold": 0.80,
+            "slide_relevance_threshold": 0.05,
+            "timing_tolerance": 0.50,
+        }
+        self.assertEqual(daily["thresholds"], expected)
+        self.assertEqual(story["thresholds"], expected)
+        self.assertEqual(daily["warning_policy"], "advisory")
+        self.assertEqual(story["missing_evidence_policy"], "report_as_partial")
+
+    def test_quality_audit_records_selected_profile_and_honors_explicit_overrides(self):
+        manifest = self._manifest()
+        manifest["pipeline"] = "daily_main"
+        result = audit_production_quality(
+            manifest, self._output(), subtitle_text_threshold=0.72,
+            slide_relevance_threshold=0.11, timing_tolerance=0.8,
+            enable_asr=False,
+        )
+        self.assertEqual(result["qa_profile"], "daily")
+        self.assertEqual(result["qa_thresholds"], {
+            "subtitle_text_threshold": 0.72,
+            "slide_relevance_threshold": 0.11,
+            "timing_tolerance": 0.8,
+        })
+        self.assertEqual(result["qa_policy"]["warning_policy"], "advisory")
+
     def test_successful_mp4_also_gets_all_dimension_quality_audit(self):
         result = audit_production_quality(self._manifest(), self._output())
         self.assertEqual(result["status"], "partial")

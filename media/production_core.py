@@ -12,7 +12,7 @@ import subprocess
 
 from media.broll_policy import fetch_broll_reel, write_broll_report as _write_broll_report
 from media.emotional_reactions import build_reaction_intervals, write_reaction_report
-from media.ffmpeg_utils import verify_media_output
+from media.ffmpeg_utils import ensure_nonempty_file, verify_media_output
 from media.production_telemetry import StageTimer
 from media.timeline import NarrationTimeline
 from media.tts import synthesize_segments as _synthesize_segments
@@ -41,6 +41,40 @@ class ProductionCore:
         self.last_asset_reused = False
         self._output_reports = {}
         self._output_validations = {}
+
+    def render_scene(self, scene_id, render_callback, *, output_path, context=None):
+        """Execute one programme-specific scene renderer through a shared acceptance boundary.
+
+        Editorial HTML, browser animation and FFmpeg filters remain owned by each
+        programme. This boundary standardizes scene identity, timing telemetry and
+        the requirement that a fresh render produces a non-empty media file.
+        """
+        if not callable(render_callback):
+            raise TypeError("ProductionCore.render_scene requires a callable renderer.")
+        scene_key = str(scene_id or "").strip()
+        if not scene_key:
+            raise ValueError("ProductionCore.render_scene requires a stable scene_id.")
+        target_path = os.fspath(output_path) if output_path else ""
+        if not target_path:
+            raise ValueError(f"{self.pipeline} scene {scene_key} has no output path.")
+        with StageTimer(
+            "scene_render",
+            pipeline=self.pipeline,
+            scene_id=scene_key,
+            context=str(context or self.pipeline),
+        ):
+            result = render_callback()
+            rendered_path = (
+                os.fspath(result)
+                if isinstance(result, (str, os.PathLike)) and str(result).strip()
+                else target_path
+            )
+            ensure_nonempty_file(
+                rendered_path,
+                f"{self.pipeline} scene {scene_key}",
+                context=str(context or self.pipeline),
+            )
+        return rendered_path
 
     def begin_episode(self, plan=None):
         """Start one episode with the canonical B-roll ledger and validation cache."""

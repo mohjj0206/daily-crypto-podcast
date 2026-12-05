@@ -77,6 +77,7 @@ from media.timeline import (NarrationTimeline, append_speaker_interval, rebase_s
 from media.production_core import ProductionCore
 from media.production_plan import ProductionPlan
 from media.short_output import finalize_short_output
+from media.browser_capture import BrowserVideoCapture
 from media.episode_assembly import assemble_episode_segments
 from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.broll_policy import attach_output_validation, format_broll_attribution
@@ -1697,11 +1698,16 @@ def render_main_story(story, production_core=None):
                     if cached_scene:
                         out = cached_scene
                     else:
-                        out = render_slide_video(
-                            i, item["page"], item["dur"], item["reveal"],
-                            broll_path, browser, label,
-                            coin_context=story.get("topic_title", ""),
-                            frame_count=story_slide_frame_counts[i],
+                        out = production_core.render_scene(
+                            f"story-{i + 1:03d}",
+                            lambda: render_slide_video(
+                                i, item["page"], item["dur"], item["reveal"],
+                                broll_path, browser, label,
+                                coin_context=story.get("topic_title", ""),
+                                frame_count=story_slide_frame_counts[i],
+                            ),
+                            output_path=f"story_p{i}.mp4",
+                            context="Mini Story Main",
                         )
                 except RuntimeError as render_error:
                     # GitHub runner 偶發在連續錄製多頁後讓 Chromium 整個程序提前退出。
@@ -1740,11 +1746,16 @@ def render_main_story(story, production_core=None):
                         ],
                     )
                     try:
-                        out = render_slide_video(
-                            i, item["page"], item["dur"], item["reveal"],
-                            broll_path, browser, label,
-                            coin_context=story.get("topic_title", ""),
-                            frame_count=story_slide_frame_counts[i],
+                        out = production_core.render_scene(
+                            f"story-{i + 1:03d}",
+                            lambda: render_slide_video(
+                                i, item["page"], item["dur"], item["reveal"],
+                                broll_path, browser, label,
+                                coin_context=story.get("topic_title", ""),
+                                frame_count=story_slide_frame_counts[i],
+                            ),
+                            output_path=f"story_p{i}.mp4",
+                            context="Mini Story Main",
                         )
                     except Exception as retry_error:
                         scene_preflight["scenes"].append({
@@ -2318,6 +2329,7 @@ def render_short_story(story, main_result, production_core=None):
         )
         try:
             clips = []
+            rendered_clip_durations = []
             short_visual_timeline = []
             short_visual_cursor = 0.0
             for i, item in enumerate(short_pages):
@@ -2374,31 +2386,40 @@ def render_short_story(story, main_result, production_core=None):
                 doc = _short_html(item["page"], item["reveal"], short_broll_path, coin_context=story.get("topic_title", ""), is_last=(i == len(short_pages) - 1), cta_delay=max(0.0, clip_duration - 3.5))
                 out = f"story_short_p{i}.mp4"
                 rec_sec = clip_duration + 0.4
-                with tempfile.TemporaryDirectory() as rd:
-                    ctx = browser.new_context(
-                        viewport={"width": W, "height": H}, device_scale_factor=1,
-                        record_video_dir=rd, record_video_size={"width": W, "height": H},
+                with BrowserVideoCapture(
+                    browser,
+                    viewport={"width": W, "height": H},
+                    device_scale_factor=1,
+                    record_video_size={"width": W, "height": H},
+                    prefix="mini_short_scene_",
+                ) as capture:
+                    page = capture.page
+                    page.set_content(doc, wait_until="load")
+                    page.evaluate("() => document.fonts.ready.then(() => true)")
+                    page.wait_for_function(
+                        "() => { const v = document.querySelector('.broll'); "
+                        "return !v || (v.readyState >= 2 && v.videoWidth > 0); }",
+                        timeout=20000,
                     )
-                    page = ctx.new_page()
-                    video = page.video
-                    try:
-                        page.set_content(doc, wait_until="load")
-                        page.evaluate("() => document.fonts.ready.then(() => true)")
-                        page.wait_for_function("() => { const v = document.querySelector('.broll'); return !v || (v.readyState >= 2 && v.videoWidth > 0); }", timeout=20000)
-                        page.evaluate("() => { const v = document.querySelector('.broll'); if (v) v.play(); if (window.startRevealTimeline) window.startRevealTimeline(); }")
-                        page.wait_for_timeout(max(1, round(rec_sec * 1000)))
-                    finally:
-                        ctx.close()
+                    page.evaluate(
+                        "() => { const v = document.querySelector('.broll'); "
+                        "if (v) v.play(); if (window.startRevealTimeline) window.startRevealTimeline(); }"
+                    )
+                    page.wait_for_timeout(max(1, round(rec_sec * 1000)))
+                    recording_path = capture.close()
                     subprocess.run(
-                        ["ffmpeg", "-y", "-i", video.path(),
-                         "-vf", f"fps={FPS},scale={W}:{H}:flags=lanczos,"
-                                f"trim=duration={rec_sec:.4f},setpts=PTS-STARTPTS,format=yuv420p",
-                         "-t", f"{clip_duration:.4f}", "-an", "-r", str(FPS),
-                         "-c:v", "libx264", "-preset", "medium",
-                         "-crf", media_engine.VIDEO_CRF, "-pix_fmt", "yuv420p", out],
+                        [
+                            "ffmpeg", "-y", "-i", recording_path,
+                            "-vf", f"fps={FPS},scale={W}:{H}:flags=lanczos,"
+                                   f"trim=duration={rec_sec:.4f},setpts=PTS-STARTPTS,format=yuv420p",
+                            "-t", f"{clip_duration:.4f}", "-an", "-r", str(FPS),
+                            "-c:v", "libx264", "-preset", "medium",
+                            "-crf", media_engine.VIDEO_CRF, "-pix_fmt", "yuv420p", out,
+                        ],
                         check=True,
                     )
                 clips.append(out)
+                rendered_clip_durations.append(float(clip_duration))
 
             broll_stats = production_core.get_broll_stats(short_broll_scope)[broll_engine.VERTICAL]
             if os.environ.get("PIXABAY_API_KEY", "").strip():
@@ -2430,10 +2451,16 @@ def render_short_story(story, main_result, production_core=None):
         check=True,
     )
     list_name = "story_short_concat.txt"
-    with open(list_name, "w", encoding="utf-8") as handle:
-        for fn in clips:
-            handle.write(f"file '{os.path.abspath(fn)}'\n")
-    _concat_media(list_name, "story_short_base.mp4")
+    short_clip_entries = [
+        (clip_path, clip_duration)
+        for clip_path, clip_duration in zip(clips, rendered_clip_durations)
+    ]
+    assemble_episode_segments(
+        short_clip_entries,
+        list_name,
+        "story_short_base.mp4",
+        label="Mini Story Shorts",
+    )
     short_subtitle_events = []
     short_narration_segments = []
     short_speaker_intervals = {"F": [], "M": []}

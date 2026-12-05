@@ -480,3 +480,46 @@ video. Daily keeps its stream-copy sequence without explicit per-scene durations
 Mini Story keeps its explicit frame-derived durations. The assembler does not
 retime, re-encode, alter scene order, or change either programme's editorial
 timeline.
+
+
+## Shared portrait Shorts capture lifecycle
+
+Daily Shorts and Mini Story Shorts now use `BrowserVideoCapture` for the
+Playwright recording context, viewport/recording dimensions, context shutdown,
+recording-path resolution and temporary-directory lifetime. Each programme
+retains its own HTML composition, animation/reveal clock, preroll strategy,
+subtitle event construction, FFmpeg filter graph and editorial selection logic.
+The recording is encoded before the shared temporary directory is released.
+
+Mini Story Shorts also uses `assemble_episode_segments` for its ordered
+vertical scene clips, preserving each rendered clip's narration duration.
+This shares input validation and concat-manifest handling without changing
+page-selection policy, subtitle rebasing, speaker/reaction timeline or final
+portrait output checks.
+
+## Shared workflow environment
+
+Daily and Mini Story call the same composite action at
+`.github/actions/prepare-production-environment/action.yml` for analytics,
+production-learning, B-roll-history and encrypted media-library cache restore.
+The optional media-library encryption key is passed as an explicit action input;
+the composite action does not read repository secrets directly.
+
+Programme-specific workflow behavior remains outside the action: triggers,
+checkout depth, Daily RSS rules, Mini Story narration controls, build commands,
+CLIP cache mode, upload settings, preview release names, artifact contents and
+cache-save conditions remain owned by their respective workflows. In particular,
+Daily keeps its CLIP cache save/restore mode while Mini Story keeps restore-only
+behavior; that difference is intentionally preserved.
+
+## Programme QA profiles
+
+Post-render transcript, subtitle, narration/visual timeline and slide-relevance
+audits use one shared engine with explicit `daily` and `minimal_story` policy
+profiles in `media/production_profiles.py`. Both profiles initially retain the
+existing thresholds (subtitle similarity 0.80, slide lexical relevance 0.05,
+timing tolerance 0.50s), so this extraction does not relax or tighten checks.
+Warnings remain advisory and missing evidence remains `partial`, never a false
+pass. Future programme-specific threshold changes must be supported by QA
+reports and regression tests. Frame sampling cadence remains format-specific
+(main vs Shorts) in `media/visual_qa.py`.

@@ -13,6 +13,35 @@ from PIL import Image
 
 
 class SharedVideoPipelineContractTests(unittest.TestCase):
+    def test_daily_and_mini_story_use_shared_scene_execution_boundary(self):
+        daily = Path("media/main_renderer.py").read_text(encoding="utf-8")
+        story = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        core = Path("media/production_core.py").read_text(encoding="utf-8")
+        self.assertIn("production_core.render_scene(", daily)
+        self.assertIn("production_core.render_scene(", story)
+        self.assertIn('f"daily-{idx:03d}"', daily)
+        self.assertIn('f"story-{i + 1:03d}"', story)
+        self.assertIn('with StageTimer(\n            "scene_render"', core)
+        self.assertIn("ensure_nonempty_file(", core)
+
+    def test_shared_scene_execution_boundary_requires_a_real_output_file(self):
+        from media.production_core import ProductionCore
+        core = ProductionCore("daily")
+        with tempfile.TemporaryDirectory() as directory:
+            output = os.path.join(directory, "scene.mp4")
+            def render():
+                with open(output, "wb") as handle:
+                    handle.write(b"scene")
+            self.assertEqual(
+                core.render_scene("daily-001", render, output_path=output),
+                output,
+            )
+            with self.assertRaises((FileNotFoundError, RuntimeError)):
+                core.render_scene(
+                    "daily-002", lambda: None,
+                    output_path=os.path.join(directory, "missing.mp4"),
+                )
+
     def test_daily_and_mini_story_route_scene_assets_through_production_core(self):
         paths = (
             "media/main_renderer.py",
@@ -47,6 +76,23 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             daily.index("production_core.begin_episode(plan=production_plan)"),
         )
         self.assertIn("validator(self.pipeline)", core)
+
+    def test_daily_and_mini_story_shorts_share_browser_capture_lifecycle(self):
+        daily = Path("media/short_renderer.py").read_text(encoding="utf-8")
+        story = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        self.assertIn("from media.browser_capture import BrowserVideoCapture", daily)
+        self.assertIn("from media.browser_capture import BrowserVideoCapture", story)
+        self.assertIn("with BrowserVideoCapture(", daily)
+        self.assertIn("with BrowserVideoCapture(", story)
+        self.assertIn("recording_path = capture.close()", daily)
+        self.assertIn("recording_path = capture.close()", story)
+
+    def test_mini_story_shorts_use_shared_ordered_segment_assembly(self):
+        story = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        self.assertIn("short_clip_entries", story)
+        self.assertIn('label="Mini Story Shorts"', story)
+        self.assertIn('"story_short_base.mp4"', story)
+        self.assertIn("assemble_episode_segments(", story)
 
     def test_daily_and_mini_story_use_one_shared_shorts_finalizer(self):
         for path in ("media/short_renderer.py", "build_minimal_story.py"):
@@ -546,6 +592,21 @@ class SharedVideoRenderSmokeTests(unittest.TestCase):
                 self.assertGreater(os.path.getsize("host_smoke.mp4"), 0)
             finally:
                 os.chdir(previous_cwd)
+
+    def test_daily_and_mini_story_use_shared_workflow_environment_action(self):
+        action = Path(".github/actions/prepare-production-environment/action.yml").read_text(encoding="utf-8")
+        self.assertIn("using: composite", action)
+        self.assertIn("inputs.asset-library-key", action)
+        for required in ("assets/youtube_analytics_history.json", "history_db",
+                         "assets/broll_history.json", "library.tar.gz.enc.hmac"):
+            self.assertIn(required, action)
+        self.assertNotIn("Restore CLIP visual model cache", action)
+        for path in (".github/workflows/render.yml", ".github/workflows/minimal_story.yml"):
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn("./.github/actions/prepare-production-environment", source, path)
+            self.assertIn("Restore CLIP visual model cache", source, path)
+        self.assertIn("actions/cache@v4", Path(".github/workflows/render.yml").read_text(encoding="utf-8"))
+        self.assertIn("actions/cache/restore@v4", Path(".github/workflows/minimal_story.yml").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
