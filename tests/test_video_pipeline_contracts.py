@@ -662,6 +662,20 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("voice_profile=DAILY_TTS_PROFILE", daily_main)
         self.assertIn("from media.tts import DAILY_TTS_PROFILE", daily_shorts)
         self.assertIn("voice_profile=DAILY_TTS_PROFILE", daily_shorts)
+        # TTS cache identity includes resolved voice settings, including speaking_rate.
+        self.assertIn('"chunks": chunks, "settings": settings', tts)
+
+    def test_daily_1_2x_sync_uses_measured_audio_for_subtitles_and_slides(self):
+        daily_main = Path("media/main_renderer.py").read_text(encoding="utf-8")
+        daily_short = Path("media/short_renderer.py").read_text(encoding="utf-8")
+        self.assertIn("expected_speech_duration = sum(float(dur)", daily_main)
+        self.assertIn("subtitle_end - narration_timeline.cursor", daily_main)
+        self.assertIn("for previous, current in zip(subtitle_timeline", daily_main)
+        self.assertIn("compute_slide_reveal_timestamps(\\n        results", daily_main)
+        self.assertIn("short_audio_duration = concatenated_audio_duration", daily_short)
+        self.assertIn("subtitle_time - short_audio_duration", daily_short)
+        self.assertIn("short_audio_duration=short_audio_duration", daily_short)
+
 
     def test_all_programme_tts_workers_use_the_shared_batch_service(self):
         contracts = {
