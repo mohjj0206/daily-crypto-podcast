@@ -13,6 +13,35 @@ from PIL import Image
 
 
 class SharedVideoPipelineContractTests(unittest.TestCase):
+    def test_daily_and_mini_story_use_shared_scene_execution_boundary(self):
+        daily = Path("media/main_renderer.py").read_text(encoding="utf-8")
+        story = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        core = Path("media/production_core.py").read_text(encoding="utf-8")
+        self.assertIn("production_core.render_scene(", daily)
+        self.assertIn("production_core.render_scene(", story)
+        self.assertIn('f"daily-{idx:03d}"', daily)
+        self.assertIn('f"story-{i + 1:03d}"', story)
+        self.assertIn('with StageTimer(\n            "scene_render"', core)
+        self.assertIn("ensure_nonempty_file(", core)
+
+    def test_shared_scene_execution_boundary_requires_a_real_output_file(self):
+        from media.production_core import ProductionCore
+        core = ProductionCore("daily")
+        with tempfile.TemporaryDirectory() as directory:
+            output = os.path.join(directory, "scene.mp4")
+            def render():
+                with open(output, "wb") as handle:
+                    handle.write(b"scene")
+            self.assertEqual(
+                core.render_scene("daily-001", render, output_path=output),
+                output,
+            )
+            with self.assertRaises((FileNotFoundError, RuntimeError)):
+                core.render_scene(
+                    "daily-002", lambda: None,
+                    output_path=os.path.join(directory, "missing.mp4"),
+                )
+
     def test_daily_and_mini_story_route_scene_assets_through_production_core(self):
         paths = (
             "media/main_renderer.py",
