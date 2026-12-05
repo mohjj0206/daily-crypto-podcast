@@ -109,3 +109,10 @@ artifacts and returns no Shorts result; it never rolls back a valid main video.
 
 
 All three production workflows now share the same composite environment-preparation action for persistent analytics, production-learning, B-roll and encrypted asset-library caches. Tutorial-specific model caches, execution inputs, progress commits and preview-release behavior remain in its workflow.
+
+
+Post-render B-roll and encrypted media-library persistence now share one
+composite action across the production workflows. Cache keys and TEST_MODE
+gating are centralized, while Mini Story's empty-library protection remains
+an explicit input. Production-learning cache persistence stays in its
+existing post-diagnostics position.
