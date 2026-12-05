@@ -310,8 +310,17 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             self.assertNotIn("write_reaction_report", source, path)
             self.assertIn(report_name, source, path)
 
+        special = Path("build_special_topic.py").read_text(encoding="utf-8")
+        self.assertIn("production_core.schedule_reactions(", special)
+        self.assertNotIn("build_reaction_intervals", special)
+        self.assertNotIn("write_reaction_report", special)
+        self.assertIn('"topic_host_reactions.json"', special)
+        self.assertIn('ProductionCore("special_topic", broll_engine=broll_engine)', special)
+        self.assertIn("production_core.begin_episode()", special)
+        self.assertIn("production_core.audit_outputs(", special)
+        self.assertNotIn("attach_output_validation(", special)
+
         independent_programmes = {
-            "build_special_topic.py": "topic_host_reactions.json",
             "media/tutorial_episode.py": "tutorial_host_reactions.json",
             "media/tutorial_short.py": "tutorial_short_host_reactions.json",
         }
@@ -369,7 +378,7 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("attach_output_validation(", core)
         for path, expected in contracts.items():
             source = Path(path).read_text(encoding="utf-8")
-            if path in ("build_and_upload.py", "build_minimal_story.py"):
+            if path in ("build_and_upload.py", "build_minimal_story.py", "build_special_topic.py"):
                 self.assertIn("production_core.audit_outputs(", source, path)
                 self.assertNotIn("attach_output_validation(", source, path)
             else:
