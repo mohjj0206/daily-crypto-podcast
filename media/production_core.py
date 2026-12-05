@@ -631,15 +631,24 @@ class ProductionCore:
         return duration
 
     @staticmethod
-    def render_optional_output(render, output_path, label):
-        """Optional Shorts failure is isolated and never deletes a valid main output."""
+    def render_optional_output(
+        render, output_path, label, *, validate=None, cleanup_paths=None
+    ):
+        """Run optional render and QA as one isolated stage; main output is never rolled back."""
         try:
-            return render()
+            result = render()
+            if result is not None and validate is not None:
+                validate(result)
+            return result
         except Exception as error:
-            if output_path and os.path.exists(output_path):
-                os.remove(output_path)
+            paths = list(cleanup_paths or [])
+            if output_path:
+                paths.append(output_path)
+            for path in dict.fromkeys(os.fspath(item) for item in paths if item):
+                if os.path.isfile(path):
+                    os.remove(path)
             print(
-                f"::warning::{label} 製作失敗，略過短片；主片流程繼續："
+                f"::warning::{label} 製作或驗收失敗，略過短片；主片流程繼續："
                 f"{type(error).__name__}: {error}"
             )
             return None
