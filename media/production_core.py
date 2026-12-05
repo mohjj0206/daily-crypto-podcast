@@ -537,12 +537,14 @@ class ProductionCore:
         output_label,
         integrity_extra=None,
         tolerance=1.25,
+        report_pipeline=None,
     ):
         """Shared final mux/mascot/subtitle/ffprobe boundary for pre-mixed episode audio."""
         reactions = self.schedule_reactions(
             subtitle_events,
             speaker_intervals,
             reaction_report_path,
+            report_pipeline=report_pipeline,
         )
         with StageTimer("host_composite", pipeline=self.pipeline, output=output_label):
             mux_video(
