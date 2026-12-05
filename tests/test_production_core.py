@@ -130,6 +130,36 @@ class ProductionCoreTests(unittest.TestCase):
         self.assertEqual(result["verified_duration"], 123.0)
         self.assertEqual(result["reaction_intervals"], reactions)
 
+    def test_audit_outputs_registers_the_shared_ffprobe_acceptance(self):
+        core = ProductionCore("daily")
+        with tempfile.TemporaryDirectory() as folder:
+            output = os.path.join(folder, "main.mp4")
+            report_path = os.path.join(folder, "manifest.json")
+            with open(output, "wb") as handle:
+                handle.write(b"audited output")
+            payload = {
+                "output_validation": {
+                    "main": {"duration_seconds": 42.5, "status": "passed"}
+                }
+            }
+            with patch(
+                "media.broll_policy.attach_output_validation", return_value=payload
+            ) as audit:
+                result = core.audit_outputs(
+                    report_path,
+                    {"main": {"path": output, "expected_duration": 42.0, "tolerance": 1.0}},
+                )
+            audit.assert_called_once_with(
+                report_path,
+                {"main": {"path": output, "expected_duration": 42.0, "tolerance": 1.0}},
+                default_tolerance=1.25,
+            )
+            self.assertIs(result, payload)
+            accepted = core.get_output_validation(output)
+            self.assertEqual(accepted["duration_seconds"], 42.5)
+            self.assertEqual(accepted["expected_duration_seconds"], 42.0)
+            self.assertEqual(accepted["tolerance_seconds"], 1.0)
+
     def test_output_validation_record_is_reused_only_while_file_is_unchanged(self):
         core = ProductionCore("daily")
         with tempfile.NamedTemporaryFile(suffix=".mp4") as output:
