@@ -47,6 +47,12 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
             "landscape.mp4", require_audio=True, expected_dimensions=(1080, 1920)
         )
 
+    def test_youtube_client_respects_caller_upload_default(self):
+        with mock.patch("youtube_uploader.is_test_mode", return_value=False), \
+             mock.patch("youtube_uploader.youtube_upload_enabled", return_value=False) as enabled:
+            self.assertIsNone(youtube_uploader.build_youtube_client(default=True))
+        enabled.assert_called_once_with(default=True)
+
     def test_main_upload_can_preserve_programme_specific_publish_policy(self):
         youtube = mock.Mock()
         with mock.patch("youtube_uploader._write_metadata") as metadata, \
