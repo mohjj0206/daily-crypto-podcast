@@ -24,6 +24,7 @@ Daily and Mini Story are editorial formats, not separate media-production engine
 - Versioned output/episode reports and B-roll audit sidecars.
 - Main narrated-output audio mix, host/reaction composition, integrity report and final validation.
 - Optional-output failure isolation.
+- Main → optional Shorts upload orchestration, including independent Shorts failure handling.
 
 ## Programme-specific responsibilities (configuration/data only)
 
