@@ -20,7 +20,6 @@ def render_tutorial_episode(
     production_core = dependencies["production_core"]
     synth_audio_segment = dependencies["synth_audio_segment"]
     tutorial_intro_and_outro = dependencies["tutorial_intro_and_outro"]
-    concat_media = dependencies["concat_media"]
     mix_voice_with_bed = dependencies["mix_voice_with_bed"]
     record_tutorial_card = dependencies["record_tutorial_card"]
     write_broadcast_ass = dependencies["write_broadcast_ass"]
@@ -74,14 +73,18 @@ def render_tutorial_episode(
             "text": spoken_text,
         })
         narration_cursor += float(segment_duration)
-    with open("tutorial_audio.txt", "w", encoding="utf-8") as handle:
-        if has_intro:
-            handle.write("file 'intro_cut.mp3'\n")
-        for _, filename, _, _ in results:
-            handle.write(f"file '{filename}'\n")
-        handle.write("file 'outro_pause.mp3'\n")
-        handle.write("file 'outro_music.mp3'\n")
-    concat_media("tutorial_audio.txt", "tutorial.mp3")
+    audio_segments = (
+        (["intro_cut.mp3"] if has_intro else [])
+        + [filename for _, filename, _, _ in results]
+        + ["outro_pause.mp3", "outro_music.mp3"]
+    )
+    production_core.assemble_audio_segments(
+        audio_segments,
+        "tutorial_audio.txt",
+        "tutorial.mp3",
+        absolute_paths=False,
+        context="Tutorial Main",
+    )
     chart_markup = ""
     if chart_path and os.path.exists(chart_path):
         with open(chart_path, "rb") as chart_file:
