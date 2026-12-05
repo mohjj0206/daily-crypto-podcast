@@ -23,7 +23,8 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             "tutorial_short": Path("media/tutorial_short.py").read_text(encoding="utf-8"),
         }
         for name, source in sources.items():
-            self.assertIn("production_core.assemble_audio_segments(", source, name)
+            token = "core.assemble_audio_segments(" if name == "mini_story" else "production_core.assemble_audio_segments("
+            self.assertIn(token, source, name)
 
         self.assertIn('"audio_list.txt"', sources["daily_main"])
         self.assertIn('"podcast.mp3"', sources["daily_main"])
@@ -31,6 +32,8 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn('"short_audio.wav"', sources["daily_short"])
         self.assertIn('"pcm_s16le"', sources["daily_short"])
         self.assertIn('absolute_paths=True', sources["mini_story"])
+        self.assertIn('concat_audio(page_audio, f"story_page_{page_index}.mp3", production_core)', sources["mini_story"])
+        self.assertIn('concat_audio(all_audio, "story_voice.mp3", production_core)', sources["mini_story"])
         self.assertIn('"story_full_audio.mp3"', sources["mini_story"])
         self.assertIn('"podcast_topic.mp3"', sources["special_topic"])
         self.assertIn('"tutorial_audio.txt"', sources["tutorial_main"])
