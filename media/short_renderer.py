@@ -18,6 +18,7 @@ from media.emotional_reactions import build_reaction_intervals, write_reaction_r
 from media.subtitles import allocate_single_line_caption_events, clean_caption_text, highlight_ass_keywords
 from media.production_core import ProductionCore
 from media.short_output import finalize_short_output
+from media.browser_capture import BrowserVideoCapture
 from media.storyboard import normalize_scene
 from media.short_strategy import build_short_beats
 from media.shorts_layout import SHORTS_SUBTITLE_BASELINE_RATIO, shorts_subtitle_baseline_y
@@ -670,38 +671,34 @@ window.fitShortLayout = () => {{
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         try:
-            with tempfile.TemporaryDirectory(prefix="short_render_") as video_dir:
-                context = browser.new_context(
-                    viewport={"width": SHORT_VIDEO_WIDTH, "height": SHORT_VIDEO_HEIGHT},
-                    device_scale_factor=2,
-                    record_video_dir=video_dir,
-                    record_video_size={
-                        "width": SHORT_VIDEO_WIDTH,
-                        "height": SHORT_VIDEO_HEIGHT,
-                    },
-                )
-                page = context.new_page()
+            with BrowserVideoCapture(
+                browser,
+                viewport={"width": SHORT_VIDEO_WIDTH, "height": SHORT_VIDEO_HEIGHT},
+                device_scale_factor=2,
+                record_video_size={
+                    "width": SHORT_VIDEO_WIDTH,
+                    "height": SHORT_VIDEO_HEIGHT,
+                },
+                prefix="short_render_",
+            ) as capture:
+                page = capture.page
                 recording_started_at = time.monotonic()
-                video = page.video
-                try:
-                    page.set_content(short_html, wait_until="load")
-                    page.evaluate("() => document.fonts.ready.then(() => true)")
-                    if not page.evaluate("() => window.fitShortLayout()"):
-                        diagnostics = page.evaluate("() => window.shortLayoutDiagnostics()")
-                        raise ValueError(
-                            "Short-video HTML exceeds its safe area after adaptive fitting: "
-                            + str(diagnostics)
-                        )
-                    capture_preroll = 0.75
-                    page.wait_for_timeout(round(capture_preroll * 1000))
-                    capture_offset = time.monotonic() - recording_started_at
-                    poster_path = os.path.join(video_dir, "short_poster.png")
-                    page.screenshot(path=poster_path)
-                    short_tail_record_seconds = max(0.1, render_duration - capture_preroll + 0.25)
-                    page.wait_for_timeout(round(short_tail_record_seconds * 1000))
-                finally:
-                    context.close()
-                recording_path = video.path()
+                page.set_content(short_html, wait_until="load")
+                page.evaluate("() => document.fonts.ready.then(() => true)")
+                if not page.evaluate("() => window.fitShortLayout()"):
+                    diagnostics = page.evaluate("() => window.shortLayoutDiagnostics()")
+                    raise ValueError(
+                        "Short-video HTML exceeds its safe area after adaptive fitting: "
+                        + str(diagnostics)
+                    )
+                capture_preroll = 0.75
+                page.wait_for_timeout(round(capture_preroll * 1000))
+                capture_offset = time.monotonic() - recording_started_at
+                poster_path = os.path.join(capture.record_dir, "short_poster.png")
+                page.screenshot(path=poster_path)
+                short_tail_record_seconds = max(0.1, render_duration - capture_preroll + 0.25)
+                page.wait_for_timeout(round(short_tail_record_seconds * 1000))
+                recording_path = capture.close()
                 short_tail_duration = max(0.1, render_duration - capture_preroll)
                 short_poster_filter = (
                     f"[0:v]fps={VIDEO_FPS},scale={SHORT_VIDEO_WIDTH}:{SHORT_VIDEO_HEIGHT}:flags=lanczos,"
