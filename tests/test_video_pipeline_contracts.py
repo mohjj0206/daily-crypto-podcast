@@ -374,7 +374,7 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertNotIn("write_reaction_report", special)
         self.assertIn('"topic_host_reactions.json"', special)
         self.assertIn('ProductionCore("special_topic", broll_engine=broll_engine)', special)
-        self.assertIn("production_core.begin_episode()", special)
+        self.assertIn("production_core.begin_episode(plan=production_plan)", special)
         self.assertIn("production_core.audit_outputs(", special)
         self.assertNotIn("attach_output_validation(", special)
 
