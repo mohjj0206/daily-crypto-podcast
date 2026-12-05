@@ -33,6 +33,21 @@ class ProductionRulesTests(unittest.TestCase):
             self.assertEqual(rules["pre_tts_max_chars"], 12500)
             self.assertEqual(rules["max_narration_minutes"], 42.0)
 
+    def test_mini_story_long_narration_mode_accepts_twenty_thousand_chars(self):
+        env = {
+            "MINI_STORY_TARGET_VERY_LONG_MIN_CHARS": "20000",
+            "MINI_STORY_TARGET_VERY_LONG_MAX_CHARS": "22000",
+            "MINI_STORY_MAX_PRE_TTS_CHARS": "25000",
+            "MINI_STORY_MAX_NARRATION_MINUTES": "90",
+            "MINI_STORY_JOB_TIMEOUT_MINUTES": "240",
+        }
+        with patch.dict(os.environ, env):
+            self.assertEqual(_custom_target_range("x" * 35691), (20000, 22000))
+            rules = production_rules.mini_story_rules()
+            self.assertEqual(rules["pre_tts_max_chars"], 25000)
+            self.assertEqual(rules["max_narration_minutes"], 90.0)
+            self.assertEqual(rules["job_timeout_minutes"], 240)
+
     def test_mini_story_rejects_inconsistent_ranges(self):
         with patch.dict(os.environ, {
             "MINI_STORY_TARGET_SMALL_SOURCE_MAX": "20000",

@@ -13,6 +13,11 @@ on:
         required: false
         default: false
         type: boolean
+      long_narration:
+        description: '長篇旁白模式（口播目標 20,000–22,000 字元；最長 90 分鐘）'
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: video-production-${{ github.ref }}
@@ -21,7 +26,7 @@ concurrency:
 jobs:
   minimal-story:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: ${{ inputs.long_narration == true && 240 || 120 }}
     container:
       image: ghcr.io/mohjj0206/daily-crypto-podcast:production
       credentials:
@@ -135,7 +140,11 @@ jobs:
           ASR_AUDIT_ENABLED: 'true'
           ASR_MODEL: base
           ASR_SAMPLE_COUNT: '3'
-          MINI_STORY_MAX_NARRATION_MINUTES: '36.5'
+          MINI_STORY_TARGET_VERY_LONG_MIN_CHARS: ${{ inputs.long_narration == true && '20000' || '8200' }}
+          MINI_STORY_TARGET_VERY_LONG_MAX_CHARS: ${{ inputs.long_narration == true && '22000' || '9500' }}
+          MINI_STORY_MAX_PRE_TTS_CHARS: ${{ inputs.long_narration == true && '25000' || '9500' }}
+          MINI_STORY_MAX_NARRATION_MINUTES: ${{ inputs.long_narration == true && '90' || '36.5' }}
+          MINI_STORY_JOB_TIMEOUT_MINUTES: ${{ inputs.long_narration == true && '240' || '120' }}
           ENABLE_YOUTUBE_UPLOAD: ${{ inputs.enable_youtube_upload }}
           MINI_STORY_PREBUILT_FILE: CHATGPT_MINI_STORY.json
           GH_TOKEN: ${{ github.token }}

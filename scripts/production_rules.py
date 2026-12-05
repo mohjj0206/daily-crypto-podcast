@@ -53,7 +53,7 @@ def mini_story_rules():
         "very_long_max": rule_int("MINI_STORY_TARGET_VERY_LONG_MAX_CHARS", 9500, 500, 30000),
         "minimum_ratio": rule_float("MINI_STORY_TRANSCRIPT_MIN_RATIO", 0.85, 0.50, 1.00),
         "maximum_overrun_percent": rule_float("MINI_STORY_TRANSCRIPT_MAX_OVERRUN_PERCENT", 20.0, 0.0, 100.0),
-        "pre_tts_max_chars": rule_int("MINI_STORY_MAX_PRE_TTS_CHARS", 9500, 3000, 20000),
+        "pre_tts_max_chars": rule_int("MINI_STORY_MAX_PRE_TTS_CHARS", 9500, 3000, 30000),
         "max_narration_minutes": rule_float("MINI_STORY_MAX_NARRATION_MINUTES", 36.5, 20.0, 90.0),
         "job_timeout_minutes": rule_int("MINI_STORY_JOB_TIMEOUT_MINUTES", 120, 30, 360),
     }
