@@ -67,6 +67,9 @@ def _resolve_daily_broll_query(planned_item, title, body, layout, presentation):
     return ""
 
 def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependencies):
+    # Lazy import avoids media_engine <-> main_renderer import recursion.
+    from media.story_capture import render_slide_video
+
     render_started_at = time.monotonic()
     Image = dependencies["Image"]
     ImageDraw = dependencies["ImageDraw"]
@@ -94,7 +97,6 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     get_system_font_path = dependencies["get_system_font_path"]
     mix_voice_with_bed = dependencies["mix_voice_with_bed"]
     presentation = dependencies["presentation"]
-    render_animated_slide = dependencies["render_animated_slide"]
     script_writer = dependencies["script_writer"]
     synth_audio_segment = dependencies["synth_audio_segment"]
     production_core = dependencies.get("production_core") or ProductionCore(
@@ -663,7 +665,39 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "reveal_count": len(slide_reveal_map.get(idx) or []),
                 })
 
+                story_lines = [line.strip() for line in body.splitlines() if line.strip()]
+                story_flow_steps = []
+                visual_elements = planned_item.get("visual_elements") or {}
+                if isinstance(visual_elements, dict):
+                    for step in (visual_elements.get("steps") or []):
+                        if isinstance(step, dict):
+                            label = str(step.get("label") or step.get("title") or "").strip()
+                            detail = str(step.get("detail") or step.get("body") or "").strip()
+                            story_flow_steps.append((label + "：" if label else "") + detail if detail else label)
+                        elif str(step).strip():
+                            story_flow_steps.append(str(step).strip())
+                story_metrics = []
+                if ctype == "gauge" and fng_num is not None:
+                    story_metrics.append({
+                        "label": "恐懼與貪婪指數",
+                        "value": str(fng_num),
+                        "detail": "滿分 100",
+                    })
+                story_layout_hint = {
+                    "process_flow": "process",
+                    "timeline_steps": "timeline",
+                    "versus_clash": "comparison",
+                    "impact_quote": "quote",
+                    "chart_spotlight": "data",
+                }.get(layout, layout)
+                if layout == "versus_clash":
+                    story_lines = [value for value in (compare_positive, compare_risk) if value]
                 slide_data = {
+                    "big": title,
+                    "lines": story_lines,
+                    "flow_steps": story_flow_steps,
+                    "metrics": story_metrics,
+                    "layout": story_layout_hint,
                     "label": f"幣看趨勢｜比特幣與加密貨幣情報　{today_str}",
                     "title": title,
                     "highlights": (
@@ -677,7 +711,6 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "caption": sdata.get("dca_slide_caption", "") if ctype == "dca" else "",
                     "accent": color,
                     "compact": ctype == "dca",
-                    "layout": layout,
                     "layout_type": planned_item.get("layout_type") or "",
                     "_layout_type_explicit": planned_item.get("_layout_type_explicit", False),
                     "highlight_keywords": planned_item.get("highlight_keywords") or [],
@@ -715,9 +748,17 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                 )
                 production_core.render_scene(
                     f"daily-{idx:03d}",
-                    lambda: render_animated_slide(
-                        idx, slide_data, slide_durations[idx - 1], f"p{idx}.mp4", browser,
-                        reveal_timestamps=slide_reveal_map.get(idx),
+                    lambda: render_slide_video(
+                        idx,
+                        slide_data,
+                        slide_durations[idx - 1],
+                        slide_reveal_map.get(idx) or [],
+                        broll_path,
+                        browser,
+                        f"Daily｜{today_str}｜第 {idx} 頁",
+                        coin_context="BTC ETH SOL XRP",
+                        frame_count=max(1, round(slide_durations[idx - 1] * VIDEO_FPS)),
+                        output_path=f"p{idx}.mp4",
                     ),
                     output_path=f"p{idx}.mp4",
                     context="Daily Main",
