@@ -569,7 +569,7 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             self.assertIn("verify_media_output", source, path)
         tutorial_main = Path("media/tutorial_episode.py").read_text(encoding="utf-8")
         tutorial_short = Path("media/tutorial_short.py").read_text(encoding="utf-8")
-        self.assertIn("production_core.validate_output(", tutorial_main)
+        self.assertIn("production_core.finalize_narrated_output(", tutorial_main)
         self.assertNotIn("verify_media_output(", tutorial_main)
         self.assertIn("finalize_short_output(", tutorial_short)
         self.assertNotIn("verify_media_output(", tutorial_short)
