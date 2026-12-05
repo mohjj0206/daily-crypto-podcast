@@ -299,19 +299,31 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             self.assertIn("production_core.finalize_narrated_output(", source, path)
             self.assertIn(report_name, source, path)
 
-        direct_contracts = {
+        shared_short_contracts = {
             "media/short_renderer.py": "daily_short_host_reactions.json",
+            "build_minimal_story.py": "story_short_host_reactions.json",
+        }
+        for path, report_name in shared_short_contracts.items():
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn("production_core.schedule_reactions(", source, path)
+            self.assertNotIn("build_reaction_intervals", source, path)
+            self.assertNotIn("write_reaction_report", source, path)
+            self.assertIn(report_name, source, path)
+
+        independent_programmes = {
             "build_special_topic.py": "topic_host_reactions.json",
             "media/tutorial_episode.py": "tutorial_host_reactions.json",
             "media/tutorial_short.py": "tutorial_short_host_reactions.json",
         }
-        for path, report_name in direct_contracts.items():
+        for path, report_name in independent_programmes.items():
             source = Path(path).read_text(encoding="utf-8")
             self.assertIn("build_reaction_intervals", source, path)
             self.assertIn("write_reaction_report", source, path)
             self.assertIn(report_name, source, path)
 
         core = Path("media/production_core.py").read_text(encoding="utf-8")
+        self.assertIn("def schedule_reactions(", core)
+        self.assertIn("self.schedule_reactions(", core)
         self.assertIn("build_reaction_intervals", core)
         self.assertIn("write_reaction_report", core)
         compositor = Path("media/avatar_compositor.py").read_text(encoding="utf-8")
