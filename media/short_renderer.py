@@ -17,6 +17,7 @@ from media.timeline import NarrationTimeline
 from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.subtitles import allocate_single_line_caption_events, clean_caption_text, highlight_ass_keywords
 from media.production_core import ProductionCore
+from media.short_output import finalize_short_output
 from media.storyboard import normalize_scene
 from media.short_strategy import build_short_beats
 from media.shorts_layout import SHORTS_SUBTITLE_BASELINE_RATIO, shorts_subtitle_baseline_y
@@ -745,33 +746,30 @@ window.fitShortLayout = () => {{
     )
     subprocess.run(mux_command, check=True)
     expected_short_duration = 15.0 if is_test else short_audio_duration
-    # Preserve the strict narration/audio guard before appending the silent end card.
-    production_core.validate_output(
-        "short.mp4", "Daily Shorts narration",
-        expected_duration=expected_short_duration, tolerance=0.35,
-    )
-    normalize_short_audio_for_concat("short.mp4", "short_normalized.mp4")
+    # Daily 與 Mini Story 共用同一個直式輸出驗收、靜音品牌片尾及最終尺寸檢查。
     short_outro_duration = 3.0
-    short_outro_path = create_short_outro_video(
+    short_finalization = finalize_short_output(
+        production_core,
+        narration_video_path="short.mp4",
+        output_path="short.mp4",
+        normalized_path="short_normalized.mp4",
+        outro_path="short_outro.mp4",
+        concat_manifest_path="short_final_concat.txt",
+        combined_path="short_with_outro.mp4",
+        narration_duration=expected_short_duration,
+        label="Daily Shorts",
         get_system_font_path=get_system_font_path,
         width=SHORT_VIDEO_WIDTH,
         height=SHORT_VIDEO_HEIGHT,
-        duration=short_outro_duration,
         fps=VIDEO_FPS,
         crf=VIDEO_CRF,
+        outro_duration=short_outro_duration,
+        narration_tolerance=0.35,
+        final_tolerance=0.5,
     )
-    write_concat_manifest(
-        [("short_normalized.mp4", expected_short_duration), (short_outro_path, short_outro_duration)],
-        "short_final_concat.txt",
-    )
-    concat_media("short_final_concat.txt", "short_with_outro.mp4")
-    os.replace("short_with_outro.mp4", "short.mp4")
-    final_short_duration = expected_short_duration + short_outro_duration
-    verified_duration = production_core.validate_output(
-        "short.mp4", "Daily Shorts",
-        expected_duration=final_short_duration, tolerance=0.5,
-        expected_dimensions=(SHORT_VIDEO_WIDTH, SHORT_VIDEO_HEIGHT),
-    )
+    short_outro_path = short_finalization["outro_path"]
+    final_short_duration = short_finalization["expected_duration"]
+    verified_duration = short_finalization["verified_duration"]
     print(
         f"Shorts output verified: {verified_duration:.2f}s "
         f"(narration {expected_short_duration:.2f}s + silent brand outro {short_outro_duration:.1f}s)"

@@ -24,6 +24,25 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             self.assertIn("production_core.resolve_scene_asset(", source, path)
             self.assertNotIn("broll_engine.fetch_pixabay_broll_reel(", source, path)
 
+    def test_daily_and_mini_story_build_the_same_neutral_production_plan(self):
+        daily = Path("media/main_renderer.py").read_text(encoding="utf-8")
+        story = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        core = Path("media/production_core.py").read_text(encoding="utf-8")
+        self.assertIn("ProductionPlan.from_daily(", daily)
+        self.assertIn("ProductionPlan.from_story(", story)
+        self.assertIn("begin_episode(plan=production_plan)", daily)
+        self.assertIn("begin_episode(plan=production_plan)", story)
+        self.assertIn("validator(self.pipeline)", core)
+
+    def test_daily_and_mini_story_use_one_shared_shorts_finalizer(self):
+        for path in ("media/short_renderer.py", "build_minimal_story.py"):
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn("finalize_short_output(", source, path)
+        helper = Path("media/short_output.py").read_text(encoding="utf-8")
+        self.assertIn("expected_dimensions=(int(width), int(height))", helper)
+        self.assertIn("create_short_outro_video(", helper)
+        self.assertIn("normalize_short_audio_for_concat(", helper)
+
     def test_other_programmes_keep_using_the_same_shared_broll_policy(self):
         for path in ("build_special_topic.py", "media/tutorial_episode.py", "media/tutorial_short.py"):
             source = Path(path).read_text(encoding="utf-8")
