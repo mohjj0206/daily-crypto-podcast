@@ -80,7 +80,7 @@ from media.short_output import finalize_short_output
 from media.browser_capture import BrowserVideoCapture
 from media.episode_assembly import assemble_episode_segments
 from media.emotional_reactions import build_reaction_intervals, write_reaction_report
-from media.broll_policy import attach_output_validation, format_broll_attribution
+from media.broll_policy import format_broll_attribution
 from media.shorts_layout import SHORTS_SUBTITLE_BASELINE_RATIO, shorts_subtitle_baseline_y
 from media.story_subtitles import (
     build_ass as _build_story_ass_impl,
@@ -2717,12 +2717,12 @@ def main():
         except Exception as short_error:
             print(f"::warning::Minimal Story Shorts 驗收失敗，略過短片上傳；主片不受影響：{type(short_error).__name__}: {short_error}")
             short_video_path = None
-    attach_output_validation(
+    production_core.audit_outputs(
         "story_broll_manifest.json",
         {"main": {"path": "story_main.mp4", "tolerance": 1.25}},
     )
     if short_video_path and os.path.isfile("story_short_broll_manifest.json"):
-        attach_output_validation(
+        production_core.audit_outputs(
             "story_short_broll_manifest.json",
             {"short": {"path": "story_short.mp4", "tolerance": 1.25}},
         )
