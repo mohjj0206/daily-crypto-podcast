@@ -326,7 +326,7 @@ requestAnimationFrame(updateCatNodReaction);
         narration_video_path="tutorial_short.mp4",
         output_path="tutorial_short.mp4",
         normalized_path="tutorial_short_normalized.mp4",
-        outro_path="assets/branding/short_outro.mp4",
+        outro_path="tutorial_short_outro.mp4",
         concat_manifest_path="tutorial_short_final_concat.txt",
         combined_path="tutorial_short_with_outro.mp4",
         narration_duration=speech_duration,
