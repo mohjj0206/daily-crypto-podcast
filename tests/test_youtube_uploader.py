@@ -85,7 +85,7 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
             ["BTC", "Special Topic"], "Special Topic", privacy_status="unlisted",
         )
         thumbnail.assert_called_once_with(
-            youtube, "topic-video-id", "thumb_topic.jpg", asset="Special Topic縮圖"
+            youtube, "topic-video-id", "thumb_topic.jpg", asset="封面縮圖"
         )
         comment.assert_not_called()
         playlist.assert_not_called()
