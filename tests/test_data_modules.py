@@ -7,6 +7,8 @@ from unittest.mock import patch
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
+import market_data
+
 from data.dca import (
     dca_usd_view,
     latest_close_on_or_before,
@@ -387,6 +389,32 @@ class OnchainModuleTests(unittest.TestCase):
 
 
 class PriceModuleTests(unittest.TestCase):
+    @patch("market_data.fetch_dca_data", side_effect=RuntimeError("Yahoo FX HTTP 403"))
+    def test_optional_dca_failure_does_not_escape_to_daily_pipeline(self, fetch_dca):
+        now_tw = datetime(2026, 12, 4, 8, 0, tzinfo=ZoneInfo("Asia/Taipei"))
+
+        result = market_data.fetch_optional_dca_data(50000, now_tw)
+
+        self.assertEqual(result, {})
+        fetch_dca.assert_called_once_with(50000, now_tw)
+
+    @patch("market_data.fetch_dca_data")
+    def test_optional_dca_returns_valid_snapshot_unchanged(self, fetch_dca):
+        now_tw = datetime(2026, 12, 4, 8, 0, tzinfo=ZoneInfo("Asia/Taipei"))
+        snapshot = {"portfolio": {"records": [{"date": "2026-12-04"}]}, "usd_view": {"total_btc": "1"}}
+        fetch_dca.return_value = snapshot
+
+        result = market_data.fetch_optional_dca_data(50000, now_tw)
+
+        self.assertIs(result, snapshot)
+
+    @patch("market_data.fetch_dca_data")
+    def test_optional_dca_rejects_incomplete_snapshot_without_aborting(self, fetch_dca):
+        now_tw = datetime(2026, 12, 4, 8, 0, tzinfo=ZoneInfo("Asia/Taipei"))
+        fetch_dca.return_value = {"portfolio": {"records": []}}
+
+        self.assertEqual(market_data.fetch_optional_dca_data(50000, now_tw), {})
+
     def test_yahoo_daily_close_query_builds_utc_period_and_returns_exchange_dates(self):
         from data.prices import fetch_yahoo_daily_closes
 
@@ -402,9 +430,13 @@ class PriceModuleTests(unittest.TestCase):
             result = fetch_yahoo_daily_closes("USDTWD=X", start, end)
 
         self.assertEqual(result, {start: 91234.5})
-        self.assertIn("period1=", fetch.call_args.args[0])
-        self.assertIn("period2=", fetch.call_args.args[0])
-        self.assertIn("interval=1d", fetch.call_args.args[0])
+        query_url = fetch.call_args.args[0]
+        expected_start = int(datetime(2026, 12, 1, tzinfo=timezone.utc).timestamp())
+        expected_end = int(datetime(2026, 12, 3, tzinfo=timezone.utc).timestamp())
+        self.assertIn(f"period1={expected_start}", query_url)
+        self.assertIn(f"period2={expected_end}", query_url)
+        self.assertIn("interval=1d", query_url)
+        self.assertEqual(fetch.call_args.kwargs["timeout"], 30)
 
     def test_source_datetime_normalizes_to_utc(self):
         parsed = parse_source_datetime("2026-01-01T08:00:00+08:00")
