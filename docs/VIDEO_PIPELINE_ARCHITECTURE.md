@@ -496,3 +496,18 @@ vertical scene clips, preserving each rendered clip's narration duration.
 This shares input validation and concat-manifest handling without changing
 page-selection policy, subtitle rebasing, speaker/reaction timeline or final
 portrait output checks.
+
+## Shared workflow environment
+
+Daily and Mini Story call the same composite action at
+`.github/actions/prepare-production-environment/action.yml` for analytics,
+production-learning, B-roll-history and encrypted media-library cache restore.
+The optional media-library encryption key is passed as an explicit action input;
+the composite action does not read repository secrets directly.
+
+Programme-specific workflow behavior remains outside the action: triggers,
+checkout depth, Daily RSS rules, Mini Story narration controls, build commands,
+CLIP cache mode, upload settings, preview release names, artifact contents and
+cache-save conditions remain owned by their respective workflows. In particular,
+Daily keeps its CLIP cache save/restore mode while Mini Story keeps restore-only
+behavior; that difference is intentionally preserved.
