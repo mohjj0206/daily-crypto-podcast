@@ -296,6 +296,21 @@ class SlideDesignTests(unittest.TestCase):
         self.assertEqual(markup.count('class="metric-card reveal-node"'), 4)
         self.assertNotIn("不應出現", markup)
 
+    def test_metric_card_active_reveal_does_not_expand_past_content_bounds(self):
+        from media import slide_renderer
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn(
+            ".metric-cards-layout .reveal-node.is-active{{display:flex!important;"
+            "opacity:1!important;visibility:visible!important;transform:none!important;",
+            source,
+        )
+        self.assertNotIn(
+            ".metric-cards-layout .reveal-node.is-active{{display:flex!important;"
+            "opacity:1!important;visibility:visible!important;transform:scale(1.02)",
+            source,
+        )
+        self.assertIn("box-shadow:0 16px 42px", source)
+
     def test_metric_cards_require_at_least_two_valid_cards(self):
         markup, count = build_metric_cards_markup(
             {"cards": [{"label": "BTC", "value": "$90,000"}]}, []

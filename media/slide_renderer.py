@@ -431,7 +431,7 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
 {VISUAL_PANEL_CSS}
 {SLIDE_DESIGN_CSS}
 .slide-stage .metric-cards-layout .reveal-node.is-dimmed{{display:flex!important;opacity:.72!important;visibility:visible!important;transform:scale(.985)!important;}}
-.slide-stage .metric-cards-layout .reveal-node.is-active{{display:flex!important;opacity:1!important;visibility:visible!important;transform:scale(1.02)!important;}}
+.slide-stage .metric-cards-layout .reveal-node.is-active{{display:flex!important;opacity:1!important;visibility:visible!important;transform:none!important;box-shadow:0 16px 42px rgba(56,189,248,.22),0 12px 34px rgba(0,0,0,.28)!important;}}
 .slide-stage .news-highlight-layout .reveal-node.is-dimmed{{display:block!important;opacity:.78!important;visibility:visible!important;transform:none!important;}}
 .slide-stage .news-highlight-layout .reveal-node.is-active{{display:block!important;opacity:1!important;visibility:visible!important;transform:none!important;}}
 .visual-composition {{ display:grid; grid-template-columns:minmax(0,1.28fr) minmax(300px,.72fr); gap:22px; flex:1 1 auto; min-height:0; }}
