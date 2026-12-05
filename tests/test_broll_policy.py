@@ -57,8 +57,10 @@ class BrollPolicyTests(unittest.TestCase):
             self.assertIn("production_core.resolve_scene_asset(", source, path)
             self.assertNotIn("broll_engine.fetch_pixabay_broll_reel(", source, path)
         special = Path("build_special_topic.py").read_text(encoding="utf-8")
-        self.assertIn("fetch_broll_reel(broll_engine,", special)
-        self.assertNotIn("broll_engine.fetch_pixabay_broll_reel(", special)
+        special_run = special[special.index("def run_coin_special():"):special.index(chr(10) + "def _load_json(")]
+        self.assertIn("production_core.resolve_scene_asset(", special_run)
+        self.assertNotIn("fetch_broll_reel(", special_run)
+        self.assertNotIn("broll_engine.fetch_pixabay_broll_reel(", special_run)
         for path in ("media/tutorial_episode.py", "media/tutorial_short.py"):
             source = Path(path).read_text(encoding="utf-8")
             self.assertIn("production_core.resolve_scene_asset(", source, path)
@@ -80,7 +82,12 @@ class BrollPolicyTests(unittest.TestCase):
         self.assertIn("write_broll_output_report(", story)
         self.assertIn("write_broll_episode_report(", story)
         self.assertIn("write_broll_audit_report(", story)
-        self.assertIn("write_broll_report(", special)
+        special_run = special[special.index("def run_coin_special():"):special.index(chr(10) + "def _load_json(")]
+        self.assertIn("write_broll_output_report(", special_run)
+        self.assertIn("write_broll_episode_report(", special_run)
+        self.assertIn("write_broll_audit_report(", special_run)
+        self.assertNotIn("write_broll_report(", special_run)
+        self.assertIn("write_broll_report(", special)  # Tutorial publish compatibility path remains separate.
         self.assertIn("tutorial_broll_manifest.json", tutorial_main)
         self.assertIn("tutorial_short_broll_manifest.json", tutorial_short)
         self.assertIn("format_broll_attribution(", daily)
