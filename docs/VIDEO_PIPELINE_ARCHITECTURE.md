@@ -577,3 +577,15 @@ Daily and Mini Story. It retains the 1080×1920 portrait output, silent
 three-second mascot outro, existing narration duration and 0.5-second
 final-duration tolerance. Its outro artifact has a Tutorial-specific filename
 to avoid collisions with other programme outputs.
+
+
+## Shared narrated main-output finalization
+
+All four main-video programmes now use
+`ProductionCore.finalize_narrated_output()` for the final audio mix, mascot
+reaction schedule, host/avatar composite, final media acceptance and content
+integrity update. Programme-specific audio mixing and avatar compositors remain
+callbacks, so Tutorial retains its lesson-specific compositor and Special Topic
+keeps its existing pre-mixed narration soundtrack without re-encoding it.
+The core accepts an optional reaction-report pipeline label to preserve each
+programme's established report identity.

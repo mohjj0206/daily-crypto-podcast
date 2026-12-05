@@ -462,6 +462,7 @@ class ProductionCore:
         output_label,
         integrity_extra=None,
         tolerance=1.25,
+        reaction_report_pipeline=None,
     ):
         """Shared main-output path: bed mix → host/reaction composite → ffprobe → integrity."""
         with StageTimer("audio_mix", pipeline=self.pipeline, output=output_label):
@@ -471,6 +472,7 @@ class ProductionCore:
             subtitle_events,
             speaker_intervals,
             reaction_report_path,
+            report_pipeline=reaction_report_pipeline,
         )
 
         with StageTimer("host_composite", pipeline=self.pipeline, output=output_label):
