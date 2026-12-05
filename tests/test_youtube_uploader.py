@@ -501,7 +501,7 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
             youtube,
             "tutorial_short.mp4",
             "EP01 精華 #Shorts",
-            "完整教學：https://www.youtube.com/watch?v=aB3_xYz-901",
+            "完整教學：https://www.youtube.com/watch?v=aB3_xYz-901\n\n▶️ 預覽：https://youtu.be/aB3_xYz-901",
             ["Shorts", "幣看深潛"],
             "教學Shorts",
             privacy_status="unlisted",
