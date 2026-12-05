@@ -92,7 +92,8 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
 
     def test_main_upload_uses_explicit_preview_comment_and_ledger_policy(self):
         youtube = object()
-        with mock.patch("youtube_uploader._insert_video", return_value="aB3_xYz-901"), \
+        with mock.patch("youtube_uploader._write_metadata"), \
+             mock.patch("youtube_uploader._insert_video", return_value="aB3_xYz-901"), \
              mock.patch("youtube_uploader.upload_thumbnail"), \
              mock.patch("youtube_uploader.publish_comment") as comment, \
              mock.patch("youtube_uploader.add_video_to_playlist"), \
