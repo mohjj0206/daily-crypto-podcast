@@ -3,9 +3,6 @@
 
 from media.timeline import NarrationTimeline
 from media.storyboard import normalize_scene
-from media.broll_policy import fetch_broll_reel
-from media.ffmpeg_utils import verify_media_output
-from media.tts import synthesize_segments
 from scripts.orchestrator import require_publish_ready
 
 
@@ -226,11 +223,9 @@ def render_tutorial_episode(
     short_duration = 0.0
     try:
         short_path, short_duration = render_tutorial_short(tutorial, production_core=production_core)
-        short_duration = verify_media_output(
-            short_path,
-            expected_duration=short_duration,
-            tolerance=0.5,
-            require_audio=True,
+        short_duration = production_core.validate_output(
+            short_path, "tutorial shorts",
+            expected_duration=short_duration, tolerance=0.5,
             expected_dimensions=(1080, 1920),
         )
         print(f"[Tutorial Render QA] Shorts 通過：{short_duration:.2f}s")
