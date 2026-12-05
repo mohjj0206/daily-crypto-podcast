@@ -15,7 +15,7 @@ _PREVIEW_PROFILES = {
         "title": "每日晨報 Preview",
         "main": "daily_main.mp4",
         "assets": (
-            "daily_main.mp4", "daily_short.mp4", "daily_thumb.jpg", "thumb.jpg",
+            "daily_main.mp4", "daily_short.mp4", "daily_thumb.jpg",
             "transcript.txt", "youtube_metadata.txt", "publish_bundle.json",
             "production_qa_report.json", "production_learning_report.json",
             "production_failure_report.json", "daily_broll_manifest.json",
