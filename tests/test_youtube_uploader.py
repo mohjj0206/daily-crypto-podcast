@@ -90,6 +90,68 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
         comment.assert_not_called()
         playlist.assert_not_called()
 
+    def test_main_upload_uses_explicit_preview_comment_and_ledger_policy(self):
+        youtube = object()
+        with mock.patch("youtube_uploader._write_metadata"), \
+             mock.patch("youtube_uploader._insert_video", return_value="aB3_xYz-901"), \
+             mock.patch("youtube_uploader.upload_thumbnail"), \
+             mock.patch("youtube_uploader.publish_comment") as comment, \
+             mock.patch("youtube_uploader.add_video_to_playlist"), \
+             mock.patch("youtube_uploader._print_studio_links"):
+            result = youtube_uploader.upload_main_video(
+                youtube,
+                video_path="preview_main.mp4",
+                thumb_path="preview.jpg",
+                title="Preview",
+                description="Description",
+                tags=["BTC"],
+                show_dca=False,
+                cur_p=0,
+                btc_pct=0.0,
+                fng_num=0,
+                is_test=False,
+                publish_engagement=True,
+                engagement_comment="本集補充資訊",
+                append_ledger_url=True,
+                comment_asset="置頂留言",
+                add_to_playlist=False,
+            )
+        self.assertEqual(result, "aB3_xYz-901")
+        comment.assert_called_once_with(
+            youtube,
+            "aB3_xYz-901",
+            "本集補充資訊",
+            append_ledger_url=True,
+            asset="置頂留言",
+        )
+
+    def test_episode_upload_forwards_explicit_comment_policy(self):
+        with mock.patch(
+            "youtube_uploader.upload_main_video", return_value="aB3_xYz-901"
+        ) as upload_main, mock.patch("builtins.print"):
+            result = youtube_uploader.upload_episode_outputs(
+                object(),
+                main_video_path="preview_main.mp4",
+                thumb_path="preview.jpg",
+                main_title="Preview",
+                main_description="Description",
+                tags=["BTC"],
+                show_dca=False,
+                cur_p=0,
+                btc_pct=0.0,
+                fng_num=0,
+                is_test=False,
+                publish_engagement=True,
+                engagement_comment="本集補充資訊",
+                append_ledger_url=True,
+                comment_asset="置頂留言",
+                add_to_playlist=True,
+            )
+        self.assertEqual(result["main_video_id"], "aB3_xYz-901")
+        self.assertEqual(upload_main.call_args.kwargs["engagement_comment"], "本集補充資訊")
+        self.assertTrue(upload_main.call_args.kwargs["append_ledger_url"])
+        self.assertEqual(upload_main.call_args.kwargs["comment_asset"], "置頂留言")
+
     def test_shared_insert_uses_requested_privacy_and_confirms_upload(self):
         youtube = mock.Mock()
         request = mock.Mock()
@@ -180,6 +242,9 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
                 "add_to_playlist": False,
                 "asset": "Special Topic",
                 "thumbnail_asset": "封面縮圖",
+                "engagement_comment": None,
+                "append_ledger_url": False,
+                "comment_asset": "互動留言",
             },
         )
 
@@ -416,7 +481,7 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
                 0,
                 "",
                 short_title="EP01 精華 #Shorts",
-                description="完整教學：{main_video_url}",
+                description="完整教學：{main_video_url}\n\n▶️ 預覽：{short_main_url}",
                 tags=["Shorts", "幣看深潛"],
                 asset="教學Shorts",
             )
@@ -429,14 +494,14 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
         metadata.assert_called_once_with(
             "教學Shorts",
             "EP01 精華 #Shorts",
-            "完整教學：https://www.youtube.com/watch?v=aB3_xYz-901",
+            "完整教學：https://www.youtube.com/watch?v=aB3_xYz-901\n\n▶️ 預覽：https://youtu.be/aB3_xYz-901",
             "a",
         )
         insert.assert_called_once_with(
             youtube,
             "tutorial_short.mp4",
             "EP01 精華 #Shorts",
-            "完整教學：https://www.youtube.com/watch?v=aB3_xYz-901",
+            "完整教學：https://www.youtube.com/watch?v=aB3_xYz-901\n\n▶️ 預覽：https://youtu.be/aB3_xYz-901",
             ["Shorts", "幣看深潛"],
             "教學Shorts",
             privacy_status="unlisted",
