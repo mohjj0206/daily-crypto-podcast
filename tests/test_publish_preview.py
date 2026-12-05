@@ -81,6 +81,7 @@ class PublishPreviewPreflightTests(unittest.TestCase):
             "first_comment": "本集資料來源與補充",
         }
         with mock.patch("publish_preview_to_youtube._load_bundle", return_value=bundle), \
+             mock.patch("publish_preview_to_youtube._validate_bundle", return_value=bundle), \
              mock.patch("publish_preview_to_youtube._require_file", side_effect=lambda path, label: path), \
              mock.patch("publish_preview_to_youtube._privacy_status", return_value="private"), \
              mock.patch("publish_preview_to_youtube._upload_shorts_enabled", return_value=True), \
@@ -121,6 +122,7 @@ class PublishPreviewPreflightTests(unittest.TestCase):
             "first_comment": "",
         }
         with mock.patch("publish_preview_to_youtube._load_bundle", return_value=bundle), \
+             mock.patch("publish_preview_to_youtube._validate_bundle", return_value=bundle), \
              mock.patch("publish_preview_to_youtube._require_file", side_effect=lambda path, label: path), \
              mock.patch("publish_preview_to_youtube._privacy_status", return_value="unlisted"), \
              mock.patch("publish_preview_to_youtube._upload_shorts_enabled", return_value=False), \
