@@ -51,3 +51,12 @@ Programme-specific code may supply callbacks, paths, timing inputs, layout data 
 ## Verification
 
 The architecture contract is enforced by `tests/test_production_core.py`, `tests/test_broll_policy.py` and `tests/test_video_pipeline_contracts.py`. A green syntax-only workflow is necessary but not sufficient: the full unit/regression suite and a safe test-mode render for each programme are required before declaring the migration production-verified.
+
+
+## ProductionPlan coverage
+
+All four editorial entrypoints now call `ProductionCore.begin_episode(plan=...)`
+with the same neutral plan contract. Each programme supplies a dedicated
+adapter from its existing input shape; no workflow inputs or editorial schemas
+are merged. The plan is the common execution/telemetry boundary, not a shared
+story generator or a forced common slide design.
