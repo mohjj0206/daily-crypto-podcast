@@ -299,7 +299,7 @@ requestAnimationFrame(updateCatNodReaction);
                 subprocess.run(
                     [
                         "ffmpeg", "-y", "-i", recording_path,
-                        "-vf": f"fps={VIDEO_FPS},scale=1080:1920:flags=lanczos,format=yuv420p",
+                        "-vf", f"fps={VIDEO_FPS},scale=1080:1920:flags=lanczos,format=yuv420p",
                         "-t", f"{duration:.6f}", "-an", "-r", str(VIDEO_FPS),
                         "-c:v", "libx264", "-preset", "medium", "-crf", VIDEO_CRF,
                         "-pix_fmt", "yuv420p", "tutorial_short_visual.mp4",
