@@ -24,7 +24,7 @@ class ProductionOrchestratorTests(unittest.TestCase):
         self.assertEqual(normalize_pipeline_name("special_topic"), "coin_special")
         self.assertEqual(normalize_pipeline_name("tutorial_short"), "tutorial")
 
-    def test_manifest_reports_merge_outputs_and_keeps_visual_scores_advisory(self):
+    def test_manifest_reports_merge_outputs_and_keeps_visual_warnings_advisory(self):
         with tempfile.TemporaryDirectory() as directory:
             report_path = os.path.join(directory, "production_qa_report.json")
             integrity_path = os.path.join(directory, "content_integrity_report.json")
@@ -45,9 +45,10 @@ class ProductionOrchestratorTests(unittest.TestCase):
             orchestrator.record_stage("render", "passed", {"main": True})
             result = orchestrator.ingest_manifest(first_path, integrity_path=integrity_path)
             self.assertEqual(result["technical_status"], "passed")
-            self.assertFalse(result["publish_ready"])
+            self.assertTrue(result["publish_ready"])
             self.assertEqual(result["advisory_warning_count"], 4)
-            self.assertEqual(result["main_visual_publish_blockers"][0]["code"], "rendered_visual_quality_warning")
+            self.assertEqual(result["main_visual_publish_blockers"], [])
+            require_publish_ready(report_path, pipeline="daily")
             self.assertEqual(result["content_integrity"]["slide_count"], 2)
             self.assertEqual(result["content_integrity"]["source"]["source_chars"], 800)
             self.assertIn("render", [stage["name"] for stage in result["stages"]])
@@ -195,6 +196,37 @@ class ProductionOrchestratorTests(unittest.TestCase):
                 }, handle)
             with self.assertRaisesRegex(RuntimeError, "editorial visual-quality gate"):
                 require_publish_ready(path, pipeline="story")
+
+    def test_daily_publish_gate_still_blocks_persistent_black_frames(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "qa.json")
+            with open(path, "w", encoding="utf-8") as handle:
+                json.dump({
+                    "pipeline": "daily",
+                    "technical_status": "passed",
+                    "outputs": {"main": {
+                        "status": "passed",
+                        "visual_quality_summary": {"status": "warning"},
+                        "rendered_visual_qa": {
+                            "status": "warning",
+                            "warnings": [{
+                                "code": "dark_frames_detected",
+                                "count": 3,
+                                "message": "persistent black frames",
+                            }],
+                        },
+                        "production_quality_audit": {
+                            "dimensions": {
+                                "rendered_visual_integrity": {
+                                    "status": "warning",
+                                    "frame_warning_count": 1,
+                                },
+                            },
+                        },
+                    }},
+                }, handle)
+            with self.assertRaisesRegex(RuntimeError, "editorial visual-quality gate"):
+                require_publish_ready(path, pipeline="daily")
 
     def test_publish_gate_rejects_missing_or_failed_main_video(self):
         with tempfile.TemporaryDirectory() as directory:
