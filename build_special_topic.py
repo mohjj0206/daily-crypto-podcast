@@ -1137,13 +1137,13 @@ def upload_video(coin_code, title, dialogue_end, intro_duration, has_intro, slid
     chapters.append(f"{outro_start // 60:02d}:{outro_start % 60:02d} 片尾互動與推薦影片")
     description = (
         f"本集【幣看深潛】聚焦 {SUPPORTED_COINS[coin_code]['name']}（{coin_code}），"
-        f"依本集實際研究主題整理公開報導、技術脈絡與市場證據。\\n\\n"
-        f"⏱️ 本集章節（含動態片尾）\\n{chr(10).join(chapters)}\\n\\n"
-        f"即時價格：{format_price(market['price'])}\\n"
-        f"24 小時漲跌：{market['change_24h']:+.2f}%\\n"
+        f"依本集實際研究主題整理公開報導、技術脈絡與市場證據。\n\n"
+        f"⏱️ 本集章節（含動態片尾）\n{chr(10).join(chapters)}\n\n"
+        f"即時價格：{format_price(market['price'])}\n"
+        f"24 小時漲跌：{market['change_24h']:+.2f}%\n"
         "本節目僅作公開資訊與市場數據整理，不構成投資建議。加密資產波動劇烈，請自行研究並承擔風險。"
         + _special_topic_broll_credits_text(production_core)
-        + f"\\n\\n#幣看深潛 #{coin_code} #加密貨幣 #區塊鏈"
+        + f"\n\n#幣看深潛 #{coin_code} #加密貨幣 #區塊鏈"
     )
 
     youtube = youtube_uploader.build_youtube_client()
