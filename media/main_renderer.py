@@ -711,9 +711,14 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     f"Pixabay={'已套用' if broll_path else '無素材'}｜"
                     f"重點揭示 {slide_reveal_map.get(idx, [])}"
                 )
-                render_animated_slide(
-                    idx, slide_data, slide_durations[idx - 1], f"p{idx}.mp4", browser,
-                    reveal_timestamps=slide_reveal_map.get(idx),
+                production_core.render_scene(
+                    f"daily-{idx:03d}",
+                    lambda: render_animated_slide(
+                        idx, slide_data, slide_durations[idx - 1], f"p{idx}.mp4", browser,
+                        reveal_timestamps=slide_reveal_map.get(idx),
+                    ),
+                    output_path=f"p{idx}.mp4",
+                    context="Daily Main",
                 )
                 broll_records = production_core.get_broll_scope(slide_broll_scope)
                 checkpoint.save_scene(
