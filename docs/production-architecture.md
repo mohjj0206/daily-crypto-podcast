@@ -99,3 +99,10 @@ playlist options so Special Topic preserves its existing unlisted-only upload
 policy without adding comments or playlist insertion. Metadata, upload
 confirmation and thumbnail handling are centralized; chapter generation,
 description content, tags and B-roll attribution remain programme-owned.
+
+
+Optional Shorts rendering and its final validation are now handled by one
+`ProductionCore.render_optional_output()` boundary across Daily, Mini Story
+and Tutorial. The helper accepts programme-specific validation callbacks and
+cleanup paths. A render or validation failure removes only partial Shorts
+artifacts and returns no Shorts result; it never rolls back a valid main video.
