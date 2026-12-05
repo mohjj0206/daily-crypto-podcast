@@ -631,6 +631,21 @@ class ProductionCore:
         return duration
 
     @staticmethod
+    def _cleanup_optional_artifacts(output_path, cleanup_paths=None):
+        paths = list(cleanup_paths or [])
+        if output_path:
+            paths.append(output_path)
+        for path in dict.fromkeys(os.fspath(item) for item in paths if item):
+            try:
+                if os.path.isfile(path):
+                    os.remove(path)
+            except OSError as error:
+                print(
+                    f"::warning::無法清除可選短片暫存檔 {path}："
+                    f"{type(error).__name__}: {error}"
+                )
+
+    @staticmethod
     def render_optional_output(
         render, output_path, label, *, validate=None, cleanup_paths=None
     ):
@@ -638,23 +653,13 @@ class ProductionCore:
         try:
             result = render()
             if result is None:
-                paths = list(cleanup_paths or [])
-                if output_path:
-                    paths.append(output_path)
-                for path in dict.fromkeys(os.fspath(item) for item in paths if item):
-                    if os.path.isfile(path):
-                        os.remove(path)
+                ProductionCore._cleanup_optional_artifacts(output_path, cleanup_paths)
                 return None
             if validate is not None:
                 validate(result)
             return result
         except Exception as error:
-            paths = list(cleanup_paths or [])
-            if output_path:
-                paths.append(output_path)
-            for path in dict.fromkeys(os.fspath(item) for item in paths if item):
-                if os.path.isfile(path):
-                    os.remove(path)
+            ProductionCore._cleanup_optional_artifacts(output_path, cleanup_paths)
             print(
                 f"::warning::{label} 製作或驗收失敗，略過短片；主片流程繼續："
                 f"{type(error).__name__}: {error}"
