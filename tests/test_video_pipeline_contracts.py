@@ -398,7 +398,7 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         tutorial_entry = Path("media_engine.py").read_text(encoding="utf-8")
         self.assertIn('ProductionCore("tutorial", broll_engine=broll_engine)', tutorial_entry)
         self.assertIn("production_core=production_core", tutorial_entry)
-        self.assertIn("production_core.begin_episode()", Path("media/tutorial_episode.py").read_text(encoding="utf-8"))
+        self.assertIn("production_core.begin_episode(plan=production_plan)", Path("media/tutorial_episode.py").read_text(encoding="utf-8"))
 
         core = Path("media/production_core.py").read_text(encoding="utf-8")
         self.assertIn("def schedule_reactions(", core)
