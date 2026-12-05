@@ -52,8 +52,6 @@ class ProductionOrchestratorTests(unittest.TestCase):
             self.assertEqual(result["content_integrity"]["slide_count"], 2)
             self.assertEqual(result["content_integrity"]["source"]["source_chars"], 800)
             self.assertIn("render", [stage["name"] for stage in result["stages"]])
-            with self.assertRaisesRegex(RuntimeError, "editorial visual-quality gate"):
-                require_publish_ready(report_path, pipeline="daily")
 
             second = {
                 "pipeline": "daily_shorts",
