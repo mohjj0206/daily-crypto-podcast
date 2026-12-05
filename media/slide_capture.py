@@ -173,6 +173,14 @@ def capture_slide_video(
               const titleRect = title ? title.getBoundingClientRect() : null;
               const frameRectForAudit = frame ? frame.getBoundingClientRect() : null;
               const contentRectForAudit = content ? content.getBoundingClientRect() : null;
+              const visualPanel = document.querySelector('.visual-panel');
+              const visualPanelRect = visualPanel ? visualPanel.getBoundingClientRect() : null;
+              const visualPanelSafeArea = !visualPanelRect || !frameRectForAudit || (
+                visualPanelRect.left >= frameRectForAudit.left - 1 &&
+                visualPanelRect.right <= frameRectForAudit.right + 1 &&
+                visualPanelRect.top >= frameRectForAudit.top - 1 &&
+                visualPanelRect.bottom <= frameRectForAudit.bottom - 12
+              );
               // scrollHeight/clientHeight are integer-rounded; allow only a 4px
               // parent-container rounding tolerance. Individual text/card checks
               // below remain strict so actual clipped copy is never waved through.
@@ -188,6 +196,7 @@ def capture_slide_video(
               };
               return {viewport:{width:innerWidth,height:innerHeight},
                 frame:rect(frame), title:rect(title), content:rect(content),
+                visual_panel:rect(visualPanel), visual_panel_safe_area:visualPanelSafeArea,
                 content_overflow_px:contentOverflowPx,
                 fit_layout_result:fitLayoutResult,
                 layout_failure:window.__slideLayoutFailure || null,
