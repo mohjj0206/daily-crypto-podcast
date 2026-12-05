@@ -2,6 +2,7 @@
 
 
 from media.production_plan import ProductionPlan
+from media.episode_assembly import assemble_episode_segments
 from media.timeline import NarrationTimeline
 from media.storyboard import normalize_scene
 from scripts.orchestrator import require_publish_ready
@@ -157,13 +158,18 @@ def render_tutorial_episode(
                 )
         finally:
             browser.close()
-    with open("tutorial_video.txt", "w", encoding="utf-8") as handle:
-        if has_intro:
-            handle.write("file 'intro.mp4'\n")
-        for index in range(1, len(cards) + 1):
-            handle.write(f"file 'tutorial_p{index}.mp4'\n")
-        handle.write("file 'outro.mp4'\n")
-    _concat_media("tutorial_video.txt", "tutorial_visual.mp4")
+    tutorial_segments = []
+    if has_intro:
+        tutorial_segments.append(("intro.mp4", None))
+    tutorial_segments.extend(
+        (f"tutorial_p{index}.mp4", None)
+        for index in range(1, len(cards) + 1)
+    )
+    tutorial_segments.append(("outro.mp4", None))
+    assemble_episode_segments(
+        tutorial_segments, "tutorial_video.txt", "tutorial_visual.mp4",
+        label="Tutorial main visual", concat=concat_media,
+    )
     tutorial_subtitle_timeline = write_broadcast_ass(
         "tutorial_main.ass",
         [(spoken, duration) for _, _, spoken, duration in results],
