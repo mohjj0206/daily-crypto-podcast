@@ -368,6 +368,42 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
         self.assertEqual(result["main_video_id"], "aB3_xYz-901")
         self.assertEqual(result["short_video_id"], "shortVideo01")
 
+    def test_tutorial_playlist_is_added_even_when_optional_shorts_upload_fails(self):
+        events = []
+        with mock.patch(
+            "youtube_uploader.upload_main_video",
+            side_effect=lambda *args, **kwargs: "aB3_xYz-901",
+        ), mock.patch(
+            "youtube_uploader.upload_short_video",
+            side_effect=RuntimeError("Shorts upload unavailable"),
+        ), mock.patch(
+            "youtube_uploader.add_video_to_playlist",
+            side_effect=lambda *args, **kwargs: events.append(kwargs) or "PL_EVERGREEN",
+        ), mock.patch("builtins.print"):
+            result = youtube_uploader.upload_episode_outputs(
+                object(),
+                main_video_path="tutorial_main.mp4",
+                thumb_path="tutorial_thumb.jpg",
+                main_title="EP01｜教學",
+                main_description="教學",
+                tags=["教學"],
+                show_dca=False,
+                cur_p=0,
+                btc_pct=0.0,
+                fng_num=0,
+                is_test=False,
+                short_video_path="tutorial_short.mp4",
+                short_title="EP01 精華 #Shorts",
+                short_description="完整教學：{main_video_url}",
+                playlist_title=youtube_uploader.PLAYLIST_EVERGREEN,
+                create_playlist_if_missing=True,
+                playlist_after_shorts=True,
+            )
+        self.assertEqual(result["main_video_id"], "aB3_xYz-901")
+        self.assertIsNone(result["short_video_id"])
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]["playlist_title"], youtube_uploader.PLAYLIST_EVERGREEN)
+
     def test_short_uploader_accepts_tutorial_specific_description_tags_and_asset(self):
         youtube = object()
         with mock.patch("youtube_uploader.verify_media_output") as verify, \
