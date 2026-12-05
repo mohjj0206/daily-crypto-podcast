@@ -73,7 +73,15 @@ def main():
     # ── 1. 抓取所有市場數據與 DCA 帳本 ─────────────────────────
     print("[1/5] 抓取即時市場數據、鏈上指標與最新新聞...")
     mdata = market_data.fetch_all_market_data(now_tw, is_test)
-    dca_data = market_data.fetch_dca_data(mdata["spot_prices"]["BTC"], now_tw) if show_dca else {}
+    dca_data = (
+        market_data.fetch_optional_dca_data(mdata["spot_prices"]["BTC"], now_tw)
+        if show_dca else {}
+    )
+    if show_dca and not dca_data:
+        show_dca = False
+        config["show_dca"] = False
+        config["SLIDE_COUNT"] = 14
+        print("[DCA] 本集略過 DCA 附加段落；核心市場分析、腳本與影片仍會繼續製作。")
     daily_learner.prepare_learning_insights()
 
     # ── 2. 生成各類數據視覺化圖表 ─────────────────────────────
