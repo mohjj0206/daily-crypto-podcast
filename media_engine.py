@@ -277,9 +277,6 @@ def render_short_video(sdata, mdata, config, production_core=None):
     )
 
 
-from media.ffmpeg_utils import concat_media as _concat_media
-
-
 from media.thumbnails import write_tutorial_thumb as _write_tutorial_thumb_impl
 
 
@@ -342,7 +339,6 @@ def _render_tutorial_short(tutorial, production_core=None):
             "VIDEO_CRF": VIDEO_CRF,
             "VIDEO_FPS": VIDEO_FPS,
             "get_system_font_path": get_system_font_path,
-            "concat_media": _concat_media,
             "fit_cjk_hook": _fit_cjk_hook,
             "broll_engine": broll_engine,
             "production_core": production_core or ProductionCore("tutorial", broll_engine=broll_engine),
