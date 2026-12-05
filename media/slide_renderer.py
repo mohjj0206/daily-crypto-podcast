@@ -597,6 +597,12 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
 .frame.fit-min {{ padding: 8px 12px; }}
 .frame.fit-min h1 {{ margin-bottom: 6px; font-size: 34px; }}
 .frame.fit-min li {{ margin-bottom: 3px; font-size: 27px; line-height: 1.15; }}
+/* Long quote cards progressively reclaim padding before reducing type size. */
+.frame.fit-compact .impact-quote-box {{ padding: 24px 32px; }}
+.frame.fit-tight .impact-quote-box {{ padding: 16px 24px; }}
+.frame.fit-min .impact-quote-box {{ padding: 10px 16px; }}
+.frame.fit-tight .impact-quote-layout {{ padding: 6px 12px; }}
+.frame.fit-min .impact-quote-layout {{ padding: 2px 8px; }}
 @keyframes fadeInUp {{
   from {{ opacity: 0; transform: translateY(24px); }}
   to {{ opacity: 1; transform: translateY(0); }}
@@ -1308,9 +1314,18 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
       for (const [el, size] of titleSizes) {{
         if (Number.isFinite(size) && size > 0) el.style.setProperty("font-size", `${{(size * 0.7).toFixed(1)}}px`, "important");
       }}
-      const bodyNodes = [...frame.querySelectorAll("*")].filter(el =>
-        !title.contains(el) && [...el.childNodes].some(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim())
-      );
+      // Scale block-level text owners only. Inline emphasis/highlight spans must
+      // inherit their parent's fitted size; assigning them an independent size
+      // freezes them at the pre-fit size and can keep a long quote overflowing.
+      const bodyNodes = [...frame.querySelectorAll("*")].filter(el => {{
+        if (title.contains(el)) return false;
+        const hasDirectText = [...el.childNodes].some(
+          node => node.nodeType === Node.TEXT_NODE && node.textContent.trim()
+        );
+        if (!hasDirectText) return false;
+        const display = getComputedStyle(el).display;
+        return display !== "inline" && display !== "contents";
+      }});
       for (const el of bodyNodes) if (!allItems.includes(el)) allItems.push(el);
       const bodySizes = bodyNodes.map(el => [el, parseFloat(getComputedStyle(el).fontSize)]);
       for (const [el, size] of bodySizes) {{
@@ -1332,10 +1347,12 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
     const shrinkByRatio = (el, ratio, floor) => {{
       const size = parseFloat(getComputedStyle(el).fontSize);
       const originalSize = baseFontSizes.get(el) || size;
-      const lowerBound = Math.max(floor, originalSize * 0.70);
+      // Allow up to 45% reduction for unusually long Chinese quotations;
+      // the absolute floor still protects legibility on 1080p output.
+      const lowerBound = Math.max(floor, originalSize * 0.55);
       if (!Number.isFinite(size) || size <= lowerBound + 0.1) return false;
-      // Fit proportionally, but never shrink any text by more than 30% overall.
-      const factor = Math.max(0.70, Math.min(0.98, ratio * 0.97));
+      // Fit proportionally while preserving a readable minimum size.
+      const factor = Math.max(0.55, Math.min(0.98, ratio * 0.97));
       const nextSize = Math.max(lowerBound, size * factor);
       if (nextSize >= size - 0.1) return false;
       el.style.setProperty("font-size", `${{nextSize.toFixed(1)}}px`, "important");
@@ -1384,15 +1401,46 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
       }}
       if (!changed) break;
     }}
-    if (!overflows()) return true;
+    if (!overflows()) {{
+      window.__slideLayoutFailure = null;
+      return true;
+    }}
 
-    document.querySelectorAll(".versus-panel, .timeline-card").forEach(panel => {{
-      panel.style.overflow = "visible";
-    }});
-    frame.style.overflow = "visible";
-    console.warn("[SLIDE_LAYOUT_AUDIT] Active slide content still exceeds measured frame after compacting.");
-    // Never scale the entire slide to fit future, currently hidden narration nodes.
-    // The active node is measured above; preserve its readable type size.
+    // Preserve the failing DOM geometry for the capture audit. Do not switch
+    // overflow to visible here: doing so changes the very measurements needed
+    // to explain the failure and can conceal a clipped child from diagnostics.
+    const failureItems = visibleItems().map(item => {{
+      const rect = item.getBoundingClientRect();
+      const style = getComputedStyle(item);
+      return {{
+        tag: item.tagName.toLowerCase(),
+        className: String(item.className || ""),
+        text: (item.innerText || item.textContent || "").replace(/\\s+/g, " ").slice(0, 180),
+        fontSize: style.fontSize,
+        display: style.display,
+        rect: {{
+          left: +rect.left.toFixed(1), right: +rect.right.toFixed(1),
+          top: +rect.top.toFixed(1), bottom: +rect.bottom.toFixed(1),
+          width: +rect.width.toFixed(1), height: +rect.height.toFixed(1)
+        }},
+        scroll: {{
+          width: item.scrollWidth, clientWidth: item.clientWidth,
+          height: item.scrollHeight, clientHeight: item.clientHeight
+        }},
+        clipped: item.scrollWidth > item.clientWidth + 1 ||
+          item.scrollHeight > item.clientHeight + 1 ||
+          rect.top < content.getBoundingClientRect().top - 1 ||
+          rect.bottom > frame.getBoundingClientRect().bottom - 12
+      }};
+    }}).filter(item => item.clipped);
+    window.__slideLayoutFailure = {{
+      frame: {{ scrollHeight: frame.scrollHeight, clientHeight: frame.clientHeight }},
+      content: {{ scrollHeight: content.scrollHeight, clientHeight: content.clientHeight }},
+      title: {{ scrollHeight: title.scrollHeight, clientHeight: title.clientHeight }},
+      overflowingItems: failureItems
+    }};
+    console.warn("[SLIDE_LAYOUT_AUDIT] Active slide content still exceeds measured frame after compacting: " +
+      JSON.stringify(window.__slideLayoutFailure));
     return false;
   }};
   </script>

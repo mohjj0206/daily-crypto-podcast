@@ -268,7 +268,7 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("const minBodySize = 18", source)
         self.assertIn("shrinkByRatio", source)
         self.assertIn("ratio * 0.97", source)
-        self.assertIn("originalSize * 0.70", source)
+        self.assertIn("originalSize * 0.55", source)
         self.assertIn("editorialBaseFontSize", source)
         self.assertIn("attempt < 16", source)
 
