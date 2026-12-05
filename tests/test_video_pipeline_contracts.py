@@ -320,15 +320,27 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("production_core.audit_outputs(", special)
         self.assertNotIn("attach_output_validation(", special)
 
-        independent_programmes = {
+        tutorial_contracts = {
             "media/tutorial_episode.py": "tutorial_host_reactions.json",
             "media/tutorial_short.py": "tutorial_short_host_reactions.json",
         }
-        for path, report_name in independent_programmes.items():
+        for path, report_name in tutorial_contracts.items():
             source = Path(path).read_text(encoding="utf-8")
-            self.assertIn("build_reaction_intervals", source, path)
-            self.assertIn("write_reaction_report", source, path)
+            self.assertIn("production_core.schedule_reactions(", source, path)
+            self.assertNotIn("build_reaction_intervals", source, path)
+            self.assertNotIn("write_reaction_report", source, path)
             self.assertIn(report_name, source, path)
+            self.assertIn("production_core.audit_outputs(", source, path)
+            self.assertNotIn("attach_output_validation(", source, path)
+            self.assertIn("production_core.write_broll_output_report(", source, path)
+            self.assertNotIn("write_broll_report(", source, path)
+            self.assertIn("production_core.resolve_scene_asset(", source, path)
+            self.assertNotIn("fetch_broll_reel(", source, path)
+
+        tutorial_entry = Path("media_engine.py").read_text(encoding="utf-8")
+        self.assertIn('ProductionCore("tutorial", broll_engine=broll_engine)', tutorial_entry)
+        self.assertIn("production_core=production_core", tutorial_entry)
+        self.assertIn("production_core.begin_episode()", Path("media/tutorial_episode.py").read_text(encoding="utf-8"))
 
         core = Path("media/production_core.py").read_text(encoding="utf-8")
         self.assertIn("def schedule_reactions(", core)
@@ -381,6 +393,9 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             if path in ("build_and_upload.py", "build_minimal_story.py", "build_special_topic.py"):
                 self.assertIn("production_core.audit_outputs(", source, path)
                 self.assertNotIn("attach_output_validation(", source, path)
+            elif path in ("media/tutorial_episode.py", "media/tutorial_short.py"):
+                self.assertIn("production_core.audit_outputs(", source, path)
+                self.assertNotIn("attach_output_validation(", source, path)
             else:
                 self.assertIn("attach_output_validation(", source, path)
             for token in expected:
@@ -398,6 +413,8 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         for path, context in contracts.items():
             source = Path(path).read_text(encoding="utf-8")
             self.assertIn("synthesize_segments(", source, path)
+            if path in ("media/tutorial_episode.py", "media/tutorial_short.py"):
+                self.assertIn("production_core.synthesize_segments(", source, path)
             self.assertIn(context, source, path)
         tts = Path("media/tts.py").read_text(encoding="utf-8")
         self.assertIn("def synthesize_segments(", tts)
