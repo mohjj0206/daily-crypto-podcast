@@ -42,7 +42,6 @@ import media_asset_library
 from media.broll_policy import format_broll_attribution, write_broll_report
 from media.ffmpeg_utils import concat_media as _concat_media, verify_media_output
 from media.timeline import NarrationTimeline
-from media.tts import synthesize_segments
 from media.subtitles import allocate_single_line_caption_events
 from media.subtitles import highlight_ass_keywords
 from media.storyboard import normalize_scene
@@ -637,8 +636,9 @@ def synthesize_one(item):
     )
 
 
-def synthesize_dialogues(dialogues):
-    return synthesize_segments(
+def synthesize_dialogues(dialogues, production_core):
+    """Use the shared TTS stage while preserving Special Topic voice and text policy."""
+    return production_core.synthesize_segments(
         enumerate(dialogues), synthesize_one,
         max_workers=5, context="Coin Special",
     )
@@ -1208,7 +1208,8 @@ def run_coin_special():
     title_text, dialogues = make_dialogues(part1, part2)
     dialogues = validate_dialogue_length(dialogues)
     title = f"【幣看深潛】{metadata['name']}｜{title_text}（{TODAY_STR}）"
-    results = synthesize_dialogues(dialogues)
+    production_core = ProductionCore("special_topic", broll_engine=broll_engine)
+    results = synthesize_dialogues(dialogues, production_core)
     intro_duration, has_intro = make_intro_video(coin_code)
     make_outro_assets()
     dialogue_end = write_audio_and_subtitles(results, intro_duration, dialogues)
@@ -1252,7 +1253,6 @@ def run_coin_special():
     else:
         print("[Slide Sync] 專題資料卡使用逐字稿錨點，依實際口播起點切換。")
 
-    production_core = ProductionCore("special_topic", broll_engine=broll_engine)
     production_plan = ProductionPlan.from_special_topic(
         slides, dialogues, title=title, coin_code=coin_code,
     )
