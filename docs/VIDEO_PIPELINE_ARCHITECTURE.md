@@ -644,3 +644,15 @@ existing cache keys and TEST_MODE gate. Mini Story retains its additional
 empty-library protection; Daily and Tutorial keep their prior save policy.
 Production-learning history remains a separate later step so its existing
 failure-diagnostics ordering is unchanged.
+
+
+## Shared Tutorial YouTube publishing lifecycle
+
+Tutorial now uses the same `upload_episode_outputs()` main → optional Shorts
+orchestrator as Daily, Mini Story and Special Topic. Programme-specific lesson
+titles, descriptions, chapter lists, tags, Shorts copy and thumbnail labels
+remain unchanged. The shared Shorts service accepts an explicit description
+template, tag list, privacy status and asset label, while retaining the common
+portrait/audio validation and failure isolation. Tutorial still adds its main
+episode to the existing evergreen playlist after the optional Shorts attempt;
+it does not gain Daily engagement comments or a different playlist policy.
