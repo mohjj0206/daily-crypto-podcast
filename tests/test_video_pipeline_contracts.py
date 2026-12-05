@@ -53,6 +53,21 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             self.assertIn("production_core.resolve_scene_asset(", source, path)
             self.assertNotIn("broll_engine.fetch_pixabay_broll_reel(", source, path)
 
+    def test_all_four_programmes_build_the_same_neutral_production_plan(self):
+        plan = Path("media/production_plan.py").read_text(encoding="utf-8")
+        tutorial = Path("media/tutorial_episode.py").read_text(encoding="utf-8")
+        special = Path("build_special_topic.py").read_text(encoding="utf-8")
+        self.assertIn("def from_daily(", plan)
+        self.assertIn("def from_story(", plan)
+        self.assertIn("def from_special_topic(", plan)
+        self.assertIn("def from_tutorial(", plan)
+        self.assertIn("ProductionPlan.from_tutorial(tutorial, cards)", tutorial)
+        self.assertIn("begin_episode(plan=production_plan)", tutorial)
+        self.assertIn("ProductionPlan.from_special_topic(", special)
+        self.assertIn("begin_episode(plan=production_plan)", special)
+        self.assertNotIn("production_core.begin_episode()\\n", tutorial)
+        self.assertNotIn("production_core.begin_episode()\\n", special)
+
     def test_daily_mini_story_and_tutorial_share_browser_recording_lifecycle(self):
         for path in (
             "media/slide_capture.py", "media/story_capture.py",
