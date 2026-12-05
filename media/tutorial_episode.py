@@ -185,20 +185,31 @@ def render_tutorial_episode(
             "text": spoken_text,
         })
         tutorial_cursor = segment_end
-    tutorial_reactions = production_core.schedule_reactions(
-        tutorial_reaction_events, speaker_intervals,
-        "tutorial_host_reactions.json", report_pipeline="tutorial_main",
-    )
-    mux_tutorial_avatars(
-        "tutorial_visual.mp4", "tutorial_bed.mp3", "tutorial_main.mp4",
-        speaker_intervals, intro_dur, speech_end,
-        reaction_intervals=tutorial_reactions,
-    )
     expected_main_duration = speech_end + outro_pause + outro_seconds
-    main_duration = production_core.validate_output(
-        "tutorial_main.mp4", "tutorial main",
-        expected_duration=expected_main_duration, tolerance=1.25,
+    finalized_tutorial = production_core.finalize_composed_output(
+        audio_path="tutorial_bed.mp3",
+        base_video_path="tutorial_visual.mp4",
+        output_video_path="tutorial_main.mp4",
+        subtitle_path="tutorial_main.ass",
+        speaker_intervals=speaker_intervals,
+        speech_start=intro_dur,
+        speech_end=speech_end,
+        expected_duration=expected_main_duration,
+        mux_video=lambda **kwargs: mux_tutorial_avatars(
+            kwargs["base_video_path"], kwargs["audio_path"], kwargs["output_path"],
+            kwargs["speaker_intervals"], kwargs["speech_start"], kwargs["speech_end"],
+            reaction_intervals=kwargs["reaction_intervals"],
+        ),
+        subtitle_events=tutorial_reaction_events,
+        reaction_report_path="tutorial_host_reactions.json",
+        output_label="Tutorial Main",
+        tolerance=1.25,
+        integrity_extra={
+            "intro_duration_seconds": round(float(intro_dur), 3),
+            "outro_duration_seconds": round(float(outro_pause + outro_seconds), 3),
+        },
     )
+    main_duration = finalized_tutorial["verified_duration"]
     print(f"[Tutorial Render QA] 主片通過：{main_duration:.2f}s")
     outro_start = speech_end
     outro_duration_total = max(0.0, expected_main_duration - outro_start)
