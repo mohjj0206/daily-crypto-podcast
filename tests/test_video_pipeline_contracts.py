@@ -13,6 +13,23 @@ from PIL import Image
 
 
 class SharedVideoPipelineContractTests(unittest.TestCase):
+    def test_all_four_programmes_use_shared_scene_execution_boundary(self):
+        renderers = {
+            "media/main_renderer.py": ("daily-", "production_core.render_scene("),
+            "build_minimal_story.py": ("story-", "production_core.render_scene("),
+            "build_special_topic.py": ("special-topic-", "production_core.render_scene("),
+            "media/tutorial_episode.py": ("tutorial-", "production_core.render_scene("),
+        }
+        for path, tokens in renderers.items():
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn(tokens[1], source, path)
+        special = Path("build_special_topic.py").read_text(encoding="utf-8")
+        tutorial = Path("media/tutorial_episode.py").read_text(encoding="utf-8")
+        self.assertIn('output_path=f"topic_p{index}.mp4"', special)
+        self.assertIn('output_path=f"tutorial_p{index}.mp4"', tutorial)
+        self.assertIn('context="special_topic"', special)
+        self.assertIn('context="tutorial_main"', tutorial)
+
     def test_daily_and_mini_story_use_shared_scene_execution_boundary(self):
         daily = Path("media/main_renderer.py").read_text(encoding="utf-8")
         story = Path("build_minimal_story.py").read_text(encoding="utf-8")
