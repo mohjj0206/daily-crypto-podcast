@@ -42,7 +42,7 @@ class ProductionCore:
         self._output_reports = {}
         self._output_validations = {}
 
-    def begin_episode(self):
+    def begin_episode(self, plan=None):
         """Start one episode with the canonical B-roll ledger and validation cache."""
         if self.broll_engine is None:
             raise RuntimeError("ProductionCore requires a B-roll engine to start an episode.")
@@ -55,6 +55,21 @@ class ProductionCore:
             **self.begin_broll_output(output_name="__episode__"),
             "is_episode_scope": True,
         }
+        self._production_plan = None
+        if plan is not None:
+            validator = getattr(plan, "validate_for", None)
+            if not callable(validator):
+                raise TypeError("ProductionCore plan must implement validate_for(pipeline).")
+            validator(self.pipeline)
+            self._production_plan = plan
+            summary = plan.summary() if callable(getattr(plan, "summary", None)) else {}
+            print(
+                f"[{self.pipeline}] 共用 ProductionPlan 已驗證："
+                f"scenes={summary.get('scene_count', 0)}｜"
+                f"narration={summary.get('narration_segment_count', 0)}｜"
+                f"aspect={summary.get('aspect_ratio', 'unknown')}｜"
+                f"QA={summary.get('qa_profile', self.pipeline)}"
+            )
         return self._episode_scope
 
     def begin_broll_output(self, output_name=None):

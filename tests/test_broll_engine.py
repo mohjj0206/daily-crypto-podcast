@@ -993,9 +993,11 @@ class BrollOutputScopeTests(unittest.TestCase):
         shorts = (root / "media" / "short_renderer.py").read_text(encoding="utf-8")
         self.assertIn('production_core.begin_broll_output("short")', shorts)
         self.assertLess(
-            shorts.index("production_core.validate_output("),
+            shorts.index("finalize_short_output("),
             shorts.index("production_core.write_broll_output_report("),
         )
+        short_output = (root / "media" / "short_output.py").read_text(encoding="utf-8")
+        self.assertIn("production_core.validate_output(", short_output)
         self.assertIn("production_core.write_broll_episode_report(", orchestrator)
         self.assertIn("production_core.write_broll_audit_report(", orchestrator)
         self.assertNotIn("broll_engine.get_episode_manifest()", orchestrator)

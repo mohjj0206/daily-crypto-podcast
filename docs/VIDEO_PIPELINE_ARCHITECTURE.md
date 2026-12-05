@@ -37,6 +37,31 @@ The following capabilities belong to shared modules. Program entry points may pa
 
 A format-specific renderer should be limited to composing its editorial layout from these services.
 
+## Daily / Mini Story shared execution contract
+
+The two content entry points normalize their editorial material into
+`media/production_plan.py` before starting media production:
+
+- Daily maps its market-script slides and dialogue into a `ProductionPlan`.
+- Mini Story maps its research-derived pages and page dialogue into the same
+  `ProductionPlan` shape.
+- `ProductionCore.begin_episode(plan=...)` validates pipeline identity,
+  aspect ratio, unique scene IDs, speaker roles and scene orientation before
+  any scene assets are produced. Programme-specific content and visual templates
+  remain outside this contract.
+
+Portrait Shorts finalization is centralized in `media/short_output.py`.
+Daily and Mini Story still choose their own story beats, page selection, HTML
+composition, B-roll queries and subtitle events, but both now use the same
+narration-duration gate, audio normalization, silent branded outro assembly,
+final FFprobe validation and 9:16 dimension validation.
+
+This is an intentional boundary: shared media execution and acceptance logic
+must be common, while editorial selection and visual composition remain
+programme-specific. Main-scene browser capture is still implemented by the
+Daily slide renderer and Mini Story story capture adapter; it is not yet a
+single renderer and must not be described as fully unified.
+
 ## Migration status
 
 ### Completed in this change

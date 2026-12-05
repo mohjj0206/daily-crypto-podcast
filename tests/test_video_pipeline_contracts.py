@@ -24,6 +24,29 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             self.assertIn("production_core.resolve_scene_asset(", source, path)
             self.assertNotIn("broll_engine.fetch_pixabay_broll_reel(", source, path)
 
+    def test_daily_and_mini_story_build_the_same_neutral_production_plan(self):
+        daily = Path("media/main_renderer.py").read_text(encoding="utf-8")
+        story = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        core = Path("media/production_core.py").read_text(encoding="utf-8")
+        self.assertIn("ProductionPlan.from_daily(", daily)
+        self.assertIn("ProductionPlan.from_story(", story)
+        self.assertIn("begin_episode(plan=production_plan)", daily)
+        self.assertIn("begin_episode(plan=production_plan)", story)
+        self.assertLess(
+            daily.index("ProductionPlan.from_daily("),
+            daily.index("production_core.begin_episode(plan=production_plan)"),
+        )
+        self.assertIn("validator(self.pipeline)", core)
+
+    def test_daily_and_mini_story_use_one_shared_shorts_finalizer(self):
+        for path in ("media/short_renderer.py", "build_minimal_story.py"):
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn("finalize_short_output(", source, path)
+        helper = Path("media/short_output.py").read_text(encoding="utf-8")
+        self.assertIn("expected_dimensions=(int(width), int(height))", helper)
+        self.assertIn("create_short_outro_video(", helper)
+        self.assertIn("normalize_short_audio_for_concat(", helper)
+
     def test_other_programmes_keep_using_the_same_shared_broll_policy(self):
         for path in ("build_special_topic.py", "media/tutorial_episode.py", "media/tutorial_short.py"):
             source = Path(path).read_text(encoding="utf-8")
@@ -144,8 +167,10 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("max_width=W - 440, margin_v=18", minimal_short)
         self.assertIn("baseline_y=shorts_subtitle_baseline_y(H)", minimal_short)
         self.assertIn("shorts_subtitle_baseline_y(1920)", tutorial_short)
-        self.assertIn("expected_dimensions=(SHORT_VIDEO_WIDTH, SHORT_VIDEO_HEIGHT)", daily_short)
-        self.assertIn("expected_dimensions=(media_engine.SHORT_VIDEO_WIDTH, media_engine.SHORT_VIDEO_HEIGHT)", minimal_short)
+        short_output = Path("media/short_output.py").read_text(encoding="utf-8")
+        self.assertIn("expected_dimensions=(int(width), int(height))", short_output)
+        self.assertIn("finalize_short_output(", daily_short)
+        self.assertIn("finalize_short_output(", minimal_short)
         self.assertIn("expected_dimensions=(1080, 1920)", tutorial_short)
         self.assertIn("subtitle_safe_area", daily_short)
         self.assertIn("subtitle_safe_area", tutorial_short)
@@ -269,8 +294,10 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             source = Path(path).read_text(encoding="utf-8")
             self.assertIn("verify_media_output", source, path)
         short_source = Path("media/short_renderer.py").read_text(encoding="utf-8")
-        self.assertIn("production_core.validate_output(", short_source)
-        self.assertIn("expected_dimensions=(SHORT_VIDEO_WIDTH, SHORT_VIDEO_HEIGHT)", short_source)
+        short_output = Path("media/short_output.py").read_text(encoding="utf-8")
+        self.assertIn("finalize_short_output(", short_source)
+        self.assertIn("production_core.validate_output(", short_output)
+        self.assertIn("expected_dimensions=(int(width), int(height))", short_output)
         for path in ("build_and_upload.py", "build_minimal_story.py"):
             source = Path(path).read_text(encoding="utf-8")
             self.assertIn("production_core.get_output_validation(", source, path)

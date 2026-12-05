@@ -17,6 +17,7 @@ from media.subtitles import allocate_single_line_caption_events, split_caption_b
 from media.subtitles import highlight_ass_keywords
 from media.slide_motion import resolve_slide_motion, resolve_slide_transition
 from media.production_core import ProductionCore
+from media.production_plan import ProductionPlan
 from media.broll_query import build_search_queries
 from scripts.mini_story_checkpoint import StoryCheckpoint
 
@@ -104,12 +105,13 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     outro_duration = config["OUTRO_DURATION"]
     outro_pause = config["OUTRO_PAUSE"]
     slide_count = len(sdata.get("visual_slides") or []) or config["SLIDE_COUNT"]
-    # 同集 B-Roll 輪換從乾淨狀態開始，避免跨集重複。
-    production_core.begin_episode()
-    main_broll_scope = production_core.begin_broll_output("main")
-
     full_script = sdata["full_script"]
     dialogues, slide_anchor_positions = extract_dialogues_and_slide_anchors(full_script, slide_count)
+    # Daily 與 Mini Story 在進入媒體執行前，先轉成同一份節目中立 ProductionPlan。
+    production_plan = ProductionPlan.from_daily(sdata, dialogues, title=today_str)
+    # 同集 B-Roll 輪換從乾淨狀態開始，避免跨集重複。
+    production_core.begin_episode(plan=production_plan)
+    main_broll_scope = production_core.begin_broll_output("main")
 
     # Daily 與 Mini Story 共用內容定址檢查點：同一日期的逐頁內容／時間軸相同才重用，
     # 已完成 TTS 與投影片可跨 workflow run 接續，不會把不同日期或不同畫面混在一起。

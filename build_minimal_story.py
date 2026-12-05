@@ -75,6 +75,8 @@ from scripts.story_research import (
 
 from media.timeline import (NarrationTimeline, append_speaker_interval, rebase_speaker_intervals, distribute_reveal_timestamps as _distribute_reveal_impl)
 from media.production_core import ProductionCore
+from media.production_plan import ProductionPlan
+from media.short_output import finalize_short_output
 from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.broll_policy import attach_output_validation, format_broll_attribution
 from media.shorts_layout import SHORTS_SUBTITLE_BASELINE_RATIO, shorts_subtitle_baseline_y
@@ -1376,7 +1378,8 @@ def render_main_story(story, production_core=None):
     checkpoint.restore()
     os.environ["MINI_STORY_TTS_CACHE_DIR"] = checkpoint.tts_cache_dir
     print(f"[Mini Story Checkpoint] 主題指紋={checkpoint.story_id}｜已恢復 {checkpoint.restored_scene_count} 幕")
-    production_core.begin_episode()
+    production_plan = ProductionPlan.from_story(story, pages)
+    production_core.begin_episode(plan=production_plan)
     main_broll_scope = production_core.begin_broll_output("main")
 
     # Mini Story 主片沿用 Daily 共用品牌片頭素材與合成規格。
@@ -2497,29 +2500,29 @@ def render_short_story(story, main_result, production_core=None):
     )
     os.replace("story_short_avatars.mp4", "story_short.mp4")
 
-    # Shorts 使用獨立、無音樂的共用直式片尾；3 秒靜音音軌只為保持
-    # concat demuxer 的影音串流一致，不會疊加任何片尾音樂。
-    normalize_short_audio_for_concat("story_short.mp4", "story_short_normalized.mp4")
-    short_outro_path = create_short_outro_video(
+    # 與 Daily Shorts 共用同一個直式輸出驗收、靜音品牌片尾及最終尺寸檢查。
+    short_finalization = finalize_short_output(
+        production_core,
+        narration_video_path="story_short.mp4",
+        output_path="story_short.mp4",
+        normalized_path="story_short_normalized.mp4",
+        outro_path="story_short_outro.mp4",
+        concat_manifest_path="story_short_final_concat.txt",
+        combined_path="story_short_with_outro.mp4",
+        narration_duration=short_total,
+        label="Minimal Story Shorts",
         get_system_font_path=media_engine.get_system_font_path,
         width=media_engine.SHORT_VIDEO_WIDTH,
         height=media_engine.SHORT_VIDEO_HEIGHT,
-        duration=SHORT_OUTRO_DURATION,
         fps=FPS,
         crf=media_engine.VIDEO_CRF,
+        outro_duration=SHORT_OUTRO_DURATION,
+        narration_tolerance=0.5,
+        final_tolerance=1.25,
     )
-    write_concat_manifest(
-        [("story_short_normalized.mp4", short_total), (short_outro_path, SHORT_OUTRO_DURATION)],
-        "story_short_final_concat.txt",
-    )
-    _concat_media("story_short_final_concat.txt", "story_short_with_outro.mp4")
-    os.replace("story_short_with_outro.mp4", "story_short.mp4")
-    short_final_duration = short_total + SHORT_OUTRO_DURATION
-    verified_short_duration = production_core.validate_output(
-        "story_short.mp4", "Minimal Story Shorts",
-        expected_duration=short_final_duration, tolerance=1.25,
-        expected_dimensions=(media_engine.SHORT_VIDEO_WIDTH, media_engine.SHORT_VIDEO_HEIGHT),
-    )
+    short_outro_path = short_finalization["outro_path"]
+    short_final_duration = short_finalization["expected_duration"]
+    verified_short_duration = short_finalization["verified_duration"]
     print(
         f"[Minimal] Shorts 完成並通過影音驗收：{verified_short_duration:.2f}s "
         f"（旁白 {short_total:.2f}s＋無音樂共用片尾 {SHORT_OUTRO_DURATION:.1f}s）"
