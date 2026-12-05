@@ -621,3 +621,15 @@ analytics, production-learning, B-roll history and encrypted reusable-media
 cache restoration. Tutorial keeps its separate CLIP model cache and all
 programme-specific environment variables, render command, upload controls,
 progress writes, release artifacts and post-run cache persistence.
+
+
+## Canonical Tutorial B-roll publish manifest
+
+Tutorial now writes `tutorial_broll_manifest.json` through
+`ProductionCore.write_broll_episode_report()` during the render lifecycle.
+The publish-bundle stage reuses the B-roll attribution text returned by that
+same renderer instead of independently rebuilding a second manifest from the
+global B-roll engine. The existing `tutorial_broll_episode.json` and
+`tutorial_broll_audit.json` outputs remain intact for QA and diagnostics.
+Daily and Mini Story rendering and publishing entry points are not changed by
+this consolidation.
