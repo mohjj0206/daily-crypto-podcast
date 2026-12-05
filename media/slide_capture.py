@@ -190,6 +190,7 @@ def capture_slide_video(
                 frame:rect(frame), title:rect(title), content:rect(content),
                 content_overflow_px:contentOverflowPx,
                 fit_layout_result:fitLayoutResult,
+                layout_failure:window.__slideLayoutFailure || null,
                 overflow_checks:overflowChecks,
                 frame_center_offset_px: frameRect ? +Math.abs((frameRect.left + frameRect.right) / 2 - innerWidth / 2).toFixed(1) : null,
                 active_center_offsets_px:centeredNodes, active};
