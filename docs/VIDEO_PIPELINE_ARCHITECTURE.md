@@ -511,3 +511,15 @@ CLIP cache mode, upload settings, preview release names, artifact contents and
 cache-save conditions remain owned by their respective workflows. In particular,
 Daily keeps its CLIP cache save/restore mode while Mini Story keeps restore-only
 behavior; that difference is intentionally preserved.
+
+## Programme QA profiles
+
+Post-render transcript, subtitle, narration/visual timeline and slide-relevance
+audits use one shared engine with explicit `daily` and `minimal_story` policy
+profiles in `media/production_profiles.py`. Both profiles initially retain the
+existing thresholds (subtitle similarity 0.80, slide lexical relevance 0.05,
+timing tolerance 0.50s), so this extraction does not relax or tighten checks.
+Warnings remain advisory and missing evidence remains `partial`, never a false
+pass. Future programme-specific threshold changes must be supported by QA
+reports and regression tests. Frame sampling cadence remains format-specific
+(main vs Shorts) in `media/visual_qa.py`.
