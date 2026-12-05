@@ -354,6 +354,13 @@ def upload_episode_outputs(
     is reported but never turns a successfully uploaded main episode into a failure.
     Programme-specific titles, descriptions, tags and market context remain inputs.
     """
+    main_upload_options = {}
+    if playlist_title:
+        main_upload_options = {
+            "playlist_title": playlist_title,
+            "create_playlist_if_missing": bool(create_playlist_if_missing),
+            "playlist_asset": playlist_asset,
+        }
     main_video_id = upload_main_video(
         youtube,
         video_path=main_video_path,
@@ -371,9 +378,7 @@ def upload_episode_outputs(
         add_to_playlist=bool(add_to_playlist and not playlist_after_shorts),
         asset=main_asset,
         thumbnail_asset=main_thumbnail_asset,
-        playlist_title=playlist_title,
-        create_playlist_if_missing=bool(create_playlist_if_missing),
-        playlist_asset=playlist_asset,
+        **main_upload_options,
     )
     short_video_id = None
     if short_video_path:
@@ -640,6 +645,14 @@ def upload_tutorial_video(youtube, rendered, tutorial, is_test, broll_credits=""
     if short_path and not os.path.isfile(short_path):
         short_path = None
 
+    if is_test or youtube is None:
+        _write_metadata("教學長片", title, description, "w")
+        print(f"[TEST_MODE] 教學長片不上傳：{rendered['output_path']}")
+        print(f"[TEST_MODE] 精華 Shorts 不上傳：{rendered.get('short_path')}")
+        print(title)
+        print(description)
+        return "TEST_TUTORIAL_VIDEO_ID"
+
     result = upload_episode_outputs(
         youtube,
         main_video_path=rendered["output_path"],
@@ -651,7 +664,7 @@ def upload_tutorial_video(youtube, rendered, tutorial, is_test, broll_credits=""
         cur_p=0,
         btc_pct=0.0,
         fng_num=0,
-        is_test=bool(is_test or youtube is None),
+        is_test=False,
         short_video_path=short_path,
         short_title=short_title,
         short_description=short_description,
