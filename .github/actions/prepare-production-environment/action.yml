@@ -10,6 +10,7 @@ runs:
   steps:
     - name: Prepare persistent B-roll history
       id: prepare_history
+      shell: bash
       run: |
         mkdir -p assets
         touch assets/broll_history.json
@@ -44,6 +45,7 @@ runs:
           broll-history-v1-${{ runner.os }}-
     
     - name: Prepare media asset library cache
+      shell: bash
       run: |
         mkdir -p .asset-library-cache assets/media_library assets/coin_icons
     
@@ -58,6 +60,7 @@ runs:
     - name: Unlock reusable media assets
       env:
         ASSET_LIBRARY_KEY: ${{ inputs.asset-library-key }}
+      shell: bash
       run: |
         if [ -z "$ASSET_LIBRARY_KEY" ]; then
           echo "::warning::尚未設定 ASSET_LIBRARY_KEY；本次仍可下載並使用素材，但不會跨次保存素材檔。"
