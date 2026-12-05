@@ -299,6 +299,71 @@ def upload_main_video(youtube, video_path, thumb_path, title, description, tags,
     return video_id
 
 
+
+def upload_episode_outputs(
+    youtube,
+    *,
+    main_video_path,
+    thumb_path,
+    main_title,
+    main_description,
+    tags,
+    show_dca,
+    cur_p,
+    btc_pct,
+    fng_num,
+    is_test,
+    short_video_path=None,
+    short_title=None,
+    today_str="",
+    short_description_suffix="",
+    short_asset="Shorts",
+):
+    """Run the shared main → optional Shorts upload lifecycle for every programme.
+
+    Main upload is mandatory. Shorts are optional: their validation or upload failure
+    is reported but never turns a successfully uploaded main episode into a failure.
+    Programme-specific titles, descriptions, tags and market context remain inputs.
+    """
+    main_video_id = upload_main_video(
+        youtube,
+        video_path=main_video_path,
+        thumb_path=thumb_path,
+        title=main_title,
+        description=main_description,
+        tags=tags,
+        show_dca=bool(show_dca),
+        cur_p=cur_p,
+        btc_pct=btc_pct,
+        fng_num=fng_num,
+        is_test=bool(is_test),
+    )
+    short_video_id = None
+    if short_video_path:
+        try:
+            short_video_id = upload_short_video(
+                youtube,
+                short_path=short_video_path,
+                main_video_id=main_video_id,
+                cur_p=cur_p,
+                fng_num=fng_num,
+                today_str=today_str,
+                short_title=short_title,
+                description_suffix=short_description_suffix,
+            )
+        except Exception as error:
+            print(
+                f"::warning::{short_asset} 上傳失敗；主片已完成，不受影響："
+                f"{type(error).__name__}: {error}"
+            )
+    else:
+        print(f"[{short_asset}] 本次沒有合格短片，僅上傳主片。")
+    return {
+        "main_video_id": main_video_id,
+        "short_video_id": short_video_id,
+        "short_uploaded": bool(short_video_id),
+    }
+
 def build_daily_short_title(sdata):
     """Shorts 標題必須直接對應短片主題，不以行情數字或恐慌指數充當標題。"""
     details = (sdata or {}).get("slide_news_details") or []

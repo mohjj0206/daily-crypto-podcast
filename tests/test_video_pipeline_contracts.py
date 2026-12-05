@@ -103,6 +103,16 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("create_short_outro_video(", helper)
         self.assertIn("normalize_short_audio_for_concat(", helper)
 
+    def test_daily_and_mini_story_use_shared_episode_upload_orchestrator(self):
+        daily = Path("build_and_upload.py").read_text(encoding="utf-8")
+        story = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        uploader = Path("youtube_uploader.py").read_text(encoding="utf-8")
+        self.assertIn("upload_episode_outputs(", daily)
+        self.assertIn("upload_episode_outputs(", story)
+        self.assertIn("def upload_episode_outputs(", uploader)
+        self.assertIn("short_video_id = upload_short_video(", uploader)
+        self.assertIn("main_video_id = upload_main_video(", uploader)
+
     def test_daily_and_mini_story_share_episode_segment_assembly(self):
         daily = Path("media/main_renderer.py").read_text(encoding="utf-8")
         story = Path("build_minimal_story.py").read_text(encoding="utf-8")
