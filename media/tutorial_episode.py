@@ -5,6 +5,7 @@ from media.production_plan import ProductionPlan
 from media.episode_assembly import assemble_episode_segments
 from media.timeline import NarrationTimeline
 from media.storyboard import normalize_scene
+from media.broll_policy import format_broll_attribution
 from scripts.orchestrator import require_publish_ready
 
 
@@ -267,6 +268,18 @@ def render_tutorial_episode(
     production_core.write_broll_audit_report(
         "tutorial_broll_audit.json", episode_broll_report
     )
+    # The preview/release bundle consumes this canonical ProductionCore report.
+    production_core.write_broll_episode_report(
+        "tutorial_broll_manifest.json",
+        extra={
+            "main_output": "tutorial_main.mp4",
+            "short_output": short_path,
+            "scopes": ["main", "short"],
+        },
+    )
+    tutorial_broll_credits = format_broll_attribution(
+        production_core.get_broll_manifest()
+    )
     require_publish_ready("production_qa_report.json", pipeline="tutorial")
     thumb_path = write_tutorial_thumb(tutorial)
     chapters = [f"00:00 片頭"] if has_intro else []
@@ -278,4 +291,5 @@ def render_tutorial_episode(
         "thumb_path": thumb_path,
         "chapters": chapters,
         "short_duration": short_duration,
+        "broll_credits": tutorial_broll_credits,
     }
