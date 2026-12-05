@@ -541,3 +541,14 @@ timing, asset policy, animation, audio mix or FFmpeg composition. The core
 validates the plan against its pipeline before resetting/starting the episode.
 Shorts remain output-specific and continue using their existing vertical
 rendering and QA paths.
+
+
+## Shared TTS stage coverage
+
+Special Topic now routes dialogue synthesis through
+`ProductionCore.synthesize_segments()`, matching Daily, Mini Story and
+Tutorial. The programme-specific Neural2/Wavenet voice mapping, speaking rate,
+text normalization, pronunciation callback, segment naming and bounded worker
+count remain owned by Special Topic. The shared core owns stage timing and the
+common segment synthesis orchestration; this does not change voice selection
+or generated audio content.
