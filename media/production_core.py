@@ -637,7 +637,15 @@ class ProductionCore:
         """Run optional render and QA as one isolated stage; main output is never rolled back."""
         try:
             result = render()
-            if result is not None and validate is not None:
+            if result is None:
+                paths = list(cleanup_paths or [])
+                if output_path:
+                    paths.append(output_path)
+                for path in dict.fromkeys(os.fspath(item) for item in paths if item):
+                    if os.path.isfile(path):
+                        os.remove(path)
+                return None
+            if validate is not None:
                 validate(result)
             return result
         except Exception as error:
