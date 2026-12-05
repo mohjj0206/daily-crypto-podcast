@@ -837,9 +837,6 @@ class SharedVideoRenderSmokeTests(unittest.TestCase):
         self.assertIn("actions/cache/restore@v4", Path(".github/workflows/minimal_story.yml").read_text(encoding="utf-8"))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
     def test_all_shorts_renderers_use_shared_optional_render_and_qa_boundary(self):
         for path in (
             "build_and_upload.py",
@@ -853,3 +850,7 @@ if __name__ == "__main__":
         self.assertIn("validate=None, cleanup_paths=None", core)
         self.assertIn("for path in dict.fromkeys", core)
 
+
+
+if __name__ == "__main__":
+    unittest.main()
