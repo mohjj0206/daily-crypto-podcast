@@ -77,7 +77,7 @@ from media.timeline import (NarrationTimeline, append_speaker_interval, rebase_s
 from media.production_core import ProductionCore
 from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.broll_policy import attach_output_validation, format_broll_attribution
-from media.shorts_layout import shorts_subtitle_baseline_y
+from media.shorts_layout import SHORTS_SUBTITLE_BASELINE_RATIO, shorts_subtitle_baseline_y
 from media.story_subtitles import (
     build_ass as _build_story_ass_impl,
     clean_subtitle_text as _clean_story_subtitle_impl,
@@ -2540,7 +2540,7 @@ def render_short_story(story, main_result, production_core=None):
             "subtitle_window": {"start_seconds": 0.0, "end_seconds": round(short_total, 3)},
             "subtitle_safe_area": {
                 "baseline_y": shorts_subtitle_baseline_y(H),
-                "baseline_ratio": 0.78,
+                "baseline_ratio": SHORTS_SUBTITLE_BASELINE_RATIO,
             },
         },
     )

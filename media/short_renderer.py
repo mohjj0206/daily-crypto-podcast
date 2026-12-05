@@ -19,7 +19,7 @@ from media.subtitles import allocate_single_line_caption_events, clean_caption_t
 from media.production_core import ProductionCore
 from media.storyboard import normalize_scene
 from media.short_strategy import build_short_beats
-from media.shorts_layout import shorts_subtitle_baseline_y
+from media.shorts_layout import SHORTS_SUBTITLE_BASELINE_RATIO, shorts_subtitle_baseline_y
 
 
 
@@ -808,7 +808,7 @@ window.fitShortLayout = () => {{
             },
             "subtitle_safe_area": {
                 "baseline_y": shorts_subtitle_baseline_y(SHORT_VIDEO_HEIGHT),
-                "baseline_ratio": 0.78,
+                "baseline_ratio": SHORTS_SUBTITLE_BASELINE_RATIO,
             },
         },
     )

@@ -17,7 +17,7 @@ from media.ffmpeg_utils import mux_video_audio, verify_media_output, write_conca
 from media.branding import create_short_outro_video, normalize_short_audio_for_concat
 from media.subtitles import allocate_single_line_caption_events
 from media.tts import synthesize_segments
-from media.shorts_layout import shorts_subtitle_baseline_y
+from media.shorts_layout import SHORTS_SUBTITLE_BASELINE_RATIO, shorts_subtitle_baseline_y
 
 
 def render_tutorial_short(tutorial, *, dependencies):
@@ -384,7 +384,7 @@ requestAnimationFrame(updateCatNodReaction);
             },
             "subtitle_safe_area": {
                 "baseline_y": shorts_subtitle_baseline_y(1920),
-                "baseline_ratio": 0.78,
+                "baseline_ratio": SHORTS_SUBTITLE_BASELINE_RATIO,
             },
         },
     )
