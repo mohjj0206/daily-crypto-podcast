@@ -154,3 +154,70 @@ class ProductionPlan:
             qa_profile="minimal_story", output_kind="main",
             metadata={"source": "prebuilt_story"},
         )
+
+    @classmethod
+    def from_special_topic(cls, slides, dialogues, *, title="Special Topic", coin_code=""):
+        """Normalize Special Topic's tuple-based slide and dialogue contract."""
+        scenes = []
+        for index, raw in enumerate(slides or []):
+            item = raw if isinstance(raw, (list, tuple)) else (raw,)
+            slide_title = item[0] if item else ""
+            scenes.append(ProductionScene(
+                scene_id=f"special-topic-{index + 1:03d}",
+                title=str(slide_title or f"Scene {index + 1}"),
+                orientation="horizontal",
+                metadata={"source_index": index, "coin": str(coin_code or "")},
+            ))
+        narration = []
+        for index, dialogue in enumerate(dialogues or []):
+            spoken = _dialogue_text(dialogue)
+            if spoken:
+                narration.append(ProductionNarration(
+                    role=str(_dialogue_role(dialogue)),
+                    text=spoken,
+                    scene_id="",
+                ))
+        return cls(
+            pipeline="special_topic",
+            title=str(title or "Special Topic"),
+            aspect_ratio="16:9",
+            scenes=scenes,
+            narration=narration,
+            qa_profile="special_topic",
+            output_kind="main",
+            metadata={"source": "coin_special", "coin": str(coin_code or "")},
+        )
+
+    @classmethod
+    def from_tutorial(cls, tutorial, cards):
+        """Normalize Tutorial's generated cards and per-card dialogue groups."""
+        scenes, narration = [], []
+        for index, raw in enumerate(cards or []):
+            card = raw if isinstance(raw, dict) else {}
+            scene_id = f"tutorial-{index + 1:03d}"
+            scenes.append(ProductionScene(
+                scene_id=scene_id,
+                title=str(card.get("title") or card.get("headline") or f"Lesson {index + 1}"),
+                visual_query=str(card.get("visual_query") or card.get("broll_query") or ""),
+                layout=str(card.get("layout") or "tutorial_card"),
+                orientation="horizontal",
+                metadata={"source_index": index},
+            ))
+            for line in (card.get("lines") or []):
+                spoken = _dialogue_text(line)
+                if spoken:
+                    narration.append(ProductionNarration(
+                        role=str(_dialogue_role(line)),
+                        text=spoken,
+                        scene_id=scene_id,
+                    ))
+        return cls(
+            pipeline="tutorial",
+            title=str((tutorial or {}).get("title") or (tutorial or {}).get("topic_title") or "Tutorial"),
+            aspect_ratio="16:9",
+            scenes=scenes,
+            narration=narration,
+            qa_profile="tutorial",
+            output_kind="main",
+            metadata={"source": "tutorial_cards"},
+        )

@@ -53,6 +53,43 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             self.assertIn("production_core.resolve_scene_asset(", source, path)
             self.assertNotIn("broll_engine.fetch_pixabay_broll_reel(", source, path)
 
+    def test_all_four_programmes_build_the_same_neutral_production_plan(self):
+        plan = Path("media/production_plan.py").read_text(encoding="utf-8")
+        tutorial = Path("media/tutorial_episode.py").read_text(encoding="utf-8")
+        special = Path("build_special_topic.py").read_text(encoding="utf-8")
+        self.assertIn("def from_daily(", plan)
+        self.assertIn("def from_story(", plan)
+        self.assertIn("def from_special_topic(", plan)
+        self.assertIn("def from_tutorial(", plan)
+        self.assertIn("ProductionPlan.from_tutorial(tutorial, cards)", tutorial)
+        self.assertIn("begin_episode(plan=production_plan)", tutorial)
+        self.assertIn("ProductionPlan.from_special_topic(", special)
+        self.assertIn("begin_episode(plan=production_plan)", special)
+
+    def test_special_topic_and_tutorial_plans_validate_their_native_inputs(self):
+        from media.production_plan import ProductionPlan
+
+        special = ProductionPlan.from_special_topic(
+            [("研究背景", {}, {}), ("市場影響", {}, {})],
+            [("女", "先看這次事件的背景。"), ("男", "再看市場影響。")],
+            title="Special Topic", coin_code="BTC",
+        )
+        tutorial = ProductionPlan.from_tutorial(
+            {"title": "風險管理入門"},
+            [
+                {"title": "風險定義", "layout": "evidence",
+                 "lines": [{"role": "女", "text": "風險不是單一價格。"}]},
+                {"title": "部位控制", "layout": "process",
+                 "lines": [{"role": "男", "text": "先設定可承受損失。"}]},
+            ],
+        )
+        self.assertIs(special.validate_for("special_topic"), special)
+        self.assertIs(tutorial.validate_for("tutorial"), tutorial)
+        self.assertEqual((special.scene_count, special.narration_segment_count), (2, 2))
+        self.assertEqual((tutorial.scene_count, tutorial.narration_segment_count), (2, 2))
+        self.assertEqual(special.summary()["qa_profile"], "special_topic")
+        self.assertEqual(tutorial.summary()["qa_profile"], "tutorial")
+
     def test_daily_mini_story_and_tutorial_share_browser_recording_lifecycle(self):
         for path in (
             "media/slide_capture.py", "media/story_capture.py",
@@ -337,7 +374,7 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertNotIn("write_reaction_report", special)
         self.assertIn('"topic_host_reactions.json"', special)
         self.assertIn('ProductionCore("special_topic", broll_engine=broll_engine)', special)
-        self.assertIn("production_core.begin_episode()", special)
+        self.assertIn("production_core.begin_episode(plan=production_plan)", special)
         self.assertIn("production_core.audit_outputs(", special)
         self.assertNotIn("attach_output_validation(", special)
 
@@ -361,7 +398,7 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         tutorial_entry = Path("media_engine.py").read_text(encoding="utf-8")
         self.assertIn('ProductionCore("tutorial", broll_engine=broll_engine)', tutorial_entry)
         self.assertIn("production_core=production_core", tutorial_entry)
-        self.assertIn("production_core.begin_episode()", Path("media/tutorial_episode.py").read_text(encoding="utf-8"))
+        self.assertIn("production_core.begin_episode(plan=production_plan)", Path("media/tutorial_episode.py").read_text(encoding="utf-8"))
 
         core = Path("media/production_core.py").read_text(encoding="utf-8")
         self.assertIn("def schedule_reactions(", core)

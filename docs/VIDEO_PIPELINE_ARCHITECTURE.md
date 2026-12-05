@@ -524,3 +524,20 @@ Warnings remain advisory and missing evidence remains `partial`, never a false
 pass. Future programme-specific threshold changes must be supported by QA
 reports and regression tests. Frame sampling cadence remains format-specific
 (main vs Shorts) in `media/visual_qa.py`.
+
+
+## Shared ProductionPlan contract across all programme entrypoints
+
+Daily, Mini Story, Special Topic and Tutorial now normalize their own editorial
+inputs into the same validated `ProductionPlan` before beginning an episode.
+The plan records programme identity, title, aspect ratio, scene IDs/titles,
+scene layout/query metadata where available, narration speaker/text and the
+programme QA profile. Special Topic retains its tuple-based slide contract;
+Tutorial retains generated lesson cards and per-card dialogue groups.
+
+The plan is descriptive and validation-oriented: it does not replace the
+programme-specific prompts, slide templates, chapter selection, narration
+timing, asset policy, animation, audio mix or FFmpeg composition. The core
+validates the plan against its pipeline before resetting/starting the episode.
+Shorts remain output-specific and continue using their existing vertical
+rendering and QA paths.

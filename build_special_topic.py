@@ -49,6 +49,7 @@ from media.storyboard import normalize_scene
 from media.avatars import create_speaker_avatars
 from media.avatar_compositor import mux_speaker_avatars
 from media.production_core import ProductionCore
+from media.production_plan import ProductionPlan
 from media.branding import (create_intro_frame as _create_shared_intro_frame, create_outro_frame as _create_shared_outro_frame, create_outro_video as _create_shared_outro_video, prepare_intro_audio, probe_video_frame_count, render_intro_video)
 import matplotlib
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
@@ -1252,7 +1253,10 @@ def run_coin_special():
         print("[Slide Sync] 專題資料卡使用逐字稿錨點，依實際口播起點切換。")
 
     production_core = ProductionCore("special_topic", broll_engine=broll_engine)
-    production_core.begin_episode()
+    production_plan = ProductionPlan.from_special_topic(
+        slides, dialogues, title=title, coin_code=coin_code,
+    )
+    production_core.begin_episode(plan=production_plan)
     main_broll_scope = production_core.begin_broll_output("main")
     broll_manifest = []
     # 若開場鉤子早於第一張資料卡，仍要補上持續播放的背景影片，不能直接跳過這段口播時間。
