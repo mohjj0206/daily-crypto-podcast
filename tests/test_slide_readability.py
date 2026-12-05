@@ -394,6 +394,15 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertNotIn("若關鍵均線或量能未能確認", renderer_source)
 
 
+    def test_daily_metric_cards_reserve_bottom_safe_area_for_stretched_active_card(self):
+        from media.slide_design import SLIDE_DESIGN_CSS
+
+        self.assertIn(".metric-cards-layout{padding:0 0 20px;box-sizing:border-box}", SLIDE_DESIGN_CSS)
+        capture_source = inspect.getsource(slide_capture.capture_slide_video)
+        self.assertIn("rect.bottom > frameBox.bottom - 12", capture_source)
+        # Keep the strict 12px frame safety margin; the layout itself must reserve space.
+
+
 class MiniStoryEditorialDiversityTests(unittest.TestCase):
     def test_layout_audit_uses_the_real_story_slide_composition(self):
         from media.story_slides import resolve_story_layout_variant
