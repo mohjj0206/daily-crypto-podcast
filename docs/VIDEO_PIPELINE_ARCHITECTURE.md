@@ -644,3 +644,14 @@ existing cache keys and TEST_MODE gate. Mini Story retains its additional
 empty-library protection; Daily and Tutorial keep their prior save policy.
 Production-learning history remains a separate later step so its existing
 failure-diagnostics ordering is unchanged.
+
+
+## Shared Tutorial YouTube publishing
+
+Tutorial now delegates main-video upload, thumbnail handling, optional Shorts
+upload and upload-failure isolation to `youtube_uploader.upload_episode_outputs()`.
+Its lesson title, chapter description, tags, Shorts copy and custom evergreen
+playlist remain programme-specific inputs. The shared uploader accepts custom
+Shorts descriptions/tags and playlist policy, preserving the Tutorial-specific
+unlisted privacy, metadata asset labels and the existing playlist insertion
+order. Daily, Mini Story and Special Topic retain their existing defaults.
