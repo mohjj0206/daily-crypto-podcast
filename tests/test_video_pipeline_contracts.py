@@ -32,6 +32,10 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("ProductionPlan.from_story(", story)
         self.assertIn("begin_episode(plan=production_plan)", daily)
         self.assertIn("begin_episode(plan=production_plan)", story)
+        self.assertLess(
+            daily.index("ProductionPlan.from_daily("),
+            daily.index("production_core.begin_episode(plan=production_plan)"),
+        )
         self.assertIn("validator(self.pipeline)", core)
 
     def test_daily_and_mini_story_use_one_shared_shorts_finalizer(self):
