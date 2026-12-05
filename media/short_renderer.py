@@ -152,7 +152,20 @@ def render_short_video(sdata, mdata, config, *, dependencies):
         max_workers=5,
         context="Daily Shorts",
     )
-    short_audio_duration = sum(segment[3] for segment in short_segments)
+    invalid_short_segments = [
+        (int(segment[0]), float(segment[3])) for segment in short_segments
+        if not math.isfinite(float(segment[3])) or float(segment[3]) <= 0
+    ]
+    if invalid_short_segments:
+        raise RuntimeError(
+            f"Daily Shorts TTS 產生無效音檔長度，拒絕建立不同步時間軸：{invalid_short_segments}"
+        )
+    short_audio_duration = sum(float(segment[3]) for segment in short_segments)
+    print(
+        f"[Daily Shorts TTS Sync] Google speaking_rate={DAILY_TTS_PROFILE['speaking_rate']:.2f}x｜"
+        f"逐句實測口播={short_audio_duration:.3f}s｜"
+        "字幕、主持人動畫與重點畫面使用實際音檔秒數。"
+    )
     if short_audio_duration <= 0 or short_audio_duration > short_duration_limit:
         raise RuntimeError(
             f"Short-video speech duration {short_audio_duration:.2f}s exceeds "
