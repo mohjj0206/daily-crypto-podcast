@@ -69,8 +69,8 @@ def _overlap_seconds(start, end, intervals):
     return total, ids
 
 
-def audit_production_quality(manifest, output_validation, *, subtitle_text_threshold=0.80,
-                             slide_relevance_threshold=0.05, timing_tolerance=0.50,
+def audit_production_quality(manifest, output_validation, *, subtitle_text_threshold=None,
+                             slide_relevance_threshold=None, timing_tolerance=None,
                              media_path=None, enable_asr=None):
     """Audit transcript/subtitles, speech/slide mapping and rendered output timing.
 
@@ -79,6 +79,21 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
     """
     manifest = manifest if isinstance(manifest, dict) else {}
     output = output_validation if isinstance(output_validation, dict) else {}
+    from media.production_profiles import resolve_production_qa_profile
+    qa_profile = resolve_production_qa_profile(manifest.get("pipeline"))
+    qa_thresholds = qa_profile["thresholds"]
+    subtitle_text_threshold = (
+        qa_thresholds["subtitle_text_threshold"]
+        if subtitle_text_threshold is None else float(subtitle_text_threshold)
+    )
+    slide_relevance_threshold = (
+        qa_thresholds["slide_relevance_threshold"]
+        if slide_relevance_threshold is None else float(slide_relevance_threshold)
+    )
+    timing_tolerance = (
+        qa_thresholds["timing_tolerance"]
+        if timing_tolerance is None else float(timing_tolerance)
+    )
     extra = manifest.get("extra") or {}
     narration = extra.get("narration_segments") or []
     subtitles = manifest.get("subtitle_timeline") or extra.get("subtitle_timeline") or []
@@ -472,6 +487,16 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
     )
     return {
         "schema_version": 1,
+        "qa_profile": qa_profile["name"],
+        "qa_policy": {
+            "warning_policy": qa_profile["warning_policy"],
+            "missing_evidence_policy": qa_profile["missing_evidence_policy"],
+        },
+        "qa_thresholds": {
+            "subtitle_text_threshold": float(subtitle_text_threshold),
+            "slide_relevance_threshold": float(slide_relevance_threshold),
+            "timing_tolerance": float(timing_tolerance),
+        },
         "status": overall,
         "checked_at_stage": "after_render_and_ffprobe",
         "technical_mp4_status": output.get("status", "unknown"),
