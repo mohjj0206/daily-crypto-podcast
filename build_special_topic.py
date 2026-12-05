@@ -42,7 +42,7 @@ import broll_engine
 import media_asset_library
 import youtube_uploader
 from media.broll_policy import format_broll_attribution
-from media.ffmpeg_utils import concat_media as _concat_media, verify_media_output
+from media.ffmpeg_utils import verify_media_output
 from media.timeline import NarrationTimeline
 from media.subtitles import allocate_single_line_caption_events
 from media.subtitles import highlight_ass_keywords
@@ -800,14 +800,19 @@ def write_audio_and_subtitles(results, intro_duration, dialogues):
         for slide_number, dialogue_index in SPECIAL_SLIDE_ANCHOR_INDEXES.items()
         if dialogue_index in dialogue_starts
     }
-    with open("audio_list.txt", "w", encoding="utf-8") as file:
-        if intro_duration > 0:
-            file.write("file 'intro_cut.mp3'\n")
-        for _, filename, _, _ in results:
-            file.write(f"file '{filename}'\n")
-        file.write("file 'outro_pause.mp3'\n")
-        file.write("file 'outro_music.mp3'\n")
-    _concat_media("audio_list.txt", "podcast_topic.mp3")
+    audio_segments = (
+        (["intro_cut.mp3"] if intro_duration > 0 else [])
+        + [filename for _, filename, _, _ in results]
+        + ["outro_pause.mp3", "outro_music.mp3"]
+    )
+    production_core.assemble_audio_segments(
+        audio_segments,
+        "audio_list.txt",
+        "podcast_topic.mp3",
+        absolute_paths=False,
+        context="Special Topic",
+    )
+
 
     style = (
         "[Script Info]\nScriptType: v4.00+\nPlayResX: 1280\nPlayResY: 720\nWrapStyle: 2\n\n"
