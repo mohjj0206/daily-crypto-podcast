@@ -399,7 +399,7 @@ class SlideReadabilityTests(unittest.TestCase):
 
         self.assertIn(".metric-cards-layout{padding:0 0 20px;box-sizing:border-box}", SLIDE_DESIGN_CSS)
         capture_source = inspect.getsource(slide_capture.capture_slide_video)
-        self.assertIn("rect.bottom > frameBox.bottom - 12", capture_source)
+        self.assertIn("below_frame:r.bottom > (frame ? frame.getBoundingClientRect().bottom - 12 : innerHeight)", capture_source)
         # Keep the strict 12px frame safety margin; the layout itself must reserve space.
 
 
