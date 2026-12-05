@@ -83,49 +83,6 @@ def _validate_bundle(bundle):
     return bundle
 
 
-def _insert_video(youtube, path, title, description, tags, privacy, asset):
-    """相容包裝：所有節目實際共用 youtube_uploader 的上傳與狀態驗證。"""
-    return youtube_uploader._insert_video(
-        youtube, path, title, description, tags, asset=asset, privacy_status=privacy
-    )
-
-
-def _set_thumbnail(youtube, video_id, thumb_path):
-    return youtube_uploader.upload_thumbnail(youtube, video_id, thumb_path, asset="封面縮圖")
-
-
-def _add_to_playlist(youtube, video_id):
-    return youtube_uploader.add_video_to_playlist(youtube, video_id)
-
-
-def _publish_comment(youtube, video_id, first_comment):
-    return youtube_uploader.publish_comment(
-        youtube, video_id, first_comment, append_ledger_url=True
-    )
-
-
-def _upload_short(youtube, bundle, main_video_id, privacy):
-    short_path = bundle.get("short_video_path")
-    if not short_path or not os.path.exists(short_path):
-        print(f"沒有 Shorts 成片，略過：{short_path!r}")
-        return None
-    main_url = f"https://youtu.be/{main_video_id}"
-    short_description = bundle.get("short_description") or ""
-    if main_url not in short_description:
-        short_description = f"{short_description}\n\n▶️ 完整主片：{main_url}".strip()
-    short_id = _insert_video(
-        youtube,
-        short_path,
-        bundle.get("short_title") or "精華 Shorts #Shorts",
-        short_description,
-        bundle.get("tags") or ["Shorts", "比特幣", "幣看趨勢"],
-        privacy,
-        "Shorts",
-    )
-    print("Uploaded YouTube Short:", short_id)
-    youtube_uploader._print_studio_links(short_id)
-    return short_id
-
 
 def main():
     bundle = _validate_bundle(_load_bundle())
@@ -140,25 +97,43 @@ def main():
         )
 
     main_path = _require_file(bundle.get("main_video_path"), "主片")
-    video_id = _insert_video(
+    short_path = bundle.get("short_video_path") if _upload_shorts_enabled() else None
+    short_description = str(bundle.get("short_description") or "").strip()
+    if short_path and "{main_video_url}" not in short_description and "{short_main_url}" not in short_description:
+        short_description = (
+            f"{short_description}\\n\\n▶️ 完整主片：{{short_main_url}}".strip()
+        )
+
+    result = youtube_uploader.upload_episode_outputs(
         youtube,
-        main_path,
-        bundle.get("main_title") or "加密貨幣分析",
-        bundle.get("main_description") or "",
-        bundle.get("tags") or [],
-        privacy,
-        "主片",
+        main_video_path=main_path,
+        thumb_path=bundle.get("thumb_path"),
+        main_title=bundle.get("main_title") or "加密貨幣分析",
+        main_description=bundle.get("main_description") or "",
+        tags=bundle.get("tags") or [],
+        show_dca=False,
+        cur_p=0,
+        btc_pct=0.0,
+        fng_num=0,
+        is_test=False,
+        short_video_path=short_path,
+        short_title=bundle.get("short_title") or "精華 Shorts #Shorts",
+        short_description=short_description,
+        short_tags=bundle.get("tags") or ["Shorts", "比特幣", "幣看趨勢"],
+        short_asset="Shorts",
+        short_upload_asset="Shorts",
+        privacy_status=privacy,
+        publish_engagement=bool(str(bundle.get("first_comment") or "").strip()),
+        engagement_comment=bundle.get("first_comment") or "",
+        append_ledger_url=True,
+        comment_asset="置頂留言",
+        add_to_playlist=True,
+        main_asset="主片",
+        main_thumbnail_asset="封面縮圖",
     )
-    print("Uploaded Main Video ID:", video_id)
-    youtube_uploader._print_studio_links(video_id)
-
-    _set_thumbnail(youtube, video_id, bundle.get("thumb_path"))
-    _add_to_playlist(youtube, video_id)
-    _publish_comment(youtube, video_id, bundle.get("first_comment"))
-
-    if bundle.get("short_video_path") and _upload_shorts_enabled():
-        _upload_short(youtube, bundle, video_id, privacy)
-
+    video_id = result["main_video_id"]
+    if result.get("short_video_id"):
+        print("Uploaded YouTube Short:", result["short_video_id"])
     print("=== 發佈完成 ===")
     print(f"主片網址：https://www.youtube.com/watch?v={video_id}")
 
