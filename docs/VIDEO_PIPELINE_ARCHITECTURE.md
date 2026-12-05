@@ -563,3 +563,17 @@ lesson cards. The core owns stable scene identity, render-stage telemetry and
 fresh non-empty output acceptance. Each programme still owns its HTML/CSS,
 visual composition, browser behavior, FFmpeg filters, timing and fallback
 design. This boundary does not force a common visual template.
+
+
+## Shared assembly and Shorts finalization coverage
+
+Special Topic and Tutorial main-video segment sequences now use
+`media.episode_assembly.assemble_episode_segments()`, the same validated
+concat boundary already used by Daily and Mini Story. Their original ordered
+intro/lead/scene/outro filenames and concat-demuxer behavior are preserved.
+
+Tutorial Shorts now use `media.short_output.finalize_short_output()`, matching
+Daily and Mini Story. It retains the 1080×1920 portrait output, silent
+three-second mascot outro, existing narration duration and 0.5-second
+final-duration tolerance. Its outro artifact has a Tutorial-specific filename
+to avoid collisions with other programme outputs.
