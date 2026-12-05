@@ -46,9 +46,16 @@ class WorkflowSafetyContractTests(unittest.TestCase):
         self.assertIn('COMMUNITY_POST_RECORD_HISTORY: "true"', draft)
 
     def test_all_video_workflows_restore_broll_cache_without_implicit_test_saves(self):
+        shared_action = self._read(".github/actions/prepare-production-environment/action.yml")
+        self.assertIn("uses: actions/cache/restore@v4", shared_action)
+        self.assertIn("path: assets/broll_history.json", shared_action)
+        self.assertIn("broll-history-v1-", shared_action)
         for path in (".github/workflows/render.yml", ".github/workflows/minimal_story.yml", ".github/workflows/special_topic.yml"):
             source = self._read(path)
-            self.assertIn("uses: actions/cache/restore@v4", source, path)
+            if path in (".github/workflows/render.yml", ".github/workflows/minimal_story.yml"):
+                self.assertIn("uses: ./.github/actions/prepare-production-environment", source, path)
+            else:
+                self.assertIn("uses: actions/cache/restore@v4", source, path)
             self.assertIn("uses: actions/cache/save@v4", source, path)
             self.assertIn("if: " + "$" + "{{ always() && inputs.test_mode != true }}", source, path)
 
@@ -87,6 +94,22 @@ class WorkflowSafetyContractTests(unittest.TestCase):
             self.assertIn('id: publish_preview', source, path)
             self.assertIn('python3 -m scripts.github_release_upload "${PREVIEW_TAG}" "${FILES[@]}"', source, path)
 
+    def test_shared_production_environment_action_preserves_cache_restore_sequence(self):
+        action = self._read(".github/actions/prepare-production-environment/action.yml")
+        required_steps = (
+            "Prepare persistent B-roll history",
+            "Restore latest YouTube audience analytics",
+            "Restore cross-run production learning history",
+            "Restore cross-episode B-roll history",
+            "Prepare media asset library cache",
+            "Restore encrypted media asset library",
+            "Unlock reusable media assets",
+        )
+        positions = [action.index(step) for step in required_steps]
+        self.assertEqual(positions, sorted(positions))
+        self.assertIn("ASSET_LIBRARY_KEY: ${{ inputs.asset-library-key }}", action)
+        self.assertNotIn("secrets.ASSET_LIBRARY_KEY", action)
+
     def test_containerized_workflows_configure_git_safe_directory_and_explicit_gh_repo(self):
         for path in (
             ".github/workflows/render.yml",
@@ -97,7 +120,10 @@ class WorkflowSafetyContractTests(unittest.TestCase):
             safe_step = "Configure Git safe directory for container workspace"
             self.assertIn(safe_step, source, path)
             self.assertIn('git config --global --add safe.directory "$GITHUB_WORKSPACE"', source, path)
-            self.assertLess(source.index(safe_step), source.index("Prepare persistent B-roll history"), path)
+            if path in (".github/workflows/render.yml", ".github/workflows/minimal_story.yml"):
+                self.assertLess(source.index(safe_step), source.index("Prepare shared production environment"), path)
+            else:
+                self.assertLess(source.index(safe_step), source.index("Prepare persistent B-roll history"), path)
             self.assertIn("GH_REPO: " + "$" + "{{ github.repository }}", source, path)
 
         publisher = self._read(".github/workflows/publish_youtube.yml")
