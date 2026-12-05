@@ -3,10 +3,10 @@
 import json
 import os
 import subprocess
-import tempfile
 import time
 
 from media.production_telemetry import record_stage
+from media.browser_capture import BrowserVideoCapture
 
 
 def _capture_speed():
@@ -36,16 +36,17 @@ def capture_slide_video(
     """Record the rendered slide and assemble its poster plus animated tail."""
     total_started_at = time.monotonic()
     capture_speed = _capture_speed()
-    with tempfile.TemporaryDirectory(prefix=f"slide_{idx}_") as record_dir:
-        context = browser.new_context(
-            viewport={"width": main_video_width, "height": main_video_height},
-            device_scale_factor=2,
-            record_video_dir=record_dir,
-            record_video_size={"width": main_video_width, "height": main_video_height},
-        )
-        page = context.new_page()
+    with BrowserVideoCapture(
+        browser,
+        viewport={"width": main_video_width, "height": main_video_height},
+        record_video_size={"width": main_video_width, "height": main_video_height},
+        device_scale_factor=2,
+        prefix=f"slide_{idx}_",
+    ) as capture:
+        record_dir = capture.record_dir
+        page = capture.page
         recording_started_at = time.monotonic()
-        video = page.video
+        video = capture.video
         try:
             setup_started_at = time.monotonic()
             page.set_content(html_doc, wait_until="load")
@@ -235,8 +236,7 @@ def capture_slide_video(
             page.wait_for_timeout(max(1, round(tail_record_seconds * 1000 / capture_speed)))
             record_stage("slide_motion_capture", time.monotonic() - motion_started_at, slide=idx, target_seconds=round(float(dur_sec), 3), capture_speed=capture_speed)
         finally:
-            context.close()
-        recording_path = video.path()
+            recording_path = capture.close()
         record_stage(
             "slide_browser_capture", time.monotonic() - recording_started_at,
             slide=idx, target_seconds=round(float(dur_sec), 3), capture_speed=capture_speed,
