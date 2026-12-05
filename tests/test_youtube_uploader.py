@@ -179,6 +179,7 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
                 "publish_engagement": False,
                 "add_to_playlist": False,
                 "asset": "Special Topic",
+                "thumbnail_asset": "封面縮圖",
             },
         )
 
