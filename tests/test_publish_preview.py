@@ -99,7 +99,7 @@ class PublishPreviewPreflightTests(unittest.TestCase):
         self.assertEqual(kwargs["short_title"], "故事精華 #Shorts")
         self.assertEqual(
             kwargs["short_description"],
-            "故事短片說明\\n\\n▶️ 完整主片：{short_main_url}",
+            "故事短片說明\n\n▶️ 完整主片：{short_main_url}",
         )
         self.assertEqual(kwargs["short_tags"], ["Mini Story", "BTC"])
         self.assertEqual(kwargs["privacy_status"], "private")
