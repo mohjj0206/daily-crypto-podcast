@@ -1317,7 +1317,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
       // Scale block-level text owners only. Inline emphasis/highlight spans must
       // inherit their parent's fitted size; assigning them an independent size
       // freezes them at the pre-fit size and can keep a long quote overflowing.
-      const bodyNodes = [...frame.querySelectorAll("*")].filter(el => {
+      const bodyNodes = [...frame.querySelectorAll("*")].filter(el => {{
         if (title.contains(el)) return false;
         const hasDirectText = [...el.childNodes].some(
           node => node.nodeType === Node.TEXT_NODE && node.textContent.trim()
@@ -1325,7 +1325,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
         if (!hasDirectText) return false;
         const display = getComputedStyle(el).display;
         return display !== "inline" && display !== "contents";
-      });
+      }});
       for (const el of bodyNodes) if (!allItems.includes(el)) allItems.push(el);
       const bodySizes = bodyNodes.map(el => [el, parseFloat(getComputedStyle(el).fontSize)]);
       for (const [el, size] of bodySizes) {{
@@ -1351,7 +1351,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
       // the absolute floor still protects legibility on 1080p output.
       const lowerBound = Math.max(floor, originalSize * 0.55);
       if (!Number.isFinite(size) || size <= lowerBound + 0.1) return false;
-      // Fit proportionally, but never shrink any text by more than 30% overall.
+      // Fit proportionally while preserving a readable minimum size.
       const factor = Math.max(0.55, Math.min(0.98, ratio * 0.97));
       const nextSize = Math.max(lowerBound, size * factor);
       if (nextSize >= size - 0.1) return false;
@@ -1401,44 +1401,44 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
       }}
       if (!changed) break;
     }}
-    if (!overflows()) {
+    if (!overflows()) {{
       window.__slideLayoutFailure = null;
       return true;
-    }
+    }}
 
     // Preserve the failing DOM geometry for the capture audit. Do not switch
     // overflow to visible here: doing so changes the very measurements needed
     // to explain the failure and can conceal a clipped child from diagnostics.
-    const failureItems = visibleItems().map(item => {
+    const failureItems = visibleItems().map(item => {{
       const rect = item.getBoundingClientRect();
       const style = getComputedStyle(item);
-      return {
+      return {{
         tag: item.tagName.toLowerCase(),
         className: String(item.className || ""),
         text: (item.innerText || item.textContent || "").replace(/\\s+/g, " ").slice(0, 180),
         fontSize: style.fontSize,
         display: style.display,
-        rect: {
+        rect: {{
           left: +rect.left.toFixed(1), right: +rect.right.toFixed(1),
           top: +rect.top.toFixed(1), bottom: +rect.bottom.toFixed(1),
           width: +rect.width.toFixed(1), height: +rect.height.toFixed(1)
-        },
-        scroll: {
+        }},
+        scroll: {{
           width: item.scrollWidth, clientWidth: item.clientWidth,
           height: item.scrollHeight, clientHeight: item.clientHeight
-        },
+        }},
         clipped: item.scrollWidth > item.clientWidth + 1 ||
           item.scrollHeight > item.clientHeight + 1 ||
           rect.top < content.getBoundingClientRect().top - 1 ||
           rect.bottom > frame.getBoundingClientRect().bottom - 12
-      };
-    }).filter(item => item.clipped);
-    window.__slideLayoutFailure = {
-      frame: { scrollHeight: frame.scrollHeight, clientHeight: frame.clientHeight },
-      content: { scrollHeight: content.scrollHeight, clientHeight: content.clientHeight },
-      title: { scrollHeight: title.scrollHeight, clientHeight: title.clientHeight },
+      }};
+    }}).filter(item => item.clipped);
+    window.__slideLayoutFailure = {{
+      frame: {{ scrollHeight: frame.scrollHeight, clientHeight: frame.clientHeight }},
+      content: {{ scrollHeight: content.scrollHeight, clientHeight: content.clientHeight }},
+      title: {{ scrollHeight: title.scrollHeight, clientHeight: title.clientHeight }},
       overflowingItems: failureItems
-    };
+    }};
     console.warn("[SLIDE_LAYOUT_AUDIT] Active slide content still exceeds measured frame after compacting: " +
       JSON.stringify(window.__slideLayoutFailure));
     return false;
