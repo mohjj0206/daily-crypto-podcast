@@ -39,7 +39,7 @@ import presentation
 import script_writer
 import broll_engine
 import media_asset_library
-from media.broll_policy import fetch_broll_reel, format_broll_attribution, write_broll_report
+from media.broll_policy import format_broll_attribution
 from media.ffmpeg_utils import concat_media as _concat_media, verify_media_output
 from media.timeline import NarrationTimeline
 from media.tts import synthesize_segments
@@ -1108,13 +1108,13 @@ def create_thumbnail(coin_code, topic_title, market, topic_icon):
     image.save("thumb_topic.jpg", "JPEG", quality=92)
 
 
-def _broll_credits_text():
-    """相容入口：共用素材授權標註。"""
-    return format_broll_attribution(broll_engine.get_episode_manifest())
+def _broll_credits_text(production_core):
+    """透過 ProductionCore 取得本集素材授權標註。"""
+    return format_broll_attribution(production_core.get_broll_manifest())
 
 
 
-def upload_video(coin_code, title, dialogue_end, intro_duration, has_intro, slides, market):
+def upload_video(coin_code, title, dialogue_end, intro_duration, has_intro, slides, market, production_core):
     if not youtube_upload_enabled(default=True, test_mode=IS_TEST):
         print("[TEST_MODE 或停用上傳] 跳過 YouTube 上傳，保留 output_topic.mp4 與 thumb_topic.jpg。")
         return
@@ -1143,7 +1143,7 @@ def upload_video(coin_code, title, dialogue_end, intro_duration, has_intro, slid
         f"即時價格：{format_price(market['price'])}\n"
         f"24 小時漲跌：{market['change_24h']:+.2f}%\n"
         "本節目僅作公開資訊與市場數據整理，不構成投資建議。加密資產波動劇烈，請自行研究並承擔風險。"
-        + _broll_credits_text()
+        + _broll_credits_text(production_core)
         + f"\n\n#幣看深潛 #{coin_code} #加密貨幣 #區塊鏈"
     )
     request = youtube.videos().insert(
@@ -1248,18 +1248,19 @@ def run_coin_special():
 
     production_core = ProductionCore("special_topic", broll_engine=broll_engine)
     production_core.begin_episode()
+    topic_broll_scope = production_core.begin_broll_output("main")
     broll_manifest = []
     # 若開場鉤子早於第一張資料卡，仍要補上持續播放的背景影片，不能直接跳過這段口播時間。
     lead_duration = max(0.0, float(slide_starts[0]) - float(intro_duration))
     lead_broll_path = None
     if lead_duration > 0.10:
         try:
-            lead_broll_path = fetch_broll_reel(broll_engine,
+            lead_broll_path = production_core.resolve_scene_asset(
                 f"{metadata['english']} cryptocurrency cinematic finance technology",
-                lead_duration,
-                orientation=broll_engine.HORIZONTAL,
-                clip_seconds=4.0,
-                max_clips=4,
+                lead_duration, broll_engine.HORIZONTAL,
+                clip_seconds=4.0, max_clips=4,
+                image_types=("photo",), motion="slow_zoom_in",
+                context="Special Topic opening lead",
             )
         except Exception as error:
             print(f"[Pixabay] 專題開場背景素材取得失敗，改用動態底圖：{error}")
@@ -1350,12 +1351,11 @@ def run_coin_special():
             broll_path = None
             try:
                 if scene["visual_type"] != "chart":
-                    broll_path = fetch_broll_reel(
-                        broll_engine, query, duration,
-                        orientation=broll_engine.HORIZONTAL,
+                    broll_path = production_core.resolve_scene_asset(
+                        query, duration, broll_engine.HORIZONTAL,
                         clip_seconds=4.0, max_clips=6,
-                        image_types=("photo",),
-                        motion=scene["motion"],
+                        image_types=("photo",), motion=scene["motion"],
+                        context=f"Special Topic slide {index}",
                     )
             except Exception as error:
                 print(f"[Pixabay] 第 {index} 張專題背景影片取得失敗，改用動態底圖：{error}")
@@ -1456,10 +1456,10 @@ def run_coin_special():
             float(item.get("duration_seconds") or 0)
             for item in broll_manifest if item.get("source") == "Pixabay"
         )
-        write_broll_report(
+        production_core.write_broll_output_report(
             "topic_broll_manifest.json",
-            broll_engine,
-            "special_topic",
+            scope=topic_broll_scope,
+            report_pipeline="special_topic",
             timeline=broll_manifest,
             extra={
                 "legacy_source_field": "sources",
@@ -1480,7 +1480,7 @@ def run_coin_special():
             },
         )
         video_list.write("file 'outro.mp4'\n")
-    broll_stats = broll_engine.get_episode_stats()[broll_engine.HORIZONTAL]
+    broll_stats = production_core.get_broll_stats(topic_broll_scope)[broll_engine.HORIZONTAL]
     broll_coverage = (
         broll_stats["success"] / broll_stats["requested"]
         if broll_stats["requested"] else 0.0
@@ -1519,9 +1519,16 @@ def run_coin_special():
         "topic_broll_manifest.json",
         {"main": {"path": "output_topic.mp4", "tolerance": 1.25}},
     )
+    episode_broll_report = production_core.write_broll_episode_report(
+        "topic_broll_episode.json",
+        extra={"main_output": "output_topic.mp4"},
+    )
+    production_core.write_broll_audit_report(
+        "topic_broll_audit.json", episode_broll_report
+    )
     require_publish_ready("production_qa_report.json", pipeline="coin_special")
     create_thumbnail(coin_code, title, market, topic_icon)
-    upload_video(coin_code, title, dialogue_end, intro_duration, has_intro, slides, market)
+    upload_video(coin_code, title, dialogue_end, intro_duration, has_intro, slides, market, production_core)
 
 
 def _load_json(path, fallback):
