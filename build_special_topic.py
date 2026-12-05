@@ -1546,16 +1546,13 @@ def mark_evergreen_complete(lesson):
     return _mark_evergreen_complete_impl(lesson)
 
 
-def _write_tutorial_publish_bundle(rendered, tutorial, main_video_id):
-    """輸出教學線標準化發佈清單 publish_bundle.json。"""
-    import youtube_uploader
+def _write_tutorial_publish_bundle(rendered, tutorial, main_video_id, production_core):
+    """輸出教學線標準化發佈清單 publish_bundle.json。
 
-    write_broll_report(
-        "tutorial_broll_manifest.json",
-        broll_engine,
-        "tutorial",
-        extra={"scopes": ["main", "short"]},
-    )
+    Tutorial render lifecycle 已先由 ProductionCore 寫出 main/short 與 episode
+    B-roll 報告；此函式只負責發佈資料，不再重寫或覆蓋製片清冊。
+    """
+    import youtube_uploader
 
     ep_id = tutorial.get("ep_id", "EP")
     title = f"{presentation.tutorial_badge(ep_id)}｜{tutorial.get('title', '系統教學')}"
@@ -1566,7 +1563,7 @@ def _write_tutorial_publish_bundle(rendered, tutorial, main_video_id):
         "本集圖表是教學結構示意，不是即時持倉普查，也不構成投資建議。\n"
         "模擬定期定額不是真實成交。加密貨幣波動劇烈，請自行研究。\n\n"
         "⏱️ 章節\n" + "\n".join(rendered.get("chapters") or [])
-        + _broll_credits_text()
+        + _broll_credits_text(production_core)
     )
     main_url = (
         f"https://www.youtube.com/watch?v={main_video_id}"
