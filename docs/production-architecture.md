@@ -99,3 +99,10 @@ playlist options so Special Topic preserves its existing unlisted-only upload
 policy without adding comments or playlist insertion. Metadata, upload
 confirmation and thumbnail handling are centralized; chapter generation,
 description content, tags and B-roll attribution remain programme-owned.
+
+
+Tutorial publish metadata now receives B-roll attribution from the episode
+manifest owned by `ProductionCore`. Its preview manifest sidecar is generated
+through the shared episode-report method rather than a second legacy report
+writer. Daily and Mini Story production entrypoints are not modified by this
+change.
