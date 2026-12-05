@@ -41,7 +41,7 @@ import script_writer
 import broll_engine
 import media_asset_library
 import youtube_uploader
-from media.broll_policy import format_broll_attribution, write_broll_report
+from media.broll_policy import format_broll_attribution
 from media.ffmpeg_utils import concat_media as _concat_media, verify_media_output
 from media.timeline import NarrationTimeline
 from media.subtitles import allocate_single_line_caption_events
@@ -1114,11 +1114,6 @@ def _special_topic_broll_credits_text(production_core):
     return format_broll_attribution(production_core.get_broll_manifest())
 
 
-def _broll_credits_text():
-    """教學線相容入口；其素材生命週期由 Tutorial renderer 管理。"""
-    return format_broll_attribution(broll_engine.get_episode_manifest())
-
-
 
 def upload_video(coin_code, title, dialogue_end, intro_duration, has_intro, slides, market, production_core):
     if not youtube_upload_enabled(default=True, test_mode=IS_TEST):
@@ -1581,13 +1576,6 @@ def _write_tutorial_publish_bundle(rendered, tutorial, main_video_id):
     """輸出教學線標準化發佈清單 publish_bundle.json。"""
     import youtube_uploader
 
-    write_broll_report(
-        "tutorial_broll_manifest.json",
-        broll_engine,
-        "tutorial",
-        extra={"scopes": ["main", "short"]},
-    )
-
     ep_id = tutorial.get("ep_id", "EP")
     title = f"{presentation.tutorial_badge(ep_id)}｜{tutorial.get('title', '系統教學')}"
     description = (
@@ -1597,7 +1585,7 @@ def _write_tutorial_publish_bundle(rendered, tutorial, main_video_id):
         "本集圖表是教學結構示意，不是即時持倉普查，也不構成投資建議。\n"
         "模擬定期定額不是真實成交。加密貨幣波動劇烈，請自行研究。\n\n"
         "⏱️ 章節\n" + "\n".join(rendered.get("chapters") or [])
-        + _broll_credits_text()
+        + rendered.get("broll_credits", "")
     )
     main_url = (
         f"https://www.youtube.com/watch?v={main_video_id}"
@@ -1609,7 +1597,7 @@ def _write_tutorial_publish_bundle(rendered, tutorial, main_video_id):
         f"完整教學：{main_url}\n"
         f"📊 公開帳本：{youtube_uploader.LEDGER_URL}\n\n"
         "結構示意，不構成投資建議。"
-        + _broll_credits_text()
+        + rendered.get("broll_credits", "")
         + "\n#Shorts #幣看深潛 #比特幣"
     )
     youtube_uploader.write_publish_bundle(
@@ -1677,7 +1665,7 @@ def main():
     youtube = youtube_uploader.build_youtube_client()
     print("ENABLE_YOUTUBE_UPLOAD=true，上傳教學長片與教學 Shorts。")
     video_id = youtube_uploader.upload_tutorial_video(
-        youtube, rendered, tutorial, is_test, broll_credits=_broll_credits_text().strip()
+        youtube, rendered, tutorial, is_test, broll_credits=rendered.get("broll_credits", "").strip()
     )
     _write_tutorial_publish_bundle(rendered, tutorial, video_id)
     if not youtube_uploader.is_real_video_id(video_id):
