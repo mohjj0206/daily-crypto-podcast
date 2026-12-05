@@ -72,6 +72,9 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
         self.assertIn("item.scrollHeight > item.clientHeight + 1", source)
         self.assertIn("rect.bottom > frameBox.bottom - 12", source)
         self.assertIn("title.scrollHeight > title.clientHeight + 1", source)
+        self.assertIn("rect.top < contentBox.top - 1", source)
+        self.assertIn("window.__slideFitAudit = overflowDetails()", source)
+        self.assertIn("attempt < 24", source)
     def test_slide_capture_records_geometry_and_fails_on_overflow(self):
         source = inspect.getsource(slide_capture.capture_slide_video)
         self.assertIn("daily_slide_layout_audit.jsonl", source)
