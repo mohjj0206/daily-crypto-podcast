@@ -82,3 +82,12 @@ is changed. Tutorial Shorts now use the shared `finalize_short_output()`
 path with the same portrait dimensions, silent brand outro and validation
 tolerance as before. The programme-specific outro filename prevents
 cross-programme artifact collisions.
+
+
+All four main-video entrypoints now converge on
+`ProductionCore.finalize_narrated_output()`. The shared method owns the
+finalization stage lifecycle, reaction report scheduling, media validation and
+content-integrity update. Programme-specific mix and avatar-composition
+functions are injected as callbacks. Special Topic copies its already
+concatenated narration soundtrack unchanged into the finalizer input; Tutorial
+continues to use its existing bed-mix and lesson avatar compositor.
