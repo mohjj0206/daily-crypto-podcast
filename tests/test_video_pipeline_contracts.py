@@ -184,6 +184,21 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn('(f"p{i}.mp4", None)', daily)
         self.assertIn("(fn, frame_count / FPS)", story)
 
+    def test_special_topic_routes_tts_through_production_core(self):
+        source = Path("build_special_topic.py").read_text(encoding="utf-8")
+        core = Path("media/production_core.py").read_text(encoding="utf-8")
+        self.assertIn("def synthesize_dialogues(dialogues, production_core):", source)
+        self.assertIn("return production_core.synthesize_segments(", source)
+        self.assertIn("results = synthesize_dialogues(dialogues, production_core)", source)
+        self.assertNotIn("from media.tts import synthesize_segments", source)
+        self.assertIn('"primary_voices": {"男": "cmn-TW-Neural2-B", "女": "cmn-TW-Neural2-A"}', source)
+        self.assertIn('"speaking_rate": 1.2', source)
+        self.assertIn("def synthesize_segments(self, items, synthesize_one", core)
+        self.assertLess(
+            source.index('production_core = ProductionCore("special_topic"'),
+            source.index("results = synthesize_dialogues(dialogues, production_core)"),
+        )
+
     def test_other_programmes_keep_using_the_same_shared_broll_policy(self):
         special = Path("build_special_topic.py").read_text(encoding="utf-8")
         special_run = special[special.index("def run_coin_special():"):special.index(chr(10) + "def _load_json(")]
