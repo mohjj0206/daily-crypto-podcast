@@ -47,6 +47,43 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
             "landscape.mp4", require_audio=True, expected_dimensions=(1080, 1920)
         )
 
+    def test_main_upload_can_preserve_programme_specific_publish_policy(self):
+        youtube = mock.Mock()
+        with mock.patch("youtube_uploader._write_metadata") as metadata, \
+             mock.patch("youtube_uploader._insert_video", return_value="topic-video-id") as insert, \
+             mock.patch("youtube_uploader._print_studio_links"), \
+             mock.patch("youtube_uploader.upload_thumbnail") as thumbnail, \
+             mock.patch("youtube_uploader.publish_comment") as comment, \
+             mock.patch("youtube_uploader.add_video_to_playlist") as playlist:
+            result = youtube_uploader.upload_main_video(
+                youtube,
+                video_path="output_topic.mp4",
+                thumb_path="thumb_topic.jpg",
+                title="Special Topic",
+                description="Topic description",
+                tags=["BTC", "Special Topic"],
+                show_dca=False,
+                cur_p=0,
+                btc_pct=0.0,
+                fng_num=0,
+                is_test=False,
+                privacy_status="unlisted",
+                publish_engagement=False,
+                add_to_playlist=False,
+                asset="Special Topic",
+            )
+        self.assertEqual(result, "topic-video-id")
+        metadata.assert_called_once_with("Special Topic", "Special Topic", "Topic description", "w")
+        insert.assert_called_once_with(
+            youtube, "output_topic.mp4", "Special Topic", "Topic description",
+            ["BTC", "Special Topic"], "Special Topic", privacy_status="unlisted",
+        )
+        thumbnail.assert_called_once_with(
+            youtube, "topic-video-id", "thumb_topic.jpg", asset="Special Topic縮圖"
+        )
+        comment.assert_not_called()
+        playlist.assert_not_called()
+
     def test_shared_insert_uses_requested_privacy_and_confirms_upload(self):
         youtube = mock.Mock()
         request = mock.Mock()
