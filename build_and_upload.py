@@ -98,7 +98,17 @@ def main():
         "bars": chart_maker.generate_bars_chart(mdata["cdata"]),
     }
     if show_dca and dca_data:
-        chart_paths["dca"] = chart_maker.generate_dca_chart(dca_data["portfolio"], now_tw)
+        try:
+            chart_paths["dca"] = chart_maker.generate_dca_chart(dca_data["portfolio"], now_tw)
+        except Exception as error:
+            print(
+                "[DCA] DCA chart generation failed; omitting the optional DCA "
+                f"segment and continuing the daily episode: {error}"
+            )
+            dca_data = {}
+            show_dca = False
+            config["show_dca"] = False
+            config["SLIDE_COUNT"] = 14
 
     # ── 3. 呼叫 Gemini AI 產製逐字稿與對話腳本 ────────────────
     print("[3/5] 呼叫 Gemini 生成雙人對話腳本與摘要...")
