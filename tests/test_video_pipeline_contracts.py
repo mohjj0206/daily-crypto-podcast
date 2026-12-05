@@ -87,6 +87,25 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("if publish_engagement:", uploader)
         self.assertIn("if add_to_playlist:", uploader)
 
+    def test_all_four_programmes_use_shared_youtube_upload_lifecycle(self):
+        daily = Path("build_and_upload.py").read_text(encoding="utf-8")
+        story = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        special = Path("build_special_topic.py").read_text(encoding="utf-8")
+        uploader = Path("youtube_uploader.py").read_text(encoding="utf-8")
+        tutorial_upload = uploader[uploader.index("def upload_tutorial_video("):]
+        self.assertIn("youtube_uploader.upload_episode_outputs(", daily)
+        self.assertIn("youtube_uploader.upload_episode_outputs(", story)
+        self.assertIn("youtube_uploader.upload_episode_outputs(", special)
+        self.assertIn("youtube_uploader.upload_tutorial_video(", special)
+        self.assertIn("result = upload_episode_outputs(", tutorial_upload)
+        self.assertNotIn("_insert_video(", tutorial_upload)
+        self.assertNotIn("upload_short_video(", tutorial_upload)
+        self.assertIn('main_asset="教學長片"', tutorial_upload)
+        self.assertIn('main_thumbnail_asset="教學縮圖"', tutorial_upload)
+        self.assertIn('short_upload_asset="教學Shorts"', tutorial_upload)
+        self.assertIn("playlist_after_shorts=True", tutorial_upload)
+        self.assertIn("create_playlist_if_missing=True", tutorial_upload)
+
     def test_all_four_main_programmes_use_shared_narrated_output_finalizer(self):
         for path in (
             "media/main_renderer.py",
