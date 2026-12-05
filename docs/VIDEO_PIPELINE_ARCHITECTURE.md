@@ -612,3 +612,13 @@ global B-roll engine. The existing `tutorial_broll_episode.json` and
 `tutorial_broll_audit.json` outputs remain intact for QA and diagnostics.
 Daily and Mini Story rendering and publishing entry points are not changed by
 this consolidation.
+
+
+## Tutorial B-roll publish manifest
+
+Tutorial's publish/release bundle now consumes the canonical B-roll inventory
+and attribution produced by `ProductionCore`. The episode and preview manifest
+sidecars are generated through the same report API; the publishing layer no
+longer invokes the legacy `write_broll_report()` helper or independently
+reconstructs source attribution. Daily and Mini Story entrypoints and their
+existing production sequence are unchanged.
