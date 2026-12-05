@@ -655,3 +655,14 @@ playlist remain programme-specific inputs. The shared uploader accepts custom
 Shorts descriptions/tags and playlist policy, preserving the Tutorial-specific
 unlisted privacy, metadata asset labels and the existing playlist insertion
 order. Daily, Mini Story and Special Topic retain their existing defaults.
+
+
+## Shared Release-preview publishing
+
+The manual GitHub Release preview publisher now delegates the main upload,
+thumbnail, optional portrait Shorts, playlist and first-comment steps to
+`youtube_uploader.upload_episode_outputs()`. The preview bundle remains the
+source of truth for each programme's title, description, tags and first
+comment; the selected privacy status is passed through unchanged. Shorts
+failure is isolated after a successful main upload, and the preview publisher
+retains its QA preflight before creating the YouTube client.
