@@ -543,10 +543,12 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         ):
             source = Path(path).read_text(encoding="utf-8")
             self.assertIn("verify_media_output", source, path)
-        for path in ("media/tutorial_episode.py", "media/tutorial_short.py"):
-            source = Path(path).read_text(encoding="utf-8")
-            self.assertIn("production_core.validate_output(", source, path)
-            self.assertNotIn("verify_media_output(", source, path)
+        tutorial_main = Path("media/tutorial_episode.py").read_text(encoding="utf-8")
+        tutorial_short = Path("media/tutorial_short.py").read_text(encoding="utf-8")
+        self.assertIn("production_core.validate_output(", tutorial_main)
+        self.assertNotIn("verify_media_output(", tutorial_main)
+        self.assertIn("finalize_short_output(", tutorial_short)
+        self.assertNotIn("verify_media_output(", tutorial_short)
         short_source = Path("media/short_renderer.py").read_text(encoding="utf-8")
         short_output = Path("media/short_output.py").read_text(encoding="utf-8")
         self.assertIn("finalize_short_output(", short_source)
