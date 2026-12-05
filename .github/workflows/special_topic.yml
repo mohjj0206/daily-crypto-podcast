@@ -120,30 +120,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          FILES=()
-          [ -f tutorial_main.mp4 ] && FILES+=(tutorial_main.mp4)
-          [ -f tutorial_short.mp4 ] && FILES+=(tutorial_short.mp4)
-          [ -f thumb_tutorial.jpg ] && FILES+=(thumb_tutorial.jpg)
-          [ -f tutorial_chart.png ] && FILES+=(tutorial_chart.png)
-          [ -f transcript.txt ] && FILES+=(transcript.txt)
-          [ -f youtube_metadata.txt ] && FILES+=(youtube_metadata.txt)
-          [ -f publish_bundle.json ] && FILES+=(publish_bundle.json)
-          [ -f production_qa_report.json ] && FILES+=(production_qa_report.json)
-          [ -f production_learning_report.json ] && FILES+=(production_learning_report.json)
-          [ -f production_failure_report.json ] && FILES+=(production_failure_report.json)
-          [ -f tutorial_broll_manifest.json ] && FILES+=(tutorial_broll_manifest.json)
-          [ -f topic_broll_manifest.json ] && FILES+=(topic_broll_manifest.json)
-
-          if [ ${#FILES[@]} -gt 0 ]; then
-            PREVIEW_TAG="latest-preview-tutorial"
-            echo "正在發布常青教學預覽至 ${PREVIEW_TAG} Release..."
-            gh release view "${PREVIEW_TAG}" >/dev/null 2>&1 || gh release create "${PREVIEW_TAG}" --target "${GITHUB_SHA}" --title "常青教學 Preview" --notes "Pipeline: tutorial\nRun: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}\nCommit: ${GITHUB_SHA}"
-            python3 -m scripts.github_release_upload "${PREVIEW_TAG}" "${FILES[@]}"
-            echo "預覽 Release：${PREVIEW_TAG}"
-            echo "YouTube 發布時，Workflow 選擇 tutorial。" >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "找不到預覽影音檔案，略過 Release 發布。"
-          fi
+          python3 -m scripts.publish_preview_release tutorial
+          echo "YouTube 發布時，Workflow 選擇 tutorial。" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload test preview artifacts
         if: ${{ always() }}

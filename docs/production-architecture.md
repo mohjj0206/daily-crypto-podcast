@@ -123,3 +123,10 @@ Tutorial main and optional Shorts uploads now use the shared
 asset labels and the evergreen playlist remain configuration; shared code owns
 upload confirmation, thumbnail handling, portrait validation and Shorts
 failure isolation.
+
+
+GitHub Release preview publication now uses one shared script for Daily, Mini
+Story and Tutorial. Programme-specific release tags, titles and artifact
+allowlists remain explicit profiles; the shared layer owns release lookup,
+creation, and bounded asset upload. Existing workflow success/TEST_MODE gates
+and Daily legacy output-name normalization are preserved.

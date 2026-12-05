@@ -83,13 +83,35 @@ class WorkflowSafetyContractTests(unittest.TestCase):
             )
 
     def test_preview_release_requires_success_and_non_test_run(self):
-        expected_files = {".github/workflows/render.yml":"daily_main.mp4", ".github/workflows/minimal_story.yml":"story_main.mp4", ".github/workflows/special_topic.yml":"tutorial_main.mp4"}
-        for path, filename in expected_files.items():
+        expected = {
+            ".github/workflows/render.yml": ("daily_main.mp4", "daily"),
+            ".github/workflows/minimal_story.yml": ("story_main.mp4", "story"),
+            ".github/workflows/special_topic.yml": ("tutorial_main.mp4", "tutorial"),
+        }
+        for path, (filename, pipeline) in expected.items():
             source = self._read(path)
-            expected = "if: " + "$" + "{{ success() && inputs.test_mode != true && hashFiles('" + filename + "') != '' }}"
-            self.assertIn(expected, source, path)
+            condition = "if: " + "$" + "{{ success() && inputs.test_mode != true && hashFiles('" + filename + "') != '' }}"
+            self.assertIn(condition, source, path)
             self.assertIn('id: publish_preview', source, path)
-            self.assertIn('python3 -m scripts.github_release_upload "${PREVIEW_TAG}" "${FILES[@]}"', source, path)
+            self.assertIn(f"python3 -m scripts.publish_preview_release {pipeline}", source, path)
+            self.assertNotIn("gh release create", source, path)
+            self.assertNotIn("FILES=()", source, path)
+
+    def test_shared_preview_release_publisher_preserves_distinct_programme_profiles(self):
+        source = self._read("scripts/publish_preview_release.py")
+        for required in (
+            '"daily":',
+            '"story":',
+            '"tutorial":',
+            '"latest-preview-daily"',
+            '"latest-preview-story"',
+            '"latest-preview-tutorial"',
+            '"daily_slide_layout_audit.jsonl"',
+            '"story_scene_preflight.json"',
+            '"topic_broll_manifest.json"',
+            "upload_release_assets(",
+        ):
+            self.assertIn(required, source)
 
     def test_all_production_workflows_use_shared_media_cache_persistence_action(self):
         action = self._read(".github/actions/persist-production-media/action.yml")
@@ -156,9 +178,13 @@ class WorkflowSafetyContractTests(unittest.TestCase):
         )
 
     def test_each_pipeline_uses_a_separate_preview_release(self):
-        expected_tags = {".github/workflows/render.yml":'PREVIEW_TAG="latest-preview-daily"', ".github/workflows/minimal_story.yml":'PREVIEW_TAG="latest-preview-story"', ".github/workflows/special_topic.yml":'PREVIEW_TAG="latest-preview-tutorial"'}
-        for path, tag in expected_tags.items():
-            self.assertIn(tag, self._read(path), path)
+        source = self._read("scripts/publish_preview_release.py")
+        for tag in (
+            '"latest-preview-daily"',
+            '"latest-preview-story"',
+            '"latest-preview-tutorial"',
+        ):
+            self.assertIn(tag, source)
 
     def test_publish_workflow_requires_pipeline_selection_and_defaults_unlisted(self):
         source = self._read(".github/workflows/publish_youtube.yml")
