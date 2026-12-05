@@ -918,14 +918,16 @@ class BrollQueryLearningTests(unittest.TestCase):
     def test_broll_history_is_saved_even_when_render_fails(self):
         from pathlib import Path
 
+        action = Path(".github/actions/persist-production-media/action.yml").read_text(encoding="utf-8")
+        self.assertIn("- name: Save cross-episode B-roll history", action)
+        self.assertIn("if: ${{ always() && inputs.test-mode != 'true' }}", action)
         for path in (
             ".github/workflows/render.yml",
             ".github/workflows/minimal_story.yml",
             ".github/workflows/special_topic.yml",
         ):
             source = Path(path).read_text(encoding="utf-8")
-            section = source.split("- name: Save cross-episode B-roll history", 1)[1].split("\n      - name:", 1)[0]
-            self.assertIn("if: ${{ always() && inputs.test_mode != true }}", section, path)
+            self.assertIn("uses: ./.github/actions/persist-production-media", source, path)
 
 
 if __name__ == "__main__":
