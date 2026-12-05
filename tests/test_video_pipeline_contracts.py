@@ -140,8 +140,17 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
 
     def test_other_programmes_keep_using_the_same_shared_broll_policy(self):
         special = Path("build_special_topic.py").read_text(encoding="utf-8")
-        self.assertIn("fetch_broll_reel(broll_engine,", special)
-        self.assertNotIn("broll_engine.fetch_pixabay_broll_reel(", special)
+        special_run = special[special.index("def run_coin_special():"):special.index(chr(10) + "def _load_json(")]
+        self.assertIn("production_core.resolve_scene_asset(", special_run)
+        self.assertNotIn("fetch_broll_reel(", special_run)
+        self.assertNotIn("broll_engine.fetch_pixabay_broll_reel(", special_run)
+        self.assertIn('production_core.begin_broll_output("main")', special_run)
+        self.assertIn("production_core.write_broll_output_report(", special_run)
+        self.assertIn("production_core.write_broll_episode_report(", special_run)
+        self.assertIn("production_core.write_broll_audit_report(", special_run)
+        self.assertNotIn("write_broll_report(", special_run)
+        self.assertNotIn("get_episode_stats(", special_run)
+        self.assertNotIn("get_episode_manifest(", special_run)
         for path in ("media/tutorial_episode.py", "media/tutorial_short.py"):
             source = Path(path).read_text(encoding="utf-8")
             self.assertIn("production_core.resolve_scene_asset(", source, path)
