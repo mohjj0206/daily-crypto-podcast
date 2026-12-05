@@ -352,9 +352,16 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             "media/tutorial_episode.py": ('"tutorial_broll_manifest.json"', '"tutorial_main.mp4"'),
             "media/tutorial_short.py": ('"tutorial_short_broll_manifest.json"', '"tutorial_short.mp4"'),
         }
+        core = Path("media/production_core.py").read_text(encoding="utf-8")
+        self.assertIn("def audit_outputs(", core)
+        self.assertIn("attach_output_validation(", core)
         for path, expected in contracts.items():
             source = Path(path).read_text(encoding="utf-8")
-            self.assertIn("attach_output_validation", source, path)
+            if path in ("build_and_upload.py", "build_minimal_story.py"):
+                self.assertIn("production_core.audit_outputs(", source, path)
+                self.assertNotIn("attach_output_validation(", source, path)
+            else:
+                self.assertIn("attach_output_validation(", source, path)
             for token in expected:
                 self.assertIn(token, source, path)
 
