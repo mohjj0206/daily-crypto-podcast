@@ -480,3 +480,19 @@ video. Daily keeps its stream-copy sequence without explicit per-scene durations
 Mini Story keeps its explicit frame-derived durations. The assembler does not
 retime, re-encode, alter scene order, or change either programme's editorial
 timeline.
+
+
+## Shared portrait Shorts capture lifecycle
+
+Daily Shorts and Mini Story Shorts now use `BrowserVideoCapture` for the
+Playwright recording context, viewport/recording dimensions, context shutdown,
+recording-path resolution and temporary-directory lifetime. Each programme
+retains its own HTML composition, animation/reveal clock, preroll strategy,
+subtitle event construction, FFmpeg filter graph and editorial selection logic.
+The recording is encoded before the shared temporary directory is released.
+
+Mini Story Shorts also uses `assemble_episode_segments` for its ordered
+vertical scene clips, preserving each rendered clip's narration duration.
+This shares input validation and concat-manifest handling without changing
+page-selection policy, subtitle rebasing, speaker/reaction timeline or final
+portrait output checks.
