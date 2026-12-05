@@ -192,36 +192,25 @@ def main():
     if enable_yt:
         print("[5/5] 上傳至 YouTube 並發布頻道互動...")
         youtube = youtube_uploader.build_youtube_client()
-        main_video_id = youtube_uploader.upload_main_video(
+        upload_result = youtube_uploader.upload_episode_outputs(
             youtube,
-            video_path=main_render["output_path"],
+            main_video_path=main_render["output_path"],
             thumb_path=main_render["thumb_path"],
-            title=yt_title,
-            description=yt_description,
+            main_title=yt_title,
+            main_description=yt_description,
             tags=["比特幣", "加密貨幣", "BTC", "ETH", "SOL", "技術分析", "均線", "RSI", "幣看趨勢"],
             show_dca=show_dca,
             cur_p=mdata["cur_p"],
             btc_pct=mdata["btc_pct"],
             fng_num=mdata["fng_num"],
             is_test=is_test,
+            short_video_path=short_video_path,
+            short_title=short_title,
+            today_str=today_str,
+            short_description_suffix=broll_credits,
+            short_asset="Daily Shorts",
         )
-
-        if short_video_path:
-            try:
-                youtube_uploader.upload_short_video(
-                    youtube,
-                    short_path=short_video_path,
-                    main_video_id=main_video_id,
-                    cur_p=mdata["cur_p"],
-                    fng_num=mdata["fng_num"],
-                    today_str=today_str,
-                    short_title=short_title,
-                    description_suffix=broll_credits,
-                )
-            except Exception as error:
-                print(f"::warning::主片已上傳，但 Shorts 上傳失敗；不影響主片：{type(error).__name__}: {error}")
-        else:
-            print("[Shorts] 本次沒有合格短片，僅上傳主片。")
+        main_video_id = upload_result["main_video_id"]
     else:
         print("[5/5] ENABLE_YOUTUBE_UPLOAD!=true，完全跳過 YouTube 授權與上傳，保留成片供 GitHub Releases 預覽。")
         main_video_id = "PREVIEW_NO_UPLOAD"
