@@ -265,7 +265,7 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("expected_dimensions=(1080, 1920)", uploader)
         self.assertIn("expected_dimensions=(1080, 1920)", preview)
 
-    def test_minimal_shorts_never_fills_with_generic_broll_or_fails_on_optional_media):
+    def test_minimal_shorts_never_fills_with_generic_broll_or_fails_on_optional_media(self):
         source = Path("build_minimal_story.py").read_text(encoding="utf-8")
         self.assertNotIn('["cryptocurrency technology", "financial market screens"]', source)
         self.assertIn("改用原生動態背景；不以無關素材補位", source)
