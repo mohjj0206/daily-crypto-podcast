@@ -40,10 +40,10 @@ Programme-specific code may supply callbacks, paths, timing inputs, layout data 
 
 ## Non-negotiable regression rules
 
-- Daily Main, Daily Shorts, Mini Story Main, Mini Story Shorts, Tutorial Main and Tutorial Shorts must all use the named output-scope API.
+- Daily Main, Daily Shorts, Mini Story Main, Mini Story Shorts, Special Topic Main, Tutorial Main and Tutorial Shorts must all use the named output-scope API.
 - No renderer/orchestrator may call `broll_engine.reset_episode_rotation()`, `get_episode_manifest()`, `get_episode_audit()`, `get_episode_stats()`, `get_episode_audit_summary()` or the private API-key accessor.
 - No pipeline may hand-assemble an episode-wide B-roll report or audit sidecar.
-- Main and Shorts reports remain independently scoped; the episode report includes all successful outputs, including Tutorial.
+- Main and Shorts reports remain independently scoped; the episode report includes all successful outputs, including Special Topic and Tutorial.
 - A change to a shared concern must be implemented and tested in `ProductionCore`, not separately in Daily and Mini Story.
 - Keep programme-specific visual/editorial differences intentional. Do not force identical slide design or Shorts content merely to claim shared architecture.
 
