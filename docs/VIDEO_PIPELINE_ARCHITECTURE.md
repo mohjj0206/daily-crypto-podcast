@@ -577,3 +577,20 @@ Daily and Mini Story. It retains the 1080×1920 portrait output, silent
 three-second mascot outro, existing narration duration and 0.5-second
 final-duration tolerance. Its outro artifact has a Tutorial-specific filename
 to avoid collisions with other programme outputs.
+
+
+## Shared final mux and acceptance boundary
+
+Daily and Mini Story retain the existing finalize_narrated_output() path,
+which performs their voice/music bed mix before host composition. Special Topic
+and Tutorial already create their complete narration/music audio tracks during
+their programme-specific audio preparation; they now use
+ProductionCore.finalize_composed_output() for the common final host/reaction
+composition, subtitle mux, ffprobe acceptance and integrity report. This new
+path does not re-mix or retime their prepared audio.
+
+The migration preserves each programme's audio file, subtitle file, speaker
+timeline, mascot reaction report identity, output filename and existing
+duration policy. Special Topic retains its prior audio-presence validation
+without adding a guessed expected duration. Tutorial retains its existing
+expected-duration calculation and 1.25-second tolerance.
