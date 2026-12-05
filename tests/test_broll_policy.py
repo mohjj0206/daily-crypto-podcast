@@ -87,7 +87,7 @@ class BrollPolicyTests(unittest.TestCase):
         self.assertIn("write_broll_episode_report(", special_run)
         self.assertIn("write_broll_audit_report(", special_run)
         self.assertNotIn("write_broll_report(", special_run)
-        self.assertIn("write_broll_report(", special)  # Tutorial publish compatibility path remains separate.
+        self.assertNotIn("write_broll_report(", special)  # Tutorial publish manifest now comes from ProductionCore.
         self.assertIn("tutorial_broll_manifest.json", tutorial_main)
         self.assertIn("tutorial_short_broll_manifest.json", tutorial_short)
         self.assertIn("format_broll_attribution(", daily)
