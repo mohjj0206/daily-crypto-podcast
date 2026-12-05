@@ -478,7 +478,7 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
                 0,
                 "",
                 short_title="EP01 精華 #Shorts",
-                description="完整教學：{main_video_url}\\n\\n▶️ 預覽：{short_main_url}",
+                description="完整教學：{main_video_url}\n\n▶️ 預覽：{short_main_url}",
                 tags=["Shorts", "幣看深潛"],
                 asset="教學Shorts",
             )
@@ -491,7 +491,7 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
         metadata.assert_called_once_with(
             "教學Shorts",
             "EP01 精華 #Shorts",
-            "完整教學：https://www.youtube.com/watch?v=aB3_xYz-901\\n\\n▶️ 預覽：https://youtu.be/aB3_xYz-901",
+            "完整教學：https://www.youtube.com/watch?v=aB3_xYz-901\n\n▶️ 預覽：https://youtu.be/aB3_xYz-901",
             "a",
         )
         insert.assert_called_once_with(
