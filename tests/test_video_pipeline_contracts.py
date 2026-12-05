@@ -65,8 +65,30 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("begin_episode(plan=production_plan)", tutorial)
         self.assertIn("ProductionPlan.from_special_topic(", special)
         self.assertIn("begin_episode(plan=production_plan)", special)
-        self.assertNotIn("production_core.begin_episode()\\n", tutorial)
-        self.assertNotIn("production_core.begin_episode()\\n", special)
+
+    def test_special_topic_and_tutorial_plans_validate_their_native_inputs(self):
+        from media.production_plan import ProductionPlan
+
+        special = ProductionPlan.from_special_topic(
+            [("研究背景", {}, {}), ("市場影響", {}, {})],
+            [("女", "先看這次事件的背景。"), ("男", "再看市場影響。")],
+            title="Special Topic", coin_code="BTC",
+        )
+        tutorial = ProductionPlan.from_tutorial(
+            {"title": "風險管理入門"},
+            [
+                {"title": "風險定義", "layout": "evidence",
+                 "lines": [{"role": "女", "text": "風險不是單一價格。"}]},
+                {"title": "部位控制", "layout": "process",
+                 "lines": [{"role": "男", "text": "先設定可承受損失。"}]},
+            ],
+        )
+        self.assertIs(special.validate_for("special_topic"), special)
+        self.assertIs(tutorial.validate_for("tutorial"), tutorial)
+        self.assertEqual((special.scene_count, special.narration_segment_count), (2, 2))
+        self.assertEqual((tutorial.scene_count, tutorial.narration_segment_count), (2, 2))
+        self.assertEqual(special.summary()["qa_profile"], "special_topic")
+        self.assertEqual(tutorial.summary()["qa_profile"], "tutorial")
 
     def test_daily_mini_story_and_tutorial_share_browser_recording_lifecycle(self):
         for path in (
