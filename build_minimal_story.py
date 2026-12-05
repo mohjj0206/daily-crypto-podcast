@@ -2679,10 +2679,14 @@ def main():
     print("[Minimal 3/4] 合成完整資訊圖解主片與 Shorts...")
     main_result = render_main_story(story, production_core=production_core)
     create_thumbnail(story, production_core=production_core)
+    short_render_validation = {}
     short_result = production_core.render_optional_output(
         lambda: render_short_story(story, main_result, production_core=production_core),
         "story_short.mp4",
         "Minimal Story Shorts",
+        validate=lambda _result: short_render_validation.update(
+            result=_validate_story_video("story_short.mp4", "極簡故事 Shorts", production_core)
+        ),
     )
     short_total = float(short_result or 0.0)
     short_video_path = "story_short.mp4" if short_result is not None else None
@@ -2713,11 +2717,7 @@ def main():
         "main": _validate_story_video("story_main.mp4", "極簡故事主片", production_core),
     }
     if short_video_path and os.path.isfile(short_video_path):
-        try:
-            render_validation["short"] = _validate_story_video(short_video_path, "極簡故事 Shorts", production_core)
-        except Exception as short_error:
-            print(f"::warning::Minimal Story Shorts 驗收失敗，略過短片上傳；主片不受影響：{type(short_error).__name__}: {short_error}")
-            short_video_path = None
+        render_validation["short"] = short_render_validation["result"]
     production_core.audit_outputs(
         "story_broll_manifest.json",
         {"main": {"path": "story_main.mp4", "tolerance": 1.25}},

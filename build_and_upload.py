@@ -124,13 +124,16 @@ def main():
             sdata, mdata, dca_data, chart_paths, config,
             production_core=production_core,
         )
-        short_video_path = None
+        short_render_validation = {}
         short_video_path = production_core.render_optional_output(
             lambda: media_engine.render_short_video(
                 sdata, mdata, config, production_core=production_core
             ),
             "short.mp4",
             "Daily Shorts",
+            validate=lambda path: short_render_validation.update(
+                result=_validate_video_output(path, "每日 Shorts", production_core)
+            ),
         )
         if short_video_path:
             print(f"[Shorts] 短片渲染完成：{short_video_path}")
@@ -149,11 +152,7 @@ def main():
         "main": _validate_video_output(main_render.get("output_path"), "每日主片", production_core),
     }
     if short_video_path:
-        try:
-            render_validation["short"] = _validate_video_output(short_video_path, "每日 Shorts", production_core)
-        except Exception as short_error:
-            print(f"::warning::Shorts 驗收失敗，略過短片上傳；主片不受影響：{type(short_error).__name__}: {short_error}")
-            short_video_path = None
+        render_validation["short"] = short_render_validation["result"]
     # 將兩支實際成片的 ffprobe 結果回寫各自視覺報告及整集素材報告。
     production_core.audit_outputs(
         "main_broll_manifest.json",

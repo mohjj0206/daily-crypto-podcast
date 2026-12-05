@@ -242,24 +242,27 @@ def render_tutorial_episode(
         {"main": {"path": "tutorial_main.mp4", "expected_duration": expected_main_duration,
                   "tolerance": 1.25}},
     )
-    short_path = None
-    short_duration = 0.0
-    try:
-        short_path, short_duration = render_tutorial_short(tutorial, production_core=production_core)
-        short_duration = production_core.validate_output(
-            short_path, "tutorial shorts",
-            expected_duration=short_duration, tolerance=0.5,
-            expected_dimensions=(1080, 1920),
-        )
-        print(f"[Tutorial Render QA] Shorts 通過：{short_duration:.2f}s")
-    except Exception as short_error:
-        # 教學主片已完成並通過驗收；Shorts 是可選產物，失敗不回滾主片。
-        for partial_path in ("tutorial_short.mp4", "tutorial_short_visual.mp4"):
-            if os.path.exists(partial_path):
-                os.remove(partial_path)
+    short_validation = {}
+    short_result = production_core.render_optional_output(
+        lambda: render_tutorial_short(tutorial, production_core=production_core),
+        "tutorial_short.mp4",
+        "Tutorial Shorts",
+        validate=lambda result: short_validation.update(
+            duration=production_core.validate_output(
+                result[0], "tutorial shorts",
+                expected_duration=result[1], tolerance=0.5,
+                expected_dimensions=(1080, 1920),
+            )
+        ),
+        cleanup_paths=("tutorial_short.mp4", "tutorial_short_visual.mp4"),
+    )
+    if short_result is None:
         short_path = None
         short_duration = 0.0
-        print(f"::warning::教學 Shorts 製作或驗收失敗，略過短片：{type(short_error).__name__}: {short_error}")
+    else:
+        short_path = short_result[0]
+        short_duration = short_validation["duration"]
+        print(f"[Tutorial Render QA] Shorts 通過：{short_duration:.2f}s")
     episode_broll_report = production_core.write_broll_episode_report(
         "tutorial_broll_episode.json",
         extra={"main_output": "tutorial_main.mp4", "short_output": short_path},
