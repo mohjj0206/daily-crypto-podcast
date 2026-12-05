@@ -51,76 +51,10 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git -C "$GITHUB_WORKSPACE" rev-parse --show-toplevel >/dev/null
 
-      - name: Prepare persistent B-roll history
-        id: prepare_history
-        run: |
-          mkdir -p assets
-          touch assets/broll_history.json
-          touch assets/production_learning_history.json
-
-      - name: Restore latest YouTube audience analytics
-        uses: actions/cache/restore@v4
+      - name: Prepare shared production environment
+        uses: ./.github/actions/prepare-production-environment
         with:
-          path: |
-            assets/youtube_analytics_report.json
-            assets/youtube_analytics_history.json
-          key: youtube-analytics-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            youtube-analytics-v1-${{ runner.os }}-
-      - name: Restore cross-run production learning history
-        id: restore_learning_cache
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            history_db
-            assets/production_learning_history.json
-            assets/broll_learning_policy.json
-          key: production-learning-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            production-learning-v1-${{ runner.os }}-
-      - name: Restore cross-episode B-roll history
-        uses: actions/cache/restore@v4
-        with:
-          path: assets/broll_history.json
-          key: broll-history-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            broll-history-v1-${{ runner.os }}-
-
-      - name: Prepare media asset library cache
-        run: |
-          mkdir -p .asset-library-cache assets/media_library assets/coin_icons
-
-      - name: Restore encrypted media asset library
-        uses: actions/cache/restore@v4
-        with:
-          path: .asset-library-cache/
-          key: media-library-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            media-library-v1-${{ runner.os }}-
-
-      - name: Unlock reusable media assets
-        env:
-          ASSET_LIBRARY_KEY: ${{ secrets.ASSET_LIBRARY_KEY }}
-        run: |
-          if [ -z "$ASSET_LIBRARY_KEY" ]; then
-            echo "::warning::尚未設定 ASSET_LIBRARY_KEY；本次仍可下載並使用素材，但不會跨次保存素材檔。"
-            exit 0
-          fi
-          if [ -s .asset-library-cache/library.tar.gz.enc ] && [ -s .asset-library-cache/library.tar.gz.enc.hmac ]; then
-            expected="$(cat .asset-library-cache/library.tar.gz.enc.hmac)"
-            actual="$(openssl dgst -sha256 -hmac "$ASSET_LIBRARY_KEY" .asset-library-cache/library.tar.gz.enc | awk '{print $NF}')"
-            if [ "$expected" != "$actual" ]; then
-              echo "::warning::素材庫完整性驗證失敗或加密金鑰已變更；捨棄舊快取並從空素材庫繼續。"
-              rm -f .asset-library-cache/library.tar.gz.enc .asset-library-cache/library.tar.gz.enc.hmac
-            else
-              openssl enc -d -aes-256-cbc -pbkdf2 -in .asset-library-cache/library.tar.gz.enc -out .asset-library-cache/library.tar.gz -pass env:ASSET_LIBRARY_KEY
-              tar -xzf .asset-library-cache/library.tar.gz -C .
-              rm -f .asset-library-cache/library.tar.gz
-              echo "已驗證並還原加密素材庫。"
-            fi
-          else
-            echo "尚無既有素材庫，將從空素材庫開始累積。"
-          fi
+          asset-library-key: ${{ secrets.ASSET_LIBRARY_KEY }}
 
       - name: Restore CLIP visual model cache
         uses: actions/cache/restore@v4
