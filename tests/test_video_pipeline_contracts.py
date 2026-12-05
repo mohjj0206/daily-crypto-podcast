@@ -103,6 +103,17 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("create_short_outro_video(", helper)
         self.assertIn("normalize_short_audio_for_concat(", helper)
 
+    def test_daily_and_mini_story_route_post_render_qa_through_production_core(self):
+        daily = Path("build_and_upload.py").read_text(encoding="utf-8")
+        story = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        core = Path("media/production_core.py").read_text(encoding="utf-8")
+        for source in (daily, story):
+            self.assertIn("production_core.audit_outputs(", source)
+            self.assertNotIn("attach_output_validation(", source)
+        self.assertIn("def audit_outputs(", core)
+        self.assertIn("attach_output_validation(", core)
+        self.assertIn("self._record_output_validation(", core)
+
     def test_daily_and_mini_story_use_shared_episode_upload_orchestrator(self):
         daily = Path("build_and_upload.py").read_text(encoding="utf-8")
         story = Path("build_minimal_story.py").read_text(encoding="utf-8")
@@ -341,9 +352,16 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             "media/tutorial_episode.py": ('"tutorial_broll_manifest.json"', '"tutorial_main.mp4"'),
             "media/tutorial_short.py": ('"tutorial_short_broll_manifest.json"', '"tutorial_short.mp4"'),
         }
+        core = Path("media/production_core.py").read_text(encoding="utf-8")
+        self.assertIn("def audit_outputs(", core)
+        self.assertIn("attach_output_validation(", core)
         for path, expected in contracts.items():
             source = Path(path).read_text(encoding="utf-8")
-            self.assertIn("attach_output_validation", source, path)
+            if path in ("build_and_upload.py", "build_minimal_story.py"):
+                self.assertIn("production_core.audit_outputs(", source, path)
+                self.assertNotIn("attach_output_validation(", source, path)
+            else:
+                self.assertIn("attach_output_validation(", source, path)
             for token in expected:
                 self.assertIn(token, source, path)
 

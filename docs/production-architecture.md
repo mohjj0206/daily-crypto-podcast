@@ -14,6 +14,7 @@ Daily and Mini Story are editorial formats, not separate media-production engine
 6. All B-roll requests use `resolve_scene_asset()`. Renderers must not call B-roll engine search, ledger, audit or statistics APIs directly.
 7. Each output writes its scoped report with `write_broll_output_report()`. The episode entry point writes the aggregate with `write_broll_episode_report()` and its sidecar with `write_broll_audit_report()`.
 8. Main narrated outputs use `finalize_narrated_output()`. Every final media file uses `validate_output()`. Optional Shorts use `render_optional_output()` so a Shorts failure cannot invalidate a successfully rendered main video.
+9. Every programme routes post-render visual/editorial QA through `ProductionCore.audit_outputs()`; the core registers the same ffprobe acceptance in its output registry so downstream consumers use one authoritative record.
 
 ## Shared responsibilities (one implementation only)
 
