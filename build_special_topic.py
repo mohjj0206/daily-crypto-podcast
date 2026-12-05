@@ -1165,6 +1165,7 @@ def upload_video(coin_code, title, dialogue_end, intro_duration, has_intro, slid
         publish_engagement=False,
         add_to_playlist=False,
         main_asset="Special Topic",
+        main_thumbnail_asset="專題縮圖",
     )
     video_id = upload_result["main_video_id"]
     print(f"專題已上傳並設定縮圖，YouTube Video ID：{video_id}")
