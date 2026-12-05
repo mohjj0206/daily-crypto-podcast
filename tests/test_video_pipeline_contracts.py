@@ -69,6 +69,26 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("render_optional_output(", daily_entry)
         self.assertIn("render_optional_output(", story)
 
+    def test_all_four_programmes_use_shared_youtube_episode_orchestrator(self):
+        daily = Path("build_and_upload.py").read_text(encoding="utf-8")
+        story = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        special = Path("build_special_topic.py").read_text(encoding="utf-8")
+        uploader = Path("youtube_uploader.py").read_text(encoding="utf-8")
+        self.assertIn("upload_episode_outputs(", daily)
+        self.assertIn("upload_episode_outputs(", story)
+        self.assertIn("upload_episode_outputs(", special)
+        self.assertIn("def upload_tutorial_video(", uploader)
+        tutorial_start = uploader.index("def upload_tutorial_video(")
+        tutorial_uploader = uploader[tutorial_start:]
+        self.assertIn("result = upload_episode_outputs(", tutorial_uploader)
+        self.assertIn('short_description_template=short_description_template', tutorial_uploader)
+        self.assertIn('short_tags=["Shorts", "幣看深潛"]', tutorial_uploader)
+        self.assertIn('add_to_playlist=False', tutorial_uploader)
+        self.assertIn("add_video_to_playlist(", tutorial_uploader)
+        self.assertIn("def upload_episode_outputs(", uploader)
+        self.assertIn("description_template=short_description_template", uploader)
+        self.assertIn("privacy_status=short_privacy_status or privacy_status", uploader)
+
     def test_special_topic_uses_shared_youtube_publishing_lifecycle(self):
         special = Path("build_special_topic.py").read_text(encoding="utf-8")
         uploader = Path("youtube_uploader.py").read_text(encoding="utf-8")
