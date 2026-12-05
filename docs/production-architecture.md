@@ -91,3 +91,11 @@ content-integrity update. Programme-specific mix and avatar-composition
 functions are injected as callbacks. Special Topic copies its already
 concatenated narration soundtrack unchanged into the finalizer input; Tutorial
 continues to use its existing bed-mix and lesson avatar compositor.
+
+
+Special Topic publishing now uses the common `youtube_uploader` lifecycle.
+The shared uploader accepts programme-specific privacy, engagement and
+playlist options so Special Topic preserves its existing unlisted-only upload
+policy without adding comments or playlist insertion. Metadata, upload
+confirmation and thumbnail handling are centralized; chapter generation,
+description content, tags and B-roll attribution remain programme-owned.

@@ -47,6 +47,49 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
             "landscape.mp4", require_audio=True, expected_dimensions=(1080, 1920)
         )
 
+    def test_youtube_client_respects_caller_upload_default(self):
+        with mock.patch("youtube_uploader.is_test_mode", return_value=False), \
+             mock.patch("youtube_uploader.youtube_upload_enabled", return_value=False) as enabled:
+            self.assertIsNone(youtube_uploader.build_youtube_client(default=True))
+        enabled.assert_called_once_with(default=True)
+
+    def test_main_upload_can_preserve_programme_specific_publish_policy(self):
+        youtube = mock.Mock()
+        with mock.patch("youtube_uploader._write_metadata") as metadata, \
+             mock.patch("youtube_uploader._insert_video", return_value="topic-video-id") as insert, \
+             mock.patch("youtube_uploader._print_studio_links"), \
+             mock.patch("youtube_uploader.upload_thumbnail") as thumbnail, \
+             mock.patch("youtube_uploader.publish_comment") as comment, \
+             mock.patch("youtube_uploader.add_video_to_playlist") as playlist:
+            result = youtube_uploader.upload_main_video(
+                youtube,
+                video_path="output_topic.mp4",
+                thumb_path="thumb_topic.jpg",
+                title="Special Topic",
+                description="Topic description",
+                tags=["BTC", "Special Topic"],
+                show_dca=False,
+                cur_p=0,
+                btc_pct=0.0,
+                fng_num=0,
+                is_test=False,
+                privacy_status="unlisted",
+                publish_engagement=False,
+                add_to_playlist=False,
+                asset="Special Topic",
+            )
+        self.assertEqual(result, "topic-video-id")
+        metadata.assert_called_once_with("Special Topic", "Special Topic", "Topic description", "w")
+        insert.assert_called_once_with(
+            youtube, "output_topic.mp4", "Special Topic", "Topic description",
+            ["BTC", "Special Topic"], "Special Topic", privacy_status="unlisted",
+        )
+        thumbnail.assert_called_once_with(
+            youtube, "topic-video-id", "thumb_topic.jpg", asset="封面縮圖"
+        )
+        comment.assert_not_called()
+        playlist.assert_not_called()
+
     def test_shared_insert_uses_requested_privacy_and_confirms_upload(self):
         youtube = mock.Mock()
         request = mock.Mock()
@@ -96,6 +139,50 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
             self.assertEqual(youtube_uploader.add_video_to_playlist(
                 youtube, "aB3_xYz-901", playlist_title="Tutorial", create_if_missing=True
             ), "PL_TUTORIAL")
+    def test_episode_upload_forwards_main_publish_policy(self):
+        youtube = object()
+        with mock.patch(
+            "youtube_uploader.upload_main_video", return_value="topic-video-id"
+        ) as upload_main, mock.patch("builtins.print"):
+            result = youtube_uploader.upload_episode_outputs(
+                youtube,
+                main_video_path="output_topic.mp4",
+                thumb_path="thumb_topic.jpg",
+                main_title="Special Topic",
+                main_description="Description",
+                tags=["BTC"],
+                show_dca=False,
+                cur_p=0,
+                btc_pct=0.0,
+                fng_num=0,
+                is_test=False,
+                privacy_status="unlisted",
+                publish_engagement=False,
+                add_to_playlist=False,
+                main_asset="Special Topic",
+            )
+        self.assertEqual(result["main_video_id"], "topic-video-id")
+        self.assertEqual(
+            upload_main.call_args.kwargs,
+            {
+                "video_path": "output_topic.mp4",
+                "thumb_path": "thumb_topic.jpg",
+                "title": "Special Topic",
+                "description": "Description",
+                "tags": ["BTC"],
+                "show_dca": False,
+                "cur_p": 0,
+                "btc_pct": 0.0,
+                "fng_num": 0,
+                "is_test": False,
+                "privacy_status": "unlisted",
+                "publish_engagement": False,
+                "add_to_playlist": False,
+                "asset": "Special Topic",
+                "thumbnail_asset": "封面縮圖",
+            },
+        )
+
     def test_episode_upload_keeps_main_success_when_optional_shorts_fails(self):
         with mock.patch(
             "youtube_uploader.upload_main_video", return_value="aB3_xYz-901"
