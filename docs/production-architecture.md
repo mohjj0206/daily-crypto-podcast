@@ -60,3 +60,10 @@ with the same neutral plan contract. Each programme supplies a dedicated
 adapter from its existing input shape; no workflow inputs or editorial schemas
 are merged. The plan is the common execution/telemetry boundary, not a shared
 story generator or a forced common slide design.
+
+
+Special Topic dialogue synthesis is now orchestrated by
+`ProductionCore.synthesize_segments()`. Its Neural2/Wavenet profile,
+1.2 speaking rate, text normalization and pronunciation rules remain
+programme-specific; only the shared TTS stage lifecycle and timing are
+centralized.
