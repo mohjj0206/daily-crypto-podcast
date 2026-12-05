@@ -2319,6 +2319,7 @@ def render_short_story(story, main_result, production_core=None):
         )
         try:
             clips = []
+            rendered_clip_durations = []
             short_visual_timeline = []
             short_visual_cursor = 0.0
             for i, item in enumerate(short_pages):
@@ -2408,6 +2409,7 @@ def render_short_story(story, main_result, production_core=None):
                         check=True,
                     )
                 clips.append(out)
+                rendered_clip_durations.append(float(clip_duration))
 
             broll_stats = production_core.get_broll_stats(short_broll_scope)[broll_engine.VERTICAL]
             if os.environ.get("PIXABAY_API_KEY", "").strip():
@@ -2440,8 +2442,8 @@ def render_short_story(story, main_result, production_core=None):
     )
     list_name = "story_short_concat.txt"
     short_clip_entries = [
-        (clip_path, float(page_item["dur"]))
-        for clip_path, page_item in zip(clips, short_pages)
+        (clip_path, clip_duration)
+        for clip_path, clip_duration in zip(clips, rendered_clip_durations)
     ]
     assemble_episode_segments(
         short_clip_entries,
