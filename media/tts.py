@@ -12,7 +12,7 @@ import urllib.request
 
 
 TTS_SSML_BYTE_LIMIT = 4500
-_EMOTION_TAG = re.compile(r"\[(excited|serious|analytical|debate)\]")
+_EMOTION_TAG = re.compile(r"\[(excited|serious|data|analytical|debate)\]")
 
 
 def _ssml_document(text, build_ssml_inner):

@@ -62,6 +62,12 @@ class TtsEmotionChunkTests(unittest.TestCase):
         self.assertTrue(any("[serious]" in chunk for chunk in chunks))
         self.assertTrue(any("[debate]" in chunk for chunk in chunks))
 
+    def test_data_emotion_marker_survives_chunking(self):
+        text = "[data]" + ("這項數據需要放慢說明，" * 500)
+        chunks = _split_tts_text(text, _identity_ssml)
+        self.assertGreater(len(chunks), 1)
+        self.assertTrue(all("[data]" in chunk for chunk in chunks))
+
 
 if __name__ == "__main__":
     unittest.main()

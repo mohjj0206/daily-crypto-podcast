@@ -67,13 +67,16 @@ def dark_css(has_broll=False):
 # 男主播唯一名稱為「比特汪」。任何「位元汪／位元犬」等錯誤譯名一律強制修正。
 _WRONG_DOG_NAME = re.compile(r"位元[汪犬]")
 
+# B 方案：一般分析接近 1.2x；重要數據與嚴肅風險保留較長閱讀／理解節奏。
+# 速度與音高／停頓一起調整，避免只加快語速卻失去角色情緒。
 _EMOTION = {
-    "excited": {"rate": "110%", "pitch": "+2.2st", "break": "120ms"},
-    "serious": {"rate": "96%", "pitch": "-2.0st", "break": "240ms"},
-    "analytical": {"rate": "103%", "pitch": "+0st", "break": "130ms"},
-    "debate": {"rate": "108%", "pitch": "+1.0st", "break": "80ms"},
+    "excited": {"rate": "120%", "pitch": "+2.2st", "break": "100ms"},
+    "serious": {"rate": "104%", "pitch": "-2.0st", "break": "260ms"},
+    "data": {"rate": "102%", "pitch": "-0.4st", "break": "280ms"},
+    "analytical": {"rate": "120%", "pitch": "+0st", "break": "120ms"},
+    "debate": {"rate": "112%", "pitch": "+1.0st", "break": "100ms"},
 }
-_EMOTION_TAG = re.compile(r"\[(excited|serious|analytical|debate)\]")
+_EMOTION_TAG = re.compile(r"\[(excited|serious|data|analytical|debate)\]")
 _NUMBER = re.compile(r"\$?\d{1,3}(?:,\d{3})+(?:\.\d+)?%?|\$?\d+(?:\.\d+)?%?")
 
 
@@ -823,6 +826,10 @@ def infer_emotion(raw):
     if re.search(r"下跌|暴跌|回撤|跌破|下殺|風險|謹慎|浮虧|恐慌|走弱|"
                  r"警訊|警告|不代表|未必|尚未|代價|損失|漏洞|攻擊", raw):
         return "serious"
+    # 重要數字、比較基準與指標名稱採較慢語速，讓觀眾有時間理解數值。
+    if re.search(r"\d+(?:\.\d+)?\s*(?:%|美元|美金|倍|年|月|日|萬|億)?|"
+                 r"數據|指標|百分比|均線|市值|成交量|費用率|年化|供給量|流通量", raw):
+        return "data"
     if re.search(r"上漲|大漲|上攻|突破|站上|強勢|反彈|走強|"
                  r"驚人|令人驚訝|令人震驚|出乎意料|沒想到|難以置信|意外|超出預期|創紀錄|新高|暴增|飆升", raw):
         return "excited"
