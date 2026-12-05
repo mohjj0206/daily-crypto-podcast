@@ -38,6 +38,19 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertNotIn("normalize_short_audio_for_concat(", tutorial_short)
         self.assertNotIn("create_short_outro_video(", tutorial_short)
 
+    def test_all_four_main_programmes_use_shared_narrated_output_finalizer(self):
+        for path in (
+            "media/main_renderer.py",
+            "build_minimal_story.py",
+            "build_special_topic.py",
+            "media/tutorial_episode.py",
+        ):
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn("production_core.finalize_narrated_output(", source, path)
+        core = Path("media/production_core.py").read_text(encoding="utf-8")
+        self.assertIn("reaction_report_pipeline=None", core)
+        self.assertIn("report_pipeline=reaction_report_pipeline", core)
+
     def test_all_four_programmes_use_shared_scene_execution_boundary(self):
         renderers = {
             "media/main_renderer.py": ("daily-", "production_core.render_scene("),
@@ -426,31 +439,42 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             self.assertIn(report_name, source, path)
 
         special = Path("build_special_topic.py").read_text(encoding="utf-8")
-        self.assertIn("production_core.schedule_reactions(", special)
+        self.assertIn("production_core.finalize_narrated_output(", special)
+        self.assertIn('reaction_report_path="topic_host_reactions.json"', special)
+        self.assertIn('reaction_report_pipeline="special_topic"', special)
+        self.assertIn("shutil.copyfile(source, target)", special)
+        self.assertNotIn("production_core.schedule_reactions(", special)
+        self.assertNotIn("update_integrity_report(", special)
         self.assertNotIn("build_reaction_intervals", special)
         self.assertNotIn("write_reaction_report", special)
-        self.assertIn('"topic_host_reactions.json"', special)
         self.assertIn('ProductionCore("special_topic", broll_engine=broll_engine)', special)
         self.assertIn("production_core.begin_episode(plan=production_plan)", special)
         self.assertIn("production_core.audit_outputs(", special)
         self.assertNotIn("attach_output_validation(", special)
 
-        tutorial_contracts = {
-            "media/tutorial_episode.py": "tutorial_host_reactions.json",
-            "media/tutorial_short.py": "tutorial_short_host_reactions.json",
-        }
-        for path, report_name in tutorial_contracts.items():
-            source = Path(path).read_text(encoding="utf-8")
-            self.assertIn("production_core.schedule_reactions(", source, path)
-            self.assertNotIn("build_reaction_intervals", source, path)
-            self.assertNotIn("write_reaction_report", source, path)
-            self.assertIn(report_name, source, path)
-            self.assertIn("production_core.audit_outputs(", source, path)
-            self.assertNotIn("attach_output_validation(", source, path)
-            self.assertIn("production_core.write_broll_output_report(", source, path)
-            self.assertNotIn("write_broll_report(", source, path)
-            self.assertIn("production_core.resolve_scene_asset(", source, path)
-            self.assertNotIn("fetch_broll_reel(", source, path)
+        tutorial_main = Path("media/tutorial_episode.py").read_text(encoding="utf-8")
+        self.assertIn("production_core.finalize_narrated_output(", tutorial_main)
+        self.assertIn('reaction_report_path="tutorial_host_reactions.json"', tutorial_main)
+        self.assertIn('reaction_report_pipeline="tutorial_main"', tutorial_main)
+        self.assertNotIn("production_core.schedule_reactions(", tutorial_main)
+        self.assertIn("production_core.audit_outputs(", tutorial_main)
+        self.assertNotIn("attach_output_validation(", tutorial_main)
+        self.assertIn("production_core.write_broll_output_report(", tutorial_main)
+        self.assertNotIn("write_broll_report(", tutorial_main)
+        self.assertIn("production_core.resolve_scene_asset(", tutorial_main)
+        self.assertNotIn("fetch_broll_reel(", tutorial_main)
+
+        tutorial_short = Path("media/tutorial_short.py").read_text(encoding="utf-8")
+        self.assertIn("production_core.schedule_reactions(", tutorial_short)
+        self.assertNotIn("build_reaction_intervals", tutorial_short)
+        self.assertNotIn("write_reaction_report", tutorial_short)
+        self.assertIn('"tutorial_short_host_reactions.json"', tutorial_short)
+        self.assertIn("production_core.audit_outputs(", tutorial_short)
+        self.assertNotIn("attach_output_validation(", tutorial_short)
+        self.assertIn("production_core.write_broll_output_report(", tutorial_short)
+        self.assertNotIn("write_broll_report(", tutorial_short)
+        self.assertIn("production_core.resolve_scene_asset(", tutorial_short)
+        self.assertNotIn("fetch_broll_reel(", tutorial_short)
 
         tutorial_entry = Path("media_engine.py").read_text(encoding="utf-8")
         self.assertIn('ProductionCore("tutorial", broll_engine=broll_engine)', tutorial_entry)
