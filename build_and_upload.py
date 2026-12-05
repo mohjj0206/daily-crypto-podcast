@@ -176,13 +176,13 @@ def main():
     # ── 5. 上傳 YouTube、發布留言與播放清單歸類 ───────────────
     yt_title = sdata.get("yt_title") or main_render["video_title"]
     yt_highlights = sdata.get("yt_highlights") or []
-    yt_chapters = sdata.get("yt_chapters") or []
     highlights_block = "\n".join(yt_highlights) if yt_highlights else ""
-    chapters_block = "\n".join(yt_chapters) if yt_chapters else ""
+    # 章節只採用 renderer 依實際 TTS 時長算出的時間軸。
+    # script_writer 的字數／固定字速估算會與動態語速後的真實音訊偏移，
+    # 並可能讓說明欄第一個時間戳不是 00:00，導致 YouTube 不建立章節。
     yt_description = (
         (f"{highlights_block}\n\n" if highlights_block else "")
         + f"📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：https://is.gd/2JOYTF\n\n"
-        + (f"⏱️ 章節\n{chapters_block}\n\n" if chapters_block else "")
         + broll_credits
         + f"{main_render['v_desc']}"
     )
