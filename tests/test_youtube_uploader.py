@@ -133,6 +133,49 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
             self.assertEqual(youtube_uploader.add_video_to_playlist(
                 youtube, "aB3_xYz-901", playlist_title="Tutorial", create_if_missing=True
             ), "PL_TUTORIAL")
+    def test_episode_upload_forwards_main_publish_policy(self):
+        youtube = object()
+        with mock.patch(
+            "youtube_uploader.upload_main_video", return_value="topic-video-id"
+        ) as upload_main, mock.patch("builtins.print"):
+            result = youtube_uploader.upload_episode_outputs(
+                youtube,
+                main_video_path="output_topic.mp4",
+                thumb_path="thumb_topic.jpg",
+                main_title="Special Topic",
+                main_description="Description",
+                tags=["BTC"],
+                show_dca=False,
+                cur_p=0,
+                btc_pct=0.0,
+                fng_num=0,
+                is_test=False,
+                privacy_status="unlisted",
+                publish_engagement=False,
+                add_to_playlist=False,
+                main_asset="Special Topic",
+            )
+        self.assertEqual(result["main_video_id"], "topic-video-id")
+        self.assertEqual(
+            upload_main.call_args.kwargs,
+            {
+                "video_path": "output_topic.mp4",
+                "thumb_path": "thumb_topic.jpg",
+                "title": "Special Topic",
+                "description": "Description",
+                "tags": ["BTC"],
+                "show_dca": False,
+                "cur_p": 0,
+                "btc_pct": 0.0,
+                "fng_num": 0,
+                "is_test": False,
+                "privacy_status": "unlisted",
+                "publish_engagement": False,
+                "add_to_playlist": False,
+                "asset": "Special Topic",
+            },
+        )
+
     def test_episode_upload_keeps_main_success_when_optional_shorts_fails(self):
         with mock.patch(
             "youtube_uploader.upload_main_video", return_value="aB3_xYz-901"
