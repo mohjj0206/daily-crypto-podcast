@@ -40,6 +40,7 @@ import presentation
 import script_writer
 import broll_engine
 import media_asset_library
+import youtube_uploader
 from media.broll_policy import format_broll_attribution, write_broll_report
 from media.ffmpeg_utils import concat_media as _concat_media, verify_media_output
 from media.timeline import NarrationTimeline
@@ -55,9 +56,6 @@ from media.branding import (create_intro_frame as _create_shared_intro_frame, cr
 import matplotlib
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 from opencc import OpenCC
-from google.oauth2.credentials import Credentials
-from googleapiclient.discovery import build
-from googleapiclient.http import MediaFileUpload
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -1125,15 +1123,8 @@ def _broll_credits_text():
 def upload_video(coin_code, title, dialogue_end, intro_duration, has_intro, slides, market, production_core):
     if not youtube_upload_enabled(default=True, test_mode=IS_TEST):
         print("[TEST_MODE 或停用上傳] 跳過 YouTube 上傳，保留 output_topic.mp4 與 thumb_topic.jpg。")
-        return
-    credentials = Credentials(
-        None,
-        refresh_token=os.environ["YT_REFRESH_TOKEN"].strip(),
-        token_uri="https://oauth2.googleapis.com/token",
-        client_id=os.environ["YT_CLIENT_ID"].strip(),
-        client_secret=os.environ["YT_CLIENT_SECRET"].strip(),
-    )
-    youtube = build("youtube", "v3", credentials=credentials)
+        return None
+
     chapters = []
     slide_duration = (dialogue_end - intro_duration) / len(slides)
     offset = float(intro_duration) if has_intro else 0.0
@@ -1146,40 +1137,38 @@ def upload_video(coin_code, title, dialogue_end, intro_duration, has_intro, slid
     chapters.append(f"{outro_start // 60:02d}:{outro_start % 60:02d} 片尾互動與推薦影片")
     description = (
         f"本集【幣看深潛】聚焦 {SUPPORTED_COINS[coin_code]['name']}（{coin_code}），"
-        f"依本集實際研究主題整理公開報導、技術脈絡與市場證據。\n\n"
-        f"⏱️ 本集章節（含動態片尾）\n{chr(10).join(chapters)}\n\n"
-        f"即時價格：{format_price(market['price'])}\n"
-        f"24 小時漲跌：{market['change_24h']:+.2f}%\n"
+        f"依本集實際研究主題整理公開報導、技術脈絡與市場證據。\\n\\n"
+        f"⏱️ 本集章節（含動態片尾）\\n{chr(10).join(chapters)}\\n\\n"
+        f"即時價格：{format_price(market['price'])}\\n"
+        f"24 小時漲跌：{market['change_24h']:+.2f}%\\n"
         "本節目僅作公開資訊與市場數據整理，不構成投資建議。加密資產波動劇烈，請自行研究並承擔風險。"
         + _special_topic_broll_credits_text(production_core)
-        + f"\n\n#幣看深潛 #{coin_code} #加密貨幣 #區塊鏈"
+        + f"\\n\\n#幣看深潛 #{coin_code} #加密貨幣 #區塊鏈"
     )
-    request = youtube.videos().insert(
-        part="snippet,status",
-        body={
-            "snippet": {
-                "title": title[:95],
-                "description": description,
-                "tags": ["幣看深潛", coin_code, "加密貨幣", "區塊鏈", "技術分析"],
-                "categoryId": "27",
-            },
-            "status": {"privacyStatus": "unlisted"},
-        },
-        media_body=MediaFileUpload(
-            "output_topic.mp4",
-            chunksize=1024 * 1024 * 5,
-            resumable=True,
-        ),
+
+    youtube = youtube_uploader.build_youtube_client()
+    upload_result = youtube_uploader.upload_episode_outputs(
+        youtube,
+        main_video_path="output_topic.mp4",
+        thumb_path="thumb_topic.jpg",
+        main_title=title,
+        main_description=description,
+        tags=["幣看深潛", coin_code, "加密貨幣", "區塊鏈", "技術分析"],
+        show_dca=False,
+        cur_p=0,
+        btc_pct=0.0,
+        fng_num=0,
+        is_test=IS_TEST,
+        short_video_path=None,
+        short_asset="Special Topic Shorts",
+        privacy_status="unlisted",
+        publish_engagement=False,
+        add_to_playlist=False,
+        main_asset="Special Topic",
     )
-    result = None
-    while result is None:
-        _, result = request.next_chunk()
-    video_id = result["id"]
-    youtube.thumbnails().set(
-        videoId=video_id,
-        media_body=MediaFileUpload("thumb_topic.jpg"),
-    ).execute()
+    video_id = upload_result["main_video_id"]
     print(f"專題已上傳並設定縮圖，YouTube Video ID：{video_id}")
+    return video_id
 
 
 def run_coin_special():
