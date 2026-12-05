@@ -12,6 +12,9 @@ import urllib.request
 
 
 TTS_SSML_BYTE_LIMIT = 4500
+
+# Daily 主影片與 Shorts 統一使用 1.2 倍 Google Cloud TTS 語速。
+DAILY_TTS_PROFILE = {"speaking_rate": 1.2}
 _EMOTION_TAG = re.compile(r"\[(excited|serious|data|analytical|debate)\]")
 
 
