@@ -847,14 +847,16 @@ class BrollEpisodeBudgetTests(unittest.TestCase):
         source = Path(".github/workflows/minimal_story.yml").read_text(encoding="utf-8")
         self.assertRegex(
             source,
-            r"minimal-story:\n\s+runs-on: ubuntu-24.04\n\s+timeout-minutes: 120(?:\n|$)",
+            r"minimal-story:\n\s+runs-on: ubuntu-24.04\n\s+timeout-minutes: \$\{\{ inputs\.long_narration == true && 240 \|\| 120 \}\}(?:\n|$)",
         )
-        self.assertNotIn("MINI_STORY_JOB_TIMEOUT_MINUTES", source)
+        self.assertIn("MINI_STORY_JOB_TIMEOUT_MINUTES:", source)
+        self.assertIn("MINI_STORY_MAX_NARRATION_MINUTES:", source)
         self.assertNotIn("job_timeout_minutes:", source)
-        # Keep only the two intentional safety switches in workflow_dispatch.
+        # Only safety switches and the opt-in long-form mode are exposed.
         dispatch_inputs = source.split("  workflow_dispatch:", 1)[1].split("\n\nconcurrency:", 1)[0]
         self.assertIn("      test_mode:", dispatch_inputs)
         self.assertIn("      enable_youtube_upload:", dispatch_inputs)
+        self.assertIn("      long_narration:", dispatch_inputs)
         self.assertNotRegex(
             dispatch_inputs,
             r"^      [a-z0-9_]*(?:chars|minutes|ratio|threshold|timeout|score|seconds|count)[a-z0-9_]*:",
