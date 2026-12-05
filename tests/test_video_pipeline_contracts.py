@@ -213,6 +213,9 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("slide_start_times[slide_number]", renderer)
         self.assertIn("chapter_lines", renderer)
         self.assertIn("⏱️ 本集簡報章節", renderer)
+        story = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        self.assertIn('lines.append("00:00 主題動畫片頭")', story)
+        self.assertIn("依實際語音秒數", story)
 
     def test_every_publishing_pipeline_persists_ffprobe_output_validation(self):
         contracts = {
