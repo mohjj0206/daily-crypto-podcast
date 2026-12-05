@@ -101,7 +101,7 @@ def main():
     short_description = str(bundle.get("short_description") or "").strip()
     if short_path and "{main_video_url}" not in short_description and "{short_main_url}" not in short_description:
         short_description = (
-            f"{short_description}\\n\\n▶️ 完整主片：{{short_main_url}}".strip()
+            f"{short_description}\n\n▶️ 完整主片：{{short_main_url}}".strip()
         )
 
     result = youtube_uploader.upload_episode_outputs(
