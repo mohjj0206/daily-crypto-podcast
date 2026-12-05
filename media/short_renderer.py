@@ -765,6 +765,7 @@ window.fitShortLayout = () => {{
     verified_duration = production_core.validate_output(
         "short.mp4", "Daily Shorts",
         expected_duration=final_short_duration, tolerance=0.5,
+        expected_dimensions=(SHORT_VIDEO_WIDTH, SHORT_VIDEO_HEIGHT),
     )
     print(
         f"Shorts output verified: {verified_duration:.2f}s "

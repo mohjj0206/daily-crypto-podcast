@@ -13,7 +13,7 @@ from media.broll_policy import attach_output_validation, fetch_broll_reel, write
 from media.timeline import NarrationTimeline
 from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.storyboard import normalize_scene
-from media.ffmpeg_utils import mux_video_audio, write_concat_manifest
+from media.ffmpeg_utils import mux_video_audio, verify_media_output, write_concat_manifest
 from media.branding import create_short_outro_video, normalize_short_audio_for_concat
 from media.subtitles import allocate_single_line_caption_events
 from media.tts import synthesize_segments
@@ -323,6 +323,7 @@ requestAnimationFrame(updateCatNodReaction);
         audio_bitrate="128k",
         expected_duration=duration,
         tolerance=0.5,
+        expected_dimensions=(1080, 1920),
     )
     normalize_short_audio_for_concat("tutorial_short.mp4", "tutorial_short_normalized.mp4")
     short_outro_duration = 3.0
@@ -341,6 +342,13 @@ requestAnimationFrame(updateCatNodReaction);
     concat_media("tutorial_short_final_concat.txt", "tutorial_short_with_outro.mp4")
     os.replace("tutorial_short_with_outro.mp4", "tutorial_short.mp4")
     actual_duration = speech_duration + short_outro_duration
+    speech_duration = verify_media_output(
+        "tutorial_short.mp4",
+        expected_duration=actual_duration,
+        tolerance=0.5,
+        require_audio=True,
+        expected_dimensions=(1080, 1920),
+    )
     write_broll_report(
         "tutorial_short_broll_manifest.json", broll_engine, "tutorial_short",
         timeline=[{

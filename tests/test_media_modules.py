@@ -197,6 +197,45 @@ class MainRendererModuleTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "stream validation failed"):
                     verify_media_output(path, expected_duration=601.0)
 
+    def test_portrait_validation_accepts_1080x1920_short(self):
+        from types import SimpleNamespace
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "portrait.mp4")
+            with open(path, "wb") as handle:
+                handle.write(b"rendered-video")
+            with patch(
+                "media.ffmpeg_utils.subprocess.run",
+                return_value=SimpleNamespace(
+                    stdout='{"format":{"duration":"12.0"},"streams":[{"codec_type":"video","width":1080,"height":1920},{"codec_type":"audio"}]}'
+                ),
+            ) as run:
+                self.assertEqual(
+                    verify_media_output(
+                        path, expected_dimensions=(1080, 1920), require_audio=True
+                    ),
+                    12.0,
+                )
+        self.assertIn("width,height", run.call_args.args[0][run.call_args.args[0].index("-show_entries") + 1])
+
+    def test_portrait_validation_rejects_landscape_short(self):
+        from types import SimpleNamespace
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "landscape.mp4")
+            with open(path, "wb") as handle:
+                handle.write(b"rendered-video")
+            with patch(
+                "media.ffmpeg_utils.subprocess.run",
+                return_value=SimpleNamespace(
+                    stdout='{"format":{"duration":"12.0"},"streams":[{"codec_type":"video","width":1920,"height":1080},{"codec_type":"audio"}]}'
+                ),
+            ):
+                with self.assertRaisesRegex(RuntimeError, "dimensions mismatch.*1920x1080"):
+                    verify_media_output(
+                        path, expected_dimensions=(1080, 1920), require_audio=True
+                    )
+
     def test_video_only_validation_can_be_requested_explicitly(self):
         from types import SimpleNamespace
 

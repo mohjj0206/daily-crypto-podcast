@@ -8,7 +8,7 @@ import publish_preview_to_youtube
 
 class PublishPreviewPreflightTests(unittest.TestCase):
     def _probe_result(self, streams=None, duration=12.5):
-        return mock.Mock(stdout=json.dumps({"streams": streams if streams is not None else [{"codec_type":"video"},{"codec_type":"audio"}], "format":{"duration":str(duration)}}), stderr="")
+        return mock.Mock(stdout=json.dumps({"streams": streams if streams is not None else [{"codec_type":"video","width":1920,"height":1080},{"codec_type":"audio"}], "format":{"duration":str(duration)}}), stderr="")
 
     def test_valid_bundle_checks_main_short_and_thumbnail(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -16,10 +16,34 @@ class PublishPreviewPreflightTests(unittest.TestCase):
             for path in (main,short,thumb):
                 with open(path,"wb") as handle: handle.write(b"test")
             bundle={"pipeline_type":"story","main_video_path":main,"short_video_path":short,"thumb_path":thumb,"main_title":"Mini Story","tags":["crypto"],"qa_report_path":"production_qa_report.json"}
-            with mock.patch("publish_preview_to_youtube.require_publish_ready", return_value={"technical_status":"passed"}) as qa, mock.patch("media.ffmpeg_utils.subprocess.run",side_effect=[self._probe_result(),self._probe_result()]) as probe:
+            portrait_short = self._probe_result(streams=[{"codec_type":"video","width":1080,"height":1920},{"codec_type":"audio"}])
+            with mock.patch("publish_preview_to_youtube.require_publish_ready", return_value={"technical_status":"passed"}) as qa, mock.patch("media.ffmpeg_utils.subprocess.run",side_effect=[self._probe_result(),portrait_short]) as probe:
                 self.assertIs(publish_preview_to_youtube._validate_bundle(bundle),bundle)
                 self.assertEqual(probe.call_count,2)
                 qa.assert_called_once_with("production_qa_report.json", pipeline="story")
+
+    def test_valid_landscape_main_does_not_allow_landscape_shorts_upload(self):
+        with tempfile.TemporaryDirectory() as directory:
+            main = os.path.join(directory, "main.mp4")
+            short = os.path.join(directory, "short.mp4")
+            for path in (main, short):
+                with open(path, "wb") as handle:
+                    handle.write(b"test")
+            bundle = {
+                "pipeline_type": "story", "main_video_path": main,
+                "short_video_path": short, "main_title": "Mini Story",
+                "tags": ["crypto"], "qa_report_path": "production_qa_report.json",
+            }
+            with mock.patch(
+                "publish_preview_to_youtube.require_publish_ready",
+                return_value={"technical_status": "passed"},
+            ), mock.patch(
+                "media.ffmpeg_utils.subprocess.run",
+                side_effect=[self._probe_result(), self._probe_result()],
+            ) as probe:
+                with self.assertRaisesRegex(ValueError, "dimensions mismatch.*1920x1080"):
+                    publish_preview_to_youtube._validate_bundle(bundle)
+            self.assertEqual(probe.call_count, 2)
 
     def test_bundle_rejects_missing_qa_report_before_any_media_or_youtube_work(self):
         with tempfile.TemporaryDirectory() as directory:

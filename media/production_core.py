@@ -456,7 +456,10 @@ class ProductionCore:
             "reaction_intervals": reactions,
         }
 
-    def _record_output_validation(self, path, label, duration, expected_duration, tolerance):
+    def _record_output_validation(
+        self, path, label, duration, expected_duration, tolerance,
+        expected_dimensions=None,
+    ):
         absolute = os.path.abspath(path)
         stat = os.stat(absolute)
         self._output_validations[absolute] = {
@@ -467,6 +470,10 @@ class ProductionCore:
                 float(expected_duration) if expected_duration is not None else None
             ),
             "tolerance_seconds": float(tolerance),
+            "expected_dimensions": (
+                [int(expected_dimensions[0]), int(expected_dimensions[1])]
+                if expected_dimensions is not None else None
+            ),
             "size_bytes": int(stat.st_size),
             "mtime_ns": int(stat.st_mtime_ns),
         }
@@ -492,7 +499,10 @@ class ProductionCore:
             )
         return dict(record)
 
-    def validate_output(self, path, label, *, expected_duration=None, tolerance=1.25):
+    def validate_output(
+        self, path, label, *, expected_duration=None, tolerance=1.25,
+        expected_dimensions=None,
+    ):
         """Run the authoritative shared ffprobe check and record its result."""
         with StageTimer(
             "output_file_validation",
@@ -500,13 +510,20 @@ class ProductionCore:
             label=str(label),
             expected_duration=expected_duration,
         ):
+            validation_options = {}
+            if expected_dimensions is not None:
+                validation_options["expected_dimensions"] = expected_dimensions
             duration = verify_media_output(
                 path,
                 expected_duration=expected_duration,
                 tolerance=tolerance,
                 require_audio=True,
+                **validation_options,
             )
-        self._record_output_validation(path, label, duration, expected_duration, tolerance)
+        self._record_output_validation(
+            path, label, duration, expected_duration, tolerance,
+            expected_dimensions=expected_dimensions,
+        )
         print(f"[{self.pipeline} Render QA] {label} 通過：{duration:.2f}s，影音串流完整。")
         return duration
 

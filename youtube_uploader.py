@@ -3,6 +3,7 @@ import os
 import re
 import presentation
 from scripts.production import is_test_mode, youtube_upload_enabled
+from media.ffmpeg_utils import verify_media_output
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
@@ -322,6 +323,11 @@ def build_daily_short_title(sdata):
 
 
 def upload_short_video(youtube, short_path, main_video_id, cur_p, fng_num, today_str, short_title=None, description_suffix=""):
+    verify_media_output(
+        short_path,
+        require_audio=True,
+        expected_dimensions=(1080, 1920),
+    )
     main_video_url = f"https://www.youtube.com/watch?v={main_video_id}"
     short_title = str(short_title or "").strip()
     if not short_title:

@@ -2334,20 +2334,10 @@ def render_short_story(story, main_result, production_core=None):
                     print(f"[Minimal Shorts] 第 {i + 1} 段 Pixabay 搜尋失敗，改用動態背景：{error}")
                     short_broll_path = None
                 if not short_broll_path:
-                    print(f"[Minimal Shorts] 第 {i + 1} 段直式素材不足，嘗試以同一主題的橫式素材裁切補位。")
-                    try:
-                        # 只沿用本段口播推導出的具體查詢詞；沒有主題詞就不拿通用金融素材充數。
-                        if short_broll_query:
-                            short_broll_path = production_core.resolve_scene_asset(
-                                short_broll_query, clip_duration,
-                                orientation=broll_engine.HORIZONTAL,
-                                clip_seconds=4.0, max_clips=4,
-                                context=f"Minimal Shorts S{i + 1} horizontal fallback",
-                                cache_success=True,
-                            )
-                    except Exception as error:
-                        print(f"[Minimal Shorts] 同主題橫式背景素材備援失敗：{error}")
-                        short_broll_path = None
+                    print(
+                        f"[Minimal Shorts] 第 {i + 1} 段沒有可用直式素材，"
+                        "不使用橫式素材硬裁切，改用原生動態背景。"
+                    )
                 if not short_broll_path or not os.path.isfile(short_broll_path):
                     short_broll_path = None
                     print(
@@ -2526,6 +2516,7 @@ def render_short_story(story, main_result, production_core=None):
     verified_short_duration = production_core.validate_output(
         "story_short.mp4", "Minimal Story Shorts",
         expected_duration=short_final_duration, tolerance=1.25,
+        expected_dimensions=(media_engine.SHORT_VIDEO_WIDTH, media_engine.SHORT_VIDEO_HEIGHT),
     )
     print(
         f"[Minimal] Shorts 完成並通過影音驗收：{verified_short_duration:.2f}s "
