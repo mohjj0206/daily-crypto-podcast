@@ -1518,29 +1518,36 @@ def run_coin_special():
         topic_segments, "topic_list.txt", "topic_base.mp4",
         label="Special Topic main visual", concat=_concat_media,
     )
-    topic_reactions = production_core.schedule_reactions(
-        SPECIAL_SUBTITLE_TIMELINE,
-        SPECIAL_SPEAKER_INTERVALS,
-        "topic_host_reactions.json",
-    )
-    mux_speaker_avatars(
-        "topic_base.mp4", "podcast_topic.mp3", "output_topic.mp4",
-        SPECIAL_SPEAKER_INTERVALS, intro_duration, dialogue_end,
-        create_speaker_avatars=create_speaker_avatars,
-        video_fps=24,
-        video_crf="26",
+    finalized_topic = production_core.finalize_composed_output(
+        audio_path="podcast_topic.mp3",
+        base_video_path="topic_base.mp4",
+        output_video_path="output_topic.mp4",
         subtitle_path="subs_topic.ass",
-        reaction_intervals=topic_reactions,
-        video_width=1280,
-        video_height=720,
-        audio_bitrate="128k",
+        speaker_intervals=SPECIAL_SPEAKER_INTERVALS,
+        speech_start=intro_duration,
+        speech_end=dialogue_end,
+        expected_duration=None,
+        mux_video=lambda **kwargs: mux_speaker_avatars(
+            kwargs["base_video_path"], kwargs["audio_path"], kwargs["output_path"],
+            kwargs["speaker_intervals"], kwargs["speech_start"], kwargs["speech_end"],
+            create_speaker_avatars=create_speaker_avatars,
+            video_fps=24,
+            video_crf="26",
+            subtitle_path=kwargs["subtitle_path"],
+            reaction_intervals=kwargs["reaction_intervals"],
+            video_width=1280,
+            video_height=720,
+            audio_bitrate="128k",
+        ),
+        subtitle_events=SPECIAL_SUBTITLE_TIMELINE,
+        reaction_report_path="topic_host_reactions.json",
+        output_label="Special Topic Main",
+        integrity_extra={
+            "intro_duration_seconds": round(float(intro_duration), 3),
+            "outro_duration_seconds": 12.0,
+        },
     )
-    final_duration = validate_topic_output("output_topic.mp4")
-    update_integrity_report(
-        {"final_video_verified": True, "final_video_duration_seconds": round(final_duration, 3),
-         "tts_timeline_verified": True},
-        {"render_output": "output_topic.mp4"},
-    )
+    final_duration = finalized_topic["verified_duration"]
     production_core.audit_outputs(
         "topic_broll_manifest.json",
         {"main": {"path": "output_topic.mp4", "tolerance": 1.25}},
