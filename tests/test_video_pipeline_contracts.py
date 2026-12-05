@@ -839,3 +839,17 @@ class SharedVideoRenderSmokeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_all_shorts_renderers_use_shared_optional_render_and_qa_boundary(self):
+        for path in (
+            "build_and_upload.py",
+            "build_minimal_story.py",
+            "media/tutorial_episode.py",
+        ):
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn("production_core.render_optional_output(", source, path)
+            self.assertIn("validate=lambda", source, path)
+        core = Path("media/production_core.py").read_text(encoding="utf-8")
+        self.assertIn("validate=None, cleanup_paths=None", core)
+        self.assertIn("for path in dict.fromkeys", core)
+
