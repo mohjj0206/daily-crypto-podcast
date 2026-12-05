@@ -268,6 +268,7 @@ def upload_main_video(
     youtube, video_path, thumb_path, title, description, tags, show_dca,
     cur_p, btc_pct, fng_num, is_test, *, privacy_status="unlisted",
     publish_engagement=True, add_to_playlist=True, asset="主片",
+    thumbnail_asset="封面縮圖",
 ):
     try:
         os.remove("UPLOAD_FAILED.flag")
@@ -298,7 +299,7 @@ def upload_main_video(
     print("Uploaded Video ID:", video_id)
     _print_studio_links(video_id)
 
-    upload_thumbnail(youtube, video_id, thumb_path, asset=f"{asset}縮圖")
+    upload_thumbnail(youtube, video_id, thumb_path, asset=thumbnail_asset)
     if publish_engagement:
         publish_comment(youtube, video_id, _build_engagement_comment(cur_p, btc_pct, fng_num, show_dca))
     if add_to_playlist:
@@ -330,6 +331,7 @@ def upload_episode_outputs(
     publish_engagement=True,
     add_to_playlist=True,
     main_asset="主片",
+    main_thumbnail_asset="封面縮圖",
 ):
     """Run the shared main → optional Shorts upload lifecycle for every programme.
 
@@ -353,6 +355,7 @@ def upload_episode_outputs(
         publish_engagement=bool(publish_engagement),
         add_to_playlist=bool(add_to_playlist),
         asset=main_asset,
+        thumbnail_asset=main_thumbnail_asset,
     )
     short_video_id = None
     if short_video_path:
