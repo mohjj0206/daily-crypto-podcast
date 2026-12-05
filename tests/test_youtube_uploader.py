@@ -47,6 +47,74 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
             "landscape.mp4", require_audio=True, expected_dimensions=(1080, 1920)
         )
 
+    def test_short_upload_accepts_programme_specific_description_tags_and_privacy(self):
+        with mock.patch("youtube_uploader.verify_media_output") as verify, \
+             mock.patch("youtube_uploader.youtube_upload_enabled", return_value=True), \
+             mock.patch("youtube_uploader._insert_video", return_value="short-video-id") as insert, \
+             mock.patch("youtube_uploader._print_studio_links"):
+            result = youtube_uploader.upload_short_video(
+                object(),
+                "tutorial_short.mp4",
+                "main-video-id",
+                0,
+                0,
+                "",
+                short_title="EP01 精華 #Shorts",
+                description_template="完整教學：{main_video_url}\\n#Shorts #幣看深潛",
+                tags=["Shorts", "幣看深潛"],
+                privacy_status="unlisted",
+                asset="教學Shorts",
+            )
+        self.assertEqual(result, "short-video-id")
+        verify.assert_called_once_with(
+            "tutorial_short.mp4", require_audio=True, expected_dimensions=(1080, 1920)
+        )
+        insert.assert_called_once_with(
+            mock.ANY,
+            "tutorial_short.mp4",
+            "EP01 精華 #Shorts",
+            "完整教學：https://www.youtube.com/watch?v=main-video-id\\n#Shorts #幣看深潛",
+            ["Shorts", "幣看深潛"],
+            "教學Shorts",
+            privacy_status="unlisted",
+        )
+
+    def test_tutorial_upload_uses_shared_episode_orchestrator_and_keeps_playlist_policy(self):
+        rendered = {
+            "output_path": "tutorial_main.mp4",
+            "thumb_path": "thumb_tutorial.jpg",
+            "short_path": "tutorial_short.mp4",
+            "chapters": ["00:00 開場", "01:20 核心概念"],
+        }
+        tutorial = {"ep_id": "EP01", "title": "UTXO 入門", "lesson_title": "UTXO 的工作原理"}
+        with mock.patch("youtube_uploader.upload_episode_outputs", return_value={
+            "main_video_id": "main-video-id", "short_video_id": "short-video-id"
+        }) as upload, mock.patch("youtube_uploader.add_video_to_playlist") as playlist, \
+             mock.patch("youtube_uploader.os.path.isfile", return_value=True):
+            result = youtube_uploader.upload_tutorial_video(
+                object(), rendered, tutorial, False, broll_credits="素材來源"
+            )
+        self.assertEqual(result, "main-video-id")
+        kwargs = upload.call_args.kwargs
+        self.assertEqual(kwargs["main_video_path"], "tutorial_main.mp4")
+        self.assertEqual(kwargs["thumb_path"], "thumb_tutorial.jpg")
+        self.assertEqual(kwargs["short_video_path"], "tutorial_short.mp4")
+        self.assertEqual(kwargs["short_title"], "EP01 精華｜UTXO 入門 #Shorts")
+        self.assertIn("完整教學：{main_video_url}", kwargs["short_description_template"])
+        self.assertEqual(kwargs["short_tags"], ["Shorts", "幣看深潛"])
+        self.assertEqual(kwargs["privacy_status"], "unlisted")
+        self.assertFalse(kwargs["publish_engagement"])
+        self.assertFalse(kwargs["add_to_playlist"])
+        self.assertEqual(kwargs["main_asset"], "教學長片")
+        self.assertEqual(kwargs["main_thumbnail_asset"], "教學縮圖")
+        playlist.assert_called_once_with(
+            mock.ANY,
+            "main-video-id",
+            playlist_title=youtube_uploader.PLAYLIST_EVERGREEN,
+            create_if_missing=True,
+            asset="教學播放清單",
+        )
+
     def test_youtube_client_respects_caller_upload_default(self):
         with mock.patch("youtube_uploader.is_test_mode", return_value=False), \
              mock.patch("youtube_uploader.youtube_upload_enabled", return_value=False) as enabled:
