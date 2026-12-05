@@ -47,7 +47,7 @@ def resolve_story_layout_variant(slide):
     metrics = slide.get('metrics') or []
     chart = slide.get('chart')
     hint = str(slide.get('layout') or slide.get('slide_type') or slide.get('visual_layout') or '').strip().lower()
-    if chart and chart.get('points'):
+    if (chart and chart.get('points')) or slide.get('chart_path'):
         return 'data'
     if len(metrics) >= 2:
         return 'metrics'
@@ -191,6 +191,18 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
             f'{"".join(bars)}'
             '</div>'
         )
+    elif slide.get("chart_path") and os.path.isfile(slide.get("chart_path")):
+        # Daily 的正式圖表沿用 Mini Story 圖表主視覺容器。
+        chart_path = slide.get("chart_path")
+        chart_mime, _ = mimetypes.guess_type(chart_path)
+        chart_mime = chart_mime or "image/png"
+        with open(chart_path, "rb") as chart_file:
+            chart_data = base64.b64encode(chart_file.read()).decode("ascii")
+        chart_markup = (
+            '<div class="chart-visual chart-image">'
+            f'<img alt="" src="data:{chart_mime};base64,{chart_data}">'
+            '</div>'
+        )
     else:
         # 沒有真實圖表資料就不顯示空白模板或固定提示字。
         chart_markup = ""
@@ -276,6 +288,8 @@ html, body {{ margin:0; padding:0; width:{MAIN_W}px; height:{MAIN_H}px; overflow
 .chart-timed {{ min-width:0; min-height:0; opacity:0; visibility:hidden; transform:translateY(10px); transition:opacity .4s ease,transform .4s ease; }}
 .chart-timed.is-revealed {{ opacity:1; visibility:visible; transform:translateY(0); }}
 .chart-visual {{ height:100%; min-height:150px; padding:18px 20px; border:1px solid rgba(148,180,220,.28); border-radius:16px; background:rgba(8,21,40,.96); }}
+.chart-visual.chart-image {{ display:flex; align-items:center; justify-content:center; padding:8px; overflow:hidden; }}
+.chart-visual.chart-image img {{ display:block; width:100%; height:100%; max-width:100%; max-height:100%; object-fit:contain; }}
 .chart-row {{ display:grid; grid-template-columns:minmax(90px,.8fr) minmax(120px,1.6fr) minmax(80px,.6fr); gap:12px; align-items:center; margin:16px 0; }}
 .chart-label {{ color:#d8e3f1; font-size:19px; overflow-wrap:anywhere; }}
 .chart-track {{ height:18px; border-radius:20px; background:rgba(148,163,184,.2); overflow:hidden; }}

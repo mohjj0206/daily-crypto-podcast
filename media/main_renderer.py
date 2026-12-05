@@ -677,7 +677,6 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "caption": sdata.get("dca_slide_caption", "") if ctype == "dca" else "",
                     "accent": color,
                     "compact": ctype == "dca",
-                    "layout": layout,
                     "layout_type": planned_item.get("layout_type") or "",
                     "_layout_type_explicit": planned_item.get("_layout_type_explicit", False),
                     "highlight_keywords": planned_item.get("highlight_keywords") or [],
