@@ -67,6 +67,69 @@ class PublishPreviewPreflightTests(unittest.TestCase):
         with mock.patch("publish_preview_to_youtube.require_publish_ready", return_value={"technical_status":"passed"}):
             with self.assertRaises(FileNotFoundError): publish_preview_to_youtube._validate_bundle({"pipeline_type":"daily","main_video_path":"missing.mp4","main_title":"Daily","qa_report_path":"production_qa_report.json"})
 
+    def test_publish_uses_shared_uploader_and_preserves_bundle_metadata(self):
+        bundle = {
+            "pipeline_type": "story",
+            "main_video_path": "story_main.mp4",
+            "short_video_path": "story_short.mp4",
+            "thumb_path": "story_thumb.jpg",
+            "main_title": "Mini Story",
+            "main_description": "故事主片說明",
+            "short_title": "故事精華 #Shorts",
+            "short_description": "故事短片說明",
+            "tags": ["Mini Story", "BTC"],
+            "first_comment": "本集資料來源與補充",
+        }
+        with mock.patch("publish_preview_to_youtube._load_bundle", return_value=bundle), \
+             mock.patch("publish_preview_to_youtube._privacy_status", return_value="private"), \
+             mock.patch("publish_preview_to_youtube._upload_shorts_enabled", return_value=True), \
+             mock.patch("publish_preview_to_youtube.youtube_uploader.build_youtube_client", return_value=object()), \
+             mock.patch("publish_preview_to_youtube.youtube_uploader.upload_episode_outputs", return_value={
+                 "main_video_id": "aB3_xYz-901", "short_video_id": "shortVideo01"
+             }) as upload:
+            publish_preview_to_youtube.main()
+
+        kwargs = upload.call_args.kwargs
+        self.assertEqual(kwargs["main_video_path"], "story_main.mp4")
+        self.assertEqual(kwargs["thumb_path"], "story_thumb.jpg")
+        self.assertEqual(kwargs["main_title"], "Mini Story")
+        self.assertEqual(kwargs["main_description"], "故事主片說明")
+        self.assertEqual(kwargs["tags"], ["Mini Story", "BTC"])
+        self.assertEqual(kwargs["short_video_path"], "story_short.mp4")
+        self.assertEqual(kwargs["short_title"], "故事精華 #Shorts")
+        self.assertEqual(
+            kwargs["short_description"],
+            "故事短片說明\n\n▶️ 完整主片：{short_main_url}",
+        )
+        self.assertEqual(kwargs["short_tags"], ["Mini Story", "BTC"])
+        self.assertEqual(kwargs["privacy_status"], "private")
+        self.assertTrue(kwargs["publish_engagement"])
+        self.assertEqual(kwargs["engagement_comment"], "本集資料來源與補充")
+        self.assertTrue(kwargs["append_ledger_url"])
+        self.assertEqual(kwargs["comment_asset"], "置頂留言")
+        self.assertTrue(kwargs["add_to_playlist"])
+
+    def test_publish_skips_optional_shorts_when_disabled(self):
+        bundle = {
+            "pipeline_type": "daily",
+            "main_video_path": "daily_main.mp4",
+            "short_video_path": "daily_short.mp4",
+            "main_title": "Daily",
+            "main_description": "Daily description",
+            "tags": ["BTC"],
+            "first_comment": "",
+        }
+        with mock.patch("publish_preview_to_youtube._validate_bundle", return_value=bundle), \
+             mock.patch("publish_preview_to_youtube._privacy_status", return_value="unlisted"), \
+             mock.patch("publish_preview_to_youtube._upload_shorts_enabled", return_value=False), \
+             mock.patch("publish_preview_to_youtube.youtube_uploader.build_youtube_client", return_value=object()), \
+             mock.patch("publish_preview_to_youtube.youtube_uploader.upload_episode_outputs", return_value={
+                 "main_video_id": "aB3_xYz-901", "short_video_id": None
+             }) as upload:
+            publish_preview_to_youtube.main()
+        self.assertIsNone(upload.call_args.kwargs["short_video_path"])
+        self.assertFalse(upload.call_args.kwargs["publish_engagement"])
+
     def test_probe_rejects_missing_audio_and_invalid_duration(self):
         with tempfile.TemporaryDirectory() as directory:
             path=os.path.join(directory,"main.mp4")
