@@ -1,5 +1,6 @@
 """Shorts 直式短影音的旁白、字幕、B-roll 與成片合成。"""
 
+import math
 import base64
 from media.avatar_compositor import _scale_ass_font_sizes
 import html
