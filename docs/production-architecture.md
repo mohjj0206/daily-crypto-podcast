@@ -137,3 +137,11 @@ optional Shorts, playlist and caller-provided first-comment actions to the
 shared YouTube episode orchestrator. Its QA preflight, bundle metadata and
 selected privacy status remain unchanged; optional Shorts failure does not
 invalidate a successful main upload.
+
+
+Narration-audio concatenation is now coordinated by
+`ProductionCore.assemble_audio_segments()` across Daily, Mini Story, Special
+Topic and Tutorial. The helper preserves programme-specific manifest path
+conventions, segment ordering and existing FFmpeg audio encoding choices.
+Daily Shorts keeps its lossless PCM concat path while sharing manifest
+creation, input/output checks and telemetry with the other pipelines.
