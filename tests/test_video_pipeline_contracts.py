@@ -564,6 +564,21 @@ class SharedVideoRenderSmokeTests(unittest.TestCase):
             finally:
                 os.chdir(previous_cwd)
 
+    def test_daily_and_mini_story_use_shared_workflow_environment_action(self):
+        action = Path(".github/actions/prepare-production-environment/action.yml").read_text(encoding="utf-8")
+        self.assertIn("using: composite", action)
+        self.assertIn("inputs.asset-library-key", action)
+        for required in ("assets/youtube_analytics_history.json", "history_db",
+                         "assets/broll_history.json", "library.tar.gz.enc.hmac"):
+            self.assertIn(required, action)
+        self.assertNotIn("Restore CLIP visual model cache", action)
+        for path in (".github/workflows/render.yml", ".github/workflows/minimal_story.yml"):
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn("./.github/actions/prepare-production-environment", source, path)
+            self.assertIn("Restore CLIP visual model cache", source, path)
+        self.assertIn("actions/cache@v4", Path(".github/workflows/render.yml").read_text(encoding="utf-8"))
+        self.assertIn("actions/cache/restore@v4", Path(".github/workflows/minimal_story.yml").read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()
