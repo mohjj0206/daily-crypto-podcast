@@ -589,3 +589,14 @@ callbacks, so Tutorial retains its lesson-specific compositor and Special Topic
 keeps its existing pre-mixed narration soundtrack without re-encoding it.
 The core accepts an optional reaction-report pipeline label to preserve each
 programme's established report identity.
+
+
+## Shared YouTube publishing coverage
+
+Special Topic now uses `youtube_uploader.upload_episode_outputs()` rather than
+calling the YouTube Data API directly. Its title, market context, chapter
+timestamps, tags and B-roll attribution remain programme-specific. The shared
+uploader supports the existing unlisted privacy policy and can disable
+engagement comments and playlist insertion where a programme's current policy
+does not include them. Main upload and thumbnail status now use the same
+metadata sanitization and upload confirmation path as the other programmes.
