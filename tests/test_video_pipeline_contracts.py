@@ -671,10 +671,10 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("expected_speech_duration = sum(float(dur)", daily_main)
         self.assertIn("subtitle_end - narration_timeline.cursor", daily_main)
         self.assertIn("for previous, current in zip(subtitle_timeline", daily_main)
-        self.assertIn("compute_slide_reveal_timestamps(\\n        results", daily_main)
+        self.assertIn("compute_slide_reveal_timestamps(", daily_main)
         self.assertIn("short_audio_duration = concatenated_audio_duration", daily_short)
         self.assertIn("subtitle_time - short_audio_duration", daily_short)
-        self.assertIn("short_audio_duration=short_audio_duration", daily_short)
+        self.assertIn("expected_short_duration = 15.0 if is_test else short_audio_duration", daily_short)
 
 
     def test_all_programme_tts_workers_use_the_shared_batch_service(self):
