@@ -80,7 +80,8 @@ class PublishPreviewPreflightTests(unittest.TestCase):
             "tags": ["Mini Story", "BTC"],
             "first_comment": "本集資料來源與補充",
         }
-        with mock.patch("publish_preview_to_youtube._validate_bundle", return_value=bundle), \
+        with mock.patch("publish_preview_to_youtube._load_bundle", return_value=bundle), \
+             mock.patch("publish_preview_to_youtube._validate_bundle", side_effect=lambda value: value), \
              mock.patch("publish_preview_to_youtube._privacy_status", return_value="private"), \
              mock.patch("publish_preview_to_youtube._upload_shorts_enabled", return_value=True), \
              mock.patch("publish_preview_to_youtube.youtube_uploader.build_youtube_client", return_value=object()), \
@@ -119,7 +120,8 @@ class PublishPreviewPreflightTests(unittest.TestCase):
             "tags": ["BTC"],
             "first_comment": "",
         }
-        with mock.patch("publish_preview_to_youtube._validate_bundle", return_value=bundle), \
+        with mock.patch("publish_preview_to_youtube._load_bundle", return_value=bundle), \
+             mock.patch("publish_preview_to_youtube._validate_bundle", side_effect=lambda value: value), \
              mock.patch("publish_preview_to_youtube._privacy_status", return_value="unlisted"), \
              mock.patch("publish_preview_to_youtube._upload_shorts_enabled", return_value=False), \
              mock.patch("publish_preview_to_youtube.youtube_uploader.build_youtube_client", return_value=object()), \
