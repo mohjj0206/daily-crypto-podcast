@@ -1698,11 +1698,16 @@ def render_main_story(story, production_core=None):
                     if cached_scene:
                         out = cached_scene
                     else:
-                        out = render_slide_video(
-                            i, item["page"], item["dur"], item["reveal"],
-                            broll_path, browser, label,
-                            coin_context=story.get("topic_title", ""),
-                            frame_count=story_slide_frame_counts[i],
+                        out = production_core.render_scene(
+                            f"story-{i + 1:03d}",
+                            lambda: render_slide_video(
+                                i, item["page"], item["dur"], item["reveal"],
+                                broll_path, browser, label,
+                                coin_context=story.get("topic_title", ""),
+                                frame_count=story_slide_frame_counts[i],
+                            ),
+                            output_path=f"story_p{i}.mp4",
+                            context="Mini Story Main",
                         )
                 except RuntimeError as render_error:
                     # GitHub runner 偶發在連續錄製多頁後讓 Chromium 整個程序提前退出。
@@ -1741,11 +1746,16 @@ def render_main_story(story, production_core=None):
                         ],
                     )
                     try:
-                        out = render_slide_video(
-                            i, item["page"], item["dur"], item["reveal"],
-                            broll_path, browser, label,
-                            coin_context=story.get("topic_title", ""),
-                            frame_count=story_slide_frame_counts[i],
+                        out = production_core.render_scene(
+                            f"story-{i + 1:03d}",
+                            lambda: render_slide_video(
+                                i, item["page"], item["dur"], item["reveal"],
+                                broll_path, browser, label,
+                                coin_context=story.get("topic_title", ""),
+                                frame_count=story_slide_frame_counts[i],
+                            ),
+                            output_path=f"story_p{i}.mp4",
+                            context="Mini Story Main",
                         )
                     except Exception as retry_error:
                         scene_preflight["scenes"].append({
