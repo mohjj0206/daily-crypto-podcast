@@ -65,6 +65,25 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn('production_core.finalize_narrated_output(', daily)
         self.assertIn('production_core.finalize_narrated_output(', story)
 
+    def test_tutorial_publish_manifest_uses_production_core_report(self):
+        tutorial = Path("media/tutorial_episode.py").read_text(encoding="utf-8")
+        publish_bundle = Path("build_special_topic.py").read_text(encoding="utf-8")
+        self.assertIn('production_core.write_broll_episode_report(', tutorial)
+        self.assertIn('"tutorial_broll_manifest.json"', tutorial)
+        self.assertIn('production_core.get_broll_manifest()', tutorial)
+        self.assertIn('format_broll_attribution(', tutorial)
+        self.assertIn('rendered.get("broll_credits", "")', publish_bundle)
+        self.assertNotIn("write_broll_report(", tutorial)
+        self.assertNotIn("write_broll_report(", publish_bundle)
+
+    def test_tutorial_broll_report_refactor_does_not_change_daily_or_mini_story_entrypoints(self):
+        daily = Path("build_and_upload.py").read_text(encoding="utf-8")
+        story = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        self.assertIn("production_core.write_broll_episode_report(", daily)
+        self.assertIn("production_core.write_broll_episode_report(", story)
+        self.assertIn("production_core.finalize_narrated_output(", daily)
+        self.assertIn("production_core.finalize_narrated_output(", story)
+
     def test_special_topic_uses_shared_youtube_publishing_lifecycle(self):
         special = Path("build_special_topic.py").read_text(encoding="utf-8")
         uploader = Path("youtube_uploader.py").read_text(encoding="utf-8")
