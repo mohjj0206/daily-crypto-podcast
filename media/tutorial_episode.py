@@ -2,11 +2,7 @@
 
 
 from media.timeline import NarrationTimeline
-from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.storyboard import normalize_scene
-from media.broll_policy import attach_output_validation, fetch_broll_reel, write_broll_report
-from media.ffmpeg_utils import verify_media_output
-from media.tts import synthesize_segments
 from scripts.orchestrator import require_publish_ready
 
 
@@ -18,6 +14,9 @@ def render_tutorial_episode(
     sync_playwright = dependencies["sync_playwright"]
     presentation = dependencies["presentation"]
     broll_engine = dependencies["broll_engine"]
+    production_core = dependencies["production_core"]
+    production_core.begin_episode()
+    main_broll_scope = production_core.begin_broll_output("main")
     synth_audio_segment = dependencies["synth_audio_segment"]
     tutorial_intro_and_outro = dependencies["tutorial_intro_and_outro"]
     concat_media = dependencies["concat_media"]
@@ -38,7 +37,7 @@ def render_tutorial_episode(
     for card in cards:
         for line in card.get("lines") or []:
             flat.append((line.get("role") or "男", line.get("text") or ""))
-    results = synthesize_segments(
+    results = production_core.synthesize_segments(
         enumerate(flat),
         lambda item: synth_audio_segment((item[0], item[1]), "tseg"),
         max_workers=5,
@@ -85,7 +84,6 @@ def render_tutorial_episode(
         with open(chart_path, "rb") as chart_file:
             encoded = base64.b64encode(chart_file.read()).decode("ascii")
         chart_markup = f'<img alt="" src="data:image/png;base64,{encoded}">'
-    broll_engine.reset_episode_rotation()
     tutorial_visual_timeline = []
     if has_intro and intro_dur > 0:
         tutorial_visual_timeline.append({
@@ -97,7 +95,7 @@ def render_tutorial_episode(
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         try:
-            if not broll_engine._api_key():
+            if not production_core.has_broll_api_key():
                 print("[Tutorial] 未設定 PIXABAY_API_KEY；改用原生動態背景，不中斷製片。")
             for index, card in enumerate(cards, 1):
                 markup = chart_markup if card.get("layout") == "chart" else ""
@@ -118,12 +116,11 @@ def render_tutorial_episode(
                 query = scene["visual_query"] or query
                 preferred_image_types = ("photo",)
                 try:
-                    broll_path = fetch_broll_reel(broll_engine,
-                        query, card_durations[index - 1],
-                        orientation=broll_engine.HORIZONTAL,
+                    broll_path = production_core.resolve_scene_asset(
+                        query, card_durations[index - 1], broll_engine.HORIZONTAL,
                         clip_seconds=4.0, max_clips=4,
                         image_types=preferred_image_types,
-                        motion=scene["motion"],
+                        motion=scene["motion"], context=f"Tutorial card {index}",
                     )
                 except Exception as error:
                     print(f"[Tutorial] 第 {index} 張 Pixabay 素材取得失敗，改用動態背景：{error}")
@@ -175,21 +172,19 @@ def render_tutorial_episode(
             "text": spoken_text,
         })
         tutorial_cursor = segment_end
-    tutorial_reactions = build_reaction_intervals(
-        tutorial_reaction_events, speaker_intervals
+    tutorial_reactions = production_core.schedule_reactions(
+        tutorial_reaction_events, speaker_intervals,
+        "tutorial_host_reactions.json", report_pipeline="tutorial_main",
     )
-    write_reaction_report("tutorial_host_reactions.json", "tutorial_main", tutorial_reactions)
     mux_tutorial_avatars(
         "tutorial_visual.mp4", "tutorial_bed.mp3", "tutorial_main.mp4",
         speaker_intervals, intro_dur, speech_end,
         reaction_intervals=tutorial_reactions,
     )
     expected_main_duration = speech_end + outro_pause + outro_seconds
-    main_duration = verify_media_output(
-        "tutorial_main.mp4",
-        expected_duration=expected_main_duration,
-        tolerance=1.25,
-        require_audio=True,
+    main_duration = production_core.validate_output(
+        "tutorial_main.mp4", "tutorial main",
+        expected_duration=expected_main_duration, tolerance=1.25,
     )
     print(f"[Tutorial Render QA] 主片通過：{main_duration:.2f}s")
     outro_start = speech_end
@@ -202,8 +197,9 @@ def render_tutorial_episode(
             "orientation": "horizontal", "source": "native_fallback",
             "title": "教學片尾", "layout": "outro",
         })
-    write_broll_report(
-        "tutorial_broll_manifest.json", broll_engine, "tutorial_main",
+    production_core.write_broll_output_report(
+        "tutorial_broll_manifest.json", scope=main_broll_scope,
+        report_pipeline="tutorial_main",
         timeline=tutorial_visual_timeline,
         extra={
             "output_path": "tutorial_main.mp4",
@@ -218,7 +214,7 @@ def render_tutorial_episode(
             },
         },
     )
-    attach_output_validation(
+    production_core.audit_outputs(
         "tutorial_broll_manifest.json",
         {"main": {"path": "tutorial_main.mp4", "expected_duration": expected_main_duration,
                   "tolerance": 1.25}},
@@ -226,12 +222,10 @@ def render_tutorial_episode(
     short_path = None
     short_duration = 0.0
     try:
-        short_path, short_duration = render_tutorial_short(tutorial)
-        short_duration = verify_media_output(
-            short_path,
-            expected_duration=short_duration,
-            tolerance=0.5,
-            require_audio=True,
+        short_path, short_duration = render_tutorial_short(tutorial, production_core=production_core)
+        short_duration = production_core.validate_output(
+            short_path, "tutorial shorts",
+            expected_duration=short_duration, tolerance=0.5,
             expected_dimensions=(1080, 1920),
         )
         print(f"[Tutorial Render QA] Shorts 通過：{short_duration:.2f}s")
@@ -243,6 +237,13 @@ def render_tutorial_episode(
         short_path = None
         short_duration = 0.0
         print(f"::warning::教學 Shorts 製作或驗收失敗，略過短片：{type(short_error).__name__}: {short_error}")
+    episode_broll_report = production_core.write_broll_episode_report(
+        "tutorial_broll_episode.json",
+        extra={"main_output": "tutorial_main.mp4", "short_output": short_path},
+    )
+    production_core.write_broll_audit_report(
+        "tutorial_broll_audit.json", episode_broll_report
+    )
     require_publish_ready("production_qa_report.json", pipeline="tutorial")
     thumb_path = write_tutorial_thumb(tutorial)
     chapters = [f"00:00 片頭"] if has_intro else []

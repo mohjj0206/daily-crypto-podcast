@@ -9,14 +9,11 @@ import re
 import subprocess
 import tempfile
 
-from media.broll_policy import attach_output_validation, fetch_broll_reel, write_broll_report
 from media.timeline import NarrationTimeline
-from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.storyboard import normalize_scene
-from media.ffmpeg_utils import mux_video_audio, verify_media_output, write_concat_manifest
+from media.ffmpeg_utils import mux_video_audio, write_concat_manifest
 from media.branding import create_short_outro_video, normalize_short_audio_for_concat
 from media.subtitles import allocate_single_line_caption_events
-from media.tts import synthesize_segments
 from media.shorts_layout import SHORTS_SUBTITLE_BASELINE_RATIO, shorts_subtitle_baseline_y
 
 
@@ -30,6 +27,8 @@ def render_tutorial_short(tutorial, *, dependencies):
     concat_media = dependencies["concat_media"]
     fit_cjk_hook = dependencies["fit_cjk_hook"]
     broll_engine = dependencies["broll_engine"]
+    production_core = dependencies["production_core"]
+    short_broll_scope = production_core.begin_broll_output("short")
     create_speaker_avatars = dependencies["create_speaker_avatars"]
     fmt_ass_t = dependencies["fmt_ass_t"]
     presentation = dependencies["presentation"]
@@ -39,7 +38,7 @@ def render_tutorial_short(tutorial, *, dependencies):
     lines = tutorial.get("short_lines") or []
     if len(lines) < 2:
         raise RuntimeError("Tutorial short script is missing dialogue lines.")
-    results = synthesize_segments(
+    results = production_core.synthesize_segments(
         enumerate(lines),
         lambda item: synth_audio_segment((item[0], (item[1]["role"], item[1]["text"])), "tshort"),
         max_workers=4,
@@ -155,11 +154,9 @@ def render_tutorial_short(tutorial, *, dependencies):
             "end_seconds": segment_end,
             "text": spoken,
         })
-    short_reactions = build_reaction_intervals(
-        short_reaction_events, narration_timeline.speaker_intervals
-    )
-    write_reaction_report(
-        "tutorial_short_host_reactions.json", "tutorial_short", short_reactions
+    short_reactions = production_core.schedule_reactions(
+        short_reaction_events, narration_timeline.speaker_intervals,
+        "tutorial_short_host_reactions.json", report_pipeline="tutorial_short",
     )
     for speaker in ("cat", "dog"):
         reaction_path = f"{speaker}_shocked_react.mp4"
@@ -202,12 +199,11 @@ def render_tutorial_short(tutorial, *, dependencies):
     short_broll_path = None
     try:
         # 使用已由 ffprobe 確認的實際語音長度，避免素材請求引用不存在的時間變數。
-        short_broll_path = fetch_broll_reel(broll_engine,
-            short_broll_query,
-            duration,
-            orientation=broll_engine.VERTICAL,
+        short_broll_path = production_core.resolve_scene_asset(
+            short_broll_query, duration, broll_engine.VERTICAL,
             clip_seconds=4.0, max_clips=12,
             image_types=("photo",), motion=short_scene["motion"],
+            context="Tutorial Shorts",
         )
     except Exception as error:
         print(f"Tutorial Shorts Pixabay 取得失敗，改用動態背景：{error}")
@@ -343,15 +339,14 @@ requestAnimationFrame(updateCatNodReaction);
     concat_media("tutorial_short_final_concat.txt", "tutorial_short_with_outro.mp4")
     os.replace("tutorial_short_with_outro.mp4", "tutorial_short.mp4")
     actual_duration = speech_duration + short_outro_duration
-    speech_duration = verify_media_output(
-        "tutorial_short.mp4",
-        expected_duration=actual_duration,
-        tolerance=0.5,
-        require_audio=True,
+    speech_duration = production_core.validate_output(
+        "tutorial_short.mp4", "tutorial shorts",
+        expected_duration=actual_duration, tolerance=0.5,
         expected_dimensions=(1080, 1920),
     )
-    write_broll_report(
-        "tutorial_short_broll_manifest.json", broll_engine, "tutorial_short",
+    production_core.write_broll_output_report(
+        "tutorial_short_broll_manifest.json", scope=short_broll_scope,
+        report_pipeline="tutorial_short",
         timeline=[{
             "segment": 1,
             "start_seconds": 0.0,
@@ -388,9 +383,9 @@ requestAnimationFrame(updateCatNodReaction);
             },
         },
     )
-    attach_output_validation(
+    production_core.audit_outputs(
         "tutorial_short_broll_manifest.json",
         {"short": {"path": "tutorial_short.mp4", "expected_duration": actual_duration,
-                   "tolerance": 0.5}},
+                   "tolerance": 0.5, "expected_dimensions": (1080, 1920)}},
     )
     return "tutorial_short.mp4", actual_duration

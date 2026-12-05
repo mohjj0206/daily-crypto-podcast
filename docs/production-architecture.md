@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Daily, Mini Story and Special Topic are editorial formats, not separate media-production engines. They may choose different source material, narration, slide/story layouts, aspect ratios and Shorts editorial strategies, but every shared production concern must have one implementation in `media/production_core.py`.
+Daily, Mini Story, Special Topic and Tutorial are editorial formats, not separate media-production engines. They may choose different source material, narration, slide/story layouts, aspect ratios and Shorts editorial strategies, but every shared production concern must have one implementation in `media/production_core.py`.
 
 ## Canonical execution flow
 
@@ -14,8 +14,8 @@ Daily, Mini Story and Special Topic are editorial formats, not separate media-pr
 6. All B-roll requests use `resolve_scene_asset()`. Renderers must not call B-roll engine search, ledger, audit or statistics APIs directly.
 7. Each output writes its scoped report with `write_broll_output_report()`. The episode entry point writes the aggregate with `write_broll_episode_report()` and its sidecar with `write_broll_audit_report()`.
 8. Main narrated outputs use `finalize_narrated_output()`. Every final media file uses `validate_output()`. Optional Shorts use `render_optional_output()` so a Shorts failure cannot invalidate a successfully rendered main video.
-9. Daily, Mini Story and Special Topic mascot reactions use `ProductionCore.schedule_reactions()`; the same policy builds the intervals and persists each output's reaction report. Programme-specific dialogue and subtitle events remain inputs, not duplicated reaction engines.
-10. Daily, Mini Story and Special Topic route post-render visual/editorial QA through `ProductionCore.audit_outputs()`; the core registers the same ffprobe acceptance in its output registry so downstream consumers use one authoritative record.
+9. Daily, Mini Story, Special Topic and Tutorial mascot reactions use `ProductionCore.schedule_reactions()`; the same policy builds the intervals and persists each output's reaction report. Programme-specific dialogue and subtitle events remain inputs, not duplicated reaction engines.
+10. Daily, Mini Story, Special Topic and Tutorial route post-render visual/editorial QA through `ProductionCore.audit_outputs()`; the core registers the same ffprobe acceptance in its output registry so downstream consumers use one authoritative record.
 
 ## Shared responsibilities (one implementation only)
 
@@ -24,7 +24,7 @@ Daily, Mini Story and Special Topic are editorial formats, not separate media-pr
 - Narration clock records and media-duration acceptance.
 - B-roll search dispatch, scene cache, asset validation, episode rotation, per-output statistics and episode inventory.
 - Versioned output/episode reports and B-roll audit sidecars.
-- Main narrated-output audio mix, host/reaction composition, reaction scheduling/reporting for Daily, Mini Story and Special Topic outputs, integrity report and final validation.
+- Main narrated-output audio mix, host/reaction composition, reaction scheduling/reporting for Daily, Mini Story, Special Topic and Tutorial outputs, integrity report and final validation.
 - Optional-output failure isolation.
 - Main → optional Shorts upload orchestration, including independent Shorts failure handling.
 
@@ -40,10 +40,10 @@ Programme-specific code may supply callbacks, paths, timing inputs, layout data 
 
 ## Non-negotiable regression rules
 
-- Daily Main, Daily Shorts, Mini Story Main and Mini Story Shorts must all use the named output-scope API.
+- Daily Main, Daily Shorts, Mini Story Main, Mini Story Shorts, Tutorial Main and Tutorial Shorts must all use the named output-scope API.
 - No renderer/orchestrator may call `broll_engine.reset_episode_rotation()`, `get_episode_manifest()`, `get_episode_audit()`, `get_episode_stats()`, `get_episode_audit_summary()` or the private API-key accessor.
 - No pipeline may hand-assemble an episode-wide B-roll report or audit sidecar.
-- Main and Shorts reports remain independently scoped; the episode report includes all successful outputs.
+- Main and Shorts reports remain independently scoped; the episode report includes all successful outputs, including Tutorial.
 - A change to a shared concern must be implemented and tested in `ProductionCore`, not separately in Daily and Mini Story.
 - Keep programme-specific visual/editorial differences intentional. Do not force identical slide design or Shorts content merely to claim shared architecture.
 
