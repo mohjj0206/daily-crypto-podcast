@@ -87,6 +87,27 @@ def update_dca_portfolio(current_btc_usd, now_tw):
     )
 
 
+def fetch_optional_dca_data(current_btc_usd, now_tw):
+    """Return the optional DCA segment, without failing the daily episode.
+
+    DCA is a supplementary segment. A missing historical FX quote, a Yahoo
+    Finance outage, or a malformed legacy ledger must not abort the core
+    market-news production pipeline. The failure is logged and the caller
+    omits the DCA slide for this episode; the ledger itself is not reset here.
+    """
+    try:
+        data = fetch_dca_data(current_btc_usd, now_tw)
+        if not isinstance(data, dict) or not data.get("portfolio") or not data.get("usd_view"):
+            raise RuntimeError("DCA provider returned an incomplete snapshot.")
+        return data
+    except Exception as error:
+        print(
+            "[DCA] Optional DCA segment unavailable; "
+            f"omitting this episode's DCA slide without stopping production: {error}"
+        )
+        return {}
+
+
 def fetch_dca_data(current_btc_usd, now_tw):
     portfolio = update_dca_portfolio(current_btc_usd, now_tw)
     latest_record = portfolio["records"][-1]
