@@ -269,6 +269,9 @@ def upload_main_video(
     cur_p, btc_pct, fng_num, is_test, *, privacy_status="unlisted",
     publish_engagement=True, add_to_playlist=True, asset="主片",
     thumbnail_asset="封面縮圖",
+    engagement_comment=None,
+    append_ledger_url=False,
+    comment_asset="互動留言",
     playlist_title=None,
     create_playlist_if_missing=False,
     playlist_asset="播放清單",
@@ -286,7 +289,12 @@ def upload_main_video(
         print(f"[TEST_MODE] 預計主片標題：{title[:95]}")
         print(f"[TEST_MODE] 預計說明欄與章節：\n{description}")
         if publish_engagement:
-            print(f"[TEST_MODE] 互動留言預覽：\n{_build_engagement_comment(cur_p, btc_pct, fng_num, show_dca)}")
+            preview_comment = (
+                engagement_comment
+                if engagement_comment is not None
+                else _build_engagement_comment(cur_p, btc_pct, fng_num, show_dca)
+            )
+            print(f"[TEST_MODE] 互動留言預覽：\n{preview_comment}")
         print("=" * 50 + "\n")
         return "TEST_MAIN_VIDEO_ID"
 
@@ -304,7 +312,18 @@ def upload_main_video(
 
     upload_thumbnail(youtube, video_id, thumb_path, asset=thumbnail_asset)
     if publish_engagement:
-        publish_comment(youtube, video_id, _build_engagement_comment(cur_p, btc_pct, fng_num, show_dca))
+        comment_text = (
+            engagement_comment
+            if engagement_comment is not None
+            else _build_engagement_comment(cur_p, btc_pct, fng_num, show_dca)
+        )
+        publish_comment(
+            youtube,
+            video_id,
+            comment_text,
+            append_ledger_url=bool(append_ledger_url),
+            asset=comment_asset,
+        )
     if add_to_playlist:
         add_video_to_playlist(
             youtube, video_id,
@@ -347,6 +366,9 @@ def upload_episode_outputs(
     create_playlist_if_missing=False,
     playlist_asset="播放清單",
     playlist_after_shorts=False,
+    engagement_comment=None,
+    append_ledger_url=False,
+    comment_asset="互動留言",
 ):
     """Run the shared main → optional Shorts upload lifecycle for every programme.
 
@@ -378,6 +400,9 @@ def upload_episode_outputs(
         add_to_playlist=bool(add_to_playlist and not playlist_after_shorts),
         asset=main_asset,
         thumbnail_asset=main_thumbnail_asset,
+        engagement_comment=engagement_comment,
+        append_ledger_url=bool(append_ledger_url),
+        comment_asset=comment_asset,
         **main_upload_options,
     )
     short_video_id = None
@@ -471,7 +496,11 @@ def upload_short_video(
             + "#Shorts #比特幣 #BTC #以太幣 #ETH #幣看趨勢"
         )
     else:
-        short_description = str(description).replace("{main_video_url}", main_video_url)
+        short_description = (
+            str(description)
+            .replace("{main_video_url}", main_video_url)
+            .replace("{short_main_url}", f"https://youtu.be/{main_video_id}")
+        )
 
     _write_metadata(asset, short_title, short_description, "a")
 
