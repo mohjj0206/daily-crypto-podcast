@@ -29,6 +29,7 @@ class SlideCaptureSpeedTests(unittest.TestCase):
         self.assertIn("const contentRoundingTolerancePx = 4;", source)
         self.assertIn("contentOverflowPx > contentRoundingTolerancePx", source)
         self.assertIn("content_overflow_px:contentOverflowPx", source)
+        self.assertIn("fit_failures:window.__slideFitAudit || []", source)
 
 if __name__ == "__main__":
     unittest.main()
