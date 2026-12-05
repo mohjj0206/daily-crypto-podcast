@@ -19,6 +19,7 @@ from media.subtitles import allocate_single_line_caption_events, clean_caption_t
 from media.production_core import ProductionCore
 from media.storyboard import normalize_scene
 from media.short_strategy import build_short_beats
+from media.shorts_layout import SHORTS_SUBTITLE_BASELINE_RATIO, shorts_subtitle_baseline_y
 
 
 
@@ -234,7 +235,11 @@ def render_short_video(sdata, mdata, config, *, dependencies):
         )
         for index, (chunk, segment_time, subtitle_end) in enumerate(timed_chunks):
             highlighted = highlight_ass_keywords(chunk, keyword_pattern)
-            highlighted = r"{\an2\q2\pos(540,1902)}" + highlighted
+            subtitle_y = shorts_subtitle_baseline_y(SHORT_VIDEO_HEIGHT)
+            highlighted = (
+                rf"{{\an2\q2\pos({SHORT_VIDEO_WIDTH // 2},{subtitle_y})}}"
+                + highlighted
+            )
             short_subtitle_events.append(
                 f"Dialogue: 0,{fmt_ass_t(segment_time)},{fmt_ass_t(subtitle_end)},"
                 f"Default,,0,0,0,,{highlighted}"
@@ -497,8 +502,8 @@ body {{
 .short-stage .brand {{ display:none !important; }}
 .short-stage .panel {{
   position:absolute !important; left:7% !important; right:7% !important;
-  top:30% !important; bottom:auto !important; width:auto !important; height:auto !important;
-  max-height:57% !important; min-height:0 !important; padding:0 !important; overflow:hidden !important;
+  top:25% !important; bottom:auto !important; width:auto !important; height:auto !important;
+  max-height:47% !important; min-height:0 !important; padding:0 !important; overflow:hidden !important;
   border:0 !important; border-radius:0 !important; background:transparent !important;
   box-shadow:none !important; backdrop-filter:none !important;
 }}
@@ -621,8 +626,8 @@ window.fitShortLayout = () => {{
   const panel = document.querySelector(".panel");
   const points = [...document.querySelectorAll(".points li")];
   const copies = points.map(point => point.querySelector(".beat-copy") || point);
-  panel.style.top = "30%";
-  panel.style.maxHeight = "57%";
+  panel.style.top = "25%";
+  panel.style.maxHeight = "47%";
   for (let attempt = 0; attempt < 24 && panel.scrollHeight > panel.clientHeight + 1; attempt++) {{
     for (let index = 0; index < points.length; index++) {{
       const copy = copies[index];
@@ -641,8 +646,8 @@ window.fitShortLayout = () => {{
     }}
   }}
   if (panel.scrollHeight > panel.clientHeight + 1) {{
-    panel.style.top = "27%";
-    panel.style.maxHeight = "60%";
+    panel.style.top = "23%";
+    panel.style.maxHeight = "49%";
     const symbol = panel.querySelector(".symbol");
     if (symbol) {{
       symbol.style.fontSize = "26px";
@@ -800,6 +805,10 @@ window.fitShortLayout = () => {{
             "subtitle_window": {
                 "start_seconds": 0.0,
                 "end_seconds": round(float(short_audio_duration), 3),
+            },
+            "subtitle_safe_area": {
+                "baseline_y": shorts_subtitle_baseline_y(SHORT_VIDEO_HEIGHT),
+                "baseline_ratio": SHORTS_SUBTITLE_BASELINE_RATIO,
             },
         },
     )

@@ -68,7 +68,7 @@ def split_ass_subtitle(text, max_width, media_engine, font_size=54):
     return chunks
 
 
-def build_ass(events, out_path, *, main_width, main_height, media_engine, presentation, font_size=54, max_width=None, margin_v=18, max_lines=1):
+def build_ass(events, out_path, *, main_width, main_height, media_engine, presentation, font_size=54, max_width=None, margin_v=18, max_lines=1, baseline_y=None):
     """共用逐行字幕規格：每個 ASS Dialogue 只顯示一行，依 TTS 口播時長逐行輪播。"""
     header = (
         "[Script Info]\nScriptType: v4.00+\n"
@@ -108,14 +108,14 @@ def build_ass(events, out_path, *, main_width, main_height, media_engine, presen
             weight_fn=lambda chunk: len(presentation.pronounce_for_tts(chunk)),
         )
         center_x = int(main_width / 2)
-        baseline_y = int(main_height - margin_v)
+        event_baseline_y = int(baseline_y) if baseline_y is not None else int(main_height - margin_v)
         for chunk, chunk_start, chunk_end in timed_chunks:
             safe_chunk = re.sub(r"[\r\n]+", " ", chunk).strip()
             if not safe_chunk:
                 continue
             lines.append(
                 f"Dialogue: 0,{fmt_ass(chunk_start)},{fmt_ass(chunk_end)},"
-                f"Main,,0,0,0,,{{\\an2\\q2\\pos({center_x},{baseline_y})}}{safe_chunk}"
+                f"Main,,0,0,0,,{{\\an2\\q2\\pos({center_x},{event_baseline_y})}}{safe_chunk}"
             )
     if not lines:
         raise ValueError("字幕事件為空，拒絕輸出沒有字幕的影片。")

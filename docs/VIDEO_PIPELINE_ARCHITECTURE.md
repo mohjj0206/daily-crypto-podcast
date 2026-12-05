@@ -20,6 +20,8 @@ All program formats use one production core. A program may choose its editorial 
 - Shared FFprobe validation rejects a Shorts file whose final video stream is not exactly 1080×1920. Both direct YouTube upload and Release-preview publishing repeat this guard before upload.
 - Minimal Story does not fall back to horizontal B-roll for portrait scenes. If no relevant vertical footage is available, it uses its native animated background rather than cropping a landscape clip into a portrait frame.
 - Portrait failures skip the optional Shorts upload without invalidating a successfully rendered landscape main episode.
+- All Shorts captions use one shared baseline at 78% of frame height (about y=1498 on 1080×1920), above the lower platform-control overlay zone. Daily, Mini Story and Tutorial persist the chosen safe-area baseline in their B-roll/QA manifests.
+- Daily Shorts reserves the caption band by constraining its active editorial card to the upper-middle area; captions no longer sit on the bottom-most 18 pixels of the encoded frame.
 
 ## Shared-core contract
 
