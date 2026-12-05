@@ -633,3 +633,14 @@ global B-roll engine. The existing `tutorial_broll_episode.json` and
 `tutorial_broll_audit.json` outputs remain intact for QA and diagnostics.
 Daily and Mini Story rendering and publishing entry points are not changed by
 this consolidation.
+
+
+## Shared production cache persistence
+
+Daily, Mini Story and Tutorial now use
+`.github/actions/persist-production-media` for post-render B-roll history
+and encrypted reusable-media-library persistence. The action preserves the
+existing cache keys and TEST_MODE gate. Mini Story retains its additional
+empty-library protection; Daily and Tutorial keep their prior save policy.
+Production-learning history remains a separate later step so its existing
+failure-diagnostics ordering is unchanged.
