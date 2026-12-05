@@ -2439,10 +2439,16 @@ def render_short_story(story, main_result, production_core=None):
         check=True,
     )
     list_name = "story_short_concat.txt"
-    with open(list_name, "w", encoding="utf-8") as handle:
-        for fn in clips:
-            handle.write(f"file '{os.path.abspath(fn)}'\n")
-    _concat_media(list_name, "story_short_base.mp4")
+    short_clip_entries = [
+        (clip_path, float(page_item["dur"]))
+        for clip_path, page_item in zip(clips, short_pages)
+    ]
+    assemble_episode_segments(
+        short_clip_entries,
+        list_name,
+        "story_short_base.mp4",
+        label="Mini Story Shorts",
+    )
     short_subtitle_events = []
     short_narration_segments = []
     short_speaker_intervals = {"F": [], "M": []}
