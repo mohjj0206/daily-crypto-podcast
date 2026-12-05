@@ -123,3 +123,10 @@ Tutorial main and optional Shorts uploads now use the shared
 asset labels and the evergreen playlist remain configuration; shared code owns
 upload confirmation, thumbnail handling, portrait validation and Shorts
 failure isolation.
+
+
+The manual Release-preview publisher also delegates main video, thumbnail,
+optional Shorts, playlist and caller-provided first-comment actions to the
+shared YouTube episode orchestrator. Its QA preflight, bundle metadata and
+selected privacy status remain unchanged; optional Shorts failure does not
+invalidate a successful main upload.
