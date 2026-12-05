@@ -54,6 +54,13 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
         self.assertIn("Shorts subtitle timeline does not cover the full narration", source)
         self.assertIn("tolerance=0.35", source)
 
+    def test_shorts_adaptive_fit_has_a_compact_overflow_fallback(self):
+        source = inspect.getsource(short_renderer.render_short_video)
+        self.assertIn('panel.style.padding = "14px 16px"', source)
+        self.assertIn('copy.style.fontSize = Math.min(', source)
+        self.assertIn('point.style.lineHeight = "1.18"', source)
+        self.assertIn('list.style.minHeight = "0px"', source)
+
     def test_thumbnail_text_width_reserves_avatar_exclusion_zone(self):
         import inspect
         from media import thumbnails
