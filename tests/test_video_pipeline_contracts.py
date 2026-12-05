@@ -13,6 +13,35 @@ from PIL import Image
 
 
 class SharedVideoPipelineContractTests(unittest.TestCase):
+    def test_all_programmes_use_shared_audio_assembly_boundary(self):
+        sources = {
+            "daily_main": Path("media/main_renderer.py").read_text(encoding="utf-8"),
+            "daily_short": Path("media/short_renderer.py").read_text(encoding="utf-8"),
+            "mini_story": Path("build_minimal_story.py").read_text(encoding="utf-8"),
+            "special_topic": Path("build_special_topic.py").read_text(encoding="utf-8"),
+            "tutorial_main": Path("media/tutorial_episode.py").read_text(encoding="utf-8"),
+            "tutorial_short": Path("media/tutorial_short.py").read_text(encoding="utf-8"),
+        }
+        for name, source in sources.items():
+            self.assertIn("production_core.assemble_audio_segments(", source, name)
+
+        self.assertIn('"audio_list.txt"', sources["daily_main"])
+        self.assertIn('"podcast.mp3"', sources["daily_main"])
+        self.assertIn('"short_audio_list.txt"', sources["daily_short"])
+        self.assertIn('"short_audio.wav"', sources["daily_short"])
+        self.assertIn('"pcm_s16le"', sources["daily_short"])
+        self.assertIn('absolute_paths=True', sources["mini_story"])
+        self.assertIn('"story_full_audio.mp3"', sources["mini_story"])
+        self.assertIn('"podcast_topic.mp3"', sources["special_topic"])
+        self.assertIn('"tutorial_audio.txt"', sources["tutorial_main"])
+        self.assertIn('"tutorial.mp3"', sources["tutorial_main"])
+        self.assertIn('"tutorial_short_audio.txt"', sources["tutorial_short"])
+        self.assertIn('"tutorial_short.mp3"', sources["tutorial_short"])
+        self.assertNotIn('concat_media("tutorial_audio.txt"', sources["tutorial_main"])
+        self.assertNotIn('concat_media("tutorial_short_audio.txt"', sources["tutorial_short"])
+        engine = Path("media_engine.py").read_text(encoding="utf-8")
+        self.assertNotIn('_concat_media', engine)
+
     def test_special_topic_and_tutorial_use_shared_episode_assembly(self):
         special = Path("build_special_topic.py").read_text(encoding="utf-8")
         tutorial = Path("media/tutorial_episode.py").read_text(encoding="utf-8")
