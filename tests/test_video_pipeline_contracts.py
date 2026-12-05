@@ -48,6 +48,23 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         )
         self.assertIn("validator(self.pipeline)", core)
 
+    def test_daily_and_mini_story_shorts_share_browser_capture_lifecycle(self):
+        daily = Path("media/short_renderer.py").read_text(encoding="utf-8")
+        story = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        self.assertIn("from media.browser_capture import BrowserVideoCapture", daily)
+        self.assertIn("from media.browser_capture import BrowserVideoCapture", story)
+        self.assertIn("with BrowserVideoCapture(", daily)
+        self.assertIn("with BrowserVideoCapture(", story)
+        self.assertIn("recording_path = capture.close()", daily)
+        self.assertIn("recording_path = capture.close()", story)
+
+    def test_mini_story_shorts_use_shared_ordered_segment_assembly(self):
+        story = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        self.assertIn("short_clip_entries", story)
+        self.assertIn('label="Mini Story Shorts"', story)
+        self.assertIn('"story_short_base.mp4"', story)
+        self.assertIn("assemble_episode_segments(", story)
+
     def test_daily_and_mini_story_use_one_shared_shorts_finalizer(self):
         for path in ("media/short_renderer.py", "build_minimal_story.py"):
             source = Path(path).read_text(encoding="utf-8")
