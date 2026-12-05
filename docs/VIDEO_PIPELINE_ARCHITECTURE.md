@@ -37,6 +37,18 @@ The following capabilities belong to shared modules. Program entry points may pa
 
 A format-specific renderer should be limited to composing its editorial layout from these services.
 
+## Shared browser scene-capture lifecycle
+
+Daily and Mini Story now use `media/browser_capture.py` for the common
+Playwright recording lifecycle: viewport and recording configuration,
+temporary recording-directory ownership, Chromium context shutdown, and
+completed recording-path retrieval. Each renderer still owns its editorial
+layout audit, animation clock and encoding policy.
+
+This keeps Daily's poster-plus-animated-tail timing and Mini Story's
+frame-count-exact retiming separate where their timeline requirements differ,
+without duplicating the fragile browser recording setup/cleanup sequence.
+
 ## Daily / Mini Story shared execution contract
 
 The two content entry points normalize their editorial material into

@@ -32,15 +32,24 @@ class BrowserVideoCapture:
     def __enter__(self):
         self._temporary_directory = tempfile.TemporaryDirectory(prefix=self.prefix)
         self.record_dir = self._temporary_directory.name
-        self._context = self.browser.new_context(
-            viewport=self.viewport,
-            device_scale_factor=self.device_scale_factor,
-            record_video_dir=self.record_dir,
-            record_video_size=self.record_video_size,
-        )
-        self.page = self._context.new_page()
-        self.video = self.page.video
-        return self
+        try:
+            self._context = self.browser.new_context(
+                viewport=self.viewport,
+                device_scale_factor=self.device_scale_factor,
+                record_video_dir=self.record_dir,
+                record_video_size=self.record_video_size,
+            )
+            self.page = self._context.new_page()
+            self.video = self.page.video
+            return self
+        except Exception:
+            try:
+                if self._context is not None:
+                    self._context.close()
+            finally:
+                self._temporary_directory.cleanup()
+                self._temporary_directory = None
+            raise
 
     def close(self, *, suppress_errors=False):
         """Close Chromium first, then resolve its completed recording path."""
