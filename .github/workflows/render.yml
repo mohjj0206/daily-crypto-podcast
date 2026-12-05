@@ -127,36 +127,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          # 確保產出標準預覽檔名
-          [ -f output.mp4 ] && [ ! -f daily_main.mp4 ] && cp output.mp4 daily_main.mp4
-          [ -f short.mp4 ] && [ ! -f daily_short.mp4 ] && cp short.mp4 daily_short.mp4
-          [ -f thumb.jpg ] && [ ! -f daily_thumb.jpg ] && cp thumb.jpg daily_thumb.jpg
-
-          FILES=()
-          [ -f daily_main.mp4 ] && FILES+=(daily_main.mp4)
-          [ -f daily_short.mp4 ] && FILES+=(daily_short.mp4)
-          [ -f daily_thumb.jpg ] && FILES+=(daily_thumb.jpg)
-          [ -f thumb.jpg ] && [ ! -f daily_thumb.jpg ] && FILES+=(thumb.jpg)
-          [ -f transcript.txt ] && FILES+=(transcript.txt)
-          [ -f youtube_metadata.txt ] && FILES+=(youtube_metadata.txt)
-          [ -f publish_bundle.json ] && FILES+=(publish_bundle.json)
-          [ -f production_qa_report.json ] && FILES+=(production_qa_report.json)
-          [ -f production_learning_report.json ] && FILES+=(production_learning_report.json)
-          [ -f production_failure_report.json ] && FILES+=(production_failure_report.json)
-          [ -f daily_broll_manifest.json ] && FILES+=(daily_broll_manifest.json)
-          [ -f daily_broll_audit.json ] && FILES+=(daily_broll_audit.json)
-          [ -f daily_slide_layout_audit.jsonl ] && FILES+=(daily_slide_layout_audit.jsonl)
-
-          if [ ${#FILES[@]} -gt 0 ]; then
-            PREVIEW_TAG="latest-preview-daily"
-            echo "正在發布每日晨報預覽至 ${PREVIEW_TAG} Release..."
-            gh release view "${PREVIEW_TAG}" >/dev/null 2>&1 || gh release create "${PREVIEW_TAG}" --target "${GITHUB_SHA}" --title "每日晨報 Preview" --notes "Pipeline: daily\nRun: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}\nCommit: ${GITHUB_SHA}"
-            python3 -m scripts.github_release_upload "${PREVIEW_TAG}" "${FILES[@]}"
-            echo "預覽 Release：${PREVIEW_TAG}"
-            echo "YouTube 發布時，Workflow 選擇 daily。" >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "找不到預覽影音檔案，略過 Release 發布。"
-          fi
+          python3 -m scripts.publish_preview_release daily
+          echo "YouTube 發布時，Workflow 選擇 daily。" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload test preview artifacts
         if: ${{ always() }}
