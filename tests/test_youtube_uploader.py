@@ -242,6 +242,9 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
                 "add_to_playlist": False,
                 "asset": "Special Topic",
                 "thumbnail_asset": "封面縮圖",
+                "engagement_comment": None,
+                "append_ledger_url": False,
+                "comment_asset": "互動留言",
             },
         )
 
