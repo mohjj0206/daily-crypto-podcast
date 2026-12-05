@@ -80,6 +80,7 @@ jobs:
             media/broll_visual_relevance.py \
             media/broll_policy.py \
             media/production_quality_audit.py \
+            media/production_profiles.py \
             media/asr_audit.py \
             media/short_strategy.py \
             media/visual_qa.py \
