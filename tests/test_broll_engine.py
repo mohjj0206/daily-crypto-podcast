@@ -841,7 +841,7 @@ class BrollEpisodeBudgetTests(unittest.TestCase):
         self.assertIsNone(result)
         self.assertEqual(len(calls), broll_engine._MAX_QUERIES_PER_REEL)
 
-    def test_workflow_timeout_is_fixed_and_numeric_controls_are_not_exposed(self):
+    def test_workflow_timeout_is_safe_and_long_mode_is_opt_in(self):
         from pathlib import Path
 
         source = Path(".github/workflows/minimal_story.yml").read_text(encoding="utf-8")
