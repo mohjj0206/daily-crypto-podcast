@@ -39,7 +39,7 @@ import presentation
 import script_writer
 import broll_engine
 import media_asset_library
-from media.broll_policy import fetch_broll_reel, format_broll_attribution, write_broll_report
+from media.broll_policy import format_broll_attribution, write_broll_report
 from media.ffmpeg_utils import concat_media as _concat_media, verify_media_output
 from media.timeline import NarrationTimeline
 from media.tts import synthesize_segments
@@ -1267,7 +1267,6 @@ def run_coin_special():
                 clip_seconds=4.0,
                 max_clips=4,
                 context="special_topic_opening",
-                image_types=("photo",),
             )
         except Exception as error:
             print(f"[Pixabay] 專題開場背景素材取得失敗，改用動態底圖：{error}")
