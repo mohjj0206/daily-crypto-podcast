@@ -14,7 +14,7 @@ import youtube_uploader
 import daily_learner
 from scripts.production import is_test_mode, youtube_upload_enabled
 from scripts.orchestrator import require_publish_ready
-from media.broll_policy import attach_output_validation, format_broll_attribution
+from media.broll_policy import format_broll_attribution
 from media.ffmpeg_utils import verify_media_output
 from media.production_core import ProductionCore
 
@@ -155,12 +155,12 @@ def main():
             print(f"::warning::Shorts 驗收失敗，略過短片上傳；主片不受影響：{type(short_error).__name__}: {short_error}")
             short_video_path = None
     # 將兩支實際成片的 ffprobe 結果回寫各自視覺報告及整集素材報告。
-    attach_output_validation(
+    production_core.audit_outputs(
         "main_broll_manifest.json",
         {"main": {"path": main_render.get("output_path"), "tolerance": 1.25}},
     )
     if short_video_path and os.path.exists("short_broll_manifest.json"):
-        attach_output_validation(
+        production_core.audit_outputs(
             "short_broll_manifest.json",
             {"short": {"path": short_video_path, "tolerance": 0.35}},
         )
