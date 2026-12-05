@@ -41,7 +41,7 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
     def test_special_topic_uses_shared_youtube_publishing_lifecycle(self):
         special = Path("build_special_topic.py").read_text(encoding="utf-8")
         uploader = Path("youtube_uploader.py").read_text(encoding="utf-8")
-        self.assertIn("youtube_uploader.build_youtube_client()", special)
+        self.assertIn("youtube_uploader.build_youtube_client(default=True)", special)
         self.assertIn("youtube_uploader.upload_episode_outputs(", special)
         self.assertIn('privacy_status="unlisted"', special)
         self.assertIn("publish_engagement=False", special)
