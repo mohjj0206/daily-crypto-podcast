@@ -390,7 +390,7 @@ class ProductionCoreBrollLifecycleTests(unittest.TestCase):
                 with open(episode_path, "r", encoding="utf-8") as handle:
                     serialized_episode = handle.read()
                 self.assertTrue(serialized_episode.endswith("\n"))
-                self.assertFalse(serialized_episode.endswith("\\n"))
+                self.assertFalse(serialized_episode.endswith("\n"))
                 self.assertEqual(json.loads(serialized_episode)["output_count"], 2)
                 audit = core.write_broll_audit_report(
                     os.path.join(folder, "audit.json"), episode
@@ -502,9 +502,9 @@ class ProductionCoreBrollLifecycleTests(unittest.TestCase):
                 )
                 self.assertEqual(
                     calls[0][2],
-                    "file 'intro_cut.mp3'\\n"
-                    "file 'voice_001.mp3'\\n"
-                    "file 'outro_pause.mp3'\\n",
+                    "file 'intro_cut.mp3'\n"
+                    "file 'voice_001.mp3'\n"
+                    "file 'outro_pause.mp3'\n",
                 )
                 self.assertEqual(result["segment_count"], 3)
                 self.assertEqual(result["output_path"], "episode.mp3")
@@ -520,7 +520,7 @@ class ProductionCoreBrollLifecycleTests(unittest.TestCase):
                     context="Mini Story",
                 )
                 expected_absolute = "".join(
-                    f"file '{os.path.abspath(name)}'\\n" for name in names
+                    f"file '{os.path.abspath(name)}'\n" for name in names
                 )
                 self.assertEqual(calls[1][2], expected_absolute)
 
