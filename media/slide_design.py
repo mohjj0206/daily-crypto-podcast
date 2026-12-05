@@ -330,6 +330,8 @@ SLIDE_DESIGN_CSS = """
 .slide-stage .news-highlight-layout .reveal-node.is-active .news-marker{animation:markerSweep .72s ease-out forwards}
 @keyframes markerSweep{to{background-size:100% 100%}}
 .metric-cards-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-content:center}
+/* Reserve a real bottom safe area: the active card may stretch to the grid row height. */
+.metric-cards-layout{padding:0 0 20px;box-sizing:border-box}
 .metric-card{min-width:0;min-height:190px;padding:22px 26px;border:1px solid rgba(56,189,248,.52);border-top:6px solid #38bdf8;background:linear-gradient(145deg,rgba(8,24,45,.94),rgba(15,23,42,.84));box-shadow:0 12px 34px rgba(0,0,0,.28);display:flex;flex-direction:column;justify-content:center;gap:10px}
 .metric-label{color:#bae6fd;font-size:20px;font-weight:800;letter-spacing:.04em}
 .metric-value{color:#fff;font-size:clamp(40px,3.2vw,60px);line-height:1.05;font-weight:950;font-variant-numeric:tabular-nums}
