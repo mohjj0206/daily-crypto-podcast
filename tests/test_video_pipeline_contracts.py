@@ -38,6 +38,21 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertNotIn("normalize_short_audio_for_concat(", tutorial_short)
         self.assertNotIn("create_short_outro_video(", tutorial_short)
 
+    def test_special_topic_uses_shared_youtube_publishing_lifecycle(self):
+        special = Path("build_special_topic.py").read_text(encoding="utf-8")
+        uploader = Path("youtube_uploader.py").read_text(encoding="utf-8")
+        self.assertIn("youtube_uploader.build_youtube_client()", special)
+        self.assertIn("youtube_uploader.upload_episode_outputs(", special)
+        self.assertIn('privacy_status="unlisted"', special)
+        self.assertIn("publish_engagement=False", special)
+        self.assertIn("add_to_playlist=False", special)
+        self.assertIn('main_asset="Special Topic"', special)
+        self.assertNotIn("youtube.videos().insert(", special)
+        self.assertNotIn("MediaFileUpload(", special)
+        self.assertIn("privacy_status=privacy_status", uploader)
+        self.assertIn("if publish_engagement:", uploader)
+        self.assertIn("if add_to_playlist:", uploader)
+
     def test_all_four_main_programmes_use_shared_narrated_output_finalizer(self):
         for path in (
             "media/main_renderer.py",
