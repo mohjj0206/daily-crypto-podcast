@@ -89,7 +89,6 @@ from media.story_subtitles import (
     latest_complete_subtitle_end,
 )
 from media.ffmpeg_utils import (
-    write_concat_manifest,
     escape_filter_path as _escape_filter_path,
     ensure_nonempty_file as _ensure_nonempty_file_impl,
     verify_media_output,
