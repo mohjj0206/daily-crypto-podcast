@@ -77,6 +77,7 @@ from media.timeline import (NarrationTimeline, append_speaker_interval, rebase_s
 from media.production_core import ProductionCore
 from media.production_plan import ProductionPlan
 from media.short_output import finalize_short_output
+from media.episode_assembly import assemble_episode_segments
 from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.broll_policy import attach_output_validation, format_broll_attribution
 from media.shorts_layout import SHORTS_SUBTITLE_BASELINE_RATIO, shorts_subtitle_baseline_y
@@ -2013,9 +2014,13 @@ def render_main_story(story, production_core=None):
         for fn, frame_count in zip(slide_videos, story_slide_frame_counts)
     ]
     concat_entries.append(("outro.mp4", OUTRO_DURATION))
-    write_concat_manifest(concat_entries, concat_list)
-    _concat_media(concat_list, "story_base.mp4")
-    _ensure_nonempty_file("story_base.mp4", "主片底片")
+    assembly_result = assemble_episode_segments(
+        concat_entries, concat_list, "story_base.mp4", label="Mini Story Main"
+    )
+    print(
+        f"[Mini Story] 共用主片片段組裝完成：{assembly_result['segment_count']} 段，"
+        f"{assembly_result['output_size_bytes']} bytes"
+    )
 
     # 5. 字幕 + 雙頭像 + 混音合成：改由 Daily 與 Mini Story 共用的 ProductionCore 統一執行。
     ass_path = build_ass(subtitle_events, "story_subs.ass")
