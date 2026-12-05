@@ -655,3 +655,13 @@ playlist remain programme-specific inputs. The shared uploader accepts custom
 Shorts descriptions/tags and playlist policy, preserving the Tutorial-specific
 unlisted privacy, metadata asset labels and the existing playlist insertion
 order. Daily, Mini Story and Special Topic retain their existing defaults.
+
+
+## Shared GitHub Release preview publishing
+
+Daily, Mini Story and Tutorial keep their own preview tags, titles and explicit
+artifact allowlists, but now call `scripts.publish_preview_release` for the
+common release lookup/create/upload sequence. Daily's legacy filename
+normalization remains supported. The workflow-level success, non-TEST_MODE and
+required-main-video gates remain in place; the shared publisher skips missing
+optional artifacts and preserves the existing per-programme release assets.
