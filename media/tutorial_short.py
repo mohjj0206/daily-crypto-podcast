@@ -12,8 +12,9 @@ from media.browser_capture import BrowserVideoCapture
 
 from media.timeline import NarrationTimeline
 from media.storyboard import normalize_scene
-from media.ffmpeg_utils import mux_video_audio, write_concat_manifest
-from media.branding import create_short_outro_video, normalize_short_audio_for_concat
+from media.ffmpeg_utils import mux_video_audio
+from media.short_output import finalize_short_output
+
 from media.subtitles import allocate_single_line_caption_events
 from media.shorts_layout import SHORTS_SUBTITLE_BASELINE_RATIO, shorts_subtitle_baseline_y
 
@@ -320,28 +321,29 @@ requestAnimationFrame(updateCatNodReaction);
         tolerance=0.5,
         expected_dimensions=(1080, 1920),
     )
-    normalize_short_audio_for_concat("tutorial_short.mp4", "tutorial_short_normalized.mp4")
-    short_outro_duration = 3.0
-    short_outro_path = create_short_outro_video(
+    short_finalization = finalize_short_output(
+        production_core,
+        narration_video_path="tutorial_short.mp4",
+        output_path="tutorial_short.mp4",
+        normalized_path="tutorial_short_normalized.mp4",
+        outro_path="tutorial_short_outro.mp4",
+        concat_manifest_path="tutorial_short_final_concat.txt",
+        combined_path="tutorial_short_with_outro.mp4",
+        narration_duration=speech_duration,
+        label="tutorial shorts",
         get_system_font_path=get_system_font_path,
         width=1080,
         height=1920,
-        duration=short_outro_duration,
         fps=VIDEO_FPS,
         crf=VIDEO_CRF,
+        outro_duration=3.0,
+        narration_tolerance=0.5,
+        final_tolerance=0.5,
     )
-    write_concat_manifest(
-        [("tutorial_short_normalized.mp4", speech_duration), (short_outro_path, short_outro_duration)],
-        "tutorial_short_final_concat.txt",
-    )
-    concat_media("tutorial_short_final_concat.txt", "tutorial_short_with_outro.mp4")
-    os.replace("tutorial_short_with_outro.mp4", "tutorial_short.mp4")
-    actual_duration = speech_duration + short_outro_duration
-    speech_duration = production_core.validate_output(
-        "tutorial_short.mp4", "tutorial shorts",
-        expected_duration=actual_duration, tolerance=0.5,
-        expected_dimensions=(1080, 1920),
-    )
+    short_outro_duration = short_finalization["outro_duration"]
+    short_outro_path = short_finalization["outro_path"]
+    actual_duration = short_finalization["expected_duration"]
+    speech_duration = short_finalization["verified_duration"]
     production_core.write_broll_output_report(
         "tutorial_short_broll_manifest.json", scope=short_broll_scope,
         report_pipeline="tutorial_short",

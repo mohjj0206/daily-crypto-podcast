@@ -73,3 +73,12 @@ All four main-video programmes route rendered scene files through
 `ProductionCore.render_scene()`. The common boundary validates scene identity,
 stage telemetry and non-empty output while programme-specific visual rendering
 remains separate.
+
+
+The main-video segment assembly boundary is now used by all four programmes.
+Special Topic and Tutorial pass their existing ordered intro/scene/outro
+segments to `assemble_episode_segments()`; no scene timing or encoding policy
+is changed. Tutorial Shorts now use the shared `finalize_short_output()`
+path with the same portrait dimensions, silent brand outro and validation
+tolerance as before. The programme-specific outro filename prevents
+cross-programme artifact collisions.

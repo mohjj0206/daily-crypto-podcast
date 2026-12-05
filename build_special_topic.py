@@ -49,6 +49,7 @@ from media.avatars import create_speaker_avatars
 from media.avatar_compositor import mux_speaker_avatars
 from media.production_core import ProductionCore
 from media.production_plan import ProductionPlan
+from media.episode_assembly import assemble_episode_segments
 from media.branding import (create_intro_frame as _create_shared_intro_frame, create_outro_frame as _create_shared_outro_frame, create_outro_video as _create_shared_outro_video, prepare_intro_audio, probe_video_frame_count, render_intro_video)
 import matplotlib
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
@@ -1334,11 +1335,12 @@ def run_coin_special():
             context="special_topic",
         )
         print(f"[Slide Sync] 開場純背景片段｜{intro_duration:.2f}s–{slide_starts[0]:.2f}s")
+    topic_segments = []
+    if has_intro:
+        topic_segments.append(("intro.mp4", None))
+    if lead_duration > 0.10:
+        topic_segments.append(("topic_lead.mp4", None))
     with open("topic_list.txt", "w", encoding="utf-8") as video_list:
-        if has_intro:
-            video_list.write("file 'intro.mp4'\n")
-        if lead_duration > 0.10:
-            video_list.write("file 'topic_lead.mp4'\n")
         for index, (slide_title, slide_body, _chart_path) in enumerate(slides, 1):
             start_time = slide_starts[index - 1]
             end_time = slide_starts[index] if index < slide_count else dialogue_end
@@ -1471,7 +1473,7 @@ def run_coin_special():
                 f"[Slide Sync] 專題 S{index}｜{start_time:.2f}s–{end_time:.2f}s｜"
                 f"背景={'Pixabay' if broll_path else '動態備援'}｜資料卡播報後淡出"
             )
-            video_list.write(f"file 'topic_p{index}.mp4'\n")
+            topic_segments.append((f"topic_p{index}.mp4", None))
         visual_seconds = sum(float(item.get("duration_seconds") or 0) for item in broll_manifest)
         pixabay_seconds = sum(
             float(item.get("duration_seconds") or 0)
@@ -1511,7 +1513,11 @@ def run_coin_special():
         f"缺少金鑰 {broll_stats['missing_key']}｜覆蓋率 {broll_coverage:.0%}"
     )
     print("[Pixabay] 覆蓋率只作為製片品質記錄；未取得素材時已使用原生動態背景，不阻擋成片。")
-    _concat_media("topic_list.txt", "topic_base.mp4")
+    topic_segments.append(("outro.mp4", None))
+    assemble_episode_segments(
+        topic_segments, "topic_list.txt", "topic_base.mp4",
+        label="Special Topic main visual", concat=_concat_media,
+    )
     topic_reactions = production_core.schedule_reactions(
         SPECIAL_SUBTITLE_TIMELINE,
         SPECIAL_SPEAKER_INTERVALS,
