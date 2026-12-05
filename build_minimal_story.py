@@ -2769,24 +2769,25 @@ def main():
         open("story_metadata.txt", encoding="utf-8").read()
         if os.path.exists("story_metadata.txt") else ""
     )
-    video_id = youtube_uploader.upload_main_video(
-        youtube, video_path="story_main.mp4", thumb_path="story_thumb.jpg",
-        title=story["yt_title"], description=description,
+    upload_result = youtube_uploader.upload_episode_outputs(
+        youtube,
+        main_video_path="story_main.mp4",
+        thumb_path="story_thumb.jpg",
+        main_title=story["yt_title"],
+        main_description=description,
         tags=["加密貨幣", "比特幣", "以太幣", "區塊鏈", "極簡故事", "幣看趨勢"],
-        show_dca=False, cur_p=0, btc_pct=0.0, fng_num=0, is_test=IS_TEST,
+        show_dca=False,
+        cur_p=0,
+        btc_pct=0.0,
+        fng_num=0,
+        is_test=IS_TEST,
+        short_video_path=short_video_path,
+        short_title=f"{story['topic_title']} #Shorts" if short_video_path else "",
+        today_str=TODAY_STR,
+        short_description_suffix=_broll_attribution_text(production_core),
+        short_asset="Mini Story Shorts",
     )
-    if short_video_path:
-        try:
-            youtube_uploader.upload_short_video(
-                youtube, short_path=short_video_path, main_video_id=video_id,
-                cur_p=0, fng_num=0, today_str=TODAY_STR,
-                short_title=f"{story['topic_title']} #Shorts",
-                description_suffix=_broll_attribution_text(production_core),
-            )
-        except Exception as short_error:
-            print(f"::warning::主片已成功上傳，但 Minimal Story Shorts 上傳失敗：{type(short_error).__name__}: {short_error}")
-    else:
-        print("[Minimal Shorts] 本次沒有合格短片，僅上傳主片。")
+    video_id = upload_result["main_video_id"]
 
 
 if __name__ == "__main__":
