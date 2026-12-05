@@ -676,3 +676,17 @@ source of truth for each programme's title, description, tags and first
 comment; the selected privacy status is passed through unchanged. Shorts
 failure is isolated after a successful main upload, and the preview publisher
 retains its QA preflight before creating the YouTube client.
+
+
+## Shared narration-audio assembly
+
+Daily, Mini Story, Special Topic and Tutorial main narration now use
+`ProductionCore.assemble_audio_segments()` for ordered audio manifests,
+input/output acceptance and concat telemetry. Their existing filenames,
+segment order, optional intro handling, outro pause/music placement and FFmpeg
+stream-copy behavior are preserved. Mini Story retains its absolute-path
+manifest convention; the other main pipelines retain relative paths. Daily
+Shorts continues to decode its segments to 48 kHz stereo PCM to avoid MP3
+encoder-delay truncation, but now uses the same core manifest and validation
+boundary. Tutorial Shorts also uses the shared boundary without changing its
+audio format or timing.

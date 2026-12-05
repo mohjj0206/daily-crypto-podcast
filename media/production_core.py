@@ -1,8 +1,9 @@
-"""Shared execution core for programme-specific video renderers.
+"""Shared execution core for all programme-specific video renderers.
 
-Editorial planning and slide HTML stay programme-specific. TTS batching, narration
-clock records, scene-asset resolution, main-output finalization and media acceptance
-are owned here so Daily and Mini Story cannot drift into separate production engines.
+Editorial planning, script selection and slide/card templates stay programme-specific.
+TTS batching, audio assembly, narration clocks, scene-asset resolution, finalization
+and media acceptance share one execution contract across Daily, Mini Story,
+Special Topic and Tutorial.
 """
 from __future__ import annotations
 
@@ -10,6 +11,7 @@ import json
 import os
 import subprocess
 
+from media.audio_assembly import assemble_audio_segments as _assemble_audio_segments
 from media.broll_policy import fetch_broll_reel, write_broll_report as _write_broll_report
 from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.ffmpeg_utils import ensure_nonempty_file, verify_media_output
@@ -31,7 +33,7 @@ def _normalise_scene_key(query, duration, orientation, clip_seconds, max_clips, 
 
 
 class ProductionCore:
-    """Shared execution runtime for Daily and Mini Story, extensible to other formats."""
+    """Shared execution runtime for Daily, Mini Story, Special Topic and Tutorial."""
 
     def __init__(self, pipeline, *, broll_engine=None):
         self.pipeline = str(pipeline or "unknown")
@@ -41,6 +43,34 @@ class ProductionCore:
         self.last_asset_reused = False
         self._output_reports = {}
         self._output_validations = {}
+
+    def assemble_audio_segments(
+        self,
+        paths,
+        manifest_path,
+        output_path,
+        *,
+        absolute_paths=False,
+        context=None,
+        concat=None,
+    ):
+        """Assemble narration audio in a shared, ordered, stream-copy boundary."""
+        queued = list(paths or [])
+        with StageTimer(
+            "audio_concat",
+            pipeline=self.pipeline,
+            context=str(context or self.pipeline),
+            segment_count=len(queued),
+            output=os.path.basename(os.fspath(output_path)),
+        ):
+            return _assemble_audio_segments(
+                queued,
+                manifest_path,
+                output_path,
+                absolute_paths=bool(absolute_paths),
+                concat=concat,
+                label=str(context or self.pipeline),
+            )
 
     def render_scene(self, scene_id, render_callback, *, output_path, context=None):
         """Execute one programme-specific scene renderer through a shared acceptance boundary.

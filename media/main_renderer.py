@@ -10,7 +10,7 @@ import time
 
 from media.production_telemetry import record_stage
 
-from media.ffmpeg_utils import concat_media, verify_media_output
+from media.ffmpeg_utils import verify_media_output
 from media.episode_assembly import assemble_episode_segments
 from media.branding import create_intro_frame, prepare_intro_audio, probe_video_frame_count, render_intro_video
 from media.timeline import NarrationTimeline
@@ -154,16 +154,18 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         # 因音檔實際長度與硬寫 15.0 的微小落差而讓簡報與播報逐漸脫鉤。
         intro_video_duration = intro_dur
 
-    with open("audio_list.txt", "w", encoding="utf-8") as f:
-        if intro_dur > 0:
-            f.write("file 'intro_cut.mp3'\n")
-        for _, fn, _, _ in results:
-            f.write(f"file '{fn}'\n")
-        f.write("file 'outro_pause.mp3'\n")
-        f.write("file 'outro_music.mp3'\n")
-    audio_concat_started_at = time.monotonic()
-    concat_media("audio_list.txt", "podcast.mp3")
-    record_stage("audio_concat", time.monotonic() - audio_concat_started_at)
+    audio_segments = (
+        (["intro_cut.mp3"] if intro_dur > 0 else [])
+        + [fn for _, fn, _, _ in results]
+        + ["outro_pause.mp3", "outro_music.mp3"]
+    )
+    production_core.assemble_audio_segments(
+        audio_segments,
+        "audio_list.txt",
+        "podcast.mp3",
+        absolute_paths=False,
+        context="Daily Main",
+    )
 
     # 3. 建立主片字幕與投影片時間點
     cc = OpenCC("s2twp")

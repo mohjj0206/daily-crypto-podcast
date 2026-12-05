@@ -89,8 +89,6 @@ from media.story_subtitles import (
     latest_complete_subtitle_end,
 )
 from media.ffmpeg_utils import (
-    concat_media as _concat_media,
-    write_concat_manifest,
     escape_filter_path as _escape_filter_path,
     ensure_nonempty_file as _ensure_nonempty_file_impl,
     verify_media_output,
@@ -983,13 +981,18 @@ def synth_dialogues(groups, prefix, production_core=None):
     )
 
 
-def concat_audio(files, out_name):
-    list_name = f"{out_name}.txt"
-    with open(list_name, "w", encoding="utf-8") as handle:
-        for fn in files:
-            handle.write(f"file '{os.path.abspath(fn)}'\n")
-    _concat_media(list_name, out_name)
+def concat_audio(files, out_name, production_core=None):
+    """Backward-compatible wrapper over the shared ordered audio assembler."""
+    core = production_core or ProductionCore("minimal_story")
+    core.assemble_audio_segments(
+        files,
+        f"{out_name}.txt",
+        out_name,
+        absolute_paths=True,
+        context="Mini Story",
+    )
     return out_name
+
 def distribute_reveal(n_lines, total_dur, dialogue_segments=None):
     """相容入口：依 TTS 句長與文字長度安排重點揭示時間。"""
     return _distribute_reveal_impl(n_lines, total_dur, dialogue_segments)
@@ -1463,7 +1466,7 @@ def render_main_story(story, production_core=None):
                 (groups[local_index][1] if local_index < len(groups) else display, dur)
             )
         page_dur = narration_timeline.cursor - page_start
-        page_audio_path = concat_audio(page_audio, f"story_page_{page_index}.mp3")
+        page_audio_path = concat_audio(page_audio, f"story_page_{page_index}.mp3", production_core)
         reveal = distribute_reveal(
             len(page["lines"]), page_dur, reveal_segments
         )
@@ -2009,10 +2012,11 @@ def render_main_story(story, production_core=None):
     # 3. 拼接語音 + 片尾停頓 + 片尾音樂。
     # The pause is part of the total 12s outro, not extra time after it.
     media_engine.create_outro_audio(OUTRO_DURATION - OUTRO_PAUSE, OUTRO_PAUSE)
-    voice = concat_audio(all_audio, "story_voice.mp3")
+    voice = concat_audio(all_audio, "story_voice.mp3", production_core)
     full_audio = concat_audio(
         ["intro_cut.mp3", voice, "outro_pause.mp3", "outro_music.mp3"],
         "story_full_audio.mp3",
+        production_core,
     )
 
     # 4. 拼接所有頁面影片 + 片尾影片。
@@ -2442,7 +2446,7 @@ def render_short_story(story, main_result, production_core=None):
         finally:
             browser.close()
 
-    short_audio_full = concat_audio([p["audio"] for p in short_pages], "story_short_audio_full.mp3")
+    short_audio_full = concat_audio([p["audio"] for p in short_pages], "story_short_audio_full.mp3", production_core)
     short_audio = "story_short_audio.mp3"
     subprocess.run(
         ["ffmpeg", "-y", "-i", short_audio_full, "-t", f"{short_total:.4f}",
