@@ -9,6 +9,7 @@ import subprocess
 import time
 
 from media.production_telemetry import record_stage
+from media.tts import DAILY_TTS_PROFILE
 
 from media.ffmpeg_utils import verify_media_output
 from media.episode_assembly import assemble_episode_segments
@@ -132,7 +133,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     try:
         results = production_core.synthesize_segments(
             enumerate(dialogues),
-            lambda item: synth_audio_segment(item, "seg"),
+            lambda item: synth_audio_segment(item, "seg", voice_profile=DAILY_TTS_PROFILE),
             max_workers=5,
             context="Daily Main",
         )
@@ -140,6 +141,23 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         checkpoint.flush(force=True)
         raise
     checkpoint.flush(force=True)
+
+    # 1.2x 只改變 TTS 生成的實際音檔長度；後續字幕、主持人區間、簡報錨點
+    # 一律使用 ffprobe 回傳的每句真實秒數，絕不以 1/1.2 推算或縮放時間軸。
+    invalid_tts_segments = [
+        (idx, float(dur)) for idx, _fn, _line, dur in results
+        if not math.isfinite(float(dur)) or float(dur) <= 0
+    ]
+    if invalid_tts_segments:
+        raise RuntimeError(
+            f"Daily TTS 產生無效音檔長度，拒絕建立不同步時間軸：{invalid_tts_segments}"
+        )
+    expected_speech_duration = sum(float(dur) for _idx, _fn, _line, dur in results)
+    print(
+        f"[Daily TTS Sync] Google speaking_rate={DAILY_TTS_PROFILE['speaking_rate']:.2f}x｜"
+        f"實際口播={expected_speech_duration:.3f}s｜"
+        f"逐句音檔={len(results)}｜字幕／簡報將使用實測音檔秒數。"
+    )
 
     # 2. 片頭片尾音樂
     create_outro_audio(outro_duration, outro_pause)
@@ -255,6 +273,30 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             segment_cur = sub_end
 
     speech_end_t = narration_timeline.cursor
+    # 字幕必須從片頭結束點連續覆蓋到最後一句 TTS 的實際結束點。
+    # 1.2x 後若音檔秒數、字幕時鐘或逐句順序有落差，立即停止而不是輸出錯配成片。
+    if not subtitle_timeline:
+        raise RuntimeError("Daily TTS Sync：沒有產生任何字幕事件。")
+    subtitle_start = float(subtitle_timeline[0]["start_seconds"])
+    subtitle_end = float(subtitle_timeline[-1]["end_seconds"])
+    if abs(subtitle_start - intro_dur) > 0.02 or abs(subtitle_end - narration_timeline.cursor) > 0.02:
+        raise RuntimeError(
+            "Daily TTS Sync：字幕未完整覆蓋實際口播時間軸："
+            f"subtitle={subtitle_start:.3f}-{subtitle_end:.3f}s，"
+            f"narration={intro_dur:.3f}-{narration_timeline.cursor:.3f}s。"
+        )
+    for previous, current in zip(subtitle_timeline, subtitle_timeline[1:]):
+        gap = float(current["start_seconds"]) - float(previous["end_seconds"])
+        if abs(gap) > 0.02:
+            raise RuntimeError(
+                "Daily TTS Sync：字幕事件出現時間缺口或重疊："
+                f"previous={previous}，current={current}。"
+            )
+    print(
+        f"[Daily TTS Sync] 字幕連續覆蓋已驗證："
+        f"{subtitle_start:.3f}s–{subtitle_end:.3f}s｜"
+        f"{len(subtitle_timeline)} 個字幕事件。"
+    )
     # The loop's last assignment was made before appending its final TTS segment.
     # Refresh elapsed time from the completed authoritative timeline so slide,
     # outro, chapter, and final mux durations all include the last spoken segment.

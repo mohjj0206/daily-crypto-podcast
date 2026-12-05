@@ -1,5 +1,6 @@
 """Shorts 直式短影音的旁白、字幕、B-roll 與成片合成。"""
 
+import math
 import base64
 from media.avatar_compositor import _scale_ass_font_sizes
 import html
@@ -16,6 +17,7 @@ from media.branding import create_short_outro_video, normalize_short_audio_for_c
 from media.timeline import NarrationTimeline
 from media.subtitles import allocate_single_line_caption_events, clean_caption_text, highlight_ass_keywords
 from media.production_core import ProductionCore
+from media.tts import DAILY_TTS_PROFILE
 from media.short_output import finalize_short_output
 from media.browser_capture import BrowserVideoCapture
 from media.storyboard import normalize_scene
@@ -147,11 +149,24 @@ def render_short_video(sdata, mdata, config, *, dependencies):
 
     short_segments = production_core.synthesize_segments(
         enumerate(short_dialogues),
-        lambda item: synth_audio_segment(item, "short_seg"),
+        lambda item: synth_audio_segment(item, "short_seg", voice_profile=DAILY_TTS_PROFILE),
         max_workers=5,
         context="Daily Shorts",
     )
-    short_audio_duration = sum(segment[3] for segment in short_segments)
+    invalid_short_segments = [
+        (int(segment[0]), float(segment[3])) for segment in short_segments
+        if not math.isfinite(float(segment[3])) or float(segment[3]) <= 0
+    ]
+    if invalid_short_segments:
+        raise RuntimeError(
+            f"Daily Shorts TTS 產生無效音檔長度，拒絕建立不同步時間軸：{invalid_short_segments}"
+        )
+    short_audio_duration = sum(float(segment[3]) for segment in short_segments)
+    print(
+        f"[Daily Shorts TTS Sync] Google speaking_rate={DAILY_TTS_PROFILE['speaking_rate']:.2f}x｜"
+        f"逐句實測口播={short_audio_duration:.3f}s｜"
+        "字幕、主持人動畫與重點畫面使用實際音檔秒數。"
+    )
     if short_audio_duration <= 0 or short_audio_duration > short_duration_limit:
         raise RuntimeError(
             f"Short-video speech duration {short_audio_duration:.2f}s exceeds "
