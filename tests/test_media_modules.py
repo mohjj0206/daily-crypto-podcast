@@ -986,10 +986,10 @@ class FinalizationModuleTests(unittest.TestCase):
         minimal = Path("build_minimal_story.py").read_text(encoding="utf-8")
         special = Path("build_special_topic.py").read_text(encoding="utf-8")
         tutorial = Path("media/tutorial_episode.py").read_text(encoding="utf-8")
-        self.assertIn("concat_media(", daily)
-        self.assertIn("_concat_media(", minimal)
-        self.assertIn("_concat_media(", special)
-        self.assertIn("concat_media(", tutorial)
+        self.assertIn("production_core.assemble_audio_segments(", daily)
+        self.assertIn("core.assemble_audio_segments(", minimal)
+        self.assertIn("production_core.assemble_audio_segments(", special)
+        self.assertIn("production_core.assemble_audio_segments(", tutorial)
 
 
 class TimelineModuleTests(unittest.TestCase):
