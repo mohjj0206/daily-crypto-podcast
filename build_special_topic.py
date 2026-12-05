@@ -1146,7 +1146,7 @@ def upload_video(coin_code, title, dialogue_end, intro_duration, has_intro, slid
         + f"\n\n#幣看深潛 #{coin_code} #加密貨幣 #區塊鏈"
     )
 
-    youtube = youtube_uploader.build_youtube_client()
+    youtube = youtube_uploader.build_youtube_client(default=True)
     upload_result = youtube_uploader.upload_episode_outputs(
         youtube,
         main_video_path="output_topic.mp4",
