@@ -94,46 +94,12 @@ jobs:
           python build_minimal_story.py 2>&1 | tee production_render.log
 
 
-      - name: Save cross-episode B-roll history
-        if: ${{ always() && inputs.test_mode != true }}
-        uses: actions/cache/save@v4
+      - name: Persist shared production media caches
+        uses: ./.github/actions/persist-production-media
         with:
-          path: assets/broll_history.json
-          key: broll-history-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
-
-      - name: Pack and encrypt media asset library
-        id: pack_media_library
-        if: ${{ always() && inputs.test_mode != true }}
-        env:
-          ASSET_LIBRARY_KEY: ${{ secrets.ASSET_LIBRARY_KEY }}
-        run: |
-          if [ -z "$ASSET_LIBRARY_KEY" ]; then
-            echo "::warning::未設定 ASSET_LIBRARY_KEY，略過跨次素材庫保存。"
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          mkdir -p .asset-library-cache assets/media_library assets/coin_icons
-          asset_count="$(find assets/media_library assets/coin_icons -type f | wc -l | tr -d ' ')"
-          echo "素材庫檔案數：$asset_count"
-          if [ "$asset_count" -eq 0 ]; then
-            echo "::notice::素材庫目前沒有任何實際檔案，略過保存，避免空快取覆蓋既有素材庫。"
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          rm -f .asset-library-cache/library.tar.gz .asset-library-cache/library.tar.gz.enc .asset-library-cache/library.tar.gz.enc.hmac
-          tar -czf .asset-library-cache/library.tar.gz assets/media_library assets/coin_icons
-          openssl enc -aes-256-cbc -pbkdf2 -salt -in .asset-library-cache/library.tar.gz -out .asset-library-cache/library.tar.gz.enc -pass env:ASSET_LIBRARY_KEY
-          openssl dgst -sha256 -hmac "$ASSET_LIBRARY_KEY" .asset-library-cache/library.tar.gz.enc | awk '{print $NF}' > .asset-library-cache/library.tar.gz.enc.hmac
-          rm -f .asset-library-cache/library.tar.gz
-          ls -lh .asset-library-cache/library.tar.gz.enc .asset-library-cache/library.tar.gz.enc.hmac
-          echo "ready=true" >> "$GITHUB_OUTPUT"
-
-      - name: Save encrypted media asset library
-        if: ${{ always() && steps.pack_media_library.outputs.ready == 'true' }}
-        uses: actions/cache/save@v4
-        with:
-          path: .asset-library-cache/
-          key: media-library-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          test-mode: ${{ inputs.test_mode || 'false' }}
+          asset-library-key: ${{ secrets.ASSET_LIBRARY_KEY }}
+          skip-empty-media-library: "true"
 
       - name: Publish preview to GitHub Releases
         id: publish_preview
