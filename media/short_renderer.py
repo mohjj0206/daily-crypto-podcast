@@ -14,7 +14,6 @@ import time
 from media.ffmpeg_utils import verify_media_output, concat_media, write_concat_manifest
 from media.branding import create_short_outro_video, normalize_short_audio_for_concat
 from media.timeline import NarrationTimeline
-from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.subtitles import allocate_single_line_caption_events, clean_caption_text, highlight_ass_keywords
 from media.production_core import ProductionCore
 from media.short_output import finalize_short_output
@@ -278,11 +277,11 @@ def render_short_video(sdata, mdata, config, *, dependencies):
             "text": str(segment[2] or ""),
         })
         reaction_cursor += segment_duration
-    short_reactions = build_reaction_intervals(
-        short_reaction_events, short_speaker_intervals
-    )
-    write_reaction_report(
-        "daily_short_host_reactions.json", "daily_short", short_reactions
+    short_reactions = production_core.schedule_reactions(
+        short_reaction_events,
+        short_speaker_intervals,
+        "daily_short_host_reactions.json",
+        report_pipeline="daily_short",
     )
     cat_nod_smug_json = json.dumps(
         short_reactions.get("cat_nod_smug", []), ensure_ascii=False
