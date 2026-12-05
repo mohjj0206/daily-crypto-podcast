@@ -5,7 +5,7 @@ import os
 import tempfile
 import unittest
 
-from scripts.prebuilt_story import load_prebuilt_story, source_sha256, _mascot_banter_metrics
+from scripts.prebuilt_story import load_prebuilt_story, source_sha256, _mascot_banter_metrics, _spoken_chars
 
 
 class PrebuiltStoryTests(unittest.TestCase):
@@ -82,6 +82,23 @@ class PrebuiltStoryTests(unittest.TestCase):
         with open(prebuilt, "r", encoding="utf-8") as handle:
             package = json.load(handle)
         self.assertEqual(package["source"]["sha256"], source_sha256(source))
+        with open(source, "r", encoding="utf-8") as handle:
+            source_text = handle.read()
+        self.assertGreaterEqual(len(source_text), 30000)
+        self.assertLessEqual(len(source_text), 40000)
+        story = package["story"]
+        spoken_chars = _spoken_chars(story)
+        self.assertGreaterEqual(spoken_chars, 8200)
+        self.assertLessEqual(spoken_chars, 9500)
+        source_sections = {
+            str(section)
+            for slide in story.get("slides") or []
+            for section in slide.get("source_sections") or []
+        }
+        self.assertEqual(len(source_sections), 18)
+        self.assertEqual(len(story.get("slides") or []), 36)
+        for section in source_sections:
+            self.assertIn(section, source_text)
         metrics = _mascot_banter_metrics(package["story"])
         self.assertGreaterEqual(metrics["mascot_moment_count"], 3)
         self.assertGreaterEqual(metrics["banter_exchange_count"], 2)
