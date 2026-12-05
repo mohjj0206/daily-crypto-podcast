@@ -469,3 +469,14 @@ The shared core owns execution policy and lifecycle, not editorial sameness. Dai
 ### Validation status
 
 The complete repository validation workflow includes actionlint, FFmpeg availability, Python compilation and `python -m unittest discover -s tests -v`. CI is required before merge. Even a green test suite does not prove rendered visuals: safe TEST_MODE renders of Daily and Mini Story Main/Shorts must still be inspected before production readiness is declared. No production render, DCA ledger update or YouTube upload is triggered by this architecture change.
+
+
+## Shared narrated episode segment assembly
+
+Daily and Mini Story now enter the same `media/episode_assembly.py` contract
+for validating ordered intro/scene/outro inputs, writing the concat manifest,
+running the shared FFmpeg concat operation, and confirming a non-empty base
+video. Daily keeps its stream-copy sequence without explicit per-scene durations;
+Mini Story keeps its explicit frame-derived durations. The assembler does not
+retime, re-encode, alter scene order, or change either programme's editorial
+timeline.
