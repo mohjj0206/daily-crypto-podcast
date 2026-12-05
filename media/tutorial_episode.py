@@ -1,6 +1,7 @@
 """常青教學長片的流程協調與成片輸出。"""
 
 
+from media.production_plan import ProductionPlan
 from media.timeline import NarrationTimeline
 from media.storyboard import normalize_scene
 from scripts.orchestrator import require_publish_ready
@@ -15,8 +16,6 @@ def render_tutorial_episode(
     presentation = dependencies["presentation"]
     broll_engine = dependencies["broll_engine"]
     production_core = dependencies["production_core"]
-    production_core.begin_episode()
-    main_broll_scope = production_core.begin_broll_output("main")
     synth_audio_segment = dependencies["synth_audio_segment"]
     tutorial_intro_and_outro = dependencies["tutorial_intro_and_outro"]
     concat_media = dependencies["concat_media"]
@@ -32,6 +31,9 @@ def render_tutorial_episode(
     cards = tutorial.get("cards") or presentation.build_tutorial_cards(sections, tutorial)
     if not cards:
         raise RuntimeError("Tutorial script has no spoken lines.")
+    production_plan = ProductionPlan.from_tutorial(tutorial, cards)
+    production_core.begin_episode(plan=production_plan)
+    main_broll_scope = production_core.begin_broll_output("main")
     print(f"教學分鏡 {len(cards)} 張。")
     flat = []
     for card in cards:
