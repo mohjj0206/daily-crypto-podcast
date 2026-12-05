@@ -20,6 +20,7 @@ Daily, Mini Story, Special Topic and Tutorial are editorial formats, not separat
 ## Shared responsibilities (one implementation only)
 
 - Episode lifecycle and output registration.
+- Playwright recording-context ownership, temporary recording-directory lifetime and completed recording-path retrieval through `media/browser_capture.py`.
 - TTS worker-pool execution, ordering and grouped/flat batching.
 - Narration clock records and media-duration acceptance.
 - B-roll search dispatch, scene cache, asset validation, episode rotation, per-output statistics and episode inventory.
