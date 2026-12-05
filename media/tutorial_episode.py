@@ -147,8 +147,13 @@ def render_tutorial_episode(
                         + " " + " ".join(str(line.get("text") or "") for line in lines),
                     "layout": str(card.get("layout") or "tutorial_card"),
                 })
-                record_tutorial_card(
-                    browser, index, card, card_duration, markup, broll_path
+                production_core.render_scene(
+                    f"tutorial-{index:03d}",
+                    lambda: record_tutorial_card(
+                        browser, index, card, card_duration, markup, broll_path
+                    ),
+                    output_path=f"tutorial_p{index}.mp4",
+                    context="tutorial_main",
                 )
         finally:
             browser.close()
