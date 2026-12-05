@@ -51,8 +51,9 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
         self.assertIn("split_caption_by_pixel_width", source)
         self.assertIn("short_caption_max_width = SHORT_VIDEO_WIDTH - 440", source)
         self.assertIn("Shorts audio timeline mismatch", source)
-        self.assertIn("Shorts subtitle timeline does not cover the full narration", source)
-        self.assertIn("tolerance=0.35", source)
+        self.assertIn("validate_caption_timeline(", source)
+        self.assertIn("Daily Shorts TTS Sync", source)
+        self.assertIn("tolerance=0.025", source)
 
     def test_shorts_adaptive_fit_has_a_compact_overflow_fallback(self):
         source = inspect.getsource(short_renderer.render_short_video)
