@@ -386,7 +386,6 @@ def render_tutorial_episode(tutorial, chart_path, intro_seconds=15, outro_second
             "production_core": production_core,
             "synth_audio_segment": synth_audio_segment,
             "tutorial_intro_and_outro": _tutorial_intro_and_outro,
-            "concat_media": _concat_media,
             "mix_voice_with_bed": mix_voice_with_bed,
             "record_tutorial_card": _record_tutorial_card,
             "write_broadcast_ass": _write_broadcast_ass,
