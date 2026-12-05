@@ -1,8 +1,9 @@
-"""Shared execution core for programme-specific video renderers.
+"""Shared execution core for all programme-specific video renderers.
 
-Editorial planning and slide HTML stay programme-specific. TTS batching, narration
-clock records, scene-asset resolution, main-output finalization and media acceptance
-are owned here so Daily and Mini Story cannot drift into separate production engines.
+Editorial planning, script selection and slide/card templates stay programme-specific.
+TTS batching, audio assembly, narration clocks, scene-asset resolution, finalization
+and media acceptance share one execution contract across Daily, Mini Story,
+Special Topic and Tutorial.
 """
 from __future__ import annotations
 
@@ -32,7 +33,7 @@ def _normalise_scene_key(query, duration, orientation, clip_seconds, max_clips, 
 
 
 class ProductionCore:
-    """Shared execution runtime for Daily and Mini Story, extensible to other formats."""
+    """Shared execution runtime for Daily, Mini Story, Special Topic and Tutorial."""
 
     def __init__(self, pipeline, *, broll_engine=None):
         self.pipeline = str(pipeline or "unknown")
