@@ -1114,11 +1114,6 @@ def _special_topic_broll_credits_text(production_core):
     return format_broll_attribution(production_core.get_broll_manifest())
 
 
-def rendered.get("broll_credits", ""):
-    """教學線相容入口；其素材生命週期由 Tutorial renderer 管理。"""
-    return format_broll_attribution(broll_engine.get_episode_manifest())
-
-
 
 def upload_video(coin_code, title, dialogue_end, intro_duration, has_intro, slides, market, production_core):
     if not youtube_upload_enabled(default=True, test_mode=IS_TEST):
