@@ -163,10 +163,13 @@ def mux_video_audio(
         command.extend(["-movflags", str(movflags)])
     command.extend(["-shortest", output_path])
     subprocess.run(command, check=True)
+    validation_options = {}
+    if expected_dimensions is not None:
+        validation_options["expected_dimensions"] = expected_dimensions
     return verify_media_output(
         output_path,
         expected_duration=expected_duration,
         tolerance=tolerance,
         require_audio=True,
-        expected_dimensions=expected_dimensions,
+        **validation_options,
     )

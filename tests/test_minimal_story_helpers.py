@@ -786,12 +786,13 @@ class MiniStoryConfigurationTests(unittest.TestCase):
         self.assertIn('"story_short.mp4", "story_short_avatars.mp4"', short_source)
         self.assertIn("以太喵與比特汪", source)
 
-    def test_shorts_requires_real_broll_and_tries_horizontal_fallback(self):
+    def test_shorts_requires_vertical_broll_or_native_background_without_landscape_crop(self):
         import inspect
 
         source = inspect.getsource(build_minimal_story.render_short_story)
         self.assertIn("orientation=broll_engine.VERTICAL", source)
-        self.assertIn("orientation=broll_engine.HORIZONTAL", source)
+        self.assertNotIn("orientation=broll_engine.HORIZONTAL", source)
+        self.assertIn("不使用橫式素材硬裁切", source)
         self.assertIn("改用原生動態背景；不以無關素材補位", source)
         self.assertIn("_short_html(item[\"page\"], item[\"reveal\"], short_broll_path", source)
 

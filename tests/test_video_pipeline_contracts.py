@@ -261,7 +261,7 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         uploader = Path("youtube_uploader.py").read_text(encoding="utf-8")
         preview = Path("publish_preview_to_youtube.py").read_text(encoding="utf-8")
         self.assertIn("expected_dimensions", ffmpeg_utils)
-        self.assertIn("expected_dimensions=expected_dimensions", production_core)
+        self.assertIn('validation_options["expected_dimensions"] = expected_dimensions', production_core)
         self.assertIn("expected_dimensions=(1080, 1920)", uploader)
         self.assertIn("expected_dimensions=(1080, 1920)", preview)
 

@@ -510,12 +510,15 @@ class ProductionCore:
             label=str(label),
             expected_duration=expected_duration,
         ):
+            validation_options = {}
+            if expected_dimensions is not None:
+                validation_options["expected_dimensions"] = expected_dimensions
             duration = verify_media_output(
                 path,
                 expected_duration=expected_duration,
                 tolerance=tolerance,
                 require_audio=True,
-                expected_dimensions=expected_dimensions,
+                **validation_options,
             )
         self._record_output_validation(
             path, label, duration, expected_duration, tolerance,
