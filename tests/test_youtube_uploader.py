@@ -96,6 +96,60 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
             self.assertEqual(youtube_uploader.add_video_to_playlist(
                 youtube, "aB3_xYz-901", playlist_title="Tutorial", create_if_missing=True
             ), "PL_TUTORIAL")
+    def test_episode_upload_keeps_main_success_when_optional_shorts_fails(self):
+        with mock.patch(
+            "youtube_uploader.upload_main_video", return_value="aB3_xYz-901"
+        ) as upload_main, mock.patch(
+            "youtube_uploader.upload_short_video",
+            side_effect=RuntimeError("portrait validation failed"),
+        ) as upload_short, mock.patch("builtins.print"):
+            result = youtube_uploader.upload_episode_outputs(
+                object(),
+                main_video_path="main.mp4",
+                thumb_path="thumb.jpg",
+                main_title="Episode",
+                main_description="Description",
+                tags=["BTC"],
+                show_dca=False,
+                cur_p=0,
+                btc_pct=0.0,
+                fng_num=0,
+                is_test=False,
+                short_video_path="short.mp4",
+                short_title="Episode #Shorts",
+                today_str="2026-12-05",
+            )
+        self.assertEqual(result["main_video_id"], "aB3_xYz-901")
+        self.assertIsNone(result["short_video_id"])
+        self.assertFalse(result["short_uploaded"])
+        upload_main.assert_called_once()
+        upload_short.assert_called_once()
+
+    def test_episode_upload_skips_optional_shorts_when_no_short_artifact(self):
+        with mock.patch(
+            "youtube_uploader.upload_main_video", return_value="aB3_xYz-901"
+        ) as upload_main, mock.patch(
+            "youtube_uploader.upload_short_video"
+        ) as upload_short, mock.patch("builtins.print"):
+            result = youtube_uploader.upload_episode_outputs(
+                object(),
+                main_video_path="main.mp4",
+                thumb_path="thumb.jpg",
+                main_title="Episode",
+                main_description="Description",
+                tags=["BTC"],
+                show_dca=False,
+                cur_p=0,
+                btc_pct=0.0,
+                fng_num=0,
+                is_test=False,
+                short_video_path=None,
+            )
+        self.assertEqual(result["main_video_id"], "aB3_xYz-901")
+        self.assertIsNone(result["short_video_id"])
+        upload_main.assert_called_once()
+        upload_short.assert_not_called()
+
     def test_auth_error_detection_distinguishes_expired_credentials(self):
         self.assertTrue(youtube_uploader._is_auth_error(RuntimeError("invalid_grant")))
         self.assertTrue(youtube_uploader._is_auth_error(RuntimeError("Invalid Credentials")))
