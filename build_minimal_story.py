@@ -79,7 +79,6 @@ from media.production_plan import ProductionPlan
 from media.short_output import finalize_short_output
 from media.browser_capture import BrowserVideoCapture
 from media.episode_assembly import assemble_episode_segments
-from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.broll_policy import format_broll_attribution
 from media.shorts_layout import SHORTS_SUBTITLE_BASELINE_RATIO, shorts_subtitle_baseline_y
 from media.story_subtitles import (
@@ -2520,10 +2519,12 @@ def render_short_story(story, main_result, production_core=None):
         tolerance=0.5,
     )
     print(f"[Minimal Shorts] 已燒錄同步字幕：{len(short_subtitle_events)} 個語音區間。")
-    short_reactions = build_reaction_intervals(
-        short_subtitle_events, short_speaker_intervals
+    short_reactions = production_core.schedule_reactions(
+        short_subtitle_events,
+        short_speaker_intervals,
+        "story_short_host_reactions.json",
+        report_pipeline="minimal_story_short",
     )
-    write_reaction_report("story_short_host_reactions.json", "minimal_story_short", short_reactions)
     _mux_short_story_avatars(
         "story_short.mp4", "story_short_avatars.mp4",
         short_speaker_intervals, short_total,
