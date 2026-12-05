@@ -116,3 +116,10 @@ composite action across the production workflows. Cache keys and TEST_MODE
 gating are centralized, while Mini Story's empty-library protection remains
 an explicit input. Production-learning cache persistence stays in its
 existing post-diagnostics position.
+
+
+Tutorial main and optional Shorts uploads now use the shared
+`upload_episode_outputs()` lifecycle. Programme-specific descriptions, tags,
+asset labels and the evergreen playlist remain configuration; shared code owns
+upload confirmation, thumbnail handling, portrait validation and Shorts
+failure isolation.

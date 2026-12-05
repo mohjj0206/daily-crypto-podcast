@@ -269,6 +269,9 @@ def upload_main_video(
     cur_p, btc_pct, fng_num, is_test, *, privacy_status="unlisted",
     publish_engagement=True, add_to_playlist=True, asset="主片",
     thumbnail_asset="封面縮圖",
+    playlist_title=None,
+    create_playlist_if_missing=False,
+    playlist_asset="播放清單",
 ):
     try:
         os.remove("UPLOAD_FAILED.flag")
@@ -303,7 +306,12 @@ def upload_main_video(
     if publish_engagement:
         publish_comment(youtube, video_id, _build_engagement_comment(cur_p, btc_pct, fng_num, show_dca))
     if add_to_playlist:
-        add_video_to_playlist(youtube, video_id)
+        add_video_to_playlist(
+            youtube, video_id,
+            playlist_title=playlist_title,
+            create_if_missing=bool(create_playlist_if_missing),
+            asset=playlist_asset,
+        )
 
     return video_id
 
@@ -332,6 +340,13 @@ def upload_episode_outputs(
     add_to_playlist=True,
     main_asset="主片",
     main_thumbnail_asset="封面縮圖",
+    short_description=None,
+    short_tags=None,
+    short_upload_asset="Shorts",
+    playlist_title=None,
+    create_playlist_if_missing=False,
+    playlist_asset="播放清單",
+    playlist_after_shorts=False,
 ):
     """Run the shared main → optional Shorts upload lifecycle for every programme.
 
@@ -339,6 +354,13 @@ def upload_episode_outputs(
     is reported but never turns a successfully uploaded main episode into a failure.
     Programme-specific titles, descriptions, tags and market context remain inputs.
     """
+    main_upload_options = {}
+    if playlist_title:
+        main_upload_options = {
+            "playlist_title": playlist_title,
+            "create_playlist_if_missing": bool(create_playlist_if_missing),
+            "playlist_asset": playlist_asset,
+        }
     main_video_id = upload_main_video(
         youtube,
         video_path=main_video_path,
@@ -353,9 +375,10 @@ def upload_episode_outputs(
         is_test=bool(is_test),
         privacy_status=privacy_status,
         publish_engagement=bool(publish_engagement),
-        add_to_playlist=bool(add_to_playlist),
+        add_to_playlist=bool(add_to_playlist and not playlist_after_shorts),
         asset=main_asset,
         thumbnail_asset=main_thumbnail_asset,
+        **main_upload_options,
     )
     short_video_id = None
     if short_video_path:
@@ -369,6 +392,10 @@ def upload_episode_outputs(
                 today_str=today_str,
                 short_title=short_title,
                 description_suffix=short_description_suffix,
+                description=short_description,
+                tags=short_tags,
+                asset=short_upload_asset,
+                privacy_status=privacy_status,
             )
         except Exception as error:
             print(
@@ -377,6 +404,20 @@ def upload_episode_outputs(
             )
     else:
         print(f"[{short_asset}] 本次沒有合格短片，僅上傳主片。")
+    if (
+        playlist_after_shorts
+        and add_to_playlist
+        and not is_test
+        and youtube is not None
+        and is_real_video_id(main_video_id)
+    ):
+        add_video_to_playlist(
+            youtube,
+            main_video_id,
+            playlist_title=playlist_title,
+            create_if_missing=bool(create_playlist_if_missing),
+            asset=playlist_asset,
+        )
     return {
         "main_video_id": main_video_id,
         "short_video_id": short_video_id,
@@ -406,7 +447,11 @@ def build_daily_short_title(sdata):
     return f"{topic}{suffix}"
 
 
-def upload_short_video(youtube, short_path, main_video_id, cur_p, fng_num, today_str, short_title=None, description_suffix=""):
+def upload_short_video(
+    youtube, short_path, main_video_id, cur_p, fng_num, today_str,
+    short_title=None, description_suffix="", *, description=None, tags=None,
+    asset="Shorts", privacy_status="unlisted",
+):
     verify_media_output(
         short_path,
         require_audio=True,
@@ -416,16 +461,19 @@ def upload_short_video(youtube, short_path, main_video_id, cur_p, fng_num, today
     short_title = str(short_title or "").strip()
     if not short_title:
         raise RuntimeError("上傳 Shorts 前必須提供與短片主題一致的標題。")
-    short_description = (
-        f"{today_str} 幣圈市場 50 秒快訊。\n\n"
-        "📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：https://is.gd/2JOYTF\n\n"
-        f"▶️ 完整 15 分鐘市場解析：{main_video_url}\n\n"
-        "本內容為公開資訊整理，不構成投資建議。加密貨幣波動劇烈，請審慎評估風險。\n"
-        + (str(description_suffix or "").strip() + "\n" if description_suffix else "")
-        + "#Shorts #比特幣 #BTC #以太幣 #ETH #幣看趨勢"
-    )
+    if description is None:
+        short_description = (
+            f"{today_str} 幣圈市場 50 秒快訊。\n\n"
+            "📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：https://is.gd/2JOYTF\n\n"
+            f"▶️ 完整 15 分鐘市場解析：{main_video_url}\n\n"
+            "本內容為公開資訊整理，不構成投資建議。加密貨幣波動劇烈，請審慎評估風險。\n"
+            + (str(description_suffix or "").strip() + "\n" if description_suffix else "")
+            + "#Shorts #比特幣 #BTC #以太幣 #ETH #幣看趨勢"
+        )
+    else:
+        short_description = str(description).replace("{main_video_url}", main_video_url)
 
-    _write_metadata("Shorts", short_title, short_description, "a")
+    _write_metadata(asset, short_title, short_description, "a")
 
     if (
         not youtube_upload_enabled(default=False)
@@ -441,7 +489,7 @@ def upload_short_video(youtube, short_path, main_video_id, cur_p, fng_num, today
 
     if not is_real_video_id(main_video_id):
         _fail_upload(
-            "Shorts",
+            asset,
             RuntimeError(f"主片沒有有效 video_id，無法上傳 Shorts：{main_video_id!r}，成片已保留：{short_path}"),
         )
 
@@ -450,8 +498,9 @@ def upload_short_video(youtube, short_path, main_video_id, cur_p, fng_num, today
         short_path,
         short_title,
         short_description,
-        ["Shorts", "比特幣", "BTC", "以太幣", "ETH", "幣看趨勢"],
-        "Shorts",
+        tags or ["Shorts", "比特幣", "BTC", "以太幣", "ETH", "幣看趨勢"],
+        asset,
+        privacy_status=privacy_status,
     )
     print("Uploaded YouTube Short:", short_id)
     _print_studio_links(short_id)
@@ -571,56 +620,67 @@ def _insert_video(youtube, path, title, description, tags, asset="影片", priva
 
 
 def upload_tutorial_video(youtube, rendered, tutorial, is_test, broll_credits=""):
-    """上傳教學長片與精華 Shorts，並放進幣看深潛播放清單。"""
-    title = f"{presentation.tutorial_badge(tutorial.get('ep_id', 'EP'))}｜{tutorial.get('title', '系統教學')}"
+    """以共用主片／Shorts 上傳生命週期發布教學，保留教學專屬 metadata 與播放清單。"""
+    ep_id = tutorial.get("ep_id", "EP")
+    title = f"{presentation.tutorial_badge(ep_id)}｜{tutorial.get('title', '系統教學')}"
+    credits = str(broll_credits or rendered.get("broll_credits") or "").strip()
     description = (
         f"📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：{LEDGER_URL}\n\n"
-        f"{presentation.tutorial_badge(tutorial.get('ep_id', 'EP'))}\n"
+        f"{presentation.tutorial_badge(ep_id)}\n"
         f"{tutorial.get('lesson_title') or tutorial.get('title')}\n\n"
         "本集圖表是教學結構示意，不是即時持倉普查，也不構成投資建議。\n"
         "模擬定期定額不是真實成交。加密貨幣波動劇烈，請自行研究。\n\n"
         "⏱️ 章節\n" + "\n".join(rendered.get("chapters") or [])
-        + (("\n\n" + str(broll_credits).strip()) if broll_credits else "")
+        + (("\n\n" + credits) if credits else "")
     )
-    _write_metadata("教學長片", title, description, "w")
-    if is_test or youtube is None:
-        print(f"[TEST_MODE] 教學長片不上傳：{rendered['output_path']}")
-        print(f"[TEST_MODE] 精華 Shorts 不上傳：{rendered['short_path']}")
-        print(title)
-        print(description)
-        return "TEST_TUTORIAL_VIDEO_ID"
-    video_id = _insert_video(
-        youtube, rendered["output_path"], title, description,
-        ["幣看深潛", "比特幣", "UTXO", "系統教學", tutorial.get("ep_id", "EP")],
-        "教學長片",
-    )
-    print("Uploaded Tutorial Video ID:", video_id)
-    _print_studio_links(video_id)
-    upload_thumbnail(youtube, video_id, rendered.get("thumb_path"), asset="教學縮圖")
-    short_title = f"{tutorial.get('ep_id', 'EP')} 精華｜{tutorial.get('title', '系統教學')} #Shorts"
+    short_title = f"{ep_id} 精華｜{tutorial.get('title', '系統教學')} #Shorts"
     short_description = (
-        f"完整教學：https://www.youtube.com/watch?v={video_id}\n"
+        "完整教學：{main_video_url}\n"
         f"📊 公開帳本：{LEDGER_URL}\n\n"
         "結構示意，不構成投資建議。"
-        + (("\n\n" + str(broll_credits).strip()) if broll_credits else "")
+        + (("\n\n" + credits) if credits else "")
         + "\n#Shorts #幣看深潛 #比特幣"
     )
     short_path = rendered.get("short_path")
-    if short_path and os.path.isfile(short_path):
-        try:
-            short_id = _insert_video(
-                youtube, short_path, short_title, short_description, ["Shorts", "幣看深潛"],
-                "教學Shorts",
-            )
-            print("Uploaded Tutorial Short:", short_id)
-            _print_studio_links(short_id)
-        except Exception as error:
-            print(f"::warning::教學主片已成功上傳，但 Shorts 上傳失敗，不影響主片：{type(error).__name__}: {error}")
-    else:
-        print("[Tutorial Shorts] 沒有合格短片，僅發布教學主片。")
-    add_video_to_playlist(
-        youtube, video_id, playlist_title=PLAYLIST_EVERGREEN,
-        create_if_missing=True, asset="教學播放清單",
-    )
-    return video_id
+    if short_path and not os.path.isfile(short_path):
+        short_path = None
 
+    if is_test or youtube is None:
+        _write_metadata("教學長片", title, description, "w")
+        print(f"[TEST_MODE] 教學長片不上傳：{rendered['output_path']}")
+        print(f"[TEST_MODE] 精華 Shorts 不上傳：{rendered.get('short_path')}")
+        print(title)
+        print(description)
+        return "TEST_TUTORIAL_VIDEO_ID"
+
+    result = upload_episode_outputs(
+        youtube,
+        main_video_path=rendered["output_path"],
+        thumb_path=rendered.get("thumb_path"),
+        main_title=title,
+        main_description=description,
+        tags=["幣看深潛", "比特幣", "UTXO", "系統教學", ep_id],
+        show_dca=False,
+        cur_p=0,
+        btc_pct=0.0,
+        fng_num=0,
+        is_test=False,
+        short_video_path=short_path,
+        short_title=short_title,
+        short_description=short_description,
+        short_tags=["Shorts", "幣看深潛"],
+        short_asset="教學 Shorts",
+        short_upload_asset="教學Shorts",
+        privacy_status="unlisted",
+        publish_engagement=False,
+        add_to_playlist=True,
+        main_asset="教學長片",
+        main_thumbnail_asset="教學縮圖",
+        playlist_title=PLAYLIST_EVERGREEN,
+        create_playlist_if_missing=True,
+        playlist_asset="教學播放清單",
+        playlist_after_shorts=True,
+    )
+    if is_test or youtube is None:
+        return "TEST_TUTORIAL_VIDEO_ID"
+    return result["main_video_id"]
