@@ -11,6 +11,7 @@ import time
 from media.production_telemetry import record_stage
 
 from media.ffmpeg_utils import concat_media, verify_media_output
+from media.episode_assembly import assemble_episode_segments
 from media.branding import create_intro_frame, prepare_intro_audio, probe_video_frame_count, render_intro_video
 from media.timeline import NarrationTimeline
 from media.subtitles import allocate_single_line_caption_events, split_caption_by_pixel_width
