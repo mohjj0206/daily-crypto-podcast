@@ -9,6 +9,7 @@ import subprocess
 import time
 
 from media.production_telemetry import record_stage
+from media.tts import DAILY_TTS_PROFILE
 
 from media.ffmpeg_utils import verify_media_output
 from media.episode_assembly import assemble_episode_segments
@@ -132,7 +133,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     try:
         results = production_core.synthesize_segments(
             enumerate(dialogues),
-            lambda item: synth_audio_segment(item, "seg"),
+            lambda item: synth_audio_segment(item, "seg", voice_profile=DAILY_TTS_PROFILE),
             max_workers=5,
             context="Daily Main",
         )
