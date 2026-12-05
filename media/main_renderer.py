@@ -11,6 +11,7 @@ import time
 from media.production_telemetry import record_stage
 
 from media.ffmpeg_utils import concat_media, verify_media_output
+from media.episode_assembly import assemble_episode_segments
 from media.branding import create_intro_frame, prepare_intro_audio, probe_video_frame_count, render_intro_video
 from media.timeline import NarrationTimeline
 from media.subtitles import allocate_single_line_caption_events, split_caption_by_pixel_width
@@ -829,16 +830,23 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         )
 
     create_outro_video(outro_duration)
-    with open("list.txt", "w", encoding="utf-8") as f:
-        if has_intro_video:
-            f.write("file 'intro.mp4'\n")
-        for i in range(1, slide_count + 1):
-            f.write(f"file 'p{i}.mp4'\n")
-        f.write("file 'outro.mp4'\n")
+    episode_segments = []
+    if has_intro_video:
+        episode_segments.append(("intro.mp4", None))
+    episode_segments.extend(
+        (f"p{i}.mp4", None) for i in range(1, slide_count + 1)
+    )
+    episode_segments.append(("outro.mp4", None))
 
     base_concat_started_at = time.monotonic()
-    concat_media("list.txt", "base.mp4")
-    record_stage("base_video_concat", time.monotonic() - base_concat_started_at)
+    assembly_result = assemble_episode_segments(
+        episode_segments, "list.txt", "base.mp4", label="Daily Main"
+    )
+    record_stage(
+        "base_video_concat", time.monotonic() - base_concat_started_at,
+        segment_count=assembly_result["segment_count"],
+        output_size_bytes=assembly_result["output_size_bytes"],
+    )
 
     # 6–7. Daily 與 Mini Story 共用同一個主片最終合成／驗收核心。
     actual_video_duration = intro_video_duration + speech_elapsed + outro_pause + outro_duration

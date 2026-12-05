@@ -57,6 +57,20 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("create_short_outro_video(", helper)
         self.assertIn("normalize_short_audio_for_concat(", helper)
 
+    def test_daily_and_mini_story_share_episode_segment_assembly(self):
+        daily = Path("media/main_renderer.py").read_text(encoding="utf-8")
+        story = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        helper = Path("media/episode_assembly.py").read_text(encoding="utf-8")
+        self.assertIn("assemble_episode_segments(", daily)
+        self.assertIn("assemble_episode_segments(", story)
+        self.assertIn("write_concat_manifest(normalized, manifest_path)", helper)
+        self.assertIn("concat(manifest_path, output_path)", helper)
+        self.assertIn("ensure_nonempty_file(output_path", helper)
+        # Daily keeps concat-demuxer stream-copy timing; Mini Story keeps its
+        # frame-derived per-scene durations. Shared assembly must not erase either.
+        self.assertIn('(f"p{i}.mp4", None)', daily)
+        self.assertIn("(fn, frame_count / FPS)", story)
+
     def test_other_programmes_keep_using_the_same_shared_broll_policy(self):
         for path in ("build_special_topic.py", "media/tutorial_episode.py", "media/tutorial_short.py"):
             source = Path(path).read_text(encoding="utf-8")
