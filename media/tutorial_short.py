@@ -26,7 +26,6 @@ def render_tutorial_short(tutorial, *, dependencies):
     VIDEO_CRF = dependencies["VIDEO_CRF"]
     VIDEO_FPS = dependencies["VIDEO_FPS"]
     get_system_font_path = dependencies["get_system_font_path"]
-    concat_media = dependencies["concat_media"]
     fit_cjk_hook = dependencies["fit_cjk_hook"]
     broll_engine = dependencies["broll_engine"]
     production_core = dependencies["production_core"]
@@ -46,10 +45,13 @@ def render_tutorial_short(tutorial, *, dependencies):
         max_workers=4,
         context="Tutorial Shorts",
     )
-    with open("tutorial_short_audio.txt", "w", encoding="utf-8") as handle:
-        for _, filename, _, _ in results:
-            handle.write(f"file '{filename}'\n")
-    concat_media("tutorial_short_audio.txt", "tutorial_short.mp3")
+    production_core.assemble_audio_segments(
+        [filename for _, filename, _, _ in results],
+        "tutorial_short_audio.txt",
+        "tutorial_short.mp3",
+        absolute_paths=False,
+        context="Tutorial Shorts",
+    )
     duration = float(subprocess.check_output(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration",
          "-of", "default=noprint_wrappers=1:nokey=1", "tutorial_short.mp3"]
