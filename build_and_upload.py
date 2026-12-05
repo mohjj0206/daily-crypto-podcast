@@ -73,7 +73,15 @@ def main():
     # ── 1. 抓取所有市場數據與 DCA 帳本 ─────────────────────────
     print("[1/5] 抓取即時市場數據、鏈上指標與最新新聞...")
     mdata = market_data.fetch_all_market_data(now_tw, is_test)
-    dca_data = market_data.fetch_dca_data(mdata["spot_prices"]["BTC"], now_tw) if show_dca else {}
+    dca_data = (
+        market_data.fetch_optional_dca_data(mdata["spot_prices"]["BTC"], now_tw)
+        if show_dca else {}
+    )
+    if show_dca and not dca_data:
+        show_dca = False
+        config["show_dca"] = False
+        config["SLIDE_COUNT"] = 14
+        print("[DCA] 本集略過 DCA 附加段落；核心市場分析、腳本與影片仍會繼續製作。")
     daily_learner.prepare_learning_insights()
 
     # ── 2. 生成各類數據視覺化圖表 ─────────────────────────────
@@ -90,7 +98,17 @@ def main():
         "bars": chart_maker.generate_bars_chart(mdata["cdata"]),
     }
     if show_dca and dca_data:
-        chart_paths["dca"] = chart_maker.generate_dca_chart(dca_data["portfolio"], now_tw)
+        try:
+            chart_paths["dca"] = chart_maker.generate_dca_chart(dca_data["portfolio"], now_tw)
+        except Exception as error:
+            print(
+                "[DCA] DCA chart generation failed; omitting the optional DCA "
+                f"segment and continuing the daily episode: {error}"
+            )
+            dca_data = {}
+            show_dca = False
+            config["show_dca"] = False
+            config["SLIDE_COUNT"] = 14
 
     # ── 3. 呼叫 Gemini AI 產製逐字稿與對話腳本 ────────────────
     print("[3/5] 呼叫 Gemini 生成雙人對話腳本與摘要...")

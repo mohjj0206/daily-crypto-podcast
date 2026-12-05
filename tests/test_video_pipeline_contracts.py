@@ -273,6 +273,14 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn('"subtitle_timeline": subtitle_events', source)
         self.assertIn('"subtitle_window"', source)
 
+    def test_optional_dca_data_and_chart_failures_do_not_block_daily_episode(self):
+        source = Path("build_and_upload.py").read_text(encoding="utf-8")
+        self.assertIn("market_data.fetch_optional_dca_data(", source)
+        self.assertIn("DCA chart generation failed; omitting the optional DCA", source)
+        self.assertIn('config["show_dca"] = False', source)
+        self.assertIn('config["SLIDE_COUNT"] = 14', source)
+        self.assertIn("else {}", source)
+
     def test_daily_shorts_writes_shared_broll_quality_manifest(self):
         source = Path("media/short_renderer.py").read_text(encoding="utf-8")
         self.assertIn("write_broll_output_report", source)
