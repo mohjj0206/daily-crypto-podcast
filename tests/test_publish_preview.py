@@ -119,7 +119,7 @@ class PublishPreviewPreflightTests(unittest.TestCase):
             "tags": ["BTC"],
             "first_comment": "",
         }
-        with mock.patch("publish_preview_to_youtube._validate_bundle", return_value=bundle), \
+        with mock.patch("publish_preview_to_youtube._load_bundle", return_value=bundle), \
              mock.patch("publish_preview_to_youtube._privacy_status", return_value="unlisted"), \
              mock.patch("publish_preview_to_youtube._upload_shorts_enabled", return_value=False), \
              mock.patch("publish_preview_to_youtube.youtube_uploader.build_youtube_client", return_value=object()), \
