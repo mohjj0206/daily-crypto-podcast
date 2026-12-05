@@ -13,6 +13,31 @@ from PIL import Image
 
 
 class SharedVideoPipelineContractTests(unittest.TestCase):
+    def test_special_topic_and_tutorial_use_shared_episode_assembly(self):
+        special = Path("build_special_topic.py").read_text(encoding="utf-8")
+        tutorial = Path("media/tutorial_episode.py").read_text(encoding="utf-8")
+        self.assertIn("from media.episode_assembly import assemble_episode_segments", special)
+        self.assertIn("assemble_episode_segments(", special)
+        self.assertIn('topic_segments.append(("intro.mp4", None))', special)
+        self.assertIn('topic_segments.append(("outro.mp4", None))', special)
+        self.assertIn('label="Special Topic main visual"', special)
+        self.assertIn("from media.episode_assembly import assemble_episode_segments", tutorial)
+        self.assertIn("assemble_episode_segments(", tutorial)
+        self.assertIn('tutorial_segments.append(("outro.mp4", None))', tutorial)
+        self.assertIn('label="Tutorial main visual"', tutorial)
+        self.assertNotIn('_concat_media("topic_list.txt", "topic_base.mp4")', special)
+        self.assertNotIn('_concat_media("tutorial_video.txt", "tutorial_visual.mp4")', tutorial)
+
+    def test_tutorial_shorts_use_shared_portrait_finalizer(self):
+        tutorial_short = Path("media/tutorial_short.py").read_text(encoding="utf-8")
+        self.assertIn("from media.short_output import finalize_short_output", tutorial_short)
+        self.assertIn("short_finalization = finalize_short_output(", tutorial_short)
+        self.assertIn('outro_path="tutorial_short_outro.mp4"', tutorial_short)
+        self.assertIn("width=1080", tutorial_short)
+        self.assertIn("height=1920", tutorial_short)
+        self.assertNotIn("normalize_short_audio_for_concat(", tutorial_short)
+        self.assertNotIn("create_short_outro_video(", tutorial_short)
+
     def test_all_four_programmes_use_shared_scene_execution_boundary(self):
         renderers = {
             "media/main_renderer.py": ("daily-", "production_core.render_scene("),
