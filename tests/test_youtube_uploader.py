@@ -180,9 +180,6 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
                 "add_to_playlist": False,
                 "asset": "Special Topic",
                 "thumbnail_asset": "封面縮圖",
-                "playlist_title": None,
-                "create_playlist_if_missing": False,
-                "playlist_asset": "播放清單",
             },
         )
 
@@ -229,7 +226,7 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
         order = []
         youtube = object()
 
-        def upload_main(**kwargs):
+        def upload_main(*args, **kwargs):
             order.append("main")
             self.assertFalse(kwargs["add_to_playlist"])
             return "aB3_xYz-901"
