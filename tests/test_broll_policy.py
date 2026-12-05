@@ -56,18 +56,16 @@ class BrollPolicyTests(unittest.TestCase):
             source = Path(path).read_text(encoding="utf-8")
             self.assertIn("production_core.resolve_scene_asset(", source, path)
             self.assertNotIn("broll_engine.fetch_pixabay_broll_reel(", source, path)
-        other_programme_paths = (
-            "build_special_topic.py",
-            "media/tutorial_episode.py",
-            "media/tutorial_short.py",
-        )
-        for path in other_programme_paths:
+        special = Path("build_special_topic.py").read_text(encoding="utf-8")
+        self.assertIn("fetch_broll_reel(broll_engine,", special)
+        self.assertNotIn("broll_engine.fetch_pixabay_broll_reel(", special)
+        for path in ("media/tutorial_episode.py", "media/tutorial_short.py"):
             source = Path(path).read_text(encoding="utf-8")
-            self.assertIn("fetch_broll_reel(broll_engine,", source, path)
-            self.assertNotIn("broll_engine.fetch_pixabay_broll_reel(", source, path)
+            self.assertIn("production_core.resolve_scene_asset(", source, path)
+            self.assertNotIn("fetch_broll_reel(", source, path)
         tutorial_short = Path("media/tutorial_short.py").read_text(encoding="utf-8")
         self.assertNotIn("card_clock", tutorial_short)
-        self.assertIn("short_broll_query,\n            duration,", tutorial_short)
+        self.assertIn("short_broll_query, duration, broll_engine.VERTICAL", tutorial_short)
 
     def test_daily_story_special_topic_and_tutorial_use_shared_reports(self):
         from pathlib import Path
