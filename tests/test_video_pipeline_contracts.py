@@ -139,10 +139,13 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("(fn, frame_count / FPS)", story)
 
     def test_other_programmes_keep_using_the_same_shared_broll_policy(self):
-        for path in ("build_special_topic.py", "media/tutorial_episode.py", "media/tutorial_short.py"):
+        special = Path("build_special_topic.py").read_text(encoding="utf-8")
+        self.assertIn("fetch_broll_reel(broll_engine,", special)
+        self.assertNotIn("broll_engine.fetch_pixabay_broll_reel(", special)
+        for path in ("media/tutorial_episode.py", "media/tutorial_short.py"):
             source = Path(path).read_text(encoding="utf-8")
-            self.assertIn("fetch_broll_reel(broll_engine,", source, path)
-            self.assertNotIn("broll_engine.fetch_pixabay_broll_reel(", source, path)
+            self.assertIn("production_core.resolve_scene_asset(", source, path)
+            self.assertNotIn("fetch_broll_reel(", source, path)
 
     def test_daily_and_mini_story_share_the_production_execution_core(self):
         contracts = {
