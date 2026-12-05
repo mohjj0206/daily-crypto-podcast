@@ -1114,7 +1114,7 @@ def _special_topic_broll_credits_text(production_core):
     return format_broll_attribution(production_core.get_broll_manifest())
 
 
-def _broll_credits_text():
+def rendered.get("broll_credits", ""):
     """教學線相容入口；其素材生命週期由 Tutorial renderer 管理。"""
     return format_broll_attribution(broll_engine.get_episode_manifest())
 
@@ -1602,7 +1602,7 @@ def _write_tutorial_publish_bundle(rendered, tutorial, main_video_id):
         f"完整教學：{main_url}\n"
         f"📊 公開帳本：{youtube_uploader.LEDGER_URL}\n\n"
         "結構示意，不構成投資建議。"
-        + _broll_credits_text()
+        + rendered.get("broll_credits", "")
         + "\n#Shorts #幣看深潛 #比特幣"
     )
     youtube_uploader.write_publish_bundle(
@@ -1670,7 +1670,7 @@ def main():
     youtube = youtube_uploader.build_youtube_client()
     print("ENABLE_YOUTUBE_UPLOAD=true，上傳教學長片與教學 Shorts。")
     video_id = youtube_uploader.upload_tutorial_video(
-        youtube, rendered, tutorial, is_test, broll_credits=_broll_credits_text().strip()
+        youtube, rendered, tutorial, is_test, broll_credits=rendered.get("broll_credits", "").strip()
     )
     _write_tutorial_publish_bundle(rendered, tutorial, video_id)
     if not youtube_uploader.is_real_video_id(video_id):
