@@ -10,6 +10,7 @@ import time
 import media_engine
 from media.story_slides import _slide_html
 from media.production_telemetry import record_stage
+from media.browser_capture import BrowserVideoCapture
 from media.slide_capture import _capture_speed
 
 
@@ -279,15 +280,16 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
     html_doc = _slide_html(slide, reveal_seconds, broll_path, page_label, dur_sec, coin_context=coin_context)
     out_mp4 = f"story_p{idx}.mp4"
     record_seconds = dur_sec + 0.6
-    with tempfile.TemporaryDirectory(prefix=f"story_slide_{idx}_") as record_dir:
-        context = browser.new_context(
-            viewport={"width": MAIN_W, "height": MAIN_H},
-            device_scale_factor=1,
-            record_video_dir=record_dir,
-            record_video_size={"width": MAIN_W, "height": MAIN_H},
-        )
-        page = context.new_page()
-        video = page.video
+    with BrowserVideoCapture(
+        browser,
+        viewport={"width": MAIN_W, "height": MAIN_H},
+        record_video_size={"width": MAIN_W, "height": MAIN_H},
+        device_scale_factor=1,
+        prefix=f"story_slide_{idx}_",
+    ) as capture:
+        record_dir = capture.record_dir
+        page = capture.page
+        video = capture.video
         recording_started_at = time.monotonic()
         render_error = None
         try:
@@ -616,26 +618,23 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
             render_error = error
         finally:
             # Chromium 偶發自行關閉 page/context 時，close() 會拋出
-            # TargetClosedError；不可讓清理例外覆蓋真正的錄影結果或原始錯誤。
-            try:
-                context.close()
-            except Exception as close_error:
+            # TargetClosedError；共用錄影器保留原始渲染錯誤並回報清理狀態。
+            recording_path = capture.close(suppress_errors=True)
+            if capture.close_error:
                 print(
-                    f"[Minimal] Playwright Context 已先行關閉，略過重複 close："
-                    f"{type(close_error).__name__}: {close_error}"
+                    f"[Minimal] Playwright Context 關閉時已有錯誤："
+                    f"{type(capture.close_error).__name__}: {capture.close_error}"
                 )
         if render_error is not None:
             raise RuntimeError(
                 f"[Minimal] 第 {idx + 1} 頁瀏覽器錄影失敗："
                 f"{type(render_error).__name__}: {render_error}"
             ) from render_error
-        try:
-            recording_path = video.path()
-        except Exception as error:
+        if capture.path_error:
             raise RuntimeError(
                 f"[Minimal] 第 {idx + 1} 頁錄影檔無法完成："
-                f"{type(error).__name__}: {error}"
-            ) from error
+                f"{type(capture.path_error).__name__}: {capture.path_error}"
+            ) from capture.path_error
         if not os.path.isfile(recording_path) or os.path.getsize(recording_path) <= 0:
             raise RuntimeError(
                 f"[Minimal] 第 {idx + 1} 頁錄影檔不存在或為空：{recording_path}"

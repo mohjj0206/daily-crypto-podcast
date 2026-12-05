@@ -24,6 +24,16 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             self.assertIn("production_core.resolve_scene_asset(", source, path)
             self.assertNotIn("broll_engine.fetch_pixabay_broll_reel(", source, path)
 
+    def test_daily_and_mini_story_share_browser_recording_lifecycle(self):
+        for path in ("media/slide_capture.py", "media/story_capture.py"):
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn("from media.browser_capture import BrowserVideoCapture", source)
+            self.assertIn("with BrowserVideoCapture(", source)
+        helper = Path("media/browser_capture.py").read_text(encoding="utf-8")
+        self.assertIn("self.browser.new_context(", helper)
+        self.assertIn("self.video.path()", helper)
+        self.assertIn("self._temporary_directory.cleanup()", helper)
+
     def test_daily_and_mini_story_build_the_same_neutral_production_plan(self):
         daily = Path("media/main_renderer.py").read_text(encoding="utf-8")
         story = Path("build_minimal_story.py").read_text(encoding="utf-8")
