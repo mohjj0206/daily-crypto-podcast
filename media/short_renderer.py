@@ -662,7 +662,35 @@ window.fitShortLayout = () => {{
       symbol.style.marginBottom = "8px";
     }}
     const list = panel.querySelector(".points");
-    if (list) list.style.minHeight = "180px";
+    if (list) list.style.minHeight = "0px";
+  }}
+  // Last-resort compact pass: preserve every beat but reclaim vertical space
+  // before failing the optional Shorts render. 18px remains readable at 1080x1920.
+  if (panel.scrollHeight > panel.clientHeight + 1) {{
+    panel.style.padding = "14px 16px";
+    const eyebrow = panel.querySelector(".eyebrow");
+    if (eyebrow) eyebrow.style.fontSize = "18px";
+    const symbol = panel.querySelector(".symbol");
+    if (symbol) {{
+      symbol.style.fontSize = "24px";
+      symbol.style.margin = "0 0 4px";
+    }}
+    const list = panel.querySelector(".points");
+    if (list) list.style.minHeight = "0px";
+    for (let index = 0; index < points.length; index++) {{
+      const point = points[index];
+      const copy = copies[index];
+      point.style.padding = "8px 10px";
+      point.style.lineHeight = "1.18";
+      copy.style.fontSize = Math.min(parseFloat(getComputedStyle(copy).fontSize) || 18, 18) + "px";
+      const badge = point.querySelector(".beat-index");
+      if (badge) {{
+        badge.style.width = "38px";
+        badge.style.height = "38px";
+        badge.style.flexBasis = "38px";
+        badge.style.fontSize = "17px";
+      }}
+    }}
   }}
   const rect = panel.getBoundingClientRect();
   return document.documentElement.scrollWidth <= {SHORT_VIDEO_WIDTH} &&
