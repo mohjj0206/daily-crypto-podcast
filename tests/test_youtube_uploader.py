@@ -317,6 +317,150 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
         self.assertFalse(kwargs["publish_engagement"])
         self.assertEqual(kwargs["privacy_status"], "unlisted")
 
+    def test_episode_upload_runs_tutorial_playlist_after_optional_shorts(self):
+        events = []
+        with mock.patch(
+            "youtube_uploader.upload_main_video",
+            side_effect=lambda *args, **kwargs: events.append(("main", kwargs)) or "aB3_xYz-901",
+        ), mock.patch(
+            "youtube_uploader.upload_short_video",
+            side_effect=lambda *args, **kwargs: events.append(("short", kwargs)) or "shortVideo01",
+        ), mock.patch(
+            "youtube_uploader.add_video_to_playlist",
+            side_effect=lambda *args, **kwargs: events.append(("playlist", kwargs)) or "PL_EVERGREEN",
+        ), mock.patch("builtins.print"):
+            result = youtube_uploader.upload_episode_outputs(
+                object(),
+                main_video_path="tutorial_main.mp4",
+                thumb_path="tutorial_thumb.jpg",
+                main_title="EP01｜教學",
+                main_description="教學長片說明",
+                tags=["教學"],
+                show_dca=False,
+                cur_p=0,
+                btc_pct=0.0,
+                fng_num=0,
+                is_test=False,
+                short_video_path="tutorial_short.mp4",
+                short_title="EP01 精華 #Shorts",
+                short_description="完整教學：{main_video_url}",
+                short_tags=["Shorts", "幣看深潛"],
+                short_asset="教學 Shorts",
+                short_upload_asset="教學Shorts",
+                main_asset="教學長片",
+                main_thumbnail_asset="教學縮圖",
+                playlist_title=youtube_uploader.PLAYLIST_EVERGREEN,
+                create_playlist_if_missing=True,
+                playlist_asset="教學播放清單",
+                playlist_after_shorts=True,
+            )
+        self.assertEqual(
+            [event[0] for event in events],
+            ["main", "short", "playlist"],
+        )
+        self.assertFalse(events[0][1]["add_to_playlist"])
+        self.assertEqual(events[0][1]["asset"], "教學長片")
+        self.assertEqual(events[1][1]["asset"], "教學Shorts")
+        self.assertEqual(events[1][1]["description"], "完整教學：{main_video_url}")
+        self.assertEqual(events[1][1]["tags"], ["Shorts", "幣看深潛"])
+        self.assertEqual(events[2][1]["playlist_title"], youtube_uploader.PLAYLIST_EVERGREEN)
+        self.assertTrue(events[2][1]["create_if_missing"])
+        self.assertEqual(result["main_video_id"], "aB3_xYz-901")
+        self.assertEqual(result["short_video_id"], "shortVideo01")
+
+    def test_short_uploader_accepts_tutorial_specific_description_tags_and_asset(self):
+        youtube = object()
+        with mock.patch("youtube_uploader.verify_media_output") as verify, \
+             mock.patch("youtube_uploader._write_metadata") as metadata, \
+             mock.patch("youtube_uploader.youtube_upload_enabled", return_value=True), \
+             mock.patch("youtube_uploader._insert_video", return_value="shortVideo01") as insert, \
+             mock.patch("youtube_uploader._print_studio_links"):
+            result = youtube_uploader.upload_short_video(
+                youtube,
+                "tutorial_short.mp4",
+                "aB3_xYz-901",
+                0,
+                0,
+                "",
+                short_title="EP01 精華 #Shorts",
+                description="完整教學：{main_video_url}",
+                tags=["Shorts", "幣看深潛"],
+                asset="教學Shorts",
+            )
+        self.assertEqual(result, "shortVideo01")
+        verify.assert_called_once_with(
+            "tutorial_short.mp4",
+            require_audio=True,
+            expected_dimensions=(1080, 1920),
+        )
+        metadata.assert_called_once_with(
+            "教學Shorts",
+            "EP01 精華 #Shorts",
+            "完整教學：https://www.youtube.com/watch?v=aB3_xYz-901",
+            "a",
+        )
+        insert.assert_called_once_with(
+            youtube,
+            "tutorial_short.mp4",
+            "EP01 精華 #Shorts",
+            "完整教學：https://www.youtube.com/watch?v=aB3_xYz-901",
+            ["Shorts", "幣看深潛"],
+            "教學Shorts",
+            privacy_status="unlisted",
+        )
+
+    def test_tutorial_upload_wrapper_uses_shared_episode_uploader(self):
+        rendered = {
+            "output_path": "tutorial_main.mp4",
+            "short_path": "tutorial_short.mp4",
+            "thumb_path": "tutorial_thumb.jpg",
+            "chapters": ["00:00 片頭", "00:15 課程內容"],
+            "broll_credits": "\\n\\n🎬 教學素材來源",
+        }
+        tutorial = {"ep_id": "EP01", "title": "UTXO 入門", "lesson_title": "認識 UTXO"}
+        with mock.patch("youtube_uploader.os.path.isfile", return_value=True), \
+             mock.patch("youtube_uploader.upload_episode_outputs", return_value={
+                 "main_video_id": "aB3_xYz-901",
+                 "short_video_id": "shortVideo01",
+             }) as shared_upload:
+            result = youtube_uploader.upload_tutorial_video(
+                object(), rendered, tutorial, False
+            )
+        self.assertEqual(result, "aB3_xYz-901")
+        kwargs = shared_upload.call_args.kwargs
+        self.assertEqual(kwargs["main_video_path"], "tutorial_main.mp4")
+        self.assertEqual(kwargs["thumb_path"], "tutorial_thumb.jpg")
+        self.assertIn("EP01", kwargs["main_title"])
+        self.assertIn("認識 UTXO", kwargs["main_description"])
+        self.assertIn("🎬 教學素材來源", kwargs["main_description"])
+        self.assertEqual(kwargs["tags"], ["幣看深潛", "比特幣", "UTXO", "系統教學", "EP01"])
+        self.assertEqual(kwargs["short_title"], "EP01 精華｜UTXO 入門 #Shorts")
+        self.assertIn("{main_video_url}", kwargs["short_description"])
+        self.assertEqual(kwargs["short_tags"], ["Shorts", "幣看深潛"])
+        self.assertEqual(kwargs["short_upload_asset"], "教學Shorts")
+        self.assertEqual(kwargs["playlist_title"], youtube_uploader.PLAYLIST_EVERGREEN)
+        self.assertTrue(kwargs["create_playlist_if_missing"])
+        self.assertTrue(kwargs["playlist_after_shorts"])
+        self.assertFalse(kwargs["publish_engagement"])
+
+    def test_tutorial_upload_wrapper_keeps_test_mode_without_short_metadata_append(self):
+        rendered = {
+            "output_path": "tutorial_main.mp4",
+            "short_path": "tutorial_short.mp4",
+            "thumb_path": "tutorial_thumb.jpg",
+            "chapters": ["00:00 片頭"],
+        }
+        with mock.patch("youtube_uploader._write_metadata") as metadata, \
+             mock.patch("youtube_uploader.upload_episode_outputs") as shared_upload, \
+             mock.patch("builtins.print"):
+            result = youtube_uploader.upload_tutorial_video(
+                None, rendered, {"ep_id": "EP02", "title": "教學"}, True
+            )
+        self.assertEqual(result, "TEST_TUTORIAL_VIDEO_ID")
+        metadata.assert_called_once()
+        self.assertEqual(metadata.call_args.args[0], "教學長片")
+        shared_upload.assert_not_called()
+
     def test_episode_upload_keeps_main_success_when_optional_shorts_fails(self):
         with mock.patch(
             "youtube_uploader.upload_main_video", return_value="aB3_xYz-901"
