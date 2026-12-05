@@ -38,6 +38,23 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertNotIn("normalize_short_audio_for_concat(", tutorial_short)
         self.assertNotIn("create_short_outro_video(", tutorial_short)
 
+    def test_all_four_programmes_use_shared_final_mux_and_validation_boundary(self):
+        core = Path("media/production_core.py").read_text(encoding="utf-8")
+        special = Path("build_special_topic.py").read_text(encoding="utf-8")
+        tutorial = Path("media/tutorial_episode.py").read_text(encoding="utf-8")
+        daily = Path("media/main_renderer.py").read_text(encoding="utf-8")
+        story = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        self.assertIn("def finalize_composed_output(", core)
+        self.assertIn("production_core.finalize_composed_output(", special)
+        self.assertIn("production_core.finalize_composed_output(", tutorial)
+        self.assertIn("production_core.finalize_narrated_output(", daily)
+        self.assertIn("production_core.finalize_narrated_output(", story)
+        self.assertNotIn('validate_topic_output("output_topic.mp4")', special)
+        self.assertNotIn('production_core.validate_output(\n        "tutorial_main.mp4"', tutorial)
+        self.assertIn('audio_path="podcast_topic.mp3"', special)
+        self.assertIn('audio_path="tutorial_bed.mp3"', tutorial)
+        self.assertIn('subtitle_path="tutorial_main.ass"', tutorial)
+
     def test_all_four_programmes_use_shared_scene_execution_boundary(self):
         renderers = {
             "media/main_renderer.py": ("daily-", "production_core.render_scene("),
