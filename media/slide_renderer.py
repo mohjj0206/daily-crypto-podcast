@@ -1292,14 +1292,23 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
     const overflows = () => {{
       const contentBox = content.getBoundingClientRect();
       const frameBox = frame.getBoundingClientRect();
+      const visualPanel = document.querySelector(".visual-panel");
+      const visualPanelBox = visualPanel ? visualPanel.getBoundingClientRect() : null;
+      const visualPanelOutsideSafeArea = !!visualPanelBox && (
+        visualPanelBox.left < frameBox.left - 1 ||
+        visualPanelBox.right > frameBox.right + 1 ||
+        visualPanelBox.top < frameBox.top - 1 ||
+        visualPanelBox.bottom > frameBox.bottom - 12
+      );
       return content.scrollHeight > content.clientHeight + contentRoundingTolerancePx ||
         visibleItems().some(item => {{
           const rect = item.getBoundingClientRect();
           return item.scrollWidth > item.clientWidth + 1 ||
             item.scrollHeight > item.clientHeight + 1 ||
-            rect.top < contentBox.top - 1 ||
+            (content.contains(item) && rect.top < contentBox.top - 1) ||
             rect.bottom > frameBox.bottom - 12;
         }}) ||
+        visualPanelOutsideSafeArea ||
         title.scrollWidth > title.clientWidth + 1 ||
         title.scrollHeight > title.clientHeight + 1 ||
         title.getBoundingClientRect().bottom > frameBox.bottom - 12 ||
@@ -1319,6 +1328,10 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
       // freezes them at the pre-fit size and can keep a long quote overflowing.
       const bodyNodes = [...frame.querySelectorAll("*")].filter(el => {{
         if (title.contains(el)) return false;
+        // Side-panel labels/captions belong to the independent visual column,
+        // not the narrated content column. Keep them in panel bounds auditing,
+        // but do not resize them as if they were quote/body text.
+        if (el.closest(".visual-panel")) return false;
         const hasDirectText = [...el.childNodes].some(
           node => node.nodeType === Node.TEXT_NODE && node.textContent.trim()
         );
@@ -1429,12 +1442,19 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
         }},
         clipped: item.scrollWidth > item.clientWidth + 1 ||
           item.scrollHeight > item.clientHeight + 1 ||
-          rect.top < content.getBoundingClientRect().top - 1 ||
+          (content.contains(item) && rect.top < content.getBoundingClientRect().top - 1) ||
           rect.bottom > frame.getBoundingClientRect().bottom - 12
       }};
     }}).filter(item => item.clipped);
+    const visualPanel = document.querySelector(".visual-panel");
+    const visualPanelRect = visualPanel ? visualPanel.getBoundingClientRect() : null;
     window.__slideLayoutFailure = {{
       frame: {{ scrollHeight: frame.scrollHeight, clientHeight: frame.clientHeight }},
+      visualPanel: visualPanelRect ? {{
+        left: +visualPanelRect.left.toFixed(1), right: +visualPanelRect.right.toFixed(1),
+        top: +visualPanelRect.top.toFixed(1), bottom: +visualPanelRect.bottom.toFixed(1),
+        safeBottom: +(frame.getBoundingClientRect().bottom - 12).toFixed(1)
+      }} : null,
       content: {{ scrollHeight: content.scrollHeight, clientHeight: content.clientHeight }},
       title: {{ scrollHeight: title.scrollHeight, clientHeight: title.clientHeight }},
       overflowingItems: failureItems
