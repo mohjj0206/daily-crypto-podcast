@@ -209,11 +209,11 @@ def _confirm_upload_status(youtube, video_id, asset):
     return video_id
 
 
-def build_youtube_client():
+def build_youtube_client(*, default=False):
     if is_test_mode():
         print("[TEST_MODE] 測試模式已啟用：跳過 YouTube OAuth 連線與影片上傳（保留每日上傳配額）。")
         return None
-    if not youtube_upload_enabled(default=False):
+    if not youtube_upload_enabled(default=bool(default)):
         print("[ENABLE_YOUTUBE_UPLOAD=false] YouTube 上傳已停用：跳過 YouTube OAuth 驗證與影片上傳。")
         return None
     creds = Credentials(
