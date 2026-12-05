@@ -15,7 +15,7 @@ from media.ffmpeg_utils import verify_media_output
 from media.episode_assembly import assemble_episode_segments
 from media.branding import create_intro_frame, prepare_intro_audio, probe_video_frame_count, render_intro_video
 from media.timeline import NarrationTimeline
-from media.subtitles import allocate_single_line_caption_events, split_caption_by_pixel_width
+from media.subtitles import allocate_single_line_caption_events, split_caption_by_pixel_width, validate_caption_timeline
 from media.subtitles import highlight_ass_keywords
 from media.slide_motion import resolve_slide_motion, resolve_slide_transition
 from media.production_core import ProductionCore
@@ -275,27 +275,14 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     speech_end_t = narration_timeline.cursor
     # 字幕必須從片頭結束點連續覆蓋到最後一句 TTS 的實際結束點。
     # 1.2x 後若音檔秒數、字幕時鐘或逐句順序有落差，立即停止而不是輸出錯配成片。
-    if not subtitle_timeline:
-        raise RuntimeError("Daily TTS Sync：沒有產生任何字幕事件。")
-    subtitle_start = float(subtitle_timeline[0]["start_seconds"])
-    subtitle_end = float(subtitle_timeline[-1]["end_seconds"])
-    if abs(subtitle_start - intro_dur) > 0.02 or abs(subtitle_end - narration_timeline.cursor) > 0.02:
-        raise RuntimeError(
-            "Daily TTS Sync：字幕未完整覆蓋實際口播時間軸："
-            f"subtitle={subtitle_start:.3f}-{subtitle_end:.3f}s，"
-            f"narration={intro_dur:.3f}-{narration_timeline.cursor:.3f}s。"
-        )
-    for previous, current in zip(subtitle_timeline, subtitle_timeline[1:]):
-        gap = float(current["start_seconds"]) - float(previous["end_seconds"])
-        if abs(gap) > 0.02:
-            raise RuntimeError(
-                "Daily TTS Sync：字幕事件出現時間缺口或重疊："
-                f"previous={previous}，current={current}。"
-            )
+    subtitle_check = validate_caption_timeline(
+        subtitle_timeline, intro_dur, narration_timeline.cursor, tolerance=0.025
+    )
     print(
-        f"[Daily TTS Sync] 字幕連續覆蓋已驗證："
-        f"{subtitle_start:.3f}s–{subtitle_end:.3f}s｜"
-        f"{len(subtitle_timeline)} 個字幕事件。"
+        f"[Daily TTS Sync] 字幕完整性已驗證："
+        f"{subtitle_check['start_seconds']:.3f}s–{subtitle_check['end_seconds']:.3f}s｜"
+        f"{subtitle_check['event_count']} 個非空字幕事件，"
+        f"覆蓋 {subtitle_check['covered_seconds']:.3f}s 實際口播。"
     )
     # The loop's last assignment was made before appending its final TTS segment.
     # Refresh elapsed time from the completed authoritative timeline so slide,

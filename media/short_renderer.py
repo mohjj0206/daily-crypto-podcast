@@ -15,7 +15,7 @@ import time
 from media.ffmpeg_utils import verify_media_output
 from media.branding import create_short_outro_video, normalize_short_audio_for_concat
 from media.timeline import NarrationTimeline
-from media.subtitles import allocate_single_line_caption_events, clean_caption_text, highlight_ass_keywords
+from media.subtitles import allocate_single_line_caption_events, clean_caption_text, highlight_ass_keywords, validate_caption_timeline
 from media.production_core import ProductionCore
 from media.tts import DAILY_TTS_PROFILE
 from media.short_output import finalize_short_output
@@ -275,11 +275,20 @@ def render_short_video(sdata, mdata, config, *, dependencies):
             })
             segment_time = subtitle_end
         subtitle_time += segment_duration
-    if abs(subtitle_time - short_audio_duration) > 0.25:
+    short_subtitle_check = validate_caption_timeline(
+        short_subtitle_timeline, 0.0, short_audio_duration, tolerance=0.025
+    )
+    if abs(subtitle_time - short_audio_duration) > 0.025:
         raise RuntimeError(
-            "Shorts subtitle timeline does not cover the full narration: "
-            f"subtitles={subtitle_time:.3f}s, audio={short_audio_duration:.3f}s."
+            "Daily Shorts TTS Sync：逐句字幕時鐘與合併後音檔長度不一致："
+            f"subtitles={subtitle_time:.3f}s，audio={short_audio_duration:.3f}s。"
         )
+    print(
+        f"[Daily Shorts TTS Sync] 字幕完整性已驗證："
+        f"{short_subtitle_check['start_seconds']:.3f}s–"
+        f"{short_subtitle_check['end_seconds']:.3f}s｜"
+        f"{short_subtitle_check['event_count']} 個非空字幕事件。"
+    )
     with open("subs_short.ass", "w", encoding="utf-8") as subtitle_file:
         subtitle_file.write(short_ass_header + "\n".join(short_subtitle_events))
 
