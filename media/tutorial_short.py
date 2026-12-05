@@ -7,7 +7,8 @@ import io
 import os
 import re
 import subprocess
-import tempfile
+
+from media.browser_capture import BrowserVideoCapture
 
 from media.timeline import NarrationTimeline
 from media.storyboard import normalize_scene
@@ -285,23 +286,20 @@ requestAnimationFrame(updateCatNodReaction);
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         try:
-            with tempfile.TemporaryDirectory(prefix="tshort_") as video_dir:
-                context = browser.new_context(
-                    viewport={"width": 1080, "height": 1920},
-                    record_video_dir=video_dir,
-                    record_video_size={"width": 1080, "height": 1920},
-                )
-                page = context.new_page()
-                video = page.video
-                try:
-                    page.set_content(short_html, wait_until="load")
-                    page.wait_for_timeout(max(1, round(duration * 1000)))
-                finally:
-                    context.close()
+            with BrowserVideoCapture(
+                browser,
+                viewport={"width": 1080, "height": 1920},
+                record_video_size={"width": 1080, "height": 1920},
+                prefix="tshort_",
+            ) as capture:
+                page = capture.page
+                page.set_content(short_html, wait_until="load")
+                page.wait_for_timeout(max(1, round(duration * 1000)))
+                recording_path = capture.close()
                 subprocess.run(
                     [
-                        "ffmpeg", "-y", "-i", video.path(),
-                        "-vf", f"fps={VIDEO_FPS},scale=1080:1920:flags=lanczos,format=yuv420p",
+                        "ffmpeg", "-y", "-i", recording_path,
+                        "-vf": f"fps={VIDEO_FPS},scale=1080:1920:flags=lanczos,format=yuv420p",
                         "-t", f"{duration:.6f}", "-an", "-r", str(VIDEO_FPS),
                         "-c:v", "libx264", "-preset", "medium", "-crf", VIDEO_CRF,
                         "-pix_fmt", "yuv420p", "tutorial_short_visual.mp4",
