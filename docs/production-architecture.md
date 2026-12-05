@@ -67,3 +67,9 @@ Special Topic dialogue synthesis is now orchestrated by
 1.2 speaking rate, text normalization and pronunciation rules remain
 programme-specific; only the shared TTS stage lifecycle and timing are
 centralized.
+
+
+All four main-video programmes route rendered scene files through
+`ProductionCore.render_scene()`. The common boundary validates scene identity,
+stage telemetry and non-empty output while programme-specific visual rendering
+remains separate.
