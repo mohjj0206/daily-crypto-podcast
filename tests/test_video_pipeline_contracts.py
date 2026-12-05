@@ -56,13 +56,17 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn('pipeline_type="tutorial"', entry)
 
     def test_tutorial_broll_report_consolidation_keeps_daily_and_mini_story_lifecycles(self):
-        daily = Path("media/main_renderer.py").read_text(encoding="utf-8")
+        daily_renderer = Path("media/main_renderer.py").read_text(encoding="utf-8")
+        daily_entry = Path("build_and_upload.py").read_text(encoding="utf-8")
         story = Path("build_minimal_story.py").read_text(encoding="utf-8")
-        for source in (daily, story):
-            self.assertIn("production_core.finalize_narrated_output(", source)
-            self.assertIn("production_core.audit_outputs(", source)
-            self.assertIn("production_core.write_broll_episode_report(", source)
-        self.assertIn("render_optional_output(", daily)
+        self.assertIn("production_core.finalize_narrated_output(", daily_renderer)
+        self.assertIn("production_core.finalize_narrated_output(", story)
+        self.assertIn("production_core.write_broll_output_report(", daily_renderer)
+        self.assertIn("production_core.audit_outputs(", daily_entry)
+        self.assertIn("production_core.write_broll_episode_report(", daily_entry)
+        self.assertIn("production_core.audit_outputs(", story)
+        self.assertIn("production_core.write_broll_episode_report(", story)
+        self.assertIn("render_optional_output(", daily_entry)
         self.assertIn("render_optional_output(", story)
 
     def test_special_topic_uses_shared_youtube_publishing_lifecycle(self):
