@@ -1321,27 +1321,32 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
       }}
       frame.dataset.editorialTypographyApplied = "true";
     }}
-    const minTitleSize = 20;
-    const minBodySize = 18;
+    const minTitleSize = 26;
+    const minBodySize = 26;
+    const textTargets = () => [...frame.querySelectorAll("*")].filter(el =>
+      [...el.childNodes].some(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim())
+    );
+    const fitTargets = () => [...new Set([title, ...visibleItems(), ...textTargets()])].filter(el =>
+      el !== content && el !== frame && !title.contains(el)
+    );
     const baseFontSizes = new Map(
-      [title, ...allItems].map(el => [
+      [title, ...fitTargets()].map(el => [
         el,
         parseFloat(el.dataset.editorialBaseFontSize || getComputedStyle(el).fontSize)
       ])
     );
     const shrinkByRatio = (el, ratio, floor) => {{
       const size = parseFloat(getComputedStyle(el).fontSize);
-      const originalSize = baseFontSizes.get(el) || size;
-      const lowerBound = Math.max(floor, originalSize * 0.70);
-      if (!Number.isFinite(size) || size <= lowerBound + 0.1) return false;
-      // Fit proportionally, but never shrink any text by more than 30% overall.
-      const factor = Math.max(0.70, Math.min(0.98, ratio * 0.97));
-      const nextSize = Math.max(lowerBound, size * factor);
+      if (!Number.isFinite(size) || size <= floor + 0.1) return false;
+      // Long Chinese narration must be allowed to fit below the former 70% cap.
+      // Keep a legible 26px floor rather than failing a complete episode early.
+      const factor = Math.max(0.42, Math.min(0.96, ratio * 0.94));
+      const nextSize = Math.max(floor, size * factor);
       if (nextSize >= size - 0.1) return false;
       el.style.setProperty("font-size", `${{nextSize.toFixed(1)}}px`, "important");
       return true;
     }};
-    for (let attempt = 0; attempt < 16 && overflows(); attempt++) {{
+    for (let attempt = 0; attempt < 24 && overflows(); attempt++) {{
       if (attempt === 0) frame.classList.add("fit-compact");
       if (attempt === 3) frame.classList.add("fit-tight");
       if (attempt === 6) frame.classList.add("fit-min");
@@ -1359,21 +1364,30 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
             : (frameBox.bottom - 12 - titleBox.top) / Math.max(titleBox.height, 1);
         changed = shrinkByRatio(title, ratio, minTitleSize) || changed;
       }}
-      const items = visibleItems();
+      const items = fitTargets().filter(isVisibleContent);
       for (const item of items) {{
         const rect = item.getBoundingClientRect();
-        if (item.scrollHeight > item.clientHeight + 1 ||
-            item.scrollWidth > item.clientWidth + 1 ||
-            rect.bottom > frameBox.bottom - 12) {{
+        const aboveContent = rect.top < contentBox.top - 1;
+        const belowFrame = rect.bottom > frameBox.bottom - 12;
+        const overflowsOwnBox = item.scrollHeight > item.clientHeight + 1 ||
+          item.scrollWidth > item.clientWidth + 1;
+        if (aboveContent || belowFrame || overflowsOwnBox) {{
+          // A top-edge violation is positional, not a reason to shrink text forever.
+          if (aboveContent) {{
+            item.style.setProperty("margin-top", "0", "important");
+            item.style.setProperty("transform", "none", "important");
+          }}
           const ratio = item.scrollHeight > item.clientHeight + 1
             ? (item.clientHeight - 1) / Math.max(item.scrollHeight + 1, 1)
             : item.scrollWidth > item.clientWidth + 1
               ? (item.clientWidth - 1) / Math.max(item.scrollWidth + 1, 1)
-              : (frameBox.bottom - 12 - rect.top) / Math.max(rect.height, 1);
+              : belowFrame
+                ? (frameBox.bottom - 12 - rect.top) / Math.max(rect.height, 1)
+                : 0.88;
           changed = shrinkByRatio(item, ratio, minBodySize) || changed;
         }}
       }}
-      if (content.scrollHeight > content.clientHeight + 1 ||
+      if (content.scrollHeight > content.clientHeight + 4 ||
           frame.scrollHeight > frame.clientHeight + 1) {{
         const ratio = Math.min(
           content.clientHeight / Math.max(content.scrollHeight, 1),
@@ -1384,7 +1398,33 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
       }}
       if (!changed) break;
     }}
-    if (!overflows()) return true;
+    const overflowDetails = () => {{
+      const frameBox = frame.getBoundingClientRect();
+      const contentBox = content.getBoundingClientRect();
+      return fitTargets().filter(isVisibleContent).map(el => {{
+        const r = el.getBoundingClientRect();
+        const reasons = [];
+        if (r.top < contentBox.top - 1) reasons.push("above-content");
+        if (r.bottom > frameBox.bottom - 12) reasons.push("below-frame");
+        if (el.scrollHeight > el.clientHeight + 1) reasons.push("vertical-scroll");
+        if (el.scrollWidth > el.clientWidth + 1) reasons.push("horizontal-scroll");
+        return reasons.length ? {{
+          tag: el.tagName.toLowerCase(),
+          className: String(el.className || "").toString(),
+          text: (el.innerText || el.textContent || "").replace(/\\s+/g, " ").slice(0, 120),
+          top: Math.round(r.top * 10) / 10,
+          bottom: Math.round(r.bottom * 10) / 10,
+          fontSize: getComputedStyle(el).fontSize,
+          reasons
+        }} : null;
+      }}).filter(Boolean);
+    }};
+    if (!overflows()) {{
+      window.__slideFitAudit = [];
+      return true;
+    }}
+    window.__slideFitAudit = overflowDetails();
+    console.warn("[SLIDE_LAYOUT_AUDIT] Layout remains outside the safe frame after adaptive fitting.", window.__slideFitAudit);
 
     document.querySelectorAll(".versus-panel, .timeline-card").forEach(panel => {{
       panel.style.overflow = "visible";
