@@ -1,5 +1,7 @@
 """Shared finalization path for portrait Shorts across programme renderers."""
 
+import os
+
 from media.branding import create_short_outro_video, normalize_short_audio_for_concat
 from media.ffmpeg_utils import concat_media, write_concat_manifest
 

@@ -357,19 +357,19 @@ class ProductionCoreBrollLifecycleTests(unittest.TestCase):
                 r"broll_engine\.(?:reset_episode_rotation|get_episode_manifest|get_episode_audit|get_episode_stats|get_episode_audit_summary)",
                 name,
             )
-        self.assertIn("production_core.begin_episode()", sources["daily_main"])
-        self.assertIn("production_core.begin_episode()", sources["mini_story"])
+        self.assertIn("production_core.begin_episode(plan=production_plan)", sources["daily_main"])
+        self.assertIn("production_core.begin_episode(plan=production_plan)", sources["mini_story"])
         self.assertIn("production_core.write_broll_output_report(", sources["daily_main"])
         self.assertIn("production_core.write_broll_output_report(", sources["daily_shorts"])
         self.assertLess(
-            sources["daily_shorts"].index("production_core.validate_output("),
+            sources["daily_shorts"].index("finalize_short_output("),
             sources["daily_shorts"].index("production_core.write_broll_output_report("),
-            "Daily Shorts must register its output only after final media validation",
+            "Daily Shorts must register its output only after shared finalization",
         )
         self.assertLess(
-            sources["mini_story"].rindex("production_core.validate_output("),
+            sources["mini_story"].rindex("finalize_short_output("),
             sources["mini_story"].rindex("production_core.write_broll_output_report("),
-            "Mini Story Shorts must register its output only after final media validation",
+            "Mini Story Shorts must register its output only after shared finalization",
         )
         self.assertIn("production_core.write_broll_output_report(", sources["mini_story"])
         self.assertIn('begin_broll_output("main")', sources["daily_main"])

@@ -694,9 +694,12 @@ class MiniStoryConfigurationTests(unittest.TestCase):
         import inspect
 
         source = inspect.getsource(build_minimal_story.render_short_story)
-        self.assertIn("production_core.validate_output(", source)
-        self.assertIn('expected_duration=short_total', source)
-        self.assertIn('tolerance=1.25', source)
+        helper = inspect.getsource(__import__("media.short_output", fromlist=["finalize_short_output"]).finalize_short_output)
+        self.assertIn("finalize_short_output(", source)
+        self.assertIn("narration_duration=short_total", source)
+        self.assertIn("final_tolerance=1.25", source)
+        self.assertIn("production_core.validate_output(", helper)
+        self.assertIn("expected_dimensions=", helper)
 
     def test_story_pages_preserve_model_visual_metadata(self):
         story = {
