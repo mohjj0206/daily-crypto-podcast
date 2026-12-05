@@ -27,6 +27,19 @@ class SlideLayoutFittingSourceTests(unittest.TestCase):
         self.assertIn("overflowingItems: failureItems", self.source)
         self.assertNotIn('frame.style.overflow = "visible"', self.source)
 
+    def test_visual_side_panel_is_not_mistaken_for_main_content_overflow(self):
+        self.assertIn('if (el.closest(".visual-panel")) return false;', self.source)
+        self.assertIn("(content.contains(item) && rect.top < contentBox.top - 1)", self.source)
+        self.assertIn("visualPanelOutsideSafeArea", self.source)
+
+    def test_visual_composition_reserves_capture_bottom_safe_area(self):
+        source = Path("media/visual_composition.py").read_text(encoding="utf-8")
+        self.assertIn("box-sizing:border-box; padding-bottom:12px;", source)
+
+    def test_capture_audit_reports_visual_panel_safe_area(self):
+        source = Path("media/slide_capture.py").read_text(encoding="utf-8")
+        self.assertIn("visual_panel_safe_area:visualPanelSafeArea", source)
+
 
 if __name__ == "__main__":
     unittest.main()
