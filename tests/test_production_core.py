@@ -85,6 +85,30 @@ class ProductionCoreTests(unittest.TestCase):
             fetch.assert_called_once()
             self.assertGreaterEqual(validate.call_count, 2)
 
+    def test_schedule_reactions_builds_and_persists_one_shared_report(self):
+        core = ProductionCore("minimal_story")
+        events = [(1.0, 2.0, "比特幣突破重要關卡")]
+        speakers = {"F": [(0.0, 2.5)], "M": [(2.5, 4.0)]}
+        reactions = {"cat": [{"start": 1.0, "end": 2.0}], "dog": [], "cat_nod_smug": []}
+        with patch(
+            "media.production_core.build_reaction_intervals",
+            return_value=reactions,
+        ) as build, patch(
+            "media.production_core.write_reaction_report"
+        ) as report:
+            result = core.schedule_reactions(
+                events,
+                speakers,
+                "story_short_host_reactions.json",
+                report_pipeline="minimal_story_short",
+            )
+
+        build.assert_called_once_with(events, speakers)
+        report.assert_called_once_with(
+            "story_short_host_reactions.json", "minimal_story_short", reactions
+        )
+        self.assertIs(result, reactions)
+
     def test_finalization_uses_one_shared_mix_mux_and_output_acceptance_path(self):
         core = ProductionCore("daily")
         events = []

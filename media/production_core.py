@@ -427,6 +427,21 @@ class ProductionCore:
             self._validated_assets.add(absolute)
         return valid
 
+    def schedule_reactions(
+        self, subtitle_events, speaker_intervals, report_path, *, report_pipeline=None
+    ):
+        """Build and persist mascot reactions through the episode's shared policy."""
+        reactions = build_reaction_intervals(
+            subtitle_events or [],
+            speaker_intervals or {"F": [], "M": []},
+        )
+        write_reaction_report(
+            report_path,
+            str(report_pipeline or self.pipeline),
+            reactions,
+        )
+        return reactions
+
     def finalize_narrated_output(
         self,
         *,
@@ -452,11 +467,11 @@ class ProductionCore:
         with StageTimer("audio_mix", pipeline=self.pipeline, output=output_label):
             mix_audio(speech_path, mixed_audio_path, list(transition_times or []))
 
-        reactions = build_reaction_intervals(
-            subtitle_events or [],
-            speaker_intervals or {"F": [], "M": []},
+        reactions = self.schedule_reactions(
+            subtitle_events,
+            speaker_intervals,
+            reaction_report_path,
         )
-        write_reaction_report(reaction_report_path, self.pipeline, reactions)
 
         with StageTimer("host_composite", pipeline=self.pipeline, output=output_label):
             mux_video(
