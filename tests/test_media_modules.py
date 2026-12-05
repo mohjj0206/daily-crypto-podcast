@@ -279,6 +279,15 @@ class TutorialCardModuleTests(unittest.TestCase):
     def test_tutorial_renderer_is_exposed_without_launching_browser(self):
         self.assertTrue(callable(record_tutorial_card))
 
+    def test_media_engine_compatibility_renderer_has_tutorial_card_html_dependency(self):
+        import media_engine
+
+        markup = media_engine._tutorial_card_html(
+            {"title": "教學主題", "headline": "核心概念", "truth": "必要內容"}, ""
+        )
+        self.assertIn("教學主題", markup)
+        self.assertIn("核心概念", markup)
+
     def test_shared_visual_panel_escapes_caption_and_embeds_video(self):
         import os
         import tempfile
