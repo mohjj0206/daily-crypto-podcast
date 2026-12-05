@@ -1318,15 +1318,20 @@ def run_coin_special():
                 "title": "專題開場背景",
                 "layout": "opening_lead",
             })
-        subprocess.run(
-            [
-                "ffmpeg", "-y", *lead_input,
-                "-filter_complex", lead_filter, "-map", "[v]",
-                "-an", "-t", f"{lead_duration:.4f}",
-                "-r", "24", "-c:v", "libx264", "-preset", "ultrafast",
-                "-crf", "26", "-pix_fmt", "yuv420p", "topic_lead.mp4",
-            ],
-            check=True,
+        production_core.render_scene(
+            "special-topic-opening-lead",
+            lambda: subprocess.run(
+                [
+                    "ffmpeg", "-y", *lead_input,
+                    "-filter_complex", lead_filter, "-map", "[v]",
+                    "-an", "-t", f"{lead_duration:.4f}",
+                    "-r", "24", "-c:v", "libx264", "-preset", "ultrafast",
+                    "-crf", "26", "-pix_fmt", "yuv420p", "topic_lead.mp4",
+                ],
+                check=True,
+            ),
+            output_path="topic_lead.mp4",
+            context="special_topic",
         )
         print(f"[Slide Sync] 開場純背景片段｜{intro_duration:.2f}s–{slide_starts[0]:.2f}s")
     with open("topic_list.txt", "w", encoding="utf-8") as video_list:
@@ -1456,7 +1461,12 @@ def run_coin_special():
                 "-r", "24", "-c:v", "libx264", "-preset", "ultrafast",
                 "-crf", "26", "-pix_fmt", "yuv420p", f"topic_p{index}.mp4",
             ]
-            subprocess.run(command, check=True)
+            production_core.render_scene(
+                f"special-topic-{index:03d}",
+                lambda: subprocess.run(command, check=True),
+                output_path=f"topic_p{index}.mp4",
+                context="special_topic",
+            )
             print(
                 f"[Slide Sync] 專題 S{index}｜{start_time:.2f}s–{end_time:.2f}s｜"
                 f"背景={'Pixabay' if broll_path else '動態備援'}｜資料卡播報後淡出"

@@ -552,3 +552,14 @@ text normalization, pronunciation callback, segment naming and bounded worker
 count remain owned by Special Topic. The shared core owns stage timing and the
 common segment synthesis orchestration; this does not change voice selection
 or generated audio content.
+
+
+## Shared scene execution boundary coverage
+
+All four main-video programme renderers now execute their programme-specific
+scene render callback through `ProductionCore.render_scene()`: Daily slides,
+Mini Story scenes, Special Topic's opening lead and data slides, and Tutorial
+lesson cards. The core owns stable scene identity, render-stage telemetry and
+fresh non-empty output acceptance. Each programme still owns its HTML/CSS,
+visual composition, browser behavior, FFmpeg filters, timing and fallback
+design. This boundary does not force a common visual template.
