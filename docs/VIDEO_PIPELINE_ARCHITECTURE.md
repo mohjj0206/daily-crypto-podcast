@@ -665,3 +665,14 @@ common release lookup/create/upload sequence. Daily's legacy filename
 normalization remains supported. The workflow-level success, non-TEST_MODE and
 required-main-video gates remain in place; the shared publisher skips missing
 optional artifacts and preserves the existing per-programme release assets.
+
+
+## Shared Release-preview YouTube publishing
+
+The manual GitHub Release preview publisher now delegates the main upload,
+thumbnail, optional portrait Shorts, playlist and first-comment steps to
+`youtube_uploader.upload_episode_outputs()`. The preview bundle remains the
+source of truth for each programme's title, description, tags and first
+comment; the selected privacy status is passed through unchanged. Shorts
+failure is isolated after a successful main upload, and the preview publisher
+retains its QA preflight before creating the YouTube client.
