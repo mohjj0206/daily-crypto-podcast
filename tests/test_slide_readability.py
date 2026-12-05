@@ -155,6 +155,13 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn('const completed = cumulativeTimeline && i < activeIndex', source)
         self.assertIn('node.classList.add(active ? "is-active" : "is-dimmed")', source)
 
+    def test_daily_timeline_layout_fits_inner_title_and_detail_not_only_outer_card(self):
+        renderer_source = inspect.getsource(slide_renderer.render_animated_slide)
+        from media.slide_design import SLIDE_DESIGN_CSS
+        self.assertIn(".editorial-timeline-title, .editorial-timeline-detail, .editorial-timeline-time", renderer_source)
+        self.assertIn("box-sizing:border-box", SLIDE_DESIGN_CSS)
+        self.assertIn("word-break:break-word", SLIDE_DESIGN_CSS)
+
     def test_story_overflow_audit_does_not_treat_visible_card_scroll_extent_as_clipping(self):
         source = inspect.getsource(story_capture.render_slide_video)
         self.assertIn("const hasHorizontalTextOverflow = el =>", source)

@@ -1259,7 +1259,8 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
     const content = document.querySelector(".content");
     const allItems = [...document.querySelectorAll(
       ".reveal-node, .reveal-node li, .impact-quote-text, .impact-sub, .step-text, " +
-      ".versus-body, .timeline-card, .spotlight-card, .metric-card"
+      ".versus-body, .timeline-card, .spotlight-card, .metric-card, " +
+      ".editorial-timeline-title, .editorial-timeline-detail, .editorial-timeline-time"
     )];
     // Ignore empty structural nodes (e.g. a blank list item left at the bottom
     // of a slide). They have a DOM rectangle but contain no text/media to clip.

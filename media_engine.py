@@ -303,6 +303,7 @@ def _tutorial_intro_and_outro(intro_seconds, outro_seconds, outro_pause):
     )
 
 
+from media.tutorial_cards import tutorial_card_html as _tutorial_card_html
 from media.tutorial_render import record_tutorial_card as _record_tutorial_card_impl
 
 
