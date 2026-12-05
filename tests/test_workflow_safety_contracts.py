@@ -91,6 +91,31 @@ class WorkflowSafetyContractTests(unittest.TestCase):
             self.assertIn('id: publish_preview', source, path)
             self.assertIn('python3 -m scripts.github_release_upload "${PREVIEW_TAG}" "${FILES[@]}"', source, path)
 
+    def test_all_production_workflows_use_shared_media_cache_persistence_action(self):
+        action = self._read(".github/actions/persist-production-media/action.yml")
+        for required in (
+            "Save cross-episode B-roll history",
+            "Pack and encrypt media asset library",
+            "Save encrypted media asset library",
+            "broll-history-v1-",
+            "media-library-v1-",
+            "SKIP_EMPTY_MEDIA_LIBRARY",
+            "inputs.asset-library-key",
+        ):
+            self.assertIn(required, action)
+        self.assertIn("inputs.test-mode != 'true'", action)
+        for path in (
+            ".github/workflows/render.yml",
+            ".github/workflows/minimal_story.yml",
+            ".github/workflows/special_topic.yml",
+        ):
+            source = self._read(path)
+            self.assertIn("uses: ./.github/actions/persist-production-media", source, path)
+            self.assertNotIn("Pack and encrypt media asset library", source, path)
+        self.assertIn('skip-empty-media-library: "true"', self._read(".github/workflows/minimal_story.yml"))
+        self.assertIn('skip-empty-media-library: "false"', self._read(".github/workflows/render.yml"))
+        self.assertIn('skip-empty-media-library: "false"', self._read(".github/workflows/special_topic.yml"))
+
     def test_shared_production_environment_action_preserves_cache_restore_sequence(self):
         action = self._read(".github/actions/prepare-production-environment/action.yml")
         required_steps = (
