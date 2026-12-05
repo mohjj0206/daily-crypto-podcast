@@ -378,7 +378,7 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("attach_output_validation(", core)
         for path, expected in contracts.items():
             source = Path(path).read_text(encoding="utf-8")
-            if path in ("build_and_upload.py", "build_minimal_story.py"):
+            if path in ("build_and_upload.py", "build_minimal_story.py", "build_special_topic.py"):
                 self.assertIn("production_core.audit_outputs(", source, path)
                 self.assertNotIn("attach_output_validation(", source, path)
             else:
