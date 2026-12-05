@@ -473,5 +473,67 @@ class ProductionCoreBrollLifecycleTests(unittest.TestCase):
         self.assertNotIn("get_broll_scope(production_core.short_broll_scope)", sources["daily_orchestrator"])
 
 
+    def test_audio_assembly_preserves_order_path_policy_and_stream_copy(self):
+        core = ProductionCore("daily")
+        with tempfile.TemporaryDirectory() as directory:
+            previous = os.getcwd()
+            try:
+                os.chdir(directory)
+                names = ["intro_cut.mp3", "voice_001.mp3", "outro_pause.mp3"]
+                for name in names:
+                    with open(name, "wb") as handle:
+                        handle.write(name.encode("utf-8"))
+
+                calls = []
+
+                def concat(manifest_path, output_path):
+                    with open(manifest_path, encoding="utf-8") as handle:
+                        calls.append((manifest_path, output_path, handle.read()))
+                    with open(output_path, "wb") as handle:
+                        handle.write(b"concatenated-audio")
+
+                result = core.assemble_audio_segments(
+                    names,
+                    "audio_list.txt",
+                    "episode.mp3",
+                    absolute_paths=False,
+                    concat=concat,
+                    context="Daily Main",
+                )
+                self.assertEqual(
+                    calls[0][2],
+                    "file 'intro_cut.mp3'\\n"
+                    "file 'voice_001.mp3'\\n"
+                    "file 'outro_pause.mp3'\\n",
+                )
+                self.assertEqual(result["segment_count"], 3)
+                self.assertEqual(result["output_path"], "episode.mp3")
+                self.assertEqual(result["output_size_bytes"], len(b"concatenated-audio"))
+
+                story_core = ProductionCore("minimal_story")
+                story_core.assemble_audio_segments(
+                    names,
+                    "story_audio.txt",
+                    "story_audio.mp3",
+                    absolute_paths=True,
+                    concat=concat,
+                    context="Mini Story",
+                )
+                expected_absolute = "".join(
+                    f"file '{os.path.abspath(name)}'\\n" for name in names
+                )
+                self.assertEqual(calls[1][2], expected_absolute)
+
+                with self.assertRaises(FileNotFoundError):
+                    core.assemble_audio_segments(
+                        ["missing.mp3"],
+                        "missing.txt",
+                        "missing.mp3",
+                        concat=concat,
+                    )
+                self.assertEqual(len(calls), 2)
+            finally:
+                os.chdir(previous)
+
 if __name__ == "__main__":
     unittest.main()
