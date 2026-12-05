@@ -328,10 +328,11 @@ def _mux_tutorial_avatars(video_path, audio_path, output_path, speaker_intervals
     )
 
 
+from media.production_core import ProductionCore
 from media.tutorial_short import render_tutorial_short as _render_tutorial_short_impl
 
 
-def _render_tutorial_short(tutorial):
+def _render_tutorial_short(tutorial, production_core=None):
     return _render_tutorial_short_impl(
         tutorial,
         dependencies={
@@ -344,6 +345,7 @@ def _render_tutorial_short(tutorial):
             "concat_media": _concat_media,
             "fit_cjk_hook": _fit_cjk_hook,
             "broll_engine": broll_engine,
+            "production_core": production_core or ProductionCore("tutorial", broll_engine=broll_engine),
             "create_speaker_avatars": create_speaker_avatars,
             "fmt_ass_t": fmt_ass_t,
             "presentation": presentation,
@@ -378,12 +380,14 @@ from media.tutorial_episode import render_tutorial_episode as _render_tutorial_e
 
 
 def render_tutorial_episode(tutorial, chart_path, intro_seconds=15, outro_seconds=12, outro_pause=1.5):
+    production_core = ProductionCore("tutorial", broll_engine=broll_engine)
     return _render_tutorial_episode_impl(
         tutorial, chart_path, intro_seconds, outro_seconds, outro_pause,
         dependencies={
             "sync_playwright": sync_playwright,
             "presentation": presentation,
             "broll_engine": broll_engine,
+            "production_core": production_core,
             "synth_audio_segment": synth_audio_segment,
             "tutorial_intro_and_outro": _tutorial_intro_and_outro,
             "concat_media": _concat_media,
@@ -391,7 +395,7 @@ def render_tutorial_episode(tutorial, chart_path, intro_seconds=15, outro_second
             "record_tutorial_card": _record_tutorial_card,
             "write_broadcast_ass": _write_broadcast_ass,
             "mux_tutorial_avatars": _mux_tutorial_avatars,
-            "render_tutorial_short": _render_tutorial_short,
+            "render_tutorial_short": lambda item: _render_tutorial_short(item, production_core=production_core),
             "write_tutorial_thumb": _write_tutorial_thumb,
         },
     )
