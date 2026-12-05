@@ -318,6 +318,17 @@ class SlideDesignTests(unittest.TestCase):
         self.assertEqual(markup, "")
         self.assertEqual(count, 0)
 
+    def test_parent_content_rounding_tolerance_does_not_relax_card_overflow(self):
+        from media import slide_renderer
+        source = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn("const contentRoundingTolerancePx = 4;", source)
+        self.assertIn(
+            "content.scrollHeight > content.clientHeight + contentRoundingTolerancePx",
+            source,
+        )
+        self.assertIn("item.scrollHeight > item.clientHeight + 1", source)
+        self.assertIn("rect.bottom > frameBox.bottom - 12", source)
+
 
 if __name__ == "__main__":
     unittest.main()

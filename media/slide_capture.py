@@ -172,15 +172,22 @@ def capture_slide_video(
               const titleRect = title ? title.getBoundingClientRect() : null;
               const frameRectForAudit = frame ? frame.getBoundingClientRect() : null;
               const contentRectForAudit = content ? content.getBoundingClientRect() : null;
+              // scrollHeight/clientHeight are integer-rounded; allow only a 4px
+              // parent-container rounding tolerance. Individual text/card checks
+              // below remain strict so actual clipped copy is never waved through.
+              const contentRoundingTolerancePx = 4;
+              const contentOverflowPx = content
+                ? Math.max(0, content.scrollHeight - content.clientHeight) : 0;
               const overflowChecks = {
                 title_width: !!title && title.scrollWidth > title.clientWidth + 1,
                 title_height: !!title && title.scrollHeight > title.clientHeight + 1,
                 title_below_frame: !!titleRect && !!frameRectForAudit && titleRect.bottom > frameRectForAudit.bottom - 12,
-                content_height: !!content && content.scrollHeight > content.clientHeight + 1,
+                content_height: contentOverflowPx > contentRoundingTolerancePx,
                 frame_height: !!frame && frame.scrollHeight > frame.clientHeight + 1
               };
               return {viewport:{width:innerWidth,height:innerHeight},
                 frame:rect(frame), title:rect(title), content:rect(content),
+                content_overflow_px:contentOverflowPx,
                 fit_layout_result:fitLayoutResult,
                 overflow_checks:overflowChecks,
                 frame_center_offset_px: frameRect ? +Math.abs((frameRect.left + frameRect.right) / 2 - innerWidth / 2).toFixed(1) : null,

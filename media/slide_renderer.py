@@ -1278,10 +1278,14 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
         parseFloat(style.opacity || "1") > 0.01;
     }};
     const visibleItems = () => allItems.filter(isVisibleContent);
+    // Browser scrollHeight/clientHeight are integer-rounded while card bounds can
+    // land on fractional CSS pixels. Tolerate at most 4px at the parent content
+    // container; individual text/card overflow and frame bounds remain strict.
+    const contentRoundingTolerancePx = 4;
     const overflows = () => {{
       const contentBox = content.getBoundingClientRect();
       const frameBox = frame.getBoundingClientRect();
-      return content.scrollHeight > content.clientHeight + 1 ||
+      return content.scrollHeight > content.clientHeight + contentRoundingTolerancePx ||
         visibleItems().some(item => {{
           const rect = item.getBoundingClientRect();
           return item.scrollWidth > item.clientWidth + 1 ||
