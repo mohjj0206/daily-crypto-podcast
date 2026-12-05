@@ -130,3 +130,10 @@ Story and Tutorial. Programme-specific release tags, titles and artifact
 allowlists remain explicit profiles; the shared layer owns release lookup,
 creation, and bounded asset upload. Existing workflow success/TEST_MODE gates
 and Daily legacy output-name normalization are preserved.
+
+
+The manual Release-preview publisher also delegates main video, thumbnail,
+optional Shorts, playlist and caller-provided first-comment actions to the
+shared YouTube episode orchestrator. Its QA preflight, bundle metadata and
+selected privacy status remain unchanged; optional Shorts failure does not
+invalidate a successful main upload.
