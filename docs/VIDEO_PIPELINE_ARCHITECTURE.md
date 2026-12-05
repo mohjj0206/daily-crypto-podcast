@@ -39,7 +39,7 @@ A format-specific renderer should be limited to composing its editorial layout f
 
 ## Shared browser scene-capture lifecycle
 
-Daily and Mini Story now use `media/browser_capture.py` for the common
+Daily, Mini Story and Tutorial now use `media/browser_capture.py` for the common
 Playwright recording lifecycle: viewport and recording configuration,
 temporary recording-directory ownership, Chromium context shutdown, and
 completed recording-path retrieval. Each renderer still owns its editorial
@@ -94,7 +94,8 @@ single renderer and must not be described as fully unified.
 
 ### Remaining migration work
 
-1. Run TEST_MODE renders for representative Daily, Minimal Story, Special Topic, and Tutorial MP4s; inspect slide/narration sync, host placement, B-roll motion, intro/outro, and audio transitions before removing compatibility wrappers.
+1. Special Topic's custom slide capture and multi-layer FFmpeg composition remain programme-specific; only its shared browser capture mechanics should be extracted if a safe compatible boundary is identified.
+2. Run TEST_MODE renders for representative Daily, Minimal Story, Special Topic, and Tutorial MP4s; inspect slide/narration sync, host placement, B-roll motion, intro/outro, and audio transitions before removing compatibility wrappers.
 
 ## Versioned storyboard contract
 
