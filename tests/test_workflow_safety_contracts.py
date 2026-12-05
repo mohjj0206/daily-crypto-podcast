@@ -52,10 +52,7 @@ class WorkflowSafetyContractTests(unittest.TestCase):
         self.assertIn("broll-history-v1-", shared_action)
         for path in (".github/workflows/render.yml", ".github/workflows/minimal_story.yml", ".github/workflows/special_topic.yml"):
             source = self._read(path)
-            if path in (".github/workflows/render.yml", ".github/workflows/minimal_story.yml"):
-                self.assertIn("uses: ./.github/actions/prepare-production-environment", source, path)
-            else:
-                self.assertIn("uses: actions/cache/restore@v4", source, path)
+            self.assertIn("uses: ./.github/actions/prepare-production-environment", source, path)
             self.assertIn("uses: actions/cache/save@v4", source, path)
             self.assertIn("if: " + "$" + "{{ always() && inputs.test_mode != true }}", source, path)
 
@@ -120,10 +117,7 @@ class WorkflowSafetyContractTests(unittest.TestCase):
             safe_step = "Configure Git safe directory for container workspace"
             self.assertIn(safe_step, source, path)
             self.assertIn('git config --global --add safe.directory "$GITHUB_WORKSPACE"', source, path)
-            if path in (".github/workflows/render.yml", ".github/workflows/minimal_story.yml"):
-                self.assertLess(source.index(safe_step), source.index("Prepare shared production environment"), path)
-            else:
-                self.assertLess(source.index(safe_step), source.index("Prepare persistent B-roll history"), path)
+            self.assertLess(source.index(safe_step), source.index("Prepare shared production environment"), path)
             self.assertIn("GH_REPO: " + "$" + "{{ github.repository }}", source, path)
 
         publisher = self._read(".github/workflows/publish_youtube.yml")

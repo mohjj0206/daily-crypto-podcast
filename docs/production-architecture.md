@@ -106,3 +106,6 @@ Optional Shorts rendering and its final validation are now handled by one
 and Tutorial. The helper accepts programme-specific validation callbacks and
 cleanup paths. A render or validation failure removes only partial Shorts
 artifacts and returns no Shorts result; it never rolls back a valid main video.
+
+
+All three production workflows now share the same composite environment-preparation action for persistent analytics, production-learning, B-roll and encrypted asset-library caches. Tutorial-specific model caches, execution inputs, progress commits and preview-release behavior remain in its workflow.

@@ -611,3 +611,13 @@ failed portrait/duration check removes only the Shorts artifacts and records a
 warning, while the already accepted main episode continues. Tutorial supplies
 its additional temporary visual file for cleanup; Daily and Mini Story retain
 their existing output paths and QA tolerances.
+
+
+## Shared GitHub Actions production environment
+
+Daily, Mini Story and Tutorial workflows now use the same
+`.github/actions/prepare-production-environment` composite action for
+analytics, production-learning, B-roll history and encrypted reusable-media
+cache restoration. Tutorial keeps its separate CLIP model cache and all
+programme-specific environment variables, render command, upload controls,
+progress writes, release artifacts and post-run cache persistence.
