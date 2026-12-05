@@ -548,6 +548,43 @@ class ProductionCore:
             )
         return dict(record)
 
+    def audit_outputs(self, report_path, outputs, *, default_tolerance=1.25):
+        """Run the shared post-render visual/editorial audit and register accepted files.
+
+        The audit report remains owned by the established B-roll/QA service. ProductionCore
+        owns the programme-facing lifecycle and mirrors its authoritative ffprobe results
+        into the same output registry used by render-time acceptance.
+        """
+        from media.broll_policy import attach_output_validation
+
+        report = attach_output_validation(
+            report_path, outputs, default_tolerance=default_tolerance
+        )
+        validated = report.get("output_validation") or {}
+        for label, specification in (outputs or {}).items():
+            config = (
+                {"path": specification}
+                if isinstance(specification, (str, os.PathLike))
+                else dict(specification or {})
+            )
+            path = config.get("path")
+            entry = validated.get(str(label)) or {}
+            if not path or not entry.get("duration_seconds"):
+                continue
+            previous = self._output_validations.get(os.path.abspath(os.fspath(path))) or {}
+            self._record_output_validation(
+                path,
+                str(label),
+                float(entry["duration_seconds"]),
+                config.get("expected_duration"),
+                config.get("tolerance", default_tolerance),
+                expected_dimensions=(
+                    previous.get("expected_dimensions")
+                    or config.get("expected_dimensions")
+                ),
+            )
+        return report
+
     def validate_output(
         self, path, label, *, expected_duration=None, tolerance=1.25,
         expected_dimensions=None,
