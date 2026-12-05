@@ -204,6 +204,16 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             self.assertIn("cat_nod_smug", source, path)
         self.assertIn("reaction_intervals=None", compositor)
 
+    def test_daily_youtube_chapters_use_rendered_audio_timeline_not_script_estimates(self):
+        entry = Path("build_and_upload.py").read_text(encoding="utf-8")
+        renderer = Path("media/main_renderer.py").read_text(encoding="utf-8")
+        self.assertNotIn("chapters_block", entry)
+        self.assertNotIn('sdata.get("yt_chapters")', entry)
+        self.assertIn("main_render['v_desc']", entry)
+        self.assertIn("slide_start_times[slide_number]", renderer)
+        self.assertIn("chapter_lines", renderer)
+        self.assertIn("⏱️ 本集簡報章節", renderer)
+
     def test_every_publishing_pipeline_persists_ffprobe_output_validation(self):
         contracts = {
             "build_and_upload.py": (
