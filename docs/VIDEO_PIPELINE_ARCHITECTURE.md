@@ -600,3 +600,15 @@ uploader supports the existing unlisted privacy policy and can disable
 engagement comments and playlist insertion where a programme's current policy
 does not include them. Main upload and thumbnail status now use the same
 metadata sanitization and upload confirmation path as the other programmes.
+
+
+## Canonical Tutorial B-roll publish manifest
+
+Tutorial now writes `tutorial_broll_manifest.json` through
+`ProductionCore.write_broll_episode_report()` during the render lifecycle.
+The publish-bundle stage reuses the B-roll attribution text returned by that
+same renderer instead of independently rebuilding a second manifest from the
+global B-roll engine. The existing `tutorial_broll_episode.json` and
+`tutorial_broll_audit.json` outputs remain intact for QA and diagnostics.
+Daily and Mini Story rendering and publishing entry points are not changed by
+this consolidation.
