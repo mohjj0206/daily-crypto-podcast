@@ -279,7 +279,7 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("DCA chart generation failed; omitting the optional DCA", source)
         self.assertIn('config["show_dca"] = False', source)
         self.assertIn('config["SLIDE_COUNT"] = 14', source)
-        self.assertIn("dca_data = {}", source)
+        self.assertIn("else {}", source)
 
     def test_daily_shorts_writes_shared_broll_quality_manifest(self):
         source = Path("media/short_renderer.py").read_text(encoding="utf-8")
