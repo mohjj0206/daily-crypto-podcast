@@ -11,7 +11,7 @@ def assemble_audio_segments(
     output_path,
     *,
     absolute_paths=False,
-    concat=concat_media,
+    concat=None,
     label="Episode audio",
 ):
     """Concatenate ordered audio files without re-encoding or changing their timing.
@@ -19,6 +19,7 @@ def assemble_audio_segments(
     `absolute_paths` preserves the Mini Story manifest convention. Daily,
     Special Topic and Tutorial retain their existing relative-path manifests.
     """
+    concat = concat or concat_media
     normalized = [os.fspath(path) for path in (paths or [])]
     if not normalized:
         raise ValueError(f"{label}: refusing to assemble an empty audio sequence.")
