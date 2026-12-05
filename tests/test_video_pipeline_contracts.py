@@ -47,6 +47,7 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("publish_engagement=False", special)
         self.assertIn("add_to_playlist=False", special)
         self.assertIn('main_asset="Special Topic"', special)
+        self.assertIn('main_thumbnail_asset="專題縮圖"', special)
         self.assertNotIn("youtube.videos().insert(", special)
         self.assertNotIn("MediaFileUpload(", special)
         self.assertNotIn("Credentials(", special)
