@@ -33,6 +33,20 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
         self.assertLessEqual(len(description.encode("utf-8")), 5000)
         self.assertTrue(description.startswith("BTC分析"))
 
+    def test_shorts_upload_rejects_landscape_before_test_or_live_upload(self):
+        with mock.patch(
+            "youtube_uploader.verify_media_output",
+            side_effect=RuntimeError("Rendered video dimensions mismatch"),
+        ) as verify:
+            with self.assertRaisesRegex(RuntimeError, "dimensions mismatch"):
+                youtube_uploader.upload_short_video(
+                    None, "landscape.mp4", "PREVIEW_NO_UPLOAD",
+                    0, 0, "2026-12-05", short_title="Test #Shorts",
+                )
+        verify.assert_called_once_with(
+            "landscape.mp4", require_audio=True, expected_dimensions=(1080, 1920)
+        )
+
     def test_shared_insert_uses_requested_privacy_and_confirms_upload(self):
         youtube = mock.Mock()
         request = mock.Mock()

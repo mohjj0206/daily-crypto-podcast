@@ -140,6 +140,10 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("subtitle_path=subtitle_path", minimal_short)
         self.assertIn("subtitle_path=short_ass_path", minimal_short)
         self.assertIn("max_width=W - 440, margin_v=18", minimal_short)
+        self.assertIn("expected_dimensions=(SHORT_VIDEO_WIDTH, SHORT_VIDEO_HEIGHT)", daily_short)
+        self.assertIn("expected_dimensions=(media_engine.SHORT_VIDEO_WIDTH, media_engine.SHORT_VIDEO_HEIGHT)", minimal_short)
+        self.assertIn("expected_dimensions=(1080, 1920)", tutorial_short)
+        self.assertIn("不使用橫式素材硬裁切", minimal_short)
 
     def test_landscape_slides_use_transparent_80_percent_stage_without_case_file_label(self):
         slide_renderer = Path("media/slide_renderer.py").read_text(encoding="utf-8")
@@ -246,11 +250,22 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             self.assertIn("verify_media_output", source, path)
         short_source = Path("media/short_renderer.py").read_text(encoding="utf-8")
         self.assertIn("production_core.validate_output(", short_source)
+        self.assertIn("expected_dimensions=(SHORT_VIDEO_WIDTH, SHORT_VIDEO_HEIGHT)", short_source)
         for path in ("build_and_upload.py", "build_minimal_story.py"):
             source = Path(path).read_text(encoding="utf-8")
             self.assertIn("production_core.get_output_validation(", source, path)
 
-    def test_minimal_shorts_never_fills_with_generic_broll_or_fails_on_optional_media(self):
+    def test_all_shorts_are_portrait_at_the_shared_media_and_upload_boundaries(self):
+        ffmpeg_utils = Path("media/ffmpeg_utils.py").read_text(encoding="utf-8")
+        production_core = Path("media/production_core.py").read_text(encoding="utf-8")
+        uploader = Path("youtube_uploader.py").read_text(encoding="utf-8")
+        preview = Path("publish_preview_to_youtube.py").read_text(encoding="utf-8")
+        self.assertIn("expected_dimensions", ffmpeg_utils)
+        self.assertIn("expected_dimensions=expected_dimensions", production_core)
+        self.assertIn("expected_dimensions=(1080, 1920)", uploader)
+        self.assertIn("expected_dimensions=(1080, 1920)", preview)
+
+    def test_minimal_shorts_never_fills_with_generic_broll_or_fails_on_optional_media):
         source = Path("build_minimal_story.py").read_text(encoding="utf-8")
         self.assertNotIn('["cryptocurrency technology", "financial market screens"]', source)
         self.assertIn("改用原生動態背景；不以無關素材補位", source)

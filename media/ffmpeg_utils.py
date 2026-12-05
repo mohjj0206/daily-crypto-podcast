@@ -53,15 +53,18 @@ def ensure_nonempty_file(path, label, context="Media"):
 
 
 
-def verify_media_output(path, expected_duration=None, tolerance=1.25, require_audio=True):
-    """Verify a rendered media file has valid streams and, optionally, expected duration."""
+def verify_media_output(
+    path, expected_duration=None, tolerance=1.25, require_audio=True,
+    expected_dimensions=None,
+):
+    """Verify media streams, duration and optional exact video dimensions."""
     if not path or not os.path.isfile(path) or os.path.getsize(path) <= 0:
         raise RuntimeError(f"Rendered media is missing or empty: {path}")
     try:
         result = subprocess.run(
             [
                 "ffprobe", "-v", "error",
-                "-show_entries", "format=duration:stream=codec_type",
+                "-show_entries", "format=duration:stream=codec_type,width,height",
                 "-of", "json", path,
             ],
             check=True,
@@ -71,10 +74,19 @@ def verify_media_output(path, expected_duration=None, tolerance=1.25, require_au
         )
         metadata = json.loads(result.stdout or "{}")
         duration = float((metadata.get("format") or {}).get("duration") or 0)
+        streams = metadata.get("streams") or []
         stream_types = {
             str(stream.get("codec_type") or "")
-            for stream in metadata.get("streams") or []
+            for stream in streams
         }
+        video_stream = next(
+            (stream for stream in streams if stream.get("codec_type") == "video"),
+            {},
+        )
+        video_dimensions = (
+            int(video_stream.get("width") or 0),
+            int(video_stream.get("height") or 0),
+        )
     except (OSError, subprocess.SubprocessError, TypeError, ValueError, json.JSONDecodeError) as exc:
         raise RuntimeError(f"Unable to inspect rendered media {path}: {exc}") from exc
 
@@ -85,6 +97,23 @@ def verify_media_output(path, expected_duration=None, tolerance=1.25, require_au
             f"{duration:.3f}s, streams={sorted(stream_types)}, "
             f"required={sorted(required_streams)}"
         )
+
+    if expected_dimensions is not None:
+        try:
+            expected_width, expected_height = (
+                int(expected_dimensions[0]), int(expected_dimensions[1])
+            )
+        except (TypeError, ValueError, IndexError) as exc:
+            raise RuntimeError(f"Invalid expected video dimensions: {exc}") from exc
+        if expected_width <= 0 or expected_height <= 0:
+            raise RuntimeError("Expected video dimensions must be positive integers.")
+        if video_dimensions != (expected_width, expected_height):
+            raise RuntimeError(
+                f"Rendered video dimensions mismatch for {path}: "
+                f"expected {expected_width}x{expected_height}, "
+                f"got {video_dimensions[0]}x{video_dimensions[1]}. "
+                "Short-form outputs must remain portrait 9:16; do not crop a landscape export."
+            )
 
     if expected_duration is not None:
         try:
@@ -118,6 +147,7 @@ def mux_video_audio(
     expected_duration=None,
     tolerance=1.25,
     ffmpeg="ffmpeg",
+    expected_dimensions=None,
 ):
     """共用最終影音封裝：統一 H.264/AAC/yuv420p，輸出後立即 ffprobe 驗收。"""
     command = [ffmpeg, "-y", "-i", video_path, "-i", audio_path]
@@ -138,4 +168,5 @@ def mux_video_audio(
         expected_duration=expected_duration,
         tolerance=tolerance,
         require_audio=True,
+        expected_dimensions=expected_dimensions,
     )

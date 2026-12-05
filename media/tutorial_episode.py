@@ -232,6 +232,7 @@ def render_tutorial_episode(
             expected_duration=short_duration,
             tolerance=0.5,
             require_audio=True,
+            expected_dimensions=(1080, 1920),
         )
         print(f"[Tutorial Render QA] Shorts 通過：{short_duration:.2f}s")
     except Exception as short_error:

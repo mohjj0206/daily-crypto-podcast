@@ -44,10 +44,12 @@ def _require_file(path, label):
     return path
 
 
-def _probe_video(path, label):
-    """使用全專案共用 ffprobe 驗收，避免發布端另維護一套影音判斷。"""
+def _probe_video(path, label, *, expected_dimensions=None):
+    """使用全專案共用 ffprobe 驗收；Shorts 額外強制 9:16 直式尺寸。"""
     try:
-        return verify_media_output(path, require_audio=True)
+        return verify_media_output(
+            path, require_audio=True, expected_dimensions=expected_dimensions
+        )
     except RuntimeError as error:
         raise ValueError(f"{label}無法通過共用影音驗收：{error}") from error
 
@@ -71,7 +73,10 @@ def _validate_bundle(bundle):
     _probe_video(main_path, "主片")
     short_path = bundle.get("short_video_path")
     if short_path and _upload_shorts_enabled():
-        _probe_video(_require_file(short_path, "Shorts"), "Shorts")
+        _probe_video(
+            _require_file(short_path, "Shorts"), "Shorts",
+            expected_dimensions=(1080, 1920),
+        )
     thumb_path = bundle.get("thumb_path")
     if thumb_path:
         _require_file(thumb_path, "封面縮圖")

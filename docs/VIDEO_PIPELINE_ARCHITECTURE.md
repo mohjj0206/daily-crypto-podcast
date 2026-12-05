@@ -13,6 +13,14 @@ All program formats use one production core. A program may choose its editorial 
 | Special Topic | `build_special_topic.py` | `output_topic.mp4` | Topic short path |
 | Evergreen Tutorial | `build_special_topic.py` → `media_engine.render_tutorial_episode` | `tutorial_main.mp4` | `tutorial_short.mp4` |
 
+## Shorts portrait-output contract
+
+- Every Shorts export is a dedicated 1080×1920 (9:16) portrait composition. Landscape main-video files are never reused as Shorts exports.
+- Daily, Minimal Story and Tutorial Shorts validate the final MP4 dimensions after all overlays, avatar composition and outro concatenation; checking only the browser viewport or intermediate render is insufficient.
+- Shared FFprobe validation rejects a Shorts file whose final video stream is not exactly 1080×1920. Both direct YouTube upload and Release-preview publishing repeat this guard before upload.
+- Minimal Story does not fall back to horizontal B-roll for portrait scenes. If no relevant vertical footage is available, it uses its native animated background rather than cropping a landscape clip into a portrait frame.
+- Portrait failures skip the optional Shorts upload without invalidating a successfully rendered landscape main episode.
+
 ## Shared-core contract
 
 The following capabilities belong to shared modules. Program entry points may pass configuration and copy, but should not duplicate the implementation:
