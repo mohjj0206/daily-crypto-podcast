@@ -611,3 +611,15 @@ failed portrait/duration check removes only the Shorts artifacts and records a
 warning, while the already accepted main episode continues. Tutorial supplies
 its additional temporary visual file for cleanup; Daily and Mini Story retain
 their existing output paths and QA tolerances.
+
+
+## Canonical Tutorial B-roll publish manifest
+
+Tutorial now writes `tutorial_broll_manifest.json` through
+`ProductionCore.write_broll_episode_report()` during the render lifecycle.
+The publish-bundle stage reuses the B-roll attribution text returned by that
+same renderer instead of independently rebuilding a second manifest from the
+global B-roll engine. The existing `tutorial_broll_episode.json` and
+`tutorial_broll_audit.json` outputs remain intact for QA and diagnostics.
+Daily and Mini Story rendering and publishing entry points are not changed by
+this consolidation.
