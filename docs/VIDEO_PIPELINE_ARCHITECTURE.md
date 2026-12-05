@@ -600,3 +600,14 @@ uploader supports the existing unlisted privacy policy and can disable
 engagement comments and playlist insertion where a programme's current policy
 does not include them. Main upload and thumbnail status now use the same
 metadata sanitization and upload confirmation path as the other programmes.
+
+
+## Shared optional Shorts rendering and QA
+
+Daily, Mini Story and Tutorial now run optional Shorts rendering and validation
+through `ProductionCore.render_optional_output()`. The shared boundary treats
+rendering and post-render acceptance as one optional stage: a failed render or
+failed portrait/duration check removes only the Shorts artifacts and records a
+warning, while the already accepted main episode continues. Tutorial supplies
+its additional temporary visual file for cleanup; Daily and Mini Story retain
+their existing output paths and QA tolerances.
