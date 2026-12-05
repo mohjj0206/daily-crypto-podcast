@@ -69,6 +69,19 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("render_optional_output(", daily_entry)
         self.assertIn("render_optional_output(", story)
 
+    def test_release_preview_publisher_uses_shared_youtube_orchestrator(self):
+        preview = Path("publish_preview_to_youtube.py").read_text(encoding="utf-8")
+        uploader = Path("youtube_uploader.py").read_text(encoding="utf-8")
+        self.assertIn("youtube_uploader.upload_episode_outputs(", preview)
+        self.assertIn("engagement_comment=bundle.get", preview)
+        self.assertIn("append_ledger_url=True", preview)
+        self.assertIn("short_video_path=short_path", preview)
+        self.assertNotIn("youtube_uploader._insert_video(", preview)
+        self.assertNotIn("youtube_uploader.upload_thumbnail(", preview)
+        self.assertIn("engagement_comment=None", uploader)
+        self.assertIn("append_ledger_url=False", uploader)
+        self.assertIn('replace("{short_main_url}"', uploader)
+
     def test_special_topic_uses_shared_youtube_publishing_lifecycle(self):
         special = Path("build_special_topic.py").read_text(encoding="utf-8")
         uploader = Path("youtube_uploader.py").read_text(encoding="utf-8")
