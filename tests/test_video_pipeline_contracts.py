@@ -653,6 +653,16 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             for token in expected:
                 self.assertIn(token, source, path)
 
+    def test_daily_main_and_shorts_use_explicit_1_2x_tts_profile(self):
+        tts = Path("media/tts.py").read_text(encoding="utf-8")
+        daily_main = Path("media/main_renderer.py").read_text(encoding="utf-8")
+        daily_shorts = Path("media/short_renderer.py").read_text(encoding="utf-8")
+        self.assertIn('DAILY_TTS_PROFILE = {"speaking_rate": 1.2}', tts)
+        self.assertIn("from media.tts import DAILY_TTS_PROFILE", daily_main)
+        self.assertIn("voice_profile=DAILY_TTS_PROFILE", daily_main)
+        self.assertIn("from media.tts import DAILY_TTS_PROFILE", daily_shorts)
+        self.assertIn("voice_profile=DAILY_TTS_PROFILE", daily_shorts)
+
     def test_all_programme_tts_workers_use_the_shared_batch_service(self):
         contracts = {
             "media/main_renderer.py": "Daily Main",
