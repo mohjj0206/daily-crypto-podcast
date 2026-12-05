@@ -17,6 +17,7 @@ from media.ffmpeg_utils import mux_video_audio, verify_media_output, write_conca
 from media.branding import create_short_outro_video, normalize_short_audio_for_concat
 from media.subtitles import allocate_single_line_caption_events
 from media.tts import synthesize_segments
+from media.shorts_layout import shorts_subtitle_baseline_y
 
 
 def render_tutorial_short(tutorial, *, dependencies):
@@ -77,7 +78,7 @@ def render_tutorial_short(tutorial, *, dependencies):
         for chunk_index, ((chunk, segment_time, end_time), (_original_chunk, scale_percent)) in enumerate(zip(timed_chunks, chunks)):
             text = chunk if scale_percent == 100 else f"{{\\fscx{scale_percent}\\fscy{scale_percent}}}{chunk}"
             events.append(
-                f"Dialogue: 0,{fmt_ass_t(segment_time)},{fmt_ass_t(end_time)},Default,,220,220,18,,{{\\q2}}{text}"
+                f"Dialogue: 0,{fmt_ass_t(segment_time)},{fmt_ass_t(end_time)},Default,,220,220,18,,{{\\an2\\q2\\pos(540,{shorts_subtitle_baseline_y(1920)})}}{text}"
             )
             subtitle_timeline.append({
                 "segment": len(subtitle_timeline) + 1,
@@ -380,6 +381,10 @@ requestAnimationFrame(updateCatNodReaction);
             "subtitle_window": {
                 "start_seconds": 0.0,
                 "end_seconds": round(float(speech_duration), 3),
+            },
+            "subtitle_safe_area": {
+                "baseline_y": shorts_subtitle_baseline_y(1920),
+                "baseline_ratio": 0.78,
             },
         },
     )

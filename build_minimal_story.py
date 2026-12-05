@@ -77,6 +77,7 @@ from media.timeline import (NarrationTimeline, append_speaker_interval, rebase_s
 from media.production_core import ProductionCore
 from media.emotional_reactions import build_reaction_intervals, write_reaction_report
 from media.broll_policy import attach_output_validation, format_broll_attribution
+from media.shorts_layout import shorts_subtitle_baseline_y
 from media.story_subtitles import (
     build_ass as _build_story_ass_impl,
     clean_subtitle_text as _clean_story_subtitle_impl,
@@ -2470,6 +2471,7 @@ def render_short_story(story, main_result, production_core=None):
         short_subtitle_events, "story_short_subs.ass",
         main_width=W, main_height=H, font_size=64,
         max_width=W - 440, margin_v=18, max_lines=1,
+        baseline_y=shorts_subtitle_baseline_y(H),
     )
     _ensure_nonempty_file(short_ass_path, "Shorts 字幕檔")
     mux_video_audio(
@@ -2536,6 +2538,10 @@ def render_short_story(story, main_result, production_core=None):
             "subtitle_timeline": short_subtitle_events,
             "narration_segments": short_narration_segments,
             "subtitle_window": {"start_seconds": 0.0, "end_seconds": round(short_total, 3)},
+            "subtitle_safe_area": {
+                "baseline_y": shorts_subtitle_baseline_y(H),
+                "baseline_ratio": 0.78,
+            },
         },
     )
     return short_total

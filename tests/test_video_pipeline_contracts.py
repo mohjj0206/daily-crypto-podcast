@@ -126,8 +126,10 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         daily_short = Path("media/short_renderer.py").read_text(encoding="utf-8")
         self.assertIn("height:20%", daily_short)
         self.assertIn("height:80%", daily_short)
-        self.assertIn("max-height:57%", daily_short)
-        self.assertIn(r"\pos(540,1902)", daily_short)
+        self.assertIn("max-height:47%", daily_short)
+        self.assertIn("shorts_subtitle_baseline_y(SHORT_VIDEO_HEIGHT)", daily_short)
+        self.assertIn('panel.style.maxHeight = "47%"', daily_short)
+        self.assertNotIn("pos(540,1902)", daily_short)
         self.assertIn("avatar.cat", daily_short)
         self.assertIn("avatar.dog", daily_short)
 
@@ -140,9 +142,14 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("subtitle_path=subtitle_path", minimal_short)
         self.assertIn("subtitle_path=short_ass_path", minimal_short)
         self.assertIn("max_width=W - 440, margin_v=18", minimal_short)
+        self.assertIn("baseline_y=shorts_subtitle_baseline_y(H)", minimal_short)
+        self.assertIn("shorts_subtitle_baseline_y(1920)", tutorial_short)
         self.assertIn("expected_dimensions=(SHORT_VIDEO_WIDTH, SHORT_VIDEO_HEIGHT)", daily_short)
         self.assertIn("expected_dimensions=(media_engine.SHORT_VIDEO_WIDTH, media_engine.SHORT_VIDEO_HEIGHT)", minimal_short)
         self.assertIn("expected_dimensions=(1080, 1920)", tutorial_short)
+        self.assertIn("subtitle_safe_area", daily_short)
+        self.assertIn("subtitle_safe_area", tutorial_short)
+        self.assertIn("subtitle_safe_area", minimal_short)
         self.assertIn("不使用橫式素材硬裁切", minimal_short)
 
     def test_landscape_slides_use_transparent_80_percent_stage_without_case_file_label(self):

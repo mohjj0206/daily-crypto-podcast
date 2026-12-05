@@ -34,7 +34,7 @@ class ShortsOverlayTimingTests(unittest.TestCase):
         self.assertIn("window.shortLayoutDiagnostics", source)
         self.assertIn("for (let attempt = 0; attempt < 24", source)
         self.assertIn("Math.max(20, size - 1)", source)
-        self.assertIn('panel.style.maxHeight = "57%"', source)
+        self.assertIn('panel.style.maxHeight = "47%"', source)
         self.assertIn("panel.scrollHeight <= panel.clientHeight + 1", source)
         self.assertIn("after adaptive fitting", source)
 
