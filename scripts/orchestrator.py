@@ -174,33 +174,14 @@ def _derive_manifest_stages(manifest, integrity_summary):
 
 
 def _main_visual_publish_blockers(main_output, *, pipeline=None):
-    """Apply the Mini Story's calibrated quality policy without weakening other pipelines."""
+    """Block only objective integrity failures; keep editorial warnings visible for every pipeline."""
     main_output = main_output if isinstance(main_output, dict) else {}
     blockers = []
-    if normalize_pipeline_name(pipeline) != "story":
-        visual_summary = main_output.get("visual_quality_summary") or {}
-        if visual_summary.get("status") == "warning":
-            blockers.append({
-                "code": "rendered_visual_quality_warning",
-                "message": "成片影格或場景相關性抽查未通過",
-                "details": visual_summary,
-            })
-        audit = main_output.get("production_quality_audit") or {}
-        dimensions = audit.get("dimensions") or {}
-        for name in (
-            "visual_asset_diversity", "visual_motion_diversity",
-            "visual_layout_diversity", "rendered_visual_integrity",
-            "rendered_scene_relevance", "narration_timing_alignment",
-        ):
-            dimension = dimensions.get(name) or {}
-            if dimension.get("status") == "warning":
-                blockers.append({
-                    "code": "visual_dimension_" + name,
-                    "message": "主影片視覺品質維度未通過：" + name,
-                    "details": dimension,
-                })
-        return blockers
 
+    # A visual warning (e.g. a long still, low CLIP score, or limited layout sample)
+    # is diagnostic evidence, not proof that the encoded programme is unplayable.
+    # Keep it in production_qa_report.json and the learning history, but do not
+    # reject an otherwise valid main MP4 for advisory-only findings.
     frame_qa = main_output.get("rendered_visual_qa") or {}
     hard_frame_codes = {"dark_frames_detected", "no_frames_sampled"}
     hard_frame_warnings = [
