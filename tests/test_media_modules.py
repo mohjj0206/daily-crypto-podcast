@@ -976,7 +976,7 @@ class FinalizationModuleTests(unittest.TestCase):
         tutorial = Path("media/tutorial_episode.py").read_text(encoding="utf-8")
         for source in (daily, minimal, special):
             self.assertIn("verify_media_output", source)
-        self.assertIn("production_core.validate_output(", tutorial)
+        self.assertIn("production_core.finalize_narrated_output(", tutorial)
         self.assertNotIn("verify_media_output(", tutorial)
 
     def test_program_video_concatenation_uses_shared_concat_service(self):
