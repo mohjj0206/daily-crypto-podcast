@@ -204,6 +204,7 @@ def render_tutorial_episode(
         reaction_report_path="tutorial_host_reactions.json",
         output_label="Tutorial Main",
         tolerance=1.25,
+        report_pipeline="tutorial_main",
         integrity_extra={
             "intro_duration_seconds": round(float(intro_dur), 3),
             "outro_duration_seconds": round(float(outro_pause + outro_seconds), 3),
