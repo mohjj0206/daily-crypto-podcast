@@ -242,6 +242,40 @@ class ProductionCoreTests(unittest.TestCase):
             self.assertIsNone(result)
             self.assertFalse(os.path.exists(output))
 
+    def test_optional_output_runs_validation_inside_isolated_boundary(self):
+        core = ProductionCore("tutorial")
+        validated = []
+        result = core.render_optional_output(
+            lambda: ("tutorial_short.mp4", 42.0),
+            "tutorial_short.mp4",
+            "Tutorial Shorts",
+            validate=lambda output: validated.append(output),
+        )
+        self.assertEqual(result, ("tutorial_short.mp4", 42.0))
+        self.assertEqual(validated, [("tutorial_short.mp4", 42.0)])
+
+    def test_optional_output_validation_failure_cleans_all_partial_files(self):
+        core = ProductionCore("tutorial")
+        with tempfile.TemporaryDirectory() as folder:
+            output = os.path.join(folder, "short.mp4")
+            visual = os.path.join(folder, "short_visual.mp4")
+            for path in (output, visual):
+                with open(path, "wb") as handle:
+                    handle.write(b"partial")
+            result = core.render_optional_output(
+                lambda: output,
+                output,
+                "Tutorial Shorts",
+                validate=lambda _result: (_ for _ in ()).throw(
+                    RuntimeError("portrait validation failed")
+                ),
+                cleanup_paths=(visual,),
+            )
+            self.assertIsNone(result)
+            self.assertFalse(os.path.exists(output))
+            self.assertFalse(os.path.exists(visual))
+
+
 
 class ProductionCoreBrollLifecycleTests(unittest.TestCase):
     class FakeBrollEngine:
