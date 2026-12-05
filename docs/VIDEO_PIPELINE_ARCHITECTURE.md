@@ -621,3 +621,14 @@ analytics, production-learning, B-roll history and encrypted reusable-media
 cache restoration. Tutorial keeps its separate CLIP model cache and all
 programme-specific environment variables, render command, upload controls,
 progress writes, release artifacts and post-run cache persistence.
+
+
+## Shared production cache persistence
+
+Daily, Mini Story and Tutorial now use
+`.github/actions/persist-production-media` for post-render B-roll history
+and encrypted reusable-media-library persistence. The action preserves the
+existing cache keys and TEST_MODE gate. Mini Story retains its additional
+empty-library protection; Daily and Tutorial keep their prior save policy.
+Production-learning history remains a separate later step so its existing
+failure-diagnostics ordering is unchanged.
