@@ -449,13 +449,13 @@ def upload_short_video(
         print("\n" + "=" * 50)
         print(f"[TEST_MODE] {asset}短片已成功渲染完成：{short_path}")
         print(f"[TEST_MODE] {asset}預計標題：{short_title[:95]}")
-        print(f"[TEST_MODE] 預計 Shorts 說明欄：\n{short_description}")
+        print(f"[TEST_MODE] {asset}說明欄：\n{short_description}")
         print("=" * 50 + "\n")
         return "TEST_SHORT_VIDEO_ID"
 
     if not is_real_video_id(main_video_id):
         _fail_upload(
-            "Shorts",
+            asset,
             RuntimeError(f"主片沒有有效 video_id，無法上傳 Shorts：{main_video_id!r}，成片已保留：{short_path}"),
         )
 
@@ -589,21 +589,21 @@ def upload_tutorial_video(youtube, rendered, tutorial, is_test, broll_credits=""
     """Use the shared main/optional-Shorts uploader, then apply the Tutorial playlist policy."""
     title = f"{presentation.tutorial_badge(tutorial.get('ep_id', 'EP'))}｜{tutorial.get('title', '系統教學')}"
     description = (
-        f"📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：{LEDGER_URL}\\n\\n"
-        f"{presentation.tutorial_badge(tutorial.get('ep_id', 'EP'))}\\n"
-        f"{tutorial.get('lesson_title') or tutorial.get('title')}\\n\\n"
-        "本集圖表是教學結構示意，不是即時持倉普查，也不構成投資建議。\\n"
-        "模擬定期定額不是真實成交。加密貨幣波動劇烈，請自行研究。\\n\\n"
-        "⏱️ 章節\\n" + "\\n".join(rendered.get("chapters") or [])
-        + (("\\n\\n" + str(broll_credits).strip()) if broll_credits else "")
+        f"📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：{LEDGER_URL}\n\n"
+        f"{presentation.tutorial_badge(tutorial.get('ep_id', 'EP'))}\n"
+        f"{tutorial.get('lesson_title') or tutorial.get('title')}\n\n"
+        "本集圖表是教學結構示意，不是即時持倉普查，也不構成投資建議。\n"
+        "模擬定期定額不是真實成交。加密貨幣波動劇烈，請自行研究。\n\n"
+        "⏱️ 章節\n" + "\n".join(rendered.get("chapters") or [])
+        + (("\n\n" + str(broll_credits).strip()) if broll_credits else "")
     )
     short_title = f"{tutorial.get('ep_id', 'EP')} 精華｜{tutorial.get('title', '系統教學')} #Shorts"
     short_description_template = (
-        "完整教學：{main_video_url}\\n"
-        f"📊 公開帳本：{LEDGER_URL}\\n\\n"
+        "完整教學：{main_video_url}\n"
+        f"📊 公開帳本：{LEDGER_URL}\n\n"
         "結構示意，不構成投資建議。"
-        + (("\\n\\n" + str(broll_credits).strip()) if broll_credits else "")
-        + "\\n#Shorts #幣看深潛 #比特幣"
+        + (("\n\n" + str(broll_credits).strip()) if broll_credits else "")
+        + "\n#Shorts #幣看深潛 #比特幣"
     )
     short_path = rendered.get("short_path")
     if not short_path or not os.path.isfile(short_path):
