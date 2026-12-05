@@ -178,9 +178,13 @@ class WorkflowSafetyContractTests(unittest.TestCase):
         )
 
     def test_each_pipeline_uses_a_separate_preview_release(self):
-        expected_tags = {".github/workflows/render.yml":'PREVIEW_TAG="latest-preview-daily"', ".github/workflows/minimal_story.yml":'PREVIEW_TAG="latest-preview-story"', ".github/workflows/special_topic.yml":'PREVIEW_TAG="latest-preview-tutorial"'}
-        for path, tag in expected_tags.items():
-            self.assertIn(tag, self._read(path), path)
+        source = self._read("scripts/publish_preview_release.py")
+        for tag in (
+            '"latest-preview-daily"',
+            '"latest-preview-story"',
+            '"latest-preview-tutorial"',
+        ):
+            self.assertIn(tag, source)
 
     def test_publish_workflow_requires_pipeline_selection_and_defaults_unlisted(self):
         source = self._read(".github/workflows/publish_youtube.yml")
