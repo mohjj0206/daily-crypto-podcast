@@ -39,7 +39,7 @@ import presentation
 import script_writer
 import broll_engine
 import media_asset_library
-from media.broll_policy import attach_output_validation, fetch_broll_reel, format_broll_attribution, write_broll_report
+from media.broll_policy import fetch_broll_reel, format_broll_attribution, write_broll_report
 from media.ffmpeg_utils import concat_media as _concat_media, verify_media_output
 from media.timeline import NarrationTimeline
 from media.tts import synthesize_segments
@@ -48,7 +48,7 @@ from media.subtitles import highlight_ass_keywords
 from media.storyboard import normalize_scene
 from media.avatars import create_speaker_avatars
 from media.avatar_compositor import mux_speaker_avatars
-from media.emotional_reactions import build_reaction_intervals, write_reaction_report
+from media.production_core import ProductionCore
 from media.branding import (create_intro_frame as _create_shared_intro_frame, create_outro_frame as _create_shared_outro_frame, create_outro_video as _create_shared_outro_video, prepare_intro_audio, probe_video_frame_count, render_intro_video)
 import matplotlib
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
@@ -1246,7 +1246,8 @@ def run_coin_special():
     else:
         print("[Slide Sync] 專題資料卡使用逐字稿錨點，依實際口播起點切換。")
 
-    broll_engine.reset_episode_rotation()
+    production_core = ProductionCore("special_topic", broll_engine=broll_engine)
+    production_core.begin_episode()
     broll_manifest = []
     # 若開場鉤子早於第一張資料卡，仍要補上持續播放的背景影片，不能直接跳過這段口播時間。
     lead_duration = max(0.0, float(slide_starts[0]) - float(intro_duration))
@@ -1491,10 +1492,11 @@ def run_coin_special():
     )
     print("[Pixabay] 覆蓋率只作為製片品質記錄；未取得素材時已使用原生動態背景，不阻擋成片。")
     _concat_media("topic_list.txt", "topic_base.mp4")
-    topic_reactions = build_reaction_intervals(
-        SPECIAL_SUBTITLE_TIMELINE, SPECIAL_SPEAKER_INTERVALS
+    topic_reactions = production_core.schedule_reactions(
+        SPECIAL_SUBTITLE_TIMELINE,
+        SPECIAL_SPEAKER_INTERVALS,
+        "topic_host_reactions.json",
     )
-    write_reaction_report("topic_host_reactions.json", "special_topic", topic_reactions)
     mux_speaker_avatars(
         "topic_base.mp4", "podcast_topic.mp3", "output_topic.mp4",
         SPECIAL_SPEAKER_INTERVALS, intro_duration, dialogue_end,
@@ -1513,7 +1515,7 @@ def run_coin_special():
          "tts_timeline_verified": True},
         {"render_output": "output_topic.mp4"},
     )
-    attach_output_validation(
+    production_core.audit_outputs(
         "topic_broll_manifest.json",
         {"main": {"path": "output_topic.mp4", "tolerance": 1.25}},
     )
