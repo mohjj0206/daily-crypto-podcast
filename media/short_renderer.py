@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 import time
 
-from media.ffmpeg_utils import verify_media_output, concat_media, write_concat_manifest
+from media.ffmpeg_utils import verify_media_output
 from media.branding import create_short_outro_video, normalize_short_audio_for_concat
 from media.timeline import NarrationTimeline
 from media.subtitles import allocate_single_line_caption_events, clean_caption_text, highlight_ass_keywords
@@ -158,18 +158,25 @@ def render_short_video(sdata, mdata, config, *, dependencies):
             f"the {short_duration_limit:g}s limit; refusing to cut off speech."
         )
 
-    with open("short_audio_list.txt", "w", encoding="utf-8") as audio_list:
-        for _, filename, _, _ in short_segments:
-            audio_list.write(f"file '{filename}'\n")
-    # Decode and concatenate to lossless PCM. MP3 stream-copy can carry encoder
-    # delay/padding across segment boundaries and make the muxer cut the final words.
-    subprocess.run(
-        [
-            "ffmpeg", "-y", "-f", "concat", "-safe", "0",
-            "-i", "short_audio_list.txt", "-vn", "-ar", "48000", "-ac", "2",
-            "-c:a", "pcm_s16le", "short_audio.wav",
-        ],
-        check=True,
+    def _concat_short_audio(manifest_path, output_path):
+        # Preserve the Daily Shorts lossless PCM path; MP3 stream-copy can
+        # carry encoder delay/padding across segment boundaries.
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-f", "concat", "-safe", "0",
+                "-i", manifest_path, "-vn", "-ar", "48000", "-ac", "2",
+                "-c:a", "pcm_s16le", output_path,
+            ],
+            check=True,
+        )
+
+    production_core.assemble_audio_segments(
+        [filename for _, filename, _, _ in short_segments],
+        "short_audio_list.txt",
+        "short_audio.wav",
+        absolute_paths=False,
+        concat=_concat_short_audio,
+        context="Daily Shorts",
     )
     concatenated_audio_duration = float(subprocess.check_output(
         [
