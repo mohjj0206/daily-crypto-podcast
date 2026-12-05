@@ -37,6 +37,8 @@ VISUAL_PANEL_CSS = """
 .visual-composition {
   display:grid; grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);
   align-items:stretch; gap:24px; flex:1 1 auto; min-height:0;
+  /* Reserve the same 12px bottom safety margin required by slide capture. */
+  box-sizing:border-box; padding-bottom:12px;
 }
 .visual-composition__content { min-width:0; min-height:0; overflow:hidden; }
 .visual-composition__content > .content { height:100%; }
