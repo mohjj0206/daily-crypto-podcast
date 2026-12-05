@@ -231,7 +231,7 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
             self.assertFalse(kwargs["add_to_playlist"])
             return "aB3_xYz-901"
 
-        def upload_short(**kwargs):
+        def upload_short(*args, **kwargs):
             order.append("short")
             self.assertEqual(kwargs["description"], "完整教學：{main_video_url}")
             self.assertEqual(kwargs["tags"], ["Shorts", "幣看深潛"])
