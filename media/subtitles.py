@@ -24,7 +24,7 @@ def clean_caption_text(text):
     value = str(text or "")
     # 防止未經 timeline parser 的來源文字把主持人標記洩漏到字幕。
     # 只移除字幕開頭的角色前綴，不影響正文中的正常冒號與數字格式。
-    value = re.sub(r"^\\s*(?:(?:男|女)\\s*[：:]\\s*)+", "", value)
+    value = re.sub(r"^\s*(?:(?:男|女)\s*[：:]\s*)+", "", value)
     # Normalize whitespace around numeric grouping punctuation before cleanup.
     value = re.sub(r"(?<=\d)\s*[，,]\s*(?=\d)", "，", value)
     cleaned = []
@@ -414,7 +414,7 @@ def validate_caption_timeline(events, expected_start, expected_end, *, tolerance
         except (TypeError, ValueError):
             raise RuntimeError(f"字幕同步驗證失敗：第 {index} 個事件缺少有效時間。")
         text = str(event.get("text") or "").strip()
-        if re.match(r"^(?:男|女)\\s*[：:]", text):
+        if re.match(r"^(?:男|女)\s*[：:]", text):
             raise RuntimeError(
                 f"字幕同步驗證失敗：第 {index} 個事件含有不應顯示的主持人標記：{text[:40]!r}"
             )
