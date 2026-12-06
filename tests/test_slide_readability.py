@@ -278,6 +278,9 @@ class SlideReadabilityTests(unittest.TestCase):
         source = inspect.getsource(writer)
         self.assertIn("process_flow（有明確先後順序的流程圖）", source)
         self.assertIn("真實事件影片與攝影照片預設必須使用 full_bleed", source)
+        self.assertIn('"composition": "full_bleed|split_panel|chart_support|none"', source)
+        self.assertNotIn('"composition": "side_panel|full_bleed', source)
+        self.assertIn('"motion": "auto|slow_zoom_in', source)
         self.assertIn("連續頁不得使用相同版型", source)
 
     def test_daily_visual_panels_are_allowed_on_editorial_news_and_metric_slides(self):
