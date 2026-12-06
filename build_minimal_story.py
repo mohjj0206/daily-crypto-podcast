@@ -1147,6 +1147,10 @@ def build_pages(story):
         }
     )
     for slide in story.get("slides") or []:
+        visual_type = slide.get("visual_type") or "broll"
+        composition = str(slide.get("composition") or "").strip().lower()
+        if composition not in {"full_bleed", "split_panel", "chart_support", "none"}:
+            composition = "none" if visual_type in {"chart", "native"} or slide.get("chart") else "full_bleed"
         pages.append(
             {
                 "big": (slide.get("big") or "").strip(),
@@ -1158,8 +1162,8 @@ def build_pages(story):
                 "chart": slide.get("chart"),
                 # Preserve AI-authored visual direction; dropping these fields here
                 # forced the renderer to guess generic Bitcoin/finance searches.
-                "visual_type": slide.get("visual_type") or "broll",
-                "composition": slide.get("composition") or "",
+                "visual_type": visual_type,
+                "composition": composition,
                 "visual_query": slide.get("visual_query") or slide.get("broll_query") or "",
                 "visual_prompt": slide.get("visual_prompt") or "",
                 "overlay_text": slide.get("overlay_text") or "",
