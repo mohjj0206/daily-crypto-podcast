@@ -46,6 +46,13 @@ class StoryboardSchemaTests(unittest.TestCase):
         }, 1)
         self.assertEqual(scene["composition"], "split_panel")
 
+    def test_legacy_side_panel_hint_is_upgraded_to_full_bleed(self):
+        scene = normalize_scene({
+            "visual_type": "photo",
+            "composition": "side_panel",
+        }, 1)
+        self.assertEqual(scene["composition"], "full_bleed")
+
     def test_invalid_composition_uses_safe_visual_default(self):
         scene = normalize_scene({
             "visual_type": "vector",
@@ -119,7 +126,7 @@ class StoryboardSchemaTests(unittest.TestCase):
             "visual_elements": {"cards": [{"label": "BTC", "value": "$90,000", "trend": "+2%"}]},
         }])
         scene = storyboard["scenes"][0]
-        self.assertEqual(storyboard["schema_version"], 5)
+        self.assertEqual(storyboard["schema_version"], 6)
         self.assertEqual(scene["layout_type"], "metric_cards")
         self.assertTrue(scene["_layout_type_explicit"])
         self.assertEqual(scene["highlight_keywords"], ["BTC", "MVRV"])
