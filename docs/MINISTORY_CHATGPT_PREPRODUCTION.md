@@ -80,7 +80,7 @@ The production validator checks Bitcoin-focused story packages for a natural lon
 2. Every slide must belong to exactly one original chapter. The chapter title must match the source heading exactly.
 3. Every source chapter must have at least one slide with substantive narration.
 4. Dialogue roles are exactly `男` or `女`; every dialogue item has non-empty `text`.
-5. Use `full_bleed` as the default composition: real footage/photos fill the upper 80% and remain visible for the entire narration scene. Do not use decorative side panels or opaque rounded cards. Use `split_panel` only for a genuine two-sided comparison. Provide specific B-roll search terms, camera motion, and concise overlay copy. Do not fabricate chart data; use `chart: null` when the source does not support a chart.
+5. Use `full_bleed` as the default composition: real footage/photos fill the upper 80% and remain visible for the entire narration scene. Do not use decorative side panels or opaque rounded cards. Use `split_panel` only for a genuine two-sided comparison. Provide specific B-roll search terms, camera motion, and concise overlay copy. Do not fabricate chart data; use `chart: null` when the source does not support a chart. Prefer `motion: "auto"` unless a scene has a clear editorial reason for a specific move; automatic motion rotates camera movement by slide index to avoid repetitive zoom-ins.
 6. Keep the complete episode within the configured Mini Story narration budget. The workflow does not repair or shorten an overlength package.
 7. Recompute the source SHA-256 and update both files together after every source edit.
 
