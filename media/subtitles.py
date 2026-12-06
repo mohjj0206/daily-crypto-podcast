@@ -414,6 +414,10 @@ def validate_caption_timeline(events, expected_start, expected_end, *, tolerance
         except (TypeError, ValueError):
             raise RuntimeError(f"字幕同步驗證失敗：第 {index} 個事件缺少有效時間。")
         text = str(event.get("text") or "").strip()
+        if re.match(r"^(?:男|女)\\s*[：:]", text):
+            raise RuntimeError(
+                f"字幕同步驗證失敗：第 {index} 個事件含有不應顯示的主持人標記：{text[:40]!r}"
+            )
         if not math.isfinite(start) or not math.isfinite(end) or end <= start or not text:
             raise RuntimeError(
                 f"字幕同步驗證失敗：第 {index} 個事件時間或文字無效：{event!r}"
