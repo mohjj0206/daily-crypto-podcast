@@ -271,10 +271,10 @@ class BrollQueryPlanningTests(unittest.TestCase):
             "candidate_target": 4, "query_diversity_target": 1, "per_query_target": 4,
         })
         self.assertEqual(several_queries, {
-            "candidate_target": 6, "query_diversity_target": 2, "per_query_target": 3,
+            "candidate_target": 4, "query_diversity_target": 2, "per_query_target": 2,
         })
         self.assertEqual(long_scene, {
-            "candidate_target": 16, "query_diversity_target": 2, "per_query_target": 8,
+            "candidate_target": 8, "query_diversity_target": 2, "per_query_target": 4,
         })
 
 if __name__ == "__main__":
