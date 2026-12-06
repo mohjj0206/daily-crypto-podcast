@@ -94,5 +94,29 @@ class StorySubtitleSemanticTests(unittest.TestCase):
         self.assertEqual(visible_text.replace(" ", ""), "這是一段完整的口播句子後面還有補充說明")
 
 
+    def test_numeric_grouping_comma_remains_one_story_subtitle_token(self):
+        spoken = "數值 570 ，332 代表同一組數值，後面繼續說明。"
+        with tempfile.TemporaryDirectory() as directory:
+            output = os.path.join(directory, "grouped-number.ass")
+            with patch("media.story_subtitles.ImageFont.truetype", return_value=FontStub()):
+                build_ass(
+                    [(1.0, 4.0, spoken)],
+                    output,
+                    main_width=1920,
+                    main_height=1080,
+                    media_engine=MediaEngineStub,
+                    presentation=PresentationStub,
+                    font_size=54,
+                    max_width=60,
+                )
+            with open(output, encoding="utf-8") as handle:
+                ass = handle.read()
+        visible_text = "".join(
+            re.sub(r"^\{.*?\}", "", line.split(",", 9)[9])
+            for line in ass.splitlines() if line.startswith("Dialogue:")
+        )
+        self.assertIn("570，332", visible_text)
+        self.assertNotIn("570，", visible_text.replace("570，332", ""))
+
 if __name__ == "__main__":
     unittest.main()

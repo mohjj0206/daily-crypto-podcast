@@ -1,7 +1,7 @@
 """教學與廣播口播字幕的 ASS 檔案產生。"""
 
 import re
-from media.subtitles import highlight_ass_keywords, split_caption_sentences
+from media.subtitles import clean_caption_text, highlight_ass_keywords, split_caption_sentences
 
 from media.subtitles import allocate_single_line_caption_events, split_caption_by_pixel_width
 
@@ -39,7 +39,9 @@ def write_broadcast_ass(path, timed_lines, start_time, *, presentation, opencc_c
             weight_fn=lambda piece: len(presentation.pronounce_for_tts(piece)),
         )
         for piece, segment_cur, sub_end in timed_pieces:
-            sub_txt = re.sub(r"\s+", " ", re.sub(punct_pat, " ", piece)).strip()
+            # Shared cleanup preserves decimal/grouping separators while removing
+            # spoken punctuation; a blanket punctuation regex split 570，332 into two values.
+            sub_txt = clean_caption_text(piece)
             sub_txt = presentation.strip_bracket_tags(sub_txt)
             if not sub_txt:
                 continue

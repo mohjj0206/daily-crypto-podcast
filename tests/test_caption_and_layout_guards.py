@@ -187,5 +187,11 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
         self.assertNotIn('all(value <= 12 for value in layout_audit.get("active_center_offsets_px", []))', source)
 
 
+    def test_broadcast_subtitle_cleanup_uses_shared_numeric_punctuation_rules(self):
+        from media import broadcast_subtitles
+        source = inspect.getsource(broadcast_subtitles.write_broadcast_ass)
+        self.assertIn("clean_caption_text(piece)", source)
+        self.assertNotIn("re.sub(punct_pat", source)
+
 if __name__ == "__main__":
     unittest.main()

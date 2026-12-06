@@ -3,7 +3,11 @@
 import re
 from PIL import ImageFont
 
-from media.subtitles import allocate_single_line_caption_events, clean_caption_text
+from media.subtitles import (
+    allocate_single_line_caption_events,
+    clean_caption_text,
+    split_caption_sentences,
+)
 
 
 def fmt_ass(seconds):
@@ -38,13 +42,29 @@ def latest_complete_subtitle_end(events, max_duration=60.0):
 def split_ass_subtitle(text, max_width, media_engine, font_size=54):
     """依字型實際寬度切成畫面換行片段；不改變原口播事件時間。"""
     font = ImageFont.truetype(media_engine.get_system_font_path(), font_size)
-    tokens = re.findall(r"\d+(?:\.\d+)?%?|[A-Za-z]+(?:[A-Za-z0-9._-]*[A-Za-z0-9])?|.", text)
+    tokens = re.findall(
+        r"(?:NT\$|US\$|USD\$|\$)?[-+]?\d+(?:[,，]\d+)*(?:\.\d+)?%?|"
+        r"[A-Za-z]+(?:[A-Za-z0-9._-]*[A-Za-z0-9])?|.",
+        text,
+    )
     chunks = []
     current = ""
     for token in tokens:
         # A single long Latin token (URL, ticker, technical identifier) must not
         # bypass the width guard simply because current is empty.
         if font.getlength(token) > max_width:
+            if re.fullmatch(
+                r"(?:NT\$|US\$|USD\$|\$)?[-+]?\d+(?:[,，]\d+)*(?:\.\d+)?%?",
+                token,
+                re.IGNORECASE,
+            ):
+                if current.strip():
+                    chunks.append(current.strip())
+                    current = ""
+                # Numeric values are semantic units: keep them intact even if
+                # the configured width is temporarily too small.
+                chunks.append(token)
+                continue
             if current.strip():
                 chunks.append(current.strip())
                 current = ""
@@ -93,7 +113,7 @@ def build_ass(events, out_path, *, main_width, main_height, media_engine, presen
             continue
         clauses = [
             clean_caption_text(part)
-            for part in re.split(r"[，,、。！？!?；;：:…\n]+", str(spoken or ""))
+            for part in split_caption_sentences(str(spoken or ""))
         ]
         chunks = []
         for clause in clauses:

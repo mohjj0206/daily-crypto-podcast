@@ -1,7 +1,7 @@
 """Tests for subtitle wrapping against actual rendered font width."""
 import unittest
 
-from media.subtitles import split_caption_by_pixel_width
+from media.subtitles import clean_caption_text, split_caption_by_pixel_width, split_caption_sentences
 
 
 class _FakeDraw:
@@ -36,6 +36,17 @@ class PixelSubtitleWrappingTests(unittest.TestCase):
         )
         self.assertTrue(all(len(line) * 10 <= 50 for line in lines))
 
+
+    def test_numeric_grouping_comma_survives_cleanup_and_pixel_wrapping(self):
+        self.assertEqual(clean_caption_text("123 ，456"), "123，456")
+        self.assertEqual(
+            split_caption_sentences("數值 123 ，456，後面是補充說明"),
+            ["數值 123，456", "後面是補充說明"],
+        )
+        lines = split_caption_by_pixel_width(
+            _FakeDraw(), "數值 570 ，332", object(), 60
+        )
+        self.assertIn("570，332", "".join(lines))
 
 if __name__ == "__main__":
     unittest.main()

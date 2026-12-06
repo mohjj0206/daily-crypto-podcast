@@ -29,8 +29,8 @@ def clean_caption_text(text):
         if unicodedata.category(char).startswith("P"):
             previous = value[index - 1] if index else ""
             following = value[index + 1] if index + 1 < len(value) else ""
-            # A decimal point and a trailing percent sign are numeric notation,
-            # not spoken punctuation. Thousands commas are removed like other punctuation.
+            # Decimal points, grouping commas, and trailing percent signs are numeric
+            # notation, not spoken punctuation; keep them attached to the value.
             numeric_separator = (
                 (char in ".,，" and previous.isdigit() and following.isdigit())
                 or (char == "%" and previous.isdigit())
@@ -224,7 +224,7 @@ def split_caption_by_pixel_width(draw, text, font, max_width):
     """Wrap subtitle text using the actual font metrics; never leave an overwide token intact."""
     text = clean_caption_text(text)
     tokens = re.findall(
-        r"(?:NT\$|US\$|USD\$|\$)?[-+]?\d+(?:(?:[,，]\d{3})+)?(?:\.\d+)?%?|[A-Za-z]+(?:[A-Za-z0-9._-]*[A-Za-z0-9])?|.",
+        r"(?:NT\$|US\$|USD\$|\$)?[-+]?\d+(?:[,，]\d+)*(?:\.\d+)?%?|[A-Za-z]+(?:[A-Za-z0-9._-]*[A-Za-z0-9])?|.",
         str(text or ""),
     )
     lines = []
@@ -240,7 +240,7 @@ def split_caption_by_pixel_width(draw, text, font, max_width):
         nonlocal current
         if width(token) > max_width:
             # A numeric token is indivisible: never split a value across two captions.
-            if re.fullmatch(r"(?:NT\$|US\$|USD\$|\$)?[-+]?\d+(?:[,，]\d{3})*(?:\.\d+)?%?", token, re.IGNORECASE):
+            if re.fullmatch(r"(?:NT\$|US\$|USD\$|\$)?[-+]?\d+(?:[,，]\d+)*(?:\.\d+)?%?", token, re.IGNORECASE):
                 if current.strip():
                     lines.append(current.strip())
                     current = ""
