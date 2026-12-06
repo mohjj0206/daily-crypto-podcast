@@ -63,7 +63,7 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
         source = "成交量達到570，332枚，市場持續關注"
         self.assertEqual(clean_caption_text("570，332"), "570，332")
         self.assertEqual(split_caption_sentences(source), ["成交量達到570，332枚", "市場持續關注"])
-        short_lines = split_short_subtitle_text("成交量達到570，332枚", max_width=8, shrink_limit=8)
+        short_lines = split_short_subtitle_text("成交量達到570 ， 332枚", max_width=8, shrink_limit=8)
         self.assertTrue(any("570，332" in line for line, _scale in short_lines))
         self.assertFalse(any(line.endswith("570，") or line.startswith("332") for line, _scale in short_lines))
 
