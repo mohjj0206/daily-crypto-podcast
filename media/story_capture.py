@@ -8,7 +8,7 @@ import tempfile
 import time
 
 import media_engine
-from media.story_slides import _slide_html
+from media.story_slides import _slide_html, resolve_story_layout_variant
 from media.production_telemetry import record_stage
 from media.browser_capture import BrowserVideoCapture
 from media.slide_capture import _capture_speed
@@ -628,10 +628,15 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
             }""", str(coin_context or ""))
             print("[STORY_SLIDE_LAYOUT_AUDIT] " + _serialize_layout_audit(layout_audit))
             if audit_path:
-                effective_layout = str(
+                # Record the composition the renderer actually selected, not merely
+                # the upstream hint. The old audit read slide["layout"] directly,
+                # which could say "quote" even when _slide_html rendered evidence,
+                # comparison, timeline, process or data layouts.
+                requested_layout = str(
                     slide.get("layout") or slide.get("layout_type")
                     or slide.get("role") or "storyboard"
                 )
+                effective_layout = resolve_story_layout_variant(slide)
                 audit_record = dict(layout_audit)
                 audit_record.update({
                     "slide": int(idx),
@@ -639,6 +644,7 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                     "audit_source": "shared_story_capture",
                     "slide_metadata": {
                         "effective_layout": effective_layout,
+                        "requested_layout": requested_layout,
                         "visual_type": str(slide.get("visual_type") or "native"),
                         "composition": str(slide.get("composition") or "none"),
                         "title": str(slide.get("title") or slide.get("big") or ""),
