@@ -786,8 +786,18 @@ class SubtitleModuleTests(unittest.TestCase):
         self.assertEqual(visible, "第一段第二段第三段")
         numeric_chunks = split_short_subtitle_text("價格 1,250.75 美元，漲幅 2.5%")
         numeric_visible = "".join(text for text, _scale in numeric_chunks)
-        self.assertIn("1250.75", numeric_visible)
+        # Full-width comma is a numeric grouping separator here and must remain
+        # attached to the complete value rather than becoming a caption break.
+        self.assertIn("1，250.75", numeric_visible)
         self.assertIn("2.5%", numeric_visible)
+
+        grouped_chunks = split_short_subtitle_text("數值 570 ， 332 美元")
+        grouped_visible = "".join(text for text, _scale in grouped_chunks)
+        self.assertIn("570，332", grouped_visible)
+        self.assertFalse(any(
+            text.endswith("570") or text.startswith("332")
+            for text, _scale in grouped_chunks
+        ))
 
     def test_highlight_and_reveal_timestamps(self):
         self.assertIn('<span class="hl">$60,000</span>', highlight_key_numbers("BTC 價格 $60,000"))
