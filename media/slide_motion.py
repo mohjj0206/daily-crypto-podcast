@@ -96,15 +96,15 @@ def resolve_slide_transition(index, requested=None):
     return TRANSITION_SEQUENCE[position % len(TRANSITION_SEQUENCE)]
 
 
-def build_motion_script(duration, mode="daily", motion="auto", transition="fade"):
+def build_motion_script(duration, mode="daily", motion="auto", transition="auto", index=1):
     """Build the shared browser animation controller."""
     try:
         duration = max(0.5, min(600.0, float(duration)))
     except (TypeError, ValueError):
         duration = 12.0
     mode = mode if mode in {"daily", "story"} else "daily"
-    motion = resolve_slide_motion(1, motion)
-    transition = transition if transition in TRANSITION_SEQUENCE else "fade"
+    motion = resolve_slide_motion(index, motion)
+    transition = resolve_slide_transition(index, transition)
     script = r"""
 (function () {
   const duration = __DURATION__;
