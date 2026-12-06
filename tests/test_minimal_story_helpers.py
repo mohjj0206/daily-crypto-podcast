@@ -769,7 +769,7 @@ class MiniStoryConfigurationTests(unittest.TestCase):
         self.assertEqual(page["visual_type"], "broll")
         self.assertEqual(page["visual_query"], "SHA-256 hashing computer security laboratory")
         self.assertEqual(page["visual_prompt"], "documentary photograph of cryptographic hash computation")
-        self.assertEqual(page["composition"], "side_panel")
+        self.assertEqual(page["composition"], "full_bleed")
         self.assertEqual(page["overlay_text"], "雜湊安全性")
         self.assertEqual(page["emphasis_words"], ["SHA-256"])
         self.assertEqual(page["transition"], "wipe")
