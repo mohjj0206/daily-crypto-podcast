@@ -72,6 +72,10 @@ Use the 64-character lowercase SHA-256 digest in `source.sha256`. Any edit to th
 6. Keep the complete episode within the configured Mini Story narration budget. The workflow does not repair or shorten an overlength package.
 7. Recompute the source SHA-256 and update both files together after every source edit.
 
+## Channel stance and editorial identity
+
+Before writing or adapting a Mini Story, read the root-level `CHANNEL_STANCE.md`. It defines the shared channel position for Daily, Mini Story and Special Topic. When the episode materially concerns Bitcoin's long-term value, bear markets, major crises, security threats or long-term holding, naturally express the channel's support for Bitcoin's long-term development (usually once, at most twice in a long-form episode). Do not force slogans into unrelated topics. Distinguish conviction from fact or price prediction: never guarantee returns, a quick resolution to a crisis, or a new all-time high by a specific date. Preserve evidence, counterarguments and unknowns. Never disclose the channel owner's personal holdings or trading details.
+
 ## Host identity, jokes, and banter
 
 Mini Story is hosted by the same two mascots as Daily:
