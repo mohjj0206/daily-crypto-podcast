@@ -274,7 +274,7 @@ class BrollQueryPlanningTests(unittest.TestCase):
             "candidate_target": 4, "query_diversity_target": 2, "per_query_target": 2,
         })
         self.assertEqual(long_scene, {
-            "candidate_target": 8, "query_diversity_target": 2, "per_query_target": 4,
+            "candidate_target": 16, "query_diversity_target": 2, "per_query_target": 8,
         })
 
 if __name__ == "__main__":

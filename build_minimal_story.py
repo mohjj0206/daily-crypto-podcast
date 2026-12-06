@@ -1067,6 +1067,36 @@ def _story_query_tokens(value):
     }
 
 
+_STORY_VISUAL_TOPIC_ALIASES = (
+    (("量子", "後量子", "quantum", "qubit"),
+     {"quantum", "qubit", "computer", "processor", "superconducting", "cryptography", "laboratory"}),
+    (("挖礦", "礦工", "算力", "礦場", "mining", "miner"),
+     {"mining", "miner", "asic", "rig", "hardware", "hashrate", "facility"}),
+    (("巨鯨", "地址群", "鏈上", "on-chain", "onchain"),
+     {"whale", "wallet", "address", "blockchain", "ledger", "analytics", "dashboard"}),
+    (("ETF", "基金", "資金流", "機構"),
+     {"etf", "fund", "flows", "institutional", "trading", "manager"}),
+    (("暴跌", "崩跌", "急跌", "賣壓", "下跌", "恐慌"),
+     {"selloff", "crash", "market", "trading", "chart", "red", "investors"}),
+    (("交易所", "撮合", "訂單簿"),
+     {"exchange", "trading", "order", "book", "trader"}),
+    (("監管", "申報", "法規", "sec"),
+     {"regulatory", "filing", "documents", "sec", "government"}),
+    (("駭客", "漏洞", "資安", "攻擊"),
+     {"cybersecurity", "security", "hacker", "breach", "server"}),
+)
+
+
+def _authored_visual_query_matches_story_topic(query, source_text):
+    """Allow a precise authored query when it matches a bilingual story topic."""
+    query_terms = _story_query_tokens(query)
+    source = str(source_text or "").lower()
+    for triggers, scene_terms in _STORY_VISUAL_TOPIC_ALIASES:
+        if any(trigger.lower() in source for trigger in triggers) and query_terms & scene_terms:
+            return True
+    return False
+
+
 def _resolve_story_broll_query(page):
     """Prefer a model-authored scene query only when it agrees with the spoken content.
 
@@ -1098,6 +1128,15 @@ def _resolve_story_broll_query(page):
     authored_query = str(
         page.get("visual_query") or page.get("broll_query") or ""
     ).strip()
+    source_text = " ".join([title] + lines + dialogue)
+    # Chinese source narration often has no literal English tokens for the
+    # visual subject. Match against a small bilingual topic taxonomy before
+    # falling back to deterministic keyword expansion.
+    if (
+        _story_visual_query_is_specific(authored_query)
+        and _authored_visual_query_matches_story_topic(authored_query, source_text)
+    ):
+        return authored_query
     # assign_broll_query returns comma-separated alternatives. Validate each scene
     # independently; the slide title is the primary subject and narration is secondary.
     def scene_candidates(value):

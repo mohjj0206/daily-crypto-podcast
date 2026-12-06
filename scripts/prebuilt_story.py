@@ -39,10 +39,15 @@ MASCOT_MARKER_RE = re.compile(
 
 def _dialogue_entry(item):
     if isinstance(item, dict):
-        return str(item.get("role") or ""), str(item.get("text") or "")
+        return (
+            str(item.get("role") or ""),
+            str(item.get("text") or ""),
+            str(item.get("mascot_cue") or "").strip().lower(),
+            str(item.get("interaction_id") or "").strip(),
+        )
     if isinstance(item, (list, tuple)) and len(item) >= 2:
-        return str(item[0] or ""), str(item[1] or "")
-    return "", ""
+        return str(item[0] or ""), str(item[1] or ""), "", ""
+    return "", "", "", ""
 
 
 def _mascot_banter_metrics(story):
@@ -60,31 +65,55 @@ def _mascot_banter_metrics(story):
 
     moments = []
     exchanges = 0
+    structured_moments = 0
+    structured_exchanges = 0
+    expected_cue = {"男": "dog", "女": "cat"}
     for group_index, group in enumerate(groups):
         entries = [_dialogue_entry(item) for item in group]
-        marked = [bool(MASCOT_MARKER_RE.search(text)) for _role, text in entries]
-        for line_index, ((role, spoken), has_marker) in enumerate(zip(entries, marked)):
+        structured = [
+            cue in {"cat", "dog"} and cue == expected_cue.get(role)
+            for role, _spoken, cue, _interaction_id in entries
+        ]
+        marked = [
+            bool(MASCOT_MARKER_RE.search(spoken)) or structured[index]
+            for index, (_role, spoken, _cue, _interaction_id) in enumerate(entries)
+        ]
+        structured_moments += sum(structured)
+        for line_index, ((role, spoken, cue, interaction_id), has_marker) in enumerate(zip(entries, marked)):
             if has_marker:
                 moments.append({
                     "group_index": group_index,
                     "line_index": line_index,
                     "role": role,
+                    "mascot_cue": cue or None,
+                    "interaction_id": interaction_id or None,
+                    "structured": structured[line_index],
                     "text": spoken[:120],
                 })
         for index in range(len(entries) - 1):
-            first_role, _ = entries[index]
-            second_role, _ = entries[index + 1]
+            first_role, _first_text, first_cue, first_id = entries[index]
+            second_role, _second_text, second_cue, second_id = entries[index + 1]
             if (
-                first_role in ("男", "女")
-                and second_role in ("男", "女")
-                and first_role != second_role
-                and marked[index]
-                and marked[index + 1]
+                first_role not in ("男", "女")
+                or second_role not in ("男", "女")
+                or first_role == second_role
             ):
-                exchanges += 1
+                continue
+            if structured[index] and structured[index + 1]:
+                if first_id and first_id == second_id and first_cue != second_cue:
+                    exchanges += 1
+                    structured_exchanges += 1
+            elif marked[index] and marked[index + 1]:
+                # Legacy scripts remain supported, but when structured cues are
+                # present their interaction_id must match; no marker fallback
+                # may silently override a mismatched structured pair.
+                if not first_cue and not second_cue:
+                    exchanges += 1
     return {
         "mascot_moment_count": len(moments),
         "banter_exchange_count": exchanges,
+        "structured_mascot_moment_count": structured_moments,
+        "structured_banter_exchange_count": structured_exchanges,
         "mascot_banter_lines": moments,
     }
 
