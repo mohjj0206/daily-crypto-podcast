@@ -1,7 +1,7 @@
 """教學與廣播口播字幕的 ASS 檔案產生。"""
 
 import re
-from media.subtitles import highlight_ass_keywords
+from media.subtitles import highlight_ass_keywords, split_caption_sentences
 
 from media.subtitles import allocate_single_line_caption_events, split_caption_by_pixel_width
 
@@ -22,9 +22,7 @@ def write_broadcast_ass(path, timed_lines, start_time, *, presentation, opencc_c
     clock = start_time
     for spoken, duration in timed_lines:
         text = presentation.strip_bracket_tags(presentation.display_text(spoken))
-        segments = [
-            part.strip()
-            for part in re.split(r"[，。！？、；：…!?;\n]+", cc.convert(text))
+        segments = split_caption_sentences(cc.convert(text))
             if part.strip()
         ]
         pieces = []
