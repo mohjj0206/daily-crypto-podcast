@@ -1150,6 +1150,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
 
     chapter_indexes = [1]
     chapter_entries = [(0.0, "主題動畫片頭")] if has_intro_video else []
+    if has_intro_video:
+        chapter_entries.append((intro_animation_duration, "本集主題導讀"))
     for slide_number in range(2, slide_count + 1):
         if (
             round(slide_start_times[slide_number])
