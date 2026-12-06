@@ -146,6 +146,7 @@ def main():
             production_core=production_core,
         )
         short_render_validation = {}
+        short_render_status = {}
         short_video_path = production_core.render_optional_output(
             lambda: media_engine.render_short_video(
                 sdata, mdata, config, production_core=production_core
@@ -155,9 +156,26 @@ def main():
             validate=lambda path: short_render_validation.update(
                 result=_validate_video_output(path, "每日 Shorts", production_core)
             ),
+            on_status=lambda payload: short_render_status.update(payload),
         )
         if short_video_path:
             print(f"[Shorts] 短片渲染完成：{short_video_path}")
+        else:
+            short_render_status.setdefault("label", "Daily Shorts")
+            short_render_status.setdefault("status", "failed_or_no_output")
+            short_render_status.setdefault("reason", "No short_video_path returned")
+        short_report = {
+            "schema_version": 1,
+            "pipeline": "daily",
+            "main_render_completed": True,
+            "short_render": short_render_status,
+            "short_validation": short_render_validation.get("result"),
+            "publishable_short_file": bool(short_video_path and os.path.isfile(short_video_path)),
+        }
+        with open("daily_shorts_status.json", "w", encoding="utf-8") as status_file:
+            json.dump(short_report, status_file, ensure_ascii=False, indent=2)
+            status_file.write("\n")
+        print("[Daily Shorts Status] " + json.dumps(short_report, ensure_ascii=False))
     finally:
         tech_chart_dir.cleanup()
         editorial_chart_dir.cleanup()
@@ -210,6 +228,7 @@ def main():
     short_title = youtube_uploader.build_daily_short_title(sdata)
     # 正式製片預設上傳；TEST_MODE 永遠只產生預覽，不觸發 YouTube OAuth 或上傳。
     enable_yt = youtube_upload_enabled(default=True, test_mode=is_test)
+    upload_result = {}
     if enable_yt:
         print("[5/5] 上傳至 YouTube 並發布頻道互動...")
         youtube = youtube_uploader.build_youtube_client()
@@ -236,6 +255,32 @@ def main():
         print("[5/5] ENABLE_YOUTUBE_UPLOAD!=true，完全跳過 YouTube 授權與上傳，保留成片供 GitHub Releases 預覽。")
         main_video_id = "PREVIEW_NO_UPLOAD"
         youtube_uploader._write_metadata("主片", yt_title, yt_description, "w")
+
+    # 把最後的 YouTube 上傳結果回寫同一份 Shorts 狀態報告，區分「未渲染」與「未上傳」。
+    if enable_yt:
+        short_uploaded = bool(upload_result.get("short_uploaded"))
+        short_upload_status = {
+            "status": "uploaded" if short_uploaded else (
+                "not_attempted_no_valid_render" if not short_video_path else "failed_or_skipped"
+            ),
+            "video_id": upload_result.get("short_video_id"),
+            "error": upload_result.get("short_upload_error"),
+            "reason": None if short_uploaded else (
+                "沒有合格的短影音成品" if not short_video_path
+                else "YouTube uploader 回傳 short_uploaded=false；請查看 Daily Shorts 上傳警告"
+            ),
+        }
+    else:
+        short_upload_status = {
+            "status": "not_attempted_upload_disabled",
+            "video_id": None,
+            "reason": "TEST_MODE 或 ENABLE_YOUTUBE_UPLOAD=false",
+        }
+    short_report["short_upload"] = short_upload_status
+    with open("daily_shorts_status.json", "w", encoding="utf-8") as status_file:
+        json.dump(short_report, status_file, ensure_ascii=False, indent=2)
+        status_file.write("\n")
+    print("[Daily Shorts Upload Status] " + json.dumps(short_upload_status, ensure_ascii=False))
 
     # 輸出標準化發佈清單，供雲端一鍵發佈腳本（publish_preview_to_youtube.py）使用。
     main_video_url = f"https://www.youtube.com/watch?v={main_video_id}"

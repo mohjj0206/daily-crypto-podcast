@@ -1,6 +1,7 @@
 """每日主影片的腳本時間軸、旁白、投影片與成片合成。"""
 
 import hashlib
+import json
 import math
 import os
 import re
@@ -141,6 +142,48 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         checkpoint.flush(force=True)
         raise
     checkpoint.flush(force=True)
+
+    # 逐句留下播報設計紀錄：語速之外，追蹤情緒分布、角色與實際音檔秒數。
+    from collections import Counter
+    voice_segments = []
+    for segment_index, (dialogue_role, dialogue_text) in enumerate(dialogues):
+        emotion = presentation.infer_emotion(str(dialogue_text or ""))
+        voice_segments.append({
+            "segment": segment_index + 1,
+            "speaker": str(dialogue_role or ""),
+            "emotion": emotion,
+            "text": str(dialogue_text or ""),
+            "duration_seconds": next(
+                (round(float(row[3]), 3) for row in results if int(row[0]) == segment_index),
+                None,
+            ),
+        })
+    voice_report = {
+        "schema_version": 1,
+        "pipeline": "daily_main",
+        "tts_engine": "Google Cloud Text-to-Speech",
+        "speaking_rate": DAILY_TTS_PROFILE.get("speaking_rate"),
+        "uniform_audio_rate": DAILY_TTS_PROFILE.get("uniform_audio_rate"),
+        "voice_by_role": {"男": "cmn-TW-Wavenet-B", "女": "cmn-TW-Wavenet-A"},
+        "fallback_voice_by_role": {"男": "cmn-TW-Standard-B", "女": "cmn-TW-Standard-A"},
+        "audio_config_pitch_by_role": {"男": -1.5, "女": 1.5},
+        "ssml_pitch_by_emotion": {
+            name: style.get("pitch") for name, style in presentation._EMOTION.items()
+        },
+        "pitch_control": "SSML prosody pitch + audioConfig role pitch",
+        "emotion_counts": dict(Counter(item["emotion"] for item in voice_segments)),
+        "segment_count": len(voice_segments),
+        "segments": voice_segments,
+    }
+    with open("daily_voice_delivery_audit.json", "w", encoding="utf-8") as report_file:
+        json.dump(voice_report, report_file, ensure_ascii=False, indent=2)
+        report_file.write("\n")
+    print("[Daily Voice Delivery] " + json.dumps({
+        "speaking_rate": voice_report["speaking_rate"],
+        "emotion_counts": voice_report["emotion_counts"],
+        "segments": len(voice_segments),
+        "report": "daily_voice_delivery_audit.json",
+    }, ensure_ascii=False))
 
     # 1.2x 只改變 TTS 生成的實際音檔長度；後續字幕、主持人區間、簡報錨點
     # 一律使用 ffprobe 回傳的每句真實秒數，絕不以 1/1.2 推算或縮放時間軸。
@@ -599,10 +642,20 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                 if cached_entry:
                     cached_record = cached_entry.get("scene_record") or {}
                     cached_timeline = cached_record.get("timeline")
-                    if not isinstance(cached_timeline, dict):
-                        print(f"[Daily Checkpoint] 第 {idx} 頁快取缺少時間軸，重新渲染。")
+                    cached_layout_audit = cached_record.get("layout_audit")
+                    if (
+                        not isinstance(cached_timeline, dict)
+                        or not isinstance(cached_layout_audit, dict)
+                        or not (cached_layout_audit.get("slide_metadata") or {}).get("effective_layout")
+                    ):
+                        print(f"[Daily Checkpoint] 第 {idx} 頁快取缺少時間軸或逐頁視覺觀察紀錄，重新渲染。")
                     else:
                         shutil.copy2(cached_entry["path"], f"p{idx}.mp4")
+                        cached_layout_audit = dict(cached_layout_audit)
+                        cached_layout_audit["cache_reused"] = True
+                        with open("daily_slide_layout_audit.jsonl", "a", encoding="utf-8") as audit_file:
+                            audit_file.write(json.dumps(cached_layout_audit, ensure_ascii=False) + "\n")
+                        print("[SLIDE_LAYOUT_AUDIT] " + json.dumps(cached_layout_audit, ensure_ascii=False))
                         production_core.restore_broll_output_records(
                             cached_entry.get("broll_record") or {}
                         )
@@ -742,6 +795,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "layout": story_layout_hint,
                     "label": f"幣看趨勢｜比特幣與加密貨幣情報　{today_str}",
                     "title": title,
+                    "topic_title": str(sdata.get("video_title") or sdata.get("topic_title") or sdata.get("title") or today_str),
+                    "_narration_text": str(planned_item.get("_narration_text") or planned_item.get("narration_text") or body),
                     "highlights": (
                         [] if layout == "versus_clash"
                         else [line for line in body.splitlines() if line.strip()]
@@ -806,11 +861,22 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     context="Daily Main",
                 )
                 broll_records = production_core.get_broll_scope(slide_broll_scope)
+                try:
+                    with open("daily_slide_layout_audit.jsonl", "r", encoding="utf-8") as audit_file:
+                        audit_rows = [line for line in audit_file if line.strip()]
+                    rendered_layout_audit = json.loads(audit_rows[-1]) if audit_rows else None
+                except (OSError, json.JSONDecodeError, IndexError):
+                    rendered_layout_audit = None
+                if not isinstance(rendered_layout_audit, dict) or int(rendered_layout_audit.get("slide") or 0) != idx:
+                    raise RuntimeError(f"Daily 第 {idx} 頁缺少對應的逐頁簡報觀察紀錄，禁止寫入不完整快取。")
                 checkpoint.save_scene(
                     idx,
                     scene_cache_key,
                     f"p{idx}.mp4",
-                    scene_record={"timeline": dict(main_visual_timeline[-1])},
+                    scene_record={
+                        "timeline": dict(main_visual_timeline[-1]),
+                        "layout_audit": rendered_layout_audit,
+                    },
                     broll_record=broll_records,
                 )
                 checkpoint.flush_if_due()
@@ -831,6 +897,52 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         f"{broll_stats['requested']}｜失敗 {broll_stats['failed']}｜"
         f"缺少金鑰 {broll_stats['missing_key']}｜覆蓋率 {coverage:.0%}"
     )
+    # 版型多樣性摘要以渲染器最終採用的版型為準，不用上游規劃提示代替成片結果。
+    layout_audit_by_slide = {}
+    with open("daily_slide_layout_audit.jsonl", "r", encoding="utf-8") as audit_file:
+        for audit_line in audit_file:
+            if not audit_line.strip():
+                continue
+            try:
+                audit_row = json.loads(audit_line)
+                slide_number = int(audit_row.get("slide") or 0)
+                if slide_number > 0:
+                    layout_audit_by_slide[slide_number] = audit_row
+            except (TypeError, ValueError, json.JSONDecodeError):
+                continue
+    expected_slide_numbers = set(range(1, len(main_visual_timeline) + 1))
+    if set(layout_audit_by_slide) != expected_slide_numbers:
+        raise RuntimeError(
+            "Daily 逐頁視覺觀察紀錄不完整："
+            f"expected={sorted(expected_slide_numbers)}, actual={sorted(layout_audit_by_slide)}"
+        )
+    layout_labels = [
+        str((layout_audit_by_slide[index].get("slide_metadata") or {}).get("effective_layout") or "unknown")
+        for index in range(1, len(main_visual_timeline) + 1)
+    ]
+    layout_counts = Counter(layout_labels)
+    longest_layout_streak = 0
+    current_layout_streak = 0
+    previous_layout = None
+    for layout_name in layout_labels:
+        current_layout_streak = current_layout_streak + 1 if layout_name == previous_layout else 1
+        longest_layout_streak = max(longest_layout_streak, current_layout_streak)
+        previous_layout = layout_name
+    layout_diversity_report = {
+        "schema_version": 1,
+        "pipeline": "daily_main",
+        "slide_count": len(layout_labels),
+        "unique_layout_count": len(layout_counts),
+        "layout_distribution": dict(layout_counts),
+        "longest_consecutive_same_layout": longest_layout_streak,
+        "layout_sequence": layout_labels,
+        "note": "內容語意優先；不要求每集使用全部版型。",
+    }
+    with open("daily_slide_layout_summary.json", "w", encoding="utf-8") as layout_file:
+        json.dump(layout_diversity_report, layout_file, ensure_ascii=False, indent=2)
+        layout_file.write("\n")
+    print("[Daily Layout Diversity] " + json.dumps(layout_diversity_report, ensure_ascii=False))
+
     # 主片投影片時間軸品質紀錄：保留旁白錨點、停留時間、版型與 B-Roll 實際來源。
     total_slide_seconds = sum(item["duration_seconds"] for item in main_visual_timeline)
     broll_seconds = sum(
@@ -848,6 +960,9 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         timeline=main_visual_timeline,
         extra={
             "slide_count": len(main_visual_timeline),
+            "layout_distribution": dict(layout_counts),
+            "unique_layout_count": len(layout_counts),
+            "longest_consecutive_same_layout": longest_layout_streak,
             "total_slide_seconds": round(total_slide_seconds, 3),
             "pixabay_slide_seconds": round(broll_seconds, 3),
             "native_fallback_seconds": round(native_fallback_seconds, 3),

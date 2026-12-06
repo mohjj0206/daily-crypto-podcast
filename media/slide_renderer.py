@@ -346,6 +346,8 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
             '</section>'
         )
 
+    # Persist the final renderer-resolved layout, not merely the upstream hint/alias.
+    slide_data["_rendered_layout"] = layout
     frame_class = f"frame layout-{layout}" + (" compact" if slide_data.get("compact") else "")
     label_markup = html.escape(str(slide_data.get("label", "")))
     accent = html.escape(str(slide_data.get("accent", "#fbbf24")))

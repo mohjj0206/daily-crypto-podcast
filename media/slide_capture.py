@@ -122,7 +122,9 @@ def capture_slide_video(
               });
             }""")
             layout_ok = page.evaluate("() => window.fitSlideLayout()")
-            layout_audit = page.evaluate("""(fitLayoutResult) => {
+            layout_audit = page.evaluate("""(args) => {
+              const fitLayoutResult = args.fitLayoutResult;
+              const slideMetadata = args.slideMetadata || {};
               const rect = el => {
                 if (!el) return null;
                 const r = el.getBoundingClientRect();
@@ -194,7 +196,98 @@ def capture_slide_video(
                 content_height: contentOverflowPx > contentRoundingTolerancePx,
                 frame_height: !!frame && frame.scrollHeight > frame.clientHeight + 1
               };
-              return {viewport:{width:innerWidth,height:innerHeight},
+              const slideStage = document.querySelector('.slide-stage');
+              const stageTransform = slideStage ? getComputedStyle(slideStage).transform : 'none';
+              const stageScale = stageTransform && stageTransform !== 'none'
+                ? (parseFloat(stageTransform.match(/^matrix\(([^,]+)/)?.[1] || '1') || 1) : 1;
+              const textElements = [...document.querySelectorAll('.frame h1, .frame h1 *, .frame .scene-overlay, .frame .scene-overlay *, .frame .content, .frame .content *, .frame .visual-panel, .frame .visual-panel *')]
+                .filter(el => [...el.childNodes].some(node =>
+                  node.nodeType === Node.TEXT_NODE && String(node.textContent || '').trim()
+                ))
+                .map(el => {
+                  const style = getComputedStyle(el);
+                  const r = el.getBoundingClientRect();
+                  const text = [...el.childNodes]
+                    .filter(node => node.nodeType === Node.TEXT_NODE)
+                    .map(node => node.textContent || '').join(' ')
+                    .replace(/\s+/g, ' ').trim();
+                  const className = String(el.className || '').toString();
+                  const role = !!el.closest('h1') ? 'title' :
+                    /caption|label|badge|eyebrow|pill|time|scene-overlay/i.test(className) ? 'label' : 'body';
+                  const fontSize = parseFloat(style.fontSize) || 0;
+                  const renderedFontSize = fontSize * stageScale;
+                  const minimum = role === 'title' ? Math.max(28, innerHeight * 0.03) :
+                    role === 'label' ? Math.max(16, innerHeight * 0.014) :
+                    Math.max(22, innerHeight * 0.022);
+                  return {
+                    role, tag:el.tagName.toLowerCase(), class_name:className,
+                    text, font_size_px:+fontSize.toFixed(1),
+                    rendered_font_size_px:+renderedFontSize.toFixed(1),
+                    line_height:style.lineHeight, font_weight:style.fontWeight,
+                    letter_spacing:style.letterSpacing,
+                    readability_status:renderedFontSize >= minimum ? 'readable_by_size' : 'small_for_role',
+                    recommended_min_font_size_px:+minimum.toFixed(1),
+                    visible_at_capture:isVisibleContent(el),
+                    bounds:rect(el)
+                  };
+                });
+              const contentBounds = content ? content.getBoundingClientRect() : null;
+              const visibleTextItems = textElements.filter(item => item.visible_at_capture);
+              const visibleTextBounds = visibleTextItems.reduce((bounds, item) => {
+                const r = item.bounds;
+                if (!r || !r.width || !r.height) return bounds;
+                return {
+                  left:Math.min(bounds.left, r.left), top:Math.min(bounds.top, r.top),
+                  right:Math.max(bounds.right, r.right), bottom:Math.max(bounds.bottom, r.bottom)
+                };
+              }, {left:Infinity,top:Infinity,right:-Infinity,bottom:-Infinity});
+              const occupiedBounds = Number.isFinite(visibleTextBounds.left) ? {
+                left:+visibleTextBounds.left.toFixed(1), top:+visibleTextBounds.top.toFixed(1),
+                right:+visibleTextBounds.right.toFixed(1), bottom:+visibleTextBounds.bottom.toFixed(1),
+                width:+(visibleTextBounds.right-visibleTextBounds.left).toFixed(1),
+                height:+(visibleTextBounds.bottom-visibleTextBounds.top).toFixed(1)
+              } : null;
+              const frameArea = frameRectForAudit ? frameRectForAudit.width * frameRectForAudit.height : 0;
+              const occupiedArea = occupiedBounds ? occupiedBounds.width * occupiedBounds.height : 0;
+              const visualRegions = [...document.querySelectorAll(
+                '.visual-panel, .editorial-chart-panel, .spotlight-visual, .frame .visual'
+              )].filter(isVisibleContent).map(el => ({
+                class_name:String(el.className || '').toString(),
+                bounds:rect(el)
+              }));
+              const visualArea = visualRegions.reduce((total, item) =>
+                total + Math.max(0, item.bounds.width) * Math.max(0, item.bounds.height), 0);
+              const topic = String(slideMetadata.topic_title || '').toLocaleLowerCase();
+              const slideCopy = [
+                slideMetadata.title, slideMetadata.body, slideMetadata.narration_text,
+                ...((slideMetadata.highlights || []))
+              ].join(' ').toLocaleLowerCase();
+              const cjkBigrams = value => {
+                const chars = Array.from(String(value || '').replace(/[^\u3400-\u9fff]/g, ''));
+                return [...new Set(chars.slice(0,-1).map((ch,index)=>ch+chars[index+1]).filter(x=>x.length===2))];
+              };
+              const topicTerms = cjkBigrams(topic);
+              const matchedTopicTerms = topicTerms.filter(term => slideCopy.includes(term));
+              const topicOverlap = topicTerms.length ? matchedTopicTerms.length / topicTerms.length : null;
+              return {viewport:{width:innerWidth,height:innerHeight,stage_scale:stageScale},
+                slide_metadata:slideMetadata,
+                typography:{text_elements:textElements,
+                  text_element_count:textElements.length,
+                  visible_text_element_count:visibleTextItems.length,
+                  small_text_count:textElements.filter(item=>item.readability_status==='small_for_role').length,
+                  minimum_body_font_size_px:Math.max(22,innerHeight*0.022),
+                  minimum_title_font_size_px:Math.max(28,innerHeight*0.03)},
+                occupancy:{content_bounds:rect(content),text_occupied_bounds:occupiedBounds,
+                  text_occupied_bbox_ratio:frameArea ? +Math.min(1,occupiedArea/frameArea).toFixed(4) : null,
+                  visual_regions:visualRegions,
+                  visual_region_area_ratio:frameArea ? +Math.min(1,visualArea/frameArea).toFixed(4) : null,
+                  combined_coverage_estimate:frameArea ? +Math.min(1,(occupiedArea+visualArea)/frameArea).toFixed(4) : null,
+                  whitespace_note:'Bounding-box estimate only; includes visible visual panels separately. Intentional negative space is not automatically a defect.'},
+                topic_alignment:{topic_reference:slideMetadata.topic_title || '',
+                  method:'CJK bigram overlap heuristic; review signal only',
+                  matched_terms:matchedTopicTerms,topic_terms_checked:topicTerms.length,
+                  overlap_estimate:topicOverlap,
+                  status:topicOverlap===null?'not_computable':topicOverlap>=0.15?'some_topic_overlap':'review_topic_relevance'},
                 frame:rect(frame), title:rect(title), content:rect(content),
                 visual_panel:rect(visualPanel), visual_panel_safe_area:visualPanelSafeArea,
                 content_overflow_px:contentOverflowPx,
@@ -203,7 +296,24 @@ def capture_slide_video(
                 overflow_checks:overflowChecks,
                 frame_center_offset_px: frameRect ? +Math.abs((frameRect.left + frameRect.right) / 2 - innerWidth / 2).toFixed(1) : null,
                 active_center_offsets_px:centeredNodes, active};
-            }""", layout_ok)
+            }""", {
+                "fitLayoutResult": layout_ok,
+                "slideMetadata": {
+                    "title": slide_data.get("title") or "",
+                    "body": slide_data.get("body") or "",
+                    "narration_text": slide_data.get("_narration_text") or "",
+                    "highlights": slide_data.get("highlights") or [],
+                    "topic_title": slide_data.get("topic_title") or "",
+                    "layout_type": slide_data.get("layout_type") or "",
+                    "layout_hint": slide_data.get("layout") or "",
+                    "effective_layout": slide_data.get("_rendered_layout") or slide_data.get("layout") or "",
+                    "visual_style": slide_data.get("visual_style") or "",
+                    "composition": slide_data.get("composition") or "",
+                    "chart_type": slide_data.get("chart_type") or "",
+                    "has_chart": bool(slide_data.get("chart_path")),
+                    "has_broll": bool(slide_data.get("broll_path")),
+                },
+            })
             # Active reveal nodes may intentionally occupy one side of a split layout
             # (e.g. chart + explanation panel). Requiring every node's center to match
             # the viewport center rejects valid compositions by hundreds of pixels.

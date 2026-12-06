@@ -406,6 +406,7 @@ def upload_episode_outputs(
         **main_upload_options,
     )
     short_video_id = None
+    short_upload_error = None
     if short_video_path:
         try:
             short_video_id = upload_short_video(
@@ -423,6 +424,10 @@ def upload_episode_outputs(
                 privacy_status=privacy_status,
             )
         except Exception as error:
+            short_upload_error = {
+                "type": type(error).__name__,
+                "message": str(error),
+            }
             print(
                 f"::warning::{short_asset} 上傳失敗；主片已完成，不受影響："
                 f"{type(error).__name__}: {error}"
@@ -447,6 +452,7 @@ def upload_episode_outputs(
         "main_video_id": main_video_id,
         "short_video_id": short_video_id,
         "short_uploaded": bool(short_video_id),
+        "short_upload_error": short_upload_error,
     }
 
 def build_daily_short_title(sdata):
