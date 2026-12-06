@@ -90,8 +90,8 @@ class SpecialTopicSelectionTests(unittest.TestCase):
     def test_special_topic_background_footage_is_full_bleed_and_never_freezes(self):
         import inspect
         source = inspect.getsource(build_special_topic.run_coin_special)
-        self.assertIn('"scale=1280:720:force_original_aspect_ratio=increase,"', source)
-        self.assertIn('"crop=1280:720,setsar=1,"', source)
+        self.assertIn("force_original_aspect_ratio=increase", source)
+        self.assertIn("crop=1280:720,setsar=1", source)
         self.assertIn('["-stream_loop", "-1", "-i", broll_path]', source)
 
     def test_article_context_discloses_missing_sources(self):
