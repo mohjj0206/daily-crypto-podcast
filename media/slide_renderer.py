@@ -336,6 +336,16 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
             '</div></section>'
         )
 
+    # Editorial charts may accompany any selected layout. Previously chart_path was
+    # only displayed by chart_spotlight, silently dropping charts on news/timeline pages.
+    if chart_path and layout != "chart_spotlight":
+        content_markup = (
+            '<section class="content editorial-chart-layout">'
+            f'<div class="editorial-chart-panel">{chart_markup}</div>'
+            f'<div class="editorial-chart-notes">{content_markup}</div>'
+            '</section>'
+        )
+
     frame_class = f"frame layout-{layout}" + (" compact" if slide_data.get("compact") else "")
     label_markup = html.escape(str(slide_data.get("label", "")))
     accent = html.escape(str(slide_data.get("accent", "#fbbf24")))
@@ -435,6 +445,11 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
 .slide-stage .news-highlight-layout .reveal-node.is-dimmed{{display:block!important;opacity:.78!important;visibility:visible!important;transform:none!important;}}
 .slide-stage .news-highlight-layout .reveal-node.is-active{{display:block!important;opacity:1!important;visibility:visible!important;transform:none!important;}}
 .visual-composition {{ display:grid; grid-template-columns:minmax(0,1.28fr) minmax(300px,.72fr); gap:22px; flex:1 1 auto; min-height:0; }}
+.editorial-chart-layout {{ display:grid; grid-template-columns:minmax(0,1.18fr) minmax(300px,.82fr); gap:22px; flex:1 1 auto; min-height:0; overflow:hidden; }}
+.editorial-chart-panel {{ min-width:0; min-height:0; display:flex; align-items:center; justify-content:center; overflow:hidden; border:1px solid rgba(148,163,184,.22); border-radius:16px; background:rgba(15,23,42,.88); padding:12px; }}
+.editorial-chart-panel .visual.chart {{ width:100%; height:100%; display:flex; align-items:center; justify-content:center; }}
+.editorial-chart-panel img {{ display:block; width:100%; height:100%; max-width:100%; max-height:100%; object-fit:contain; }}
+.editorial-chart-notes {{ min-width:0; min-height:0; overflow:hidden; }}
 .visual-composition__content {{ min-width:0; min-height:0; overflow:hidden; }}
 .visual-composition__content > .content {{ height:100%; }}
 .visual-composition--wide {{ grid-template-columns:minmax(0,1fr) minmax(360px,.86fr); }}

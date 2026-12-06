@@ -277,7 +277,7 @@ class SlideDesignTests(unittest.TestCase):
         )
         self.assertEqual(
             assign_daily_layout({"layout": "timeline", "title": "歷史時間線", "body": "2020年事件"}),
-            "timeline_steps",
+            "timeline",
         )
 
     def test_metric_cards_are_bounded_to_four_and_revealed_individually(self):

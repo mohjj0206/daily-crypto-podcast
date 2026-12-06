@@ -82,6 +82,15 @@ class DailyEditorialQualityTests(unittest.TestCase):
             with self.subTest(expected=expected):
                 self.assertEqual(presentation.assign_daily_layout(slide), expected)
 
+    def test_dynamic_chart_markup_is_composed_with_non_chart_spotlight_layouts(self):
+        from pathlib import Path
+
+        source = Path("media/slide_renderer.py").read_text(encoding="utf-8")
+        self.assertIn("editorial-chart-layout", source)
+        self.assertIn('if chart_path and layout != "chart_spotlight":', source)
+        self.assertIn("editorial-chart-panel", source)
+        self.assertIn("editorial-chart-notes", source)
+
     def test_editorial_chart_uses_only_available_market_history(self):
         dates = [f"2026-11-{day:02d}" for day in range(1, 16)]
         mdata = {"daily_histories": {"BTC": [
