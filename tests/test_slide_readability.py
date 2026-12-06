@@ -85,6 +85,14 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("metric_spotlight", prompt_source)
         self.assertIn("timeline", prompt_source)
 
+    def test_daily_broll_uses_cinematic_full_bleed_not_opaque_cards(self):
+        source = inspect.getsource(main_renderer.render_main_video)
+        renderer = inspect.getsource(__import__("media.slide_renderer", fromlist=["render_animated_slide"]).render_animated_slide)
+        self.assertIn(".slide-stage.has-broll .impact-quote-box", renderer)
+        self.assertIn(".slide-stage.has-broll .spotlight-card", renderer)
+        self.assertIn("documentaryPush", renderer)
+        self.assertIn('autoplay muted loop playsinline', renderer)
+
     def test_daily_broll_composition_no_longer_defaults_to_side_panel(self):
         source = inspect.getsource(main_renderer.render_main_video)
         self.assertNotIn('"side_panel" if visual_type in ("photo", "infographic")', source)
