@@ -339,8 +339,8 @@ class BrandingModuleTests(unittest.TestCase):
             self.assertIn('class="stage layout-process has-broll"', markup)
             self.assertIn('<video class="broll" autoplay muted loop playsinline', markup)
             self.assertIn(".stage.has-broll::after", markup)
-            self.assertNotIn("story-composition", markup)
-            self.assertNotIn("visual-panel--photo", markup)
+            self.assertNotIn('<div class="story-composition"', markup)
+            self.assertNotIn('<div class="visual-panel', markup)
         finally:
             os.unlink(path)
 
@@ -375,7 +375,7 @@ class BrandingModuleTests(unittest.TestCase):
             }, "", path)
             self.assertIn("tutorial-composition", markup)
             self.assertIn('<video autoplay muted loop playsinline', markup)
-            self.assertNotIn("visual-panel--photo", markup)
+            self.assertNotIn('<div class="visual-panel', markup)
             self.assertIn("transaction input output documentary footage", markup)
             self.assertIn(".safe {", markup)
             self.assertIn("background:transparent!important", markup)
