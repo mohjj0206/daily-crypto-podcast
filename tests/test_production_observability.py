@@ -97,6 +97,8 @@ class ProductionObservabilityTests(unittest.TestCase):
         self.assertIn("daily_shorts_status.json", build)
         self.assertIn("daily_shorts_status.json", workflow)
         self.assertIn("on_status=lambda payload", build)
+        self.assertIn('"short_upload": short_upload_status', build)
+        self.assertIn('"short_upload_error": short_upload_error', Path("youtube_uploader.py").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
