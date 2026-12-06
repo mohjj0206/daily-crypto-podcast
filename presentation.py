@@ -350,7 +350,7 @@ def assign_daily_layout(slide, index=0):
     if hint in {"timeline", "timeline_steps"} or any(word in context for word in (
         "時間線", "歷程", "演進", "此前", "隨後", "之後", "同日", "階段",
     )) or re.search(r"(?:19|20)\d{2}年|\d{1,2}月\d{1,2}日", context):
-        return "timeline"
+        return "timeline_steps"
     if chart == "bars" or any(word in context for word in (
         "漲跌幅比較", "幣種比較", "市值排名", "占比比較",
     )):

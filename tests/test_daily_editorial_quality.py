@@ -4,7 +4,10 @@
 import os
 import tempfile
 import unittest
+from unittest.mock import patch
 from datetime import datetime, timedelta, timezone
+
+from matplotlib.font_manager import FontProperties
 
 import presentation
 from chart_maker import generate_editorial_chart
@@ -81,10 +84,11 @@ class DailyEditorialQualityTests(unittest.TestCase):
         ]}}
         with tempfile.TemporaryDirectory() as directory:
             output = os.path.join(directory, "btc_editorial.png")
-            result = generate_editorial_chart(
-                {"dataset": "btc_price", "chart_type": "line", "title": "BTC 價格走勢"},
-                {"title": "BTC 價格走勢"}, mdata, output,
-            )
+            with patch("chart_maker.get_chart_font", return_value=FontProperties()):
+                result = generate_editorial_chart(
+                    {"dataset": "btc_price", "chart_type": "line", "title": "BTC 價格走勢"},
+                    {"title": "BTC 價格走勢"}, mdata, output,
+                )
             self.assertEqual(result, output)
             self.assertTrue(os.path.isfile(output))
             self.assertGreater(os.path.getsize(output), 1000)
@@ -111,10 +115,11 @@ class DailyEditorialQualityTests(unittest.TestCase):
             for mdata, dataset in cases:
                 with self.subTest(dataset=dataset):
                     output = os.path.join(directory, f"{dataset}.png")
-                    result = generate_editorial_chart(
-                        {"dataset": dataset, "chart_type": "area"},
-                        {"title": dataset}, mdata, output,
-                    )
+                    with patch("chart_maker.get_chart_font", return_value=FontProperties()):
+                        result = generate_editorial_chart(
+                            {"dataset": dataset, "chart_type": "area"},
+                            {"title": dataset}, mdata, output,
+                        )
                     self.assertEqual(result, output)
                     self.assertGreater(os.path.getsize(output), 1000)
 

@@ -657,7 +657,7 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         tts = Path("media/tts.py").read_text(encoding="utf-8")
         daily_main = Path("media/main_renderer.py").read_text(encoding="utf-8")
         daily_shorts = Path("media/short_renderer.py").read_text(encoding="utf-8")
-        self.assertIn('DAILY_TTS_PROFILE = {"speaking_rate": 1.2}', tts)
+        self.assertIn('DAILY_TTS_PROFILE = {"speaking_rate": 1.2, "uniform_audio_rate": True}', tts)
         self.assertIn("from media.tts import DAILY_TTS_PROFILE", daily_main)
         self.assertIn("voice_profile=DAILY_TTS_PROFILE", daily_main)
         self.assertIn("from media.tts import DAILY_TTS_PROFILE", daily_shorts)

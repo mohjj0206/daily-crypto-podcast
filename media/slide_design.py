@@ -3,7 +3,7 @@ import html
 import re
 
 LAYOUT_TYPES = {"quote_impact", "versus_split", "news_highlight", "metric_cards", "process_flow", "timeline", "bar_comparison", "metric_spotlight"}
-LEGACY_LAYOUTS = {"impact_quote":"quote_impact","versus_clash":"versus_split","chart_spotlight":"metric_cards","timeline_steps":"quote_impact","process_flow":"process_flow","hero":"quote_impact","summary":"quote_impact","compare":"versus_split"}
+LEGACY_LAYOUTS = {"impact_quote":"quote_impact","versus_clash":"versus_split","chart_spotlight":"metric_cards","timeline_steps":"timeline","process_flow":"process_flow","hero":"quote_impact","summary":"quote_impact","compare":"versus_split"}
 RENDER_LAYOUTS = {"quote_impact":"impact_quote","versus_split":"versus_clash","news_highlight":"news_highlight","metric_cards":"metric_cards","process_flow":"process_flow","timeline":"timeline_visual","bar_comparison":"bar_comparison","metric_spotlight":"metric_spotlight"}
 
 def _text(value, limit=180):
