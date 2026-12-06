@@ -11,6 +11,7 @@ from media.branding import (
     create_topic_bridge_video,
 )
 import media_engine
+from PIL import ImageFont
 
 
 class BrandingAssetTests(unittest.TestCase):
@@ -31,15 +32,16 @@ class BrandingAssetTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             output_path = os.path.join(directory, "topic_bridge.mp4")
             frame_path = os.path.join(directory, "topic_bridge.png")
-            with patch("media.branding.subprocess.run") as run:
-                result = create_topic_bridge_video(
-                    "量子電腦對比特幣的真正威脅",
-                    "先看問題，再拆解證據",
-                    media_engine.get_system_font_path,
-                    output_path=output_path,
-                    frame_path=frame_path,
-                    duration=4.5,
-                )
+            with patch("media.branding.ImageFont.truetype", side_effect=lambda *args, **kwargs: ImageFont.load_default()):
+                with patch("media.branding.subprocess.run") as run:
+                    result = create_topic_bridge_video(
+                        "量子電腦對比特幣的真正威脅",
+                        "先看問題，再拆解證據",
+                        media_engine.get_system_font_path,
+                        output_path=output_path,
+                        frame_path=frame_path,
+                        duration=4.5,
+                    )
             self.assertEqual(result, output_path)
             self.assertTrue(os.path.isfile(frame_path))
             command = run.call_args.args[0]
