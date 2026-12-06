@@ -16,7 +16,7 @@ from media.ffmpeg_utils import verify_media_output
 from media.episode_assembly import assemble_episode_segments
 from media.branding import create_intro_frame, prepare_intro_audio, probe_video_frame_count, render_intro_video
 from media.timeline import NarrationTimeline
-from media.subtitles import allocate_single_line_caption_events, split_caption_by_pixel_width, validate_caption_timeline, validate_caption_widths
+from media.subtitles import allocate_single_line_caption_events, split_caption_by_pixel_width, split_caption_sentences, validate_caption_timeline, validate_caption_widths
 from media.subtitles import highlight_ass_keywords
 from media.slide_motion import resolve_slide_motion, resolve_slide_transition
 from media.production_core import ProductionCore
@@ -282,7 +282,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         # OpenCC 可能把「比特汪」轉成「位元汪」，轉換後必須再跑角色名正規化。
         tw_txt = presentation.display_text(cc.convert(txt))
 
-        split_txt = [part.strip() for part in re.split(r'[，。！？、；：…!?;\n]+', tw_txt) if part.strip()]
+        split_txt = split_caption_sentences(tw_txt)
         sub_segments = []
         for segment in split_txt:
             sub_segments.extend(
