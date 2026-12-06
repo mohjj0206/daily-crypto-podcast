@@ -66,7 +66,7 @@ class SlidePlannerTests(unittest.TestCase):
         self.assertNotIn("bitcoin blockchain keyword search", rendered)
         self.assertNotIn("visual-panel__caption", rendered)
 
-    def test_renderer_restores_cards_and_supports_comparison_layout(self):
+    def test_renderer_uses_cinematic_comparison_layout_without_card_surfaces(self):
         slide = {
             "big": "多空情境比較", "chapter_title": "第二幕：市場推演",
             "layout": "comparison", "lines": ["多頭需求增加", "空頭供給壓力"],
@@ -74,14 +74,14 @@ class SlidePlannerTests(unittest.TestCase):
         self.assertEqual(resolve_story_layout_variant(slide), "comparison")
         rendered = _slide_html(slide, [0, 3], None, "1", slide_duration=8)
         self.assertIn('class="stage layout-comparison"', rendered)
-        self.assertIn("background:rgba(10,25,46,.94)", rendered)
-        self.assertIn("border:1px solid rgba(148,180,220,.30)", rendered)
-        self.assertNotIn("chapter-kicker", rendered)
+        self.assertIn("background:transparent!important", rendered)
+        self.assertIn(".stage.layout-comparison .insights", rendered)
+        self.assertIn('content:"VS"', rendered)
+        self.assertIn(".stage.has-broll::after", rendered)
         self.assertIn("is-revealed", rendered)
-        self.assertIn("broll-playing", rendered)
-        self.assertIn("font-size:clamp(68px,4.1vw,82px)", rendered)
-        self.assertIn("font-size:clamp(34px,2.25vw,42px)", rendered)
-        self.assertIn("font-size:clamp(52px,3.4vw,64px)", rendered)
+        self.assertIn("broll.loop = true", rendered)
+        self.assertNotIn('<div class="story-composition"', rendered)
+        self.assertNotIn("chapter-kicker", rendered)
 
 
 if __name__ == "__main__":
