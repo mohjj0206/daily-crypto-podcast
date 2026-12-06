@@ -140,6 +140,9 @@ class PrebuiltStoryTests(unittest.TestCase):
             self.assertGreaterEqual(dialogue_chars, 500)
         for section in source_sections:
             self.assertIn(section, source_text)
+        stance_metrics = validate_channel_stance(story)
+        self.assertTrue(stance_metrics["channel_stance_required"])
+        self.assertTrue(stance_metrics["channel_stance_present"])
         metrics = _mascot_banter_metrics(package["story"])
         self.assertGreaterEqual(metrics["mascot_moment_count"], 3)
         self.assertGreaterEqual(metrics["banter_exchange_count"], 2)
