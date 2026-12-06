@@ -20,7 +20,7 @@ class SlideLayoutFittingSourceTests(unittest.TestCase):
         self.assertIn(".frame.fit-tight .impact-quote-box", self.source)
         self.assertIn(".frame.fit-min .impact-quote-box", self.source)
         self.assertIn("originalSize * 0.45", self.source)
-        self.assertIn("const minBodySize = 16;", self.source)
+        self.assertIn("const minBodySize = 18;", self.source)
 
     def test_failed_layout_keeps_original_geometry_for_diagnostics(self):
         self.assertIn("window.__slideLayoutFailure", self.source)
@@ -34,7 +34,9 @@ class SlideLayoutFittingSourceTests(unittest.TestCase):
 
     def test_visual_side_panel_is_not_mistaken_for_main_content_overflow(self):
         self.assertIn('if (el.closest(".visual-panel")) return false;', self.source)
-        self.assertIn("(content.contains(item) && rect.top < contentBox.top - 1)", self.source)
+        self.assertIn("(content.contains(item) && (", self.source)
+        self.assertIn("rect.top < contentBox.top - 1", self.source)
+        self.assertIn("rect.right > contentBox.right - 1", self.source)
         self.assertIn("visualPanelOutsideSafeArea", self.source)
 
     def test_visual_composition_reserves_capture_bottom_safe_area(self):
