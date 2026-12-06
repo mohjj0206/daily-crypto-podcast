@@ -17,6 +17,188 @@ MAIN_W = media_engine.MAIN_VIDEO_WIDTH
 MAIN_H = media_engine.MAIN_VIDEO_HEIGHT
 
 
+CINEMATIC_STORY_CSS = r"""
+/* CINEMATIC VISUAL SYSTEM
+   Full-frame footage/photography is the scene, not a decorative card background.
+   Keep editorial overlays inside the upper 80%; leave the lower band clear for
+   the channel's subtitles and animated hosts. */
+.stage > .content {
+  position:absolute!important; z-index:4!important;
+  left:0!important; right:0!important; top:0!important;
+  width:100%!important; height:78%!important; max-height:78%!important;
+  min-height:0!important; overflow:hidden!important;
+  padding:4.2% 6% 2.2%!important; margin:0!important;
+  border:0!important; border-radius:0!important;
+  background:transparent!important; box-shadow:none!important;
+  display:flex!important; flex-direction:column!important;
+  justify-content:flex-start!important; gap:2.4%!important;
+}
+.stage.has-broll::after {
+  content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(2,8,20,.82) 0%,rgba(2,8,20,.52) 42%,rgba(2,8,20,.08) 100%),
+    linear-gradient(0deg,rgba(2,8,20,.64) 0%,transparent 42%,rgba(2,8,20,.24) 100%);
+}
+.stage.has-broll > .content,
+.stage.has-broll.broll-playing > .content,
+.stage.has-broll.broll-playing > .coin-dock,
+.stage.has-broll.broll-playing > .visual-overlay { opacity:1!important; }
+.stage.has-broll > .broll {
+  z-index:0!important; opacity:1!important; filter:saturate(1.16) contrast(1.08);
+}
+.stage.has-broll .dark-mask { display:none!important; }
+.stage .headline { position:relative; z-index:3; flex:0 0 auto; max-width:88%; margin:0!important; }
+.stage .big {
+  max-width:100%!important; color:#fff!important;
+  font-size:clamp(66px,5.3vw,104px)!important; line-height:1.06!important;
+  font-weight:950!important; letter-spacing:-.025em!important;
+  text-shadow:0 5px 28px rgba(0,0,0,.96),0 1px 3px rgba(0,0,0,.9)!important;
+}
+.stage .lower {
+  position:relative; z-index:3; display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important; gap:1.6%!important;
+  flex:1 1 auto!important; min-height:0!important; overflow:hidden!important;
+}
+.stage .insights {
+  display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-content:center!important; align-items:center!important;
+  gap:2.0% 4.0%!important; min-height:0!important; overflow:hidden!important;
+}
+.stage .insight,
+.stage .metric-card,
+.stage .chart-timed,
+.stage .chart-visual,
+.stage .metric-cards-layout,
+.stage .process-flow-node,
+.stage .editorial-timeline-event,
+.stage .news-highlight-card {
+  border:0!important; border-radius:0!important;
+  background:transparent!important; box-shadow:none!important;
+  backdrop-filter:none!important;
+}
+.stage .insight {
+  position:relative!important; min-width:0!important; min-height:0!important;
+  display:flex!important; align-items:flex-start!important;
+  padding:12px 0 12px 22px!important; margin:0!important;
+  border-left:5px solid rgba(125,211,252,.9)!important;
+  color:#f8fafc!important; font-size:clamp(28px,2.1vw,42px)!important;
+  font-weight:850!important; line-height:1.24!important;
+  text-shadow:0 3px 18px rgba(0,0,0,.98)!important;
+}
+.stage .insight:nth-child(even) { border-left-color:#fbbf24!important; }
+.stage .insight.active {
+  opacity:1!important; transform:translateX(0)!important;
+  border-left-color:#fbbf24!important;
+  text-shadow:0 0 24px rgba(251,191,36,.28),0 3px 18px rgba(0,0,0,.98)!important;
+}
+.stage .insight.done { opacity:.76!important; }
+.stage .metrics {
+  display:flex!important; align-items:flex-end!important; flex-wrap:wrap!important;
+  gap:3.2%!important; margin:0!important;
+}
+.stage .metric-card {
+  flex:1 1 28%!important; min-width:0!important; padding:0 0 0 20px!important;
+  border-left:4px solid #fbbf24!important;
+}
+.stage .metric-label { color:#dbeafe!important; font-size:clamp(18px,1.35vw,26px)!important; }
+.stage .metric-value {
+  color:#fff!important; font-size:clamp(64px,6.5vw,124px)!important;
+  line-height:.98!important; font-weight:950!important;
+  text-shadow:0 5px 28px rgba(0,0,0,.98),0 0 30px rgba(56,189,248,.22)!important;
+}
+.stage .metric-detail { color:#e2e8f0!important; font-size:clamp(17px,1.25vw,24px)!important; }
+.stage .chart-visual {
+  min-height:0!important; padding:0!important; overflow:visible!important;
+}
+.stage .chart-row { margin:2.0% 0!important; }
+.stage .chart-track { height:22px!important; border-radius:0!important; background:rgba(226,232,240,.18)!important; }
+.stage .chart-bar { border-radius:0!important; transform-origin:left center; }
+.stage .chart-label,.stage .chart-value {
+  color:#fff!important; font-size:clamp(20px,1.5vw,30px)!important;
+  text-shadow:0 2px 12px rgba(0,0,0,.95)!important;
+}
+/* A different visual grammar per story beat; no generic rounded-card grid. */
+.stage.layout-quote .content { justify-content:center!important; }
+.stage.layout-quote .headline { max-width:94%; }
+.stage.layout-quote .big { font-size:clamp(78px,6.7vw,132px)!important; }
+.stage.layout-quote .insights { grid-template-columns:1fr!important; max-width:78%; }
+.stage.layout-quote .insight {
+  border-left:0!important; border-bottom:2px solid rgba(251,191,36,.72)!important;
+  padding:12px 0!important; font-size:clamp(26px,1.9vw,38px)!important;
+}
+.stage.layout-comparison .headline { max-width:100%; }
+.stage.layout-comparison .insights {
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:0!important; position:relative;
+}
+.stage.layout-comparison .insight {
+  min-height:100%!important; padding:18px 34px!important;
+  font-size:clamp(32px,2.6vw,52px)!important;
+}
+.stage.layout-comparison .insight:nth-child(odd) {
+  border-left:0!important; border-right:2px solid rgba(56,189,248,.62)!important;
+  color:#bae6fd!important;
+}
+.stage.layout-comparison .insight:nth-child(even) {
+  border-left:0!important; color:#fecdd3!important;
+}
+.stage.layout-comparison .insights::after {
+  content:"VS"; position:absolute; z-index:5; left:50%; top:50%;
+  transform:translate(-50%,-50%); display:grid; place-items:center;
+  width:76px; height:76px; border-radius:50%; background:#fbbf24;
+  color:#111827; font-size:26px; font-weight:1000;
+  box-shadow:0 0 0 8px rgba(7,15,30,.72);
+}
+.stage.layout-process .insights {
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:stretch!important; gap:3%!important;
+}
+.stage.layout-process .insight {
+  align-items:flex-start!important; padding:26px 18px 0!important;
+  border-left:0!important; border-top:5px solid #38bdf8!important;
+  font-size:clamp(25px,2vw,40px)!important;
+}
+.stage.layout-process .insight:nth-child(2) { border-top-color:#fbbf24!important; }
+.stage.layout-process .insight:nth-child(3) { border-top-color:#fb7185!important; }
+.stage.layout-process .insight:not(:last-child)::after {
+  content:"→"; position:absolute; right:-34px; top:42%;
+  color:#fbbf24; font-size:42px; font-weight:900;
+}
+.stage.layout-timeline .insights {
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  align-items:start!important; gap:2.4%!important; padding-top:32px;
+  background:linear-gradient(90deg,transparent 0%,rgba(125,211,252,.8) 8%,rgba(251,191,36,.85) 92%,transparent 100%) left 15px/100% 4px no-repeat;
+}
+.stage.layout-timeline .insight {
+  border:0!important; padding:26px 10px 0!important;
+  font-size:clamp(22px,1.75vw,34px)!important;
+}
+.stage.layout-timeline .insight::before {
+  content:""; position:absolute; top:-28px; left:10px;
+  width:18px; height:18px; border-radius:50%; background:#fbbf24;
+  box-shadow:0 0 0 6px rgba(7,15,30,.75),0 0 18px rgba(251,191,36,.75);
+}
+.stage.layout-evidence .insights { grid-template-columns:1fr!important; max-width:82%; }
+.stage.layout-evidence .insight {
+  border-left:7px solid #38bdf8!important; padding:14px 0 14px 28px!important;
+  font-size:clamp(32px,2.6vw,52px)!important;
+}
+.stage.layout-data .lower { grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr)!important; }
+.stage.layout-data .chart-visual { transform:scale(1.02); }
+.stage.layout-metrics .metrics { min-height:48%; }
+.stage.layout-metrics .metric-card:first-child { flex-basis:42%!important; }
+.stage.layout-metrics .metric-card:first-child .metric-value { font-size:clamp(92px,8vw,154px)!important; }
+.stage .visual-overlay { z-index:6; }
+.stage .visual-overlay span,.stage .visual-overlay b {
+  border:0!important; border-radius:0!important;
+  background:rgba(3,10,24,.42)!important; backdrop-filter:blur(4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage .broll-image { animation:none!important; }
+}
+"""
+
+
 def _broll_background_html(broll_path):
     """Embed verified video or image B-roll without mislabeling photos as MP4."""
     if not broll_path:
@@ -30,7 +212,7 @@ def _broll_background_html(broll_path):
         media_markup = f'<img class="broll broll-image" src="data:{mime_type};base64,{encoded}" alt="">'
     else:
         media_markup = (
-            '<video class="broll" autoplay muted playsinline preload="auto" '
+            '<video class="broll" autoplay muted loop playsinline preload="auto" '
             f'src="data:video/mp4;base64,{encoded}"></video>'
         )
     return media_markup + '<div class="dark-mask"></div>'
@@ -269,6 +451,7 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <style>
 {VISUAL_PANEL_CSS}
+{CINEMATIC_STORY_CSS}
 @page {{ margin: 0; }}
 * {{ box-sizing: border-box; }}
 html, body {{ margin:0; padding:0; width:{MAIN_W}px; height:{MAIN_H}px; overflow:hidden; background:#050914; }}
@@ -471,18 +654,15 @@ html, body {{ margin:0; padding:0; width:{MAIN_W}px; height:{MAIN_H}px; overflow
   const broll = document.querySelector("video.broll");
   const stage = document.querySelector(".stage");
   if (broll && stage) {{
-    let brollDismissed = false;
-    const hideBroll = () => {{
-      if (brollDismissed) return;
-      brollDismissed = true;
-      stage.classList.remove("broll-playing");
-      broll.style.opacity = "0";
-      window.setTimeout(() => broll.pause(), 700);
-    }};
+    // B-roll is the continuous scene, not a 2–4 second intro that disappears
+    // before the information cards take over. Keep it moving beneath the timed
+    // editorial overlays for the full spoken scene.
+    broll.loop = true;
     broll.addEventListener("playing", () => stage.classList.add("broll-playing"), {{ once: true }});
-    broll.addEventListener("ended", hideBroll, {{ once: true }});
-    broll.addEventListener("error", hideBroll, {{ once: true }});
-    window.setTimeout(hideBroll, Math.min(4200, Math.max(1800, duration * 1000 * 0.32)));
+    broll.addEventListener("error", () => {{
+      stage.classList.add("broll-unavailable");
+      broll.style.display = "none";
+    }}, {{ once: true }});
   }}
   function apply(elapsed) {{
     let active = -1;
