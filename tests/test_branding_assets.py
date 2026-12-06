@@ -34,7 +34,7 @@ class BrandingAssetTests(unittest.TestCase):
             frame_path = os.path.join(directory, "topic_bridge.png")
             font_stub = ImageFont.load_default()
             with patch("media_engine.get_system_font_path", return_value="/tmp/test-font.ttf"):
-                with patch("media.branding.ImageFont.truetype", return_value=font_stub):
+                with patch("PIL.ImageFont.truetype", return_value=font_stub):
                     with patch("media.branding.subprocess.run") as run:
                         result = create_topic_bridge_video(
                             "量子電腦對比特幣的真正威脅",
