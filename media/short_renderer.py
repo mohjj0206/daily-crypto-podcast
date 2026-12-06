@@ -692,8 +692,8 @@ window.fitShortLayout = () => {{
       symbol.style.setProperty("font-size", "26px", "important");
       symbol.style.setProperty("margin", "0 0 8px", "important");
     }}
-    const list = panel.querySelector(".points");
-    if (list) list.style.setProperty("min-height", "0px", "important");
+    // Keep the points container's intrinsic card height. Setting this to
+    // zero makes the absolutely-positioned cards overflow an auto-height panel.
   }}
   // Last-resort compact pass: preserve every beat but reclaim vertical space
   // before failing the optional Shorts render. 18px remains readable at 1080x1920.
@@ -708,8 +708,8 @@ window.fitShortLayout = () => {{
       symbol.style.setProperty("font-size", "24px", "important");
       symbol.style.setProperty("margin", "0 0 4px", "important");
     }}
-    const list = panel.querySelector(".points");
-    if (list) list.style.setProperty("min-height", "0px", "important");
+    // Keep the points container's intrinsic card height. Setting this to
+    // zero makes the absolutely-positioned cards overflow an auto-height panel.
     for (let index = 0; index < points.length; index++) {{
       const point = points[index];
       const copy = copies[index];
