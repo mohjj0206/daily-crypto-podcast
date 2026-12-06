@@ -23,6 +23,12 @@ REACTION_RULES = (
         r"\bunexpected\b|\brecord[- ]breaking\b|\bsurprise\b",
         re.IGNORECASE,
     )),
+    ("critical_risk", re.compile(
+        r"量子威脅|重大安全漏洞|嚴重安全漏洞|私鑰外洩|私鑰洩漏|協議遭攻擊|"
+        r"共識攻擊|51%攻擊|大規模盜幣|智能合約被攻破|密碼學被破解|簽章破解|"
+        r"重大資產損失|大規模資產被盜",
+        re.IGNORECASE,
+    )),
     ("cat_nod_smug", re.compile(
         r"果然|不出所料|如(?:我們)?預期|符合(?:先前)?預期|"
         r"正如(?:我們)?(?:先前|之前|預期|判斷)|"
