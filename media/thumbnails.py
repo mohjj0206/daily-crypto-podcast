@@ -4,7 +4,7 @@ import os
 import re
 def split_thumb_title(text, font, draw, max_width, max_lines=3):
     """Wrap the complete title by measured pixel width; never discard trailing text."""
-    raw = re.sub(r"\s+", "", str(text or "")).strip()
+    raw = re.sub(r"\s+", " ", str(text or "")).strip()
     if not raw:
         return []
     lines, current = [], ""

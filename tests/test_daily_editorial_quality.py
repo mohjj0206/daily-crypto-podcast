@@ -21,10 +21,10 @@ class DailyEditorialQualityTests(unittest.TestCase):
         image = Image.new("RGB", (1280, 720), "#000000")
         draw = ImageDraw.Draw(image)
         font = ImageFont.truetype(font_path, 34)
-        lines = split_thumb_title(source, font, draw, 950, max_lines=3)
+        lines = split_thumb_title(source, font, draw, 450, max_lines=3)
         self.assertEqual("".join(lines), source)
         self.assertGreater(len(lines), 1)
-        self.assertTrue(all(draw.textbbox((0, 0), line, font=font)[2] <= 950 for line in lines))
+        self.assertTrue(all(draw.textbbox((0, 0), line, font=font)[2] <= 450 for line in lines))
 
     def test_daily_thumbnail_hook_keeps_latin_and_numeric_context(self):
         title = _daily_thumb_hook({}, {"video_title": "BTC ETF 資金流出 12 億美元：市場轉向了嗎？"})
