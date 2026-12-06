@@ -36,6 +36,12 @@ class SlideDesignTests(unittest.TestCase):
         self.assertEqual(design["layout"], "timeline_visual")
         self.assertEqual(design["layout_type"], "timeline")
 
+    def test_main_renderer_forwards_resolved_layout_as_explicit_type(self):
+        source = inspect.getsource(main_renderer.render_main_video)
+        self.assertIn("resolved_layout_type = (", source)
+        self.assertIn('"layout_type": resolved_layout_type', source)
+        self.assertIn('"_layout_type_explicit": resolved_layout_explicit', source)
+
     def test_main_renderer_preserves_distinct_daily_layout_ids(self):
         source = inspect.getsource(main_renderer.render_main_video)
         self.assertIn('"bar_comparison": "bar_comparison"', source)
@@ -59,6 +65,25 @@ class SlideDesignTests(unittest.TestCase):
         process = normalize_slide_design({"layout": "timeline_steps"})
         self.assertEqual(chart["layout"], "chart_spotlight")
         self.assertEqual(process["layout"], "timeline_steps")
+
+    def test_daily_metric_layouts_use_renderer_metrics_when_visual_cards_are_absent(self):
+        cards = normalize_slide_design({
+            "layout_type": "metric_cards",
+            "_layout_type_explicit": True,
+            "metrics": [
+                {"label": "BTC", "value": "$90,000", "detail": "24H +2.0%"},
+                {"label": "ETH", "value": "$3,000", "detail": "24H +1.0%"},
+            ],
+        })
+        self.assertEqual(len(cards["visual_elements"]["cards"]), 2)
+        self.assertEqual(cards["visual_elements"]["cards"][0]["label"], "BTC")
+        spotlight = normalize_slide_design({
+            "layout_type": "metric_spotlight",
+            "_layout_type_explicit": True,
+            "metrics": [{"label": "恐慌貪婪指數", "value": "42", "detail": "滿分 100"}],
+        })
+        self.assertEqual(spotlight["visual_elements"]["label"], "恐慌貪婪指數")
+        self.assertEqual(spotlight["visual_elements"]["value"], "42")
 
     def test_daily_semantic_layout_aliases_do_not_collapse_to_quote_cards(self):
         cases = [
