@@ -146,6 +146,7 @@ def main():
             production_core=production_core,
         )
         short_render_validation = {}
+        short_render_status = {}
         short_video_path = production_core.render_optional_output(
             lambda: media_engine.render_short_video(
                 sdata, mdata, config, production_core=production_core
@@ -155,9 +156,26 @@ def main():
             validate=lambda path: short_render_validation.update(
                 result=_validate_video_output(path, "每日 Shorts", production_core)
             ),
+            on_status=lambda payload: short_render_status.update(payload),
         )
         if short_video_path:
             print(f"[Shorts] 短片渲染完成：{short_video_path}")
+        else:
+            short_render_status.setdefault("label", "Daily Shorts")
+            short_render_status.setdefault("status", "failed_or_no_output")
+            short_render_status.setdefault("reason", "No short_video_path returned")
+        short_report = {
+            "schema_version": 1,
+            "pipeline": "daily",
+            "main_render_completed": True,
+            "short_render": short_render_status,
+            "short_validation": short_render_validation.get("result"),
+            "publishable_short_file": bool(short_video_path and os.path.isfile(short_video_path)),
+        }
+        with open("daily_shorts_status.json", "w", encoding="utf-8") as status_file:
+            json.dump(short_report, status_file, ensure_ascii=False, indent=2)
+            status_file.write("\n")
+        print("[Daily Shorts Status] " + json.dumps(short_report, ensure_ascii=False))
     finally:
         tech_chart_dir.cleanup()
         editorial_chart_dir.cleanup()
