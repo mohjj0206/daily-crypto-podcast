@@ -10,6 +10,7 @@ _DEFAULT_THRESHOLDS = {
     "subtitle_text_threshold": 0.80,
     "slide_relevance_threshold": 0.05,
     "timing_tolerance": 0.50,
+    "broll_min_coverage_ratio": 0.30,
 }
 
 _PROFILES = {

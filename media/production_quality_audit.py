@@ -71,6 +71,7 @@ def _overlap_seconds(start, end, intervals):
 
 def audit_production_quality(manifest, output_validation, *, subtitle_text_threshold=None,
                              slide_relevance_threshold=None, timing_tolerance=None,
+                             broll_coverage_threshold=None,
                              media_path=None, enable_asr=None):
     """Audit transcript/subtitles, speech/slide mapping and rendered output timing.
 
@@ -94,6 +95,11 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
         qa_thresholds["timing_tolerance"]
         if timing_tolerance is None else float(timing_tolerance)
     )
+    broll_coverage_threshold = (
+        qa_thresholds.get("broll_min_coverage_ratio", 0.30)
+        if broll_coverage_threshold is None else float(broll_coverage_threshold)
+    )
+    broll_coverage_threshold = max(0.0, min(1.0, float(broll_coverage_threshold)))
     extra = manifest.get("extra") or {}
     narration = extra.get("narration_segments") or []
     subtitles = manifest.get("subtitle_timeline") or extra.get("subtitle_timeline") or []
@@ -253,6 +259,106 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
         "warnings": layout_warnings,
         "method": "actual scene layout metadata; minimum five scenes before scoring",
     }
+
+    # B-roll must be measured by timeline seconds, not search-event counts.
+    # Native charts are intentional primary visuals and are excluded from the
+    # footage coverage denominator. Missing source evidence stays not_checked.
+    broll_scene_rows = []
+    external_seconds = native_seconds = eligible_seconds = 0.0
+    video_seconds = image_seconds = 0.0
+    media_breakdown_available = True
+    for index, visual in enumerate(visuals, 1):
+        if not isinstance(visual, dict):
+            continue
+        visual_type = str(visual.get("visual_type") or "").strip().lower()
+        if visual_type in {"chart", "native"}:
+            continue
+        has_source_evidence = any(
+            key in visual for key in (
+                "source", "pixabay_seconds", "pixabay_video_seconds",
+                "pixabay_image_seconds", "native_fallback_seconds",
+            )
+        )
+        if not has_source_evidence and visual_type not in {"broll", "photo", "infographic"}:
+            continue
+        try:
+            duration = float(visual.get("duration_seconds"))
+        except (TypeError, ValueError):
+            try:
+                duration = float(visual.get("end_seconds", visual.get("end"))) - float(
+                    visual.get("start_seconds", visual.get("start"))
+                )
+            except (TypeError, ValueError):
+                continue
+        if duration <= 0:
+            continue
+        source = str(visual.get("source") or "").strip().lower()
+        has_video_breakdown = "pixabay_video_seconds" in visual
+        has_image_breakdown = "pixabay_image_seconds" in visual
+        media_breakdown_available = media_breakdown_available and (
+            has_video_breakdown or has_image_breakdown
+        )
+        try:
+            video = max(0.0, float(visual.get("pixabay_video_seconds") or 0.0))
+            image = max(0.0, float(visual.get("pixabay_image_seconds") or 0.0))
+        except (TypeError, ValueError):
+            video = image = 0.0
+        try:
+            external = max(0.0, float(visual.get("pixabay_seconds")))
+        except (TypeError, ValueError):
+            external = video + image if has_video_breakdown or has_image_breakdown else (
+                duration if source and source not in {"native", "native_fallback", "fallback"} else 0.0
+            )
+        external = min(duration, external)
+        try:
+            native = max(0.0, float(visual.get("native_fallback_seconds")))
+        except (TypeError, ValueError):
+            native = max(0.0, duration - external)
+        native = min(max(0.0, duration - external), native)
+        video = min(external, video)
+        image = min(max(0.0, external - video), image)
+        eligible_seconds += duration
+        external_seconds += external
+        native_seconds += native
+        video_seconds += video
+        image_seconds += image
+        broll_scene_rows.append({
+            "scene": visual.get("segment", visual.get("slide", visual.get("page", index))),
+            "duration_seconds": round(duration, 3),
+            "external_visual_seconds": round(external, 3),
+            "native_fallback_seconds": round(native, 3),
+            "source": visual.get("source") or ("Pixabay" if external > 0 else "native_fallback"),
+            "query": str(visual.get("query") or "")[:240],
+        })
+    broll_ratio = external_seconds / eligible_seconds if eligible_seconds > 0 else 0.0
+    broll_covered_scenes = sum(
+        1 for item in broll_scene_rows if item["external_visual_seconds"] > 0
+    )
+    if len(broll_scene_rows) >= 3 and eligible_seconds > 0:
+        broll_status = "warning" if broll_ratio < broll_coverage_threshold else "passed"
+    else:
+        broll_status = "not_checked"
+    dimensions["visual_source_mix"] = {
+        "status": broll_status,
+        "eligible_scene_count": len(broll_scene_rows),
+        "covered_scene_count": broll_covered_scenes,
+        "eligible_duration_seconds": round(eligible_seconds, 3),
+        "external_visual_seconds": round(external_seconds, 3),
+        "native_fallback_seconds": round(native_seconds, 3),
+        "external_coverage_ratio": round(broll_ratio, 4),
+        "minimum_external_coverage_ratio": broll_coverage_threshold,
+        "video_seconds": round(video_seconds, 3) if media_breakdown_available else None,
+        "image_seconds": round(image_seconds, 3) if media_breakdown_available else None,
+        "media_type_breakdown_available": media_breakdown_available,
+        "scenes": broll_scene_rows,
+        "method": "duration-weighted Pixabay/external visual coverage; native charts excluded; search attempts are not counted as coverage",
+    }
+    if broll_status == "warning":
+        finding(
+            "broll_external_coverage_low",
+            "實際外部影片／照片覆蓋率低於目標；請優先檢查搜尋詞、素材篩選與原生背景替代比例",
+            dimensions["visual_source_mix"],
+        )
 
     effect_coverage = analyze_visual_effect_coverage(visuals)
     dimensions["visual_effect_coverage"] = {
@@ -496,6 +602,7 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
             "subtitle_text_threshold": float(subtitle_text_threshold),
             "slide_relevance_threshold": float(slide_relevance_threshold),
             "timing_tolerance": float(timing_tolerance),
+            "broll_min_coverage_ratio": float(broll_coverage_threshold),
         },
         "status": overall,
         "checked_at_stage": "after_render_and_ffprobe",

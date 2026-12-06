@@ -662,8 +662,11 @@ window.fitShortLayout = () => {{
   const panel = document.querySelector(".panel");
   const points = [...document.querySelectorAll(".points li")];
   const copies = points.map(point => point.querySelector(".beat-copy") || point);
-  panel.style.top = "25%";
-  panel.style.maxHeight = "47%";
+  // The stylesheet marks these geometry rules !important; normal inline
+  // assignments cannot override them. Use important inline declarations so
+  // the measured adaptive layout actually gets the extra safe-area height.
+  panel.style.setProperty("top", "25%", "important");
+  panel.style.setProperty("max-height", "47%", "important");
   for (let attempt = 0; attempt < 24 && panel.scrollHeight > panel.clientHeight + 1; attempt++) {{
     for (let index = 0; index < points.length; index++) {{
       const copy = copies[index];
@@ -682,35 +685,41 @@ window.fitShortLayout = () => {{
     }}
   }}
   if (panel.scrollHeight > panel.clientHeight + 1) {{
-    panel.style.top = "23%";
-    panel.style.maxHeight = "49%";
+    panel.style.setProperty("top", "22%", "important");
+    panel.style.setProperty("max-height", "52%", "important");
     const symbol = panel.querySelector(".symbol");
     if (symbol) {{
-      symbol.style.fontSize = "26px";
-      symbol.style.marginBottom = "8px";
+      symbol.style.setProperty("font-size", "26px", "important");
+      symbol.style.setProperty("margin", "0 0 8px", "important");
     }}
     const list = panel.querySelector(".points");
-    if (list) list.style.minHeight = "0px";
+    if (list) list.style.setProperty("min-height", "0px", "important");
   }}
   // Last-resort compact pass: preserve every beat but reclaim vertical space
   // before failing the optional Shorts render. 18px remains readable at 1080x1920.
   if (panel.scrollHeight > panel.clientHeight + 1) {{
-    panel.style.padding = "14px 16px";
+    panel.style.setProperty("top", "20%", "important");
+    panel.style.setProperty("max-height", "54%", "important");
+    panel.style.setProperty("padding", "14px 16px", "important");
     const eyebrow = panel.querySelector(".eyebrow");
     if (eyebrow) eyebrow.style.fontSize = "18px";
     const symbol = panel.querySelector(".symbol");
     if (symbol) {{
-      symbol.style.fontSize = "24px";
-      symbol.style.margin = "0 0 4px";
+      symbol.style.setProperty("font-size", "24px", "important");
+      symbol.style.setProperty("margin", "0 0 4px", "important");
     }}
     const list = panel.querySelector(".points");
-    if (list) list.style.minHeight = "0px";
+    if (list) list.style.setProperty("min-height", "0px", "important");
     for (let index = 0; index < points.length; index++) {{
       const point = points[index];
       const copy = copies[index];
-      point.style.padding = "8px 10px";
-      point.style.lineHeight = "1.18";
-      copy.style.fontSize = Math.min(parseFloat(getComputedStyle(copy).fontSize) || 18, 18) + "px";
+      point.style.setProperty("padding", "8px 10px", "important");
+      point.style.setProperty("line-height", "1.18", "important");
+      copy.style.setProperty(
+        "font-size",
+        Math.min(parseFloat(getComputedStyle(copy).fontSize) || 18, 18) + "px",
+        "important"
+      );
       const badge = point.querySelector(".beat-index");
       if (badge) {{
         badge.style.width = "38px";
