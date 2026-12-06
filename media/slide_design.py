@@ -154,13 +154,18 @@ def normalize_slide_design(slide, index=1):
         else:
             elements = {"bars": bars}
     elif requested == "metric_spotlight":
-        elements = {"label": _text(raw.get("label"), 64), "value": _text(raw.get("value"), 48),
-                    "unit": _text(raw.get("unit"), 16),
-                    "comparison_label": _text(raw.get("comparison_label"), 64),
-                    "comparison_value": _text(raw.get("comparison_value"), 48),
-                    "comparison_unit": _text(raw.get("comparison_unit"), 16),
-                    "context": _text(raw.get("context") or raw.get("takeaway"), 180),
-                    "period": _text(raw.get("period"), 48)}
+        metric_rows = source.get("metrics") if isinstance(source.get("metrics"), list) else []
+        primary_metric = metric_rows[0] if metric_rows and isinstance(metric_rows[0], dict) else {}
+        elements = {
+            "label": _text(raw.get("label") or primary_metric.get("label"), 64),
+            "value": _text(raw.get("value") or primary_metric.get("value"), 48),
+            "unit": _text(raw.get("unit") or primary_metric.get("unit"), 16),
+            "comparison_label": _text(raw.get("comparison_label"), 64),
+            "comparison_value": _text(raw.get("comparison_value"), 48),
+            "comparison_unit": _text(raw.get("comparison_unit"), 16),
+            "context": _text(raw.get("context") or raw.get("takeaway") or primary_metric.get("detail"), 180),
+            "period": _text(raw.get("period") or primary_metric.get("period"), 48),
+        }
         if not elements["label"] or not elements["value"]:
             requested = "quote_impact"
             elements = {"quote": _text(raw.get("quote") or source.get("title"), 220),
@@ -170,6 +175,8 @@ def normalize_slide_design(slide, index=1):
         elements = {"source":_text(raw.get("source") or source.get("label"),80),"headline":_text(raw.get("headline") or source.get("title"),160),"excerpt":_text(raw.get("excerpt") or raw.get("summary") or source.get("body"),420),"takeaway":_text(raw.get("takeaway") or source.get("overlay_text"),180)}
     else:
         raw_cards = raw.get("cards") if isinstance(raw.get("cards"), list) else []
+        if not raw_cards and isinstance(source.get("metrics"), list):
+            raw_cards = source.get("metrics")
         cards = []
         for item in raw_cards[:4]:
             if not isinstance(item, dict): continue
