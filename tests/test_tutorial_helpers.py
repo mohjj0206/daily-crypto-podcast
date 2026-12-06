@@ -52,7 +52,7 @@ class TutorialHelperTests(unittest.TestCase):
         )
         self.assertEqual(len(result), 8)
         self.assertEqual(result[0]["visual_type"], "illustration")
-        self.assertEqual(result[0]["composition"], "side_panel")
+        self.assertEqual(result[0]["composition"], "full_bleed")
         self.assertEqual(result[0]["motion"], "pan_right")
         self.assertEqual(result[0]["overlay_text"], "每筆交易都消耗輸入")
         self.assertEqual(result[0]["emphasis_words"], ["輸入", "輸出"])
