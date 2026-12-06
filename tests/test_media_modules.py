@@ -356,7 +356,7 @@ class BrandingModuleTests(unittest.TestCase):
         self.assertIn("&lt;BTC&gt;", markup)
         self.assertIn("visual-overlay", markup)
 
-    def test_tutorial_card_uses_side_panel_for_photo_composition(self):
+    def test_tutorial_card_uses_full_bleed_footage_instead_of_decorative_side_panel(self):
         import os
         import tempfile
 
@@ -371,11 +371,14 @@ class BrandingModuleTests(unittest.TestCase):
                 "truth": "每筆交易建立新的輸出",
                 "visual_type": "photo",
                 "composition": "side_panel",
-                "visual_prompt": "transaction input output diagram",
+                "visual_prompt": "transaction input output documentary footage",
             }, "", path)
             self.assertIn("tutorial-composition", markup)
-            self.assertIn("visual-panel--photo", markup)
-            self.assertIn("transaction input output diagram", markup)
+            self.assertIn('<video autoplay muted loop playsinline', markup)
+            self.assertNotIn("visual-panel--photo", markup)
+            self.assertIn("transaction input output documentary footage", markup)
+            self.assertIn(".safe {", markup)
+            self.assertIn("background:transparent!important", markup)
         finally:
             os.unlink(path)
 
