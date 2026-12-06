@@ -25,6 +25,14 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
             "價格：" + r"{\b1\c&H0024BFFF&}541.56{\b0\c&H0000D7FF&}" + " 美元",
         )
 
+    def test_highlighting_keeps_full_width_grouped_number_as_one_value(self):
+        import re
+        rendered = highlight_ass_keywords("數值 570，332 美元", re.compile(r"\\b\\d+\\b"))
+        self.assertEqual(
+            rendered,
+            "數值 " + r"{\\b1\\c&H0024BFFF&}570，332{\\b0\\c&H0000D7FF&}" + " 美元",
+        )
+
     def test_daily_caption_keeps_full_width_colon_visible(self):
         import re
         from media_engine import punct_pat
