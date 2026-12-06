@@ -230,7 +230,7 @@ def sample_host_catchphrases():
             stance = handle.read().strip()
     except OSError:
         stance = ""
-    guidance = "本次可自然穿插的口頭禪，不要每句都用，也不要連續重複：\\n" + "\\n".join(lines)
+    guidance = "本次可自然穿插的口頭禪，不要每句都用，也不要連續重複：\\n" + "\n".join(lines)
     if stance:
         guidance += (
             "\\n\\n【頻道核心立場｜必須依本集相關性自然融入，不可硬塞口號】\\n"
