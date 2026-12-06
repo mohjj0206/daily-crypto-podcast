@@ -1019,6 +1019,22 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
     print(f"[Pixabay B-Roll] 查詢失敗 ({last_reason})，不重複使用舊素材，回傳無素材")
     return None
 
+def _candidate_search_plan(remaining_needed, query_count):
+    """Oversample metadata candidates so CLIP can reject false positives safely."""
+    remaining = max(1, int(remaining_needed or 1))
+    available_queries = max(1, int(query_count or 1))
+    candidate_target = min(_MAX_CANDIDATES_PER_REEL, max(4, remaining * 3))
+    query_diversity_target = min(2, available_queries)
+    per_query_target = max(
+        1, (candidate_target + query_diversity_target - 1) // query_diversity_target
+    )
+    return {
+        "candidate_target": candidate_target,
+        "query_diversity_target": query_diversity_target,
+        "per_query_target": per_query_target,
+    }
+
+
 @broll_budget.track_operation
 def fetch_pixabay_broll_reel(
     keywords,
@@ -1131,65 +1147,93 @@ def fetch_pixabay_broll_reel(
 
     candidate_hits = []
     query_by_id = {}
-    # CLIP 會淘汰只符合 metadata、但實際畫面不相關的候選。
-    # 每段最多保留 10 個候選；全片另有 episode-scoped 視覺檢查上限，避免 CPU 搜尋拖垮整集。
+    # CLIP 是最後一道視覺門檻；只取「每個缺口一個 metadata 候選」會讓
+    # 第一組搜尋命中的無關影片耗盡候選池。最多保留 16 個候選，跨至少兩組
+    # 場景查詢分散來源，讓 CLIP 有足夠選擇，同時維持既有全片預算。
     remaining_needed = max(0, required - len(selected))
-    # 每個待補片段先取得一個候選即可；若主題查詢完全無命中，後續通用查詢才會啟動。
-    candidate_target = min(_MAX_CANDIDATES_PER_REEL, max(1, remaining_needed))
+    search_plan = _candidate_search_plan(remaining_needed, len(queries))
+    candidate_target = search_plan["candidate_target"]
+    query_diversity_target = search_plan["query_diversity_target"]
+    per_query_target = search_plan["per_query_target"]
     _audit_broll(
         "candidate_pool_plan",
         orientation=orient,
         required_clips=required,
         already_selected=len(selected),
         candidate_target=candidate_target,
+        query_diversity_target=query_diversity_target,
+        per_query_target=per_query_target,
+        strategy="clip_rejection_oversampling_across_scene_queries",
     )
     if len(selected) < required and not _api_key():
         _episode_stats[orient]["missing_key"] += required - len(selected)
         for query in queries:
             _audit_broll("search_skipped", provider="Pixabay", query=query, orientation=orient, reason="missing_api_key")
     if len(selected) < required and _api_key():
-        for query in queries[:_MAX_QUERIES_PER_REEL]:
+        for query_index, query in enumerate(queries[:_MAX_QUERIES_PER_REEL]):
+            if len(candidate_hits) >= candidate_target:
+                break
+            query_start_count = len(candidate_hits)
+            query_goal = min(per_query_target, candidate_target - len(candidate_hits))
             # Reuse already fetched, still-unused episode candidates before making another provider request.
-            pool_hits = _episode_pool_candidates(
-                query, orient, limit=max(0, candidate_target - len(candidate_hits))
-            )
+            pool_hits = _episode_pool_candidates(query, orient, limit=query_goal)
             for hit, relevance, origin_query in pool_hits:
                 asset_id = hit.get("id")
                 if asset_id is None or str(asset_id) in query_by_id:
                     continue
                 candidate_hits.append(hit)
                 query_by_id[asset_id] = query
-                _audit_broll("cross_scene_pool_reuse", query=query, origin_query=origin_query,
-                             asset_id=str(asset_id), relevance=relevance)
-            if len(candidate_hits) >= candidate_target:
-                break
-            if broll_budget.exhausted("api_requests") or broll_budget.exhausted("video_scores"):
-                _audit_broll("search_stopped", reason="episode_budget_exhausted", budget=broll_budget.snapshot())
-                break
-            hits = _query_pixabay(query, orient)
-            if _LAST_QUERY_SOURCE == "network" and not _LAST_QUERY_ERROR:
-                _record_query_feedback(query, "hits" if hits else "no_hits")
-            _audit_broll("search", provider="Pixabay", query=query, orientation=orient,
-                         candidate_count=len(hits), error=_LAST_QUERY_ERROR or None,
-                         request_source=_LAST_QUERY_SOURCE)
-            random.shuffle(hits)
-            for hit in hits:
-                video_id = hit.get("id")
-                if video_id is None:
-                    _audit_broll("candidate_skipped", provider="Pixabay", query=query, title=str(hit.get("title") or hit.get("tags") or ""), tags=str(hit.get("tags") or ""), reason="missing_asset_id")
-                    continue
-                if video_id in _episode_used_ids or str(video_id) in _history_used_ids or video_id in query_by_id:
-                    _audit_broll("candidate_skipped", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), tags=str(hit.get("tags") or ""), reason="already_used_or_duplicate")
-                    continue
-                relevance = _score_hit_relevance(hit, query)
-                _audit_broll("candidate", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), tags=str(hit.get("tags") or ""), source_url=str(hit.get("pageURL") or ""), relevance=relevance)
-                if not relevance["accepted"]:
-                    _audit_broll("metadata_rejected", provider="Pixabay", query=query,
-                                 asset_id=str(video_id), reason=relevance.get("reason"), relevance=relevance)
-                    continue
-                candidate_hits.append(hit)
-                query_by_id[video_id] = query
-            if len(candidate_hits) >= candidate_target:
+                _audit_broll("cross_scene_pool_reuse", query=query, query_index=query_index + 1,
+                             origin_query=origin_query, asset_id=str(asset_id), relevance=relevance)
+                if len(candidate_hits) - query_start_count >= query_goal:
+                    break
+            if len(candidate_hits) - query_start_count < query_goal:
+                if broll_budget.exhausted("api_requests") or broll_budget.exhausted("video_scores"):
+                    _audit_broll("search_stopped", reason="episode_budget_exhausted",
+                                 query_index=query_index + 1, budget=broll_budget.snapshot())
+                    break
+                hits = _query_pixabay(query, orient)
+                if _LAST_QUERY_SOURCE == "network" and not _LAST_QUERY_ERROR:
+                    _record_query_feedback(query, "hits" if hits else "no_hits")
+                _audit_broll("search", provider="Pixabay", query=query,
+                             query_index=query_index + 1,
+                             candidate_count=len(hits), candidate_goal=query_goal,
+                             error=_LAST_QUERY_ERROR or None,
+                             request_source=_LAST_QUERY_SOURCE)
+                random.shuffle(hits)
+                for hit in hits:
+                    video_id = hit.get("id")
+                    if video_id is None:
+                        _audit_broll("candidate_skipped", provider="Pixabay", query=query, query_index=query_index + 1,
+                                     title=str(hit.get("title") or hit.get("tags") or ""),
+                                     tags=str(hit.get("tags") or ""), reason="missing_asset_id")
+                        continue
+                    if video_id in _episode_used_ids or str(video_id) in _history_used_ids or video_id in query_by_id:
+                        _audit_broll("candidate_skipped", provider="Pixabay", query=query, query_index=query_index + 1,
+                                     asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""),
+                                     tags=str(hit.get("tags") or ""), reason="already_used_or_duplicate")
+                        continue
+                    relevance = _score_hit_relevance(hit, query)
+                    _audit_broll("candidate", provider="Pixabay", query=query, query_index=query_index + 1,
+                                 asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""),
+                                 tags=str(hit.get("tags") or ""), source_url=str(hit.get("pageURL") or ""),
+                                 relevance=relevance)
+                    if not relevance["accepted"]:
+                        _audit_broll("metadata_rejected", provider="Pixabay", query=query,
+                                     query_index=query_index + 1, asset_id=str(video_id),
+                                     reason=relevance.get("reason"), relevance=relevance)
+                        continue
+                    candidate_hits.append(hit)
+                    query_by_id[video_id] = query
+                    if len(candidate_hits) - query_start_count >= query_goal:
+                        break
+            # Even if the first query fills its quota, sample a second independent
+            # query before stopping. If CLIP later rejects the first batch, this
+            # diversity is what prevents the whole scene from falling back early.
+            if (
+                len(candidate_hits) >= candidate_target
+                and query_index + 1 >= query_diversity_target
+            ):
                 break
 
     cache_path = _cache_dir(cache_dir)

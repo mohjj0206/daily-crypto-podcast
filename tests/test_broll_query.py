@@ -251,5 +251,30 @@ class BrollQueryPlanningTests(unittest.TestCase):
         self.assertIn("central_bank", result["matched_concepts"])
 
 
+    def test_long_authored_scene_query_is_split_into_precise_search_windows(self):
+        queries = build_search_queries(
+            "Bitcoin market selloff trading floor red screens investors trading cryptocurrency",
+            explicit_scenes=True,
+        )
+        self.assertEqual(queries[0], "bitcoin market selloff trading floor")
+        self.assertIn("red screens investors trading cryptocurrency", queries)
+        self.assertTrue(all(len(query.split()) <= 5 for query in queries))
+        self.assertFalse(any("server room" in query for query in queries))
+        self.assertFalse(any("financial district" in query for query in queries))
+
+    def test_candidate_pool_oversamples_for_clip_rejections_and_spreads_queries(self):
+        one_query = broll_engine._candidate_search_plan(1, 1)
+        several_queries = broll_engine._candidate_search_plan(2, 4)
+        long_scene = broll_engine._candidate_search_plan(20, 8)
+        self.assertEqual(one_query, {
+            "candidate_target": 4, "query_diversity_target": 1, "per_query_target": 4,
+        })
+        self.assertEqual(several_queries, {
+            "candidate_target": 6, "query_diversity_target": 2, "per_query_target": 3,
+        })
+        self.assertEqual(long_scene, {
+            "candidate_target": 16, "query_diversity_target": 2, "per_query_target": 8,
+        })
+
 if __name__ == "__main__":
     unittest.main()

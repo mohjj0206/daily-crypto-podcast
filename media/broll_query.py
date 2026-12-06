@@ -134,7 +134,20 @@ def build_search_queries(keywords, max_queries=8, *, explicit_scenes=False):
         words = _tokens(raw)
         compact = _normalize_query(raw)
         if explicit_scenes:
-            add(output, compact or raw)
+            # Keep the authored scene precise, but long natural-language queries
+            # are often truncated by stock-search providers. Split only that same
+            # authored scene into overlapping 5-word windows; never add taxonomy
+            # fallbacks such as generic trading floors or server rooms.
+            scene_words = [
+                word for word in re.sub(r"[^a-zA-Z0-9 ]+", " ", str(raw or "").lower()).split()
+                if word not in _STOP and not word.isdigit()
+            ]
+            add(output, " ".join(scene_words[:5]) or compact or raw)
+            if len(scene_words) > 5:
+                add(deferred, " ".join(scene_words[-5:]))
+            if len(scene_words) > 8:
+                add(deferred, " ".join(scene_words[2:7]))
+            continue
         elif len(words) <= 5:
             add(output, compact or raw)
         else:
@@ -162,8 +175,9 @@ def build_search_queries(keywords, max_queries=8, *, explicit_scenes=False):
                 break
 
     if explicit_scenes:
-        # Preserve authored alternatives in order; never add generic "server room"
-        # or "trading floor" phrases that dilute a precise query.
+        # Append variants only after all authored scene seeds, preserving scene order.
+        for phrase in deferred:
+            add(output, phrase)
         return output[:max_queries]
 
     for phrase in expansions:
