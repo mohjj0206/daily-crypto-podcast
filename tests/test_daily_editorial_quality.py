@@ -1,5 +1,6 @@
 """Daily editorial output regressions: thumbnails, evidence alignment, FNG provenance and charts."""
 # Keep these as deterministic offline tests; production video generation is intentionally excluded.
+# Dataset-backed chart cases exercise the same history fields used by Daily production.
 import os
 import tempfile
 import unittest
