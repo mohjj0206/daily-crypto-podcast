@@ -5,10 +5,42 @@ import os
 import tempfile
 import unittest
 
-from scripts.prebuilt_story import load_prebuilt_story, source_sha256, _mascot_banter_metrics, _spoken_chars
+from scripts.prebuilt_story import load_prebuilt_story, source_sha256, _mascot_banter_metrics, _spoken_chars, validate_channel_stance
 
 
 class PrebuiltStoryTests(unittest.TestCase):
+    def test_bitcoin_led_story_requires_natural_long_term_channel_position(self):
+        story = {
+            "topic_title": "比特幣如何面對量子威脅",
+            "topic_summary": "比特幣安全與長期發展",
+            "opening": [{"role": "男", "text": "今天討論量子威脅。"}],
+            "slides": [{"dialogue": [{"role": "女", "text": "目前仍有工程問題需要研究。"}]}],
+            "closing": [{"role": "男", "text": "以上是本集分析。"}],
+        }
+        with self.assertRaisesRegex(ValueError, "支持比特幣長期價值"):
+            validate_channel_stance(story)
+
+    def test_bitcoin_led_story_accepts_evidence_based_long_term_position(self):
+        story = {
+            "topic_title": "比特幣如何面對量子威脅",
+            "topic_summary": "比特幣安全與長期發展",
+            "opening": [{"role": "男", "text": "今天討論量子威脅。"}],
+            "slides": [{"dialogue": [{"role": "女", "text": "比特幣的長期價值值得持續研究，但仍要看遷移準備與公開審查。"}]}],
+            "closing": [{"role": "男", "text": "以上是本集分析。"}],
+        }
+        metrics = validate_channel_stance(story)
+        self.assertTrue(metrics["channel_stance_required"])
+        self.assertTrue(metrics["channel_stance_present"])
+
+    def test_non_bitcoin_story_does_not_force_bitcoin_position(self):
+        metrics = validate_channel_stance({
+            "topic_title": "以太坊擴容機制",
+            "topic_summary": "Layer 2 的資料可用性",
+            "opening": [], "slides": [], "closing": [],
+        })
+        self.assertFalse(metrics["channel_stance_required"])
+        self.assertIsNone(metrics["channel_stance_present"])
+
     def _fixture(self, directory):
         source_path = os.path.join(directory, "CHATGPT.TXT")
         material = (
