@@ -45,6 +45,7 @@ from media.story_slides import (
 from media.branding import (
     build_intro_animation_filter,
     create_intro_frame as create_brand_intro_frame,
+    create_topic_bridge_video,
     prepare_intro_audio,
     probe_video_frame_count,
     render_intro_video,
@@ -1394,9 +1395,12 @@ def render_main_story(story, production_core=None):
             "Mini Story 主片缺少共用品牌片頭素材 info.mp4／info.mp3；"
             "為避免無品牌影片被當成正式成品，不繼續輸出。"
         )
+    intro_animation_duration = 15.0
+    topic_bridge_duration = 4.5
     intro_duration = prepare_intro_audio(
         "info.mp3", "intro_cut.mp3",
-        target_duration=15.0, fade_duration=1.5,
+        target_duration=intro_animation_duration + topic_bridge_duration,
+        fade_duration=1.5,
         sample_rate=24000, channels=1, bitrate="64k",
     )
     create_brand_intro_frame(
@@ -1412,12 +1416,33 @@ def render_main_story(story, production_core=None):
         ),
     )
     source_frame_count = probe_video_frame_count("info.mp4")
-    intro_filter, intro_geometry = build_intro_animation_filter(MAIN_W, MAIN_H, intro_duration, FPS, source_frame_count)
+    intro_filter, intro_geometry = build_intro_animation_filter(
+        MAIN_W, MAIN_H, intro_animation_duration, FPS, source_frame_count
+    )
     print(f"[Mini Story Intro] contain safe area: {intro_geometry}")
     render_intro_video(
         ["-loop", "1", "-framerate", str(FPS), "-i", "intro_frame.png", "-i", "info.mp4"],
         intro_filter, "output", "intro.mp4",
-        duration=intro_duration, fps=FPS, crf=media_engine.VIDEO_CRF, preset="medium",
+        duration=intro_animation_duration, fps=FPS,
+        crf=media_engine.VIDEO_CRF, preset="medium",
+    )
+    topic_title = (
+        (pages[0].get("big") if pages and isinstance(pages[0], dict) else "")
+        or story.get("topic_title")
+        or story.get("title")
+        or "本集核心議題"
+    )
+    create_topic_bridge_video(
+        topic_title,
+        "以太喵 × 比特汪｜先看核心問題，再逐步拆解證據與影響",
+        media_engine.get_system_font_path,
+        output_path="topic_bridge.mp4",
+        frame_path="topic_bridge.png",
+        width=MAIN_W,
+        height=MAIN_H,
+        duration=topic_bridge_duration,
+        fps=FPS,
+        crf=media_engine.VIDEO_CRF,
     )
 
     # 1. 所有頁面的 TTS 一次送入共用 worker pool；完成後再依頁面還原，
@@ -2102,7 +2127,10 @@ def render_main_story(story, production_core=None):
     media_engine.create_outro_frame()
     media_engine.create_outro_video(OUTRO_TOTAL_DURATION)
     concat_list = "story_video_concat.txt"
-    concat_entries = [("intro.mp4", intro_duration)] + [
+    concat_entries = [
+        ("intro.mp4", intro_animation_duration),
+        ("topic_bridge.mp4", topic_bridge_duration),
+    ] + [
         (fn, frame_count / FPS)
         for fn, frame_count in zip(slide_videos, story_slide_frame_counts)
     ]
