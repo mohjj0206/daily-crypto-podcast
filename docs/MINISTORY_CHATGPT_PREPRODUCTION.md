@@ -60,7 +60,7 @@ The production validator checks Bitcoin-focused story packages for a natural lon
         "composition": "full_bleed",
         "visual_query": "specific English visual search terms",
         "visual_prompt": "Documentary visual direction",
-        "motion": "slow_zoom_in",
+        "motion": "auto",
         "overlay_text": "Optional supporting phrase",
         "emphasis_words": ["Key phrase"],
         "source_sections": ["Exact original chapter heading"],
@@ -84,18 +84,14 @@ The production validator checks Bitcoin-focused story packages for a natural lon
 6. Keep the complete episode within the configured Mini Story narration budget. The workflow does not repair or shorten an overlength package.
 7. Recompute the source SHA-256 and update both files together after every source edit.
 
-## Channel stance and editorial identity
-
-Before writing or adapting a Mini Story, read the root-level `CHANNEL_STANCE.md`. It defines the shared channel position for Daily, Mini Story and Special Topic. When the episode materially concerns Bitcoin's long-term value, bear markets, major crises, security threats or long-term holding, naturally express the channel's support for Bitcoin's long-term development (usually once, at most twice in a long-form episode). Do not force slogans into unrelated topics. Distinguish conviction from fact or price prediction: never guarantee returns, a quick resolution to a crisis, or a new all-time high by a specific date. Preserve evidence, counterarguments and unknowns. Never disclose the channel owner's personal holdings or trading details.
-
 ## Host identity, jokes, and banter
 
-Mini Story is hosted by the same two mascots as Daily:
+Mini Story is hosted by the same two mascots as Daily. Read `HOST_PERSONA_BIBLE.md` for their full character, emotional, voice and interaction rules:
 
-- 男 = 比特汪: energetic, curious, sometimes eager to jump to a conclusion; the other host can rein him in.
-- 女 = 以太喵: analytical, skeptical, sharp, and able to tease 比特汪 while keeping the facts precise.
+- 男 = 比特汪: energetic, curious, direct, and responsible for surfacing the viewer's intuitive questions and long-term conviction.
+- 女 = 以太喵: analytical, precise, skeptical, and responsible for evidence, technical explanation and risk boundaries.
 
-Before preparing the TXT/JSON pair, read `knowledge_base/host_catchphrases.json` and use it as a voice/style reference. Every episode must contain 3–5 topic-specific mascot humor/cold-joke moments, including at least two genuine back-and-forth exchanges between the hosts. Adapt the joke to the current technical or market topic instead of copying a fixed catchphrase each time.
+Before preparing the TXT/JSON pair, read `knowledge_base/host_catchphrases.json` as a voice/style reference. Mini Story must contain 3–5 topic-specific mascot humor/cold-joke moments, including at least two genuine back-and-forth exchanges, when the subject and emotional context allow it. They are not all required to be catchphrases; keep repeated signature phrases to 1–2 uses. Adapt humor to the current topic rather than copying fixed lines.
 
 These lines must be real spoken narration in `CHATGPT.TXT` and must also appear in `story.opening`, `story.slides[].dialogue`, or `story.closing` in the JSON. Do not hide them in visual copy, metadata, or editorial notes. Place jokes only where the emotional context supports them; keep security incidents, serious risk disclosures, and factual corrections serious. Humor must never distort facts, figures, sources, risk levels, or conclusions, and must never mock victims or viewers' losses.
 
