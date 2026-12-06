@@ -36,6 +36,14 @@ class SlideDesignTests(unittest.TestCase):
         self.assertEqual(design["layout"], "timeline_visual")
         self.assertEqual(design["layout_type"], "timeline")
 
+    def test_main_renderer_preserves_distinct_daily_layout_ids(self):
+        source = inspect.getsource(main_renderer.render_main_video)
+        self.assertIn('"bar_comparison": "bar_comparison"', source)
+        self.assertIn('"metric_spotlight": "metric_spotlight"', source)
+        self.assertIn('"news_highlight": "news_highlight"', source)
+        self.assertNotIn('"bar_comparison": "data"', source)
+        self.assertNotIn('"news_highlight": "evidence"', source)
+
     def test_main_renderer_forwards_explicit_layout_selection(self):
         source = inspect.getsource(main_renderer.render_main_video)
         self.assertIn('"_layout_type_explicit": planned_item.get("_layout_type_explicit", False)', source)
