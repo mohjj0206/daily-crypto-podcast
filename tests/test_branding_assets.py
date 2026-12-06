@@ -47,6 +47,22 @@ class BrandingAssetTests(unittest.TestCase):
             self.assertIn("fade=t=in", command[command.index("-vf") + 1])
             self.assertIn("topic_bridge.mp4", command[-1])
 
+    def test_intro_theme_loops_under_topic_bridge_and_fades_at_combined_end(self):
+        from media.branding import prepare_intro_audio
+
+        with patch("media.branding.probe_media_duration", side_effect=[15.0, 19.5]):
+            with patch("media.branding.subprocess.run") as run:
+                prepare_intro_audio(
+                    "info.mp3", "intro_cut.mp3",
+                    target_duration=19.5, fade_duration=1.5, loop_source=True,
+                )
+        command = run.call_args.args[0]
+        self.assertIn("-stream_loop", command)
+        self.assertEqual(command[command.index("-stream_loop") + 1], "-1")
+        audio_filter = command[command.index("-af") + 1]
+        self.assertIn("afade=t=out:st=18.000:d=1.500", audio_filter)
+        self.assertIn("apad=whole_dur=19.5", audio_filter)
+
     def test_short_audio_is_normalized_to_common_concat_format(self):
         from media.branding import normalize_short_audio_for_concat
 
