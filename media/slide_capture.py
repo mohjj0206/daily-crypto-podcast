@@ -196,7 +196,7 @@ def capture_slide_video(
                 content_height: contentOverflowPx > contentRoundingTolerancePx,
                 frame_height: !!frame && frame.scrollHeight > frame.clientHeight + 1
               };
-              const textElements = [...document.querySelectorAll('.frame h1, .content *')]
+              const textElements = [...document.querySelectorAll('.frame h1, .frame h1 *, .frame .content, .frame .content *, .frame .visual-panel, .frame .visual-panel *')]
                 .filter(el => [...el.childNodes].some(node =>
                   node.nodeType === Node.TEXT_NODE && String(node.textContent || '').trim()
                 ))
@@ -205,7 +205,7 @@ def capture_slide_video(
                   const r = el.getBoundingClientRect();
                   const text = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
                   const className = String(el.className || '').toString();
-                  const role = el.matches('h1') ? 'title' :
+                  const role = !!el.closest('h1') ? 'title' :
                     /caption|label|badge|eyebrow|pill|time/i.test(className) ? 'label' : 'body';
                   const fontSize = parseFloat(style.fontSize) || 0;
                   const minimum = role === 'title' ? Math.max(28, innerHeight * 0.03) :
