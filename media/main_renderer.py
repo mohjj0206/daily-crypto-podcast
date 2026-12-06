@@ -811,7 +811,10 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
 
                 story_lines = [line.strip() for line in body.splitlines() if line.strip()]
                 story_flow_steps = []
+                story_metrics = []
+                story_chart = None
                 visual_elements = planned_item.get("visual_elements") or {}
+                visual_elements = visual_elements if isinstance(visual_elements, dict) else {}
                 if isinstance(visual_elements, dict):
                     for step in (visual_elements.get("steps") or []):
                         if isinstance(step, dict):
@@ -820,27 +823,122 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                             story_flow_steps.append((label + "：" if label else "") + detail if detail else label)
                         elif str(step).strip():
                             story_flow_steps.append(str(step).strip())
-                story_metrics = []
-                if ctype == "gauge" and fng_num is not None:
+
+                # Convert the editorial design schema into the shared renderer's
+                # native visual primitives. Previously these fields were passed
+                # through but ignored, so Daily's named layouts collapsed into
+                # almost identical headline + text-card pages.
+                story_layout_hint = {
+                    "process_flow": "process",
+                    "timeline_steps": "timeline",
+                    "versus_clash": "comparison",
+                    "versus_split": "comparison",
+                    "impact_quote": "quote",
+                    "quote_impact": "quote",
+                    "chart_spotlight": "data",
+                    "bar_comparison": "data",
+                    "metric_spotlight": "metrics",
+                    "metric_cards": "metrics",
+                    "news_highlight": "evidence",
+                }.get(layout, layout)
+
+                if layout in {"metric_spotlight", "metric_cards"}:
+                    if layout == "metric_spotlight":
+                        label = str(visual_elements.get("label") or "").strip()
+                        value = str(visual_elements.get("value") or "").strip()
+                        detail = str(visual_elements.get("context") or "").strip()
+                        comparison_label = str(visual_elements.get("comparison_label") or "").strip()
+                        comparison_value = str(visual_elements.get("comparison_value") or "").strip()
+                        if label and value:
+                            story_metrics.append({"label": label, "value": value, "detail": detail})
+                        if comparison_label and comparison_value:
+                            story_metrics.append({
+                                "label": comparison_label,
+                                "value": comparison_value,
+                                "detail": str(visual_elements.get("period") or ""),
+                            })
+                    else:
+                        for card in (visual_elements.get("cards") or [])[:4]:
+                            if not isinstance(card, dict):
+                                continue
+                            label = str(card.get("label") or "").strip()
+                            value = str(card.get("value") or "").strip()
+                            detail = "｜".join(
+                                part for part in (
+                                    str(card.get("trend") or "").strip(),
+                                    str(card.get("detail") or "").strip(),
+                                ) if part
+                            )
+                            if label and value:
+                                story_metrics.append({"label": label, "value": value, "detail": detail})
+                elif layout == "bar_comparison":
+                    bars = [
+                        item for item in (visual_elements.get("bars") or [])
+                        if isinstance(item, dict) and item.get("label")
+                        and isinstance(item.get("numeric_value"), (int, float))
+                    ]
+                    if len(bars) >= 2:
+                        story_chart = {
+                            "unit": str(bars[0].get("unit") or ""),
+                            "points": [
+                                {"label": str(item["label"]), "value": float(item["numeric_value"])}
+                                for item in bars[:4]
+                            ],
+                        }
+                        story_lines = [
+                            "｜".join(part for part in (
+                                str(item.get("period") or "").strip(),
+                                str(item.get("detail") or "").strip(),
+                            ) if part)
+                            for item in bars[:4]
+                        ]
+                        story_lines = [line for line in story_lines if line]
+                elif layout == "timeline":
+                    events = [
+                        item for item in (visual_elements.get("events") or [])
+                        if isinstance(item, dict) and item.get("title")
+                    ]
+                    if len(events) >= 2:
+                        story_lines = [
+                            "｜".join(part for part in (
+                                str(item.get("time") or "").strip(),
+                                str(item.get("title") or "").strip(),
+                                str(item.get("detail") or "").strip()[:54],
+                            ) if part)
+                            for item in events[:4]
+                        ]
+                elif layout == "news_highlight":
+                    story_lines = [
+                        str(visual_elements.get("headline") or "").strip(),
+                        str(visual_elements.get("excerpt") or "").strip()[:100],
+                        str(visual_elements.get("takeaway") or "").strip(),
+                    ]
+                    story_lines = [line for line in story_lines if line]
+                elif layout == "quote_impact":
+                    story_lines = [
+                        str(item).strip()
+                        for item in (visual_elements.get("supporting_points") or [])
+                        if str(item).strip()
+                    ]
+                elif layout in {"versus_clash", "versus_split"}:
+                    left = visual_elements.get("left_points") or []
+                    right = visual_elements.get("right_points") or []
+                    left_text = "；".join(str(item).strip() for item in left if str(item).strip())
+                    right_text = "；".join(str(item).strip() for item in right if str(item).strip())
+                    story_lines = [value for value in (left_text or compare_positive, right_text or compare_risk) if value]
+
+                if ctype == "gauge" and fng_num is not None and not story_metrics:
                     story_metrics.append({
                         "label": "恐懼與貪婪指數",
                         "value": str(fng_num),
                         "detail": "滿分 100",
                     })
-                story_layout_hint = {
-                    "process_flow": "process",
-                    "timeline_steps": "timeline",
-                    "versus_clash": "comparison",
-                    "impact_quote": "quote",
-                    "chart_spotlight": "data",
-                }.get(layout, layout)
-                if layout == "versus_clash":
-                    story_lines = [value for value in (compare_positive, compare_risk) if value]
                 slide_data = {
                     "big": title,
                     "lines": story_lines,
                     "flow_steps": story_flow_steps,
                     "metrics": story_metrics,
+                    "chart": story_chart,
                     "layout": story_layout_hint,
                     "label": f"幣看趨勢｜比特幣與加密貨幣情報　{today_str}",
                     "title": title,
