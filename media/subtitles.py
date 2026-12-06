@@ -34,23 +34,64 @@ def clean_caption_text(text):
                 char in "-_" and previous.isascii() and following.isascii()
                 and previous.isalnum() and following.isalnum()
             )
-            cleaned.append(char if numeric_separator or identifier_separator else " ")
+            # The full-width Chinese colon is meaningful subtitle punctuation (label/value separator), not disposable noise.
+            visible_separator = char == "："
+            cleaned.append(char if numeric_separator or identifier_separator or visible_separator else " ")
         else:
             cleaned.append(char)
     return re.sub(r"\s+", " ", "".join(cleaned)).strip()
 
 
 def highlight_ass_keywords(text, pattern, primary_colour="&H0024BFFF&", base_colour="&H0000D7FF&"):
-    """Wrap matched subtitle keywords in ASS tags without replacement-string backslash parsing."""
-    return re.sub(
-        pattern,
-        lambda match: (
-            r"{\b1\c" + primary_colour + "}"
-            + match.group(0)
-            + r"{\b0\c" + base_colour + "}"
-        ),
-        str(text or ""),
+    """Wrap complete keyword matches in ASS tags; numeric submatches expand to the whole number."""
+    source = str(text or "")
+    numeric_token = re.compile(
+        r"(?<![A-Za-z0-9])[-+]?(?:(?:NT\$|US\$|USD\$|\$)\s*)?\d[\d,]*(?:\.\d+)?%?(?![A-Za-z0-9])",
+        re.IGNORECASE,
     )
+    spans = []
+    for match in re.finditer(pattern, source):
+        start, end = match.span()
+        matched_text = source[start:end]
+        if re.fullmatch(r"[-+]?(?:(?:NT\$|US\$|USD\$|\$)\s*)?[\d,.]+%?", matched_text, re.IGNORECASE):
+            for number in numeric_token.finditer(source):
+                if number.start() <= start and end <= number.end():
+                    start, end = number.span()
+                    break
+        if end > start:
+            spans.append((start, end))
+
+    if not spans:
+        return source
+
+    # Expanded decimal submatches can overlap (e.g. 541 and 56 in 541.56).
+    # Merge them so the complete value receives exactly one continuous colour tag.
+    merged = []
+    for start, end in sorted(spans):
+        if merged and start <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+        else:
+            merged.append((start, end))
+
+    pieces = []
+    cursor = 0
+    for start, end in merged:
+        pieces.append(source[cursor:start])
+        pieces.append(r"{\b1\c" + primary_colour + "}")
+        pieces.append(source[start:end])
+        pieces.append(r"{\b0\c" + base_colour + "}")
+        cursor = end
+    pieces.append(source[cursor:])
+    return "".join(pieces)
+
+
+def split_caption_sentences(text):
+    """Split spoken subtitle sentences while retaining meaningful full-width Chinese colons."""
+    return [
+        part.strip()
+        for part in re.split(r"[，。！？、；…!?;\n]+", str(text or ""))
+        if part.strip()
+    ]
 
 def fmt_ass_t(sec):
     h, r = divmod(sec, 3600)
