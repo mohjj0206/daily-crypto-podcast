@@ -1511,7 +1511,10 @@ def render_main_story(story, production_core=None):
         "資料卡按實際 TTS 句長排程，背景影片不受前景動畫影響。"
     )
 
-    # 2. 用 Playwright 逐頁錄影。
+    # 2. 用 Playwright 逐頁錄影；保存實際 DOM 字級、版面佔比與版型紀錄。
+    story_layout_audit_path = "story_slide_layout_audit.jsonl"
+    with open(story_layout_audit_path, "w", encoding="utf-8"):
+        pass
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(
             headless=True,
@@ -1616,7 +1619,19 @@ def render_main_story(story, production_core=None):
                     )
                     cached_entry = checkpoint.load_scene_entry(i + 1, scene_cache_key)
                     if cached_entry:
-                        cached_broll_record = dict(cached_entry.get("broll_record") or {})
+                        cached_scene_record = dict(cached_entry.get("scene_record") or {})
+                        cached_layout_audit = cached_scene_record.get("layout_audit")
+                        if not isinstance(cached_layout_audit, dict):
+                            print(
+                                f"[Mini Story Checkpoint] 第 {i + 1} 頁快取缺少實際版面／字級觀察紀錄，"
+                                "重新渲染以補齊品質證據。"
+                            )
+                            cached_entry = None
+                            cached_scene_record = {}
+                        else:
+                            with open(story_layout_audit_path, "a", encoding="utf-8") as audit_file:
+                                audit_file.write(json.dumps(cached_layout_audit, ensure_ascii=False) + "\\n")
+                        cached_broll_record = dict(cached_entry.get("broll_record") or {}) if cached_entry else {}
                         page_broll_query = cached_broll_record.get("query") or page_broll_query
                         saved_composition = cached_broll_record.get("composition")
                         if saved_composition:
@@ -1696,6 +1711,7 @@ def render_main_story(story, production_core=None):
                                 broll_path, browser, label,
                                 coin_context=story.get("topic_title", ""),
                                 frame_count=story_slide_frame_counts[i],
+                                audit_path=story_layout_audit_path,
                             ),
                             output_path=f"story_p{i}.mp4",
                             context="Mini Story Main",
@@ -1744,6 +1760,7 @@ def render_main_story(story, production_core=None):
                                 broll_path, browser, label,
                                 coin_context=story.get("topic_title", ""),
                                 frame_count=story_slide_frame_counts[i],
+                                audit_path=story_layout_audit_path,
                             ),
                             output_path=f"story_p{i}.mp4",
                             context="Mini Story Main",
@@ -1775,6 +1792,21 @@ def render_main_story(story, production_core=None):
                 segment_duration = max(0.0, float(item["dur"]))
                 scene_number = i + 1
                 scene_record = dict(cached_entry.get("scene_record") or {}) if cached_entry else {}
+                if cached_entry:
+                    scene_record["layout_audit"] = cached_layout_audit
+                else:
+                    try:
+                        with open(story_layout_audit_path, "r", encoding="utf-8") as audit_file:
+                            audit_rows = [json.loads(line) for line in audit_file if line.strip()]
+                        matching_audit = next(
+                            (row for row in reversed(audit_rows) if int(row.get("slide", -1)) == i),
+                            None,
+                        )
+                    except (OSError, ValueError, TypeError, json.JSONDecodeError):
+                        matching_audit = None
+                    if not isinstance(matching_audit, dict):
+                        raise RuntimeError(f"[Mini Story] 第 {i + 1} 頁缺少實際 DOM 字級／版面觀察紀錄。")
+                    scene_record["layout_audit"] = matching_audit
                 scene_record.update({
                     "scene": scene_number,
                     "title": str(item["page"].get("big") or ""),
@@ -1810,6 +1842,7 @@ def render_main_story(story, production_core=None):
                             None, browser, label,
                             coin_context=story.get("topic_title", ""),
                             frame_count=story_slide_frame_counts[i],
+                            audit_path=story_layout_audit_path,
                         )
                         fallback_check = _audit_story_scene_preflight(
                             fallback_out, segment_duration, "", "full_bleed",
@@ -1958,6 +1991,56 @@ def render_main_story(story, production_core=None):
 
             if len(broll_manifest) != len(page_data):
                 raise RuntimeError("Minimal Story 背景素材時間軸數量不完整。")
+            with open(story_layout_audit_path, "r", encoding="utf-8") as audit_file:
+                story_layout_audits = [
+                    json.loads(line) for line in audit_file if line.strip()
+                ]
+            expected_layout_indices = set(range(len(page_data)))
+            actual_layout_indices = {
+                int(item.get("slide")) for item in story_layout_audits
+                if isinstance(item, dict) and item.get("slide") is not None
+            }
+            if actual_layout_indices != expected_layout_indices:
+                raise RuntimeError(
+                    "Mini Story 逐頁版面觀察紀錄不完整："
+                    f"expected={sorted(expected_layout_indices)}, actual={sorted(actual_layout_indices)}"
+                )
+            story_design_summary = {
+                "schema_version": 1,
+                "pipeline": "minimal_story",
+                "slide_count": len(story_layout_audits),
+                "passed_count": sum(1 for item in story_layout_audits if item.get("passed")),
+                "small_text_element_count": sum(
+                    int((item.get("typography") or {}).get("small_text_count") or 0)
+                    for item in story_layout_audits
+                ),
+                "layout_distribution": {},
+                "slides": [
+                    {
+                        "slide": item.get("slide"),
+                        "title": (item.get("slide_metadata") or {}).get("title", ""),
+                        "layout": (item.get("slide_metadata") or {}).get("effective_layout", ""),
+                        "small_text_count": int((item.get("typography") or {}).get("small_text_count") or 0),
+                        "text_occupied_bbox_ratio": (item.get("occupancy") or {}).get("text_occupied_bbox_ratio"),
+                        "topic_alignment": (item.get("topic_alignment") or {}).get("status", "not_checked"),
+                    }
+                    for item in sorted(story_layout_audits, key=lambda value: int(value.get("slide", -1)))
+                ],
+            }
+            for item in story_design_summary["slides"]:
+                layout_name = str(item.get("layout") or "unknown")
+                story_design_summary["layout_distribution"][layout_name] = (
+                    story_design_summary["layout_distribution"].get(layout_name, 0) + 1
+                )
+            with open("story_design_audit.json", "w", encoding="utf-8") as handle:
+                json.dump(story_design_summary, handle, ensure_ascii=False, indent=2)
+                handle.write("\\n")
+            print("[Minimal Design QA] " + json.dumps({
+                "slides": story_design_summary["slide_count"],
+                "passed": story_design_summary["passed_count"],
+                "small_text_elements": story_design_summary["small_text_element_count"],
+                "layout_distribution": story_design_summary["layout_distribution"],
+            }, ensure_ascii=False))
             scene_preflight["status"] = (
                 "passed_with_warnings"
                 if any(item.get("status") == "warning" for item in scene_preflight["scenes"])
@@ -1973,6 +2056,7 @@ def render_main_story(story, production_core=None):
                     "applied_slides": len(broll_manifest),
                     "subtitle_timeline": subtitle_events,
                     "narration_segments": narration_segments,
+                    "slide_layout_audit": story_layout_audits,
                     "subtitle_window": {
                         "start_seconds": 0.0,
                         "end_seconds": round(float(dialogue_end), 3),

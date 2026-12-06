@@ -415,5 +415,44 @@ class ProductionQualityAuditTests(unittest.TestCase):
         self.assertEqual(result["dimensions"]["visual_source_mix"]["status"], "not_checked")
         self.assertEqual(result["dimensions"]["visual_source_mix"]["eligible_scene_count"], 0)
 
+    def test_rendered_slide_design_audit_reports_typography_occupancy_and_actual_layouts(self):
+        manifest = self._manifest()
+        manifest["extra"]["slide_layout_audit"] = [
+            {
+                "slide": 0, "passed": True,
+                "slide_metadata": {"title": "比特幣挖礦", "effective_layout": "evidence"},
+                "typography": {"text_element_count": 4, "small_text_count": 0,
+                               "minimum_body_font_size_px": 22, "minimum_title_font_size_px": 28},
+                "occupancy": {"text_occupied_bbox_ratio": 0.24},
+                "topic_alignment": {"status": "some_topic_overlap", "overlap_estimate": 0.6},
+                "overflowDetails": [],
+            },
+            {
+                "slide": 1, "passed": True,
+                "slide_metadata": {"title": "算力與成本", "effective_layout": "data"},
+                "typography": {"text_element_count": 5, "small_text_count": 1,
+                               "minimum_body_font_size_px": 22, "minimum_title_font_size_px": 28},
+                "occupancy": {"text_occupied_bbox_ratio": 0.04},
+                "topic_alignment": {"status": "review_topic_relevance", "overlap_estimate": 0.05},
+                "overflowDetails": [],
+            },
+        ]
+        result = audit_production_quality(manifest, self._output(), enable_asr=False)
+        dimensions = result["dimensions"]
+        self.assertEqual(dimensions["visual_design_readability"]["status"], "warning")
+        self.assertEqual(dimensions["visual_design_readability"]["small_text_element_count"], 1)
+        self.assertEqual(dimensions["visual_occupancy"]["status"], "review")
+        self.assertEqual(dimensions["rendered_layout_distribution"]["layout_counts"], {
+            "evidence": 1, "data": 1,
+        })
+        self.assertIn("visual_design_readability_warning", {item["code"] for item in result["findings"]})
+
+    def test_missing_rendered_slide_audit_is_not_reported_as_a_pass(self):
+        result = audit_production_quality(self._manifest(), self._output(), enable_asr=False)
+        self.assertEqual(result["dimensions"]["visual_design_readability"]["status"], "not_checked")
+        self.assertEqual(result["dimensions"]["visual_occupancy"]["status"], "not_checked")
+        self.assertEqual(result["dimensions"]["rendered_layout_distribution"]["status"], "not_checked")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1006,6 +1006,10 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             "timeline_source": "NarrationTimeline slide anchors + TTS durations",
             "subtitle_timeline": subtitle_timeline,
             "narration_segments": narration_segments,
+            "slide_layout_audit": [
+                layout_audit_by_slide[index]
+                for index in sorted(layout_audit_by_slide)
+            ],
             "subtitle_window": {
                 "start_seconds": round(intro_dur, 3),
                 "end_seconds": round(speech_end_t, 3),

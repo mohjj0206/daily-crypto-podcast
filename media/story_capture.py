@@ -303,7 +303,7 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
             page.evaluate("""() => new Promise(resolve => {
               requestAnimationFrame(() => requestAnimationFrame(resolve));
             })""")
-            layout_audit = page.evaluate("""() => {
+            layout_audit = page.evaluate("""(topicReference) => {
               const stage = document.querySelector(".stage");
               const content = document.querySelector(".stage .content");
               if (!stage || !content) return {passed:true, reason:"no content frame"};
@@ -537,12 +537,95 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                     rect.bottom > safeEdge + geometryTolerance
                 };
               }).filter(item => item.clipped);
-              return {passed:!overflows(), content:{
-                  scrollWidth:content.scrollWidth, clientWidth:content.clientWidth,
-                  scrollHeight:content.scrollHeight, clientHeight:content.clientHeight
-                }, safeBottom:+safeEdge.toFixed(1), geometryTolerance, attempts:fitAttempts,
-                visibleTargets:visibleTargets().length, overflowDetails:[...containerOverflowDetails, ...overflowDetails]};
-            }""")
+              const frameRect = stage.getBoundingClientRect();
+              const textElements = visibleTargets().map(el => {
+                const style = getComputedStyle(el);
+                const bounds = el.getBoundingClientRect();
+                const className = String(el.className || "").toString();
+                const role = el.matches(".big") ? "title" :
+                  /metric-label|chart-label|eyebrow|caption|badge/i.test(className) ? "label" : "body";
+                const fontSize = parseFloat(style.fontSize) || 0;
+                const minimum = role === "title" ? Math.max(28, innerHeight * 0.03) :
+                  role === "label" ? Math.max(16, innerHeight * 0.014) :
+                  Math.max(22, innerHeight * 0.022);
+                return {
+                  role, class_name: className,
+                  text: (el.innerText || el.textContent || "").replace(/\\s+/g, " ").trim().slice(0, 180),
+                  font_size_px: +fontSize.toFixed(1),
+                  line_height: style.lineHeight,
+                  font_weight: style.fontWeight,
+                  recommended_min_font_size_px: +minimum.toFixed(1),
+                  readability_status: fontSize >= minimum ? "readable_by_size" : "small_for_role",
+                  bounds: {
+                    left: +bounds.left.toFixed(1), top: +bounds.top.toFixed(1),
+                    width: +bounds.width.toFixed(1), height: +bounds.height.toFixed(1)
+                  }
+                };
+              });
+              const occupied = textElements.filter(item => item.bounds.width > 0 && item.bounds.height > 0);
+              const occupiedBounds = occupied.length ? {
+                left: Math.min(...occupied.map(item => item.bounds.left)),
+                top: Math.min(...occupied.map(item => item.bounds.top)),
+                right: Math.max(...occupied.map(item => item.bounds.left + item.bounds.width)),
+                bottom: Math.max(...occupied.map(item => item.bounds.top + item.bounds.height))
+              } : null;
+              const frameArea = frameRect.width * frameRect.height;
+              const occupiedArea = occupiedBounds
+                ? Math.max(0, occupiedBounds.right - occupiedBounds.left) *
+                  Math.max(0, occupiedBounds.bottom - occupiedBounds.top) : 0;
+              const topic = String(topicReference || "").toLocaleLowerCase();
+              const slideCopy = visibleTargets().map(el => el.innerText || el.textContent || "")
+                .join(" ").toLocaleLowerCase();
+              const cjkBigrams = value => {
+                const chars = Array.from(String(value || "").replace(/[^\\u3400-\\u9fff]/g, ""));
+                return [...new Set(chars.slice(0, -1).map((ch, index) =>
+                  ch + chars[index + 1]).filter(value => value.length === 2))];
+              };
+              const topicTerms = cjkBigrams(topic);
+              const matchedTopicTerms = topicTerms.filter(term => slideCopy.includes(term));
+              const topicOverlap = topicTerms.length
+                ? matchedTopicTerms.length / topicTerms.length : null;
+              return {
+                passed: !overflows(),
+                content: {
+                  scrollWidth: content.scrollWidth, clientWidth: content.clientWidth,
+                  scrollHeight: content.scrollHeight, clientHeight: content.clientHeight
+                },
+                safeBottom: +safeEdge.toFixed(1), geometryTolerance, attempts: fitAttempts,
+                visibleTargets: visibleTargets().length,
+                overflowDetails: [...containerOverflowDetails, ...overflowDetails],
+                typography: {
+                  text_elements: textElements,
+                  text_element_count: textElements.length,
+                  visible_text_element_count: occupied.length,
+                  small_text_count: textElements.filter(item => item.readability_status === "small_for_role").length,
+                  minimum_body_font_size_px: +Math.max(22, innerHeight * 0.022).toFixed(1),
+                  minimum_title_font_size_px: +Math.max(28, innerHeight * 0.03).toFixed(1)
+                },
+                occupancy: {
+                  content_bounds: {
+                    left: +content.getBoundingClientRect().left.toFixed(1),
+                    top: +content.getBoundingClientRect().top.toFixed(1),
+                    width: +content.getBoundingClientRect().width.toFixed(1),
+                    height: +content.getBoundingClientRect().height.toFixed(1)
+                  },
+                  text_occupied_bbox_ratio: frameArea
+                    ? +Math.min(1, occupiedArea / frameArea).toFixed(4) : null,
+                  combined_coverage_estimate: frameArea
+                    ? +Math.min(1, occupiedArea / frameArea).toFixed(4) : null,
+                  whitespace_note: "文字外框覆蓋率僅供排版檢視；刻意留白不會自動判定為缺陷。"
+                },
+                topic_alignment: {
+                  topic_reference: topicReference || "",
+                  method: "CJK bigram overlap heuristic; review signal only",
+                  matched_terms: matchedTopicTerms,
+                  topic_terms_checked: topicTerms.length,
+                  overlap_estimate: topicOverlap,
+                  status: topicOverlap === null ? "not_computable" :
+                    topicOverlap >= 0.15 ? "some_topic_overlap" : "review_topic_relevance"
+                }
+              };
+            }""", str(coin_context or ""))
             print("[STORY_SLIDE_LAYOUT_AUDIT] " + _serialize_layout_audit(layout_audit))
             if audit_path:
                 effective_layout = str(
@@ -559,6 +642,15 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                         "visual_type": str(slide.get("visual_type") or "native"),
                         "composition": str(slide.get("composition") or "none"),
                         "title": str(slide.get("title") or slide.get("big") or ""),
+                        "body": " ".join(str(value) for value in (slide.get("lines") or [])),
+                        "narration_text": " ".join(
+                            str(group.get("text") or "") if isinstance(group, dict)
+                            else str(group[1]) if isinstance(group, (tuple, list)) and len(group) > 1
+                            else ""
+                            for group in (slide.get("dialogue") or [])
+                        ),
+                        "topic_title": str(coin_context or ""),
+                        "highlights": slide.get("lines") or [],
                     },
                 })
                 with open(audit_path, "a", encoding="utf-8") as audit_file:

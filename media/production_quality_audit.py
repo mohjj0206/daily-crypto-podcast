@@ -510,7 +510,115 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
     if not narration or not slide_rows:
         dimensions["narration_slide_content"]["reason"] = "缺少投影片文字或 TTS 逐句時間資料"
 
-    # 5. Surface independent rendered-video diagnostics; absence is not a pass.
+    # 5. Rendered slide design evidence: typography, occupied area and topic alignment.
+    # Occupancy is a review signal only because deliberate negative space can be valid.
+    slide_layout_audits = [
+        item for item in (extra.get("slide_layout_audit") or [])
+        if isinstance(item, dict)
+    ]
+    expected_slide_audits = len(visuals)
+    design_rows = []
+    small_text_total = 0
+    failed_layout_count = 0
+    occupancy_ratios = []
+    topic_review_count = 0
+    for item in slide_layout_audits:
+        metadata = item.get("slide_metadata") or {}
+        typography = item.get("typography") or {}
+        occupancy = item.get("occupancy") or {}
+        topic_alignment = item.get("topic_alignment") or {}
+        small_text = int(typography.get("small_text_count") or 0)
+        small_text_total += small_text
+        if item.get("passed") is False:
+            failed_layout_count += 1
+        ratio = occupancy.get("text_occupied_bbox_ratio")
+        try:
+            if ratio is not None:
+                occupancy_ratios.append(float(ratio))
+        except (TypeError, ValueError):
+            pass
+        if topic_alignment.get("status") == "review_topic_relevance":
+            topic_review_count += 1
+        design_rows.append({
+            "slide": item.get("slide"),
+            "title": str(metadata.get("title") or ""),
+            "layout": str(metadata.get("effective_layout") or ""),
+            "passed": item.get("passed"),
+            "text_element_count": int(typography.get("text_element_count") or 0),
+            "small_text_count": small_text,
+            "minimum_body_font_size_px": typography.get("minimum_body_font_size_px"),
+            "minimum_title_font_size_px": typography.get("minimum_title_font_size_px"),
+            "text_occupied_bbox_ratio": ratio,
+            "topic_alignment": topic_alignment.get("status") or "not_checked",
+            "topic_overlap_estimate": topic_alignment.get("overlap_estimate"),
+            "overflow_detail_count": len(item.get("overflowDetails") or []),
+        })
+    missing_slide_audits = max(0, expected_slide_audits - len(slide_layout_audits))
+    if not slide_layout_audits:
+        design_status = "not_checked"
+    elif failed_layout_count or small_text_total or missing_slide_audits:
+        design_status = "warning"
+    else:
+        design_status = "passed"
+    dimensions["visual_design_readability"] = {
+        "status": design_status,
+        "expected_slide_count": expected_slide_audits,
+        "audited_slide_count": len(slide_layout_audits),
+        "missing_slide_audit_count": missing_slide_audits,
+        "failed_layout_count": failed_layout_count,
+        "small_text_element_count": small_text_total,
+        "topic_relevance_review_count": topic_review_count,
+        "slides": design_rows,
+        "method": "rendered per-slide DOM typography and safe-area evidence; not a substitute for human editorial review",
+    }
+    if design_status == "warning":
+        finding(
+            "visual_design_readability_warning",
+            "逐頁簡報的字級、版面溢出或觀察紀錄有需要複核的項目",
+            dimensions["visual_design_readability"],
+        )
+    dimensions["visual_occupancy"] = {
+        "status": (
+            "not_checked" if not occupancy_ratios
+            else "review" if any(value < 0.08 or value > 0.88 for value in occupancy_ratios)
+            else "passed"
+        ),
+        "slide_count": len(occupancy_ratios),
+        "average_text_occupied_bbox_ratio": (
+            round(sum(occupancy_ratios) / len(occupancy_ratios), 4)
+            if occupancy_ratios else None
+        ),
+        "minimum_text_occupied_bbox_ratio": min(occupancy_ratios) if occupancy_ratios else None,
+        "maximum_text_occupied_bbox_ratio": max(occupancy_ratios) if occupancy_ratios else None,
+        "interpretation": "低覆蓋或高覆蓋僅列為版面複核訊號；不自動把刻意留白判定為缺陷",
+    }
+    actual_layouts = [
+        str((item.get("slide_metadata") or {}).get("effective_layout") or "").strip()
+        for item in slide_layout_audits
+    ]
+    actual_layouts = [value for value in actual_layouts if value]
+    if actual_layouts:
+        actual_layout_counts = {}
+        for value in actual_layouts:
+            actual_layout_counts[value] = actual_layout_counts.get(value, 0) + 1
+        actual_adjacent_repeats = sum(
+            1 for previous, current in zip(actual_layouts, actual_layouts[1:])
+            if previous == current
+        )
+        dimensions["rendered_layout_distribution"] = {
+            "status": "passed",
+            "layout_counts": actual_layout_counts,
+            "unique_layout_count": len(actual_layout_counts),
+            "adjacent_repeat_count": actual_adjacent_repeats,
+            "source": "rendered per-slide layout audit, not only the planned timeline",
+        }
+    else:
+        dimensions["rendered_layout_distribution"] = {
+            "status": "not_checked",
+            "reason": "缺少逐頁實際採用版型紀錄",
+        }
+
+    # 6. Surface independent rendered-video diagnostics; absence is not a pass.
     frame = output.get("rendered_visual_qa") or {}
     scene = output.get("rendered_scene_relevance_qa") or {}
     frame_checked = frame.get("status") in ("ok", "warning")

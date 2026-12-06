@@ -185,5 +185,16 @@ class StoryCaptureTimingTests(unittest.TestCase):
             self.assertAlmostEqual(duration, target_frames / 24, delta=0.02)
 
 
+    def test_story_capture_emits_rendered_typography_and_occupancy_metrics(self):
+        import inspect
+        from media import story_capture
+        source = inspect.getsource(story_capture.render_slide_video)
+        self.assertIn("typography:", source)
+        self.assertIn("small_text_count:", source)
+        self.assertIn("text_occupied_bbox_ratio:", source)
+        self.assertIn("topic_alignment:", source)
+        self.assertIn("audit_path", source)
+
+
 if __name__ == "__main__":
     unittest.main()
