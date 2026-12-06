@@ -21,24 +21,9 @@ from media.tts import DAILY_TTS_PROFILE
 from media.short_output import finalize_short_output
 from media.browser_capture import BrowserVideoCapture
 from media.storyboard import normalize_scene
-from media.short_strategy import build_short_beats
+from media.short_strategy import build_short_beats, ensure_short_channel_stance
 from media.shorts_layout import SHORTS_SUBTITLE_BASELINE_RATIO, shorts_subtitle_baseline_y
 
-
-
-def _ensure_bitcoin_short_stance(script, bitcoin_topic):
-    """Keep a concise, evidence-conscious channel position in Bitcoin-led Shorts."""
-    text = str(script or "").strip()
-    if not bitcoin_topic:
-        return text
-    stance_pattern = (
-        r"長期相信比特幣|比特幣.{0,12}(長期價值|長期發展|值得長期)|"
-        r"支持比特幣.{0,12}長期|長期持有.{0,10}比特幣|長期持有"
-    )
-    if re.search(stance_pattern, text):
-        return text
-    addition = "男：我們支持比特幣長期發展，也鼓勵理性長期持有。"
-    return (text + "\n" + addition).strip() if text else addition
 
 
 def _build_short_speaker_timeline(short_segments, short_dialogues):
@@ -156,7 +141,7 @@ def render_short_video(sdata, mdata, config, *, dependencies):
     else:
         raw_short_script = script_writer.call_gemini(short_prompt)
     if not is_test:
-        raw_short_script = _ensure_bitcoin_short_stance(raw_short_script, bitcoin_topic)
+        raw_short_script = ensure_short_channel_stance(raw_short_script, bitcoin_topic)
     cc = OpenCC("s2twp")
     short_dialogues = []
     for line in raw_short_script.splitlines():
