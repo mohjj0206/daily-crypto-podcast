@@ -319,6 +319,103 @@ html, body {{ margin:0; padding:0; width:{MAIN_W}px; height:{MAIN_H}px; overflow
 .layout-evidence .lower:not(:has(.chart-timed)) {{ display:block; }}
 .layout-evidence .insights {{ grid-template-columns:repeat(2,minmax(0,1fr)); }}
 .layout-quote .big {{ max-width:88%; }}
+
+/* Editorial motion upgrade: each layout has its own visual grammar rather than
+   re-skinning the same stack of rounded cards. All reveals remain tied to speech. */
+.layout-quote.stage > .content {{
+  justify-content:center; padding:54px 72px;
+  background:radial-gradient(ellipse at 12% 18%,rgba(56,189,248,.20),transparent 48%),
+             linear-gradient(135deg,rgba(6,18,36,.97),rgba(17,35,62,.96));
+  border-left:8px solid #fbbf24;
+}}
+.layout-quote .headline {{ position:relative; }}
+.layout-quote .headline::before {{
+  content:"“"; position:absolute; left:-34px; top:-70px; color:rgba(251,191,36,.30);
+  font-family:Georgia,serif; font-size:190px; line-height:1; pointer-events:none;
+}}
+.layout-quote .big {{ max-width:100%; font-size:clamp(76px,5.2vw,108px); line-height:1.12; }}
+.layout-quote .insights {{ grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); }}
+.layout-quote .insight {{ border:0; border-bottom:2px solid rgba(56,189,248,.5); border-radius:0; background:linear-gradient(90deg,rgba(56,189,248,.13),transparent); }}
+
+.layout-evidence.stage > .content {{
+  background:radial-gradient(ellipse at 85% 12%,rgba(251,191,36,.14),transparent 42%),
+             linear-gradient(145deg,rgba(8,22,42,.97),rgba(11,31,54,.96));
+}}
+.layout-evidence .lower:not(:has(.chart-timed)) {{ display:block; }}
+.layout-evidence .insights {{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 24px; }}
+.layout-evidence .insight {{
+  min-height:126px; display:flex; align-items:center; padding:22px 26px;
+  border:0; border-left:6px solid #38bdf8; border-radius:4px 18px 18px 4px;
+  background:linear-gradient(105deg,rgba(23,61,91,.96),rgba(9,25,46,.78));
+  box-shadow:0 14px 30px rgba(0,0,0,.22);
+}}
+.layout-evidence .insight:nth-child(even) {{ margin-top:24px; border-left-color:#fbbf24; }}
+.layout-evidence .insight.active {{ animation:evidenceLift .62s cubic-bezier(.16,1,.3,1) both; }}
+
+.layout-comparison .lower:not(:has(.chart-timed)) {{ display:block; }}
+.layout-comparison .insights {{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; position:relative; }}
+.layout-comparison .insights::before {{
+  content:"VS"; position:absolute; z-index:4; left:50%; top:50%; transform:translate(-50%,-50%);
+  display:grid; place-items:center; width:74px; height:74px; border-radius:50%;
+  border:4px solid #071426; background:#fbbf24; color:#101827; font-size:25px; font-weight:1000;
+  box-shadow:0 0 0 2px rgba(251,191,36,.65),0 10px 28px rgba(0,0,0,.45);
+}}
+.layout-comparison .insight {{ min-height:180px; display:flex; align-items:center; padding:28px 34px; font-size:clamp(36px,2.5vw,48px); }}
+.layout-comparison .insight:nth-child(odd) {{ margin-right:18px; border:2px solid rgba(56,189,248,.58); background:linear-gradient(135deg,rgba(8,75,108,.88),rgba(10,27,49,.96)); }}
+.layout-comparison .insight:nth-child(even) {{ margin-left:18px; border:2px solid rgba(251,113,133,.55); background:linear-gradient(135deg,rgba(103,35,54,.72),rgba(29,24,43,.96)); }}
+.layout-comparison .insight.active {{ box-shadow:0 0 34px rgba(251,191,36,.28); }}
+
+.layout-process .lower:not(:has(.chart-timed)) {{ display:block; }}
+.layout-process .insights {{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; align-items:stretch; }}
+.layout-process .insight {{
+  position:relative; min-height:190px; display:flex; align-items:center;
+  padding:28px 24px; border:1px solid rgba(56,189,248,.42);
+  border-top:6px solid #38bdf8; border-radius:20px 20px 8px 8px;
+  background:linear-gradient(160deg,rgba(16,52,80,.96),rgba(7,20,39,.98));
+}}
+.layout-process .insight:not(:last-child)::after {{
+  content:"➜"; position:absolute; right:-28px; top:50%; z-index:5;
+  color:#fbbf24; font-size:32px; font-weight:900; opacity:.9;
+}}
+.layout-process .insight.active {{ border-top-color:#fbbf24; box-shadow:0 18px 40px rgba(56,189,248,.16); }}
+
+.layout-timeline .lower:not(:has(.chart-timed)) {{ display:block; }}
+.layout-timeline .insights {{
+  position:relative; display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:18px; align-items:stretch; padding-top:34px;
+}}
+.layout-timeline .insights::before {{
+  content:""; position:absolute; left:4%; right:4%; top:13px; height:4px;
+  background:linear-gradient(90deg,#38bdf8,#fbbf24,#fb7185); border-radius:8px;
+}}
+.layout-timeline .insight {{
+  position:relative; min-height:150px; padding:28px 20px 20px;
+  border:1px solid rgba(125,211,252,.32); border-top:4px solid #38bdf8;
+  border-radius:4px 4px 18px 18px; background:rgba(8,25,46,.92);
+}}
+.layout-timeline .insight::before {{
+  content:""; position:absolute; top:-42px; left:22px; width:18px; height:18px;
+  border:4px solid #071426; border-radius:50%; background:#38bdf8;
+  box-shadow:0 0 0 2px rgba(56,189,248,.55);
+}}
+.layout-timeline .insight.active {{ border-top-color:#fbbf24; box-shadow:0 0 28px rgba(251,191,36,.18); }}
+.layout-timeline .insight.active::before {{ background:#fbbf24; transform:scale(1.35); }}
+
+.layout-data .chart-visual {{ overflow:hidden; position:relative; background:radial-gradient(ellipse at 10% 0%,rgba(56,189,248,.18),transparent 55%),rgba(8,21,40,.96); }}
+.layout-data .chart-bar {{ transform-origin:left center; animation:chartGrow 1.05s cubic-bezier(.16,1,.3,1) both; }}
+.layout-data .chart-row:nth-child(2) .chart-bar {{ animation-delay:.12s; }}
+.layout-data .chart-row:nth-child(3) .chart-bar {{ animation-delay:.24s; }}
+.layout-data .chart-row:nth-child(4) .chart-bar {{ animation-delay:.36s; }}
+.layout-metrics .metrics {{ grid-template-columns:repeat(2,minmax(0,1fr)); }}
+.layout-metrics .metric-card {{ position:relative; overflow:hidden; border:1px solid rgba(251,191,36,.35); border-left:6px solid #fbbf24; background:linear-gradient(145deg,rgba(34,54,79,.98),rgba(8,22,42,.98)); }}
+.layout-metrics .metric-card:first-child {{ grid-row:span 2; display:flex; flex-direction:column; justify-content:center; }}
+.layout-metrics .metric-card:first-child .metric-value {{ font-size:clamp(72px,5.2vw,104px); }}
+.layout-metrics .metric-card::after {{
+  content:""; position:absolute; width:180px; height:180px; right:-80px; bottom:-100px;
+  border:2px solid rgba(56,189,248,.22); border-radius:50%; box-shadow:0 0 0 18px rgba(56,189,248,.04),0 0 0 38px rgba(56,189,248,.025);
+}}
+@keyframes chartGrow {{ from {{ transform:scaleX(.02); filter:brightness(1.8); }} to {{ transform:scaleX(1); filter:brightness(1); }} }}
+@keyframes evidenceLift {{ 0% {{ transform:translateY(18px) scale(.97); }} 70% {{ transform:translateY(-4px) scale(1.015); }} 100% {{ transform:translateY(0) scale(1); }} }}
 .fit-compact.stage > .content {{ gap:12px; padding:24px 28px; }}
 .fit-compact .story-composition__content > .content {{ gap:12px; padding:18px 20px; }}
 .fit-compact .insight {{ padding:10px 14px; font-size:clamp(24px,1.5vw,30px); }}
