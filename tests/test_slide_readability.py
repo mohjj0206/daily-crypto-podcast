@@ -85,6 +85,15 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("metric_spotlight", prompt_source)
         self.assertIn("timeline", prompt_source)
 
+    def test_story_capture_audits_real_scene_coverage_and_opaque_card_surfaces(self):
+        from media import story_capture
+        source = inspect.getsource(story_capture.render_slide_video)
+        self.assertIn("visual_scene:", source)
+        self.assertIn("media_coverage_ratio", source)
+        self.assertIn("content_background_alpha", source)
+        self.assertIn("opaque_card_surface", source)
+        self.assertIn("cinematic_full_bleed", source)
+
     def test_ministory_broll_is_full_bleed_unless_a_split_is_explicitly_authored(self):
         source = inspect.getsource(build_minimal_story.render_main_story)
         self.assertIn('"full_bleed"', source)
