@@ -5,11 +5,24 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from media.branding import create_short_outro_video
+from media.branding import build_intro_animation_filter, create_short_outro_video
 import media_engine
 
 
 class BrandingAssetTests(unittest.TestCase):
+    def test_intro_animation_preserves_aspect_ratio_and_fits_safe_area(self):
+        graph, geometry = build_intro_animation_filter(1920, 1080, 15, 24, 120)
+        self.assertEqual(geometry, {"box": 652, "x": 634, "y": 96})
+        self.assertIn("force_original_aspect_ratio=decrease", graph)
+        self.assertIn("pad=652:652:(ow-iw)/2:(oh-ih)/2", graph)
+        self.assertNotIn("crop=", graph)
+        self.assertIn("overlay=634:96", graph)
+
+    def test_intro_animation_fits_small_canvas_without_overflow(self):
+        graph, geometry = build_intro_animation_filter(1280, 720, 12, 30, 90)
+        self.assertLessEqual(geometry["x"] + geometry["box"], 1280)
+        self.assertLessEqual(geometry["y"] + geometry["box"], 720)
+
     def test_short_audio_is_normalized_to_common_concat_format(self):
         from media.branding import normalize_short_audio_for_concat
 
