@@ -942,9 +942,18 @@ class ThumbnailModuleTests(unittest.TestCase):
         self.assertEqual(_fit_cjk_hook("比特幣市場觀察今天", "備用標題"), "比特幣市場觀察今天")
         self.assertEqual(_fit_cjk_hook("BTC", "備用標題"), "備用標題")
 
-    def test_daily_thumbnail_hook_uses_market_signal(self):
-        self.assertEqual(_daily_thumb_hook({"fng_num": 20}, {}), "恐慌指數 20：市場真的在害怕嗎？")
-        self.assertEqual(_daily_thumb_hook({"btc_pct": -4}, {}), "比特幣急跌 -4.0％：賣壓從哪裡來？")
+    def test_daily_thumbnail_hook_prefers_topic_and_ignores_market_badge_values(self):
+        self.assertEqual(
+            _daily_thumb_hook(
+                {"fng_num": 20, "btc_pct": -4},
+                {"video_title": "BTC ETF 資金流出：市場轉向了嗎？"},
+            ),
+            "BTC ETF 資金流出：市場轉向了嗎？",
+        )
+        self.assertEqual(
+            _daily_thumb_hook({}, {"topic_title": "量子威脅下的比特幣安全升級"}),
+            "量子威脅下的比特幣安全升級",
+        )
 
 
 class TTSModuleTests(unittest.TestCase):
