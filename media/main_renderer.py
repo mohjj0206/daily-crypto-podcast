@@ -654,6 +654,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                         not isinstance(cached_timeline, dict)
                         or not isinstance(cached_layout_audit, dict)
                         or not (cached_layout_audit.get("slide_metadata") or {}).get("effective_layout")
+                        or not isinstance(cached_layout_audit.get("typography"), dict)
+                        or not isinstance(cached_layout_audit.get("occupancy"), dict)
                     ):
                         print(f"[Daily Checkpoint] 第 {idx} 頁快取缺少時間軸或逐頁視覺觀察紀錄，重新渲染。")
                     else:

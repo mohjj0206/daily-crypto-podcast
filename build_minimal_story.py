@@ -1621,7 +1621,12 @@ def render_main_story(story, production_core=None):
                     if cached_entry:
                         cached_scene_record = dict(cached_entry.get("scene_record") or {})
                         cached_layout_audit = cached_scene_record.get("layout_audit")
-                        if not isinstance(cached_layout_audit, dict):
+                        if (
+                            not isinstance(cached_layout_audit, dict)
+                            or not isinstance(cached_layout_audit.get("typography"), dict)
+                            or not isinstance(cached_layout_audit.get("occupancy"), dict)
+                            or not isinstance(cached_layout_audit.get("topic_alignment"), dict)
+                        ):
                             print(
                                 f"[Mini Story Checkpoint] 第 {i + 1} 頁快取缺少實際版面／字級觀察紀錄，"
                                 "重新渲染以補齊品質證據。"
