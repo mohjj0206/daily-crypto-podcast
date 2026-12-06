@@ -293,20 +293,24 @@ def capture_slide_video(
                 overflow_checks:overflowChecks,
                 frame_center_offset_px: frameRect ? +Math.abs((frameRect.left + frameRect.right) / 2 - innerWidth / 2).toFixed(1) : null,
                 active_center_offsets_px:centeredNodes, active};
-            }""", {fitLayoutResult:layout_ok,slideMetadata:{
-              title:slide_data.title || '', body:slide_data.body || '',
-              narration_text:slide_data._narration_text || '',
-              highlights:slide_data.highlights || [],
-              topic_title:slide_data.topic_title || '',
-              layout_type:slide_data.layout_type || '',
-              layout_hint:slide_data.layout || '',
-              effective_layout:slide_data._rendered_layout || slide_data.layout || '',
-              visual_style:slide_data.visual_style || '',
-              composition:slide_data.composition || '',
-              chart_type:slide_data.chart_type || '',
-              has_chart:!!slide_data.chart_path,
-              has_broll:!!slide_data.broll_path
-            }})
+            }""", {
+                "fitLayoutResult": layout_ok,
+                "slideMetadata": {
+                    "title": slide_data.get("title") or "",
+                    "body": slide_data.get("body") or "",
+                    "narration_text": slide_data.get("_narration_text") or "",
+                    "highlights": slide_data.get("highlights") or [],
+                    "topic_title": slide_data.get("topic_title") or "",
+                    "layout_type": slide_data.get("layout_type") or "",
+                    "layout_hint": slide_data.get("layout") or "",
+                    "effective_layout": slide_data.get("_rendered_layout") or slide_data.get("layout") or "",
+                    "visual_style": slide_data.get("visual_style") or "",
+                    "composition": slide_data.get("composition") or "",
+                    "chart_type": slide_data.get("chart_type") or "",
+                    "has_chart": bool(slide_data.get("chart_path")),
+                    "has_broll": bool(slide_data.get("broll_path")),
+                },
+            })
             # Active reveal nodes may intentionally occupy one side of a split layout
             # (e.g. chart + explanation panel). Requiring every node's center to match
             # the viewport center rejects valid compositions by hundreds of pixels.
