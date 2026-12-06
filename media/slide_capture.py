@@ -232,12 +232,14 @@ def capture_slide_video(
                   right:Math.max(bounds.right, r.right), bottom:Math.max(bounds.bottom, r.bottom)
                 };
               }, {left:Infinity,top:Infinity,right:-Infinity,bottom:-Infinity});
-              const visibleOccupiedBounds = Number.isFinite(visibleTextBounds.left) ? {
-                width:visibleTextBounds.right-visibleTextBounds.left,
-                height:visibleTextBounds.bottom-visibleTextBounds.top
+              const occupiedBounds = Number.isFinite(visibleTextBounds.left) ? {
+                left:+visibleTextBounds.left.toFixed(1), top:+visibleTextBounds.top.toFixed(1),
+                right:+visibleTextBounds.right.toFixed(1), bottom:+visibleTextBounds.bottom.toFixed(1),
+                width:+(visibleTextBounds.right-visibleTextBounds.left).toFixed(1),
+                height:+(visibleTextBounds.bottom-visibleTextBounds.top).toFixed(1)
               } : null;
-              const contentArea = contentBounds ? contentBounds.width * contentBounds.height : 0;
-              const occupiedArea = visibleOccupiedBounds ? visibleOccupiedBounds.width * visibleOccupiedBounds.height : 0;
+              const frameArea = frameRectForAudit ? frameRectForAudit.width * frameRectForAudit.height : 0;
+              const occupiedArea = occupiedBounds ? occupiedBounds.width * occupiedBounds.height : 0;
               const topic = String(slideMetadata.topic_title || '').toLocaleLowerCase();
               const slideCopy = [
                 slideMetadata.title, slideMetadata.body, slideMetadata.narration_text,
@@ -259,7 +261,7 @@ def capture_slide_video(
                   minimum_body_font_size_px:Math.max(22,innerHeight*0.022),
                   minimum_title_font_size_px:Math.max(28,innerHeight*0.03)},
                 occupancy:{content_bounds:rect(content),text_occupied_bounds:occupiedBounds,
-                  text_occupied_bbox_ratio:contentArea ? +Math.min(1,occupiedArea/contentArea).toFixed(4) : null,
+                  text_occupied_bbox_ratio:frameArea ? +Math.min(1,occupiedArea/frameArea).toFixed(4) : null,
                   whitespace_note:'Bounding-box estimate only; intentional negative space is not automatically a defect.'},
                 topic_alignment:{topic_reference:slideMetadata.topic_title || '',
                   method:'CJK bigram overlap heuristic; review signal only',
