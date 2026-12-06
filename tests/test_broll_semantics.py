@@ -31,6 +31,16 @@ class BrollSemanticQueryTests(unittest.TestCase):
         })
         self.assertEqual(query, "")
 
+    def test_collateral_loan_and_liquidation_topics_do_not_get_mining_footage(self):
+        query = presentation.assign_broll_query({
+            "title": "比特幣抵押借款與槓桿清算線",
+            "body": "機構借款需要補繳抵押品，否則可能觸發清算。",
+        })
+        self.assertIn("bitcoin", query)
+        self.assertIn("loan", query)
+        self.assertIn("lending", query)
+        self.assertNotIn("mining", query)
+
     def test_staking_topic_gets_validator_specific_footage(self):
         query = presentation.assign_broll_query({
             "title": "ETH 質押與驗證者收益",
