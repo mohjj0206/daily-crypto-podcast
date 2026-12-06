@@ -80,7 +80,7 @@ class SpecialTopicSelectionTests(unittest.TestCase):
     def test_special_topic_visuals_are_full_bleed_not_card_and_side_panel_composites(self):
         import inspect
         slide_source = inspect.getsource(build_special_topic.create_slides)
-        pipeline_source = inspect.getsource(build_special_topic.main)
+        pipeline_source = inspect.getsource(build_special_topic.run_coin_special)
         self.assertIn("Transparent editorial typography over full-frame footage", slide_source)
         self.assertNotIn("draw.rectangle((60, 115, 1220, 610)", slide_source)
         self.assertNotIn("draw.rounded_rectangle(", slide_source)
