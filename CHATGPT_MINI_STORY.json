@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "prepared_by": "ChatGPT",
-  "prepared_at": "2026-12-06T07:00:00+08:00",
+  "prepared_at": "2026-12-06T07:55:00+08:00",
   "source": {
     "file": "CHATGPT.TXT",
-    "sha256": "bd2869e1d34c4eaa2562647242404299ea96ec5dbb057c36419cb24125f345ac"
+    "sha256": "563534cf2232d8ae9e3b4eee46d758a67ed488f4eecf4be1a5cd2029cd3e89e7"
   },
   "story": {
     "topic_title": "比特幣暴跌時，誰還在買？巨鯨與機構逆勢布局真相",
@@ -19,17 +19,29 @@
       {
         "role": "女",
         "text": "今天我們用最新 ETF 流量、巨鯨地址群、企業財庫與長期持有者資料，分清楚哪些是真買盤，哪些只是看起來像買盤。"
+      },
+      {
+        "role": "女",
+        "text": "本集也會把鏈上可見的地址變化、基金申贖與企業公告分開檢查，並清楚標出資料日期。若證據還沒延伸到四萬美元附近，我們就不會把較早的累積數字冒充成當天的買進紀錄。"
       }
     ],
     "closing_title": "有人逆勢買進，但底部仍待需求與安全升級確認",
     "closing": [
       {
+        "role": "男",
+        "text": "[serious] 今天的答案是：不是所有人都在賣。鏈上大型地址群在價格下跌期間出現明顯累積，部分企業財庫仍有購入，部分傳統機構也透過 ETF 增加曝險。但 ETF 資金流出、長期持有者供給下降與宏觀風險，提醒我們市場還沒有出現全面一致的需求復甦。"
+      },
+      {
         "role": "女",
-        "text": "結論不是市場已經築底，而是恐慌中確實存在不同方向的資金行為。後續要看 ETF 流出是否收斂、巨鯨累積是否持續，以及後量子遷移能否落地。"
+        "text": "量子威脅是需要認真處理的技術挑戰，不是已經證實的比特幣破解事件。未來能否回歸正軌，要看市場需求是否恢復、籌碼累積是否持續、企業融資是否健康，以及後量子遷移能否經過公開審查與主網部署。這些條件都需要時間與證據。每週持續追蹤同一組口徑，才有資格判斷趨勢是否真的反轉。還要把市場反彈和安全遷移分開驗收：價格回升不能替代密碼學審查，程式碼發布也不能替代使用者完成遷移。只有兩條路線都持續前進，長期信任才有新的基礎。"
       },
       {
         "role": "男",
-        "text": "有人在買，不代表你一定要跟著買。這裡是《幣看深潛》，記得訂閱，我們下集見。"
+        "text": "如果你喜歡這種把市場傳言拆成數據、把技術風險拆成工程問題的深度研究，記得訂閱《幣看深潛》。我們不替市場喊方向，只陪你把重要的問題看清楚。"
+      },
+      {
+        "role": "女",
+        "text": "本節目內容僅供教育與研究，不構成投資建議、買賣邀約或報酬保證。任何投資都可能發生重大虧損，請自行評估風險承受度、資金期限與現金流。下集見。"
       }
     ],
     "slides": [
@@ -47,7 +59,7 @@
         "visual_type": "broll",
         "composition": "side_panel",
         "visual_query": "Bitcoin market selloff trading floor red screens investors trading cryptocurrency",
-        "visual_prompt": "Documentary footage of a professional trading floor during a sharp Bitcoin selloff, realistic monitors, no fabricated headlines or logos",
+        "visual_prompt": "Documentary realistic footage or research setting illustrating Bitcoin market selloff trading floor red screens investors trading cryptocurrency, no fabricated events or vector illustration",
         "motion": "slow_zoom_in",
         "overlay_text": "",
         "emphasis_words": [],
@@ -106,7 +118,7 @@
         "visual_type": "chart",
         "composition": "data_panel",
         "visual_query": "Bitcoin on chain whale accumulation analytics dashboard BTC wallet balances chart",
-        "visual_prompt": "Realistic analyst workstation showing a clearly labeled Bitcoin on-chain balance chart, documentary finance research setting",
+        "visual_prompt": "Documentary realistic footage or research setting illustrating Bitcoin on chain whale accumulation analytics dashboard BTC wallet balances chart, no fabricated events or vector illustration",
         "motion": "slow_zoom_out",
         "overlay_text": "",
         "emphasis_words": [],
@@ -150,7 +162,7 @@
             "label": "12/4 ETF 淨流量",
             "value": "-$535.7M",
             "detail": "美國現貨 BTC ETF",
-            "source": "Farside 數據彙整，截至 2026-12-04"
+            "source": "Farside 數據彙整"
           },
           {
             "label": "五個完整交易日",
@@ -175,7 +187,7 @@
         "visual_type": "chart",
         "composition": "data_panel",
         "visual_query": "US spot Bitcoin ETF trading institutional fund flows financial data screen",
-        "visual_prompt": "Documentary close-up of institutional ETF flow data on financial analyst monitors, clean legible negative flow chart",
+        "visual_prompt": "Documentary realistic footage or research setting illustrating US spot Bitcoin ETF trading institutional fund flows financial data screen, no fabricated events or vector illustration",
         "motion": "pan_left",
         "overlay_text": "",
         "emphasis_words": [],
@@ -223,7 +235,7 @@
         "visual_type": "broll",
         "composition": "side_panel",
         "visual_query": "Strategy corporate Bitcoin treasury office public company financial filing SEC documents",
-        "visual_prompt": "Realistic corporate finance analyst reviewing public company SEC filing and Bitcoin treasury figures, neutral documentary shot",
+        "visual_prompt": "Documentary realistic footage or research setting illustrating Strategy corporate Bitcoin treasury office public company financial filing SEC documents, no fabricated events or vector illustration",
         "motion": "slow_zoom_in",
         "overlay_text": "",
         "emphasis_words": [],
@@ -271,7 +283,7 @@
         "visual_type": "broll",
         "composition": "split_compare",
         "visual_query": "SEC EDGAR institutional 13F filing financial analyst computer documents",
-        "visual_prompt": "Close-up of institutional investor reviewing SEC 13F filing on desktop, documentary realism, no invented company statements",
+        "visual_prompt": "Documentary realistic footage or research setting illustrating SEC EDGAR institutional 13F filing financial analyst computer documents, no fabricated events or vector illustration",
         "motion": "pan_right",
         "overlay_text": "",
         "emphasis_words": [],
@@ -311,7 +323,7 @@
         "visual_type": "broll",
         "composition": "split_compare",
         "visual_query": "Bitcoin blockchain transaction data wallet age distribution analytics dashboard",
-        "visual_prompt": "Documentary visual of blockchain analyst comparing wallet balance cohorts and coin age distribution charts",
+        "visual_prompt": "Documentary realistic footage or research setting illustrating Bitcoin blockchain transaction data wallet age distribution analytics dashboard, no fabricated events or vector illustration",
         "motion": "slow_zoom_out",
         "overlay_text": "",
         "emphasis_words": [],
@@ -350,7 +362,7 @@
         ],
         "layout": "process_flow",
         "flow_steps": [
-          "辨識暴露的公鑰與高風險系統",
+          "辨識暴露公鑰與高風險系統",
           "設計並審查後量子簽章",
           "測試節點、錢包與遷移流程",
           "經治理後逐步部署主網"
@@ -360,7 +372,7 @@
         "visual_type": "broll",
         "composition": "process_diagram",
         "visual_query": "post quantum cryptography research laboratory quantum computing hardware cryptography engineering",
-        "visual_prompt": "Real quantum computing research laboratory with engineers and cryptography workstation, documentary realistic, no science fiction imagery",
+        "visual_prompt": "Documentary realistic footage or research setting illustrating post quantum cryptography research laboratory quantum computing hardware cryptography engineering, no fabricated events or vector illustration",
         "motion": "slow_zoom_in",
         "overlay_text": "",
         "emphasis_words": [],
@@ -395,12 +407,95 @@
         ]
       },
       {
+        "big": "鏈上轉帳不等於公開市場買進",
+        "lines": [
+          "地址移動不會標註買賣方向",
+          "交易所與託管錢包可能整併",
+          "要追蹤來源、目的與後續持有"
+        ],
+        "layout": "evidence",
+        "flow_steps": [],
+        "metrics": [],
+        "chart": null,
+        "visual_type": "broll",
+        "composition": "data_panel",
+        "visual_query": "Bitcoin blockchain explorer large BTC transaction inputs outputs wallet address analytics",
+        "visual_prompt": "Documentary realistic footage or research setting illustrating Bitcoin blockchain explorer large BTC transaction inputs outputs wallet address analytics, no fabricated events or vector illustration",
+        "motion": "pan_left",
+        "overlay_text": "",
+        "emphasis_words": [],
+        "source_sections": [
+          "第八幕：鏈上大額轉帳，為什麼不能直接叫做買進？"
+        ],
+        "dialogue": [
+          {
+            "role": "男",
+            "text": "[analytical] 很多社群貼文會截圖一筆幾千枚 BTC 的轉帳，配上一句「巨鯨抄底」。但比特幣鏈上只記錄輸入、輸出與地址，不會在交易旁邊寫上買進或賣出。一筆大額 BTC 從地址 A 移到地址 B，可能是交易所充值，也可能是冷錢包搬家、託管商更換地址、同一個人整理 UTXO，甚至是 OTC 交易交割。只有看到幣移動，不能知道它有沒有在公開市場成交，更不能知道買方是誰、成本是多少、是否打算長期持有。"
+          },
+          {
+            "role": "女",
+            "text": "判讀至少要分四層。第一，看來源與目的地址是否有可信的實體標籤；第二，確認是否流入交易所，因為流入可能增加可售供給，也可能只是託管調整；第三，追蹤目的地址後續是否持續持有，還是很快又轉出；第四，搭配交易所淨流量、現貨成交與地址群餘額，避免只看單筆交易。若地址在價格下跌時增加餘額，資金來源能追溯到交易所提幣，之後數週仍沒有大量轉出，這會比一筆無法辨識的巨額轉帳更接近累積證據，但仍不能證明買方身份與動機。"
+          },
+          {
+            "role": "男",
+            "text": "所以「某地址提走五千枚 BTC」跟「某機構花兩億美元買進五千枚 BTC」不是同一件事。前者是鏈上可見的資產移動，後者還需要成交或申報資料佐證。本汪差點把搬家車當成新屋主了。"
+          },
+          {
+            "role": "女",
+            "text": "交易所也可能在鏈下完成客戶買賣，鏈上只在熱錢包與冷錢包間調整資產；也可能一次整併成大地址，讓餘額突然跨過巨鯨門檻。地址群淨變化是觀察指標，不是實名買家名單。若來源平台沒有公開實體調整方法，數據就應標示為地址層級，而不是機構層級。"
+          }
+        ]
+      },
+      {
+        "big": "四萬美元區域買盤仍缺實名證據",
+        "lines": [
+          "已證實累積窗口到 11/21",
+          "尚無可交叉驗證的 12 月買家名單",
+          "不把匿名轉帳冒充機構買進"
+        ],
+        "layout": "comparison",
+        "flow_steps": [],
+        "metrics": [],
+        "chart": null,
+        "visual_type": "broll",
+        "composition": "split_compare",
+        "visual_query": "Bitcoin market research analyst verifying on chain transaction timestamps public filings",
+        "visual_prompt": "Documentary realistic footage or research setting illustrating Bitcoin market research analyst verifying on chain transaction timestamps public filings, no fabricated events or vector illustration",
+        "motion": "slow_zoom_in",
+        "overlay_text": "",
+        "emphasis_words": [],
+        "source_sections": [
+          "第九幕：四萬美元區域的即時買盤，哪些證據還不夠？"
+        ],
+        "dialogue": [
+          {
+            "role": "女",
+            "text": "[debate] 這裡必須直接回答：有沒有公開紀錄能證明某個長期持有者或巨鯨，在價格下殺到四萬多美元時仍然買進？截至十二月六日，我們找到的是巨鯨地址群在九月三十日至十一月二十一日，從約八萬四千美元跌到五萬五千美元附近的期間，餘額增加十二萬一千一百一十七枚。這是有日期、有數值、有研究來源的逆勢累積證據；但資料窗口沒有延伸到十二月初四萬二千美元附近的最低報導截點。因此，不能把十一月的累積數字說成十二月四萬美元價位的買進紀錄。"
+          },
+          {
+            "role": "男",
+            "text": "那有沒有某個已知姓名的大戶，公開說自己在四萬二千美元附近買了多少？或者有一筆鏈上交易能確定是他買的？"
+          },
+          {
+            "role": "女",
+            "text": "目前沒有找到足以交叉驗證、能同時確認身份、成交價格、數量與交易時間的公開資料，所以不能列出「四萬美元抄底大戶排行榜」。有些公司會在買進後才公告，有些申報是季末資料，有些鏈上地址沒有可靠身份標籤。若把匿名地址、交易所內部轉帳或十一月數據改寫成十二月四萬美元買進，就是錯誤資訊。這集寧可留下資料缺口，也不拿猜測冒充證據。"
+          },
+          {
+            "role": "男",
+            "text": "本汪知道觀眾最想看「誰在四萬二千美元買進」的名單，但如果資料不能證明，就不該硬做。沒有名字的空白，比亂填一個名字更誠實。"
+          },
+          {
+            "role": "女",
+            "text": "目前證據可分三級：第一級是公司公告、SEC 文件或基金正式流量，能確認主體持倉或申贖；第二級是 CryptoQuant 等研究平台公布、具明確口徑的地址群餘額變化，能支持群體累積但不能實名；第三級是單筆大額轉帳或社群截圖，只能作為待查線索。未來要更新四萬美元區域買盤，應優先尋找十二月五日以後的交易所流出、累積地址變化、企業 8-K 或正式公告，並核對時間戳與價格來源。"
+          }
+        ]
+      },
+      {
         "big": "回歸正軌要有四項確認",
         "lines": [
           "ETF 賣壓逐步收斂",
           "現貨需求與巨鯨累積持續",
-          "企業財庫融資健康",
-          "抗量子升級真正落地"
+          "企業財庫融資健康、抗量子升級落地"
         ],
         "layout": "evidence",
         "flow_steps": [],
@@ -409,12 +504,12 @@
         "visual_type": "broll",
         "composition": "side_panel",
         "visual_query": "Bitcoin long term market recovery institutional research analyst global finance trading data",
-        "visual_prompt": "Documentary wide shot of analyst desk comparing Bitcoin spot demand, institutional flows and protocol development milestones",
+        "visual_prompt": "Documentary realistic footage or research setting illustrating Bitcoin long term market recovery institutional research analyst global finance trading data, no fabricated events or vector illustration",
         "motion": "pan_up",
         "overlay_text": "",
         "emphasis_words": [],
         "source_sections": [
-          "第八幕：比特幣終將回歸正軌？真正的判斷要看哪些條件重新成立"
+          "第十幕：比特幣終將回歸正軌？真正的判斷要看哪些條件重新成立"
         ],
         "dialogue": [
           {
@@ -444,54 +539,6 @@
           {
             "role": "女",
             "text": "這才是重點。不要把巨鯨當成保證獲利的導航，也不要把量子風險當成明天就會發生的末日。先驗證，再判斷；先看證據，再決定自己的風險承受度。"
-          }
-        ]
-      },
-      {
-        "big": "有人買，不等於底部已確立",
-        "lines": [
-          "逆勢承接是線索，不是保證",
-          "比特幣長期價值需要持續被證明",
-          "紀律與風險管理不可省略"
-        ],
-        "layout": "quote",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "full_bleed",
-        "visual_query": "Bitcoin physical coin on desk beside market research notes financial analyst documentary",
-        "visual_prompt": "Tasteful realistic macro shot of a physical Bitcoin token beside printed market charts and research notes, neutral light",
-        "motion": "slow_zoom_out",
-        "overlay_text": "",
-        "emphasis_words": [],
-        "source_sections": [
-          "結語：有人在買，不等於市場已經安全；長期價值需要持續被證明"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "[serious] 今天的答案是：不是所有人都在賣。鏈上大型地址群在價格下跌期間出現明顯累積，部分企業財庫仍有購入，部分傳統機構也透過 ETF 增加曝險。但 ETF 資金流出、長期持有者供給下降與宏觀風險，提醒我們市場還沒有出現全面一致的需求復甦。"
-          },
-          {
-            "role": "女",
-            "text": "量子威脅是需要認真處理的技術挑戰，不是已經證實的比特幣破解事件。未來能否回歸正軌，要看市場需求是否恢復、籌碼累積是否持續、企業融資是否健康，以及後量子遷移能否經過公開審查與主網部署。這些條件都需要時間與證據。"
-          },
-          {
-            "role": "男",
-            "text": "如果你喜歡這種把市場傳言拆成數據、把技術風險拆成工程問題的深度研究，記得訂閱《幣看深潛》。我們不替市場喊方向，只陪你把重要的問題看清楚。"
-          },
-          {
-            "role": "女",
-            "text": "本節目內容僅供教育與研究，不構成投資建議、買賣邀約或報酬保證。任何投資都可能發生重大虧損，請自行評估風險承受度、資金期限與現金流。下集見。"
-          },
-          {
-            "role": "女",
-            "text": "研究來源與原始資料（非口播附錄）\n1. Reuters，2026-12-03，Crypto prices sink as US tech companies sound quantum-security alarm： https://www.reuters.com/legal/government/crypto-prices-sink-us-tech-companies-sound-quantum-security-alarm-2026-12-03/\n2. The Wall Street Journal，2026-12-05，Bitcoin Falls Under $50,000 on Mounting Encryption-Security Concerns： https://www.wsj.com/finance/currencies/bitcoin-falls-on-mounting-encryption-security-concerns-cdb50de3\n3. Barron's，2026-12-06，Bitcoin Plunges to Nearly Three-Year Low as AI and Quantum Warnings Spark Encryption Fears： https://www.barrons.com/articles/bitcoin-price-ai-quantum-3c945808\n4. CryptoQuant，2026-11-27，Q4 Whale Playbook: Accumulating： https://cryptoquant.com/insights/research/6b09826595404f64aada3190-27-November-2026-Q4-Whale-Playbook-Accumulating-Supported-By-CoinRabbit\n5. CryptoQuant，2026-12-01，Demand Is Still Weak: Bitcoin After $55K： https://cryptoquant.com/ko/insights/research/6b0ef46c4d8f4544a31d7e58-01-December-2026-Demand-Is-Still-Weak-Bitcoin-After-55K\n6. Farside Investors ETF flow data（由公開追蹤頁面整理），資料截至 2026-12-04：https://bitcoinalmanack.com/etfs/bitcoin-etf-flow-tracker/\n7. Gammon Capital，Digital-Asset Treasury Tracker，資料截至 2026-12-05：https://gammoncap.com/intelligence/\n8. SEC EDGAR，Strategy Inc. Form 8-K，2026-10-26，持有量截至 2026-10-25：https://www.sec.gov/Archives/edgar/data/1050446/000119312526431146/mstr-20261026.htm\n9. CoinGlass，Bitcoin Long-Term Holder Supply，資料截至 2026-12-04：https://www.coinglass.com/pro/onchain/bitcoin-long-term-holder-holdings\n10. NIST，Statement on Implications of Recent Research on Cryptographic Security，2026-12-03：https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security\n11. The Orange Paper，SEC EDGAR 13F ETF holdings aggregation，Q3 2026 snapshot（彙整來源，非鏈上直接持幣證明）：https://theorangepaper.com/bitcoin-etfs\n12. CryptoQuant，Weekly Reports，2026-12-01 研究摘要索引：https://cryptoquant.com/insights/research"
-          },
-          {
-            "role": "女",
-            "text": "資料限制與編輯註記\n- 2026-12-05 WSJ 約 49,752 美元與 2026-12-06 Barron's 約 42,300 美元是各自報導截點的市場數字，不代表同一交易所的同一根 K 線；口播刻意保留「約」與日期。\n- CryptoQuant 的 121,117 BTC 是 1k–10k BTC 地址群餘額變化，不是經實體調整後的個人或機構淨買入總額。地址可能包含交易所、託管商與其他服務商。\n- ETF 流量是基金份額申購贖回的淨額，不能代表整個機構市場的完整交易；資料平台對最新日期可能有修訂。\n- Gammon Capital 的企業財庫數字是追蹤平台彙總值，購入與處分合計均有涵蓋，並非每筆交易都能在本稿中逐一列出公司及原始申報。\n- 13F 是季末證券持倉申報，且 ETF 持倉的 BTC 等值是換算口徑，不代表申報者直接持有鏈上 BTC，也不代表十二月即時買入。\n- CoinGlass 長期持有者供給採約 155 天幣齡分類；指標有時間落後，供給下降不等於所有長期持有人恐慌拋售。\n- NIST 聲明要求加速後量子遷移，但沒有宣告比特幣已被量子電腦破解。BIP 提案、研究方向、測試網與主網啟用必須分開。\n- 「比特幣終將回歸正軌」是本集的條件式核心論點：若需求恢復、治理與安全遷移成功，長期價值命題仍可能延續；這不是價格保證或確定性預測。"
           }
         ]
       }
