@@ -1,6 +1,7 @@
 import json
 import os
 import subprocess
+import tempfile
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -113,6 +114,26 @@ def main():
     # ── 3. 呼叫 Gemini AI 產製逐字稿與對話腳本 ────────────────
     print("[3/5] 呼叫 Gemini 生成雙人對話腳本與摘要...")
     sdata = script_writer.generate_script(mdata, dca_data, config)
+    editorial_chart_dir = tempfile.TemporaryDirectory(prefix="daily_editorial_charts_")
+    for slide_index, slide in enumerate(sdata.get("visual_slides") or [], 1):
+        chart_spec = slide.get("chart_spec") if isinstance(slide, dict) else None
+        if not isinstance(chart_spec, dict):
+            continue
+        try:
+            chart_path = chart_maker.generate_editorial_chart(
+                chart_spec, slide, mdata,
+                os.path.join(editorial_chart_dir.name, f"editorial_{slide_index:02d}.png"),
+            )
+            if chart_path:
+                slide["chart_path"] = chart_path
+                slide["visual_type"] = "chart"
+                slide["composition"] = "chart_support"
+                print(
+                    f"[Editorial Chart] S{slide_index}｜"
+                    f"{chart_spec.get('dataset')} / {chart_spec.get('chart_type')}｜{chart_path}"
+                )
+        except Exception as error:
+            print(f"[Editorial Chart] S{slide_index} 略過：{type(error).__name__}: {error}")
     if sdata.get("slide_count"):
         config["SLIDE_COUNT"] = int(sdata["slide_count"])
 
@@ -139,6 +160,7 @@ def main():
             print(f"[Shorts] 短片渲染完成：{short_video_path}")
     finally:
         tech_chart_dir.cleanup()
+        editorial_chart_dir.cleanup()
 
     # Both outputs are registered by their renderers; the core owns the episode aggregate.
     broll_report = production_core.write_broll_episode_report("daily_broll_manifest.json")

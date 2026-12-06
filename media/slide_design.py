@@ -25,7 +25,12 @@ def normalize_slide_design(slide, index=1):
     explicit_layout_type = requested in LAYOUT_TYPES and source.get("_layout_type_explicit") is not False
     legacy = _text(source.get("layout"), 32).lower()
     if not explicit_layout_type:
-        requested = LEGACY_LAYOUTS.get(legacy, "metric_cards" if (source.get("chart") or source.get("chart_type") or source.get("chart_path")) else "quote_impact")
+        requested = LEGACY_LAYOUTS.get(
+            legacy,
+            legacy if legacy in LAYOUT_TYPES else
+            "metric_cards" if (source.get("chart") or source.get("chart_type") or source.get("chart_path"))
+            else "quote_impact",
+        )
     raw = source.get("visual_elements")
     raw = raw if isinstance(raw, dict) else {}
     elements = {}
