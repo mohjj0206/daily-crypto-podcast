@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import time
 import presentation
 from scripts.production import is_test_mode, youtube_upload_enabled
 from media.ffmpeg_utils import verify_media_output
@@ -166,45 +167,91 @@ def _accepted_upload(response, asset):
     return video_id, upload_status
 
 
-def _confirm_upload_status(youtube, video_id, asset):
-    try:
-        listed = youtube.videos().list(
-            part="status,processingDetails",
-            id=video_id,
-        ).execute()
-    except Exception as error:
-        _fail_upload(asset, error)
-    items = (listed or {}).get("items") or []
-    if not items:
-        _fail_upload(
-            asset,
-            RuntimeError(f"videos.list 查無 {video_id}，無法確認上傳狀態：{listed!r}"),
+def _confirm_upload_status(
+    youtube, video_id, asset, *, wait_seconds=None, poll_interval_seconds=None
+):
+    """Confirm acceptance, then poll processing without treating pending as failure."""
+    if wait_seconds is None:
+        try:
+            wait_seconds = float(os.environ.get("YOUTUBE_PROCESSING_WAIT_SECONDS", "300"))
+        except (TypeError, ValueError):
+            wait_seconds = 300.0
+    if poll_interval_seconds is None:
+        try:
+            poll_interval_seconds = float(
+                os.environ.get("YOUTUBE_PROCESSING_POLL_INTERVAL_SECONDS", "15")
+            )
+        except (TypeError, ValueError):
+            poll_interval_seconds = 15.0
+    wait_seconds = max(0.0, min(1800.0, float(wait_seconds)))
+    poll_interval_seconds = max(1.0, min(60.0, float(poll_interval_seconds)))
+    deadline = time.monotonic() + wait_seconds
+    last_upload_status = ""
+    last_processing_status = ""
+
+    while True:
+        try:
+            listed = youtube.videos().list(
+                part="status,processingDetails",
+                id=video_id,
+            ).execute()
+        except Exception as error:
+            _fail_upload(asset, error)
+        items = (listed or {}).get("items") or []
+        if not items:
+            _fail_upload(
+                asset,
+                RuntimeError(f"videos.list 查無 {video_id}，無法確認上傳狀態：{listed!r}"),
+            )
+
+        status = items[0].get("status") or {}
+        processing = items[0].get("processingDetails") or {}
+        upload_status = str(status.get("uploadStatus") or "")
+        processing_status = str(processing.get("processingStatus") or "")
+        last_upload_status = upload_status
+        last_processing_status = processing_status
+
+        failed = upload_status in {"failed", "rejected", "deleted"} or processing_status in {
+            "failed", "terminated",
+        }
+        if failed or upload_status not in {"uploaded", "processed"}:
+            reason = (
+                status.get("failureReason")
+                or status.get("rejectionReason")
+                or processing.get("processingFailureReason")
+                or ""
+            )
+            _fail_upload(
+                asset,
+                RuntimeError(
+                    f"YouTube 上傳狀態無法確認：{video_id} uploadStatus={upload_status or 'missing'} "
+                    f"processingStatus={processing_status or 'missing'} reason={reason} status={status!r}"
+                ),
+            )
+
+        if upload_status == "processed" or processing_status == "succeeded":
+            print(
+                f"{asset} 已完成 YouTube 處理：{video_id} "
+                f"uploadStatus={upload_status} processingStatus={processing_status or 'succeeded'}"
+            )
+            return video_id
+
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
+        print(
+            f"{asset} 已上傳，YouTube 仍在處理：{video_id} "
+            f"uploadStatus={upload_status} processingStatus={processing_status or 'pending'} "
+            f"；{remaining:.0f} 秒後再確認。"
         )
-    status = items[0].get("status") or {}
-    processing = items[0].get("processingDetails") or {}
-    upload_status = str(status.get("uploadStatus") or "")
-    processing_status = str(processing.get("processingStatus") or "")
-    failed = upload_status in {"failed", "rejected", "deleted"} or processing_status in {
-        "failed",
-        "terminated",
-    }
-    if failed or upload_status not in {"uploaded", "processed"}:
-        reason = (
-            status.get("failureReason")
-            or status.get("rejectionReason")
-            or processing.get("processingFailureReason")
-            or ""
-        )
-        _fail_upload(
-            asset,
-            RuntimeError(
-                f"YouTube 上傳狀態無法確認：{video_id} uploadStatus={upload_status or 'missing'} "
-                f"processingStatus={processing_status or 'missing'} reason={reason} status={status!r}"
-            ),
-        )
+        time.sleep(min(poll_interval_seconds, remaining))
+
+    # A timeout means YouTube accepted the file but has not finished transcoding.
+    # Keep the upload successful and expose the pending state clearly in logs.
     print(
-        f"{asset} 上傳狀態已確認：{video_id} "
-        f"uploadStatus={upload_status} processingStatus={processing_status or 'pending'}"
+        f"[YouTube Processing Pending] {asset} 已成功上傳但尚未完成轉檔：{video_id} "
+        f"uploadStatus={last_upload_status} processingStatus={last_processing_status or 'pending'} "
+        f"；可稍後於 YouTube Studio 確認。"
     )
     return video_id
 

@@ -619,5 +619,65 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
         self.assertFalse(youtube_uploader._is_auth_error(RuntimeError("temporary network error")))
 
 
+    def test_upload_status_polls_until_youtube_processing_succeeds(self):
+        youtube = mock.Mock()
+        youtube.videos.return_value.list.return_value.execute.side_effect = [
+            {"items": [{
+                "status": {"uploadStatus": "uploaded"},
+                "processingDetails": {"processingStatus": "processing"},
+            }]},
+            {"items": [{
+                "status": {"uploadStatus": "uploaded"},
+                "processingDetails": {"processingStatus": "succeeded"},
+            }]},
+        ]
+        with mock.patch("youtube_uploader.time.sleep") as sleep, \
+             mock.patch("builtins.print"):
+            result = youtube_uploader._confirm_upload_status(
+                youtube, "aB3_xYz-901", "主片",
+                wait_seconds=30, poll_interval_seconds=2,
+            )
+        self.assertEqual(result, "aB3_xYz-901")
+        self.assertEqual(youtube.videos.return_value.list.call_count, 2)
+        sleep.assert_called_once_with(2)
+
+    def test_upload_status_timeout_reports_pending_without_marking_upload_failed(self):
+        youtube = mock.Mock()
+        youtube.videos.return_value.list.return_value.execute.return_value = {
+            "items": [{
+                "status": {"uploadStatus": "uploaded"},
+                "processingDetails": {"processingStatus": "processing"},
+            }]
+        }
+        with mock.patch("builtins.print") as output:
+            result = youtube_uploader._confirm_upload_status(
+                youtube, "aB3_xYz-901", "主片", wait_seconds=0,
+            )
+        self.assertEqual(result, "aB3_xYz-901")
+        self.assertTrue(any(
+            "[YouTube Processing Pending]" in str(call)
+            for call in output.call_args_list
+        ))
+
+    def test_upload_status_fails_when_youtube_reports_processing_failure(self):
+        youtube = mock.Mock()
+        youtube.videos.return_value.list.return_value.execute.return_value = {
+            "items": [{
+                "status": {"uploadStatus": "uploaded"},
+                "processingDetails": {
+                    "processingStatus": "failed",
+                    "processingFailureReason": "codec",
+                },
+            }]
+        }
+        with mock.patch("youtube_uploader._fail_upload", side_effect=RuntimeError("processing failed")) as fail:
+            with self.assertRaisesRegex(RuntimeError, "processing failed"):
+                youtube_uploader._confirm_upload_status(
+                    youtube, "aB3_xYz-901", "主片", wait_seconds=0,
+                )
+        fail.assert_called_once()
+
+
+
 if __name__ == "__main__":
     unittest.main()
