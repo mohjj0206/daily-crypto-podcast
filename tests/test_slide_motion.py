@@ -76,7 +76,8 @@ class SlideMotionTests(unittest.TestCase):
         self.assertIn("duration:9000", script)
         self.assertIn("iterations:Math.max(1, Math.ceil(duration / 9))", script)
         daily_script = build_motion_script(60, "daily", "pan_left")
-        self.assertIn("duration:duration*1000", daily_script)
+        self.assertIn("duration:18000", daily_script)
+        self.assertIn("iterations:Math.max(1, Math.ceil(duration / 18))", daily_script)
 
     def test_script_animates_charts_metrics_and_process_layouts(self):
         script = build_motion_script(18, "story", "auto")

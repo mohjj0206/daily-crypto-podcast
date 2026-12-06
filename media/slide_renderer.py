@@ -1599,7 +1599,34 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
         arrow.classList.toggle("is-flow-active", visible);
       }});
     }}
-    window.prepareSlideLayout = () => apply(initialIndex);
+    window.prepareSlideLayout = () => {{
+      // Measure every reveal state, not only the first point. Later narration
+      // points may be much longer or cumulative layouts may retain earlier cards.
+      // Font reductions are intentionally cumulative so one stable type scale
+      // fits the worst state throughout the complete slide.
+      const stateFailures = [];
+      for (let revealIndex = 0; revealIndex < nodes.length; revealIndex++) {{
+        apply(revealIndex);
+        const fits = typeof window.fitSlideLayout === "function"
+          ? window.fitSlideLayout() : true;
+        if (!fits) {{
+          stateFailures.push({{
+            reveal_index: revealIndex,
+            failure: window.__slideLayoutFailure
+              ? JSON.parse(JSON.stringify(window.__slideLayoutFailure)) : null
+          }});
+        }}
+      }}
+      apply(initialIndex);
+      const initialFits = typeof window.fitSlideLayout === "function"
+        ? window.fitSlideLayout() : true;
+      window.__slideLayoutStateAudit = {{
+        checked_state_count: nodes.length,
+        failed_state_count: stateFailures.length,
+        failed_states: stateFailures
+      }};
+      return !!initialFits && stateFailures.length === 0;
+    }};
     window.resetSlideRevealClock = () => {{
       clockOffset = (performance.now() - start) / 1000;
       apply(-1);

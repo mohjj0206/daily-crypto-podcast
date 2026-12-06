@@ -190,14 +190,20 @@ def build_motion_script(duration, mode="daily", motion="auto", transition="auto"
       // Camera movement is reserved for real photographic/video media.
       // Native slide regions and content cards never receive automatic camera
       // transforms; purposeful reveal animations below remain enabled.
+      // Daily slides often stay on screen for 80–150 seconds. A single
+      // duration-length pan is almost imperceptible; use restrained alternating
+      // camera cycles so the footage keeps breathing without abrupt loop resets.
       const cameraOptions = mode === "story" ? {
         duration:9000,
         iterations:Math.max(1, Math.ceil(duration / 9)),
         direction:"alternate",
         easing:"ease-in-out"
       } : {
-        duration:duration*1000,
-        easing:"linear"
+        // Daily B-roll needs visible but restrained movement across long scenes.
+        duration:18000,
+        iterations:Math.max(1, Math.ceil(duration / 18)),
+        direction:"alternate",
+        easing:"ease-in-out"
       };
       play(cameraTarget, cameraFrames(), cameraOptions);
     }

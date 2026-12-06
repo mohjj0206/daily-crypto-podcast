@@ -152,6 +152,29 @@ class ProductionOrchestratorTests(unittest.TestCase):
                              "narration_without_visual_coverage")
             require_publish_ready(report_path, pipeline="daily")
 
+    def test_daily_publish_gate_blocks_sustained_layout_repetition(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "qa.json")
+            report = {
+                "pipeline": "daily",
+                "technical_status": "passed",
+                "publish_ready": True,
+                "outputs": {"main": {
+                    "status": "passed",
+                    "production_quality_audit": {
+                        "status": "warning",
+                        "dimensions": {
+                            "visual_layout_diversity": {"status": "warning"}
+                        }
+                    }
+                }},
+                "main_visual_publish_blockers": [],
+            }
+            with open(path, "w", encoding="utf-8") as handle:
+                json.dump(report, handle)
+            with self.assertRaisesRegex(RuntimeError, "visual_dimension_visual_layout_diversity"):
+                require_publish_ready(path, pipeline="daily")
+
     def test_publish_gate_keeps_visual_diversity_and_clip_warnings_advisory(self):
         with tempfile.TemporaryDirectory() as directory:
             path = os.path.join(directory, "qa.json")

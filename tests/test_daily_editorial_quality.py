@@ -81,6 +81,25 @@ class DailyEditorialQualityTests(unittest.TestCase):
         self.assertNotIn("rate=", ssml)
         self.assertIn("pitch=", ssml)
 
+    def test_psychology_daily_format_uses_ten_visual_scenes(self):
+        slides = presentation.plan_daily_slides(
+            {}, False, {"id": "psychology_flow", "title": "市場心理與籌碼博弈"}
+        )
+        self.assertEqual(len(slides), 10)
+
+    def test_daily_slide_can_reveal_four_evidence_beats(self):
+        slides = [{"title": "市場結構的變化", "layout": "impact_quote"}]
+        script = (
+            "[SLIDE_1]\n"
+            "男：[serious] 第一個市場證據正在出現。\n"
+            "女：[data] 第二個觀察訊號值得留意。\n"
+            "男：[serious] 第三個變化正在擴大。\n"
+            "女：[data] 第四個風險需要持續確認。\n"
+            "男：[serious] 第五個結果仍然未知。"
+        )
+        presentation.fill_slide_bodies_from_narration(slides, script)
+        self.assertEqual(len(slides[0]["_body_timeline"]), 4)
+
     def test_daily_layout_fallback_can_select_all_eight_canonical_types(self):
         cases = [
             ({"title": "一句核心結論"}, "quote_impact"),
@@ -158,6 +177,31 @@ class DailyEditorialQualityTests(unittest.TestCase):
         self.assertIsNone(generate_editorial_chart(
             {"dataset": "btc_price", "chart_type": "line"}, {}, {"daily_histories": {}}, "unused.png"
         ))
+
+    def test_unspoken_optional_number_does_not_collapse_valid_process_layout(self):
+        slides = [{
+            "title": "抵押品追繳如何逐步發生",
+            "layout_type": "process_flow",
+            "layout": "process_flow",
+            "_layout_type_explicit": True,
+            "visual_elements": {
+                "steps": [
+                    {"label": "第一步", "detail": "抵押比率升高至 4.8%"},
+                    {"label": "第二步", "detail": "借款人必須補足抵押品"},
+                    {"label": "第三步", "detail": "貸方可能執行清算"},
+                ]
+            },
+        }]
+        script = (
+            "[SLIDE_1]\n"
+            "女：[data] 抵押品價值下降後，借款人必須補足抵押品，"
+            "否則貸方可能執行清算。"
+        )
+        presentation.fill_slide_bodies_from_narration(slides, script)
+        self.assertEqual(slides[0]["layout_type"], "process_flow")
+        self.assertEqual(slides[0]["_visual_number_alignment"]["status"], "sanitized")
+        self.assertEqual(len(slides[0]["visual_elements"]["steps"]), 2)
+        self.assertNotIn("4.8", str(slides[0]["visual_elements"]))
 
     def test_narration_rejects_numeric_editorial_title_not_spoken(self):
         slides = [{

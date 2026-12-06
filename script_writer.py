@@ -500,7 +500,7 @@ def generate_script(mdata, dca_data, config):
     # because the editorial model returned an over-aggressive shortlist.
     # Restore omitted source candidates in their original ranking until a
     # minimum narrative breadth is reached; never fabricate new subjects.
-    minimum_daily_slides = min(candidate_count, 8)
+    minimum_daily_slides = min(candidate_count, 10)
     if len(selected_plan) < minimum_daily_slides:
         for source_slot, candidate in enumerate(visual_candidates, 1):
             if source_slot in used_slots:
