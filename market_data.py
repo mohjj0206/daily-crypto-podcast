@@ -321,9 +321,12 @@ def fetch_all_market_data(now_tw, is_test):
     coins_summary = "\n".join(coins_lines)
 
     fear_report = (
-        f"今日 {today_fng['value']} ({today_fng['value_classification']})"
+        f"最新公布 {today_fng['data_date_utc']} UTC："
+        f"{today_fng['value']} ({today_fng['value_classification']})｜"
+        f"來源 {today_fng.get('source', '未知')}｜"
+        f"觀測時間 {today_fng.get('observed_at_utc', '')}"
         + (
-            f" / 昨日 {yest_fng['value']} ({yest_fng['value_classification']})"
+            f" / 前次 {yest_fng['value']} ({yest_fng['value_classification']})"
             if yest_fng else ""
         )
         if today_fng else ""

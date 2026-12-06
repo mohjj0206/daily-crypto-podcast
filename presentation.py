@@ -236,7 +236,10 @@ def visual_style_for_format(format_id):
     """將節目形式轉成主影片整集視覺模板，未知模式採用紀錄片風格。"""
     return VISUAL_STYLE_BY_FORMAT.get(str(format_id or ""), "editorial")
 
-DAILY_LAYOUTS = ("impact_quote", "versus_clash", "chart_spotlight", "timeline_steps", "process_flow")
+DAILY_LAYOUTS = (
+    "quote_impact", "versus_split", "news_highlight", "metric_cards",
+    "process_flow", "timeline", "bar_comparison", "metric_spotlight",
+)
 
 DAILY_STORY_BEATS = {
     "debate": [
@@ -329,36 +332,44 @@ def opening_conflict_body(mdata):
 
 
 def assign_daily_layout(slide, index=0):
-    """依每頁內容性質與圖表類型，動態切換四大財經紀錄片／雜誌級視覺版型。"""
+    """依內容證據選擇八種正式版型；資料不足時退回引言，不為湊版型而硬套。"""
     slide = slide or {}
+    explicit = str(slide.get("layout_type") or "").strip().lower()
+    if explicit in DAILY_LAYOUTS:
+        return explicit
     chart = slide.get("chart")
     title = str(slide.get("title") or "")
     body = str(slide.get("body") or slide.get("content") or "")
-    layout_hint = str(slide.get("layout") or slide.get("visual_layout") or "").strip().lower()
-    role = slide.get("role") or ""
-
-    if chart in ("dual", "bars", "dca", "btc_structure", "btc_rsi", "gauge"):
-        return "chart_spotlight"
-    if layout_hint in {"process", "process_flow", "flow"}:
+    hint = str(slide.get("layout") or slide.get("visual_layout") or "").strip().lower()
+    context = title + " " + body
+    if hint in {"process", "process_flow", "flow"} or (
+        ("先" in context and "再" in context)
+        or any(word in context for word in ("流程", "傳導", "交易路徑", "如何運作", "生命週期", "第一步", "第二步"))
+    ):
         return "process_flow"
-    if layout_hint in {"timeline", "timeline_steps"}:
-        return "timeline_steps"
-    process_context = title + " " + body
-    has_ordered_sequence = "先" in process_context and "再" in process_context
-    if has_ordered_sequence or any(kw in process_context for kw in (
-        "三點", "一天", "條件", "驗證", "推演", "連鎖", "劇本", "步驟",
-        "流程", "傳導", "資金流", "交易路徑", "如何運作", "生命週期",
-        "先後順序", "從…到…", "第一步", "第二步",
+    if hint in {"timeline", "timeline_steps"} or any(word in context for word in (
+        "時間線", "歷程", "演進", "此前", "隨後", "之後", "同日", "階段",
+    )) or re.search(r"(?:19|20)\d{2}年|\d{1,2}月\d{1,2}日", context):
+        return "timeline"
+    if chart == "bars" or any(word in context for word in (
+        "漲跌幅比較", "幣種比較", "市值排名", "占比比較",
     )):
-        return "process_flow"
-    if chart == "summary" and role == "thermometer":
-        return "impact_quote"
-    if chart == "compare" or any(kw in title for kw in ("反駁", "對決", "迷思", "風險", "分歧", "多頭", "空頭", "利多")):
-        return "versus_clash"
-
-    # 其餘深度頁依序輪替（避開連續重複）
-    non_chart_layouts = ("impact_quote", "versus_clash", "timeline_steps")
-    return non_chart_layouts[index % len(non_chart_layouts)]
+        return "bar_comparison"
+    if any(word in context for word in ("新聞", "報導", "消息", "宣布", "監管", "機構", "協議")):
+        return "news_highlight"
+    if chart == "compare" or any(word in context for word in (
+        "對比", "分歧", "多空", "多頭", "空頭", "反方", "相較",
+    )):
+        return "versus_split"
+    if chart in ("dual", "dca") or any(word in context for word in ("多項指標", "數據總表", "指標一覽")):
+        return "metric_cards"
+    if chart in ("btc_structure", "btc_rsi", "gauge") or re.search(
+        r"\d+(?:\.\d+)?\s*(?:%|美元|USD|RSI|倍|點)", context, flags=re.I
+    ):
+        return "metric_spotlight"
+    if chart:
+        return "metric_cards"
+    return "quote_impact"
 
 
 def plan_daily_slides(mdata, show_dca, show_format, dca_body=""):
@@ -501,11 +512,15 @@ def fill_slide_bodies_from_narration(slides, full_script):
             raise RuntimeError(
                 f"第 {index} 張投影片的 [SLIDE_{index}] 沒有對應口播內容，停止輸出。"
             )
-        # 標題保留該頁口播開頭；內文則從整頁口播分布取樣，
-        # 避免只顯示前幾句，漏掉本頁後段才出現的時事、數據或風險。
-        slide["title"] = candidates[0]["text"]
+        # 保留總編輯選定的完整標題；只有上游沒有標題時才以口播首句補位。
+        if not str(slide.get("title") or "").strip():
+            slide["title"] = candidates[0]["text"]
         remaining_candidates = candidates[1:]
-        body_limit = 2 if slide.get("layout") == "versus_clash" else 3
+        is_versus = (
+            slide.get("layout") == "versus_clash"
+            or slide.get("layout_type") == "versus_split"
+        )
+        body_limit = 2 if is_versus else 3
         if len(remaining_candidates) <= body_limit:
             body_candidates = remaining_candidates
         elif body_limit == 1:
@@ -516,7 +531,7 @@ def fill_slide_bodies_from_narration(slides, full_script):
                 for position in range(body_limit)
             ]
             body_candidates = [remaining_candidates[position] for position in sample_indexes]
-        if slide.get("layout") == "versus_clash" and len(body_candidates) < 2:
+        if is_versus and len(body_candidates) < 2:
             # 證據不足時降級為單論點版型；不捏造第二個立場，也不因此中止整集。
             slide["layout"] = "impact_quote"
             print(
@@ -527,8 +542,44 @@ def fill_slide_bodies_from_narration(slides, full_script):
             body_candidates = candidates[:1]
         slide["body"] = "\n".join(item["text"] for item in body_candidates)
         slide["_body_timeline"] = body_candidates
+        slide["_narration_text"] = " ".join(item["text"] for item in candidates)
         slide["body_source"] = "narration_anchor_distributed"
-        slide["title_source"] = "narration_anchor_strict"
+        slide["title_source"] = "editorial_title_preserved" if slide.get("title") else "narration_anchor_fallback"
+        visual_blob = str(slide.get("visual_elements") or {}) + " " + str(slide.get("title") or "")
+        visual_numbers = {
+            token.replace(",", "").lstrip("+")
+            for token in re.findall(r"(?<![A-Za-z])[-+]?\d[\d,]*(?:\.\d+)?", visual_blob)
+        }
+        spoken_numbers = {
+            token.replace(",", "").lstrip("+")
+            for token in re.findall(r"(?<![A-Za-z])[-+]?\d[\d,]*(?:\.\d+)?", slide["_narration_text"])
+        }
+        missing_numbers = sorted(visual_numbers - spoken_numbers)
+        slide["_visual_number_alignment"] = {
+            "status": "passed" if not missing_numbers else "fallback",
+            "missing_numbers": missing_numbers,
+        }
+        if missing_numbers:
+            title_numbers = {
+                token.replace(",", "").lstrip("+")
+                for token in re.findall(r"(?<![A-Za-z])[-+]?\d[\d,]*(?:\.\d+)?", str(slide.get("title") or ""))
+            }
+            if title_numbers - spoken_numbers:
+                slide["title"] = candidates[0]["text"]
+                slide["title_source"] = "narration_fallback_numeric_mismatch"
+            slide["layout_type"] = "quote_impact"
+            slide["layout"] = "impact_quote"
+            slide["_layout_type_explicit"] = True
+            slide["visual_elements"] = {
+                "quote": candidates[0]["text"],
+                "supporting_points": [item["text"] for item in body_candidates],
+                "speaker_tag": "",
+                "asset_tag": "",
+            }
+            print(
+                f"[Slide Evidence Sync] 第 {index} 張簡報含未在口播出現的數字 "
+                f"{missing_numbers}；已改用逐字稿證據版型。"
+            )
     return slides
 
 
@@ -870,8 +921,8 @@ def pronounce_for_tts(text):
     return s
 
 
-def build_ssml_inner(text):
-    """逐段落、逐情緒標記、逐語意句產生 SSML；標記可在句中切換且會延續到下一個標記。"""
+def build_ssml_inner(text, uniform_audio_rate=False):
+    """Build emotion-aware SSML; Daily can leave rate control to audioConfig."""
     raw = str(text or "")
     rendered = []
 
@@ -897,9 +948,13 @@ def build_ssml_inner(text):
         spoken = re.sub(r"([，、])", r'\1<break time="90ms"/>', spoken)
         spoken = re.sub(r"([。！？!?])", r'\1<break time="200ms"/>', spoken)
         style = _EMOTION[emotion]
-        rendered.append(
+        prosody = (
+            f'<prosody pitch="{style["pitch"]}">'
+            if uniform_audio_rate else
             f'<prosody rate="{style["rate"]}" pitch="{style["pitch"]}">'
-            f'<break time="{style["break"]}"/>{spoken}</prosody>'
+        )
+        rendered.append(
+            prosody + f'<break time="{style["break"]}"/>{spoken}</prosody>'
         )
 
     for paragraph in raw.splitlines() or [raw]:

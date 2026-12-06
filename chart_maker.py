@@ -341,6 +341,145 @@ def generate_bars_chart(cdata, output_path="chart_bars.png"):
     return output_path
 
 
+def generate_editorial_chart(chart_spec, slide, mdata, output_path):
+    """Render an editorial chart only from existing, verified market time-series."""
+    import math
+
+    spec = chart_spec if isinstance(chart_spec, dict) else {}
+    dataset = str(spec.get("dataset") or "").strip().lower()
+    chart_type = str(spec.get("chart_type") or "line").strip().lower()
+    if dataset not in {
+        "btc_price", "eth_price", "btc_rsi", "major_coin_24h", "btc_eth_relative",
+        "stablecoin_mcap", "btc_spot_volume", "onchain_transfer_volume", "onchain_transactions",
+    }:
+        raise ValueError(f"Unsupported editorial chart dataset: {dataset}")
+    if chart_type not in {"line", "bar", "area"}:
+        raise ValueError(f"Unsupported editorial chart type: {chart_type}")
+    histories = (mdata or {}).get("daily_histories") or {}
+    cdata = (mdata or {}).get("cdata") or {}
+    series = []
+    if dataset in {"btc_price", "eth_price"}:
+        coin = "BTC" if dataset == "btc_price" else "ETH"
+        rows = (histories.get(coin) or [])[-120:]
+        if len(rows) < 8:
+            return None
+        series = [(coin, [row["date"] for row in rows], [float(row["close"]) for row in rows])]
+        period_label = f"最近 {len(rows)} 筆日線"
+        y_label = "USD"
+        chart_type = "line" if chart_type == "bar" else chart_type
+    elif dataset == "btc_rsi":
+        rows = (histories.get("BTC") or [])[-180:]
+        rsi = ((mdata or {}).get("btc_metrics") or {}).get("rsi_series") or []
+        aligned = [(row, float(value)) for row, value in zip(rows, rsi[-len(rows):]) if value is not None]
+        if len(aligned) < 8:
+            return None
+        series = [("BTC RSI", [row["date"] for row, _ in aligned], [value for _, value in aligned])]
+        period_label = f"最近 {len(aligned)} 筆 RSI 日線"
+        y_label = "RSI"
+        chart_type = "line" if chart_type == "bar" else chart_type
+    elif dataset == "major_coin_24h":
+        rows = [
+            (name, float(values[1])) for name, values in cdata.items()
+            if isinstance(values, (tuple, list)) and len(values) > 1
+            and isinstance(values[1], (int, float)) and math.isfinite(float(values[1]))
+        ]
+        if len(rows) < 2:
+            return None
+        period_label = "24H 漲跌幅"
+        y_label = "%"
+        chart_type = "bar"
+    elif dataset == "stablecoin_mcap":
+        history = ((mdata or {}).get("stablecoin_changes") or {}).get("history") or []
+        if len(history) < 8:
+            return None
+        series = [("穩定幣總市值", [row["date"] for row in history], [float(row["total_usd"]) for row in history])]
+        period_label, y_label = f"最近 {len(history)} 個資料日", "USD"
+        chart_type = "line" if chart_type == "bar" else chart_type
+    elif dataset == "btc_spot_volume":
+        metrics = (mdata or {}).get("okx_spot_volume_metrics") or {}
+        history = metrics.get("daily_history") or []
+        if len(history) < 8:
+            return None
+        series = [("BTC 現貨成交額", [row["date"] for row in history], [float(row["quote_volume"]) for row in history])]
+        period_label, y_label = f"最近 {len(history)} 個資料日", "USDT"
+        chart_type = "line" if chart_type == "bar" else chart_type
+    elif dataset in {"onchain_transfer_volume", "onchain_transactions"}:
+        metrics = (mdata or {}).get("onchain_activity_metrics") or {}
+        metric_key = "estimated_transfer_volume" if dataset == "onchain_transfer_volume" else "transaction_count"
+        metric = metrics.get(metric_key) or {}
+        history = metric.get("history") or []
+        if len(history) < 8:
+            return None
+        series = [(
+            metric.get("label") or ("估算鏈上交易量" if dataset == "onchain_transfer_volume" else "鏈上交易筆數"),
+            [row["date"] for row in history], [float(row["value"]) for row in history],
+        )]
+        period_label = f"最近 {len(history)} 個資料日"
+        y_label = "USD" if dataset == "onchain_transfer_volume" else "筆數"
+        chart_type = "line" if chart_type == "bar" else chart_type
+    else:
+        btc = {str(row["date"]): float(row["close"]) for row in (histories.get("BTC") or [])[-120:]}
+        eth = {str(row["date"]): float(row["close"]) for row in (histories.get("ETH") or [])[-120:]}
+        common = sorted(set(btc) & set(eth))
+        if len(common) < 8:
+            return None
+        first_btc, first_eth = btc[common[0]], eth[common[0]]
+        if first_btc <= 0 or first_eth <= 0:
+            return None
+        series = [
+            ("BTC 指數", common, [btc[key] / first_btc * 100 for key in common]),
+            ("ETH 指數", common, [eth[key] / first_eth * 100 for key in common]),
+        ]
+        period_label = f"最近 {len(common)} 個共同交易日"
+        y_label = "指數化價格（起點 = 100）"
+        chart_type = "line" if chart_type == "bar" else chart_type
+
+    font = get_chart_font()
+    fig, axis = plt.subplots(figsize=(13, 7.5), dpi=220)
+    fig.patch.set_facecolor("#0B0F19")
+    axis.set_facecolor("#101827")
+    if dataset == "major_coin_24h":
+        labels, values = [row[0] for row in rows], [row[1] for row in rows]
+        colors = ["#34D399" if value >= 0 else "#FB7185" for value in values]
+        bars = axis.barh(labels[::-1], values[::-1], color=colors[::-1], height=0.58)
+        for bar, value in zip(bars, values[::-1]):
+            axis.annotate(
+                f"{value:+.2f}%", (bar.get_width(), bar.get_y() + bar.get_height() / 2),
+                xytext=(6 if value >= 0 else -6, 0), textcoords="offset points",
+                ha="left" if value >= 0 else "right", va="center",
+                color="#F8FAFC", fontsize=11, fontproperties=font,
+            )
+        axis.axvline(0, color="#94A3B8", linewidth=1)
+        axis.set_xlabel("% / 24H", color="#CBD5E1", fontproperties=font)
+    else:
+        from datetime import datetime as _datetime
+        for label, x_values, y_values in series:
+            plotted_x = [
+                _datetime.fromisoformat(value.replace("Z", "+00:00"))
+                if isinstance(value, str) else value
+                for value in x_values
+            ]
+            if chart_type == "area":
+                axis.fill_between(plotted_x, y_values, alpha=0.18)
+            axis.plot(plotted_x, y_values, linewidth=2.4, label=label)
+        axis.legend(facecolor="#1E293B", edgecolor="none", labelcolor="#E2E8F0", prop=font)
+        axis.set_ylabel(y_label, color="#CBD5E1", fontproperties=font)
+    title = str(spec.get("title") or (slide or {}).get("title") or "市場數據統計")
+    axis.set_title(title, color="#F8FAFC", fontsize=20, fontweight="bold", fontproperties=font, pad=18)
+    axis.tick_params(colors="#CBD5E1", labelsize=10)
+    axis.grid(color="#263244", linewidth=0.65, alpha=0.85)
+    for label in axis.get_xticklabels() + axis.get_yticklabels():
+        label.set_fontproperties(font)
+    for spine in axis.spines.values():
+        spine.set_color("#334155")
+    fig.text(0.02, 0.025, f"資料集：{dataset}｜期間：{period_label}｜依專案實際抓取資料繪製",
+             color="#94A3B8", fontsize=9, fontproperties=font)
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    fig.savefig(output_path, facecolor="#0B0F19")
+    plt.close(fig)
+    return output_path
+
+
 def _tutorial_canvas(title, footnote):
     font = get_chart_font()
     fig, axis = plt.subplots(figsize=(13, 7.5), dpi=300)

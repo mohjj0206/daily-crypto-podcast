@@ -14,7 +14,8 @@ import urllib.request
 TTS_SSML_BYTE_LIMIT = 4500
 
 # Daily 主影片與 Shorts 統一使用 1.2 倍 Google Cloud TTS 語速。
-DAILY_TTS_PROFILE = {"speaking_rate": 1.2}
+# 情緒保留 pitch 與停頓，但不再覆蓋逐句語速。
+DAILY_TTS_PROFILE = {"speaking_rate": 1.2, "uniform_audio_rate": True}
 _EMOTION_TAG = re.compile(r"\[(excited|serious|data|analytical|debate)\]")
 
 
@@ -148,6 +149,10 @@ def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_te
     # 雙軌分離：字幕／簡報保留原始格式，僅 TTS 發音用臨時副本做數字轉換。
     tts_speak_text = pronounce_for_tts(txt)
     profile = voice_profile if isinstance(voice_profile, dict) else {}
+    ssml_builder = (
+        (lambda value: build_ssml_inner(value, uniform_audio_rate=True))
+        if profile.get("uniform_audio_rate") else build_ssml_inner
+    )
     settings = _resolve_voice_settings(role, profile)
     v_name = settings["primary_voice"]
     fallback_voice = settings["fallback_voice"]
@@ -157,13 +162,13 @@ def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_te
     timeout_seconds = settings["timeout_seconds"]
     chunks = (
         _split_plain_tts_text(tts_speak_text, profile.get("byte_limit", TTS_SSML_BYTE_LIMIT))
-        if input_format == "text" else _split_tts_text(tts_speak_text, build_ssml_inner)
+        if input_format == "text" else _split_tts_text(tts_speak_text, ssml_builder)
     )
     if len(chunks) > 1:
         print(f"口播第 {idx + 1} 句超過 TTS 輸入上限，已切成 {len(chunks)} 段。")
 
     def request_tts(voice_name, spoken_text):
-        tts_input = _build_tts_input(spoken_text, input_format, build_ssml_inner)
+        tts_input = _build_tts_input(spoken_text, input_format, ssml_builder)
         payload_tts = json.dumps({
             "input": tts_input,
             "voice": {"languageCode": "cmn-TW", "name": voice_name},

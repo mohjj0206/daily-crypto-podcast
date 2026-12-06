@@ -894,8 +894,8 @@ class ThumbnailModuleTests(unittest.TestCase):
         self.assertEqual(_fit_cjk_hook("BTC", "備用標題"), "備用標題")
 
     def test_daily_thumbnail_hook_uses_market_signal(self):
-        self.assertEqual(_daily_thumb_hook({"fng_num": 20}, {}), "恐慌指數20守得住")
-        self.assertEqual(_daily_thumb_hook({"btc_pct": -4}, {}), "比特幣急跌了")
+        self.assertEqual(_daily_thumb_hook({"fng_num": 20}, {}), "恐慌指數 20：市場真的在害怕嗎？")
+        self.assertEqual(_daily_thumb_hook({"btc_pct": -4}, {}), "比特幣急跌 -4.0％：賣壓從哪裡來？")
 
 
 class TTSModuleTests(unittest.TestCase):

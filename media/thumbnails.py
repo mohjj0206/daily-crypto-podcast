@@ -3,31 +3,20 @@
 import os
 import re
 def split_thumb_title(text, font, draw, max_width, max_lines=3):
-    text = re.sub(r'\s+', '', text).strip()
-    if not text:
+    """Wrap the complete title by measured pixel width; never discard trailing text."""
+    raw = re.sub(r"\s+", " ", str(text or "")).strip()
+    if not raw:
         return []
-
-    preferred_breaks = ('！', '？', '：', '｜', '，', '、')
-    lines = []
-    current = ''
-    for char in text:
-        trial = current + char
-        if draw.textbbox((0, 0), trial, font=font)[2] <= max_width:
-            current = trial
-        else:
-            if current:
-                lines.append(current)
+    lines, current = [], ""
+    for char in raw:
+        candidate = current + char
+        if current and draw.textbbox((0, 0), candidate, font=font)[2] > max_width:
+            lines.append(current)
             current = char
-        if len(current) >= 11 and char in preferred_breaks:
-            lines.append(current)
-            current = ''
-        elif len(current) >= 12:
-            lines.append(current)
-            current = ''
-
+        else:
+            current = candidate
     if current:
         lines.append(current)
-
     return lines
 
 
@@ -45,20 +34,25 @@ def _fit_cjk_hook(text, fallback):
 
 
 def _daily_thumb_hook(mdata, sdata):
-    fng = mdata.get("fng_num")
-    pct = mdata.get("btc_pct")
+    """Choose a complete, context-rich headline instead of truncating to CJK fragments."""
+    fng, pct = mdata.get("fng_num"), mdata.get("btc_pct")
     if fng is not None and int(fng) <= 40:
-        return f"恐慌指數{int(fng)}守得住"
+        return f"恐慌指數 {int(fng)}：市場真的在害怕嗎？"
     if pct is not None and float(pct) <= -3:
-        return "比特幣急跌了"
+        return f"比特幣急跌 {float(pct):+.1f}％：賣壓從哪裡來？"
     if pct is not None and float(pct) >= 3:
-        return "比特幣急漲了"
-    raw = re.sub(r"^【幣看趨勢】|\([^)]+\)$", "", str(sdata.get("video_title") or ""))
-    for part in re.split(r"[，。！？、\s｜|]+", raw):
-        hook = _fit_cjk_hook(part, "")
-        if hook:
-            return hook
-    return "比特幣守得住"
+        return f"比特幣急漲 {float(pct):+.1f}％：買盤能否延續？"
+    candidates = [
+        sdata.get("video_title"), sdata.get("ai_title"),
+        (sdata.get("visual_slides") or [{}])[0].get("title")
+        if isinstance(sdata.get("visual_slides"), list) and sdata.get("visual_slides") else "",
+    ]
+    for candidate in candidates:
+        title = re.sub(r"^【幣看(?:趨勢|深潛)】\s*", "", str(candidate or "")).strip()
+        title = re.sub(r"\s*\([^)]*\)\s*$", "", title).strip()
+        if title:
+            return title
+    return "今天的加密市場，真正的關鍵是什麼？"
 
 
 def _draw_impact_thumb(image, hook, badges, avatar_box, get_system_font_path):
@@ -73,32 +67,43 @@ def _draw_impact_thumb(image, hook, badges, avatar_box, get_system_font_path):
     text_y = int(height * 0.22)
     # Reserve a hard exclusion zone for the avatar. The previous fixed 62%-width
     # title area extended underneath avatars starting at 66.7%, hiding the last glyph.
+    badge_x = int(width * 0.68)
     if avatar_box:
         max_text_width = max(1, int(avatar_box[0]) - text_x - max(24, int(width * 0.018)))
     else:
         max_text_width = max(1, width - text_x - int(width * 0.06))
+    # Reserve the right-side badge column so long headlines cannot be covered by badges.
+    max_text_width = min(max_text_width, badge_x - text_x - max(24, int(width * 0.018)))
+    max_lines = 3
     hook_font = ImageFont.truetype(font_path, 72)
-    for size in range(int(height * 0.22), 35, -2):
+    hook_lines, chosen = [str(hook or "").strip()], False
+    for size in range(min(112, int(height * 0.19)), 29, -2):
         candidate = ImageFont.truetype(font_path, size)
-        stroke = max(4, candidate.size // 12)
-        bbox = draw.textbbox((0, 0), hook, font=candidate, stroke_width=stroke)
-        if bbox[2] - bbox[0] <= max_text_width:
-            hook_font = candidate
+        stroke = max(3, candidate.size // 13)
+        lines = split_thumb_title(hook, candidate, draw, max_text_width, max_lines=max_lines)
+        line_height = int(candidate.size * 1.22)
+        total_height = line_height * max(1, len(lines))
+        fits_width = all(
+            draw.textbbox((0, 0), line, font=candidate, stroke_width=stroke)[2] <= max_text_width
+            for line in lines
+        )
+        if lines and len(lines) <= max_lines and fits_width and total_height <= int(height * 0.48):
+            hook_font, hook_lines, chosen = candidate, lines, True
             break
-    stroke_width = max(4, hook_font.size // 12)
-    # Final defensive fit includes the actual outline width, not only glyph width.
-    bbox = draw.textbbox((0, 0), hook, font=hook_font, stroke_width=stroke_width)
-    while bbox[2] - bbox[0] > max_text_width and hook_font.size > 34:
-        hook_font = ImageFont.truetype(font_path, hook_font.size - 2)
-        stroke_width = max(4, hook_font.size // 12)
-        bbox = draw.textbbox((0, 0), hook, font=hook_font, stroke_width=stroke_width)
-    draw.text((text_x + 8, text_y + 8), hook, font=hook_font, fill="#000000", stroke_width=stroke_width)
-    draw.text(
-        (text_x, text_y), hook, font=hook_font, fill="#fff7ed",
-        stroke_width=stroke_width, stroke_fill="#000000",
-    )
+    if not chosen:
+        hook_font = ImageFont.truetype(font_path, 30)
+        hook_lines = split_thumb_title(hook, hook_font, draw, max_text_width, max_lines=max_lines)
+    stroke_width = max(3, hook_font.size // 13)
+    line_height = int(hook_font.size * 1.22)
+    total_height = line_height * len(hook_lines)
+    text_y = max(int(height * 0.12), int((height - total_height) * 0.43))
+    for line in hook_lines:
+        draw.text((text_x + 5, text_y + 5), line, font=hook_font, fill="#000000",
+                  stroke_width=stroke_width, stroke_fill="#000000")
+        draw.text((text_x, text_y), line, font=hook_font, fill="#fff7ed",
+                  stroke_width=stroke_width, stroke_fill="#000000")
+        text_y += line_height
     badge_font = ImageFont.truetype(font_path, max(28, int(height * 0.055)))
-    badge_x = int(width * 0.68)
     badge_y = int(height * 0.62)
     for label, fill in badges:
         draw.rounded_rectangle(

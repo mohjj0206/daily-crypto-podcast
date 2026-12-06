@@ -334,12 +334,16 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             fng_change = fng_num - fng_yesterday
             fng_direction = "升高" if fng_change > 0 else "降低" if fng_change < 0 else "持平"
             sentiment_slide = (
-                f"今日：{fng_num}（{today_fng['value_classification']}）\n"
-                f"昨日：{fng_yesterday}，{fng_direction} {abs(fng_change)} 點"
+                f"最新公布 {today_fng.get('data_date_utc', '日期未提供')} UTC："
+                f"{fng_num}（{today_fng['value_classification']}）\n"
+                f"前次：{fng_yesterday}，{fng_direction} {abs(fng_change)} 點｜"
+                f"來源：{today_fng.get('source', '未知')}"
             )
         else:
             sentiment_slide = (
-                f"今日：{fng_num}（{today_fng['value_classification']}）"
+                f"最新公布 {today_fng.get('data_date_utc', '日期未提供')} UTC："
+                f"{fng_num}（{today_fng['value_classification']}）｜"
+                f"來源：{today_fng.get('source', '未知')}"
             )
     else:
         sentiment_slide = ""
@@ -448,6 +452,15 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                 f"對應口播：{source_line[:100]}"
             )
     print(f"[Slide Sync] {slide_count} 張簡報已完成文字節點／TTS 時間一對一驗證。")
+    evidence_fallbacks = sum(
+        1 for slide in (sdata.get("visual_slides") or [])
+        if (slide.get("_visual_number_alignment") or {}).get("status") == "fallback"
+    )
+    print(
+        f"[Slide Evidence Sync] 數字口播一致性："
+        f"{slide_count - evidence_fallbacks}/{slide_count} 頁通過；"
+        f"{evidence_fallbacks} 頁已自動退回口播證據版型。"
+    )
     dca_snapshot = mdata.get("dca_snapshot") or {}
     dca_return_pct = dca_snapshot.get("roi_pct")
     if dca_return_pct is None and show_dca:
@@ -520,7 +533,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             for idx, (title, color, body, ctype) in enumerate(slides_cfg, 1):
                 title = presentation.display_text(title)
                 body = presentation.display_text(body)
-                chart_path = (
+                planned_item = planned_slides[idx - 1] if planned_slides and idx - 1 < len(planned_slides) else {}
+                chart_path = planned_item.get("chart_path") or (
                     chart_paths.get("dca") if ctype == "dca"
                     else chart_paths.get("bars") if ctype == "bars"
                     else chart_paths.get("dual") if ctype == "dual"
@@ -528,7 +542,6 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     else chart_paths.get("rsi") if ctype == "btc_rsi"
                     else None
                 )
-                planned_item = planned_slides[idx - 1] if planned_slides and idx - 1 < len(planned_slides) else {}
                 slide_motion = resolve_slide_motion(idx, planned_item.get("motion"))
                 if slide_motion == "static":
                     # Daily 主片不可因上游分鏡標記而退化成長時間靜止畫面。

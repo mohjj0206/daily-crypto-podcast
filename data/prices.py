@@ -2,6 +2,7 @@
 
 import calendar
 import math
+import os
 import time
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
@@ -42,6 +43,11 @@ def normalize_fng_response(response, source_name):
                 "value": str(value),
                 "value_classification": classification,
                 "timestamp": timestamp,
+                "source": source_name,
+                "observed_at_utc": timestamp.isoformat().replace("+00:00", "Z"),
+                "observed_at_tw": timestamp.astimezone(ZoneInfo("Asia/Taipei")).isoformat(),
+                "data_date_utc": timestamp.date().isoformat(),
+                "age_minutes": max(0, int(age.total_seconds() // 60)),
             })
         except (KeyError, OSError, TypeError, ValueError, OverflowError) as error:
             print(f"Discarding invalid {source_name} fear-and-greed record: {error}")

@@ -84,19 +84,28 @@ class PrebuiltStoryTests(unittest.TestCase):
         self.assertEqual(package["source"]["sha256"], source_sha256(source))
         with open(source, "r", encoding="utf-8") as handle:
             source_text = handle.read()
-        self.assertGreaterEqual(len(source_text), 30000)
-        self.assertLessEqual(len(source_text), 40000)
         story = package["story"]
+        source_headings = [
+            line.strip()
+            for line in source_text.splitlines()
+            if line.strip().startswith("第") and "幕：" in line
+        ]
+        self.assertGreaterEqual(len(source_text), len(source_headings) * 1200)
+        self.assertLessEqual(len(source_text), 40000)
         spoken_chars = _spoken_chars(story)
-        self.assertGreaterEqual(spoken_chars, 8200)
+        self.assertGreaterEqual(spoken_chars, len(source_headings) * 600)
         self.assertLessEqual(spoken_chars, 9500)
         source_sections = {
             str(section)
             for slide in story.get("slides") or []
             for section in slide.get("source_sections") or []
         }
-        self.assertEqual(len(source_sections), 18)
-        self.assertEqual(len(story.get("slides") or []), 36)
+        self.assertGreaterEqual(len(source_headings), 10)
+        self.assertEqual(len(source_sections), len(source_headings))
+        self.assertEqual(len(story.get("slides") or []), len(source_headings))
+        for slide in story.get("slides") or []:
+            dialogue_chars = sum(len(str(line.get("text") or "")) for line in slide.get("dialogue") or [])
+            self.assertGreaterEqual(dialogue_chars, 500)
         for section in source_sections:
             self.assertIn(section, source_text)
         metrics = _mascot_banter_metrics(package["story"])

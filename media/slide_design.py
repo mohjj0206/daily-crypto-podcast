@@ -3,7 +3,7 @@ import html
 import re
 
 LAYOUT_TYPES = {"quote_impact", "versus_split", "news_highlight", "metric_cards", "process_flow", "timeline", "bar_comparison", "metric_spotlight"}
-LEGACY_LAYOUTS = {"impact_quote":"quote_impact","versus_clash":"versus_split","chart_spotlight":"metric_cards","timeline_steps":"quote_impact","process_flow":"process_flow","hero":"quote_impact","summary":"quote_impact","compare":"versus_split"}
+LEGACY_LAYOUTS = {"impact_quote":"quote_impact","versus_clash":"versus_split","chart_spotlight":"metric_cards","timeline_steps":"timeline","process_flow":"process_flow","hero":"quote_impact","summary":"quote_impact","compare":"versus_split"}
 RENDER_LAYOUTS = {"quote_impact":"impact_quote","versus_split":"versus_clash","news_highlight":"news_highlight","metric_cards":"metric_cards","process_flow":"process_flow","timeline":"timeline_visual","bar_comparison":"bar_comparison","metric_spotlight":"metric_spotlight"}
 
 def _text(value, limit=180):
@@ -25,7 +25,12 @@ def normalize_slide_design(slide, index=1):
     explicit_layout_type = requested in LAYOUT_TYPES and source.get("_layout_type_explicit") is not False
     legacy = _text(source.get("layout"), 32).lower()
     if not explicit_layout_type:
-        requested = LEGACY_LAYOUTS.get(legacy, "metric_cards" if (source.get("chart") or source.get("chart_type") or source.get("chart_path")) else "quote_impact")
+        requested = LEGACY_LAYOUTS.get(
+            legacy,
+            legacy if legacy in LAYOUT_TYPES else
+            "metric_cards" if (source.get("chart") or source.get("chart_type") or source.get("chart_path"))
+            else "quote_impact",
+        )
     raw = source.get("visual_elements")
     raw = raw if isinstance(raw, dict) else {}
     elements = {}
