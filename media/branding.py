@@ -329,7 +329,7 @@ def create_outro_video(outro_duration, main_video_width, main_video_height, vide
             "-i", "outro_frame.png", "-t", f"{duration:g}",
             "-vf", video_filter,
             "-an", "-r", str(video_fps), "-c:v", "libx264",
-            "-tune", "stillimage", "-preset", "medium", "-crf", str(video_crf),
+            "-preset", "medium", "-crf", str(video_crf),
             "-pix_fmt", "yuv420p", "outro.mp4",
         ],
         check=True,
