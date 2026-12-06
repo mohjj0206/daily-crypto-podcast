@@ -14,6 +14,10 @@ SHORT_SUBTITLE_CONNECTORS = re.compile(
     r"但是|不過|然而|因此|所以|同時|而且|此外|另外|接著|反而|因為|如果|"
     r"雖然|並且|可是|但|而|且|或|則"
 )
+CAPTION_NUMERIC_TOKEN = re.compile(
+    r"(?:NT\\$|US\\$|USD\\$|\\$)?[-+]?\\d+(?:(?:[,，]\\d{3})+)?(?:\\.\\d+)?%?",
+    re.IGNORECASE,
+)
 SHORT_SUBTITLE_EDGE_PUNCTUATION = re.compile(
     r"^[，、,。！？!?；;：:]+|[，、,。！？!?；;：:]+$"
 )
