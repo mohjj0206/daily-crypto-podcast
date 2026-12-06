@@ -461,7 +461,7 @@ def _build_custom_prompt(material, prices, target_min_chars=None, target_max_cha
       "lines": ["依口播順序排列的畫面要點1", "畫面要點2", "畫面要點3"],
       "flow_steps": [],
       "visual_type": "broll|photo|infographic|native|chart",
-      "composition": "side_panel|split_panel|full_bleed|chart_support|none",
+      "composition": "full_bleed|split_panel|chart_support|none",
       "visual_query": "精確英文實景搜尋詞",
       "visual_prompt": "具體主體、場景與構圖描述",
       "motion": "slow_zoom_in|slow_zoom_out|pan_left|pan_right|pan_up|pan_down|parallax|static",
@@ -641,7 +641,7 @@ def _condense_transcript_story(material, prices, source_acts, target_min_chars, 
 - 角色由比特汪（男）與以太喵（女）自然交替；每幕至少 2 段實質對話。雙人接梗的 dialogue 物件請加 mascot_cue（男 dog、女 cat）與 interaction_id；同一組相鄰互動使用相同 interaction_id。
 - 不可合併不同幕次，不可把多幕掛在同一張投影片。
 - {("這是超標修整任務：以目前已接受版本為基礎，優先刪除重複背景、同義反覆與冗長轉場，將本幕縮短至預算內；必須保留原稿中的核心命題、重要數字與日期、因果、反方解釋、案例、風險及不確定性。不得只刪句尾或截斷段落。" if compact else ("這是補強任務：保留已接受的內容，只補足本幕，不可刪除或縮短已接受口播。" if repair else "這是首次濃縮任務。"))}
-- 只輸出合法 JSON：{{"slides":[{{"big":"完整主標","lines":[],"layout":"evidence","flow_steps":[],"metrics":[],"chart":null,"visual_type":"broll","composition":"side_panel","visual_query":"specific English documentary footage search terms","visual_prompt":"realistic documentary photography","motion":"slow_zoom_in","overlay_text":"","emphasis_words":[],"source_sections":["原始幕標題"],"dialogue":[{{"role":"男","mascot_cue":"dog","interaction_id":"exchange_01","text":"實質口播"}}]}}]}}
+- 只輸出合法 JSON：{{"slides":[{{"big":"完整主標","lines":[],"layout":"evidence","flow_steps":[],"metrics":[],"chart":null,"visual_type":"broll","composition":"full_bleed","visual_query":"specific English documentary footage search terms","visual_prompt":"realistic documentary photography","motion":"slow_zoom_in","overlay_text":"","emphasis_words":[],"source_sections":["原始幕標題"],"dialogue":[{{"role":"男","mascot_cue":"dog","interaction_id":"exchange_01","text":"實質口播"}}]}}]}}
 - 只回傳本次指定幕次的 slides，不要重送其他章節或整集 opening/closing。
 
 【目前已接受內容（只供避免重複；不可刪改）】
@@ -1964,10 +1964,15 @@ def render_main_story(story, production_core=None):
                             "video_seconds": pixabay_video_seconds,
                             "image_seconds": pixabay_image_seconds,
                         }
-                pixabay_seconds = min(
-                    segment_duration, pixabay_video_seconds + pixabay_image_seconds,
-                )
+                # Full-bleed footage now remains on screen for the entire scene.
+                # A short source clip is looped by the renderer; it is not replaced
+                # by a static/native card after the first few seconds.
+                pixabay_seconds = segment_duration if broll_path else 0.0
                 native_fallback_seconds = max(0.0, segment_duration - pixabay_seconds)
+                broll_asset_extension = (
+                    os.path.splitext(str(broll_path or ""))[1].lower()
+                )
+                broll_is_video = broll_asset_extension in {".mp4", ".mov", ".m4v", ".webm"}
                 broll_record = dict(cached_broll_record) if cached_entry else {}
                 broll_record.update({
                     "slide": i + 1,
@@ -2007,10 +2012,13 @@ def render_main_story(story, production_core=None):
                     "preflight_decision": scene_record.get("decision"),
                     "reused": reused,
                     "playback_seconds": (
-                        cached_broll_record.get("playback_seconds", 0)
-                        if cached_entry else round(min(segment_duration, 4.2, max(1.8, segment_duration * 0.32)) if item["page"].get("composition") == "full_bleed" else segment_duration, 2) if broll_path else 0
+                        cached_broll_record.get("playback_seconds", segment_duration)
+                        if cached_entry else round(segment_duration, 2) if broll_path else 0
                     ),
-                    "loop": False,
+                    "loop": bool(
+                        cached_broll_record.get("loop", broll_is_video)
+                        if cached_entry else broll_is_video
+                    ),
                 })
                 broll_manifest.append(broll_record)
                 checkpoint.save_scene(
@@ -2023,7 +2031,12 @@ def render_main_story(story, production_core=None):
             for timeline_index, timeline_item in enumerate(visual_timeline):
                 actual_composition = page_data[timeline_index]["page"].get("composition", "full_bleed")
                 timeline_item["composition"] = actual_composition
-                timeline_item["background_video_continues"] = actual_composition == "side_panel"
+                asset_name = str(broll_manifest[timeline_index].get("asset") or "")
+                asset_extension = os.path.splitext(asset_name)[1].lower()
+                timeline_item["background_video_continues"] = (
+                    asset_extension in {".mp4", ".mov", ".m4v", ".webm"}
+                    and actual_composition in {"full_bleed", "split_panel"}
+                )
             with open("story_visual_timeline.json", "w", encoding="utf-8") as handle:
                 json.dump(visual_timeline, handle, ensure_ascii=False, indent=2)
 
