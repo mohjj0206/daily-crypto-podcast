@@ -618,6 +618,15 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
 .frame.fit-compact .impact-quote-box {{ padding: 24px 32px; }}
 .frame.fit-tight .impact-quote-box {{ padding: 16px 24px; }}
 .frame.fit-min .impact-quote-box {{ padding: 10px 16px; }}
+.frame.fit-ultra {{ padding: 4px 8px; }}
+.frame.fit-ultra h1 {{ margin-bottom: 4px; font-size: 30px; }}
+.frame.fit-ultra .content {{ gap: 8px; }}
+.frame.fit-ultra li {{ margin-bottom: 2px; line-height: 1.08; }}
+.frame.fit-ultra .impact-quote-box {{ padding: 6px 10px; }}
+.frame.fit-ultra .versus-panel,
+.frame.fit-ultra .timeline-card,
+.frame.fit-ultra .metric-card,
+.frame.fit-ultra .process-flow-node {{ padding: 8px; }}
 .frame.fit-tight .impact-quote-layout {{ padding: 6px 12px; }}
 .frame.fit-min .impact-quote-layout {{ padding: 2px 8px; }}
 @keyframes fadeInUp {{
