@@ -15,7 +15,7 @@ def ensure_short_channel_stance(script, bitcoin_topic):
     )
     if re.search(stance_pattern, text):
         return text
-    line = "男：本汪支持比特幣長期發展，但風險仍要看證據。"
+    line = "男：本汪支持比特幣長期發展，也鼓勵理性長期持有；風險仍要看證據。"
     return (text + "\n" + line).strip() if text else line
 
 def build_short_beats(hook, conflict, context, call_to_action, *, total_duration=45.0):
