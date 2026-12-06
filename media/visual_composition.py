@@ -14,13 +14,30 @@ VISUAL_PANEL_CSS = """
   border:0; border-radius:0; background:transparent; box-shadow:none;
   animation:visualPanelIn .72s cubic-bezier(.2,.8,.2,1) both;
 }
-.visual-panel__media { position:relative; flex:1; min-height:0; overflow:hidden; border-radius:0; background:transparent; }
+.visual-panel__media {
+  position:relative; flex:1; min-width:0; min-height:0; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+  border-radius:0; background:#050914;
+}
 .visual-panel__media::after {
   content:""; position:absolute; inset:0; pointer-events:none;
   background:linear-gradient(180deg,rgba(2,6,23,.02),rgba(2,6,23,.16));
 }
-.visual-panel__media video, .visual-panel__media img { display:block; width:100%; height:100%; object-fit:cover;
-  animation:visualPanelDrift 22s ease-in-out infinite alternate; }
+/* Every editorial asset must fit its actual panel without losing any edge. */
+.visual-panel__media video, .visual-panel__media img {
+  display:block; flex:0 1 auto; width:100%; height:100%;
+  min-width:0; min-height:0; max-width:100%; max-height:100%;
+  object-fit:contain; object-position:center center;
+  animation:none !important; background:#050914;
+}
+/* Full-bleed B-roll uses the same no-crop rule as split/side-panel media.
+   These selectors intentionally outrank renderer-local legacy cover rules. */
+.stage .broll, .slide-stage .broll-bg {
+  object-fit:contain !important;
+  object-position:center center !important;
+  animation:none !important;
+  background:#050914;
+}
 .visual-panel__caption {
   flex:0 0 auto; margin:12px 4px 2px; color:#dbeafe;
   font-size:clamp(15px,1.15vw,23px); line-height:1.3; font-weight:800;
