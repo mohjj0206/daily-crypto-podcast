@@ -131,7 +131,7 @@ class StorySchemaTests(unittest.TestCase):
         }
         slide = _normalize_story(json.dumps(raw, ensure_ascii=False), [], {})["slides"][0]
         self.assertEqual(slide["visual_type"], "photo")
-        self.assertEqual(slide["composition"], "side_panel")
+        self.assertEqual(slide["composition"], "full_bleed")
         self.assertEqual(slide["visual_query"], "bitcoin mining difficulty adjustment editorial illustration")
         self.assertEqual(slide["motion"], "pan_left")
         self.assertEqual(slide["overlay_text"], "難度會自動調整")
