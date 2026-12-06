@@ -799,9 +799,12 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "highlight_keywords": planned_item.get("highlight_keywords") or [],
                     "visual_elements": planned_item.get("visual_elements") or {},
                     "visual_type": visual_type,
-                    "composition": planned_item.get("composition") or (
+                    "composition": (
                         "none" if visual_type in ("chart", "native")
-                        else "side_panel" if visual_type in ("photo", "infographic")
+                        else "split_panel" if (
+                            planned_item.get("composition") == "split_panel"
+                            and layout in {"comparison", "evidence", "process"}
+                        )
                         else "full_bleed"
                     ),
                     "overlay_text": planned_item.get("overlay_text") or "",
@@ -970,9 +973,12 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "insight_labels": {"mvrv": mvrv_info.get("display_name", "MVRV Z-Score")},
                     "broll_path": broll_path,
                     "visual_type": visual_type,
-                    "composition": planned_item.get("composition") or (
+                    "composition": (
                         "none" if visual_type in ("chart", "native")
-                        else "side_panel" if visual_type in ("photo", "infographic")
+                        else "split_panel" if (
+                            planned_item.get("composition") == "split_panel"
+                            and layout in {"comparison", "evidence", "process"}
+                        )
                         else "full_bleed"
                     ),
                     "visual_query": broll_query,
