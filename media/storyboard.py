@@ -5,9 +5,9 @@ import re
 from media.slide_design import normalize_slide_design
 from media.slide_motion import resolve_slide_motion, resolve_slide_transition
 
-STORYBOARD_VERSION = 5
+STORYBOARD_VERSION = 6
 VISUAL_TYPES = {"broll", "photo", "chart", "infographic", "native"}
-COMPOSITIONS = {"side_panel", "full_bleed", "split_panel", "chart_support", "none"}
+COMPOSITIONS = {"full_bleed", "split_panel", "chart_support", "none"}
 MOTIONS = {
     "slow_zoom_in", "slow_zoom_out", "pan_left", "pan_right",
     "pan_up", "pan_down", "parallax", "static",
