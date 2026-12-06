@@ -480,9 +480,9 @@ def build_prompts(coin_code, market, trigger, articles):
         channel_stance = ""
     if channel_stance:
         host_persona_guidance += (
-            "\\n\\n【頻道核心立場｜依主題相關性自然融入】\\n"
+            "\n\n【頻道核心立場｜依主題相關性自然融入】\n"
             + channel_stance
-            + "\\n\\n若本集涉及比特幣長期價值、熊市、重大危機或安全威脅，"
+            + "\n\n若本集涉及比特幣長期價值、熊市、重大危機或安全威脅，"
               "自然表達頻道支持比特幣長期發展的立場；不相關時不硬塞。"
               "不得保證獲利、危機必定很快消失或特定時間創新高；保留反方與未知，"
               "也不得透露主理人的個人持倉或交易細節。"
