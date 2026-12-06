@@ -91,6 +91,7 @@ class BrollQueryFallbackTests(unittest.TestCase):
         broll_engine.reset_episode_rotation()
         with tempfile.TemporaryDirectory() as directory:
             with patch.object(broll_engine, "_api_key", return_value="test-key"), \
+                 patch.object(broll_engine, "_episode_pool_candidates", return_value=[]), \
                  patch.object(broll_engine, "_query_pixabay", side_effect=fake_query), \
                  patch.object(broll_engine, "_rank_queries_by_history", side_effect=lambda values: values), \
                  patch.object(broll_engine, "_download", side_effect=fake_download), \
@@ -833,6 +834,7 @@ class BrollEpisodeBudgetTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory, \
              patch.object(broll_engine, "_api_key", return_value="test-key"), \
              patch.object(broll_engine.media_asset_library, "find_assets", return_value=[]), \
+             patch.object(broll_engine, "_episode_pool_candidates", return_value=[]), \
              patch.object(broll_engine, "_query_pixabay", side_effect=lambda query, orientation: calls.append(query) or []):
             result = broll_engine.fetch_pixabay_broll_reel(
                 "bitcoin mining, server room, trading desk, blockchain network, digital payment",
