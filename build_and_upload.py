@@ -264,6 +264,7 @@ def main():
                 "not_attempted_no_valid_render" if not short_video_path else "failed_or_skipped"
             ),
             "video_id": upload_result.get("short_video_id"),
+            "error": upload_result.get("short_upload_error"),
             "reason": None if short_uploaded else (
                 "沒有合格的短影音成品" if not short_video_path
                 else "YouTube uploader 回傳 short_uploaded=false；請查看 Daily Shorts 上傳警告"
