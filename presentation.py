@@ -389,7 +389,7 @@ def plan_daily_slides(mdata, show_dca, show_format, dca_body=""):
     # 不同節目形式採用不同篇幅，保留該模式最後的結論幕，避免每日固定相同張數。
     beat_counts = {
         "debate": 7, "history_mirror": 6, "deep_story": 7,
-        "psychology_flow": 6, "case_file": 8, "data_detective": 7,
+        "psychology_flow": 8, "case_file": 8, "data_detective": 7,
         "scenario_lab": 8, "myth_busting": 6, "capital_flow": 7,
         "volatility_lab": 7,
     }
@@ -528,7 +528,7 @@ def fill_slide_bodies_from_narration(slides, full_script):
             slide.get("layout") == "versus_clash"
             or slide.get("layout_type") == "versus_split"
         )
-        body_limit = 2 if is_versus else 3
+        body_limit = 3 if is_versus else 4
         if len(remaining_candidates) <= body_limit:
             body_candidates = remaining_candidates
         elif body_limit == 1:
