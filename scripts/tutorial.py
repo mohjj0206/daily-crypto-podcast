@@ -131,7 +131,7 @@ def _normalize_tutorial(payload, lesson):
         "series": lesson.get("series") or "",
         "lesson_title": lesson.get("title") or "",
         "title": sanitize_text(payload.get("title") or lesson.get("title") or "系統教學"),
-        "structure_version": 3,
+        "structure_version": 4,
         "sections": sections,
         "short_script": short_script,
         "short_lines": short_lines,
@@ -149,7 +149,7 @@ def _load_tutorial_cache():
             cached = json.load(handle)
     except (OSError, ValueError, json.JSONDecodeError):
         return None
-    if not isinstance(cached, dict) or cached.get("structure_version") != 3 or not 1 <= len(cached.get("sections") or []) <= 8:
+    if not isinstance(cached, dict) or cached.get("structure_version") != 4 or not 1 <= len(cached.get("sections") or []) <= 8:
         return None
     print("[REUSE_SCRIPT] 使用 cache_last_tutorial_script.json，教學稿不呼叫 Gemini。")
     return cached
