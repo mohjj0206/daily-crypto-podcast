@@ -1,51 +1,44 @@
 {
   "schema_version": 1,
   "prepared_by": "ChatGPT",
-  "prepared_at": "2026-12-06T23:00:00+08:00",
+  "prepared_at": "2026-12-06T07:00:00+08:00",
   "source": {
     "file": "CHATGPT.TXT",
-    "sha256": "b817c84e2026730e2a363dcb44e7e02400f9d4bb534bc928336e4cacbe91612a"
+    "sha256": "bd2869e1d34c4eaa2562647242404299ea96ec5dbb057c36419cb24125f345ac"
   },
   "story": {
-    "topic_title": "量子電腦會破解加密貨幣嗎？六大主流鏈抗量子進度全解析",
-    "topic_summary": "量子電腦尚未能破解主流鏈簽章，但遷移需要多年；本集比較六大生態系的提案、測試與主網目標，釐清真正風險與使用者現在該做什麼。",
-    "broll_keywords": "quantum computing laboratory, post quantum cryptography research, Bitcoin developer meeting, Ethereum validator infrastructure, Solana blockchain testing, hardware wallet security",
-    "yt_title": "量子電腦會破解加密貨幣嗎？比特幣、以太坊等六大主流鏈抗量子進度與時程",
+    "topic_title": "比特幣暴跌時，誰還在買？巨鯨與機構逆勢布局真相",
+    "topic_summary": "比特幣跌進四萬美元區域時，鏈上巨鯨地址群出現累積，但 ETF 仍大幅流出；本集拆解企業財庫、13F、長期持有者與量子風險，判斷市場是否正在換手。",
+    "broll_keywords": "Bitcoin market selloff trading floor, Bitcoin whale on-chain accumulation analytics, US spot Bitcoin ETF flows, corporate Bitcoin treasury filings, post quantum cryptography research",
+    "yt_title": "比特幣跌到四萬美元，誰還在買？巨鯨、機構與量子威脅真相",
     "opening": [
       {
         "role": "男",
-        "text": "[serious] 如果有一天，區塊鏈上公開的資料，反而成為未來偷走資產的線索，主流加密貨幣該怎麼辦？量子電腦究竟離破解比特幣還有多遠？"
+        "text": "[serious] 比特幣跌進四萬美元區域，所有人都在賣嗎？還是有人正在趁恐慌接貨？"
       },
       {
         "role": "女",
-        "text": "今天不製造末日恐慌，我們用截至二零二六年十二月六日的官方提案、研究與開發時程，逐一檢查六大主流生態系：哪些已進入測試，哪些只有草案，哪些還在研究。"
+        "text": "今天我們用最新 ETF 流量、巨鯨地址群、企業財庫與長期持有者資料，分清楚哪些是真買盤，哪些只是看起來像買盤。"
       }
     ],
-    "closing_title": "抗量子不是喊日期，而是完成整條遷移鏈",
+    "closing_title": "有人逆勢買進，但底部仍待需求與安全升級確認",
     "closing": [
       {
         "role": "女",
-        "text": "我們的結論是：量子威脅值得現在準備，但不是今天就要恐慌搬幣。比特幣、以太坊、Solana、XRP Ledger、Cardano 與 BNB Chain 的遷移路徑不同，官方目標日期也不等於主網已經安全。真正值得追蹤的是可驗證的程式碼、測試網、正式升級、錢包支援與舊金鑰處理方式。"
+        "text": "結論不是市場已經築底，而是恐慌中確實存在不同方向的資金行為。後續要看 ETF 流出是否收斂、巨鯨累積是否持續，以及後量子遷移能否落地。"
       },
       {
         "role": "男",
-        "text": "本汪提醒大家，遇到量子升級連結先停下來，不要交出助記詞。把官方進度看清楚，比搶先亂搬更重要。這裡是《幣看深潛》，我們下集繼續深挖。"
-      },
-      {
-        "role": "男",
-        "text": "如果未來某條鏈宣布遷移，請先問三件事：這是研究、測試網，還是主網功能？保護的是一般帳戶，還是連驗證者與資料層也涵蓋？舊資產要怎麼安全轉換？這三個問題，比聽到『抗量子』三個字更有用。"
-      },
-      {
-        "role": "女",
-        "text": "本節目內容僅供教育與研究，不構成投資建議、買賣邀約或報酬保證。任何投資都可能發生重大虧損，請自行評估風險承受度、資金期限與現金流。"
+        "text": "有人在買，不代表你一定要跟著買。這裡是《幣看深潛》，記得訂閱，我們下集見。"
       }
     ],
     "slides": [
       {
-        "big": "量子威脅是遷移工程，不是末日倒數",
+        "big": "暴跌不等於所有人都賣",
         "lines": [
-          "量子硬體仍未達攻擊門檻",
-          "分散式網路需要多年協調升級"
+          "四萬美元區域引發恐慌",
+          "成交永遠同時有買方與賣方",
+          "關鍵是誰承接、是否持續"
         ],
         "layout": "evidence",
         "flow_steps": [],
@@ -53,154 +46,361 @@
         "chart": null,
         "visual_type": "broll",
         "composition": "side_panel",
-        "visual_query": "quantum computing laboratory dilution refrigerator quantum processor",
-        "visual_prompt": "真實量子運算實驗室與低溫量子處理器，研究人員操作設備，不使用科幻特效。",
+        "visual_query": "Bitcoin market selloff trading floor red screens investors trading cryptocurrency",
+        "visual_prompt": "Documentary footage of a professional trading floor during a sharp Bitcoin selloff, realistic monitors, no fabricated headlines or logos",
         "motion": "slow_zoom_in",
-        "overlay_text": "量子硬體仍未達攻擊門檻",
-        "emphasis_words": [
-          "量子硬體仍未達攻擊門檻"
-        ],
+        "overlay_text": "",
+        "emphasis_words": [],
         "source_sections": [
-          "第一幕：量子威脅不是末日倒數，而是密碼學遷移工程"
+          "第一幕：跌到四萬美元區域，市場真的只剩賣家嗎？"
         ],
         "dialogue": [
           {
             "role": "男",
-            "text": "[serious] 想像有一天，你的錢包沒有被釣魚、沒有把助記詞交給別人、也沒有下載惡意程式，資產卻可能因為一套數學工具過時而失去保護。這就是量子運算對加密貨幣帶來的特殊挑戰。它不是今天就會發生的駭客攻擊，也不是量子電腦一開機，比特幣就會歸零。真正的問題是：當未來出現足以破解現行橢圓曲線簽章的量子電腦之前，全球分散式網路能不能完成一次安全、協調而且可驗證的密碼學換代？這裡要把『量子威脅存在』和『量子攻擊已經可行』分開。前者是密碼學設計必須面對的長期風險，後者需要可容錯量子硬體、足夠邏輯量子位元、低錯誤率閘門與長時間穩定運算。少了任何一環，理論演算法都不等於可執行的竊盜工具。"
+            "text": "[serious] 二零二六年十二月初，比特幣市場出現一個讓很多持有人心裡發冷的畫面。十二月五日左右，華爾街日報報導比特幣跌到約四萬九千七百五十二美元，來到二零二四年一月以來低點；隔日《Barron's》報導盤中一度下探約四萬二千三百美元。不同報導的截點與交易來源不完全相同，但共同訊息很清楚：市場已經進入極端恐慌區域。這次下跌不只是一般獲利了結，還疊加了十一月的大幅回檔、現貨 ETF 資金撤出，以及量子運算可能影響密碼學的疑慮。當價格一路往下，社群最常出現的問題就是：是不是所有人都在賣？是不是連長期相信比特幣的人也放棄了？"
           },
           {
             "role": "女",
-            "text": "本集研究基準日是二零二六年十二月六日。我們聚焦比特幣、以太坊、Solana、XRP Ledger、Cardano，以及 BNB Chain，區分錢包簽章、驗證者共識、資料可用性與智慧合約驗證。這幾層不能混為一談。Google Quantum AI 在二零二六年三月公開新的資源估算，讓社群重新檢視風險；但這不是宣告量子電腦已經能偷走鏈上資產。今天沒有公開證據顯示任何量子電腦已能破解這些主流網路使用的簽章。我們也不把所有加密貨幣視為同一種系統。不同鏈採用不同簽章、共識與治理流程，升級速度自然不同。節目接下來採用同一把尺：公開資料能證明什麼、實際程式做到哪裡、還有哪些地方只是規劃。這樣比較才不會把宣傳時程當成安全認證。"
+            "text": "先把問題拆開。市場每一筆成交都同時有買方與賣方，所以「所有人都在賣」在交易機制上並不成立。真正值得問的是：主動賣出的供給有多少、買方願意承接多少、買盤來自哪一種參與者，以及承接之後是否持續持有。價格下跌代表在當下的邊際成交中，賣方願意接受更低價格，並不代表每個持有人都在拋售。反過來說，看到幾個巨額地址增加餘額，也不代表整個市場已經轉為淨買進。我們要把「有人買」與「市場已經築底」分成兩個完全不同的命題。"
           },
           {
             "role": "男",
-            "text": "汪！所以量子電腦不是拿著一把萬能鑰匙，所有鎖都能秒開？本汪差點把狗屋搬去量子防護區。"
+            "text": "汪！所以不是整座市場都在逃難，而是有人往出口跑，也有人站在門口接貨？本汪想知道的是，接貨的人到底是真正有信念，還是只是搬倉庫。"
           },
           {
             "role": "女",
-            "text": "先別搬家，量子不是魔法。本喵先看它能不能穩定完成指定計算，再討論要換哪一種鎖。"
+            "text": "這正是本集要查的事。本喵不會只看一張巨鯨錢包截圖就宣布聰明錢進場；我們要把鏈上地址、ETF 申贖、企業公告與申報文件放在同一張桌上，看看它們是不是講同一個故事。"
           }
         ]
       },
       {
-        "big": "Shor 針對公鑰簽章",
+        "big": "巨鯨地址群增加 121,117 BTC",
         "lines": [
-          "Grover 主要降低雜湊安全裕度",
-          "兩種威脅不能混為一談"
+          "1k–10k BTC 地址群",
+          "9/30 至 11/21：+121,117 BTC",
+          "餘額成長約 4.29%"
+        ],
+        "layout": "data",
+        "flow_steps": [],
+        "metrics": [
+          {
+            "label": "淨增加",
+            "value": "121,117 BTC",
+            "detail": "2026-09-30 至 2026-11-21",
+            "source": "CryptoQuant，2026-11-27"
+          }
+        ],
+        "chart": {
+          "title": "1k–10k BTC 地址群餘額",
+          "unit": "BTC",
+          "source": "CryptoQuant，2026-11-27",
+          "labels": [
+            "2026-09-30",
+            "2026-11-21"
+          ],
+          "values": [
+            2825937,
+            2947054
+          ]
+        },
+        "visual_type": "chart",
+        "composition": "data_panel",
+        "visual_query": "Bitcoin on chain whale accumulation analytics dashboard BTC wallet balances chart",
+        "visual_prompt": "Realistic analyst workstation showing a clearly labeled Bitcoin on-chain balance chart, documentary finance research setting",
+        "motion": "slow_zoom_out",
+        "overlay_text": "",
+        "emphasis_words": [],
+        "source_sections": [
+          "第二幕：第一個反差——巨鯨地址群在跌勢中增加了比特幣"
+        ],
+        "dialogue": [
+          {
+            "role": "女",
+            "text": "[analytical] 目前最值得注意的鏈上證據，來自 CryptoQuant 在二零二六年十一月二十七日發布的第四季巨鯨研究。它追蹤持有一千到一萬枚 BTC 的地址群。資料顯示，這個群體的總餘額從九月三十日的二百八十二萬五千九百三十七枚，增加到十一月二十一日的二百九十四萬七千零五十四枚，淨增加約十二萬一千一百一十七枚 BTC，成長約百分之四點二九。這段期間比特幣價格從約八萬四千美元下跌到五萬五千美元附近，跌幅約百分之二十九點五。也就是說，在價格明顯下跌時，這個地址餘額區間反而增加了持幣量。"
+          },
+          {
+            "role": "男",
+            "text": "[excited] 這個反差確實很大。照一般直覺，價格跌了快要三成，大家應該忙著減碼，結果一千到一萬枚 BTC 的地址群，反而多了十二萬多枚。這是不是代表大型資金已經開始撿便宜？"
+          },
+          {
+            "role": "女",
+            "text": "可以說有一組大型地址群在累積，但不能直接把它翻譯成「某幾家機構在買」。地址群是依餘額分類，不是實名名冊。一個交易所把客戶資產從十個地址整併到一個地址，地址餘額就可能跨過一千枚門檻；託管商、ETF、交易平台或內部錢包調整也可能改變統計。CryptoQuant 在十二月一日的研究又指出，這個巨鯨群體自十一月二十二日起轉為年度淨買方，餘額較一年前增加約百分之四點二；但同一份報告也提醒，持有一百到一千枚 BTC 的「海豚」群體，近三十天減少約九萬零五百枚。這不是全市場一致買進，而是不同規模持有人正在重新分配籌碼。"
+          },
+          {
+            "role": "男",
+            "text": "本汪先把尾巴收好。這看起來像有人在逆勢承接，但不能直接說是某個神祕大戶開了錢包，按下買進鍵。"
+          },
+          {
+            "role": "女",
+            "text": "沒錯。這組資料的價值在於它提供可量化的累積跡象，不是身份證明。要更有把握，還要對照交易所淨流量、累積地址、實際成交、託管地址標籤，以及後續幾週的餘額變化。一次性的地址跳升可能是搬家，持續數週的淨累積才更值得研究。"
+          }
+        ]
+      },
+      {
+        "big": "ETF 五日淨流出約 18 億美元",
+        "lines": [
+          "12/3：-$715.6M",
+          "12/4：-$535.7M",
+          "巨鯨累積與 ETF 撤資同時存在"
+        ],
+        "layout": "data",
+        "flow_steps": [],
+        "metrics": [
+          {
+            "label": "12/4 ETF 淨流量",
+            "value": "-$535.7M",
+            "detail": "美國現貨 BTC ETF",
+            "source": "Farside 數據彙整，截至 2026-12-04"
+          },
+          {
+            "label": "五個完整交易日",
+            "value": "約 -$1.8B",
+            "detail": "截至 2026-12-04",
+            "source": "Farside 數據彙整"
+          }
+        ],
+        "chart": {
+          "title": "美國現貨 BTC ETF 淨流量",
+          "unit": "USD million",
+          "source": "Farside 數據彙整",
+          "labels": [
+            "12/3",
+            "12/4"
+          ],
+          "values": [
+            -715.6,
+            -535.7
+          ]
+        },
+        "visual_type": "chart",
+        "composition": "data_panel",
+        "visual_query": "US spot Bitcoin ETF trading institutional fund flows financial data screen",
+        "visual_prompt": "Documentary close-up of institutional ETF flow data on financial analyst monitors, clean legible negative flow chart",
+        "motion": "pan_left",
+        "overlay_text": "",
+        "emphasis_words": [],
+        "source_sections": [
+          "第三幕：第二個反差——ETF 投資人正在撤資，不能把巨鯨買盤說成全面機構進場"
+        ],
+        "dialogue": [
+          {
+            "role": "男",
+            "text": "[debate] 可是本喵，另一邊的數據好像完全相反。大家常把現貨 ETF 當成華爾街資金進入比特幣的窗口，如果 ETF 一直流出，那不是代表大型投資人也在離場嗎？"
+          },
+          {
+            "role": "女",
+            "text": "是，而且這是本集不能避談的反方證據。根據以 Farside Investors 數據整理的美國現貨比特幣 ETF 流量表，二零二六年十二月四日單日淨流出約五億三千五百七十萬美元；十二月三日再流出約七億一千五百六十萬美元。最近五個完整交易日合計淨流出約十八億美元，最近三十個完整交易日約淨流出七十九億美元。十二月四日的基金別數據中，BlackRock 的 IBIT 約流出五億二千八百四十萬美元；同日 ARKB 約流入六百七十萬美元，Morgan Stanley 的 MSBT 約流入三百五十萬美元。這代表不同基金的投資人行為並不完全一致，但總體申贖壓力仍然很大。"
+          },
+          {
+            "role": "男",
+            "text": "所以巨鯨地址增加十二萬枚，不代表 ETF 同時買了十二萬枚；ETF 在這幾天反而是明顯流出。那如果只挑巨鯨那張圖來講「機構瘋狂抄底」，就會把另一半故事藏起來。"
+          },
+          {
+            "role": "女",
+            "text": "完全正確。ETF 淨流出代表基金份額被贖回，基金需要依照其運作機制處理資產；它不等於每一位 ETF 持有人都看空，也不等於所有機構的現貨交易都在賣。反過來，ETF 淨流入也不代表每一個機構都在買。這個指標只覆蓋特定產品與市場。十二月四日 IBIT 大幅流出，其他少數基金小幅流入，顯示市場內部也有資金輪動。對觀眾來說，最重要的是看總流量、持續時間與價格反應，而不是只截取某一天某一檔基金的數字。"
+          },
+          {
+            "role": "男",
+            "text": "汪！本汪懂了，不能只拍一張買方照片，就把整個市場說成買進派對。這跟只看狗碗有沒有肉，卻不看旁邊是不是已經空了十個碗一樣。"
+          },
+          {
+            "role": "女",
+            "text": "這個比喻倒是很精準。ETF 目前提供的是機構化投資管道的需求壓力證據，短期偏弱；巨鯨地址群則提供另一種持倉變化證據，兩者可以同時成立。"
+          }
+        ]
+      },
+      {
+        "big": "企業持幣多，不等於本週買進",
+        "lines": [
+          "Strategy 10/25 持有 848,517 BTC",
+          "最新可核對申報未證明 12 月加碼",
+          "企業財庫購入與處分同時發生"
+        ],
+        "layout": "evidence",
+        "flow_steps": [],
+        "metrics": [],
+        "chart": null,
+        "visual_type": "broll",
+        "composition": "side_panel",
+        "visual_query": "Strategy corporate Bitcoin treasury office public company financial filing SEC documents",
+        "visual_prompt": "Realistic corporate finance analyst reviewing public company SEC filing and Bitcoin treasury figures, neutral documentary shot",
+        "motion": "slow_zoom_in",
+        "overlay_text": "",
+        "emphasis_words": [],
+        "source_sections": [
+          "第四幕：企業財庫到底有沒有趁跌買幣？Strategy 與其他公司必須分開看"
+        ],
+        "dialogue": [
+          {
+            "role": "女",
+            "text": "[analytical] 再看企業財庫。Strategy 是市場最受關注的比特幣企業持有人之一，但我們必須以最新能核對的申報資料為準。它在二零二六年十月二十六日提交的八-K 文件指出，截至十月二十五日持有約八十四萬八千五百一十七枚 BTC，累計購入成本約六百四十億兩千萬美元，平均成本約每枚七萬五千四百四十六美元。文件同時說明，十月十九日至二十五日這段期間，Strategy 沒有買進也沒有賣出比特幣。這是一個龐大的長期企業持倉，但不能把它說成十二月四萬美元區域正在持續加碼的直接證據。"
+          },
+          {
+            "role": "男",
+            "text": "也就是說，它仍然是重要的企業持有者，但我們目前拿得到的最新正式文件，沒有證明它在這次最深的下跌區間又買了一大筆。那其他企業呢？"
+          },
+          {
+            "role": "女",
+            "text": "Gammon Capital 的公開數位資產財庫追蹤頁面，標示截至十二月五日的一週，追蹤企業的 BTC 淨變化約增加二萬六千六百枚，估值約二十三億美元；拆開來看，該資料平台統計的購入約八萬二千二百枚、處分約五萬五千七百枚，淨額才是二萬六千六百枚。這是彙整型追蹤資料，不是單一監管文件，也不是所有企業的完整總帳。它提供一個重要訊號：部分公開市場企業仍在買進，但同時也有企業賣出，不能把淨額包裝成每家公司都在加碼。"
+          },
+          {
+            "role": "男",
+            "text": "那企業財庫的買盤是不是比 ETF 更穩定？畢竟公司買幣常常是董事會決策，不像基金投資人每天申贖。"
+          },
+          {
+            "role": "女",
+            "text": "企業財庫的確可能採取較長期的資本配置，但它同時受到融資成本、股價溢價、可轉債條件、現金流與公司治理影響。當公司股價相對持有 BTC 的淨資產價值出現折價，透過發股融資買幣的模式可能失去吸引力。企業持倉增加也不一定代表營運本業變強，更不保證股東報酬會跟著比特幣同步。這類公司可能同時承擔幣價波動與資本市場折價風險。"
+          },
+          {
+            "role": "男",
+            "text": "本汪想替企業財庫貼一張標籤：持有很多，不等於永遠只買不賣。現金流、融資和董事會決策，才是它們能不能繼續累積的關鍵。"
+          }
+        ]
+      },
+      {
+        "big": "13F 是季末 ETF 曝險快照",
+        "lines": [
+          "可見傳統機構持有 ETF",
+          "不是即時交易紀錄",
+          "也不等於直接持有鏈上 BTC"
         ],
         "layout": "comparison",
         "flow_steps": [],
         "metrics": [],
         "chart": null,
         "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "quantum computing research laboratory cryptography computer scientists",
-        "visual_prompt": "密碼學研究人員在實驗室檢視量子運算設備與數學研究文件。",
-        "motion": "slow_pan_left",
-        "overlay_text": "Grover 主要降低雜湊安全裕度",
-        "emphasis_words": [
-          "Grover 主要降低雜湊安全裕度"
-        ],
+        "composition": "split_compare",
+        "visual_query": "SEC EDGAR institutional 13F filing financial analyst computer documents",
+        "visual_prompt": "Close-up of institutional investor reviewing SEC 13F filing on desktop, documentary realism, no invented company statements",
+        "motion": "pan_right",
+        "overlay_text": "",
+        "emphasis_words": [],
         "source_sections": [
-          "第二幕：真正危險的是 Shor 演算法，不是所有加密都會同時失效"
+          "第五幕：13F 申報看見哪些機構持有 ETF？它是機構曝險，不是即時買幣紀錄"
         ],
         "dialogue": [
           {
             "role": "男",
-            "text": "[analytical] 先釐清量子電腦究竟威脅什麼。比特幣與多數主流鏈的錢包授權，依賴橢圓曲線數位簽章。使用者用私鑰簽署交易，網路用公開金鑰驗證。Shor 演算法若在足夠大型、容錯的量子電腦上運作，就可能有效解決橢圓曲線背後的離散對數問題，從公開金鑰推回私鑰。攻擊者便可能偽造簽章，冒充資產持有人。這不是把區塊鏈資料庫整本倒帶，而是破壞「誰有權授權下一筆交易」這個根本信任。更精確地說，Shor 不是把所有密碼一次破解，而是針對特定數學結構。它對 RSA、橢圓曲線等公鑰密碼造成根本挑戰；對稱式密碼和雜湊函數則需要不同的安全參數評估。區塊鏈遷移的優先順序，應該先從簽章與驗證者金鑰開始盤點。"
+            "text": "[analytical] 另外一個很容易被誤讀的資料，是美國證券交易委員會的 13F 機構持倉申報。它可以讓我們看到部分大型投資管理機構在季末持有多少美國上市證券，其中包含比特幣 ETF 的股份。二零二六年第三季的申報彙整顯示，Wells Fargo 的相關 ETF 持倉增加約一萬四千五百九十四枚 BTC 等值，Goldman Sachs 增加約五千四百五十六枚等值，Millennium Management 增加約七千零九十三枚等值，Jane Street 增加約六千一百一十七枚等值。這些數字是根據 ETF 股份變化換算的 BTC 等值，不代表這些機構把同樣數量的 BTC 提到自己的鏈上錢包。"
           },
           {
             "role": "女",
-            "text": "另一個常被混淆的是 Grover 演算法。它對雜湊與對稱式密碼的影響，主要是降低有效安全強度，通常可透過加長輸出或提高參數補強；它不像 Shor 對橢圓曲線簽章那樣，直接擊穿核心數學假設。比特幣的 SHA-256、以太坊的雜湊結構不會因為量子電腦出現就自動失效。還要注意，區塊鏈上的公開交易不是「先加密、以後解密」的秘密資料；所謂先蒐集、以後解密，主要適用於今天被攔截的加密通訊與敏感資料。對鏈上資產而言，重點是公開金鑰暴露後，未來能否被推導出私鑰。而且，私鑰不會因為公鑰被看見就立刻暴露。今天的古典電腦仍無法從公開金鑰有效反推出私鑰。威脅取決於未來量子設備是否達到密碼學相關規模，還要考慮攻擊者能否取得足夠長的運算時間。把這些條件省略，就會把風險說得比證據更近。"
+            "text": "還有兩個限制。第一，13F 通常是季末持倉快照，並非即時交易紀錄；申報有時間落差，可能無法反映第四季十二月的賣壓。第二，機構持有 ETF 可能是投資配置、套利、做市、客戶資產管理或其他策略，不一定是公司管理層對比特幣長期價值的信仰投票。尤其做市商與多策略基金，ETF 持倉可能只是整體避險組合的一部分。不能因為某家銀行申報持有 ETF，就說銀行已經把比特幣列為長期儲備資產。"
+          },
+          {
+            "role": "男",
+            "text": "汪！所以 13F 告訴我們誰在某個季度持有比特幣相關證券，不是告訴我們誰在四萬二千美元那天按下買進。這兩件事差得可遠了。"
+          },
+          {
+            "role": "女",
+            "text": "對。它仍然有價值，因為可以觀察傳統金融機構的參與範圍與持倉變化；但要研究這次暴跌誰在買，時間更接近的證據應該優先看當週 ETF 申贖、企業即時公告，以及有清楚方法說明的鏈上餘額變化。資料的時間解析度不同，不能把它們拼成同一個即時排行榜。"
           }
         ]
       },
       {
-        "big": "公鑰暴露時間決定風險窗口",
+        "big": "巨鯨增加與老幣移動不矛盾",
         "lines": [
-          "地址重用延長長期暴露",
-          "mempool 形成短期攻擊窗口"
+          "巨鯨：按地址餘額分組",
+          "長期持有者：按幣齡分組",
+          "幣從老手轉給新買家會同時發生"
+        ],
+        "layout": "comparison",
+        "flow_steps": [],
+        "metrics": [],
+        "chart": null,
+        "visual_type": "broll",
+        "composition": "split_compare",
+        "visual_query": "Bitcoin blockchain transaction data wallet age distribution analytics dashboard",
+        "visual_prompt": "Documentary visual of blockchain analyst comparing wallet balance cohorts and coin age distribution charts",
+        "motion": "slow_zoom_out",
+        "overlay_text": "",
+        "emphasis_words": [],
+        "source_sections": [
+          "第六幕：長期持有者真的在囤幣嗎？持幣年齡不等於今天剛買進"
+        ],
+        "dialogue": [
+          {
+            "role": "女",
+            "text": "[analytical] 接下來看長期持有者。鏈上常用的長期持有者定義之一，是一枚 BTC 至少約一百五十五天沒有移動。這個分類是依幣齡變化，不是根據持有人自我宣告「我打算持有十年」。CoinGlass 的長期持有者供給資料截至十二月四日約為一千四百一十三萬枚 BTC，較三十天前下降約百分之二點六三；長期持有者淨部位變化顯示約負三十八萬一千枚。這代表整體長期持有者供給在這個窗口並沒有擴張，反而有一部分老幣重新移動。不能把「長期持有者」四個字直接等同於這次暴跌中的買方。"
+          },
+          {
+            "role": "男",
+            "text": "那為什麼我們又看到巨鯨在累積？長期持有者減少，巨鯨增加，這不是互相矛盾嗎？"
+          },
+          {
+            "role": "女",
+            "text": "不矛盾，因為兩個指標量的是不同東西。巨鯨指標依地址餘額分組，長期持有者指標依幣齡分組。一枚持有多年的 BTC 被賣給一個大型地址，原持有者的長期持有供給會下降，新買方的巨鯨地址餘額可能增加；但新買到的幣還要經過約一百五十五天不動，才會被納入長期持有者供給。這就像一間老店把庫存賣給新老闆，店的招牌沒有變，但貨物的所有權已經換人。指標方向不同，反映的是市場正在換手，不一定是資料錯誤。"
+          },
+          {
+            "role": "男",
+            "text": "本汪差點把「老幣沒動」當成「今天有人買」。原來持幣年齡是一個慢指標，不能拿來當即時買盤收據。"
+          },
+          {
+            "role": "女",
+            "text": "正確。更重要的是，鏈上地址不是完整身份。交易所把冷錢包拆分、託管機構內部調撥、ETF 託管地址變更，都可能讓老幣看起來移動。要判斷真正的長期累積，應該搭配實體調整後的供給、交易所流入流出、累積地址定義，以及同一群地址跨週期的持續變化。資料平台若沒有公開分類方法，就不能只引用一張圖的標題。"
+          }
+        ]
+      },
+      {
+        "big": "量子威脅是遷移工程",
+        "lines": [
+          "理論上威脅橢圓曲線簽章",
+          "目前無公開實務破解證據",
+          "需要提案、測試、錢包與主網協調"
         ],
         "layout": "process_flow",
         "flow_steps": [
-          "地址重用延長長期暴露",
-          "mempool 形成短期攻擊窗口"
+          "辨識暴露的公鑰與高風險系統",
+          "設計並審查後量子簽章",
+          "測試節點、錢包與遷移流程",
+          "經治理後逐步部署主網"
         ],
         "metrics": [],
         "chart": null,
         "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "bitcoin public key transaction mempool blockchain node monitor",
-        "visual_prompt": "區塊鏈節點監控交易待確認佇列與公開交易資料的真實螢幕。",
+        "composition": "process_diagram",
+        "visual_query": "post quantum cryptography research laboratory quantum computing hardware cryptography engineering",
+        "visual_prompt": "Real quantum computing research laboratory with engineers and cryptography workstation, documentary realistic, no science fiction imagery",
         "motion": "slow_zoom_in",
-        "overlay_text": "地址重用延長長期暴露",
-        "emphasis_words": [
-          "地址重用延長長期暴露"
-        ],
+        "overlay_text": "",
+        "emphasis_words": [],
         "source_sections": [
-          "第三幕：風險排序——公開金鑰暴露、地址重用與等待確認的交易"
+          "第七幕：量子威脅讓人恐慌，但它是長期遷移工程，不是比特幣今天已被破解"
         ],
         "dialogue": [
           {
             "role": "男",
-            "text": "[analytical] 不是每一枚幣都在同一時間、以相同方式暴露。以比特幣為例，某些輸出在鏈上直接公開公鑰；另一些常見輸出型態會先把公鑰雜湊藏在鎖定條件後面，直到花費時才揭露。地址重用會讓公鑰長期暴露，增加長期攻擊窗口。還有一種短期窗口：交易進入 mempool、尚未確認時，花費交易可能公開公鑰，攻擊者若能在確認前完成量子計算，就可能搶先偽造交易。這種即時攻擊需要比長期離線破解更快的能力。比特幣 BIP-360 對長期暴露的描述，與 mempool 短期暴露並非同一威脅模型。長期暴露讓攻擊者有更長時間準備；短期暴露則要求攻擊者在交易確認前完成計算。若未來量子能力逐步出現，兩者可能在不同階段形成不同風險，而不是同一天全部爆發。"
+            "text": "[serious] 這次下跌還有一個很特殊的催化劑，就是量子運算。有人擔心未來的量子電腦可能利用 Shor 演算法，從公開金鑰推導私鑰，讓某些比特幣地址失去安全性。當價格已經大跌，這種長期技術風險很容易被市場放大成「比特幣的安全基礎是不是要崩了」。如果這個威脅真的存在，那我們前面談的巨鯨累積，會不會只是有人低估了風險？"
           },
           {
             "role": "女",
-            "text": "因此，早期優先保護的可能是已經長期暴露的高價值公鑰、重複使用的地址、交易所冷熱錢包、跨鏈橋與治理金鑰。BIP-360 提出的 P2MR，也就是 Pay-to-Merkle-Root，試圖先降低長期暴露風險；但提案明確指出，它本身不等於完整的抗量子簽章，也不能單獨解決 mempool 的短期暴露攻擊。這提醒我們，『換一種地址』和『換一套簽章』是兩個不同工程。比特汪，你不能只把狗屋換成新門牌，就以為門鎖也升級了。地址重用也不是唯一指標。帳戶是否曾公開公鑰、使用何種輸出腳本、資產是否長期停留、金額是否值得攻擊者投入資源，都會影響實際優先級。鏈上可見資料可以協助建立風險分類，但不應把某一個百分比直接解讀成可立即被盜的幣量。"
+            "text": "必須把理論風險與已發生攻擊分開。足夠大型、容錯的量子電腦，理論上可能威脅比特幣目前使用的橢圓曲線簽章；但截至本集研究日，沒有公開證據顯示有量子電腦已經能在實務上破解比特幣簽章或竊取鏈上資產。NIST 在十二月三日發布最新聲明，表示已評估近期研究結果，仍對其後量子密碼標準的安全性有信心，同時呼籲公私部門加速遷移，優先處理高風險系統。這不是「量子威脅不存在」，而是「需要加速準備，但不能把未來能力說成今天已經發生」。"
           },
           {
             "role": "男",
-            "text": "汪！本汪懂了，門牌是地址，門鎖才是簽章。那本喵負責檢查鎖芯，我負責把門牌貼正，分工很合理。"
+            "text": "那比特幣可以怎麼做？是不是只要換一種地址就安全了？"
+          },
+          {
+            "role": "女",
+            "text": "沒有這麼簡單。比特幣社群已經有 BIP-360 等提案討論降低長期公開金鑰暴露，也有更廣泛的後量子遷移討論。提案不等於主網已部署，降低公鑰暴露也不等於已經換上完整抗量子簽章。真正的遷移還涉及新簽章格式、節點驗證成本、錢包與硬體支援、舊地址處理、沉睡幣與遺失私鑰的財產權問題。這是一場需要社群共識、工程測試和多年協調的系統升級，不是按下更新就結束。"
+          },
+          {
+            "role": "男",
+            "text": "汪！那本汪先不把狗屋拆掉，等新門鎖通過測試再換。可是本汪想問，量子風險會不會讓比特幣永遠失去價值？"
+          },
+          {
+            "role": "女",
+            "text": "不能保證它一定會平安過關，也不能因為風險存在就推論它必然歸零。比特幣的長期價值命題不只靠一種簽章演算法，而是供給規則、去中心化驗證、流動性、全球市場、託管生態與社群能否持續治理。密碼學遷移若成功，威脅可能成為一次昂貴但可處理的技術換代；若社群遲遲無法協調、升級出現漏洞或使用者無法安全遷移，風險就可能變成長期折價。這兩種情境都必須保留。"
           }
         ]
       },
       {
-        "big": "後量子簽章要兼顧安全與效能",
+        "big": "回歸正軌要有四項確認",
         "lines": [
-          "ML-DSA、SLH-DSA、FN-DSA",
-          "簽章大小影響頻寬與驗證成本"
-        ],
-        "layout": "comparison",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "NIST post quantum cryptography standards technical document cryptography lab",
-        "visual_prompt": "研究人員檢視密碼學標準文件與測試設備，呈現工程驗證工作。",
-        "motion": "slow_pan_right",
-        "overlay_text": "ML-DSA、SLH-DSA、FN-DSA",
-        "emphasis_words": [
-          "ML-DSA、SLH-DSA、FN-DSA"
-        ],
-        "source_sections": [
-          "第四幕：抗量子密碼學有哪些選項？安全、大小與速度必須一起考慮"
-        ],
-        "dialogue": [
-          {
-            "role": "女",
-            "text": "[analytical] NIST 已經標準化一批後量子密碼演算法。數位簽章方面，ML-DSA，也就是由 CRYSTALS-Dilithium 標準化而來的方案；SLH-DSA，是雜湊式簽章；FN-DSA，則源自 Falcon。它們的安全假設不同，簽章大小、公開金鑰大小、驗證成本與實作複雜度也不同。雜湊式方案的安全基礎相對保守，但簽章可能較大；格基方案效率有吸引力，卻需要持續密碼分析與正確實作。不能只看哪個名字最紅就選哪個。NIST 的標準化不表示每條區塊鏈都必須照單全收，也不代表所有方案已在區塊鏈負載下驗證完成。各協議仍要評估交易格式、簽章聚合、硬體錢包支援、金鑰備份與升級回復。對高價值系統而言，獨立實作、第三方審計與公開測試都不可省略。"
-          },
-          {
-            "role": "男",
-            "text": "區塊鏈的限制又比一般網站更嚴格。每筆交易都要被節點傳播、儲存、驗證；簽章變大，可能增加頻寬、區塊空間、手續費與同步成本。若驗證太慢，還可能被拿來做拒絕服務攻擊。驗證者簽章若失去原本的聚合特性，網路共識訊息也會變大。NIST 在二零二六年十月的遷移報告提醒，整體後量子遷移可能至少需要十年，因為新演算法要經過驗證，舊新系統還會共存很長一段時間。安全不是把演算法名稱換掉就結束，而是把效能、金鑰管理、錢包體驗與升級治理全部測過。還有一個常被忽略的風險：後量子演算法本身也可能出現新的密碼分析結果。若太早把單一候選方案寫死，日後發現缺陷就可能再次大規模遷移。因此，密碼敏捷性很重要，也就是系統能在不重做全部架構的前提下替換演算法。"
-          },
-          {
-            "role": "男",
-            "text": "聽起來新簽章可能又大又重，錢包像是要背一整本字典出門。"
-          },
-          {
-            "role": "女",
-            "text": "比特汪，別嫌包包重，安全不是減肥比賽；但本喵也會要求工程師把效能成本算清楚。"
-          }
-        ]
-      },
-      {
-        "big": "BIP-360 降低長期公鑰暴露",
-        "lines": [
-          "BIP-361 討論舊簽章退場",
-          "兩份仍是提案／草案"
+          "ETF 賣壓逐步收斂",
+          "現貨需求與巨鯨累積持續",
+          "企業財庫融資健康",
+          "抗量子升級真正落地"
         ],
         "layout": "evidence",
         "flow_steps": [],
@@ -208,243 +408,90 @@
         "chart": null,
         "visual_type": "broll",
         "composition": "side_panel",
-        "visual_query": "Bitcoin developer meeting open source code review bitcoin node",
-        "visual_prompt": "開源開發者檢視 Bitcoin BIP 文件與程式碼審查畫面。",
-        "motion": "slow_zoom_out",
-        "overlay_text": "BIP-361 討論舊簽章退場",
-        "emphasis_words": [
-          "BIP-361 討論舊簽章退場"
-        ],
+        "visual_query": "Bitcoin long term market recovery institutional research analyst global finance trading data",
+        "visual_prompt": "Documentary wide shot of analyst desk comparing Bitcoin spot demand, institutional flows and protocol development milestones",
+        "motion": "pan_up",
+        "overlay_text": "",
+        "emphasis_words": [],
         "source_sections": [
-          "第五幕：比特幣——BIP-360 與 BIP-361 還在提案，不是已經抗量子"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "[analytical] 比特幣最難的地方，是沒有一家公司可以替所有持有人按下升級按鈕。二零二六年二月被分配編號的 BIP-360，提出 P2MR 輸出型態，目標是降低長期公開金鑰暴露；它仍是提案，不代表已經啟用，也不等於完整後量子簽章已經部署。它可以視為降低一部分攻擊面的過渡方案，而不是量子威脅的最終解答。BIP-361 的難題涉及社群價值選擇，而非只有程式碼。凍結沉睡幣可能被解讀為保護網路，也可能被視為剝奪仍有合法控制權的持有人；允許所有舊輸出繼續使用，則可能留下攻擊者可利用的窗口。這類決策需要公開討論、明確預告、錢包支援與充分遷移期。"
-          },
-          {
-            "role": "女",
-            "text": "另一份 BIP-361，標題是後量子遷移與舊簽章退場，提出分階段限制新資金進入量子脆弱地址，再逐步處理舊簽章的遷移問題。這個提案也仍是草案。最棘手的不是新地址怎麼建立，而是多年未動的幣、遺失私鑰的幣、無法聯絡的持有人，以及已暴露公鑰的舊輸出該怎麼處理。若社群凍結舊幣，可能傷害仍有合法私鑰的持有人；若完全不處理，量子攻擊者可能成為第一個能動用沉睡資產的人。這是技術與財產權的治理難題，沒有簡單答案。比特幣的升級還要考慮礦工、節點、交易所、託管機構、硬體錢包與一般持有人。即使軟分叉技術上可行，也不代表經濟多數已同意。觀察 BIP 狀態、參考實作、測試網、審查意見與社群共識，比只看提案編號更能判斷進度。"
-          }
-        ]
-      },
-      {
-        "big": "帳戶抽象支援漸進式遷移",
-        "lines": [
-          "leanXMSS 研究驗證者簽章",
-          "資料層與 ZK 系統也需評估"
-        ],
-        "layout": "process_flow",
-        "flow_steps": [
-          "leanXMSS 研究驗證者簽章",
-          "資料層與 ZK 系統也需評估"
-        ],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "Ethereum developer conference validator server infrastructure blockchain research",
-        "visual_prompt": "以太坊開發者工作會議、驗證者伺服器與程式碼測試的紀錄片畫面。",
-        "motion": "slow_pan_left",
-        "overlay_text": "leanXMSS 研究驗證者簽章",
-        "emphasis_words": [
-          "leanXMSS 研究驗證者簽章"
-        ],
-        "source_sections": [
-          "第六幕：以太坊——帳戶抽象與 Lean Ethereum 的多層遷移"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "[analytical] 以太坊的工作範圍更廣，因為它不只要保護一般使用者帳戶，還要處理驗證者共識、資料可用性與零知識證明。以太坊基金會在二零二六年一月成立專責後量子安全團隊，公開追蹤研究進度。執行層的方向之一，是透過原生帳戶抽象，讓帳戶可以選擇不同簽章驗證方式，逐步從 ECDSA 轉向後量子簽章，而不必把所有使用者都塞進同一個升級時點。帳戶抽象可以降低使用者逐一搬移資產的摩擦，但不能自動解決所有問題。合約帳戶的驗證邏輯、恢復機制、錢包介面與交易中繼服務都必須支援新簽章；大量使用者若仍停留在傳統外部帳戶，遷移就會有不同的操作路徑。"
-          },
-          {
-            "role": "女",
-            "text": "共識層則研究以雜湊式簽章 leanXMSS 取代 BLS，並用 leanVM 等工具處理較大簽章的聚合效率；資料層也要重新評估 KZG 承諾與資料可用性設計。官方路線圖提到，部分後量子基礎設施目標約在二零二九年前後完成，但這是規劃目標，不是已經排定的主網硬分叉日期。EIP-8141 正在被考慮納入 Hegotá，目標升級時間指向二零二七年，但仍要經過治理與測試。以太坊的優勢是可程式化帳戶與研究資源，難題則是改動範圍大、跨客戶端協調複雜。以太坊還有大量 Layer 2、橋接合約、預言機、治理多簽與託管服務。即使 L1 某一層完成後量子升級，依賴舊簽章或舊證明系統的應用仍可能成為弱點。這也是官方把執行、共識與資料層分開規劃，而不是只發布一個錢包更新的原因。"
-          }
-        ]
-      },
-      {
-        "big": "Solana 資產安全目標 2027-03-31",
-        "lines": [
-          "Solana 共識目標 2027 年底",
-          "XRP 路線圖時程仍需正式確認"
-        ],
-        "layout": "timeline_steps",
-        "flow_steps": [
-          "Solana 共識目標 2027 年底",
-          "XRP 路線圖時程仍需正式確認"
-        ],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "Solana validator datacenter server racks XRP Ledger developer testing",
-        "visual_prompt": "Solana 驗證者機房、區塊鏈開發者測試環境與 XRPL 工程團隊工作場景。",
-        "motion": "slow_zoom_in",
-        "overlay_text": "Solana 共識目標 2027 年底",
-        "emphasis_words": [
-          "Solana 共識目標 2027 年底"
-        ],
-        "source_sections": [
-          "第七幕：Solana 與 XRP——已提出具體時間表，但仍要看主網落地"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "[serious] Solana 基金會在二零二六年十二月三日公布明確目標：後量子資產安全預計在二零二七年三月三十一日前導入主網，後量子共識則以二零二七年底為目標。官方說明，後量子簽章已在二零二六年十月的測試叢集運行；方案包含預先登記多種簽章體系的復原金鑰，以及以雜湊式方案升級共識。這是目前主流鏈中時間表相當具體的一個案例，但『目標日期』仍不是已經完成的主網部署。Solana 時程最值得追蹤的是資產控制與共識安全兩條工作線是否都按計畫完成。測試叢集的 TPS 數字只代表特定測試環境的結果，不能直接推論主網在真實流量、網路延遲與故障條件下也有相同表現。上主網前仍需要程式碼審查、壓力測試和錢包相容。"
-          },
-          {
-            "role": "女",
-            "text": "Solana 的 Ed25519-PoKoS 路徑，目的是讓使用者在橢圓曲線被破解後，仍能證明自己掌握原本由助記詞衍生的金鑰；但匯入而非助記詞衍生的金鑰，官方仍說需要另外規劃。驗證者共識則要處理 BLS12-381 的替換。XRP Ledger 方面，Ripple 四月公布多階段路線圖，曾以二零二八年作為全面準備目標；十二月初又有報導指出，Ripple 把二零二七年列為優先目標。要小心區分公司路線圖、媒體報導與 XRPL 主網已啟用功能。XRPL 原生金鑰輪替有助遷移，但它本身不是後量子簽章。XRP Ledger 的原生金鑰輪替確實有助於更換傳統金鑰，但仍要有後量子簽章格式、驗證規則與帳戶遷移流程才能形成完整防護。Ripple 公布的路線圖是公司與生態系的工作承諾；最終仍需看 XRPL amendment、驗證者支持門檻與主網啟用紀錄。"
-          }
-        ]
-      },
-      {
-        "big": "Cardano CPS-0030 仍在研究",
-        "lines": [
-          "BNB BEP-713 提出四階段方案",
-          "測試網不等於主網完成"
-        ],
-        "layout": "comparison",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "Cardano blockchain developer documentation BNB Chain smart contract testing",
-        "visual_prompt": "開發者檢視 Cardano 技術規格與 BNB Chain 智慧帳戶測試環境。",
-        "motion": "slow_pan_right",
-        "overlay_text": "BNB BEP-713 提出四階段方案",
-        "emphasis_words": [
-          "BNB BEP-713 提出四階段方案"
-        ],
-        "source_sections": [
-          "第八幕：Cardano 與 BNB Chain——研究、草案與測試網不能算主網完成"
+          "第八幕：比特幣終將回歸正軌？真正的判斷要看哪些條件重新成立"
         ],
         "dialogue": [
           {
             "role": "女",
-            "text": "[analytical] Cardano 的官方路線圖把後量子密碼學列在研究中，而不是已排定的硬分叉。CPS-0030 在二零二六年四月建立、八月更新，盤點結算層的 Ed25519 簽章、VRF、KES、治理與質押池操作金鑰等風險；另一項工作則討論智慧合約如何驗證後量子簽章。這代表它已經把問題拆成可研究的規格，但文件仍是開放問題陳述，尚未選定完整方案，也沒有公開主網啟用日期。Cardano 的 CPS 是問題陳述，不是已批准的 CIP 或硬分叉規格。它把 Ed25519、VRF、KES、Mithril 與智慧合約驗證等面向列入範圍，這是重要的盤點工作；但選擇哪一種演算法、如何更新節點與質押池、如何處理舊金鑰，仍需要後續設計與治理。"
+            "text": "[analytical] 我們回到開場問題：暴跌時是不是所有人都在賣？目前證據支持的答案是，不是。CryptoQuant 的一千到一萬枚 BTC 地址群在第四季截至十一月二十一日增加約十二萬一千枚；公開財庫追蹤資料也顯示部分企業在十二月第一週仍有淨購入；第三季 13F 資料中，有些機構增加了比特幣 ETF 曝險。但另一邊，美國現貨 ETF 在十二月四日單日淨流出五億多美元，最近五個交易日流出約十八億美元；長期持有者供給近三十天也下降。這不是所有人一起買，也不是所有人一起賣，而是不同資金群體在不同時間尺度上做出不同選擇。"
           },
           {
             "role": "男",
-            "text": "BNB Chain 在十二月三日提出 BEP-713 四階段路線圖，第一步是提供智慧帳戶可呼叫的後量子簽章驗證工具，並透過 BEP-736 等提案建立預編譯驗證功能。官方目標是四到八週內提供測試網版本，也就是大約二零二七年一月，但尚未公布主網啟用日期。後續階段還要處理帳戶簽章、節點通訊、驗證者共識與其他驗證系統。這裡要提醒觀眾：一條鏈能在智慧合約中驗證 ML-DSA，不代表所有原生帳戶、驗證者與跨鏈橋已經全部抗量子。BNB Chain 的 BEP-713 也要區分提案與落地。測試網能讓開發者量測驗證成本，卻不代表原生帳戶已經可以直接使用新簽章。尤其節點通訊、驗證者簽章和跨鏈驗證通常需要協調升級，不能由一個智慧帳戶功能代替。"
+            "text": "那我們能不能說，這些逆勢買盤已經證明比特幣的底部到了？畢竟有人在恐慌中接貨，聽起來像是市場正在換手。"
+          },
+          {
+            "role": "女",
+            "text": "還不能。巨鯨累積是需求線索，不是價格底部證明。若 ETF 持續大額流出、現貨成交量沒有改善、交易所淨流入增加、槓桿部位再次堆高，價格仍可能繼續承壓。反過來，如果 ETF 流出逐步收斂、現貨需求恢復、巨鯨餘額持續增加而不是一次性跳升、長期持有者的賣壓緩和，才比較像供需結構正在改善。還要觀察企業是否有新的正式申報、資金來源是否健康，以及買進是否由現貨而非高槓桿衍生品推動。"
+          },
+          {
+            "role": "男",
+            "text": "本汪想把「回歸正軌」講得更清楚。不是明天一定反彈，也不是只要跌深就一定有人救，而是比特幣能不能重新證明它有穩定的長期需求，並且有能力解決新的技術風險。"
+          },
+          {
+            "role": "女",
+            "text": "這就是比較負責任的說法。比特幣的長期論點仍包括固定供給規則、公開可驗證的貨幣政策、跨境流動性與不依賴單一企業的網路。但這些特性不會自動保證價格上漲，也不能免除監管、託管、能源、流動性、宏觀利率與協議治理風險。量子威脅可能終將透過密碼學遷移被處理，但「終將過去」必須建立在工程落地與社群協調，而不是樂觀口號。"
+          },
+          {
+            "role": "男",
+            "text": "汪！本汪今天學到一件事：市場恐慌時，不只要看誰把幣丟出來，也要看誰接走、接走後有沒有留下來。至於本汪的罐罐，本汪還是會先確認存量，不會因為打折就整箱搬回家。"
+          },
+          {
+            "role": "女",
+            "text": "這才是重點。不要把巨鯨當成保證獲利的導航，也不要把量子風險當成明天就會發生的末日。先驗證，再判斷；先看證據，再決定自己的風險承受度。"
           }
         ]
       },
       {
-        "big": "六大鏈進度成熟度不同",
+        "big": "有人買，不等於底部已確立",
         "lines": [
-          "2027 至 2029 多為目標時程",
-          "Bitcoin 與 Cardano 尚無完整日期"
-        ],
-        "layout": "timeline_steps",
-        "flow_steps": [
-          "2027 至 2029 多為目標時程",
-          "Bitcoin 與 Cardano 尚無完整日期"
-        ],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "blockchain post quantum migration roadmap developer planning timeline",
-        "visual_prompt": "研究團隊在會議室檢視多條區塊鏈升級時程表與開發計畫。",
-        "motion": "slow_zoom_out",
-        "overlay_text": "2027 至 2029 多為目標時程",
-        "emphasis_words": [
-          "2027 至 2029 多為目標時程"
-        ],
-        "source_sections": [
-          "第九幕：進度總表——二零二六到二零二九，哪些是目標、哪些仍是未知"
-        ],
-        "dialogue": [
-          {
-            "role": "男",
-            "text": "[analytical] 把各鏈進度放在同一張時間線，先看二零二六年：比特幣已有 BIP-360、BIP-361 草案；以太坊專責團隊與互通測試持續推進；Solana 已完成測試叢集階段的實驗並公布二零二七年主網目標；XRP Ledger 進入候選簽章並行測試規劃；Cardano 完成風險問題陳述；BNB Chain 剛提出 BEP-713。它們不是同一成熟度，不能只看誰先公布日期就排名誰最安全。這份時間線不應被讀成六條鏈的競賽排行榜。不同鏈所謂『抗量子』的範圍可能只涵蓋資產簽章，也可能包括共識與資料層；若沒有說明範圍，單看年份會產生錯誤比較。最好的追蹤表應標記：研究、提案、測試網、主網可選用、預設啟用五個階段。所以這張表會把確定已發布的官方里程碑，和團隊提出但尚未完成的預估日期分開標示；讀者不能把測試網當成主網，也不能把一家公司說的目標當成整個社群已經同意。"
-          },
-          {
-            "role": "女",
-            "text": "二零二七年，Solana 資產安全目標是三月三十一日，後量子共識目標是年底；BNB Chain 希望先在年初推出測試網，主網日期未定；XRP 的二零二七年優先目標仍要看正式規格、驗證者共識與主網功能；以太坊可能把帳戶抽象相關能力納入 Hegotá，但不能把整個後量子遷移說成二零二七年完成。二零二八年，Ripple 原先提出的全面準備目標仍可作為參考，但十二月新訊息顯示時程可能提前。二零二九年前後，以太坊後量子基礎設施是規劃目標。比特幣與 Cardano 目前沒有可確認的完整主網完成日期。日期也可能變動。量子安全牽涉新密碼學、協議治理、錢包硬體、交易所與跨鏈服務，任何一環延誤都會影響整體採用。官方若更新時程，應以最新公告覆蓋舊目標，同時保留歷史版本，避免把舊日期當成當前承諾。"
-          }
-        ]
-      },
-      {
-        "big": "現在不必恐慌搬幣",
-        "lines": [
-          "防範假升級與助記詞詐騙",
-          "機構先盤點長期金鑰與橋接"
-        ],
-        "layout": "evidence",
-        "flow_steps": [],
-        "metrics": [],
-        "chart": null,
-        "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "hardware wallet security seed phrase phishing cybersecurity operations",
-        "visual_prompt": "硬體錢包安全操作與資安人員檢視釣魚郵件的紀錄片場景，不展示真實助記詞。",
-        "motion": "slow_pan_left",
-        "overlay_text": "防範假升級與助記詞詐騙",
-        "emphasis_words": [
-          "防範假升級與助記詞詐騙"
-        ],
-        "source_sections": [
-          "第十幕：持有人現在該做什麼？真正的風險是倉促遷移與假升級"
-        ],
-        "dialogue": [
-          {
-            "role": "女",
-            "text": "[serious] 站在一般持有人角度，現在不需要因為量子威脅就恐慌搬幣，更不要相信陌生人傳來的『量子升級錢包』連結。Binance 在二零二六年十二月五日的公告也表示，目前沒有公開證據顯示量子電腦能破解主流鏈簽章，使用者不需要立即移轉資產；交易所會自行評估冷錢包與遷移工具。任何要求交出助記詞、私鑰或先轉帳才能升級的訊息，都應視為高度可疑。遷移時要特別防範假客服與釣魚網站。真正的協議升級不會要求使用者把助記詞輸入陌生網頁，也不會要求先把幣轉到某個『安全地址』。若未來需要搬移資產，請從錢包內建公告、專案官方網站與可驗證的程式版本交叉確認，並先用小額測試正式流程。"
-          },
-          {
-            "role": "男",
-            "text": "持有人可以做的是：使用仍受維護的錢包與作業系統，避免地址重用，保管好助記詞與備份，留意官方錢包和協議公告；未來若主網正式推出後量子地址或帳戶遷移，先確認官方文件、錢包支援、交易所入金出金與恢復流程，再依照正式步驟操作。機構與開發者則應盤點長期暴露公鑰、冷錢包、橋接金鑰、管理員金鑰和驗證者金鑰，先做資產清冊與復原演練。機構則應建立資產與金鑰清冊，包含多簽、冷錢包、硬體安全模組、API 金鑰、驗證者與橋接合約管理權限。遷移演練要測試備份能否恢復、舊金鑰是否撤銷、簽章驗證是否一致，以及緊急狀況能否停止錯誤交易。量子風險是密碼學問題，也是營運韌性問題。"
-          },
-          {
-            "role": "男",
-            "text": "本汪已經把『官方公告』設成提醒，陌生連結一律先聞三遍。"
-          },
-          {
-            "role": "女",
-            "text": "聞可以，點不要亂點。喵，這次你的防詐雷達有及格。"
-          }
-        ]
-      },
-      {
-        "big": "量子安全是跨層級遷移",
-        "lines": [
-          "看程式碼、測試網與主網證據",
-          "日期與完成範圍都要持續驗證"
+          "逆勢承接是線索，不是保證",
+          "比特幣長期價值需要持續被證明",
+          "紀律與風險管理不可省略"
         ],
         "layout": "quote",
         "flow_steps": [],
         "metrics": [],
         "chart": null,
         "visual_type": "broll",
-        "composition": "side_panel",
-        "visual_query": "blockchain security researchers open source protocol audit meeting",
-        "visual_prompt": "區塊鏈安全研究者檢視程式碼審計與正式協議升級文件。",
-        "motion": "slow_zoom_in",
-        "overlay_text": "看程式碼、測試網與主網證據",
-        "emphasis_words": [
-          "看程式碼、測試網與主網證據"
-        ],
+        "composition": "full_bleed",
+        "visual_query": "Bitcoin physical coin on desk beside market research notes financial analyst documentary",
+        "visual_prompt": "Tasteful realistic macro shot of a physical Bitcoin token beside printed market charts and research notes, neutral light",
+        "motion": "slow_zoom_out",
+        "overlay_text": "",
+        "emphasis_words": [],
         "source_sections": [
-          "第十一幕：結論——量子安全不是單一日期，而是一場跨層級遷移"
+          "結語：有人在買，不等於市場已經安全；長期價值需要持續被證明"
         ],
         "dialogue": [
           {
             "role": "男",
-            "text": "[debate] 所以量子電腦會不會讓比特幣、以太坊或整個加密市場一夕歸零？目前證據不支持這種說法。真正有根據的判斷是：足夠強大的容錯量子電腦未來可能威脅橢圓曲線簽章，這會使公開金鑰暴露的資產與控制權面臨風險；但何時達到能力門檻，仍有很大不確定性。Google 的研究提醒我們不能低估所需資源可能下降，NIST 的遷移報告則提醒我們，整個轉換可能至少需要十年。我們還要避免兩種極端。第一種是說量子電腦永遠不可能破解現有密碼，因為這忽略了理論與工程進展；第二種是說幾年內所有鏈必然被攻破，這同樣缺乏足夠證據。較負責任的做法，是把遷移所需時間、硬體不確定性與現有公開進度放在同一個框架裡持續更新。"
+            "text": "[serious] 今天的答案是：不是所有人都在賣。鏈上大型地址群在價格下跌期間出現明顯累積，部分企業財庫仍有購入，部分傳統機構也透過 ETF 增加曝險。但 ETF 資金流出、長期持有者供給下降與宏觀風險，提醒我們市場還沒有出現全面一致的需求復甦。"
           },
           {
             "role": "女",
-            "text": "[analytical] 各鏈的準備程度也不能只用一個分數衡量。要同時檢查：演算法是否經過標準化與審查、錢包是否能產生與保管新金鑰、主網是否真的啟用、驗證者是否完成升級、舊地址如何處理、跨鏈橋與交易所是否跟上，以及失敗時能否安全回復。最重要的是，抗量子不代表永遠安全；新演算法仍可能有實作漏洞、效能瓶頸或治理失敗。比特汪，這場比賽不是誰先喊出日期，而是誰能讓使用者安全地完成遷移。最後，真正值得觀眾每季追蹤的不是單一新聞標題，而是標準是否穩定、測試網是否開放、主網是否啟用、錢包是否支援、舊金鑰是否有可行遷移路徑，以及第三方審計是否公開。只要其中一項沒有完成，就不該把整條鏈稱為全面抗量子。"
+            "text": "量子威脅是需要認真處理的技術挑戰，不是已經證實的比特幣破解事件。未來能否回歸正軌，要看市場需求是否恢復、籌碼累積是否持續、企業融資是否健康，以及後量子遷移能否經過公開審查與主網部署。這些條件都需要時間與證據。"
           },
           {
             "role": "男",
-            "text": "汪！本汪今天不追最快的狗，改追最穩的安全驗證。"
+            "text": "如果你喜歡這種把市場傳言拆成數據、把技術風險拆成工程問題的深度研究，記得訂閱《幣看深潛》。我們不替市場喊方向，只陪你把重要的問題看清楚。"
+          },
+          {
+            "role": "女",
+            "text": "本節目內容僅供教育與研究，不構成投資建議、買賣邀約或報酬保證。任何投資都可能發生重大虧損，請自行評估風險承受度、資金期限與現金流。下集見。"
+          },
+          {
+            "role": "女",
+            "text": "研究來源與原始資料（非口播附錄）\n1. Reuters，2026-12-03，Crypto prices sink as US tech companies sound quantum-security alarm： https://www.reuters.com/legal/government/crypto-prices-sink-us-tech-companies-sound-quantum-security-alarm-2026-12-03/\n2. The Wall Street Journal，2026-12-05，Bitcoin Falls Under $50,000 on Mounting Encryption-Security Concerns： https://www.wsj.com/finance/currencies/bitcoin-falls-on-mounting-encryption-security-concerns-cdb50de3\n3. Barron's，2026-12-06，Bitcoin Plunges to Nearly Three-Year Low as AI and Quantum Warnings Spark Encryption Fears： https://www.barrons.com/articles/bitcoin-price-ai-quantum-3c945808\n4. CryptoQuant，2026-11-27，Q4 Whale Playbook: Accumulating： https://cryptoquant.com/insights/research/6b09826595404f64aada3190-27-November-2026-Q4-Whale-Playbook-Accumulating-Supported-By-CoinRabbit\n5. CryptoQuant，2026-12-01，Demand Is Still Weak: Bitcoin After $55K： https://cryptoquant.com/ko/insights/research/6b0ef46c4d8f4544a31d7e58-01-December-2026-Demand-Is-Still-Weak-Bitcoin-After-55K\n6. Farside Investors ETF flow data（由公開追蹤頁面整理），資料截至 2026-12-04：https://bitcoinalmanack.com/etfs/bitcoin-etf-flow-tracker/\n7. Gammon Capital，Digital-Asset Treasury Tracker，資料截至 2026-12-05：https://gammoncap.com/intelligence/\n8. SEC EDGAR，Strategy Inc. Form 8-K，2026-10-26，持有量截至 2026-10-25：https://www.sec.gov/Archives/edgar/data/1050446/000119312526431146/mstr-20261026.htm\n9. CoinGlass，Bitcoin Long-Term Holder Supply，資料截至 2026-12-04：https://www.coinglass.com/pro/onchain/bitcoin-long-term-holder-holdings\n10. NIST，Statement on Implications of Recent Research on Cryptographic Security，2026-12-03：https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security\n11. The Orange Paper，SEC EDGAR 13F ETF holdings aggregation，Q3 2026 snapshot（彙整來源，非鏈上直接持幣證明）：https://theorangepaper.com/bitcoin-etfs\n12. CryptoQuant，Weekly Reports，2026-12-01 研究摘要索引：https://cryptoquant.com/insights/research"
+          },
+          {
+            "role": "女",
+            "text": "資料限制與編輯註記\n- 2026-12-05 WSJ 約 49,752 美元與 2026-12-06 Barron's 約 42,300 美元是各自報導截點的市場數字，不代表同一交易所的同一根 K 線；口播刻意保留「約」與日期。\n- CryptoQuant 的 121,117 BTC 是 1k–10k BTC 地址群餘額變化，不是經實體調整後的個人或機構淨買入總額。地址可能包含交易所、託管商與其他服務商。\n- ETF 流量是基金份額申購贖回的淨額，不能代表整個機構市場的完整交易；資料平台對最新日期可能有修訂。\n- Gammon Capital 的企業財庫數字是追蹤平台彙總值，購入與處分合計均有涵蓋，並非每筆交易都能在本稿中逐一列出公司及原始申報。\n- 13F 是季末證券持倉申報，且 ETF 持倉的 BTC 等值是換算口徑，不代表申報者直接持有鏈上 BTC，也不代表十二月即時買入。\n- CoinGlass 長期持有者供給採約 155 天幣齡分類；指標有時間落後，供給下降不等於所有長期持有人恐慌拋售。\n- NIST 聲明要求加速後量子遷移，但沒有宣告比特幣已被量子電腦破解。BIP 提案、研究方向、測試網與主網啟用必須分開。\n- 「比特幣終將回歸正軌」是本集的條件式核心論點：若需求恢復、治理與安全遷移成功，長期價值命題仍可能延續；這不是價格保證或確定性預測。"
           }
         ]
       }
