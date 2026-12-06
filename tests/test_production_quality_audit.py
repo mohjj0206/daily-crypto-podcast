@@ -64,6 +64,7 @@ class ProductionQualityAuditTests(unittest.TestCase):
             "subtitle_text_threshold": 0.72,
             "slide_relevance_threshold": 0.11,
             "timing_tolerance": 0.8,
+            "broll_min_coverage_ratio": 0.30,
         })
         self.assertEqual(result["qa_policy"]["warning_policy"], "advisory")
 
