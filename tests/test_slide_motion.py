@@ -131,6 +131,14 @@ class SlideMotionTests(unittest.TestCase):
         self.assertEqual(resolve_slide_motion(4, "pan_down"), "pan_down")
         self.assertEqual(resolve_slide_transition(4, "cut"), "cut")
 
+    def test_auto_motion_and_transition_use_the_actual_slide_index(self):
+        expected_motions = ["slow_zoom_in", "pan_left", "slow_zoom_out", "pan_right"]
+        expected_transitions = ["fade", "dissolve", "wipe", "cut"]
+        for index, (motion, transition) in enumerate(zip(expected_motions, expected_transitions), 1):
+            script = build_motion_script(12, "daily", "auto", "auto", index=index)
+            self.assertIn(f'motionHint = "{motion}"', script)
+            self.assertIn(f'transitionHint = "{transition}"', script)
+
     def test_transition_animation_targets_content_without_fading_broll_background(self):
         script = build_motion_script(14, "daily", "pan_left", "wipe")
         self.assertIn('transitionHint = "wipe"', script)
