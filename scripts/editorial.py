@@ -241,6 +241,20 @@ def sample_host_catchphrases():
               "保證危機很快消失或保證必定於特定時間創新高；必須同時保留證據、限制與反方。"
               "不得揭露頻道主理人的個人持倉與買賣細節。"
         )
+    persona_path = "HOST_PERSONA_BIBLE.md"
+    try:
+        with open(persona_path, encoding="utf-8") as handle:
+            persona = handle.read().strip()
+    except OSError:
+        persona = ""
+    if persona:
+        guidance += (
+            "\n\n【主持人角色設定聖經｜必須遵守】\n"
+            + persona
+            + "\n\n請讓以太喵與比特汪透過提問、追問、反應和彼此接話展現個性；"
+              "不要只在台詞加喵／汪。至少安排一處有意義的追問或觀點交鋒，"
+              "但不得為了角色互動犧牲證據或捏造個人經歷。"
+        )
     return guidance, picked
 
 
