@@ -10,13 +10,25 @@ from media import story_capture, story_slides
 
 
 class SlideReadabilityTests(unittest.TestCase):
-    def test_story_renderer_keeps_editorial_card_surfaces_after_shared_css(self):
+    def test_story_renderer_uses_cinematic_full_frame_scenes_not_generic_cards(self):
+        css = story_slides.CINEMATIC_STORY_CSS
+        self.assertIn(".stage.has-broll::after", css)
+        self.assertIn("background:transparent!important", css)
+        self.assertIn("border-radius:0!important", css)
+        self.assertIn(".stage.layout-comparison .insights", css)
+        self.assertIn(".stage.layout-process .insights", css)
+        self.assertIn(".stage.layout-timeline .insights", css)
+        self.assertIn(".stage.layout-quote .big", css)
+        self.assertIn(".stage.layout-data .lower", css)
+        self.assertIn("max-height:78%!important", css)
+
+    def test_story_broll_remains_a_continuous_scene_behind_narration_overlays(self):
         source = inspect.getsource(story_slides._slide_html)
-        self.assertIn("background:rgba(10,25,46,.94)", source)
-        self.assertIn("border:1px solid rgba(148,180,220,.30)", source)
-        self.assertIn(".layout-comparison .insights", source)
-        self.assertIn(".layout-process .insights", source)
-        self.assertNotIn(".stage .metric-card,.stage .panel,.stage .insight", source)
+        broll_source = inspect.getsource(story_slides._broll_background_html)
+        self.assertIn('loop playsinline', broll_source)
+        self.assertIn("broll.loop = true", source)
+        self.assertNotIn('broll.style.opacity = "0"', source)
+        self.assertNotIn("hideBroll", source)
 
     def test_story_reveal_is_started_by_capture_timeline_and_cumulatively_keeps_points(self):
         source = inspect.getsource(story_slides._slide_html)
@@ -79,7 +91,7 @@ class SlideReadabilityTests(unittest.TestCase):
             "story_chart =",
             'layout == "bar_comparison"',
             'layout == "metric_spotlight"',
-            'layout == "metric_cards"',
+            'layout in {"metric_spotlight", "metric_cards"}',
             'layout in {"timeline", "timeline_steps", "timeline_visual"}',
             'layout == "news_highlight"',
             'layout in {"quote_impact", "impact_quote"}',
