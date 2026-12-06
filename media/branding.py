@@ -121,7 +121,7 @@ def create_topic_bridge_video(
     title_font_size = int(height * 0.085)
     title_text = str(title or "本集深度解析").strip()[:48]
     title_font = ImageFont.truetype(font_path, title_font_size)
-    max_width = int(width * 0.56)
+    max_width = int(width * 0.50)
 
     def wrap_text(text, font, limit):
         lines, current = [], ""
@@ -151,7 +151,7 @@ def create_topic_bridge_video(
 
     subtitle_text = str(subtitle or "以太喵 × 比特汪，帶你拆解事件背後的關鍵").strip()[:90]
     subtitle_font = ImageFont.truetype(font_path, max(24, int(height * 0.030)))
-    subtitle_lines = wrap_text(subtitle_text, subtitle_font, int(width * 0.56))
+    subtitle_lines = wrap_text(subtitle_text, subtitle_font, int(width * 0.50))
     for line_index, line in enumerate(subtitle_lines):
         draw.text(
             (int(width * 0.108), int(height * 0.72) + line_index * int(height * 0.043)),
@@ -541,7 +541,7 @@ def create_short_outro_video(
             ffmpeg, "-y", "-loop", "1", "-framerate", str(fps), "-i", frame_path,
             "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
             "-t", f"{float(duration):.3f}",
-            "-vf", f"scale={int(width)}:{int(height)}:flags=lanczos,fps={fps},format=yuv420p",
+            "-vf", f"scale={int(width)}:{int(height)}:flags=lanczos,zoompan=z='min(zoom+0.0005,1.02)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={int(width)}x{int(height)}:fps={fps},drawbox=x='-iw*0.2+(iw*1.2)*t/{float(duration):.4f}':y=0:w='iw*0.16':h=ih:color=0x38bdf8@0.09:t=fill,fps={fps},format=yuv420p",
             "-r", str(fps), "-c:v", "libx264", "-preset", "medium", "-crf", str(crf),
             "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart",
             output_path,
