@@ -700,9 +700,14 @@ class ProductionCore:
                 return None
             if validate is not None:
                 validate(result)
+            reported_path = (
+                os.fspath(result) if isinstance(result, (str, os.PathLike))
+                else os.fspath(output_path) if isinstance(output_path, (str, os.PathLike))
+                else None
+            )
             report({
                 "label": str(label), "status": "passed",
-                "output_path": os.fspath(result), "reason": None,
+                "output_path": reported_path, "reason": None,
             })
             return result
         except Exception as error:
