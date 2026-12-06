@@ -42,8 +42,7 @@ def tutorial_card_html(card, chart_markup, broll_path=None, card_duration=12.0):
         body = f'<p class="giant">{headline}</p><p class="sub">{truth}</p>'
     visual_type = str(card.get("visual_type") or "broll")
     composition = str(card.get("composition") or (
-        "side_panel" if visual_type in {"photo", "infographic"}
-        else "full_bleed"
+        "none" if layout == "chart" else "full_bleed"
     ))
     # Full-bleed documentary footage is the default; a small decorative
     # thumbnail beside the same text card is no longer an accepted composition.
