@@ -199,7 +199,8 @@ def sample_host_catchphrases():
         with open(path, encoding="utf-8") as handle:
             data = json.load(handle)
     except (OSError, ValueError, json.JSONDecodeError):
-        return "口頭禪資料庫暫時讀不到，仍用比特汪與以太喵的既有性格說話。", []
+        data = {}
+
     blocked = set()
     try:
         with open("learning_insights.json", encoding="utf-8") as handle:
