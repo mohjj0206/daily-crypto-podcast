@@ -63,6 +63,14 @@ class DailyEditorialQualityTests(unittest.TestCase):
         self.assertIn("BTC ETF", title)
         self.assertIn("12", title)
 
+    def test_daily_thumbnail_badges_keep_btc_price_change_and_fear_greed(self):
+        from pathlib import Path
+        source = Path("media/main_renderer.py").read_text(encoding="utf-8")
+        self.assertIn('price_text = presentation.format_usd(price_value)', source)
+        self.assertIn('(f"24H {pct_text}", pct_fill)', source)
+        self.assertIn('f"恐慌貪婪 {int(fng_num)}"', source)
+        self.assertNotIn('elif fng_num is not None:', source)
+
     def test_fear_greed_fallback_handles_missing_api_key_without_name_error(self):
         with patch("data.prices.fetch_json", side_effect=RuntimeError("offline")), patch.dict(
             os.environ, {"COINMARKETCAP_API_KEY": ""}, clear=False
