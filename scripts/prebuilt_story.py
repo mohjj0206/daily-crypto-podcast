@@ -31,6 +31,38 @@ def _spoken_chars(story):
             total += len(str(part.get("text") or ""))
     return total
 
+def _channel_stance_audit(story):
+    """Require a natural long-term Bitcoin position when Bitcoin is the episode's subject."""
+    topic = " ".join(
+        str(story.get(key) or "")
+        for key in ("topic_title", "topic_summary", "yt_title")
+    )
+    relevant = bool(re.search(r"比特幣|比特币|Bitcoin|\\bBTC\\b", topic, re.I))
+    spoken = []
+    for section in ("opening", "closing"):
+        spoken.extend(
+            str(item.get("text") or "")
+            for item in (story.get(section) or [])
+            if isinstance(item, dict)
+        )
+    for slide in (story.get("slides") or []):
+        spoken.extend(
+            str(item.get("text") or "")
+            for item in (slide.get("dialogue") or [])
+            if isinstance(item, dict)
+        )
+    script = "\\n".join(spoken)
+    stance_present = bool(re.search(
+        r"長期相信比特幣|支持比特幣.{0,12}長期|比特幣.{0,12}(長期價值|長期發展|值得長期)|"
+        r"長期持有.{0,10}比特幣|比特幣.{0,10}長期持有|不因短期.{0,12}(放棄|否定)|"
+        r"短期.{0,12}不代表.{0,12}長期",
+        script,
+    ))
+    return {
+        "channel_stance_required": relevant,
+        "channel_stance_present": stance_present if relevant else None,
+    }
+
 
 MASCOT_MARKER_RE = re.compile(
     r"以太喵|比特汪|本喵|本汪|喵|汪|罐罐|貓爪|猫爪|狗耳朵|尾巴|逗貓棒|肉泥"
@@ -227,6 +259,13 @@ def load_prebuilt_story(
             f"{int(target_max_chars):,} 字；請在製片前調整，不在 Actions 內呼叫模型修稿"
         )
 
+    stance_metrics = _channel_stance_audit(story)
+    if stance_metrics["channel_stance_required"] and not stance_metrics["channel_stance_present"]:
+        raise ValueError(
+            "本集主題以比特幣為核心，但預製片沒有自然表達頻道支持比特幣長期價值與長期持有的立場；"
+            "請在相關論述中補上一段有證據、有風險界線的頻道觀點，不要寫成保證價格或獲利。"
+        )
+
     mascot_metrics = _mascot_banter_metrics(story)
     if mascot_metrics["mascot_moment_count"] < 3:
         raise ValueError(
@@ -265,4 +304,6 @@ def load_prebuilt_story(
         "banter_exchange_count": mascot_metrics["banter_exchange_count"],
         "structured_mascot_moment_count": mascot_metrics.get("structured_mascot_moment_count", 0),
         "structured_banter_exchange_count": mascot_metrics.get("structured_banter_exchange_count", 0),
+        "channel_stance_required": stance_metrics["channel_stance_required"],
+        "channel_stance_present": stance_metrics["channel_stance_present"],
     }
