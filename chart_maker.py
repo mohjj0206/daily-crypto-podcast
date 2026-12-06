@@ -361,6 +361,8 @@ def generate_editorial_chart(chart_spec, slide, mdata, output_path):
         if len(rows) < 8:
             return None
         series = [(coin, [row["date"] for row in rows], [float(row["close"]) for row in rows])]
+        period_label = f"最近 {len(rows)} 筆日線"
+        y_label = "USD"
         chart_type = "line" if chart_type == "bar" else chart_type
     elif dataset == "btc_rsi":
         rows = (histories.get("BTC") or [])[-180:]
@@ -369,6 +371,8 @@ def generate_editorial_chart(chart_spec, slide, mdata, output_path):
         if len(aligned) < 8:
             return None
         series = [("BTC RSI", [row["date"] for row, _ in aligned], [value for _, value in aligned])]
+        period_label = f"最近 {len(aligned)} 筆 RSI 日線"
+        y_label = "RSI"
         chart_type = "line" if chart_type == "bar" else chart_type
     elif dataset == "major_coin_24h":
         rows = [
@@ -378,6 +382,8 @@ def generate_editorial_chart(chart_spec, slide, mdata, output_path):
         ]
         if len(rows) < 2:
             return None
+        period_label = "24H 漲跌幅"
+        y_label = "%"
         chart_type = "bar"
     else:
         btc = {str(row["date"]): float(row["close"]) for row in (histories.get("BTC") or [])[-120:]}
@@ -392,6 +398,8 @@ def generate_editorial_chart(chart_spec, slide, mdata, output_path):
             ("BTC 指數", common, [btc[key] / first_btc * 100 for key in common]),
             ("ETH 指數", common, [eth[key] / first_eth * 100 for key in common]),
         ]
+        period_label = f"最近 {len(common)} 個共同交易日"
+        y_label = "指數化價格（起點 = 100）"
         chart_type = "line" if chart_type == "bar" else chart_type
 
     font = get_chart_font()
@@ -412,15 +420,18 @@ def generate_editorial_chart(chart_spec, slide, mdata, output_path):
         axis.axvline(0, color="#94A3B8", linewidth=1)
         axis.set_xlabel("% / 24H", color="#CBD5E1", fontproperties=font)
     else:
+        from datetime import datetime as _datetime
         for label, x_values, y_values in series:
+            plotted_x = [
+                _datetime.fromisoformat(value.replace("Z", "+00:00"))
+                if isinstance(value, str) else value
+                for value in x_values
+            ]
             if chart_type == "area":
-                axis.fill_between(x_values, y_values, alpha=0.18)
-            axis.plot(x_values, y_values, linewidth=2.4, label=label)
+                axis.fill_between(plotted_x, y_values, alpha=0.18)
+            axis.plot(plotted_x, y_values, linewidth=2.4, label=label)
         axis.legend(facecolor="#1E293B", edgecolor="none", labelcolor="#E2E8F0", prop=font)
-        axis.set_ylabel(str(spec.get("y_label") or (
-            "RSI" if dataset == "btc_rsi" else
-            "指數化價格" if dataset == "btc_eth_relative" else "USD"
-        )), color="#CBD5E1", fontproperties=font)
+        axis.set_ylabel(y_label, color="#CBD5E1", fontproperties=font)
     title = str(spec.get("title") or (slide or {}).get("title") or "市場數據統計")
     axis.set_title(title, color="#F8FAFC", fontsize=20, fontweight="bold", fontproperties=font, pad=18)
     axis.tick_params(colors="#CBD5E1", labelsize=10)
@@ -429,8 +440,7 @@ def generate_editorial_chart(chart_spec, slide, mdata, output_path):
         label.set_fontproperties(font)
     for spine in axis.spines.values():
         spine.set_color("#334155")
-    period = str(spec.get("period") or "資料可用期間")
-    fig.text(0.02, 0.025, f"資料集：{dataset}｜期間：{period}｜依專案實際抓取資料繪製",
+    fig.text(0.02, 0.025, f"資料集：{dataset}｜期間：{period_label}｜依專案實際抓取資料繪製",
              color="#94A3B8", fontsize=9, fontproperties=font)
     fig.tight_layout(rect=(0, 0.05, 1, 1))
     fig.savefig(output_path, facecolor="#0B0F19")

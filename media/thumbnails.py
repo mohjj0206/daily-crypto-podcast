@@ -51,7 +51,7 @@ def _daily_thumb_hook(mdata, sdata):
         title = re.sub(r"^【幣看(?:趨勢|深潛)】\s*", "", str(candidate or "")).strip()
         title = re.sub(r"\s*\([^)]*\)\s*$", "", title).strip()
         if title:
-            return title[:36]
+            return title
     return "今天的加密市場，真正的關鍵是什麼？"
 
 

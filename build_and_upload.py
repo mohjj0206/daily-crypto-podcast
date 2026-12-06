@@ -117,7 +117,7 @@ def main():
     editorial_chart_dir = tempfile.TemporaryDirectory(prefix="daily_editorial_charts_")
     for slide_index, slide in enumerate(sdata.get("visual_slides") or [], 1):
         chart_spec = slide.get("chart_spec") if isinstance(slide, dict) else None
-        if not isinstance(chart_spec, dict):
+        if not isinstance(chart_spec, dict) or not chart_spec.get("dataset"):
             continue
         try:
             chart_path = chart_maker.generate_editorial_chart(

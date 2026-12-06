@@ -545,9 +545,10 @@ def fill_slide_bodies_from_narration(slides, full_script):
         slide["_narration_text"] = " ".join(item["text"] for item in candidates)
         slide["body_source"] = "narration_anchor_distributed"
         slide["title_source"] = "editorial_title_preserved" if slide.get("title") else "narration_anchor_fallback"
+        visual_blob = str(slide.get("visual_elements") or {}) + " " + str(slide.get("title") or "")
         visual_numbers = {
             token.replace(",", "").lstrip("+")
-            for token in re.findall(r"(?<![A-Za-z])[-+]?\d[\d,]*(?:\.\d+)?", str(slide.get("visual_elements") or {}))
+            for token in re.findall(r"(?<![A-Za-z])[-+]?\d[\d,]*(?:\.\d+)?", visual_blob)
         }
         spoken_numbers = {
             token.replace(",", "").lstrip("+")
@@ -559,6 +560,13 @@ def fill_slide_bodies_from_narration(slides, full_script):
             "missing_numbers": missing_numbers,
         }
         if missing_numbers:
+            title_numbers = {
+                token.replace(",", "").lstrip("+")
+                for token in re.findall(r"(?<![A-Za-z])[-+]?\d[\d,]*(?:\.\d+)?", str(slide.get("title") or ""))
+            }
+            if title_numbers - spoken_numbers:
+                slide["title"] = candidates[0]["text"]
+                slide["title_source"] = "narration_fallback_numeric_mismatch"
             slide["layout_type"] = "quote_impact"
             slide["layout"] = "impact_quote"
             slide["_layout_type_explicit"] = True
