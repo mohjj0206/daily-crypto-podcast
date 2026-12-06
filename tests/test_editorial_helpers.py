@@ -8,10 +8,19 @@ from scripts.editorial import (
     dca_performance_guidance,
     fallback_slide_titles,
     suggest_editorial_lead,
+    sample_host_catchphrases,
 )
 
 
 class EditorialHelperTests(unittest.TestCase):
+    def test_common_host_guidance_loads_channel_stance_and_persona_bible(self):
+        guidance, _picked = sample_host_catchphrases()
+        self.assertIn("頻道核心立場", guidance)
+        self.assertIn("支持比特幣作為長期持有資產", guidance)
+        self.assertIn("主持人角色設定聖經", guidance)
+        self.assertIn("以太喵", guidance)
+        self.assertIn("比特汪", guidance)
+
     def test_dynamic_lead_prefers_largest_market_conflict(self):
         lead = suggest_editorial_lead({
             "btc_pct": 1.0,
