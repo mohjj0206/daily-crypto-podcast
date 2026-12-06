@@ -51,7 +51,7 @@ SHORT_DESIGN_HEIGHT = 1280
 SHORT_OUTPUT_SCALE = 1.5
 
 kw_pat = r'(\$[\d,.]+|\b\d+(?:,\d+)*(?:\.\d+)?%?\b|比特幣|以太幣|以太坊|BTC|ETH|SOL|XRP|ADA|ZEC|RSI|均線|恐慌與貪婪指數|超賣|超買|支撐|壓力|風險提醒|投資建議)'
-punct_pat = r'[，。！？、；「」『』（）【】《》—…!?;:\(\)\[\]]+|(?<!\d)[,\.](?!\d)'
+punct_pat = r'[。！？、；「」『』（）【】《》—…!?;:\(\)\[\]]+|(?<!\d)[，,]|[，,](?!\d)|(?<!\d)\.(?!\d)'
 
 def get_system_font_path():
     font_paths = (
