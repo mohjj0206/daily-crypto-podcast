@@ -1402,6 +1402,7 @@ def render_main_story(story, production_core=None):
         target_duration=intro_animation_duration + topic_bridge_duration,
         fade_duration=1.5,
         sample_rate=24000, channels=1, bitrate="64k",
+        loop_source=True,
     )
     create_brand_intro_frame(
         MAIN_W, MAIN_H, media_engine.get_system_font_path,
