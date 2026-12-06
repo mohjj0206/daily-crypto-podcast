@@ -51,6 +51,19 @@ def resolve_story_layout_variant(slide):
         return 'data'
     if len(metrics) >= 2:
         return 'metrics'
+    # Preserve explicit editorial intent. Previously a quote/comparison/timeline
+    # hint was often overwritten by the generic "two lines => evidence" fallback,
+    # making nominally different layouts look almost identical in the final video.
+    explicit_layouts = {
+        'quote': 'quote', 'impact_quote': 'quote', 'hero': 'quote',
+        'evidence': 'evidence',
+        'comparison': 'comparison', 'versus': 'comparison',
+        'compare': 'comparison', 'versus_clash': 'comparison',
+        'process': 'process', 'process_flow': 'process',
+        'timeline': 'timeline', 'timeline_steps': 'timeline',
+    }
+    if hint in explicit_layouts:
+        return explicit_layouts[hint]
     context = ' '.join([str(slide.get('big') or ''), *[str(x) for x in lines], *[str(x) for x in (slide.get('dialogue') or [])]]).lower()
     temporal = ('時間線', '演進', '歷程', '先是', '接著', '隨後', '之後', '此前', '同日', '第一階段', '第二階段')
     comparison = ('比較', '對比', '差異', '相較', '優劣', ' vs ', 'versus')
