@@ -329,6 +329,7 @@ def prepare_intro_audio(
     sample_rate=24000,
     channels=1,
     bitrate="64k",
+    loop_source=False,
     ffmpeg="ffmpeg",
 ):
     """統一裁切／補足片頭音訊、淡出及輸出格式，回傳實際輸出秒數。"""
@@ -336,15 +337,18 @@ def prepare_intro_audio(
     if duration <= 0:
         raise ValueError("片頭音訊目標長度必須大於 0。")
     source_duration = probe_media_duration(source_path)
-    fade = min(max(0.0, float(fade_duration)), source_duration, duration)
-    fade_start = max(0.0, min(duration - fade, source_duration - fade))
+    fade = min(max(0.0, float(fade_duration)), duration, duration if loop_source else source_duration)
+    fade_start = max(0.0, duration - fade) if loop_source else max(
+        0.0, min(duration - fade, source_duration - fade)
+    )
     audio_filters = []
     if fade > 0:
         audio_filters.append(f"afade=t=out:st={fade_start:.3f}:d={fade:.3f}")
     audio_filters.append(f"apad=whole_dur={duration:g}")
+    input_loop_args = ["-stream_loop", "-1"] if loop_source else []
     subprocess.run(
         [
-            ffmpeg, "-y", "-i", source_path, "-t", f"{duration:g}",
+            ffmpeg, "-y", *input_loop_args, "-i", source_path, "-t", f"{duration:g}",
             "-af", ",".join(audio_filters),
             "-ar", str(sample_rate), "-ac", str(channels),
             "-c:a", "libmp3lame", "-b:a", str(bitrate), output_path,
