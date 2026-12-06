@@ -14,7 +14,7 @@ from media.tts import DAILY_TTS_PROFILE
 
 from media.ffmpeg_utils import verify_media_output
 from media.episode_assembly import assemble_episode_segments
-from media.branding import build_intro_animation_filter, create_intro_frame, prepare_intro_audio, probe_video_frame_count, render_intro_video
+from media.branding import build_intro_animation_filter, create_intro_frame, create_topic_bridge_video, prepare_intro_audio, probe_video_frame_count, render_intro_video
 from media.timeline import NarrationTimeline
 from media.subtitles import allocate_single_line_caption_events, split_caption_by_pixel_width, split_caption_sentences, validate_caption_timeline, validate_caption_widths
 from media.subtitles import highlight_ass_keywords
@@ -223,12 +223,17 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     # 2. 片頭片尾音樂
     create_outro_audio(outro_duration, outro_pause)
     has_intro_video = os.path.exists("info.mp4") and os.path.exists("info.mp3")
-    intro_video_duration = 15.0 if has_intro_video else 0.0
+    intro_animation_duration = 15.0
+    topic_bridge_duration = 4.5
+    # The music bed now spans both the fixed brand intro and the topic hand-off.
+    intro_video_duration = (
+        intro_animation_duration + topic_bridge_duration if has_intro_video else 0.0
+    )
     intro_dur = 0.0
     if has_intro_video:
         intro_dur = prepare_intro_audio(
             "info.mp3", "intro_cut.mp3",
-            target_duration=15.0, fade_duration=1.5,
+            target_duration=intro_video_duration, fade_duration=1.5,
             sample_rate=24000, channels=1, bitrate="64k",
         )
         # 投影片時間軸與字幕共用同一個「真實片頭秒數」，避免片頭 15.0s 銜接處
@@ -1062,18 +1067,36 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     create_outro_frame()
     if has_intro_video:
         source_frame_count = probe_video_frame_count("info.mp4")
-        intro_filter, intro_geometry = build_intro_animation_filter(MAIN_VIDEO_WIDTH, MAIN_VIDEO_HEIGHT, intro_video_duration, VIDEO_FPS, source_frame_count)
+        intro_filter, intro_geometry = build_intro_animation_filter(
+            MAIN_VIDEO_WIDTH, MAIN_VIDEO_HEIGHT, intro_animation_duration,
+            VIDEO_FPS, source_frame_count,
+        )
         print(f"[Intro] contain safe area: {intro_geometry}")
         render_intro_video(
             ["-loop", "1", "-framerate", str(VIDEO_FPS), "-i", "intro_frame.png", "-i", "info.mp4"],
             intro_filter, "output", "intro.mp4",
-            duration=intro_video_duration, fps=VIDEO_FPS, crf=VIDEO_CRF, preset="medium",
+            duration=intro_animation_duration, fps=VIDEO_FPS, crf=VIDEO_CRF, preset="medium",
+        )
+        create_topic_bridge_video(
+            intro_topic,
+            "以太喵 × 比特汪｜先抓住本集最重要的問題，再一起拆解證據",
+            get_system_font_path,
+            output_path="topic_bridge.mp4",
+            frame_path="topic_bridge.png",
+            width=MAIN_VIDEO_WIDTH,
+            height=MAIN_VIDEO_HEIGHT,
+            duration=topic_bridge_duration,
+            fps=VIDEO_FPS,
+            crf=VIDEO_CRF,
         )
 
     create_outro_video(outro_duration)
     episode_segments = []
     if has_intro_video:
-        episode_segments.append(("intro.mp4", None))
+        episode_segments.extend([
+            ("intro.mp4", None),
+            ("topic_bridge.mp4", topic_bridge_duration),
+        ])
     episode_segments.extend(
         (f"p{i}.mp4", None) for i in range(1, slide_count + 1)
     )
