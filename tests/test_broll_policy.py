@@ -342,6 +342,16 @@ class BrollPolicyTests(unittest.TestCase):
         self.assertEqual(result["warning_count"], 0)
         self.assertEqual(result["animated_transition_scene_count"], 0)
 
+    def test_visual_timeline_preserves_video_and_image_duration_breakdown(self):
+        timeline = normalize_visual_timeline([{
+            "segment": 1, "start_seconds": 0, "end_seconds": 20,
+            "duration_seconds": 20, "source": "Pixabay",
+            "pixabay_seconds": 8, "pixabay_video_seconds": 5,
+            "pixabay_image_seconds": 3, "native_fallback_seconds": 12,
+        }])
+        self.assertEqual(timeline[0]["pixabay_video_seconds"], 5.0)
+        self.assertEqual(timeline[0]["pixabay_image_seconds"], 3.0)
+
     def test_visual_timeline_preserves_motion_and_transition_fields(self):
         timeline = normalize_visual_timeline([{
             "segment": 1, "start_seconds": 0, "end_seconds": 5,

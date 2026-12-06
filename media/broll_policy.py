@@ -179,6 +179,14 @@ def normalize_visual_timeline(timeline):
             "motion": item.get("motion") or "",
             "overlay_text": item.get("overlay_text") or "",
             "pixabay_seconds": round(pixabay_seconds, 3),
+            "pixabay_video_seconds": (
+                round(max(0.0, float(item.get("pixabay_video_seconds") or 0.0)), 3)
+                if "pixabay_video_seconds" in item else None
+            ),
+            "pixabay_image_seconds": (
+                round(max(0.0, float(item.get("pixabay_image_seconds") or 0.0)), 3)
+                if "pixabay_image_seconds" in item else None
+            ),
             "native_fallback_seconds": round(native_seconds, 3),
             "asset_count": max(0, int(item.get("asset_count") or 0)),
             "clip_count": max(0, int(item.get("clip_count") or 0)),
