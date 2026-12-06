@@ -1352,7 +1352,7 @@ def run_coin_special():
                     "composition": composition,
                     "visual_query": query,
                     "visual_prompt": f"{slide_title}: {slide_body[:240]}",
-                    "motion": "slow_zoom_in",
+                    "motion": "auto",
                 },
                 index, fallback_query=query,
             )
