@@ -29,6 +29,7 @@ class ScriptTextTests(unittest.TestCase):
 
     def test_slide_title_normalization(self):
         self.assertEqual(clean_slide_title("1. 市場焦點一｜BTC 長期趨勢"), "BTC 長期趨勢")
+        self.assertEqual(clean_slide_title("BTC ‘量子威脅’ 與 ‘抗量子升級’"), "BTC 量子威脅 與 抗量子升級")
         self.assertEqual(clean_slide_text("BTC（發布時間：2026-11-29）"), "BTC")
 
     def test_slide_control_number_artifacts_are_removed_without_losing_real_numbers(self):

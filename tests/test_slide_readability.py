@@ -328,16 +328,16 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("const minBodySize = 18", source)
         self.assertIn("shrinkByRatio", source)
         self.assertIn("ratio * 0.97", source)
-        self.assertIn("originalSize * 0.55", source)
+        self.assertIn("originalSize * 0.45", source)
         self.assertIn("editorialBaseFontSize", source)
-        self.assertIn("attempt < 16", source)
+        self.assertIn("attempt < 24", source)
 
 
 
     def test_overflow_fit_has_enough_iterations_for_large_headlines(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
         # Proportional fitting reaches the required size in a few measured steps.
-        self.assertIn("attempt < 16", source)
+        self.assertIn("attempt < 24", source)
         self.assertIn("ratio * 0.97", source)
         self.assertIn("const minTitleSize = 20", source)
 

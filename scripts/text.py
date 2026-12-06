@@ -102,6 +102,8 @@ def clean_slide_text(text):
 
 def clean_slide_title(title):
     cleaned = remove_publish_time(title)
+    # LLM occasionally leaves typographic single/double quotes inside titles.
+    cleaned = re.sub(r"[‘’“”]", "", cleaned)
     for _ in range(3):
         cleaned = re.sub(r"^\d+[\.、\s]+", "", cleaned)
         cleaned = re.sub(r"^[(（]\d+[)）]\s*", "", cleaned)

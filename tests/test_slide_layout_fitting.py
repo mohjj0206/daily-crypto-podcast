@@ -19,7 +19,7 @@ class SlideLayoutFittingSourceTests(unittest.TestCase):
         self.assertIn(".frame.fit-compact .impact-quote-box", self.source)
         self.assertIn(".frame.fit-tight .impact-quote-box", self.source)
         self.assertIn(".frame.fit-min .impact-quote-box", self.source)
-        self.assertIn("originalSize * 0.55", self.source)
+        self.assertIn("originalSize * 0.45", self.source)
         self.assertIn("const minBodySize = 18;", self.source)
 
     def test_failed_layout_keeps_original_geometry_for_diagnostics(self):
@@ -34,12 +34,20 @@ class SlideLayoutFittingSourceTests(unittest.TestCase):
 
     def test_visual_side_panel_is_not_mistaken_for_main_content_overflow(self):
         self.assertIn('if (el.closest(".visual-panel")) return false;', self.source)
-        self.assertIn("(content.contains(item) && rect.top < contentBox.top - 1)", self.source)
+        self.assertIn("(content.contains(item) && (", self.source)
+        self.assertIn("rect.top < contentBox.top - 1", self.source)
+        self.assertIn("rect.right > contentBox.right - 1", self.source)
         self.assertIn("visualPanelOutsideSafeArea", self.source)
 
     def test_visual_composition_reserves_capture_bottom_safe_area(self):
         source = Path("media/visual_composition.py").read_text(encoding="utf-8")
         self.assertIn("box-sizing:border-box; padding-bottom:12px;", source)
+
+    def test_fitter_checks_actual_content_container_edges_and_ultra_compact_fallback(self):
+        self.assertIn("rect.bottom > contentBox.bottom - 12", self.source)
+        self.assertIn("rect.right > contentBox.right - 1", self.source)
+        self.assertIn('frame.classList.add("fit-ultra")', self.source)
+        self.assertIn("attempt < 24", self.source)
 
     def test_capture_fits_against_final_container_and_rejects_later_reveal_overflow(self):
         source = Path("media/slide_capture.py").read_text(encoding="utf-8")

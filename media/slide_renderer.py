@@ -618,6 +618,15 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
 .frame.fit-compact .impact-quote-box {{ padding: 24px 32px; }}
 .frame.fit-tight .impact-quote-box {{ padding: 16px 24px; }}
 .frame.fit-min .impact-quote-box {{ padding: 10px 16px; }}
+.frame.fit-ultra {{ padding: 4px 8px; }}
+.frame.fit-ultra h1 {{ margin-bottom: 4px; font-size: 30px; }}
+.frame.fit-ultra .content {{ gap: 8px; }}
+.frame.fit-ultra li {{ margin-bottom: 2px; line-height: 1.08; }}
+.frame.fit-ultra .impact-quote-box {{ padding: 6px 10px; }}
+.frame.fit-ultra .versus-panel,
+.frame.fit-ultra .timeline-card,
+.frame.fit-ultra .metric-card,
+.frame.fit-ultra .process-flow-node {{ padding: 8px; }}
 .frame.fit-tight .impact-quote-layout {{ padding: 6px 12px; }}
 .frame.fit-min .impact-quote-layout {{ padding: 2px 8px; }}
 @keyframes fadeInUp {{
@@ -1407,7 +1416,12 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
           const rect = item.getBoundingClientRect();
           return item.scrollWidth > item.clientWidth + 1 ||
             item.scrollHeight > item.clientHeight + 1 ||
-            (content.contains(item) && rect.top < contentBox.top - 1) ||
+            (content.contains(item) && (
+              rect.top < contentBox.top - 1 ||
+              rect.left < contentBox.left - 1 ||
+              rect.right > contentBox.right - 1 ||
+              rect.bottom > contentBox.bottom - 12
+            )) ||
             rect.bottom > frameBox.bottom - 12;
         }}) ||
         visualPanelOutsideSafeArea ||
@@ -1464,7 +1478,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
       const originalSize = baseFontSizes.get(el) || size;
       // Allow up to 45% reduction for unusually long Chinese quotations;
       // the absolute floor still protects legibility on 1080p output.
-      const lowerBound = Math.max(floor, originalSize * 0.55);
+      const lowerBound = Math.max(floor, originalSize * 0.45);
       if (!Number.isFinite(size) || size <= lowerBound + 0.1) return false;
       // Fit proportionally while preserving a readable minimum size.
       const factor = Math.max(0.55, Math.min(0.98, ratio * 0.97));
@@ -1473,10 +1487,11 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
       el.style.setProperty("font-size", `${{nextSize.toFixed(1)}}px`, "important");
       return true;
     }};
-    for (let attempt = 0; attempt < 16 && overflows(); attempt++) {{
+    for (let attempt = 0; attempt < 24 && overflows(); attempt++) {{
       if (attempt === 0) frame.classList.add("fit-compact");
       if (attempt === 3) frame.classList.add("fit-tight");
       if (attempt === 6) frame.classList.add("fit-min");
+      if (attempt === 9) frame.classList.add("fit-ultra");
       let changed = false;
       const frameBox = frame.getBoundingClientRect();
       const contentBox = content.getBoundingClientRect();
@@ -1496,12 +1511,22 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
         const rect = item.getBoundingClientRect();
         if (item.scrollHeight > item.clientHeight + 1 ||
             item.scrollWidth > item.clientWidth + 1 ||
-            rect.bottom > frameBox.bottom - 12) {{
+            rect.bottom > frameBox.bottom - 12 ||
+            (content.contains(item) && (
+              rect.bottom > contentBox.bottom - 12 ||
+              rect.right > contentBox.right - 1 ||
+              rect.top < contentBox.top - 1 ||
+              rect.left < contentBox.left - 1
+            ))) {{
           const ratio = item.scrollHeight > item.clientHeight + 1
             ? (item.clientHeight - 1) / Math.max(item.scrollHeight + 1, 1)
             : item.scrollWidth > item.clientWidth + 1
               ? (item.clientWidth - 1) / Math.max(item.scrollWidth + 1, 1)
-              : (frameBox.bottom - 12 - rect.top) / Math.max(rect.height, 1);
+              : rect.bottom > contentBox.bottom - 12
+                ? (contentBox.bottom - 12 - rect.top) / Math.max(rect.height, 1)
+                : rect.right > contentBox.right - 1
+                  ? (contentBox.right - 1 - rect.left) / Math.max(rect.width, 1)
+                  : (frameBox.bottom - 12 - rect.top) / Math.max(rect.height, 1);
           changed = shrinkByRatio(item, ratio, minBodySize) || changed;
         }}
       }}
@@ -1545,7 +1570,11 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
         clipped: item.scrollWidth > item.clientWidth + 1 ||
           item.scrollHeight > item.clientHeight + 1 ||
           (content.contains(item) && rect.top < content.getBoundingClientRect().top - 1) ||
-          rect.bottom > frame.getBoundingClientRect().bottom - 12
+          rect.bottom > frame.getBoundingClientRect().bottom - 12 ||
+          (content.contains(item) && (
+            rect.right > content.getBoundingClientRect().right - 1 ||
+            rect.bottom > content.getBoundingClientRect().bottom - 12
+          ))
       }};
     }}).filter(item => item.clipped);
     const visualPanel = document.querySelector(".visual-panel");
