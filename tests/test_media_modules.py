@@ -321,12 +321,12 @@ class TutorialCardModuleTests(unittest.TestCase):
 
 
 class BrandingModuleTests(unittest.TestCase):
-    def test_minimal_story_uses_side_panel_for_photo_composition(self):
+    def test_minimal_story_uses_full_bleed_scene_even_if_old_side_panel_hint_is_present(self):
         import os
         import tempfile
 
         with tempfile.NamedTemporaryFile(suffix=".mp4", delete=False) as handle:
-            handle.write(b"test-video-bytes")
+            handle.write(b"x" * 2048)
             path = handle.name
         try:
             markup = _slide_html({
@@ -334,11 +334,13 @@ class BrandingModuleTests(unittest.TestCase):
                 "lines": ["輸入轉換成未花費輸出"],
                 "visual_type": "photo",
                 "composition": "side_panel",
-                "visual_prompt": "UTXO transaction flow diagram",
+                "visual_prompt": "UTXO transaction flow documentary footage",
             }, [], path, "01", slide_duration=8)
-            self.assertIn("story-composition", markup)
-            self.assertIn("visual-panel--photo", markup)
-            self.assertNotIn('<video class="broll"', markup)
+            self.assertIn('class="stage layout-process has-broll"', markup)
+            self.assertIn('<video class="broll" autoplay muted loop playsinline', markup)
+            self.assertIn(".stage.has-broll::after", markup)
+            self.assertNotIn("story-composition", markup)
+            self.assertNotIn("visual-panel--photo", markup)
         finally:
             os.unlink(path)
 
@@ -391,13 +393,14 @@ class BrandingModuleTests(unittest.TestCase):
         self.assertIn("visual-overlay", markup)
 
 
-    def test_special_topic_reserves_a_visual_panel_beside_editorial_copy(self):
+    def test_special_topic_uses_full_bleed_footage_and_transparent_editorial_type(self):
         from pathlib import Path
         source = Path("build_special_topic.py").read_text(encoding="utf-8")
-        self.assertIn('text_width = 1080 if chart_path else 650', source)
-        self.assertIn('scene["composition"] == "side_panel"', source)
-        self.assertIn('overlay=850:220', source)
-        self.assertIn('"composition": scene["composition"]', source)
+        self.assertIn("Transparent editorial typography over full-frame footage", source)
+        self.assertIn('composition = "none" if _chart_path else "full_bleed"', source)
+        self.assertIn('scene["composition"] == "split_panel"', source)
+        self.assertNotIn('draw.rectangle((60, 115, 1220, 610)', source)
+        self.assertNotIn('scene["composition"] == "side_panel"', source)
 
     def test_special_topic_delegates_outro_rendering_to_shared_branding_core(self):
         from pathlib import Path
