@@ -86,7 +86,7 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("timeline", prompt_source)
 
     def test_ministory_broll_is_full_bleed_unless_a_split_is_explicitly_authored(self):
-        source = inspect.getsource(build_minimal_story.main)
+        source = inspect.getsource(build_minimal_story.render_main_story)
         self.assertIn('"full_bleed"', source)
         self.assertIn('item["page"].get("composition") == "split_panel"', source)
         self.assertNotIn('"side_panel" if prior_broll_layouts', source)
