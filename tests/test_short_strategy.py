@@ -1,8 +1,20 @@
 import unittest
-from media.short_strategy import build_short_beats
+from media.short_strategy import build_short_beats, ensure_short_channel_stance
 
 
 class ShortStrategyTests(unittest.TestCase):
+    def test_bitcoin_short_script_gets_channel_stance_if_missing(self):
+        script = "男：量子威脅值得研究。\n女：目前仍有工程準備時間。"
+        result = ensure_short_channel_stance(script, True)
+        self.assertIn("支持比特幣長期發展", result)
+        self.assertIn("風險仍要看證據", result)
+
+    def test_existing_stance_is_not_duplicated_and_unrelated_topics_are_untouched(self):
+        script = "男：我們支持比特幣長期發展，也會查證每一項風險。"
+        self.assertEqual(ensure_short_channel_stance(script, True), script)
+        unrelated = "男：以太坊費用結構正在改變。"
+        self.assertEqual(ensure_short_channel_stance(unrelated, False), unrelated)
+
     def test_beats_have_non_overlapping_timing_covering_full_audio(self):
         beats = build_short_beats("開場鉤子", "核心矛盾", "證據背景", "觀看完整解析", total_duration=48)
         self.assertEqual(beats[0]["start_seconds"], 0)
