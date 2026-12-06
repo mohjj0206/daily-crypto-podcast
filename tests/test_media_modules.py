@@ -53,6 +53,13 @@ from media.timeline import (
 
 
 class StorySlideEditorialLayoutTests(unittest.TestCase):
+    def test_full_bleed_footage_covers_canvas_but_split_panels_preserve_full_asset(self):
+        from media.visual_composition import VISUAL_PANEL_CSS
+        self.assertIn(".stage .broll, .slide-stage .broll-bg", VISUAL_PANEL_CSS)
+        self.assertIn("object-fit:cover !important;", VISUAL_PANEL_CSS)
+        self.assertIn(".visual-panel__media video, .visual-panel__media img", VISUAL_PANEL_CSS)
+        self.assertIn("object-fit:contain", VISUAL_PANEL_CSS)
+
     def test_tutorial_card_uses_requested_title_and_body_scale(self):
         markup = tutorial_card_html(
             {"title": "教學主題", "headline": "核心概念", "truth": "這是需要看懂的內容", "layout": "impact"},
