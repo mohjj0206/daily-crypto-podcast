@@ -56,6 +56,23 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
         lines = split_caption_by_pixel_width(Measure(), "價格 570，332 美元", None, 70)
         self.assertEqual(lines, ["價格", "570，332", "美元"])
 
+    def test_numeric_group_comma_is_preserved_and_never_split_between_caption_lines(self):
+        from PIL import Image, ImageDraw, ImageFont
+        from media.subtitles import split_caption_by_pixel_width, split_short_subtitle_text
+
+        source = "成交量達到570，332枚，市場持續關注"
+        self.assertEqual(clean_caption_text("570，332"), "570，332")
+        self.assertEqual(split_caption_sentences(source), ["成交量達到570，332枚", "市場持續關注"])
+        short_lines = split_short_subtitle_text("成交量達到570，332枚", max_width=8, shrink_limit=8)
+        self.assertTrue(any("570，332" in line for line, _scale in short_lines))
+        self.assertFalse(any(line.endswith("570，") or line.startswith("332") for line, _scale in short_lines))
+
+        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 20)
+        draw = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+        lines = split_caption_by_pixel_width(draw, "數值570，332枚", font, 65)
+        self.assertTrue(any("570，332" in line for line in lines))
+        self.assertFalse(any(line.endswith("570，") or line.startswith("332") for line in lines))
+
     def test_daily_report_uses_pixel_width_wrapping_and_center_position(self):
         source = inspect.getsource(main_renderer.render_main_video)
         self.assertIn("split_caption_by_pixel_width", source)
