@@ -887,6 +887,31 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         f"{broll_stats['requested']}｜失敗 {broll_stats['failed']}｜"
         f"缺少金鑰 {broll_stats['missing_key']}｜覆蓋率 {coverage:.0%}"
     )
+    # 版型多樣性摘要：記錄實際使用分布與連續重複情況，不強迫每集湊滿所有版型。
+    layout_labels = [str(item.get("layout") or "unknown") for item in main_visual_timeline]
+    layout_counts = Counter(layout_labels)
+    longest_layout_streak = 0
+    current_layout_streak = 0
+    previous_layout = None
+    for layout_name in layout_labels:
+        current_layout_streak = current_layout_streak + 1 if layout_name == previous_layout else 1
+        longest_layout_streak = max(longest_layout_streak, current_layout_streak)
+        previous_layout = layout_name
+    layout_diversity_report = {
+        "schema_version": 1,
+        "pipeline": "daily_main",
+        "slide_count": len(layout_labels),
+        "unique_layout_count": len(layout_counts),
+        "layout_distribution": dict(layout_counts),
+        "longest_consecutive_same_layout": longest_layout_streak,
+        "layout_sequence": layout_labels,
+        "note": "內容語意優先；不要求每集使用全部版型。",
+    }
+    with open("daily_slide_layout_summary.json", "w", encoding="utf-8") as layout_file:
+        json.dump(layout_diversity_report, layout_file, ensure_ascii=False, indent=2)
+        layout_file.write("\\n")
+    print("[Daily Layout Diversity] " + json.dumps(layout_diversity_report, ensure_ascii=False))
+
     # 主片投影片時間軸品質紀錄：保留旁白錨點、停留時間、版型與 B-Roll 實際來源。
     total_slide_seconds = sum(item["duration_seconds"] for item in main_visual_timeline)
     broll_seconds = sum(
@@ -904,6 +929,9 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         timeline=main_visual_timeline,
         extra={
             "slide_count": len(main_visual_timeline),
+            "layout_distribution": dict(layout_counts),
+            "unique_layout_count": len(layout_counts),
+            "longest_consecutive_same_layout": longest_layout_streak,
             "total_slide_seconds": round(total_slide_seconds, 3),
             "pixabay_slide_seconds": round(broll_seconds, 3),
             "native_fallback_seconds": round(native_fallback_seconds, 3),
