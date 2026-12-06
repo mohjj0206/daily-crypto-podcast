@@ -200,10 +200,9 @@ def _main_visual_publish_blockers(main_output, *, pipeline=None):
 
     audit = main_output.get("production_quality_audit") or {}
     dimensions = audit.get("dimensions") or {}
-    # Diversity, camera motion, layout and CLIP relevance are editorial quality
-    # indicators. A warning in one of these dimensions is not, by itself, proof
-    # that the complete video is unpublishable. Severe technical integrity and
-    # narration timing failures remain blocking.
+    # Most diversity, camera-motion and CLIP findings remain editorial warnings.
+    # Daily layout repetition is separately critical because its long-form deck
+    # must retain distinct visual grammars; Mini Story keeps its existing policy.
     critical_dimensions = ["narration_timing_alignment"]
     # Keep Mini Story's established advisory policy unchanged. Daily is a
     # long-form programme with a deliberately varied editorial deck, so a
