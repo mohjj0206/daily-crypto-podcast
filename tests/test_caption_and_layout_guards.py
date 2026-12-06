@@ -151,7 +151,8 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
         self.assertIn('copy.style.setProperty(', source)
         self.assertIn('"font-size"', source)
         self.assertIn('point.style.setProperty("line-height", "1.18", "important")', source)
-        self.assertIn('list.style.setProperty("min-height", "0px", "important")', source)
+        self.assertIn("min-height:210px !important", source)
+        self.assertNotIn('setProperty("min-height", "0px", "important")', source)
         self.assertIn('panel.style.setProperty("top", "20%", "important")', source)
         self.assertIn('panel.style.setProperty("max-height", "54%", "important")', source)
 
