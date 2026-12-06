@@ -129,6 +129,12 @@ def assign_broll_query(slide):
 
     # 事件／場景優先於幣種名稱：提到 BTC 的駭客事件，應找資安畫面而非一般幣價圖。
     topic_rules = (
+        # 先辨識貸款抵押與槓桿清算，避免長段口播裡偶爾提到「礦工」
+        # 就把整頁金融風險事件錯配成挖礦機房素材。
+        (("質押借款", "抵押借款", "抵押品", "抵押", "借款", "貸款", "bitcoin-backed loan", "collateral loan", "lending"),
+         "bitcoin backed loan, institutional crypto lending, digital asset collateral"),
+        (("槓桿", "清算", "爆倉", "保證金", "margin call", "liquidation", "leveraged position", "leveraged trading", "derivatives"),
+         "crypto derivatives liquidation, margin call trading, leveraged position risk"),
         (("駭客", "黑客", "攻擊", "漏洞", "遭竊", "被盜", "資安", "cybersecurity", "hack", "breach"),
          "cybersecurity breach, server security, cyber attack"),
         (("挖礦", "礦工", "算力", "礦場", "mining", "miner", "hashrate"),
