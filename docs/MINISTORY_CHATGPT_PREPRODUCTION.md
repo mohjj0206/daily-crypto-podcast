@@ -17,6 +17,18 @@ sha256sum CHATGPT.TXT
 
 Use the 64-character lowercase SHA-256 digest in `source.sha256`. Any edit to the TXT requires regenerating the JSON package. The workflow validates the source hash, file name, schema version, chapter ownership, dialogue roles, chapter coverage, narration length, and normalized slide count.
 
+## Channel stance and host persona
+
+Before writing the preproduction package, read both root-level `CHANNEL_STANCE.md` and `HOST_PERSONA_BIBLE.md`.
+
+- A Bitcoin-led episode must naturally express the channel's support for Bitcoin's long-term development and long-term holding perspective at least once in the spoken narration.
+- Do not force the stance into unrelated topics. Separate conviction from fact and price forecasts; never guarantee returns, a quick resolution to a crisis, or a new all-time high by a specific date.
+- Acknowledge genuine risks, counterarguments, engineering status and unknowns. Do not downplay quantum or other security threats.
+- Never disclose the channel owner's personal holdings, cost basis or trading records.
+- The persona bible defines how 以太喵 and 比特汪 ask, challenge, react, joke and express emotion. Their personalities must be audible in dialogue, not merely in their names or catchphrases.
+
+The production validator checks Bitcoin-focused story packages for a natural long-term channel position before TTS and rendering. A missing stance is a preproduction error, not something to patch after rendering.
+
 ## Required package shape
 
 ```json
