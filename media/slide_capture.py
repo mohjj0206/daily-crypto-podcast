@@ -207,7 +207,10 @@ def capture_slide_video(
                 .map(el => {
                   const style = getComputedStyle(el);
                   const r = el.getBoundingClientRect();
-                  const text = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
+                  const text = [...el.childNodes]
+                    .filter(node => node.nodeType === Node.TEXT_NODE)
+                    .map(node => node.textContent || '').join(' ')
+                    .replace(/\s+/g, ' ').trim();
                   const className = String(el.className || '').toString();
                   const role = !!el.closest('h1') ? 'title' :
                     /caption|label|badge|eyebrow|pill|time|scene-overlay/i.test(className) ? 'label' : 'body';
