@@ -5,7 +5,7 @@ import re
 from media.slide_design import normalize_slide_design
 from media.slide_motion import resolve_slide_motion, resolve_slide_transition
 
-STORYBOARD_VERSION = 4
+STORYBOARD_VERSION = 5
 VISUAL_TYPES = {"broll", "photo", "chart", "infographic", "native"}
 COMPOSITIONS = {"side_panel", "full_bleed", "split_panel", "chart_support", "none"}
 MOTIONS = {
@@ -40,7 +40,6 @@ def normalize_scene(scene, index, *, fallback_query=""):
     if composition not in COMPOSITIONS:
         composition = (
             "none" if visual_type in ("chart", "native")
-            else "side_panel" if visual_type in ("photo", "infographic", "broll")
             else "full_bleed"
         )
     prompt = _clean(scene.get("visual_prompt"), MAX_PROMPT_LENGTH)
