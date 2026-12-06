@@ -70,11 +70,11 @@ _WRONG_DOG_NAME = re.compile(r"位元[汪犬]")
 # B 方案：一般分析接近 1.2x；重要數據與嚴肅風險保留較長閱讀／理解節奏。
 # 速度與音高／停頓一起調整，避免只加快語速卻失去角色情緒。
 _EMOTION = {
-    "excited": {"rate": "120%", "pitch": "+2.2st", "break": "100ms"},
-    "serious": {"rate": "104%", "pitch": "-2.0st", "break": "260ms"},
-    "data": {"rate": "102%", "pitch": "-0.4st", "break": "280ms"},
-    "analytical": {"rate": "120%", "pitch": "+0st", "break": "120ms"},
-    "debate": {"rate": "112%", "pitch": "+1.0st", "break": "100ms"},
+    "excited": {"rate": "120%", "pitch": "+3.2st", "break": "120ms"},
+    "serious": {"rate": "104%", "pitch": "-1.8st", "break": "280ms"},
+    "data": {"rate": "102%", "pitch": "+0.5st", "break": "260ms"},
+    "analytical": {"rate": "120%", "pitch": "+1.0st", "break": "150ms"},
+    "debate": {"rate": "112%", "pitch": "+2.6st", "break": "120ms"},
 }
 _EMOTION_TAG = re.compile(r"\[(excited|serious|data|analytical|debate)\]")
 _NUMBER = re.compile(r"\$?\d{1,3}(?:,\d{3})+(?:\.\d+)?%?|\$?\d+(?:\.\d+)?%?")
@@ -877,16 +877,17 @@ def infer_emotion(raw):
     if re.search(r"下跌|暴跌|回撤|跌破|下殺|風險|謹慎|浮虧|恐慌|走弱|"
                  r"警訊|警告|不代表|未必|尚未|代價|損失|漏洞|攻擊", raw):
         return "serious"
-    # 重要數字、比較基準與指標名稱採較慢語速，讓觀眾有時間理解數值。
-    if re.search(r"\d+(?:\.\d+)?\s*(?:%|美元|美金|倍|年|月|日|萬|億)?|"
-                 r"數據|指標|百分比|均線|市值|成交量|費用率|年化|供給量|流通量", raw):
-        return "data"
-    if re.search(r"上漲|大漲|上攻|突破|站上|強勢|反彈|走強|"
-                 r"驚人|令人驚訝|令人震驚|出乎意料|沒想到|難以置信|意外|超出預期|創紀錄|新高|暴增|飆升", raw):
-        return "excited"
+    # 先判斷修辭語氣，再判斷數字；否則帶有數字的反問／突破句會被一律念成數據報告。
     if re.search(r"難道|真的嗎|問題是|可是|但是|反過來|為什麼|憑什麼|"
                  r"質疑|矛盾|反例|究竟|嗎[？?]?$|呢[？?]?$", raw):
         return "debate"
+    if re.search(r"上漲|大漲|上攻|突破|站上|強勢|反彈|走強|"
+                 r"驚人|令人驚訝|令人震驚|出乎意料|沒想到|難以置信|意外|超出預期|創紀錄|新高|暴增|飆升", raw):
+        return "excited"
+    # 純數據句才使用 data 語氣，避免數字關鍵詞蓋過句子的情緒與重點。
+    if re.search(r"\d+(?:\.\d+)?\s*(?:%|美元|美金|倍|年|月|日|萬|億)?|"
+                 r"數據|指標|百分比|均線|市值|成交量|費用率|年化|供給量|流通量", raw):
+        return "data"
     return "analytical"
 
 
@@ -941,18 +942,23 @@ def build_ssml_inner(text, uniform_audio_rate=False):
             spoken,
         )
         spoken = re.sub(
-            r"(關鍵在於|真正重要的是|不能忽略|核心問題)",
+            r"(關鍵在於|真正重要的是|不能忽略|核心問題|"
+            r"但這不代表|反過來看|值得注意的是|最重要的是|"
+            r"原因在於|真正的問題|換句話說|需要注意的是)",
             r'<emphasis level="strong">\1</emphasis>',
             spoken,
         )
-        spoken = re.sub(r"([，、])", r'\1<break time="90ms"/>', spoken)
-        spoken = re.sub(r"([。！？!?])", r'\1<break time="200ms"/>', spoken)
+        # 反問句與疑問句要有可聽見的句尾抬升；仍保留每句統一 1.2x 的速度。
+        is_question = bool(re.search(r"(?:嗎|呢|為什麼|難道)[？?]?$|[？?]$", clause.strip()))
         style = _EMOTION[emotion]
+        pitch = "+2.0st" if is_question and emotion != "debate" else style["pitch"]
         prosody = (
-            f'<prosody pitch="{style["pitch"]}">'
+            f'<prosody pitch="{pitch}">'
             if uniform_audio_rate else
-            f'<prosody rate="{style["rate"]}" pitch="{style["pitch"]}">'
+            f'<prosody rate="{style["rate"]}" pitch="{pitch}">'
         )
+        spoken = re.sub(r"([，、])", r'\1<break time="110ms"/>', spoken)
+        spoken = re.sub(r"([。！？!?])", r'\1<break time="240ms"/>', spoken)
         rendered.append(
             prosody + f'<break time="{style["break"]}"/>{spoken}</prosody>'
         )
