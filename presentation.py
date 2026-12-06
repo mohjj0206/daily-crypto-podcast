@@ -156,10 +156,10 @@ def assign_broll_query(slide):
          "institutional cryptocurrency investment, corporate bitcoin treasury, digital asset custody"),
         # A title explicitly about quantum computing must not be misclassified
         # as ordinary ECDSA merely because it also mentions Bitcoin signatures.
-        (("量子", "quantum", "quantum computing", "量子電腦"),
-         "quantum computing cybersecurity, cryptography security, quantum computer"),
         (("格密碼", "lattice", "post quantum", "後量子", "anthropic", "ai research"),
          "post quantum cryptography research, cryptography laboratory, AI research lab"),
+        (("量子", "quantum", "quantum computing", "量子電腦"),
+         "quantum computing cybersecurity, cryptography security, quantum computer"),
         # When a slide compares ECDSA/Schnorr with SHA-256, signature security is
         # the visual subject; keep this rule ahead of the mining/hash rule.
         (("ecdsa", "schnorr", "signature", "簽章", "私鑰", "橢圓曲線"),

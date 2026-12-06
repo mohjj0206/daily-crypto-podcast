@@ -105,7 +105,9 @@ class BrollQueryFallbackTests(unittest.TestCase):
 
             self.assertIsNotNone(result)
             self.assertTrue(os.path.isfile(result))
-            self.assertEqual(calls, ["bitcoin blockchain", "digital ledger"])
+            self.assertEqual(calls[:2], ["bitcoin blockchain", "digital ledger"])
+            self.assertGreater(len(calls), 2)
+            self.assertEqual(len(calls), len(set(calls)))
 
     def test_crypto_fallback_queries_are_contextual_not_universal(self):
         market = broll_engine._contextual_fallback_queries(

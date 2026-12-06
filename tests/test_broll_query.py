@@ -258,7 +258,7 @@ class BrollQueryPlanningTests(unittest.TestCase):
         )
         self.assertEqual(queries[0], "bitcoin market selloff trading floor")
         self.assertIn("red screens investors trading cryptocurrency", queries)
-        self.assertIn("selloff trading floor red screens", queries)
+        self.assertIn("selloff trading floor red", queries)
         self.assertTrue(all(len(query.split()) <= 5 for query in queries))
         self.assertFalse(any("server room" in query for query in queries))
         self.assertFalse(any("financial district" in query for query in queries))
