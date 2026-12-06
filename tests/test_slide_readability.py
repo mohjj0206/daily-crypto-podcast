@@ -85,6 +85,12 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("metric_spotlight", prompt_source)
         self.assertIn("timeline", prompt_source)
 
+    def test_daily_broll_composition_no_longer_defaults_to_side_panel(self):
+        source = inspect.getsource(main_renderer.render_main_video)
+        self.assertNotIn('"side_panel" if visual_type in ("photo", "infographic")', source)
+        self.assertIn('else "full_bleed"', source)
+        self.assertIn('planned_item.get("composition") == "split_panel"', source)
+
     def test_story_capture_audits_real_scene_coverage_and_opaque_card_surfaces(self):
         from media import story_capture
         source = inspect.getsource(story_capture.render_slide_video)
