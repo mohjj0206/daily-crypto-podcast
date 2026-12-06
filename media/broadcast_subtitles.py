@@ -23,8 +23,6 @@ def write_broadcast_ass(path, timed_lines, start_time, *, presentation, opencc_c
     for spoken, duration in timed_lines:
         text = presentation.strip_bracket_tags(presentation.display_text(spoken))
         segments = split_caption_sentences(cc.convert(text))
-            if part.strip()
-        ]
         pieces = []
         for segment in segments:
             pieces.extend(
