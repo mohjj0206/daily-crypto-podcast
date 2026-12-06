@@ -1375,10 +1375,12 @@ def run_coin_special():
             card_input_index = 1
             background_label = "bg"
             if broll_path:
-                background_input = ["-i", broll_path]
+                # Documentary footage must cover the entire 16:9 canvas.
+                # Loop the source so short stock clips never freeze on their last frame.
+                background_input = ["-stream_loop", "-1", "-i", broll_path]
                 background_filter = (
-                    f"[0:v]scale=1280:720:force_original_aspect_ratio=decrease,"
-                    "pad=1280:720:(ow-iw)/2:(oh-ih)/2:color=0x050914,setsar=1,"
+                    f"[0:v]scale=1280:720:force_original_aspect_ratio=increase,"
+                    "crop=1280:720,setsar=1,"
                     f"fps=24,trim=duration={duration:.4f},"
                     "setpts=PTS-STARTPTS[bg];"
                 )
