@@ -223,20 +223,6 @@ def capture_slide_video(
                   };
                 });
               const contentBounds = content ? content.getBoundingClientRect() : null;
-              const visibleTextBounds = textElements.reduce((bounds, item) => {
-                const r = item.bounds;
-                if (!r || !r.width || !r.height) return bounds;
-                return {
-                  left:Math.min(bounds.left, r.left), top:Math.min(bounds.top, r.top),
-                  right:Math.max(bounds.right, r.right), bottom:Math.max(bounds.bottom, r.bottom)
-                };
-              }, {left:Infinity,top:Infinity,right:-Infinity,bottom:-Infinity});
-              const occupiedBounds = Number.isFinite(visibleTextBounds.left) ? {
-                left:+visibleTextBounds.left.toFixed(1), top:+visibleTextBounds.top.toFixed(1),
-                right:+visibleTextBounds.right.toFixed(1), bottom:+visibleTextBounds.bottom.toFixed(1),
-                width:+(visibleTextBounds.right-visibleTextBounds.left).toFixed(1),
-                height:+(visibleTextBounds.bottom-visibleTextBounds.top).toFixed(1)
-              } : null;
               const visibleTextItems = textElements.filter(item => item.visible_at_capture);
               const visibleTextBounds = visibleTextItems.reduce((bounds, item) => {
                 const r = item.bounds;
