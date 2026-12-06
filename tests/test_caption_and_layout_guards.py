@@ -147,10 +147,13 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
 
     def test_shorts_adaptive_fit_has_a_compact_overflow_fallback(self):
         source = inspect.getsource(short_renderer.render_short_video)
-        self.assertIn('panel.style.padding = "14px 16px"', source)
-        self.assertIn('copy.style.fontSize = Math.min(', source)
-        self.assertIn('point.style.lineHeight = "1.18"', source)
-        self.assertIn('list.style.minHeight = "0px"', source)
+        self.assertIn('panel.style.setProperty("padding", "14px 16px", "important")', source)
+        self.assertIn('copy.style.setProperty(', source)
+        self.assertIn('"font-size"', source)
+        self.assertIn('point.style.setProperty("line-height", "1.18", "important")', source)
+        self.assertIn('list.style.setProperty("min-height", "0px", "important")', source)
+        self.assertIn('panel.style.setProperty("top", "20%", "important")', source)
+        self.assertIn('panel.style.setProperty("max-height", "54%", "important")', source)
 
     def test_thumbnail_text_width_reserves_avatar_exclusion_zone(self):
         import inspect

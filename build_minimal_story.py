@@ -2336,18 +2336,14 @@ def render_short_story(story, main_result, production_core=None):
                         item["page"].get("visual_query")
                         or item["page"].get("broll_query") or ""
                     ).strip()
-                    if _story_visual_query_is_specific(authored_short_query):
-                        # Reuse the page-specific scene intent for Shorts. Do not
-                        # replace a validated authored query with broad title-only
-                        # keywords when switching to the vertical format.
-                        short_broll_query = authored_short_query
-                        short_query_is_authored = True
-                    else:
-                        short_broll_query = presentation.assign_broll_query({
-                            "title": item["page"].get("big", story.get("topic_title", "")),
-                            "body": " ".join(item["page"].get("lines") or []),
-                            "layout": "short_story",
-                        })
+                    # Use the same title/narration consistency gate as the horizontal
+                    # Mini Story. A specific-looking but off-topic AI query must not
+                    # bypass the main-video B-roll validation in Shorts.
+                    short_broll_query = _resolve_story_broll_query(item["page"])
+                    short_query_is_authored = bool(
+                        authored_short_query
+                        and short_broll_query == authored_short_query
+                    )
                     print("[Minimal Shorts B-roll Query QA] " + json.dumps({
                         "page": i + 1,
                         "query_origin": "authored_scene" if short_query_is_authored else "deterministic_fallback",

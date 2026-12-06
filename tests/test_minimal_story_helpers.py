@@ -23,6 +23,22 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
         )
         self.assertEqual(build_minimal_story._story_visual_timeline_origin([]), 0.0)
 
+    def test_shorts_reuses_validated_main_scene_query_not_unchecked_ai_prompt(self):
+        page = {
+            "big": "量子電腦破解比特幣簽章",
+            "lines": ["量子運算可能威脅橢圓曲線密碼學"],
+            "visual_query": "quantum computer laboratory, superconducting quantum processor",
+        }
+        resolved = build_minimal_story._resolve_story_broll_query(page)
+        self.assertEqual(
+            resolved,
+            "quantum computer laboratory, superconducting quantum processor",
+        )
+        page["visual_query"] = "luxury yacht ocean sunset"
+        resolved = build_minimal_story._resolve_story_broll_query(page)
+        self.assertNotEqual(resolved, "luxury yacht ocean sunset")
+        self.assertTrue(resolved)
+
     def test_final_story_duration_gate_remains_strict(self):
         import inspect
         source = inspect.getsource(build_minimal_story.render_main_story)
