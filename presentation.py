@@ -71,7 +71,7 @@ _WRONG_DOG_NAME = re.compile(r"位元[汪犬]")
 # 速度與音高／停頓一起調整，避免只加快語速卻失去角色情緒。
 _EMOTION = {
     "excited": {"rate": "120%", "pitch": "+3.2st", "break": "120ms"},
-    "serious": {"rate": "104%", "pitch": "-1.8st", "break": "280ms"},
+    "serious": {"rate": "104%", "pitch": "-2.0st", "break": "280ms"},
     "data": {"rate": "102%", "pitch": "+0.5st", "break": "260ms"},
     "analytical": {"rate": "120%", "pitch": "+1.0st", "break": "150ms"},
     "debate": {"rate": "112%", "pitch": "+2.6st", "break": "120ms"},
