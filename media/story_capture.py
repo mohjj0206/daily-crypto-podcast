@@ -596,7 +596,7 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                     (frameRect.width * frameRect.height)) : 0;
               const contentStyle = getComputedStyle(content);
               const rgba = contentStyle.backgroundColor.match(
-                /rgba?\\([^,]+,[^,]+,[^,]+,\\s*([0-9.]+)\\s*\\)/
+                /rgba?\([^,]+,[^,]+,[^,]+,\s*([0-9.]+)\s*\)/
               );
               const contentBackgroundAlpha = rgba
                 ? Number(rgba[1]) : (contentStyle.backgroundColor === "transparent" ? 0 : 1);
