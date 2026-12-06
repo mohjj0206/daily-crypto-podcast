@@ -52,7 +52,7 @@ from media.avatar_compositor import mux_speaker_avatars
 from media.production_core import ProductionCore
 from media.production_plan import ProductionPlan
 from media.episode_assembly import assemble_episode_segments
-from media.branding import (create_intro_frame as _create_shared_intro_frame, create_outro_frame as _create_shared_outro_frame, create_outro_video as _create_shared_outro_video, prepare_intro_audio, probe_video_frame_count, render_intro_video)
+from media.branding import (create_intro_frame as _create_shared_intro_frame, create_outro_frame as _create_shared_outro_frame, create_outro_video as _create_shared_outro_video, prepare_intro_audio, probe_video_frame_count, render_intro_video, build_intro_animation_filter)
 import matplotlib
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 from opencc import OpenCC
@@ -673,16 +673,8 @@ def make_intro_video(coin_code):
         sample_rate=24000, channels=1, bitrate="64k",
     )
     frame_count = probe_video_frame_count("info.mp4")
-    intro_filter = (
-        "[1:v]setpts=PTS-STARTPTS,scale=440:440:force_original_aspect_ratio=decrease,"
-        "pad=440:440:(ow-iw)/2:(oh-ih)/2,setsar=1,split=2[forward][backward];"
-        "[backward]reverse,setpts=PTS-STARTPTS[reversed];"
-        f"[forward][reversed]concat=n=2:v=1:a=0,loop=loop=-1:size={frame_count * 2}:start=0,"
-        f"fps=24,trim=duration={intro_duration:.6f},setpts=PTS-STARTPTS[animation];"
-        f"[0:v]scale=1920:1080:flags=lanczos,setsar=1[base];"
-        "[base][animation]overlay=630:98:shortest=1,"
-        f"fade=t=out:st={max(0.0, intro_duration - 1.0):.6f}:d=1,format=yuv420p[output]"
-    )
+    intro_filter, intro_geometry = build_intro_animation_filter(1920, 1080, intro_duration, 24, frame_count)
+    print(f"[Special Topic Intro] contain safe area: {intro_geometry}")
     render_intro_video(
         ["-loop", "1", "-framerate", "24", "-i", "intro_frame.png", "-i", "info.mp4"],
         intro_filter, "output", "intro.mp4",
