@@ -8,6 +8,7 @@ class ShortStrategyTests(unittest.TestCase):
         result = ensure_short_channel_stance(script, True)
         self.assertIn("支持比特幣長期發展", result)
         self.assertIn("風險仍要看證據", result)
+        self.assertIn("鼓勵理性長期持有", result)
 
     def test_existing_stance_is_not_duplicated_and_unrelated_topics_are_untouched(self):
         script = "男：我們支持比特幣長期發展，也會查證每一項風險。"
