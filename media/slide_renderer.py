@@ -1254,6 +1254,91 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
   padding:0 0 12px !important; border:0 !important; border-radius:0 !important;
   background:transparent !important; box-shadow:none !important; backdrop-filter:none !important;
 }}
+/* Documentary footage must remain the visual subject, not a moving wallpaper
+   behind another opaque presentation card. Keep only typography and evidence. */
+.slide-stage.has-broll .frame {{
+  background:transparent!important; background-image:none!important;
+  border:0!important; border-radius:0!important; box-shadow:none!important;
+  backdrop-filter:none!important;
+}}
+.slide-stage.has-broll .frame h1 {{
+  max-width:88%!important; margin:0 0 28px!important;
+  color:#fff!important; font-size:clamp(54px,4.2vw,82px)!important;
+  line-height:1.08!important; letter-spacing:-.025em!important;
+  text-shadow:0 4px 30px rgba(0,0,0,.98),0 1px 5px rgba(0,0,0,.9)!important;
+}}
+.slide-stage.has-broll .frame .content,
+.slide-stage.has-broll .frame .impact-quote-layout,
+.slide-stage.has-broll .frame .timeline-steps-layout {{
+  background:transparent!important;
+}}
+.slide-stage.has-broll .impact-quote-box,
+.slide-stage.has-broll .spotlight-card,
+.slide-stage.has-broll .timeline-card,
+.slide-stage.has-broll .metric-card,
+.slide-stage.has-broll .versus-panel,
+.slide-stage.has-broll .versus-card,
+.slide-stage.has-broll .news-highlight-card,
+.slide-stage.has-broll .process-step,
+.slide-stage.has-broll .editorial-chart-panel,
+.slide-stage.has-broll .editorial-chart-notes {{
+  border:0!important; border-radius:0!important;
+  background:transparent!important; box-shadow:none!important;
+  backdrop-filter:none!important;
+}}
+.slide-stage.has-broll .frame li,
+.slide-stage.has-broll .impact-quote-text,
+.slide-stage.has-broll .impact-sub,
+.slide-stage.has-broll .versus-body,
+.slide-stage.has-broll .timeline-card *,
+.slide-stage.has-broll .spotlight-card *,
+.slide-stage.has-broll .metric-card * {{
+  color:#fff!important; text-shadow:0 3px 18px rgba(0,0,0,.98)!important;
+}}
+.slide-stage.has-broll .frame li {{
+  padding-left:0!important; margin:0 0 22px!important;
+  font-size:clamp(32px,2.7vw,52px)!important; line-height:1.24!important;
+}}
+.slide-stage.has-broll .frame li::before {{ display:none!important; }}
+.slide-stage.has-broll .impact-quote-box {{ text-align:left!important; padding:0!important; }}
+.slide-stage.has-broll .impact-quote-text {{
+  max-width:92%; font-size:clamp(54px,4.5vw,88px)!important;
+  line-height:1.12!important; font-weight:900!important;
+}}
+.slide-stage.has-broll .spotlight-card {{ padding:0!important; }}
+.slide-stage.has-broll .timeline-steps-layout {{ gap:42px!important; }}
+.slide-stage.has-broll .timeline-card {{ padding:0 20px 0 0!important; }}
+.slide-stage.has-broll .editorial-chart-layout {{
+  grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)!important;
+  gap:28px!important;
+}}
+.slide-stage.has-broll .editorial-chart-panel {{
+  padding:0!important; overflow:visible!important;
+}}
+.slide-stage.has-broll .editorial-chart-panel img {{
+  filter:drop-shadow(0 8px 28px rgba(0,0,0,.8));
+}}
+.slide-stage.has-broll .scene-overlay {{ margin:10px 0 26px!important; }}
+.slide-stage.has-broll .scene-overlay span,
+.slide-stage.has-broll .scene-overlay b {{
+  border:0!important; border-radius:0!important;
+  background:rgba(2,8,23,.36)!important; padding:5px 10px!important;
+  text-shadow:0 2px 14px #000!important;
+}}
+.slide-stage.has-broll .broll-veil {{
+  position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(2,6,18,.78) 0%,rgba(2,6,18,.38) 48%,rgba(2,6,18,.08) 100%),
+    linear-gradient(0deg,rgba(2,6,18,.5),transparent 42%)!important;
+}}
+.slide-stage.has-broll .broll-bg {{
+  transform-origin:center center;
+  animation:documentaryPush 24s ease-in-out infinite alternate!important;
+}}
+@keyframes documentaryPush {{
+  from {{ transform:scale(1.015) translate3d(0,0,0); }}
+  to {{ transform:scale(1.09) translate3d(-1.2%,.6%,0); }}
+}}
 {MOTION_CSS}
 </style>
 </head>
