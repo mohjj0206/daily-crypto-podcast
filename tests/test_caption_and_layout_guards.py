@@ -73,6 +73,11 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
         self.assertTrue(any("570，332" in line for line in lines))
         self.assertFalse(any(line.endswith("570，") or line.startswith("332") for line in lines))
 
+    def test_short_subtitles_keep_grouped_numbers_in_one_chunk(self):
+        from media.subtitles import split_short_subtitle_text
+        chunks = split_short_subtitle_text("市場價格570，332美元持續上升", max_width=5, shrink_limit=5)
+        self.assertTrue(any("570，332" in text for text, _scale in chunks))
+
     def test_daily_report_uses_pixel_width_wrapping_and_center_position(self):
         source = inspect.getsource(main_renderer.render_main_video)
         self.assertIn("split_caption_by_pixel_width", source)
