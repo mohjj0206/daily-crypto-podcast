@@ -1292,14 +1292,17 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
 
     # 9. 製作封面縮圖 thumb.jpg
     hook = _daily_thumb_hook(mdata, sdata)
-    pct_fill = "#16a34a" if mdata["btc_pct"] >= 0 else "#dc2626"
-    badges = [(f"BTC {mdata['btc_pct']:+.2f}%", pct_fill)]
-    mvrv_info = mdata.get("mvrv") or {}
-    if mvrv_info.get("value") is not None:
-        mvrv_label = mvrv_info.get("display_name", "MVRV")
-        badges.append((f"{mvrv_label} {presentation.format_metric(mvrv_info['value'], 'mvrv')}", "#d97706"))
-    elif fng_num is not None:
-        badges.append((f"恐慌 {int(fng_num)}", "#0369a1"))
+    pct_value = mdata.get("btc_pct")
+    pct_fill = "#16a34a" if isinstance(pct_value, (int, float)) and pct_value >= 0 else "#dc2626"
+    price_value = mdata.get("cur_p")
+    price_text = presentation.format_usd(price_value) if price_value not in (None, "") else "資料未取得"
+    pct_text = f"{float(pct_value):+.2f}%" if isinstance(pct_value, (int, float)) else "資料未取得"
+    # Daily 縮圖固定保留 BTC 現價、24H 漲跌與恐慌貪婪指數；不再以 MVRV 取代情緒指數。
+    badges = [
+        (f"BTC {price_text}", "#0f766e"),
+        (f"24H {pct_text}", pct_fill),
+        (f"恐慌貪婪 {int(fng_num)}" if isinstance(fng_num, (int, float)) else "恐慌貪婪 資料未取得", "#0369a1"),
+    ]
     t_img = Image.new("RGB", (MAIN_VIDEO_WIDTH, MAIN_VIDEO_HEIGHT), "#070b14")
     _draw_impact_thumb(
         t_img, hook, badges,
