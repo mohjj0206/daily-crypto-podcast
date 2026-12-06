@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from media.audio import _ambient_pad_samples, _chime_samples
 from media.avatars import create_speaker_avatars
-from media.branding import (create_intro_frame, create_outro_frame, create_outro_video, prepare_intro_audio, render_intro_video)
+from media.branding import (create_intro_frame, create_outro_frame, create_outro_video, prepare_intro_audio, render_intro_video, _topic_bridge_avatar_layout, create_short_outro_video, create_topic_bridge_video)
 from media.avatar_compositor import mux_speaker_avatars, mux_tutorial_avatars, mux_vertical_speaker_avatars
 from media.broadcast_subtitles import write_broadcast_ass
 from media.ffmpeg_utils import concat_media, verify_media_output, write_concat_manifest
@@ -522,6 +522,25 @@ class BrandingModuleTests(unittest.TestCase):
     def test_outro_helpers_are_exposed_without_eager_image_or_video_work(self):
         self.assertTrue(callable(create_outro_frame))
         self.assertTrue(callable(create_outro_video))
+
+    def test_topic_bridge_keeps_both_hosts_inside_safe_frame_and_away_from_title(self):
+        for width, height in ((1920, 1080), (1280, 720), (1080, 1920)):
+            avatar_size, _avatar_y, positions = _topic_bridge_avatar_layout(width, height)
+            margin = int(width * 0.055)
+            title_right = int(width * 0.105) + int(width * 0.46)
+            self.assertEqual(len(positions), 2)
+            self.assertGreaterEqual(positions[0], title_right)
+            self.assertGreaterEqual(positions[0], 0)
+            self.assertLessEqual(positions[1] + avatar_size, width - margin)
+
+    def test_cinematic_topic_bridge_and_vertical_outro_keep_motion(self):
+        bridge_source = inspect.getsource(create_topic_bridge_video)
+        short_outro_source = inspect.getsource(create_short_outro_video)
+        self.assertIn("_topic_bridge_avatar_layout(width, height)", bridge_source)
+        self.assertIn("drawbox=x=", bridge_source)
+        self.assertIn("zoompan=z=", bridge_source)
+        self.assertIn("zoompan=z=", short_outro_source)
+        self.assertIn("drawbox=x=", short_outro_source)
 
     def test_outro_video_uses_full_hd_ffmpeg_render_and_dynamic_fade(self):
         with patch("media.branding.subprocess.run") as run:
