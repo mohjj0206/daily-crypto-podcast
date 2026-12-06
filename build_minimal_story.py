@@ -1997,7 +1997,7 @@ def render_main_story(story, production_core=None):
                     "layout": resolve_story_layout_variant(item["page"]),
                     "visual_type": item["page"].get("visual_type", "broll"),
                     "composition": item["page"].get("composition", "full_bleed"),
-                    "motion": item["page"].get("motion", "slow_zoom_in"),
+                    "motion": resolve_slide_motion(i + 1, item["page"].get("motion") or "auto"),
                     "transition": item["page"].get("transition", "fade"),
                     "overlay_text": item["page"].get("overlay_text", ""),
                     "emphasis_words": item["page"].get("emphasis_words", []),
