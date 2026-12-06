@@ -92,7 +92,8 @@ jobs:
           TEST_MODE: ${{ inputs.test_mode || 'false' }}
           ASR_AUDIT_ENABLED: 'true'
           ASR_MODEL: base
-          ASR_SAMPLE_COUNT: '3'
+          ASR_SAMPLE_COUNT: '8'
+          ASR_WINDOW_SECONDS: '24'
           # 正式渲染預設自動上傳；手動可明確關閉。測試模式由 Python 端強制跳過上傳。
           ENABLE_YOUTUBE_UPLOAD: ${{ github.event_name == 'workflow_dispatch' && (inputs.enable_youtube_upload && 'true' || 'false') || 'true' }}
           # Daily 分幕檢查點使用同一個 workflow token 寫入專屬 GitHub Release。
