@@ -45,23 +45,38 @@ def _resolve_daily_broll_query(planned_item, title, body, layout, presentation):
             for item in dialogue
         )
     scene_body = " ".join(part for part in (str(body or ""), str(dialogue or "")) if part.strip())
-    candidates = [
-        str(planned_item.get("visual_query") or planned_item.get("broll_query") or "").strip(),
-        str(presentation.assign_broll_query({
-            "title": title, "body": scene_body, "layout": layout,
-            "role": planned_item.get("role", ""),
-        }) or "").strip(),
-    ]
+    authored_query = str(
+        planned_item.get("visual_query") or planned_item.get("broll_query") or ""
+    ).strip()
+    contextual_query = str(presentation.assign_broll_query({
+        "title": title, "body": scene_body, "layout": layout,
+        "role": planned_item.get("role", ""),
+    }) or "").strip()
+    candidates = [authored_query, contextual_query]
+    title_text = str(title or "")
     seen = set()
-    for candidate in candidates:
+    for candidate_index, candidate in enumerate(candidates):
         key = candidate.casefold()
         if not candidate or key in seen:
             continue
         seen.add(key)
         # Chinese prose can trigger unrelated translated expansion rules (e.g. 質押
-        # becoming corporate-finance footage). Treat CJK query text as invalid and
-        # let the narration-aware English fallback rebuild the scene query.
+        # becoming corporate-finance footage). Treat CJK query text as invalid.
         if re.search(r"[\u3400-\u9fff\uf900-\ufaff]", candidate):
+            continue
+        # A specific slide title is a stronger topic signal than a long narration
+        # body. Reject an authored query when it contradicts that title, then use
+        # the deterministic title+narration query below.
+        title_topic_contracts = (
+            (r"槓桿|清算|爆倉|保證金", r"liquidation|margin|leveraged|derivatives"),
+            (r"抵押|借款|貸款|質押借款", r"loan|lending|collateral"),
+            (r"挖礦|礦工|算力|礦場", r"mining|miner|hashrate"),
+        )
+        if candidate_index == 0 and any(
+            re.search(title_pattern, title_text)
+            and not re.search(query_pattern, candidate, re.IGNORECASE)
+            for title_pattern, query_pattern in title_topic_contracts
+        ):
             continue
         queries = build_search_queries(candidate, max_queries=6)
         if queries:
