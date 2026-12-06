@@ -967,7 +967,7 @@ def create_slides(coin_code, market, trigger, articles, dialogues):
             chart_used = True
             # Chart slides keep only one short spoken proof line so the chart
             # can occupy the lower half at a genuinely readable size.
-            body = "\n".join(selected[:1])[:90] or body[:90]
+            body = "\n".join(selected[:1])[:60] or body[:60]
         slides.append((title[:42], body, chart_path))
 
     if not slides:
