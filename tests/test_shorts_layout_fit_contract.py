@@ -19,12 +19,13 @@ class DailyShortsAdaptiveLayoutContractTests(unittest.TestCase):
         for declaration in (
             'panel.style.setProperty("padding", "14px 16px", "important")',
             'symbol.style.setProperty("font-size", "24px", "important")',
-            'list.style.setProperty("min-height", "0px", "important")',
+            'min-height:210px !important',
             'point.style.setProperty("padding", "8px 10px", "important")',
             'point.style.setProperty("line-height", "1.18", "important")',
         ):
             self.assertIn(declaration, source)
         self.assertIn("panel.scrollHeight <= panel.clientHeight + 1", source)
+        self.assertNotIn('setProperty("min-height", "0px", "important")', source)
         self.assertIn("rect.bottom <= window.innerHeight * 0.90", source)
         self.assertNotIn("point.remove()", source)
         self.assertNotIn('point.style.display = "none"', source)
