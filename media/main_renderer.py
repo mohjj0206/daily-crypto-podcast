@@ -719,6 +719,24 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     # reports its actual clip seconds and excludes its native-motion tail.
                     pixabay_seconds = slide_duration if broll_path else 0.0
                 native_fallback_seconds = max(0.0, slide_duration - pixabay_seconds)
+                broll_type_timeline = {}
+                if slide_assets:
+                    # The shared manifest marks image records explicitly; video
+                    # records carry real segment_seconds without an image marker.
+                    broll_type_timeline = {
+                        "pixabay_video_seconds": round(sum(
+                            max(0.0, float(asset.get("segment_seconds") or 0.0))
+                            for asset in slide_assets
+                            if asset.get("segment_seconds") is not None
+                            and asset.get("asset_type") != "image"
+                        ), 3),
+                        "pixabay_image_seconds": round(sum(
+                            max(0.0, float(asset.get("segment_seconds") or 0.0))
+                            for asset in slide_assets
+                            if asset.get("segment_seconds") is not None
+                            and asset.get("asset_type") == "image"
+                        ), 3),
+                    }
 
                 if layout == "versus_clash":
                     if "利多" in body or "風險" in body:
@@ -739,6 +757,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "orientation": "horizontal",
                     "source": "Pixabay" if pixabay_seconds > 0 else "native_fallback",
                     "pixabay_seconds": round(pixabay_seconds, 3),
+                    **broll_type_timeline,
                     "native_fallback_seconds": round(native_fallback_seconds, 3),
                     "asset_count": len(slide_assets),
                     "clip_count": sum(1 for item in slide_assets if item.get("segment_seconds") is not None),

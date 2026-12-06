@@ -980,5 +980,12 @@ class SharedVideoRenderSmokeTests(unittest.TestCase):
 
 
 
+    def test_daily_visual_timeline_preserves_actual_video_and_image_broll_seconds(self):
+        source = Path("media/main_renderer.py").read_text(encoding="utf-8")
+        self.assertIn('"pixabay_video_seconds"', source)
+        self.assertIn('"pixabay_image_seconds"', source)
+        self.assertIn('asset.get("asset_type") == "image"', source)
+        self.assertIn('**broll_type_timeline', source)
+
 if __name__ == "__main__":
     unittest.main()
