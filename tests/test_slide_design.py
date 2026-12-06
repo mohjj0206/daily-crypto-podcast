@@ -52,6 +52,38 @@ class SlideDesignTests(unittest.TestCase):
         self.assertEqual(chart["layout"], "chart_spotlight")
         self.assertEqual(process["layout"], "timeline_steps")
 
+    def test_daily_semantic_layout_aliases_do_not_collapse_to_quote_cards(self):
+        cases = [
+            ("process", "process_flow", {"steps": [
+                {"label": "第一步", "detail": "資金進場"},
+                {"label": "第二步", "detail": "資金轉移"},
+            ]}),
+            ("timeline", "timeline", {"events": [
+                {"time": "週一", "title": "公告", "detail": "發布"},
+                {"time": "週二", "title": "執行", "detail": "落地"},
+            ]}),
+            ("comparison", "versus_split", {"left_points": ["需求增加"], "right_points": ["供給增加"]}),
+            ("quote", "quote_impact", {"quote": "核心結論"}),
+            ("data", "metric_cards", {"cards": [
+                {"label": "BTC", "value": "$90,000"},
+                {"label": "ETH", "value": "$3,000"},
+            ]}),
+            ("metrics", "metric_cards", {"cards": [
+                {"label": "BTC", "value": "$90,000"},
+                {"label": "ETH", "value": "$3,000"},
+            ]}),
+            ("evidence", "news_highlight", {
+                "source": "官方公告", "headline": "監管新規", "excerpt": "新規摘要",
+                "takeaway": "後續觀察",
+            }),
+        ]
+        for alias, expected, elements in cases:
+            with self.subTest(alias=alias):
+                result = normalize_slide_design({
+                    "layout": alias, "title": "測試主題", "visual_elements": elements,
+                })
+                self.assertEqual(result["layout_type"], expected)
+
     def test_inferred_layout_type_does_not_override_legacy_chart_or_timeline_layout(self):
         for legacy in ("chart_spotlight", "timeline_steps"):
             inferred = normalize_slide_design({"layout": legacy})
