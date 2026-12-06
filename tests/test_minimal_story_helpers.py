@@ -503,6 +503,37 @@ class MiniStoryPrebuiltIntegrationTests(unittest.TestCase):
         self.assertGreaterEqual(metadata["banter_exchange_count"], 2)
         self.assertEqual(len(normalized["slides"]), 1)
 
+    def test_mascot_banter_metrics_accept_structured_identity_and_pair_ids(self):
+        metrics = _mascot_banter_metrics({
+            "opening": [
+                {"role": "男", "text": "先把風險拆開。", "mascot_cue": "dog", "interaction_id": "opening-1"},
+                {"role": "女", "text": "我來檢查證據。", "mascot_cue": "cat", "interaction_id": "opening-1"},
+            ],
+            "slides": [{"dialogue": [
+                {"role": "女", "text": "這個數字有問題。", "mascot_cue": "cat", "interaction_id": "slide-1"},
+                {"role": "男", "text": "收到，我們重新核對。", "mascot_cue": "dog", "interaction_id": "slide-1"},
+            ]}],
+            "closing": [
+                {"role": "女", "text": "本集先到這裡。", "mascot_cue": "cat"},
+            ],
+        })
+        self.assertEqual(metrics["mascot_moment_count"], 5)
+        self.assertEqual(metrics["banter_exchange_count"], 2)
+        self.assertEqual(metrics["structured_mascot_moment_count"], 5)
+        self.assertEqual(metrics["structured_banter_exchange_count"], 2)
+
+    def test_structured_mascot_pairs_require_matching_interaction_ids(self):
+        metrics = _mascot_banter_metrics({
+            "opening": [
+                {"role": "男", "text": "先看證據。", "mascot_cue": "dog", "interaction_id": "a"},
+                {"role": "女", "text": "我來確認。", "mascot_cue": "cat", "interaction_id": "b"},
+            ],
+            "slides": [],
+            "closing": [],
+        })
+        self.assertEqual(metrics["mascot_moment_count"], 2)
+        self.assertEqual(metrics["banter_exchange_count"], 0)
+
     def test_mascot_banter_metrics_support_normalized_tuple_dialogue(self):
         metrics = _mascot_banter_metrics({
             "opening": [("男", "本汪先確認數據。")],

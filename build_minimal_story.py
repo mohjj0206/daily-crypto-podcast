@@ -259,7 +259,7 @@ def _build_story_prompt(news_items, prices):
 
 【雙主播角色梗素材】
 {catchphrase_guidance}
-每集請自然選用 1～2 句最符合當下對話的貓狗冷笑梗或互相吐槽，優先安排在質疑、轉折或接話處；不可硬塞、不可連續堆疊，也不可犧牲研究資訊。至少讓觀眾感受到以太喵與比特汪有鮮明個性。
+每集請自然選用 1～2 句最符合當下對話的貓狗冷笑梗或互相吐槽，優先安排在質疑、轉折或接話處；不可硬塞、不可連續堆疊，也不可犧牲研究資訊。至少讓觀眾感受到以太喵與比特汪有鮮明個性。雙人接梗的 dialogue 物件請額外標註 mascot_cue（女主持人用 cat、男主持人用 dog）及 interaction_id；同一組相鄰互動使用相同 interaction_id。中性技術說明不必標註，不能為通過驗收而硬塞口頭禪。
 
 【專業研究與寫稿規則】
 1. 單一主軸：整集深挖一個核心事件或研究問題，不做逐條新聞流水帳；可使用多則新聞或背景資料作為交叉證據。
@@ -298,7 +298,7 @@ def _build_story_prompt(news_items, prices):
       "motion": "slow_zoom_in|slow_zoom_out|pan_left|pan_right|pan_up|pan_down|parallax|static",
       "overlay_text": "挖礦難度會自動調整",
       "emphasis_words": ["難度", "算力"],
-      "dialogue": [{{"role": "女", "text": "這一頁的口播段落"}}]
+      "dialogue": [{{"role": "女", "mascot_cue": "cat", "interaction_id": "exchange_01", "text": "這一頁的口播段落"}}]
     }}
   ]
 }}
@@ -418,7 +418,7 @@ def _build_custom_prompt(material, prices, target_min_chars=None, target_max_cha
 
 【雙主播角色梗素材】
 {catchphrase_guidance}
-每集請自然選用 1～2 句最符合當下對話的貓狗冷笑梗或互相吐槽，優先安排在質疑、轉折或接話處；不可硬塞、不可連續堆疊，也不可犧牲研究資訊。至少讓觀眾感受到以太喵與比特汪有鮮明個性。
+每集請自然選用 1～2 句最符合當下對話的貓狗冷笑梗或互相吐槽，優先安排在質疑、轉折或接話處；不可硬塞、不可連續堆疊，也不可犧牲研究資訊。至少讓觀眾感受到以太喵與比特汪有鮮明個性。雙人接梗的 dialogue 物件請額外標註 mascot_cue（女主持人用 cat、男主持人用 dog）及 interaction_id；同一組相鄰互動使用相同 interaction_id。中性技術說明不必標註，不能為通過驗收而硬塞口頭禪。
 
 【專業研究與寫稿規則】
 1. 原稿保真優先：保留原稿真正想回答的問題、最重要的結論、作者獨特的觀察角度、推理順序與最後留下的判斷。不可把有鮮明論點的研究稿磨平成四平八穩、沒有立場重心的百科摘要。
@@ -636,7 +636,7 @@ def _condense_transcript_story(material, prices, source_acts, target_min_chars, 
 - 必須將內容寫在 dialogue.text，不能用 big、lines、visual_prompt 或圖表欄位灌字數。
 - 逐幕保留原始命題、關鍵數據與日期、單位、比較基準、技術機制、因果、案例、反方解釋、風險與不確定性。
 - 可以刪除重複背景、同義句與冗長轉場；不可捏造原稿沒有的事實，不可改變數字或結論。
-- 角色由比特汪（男）與以太喵（女）自然交替；每幕至少 2 段實質對話。
+- 角色由比特汪（男）與以太喵（女）自然交替；每幕至少 2 段實質對話。雙人接梗的 dialogue 物件請加 mascot_cue（男 dog、女 cat）與 interaction_id；同一組相鄰互動使用相同 interaction_id。
 - 不可合併不同幕次，不可把多幕掛在同一張投影片。
 - {("這是超標修整任務：以目前已接受版本為基礎，優先刪除重複背景、同義反覆與冗長轉場，將本幕縮短至預算內；必須保留原稿中的核心命題、重要數字與日期、因果、反方解釋、案例、風險及不確定性。不得只刪句尾或截斷段落。" if compact else ("這是補強任務：保留已接受的內容，只補足本幕，不可刪除或縮短已接受口播。" if repair else "這是首次濃縮任務。"))}
 - 只輸出合法 JSON：{{"slides":[{{"big":"完整主標","lines":[],"layout":"evidence","flow_steps":[],"metrics":[],"chart":null,"visual_type":"broll","composition":"side_panel","visual_query":"specific English documentary footage search terms","visual_prompt":"realistic documentary photography","motion":"slow_zoom_in","overlay_text":"","emphasis_words":[],"source_sections":["原始幕標題"],"dialogue":[{{"role":"男","text":"實質口播"}}]}}]}}
@@ -2622,6 +2622,8 @@ def write_story_editorial_audit(story):
         "mascot_expression_count": mascot_metrics["mascot_moment_count"],
         "mascot_moment_count": mascot_metrics["mascot_moment_count"],
         "banter_exchange_count": mascot_metrics["banter_exchange_count"],
+        "structured_mascot_moment_count": mascot_metrics.get("structured_mascot_moment_count", 0),
+        "structured_banter_exchange_count": mascot_metrics.get("structured_banter_exchange_count", 0),
         "mascot_banter_lines": mascot_metrics["mascot_banter_lines"],
         "mascot_editorial_status": (
             "pass"

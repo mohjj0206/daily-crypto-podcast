@@ -46,7 +46,10 @@ def _dialogue_entry(item):
 
 
 def _mascot_banter_metrics(story):
-    """Count actual mascot-voiced dialogue and adjacent two-host banter exchanges."""
+    """Count mascot moments and validate explicitly tagged two-host exchanges."""
+    stored = (story or {}).get("_mascot_metrics")
+    if isinstance(stored, dict) and "mascot_moment_count" in stored:
+        return dict(stored)
     groups = [story.get("opening") or []]
     groups.extend(
         slide.get("dialogue") or []
@@ -220,6 +223,10 @@ def load_prebuilt_story(
     if not normalized_slides:
         raise ValueError("預製片標準化後沒有可用投影片")
 
+    # Normalization converts dialogue objects to the renderer's stable
+    # (role, text) tuples. Preserve the validated editorial metadata separately
+    # so the final QA report does not lose structured identity evidence.
+    normalized["_mascot_metrics"] = dict(mascot_metrics)
     return normalized, {
         "source_sha256": expected_hash,
         "section_count": len(required),
@@ -227,4 +234,6 @@ def load_prebuilt_story(
         "spoken_chars": spoken_chars,
         "mascot_moment_count": mascot_metrics["mascot_moment_count"],
         "banter_exchange_count": mascot_metrics["banter_exchange_count"],
+        "structured_mascot_moment_count": mascot_metrics.get("structured_mascot_moment_count", 0),
+        "structured_banter_exchange_count": mascot_metrics.get("structured_banter_exchange_count", 0),
     }
