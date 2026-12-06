@@ -474,7 +474,7 @@ def build_prompts(coin_code, market, trigger, articles):
 男聲「比特汪」（cmn-TW-Neural2-B）自稱「本汪」或「比特汪」：熱情直率、善於提出直覺問題、一般投資人疑問與反方挑戰，偶爾自然使用狗語梗。
 兩人是互補的研究搭檔；頻道支持比特幣長期發展與長期持有觀念，但不因此預設 ETH 或其他資產的好壞。對每個主題仍須服從證據，承認風險與未知。不得宣稱未提供的個人持倉或定投紀錄。互相尊重、自然對話，生活比喻只在能幫助理解抽象機制時使用，不得每個概念都硬套比喻。口播禁止使用HODL、HODLer等縮寫，一律自然說「長期持有」或「長期持有者」。"""
     shared_editorial_guidance, _ = script_writer.sample_host_catchphrases()
-    host_persona_guidance += "\\n\\n" + shared_editorial_guidance
+    host_persona_guidance += "\n\n" + shared_editorial_guidance
     p1_prompt = f"""你是【幣看深潛｜單一幣種深度專題】的財經播客主編，今天的主角是{metadata['name']}（{coin_code}）。
 【篇幅】{target_length}
 【市場數據】{report}
@@ -1267,10 +1267,10 @@ def run_coin_special():
         except Exception as error:
             print(f"[Pixabay] 專題開場背景素材取得失敗，改用動態底圖：{error}")
         if lead_broll_path:
-            lead_input = ["-i", lead_broll_path]
+            lead_input = ["-stream_loop", "-1", "-i", lead_broll_path]
             lead_filter = (
-                "[0:v]scale=1280:720:force_original_aspect_ratio=decrease,"
-                "pad=1280:720:(ow-iw)/2:(oh-ih)/2:color=0x050914,setsar=1,"
+                "[0:v]scale=1280:720:force_original_aspect_ratio=increase,"
+                "crop=1280:720,setsar=1,"
                 f"fps=24,trim=duration={lead_duration:.4f},"
                 "setpts=PTS-STARTPTS[v]"
             )
