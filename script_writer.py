@@ -119,7 +119,7 @@ def load_cached_script():
         "slide_news_details", "slide_news", "slide_24h_conditions",
         "dca_slide_caption", "dca_slide_body", "visual_slides", "slide_count",
     )
-    if not isinstance(cached, dict) or cached.get("script_structure_version") != 3 or any(key not in cached for key in required):
+    if not isinstance(cached, dict) or cached.get("script_structure_version") != 4 or any(key not in cached for key in required):
         print("[REUSE_SCRIPT] 快取欄位不完整，改走正常產稿。")
         return None
 
@@ -394,7 +394,7 @@ def generate_script(mdata, dca_data, config):
 10. 不得露出系統流程：口播禁止提及抓取失敗、API 異常、資料缺失、連線失敗等系統描述。輸入沒有的指標視為本集不採用，不猜測、不補值。
 11. 敘事自由：不得套用固定三幕、固定段落數或每日固定節目流程。不得預設每集必須有行情快篩、多空辯論、鏈上分析、預測或定投結尾；由當日最重要的證據決定順序、比重與收束。
 12. 口播自然：禁止早安、午安、晚安、大家好等時間問候；禁止「休息一下」「下一段」「前半段」「後半段」等製作流程字眼；不得在口播提及媒體或網站名稱。
-13. 雙主播立場中立：女聲「以太喵」冷靜精準，男聲「比特汪」熱情直率、擅長提出一般觀眾的直覺疑問。角色個性不代表固定多空立場，也不得預設支持 BTC、ETH 或任何資產；最終判斷必須服從證據。每位主持人招牌口頭禪全集最多 1 次，不可為角色梗犧牲資訊密度。
+13. 雙主播與頻道立場：女聲「以太喵」冷靜精準，擅長拆解證據、技術與風險；男聲「比特汪」熱情直率，擅長提出一般觀眾的直覺疑問。頻道支持比特幣長期發展與長期持有觀念，相關議題應自然表達此立場；不相關時不硬塞。支持比特幣不等於替比特幣掩蓋風險，也不預設 ETH 或其他資產必然好壞；最終判斷必須服從證據。兩位主持人要像互補搭檔互相追問、回應與適度吐槽，不是輪流朗讀。每位主持人招牌口頭禪全集最多 1 次，不可為角色梗犧牲資訊密度。
 14. 角色與禁忌詞：每句發言以「男：」或「女：」開頭，角色名後可接 [excited]、[serious]、[analytical] 或 [debate]，標籤不可念出。男主播唯一名稱是「比特汪」，禁止寫成「位元汪」或「位元犬」。禁止 HODL 縮寫。避開禁忌詞：{banned_terms}。
 15. 金額與數字：所有價格、市值、成交量一律美元 USD，禁止台幣、NT$、TWD。BTC、ETH、SOL、ZEC 幣價取整數；XRP、ADA 保留小數點後 4 位；其他美元金額四捨五入至整數並加千分位。年份、百分比、比率、RSI、MVRV Z-Score 使用阿拉伯數字及原始精度。
 16. 避免重複：同一觀點只完整解釋一次；後續必須增加新證據、因果或不同角度，不得換句話重述。
@@ -792,7 +792,7 @@ def generate_script(mdata, dca_data, config):
     opening_hook = editorial_brief.get("opening_hook") or _opening_hook(full_script)
 
     result = {
-        "script_structure_version": 3,
+        "script_structure_version": 4,
         "part1_raw": part1_raw,
         "part2_raw": part2_raw,
         "part3_raw": part3_raw,
@@ -929,7 +929,8 @@ def generate_tutorial_script(lesson, reference_note, config):
     )
     catchphrase_line, catchphrases = sample_host_catchphrases()
     prompt = f"""你是【幣看深潛｜系統教學】主編。請為比特汪與以太喵寫一集常青教學，不要寫成每日新聞。
-【雙主播口頭禪】{catchphrase_line}
+【雙主播口頭禪、角色聖經與頻道立場】{catchphrase_line}
+每集自然呈現以太喵的冷靜拆解與比特汪的熱情追問，至少一處有意義的雙人交鋒；當課題涉及比特幣長期價值、長期持有、熊市或重大風險時，自然融入頻道支持比特幣長期發展的觀點，通常一次即可，不得保證獲利或必然創新高。不得透露主理人個人持倉與交易細節。
 課號：{lesson.get("ep_id")}
 系列：{lesson.get("series")}
 題目：{lesson.get("title")}
