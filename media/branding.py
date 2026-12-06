@@ -260,6 +260,31 @@ def prepare_intro_audio(
     return actual_duration
 
 
+
+def build_intro_animation_filter(width, height, duration, fps, frame_count):
+    """Create a proportional, contain-only intro overlay; source frames are never cropped."""
+    width, height = int(width), int(height)
+    duration, fps, frame_count = float(duration), int(fps), int(frame_count)
+    if min(width, height, duration, fps, frame_count) <= 0:
+        raise ValueError("片頭合成尺寸、長度、FPS 與影格數都必須大於 0。")
+    box = max(2, int(min(width * 0.34, height * 0.62)) // 2 * 2)
+    x = max(0, ((width - box) // 2) // 2 * 2)
+    y = max(0, int(height * 0.09) // 2 * 2)
+    if x + box > width or y + box > height:
+        raise ValueError("片頭動畫安全框超出影片畫布。")
+    graph = (
+        f"[1:v]setpts=PTS-STARTPTS,scale={box}:{box}:force_original_aspect_ratio=decrease:flags=lanczos,"
+        f"pad={box}:{box}:(ow-iw)/2:(oh-ih)/2:color=0x090d16,setsar=1,"
+        "split=2[forward][backward];[backward]reverse,setpts=PTS-STARTPTS[reversed];"
+        f"[forward][reversed]concat=n=2:v=1:a=0,loop=loop=-1:size={frame_count * 2}:start=0,"
+        f"fps={fps},trim=duration={duration:.6f},setpts=PTS-STARTPTS[animation];"
+        f"[0:v]scale={width}:{height}:flags=lanczos,setsar=1[base];"
+        f"[base][animation]overlay={x}:{y}:shortest=1,"
+        f"fade=t=out:st={max(0.0, duration - 1.0):.6f}:d=1,format=yuv420p[output]"
+    )
+    return graph, {"box": box, "x": x, "y": y}
+
+
 def render_intro_video(
     input_args,
     filter_complex,
