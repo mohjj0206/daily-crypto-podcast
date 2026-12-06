@@ -79,6 +79,105 @@ def create_intro_frame(
     image.save(output_path)
     return output_path
 
+def create_topic_bridge_video(
+    title,
+    subtitle,
+    get_system_font_path,
+    *,
+    output_path="topic_bridge.mp4",
+    frame_path="topic_bridge.png",
+    width=1920,
+    height=1080,
+    duration=4.5,
+    fps=24,
+    crf="19",
+    ffmpeg="ffmpeg",
+):
+    """Render a short animated topic hand-off between the fixed brand intro and narration."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    width, height = int(width), int(height)
+    duration, fps = float(duration), int(fps)
+    if width <= 0 or height <= 0 or duration <= 0 or fps <= 0:
+        raise ValueError("主題轉場的尺寸、長度與 FPS 必須大於 0。")
+
+    image = Image.new("RGB", (width, height), "#071426")
+    draw = ImageDraw.Draw(image)
+    # Layered diagonal light fields create depth without using a static blue card.
+    for offset in range(-height, width, 8):
+        alpha = max(0, 18 - abs(offset - width * 0.5) / max(1, width) * 18)
+        color = (8 + int(alpha * 0.2), 24 + int(alpha * 0.7), 43 + int(alpha))
+        draw.line((offset, 0, offset + height, height), fill=color, width=3)
+    inset = int(width * 0.055)
+    draw.rounded_rectangle(
+        (inset, inset, width - inset, height - inset),
+        radius=30, outline="#294766", width=3,
+    )
+    draw.rectangle((inset, int(height * 0.235), inset + 12, int(height * 0.78)), fill="#fbbf24")
+    font_path = get_system_font_path()
+    label_font = ImageFont.truetype(font_path, max(22, int(height * 0.027)))
+    title_font_size = int(height * 0.085)
+    title_text = str(title or "本集深度解析").strip()[:48]
+    title_font = ImageFont.truetype(font_path, title_font_size)
+    max_width = int(width * 0.80)
+
+    def wrap_text(text, font, limit):
+        lines, current = [], ""
+        for char in text:
+            candidate = current + char
+            if current and draw.textbbox((0, 0), candidate, font=font)[2] > limit:
+                lines.append(current)
+                current = char
+            else:
+                current = candidate
+        if current:
+            lines.append(current)
+        return lines[:2]
+
+    title_lines = wrap_text(title_text, title_font, max_width)
+    while any(draw.textbbox((0, 0), line, font=title_font)[2] > max_width for line in title_lines) and title_font_size > 48:
+        title_font_size -= 2
+        title_font = ImageFont.truetype(font_path, title_font_size)
+        title_lines = wrap_text(title_text, title_font, max_width)
+
+    draw.text((int(width * 0.105), int(height * 0.255)), "本集焦點  /  DEEP DIVE", font=label_font, fill="#7dd3fc")
+    title_y = int(height * 0.37)
+    title_gap = int(title_font_size * 1.28)
+    for index, line in enumerate(title_lines):
+        draw.text((int(width * 0.105), title_y + index * title_gap), line, font=title_font, fill="#f8fafc",
+                  stroke_width=1, stroke_fill="#071426")
+
+    subtitle_text = str(subtitle or "以太喵 × 比特汪，帶你拆解事件背後的關鍵").strip()[:90]
+    subtitle_font = ImageFont.truetype(font_path, max(24, int(height * 0.036)))
+    draw.text((int(width * 0.108), int(height * 0.72)), subtitle_text, font=subtitle_font, fill="#c7d8eb")
+    draw.line((int(width * 0.105), int(height * 0.815), int(width * 0.88), int(height * 0.815)),
+              fill="#31516f", width=3)
+    draw.rectangle((int(width * 0.105), int(height * 0.812), int(width * 0.30), int(height * 0.818)),
+                   fill="#fbbf24")
+    os.makedirs(os.path.dirname(frame_path) or ".", exist_ok=True)
+    os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
+    image.save(frame_path, format="PNG")
+
+    zoom_filter = (
+        f"zoompan=z='min(zoom+0.00065,1.035)':"
+        f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
+        f"d=1:s={width}x{height}:fps={fps},"
+        "fade=t=in:st=0:d=0.45,"
+        f"fade=t=out:st={max(0.0, duration - 0.55):.3f}:d=0.55,"
+        "format=yuv420p"
+    )
+    subprocess.run(
+        [
+            ffmpeg, "-y", "-loop", "1", "-framerate", str(fps), "-i", frame_path,
+            "-t", f"{duration:.3f}", "-vf", zoom_filter, "-an",
+            "-c:v", "libx264", "-preset", "medium", "-crf", str(crf),
+            "-pix_fmt", "yuv420p", "-movflags", "+faststart", output_path,
+        ],
+        check=True,
+    )
+    return output_path
+
+
 
 def create_outro_frame(
     main_video_width,
