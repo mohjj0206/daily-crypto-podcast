@@ -1170,7 +1170,7 @@ def fetch_pixabay_broll_reel(
         for query in queries:
             _audit_broll("search_skipped", provider="Pixabay", query=query, orientation=orient, reason="missing_api_key")
     if len(selected) < required and _api_key():
-        for query_index, query in enumerate(queries[:query_diversity_target]):
+        for query_index, query in enumerate(queries[:_MAX_QUERIES_PER_REEL]):
             if len(candidate_hits) >= candidate_target:
                 break
             query_start_count = len(candidate_hits)
