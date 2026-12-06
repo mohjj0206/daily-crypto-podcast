@@ -585,6 +585,24 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
               const matchedTopicTerms = topicTerms.filter(term => slideCopy.includes(term));
               const topicOverlap = topicTerms.length
                 ? matchedTopicTerms.length / topicTerms.length : null;
+              // Record whether the real scene is actually carrying the frame or
+              // has been reduced to a decorative tile behind an opaque card.
+              const sceneMedia = stage.querySelector(
+                ".broll, .visual-panel__media img, .visual-panel__media video"
+              );
+              const sceneMediaRect = sceneMedia ? sceneMedia.getBoundingClientRect() : null;
+              const sceneMediaCoverage = sceneMediaRect && frameRect.width && frameRect.height
+                ? Math.min(1, (sceneMediaRect.width * sceneMediaRect.height) /
+                    (frameRect.width * frameRect.height)) : 0;
+              const contentStyle = getComputedStyle(content);
+              const rgba = contentStyle.backgroundColor.match(
+                /rgba?\\([^,]+,[^,]+,[^,]+,\\s*([0-9.]+)\\s*\\)/
+              );
+              const contentBackgroundAlpha = rgba
+                ? Number(rgba[1]) : (contentStyle.backgroundColor === "transparent" ? 0 : 1);
+              const isFullBleed = !!sceneMediaRect &&
+                sceneMediaRect.width >= frameRect.width * 0.92 &&
+                sceneMediaRect.height >= frameRect.height * 0.92;
               return {
                 passed: !overflows(),
                 content: {
@@ -614,6 +632,17 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                   combined_coverage_estimate: frameArea
                     ? +Math.min(1, occupiedArea / frameArea).toFixed(4) : null,
                   whitespace_note: "文字外框覆蓋率僅供排版檢視；刻意留白不會自動判定為缺陷。"
+                },
+                visual_scene: {
+                  media_present: !!sceneMedia,
+                  media_tag: sceneMedia ? sceneMedia.tagName.toLowerCase() : "none",
+                  full_bleed: isFullBleed,
+                  media_coverage_ratio: +sceneMediaCoverage.toFixed(4),
+                  content_background_alpha: +contentBackgroundAlpha.toFixed(3),
+                  opaque_card_surface: contentBackgroundAlpha >= 0.25,
+                  video_looping: !!(sceneMedia && sceneMedia.tagName === "VIDEO" && sceneMedia.loop),
+                  status: !sceneMedia ? "native_motion_or_chart" :
+                    isFullBleed ? "cinematic_full_bleed" : "split_or_panel",
                 },
                 topic_alignment: {
                   topic_reference: topicReference || "",
