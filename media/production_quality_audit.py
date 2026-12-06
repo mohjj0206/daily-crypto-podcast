@@ -293,11 +293,8 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
         if duration <= 0:
             continue
         source = str(visual.get("source") or "").strip().lower()
-        has_video_breakdown = "pixabay_video_seconds" in visual
-        has_image_breakdown = "pixabay_image_seconds" in visual
-        media_breakdown_available = media_breakdown_available and (
-            has_video_breakdown or has_image_breakdown
-        )
+        has_video_breakdown = visual.get("pixabay_video_seconds") is not None
+        has_image_breakdown = visual.get("pixabay_image_seconds") is not None
         try:
             video = max(0.0, float(visual.get("pixabay_video_seconds") or 0.0))
             image = max(0.0, float(visual.get("pixabay_image_seconds") or 0.0))
@@ -310,6 +307,12 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
                 duration if source and source not in {"native", "native_fallback", "fallback"} else 0.0
             )
         external = min(duration, external)
+        # Native-only scenes do not need a media-type breakdown. Every scene
+        # with external footage must report both video and image seconds before
+        # the aggregate split can be considered complete.
+        media_breakdown_available = media_breakdown_available and (
+            external <= 0 or (has_video_breakdown and has_image_breakdown)
+        )
         try:
             native = max(0.0, float(visual.get("native_fallback_seconds")))
         except (TypeError, ValueError):

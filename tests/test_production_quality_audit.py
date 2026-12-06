@@ -347,7 +347,6 @@ class ProductionQualityAuditTests(unittest.TestCase):
                 "segment": 3, "start_seconds": 20.0, "end_seconds": 30.0,
                 "duration_seconds": 10.0, "visual_type": "broll",
                 "source": "native_fallback", "pixabay_seconds": 0.0,
-                "pixabay_video_seconds": 0.0, "pixabay_image_seconds": 0.0,
                 "native_fallback_seconds": 10.0,
             },
             {
@@ -367,6 +366,7 @@ class ProductionQualityAuditTests(unittest.TestCase):
         self.assertEqual(mix["native_fallback_seconds"], 18.0)
         self.assertEqual(mix["video_seconds"], 6.0)
         self.assertEqual(mix["image_seconds"], 6.0)
+        self.assertTrue(mix["media_type_breakdown_available"])
         self.assertAlmostEqual(mix["external_coverage_ratio"], 0.4)
 
     def test_low_broll_coverage_is_a_warning_but_native_charts_are_excluded(self):
@@ -392,6 +392,23 @@ class ProductionQualityAuditTests(unittest.TestCase):
         self.assertEqual(mix["eligible_scene_count"], 3)
         self.assertAlmostEqual(mix["external_coverage_ratio"], 0.2)
         self.assertIn("broll_external_coverage_low", {item["code"] for item in result["findings"]})
+
+    def test_external_broll_without_video_image_split_is_reported_as_unknown(self):
+        manifest = self._manifest()
+        manifest["visual_timeline"] = [
+            {
+                "segment": index, "start_seconds": float((index - 1) * 10),
+                "end_seconds": float(index * 10), "duration_seconds": 10.0,
+                "visual_type": "broll", "source": "Pixabay",
+                "pixabay_seconds": 5.0, "native_fallback_seconds": 5.0,
+            }
+            for index in range(1, 4)
+        ]
+        result = audit_production_quality(manifest, self._output(), enable_asr=False)
+        mix = result["dimensions"]["visual_source_mix"]
+        self.assertFalse(mix["media_type_breakdown_available"])
+        self.assertIsNone(mix["video_seconds"])
+        self.assertIsNone(mix["image_seconds"])
 
     def test_missing_broll_evidence_is_not_misreported_as_zero_coverage(self):
         result = audit_production_quality(self._manifest(), self._output(), enable_asr=False)

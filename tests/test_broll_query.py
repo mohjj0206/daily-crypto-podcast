@@ -257,8 +257,8 @@ class BrollQueryPlanningTests(unittest.TestCase):
             explicit_scenes=True,
         )
         self.assertEqual(queries[0], "bitcoin market selloff trading floor")
-        self.assertIn("floor red screens investors trading", queries)
-        self.assertIn("selloff trading floor red screens", queries)
+        self.assertIn("red screens investors trading cryptocurrency", queries)
+        self.assertIn("selloff trading floor red screens investors", queries)
         self.assertTrue(all(len(query.split()) <= 5 for query in queries))
         self.assertFalse(any("server room" in query for query in queries))
         self.assertFalse(any("financial district" in query for query in queries))
@@ -271,7 +271,7 @@ class BrollQueryPlanningTests(unittest.TestCase):
             "candidate_target": 4, "query_diversity_target": 1, "per_query_target": 4,
         })
         self.assertEqual(several_queries, {
-            "candidate_target": 4, "query_diversity_target": 2, "per_query_target": 2,
+            "candidate_target": 6, "query_diversity_target": 2, "per_query_target": 3,
         })
         self.assertEqual(long_scene, {
             "candidate_target": 16, "query_diversity_target": 2, "per_query_target": 8,

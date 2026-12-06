@@ -104,6 +104,13 @@ def _unique_sources(source_assets):
     return unique
 
 
+def _safe_nonnegative_seconds(value):
+    try:
+        return round(max(0.0, float(value or 0.0)), 3)
+    except (TypeError, ValueError):
+        return 0.0
+
+
 def normalize_visual_timeline(timeline):
     """將各節目既有時間軸轉成可跨節目比較的共同欄位。"""
     normalized = []
@@ -180,12 +187,12 @@ def normalize_visual_timeline(timeline):
             "overlay_text": item.get("overlay_text") or "",
             "pixabay_seconds": round(pixabay_seconds, 3),
             "pixabay_video_seconds": (
-                round(max(0.0, float(item.get("pixabay_video_seconds") or 0.0)), 3)
-                if "pixabay_video_seconds" in item else None
+                _safe_nonnegative_seconds(item.get("pixabay_video_seconds"))
+                if item.get("pixabay_video_seconds") is not None else None
             ),
             "pixabay_image_seconds": (
-                round(max(0.0, float(item.get("pixabay_image_seconds") or 0.0)), 3)
-                if "pixabay_image_seconds" in item else None
+                _safe_nonnegative_seconds(item.get("pixabay_image_seconds"))
+                if item.get("pixabay_image_seconds") is not None else None
             ),
             "native_fallback_seconds": round(native_seconds, 3),
             "asset_count": max(0, int(item.get("asset_count") or 0)),
