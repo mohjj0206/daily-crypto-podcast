@@ -1023,7 +1023,9 @@ def _candidate_search_plan(remaining_needed, query_count):
     """Oversample metadata candidates so CLIP can reject false positives safely."""
     remaining = max(1, int(remaining_needed or 1))
     available_queries = max(1, int(query_count or 1))
-    candidate_target = min(_MAX_CANDIDATES_PER_REEL, max(4, remaining * 3))
+    # Keep the per-scene cap modest: the episode-wide CLIP budget is shared
+    # by every scene, especially in 30+ page Mini Stories.
+    candidate_target = min(_MAX_CANDIDATES_PER_REEL, max(4, min(8, remaining * 2)))
     query_diversity_target = min(2, available_queries)
     per_query_target = max(
         1, (candidate_target + query_diversity_target - 1) // query_diversity_target
