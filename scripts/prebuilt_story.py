@@ -64,6 +64,17 @@ def _channel_stance_audit(story):
     }
 
 
+def validate_channel_stance(story):
+    """Raise before rendering when a Bitcoin-led Mini Story omits the channel's position."""
+    metrics = _channel_stance_audit(story)
+    if metrics["channel_stance_required"] and not metrics["channel_stance_present"]:
+        raise ValueError(
+            "本集主題以比特幣為核心，但預製片沒有自然表達頻道支持比特幣長期價值與長期持有的立場；"
+            "請在相關論述中補上一段有證據、有風險界線的頻道觀點，不要寫成保證價格或獲利。"
+        )
+    return metrics
+
+
 MASCOT_MARKER_RE = re.compile(
     r"以太喵|比特汪|本喵|本汪|喵|汪|罐罐|貓爪|猫爪|狗耳朵|尾巴|逗貓棒|肉泥"
 )
@@ -259,12 +270,7 @@ def load_prebuilt_story(
             f"{int(target_max_chars):,} 字；請在製片前調整，不在 Actions 內呼叫模型修稿"
         )
 
-    stance_metrics = _channel_stance_audit(story)
-    if stance_metrics["channel_stance_required"] and not stance_metrics["channel_stance_present"]:
-        raise ValueError(
-            "本集主題以比特幣為核心，但預製片沒有自然表達頻道支持比特幣長期價值與長期持有的立場；"
-            "請在相關論述中補上一段有證據、有風險界線的頻道觀點，不要寫成保證價格或獲利。"
-        )
+    stance_metrics = validate_channel_stance(story)
 
     mascot_metrics = _mascot_banter_metrics(story)
     if mascot_metrics["mascot_moment_count"] < 3:
