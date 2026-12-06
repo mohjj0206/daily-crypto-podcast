@@ -953,7 +953,7 @@ def create_slides(coin_code, market, trigger, articles, dialogues):
         ][:4]
         if len(selected) < 2:
             selected = sentences[:4]
-        body = "\n".join(selected)[:320] or spoken_text[:320]
+        body = "\n".join(selected[:3])[:220] or spoken_text[:220]
         title = SPECIAL_SLIDE_ANCHOR_TITLES.get(slide_number, "").strip()
         if not title:
             title = (sentences[0][:30] if sentences else f"{metadata['name']} 核心研究")
@@ -970,73 +970,76 @@ def create_slides(coin_code, market, trigger, articles, dialogues):
     if not slides:
         raise RuntimeError("單一幣種專題沒有可供渲染的口播資料卡。")
 
-    header_font = load_font(24)
-    initial_title_size = 34
-    initial_body_size = 28
+    initial_title_size = 62
+    initial_body_size = 34
     for index, (title, body, chart_path) in enumerate(slides, 1):
-        # 透明資料卡圖層：底下由 Pixabay 實景影片持續播放。
+        # Transparent editorial typography over full-frame footage. No opaque
+        # centre card, no decorative vector panel: the real scene carries mood.
         image = Image.new("RGBA", (1280, 720), (0, 0, 0, 0))
         draw = ImageDraw.Draw(image)
-        draw.rectangle((0, 0, 1280, 82), fill=(23, 23, 47, 145))
-        draw.text(
-            (40, 22),
-            f"幣看深潛｜{metadata['name']} 深度專題・{TODAY_STR}",
-            fill="#f8fafc",
-            font=header_font,
-        )
-        draw.rectangle((60, 115, 1220, 610), fill=(17, 17, 38, 138), outline=(214, 182, 107, 235), width=4)
+        # A soft left-to-right shadow gradient keeps type legible without
+        # turning the footage into a dark rectangle.
+        for strip in range(44):
+            x0 = strip * 25
+            alpha = int(188 * (1.0 - strip / 44) ** 1.55)
+            draw.rectangle((x0, 0, x0 + 25, 720), fill=(3, 8, 20, alpha))
+        for strip in range(14):
+            y0 = 510 + strip * 15
+            alpha = int(82 * (strip / 14))
+            draw.rectangle((0, y0, 1280, y0 + 15), fill=(3, 8, 20, alpha))
+        draw.rectangle((64, 142, 74, 590), fill=metadata["color"])
 
-        text_width = 1080 if chart_path else 650
         title_font = load_font(initial_title_size, True)
-        title_lines = wrap_by_width(draw, title, title_font, text_width)
-        title_y = 135
-        while title_y + len(title_lines) * 44 + 10 > (280 if chart_path else 590) - 35 and title_font.size > 22:
+        title_lines = wrap_by_width(draw, title, title_font, 1080)
+        while (len(title_lines) > 2 or
+               any(draw.textbbox((0, 0), line, font=title_font)[2] > 1080 for line in title_lines)) and title_font.size > 42:
             title_font = load_font(title_font.size - 2, True)
-            title_lines = wrap_by_width(draw, title, title_font, text_width)
-        if title_y + len(title_lines) * 44 + 10 > (280 if chart_path else 590) - 35:
-            raise ValueError(f"第 {index} 張圖卡標題超出可用高度。")
-        for line in title_lines:
-            draw.text((100, title_y), line, fill=metadata["color"], font=title_font)
-            title_y += 44
+            title_lines = wrap_by_width(draw, title, title_font, 1080)
+        if len(title_lines) > 3:
+            raise ValueError(f"第 {index} 張專題主標超出電影式構圖範圍。")
 
-        body_y = title_y + 10
+        title_y = 154
+        title_line_height = int(title_font.size * 1.22)
+        for line in title_lines:
+            draw.text(
+                (104, title_y), line, fill="#ffffff", font=title_font,
+                stroke_width=2, stroke_fill=(0, 0, 0, 210),
+            )
+            title_y += title_line_height
+
         body_font = load_font(initial_body_size)
+        text_width = 1060
         body_lines = wrap_by_width(draw, body, body_font, text_width)
-        line_height = min(40, body_font.size + 12)
-        body_limit = 280 if chart_path else 590
-        while body_y + len(body_lines) * line_height > body_limit and body_font.size > 16:
+        line_height = min(46, body_font.size + 13)
+        body_y = title_y + 26
+        body_limit = 610 if not chart_path else 330
+        while body_y + len(body_lines) * line_height > body_limit and body_font.size > 22:
             body_font = load_font(body_font.size - 2)
             body_lines = wrap_by_width(draw, body, body_font, text_width)
-            line_height = min(40, body_font.size + 12)
+            line_height = min(46, body_font.size + 13)
         if body_y + len(body_lines) * line_height > body_limit:
-            raise ValueError(f"第 {index} 張圖卡內文超出可用高度。")
+            raise ValueError(f"第 {index} 張專題證據文字超出安全區。")
         for line in body_lines:
-            draw.text((100, body_y), line, fill="#f8fafc", font=body_font)
+            draw.text(
+                (108, body_y), line, fill="#e7f2ff", font=body_font,
+                stroke_width=1, stroke_fill=(0, 0, 0, 220),
+            )
             body_y += line_height
 
-        if not chart_path:
-            # 無素材時仍保留原生向量構圖，不留下空白側欄；有 Pixabay 面板時會覆蓋此備援圖形。
-            panel_color = metadata["color"]
-            draw.rounded_rectangle(
-                (850, 220, 1210, 560),
-                radius=24,
-                fill=(7, 16, 32, 150),
-                outline=panel_color,
-                width=4,
-            )
-            node_boxes = [(900, 285, 980, 365), (1080, 285, 1160, 365), (990, 430, 1070, 510)]
-            for left, top, right, bottom in node_boxes:
-                draw.ellipse((left, top, right, bottom), fill=(10, 28, 48, 220), outline=panel_color, width=5)
-            draw.line((980, 325, 1080, 325), fill=panel_color, width=7)
-            draw.line((940, 365, 1030, 430), fill=panel_color, width=7)
-            draw.line((1120, 365, 1030, 430), fill=panel_color, width=7)
-
         if chart_path:
-            chart_y = max(body_y + 12, 300)
-            if chart_y + 285 > 595:
-                raise ValueError(f"第 {index} 張圖卡走勢圖超出框線。")
+            # Real data chart is the visual object; it occupies the lower half,
+            # not a thumbnail inside a decorative frame.
+            chart_y = max(body_y + 18, 360)
+            chart_height = min(285, 690 - chart_y)
+            if chart_height < 210:
+                raise ValueError(f"第 {index} 張專題走勢圖缺少足夠顯示空間。")
             with Image.open(chart_path) as chart:
-                image.paste(chart.convert("RGB").resize((1080, 285), Image.Resampling.LANCZOS), (100, chart_y))
+                image.alpha_composite(
+                    chart.convert("RGBA").resize(
+                        (1120, chart_height), Image.Resampling.LANCZOS
+                    ),
+                    (80, chart_y),
+                )
         image.save(f"topic_slide{index}.png")
     return slides
 
@@ -1337,7 +1340,7 @@ def run_coin_special():
                 "layout": "chart_spotlight" if _chart_path else "impact_quote",
             }) or f"{metadata['english']} cryptocurrency finance blockchain"
             visual_type = "chart" if _chart_path else "broll"
-            composition = "none" if _chart_path else "side_panel"
+            composition = "none" if _chart_path else "full_bleed"
             scene = normalize_scene(
                 {
                     "visual_type": visual_type,
@@ -1376,7 +1379,7 @@ def run_coin_special():
                     f"fps=24,trim=duration={duration:.4f},"
                     "setpts=PTS-STARTPTS[bg];"
                 )
-                if scene["composition"] == "side_panel" and not _chart_path:
+                if scene["composition"] == "split_panel" and not _chart_path:
                     panel_input = ["-i", broll_path]
                     card_input_index = 2
                     panel_filter = (
