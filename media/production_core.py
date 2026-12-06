@@ -677,19 +677,42 @@ class ProductionCore:
 
     @staticmethod
     def render_optional_output(
-        render, output_path, label, *, validate=None, cleanup_paths=None
+        render, output_path, label, *, validate=None, cleanup_paths=None, on_status=None
     ):
-        """Run optional render and QA as one isolated stage; main output is never rolled back."""
+        """Run optional render and QA as one isolated stage; expose an auditable result."""
+        def report(payload):
+            if callable(on_status):
+                try:
+                    on_status(dict(payload))
+                except Exception as callback_error:
+                    print(
+                        f"::warning::{label} 狀態紀錄回呼失敗："
+                        f"{type(callback_error).__name__}: {callback_error}"
+                    )
         try:
             result = render()
             if result is None:
                 ProductionCore._cleanup_optional_artifacts(output_path, cleanup_paths)
+                report({
+                    "label": str(label), "status": "no_output",
+                    "output_path": None, "reason": "renderer_returned_none",
+                })
                 return None
             if validate is not None:
                 validate(result)
+            report({
+                "label": str(label), "status": "passed",
+                "output_path": os.fspath(result), "reason": None,
+            })
             return result
         except Exception as error:
             ProductionCore._cleanup_optional_artifacts(output_path, cleanup_paths)
+            report({
+                "label": str(label), "status": "failed",
+                "output_path": None,
+                "error_type": type(error).__name__,
+                "reason": str(error),
+            })
             print(
                 f"::warning::{label} 製作或驗收失敗，略過短片；主片流程繼續："
                 f"{type(error).__name__}: {error}"
