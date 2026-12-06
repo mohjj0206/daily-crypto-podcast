@@ -52,6 +52,24 @@ class SlideMotionTests(unittest.TestCase):
         self.assertIn(".layout-quote .headline::before", source)
         self.assertIn(".layout-metrics .metric-card:first-child", source)
 
+    def test_explicit_editorial_layout_is_not_overwritten_by_generic_evidence_fallback(self):
+        from media.story_slides import resolve_story_layout_variant
+        self.assertEqual(
+            resolve_story_layout_variant({"big": "核心觀點", "layout": "quote",
+                                          "lines": ["證據一", "證據二"]}),
+            "quote",
+        )
+        self.assertEqual(
+            resolve_story_layout_variant({"big": "多空比較", "layout": "comparison",
+                                          "lines": ["多頭", "空頭"]}),
+            "comparison",
+        )
+        self.assertEqual(
+            resolve_story_layout_variant({"big": "事件演進", "layout": "timeline_steps",
+                                          "lines": ["第一階段", "第二階段"]}),
+            "timeline",
+        )
+
     def test_story_broll_uses_repeating_camera_cycles_on_long_slides(self):
         script = build_motion_script(60, "story", "pan_left")
         self.assertIn('mode === "story" ? {', script)
