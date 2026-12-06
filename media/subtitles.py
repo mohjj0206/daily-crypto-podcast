@@ -22,6 +22,9 @@ SHORT_SUBTITLE_EDGE_PUNCTUATION = re.compile(
 def clean_caption_text(text):
     """Remove spoken punctuation while preserving decimal separators and identifiers."""
     value = str(text or "")
+    # 防止未經 timeline parser 的來源文字把主持人標記洩漏到字幕。
+    # 只移除字幕開頭的角色前綴，不影響正文中的正常冒號與數字格式。
+    value = re.sub(r"^\\s*(?:(?:男|女)\\s*[：:]\\s*)+", "", value)
     # Normalize whitespace around numeric grouping punctuation before cleanup.
     value = re.sub(r"(?<=\d)\s*[，,]\s*(?=\d)", "，", value)
     cleaned = []
