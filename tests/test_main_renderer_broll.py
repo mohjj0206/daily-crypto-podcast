@@ -33,6 +33,20 @@ class DailyBrollQueryTests(unittest.TestCase):
         self.assertIn("bitcoin mining rigs", query)
         self.assertNotIn("fallback query", query)
 
+    def test_authored_mining_query_is_rejected_for_leveraged_loan_title(self):
+        presentation = FakePresentation(
+            "bitcoin backed loan, institutional crypto lending, digital asset collateral"
+        )
+        query = _resolve_daily_broll_query(
+            {"visual_query": "bitcoin mining rigs, industrial server facility"},
+            "比特幣槓桿清算與抵押借款",
+            "機構貸款需要補繳抵押品，否則可能觸發清算。",
+            "evidence",
+            presentation,
+        )
+        self.assertIn("loan", query)
+        self.assertNotIn("mining", query)
+
     def test_full_spoken_dialogue_is_used_to_rebuild_missing_query(self):
         presentation = FakePresentation("quantum computing laboratory, cybersecurity research")
         _resolve_daily_broll_query(
