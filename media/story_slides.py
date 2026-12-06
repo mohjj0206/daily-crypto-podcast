@@ -415,8 +415,13 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
         "side_panel" if visual_type in {"photo", "infographic"}
         else "full_bleed"
     ))
+    # Side-panel media was the default for many AI-authored scenes, which
+    # reduced real footage to a small decorative tile beside another card grid.
+    # Full-bleed is now the default cinematic language. Keep split composition
+    # only when the editorial plan explicitly asks for it on non-chart scenes.
     use_visual_panel = (
-        bool(broll_path) and composition in {"side_panel", "split_panel"}
+        bool(broll_path) and composition == "split_panel"
+        and layout_variant in {"comparison", "evidence", "process"}
         and not chart_markup
     )
     visual_panel_markup = (
