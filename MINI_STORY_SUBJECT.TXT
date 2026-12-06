@@ -214,7 +214,7 @@ JSON 必須根據已完成的 CHATGPT.TXT 產生。它不是第二份摘要稿�
   "composition": "full_bleed",
   "visual_query": "specific English visual search terms",
   "visual_prompt": "specific documentary visual direction",
-  "motion": "slow_zoom_in",
+  "motion": "auto",
   "overlay_text": "optional supporting phrase",
   "emphasis_words": [],
   "source_sections": ["第X幕：必須與 CHATGPT.TXT 章節標題逐字相同"],
@@ -302,8 +302,8 @@ chart 至少要有兩個可比較的真實數值；labels 與 values 必須一�
 - 每頁上方視覺區約佔 80%；下方保留約 20% 給字幕與比特汪／以太喵，不可讓投影片文字侵入字幕安全區。
 
 4.8 motion 與視覺變化
-依本頁情境選擇可用動態，例如 slow_zoom_in、slow_zoom_out、pan_left、pan_right、pan_up、pan_down、parallax、static；以目前專案 schema／renderer 實際支援者為準。
-- 不要每頁都使用相同動態。
+依本頁情境選擇可用動態，例如 auto、slow_zoom_in、slow_zoom_out、pan_left、pan_right、pan_up、pan_down、parallax、static；以目前專案 schema／renderer 實際支援者為準。
+- 不要每頁都使用相同動態；沒有明確構圖理由時使用 auto，系統會依頁序輪替，避免連續慢速推近造成視覺疲乏。
 - 重要揭露、風險與轉折可用適度推近或重點高亮。
 - 流程與時間線用逐步揭示；數據用數值／圖表同步出現。
 - 靜態頁只在內容需要閱讀或比較時使用，不可讓整集長時間停留在毫無變化的單張畫面。
