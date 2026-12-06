@@ -643,7 +643,11 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     cached_record = cached_entry.get("scene_record") or {}
                     cached_timeline = cached_record.get("timeline")
                     cached_layout_audit = cached_record.get("layout_audit")
-                    if not isinstance(cached_timeline, dict) or not isinstance(cached_layout_audit, dict):
+                    if (
+                        not isinstance(cached_timeline, dict)
+                        or not isinstance(cached_layout_audit, dict)
+                        or not (cached_layout_audit.get("slide_metadata") or {}).get("effective_layout")
+                    ):
                         print(f"[Daily Checkpoint] 第 {idx} 頁快取缺少時間軸或逐頁視覺觀察紀錄，重新渲染。")
                     else:
                         shutil.copy2(cached_entry["path"], f"p{idx}.mp4")
