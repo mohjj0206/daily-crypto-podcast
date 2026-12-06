@@ -1630,21 +1630,22 @@ def render_main_story(story, production_core=None):
                             cached_scene_record = {}
                         else:
                             with open(story_layout_audit_path, "a", encoding="utf-8") as audit_file:
-                                audit_file.write(json.dumps(cached_layout_audit, ensure_ascii=False) + "\\n")
-                        cached_broll_record = dict(cached_entry.get("broll_record") or {}) if cached_entry else {}
-                        page_broll_query = cached_broll_record.get("query") or page_broll_query
-                        saved_composition = cached_broll_record.get("composition")
-                        if saved_composition:
-                            item["page"]["composition"] = saved_composition
-                        if cached_broll_record.get("source") == "Pixabay":
-                            item["page"]["_broll_composition_assigned"] = True
-                        reused = bool(cached_broll_record.get("reused"))
-                        requested_broll = None
-                        print(
-                            f"[Mini Story Checkpoint] 第 {i + 1}/{len(page_data)} 幕命中快取；"
-                            "沿用已燒錄的視覺素材，略過 Pixabay 搜尋與瀏覽器錄影。"
-                        )
-                    else:
+                                audit_file.write(json.dumps(cached_layout_audit, ensure_ascii=False) + "\n")
+                            cached_broll_record = dict(cached_entry.get("broll_record") or {})
+                            page_broll_query = cached_broll_record.get("query") or page_broll_query
+                            saved_composition = cached_broll_record.get("composition")
+                            if saved_composition:
+                                item["page"]["composition"] = saved_composition
+                            if cached_broll_record.get("source") == "Pixabay":
+                                item["page"]["_broll_composition_assigned"] = True
+                            reused = bool(cached_broll_record.get("reused"))
+                            requested_broll = None
+                            print(
+                                f"[Mini Story Checkpoint] 第 {i + 1}/{len(page_data)} 幕命中快取；"
+                                "沿用已燒錄的視覺素材，略過 Pixabay 搜尋與瀏覽器錄影。"
+                            )
+                    if not cached_entry:
+                        cached_broll_record = {}
                         preferred_image_types = ("photo",)
                         has_native_chart = bool(item["page"].get("chart"))
                         if scene["visual_type"] in ("chart", "native") and has_native_chart:
@@ -2034,7 +2035,7 @@ def render_main_story(story, production_core=None):
                 )
             with open("story_design_audit.json", "w", encoding="utf-8") as handle:
                 json.dump(story_design_summary, handle, ensure_ascii=False, indent=2)
-                handle.write("\\n")
+                handle.write("\n")
             print("[Minimal Design QA] " + json.dumps({
                 "slides": story_design_summary["slide_count"],
                 "passed": story_design_summary["passed_count"],
