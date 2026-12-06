@@ -1,4 +1,5 @@
 """Daily editorial output regressions: thumbnails, evidence alignment, FNG provenance and charts."""
+# Keep these as deterministic offline tests; production video generation is intentionally excluded.
 import os
 import tempfile
 import unittest
