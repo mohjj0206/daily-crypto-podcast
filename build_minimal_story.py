@@ -43,6 +43,7 @@ from media.story_slides import (
     resolve_story_layout_variant, assign_story_layouts,
 )
 from media.branding import (
+    build_intro_animation_filter,
     create_intro_frame as create_brand_intro_frame,
     prepare_intro_audio,
     probe_video_frame_count,
@@ -1411,20 +1412,8 @@ def render_main_story(story, production_core=None):
         ),
     )
     source_frame_count = probe_video_frame_count("info.mp4")
-    boomerang_frames = source_frame_count * 2
-    intro_filter = (
-        "[1:v]setpts=PTS-STARTPTS,"
-        "scale=660:660:force_original_aspect_ratio=decrease,"
-        "pad=660:660:(ow-iw)/2:(oh-ih)/2,setsar=1,"
-        "split=2[forward][backward];"
-        "[backward]reverse,setpts=PTS-STARTPTS[reversed];"
-        f"[forward][reversed]concat=n=2:v=1:a=0,"
-        f"loop=loop=-1:size={boomerang_frames}:start=0,"
-        f"fps={FPS},trim=duration={intro_duration:.6f},setpts=PTS-STARTPTS[animation];"
-        f"[0:v]scale={MAIN_W}:{MAIN_H}:flags=lanczos,setsar=1[base];"
-        "[base][animation]overlay=630:98:shortest=1,"
-        f"fade=t=out:st={max(0.0, intro_duration - 1.0):.6f}:d=1,format=yuv420p[output]"
-    )
+    intro_filter, intro_geometry = build_intro_animation_filter(MAIN_W, MAIN_H, intro_duration, FPS, source_frame_count)
+    print(f"[Mini Story Intro] contain safe area: {intro_geometry}")
     render_intro_video(
         ["-loop", "1", "-framerate", str(FPS), "-i", "intro_frame.png", "-i", "info.mp4"],
         intro_filter, "output", "intro.mp4",
