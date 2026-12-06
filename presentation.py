@@ -610,11 +610,15 @@ def fill_slide_bodies_from_narration(slides, full_script):
 
                 def _sanitize_visual_value(value):
                     if isinstance(value, dict):
-                        return {
-                            key: _sanitize_visual_value(item)
-                            for key, item in value.items()
-                            if not _has_unspoken_number(item)
-                        }
+                        cleaned = {}
+                        for key, item in value.items():
+                            # Keep a list container and filter only the affected
+                            # card/step/event; never discard the entire layout array.
+                            if isinstance(item, list):
+                                cleaned[key] = _sanitize_visual_value(item)
+                            elif not _has_unspoken_number(item):
+                                cleaned[key] = _sanitize_visual_value(item)
+                        return cleaned
                     if isinstance(value, list):
                         return [
                             _sanitize_visual_value(item)
