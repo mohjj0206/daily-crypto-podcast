@@ -37,6 +37,21 @@ class SlideMotionTests(unittest.TestCase):
         )
         self.assertGreaterEqual(len(counts), 4)
 
+    def test_story_layouts_have_distinct_kinetic_visual_grammars(self):
+        source = story_slides._slide_html(
+            {"big": "多空觀點", "layout": "comparison",
+             "lines": ["需求可能增加", "供給壓力仍在"]},
+            [0.0, 3.0], None, "1", slide_duration=8.0,
+        )
+        self.assertIn(".layout-comparison .insights::before", source)
+        self.assertIn('content:"VS"', source)
+        self.assertIn(".layout-comparison .insight:nth-child(even)", source)
+        self.assertIn("@keyframes evidenceLift", source)
+        self.assertIn("@keyframes chartGrow", source)
+        self.assertIn(".layout-timeline .insights::before", source)
+        self.assertIn(".layout-quote .headline::before", source)
+        self.assertIn(".layout-metrics .metric-card:first-child", source)
+
     def test_story_broll_uses_repeating_camera_cycles_on_long_slides(self):
         script = build_motion_script(60, "story", "pan_left")
         self.assertIn('mode === "story" ? {', script)
