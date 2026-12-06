@@ -34,23 +34,24 @@ def _fit_cjk_hook(text, fallback):
 
 
 def _daily_thumb_hook(mdata, sdata):
-    """Choose a complete, context-rich headline instead of truncating to CJK fragments."""
-    fng, pct = mdata.get("fng_num"), mdata.get("btc_pct")
-    if fng is not None and int(fng) <= 40:
-        return f"恐慌指數 {int(fng)}：市場真的在害怕嗎？"
-    if pct is not None and float(pct) <= -3:
-        return f"比特幣急跌 {float(pct):+.1f}％：賣壓從哪裡來？"
-    if pct is not None and float(pct) >= 3:
-        return f"比特幣急漲 {float(pct):+.1f}％：買盤能否延續？"
-    candidates = [
-        sdata.get("video_title"), sdata.get("ai_title"),
-        (sdata.get("visual_slides") or [{}])[0].get("title")
-        if isinstance(sdata.get("visual_slides"), list) and sdata.get("visual_slides") else "",
-    ]
+    """Use this episode's editorial subject; market figures belong in fixed badges."""
+    sdata = sdata if isinstance(sdata, dict) else {}
+    slides = sdata.get("visual_slides")
+    first_slide = slides[0] if isinstance(slides, list) and slides and isinstance(slides[0], dict) else {}
+    candidates = (
+        sdata.get("editorial_lead"),
+        sdata.get("core_conflict"),
+        sdata.get("topic_title"),
+        sdata.get("video_title"),
+        sdata.get("ai_title"),
+        first_slide.get("title"),
+    )
     for candidate in candidates:
-        title = re.sub(r"^【幣看(?:趨勢|深潛)】\s*", "", str(candidate or "")).strip()
-        title = re.sub(r"\s*\([^)]*\)\s*$", "", title).strip()
-        if title:
+        title = re.sub(r"^【幣看(?:趨勢|深潛)】\\s*", "", str(candidate or "")).strip()
+        title = re.sub(r"\\s*\\([^)]*\\)\\s*$", "", title).strip()
+        title = re.sub(r"^[「『“‘'\\"]+|[」』”’'\\"]+$", "", title).strip()
+        title = re.sub(r"\\s+", " ", title)
+        if title and len(title) >= 5:
             return title
     return "今天的加密市場，真正的關鍵是什麼？"
 
@@ -103,18 +104,29 @@ def _draw_impact_thumb(image, hook, badges, avatar_box, get_system_font_path):
         draw.text((text_x, text_y), line, font=hook_font, fill="#fff7ed",
                   stroke_width=stroke_width, stroke_fill="#000000")
         text_y += line_height
-    badge_font = ImageFont.truetype(font_path, max(28, int(height * 0.055)))
-    badge_y = int(height * 0.62)
+    badge_height = max(54, int(height * 0.082))
+    badge_gap = max(12, int(height * 0.022))
+    badge_font_size = max(24, int(height * 0.043))
+    total_badge_height = len(badges) * badge_height + max(0, len(badges) - 1) * badge_gap
+    avatar_bottom = (avatar_box[1] + avatar_box[3]) if avatar_box else 0
+    badge_y = max(int(height * 0.62), avatar_bottom + int(height * 0.025)) if avatar_box else int((height - total_badge_height) / 2)
+    right_edge = width - int(width * 0.04)
+    badge_x = int(width * 0.68)
     for label, fill in badges:
         draw.rounded_rectangle(
-            (badge_x, badge_y, width - int(width * 0.04), badge_y + int(height * 0.12)),
+            (badge_x, badge_y, right_edge, badge_y + badge_height),
             radius=18, fill=fill,
         )
+        font = ImageFont.truetype(font_path, badge_font_size)
+        label = str(label or "")
+        max_badge_width = right_edge - badge_x - 40
+        while label and draw.textbbox((0, 0), label, font=font)[2] > max_badge_width and font.size > 18:
+            font = ImageFont.truetype(font_path, font.size - 2)
         draw.text(
-            (badge_x + 24, badge_y + int(height * 0.025)),
-            label, font=badge_font, fill="#ffffff",
+            (badge_x + 20, badge_y + max(0, (badge_height - font.size) // 2)),
+            label, font=font, fill="#ffffff",
         )
-        badge_y += int(height * 0.15)
+        badge_y += badge_height + badge_gap
     if avatar_box and os.path.exists("avatar.png"):
         left, top, box_w, box_h = avatar_box
         with Image.open("avatar.png") as avatar:
