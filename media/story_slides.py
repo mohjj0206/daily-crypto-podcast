@@ -61,6 +61,9 @@ def resolve_story_layout_variant(slide):
         'compare': 'comparison', 'versus_clash': 'comparison',
         'process': 'process', 'process_flow': 'process',
         'timeline': 'timeline', 'timeline_steps': 'timeline',
+        'timeline_visual': 'timeline',
+        'metrics': 'metrics', 'metric_spotlight': 'metrics',
+        'metric_cards': 'metrics',
     }
     if hint in explicit_layouts:
         return explicit_layouts[hint]
