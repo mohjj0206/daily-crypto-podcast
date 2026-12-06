@@ -1269,8 +1269,9 @@ def run_coin_special():
         if lead_broll_path:
             lead_input = ["-i", lead_broll_path]
             lead_filter = (
-                "[0:v]scale=1280:720:force_original_aspect_ratio=increase,"
-                f"crop=1280:720,fps=24,trim=duration={lead_duration:.4f},"
+                "[0:v]scale=1280:720:force_original_aspect_ratio=decrease,"
+                "pad=1280:720:(ow-iw)/2:(oh-ih)/2:color=0x050914,setsar=1,"
+                f"fps=24,trim=duration={lead_duration:.4f},"
                 "setpts=PTS-STARTPTS[v]"
             )
             broll_manifest.append({
@@ -1378,16 +1379,17 @@ def run_coin_special():
             if broll_path:
                 background_input = ["-i", broll_path]
                 background_filter = (
-                    f"[0:v]scale=1280:720:force_original_aspect_ratio=increase,"
-                    f"crop=1280:720,fps=24,trim=duration={duration:.4f},"
+                    f"[0:v]scale=1280:720:force_original_aspect_ratio=decrease,"
+                    "pad=1280:720:(ow-iw)/2:(oh-ih)/2:color=0x050914,setsar=1,"
+                    f"fps=24,trim=duration={duration:.4f},"
                     "setpts=PTS-STARTPTS[bg];"
                 )
                 if scene["composition"] == "side_panel" and not _chart_path:
                     panel_input = ["-i", broll_path]
                     card_input_index = 2
                     panel_filter = (
-                        f"[1:v]scale=380:340:force_original_aspect_ratio=increase,"
-                        "crop=380:340,setsar=1,fps=24,"
+                        f"[1:v]scale=380:340:force_original_aspect_ratio=decrease,"
+                        "pad=380:340:(ow-iw)/2:(oh-ih)/2:color=0x050914,setsar=1,fps=24,"
                         f"trim=duration={duration:.4f},setpts=PTS-STARTPTS,"
                         "drawbox=x=0:y=0:w=iw:h=ih:color=0xd6b66b@0.95:t=4[visual];"
                         "[bg][visual]overlay=850:220:shortest=1:format=auto[bgvisual];"
