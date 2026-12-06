@@ -143,6 +143,7 @@ jobs:
             daily_broll_manifest.json
             daily_broll_audit.json
             daily_slide_layout_audit.jsonl
+            daily_slide_layout_summary.json
             daily_voice_delivery_audit.json
             daily_shorts_status.json
             content_integrity_report.json
