@@ -193,10 +193,15 @@ def build_motion_script(duration, mode="daily", motion="auto", transition="auto"
       // Daily slides often stay on screen for 80–150 seconds. A single
       // duration-length pan is almost imperceptible; use restrained alternating
       // camera cycles so the footage keeps breathing without abrupt loop resets.
-      const cameraCycleSeconds = mode === "story" ? 9 : 18;
-      const cameraOptions = {
-        duration:cameraCycleSeconds * 1000,
-        iterations:Math.max(1, Math.ceil(duration / cameraCycleSeconds)),
+      const cameraOptions = mode === "story" ? {
+        duration:9000,
+        iterations:Math.max(1, Math.ceil(duration / 9)),
+        direction:"alternate",
+        easing:"ease-in-out"
+      } : {
+        // Daily B-roll needs visible but restrained movement across long scenes.
+        duration:18000,
+        iterations:Math.max(1, Math.ceil(duration / 18)),
         direction:"alternate",
         easing:"ease-in-out"
       };

@@ -204,13 +204,12 @@ def _main_visual_publish_blockers(main_output, *, pipeline=None):
     # indicators. A warning in one of these dimensions is not, by itself, proof
     # that the complete video is unpublishable. Severe technical integrity and
     # narration timing failures remain blocking.
-    critical_dimensions = (
-        "narration_timing_alignment",
-        # A sustained single-layout deck is a failed editorial experience, not
-        # merely a cosmetic warning. Do not publish a long Daily episode that
-        # the post-render audit has already identified as visually monotonous.
-        "visual_layout_diversity",
-    )
+    critical_dimensions = ["narration_timing_alignment"]
+    # Keep Mini Story's established advisory policy unchanged. Daily is a
+    # long-form programme with a deliberately varied editorial deck, so a
+    # measured layout-repetition warning must block its publication.
+    if normalize_pipeline_name(pipeline) == "daily":
+        critical_dimensions.append("visual_layout_diversity")
     for name in critical_dimensions:
         dimension = dimensions.get(name) or {}
         if dimension.get("status") == "warning":

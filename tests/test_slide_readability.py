@@ -409,16 +409,17 @@ class SlideReadabilityTests(unittest.TestCase):
             [9.0, 10.0],
         )
 
-    def test_capture_prepares_active_node_before_measuring_layout(self):
+    def test_capture_fits_all_reveal_states_inside_the_final_container(self):
         source = inspect.getsource(slide_capture.capture_slide_video)
         self.assertLess(
+            source.index("frame.style.setProperty('height', '80%'"),
             source.index("window.prepareSlideLayout"),
-            source.index("requestAnimationFrame(() => requestAnimationFrame(resolve))"),
         )
         self.assertLess(
-            source.index("requestAnimationFrame(() => requestAnimationFrame(resolve))"),
+            source.index("window.prepareSlideLayout"),
             source.index("window.fitSlideLayout"),
         )
+        self.assertIn("failed_state_count", source)
         self.assertIn("fit_layout_result:fitLayoutResult", source)
         self.assertIn("class_name:String(el.className || '').toString()", source)
 
