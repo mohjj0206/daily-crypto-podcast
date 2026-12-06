@@ -85,6 +85,12 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("metric_spotlight", prompt_source)
         self.assertIn("timeline", prompt_source)
 
+    def test_ministory_broll_is_full_bleed_unless_a_split_is_explicitly_authored(self):
+        source = inspect.getsource(build_minimal_story.main)
+        self.assertIn('"full_bleed"', source)
+        self.assertIn('item["page"].get("composition") == "split_panel"', source)
+        self.assertNotIn('"side_panel" if prior_broll_layouts', source)
+
     def test_daily_visual_design_fields_are_translated_into_shared_animated_primitives(self):
         source = inspect.getsource(main_renderer.render_main_video)
         for token in (
