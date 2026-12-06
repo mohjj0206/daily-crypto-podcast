@@ -5,7 +5,11 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from media.branding import build_intro_animation_filter, create_short_outro_video
+from media.branding import (
+    build_intro_animation_filter,
+    create_short_outro_video,
+    create_topic_bridge_video,
+)
 import media_engine
 
 
@@ -22,6 +26,26 @@ class BrandingAssetTests(unittest.TestCase):
         graph, geometry = build_intro_animation_filter(1280, 720, 12, 30, 90)
         self.assertLessEqual(geometry["x"] + geometry["box"], 1280)
         self.assertLessEqual(geometry["y"] + geometry["box"], 720)
+
+    def test_topic_bridge_renders_a_short_animated_topic_card(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output_path = os.path.join(directory, "topic_bridge.mp4")
+            frame_path = os.path.join(directory, "topic_bridge.png")
+            with patch("media.branding.subprocess.run") as run:
+                result = create_topic_bridge_video(
+                    "量子電腦對比特幣的真正威脅",
+                    "先看問題，再拆解證據",
+                    media_engine.get_system_font_path,
+                    output_path=output_path,
+                    frame_path=frame_path,
+                    duration=4.5,
+                )
+            self.assertEqual(result, output_path)
+            self.assertTrue(os.path.isfile(frame_path))
+            command = run.call_args.args[0]
+            self.assertIn("zoompan", command[command.index("-vf") + 1])
+            self.assertIn("fade=t=in", command[command.index("-vf") + 1])
+            self.assertIn("topic_bridge.mp4", command[-1])
 
     def test_short_audio_is_normalized_to_common_concat_format(self):
         from media.branding import normalize_short_audio_for_concat
