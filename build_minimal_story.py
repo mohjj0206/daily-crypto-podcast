@@ -293,7 +293,7 @@ def _build_story_prompt(news_items, prices):
       "metrics": [{{"label": "指標名稱", "value": "素材中的數值", "detail": "數值意義"}}],
       "chart": {{"title": "比較圖表", "unit": "%", "labels": ["項目A", "項目B"], "values": [12.5, 8.2]}},
       "visual_type": "broll|photo|chart|infographic|native",
-      "composition": "side_panel|full_bleed|split_panel|chart_support|none",
+      "composition": "full_bleed|split_panel|chart_support|none",
       "visual_query": "bitcoin mining difficulty adjustment industrial mining facility photo",
       "visual_prompt": "realistic documentary photograph of industrial bitcoin mining rigs inside a mining facility",
       "motion": "slow_zoom_in|slow_zoom_out|pan_left|pan_right|pan_up|pan_down|parallax|static",
@@ -316,6 +316,7 @@ def _build_story_prompt(news_items, prices):
 - lines 以 2～3 個畫面要點為預設，每行 ≤{MAX_LINE_CHARS} 字；保留完整意思，不要把長旁白整段貼到畫面。
 - flow_steps 僅在流程或時間演進版型提供，按實際發生順序排列 2～4 步；不可把普通條列偽裝成流程。
 - visual_query 必須是 2～5 個英文詞組成的「單一畫面」搜尋詞，明確包含本頁唯一主要主體＋正在發生的動作／狀態＋必要場景；禁止把整段旁白摘要、數個不同主題、泛用類別或不會出現在畫面中的抽象概念塞進搜尋詞。
+- 視覺構圖採電影式全畫面優先：真實事件影片／攝影照片預設 composition=full_bleed，素材必須成為畫面主角並持續播放，不可縮成右側小視窗或只當裝飾背景；只有兩組證據必須同時對照時才使用 split_panel。數據頁使用原生圖表作主視覺，避免再疊一層卡片。每頁只放一個主標與最多三個短證據標註，不得把 500～1,000 字口播搬到投影片上。
 - visual_prompt 必須描述可實際拍攝的主體、動作、環境與鏡頭構圖，且必須與 visual_query、big、lines、dialogue 講述的是同一件事；不得用相鄰頁或旁白順帶提及的概念替代本頁主題。若本頁重點是抽象數學／密碼學原理，請選擇最接近的真實實驗室、晶片、設備或研究人員畫面，不要假裝 Pixabay 有該原理的直接影像；若沒有可信的實景對應，visual_query 與 visual_prompt 可留空，交由原生視覺呈現。
 - composition 與 slide_type 必須相互配合；相鄰頁盡量避免連續相同版型，但不得為了多樣性錯配內容。
 - 若本頁內容本質上是多階段操作、資金流向、技術機制、因果傳導或事件先後關係，請設定 layout="process_flow"，並提供 3～4 個 flow_steps；每一步必須是有先後關係的具體動作／狀態／結果，不可把一般並列清單硬做成流程。若不是流程內容，選擇 data、metrics、evidence 或 quote，不要為了動畫強行使用流程版型。
