@@ -51,14 +51,14 @@ def highlight_ass_keywords(text, pattern, primary_colour="&H0024BFFF&", base_col
     """Wrap complete keyword matches in ASS tags; numeric submatches expand to the whole number."""
     source = str(text or "")
     numeric_token = re.compile(
-        r"(?<![A-Za-z0-9])[-+]?(?:(?:NT\$|US\$|USD\$|\$)\s*)?\d[\d,]*(?:\.\d+)?%?(?![A-Za-z0-9])",
+        r"(?<![A-Za-z0-9])[-+]?(?:(?:NT\$|US\$|USD\$|\$)\s*)?\d[\d,，]*(?:\.\d+)?%?(?![A-Za-z0-9])",
         re.IGNORECASE,
     )
     spans = []
     for match in re.finditer(pattern, source):
         start, end = match.span()
         matched_text = source[start:end]
-        if re.fullmatch(r"[-+]?(?:(?:NT\$|US\$|USD\$|\$)\s*)?[\d,.]+%?", matched_text, re.IGNORECASE):
+        if re.fullmatch(r"[-+]?(?:(?:NT\$|US\$|USD\$|\$)\s*)?[\d,.，]+%?", matched_text, re.IGNORECASE):
             for number in numeric_token.finditer(source):
                 if number.start() <= start and end <= number.end():
                     start, end = number.span()
@@ -209,7 +209,7 @@ def split_short_subtitle_text(text, max_width=None, shrink_limit=None):
     # Split on every spoken punctuation boundary first, then remove the marks.
     # This preserves the speaker's semantic pauses without displaying punctuation.
     chunks = []
-    clauses = re.split(r"[，,、。！？!?；;：:…\\n]+", str(text or ""))
+    clauses = re.split(r"(?<!\d)[，,]|[，,](?!\d)|[、。！？!?；;：:…\\n]+", str(text or ""))
     for clause in clauses:
         cleaned_clause = clean_caption_text(clause)
         if cleaned_clause:
@@ -236,6 +236,13 @@ def split_caption_by_pixel_width(draw, text, font, max_width):
     def append_token(token):
         nonlocal current
         if width(token) > max_width:
+            # A numeric token is indivisible: never split a value across two captions.
+            if re.fullmatch(r"\$?\d+(?:[,，]\d+)*(?:\.\d+)?%?", token):
+                if current.strip():
+                    lines.append(current.strip())
+                    current = ""
+                lines.append(token)
+                return
             if current.strip():
                 lines.append(current.strip())
                 current = ""
