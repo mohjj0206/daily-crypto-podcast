@@ -893,8 +893,29 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         f"{broll_stats['requested']}｜失敗 {broll_stats['failed']}｜"
         f"缺少金鑰 {broll_stats['missing_key']}｜覆蓋率 {coverage:.0%}"
     )
-    # 版型多樣性摘要：記錄實際使用分布與連續重複情況，不強迫每集湊滿所有版型。
-    layout_labels = [str(item.get("layout") or "unknown") for item in main_visual_timeline]
+    # 版型多樣性摘要以渲染器最終採用的版型為準，不用上游規劃提示代替成片結果。
+    layout_audit_by_slide = {}
+    with open("daily_slide_layout_audit.jsonl", "r", encoding="utf-8") as audit_file:
+        for audit_line in audit_file:
+            if not audit_line.strip():
+                continue
+            try:
+                audit_row = json.loads(audit_line)
+                slide_number = int(audit_row.get("slide") or 0)
+                if slide_number > 0:
+                    layout_audit_by_slide[slide_number] = audit_row
+            except (TypeError, ValueError, json.JSONDecodeError):
+                continue
+    expected_slide_numbers = set(range(1, len(main_visual_timeline) + 1))
+    if set(layout_audit_by_slide) != expected_slide_numbers:
+        raise RuntimeError(
+            "Daily 逐頁視覺觀察紀錄不完整："
+            f"expected={sorted(expected_slide_numbers)}, actual={sorted(layout_audit_by_slide)}"
+        )
+    layout_labels = [
+        str((layout_audit_by_slide[index].get("slide_metadata") or {}).get("effective_layout") or "unknown")
+        for index in range(1, len(main_visual_timeline) + 1)
+    ]
     layout_counts = Counter(layout_labels)
     longest_layout_streak = 0
     current_layout_streak = 0
