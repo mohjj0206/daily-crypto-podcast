@@ -13,6 +13,13 @@
 - **素材**：頭像、動畫、音樂、音效、片頭片尾。
 - **設定／文件**：Workflow、依賴清單、專案規範與文件。
 
+## 品牌核心與編輯準則
+
+| 路徑 | 用途 |
+|---|---|
+| `CHANNEL_STANCE.md` | 《幣看深潛》對比特幣長期價值、長期持有、熊市與技術危機的正式頻道立場；所有主要寫稿流程共用。 |
+| `HOST_PERSONA_BIBLE.md` | 以太喵與比特汪的正式角色聖經，規範個性、主持分工、互動、情緒、聲音與畫面演出。 |
+
 ## 根目錄入口與共用程式
 
 | 路徑 | 用途 |
@@ -50,7 +57,7 @@
 |---|---|
 | `scripts/ai_provider.py` | Gemini／OpenRouter API 呼叫與模型備援。 |
 | `scripts/brief.py` | 編輯簡報解析、新聞來源錨定及投影片錨點驗證。 |
-| `scripts/editorial.py` | 節目角度、形式輪替、標題備援與開場鉤子。 |
+| `scripts/editorial.py` | 節目角度、形式輪替、標題備援、開場鉤子，以及共用頻道立場／主持人角色提示。 |
 | `scripts/evergreen.py` | 常青課程選擇、完成狀態與進度回寫。 |
 | `scripts/story_research.py` | Mini Story 研究稿章節辨識、內容覆蓋與 JSON 解析。 |
 | `scripts/story_schema.py` | Mini Story 文字、KPI、圖表與逐頁結構正規化。 |
@@ -96,10 +103,10 @@
 | `tests/test_ai_provider.py` | AI provider 設定與備援。 |
 | `tests/test_brief_helpers.py` | 編輯簡報解析與來源錨點。 |
 | `tests/test_data_modules.py` | 新聞、指標、DCA、鏈上與市場資料。 |
-| `tests/test_editorial_helpers.py` | 節目企劃與開場鉤子。 |
+| `tests/test_editorial_helpers.py` | 節目企劃、開場鉤子、頻道立場與主持人角色提示。 |
 | `tests/test_evergreen.py` | 常青課程選擇與進度回寫。 |
 | `tests/test_media_modules.py` | 媒體模組、字幕、時間軸與渲染 helper。 |
-| `tests/test_minimal_story_helpers.py` | Mini Story 流程 helper。 |
+| `tests/test_minimal_story_helpers.py` | Mini Story 流程 helper。 |\n| `tests/test_prebuilt_story.py` | Mini Story 預製片來源、章節、角色互動與頻道立場驗證。 |
 | `tests/test_script_text.py` | 文字清理與正規化。 |
 | `tests/test_special_topic_helpers.py` | 單幣專題 provider 與選題邏輯。 |
 | `tests/test_story_research.py` | 研究稿章節、內容覆蓋與篇幅。 |
