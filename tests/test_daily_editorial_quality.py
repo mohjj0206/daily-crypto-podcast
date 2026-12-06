@@ -159,6 +159,31 @@ class DailyEditorialQualityTests(unittest.TestCase):
             {"dataset": "btc_price", "chart_type": "line"}, {}, {"daily_histories": {}}, "unused.png"
         ))
 
+    def test_unspoken_optional_number_does_not_collapse_valid_process_layout(self):
+        slides = [{
+            "title": "抵押品追繳如何逐步發生",
+            "layout_type": "process_flow",
+            "layout": "process_flow",
+            "_layout_type_explicit": True,
+            "visual_elements": {
+                "steps": [
+                    {"label": "第一步", "detail": "抵押比率升高至 4.8%"},
+                    {"label": "第二步", "detail": "借款人必須補足抵押品"},
+                    {"label": "第三步", "detail": "貸方可能執行清算"},
+                ]
+            },
+        }]
+        script = (
+            "[SLIDE_1]\n"
+            "女：[data] 抵押品價值下降後，借款人必須補足抵押品，"
+            "否則貸方可能執行清算。"
+        )
+        presentation.fill_slide_bodies_from_narration(slides, script)
+        self.assertEqual(slides[0]["layout_type"], "process_flow")
+        self.assertEqual(slides[0]["_visual_number_alignment"]["status"], "sanitized")
+        self.assertEqual(len(slides[0]["visual_elements"]["steps"]), 2)
+        self.assertNotIn("4.8", str(slides[0]["visual_elements"]))
+
     def test_narration_rejects_numeric_editorial_title_not_spoken(self):
         slides = [{
             "title": "BTC RSI 已經回到 99 點關鍵區間",

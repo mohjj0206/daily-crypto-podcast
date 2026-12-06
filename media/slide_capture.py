@@ -94,17 +94,12 @@ def capture_slide_video(
                     )
             record_stage("slide_broll_decode", time.monotonic() - broll_started_at, slide=idx, present=bool(slide_data.get("broll_path")))
             layout_started_at = time.monotonic()
-            # Prepare only the first spoken point before measuring layout. Hidden future
-            # points must not force the title/body to shrink or scale the whole frame.
-            page.evaluate("() => window.prepareSlideLayout && window.prepareSlideLayout()")
-            # Reveal activation changes display/layout synchronously, but Chromium may
-            # not have completed style/layout and font metric propagation yet. Wait for
-            # two paint frames before measuring; this avoids treating a transient frame
-            # as a real clipping failure while keeping the strict overflow gate intact.
+            # Wait for fonts and the first layout pass before measuring.
             page.evaluate("""() => new Promise(resolve => {
               requestAnimationFrame(() => requestAnimationFrame(resolve));
             })""")
-            # Pin the narration panel and active content to the true viewport center.
+            # Pin the narration panel first; every reveal state must be fitted
+            # against the exact final capture container, not the initial CSS box.
             page.evaluate("""() => {
               const frame = document.querySelector('.frame');
               if (frame) {
@@ -121,7 +116,18 @@ def capture_slide_video(
                 node.style.setProperty('margin-right', 'auto', 'important');
               });
             }""")
-            layout_ok = page.evaluate("() => window.fitSlideLayout()")
+            page.evaluate("""() => new Promise(resolve => {
+              requestAnimationFrame(() => requestAnimationFrame(resolve));
+            })""")
+            page.evaluate("() => window.prepareSlideLayout && window.prepareSlideLayout()")
+            page.evaluate("""() => new Promise(resolve => {
+              requestAnimationFrame(() => requestAnimationFrame(resolve));
+            })""")
+            layout_ok = page.evaluate("""() => {
+              const fits = window.fitSlideLayout();
+              const audit = window.__slideLayoutStateAudit || {};
+              return !!fits && Number(audit.failed_state_count || 0) === 0;
+            }""")
             layout_audit = page.evaluate("""(args) => {
               const fitLayoutResult = args.fitLayoutResult;
               const slideMetadata = args.slideMetadata || {};
@@ -194,7 +200,9 @@ def capture_slide_video(
                 title_height: !!title && title.scrollHeight > title.clientHeight + 1,
                 title_below_frame: !!titleRect && !!frameRectForAudit && titleRect.bottom > frameRectForAudit.bottom - 12,
                 content_height: contentOverflowPx > contentRoundingTolerancePx,
-                frame_height: !!frame && frame.scrollHeight > frame.clientHeight + 1
+                frame_height: !!frame && frame.scrollHeight > frame.clientHeight + 1,
+                reveal_state_failure: !!(window.__slideLayoutStateAudit &&
+                  Number(window.__slideLayoutStateAudit.failed_state_count || 0) > 0)
               };
               const slideStage = document.querySelector('.slide-stage');
               const stageTransform = slideStage ? getComputedStyle(slideStage).transform : 'none';
@@ -292,6 +300,7 @@ def capture_slide_video(
                 visual_panel:rect(visualPanel), visual_panel_safe_area:visualPanelSafeArea,
                 content_overflow_px:contentOverflowPx,
                 fit_layout_result:fitLayoutResult,
+                reveal_state_audit:window.__slideLayoutStateAudit || null,
                 layout_failure:window.__slideLayoutFailure || null,
                 overflow_checks:overflowChecks,
                 frame_center_offset_px: frameRect ? +Math.abs((frameRect.left + frameRect.right) / 2 - innerWidth / 2).toFixed(1) : null,

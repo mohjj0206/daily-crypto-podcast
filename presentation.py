@@ -568,26 +568,99 @@ def fill_slide_bodies_from_narration(slides, full_script):
             "missing_numbers": missing_numbers,
         }
         if missing_numbers:
-            title_numbers = {
-                token.replace(",", "").lstrip("+")
-                for token in re.findall(r"(?<![A-Za-z])[-+]?\d[\d,]*(?:\.\d+)?", str(slide.get("title") or ""))
-            }
+            number_pattern = r"(?<![A-Za-z])[-+]?\d[\d,]*(?:\.\d+)?"
+
+            def _number_tokens(value):
+                return {
+                    token.replace(",", "").lstrip("+-")
+                    for token in re.findall(number_pattern, str(value or ""))
+                }
+
+            title_numbers = _number_tokens(slide.get("title") or "")
             if title_numbers - spoken_numbers:
+                # A title with an unsupported number is a factual claim: replace it
+                # with the first spoken evidence point and use a safe quote layout.
                 slide["title"] = candidates[0]["text"]
                 slide["title_source"] = "narration_fallback_numeric_mismatch"
-            slide["layout_type"] = "quote_impact"
-            slide["layout"] = "impact_quote"
-            slide["_layout_type_explicit"] = True
-            slide["visual_elements"] = {
-                "quote": candidates[0]["text"],
-                "supporting_points": [item["text"] for item in body_candidates],
-                "speaker_tag": "",
-                "asset_tag": "",
-            }
-            print(
-                f"[Slide Evidence Sync] 第 {index} 張簡報含未在口播出現的數字 "
-                f"{missing_numbers}；已改用逐字稿證據版型。"
-            )
+                slide["layout_type"] = "quote_impact"
+                slide["layout"] = "impact_quote"
+                slide["_layout_type_explicit"] = True
+                slide["visual_elements"] = {
+                    "quote": candidates[0]["text"],
+                    "supporting_points": [item["text"] for item in body_candidates],
+                    "speaker_tag": "",
+                    "asset_tag": "",
+                }
+                slide["_visual_number_alignment"]["status"] = "fallback"
+                print(
+                    f"[Slide Evidence Sync] 第 {index} 張標題含未在口播出現的數字 "
+                    f"{sorted(title_numbers - spoken_numbers)}；已安全退回口播證據版型。"
+                )
+            else:
+                # Do not destroy an otherwise valid editorial layout because one
+                # optional chart/card/event contains an unsupported number. Remove
+                # only the affected field or item, then retain the evidence-backed
+                # structure whenever its minimum required elements still exist.
+                def _has_unspoken_number(value):
+                    if isinstance(value, dict):
+                        return any(_has_unspoken_number(item) for item in value.values())
+                    if isinstance(value, (list, tuple)):
+                        return any(_has_unspoken_number(item) for item in value)
+                    return bool(_number_tokens(value) - spoken_numbers)
+
+                def _sanitize_visual_value(value):
+                    if isinstance(value, dict):
+                        return {
+                            key: _sanitize_visual_value(item)
+                            for key, item in value.items()
+                            if not _has_unspoken_number(item)
+                        }
+                    if isinstance(value, list):
+                        return [
+                            _sanitize_visual_value(item)
+                            for item in value
+                            if not _has_unspoken_number(item)
+                        ]
+                    return value
+
+                original_elements = slide.get("visual_elements") or {}
+                cleaned_elements = _sanitize_visual_value(original_elements)
+                slide["visual_elements"] = cleaned_elements if isinstance(cleaned_elements, dict) else {}
+                layout = str(slide.get("layout_type") or "").strip()
+                elements = slide["visual_elements"]
+                valid_structure = {
+                    "process_flow": len(elements.get("steps") or []) >= 2,
+                    "timeline": len(elements.get("events") or []) >= 2,
+                    "versus_split": bool(elements.get("left_points")) and bool(elements.get("right_points")),
+                    "metric_cards": len(elements.get("cards") or []) >= 1,
+                    "bar_comparison": len(elements.get("bars") or []) >= 2,
+                    "metric_spotlight": bool(elements.get("label")) and bool(elements.get("value")),
+                    "news_highlight": bool(elements.get("headline")) and bool(
+                        elements.get("excerpt") or elements.get("takeaway")
+                    ),
+                    "quote_impact": bool(elements.get("quote") or elements.get("supporting_points")),
+                }
+                if not valid_structure.get(layout, True):
+                    slide["layout_type"] = "quote_impact"
+                    slide["layout"] = "impact_quote"
+                    slide["_layout_type_explicit"] = True
+                    slide["visual_elements"] = {
+                        "quote": candidates[0]["text"],
+                        "supporting_points": [item["text"] for item in body_candidates],
+                        "speaker_tag": "",
+                        "asset_tag": "",
+                    }
+                    slide["_visual_number_alignment"]["status"] = "fallback"
+                    print(
+                        f"[Slide Evidence Sync] 第 {index} 張的 {layout or '未知'} 版型"
+                        "移除未經口播支持的數值後，結構不足；僅此頁退回口播證據版型。"
+                    )
+                else:
+                    slide["_visual_number_alignment"]["status"] = "sanitized"
+                    print(
+                        f"[Slide Evidence Sync] 第 {index} 張移除未經口播支持的視覺數值 "
+                        f"{missing_numbers}；保留 {layout or '原'} 版型。"
+                    )
     return slides
 
 

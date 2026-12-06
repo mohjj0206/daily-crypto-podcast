@@ -206,6 +206,10 @@ def _main_visual_publish_blockers(main_output, *, pipeline=None):
     # narration timing failures remain blocking.
     critical_dimensions = (
         "narration_timing_alignment",
+        # A sustained single-layout deck is a failed editorial experience, not
+        # merely a cosmetic warning. Do not publish a long Daily episode that
+        # the post-render audit has already identified as visually monotonous.
+        "visual_layout_diversity",
     )
     for name in critical_dimensions:
         dimension = dimensions.get(name) or {}

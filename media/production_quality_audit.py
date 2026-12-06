@@ -520,6 +520,7 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
     design_rows = []
     small_text_total = 0
     failed_layout_count = 0
+    reveal_state_failure_count = 0
     occupancy_ratios = []
     topic_review_count = 0
     for item in slide_layout_audits:
@@ -529,7 +530,10 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
         topic_alignment = item.get("topic_alignment") or {}
         small_text = int(typography.get("small_text_count") or 0)
         small_text_total += small_text
-        if item.get("passed") is False:
+        state_audit = item.get("reveal_state_audit") or {}
+        state_failed = int(state_audit.get("failed_state_count") or 0)
+        reveal_state_failure_count += state_failed
+        if item.get("passed") is False or state_failed:
             failed_layout_count += 1
         ratio = occupancy.get("text_occupied_bbox_ratio")
         try:
@@ -552,6 +556,8 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
             "topic_alignment": topic_alignment.get("status") or "not_checked",
             "topic_overlap_estimate": topic_alignment.get("overlap_estimate"),
             "overflow_detail_count": len(item.get("overflowDetails") or []),
+            "reveal_states_checked": int(state_audit.get("checked_state_count") or 0),
+            "reveal_states_failed": state_failed,
         })
     missing_slide_audits = max(0, expected_slide_audits - len(slide_layout_audits))
     if not slide_layout_audits:
@@ -566,6 +572,7 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
         "audited_slide_count": len(slide_layout_audits),
         "missing_slide_audit_count": missing_slide_audits,
         "failed_layout_count": failed_layout_count,
+        "reveal_state_failure_count": reveal_state_failure_count,
         "small_text_element_count": small_text_total,
         "topic_relevance_review_count": topic_review_count,
         "slides": design_rows,
