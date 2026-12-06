@@ -965,6 +965,9 @@ def create_slides(coin_code, market, trigger, articles, dialogues):
         if chart_relevant and not chart_used and os.path.exists("topic_chart.png"):
             chart_path = "topic_chart.png"
             chart_used = True
+            # Chart slides keep only one short spoken proof line so the chart
+            # can occupy the lower half at a genuinely readable size.
+            body = "\n".join(selected[:1])[:90] or body[:90]
         slides.append((title[:42], body, chart_path))
 
     if not slides:
