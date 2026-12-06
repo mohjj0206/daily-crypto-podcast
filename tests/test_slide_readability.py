@@ -80,9 +80,9 @@ class SlideReadabilityTests(unittest.TestCase):
             'layout == "bar_comparison"',
             'layout == "metric_spotlight"',
             'layout == "metric_cards"',
-            'layout == "timeline"',
+            'layout in {"timeline", "timeline_steps", "timeline_visual"}',
             'layout == "news_highlight"',
-            'layout == "quote_impact"',
+            'layout in {"quote_impact", "impact_quote"}',
             '"chart": story_chart',
             '"metrics": story_metrics',
         ):
