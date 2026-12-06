@@ -210,7 +210,7 @@ def capture_slide_video(
                   const text = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
                   const className = String(el.className || '').toString();
                   const role = !!el.closest('h1') ? 'title' :
-                    /caption|label|badge|eyebrow|pill|time/i.test(className) ? 'label' : 'body';
+                    /caption|label|badge|eyebrow|pill|time|scene-overlay/i.test(className) ? 'label' : 'body';
                   const fontSize = parseFloat(style.fontSize) || 0;
                   const renderedFontSize = fontSize * stageScale;
                   const minimum = role === 'title' ? Math.max(28, innerHeight * 0.03) :
