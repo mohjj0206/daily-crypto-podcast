@@ -32,6 +32,19 @@ class DailyEditorialQualityTests(unittest.TestCase):
         self.assertGreater(len(lines), 1)
         self.assertTrue(all(draw.textbbox((0, 0), line, font=font)[2] <= 450 for line in lines))
 
+    def test_daily_thumbnail_reserves_space_for_right_badges(self):
+        from media.thumbnails import _draw_impact_thumb
+
+        image = Image.new("RGB", (1280, 720), "#000000")
+        _draw_impact_thumb(
+            image,
+            "量子電腦威脅升高？比特幣與六大主流鏈的抗量子進度",
+            [("BTC +2.0%", "#16a34a")],
+            None,
+            lambda: "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        )
+        self.assertEqual(image.size, (1280, 720))
+
     def test_daily_thumbnail_hook_keeps_latin_and_numeric_context(self):
         title = _daily_thumb_hook({}, {"video_title": "BTC ETF 資金流出 12 億美元：市場轉向了嗎？"})
         self.assertIn("BTC", title)

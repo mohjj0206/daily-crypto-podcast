@@ -498,6 +498,14 @@ def generate_script(mdata, dca_data, config):
         slide["layout"] = assign_daily_layout(slide, index)
         slide.update(normalize_slide_design(slide, index + 1))
         slide["broll_query"] = assign_broll_query(slide)
+    layout_mix = {}
+    for slide in visual_plan:
+        layout_name = str(slide.get("layout_type") or "unknown")
+        layout_mix[layout_name] = layout_mix.get(layout_name, 0) + 1
+    print(
+        "[Daily Layout Mix] "
+        + "｜".join(f"{name}:{count}" for name, count in sorted(layout_mix.items()))
+    )
     storyboard = apply_storyboard(
         visual_plan,
         fallback_query_builder=lambda slide: slide.get("broll_query") or assign_broll_query(slide),

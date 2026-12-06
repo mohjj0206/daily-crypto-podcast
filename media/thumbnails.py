@@ -67,11 +67,14 @@ def _draw_impact_thumb(image, hook, badges, avatar_box, get_system_font_path):
     text_y = int(height * 0.22)
     # Reserve a hard exclusion zone for the avatar. The previous fixed 62%-width
     # title area extended underneath avatars starting at 66.7%, hiding the last glyph.
+    badge_x = int(width * 0.68)
     if avatar_box:
         max_text_width = max(1, int(avatar_box[0]) - text_x - max(24, int(width * 0.018)))
     else:
         max_text_width = max(1, width - text_x - int(width * 0.06))
-    max_lines = 2 if avatar_box else 3
+    # Reserve the right-side badge column so long headlines cannot be covered by badges.
+    max_text_width = min(max_text_width, badge_x - text_x - max(24, int(width * 0.018)))
+    max_lines = 3
     hook_font = ImageFont.truetype(font_path, 72)
     hook_lines, chosen = [str(hook or "").strip()], False
     for size in range(min(112, int(height * 0.19)), 29, -2):
@@ -101,7 +104,6 @@ def _draw_impact_thumb(image, hook, badges, avatar_box, get_system_font_path):
                   stroke_width=stroke_width, stroke_fill="#000000")
         text_y += line_height
     badge_font = ImageFont.truetype(font_path, max(28, int(height * 0.055)))
-    badge_x = int(width * 0.68)
     badge_y = int(height * 0.62)
     for label, fill in badges:
         draw.rounded_rectangle(
