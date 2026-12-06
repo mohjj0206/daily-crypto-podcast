@@ -11,7 +11,7 @@ from matplotlib.font_manager import FontProperties
 
 import presentation
 from chart_maker import generate_editorial_chart
-from data.prices import normalize_fng_response
+from data.prices import fetch_fear_and_greed, normalize_fng_response
 from media.thumbnails import _daily_thumb_hook, split_thumb_title
 from media.tts import DAILY_TTS_PROFILE
 from PIL import Image, ImageDraw, ImageFont
@@ -36,6 +36,12 @@ class DailyEditorialQualityTests(unittest.TestCase):
         self.assertIn("BTC", title)
         self.assertIn("12", title)
         self.assertIn("美元", title)
+
+    def test_fear_greed_fallback_handles_missing_api_key_without_name_error(self):
+        with patch("data.prices.fetch_json", side_effect=RuntimeError("offline")), patch.dict(
+            os.environ, {"COINMARKETCAP_API_KEY": ""}, clear=False
+        ):
+            self.assertEqual(fetch_fear_and_greed(), (None, None))
 
     def test_fear_greed_normalization_keeps_source_and_observation_time(self):
         timestamp = datetime.now(timezone.utc) - timedelta(hours=3)
@@ -129,6 +135,19 @@ class DailyEditorialQualityTests(unittest.TestCase):
         self.assertIsNone(generate_editorial_chart(
             {"dataset": "btc_price", "chart_type": "line"}, {}, {"daily_histories": {}}, "unused.png"
         ))
+
+    def test_narration_rejects_numeric_editorial_title_not_spoken(self):
+        slides = [{
+            "title": "BTC RSI 已經回到 99 點關鍵區間",
+            "layout_type": "metric_spotlight",
+            "_layout_type_explicit": True,
+            "visual_elements": {"label": "BTC RSI", "value": "99", "unit": "點"},
+        }]
+        script = "[SLIDE_1]\n男：[data] BTC RSI 目前是 32 點，仍在觀察區間。"
+        presentation.fill_slide_bodies_from_narration(slides, script)
+        self.assertNotIn("99", slides[0]["title"])
+        self.assertEqual(slides[0]["title_source"], "narration_fallback_numeric_mismatch")
+        self.assertEqual(slides[0]["_visual_number_alignment"]["status"], "fallback")
 
     def test_narration_keeps_editorial_title_and_rejects_unspoken_visual_numbers(self):
         slides = [{
