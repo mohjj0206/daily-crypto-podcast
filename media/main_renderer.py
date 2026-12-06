@@ -625,6 +625,33 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                 if layout == "chart_spotlight" and not (chart_path or ctype == "gauge"):
                     layout = "impact_quote"
 
+                # The resolved Daily layout is a renderer decision, not a model-only
+                # hint. Forward it as an explicit canonical layout so distinct
+                # cards, timelines, comparisons, and evidence pages survive normalization.
+                daily_layout_type_aliases = {
+                    "impact_quote": "quote_impact",
+                    "quote_impact": "quote_impact",
+                    "versus_clash": "versus_split",
+                    "versus_split": "versus_split",
+                    "timeline_steps": "timeline",
+                    "timeline": "timeline",
+                    "timeline_visual": "timeline",
+                    "process_flow": "process_flow",
+                    "bar_comparison": "bar_comparison",
+                    "metric_spotlight": "metric_spotlight",
+                    "metric_cards": "metric_cards",
+                    "news_highlight": "news_highlight",
+                }
+                resolved_layout_type = (
+                    planned_item.get("layout_type")
+                    or daily_layout_type_aliases.get(layout)
+                    or ""
+                )
+                resolved_layout_explicit = bool(
+                    planned_item.get("_layout_type_explicit")
+                    or daily_layout_type_aliases.get(layout)
+                )
+
                 # B-Roll：優先根據「本頁實際播報標題＋內文」即時產生搜尋詞，
                 # 不再依賴上游可能不存在的 planned_item["broll_query"]。
                 visual_type = str(planned_item.get("visual_type") or "broll").lower()
@@ -794,8 +821,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "title": title,
                     "slide_text": title + " " + body,
                     "layout": layout,
-                    "layout_type": planned_item.get("layout_type") or "",
-                    "_layout_type_explicit": planned_item.get("_layout_type_explicit", False),
+                    "layout_type": resolved_layout_type,
+                    "_layout_type_explicit": resolved_layout_explicit,
                     "highlight_keywords": planned_item.get("highlight_keywords") or [],
                     "visual_elements": planned_item.get("visual_elements") or {},
                     "visual_type": visual_type,
