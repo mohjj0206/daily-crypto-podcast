@@ -1,6 +1,7 @@
 """共用媒體純函式模組的基本回歸測試。"""
 
 import re
+import inspect
 import os
 import subprocess
 import tempfile
@@ -259,6 +260,11 @@ class MainRendererModuleTests(unittest.TestCase):
 class ShortRendererModuleTests(unittest.TestCase):
     def test_short_renderer_is_exposed_without_starting_pipeline(self):
         self.assertTrue(callable(render_short_video))
+
+    def test_adaptive_short_layout_keeps_absolute_cards_inside_panel(self):
+        source = inspect.getsource(render_short_video)
+        self.assertIn("min-height:210px", source)
+        self.assertNotIn('setProperty("min-height", "0px"', source)
 
 
 class SlideCaptureModuleTests(unittest.TestCase):
