@@ -30,10 +30,10 @@ VISUAL_PANEL_CSS = """
   object-fit:contain; object-position:center center;
   animation:none !important; background:#050914;
 }
-/* Full-bleed B-roll uses the same no-crop rule as split/side-panel media.
-   These selectors intentionally outrank renderer-local legacy cover rules. */
+/* Full-bleed B-roll must cover the canvas; framed editorial panels retain contain.
+   This rule intentionally outranks the renderer's legacy contain fallback. */
 .stage .broll, .slide-stage .broll-bg {
-  object-fit:contain !important;
+  object-fit:cover !important;
   object-position:center center !important;
   animation:none !important;
   background:#050914;
