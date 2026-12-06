@@ -915,7 +915,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     }
     with open("daily_slide_layout_summary.json", "w", encoding="utf-8") as layout_file:
         json.dump(layout_diversity_report, layout_file, ensure_ascii=False, indent=2)
-        layout_file.write("\\n")
+        layout_file.write("\n")
     print("[Daily Layout Diversity] " + json.dumps(layout_diversity_report, ensure_ascii=False))
 
     # 主片投影片時間軸品質紀錄：保留旁白錨點、停留時間、版型與 B-Roll 實際來源。
