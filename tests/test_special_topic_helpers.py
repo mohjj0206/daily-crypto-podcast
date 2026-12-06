@@ -77,6 +77,16 @@ class SpecialTopicSelectionTests(unittest.TestCase):
         self.assertEqual(result["link"], "")
         self.assertIn("比特幣", result["title"])
 
+    def test_special_topic_visuals_are_full_bleed_not_card_and_side_panel_composites(self):
+        import inspect
+        slide_source = inspect.getsource(build_special_topic.create_slides)
+        pipeline_source = inspect.getsource(build_special_topic.main)
+        self.assertIn("Transparent editorial typography over full-frame footage", slide_source)
+        self.assertNotIn("draw.rectangle((60, 115, 1220, 610)", slide_source)
+        self.assertNotIn("draw.rounded_rectangle(", slide_source)
+        self.assertIn('composition = "none" if _chart_path else "full_bleed"', pipeline_source)
+        self.assertIn('scene["composition"] == "split_panel"', pipeline_source)
+
     def test_article_context_discloses_missing_sources(self):
         from data.special_topic import article_context
         self.assertIn("不要虛構新聞", article_context([]))
