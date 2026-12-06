@@ -73,6 +73,21 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("metric_spotlight", prompt_source)
         self.assertIn("timeline", prompt_source)
 
+    def test_daily_visual_design_fields_are_translated_into_shared_animated_primitives(self):
+        source = inspect.getsource(main_renderer.render_main_video)
+        for token in (
+            "story_chart =",
+            'layout == "bar_comparison"',
+            'layout == "metric_spotlight"',
+            'layout == "metric_cards"',
+            'layout == "timeline"',
+            'layout == "news_highlight"',
+            'layout == "quote_impact"',
+            '"chart": story_chart',
+            '"metrics": story_metrics',
+        ):
+            self.assertIn(token, source)
+
     def test_daily_renderer_installs_shared_motion_engine(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
         module_source = inspect.getsource(slide_renderer)
