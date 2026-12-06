@@ -45,7 +45,9 @@ def tutorial_card_html(card, chart_markup, broll_path=None, card_duration=12.0):
         "side_panel" if visual_type in {"photo", "infographic"}
         else "full_bleed"
     ))
-    use_panel = composition in {"side_panel", "split_panel"} and layout not in {"chart", "compare"}
+    # Full-bleed documentary footage is the default; a small decorative
+    # thumbnail beside the same text card is no longer an accepted composition.
+    use_panel = composition == "split_panel" and layout in {"steps", "impact"}
     visual_panel = (
         build_visual_panel_markup(
             broll_path,
@@ -59,7 +61,7 @@ def tutorial_card_html(card, chart_markup, broll_path=None, card_duration=12.0):
         with open(broll_path, "rb") as handle:
             encoded = base64.b64encode(handle.read()).decode("ascii")
         broll_markup = (
-            '<video autoplay muted playsinline preload="auto" '
+            '<video autoplay muted loop playsinline preload="auto" '
             f'src="data:video/mp4;base64,{encoded}"></video>'
         )
     return f"""<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
@@ -116,6 +118,51 @@ aside {{ border:4px solid #38bdf8; border-radius:24px; padding:28px; background:
 .safe small {{ font-size:64px !important; }}
 .safe p {{ font-size:80px !important; }}
 .safe .steps li {{ font-size:72px !important; }}
+
+/* Cinematic tutorial scenes: remove the opaque card shell and let footage
+   occupy the canvas while the lesson copy sits directly over the scene. */
+.safe {{
+  left:0!important; right:0!important; top:0!important; bottom:22%!important;
+  width:100%!important; height:78%!important; box-sizing:border-box!important;
+  padding:5% 6%!important; border:0!important; border-radius:0!important;
+  background:transparent!important; backdrop-filter:none!important;
+  animation:none!important;
+}}
+.broll-shade {{
+  background:
+    linear-gradient(90deg,rgba(2,8,20,.82),rgba(2,8,20,.38) 54%,rgba(2,8,20,.04)),
+    linear-gradient(0deg,rgba(2,8,20,.58),transparent 46%)!important;
+}}
+.tutorial-composition {{
+  display:grid!important; grid-template-columns:minmax(0,1fr)!important;
+  gap:0!important; width:100%!important; height:100%!important;
+}}
+.tutorial-copy {{ max-width:88%!important; overflow:visible!important; }}
+.kicker {{ color:#7dd3fc!important; font-size:24px!important; letter-spacing:.12em; }}
+.safe h1 {{
+  margin:14px 0 26px!important; color:#fff!important;
+  font-size:clamp(64px,5.2vw,100px)!important; line-height:1.08!important;
+  text-shadow:0 4px 24px rgba(0,0,0,.98)!important;
+}}
+.safe .giant {{
+  margin:20px 0!important; color:#fff!important;
+  font-size:clamp(88px,7.2vw,138px)!important;
+  text-shadow:0 4px 26px rgba(0,0,0,.98),0 0 24px rgba(245,158,11,.32)!important;
+}}
+.safe .sub {{ color:#e2e8f0!important; font-size:clamp(32px,2.5vw,48px)!important; text-shadow:0 3px 18px rgba(0,0,0,.98); }}
+.split {{ grid-template-columns:1fr 1fr!important; gap:0!important; height:auto!important; }}
+.split article {{ padding:16px 28px!important; border:0!important; border-radius:0!important; background:transparent!important; }}
+.split .bad {{ border-right:2px solid rgba(248,113,113,.7)!important; }}
+.split .good {{ border:0!important; }}
+.split small {{ color:#fca5a5!important; font-size:28px!important; }}
+.split .good small {{ color:#86efac!important; }}
+.safe .steps {{ max-width:90%; }}
+.safe .steps li {{ border:0!important; background:transparent!important; font-size:clamp(30px,2.4vw,46px)!important; }}
+.safe .steps b {{ width:54px!important; height:54px!important; flex:0 0 54px; background:transparent!important; color:#fbbf24!important; border:2px solid #fbbf24; }}
+.chart-row {{ grid-template-columns:minmax(0,1fr)!important; gap:14px!important; }}
+.chart-row img {{ width:100%!important; height:420px!important; object-fit:contain!important; }}
+.chart-row aside {{ border:0!important; border-left:5px solid #38bdf8!important; border-radius:0!important; padding:10px 22px!important; background:transparent!important; }}
+.visual-overlay span,.visual-overlay b {{ border:0!important; border-radius:0!important; background:rgba(2,8,20,.38)!important; }}
 </style></head><body>{broll_markup}{'<div class="broll-shade"></div>' if broll_markup else ''}<div class="safe" style="--card-duration:{max(0.1, float(card_duration)):.3f}s;">
 <div class="tutorial-composition"><div class="tutorial-copy"><div class="kicker">{title}</div><h1>{headline}</h1>{body}{visual_overlay}</div>{visual_panel}</div>
 </div></body></html>"""
