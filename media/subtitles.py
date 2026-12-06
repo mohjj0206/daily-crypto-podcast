@@ -9,7 +9,7 @@ SHORT_SUBTITLE_MAX_WIDTH = 12.5
 SHORT_SUBTITLE_SHRINK_LIMIT = 15.5
 SHORT_SUBTITLE_SHRINK_PERCENT = 88
 SHORT_SUBTITLE_SENTENCE_END = re.compile(r"[。！？!?；;\n]+")
-SHORT_SUBTITLE_BREAKS = re.compile(r"[，、,]")
+SHORT_SUBTITLE_BREAKS = re.compile(r"(?<!\d)[，,、]|[，,、](?!\d)")
 SHORT_SUBTITLE_CONNECTORS = re.compile(
     r"但是|不過|然而|因此|所以|同時|而且|此外|另外|接著|反而|因為|如果|"
     r"雖然|並且|可是|但|而|且|或|則"
@@ -22,6 +22,8 @@ SHORT_SUBTITLE_EDGE_PUNCTUATION = re.compile(
 def clean_caption_text(text):
     """Remove spoken punctuation while preserving decimal separators and identifiers."""
     value = str(text or "")
+    # Normalize whitespace around numeric grouping punctuation before cleanup.
+    value = re.sub(r"(?<=\d)\s*[，,]\s*(?=\d)", "，", value)
     cleaned = []
     for index, char in enumerate(value):
         if unicodedata.category(char).startswith("P"):
@@ -29,7 +31,10 @@ def clean_caption_text(text):
             following = value[index + 1] if index + 1 < len(value) else ""
             # A decimal point and a trailing percent sign are numeric notation,
             # not spoken punctuation. Thousands commas are removed like other punctuation.
-            numeric_separator = (char == "." and previous.isdigit() and following.isdigit()) or (char == "%" and previous.isdigit())
+            numeric_separator = (
+                (char in ".,，" and previous.isdigit() and following.isdigit())
+                or (char == "%" and previous.isdigit())
+            )
             identifier_separator = (
                 char in "-_" and previous.isascii() and following.isascii()
                 and previous.isalnum() and following.isalnum()
@@ -89,7 +94,7 @@ def split_caption_sentences(text):
     """Split spoken subtitle sentences while retaining meaningful full-width Chinese colons."""
     return [
         part.strip()
-        for part in re.split(r"[，。！？、；…!?;\n]+", str(text or ""))
+        for part in re.split(r"(?<!\d)[，、,]|[，、,](?!\d)|[。！？；…!?;\n]+", re.sub(r"(?<=\d)\s*[，,]\s*(?=\d)", "，", str(text or "")))
         if part.strip()
     ]
 
@@ -157,7 +162,7 @@ def split_short_subtitle_text(text, max_width=None, shrink_limit=None):
         number_spans = [
             (match.start(), match.end())
             for match in re.finditer(
-                r"\$?\d{1,3}(?:,\d{3})+(?:\.\d+)?%?|\$?\d+(?:\.\d+)?%?",
+                r"(?:NT\$|US\$|USD\$|\$)?[-+]?\d{1,3}(?:[,，]\d{3})+(?:\.\d+)?%?|(?:NT\$|US\$|USD\$|\$)?[-+]?\d+(?:\.\d+)?%?",
                 value,
             )
         ]
@@ -216,7 +221,7 @@ def split_caption_by_pixel_width(draw, text, font, max_width):
     """Wrap subtitle text using the actual font metrics; never leave an overwide token intact."""
     text = clean_caption_text(text)
     tokens = re.findall(
-        r"\$?\d+(?:,\d{3})*(?:\.\d+)?%?|[A-Za-z]+(?:[A-Za-z0-9._-]*[A-Za-z0-9])?|.",
+        r"(?:NT\$|US\$|USD\$|\$)?[-+]?\d+(?:(?:[,，]\d{3})+)?(?:\.\d+)?%?|[A-Za-z]+(?:[A-Za-z0-9._-]*[A-Za-z0-9])?|.",
         str(text or ""),
     )
     lines = []
