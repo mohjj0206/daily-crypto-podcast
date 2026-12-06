@@ -115,8 +115,12 @@ def render_short_video(sdata, mdata, config, *, dependencies):
         )
     )
 
-    short_prompt = f"""你是【幣看趨勢】短影音編劇，請使用下方當日頭條與市場數據，寫一段約{short_target_chars}字的繁體中文雙人快節奏短影音逐字稿。
+    channel_guidance, _ = script_writer.sample_host_catchphrases()
+    bitcoin_topic = bool(re.search(r"比特幣|比特币|Bitcoin|\bBTC\b", f"{headline_for_short} {short_core_conflict}", re.I))
+    short_prompt = f"""你是【幣看深潛】短影音編劇，請使用下方當日頭條與市場數據，寫一段約{short_target_chars}字的繁體中文雙人快節奏短影音逐字稿。
 【資料依循最高優先級】只能依據下列本次資料及抓取時間，不可使用預訓練記憶補入價格、事件日期或新聞；缺少的指標直接略過，不猜測或編造。
+【頻道立場與主持人角色】{channel_guidance}
+若本支短片核心主題是比特幣，需自然表達頻道支持比特幣長期發展與長期持有的觀點；不保證價格、報酬或特定時間創新高。以太喵負責拆解證據與限制，比特汪負責提出觀眾疑問與長期信念，兩人不可只輪流朗讀。
 資料：
 {short_news}
 
@@ -133,6 +137,8 @@ def render_short_video(sdata, mdata, config, *, dependencies):
             f"男：{headline_for_short}，這是本集最值得追查的核心問題。\n"
             f"女：{short_core_conflict[:70]}。完整證據與反方分析，請看今天的正片。"
         )
+        if bitcoin_topic and not re.search(r"長期相信比特幣|比特幣.{0,10}長期價值|支持比特幣.{0,10}長期|長期持有", raw_short_script):
+            raw_short_script += "\n男：本汪相信比特幣值得用長期視角看待，但每次風險都要用證據面對。"
         print("[REUSE_SCRIPT] Shorts 使用快取頭條，不呼叫 Gemini。")
     else:
         raw_short_script = script_writer.call_gemini(short_prompt)
