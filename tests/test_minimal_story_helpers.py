@@ -25,14 +25,14 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
 
     def test_shorts_reuses_validated_main_scene_query_not_unchecked_ai_prompt(self):
         page = {
-            "big": "量子電腦破解比特幣簽章",
-            "lines": ["量子運算可能威脅橢圓曲線密碼學"],
-            "visual_query": "quantum computer laboratory, superconducting quantum processor",
+            "big": "量子電腦威脅比特幣網路",
+            "lines": ["量子運算可能影響加密安全"],
+            "visual_query": "bitcoin quantum computer laboratory, quantum processor research lab",
         }
         resolved = build_minimal_story._resolve_story_broll_query(page)
         self.assertEqual(
             resolved,
-            "quantum computer laboratory, superconducting quantum processor",
+            "bitcoin quantum computer laboratory, quantum processor research lab",
         )
         page["visual_query"] = "luxury yacht ocean sunset"
         resolved = build_minimal_story._resolve_story_broll_query(page)

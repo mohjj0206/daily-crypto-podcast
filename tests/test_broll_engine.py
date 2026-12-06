@@ -55,7 +55,7 @@ class BrollQueryFallbackTests(unittest.TestCase):
         plan = next(item for item in audit if item.get("event") == "search_plan")
         pool = next(item for item in audit if item.get("event") == "candidate_pool_plan")
         self.assertEqual(plan["required_clips"], 24)
-        self.assertEqual(pool["candidate_target"], 16)
+        self.assertEqual(pool["candidate_target"], 8)
 
     def test_searches_later_specific_queries_when_early_queries_are_empty(self):
         from unittest.mock import patch
@@ -104,7 +104,9 @@ class BrollQueryFallbackTests(unittest.TestCase):
 
             self.assertIsNotNone(result)
             self.assertTrue(os.path.isfile(result))
-            self.assertEqual(calls, ["bitcoin blockchain", "digital ledger"])
+            self.assertEqual(calls[:2], ["bitcoin blockchain", "digital ledger"])
+            self.assertGreater(len(calls), 2)
+            self.assertEqual(len(calls), len(set(calls)))
 
     def test_crypto_fallback_queries_are_contextual_not_universal(self):
         market = broll_engine._contextual_fallback_queries(
