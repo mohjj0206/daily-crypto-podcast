@@ -87,6 +87,13 @@ class SpecialTopicSelectionTests(unittest.TestCase):
         self.assertIn('composition = "none" if _chart_path else "full_bleed"', pipeline_source)
         self.assertIn('scene["composition"] == "split_panel"', pipeline_source)
 
+    def test_special_topic_background_footage_is_full_bleed_and_never_freezes(self):
+        import inspect
+        source = inspect.getsource(build_special_topic.run_coin_special)
+        self.assertIn('"scale=1280:720:force_original_aspect_ratio=increase,"', source)
+        self.assertIn('"crop=1280:720,setsar=1,"', source)
+        self.assertIn('["-stream_loop", "-1", "-i", broll_path]', source)
+
     def test_article_context_discloses_missing_sources(self):
         from data.special_topic import article_context
         self.assertIn("不要虛構新聞", article_context([]))
