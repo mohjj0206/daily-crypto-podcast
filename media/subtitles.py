@@ -213,7 +213,10 @@ def split_short_subtitle_text(text, max_width=None, shrink_limit=None):
     # Split on every spoken punctuation boundary first, then remove the marks.
     # This preserves the speaker's semantic pauses without displaying punctuation.
     chunks = []
-    clauses = re.split(r"(?<!\d)[，,]|[，,](?!\d)|[、。！？!?；;：:…\\n]+", str(text or ""))
+    # Normalize spaces around numeric group separators before clause splitting,
+    # otherwise "570 ，332" could be split before the cleanup stage sees it.
+    source = re.sub(r"(?<=\d)\s*[，,]\s*(?=\d)", "，", str(text or ""))
+    clauses = re.split(r"(?<!\d)[，,]|[，,](?!\d)|[、。！？!?；;：:…\\n]+", source)
     for clause in clauses:
         cleaned_clause = clean_caption_text(clause)
         if cleaned_clause:
@@ -241,7 +244,7 @@ def split_caption_by_pixel_width(draw, text, font, max_width):
         nonlocal current
         if width(token) > max_width:
             # A numeric token is indivisible: never split a value across two captions.
-            if re.fullmatch(r"\$?\d+(?:[,，]\d+)*(?:\.\d+)?%?", token):
+            if re.fullmatch(r"(?:NT\$|US\$|USD\$|\$)?[-+]?\d+(?:[,，]\d{3})*(?:\.\d+)?%?", token, re.IGNORECASE):
                 if current.strip():
                     lines.append(current.strip())
                     current = ""
