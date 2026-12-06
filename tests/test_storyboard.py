@@ -9,9 +9,9 @@ from media.storyboard import (
 
 
 class StoryboardSchemaTests(unittest.TestCase):
-    def test_broll_defaults_to_editorial_side_panel(self):
+    def test_broll_defaults_to_full_bleed_documentary_scene(self):
         scene = normalize_scene({"visual_type": "broll"}, 1)
-        self.assertEqual(scene["composition"], "side_panel")
+        self.assertEqual(scene["composition"], "full_bleed")
 
     def test_normalize_scene_accepts_supported_visual_fields(self):
         scene = normalize_scene({
@@ -35,9 +35,16 @@ class StoryboardSchemaTests(unittest.TestCase):
             "visual_type": "photo",
             "composition": "full_bleed",
         }, 3)
-        self.assertEqual(photo["composition"], "side_panel")
+        self.assertEqual(photo["composition"], "full_bleed")
         self.assertEqual(chart["composition"], "none")
         self.assertEqual(explicit["composition"], "full_bleed")
+
+    def test_explicit_split_panel_is_preserved_only_when_requested(self):
+        scene = normalize_scene({
+            "visual_type": "photo",
+            "composition": "split_panel",
+        }, 1)
+        self.assertEqual(scene["composition"], "split_panel")
 
     def test_invalid_composition_uses_safe_visual_default(self):
         scene = normalize_scene({
@@ -45,7 +52,7 @@ class StoryboardSchemaTests(unittest.TestCase):
             "composition": "teleport",
         }, 1)
         self.assertEqual(scene["visual_type"], "broll")
-        self.assertEqual(scene["composition"], "side_panel")
+        self.assertEqual(scene["composition"], "full_bleed")
 
     def test_invalid_model_values_fall_back_safely(self):
         scene = normalize_scene({
@@ -112,7 +119,7 @@ class StoryboardSchemaTests(unittest.TestCase):
             "visual_elements": {"cards": [{"label": "BTC", "value": "$90,000", "trend": "+2%"}]},
         }])
         scene = storyboard["scenes"][0]
-        self.assertEqual(storyboard["schema_version"], 4)
+        self.assertEqual(storyboard["schema_version"], 5)
         self.assertEqual(scene["layout_type"], "metric_cards")
         self.assertTrue(scene["_layout_type_explicit"])
         self.assertEqual(scene["highlight_keywords"], ["BTC", "MVRV"])
