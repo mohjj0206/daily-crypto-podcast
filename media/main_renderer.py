@@ -831,6 +831,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                 story_layout_hint = {
                     "process_flow": "process",
                     "timeline_steps": "timeline",
+                    "timeline_visual": "timeline",
                     "versus_clash": "comparison",
                     "versus_split": "comparison",
                     "impact_quote": "quote",
