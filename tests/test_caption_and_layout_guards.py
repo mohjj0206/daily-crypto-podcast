@@ -3,7 +3,7 @@ import inspect
 import unittest
 
 from media import broadcast_subtitles, main_renderer, short_renderer, slide_capture, slide_renderer, story_capture
-from media.subtitles import clean_caption_text, highlight_ass_keywords, split_caption_sentences
+from media.subtitles import clean_caption_text, highlight_ass_keywords, split_caption_sentences, split_caption_by_pixel_width
 
 
 class CaptionAndLayoutGuardTests(unittest.TestCase):
@@ -38,6 +38,23 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
             re.sub(punct_pat, " ", "價格：541.56").strip(),
             "價格：541.56",
         )
+
+    def test_numeric_grouping_commas_are_preserved_and_not_sentence_boundaries(self):
+        import re
+        from media_engine import punct_pat
+        source = "數值 123 ，456，接著是 570，332 美元"
+        self.assertEqual(clean_caption_text("123 ，456"), "123，456")
+        self.assertEqual(split_caption_sentences(source), ["數值 123，456", "接著是 570，332 美元"])
+        cleaned = re.sub(punct_pat, " ", clean_caption_text("123 ，456")).strip()
+        self.assertEqual(cleaned, "123，456")
+
+    def test_grouped_number_is_an_atomic_caption_wrap_token(self):
+        class Measure:
+            @staticmethod
+            def textbbox(origin, value, font=None):
+                return (0, 0, len(value) * 10, 10)
+        lines = split_caption_by_pixel_width(Measure(), "價格 570，332 美元", None, 70)
+        self.assertEqual(lines, ["價格", "570，332", "美元"])
 
     def test_daily_report_uses_pixel_width_wrapping_and_center_position(self):
         source = inspect.getsource(main_renderer.render_main_video)
