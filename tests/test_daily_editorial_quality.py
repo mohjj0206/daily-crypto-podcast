@@ -88,6 +88,35 @@ class DailyEditorialQualityTests(unittest.TestCase):
             self.assertTrue(os.path.isfile(output))
             self.assertGreater(os.path.getsize(output), 1000)
 
+    def test_editorial_chart_can_use_stablecoin_history_and_onchain_series(self):
+        dates = [f"2026-11-{day:02d}" for day in range(1, 16)]
+        cases = [
+            (
+                {"stablecoin_changes": {"history": [
+                    {"date": date, "total_usd": 100_000_000 + index * 1_000_000}
+                    for index, date in enumerate(dates)
+                ]}},
+                "stablecoin_mcap",
+            ),
+            (
+                {"onchain_activity_metrics": {"transaction_count": {"history": [
+                    {"date": date, "value": 300_000 + index * 1000}
+                    for index, date in enumerate(dates)
+                ]}}},
+                "onchain_transactions",
+            ),
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            for mdata, dataset in cases:
+                with self.subTest(dataset=dataset):
+                    output = os.path.join(directory, f"{dataset}.png")
+                    result = generate_editorial_chart(
+                        {"dataset": dataset, "chart_type": "area"},
+                        {"title": dataset}, mdata, output,
+                    )
+                    self.assertEqual(result, output)
+                    self.assertGreater(os.path.getsize(output), 1000)
+
     def test_editorial_chart_rejects_unknown_or_unverifiable_dataset(self):
         with self.assertRaisesRegex(ValueError, "Unsupported editorial chart dataset"):
             generate_editorial_chart({"dataset": "invented_metric", "chart_type": "line"}, {}, {}, "unused.png")

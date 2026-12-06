@@ -188,6 +188,10 @@ def fetch_okx_spot_volume_metrics():
             "previous_volume_quote": previous_volume,
             "volume_change_pct": (recent_volume / previous_volume - 1) * 100,
             "price_change_pct": (recent[-1]["close"] / recent[0]["close"] - 1) * 100,
+            "daily_history": [
+                {"date": candle["date"].isoformat(), "quote_volume": candle["quote_volume"]}
+                for candle in daily
+            ],
         }
     except Exception as error:
         print(f"OKX BTC spot-volume data unavailable; omitting it: {error}")
@@ -244,6 +248,10 @@ def fetch_blockchain_chart_metrics(chart_name, label):
             "recent_average": recent_average,
             "previous_average": previous_average,
             "change_pct": (recent_average / previous_average - 1) * 100,
+            "history": [
+                {"date": day.isoformat(), "value": value}
+                for day, value in sorted(daily.items())
+            ],
         }
     except Exception as error:
         print(f"Blockchain.com {label} unavailable; omitting it: {error}")
@@ -398,7 +406,12 @@ def fetch_stablecoin_market_cap_changes():
         if latest_total <= 0:
             raise ValueError("DefiLlama returned a non-positive stablecoin market cap.")
 
-        changes = {}
+        changes = {
+            "history": [
+                {"date": day.isoformat(), "total_usd": daily_totals[day]}
+                for day in sorted(daily_totals)[-90:]
+            ]
+        }
         for days in (7, 30):
             target_date = latest_date - timedelta(days=days)
             if target_date not in daily_totals:
@@ -457,7 +470,7 @@ def format_stablecoin_market_cap_report(changes):
     if not reports:
         return ""
     return (
-        f"截至 {max(item['end_date'] for item in changes.values() if item)}："
+        f"截至 {max(changes[days]['end_date'] for days in (7, 30) if changes.get(days))}："
         + "；".join(reports)
         + "。市值變化不等同於實際流入加密資產。"
     )

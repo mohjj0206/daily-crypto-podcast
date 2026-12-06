@@ -348,7 +348,10 @@ def generate_editorial_chart(chart_spec, slide, mdata, output_path):
     spec = chart_spec if isinstance(chart_spec, dict) else {}
     dataset = str(spec.get("dataset") or "").strip().lower()
     chart_type = str(spec.get("chart_type") or "line").strip().lower()
-    if dataset not in {"btc_price", "eth_price", "btc_rsi", "major_coin_24h", "btc_eth_relative"}:
+    if dataset not in {
+        "btc_price", "eth_price", "btc_rsi", "major_coin_24h", "btc_eth_relative",
+        "stablecoin_mcap", "btc_spot_volume", "onchain_transfer_volume", "onchain_transactions",
+    }:
         raise ValueError(f"Unsupported editorial chart dataset: {dataset}")
     if chart_type not in {"line", "bar", "area"}:
         raise ValueError(f"Unsupported editorial chart type: {chart_type}")
@@ -385,6 +388,35 @@ def generate_editorial_chart(chart_spec, slide, mdata, output_path):
         period_label = "24H 漲跌幅"
         y_label = "%"
         chart_type = "bar"
+    elif dataset == "stablecoin_mcap":
+        history = ((mdata or {}).get("stablecoin_changes") or {}).get("history") or []
+        if len(history) < 8:
+            return None
+        series = [("穩定幣總市值", [row["date"] for row in history], [float(row["total_usd"]) for row in history])]
+        period_label, y_label = f"最近 {len(history)} 個資料日", "USD"
+        chart_type = "line" if chart_type == "bar" else chart_type
+    elif dataset == "btc_spot_volume":
+        metrics = (mdata or {}).get("okx_spot_volume_metrics") or {}
+        history = metrics.get("daily_history") or []
+        if len(history) < 8:
+            return None
+        series = [("BTC 現貨成交額", [row["date"] for row in history], [float(row["quote_volume"]) for row in history])]
+        period_label, y_label = f"最近 {len(history)} 個資料日", "USDT"
+        chart_type = "line" if chart_type == "bar" else chart_type
+    elif dataset in {"onchain_transfer_volume", "onchain_transactions"}:
+        metrics = (mdata or {}).get("onchain_activity_metrics") or {}
+        metric_key = "estimated_transfer_volume" if dataset == "onchain_transfer_volume" else "transaction_count"
+        metric = metrics.get(metric_key) or {}
+        history = metric.get("history") or []
+        if len(history) < 8:
+            return None
+        series = [(
+            metric.get("label") or ("估算鏈上交易量" if dataset == "onchain_transfer_volume" else "鏈上交易筆數"),
+            [row["date"] for row in history], [float(row["value"]) for row in history],
+        )]
+        period_label = f"最近 {len(history)} 個資料日"
+        y_label = "USD" if dataset == "onchain_transfer_volume" else "筆數"
+        chart_type = "line" if chart_type == "bar" else chart_type
     else:
         btc = {str(row["date"]): float(row["close"]) for row in (histories.get("BTC") or [])[-120:]}
         eth = {str(row["date"]): float(row["close"]) for row in (histories.get("ETH") or [])[-120:]}
