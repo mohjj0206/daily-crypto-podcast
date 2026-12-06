@@ -3,7 +3,7 @@ import inspect
 import unittest
 
 from media import broadcast_subtitles, main_renderer, short_renderer, slide_capture, slide_renderer, story_capture
-from media.subtitles import highlight_ass_keywords
+from media.subtitles import clean_caption_text, highlight_ass_keywords, split_caption_sentences
 
 
 class CaptionAndLayoutGuardTests(unittest.TestCase):
@@ -16,6 +16,28 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
         )
         source = inspect.getsource(short_renderer.render_short_video)
         self.assertIn("highlight_ass_keywords(chunk, keyword_pattern)", source)
+
+    def test_numeric_highlight_expands_partial_decimal_matches_to_the_full_value(self):
+        import re
+        rendered = highlight_ass_keywords("價格：541.56 美元", re.compile(r"\\b\\d+\\b"))
+        self.assertEqual(
+            rendered,
+            "價格：" + r"{\\b1\\c&H0024BFFF&}541.56{\\b0\\c&H0000D7FF&}" + " 美元",
+        )
+
+    def test_daily_caption_keeps_full_width_colon_visible(self):
+        import re
+        from media_engine import punct_pat
+        source = "價格：541.56，市場數據"
+        self.assertEqual(clean_caption_text("價格：541.56"), "價格：541.56")
+        self.assertEqual(
+            split_caption_sentences(source),
+            ["價格：541.56", "市場數據"],
+        )
+        self.assertEqual(
+            re.sub(punct_pat, " ", "價格：541.56").strip(),
+            "價格：541.56",
+        )
 
     def test_daily_report_uses_pixel_width_wrapping_and_center_position(self):
         source = inspect.getsource(main_renderer.render_main_video)
