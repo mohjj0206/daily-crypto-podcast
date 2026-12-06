@@ -200,7 +200,7 @@ def capture_slide_video(
               const stageTransform = slideStage ? getComputedStyle(slideStage).transform : 'none';
               const stageScale = stageTransform && stageTransform !== 'none'
                 ? (parseFloat(stageTransform.match(/^matrix\(([^,]+)/)?.[1] || '1') || 1) : 1;
-              const textElements = [...document.querySelectorAll('.frame h1, .frame h1 *, .frame .content, .frame .content *, .frame .visual-panel, .frame .visual-panel *')]
+              const textElements = [...document.querySelectorAll('.frame h1, .frame h1 *, .frame .scene-overlay, .frame .scene-overlay *, .frame .content, .frame .content *, .frame .visual-panel, .frame .visual-panel *')]
                 .filter(el => [...el.childNodes].some(node =>
                   node.nodeType === Node.TEXT_NODE && String(node.textContent || '').trim()
                 ))
