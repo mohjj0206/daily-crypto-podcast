@@ -196,6 +196,10 @@ def capture_slide_video(
                 content_height: contentOverflowPx > contentRoundingTolerancePx,
                 frame_height: !!frame && frame.scrollHeight > frame.clientHeight + 1
               };
+              const slideStage = document.querySelector('.slide-stage');
+              const stageTransform = slideStage ? getComputedStyle(slideStage).transform : 'none';
+              const stageScale = stageTransform && stageTransform !== 'none'
+                ? (parseFloat(stageTransform.match(/^matrix\(([^,]+)/)?.[1] || '1') || 1) : 1;
               const textElements = [...document.querySelectorAll('.frame h1, .frame h1 *, .frame .content, .frame .content *, .frame .visual-panel, .frame .visual-panel *')]
                 .filter(el => [...el.childNodes].some(node =>
                   node.nodeType === Node.TEXT_NODE && String(node.textContent || '').trim()
@@ -208,15 +212,17 @@ def capture_slide_video(
                   const role = !!el.closest('h1') ? 'title' :
                     /caption|label|badge|eyebrow|pill|time/i.test(className) ? 'label' : 'body';
                   const fontSize = parseFloat(style.fontSize) || 0;
+                  const renderedFontSize = fontSize * stageScale;
                   const minimum = role === 'title' ? Math.max(28, innerHeight * 0.03) :
                     role === 'label' ? Math.max(16, innerHeight * 0.014) :
                     Math.max(22, innerHeight * 0.022);
                   return {
                     role, tag:el.tagName.toLowerCase(), class_name:className,
                     text, font_size_px:+fontSize.toFixed(1),
+                    rendered_font_size_px:+renderedFontSize.toFixed(1),
                     line_height:style.lineHeight, font_weight:style.fontWeight,
                     letter_spacing:style.letterSpacing,
-                    readability_status:fontSize >= minimum ? 'readable_by_size' : 'small_for_role',
+                    readability_status:renderedFontSize >= minimum ? 'readable_by_size' : 'small_for_role',
                     recommended_min_font_size_px:+minimum.toFixed(1),
                     visible_at_capture:isVisibleContent(el),
                     bounds:rect(el)
@@ -260,7 +266,7 @@ def capture_slide_video(
               const topicTerms = cjkBigrams(topic);
               const matchedTopicTerms = topicTerms.filter(term => slideCopy.includes(term));
               const topicOverlap = topicTerms.length ? matchedTopicTerms.length / topicTerms.length : null;
-              return {viewport:{width:innerWidth,height:innerHeight},
+              return {viewport:{width:innerWidth,height:innerHeight,stage_scale:stageScale},
                 slide_metadata:slideMetadata,
                 typography:{text_elements:textElements,
                   text_element_count:textElements.length,
