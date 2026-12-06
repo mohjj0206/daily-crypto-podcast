@@ -831,19 +831,23 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                 # native visual primitives. Previously these fields were passed
                 # through but ignored, so Daily's named layouts collapsed into
                 # almost identical headline + text-card pages.
+                # Preserve the semantic layout identifier end-to-end. The former
+                # generic aliases ("data", "metrics", "evidence", "comparison")
+                # were not all understood by normalize_slide_design and silently
+                # collapsed otherwise distinct Daily scenes into quote cards.
                 story_layout_hint = {
-                    "process_flow": "process",
+                    "process_flow": "process_flow",
                     "timeline_steps": "timeline",
                     "timeline_visual": "timeline",
-                    "versus_clash": "comparison",
-                    "versus_split": "comparison",
-                    "impact_quote": "quote",
-                    "quote_impact": "quote",
-                    "chart_spotlight": "data",
-                    "bar_comparison": "data",
-                    "metric_spotlight": "metrics",
-                    "metric_cards": "metrics",
-                    "news_highlight": "evidence",
+                    "versus_clash": "versus_split",
+                    "versus_split": "versus_split",
+                    "impact_quote": "quote_impact",
+                    "quote_impact": "quote_impact",
+                    "chart_spotlight": "chart_spotlight",
+                    "bar_comparison": "bar_comparison",
+                    "metric_spotlight": "metric_spotlight",
+                    "metric_cards": "metric_cards",
+                    "news_highlight": "news_highlight",
                 }.get(layout, layout)
 
                 if layout in {"metric_spotlight", "metric_cards"}:
@@ -1293,7 +1297,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     # 9. 製作封面縮圖 thumb.jpg
     hook = _daily_thumb_hook(mdata, sdata)
     pct_value = mdata.get("btc_pct")
-    pct_fill = "#16a34a" if isinstance(pct_value, (int, float)) and pct_value >= 0 else "#dc2626"
+    pct_fill = "#16a34a" if isinstance(pct_value, (int, float)) and pct_value >= 0 else "#dc2626" if isinstance(pct_value, (int, float)) else "#475569"
     price_value = mdata.get("cur_p")
     price_text = presentation.format_usd(price_value) if price_value not in (None, "") else "資料未取得"
     pct_text = f"{float(pct_value):+.2f}%" if isinstance(pct_value, (int, float)) else "資料未取得"
