@@ -47,10 +47,10 @@ def _daily_thumb_hook(mdata, sdata):
         first_slide.get("title"),
     )
     for candidate in candidates:
-        title = re.sub(r"^【幣看(?:趨勢|深潛)】\\s*", "", str(candidate or "")).strip()
-        title = re.sub(r"\\s*\\([^)]*\\)\\s*$", "", title).strip()
-        title = re.sub(r"^[「『“‘'\\"]+|[」』”’'\\"]+$", "", title).strip()
-        title = re.sub(r"\\s+", " ", title)
+        title = re.sub(r"^【幣看(?:趨勢|深潛)】\s*", "", str(candidate or "")).strip()
+        title = re.sub(r"\s*\([^)]*\)\s*$", "", title).strip()
+        title = re.sub(r"^[「『“‘'\" ]+|[」』”’'\" ]+$", "", title).strip()
+        title = re.sub(r"\s+", " ", title)
         if title and len(title) >= 5:
             return title
     return "今天的加密市場，真正的關鍵是什麼？"
