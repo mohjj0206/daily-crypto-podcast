@@ -37,7 +37,7 @@ def _channel_stance_audit(story):
         str(story.get(key) or "")
         for key in ("topic_title", "topic_summary", "yt_title")
     )
-    relevant = bool(re.search(r"比特幣|比特币|Bitcoin|\\bBTC\\b", topic, re.I))
+    relevant = bool(re.search(r"比特幣|比特币|Bitcoin|\bBTC\b", topic, re.I))
     spoken = []
     for section in ("opening", "closing"):
         spoken.extend(
@@ -51,7 +51,7 @@ def _channel_stance_audit(story):
             for item in (slide.get("dialogue") or [])
             if isinstance(item, dict)
         )
-    script = "\\n".join(spoken)
+    script = "\n".join(spoken)
     stance_present = bool(re.search(
         r"長期相信比特幣|支持比特幣.{0,12}長期|比特幣.{0,12}(長期價值|長期發展|值得長期)|"
         r"長期持有.{0,10}比特幣|比特幣.{0,10}長期持有|不因短期.{0,12}(放棄|否定)|"
