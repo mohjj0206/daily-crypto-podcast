@@ -19,10 +19,10 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
 
     def test_numeric_highlight_expands_partial_decimal_matches_to_the_full_value(self):
         import re
-        rendered = highlight_ass_keywords("價格：541.56 美元", re.compile(r"\\b\\d+\\b"))
+        rendered = highlight_ass_keywords("價格：541.56 美元", re.compile(r"\b\d+\b"))
         self.assertEqual(
             rendered,
-            "價格：" + r"{\\b1\\c&H0024BFFF&}541.56{\\b0\\c&H0000D7FF&}" + " 美元",
+            "價格：" + r"{\b1\c&H0024BFFF&}541.56{\b0\c&H0000D7FF&}" + " 美元",
         )
 
     def test_daily_caption_keeps_full_width_colon_visible(self):
