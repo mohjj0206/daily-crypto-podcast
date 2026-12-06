@@ -1235,14 +1235,6 @@ def fetch_pixabay_broll_reel(
                 and query_index + 1 >= query_diversity_target
             ):
                 break
-            # For a single required clip, one candidate after two independent
-            # queries is enough; avoid spending the whole episode API budget on it.
-            if (
-                remaining_needed <= 1
-                and len(candidate_hits) >= remaining_needed
-                and query_index + 1 >= query_diversity_target
-            ):
-                break
 
     cache_path = _cache_dir(cache_dir)
     _episode_stats[orient]["requested"] += required
