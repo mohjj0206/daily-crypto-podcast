@@ -19,6 +19,7 @@ from media.subtitles import (
     highlight_key_numbers,
     short_subtitle_visual_width,
     split_short_subtitle_text,
+    clean_caption_text,
 )
 from media.tts import _ssml_document, _split_tts_text
 from presentation import build_ssml_inner
@@ -1108,6 +1109,19 @@ class TimelineModuleTests(unittest.TestCase):
         self.assertNotIn("[SLIDE_1]", dialogues[0][1])
         self.assertEqual(anchors[1], 0.0)
         self.assertEqual(anchors[2], 1.0)
+
+    def test_inline_speaker_labels_split_before_tts_and_subtitles(self):
+        script = "男：這段先說明。女：沒錯，接著補充。男：最後下結論。"
+        dialogues, _anchors = extract_dialogues_and_slide_anchors(script, 1)
+        self.assertEqual(
+            dialogues,
+            [("男", "這段先說明。"), ("女", "沒錯，接著補充。"), ("男", "最後下結論。")],
+        )
+        self.assertFalse(any(re.search(r"^(?:男|女)[：:]", text) for _role, text in dialogues))
+
+    def test_caption_cleanup_removes_leading_speaker_labels(self):
+        self.assertEqual(clean_caption_text("女：沒錯，這是重點。"), "沒錯 這是重點")
+        self.assertEqual(clean_caption_text("男:這是結論。"), "這是結論")
 
     def test_calculate_slide_durations(self):
         durations = calculate_slide_durations(
