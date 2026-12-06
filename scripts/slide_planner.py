@@ -106,7 +106,7 @@ def plan_transcript_slide(chapter_title, dialogue, slide_index=1):
         "slide_points": list(points),
         "flow_steps": flow_steps,
         "visual_type": "broll",
-        "composition": "side_panel",
+        "composition": "full_bleed",
         "visual_query": "",
         "visual_prompt": "",
         "motion": "",
