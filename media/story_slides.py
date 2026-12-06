@@ -700,5 +700,5 @@ html, body {{ margin:0; padding:0; width:{MAIN_W}px; height:{MAIN_H}px; overflow
   }};
 }})();
 </script>
-<script>{build_motion_script(slide_duration, "story", slide.get("motion") or "auto", slide.get("transition") or "fade")}</script>
+<script>{build_motion_script(slide_duration, "story", slide.get("motion") or "auto", slide.get("transition") or "auto", index=page_label)}</script>
 </body></html>"""
