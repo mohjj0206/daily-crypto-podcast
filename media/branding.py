@@ -79,6 +79,18 @@ def create_intro_frame(
     image.save(output_path)
     return output_path
 
+def _topic_bridge_avatar_layout(width, height):
+    """Return a right-aligned two-host group that stays inside the title-safe frame."""
+    width, height = int(width), int(height)
+    avatar_size = max(1, int(min(height * 0.30, width * 0.16)))
+    avatar_gap = max(1, int(width * 0.018))
+    avatar_margin = max(1, int(width * 0.055))
+    group_width = avatar_size * 2 + avatar_gap
+    start_x = width - avatar_margin - group_width
+    avatar_y = int(height * 0.31)
+    return avatar_size, avatar_y, (start_x, start_x + avatar_size + avatar_gap)
+
+
 def create_topic_bridge_video(
     title,
     subtitle,
@@ -121,7 +133,7 @@ def create_topic_bridge_video(
     title_font_size = int(height * 0.085)
     title_text = str(title or "本集深度解析").strip()[:48]
     title_font = ImageFont.truetype(font_path, title_font_size)
-    max_width = int(width * 0.50)
+    max_width = int(width * 0.46)
 
     def wrap_text(text, font, limit):
         lines, current = [], ""
@@ -151,17 +163,14 @@ def create_topic_bridge_video(
 
     subtitle_text = str(subtitle or "以太喵 × 比特汪，帶你拆解事件背後的關鍵").strip()[:90]
     subtitle_font = ImageFont.truetype(font_path, max(24, int(height * 0.030)))
-    subtitle_lines = wrap_text(subtitle_text, subtitle_font, int(width * 0.50))
+    subtitle_lines = wrap_text(subtitle_text, subtitle_font, int(width * 0.46))
     for line_index, line in enumerate(subtitle_lines):
         draw.text(
             (int(width * 0.108), int(height * 0.72) + line_index * int(height * 0.043)),
             line, font=subtitle_font, fill="#c7d8eb",
         )
     # The two hosts are visible during the hand-off, not merely named in copy.
-    avatar_size = int(height * 0.30)
-    avatar_y = int(height * 0.31)
-    avatar_gap = int(width * 0.018)
-    avatar_xs = [int(width * 0.66), int(width * 0.66) + avatar_size + avatar_gap]
+    avatar_size, avatar_y, avatar_xs = _topic_bridge_avatar_layout(width, height)
     for avatar_path, avatar_x, host_label in (
         (cat_avatar_path, avatar_xs[0], "以太喵"),
         (dog_avatar_path, avatar_xs[1], "比特汪"),
