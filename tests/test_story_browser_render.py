@@ -83,8 +83,8 @@ class StoryBrowserRenderTests(unittest.TestCase):
                     stageHeight: document.querySelector(".stage").clientHeight
                 };
             }""")
-            self.assertIn("10, 25, 46", first_state["background"])
-            self.assertEqual(first_state["border"], "1px")
+            self.assertEqual(first_state["background"], "rgba(0, 0, 0, 0)")
+            self.assertEqual(first_state["border"], "0px")
             self.assertTrue(first_state["firstVisible"])
             self.assertFalse(first_state["secondVisible"])
             self.assertLessEqual(first_state["contentBottom"], first_state["stageHeight"] * 0.82)
