@@ -218,6 +218,7 @@ def capture_slide_video(
                     letter_spacing:style.letterSpacing,
                     readability_status:fontSize >= minimum ? 'readable_by_size' : 'small_for_role',
                     recommended_min_font_size_px:+minimum.toFixed(1),
+                    visible_at_capture:isVisibleContent(el),
                     bounds:rect(el)
                   };
                 });
@@ -236,8 +237,21 @@ def capture_slide_video(
                 width:+(visibleTextBounds.right-visibleTextBounds.left).toFixed(1),
                 height:+(visibleTextBounds.bottom-visibleTextBounds.top).toFixed(1)
               } : null;
+              const visibleTextItems = textElements.filter(item => item.visible_at_capture);
+              const visibleTextBounds = visibleTextItems.reduce((bounds, item) => {
+                const r = item.bounds;
+                if (!r || !r.width || !r.height) return bounds;
+                return {
+                  left:Math.min(bounds.left, r.left), top:Math.min(bounds.top, r.top),
+                  right:Math.max(bounds.right, r.right), bottom:Math.max(bounds.bottom, r.bottom)
+                };
+              }, {left:Infinity,top:Infinity,right:-Infinity,bottom:-Infinity});
+              const visibleOccupiedBounds = Number.isFinite(visibleTextBounds.left) ? {
+                width:visibleTextBounds.right-visibleTextBounds.left,
+                height:visibleTextBounds.bottom-visibleTextBounds.top
+              } : null;
               const contentArea = contentBounds ? contentBounds.width * contentBounds.height : 0;
-              const occupiedArea = occupiedBounds ? occupiedBounds.width * occupiedBounds.height : 0;
+              const occupiedArea = visibleOccupiedBounds ? visibleOccupiedBounds.width * visibleOccupiedBounds.height : 0;
               const topic = String(slideMetadata.topic_title || '').toLocaleLowerCase();
               const slideCopy = [
                 slideMetadata.title, slideMetadata.body, slideMetadata.narration_text,
@@ -254,6 +268,7 @@ def capture_slide_video(
                 slide_metadata:slideMetadata,
                 typography:{text_elements:textElements,
                   text_element_count:textElements.length,
+                  visible_text_element_count:visibleTextItems.length,
                   small_text_count:textElements.filter(item=>item.readability_status==='small_for_role').length,
                   minimum_body_font_size_px:Math.max(22,innerHeight*0.022),
                   minimum_title_font_size_px:Math.max(28,innerHeight*0.03)},
@@ -261,6 +276,7 @@ def capture_slide_video(
                   text_occupied_bbox_ratio:contentArea ? +Math.min(1,occupiedArea/contentArea).toFixed(4) : null,
                   whitespace_note:'Bounding-box estimate only; intentional negative space is not automatically a defect.'},
                 topic_alignment:{topic_reference:slideMetadata.topic_title || '',
+                  method:'CJK bigram overlap heuristic; review signal only',
                   matched_terms:matchedTopicTerms,topic_terms_checked:topicTerms.length,
                   overlap_estimate:topicOverlap,
                   status:topicOverlap===null?'not_computable':topicOverlap>=0.15?'some_topic_overlap':'review_topic_relevance'},
