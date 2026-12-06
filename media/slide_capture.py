@@ -240,6 +240,14 @@ def capture_slide_video(
               } : null;
               const frameArea = frameRectForAudit ? frameRectForAudit.width * frameRectForAudit.height : 0;
               const occupiedArea = occupiedBounds ? occupiedBounds.width * occupiedBounds.height : 0;
+              const visualRegions = [...document.querySelectorAll(
+                '.visual-panel, .editorial-chart-panel, .spotlight-visual, .frame .visual'
+              )].filter(isVisibleContent).map(el => ({
+                class_name:String(el.className || '').toString(),
+                bounds:rect(el)
+              }));
+              const visualArea = visualRegions.reduce((total, item) =>
+                total + Math.max(0, item.bounds.width) * Math.max(0, item.bounds.height), 0);
               const topic = String(slideMetadata.topic_title || '').toLocaleLowerCase();
               const slideCopy = [
                 slideMetadata.title, slideMetadata.body, slideMetadata.narration_text,
@@ -262,7 +270,10 @@ def capture_slide_video(
                   minimum_title_font_size_px:Math.max(28,innerHeight*0.03)},
                 occupancy:{content_bounds:rect(content),text_occupied_bounds:occupiedBounds,
                   text_occupied_bbox_ratio:frameArea ? +Math.min(1,occupiedArea/frameArea).toFixed(4) : null,
-                  whitespace_note:'Bounding-box estimate only; intentional negative space is not automatically a defect.'},
+                  visual_regions:visualRegions,
+                  visual_region_area_ratio:frameArea ? +Math.min(1,visualArea/frameArea).toFixed(4) : null,
+                  combined_coverage_estimate:frameArea ? +Math.min(1,(occupiedArea+visualArea)/frameArea).toFixed(4) : null,
+                  whitespace_note:'Bounding-box estimate only; includes visible visual panels separately. Intentional negative space is not automatically a defect.'},
                 topic_alignment:{topic_reference:slideMetadata.topic_title || '',
                   method:'CJK bigram overlap heuristic; review signal only',
                   matched_terms:matchedTopicTerms,topic_terms_checked:topicTerms.length,
