@@ -277,7 +277,7 @@ class SlideReadabilityTests(unittest.TestCase):
         import script_writer as writer
         source = inspect.getsource(writer)
         self.assertIn("process_flow（有明確先後順序的流程圖）", source)
-        self.assertIn("通常優先 side_panel", source)
+        self.assertIn("真實事件影片與攝影照片預設必須使用 full_bleed", source)
         self.assertIn("連續頁不得使用相同版型", source)
 
     def test_daily_visual_panels_are_allowed_on_editorial_news_and_metric_slides(self):
@@ -299,16 +299,17 @@ class SlideReadabilityTests(unittest.TestCase):
     def test_daily_renderer_places_real_photo_video_in_editorial_side_panels(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
         self.assertIn("build_visual_panel_markup", source)
-        self.assertIn("composition in {\"side_panel\", \"split_panel\"}", source)
+        self.assertIn('composition in {"side_panel", "split_panel"}', source)
         self.assertIn("visual-composition__content", source)
         main_source = inspect.getsource(main_renderer.render_main_video)
-        self.assertIn('"composition": planned_item.get("composition")', main_source)
+        self.assertIn('planned_item.get("composition") == "split_panel"', main_source)
+        self.assertIn('"full_bleed"', main_source)
 
     def test_main_renderer_has_no_obsolete_interlude_state(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
         self.assertNotIn("@keyframes brollInterlude", source)
         self.assertNotIn("@keyframes slideInterlude", source)
-        self.assertNotIn(".broll-veil", source)
+        self.assertIn(".broll-veil", source)  # Static contrast veil, not an interlude or clip-cycle state.
         self.assertNotIn("--broll-cycle", source)
 
     def test_title_and_active_reveal_remain_visible_until_timeline_advances(self):
