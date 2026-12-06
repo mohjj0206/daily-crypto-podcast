@@ -45,11 +45,23 @@ class DailyEditorialQualityTests(unittest.TestCase):
         )
         self.assertEqual(image.size, (1280, 720))
 
-    def test_daily_thumbnail_hook_keeps_latin_and_numeric_context(self):
-        title = _daily_thumb_hook({}, {"video_title": "BTC ETF 資金流出 12 億美元：市場轉向了嗎？"})
-        self.assertIn("BTC", title)
+    def test_daily_thumbnail_hook_prefers_episode_topic_over_market_signal(self):
+        title = _daily_thumb_hook(
+            {"fng_num": 18, "btc_pct": -4.2},
+            {
+                "editorial_lead": "量子電腦逼近，BTC 抗量子準備好了嗎？",
+                "video_title": "幣看深潛｜今日市場快訊",
+            },
+        )
+        self.assertEqual(title, "量子電腦逼近，BTC 抗量子準備好了嗎？")
+
+    def test_daily_thumbnail_hook_uses_specific_video_title_when_no_editorial_lead(self):
+        title = _daily_thumb_hook(
+            {"fng_num": 20},
+            {"video_title": "BTC ETF 資金流出 12 億美元：市場轉向了嗎？"},
+        )
+        self.assertIn("BTC ETF", title)
         self.assertIn("12", title)
-        self.assertIn("美元", title)
 
     def test_fear_greed_fallback_handles_missing_api_key_without_name_error(self):
         with patch("data.prices.fetch_json", side_effect=RuntimeError("offline")), patch.dict(
