@@ -235,6 +235,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             "info.mp3", "intro_cut.mp3",
             target_duration=intro_video_duration, fade_duration=1.5,
             sample_rate=24000, channels=1, bitrate="64k",
+            loop_source=True,
         )
         # 投影片時間軸與字幕共用同一個「真實片頭秒數」，避免片頭 15.0s 銜接處
         # 因音檔實際長度與硬寫 15.0 的微小落差而讓簡報與播報逐漸脫鉤。
