@@ -1720,12 +1720,13 @@ def render_main_story(story, production_core=None):
                     cached_scene = None
                     has_broll_visual = bool(broll_path)
                 if broll_path and not item["page"].get("chart"):
-                    prior_broll_layouts = sum(
-                        1 for previous in page_data[:i]
-                        if previous.get("page", {}).get("_broll_composition_assigned")
-                    )
+                    # Real footage is the scene, not a thumbnail beside another card.
+                    # Split layouts must be deliberately authored for a true comparison.
                     item["page"]["composition"] = (
-                        "side_panel" if prior_broll_layouts % 2 == 0 else "full_bleed"
+                        "split_panel"
+                        if item["page"].get("layout") in {"comparison", "versus_split"}
+                        and item["page"].get("composition") == "split_panel"
+                        else "full_bleed"
                     )
                     item["page"]["_broll_composition_assigned"] = True
                 if not broll_path and not cached_entry and not (
