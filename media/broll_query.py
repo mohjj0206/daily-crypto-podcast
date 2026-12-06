@@ -140,13 +140,13 @@ def build_search_queries(keywords, max_queries=8, *, explicit_scenes=False):
             # fallbacks such as generic trading floors or server rooms.
             scene_words = [
                 word for word in re.sub(r"[^a-zA-Z0-9 ]+", " ", str(raw or "").lower()).split()
-                if word not in _STOP and not word.isdigit()
+                if word not in (_STOP - {"crypto", "cryptocurrency"}) and not word.isdigit()
             ]
             add(output, " ".join(scene_words[:5]) or compact or raw)
             if len(scene_words) > 5:
                 add(deferred, " ".join(scene_words[-5:]))
             if len(scene_words) > 8:
-                add(deferred, " ".join(scene_words[2:7]))
+                add(deferred, " ".join(scene_words[2:6]))
             continue
         elif len(words) <= 5:
             add(output, compact or raw)
