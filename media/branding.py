@@ -92,9 +92,11 @@ def create_topic_bridge_video(
     fps=24,
     crf="19",
     ffmpeg="ffmpeg",
+    cat_avatar_path="cat_single.png",
+    dog_avatar_path="dog_single.png",
 ):
-    """Render a short animated topic hand-off between the fixed brand intro and narration."""
-    from PIL import Image, ImageDraw, ImageFont
+    """Render a cinematic topic hand-off with both channel hosts and a moving light sweep."""
+    from PIL import Image, ImageDraw, ImageFont, ImageOps
 
     width, height = int(width), int(height)
     duration, fps = float(duration), int(fps)
@@ -119,7 +121,7 @@ def create_topic_bridge_video(
     title_font_size = int(height * 0.085)
     title_text = str(title or "本集深度解析").strip()[:48]
     title_font = ImageFont.truetype(font_path, title_font_size)
-    max_width = int(width * 0.80)
+    max_width = int(width * 0.56)
 
     def wrap_text(text, font, limit):
         lines, current = [], ""
@@ -148,11 +150,46 @@ def create_topic_bridge_video(
                   stroke_width=1, stroke_fill="#071426")
 
     subtitle_text = str(subtitle or "以太喵 × 比特汪，帶你拆解事件背後的關鍵").strip()[:90]
-    subtitle_font = ImageFont.truetype(font_path, max(24, int(height * 0.036)))
-    draw.text((int(width * 0.108), int(height * 0.72)), subtitle_text, font=subtitle_font, fill="#c7d8eb")
-    draw.line((int(width * 0.105), int(height * 0.815), int(width * 0.88), int(height * 0.815)),
+    subtitle_font = ImageFont.truetype(font_path, max(24, int(height * 0.030)))
+    subtitle_lines = wrap_text(subtitle_text, subtitle_font, int(width * 0.56))
+    for line_index, line in enumerate(subtitle_lines):
+        draw.text(
+            (int(width * 0.108), int(height * 0.72) + line_index * int(height * 0.043)),
+            line, font=subtitle_font, fill="#c7d8eb",
+        )
+    # The two hosts are visible during the hand-off, not merely named in copy.
+    avatar_size = int(height * 0.30)
+    avatar_y = int(height * 0.31)
+    avatar_gap = int(width * 0.018)
+    avatar_xs = [int(width * 0.66), int(width * 0.66) + avatar_size + avatar_gap]
+    for avatar_path, avatar_x, host_label in (
+        (cat_avatar_path, avatar_xs[0], "以太喵"),
+        (dog_avatar_path, avatar_xs[1], "比特汪"),
+    ):
+        if not os.path.isfile(avatar_path):
+            continue
+        try:
+            with Image.open(avatar_path) as source:
+                avatar = ImageOps.fit(source.convert("RGBA"), (avatar_size, avatar_size))
+            mask = Image.new("L", (avatar_size, avatar_size), 0)
+            ImageDraw.Draw(mask).ellipse((0, 0, avatar_size - 1, avatar_size - 1), fill=255)
+            avatar.putalpha(mask)
+            image.paste(avatar, (avatar_x, avatar_y), avatar)
+            draw.ellipse(
+                (avatar_x, avatar_y, avatar_x + avatar_size - 1, avatar_y + avatar_size - 1),
+                outline="#fbbf24", width=max(3, int(height * 0.004)),
+            )
+            bounds = draw.textbbox((0, 0), host_label, font=label_font)
+            draw.text(
+                (avatar_x + (avatar_size - (bounds[2] - bounds[0])) / 2,
+                 avatar_y + avatar_size + int(height * 0.025)),
+                host_label, font=label_font, fill="#f8fafc",
+            )
+        except (OSError, ValueError):
+            continue
+    draw.line((int(width * 0.105), int(height * 0.86), int(width * 0.91), int(height * 0.86)),
               fill="#31516f", width=3)
-    draw.rectangle((int(width * 0.105), int(height * 0.812), int(width * 0.30), int(height * 0.818)),
+    draw.rectangle((int(width * 0.105), int(height * 0.857), int(width * 0.30), int(height * 0.863)),
                    fill="#fbbf24")
     os.makedirs(os.path.dirname(frame_path) or ".", exist_ok=True)
     os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
@@ -162,6 +199,8 @@ def create_topic_bridge_video(
         f"zoompan=z='min(zoom+0.00065,1.035)':"
         f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
         f"d=1:s={width}x{height}:fps={fps},"
+        f"drawbox=x='-iw*0.22+(iw*1.22)*t/{duration:.4f}':y=0:w='iw*0.22':h=ih:color=0x38bdf8@0.13:t=fill,"
+        f"drawbox=x='-iw*0.30+(iw*1.30)*t/{duration:.4f}':y=ih*0.24:w='iw*0.035':h=ih*0.52:color=0xfbbf24@0.22:t=fill,"
         "fade=t=in:st=0:d=0.45,"
         f"fade=t=out:st={max(0.0, duration - 0.55):.3f}:d=0.55,"
         "format=yuv420p"
@@ -267,6 +306,8 @@ def create_outro_video(outro_duration, main_video_width, main_video_height, vide
     fade_out_start = max(0.0, duration - fade_out_duration)
     video_filter = (
         f"scale={int(main_video_width)}:{int(main_video_height)}:flags=lanczos,"
+        f"zoompan=z='min(zoom+0.00045,1.025)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={int(main_video_width)}x{int(main_video_height)}:fps={video_fps},"
+        f"drawbox=x='-iw*0.2+(iw*1.2)*t/{duration:.4f}':y=0:w='iw*0.16':h=ih:color=0x38bdf8@0.08:t=fill,"
         f"fps={video_fps},"
         f"fade=t=in:st=0:d={fade_in_duration:g},"
         f"fade=t=out:st={fade_out_start:g}:d={fade_out_duration:g},"
