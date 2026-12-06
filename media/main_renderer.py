@@ -894,7 +894,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                             for item in bars[:4]
                         ]
                         story_lines = [line for line in story_lines if line]
-                elif layout == "timeline":
+                elif layout in {"timeline", "timeline_steps", "timeline_visual"}:
                     events = [
                         item for item in (visual_elements.get("events") or [])
                         if isinstance(item, dict) and item.get("title")
@@ -915,7 +915,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                         str(visual_elements.get("takeaway") or "").strip(),
                     ]
                     story_lines = [line for line in story_lines if line]
-                elif layout == "quote_impact":
+                elif layout in {"quote_impact", "impact_quote"}:
                     story_lines = [
                         str(item).strip()
                         for item in (visual_elements.get("supporting_points") or [])
