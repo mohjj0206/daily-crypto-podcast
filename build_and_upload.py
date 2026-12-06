@@ -278,7 +278,7 @@ def main():
     short_report["short_upload"] = short_upload_status
     with open("daily_shorts_status.json", "w", encoding="utf-8") as status_file:
         json.dump(short_report, status_file, ensure_ascii=False, indent=2)
-        status_file.write("\\n")
+        status_file.write("\n")
     print("[Daily Shorts Upload Status] " + json.dumps(short_upload_status, ensure_ascii=False))
 
     # 輸出標準化發佈清單，供雲端一鍵發佈腳本（publish_preview_to_youtube.py）使用。
