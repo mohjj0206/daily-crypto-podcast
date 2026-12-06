@@ -81,6 +81,25 @@ class DailyEditorialQualityTests(unittest.TestCase):
         self.assertNotIn("rate=", ssml)
         self.assertIn("pitch=", ssml)
 
+    def test_psychology_daily_format_uses_ten_visual_scenes(self):
+        slides = presentation.plan_daily_slides(
+            {}, False, {"id": "psychology_flow", "title": "市場心理與籌碼博弈"}
+        )
+        self.assertEqual(len(slides), 10)
+
+    def test_daily_slide_can_reveal_four_evidence_beats(self):
+        slides = [{"title": "市場結構的變化", "layout": "impact_quote"}]
+        script = (
+            "[SLIDE_1]\n"
+            "男：[serious] 第一個市場證據正在出現。\n"
+            "女：[data] 第二個觀察訊號值得留意。\n"
+            "男：[serious] 第三個變化正在擴大。\n"
+            "女：[data] 第四個風險需要持續確認。\n"
+            "男：[serious] 第五個結果仍然未知。"
+        )
+        presentation.fill_slide_bodies_from_narration(slides, script)
+        self.assertEqual(len(slides[0]["_body_timeline"]), 4)
+
     def test_daily_layout_fallback_can_select_all_eight_canonical_types(self):
         cases = [
             ({"title": "一句核心結論"}, "quote_impact"),
