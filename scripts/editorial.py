@@ -223,8 +223,25 @@ def sample_host_catchphrases():
             picked.append(choice)
             lines.append(f"{host}／{category}：{choice}")
     if not lines:
-        return "口頭禪資料庫沒有可用句子，仍用比特汪與以太喵的既有性格說話。", []
-    return "本次可自然穿插的口頭禪，不要每句都用，也不要連續重複：\n" + "\n".join(lines), picked
+        lines = ["口頭禪資料庫沒有可用句子，仍用比特汪與以太喵的既有性格說話。"]
+    stance_path = "CHANNEL_STANCE.md"
+    try:
+        with open(stance_path, encoding="utf-8") as handle:
+            stance = handle.read().strip()
+    except OSError:
+        stance = ""
+    guidance = "本次可自然穿插的口頭禪，不要每句都用，也不要連續重複：\\n" + "\\n".join(lines)
+    if stance:
+        guidance += (
+            "\\n\\n【頻道核心立場｜必須依本集相關性自然融入，不可硬塞口號】\\n"
+            + stance
+            + "\\n\\n請將文件中的立場轉化為一般觀眾聽得懂的口語；每集通常自然表達 1 次，"
+              "長篇專題最多 2 次。只有在比特幣長期價值、熊市、重大危機、安全威脅或長期持有"
+              "與本集主題有實質關聯時才帶入。堅定支持比特幣長期發展，但不得保證獲利、"
+              "保證危機很快消失或保證必定於特定時間創新高；必須同時保留證據、限制與反方。"
+              "不得揭露頻道主理人的個人持倉與買賣細節。"
+        )
+    return guidance, picked
 
 
 def choose_show_format():
