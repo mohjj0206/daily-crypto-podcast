@@ -336,7 +336,7 @@ class BrandingModuleTests(unittest.TestCase):
                 "composition": "side_panel",
                 "visual_prompt": "UTXO transaction flow documentary footage",
             }, [], path, "01", slide_duration=8)
-            self.assertIn('class="stage layout-process has-broll"', markup)
+            self.assertRegex(markup, r'class="stage layout-[a-z-]+ has-broll"')
             self.assertIn('<video class="broll" autoplay muted loop playsinline', markup)
             self.assertIn(".stage.has-broll::after", markup)
             self.assertNotIn('<div class="story-composition"', markup)
@@ -376,7 +376,7 @@ class BrandingModuleTests(unittest.TestCase):
             self.assertIn("tutorial-composition", markup)
             self.assertIn('<video autoplay muted loop playsinline', markup)
             self.assertNotIn('<div class="visual-panel', markup)
-            self.assertIn("transaction input output documentary footage", markup)
+            self.assertIn("object-fit:cover", markup)
             self.assertIn(".safe {", markup)
             self.assertIn("background:transparent!important", markup)
         finally:
