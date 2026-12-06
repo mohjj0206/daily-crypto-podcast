@@ -14,7 +14,7 @@ from media.tts import DAILY_TTS_PROFILE
 
 from media.ffmpeg_utils import verify_media_output
 from media.episode_assembly import assemble_episode_segments
-from media.branding import create_intro_frame, prepare_intro_audio, probe_video_frame_count, render_intro_video
+from media.branding import build_intro_animation_filter, create_intro_frame, prepare_intro_audio, probe_video_frame_count, render_intro_video
 from media.timeline import NarrationTimeline
 from media.subtitles import allocate_single_line_caption_events, split_caption_by_pixel_width, split_caption_sentences, validate_caption_timeline, validate_caption_widths
 from media.subtitles import highlight_ass_keywords
@@ -1022,20 +1022,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     create_outro_frame()
     if has_intro_video:
         source_frame_count = probe_video_frame_count("info.mp4")
-        boomerang_frames = source_frame_count * 2
-        intro_filter = (
-            "[1:v]setpts=PTS-STARTPTS,"
-            "scale=660:660:force_original_aspect_ratio=decrease,"
-            "pad=660:660:(ow-iw)/2:(oh-ih)/2,setsar=1,"
-            "split=2[forward][backward];"
-            "[backward]reverse,setpts=PTS-STARTPTS[reversed];"
-            f"[forward][reversed]concat=n=2:v=1:a=0,"
-            f"loop=loop=-1:size={boomerang_frames}:start=0,"
-            f"fps={VIDEO_FPS},trim=duration={intro_video_duration:.6f},setpts=PTS-STARTPTS[animation];"
-            f"[0:v]scale={MAIN_VIDEO_WIDTH}:{MAIN_VIDEO_HEIGHT}:flags=lanczos,setsar=1[base];"
-            "[base][animation]overlay=630:98:shortest=1,"
-            f"fade=t=out:st={max(0.0, intro_video_duration - 1.0):.6f}:d=1,format=yuv420p[output]"
-        )
+        intro_filter, intro_geometry = build_intro_animation_filter(MAIN_VIDEO_WIDTH, MAIN_VIDEO_HEIGHT, intro_video_duration, VIDEO_FPS, source_frame_count)
+        print(f"[Intro] contain safe area: {intro_geometry}")
         render_intro_video(
             ["-loop", "1", "-framerate", str(VIDEO_FPS), "-i", "intro_frame.png", "-i", "info.mp4"],
             intro_filter, "output", "intro.mp4",
