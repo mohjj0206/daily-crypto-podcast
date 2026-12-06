@@ -119,7 +119,7 @@ def load_cached_script():
         "slide_news_details", "slide_news", "slide_24h_conditions",
         "dca_slide_caption", "dca_slide_body", "visual_slides", "slide_count",
     )
-    if not isinstance(cached, dict) or cached.get("script_structure_version") != 2 or any(key not in cached for key in required):
+    if not isinstance(cached, dict) or cached.get("script_structure_version") != 3 or any(key not in cached for key in required):
         print("[REUSE_SCRIPT] 快取欄位不完整，改走正常產稿。")
         return None
 
@@ -399,7 +399,8 @@ def generate_script(mdata, dca_data, config):
 15. 金額與數字：所有價格、市值、成交量一律美元 USD，禁止台幣、NT$、TWD。BTC、ETH、SOL、ZEC 幣價取整數；XRP、ADA 保留小數點後 4 位；其他美元金額四捨五入至整數並加千分位。年份、百分比、比率、RSI、MVRV Z-Score 使用阿拉伯數字及原始精度。
 16. 避免重複：同一觀點只完整解釋一次；後續必須增加新證據、因果或不同角度，不得換句話重述。
 17. 簡報與口播同步：每個 [SLIDE_n] 後的口播直到下一錨點，只講該頁標題與同一主題的證據。先講清楚該頁主題，再說明事件、數據、機制與影響；不得把無關新聞、其他幣種或指標塞入同一頁。下一錨點出現時立即切換主題。
-18. 輸出格式：只輸出雙人繁體中文純文字逐字稿，不要 Markdown、JSON、旁白說明或未要求的標題。"""
+18. 輸出格式：只輸出雙人繁體中文純文字逐字稿，不要 Markdown、JSON、旁白說明或未要求的標題。
+19. 數據算術與期間正規化（強制）：凡比較不同長度的累計期間（例如 30 日與 7 日），不得只比較累計總額就推論速度變快或變慢；必須先換算同單位的每日平均（期間總變化 ÷ 天數），並清楚區分「累計變化」與「每日變化率」。若 30 日與 7 日資料來自同一序列、同一統計口徑且端點相容，才可用 30 日總變化減去最近 7 日總變化推算前 23 日變化；再分別計算前 23 日與最近 7 日每日平均。必須核對加減乘除、百分比、比率、單位換算、期間長度與方向是否一致；若每日平均與累計變化方向不同，必須明確說明，不可寫成「減速」「加速」「腰斬」等相反結論。所有衍生數字須能由輸入資料重算；無法確認口徑或端點時，刪除衍生結論並說明限制，不得猜算。"""
 
 
     target_length = (
@@ -790,7 +791,7 @@ def generate_script(mdata, dca_data, config):
     opening_hook = editorial_brief.get("opening_hook") or _opening_hook(full_script)
 
     result = {
-        "script_structure_version": 2,
+        "script_structure_version": 3,
         "part1_raw": part1_raw,
         "part2_raw": part2_raw,
         "part3_raw": part3_raw,
