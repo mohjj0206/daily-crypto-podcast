@@ -17,6 +17,13 @@
 
 正式製片流程可能會呼叫外部資料、AI、TTS、Pixabay、Playwright 與 FFmpeg；發布流程會使用 YouTube OAuth。各節目預覽分別保存於 `latest-preview-daily`、`latest-preview-story`、`latest-preview-tutorial` Release，避免不同節目互相覆蓋。執行發布 Workflow 時必須選擇節目類型；隱私狀態預設為 unlisted，確認後才選 public。TEST_MODE 不得更新預覽 Release、跨集 B-roll 歷史或素材庫快取。請只在 GitHub Actions 的 Secrets 設定必要金鑰，不要將金鑰寫入程式碼或提交至 Git。
 
+## 頻道品牌與內容立場
+
+- [`CHANNEL_STANCE.md`](CHANNEL_STANCE.md)：頻道支持比特幣長期發展與長期持有的正式立場，並規範熊市、量子威脅等危機議題如何以信念與證據並重的方式呈現。
+- [`HOST_PERSONA_BIBLE.md`](HOST_PERSONA_BIBLE.md)：以太喵與比特汪的角色聖經，定義個性、分工、互動、情緒、聲音與視覺演出。
+- Daily、Mini Story、Special Topic 與常青教學的寫稿提示共用上述品牌準則；比特幣為核心主題的 Mini Story 另有前置檢查，未自然表達頻道長期立場會在 TTS／渲染前停止。
+- 頻道立場不等於價格保證；所有危機、技術風險與市場判斷仍需保留證據、反方與未知。
+
 ## 程式架構
 
 - 根目錄的 `build_*.py`：各節目入口與流程協調。
