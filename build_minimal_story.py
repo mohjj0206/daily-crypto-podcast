@@ -296,7 +296,7 @@ def _build_story_prompt(news_items, prices):
       "composition": "full_bleed|split_panel|chart_support|none",
       "visual_query": "bitcoin mining difficulty adjustment industrial mining facility photo",
       "visual_prompt": "realistic documentary photograph of industrial bitcoin mining rigs inside a mining facility",
-      "motion": "slow_zoom_in|slow_zoom_out|pan_left|pan_right|pan_up|pan_down|parallax|static",
+      "motion": "auto|slow_zoom_in|slow_zoom_out|pan_left|pan_right|pan_up|pan_down|parallax|static",
       "overlay_text": "挖礦難度會自動調整",
       "emphasis_words": ["難度", "算力"],
       "dialogue": [{{"role": "女", "mascot_cue": "cat", "interaction_id": "exchange_01", "text": "這一頁的口播段落"}}]
@@ -464,7 +464,7 @@ def _build_custom_prompt(material, prices, target_min_chars=None, target_max_cha
       "composition": "full_bleed|split_panel|chart_support|none",
       "visual_query": "精確英文實景搜尋詞",
       "visual_prompt": "具體主體、場景與構圖描述",
-      "motion": "slow_zoom_in|slow_zoom_out|pan_left|pan_right|pan_up|pan_down|parallax|static",
+      "motion": "auto|slow_zoom_in|slow_zoom_out|pan_left|pan_right|pan_up|pan_down|parallax|static",
       "overlay_text": "可選的短補充重點",
       "emphasis_words": ["關鍵詞"],
       "metrics": [],
@@ -641,7 +641,7 @@ def _condense_transcript_story(material, prices, source_acts, target_min_chars, 
 - 角色由比特汪（男）與以太喵（女）自然交替；每幕至少 2 段實質對話。雙人接梗的 dialogue 物件請加 mascot_cue（男 dog、女 cat）與 interaction_id；同一組相鄰互動使用相同 interaction_id。
 - 不可合併不同幕次，不可把多幕掛在同一張投影片。
 - {("這是超標修整任務：以目前已接受版本為基礎，優先刪除重複背景、同義反覆與冗長轉場，將本幕縮短至預算內；必須保留原稿中的核心命題、重要數字與日期、因果、反方解釋、案例、風險及不確定性。不得只刪句尾或截斷段落。" if compact else ("這是補強任務：保留已接受的內容，只補足本幕，不可刪除或縮短已接受口播。" if repair else "這是首次濃縮任務。"))}
-- 只輸出合法 JSON：{{"slides":[{{"big":"完整主標","lines":[],"layout":"evidence","flow_steps":[],"metrics":[],"chart":null,"visual_type":"broll","composition":"full_bleed","visual_query":"specific English documentary footage search terms","visual_prompt":"realistic documentary photography","motion":"slow_zoom_in","overlay_text":"","emphasis_words":[],"source_sections":["原始幕標題"],"dialogue":[{{"role":"男","mascot_cue":"dog","interaction_id":"exchange_01","text":"實質口播"}}]}}]}}
+- 只輸出合法 JSON：{{"slides":[{{"big":"完整主標","lines":[],"layout":"evidence","flow_steps":[],"metrics":[],"chart":null,"visual_type":"broll","composition":"full_bleed","visual_query":"specific English documentary footage search terms","visual_prompt":"realistic documentary photography","motion":"auto","overlay_text":"","emphasis_words":[],"source_sections":["原始幕標題"],"dialogue":[{{"role":"男","mascot_cue":"dog","interaction_id":"exchange_01","text":"實質口播"}}]}}]}}
 - 只回傳本次指定幕次的 slides，不要重送其他章節或整集 opening/closing。
 
 【目前已接受內容（只供避免重複；不可刪改）】
