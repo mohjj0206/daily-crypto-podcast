@@ -44,6 +44,17 @@ class ContextualReactionTimelineTests(unittest.TestCase):
         self.assertGreater(result["cat"][0]["start"], 0.3)
         self.assertGreater(result["cat"][1]["start"], 9.0)
 
+    def test_quantum_and_major_security_risks_trigger_serious_host_attention(self):
+        events = [{
+            "start_seconds": 0.0,
+            "end_seconds": 3.0,
+            "text": "量子威脅值得認真處理，但這不代表比特幣已經遭到破解。",
+        }]
+        speakers = {"F": [(0.0, 3.0)], "M": [(0.0, 3.0)]}
+        result = build_reaction_intervals(events, speakers)
+        self.assertEqual(result["cat"][0]["triggers"], ["critical_risk"])
+        self.assertEqual(result["dog"][0]["triggers"], ["critical_risk"])
+
     def test_reaction_begins_near_the_trigger_phrase_not_sentence_start(self):
         events = [{
             "start_seconds": 0.0,
