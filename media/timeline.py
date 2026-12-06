@@ -135,21 +135,35 @@ def extract_dialogues_and_slide_anchors(script, slide_count, normalize_dialogue=
         if not match:
             continue
         raw_dialogue_text = match.group(2).strip()
-        marker_matches = list(slide_anchor_pattern.finditer(raw_dialogue_text))
-        dialogue_text = slide_anchor_pattern.sub("", raw_dialogue_text).strip()
-        if normalize_dialogue is not None:
-            dialogue_text = normalize_dialogue(dialogue_text)
-        if not dialogue_text:
-            continue
+        # 腳本模型偶爾會把下一位主持人的「女：／男：」接在同一行，
+        # 造成前一位 TTS 把角色標記一起唸出、字幕也把標記顯示出來。
+        # 在 TTS 合成前先切回真正的逐句雙主持人片段，讓語音、字幕與嘴型
+        # 共用正確的 speaker timeline，而不是只在字幕端隱藏標籤。
+        inline_speaker_pattern = re.compile(
+            r"(?<=[。！？!?；;，,、\\s])(男|女)[：:]"
+        )
+        inline_markers = list(inline_speaker_pattern.finditer(raw_dialogue_text))
+        dialogue_parts = [(match.group(1), raw_dialogue_text[:inline_markers[0].start()].strip())] if inline_markers else [(match.group(1), raw_dialogue_text)]
+        for marker_index, marker in enumerate(inline_markers):
+            part_end = inline_markers[marker_index + 1].start() if marker_index + 1 < len(inline_markers) else len(raw_dialogue_text)
+            dialogue_parts.append((marker.group(1), raw_dialogue_text[marker.end():part_end].strip()))
 
-        for marker_match in marker_matches:
-            slide_number = int(marker_match.group(1))
-            if 1 <= slide_number <= slide_count:
-                first_anchor_dialogue_indexes.setdefault(
-                    slide_number, len(dialogues)
-                )
-                break
-        dialogues.append((match.group(1), dialogue_text))
+        for role, raw_part in dialogue_parts:
+            marker_matches = list(slide_anchor_pattern.finditer(raw_part))
+            dialogue_text = slide_anchor_pattern.sub("", raw_part).strip()
+            if normalize_dialogue is not None:
+                dialogue_text = normalize_dialogue(dialogue_text)
+            if not dialogue_text:
+                continue
+
+            for marker_match in marker_matches:
+                slide_number = int(marker_match.group(1))
+                if 1 <= slide_number <= slide_count:
+                    first_anchor_dialogue_indexes.setdefault(
+                        slide_number, len(dialogues)
+                    )
+                    break
+            dialogues.append((role, dialogue_text))
 
     ordered_anchor_points = []
     last_dialogue_index = -1
