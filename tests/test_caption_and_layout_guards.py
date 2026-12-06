@@ -2,7 +2,7 @@
 import inspect
 import unittest
 
-from media import broadcast_subtitles, main_renderer, short_renderer, slide_capture, slide_renderer
+from media import broadcast_subtitles, main_renderer, short_renderer, slide_capture, slide_renderer, story_capture
 from media.subtitles import highlight_ass_keywords
 
 
@@ -54,6 +54,27 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
         self.assertIn("validate_caption_timeline(", source)
         self.assertIn("Daily Shorts TTS Sync", source)
         self.assertIn("tolerance=0.025", source)
+
+    def test_all_rendered_subtitles_use_1_1x_current_size_and_pixel_guards(self):
+        from media import avatar_compositor, tutorial_short
+        scale_source = inspect.getsource(avatar_compositor._scale_ass_font_sizes)
+        self.assertIn("factor=0.88", scale_source)
+        short_source = inspect.getsource(short_renderer.render_short_video)
+        self.assertIn("ImageFont.truetype(get_system_font_path(), 60)", short_source)
+        self.assertIn("validate_caption_widths(", short_source)
+        self.assertIn('_scale_ass_font_sizes("subs_short.ass", 0.88)', short_source)
+        tutorial_source = inspect.getsource(tutorial_short.render_tutorial_short)
+        self.assertIn("max_width=10, shrink_limit=10", tutorial_source)
+        self.assertIn('_scale_ass_font_sizes("tutorial_short.ass", 0.88)', tutorial_source)
+
+    def test_daily_main_story_capture_writes_the_checkpoint_audit_contract(self):
+        capture_source = inspect.getsource(story_capture.render_slide_video)
+        self.assertIn("if audit_path:", capture_source)
+        self.assertIn('"slide_metadata"', capture_source)
+        self.assertIn('"effective_layout"', capture_source)
+        renderer_source = inspect.getsource(main_renderer.render_main_video)
+        self.assertIn('audit_path="daily_slide_layout_audit.jsonl"', renderer_source)
+        self.assertIn('with open("daily_slide_layout_audit.jsonl", "w"', renderer_source)
 
     def test_shorts_adaptive_fit_has_a_compact_overflow_fallback(self):
         source = inspect.getsource(short_renderer.render_short_video)

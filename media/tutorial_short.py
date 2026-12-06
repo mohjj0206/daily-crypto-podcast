@@ -71,7 +71,7 @@ def render_tutorial_short(tutorial, *, dependencies):
             "end_seconds": round(segment_end, 3), "text": spoken,
         })
         clean = presentation.strip_bracket_tags(re.sub(r"[{}\\]", "", spoken))
-        chunks = split_short_subtitle_text(clean, max_width=11, shrink_limit=11)
+        chunks = split_short_subtitle_text(clean, max_width=10, shrink_limit=10)
         timed_chunks = allocate_single_line_caption_events(
             [chunk for chunk, _scale in chunks],
             segment_start,
@@ -311,7 +311,7 @@ requestAnimationFrame(updateCatNodReaction);
                 )
         finally:
             browser.close()
-    _scale_ass_font_sizes("tutorial_short.ass", 0.8)
+    _scale_ass_font_sizes("tutorial_short.ass", 0.88)
     speech_duration = mux_video_audio(
         "tutorial_short_visual.mp4", "tutorial_short.mp3", "tutorial_short.mp4",
         video_filter="ass=tutorial_short.ass",

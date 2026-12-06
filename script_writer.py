@@ -117,12 +117,32 @@ def load_cached_script():
     required = (
         "script_structure_version", "part1_raw", "part2_raw", "full_script", "ai_title", "video_title",
         "slide_news_details", "slide_news", "slide_24h_conditions",
-        "dca_slide_caption", "dca_slide_body",
+        "dca_slide_caption", "dca_slide_body", "visual_slides", "slide_count",
     )
     if not isinstance(cached, dict) or cached.get("script_structure_version") != 2 or any(key not in cached for key in required):
         print("[REUSE_SCRIPT] 快取欄位不完整，改走正常產稿。")
         return None
-    print("[REUSE_SCRIPT] 已載入 cache_last_script.json，本集不呼叫 Gemini。")
+
+    cached_script = str(cached.get("full_script") or "")
+    cached_slides = cached.get("visual_slides")
+    if not isinstance(cached_slides, list) or not cached_slides:
+        print("[REUSE_SCRIPT] 快取缺少有效投影片清單，改走正常產稿。")
+        return None
+    cached_anchors = [int(value) for value in re.findall(r"\[SLIDE_(\d+)\]", cached_script)]
+    expected_anchors = list(range(1, len(cached_slides) + 1))
+    if cached_anchors != expected_anchors or int(cached.get("slide_count") or 0) != len(cached_slides):
+        print(
+            "[REUSE_SCRIPT] 快取逐頁錨點與投影片數量不一致，拒絕重用並重新產稿："
+            f"expected={expected_anchors}, actual={cached_anchors}, "
+            f"slides={len(cached_slides)}, declared={cached.get('slide_count')}"
+        )
+        return None
+    cached_metrics = _slide_narration_metrics(cached_script, len(cached_slides))
+    if len(cached_metrics) != len(cached_slides) or any(item.get("spoken_chars", 0) <= 0 for item in cached_metrics):
+        print("[REUSE_SCRIPT] 快取含空白口播頁面，拒絕重用並重新產稿。")
+        return None
+
+    print("[REUSE_SCRIPT] 已載入 cache_last_script.json；逐頁錨點與口播完整性通過。")
     return cached
 
 
@@ -203,7 +223,7 @@ def generate_script(mdata, dca_data, config):
                     "event_cluster_size": int(entry.get("event_cluster_size") or 1),
                     "event_sources": list(entry.get("event_sources") or [entry.get("source_name") or ""]),
                 })
-        cached_matches = list(re.finditer(r"\\[SLIDE_(\\d+)\\]", cached_script))
+        cached_matches = list(re.finditer(r"\[SLIDE_(\d+)\]", cached_script))
         cached_slide_rows = []
         for anchor_index, match in enumerate(cached_matches):
             slide_number = int(match.group(1))
@@ -819,7 +839,7 @@ def generate_script(mdata, dca_data, config):
             "event_cluster_size": int(entry.get("event_cluster_size") or 1),
             "event_sources": list(entry.get("event_sources") or [entry.get("source_name") or ""]),
         })
-    anchor_matches = list(re.finditer(r"\\[SLIDE_(\\d+)\\]", full_script))
+    anchor_matches = list(re.finditer(r"\[SLIDE_(\d+)\]", full_script))
     slide_report_rows = []
     for anchor_index, match in enumerate(anchor_matches):
         slide_number = int(match.group(1))

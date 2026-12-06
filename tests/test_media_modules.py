@@ -113,12 +113,12 @@ class AvatarCompositorSubtitleScalingTests(unittest.TestCase):
                     "Format: Name, Fontname, Fontsize, PrimaryColour\n"
                     "Style: Default,Arial,40,&H00FFFFFF\n"
                 )
-            _scale_ass_font_sizes(path, 0.8)
+            _scale_ass_font_sizes(path, 0.88)
             first = open(path, "r", encoding="utf-8").read()
-            _scale_ass_font_sizes(path, 0.8)
+            _scale_ass_font_sizes(path, 0.88)
             second = open(path, "r", encoding="utf-8").read()
             self.assertEqual(first, second)
-            self.assertIn("Style: Default,Arial,32,", second)
+            self.assertIn("Style: Default,Arial,35,", second)
 
 
 class MainRendererModuleTests(unittest.TestCase):

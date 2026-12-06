@@ -270,7 +270,7 @@ def _wait_for_broll_image(page):
     return state
 
 
-def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser, page_label, coin_context='', frame_count=None, output_path=None):
+def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser, page_label, coin_context='', frame_count=None, output_path=None, audit_path=None):
     total_started_at = time.monotonic()
     capture_speed = _capture_speed()
     target_frame_count = (
@@ -544,6 +544,26 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
                 visibleTargets:visibleTargets().length, overflowDetails:[...containerOverflowDetails, ...overflowDetails]};
             }""")
             print("[STORY_SLIDE_LAYOUT_AUDIT] " + _serialize_layout_audit(layout_audit))
+            if audit_path:
+                effective_layout = str(
+                    slide.get("layout") or slide.get("layout_type")
+                    or slide.get("role") or "storyboard"
+                )
+                audit_record = dict(layout_audit)
+                audit_record.update({
+                    "slide": int(idx),
+                    "passed": bool(layout_audit.get("passed")),
+                    "audit_source": "shared_story_capture",
+                    "slide_metadata": {
+                        "effective_layout": effective_layout,
+                        "visual_type": str(slide.get("visual_type") or "native"),
+                        "composition": str(slide.get("composition") or "none"),
+                        "title": str(slide.get("title") or slide.get("big") or ""),
+                    },
+                })
+                with open(audit_path, "a", encoding="utf-8") as audit_file:
+                    audit_file.write(json.dumps(audit_record, ensure_ascii=False) + "\n")
+                print("[SLIDE_LAYOUT_AUDIT] " + _serialize_layout_audit(audit_record))
             if not layout_audit.get("passed"):
                 raise RuntimeError(
                     f"[Minimal] 第 {idx + 1} 頁簡報內容超出下方 20% 安全區：{layout_audit}"

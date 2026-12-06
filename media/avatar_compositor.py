@@ -5,7 +5,7 @@ import time
 
 from media.production_telemetry import record_stage
 
-def _scale_ass_font_sizes(path, factor=0.8):
+def _scale_ass_font_sizes(path, factor=0.88):
     """Scale ASS style font sizes once; missing optional subtitle files are harmless."""
     if not path:
         return
@@ -181,7 +181,7 @@ def mux_speaker_avatars(
             add_input(f"{speaker}_ring", assets[f"{speaker}_ring"])
 
     safe_video = "crop=iw:trunc(ih*0.8/2)*2:0:0,pad=iw:ih*1.25:0:0:color=0x090d16"
-    _scale_ass_font_sizes(subtitle_path, 0.8)
+    _scale_ass_font_sizes(subtitle_path, 0.88)
     subtitle = escape_filter_path(subtitle_path)
     filters = [f"[0:v]{safe_video},ass='{subtitle}'[v_sub]"]
     avatar_size = int(round((avatar_size or max(72, round(int(video_height) * 0.135))) * 1.2))
@@ -483,7 +483,7 @@ def mux_vertical_speaker_avatars(
     safe_video = "crop=iw:trunc(ih*0.8/2)*2:0:0,pad=iw:ih*1.25:0:0:color=0x090d16"
     base_filter = f"[0:v]{safe_video}"
     if subtitle_path:
-        _scale_ass_font_sizes(subtitle_path, 0.8)
+        _scale_ass_font_sizes(subtitle_path, 0.88)
         base_filter += f",ass='{escape_filter_path(subtitle_path)}'"
     filters = [
         f"{base_filter}[v_base]",

@@ -15,7 +15,7 @@ import time
 from media.ffmpeg_utils import verify_media_output
 from media.branding import create_short_outro_video, normalize_short_audio_for_concat
 from media.timeline import NarrationTimeline
-from media.subtitles import allocate_single_line_caption_events, clean_caption_text, highlight_ass_keywords, validate_caption_timeline
+from media.subtitles import allocate_single_line_caption_events, clean_caption_text, highlight_ass_keywords, validate_caption_timeline, validate_caption_widths
 from media.production_core import ProductionCore
 from media.tts import DAILY_TTS_PROFILE
 from media.short_output import finalize_short_output
@@ -222,7 +222,7 @@ def render_short_video(sdata, mdata, config, *, dependencies):
         "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, "
         "MarginV, Effect, Text\n"
     )
-    short_caption_font = ImageFont.truetype(get_system_font_path(), 54)
+    short_caption_font = ImageFont.truetype(get_system_font_path(), 60)
     short_caption_measure = ImageDraw.Draw(Image.new("RGB", (1, 1)))
     short_caption_max_width = SHORT_VIDEO_WIDTH - 440
     short_subtitle_events = []
@@ -250,6 +250,10 @@ def render_short_video(sdata, mdata, config, *, dependencies):
                 short_caption_max_width,
             )
         ]
+        caption_width_audit = validate_caption_widths(
+            short_caption_measure, subtitle_chunks, short_caption_font,
+            short_caption_max_width, label="Daily Shorts",
+        )
         timed_chunks = allocate_single_line_caption_events(
             subtitle_chunks,
             subtitle_time,
@@ -783,7 +787,7 @@ window.fitShortLayout = () => {{
         finally:
             browser.close()
 
-    _scale_ass_font_sizes("subs_short.ass", 0.8)
+    _scale_ass_font_sizes("subs_short.ass", 0.88)
     mux_command = [
         "ffmpeg", "-y", "-i", "short_visual.mp4", "-i", "short_audio.wav",
         "-vf", "ass=subs_short.ass",

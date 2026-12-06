@@ -216,6 +216,36 @@ def split_caption_by_pixel_width(draw, text, font, max_width):
     return lines or ([str(text).strip()] if str(text or "").strip() else [])
 
 
+def validate_caption_widths(draw, lines, font, max_width, *, label="subtitle"):
+    """Fail before muxing if any rendered single-line caption exceeds its safe pixel width."""
+    checked = []
+    overflows = []
+    for index, line in enumerate(lines or [], 1):
+        value = str(line or "").strip()
+        if not value:
+            continue
+        if "\n" in value or "\r" in value:
+            overflows.append({"line": index, "reason": "embedded_line_break", "text": value[:80]})
+            continue
+        bounds = draw.textbbox((0, 0), value, font=font)
+        width = max(0, int(bounds[2] - bounds[0]))
+        checked.append(width)
+        if width > float(max_width) + 1:
+            overflows.append({
+                "line": index, "width_px": width,
+                "max_width_px": round(float(max_width), 1), "text": value[:80],
+            })
+    if overflows:
+        raise RuntimeError(
+            f"{label} 字幕超出安全寬度，拒絕輸出可能裁切的字幕：{overflows[:5]}"
+        )
+    return {
+        "line_count": len(checked),
+        "max_line_width_px": max(checked, default=0),
+        "safe_width_px": round(float(max_width), 1),
+    }
+
+
 def wrap_by_width(draw, text, font, max_width):
     wrapped_lines = []
     for paragraph in text.split("\n"):

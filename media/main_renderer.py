@@ -16,7 +16,7 @@ from media.ffmpeg_utils import verify_media_output
 from media.episode_assembly import assemble_episode_segments
 from media.branding import create_intro_frame, prepare_intro_audio, probe_video_frame_count, render_intro_video
 from media.timeline import NarrationTimeline
-from media.subtitles import allocate_single_line_caption_events, split_caption_by_pixel_width, validate_caption_timeline
+from media.subtitles import allocate_single_line_caption_events, split_caption_by_pixel_width, validate_caption_timeline, validate_caption_widths
 from media.subtitles import highlight_ass_keywords
 from media.slide_motion import resolve_slide_motion, resolve_slide_transition
 from media.production_core import ProductionCore
@@ -73,6 +73,9 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     from media.story_capture import render_slide_video
 
     render_started_at = time.monotonic()
+    # Never let a prior invocation's last audit row satisfy the current slide.
+    with open("daily_slide_layout_audit.jsonl", "w", encoding="utf-8"):
+        pass
     Image = dependencies["Image"]
     ImageDraw = dependencies["ImageDraw"]
     ImageFont = dependencies["ImageFont"]
@@ -289,6 +292,10 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             )
 
         sub_segments = [re.sub(r'\s+', ' ', segment).strip() for segment in sub_segments if segment.strip()]
+        caption_width_audit = validate_caption_widths(
+            caption_measure, sub_segments, caption_font, caption_max_width,
+            label="Daily Main",
+        )
         # 所有節目共用同一個逐行字幕時間分配器；一個事件只輸出一行。
         timed_segments = allocate_single_line_caption_events(
             sub_segments,
@@ -856,6 +863,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                         coin_context="BTC ETH SOL XRP",
                         frame_count=max(1, round(slide_durations[idx - 1] * VIDEO_FPS)),
                         output_path=f"p{idx}.mp4",
+                        audit_path="daily_slide_layout_audit.jsonl",
                     ),
                     output_path=f"p{idx}.mp4",
                     context="Daily Main",
