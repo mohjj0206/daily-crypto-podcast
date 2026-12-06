@@ -140,7 +140,7 @@ def extract_dialogues_and_slide_anchors(script, slide_count, normalize_dialogue=
         # 在 TTS 合成前先切回真正的逐句雙主持人片段，讓語音、字幕與嘴型
         # 共用正確的 speaker timeline，而不是只在字幕端隱藏標籤。
         inline_speaker_pattern = re.compile(
-            r"(?<=[。！？!?；;，,、\\s])(男|女)[：:]"
+            r"(?<=[。！？!?；;，,、\s])(男|女)[：:]"
         )
         inline_markers = list(inline_speaker_pattern.finditer(raw_dialogue_text))
         dialogue_parts = [(match.group(1), raw_dialogue_text[:inline_markers[0].start()].strip())] if inline_markers else [(match.group(1), raw_dialogue_text)]
