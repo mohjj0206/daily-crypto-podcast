@@ -60,7 +60,7 @@ from media.avatar_compositor import (mux_speaker_avatars as _mux_speaker_avatars
 
 from scripts.content_integrity import build_integrity_report, write_integrity_report, update_integrity_report
 
-from scripts.prebuilt_story import load_prebuilt_story, _mascot_banter_metrics
+from scripts.prebuilt_story import load_prebuilt_story, _mascot_banter_metrics, validate_channel_stance
 from scripts.mini_story_checkpoint import StoryCheckpoint
 
 from scripts.story_research import (
@@ -946,6 +946,11 @@ def build_custom_story(material, prices):
             )
         story = _normalize_story(
             json.dumps(data, ensure_ascii=False), [], prices, require_source=True
+        )
+        stance_metrics = validate_channel_stance(story)
+        print(
+            "[Minimal] 頻道立場檢查："
+            + ("本集涉及比特幣，已自然表達長期立場。" if stance_metrics["channel_stance_required"] else "本集主題不需硬帶入比特幣立場。")
         )
         required_sections = _extract_source_sections(material)
         missing = [
