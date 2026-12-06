@@ -26,6 +26,21 @@ from media.shorts_layout import SHORTS_SUBTITLE_BASELINE_RATIO, shorts_subtitle_
 
 
 
+def _ensure_bitcoin_short_stance(script, bitcoin_topic):
+    """Keep a concise, evidence-conscious channel position in Bitcoin-led Shorts."""
+    text = str(script or "").strip()
+    if not bitcoin_topic:
+        return text
+    stance_pattern = (
+        r"長期相信比特幣|比特幣.{0,12}(長期價值|長期發展|值得長期)|"
+        r"支持比特幣.{0,12}長期|長期持有.{0,10}比特幣|長期持有"
+    )
+    if re.search(stance_pattern, text):
+        return text
+    addition = "男：我們支持比特幣長期發展，也鼓勵理性長期持有。"
+    return (text + "\n" + addition).strip() if text else addition
+
+
 def _build_short_speaker_timeline(short_segments, short_dialogues):
     """依共用旁白時鐘建立 Shorts 雙主持人狀態時間軸。"""
     narration_timeline = NarrationTimeline()
@@ -137,11 +152,11 @@ def render_short_video(sdata, mdata, config, *, dependencies):
             f"男：{headline_for_short}，這是本集最值得追查的核心問題。\n"
             f"女：{short_core_conflict[:70]}。完整證據與反方分析，請看今天的正片。"
         )
-        if bitcoin_topic and not re.search(r"長期相信比特幣|比特幣.{0,10}長期價值|支持比特幣.{0,10}長期|長期持有", raw_short_script):
-            raw_short_script += "\n男：本汪相信比特幣值得用長期視角看待，但每次風險都要用證據面對。"
         print("[REUSE_SCRIPT] Shorts 使用快取頭條，不呼叫 Gemini。")
     else:
         raw_short_script = script_writer.call_gemini(short_prompt)
+    if not is_test:
+        raw_short_script = _ensure_bitcoin_short_stance(raw_short_script, bitcoin_topic)
     cc = OpenCC("s2twp")
     short_dialogues = []
     for line in raw_short_script.splitlines():
