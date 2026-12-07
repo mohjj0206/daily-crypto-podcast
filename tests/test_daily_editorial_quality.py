@@ -72,6 +72,22 @@ class DailyEditorialQualityTests(unittest.TestCase):
         self.assertIn('f"恐慌貪婪 {int(fng_num)}"', source)
         self.assertNotIn('elif fng_num is not None:', source)
 
+    def test_daily_tts_preserves_decimal_percentage_digits(self):
+        spoken = presentation.pronounce_for_tts("回撤達到46.75%的殘酷跌勢")
+        self.assertEqual(spoken, "回撤達到百分之四十六點七五的殘酷跌勢")
+
+    def test_chart_typography_uses_smaller_titles_and_larger_data_labels(self):
+        from chart_maker import (
+            TECH_CHART_TITLE_FONT_SIZE, TECH_CHART_TICK_FONT_SIZE,
+            TECH_CHART_ANNOTATION_FONT_SIZE, EDITORIAL_CHART_TITLE_FONT_SIZE,
+            EDITORIAL_CHART_TICK_FONT_SIZE,
+        )
+        self.assertEqual(TECH_CHART_TITLE_FONT_SIZE, 12)
+        self.assertEqual(EDITORIAL_CHART_TITLE_FONT_SIZE, 12)
+        self.assertGreaterEqual(TECH_CHART_TICK_FONT_SIZE, 18)
+        self.assertGreaterEqual(EDITORIAL_CHART_TICK_FONT_SIZE, 18)
+        self.assertGreater(TECH_CHART_ANNOTATION_FONT_SIZE, TECH_CHART_TITLE_FONT_SIZE)
+
     def test_fear_greed_fallback_handles_missing_api_key_without_name_error(self):
         with patch("data.prices.fetch_json", side_effect=RuntimeError("offline")), patch.dict(
             os.environ, {"COINMARKETCAP_API_KEY": ""}, clear=False
