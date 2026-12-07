@@ -1,0 +1,46 @@
+name: TTS Voice Audition
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tts-voice-audition
+  cancel-in-progress: false
+
+jobs:
+  audition:
+    name: Generate comparable Traditional Chinese voice samples
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Generate voice audition samples
+        env:
+          GOOGLE_TTS_KEY: ${{ secrets.GOOGLE_TTS_KEY }}
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+          TTS_AUDITION_OUTPUT_DIR: tts_voice_audition
+        run: python scripts/tts_voice_audition.py
+
+      - name: Upload audition MP3s and comparison report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: tts-voice-audition-${{ github.run_number }}
+          path: tts_voice_audition/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Add audition summary
+        if: ${{ always() && hashFiles('tts_voice_audition/README.md') != '' }}
+        run: cat tts_voice_audition/README.md >> "$GITHUB_STEP_SUMMARY"
