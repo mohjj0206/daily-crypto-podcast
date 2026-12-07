@@ -564,6 +564,7 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
             "edge_risk": bool(occupancy.get("edge_risk")),
             "subtitle_safe_zone_overlap": bool(occupancy.get("subtitle_safe_zone_overlap")),
             "ocr_word_count": int(typography.get("ocr_word_count") or 0),
+            "ocr_text_items": typography.get("ocr_text_items") or [],
             "ocr_confidence_mean": typography.get("ocr_confidence_mean"),
             "minimum_glyph_height_px_estimate": typography.get("minimum_glyph_height_px_estimate"),
             "median_glyph_height_px_estimate": typography.get("median_glyph_height_px_estimate"),
