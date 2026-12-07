@@ -4,6 +4,7 @@ import unittest
 
 from scripts.notebooklm_sync import (
     build_research_packet,
+    build_notebooklm_research_prompt,
     extract_urls,
 )
 
@@ -43,6 +44,16 @@ class NotebookLmSyncTests(unittest.TestCase):
         self.assertIn("可驗證事實", packet)
         self.assertIn("https://example.com/source", packet)
         self.assertIn("本集研究內容", packet)
+
+    def test_research_prompt_requires_source_citations_and_separates_fact_from_analysis(self):
+        prompt = build_notebooklm_research_prompt(
+            "mini_story", "量子威脅", ["https://example.com/report"]
+        )
+        self.assertIn("來源未能證實", prompt)
+        self.assertIn("【事實】", prompt)
+        self.assertIn("【分析】", prompt)
+        self.assertIn("https://example.com/report", prompt)
+        self.assertIn("Mini Story", prompt)
 
     def test_packet_truncation_stays_under_api_byte_limit(self):
         packet, _ = build_research_packet(
