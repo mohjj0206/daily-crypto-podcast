@@ -70,11 +70,11 @@ _WRONG_DOG_NAME = re.compile(r"位元[汪犬]")
 # B 方案：一般分析接近 1.2x；重要數據與嚴肅風險保留較長閱讀／理解節奏。
 # 速度與音高／停頓一起調整，避免只加快語速卻失去角色情緒。
 _EMOTION = {
-    "excited": {"rate": "120%", "pitch": "+3.2st", "break": "120ms"},
-    "serious": {"rate": "104%", "pitch": "-2.0st", "break": "280ms"},
-    "data": {"rate": "102%", "pitch": "+0.5st", "break": "260ms"},
-    "analytical": {"rate": "120%", "pitch": "+1.0st", "break": "150ms"},
-    "debate": {"rate": "112%", "pitch": "+2.6st", "break": "120ms"},
+    "excited": {"rate": "120%", "pitch": "+4.0st", "break": "90ms"},
+    "serious": {"rate": "104%", "pitch": "-2.8st", "break": "360ms"},
+    "data": {"rate": "102%", "pitch": "-0.5st", "break": "310ms"},
+    "analytical": {"rate": "120%", "pitch": "+1.2st", "break": "190ms"},
+    "debate": {"rate": "112%", "pitch": "+3.4st", "break": "100ms"},
 }
 _EMOTION_TAG = re.compile(r"\[(excited|serious|data|analytical|debate)\]")
 _NUMBER = re.compile(r"\$?\d{1,3}(?:,\d{3})+(?:\.\d+)?%?|\$?\d+(?:\.\d+)?%?")
