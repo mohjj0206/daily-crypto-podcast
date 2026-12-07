@@ -422,6 +422,17 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
         output_path, actual_frames / float(fps), media_role=media_role,
     )
     pixel_audit_available = bool(pixel_audit.get("available"))
+    if not pixel_audit_available:
+        raise RuntimeError(
+            "Revideo production pixel audit is unavailable; refusing to publish an unverified scene: "
+            + ", ".join(pixel_audit.get("warnings", []))
+        )
+    if pixel_audit.get("passed") is not True:
+        raise RuntimeError(
+            "Revideo production pixel audit failed for slide {}: {}".format(
+                slide_index, ", ".join(pixel_audit.get("warnings", [])) or "rendered text/geometry validation failed"
+            )
+        )
     overflow_details = [
         {"code": warning, "message": warning}
         for warning in pixel_audit.get("warnings", [])
