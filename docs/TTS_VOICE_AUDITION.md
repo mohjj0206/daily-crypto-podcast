@@ -30,7 +30,7 @@ Google 官方目前將 Chirp 3 HD 中文列為 `cmn-CN`（中國普通話），�
 
 ## 正式流程隔離
 
-本流程只生成試聽檔與比較報告，不會修改正式 TTS 設定、Daily／Mini Story 製片流程、字幕或時間軸，也不會上傳 YouTube。只有在聽完並選定音色後，才另行評估正式導入。
+試音 workflow 本身只生成試聽檔與比較報告，不會直接修改正式製片流程或上傳 YouTube。正式採用規格與後續正式整合狀態，請以下方「正式採用規格」為準。
 
 
 ## 正式採用規格（2026-12-07）
@@ -41,7 +41,7 @@ Google 官方目前將 Chirp 3 HD 中文列為 `cmn-CN`（中國普通話），�
 - 以太喵：Google Cloud `cmn-TW-Wavenet-A`。
 - Daily、Mini Story、Special Topic：Google 原生 `speakingRate=1.2`。
 - 正式節目一律使用 SSML；情緒只調整音高、停頓及重點強調，不覆蓋全節目 1.2 倍語速。
-- Mini Story 與 Special Topic 會輸出逐句語音交付報告，記錄情緒分類、主持角色、設定聲線及 ffprobe 實測音檔秒數；Daily 保留既有報告。
+- Mini Story、Special Topic 與 Evergreen Tutorial 主片／Shorts 會輸出逐句語音交付報告，記錄情緒分類、主持角色、設定聲線及 ffprobe 實測音檔秒數；Daily 保留既有報告。
 - 報告會隨各節目的 production diagnostics artifact 一併保存。
 
 這次正式導入會保留既有逐句實測音檔秒數作為字幕、主持人動畫及投影片時間軸依據；不使用 1/1.2 推算時間，也不改動節目內容與視覺製作規則。
