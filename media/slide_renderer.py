@@ -6,7 +6,7 @@ import json
 import os
 
 from media.slide_capture import capture_slide_video
-from media.slide_motion import MOTION_CSS, build_motion_script
+from media.slide_motion import MOTION_CSS, build_motion_script, build_scene_motion_attributes
 from media.visual_composition import VISUAL_PANEL_CSS, build_visual_panel_markup
 from media.slide_design import (
     SLIDE_DESIGN_CSS,
@@ -48,6 +48,7 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
 
     slide_data = dict(slide_data or {})
     slide_data.update(normalize_slide_design(slide_data, idx))
+    scene_motion_attributes = build_scene_motion_attributes(slide_data)
     design = slide_data.get("visual_elements") or {}
     layout_type = slide_data.get("layout_type")
     highlights = slide_data.get("highlights", [])
@@ -1407,7 +1408,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
 </style>
 </head>
 <body>
-<div class="slide-stage kinetic scene-{(idx - 1) % 4} style-{html.escape(str(slide_data.get("visual_style") or "editorial"))}{' has-broll' if broll_markup else ''}" style="--pace:{pace:.2f}s;--mvrv-pct:{mvrv_pct}%;--slide-duration:{max(0.1, float(slide_data.get("overlay_duration") or dur_sec)):.3f}s;">
+<div class="slide-stage kinetic scene-{(idx - 1) % 4} style-{html.escape(str(slide_data.get("visual_style") or "editorial"))}{' has-broll' if broll_markup else ''}" {scene_motion_attributes} style="--pace:{pace:.2f}s;--mvrv-pct:{mvrv_pct}%;--slide-duration:{max(0.1, float(slide_data.get("overlay_duration") or dur_sec)):.3f}s;">
 {broll_markup}
 <header class="ticker" aria-label="即時行情狀態列">{ticker_markup}</header>
 <main class="{frame_class}" style="--accent:{accent}" aria-label="{label_markup}">
