@@ -45,6 +45,24 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Ensure Revideo headless renderer runtime
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+        run: |
+          set -euo pipefail
+          GLOBAL_NODE_MODULES="$(npm root -g)"
+          if [ ! -d "$GLOBAL_NODE_MODULES/@revideo/renderer" ]; then
+            npm install --global --no-audit --no-fund \
+              @revideo/core@0.11.0 @revideo/2d@0.11.0 \
+              @revideo/renderer@0.11.0 typescript@5
+          else
+            echo "[Revideo] Production image already contains the pinned runtime."
+          fi
+          if ! command -v nscd >/dev/null 2>&1; then
+            apt-get update
+            apt-get install -y --no-install-recommends nscd
+          fi
+
       - name: Configure Git safe directory for container workspace
         run: |
           set -euo pipefail
