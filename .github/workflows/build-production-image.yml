@@ -10,8 +10,11 @@ on:
       - ".github/workflows/build-production-image.yml"
       - "revideo_engine/**"
       - "media/revideo_renderer.py"
+      - "media/revideo_visual_audit.py"
+      - "media/production_quality_audit.py"
       - "media/story_capture.py"
       - "scripts/revideo_smoke_test.py"
+      - "tests/test_revideo*.py"
   pull_request:
     branches:
       - main
@@ -21,8 +24,11 @@ on:
       - ".github/workflows/build-production-image.yml"
       - "revideo_engine/**"
       - "media/revideo_renderer.py"
+      - "media/revideo_visual_audit.py"
+      - "media/production_quality_audit.py"
       - "media/story_capture.py"
       - "scripts/revideo_smoke_test.py"
+      - "tests/test_revideo*.py"
   workflow_dispatch:
 
 concurrency:
