@@ -96,7 +96,8 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_
         "layout": layout,
         "role": _text(direction.get("narrative_role") or scene.get("narrative_role"), 32),
         "motion": _text(direction.get("motion") or scene.get("motion"), 32),
-        "revealMotion": _text(direction.get("reveal_motion"), 32),
+        "revealMotion": _text(direction.get("reveal_motion") or scene.get("reveal_motion"), 32),
+        "visualBeat": _text(direction.get("visual_beat") or scene.get("visual_beat"), 48),
         "mediaRole": media_role,
         "source": _text(design.get("source") or scene.get("source") or scene.get("source_name"), 90),
         "quote": _text(
