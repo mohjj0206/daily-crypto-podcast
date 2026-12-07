@@ -25,6 +25,30 @@ from media.broll_query import build_search_queries
 from scripts.mini_story_checkpoint import StoryCheckpoint
 
 
+def _daily_coin_context(title, body):
+    """Only show coin marks when a specific asset is central to this slide."""
+    title_text = str(title or "").upper()
+    body_text = str(body or "").upper()
+    assets = (
+        ("BTC", r"\\bBTC\\b|比特幣"),
+        ("ETH", r"\\bETH\\b|以太坊|以太幣"),
+        ("SOL", r"\\bSOL\\b|SOLANA"),
+        ("XRP", r"\\bXRP\\b|瑞波"),
+        ("ADA", r"\\bADA\\b|CARDANO|艾達"),
+        ("BNB", r"\\bBNB\\b|幣安幣"),
+    )
+    selected = [
+        ticker for ticker, pattern in assets
+        if re.search(pattern, title_text, re.IGNORECASE)
+    ]
+    if not selected:
+        selected = [
+            ticker for ticker, pattern in assets
+            if len(re.findall(pattern, body_text, re.IGNORECASE)) >= 2
+        ]
+    return " ".join(selected[:2])
+
+
 def _verify_rendered_video_duration(video_path, expected_duration, tolerance=1.25):
     """Backward-compatible wrapper for final MP4 stream and timeline validation."""
     return verify_media_output(
