@@ -17,7 +17,21 @@ LEGACY_LAYOUTS = {
 RENDER_LAYOUTS = {"quote_impact":"impact_quote","versus_split":"versus_clash","news_highlight":"news_highlight","metric_cards":"metric_cards","process_flow":"process_flow","timeline":"timeline_visual","bar_comparison":"bar_comparison","metric_spotlight":"metric_spotlight"}
 
 def _text(value, limit=180):
-    return re.sub(r"\s+", " ", str(value or "")).strip()[:limit]
+    """Keep slide copy within its visual budget without silently cutting mid-sentence."""
+    cleaned = re.sub(r"\s+", " ", str(value or "")).strip()
+    limit = max(1, int(limit))
+    if len(cleaned) <= limit:
+        return cleaned
+    candidate = cleaned[:limit]
+    # Prefer the last complete sentence/phrase in the available space.
+    boundaries = [candidate.rfind(mark) for mark in "。！？；："]
+    boundary = max(boundaries)
+    if boundary >= max(12, int(limit * 0.55)):
+        return candidate[:boundary + 1].rstrip()
+    # If the source has no sentence boundary, show an explicit continuation
+    # marker rather than presenting an arbitrary cut as a complete statement.
+    safe = candidate[:max(1, limit - 1)].rstrip()
+    return safe + "…"
 
 def _items(value, limit=4, item_limit=120):
     if not isinstance(value, list): return []
