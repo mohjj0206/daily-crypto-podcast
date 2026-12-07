@@ -121,6 +121,7 @@ def main():
     config["research_context"] = build_research_context(
         research_report, max_chars=18000
     )
+    research_context_audit = json.loads(config["research_context"])
     config["research_assist_status"] = research_report.get("status")
     config["research_provider"] = research_report.get("research_provider", "none")
     print("[Research Handoff] " + json.dumps({
@@ -129,6 +130,8 @@ def main():
         "quality": (research_report.get("research_quality") or {}).get("status", "unknown"),
         "score": (research_report.get("research_quality") or {}).get("score"),
         "citation_count": len(research_report.get("notebooklm_citations") or []),
+        "context_chars": len(config["research_context"]),
+        "context_truncated": bool(research_context_audit.get("context_truncated")),
     }, ensure_ascii=False))
     print("[3/5] 呼叫 Gemini 生成雙人對話腳本與摘要...")
     sdata = script_writer.generate_script(mdata, dca_data, config)
