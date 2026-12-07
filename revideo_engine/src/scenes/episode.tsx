@@ -182,7 +182,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
           textAlign={'center'} textWrap={true} fontFamily={'Noto Sans CJK TC'}
           fontSize={27} fontWeight={700} lineHeight={1.22} fill={'#f7f8fa'} opacity={0}>
           {[item.time || item.date, item.label || item.title, item.detail || item.value]
-            .map(value => clean(value, 70)).filter(Boolean).join('\\n')}
+            .map(value => clean(value, 70)).filter(Boolean).join('\n')}
         </Txt>,
       );
     });
