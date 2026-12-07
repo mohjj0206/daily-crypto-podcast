@@ -99,6 +99,11 @@ jobs:
           # Daily 分幕檢查點使用同一個 workflow token 寫入專屬 GitHub Release。
           GH_TOKEN: ${{ github.token }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NOTEBOOKLM_CLIENT_ID: ${{ secrets.NOTEBOOKLM_CLIENT_ID }}
+          NOTEBOOKLM_CLIENT_SECRET: ${{ secrets.NOTEBOOKLM_CLIENT_SECRET }}
+          NOTEBOOKLM_REFRESH_TOKEN: ${{ secrets.NOTEBOOKLM_REFRESH_TOKEN }}
+          NOTEBOOKLM_PROJECT_ID: ${{ secrets.NOTEBOOKLM_PROJECT_ID }}
+          NOTEBOOKLM_NOTEBOOK_ID: ${{ secrets.NOTEBOOKLM_NOTEBOOK_ID }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
           GOOGLE_TTS_KEY: ${{ secrets.GOOGLE_TTS_KEY }}
@@ -150,6 +155,8 @@ jobs:
             content_integrity_report.json
             publish_bundle.json
             production_qa_report.json
+            daily_research_assist.json
+            daily_research_assist.md
             daily_voice_delivery_audit.json
             production_learning_report.json
             production_stage_timings.jsonl
