@@ -69,7 +69,7 @@ jobs:
           GLOBAL_NODE_MODULES="$(npm root -g)"
           REQUIRED_PACKAGES=(
             "@revideo/core" "@revideo/2d" "@revideo/ffmpeg"
-            "@revideo/renderer" "@revideo/ui" "@revideo/vite-plugin"
+            "@revideo/renderer" "@revideo/vite-plugin"
             "vite"
           )
           MISSING=0
@@ -80,7 +80,7 @@ jobs:
             fi
           done
           if [ "$MISSING" -eq 1 ]; then
-            npm install --global --no-audit --no-fund @revideo/core@0.11.0 @revideo/2d@0.11.0 @revideo/ffmpeg@0.11.0 @revideo/renderer@0.11.0 @revideo/ui@0.11.0 @revideo/vite-plugin@0.11.0 vite@8.1.2 typescript@6.0.3
+            npm install --global --no-audit --no-fund @revideo/core@0.11.0 @revideo/2d@0.11.0 @revideo/ffmpeg@0.11.0 @revideo/renderer@0.11.0 @revideo/vite-plugin@0.11.0 vite@8.1.2 typescript@6.0.3
           fi
           if ! command -v nscd >/dev/null 2>&1; then
             apt-get update
