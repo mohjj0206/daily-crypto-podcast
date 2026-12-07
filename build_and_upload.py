@@ -14,6 +14,7 @@ import broll_engine
 import youtube_uploader
 import daily_learner
 from scripts.production_research import run_daily_research_assist
+from scripts.research_context import build_research_context
 from scripts.notebooklm_studio import attach_notebooklm_studio_pages, write_studio_report
 from scripts.visual_director import apply_visual_direction, write_visual_direction_report
 from scripts.production import is_test_mode, youtube_upload_enabled
@@ -117,16 +118,9 @@ def main():
     # ── 3. 呼叫 Gemini AI 產製逐字稿與對話腳本 ────────────────
     print("[3/5] NotebookLM 來源同步與自動研究核對...")
     research_report = run_daily_research_assist(mdata)
-    research_context_packet = {
-        "research_provider": research_report.get("research_provider", "none"),
-        "research_status": research_report.get("status", "degraded"),
-        "research_quality": research_report.get("research_quality") or {},
-        "notebooklm_citations": research_report.get("notebooklm_citations") or [],
-        "research": research_report.get("research") or {},
-    }
-    config["research_context"] = json.dumps(
-        research_context_packet, ensure_ascii=False, indent=2
-    )[:18000]
+    config["research_context"] = build_research_context(
+        research_report, max_chars=18000
+    )
     config["research_assist_status"] = research_report.get("status")
     config["research_provider"] = research_report.get("research_provider", "none")
     print("[Research Handoff] " + json.dumps({
