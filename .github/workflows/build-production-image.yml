@@ -89,6 +89,7 @@ jobs:
             ln -s "$(npm root -g)" /workspace/node_modules
             python -m py_compile media/revideo_renderer.py scripts/revideo_smoke_test.py
             node --check revideo_engine/render.mjs
+            tsc --noEmit -p revideo_engine/tsconfig.json
             python -m unittest discover -s tests -p "test_revideo_renderer.py"
             python scripts/revideo_smoke_test.py
           '
