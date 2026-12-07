@@ -1,6 +1,7 @@
 """Production adapter for Revideo's headless, scene-driven renderer."""
 import hashlib
 import json
+import math
 import os
 import shutil
 import subprocess
