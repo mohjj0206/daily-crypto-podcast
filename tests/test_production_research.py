@@ -41,7 +41,7 @@ class ProductionResearchTests(unittest.TestCase):
         self.assertIn("只依據本次輸入，不可用外部記憶補造事實", prompt)
         self.assertIn("https://example.com/quantum", prompt)
         self.assertIn("這是原始口播", prompt)
-        self.assertIn("不可改寫或縮短原稿", prompt)
+        self.assertIn("不得改寫、縮短、重排或覆蓋核准口播", prompt)
         self.assertIn("source_inventory", prompt)
         self.assertIn("event_timeline", prompt)
         self.assertIn("alternative_scenarios", prompt)
