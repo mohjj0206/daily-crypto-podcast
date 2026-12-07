@@ -43,6 +43,31 @@
 
 **誠實標示：** 只有 `notebooklm_query.status=success` 且 `research_provider=notebooklm_py` 才代表該集確實取得 NotebookLM 結構化回答；Gemini fallback、原稿字串比對及來源同步都不會被冒稱為 NotebookLM 問答。
 
+## 研究整理規格與影片實際取用（Research Contract 3.0）
+
+NotebookLM 不會只收到「幫我摘要」這種泛用指令。正式問答會帶入固定的《幣看深潛》研究規格，要求依序完成：
+
+1. **來源盤點**：來源類型、發布日期、涵蓋期間、是否為同一原始稿的轉載。
+2. **事件重建**：依時間排序事件，整理背景、參與者及事件關係。
+3. **證據核對**：重要數字附單位、日期／期間、統計口徑與來源；列出來源衝突及資料缺口。
+4. **深度分析**：發生什麼、為何重要、影響傳導路徑、替代解釋與結論限制。
+5. **編輯轉譯**：提出 3～5 個可用於節目的角度，並標示適合轉成數據、比較、時間線、流程或引言的視覺形式。
+6. **反方檢查**：列出反證、不能當成事實的主張、替代情境及後續追蹤指標。
+
+研究輸出採 Research Contract 3.0 JSON，包括 `source_inventory`、`event_timeline`、`evidence_facts`、`analysis`、`source_conflicts`、`claims_to_verify`、`editorial_recommendations`、`alternative_scenarios`、`do_not_state_as_fact` 與 `watchlist`。資料不足時必須回傳空陣列或「無法確認」，不可補造內容。
+
+### 研究成果如何進入影片
+
+- **Daily**：`build_and_upload.py` 將研究結果、實際提供者、引用與品質診斷一起交給 `script_writer.py`。總編輯提示會把研究成果用於選題、事件脈絡、數據比較、反方解釋、後續觀察及視覺證據規劃；每項重要主張仍須回到當日原始資料或可辨識引用核對。研究報告不是直接貼上投影片，也不會覆蓋行情即時數據。
+- **Mini Story**：研究結果只保存為研究旁證與核對報告，並與既有口播數字／日期的確定性比對並列。**不會改寫、縮短、重排或覆蓋核准旁白**，也不會因 NotebookLM 回答而改變原有角色對話。
+- **失效降級**：NotebookLM 不可用時，Daily 可回退既有 Gemini 研究輔助；Mini Story 保留確定性來源比對。研究服務不作為影片渲染、字幕、TTS、B-roll 或上傳的硬性依賴。
+
+### 可量化的研究品質診斷
+
+新增 `scripts/notebooklm_quality.py`，以程式檢查研究報告是否具備必要欄位、核心問題、證據項目、證據來源標示及 NotebookLM 引用物件。輸出 `research_quality.score`（0–100）、`status`（pass／review）、檢查明細與待改善項目。
+
+**分數只衡量結構完整度與可追溯性，不代表內容已被證實為真，也不是投資判斷。** 缺少引用或 evidence source 的報告會標示 review；不會因分數低而阻止影片製作。Daily 的研究品質、實際研究提供者及引用數會交給腳本編輯並寫入報告，方便事後追查。
+
 ## Google 帳號與 OAuth 設定
 
 目前 API 為 Public Preview，官方文件指出此預覽支援個人 Google 帳號；Google Workspace 帳號尚未支援。

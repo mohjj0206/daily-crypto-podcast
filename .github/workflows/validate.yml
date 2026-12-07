@@ -113,6 +113,9 @@ jobs:
             scripts/text.py \
             scripts/formatting.py \
             scripts/ai_provider.py \
+            scripts/notebooklm_query.py \
+            scripts/notebooklm_quality.py \
+            scripts/production_research.py \
             scripts/production.py \
             scripts/orchestrator.py \
             scripts/production_learning.py \

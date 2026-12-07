@@ -41,7 +41,11 @@ class ProductionResearchTests(unittest.TestCase):
         self.assertIn("只依據本次輸入，不可用外部記憶補造事實", prompt)
         self.assertIn("https://example.com/quantum", prompt)
         self.assertIn("這是原始口播", prompt)
-        self.assertIn("不可改寫或縮短原稿", prompt)
+        self.assertIn("不得改寫、縮短、重排或覆蓋核准口播", prompt)
+        self.assertIn("source_inventory", prompt)
+        self.assertIn("event_timeline", prompt)
+        self.assertIn("alternative_scenarios", prompt)
+        self.assertIn("editorial_recommendations", prompt)
 
     def test_research_failure_is_reported_without_raising(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -99,6 +103,10 @@ class ProductionResearchTests(unittest.TestCase):
     def test_daily_prefers_notebooklm_cited_answer_before_gemini(self):
         answer = {
             "core_question": "本集核心問題",
+            "source_inventory": [],
+            "event_timeline": [],
+            "alternative_scenarios": [],
+            "watchlist": [],
             "evidence_facts": [{"claim": "來源事實", "value": "42", "source": "來源 1"}],
             "analysis": [],
             "claims_to_verify": [],
@@ -130,6 +138,8 @@ class ProductionResearchTests(unittest.TestCase):
                     os.chdir(old)
         self.assertEqual(report["research_provider"], "notebooklm_py")
         self.assertEqual(report["status"], "success")
+        self.assertIn("research_quality", report)
+        self.assertEqual(report["research_quality"]["status"], "pass")
         self.assertEqual(report["notebooklm_citations"][0]["source_id"], "source-1")
         notebook_query.assert_called_once()
 
@@ -161,6 +171,7 @@ class ProductionResearchTests(unittest.TestCase):
                     os.chdir(old)
         self.assertEqual(json.dumps(story, ensure_ascii=False, sort_keys=True), original)
         self.assertEqual(report["notebooklm_query_status"], "success")
+        self.assertIn("research_quality", report["research"])
         self.assertEqual(
             report["research"]["notebooklm_research"]["citations"][0]["source_id"],
             "story-source",
