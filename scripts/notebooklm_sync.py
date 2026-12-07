@@ -198,8 +198,8 @@ def build_notebooklm_research_prompt(pipeline, title, source_urls):
         "mini_story": "Mini Story 深度故事",
         "special_topic": "Special Topic 專題研究",
     }.get(pipeline, pipeline)
-    source_lines = "\\n".join(f"- {url}" for url in source_urls) or "- 請以本筆記本已匯入來源為準"
-    return "\\n".join([
+    source_lines = "\n".join(f"- {url}" for url in source_urls) or "- 請以本筆記本已匯入來源為準"
+    return "\n".join([
         "你是《幣看深潛》的嚴謹研究編輯。請只根據本筆記本已提供的來源進行研究，不要使用來源以外的記憶補足事實。",
         f"節目類型：{programme}",
         f"本集主題：{title}",
