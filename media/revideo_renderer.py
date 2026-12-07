@@ -150,9 +150,16 @@ def _select_source_media(scene_data, broll_path=None):
     has_selected_asset = "_visual_asset_path" in scene_data
     selected_asset = scene_data.get("_visual_asset_path") if has_selected_asset else None
     selected_source = str(scene_data.get("_visual_asset_source") or "")
+    chart_points = _chart_payload(scene_data.get("chart")).get("points") or []
+    animated_native_chart = (
+        not broll_path
+        and len(chart_points) >= 2
+        and "bar" in _layout(scene_data)
+        and selected_source == "native"
+    )
     source_media = (
         broll_path
-        or selected_asset
+        or (None if animated_native_chart else selected_asset)
         or (scene_data.get("chart_path") if has_selected_asset and selected_source == "native" else None)
         or (
             None if has_selected_asset
