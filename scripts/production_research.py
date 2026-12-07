@@ -206,7 +206,7 @@ Daily 需要把當日市場數據與新聞連成脈絡。避免逐條唸新聞�
 def run_research_assist(pipeline,title,source_text,story=None):
     urls=extract_urls(source_text)
     sync=_sync_notebook(pipeline,title,source_text,urls)
-    report={"schema_version":2,"pipeline":pipeline,"topic_title":title,"source_url_count":len(urls),
+    report={"schema_version":3,"pipeline":pipeline,"topic_title":title,"source_url_count":len(urls),
             "source_urls":urls,"notebooklm_sync":sync,"research_provider":"none",
             "status":"degraded","research":{}}
     notebook_query = {"status": "skipped", "reason": "episode sources are not ready"}
