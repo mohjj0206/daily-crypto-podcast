@@ -178,19 +178,23 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const cardDuration = Math.min(0.38, duration * 0.12);
   const cameraMotion = scene.mediaRole === 'broll' ? clean(scene.motion || 'static', 32) : 'static';
   const cameraJobs = [];
-  if (mediaVideoRef() && cameraMotion === 'slow_zoom_in') {
-    cameraJobs.push(mediaVideoRef().scale(1.06, duration));
-  } else if (mediaVideoRef() && cameraMotion === 'slow_zoom_out') {
-    cameraJobs.push(mediaVideoRef().scale(0.96, duration));
-  } else if (mediaVideoRef() && cameraMotion === 'pan_left') {
-    cameraJobs.push(mediaVideoRef().x(-32, duration));
-  } else if (mediaVideoRef() && cameraMotion === 'pan_right') {
-    cameraJobs.push(mediaVideoRef().x(32, duration));
-  } else if (mediaVideoRef() && cameraMotion === 'pan_up') {
-    cameraJobs.push(mediaVideoRef().y(-24, duration));
-  } else if (mediaVideoRef() && cameraMotion === 'parallax') {
-    cameraJobs.push(mediaVideoRef().scale(1.035, duration));
-    cameraJobs.push(mediaVideoRef().x(-18, duration));
+  const cameraTarget = scene.mediaRole === 'broll'
+    ? scene.mediaType === 'video' ? mediaVideoRef()
+      : scene.mediaType === 'image' ? mediaImageRef() : null
+    : null;
+  if (cameraTarget && cameraMotion === 'slow_zoom_in') {
+    cameraJobs.push(cameraTarget.scale(1.06, duration));
+  } else if (cameraTarget && cameraMotion === 'slow_zoom_out') {
+    cameraJobs.push(cameraTarget.scale(0.96, duration));
+  } else if (cameraTarget && cameraMotion === 'pan_left') {
+    cameraJobs.push(cameraTarget.x(-32, duration));
+  } else if (cameraTarget && cameraMotion === 'pan_right') {
+    cameraJobs.push(cameraTarget.x(32, duration));
+  } else if (cameraTarget && cameraMotion === 'pan_up') {
+    cameraJobs.push(cameraTarget.y(-24, duration));
+  } else if (cameraTarget && cameraMotion === 'parallax') {
+    cameraJobs.push(cameraTarget.scale(1.035, duration));
+    cameraJobs.push(cameraTarget.x(-18, duration));
   }
   const suppliedTimes = (scene.revealTimestamps || []).map(Number).filter(Number.isFinite);
   const latestStart = Math.max(0, duration - cardDuration);
