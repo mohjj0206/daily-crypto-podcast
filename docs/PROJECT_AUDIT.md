@@ -136,7 +136,7 @@
 
 - 新增 `media/tts.py`，集中 Google Cloud TTS SSML 包裝、長口播分段、雙主持人語音合成、聲音不可用時的 fallback，以及片尾音訊產生。
 - `media_engine.py` 保留 `synth_audio_segment()`、`create_outro_audio()`、`_split_tts_text()` 等相容介面；TTS 模組透過 callback 接收既有文字正規化、字幕顯示與發音轉換函式，避免模組循環引用。
-- 單幣專題也使用同一 TTS 引擎，透過 voice profile 保留 Neural2 主聲線、WaveNet 備援、純文字輸入及 1.2 語速；SSML／純文字切段、HTTP 備援、音檔合併與 ffprobe 驗收不再由節目入口重複實作。
+- 單幣專題、Daily、Mini Story 與 Evergreen Tutorial 共用台灣華語 WaveNet B（男）／A（女）及 Google 原生 1.2 倍語速；正式節目使用情緒感知 SSML，保留音高、停頓與強調變化，不以情緒標籤覆蓋整體語速。
 - 新增超長 SSML 分段測試，確認每段 UTF-8 SSML 不超過 4,500 bytes。
 - `validate.yml` 已納入 `media/tts.py` 語法檢查及上述 unittest；尚待新 Draft PR 觸發 CI，通過後才算完成驗證。
 - `media_engine.py` 後續已降至 3,034 行；此模組拆分尚未呼叫 Google TTS API，也未進行 FFmpeg 片尾音訊或影片實際渲染測試。
@@ -583,3 +583,11 @@
 - 保持 B-roll 全螢幕位於底層、文字位於上層，不新增不透明簡報底板，避免遮住背景影片。
 - 新增 Mini Story HTML regression tests，驗證字級、文字陰影與 B-roll 疊放層級。
 - 僅修改 Mini Story 投影片 HTML 與測試／文件；未執行實際 Playwright 錄影、FFmpeg 製片或 YouTube 上傳。
+
+
+## 11. 頻道固定聲線與語氣交付（2026-12-07）
+
+- 正式聲線定案：比特汪 `cmn-TW-Wavenet-B`、以太喵 `cmn-TW-Wavenet-A`；Google 原生 `speakingRate=1.2`。
+- Daily 原有設定保留；Mini Story、單幣 Special Topic、Evergreen Tutorial 主片及 Shorts 均明確傳入同一份頻道 TTS profile。
+- 五種語氣（excited／serious／data／analytical／debate）由共同 SSML builder 控制音高、段落停頓與重點強調；uniform rate 模式下不覆寫 1.2 倍語速。
+- Mini Story、Special Topic 與 Tutorial 主片／Shorts 新增逐句 voice delivery audit；Daily 保留原有報告。報告中的時長來自 TTS 後 ffprobe 實測值，供檢查語氣分布及時間軸輸入。
