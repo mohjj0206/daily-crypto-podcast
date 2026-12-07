@@ -660,7 +660,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     write_visual_usage_report("daily", main_visual_timeline, status="in_progress")
     thumbnail_broll_path = None
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
+        revideo_enabled = os.getenv("REVIDEO_ENABLED", "false").strip().lower() in {"1", "true", "yes", "on"}
+        browser = None if revideo_enabled else playwright.chromium.launch()
         try:
             for idx, (title, color, body, ctype) in enumerate(slides_cfg, 1):
                 # Apply title cleanup at the final render boundary as well: model
@@ -1089,6 +1090,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "_layout_type_explicit": planned_item.get("_layout_type_explicit", False),
                     "highlight_keywords": planned_item.get("highlight_keywords") or [],
                     "visual_elements": planned_item.get("visual_elements") or {},
+                    "visual_direction": planned_item.get("visual_direction") or {},
+                    "narrative_role": planned_item.get("narrative_role") or "",
                     "visual_style": sdata.get("visual_style") or presentation.visual_style_for_format(sdata.get("format_id")),
                     "compare_positive": compare_positive,
                     "compare_risk": compare_risk,
@@ -1166,7 +1169,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             try:
                 checkpoint.flush(force=True)
             finally:
-                browser.close()
+                if browser is not None:
+                    browser.close()
 
     # 主片 B-Roll 覆蓋率驗收：有設定 API Key 卻沒有成功素材時，不再靜默輸出全暗底影片。
     broll_stats = production_core.get_broll_stats(main_broll_scope)[broll_engine.HORIZONTAL]
