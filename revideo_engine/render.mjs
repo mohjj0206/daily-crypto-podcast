@@ -20,7 +20,6 @@ async function main() {
       projectSettings: {
         range: [0, duration],
         size: {x: 1920, y: 1080},
-        fps: 30,
         background: '#080b12',
       },
       puppeteer,
