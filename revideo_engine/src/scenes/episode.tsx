@@ -91,7 +91,9 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     view.add(<Circle x={720} y={-260} width={720} height={720} fill={'rgba(28,105,125,0.12)'} />);
     view.add(<Circle x={-760} y={380} width={680} height={680} fill={'rgba(184,129,49,0.10)'} />);
   }
-  view.add(<Rect width={1920} height={1080} fill={'rgba(5,8,14,0.48)'} />);
+  const mediaDimmer = scene.mediaRole === 'broll' ? 0.14
+    : scene.mediaRole === 'notebooklm' || scene.mediaRole === 'chart' ? 0.08 : 0.18;
+  view.add(<Rect width={1920} height={1080} fill={`rgba(5,8,14,${mediaDimmer})`} />);
 
   view.add(
     <Txt
