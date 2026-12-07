@@ -1768,6 +1768,11 @@ def render_main_story(story, production_core=None):
                     item["page"],
                     "cached-broll" if has_broll_visual and cached_entry else broll_path,
                 )
+                # The Revideo adapter consumes the same selected asset as the
+                # legacy HTML renderer; do not merely attach a Studio path and
+                # accidentally let it override a native chart or an ineligible page.
+                item["page"]["_visual_asset_path"] = visual_asset_info.get("path")
+                item["page"]["_visual_asset_source"] = visual_asset_info.get("source")
                 if broll_path and not item["page"].get("chart"):
                     # Real footage is the scene, not a thumbnail beside another card.
                     # Split layouts must be deliberately authored for a true comparison.
