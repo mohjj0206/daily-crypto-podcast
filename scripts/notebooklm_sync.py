@@ -190,6 +190,36 @@ def build_research_packet(pipeline, title, source_text, source_urls):
     return packet, digest
 
 
+
+def build_notebooklm_research_prompt(pipeline, title, source_urls):
+    """Create a copy-ready, source-grounded NotebookLM research prompt."""
+    programme = {
+        "daily": "Daily 每日市場分析",
+        "mini_story": "Mini Story 深度故事",
+        "special_topic": "Special Topic 專題研究",
+    }.get(pipeline, pipeline)
+    source_lines = "\\n".join(f"- {url}" for url in source_urls) or "- 請以本筆記本已匯入來源為準"
+    return "\\n".join([
+        "你是《幣看深潛》的嚴謹研究編輯。請只根據本筆記本已提供的來源進行研究，不要使用來源以外的記憶補足事實。",
+        f"節目類型：{programme}",
+        f"本集主題：{title}",
+        "本集來源網址：", source_lines,
+        "", "請輸出繁體中文研究報告，依序包含：",
+        "1. 一段不超過 150 字的核心結論。",
+        "2. 事件時間線：日期、事件、來源；日期不明請明確標示。",
+        "3. 已證實事實表：主張、數字/單位/統計期間、來源名稱與可定位的引用。",
+        "4. 各來源一致處與矛盾處；不可把矛盾來源拼成單一結論。",
+        "5. 重要反方觀點、限制、尚未證實的消息與資料缺口。",
+        "6. 對比特幣/加密市場可能影響的分析，將事實、推論、情境分開，不作價格保證。",
+        "7. 可供兩位主持人討論的 3 個追問，以及 2 個容易被忽略的觀點。",
+        "8. 口播可用素材：精確數字、比喻、案例；每項附來源依據。",
+        "9. 來源清單與可信度限制。",
+        "", "嚴格規則：每個關鍵數字、日期、政策或結論都要附來源；找不到依據就寫「來源未能證實」。",
+        "不得把相關性寫成因果，不得把未實現規劃寫成已落地，不得把社群傳言寫成事實。",
+        "若來源不足，請明確說明不足之處，不要自行補造。不要提供投資指令。",
+        "最後請列出最值得加入正式腳本的 5 條素材，並標記為【事實】、【分析】或【待查證】。",
+    ])
+
 def sync_research(pipeline, notebook_name, additional_urls="", root=None):
     root = Path(root or Path(__file__).resolve().parents[1])
     client_id = os.environ.get("NOTEBOOKLM_CLIENT_ID", "").strip()
@@ -217,6 +247,7 @@ def sync_research(pipeline, notebook_name, additional_urls="", root=None):
     }
 
     packet, digest = build_research_packet(pipeline, title, source_text, urls)
+    research_prompt = build_notebooklm_research_prompt(pipeline, title, urls)
     packet_name = f"幣看深潛｜{pipeline}｜{title[:80]}｜{digest[:12]}"
     report = {
         "pipeline": pipeline,
@@ -230,6 +261,7 @@ def sync_research(pipeline, notebook_name, additional_urls="", root=None):
         "packet_added": False,
         "packet_skipped": False,
         "source_states": [],
+        "research_prompt": research_prompt,
     }
 
     if packet_name in existing_names:
