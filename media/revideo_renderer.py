@@ -66,9 +66,24 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_
             ) if item),
         }]
     steps = design.get("steps") or scene.get("flow_steps") or scene.get("steps") or []
-    events = design.get("events") or scene.get("events") or []
-    left = design.get("left_points") or scene.get("left_points") or ([scene.get("compare_positive")] if scene.get("compare_positive") else [])
-    right = design.get("right_points") or scene.get("right_points") or ([scene.get("compare_risk")] if scene.get("compare_risk") else [])
+    events = design.get("events") or scene.get("events") or scene.get("timeline_events") or []
+    if not steps and ("process" in layout or "timeline" in layout) and isinstance(lines, list):
+        steps = lines
+    if not events and "timeline" in layout:
+        events = steps
+    left = (
+        design.get("left_points") or design.get("left") or scene.get("left_points")
+        or ([scene.get("compare_positive")] if scene.get("compare_positive") else [])
+    )
+    right = (
+        design.get("right_points") or design.get("right") or scene.get("right_points")
+        or ([scene.get("compare_risk")] if scene.get("compare_risk") else [])
+    )
+    if isinstance(lines, list):
+        if not left and len(lines) >= 2:
+            left = lines[:2]
+        if not right and len(lines) >= 4:
+            right = lines[2:4]
     supporting_source = design.get("supporting_points")
     if not supporting_source:
         supporting_source = [value for value in (design.get("excerpt"), design.get("takeaway")) if value]
