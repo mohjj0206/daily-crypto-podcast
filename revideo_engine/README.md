@@ -23,7 +23,7 @@ B-roll is copied into the local Vite public directory for the render and deleted
 
 ## Acceptance contract
 
-The adapter rejects missing/unsupported visual assets, failed renders, wrong resolution and frame-count drift. It writes a `[REVIDEO]` record and a per-scene audit entry. The audit explicitly marks its occupancy measurement as a fixed geometry contract; it does not claim DOM pixel sampling. The container build workflow performs a real headless MP4 render and uploads the 2-second proof clip as a PR artifact.
+The adapter rejects missing/unsupported visual assets, failed renders, wrong resolution and frame-count drift. It writes a `[REVIDEO]` record and a per-scene audit entry. The audit explicitly marks its occupancy measurement as a fixed geometry contract; it does not claim DOM pixel sampling. Renderer version is part of both Daily and Mini Story checkpoint keys, so clips made by the old Playwright renderer cannot silently bypass this engine. The container build workflow performs real headless image and video-B-roll MP4 renders, checks audio/frame output, and uploads proof clips as PR artifacts.
 
 ## Local smoke test
 
