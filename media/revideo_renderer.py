@@ -177,15 +177,26 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
     _ensure_node_modules(repo_root)
 
     scene_data = slide if isinstance(slide, dict) else {}
+    # Respect the upstream editorial asset selector. An explicit None means
+    # the selector intentionally chose native graphics (for example, a real chart),
+    # and must not silently fall through to an attached but ineligible Studio page.
+    has_selected_asset = "_visual_asset_path" in scene_data
+    selected_asset = scene_data.get("_visual_asset_path") if has_selected_asset else None
+    selected_source = str(scene_data.get("_visual_asset_source") or "")
     source_media = (
         broll_path
-        or scene_data.get("chart_path")
-        or scene_data.get("notebooklm_slide_path")
+        or selected_asset
+        or (scene_data.get("chart_path") if has_selected_asset and selected_source == "native" else None)
+        or (
+            None if has_selected_asset
+            else scene_data.get("chart_path") or scene_data.get("notebooklm_slide_path")
+        )
     )
     media_role = (
         "broll" if broll_path else
-        "chart" if scene_data.get("chart_path") else
-        "notebooklm" if scene_data.get("notebooklm_slide_path") else
+        "notebooklm" if selected_source == "notebooklm_studio" else
+        "chart" if scene_data.get("chart_path") and source_media == scene_data.get("chart_path") else
+        "notebooklm" if not has_selected_asset and source_media == scene_data.get("notebooklm_slide_path") else
         "native"
     )
     media_url = _copy_media(engine_dir, source_media)
