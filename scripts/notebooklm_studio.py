@@ -11,7 +11,7 @@ from pathlib import Path
 
 
 def _normalise_text(value):
-    return re.sub(r"\\s+", "", str(value or "")).casefold()
+    return re.sub(r"\s+", "", str(value or "")).casefold()
 
 
 def _ngrams(value, size=2):
