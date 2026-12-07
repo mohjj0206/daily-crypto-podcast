@@ -1,0 +1,240 @@
+import {
+  Circle,
+  Img,
+  Rect,
+  Txt,
+  Video,
+  makeScene2D,
+} from '@revideo/2d';
+import {
+  all,
+  createRef,
+  waitFor,
+  useScene,
+} from '@revideo/core';
+
+type VisualItem = {label?: string; value?: string; detail?: string; title?: string; time?: string};
+type ScenePayload = {
+  title?: string;
+  body?: string;
+  layout?: string;
+  role?: string;
+  source?: string;
+  quote?: string;
+  media?: string;
+  mediaType?: 'video' | 'image';
+  mediaRole?: 'broll' | 'chart' | 'notebooklm' | 'native';
+  motion?: string;
+  visualBeat?: string;
+  cards?: VisualItem[];
+  steps?: VisualItem[];
+  events?: VisualItem[];
+  left?: string[];
+  right?: string[];
+  supporting?: VisualItem[];
+  revealTimestamps?: number[];
+};
+
+const clean = (value: unknown, max = 180): string =>
+  String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+
+export default makeScene2D('幣看深潛動態分鏡', function* (view) {
+  const variables = useScene().variables;
+  const scene = variables.get<ScenePayload>('scene', {})();
+  const duration = Math.max(1 / 30, Number(variables.get<number>('duration', 12)()));
+  const layout = clean(scene.layout || 'evidence', 32).toLowerCase();
+  const title = clean(scene.title || '本集重點', 48);
+  const body = clean(scene.body || scene.quote || '', 220);
+  const role = clean(scene.role || 'context', 32);
+  const roleAccent = role === 'tension' || role === 'counterpoint'
+    ? '#e77d67'
+    : role === 'mechanism' || role === 'evidence'
+      ? '#39c6b0'
+      : '#e7b65c';
+  const titleRef = createRef<Txt>();
+
+  view.fill('#080b12');
+  const mediaVideoRef = createRef<Video>();
+  const mediaImageRef = createRef<Img>();
+  if (scene.media && scene.mediaType === 'video') {
+    const extension = scene.media.toLowerCase().split('.').pop();
+    const decoder = extension === 'mp4' ? 'web' : extension === 'webm' ? 'ffmpeg' : 'slow';
+    yield view.add(
+      <Video
+        ref={mediaVideoRef}
+        src={scene.media}
+        decoder={decoder}
+        play={true}
+        size={['100%', '100%']}
+      />,
+    );
+  } else if (scene.media && scene.mediaType === 'image') {
+    yield view.add(<Img ref={mediaImageRef} src={scene.media} size={['100%', '100%']} />);
+  } else {
+    // Purpose-built dark editorial canvas; not a generic blue placeholder.
+    view.add(<Rect width={1920} height={1080} fill={'#080b12'} />);
+    view.add(<Circle x={720} y={-260} width={720} height={720} fill={'rgba(28,105,125,0.12)'} />);
+    view.add(<Circle x={-760} y={380} width={680} height={680} fill={'rgba(184,129,49,0.10)'} />);
+  }
+  view.add(<Rect width={1920} height={1080} fill={'rgba(5,8,14,0.48)'} />);
+
+  view.add(
+    <Txt
+      ref={titleRef}
+      x={-820}
+      y={-385}
+      width={1640}
+      height={110}
+      textAlign={'left'}
+      textWrap={true}
+      fontFamily={'Noto Sans CJK TC'}
+      fontSize={58}
+      fontWeight={900}
+      fill={'#fff4d6'}
+      opacity={0}
+    >
+      {title}
+    </Txt>,
+  );
+
+  view.add(<Rect x={-690} y={-300} width={260} height={8} radius={4} fill={roleAccent} />);
+  const cardRefs: Array<ReturnType<typeof createRef<Rect>>> = [];
+  const textRefs: Array<ReturnType<typeof createRef<Txt>>> = [];
+  const addCard = (x: number, y: number, w: number, h: number, heading: string, detail: string, accent: string, index: number) => {
+    const card = createRef<Rect>();
+    const text = createRef<Txt>();
+    cardRefs.push(card);
+    textRefs.push(text);
+    view.add(
+      <Rect
+        ref={card}
+        x={x}
+        y={y}
+        width={w}
+        height={h}
+        radius={24}
+        fill={'rgba(9,17,28,0.88)'}
+        stroke={accent}
+        lineWidth={3}
+        opacity={0}
+      />,
+    );
+    view.add(
+      <Txt
+        ref={text}
+        x={x}
+        y={y}
+        width={w - 48}
+        height={h - 40}
+        textAlign={'center'}
+        textWrap={true}
+        fontFamily={'Noto Sans CJK TC'}
+        fontSize={index === 0 ? 34 : 30}
+        fontWeight={750}
+        lineHeight={1.25}
+        fill={'#f7f8fa'}
+        opacity={0}
+      >
+        {detail ? heading + '\n' + detail : heading}
+      </Txt>,
+    );
+  };
+
+  if (layout.includes('metric') || layout === 'data' || layout.includes('chart') || layout.includes('bar')) {
+    const items = (scene.cards || []).slice(0, 4);
+    const values = items.length ? items : [{label: '核心數據', value: body || title, detail: scene.source || ''}];
+    const width = values.length >= 4 ? 370 : values.length === 3 ? 470 : 590;
+    const gap = 28;
+    const total = values.length * width + (values.length - 1) * gap;
+    values.forEach((item, index) => {
+      const x = -total / 2 + width / 2 + index * (width + gap);
+      addCard(x, 35, width, 330, clean(item.label || item.title || '數據', 32),
+        clean([item.value, item.detail].filter(Boolean).join('\n'), 90),
+        index % 2 ? '#39c6b0' : roleAccent, index);
+    });
+  } else if (layout.includes('process') || layout.includes('timeline')) {
+    const items = (layout.includes('timeline') ? (scene.events || scene.steps) : (scene.steps || scene.events)) || [];
+    const values = items.slice(0, 4);
+    const fallback = values.length ? values : [{label: '核心脈絡', detail: body || title}];
+    const width = fallback.length >= 4 ? 370 : fallback.length === 3 ? 470 : 590;
+    const gap = 28;
+    const total = fallback.length * width + (fallback.length - 1) * gap;
+    fallback.forEach((item, index) => {
+      const x = -total / 2 + width / 2 + index * (width + gap);
+      addCard(x, 45, width, 320,
+        clean(item.time || item.label || item.title || ('階段 ' + (index + 1)), 28),
+        clean(item.detail || item.value || '', 100),
+        layout.includes('timeline') ? roleAccent : '#39c6b0', index);
+      if (index < fallback.length - 1) {
+        view.add(
+          <Txt x={x + width / 2 + gap / 2} y={45} fontSize={42} fill={'#e7b65c'} fontWeight={900}>›</Txt>,
+        );
+      }
+    });
+  } else if (layout.includes('comparison') || layout.includes('versus')) {
+    const left = (scene.left || []).slice(0, 3);
+    const right = (scene.right || []).slice(0, 3);
+    addCard(-430, 35, 760, 380, '觀點 A', clean(left.join('\n'), 170) || '目前可確認的支持因素', '#36bfa5', 0);
+    addCard(430, 35, 760, 380, '觀點 B', clean(right.join('\n'), 170) || '仍需留意的限制與風險', '#e77d67', 1);
+    view.add(<Txt x={0} y={35} fontSize={58} fontWeight={900} fill={'#f5c56b'}>VS</Txt>);
+  } else if (layout.includes('evidence') || layout.includes('news')) {
+    const quote = clean(scene.quote || title, 170);
+    const supporting = (scene.supporting || [])
+      .map(item => clean(item.detail || item.value || item.label, 80))
+      .filter(Boolean)
+      .join('\n');
+    addCard(-410, 25, 850, 360, quote, clean(scene.source || '', 72), roleAccent, 0);
+    addCard(465, 25, 570, 360, '可核對資料', supporting || body || '依來源資料交叉核對', '#39c6b0', 1);
+  } else {
+    const quote = clean(scene.quote || body || title, 220);
+    addCard(0, 30, 1420, 360, quote, clean(scene.source || '', 90), roleAccent, 0);
+  }
+
+  const titleDuration = Math.min(0.55, duration * 0.25);
+  const cardDuration = Math.min(0.38, duration * 0.12);
+  const cameraMotion = scene.mediaRole === 'broll' ? clean(scene.motion || 'static', 32) : 'static';
+  const cameraJobs = [];
+  const cameraTarget = scene.mediaRole === 'broll'
+    ? scene.mediaType === 'video' ? mediaVideoRef()
+      : scene.mediaType === 'image' ? mediaImageRef() : null
+    : null;
+  if (cameraTarget && cameraMotion === 'slow_zoom_in') {
+    cameraJobs.push(cameraTarget.scale(1.06, duration));
+  } else if (cameraTarget && cameraMotion === 'slow_zoom_out') {
+    cameraJobs.push(cameraTarget.scale(0.96, duration));
+  } else if (cameraTarget && cameraMotion === 'pan_left') {
+    cameraJobs.push(cameraTarget.x(-32, duration));
+  } else if (cameraTarget && cameraMotion === 'pan_right') {
+    cameraJobs.push(cameraTarget.x(32, duration));
+  } else if (cameraTarget && cameraMotion === 'pan_up') {
+    cameraJobs.push(cameraTarget.y(-24, duration));
+  } else if (cameraTarget && cameraMotion === 'parallax') {
+    cameraJobs.push(cameraTarget.scale(1.035, duration));
+    cameraJobs.push(cameraTarget.x(-18, duration));
+  }
+  const suppliedTimes = (scene.revealTimestamps || []).map(Number).filter(Number.isFinite);
+  const latestStart = Math.max(0, duration - cardDuration);
+  const revealStarts = cardRefs.map((_, index) => {
+    const fallback = Math.min(latestStart, duration * (0.18 + index * 0.08));
+    return Math.max(0, Math.min(latestStart, suppliedTimes[index] ?? fallback));
+  });
+  const revealJobs = cardRefs.map((ref, index) => (function* () {
+    yield* waitFor(revealStarts[index]);
+    yield* all(
+      ref().opacity(1, cardDuration),
+      ref().scale(1.015, cardDuration),
+      textRefs[index]().opacity(1, cardDuration),
+    );
+  })());
+  yield* all(
+    titleRef().opacity(1, titleDuration),
+    titleRef().y(-330, titleDuration),
+    ...revealJobs,
+    ...cameraJobs,
+  );
+  const finalVisualTime = Math.max(
+    titleDuration,
+    ...revealStarts.map(start => start + cardDuration),
+  );
+  yield* waitFor(Math.max(0.001, duration - finalVisualTime));
+});
