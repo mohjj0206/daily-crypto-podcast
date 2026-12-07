@@ -29,13 +29,13 @@ def _items(value, limit=4):
         if isinstance(item, dict):
             result.append({
                 "label": _text(item.get("label") or item.get("title") or item.get("name") or item.get("text"), 48),
-                "value": _text(item.get("value"), 64),
+                "value": _text(item.get("value") if item.get("value") is not None else item.get("numeric_value"), 64),
                 "detail": _text(item.get("detail") or item.get("description") or item.get("text"), 110),
                 "title": _text(item.get("title"), 48),
                 "time": _text(item.get("time") or item.get("date"), 32),
             })
         else:
-            result.append({"label": _text(item, 48), "detail": _text(item, 110)})
+            result.append({"label": _text(item, 48), "detail": ""})
         if len(result) >= limit:
             break
     return result
