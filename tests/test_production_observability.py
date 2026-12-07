@@ -37,8 +37,8 @@ class ProductionObservabilityTests(unittest.TestCase):
         excited = presentation.build_ssml_inner("[excited]這次突破令人驚訝！", uniform_audio_rate=True)
         debate = presentation.build_ssml_inner("[debate]難道這代表趨勢反轉了嗎？", uniform_audio_rate=True)
         question = presentation.build_ssml_inner("[analytical]這件事真的重要嗎？", uniform_audio_rate=True)
-        self.assertIn('pitch="+3.2st"', excited)
-        self.assertIn('pitch="+2.6st"', debate)
+        self.assertIn('pitch="+4.0st"', excited)
+        self.assertIn('pitch="+3.4st"', debate)
         self.assertIn('pitch="+2.0st"', question)
         self.assertNotIn("rate=", excited)
         self.assertIn('<emphasis level="strong">', presentation.build_ssml_inner(
