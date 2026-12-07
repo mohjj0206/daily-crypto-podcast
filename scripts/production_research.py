@@ -9,6 +9,15 @@ from scripts.notebooklm_query import ask_notebooklm_research
 from scripts.notebooklm_quality import evaluate_research_quality
 from scripts.notebooklm_studio import generate_notebooklm_studio_deck, attach_notebooklm_studio_pages, write_studio_report
 
+def _notebooklm_sync_status(source_ids, failed_urls, sources_ready):
+    """Never call an empty or still-indexing NotebookLM sync successful."""
+    if not source_ids:
+        return "unavailable" if failed_urls else "skipped"
+    if failed_urls:
+        return "partial"
+    return "success" if sources_ready else "pending"
+
+
 def _sync_notebook(pipeline, title, source_text, urls):
     """Sync this episode and return only its source IDs for grounded Q&A."""
     values = [os.getenv(k, "").strip() for k in (
