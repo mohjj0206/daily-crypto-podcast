@@ -46,6 +46,7 @@ def _chart_payload(value):
     if not isinstance(value, dict):
         return {"unit": "", "points": []}
     points = []
+    unit = _text(value.get("unit"), 18)
     for item in value.get("points") or value.get("data") or value.get("bars") or []:
         if not isinstance(item, dict):
             continue
@@ -59,9 +60,13 @@ def _chart_payload(value):
         points.append({
             "label": _text(item.get("label") or item.get("name") or item.get("x"), 28),
             "value": number,
-            "display": _text(item.get("display") or item.get("formatted_value") or number, 24),
+            "display": _text(
+                item.get("display") or item.get("formatted_value")
+                or (format(number, "g") + (" " + unit if unit else "")),
+                24,
+            ),
         })
-    return {"unit": _text(value.get("unit"), 18), "points": points[:5]}
+    return {"unit": unit, "points": points[:5]}
 
 
 def _layout(scene):
