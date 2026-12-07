@@ -1,6 +1,6 @@
 # NotebookLM（Gemini Notebook）整合
 
-本專案透過 Google 官方 **Gemini Notebook API（NotebookLM）Public Preview**，將 Daily、Mini Story、Special Topic 的研究稿與參考網址同步到指定筆記本。
+本專案以 Google 官方 **Gemini Notebook API（NotebookLM）Public Preview** 同步當集研究包與來源，再以 `notebooklm-py==0.8.7` 的 NotebookLM Web 介面取得引用式問答與 Studio Slide Deck。自動製片目前接入 Daily 與 Mini Story；Special Topic 不應被視為已完成同等的自動問答／Studio 視覺交接。
 
 ## 目前整合範圍
 
@@ -24,9 +24,9 @@
 2. **NotebookLM 問答**：以固定版本 `notebooklm-py==0.8.7` 透過非官方、未文件化的 NotebookLM Web 介面提問，取回回答與來源引用。這是實驗性整合，Google 可隨時變更內部介面；遇到登入失效、限流或介面變更時會標示失敗，不會假裝已取得 NotebookLM 答案。
 
 - **Daily**：先同步當集資料，待來源可用後向 NotebookLM 提問，取得有引用的研究報告；若 NotebookLM 未設定或失敗，才回退到既有 Gemini Provider。報告會清楚標示實際使用的提供者。
-- **Mini Story**：同步當集研究資料並向 NotebookLM 提問，結果只作為旁證、引用及編輯核對；原有數字／日期確定性比對仍保留。NotebookLM 不得改寫、縮短、覆蓋已核准的 `CHATGPT_MINI_STORY.json` 旁白。
+- **Mini Story**：以 `CHATGPT.TXT` 作為唯一原稿來源，將當集研究資料同步後向 NotebookLM 提問；結果只作旁證、引用及編輯核對，另保留數字／日期確定性比對。Mini Story 不使用 Gemini 改寫旁白；NotebookLM 不得改寫、縮短、覆蓋已核准的 JSON 旁白。
 - **影片不中斷**：來源處理輪詢有時間上限；NotebookLM 或 Gemini 研究服務失敗只會產生降級報告，不會阻止 TTS、字幕、簡報、B-roll、影片合成或 YouTube 上傳。
-- **可稽核輸出**：Daily 與 Mini Story 的研究 JSON/Markdown 報告會記錄來源同步狀態、問答提供者、NotebookLM 原始回答、來源引用、失敗原因（不含認證內容）及 Mini Story 原稿比對結果。
+- **可稽核輸出**：研究 JSON/Markdown 報告記錄來源同步狀態、問答提供者、NotebookLM 原始回答、來源引用及失敗原因（不含認證內容）。Mini Story 另記錄原稿比對結果；Daily 與 Mini Story 都會輸出 `notebooklm_visual_usage_*.json`，區分 Studio 頁「已配對」與「實際被最終場景選用」。
 - **獨立驗證**：新增 GitHub Actions → **NotebookLM Connection Check**，不需要製作影片即可驗證登入、問答及引用回傳。
 
 ### 必要的新增 GitHub Secret：`NOTEBOOKLM_AUTH_JSON`
@@ -59,7 +59,7 @@ NotebookLM 不會只收到「幫我摘要」這種泛用指令。正式問答會
 ### 研究成果如何進入影片
 
 - **Daily**：`build_and_upload.py` 將研究結果、實際提供者、引用與品質診斷一起交給 `script_writer.py`。總編輯提示會把研究成果用於選題、事件脈絡、數據比較、反方解釋、後續觀察及視覺證據規劃；每項重要主張仍須回到當日原始資料或可辨識引用核對。研究報告不是直接貼上投影片，也不會覆蓋行情即時數據。
-- **Mini Story**：研究結果只保存為研究旁證與核對報告，並與既有口播數字／日期的確定性比對並列。**不會改寫、縮短、重排或覆蓋核准旁白**，也不會因 NotebookLM 回答而改變原有角色對話。
+- **Mini Story**：研究結果只保存為研究旁證與核對報告，並與既有口播數字／日期的確定性比對並列。**不會改寫、縮短、重排或覆蓋核准旁白**，也不會因 NotebookLM 回答而改變原有角色對話。這不是 Gemini fallback 遺漏，而是刻意保持核准稿不被執行期模型改寫。
 - **失效降級**：NotebookLM 不可用時，Daily 可回退既有 Gemini 研究輔助；Mini Story 保留確定性來源比對。研究服務不作為影片渲染、字幕、TTS、B-roll 或上傳的硬性依賴。
 
 ### 可量化的研究品質診斷
@@ -87,6 +87,14 @@ NotebookLM 不會只收到「幫我摘要」這種泛用指令。正式問答會
 - B-roll 命中時仍由原本的 B-roll 流程優先使用；沒有高相關 Studio 頁時維持原有畫面。
 - Studio 生成、PDF 解析或圖片轉換失敗只記錄降級狀態，不阻止原本影片製作與上傳。
 - Studio 生成只在 NotebookLM 問答真正成功時啟動；Gemini fallback 不會冒稱為 NotebookLM Studio 成果。
+
+### Studio 執行控制
+
+**實際畫面選用規則（2026-12-07 修正）：**
+- Mini Story 的 Studio 配對資訊必須從 `story[\"slides\"]` 傳遞到 `build_pages()` 的實際渲染頁；中間轉換不得丟棄圖片路徑、頁碼、配對分數或 SHA-256。
+- Daily／Mini Story 均採「已驗證且相關的 Pixabay B-roll 優先；沒有 B-roll 才選用已配對的 NotebookLM Studio 頁；否則使用原生動態簡報」。原生圖表不會被 Studio 頁取代。
+- Studio 頁的 SHA-256 會納入場景快取識別，避免同一路徑的新簡報被舊場景快取遮蔽。
+- `notebooklm_visual_usage_daily.json` 與 `notebooklm_visual_usage_mini_story.json` 會列出配對幕數、實際使用幕數及未使用原因；它們才是檢查 Studio 是否進入影片場景的依據。只有 Studio PDF 或 `matched_scene_count`，不能宣稱最終影片已使用 Studio 頁。
 
 ### Studio 執行控制
 
