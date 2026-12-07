@@ -42,6 +42,12 @@ class SlideDesignTests(unittest.TestCase):
         self.assertIn('"layout_type": resolved_layout_type', source)
         self.assertIn('"_layout_type_explicit": resolved_layout_explicit', source)
 
+    def test_daily_renderer_replaces_repeated_quote_cards_when_evidence_supports_a_visual_layout(self):
+        source = inspect.getsource(main_renderer.render_main_video)
+        self.assertIn("semantic_layout = presentation.assign_daily_layout(", source)
+        self.assertIn("if layout in {\"impact_quote\", \"quote_impact\", \"quote\", \"hero\", \"summary\"}", source)
+        self.assertIn("daily_layout_type_aliases.get(layout)", source)
+
     def test_main_renderer_preserves_distinct_daily_layout_ids(self):
         source = inspect.getsource(main_renderer.render_main_video)
         self.assertIn('"bar_comparison": "bar_comparison"', source)
