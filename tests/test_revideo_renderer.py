@@ -68,6 +68,15 @@ class RevideoRendererTests(unittest.TestCase):
         self.assertEqual(len(payload["supporting"]), 2)
         self.assertIn("多種穩定幣", payload["supporting"][0]["detail"])
 
+    def test_timeline_layout_derives_events_from_authored_scene_lines(self):
+        payload = _scene_payload({
+            "title": "穩定幣採用演進",
+            "layout": "timeline_steps",
+            "lines": ["2020：支付開始擴大", "2024：金融機構加入"],
+        }, 8)
+        self.assertEqual(len(payload["events"]), 2)
+        self.assertIn("2020", payload["events"][0]["label"])
+
     def test_metric_spotlight_is_converted_to_renderable_card(self):
         payload = _scene_payload({
             "title": "資金流入",
