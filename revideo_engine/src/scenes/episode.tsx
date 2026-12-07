@@ -25,7 +25,7 @@ type ScenePayload = {
   mediaType?: 'video' | 'image';
   mediaRole?: 'broll' | 'chart' | 'notebooklm' | 'native';
   motion?: string;
-  visualBeat?: string;
+  revealMotion?: string;
   cards?: VisualItem[];
   steps?: VisualItem[];
   events?: VisualItem[];
