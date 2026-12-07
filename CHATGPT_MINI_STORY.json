@@ -4,7 +4,7 @@
   "prepared_at": "2026-12-07T19:15:00+08:00",
   "source": {
     "file": "CHATGPT.TXT",
-    "sha256": "02d05cd1ecab80f743f5701af87d48509caa4aab29860c8d63181268c305dc8d"
+    "sha256": "c01e62fbb68fe1e4cb911c0c028adba3d349127a48b7f883882bce3774f312d0"
   },
   "story": {
     "topic_title": "穩定幣都在哪些公鏈？誰真正受惠最多？",
@@ -166,7 +166,7 @@
         "dialogue": [
           {
             "role": "女",
-            "text": "DefiLlama 在十二月七日可取得的鏈別資料，顯示美元穩定幣總市值約二千七百八十五億五千萬美元。Ethereum 約一千二百七十八億五千萬美元，Tron 約九百二十五億四千萬美元，兩者合計約二千二百零三億九千萬美元，接近全市場八成。第三名 BNB Chain 約一百三十六億四千萬美元，Solana 約一百二十三億六千萬美元，Base 約四十八億八千萬美元，Arbitrum 約三十五億四千萬美元。"
+            "text": "Castle Labs 於十二月七日更新、引用 DefiLlama 的鏈別快照，顯示美元穩定幣總市值約二千七百八十五億五千萬美元。Ethereum 約一千二百七十八億五千萬美元，Tron 約九百二十五億四千萬美元，兩者合計約二千二百零三億九千萬美元，接近全市場八成。第三名 BNB Chain 約一百三十六億四千萬美元，Solana 約一百二十三億六千萬美元，Base 約四十八億八千萬美元，Arbitrum 約三十五億四千萬美元。"
           },
           {
             "role": "男",
