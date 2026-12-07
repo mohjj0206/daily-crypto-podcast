@@ -58,5 +58,8 @@ production_learning_report.json
 node_modules/
 revideo_engine/public/production-assets/
 revideo_smoke.mp4
+revideo_smoke_image.mp4
+revideo_smoke_video_broll.mp4
 revideo_smoke_audit.jsonl
 revideo_smoke_background.png
+revideo_smoke_background.mp4
