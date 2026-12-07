@@ -29,6 +29,7 @@ type ScenePayload = {
   events?: VisualItem[];
   left?: string[];
   right?: string[];
+  revealTimestamps?: number[];
 };
 
 const clean = (value: unknown, max = 180): string =>
@@ -161,17 +162,28 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
 
   const titleDuration = Math.min(0.55, duration * 0.25);
   const cardDuration = Math.min(0.38, duration * 0.12);
-  const entrance = [
-    titleRef().opacity(1, titleDuration),
-    titleRef().y(-330, titleDuration),
-  ];
-  yield* all(...entrance);
-  if (cardRefs.length) {
-    yield* chain(...cardRefs.map((ref, index) => all(
+  const suppliedTimes = (scene.revealTimestamps || []).map(Number).filter(Number.isFinite);
+  const latestStart = Math.max(0, duration - cardDuration);
+  const revealStarts = cardRefs.map((_, index) => {
+    const fallback = Math.min(latestStart, duration * (0.18 + index * 0.08));
+    return Math.max(0, Math.min(latestStart, suppliedTimes[index] ?? fallback));
+  });
+  const revealJobs = cardRefs.map((ref, index) => (function* () {
+    yield* waitFor(revealStarts[index]);
+    yield* all(
       ref().opacity(1, cardDuration),
       ref().scale(1.015, cardDuration),
       textRefs[index]().opacity(1, cardDuration),
-    )));
-  }
-  yield* waitFor(Math.max(0.001, duration - titleDuration - cardRefs.length * cardDuration));
+    );
+  })());
+  yield* all(
+    titleRef().opacity(1, titleDuration),
+    titleRef().y(-330, titleDuration),
+    ...revealJobs,
+  );
+  const finalVisualTime = Math.max(
+    titleDuration,
+    ...revealStarts.map(start => start + cardDuration),
+  );
+  yield* waitFor(Math.max(0.001, duration - finalVisualTime));
 });
