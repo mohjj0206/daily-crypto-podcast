@@ -423,7 +423,7 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
     # only when the editorial plan explicitly asks for it on non-chart scenes.
     use_visual_panel = (
         bool(selected_visual_path) and (composition == "split_panel" or bool(notebooklm_slide_path and not broll_path))
-        and layout_variant in {"comparison", "evidence", "process"}
+        and layout_variant in {"comparison", "evidence", "process", "timeline", "quote", "metrics"}
         and not chart_markup
     )
     visual_panel_markup = (
@@ -432,6 +432,10 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
             title=slide.get("visual_prompt") or slide.get("visual_query") or big,
             visual_type=visual_type,
             show_caption=False,
+            motion=(
+                slide.get("notebooklm_motion")
+                if notebooklm_slide_path and not broll_path else ""
+            ),
         )
         if use_visual_panel else ""
     )
