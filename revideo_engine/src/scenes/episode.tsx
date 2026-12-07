@@ -49,6 +49,11 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const titleFontSize = title.length > 36 ? 36 : title.length > 28 ? 42 : title.length > 18 ? 48 : 58;
   const body = clean(scene.body || scene.quote || '', 220);
   const role = clean(scene.role || 'context', 32);
+  const visualBeat = clean(scene.visualBeat || '', 40);
+  const revealMotion = clean(scene.revealMotion || layout, 32);
+  const titleScaleStart = visualBeat === 'cinematic_hook' ? 1.14
+    : visualBeat === 'visual_conflict' ? 1.08
+      : visualBeat === 'cinematic_payoff' ? 0.88 : 0.94;
   const roleAccent = role === 'tension' || role === 'counterpoint'
     ? '#e77d67'
     : role === 'mechanism' || role === 'evidence'
@@ -102,24 +107,33 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       fontWeight={900}
       fill={'#fff4d6'}
       opacity={0}
+      scale={titleScaleStart}
     >
       {title}
     </Txt>,
   );
 
   view.add(<Rect x={-690} y={-245} width={260} height={8} radius={4} fill={roleAccent} />);
+  const mediaCaptionRef = createRef<Txt>();
   const cardRefs: Array<ReturnType<typeof createRef<Rect>>> = [];
   const textRefs: Array<ReturnType<typeof createRef<Txt>>> = [];
+  const cardTargetX: number[] = [];
+  const cardTargetY: number[] = [];
   const addCard = (x: number, y: number, w: number, h: number, heading: string, detail: string, accent: string, index: number) => {
     const card = createRef<Rect>();
     const text = createRef<Txt>();
     cardRefs.push(card);
     textRefs.push(text);
+    cardTargetX.push(x);
+    cardTargetY.push(y);
+    const entranceX = revealMotion === 'comparison' ? (index % 2 === 0 ? -84 : 84) : 0;
+    const entranceY = revealMotion === 'process' ? 48
+      : revealMotion === 'timeline' ? 34 : 24;
     view.add(
       <Rect
         ref={card}
-        x={x}
-        y={y}
+        x={x + entranceX}
+        y={y + entranceY}
         width={w}
         height={h}
         radius={24}
@@ -132,8 +146,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     view.add(
       <Txt
         ref={text}
-        x={x}
-        y={y}
+        x={x + entranceX}
+        y={y + entranceY}
         width={w - 48}
         height={h - 40}
         textAlign={'center'}
@@ -150,7 +164,35 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     );
   };
 
-  if (layout.includes('metric') || layout === 'data' || layout.includes('chart') || layout.includes('bar')) {
+  if (scene.mediaRole !== 'native') {
+    // Real footage, chart images and NotebookLM pages stay visually dominant.
+    // Only a small editorial caption is overlaid; never cover the media with a
+    // second slide/card layout.
+    const caption = clean(scene.body || scene.quote || '', 150);
+    if (caption) {
+      view.add(
+        <Txt
+          ref={mediaCaptionRef}
+          x={-600}
+          y={175}
+          width={1040}
+          height={150}
+          textAlign={'left'}
+          textWrap={true}
+          fontFamily={'Noto Sans CJK TC'}
+          fontSize={32}
+          fontWeight={750}
+          lineHeight={1.22}
+          fill={'#ffffff'}
+          stroke={'rgba(0,0,0,0.88)'}
+          lineWidth={5}
+          opacity={0}
+        >
+          {caption}
+        </Txt>,
+      );
+    }
+  } else if (layout.includes('metric') || layout === 'data' || layout.includes('chart') || layout.includes('bar')) {
     const items = (scene.cards || []).slice(0, 4);
     const values = items.length ? items : [{label: '核心數據', value: body || title, detail: scene.source || ''}];
     const width = values.length >= 4 ? 370 : values.length === 3 ? 470 : 590;
@@ -174,12 +216,14 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       const text = createRef<Txt>();
       cardRefs.push(node);
       textRefs.push(text);
+      cardTargetX.push(x);
+      cardTargetY.push(20);
       view.add(
-        <Rect ref={node} x={x} y={20} width={58} height={58} radius={29}
+        <Rect ref={node} x={x} y={54} width={58} height={58} radius={29}
           fill={roleAccent} stroke={'#fff4d6'} lineWidth={3} opacity={0} />,
       );
       view.add(
-        <Txt ref={text} x={x} y={165} width={Math.min(360, gap ? gap - 40 : 620)} height={220}
+        <Txt ref={text} x={x} y={199} width={Math.min(360, gap ? gap - 40 : 620)} height={220}
           textAlign={'center'} textWrap={true} fontFamily={'Noto Sans CJK TC'}
           fontSize={27} fontWeight={700} lineHeight={1.22} fill={'#f7f8fa'} opacity={0}>
           {[item.time || item.date, item.label || item.title, item.detail || item.value]
@@ -257,12 +301,21 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     yield* all(
       ref().opacity(1, cardDuration),
       ref().scale(1.015, cardDuration),
+      ref().x(cardTargetX[index], cardDuration),
+      ref().y(cardTargetY[index], cardDuration),
       textRefs[index]().opacity(1, cardDuration),
+      textRefs[index]().x(cardTargetX[index], cardDuration),
+      textRefs[index]().y(cardTargetY[index], cardDuration),
     );
   })());
+  const mediaCaptionJob = mediaCaptionRef()
+    ? mediaCaptionRef().opacity(1, titleDuration)
+    : waitFor(0.001);
   yield* all(
     titleRef().opacity(1, titleDuration),
     titleRef().y(-330, titleDuration),
+    titleRef().scale(1, titleDuration),
+    mediaCaptionJob,
     ...revealJobs,
     ...cameraJobs,
   );
