@@ -38,6 +38,21 @@ class NotebookLmQueryTests(unittest.TestCase):
                 },
             )
 
+    def test_structured_answer_without_citations_is_not_success(self):
+        async def fake_ask(notebook_id, question, source_ids):
+            return {
+                "answer": '{"core_question":"尚無可引用來源"}',
+                "references": [],
+                "conversation_id": "conversation-1",
+            }
+
+        with patch.dict(os.environ, {"NOTEBOOKLM_AUTH_JSON": '{"cookies":[]}'}), patch(
+            "scripts.notebooklm_query._ask", side_effect=fake_ask
+        ):
+            result = ask_notebooklm_research("notebooks/abc", "請研究", ["source-1"])
+        self.assertEqual(result["status"], "uncited")
+        self.assertEqual(result["citation_count"], 0)
+
     def test_bad_auth_is_redacted(self):
         with patch.dict(os.environ, {"NOTEBOOKLM_AUTH_JSON": "not-a-secret-json"}):
             result = ask_notebooklm_research("abc", "test")
