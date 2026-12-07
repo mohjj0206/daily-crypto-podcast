@@ -25,9 +25,9 @@ def _items(value, limit=4):
     for item in value if isinstance(value, list) else []:
         if isinstance(item, dict):
             result.append({
-                "label": _text(item.get("label") or item.get("title") or item.get("name"), 48),
+                "label": _text(item.get("label") or item.get("title") or item.get("name") or item.get("text"), 48),
                 "value": _text(item.get("value"), 64),
-                "detail": _text(item.get("detail") or item.get("description"), 110),
+                "detail": _text(item.get("detail") or item.get("description") or item.get("text"), 110),
                 "title": _text(item.get("title"), 48),
                 "time": _text(item.get("time") or item.get("date"), 32),
             })
@@ -66,6 +66,11 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_
     events = design.get("events") or scene.get("events") or []
     left = design.get("left_points") or scene.get("left_points") or ([scene.get("compare_positive")] if scene.get("compare_positive") else [])
     right = design.get("right_points") or scene.get("right_points") or ([scene.get("compare_risk")] if scene.get("compare_risk") else [])
+    supporting_source = design.get("supporting_points")
+    if not supporting_source:
+        supporting_source = [value for value in (design.get("excerpt"), design.get("takeaway")) if value]
+    if not supporting_source:
+        supporting_source = scene.get("highlights") or scene.get("lines") or scene.get("source_sections") or []
     direction = scene.get("visual_direction") or {}
     return {
         "title": _text(scene.get("title") or scene.get("big") or scene.get("chapter_title") or "本集重點", 64),
@@ -80,12 +85,7 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_
             design.get("quote") or design.get("headline") or scene.get("quote")
             or scene.get("headline") or body, 220
         ),
-        "supporting": _items(
-            design.get("supporting_points")
-            or [design.get("excerpt"), design.get("takeaway")]
-            or scene.get("highlights") or scene.get("lines") or scene.get("source_sections") or [],
-            4,
-        ),
+        "supporting": _items(supporting_source, 4),
         "cards": _items(cards),
         "steps": _items(steps),
         "events": _items(events),
