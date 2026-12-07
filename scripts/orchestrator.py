@@ -200,15 +200,11 @@ def _main_visual_publish_blockers(main_output, *, pipeline=None):
 
     audit = main_output.get("production_quality_audit") or {}
     dimensions = audit.get("dimensions") or {}
-    # Most diversity, camera-motion and CLIP findings remain editorial warnings.
-    # Daily layout repetition is separately critical because its long-form deck
-    # must retain distinct visual grammars; Mini Story keeps its existing policy.
-    critical_dimensions = ["narration_timing_alignment"]
-    # Keep Mini Story's established advisory policy unchanged. Daily is a
-    # long-form programme with a deliberately varied editorial deck, so a
-    # measured layout-repetition warning must block its publication.
-    if normalize_pipeline_name(pipeline) == "daily":
-        critical_dimensions.append("visual_layout_diversity")
+    # Layout repetition is a core editorial defect in both Daily and Mini Story:
+    # once enough scenes exist to measure variety, a deck with too few distinct
+    # visual grammars or excessive adjacent repeats must not be published.
+    # Other diversity, camera-motion and CLIP findings remain advisory.
+    critical_dimensions = ["narration_timing_alignment", "visual_layout_diversity"]
     for name in critical_dimensions:
         dimension = dimensions.get(name) or {}
         if dimension.get("status") == "warning":
