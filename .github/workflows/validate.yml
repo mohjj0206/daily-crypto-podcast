@@ -118,6 +118,7 @@ jobs:
             scripts/notebooklm_studio.py \
             scripts/visual_director.py \
             scripts/production_research.py \
+            scripts/research_context.py \
             scripts/production.py \
             scripts/orchestrator.py \
             scripts/production_learning.py \
