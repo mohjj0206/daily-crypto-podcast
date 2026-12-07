@@ -83,13 +83,18 @@ def _resolve_daily_broll_query(planned_item, title, body, layout, presentation):
         generic = {
             "financial", "market", "markets", "chart", "crypto", "cryptocurrency",
             "bitcoin", "blockchain", "trading", "technology", "digital", "asset",
-            "assets", "global", "finance", "stock", "exchange",
+            "assets", "global", "finance", "stock", "exchange", "desk", "monitor",
+            "monitors", "ticker", "trader", "computer", "screen", "screens",
+            "wall", "street", "peaceful", "calm", "home", "relaxing", "market", "chart",
         }
         terms = set(re.findall(r"[a-z0-9]+", str(value or "").lower()))
         return len(terms - generic)
 
     candidates = sorted(
-        [candidate for candidate in (contextual_query, authored_query) if candidate],
+        [
+            candidate for candidate in (contextual_query, authored_query)
+            if candidate and query_specificity(candidate) >= 2
+        ],
         key=lambda value: (query_specificity(value), value == contextual_query),
         reverse=True,
     )
