@@ -356,7 +356,10 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             sub_segments,
             cur_t,
             cur_t + dur,
-            weight_fn=lambda segment: len(presentation.pronounce_for_tts(segment)),
+            # A small per-line dwell bias prevents short captions from flashing
+            # past the spoken phrase, while the complete segment still ends on
+            # the exact ffprobe-measured TTS boundary.
+            weight_fn=lambda segment: len(presentation.pronounce_for_tts(segment)) + 1.5,
         )
         for index, (segment, segment_cur, sub_end) in enumerate(timed_segments):
             sub_txt = re.sub(r'\s+', ' ', re.sub(punct_pat, ' ', segment)).strip()
@@ -653,10 +656,15 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     # Daily 主片不可因上游分鏡標記而退化成長時間靜止畫面。
                     slide_motion = resolve_slide_motion(idx)
                 slide_transition = resolve_slide_transition(idx, planned_item.get("transition"))
-                layout = planned_item.get("layout") or presentation.assign_daily_layout(
-                    {"title": title, "chart": ctype, "role": planned_item.get("role", "")},
+                semantic_layout = presentation.assign_daily_layout(
+                    {"title": title, "body": body, "chart": ctype, "role": planned_item.get("role", "")},
                     idx - 1,
                 )
+                layout = planned_item.get("layout") or semantic_layout
+                # A model repeatedly choosing a generic quote card must not suppress
+                # an evidence-backed data, comparison, timeline or process composition.
+                if layout in {"impact_quote", "quote_impact", "quote", "hero", "summary"} and semantic_layout != "quote_impact":
+                    layout = semantic_layout
                 if layout == "chart_spotlight" and not (chart_path or ctype == "gauge"):
                     layout = "impact_quote"
 
@@ -678,8 +686,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "news_highlight": "news_highlight",
                 }
                 resolved_layout_type = (
-                    planned_item.get("layout_type")
-                    or daily_layout_type_aliases.get(layout)
+                    daily_layout_type_aliases.get(layout)
+                    or planned_item.get("layout_type")
                     or ""
                 )
                 resolved_layout_explicit = bool(
