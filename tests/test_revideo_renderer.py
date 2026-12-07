@@ -1,7 +1,7 @@
 """Offline contract tests for the Revideo production adapter."""
 import unittest
 
-from media.revideo_renderer import _layout, _media_type, _scene_payload, _select_source_media
+from media.revideo_renderer import _chart_payload, _layout, _media_type, _scene_payload, _select_source_media
 
 
 class RevideoRendererTests(unittest.TestCase):
@@ -139,6 +139,29 @@ class RevideoRendererTests(unittest.TestCase):
         })
         self.assertEqual(path, "/charts/chart.png")
         self.assertEqual(role, "chart")
+
+    def test_chart_data_is_forwarded_for_native_animated_bar_scene(self):
+        payload = _scene_payload({
+            "title": "各公鏈穩定幣供應量",
+            "layout": "bar_comparison",
+            "chart": {
+                "unit": "US$B",
+                "points": [
+                    {"label": "Ethereum", "value": 120, "display": "120B"},
+                    {"label": "Tron", "value": 75, "display": "75B"},
+                ],
+            },
+        }, 8)
+        self.assertEqual(payload["chart"]["unit"], "US$B")
+        self.assertEqual(payload["chart"]["points"][0]["value"], 120)
+        self.assertEqual(payload["chart"]["points"][1]["display"], "75B")
+
+    def test_chart_payload_rejects_non_numeric_values(self):
+        chart = _chart_payload({"points": [
+            {"label": "Valid", "value": 12},
+            {"label": "Invalid", "value": "unknown"},
+        ]})
+        self.assertEqual(len(chart["points"]), 1)
 
     def test_media_type_is_explicit_and_rejects_unknown_assets(self):
         self.assertEqual(_media_type("clip.mp4"), "video")
