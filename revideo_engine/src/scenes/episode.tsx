@@ -37,6 +37,8 @@ type ScenePayload = {
 
 const clean = (value: unknown, max = 180): string =>
   String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+const cleanLines = (values: unknown[], max = 90): string =>
+  values.map(value => clean(value, max)).filter(Boolean).join('\\n');
 
 export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const variables = useScene().variables;
@@ -51,6 +53,10 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     : role === 'mechanism' || role === 'evidence'
       ? '#39c6b0'
       : '#e7b65c';
+  const cameraMotion = scene.mediaRole === 'broll' ? clean(scene.motion || 'static', 32) : 'static';
+  const mediaInitialScale = scene.mediaRole === 'broll'
+    && ['slow_zoom_out', 'pan_left', 'pan_right', 'pan_up', 'parallax'].includes(cameraMotion)
+    ? 1.05 : 1;
   const titleRef = createRef<Txt>();
 
   view.fill('#080b12');
@@ -67,11 +73,12 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         play={true}
         loop={true}
         volume={0}
+        scale={mediaInitialScale}
         size={['100%', '100%']}
       />,
     );
   } else if (scene.media && scene.mediaType === 'image') {
-    yield view.add(<Img ref={mediaImageRef} src={scene.media} size={['100%', '100%']} />);
+    yield view.add(<Img ref={mediaImageRef} src={scene.media} scale={mediaInitialScale} size={['100%', '100%']} />);
   } else {
     // Purpose-built dark editorial canvas; not a generic blue placeholder.
     view.add(<Rect width={1920} height={1080} fill={'#080b12'} />);
@@ -155,7 +162,9 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         index % 2 ? '#39c6b0' : roleAccent, index);
     });
   } else if (layout.includes('process') || layout.includes('timeline')) {
-    const items = (layout.includes('timeline') ? (scene.events || scene.steps) : (scene.steps || scene.events)) || [];
+    const items = layout.includes('timeline')
+      ? (scene.events?.length ? scene.events : scene.steps || [])
+      : (scene.steps?.length ? scene.steps : scene.events || []);
     const values = items.slice(0, 4);
     const fallback = values.length ? values : [{label: '核心脈絡', detail: body || title}];
     const width = fallback.length >= 4 ? 370 : fallback.length === 3 ? 470 : 590;
@@ -194,7 +203,6 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
 
   const titleDuration = Math.min(0.55, duration * 0.25);
   const cardDuration = Math.min(0.38, duration * 0.12);
-  const cameraMotion = scene.mediaRole === 'broll' ? clean(scene.motion || 'static', 32) : 'static';
   const cameraJobs = [];
   const cameraTarget = scene.mediaRole === 'broll'
     ? scene.mediaType === 'video' ? mediaVideoRef()
@@ -203,7 +211,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   if (cameraTarget && cameraMotion === 'slow_zoom_in') {
     cameraJobs.push(cameraTarget.scale(1.06, duration));
   } else if (cameraTarget && cameraMotion === 'slow_zoom_out') {
-    cameraJobs.push(cameraTarget.scale(0.96, duration));
+    cameraJobs.push(cameraTarget.scale(1.0, duration));
   } else if (cameraTarget && cameraMotion === 'pan_left') {
     cameraJobs.push(cameraTarget.x(-32, duration));
   } else if (cameraTarget && cameraMotion === 'pan_right') {
@@ -211,7 +219,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   } else if (cameraTarget && cameraMotion === 'pan_up') {
     cameraJobs.push(cameraTarget.y(-24, duration));
   } else if (cameraTarget && cameraMotion === 'parallax') {
-    cameraJobs.push(cameraTarget.scale(1.035, duration));
+    cameraJobs.push(cameraTarget.scale(1.08, duration));
     cameraJobs.push(cameraTarget.x(-18, duration));
   }
   const suppliedTimes = (scene.revealTimestamps || []).map(Number).filter(Number.isFinite);
