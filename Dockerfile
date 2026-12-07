@@ -33,7 +33,7 @@ RUN apt-get update \
        bash ca-certificates curl ffmpeg fonts-noto-cjk git gh openssl nodejs \
        build-essential nscd pkg-config \
     && npm install --global @github/copilot \
-    && npm install --global @revideo/core@0.11.0 @revideo/2d@0.11.0 @revideo/ffmpeg@0.11.0 @revideo/renderer@0.11.0 @revideo/ui@0.11.0 @revideo/vite-plugin@0.11.0 vite@8.1.2 typescript@5 \
+    && npm install --global @revideo/core@0.11.0 @revideo/2d@0.11.0 @revideo/renderer@0.11.0 typescript@5 \
     && node --version \
     && copilot --version \
     && rm -f /tmp/nodesource_setup.sh \
