@@ -65,17 +65,6 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Upload Revideo headless render proof
-        if: ${{ github.event_name == 'pull_request' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: revideo-headless-render-smoke
-          path: |
-            revideo_smoke.mp4
-            revideo_smoke_audit.jsonl
-          if-no-files-found: error
-          retention-days: 3
-
       - name: Smoke-test production image
         if: ${{ github.event_name == 'pull_request' }}
         env:
@@ -95,6 +84,17 @@ jobs:
             python -m unittest discover -s tests -p "test_revideo_renderer.py"
             python scripts/revideo_smoke_test.py
           '
+
+      - name: Upload Revideo headless render proof
+        if: ${{ github.event_name == 'pull_request' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: revideo-headless-render-smoke
+          path: |
+            revideo_smoke.mp4
+            revideo_smoke_audit.jsonl
+          if-no-files-found: error
+          retention-days: 3
 
   container-runtime-smoke:
     if: ${{ github.event_name == 'push' }}
