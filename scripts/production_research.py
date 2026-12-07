@@ -277,6 +277,8 @@ def run_research_assist(pipeline,title,source_text,story=None):
            "- 狀態："+report["status"],"- NotebookLM 同步："+sync.get("status","unknown"),
            "- 主題："+title,
            "- 實際研究提供者："+str(report.get("research_provider","none")),
+           "- NotebookLM Studio："+str((report.get("notebooklm_studio") or {}).get("status","unknown"))+
+             "（頁數 "+str((report.get("notebooklm_studio") or {}).get("page_count",0))+"）",
            "- 結構／引用品質："+str((report.get("research_quality") or {}).get("status","unknown"))+
              "（"+str((report.get("research_quality") or {}).get("score",0))+"/100；僅為可追溯性診斷）",
            "","## 核心問題",str(data.get("core_question") or "未能產生"),"","## 關鍵事實"]
@@ -315,7 +317,12 @@ def run_research_assist(pipeline,title,source_text,story=None):
                  "- 研究品質診斷：{}（{}/100）".format(
                      (report.get("research_quality") or {}).get("status","unknown"),
                      (report.get("research_quality") or {}).get("score",0)),
-                 "- NotebookLM 引用數：{}".format(len(report.get("notebooklm_citations") or []))]
+                 "- NotebookLM 引用數：{}".format(len(report.get("notebooklm_citations") or [])),
+                 "- NotebookLM Studio：{}；簡報頁數：{}；狀態說明：{}".format(
+                     (report.get("notebooklm_studio") or {}).get("status", "unknown"),
+                     (report.get("notebooklm_studio") or {}).get("page_count", 0),
+                     (report.get("notebooklm_studio") or {}).get("reason", "無")
+                 )]
         if sync.get("reason"): summary.append("- NotebookLM 狀態：{}".format(sync["reason"]))
         if report.get("research_error"): summary.append("- 研究錯誤：{}".format(report["research_error"]))
         summary.extend(["","研究報告已保存為本次 Workflow Artifact。"])
