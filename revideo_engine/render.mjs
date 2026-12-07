@@ -10,13 +10,16 @@ async function main() {
   const payload = JSON.parse(fs.readFileSync(inputPath, 'utf8'));
   const duration = Math.max(1 / 30, Number(payload.duration || 12));
   const output = path.resolve(payload.output);
+  const outputDir = path.dirname(output);
+  const outputFile = path.basename(output);
   const puppeteer = {args: ['--no-sandbox', '--disable-dev-shm-usage']};
   if (payload.chromium) puppeteer.executablePath = payload.chromium;
   const result = await renderVideo({
     projectFile: './src/project.ts',
     variables: {scene: payload.scene || {}, duration},
     settings: {
-      outFile: output,
+      outFile: outputFile,
+      outDir: outputDir,
       workers: 1,
       logProgress: true,
       projectSettings: {
