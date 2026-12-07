@@ -460,6 +460,68 @@ def get_episode_audit_summary(audit=None, manifest=None):
         reason = str(item.get("reason") or "unknown")
         reasons[reason] = reasons.get(reason, 0) + 1
 
+    query_metrics = {}
+    for item in audit_items:
+        query = str(item.get("query") or "").strip()
+        if not query:
+            continue
+        row = query_metrics.setdefault(query, {
+            "query": query,
+            "search_requests": 0,
+            "search_results": 0,
+            "provider_errors": 0,
+            "candidates_seen": 0,
+            "metadata_accepted": 0,
+            "metadata_rejected": 0,
+            "visual_screened": 0,
+            "visual_accepted": 0,
+            "visual_rejected": 0,
+            "selected_assets": 0,
+            "download_failures": 0,
+        })
+        event = item.get("event")
+        if event == "search":
+            row["search_requests"] += 1
+            row["search_results"] += max(0, int(item.get("candidate_count") or 0))
+            row["provider_errors"] += int(bool(item.get("error")))
+        elif event in ("candidate", "library_candidate"):
+            row["candidates_seen"] += 1
+            row["metadata_accepted"] += int(bool((item.get("relevance") or {}).get("accepted")))
+        elif event == "metadata_rejected":
+            row["metadata_rejected"] += 1
+        elif event in ("pixabay_visual_screen", "library_visual_screen"):
+            row["visual_screened"] += 1
+            accepted = bool((item.get("visual_relevance") or {}).get("accepted"))
+            row["visual_accepted"] += int(accepted)
+            row["visual_rejected"] += int(not accepted)
+        elif event == "selected":
+            row["selected_assets"] += 1
+        elif event == "download_failed":
+            row["download_failures"] += 1
+
+    for row in query_metrics.values():
+        row["metadata_acceptance_ratio"] = (
+            round(row["metadata_accepted"] / row["candidates_seen"], 3)
+            if row["candidates_seen"] else None
+        )
+        row["visual_acceptance_ratio"] = (
+            round(row["visual_accepted"] / row["visual_screened"], 3)
+            if row["visual_screened"] else None
+        )
+        row["selection_ratio"] = (
+            round(row["selected_assets"] / row["visual_screened"], 3)
+            if row["visual_screened"] else None
+        )
+    query_performance = sorted(
+        query_metrics.values(),
+        key=lambda row: (
+            -row["selected_assets"],
+            -row["visual_accepted"],
+            -row["metadata_accepted"],
+            row["query"].casefold(),
+        ),
+    )
+
     def average(values):
         return round(sum(values) / len(values), 4) if values else None
 
@@ -478,6 +540,7 @@ def get_episode_audit_summary(audit=None, manifest=None):
         "min_visual_similarity": min(scores) if scores else None,
         "max_visual_similarity": max(scores) if scores else None,
         "rejection_reasons": reasons,
+        "query_performance": query_performance,
         "budget": broll_budget.snapshot(),
         "pipeline_stages": {
             "planned_queries": sum(int(item.get("query_count") or 0) for item in audit_items if item.get("event") == "search_plan"),

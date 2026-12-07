@@ -277,5 +277,40 @@ class BrollQueryPlanningTests(unittest.TestCase):
             "candidate_target": 8, "query_diversity_target": 2, "per_query_target": 4,
         })
 
+    def test_episode_summary_reports_query_conversion_rates_and_failure_stages(self):
+        audit = [
+            {"event": "search", "query": "stablecoin digital payment", "candidate_count": 5},
+            {"event": "candidate", "query": "stablecoin digital payment", "relevance": {"accepted": True}},
+            {"event": "candidate", "query": "stablecoin digital payment", "relevance": {"accepted": False}},
+            {"event": "metadata_rejected", "query": "stablecoin digital payment", "reason": "insufficient_topic_overlap"},
+            {"event": "pixabay_visual_screen", "query": "stablecoin digital payment", "visual_relevance": {"available": True, "accepted": True, "score": 0.29}},
+            {"event": "pixabay_visual_screen", "query": "stablecoin digital payment", "visual_relevance": {"available": True, "accepted": False, "score": 0.16}},
+            {"event": "selected", "query": "stablecoin digital payment", "asset_id": "asset-1"},
+            {"event": "download_failed", "query": "blockchain settlement network"},
+            {"event": "search", "query": "blockchain settlement network", "candidate_count": 0, "error": "timeout"},
+        ]
+        with patch.object(broll_engine, "_episode_audit", audit), patch.object(
+            broll_engine, "_episode_manifest", [{"asset_id": "asset-1"}]
+        ):
+            summary = broll_engine.get_episode_audit_summary()
+
+        rows = {item["query"]: item for item in summary["query_performance"]}
+        payment = rows["stablecoin digital payment"]
+        self.assertEqual(payment["search_requests"], 1)
+        self.assertEqual(payment["search_results"], 5)
+        self.assertEqual(payment["candidates_seen"], 2)
+        self.assertEqual(payment["metadata_accepted"], 1)
+        self.assertEqual(payment["metadata_rejected"], 1)
+        self.assertEqual(payment["visual_screened"], 2)
+        self.assertEqual(payment["visual_accepted"], 1)
+        self.assertEqual(payment["selected_assets"], 1)
+        self.assertEqual(payment["metadata_acceptance_ratio"], 0.5)
+        self.assertEqual(payment["visual_acceptance_ratio"], 0.5)
+        self.assertEqual(payment["selection_ratio"], 0.5)
+        settlement = rows["blockchain settlement network"]
+        self.assertEqual(settlement["provider_errors"], 1)
+        self.assertEqual(settlement["download_failures"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()
