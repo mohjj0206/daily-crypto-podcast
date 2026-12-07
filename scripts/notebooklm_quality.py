@@ -6,12 +6,16 @@ from typing import Any
 
 
 REQUIRED_ARRAYS = (
+    "source_inventory",
+    "event_timeline",
     "evidence_facts",
     "analysis",
     "claims_to_verify",
     "source_conflicts",
     "editorial_recommendations",
     "do_not_state_as_fact",
+    "alternative_scenarios",
+    "watchlist",
 )
 
 
