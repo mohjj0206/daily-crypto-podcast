@@ -589,7 +589,7 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
         "small_text_element_count": small_text_total,
         "topic_relevance_review_count": topic_review_count,
         "slides": design_rows,
-        "method": "rendered per-slide DOM typography and safe-area evidence; not a substitute for human editorial review",
+        "method": "renderer-specific evidence: legacy HTML DOM metrics or Revideo declared scene geometry; Revideo pixel overflow sampling remains pending",
     }
     if design_status == "warning":
         finding(
