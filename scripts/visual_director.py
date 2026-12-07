@@ -48,7 +48,7 @@ def _canonical_layout(scene, text):
         return hint
     if scene.get("chart") or scene.get("chart_spec") or scene.get("chart_path") or scene.get("metrics"):
         return "data"
-    if re.search(r"(?:19|20)\\d{2}年|\\d{1,2}月\\d{1,2}日|此前|隨後|之後|演進|歷程", text):
+    if re.search(r"(?:19|20)\d{2}年|\d{1,2}月\d{1,2}日|此前|隨後|之後|演進|歷程", text):
         return "timeline"
     if any(word in text for word in ("流程", "步驟", "如何運作", "首先", "接著", "最後", "資金流向")):
         return "process"
@@ -132,7 +132,7 @@ def apply_visual_direction(scenes, *, pipeline="unknown"):
 
 def write_visual_direction_report(report, path):
     Path(path).write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     return str(path)
