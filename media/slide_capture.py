@@ -102,14 +102,27 @@ def capture_slide_video(
             # against the exact final capture container, not the initial CSS box.
             page.evaluate("""() => {
               const frame = document.querySelector('.frame');
+              const stage = document.querySelector('.slide-stage');
+              const fullBleedBroll = !!(stage && stage.classList.contains('has-broll')
+                && !document.querySelector('.editorial-chart-panel'));
               if (frame) {
                 frame.style.setProperty('left', '5%', 'important');
                 frame.style.setProperty('right', '5%', 'important');
                 frame.style.setProperty('width', '90%', 'important');
-                frame.style.setProperty('top', '2%', 'important');
-                frame.style.setProperty('height', '80%', 'important');
-                frame.style.setProperty('max-height', '80%', 'important');
-                frame.style.setProperty('bottom', 'auto', 'important');
+                if (fullBleedBroll) {
+                  // Keep the documentary footage dominant and leave the lower
+                  // subtitle/mascot safe zone unobstructed.
+                  frame.style.setProperty('top', 'auto', 'important');
+                  frame.style.setProperty('bottom', '22%', 'important');
+                  frame.style.setProperty('height', 'auto', 'important');
+                  frame.style.setProperty('max-height', '20%', 'important');
+                  frame.style.setProperty('padding', '14px 24px', 'important');
+                } else {
+                  frame.style.setProperty('top', '2%', 'important');
+                  frame.style.setProperty('height', '80%', 'important');
+                  frame.style.setProperty('max-height', '80%', 'important');
+                  frame.style.setProperty('bottom', 'auto', 'important');
+                }
               }
               document.querySelectorAll('.reveal-node.is-active').forEach(node => {
                 node.style.setProperty('margin-left', 'auto', 'important');
