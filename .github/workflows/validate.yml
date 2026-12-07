@@ -134,6 +134,7 @@ jobs:
             scripts/prebuilt_story.py \
             scripts/slide_planner.py \
             scripts/story_schema.py \
+            scripts/story_preflight.py \
             scripts/tutorial.py \
             scripts/evergreen.py \
             scripts/editorial.py \
