@@ -43,6 +43,14 @@ class VisualDirectorTests(unittest.TestCase):
             self.assertIn("visual-panel__media", markup)
             self.assertNotIn("scale(", markup)
 
+    def test_daily_passes_visual_director_metadata_into_slide_renderer(self):
+        import inspect
+        from media.main_renderer import render_main_video
+        source = inspect.getsource(render_main_video)
+        self.assertIn('"visual_direction": planned_item.get("visual_direction")', source)
+        self.assertIn('"narrative_role": planned_item.get("narrative_role")', source)
+        self.assertIn('"visual_beat": planned_item.get("visual_beat")', source)
+
     def test_notebooklm_asset_is_marked_as_reference_not_replacement(self):
         scene = {"big": "ETF 資金流", "notebooklm_slide_path": "/tmp/slide.png"}
         direction = build_scene_visual_direction(scene)
