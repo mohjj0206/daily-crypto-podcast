@@ -76,7 +76,7 @@ def _sync_notebook(pipeline, title, source_text, urls):
         # Poll only this episode's sources for a bounded period; never block
         # video production indefinitely when Google's indexing is delayed.
         states = []
-        deadline = __import__("time").monotonic() + 60
+        deadline = __import__("time").monotonic() + max(0, int(os.getenv("NOTEBOOKLM_SOURCE_READY_TIMEOUT", "180")) )
         while source_ids:
             current = client.list_sources()
             by_id = {
@@ -171,7 +171,7 @@ Mini Story：只核對既有口播主張、數字、日期與因果，不可改�
 def run_research_assist(pipeline,title,source_text,story=None):
     urls=extract_urls(source_text)
     sync=_sync_notebook(pipeline,title,source_text,urls)
-    report={"schema_version":1,"pipeline":pipeline,"topic_title":title,"source_url_count":len(urls),
+    report={"schema_version":2,"pipeline":pipeline,"topic_title":title,"source_url_count":len(urls),
             "source_urls":urls,"notebooklm_sync":sync,"research_provider":"none",
             "status":"degraded","research":{}}
     notebook_query = {"status": "skipped", "reason": "episode sources are not ready"}
