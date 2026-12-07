@@ -27,7 +27,7 @@
 - **Mini Story**：以 `CHATGPT.TXT` 作為唯一原稿來源，將當集研究資料同步後向 NotebookLM 提問；結果只作旁證、引用及編輯核對，另保留數字／日期確定性比對。Mini Story 不使用 Gemini 改寫旁白；NotebookLM 不得改寫、縮短、覆蓋已核准的 JSON 旁白。
 - **影片不中斷**：來源處理輪詢有時間上限；NotebookLM 或 Gemini 研究服務失敗只會產生降級報告，不會阻止 TTS、字幕、簡報、B-roll、影片合成或 YouTube 上傳。
 - **可稽核輸出**：研究 JSON/Markdown 報告記錄來源同步狀態、問答提供者、NotebookLM 原始回答、來源引用及失敗原因（不含認證內容）。Mini Story 另記錄原稿比對結果；Daily 與 Mini Story 都會輸出 `notebooklm_visual_usage_*.json`，區分 Studio 頁「已配對」與「實際被最終場景選用」。
-- **獨立驗證**：新增 GitHub Actions → **NotebookLM Connection Check**，不需要製作影片即可驗證登入、問答及引用回傳。
+- **獨立驗證**：新增 GitHub Actions → **NotebookLM Connection Check**，不需要製作影片即可同時驗證官方 Notebook API OAuth／來源讀取，以及 NotebookLM Web 問答與引用回傳；只通過其中一條認證路徑，不代表正式製片已可使用 NotebookLM。
 
 ### 必要的新增 GitHub Secret：`NOTEBOOKLM_AUTH_JSON`
 
