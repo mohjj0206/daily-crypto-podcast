@@ -64,26 +64,46 @@ def main():
         "Revideo production smoke", frame_count=60,
         output_path=str(video_output), audit_path=str(audit),
     )
+    chart_scene = {
+        "title": "各公鏈穩定幣供應量",
+        "layout": "bar_comparison",
+        "chart": {
+            "unit": "US$B",
+            "points": [
+                {"label": "Ethereum", "value": 120, "display": "120B"},
+                {"label": "Tron", "value": 75, "display": "75B"},
+                {"label": "Solana", "value": 24, "display": "24B"},
+            ],
+        },
+    }
+    chart_output = root / "revideo_smoke_native_chart.mp4"
+    render_slide_video(
+        4, chart_scene, 2.0, [0.2, 0.8, 1.4], None, None,
+        "Revideo native chart smoke", frame_count=60,
+        output_path=str(chart_output), audit_path=str(audit),
+    )
     native_output = root / "revideo_smoke_native_motion.mp4"
     render_slide_video(
         3, scene, 2.0, [0.2, 0.8, 1.4], None, None,
         "Revideo native layout smoke", frame_count=60,
         output_path=str(native_output), audit_path=str(audit),
     )
-    outputs = (image_output, video_output, native_output)
+    outputs = (image_output, video_output, native_output, chart_output)
     for output in outputs:
         if not output.is_file() or output.stat().st_size < 1024:
             raise RuntimeError("Revideo smoke render did not produce an MP4: " + str(output))
     if any(_has_audio(output) for output in outputs):
         raise RuntimeError("Revideo scene retained an audio track; narration must be mixed only once.")
     rows = [json.loads(line) for line in audit.read_text(encoding="utf-8").splitlines() if line]
-    if len(rows) != 3 or any(row.get("renderer") != "revideo" for row in rows):
+    if len(rows) != 4 or any(row.get("renderer") != "revideo" for row in rows):
         raise RuntimeError("Revideo smoke audit does not confirm all three production render paths.")
     if {row.get("media_role") for row in rows} != {"broll", "native"}:
         raise RuntimeError("Revideo smoke audit did not exercise both real-media and native layouts.")
+    if rows[-1].get("slide_metadata", {}).get("effective_layout") != "bar_comparison":
+        raise RuntimeError("Revideo smoke audit did not confirm the native animated bar-chart layout.")
     if any(row.get("frame_count") != 60 or row.get("resolution") != "1920x1080" for row in rows):
         raise RuntimeError("Revideo smoke audit reported unexpected resolution or frame count.")
-    print("[REVIDEO_SMOKE_TEST] PASS: image, video B-roll and native motion rendered; audio is silent.")
+    print("[REVIDEO_SMOKE_TEST] PASS: image/video B-roll, native motion and animated chart rendered; audio is silent.")
 
 
 if __name__ == "__main__":
