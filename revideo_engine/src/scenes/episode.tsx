@@ -44,6 +44,12 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const layout = clean(scene.layout || 'evidence', 32).toLowerCase();
   const title = clean(scene.title || '本集重點', 48);
   const body = clean(scene.body || scene.quote || '', 220);
+  const role = clean(scene.role || 'context', 32);
+  const roleAccent = role === 'tension' || role === 'counterpoint'
+    ? '#e77d67'
+    : role === 'mechanism' || role === 'evidence'
+      ? '#39c6b0'
+      : '#e7b65c';
   const titleRef = createRef<Txt>();
 
   view.fill('#080b12');
@@ -90,6 +96,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     </Txt>,
   );
 
+  view.add(<Rect x={-690} y={-300} width={260} height={8} radius={4} fill={roleAccent} />);
   const cardRefs: Array<ReturnType<typeof createRef<Rect>>> = [];
   const textRefs: Array<ReturnType<typeof createRef<Txt>>> = [];
   const addCard = (x: number, y: number, w: number, h: number, heading: string, detail: string, accent: string, index: number) => {
@@ -142,7 +149,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       const x = -total / 2 + width / 2 + index * (width + gap);
       addCard(x, 35, width, 330, clean(item.label || item.title || '數據', 32),
         clean([item.value, item.detail].filter(Boolean).join('\n'), 90),
-        index % 2 ? '#39c6b0' : '#e7b65c', index);
+        index % 2 ? '#39c6b0' : roleAccent, index);
     });
   } else if (layout.includes('process') || layout.includes('timeline')) {
     const items = (layout.includes('timeline') ? (scene.events || scene.steps) : (scene.steps || scene.events)) || [];
@@ -156,7 +163,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       addCard(x, 45, width, 320,
         clean(item.time || item.label || item.title || ('階段 ' + (index + 1)), 28),
         clean(item.detail || item.value || '', 100),
-        layout.includes('timeline') ? '#e7b65c' : '#39c6b0', index);
+        layout.includes('timeline') ? roleAccent : '#39c6b0', index);
       if (index < fallback.length - 1) {
         view.add(
           <Txt x={x + width / 2 + gap / 2} y={45} fontSize={42} fill={'#e7b65c'} fontWeight={900}>›</Txt>,
@@ -171,7 +178,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     view.add(<Txt x={0} y={35} fontSize={58} fontWeight={900} fill={'#f5c56b'}>VS</Txt>);
   } else {
     const quote = clean(scene.quote || body || title, 220);
-    addCard(0, 30, 1420, 360, quote, clean(scene.source || '', 90), '#e7b65c', 0);
+    addCard(0, 30, 1420, 360, quote, clean(scene.source || '', 90), roleAccent, 0);
   }
 
   const titleDuration = Math.min(0.55, duration * 0.25);
