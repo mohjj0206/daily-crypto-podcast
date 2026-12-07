@@ -49,6 +49,12 @@ class UnifiedVoiceDeliveryTests(unittest.TestCase):
         self.assertIn("pronounce_text=presentation.pronounce_for_tts", special)
         self.assertIn("write_voice_delivery_audit(", special)
         self.assertNotIn('"input_format": "text"', special)
+        tutorial = Path("media/tutorial_episode.py").read_text(encoding="utf-8")
+        tutorial_short = Path("media/tutorial_short.py").read_text(encoding="utf-8")
+        self.assertIn("voice_profile=CHANNEL_TTS_PROFILE", tutorial)
+        self.assertIn("voice_profile=CHANNEL_TTS_PROFILE", tutorial_short)
+        self.assertIn("tutorial_voice_delivery_audit.json", tutorial)
+        self.assertIn("tutorial_short_voice_delivery_audit.json", tutorial_short)
 
     def test_voice_delivery_audit_records_emotions_and_measured_durations(self):
         dialogues = [
