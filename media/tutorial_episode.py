@@ -2,6 +2,7 @@
 
 
 from media.production_plan import ProductionPlan
+from media.tts import CHANNEL_TTS_PROFILE, write_voice_delivery_audit
 from media.episode_assembly import assemble_episode_segments
 from media.timeline import NarrationTimeline
 from media.storyboard import normalize_scene
@@ -42,9 +43,19 @@ def render_tutorial_episode(
             flat.append((line.get("role") or "男", line.get("text") or ""))
     results = production_core.synthesize_segments(
         enumerate(flat),
-        lambda item: synth_audio_segment((item[0], item[1]), "tseg"),
+        lambda item: synth_audio_segment(
+            (item[0], item[1]), "tseg", voice_profile=CHANNEL_TTS_PROFILE
+        ),
         max_workers=5,
         context="Tutorial Main",
+    )
+    write_voice_delivery_audit(
+        "tutorial_voice_delivery_audit.json",
+        "tutorial",
+        flat,
+        results,
+        CHANNEL_TTS_PROFILE,
+        presentation.infer_emotion,
     )
     intro_dur, has_intro = tutorial_intro_and_outro(intro_seconds, outro_seconds, outro_pause)
     narration_timeline = NarrationTimeline(start_time=intro_dur)

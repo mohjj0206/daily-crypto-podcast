@@ -16,6 +16,8 @@ TTS_SSML_BYTE_LIMIT = 4500
 # Daily 主影片與 Shorts 統一使用 1.2 倍 Google Cloud TTS 語速。
 # 情緒保留 pitch 與停頓，但不再覆蓋逐句語速。
 DAILY_TTS_PROFILE = {"speaking_rate": 1.2, "uniform_audio_rate": True}
+# All channel programmes share the same host voices and native Google TTS rate.
+CHANNEL_TTS_PROFILE = DAILY_TTS_PROFILE
 _EMOTION_TAG = re.compile(r"\[(excited|serious|data|analytical|debate)\]")
 
 
@@ -138,6 +140,80 @@ def _build_tts_input(text, input_format, build_ssml_inner):
     if input_format == "text":
         return {"text": text}
     return {"ssml": _ssml_document(text, build_ssml_inner)}
+
+
+def write_voice_delivery_audit(report_path, pipeline, dialogues, results, voice_profile=None, infer_emotion=None):
+    """Persist per-segment voice, emotion and measured audio-duration evidence."""
+    from collections import Counter
+
+    profile = voice_profile if isinstance(voice_profile, dict) else {}
+    result_by_index = {}
+    for row in results or []:
+        if not isinstance(row, (tuple, list)) or len(row) < 4:
+            continue
+        try:
+            result_by_index[int(row[0])] = {
+                "audio_file": str(row[1] or ""),
+                "duration_seconds": round(float(row[3]), 3),
+            }
+        except (TypeError, ValueError):
+            continue
+
+    segments = []
+    for index, dialogue in enumerate(dialogues or []):
+        if not isinstance(dialogue, (tuple, list)) or len(dialogue) < 2:
+            continue
+        role, text = str(dialogue[0] or ""), str(dialogue[1] or "")
+        settings = _resolve_voice_settings(role, profile)
+        audio = result_by_index.get(index, {})
+        emotion = infer_emotion(text) if callable(infer_emotion) else "unclassified"
+        segments.append({
+            "segment": index + 1,
+            "speaker": role,
+            "emotion": emotion,
+            "text": text,
+            "configured_primary_voice": settings["primary_voice"],
+            "configured_fallback_voice": settings["fallback_voice"],
+            "duration_seconds": audio.get("duration_seconds"),
+            "audio_file": audio.get("audio_file"),
+        })
+
+    durations = [
+        item["duration_seconds"] for item in segments
+        if isinstance(item.get("duration_seconds"), (int, float))
+        and item["duration_seconds"] > 0
+    ]
+    report = {
+        "schema_version": 1,
+        "pipeline": str(pipeline),
+        "tts_engine": "Google Cloud Text-to-Speech",
+        "speaking_rate": float(profile.get("speaking_rate", 1.0)),
+        "uniform_audio_rate": bool(profile.get("uniform_audio_rate", False)),
+        "input_format": str(profile.get("input_format") or "ssml"),
+        "emotion_control": "SSML prosody pitch, clause pauses and emphasis; uniform audioConfig speaking rate",
+        "emotion_counts": dict(Counter(item["emotion"] for item in segments)),
+        "speaker_counts": dict(Counter(item["speaker"] for item in segments)),
+        "segment_count": len(segments),
+        "measured_audio_duration_seconds": round(sum(durations), 3),
+        "segments_with_measured_duration": len(durations),
+        "segments_missing_duration": len(segments) - len(durations),
+        "segments": segments,
+    }
+    directory = os.path.dirname(str(report_path))
+    if directory:
+        os.makedirs(directory, exist_ok=True)
+    with open(report_path, "w", encoding="utf-8") as report_file:
+        json.dump(report, report_file, ensure_ascii=False, indent=2)
+        report_file.write("\n")
+    print("[Voice Delivery] " + json.dumps({
+        "pipeline": report["pipeline"],
+        "speaking_rate": report["speaking_rate"],
+        "emotion_counts": report["emotion_counts"],
+        "segments": report["segment_count"],
+        "measured_audio_duration_seconds": report["measured_audio_duration_seconds"],
+        "report": str(report_path),
+    }, ensure_ascii=False))
+    return report
 
 def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_text, pronounce_for_tts, build_ssml_inner, voice_profile=None):
     tts_host = "".join(["https", "://", "texttospeech.", "googleapis.", "com"])

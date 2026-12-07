@@ -359,8 +359,10 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("return production_core.synthesize_segments(", source)
         self.assertIn("results = synthesize_dialogues(dialogues, production_core)", source)
         self.assertNotIn("from media.tts import synthesize_segments", source)
-        self.assertIn('"primary_voices": {"男": "cmn-TW-Neural2-B", "女": "cmn-TW-Neural2-A"}', source)
-        self.assertIn('"speaking_rate": 1.2', source)
+        self.assertIn("SPECIAL_TOPIC_TTS_PROFILE = CHANNEL_TTS_PROFILE", source)
+        self.assertIn("pronounce_text=presentation.pronounce_for_tts", source)
+        self.assertIn("write_voice_delivery_audit(", source)
+        self.assertIn("CHANNEL_TTS_PROFILE", source)
         self.assertIn("def synthesize_segments(self, items, synthesize_one", core)
         self.assertLess(
             source.index('production_core = ProductionCore("special_topic"'),
