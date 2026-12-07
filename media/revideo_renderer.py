@@ -36,7 +36,8 @@ def _items(value, limit=4):
                 "time": _text(item.get("time") or item.get("date"), 32),
             })
         else:
-            result.append({"label": _text(item, 48), "detail": _text(item, 110)})
+            # Plain-string steps are a single heading, not duplicated title/body text.
+            result.append({"label": _text(item, 48), "detail": ""})
         if len(result) >= limit:
             break
     return result
