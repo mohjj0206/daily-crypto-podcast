@@ -12,14 +12,6 @@ from pathlib import Path
 
 REVIDEO_RENDERER_VERSION = "revideo-0.11.0-scene-v1"
 
-import json
-import os
-import shutil
-import subprocess
-import tempfile
-import time
-from pathlib import Path
-
 
 def _text(value, limit=220):
     if value is None:
