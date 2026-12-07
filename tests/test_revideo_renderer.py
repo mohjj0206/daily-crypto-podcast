@@ -26,6 +26,29 @@ class RevideoRendererTests(unittest.TestCase):
         self.assertEqual(payload["mediaType"], "video")
         self.assertEqual(payload["layout"], "process_flow")
 
+    def test_narration_reveal_timestamps_and_daily_comparison_data_are_forwarded(self):
+        payload = _scene_payload({
+            "title": "兩種受惠定義",
+            "layout": "versus_clash",
+            "compare_positive": "鏈上使用量增加",
+            "compare_risk": "代幣價值捕捉有限",
+        }, 8, None, [0.4, 3.2])
+        self.assertEqual(payload["revealTimestamps"], [0.4, 3.2])
+        self.assertEqual(payload["left"], ["鏈上使用量增加"])
+        self.assertEqual(payload["right"], ["代幣價值捕捉有限"])
+
+    def test_metric_spotlight_is_converted_to_renderable_card(self):
+        payload = _scene_payload({
+            "title": "資金流入",
+            "layout": "metric_spotlight",
+            "visual_elements": {
+                "label": "單日淨流入", "value": "US$420M",
+                "period": "單日", "context": "資金需求增加",
+            },
+        }, 6)
+        self.assertEqual(payload["cards"][0]["label"], "單日淨流入")
+        self.assertEqual(payload["cards"][0]["value"], "US$420M")
+
     def test_media_type_is_explicit_and_rejects_unknown_assets(self):
         self.assertEqual(_media_type("clip.mp4"), "video")
         self.assertEqual(_media_type("chart.png"), "image")
