@@ -54,7 +54,7 @@ jobs:
           REQUIRED_PACKAGES=(
             "@revideo/core:0.11.0" "@revideo/2d:0.11.0"
             "@revideo/telemetry:0.11.0" "@revideo/ffmpeg:0.11.0"
-            "@revideo/renderer:0.11.0" "@revideo/vite-plugin:0.11.0"
+            "@revideo/renderer:0.11.0" "@revideo/ui:0.11.0" "@revideo/vite-plugin:0.11.0"
             "vite:8.1.2" "typescript:6.0.3"
           )
           check_runtime_versions() {
@@ -72,7 +72,7 @@ jobs:
           MISSING=0
           check_runtime_versions || MISSING=1
           if [ "$MISSING" -eq 1 ]; then
-            npm install --global --no-audit --no-fund @revideo/core@0.11.0 @revideo/2d@0.11.0 @revideo/telemetry@0.11.0 @revideo/ffmpeg@0.11.0 @revideo/renderer@0.11.0 @revideo/vite-plugin@0.11.0 vite@8.1.2 typescript@6.0.3
+            npm install --global --no-audit --no-fund @revideo/core@0.11.0 @revideo/2d@0.11.0 @revideo/telemetry@0.11.0 @revideo/ffmpeg@0.11.0 @revideo/renderer@0.11.0 @revideo/ui@0.11.0 @revideo/vite-plugin@0.11.0 vite@8.1.2 typescript@6.0.3
           fi
           if ! command -v nscd >/dev/null 2>&1; then
             apt-get update
