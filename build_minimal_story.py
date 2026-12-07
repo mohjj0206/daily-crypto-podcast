@@ -2525,9 +2525,10 @@ def render_short_story(story, main_result, production_core=None):
         clip_duration = min(item["dur"], max(0.0, remaining))
         clip_durations.append(clip_duration)
         remaining -= clip_duration
+    # Shorts still use the existing vertical HTML renderer; Revideo currently
+    # replaces the shared 16:9 scene renderer only.
     with sync_playwright() as playwright:
-        revideo_enabled = os.getenv("REVIDEO_ENABLED", "false").strip().lower() in {"1", "true", "yes", "on"}
-        browser = None if revideo_enabled else playwright.chromium.launch(
+        browser = playwright.chromium.launch(
             headless=True,
             args=["--no-sandbox", "--disable-dev-shm-usage",
                   "--autoplay-policy=no-user-gesture-required"],
@@ -2661,8 +2662,7 @@ def render_short_story(story, main_result, production_core=None):
             else:
                 print("[Minimal] 未設定 Pixabay API Key，Shorts 將使用預設動態底圖。")
         finally:
-            if browser is not None:
-                browser.close()
+            browser.close()
 
     short_audio_full = concat_audio([p["audio"] for p in short_pages], "story_short_audio_full.mp3", production_core)
     short_audio = "story_short_audio.mp3"
