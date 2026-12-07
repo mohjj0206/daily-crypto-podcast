@@ -25,10 +25,21 @@ def get_chart_font():
     return FontProperties(fname=font_path)
 
 
+TECH_CHART_TITLE_FONT_SIZE = 12
+TECH_CHART_TICK_FONT_SIZE = 18
+TECH_CHART_ANNOTATION_FONT_SIZE = 20
+TECH_CHART_LEGEND_FONT_SIZE = 18
+EDITORIAL_CHART_TITLE_FONT_SIZE = 12
+EDITORIAL_CHART_TICK_FONT_SIZE = 18
+EDITORIAL_CHART_VALUE_FONT_SIZE = 20
+EDITORIAL_CHART_FOOTNOTE_FONT_SIZE = 14
+
 def generate_technical_charts(btc_history, btc_metrics, oversold_events):
     chart_dir = tempfile.TemporaryDirectory(prefix="crypto_technical_charts_")
     try:
         font = get_chart_font()
+        legend_font = font.copy()
+        legend_font.set_size(TECH_CHART_LEGEND_FONT_SIZE)
         closes = [row["close"] for row in btc_history]
         sma_100 = market_data.calculate_sma_series(closes, 100)
         sma_200 = market_data.calculate_sma_series(closes, 200)
@@ -67,7 +78,7 @@ def generate_technical_charts(btc_history, btc_metrics, oversold_events):
         )
         ax.set_title(
             "BTC 價格結構與關鍵多空攻防圖", color="#F8FAFC",
-            fontsize=19, fontweight="bold", fontproperties=font, pad=16,
+            fontsize=TECH_CHART_TITLE_FONT_SIZE, fontweight="bold", fontproperties=font, pad=16,
         )
         ax.text(
             0.015, 0.97,
@@ -75,21 +86,21 @@ def generate_technical_charts(btc_history, btc_metrics, oversold_events):
             f"  |  距 90 日高點 {btc_metrics['days_since_high']} 天"
             f"  |  回撤 {btc_metrics['current_drawdown_pct']:.2f}%"
             f"  |  最大回撤 {btc_metrics['maximum_drawdown_pct']:.2f}%",
-            transform=ax.transAxes, va="top", color="#F8FAFC", fontsize=10,
+            transform=ax.transAxes, va="top", color="#F8FAFC", fontsize=TECH_CHART_ANNOTATION_FONT_SIZE,
             fontproperties=font,
         )
         ax.xaxis.set_major_formatter(mdates.DateFormatter("%m/%d"))
         ax.yaxis.set_major_formatter(
             plt.FuncFormatter(lambda value, _: presentation.format_usd(value))
         )
-        ax.tick_params(colors="#CBD5E1", labelsize=9)
+        ax.tick_params(colors="#CBD5E1", labelsize=TECH_CHART_TICK_FONT_SIZE)
         ax.grid(color=grid_color, linewidth=0.65)
         for spine in ax.spines.values():
             spine.set_color("#334155")
         ax.legend(
             loc="upper left", bbox_to_anchor=(0, 0.90), ncol=2,
             facecolor=panel_color, edgecolor="none", labelcolor="#E2E8F0",
-            prop=font, fontsize=9,
+            prop=legend_font,
         )
         fig.tight_layout()
         fig.savefig(price_path, facecolor=chart_color, dpi=300)
@@ -447,7 +458,7 @@ def generate_editorial_chart(chart_spec, slide, mdata, output_path):
                 f"{value:+.2f}%", (bar.get_width(), bar.get_y() + bar.get_height() / 2),
                 xytext=(6 if value >= 0 else -6, 0), textcoords="offset points",
                 ha="left" if value >= 0 else "right", va="center",
-                color="#F8FAFC", fontsize=11, fontproperties=font,
+                color="#F8FAFC", fontsize=EDITORIAL_CHART_VALUE_FONT_SIZE, fontproperties=font,
             )
         axis.axvline(0, color="#94A3B8", linewidth=1)
         axis.set_xlabel("% / 24H", color="#CBD5E1", fontproperties=font)
@@ -462,18 +473,22 @@ def generate_editorial_chart(chart_spec, slide, mdata, output_path):
             if chart_type == "area":
                 axis.fill_between(plotted_x, y_values, alpha=0.18)
             axis.plot(plotted_x, y_values, linewidth=2.4, label=label)
-        axis.legend(facecolor="#1E293B", edgecolor="none", labelcolor="#E2E8F0", prop=font)
+        legend_font = font.copy()
+        legend_font.set_size(EDITORIAL_CHART_TICK_FONT_SIZE)
+        axis.legend(facecolor="#1E293B", edgecolor="none", labelcolor="#E2E8F0", prop=legend_font)
         axis.set_ylabel(y_label, color="#CBD5E1", fontproperties=font)
     title = str(spec.get("title") or (slide or {}).get("title") or "市場數據統計")
-    axis.set_title(title, color="#F8FAFC", fontsize=20, fontweight="bold", fontproperties=font, pad=18)
-    axis.tick_params(colors="#CBD5E1", labelsize=10)
+    axis.set_title(title, color="#F8FAFC", fontsize=EDITORIAL_CHART_TITLE_FONT_SIZE, fontweight="bold", fontproperties=font, pad=18)
+    axis.tick_params(colors="#CBD5E1", labelsize=EDITORIAL_CHART_TICK_FONT_SIZE)
     axis.grid(color="#263244", linewidth=0.65, alpha=0.85)
+    tick_font = font.copy()
+    tick_font.set_size(EDITORIAL_CHART_TICK_FONT_SIZE)
     for label in axis.get_xticklabels() + axis.get_yticklabels():
-        label.set_fontproperties(font)
+        label.set_fontproperties(tick_font)
     for spine in axis.spines.values():
         spine.set_color("#334155")
     fig.text(0.02, 0.025, f"資料集：{dataset}｜期間：{period_label}｜依專案實際抓取資料繪製",
-             color="#94A3B8", fontsize=9, fontproperties=font)
+             color="#94A3B8", fontsize=EDITORIAL_CHART_FOOTNOTE_FONT_SIZE, fontproperties=font)
     fig.tight_layout(rect=(0, 0.05, 1, 1))
     fig.savefig(output_path, facecolor="#0B0F19")
     plt.close(fig)

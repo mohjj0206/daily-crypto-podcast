@@ -225,6 +225,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             "speaker": str(dialogue_role or ""),
             "emotion": emotion,
             "text": str(dialogue_text or ""),
+            "tts_text": presentation.pronounce_for_tts(str(dialogue_text or "")),
             "duration_seconds": next(
                 (round(float(row[3]), 3) for row in results if int(row[0]) == segment_index),
                 None,
@@ -379,7 +380,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             # A small per-line dwell bias prevents short captions from flashing
             # past the spoken phrase, while the complete segment still ends on
             # the exact ffprobe-measured TTS boundary.
-            weight_fn=lambda segment: len(presentation.pronounce_for_tts(segment)) + 1.5,
+            weight_fn=lambda segment: len(presentation.pronounce_for_tts(segment)) + 3.0,
         )
         for index, (segment, segment_cur, sub_end) in enumerate(timed_segments):
             sub_txt = re.sub(r'\s+', ' ', re.sub(punct_pat, ' ', segment)).strip()
