@@ -1,0 +1,84 @@
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from media.revideo_visual_audit import audit_revideo_pixels
+
+
+TSV = """level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext
+5\t1\t1\t1\t1\t1\t120\t100\t240\t42\t96.5\t穩定幣
+5\t1\t1\t1\t1\t2\t380\t100\t160\t40\t94.0\t公鏈
+"""
+
+
+class RevideoPixelAuditTests(unittest.TestCase):
+    def test_native_slide_uses_actual_ocr_bounds(self):
+        with tempfile.TemporaryDirectory() as directory:
+            video = Path(directory) / "scene.mp4"
+            video.write_bytes(b"test-video")
+            calls = []
+
+            def fake_run(command, **kwargs):
+                calls.append(command)
+                if command[0] == "ffmpeg":
+                    frame = Path(command[command.index("-i") + 1])
+                    # ffmpeg's output path is the final argument
+                    Path(command[-1]).write_bytes(b"frame")
+                    return subprocess.CompletedProcess(command, 0, "", "")
+                if command[0] == "tesseract":
+                    return subprocess.CompletedProcess(command, 0, TSV, "")
+                raise AssertionError(command)
+
+            with patch("media.revideo_visual_audit.subprocess.run", side_effect=fake_run):
+                result = audit_revideo_pixels(str(video), 2.0, media_role="native")
+
+            self.assertTrue(result["available"])
+            self.assertTrue(result["passed"])
+            self.assertEqual(result["ocr_word_count"], 2)
+            self.assertEqual(result["text_bbox"]["left"], 120)
+            self.assertEqual(result["text_bbox"]["right"], 540)
+            self.assertEqual(result["minimum_glyph_height_px_estimate"], 40)
+            self.assertEqual(result["sample_timestamp_seconds"], 1.92)
+            self.assertEqual(len(calls), 2)
+
+    def test_native_slide_fails_when_ocr_finds_no_text(self):
+        with tempfile.TemporaryDirectory() as directory:
+            video = Path(directory) / "scene.mp4"
+            video.write_bytes(b"test-video")
+
+            def fake_run(command, **kwargs):
+                if command[0] == "ffmpeg":
+                    Path(command[-1]).write_bytes(b"frame")
+                    return subprocess.CompletedProcess(command, 0, "", "")
+                return subprocess.CompletedProcess(command, 0, TSV.splitlines()[0] + "\n", "")
+
+            with patch("media.revideo_visual_audit.subprocess.run", side_effect=fake_run):
+                result = audit_revideo_pixels(str(video), 2.0, media_role="native")
+
+            self.assertFalse(result["passed"])
+            self.assertIn("native_slide_text_not_detected", result["warnings"])
+
+    def test_broll_text_does_not_become_slide_occupancy(self):
+        with tempfile.TemporaryDirectory() as directory:
+            video = Path(directory) / "scene.mp4"
+            video.write_bytes(b"test-video")
+
+            def fake_run(command, **kwargs):
+                if command[0] == "ffmpeg":
+                    Path(command[-1]).write_bytes(b"frame")
+                    return subprocess.CompletedProcess(command, 0, "", "")
+                return subprocess.CompletedProcess(command, 0, TSV, "")
+
+            with patch("media.revideo_visual_audit.subprocess.run", side_effect=fake_run):
+                result = audit_revideo_pixels(str(video), 2.0, media_role="broll")
+
+            self.assertTrue(result["passed"])
+            self.assertIsNone(result["text_occupied_bbox_ratio"])
+            self.assertIsNone(result["text_bbox"])
+            self.assertEqual(result["ocr_word_count"], 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
