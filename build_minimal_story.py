@@ -23,6 +23,7 @@ import script_writer
 import market_data
 import broll_engine
 import media_engine
+from media.tts import CHANNEL_TTS_PROFILE, write_voice_delivery_audit
 from scripts.editorial import sample_host_catchphrases
 from scripts.production import is_test_mode, youtube_upload_enabled
 from scripts.production_rules import mini_story_rules, rule_int
@@ -981,12 +982,23 @@ def build_custom_story(material, prices):
 def synth_dialogues(groups, prefix, production_core=None):
     """相容入口：單組口播也透過 Daily／Mini Story 共用 ProductionCore 批次服務。"""
     core = production_core or ProductionCore("minimal_story", broll_engine=broll_engine)
-    return core.synthesize_segments(
+    results = core.synthesize_segments(
         enumerate(groups),
-        lambda item: media_engine.synth_audio_segment(item, prefix),
+        lambda item: media_engine.synth_audio_segment(
+            item, prefix, voice_profile=CHANNEL_TTS_PROFILE
+        ),
         max_workers=5,
         context="Mini Story",
     )
+    write_voice_delivery_audit(
+        "story_voice_delivery_audit.json",
+        "mini_story",
+        groups,
+        results,
+        CHANNEL_TTS_PROFILE,
+        presentation.infer_emotion,
+    )
+    return results
 
 
 def concat_audio(files, out_name, production_core=None):
@@ -1354,7 +1366,9 @@ def _synthesize_story_dialogue_with_checkpoint(production_core, dialogue_groups,
     try:
         grouped_synth = production_core.synthesize_grouped_segments(
             dialogue_groups,
-            lambda item: media_engine.synth_audio_segment(item, "story_line"),
+            lambda item: media_engine.synth_audio_segment(
+                item, "story_line", voice_profile=CHANNEL_TTS_PROFILE
+            ),
             max_workers=5,
             context="Mini Story",
         )
@@ -1371,6 +1385,16 @@ def _synthesize_story_dialogue_with_checkpoint(production_core, dialogue_groups,
     # layout, browser, or render failure must not discard successfully synthesized
     # utterances from this run.
     checkpoint.flush(force=True)
+    flat_dialogues = [dialogue for group in dialogue_groups for dialogue in group]
+    flat_results = [row for group in grouped_synth for row in group]
+    write_voice_delivery_audit(
+        "story_voice_delivery_audit.json",
+        "mini_story",
+        flat_dialogues,
+        flat_results,
+        CHANNEL_TTS_PROFILE,
+        presentation.infer_emotion,
+    )
     return grouped_synth
 
 
