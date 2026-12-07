@@ -178,6 +178,7 @@ def build_scene_visual_direction(scene, index=0, total=1, pipeline="unknown"):
             "counterpoint": "拉遠視角，呈現另一面與限制",
             "payoff": "由細節拉回全局，完成敘事收束",
         }[role],
+        "visual_asset": ("notebooklm_studio_page" if scene.get("notebooklm_slide_path") else "native_visual_or_broll"),
         "visual_asset_policy": "free_first_broll_native_graphics",
         "narration_mutated": False,
     }
