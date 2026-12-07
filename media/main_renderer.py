@@ -30,12 +30,12 @@ def _daily_coin_context(title, body):
     title_text = str(title or "").upper()
     body_text = str(body or "").upper()
     assets = (
-        ("BTC", r"\\bBTC\\b|比特幣"),
-        ("ETH", r"\\bETH\\b|以太坊|以太幣"),
-        ("SOL", r"\\bSOL\\b|SOLANA"),
-        ("XRP", r"\\bXRP\\b|瑞波"),
-        ("ADA", r"\\bADA\\b|CARDANO|艾達"),
-        ("BNB", r"\\bBNB\\b|幣安幣"),
+        ("BTC", r"\bBTC\b|比特幣"),
+        ("ETH", r"\bETH\b|以太坊|以太幣"),
+        ("SOL", r"\bSOL\b|SOLANA"),
+        ("XRP", r"\bXRP\b|瑞波"),
+        ("ADA", r"\bADA\b|CARDANO|艾達"),
+        ("BNB", r"\bBNB\b|幣安幣"),
     )
     selected = [
         ticker for ticker, pattern in assets
