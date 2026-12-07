@@ -10,6 +10,7 @@ import subprocess
 import time
 
 from media.production_telemetry import record_stage
+from scripts.notebooklm_studio import write_visual_usage_report
 from media.tts import DAILY_TTS_PROFILE
 
 from media.ffmpeg_utils import verify_media_output
@@ -656,6 +657,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     }
 
     main_visual_timeline = []
+    write_visual_usage_report("daily", main_visual_timeline, status="in_progress")
     thumbnail_broll_path = None
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
@@ -931,6 +933,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "emphasis_words": planned_item.get("emphasis_words") or [],
                     "reveal_count": len(slide_reveal_map.get(idx) or []),
                 })
+                write_visual_usage_report("daily", main_visual_timeline, status="in_progress")
 
                 story_lines = [line.strip() for line in body.splitlines() if line.strip()]
                 story_flow_steps = []
@@ -1267,36 +1270,9 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             },
         },
     )
-    studio_attached = [
-        row for row in main_visual_timeline if row.get("notebooklm_slide_attached")
-    ]
-    studio_selected = [
-        row for row in studio_attached if row.get("notebooklm_visual_selected")
-    ]
-    studio_usage_report = {
-        "schema_version": 1,
-        "pipeline": "daily",
-        "scene_count": len(main_visual_timeline),
-        "attached_scene_count": len(studio_attached),
-        "selected_scene_count": len(studio_selected),
-        "selected_scenes": [
-            {"scene": row.get("segment"), "page": row.get("notebooklm_slide_page"),
-             "score": row.get("notebooklm_slide_score")}
-            for row in studio_selected
-        ],
-        "not_selected_scenes": [
-            {"scene": row.get("segment"), "page": row.get("notebooklm_slide_page"),
-             "reason": (
-                 "Pixabay B-roll priority" if row.get("source") == "Pixabay"
-                 else "native/chart visual priority"
-             )}
-            for row in studio_attached if not row.get("notebooklm_visual_selected")
-        ],
-        "visual_priority": ["validated_pixabay_broll", "matched_notebooklm_studio", "native_visual"],
-    }
-    with open("notebooklm_visual_usage_daily.json", "w", encoding="utf-8") as handle:
-        json.dump(studio_usage_report, handle, ensure_ascii=False, indent=2)
-        handle.write("\n")
+    studio_usage_report = write_visual_usage_report(
+        "daily", main_visual_timeline, status="completed"
+    )
     print("[NotebookLM Visual Usage] " + json.dumps({
         "attached": studio_usage_report["attached_scene_count"],
         "selected": studio_usage_report["selected_scene_count"],
