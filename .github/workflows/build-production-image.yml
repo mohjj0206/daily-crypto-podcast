@@ -88,10 +88,10 @@ jobs:
             python -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); b=p.chromium.launch(headless=True); b.close(); p.stop(); print(\"Chromium launch: OK\")"
             ln -s "$(npm root -g)" /workspace/node_modules
             node -e "const path=require(\"node:path\"); const plugin=require.resolve(\"@revideo/vite-plugin\"); const dep=require.resolve(\"mp4-wasm\",{paths:[path.dirname(plugin)]}); console.log(\"Revideo mp4-wasm resolution: \"+dep)"
-            python -m py_compile media/revideo_renderer.py scripts/revideo_smoke_test.py
+            python -m py_compile media/revideo_renderer.py media/revideo_visual_audit.py media/production_quality_audit.py scripts/revideo_smoke_test.py
             node --check revideo_engine/render.mjs
             tsc --noEmit -p revideo_engine/tsconfig.json
-            python -m unittest discover -s tests -p "test_revideo_renderer.py"
+            python -m unittest discover -s tests -p "test_revideo*.py"
             export PYTHONPATH=/workspace${PYTHONPATH:+:$PYTHONPATH}
             python scripts/revideo_smoke_test.py
           '
