@@ -260,12 +260,22 @@ def run_research_assist(pipeline,title,source_text,story=None):
     data=report["research"]
     lines=["# 幣看深潛｜{} 自動研究核對".format(pipeline),
            "- 狀態："+report["status"],"- NotebookLM 同步："+sync.get("status","unknown"),
-           "- 主題："+title,"","## 核心問題",str(data.get("core_question") or "未能產生"),"","## 關鍵事實"]
+           "- 主題："+title,
+           "- 實際研究提供者："+str(report.get("research_provider","none")),
+           "- 結構／引用品質："+str((report.get("research_quality") or {}).get("status","unknown"))+
+             "（"+str((report.get("research_quality") or {}).get("score",0))+"/100；僅為可追溯性診斷）",
+           "","## 核心問題",str(data.get("core_question") or "未能產生"),"","## 關鍵事實"]
     for x in data.get("evidence_facts") or []:
         lines.append("- {}｜{}｜{}｜{}".format(x.get("claim"),x.get("value"),x.get("date_or_period"),x.get("source")))
     lines.extend(["","## 待查證"])
     for x in data.get("claims_to_verify") or []: lines.append("- {}｜{}".format(x.get("claim"),x.get("why")))
-    lines.extend(["","## 編輯建議"]); lines.extend("- "+str(x) for x in data.get("editorial_recommendations") or [])
+    quality = report.get("research_quality") or {}
+    if quality.get("issues"):
+        lines.extend(["","## 品質檢查提醒"])
+        lines.extend("- "+str(item) for item in quality.get("issues") or [])
+    lines.extend(["","## 編輯建議"])
+    for item in data.get("editorial_recommendations") or []:
+        lines.append("- "+json.dumps(item,ensure_ascii=False,default=str) if isinstance(item,dict) else "- "+str(item))
     lines.extend(["","## 不應當成事實播報"]); lines.extend("- "+str(x) for x in data.get("do_not_state_as_fact") or [])
     notebook_attempt=report.get("notebooklm_attempt") or {}
     if notebook_attempt.get("answer"):
@@ -286,7 +296,11 @@ def run_research_assist(pipeline,title,source_text,story=None):
                  "- 研究核對：{}".format(report["status"]),
                  "- NotebookLM 來源同步：{}".format(sync.get("status","unknown")),
                  "- 參考網址：{} 筆".format(len(urls)),
-                 "- 研究提供者：{}".format(report.get("research_provider","none"))]
+                 "- 研究提供者：{}".format(report.get("research_provider","none")),
+                 "- 研究品質診斷：{}（{}/100）".format(
+                     (report.get("research_quality") or {}).get("status","unknown"),
+                     (report.get("research_quality") or {}).get("score",0)),
+                 "- NotebookLM 引用數：{}".format(len(report.get("notebooklm_citations") or []))]
         if sync.get("reason"): summary.append("- NotebookLM 狀態：{}".format(sync["reason"]))
         if report.get("research_error"): summary.append("- 研究錯誤：{}".format(report["research_error"]))
         summary.extend(["","研究報告已保存為本次 Workflow Artifact。"])
@@ -395,7 +409,10 @@ def run_mini_story_research_assist(material,story):
         "## 待核對項目",
     ]
     lines.extend("- "+item for item in unmatched)
-    lines.extend(["","## 核對限制",research["coverage_note"]])
+    lines.extend(["",
+        "- 研究品質診斷："+str((research.get("research_quality") or {}).get("status","review"))+
+          "（"+str((research.get("research_quality") or {}).get("score",0))+"/100）",
+        "## 核對限制",research["coverage_note"]])
     notebook_result=research.get("notebooklm_research") or {}
     lines.extend(["","## NotebookLM 來源式研究",
                   "- 問答狀態："+str(notebook_result.get("status","unknown"))])
