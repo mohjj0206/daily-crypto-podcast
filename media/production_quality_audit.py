@@ -579,9 +579,8 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
     elif failed_layout_count or small_text_total or missing_slide_audits:
         design_status = "warning"
     elif contract_only_audit_count:
-        # Revideo validates actual MP4 rendering and declared scene geometry,
-        # but this adapter does not yet sample rendered pixels for overflow.
-        # Keep that distinction visible instead of reporting a full visual pass.
+        # Geometry-only legacy Revideo rows remain partial; new Revideo rows
+        # carry OCR bounding boxes measured from decoded MP4 frames.
         design_status = "partial"
     else:
         design_status = "passed"
