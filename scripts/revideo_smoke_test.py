@@ -38,6 +38,13 @@ def main():
     scene = {
         "title": "Revideo 自動化渲染驗證",
         "layout": "process_flow",
+        "visual_direction": {
+            "layout": "process_flow",
+            "narrative_role": "mechanism",
+            "motion": "parallax",
+            "reveal_motion": "process",
+            "visual_beat": "mechanism_reveal",
+        },
         "visual_elements": {
             "steps": [
                 {"label": "研究", "detail": "來源與證據"},
