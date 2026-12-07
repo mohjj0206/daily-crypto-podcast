@@ -57,15 +57,26 @@ def main():
         "Revideo production smoke", frame_count=60,
         output_path=str(video_output), audit_path=str(audit),
     )
-    for output in (image_output, video_output):
+    native_output = root / "revideo_smoke_native_motion.mp4"
+    render_slide_video(
+        3, scene, 2.0, [0.2, 0.8, 1.4], None, None,
+        "Revideo native layout smoke", frame_count=60,
+        output_path=str(native_output), audit_path=str(audit),
+    )
+    outputs = (image_output, video_output, native_output)
+    for output in outputs:
         if not output.is_file() or output.stat().st_size < 1024:
             raise RuntimeError("Revideo smoke render did not produce an MP4: " + str(output))
-    if _has_audio(video_output):
-        raise RuntimeError("Revideo B-roll clip retained audio; narration mix would be duplicated.")
+    if any(_has_audio(output) for output in outputs):
+        raise RuntimeError("Revideo scene retained an audio track; narration must be mixed only once.")
     rows = [json.loads(line) for line in audit.read_text(encoding="utf-8").splitlines() if line]
-    if len(rows) != 2 or any(row.get("renderer") != "revideo" for row in rows):
-        raise RuntimeError("Revideo smoke audit does not confirm both real engine renders.")
-    print("[REVIDEO_SMOKE_TEST] PASS: image and video B-roll rendered; no duplicate audio.")
+    if len(rows) != 3 or any(row.get("renderer") != "revideo" for row in rows):
+        raise RuntimeError("Revideo smoke audit does not confirm all three production render paths.")
+    if {row.get("media_role") for row in rows} != {"broll", "native"}:
+        raise RuntimeError("Revideo smoke audit did not exercise both real-media and native layouts.")
+    if any(row.get("frame_count") != 60 or row.get("resolution") != "1920x1080" for row in rows):
+        raise RuntimeError("Revideo smoke audit reported unexpected resolution or frame count.")
+    print("[REVIDEO_SMOKE_TEST] PASS: image, video B-roll and native motion rendered; audio is silent.")
 
 
 if __name__ == "__main__":
