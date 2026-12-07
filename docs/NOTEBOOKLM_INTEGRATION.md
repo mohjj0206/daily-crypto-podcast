@@ -97,6 +97,22 @@ NotebookLM 不會只收到「幫我摘要」這種泛用指令。正式問答會
 
 Studio 仍透過 notebooklm-py 的非官方、未文件化 Web API 操作；Google 可能變更介面或限制使用。這條支線採 bounded wait 與 fallback，不能視為 Google 官方 API 的穩定承諾。
 
+### 視覺導演與動態呈現
+
+Daily 與 Mini Story 在核准腳本／分幕完成後，會執行 `scripts/visual_director.py`。此模組只為每幕附加 `visual_direction` 與 `notebooklm_motion` 中繼資料，描述敘事角色、核心訊息、視覺類型與動態意圖；不修改旁白、對話順序、數字、字幕或角色提示。
+
+- 時間線：畫面由左至右揭露。
+- 流程：由上至下揭露。
+- 比較：由中央向兩側展開。
+- 數據：由下而上揭露。
+- 證據：清晰淡入。
+- 核心觀點：聚焦揭露。
+
+NotebookLM 頁面只在成功配對且原始 B-roll 不優先顯示時作為輔助面板。動畫作用在面板遮罩，不對整張簡報做無意義放大，也不裁切投影片上的數據與文字。既有口播重點、原生圖表與逐句 reveal 繼續由影片引擎依 TTS 時間軸控制。
+
+場景配對採頁面文字覆蓋率、場景標題覆蓋率與場景上下文覆蓋率的加權分數；報告會保留分項分數，方便追查錯配。每張 Studio 頁最多使用一次。每日與 Mini Story 的 Actions Artifact 另保存 `visual_direction_daily.json` 或 `visual_direction_mini_story.json`。
+
+
 ## Google 帳號與 OAuth 設定
 
 目前 API 為 Public Preview，官方文件指出此預覽支援個人 Google 帳號；Google Workspace 帳號尚未支援。
