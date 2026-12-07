@@ -116,7 +116,6 @@ def _combine(parts: list[Path], destination: Path) -> None:
     concat_file.write_text(
         "".join("file '" + p.resolve().as_posix().replace("'", "'\\''") + "'\n" for p in parts),
         encoding="utf-8",
-",
     )
     try:
         subprocess.run(
