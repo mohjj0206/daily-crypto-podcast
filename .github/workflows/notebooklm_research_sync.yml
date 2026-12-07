@@ -1,0 +1,99 @@
+name: NotebookLM Research Sync
+
+on:
+  workflow_dispatch:
+    inputs:
+      pipeline:
+        description: '要匯入 NotebookLM 的節目研究稿'
+        required: true
+        default: mini_story
+        type: choice
+        options:
+          - daily
+          - mini_story
+          - special_topic
+      notebook_id:
+        description: 'NotebookLM Notebook ID（可留白，使用 NOTEBOOKLM_NOTEBOOK_ID Secret）'
+        required: false
+        type: string
+      additional_urls:
+        description: '額外參考網址（每行一個，可留白；稿件內網址會自動擷取）'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notebooklm-research-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Prepare additional source URLs
+        env:
+          ADDITIONAL_URLS: ${{ inputs.additional_urls }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          Path("notebooklm_additional_urls.txt").write_text(
+              os.environ.get("ADDITIONAL_URLS", ""), encoding="utf-8"
+          )
+          PY
+
+      - name: Sync episode research into NotebookLM
+        env:
+          NOTEBOOKLM_CLIENT_ID: ${{ secrets.NOTEBOOKLM_CLIENT_ID }}
+          NOTEBOOKLM_CLIENT_SECRET: ${{ secrets.NOTEBOOKLM_CLIENT_SECRET }}
+          NOTEBOOKLM_REFRESH_TOKEN: ${{ secrets.NOTEBOOKLM_REFRESH_TOKEN }}
+          NOTEBOOKLM_PROJECT_ID: ${{ secrets.NOTEBOOKLM_PROJECT_ID }}
+          NOTEBOOKLM_NOTEBOOK_ID: ${{ inputs.notebook_id || secrets.NOTEBOOKLM_NOTEBOOK_ID }}
+        run: |
+          set -euo pipefail
+          python -m scripts.notebooklm_sync \
+            --pipeline "${{ inputs.pipeline }}" \
+            --report notebooklm_sync_report.json \
+            --urls-file notebooklm_additional_urls.txt
+
+      - name: Add sync summary
+        if: ${{ always() && hashFiles('notebooklm_sync_report.json') != '' }}
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("notebooklm_sync_report.json").read_text(encoding="utf-8"))
+          summary = [
+              "## NotebookLM 研究資料同步",
+              f"- 節目：{report['pipeline']}",
+              f"- 主題：{report['topic_title']}",
+              f"- 自動擷取網址：{report['discovered_urls']}",
+              f"- 新增網址來源：{len(report['added_urls'])}",
+              f"- 已存在而略過：{len(report['skipped_urls'])}",
+              f"- 研究稿資料包新增：{report['packet_added']}",
+              f"- 失敗來源：{len(report['failed_urls'])}",
+              "",
+              "來源匯入後仍需等待 NotebookLM 處理完成；本流程不會自動生成 NotebookLM 問答或 Audio Overview。",
+          ]
+          with open(Path(__import__("os").environ["GITHUB_STEP_SUMMARY"]), "a", encoding="utf-8") as handle:
+              handle.write("\n".join(summary) + "\n")
+          PY
+
+      - name: Upload sync report
+        if: ${{ always() && hashFiles('notebooklm_sync_report.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: notebooklm-research-sync-${{ github.run_number }}
+          path: notebooklm_sync_report.json
+          retention-days: 14
