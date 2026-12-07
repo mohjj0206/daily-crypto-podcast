@@ -57,6 +57,7 @@ from media.slide_motion import resolve_slide_motion
 from media.storyboard import normalize_scene
 from media.crypto_visuals import build_coin_badges_html, coin_icon_credit
 from media.story_capture import render_slide_video, _story_frame_count, _story_frame_counts, concat_story_segments
+from media.revideo_renderer import REVIDEO_RENDERER_VERSION
 from media.avatar_compositor import (mux_speaker_avatars as _mux_speaker_avatars, mux_vertical_speaker_avatars as _mux_vertical_speaker_avatars)
 
 from scripts.content_integrity import build_integrity_report, write_integrity_report, update_integrity_report
@@ -1681,6 +1682,7 @@ def render_main_story(story, production_core=None):
                     # already embeds its visual asset, so reuse must not call Pixabay.
                     scene_cache_spec = dict(item["page"])
                     scene_cache_spec.pop("_broll_composition_assigned", None)
+                    scene_cache_spec["_renderer_contract"] = REVIDEO_RENDERER_VERSION
                     scene_cache_key = checkpoint.scene_key(
                         scene_cache_spec, item["dur"], item["reveal"],
                         story_slide_frame_counts[i],
@@ -1694,6 +1696,8 @@ def render_main_story(story, production_core=None):
                             or not isinstance(cached_layout_audit.get("typography"), dict)
                             or not isinstance(cached_layout_audit.get("occupancy"), dict)
                             or not isinstance(cached_layout_audit.get("topic_alignment"), dict)
+                            or cached_layout_audit.get("renderer") != "revideo"
+                            or cached_layout_audit.get("renderer_version") != REVIDEO_RENDERER_VERSION
                         ):
                             print(
                                 f"[Mini Story Checkpoint] 第 {i + 1} 頁快取缺少實際版面／字級觀察紀錄，"
