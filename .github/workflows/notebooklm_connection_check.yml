@@ -1,0 +1,78 @@
+name: NotebookLM Connection Check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notebooklm-connection-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install isolated NotebookLM client
+        run: python -m pip install --disable-pip-version-check "notebooklm-py==0.8.7"
+
+      - name: Verify NotebookLM authentication and cited Q&A
+        env:
+          NOTEBOOKLM_AUTH_JSON: ${{ secrets.NOTEBOOKLM_AUTH_JSON }}
+          NOTEBOOKLM_NOTEBOOK_ID: ${{ secrets.NOTEBOOKLM_NOTEBOOK_ID }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from scripts.notebooklm_query import ask_notebooklm_research
+
+          notebook = os.environ.get("NOTEBOOKLM_NOTEBOOK_ID", "").strip()
+          if not notebook:
+              raise SystemExit("Missing NOTEBOOKLM_NOTEBOOK_ID repository secret.")
+          result = ask_notebooklm_research(
+              notebook,
+              "請只根據本筆記本目前已匯入的來源，以繁體中文簡短說明："
+              "本筆記本涵蓋哪些加密貨幣研究主題？請至少提供一項來源引用；"
+              "若來源尚未完成處理或無法確認，請直接說明。",
+          )
+          safe = {
+              "status": result.get("status"),
+              "reason": result.get("reason", ""),
+              "answer_present": bool(result.get("answer")),
+              "citation_count": len(result.get("references", [])),
+          }
+          Path("notebooklm_connection_report.json").write_text(
+              json.dumps(safe, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          print(json.dumps({
+              "status": safe["status"],
+              "citation_count": safe["citation_count"],
+              "reason": safe["reason"],
+          }, ensure_ascii=False))
+          if safe["status"] != "success":
+              raise SystemExit(
+                  "NotebookLM connection check did not return a structured answer. "
+                  "See the redacted report artifact."
+              )
+          PY
+
+      - name: Upload connection report
+        if: ${{ always() && hashFiles('notebooklm_connection_report.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: notebooklm-connection-check-${{ github.run_number }}
+          path: notebooklm_connection_report.json
+          retention-days: 7

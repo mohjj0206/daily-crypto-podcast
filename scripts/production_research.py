@@ -5,37 +5,121 @@ import re
 from pathlib import Path
 from scripts.ai_provider import call_gemini
 from scripts.notebooklm_sync import NotebookApiError, NotebookClient, build_research_packet, extract_urls, refresh_access_token
+from scripts.notebooklm_query import ask_notebooklm_research
 
 def _sync_notebook(pipeline, title, source_text, urls):
-    values=[os.getenv(k,"").strip() for k in (
-        "NOTEBOOKLM_CLIENT_ID","NOTEBOOKLM_CLIENT_SECRET","NOTEBOOKLM_REFRESH_TOKEN",
-        "NOTEBOOKLM_PROJECT_ID","NOTEBOOKLM_NOTEBOOK_ID")]
+    """Sync this episode and return only its source IDs for grounded Q&A."""
+    values = [os.getenv(k, "").strip() for k in (
+        "NOTEBOOKLM_CLIENT_ID", "NOTEBOOKLM_CLIENT_SECRET",
+        "NOTEBOOKLM_REFRESH_TOKEN", "NOTEBOOKLM_PROJECT_ID",
+        "NOTEBOOKLM_NOTEBOOK_ID",
+    )]
     if not all(values):
-        return {"status":"skipped","reason":"NotebookLM credentials/notebook ID not configured"}
+        return {"status": "skipped", "source_ids": [],
+                "reason": "NotebookLM official API credentials/notebook ID not configured"}
     try:
-        client_id,secret,refresh,project,notebook=values
-        client=NotebookClient(notebook,refresh_access_token(client_id,secret,refresh),project)
-        existing=client.list_sources()
-        old_urls={str(x.get("originalUrl") or "").rstrip("/") for x in existing}
-        old_names={str(x.get("displayName") or "") for x in existing}
-        packet,digest=build_research_packet(pipeline,title,source_text,urls)
-        packet_name="幣看深潛｜自動製片｜{}｜{}｜{}".format(pipeline,title[:60],digest[:12])
-        packet_added=False
+        client_id, secret, refresh, project, notebook = values
+        client = NotebookClient(
+            notebook, refresh_access_token(client_id, secret, refresh), project
+        )
+        existing = client.list_sources()
+        old_urls = {
+            str(item.get("originalUrl") or "").rstrip("/")
+            for item in existing if item.get("originalUrl")
+        }
+        old_names = {
+            str(item.get("displayName") or "")
+            for item in existing if item.get("displayName")
+        }
+        packet, digest = build_research_packet(pipeline, title, source_text, urls)
+        packet_name = "幣看深潛｜自動製片｜{}｜{}｜{}".format(
+            pipeline, title[:60], digest[:12]
+        )
+        source_ids = []
+
+        def remember_source(item):
+            resource_name = str(item.get("name") or "")
+            source_id = resource_name.rsplit("/", 1)[-1] if resource_name else ""
+            if source_id and source_id not in source_ids:
+                source_ids.append(source_id)
+
+        for item in existing:
+            display_name = str(item.get("displayName") or "")
+            original_url = str(item.get("originalUrl") or "").rstrip("/")
+            if display_name == packet_name or original_url in {
+                value.rstrip("/") for value in urls
+            }:
+                remember_source(item)
+
+        packet_added = False
         if packet_name not in old_names:
-            client.create_text_source(packet,packet_name); packet_added=True
-        added=skipped=0; failed=[]
-        for i,url in enumerate(urls[:25],1):
+            created = client.create_text_source(packet, packet_name)
+            remember_source(created)
+            packet_added = True
+
+        added = skipped = 0
+        failed = []
+        for index, url in enumerate(urls[:25], 1):
             if url.rstrip("/") in old_urls:
-                skipped+=1; continue
+                skipped += 1
+                continue
             try:
-                client.create_url_source(url,"{}｜{}｜來源 {}".format(pipeline,title[:55],i)); added+=1
+                created = client.create_url_source(
+                    url, "{}｜{}｜來源 {}".format(pipeline, title[:55], index)
+                )
+                remember_source(created)
+                added += 1
             except NotebookApiError as error:
-                failed.append({"url":url,"error":str(error)[:400]})
-        return {"status":"success" if not failed else "partial","notebook":client.notebook_name,
-                "packet_added":packet_added,"added_urls":added,"skipped_urls":skipped,
-                "failed_urls":failed,"source_count":len(urls)}
-    except (NotebookApiError,OSError,ValueError) as error:
-        return {"status":"unavailable","reason":"{}: {}".format(type(error).__name__,error)[:700]}
+                failed.append({"url": url, "error": str(error)[:400]})
+
+        # The official API may return PROCESSING immediately after upload.
+        # Poll only this episode's sources for a bounded period; never block
+        # video production indefinitely when Google's indexing is delayed.
+        states = []
+        deadline = __import__("time").monotonic() + max(0, int(os.getenv("NOTEBOOKLM_SOURCE_READY_TIMEOUT", "180")) )
+        while source_ids:
+            current = client.list_sources()
+            by_id = {
+                str(item.get("name") or "").rsplit("/", 1)[-1]: item
+                for item in current
+            }
+            states = [
+                {
+                    "source_id": source_id,
+                    "state": str(by_id.get(source_id, {}).get("state") or "UNKNOWN"),
+                }
+                for source_id in source_ids
+            ]
+            pending = [
+                item for item in states
+                if item["state"].upper() in ("PROCESSING", "PENDING", "QUEUED")
+            ]
+            if not pending or __import__("time").monotonic() >= deadline:
+                break
+            __import__("time").sleep(5)
+
+        ready = bool(source_ids) and all(
+            item["state"].upper() in ("ACTIVE", "READY", "COMPLETED")
+            for item in states
+        )
+        return {
+            "status": "success" if not failed else "partial",
+            "notebook": client.notebook_name,
+            "packet_added": packet_added,
+            "added_urls": added,
+            "skipped_urls": skipped,
+            "failed_urls": failed,
+            "source_count": len(urls),
+            "source_ids": source_ids,
+            "source_states": states,
+            "sources_ready": ready,
+        }
+    except (NotebookApiError, OSError, ValueError) as error:
+        return {
+            "status": "unavailable",
+            "source_ids": [],
+            "reason": "{}: {}".format(type(error).__name__, error)[:700],
+        }
 
 def _daily_payload(mdata):
     data=mdata if isinstance(mdata,dict) else {}
@@ -87,19 +171,52 @@ Mini Story：只核對既有口播主張、數字、日期與因果，不可改�
 def run_research_assist(pipeline,title,source_text,story=None):
     urls=extract_urls(source_text)
     sync=_sync_notebook(pipeline,title,source_text,urls)
-    report={"schema_version":1,"pipeline":pipeline,"topic_title":title,"source_url_count":len(urls),
+    report={"schema_version":2,"pipeline":pipeline,"topic_title":title,"source_url_count":len(urls),
             "source_urls":urls,"notebooklm_sync":sync,"research_provider":"none",
             "status":"degraded","research":{}}
-    try:
-        raw=call_gemini(_research_prompt(pipeline,title,source_text,urls,story),
-                        max_output_tokens=6500,timeout=90,json_mode=True,
-                        models=["gemini-3.5-flash-lite"])
-        result=json.loads(raw or "{}")
-        if not isinstance(result,dict): raise ValueError("研究報告不是 JSON object")
-        report["research"]=result; report["research_provider"]="existing_ai_provider"; report["status"]="success"
-    except Exception as error:
-        report["research_error"]="{}: {}".format(type(error).__name__,error)[:900]
-        print("[Research Assist] 研究核對未完成，影片流程繼續："+report["research_error"])
+    notebook_query = {"status": "skipped", "reason": "episode sources are not ready"}
+    if sync.get("sources_ready") and os.getenv("NOTEBOOKLM_AUTH_JSON", "").strip():
+        notebook_query = ask_notebooklm_research(
+            os.getenv("NOTEBOOKLM_NOTEBOOK_ID", ""),
+            _research_prompt(pipeline, title, source_text, urls, story),
+            sync.get("source_ids") or [],
+        )
+    report["notebooklm_query"] = {
+        key: value for key, value in notebook_query.items()
+        if key not in ("answer", "research")
+    }
+    if notebook_query.get("answer"):
+        report["notebooklm_attempt"] = {
+            "status": notebook_query.get("status"),
+            "answer": notebook_query.get("answer"),
+            "references": notebook_query.get("references", []),
+        }
+    if notebook_query.get("status") == "success":
+        report["research"] = notebook_query.get("research") or {}
+        report["notebooklm_answer"] = notebook_query.get("answer", "")
+        report["notebooklm_citations"] = notebook_query.get("references", [])
+        report["research_provider"] = "notebooklm_py"
+        report["status"] = "success"
+    else:
+        # Keep the existing provider as a resilient fallback. The report clearly
+        # distinguishes Gemini fallback from an actual NotebookLM answer.
+        try:
+            raw = call_gemini(
+                _research_prompt(pipeline, title, source_text, urls, story),
+                max_output_tokens=6500, timeout=90, json_mode=True,
+                models=["gemini-3.5-flash-lite"],
+            )
+            result = json.loads(raw or "{}")
+            if not isinstance(result, dict):
+                raise ValueError("研究報告不是 JSON object")
+            report["research"] = result
+            report["research_provider"] = "existing_ai_provider_fallback"
+            report["status"] = "success"
+            report["research_fallback_reason"] = notebook_query.get("reason", notebook_query.get("status"))
+        except Exception as error:
+            report["research_error"] = "{}: {}".format(type(error).__name__, error)[:900]
+            report["research_fallback_reason"] = notebook_query.get("reason", notebook_query.get("status"))
+            print("[Research Assist] NotebookLM/Gemini 研究核對未完成，影片流程繼續：" + report["research_error"])
     stem="daily" if pipeline=="daily" else "mini_story"
     Path(stem+"_research_assist.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     data=report["research"]
@@ -112,6 +229,16 @@ def run_research_assist(pipeline,title,source_text,story=None):
     for x in data.get("claims_to_verify") or []: lines.append("- {}｜{}".format(x.get("claim"),x.get("why")))
     lines.extend(["","## 編輯建議"]); lines.extend("- "+str(x) for x in data.get("editorial_recommendations") or [])
     lines.extend(["","## 不應當成事實播報"]); lines.extend("- "+str(x) for x in data.get("do_not_state_as_fact") or [])
+    notebook_attempt=report.get("notebooklm_attempt") or {}
+    if notebook_attempt.get("answer"):
+        lines.extend(["", "## NotebookLM 來源式回答",
+                      "- 問答狀態："+str(notebook_attempt.get("status")),
+                      str(notebook_attempt["answer"]), "", "### NotebookLM 來源引用"])
+        for reference in notebook_attempt.get("references") or []:
+            lines.append("- "+json.dumps(reference,ensure_ascii=False,default=str))
+    lines.extend(["", "## 研究服務狀態",
+                  "- NotebookLM 問答："+str(report.get("notebooklm_query",{}).get("status","unknown")),
+                  "- 實際研究提供者："+str(report.get("research_provider","none"))])
     Path(stem+"_research_assist.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
     print("[Research Assist] "+json.dumps({"pipeline":pipeline,"status":report["status"],
           "notebooklm_sync":sync.get("status"),"source_url_count":len(urls)},ensure_ascii=False))
@@ -188,10 +315,28 @@ def run_mini_story_research_assist(material,story):
             "unmatched_tokens":unmatched,
         },
     }
+    notebook_query = {"status": "skipped", "reason": "episode sources are not ready"}
+    if sync.get("sources_ready") and os.getenv("NOTEBOOKLM_AUTH_JSON", "").strip():
+        notebook_query = ask_notebooklm_research(
+            os.getenv("NOTEBOOKLM_NOTEBOOK_ID", ""),
+            _research_prompt("mini_story", title, source_text, urls, story),
+            sync.get("source_ids") or [],
+        )
+    research["notebooklm_research"] = {
+        "status": notebook_query.get("status", "unknown"),
+        "report": notebook_query.get("research", {}),
+        "answer": notebook_query.get("answer", ""),
+        "citations": notebook_query.get("references", []),
+        "reason": notebook_query.get("reason", ""),
+        "note": "NotebookLM 研究只作旁證與編輯核對，不會改寫、縮短或覆蓋已核准旁白。",
+    }
     report={
-        "schema_version":1,"pipeline":"mini_story","topic_title":title,
+        "schema_version":2,"pipeline":"mini_story","topic_title":title,
         "source_url_count":len(urls),"source_urls":urls,
-        "notebooklm_sync":sync,"research_provider":"deterministic_source_audit",
+        "notebooklm_sync":sync,
+        "research_provider":"notebooklm_py_plus_deterministic_source_audit"
+            if notebook_query.get("status") == "success" else "deterministic_source_audit",
+        "notebooklm_query_status":notebook_query.get("status"),
         "status":"completed","research":research,
     }
     Path("mini_story_research_assist.json").write_text(
@@ -210,6 +355,15 @@ def run_mini_story_research_assist(material,story):
     ]
     lines.extend("- "+item for item in unmatched)
     lines.extend(["","## 核對限制",research["coverage_note"]])
+    notebook_result=research.get("notebooklm_research") or {}
+    lines.extend(["","## NotebookLM 來源式研究",
+                  "- 問答狀態："+str(notebook_result.get("status","unknown"))])
+    if notebook_result.get("answer"):
+        lines.append(str(notebook_result["answer"]))
+    for reference in notebook_result.get("citations") or []:
+        lines.append("- 引用："+json.dumps(reference,ensure_ascii=False,default=str))
+    if notebook_result.get("reason"):
+        lines.append("- 狀態說明："+str(notebook_result["reason"]))
     Path("mini_story_research_assist.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
     summary_path=os.getenv("GITHUB_STEP_SUMMARY","").strip()
     if summary_path:

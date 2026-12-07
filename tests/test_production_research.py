@@ -96,6 +96,76 @@ class ProductionResearchTests(unittest.TestCase):
             self.assertTrue(Path(directory, "mini_story_research_assist.md").is_file())
 
 
+    def test_daily_prefers_notebooklm_cited_answer_before_gemini(self):
+        answer = {
+            "core_question": "本集核心問題",
+            "evidence_facts": [{"claim": "來源事實", "value": "42", "source": "來源 1"}],
+            "analysis": [],
+            "claims_to_verify": [],
+            "source_conflicts": [],
+            "editorial_recommendations": [],
+            "do_not_state_as_fact": [],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.dict(os.environ, {
+                "NOTEBOOKLM_AUTH_JSON": '{"cookies":[]}',
+                "NOTEBOOKLM_NOTEBOOK_ID": "notebooks/test-notebook",
+            }), patch(
+                "scripts.production_research._sync_notebook",
+                return_value={"status": "success", "sources_ready": True, "source_ids": ["source-1"]},
+            ), patch(
+                "scripts.production_research.ask_notebooklm_research",
+                return_value={"status": "success", "research": answer,
+                              "answer": '{"core_question":"本集核心問題"}',
+                              "references": [{"citation_number": 1, "source_id": "source-1"}]},
+            ) as notebook_query, patch(
+                "scripts.production_research.call_gemini",
+                side_effect=AssertionError("Gemini must not override a successful NotebookLM answer"),
+            ):
+                old = os.getcwd()
+                try:
+                    os.chdir(directory)
+                    report = run_research_assist("daily", "Daily 測試", "本集研究來源")
+                finally:
+                    os.chdir(old)
+        self.assertEqual(report["research_provider"], "notebooklm_py")
+        self.assertEqual(report["status"], "success")
+        self.assertEqual(report["notebooklm_citations"][0]["source_id"], "source-1")
+        notebook_query.assert_called_once()
+
+    def test_mini_story_adds_notebooklm_research_without_changing_approved_script(self):
+        story = {
+            "topic_title": "核准故事",
+            "opening": [{"role": "男", "text": "原始旁白不可變更"}],
+            "slides": [],
+            "closing": [],
+        }
+        original = json.dumps(story, ensure_ascii=False, sort_keys=True)
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.dict(os.environ, {
+                "NOTEBOOKLM_AUTH_JSON": '{"cookies":[]}',
+                "NOTEBOOKLM_NOTEBOOK_ID": "test-notebook",
+            }), patch(
+                "scripts.production_research._sync_notebook",
+                return_value={"status": "success", "sources_ready": True, "source_ids": ["story-source"]},
+            ), patch(
+                "scripts.production_research.ask_notebooklm_research",
+                return_value={"status": "success", "research": {"core_question": "核對"},
+                              "answer": "NotebookLM 旁證", "references": [{"source_id": "story-source"}]},
+            ):
+                old = os.getcwd()
+                try:
+                    os.chdir(directory)
+                    report = run_mini_story_research_assist("原稿來源", story)
+                finally:
+                    os.chdir(old)
+        self.assertEqual(json.dumps(story, ensure_ascii=False, sort_keys=True), original)
+        self.assertEqual(report["notebooklm_query_status"], "success")
+        self.assertEqual(
+            report["research"]["notebooklm_research"]["citations"][0]["source_id"],
+            "story-source",
+        )
+
     def test_mini_story_audit_is_deterministic_and_does_not_call_ai(self):
         with tempfile.TemporaryDirectory() as directory:
             story = {
