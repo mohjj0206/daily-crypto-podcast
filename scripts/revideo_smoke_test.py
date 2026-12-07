@@ -21,6 +21,11 @@ def _has_audio(path):
 def main():
     root = Path.cwd()
     os.environ["REVIDEO_ENABLED"] = "true"
+    languages = subprocess.run(
+        ["tesseract", "--list-langs"], check=True, capture_output=True, text=True,
+    ).stdout
+    if "chi_tra" not in languages or "eng" not in languages:
+        raise RuntimeError("Revideo pixel audit requires Tesseract chi_tra and eng language data.")
     audit = root / "revideo_smoke_audit.jsonl"
     image_path = root / "revideo_smoke_background.png"
     video_path = root / "revideo_smoke_background.mp4"
@@ -96,7 +101,10 @@ def main():
         raise RuntimeError("Revideo scene retained an audio track; narration must be mixed only once.")
     rows = [json.loads(line) for line in audit.read_text(encoding="utf-8").splitlines() if line]
     if len(rows) != 4 or any(row.get("renderer") != "revideo" for row in rows):
-        raise RuntimeError("Revideo smoke audit does not confirm all three production render paths.")
+        raise RuntimeError("Revideo smoke audit does not confirm all production render paths.")
+    if any(row.get("audit_method") != "revideo_tesseract_pixel_sample"
+           or not (row.get("pixel_audit") or {}).get("available") for row in rows):
+        raise RuntimeError("Revideo smoke audit did not measure actual rendered pixels with OCR.")
     if {row.get("media_role") for row in rows} != {"broll", "native"}:
         raise RuntimeError("Revideo smoke audit did not exercise both real-media and native layouts.")
     if not any(
