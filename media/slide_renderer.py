@@ -382,16 +382,18 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
     # B-Roll 實景動態底圖：有 broll_path 時於 slide-stage 底層循環播放，
     # 並疊加 55% 半透明深色暗角遮罩，確保前景字卡高對比可讀。
     broll_path = slide_data.get("broll_path")
-    visual_type = str(slide_data.get("visual_type") or "broll")
+    notebooklm_slide_path = slide_data.get("notebooklm_slide_path")
+    selected_visual_path = broll_path or notebooklm_slide_path
+    visual_type = "infographic" if (not broll_path and notebooklm_slide_path) else str(slide_data.get("visual_type") or "broll")
     composition = str(slide_data.get("composition") or "full_bleed")
     panel_layout_allowed = slide_data.get("layout") not in {"chart_spotlight", "versus_clash", "process_flow", "timeline_visual", "bar_comparison", "metric_spotlight"}
     use_visual_panel = (
-        bool(broll_path) and composition in {"side_panel", "split_panel"}
+        bool(selected_visual_path) and composition in {"side_panel", "split_panel"}
         and panel_layout_allowed
     )
     visual_panel_markup = (
         build_visual_panel_markup(
-            broll_path,
+            selected_visual_path,
             title=slide_data.get("visual_prompt") or slide_data.get("visual_query") or slide_data.get("title"),
             visual_type=visual_type,
         )
