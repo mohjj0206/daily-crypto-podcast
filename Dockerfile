@@ -10,7 +10,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     TORCH_HOME=/opt/model-cache/torch \
     HF_HOME=/opt/model-cache/huggingface \
     PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
-    COPILOT_AUTO_UPDATE=false
+    COPILOT_AUTO_UPDATE=false \
+    PUPPETEER_SKIP_DOWNLOAD=true
 
 LABEL org.opencontainers.image.source="https://github.com/mohjj0206/daily-crypto-podcast" \
       org.opencontainers.image.description="幣看深潛 shared production runtime"
@@ -30,8 +31,9 @@ RUN apt-get update \
     && apt-get update \
     && apt-get install -y --no-install-recommends \
        bash ca-certificates curl ffmpeg fonts-noto-cjk git gh openssl nodejs \
-       build-essential pkg-config \
+       build-essential nscd pkg-config \
     && npm install --global @github/copilot \
+    && npm install --global @revideo/core@0.11.0 @revideo/2d@0.11.0 @revideo/renderer@0.11.0 @revideo/vite-plugin@0.11.0 vite@6 typescript@5 \
     && node --version \
     && copilot --version \
     && rm -f /tmp/nodesource_setup.sh \
