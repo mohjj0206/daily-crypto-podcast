@@ -6,7 +6,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from media.revideo_renderer import render_revideo_slide
+from media.story_capture import render_slide_video
 
 
 def _has_audio(path):
@@ -20,6 +20,7 @@ def _has_audio(path):
 
 def main():
     root = Path.cwd()
+    os.environ["REVIDEO_ENABLED"] = "true"
     audit = root / "revideo_smoke_audit.jsonl"
     image_path = root / "revideo_smoke_background.png"
     video_path = root / "revideo_smoke_background.mp4"
@@ -46,14 +47,15 @@ def main():
         },
     }
     image_output = root / "revideo_smoke_image.mp4"
-    render_revideo_slide(
-        scene, 2.0, str(image_path), str(image_output), 1,
-        frame_count=60, audit_path=str(audit),
+    render_slide_video(
+        1, scene, 2.0, [], str(image_path), None, "Revideo production smoke",
+        frame_count=60, output_path=str(image_output), audit_path=str(audit),
     )
     video_output = root / "revideo_smoke_video_broll.mp4"
-    render_revideo_slide(
-        scene, 2.0, str(video_path), str(video_output), 2,
-        reveal_seconds=[0.2, 0.8, 1.4], frame_count=60, audit_path=str(audit),
+    render_slide_video(
+        2, scene, 2.0, [0.2, 0.8, 1.4], str(video_path), None,
+        "Revideo production smoke", frame_count=60,
+        output_path=str(video_output), audit_path=str(audit),
     )
     for output in (image_output, video_output):
         if not output.is_file() or output.stat().st_size < 1024:
