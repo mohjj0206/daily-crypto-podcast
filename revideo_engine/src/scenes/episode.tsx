@@ -1,0 +1,175 @@
+import {
+  Circle,
+  Img,
+  Rect,
+  Txt,
+  Video,
+  makeScene2D,
+} from '@revideo/2d';
+import {
+  all,
+  chain,
+  createRef,
+  waitFor,
+  useScene,
+} from '@revideo/core';
+
+type VisualItem = {label?: string; value?: string; detail?: string; title?: string; time?: string};
+type ScenePayload = {
+  title?: string;
+  body?: string;
+  layout?: string;
+  role?: string;
+  source?: string;
+  quote?: string;
+  media?: string;
+  mediaType?: 'video' | 'image';
+  cards?: VisualItem[];
+  steps?: VisualItem[];
+  events?: VisualItem[];
+  left?: string[];
+  right?: string[];
+};
+
+const clean = (value: unknown, max = 180): string =>
+  String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+
+export default makeScene2D('幣看深潛動態分鏡', function* (view) {
+  const variables = useScene().variables;
+  const scene = variables.get<ScenePayload>('scene', {})();
+  const duration = Math.max(1, Number(variables.get<number>('duration', 12)()));
+  const layout = clean(scene.layout || 'evidence', 32).toLowerCase();
+  const title = clean(scene.title || '本集重點', 48);
+  const body = clean(scene.body || scene.quote || '', 220);
+  const titleRef = createRef<Txt>();
+
+  view.fill('#080b12');
+  if (scene.media && scene.mediaType === 'video') {
+    view.add(<Video src={scene.media} play={true} size={['100%', '100%']} />);
+  } else if (scene.media && scene.mediaType === 'image') {
+    view.add(<Img src={scene.media} size={['100%', '100%']} />);
+  } else {
+    // Purpose-built dark editorial canvas; not a generic blue placeholder.
+    view.add(<Rect width={1920} height={1080} fill={'#080b12'} />);
+    view.add(<Circle x={720} y={-260} width={720} height={720} fill={'rgba(28,105,125,0.12)'} />);
+    view.add(<Circle x={-760} y={380} width={680} height={680} fill={'rgba(184,129,49,0.10)'} />);
+  }
+  view.add(<Rect width={1920} height={1080} fill={'rgba(5,8,14,0.48)'} />);
+
+  view.add(
+    <Txt
+      ref={titleRef}
+      x={-820}
+      y={-385}
+      width={1640}
+      height={110}
+      textAlign={'left'}
+      textWrap={true}
+      fontFamily={'Noto Sans CJK TC'}
+      fontSize={58}
+      fontWeight={900}
+      fill={'#fff4d6'}
+      opacity={0}
+    >
+      {title}
+    </Txt>,
+  );
+
+  const cardRefs: Array<ReturnType<typeof createRef<Rect>>> = [];
+  const textRefs: Array<ReturnType<typeof createRef<Txt>>> = [];
+  const addCard = (x: number, y: number, w: number, h: number, heading: string, detail: string, accent: string, index: number) => {
+    const card = createRef<Rect>();
+    const text = createRef<Txt>();
+    cardRefs.push(card);
+    textRefs.push(text);
+    view.add(
+      <Rect
+        ref={card}
+        x={x}
+        y={y}
+        width={w}
+        height={h}
+        radius={24}
+        fill={'rgba(9,17,28,0.88)'}
+        stroke={accent}
+        lineWidth={3}
+        opacity={0}
+      />,
+    );
+    view.add(
+      <Txt
+        ref={text}
+        x={x}
+        y={y}
+        width={w - 48}
+        height={h - 40}
+        textAlign={'center'}
+        textWrap={true}
+        fontFamily={'Noto Sans CJK TC'}
+        fontSize={index === 0 ? 34 : 30}
+        fontWeight={750}
+        lineHeight={1.25}
+        fill={'#f7f8fa'}
+        opacity={0}
+      >
+        {detail ? heading + '\n' + detail : heading}
+      </Txt>,
+    );
+  };
+
+  if (layout.includes('metric') || layout === 'data' || layout.includes('chart')) {
+    const items = (scene.cards || []).slice(0, 4);
+    const values = items.length ? items : [{label: '核心數據', value: body || title, detail: scene.source || ''}];
+    const width = values.length >= 4 ? 370 : values.length === 3 ? 470 : 590;
+    const gap = 28;
+    const total = values.length * width + (values.length - 1) * gap;
+    values.forEach((item, index) => {
+      const x = -total / 2 + width / 2 + index * (width + gap);
+      addCard(x, 35, width, 330, clean(item.label || item.title || '數據', 32),
+        clean([item.value, item.detail].filter(Boolean).join('\n'), 90),
+        index % 2 ? '#39c6b0' : '#e7b65c', index);
+    });
+  } else if (layout.includes('process') || layout.includes('timeline')) {
+    const items = (layout.includes('timeline') ? (scene.events || scene.steps) : (scene.steps || scene.events)) || [];
+    const values = items.slice(0, 4);
+    const fallback = values.length ? values : [{label: '核心脈絡', detail: body || title}];
+    const width = fallback.length >= 4 ? 370 : fallback.length === 3 ? 470 : 590;
+    const gap = 28;
+    const total = fallback.length * width + (fallback.length - 1) * gap;
+    fallback.forEach((item, index) => {
+      const x = -total / 2 + width / 2 + index * (width + gap);
+      addCard(x, 45, width, 320,
+        clean(item.time || item.label || item.title || ('階段 ' + (index + 1)), 28),
+        clean(item.detail || item.value || '', 100),
+        layout.includes('timeline') ? '#e7b65c' : '#39c6b0', index);
+      if (index < fallback.length - 1) {
+        view.add(
+          <Txt x={x + width / 2 + gap / 2} y={45} fontSize={42} fill={'#e7b65c'} fontWeight={900}>›</Txt>,
+        );
+      }
+    });
+  } else if (layout.includes('comparison') || layout.includes('versus')) {
+    const left = (scene.left || []).slice(0, 3);
+    const right = (scene.right || []).slice(0, 3);
+    addCard(-430, 35, 760, 380, '觀點 A', clean(left.join('\n'), 170) || '目前可確認的支持因素', '#36bfa5', 0);
+    addCard(430, 35, 760, 380, '觀點 B', clean(right.join('\n'), 170) || '仍需留意的限制與風險', '#e77d67', 1);
+    view.add(<Txt x={0} y={35} fontSize={58} fontWeight={900} fill={'#f5c56b'}>VS</Txt>);
+  } else {
+    const quote = clean(scene.quote || body || title, 220);
+    addCard(0, 30, 1420, 360, quote, clean(scene.source || '', 90), '#e7b65c', 0);
+  }
+
+  const entrance = [
+    titleRef().opacity(1, 0.55),
+    titleRef().y(-330, 0.55),
+  ];
+  yield* all(...entrance);
+  if (cardRefs.length) {
+    yield* chain(...cardRefs.map((ref, index) => all(
+      ref().opacity(1, 0.38),
+      ref().scale(1.015, 0.38),
+      textRefs[index]().opacity(1, 0.32),
+    )));
+  }
+  yield* waitFor(Math.max(0.1, duration - 0.8 - cardRefs.length * 0.38));
+});
