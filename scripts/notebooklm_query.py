@@ -93,8 +93,7 @@ def ask_notebooklm_research(
         }
     try:
         # Fail early on malformed secret without echoing its contents.
-        parsed_auth = json.loads(auth_json)
-        if not isinstance(parsed_auth, dict):
+        if not isinstance(json.loads(auth_json), dict):
             raise ValueError("Authentication JSON must be an object")
         notebook_id = _normalise_notebook_id(notebook_id)
         if not notebook_id:
