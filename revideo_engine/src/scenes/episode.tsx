@@ -244,9 +244,10 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     const total = values.length * width + (values.length - 1) * gap;
     values.forEach((item, index) => {
       const x = -total / 2 + width / 2 + index * (width + gap);
+      const hasHeading = Boolean(item.label || item.title);
       addCard(x, 45, width, 320,
-        clean(item.label || item.title || ('階段 ' + (index + 1)), 28),
-        clean(item.detail || item.value || '', 75),
+        clean(item.label || item.title || item.detail || item.value || '核心步驟', 28),
+        clean(hasHeading ? (item.detail || item.value || '') : '', 75),
         '#39c6b0', index);
       if (index < values.length - 1) {
         view.add(
@@ -257,8 +258,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   } else if (layout.includes('comparison') || layout.includes('versus')) {
     const left = (scene.left || []).slice(0, 3);
     const right = (scene.right || []).slice(0, 3);
-    addCard(-430, 35, 760, 380, '觀點 A', cleanLines(left, 90) || '目前可確認的支持因素', '#36bfa5', 0);
-    addCard(430, 35, 760, 380, '觀點 B', cleanLines(right, 90) || '仍需留意的限制與風險', '#e77d67', 1);
+    addCard(-430, 35, 760, 380, scene.leftTitle || '支持因素', cleanLines(left, 90) || '目前可確認的支持因素', '#36bfa5', 0);
+    addCard(430, 35, 760, 380, scene.rightTitle || '限制與風險', cleanLines(right, 90) || '仍需留意的限制與風險', '#e77d67', 1);
     view.add(<Txt x={0} y={35} fontSize={58} fontWeight={900} fill={'#f5c56b'}>VS</Txt>);
   } else if (layout.includes('evidence') || layout.includes('news')) {
     const quote = clean(scene.quote || title, 170);
