@@ -149,6 +149,7 @@ def _research_prompt(pipeline,title,source_text,urls,story=None):
             if isinstance(slide,dict):
                 narration.extend(str(x.get("text") or "") for x in slide.get("dialogue") or [] if isinstance(x,dict))
     return """你是《幣看深潛》的首席研究編輯與事實查核員。你的工作不是摘要新聞，而是把本次來源整理成可供專業 YouTube 節目編輯使用的「研究底稿」。
+只依據本次輸入，不可用外部記憶補造事實。
 【最高原則】
 1. 只使用本次筆記本中指定的當集來源；來源沒有寫的內容一律標示「來源未提供／無法確認」，不得使用模型記憶補足。
 2. 嚴格分開「來源明確記載的事實」「根據事實推導的分析」「尚待驗證的推測」。不能把推論寫成事實。
