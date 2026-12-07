@@ -262,6 +262,19 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
 
     if not os.path.isfile(output_path) or os.path.getsize(output_path) < 1024:
         raise RuntimeError("Revideo did not produce a usable slide MP4.")
+
+    # renderVideo() always muxes a silent WAV when the scene has no audio.
+    # Strip that track so the existing narration mixer is the only audio source.
+    output_file = Path(output_path)
+    if output_file.suffix.lower() == ".mp4":
+        silent_output = output_file.with_name(output_file.stem + ".noaudio" + output_file.suffix)
+        subprocess.run(
+            ["ffmpeg", "-y", "-i", str(output_file), "-an", "-c:v", "copy",
+             "-movflags", "+faststart", str(silent_output)],
+            check=True, capture_output=True, timeout=60,
+        )
+        silent_output.replace(output_file)
+
     probe = subprocess.run(
         ["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_frames",
          "-show_entries", "stream=width,height,nb_read_frames,r_frame_rate,duration",
@@ -291,6 +304,7 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
         "passed": True,
         "renderer": "revideo",
         "renderer_version": REVIDEO_RENDERER_VERSION,
+        "audio_policy": "source_audio_stripped; final narration mixed by existing FFmpeg pipeline",
         "slide_metadata": {"effective_layout": layout, "renderer": "revideo"},
         "typography": {
             "title_font_size": title_font_size,
