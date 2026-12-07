@@ -223,9 +223,9 @@ def _copy_media(engine_dir, source):
     if kind == "video":
         # Always normalize the container/codec; extensions alone do not prove
         # that Chromium can decode an asset. No source audio enters the render.
-        target = target_dir / (digest + ".mp4")
+        target = target_dir / (digest + ".h264-v1.mp4")
         if not target.is_file() or target.stat().st_size < 1024:
-            normalized = target_dir / (digest + ".normalized.mp4")
+            normalized = target_dir / (digest + ".h264-v1.normalized.mp4")
             command = [
                 "ffmpeg", "-y", "-i", str(source), "-map", "0:v:0",
                 "-vf", "scale=w='min(1920,iw)':h='min(1080,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2",
