@@ -141,6 +141,7 @@ jobs:
             production_qa_report.json
             tutorial_voice_delivery_audit.json
             tutorial_short_voice_delivery_audit.json
+            topic_voice_delivery_audit.json
             production_learning_report.json
             production_stage_timings.jsonl
             ai_provider_usage.jsonl
