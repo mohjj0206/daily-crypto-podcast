@@ -6,7 +6,7 @@ async function main() {
   const inputPath = process.argv[2];
   if (!inputPath) throw new Error('Usage: node render.mjs <scene-payload.json>');
   const payload = JSON.parse(fs.readFileSync(inputPath, 'utf8'));
-  const duration = Math.max(1, Number(payload.duration || 12));
+  const duration = Math.max(1 / 30, Number(payload.duration || 12));
   const output = path.resolve(payload.output);
   const puppeteer = {args: ['--no-sandbox', '--disable-dev-shm-usage']};
   if (payload.chromium) puppeteer.executablePath = payload.chromium;
