@@ -175,25 +175,36 @@ class ProductionOrchestratorTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "visual_dimension_visual_layout_diversity"):
                 require_publish_ready(path, pipeline="daily")
 
-    def test_publish_gate_keeps_visual_diversity_and_clip_warnings_advisory(self):
+    def test_publish_gate_blocks_layout_repetition_but_keeps_asset_and_clip_warnings_advisory(self):
         with tempfile.TemporaryDirectory() as directory:
             path = os.path.join(directory, "qa.json")
+            report = {
+                "pipeline": "story",
+                "technical_status": "passed",
+                "outputs": {"main": {
+                    "status": "passed",
+                    "visual_quality_summary": {"status": "warning", "scene_rejected_count": 2},
+                    "production_quality_audit": {
+                        "dimensions": {
+                            "visual_asset_diversity": {"status": "warning", "reuse_ratio": 0.9},
+                            "visual_layout_diversity": {"status": "warning", "unique_layout_count": 1},
+                            "rendered_scene_relevance": {"status": "warning", "rejected": 2},
+                        }
+                    },
+                }},
+            }
             with open(path, "w", encoding="utf-8") as handle:
-                json.dump({
-                    "pipeline": "story",
-                    "technical_status": "passed",
-                    "outputs": {"main": {
-                        "status": "passed",
-                        "visual_quality_summary": {"status": "warning", "scene_rejected_count": 2},
-                        "production_quality_audit": {
-                            "dimensions": {
-                                "visual_asset_diversity": {"status": "warning", "reuse_ratio": 0.9},
-                                "visual_layout_diversity": {"status": "warning", "unique_layout_count": 1},
-                                "rendered_scene_relevance": {"status": "warning", "rejected": 2},
-                            }
-                        },
-                    }},
-                }, handle)
+                json.dump(report, handle)
+            with self.assertRaisesRegex(RuntimeError, "visual_dimension_visual_layout_diversity"):
+                require_publish_ready(path, pipeline="story")
+
+            # Asset reuse and CLIP rejection remain advisory; only measured
+            # layout repetition is a publication blocker for Mini Story.
+            report["outputs"]["main"]["production_quality_audit"]["dimensions"].pop(
+                "visual_layout_diversity"
+            )
+            with open(path, "w", encoding="utf-8") as handle:
+                json.dump(report, handle)
             require_publish_ready(path, pipeline="story")
 
     def test_publish_gate_still_blocks_persistent_black_frames(self):
