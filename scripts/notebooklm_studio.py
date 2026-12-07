@@ -42,7 +42,7 @@ def _scene_text(slide):
     return " ".join(str(part or "") for part in parts if part)
 
 
-def match_studio_pages_to_scenes(slides, pages, *, threshold=0.085, min_overlap=5):
+def match_studio_pages_to_scenes(slides, pages, *, threshold=0.22, min_overlap=8):
     """Attach each relevant Studio page to at most one scene; never edit narration."""
     scenes = slides if isinstance(slides, list) else []
     page_rows = pages if isinstance(pages, list) else []
@@ -65,7 +65,7 @@ def match_studio_pages_to_scenes(slides, pages, *, threshold=0.085, min_overlap=
             overlap = scene_grams & page_grams
             if len(overlap) < min_overlap:
                 continue
-            score = len(overlap) / max(1, min(len(scene_grams), len(page_grams)))
+            score = len(overlap) / max(1, len(page_grams))
             candidates.append((score, page_index, page))
         if not candidates:
             continue
