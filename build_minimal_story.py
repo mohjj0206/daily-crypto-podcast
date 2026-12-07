@@ -990,14 +990,6 @@ def synth_dialogues(groups, prefix, production_core=None):
         max_workers=5,
         context="Mini Story",
     )
-    write_voice_delivery_audit(
-        "story_voice_delivery_audit.json",
-        "mini_story",
-        groups,
-        results,
-        CHANNEL_TTS_PROFILE,
-        presentation.infer_emotion,
-    )
     return results
 
 
