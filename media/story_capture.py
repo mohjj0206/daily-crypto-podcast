@@ -277,8 +277,14 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
         max(1, int(frame_count))
         if frame_count is not None else _story_frame_count(dur_sec, FPS)
     )
-    html_doc = _slide_html(slide, reveal_seconds, broll_path, page_label, dur_sec, coin_context=coin_context)
     out_mp4 = output_path or f"story_p{idx}.mp4"
+    if os.getenv("REVIDEO_ENABLED", "false").strip().lower() in {"1", "true", "yes", "on"}:
+        from media.revideo_renderer import render_revideo_slide
+        return render_revideo_slide(
+            slide, dur_sec, broll_path, out_mp4, idx,
+            frame_count=target_frame_count, audit_path=audit_path,
+        )
+    html_doc = _slide_html(slide, reveal_seconds, broll_path, page_label, dur_sec, coin_context=coin_context)
     record_seconds = dur_sec + 0.6
     with BrowserVideoCapture(
         browser,
