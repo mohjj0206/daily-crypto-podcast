@@ -46,6 +46,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const duration = Math.max(1 / 30, Number(variables.get<number>('duration', 12)()));
   const layout = clean(scene.layout || 'evidence', 32).toLowerCase();
   const title = clean(scene.title || '本集重點', 48);
+  const titleFontSize = title.length > 36 ? 36 : title.length > 28 ? 42 : title.length > 18 ? 48 : 58;
   const body = clean(scene.body || scene.quote || '', 220);
   const role = clean(scene.role || 'context', 32);
   const roleAccent = role === 'tension' || role === 'counterpoint'
@@ -93,11 +94,11 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       x={-820}
       y={-385}
       width={1640}
-      height={110}
+      height={130}
       textAlign={'left'}
       textWrap={true}
       fontFamily={'Noto Sans CJK TC'}
-      fontSize={58}
+      fontSize={titleFontSize}
       fontWeight={900}
       fill={'#fff4d6'}
       opacity={0}
@@ -106,7 +107,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     </Txt>,
   );
 
-  view.add(<Rect x={-690} y={-300} width={260} height={8} radius={4} fill={roleAccent} />);
+  view.add(<Rect x={-690} y={-245} width={260} height={8} radius={4} fill={roleAccent} />);
   const cardRefs: Array<ReturnType<typeof createRef<Rect>>> = [];
   const textRefs: Array<ReturnType<typeof createRef<Txt>>> = [];
   const addCard = (x: number, y: number, w: number, h: number, heading: string, detail: string, accent: string, index: number) => {
@@ -158,7 +159,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     values.forEach((item, index) => {
       const x = -total / 2 + width / 2 + index * (width + gap);
       addCard(x, 35, width, 330, clean(item.label || item.title || '數據', 32),
-        clean([item.value, item.detail].filter(Boolean).join('\n'), 90),
+        clean([item.value, item.detail].filter(Boolean).join('\n'), 70),
         index % 2 ? '#39c6b0' : roleAccent, index);
     });
   } else if (layout.includes('timeline')) {
