@@ -38,7 +38,7 @@ type ScenePayload = {
 const clean = (value: unknown, max = 180): string =>
   String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 const cleanLines = (values: unknown[], max = 90): string =>
-  values.map(value => clean(value, max)).filter(Boolean).join('\\n');
+  values.map(value => clean(value, max)).filter(Boolean).join('\n');
 
 export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const variables = useScene().variables;
@@ -185,8 +185,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   } else if (layout.includes('comparison') || layout.includes('versus')) {
     const left = (scene.left || []).slice(0, 3);
     const right = (scene.right || []).slice(0, 3);
-    addCard(-430, 35, 760, 380, '觀點 A', clean(left.join('\n'), 170) || '目前可確認的支持因素', '#36bfa5', 0);
-    addCard(430, 35, 760, 380, '觀點 B', clean(right.join('\n'), 170) || '仍需留意的限制與風險', '#e77d67', 1);
+    addCard(-430, 35, 760, 380, '觀點 A', cleanLines(left, 90) || '目前可確認的支持因素', '#36bfa5', 0);
+    addCard(430, 35, 760, 380, '觀點 B', cleanLines(right, 90) || '仍需留意的限制與風險', '#e77d67', 1);
     view.add(<Txt x={0} y={35} fontSize={58} fontWeight={900} fill={'#f5c56b'}>VS</Txt>);
   } else if (layout.includes('evidence') || layout.includes('news')) {
     const quote = clean(scene.quote || title, 170);
