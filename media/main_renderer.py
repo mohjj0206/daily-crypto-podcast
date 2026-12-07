@@ -933,7 +933,6 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "emphasis_words": planned_item.get("emphasis_words") or [],
                     "reveal_count": len(slide_reveal_map.get(idx) or []),
                 })
-                write_visual_usage_report("daily", main_visual_timeline, status="in_progress")
 
                 story_lines = [line.strip() for line in body.splitlines() if line.strip()]
                 story_flow_steps = []
@@ -1141,6 +1140,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     output_path=f"p{idx}.mp4",
                     context="Daily Main",
                 )
+                # Count a Studio page only after this scene has rendered successfully.
+                write_visual_usage_report("daily", main_visual_timeline, status="in_progress")
                 broll_records = production_core.get_broll_scope(slide_broll_scope)
                 try:
                     with open("daily_slide_layout_audit.jsonl", "r", encoding="utf-8") as audit_file:
