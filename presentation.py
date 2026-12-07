@@ -1020,7 +1020,7 @@ def pronounce_for_tts(text):
         return "百分之" + spoken
 
     # Handle the complete percentage first: 46.75% -> 百分之四十六點七五.
-    s = re.sub(r"(?<![\d.])(\d[\d,]*(?:\.\d+)?)\\s*%", percent_spoken, s)
+    s = re.sub(r"(?<![\d.])(\d[\d,]*(?:\.\d+)?)\s*%", percent_spoken, s)
 
     def ratio_spoken(match):
         left, right = match.group(1), match.group(2)
@@ -1028,9 +1028,9 @@ def pronounce_for_tts(text):
         right = decimal_spoken(right) if "." in right else integer_spoken(right)
         return f"{left}比{right}"
 
-    s = re.sub(r"(?<!\d)(\d+(?:\.\d+)?)\\s*[:：]\\s*(\d+(?:\.\d+)?)(?!\d)", ratio_spoken, s)
+    s = re.sub(r"(?<!\d)(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)(?!\d)", ratio_spoken, s)
     s = re.sub(
-        r"(?<![\d.])(\d+\\.\d+)(?![\d.])",
+        r"(?<![\d.])(\d+\.\d+)(?![\d.])",
         lambda match: decimal_spoken(match.group(1)),
         s,
     )
