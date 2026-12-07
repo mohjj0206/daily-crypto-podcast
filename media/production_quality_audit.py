@@ -559,6 +559,14 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
             "minimum_body_font_size_px": typography.get("minimum_body_font_size_px"),
             "minimum_title_font_size_px": typography.get("minimum_title_font_size_px"),
             "text_occupied_bbox_ratio": ratio,
+            "text_bottom_ratio": occupancy.get("text_bottom_ratio"),
+            "text_bbox": occupancy.get("text_bbox"),
+            "edge_risk": bool(occupancy.get("edge_risk")),
+            "subtitle_safe_zone_overlap": bool(occupancy.get("subtitle_safe_zone_overlap")),
+            "ocr_word_count": int(typography.get("ocr_word_count") or 0),
+            "ocr_confidence_mean": typography.get("ocr_confidence_mean"),
+            "minimum_glyph_height_px_estimate": typography.get("minimum_glyph_height_px_estimate"),
+            "median_glyph_height_px_estimate": typography.get("median_glyph_height_px_estimate"),
             "topic_alignment": topic_alignment.get("status") or "not_checked",
             "topic_overlap_estimate": topic_alignment.get("overlap_estimate"),
             "overflow_detail_count": len(item.get("overflowDetails") or []),
@@ -589,7 +597,7 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
         "small_text_element_count": small_text_total,
         "topic_relevance_review_count": topic_review_count,
         "slides": design_rows,
-        "method": "renderer-specific evidence: legacy HTML DOM metrics or Revideo declared scene geometry; Revideo pixel overflow sampling remains pending",
+        "method": "legacy HTML DOM metrics or Revideo rendered-frame Tesseract OCR bounding boxes; OCR is a clipping/readability screen, not semantic proof",
     }
     if design_status == "warning":
         finding(
