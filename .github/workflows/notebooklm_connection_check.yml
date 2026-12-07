@@ -50,8 +50,7 @@ jobs:
           safe = {
               "status": result.get("status"),
               "reason": result.get("reason", ""),
-              "answer": result.get("answer", ""),
-              "references": result.get("references", []),
+              "answer_present": bool(result.get("answer")),
               "citation_count": len(result.get("references", [])),
           }
           Path("notebooklm_connection_report.json").write_text(
