@@ -14,6 +14,7 @@ import {
 } from '@revideo/core';
 
 type VisualItem = {label?: string; value?: string; detail?: string; title?: string; time?: string; date?: string};
+type ChartPoint = {label?: string; value?: number; display?: string};
 type ScenePayload = {
   title?: string;
   body?: string;
@@ -28,6 +29,7 @@ type ScenePayload = {
   visualBeat?: string;
   revealMotion?: string;
   cards?: VisualItem[];
+  chart?: {unit?: string; points?: ChartPoint[]};
   steps?: VisualItem[];
   events?: VisualItem[];
   left?: string[];
@@ -204,6 +206,38 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         </Txt>,
       );
     }
+  } else if (layout.includes('bar') && (scene.chart?.points?.length || 0) >= 2) {
+    const points = (scene.chart?.points || []).slice(0, 5);
+    const maxValue = Math.max(1, ...points.map(point => Math.max(0, Number(point.value || 0))));
+    const chartWidth = Math.min(1450, points.length * 245);
+    const gap = points.length > 1 ? chartWidth / points.length : 0;
+    const baseY = 260;
+    view.add(<Rect x={0} y={baseY + 2} width={chartWidth + 60} height={3} fill={'rgba(255,255,255,0.34)'} />);
+    points.forEach((point, index) => {
+      const x = -chartWidth / 2 + gap * (index + 0.5);
+      const barHeight = Math.max(8, Math.abs(Number(point.value || 0)) / maxValue * 390);
+      const bar = createRef<Rect>();
+      const text = createRef<Txt>();
+      cardRefs.push(bar);
+      textRefs.push(text);
+      cardTargetX.push(x);
+      cardTargetY.push(baseY - barHeight / 2);
+      view.add(
+        <Rect x={x} y={baseY - 195} width={112} height={390} radius={12}
+          fill={'rgba(255,255,255,0.055)'} />,
+      );
+      view.add(
+        <Rect ref={bar} x={x} y={baseY - barHeight / 2} width={112} height={barHeight}
+          radius={10} fill={index % 2 ? '#39c6b0' : roleAccent} opacity={0} />,
+      );
+      view.add(
+        <Txt ref={text} x={x} y={baseY + 330} width={gap - 12} height={92}
+          textAlign={'center'} textWrap={true} fontFamily={'Noto Sans CJK TC'}
+          fontSize={25} fontWeight={700} lineHeight={1.2} fill={'#f7f8fa'} opacity={0}>
+          {clean(point.label || ('項目 ' + (index + 1)), 28) + '\\n' + clean(point.display || point.value, 24)}
+        </Txt>,
+      );
+    });
   } else if (layout.includes('metric') || layout === 'data' || layout.includes('chart') || layout.includes('bar')) {
     const items = (scene.cards || []).slice(0, 4);
     const values = items.length ? items : [{label: body || title, value: '', detail: scene.source || ''}];
