@@ -45,6 +45,55 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Ensure complete Revideo headless renderer runtime
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+        run: |
+          set -euo pipefail
+          GLOBAL_NODE_MODULES="$(npm root -g)"
+          REQUIRED_PACKAGES=(
+            "@revideo/core:0.11.0" "@revideo/2d:0.11.0"
+            "@revideo/telemetry:0.11.0" "@revideo/ffmpeg:0.11.0"
+            "@revideo/renderer:0.11.0" "@revideo/ui:0.11.0" "@revideo/vite-plugin:0.11.0"
+            "mp4-wasm:1.0.6" "vite:8.1.2" "typescript:6.0.3"
+          )
+          check_runtime_versions() {
+            for SPEC in "${REQUIRED_PACKAGES[@]}"; do
+              PACKAGE="${SPEC%:*}"
+              EXPECTED_VERSION="${SPEC##*:}"
+              PACKAGE_JSON="$GLOBAL_NODE_MODULES/$PACKAGE/package.json"
+              ACTUAL_VERSION="$(node -e "const p=require(process.argv[1]); process.stdout.write(p.version)" "$PACKAGE_JSON" 2>/dev/null || true)"
+              if [ "$ACTUAL_VERSION" != "$EXPECTED_VERSION" ]; then
+                echo "[Revideo] $PACKAGE version mismatch: expected $EXPECTED_VERSION, found ${ACTUAL_VERSION:-missing}"
+                return 1
+              fi
+            done
+          }
+          MISSING=0
+          check_runtime_versions || MISSING=1
+          if [ "$MISSING" -eq 1 ]; then
+            npm install --global --no-audit --no-fund mp4-wasm@1.0.6 @revideo/core@0.11.0 @revideo/2d@0.11.0 @revideo/telemetry@0.11.0 @revideo/ffmpeg@0.11.0 @revideo/renderer@0.11.0 @revideo/ui@0.11.0 @revideo/vite-plugin@0.11.0 vite@8.1.2 typescript@6.0.3
+          fi
+          if ! command -v nscd >/dev/null 2>&1; then
+            apt-get update
+            apt-get install -y --no-install-recommends nscd
+          fi
+          check_runtime_versions || {
+            echo "[Revideo] Runtime package versions are not aligned with the pinned production contract."
+            exit 1
+          }
+          export NODE_PATH="$GLOBAL_NODE_MODULES"
+          node -e "const path=require(\"node:path\"); const plugin=require.resolve(\"@revideo/vite-plugin\"); console.log(\"[Revideo] mp4-wasm resolved: \"+require.resolve(\"mp4-wasm\",{paths:[path.dirname(plugin)]}))"
+          node --version
+          vite --version
+          tsc --version
+
+      - name: Smoke-test Revideo before full production render
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          python scripts/revideo_smoke_test.py
+
       - name: Configure Git safe directory for container workspace
         run: |
           set -euo pipefail
@@ -72,6 +121,7 @@ jobs:
         env:
           TEST_MODE: ${{ inputs.test_mode || 'false' }}
           ASR_AUDIT_ENABLED: 'true'
+          REVIDEO_ENABLED: 'true'
           ASR_MODEL: base
           ASR_SAMPLE_COUNT: '3'
           MINI_STORY_TARGET_VERY_LONG_MIN_CHARS: ${{ inputs.long_narration == true && '20000' || '8200' }}

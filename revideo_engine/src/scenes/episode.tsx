@@ -1,0 +1,387 @@
+import {
+  Circle,
+  Img,
+  Rect,
+  Txt,
+  Video,
+  makeScene2D,
+} from '@revideo/2d';
+import {
+  all,
+  createRef,
+  waitFor,
+  useScene,
+} from '@revideo/core';
+
+type VisualItem = {label?: string; value?: string; detail?: string; title?: string; time?: string; date?: string};
+type ChartPoint = {label?: string; value?: number; display?: string};
+type ScenePayload = {
+  title?: string;
+  body?: string;
+  layout?: string;
+  role?: string;
+  source?: string;
+  quote?: string;
+  media?: string;
+  mediaType?: 'video' | 'image';
+  mediaRole?: 'broll' | 'chart' | 'notebooklm' | 'native';
+  motion?: string;
+  visualBeat?: string;
+  revealMotion?: string;
+  cards?: VisualItem[];
+  chart?: {unit?: string; points?: ChartPoint[]};
+  steps?: VisualItem[];
+  events?: VisualItem[];
+  left?: string[];
+  right?: string[];
+  leftTitle?: string;
+  rightTitle?: string;
+  supporting?: VisualItem[];
+  revealTimestamps?: number[];
+};
+
+const clean = (value: unknown, max = 180): string =>
+  String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+const cleanLines = (values: unknown[], max = 90): string =>
+  values.map(value => clean(value, max)).filter(Boolean).join('\n');
+
+export default makeScene2D('幣看深潛動態分鏡', function* (view) {
+  const variables = useScene().variables;
+  const scene = variables.get<ScenePayload>('scene', {})();
+  const duration = Math.max(1 / 30, Number(variables.get<number>('duration', 12)()));
+  const layout = clean(scene.layout || 'evidence', 32).toLowerCase();
+  const title = clean(scene.title || '本集重點', 48);
+  const titleFontSize = title.length > 36 ? 36 : title.length > 28 ? 42 : title.length > 18 ? 48 : 58;
+  const body = clean(scene.body || scene.quote || '', 220);
+  const role = clean(scene.role || 'context', 32);
+  const visualBeat = clean(scene.visualBeat || '', 40);
+  const revealMotion = clean(scene.revealMotion || layout, 32);
+  const titleScaleStart = visualBeat === 'cinematic_hook' ? 1.14
+    : visualBeat === 'visual_conflict' ? 1.08
+      : visualBeat === 'counterpoint_turn' ? 1.06
+        : visualBeat === 'mechanism_reveal' ? 0.92
+          : visualBeat === 'evidence_reveal' ? 0.96
+            : visualBeat === 'cinematic_payoff' ? 0.88 : 0.94;
+  const roleAccent = role === 'tension' || role === 'counterpoint'
+    ? '#e77d67'
+    : role === 'mechanism' || role === 'evidence'
+      ? '#39c6b0'
+      : '#e7b65c';
+  const cameraMotion = scene.mediaRole === 'broll' ? clean(scene.motion || 'static', 32) : 'static';
+  const mediaInitialScale = scene.mediaRole === 'broll'
+    && ['slow_zoom_out', 'pan_left', 'pan_right', 'pan_up', 'parallax'].includes(cameraMotion)
+    ? 1.05 : 1;
+  const titleRef = createRef<Txt>();
+
+  view.fill('#080b12');
+  const mediaVideoRef = createRef<Video>();
+  const mediaImageRef = createRef<Img>();
+  if (scene.media && scene.mediaType === 'video') {
+    // Production media is normalized to silent H.264 MP4 and served from
+    // Vite's public directory. Use WebCodecs: Revideo 0.11's FFmpeg frame
+    // bridge depends on HMR and is not available in production headless mode.
+    const decoder = 'web';
+    yield view.add(
+      <Video
+        ref={mediaVideoRef}
+        src={scene.media}
+        decoder={decoder}
+        play={true}
+        loop={true}
+        volume={0}
+        scale={mediaInitialScale}
+        size={['100%', '100%']}
+      />,
+    );
+  } else if (scene.media && scene.mediaType === 'image') {
+    yield view.add(<Img ref={mediaImageRef} src={scene.media} scale={mediaInitialScale} size={['100%', '100%']} />);
+  } else {
+    // Purpose-built dark editorial canvas; not a generic blue placeholder.
+    view.add(<Rect width={1920} height={1080} fill={'#080b12'} />);
+    view.add(<Circle x={720} y={-260} width={720} height={720} fill={'rgba(28,105,125,0.12)'} />);
+    view.add(<Circle x={-760} y={380} width={680} height={680} fill={'rgba(184,129,49,0.10)'} />);
+  }
+  const mediaDimmer = scene.mediaRole === 'broll' ? 0.14
+    : scene.mediaRole === 'notebooklm' || scene.mediaRole === 'chart' ? 0.08 : 0.18;
+  view.add(<Rect width={1920} height={1080} fill={`rgba(5,8,14,${mediaDimmer})`} />);
+
+  view.add(
+    <Txt
+      ref={titleRef}
+      x={-820}
+      y={-385}
+      width={1640}
+      height={130}
+      textAlign={'left'}
+      textWrap={true}
+      fontFamily={'Noto Sans CJK TC'}
+      fontSize={titleFontSize}
+      fontWeight={900}
+      fill={'#fff4d6'}
+      opacity={0}
+      scale={titleScaleStart}
+    >
+      {title}
+    </Txt>,
+  );
+
+  view.add(<Rect x={-690} y={-245} width={260} height={8} radius={4} fill={roleAccent} />);
+  const mediaCaptionRef = createRef<Txt>();
+  const titleEnabled = scene.mediaRole !== 'chart' && scene.mediaRole !== 'notebooklm';
+  const mediaCaptionEnabled = scene.mediaRole === 'broll'
+    && Boolean(clean(scene.body || scene.quote || '', 75));
+  const cardRefs: Array<ReturnType<typeof createRef<Rect>>> = [];
+  const textRefs: Array<ReturnType<typeof createRef<Txt>>> = [];
+  const cardTargetX: number[] = [];
+  const cardTargetY: number[] = [];
+  const textTargetX: number[] = [];
+  const textTargetY: number[] = [];
+  const addCard = (x: number, y: number, w: number, h: number, heading: string, detail: string, accent: string, index: number) => {
+    const card = createRef<Rect>();
+    const text = createRef<Txt>();
+    cardRefs.push(card);
+    textRefs.push(text);
+    cardTargetX.push(x);
+    cardTargetY.push(y);
+    textTargetX.push(x);
+    textTargetY.push(y);
+    const entranceX = revealMotion === 'comparison' ? (index % 2 === 0 ? -84 : 84) : 0;
+    const entranceY = revealMotion === 'process' ? 48
+      : revealMotion === 'timeline' ? 34 : 24;
+    view.add(
+      <Rect
+        ref={card}
+        x={x + entranceX}
+        y={y + entranceY}
+        width={w}
+        height={h}
+        radius={24}
+        fill={'rgba(9,17,28,0.88)'}
+        stroke={accent}
+        lineWidth={3}
+        opacity={0}
+      />,
+    );
+    view.add(
+      <Txt
+        ref={text}
+        x={x + entranceX}
+        y={y + entranceY}
+        width={w - 48}
+        height={h - 40}
+        textAlign={'center'}
+        textWrap={true}
+        fontFamily={'Noto Sans CJK TC'}
+        fontSize={index === 0 ? 34 : 27}
+        fontWeight={750}
+        lineHeight={1.25}
+        fill={'#f7f8fa'}
+        opacity={0}
+      >
+        {detail ? heading + '\n' + detail : heading}
+      </Txt>,
+    );
+  };
+
+  if (scene.mediaRole !== 'native') {
+    // Real footage, chart images and NotebookLM pages stay visually dominant.
+    // Only a small editorial caption is overlaid; never cover the media with a
+    // second slide/card layout.
+    const caption = clean(scene.body || scene.quote || '', 75);
+    if (mediaCaptionEnabled) {
+      view.add(
+        <Txt
+          ref={mediaCaptionRef}
+          x={-600}
+          y={175}
+          width={1040}
+          height={150}
+          textAlign={'left'}
+          textWrap={true}
+          fontFamily={'Noto Sans CJK TC'}
+          fontSize={32}
+          fontWeight={750}
+          lineHeight={1.22}
+          fill={'#ffffff'}
+          stroke={'rgba(0,0,0,0.88)'}
+          lineWidth={5}
+          opacity={0}
+        >
+          {caption}
+        </Txt>,
+      );
+    }
+  } else if (layout.includes('bar') && (scene.chart?.points?.length || 0) >= 2) {
+    const points = (scene.chart?.points || []).slice(0, 5);
+    const maxValue = Math.max(1, ...points.map(point => Math.abs(Number(point.value || 0))));
+    const chartWidth = Math.min(1450, points.length * 245);
+    const gap = points.length > 1 ? chartWidth / points.length : 0;
+    const baseY = 195;
+    const maxBarHeight = 320;
+    view.add(<Rect x={0} y={baseY + 2} width={chartWidth + 60} height={3} fill={'rgba(255,255,255,0.34)'} />);
+    points.forEach((point, index) => {
+      const x = -chartWidth / 2 + gap * (index + 0.5);
+      const numericValue = Number(point.value || 0);
+      const barHeight = Math.max(8, Math.abs(numericValue) / maxValue * maxBarHeight);
+      const bar = createRef<Rect>();
+      const text = createRef<Txt>();
+      cardRefs.push(bar);
+      textRefs.push(text);
+      cardTargetX.push(x);
+      cardTargetY.push(baseY - barHeight / 2);
+      textTargetX.push(x);
+      textTargetY.push(275);
+      view.add(
+        <Rect x={x} y={baseY - maxBarHeight / 2} width={112} height={maxBarHeight} radius={12}
+          fill={'rgba(255,255,255,0.055)'} />,
+      );
+      view.add(
+        <Rect ref={bar} x={x} y={baseY - barHeight / 2} width={112} height={barHeight}
+          radius={10} scale={[1, 0.01]}
+          fill={numericValue < 0 ? '#e77d67' : index % 2 ? '#39c6b0' : roleAccent} opacity={0} />,
+      );
+      view.add(
+        <Txt ref={text} x={x} y={275} width={gap - 12} height={80}
+          textAlign={'center'} textWrap={true} fontFamily={'Noto Sans CJK TC'}
+          fontSize={25} fontWeight={700} lineHeight={1.2} fill={'#f7f8fa'} opacity={0}>
+          {clean(point.label || ('項目 ' + (index + 1)), 28) + '\n' + clean(point.display || point.value, 24)}
+        </Txt>,
+      );
+    });
+  } else if (layout.includes('metric') || layout === 'data' || layout.includes('chart') || layout.includes('bar')) {
+    const items = (scene.cards || []).slice(0, 4);
+    const values = items.length ? items : [{label: body || title, value: '', detail: scene.source || ''}];
+    const width = values.length >= 4 ? 370 : values.length === 3 ? 470 : 590;
+    const gap = 28;
+    const total = values.length * width + (values.length - 1) * gap;
+    values.forEach((item, index) => {
+      const x = -total / 2 + width / 2 + index * (width + gap);
+      const hasHeading = Boolean(item.label || item.title);
+      addCard(x, 35, width, 330, clean(item.label || item.title || item.value || item.detail || '關鍵數據', 32),
+        clean([hasHeading ? item.value : '', hasHeading ? item.detail : ''].filter(Boolean).join('\n'), 70),
+        index % 2 ? '#39c6b0' : roleAccent, index);
+    });
+  } else if (layout.includes('timeline')) {
+    const items = (scene.events?.length ? scene.events : scene.steps || []).slice(0, 4);
+    const values = items.length ? items : [{label: '關鍵節點', detail: body || title}];
+    const span = 1400;
+    const gap = values.length > 1 ? span / (values.length - 1) : 0;
+    view.add(<Rect x={0} y={20} width={span} height={6} radius={3} fill={'rgba(231,182,92,0.48)'} />);
+    values.forEach((item, index) => {
+      const x = values.length > 1 ? -span / 2 + index * gap : 0;
+      const node = createRef<Rect>();
+      const text = createRef<Txt>();
+      cardRefs.push(node);
+      textRefs.push(text);
+      cardTargetX.push(x);
+      cardTargetY.push(20);
+      textTargetX.push(x);
+      textTargetY.push(165);
+      view.add(
+        <Rect ref={node} x={x} y={54} width={58} height={58} radius={29}
+          fill={roleAccent} stroke={'#fff4d6'} lineWidth={3} opacity={0} />,
+      );
+      view.add(
+        <Txt ref={text} x={x} y={199} width={Math.min(360, gap ? gap - 40 : 620)} height={220}
+          textAlign={'center'} textWrap={true} fontFamily={'Noto Sans CJK TC'}
+          fontSize={27} fontWeight={700} lineHeight={1.22} fill={'#f7f8fa'} opacity={0}>
+          {[item.time || item.date, item.label || item.title, item.detail || item.value]
+            .map(value => clean(value, 70)).filter(Boolean).join('\n')}
+        </Txt>,
+      );
+    });
+  } else if (layout.includes('process')) {
+    const items = (scene.steps?.length ? scene.steps : scene.events || []).slice(0, 4);
+    const values = items.length ? items : [{label: '核心脈絡', detail: body || title}];
+    const width = values.length >= 4 ? 370 : values.length === 3 ? 470 : 590;
+    const gap = 28;
+    const total = values.length * width + (values.length - 1) * gap;
+    values.forEach((item, index) => {
+      const x = -total / 2 + width / 2 + index * (width + gap);
+      const hasHeading = Boolean(item.label || item.title);
+      addCard(x, 45, width, 320,
+        clean(item.label || item.title || item.detail || item.value || '核心步驟', 28),
+        clean(hasHeading ? (item.detail || item.value || '') : '', 75),
+        '#39c6b0', index);
+      if (index < values.length - 1) {
+        view.add(
+          <Txt x={x + width / 2 + gap / 2} y={45} fontSize={42} fill={'#e7b65c'} fontWeight={900}>›</Txt>,
+        );
+      }
+    });
+  } else if (layout.includes('comparison') || layout.includes('versus')) {
+    const left = (scene.left || []).slice(0, 3);
+    const right = (scene.right || []).slice(0, 3);
+    addCard(-430, 35, 760, 380, scene.leftTitle || '支持因素', cleanLines(left, 90) || '目前可確認的支持因素', '#36bfa5', 0);
+    addCard(430, 35, 760, 380, scene.rightTitle || '限制與風險', cleanLines(right, 90) || '仍需留意的限制與風險', '#e77d67', 1);
+    view.add(<Txt x={0} y={35} fontSize={58} fontWeight={900} fill={'#f5c56b'}>VS</Txt>);
+  } else if (layout.includes('evidence') || layout.includes('news')) {
+    const quote = clean(scene.quote || title, 170);
+    const supporting = (scene.supporting || [])
+      .map(item => clean(item.detail || item.value || item.label, 45))
+      .filter(Boolean)
+      .slice(0, 4)
+      .join('\n');
+    addCard(-410, 25, 850, 360, quote, clean(scene.source || '', 72), roleAccent, 0);
+    addCard(465, 25, 570, 360, '可核對資料', supporting || clean(body, 150) || '依來源資料交叉核對', '#39c6b0', 1);
+  } else {
+    const quote = clean(scene.quote || body || title, 220);
+    addCard(0, 30, 1420, 360, quote, clean(scene.source || '', 90), roleAccent, 0);
+  }
+
+  const titleDuration = Math.min(0.55, duration * 0.25);
+  const cardDuration = Math.min(0.38, duration * 0.12);
+  const cameraJobs = [];
+  const cameraTarget = scene.mediaRole === 'broll'
+    ? scene.mediaType === 'video' ? mediaVideoRef()
+      : scene.mediaType === 'image' ? mediaImageRef() : null
+    : null;
+  if (cameraTarget && cameraMotion === 'slow_zoom_in') {
+    cameraJobs.push(cameraTarget.scale(1.06, duration));
+  } else if (cameraTarget && cameraMotion === 'slow_zoom_out') {
+    cameraJobs.push(cameraTarget.scale(1.0, duration));
+  } else if (cameraTarget && cameraMotion === 'pan_left') {
+    cameraJobs.push(cameraTarget.x(-32, duration));
+  } else if (cameraTarget && cameraMotion === 'pan_right') {
+    cameraJobs.push(cameraTarget.x(32, duration));
+  } else if (cameraTarget && cameraMotion === 'pan_up') {
+    cameraJobs.push(cameraTarget.y(-24, duration));
+  } else if (cameraTarget && cameraMotion === 'parallax') {
+    cameraJobs.push(cameraTarget.scale(1.08, duration));
+    cameraJobs.push(cameraTarget.x(-18, duration));
+  }
+  const suppliedTimes = (scene.revealTimestamps || []).map(Number).filter(Number.isFinite);
+  const latestStart = Math.max(0, duration - cardDuration);
+  const revealStarts = cardRefs.map((_, index) => {
+    const fallback = Math.min(latestStart, duration * (0.18 + index * 0.08));
+    return Math.max(0, Math.min(latestStart, suppliedTimes[index] ?? fallback));
+  });
+  const revealJobs = cardRefs.map((ref, index) => (function* () {
+    yield* waitFor(revealStarts[index]);
+    yield* all(
+      ref().opacity(1, cardDuration),
+      ref().scale(1.015, cardDuration),
+      ref().x(cardTargetX[index], cardDuration),
+      ref().y(cardTargetY[index], cardDuration),
+      textRefs[index]().opacity(1, cardDuration),
+      textRefs[index]().x(textTargetX[index], cardDuration),
+      textRefs[index]().y(textTargetY[index], cardDuration),
+    );
+  })());
+  const mediaCaptionJob = mediaCaptionEnabled
+    ? mediaCaptionRef().opacity(1, titleDuration)
+    : waitFor(0.001);
+  yield* all(
+    titleRef().opacity(titleEnabled ? 1 : 0, titleDuration),
+    titleRef().y(-330, titleDuration),
+    titleRef().scale(1, titleDuration),
+    mediaCaptionJob,
+    ...revealJobs,
+    ...cameraJobs,
+  );
+  const finalVisualTime = Math.max(
+    titleDuration,
+    ...revealStarts.map(start => start + cardDuration),
+  );
+  yield* waitFor(Math.max(0.001, duration - finalVisualTime));
+});

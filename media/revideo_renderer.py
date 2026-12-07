@@ -1,0 +1,521 @@
+"""Production adapter for Revideo's headless, scene-driven renderer."""
+import hashlib
+import json
+import math
+import os
+import shutil
+import subprocess
+import tempfile
+import time
+from functools import lru_cache
+from pathlib import Path
+
+
+REVIDEO_RENDERER_VERSION = "revideo-0.11.0-scene-v2"
+
+
+def _text(value, limit=220):
+    if value is None:
+        return ""
+    if isinstance(value, (list, tuple)):
+        value = "；".join(str(item) for item in value if item is not None)
+    if isinstance(value, dict):
+        value = value.get("text") or value.get("detail") or value.get("label") or ""
+    return " ".join(str(value).split())[:limit]
+
+
+def _items(value, limit=4):
+    result = []
+    for item in value if isinstance(value, list) else []:
+        if isinstance(item, dict):
+            result.append({
+                "label": _text(item.get("label") or item.get("title") or item.get("name") or item.get("text"), 48),
+                "value": _text(item.get("value") if item.get("value") is not None else item.get("numeric_value"), 64),
+                "detail": _text(
+                    item.get("detail") or item.get("description")
+                    or (item.get("text") if (item.get("label") or item.get("title") or item.get("name")) else ""),
+                    110,
+                ),
+                "title": _text(item.get("title"), 48),
+                "time": _text(item.get("time") or item.get("date"), 32),
+            })
+        else:
+            # Plain-string steps are a single heading, not duplicated title/body text.
+            result.append({"label": _text(item, 48), "detail": ""})
+        if len(result) >= limit:
+            break
+    return result
+
+
+def _chart_payload(value):
+    if not isinstance(value, dict):
+        return {"unit": "", "points": []}
+    points = []
+    unit = _text(value.get("unit"), 18)
+    for item in value.get("points") or value.get("data") or value.get("bars") or []:
+        if not isinstance(item, dict):
+            continue
+        number = item.get("value", item.get("numeric_value", item.get("y")))
+        try:
+            number = float(number)
+        except (TypeError, ValueError):
+            continue
+        if not math.isfinite(number):
+            continue
+        points.append({
+            "label": _text(item.get("label") or item.get("name") or item.get("x"), 28),
+            "value": number,
+            "display": _text(
+                item.get("display") or item.get("formatted_value")
+                or (format(number, "g") + (" " + unit if unit else "")),
+                24,
+            ),
+        })
+    return {"unit": unit, "points": points[:5]}
+
+
+def _layout(scene):
+    direction = scene.get("visual_direction") or {}
+    return str(
+        direction.get("layout") or scene.get("layout") or scene.get("layout_type")
+        or scene.get("slide_type") or "evidence"
+    ).strip().lower()
+
+
+def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_role="native"):
+    scene = scene if isinstance(scene, dict) else {}
+    design = scene.get("visual_elements") if isinstance(scene.get("visual_elements"), dict) else {}
+    layout = _layout(scene)
+    lines = scene.get("lines") or scene.get("highlights") or []
+    body = scene.get("body") or scene.get("summary") or scene.get("takeaway") or lines
+    cards = design.get("cards") or design.get("bars") or scene.get("metrics") or scene.get("ticker_items") or scene.get("cards") or []
+    if not cards and design.get("value") is not None:
+        cards = [{
+            "label": design.get("label") or design.get("name") or "核心指標",
+            "value": design.get("value"),
+            "detail": "；".join(str(item) for item in (
+                design.get("period"), design.get("comparison_label"), design.get("comparison_value"),
+                design.get("context"),
+            ) if item),
+        }]
+    steps = design.get("steps") or scene.get("flow_steps") or scene.get("steps") or []
+    events = design.get("events") or scene.get("events") or scene.get("timeline_events") or []
+    if not steps and ("process" in layout or "timeline" in layout) and isinstance(lines, list):
+        steps = lines
+    if not events and "timeline" in layout:
+        events = steps
+    left = (
+        design.get("left_points") or design.get("left") or scene.get("left_points")
+        or ([scene.get("compare_positive")] if scene.get("compare_positive") else [])
+    )
+    right = (
+        design.get("right_points") or design.get("right") or scene.get("right_points")
+        or ([scene.get("compare_risk")] if scene.get("compare_risk") else [])
+    )
+    if isinstance(lines, list):
+        if not left and len(lines) >= 2:
+            left = lines[:2]
+        if not right and len(lines) >= 4:
+            right = lines[2:4]
+    supporting_source = design.get("supporting_points")
+    if not supporting_source:
+        supporting_source = [value for value in (design.get("excerpt"), design.get("takeaway")) if value]
+    if not supporting_source:
+        supporting_source = scene.get("highlights") or scene.get("lines") or scene.get("source_sections") or []
+    direction = scene.get("visual_direction") or {}
+    return {
+        "title": _text(scene.get("title") or scene.get("big") or scene.get("chapter_title") or "本集重點", 64),
+        "body": _text(body, 220),
+        "layout": layout,
+        "role": _text(direction.get("narrative_role") or scene.get("narrative_role"), 32),
+        "motion": _text(direction.get("motion") or scene.get("motion"), 32),
+        "revealMotion": _text(direction.get("reveal_motion") or scene.get("reveal_motion"), 32),
+        "visualBeat": _text(direction.get("visual_beat") or scene.get("visual_beat"), 48),
+        "mediaRole": media_role,
+        "source": _text(design.get("source") or scene.get("source") or scene.get("source_name"), 90),
+        "quote": _text(
+            design.get("quote") or design.get("headline") or scene.get("quote")
+            or scene.get("headline") or body, 220
+        ),
+        "supporting": _items(supporting_source, 4),
+        "cards": _items(cards),
+        "chart": _chart_payload(scene.get("chart")),
+        "steps": _items(steps),
+        "events": _items(events),
+        "left": [_text(item, 90) for item in left[:3]] if isinstance(left, list) else [],
+        "right": [_text(item, 90) for item in right[:3]] if isinstance(right, list) else [],
+        "leftTitle": _text(design.get("left_title") or scene.get("compare_positive_label") or "支持論點", 48),
+        "rightTitle": _text(design.get("right_title") or scene.get("compare_risk_label") or "反方檢驗", 48),
+        "media": media_path or "",
+        "mediaType": _media_type(media_path),
+        "revealTimestamps": [
+            round(float(value), 3)
+            for value in (reveal_seconds or [])
+            if isinstance(value, (int, float)) and 0 <= float(value) <= float(duration)
+        ],
+    }
+
+
+def _select_source_media(scene_data, broll_path=None):
+    """Return the asset selected by the pipeline's visual-priority policy."""
+    has_selected_asset = "_visual_asset_path" in scene_data
+    selected_asset = scene_data.get("_visual_asset_path") if has_selected_asset else None
+    selected_source = str(scene_data.get("_visual_asset_source") or "")
+    chart_points = _chart_payload(scene_data.get("chart")).get("points") or []
+    animated_native_chart = (
+        not broll_path
+        and len(chart_points) >= 2
+        and "bar" in _layout(scene_data)
+        and selected_source == "native"
+    )
+    source_media = (
+        broll_path
+        or (None if animated_native_chart else selected_asset)
+        or (scene_data.get("chart_path") if has_selected_asset and selected_source == "native" and not animated_native_chart else None)
+        or (
+            None if has_selected_asset
+            else scene_data.get("chart_path") or scene_data.get("notebooklm_slide_path")
+        )
+    )
+    media_role = (
+        "broll" if broll_path else
+        "notebooklm" if source_media and selected_source == "notebooklm_studio" else
+        "chart" if source_media and scene_data.get("chart_path") and source_media == scene_data.get("chart_path") else
+        "notebooklm" if (
+            source_media and not has_selected_asset
+            and scene_data.get("notebooklm_slide_path")
+            and source_media == scene_data.get("notebooklm_slide_path")
+        ) else
+        "native"
+    )
+    return source_media, media_role
+
+
+def _media_type(path):
+    if not path:
+        return None
+    suffix = Path(path).suffix.lower()
+    if suffix in {".mp4", ".mov", ".m4v", ".webm", ".mkv"}:
+        return "video"
+    if suffix in {".png", ".jpg", ".jpeg", ".webp"}:
+        return "image"
+    return None
+
+
+def _copy_media(engine_dir, source):
+    """Stage media as browser-decodable assets served by Vite.
+
+    Revideo 0.11's FFmpeg decoder uses its HMR-only ImageCommunication path,
+    which is unavailable in production headless rendering. Normalize every
+    video to silent H.264 MP4 and load it through Vite's public URL so the
+    production WebCodecs decoder can read it.
+    """
+    if not source or not os.path.isfile(source):
+        return None
+    kind = _media_type(source)
+    if kind is None:
+        return None
+    source = Path(source)
+    digest_builder = hashlib.sha256()
+    with source.open("rb") as source_handle:
+        for chunk in iter(lambda: source_handle.read(1024 * 1024), b""):
+            digest_builder.update(chunk)
+    digest = digest_builder.hexdigest()[:16]
+    target_dir = engine_dir / "public" / "production-assets"
+    target_dir.mkdir(parents=True, exist_ok=True)
+
+    if kind == "video":
+        # Always normalize the container/codec; extensions alone do not prove
+        # that Chromium can decode an asset. No source audio enters the render.
+        target = target_dir / (digest + ".h264-v1.mp4")
+        if not target.is_file() or target.stat().st_size < 1024:
+            normalized = target_dir / (digest + ".h264-v1.normalized.mp4")
+            command = [
+                "ffmpeg", "-y", "-i", str(source), "-map", "0:v:0",
+                "-vf", "scale=w='min(1920,iw)':h='min(1080,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2",
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+                "-pix_fmt", "yuv420p", "-an", "-movflags", "+faststart",
+                str(normalized),
+            ]
+            try:
+                subprocess.run(command, check=True, capture_output=True, timeout=180)
+                if not normalized.is_file() or normalized.stat().st_size < 1024:
+                    raise RuntimeError("FFmpeg did not produce a usable normalized B-roll MP4.")
+                normalized.replace(target)
+            finally:
+                normalized.unlink(missing_ok=True)
+        return "/production-assets/" + target.name
+
+    target = target_dir / (digest + source.suffix.lower())
+    if not target.exists():
+        shutil.copy2(source, target)
+    return "/production-assets/" + target.name
+
+@lru_cache(maxsize=1)
+def _chromium_path():
+    try:
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as playwright:
+            return playwright.chromium.executable_path
+    except Exception:
+        return os.getenv("CHROMIUM_EXECUTABLE_PATH", "")
+
+
+def _ensure_node_modules(repo_root):
+    link = repo_root / "node_modules"
+    if link.exists():
+        return
+    root = subprocess.run(
+        ["npm", "root", "-g"], check=True, capture_output=True, text=True, timeout=15
+    ).stdout.strip()
+    if not root or not Path(root).is_dir():
+        raise RuntimeError("Revideo global Node.js packages are not installed.")
+    link.symlink_to(root, target_is_directory=True)
+
+
+def _frame_normalization_filter(expected_frames, fps=30):
+    """Build a deterministic CFR filter that trims/pads only within the validated tolerance."""
+    expected_frames = max(1, int(expected_frames))
+    fps = max(1, int(fps))
+    return (
+        f"fps={fps},tpad=stop_mode=clone:stop_duration=1,"
+        f"trim=end_frame={expected_frames},setpts=N/({fps}*TB),format=yuv420p"
+    )
+
+
+def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, *, reveal_seconds=None, frame_count=None, audit_path=None):
+    """Render one complete visual scene; narration/audio/subtitles remain in the existing pipeline."""
+    started = time.monotonic()
+    repo_root = Path(__file__).resolve().parents[1]
+    engine_dir = repo_root / "revideo_engine"
+    render_script = engine_dir / "render.mjs"
+    if not render_script.is_file():
+        raise FileNotFoundError("Revideo engine source is missing: " + str(render_script))
+    _ensure_node_modules(repo_root)
+
+    scene_data = slide if isinstance(slide, dict) else {}
+    source_media, media_role = _select_source_media(scene_data, broll_path)
+    media_url = _copy_media(engine_dir, source_media)
+    if source_media and not media_url:
+        raise RuntimeError("Revideo received a missing or unsupported visual asset: " + str(source_media))
+    fps = 30
+    target_duration = (
+        max(1, int(frame_count)) / float(fps)
+        if frame_count is not None else max(1.0 / fps, float(duration))
+    )
+    output_path = str(Path(output_path).resolve())
+    Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "scene": _scene_payload(
+            scene_data, target_duration, media_url, reveal_seconds, media_role
+        ),
+        "duration": target_duration,
+        "output": output_path,
+        "chromium": _chromium_path(),
+    }
+    engine_dir.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(
+        mode="w", encoding="utf-8", suffix=".json",
+        prefix="scene-", dir=str(engine_dir), delete=False,
+    ) as handle:
+        payload_path = Path(handle.name)
+        json.dump(payload, handle, ensure_ascii=False)
+    try:
+        timeout = max(90, int(os.getenv("REVIDEO_SCENE_TIMEOUT_SECONDS", "240")))
+        env = os.environ.copy()
+        env.setdefault("DISABLE_TELEMETRY", "true")
+        env["NODE_PATH"] = str(Path(subprocess.run(
+            ["npm", "root", "-g"], check=True, capture_output=True, text=True
+        ).stdout.strip()))
+        subprocess.run(
+            ["node", str(render_script), str(payload_path)],
+            cwd=str(engine_dir), env=env, check=True, timeout=timeout,
+        )
+    finally:
+        payload_path.unlink(missing_ok=True)
+        if media_url:
+            # media_url is always a Vite public URL, not an OS absolute path.
+            media_file = engine_dir / "public" / media_url.lstrip("/")
+            media_file.unlink(missing_ok=True)
+
+    if not os.path.isfile(output_path) or os.path.getsize(output_path) < 1024:
+        raise RuntimeError("Revideo did not produce a usable slide MP4.")
+
+    # renderVideo() always muxes a silent WAV when the scene has no audio.
+    # Strip that track so the existing narration mixer is the only audio source.
+    output_file = Path(output_path)
+    if output_file.suffix.lower() == ".mp4":
+        silent_output = output_file.with_name(output_file.stem + ".noaudio" + output_file.suffix)
+        subprocess.run(
+            ["ffmpeg", "-y", "-i", str(output_file), "-an", "-c:v", "copy",
+             "-movflags", "+faststart", str(silent_output)],
+            check=True, capture_output=True, timeout=60,
+        )
+        silent_output.replace(output_file)
+
+    probe = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_frames",
+         "-show_entries", "stream=width,height,nb_read_frames,r_frame_rate,duration",
+         "-of", "json", output_path],
+        check=True, capture_output=True, text=True, timeout=30,
+    )
+    streams = json.loads(probe.stdout or "{}").get("streams") or []
+    if not streams:
+        raise RuntimeError("Revideo MP4 has no decodable video stream.")
+    stream = streams[0]
+    actual_frames = int(stream.get("nb_read_frames") or 0)
+    expected_frames = max(1, int(frame_count)) if frame_count is not None else round(target_duration * fps)
+    if int(stream.get("width") or 0) != 1920 or int(stream.get("height") or 0) != 1080:
+        raise RuntimeError("Revideo output resolution must be 1920x1080.")
+    if abs(actual_frames - expected_frames) > 3:
+        raise RuntimeError(
+            "Revideo frame-count mismatch: expected {}, got {}".format(
+                expected_frames, actual_frames
+            )
+        )
+
+    # Revideo's inclusive project range can emit one extra B-roll frame. Never
+    # let that small discrepancy leak into the shared narration/subtitle timeline:
+    # normalize every accepted scene to the exact requested CFR frame count.
+    if actual_frames != expected_frames:
+        normalized_output = output_file.with_name(output_file.stem + ".cfr" + output_file.suffix)
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-i", str(output_file),
+                "-vf", _frame_normalization_filter(expected_frames, fps),
+                "-frames:v", str(expected_frames), "-an", "-r", str(fps),
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+                "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+                str(normalized_output),
+            ],
+            check=True, capture_output=True, timeout=120,
+        )
+        normalized_output.replace(output_file)
+        normalized_probe = subprocess.run(
+            [
+                "ffprobe", "-v", "error", "-select_streams", "v:0", "-count_frames",
+                "-show_entries", "stream=width,height,nb_read_frames,r_frame_rate,duration",
+                "-of", "json", output_path,
+            ],
+            check=True, capture_output=True, text=True, timeout=30,
+        )
+        normalized_streams = json.loads(normalized_probe.stdout or "{}").get("streams") or []
+        if not normalized_streams:
+            raise RuntimeError("Normalized Revideo MP4 has no decodable video stream.")
+        stream = normalized_streams[0]
+        actual_frames = int(stream.get("nb_read_frames") or 0)
+        if (
+            int(stream.get("width") or 0) != 1920
+            or int(stream.get("height") or 0) != 1080
+            or actual_frames != expected_frames
+        ):
+            raise RuntimeError(
+                "Revideo CFR normalization failed: expected 1920x1080 and {} frames, got {}x{} and {} frames.".format(
+                    expected_frames, stream.get("width"), stream.get("height"), actual_frames
+                )
+            )
+
+    layout = _layout(slide if isinstance(slide, dict) else {})
+    title_text = _text(scene_data.get("title") or scene_data.get("big"), 90)
+    from media.revideo_visual_audit import audit_revideo_pixels
+    pixel_audit = audit_revideo_pixels(
+        output_path, actual_frames / float(fps), media_role=media_role,
+    )
+    pixel_audit_available = bool(pixel_audit.get("available"))
+    if not pixel_audit_available:
+        raise RuntimeError(
+            "Revideo production pixel audit is unavailable; refusing to publish an unverified scene: "
+            + ", ".join(pixel_audit.get("warnings", []))
+        )
+    if pixel_audit.get("passed") is not True:
+        raise RuntimeError(
+            "Revideo production pixel audit failed for slide {}: {}".format(
+                slide_index, ", ".join(pixel_audit.get("warnings", [])) or "rendered text/geometry validation failed"
+            )
+        )
+    overflow_details = [
+        {"code": warning, "message": warning}
+        for warning in pixel_audit.get("warnings", [])
+        if warning in {
+            "text_near_frame_edge",
+            "text_overlaps_bottom_subtitle_safe_zone",
+            "native_slide_text_not_detected",
+        }
+    ]
+    title_font_size = 36 if len(title_text) > 36 else 42 if len(title_text) > 28 else 48 if len(title_text) > 18 else 58
+    audit = {
+        "slide": int(slide_index),
+        "passed": pixel_audit.get("passed") is not False,
+        "renderer": "revideo",
+        "renderer_version": REVIDEO_RENDERER_VERSION,
+        "audio_policy": "source_audio_stripped; final narration mixed by existing FFmpeg pipeline",
+        "slide_metadata": {
+            "effective_layout": layout, "renderer": "revideo", "title": title_text,
+        },
+        "typography": {
+            "title_font_size": title_font_size,
+            "text_engine": "revideo",
+            "measurement": (
+                "rendered_frame_tesseract_ocr" if pixel_audit_available
+                else "declared_scene_style_not_pixel_sampling"
+            ),
+            "ocr_word_count": pixel_audit.get("ocr_word_count", 0),
+            "ocr_text_items": pixel_audit.get("ocr_text_items", []),
+            "ocr_confidence_mean": pixel_audit.get("ocr_confidence_mean"),
+            "minimum_glyph_height_px_estimate": pixel_audit.get("minimum_glyph_height_px_estimate"),
+            "median_glyph_height_px_estimate": pixel_audit.get("median_glyph_height_px_estimate"),
+            "small_text_count": pixel_audit.get("small_text_count", 0),
+        },
+        "occupancy": {
+            "text_occupied_bbox_ratio": pixel_audit.get("text_occupied_bbox_ratio"),
+            "text_bottom_ratio": pixel_audit.get("text_bottom_ratio"),
+            "text_bbox": pixel_audit.get("text_bbox"),
+            "edge_risk": pixel_audit.get("edge_risk", False),
+            "subtitle_safe_zone_overlap": pixel_audit.get("subtitle_safe_zone_overlap", False),
+            "content_bottom_ratio": pixel_audit.get("text_bottom_ratio"),
+            "safe_bottom_ratio": 0.80,
+            "measurement": (
+                "actual_rendered_frame_ocr_bbox" if pixel_audit_available
+                else "fixed_scene_contract_not_pixel_sampling"
+            ),
+        },
+        "topic_alignment": {
+            "topic_reference": title_text,
+            "status": "review_topic_relevance",
+            "method": "not_semantically_verified_by_renderer",
+            "topic_terms_checked": 0,
+            "matched_terms": [],
+        },
+        "audit_method": (
+            "revideo_tesseract_pixel_sample" if pixel_audit_available
+            else "revideo_fixed_geometry_contract"
+        ),
+        "pixel_audit": pixel_audit,
+        "overflowDetails": overflow_details,
+        "quality_scope": (
+            "render_integrity_actual_frame_ocr_bbox_and_declared_geometry"
+            if pixel_audit_available else "render_integrity_and_declared_geometry_only"
+        ),
+        "media": {"source": media_role, "media_type": _media_type(source_media)},
+        "media_role": media_role,
+        "resolution": "1920x1080",
+        "duration_seconds": round(actual_frames / float(fps), 3),
+        "frame_count": actual_frames,
+    }
+    if audit_path:
+        with open(audit_path, "a", encoding="utf-8") as audit_file:
+            audit_file.write(json.dumps(audit, ensure_ascii=False) + "\n")
+    print("[STORY_SLIDE_LAYOUT_AUDIT] " + json.dumps(audit, ensure_ascii=False))
+    from media.production_telemetry import record_stage
+    elapsed = time.monotonic() - started
+    record_stage(
+        "revideo_scene_render", elapsed, slide=int(slide_index),
+        layout=layout, frames=actual_frames, media= audit["media"]["source"],
+    )
+    print("[REVIDEO] " + json.dumps({
+        "slide": slide_index, "layout": layout, "frames": actual_frames,
+        "media": audit["media"]["source"],
+        "elapsed_seconds": round(elapsed, 2),
+        "output": str(output_path),
+    }, ensure_ascii=False))
+    return str(output_path)

@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 from scripts.production_research import (
     _daily_payload,
+    _notebooklm_sync_status,
     _research_prompt,
     run_research_assist,
     run_mini_story_research_assist,
@@ -15,6 +16,13 @@ from scripts.production_research import (
 
 
 class ProductionResearchTests(unittest.TestCase):
+    def test_empty_notebooklm_sync_is_not_reported_as_success(self):
+        self.assertEqual(_notebooklm_sync_status([], [], False), "skipped")
+        self.assertEqual(_notebooklm_sync_status([], [{"url": "x"}], False), "unavailable")
+        self.assertEqual(_notebooklm_sync_status(["source-1"], [], False), "pending")
+        self.assertEqual(_notebooklm_sync_status(["source-1"], [], True), "success")
+        self.assertEqual(_notebooklm_sync_status(["source-1"], [{"url": "x"}], True), "partial")
+
     def test_daily_payload_keeps_market_facts_and_bounded_news(self):
         payload = _daily_payload({
             "cur_p": 91000,

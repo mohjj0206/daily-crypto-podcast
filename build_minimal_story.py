@@ -15,6 +15,7 @@ import os
 import re
 import subprocess
 import tempfile
+from contextlib import nullcontext
 from datetime import datetime, timedelta, timezone
 from concurrent.futures import ThreadPoolExecutor
 
@@ -57,6 +58,7 @@ from media.slide_motion import resolve_slide_motion
 from media.storyboard import normalize_scene
 from media.crypto_visuals import build_coin_badges_html, coin_icon_credit
 from media.story_capture import render_slide_video, _story_frame_count, _story_frame_counts, concat_story_segments
+from media.revideo_renderer import REVIDEO_RENDERER_VERSION
 from media.avatar_compositor import (mux_speaker_avatars as _mux_speaker_avatars, mux_vertical_speaker_avatars as _mux_vertical_speaker_avatars)
 
 from scripts.content_integrity import build_integrity_report, write_integrity_report, update_integrity_report
@@ -1577,12 +1579,14 @@ def render_main_story(story, production_core=None):
         "資料卡按實際 TTS 句長排程，背景影片不受前景動畫影響。"
     )
 
-    # 2. 用 Playwright 逐頁錄影；保存實際 DOM 字級、版面佔比與版型紀錄。
+    # 2. 用 Revideo 逐幕產生動態畫面；保存版型、影格與場景契約稽核。
     story_layout_audit_path = "story_slide_layout_audit.jsonl"
     with open(story_layout_audit_path, "w", encoding="utf-8"):
         pass
-    with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(
+    revideo_enabled = os.getenv("REVIDEO_ENABLED", "false").strip().lower() in {"1", "true", "yes", "on"}
+    playwright_context = nullcontext(None) if revideo_enabled else sync_playwright()
+    with playwright_context as playwright:
+        browser = None if revideo_enabled else playwright.chromium.launch(
             headless=True,
             args=[
                 "--no-sandbox",
@@ -1680,6 +1684,7 @@ def render_main_story(story, production_core=None):
                     # already embeds its visual asset, so reuse must not call Pixabay.
                     scene_cache_spec = dict(item["page"])
                     scene_cache_spec.pop("_broll_composition_assigned", None)
+                    scene_cache_spec["_renderer_contract"] = REVIDEO_RENDERER_VERSION
                     scene_cache_key = checkpoint.scene_key(
                         scene_cache_spec, item["dur"], item["reveal"],
                         story_slide_frame_counts[i],
@@ -1693,6 +1698,8 @@ def render_main_story(story, production_core=None):
                             or not isinstance(cached_layout_audit.get("typography"), dict)
                             or not isinstance(cached_layout_audit.get("occupancy"), dict)
                             or not isinstance(cached_layout_audit.get("topic_alignment"), dict)
+                            or cached_layout_audit.get("renderer") != "revideo"
+                            or cached_layout_audit.get("renderer_version") != REVIDEO_RENDERER_VERSION
                         ):
                             print(
                                 f"[Mini Story Checkpoint] 第 {i + 1} 頁快取缺少實際版面／字級觀察紀錄，"
@@ -1714,7 +1721,7 @@ def render_main_story(story, production_core=None):
                             requested_broll = None
                             print(
                                 f"[Mini Story Checkpoint] 第 {i + 1}/{len(page_data)} 幕命中快取；"
-                                "沿用已燒錄的視覺素材，略過 Pixabay 搜尋與瀏覽器錄影。"
+                                "沿用已燒錄的視覺素材，略過 Pixabay 搜尋與 Revideo 重繪。"
                             )
                     if not cached_entry:
                         cached_broll_record = {}
@@ -1763,6 +1770,11 @@ def render_main_story(story, production_core=None):
                     item["page"],
                     "cached-broll" if has_broll_visual and cached_entry else broll_path,
                 )
+                # The Revideo adapter consumes the same selected asset as the
+                # legacy HTML renderer; do not merely attach a Studio path and
+                # accidentally let it override a native chart or an ineligible page.
+                item["page"]["_visual_asset_path"] = visual_asset_info.get("path")
+                item["page"]["_visual_asset_source"] = visual_asset_info.get("source")
                 if broll_path and not item["page"].get("chart"):
                     # Real footage is the scene, not a thumbnail beside another card.
                     # Split layouts must be deliberately authored for a true comparison.
@@ -1799,7 +1811,7 @@ def render_main_story(story, production_core=None):
                     # 只在 Playwright 明確回報 target/browser closed 時重啟並重試當頁一次；
                     # 其他錯誤立即保存失敗幕次與錯誤摘要，避免只剩一段長 traceback。
                     error_text = str(render_error).lower()
-                    retryable_browser_error = any(token in error_text for token in (
+                    retryable_browser_error = (not revideo_enabled) and any(token in error_text for token in (
                         "targetclosederror", "target page", "browser has been closed",
                     ))
                     if not retryable_browser_error:
@@ -1819,7 +1831,8 @@ def render_main_story(story, production_core=None):
                         "重新啟動瀏覽器並重試當頁一次。"
                     )
                     try:
-                        browser.close()
+                        if browser is not None:
+                            browser.close()
                     except Exception:
                         pass
                     browser = playwright.chromium.launch(
@@ -2192,7 +2205,8 @@ def render_main_story(story, production_core=None):
             )
         finally:
             try:
-                browser.close()
+                if browser is not None:
+                    browser.close()
             except Exception as close_error:
                 print(
                     "[Minimal] Chromium 結束時已關閉，略過重複 close："
@@ -2518,6 +2532,8 @@ def render_short_story(story, main_result, production_core=None):
         clip_duration = min(item["dur"], max(0.0, remaining))
         clip_durations.append(clip_duration)
         remaining -= clip_duration
+    # Shorts still use the existing vertical HTML renderer; Revideo currently
+    # replaces the shared 16:9 scene renderer only.
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(
             headless=True,

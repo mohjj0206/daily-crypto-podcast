@@ -9,6 +9,15 @@ from scripts.notebooklm_query import ask_notebooklm_research
 from scripts.notebooklm_quality import evaluate_research_quality
 from scripts.notebooklm_studio import generate_notebooklm_studio_deck, attach_notebooklm_studio_pages, write_studio_report
 
+def _notebooklm_sync_status(source_ids, failed_urls, sources_ready):
+    """Never call an empty or still-indexing NotebookLM sync successful."""
+    if not source_ids:
+        return "unavailable" if failed_urls else "skipped"
+    if failed_urls:
+        return "partial"
+    return "success" if sources_ready else "pending"
+
+
 def _sync_notebook(pipeline, title, source_text, urls):
     """Sync this episode and return only its source IDs for grounded Q&A."""
     values = [os.getenv(k, "").strip() for k in (
@@ -104,14 +113,22 @@ def _sync_notebook(pipeline, title, source_text, urls):
             item["state"].upper() in ("ACTIVE", "READY", "COMPLETED")
             for item in states
         )
+        sync_status = _notebooklm_sync_status(source_ids, failed, ready)
         return {
-            "status": "success" if not failed else "partial",
+            "status": sync_status,
+            "reason": (
+                "No NotebookLM sources were available for this episode."
+                if sync_status == "skipped" else
+                "NotebookLM sources are still processing; research query was skipped."
+                if sync_status == "pending" else ""
+            ),
             "notebook": client.notebook_name,
             "packet_added": packet_added,
             "added_urls": added,
             "skipped_urls": skipped,
             "failed_urls": failed,
-            "source_count": len(urls),
+            "source_count": len(source_ids),
+            "source_url_count": len(urls),
             "source_ids": source_ids,
             "source_states": states,
             "sources_ready": ready,
@@ -418,6 +435,9 @@ def run_mini_story_research_assist(material,story):
         matches = attach_notebooklm_studio_pages(
             story.get("slides") or [], studio_report
         )
+        if not matches and studio_report.get("status") == "success":
+            studio_report["status"] = "no_scene_matches"
+            studio_report["reason"] = "Studio deck was generated, but no page passed the scene relevance threshold."
         print("[NotebookLM Studio] Mini Story scene matches: {}".format(len(matches)))
         write_studio_report(studio_report, "mini_story")
     research["notebooklm_studio"] = {

@@ -53,3 +53,16 @@ assets/image_cache/
 production_render.log
 production_failure_report.json
 production_learning_report.json
+
+# Revideo runtime and ephemeral render assets
+node_modules/
+revideo_engine/public/production-assets/
+revideo_smoke.mp4
+revideo_smoke_image.mp4
+revideo_smoke_video_broll.mp4
+revideo_smoke_native_motion.mp4
+revideo_smoke_audit.jsonl
+revideo_smoke_background.png
+revideo_smoke_background.mp4
+
+revideo_smoke_native_chart.mp4

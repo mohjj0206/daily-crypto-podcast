@@ -8,6 +8,7 @@ import re
 import shutil
 import subprocess
 import time
+from contextlib import nullcontext
 
 from media.production_telemetry import record_stage
 from scripts.notebooklm_studio import write_visual_usage_report
@@ -132,6 +133,7 @@ def _resolve_daily_broll_query(planned_item, title, body, layout, presentation):
 def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependencies):
     # Lazy import avoids media_engine <-> main_renderer import recursion.
     from media.story_capture import render_slide_video
+    from media.revideo_renderer import REVIDEO_RENDERER_VERSION
 
     render_started_at = time.monotonic()
     # Never let a prior invocation's last audit row satisfy the current slide.
@@ -659,8 +661,10 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     main_visual_timeline = []
     write_visual_usage_report("daily", main_visual_timeline, status="in_progress")
     thumbnail_broll_path = None
-    with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
+    revideo_enabled = os.getenv("REVIDEO_ENABLED", "false").strip().lower() in {"1", "true", "yes", "on"}
+    playwright_context = nullcontext(None) if revideo_enabled else sync_playwright()
+    with playwright_context as playwright:
+        browser = None if revideo_enabled else playwright.chromium.launch()
         try:
             for idx, (title, color, body, ctype) in enumerate(slides_cfg, 1):
                 # Apply title cleanup at the final render boundary as well: model
@@ -754,6 +758,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "gauge_value": fng_num,
                     "accent": color,
                     "dca_caption": sdata.get("dca_slide_caption", "") if ctype == "dca" else "",
+                    "renderer_contract": REVIDEO_RENDERER_VERSION,
                 }
                 scene_cache_key = checkpoint.scene_key(
                     scene_cache_spec,
@@ -772,6 +777,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                         or not (cached_layout_audit.get("slide_metadata") or {}).get("effective_layout")
                         or not isinstance(cached_layout_audit.get("typography"), dict)
                         or not isinstance(cached_layout_audit.get("occupancy"), dict)
+                        or cached_layout_audit.get("renderer") != "revideo"
+                        or cached_layout_audit.get("renderer_version") != REVIDEO_RENDERER_VERSION
                     ):
                         print(f"[Daily Checkpoint] 第 {idx} 頁快取缺少時間軸或逐頁視覺觀察紀錄，重新渲染。")
                     else:
@@ -1089,6 +1096,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "_layout_type_explicit": planned_item.get("_layout_type_explicit", False),
                     "highlight_keywords": planned_item.get("highlight_keywords") or [],
                     "visual_elements": planned_item.get("visual_elements") or {},
+                    "visual_direction": planned_item.get("visual_direction") or {},
+                    "narrative_role": planned_item.get("narrative_role") or "",
                     "visual_style": sdata.get("visual_style") or presentation.visual_style_for_format(sdata.get("format_id")),
                     "compare_positive": compare_positive,
                     "compare_risk": compare_risk,
@@ -1099,6 +1108,12 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "insight_labels": {"mvrv": mvrv_info.get("display_name", "MVRV Z-Score")},
                     "broll_path": broll_path,
                     "notebooklm_slide_path": notebooklm_slide_path,
+                    "_visual_asset_path": notebooklm_slide_path if studio_visual_eligible else chart_path,
+                    "_visual_asset_source": (
+                        "notebooklm_studio" if studio_visual_eligible
+                        else "native" if chart_path or visual_type in ("chart", "native")
+                        else "native"
+                    ),
                     "notebooklm_motion": planned_item.get("notebooklm_motion") or "",
                     "visual_direction": planned_item.get("visual_direction") or {},
                     "narrative_role": planned_item.get("narrative_role") or "",
@@ -1166,7 +1181,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             try:
                 checkpoint.flush(force=True)
             finally:
-                browser.close()
+                if browser is not None:
+                    browser.close()
 
     # 主片 B-Roll 覆蓋率驗收：有設定 API Key 卻沒有成功素材時，不再靜默輸出全暗底影片。
     broll_stats = production_core.get_broll_stats(main_broll_scope)[broll_engine.HORIZONTAL]
