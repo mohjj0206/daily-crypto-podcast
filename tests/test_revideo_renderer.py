@@ -1,10 +1,33 @@
 """Offline contract tests for the Revideo production adapter."""
+import os
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 from media.revideo_renderer import _chart_payload, _layout, _media_type, _scene_payload, _select_source_media
+from media.story_capture import render_slide_video
 
 
 class RevideoRendererTests(unittest.TestCase):
+    def test_shared_scene_entrypoint_calls_real_revideo_adapter_when_enabled(self):
+        with patch.dict(os.environ, {"REVIDEO_ENABLED": "true"}):
+            with patch("media.revideo_renderer.render_revideo_slide", return_value="scene.mp4") as render:
+                result = render_slide_video(
+                    7, {"title": "資金流向", "layout": "process_flow"},
+                    3.0, [0.4, 1.2], None, None, "integration test",
+                    frame_count=90, output_path="scene.mp4", audit_path="audit.jsonl",
+                )
+        self.assertEqual(result, "scene.mp4")
+        render.assert_called_once()
+        self.assertEqual(render.call_args.kwargs["frame_count"], 90)
+        self.assertEqual(render.call_args.kwargs["reveal_seconds"], [0.4, 1.2])
+
+    def test_daily_and_mini_story_workflows_enable_revideo(self):
+        root = Path(__file__).resolve().parents[1]
+        for workflow in ("render.yml", "minimal_story.yml"):
+            content = (root / ".github" / "workflows" / workflow).read_text(encoding="utf-8")
+            self.assertIn("REVIDEO_ENABLED: 'true'", content, workflow)
+
     def test_layout_uses_visual_director_output(self):
         scene = {
             "layout": "impact_quote",
