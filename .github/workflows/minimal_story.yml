@@ -72,6 +72,7 @@ jobs:
         env:
           TEST_MODE: ${{ inputs.test_mode || 'false' }}
           ASR_AUDIT_ENABLED: 'true'
+          REVIDEO_ENABLED: 'true'
           ASR_MODEL: base
           ASR_SAMPLE_COUNT: '3'
           MINI_STORY_TARGET_VERY_LONG_MIN_CHARS: ${{ inputs.long_narration == true && '20000' || '8200' }}
