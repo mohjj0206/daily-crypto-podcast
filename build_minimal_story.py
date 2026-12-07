@@ -63,6 +63,7 @@ from scripts.content_integrity import build_integrity_report, write_integrity_re
 
 from scripts.prebuilt_story import load_prebuilt_story, _mascot_banter_metrics, validate_channel_stance
 from scripts.production_research import run_mini_story_research_assist
+from scripts.notebooklm_studio import write_visual_usage_report
 from scripts.visual_director import apply_visual_direction, write_visual_direction_report
 from scripts.mini_story_checkpoint import StoryCheckpoint
 
@@ -1594,6 +1595,7 @@ def render_main_story(story, production_core=None):
                 print("[Minimal] 未設定 PIXABAY_API_KEY；本集將嘗試使用可用實景素材，失敗時以動態背景備援，不中斷製片。")
             slide_videos = []
             broll_manifest = []
+            write_visual_usage_report("mini_story", broll_manifest, status="in_progress")
             broll_reel_metrics = {}
             # B-roll manifest timestamps must share the narration clock. The first
             # slide starts after the intro; zero-based B-roll time shifts every
@@ -2071,6 +2073,7 @@ def render_main_story(story, production_core=None):
                     ),
                 })
                 broll_manifest.append(broll_record)
+                write_visual_usage_report("mini_story", broll_manifest, status="in_progress")
                 checkpoint.save_scene(
                     scene_number, scene_cache_key, out,
                     scene_record=scene_record, broll_record=broll_record,
@@ -2095,33 +2098,9 @@ def render_main_story(story, production_core=None):
                 )
             with open("story_visual_timeline.json", "w", encoding="utf-8") as handle:
                 json.dump(visual_timeline, handle, ensure_ascii=False, indent=2)
-            studio_attached = [
-                row for row in broll_manifest if row.get("notebooklm_slide_attached")
-            ]
-            studio_selected = [
-                row for row in studio_attached if row.get("notebooklm_visual_selected")
-            ]
-            studio_usage_report = {
-                "schema_version": 1,
-                "pipeline": "mini_story",
-                "scene_count": len(broll_manifest),
-                "attached_scene_count": len(studio_attached),
-                "selected_scene_count": len(studio_selected),
-                "selected_scenes": [
-                    {"scene": row.get("slide"), "page": row.get("notebooklm_slide_page"),
-                     "score": row.get("notebooklm_slide_score")}
-                    for row in studio_selected
-                ],
-                "not_selected_scenes": [
-                    {"scene": row.get("slide"), "page": row.get("notebooklm_slide_page"),
-                     "reason": row.get("notebooklm_not_used_reason")}
-                    for row in studio_attached if not row.get("notebooklm_visual_selected")
-                ],
-                "visual_priority": ["validated_pixabay_broll", "matched_notebooklm_studio", "native_visual"],
-            }
-            with open("notebooklm_visual_usage_mini_story.json", "w", encoding="utf-8") as handle:
-                json.dump(studio_usage_report, handle, ensure_ascii=False, indent=2)
-                handle.write("\n")
+            studio_usage_report = write_visual_usage_report(
+                "mini_story", broll_manifest, status="completed"
+            )
             print("[NotebookLM Visual Usage] " + json.dumps({
                 "attached": studio_usage_report["attached_scene_count"],
                 "selected": studio_usage_report["selected_scene_count"],
