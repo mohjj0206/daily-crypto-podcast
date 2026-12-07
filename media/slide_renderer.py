@@ -387,7 +387,10 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
     selected_visual_path = broll_path or notebooklm_slide_path
     visual_type = "infographic" if (not broll_path and notebooklm_slide_path) else str(slide_data.get("visual_type") or "broll")
     composition = str(slide_data.get("composition") or "full_bleed")
-    panel_layout_allowed = slide_data.get("layout") not in {"chart_spotlight", "versus_clash", "process_flow", "timeline_visual", "bar_comparison", "metric_spotlight"}
+    panel_layout_allowed = (
+        slide_data.get("layout") not in {"chart_spotlight", "bar_comparison", "metric_spotlight"}
+        or bool(not broll_path and notebooklm_slide_path)
+    )
     use_visual_panel = (
         bool(selected_visual_path) and composition in {"side_panel", "split_panel"}
         and panel_layout_allowed
