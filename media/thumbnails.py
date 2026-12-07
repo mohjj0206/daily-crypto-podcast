@@ -65,12 +65,40 @@ def _daily_thumb_hook(mdata, sdata):
     return "今天市場在怕什麼？"
 
 
-def _draw_impact_thumb(image, hook, badges, avatar_box, get_system_font_path):
-    from PIL import Image, ImageDraw, ImageFont
+def _draw_impact_thumb(image, hook, badges, avatar_box, get_system_font_path, background_path=None):
+    from PIL import Image, ImageDraw, ImageFont, ImageOps
+    import subprocess
 
     draw = ImageDraw.Draw(image)
     width, height = image.size
     draw.rectangle((0, 0, width, height), fill="#070b14")
+    background_applied = False
+    if background_path and os.path.isfile(str(background_path)):
+        frame_path = "thumb_broll_frame.jpg"
+        try:
+            if str(background_path).lower().endswith((".mp4", ".mov", ".m4v", ".webm")):
+                subprocess.run(
+                    ["ffmpeg", "-y", "-ss", "1", "-i", str(background_path),
+                     "-frames:v", "1", "-vf",
+                     f"scale={int(width * .46)}:{height}:force_original_aspect_ratio=increase,"
+                     f"crop={int(width * .46)}:{height}", frame_path],
+                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                    timeout=30,
+                )
+                image_source = frame_path
+            else:
+                image_source = str(background_path)
+            with Image.open(image_source) as source:
+                panel_width = int(width * .46)
+                panel = ImageOps.fit(source.convert("RGB"), (panel_width, height), method=Image.Resampling.LANCZOS)
+                image.paste(panel, (width - panel_width, 0))
+            # Blend the photo edge into the title area and keep badges legible.
+            shade = Image.new("RGBA", (panel_width, height), (4, 9, 18, 76))
+            image.paste(shade, (width - panel_width, 0), shade)
+            background_applied = True
+        except Exception as error:
+            print(f"[Thumbnail] Pixabay still frame unavailable; using branded background: {error}")
+    draw = ImageDraw.Draw(image)
     draw.rectangle((0, 0, int(width * 0.035), height), fill="#f59e0b")
     font_path = get_system_font_path()
     text_x = int(width * 0.07)
@@ -78,7 +106,9 @@ def _draw_impact_thumb(image, hook, badges, avatar_box, get_system_font_path):
     # Reserve a hard exclusion zone for the avatar. The previous fixed 62%-width
     # title area extended underneath avatars starting at 66.7%, hiding the last glyph.
     badge_x = int(width * 0.68)
-    if avatar_box:
+    if background_applied:
+        max_text_width = max(1, int(width * 0.49) - text_x)
+    elif avatar_box:
         max_text_width = max(1, int(avatar_box[0]) - text_x - max(24, int(width * 0.018)))
     else:
         max_text_width = max(1, width - text_x - int(width * 0.06))
@@ -136,7 +166,7 @@ def _draw_impact_thumb(image, hook, badges, avatar_box, get_system_font_path):
             label, font=font, fill="#ffffff",
         )
         badge_y += badge_height + badge_gap
-    if avatar_box and os.path.exists("avatar.png"):
+    if avatar_box and not background_applied and os.path.exists("avatar.png"):
         left, top, box_w, box_h = avatar_box
         with Image.open("avatar.png") as avatar:
             avatar = avatar.convert("RGBA").resize((box_w, box_h), Image.LANCZOS)
