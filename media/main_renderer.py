@@ -117,7 +117,7 @@ def _resolve_daily_broll_query(planned_item, title, body, layout, presentation):
             (r"抵押|借款|貸款|質押借款", r"loan|lending|collateral"),
             (r"挖礦|礦工|算力|礦場", r"mining|miner|hashrate"),
         )
-        if candidate_index == 0 and any(
+        if any(
             re.search(title_pattern, title_text)
             and not re.search(query_pattern, candidate, re.IGNORECASE)
             for title_pattern, query_pattern in title_topic_contracts
