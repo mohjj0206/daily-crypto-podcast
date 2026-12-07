@@ -107,6 +107,23 @@ class NotebookLMStudioTests(unittest.TestCase):
             finally:
                 os.chdir(original_cwd)
 
+    def test_connection_check_validates_both_official_api_and_web_qna(self):
+        from pathlib import Path
+        workflow = (
+            Path(__file__).resolve().parents[1]
+            / ".github" / "workflows" / "notebooklm_connection_check.yml"
+        ).read_text(encoding="utf-8")
+        for secret in (
+            "NOTEBOOKLM_CLIENT_ID", "NOTEBOOKLM_CLIENT_SECRET",
+            "NOTEBOOKLM_REFRESH_TOKEN", "NOTEBOOKLM_PROJECT_ID",
+            "NOTEBOOKLM_AUTH_JSON", "NOTEBOOKLM_NOTEBOOK_ID",
+        ):
+            self.assertIn(secret, workflow)
+        self.assertIn("NotebookClient(", workflow)
+        self.assertIn("official_client.list_sources()", workflow)
+        self.assertIn("ask_notebooklm_research(", workflow)
+        self.assertIn('"official_api_status": "success"', workflow)
+
     def test_failed_studio_report_does_not_change_slides(self):
         slides = [{"big": "既有投影片", "lines": ["原有內容"]}]
         result = attach_notebooklm_studio_pages(slides, {"status": "unavailable", "pages": []})
