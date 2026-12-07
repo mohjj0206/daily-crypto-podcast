@@ -1565,12 +1565,13 @@ def render_main_story(story, production_core=None):
         "資料卡按實際 TTS 句長排程，背景影片不受前景動畫影響。"
     )
 
-    # 2. 用 Playwright 逐頁錄影；保存實際 DOM 字級、版面佔比與版型紀錄。
+    # 2. 用 Revideo 逐幕產生動態畫面；保留版型、影格與場景契約稽核。
     story_layout_audit_path = "story_slide_layout_audit.jsonl"
     with open(story_layout_audit_path, "w", encoding="utf-8"):
         pass
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(
+        revideo_enabled = os.getenv("REVIDEO_ENABLED", "false").strip().lower() in {"1", "true", "yes", "on"}
+        browser = None if revideo_enabled else playwright.chromium.launch(
             headless=True,
             args=[
                 "--no-sandbox",
@@ -1782,7 +1783,7 @@ def render_main_story(story, production_core=None):
                     # 只在 Playwright 明確回報 target/browser closed 時重啟並重試當頁一次；
                     # 其他錯誤立即保存失敗幕次與錯誤摘要，避免只剩一段長 traceback。
                     error_text = str(render_error).lower()
-                    retryable_browser_error = any(token in error_text for token in (
+                    retryable_browser_error = (not revideo_enabled) and any(token in error_text for token in (
                         "targetclosederror", "target page", "browser has been closed",
                     ))
                     if not retryable_browser_error:
@@ -1802,7 +1803,8 @@ def render_main_story(story, production_core=None):
                         "重新啟動瀏覽器並重試當頁一次。"
                     )
                     try:
-                        browser.close()
+                        if browser is not None:
+                            browser.close()
                     except Exception:
                         pass
                     browser = playwright.chromium.launch(
@@ -2148,7 +2150,8 @@ def render_main_story(story, production_core=None):
             )
         finally:
             try:
-                browser.close()
+                if browser is not None:
+                    browser.close()
             except Exception as close_error:
                 print(
                     "[Minimal] Chromium 結束時已關閉，略過重複 close："
@@ -2475,7 +2478,8 @@ def render_short_story(story, main_result, production_core=None):
         clip_durations.append(clip_duration)
         remaining -= clip_duration
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(
+        revideo_enabled = os.getenv("REVIDEO_ENABLED", "false").strip().lower() in {"1", "true", "yes", "on"}
+        browser = None if revideo_enabled else playwright.chromium.launch(
             headless=True,
             args=["--no-sandbox", "--disable-dev-shm-usage",
                   "--autoplay-policy=no-user-gesture-required"],
@@ -2609,7 +2613,8 @@ def render_short_story(story, main_result, production_core=None):
             else:
                 print("[Minimal] 未設定 Pixabay API Key，Shorts 將使用預設動態底圖。")
         finally:
-            browser.close()
+            if browser is not None:
+                browser.close()
 
     short_audio_full = concat_audio([p["audio"] for p in short_pages], "story_short_audio_full.mp3", production_core)
     short_audio = "story_short_audio.mp3"
