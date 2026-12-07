@@ -282,24 +282,33 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
         )
 
     layout = _layout(slide if isinstance(slide, dict) else {})
+    title_text = _text(scene_data.get("title") or scene_data.get("big"), 90)
+    title_font_size = 36 if len(title_text) > 36 else 42 if len(title_text) > 28 else 48 if len(title_text) > 18 else 58
     audit = {
         "slide": int(slide_index),
         "passed": True,
         "renderer": "revideo",
         "renderer_version": REVIDEO_RENDERER_VERSION,
         "slide_metadata": {"effective_layout": layout, "renderer": "revideo"},
-        "typography": {"title_font_size": 58, "text_engine": "revideo"},
+        "typography": {
+            "title_font_size": title_font_size,
+            "text_engine": "revideo",
+            "measurement": "declared_scene_style_not_pixel_sampling",
+        },
         "occupancy": {
             "content_bottom_ratio": 0.72,
             "safe_bottom_ratio": 0.80,
             "measurement": "fixed_scene_contract_not_pixel_sampling",
         },
         "topic_alignment": {
-            "topic_reference": _text(scene_data.get("title") or scene_data.get("big"), 90),
-            "matched": bool(_text(scene_data.get("title") or scene_data.get("big"), 90)),
-            "basis": "scene_title_and_visual_payload",
+            "topic_reference": title_text,
+            "status": "review_topic_relevance",
+            "method": "not_semantically_verified_by_renderer",
+            "topic_terms_checked": 0,
+            "matched_terms": [],
         },
         "audit_method": "revideo_fixed_geometry_contract",
+        "quality_scope": "render_integrity_and_declared_geometry_only",
         "media": {"source": "broll_or_notebooklm" if media_url else "native_motion_graphic",
                   "media_type": _media_type(source_media)},
         "duration_seconds": round(actual_frames / float(fps), 3),
