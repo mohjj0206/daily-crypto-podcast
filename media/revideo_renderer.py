@@ -136,19 +136,22 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
         raise FileNotFoundError("Revideo engine source is missing: " + str(render_script))
     _ensure_node_modules(repo_root)
 
-    source_media = broll_path
-    if not source_media and isinstance(slide, dict):
-        source_media = slide.get("notebooklm_slide_path")
+    scene_data = slide if isinstance(slide, dict) else {}
+    source_media = broll_path or scene_data.get("notebooklm_slide_path")
     media_url = _copy_media(engine_dir, source_media)
+    if source_media and not media_url:
+        raise RuntimeError("Revideo received a missing or unsupported visual asset: " + str(source_media))
     fps = 30
     target_duration = (
         max(1, int(frame_count)) / float(fps)
         if frame_count is not None else max(1.0 / fps, float(duration))
     )
+    output_path = str(Path(output_path).resolve())
+    Path(output_path).parent.mkdir(parents=True, exist_ok=True)
     payload = {
-        "scene": _scene_payload(slide, target_duration, media_url),
+        "scene": _scene_payload(scene_data, target_duration, media_url),
         "duration": target_duration,
-        "output": str(Path(output_path).resolve()),
+        "output": output_path,
         "chromium": _chromium_path(),
     }
     engine_dir.mkdir(parents=True, exist_ok=True)
@@ -171,6 +174,8 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
         )
     finally:
         payload_path.unlink(missing_ok=True)
+        if media_url:
+            (engine_dir / "public" / media_url.lstrip("/")).unlink(missing_ok=True)
 
     if not os.path.isfile(output_path) or os.path.getsize(output_path) < 1024:
         raise RuntimeError("Revideo did not produce a usable slide MP4.")
@@ -208,8 +213,8 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
             "measurement": "fixed_scene_contract_not_pixel_sampling",
         },
         "topic_alignment": {
-            "topic_reference": _text((slide or {}).get("title") or (slide or {}).get("big"), 90),
-            "matched": bool(_text((slide or {}).get("title") or (slide or {}).get("big"), 90)),
+            "topic_reference": _text(scene_data.get("title") or scene_data.get("big"), 90),
+            "matched": bool(_text(scene_data.get("title") or scene_data.get("big"), 90)),
             "basis": "scene_title_and_visual_payload",
         },
         "audit_method": "revideo_fixed_geometry_contract",
@@ -222,10 +227,16 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
         with open(audit_path, "a", encoding="utf-8") as audit_file:
             audit_file.write(json.dumps(audit, ensure_ascii=False) + "\n")
     print("[STORY_SLIDE_LAYOUT_AUDIT] " + json.dumps(audit, ensure_ascii=False))
+    from media.production_telemetry import record_stage
+    elapsed = time.monotonic() - started
+    record_stage(
+        "revideo_scene_render", elapsed, slide=int(slide_index),
+        layout=layout, frames=actual_frames, media= audit["media"]["source"],
+    )
     print("[REVIDEO] " + json.dumps({
         "slide": slide_index, "layout": layout, "frames": actual_frames,
         "media": audit["media"]["source"],
-        "elapsed_seconds": round(time.monotonic() - started, 2),
+        "elapsed_seconds": round(elapsed, 2),
         "output": str(output_path),
     }, ensure_ascii=False))
     return str(output_path)
