@@ -161,22 +161,44 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         clean([item.value, item.detail].filter(Boolean).join('\n'), 90),
         index % 2 ? '#39c6b0' : roleAccent, index);
     });
-  } else if (layout.includes('process') || layout.includes('timeline')) {
-    const items = layout.includes('timeline')
-      ? (scene.events?.length ? scene.events : scene.steps || [])
-      : (scene.steps?.length ? scene.steps : scene.events || []);
-    const values = items.slice(0, 4);
-    const fallback = values.length ? values : [{label: '核心脈絡', detail: body || title}];
-    const width = fallback.length >= 4 ? 370 : fallback.length === 3 ? 470 : 590;
+  } else if (layout.includes('timeline')) {
+    const items = (scene.events?.length ? scene.events : scene.steps || []).slice(0, 4);
+    const values = items.length ? items : [{label: '關鍵節點', detail: body || title}];
+    const span = 1400;
+    const gap = values.length > 1 ? span / (values.length - 1) : 0;
+    view.add(<Rect x={0} y={20} width={span} height={6} radius={3} fill={'rgba(231,182,92,0.48)'} />);
+    values.forEach((item, index) => {
+      const x = values.length > 1 ? -span / 2 + index * gap : 0;
+      const node = createRef<Rect>();
+      const text = createRef<Txt>();
+      cardRefs.push(node);
+      textRefs.push(text);
+      view.add(
+        <Rect ref={node} x={x} y={20} width={58} height={58} radius={29}
+          fill={roleAccent} stroke={'#fff4d6'} lineWidth={3} opacity={0} />,
+      );
+      view.add(
+        <Txt ref={text} x={x} y={165} width={Math.min(360, gap ? gap - 40 : 620)} height={220}
+          textAlign={'center'} textWrap={true} fontFamily={'Noto Sans CJK TC'}
+          fontSize={27} fontWeight={700} lineHeight={1.22} fill={'#f7f8fa'} opacity={0}>
+          {[item.time || item.date, item.label || item.title, item.detail || item.value]
+            .map(value => clean(value, 70)).filter(Boolean).join('\\n')}
+        </Txt>,
+      );
+    });
+  } else if (layout.includes('process')) {
+    const items = (scene.steps?.length ? scene.steps : scene.events || []).slice(0, 4);
+    const values = items.length ? items : [{label: '核心脈絡', detail: body || title}];
+    const width = values.length >= 4 ? 370 : values.length === 3 ? 470 : 590;
     const gap = 28;
-    const total = fallback.length * width + (fallback.length - 1) * gap;
-    fallback.forEach((item, index) => {
+    const total = values.length * width + (values.length - 1) * gap;
+    values.forEach((item, index) => {
       const x = -total / 2 + width / 2 + index * (width + gap);
       addCard(x, 45, width, 320,
-        clean(item.time || item.label || item.title || ('階段 ' + (index + 1)), 28),
-        clean(item.detail || item.value || '', 100),
-        layout.includes('timeline') ? roleAccent : '#39c6b0', index);
-      if (index < fallback.length - 1) {
+        clean(item.label || item.title || ('階段 ' + (index + 1)), 28),
+        clean(item.detail || item.value || '', 75),
+        '#39c6b0', index);
+      if (index < values.length - 1) {
         view.add(
           <Txt x={x + width / 2 + gap / 2} y={45} fontSize={42} fill={'#e7b65c'} fontWeight={900}>›</Txt>,
         );
