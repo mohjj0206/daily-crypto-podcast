@@ -1,20 +1,25 @@
-# TTS Voice Audition
+# TTS Voice Audition — 第二輪
 
-手動執行 GitHub Actions 的 **TTS Voice Audition**，即可生成三組相同稿件的雙主持人 MP3：
+使用既有 GOOGLE_TTS_KEY，以目前正式使用的台灣國語 Google WaveNet 男／女聲做四組公平比較，不需要 Azure 憑證。
 
-1. Google WaveNet A/B（現行正式配音基準）
-2. Azure YunJhe + HsiaoChen
-3. Azure YunJhe + HsiaoYu
+## 執行方式
 
-## 必要與選用 Secrets
+到 GitHub Actions → TTS Voice Audition → Run workflow。完成後下載該次 run 的 Artifact：tts-voice-audition-<run number>。每組 MP3 都先播比特汪，再播以太喵；另附男女聲獨立音檔、JSON 與 Markdown 報告。
 
-- 必要：`GOOGLE_TTS_KEY`（既有正式流程使用的 Google Cloud TTS API key）
-- 選用：`AZURE_SPEECH_KEY`、`AZURE_SPEECH_REGION`（Azure Speech resource 的 Key 與 Region）
+## 四組比較
 
-若未設定 Azure Secrets，Google 基準組仍會生成；Azure 組會在報告中標示 skipped。設定 Azure 前，請先確認 Azure Speech resource 的 F0 免費方案及所在區域可用性。
+1. A｜原生 1.2 倍：Google API 直接以 speakingRate=1.2 合成。
+2. B｜原生 1.0 倍：Google API 以 speakingRate=1.0 合成，作為自然語速參照。
+3. C｜保留音高 1.2 倍：先以 1.0 倍合成，再用 FFmpeg atempo=1.2 加速，避免單純提高播放速度造成音高上升。
+4. D｜語意停頓：維持 1.0 倍，使用 Google SSML 在逗號、分號、句號及問號後加入不同長度的停頓；口播文字不變。
 
-## 取得音檔
+## 如何判斷
 
-執行完成後，到該次 Actions run 的 Artifacts 下載 `tts-voice-audition-<run number>`。每組主 MP3 先播比特汪，再播以太喵；同資料夾另有各主持人的獨立音檔與 JSON/Markdown 報告。
+- A vs B：1.2 倍是否明顯加重機械感。
+- B vs C：保留音高加速是否自然，留意金屬感、顫動及尾音。
+- B vs D：停頓是否讓句子更有呼吸感、層次及語意。
+- 四組都檢查台灣口音、數字清晰度、RSI／MVRV Z-Score／ETF 等術語，以及比特汪和以太喵的角色辨識度。
 
-此工作流程完全獨立，不會執行 Daily、Mini Story、影片渲染或 YouTube 上傳，也不會更動正式 TTS 設定。
+## 安全邊界
+
+此流程只生成試聽檔與比較報告，不會修改正式 TTS 設定、Daily／Mini Story 製片流程、字幕或時間軸，也不會上傳 YouTube。只有在聽完並選定方案後，才另行評估正式導入。
