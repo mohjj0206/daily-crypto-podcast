@@ -1063,6 +1063,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "_layout_type_explicit": planned_item.get("_layout_type_explicit", False),
                     "highlight_keywords": planned_item.get("highlight_keywords") or [],
                     "visual_elements": planned_item.get("visual_elements") or {},
+                    "visual_direction": planned_item.get("visual_direction") or {},
+                    "narrative_role": planned_item.get("narrative_role") or "",
                     "visual_style": sdata.get("visual_style") or presentation.visual_style_for_format(sdata.get("format_id")),
                     "compare_positive": compare_positive,
                     "compare_risk": compare_risk,
