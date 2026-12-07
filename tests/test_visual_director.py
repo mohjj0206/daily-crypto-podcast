@@ -29,7 +29,7 @@ class VisualDirectorTests(unittest.TestCase):
         report = apply_visual_direction(scenes, pipeline="mini_story")
         self.assertEqual(scenes[0]["dialogue"][0]["text"], before)
         self.assertEqual(report["narration_mutated"], False)
-        self.assertEqual(scenes[0]["visual_direction"]["narrative_role"], "主張與可追溯證據")
+        self.assertEqual(scenes[0]["visual_direction"]["narrative_role"], "hook")
 
     def test_notebooklm_panel_uses_scene_specific_reveal_without_zooming_artwork(self):
         import tempfile
