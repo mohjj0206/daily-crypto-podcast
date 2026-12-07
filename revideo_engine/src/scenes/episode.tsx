@@ -31,6 +31,7 @@ type ScenePayload = {
   events?: VisualItem[];
   left?: string[];
   right?: string[];
+  supporting?: VisualItem[];
   revealTimestamps?: number[];
 };
 
@@ -176,6 +177,14 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     addCard(-430, 35, 760, 380, '觀點 A', clean(left.join('\n'), 170) || '目前可確認的支持因素', '#36bfa5', 0);
     addCard(430, 35, 760, 380, '觀點 B', clean(right.join('\n'), 170) || '仍需留意的限制與風險', '#e77d67', 1);
     view.add(<Txt x={0} y={35} fontSize={58} fontWeight={900} fill={'#f5c56b'}>VS</Txt>);
+  } else if (layout.includes('evidence') || layout.includes('news')) {
+    const quote = clean(scene.quote || title, 170);
+    const supporting = (scene.supporting || [])
+      .map(item => clean(item.detail || item.value || item.label, 80))
+      .filter(Boolean)
+      .join('\n');
+    addCard(-410, 25, 850, 360, quote, clean(scene.source || '', 72), roleAccent, 0);
+    addCard(465, 25, 570, 360, '可核對資料', supporting || body || '依來源資料交叉核對', '#39c6b0', 1);
   } else {
     const quote = clean(scene.quote || body || title, 220);
     addCard(0, 30, 1420, 360, quote, clean(scene.source || '', 90), roleAccent, 0);
