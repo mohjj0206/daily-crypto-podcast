@@ -102,6 +102,7 @@ jobs:
           path: |
             revideo_smoke_image.mp4
             revideo_smoke_video_broll.mp4
+            revideo_smoke_native_motion.mp4
             revideo_smoke_audit.jsonl
           if-no-files-found: error
           retention-days: 3
