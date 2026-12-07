@@ -8,7 +8,6 @@ import {
 } from '@revideo/2d';
 import {
   all,
-  chain,
   createRef,
   waitFor,
   useScene,
