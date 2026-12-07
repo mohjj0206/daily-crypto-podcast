@@ -45,7 +45,7 @@ def _layout(scene):
     ).strip().lower()
 
 
-def _scene_payload(scene, duration, media_path=None, reveal_seconds=None):
+def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_role="native"):
     scene = scene if isinstance(scene, dict) else {}
     design = scene.get("visual_elements") if isinstance(scene.get("visual_elements"), dict) else {}
     layout = _layout(scene)
@@ -65,11 +65,15 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None):
     events = design.get("events") or scene.get("events") or []
     left = design.get("left_points") or scene.get("left_points") or ([scene.get("compare_positive")] if scene.get("compare_positive") else [])
     right = design.get("right_points") or scene.get("right_points") or ([scene.get("compare_risk")] if scene.get("compare_risk") else [])
+    direction = scene.get("visual_direction") or {}
     return {
         "title": _text(scene.get("title") or scene.get("big") or scene.get("chapter_title") or "本集重點", 64),
         "body": _text(body, 220),
         "layout": layout,
-        "role": _text((scene.get("visual_direction") or {}).get("narrative_role") or scene.get("narrative_role"), 32),
+        "role": _text(direction.get("narrative_role") or scene.get("narrative_role"), 32),
+        "motion": _text(direction.get("motion") or scene.get("motion"), 32),
+        "visualBeat": _text(direction.get("visual_beat") or scene.get("visual_beat"), 48),
+        "mediaRole": media_role,
         "source": _text(design.get("source") or scene.get("source") or scene.get("source_name"), 90),
         "quote": _text(design.get("quote") or scene.get("quote") or scene.get("headline") or body, 220),
         "cards": _items(cards),
@@ -156,6 +160,12 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
         or scene_data.get("chart_path")
         or scene_data.get("notebooklm_slide_path")
     )
+    media_role = (
+        "broll" if broll_path else
+        "chart" if scene_data.get("chart_path") else
+        "notebooklm" if scene_data.get("notebooklm_slide_path") else
+        "native"
+    )
     media_url = _copy_media(engine_dir, source_media)
     if source_media and not media_url:
         raise RuntimeError("Revideo received a missing or unsupported visual asset: " + str(source_media))
@@ -167,7 +177,9 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
     output_path = str(Path(output_path).resolve())
     Path(output_path).parent.mkdir(parents=True, exist_ok=True)
     payload = {
-        "scene": _scene_payload(scene_data, target_duration, media_url, reveal_seconds),
+        "scene": _scene_payload(
+            scene_data, target_duration, media_url, reveal_seconds, media_role
+        ),
         "duration": target_duration,
         "output": output_path,
         "chromium": _chromium_path(),
