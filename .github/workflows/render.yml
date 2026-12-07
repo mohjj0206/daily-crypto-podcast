@@ -102,6 +102,12 @@ jobs:
           vite --version
           tsc --version
 
+      - name: Smoke-test Revideo before full production render
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          python scripts/revideo_smoke_test.py
+
       - name: Configure Git safe directory for container workspace
         run: |
           set -euo pipefail
