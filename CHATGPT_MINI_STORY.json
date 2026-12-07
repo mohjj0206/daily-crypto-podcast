@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "prepared_by": "ChatGPT",
-  "prepared_at": "2026-12-07T19:05:00+08:00",
+  "prepared_at": "2026-12-07T19:15:00+08:00",
   "source": {
     "file": "CHATGPT.TXT",
-    "sha256": "80fd66a6d83f15d4d2a32399b83597f906d02f0c59efb4b596cedadbaf919768"
+    "sha256": "02d05cd1ecab80f743f5701af87d48509caa4aab29860c8d63181268c305dc8d"
   },
   "story": {
     "topic_title": "穩定幣都在哪些公鏈？誰真正受惠最多？",
-    "topic_summary": "以 2026 年 12 月 7 日鏈別供給與調整後轉帳資料，拆解 Ethereum、Tron、BNB Chain、Solana 與 Layer 2 的穩定幣分布、真實用途及原生代幣價值捕捉。",
+    "topic_summary": "以 2026 年 12 月 7 日鏈別供給與 Visa/Allium 調整後轉帳資料，拆解 Ethereum、Tron、BNB Chain、Solana 與 Layer 2 的穩定幣分布、真實用途及原生代幣價值捕捉。",
     "broll_keywords": "stablecoin payment settlement, Ethereum DeFi lending, Tron USDT transfer, Solana USDC payment, cross border remittance",
-    "yt_title": "穩定幣都在哪些公鏈？Ethereum、TRON 誰才是真正受惠者？",
+    "yt_title": "穩定幣都在哪些公鏈？Ethereum、TRON、Solana 誰受惠最多？",
     "opening": [
       {
         "role": "男",
@@ -107,10 +107,49 @@
           "Ethereum 約 1,272 億美元",
           "Tron 約 931 億美元"
         ],
-        "layout": "evidence",
+        "layout": "comparison",
         "flow_steps": [],
-        "metrics": [],
-        "chart": null,
+        "metrics": [
+          {
+            "label": "全市場穩定幣",
+            "value": "$278.55B",
+            "detail": "168 條鏈，2026-12-07",
+            "source": "Castle Labs / DefiLlama, 2026-12-07"
+          },
+          {
+            "label": "Ethereum",
+            "value": "$127.85B",
+            "detail": "約占 46%",
+            "source": "Castle Labs / DefiLlama, 2026-12-07"
+          },
+          {
+            "label": "Tron",
+            "value": "$92.54B",
+            "detail": "約占 33%",
+            "source": "Castle Labs / DefiLlama, 2026-12-07"
+          }
+        ],
+        "chart": {
+          "title": "主要公鏈穩定幣供給",
+          "unit": "USD billion",
+          "source": "Castle Labs / DefiLlama snapshot, 2026-12-07",
+          "labels": [
+            "Ethereum",
+            "Tron",
+            "BNB Chain",
+            "Solana",
+            "Base",
+            "Arbitrum"
+          ],
+          "values": [
+            127.85,
+            92.54,
+            13.64,
+            12.36,
+            4.88,
+            3.54
+          ]
+        },
         "visual_type": "broll",
         "composition": "full_bleed",
         "visual_query": "Ethereum Tron stablecoin supply analytics dashboard",
@@ -156,7 +195,20 @@
         ],
         "layout": "comparison",
         "flow_steps": [],
-        "metrics": [],
+        "metrics": [
+          {
+            "label": "Tron USDT",
+            "value": "$91.10B",
+            "detail": "約占 Tron 穩定幣 98%",
+            "source": "Castle Labs / DefiLlama, 2026-12-07"
+          },
+          {
+            "label": "Tron 穩定幣總量",
+            "value": "$92.54B",
+            "detail": "高度集中於 USDT",
+            "source": "Castle Labs / DefiLlama, 2026-12-07"
+          }
+        ],
         "chart": null,
         "visual_type": "broll",
         "composition": "full_bleed",
@@ -207,7 +259,20 @@
         ],
         "layout": "comparison",
         "flow_steps": [],
-        "metrics": [],
+        "metrics": [
+          {
+            "label": "Ethereum USDT",
+            "value": "$64.41B",
+            "detail": "約占鏈上穩定幣 50%",
+            "source": "Castle Labs / DefiLlama, 2026-12-07"
+          },
+          {
+            "label": "Ethereum USDC",
+            "value": "$42.85B",
+            "detail": "約占鏈上穩定幣 33%",
+            "source": "Castle Labs / DefiLlama, 2026-12-07"
+          }
+        ],
         "chart": null,
         "visual_type": "broll",
         "composition": "full_bleed",
@@ -250,7 +315,20 @@
         ],
         "layout": "comparison",
         "flow_steps": [],
-        "metrics": [],
+        "metrics": [
+          {
+            "label": "BNB Chain",
+            "value": "$13.64B",
+            "detail": "USDT 約 $9.17B",
+            "source": "Castle Labs / DefiLlama, 2026-12-07"
+          },
+          {
+            "label": "BNB Chain USDC",
+            "value": "$1.49B",
+            "detail": "約占鏈上穩定幣 11%",
+            "source": "Castle Labs / DefiLlama, 2026-12-07"
+          }
+        ],
         "chart": null,
         "visual_type": "broll",
         "composition": "full_bleed",
@@ -301,7 +379,20 @@
         ],
         "layout": "comparison",
         "flow_steps": [],
-        "metrics": [],
+        "metrics": [
+          {
+            "label": "Solana",
+            "value": "$12.36B",
+            "detail": "30 日減少 $2.08B",
+            "source": "Castle Labs / DefiLlama, 2026-12-07"
+          },
+          {
+            "label": "Solana USDC",
+            "value": "$6.25B",
+            "detail": "最大穩定幣，約占 50%",
+            "source": "Castle Labs / DefiLlama, 2026-12-07"
+          }
+        ],
         "chart": null,
         "visual_type": "broll",
         "composition": "full_bleed",
@@ -342,9 +433,22 @@
           "Arbitrum 約 34 億美元",
           "排序器收入與主網結算成本要分開"
         ],
-        "layout": "process_flow",
+        "layout": "evidence",
         "flow_steps": [],
-        "metrics": [],
+        "metrics": [
+          {
+            "label": "Base",
+            "value": "$4.88B",
+            "detail": "USDC 約 $4.18B",
+            "source": "Castle Labs / DefiLlama, 2026-12-07"
+          },
+          {
+            "label": "Arbitrum",
+            "value": "$3.54B",
+            "detail": "USDC 約 $2.15B",
+            "source": "Castle Labs / DefiLlama, 2026-12-07"
+          }
+        ],
         "chart": null,
         "visual_type": "broll",
         "composition": "full_bleed",
@@ -436,10 +540,41 @@
           "調整後約 3,536 億美元",
           "調整後約 1.634 億筆"
         ],
-        "layout": "process_flow",
+        "layout": "comparison",
         "flow_steps": [],
-        "metrics": [],
-        "chart": null,
+        "metrics": [
+          {
+            "label": "原始轉帳量",
+            "value": "$8.5T",
+            "detail": "近 30 日",
+            "source": "Visa Onchain Analytics / Allium, accessed 2026-12-07"
+          },
+          {
+            "label": "調整後轉帳量",
+            "value": "$353.6B",
+            "detail": "近 30 日",
+            "source": "Visa Onchain Analytics / Allium, accessed 2026-12-07"
+          },
+          {
+            "label": "調整後交易筆數",
+            "value": "163.4M",
+            "detail": "近 30 日",
+            "source": "Visa Onchain Analytics / Allium, accessed 2026-12-07"
+          }
+        ],
+        "chart": {
+          "title": "近 30 日穩定幣轉帳量",
+          "unit": "USD billion",
+          "source": "Visa Onchain Analytics / Allium, accessed 2026-12-07",
+          "labels": [
+            "原始轉帳量",
+            "調整後轉帳量"
+          ],
+          "values": [
+            8500,
+            353.6
+          ]
+        },
         "visual_type": "broll",
         "composition": "full_bleed",
         "visual_query": "Visa Allium stablecoin analytics payment dashboard office",
@@ -485,7 +620,20 @@
         ],
         "layout": "evidence",
         "flow_steps": [],
-        "metrics": [],
+        "metrics": [
+          {
+            "label": "零售級交易量",
+            "value": "$2.1B",
+            "detail": "約占調整後金額 0.7%",
+            "source": "Visa Onchain Analytics / Allium, accessed 2026-12-07"
+          },
+          {
+            "label": "零售級交易筆數",
+            "value": "50.4M",
+            "detail": "約占調整後筆數 72%",
+            "source": "Visa Onchain Analytics / Allium, accessed 2026-12-07"
+          }
+        ],
         "chart": null,
         "visual_type": "broll",
         "composition": "full_bleed",
@@ -526,7 +674,7 @@
           "追蹤費用流向與淨供給",
           "扣除補貼才能看可持續需求"
         ],
-        "layout": "process_flow",
+        "layout": "evidence",
         "flow_steps": [],
         "metrics": [],
         "chart": null,
@@ -579,7 +727,20 @@
         ],
         "layout": "evidence",
         "flow_steps": [],
-        "metrics": [],
+        "metrics": [
+          {
+            "label": "Arc",
+            "value": "$1.81B",
+            "detail": "2026-12-07",
+            "source": "Castle Labs / DefiLlama, 2026-12-07"
+          },
+          {
+            "label": "Tempo",
+            "value": "$1.06B",
+            "detail": "2026-12-07",
+            "source": "Castle Labs / DefiLlama, 2026-12-07"
+          }
+        ],
         "chart": null,
         "visual_type": "broll",
         "composition": "full_bleed",
