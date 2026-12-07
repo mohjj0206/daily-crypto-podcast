@@ -6,6 +6,7 @@ from pathlib import Path
 from scripts.ai_provider import call_gemini
 from scripts.notebooklm_sync import NotebookApiError, NotebookClient, build_research_packet, extract_urls, refresh_access_token
 from scripts.notebooklm_query import ask_notebooklm_research
+from scripts.notebooklm_quality import evaluate_research_quality
 
 def _sync_notebook(pipeline, title, source_text, urls):
     """Sync this episode and return only its source IDs for grounded Q&A."""
@@ -139,6 +140,7 @@ def _daily_payload(mdata):
     return keep
 
 def _research_prompt(pipeline,title,source_text,urls,story=None):
+    """Fixed editorial contract: NotebookLM researches; the production pipeline edits."""
     narration=[]
     if isinstance(story,dict):
         for section in ("opening","closing"):
@@ -146,25 +148,58 @@ def _research_prompt(pipeline,title,source_text,urls,story=None):
         for slide in story.get("slides") or []:
             if isinstance(slide,dict):
                 narration.extend(str(x.get("text") or "") for x in slide.get("dialogue") or [] if isinstance(x,dict))
-    return """你是《幣看深潛》的嚴謹研究核對編輯。只依據本次輸入，不可用外部記憶補造事實。
-節目：{pipeline}
-主題：{title}
-參考網址：
+    return """你是《幣看深潛》的首席研究編輯與事實查核員。你的工作不是摘要新聞，而是把本次來源整理成可供專業 YouTube 節目編輯使用的「研究底稿」。
+【最高原則】
+1. 只使用本次筆記本中指定的當集來源；來源沒有寫的內容一律標示「來源未提供／無法確認」，不得使用模型記憶補足。
+2. 嚴格分開「來源明確記載的事實」「根據事實推導的分析」「尚待驗證的推測」。不能把推論寫成事實。
+3. 每項重要數字必須附單位、時間點或統計期間、計算口徑；不可把不同期間、幣種、名目金額或百分比混為一談。
+4. 每個關鍵事實及重大結論都要提供可回查的來源引用；不可捏造來源名稱、網址、作者、日期或引用內容。
+5. 主動找出來源之間的矛盾、資料缺口、過時資訊、利益立場及相關性不等於因果的風險。
+6. 不確定就明確寫不確定，不要為了完整而猜測。輸出只能是合法 JSON，不要加 Markdown code fence 或前後解說。
+
+【固定研究整理流程】
+A. 來源盤點：整理來源名稱、發布日期、來源類型（官方公告／數據／研究報告／新聞／評論）、涵蓋期間；辨識重複轉載，勿把多家轉載同一稿當成多個獨立證據。
+B. 事件重建：依時間排序重要事件，說明背景、參與者、事件關係與已知／未知之處。
+C. 證據核對：整理可量化數據、比較基準、來源口徑、支持與反對證據；如來源彼此不一致，列出差異，不可自行選一個當真。
+D. 深度分析：回答「發生什麼、為何重要、可能影響誰、影響如何傳導、有哪些替代解釋、什麼條件下結論會失效」。
+E. 編輯轉譯：提出 3 至 5 個最值得觀眾理解的重點，優先挑選能形成因果脈絡、數據比較、時間線或決策判斷的內容，而非逐篇重述新聞。
+F. 反方檢查：列出最強反證、尚未證實的因果、容易誤讀的數據、不能當成事實播報的說法，以及後續值得追蹤的指標。
+
+【節目與本集資料】
+節目流程：{pipeline}
+本集主題：{title}
+參考網址清單：
 {urls}
 研究原稿與當集數據：
 {source}
-既有口播（若有）：
+既有核准口播（若有，只供核對，不可改寫）：
 {narration}
-請輸出繁體中文 JSON，欄位 core_question、evidence_facts、analysis、claims_to_verify、
-source_conflicts、editorial_recommendations、do_not_state_as_fact、overall_confidence、coverage_note。
-evidence_facts 每筆含 claim/value/date_or_period/source/confidence；
-analysis 每筆含 claim/reasoning/limitation；
-claims_to_verify 每筆含 claim/why/verification_needed；
-source_conflicts 每筆含 topic/difference/sources。
-數字須附單位、日期/期間與口徑；引用只能使用輸入中存在的來源名稱或網址。
-Daily：提出可強化腳本的研究角度與反方解釋。
-Mini Story：只核對既有口播主張、數字、日期與因果，不可改寫或縮短原稿。
-無依據欄位回傳空陣列；區分事實、分析、待查證；不得把相關性寫成因果。
+
+【輸出 JSON 結構】
+必須包含以下欄位：
+- research_version：固定字串 "3.0"
+- core_question：一句話指出本集最重要、可被證據回答的問題
+- source_inventory：陣列，每筆含 source、published_at、source_type、coverage、independence_note
+- event_timeline：陣列，每筆含 date、event、source、certainty
+- evidence_facts：陣列，每筆含 claim、value、unit、date_or_period、methodology、source、confidence
+- analysis：陣列，每筆含 claim、reasoning、supporting_evidence、counter_evidence、limitation
+- source_conflicts：陣列，每筆含 topic、difference、sources、resolution_status
+- claims_to_verify：陣列，每筆含 claim、why、verification_needed、priority
+- editorial_recommendations：陣列，3 至 5 筆；每筆含 angle、why_it_matters、evidence_to_show、visual_form（data／comparison／timeline／process／quote）、narrative_role
+- alternative_scenarios：陣列，每筆含 scenario、trigger、what_would_change
+- do_not_state_as_fact：陣列，每筆含 claim、reason
+- watchlist：陣列，每筆含 indicator、why、what_to_watch、source
+- overall_confidence：high／medium／low
+- coverage_note：說明資料覆蓋範圍與主要限制
+
+【Daily 編輯規則】
+Daily 需要把當日市場數據與新聞連成脈絡。避免逐條唸新聞；優先找出市場變化、催化因素、資金／鏈上／衍生品證據之間是否互相支持。至少提供一個合理反方解釋，並指出未來 24 小時至數週可追蹤的指標（只有來源有支持時才填具體數值）。編輯建議必須能轉成不同的簡報版型，不可每頁都只做標題加條列。
+
+【Mini Story 編輯規則】
+只核對既有口播主張、數字、日期、單位、統計期間與因果關係；不得改寫、縮短、重排或覆蓋核准口播。明確指出哪些句子有來源支持、哪些只有部分支持、哪些無法確認。NotebookLM 研究只作旁證與編輯核對，不得成為改稿指令。
+
+【未知值與格式規則】
+沒有證據的陣列回傳 []；沒有把握的字串寫「無法確認」；confidence 只能用 high／medium／low。所有引用必須可對應本次筆記本實際來源。不得產生投資買賣建議，不得把價格預測包裝成確定事實。
 """.format(pipeline=pipeline,title=title,urls="\n".join("- "+u for u in urls),
            source=source_text[:48000],narration="\n".join(narration)[:15000])
 
@@ -217,6 +252,9 @@ def run_research_assist(pipeline,title,source_text,story=None):
             report["research_error"] = "{}: {}".format(type(error).__name__, error)[:900]
             report["research_fallback_reason"] = notebook_query.get("reason", notebook_query.get("status"))
             print("[Research Assist] NotebookLM/Gemini 研究核對未完成，影片流程繼續：" + report["research_error"])
+    report["research_quality"] = evaluate_research_quality(
+        report.get("research"), report.get("notebooklm_citations") or []
+    )
     stem="daily" if pipeline=="daily" else "mini_story"
     Path(stem+"_research_assist.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     data=report["research"]
@@ -330,8 +368,11 @@ def run_mini_story_research_assist(material,story):
         "reason": notebook_query.get("reason", ""),
         "note": "NotebookLM 研究只作旁證與編輯核對，不會改寫、縮短或覆蓋已核准旁白。",
     }
+    research["research_quality"] = evaluate_research_quality(
+        notebook_query.get("research") or {}, notebook_query.get("references") or []
+    )
     report={
-        "schema_version":2,"pipeline":"mini_story","topic_title":title,
+        "schema_version":3,"pipeline":"mini_story","topic_title":title,
         "source_url_count":len(urls),"source_urls":urls,
         "notebooklm_sync":sync,
         "research_provider":"notebooklm_py_plus_deterministic_source_audit"
