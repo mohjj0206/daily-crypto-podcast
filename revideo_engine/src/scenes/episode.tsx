@@ -117,7 +117,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     );
   };
 
-  if (layout.includes('metric') || layout === 'data' || layout.includes('chart')) {
+  if (layout.includes('metric') || layout === 'data' || layout.includes('chart') || layout.includes('bar')) {
     const items = (scene.cards || []).slice(0, 4);
     const values = items.length ? items : [{label: '核心數據', value: body || title, detail: scene.source || ''}];
     const width = values.length >= 4 ? 370 : values.length === 3 ? 470 : 590;
