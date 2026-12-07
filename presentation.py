@@ -160,6 +160,14 @@ def assign_broll_query(slide):
          "real world asset tokenization, tokenized bonds, blockchain asset tokenization"),
         (("機構採用", "企業儲備", "公司財庫", "institutional", "corporate treasury", "institutional adoption"),
          "institutional cryptocurrency investment, corporate bitcoin treasury, digital asset custody"),
+        (("觀望資金", "避險防線", "資金防線", "現金部位", "等待進場", "風險控管"),
+         "institutional investors holding cash, financial risk management, crypto portfolio hedging"),
+        (("大戶", "巨鯨", "機構持倉", "籌碼", "持倉變化", "whale", "institutional position"),
+         "cryptocurrency institutional investors, crypto whale wallet activity, digital asset order book"),
+        (("散戶", "追高", "fomo", "套牢", "停損", "割肉", "零售投資人"),
+         "retail crypto traders watching price screens, cryptocurrency market volatility, trading floor"),
+        (("情緒反轉", "市場情緒", "恐慌指數", "貪婪指數", "情緒溫度"),
+         "crypto market sentiment analytics, fear and greed index trading screen, cryptocurrency trader reaction"),
         # A title explicitly about quantum computing must not be misclassified
         # as ordinary ECDSA merely because it also mentions Bitcoin signatures.
         (("格密碼", "lattice", "post quantum", "後量子", "anthropic", "ai research"),
