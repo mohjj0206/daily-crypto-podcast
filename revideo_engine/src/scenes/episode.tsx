@@ -69,8 +69,9 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const mediaVideoRef = createRef<Video>();
   const mediaImageRef = createRef<Img>();
   if (scene.media && scene.mediaType === 'video') {
-    const extension = scene.media.toLowerCase().split('.').pop();
-    const decoder = extension === 'mp4' ? 'web' : extension === 'webm' ? 'ffmpeg' : 'slow';
+    // GitHub Actions is cloud VM rendering: prefer Revideo's reliable FFmpeg
+    // decoder over WebCodecs' faster but less reliable MP4 path.
+    const decoder = 'ffmpeg';
     yield view.add(
       <Video
         ref={mediaVideoRef}
