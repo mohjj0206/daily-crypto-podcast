@@ -52,7 +52,10 @@ def _resolve_daily_broll_query(planned_item, title, body, layout, presentation):
         "title": title, "body": scene_body, "layout": layout,
         "role": planned_item.get("role", ""),
     }) or "").strip()
-    candidates = [authored_query, contextual_query]
+    # LLM-authored queries in the latest Daily run repeatedly collapsed to
+    # generic "financial market chart" footage. Prefer the title/narration-derived
+    # scene query; retain authored wording only as a secondary fallback.
+    candidates = [contextual_query, authored_query]
     title_text = str(title or "")
     seen = set()
     for candidate_index, candidate in enumerate(candidates):
@@ -130,6 +133,13 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     slide_count = len(sdata.get("visual_slides") or []) or config["SLIDE_COUNT"]
     full_script = sdata["full_script"]
     dialogues, slide_anchor_positions = extract_dialogues_and_slide_anchors(full_script, slide_count)
+    # Give the final spoken beat a real editorial sign-off before the reusable
+    # outro animation; do not leave the programme ending on an unfinished analysis sentence.
+    if dialogues:
+        final_role, final_text = dialogues[-1]
+        closing = "今天的《幣看深潛》就到這裡，感謝你的收看與陪伴，我們下次見！"
+        if not any(token in str(final_text) for token in ("下次見", "感謝收看", "感謝你的收看")):
+            dialogues[-1] = (final_role, str(final_text).rstrip("。！？!? ") + "。" + closing)
     # Daily 與 Mini Story 在進入媒體執行前，先轉成同一份節目中立 ProductionPlan。
     production_plan = ProductionPlan.from_daily(sdata, dialogues, title=today_str)
     # 同集 B-Roll 輪換從乾淨狀態開始，避免跨集重複。
