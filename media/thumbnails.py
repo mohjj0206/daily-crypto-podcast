@@ -56,7 +56,7 @@ def _daily_thumb_hook(mdata, sdata):
             # short enough to read at mobile size; BTC/FNG/price stay in badges.
             compact = "".join(
                 char for char in title
-                if char.isalnum() or "\\u3400" <= char <= "\\u9fff"
+                if char.isalnum() or 0x3400 <= ord(char) <= 0x9fff
             )
             if len(compact) > 16:
                 compact = compact[:16]
