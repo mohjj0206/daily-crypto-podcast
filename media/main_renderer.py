@@ -608,6 +608,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     }
 
     main_visual_timeline = []
+    thumbnail_broll_path = None
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         try:
@@ -753,6 +754,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                         cache_success=False,
                     )
                     if broll_path:
+                        if thumbnail_broll_path is None:
+                            thumbnail_broll_path = broll_path
                         print(
                             f"[Pixabay B-Roll] 第 {idx} 頁已下載素材："
                             f"{os.path.basename(broll_path)}"
@@ -1048,7 +1051,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                         broll_path,
                         browser,
                         f"Daily｜{today_str}｜第 {idx} 頁",
-                        coin_context="BTC ETH SOL XRP",
+                        coin_context=_daily_coin_context(title, body),
                         frame_count=max(1, round(slide_durations[idx - 1] * VIDEO_FPS)),
                         output_path=f"p{idx}.mp4",
                         audit_path="daily_slide_layout_audit.jsonl",
@@ -1262,14 +1265,12 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     # Add subtle cues not only at slide cuts but also at meaningful reveal beats.
     # Keep the number bounded and deduplicated by the shared audio mixer.
     sfx_cue_times = list(slide_start_times.values())
-    for slide_number, slide_config in (slides_cfg or {}).items():
-        if not isinstance(slide_config, dict):
-            continue
+    for slide_number, reveal_times in (slide_reveal_map or {}).items():
         try:
             slide_origin = float(slide_start_times.get(slide_number, 0.0))
         except (TypeError, ValueError):
             continue
-        for reveal_time in slide_config.get("reveal_timestamps") or []:
+        for reveal_time in reveal_times or []:
             try:
                 cue = slide_origin + float(reveal_time)
             except (TypeError, ValueError):
@@ -1365,7 +1366,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     t_img = Image.new("RGB", (MAIN_VIDEO_WIDTH, MAIN_VIDEO_HEIGHT), "#070b14")
     _draw_impact_thumb(
         t_img, hook, badges,
-        (1280, 80, 560, 560) if os.path.exists("avatar.png") else None,
+        (1280, 80, 560, 560) if os.path.exists("avatar.png") and not thumbnail_broll_path else None,
+        background_path=thumbnail_broll_path,
     )
     thumb_path = "thumb.jpg"
     t_img.save(thumb_path, "JPEG", quality=92)
