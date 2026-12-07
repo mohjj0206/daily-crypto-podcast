@@ -13,6 +13,7 @@ import media_engine
 import broll_engine
 import youtube_uploader
 import daily_learner
+from scripts.production_research import run_daily_research_assist
 from scripts.production import is_test_mode, youtube_upload_enabled
 from scripts.orchestrator import require_publish_ready
 from media.broll_policy import format_broll_attribution
@@ -112,6 +113,10 @@ def main():
             config["SLIDE_COUNT"] = 14
 
     # ── 3. 呼叫 Gemini AI 產製逐字稿與對話腳本 ────────────────
+    print("[3/5] NotebookLM 來源同步與自動研究核對...")
+    research_report = run_daily_research_assist(mdata)
+    config["research_context"] = json.dumps(research_report.get("research") or {}, ensure_ascii=False, indent=2)[:18000]
+    config["research_assist_status"] = research_report.get("status")
     print("[3/5] 呼叫 Gemini 生成雙人對話腳本與摘要...")
     sdata = script_writer.generate_script(mdata, dca_data, config)
     editorial_chart_dir = tempfile.TemporaryDirectory(prefix="daily_editorial_charts_")

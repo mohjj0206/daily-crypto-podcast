@@ -62,6 +62,7 @@ from media.avatar_compositor import (mux_speaker_avatars as _mux_speaker_avatars
 from scripts.content_integrity import build_integrity_report, write_integrity_report, update_integrity_report
 
 from scripts.prebuilt_story import load_prebuilt_story, _mascot_banter_metrics, validate_channel_stance
+from scripts.production_research import run_mini_story_research_assist
 from scripts.mini_story_checkpoint import StoryCheckpoint
 
 from scripts.story_research import (
@@ -2840,6 +2841,8 @@ def main():
     )
     print("[Minimal 1/4] 依 CHATGPT.TXT 原稿整理雙人旁白與分鏡...")
     story = build_custom_story(material, prices)
+    print("[Minimal 2/4] NotebookLM 來源同步與自動研究核對...")
+    run_mini_story_research_assist(material, story)
 
     if not STORY_CATCHPHRASE_CANDIDATES:
         _guidance, picked = sample_host_catchphrases()
