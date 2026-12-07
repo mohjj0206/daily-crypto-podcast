@@ -1,5 +1,6 @@
 """Production adapter for Revideo's headless, scene-driven renderer."""
 import hashlib
+from functools import lru_cache
 import json
 import os
 import shutil
@@ -140,6 +141,7 @@ def _copy_media(engine_dir, source):
     return "/production-assets/" + target.name
 
 
+@lru_cache(maxsize=1)
 def _chromium_path():
     try:
         from playwright.sync_api import sync_playwright
