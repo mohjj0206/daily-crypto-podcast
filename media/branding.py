@@ -14,8 +14,10 @@ def create_intro_frame(
     subtitle,
     title_font_size=60,
     subtitle_font_size=42,
-    title_y=837,
-    subtitle_y=918,
+    # Keep intro typography inside a conservative bottom-safe area; the animated
+    # zoom/pan must not push the subtitle below the 16:9 frame.
+    title_y=770,
+    subtitle_y=850,
     background="#090d16",
     border="#fbbf24",
     accent="#38bdf8",
@@ -278,7 +280,7 @@ def create_outro_frame(
     subtitle_font = ImageFont.truetype(fp, int(subtitle_font_size or 42 * scale))
     max_width = int(safe_width or 1740 * scale)
     title_lines = wrap_by_width(draw, title, title_font, max_width)
-    title_y = int(title_y if title_y is not None else 472 * scale)
+    title_y = int(title_y if title_y is not None else 450 * scale)
     title_gap = int(title_line_gap or 75 * scale)
     for index, line in enumerate(title_lines):
         bounds = draw.textbbox((0, 0), line, font=title_font)
@@ -286,7 +288,7 @@ def create_outro_frame(
                   line, fill=title_color, font=title_font)
 
     subtitle_lines = wrap_by_width(draw, subtitle, subtitle_font, max_width)
-    subtitle_y = int(subtitle_y if subtitle_y is not None else 630 * scale)
+    subtitle_y = int(subtitle_y if subtitle_y is not None else 600 * scale)
     subtitle_gap = int(subtitle_line_gap or 57 * scale)
     for index, line in enumerate(subtitle_lines):
         bounds = draw.textbbox((0, 0), line, font=subtitle_font)
