@@ -617,24 +617,19 @@ def validate_topic_output(path="output_topic.mp4"):
     return duration
 
 
-SPECIAL_TOPIC_TTS_PROFILE = {
-    "primary_voices": {"男": "cmn-TW-Neural2-B", "女": "cmn-TW-Neural2-A"},
-    "fallback_voices": {"男": "cmn-TW-Wavenet-B", "女": "cmn-TW-Wavenet-A"},
-    "speaking_rate": 1.2,
-    "input_format": "text",
-    "timeout_seconds": 45,
-}
+# Special Topic follows the same fixed WaveNet B/A host identities as Daily.
+SPECIAL_TOPIC_TTS_PROFILE = CHANNEL_TTS_PROFILE
 
 
 def synthesize_one(item):
-    """保留專題 Neural2 音色與 1.2 語速，API、備援、切段及 ffprobe 改由共用引擎負責。"""
+    """Use the channel-standard Taiwan WaveNet voices, 1.2x and emotion-aware SSML."""
     return media_engine.synth_audio_segment(
         item,
         "topic_seg",
         voice_profile=SPECIAL_TOPIC_TTS_PROFILE,
         normalize_text=clean_txt,
         display_text_fn=lambda value: value,
-        pronounce_text=lambda value: value,
+        pronounce_text=presentation.pronounce_for_tts,
     )
 
 
@@ -1202,6 +1197,14 @@ def run_coin_special():
     title = f"【幣看深潛】{metadata['name']}｜{title_text}（{TODAY_STR}）"
     production_core = ProductionCore("special_topic", broll_engine=broll_engine)
     results = synthesize_dialogues(dialogues, production_core)
+    write_voice_delivery_audit(
+        "topic_voice_delivery_audit.json",
+        "special_topic",
+        dialogues,
+        results,
+        SPECIAL_TOPIC_TTS_PROFILE,
+        presentation.infer_emotion,
+    )
     intro_duration, has_intro = make_intro_video(coin_code)
     make_outro_assets()
     dialogue_end = write_audio_and_subtitles(results, intro_duration, dialogues)
@@ -1635,6 +1638,7 @@ def main():
     print("預設進入常青深度百科教學線，不跑單一幣種新聞。")
     import chart_maker
     import media_engine
+from media.tts import CHANNEL_TTS_PROFILE, write_voice_delivery_audit
     import youtube_uploader
 
     is_test = IS_TEST
