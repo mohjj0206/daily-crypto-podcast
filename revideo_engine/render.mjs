@@ -30,6 +30,22 @@ async function main() {
         background: '#080b12',
       },
       puppeteer,
+      // renderVideo owns the Vite server lifecycle. Pass the optimizer settings
+      // through its supported inline config instead of relying on Vite to find
+      // a config file from a package-relative cwd. The ?scene virtual module is
+      // transformed by Revideo after startup; automatic discovery at that point
+      // triggers a late optimize/reload and invalidates the active scene context.
+      viteConfig: {
+        optimizeDeps: {
+          noDiscovery: true,
+          include: [
+            '@revideo/core',
+            '@revideo/2d',
+            '@revideo/2d/lib/jsx-dev-runtime',
+            '@revideo/renderer',
+          ],
+        },
+      },
       ffmpeg: {ffmpegPath: 'ffmpeg', ffprobePath: 'ffprobe', ffmpegLogLevel: 'error'},
     },
   });
