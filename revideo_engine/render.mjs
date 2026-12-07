@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {renderVideo} from '@revideo/renderer';
 
+process.env.DISABLE_TELEMETRY = 'true';
+
 async function main() {
   const inputPath = process.argv[2];
   if (!inputPath) throw new Error('Usage: node render.mjs <scene-payload.json>');
