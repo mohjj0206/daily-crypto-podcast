@@ -91,6 +91,7 @@ jobs:
             node --check revideo_engine/render.mjs
             tsc --noEmit -p revideo_engine/tsconfig.json
             python -m unittest discover -s tests -p "test_revideo_renderer.py"
+            export PYTHONPATH=/workspace${PYTHONPATH:+:$PYTHONPATH}
             python scripts/revideo_smoke_test.py
           '
 

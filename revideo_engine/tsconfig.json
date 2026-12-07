@@ -2,6 +2,7 @@
   "extends": "@revideo/2d/tsconfig.project.json",
   "include": ["src"],
   "compilerOptions": {
-    "noEmit": true
+    "noEmit": true,
+    "skipLibCheck": true
   }
 }

@@ -186,7 +186,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     // Real footage, chart images and NotebookLM pages stay visually dominant.
     // Only a small editorial caption is overlaid; never cover the media with a
     // second slide/card layout.
-    const caption = mediaCaptionText;
+    const caption = clean(scene.body || scene.quote || '', 75);
     if (mediaCaptionEnabled) {
       view.add(
         <Txt
