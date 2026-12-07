@@ -10,6 +10,7 @@ from scripts.production_research import (
     _daily_payload,
     _research_prompt,
     run_research_assist,
+    run_mini_story_research_assist,
 )
 
 
@@ -93,6 +94,33 @@ class ProductionResearchTests(unittest.TestCase):
                     os.chdir(old)
             self.assertEqual(report["status"], "success")
             self.assertTrue(Path(directory, "mini_story_research_assist.md").is_file())
+
+
+    def test_mini_story_audit_is_deterministic_and_does_not_call_ai(self):
+        with tempfile.TemporaryDirectory() as directory:
+            story = {
+                "topic_title": "測試故事",
+                "opening": [{"role": "男", "text": "2026年12月07日，比特幣價格是 123,456 美元。"}],
+                "slides": [],
+                "closing": [],
+            }
+            with patch(
+                "scripts.production_research._sync_notebook",
+                return_value={"status": "success"},
+            ), patch(
+                "scripts.production_research.call_gemini",
+                side_effect=AssertionError("Mini Story must not call a generative provider"),
+            ):
+                old = os.getcwd()
+                try:
+                    os.chdir(directory)
+                    report = run_mini_story_research_assist("研究原稿沒有這組數字", story)
+                finally:
+                    os.chdir(old)
+            self.assertEqual(report["research_provider"], "deterministic_source_audit")
+            self.assertEqual(report["status"], "completed")
+            self.assertGreater(report["research"]["source_consistency"]["tokens_not_found_in_source"], 0)
+            self.assertTrue(Path(directory, "mini_story_research_assist.json").is_file())
 
 
 if __name__ == "__main__":
