@@ -236,7 +236,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       );
       view.add(
         <Rect ref={bar} x={x} y={baseY - barHeight / 2} width={112} height={barHeight}
-          radius={10} fill={numericValue < 0 ? '#e77d67' : index % 2 ? '#39c6b0' : roleAccent} opacity={0} />,
+          radius={10} scale={[1, 0.01]}
+          fill={numericValue < 0 ? '#e77d67' : index % 2 ? '#39c6b0' : roleAccent} opacity={0} />,
       );
       view.add(
         <Txt ref={text} x={x} y={275} width={gap - 12} height={80}
