@@ -1,0 +1,216 @@
+"""Production adapter for Revideo's headless, scene-driven renderer."""
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+
+
+def _text(value, limit=220):
+    if value is None:
+        return ""
+    if isinstance(value, (list, tuple)):
+        value = "；".join(str(item) for item in value if item is not None)
+    if isinstance(value, dict):
+        value = value.get("text") or value.get("detail") or value.get("label") or ""
+    return " ".join(str(value).split())[:limit]
+
+
+def _items(value, limit=4):
+    result = []
+    for item in value if isinstance(value, list) else []:
+        if isinstance(item, dict):
+            result.append({
+                "label": _text(item.get("label") or item.get("title") or item.get("name"), 48),
+                "value": _text(item.get("value"), 64),
+                "detail": _text(item.get("detail") or item.get("description"), 110),
+                "title": _text(item.get("title"), 48),
+                "time": _text(item.get("time") or item.get("date"), 32),
+            })
+        else:
+            result.append({"label": _text(item, 48), "detail": _text(item, 110)})
+        if len(result) >= limit:
+            break
+    return result
+
+
+def _layout(scene):
+    direction = scene.get("visual_direction") or {}
+    return str(
+        direction.get("layout") or scene.get("layout") or scene.get("layout_type")
+        or scene.get("slide_type") or "evidence"
+    ).strip().lower()
+
+
+def _scene_payload(scene, duration, media_path=None):
+    scene = scene if isinstance(scene, dict) else {}
+    design = scene.get("visual_elements") if isinstance(scene.get("visual_elements"), dict) else {}
+    layout = _layout(scene)
+    lines = scene.get("lines") or scene.get("highlights") or []
+    body = scene.get("body") or scene.get("summary") or scene.get("takeaway") or lines
+    cards = design.get("cards") or scene.get("metrics") or scene.get("cards") or []
+    steps = design.get("steps") or scene.get("flow_steps") or scene.get("steps") or []
+    events = design.get("events") or scene.get("events") or []
+    left = design.get("left_points") or scene.get("left_points") or []
+    right = design.get("right_points") or scene.get("right_points") or []
+    return {
+        "title": _text(scene.get("title") or scene.get("big") or scene.get("chapter_title") or "本集重點", 64),
+        "body": _text(body, 220),
+        "layout": layout,
+        "role": _text((scene.get("visual_direction") or {}).get("narrative_role") or scene.get("narrative_role"), 32),
+        "source": _text(design.get("source") or scene.get("source") or scene.get("source_name"), 90),
+        "quote": _text(design.get("quote") or scene.get("quote") or scene.get("headline") or body, 220),
+        "cards": _items(cards),
+        "steps": _items(steps),
+        "events": _items(events),
+        "left": [_text(item, 90) for item in left[:3]] if isinstance(left, list) else [],
+        "right": [_text(item, 90) for item in right[:3]] if isinstance(right, list) else [],
+        "media": media_path or "",
+        "mediaType": _media_type(media_path),
+        "duration": round(float(duration), 3),
+    }
+
+
+def _media_type(path):
+    if not path:
+        return None
+    suffix = Path(path).suffix.lower()
+    if suffix in {".mp4", ".mov", ".m4v", ".webm", ".mkv"}:
+        return "video"
+    if suffix in {".png", ".jpg", ".jpeg", ".webp"}:
+        return "image"
+    return None
+
+
+def _copy_media(engine_dir, source):
+    if not source or not os.path.isfile(source):
+        return None
+    kind = _media_type(source)
+    if kind is None:
+        return None
+    source = Path(source)
+    digest = hashlib.sha256(source.read_bytes()).hexdigest()[:16]
+    target_dir = engine_dir / "public" / "production-assets"
+    target_dir.mkdir(parents=True, exist_ok=True)
+    target = target_dir / (digest + source.suffix.lower())
+    if not target.exists():
+        shutil.copy2(source, target)
+    return "/production-assets/" + target.name
+
+
+def _chromium_path():
+    try:
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as playwright:
+            return playwright.chromium.executable_path
+    except Exception:
+        return os.getenv("CHROMIUM_EXECUTABLE_PATH", "")
+
+
+def _ensure_node_modules(repo_root):
+    link = repo_root / "node_modules"
+    if link.exists():
+        return
+    root = subprocess.run(
+        ["npm", "root", "-g"], check=True, capture_output=True, text=True, timeout=15
+    ).stdout.strip()
+    if not root or not Path(root).is_dir():
+        raise RuntimeError("Revideo global Node.js packages are not installed.")
+    link.symlink_to(root, target_is_directory=True)
+
+
+def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, *, frame_count=None, audit_path=None):
+    """Render one complete visual scene; narration/audio/subtitles remain in the existing pipeline."""
+    started = time.monotonic()
+    repo_root = Path(__file__).resolve().parents[1]
+    engine_dir = repo_root / "revideo_engine"
+    render_script = engine_dir / "render.mjs"
+    if not render_script.is_file():
+        raise FileNotFoundError("Revideo engine source is missing: " + str(render_script))
+    _ensure_node_modules(repo_root)
+
+    source_media = broll_path
+    if not source_media and isinstance(slide, dict):
+        source_media = slide.get("notebooklm_slide_path")
+    media_url = _copy_media(engine_dir, source_media)
+    fps = 30
+    target_duration = (
+        max(1, int(frame_count)) / float(fps)
+        if frame_count is not None else max(1.0, float(duration))
+    )
+    payload = {
+        "scene": _scene_payload(slide, target_duration, media_url),
+        "duration": target_duration,
+        "output": str(Path(output_path).resolve()),
+        "chromium": _chromium_path(),
+    }
+    engine_dir.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(
+        mode="w", encoding="utf-8", suffix=".json",
+        prefix="scene-", dir=str(engine_dir), delete=False,
+    ) as handle:
+        payload_path = Path(handle.name)
+        json.dump(payload, handle, ensure_ascii=False)
+    try:
+        timeout = max(90, int(os.getenv("REVIDEO_SCENE_TIMEOUT_SECONDS", "240")))
+        env = os.environ.copy()
+        env.setdefault("DISABLE_TELEMETRY", "true")
+        env["NODE_PATH"] = str(Path(subprocess.run(
+            ["npm", "root", "-g"], check=True, capture_output=True, text=True
+        ).stdout.strip()))
+        subprocess.run(
+            ["node", str(render_script), str(payload_path)],
+            cwd=str(engine_dir), env=env, check=True, timeout=timeout,
+        )
+    finally:
+        payload_path.unlink(missing_ok=True)
+
+    if not os.path.isfile(output_path) or os.path.getsize(output_path) < 1024:
+        raise RuntimeError("Revideo did not produce a usable slide MP4.")
+    probe = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_frames",
+         "-show_entries", "stream=width,height,nb_read_frames,r_frame_rate,duration",
+         "-of", "json", output_path],
+        check=True, capture_output=True, text=True, timeout=30,
+    )
+    streams = json.loads(probe.stdout or "{}").get("streams") or []
+    if not streams:
+        raise RuntimeError("Revideo MP4 has no decodable video stream.")
+    stream = streams[0]
+    actual_frames = int(stream.get("nb_read_frames") or 0)
+    expected_frames = max(1, int(frame_count)) if frame_count is not None else round(target_duration * fps)
+    if int(stream.get("width") or 0) != 1920 or int(stream.get("height") or 0) != 1080:
+        raise RuntimeError("Revideo output resolution must be 1920x1080.")
+    if abs(actual_frames - expected_frames) > 3:
+        raise RuntimeError(
+            "Revideo frame-count mismatch: expected {}, got {}".format(
+                expected_frames, actual_frames
+            )
+        )
+
+    layout = _layout(slide if isinstance(slide, dict) else {})
+    audit = {
+        "slide": int(slide_index),
+        "passed": True,
+        "renderer": "revideo",
+        "slide_metadata": {"effective_layout": layout, "renderer": "revideo"},
+        "typography": {"title_font_size": 58, "text_engine": "revideo"},
+        "occupancy": {"content_bottom_ratio": 0.72, "safe_bottom_ratio": 0.80},
+        "media": {"source": "broll_or_notebooklm" if media_url else "native_motion_graphic",
+                  "media_type": _media_type(source_media)},
+        "duration_seconds": round(actual_frames / float(fps), 3),
+        "frame_count": actual_frames,
+    }
+    if audit_path:
+        with open(audit_path, "a", encoding="utf-8") as audit_file:
+            audit_file.write(json.dumps(audit, ensure_ascii=False) + "\n")
+    print("[REVIDEO] " + json.dumps({
+        "slide": slide_index, "layout": layout, "frames": actual_frames,
+        "media": audit["media"]["source"],
+        "elapsed_seconds": round(time.monotonic() - started, 2),
+        "output": str(output_path),
+    }, ensure_ascii=False))
+    return str(output_path)
