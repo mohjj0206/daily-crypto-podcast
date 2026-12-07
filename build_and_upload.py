@@ -115,8 +115,25 @@ def main():
     # ── 3. 呼叫 Gemini AI 產製逐字稿與對話腳本 ────────────────
     print("[3/5] NotebookLM 來源同步與自動研究核對...")
     research_report = run_daily_research_assist(mdata)
-    config["research_context"] = json.dumps(research_report.get("research") or {}, ensure_ascii=False, indent=2)[:18000]
+    research_context_packet = {
+        "research_provider": research_report.get("research_provider", "none"),
+        "research_status": research_report.get("status", "degraded"),
+        "research_quality": research_report.get("research_quality") or {},
+        "notebooklm_citations": research_report.get("notebooklm_citations") or [],
+        "research": research_report.get("research") or {},
+    }
+    config["research_context"] = json.dumps(
+        research_context_packet, ensure_ascii=False, indent=2
+    )[:18000]
     config["research_assist_status"] = research_report.get("status")
+    config["research_provider"] = research_report.get("research_provider", "none")
+    print("[Research Handoff] " + json.dumps({
+        "provider": config["research_provider"],
+        "status": config["research_assist_status"],
+        "quality": (research_report.get("research_quality") or {}).get("status", "unknown"),
+        "score": (research_report.get("research_quality") or {}).get("score"),
+        "citation_count": len(research_report.get("notebooklm_citations") or []),
+    }, ensure_ascii=False))
     print("[3/5] 呼叫 Gemini 生成雙人對話腳本與摘要...")
     sdata = script_writer.generate_script(mdata, dca_data, config)
     editorial_chart_dir = tempfile.TemporaryDirectory(prefix="daily_editorial_charts_")
