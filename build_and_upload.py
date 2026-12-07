@@ -166,6 +166,9 @@ def main():
     print("[Visual Director] Daily scene plans: {}".format(
         visual_direction_report.get("scene_count", 0)
     ))
+    print("[Visual Director] Daily visual diversity: {}".format(
+        json.dumps(visual_direction_report.get("diagnostics") or {}, ensure_ascii=False)
+    ))
     editorial_chart_dir = tempfile.TemporaryDirectory(prefix="daily_editorial_charts_")
     for slide_index, slide in enumerate(sdata.get("visual_slides") or [], 1):
         chart_spec = slide.get("chart_spec") if isinstance(slide, dict) else None
