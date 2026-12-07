@@ -79,7 +79,20 @@ def _resolve_daily_broll_query(planned_item, title, body, layout, presentation):
     # LLM-authored queries in the latest Daily run repeatedly collapsed to
     # generic "financial market chart" footage. Prefer the title/narration-derived
     # scene query; retain authored wording only as a secondary fallback.
-    candidates = [contextual_query, authored_query]
+    def query_specificity(value):
+        generic = {
+            "financial", "market", "markets", "chart", "crypto", "cryptocurrency",
+            "bitcoin", "blockchain", "trading", "technology", "digital", "asset",
+            "assets", "global", "finance", "stock", "exchange",
+        }
+        terms = set(re.findall(r"[a-z0-9]+", str(value or "").lower()))
+        return len(terms - generic)
+
+    candidates = sorted(
+        [candidate for candidate in (contextual_query, authored_query) if candidate],
+        key=lambda value: (query_specificity(value), value == contextual_query),
+        reverse=True,
+    )
     title_text = str(title or "")
     seen = set()
     for candidate_index, candidate in enumerate(candidates):
