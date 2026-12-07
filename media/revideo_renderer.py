@@ -92,7 +92,11 @@ def _copy_media(engine_dir, source):
     if kind is None:
         return None
     source = Path(source)
-    digest = hashlib.sha256(source.read_bytes()).hexdigest()[:16]
+    digest_builder = hashlib.sha256()
+    with source.open("rb") as source_handle:
+        for chunk in iter(lambda: source_handle.read(1024 * 1024), b""):
+            digest_builder.update(chunk)
+    digest = digest_builder.hexdigest()[:16]
     target_dir = engine_dir / "public" / "production-assets"
     target_dir.mkdir(parents=True, exist_ok=True)
     target = target_dir / (digest + source.suffix.lower())
@@ -198,7 +202,11 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
         "renderer": "revideo",
         "slide_metadata": {"effective_layout": layout, "renderer": "revideo"},
         "typography": {"title_font_size": 58, "text_engine": "revideo"},
-        "occupancy": {"content_bottom_ratio": 0.72, "safe_bottom_ratio": 0.80},
+        "occupancy": {
+            "content_bottom_ratio": 0.72,
+            "safe_bottom_ratio": 0.80,
+            "measurement": "fixed_scene_contract_not_pixel_sampling",
+        },
         "media": {"source": "broll_or_notebooklm" if media_url else "native_motion_graphic",
                   "media_type": _media_type(source_media)},
         "duration_seconds": round(actual_frames / float(fps), 3),
