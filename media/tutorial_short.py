@@ -2,6 +2,7 @@
 
 import base64
 from media.avatar_compositor import _scale_ass_font_sizes
+from media.tts import CHANNEL_TTS_PROFILE, write_voice_delivery_audit
 import html
 import io
 import os
@@ -41,9 +42,24 @@ def render_tutorial_short(tutorial, *, dependencies):
         raise RuntimeError("Tutorial short script is missing dialogue lines.")
     results = production_core.synthesize_segments(
         enumerate(lines),
-        lambda item: synth_audio_segment((item[0], (item[1]["role"], item[1]["text"])), "tshort"),
+        lambda item: synth_audio_segment(
+            (item[0], (item[1]["role"], item[1]["text"])),
+            "tshort",
+            voice_profile=CHANNEL_TTS_PROFILE,
+        ),
         max_workers=4,
         context="Tutorial Shorts",
+    )
+    short_dialogues = [
+        (line.get("role") or "男", line.get("text") or "") for line in lines
+    ]
+    write_voice_delivery_audit(
+        "tutorial_short_voice_delivery_audit.json",
+        "tutorial_shorts",
+        short_dialogues,
+        results,
+        CHANNEL_TTS_PROFILE,
+        presentation.infer_emotion,
     )
     production_core.assemble_audio_segments(
         [filename for _, filename, _, _ in results],
