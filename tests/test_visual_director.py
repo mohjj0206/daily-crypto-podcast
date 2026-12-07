@@ -1,0 +1,40 @@
+"""Tests for the non-destructive scene visual director."""
+import unittest
+
+from scripts.visual_director import apply_visual_direction, build_scene_visual_direction
+
+
+class VisualDirectorTests(unittest.TestCase):
+    def test_scene_roles_and_motion_follow_editorial_content(self):
+        cases = [
+            ({"big": "事件演進", "lines": ["2024年", "2025年"], "layout": "timeline_steps"}, "timeline", "timeline"),
+            ({"big": "資金如何流動", "flow_steps": ["首先", "接著", "最後"], "layout": "process_flow"}, "process", "process"),
+            ({"big": "BTC 與 ETH 比較", "lines": ["差異"], "layout": "comparison"}, "comparison", "comparison"),
+            ({"big": "市場數據", "metrics": [{"value": "10%"}]}, "data", "data"),
+        ]
+        for scene, expected_type, expected_motion in cases:
+            direction = build_scene_visual_direction(scene)
+            self.assertEqual(direction["visual_type"], expected_type)
+            self.assertEqual(direction["motion"], expected_motion)
+
+    def test_apply_only_adds_metadata_and_never_changes_narration(self):
+        scenes = [{
+            "big": "量子威脅",
+            "dialogue": [{"role": "女", "text": "原始核准旁白，數字 570，332 必須完整保留。"}],
+            "lines": ["簽章風險"],
+        }]
+        before = scenes[0]["dialogue"][0]["text"]
+        report = apply_visual_direction(scenes, pipeline="mini_story")
+        self.assertEqual(scenes[0]["dialogue"][0]["text"], before)
+        self.assertEqual(report["narration_mutated"], False)
+        self.assertEqual(scenes[0]["visual_direction"]["narrative_role"], "主張與可追溯證據")
+
+    def test_notebooklm_asset_is_marked_as_reference_not_replacement(self):
+        scene = {"big": "ETF 資金流", "notebooklm_slide_path": "/tmp/slide.png"}
+        direction = build_scene_visual_direction(scene)
+        self.assertEqual(direction["visual_asset"], "notebooklm_studio_page")
+        self.assertEqual(direction["narration_mutated"], False)
+
+
+if __name__ == "__main__":
+    unittest.main()
