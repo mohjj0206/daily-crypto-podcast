@@ -415,7 +415,7 @@ def generate_script(mdata, dca_data, config):
     brief_prompt = f"""你是【幣看深潛】的資深加密資產研究主管兼財經 YouTube 總編輯，具備區塊鏈協議、鏈上數據、Tokenomics、衍生品市場、宏觀流動性與財經敘事經驗。
 你的第一責任不是把新聞講得刺激，而是判斷資料真正能證明什麼、不能證明什麼，再找出最值得觀眾理解的問題。請針對今日完整市場數據與焦點新聞建立本集專屬研究與編輯地圖；每集依證據重新選擇研究方法，不套用固定節目流程。
 
-【今日切入視角】{angle_title}，只是分析透鏡，不是必須硬套的題目；若今日新聞或數據出現更強烈、可驗證的異常，優先以真實事件決定主軸。近 7 日已用視角（今日必須避免重複）：{recent_angles}。
+【自動研究核對補充】\n{config.get('research_context') or '本次沒有可用的額外研究核對資料；仍須嚴格依今日輸入資料寫作。'}\n\n【今日切入視角】{angle_title}，只是分析透鏡，不是必須硬套的題目；若今日新聞或數據出現更強烈、可驗證的異常，優先以真實事件決定主軸。近 7 日已用視角（今日必須避免重複）：{recent_angles}。
 【今日節目模式】{show_format.get("title")}（{show_format.get("id")}）。{show_format.get("instruction")}
 【近 7 日內容去重規則】{_learning_prompt_line()}
 【可自然帶入的術語】{vocab_line}
