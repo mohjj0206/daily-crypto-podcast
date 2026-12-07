@@ -124,7 +124,7 @@ def run_research_assist(pipeline,title,source_text,story=None):
         if report.get("research_error"): summary.append("- 研究錯誤：{}".format(report["research_error"]))
         summary.extend(["","研究報告已保存為本次 Workflow Artifact。"])
         with open(summary_path,"a",encoding="utf-8") as handle:
-            handle.write("\\n".join(summary)+"\\n")
+            handle.write("\n".join(summary)+"\n")
     return report
 
 def run_daily_research_assist(mdata):
