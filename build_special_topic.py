@@ -37,6 +37,8 @@ from data.special_topic import (
     article_context,
 )
 import presentation
+import media_engine
+from media.tts import CHANNEL_TTS_PROFILE, write_voice_delivery_audit
 import script_writer
 import broll_engine
 import media_asset_library
@@ -1638,7 +1640,6 @@ def main():
     print("預設進入常青深度百科教學線，不跑單一幣種新聞。")
     import chart_maker
     import media_engine
-from media.tts import CHANNEL_TTS_PROFILE, write_voice_delivery_audit
     import youtube_uploader
 
     is_test = IS_TEST
