@@ -23,6 +23,9 @@ type ScenePayload = {
   quote?: string;
   media?: string;
   mediaType?: 'video' | 'image';
+  mediaRole?: 'broll' | 'chart' | 'notebooklm' | 'native';
+  motion?: string;
+  visualBeat?: string;
   cards?: VisualItem[];
   steps?: VisualItem[];
   events?: VisualItem[];
@@ -44,10 +47,22 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const titleRef = createRef<Txt>();
 
   view.fill('#080b12');
+  const mediaVideoRef = createRef<Video>();
+  const mediaImageRef = createRef<Img>();
   if (scene.media && scene.mediaType === 'video') {
-    view.add(<Video src={scene.media} play={true} size={['100%', '100%']} />);
+    const extension = scene.media.toLowerCase().split('.').pop();
+    const decoder = extension === 'mp4' ? 'web' : extension === 'webm' ? 'ffmpeg' : 'slow';
+    yield view.add(
+      <Video
+        ref={mediaVideoRef}
+        src={scene.media}
+        decoder={decoder}
+        play={true}
+        size={['100%', '100%']}
+      />,
+    );
   } else if (scene.media && scene.mediaType === 'image') {
-    view.add(<Img src={scene.media} size={['100%', '100%']} />);
+    yield view.add(<Img ref={mediaImageRef} src={scene.media} size={['100%', '100%']} />);
   } else {
     // Purpose-built dark editorial canvas; not a generic blue placeholder.
     view.add(<Rect width={1920} height={1080} fill={'#080b12'} />);
@@ -161,6 +176,22 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
 
   const titleDuration = Math.min(0.55, duration * 0.25);
   const cardDuration = Math.min(0.38, duration * 0.12);
+  const cameraMotion = scene.mediaRole === 'broll' ? clean(scene.motion || 'static', 32) : 'static';
+  const cameraJobs = [];
+  if (mediaVideoRef() && cameraMotion === 'slow_zoom_in') {
+    cameraJobs.push(mediaVideoRef().scale(1.06, duration));
+  } else if (mediaVideoRef() && cameraMotion === 'slow_zoom_out') {
+    cameraJobs.push(mediaVideoRef().scale(0.96, duration));
+  } else if (mediaVideoRef() && cameraMotion === 'pan_left') {
+    cameraJobs.push(mediaVideoRef().x(-32, duration));
+  } else if (mediaVideoRef() && cameraMotion === 'pan_right') {
+    cameraJobs.push(mediaVideoRef().x(32, duration));
+  } else if (mediaVideoRef() && cameraMotion === 'pan_up') {
+    cameraJobs.push(mediaVideoRef().y(-24, duration));
+  } else if (mediaVideoRef() && cameraMotion === 'parallax') {
+    cameraJobs.push(mediaVideoRef().scale(1.035, duration));
+    cameraJobs.push(mediaVideoRef().x(-18, duration));
+  }
   const suppliedTimes = (scene.revealTimestamps || []).map(Number).filter(Number.isFinite);
   const latestStart = Math.max(0, duration - cardDuration);
   const revealStarts = cardRefs.map((_, index) => {
@@ -179,6 +210,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     titleRef().opacity(1, titleDuration),
     titleRef().y(-330, titleDuration),
     ...revealJobs,
+    ...cameraJobs,
   );
   const finalVisualTime = Math.max(
     titleDuration,
