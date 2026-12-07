@@ -2,8 +2,8 @@
   "extends": "@revideo/2d/tsconfig.project.json",
   "include": ["src"],
   "compilerOptions": {
-    "noEmit": false,
-    "outDir": "dist",
-    "module": "CommonJS"
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "skipLibCheck": true
   }
 }
