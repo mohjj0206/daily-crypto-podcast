@@ -162,7 +162,7 @@ def assign_broll_query(slide):
          "institutional cryptocurrency investment, corporate bitcoin treasury, digital asset custody"),
         (("觀望資金", "避險防線", "資金防線", "現金部位", "等待進場", "風險控管"),
          "institutional investors holding cash, financial risk management, crypto portfolio hedging"),
-        (("大戶", "巨鯨", "機構持倉", "籌碼", "持倉變化", "whale", "institutional position"),
+        (("大戶", "巨鯨", "機構", "機構持倉", "籌碼", "持倉變化", "whale", "institutional position"),
          "cryptocurrency institutional investors, crypto whale wallet activity, digital asset order book"),
         (("散戶", "追高", "fomo", "套牢", "停損", "割肉", "零售投資人"),
          "retail crypto traders watching price screens, cryptocurrency market volatility, trading floor"),
