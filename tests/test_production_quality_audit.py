@@ -447,6 +447,35 @@ class ProductionQualityAuditTests(unittest.TestCase):
         })
         self.assertIn("visual_design_readability_warning", {item["code"] for item in result["findings"]})
 
+    def test_revideo_declared_geometry_is_partial_not_a_measured_visual_pass(self):
+        manifest = self._manifest()
+        manifest["extra"]["slide_layout_audit"] = [
+            {
+                "slide": 0,
+                "passed": True,
+                "renderer": "revideo",
+                "audit_method": "revideo_fixed_geometry_contract",
+                "slide_metadata": {"title": "穩定幣資金流", "effective_layout": "process_flow"},
+                "typography": {
+                    "title_font_size": 48,
+                    "text_engine": "revideo",
+                    "measurement": "declared_scene_style_not_pixel_sampling",
+                },
+                "occupancy": {
+                    "content_bottom_ratio": 0.72,
+                    "safe_bottom_ratio": 0.80,
+                    "measurement": "fixed_scene_contract_not_pixel_sampling",
+                },
+                "topic_alignment": {"status": "review_topic_relevance"},
+            }
+        ]
+        result = audit_production_quality(manifest, self._output(), enable_asr=False)
+        readability = result["dimensions"]["visual_design_readability"]
+        self.assertEqual(readability["status"], "partial")
+        self.assertEqual(readability["contract_only_audit_count"], 1)
+        self.assertEqual(readability["pixel_measured_audit_count"], 0)
+        self.assertEqual(result["dimensions"]["visual_occupancy"]["status"], "not_checked")
+
     def test_missing_rendered_slide_audit_is_not_reported_as_a_pass(self):
         result = audit_production_quality(self._manifest(), self._output(), enable_asr=False)
         self.assertEqual(result["dimensions"]["visual_design_readability"]["status"], "not_checked")
