@@ -16,6 +16,7 @@ def audit_revideo_pixels(video_path, duration_seconds, *, media_role="native",
         "available": False,
         "sample_timestamp_seconds": None,
         "ocr_word_count": 0,
+        "ocr_text_items": [],
         "ocr_confidence_mean": None,
         "text_occupied_bbox_ratio": None,
         "text_bbox": None,
@@ -49,7 +50,7 @@ def audit_revideo_pixels(video_path, duration_seconds, *, media_role="native",
                 check=True, capture_output=True, text=True, timeout=45,
             )
         rows = csv.DictReader(io.StringIO(completed.stdout), delimiter="\t")
-        boxes, confidences, heights = [], [], []
+        boxes, confidences, heights, text_items = [], [], [], []
         for row in rows:
             if row.get("level") != "5" or not (row.get("text") or "").strip():
                 continue
@@ -64,9 +65,19 @@ def audit_revideo_pixels(video_path, duration_seconds, *, media_role="native",
             boxes.append((left, top, left + box_width, top + box_height))
             confidences.append(confidence)
             heights.append(box_height)
+            text_items.append({
+                "text": (row.get("text") or "").strip(),
+                "confidence": round(confidence, 2),
+                "bbox": {
+                    "left": left, "top": top,
+                    "right": left + box_width, "bottom": top + box_height,
+                    "width": box_width, "height": box_height,
+                },
+            })
 
         result["available"] = True
         result["ocr_word_count"] = len(boxes)
+        result["ocr_text_items"] = text_items
         is_layout_slide = str(media_role or "native").lower() in {
             "native", "chart", "notebooklm",
         }
