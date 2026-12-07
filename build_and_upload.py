@@ -15,6 +15,7 @@ import youtube_uploader
 import daily_learner
 from scripts.production_research import run_daily_research_assist
 from scripts.notebooklm_studio import attach_notebooklm_studio_pages, write_studio_report
+from scripts.visual_director import apply_visual_direction, write_visual_direction_report
 from scripts.production import is_test_mode, youtube_upload_enabled
 from scripts.orchestrator import require_publish_ready
 from media.broll_policy import format_broll_attribution
@@ -158,6 +159,13 @@ def main():
             matches = attach_notebooklm_studio_pages(sdata.get("visual_slides") or [], studio_report)
             print("[NotebookLM Studio] Daily scene matches: {}".format(len(matches)))
             write_studio_report(studio_report, "daily")
+    visual_direction_report = apply_visual_direction(
+        sdata.get("visual_slides") or [], pipeline="daily"
+    )
+    write_visual_direction_report(visual_direction_report, "visual_direction_daily.json")
+    print("[Visual Director] Daily scene plans: {}".format(
+        visual_direction_report.get("scene_count", 0)
+    ))
     editorial_chart_dir = tempfile.TemporaryDirectory(prefix="daily_editorial_charts_")
     for slide_index, slide in enumerate(sdata.get("visual_slides") or [], 1):
         chart_spec = slide.get("chart_spec") if isinstance(slide, dict) else None
