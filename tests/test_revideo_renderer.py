@@ -37,6 +37,23 @@ class RevideoRendererTests(unittest.TestCase):
         self.assertEqual(payload["left"], ["鏈上使用量增加"])
         self.assertEqual(payload["right"], ["代幣價值捕捉有限"])
 
+    def test_visual_director_motion_and_beat_are_forwarded_to_renderer(self):
+        payload = _scene_payload({
+            "title": "資金流向",
+            "layout": "process_flow",
+            "visual_direction": {
+                "layout": "process_flow",
+                "narrative_role": "mechanism",
+                "motion": "parallax",
+                "reveal_motion": "process",
+                "visual_beat": "mechanism_reveal",
+            },
+        }, 8)
+        self.assertEqual(payload["role"], "mechanism")
+        self.assertEqual(payload["motion"], "parallax")
+        self.assertEqual(payload["revealMotion"], "process")
+        self.assertEqual(payload["visualBeat"], "mechanism_reveal")
+
     def test_evidence_layout_keeps_claim_and_supporting_material_separate(self):
         payload = _scene_payload({
             "title": "數據顯示資金集中",
