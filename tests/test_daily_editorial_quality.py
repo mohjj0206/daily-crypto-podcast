@@ -94,6 +94,12 @@ class DailyEditorialQualityTests(unittest.TestCase):
         self.assertTrue(primary["observed_at_tw"].endswith("+08:00"))
         self.assertLess(primary["age_minutes"], 181)
 
+    def test_daily_coin_marks_are_hidden_unless_the_slide_is_about_that_asset(self):
+        from media.main_renderer import _daily_coin_context
+        self.assertEqual(_daily_coin_context("BTC 價格結構", "BTC 均線與 RSI"), "BTC")
+        self.assertEqual(_daily_coin_context("市場恐慌升高", "BTC 只在背景被提到一次"), "")
+        self.assertEqual(_daily_coin_context("BTC 與 ETH 相對強弱", ""), "BTC ETH")
+
     def test_daily_tts_percentages_are_pronounced_as_complete_chinese_values(self):
         self.assertEqual(
             presentation.pronounce_for_tts("回撤達到46.75%的殘酷跌勢"),
