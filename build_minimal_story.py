@@ -2842,13 +2842,7 @@ def main():
     print("[Minimal 1/4] 依 CHATGPT.TXT 原稿整理雙人旁白與分鏡...")
     story = build_custom_story(material, prices)
     print("[Minimal 2/4] NotebookLM 來源同步與自動研究核對...")
-    research_report = run_mini_story_research_assist(material, story)
-    story["research_assist"] = {
-        "status": research_report.get("status"),
-        "notebooklm_sync": research_report.get("notebooklm_sync"),
-        "claims_to_verify": (research_report.get("research") or {}).get("claims_to_verify", []),
-        "do_not_state_as_fact": (research_report.get("research") or {}).get("do_not_state_as_fact", []),
-    }
+    run_mini_story_research_assist(material, story)
 
     if not STORY_CATCHPHRASE_CANDIDATES:
         _guidance, picked = sample_host_catchphrases()
