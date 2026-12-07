@@ -92,7 +92,8 @@ def run_research_assist(pipeline,title,source_text,story=None):
             "status":"degraded","research":{}}
     try:
         raw=call_gemini(_research_prompt(pipeline,title,source_text,urls,story),
-                        max_output_tokens=6500,timeout=150,json_mode=True)
+                        max_output_tokens=6500,timeout=90,json_mode=True,
+                        models=["gemini-3.5-flash-lite"])
         result=json.loads(raw or "{}")
         if not isinstance(result,dict): raise ValueError("研究報告不是 JSON object")
         report["research"]=result; report["research_provider"]="existing_ai_provider"; report["status"]="success"
