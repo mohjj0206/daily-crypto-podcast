@@ -4,11 +4,21 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from media.revideo_renderer import _chart_payload, _layout, _media_type, _scene_payload, _select_source_media
+from media.revideo_renderer import _chart_payload, _frame_normalization_filter, _layout, _media_type, _scene_payload, _select_source_media
 from media.story_capture import render_slide_video
 
 
 class RevideoRendererTests(unittest.TestCase):
+    def test_frame_normalization_filter_enforces_exact_cfr_frame_count(self):
+        self.assertEqual(
+            _frame_normalization_filter(60, 30),
+            "fps=30,tpad=stop_mode=clone:stop_duration=1,trim=end_frame=60,setpts=N/(30*TB),format=yuv420p",
+        )
+        self.assertEqual(
+            _frame_normalization_filter(91, 25),
+            "fps=25,tpad=stop_mode=clone:stop_duration=1,trim=end_frame=91,setpts=N/(25*TB),format=yuv420p",
+        )
+
     def test_shared_scene_entrypoint_calls_real_revideo_adapter_when_enabled(self):
         with patch.dict(os.environ, {"REVIDEO_ENABLED": "true"}):
             with patch("media.revideo_renderer.render_revideo_slide", return_value="scene.mp4") as render:
