@@ -56,7 +56,10 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const revealMotion = clean(scene.revealMotion || layout, 32);
   const titleScaleStart = visualBeat === 'cinematic_hook' ? 1.14
     : visualBeat === 'visual_conflict' ? 1.08
-      : visualBeat === 'cinematic_payoff' ? 0.88 : 0.94;
+      : visualBeat === 'counterpoint_turn' ? 1.06
+        : visualBeat === 'mechanism_reveal' ? 0.92
+          : visualBeat === 'evidence_reveal' ? 0.96
+            : visualBeat === 'cinematic_payoff' ? 0.88 : 0.94;
   const roleAccent = role === 'tension' || role === 'counterpoint'
     ? '#e77d67'
     : role === 'mechanism' || role === 'evidence'
@@ -177,7 +180,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     // Real footage, chart images and NotebookLM pages stay visually dominant.
     // Only a small editorial caption is overlaid; never cover the media with a
     // second slide/card layout.
-    const caption = clean(scene.body || scene.quote || '', 75);
+    const caption = mediaCaptionText;
     if (mediaCaptionEnabled) {
       view.add(
         <Txt
