@@ -1070,6 +1070,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "insights": slide_insights,
                     "insight_labels": {"mvrv": mvrv_info.get("display_name", "MVRV Z-Score")},
                     "broll_path": broll_path,
+                    "notebooklm_slide_path": planned_item.get("notebooklm_slide_path"),
                     "visual_type": visual_type,
                     "composition": (
                         "none" if visual_type in ("chart", "native")

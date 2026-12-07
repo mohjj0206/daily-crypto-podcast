@@ -63,6 +63,7 @@ from scripts.content_integrity import build_integrity_report, write_integrity_re
 
 from scripts.prebuilt_story import load_prebuilt_story, _mascot_banter_metrics, validate_channel_stance
 from scripts.production_research import run_mini_story_research_assist
+from scripts.visual_director import apply_visual_direction, write_visual_direction_report
 from scripts.mini_story_checkpoint import StoryCheckpoint
 
 from scripts.story_research import (
@@ -2843,6 +2844,13 @@ def main():
     story = build_custom_story(material, prices)
     print("[Minimal 2/4] NotebookLM 來源同步與自動研究核對...")
     run_mini_story_research_assist(material, story)
+    visual_direction_report = apply_visual_direction(
+        story.get("slides") or [], pipeline="mini_story"
+    )
+    write_visual_direction_report(visual_direction_report, "visual_direction_mini_story.json")
+    print("[Visual Director] Mini Story scene plans: {}".format(
+        visual_direction_report.get("scene_count", 0)
+    ))
 
     if not STORY_CATCHPHRASE_CANDIDATES:
         _guidance, picked = sample_host_catchphrases()

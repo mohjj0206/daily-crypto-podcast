@@ -7,6 +7,7 @@ from scripts.ai_provider import call_gemini
 from scripts.notebooklm_sync import NotebookApiError, NotebookClient, build_research_packet, extract_urls, refresh_access_token
 from scripts.notebooklm_query import ask_notebooklm_research
 from scripts.notebooklm_quality import evaluate_research_quality
+from scripts.notebooklm_studio import generate_notebooklm_studio_deck, attach_notebooklm_studio_pages, write_studio_report
 
 def _sync_notebook(pipeline, title, source_text, urls):
     """Sync this episode and return only its source IDs for grounded Q&A."""
@@ -253,6 +254,19 @@ def run_research_assist(pipeline,title,source_text,story=None):
             report["research_error"] = "{}: {}".format(type(error).__name__, error)[:900]
             report["research_fallback_reason"] = notebook_query.get("reason", notebook_query.get("status"))
             print("[Research Assist] NotebookLM/Gemini 研究核對未完成，影片流程繼續：" + report["research_error"])
+    studio_report = {"status": "skipped", "pipeline": pipeline, "pages": []}
+    if notebook_query.get("status") == "success":
+        studio_report = generate_notebooklm_studio_deck(
+            os.getenv("NOTEBOOKLM_NOTEBOOK_ID", ""),
+            sync.get("source_ids") or [],
+            pipeline,
+            title,
+        )
+        write_studio_report(studio_report, pipeline)
+    report["notebooklm_studio"] = {
+        key: value for key, value in studio_report.items()
+        if key != "pages"
+    }
     report["research_quality"] = evaluate_research_quality(
         report.get("research"), report.get("notebooklm_citations") or []
     )
@@ -386,6 +400,23 @@ def run_mini_story_research_assist(material,story):
     research["research_quality"] = evaluate_research_quality(
         notebook_query.get("research") or {}, notebook_query.get("references") or []
     )
+    studio_report = {"status": "skipped", "pipeline": "mini_story", "pages": []}
+    if notebook_query.get("status") == "success":
+        studio_report = generate_notebooklm_studio_deck(
+            os.getenv("NOTEBOOKLM_NOTEBOOK_ID", ""),
+            sync.get("source_ids") or [],
+            "mini_story",
+            title,
+        )
+        matches = attach_notebooklm_studio_pages(
+            story.get("slides") or [], studio_report
+        )
+        print("[NotebookLM Studio] Mini Story scene matches: {}".format(len(matches)))
+        write_studio_report(studio_report, "mini_story")
+    research["notebooklm_studio"] = {
+        key: value for key, value in studio_report.items()
+        if key != "pages"
+    }
     report={
         "schema_version":3,"pipeline":"mini_story","topic_title":title,
         "source_url_count":len(urls),"source_urls":urls,
