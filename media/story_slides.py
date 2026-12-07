@@ -409,7 +409,9 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
     if chart_markup:
         chart_markup = f'<div class="chart-timed" data-reveal-index="0">{chart_markup}</div>'
     reveal_json = json.dumps([round(x, 3) for x in reveal_seconds])
-    visual_type = str(slide.get("visual_type") or "broll")
+    notebooklm_slide_path = slide.get("notebooklm_slide_path")
+    selected_visual_path = broll_path or notebooklm_slide_path
+    visual_type = "infographic" if (not broll_path and notebooklm_slide_path) else str(slide.get("visual_type") or "broll")
     layout_variant = resolve_story_layout_variant(slide)
     composition = str(slide.get("composition") or (
         "side_panel" if visual_type in {"photo", "infographic"}
@@ -420,13 +422,13 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
     # Full-bleed is now the default cinematic language. Keep split composition
     # only when the editorial plan explicitly asks for it on non-chart scenes.
     use_visual_panel = (
-        bool(broll_path) and composition == "split_panel"
+        bool(selected_visual_path) and (composition == "split_panel" or bool(notebooklm_slide_path and not broll_path))
         and layout_variant in {"comparison", "evidence", "process"}
         and not chart_markup
     )
     visual_panel_markup = (
         build_visual_panel_markup(
-            broll_path,
+            selected_visual_path,
             title=slide.get("visual_prompt") or slide.get("visual_query") or big,
             visual_type=visual_type,
             show_caption=False,
