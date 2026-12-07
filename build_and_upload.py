@@ -139,6 +139,12 @@ def main():
     print("[3/5] 呼叫 Gemini 生成雙人對話腳本與摘要...")
     sdata = script_writer.generate_script(mdata, dca_data, config)
     studio_report = research_report.get("notebooklm_studio") or {}
+    print("[NotebookLM Studio] Daily production status: " + json.dumps({
+        "status": studio_report.get("status", "unknown"),
+        "page_count": studio_report.get("page_count", 0),
+        "reason": studio_report.get("reason", ""),
+        "provider": studio_report.get("provider", ""),
+    }, ensure_ascii=False))
     # Daily only borrows Studio pages whose text matches a specific narrated scene.
     studio_report["pages"] = []
     studio_asset_path = "notebooklm_studio/daily"
