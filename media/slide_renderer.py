@@ -1352,30 +1352,30 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
 
 /* Daily readability hierarchy: smaller editorial headings, larger chart evidence. */
 .slide-stage .frame h1,
-.slide-stage.has-broll .frame h1 {
+.slide-stage.has-broll .frame h1 {{
   font-size:clamp(36px,3.06vw,55px)!important;
   line-height:1.12!important;
   margin-bottom:1.2vh!important;
-}
-.editorial-chart-layout {
+}}
+.editorial-chart-layout {{
   grid-template-columns:minmax(0,1.48fr) minmax(260px,.52fr)!important;
   gap:18px!important;
-}
+}}
 .editorial-chart-panel svg text,
 .editorial-chart-panel svg .tick text,
 .editorial-chart-panel .chart-label,
 .editorial-chart-panel .chart-value,
-.editorial-chart-panel .metric-value {
+.editorial-chart-panel .metric-value {{
   font-size:1.9em!important;
   font-weight:800!important;
-}
+}}
 .editorial-chart-panel .chart-title,
-.editorial-chart-panel .axis-label {
+.editorial-chart-panel .axis-label {{
   font-size:1.7em!important;
   font-weight:800!important;
-}
-.editorial-chart-panel svg { width:100%!important; height:100%!important; overflow:visible!important; }
-.slide-stage.has-broll .frame:not(:has(.editorial-chart-panel)) {
+}}
+.editorial-chart-panel svg {{ width:100%!important; height:100%!important; overflow:visible!important; }}
+.slide-stage.has-broll .frame:not(:has(.editorial-chart-panel)) {{
   left:5%!important; right:5%!important; top:auto!important; bottom:5%!important;
   width:90%!important; height:auto!important; max-height:23%!important;
   padding:14px 24px!important; overflow:hidden!important;
@@ -1383,21 +1383,21 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
   background:rgba(5,10,20,.62)!important;
   box-shadow:0 10px 30px rgba(0,0,0,.28)!important;
   backdrop-filter:blur(5px)!important;
-}
-.slide-stage.has-broll .frame:not(:has(.editorial-chart-panel)) h1 {
+}}
+.slide-stage.has-broll .frame:not(:has(.editorial-chart-panel)) h1 {{
   max-width:100%!important; margin:0 0 8px!important; padding:0!important;
   font-size:clamp(26px,2.2vw,40px)!important; line-height:1.1!important;
-}
-.slide-stage.has-broll .frame:not(:has(.editorial-chart-panel)) .content {
+}}
+.slide-stage.has-broll .frame:not(:has(.editorial-chart-panel)) .content {{
   max-height:12vh!important; gap:6px!important; overflow:hidden!important;
-}
+}}
 .slide-stage.has-broll .frame:not(:has(.editorial-chart-panel)) .impact-quote-text,
 .slide-stage.has-broll .frame:not(:has(.editorial-chart-panel)) .impact-sub,
 .slide-stage.has-broll .frame:not(:has(.editorial-chart-panel)) .frame li,
 .slide-stage.has-broll .frame:not(:has(.editorial-chart-panel)) .step-text,
-.slide-stage.has-broll .frame:not(:has(.editorial-chart-panel)) .versus-body {
+.slide-stage.has-broll .frame:not(:has(.editorial-chart-panel)) .versus-body {{
   font-size:clamp(22px,1.9vw,34px)!important; line-height:1.16!important;
-}
+}}
 </style>
 </head>
 <body>
