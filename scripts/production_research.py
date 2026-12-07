@@ -1,6 +1,7 @@
 """Optional NotebookLM source sync and structured research assistance."""
 import json
 import os
+import re
 from pathlib import Path
 from scripts.ai_provider import call_gemini
 from scripts.notebooklm_sync import NotebookApiError, NotebookClient, build_research_packet, extract_urls, refresh_access_token
@@ -132,5 +133,96 @@ def run_daily_research_assist(mdata):
     return run_research_assist("daily","Daily｜當日市場與焦點新聞",json.dumps(payload,ensure_ascii=False,indent=2,default=str))
 
 def run_mini_story_research_assist(material,story):
+    """Sync Mini Story sources and deterministically audit narration traceability.
+
+    Mini Story intentionally does not invoke Gemini/OpenRouter to rewrite its
+    approved, SHA-256-bound script. This audit only flags numeric/date tokens
+    in the narration that cannot be found in the source manuscript.
+    """
     title=str((story or {}).get("topic_title") or (story or {}).get("yt_title") or "Mini Story 深度研究")
-    return run_research_assist("mini_story",title,material,story=story)
+    source_text=str(material or "")
+    urls=extract_urls(source_text)
+    sync=_sync_notebook("mini_story",title,source_text,urls)
+    narration=[]
+    if isinstance(story,dict):
+        for section in ("opening","closing"):
+            narration.extend(str(x.get("text") or "") for x in story.get(section,[]) if isinstance(x,dict))
+        for slide in story.get("slides") or []:
+            if isinstance(slide,dict):
+                narration.extend(str(x.get("text") or "") for x in slide.get("dialogue") or [] if isinstance(x,dict))
+    spoken="\n".join(narration)
+    token_pattern=re.compile(r"(?:20\d{2}[年./-]\d{1,2}(?:[月./-]\d{1,2}日?)?|\d[\d,]*(?:\.\d+)?(?:%|％|美元|美金|BTC|ETH|SOL|XRP|ADA|BNB|萬|億|千萬|百萬)?)")
+    tokens=list(dict.fromkeys(token_pattern.findall(spoken)))
+    normalized_source=re.sub(r"[,，\s]","",source_text)
+    unmatched=[]
+    matched=[]
+    for token in tokens:
+        normalized_token=re.sub(r"[,，\s]","",token)
+        if normalized_token and normalized_token in normalized_source:
+            matched.append(token)
+        else:
+            unmatched.append(token)
+    research={
+        "core_question":"Mini Story 口播中的數字與日期，是否能在 CHATGPT.TXT 原稿找到對應字串？",
+        "evidence_facts":[],
+        "analysis":[],
+        "claims_to_verify":[
+            {"claim":token,"why":"口播出現此數字／日期，但未找到可直接對應的原稿字串。",
+             "verification_needed":"回查原始來源，確認數值、單位、日期、統計期間與口徑。"}
+            for token in unmatched
+        ],
+        "source_conflicts":[],
+        "editorial_recommendations":[
+            "上片前優先人工核對所有未能在原稿定位的數字與日期。"
+        ] if unmatched else [
+            "數字與日期均能在原稿中找到相同字串；仍須確認原稿本身的原始來源與統計口徑。"
+        ],
+        "do_not_state_as_fact":[],
+        "overall_confidence":"low" if unmatched else "medium",
+        "coverage_note":"這是逐字字串可追溯性檢查，不代表已證明原始數據正確，也不代表 NotebookLM 已回傳研究答案。",
+        "source_consistency":{
+            "narration_numeric_date_token_count":len(tokens),
+            "tokens_found_in_source":len(matched),
+            "tokens_not_found_in_source":len(unmatched),
+            "unmatched_tokens":unmatched,
+        },
+    }
+    report={
+        "schema_version":1,"pipeline":"mini_story","topic_title":title,
+        "source_url_count":len(urls),"source_urls":urls,
+        "notebooklm_sync":sync,"research_provider":"deterministic_source_audit",
+        "status":"completed","research":research,
+    }
+    Path("mini_story_research_assist.json").write_text(
+        json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8"
+    )
+    lines=[
+        "# 幣看深潛｜Mini Story 自動研究核對",
+        "- 狀態：完成（確定性來源比對，非 AI 問答）",
+        "- NotebookLM 同步："+sync.get("status","unknown"),
+        "- 主題："+title,
+        "- 口播數字／日期："+str(len(tokens)),
+        "- 原稿可定位："+str(len(matched)),
+        "- 待核對："+str(len(unmatched)),
+        "",
+        "## 待核對項目",
+    ]
+    lines.extend("- "+item for item in unmatched)
+    lines.extend(["","## 核對限制",research["coverage_note"]])
+    Path("mini_story_research_assist.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
+    summary_path=os.getenv("GITHUB_STEP_SUMMARY","").strip()
+    if summary_path:
+        summary=[
+            "## 自動研究輔助｜Mini Story",
+            "- 研究核對：completed（確定性來源比對）",
+            "- NotebookLM 來源同步："+sync.get("status","unknown"),
+            "- 口播數字／日期：{}；原稿可定位：{}；待核對：{}".format(len(tokens),len(matched),len(unmatched)),
+            "- 報告已保存為本次 Workflow Artifact。",
+        ]
+        with open(summary_path,"a",encoding="utf-8") as handle:
+            handle.write("\n".join(summary)+"\n")
+    print("[Research Assist] "+json.dumps({
+        "pipeline":"mini_story","status":"completed","notebooklm_sync":sync.get("status"),
+        "numeric_tokens":len(tokens),"unmatched_tokens":len(unmatched),
+    },ensure_ascii=False))
+    return report
