@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   audition:
-    name: Generate second-round Google WaveNet comparison
+    name: Generate second-round WaveNet and Chirp 3 HD voice comparison
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
