@@ -160,6 +160,7 @@ jobs:
             daily_research_assist.md
             notebooklm_studio_daily_report.json
             notebooklm_studio/daily/
+            visual_direction_daily.json
             daily_voice_delivery_audit.json
             production_learning_report.json
             production_stage_timings.jsonl
