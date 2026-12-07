@@ -1,4 +1,5 @@
 """Regression tests for optional NotebookLM Studio scene assets."""
+import hashlib
 import os
 import tempfile
 import unittest
@@ -40,6 +41,10 @@ class NotebookLMStudioTests(unittest.TestCase):
             matches = match_studio_pages_to_scenes(slides, pages)
             self.assertEqual(len(matches), 1)
             self.assertEqual(slides[0]["notebooklm_slide_path"], image.name)
+            self.assertEqual(
+                slides[0]["notebooklm_slide_sha256"],
+                hashlib.sha256(open(image.name, "rb").read()).hexdigest(),
+            )
             self.assertEqual(slides[0]["composition"], "split_panel")
             self.assertEqual(slides[0]["dialogue"][0]["text"], original_dialogue)
             self.assertNotIn("notebooklm_slide_path", slides[1])
