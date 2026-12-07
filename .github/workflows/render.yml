@@ -68,17 +68,25 @@ jobs:
           set -euo pipefail
           GLOBAL_NODE_MODULES="$(npm root -g)"
           REQUIRED_PACKAGES=(
-            "@revideo/core" "@revideo/2d" "@revideo/telemetry" "@revideo/ffmpeg"
-            "@revideo/renderer" "@revideo/vite-plugin"
-            "vite"
+            "@revideo/core:0.11.0" "@revideo/2d:0.11.0"
+            "@revideo/telemetry:0.11.0" "@revideo/ffmpeg:0.11.0"
+            "@revideo/renderer:0.11.0" "@revideo/vite-plugin:0.11.0"
+            "vite:8.1.2" "typescript:6.0.3"
           )
+          check_runtime_versions() {
+            for SPEC in "${REQUIRED_PACKAGES[@]}"; do
+              PACKAGE="${SPEC%:*}"
+              EXPECTED_VERSION="${SPEC##*:}"
+              PACKAGE_JSON="$GLOBAL_NODE_MODULES/$PACKAGE/package.json"
+              ACTUAL_VERSION="$(node -e "const p=require(process.argv[1]); process.stdout.write(p.version)" "$PACKAGE_JSON" 2>/dev/null || true)"
+              if [ "$ACTUAL_VERSION" != "$EXPECTED_VERSION" ]; then
+                echo "[Revideo] $PACKAGE version mismatch: expected $EXPECTED_VERSION, found ${ACTUAL_VERSION:-missing}"
+                return 1
+              fi
+            done
+          }
           MISSING=0
-          for PACKAGE in "${REQUIRED_PACKAGES[@]}"; do
-            if [ ! -d "$GLOBAL_NODE_MODULES/$PACKAGE" ]; then
-              MISSING=1
-              break
-            fi
-          done
+          check_runtime_versions || MISSING=1
           if [ "$MISSING" -eq 1 ]; then
             npm install --global --no-audit --no-fund @revideo/core@0.11.0 @revideo/2d@0.11.0 @revideo/telemetry@0.11.0 @revideo/ffmpeg@0.11.0 @revideo/renderer@0.11.0 @revideo/vite-plugin@0.11.0 vite@8.1.2 typescript@6.0.3
           fi
@@ -86,12 +94,10 @@ jobs:
             apt-get update
             apt-get install -y --no-install-recommends nscd
           fi
-          for PACKAGE in "${REQUIRED_PACKAGES[@]}"; do
-            test -d "$GLOBAL_NODE_MODULES/$PACKAGE" || {
-              echo "[Revideo] Missing runtime package after installation: $PACKAGE"
-              exit 1
-            }
-          done
+          check_runtime_versions || {
+            echo "[Revideo] Runtime package versions are not aligned with the pinned production contract."
+            exit 1
+          }
           node --version
           vite --version
           tsc --version
