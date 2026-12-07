@@ -51,7 +51,16 @@ def _scene_payload(scene, duration, media_path=None):
     layout = _layout(scene)
     lines = scene.get("lines") or scene.get("highlights") or []
     body = scene.get("body") or scene.get("summary") or scene.get("takeaway") or lines
-    cards = design.get("cards") or scene.get("metrics") or scene.get("cards") or []
+    cards = design.get("cards") or design.get("bars") or scene.get("metrics") or scene.get("cards") or []
+    if not cards and design.get("value") is not None:
+        cards = [{
+            "label": design.get("label") or design.get("name") or "核心指標",
+            "value": design.get("value"),
+            "detail": "；".join(str(item) for item in (
+                design.get("period"), design.get("comparison_label"), design.get("comparison_value"),
+                design.get("context"),
+            ) if item),
+        }]
     steps = design.get("steps") or scene.get("flow_steps") or scene.get("steps") or []
     events = design.get("events") or scene.get("events") or []
     left = design.get("left_points") or scene.get("left_points") or []
@@ -137,7 +146,11 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
     _ensure_node_modules(repo_root)
 
     scene_data = slide if isinstance(slide, dict) else {}
-    source_media = broll_path or scene_data.get("notebooklm_slide_path")
+    source_media = (
+        broll_path
+        or scene_data.get("chart_path")
+        or scene_data.get("notebooklm_slide_path")
+    )
     media_url = _copy_media(engine_dir, source_media)
     if source_media and not media_url:
         raise RuntimeError("Revideo received a missing or unsupported visual asset: " + str(source_media))
