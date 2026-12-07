@@ -1106,6 +1106,12 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "insight_labels": {"mvrv": mvrv_info.get("display_name", "MVRV Z-Score")},
                     "broll_path": broll_path,
                     "notebooklm_slide_path": notebooklm_slide_path,
+                    "_visual_asset_path": notebooklm_slide_path if studio_visual_eligible else chart_path,
+                    "_visual_asset_source": (
+                        "notebooklm_studio" if studio_visual_eligible
+                        else "native" if chart_path or visual_type in ("chart", "native")
+                        else "native"
+                    ),
                     "notebooklm_motion": planned_item.get("notebooklm_motion") or "",
                     "visual_direction": planned_item.get("visual_direction") or {},
                     "narrative_role": planned_item.get("narrative_role") or "",
