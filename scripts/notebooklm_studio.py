@@ -205,5 +205,5 @@ def attach_notebooklm_studio_pages(slides, studio_report):
 
 def write_studio_report(report, pipeline):
     path = Path("notebooklm_studio_{}_report.json".format(pipeline))
-    path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return str(path)
