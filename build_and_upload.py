@@ -160,6 +160,9 @@ def main():
             document.close()
             studio_report["pages"] = pages
             matches = attach_notebooklm_studio_pages(sdata.get("visual_slides") or [], studio_report)
+            if not matches and studio_report.get("status") == "success":
+                studio_report["status"] = "no_scene_matches"
+                studio_report["reason"] = "Studio deck was generated, but no page passed the scene relevance threshold."
             print("[NotebookLM Studio] Daily scene matches: {}".format(len(matches)))
             write_studio_report(studio_report, "daily")
     visual_direction_report = apply_visual_direction(
