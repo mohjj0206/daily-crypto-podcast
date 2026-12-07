@@ -113,11 +113,23 @@ def run_research_assist(pipeline,title,source_text,story=None):
     Path(stem+"_research_assist.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
     print("[Research Assist] "+json.dumps({"pipeline":pipeline,"status":report["status"],
           "notebooklm_sync":sync.get("status"),"source_url_count":len(urls)},ensure_ascii=False))
+    summary_path=os.getenv("GITHUB_STEP_SUMMARY","").strip()
+    if summary_path:
+        summary=["## 自動研究輔助｜{}".format(pipeline),
+                 "- 研究核對：{}".format(report["status"]),
+                 "- NotebookLM 來源同步：{}".format(sync.get("status","unknown")),
+                 "- 參考網址：{} 筆".format(len(urls)),
+                 "- 研究提供者：{}".format(report.get("research_provider","none"))]
+        if sync.get("reason"): summary.append("- NotebookLM 狀態：{}".format(sync["reason"]))
+        if report.get("research_error"): summary.append("- 研究錯誤：{}".format(report["research_error"]))
+        summary.extend(["","研究報告已保存為本次 Workflow Artifact。"])
+        with open(summary_path,"a",encoding="utf-8") as handle:
+            handle.write("\\n".join(summary)+"\\n")
     return report
 
 def run_daily_research_assist(mdata):
     payload=_daily_payload(mdata)
-    return run_research_assist("daily","Daily｜當日市場與焦點新聞",json.dumps(payload,ensure_ascii=False,indent=2))
+    return run_research_assist("daily","Daily｜當日市場與焦點新聞",json.dumps(payload,ensure_ascii=False,indent=2,default=str))
 
 def run_mini_story_research_assist(material,story):
     title=str((story or {}).get("topic_title") or (story or {}).get("yt_title") or "Mini Story 深度研究")
