@@ -130,6 +130,20 @@ class RevideoRendererTests(unittest.TestCase):
         self.assertIsNone(path)
         self.assertEqual(role, "native")
 
+    def test_eligible_bar_chart_prefers_native_animation_over_static_image(self):
+        path, role = _select_source_media({
+            "_visual_asset_path": "/charts/chart.png",
+            "_visual_asset_source": "native",
+            "chart_path": "/charts/chart.png",
+            "layout": "bar_comparison",
+            "chart": {"points": [
+                {"label": "A", "value": 10},
+                {"label": "B", "value": 20},
+            ]},
+        })
+        self.assertIsNone(path)
+        self.assertEqual(role, "native")
+
     def test_native_chart_image_is_preserved_when_studio_is_ineligible(self):
         path, role = _select_source_media({
             "_visual_asset_path": None,
