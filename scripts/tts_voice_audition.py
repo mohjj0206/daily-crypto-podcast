@@ -16,6 +16,13 @@ VOICE_PROFILES = {
         "supports_speaking_rate": True,
         "accent_note": "台灣國語",
     },
+    "taiwan_wavenet_alt": {
+        "label": "台灣國語 WaveNet 男聲 C／女聲 A",
+        "male": ("cmn-TW", "cmn-TW-Wavenet-C"),
+        "female": ("cmn-TW", "cmn-TW-Wavenet-A"),
+        "supports_speaking_rate": True,
+        "accent_note": "台灣國語",
+    },
     "chirp3_orus_kore": {
         "label": "Chirp 3 HD Orus／Kore",
         "male": ("cmn-CN", "cmn-CN-Chirp3-HD-Orus"),
@@ -36,12 +43,10 @@ VOICES = {
     "female": VOICE_PROFILES["taiwan_wavenet"]["female"],
 }
 VARIANTS = {
-    "A_google_native_1_2x": {"label": "A｜Google 原生 1.2 倍（目前基準）", "mode": "native_rate", "rate": 1.2},
-    "B_google_native_1_0x": {"label": "B｜Google 原生 1.0 倍（自然語速）", "mode": "native_rate", "rate": 1.0},
-    "C_google_pitch_preserved_1_2x": {"label": "C｜1.0 倍合成後保留音高加速至 1.2 倍", "mode": "pitch_preserved", "rate": 1.0, "stretch": 1.2},
-    "D_google_semantic_pauses": {"label": "D｜1.0 倍合成＋語意停頓", "mode": "semantic_pauses", "rate": 1.0},
-    "E_chirp3_orus_kore_1_2x": {"label": "E｜Chirp 3 HD Orus／Kore｜保留音高加速至 1.2 倍", "mode": "pitch_preserved", "rate": 1.0, "stretch": 1.2, "voice_profile": "chirp3_orus_kore"},
-    "F_chirp3_puck_zephyr_1_2x": {"label": "F｜Chirp 3 HD Puck／Zephyr｜保留音高加速至 1.2 倍", "mode": "pitch_preserved", "rate": 1.0, "stretch": 1.2, "voice_profile": "chirp3_puck_zephyr"},
+    "A_taiwan_wavenet_b_a_1_2x": {"label": "A｜台灣 WaveNet B／A｜原生 1.2 倍（現行基準）", "mode": "native_rate", "rate": 1.2, "voice_profile": "taiwan_wavenet"},
+    "B_taiwan_wavenet_c_a_1_2x": {"label": "B｜台灣 WaveNet C／A｜原生 1.2 倍（替代男聲）", "mode": "native_rate", "rate": 1.2, "voice_profile": "taiwan_wavenet_alt"},
+    "C_chirp3_orus_kore_1_2x": {"label": "C｜Chirp 3 HD Orus／Kore｜保留音高 1.2 倍", "mode": "pitch_preserved", "rate": 1.0, "stretch": 1.2, "voice_profile": "chirp3_orus_kore"},
+    "D_chirp3_puck_zephyr_1_2x": {"label": "D｜Chirp 3 HD Puck／Zephyr｜保留音高 1.2 倍", "mode": "pitch_preserved", "rate": 1.0, "stretch": 1.2, "voice_profile": "chirp3_puck_zephyr"},
 }
 
 def _post_json(url: str, payload: dict, headers: dict, timeout: int = 45) -> bytes:
@@ -63,8 +68,9 @@ def _semantic_ssml(text: str) -> str:
 def synth_google(text: str, language_code: str, voice_name: str, api_key: str, speaking_rate: float, semantic_pauses: bool = False, supports_speaking_rate: bool = True) -> bytes:
     endpoint = "https://texttospeech.googleapis.com/v1/text:synthesize"
     input_value = {"ssml": _semantic_ssml(text)} if semantic_pauses else {"text": text}
-    audio_config = {"audioEncoding": "MP3", "pitch": 0.0}
+    audio_config = {"audioEncoding": "MP3"}
     if supports_speaking_rate:
+        audio_config["pitch"] = 0.0
         audio_config["speakingRate"] = speaking_rate
     payload = {
         "input": input_value,
@@ -124,13 +130,12 @@ def main() -> int:
         "title": "幣看深潛 TTS 第二輪試音比較", "provider": "Google Cloud TTS WaveNet + Chirp 3 HD",
         "voice_profiles": VOICE_PROFILES, "voice_pair": VOICES, "script": SAMPLES,
         "comparison_design": [
-            "A/B 僅改變 Google speakingRate：1.2 與 1.0。",
-            "B/C 使用相同 1.0 倍原始合成；C 額外使用 FFmpeg atempo=1.2，保留音高。",
-            "B/D 都是 1.0 倍；D 只增加依標點設計的 SSML 語意停頓，不改動口播文字。",
+            "A/B 都是台灣國語且最終 1.2 倍；只比較不同 WaveNet 男聲，女聲固定 A。",
+            "C/D 為兩組不同 Chirp 3 HD 男女聲，先以原速合成，再使用 FFmpeg atempo=1.2。"
         ],
         "profiles": [],
         "notes": [
-            "所有版本使用完全相同的台詞、男女聲與音高設定。",
+            "所有版本使用完全相同的台詞；所有最終試聽檔均為 1.2 倍語速。",
             "C 為後製保留音高加速，可能出現時間伸縮偽影，需以實際聆聽判斷。",
             "D 的 SSML 只增加停頓標記，實際發音文字不變。",
             "E/F 使用 Google 官方列出的 cmn-CN Chirp 3 HD 男女聲，API 不傳 speakingRate；合成後用 FFmpeg atempo=1.2 保持最終語速一致。",
@@ -147,12 +152,12 @@ def main() -> int:
             except (urllib.error.HTTPError, urllib.error.URLError, KeyError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
                 report["profiles"].append({"name": name, "label": variant["label"], "status": "failed", "error": str(exc)[:1200]})
     (OUT_DIR / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    lines = ["# 幣看深潛 TTS 第二輪試音結果", "", "六組都先播比特汪，再播以太喵。請用同一設備、相同音量比較。", "", "| 組別 | 測試差異 | 狀態 | 雙主持人音檔 |", "|---|---|---|---|"]
+    lines = ["# 幣看深潛 TTS 第二輪試音結果", "", "四組都先播比特汪，再播以太喵。所有版本最終語速均為 1.2 倍。", "", "| 組別 | 測試差異 | 狀態 | 雙主持人音檔 |", "|---|---|---|---|"]
     for item in report["profiles"]:
         lines.append("| " + item["label"] + " | " + item.get("mode", "-") + " | " + item["status"] + " | " + item.get("combined_file", "-") + " |")
         if item.get("error") or item.get("reason"):
             lines.append("> " + (item.get("error") or item.get("reason")) + "\n")
-    lines += ["", "## 新音色特別提醒", "", "- E/F 為 cmn-CN 中國普通話 Chirp 3 HD，主要比較音色自然度與角色表現；若口音不符合頻道定位，即使聲音更自然也不應直接採用。", "- 所有可用組別最終播放速度均為 1.2 倍；E/F 以原速合成後使用保留音高的 atempo=1.2。", "", "## 試音稿", "", "**比特汪：** " + SAMPLES["male"], "", "**以太喵：** " + SAMPLES["female"], "", "## 公平比較方式", "", "- A 對 B：判斷原生 1.2 倍是否讓聲音更機械。", "- B 對 C：判斷保留音高加速是否比原生 1.2 倍自然。", "- B 對 D：判斷語意停頓是否改善呼吸感與句子層次。", "- 另外留意台灣口音、數字清晰度、RSI／MVRV Z-Score／ETF 等術語，以及兩位主持人的角色辨識度。", "- C 若有金屬感、顫動或尾音破碎，請直接判定不適合。", "", "本流程不會變更正式影片配音或字幕時間軸，也不會上傳 YouTube。"]
+    lines += ["", "## 新音色特別提醒", "", "- E/F 為 cmn-CN 中國普通話 Chirp 3 HD，主要比較音色自然度與角色表現；若口音不符合頻道定位，即使聲音更自然也不應直接採用。", "- A/B 以 Google 原生 1.2 倍合成；C/D 以原速合成後使用保留音高的 atempo=1.2。", "", "## 試音稿", "", "**比特汪：** " + SAMPLES["male"], "", "**以太喵：** " + SAMPLES["female"], "", "## 公平比較方式", "", "- A 對 B：比較台灣國語 WaveNet 不同男聲，女聲維持同一音色。", "- A/B 對 C/D：比較新一代 Chirp 3 HD 的自然度是否值得接受口音差異。", "", "- 另外留意台灣口音、數字清晰度、RSI／MVRV Z-Score／ETF 等術語，以及兩位主持人的角色辨識度。", "- C 若有金屬感、顫動或尾音破碎，請直接判定不適合。", "", "本流程不會變更正式影片配音或字幕時間軸，也不會上傳 YouTube。"]
     (OUT_DIR / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     if not any(item["status"] == "success" for item in report["profiles"]):
         raise SystemExit("沒有任何一組 TTS 試音成功；請檢查 GOOGLE_TTS_KEY 與 Actions log。")
