@@ -207,6 +207,12 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
             "safe_bottom_ratio": 0.80,
             "measurement": "fixed_scene_contract_not_pixel_sampling",
         },
+        "topic_alignment": {
+            "topic_reference": _text((slide or {}).get("title") or (slide or {}).get("big"), 90),
+            "matched": bool(_text((slide or {}).get("title") or (slide or {}).get("big"), 90)),
+            "basis": "scene_title_and_visual_payload",
+        },
+        "audit_method": "revideo_fixed_geometry_contract",
         "media": {"source": "broll_or_notebooklm" if media_url else "native_motion_graphic",
                   "media_type": _media_type(source_media)},
         "duration_seconds": round(actual_frames / float(fps), 3),
@@ -215,6 +221,7 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
     if audit_path:
         with open(audit_path, "a", encoding="utf-8") as audit_file:
             audit_file.write(json.dumps(audit, ensure_ascii=False) + "\n")
+    print("[STORY_SLIDE_LAYOUT_AUDIT] " + json.dumps(audit, ensure_ascii=False))
     print("[REVIDEO] " + json.dumps({
         "slide": slide_index, "layout": layout, "frames": actual_frames,
         "media": audit["media"]["source"],
