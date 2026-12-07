@@ -4,7 +4,7 @@ This is the shared motion-graphics renderer for Daily and Mini Story.
 
 ## Runtime
 
-- Revideo 0.11.0 (`@revideo/core`, `@revideo/2d`, `@revideo/renderer`, `@revideo/vite-plugin`)
+- Revideo 0.11.0 (`@revideo/core`, `@revideo/2d`, `@revideo/renderer`, `@revideo/vite-plugin`, `@revideo/ffmpeg`, `@revideo/telemetry`)
 - Node.js 22, Vite 8.1.2, TypeScript 5
 - Headless rendering through `renderVideo()`; no editor click or third-party API key
 - Chromium is reused from the production Playwright installation
