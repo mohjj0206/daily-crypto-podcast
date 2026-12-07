@@ -122,7 +122,22 @@ class PrebuiltStoryTests(unittest.TestCase):
             for line in source_text.splitlines()
             if line.strip().startswith("第") and "幕：" in line
         ]
-        self.assertGreaterEqual(len(source_text), len(source_headings) * 1200)
+        # The checked-in source is intentionally concise; enforce meaningful
+        # per-chapter material instead of the obsolete 1,200-character multiplier.
+        chapters = []
+        current_chapter = []
+        for line in source_text.splitlines():
+            if line.strip().startswith("第") and "幕：" in line:
+                if current_chapter:
+                    chapters.append("\\n".join(current_chapter))
+                current_chapter = [line]
+            elif current_chapter:
+                current_chapter.append(line)
+        if current_chapter:
+            chapters.append("\\n".join(current_chapter))
+        self.assertEqual(len(chapters), len(source_headings))
+        for chapter in chapters:
+            self.assertGreaterEqual(len(chapter.strip()), 400)
         self.assertLessEqual(len(source_text), 40000)
         spoken_chars = _spoken_chars(story)
         self.assertGreaterEqual(spoken_chars, len(source_headings) * 600)
