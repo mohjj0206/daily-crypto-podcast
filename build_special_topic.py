@@ -1639,7 +1639,6 @@ def main():
         return
     print("預設進入常青深度百科教學線，不跑單一幣種新聞。")
     import chart_maker
-    import media_engine
     import youtube_uploader
 
     is_test = IS_TEST
