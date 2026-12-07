@@ -97,6 +97,13 @@ NotebookLM 不會只收到「幫我摘要」這種泛用指令。正式問答會
 
 Studio 仍透過 notebooklm-py 的非官方、未文件化 Web API 操作；Google 可能變更介面或限制使用。這條支線採 bounded wait 與 fallback，不能視為 Google 官方 API 的穩定承諾。
 
+
+#### 免費優先的紀錄片式視覺驗證
+
+第一階段不呼叫付費圖片生成 API，也不把靜態 AI 圖片當成視覺升級的主要驗證。Visual Director 會依整段分鏡安排 hook、context、tension、mechanism、evidence、counterpoint、payoff 等敘事角色，為每幕選擇適合的原生版型與鏡頭運動。Daily 與 Mini Story 的渲染根節點會攜帶敘事角色及視覺節拍，交由共用動態引擎執行差異化的標題、流程、數據及對照揭露。
+
+素材優先順序維持免費 B-roll、現有原生圖表／HTML 視覺、NotebookLM 頁面參考；不得要求付費圖片 API。視覺導演報告額外記錄版型多樣性、敘事角色分布、鏡頭運動分布及相鄰版型重複警告。這些指標是診斷資訊，不取代實際影片的可讀性、聲畫同步及畫面品質檢查。
+
 ### 視覺導演與動態呈現
 
 Daily 與 Mini Story 在核准腳本／分幕完成後，會執行 `scripts/visual_director.py`。此模組只為每幕附加 `visual_direction` 與 `notebooklm_motion` 中繼資料，描述敘事角色、核心訊息、視覺類型與動態意圖；不修改旁白、對話順序、數字、字幕或角色提示。
