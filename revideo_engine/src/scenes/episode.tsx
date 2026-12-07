@@ -133,6 +133,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const textRefs: Array<ReturnType<typeof createRef<Txt>>> = [];
   const cardTargetX: number[] = [];
   const cardTargetY: number[] = [];
+  const textTargetX: number[] = [];
+  const textTargetY: number[] = [];
   const addCard = (x: number, y: number, w: number, h: number, heading: string, detail: string, accent: string, index: number) => {
     const card = createRef<Rect>();
     const text = createRef<Txt>();
@@ -140,6 +142,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     textRefs.push(text);
     cardTargetX.push(x);
     cardTargetY.push(y);
+    textTargetX.push(x);
+    textTargetY.push(y);
     const entranceX = revealMotion === 'comparison' ? (index % 2 === 0 ? -84 : 84) : 0;
     const entranceY = revealMotion === 'process' ? 48
       : revealMotion === 'timeline' ? 34 : 24;
@@ -211,27 +215,31 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     const maxValue = Math.max(1, ...points.map(point => Math.abs(Number(point.value || 0))));
     const chartWidth = Math.min(1450, points.length * 245);
     const gap = points.length > 1 ? chartWidth / points.length : 0;
-    const baseY = 260;
+    const baseY = 195;
+    const maxBarHeight = 320;
     view.add(<Rect x={0} y={baseY + 2} width={chartWidth + 60} height={3} fill={'rgba(255,255,255,0.34)'} />);
     points.forEach((point, index) => {
       const x = -chartWidth / 2 + gap * (index + 0.5);
-      const barHeight = Math.max(8, Math.abs(Number(point.value || 0)) / maxValue * 390);
+      const numericValue = Number(point.value || 0);
+      const barHeight = Math.max(8, Math.abs(numericValue) / maxValue * maxBarHeight);
       const bar = createRef<Rect>();
       const text = createRef<Txt>();
       cardRefs.push(bar);
       textRefs.push(text);
       cardTargetX.push(x);
       cardTargetY.push(baseY - barHeight / 2);
+      textTargetX.push(x);
+      textTargetY.push(275);
       view.add(
-        <Rect x={x} y={baseY - 195} width={112} height={390} radius={12}
+        <Rect x={x} y={baseY - maxBarHeight / 2} width={112} height={maxBarHeight} radius={12}
           fill={'rgba(255,255,255,0.055)'} />,
       );
       view.add(
         <Rect ref={bar} x={x} y={baseY - barHeight / 2} width={112} height={barHeight}
-          radius={10} fill={index % 2 ? '#39c6b0' : roleAccent} opacity={0} />,
+          radius={10} fill={numericValue < 0 ? '#e77d67' : index % 2 ? '#39c6b0' : roleAccent} opacity={0} />,
       );
       view.add(
-        <Txt ref={text} x={x} y={baseY + 330} width={gap - 12} height={92}
+        <Txt ref={text} x={x} y={275} width={gap - 12} height={80}
           textAlign={'center'} textWrap={true} fontFamily={'Noto Sans CJK TC'}
           fontSize={25} fontWeight={700} lineHeight={1.2} fill={'#f7f8fa'} opacity={0}>
           {clean(point.label || ('項目 ' + (index + 1)), 28) + '\\n' + clean(point.display || point.value, 24)}
@@ -265,6 +273,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       textRefs.push(text);
       cardTargetX.push(x);
       cardTargetY.push(20);
+      textTargetX.push(x);
+      textTargetY.push(165);
       view.add(
         <Rect ref={node} x={x} y={54} width={58} height={58} radius={29}
           fill={roleAccent} stroke={'#fff4d6'} lineWidth={3} opacity={0} />,
@@ -352,8 +362,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       ref().x(cardTargetX[index], cardDuration),
       ref().y(cardTargetY[index], cardDuration),
       textRefs[index]().opacity(1, cardDuration),
-      textRefs[index]().x(cardTargetX[index], cardDuration),
-      textRefs[index]().y(cardTargetY[index], cardDuration),
+      textRefs[index]().x(textTargetX[index], cardDuration),
+      textRefs[index]().y(textTargetY[index], cardDuration),
     );
   })());
   const mediaCaptionJob = mediaCaptionEnabled
