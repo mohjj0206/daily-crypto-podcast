@@ -396,6 +396,10 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
             selected_visual_path,
             title=slide_data.get("visual_prompt") or slide_data.get("visual_query") or slide_data.get("title"),
             visual_type=visual_type,
+            motion=(
+                slide_data.get("notebooklm_motion")
+                if notebooklm_slide_path and not broll_path else ""
+            ),
         )
         if use_visual_panel else ""
     )
