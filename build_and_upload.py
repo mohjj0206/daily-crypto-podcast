@@ -14,7 +14,7 @@ import broll_engine
 import youtube_uploader
 import daily_learner
 from scripts.production_research import run_daily_research_assist
-from scripts.notebooklm_studio import attach_notebooklm_studio_pages
+from scripts.notebooklm_studio import attach_notebooklm_studio_pages, write_studio_report
 from scripts.production import is_test_mode, youtube_upload_enabled
 from scripts.orchestrator import require_publish_ready
 from media.broll_policy import format_broll_attribution
@@ -157,6 +157,7 @@ def main():
             studio_report["pages"] = pages
             matches = attach_notebooklm_studio_pages(sdata.get("visual_slides") or [], studio_report)
             print("[NotebookLM Studio] Daily scene matches: {}".format(len(matches)))
+            write_studio_report(studio_report, "daily")
     editorial_chart_dir = tempfile.TemporaryDirectory(prefix="daily_editorial_charts_")
     for slide_index, slide in enumerate(sdata.get("visual_slides") or [], 1):
         chart_spec = slide.get("chart_spec") if isinstance(slide, dict) else None
