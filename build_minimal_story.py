@@ -15,6 +15,7 @@ import os
 import re
 import subprocess
 import tempfile
+from contextlib import nullcontext
 from datetime import datetime, timedelta, timezone
 from concurrent.futures import ThreadPoolExecutor
 
@@ -1582,8 +1583,9 @@ def render_main_story(story, production_core=None):
     story_layout_audit_path = "story_slide_layout_audit.jsonl"
     with open(story_layout_audit_path, "w", encoding="utf-8"):
         pass
-    with sync_playwright() as playwright:
-        revideo_enabled = os.getenv("REVIDEO_ENABLED", "false").strip().lower() in {"1", "true", "yes", "on"}
+    revideo_enabled = os.getenv("REVIDEO_ENABLED", "false").strip().lower() in {"1", "true", "yes", "on"}
+    playwright_context = nullcontext(None) if revideo_enabled else sync_playwright()
+    with playwright_context as playwright:
         browser = None if revideo_enabled else playwright.chromium.launch(
             headless=True,
             args=[
