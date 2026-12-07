@@ -42,10 +42,9 @@ class NotebookLMStudioTests(unittest.TestCase):
             matches = match_studio_pages_to_scenes(slides, pages)
             self.assertEqual(len(matches), 1)
             self.assertEqual(slides[0]["notebooklm_slide_path"], image.name)
-            self.assertEqual(
-                slides[0]["notebooklm_slide_sha256"],
-                hashlib.sha256(open(image.name, "rb").read()).hexdigest(),
-            )
+            with open(image.name, "rb") as image_file:
+                expected_sha256 = hashlib.sha256(image_file.read()).hexdigest()
+            self.assertEqual(slides[0]["notebooklm_slide_sha256"], expected_sha256)
             self.assertEqual(slides[0]["composition"], "split_panel")
             self.assertEqual(slides[0]["dialogue"][0]["text"], original_dialogue)
             self.assertNotIn("notebooklm_slide_path", slides[1])
