@@ -11,7 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 
 
-REVIDEO_RENDERER_VERSION = "revideo-0.11.0-scene-v1"
+REVIDEO_RENDERER_VERSION = "revideo-0.11.0-scene-v2"
 
 
 def _text(value, limit=220):
@@ -199,6 +199,13 @@ def _media_type(path):
 
 
 def _copy_media(engine_dir, source):
+    """Stage media as browser-decodable assets served by Vite.
+
+    Revideo 0.11's FFmpeg decoder uses its HMR-only ImageCommunication path,
+    which is unavailable in production headless rendering. Normalize every
+    video to silent H.264 MP4 and load it through Vite's public URL so the
+    production WebCodecs decoder can read it.
+    """
     if not source or not os.path.isfile(source):
         return None
     kind = _media_type(source)
@@ -212,26 +219,33 @@ def _copy_media(engine_dir, source):
     digest = digest_builder.hexdigest()[:16]
     target_dir = engine_dir / "public" / "production-assets"
     target_dir.mkdir(parents=True, exist_ok=True)
+
+    if kind == "video":
+        # Always normalize the container/codec; extensions alone do not prove
+        # that Chromium can decode an asset. No source audio enters the render.
+        target = target_dir / (digest + ".mp4")
+        if not target.is_file() or target.stat().st_size < 1024:
+            normalized = target_dir / (digest + ".normalized.mp4")
+            command = [
+                "ffmpeg", "-y", "-i", str(source), "-map", "0:v:0",
+                "-vf", "scale=w='min(1920,iw)':h='min(1080,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2",
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+                "-pix_fmt", "yuv420p", "-an", "-movflags", "+faststart",
+                str(normalized),
+            ]
+            try:
+                subprocess.run(command, check=True, capture_output=True, timeout=180)
+                if not normalized.is_file() or normalized.stat().st_size < 1024:
+                    raise RuntimeError("FFmpeg did not produce a usable normalized B-roll MP4.")
+                normalized.replace(target)
+            finally:
+                normalized.unlink(missing_ok=True)
+        return "/production-assets/" + target.name
+
     target = target_dir / (digest + source.suffix.lower())
     if not target.exists():
         shutil.copy2(source, target)
-    if kind == "video":
-        # A previous interrupted render may leave the hashed file behind.
-        # Re-strip audio on every use so no source soundtrack reaches the final mix.
-        silent_target = target.with_name(target.stem + ".silent" + target.suffix)
-        command = ["ffmpeg", "-y", "-i", str(target), "-map", "0:v:0", "-an", "-c:v", "copy"]
-        if target.suffix.lower() == ".mp4":
-            command.extend(["-movflags", "+faststart"])
-        command.append(str(silent_target))
-        subprocess.run(command, check=True, capture_output=True, timeout=120)
-        silent_target.replace(target)
-    # Revideo's ffmpeg decoder resolves video sources as filesystem paths.
-    # A Vite public URL works for images, but is incorrectly treated as an
-    # absolute filesystem path by ffprobe for <Video decoder="ffmpeg">.
-    if kind == "video":
-        return str(target.resolve())
     return "/production-assets/" + target.name
-
 
 @lru_cache(maxsize=1)
 def _chromium_path():
