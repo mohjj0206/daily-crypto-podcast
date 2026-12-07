@@ -37,6 +37,19 @@ class RevideoRendererTests(unittest.TestCase):
         self.assertEqual(payload["left"], ["鏈上使用量增加"])
         self.assertEqual(payload["right"], ["代幣價值捕捉有限"])
 
+    def test_comparison_layout_preserves_authored_side_headings(self):
+        payload = _scene_payload({
+            "layout": "versus_clash",
+            "visual_elements": {
+                "left_title": "公鏈使用量",
+                "left_points": ["穩定幣交易增加"],
+                "right_title": "代幣價值捕捉",
+                "right_points": ["手續費未必回流代幣"],
+            },
+        }, 8)
+        self.assertEqual(payload["leftTitle"], "公鏈使用量")
+        self.assertEqual(payload["rightTitle"], "代幣價值捕捉")
+
     def test_visual_director_motion_and_beat_are_forwarded_to_renderer(self):
         payload = _scene_payload({
             "title": "資金流向",
