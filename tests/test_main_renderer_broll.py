@@ -47,6 +47,15 @@ class DailyBrollQueryTests(unittest.TestCase):
         self.assertIn("loan", query)
         self.assertNotIn("mining", query)
 
+    def test_institutional_scene_gets_specific_investor_footage_query(self):
+        from presentation import assign_broll_query
+        query = assign_broll_query({
+            "title": "提到機構",
+            "body": "機構資金正在觀望，投資人評估風險。",
+        })
+        self.assertIn("institutional investors", query)
+        self.assertNotIn("financial market chart", query)
+
     def test_generic_authored_query_is_replaced_by_specific_scene_context(self):
         presentation = FakePresentation(
             "crypto market sentiment analytics, fear and greed index trading screen, cryptocurrency trader reaction"
