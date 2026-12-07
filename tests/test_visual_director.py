@@ -50,6 +50,8 @@ class VisualDirectorTests(unittest.TestCase):
         self.assertIn('"visual_direction": planned_item.get("visual_direction")', source)
         self.assertIn('"narrative_role": planned_item.get("narrative_role")', source)
         self.assertIn('"visual_beat": planned_item.get("visual_beat")', source)
+        self.assertIn("studio_visual_eligible", source)
+        self.assertIn('"composition": slide_composition', source)
 
     def test_notebooklm_asset_is_marked_as_reference_not_replacement(self):
         scene = {"big": "ETF 資金流", "notebooklm_slide_path": "/tmp/slide.png"}
