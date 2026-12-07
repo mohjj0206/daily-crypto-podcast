@@ -14,6 +14,7 @@ import broll_engine
 import youtube_uploader
 import daily_learner
 from scripts.production_research import run_daily_research_assist
+from scripts.notebooklm_studio import attach_notebooklm_studio_pages
 from scripts.production import is_test_mode, youtube_upload_enabled
 from scripts.orchestrator import require_publish_ready
 from media.broll_policy import format_broll_attribution
@@ -136,6 +137,26 @@ def main():
     }, ensure_ascii=False))
     print("[3/5] 呼叫 Gemini 生成雙人對話腳本與摘要...")
     sdata = script_writer.generate_script(mdata, dca_data, config)
+    studio_report = research_report.get("notebooklm_studio") or {}
+    # Daily only borrows Studio pages whose text matches a specific narrated scene.
+    studio_report["pages"] = []
+    studio_asset_path = "notebooklm_studio/daily"
+    if studio_report.get("status") == "success" and os.path.isdir(studio_asset_path):
+        import fitz
+        pdf_path = studio_report.get("pdf_path")
+        if pdf_path and os.path.isfile(pdf_path):
+            document = fitz.open(pdf_path)
+            pages = []
+            for page_index, page in enumerate(document):
+                image_path = os.path.join(studio_asset_path, "page_{:02d}.png".format(page_index + 1))
+                if os.path.isfile(image_path):
+                    pages.append({"page": page_index + 1, "text": page.get_text("text") or "",
+                                  "title": next((line.strip() for line in (page.get_text("text") or "").splitlines() if line.strip()), ""),
+                                  "image_path": image_path})
+            document.close()
+            studio_report["pages"] = pages
+            matches = attach_notebooklm_studio_pages(sdata.get("visual_slides") or [], studio_report)
+            print("[NotebookLM Studio] Daily scene matches: {}".format(len(matches)))
     editorial_chart_dir = tempfile.TemporaryDirectory(prefix="daily_editorial_charts_")
     for slide_index, slide in enumerate(sdata.get("visual_slides") or [], 1):
         chart_spec = slide.get("chart_spec") if isinstance(slide, dict) else None
