@@ -14,9 +14,16 @@
 - 依既有來源網址與研究包 SHA-256 名稱去重，避免每次重複灌入。
 - 匯出同步報告，記錄新增、略過、失敗及來源處理狀態，並在 Actions 執行摘要附上可直接貼入 NotebookLM 的研究指令。
 
-**重要能力邊界：** 目前公開預覽 API 文件支援建立/管理 Notebook 與來源，不代表支援透過 API 對 NotebookLM 提問、讀取回答或產生 Audio Overview。本整合不會假稱這些功能已自動化。匯入完成後，請在 NotebookLM 介面使用來源進行研究與交叉比對，再將確認過的研究成果用於節目腳本。
+**重要能力邊界：** NotebookLM 公開預覽 API 目前提供 Notebook／Source 管理，尚不能透過 API 自動提問或讀取 NotebookLM 的回答。因此正式製片不會假稱 Gemini 報告是 NotebookLM 的回答。
 
-這是獨立的研究匯入流程，不會阻塞或改寫 Daily、Mini Story 的正式渲染與 YouTube 上傳工作。待實際驗證 API 與來源處理穩定後，再評估是否將同步步驟接到正式製片流程。
+## Daily 與 Mini Story 正式製片整合
+
+- Daily：抓取當集行情與新聞後，先將當集資料包及參考網址同步至 NotebookLM（若已設定 OAuth Secrets），並使用專案既有 AI Provider 對同一份輸入資料產生結構化研究核對摘要。摘要會加入 Daily 總編輯提示，協助腳本辨識事實、分析、反方解釋、資料缺口及待查證主張。
+- Mini Story：讀取 `CHATGPT.TXT` 與已核准的 `CHATGPT_MINI_STORY.json` 後，同步研究資料至 NotebookLM，並產生口播主張核對報告。既有 SHA-256、章節覆蓋與口播驗證仍是正式腳本門檻；研究輔助不會擅自改寫、縮短或覆蓋使用者原稿。
+- 研究整理失敗或 NotebookLM API 暫時不可用時，會留下狀態報告並繼續原本製片流程，不會因為研究輔助服務中斷而阻止影片產出。
+- 每次影片工作會輸出 `daily_research_assist.json/.md` 或 `mini_story_research_assist.json/.md` 報告；不需要登入 NotebookLM 或手動貼研究指令。
+
+**誠實標示：** 自動研究核對報告由專案既有 Gemini／OpenRouter AI Provider 根據本集輸入資料產生；NotebookLM 負責保存同一批來源。除非 Google 未來公開支援問答 API，否則不能宣稱報告是 NotebookLM 直接生成或已讀取 NotebookLM 的回答。
 
 ## Google 帳號與 OAuth 設定
 
