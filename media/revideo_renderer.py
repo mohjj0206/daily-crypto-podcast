@@ -179,9 +179,13 @@ def _select_source_media(scene_data, broll_path=None):
     )
     media_role = (
         "broll" if broll_path else
-        "notebooklm" if selected_source == "notebooklm_studio" else
-        "chart" if scene_data.get("chart_path") and source_media == scene_data.get("chart_path") else
-        "notebooklm" if not has_selected_asset and source_media == scene_data.get("notebooklm_slide_path") else
+        "notebooklm" if source_media and selected_source == "notebooklm_studio" else
+        "chart" if source_media and scene_data.get("chart_path") and source_media == scene_data.get("chart_path") else
+        "notebooklm" if (
+            source_media and not has_selected_asset
+            and scene_data.get("notebooklm_slide_path")
+            and source_media == scene_data.get("notebooklm_slide_path")
+        ) else
         "native"
     )
     return source_media, media_role
