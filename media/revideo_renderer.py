@@ -143,7 +143,7 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
     fps = 30
     target_duration = (
         max(1, int(frame_count)) / float(fps)
-        if frame_count is not None else max(1.0, float(duration))
+        if frame_count is not None else max(1.0 / fps, float(duration))
     )
     payload = {
         "scene": _scene_payload(slide, target_duration, media_url),
