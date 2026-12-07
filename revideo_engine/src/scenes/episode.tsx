@@ -65,6 +65,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         src={scene.media}
         decoder={decoder}
         play={true}
+        loop={true}
+        volume={0}
         size={['100%', '100%']}
       />,
     );
