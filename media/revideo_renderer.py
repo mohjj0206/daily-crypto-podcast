@@ -1,4 +1,6 @@
 """Production adapter for Revideo's headless, scene-driven renderer."""
+REVIDEO_RENDERER_VERSION = "revideo-0.11.0-scene-v1"
+
 import hashlib
 from functools import lru_cache
 import json
@@ -254,6 +256,7 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
         "slide": int(slide_index),
         "passed": True,
         "renderer": "revideo",
+        "renderer_version": REVIDEO_RENDERER_VERSION,
         "slide_metadata": {"effective_layout": layout, "renderer": "revideo"},
         "typography": {"title_font_size": 58, "text_engine": "revideo"},
         "occupancy": {
