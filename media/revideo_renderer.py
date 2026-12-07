@@ -381,6 +381,7 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
                 else "declared_scene_style_not_pixel_sampling"
             ),
             "ocr_word_count": pixel_audit.get("ocr_word_count", 0),
+            "ocr_text_items": pixel_audit.get("ocr_text_items", []),
             "ocr_confidence_mean": pixel_audit.get("ocr_confidence_mean"),
             "minimum_glyph_height_px_estimate": pixel_audit.get("minimum_glyph_height_px_estimate"),
             "median_glyph_height_px_estimate": pixel_audit.get("median_glyph_height_px_estimate"),
