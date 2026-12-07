@@ -99,7 +99,9 @@ def audit_revideo_pixels(video_path, duration_seconds, *, media_role="native",
             result["warnings"].append("text_overlaps_bottom_subtitle_safe_zone")
         if result["small_text_count"]:
             result["warnings"].append("small_text_detected")
-        result["passed"] = bool(boxes) if is_native else not result["edge_risk"]
+        result["passed"] = (
+            bool(boxes) if is_native else True
+        ) and not result["edge_risk"] and not result["subtitle_safe_zone_overlap"]
         return result
     except (OSError, subprocess.SubprocessError, ValueError) as error:
         result["warnings"].append("pixel_audit_unavailable:" + type(error).__name__)
