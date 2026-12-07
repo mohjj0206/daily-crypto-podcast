@@ -30,6 +30,10 @@ jobs:
         env:
           NOTEBOOKLM_AUTH_JSON: ${{ secrets.NOTEBOOKLM_AUTH_JSON }}
           NOTEBOOKLM_NOTEBOOK_ID: ${{ secrets.NOTEBOOKLM_NOTEBOOK_ID }}
+          NOTEBOOKLM_CLIENT_ID: ${{ secrets.NOTEBOOKLM_CLIENT_ID }}
+          NOTEBOOKLM_CLIENT_SECRET: ${{ secrets.NOTEBOOKLM_CLIENT_SECRET }}
+          NOTEBOOKLM_REFRESH_TOKEN: ${{ secrets.NOTEBOOKLM_REFRESH_TOKEN }}
+          NOTEBOOKLM_PROJECT_ID: ${{ secrets.NOTEBOOKLM_PROJECT_ID }}
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -37,10 +41,34 @@ jobs:
           import os
           from pathlib import Path
           from scripts.notebooklm_query import ask_notebooklm_research
+          from scripts.notebooklm_sync import NotebookClient, refresh_access_token
 
           notebook = os.environ.get("NOTEBOOKLM_NOTEBOOK_ID", "").strip()
-          if not notebook:
-              raise SystemExit("Missing NOTEBOOKLM_NOTEBOOK_ID repository secret.")
+          official_values = {
+              "NOTEBOOKLM_CLIENT_ID": os.environ.get("NOTEBOOKLM_CLIENT_ID", "").strip(),
+              "NOTEBOOKLM_CLIENT_SECRET": os.environ.get("NOTEBOOKLM_CLIENT_SECRET", "").strip(),
+              "NOTEBOOKLM_REFRESH_TOKEN": os.environ.get("NOTEBOOKLM_REFRESH_TOKEN", "").strip(),
+              "NOTEBOOKLM_PROJECT_ID": os.environ.get("NOTEBOOKLM_PROJECT_ID", "").strip(),
+          }
+          missing = [name for name, value in official_values.items() if not value]
+          if not notebook or missing:
+              raise SystemExit(
+                  "Missing NotebookLM notebook/official API secrets: "
+                  + ", ".join((["NOTEBOOKLM_NOTEBOOK_ID"] if not notebook else []) + missing)
+              )
+          access_token = refresh_access_token(
+              official_values["NOTEBOOKLM_CLIENT_ID"],
+              official_values["NOTEBOOKLM_CLIENT_SECRET"],
+              official_values["NOTEBOOKLM_REFRESH_TOKEN"],
+          )
+          official_client = NotebookClient(
+              notebook, access_token, official_values["NOTEBOOKLM_PROJECT_ID"]
+          )
+          official_sources = official_client.list_sources()
+          print(json.dumps({
+              "official_api_status": "success",
+              "official_source_count": len(official_sources or []),
+          }, ensure_ascii=False))
           result = ask_notebooklm_research(
               notebook,
               "請只根據本筆記本目前已匯入的來源，以繁體中文簡短說明："
@@ -48,6 +76,8 @@ jobs:
               "若來源尚未完成處理或無法確認，請直接說明。",
           )
           safe = {
+              "official_api_status": "success",
+              "official_source_count": len(official_sources or []),
               "status": result.get("status"),
               "reason": result.get("reason", ""),
               "answer_present": bool(result.get("answer")),
