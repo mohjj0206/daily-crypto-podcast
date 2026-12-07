@@ -8,12 +8,16 @@ class NotebookLmQualityTests(unittest.TestCase):
     def test_complete_cited_report_passes(self):
         report = {
             "core_question": "ETF 資金流是否轉弱？",
+            "source_inventory": [],
+            "event_timeline": [],
             "evidence_facts": [{"claim": "資金流", "value": "42", "source": "來源 A"}],
             "analysis": [],
             "claims_to_verify": [],
             "source_conflicts": [],
             "editorial_recommendations": [],
             "do_not_state_as_fact": [],
+            "alternative_scenarios": [],
+            "watchlist": [],
         }
         result = evaluate_research_quality(report, [{"source_id": "source-1"}])
         self.assertEqual(result["status"], "pass")
