@@ -8,6 +8,10 @@ on:
       - "Dockerfile"
       - "requirements.txt"
       - ".github/workflows/build-production-image.yml"
+      - "revideo_engine/**"
+      - "media/revideo_renderer.py"
+      - "media/story_capture.py"
+      - "scripts/revideo_smoke_test.py"
   pull_request:
     branches:
       - main
@@ -15,6 +19,10 @@ on:
       - "Dockerfile"
       - "requirements.txt"
       - ".github/workflows/build-production-image.yml"
+      - "revideo_engine/**"
+      - "media/revideo_renderer.py"
+      - "media/story_capture.py"
+      - "scripts/revideo_smoke_test.py"
   workflow_dispatch:
 
 concurrency:
@@ -71,14 +79,31 @@ jobs:
           IMAGE: ${{ env.IMAGE_NAME }}:production
         run: |
           set -euo pipefail
-          docker run --rm "$IMAGE" bash -lc '
+          docker run --rm -v "$GITHUB_WORKSPACE:/workspace" -w /workspace "$IMAGE" bash -lc '
             python -c "import torch, torchvision, open_clip, faster_whisper, playwright; print(\"Python ML and browser packages: OK\")"
             ffmpeg -version | head -n 1
             gh --version | head -n 1
             node --version
             copilot --version
             python -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); b=p.chromium.launch(headless=True); b.close(); p.stop(); print(\"Chromium launch: OK\")"
+            ln -s "$(npm root -g)" /workspace/node_modules
+            python -m py_compile media/revideo_renderer.py scripts/revideo_smoke_test.py
+            node --check revideo_engine/render.mjs
+            python -m unittest discover -s tests -p "test_revideo_renderer.py"
+            python scripts/revideo_smoke_test.py
           '
+
+      - name: Upload Revideo headless render proof
+        if: ${{ github.event_name == 'pull_request' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: revideo-headless-render-smoke
+          path: |
+            revideo_smoke_image.mp4
+            revideo_smoke_video_broll.mp4
+            revideo_smoke_audit.jsonl
+          if-no-files-found: error
+          retention-days: 3
 
   container-runtime-smoke:
     if: ${{ github.event_name == 'push' }}
