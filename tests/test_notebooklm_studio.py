@@ -1,0 +1,82 @@
+"""Regression tests for optional NotebookLM Studio scene assets."""
+import os
+import tempfile
+import unittest
+
+from scripts.notebooklm_studio import (
+    attach_notebooklm_studio_pages,
+    generate_notebooklm_studio_deck,
+    match_studio_pages_to_scenes,
+)
+
+
+class NotebookLMStudioTests(unittest.TestCase):
+    def test_only_relevant_page_is_attached_and_narration_is_untouched(self):
+        with tempfile.NamedTemporaryFile(suffix=".png") as image:
+            image.write(b"image")
+            image.flush()
+            slides = [
+                {
+                    "big": "量子電腦威脅比特幣簽章",
+                    "lines": ["橢圓曲線密碼學", "量子演算法"],
+                    "dialogue": [{"role": "男", "text": "量子電腦可能影響橢圓曲線簽章。"}],
+                    "composition": "full_bleed",
+                },
+                {
+                    "big": "市場情緒與價格",
+                    "lines": ["恐慌指數"],
+                    "dialogue": [{"role": "女", "text": "市場價格出現波動。"}],
+                },
+            ]
+            original_dialogue = slides[0]["dialogue"][0]["text"]
+            pages = [
+                {
+                    "page": 3,
+                    "title": "量子電腦與橢圓曲線簽章",
+                    "text": "量子電腦 橢圓曲線簽章 量子演算法 比特幣密碼學",
+                    "image_path": image.name,
+                }
+            ]
+            matches = match_studio_pages_to_scenes(slides, pages)
+            self.assertEqual(len(matches), 1)
+            self.assertEqual(slides[0]["notebooklm_slide_path"], image.name)
+            self.assertEqual(slides[0]["composition"], "split_panel")
+            self.assertEqual(slides[0]["dialogue"][0]["text"], original_dialogue)
+            self.assertNotIn("notebooklm_slide_path", slides[1])
+
+    def test_page_is_not_reused_for_multiple_scenes(self):
+        with tempfile.NamedTemporaryFile(suffix=".png") as image:
+            image.write(b"image")
+            image.flush()
+            slides = [
+                {"big": "比特幣橢圓曲線簽章", "lines": ["量子電腦威脅"]},
+                {"big": "量子電腦影響橢圓曲線", "lines": ["比特幣簽章"]},
+            ]
+            pages = [{
+                "page": 1, "title": "量子電腦", "text": "比特幣橢圓曲線簽章量子電腦威脅",
+                "image_path": image.name,
+            }]
+            matches = match_studio_pages_to_scenes(slides, pages)
+            self.assertEqual(len(matches), 1)
+
+    def test_studio_is_skipped_when_disabled(self):
+        old = os.environ.get("NOTEBOOKLM_STUDIO_SLIDES_ENABLED")
+        os.environ["NOTEBOOKLM_STUDIO_SLIDES_ENABLED"] = "false"
+        try:
+            result = generate_notebooklm_studio_deck("nb", ["source"], "daily", "test")
+            self.assertEqual(result["status"], "disabled")
+        finally:
+            if old is None:
+                os.environ.pop("NOTEBOOKLM_STUDIO_SLIDES_ENABLED", None)
+            else:
+                os.environ["NOTEBOOKLM_STUDIO_SLIDES_ENABLED"] = old
+
+    def test_failed_studio_report_does_not_change_slides(self):
+        slides = [{"big": "既有投影片", "lines": ["原有內容"]}]
+        result = attach_notebooklm_studio_pages(slides, {"status": "unavailable", "pages": []})
+        self.assertEqual(result, [])
+        self.assertNotIn("notebooklm_slide_path", slides[0])
+
+
+if __name__ == "__main__":
+    unittest.main()
