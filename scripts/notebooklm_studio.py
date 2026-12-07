@@ -42,8 +42,40 @@ def _scene_text(slide):
     return " ".join(str(part or "") for part in parts if part)
 
 
-def match_studio_pages_to_scenes(slides, pages, *, threshold=0.22, min_overlap=8):
-    """Attach each relevant Studio page to at most one scene; never edit narration."""
+def _score_page_for_scene(slide, page):
+    """Score a Studio page against a scene using title + evidence coverage.
+
+    Page coverage rewards a page whose meaningful text is represented by the
+    scene; title coverage prevents long narration from matching on generic
+    incidental words alone. Scene coverage is retained as a precision signal.
+    """
+    scene_text = _scene_text(slide)
+    page_text = str(page.get("text") or "")
+    scene_grams = _ngrams(scene_text)
+    page_grams = _ngrams(page_text)
+    if len(scene_grams) < 8 or len(page_grams) < 8:
+        return 0.0, {}
+    overlap = scene_grams & page_grams
+    page_coverage = len(overlap) / max(1, len(page_grams))
+    scene_coverage = len(overlap) / max(1, len(scene_grams))
+    title = str(slide.get("big") or slide.get("title") or slide.get("chapter_title") or "")
+    title_grams = _ngrams(title)
+    title_coverage = (
+        len(title_grams & page_grams) / max(1, len(title_grams))
+        if len(title_grams) >= 2 else page_coverage
+    )
+    # A page must describe the scene, not merely share a generic keyword.
+    score = 0.50 * page_coverage + 0.35 * title_coverage + 0.15 * min(1.0, scene_coverage * 4)
+    return score, {
+        "page_coverage": round(page_coverage, 4),
+        "title_coverage": round(title_coverage, 4),
+        "scene_coverage": round(scene_coverage, 4),
+        "shared_bigram_count": len(overlap),
+    }
+
+
+def match_studio_pages_to_scenes(slides, pages, *, threshold=0.24, min_overlap=8):
+    """Attach relevant Studio pages once each; preserve narration and scene order."""
     scenes = slides if isinstance(slides, list) else []
     page_rows = pages if isinstance(pages, list) else []
     used_pages = set()
@@ -51,25 +83,19 @@ def match_studio_pages_to_scenes(slides, pages, *, threshold=0.22, min_overlap=8
     for scene_index, slide in enumerate(scenes):
         if not isinstance(slide, dict):
             continue
-        scene_grams = _ngrams(_scene_text(slide))
-        if len(scene_grams) < min_overlap:
-            continue
         candidates = []
         for page_index, page in enumerate(page_rows):
             if page_index in used_pages or not isinstance(page, dict):
                 continue
-            page_text = str(page.get("text") or "")
-            page_grams = _ngrams(page_text)
-            if len(page_grams) < min_overlap:
+            score, components = _score_page_for_scene(slide, page)
+            if components.get("shared_bigram_count", 0) < min_overlap:
                 continue
-            overlap = scene_grams & page_grams
-            if len(overlap) < min_overlap:
-                continue
-            score = len(overlap) / max(1, len(page_grams))
-            candidates.append((score, page_index, page))
+            candidates.append((score, page_index, page, components))
         if not candidates:
             continue
-        score, page_index, page = max(candidates, key=lambda item: (item[0], -item[1]))
+        score, page_index, page, components = max(
+            candidates, key=lambda item: (item[0], -item[1])
+        )
         if score < threshold or not page.get("image_path"):
             continue
         image_path = str(page["image_path"])
@@ -78,25 +104,29 @@ def match_studio_pages_to_scenes(slides, pages, *, threshold=0.22, min_overlap=8
         slide["notebooklm_slide_path"] = image_path
         slide["notebooklm_slide_page"] = int(page.get("page") or page_index + 1)
         slide["notebooklm_slide_score"] = round(score, 4)
+        slide["notebooklm_slide_score_components"] = components
         slide["notebooklm_slide_title"] = str(page.get("title") or "")[:120]
-        # The Studio page is an optional image fallback. Preserve chart/metric
-        # layouts and let real B-roll keep priority in the renderers.
-        layout = str(slide.get("layout") or slide.get("layout_type") or "")
+        # B-roll remains first priority. Studio pages are a secondary reference
+        # and are shown only in layouts with safe room for an editorial side panel.
+        layout = str(slide.get("layout") or slide.get("layout_type") or "").lower()
         if layout not in {
             "chart_spotlight", "versus_clash", "process_flow",
-            "timeline_visual", "bar_comparison", "metric_spotlight",
+            "timeline_visual", "timeline_steps", "bar_comparison",
+            "metric_spotlight", "data", "metrics",
         }:
             if slide.get("composition") not in {"split_panel", "side_panel"}:
                 slide["composition"] = "split_panel"
         used_pages.add(page_index)
         matches.append({
             "scene": scene_index + 1,
+            "scene_title": str(slide.get("big") or slide.get("title") or "")[:120],
             "page": slide["notebooklm_slide_page"],
             "score": slide["notebooklm_slide_score"],
+            "score_components": components,
             "title": slide["notebooklm_slide_title"],
+            "visual_role": (slide.get("visual_direction") or {}).get("narrative_role", ""),
         })
     return matches
-
 
 async def _generate_and_download(notebook_id, source_ids, output_dir, pipeline, topic):
     from notebooklm import NotebookLMClient
@@ -106,12 +136,17 @@ async def _generate_and_download(notebook_id, source_ids, output_dir, pipeline, 
     output_dir.mkdir(parents=True, exist_ok=True)
     pdf_path = output_dir / "notebooklm_studio_slides.pdf"
     instructions = (
-        "請以繁體中文製作加密資產研究簡報。只使用指定來源，不可補造數據。"
-        "以事件時間線、證據數據、因果流程、正反比較等多種版型呈現；"
-        "每頁只聚焦一個論點，保留數據單位、日期、來源與限制。"
-        "避免通用封面、重複版型、裝飾性圖示及無來源的預測。"
-        "這份簡報供《幣看深潛》編輯挑選個別頁面作視覺輔助，不是最終影片。"
-        "影片會由既有引擎重新套用頻道版型、字幕、角色與動畫。"
+        "請以繁體中文製作 Presenter Slides 風格的加密資產視覺敘事簡報。"
+        "只使用本集指定來源，不可補造數據、事件、因果或預測。"
+        "先建立故事弧線：問題／衝突、關鍵證據、機制解釋、轉折、影響與結論；"
+        "每頁只呈現一個可被口播解釋的核心論點，不要把旁白整段貼上投影片。"
+        "依內容交替使用時間線、證據主張、數據圖解、因果流程、正反比較、情境隱喻；"
+        "不同頁面要有不同構圖與視覺重心，禁止整份簡報重複同一版型。"
+        "優先使用可理解的視覺隱喻與清楚的圖表關係，避免無意義裝飾、泛用圖示、"
+        "空泛標題、堆疊條列、通用封面及沒有來源的預測。"
+        "數據必須保留日期、單位、統計口徑及來源限制；比較必須使用可比較的數據。"
+        "這份簡報供《幣看深潛》編輯逐幕挑選視覺參考，不是最終影片，也不取代原有旁白。"
+        "最終影片會由既有引擎重新套用頻道版型、字幕、雙主持人、動畫與時間軸。"
     )
     async with NotebookLMClient.from_storage(timeout=180) as client:
         task = await client.artifacts.generate_slide_deck(
