@@ -866,6 +866,32 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                 else:
                     compare_positive, compare_risk = ("", "")
 
+                notebooklm_slide_path = planned_item.get("notebooklm_slide_path")
+                studio_visual_eligible = bool(
+                    notebooklm_slide_path and not broll_path
+                    and visual_type not in ("chart", "native")
+                    and layout not in {
+                        "chart_spotlight", "metric_cards", "metric_spotlight",
+                        "bar_comparison",
+                    }
+                )
+                slide_composition = (
+                    "none" if visual_type in ("chart", "native")
+                    else "split_panel" if (
+                        studio_visual_eligible
+                        or (
+                            planned_item.get("composition") == "split_panel"
+                            and layout in {"comparison", "evidence", "process"}
+                        )
+                    )
+                    else "full_bleed"
+                )
+                visual_asset_source = (
+                    "Pixabay" if broll_path
+                    else "NotebookLM Studio" if studio_visual_eligible
+                    else "native_fallback"
+                )
+
                 slide_start = float(slide_start_times[idx])
                 main_visual_timeline.append({
                     "segment": idx,
@@ -894,14 +920,13 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "highlight_keywords": planned_item.get("highlight_keywords") or [],
                     "visual_elements": planned_item.get("visual_elements") or {},
                     "visual_type": visual_type,
-                    "composition": (
-                        "none" if visual_type in ("chart", "native")
-                        else "split_panel" if (
-                            planned_item.get("composition") == "split_panel"
-                            and layout in {"comparison", "evidence", "process"}
-                        )
-                        else "full_bleed"
-                    ),
+                    "composition": slide_composition,
+                    "visual_asset_source": visual_asset_source,
+                    "notebooklm_slide_attached": bool(notebooklm_slide_path),
+                    "notebooklm_visual_selected": studio_visual_eligible,
+                    "notebooklm_slide_page": planned_item.get("notebooklm_slide_page"),
+                    "notebooklm_slide_score": planned_item.get("notebooklm_slide_score"),
+                    "notebooklm_slide_sha256": planned_item.get("notebooklm_slide_sha256"),
                     "overlay_text": planned_item.get("overlay_text") or "",
                     "emphasis_words": planned_item.get("emphasis_words") or [],
                     "reveal_count": len(slide_reveal_map.get(idx) or []),
@@ -1071,16 +1096,10 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "insights": slide_insights,
                     "insight_labels": {"mvrv": mvrv_info.get("display_name", "MVRV Z-Score")},
                     "broll_path": broll_path,
-                    "notebooklm_slide_path": planned_item.get("notebooklm_slide_path"),
+                    "notebooklm_slide_path": notebooklm_slide_path,
+                    "layout": layout,
                     "visual_type": visual_type,
-                    "composition": (
-                        "none" if visual_type in ("chart", "native")
-                        else "split_panel" if (
-                            planned_item.get("composition") == "split_panel"
-                            and layout in {"comparison", "evidence", "process"}
-                        )
-                        else "full_bleed"
-                    ),
+                    "composition": slide_composition,
                     "visual_query": broll_query,
                     "motion": slide_motion,
                     "transition": slide_transition,
@@ -1244,6 +1263,41 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             },
         },
     )
+    studio_attached = [
+        row for row in main_visual_timeline if row.get("notebooklm_slide_attached")
+    ]
+    studio_selected = [
+        row for row in studio_attached if row.get("notebooklm_visual_selected")
+    ]
+    studio_usage_report = {
+        "schema_version": 1,
+        "pipeline": "daily",
+        "scene_count": len(main_visual_timeline),
+        "attached_scene_count": len(studio_attached),
+        "selected_scene_count": len(studio_selected),
+        "selected_scenes": [
+            {"scene": row.get("segment"), "page": row.get("notebooklm_slide_page"),
+             "score": row.get("notebooklm_slide_score")}
+            for row in studio_selected
+        ],
+        "not_selected_scenes": [
+            {"scene": row.get("segment"), "page": row.get("notebooklm_slide_page"),
+             "reason": (
+                 "Pixabay B-roll priority" if row.get("source") == "Pixabay"
+                 else "native/chart visual priority"
+             )}
+            for row in studio_attached if not row.get("notebooklm_visual_selected")
+        ],
+        "visual_priority": ["validated_pixabay_broll", "matched_notebooklm_studio", "native_visual"],
+    }
+    with open("notebooklm_visual_usage_daily.json", "w", encoding="utf-8") as handle:
+        json.dump(studio_usage_report, handle, ensure_ascii=False, indent=2)
+        handle.write("\n")
+    print("[NotebookLM Visual Usage] " + json.dumps({
+        "attached": studio_usage_report["attached_scene_count"],
+        "selected": studio_usage_report["selected_scene_count"],
+        "not_selected": len(studio_usage_report["not_selected_scenes"]),
+    }, ensure_ascii=False))
     print(
         f"[Visual QA] 主片時間軸已輸出：{len(main_visual_timeline)} 張投影片｜"
         f"最長停留 {max((item['duration_seconds'] for item in main_visual_timeline), default=0.0):.2f}s｜"
