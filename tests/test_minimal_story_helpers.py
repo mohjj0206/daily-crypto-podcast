@@ -769,6 +769,12 @@ class MiniStoryConfigurationTests(unittest.TestCase):
                 "notebooklm_slide_page": 3,
                 "notebooklm_slide_score": 0.81,
                 "notebooklm_slide_title": "SHA-256 雜湊證據",
+                "visual_direction": {
+                    "narrative_role": "evidence",
+                    "visual_beat": "evidence_reveal",
+                },
+                "narrative_role": "evidence",
+                "visual_beat": "evidence_reveal",
                 "dialogue": [("女", "量子電腦可能影響現有密碼學。")],
             }],
         }
@@ -785,6 +791,12 @@ class MiniStoryConfigurationTests(unittest.TestCase):
         self.assertEqual(page["notebooklm_slide_page"], 3)
         self.assertEqual(page["notebooklm_slide_score"], 0.81)
         self.assertEqual(page["notebooklm_slide_title"], "SHA-256 雜湊證據")
+        self.assertEqual(page["visual_direction"]["narrative_role"], "evidence")
+        self.assertEqual(page["narrative_role"], "evidence")
+        self.assertEqual(page["visual_beat"], "evidence_reveal")
+        rendered = _slide_html(page, [0.0], None, "evidence", slide_duration=5.0)
+        self.assertIn('data-narrative-role="evidence"', rendered)
+        self.assertIn('data-visual-beat="evidence_reveal"', rendered)
 
     def test_notebooklm_studio_is_selected_only_when_validated_broll_is_absent(self):
         with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as handle:
