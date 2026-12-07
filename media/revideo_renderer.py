@@ -320,9 +320,8 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
     finally:
         payload_path.unlink(missing_ok=True)
         if media_url:
-            media_file = Path(media_url)
-            if not media_file.is_absolute():
-                media_file = engine_dir / "public" / media_url.lstrip("/")
+            # media_url is always a Vite public URL, not an OS absolute path.
+            media_file = engine_dir / "public" / media_url.lstrip("/")
             media_file.unlink(missing_ok=True)
 
     if not os.path.isfile(output_path) or os.path.getsize(output_path) < 1024:
