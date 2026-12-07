@@ -1259,12 +1259,30 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         output_size_bytes=assembly_result["output_size_bytes"],
     )
 
+    # Add subtle cues not only at slide cuts but also at meaningful reveal beats.
+    # Keep the number bounded and deduplicated by the shared audio mixer.
+    sfx_cue_times = list(slide_start_times.values())
+    for slide_number, slide_config in (slides_cfg or {}).items():
+        if not isinstance(slide_config, dict):
+            continue
+        try:
+            slide_origin = float(slide_start_times.get(slide_number, 0.0))
+        except (TypeError, ValueError):
+            continue
+        for reveal_time in slide_config.get("reveal_timestamps") or []:
+            try:
+                cue = slide_origin + float(reveal_time)
+            except (TypeError, ValueError):
+                continue
+            if cue > 0:
+                sfx_cue_times.append(cue)
+
     # 6–7. Daily 與 Mini Story 共用同一個主片最終合成／驗收核心。
     actual_video_duration = intro_video_duration + speech_elapsed + outro_pause + outro_duration
     finalized = production_core.finalize_narrated_output(
         speech_path="podcast.mp3",
         mixed_audio_path="podcast_bed.mp3",
-        transition_times=slide_start_times.values(),
+        transition_times=sfx_cue_times,
         base_video_path="base.mp4",
         output_video_path="output.mp4",
         subtitle_path="subs.ass",
