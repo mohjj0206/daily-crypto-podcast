@@ -37,7 +37,7 @@ class ProductionResearchTests(unittest.TestCase):
             ["https://example.com/quantum"],
             story={"opening": [{"role": "男", "text": "這是原始口播"}]},
         )
-        self.assertIn("不得用外部記憶補造事實", prompt)
+        self.assertIn("只依據本次輸入，不可用外部記憶補造事實", prompt)
         self.assertIn("https://example.com/quantum", prompt)
         self.assertIn("這是原始口播", prompt)
         self.assertIn("不可改寫或縮短原稿", prompt)
