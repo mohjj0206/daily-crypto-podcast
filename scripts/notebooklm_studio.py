@@ -25,7 +25,7 @@ def _scene_text(slide):
     slide = slide if isinstance(slide, dict) else {}
     parts = [
         slide.get("big"), slide.get("title"), slide.get("chapter_title"),
-        slide.get("visual_prompt"), slide.get("visual_query"),
+        slide.get("visual_prompt"), slide.get("visual_query"), slide.get("body"), slide.get("content"),
     ]
     parts.extend(slide.get("lines") or slide.get("insights") or [])
     dialogue = slide.get("dialogue") or slide.get("narration") or []
