@@ -225,6 +225,11 @@ def _copy_media(engine_dir, source):
         command.append(str(silent_target))
         subprocess.run(command, check=True, capture_output=True, timeout=120)
         silent_target.replace(target)
+    # Revideo's ffmpeg decoder resolves video sources as filesystem paths.
+    # A Vite public URL works for images, but is incorrectly treated as an
+    # absolute filesystem path by ffprobe for <Video decoder="ffmpeg">.
+    if kind == "video":
+        return str(target.resolve())
     return "/production-assets/" + target.name
 
 
@@ -301,7 +306,10 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
     finally:
         payload_path.unlink(missing_ok=True)
         if media_url:
-            (engine_dir / "public" / media_url.lstrip("/")).unlink(missing_ok=True)
+            media_file = Path(media_url)
+            if not media_file.is_absolute():
+                media_file = engine_dir / "public" / media_url.lstrip("/")
+            media_file.unlink(missing_ok=True)
 
     if not os.path.isfile(output_path) or os.path.getsize(output_path) < 1024:
         raise RuntimeError("Revideo did not produce a usable slide MP4.")
