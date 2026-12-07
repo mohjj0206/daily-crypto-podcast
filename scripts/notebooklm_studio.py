@@ -4,6 +4,7 @@ NotebookLM pages are auxiliary visual assets. They never replace narration,
 the channel slide renderer, subtitles, mascots, or the existing B-roll pipeline.
 """
 import asyncio
+import hashlib
 import json
 import os
 import re
@@ -102,6 +103,9 @@ def match_studio_pages_to_scenes(slides, pages, *, threshold=0.24, min_overlap=8
         if not os.path.isfile(image_path) or os.path.getsize(image_path) <= 0:
             continue
         slide["notebooklm_slide_path"] = image_path
+        slide["notebooklm_slide_sha256"] = hashlib.sha256(
+            Path(image_path).read_bytes()
+        ).hexdigest()
         slide["notebooklm_slide_page"] = int(page.get("page") or page_index + 1)
         slide["notebooklm_slide_score"] = round(score, 4)
         slide["notebooklm_slide_score_components"] = components
@@ -122,6 +126,7 @@ def match_studio_pages_to_scenes(slides, pages, *, threshold=0.24, min_overlap=8
             "scene_title": str(slide.get("big") or slide.get("title") or "")[:120],
             "page": slide["notebooklm_slide_page"],
             "score": slide["notebooklm_slide_score"],
+            "sha256": slide["notebooklm_slide_sha256"],
             "score_components": components,
             "title": slide["notebooklm_slide_title"],
             "visual_role": (slide.get("visual_direction") or {}).get("narrative_role", ""),
