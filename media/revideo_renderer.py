@@ -41,6 +41,28 @@ def _items(value, limit=4):
     return result
 
 
+def _chart_payload(value):
+    if not isinstance(value, dict):
+        return {"unit": "", "points": []}
+    points = []
+    for item in value.get("points") or value.get("data") or value.get("bars") or []:
+        if not isinstance(item, dict):
+            continue
+        number = item.get("value", item.get("numeric_value", item.get("y")))
+        try:
+            number = float(number)
+        except (TypeError, ValueError):
+            continue
+        if not math.isfinite(number):
+            continue
+        points.append({
+            "label": _text(item.get("label") or item.get("name") or item.get("x"), 28),
+            "value": number,
+            "display": _text(item.get("display") or item.get("formatted_value") or number, 24),
+        })
+    return {"unit": _text(value.get("unit"), 18), "points": points[:5]}
+
+
 def _layout(scene):
     direction = scene.get("visual_direction") or {}
     return str(
@@ -106,6 +128,7 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_
         ),
         "supporting": _items(supporting_source, 4),
         "cards": _items(cards),
+        "chart": _chart_payload(scene.get("chart")),
         "steps": _items(steps),
         "events": _items(events),
         "left": [_text(item, 90) for item in left[:3]] if isinstance(left, list) else [],
@@ -174,14 +197,16 @@ def _copy_media(engine_dir, source):
     target = target_dir / (digest + source.suffix.lower())
     if not target.exists():
         shutil.copy2(source, target)
-        if kind == "video":
-            silent_target = target.with_name(target.stem + ".silent" + target.suffix)
-            command = ["ffmpeg", "-y", "-i", str(target), "-an", "-c:v", "copy"]
-            if target.suffix.lower() == ".mp4":
-                command.extend(["-movflags", "+faststart"])
-            command.append(str(silent_target))
-            subprocess.run(command, check=True, capture_output=True, timeout=120)
-            silent_target.replace(target)
+    if kind == "video":
+        # A previous interrupted render may leave the hashed file behind.
+        # Re-strip audio on every use so no source soundtrack reaches the final mix.
+        silent_target = target.with_name(target.stem + ".silent" + target.suffix)
+        command = ["ffmpeg", "-y", "-i", str(target), "-map", "0:v:0", "-an", "-c:v", "copy"]
+        if target.suffix.lower() == ".mp4":
+            command.extend(["-movflags", "+faststart"])
+        command.append(str(silent_target))
+        subprocess.run(command, check=True, capture_output=True, timeout=120)
+        silent_target.replace(target)
     return "/production-assets/" + target.name
 
 
