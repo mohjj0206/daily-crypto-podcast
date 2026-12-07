@@ -242,7 +242,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         <Txt ref={text} x={x} y={275} width={gap - 12} height={80}
           textAlign={'center'} textWrap={true} fontFamily={'Noto Sans CJK TC'}
           fontSize={25} fontWeight={700} lineHeight={1.2} fill={'#f7f8fa'} opacity={0}>
-          {clean(point.label || ('項目 ' + (index + 1)), 28) + '\\n' + clean(point.display || point.value, 24)}
+          {clean(point.label || ('項目 ' + (index + 1)), 28) + '\n' + clean(point.display || point.value, 24)}
         </Txt>,
       );
     });
