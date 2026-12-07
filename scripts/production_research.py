@@ -185,6 +185,12 @@ def run_research_assist(pipeline,title,source_text,story=None):
         key: value for key, value in notebook_query.items()
         if key not in ("answer", "research")
     }
+    if notebook_query.get("answer"):
+        report["notebooklm_attempt"] = {
+            "status": notebook_query.get("status"),
+            "answer": notebook_query.get("answer"),
+            "references": notebook_query.get("references", []),
+        }
     if notebook_query.get("status") == "success":
         report["research"] = notebook_query.get("research") or {}
         report["notebooklm_answer"] = notebook_query.get("answer", "")
@@ -223,10 +229,12 @@ def run_research_assist(pipeline,title,source_text,story=None):
     for x in data.get("claims_to_verify") or []: lines.append("- {}｜{}".format(x.get("claim"),x.get("why")))
     lines.extend(["","## 編輯建議"]); lines.extend("- "+str(x) for x in data.get("editorial_recommendations") or [])
     lines.extend(["","## 不應當成事實播報"]); lines.extend("- "+str(x) for x in data.get("do_not_state_as_fact") or [])
-    if report.get("notebooklm_answer"):
-        lines.extend(["", "## NotebookLM 來源式回答", report["notebooklm_answer"]])
-        lines.extend(["", "### NotebookLM 來源引用"])
-        for reference in report.get("notebooklm_citations") or []:
+    notebook_attempt=report.get("notebooklm_attempt") or {}
+    if notebook_attempt.get("answer"):
+        lines.extend(["", "## NotebookLM 來源式回答",
+                      "- 問答狀態："+str(notebook_attempt.get("status")),
+                      str(notebook_attempt["answer"]), "", "### NotebookLM 來源引用"])
+        for reference in notebook_attempt.get("references") or []:
             lines.append("- "+json.dumps(reference,ensure_ascii=False,default=str))
     lines.extend(["", "## 研究服務狀態",
                   "- NotebookLM 問答："+str(report.get("notebooklm_query",{}).get("status","unknown")),
