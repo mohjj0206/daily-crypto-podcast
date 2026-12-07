@@ -108,11 +108,18 @@ def ask_notebooklm_research(
                 "reason": "NotebookLM returned an empty answer",
                 "references": result.get("references", []),
             }
+        references = result.get("references", [])
+        status = (
+            "success" if parsed_answer is not None and references
+            else "unstructured" if parsed_answer is None
+            else "uncited"
+        )
         return {
-            "status": "success" if parsed_answer is not None else "unstructured",
+            "status": status,
             "answer": answer,
             "research": parsed_answer or {},
-            "references": result.get("references", []),
+            "references": references,
+            "citation_count": len(references),
             "conversation_id": result.get("conversation_id"),
         }
     except Exception as error:
