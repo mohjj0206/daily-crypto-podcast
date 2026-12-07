@@ -90,7 +90,7 @@ def _narrative_role(scene, text, index, total):
         return "payoff"
     if any(word in text for word in ("然而", "但是", "相反", "反過來", "另一面", "反方", "代價")):
         return "counterpoint"
-    if any(word in text for word in ("如何運作", "機制", "流程", "步驟", "原理", "傳導")):
+    if scene.get("flow_steps") or any(word in text for word in ("如何運作", "機制", "流程", "步驟", "原理", "傳導")):
         return "mechanism"
     if any(word in text for word in ("證據", "數據", "研究指出", "報告顯示", "統計", "資料顯示", "百分比")):
         return "evidence"
