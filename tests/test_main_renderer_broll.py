@@ -58,7 +58,7 @@ class DailyBrollQueryTests(unittest.TestCase):
             "evidence",
             presentation,
         )
-        self.assertIn("fear and greed", query)
+        self.assertIn("sentiment", query)
         self.assertNotIn("financial market chart", query)
 
     def test_full_spoken_dialogue_is_used_to_rebuild_missing_query(self):
