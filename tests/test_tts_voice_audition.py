@@ -8,12 +8,16 @@ MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 
 class TTSVoiceAuditionTests(unittest.TestCase):
-    def test_four_isolated_comparison_variants(self):
+    def test_four_voice_comparison_variants_all_target_1_2x(self):
         self.assertEqual(set(MODULE.VARIANTS), {
-            "A_google_native_1_2x", "B_google_native_1_0x",
-            "C_google_pitch_preserved_1_2x", "D_google_semantic_pauses",
-            "E_chirp3_orus_kore_1_2x", "F_chirp3_puck_zephyr_1_2x",
+            "A_taiwan_wavenet_b_a_1_2x", "B_taiwan_wavenet_c_a_1_2x",
+            "C_chirp3_orus_kore_1_2x", "D_chirp3_puck_zephyr_1_2x",
         })
+        for variant in MODULE.VARIANTS.values():
+            if variant["mode"] == "native_rate":
+                self.assertEqual(variant["rate"], 1.2)
+            else:
+                self.assertEqual(variant["stretch"], 1.2)
 
     def test_same_taiwanese_wavenet_pair(self):
         self.assertEqual(MODULE.VOICES["male"], ("cmn-TW", "cmn-TW-Wavenet-B"))
@@ -28,6 +32,11 @@ class TTSVoiceAuditionTests(unittest.TestCase):
         self.assertEqual(puck["female"], ("cmn-CN", "cmn-CN-Chirp3-HD-Zephyr"))
         self.assertFalse(orus["supports_speaking_rate"])
         self.assertIn("中國普通話", orus["accent_note"])
+
+    def test_taiwanese_alternate_male_voice(self):
+        profile = MODULE.VOICE_PROFILES["taiwan_wavenet_alt"]
+        self.assertEqual(profile["male"], ("cmn-TW", "cmn-TW-Wavenet-C"))
+        self.assertEqual(profile["female"], ("cmn-TW", "cmn-TW-Wavenet-A"))
 
     def test_speed_factors_isolated(self):
         self.assertEqual(MODULE.VARIANTS["A_google_native_1_2x"]["rate"], 1.2)
