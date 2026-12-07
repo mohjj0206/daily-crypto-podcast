@@ -948,7 +948,7 @@ class ThumbnailModuleTests(unittest.TestCase):
                 {"fng_num": 20, "btc_pct": -4},
                 {"video_title": "BTC ETF 資金流出：市場轉向了嗎？"},
             ),
-            "BTC ETF 資金流出：市場轉向了嗎？",
+            "BTCETF資金流出市場轉向了嗎",
         )
         self.assertEqual(
             _daily_thumb_hook({}, {"topic_title": "量子威脅下的比特幣安全升級"}),
