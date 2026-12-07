@@ -129,12 +129,12 @@ class PrebuiltStoryTests(unittest.TestCase):
         for line in source_text.splitlines():
             if line.strip().startswith("第") and "幕：" in line:
                 if current_chapter:
-                    chapters.append("\\n".join(current_chapter))
+                    chapters.append("\n".join(current_chapter))
                 current_chapter = [line]
             elif current_chapter:
                 current_chapter.append(line)
         if current_chapter:
-            chapters.append("\\n".join(current_chapter))
+            chapters.append("\n".join(current_chapter))
         self.assertEqual(len(chapters), len(source_headings))
         for chapter in chapters:
             self.assertGreaterEqual(len(chapter.strip()), 400)
