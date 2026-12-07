@@ -94,6 +94,12 @@ class DailyEditorialQualityTests(unittest.TestCase):
         self.assertTrue(primary["observed_at_tw"].endswith("+08:00"))
         self.assertLess(primary["age_minutes"], 181)
 
+    def test_daily_voice_emotions_have_distinct_pitch_and_pause_profiles(self):
+        excited = presentation.build_ssml_inner("[excited]突破新高", uniform_audio_rate=True)
+        serious = presentation.build_ssml_inner("[serious]風險仍然存在", uniform_audio_rate=True)
+        self.assertIn('pitch="+4.0st"', excited)
+        self.assertIn('pitch="-2.8st"', serious)
+
     def test_daily_coin_marks_are_hidden_unless_the_slide_is_about_that_asset(self):
         from media.main_renderer import _daily_coin_context
         self.assertEqual(_daily_coin_context("BTC 價格結構", "BTC 均線與 RSI"), "BTC")
