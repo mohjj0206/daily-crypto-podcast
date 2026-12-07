@@ -349,23 +349,55 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
 
     layout = _layout(slide if isinstance(slide, dict) else {})
     title_text = _text(scene_data.get("title") or scene_data.get("big"), 90)
+    from media.revideo_visual_audit import audit_revideo_pixels
+    pixel_audit = audit_revideo_pixels(
+        output_path, actual_frames / float(fps), media_role=media_role,
+    )
+    pixel_audit_available = bool(pixel_audit.get("available"))
+    overflow_details = [
+        {"code": warning, "message": warning}
+        for warning in pixel_audit.get("warnings", [])
+        if warning in {
+            "text_near_frame_edge",
+            "text_overlaps_bottom_subtitle_safe_zone",
+            "native_slide_text_not_detected",
+        }
+    ]
     title_font_size = 36 if len(title_text) > 36 else 42 if len(title_text) > 28 else 48 if len(title_text) > 18 else 58
     audit = {
         "slide": int(slide_index),
-        "passed": True,
+        "passed": pixel_audit.get("passed") is not False,
         "renderer": "revideo",
         "renderer_version": REVIDEO_RENDERER_VERSION,
         "audio_policy": "source_audio_stripped; final narration mixed by existing FFmpeg pipeline",
-        "slide_metadata": {"effective_layout": layout, "renderer": "revideo"},
+        "slide_metadata": {
+            "effective_layout": layout, "renderer": "revideo", "title": title_text,
+        },
         "typography": {
             "title_font_size": title_font_size,
             "text_engine": "revideo",
-            "measurement": "declared_scene_style_not_pixel_sampling",
+            "measurement": (
+                "rendered_frame_tesseract_ocr" if pixel_audit_available
+                else "declared_scene_style_not_pixel_sampling"
+            ),
+            "ocr_word_count": pixel_audit.get("ocr_word_count", 0),
+            "ocr_confidence_mean": pixel_audit.get("ocr_confidence_mean"),
+            "minimum_glyph_height_px_estimate": pixel_audit.get("minimum_glyph_height_px_estimate"),
+            "median_glyph_height_px_estimate": pixel_audit.get("median_glyph_height_px_estimate"),
+            "small_text_count": pixel_audit.get("small_text_count", 0),
         },
         "occupancy": {
-            "content_bottom_ratio": 0.72,
+            "text_occupied_bbox_ratio": pixel_audit.get("text_occupied_bbox_ratio"),
+            "text_bottom_ratio": pixel_audit.get("text_bottom_ratio"),
+            "text_bbox": pixel_audit.get("text_bbox"),
+            "edge_risk": pixel_audit.get("edge_risk", False),
+            "subtitle_safe_zone_overlap": pixel_audit.get("subtitle_safe_zone_overlap", False),
+            "content_bottom_ratio": pixel_audit.get("text_bottom_ratio"),
             "safe_bottom_ratio": 0.80,
-            "measurement": "fixed_scene_contract_not_pixel_sampling",
+            "measurement": (
+                "actual_rendered_frame_ocr_bbox" if pixel_audit_available
+                else "fixed_scene_contract_not_pixel_sampling"
+            ),
         },
         "topic_alignment": {
             "topic_reference": title_text,
@@ -374,8 +406,16 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
             "topic_terms_checked": 0,
             "matched_terms": [],
         },
-        "audit_method": "revideo_fixed_geometry_contract",
-        "quality_scope": "render_integrity_and_declared_geometry_only",
+        "audit_method": (
+            "revideo_tesseract_pixel_sample" if pixel_audit_available
+            else "revideo_fixed_geometry_contract"
+        ),
+        "pixel_audit": pixel_audit,
+        "overflowDetails": overflow_details,
+        "quality_scope": (
+            "render_integrity_actual_frame_ocr_bbox_and_declared_geometry"
+            if pixel_audit_available else "render_integrity_and_declared_geometry_only"
+        ),
         "media": {"source": media_role, "media_type": _media_type(source_media)},
         "media_role": media_role,
         "resolution": "1920x1080",
