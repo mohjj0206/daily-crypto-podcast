@@ -110,6 +110,8 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_
         "events": _items(events),
         "left": [_text(item, 90) for item in left[:3]] if isinstance(left, list) else [],
         "right": [_text(item, 90) for item in right[:3]] if isinstance(right, list) else [],
+        "leftTitle": _text(design.get("left_title") or scene.get("compare_positive_label") or "支持論點", 48),
+        "rightTitle": _text(design.get("right_title") or scene.get("compare_risk_label") or "反方檢驗", 48),
         "media": media_path or "",
         "mediaType": _media_type(media_path),
         "revealTimestamps": [
