@@ -1,4 +1,4 @@
-"""Playwright and FFmpeg capture for Mini Story slide pages."""
+"""Shared Revideo/Playwright scene rendering and FFmpeg capture for Daily and Mini Story."""
 
 import json
 import math
