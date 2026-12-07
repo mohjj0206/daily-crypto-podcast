@@ -544,7 +544,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             for index, (title, color, body, ctype) in enumerate(slides_cfg)
         ]
 
-    # 5. Playwright 渲染動畫投影片
+    # 5. Revideo 渲染動畫投影片；停用時才使用 Playwright 舊版渲染器
     slide_durations = calculate_slide_durations(
         slide_start_times, speech_elapsed, intro_video_duration, slide_count, outro_pause
     )
@@ -658,7 +658,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     main_visual_timeline = []
     thumbnail_broll_path = None
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
+        revideo_enabled = os.getenv("REVIDEO_ENABLED", "false").strip().lower() in {"1", "true", "yes", "on"}
+        browser = None if revideo_enabled else playwright.chromium.launch()
         try:
             for idx, (title, color, body, ctype) in enumerate(slides_cfg, 1):
                 # Apply title cleanup at the final render boundary as well: model
@@ -1139,7 +1140,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             try:
                 checkpoint.flush(force=True)
             finally:
-                browser.close()
+                if browser is not None:
+                    browser.close()
 
     # 主片 B-Roll 覆蓋率驗收：有設定 API Key 卻沒有成功素材時，不再靜默輸出全暗底影片。
     broll_stats = production_core.get_broll_stats(main_broll_scope)[broll_engine.HORIZONTAL]
