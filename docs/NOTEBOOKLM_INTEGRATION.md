@@ -72,12 +72,19 @@ OAuth refresh token 與 client secret 僅存 GitHub Secrets，不可放入程式
 
 ## 執行方式
 
-1. 到 GitHub → Actions → **NotebookLM Research Sync** → Run workflow。
-2. 選擇 `daily`、`mini_story` 或 `special_topic`。
-3. 可選擇輸入額外參考網址，每行一個。
-4. 執行成功後，開啟 NotebookLM 對應筆記本，等待來源狀態由 PROCESSING 變成 ACTIVE。
-5. 在該次 Actions 執行摘要複製「NotebookLM 研究指令」，貼入 NotebookLM 對話框，要求它只根據匯入來源整理事件時間線、來源矛盾、已證實事實、推論與未證實消息。
-6. 將 NotebookLM 的研究報告交回腳本編輯流程，逐項核對引用後再更新 `CHATGPT.TXT` 與 `CHATGPT_MINI_STORY.json`；不要將未查證的分析直接當作口播事實。
+### 第一次啟用（不需要製作影片）
+
+1. 先依上方步驟新增 `NOTEBOOKLM_AUTH_JSON` Secret。
+2. 到 GitHub → Actions → **NotebookLM Connection Check** → Run workflow。
+3. 檢查執行摘要是否為成功，並確認 Artifact 中有 NotebookLM 回答及來源引用。
+4. 若登入失效，重新登入並更新 Secret；不要把 Cookie 貼到對話或 Issue。
+
+### Daily／Mini Story 自動製片
+
+- 不需要額外操作。正式製片會先使用官方 API 同步當集研究包與來源，再以 NotebookLM 問答模組取得引用式研究結果。
+- 來源尚未完成處理時，系統會在限定時間內輪詢；超時則標示原因並使用 Daily 既有 Gemini fallback，Mini Story 則保留確定性原稿比對。
+- 研究結果會隨該次影片 Workflow Artifact 保存，且不會覆蓋原始稿件。
+- 原有 **NotebookLM Research Sync** 手動流程仍可單獨用於測試官方來源同步；它只負責匯入，不代表已完成 NotebookLM 問答。
 
 ## 免費額度與成本注意
 
