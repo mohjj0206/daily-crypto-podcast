@@ -140,6 +140,7 @@ jobs:
             mini_story_research_assist.json
             mini_story_research_assist.md
             notebooklm_studio_mini_story_report.json
+            notebooklm_visual_usage_mini_story.json
             notebooklm_studio/mini_story/
             visual_direction_mini_story.json
             content_integrity_report.json

@@ -320,6 +320,53 @@ def dedupe_slide_lines(title, lines):
     return kept
 
 
+def resolve_story_visual_asset(slide, broll_path=None):
+    """Return the actual visual source selected by Mini Story's render policy."""
+    slide = slide if isinstance(slide, dict) else {}
+    if broll_path:
+        return {
+            "path": broll_path,
+            "source": "pixabay",
+            "visual_type": str(slide.get("visual_type") or "broll"),
+            "reason": "Pixabay B-roll has priority over NotebookLM Studio",
+        }
+
+    studio_path = str(slide.get("notebooklm_slide_path") or "").strip()
+    if not studio_path or not os.path.isfile(studio_path) or os.path.getsize(studio_path) <= 0:
+        return {
+            "path": None, "source": "native",
+            "visual_type": str(slide.get("visual_type") or "broll"),
+            "reason": "No valid NotebookLM Studio page is attached",
+        }
+
+    chart = slide.get("chart")
+    has_chart = bool(isinstance(chart, dict) and chart.get("points"))
+    chart_path = str(slide.get("chart_path") or "").strip()
+    has_chart = has_chart or bool(chart_path and os.path.isfile(chart_path))
+    if has_chart or str(slide.get("visual_type") or "").lower() in {"chart", "native"}:
+        return {
+            "path": None, "source": "native",
+            "visual_type": str(slide.get("visual_type") or "native"),
+            "reason": "Native chart/data visual takes priority",
+        }
+
+    layout_variant = resolve_story_layout_variant(slide)
+    supported_layouts = {"comparison", "evidence", "process", "timeline", "quote", "metrics", "data"}
+    if layout_variant not in supported_layouts:
+        return {
+            "path": None, "source": "native",
+            "visual_type": str(slide.get("visual_type") or "broll"),
+            "reason": "Scene layout is not suitable for a Studio side panel: " + str(layout_variant),
+        }
+
+    return {
+        "path": studio_path,
+        "source": "notebooklm_studio",
+        "visual_type": "infographic",
+        "reason": "No validated B-roll; matched Studio page is used as the scene visual",
+    }
+
+
 def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12.0, coin_context=''):
     big = html.escape(slide["big"])
     overlay_text = html.escape(str(slide.get("overlay_text") or "").strip())
@@ -410,8 +457,9 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
         chart_markup = f'<div class="chart-timed" data-reveal-index="0">{chart_markup}</div>'
     reveal_json = json.dumps([round(x, 3) for x in reveal_seconds])
     notebooklm_slide_path = slide.get("notebooklm_slide_path")
-    selected_visual_path = broll_path or notebooklm_slide_path
-    visual_type = "infographic" if (not broll_path and notebooklm_slide_path) else str(slide.get("visual_type") or "broll")
+    visual_asset = resolve_story_visual_asset(slide, broll_path)
+    selected_visual_path = visual_asset["path"]
+    visual_type = visual_asset["visual_type"]
     layout_variant = resolve_story_layout_variant(slide)
     scene_motion_attributes = build_scene_motion_attributes(slide)
     composition = str(slide.get("composition") or (
@@ -423,8 +471,10 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
     # Full-bleed is now the default cinematic language. Keep split composition
     # only when the editorial plan explicitly asks for it on non-chart scenes.
     use_visual_panel = (
-        bool(selected_visual_path) and (composition == "split_panel" or bool(notebooklm_slide_path and not broll_path))
-        and layout_variant in {"comparison", "evidence", "process", "timeline", "quote", "metrics"}
+        bool(selected_visual_path) and (
+            composition == "split_panel" or visual_asset["source"] == "notebooklm_studio"
+        )
+        and layout_variant in {"comparison", "evidence", "process", "timeline", "quote", "metrics", "data"}
         and not chart_markup
     )
     visual_panel_markup = (
@@ -435,7 +485,7 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
             show_caption=False,
             motion=(
                 slide.get("notebooklm_motion")
-                if notebooklm_slide_path and not broll_path else ""
+                if visual_asset["source"] == "notebooklm_studio" else ""
             ),
         )
         if use_visual_panel else ""

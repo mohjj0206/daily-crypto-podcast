@@ -10,6 +10,7 @@ import subprocess
 import time
 
 from media.production_telemetry import record_stage
+from scripts.notebooklm_studio import write_visual_usage_report
 from media.tts import DAILY_TTS_PROFILE
 
 from media.ffmpeg_utils import verify_media_output
@@ -656,6 +657,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     }
 
     main_visual_timeline = []
+    write_visual_usage_report("daily", main_visual_timeline, status="in_progress")
     thumbnail_broll_path = None
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
@@ -866,6 +868,32 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                 else:
                     compare_positive, compare_risk = ("", "")
 
+                notebooklm_slide_path = planned_item.get("notebooklm_slide_path")
+                studio_visual_eligible = bool(
+                    notebooklm_slide_path and not broll_path
+                    and visual_type not in ("chart", "native")
+                    and layout not in {
+                        "chart_spotlight", "metric_cards", "metric_spotlight",
+                        "bar_comparison",
+                    }
+                )
+                slide_composition = (
+                    "none" if visual_type in ("chart", "native")
+                    else "split_panel" if (
+                        studio_visual_eligible
+                        or (
+                            planned_item.get("composition") == "split_panel"
+                            and layout in {"comparison", "evidence", "process"}
+                        )
+                    )
+                    else "full_bleed"
+                )
+                visual_asset_source = (
+                    "Pixabay" if broll_path
+                    else "NotebookLM Studio" if studio_visual_eligible
+                    else "native_fallback"
+                )
+
                 slide_start = float(slide_start_times[idx])
                 main_visual_timeline.append({
                     "segment": idx,
@@ -894,14 +922,13 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "highlight_keywords": planned_item.get("highlight_keywords") or [],
                     "visual_elements": planned_item.get("visual_elements") or {},
                     "visual_type": visual_type,
-                    "composition": (
-                        "none" if visual_type in ("chart", "native")
-                        else "split_panel" if (
-                            planned_item.get("composition") == "split_panel"
-                            and layout in {"comparison", "evidence", "process"}
-                        )
-                        else "full_bleed"
-                    ),
+                    "composition": slide_composition,
+                    "visual_asset_source": visual_asset_source,
+                    "notebooklm_slide_attached": bool(notebooklm_slide_path),
+                    "notebooklm_visual_selected": studio_visual_eligible,
+                    "notebooklm_slide_page": planned_item.get("notebooklm_slide_page"),
+                    "notebooklm_slide_score": planned_item.get("notebooklm_slide_score"),
+                    "notebooklm_slide_sha256": planned_item.get("notebooklm_slide_sha256"),
                     "overlay_text": planned_item.get("overlay_text") or "",
                     "emphasis_words": planned_item.get("emphasis_words") or [],
                     "reveal_count": len(slide_reveal_map.get(idx) or []),
@@ -1071,16 +1098,14 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "insights": slide_insights,
                     "insight_labels": {"mvrv": mvrv_info.get("display_name", "MVRV Z-Score")},
                     "broll_path": broll_path,
-                    "notebooklm_slide_path": planned_item.get("notebooklm_slide_path"),
+                    "notebooklm_slide_path": notebooklm_slide_path,
+                    "notebooklm_motion": planned_item.get("notebooklm_motion") or "",
+                    "visual_direction": planned_item.get("visual_direction") or {},
+                    "narrative_role": planned_item.get("narrative_role") or "",
+                    "visual_beat": planned_item.get("visual_beat") or "",
+                    "layout": layout,
                     "visual_type": visual_type,
-                    "composition": (
-                        "none" if visual_type in ("chart", "native")
-                        else "split_panel" if (
-                            planned_item.get("composition") == "split_panel"
-                            and layout in {"comparison", "evidence", "process"}
-                        )
-                        else "full_bleed"
-                    ),
+                    "composition": slide_composition,
                     "visual_query": broll_query,
                     "motion": slide_motion,
                     "transition": slide_transition,
@@ -1115,6 +1140,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     output_path=f"p{idx}.mp4",
                     context="Daily Main",
                 )
+                # Count a Studio page only after this scene has rendered successfully.
+                write_visual_usage_report("daily", main_visual_timeline, status="in_progress")
                 broll_records = production_core.get_broll_scope(slide_broll_scope)
                 try:
                     with open("daily_slide_layout_audit.jsonl", "r", encoding="utf-8") as audit_file:
@@ -1244,6 +1271,14 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             },
         },
     )
+    studio_usage_report = write_visual_usage_report(
+        "daily", main_visual_timeline, status="completed"
+    )
+    print("[NotebookLM Visual Usage] " + json.dumps({
+        "attached": studio_usage_report["attached_scene_count"],
+        "selected": studio_usage_report["selected_scene_count"],
+        "not_selected": len(studio_usage_report["not_selected_scenes"]),
+    }, ensure_ascii=False))
     print(
         f"[Visual QA] 主片時間軸已輸出：{len(main_visual_timeline)} 張投影片｜"
         f"最長停留 {max((item['duration_seconds'] for item in main_visual_timeline), default=0.0):.2f}s｜"

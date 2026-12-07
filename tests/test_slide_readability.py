@@ -285,7 +285,9 @@ class SlideReadabilityTests(unittest.TestCase):
 
     def test_daily_visual_panels_are_allowed_on_editorial_news_and_metric_slides(self):
         source = inspect.getsource(slide_renderer.render_animated_slide)
-        self.assertIn('panel_layout_allowed = slide_data.get("layout") not in {"chart_spotlight", "versus_clash", "process_flow", "timeline_visual", "bar_comparison", "metric_spotlight"}', source)
+        self.assertIn("panel_layout_allowed = (", source)
+        self.assertIn('slide_data.get("layout") not in {"chart_spotlight", "bar_comparison", "metric_spotlight"}', source)
+        self.assertIn("or bool(not broll_path and notebooklm_slide_path)", source)
 
     def test_intro_title_uses_fixed_common_brand_identity(self):
         source = inspect.getsource(main_renderer.render_main_video)

@@ -4,6 +4,7 @@ NotebookLM pages are auxiliary visual assets. They never replace narration,
 the channel slide renderer, subtitles, mascots, or the existing B-roll pipeline.
 """
 import asyncio
+import hashlib
 import json
 import os
 import re
@@ -102,6 +103,9 @@ def match_studio_pages_to_scenes(slides, pages, *, threshold=0.24, min_overlap=8
         if not os.path.isfile(image_path) or os.path.getsize(image_path) <= 0:
             continue
         slide["notebooklm_slide_path"] = image_path
+        slide["notebooklm_slide_sha256"] = hashlib.sha256(
+            Path(image_path).read_bytes()
+        ).hexdigest()
         slide["notebooklm_slide_page"] = int(page.get("page") or page_index + 1)
         slide["notebooklm_slide_score"] = round(score, 4)
         slide["notebooklm_slide_score_components"] = components
@@ -122,6 +126,7 @@ def match_studio_pages_to_scenes(slides, pages, *, threshold=0.24, min_overlap=8
             "scene_title": str(slide.get("big") or slide.get("title") or "")[:120],
             "page": slide["notebooklm_slide_page"],
             "score": slide["notebooklm_slide_score"],
+            "sha256": slide["notebooklm_slide_sha256"],
             "score_components": components,
             "title": slide["notebooklm_slide_title"],
             "visual_role": (slide.get("visual_direction") or {}).get("narrative_role", ""),
@@ -236,6 +241,56 @@ def attach_notebooklm_studio_pages(slides, studio_report):
     studio_report["scene_matches"] = matches
     studio_report["matched_scene_count"] = len(matches)
     return matches
+
+
+def write_visual_usage_report(pipeline, scene_rows, status="completed"):
+    """Persist actual scene-level Studio usage, including partial render progress."""
+    pipeline = str(pipeline or "unknown").strip().lower()
+    rows = [row for row in (scene_rows or []) if isinstance(row, dict)]
+    attached = [row for row in rows if row.get("notebooklm_slide_attached")]
+    selected = [row for row in attached if row.get("notebooklm_visual_selected")]
+
+    def scene_id(row):
+        return row.get("segment", row.get("slide"))
+
+    def not_used_reason(row):
+        reason = str(row.get("notebooklm_not_used_reason") or "").strip()
+        if reason:
+            return reason
+        source = str(row.get("visual_asset_source") or "").lower()
+        if source in {"pixabay", "pixabay b-roll"} or row.get("source") == "Pixabay":
+            return "Pixabay B-roll priority"
+        if source in {"native", "native_fallback"}:
+            return "Native/chart visual priority"
+        return "Studio page was attached but not selected by the final renderer"
+
+    payload = {
+        "schema_version": 1,
+        "pipeline": pipeline,
+        "status": str(status or "completed"),
+        "scene_count": len(rows),
+        "attached_scene_count": len(attached),
+        "selected_scene_count": len(selected),
+        "selected_scenes": [
+            {"scene": scene_id(row), "page": row.get("notebooklm_slide_page"),
+             "score": row.get("notebooklm_slide_score")}
+            for row in selected
+        ],
+        "not_selected_scenes": [
+            {"scene": scene_id(row), "page": row.get("notebooklm_slide_page"),
+             "reason": not_used_reason(row)}
+            for row in attached if not row.get("notebooklm_visual_selected")
+        ],
+        "visual_priority": [
+            "validated_pixabay_broll", "matched_notebooklm_studio", "native_visual"
+        ],
+    }
+    output_path = Path("notebooklm_visual_usage_{}.json".format(pipeline))
+    output_path.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return payload
 
 
 def write_studio_report(report, pipeline):

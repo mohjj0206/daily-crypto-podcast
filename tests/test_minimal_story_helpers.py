@@ -5,7 +5,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from media.story_slides import _broll_background_html, _slide_html
+from media.story_slides import (
+    _broll_background_html, _slide_html, resolve_story_visual_asset,
+)
 from media.story_capture import render_slide_video
 
 import build_minimal_story
@@ -762,6 +764,17 @@ class MiniStoryConfigurationTests(unittest.TestCase):
                 "overlay_text": "雜湊安全性",
                 "emphasis_words": ["SHA-256"],
                 "transition": "wipe",
+                "notebooklm_slide_path": "/tmp/studio-page.png",
+                "notebooklm_slide_sha256": "a" * 64,
+                "notebooklm_slide_page": 3,
+                "notebooklm_slide_score": 0.81,
+                "notebooklm_slide_title": "SHA-256 雜湊證據",
+                "visual_direction": {
+                    "narrative_role": "evidence",
+                    "visual_beat": "evidence_reveal",
+                },
+                "narrative_role": "evidence",
+                "visual_beat": "evidence_reveal",
                 "dialogue": [("女", "量子電腦可能影響現有密碼學。")],
             }],
         }
@@ -773,6 +786,40 @@ class MiniStoryConfigurationTests(unittest.TestCase):
         self.assertEqual(page["overlay_text"], "雜湊安全性")
         self.assertEqual(page["emphasis_words"], ["SHA-256"])
         self.assertEqual(page["transition"], "wipe")
+        self.assertEqual(page["notebooklm_slide_path"], "/tmp/studio-page.png")
+        self.assertEqual(page["notebooklm_slide_sha256"], "a" * 64)
+        self.assertEqual(page["notebooklm_slide_page"], 3)
+        self.assertEqual(page["notebooklm_slide_score"], 0.81)
+        self.assertEqual(page["notebooklm_slide_title"], "SHA-256 雜湊證據")
+        self.assertEqual(page["visual_direction"]["narrative_role"], "evidence")
+        self.assertEqual(page["narrative_role"], "evidence")
+        self.assertEqual(page["visual_beat"], "evidence_reveal")
+        rendered = _slide_html(page, [0.0], None, "evidence", slide_duration=5.0)
+        self.assertIn('data-narrative-role="evidence"', rendered)
+        self.assertIn('data-visual-beat="evidence_reveal"', rendered)
+
+    def test_notebooklm_studio_is_selected_only_when_validated_broll_is_absent(self):
+        with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as handle:
+            handle.write(b"\xff\xd8\xff" + b"studio-page" * 200)
+            studio_path = handle.name
+        try:
+            slide = {
+                "big": "穩定幣供給版圖",
+                "layout": "evidence",
+                "visual_type": "broll",
+                "notebooklm_slide_path": studio_path,
+            }
+            selected = resolve_story_visual_asset(slide, None)
+            self.assertEqual(selected["source"], "notebooklm_studio")
+            self.assertEqual(selected["path"], studio_path)
+            rendered = _slide_html(slide, [0.0], None, "Studio scene", slide_duration=5.0)
+            self.assertIn("visual-panel", rendered)
+            self.assertIn("data:image/jpeg;base64,", rendered)
+            preferred = resolve_story_visual_asset(slide, "pixabay.mp4")
+            self.assertEqual(preferred["source"], "pixabay")
+            self.assertEqual(preferred["path"], "pixabay.mp4")
+        finally:
+            os.unlink(studio_path)
 
     def test_story_visual_query_rejects_generic_crypto_searches(self):
         self.assertFalse(build_minimal_story._story_visual_query_is_specific("bitcoin trading chart"))

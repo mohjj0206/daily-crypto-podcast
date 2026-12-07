@@ -1,6 +1,6 @@
 # NotebookLM（Gemini Notebook）整合
 
-本專案透過 Google 官方 **Gemini Notebook API（NotebookLM）Public Preview**，將 Daily、Mini Story、Special Topic 的研究稿與參考網址同步到指定筆記本。
+本專案以 Google 官方 **Gemini Notebook API（NotebookLM）Public Preview** 同步當集研究包與來源，再以 `notebooklm-py==0.8.7` 的 NotebookLM Web 介面取得引用式問答與 Studio Slide Deck。自動製片目前接入 Daily 與 Mini Story；Special Topic 不應被視為已完成同等的自動問答／Studio 視覺交接。
 
 ## 目前整合範圍
 
@@ -24,10 +24,10 @@
 2. **NotebookLM 問答**：以固定版本 `notebooklm-py==0.8.7` 透過非官方、未文件化的 NotebookLM Web 介面提問，取回回答與來源引用。這是實驗性整合，Google 可隨時變更內部介面；遇到登入失效、限流或介面變更時會標示失敗，不會假裝已取得 NotebookLM 答案。
 
 - **Daily**：先同步當集資料，待來源可用後向 NotebookLM 提問，取得有引用的研究報告；若 NotebookLM 未設定或失敗，才回退到既有 Gemini Provider。報告會清楚標示實際使用的提供者。
-- **Mini Story**：同步當集研究資料並向 NotebookLM 提問，結果只作為旁證、引用及編輯核對；原有數字／日期確定性比對仍保留。NotebookLM 不得改寫、縮短、覆蓋已核准的 `CHATGPT_MINI_STORY.json` 旁白。
+- **Mini Story**：以 `CHATGPT.TXT` 作為唯一原稿來源，將當集研究資料同步後向 NotebookLM 提問；結果只作旁證、引用及編輯核對，另保留數字／日期確定性比對。Mini Story 不使用 Gemini 改寫旁白；NotebookLM 不得改寫、縮短、覆蓋已核准的 JSON 旁白。
 - **影片不中斷**：來源處理輪詢有時間上限；NotebookLM 或 Gemini 研究服務失敗只會產生降級報告，不會阻止 TTS、字幕、簡報、B-roll、影片合成或 YouTube 上傳。
-- **可稽核輸出**：Daily 與 Mini Story 的研究 JSON/Markdown 報告會記錄來源同步狀態、問答提供者、NotebookLM 原始回答、來源引用、失敗原因（不含認證內容）及 Mini Story 原稿比對結果。
-- **獨立驗證**：新增 GitHub Actions → **NotebookLM Connection Check**，不需要製作影片即可驗證登入、問答及引用回傳。
+- **可稽核輸出**：研究 JSON/Markdown 報告記錄來源同步狀態、問答提供者、NotebookLM 原始回答、來源引用及失敗原因（不含認證內容）。Mini Story 另記錄原稿比對結果；Daily 與 Mini Story 都會輸出 `notebooklm_visual_usage_*.json`，區分 Studio 頁「已配對」與「實際被最終場景選用」。
+- **獨立驗證**：新增 GitHub Actions → **NotebookLM Connection Check**，不需要製作影片即可同時驗證官方 Notebook API OAuth／來源讀取，以及 NotebookLM Web 問答與引用回傳；只通過其中一條認證路徑，不代表正式製片已可使用 NotebookLM。
 
 ### 必要的新增 GitHub Secret：`NOTEBOOKLM_AUTH_JSON`
 
@@ -59,7 +59,7 @@ NotebookLM 不會只收到「幫我摘要」這種泛用指令。正式問答會
 ### 研究成果如何進入影片
 
 - **Daily**：`build_and_upload.py` 將研究結果、實際提供者、引用與品質診斷一起交給 `script_writer.py`。總編輯提示會把研究成果用於選題、事件脈絡、數據比較、反方解釋、後續觀察及視覺證據規劃；每項重要主張仍須回到當日原始資料或可辨識引用核對。研究報告不是直接貼上投影片，也不會覆蓋行情即時數據。
-- **Mini Story**：研究結果只保存為研究旁證與核對報告，並與既有口播數字／日期的確定性比對並列。**不會改寫、縮短、重排或覆蓋核准旁白**，也不會因 NotebookLM 回答而改變原有角色對話。
+- **Mini Story**：研究結果只保存為研究旁證與核對報告，並與既有口播數字／日期的確定性比對並列。**不會改寫、縮短、重排或覆蓋核准旁白**，也不會因 NotebookLM 回答而改變原有角色對話。這不是 Gemini fallback 遺漏，而是刻意保持核准稿不被執行期模型改寫。
 - **失效降級**：NotebookLM 不可用時，Daily 可回退既有 Gemini 研究輔助；Mini Story 保留確定性來源比對。研究服務不作為影片渲染、字幕、TTS、B-roll 或上傳的硬性依賴。
 
 ### 可量化的研究品質診斷
@@ -88,11 +88,19 @@ NotebookLM 不會只收到「幫我摘要」這種泛用指令。正式問答會
 - Studio 生成、PDF 解析或圖片轉換失敗只記錄降級狀態，不阻止原本影片製作與上傳。
 - Studio 生成只在 NotebookLM 問答真正成功時啟動；Gemini fallback 不會冒稱為 NotebookLM Studio 成果。
 
+### Studio 實際畫面選用規則
+
+**實際畫面選用規則（2026-12-07 修正）：**
+- Mini Story 的 Studio 配對資訊必須從 `story["slides"]` 傳遞到 `build_pages()` 的實際渲染頁；中間轉換不得丟棄圖片路徑、頁碼、配對分數或 SHA-256。
+- Daily／Mini Story 均採「已驗證且相關的 Pixabay B-roll 優先；沒有 B-roll 才選用已配對的 NotebookLM Studio 頁；否則使用原生動態簡報」。原生圖表不會被 Studio 頁取代。
+- Studio 頁的 SHA-256 會納入場景快取識別，避免同一路徑的新簡報被舊場景快取遮蔽。
+- `notebooklm_visual_usage_daily.json` 與 `notebooklm_visual_usage_mini_story.json` 會列出配對幕數、實際使用幕數及未使用原因；它們才是檢查 Studio 是否進入影片場景的依據。只有 Studio PDF 或 `matched_scene_count`，不能宣稱最終影片已使用 Studio 頁。
+
 ### Studio 執行控制
 
 - `NOTEBOOKLM_STUDIO_SLIDES_ENABLED`：預設啟用；設為 `false` 可暫停 Studio 生成，既有 NotebookLM 研究問答仍可使用。
 - `NOTEBOOKLM_STUDIO_SLIDES_TIMEOUT`：Studio 生成等待秒數，預設 480 秒，允許範圍 90～900 秒。
-- 需要有效的 `NOTEBOOKLM_AUTH_JSON`、`NOTEBOOKLM_NOTEBOOK_ID)，以及本集成功同步的 source IDs。
+- 需要有效的 `NOTEBOOKLM_AUTH_JSON`、`NOTEBOOKLM_NOTEBOOK_ID`，以及本集成功同步的 source IDs。
 - 若 NotebookLM 尚未完成真實帳號連線驗證，程式不會偽造 Studio 成功；Studio 狀態會明確標記 skipped／unavailable。
 
 Studio 仍透過 notebooklm-py 的非官方、未文件化 Web API 操作；Google 可能變更介面或限制使用。這條支線採 bounded wait 與 fallback，不能視為 Google 官方 API 的穩定承諾。
@@ -102,11 +110,13 @@ Studio 仍透過 notebooklm-py 的非官方、未文件化 Web API 操作；Goog
 
 第一階段不呼叫付費圖片生成 API，也不把靜態 AI 圖片當成視覺升級的主要驗證。Visual Director 會依整段分鏡安排 hook、context、tension、mechanism、evidence、counterpoint、payoff 等敘事角色，為每幕選擇適合的原生版型與鏡頭運動。Daily 與 Mini Story 的渲染根節點會攜帶敘事角色及視覺節拍，交由共用動態引擎執行差異化的標題、流程、數據及對照揭露。
 
-素材優先順序維持免費 B-roll、現有原生圖表／HTML 視覺、NotebookLM 頁面參考；不得要求付費圖片 API。視覺導演報告額外記錄版型多樣性、敘事角色分布、鏡頭運動分布及相鄰版型重複警告。這些指標是診斷資訊，不取代實際影片的可讀性、聲畫同步及畫面品質檢查。
+素材選用採情境式優先：一般敘事幕先用通過相關性驗證的免費 B-roll，沒有合格 B-roll 時才使用配對的 NotebookLM Studio 頁作側邊視覺，最後才回到原生動態版型；原生圖表與需要精確呈現的數據幕仍由原生圖表優先，不會被 Studio 圖片覆蓋。不得要求付費圖片 API。視覺導演報告額外記錄版型多樣性、敘事角色分布、鏡頭運動分布及相鄰版型重複警告。這些指標是診斷資訊，不取代實際影片的可讀性、聲畫同步及畫面品質檢查。
 
 ### 視覺導演與動態呈現
 
 Daily 與 Mini Story 在核准腳本／分幕完成後，會執行 `scripts/visual_director.py`。此模組只為每幕附加 `visual_direction` 與 `notebooklm_motion` 中繼資料，描述敘事角色、核心訊息、視覺類型與動態意圖；不修改旁白、對話順序、數字、字幕或角色提示。
+
+目前完整的 Studio 視覺頁與 Visual Director 敘事角色／節拍交接，已接入 Daily Main 與 Mini Story Main。Daily Shorts 和 Mini Story Shorts 使用獨立直式渲染器，並未宣稱使用 NotebookLM Studio 頁或完整主片 Visual Director 契約。
 
 - 時間線：畫面由左至右揭露。
 - 流程：由上至下揭露。
@@ -118,6 +128,8 @@ Daily 與 Mini Story 在核准腳本／分幕完成後，會執行 `scripts/visu
 NotebookLM 頁面只在成功配對且原始 B-roll 不優先顯示時作為輔助面板。動畫作用在面板遮罩，不對整張簡報做無意義放大，也不裁切投影片上的數據與文字。既有口播重點、原生圖表與逐句 reveal 繼續由影片引擎依 TTS 時間軸控制。
 
 場景配對採頁面文字覆蓋率、場景標題覆蓋率與場景上下文覆蓋率的加權分數；報告會保留分項分數，方便追查錯配。每張 Studio 頁最多使用一次。每日與 Mini Story 的 Actions Artifact 另保存 `visual_direction_daily.json` 或 `visual_direction_mini_story.json`。
+
+**輸出範圍說明：** 上述 NotebookLM Studio 頁與 Visual Director 敘事角色／節拍目前接入 Daily Main 與 Mini Story Main。Daily Shorts 使用獨立短影音渲染器，Mini Story Shorts 使用直式精華版型；兩者不宣稱使用 NotebookLM Studio 頁或完整的主片 Visual Director 分鏡。
 
 
 ## Google 帳號與 OAuth 設定

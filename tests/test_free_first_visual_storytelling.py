@@ -56,7 +56,10 @@ class FreeFirstVisualStorytellingTests(unittest.TestCase):
             {"big": "Bitcoin 資金流動", "flow_steps": ["交易", "驗證"]},
             index=1, total=3, pipeline="mini_story",
         )
-        self.assertEqual(direction["visual_asset_policy"], "free_first_broll_native_graphics")
+        self.assertEqual(
+            direction["visual_asset_policy"],
+            "validated_broll_then_notebooklm_studio_then_native",
+        )
         self.assertEqual(direction["visual_type"], "process")
         self.assertEqual(direction["motion"], "parallax")
         self.assertNotIn("image_generation_api", direction)

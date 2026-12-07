@@ -41,7 +41,7 @@ from scripts.story_schema import (
 
 from media.story_slides import (
     _broll_background_html, _slide_html, dedupe_slide_lines,
-    resolve_story_layout_variant, assign_story_layouts,
+    resolve_story_layout_variant, resolve_story_visual_asset, assign_story_layouts,
 )
 from media.branding import (
     build_intro_animation_filter,
@@ -63,6 +63,7 @@ from scripts.content_integrity import build_integrity_report, write_integrity_re
 
 from scripts.prebuilt_story import load_prebuilt_story, _mascot_banter_metrics, validate_channel_stance
 from scripts.production_research import run_mini_story_research_assist
+from scripts.notebooklm_studio import write_visual_usage_report
 from scripts.visual_director import apply_visual_direction, write_visual_direction_report
 from scripts.mini_story_checkpoint import StoryCheckpoint
 
@@ -1183,6 +1184,17 @@ def build_pages(story):
                 "dialogue": slide.get("dialogue") or [],
             }
         )
+        # NotebookLM Studio matching happens on story["slides"]. Preserve its
+        # page identity, score and content hash through this second page-building
+        # boundary; otherwise the renderer silently drops every matched page.
+        for metadata_key in (
+            "notebooklm_slide_path", "notebooklm_slide_sha256",
+            "notebooklm_slide_page", "notebooklm_slide_score",
+            "notebooklm_slide_score_components", "notebooklm_slide_title",
+            "notebooklm_motion", "visual_direction", "narrative_role", "visual_beat",
+        ):
+            if metadata_key in slide:
+                pages[-1][metadata_key] = slide[metadata_key]
     closing = story.get("closing") or []
     if closing:
         # Closing dialogue belongs exclusively to the narration/subtitle timeline.
@@ -1583,6 +1595,7 @@ def render_main_story(story, production_core=None):
                 print("[Minimal] 未設定 PIXABAY_API_KEY；本集將嘗試使用可用實景素材，失敗時以動態背景備援，不中斷製片。")
             slide_videos = []
             broll_manifest = []
+            write_visual_usage_report("mini_story", broll_manifest, status="in_progress")
             broll_reel_metrics = {}
             # B-roll manifest timestamps must share the narration clock. The first
             # slide starts after the intro; zero-based B-roll time shifts every
@@ -1746,6 +1759,10 @@ def render_main_story(story, production_core=None):
                     broll_path = requested_broll if requested_broll else None
                     cached_scene = None
                     has_broll_visual = bool(broll_path)
+                visual_asset_info = resolve_story_visual_asset(
+                    item["page"],
+                    "cached-broll" if has_broll_visual and cached_entry else broll_path,
+                )
                 if broll_path and not item["page"].get("chart"):
                     # Real footage is the scene, not a thumbnail beside another card.
                     # Split layouts must be deliberately authored for a true comparison.
@@ -2015,6 +2032,18 @@ def render_main_story(story, production_core=None):
                     "layout": resolve_story_layout_variant(item["page"]),
                     "visual_type": item["page"].get("visual_type", "broll"),
                     "composition": item["page"].get("composition", "full_bleed"),
+                    "visual_asset_source": visual_asset_info["source"],
+                    "notebooklm_slide_attached": bool(item["page"].get("notebooklm_slide_path")),
+                    "notebooklm_visual_selected": visual_asset_info["source"] == "notebooklm_studio",
+                    "notebooklm_slide_page": item["page"].get("notebooklm_slide_page"),
+                    "notebooklm_slide_score": item["page"].get("notebooklm_slide_score"),
+                    "notebooklm_slide_sha256": item["page"].get("notebooklm_slide_sha256"),
+                    "notebooklm_not_used_reason": (
+                        visual_asset_info["reason"]
+                        if item["page"].get("notebooklm_slide_path")
+                        and visual_asset_info["source"] != "notebooklm_studio"
+                        else ""
+                    ),
                     "motion": resolve_slide_motion(i + 1, item["page"].get("motion") or "auto"),
                     "transition": item["page"].get("transition", "fade"),
                     "overlay_text": item["page"].get("overlay_text", ""),
@@ -2044,6 +2073,7 @@ def render_main_story(story, production_core=None):
                     ),
                 })
                 broll_manifest.append(broll_record)
+                write_visual_usage_report("mini_story", broll_manifest, status="in_progress")
                 checkpoint.save_scene(
                     scene_number, scene_cache_key, out,
                     scene_record=scene_record, broll_record=broll_record,
@@ -2054,6 +2084,12 @@ def render_main_story(story, production_core=None):
             for timeline_index, timeline_item in enumerate(visual_timeline):
                 actual_composition = page_data[timeline_index]["page"].get("composition", "full_bleed")
                 timeline_item["composition"] = actual_composition
+                visual_record = broll_manifest[timeline_index]
+                timeline_item["visual_asset_source"] = visual_record.get("visual_asset_source", "native")
+                timeline_item["notebooklm_slide_attached"] = visual_record.get("notebooklm_slide_attached", False)
+                timeline_item["notebooklm_visual_selected"] = visual_record.get("notebooklm_visual_selected", False)
+                timeline_item["notebooklm_slide_page"] = visual_record.get("notebooklm_slide_page")
+                timeline_item["notebooklm_slide_score"] = visual_record.get("notebooklm_slide_score")
                 asset_name = str(broll_manifest[timeline_index].get("asset") or "")
                 asset_extension = os.path.splitext(asset_name)[1].lower()
                 timeline_item["background_video_continues"] = (
@@ -2062,6 +2098,14 @@ def render_main_story(story, production_core=None):
                 )
             with open("story_visual_timeline.json", "w", encoding="utf-8") as handle:
                 json.dump(visual_timeline, handle, ensure_ascii=False, indent=2)
+            studio_usage_report = write_visual_usage_report(
+                "mini_story", broll_manifest, status="completed"
+            )
+            print("[NotebookLM Visual Usage] " + json.dumps({
+                "attached": studio_usage_report["attached_scene_count"],
+                "selected": studio_usage_report["selected_scene_count"],
+                "not_selected": len(studio_usage_report["not_selected_scenes"]),
+            }, ensure_ascii=False))
 
             if len(broll_manifest) != len(page_data):
                 raise RuntimeError("Minimal Story 背景素材時間軸數量不完整。")
