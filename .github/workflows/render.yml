@@ -91,6 +91,7 @@ jobs:
         env:
           TEST_MODE: ${{ inputs.test_mode || 'false' }}
           ASR_AUDIT_ENABLED: 'true'
+          REVIDEO_ENABLED: 'true'
           ASR_MODEL: base
           ASR_SAMPLE_COUNT: '8'
           ASR_WINDOW_SECONDS: '24'
