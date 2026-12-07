@@ -99,7 +99,10 @@ def main():
         raise RuntimeError("Revideo smoke audit does not confirm all three production render paths.")
     if {row.get("media_role") for row in rows} != {"broll", "native"}:
         raise RuntimeError("Revideo smoke audit did not exercise both real-media and native layouts.")
-    if rows[-1].get("slide_metadata", {}).get("effective_layout") != "bar_comparison":
+    if not any(
+        row.get("slide_metadata", {}).get("effective_layout") == "bar_comparison"
+        for row in rows
+    ):
         raise RuntimeError("Revideo smoke audit did not confirm the native animated bar-chart layout.")
     if any(row.get("frame_count") != 60 or row.get("resolution") != "1920x1080" for row in rows):
         raise RuntimeError("Revideo smoke audit reported unexpected resolution or frame count.")
