@@ -1,0 +1,70 @@
+"""Render image and video B-roll through the production Revideo adapter."""
+import json
+import os
+import subprocess
+from pathlib import Path
+
+from PIL import Image
+
+from media.revideo_renderer import render_revideo_slide
+
+
+def _has_audio(path):
+    result = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_streams", "-of", "json", str(path)],
+        check=True, capture_output=True, text=True,
+    )
+    streams = json.loads(result.stdout or "{}").get("streams") or []
+    return any(stream.get("codec_type") == "audio" for stream in streams)
+
+
+def main():
+    root = Path.cwd()
+    audit = root / "revideo_smoke_audit.jsonl"
+    image_path = root / "revideo_smoke_background.png"
+    video_path = root / "revideo_smoke_background.mp4"
+    Image.new("RGB", (1920, 1080), (22, 34, 46)).save(image_path)
+    subprocess.run(
+        [
+            "ffmpeg", "-y",
+            "-f", "lavfi", "-i", "color=c=0x1c3446:s=1920x1080:r=30:d=2",
+            "-f", "lavfi", "-i", "sine=frequency=440:duration=2",
+            "-shortest", "-t", "2", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+            "-c:a", "aac", str(video_path),
+        ],
+        check=True, capture_output=True, timeout=60,
+    )
+    scene = {
+        "title": "Revideo 自動化渲染驗證",
+        "layout": "process_flow",
+        "visual_elements": {
+            "steps": [
+                {"label": "研究", "detail": "來源與證據"},
+                {"label": "分析", "detail": "機制與數據"},
+                {"label": "結論", "detail": "可驗證的影響"},
+            ]
+        },
+    }
+    image_output = root / "revideo_smoke_image.mp4"
+    render_revideo_slide(
+        scene, 2.0, str(image_path), str(image_output), 1,
+        frame_count=60, audit_path=str(audit),
+    )
+    video_output = root / "revideo_smoke_video_broll.mp4"
+    render_revideo_slide(
+        scene, 2.0, str(video_path), str(video_output), 2,
+        reveal_seconds=[0.2, 0.8, 1.4], frame_count=60, audit_path=str(audit),
+    )
+    for output in (image_output, video_output):
+        if not output.is_file() or output.stat().st_size < 1024:
+            raise RuntimeError("Revideo smoke render did not produce an MP4: " + str(output))
+    if _has_audio(video_output):
+        raise RuntimeError("Revideo B-roll clip retained audio; narration mix would be duplicated.")
+    rows = [json.loads(line) for line in audit.read_text(encoding="utf-8").splitlines() if line]
+    if len(rows) != 2 or any(row.get("renderer") != "revideo" for row in rows):
+        raise RuntimeError("Revideo smoke audit does not confirm both real engine renders.")
+    print("[REVIDEO_SMOKE_TEST] PASS: image and video B-roll rendered; no duplicate audio.")
+
+
+if __name__ == "__main__":
+    main()
