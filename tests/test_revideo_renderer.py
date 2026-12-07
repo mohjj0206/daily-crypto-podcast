@@ -111,7 +111,7 @@ class RevideoRendererTests(unittest.TestCase):
         }, 8)
         self.assertEqual(payload["quote"], "Ethereum 穩定幣存量領先")
         self.assertEqual(len(payload["supporting"]), 2)
-        self.assertIn("多種穩定幣", payload["supporting"][0]["detail"])
+        self.assertIn("多種穩定幣", payload["supporting"][0]["label"])
 
     def test_timeline_layout_derives_events_from_authored_scene_lines(self):
         payload = _scene_payload({
