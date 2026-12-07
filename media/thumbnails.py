@@ -52,8 +52,14 @@ def _daily_thumb_hook(mdata, sdata):
         title = re.sub(r"^[「『“‘'\" ]+|[」』”’'\" ]+$", "", title).strip()
         title = re.sub(r"\s+", " ", title)
         if title and len(title) >= 5:
-            return title
-    return "今天的加密市場，真正的關鍵是什麼？"
+            # Thumbnail copy is a hook, not a miniature video title. Keep it
+            # short enough to read at mobile size; BTC/FNG/price stay in badges.
+            compact = _cjk_chars(title)
+            if len(compact) > 12:
+                compact = compact[:12]
+            if len(compact) >= 5:
+                return compact
+    return "今天市場在怕什麼？"
 
 
 def _draw_impact_thumb(image, hook, badges, avatar_box, get_system_font_path):
