@@ -13,7 +13,7 @@ import {
   useScene,
 } from '@revideo/core';
 
-type VisualItem = {label?: string; value?: string; detail?: string; title?: string; time?: string};
+type VisualItem = {label?: string; value?: string; detail?: string; title?: string; time?: string; date?: string};
 type ScenePayload = {
   title?: string;
   body?: string;
