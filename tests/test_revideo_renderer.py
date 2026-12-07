@@ -49,6 +49,15 @@ class RevideoRendererTests(unittest.TestCase):
         self.assertEqual(payload["mediaType"], "video")
         self.assertEqual(payload["layout"], "process_flow")
 
+    def test_plain_string_steps_are_not_duplicated_as_heading_and_body(self):
+        payload = _scene_payload({
+            "title": "穩定幣流向",
+            "layout": "process_flow",
+            "flow_steps": ["發行", "進入公鏈", "支付結算"],
+        }, 8)
+        self.assertEqual([item["label"] for item in payload["steps"]], ["發行", "進入公鏈", "支付結算"])
+        self.assertTrue(all(not item["detail"] for item in payload["steps"]))
+
     def test_narration_reveal_timestamps_and_daily_comparison_data_are_forwarded(self):
         payload = _scene_payload({
             "title": "兩種受惠定義",
