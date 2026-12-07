@@ -1,7 +1,7 @@
 """Offline contract tests for the Revideo production adapter."""
 import unittest
 
-from media.revideo_renderer import _layout, _media_type, _scene_payload
+from media.revideo_renderer import _layout, _media_type, _scene_payload, _select_source_media
 
 
 class RevideoRendererTests(unittest.TestCase):
@@ -62,6 +62,44 @@ class RevideoRendererTests(unittest.TestCase):
         }, 6)
         self.assertEqual(payload["cards"][0]["label"], "單日淨流入")
         self.assertEqual(payload["cards"][0]["value"], "US$420M")
+
+    def test_visual_priority_uses_broll_before_studio_page(self):
+        path, role = _select_source_media({
+            "_visual_asset_path": "/studio/page.png",
+            "_visual_asset_source": "notebooklm_studio",
+            "notebooklm_slide_path": "/studio/page.png",
+        }, "/broll/clip.mp4")
+        self.assertEqual(path, "/broll/clip.mp4")
+        self.assertEqual(role, "broll")
+
+    def test_selected_studio_page_is_used_when_no_broll_exists(self):
+        path, role = _select_source_media({
+            "_visual_asset_path": "/studio/page.png",
+            "_visual_asset_source": "notebooklm_studio",
+            "notebooklm_slide_path": "/studio/page.png",
+        })
+        self.assertEqual(path, "/studio/page.png")
+        self.assertEqual(role, "notebooklm")
+
+    def test_native_chart_choice_does_not_fall_through_to_attached_studio_page(self):
+        path, role = _select_source_media({
+            "_visual_asset_path": None,
+            "_visual_asset_source": "native",
+            "notebooklm_slide_path": "/studio/page.png",
+            "chart": {"points": [{"label": "A", "value": 1}]},
+        })
+        self.assertIsNone(path)
+        self.assertEqual(role, "native")
+
+    def test_native_chart_image_is_preserved_when_studio_is_ineligible(self):
+        path, role = _select_source_media({
+            "_visual_asset_path": None,
+            "_visual_asset_source": "native",
+            "chart_path": "/charts/chart.png",
+            "notebooklm_slide_path": "/studio/page.png",
+        })
+        self.assertEqual(path, "/charts/chart.png")
+        self.assertEqual(role, "chart")
 
     def test_media_type_is_explicit_and_rejects_unknown_assets(self):
         self.assertEqual(_media_type("clip.mp4"), "video")
