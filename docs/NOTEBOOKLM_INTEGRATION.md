@@ -12,7 +12,7 @@
 - 可在 Actions 執行時額外輸入網址（每行一個）。
 - 將整份研究稿包裝成 Markdown 來源，並將參考網址逐一加入 NotebookLM。
 - 依既有來源網址與研究包 SHA-256 名稱去重，避免每次重複灌入。
-- 匯出同步報告，記錄新增、略過、失敗及來源處理狀態。
+- 匯出同步報告，記錄新增、略過、失敗及來源處理狀態，並在 Actions 執行摘要附上可直接貼入 NotebookLM 的研究指令。
 
 **重要能力邊界：** 目前公開預覽 API 文件支援建立/管理 Notebook 與來源，不代表支援透過 API 對 NotebookLM 提問、讀取回答或產生 Audio Overview。本整合不會假稱這些功能已自動化。匯入完成後，請在 NotebookLM 介面使用來源進行研究與交叉比對，再將確認過的研究成果用於節目腳本。
 
@@ -51,7 +51,8 @@ OAuth refresh token 與 client secret 僅存 GitHub Secrets，不可放入程式
 2. 選擇 `daily`、`mini_story` 或 `special_topic`。
 3. 可選擇輸入額外參考網址，每行一個。
 4. 執行成功後，開啟 NotebookLM 對應筆記本，等待來源狀態由 PROCESSING 變成 ACTIVE。
-5. 使用 NotebookLM 依來源詢問：事件時間線、來源矛盾、已證實事實、推論與未證實消息；將核實後的結果整理回正式腳本。
+5. 在該次 Actions 執行摘要複製「NotebookLM 研究指令」，貼入 NotebookLM 對話框，要求它只根據匯入來源整理事件時間線、來源矛盾、已證實事實、推論與未證實消息。
+6. 將 NotebookLM 的研究報告交回腳本編輯流程，逐項核對引用後再更新 `CHATGPT.TXT` 與 `CHATGPT_MINI_STORY.json`；不要將未查證的分析直接當作口播事實。
 
 ## 免費額度與成本注意
 
