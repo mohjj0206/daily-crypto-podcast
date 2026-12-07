@@ -115,6 +115,7 @@ jobs:
             scripts/ai_provider.py \
             scripts/notebooklm_query.py \
             scripts/notebooklm_quality.py \
+            scripts/notebooklm_studio.py \
             scripts/production_research.py \
             scripts/production.py \
             scripts/orchestrator.py \
