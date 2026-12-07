@@ -23,7 +23,7 @@ async function main() {
         background: '#080b12',
       },
       puppeteer,
-      ffmpeg: {ffmpegPath: 'ffmpeg', ffmpegLogLevel: 'error'},
+      ffmpeg: {ffmpegPath: 'ffmpeg', ffprobePath: 'ffprobe', ffmpegLogLevel: 'error'},
     },
   });
   if (!fs.existsSync(output) || fs.statSync(output).size < 1024) {
