@@ -37,6 +37,20 @@ class RevideoRendererTests(unittest.TestCase):
         self.assertEqual(payload["left"], ["鏈上使用量增加"])
         self.assertEqual(payload["right"], ["代幣價值捕捉有限"])
 
+    def test_evidence_layout_keeps_claim_and_supporting_material_separate(self):
+        payload = _scene_payload({
+            "title": "數據顯示資金集中",
+            "layout": "evidence",
+            "visual_elements": {
+                "headline": "Ethereum 穩定幣存量領先",
+                "excerpt": "多種穩定幣與金融應用共同構成需求",
+                "takeaway": "存量不等於單鏈交易量",
+            },
+        }, 8)
+        self.assertEqual(payload["quote"], "Ethereum 穩定幣存量領先")
+        self.assertEqual(len(payload["supporting"]), 2)
+        self.assertIn("多種穩定幣", payload["supporting"][0]["detail"])
+
     def test_metric_spotlight_is_converted_to_renderable_card(self):
         payload = _scene_payload({
             "title": "資金流入",
