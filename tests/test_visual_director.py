@@ -16,7 +16,8 @@ class VisualDirectorTests(unittest.TestCase):
         for scene, expected_type, expected_motion in cases:
             direction = build_scene_visual_direction(scene)
             self.assertEqual(direction["visual_type"], expected_type)
-            self.assertEqual(direction["motion"], expected_motion)
+            self.assertEqual(direction["reveal_motion"], expected_motion)
+            self.assertIn(direction["motion"], {"slow_zoom_in", "slow_zoom_out", "pan_left", "pan_right", "pan_up", "pan_down", "parallax"})
 
     def test_apply_only_adds_metadata_and_never_changes_narration(self):
         scenes = [{
