@@ -25,12 +25,15 @@ type ScenePayload = {
   mediaType?: 'video' | 'image';
   mediaRole?: 'broll' | 'chart' | 'notebooklm' | 'native';
   motion?: string;
+  visualBeat?: string;
   revealMotion?: string;
   cards?: VisualItem[];
   steps?: VisualItem[];
   events?: VisualItem[];
   left?: string[];
   right?: string[];
+  leftTitle?: string;
+  rightTitle?: string;
   supporting?: VisualItem[];
   revealTimestamps?: number[];
 };
@@ -118,7 +121,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
 
   view.add(<Rect x={-690} y={-245} width={260} height={8} radius={4} fill={roleAccent} />);
   const mediaCaptionRef = createRef<Txt>();
-  const mediaCaptionEnabled = scene.mediaRole !== 'native'
+  const titleEnabled = scene.mediaRole !== 'chart' && scene.mediaRole !== 'notebooklm';
+  const mediaCaptionEnabled = scene.mediaRole === 'broll'
     && Boolean(clean(scene.body || scene.quote || '', 75));
   const cardRefs: Array<ReturnType<typeof createRef<Rect>>> = [];
   const textRefs: Array<ReturnType<typeof createRef<Txt>>> = [];
@@ -199,14 +203,15 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     }
   } else if (layout.includes('metric') || layout === 'data' || layout.includes('chart') || layout.includes('bar')) {
     const items = (scene.cards || []).slice(0, 4);
-    const values = items.length ? items : [{label: '核心數據', value: body || title, detail: scene.source || ''}];
+    const values = items.length ? items : [{label: body || title, value: '', detail: scene.source || ''}];
     const width = values.length >= 4 ? 370 : values.length === 3 ? 470 : 590;
     const gap = 28;
     const total = values.length * width + (values.length - 1) * gap;
     values.forEach((item, index) => {
       const x = -total / 2 + width / 2 + index * (width + gap);
-      addCard(x, 35, width, 330, clean(item.label || item.title || '數據', 32),
-        clean([item.value, item.detail].filter(Boolean).join('\n'), 70),
+      const hasHeading = Boolean(item.label || item.title);
+      addCard(x, 35, width, 330, clean(item.label || item.title || item.value || item.detail || '關鍵數據', 32),
+        clean([hasHeading ? item.value : '', hasHeading ? item.detail : ''].filter(Boolean).join('\n'), 70),
         index % 2 ? '#39c6b0' : roleAccent, index);
     });
   } else if (layout.includes('timeline')) {
@@ -318,7 +323,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     ? mediaCaptionRef().opacity(1, titleDuration)
     : waitFor(0.001);
   yield* all(
-    titleRef().opacity(1, titleDuration),
+    titleRef().opacity(titleEnabled ? 1 : 0, titleDuration),
     titleRef().y(-330, titleDuration),
     titleRef().scale(1, titleDuration),
     mediaCaptionJob,
