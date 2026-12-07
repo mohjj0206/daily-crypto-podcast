@@ -179,9 +179,11 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     # outro animation; do not leave the programme ending on an unfinished analysis sentence.
     if dialogues:
         final_role, final_text = dialogues[-1]
-        closing = "今天的《幣看深潛》就到這裡，感謝你的收看與陪伴，我們下次見！"
+        closing = "今天的《幣看深潛》就到這裡，感謝你的收看與陪伴！"
         if not any(token in str(final_text) for token in ("下次見", "感謝收看", "感謝你的收看")):
             dialogues[-1] = (final_role, str(final_text).rstrip("。！？!? ") + "。" + closing)
+            farewell_role = "男" if final_role in ("女", "F") else "女"
+            dialogues.append((farewell_role, "我們下次見！"))
     # Daily 與 Mini Story 在進入媒體執行前，先轉成同一份節目中立 ProductionPlan。
     production_plan = ProductionPlan.from_daily(sdata, dialogues, title=today_str)
     # 同集 B-Roll 輪換從乾淨狀態開始，避免跨集重複。
@@ -658,7 +660,9 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         browser = playwright.chromium.launch()
         try:
             for idx, (title, color, body, ctype) in enumerate(slides_cfg, 1):
-                title = presentation.display_text(title)
+                # Apply title cleanup at the final render boundary as well: model
+                # output may bypass earlier editorial normalization on this path.
+                title = presentation.display_text(script_writer.clean_slide_title(title))
                 body = presentation.display_text(body)
                 planned_item = planned_slides[idx - 1] if planned_slides and idx - 1 < len(planned_slides) else {}
                 chart_path = planned_item.get("chart_path") or (
