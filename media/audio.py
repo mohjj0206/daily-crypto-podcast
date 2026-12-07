@@ -84,7 +84,7 @@ def mix_voice_with_bed(speech_path, output_path, transition_times):
         if stamp < 0.05 or any(abs(stamp - old) < 0.25 for old in stamps):
             continue
         stamps.append(stamp)
-    stamps = stamps[:24]
+    stamps = stamps[:40]
     command = ["ffmpeg", "-y", "-i", speech_path, "-stream_loop", "-1", "-i", bgm_path]
     for _stamp in stamps:
         command.extend(["-i", sfx_path])
@@ -96,7 +96,7 @@ def mix_voice_with_bed(speech_path, output_path, transition_times):
     for index, stamp in enumerate(stamps):
         delay = int(round(stamp * 1000))
         filters.append(
-            f"[{index + 2}:a]volume=0.1259,adelay={delay}|{delay},"
+            f"[{index + 2}:a]volume=0.0794,adelay={delay}|{delay},"
             "aformat=sample_rates=44100:channel_layouts=stereo"
             f"[sfx{index}]"
         )

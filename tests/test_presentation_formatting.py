@@ -39,6 +39,11 @@ class FinancialFormattingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             formatting.format_metric(1, "unknown")
 
+    def test_slide_titles_remove_embedded_quote_glyphs(self):
+        from scripts.text import clean_slide_title
+        self.assertEqual(clean_slide_title("「BTC」價格：『市場轉向？』"), "BTC價格：市場轉向？")
+        self.assertEqual(clean_slide_title('"量子威脅"正在逼近'), "量子威脅正在逼近")
+
     def test_presentation_keeps_legacy_formatting_api(self):
         self.assertEqual(presentation.format_coin_price("BTC", 123.5), "$124")
         self.assertEqual(presentation.format_coin_price("XRP", 0.5), "$0.5000")

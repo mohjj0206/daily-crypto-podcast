@@ -50,7 +50,9 @@ SHORT_DESIGN_WIDTH = 720
 SHORT_DESIGN_HEIGHT = 1280
 SHORT_OUTPUT_SCALE = 1.5
 
-kw_pat = r'(\$[\d,.]+|\b\d+(?:[,，]\d+)*(?:\.\d+)?%?\b|比特幣|以太幣|以太坊|BTC|ETH|SOL|XRP|ADA|ZEC|RSI|均線|恐慌與貪婪指數|超賣|超買|支撐|壓力|風險提醒|投資建議)'
+# Avoid colouring every recurring ticker/indicator name. Highlight only meaningful
+# figures and episode-level evidence phrases; generic BTC/RSI/均線 mentions stay neutral.
+kw_pat = r'(\$[\d,.]+|\b\d+(?:[,，]\d+)*(?:\.\d+)?%|\d+(?:\.\d+)?(?:億美元|萬美元|億|萬|倍)|單日實現虧損|極度恐慌|長期持有者成本線|槓桿清算|機構去槓桿|資金費率)'
 punct_pat = r'[。！？、；「」『』（）【】《》—…!?;:\(\)\[\]]+|(?<!\d)[，,]|[，,](?!\d)|(?<!\d)\.(?!\d)'
 
 def get_system_font_path():
@@ -191,9 +193,10 @@ from media.thumbnails import (
 )
 
 
-def _draw_impact_thumb(image, hook, badges, avatar_box):
+def _draw_impact_thumb(image, hook, badges, avatar_box, background_path=None):
     return _draw_impact_thumb_impl(
-        image, hook, badges, avatar_box, get_system_font_path
+        image, hook, badges, avatar_box, get_system_font_path,
+        background_path=background_path,
     )
 
 

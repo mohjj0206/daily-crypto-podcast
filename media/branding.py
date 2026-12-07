@@ -14,8 +14,10 @@ def create_intro_frame(
     subtitle,
     title_font_size=60,
     subtitle_font_size=42,
-    title_y=837,
-    subtitle_y=918,
+    # Keep intro typography inside a conservative bottom-safe area; the animated
+    # zoom/pan must not push the subtitle below the 16:9 frame.
+    title_y=770,
+    subtitle_y=850,
     background="#090d16",
     border="#fbbf24",
     accent="#38bdf8",
@@ -205,7 +207,7 @@ def create_topic_bridge_video(
     image.save(frame_path, format="PNG")
 
     zoom_filter = (
-        f"zoompan=z='min(zoom+0.00065,1.035)':"
+        f"zoompan=z='min(zoom+0.00035,1.015)':"
         f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
         f"d=1:s={width}x{height}:fps={fps},"
         f"drawbox=x='-iw*0.22+(iw*1.22)*t/{duration:.4f}':y=0:w='iw*0.22':h=ih:color=0x38bdf8@0.13:t=fill,"
@@ -278,7 +280,7 @@ def create_outro_frame(
     subtitle_font = ImageFont.truetype(fp, int(subtitle_font_size or 42 * scale))
     max_width = int(safe_width or 1740 * scale)
     title_lines = wrap_by_width(draw, title, title_font, max_width)
-    title_y = int(title_y if title_y is not None else 472 * scale)
+    title_y = int(title_y if title_y is not None else 450 * scale)
     title_gap = int(title_line_gap or 75 * scale)
     for index, line in enumerate(title_lines):
         bounds = draw.textbbox((0, 0), line, font=title_font)
@@ -286,7 +288,7 @@ def create_outro_frame(
                   line, fill=title_color, font=title_font)
 
     subtitle_lines = wrap_by_width(draw, subtitle, subtitle_font, max_width)
-    subtitle_y = int(subtitle_y if subtitle_y is not None else 630 * scale)
+    subtitle_y = int(subtitle_y if subtitle_y is not None else 600 * scale)
     subtitle_gap = int(subtitle_line_gap or 57 * scale)
     for index, line in enumerate(subtitle_lines):
         bounds = draw.textbbox((0, 0), line, font=subtitle_font)
@@ -315,7 +317,7 @@ def create_outro_video(outro_duration, main_video_width, main_video_height, vide
     fade_out_start = max(0.0, duration - fade_out_duration)
     video_filter = (
         f"scale={int(main_video_width)}:{int(main_video_height)}:flags=lanczos,"
-        f"zoompan=z='min(zoom+0.00045,1.025)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={int(main_video_width)}x{int(main_video_height)}:fps={video_fps},"
+        f"zoompan=z='min(zoom+0.00025,1.012)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={int(main_video_width)}x{int(main_video_height)}:fps={video_fps},"
         f"drawbox=x='-iw*0.2+(iw*1.2)*t/{duration:.4f}':y=0:w='iw*0.16':h=ih:color=0x38bdf8@0.08:t=fill,"
         f"fps={video_fps},"
         f"fade=t=in:st=0:d={fade_in_duration:g},"

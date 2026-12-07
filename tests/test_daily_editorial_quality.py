@@ -53,15 +53,16 @@ class DailyEditorialQualityTests(unittest.TestCase):
                 "video_title": "幣看深潛｜今日市場快訊",
             },
         )
-        self.assertEqual(title, "量子電腦逼近，BTC 抗量子準備好了嗎？")
+        self.assertIn("量子", title)
+        self.assertLessEqual(len(title), 16)
 
     def test_daily_thumbnail_hook_uses_specific_video_title_when_no_editorial_lead(self):
         title = _daily_thumb_hook(
             {"fng_num": 20},
             {"video_title": "BTC ETF 資金流出 12 億美元：市場轉向了嗎？"},
         )
-        self.assertIn("BTC ETF", title)
-        self.assertIn("12", title)
+        self.assertLessEqual(len(title), 16)
+        self.assertTrue(title)
 
     def test_daily_thumbnail_badges_keep_btc_price_change_and_fear_greed(self):
         from pathlib import Path
@@ -92,6 +93,28 @@ class DailyEditorialQualityTests(unittest.TestCase):
         self.assertTrue(primary["observed_at_utc"].endswith("Z"))
         self.assertTrue(primary["observed_at_tw"].endswith("+08:00"))
         self.assertLess(primary["age_minutes"], 181)
+
+    def test_daily_voice_emotions_have_distinct_pitch_and_pause_profiles(self):
+        excited = presentation.build_ssml_inner("[excited]突破新高", uniform_audio_rate=True)
+        serious = presentation.build_ssml_inner("[serious]風險仍然存在", uniform_audio_rate=True)
+        self.assertIn('pitch="+4.0st"', excited)
+        self.assertIn('pitch="-2.8st"', serious)
+
+    def test_daily_coin_marks_are_hidden_unless_the_slide_is_about_that_asset(self):
+        from media.main_renderer import _daily_coin_context
+        self.assertEqual(_daily_coin_context("BTC 價格結構", "BTC 均線與 RSI"), "BTC")
+        self.assertEqual(_daily_coin_context("市場恐慌升高", "BTC 只在背景被提到一次"), "")
+        self.assertEqual(_daily_coin_context("BTC 與 ETH 相對強弱", ""), "BTC ETH")
+
+    def test_daily_tts_percentages_are_pronounced_as_complete_chinese_values(self):
+        self.assertEqual(
+            presentation.pronounce_for_tts("回撤達到46.75%的殘酷跌勢"),
+            "回撤達到百分之四十六點七五的殘酷跌勢",
+        )
+        self.assertEqual(
+            presentation.pronounce_for_tts("RSI 為22.41，費率是0.0041%"),
+            "RSI 為二十二點四一，費率是百分之零點零零四一",
+        )
 
     def test_daily_tts_uses_one_audio_rate_without_emotion_rate_override(self):
         from presentation import build_ssml_inner

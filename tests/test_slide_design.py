@@ -42,6 +42,12 @@ class SlideDesignTests(unittest.TestCase):
         self.assertIn('"layout_type": resolved_layout_type', source)
         self.assertIn('"_layout_type_explicit": resolved_layout_explicit', source)
 
+    def test_daily_renderer_replaces_repeated_quote_cards_when_evidence_supports_a_visual_layout(self):
+        source = inspect.getsource(main_renderer.render_main_video)
+        self.assertIn("semantic_layout = presentation.assign_daily_layout(", source)
+        self.assertIn("if layout in {\"impact_quote\", \"quote_impact\", \"quote\", \"hero\", \"summary\"}", source)
+        self.assertIn("daily_layout_type_aliases.get(layout)", source)
+
     def test_main_renderer_preserves_distinct_daily_layout_ids(self):
         source = inspect.getsource(main_renderer.render_main_video)
         self.assertIn('"bar_comparison": "bar_comparison"', source)
@@ -53,6 +59,13 @@ class SlideDesignTests(unittest.TestCase):
     def test_main_renderer_forwards_explicit_layout_selection(self):
         source = inspect.getsource(main_renderer.render_main_video)
         self.assertIn('"_layout_type_explicit": planned_item.get("_layout_type_explicit", False)', source)
+
+    def test_long_slide_copy_never_ends_with_an_unmarked_mid_sentence_cut(self):
+        from media.slide_design import _text
+        value = "上一輪週期到近兩年才進場的中短期買家正在承受巨大的市場壓力，這是完整的補充說明。"
+        clipped = _text(value, 18)
+        self.assertLessEqual(len(clipped), 18)
+        self.assertTrue(clipped.endswith(("。", "！", "？", "；", "：", "…")))
 
     def test_missing_or_invalid_layout_falls_back_without_raising(self):
         result = normalize_slide_design({"title": "BTC 市場結構", "layout_type": "unknown"})

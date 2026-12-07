@@ -33,6 +33,11 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
             "數值 " + r"{\b1\c&H0024BFFF&}570，332{\b0\c&H0000D7FF&}" + " 美元",
         )
 
+    def test_daily_caption_dwell_bias_uses_real_pronunciation_length(self):
+        source = inspect.getsource(main_renderer.render_main_video)
+        self.assertIn("len(presentation.pronounce_for_tts(segment)) + 1.5", source)
+        self.assertIn("exact ffprobe-measured TTS boundary", source)
+
     def test_daily_caption_keeps_full_width_colon_visible(self):
         import re
         from media_engine import punct_pat

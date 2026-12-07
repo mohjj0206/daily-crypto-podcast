@@ -25,6 +25,30 @@ from media.broll_query import build_search_queries
 from scripts.mini_story_checkpoint import StoryCheckpoint
 
 
+def _daily_coin_context(title, body):
+    """Only show coin marks when a specific asset is central to this slide."""
+    title_text = str(title or "").upper()
+    body_text = str(body or "").upper()
+    assets = (
+        ("BTC", r"\bBTC\b|比特幣"),
+        ("ETH", r"\bETH\b|以太坊|以太幣"),
+        ("SOL", r"\bSOL\b|SOLANA"),
+        ("XRP", r"\bXRP\b|瑞波"),
+        ("ADA", r"\bADA\b|CARDANO|艾達"),
+        ("BNB", r"\bBNB\b|幣安幣"),
+    )
+    selected = [
+        ticker for ticker, pattern in assets
+        if re.search(pattern, title_text, re.IGNORECASE)
+    ]
+    if not selected:
+        selected = [
+            ticker for ticker, pattern in assets
+            if len(re.findall(pattern, body_text, re.IGNORECASE)) >= 2
+        ]
+    return " ".join(selected[:2])
+
+
 def _verify_rendered_video_duration(video_path, expected_duration, tolerance=1.25):
     """Backward-compatible wrapper for final MP4 stream and timeline validation."""
     return verify_media_output(
@@ -52,7 +76,28 @@ def _resolve_daily_broll_query(planned_item, title, body, layout, presentation):
         "title": title, "body": scene_body, "layout": layout,
         "role": planned_item.get("role", ""),
     }) or "").strip()
-    candidates = [authored_query, contextual_query]
+    # LLM-authored queries in the latest Daily run repeatedly collapsed to
+    # generic "financial market chart" footage. Prefer the title/narration-derived
+    # scene query; retain authored wording only as a secondary fallback.
+    def query_specificity(value):
+        generic = {
+            "financial", "market", "markets", "chart", "crypto", "cryptocurrency",
+            "bitcoin", "blockchain", "trading", "technology", "digital", "asset",
+            "assets", "global", "finance", "stock", "exchange", "desk", "monitor",
+            "monitors", "ticker", "trader", "computer", "screen", "screens",
+            "wall", "street", "peaceful", "calm", "home", "relaxing", "market", "chart",
+        }
+        terms = set(re.findall(r"[a-z0-9]+", str(value or "").lower()))
+        return len(terms - generic)
+
+    candidates = sorted(
+        [
+            candidate for candidate in (contextual_query, authored_query)
+            if candidate and query_specificity(candidate) >= 2
+        ],
+        key=lambda value: (query_specificity(value), value == contextual_query),
+        reverse=True,
+    )
     title_text = str(title or "")
     seen = set()
     for candidate_index, candidate in enumerate(candidates):
@@ -68,11 +113,11 @@ def _resolve_daily_broll_query(planned_item, title, body, layout, presentation):
         # body. Reject an authored query when it contradicts that title, then use
         # the deterministic title+narration query below.
         title_topic_contracts = (
-            (r"槓桿|清算|爆倉|保證金", r"liquidation|margin|leveraged|derivatives"),
+            (r"槓桿|清算|爆倉|保證金", r"loan|lending|collateral|liquidation|margin|leveraged|derivatives"),
             (r"抵押|借款|貸款|質押借款", r"loan|lending|collateral"),
             (r"挖礦|礦工|算力|礦場", r"mining|miner|hashrate"),
         )
-        if candidate_index == 0 and any(
+        if any(
             re.search(title_pattern, title_text)
             and not re.search(query_pattern, candidate, re.IGNORECASE)
             for title_pattern, query_pattern in title_topic_contracts
@@ -130,6 +175,15 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     slide_count = len(sdata.get("visual_slides") or []) or config["SLIDE_COUNT"]
     full_script = sdata["full_script"]
     dialogues, slide_anchor_positions = extract_dialogues_and_slide_anchors(full_script, slide_count)
+    # Give the final spoken beat a real editorial sign-off before the reusable
+    # outro animation; do not leave the programme ending on an unfinished analysis sentence.
+    if dialogues:
+        final_role, final_text = dialogues[-1]
+        closing = "今天的《幣看深潛》就到這裡，感謝你的收看與陪伴！"
+        if not any(token in str(final_text) for token in ("下次見", "感謝收看", "感謝你的收看")):
+            dialogues[-1] = (final_role, str(final_text).rstrip("。！？!? ") + "。" + closing)
+            farewell_role = "男" if final_role in ("女", "F") else "女"
+            dialogues.append((farewell_role, "我們下次見！"))
     # Daily 與 Mini Story 在進入媒體執行前，先轉成同一份節目中立 ProductionPlan。
     production_plan = ProductionPlan.from_daily(sdata, dialogues, title=today_str)
     # 同集 B-Roll 輪換從乾淨狀態開始，避免跨集重複。
@@ -322,7 +376,10 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             sub_segments,
             cur_t,
             cur_t + dur,
-            weight_fn=lambda segment: len(presentation.pronounce_for_tts(segment)),
+            # A small per-line dwell bias prevents short captions from flashing
+            # past the spoken phrase, while the complete segment still ends on
+            # the exact ffprobe-measured TTS boundary.
+            weight_fn=lambda segment: len(presentation.pronounce_for_tts(segment)) + 1.5,
         )
         for index, (segment, segment_cur, sub_end) in enumerate(timed_segments):
             sub_txt = re.sub(r'\s+', ' ', re.sub(punct_pat, ' ', segment)).strip()
@@ -386,7 +443,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             title="《幣看深潛》",
             subtitle="以太喵 × 比特汪｜加密資產深度解析",
             title_font_size=60, subtitle_font_size=51,
-            title_y=837, subtitle_y=918,
+            title_y=770, subtitle_y=850,
             inner_frame={"rectangle": (606, 74, 1314, 782), "color": "#fbbf24", "width": 6},
             accent_lines=(
                 {"coordinates": (60, 60, 270, 60), "color": "#38bdf8", "width": 3},
@@ -598,11 +655,14 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     }
 
     main_visual_timeline = []
+    thumbnail_broll_path = None
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         try:
             for idx, (title, color, body, ctype) in enumerate(slides_cfg, 1):
-                title = presentation.display_text(title)
+                # Apply title cleanup at the final render boundary as well: model
+                # output may bypass earlier editorial normalization on this path.
+                title = presentation.display_text(script_writer.clean_slide_title(title))
                 body = presentation.display_text(body)
                 planned_item = planned_slides[idx - 1] if planned_slides and idx - 1 < len(planned_slides) else {}
                 chart_path = planned_item.get("chart_path") or (
@@ -618,10 +678,15 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     # Daily 主片不可因上游分鏡標記而退化成長時間靜止畫面。
                     slide_motion = resolve_slide_motion(idx)
                 slide_transition = resolve_slide_transition(idx, planned_item.get("transition"))
-                layout = planned_item.get("layout") or presentation.assign_daily_layout(
-                    {"title": title, "chart": ctype, "role": planned_item.get("role", "")},
+                semantic_layout = presentation.assign_daily_layout(
+                    {"title": title, "body": body, "chart": ctype, "role": planned_item.get("role", "")},
                     idx - 1,
                 )
+                layout = planned_item.get("layout") or semantic_layout
+                # A model repeatedly choosing a generic quote card must not suppress
+                # an evidence-backed data, comparison, timeline or process composition.
+                if layout in {"impact_quote", "quote_impact", "quote", "hero", "summary"} and semantic_layout != "quote_impact":
+                    layout = semantic_layout
                 if layout == "chart_spotlight" and not (chart_path or ctype == "gauge"):
                     layout = "impact_quote"
 
@@ -643,8 +708,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "news_highlight": "news_highlight",
                 }
                 resolved_layout_type = (
-                    planned_item.get("layout_type")
-                    or daily_layout_type_aliases.get(layout)
+                    daily_layout_type_aliases.get(layout)
+                    or planned_item.get("layout_type")
                     or ""
                 )
                 resolved_layout_explicit = bool(
@@ -743,6 +808,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                         cache_success=False,
                     )
                     if broll_path:
+                        if thumbnail_broll_path is None:
+                            thumbnail_broll_path = broll_path
                         print(
                             f"[Pixabay B-Roll] 第 {idx} 頁已下載素材："
                             f"{os.path.basename(broll_path)}"
@@ -1038,7 +1105,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                         broll_path,
                         browser,
                         f"Daily｜{today_str}｜第 {idx} 頁",
-                        coin_context="BTC ETH SOL XRP",
+                        coin_context=_daily_coin_context(title, body),
                         frame_count=max(1, round(slide_durations[idx - 1] * VIDEO_FPS)),
                         output_path=f"p{idx}.mp4",
                         audit_path="daily_slide_layout_audit.jsonl",
@@ -1249,12 +1316,28 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         output_size_bytes=assembly_result["output_size_bytes"],
     )
 
+    # Add subtle cues not only at slide cuts but also at meaningful reveal beats.
+    # Keep the number bounded and deduplicated by the shared audio mixer.
+    sfx_cue_times = list(slide_start_times.values())
+    for slide_number, reveal_times in (slide_reveal_map or {}).items():
+        try:
+            slide_origin = float(slide_start_times.get(slide_number, 0.0))
+        except (TypeError, ValueError):
+            continue
+        for reveal_time in reveal_times or []:
+            try:
+                cue = slide_origin + float(reveal_time)
+            except (TypeError, ValueError):
+                continue
+            if cue > 0:
+                sfx_cue_times.append(cue)
+
     # 6–7. Daily 與 Mini Story 共用同一個主片最終合成／驗收核心。
     actual_video_duration = intro_video_duration + speech_elapsed + outro_pause + outro_duration
     finalized = production_core.finalize_narrated_output(
         speech_path="podcast.mp3",
         mixed_audio_path="podcast_bed.mp3",
-        transition_times=slide_start_times.values(),
+        transition_times=sfx_cue_times,
         base_video_path="base.mp4",
         output_video_path="output.mp4",
         subtitle_path="subs.ass",
@@ -1337,7 +1420,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     t_img = Image.new("RGB", (MAIN_VIDEO_WIDTH, MAIN_VIDEO_HEIGHT), "#070b14")
     _draw_impact_thumb(
         t_img, hook, badges,
-        (1280, 80, 560, 560) if os.path.exists("avatar.png") else None,
+        (1280, 80, 560, 560) if os.path.exists("avatar.png") and not thumbnail_broll_path else None,
+        background_path=thumbnail_broll_path,
     )
     thumb_path = "thumb.jpg"
     t_img.save(thumb_path, "JPEG", quality=92)

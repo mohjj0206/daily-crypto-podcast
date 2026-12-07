@@ -70,11 +70,11 @@ _WRONG_DOG_NAME = re.compile(r"位元[汪犬]")
 # B 方案：一般分析接近 1.2x；重要數據與嚴肅風險保留較長閱讀／理解節奏。
 # 速度與音高／停頓一起調整，避免只加快語速卻失去角色情緒。
 _EMOTION = {
-    "excited": {"rate": "120%", "pitch": "+3.2st", "break": "120ms"},
-    "serious": {"rate": "104%", "pitch": "-2.0st", "break": "280ms"},
-    "data": {"rate": "102%", "pitch": "+0.5st", "break": "260ms"},
-    "analytical": {"rate": "120%", "pitch": "+1.0st", "break": "150ms"},
-    "debate": {"rate": "112%", "pitch": "+2.6st", "break": "120ms"},
+    "excited": {"rate": "120%", "pitch": "+4.0st", "break": "90ms"},
+    "serious": {"rate": "104%", "pitch": "-2.8st", "break": "360ms"},
+    "data": {"rate": "102%", "pitch": "-0.5st", "break": "310ms"},
+    "analytical": {"rate": "120%", "pitch": "+1.2st", "break": "190ms"},
+    "debate": {"rate": "112%", "pitch": "+3.4st", "break": "100ms"},
 }
 _EMOTION_TAG = re.compile(r"\[(excited|serious|data|analytical|debate)\]")
 _NUMBER = re.compile(r"\$?\d{1,3}(?:,\d{3})+(?:\.\d+)?%?|\$?\d+(?:\.\d+)?%?")
@@ -160,6 +160,14 @@ def assign_broll_query(slide):
          "real world asset tokenization, tokenized bonds, blockchain asset tokenization"),
         (("機構採用", "企業儲備", "公司財庫", "institutional", "corporate treasury", "institutional adoption"),
          "institutional cryptocurrency investment, corporate bitcoin treasury, digital asset custody"),
+        (("觀望資金", "避險防線", "資金防線", "現金部位", "等待進場", "風險控管"),
+         "institutional investors holding cash, financial risk management, crypto portfolio hedging"),
+        (("大戶", "巨鯨", "機構", "機構持倉", "籌碼", "持倉變化", "whale", "institutional position"),
+         "cryptocurrency institutional investors, crypto whale wallet activity, digital asset order book"),
+        (("散戶", "追高", "fomo", "套牢", "停損", "割肉", "零售投資人"),
+         "retail crypto traders watching price screens, cryptocurrency market volatility, trading floor"),
+        (("情緒反轉", "市場情緒", "恐慌指數", "貪婪指數", "情緒溫度"),
+         "crypto market sentiment analytics, fear and greed index trading screen, cryptocurrency trader reaction"),
         # A title explicitly about quantum computing must not be misclassified
         # as ordinary ECDSA merely because it also mentions Bitcoin signatures.
         (("格密碼", "lattice", "post quantum", "後量子", "anthropic", "ai research"),
@@ -977,35 +985,64 @@ def infer_emotion(raw):
 
 
 def pronounce_for_tts(text):
-    """僅供 Google TTS 發音用：小數點後逐位念，字幕與簡報原文不變。"""
+    """將百分比與小數轉成明確中文讀法，避免 TTS 吞掉小數尾數或百分號。"""
     s = str(text or "")
     if not s:
         return s
 
+    digits = "零一二三四五六七八九"
+
+    def integer_spoken(value):
+        number = int(value)
+        if number == 0:
+            return "零"
+        if number < 10:
+            return digits[number]
+        if number < 20:
+            return "十" + (digits[number % 10] if number % 10 else "")
+        if number < 100:
+            return digits[number // 10] + "十" + (digits[number % 10] if number % 10 else "")
+        if number < 10000:
+            units = ("", "十", "百", "千")
+            parts = []
+            zero_pending = False
+            for unit_index in range(3, -1, -1):
+                digit = (number // (10 ** unit_index)) % 10
+                if digit:
+                    if zero_pending:
+                        parts.append("零")
+                        zero_pending = False
+                    parts.append(digits[digit] + units[unit_index])
+                elif parts and number % (10 ** unit_index):
+                    zero_pending = True
+            return "".join(parts)
+        return str(number)
+
     def decimal_spoken(value):
         whole, fraction = value.split(".", 1)
-        return f"{whole}點" + " ".join(fraction)
+        return integer_spoken(whole) + "點" + "".join(digits[int(ch)] for ch in fraction)
 
-    s = re.sub(
-        r"(\d+\.\d+)%", lambda match: "百分之" + decimal_spoken(match.group(1)), s
-    )
+    def percent_spoken(match):
+        value = match.group(1).replace(",", "")
+        spoken = decimal_spoken(value) if "." in value else integer_spoken(value)
+        return "百分之" + spoken
+
+    # Handle the complete percentage first: 46.75% -> 百分之四十六點七五.
+    s = re.sub(r"(?<![\d.])(\d[\d,]*(?:\.\d+)?)\s*%", percent_spoken, s)
 
     def ratio_spoken(match):
         left, right = match.group(1), match.group(2)
-        if "." in left:
-            left = decimal_spoken(left)
-        if "." in right:
-            right = decimal_spoken(right)
+        left = decimal_spoken(left) if "." in left else integer_spoken(left)
+        right = decimal_spoken(right) if "." in right else integer_spoken(right)
         return f"{left}比{right}"
 
-    s = re.sub(r"(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)", ratio_spoken, s)
+    s = re.sub(r"(?<!\d)(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)(?!\d)", ratio_spoken, s)
     s = re.sub(
         r"(?<![\d.])(\d+\.\d+)(?![\d.])",
         lambda match: decimal_spoken(match.group(1)),
         s,
     )
     return s
-
 
 def build_ssml_inner(text, uniform_audio_rate=False):
     """Build emotion-aware SSML; Daily can leave rate control to audioConfig."""
