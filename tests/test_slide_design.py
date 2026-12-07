@@ -54,6 +54,13 @@ class SlideDesignTests(unittest.TestCase):
         source = inspect.getsource(main_renderer.render_main_video)
         self.assertIn('"_layout_type_explicit": planned_item.get("_layout_type_explicit", False)', source)
 
+    def test_long_slide_copy_never_ends_with_an_unmarked_mid_sentence_cut(self):
+        from media.slide_design import _text
+        value = "上一輪週期到近兩年才進場的中短期買家正在承受巨大的市場壓力，這是完整的補充說明。"
+        clipped = _text(value, 18)
+        self.assertLessEqual(len(clipped), 18)
+        self.assertTrue(clipped.endswith(("。", "！", "？", "；", "：", "…")))
+
     def test_missing_or_invalid_layout_falls_back_without_raising(self):
         result = normalize_slide_design({"title": "BTC 市場結構", "layout_type": "unknown"})
         self.assertEqual(result["layout_type"], "quote_impact")
