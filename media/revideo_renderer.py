@@ -120,6 +120,14 @@ def _copy_media(engine_dir, source):
     target = target_dir / (digest + source.suffix.lower())
     if not target.exists():
         shutil.copy2(source, target)
+        if kind == "video":
+            silent_target = target.with_name(target.stem + ".silent" + target.suffix)
+            command = ["ffmpeg", "-y", "-i", str(target), "-an", "-c:v", "copy"]
+            if target.suffix.lower() == ".mp4":
+                command.extend(["-movflags", "+faststart"])
+            command.append(str(silent_target))
+            subprocess.run(command, check=True, capture_output=True, timeout=120)
+            silent_target.replace(target)
     return "/production-assets/" + target.name
 
 
