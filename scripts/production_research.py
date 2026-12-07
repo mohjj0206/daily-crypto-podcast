@@ -223,6 +223,14 @@ def run_research_assist(pipeline,title,source_text,story=None):
     for x in data.get("claims_to_verify") or []: lines.append("- {}｜{}".format(x.get("claim"),x.get("why")))
     lines.extend(["","## 編輯建議"]); lines.extend("- "+str(x) for x in data.get("editorial_recommendations") or [])
     lines.extend(["","## 不應當成事實播報"]); lines.extend("- "+str(x) for x in data.get("do_not_state_as_fact") or [])
+    if report.get("notebooklm_answer"):
+        lines.extend(["", "## NotebookLM 來源式回答", report["notebooklm_answer"]])
+        lines.extend(["", "### NotebookLM 來源引用"])
+        for reference in report.get("notebooklm_citations") or []:
+            lines.append("- "+json.dumps(reference,ensure_ascii=False,default=str))
+    lines.extend(["", "## 研究服務狀態",
+                  "- NotebookLM 問答："+str(report.get("notebooklm_query",{}).get("status","unknown")),
+                  "- 實際研究提供者："+str(report.get("research_provider","none"))])
     Path(stem+"_research_assist.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
     print("[Research Assist] "+json.dumps({"pipeline":pipeline,"status":report["status"],
           "notebooklm_sync":sync.get("status"),"source_url_count":len(urls)},ensure_ascii=False))
@@ -339,6 +347,15 @@ def run_mini_story_research_assist(material,story):
     ]
     lines.extend("- "+item for item in unmatched)
     lines.extend(["","## 核對限制",research["coverage_note"]])
+    notebook_result=research.get("notebooklm_research") or {}
+    lines.extend(["","## NotebookLM 來源式研究",
+                  "- 問答狀態："+str(notebook_result.get("status","unknown"))])
+    if notebook_result.get("answer"):
+        lines.append(str(notebook_result["answer"]))
+    for reference in notebook_result.get("citations") or []:
+        lines.append("- 引用："+json.dumps(reference,ensure_ascii=False,default=str))
+    if notebook_result.get("reason"):
+        lines.append("- 狀態說明："+str(notebook_result["reason"]))
     Path("mini_story_research_assist.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
     summary_path=os.getenv("GITHUB_STEP_SUMMARY","").strip()
     if summary_path:
