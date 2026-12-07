@@ -61,13 +61,27 @@ VISUAL_PANEL_CSS = """
 .visual-composition__content > .content { height:100%; }
 .visual-composition--wide { grid-template-columns:minmax(0,1fr) minmax(340px,.82fr); }
 .visual-composition--portrait .visual-panel__media { aspect-ratio:4/5; }
+/* Scene-aware NotebookLM page reveals. Animate the panel mask, not slide artwork. */
+.visual-panel[data-motion="timeline"] .visual-panel__media { animation: visualRevealLeft .95s cubic-bezier(.2,.75,.25,1) both; }
+.visual-panel[data-motion="process"] .visual-panel__media { animation: visualRevealTop .9s cubic-bezier(.2,.75,.25,1) both; }
+.visual-panel[data-motion="comparison"] .visual-panel__media { animation: visualRevealCenter 1s cubic-bezier(.2,.75,.25,1) both; }
+.visual-panel[data-motion="data"] .visual-panel__media { animation: visualRevealBottom .85s cubic-bezier(.2,.75,.25,1) both; }
+.visual-panel[data-motion="evidence"] .visual-panel__media { animation: visualRevealFade .7s ease-out both; }
+.visual-panel[data-motion="focus"] .visual-panel__media { animation: visualRevealFocus .8s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes visualRevealLeft { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0 0 0 0); } }
+@keyframes visualRevealTop { from { clip-path:inset(0 0 100% 0); } to { clip-path:inset(0 0 0 0); } }
+@keyframes visualRevealCenter { from { clip-path:inset(0 50% 0 50%); } to { clip-path:inset(0 0 0 0); } }
+@keyframes visualRevealBottom { from { clip-path:inset(100% 0 0 0); } to { clip-path:inset(0 0 0 0); } }
+@keyframes visualRevealFade { from { opacity:.12; filter:contrast(.88); } to { opacity:1; filter:contrast(1); } }
+@keyframes visualRevealFocus { from { clip-path:inset(0 0 0 100%); opacity:.4; } to { clip-path:inset(0 0 0 0); opacity:1; } }
 @media (prefers-reduced-motion: reduce) {
-  .visual-panel, .visual-panel__media video, .visual-panel__media img { animation:none !important; }
+  .visual-panel, .visual-panel__media video, .visual-panel__media img,
+  .visual-panel[data-motion] .visual-panel__media { animation:none !important; clip-path:none !important; }
 }
 """
 
 
-def build_visual_panel_markup(video_path, *, title="", visual_type="broll", show_caption=True):
+def build_visual_panel_markup(video_path, *, title="", visual_type="broll", show_caption=True, motion=""):
     """Embed a verified local video or image as a framed editorial panel."""
     if not video_path or not os.path.isfile(video_path) or os.path.getsize(video_path) <= 0:
         return ""
@@ -76,6 +90,9 @@ def build_visual_panel_markup(video_path, *, title="", visual_type="broll", show
     with open(video_path, "rb") as handle:
         encoded = base64.b64encode(handle.read()).decode("ascii")
     kind_label = html.escape(kind.replace("_", " ").upper())
+    motion_name = str(motion or "").strip().lower()
+    if motion_name not in {"timeline", "process", "comparison", "data", "evidence", "focus"}:
+        motion_name = ""
     label = html.escape(str(title or "").strip()[:96])
     caption = f'<div class="visual-panel__caption">{label}</div>' if show_caption and label else ""
     if mime_type and mime_type.startswith("image/"):
@@ -86,7 +103,7 @@ def build_visual_panel_markup(video_path, *, title="", visual_type="broll", show
             f'src="data:video/mp4;base64,{encoded}"></video>'
         )
     return (
-        f'<aside class="visual-panel visual-panel--{kind}" aria-label="{kind_label}">'
+        f'<aside class="visual-panel visual-panel--{kind}" data-motion="{motion_name}" aria-label="{kind_label}">'
         f'<span class="visual-panel__kind">{kind_label}</span>'
         f'<div class="visual-panel__media">{media_markup}</div>'
         f'{caption}</aside>'
