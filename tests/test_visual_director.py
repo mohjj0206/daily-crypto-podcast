@@ -2,6 +2,7 @@
 import unittest
 
 from scripts.visual_director import apply_visual_direction, build_scene_visual_direction
+from media.visual_composition import build_visual_panel_markup
 
 
 class VisualDirectorTests(unittest.TestCase):
@@ -28,6 +29,18 @@ class VisualDirectorTests(unittest.TestCase):
         self.assertEqual(scenes[0]["dialogue"][0]["text"], before)
         self.assertEqual(report["narration_mutated"], False)
         self.assertEqual(scenes[0]["visual_direction"]["narrative_role"], "主張與可追溯證據")
+
+    def test_notebooklm_panel_uses_scene_specific_reveal_without_zooming_artwork(self):
+        import tempfile
+        with tempfile.NamedTemporaryFile(suffix=".png") as image:
+            image.write(b"image")
+            image.flush()
+            markup = build_visual_panel_markup(
+                image.name, visual_type="infographic", motion="timeline"
+            )
+            self.assertIn('data-motion="timeline"', markup)
+            self.assertIn("visual-panel__media", markup)
+            self.assertNotIn("scale(", markup)
 
     def test_notebooklm_asset_is_marked_as_reference_not_replacement(self):
         scene = {"big": "ETF 資金流", "notebooklm_slide_path": "/tmp/slide.png"}
