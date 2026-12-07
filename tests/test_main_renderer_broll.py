@@ -47,6 +47,20 @@ class DailyBrollQueryTests(unittest.TestCase):
         self.assertIn("loan", query)
         self.assertNotIn("mining", query)
 
+    def test_generic_authored_query_is_replaced_by_specific_scene_context(self):
+        presentation = FakePresentation(
+            "crypto market sentiment analytics, fear and greed index trading screen, cryptocurrency trader reaction"
+        )
+        query = _resolve_daily_broll_query(
+            {"visual_query": "financial market chart, trading desk monitors, stock market ticker, trader computer monitors"},
+            "恐慌指數掉到 8：市場真的在怕什麼？",
+            "市場情緒與投資人避險行為出現變化。",
+            "evidence",
+            presentation,
+        )
+        self.assertIn("fear and greed", query)
+        self.assertNotIn("financial market chart", query)
+
     def test_full_spoken_dialogue_is_used_to_rebuild_missing_query(self):
         presentation = FakePresentation("quantum computing laboratory, cybersecurity research")
         _resolve_daily_broll_query(
