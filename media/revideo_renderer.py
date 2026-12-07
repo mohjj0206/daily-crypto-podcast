@@ -45,13 +45,13 @@ def _layout(scene):
     ).strip().lower()
 
 
-def _scene_payload(scene, duration, media_path=None):
+def _scene_payload(scene, duration, media_path=None, reveal_seconds=None):
     scene = scene if isinstance(scene, dict) else {}
     design = scene.get("visual_elements") if isinstance(scene.get("visual_elements"), dict) else {}
     layout = _layout(scene)
     lines = scene.get("lines") or scene.get("highlights") or []
     body = scene.get("body") or scene.get("summary") or scene.get("takeaway") or lines
-    cards = design.get("cards") or design.get("bars") or scene.get("metrics") or scene.get("cards") or []
+    cards = design.get("cards") or design.get("bars") or scene.get("metrics") or scene.get("ticker_items") or scene.get("cards") or []
     if not cards and design.get("value") is not None:
         cards = [{
             "label": design.get("label") or design.get("name") or "核心指標",
@@ -63,8 +63,8 @@ def _scene_payload(scene, duration, media_path=None):
         }]
     steps = design.get("steps") or scene.get("flow_steps") or scene.get("steps") or []
     events = design.get("events") or scene.get("events") or []
-    left = design.get("left_points") or scene.get("left_points") or []
-    right = design.get("right_points") or scene.get("right_points") or []
+    left = design.get("left_points") or scene.get("left_points") or ([scene.get("compare_positive")] if scene.get("compare_positive") else [])
+    right = design.get("right_points") or scene.get("right_points") or ([scene.get("compare_risk")] if scene.get("compare_risk") else [])
     return {
         "title": _text(scene.get("title") or scene.get("big") or scene.get("chapter_title") or "本集重點", 64),
         "body": _text(body, 220),
@@ -79,6 +79,11 @@ def _scene_payload(scene, duration, media_path=None):
         "right": [_text(item, 90) for item in right[:3]] if isinstance(right, list) else [],
         "media": media_path or "",
         "mediaType": _media_type(media_path),
+        "revealTimestamps": [
+            round(float(value), 3)
+            for value in (reveal_seconds or [])
+            if isinstance(value, (int, float)) and 0 <= float(value) <= float(duration)
+        ],
         "duration": round(float(duration), 3),
     }
 
@@ -135,7 +140,7 @@ def _ensure_node_modules(repo_root):
     link.symlink_to(root, target_is_directory=True)
 
 
-def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, *, frame_count=None, audit_path=None):
+def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, *, reveal_seconds=None, frame_count=None, audit_path=None):
     """Render one complete visual scene; narration/audio/subtitles remain in the existing pipeline."""
     started = time.monotonic()
     repo_root = Path(__file__).resolve().parents[1]
@@ -162,7 +167,7 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
     output_path = str(Path(output_path).resolve())
     Path(output_path).parent.mkdir(parents=True, exist_ok=True)
     payload = {
-        "scene": _scene_payload(scene_data, target_duration, media_url),
+        "scene": _scene_payload(scene_data, target_duration, media_url, reveal_seconds),
         "duration": target_duration,
         "output": output_path,
         "chromium": _chromium_path(),
