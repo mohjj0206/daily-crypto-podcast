@@ -132,6 +132,7 @@ def _resolve_daily_broll_query(planned_item, title, body, layout, presentation):
 def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependencies):
     # Lazy import avoids media_engine <-> main_renderer import recursion.
     from media.story_capture import render_slide_video
+    from media.revideo_renderer import REVIDEO_RENDERER_VERSION
 
     render_started_at = time.monotonic()
     # Never let a prior invocation's last audit row satisfy the current slide.
@@ -755,6 +756,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "gauge_value": fng_num,
                     "accent": color,
                     "dca_caption": sdata.get("dca_slide_caption", "") if ctype == "dca" else "",
+                    "renderer_contract": REVIDEO_RENDERER_VERSION,
                 }
                 scene_cache_key = checkpoint.scene_key(
                     scene_cache_spec,
@@ -773,6 +775,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                         or not (cached_layout_audit.get("slide_metadata") or {}).get("effective_layout")
                         or not isinstance(cached_layout_audit.get("typography"), dict)
                         or not isinstance(cached_layout_audit.get("occupancy"), dict)
+                        or cached_layout_audit.get("renderer") != "revideo"
+                        or cached_layout_audit.get("renderer_version") != REVIDEO_RENDERER_VERSION
                     ):
                         print(f"[Daily Checkpoint] 第 {idx} 頁快取缺少時間軸或逐頁視覺觀察紀錄，重新渲染。")
                     else:
