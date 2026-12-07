@@ -88,7 +88,7 @@ NotebookLM 不會只收到「幫我摘要」這種泛用指令。正式問答會
 - Studio 生成、PDF 解析或圖片轉換失敗只記錄降級狀態，不阻止原本影片製作與上傳。
 - Studio 生成只在 NotebookLM 問答真正成功時啟動；Gemini fallback 不會冒稱為 NotebookLM Studio 成果。
 
-### Studio 執行控制
+### Studio 實際畫面選用規則
 
 **實際畫面選用規則（2026-12-07 修正）：**
 - Mini Story 的 Studio 配對資訊必須從 `story[\"slides\"]` 傳遞到 `build_pages()` 的實際渲染頁；中間轉換不得丟棄圖片路徑、頁碼、配對分數或 SHA-256。
