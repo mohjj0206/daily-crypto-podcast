@@ -67,31 +67,36 @@ def audit_revideo_pixels(video_path, duration_seconds, *, media_role="native",
 
         result["available"] = True
         result["ocr_word_count"] = len(boxes)
+        is_layout_slide = str(media_role or "native").lower() in {
+            "native", "chart", "notebooklm",
+        }
         if boxes:
             left = min(box[0] for box in boxes)
             top = min(box[1] for box in boxes)
             right = max(box[2] for box in boxes)
             bottom = max(box[3] for box in boxes)
-            result["text_bbox"] = {
+            observed_bbox = {
                 "left": left, "top": top, "right": right, "bottom": bottom,
                 "width": right - left, "height": bottom - top,
             }
-            result["text_occupied_bbox_ratio"] = round(
-                ((right - left) * (bottom - top)) / float(width * height), 5
-            )
-            result["text_bottom_ratio"] = round(bottom / float(height), 4)
+            result["ocr_observed_bbox"] = observed_bbox
             result["ocr_confidence_mean"] = round(sum(confidences) / len(confidences), 2)
-            result["minimum_glyph_height_px_estimate"] = min(heights)
-            result["median_glyph_height_px_estimate"] = sorted(heights)[len(heights) // 2]
-            result["small_text_count"] = sum(1 for value in heights if value < 18)
-            result["edge_risk"] = any(
-                box[0] < 12 or box[1] < 12
-                or box[2] > width - 12 or box[3] > height - 12
-                for box in boxes
-            )
-            result["subtitle_safe_zone_overlap"] = bottom > int(height * 0.80)
-        is_native = str(media_role or "native").lower() == "native"
-        if not boxes and is_native:
+            if is_layout_slide:
+                result["text_bbox"] = observed_bbox
+                result["text_occupied_bbox_ratio"] = round(
+                    ((right - left) * (bottom - top)) / float(width * height), 5
+                )
+                result["text_bottom_ratio"] = round(bottom / float(height), 4)
+                result["minimum_glyph_height_px_estimate"] = min(heights)
+                result["median_glyph_height_px_estimate"] = sorted(heights)[len(heights) // 2]
+                result["small_text_count"] = sum(1 for value in heights if value < 18)
+                result["edge_risk"] = any(
+                    box[0] < 12 or box[1] < 12
+                    or box[2] > width - 12 or box[3] > height - 12
+                    for box in boxes
+                )
+                result["subtitle_safe_zone_overlap"] = bottom > int(height * 0.80)
+        if not boxes and is_layout_slide:
             result["warnings"].append("native_slide_text_not_detected")
         if result["edge_risk"]:
             result["warnings"].append("text_near_frame_edge")
@@ -100,7 +105,7 @@ def audit_revideo_pixels(video_path, duration_seconds, *, media_role="native",
         if result["small_text_count"]:
             result["warnings"].append("small_text_detected")
         result["passed"] = (
-            bool(boxes) if is_native else True
+            bool(boxes) if is_layout_slide else True
         ) and not result["edge_risk"] and not result["subtitle_safe_zone_overlap"]
         return result
     except (OSError, subprocess.SubprocessError, ValueError) as error:
