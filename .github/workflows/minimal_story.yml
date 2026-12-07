@@ -133,6 +133,7 @@ jobs:
             story_editorial_audit.json
             content_integrity_report.json
             production_qa_report.json
+            story_voice_delivery_audit.json
             production_learning_report.json
             production_stage_timings.jsonl
             ai_provider_usage.jsonl
