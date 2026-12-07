@@ -523,11 +523,17 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
     reveal_state_failure_count = 0
     occupancy_ratios = []
     topic_review_count = 0
+    contract_only_audit_count = 0
+    pixel_measured_audit_count = 0
     for item in slide_layout_audits:
         metadata = item.get("slide_metadata") or {}
         typography = item.get("typography") or {}
         occupancy = item.get("occupancy") or {}
         topic_alignment = item.get("topic_alignment") or {}
+        if item.get("audit_method") == "revideo_fixed_geometry_contract":
+            contract_only_audit_count += 1
+        else:
+            pixel_measured_audit_count += 1
         small_text = int(typography.get("small_text_count") or 0)
         small_text_total += small_text
         state_audit = item.get("reveal_state_audit") or {}
@@ -564,6 +570,11 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
         design_status = "not_checked"
     elif failed_layout_count or small_text_total or missing_slide_audits:
         design_status = "warning"
+    elif contract_only_audit_count:
+        # Revideo validates actual MP4 rendering and declared scene geometry,
+        # but this adapter does not yet sample rendered pixels for overflow.
+        # Keep that distinction visible instead of reporting a full visual pass.
+        design_status = "partial"
     else:
         design_status = "passed"
     dimensions["visual_design_readability"] = {
@@ -572,6 +583,8 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
         "audited_slide_count": len(slide_layout_audits),
         "missing_slide_audit_count": missing_slide_audits,
         "failed_layout_count": failed_layout_count,
+        "contract_only_audit_count": contract_only_audit_count,
+        "pixel_measured_audit_count": pixel_measured_audit_count,
         "reveal_state_failure_count": reveal_state_failure_count,
         "small_text_element_count": small_text_total,
         "topic_relevance_review_count": topic_review_count,
