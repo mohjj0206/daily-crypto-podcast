@@ -209,6 +209,26 @@ class RevideoRendererTests(unittest.TestCase):
         ]})
         self.assertEqual(len(chart["points"]), 1)
 
+    def test_missing_visual_asset_stays_native_instead_of_becoming_notebooklm(self):
+        for scene in (
+            {},
+            {"title": "原生動態圖表", "layout": "bar_comparison",
+             "chart": {"points": [{"label": "A", "value": 10}, {"label": "B", "value": 20}]}},
+        ):
+            with self.subTest(scene=scene):
+                path, role = _select_source_media(scene)
+                self.assertIsNone(path)
+                self.assertEqual(role, "native")
+
+    def test_notebooklm_role_requires_an_actual_selected_asset(self):
+        path, role = _select_source_media({
+            "_visual_asset_path": None,
+            "_visual_asset_source": "notebooklm_studio",
+            "notebooklm_slide_path": None,
+        })
+        self.assertIsNone(path)
+        self.assertEqual(role, "native")
+
     def test_media_type_is_explicit_and_rejects_unknown_assets(self):
         self.assertEqual(_media_type("clip.mp4"), "video")
         self.assertEqual(_media_type("chart.png"), "image")
