@@ -172,8 +172,8 @@ def write_voice_delivery_audit(report_path, pipeline, dialogues, results, voice_
             "speaker": role,
             "emotion": emotion,
             "text": text,
-            "primary_voice": settings["primary_voice"],
-            "fallback_voice": settings["fallback_voice"],
+            "configured_primary_voice": settings["primary_voice"],
+            "configured_fallback_voice": settings["fallback_voice"],
             "duration_seconds": audio.get("duration_seconds"),
             "audio_file": audio.get("audio_file"),
         })
@@ -204,7 +204,7 @@ def write_voice_delivery_audit(report_path, pipeline, dialogues, results, voice_
         os.makedirs(directory, exist_ok=True)
     with open(report_path, "w", encoding="utf-8") as report_file:
         json.dump(report, report_file, ensure_ascii=False, indent=2)
-        report_file.write("\\n")
+        report_file.write("\n")
     print("[Voice Delivery] " + json.dumps({
         "pipeline": report["pipeline"],
         "speaking_rate": report["speaking_rate"],
