@@ -113,7 +113,7 @@ def _resolve_daily_broll_query(planned_item, title, body, layout, presentation):
         # body. Reject an authored query when it contradicts that title, then use
         # the deterministic title+narration query below.
         title_topic_contracts = (
-            (r"槓桿|清算|爆倉|保證金", r"liquidation|margin|leveraged|derivatives"),
+            (r"槓桿|清算|爆倉|保證金", r"loan|lending|collateral|liquidation|margin|leveraged|derivatives"),
             (r"抵押|借款|貸款|質押借款", r"loan|lending|collateral"),
             (r"挖礦|礦工|算力|礦場", r"mining|miner|hashrate"),
         )
