@@ -207,7 +207,7 @@ def create_topic_bridge_video(
     image.save(frame_path, format="PNG")
 
     zoom_filter = (
-        f"zoompan=z='min(zoom+0.00065,1.035)':"
+        f"zoompan=z='min(zoom+0.00035,1.015)':"
         f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
         f"d=1:s={width}x{height}:fps={fps},"
         f"drawbox=x='-iw*0.22+(iw*1.22)*t/{duration:.4f}':y=0:w='iw*0.22':h=ih:color=0x38bdf8@0.13:t=fill,"
@@ -317,7 +317,7 @@ def create_outro_video(outro_duration, main_video_width, main_video_height, vide
     fade_out_start = max(0.0, duration - fade_out_duration)
     video_filter = (
         f"scale={int(main_video_width)}:{int(main_video_height)}:flags=lanczos,"
-        f"zoompan=z='min(zoom+0.00045,1.025)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={int(main_video_width)}x{int(main_video_height)}:fps={video_fps},"
+        f"zoompan=z='min(zoom+0.00025,1.012)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={int(main_video_width)}x{int(main_video_height)}:fps={video_fps},"
         f"drawbox=x='-iw*0.2+(iw*1.2)*t/{duration:.4f}':y=0:w='iw*0.16':h=ih:color=0x38bdf8@0.08:t=fill,"
         f"fps={video_fps},"
         f"fade=t=in:st=0:d={fade_in_duration:g},"
