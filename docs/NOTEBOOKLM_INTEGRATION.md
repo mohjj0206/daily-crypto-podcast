@@ -127,6 +127,8 @@ NotebookLM 頁面只在成功配對且原始 B-roll 不優先顯示時作為輔�
 
 場景配對採頁面文字覆蓋率、場景標題覆蓋率與場景上下文覆蓋率的加權分數；報告會保留分項分數，方便追查錯配。每張 Studio 頁最多使用一次。每日與 Mini Story 的 Actions Artifact 另保存 `visual_direction_daily.json` 或 `visual_direction_mini_story.json`。
 
+**輸出範圍說明：** 上述 NotebookLM Studio 頁與 Visual Director 敘事角色／節拍目前接入 Daily Main 與 Mini Story Main。Daily Shorts 使用獨立短影音渲染器，Mini Story Shorts 使用直式精華版型；兩者不宣稱使用 NotebookLM Studio 頁或完整的主片 Visual Director 分鏡。
+
 
 ## Google 帳號與 OAuth 設定
 
