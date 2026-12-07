@@ -287,7 +287,7 @@ def write_visual_usage_report(pipeline, scene_rows, status="completed"):
     }
     output_path = Path("notebooklm_visual_usage_{}.json".format(pipeline))
     output_path.write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     return payload
