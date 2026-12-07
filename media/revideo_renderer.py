@@ -75,7 +75,16 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_
         "visualBeat": _text(direction.get("visual_beat") or scene.get("visual_beat"), 48),
         "mediaRole": media_role,
         "source": _text(design.get("source") or scene.get("source") or scene.get("source_name"), 90),
-        "quote": _text(design.get("quote") or scene.get("quote") or scene.get("headline") or body, 220),
+        "quote": _text(
+            design.get("quote") or design.get("headline") or scene.get("quote")
+            or scene.get("headline") or body, 220
+        ),
+        "supporting": _items(
+            design.get("supporting_points")
+            or [design.get("excerpt"), design.get("takeaway")]
+            or scene.get("highlights") or scene.get("lines") or scene.get("source_sections") or [],
+            4,
+        ),
         "cards": _items(cards),
         "steps": _items(steps),
         "events": _items(events),
