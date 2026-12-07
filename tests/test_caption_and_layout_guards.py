@@ -35,7 +35,7 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
 
     def test_daily_caption_dwell_bias_uses_real_pronunciation_length(self):
         source = inspect.getsource(main_renderer.render_main_video)
-        self.assertIn("len(presentation.pronounce_for_tts(segment)) + 1.5", source)
+        self.assertIn("len(presentation.pronounce_for_tts(segment)) + 3.0", source)
         self.assertIn("exact ffprobe-measured TTS boundary", source)
 
     def test_daily_caption_keeps_full_width_colon_visible(self):
@@ -184,6 +184,7 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
         self.assertIn("daily_slide_layout_audit.jsonl", source)
         self.assertIn("refusing to render cropped slide text", source)
         self.assertIn("frame.style.setProperty('left', '5%'", source)
+        self.assertIn("const fullBleedBroll", source)
         self.assertIn("frame.style.setProperty('top', '2%'", source)
         self.assertIn("frame.style.setProperty('height', '80%'", source)
         self.assertIn("frame.style.setProperty('max-height', '80%'", source)
