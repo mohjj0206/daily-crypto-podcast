@@ -282,6 +282,7 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
         from media.revideo_renderer import render_revideo_slide
         return render_revideo_slide(
             slide, dur_sec, broll_path, out_mp4, idx,
+            reveal_seconds=reveal_seconds,
             frame_count=target_frame_count, audit_path=audit_path,
         )
     html_doc = _slide_html(slide, reveal_seconds, broll_path, page_label, dur_sec, coin_context=coin_context)
