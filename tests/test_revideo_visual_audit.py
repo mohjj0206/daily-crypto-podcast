@@ -37,6 +37,8 @@ class RevideoPixelAuditTests(unittest.TestCase):
             self.assertTrue(result["available"])
             self.assertTrue(result["passed"])
             self.assertEqual(result["ocr_word_count"], 2)
+            self.assertEqual([item["text"] for item in result["ocr_text_items"]], ["穩定幣", "公鏈"])
+            self.assertEqual(result["ocr_text_items"][0]["bbox"]["height"], 42)
             self.assertEqual(result["text_bbox"]["left"], 120)
             self.assertEqual(result["text_bbox"]["right"], 540)
             self.assertEqual(result["minimum_glyph_height_px_estimate"], 40)
