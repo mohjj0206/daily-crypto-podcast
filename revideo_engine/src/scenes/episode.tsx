@@ -115,6 +115,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
 
   view.add(<Rect x={-690} y={-245} width={260} height={8} radius={4} fill={roleAccent} />);
   const mediaCaptionRef = createRef<Txt>();
+  const mediaCaptionEnabled = scene.mediaRole !== 'native'
+    && Boolean(clean(scene.body || scene.quote || '', 150));
   const cardRefs: Array<ReturnType<typeof createRef<Rect>>> = [];
   const textRefs: Array<ReturnType<typeof createRef<Txt>>> = [];
   const cardTargetX: number[] = [];
@@ -169,7 +171,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     // Only a small editorial caption is overlaid; never cover the media with a
     // second slide/card layout.
     const caption = clean(scene.body || scene.quote || '', 150);
-    if (caption) {
+    if (mediaCaptionEnabled) {
       view.add(
         <Txt
           ref={mediaCaptionRef}
@@ -308,7 +310,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       textRefs[index]().y(cardTargetY[index], cardDuration),
     );
   })());
-  const mediaCaptionJob = mediaCaptionRef()
+  const mediaCaptionJob = mediaCaptionEnabled
     ? mediaCaptionRef().opacity(1, titleDuration)
     : waitFor(0.001);
   yield* all(
