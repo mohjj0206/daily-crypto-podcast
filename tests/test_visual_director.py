@@ -56,7 +56,7 @@ class VisualDirectorTests(unittest.TestCase):
     def test_notebooklm_asset_is_marked_as_reference_not_replacement(self):
         scene = {"big": "ETF 資金流", "notebooklm_slide_path": "/tmp/slide.png"}
         direction = build_scene_visual_direction(scene)
-        self.assertEqual(direction["visual_asset"], "notebooklm_studio_page")
+        self.assertEqual(direction["visual_asset"], "notebooklm_studio_candidate")
         self.assertEqual(direction["narration_mutated"], False)
 
 
