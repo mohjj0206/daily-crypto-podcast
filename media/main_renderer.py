@@ -396,7 +396,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             title="《幣看深潛》",
             subtitle="以太喵 × 比特汪｜加密資產深度解析",
             title_font_size=60, subtitle_font_size=51,
-            title_y=837, subtitle_y=918,
+            title_y=770, subtitle_y=850,
             inner_frame={"rectangle": (606, 74, 1314, 782), "color": "#fbbf24", "width": 6},
             accent_lines=(
                 {"coordinates": (60, 60, 270, 60), "color": "#38bdf8", "width": 3},
