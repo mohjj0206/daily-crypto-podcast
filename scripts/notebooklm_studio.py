@@ -243,6 +243,56 @@ def attach_notebooklm_studio_pages(slides, studio_report):
     return matches
 
 
+def write_visual_usage_report(pipeline, scene_rows, status="completed"):
+    """Persist actual scene-level Studio usage, including partial render progress."""
+    pipeline = str(pipeline or "unknown").strip().lower()
+    rows = [row for row in (scene_rows or []) if isinstance(row, dict)]
+    attached = [row for row in rows if row.get("notebooklm_slide_attached")]
+    selected = [row for row in attached if row.get("notebooklm_visual_selected")]
+
+    def scene_id(row):
+        return row.get("segment", row.get("slide"))
+
+    def not_used_reason(row):
+        reason = str(row.get("notebooklm_not_used_reason") or "").strip()
+        if reason:
+            return reason
+        source = str(row.get("visual_asset_source") or "").lower()
+        if source in {"pixabay", "pixabay b-roll"} or row.get("source") == "Pixabay":
+            return "Pixabay B-roll priority"
+        if source in {"native", "native_fallback"}:
+            return "Native/chart visual priority"
+        return "Studio page was attached but not selected by the final renderer"
+
+    payload = {
+        "schema_version": 1,
+        "pipeline": pipeline,
+        "status": str(status or "completed"),
+        "scene_count": len(rows),
+        "attached_scene_count": len(attached),
+        "selected_scene_count": len(selected),
+        "selected_scenes": [
+            {"scene": scene_id(row), "page": row.get("notebooklm_slide_page"),
+             "score": row.get("notebooklm_slide_score")}
+            for row in selected
+        ],
+        "not_selected_scenes": [
+            {"scene": scene_id(row), "page": row.get("notebooklm_slide_page"),
+             "reason": not_used_reason(row)}
+            for row in attached if not row.get("notebooklm_visual_selected")
+        ],
+        "visual_priority": [
+            "validated_pixabay_broll", "matched_notebooklm_studio", "native_visual"
+        ],
+    }
+    output_path = Path("notebooklm_visual_usage_{}.json".format(pipeline))
+    output_path.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\\n",
+        encoding="utf-8",
+    )
+    return payload
+
+
 def write_studio_report(report, pipeline):
     path = Path("notebooklm_studio_{}_report.json".format(pipeline))
     path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
