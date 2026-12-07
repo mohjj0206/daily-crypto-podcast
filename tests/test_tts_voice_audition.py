@@ -12,11 +12,22 @@ class TTSVoiceAuditionTests(unittest.TestCase):
         self.assertEqual(set(MODULE.VARIANTS), {
             "A_google_native_1_2x", "B_google_native_1_0x",
             "C_google_pitch_preserved_1_2x", "D_google_semantic_pauses",
+            "E_chirp3_orus_kore_1_2x", "F_chirp3_puck_zephyr_1_2x",
         })
 
     def test_same_taiwanese_wavenet_pair(self):
         self.assertEqual(MODULE.VOICES["male"], ("cmn-TW", "cmn-TW-Wavenet-B"))
         self.assertEqual(MODULE.VOICES["female"], ("cmn-TW", "cmn-TW-Wavenet-A"))
+
+    def test_chirp3_voice_profiles_are_explicitly_mandarin_china(self):
+        orus = MODULE.VOICE_PROFILES["chirp3_orus_kore"]
+        puck = MODULE.VOICE_PROFILES["chirp3_puck_zephyr"]
+        self.assertEqual(orus["male"], ("cmn-CN", "cmn-CN-Chirp3-HD-Orus"))
+        self.assertEqual(orus["female"], ("cmn-CN", "cmn-CN-Chirp3-HD-Kore"))
+        self.assertEqual(puck["male"], ("cmn-CN", "cmn-CN-Chirp3-HD-Puck"))
+        self.assertEqual(puck["female"], ("cmn-CN", "cmn-CN-Chirp3-HD-Zephyr"))
+        self.assertFalse(orus["supports_speaking_rate"])
+        self.assertIn("中國普通話", orus["accent_note"])
 
     def test_speed_factors_isolated(self):
         self.assertEqual(MODULE.VARIANTS["A_google_native_1_2x"]["rate"], 1.2)
@@ -24,6 +35,13 @@ class TTSVoiceAuditionTests(unittest.TestCase):
         self.assertEqual(MODULE.VARIANTS["C_google_pitch_preserved_1_2x"]["rate"], 1.0)
         self.assertEqual(MODULE.VARIANTS["C_google_pitch_preserved_1_2x"]["stretch"], 1.2)
         self.assertEqual(MODULE.VARIANTS["D_google_semantic_pauses"]["rate"], 1.0)
+
+    def test_chirp3_uses_post_synthesis_1_2_speed(self):
+        for name in ("E_chirp3_orus_kore_1_2x", "F_chirp3_puck_zephyr_1_2x"):
+            variant = MODULE.VARIANTS[name]
+            self.assertEqual(variant["rate"], 1.0)
+            self.assertEqual(variant["stretch"], 1.2)
+            self.assertEqual(variant["mode"], "pitch_preserved")
 
     def test_semantic_ssml_adds_pauses_without_rewriting_words(self):
         source = "比特幣上漲，市場很熱。真的嗎？"
