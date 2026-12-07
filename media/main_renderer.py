@@ -8,6 +8,7 @@ import re
 import shutil
 import subprocess
 import time
+from contextlib import nullcontext
 
 from media.production_telemetry import record_stage
 from scripts.notebooklm_studio import write_visual_usage_report
@@ -660,8 +661,9 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     main_visual_timeline = []
     write_visual_usage_report("daily", main_visual_timeline, status="in_progress")
     thumbnail_broll_path = None
-    with sync_playwright() as playwright:
-        revideo_enabled = os.getenv("REVIDEO_ENABLED", "false").strip().lower() in {"1", "true", "yes", "on"}
+    revideo_enabled = os.getenv("REVIDEO_ENABLED", "false").strip().lower() in {"1", "true", "yes", "on"}
+    playwright_context = nullcontext(None) if revideo_enabled else sync_playwright()
+    with playwright_context as playwright:
         browser = None if revideo_enabled else playwright.chromium.launch()
         try:
             for idx, (title, color, body, ctype) in enumerate(slides_cfg, 1):
