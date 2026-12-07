@@ -68,6 +68,35 @@ NotebookLM 不會只收到「幫我摘要」這種泛用指令。正式問答會
 
 **分數只衡量結構完整度與可追溯性，不代表內容已被證實為真，也不是投資判斷。** 缺少引用或 evidence source 的報告會標示 review；不會因分數低而阻止影片製作。Daily 的研究品質、實際研究提供者及引用數會交給腳本編輯並寫入報告，方便事後追查。
 
+## NotebookLM Studio 簡報素材（Daily／Mini Story）
+
+當且僅當本集 NotebookLM 問答成功（結構化 JSON 且有來源引用）時，正式製片會再嘗試使用既有 `notebooklm-py==0.8.7` 產生 Studio Slide Deck，等待生成完成並下載 PDF。這是獨立的可選素材支線，不會取代研究報告或既有投影片引擎。
+
+處理步驟：
+1. 使用本集同步後的 source IDs 產生繁體中文 Studio 簡報，避免混入其他集數的來源。
+2. 以 PyMuPDF 將 PDF 每頁轉成 PNG，並擷取每頁文字。
+3. 將每頁文字與 Daily 的各張 `visual_slides`，或 Mini Story 的各幕標題、畫面重點及口播內容做確定性文字比對。
+4. 只有達到最低相似度、且頁面圖片存在的配對才會附加到該幕；每張 Studio 頁最多使用一次。
+5. 相容版型以側邊視覺面板呈現，保留原本標題、資訊、字幕與主持人角色。真實 B-roll 仍優先；Studio 頁只作為沒有適合 B-roll 時的圖片備援。
+6. PDF、頁面 PNG、頁面／場景配對分數與 Studio 狀態會保存到 Actions Artifact，供事後檢查。
+
+**重要保護：**
+- 不會把 NotebookLM 的整份簡報直接當成影片，也不會把 Studio 頁覆蓋在原有字幕、角色或動畫上。
+- Mini Story 的核准旁白、對話順序、角色梗與情緒標記完全不交給 NotebookLM 改寫。
+- Daily 的既有數據圖表與專用版型不會被 Studio 圖片取代。
+- B-roll 命中時仍由原本的 B-roll 流程優先使用；沒有高相關 Studio 頁時維持原有畫面。
+- Studio 生成、PDF 解析或圖片轉換失敗只記錄降級狀態，不阻止原本影片製作與上傳。
+- Studio 生成只在 NotebookLM 問答真正成功時啟動；Gemini fallback 不會冒稱為 NotebookLM Studio 成果。
+
+### Studio 執行控制
+
+- `NOTEBOOKLM_STUDIO_SLIDES_ENABLED`：預設啟用；設為 `false` 可暫停 Studio 生成，既有 NotebookLM 研究問答仍可使用。
+- `NOTEBOOKLM_STUDIO_SLIDES_TIMEOUT`：Studio 生成等待秒數，預設 480 秒，允許範圍 90～900 秒。
+- 需要有效的 `NOTEBOOKLM_AUTH_JSON`、`NOTEBOOKLM_NOTEBOOK_ID)，以及本集成功同步的 source IDs。
+- 若 NotebookLM 尚未完成真實帳號連線驗證，程式不會偽造 Studio 成功；Studio 狀態會明確標記 skipped／unavailable。
+
+Studio 仍透過 notebooklm-py 的非官方、未文件化 Web API 操作；Google 可能變更介面或限制使用。這條支線採 bounded wait 與 fallback，不能視為 Google 官方 API 的穩定承諾。
+
 ## Google 帳號與 OAuth 設定
 
 目前 API 為 Public Preview，官方文件指出此預覽支援個人 Google 帳號；Google Workspace 帳號尚未支援。
