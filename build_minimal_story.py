@@ -1702,7 +1702,7 @@ def render_main_story(story, production_core=None):
                             requested_broll = None
                             print(
                                 f"[Mini Story Checkpoint] 第 {i + 1}/{len(page_data)} 幕命中快取；"
-                                "沿用已燒錄的視覺素材，略過 Pixabay 搜尋與瀏覽器錄影。"
+                                "沿用已燒錄的視覺素材，略過 Pixabay 搜尋與 Revideo 重繪。"
                             )
                     if not cached_entry:
                         cached_broll_record = {}
