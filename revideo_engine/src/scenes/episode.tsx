@@ -139,7 +139,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         textAlign={'center'}
         textWrap={true}
         fontFamily={'Noto Sans CJK TC'}
-        fontSize={index === 0 ? 34 : 30}
+        fontSize={index === 0 ? 34 : 27}
         fontWeight={750}
         lineHeight={1.25}
         fill={'#f7f8fa'}
@@ -214,11 +214,12 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   } else if (layout.includes('evidence') || layout.includes('news')) {
     const quote = clean(scene.quote || title, 170);
     const supporting = (scene.supporting || [])
-      .map(item => clean(item.detail || item.value || item.label, 80))
+      .map(item => clean(item.detail || item.value || item.label, 45))
       .filter(Boolean)
+      .slice(0, 4)
       .join('\n');
     addCard(-410, 25, 850, 360, quote, clean(scene.source || '', 72), roleAccent, 0);
-    addCard(465, 25, 570, 360, '可核對資料', supporting || body || '依來源資料交叉核對', '#39c6b0', 1);
+    addCard(465, 25, 570, 360, '可核對資料', supporting || clean(body, 150) || '依來源資料交叉核對', '#39c6b0', 1);
   } else {
     const quote = clean(scene.quote || body || title, 220);
     addCard(0, 30, 1420, 360, quote, clean(scene.source || '', 90), roleAccent, 0);
