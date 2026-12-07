@@ -10,7 +10,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     TORCH_HOME=/opt/model-cache/torch \
     HF_HOME=/opt/model-cache/huggingface \
     PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
-    COPILOT_AUTO_UPDATE=false
+    COPILOT_AUTO_UPDATE=false \
+    PUPPETEER_SKIP_DOWNLOAD=true
 
 LABEL org.opencontainers.image.source="https://github.com/mohjj0206/daily-crypto-podcast" \
       org.opencontainers.image.description="幣看深潛 shared production runtime"
