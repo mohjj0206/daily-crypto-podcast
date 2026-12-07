@@ -54,8 +54,10 @@ def _daily_thumb_hook(mdata, sdata):
         if title and len(title) >= 5:
             # Thumbnail copy is a hook, not a miniature video title. Keep it
             # short enough to read at mobile size; BTC/FNG/price stay in badges.
-            compact = re.sub(r"[\\s，。！？：；、,.!?;:「」『』“”‘’\\"']", "", title)
-            compact = re.sub(r"[^0-9A-Za-z\\u3400-\\u9fff]", "", compact)
+            compact = "".join(
+                char for char in title
+                if char.isalnum() or "\\u3400" <= char <= "\\u9fff"
+            )
             if len(compact) > 16:
                 compact = compact[:16]
             if len(compact) >= 5:
