@@ -103,6 +103,10 @@ class ProductionResearchTests(unittest.TestCase):
     def test_daily_prefers_notebooklm_cited_answer_before_gemini(self):
         answer = {
             "core_question": "本集核心問題",
+            "source_inventory": [],
+            "event_timeline": [],
+            "alternative_scenarios": [],
+            "watchlist": [],
             "evidence_facts": [{"claim": "來源事實", "value": "42", "source": "來源 1"}],
             "analysis": [],
             "claims_to_verify": [],
