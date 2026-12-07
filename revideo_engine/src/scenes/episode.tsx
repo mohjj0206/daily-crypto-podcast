@@ -77,9 +77,10 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const mediaVideoRef = createRef<Video>();
   const mediaImageRef = createRef<Img>();
   if (scene.media && scene.mediaType === 'video') {
-    // GitHub Actions is cloud VM rendering: prefer Revideo's reliable FFmpeg
-    // decoder over WebCodecs' faster but less reliable MP4 path.
-    const decoder = 'ffmpeg';
+    // Production media is normalized to silent H.264 MP4 and served from
+    // Vite's public directory. Use WebCodecs: Revideo 0.11's FFmpeg frame
+    // bridge depends on HMR and is not available in production headless mode.
+    const decoder = 'web';
     yield view.add(
       <Video
         ref={mediaVideoRef}
