@@ -37,7 +37,7 @@ const clean = (value: unknown, max = 180): string =>
 export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const variables = useScene().variables;
   const scene = variables.get<ScenePayload>('scene', {})();
-  const duration = Math.max(1, Number(variables.get<number>('duration', 12)()));
+  const duration = Math.max(1 / 30, Number(variables.get<number>('duration', 12)()));
   const layout = clean(scene.layout || 'evidence', 32).toLowerCase();
   const title = clean(scene.title || '本集重點', 48);
   const body = clean(scene.body || scene.quote || '', 220);
@@ -159,17 +159,19 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     addCard(0, 30, 1420, 360, quote, clean(scene.source || '', 90), '#e7b65c', 0);
   }
 
+  const titleDuration = Math.min(0.55, duration * 0.25);
+  const cardDuration = Math.min(0.38, duration * 0.12);
   const entrance = [
-    titleRef().opacity(1, 0.55),
-    titleRef().y(-330, 0.55),
+    titleRef().opacity(1, titleDuration),
+    titleRef().y(-330, titleDuration),
   ];
   yield* all(...entrance);
   if (cardRefs.length) {
     yield* chain(...cardRefs.map((ref, index) => all(
-      ref().opacity(1, 0.38),
-      ref().scale(1.015, 0.38),
-      textRefs[index]().opacity(1, 0.32),
+      ref().opacity(1, cardDuration),
+      ref().scale(1.015, cardDuration),
+      textRefs[index]().opacity(1, cardDuration),
     )));
   }
-  yield* waitFor(Math.max(0.1, duration - 0.8 - cardRefs.length * 0.38));
+  yield* waitFor(Math.max(0.001, duration - titleDuration - cardRefs.length * cardDuration));
 });
