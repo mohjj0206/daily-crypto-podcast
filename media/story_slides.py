@@ -8,7 +8,7 @@ import os
 import re
 
 import media_engine
-from media.slide_motion import MOTION_CSS, build_motion_script
+from media.slide_motion import MOTION_CSS, build_motion_script, build_scene_motion_attributes
 from media.crypto_visuals import build_coin_badges_html
 from media.visual_composition import VISUAL_PANEL_CSS, build_visual_panel_markup
 
@@ -413,6 +413,7 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
     selected_visual_path = broll_path or notebooklm_slide_path
     visual_type = "infographic" if (not broll_path and notebooklm_slide_path) else str(slide.get("visual_type") or "broll")
     layout_variant = resolve_story_layout_variant(slide)
+    scene_motion_attributes = build_scene_motion_attributes(slide)
     composition = str(slide.get("composition") or (
         "side_panel" if visual_type in {"photo", "infographic"}
         else "full_bleed"
@@ -647,7 +648,7 @@ html, body {{ margin:0; padding:0; width:{MAIN_W}px; height:{MAIN_H}px; overflow
 {MOTION_CSS}
 </style></head>
 <body>
-<div class="stage layout-{layout_variant}{' has-broll' if background_markup else ''}" style="--slide-duration:{max(0.1, float(slide_duration)):.3f}s;">
+<div class="stage layout-{layout_variant}{' has-broll' if background_markup else ''}" {scene_motion_attributes} style="--slide-duration:{max(0.1, float(slide_duration)):.3f}s;">
   {background_markup}
   {coin_badges}
   {visual_overlay}

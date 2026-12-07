@@ -16,7 +16,8 @@ class VisualDirectorTests(unittest.TestCase):
         for scene, expected_type, expected_motion in cases:
             direction = build_scene_visual_direction(scene)
             self.assertEqual(direction["visual_type"], expected_type)
-            self.assertEqual(direction["motion"], expected_motion)
+            self.assertEqual(direction["reveal_motion"], expected_motion)
+            self.assertIn(direction["motion"], {"slow_zoom_in", "slow_zoom_out", "pan_left", "pan_right", "pan_up", "pan_down", "parallax"})
 
     def test_apply_only_adds_metadata_and_never_changes_narration(self):
         scenes = [{
@@ -28,7 +29,7 @@ class VisualDirectorTests(unittest.TestCase):
         report = apply_visual_direction(scenes, pipeline="mini_story")
         self.assertEqual(scenes[0]["dialogue"][0]["text"], before)
         self.assertEqual(report["narration_mutated"], False)
-        self.assertEqual(scenes[0]["visual_direction"]["narrative_role"], "主張與可追溯證據")
+        self.assertEqual(scenes[0]["visual_direction"]["narrative_role"], "hook")
 
     def test_notebooklm_panel_uses_scene_specific_reveal_without_zooming_artwork(self):
         import tempfile

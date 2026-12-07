@@ -1,4 +1,5 @@
 """Shared narration-synchronised motion primitives for rendered slides."""
+import html
 import json
 
 MOTION_CSS = """
@@ -96,6 +97,29 @@ def resolve_slide_transition(index, requested=None):
     return TRANSITION_SEQUENCE[position % len(TRANSITION_SEQUENCE)]
 
 
+def build_scene_motion_attributes(scene):
+    """Return safe data attributes used by the shared narrative motion controller."""
+    scene = scene if isinstance(scene, dict) else {}
+    direction = scene.get("visual_direction")
+    direction = direction if isinstance(direction, dict) else {}
+    role = str(direction.get("narrative_role") or scene.get("narrative_role") or "context").strip().lower()
+    beat = str(direction.get("visual_beat") or scene.get("visual_beat") or "world_building").strip().lower()
+    allowed_roles = {"hook", "context", "tension", "mechanism", "evidence", "counterpoint", "payoff"}
+    allowed_beats = {
+        "cinematic_hook", "world_building", "visual_conflict",
+        "mechanism_reveal", "evidence_reveal", "counterpoint_turn",
+        "cinematic_payoff",
+    }
+    if role not in allowed_roles:
+        role = "context"
+    if beat not in allowed_beats:
+        beat = "world_building"
+    return (
+        f'data-narrative-role="{html.escape(role, quote=True)}" '
+        f'data-visual-beat="{html.escape(beat, quote=True)}"'
+    )
+
+
 def build_motion_script(duration, mode="daily", motion="auto", transition="auto", index=1):
     """Build the shared browser animation controller."""
     try:
@@ -113,6 +137,8 @@ def build_motion_script(duration, mode="daily", motion="auto", transition="auto"
   const transitionHint = __TRANSITION__;
   const root = document.querySelector(".slide-stage, .stage");
   if (!root || root.dataset.motionEngineInstalled === "1") return;
+  const narrativeRole = root.dataset.narrativeRole || "context";
+  root.classList.add("narrative-" + narrativeRole);
   root.dataset.motionEngineInstalled = "1";
   let started = false;
   const reduceMotion = window.matchMedia &&
@@ -208,10 +234,41 @@ def build_motion_script(duration, mode="daily", motion="auto", transition="auto"
       play(cameraTarget, cameraFrames(), cameraOptions);
     }
     const title = root.querySelector("h1, .big");
-    if (title) play(title, [
-      {opacity:.15, transform:"translateY(22px) scale(.97)"},
-      {opacity:1, transform:"translateY(0) scale(1)"}
-    ], {duration:720});
+    const titleChoreography = {
+      hook: [
+        {opacity:0, transform:"translateY(30px) scale(.88)", filter:"blur(8px)", clipPath:"inset(0 0 35% 0)"},
+        {opacity:1, transform:"translateY(0) scale(1)", filter:"blur(0)", clipPath:"inset(0 0 0 0)"}
+      ],
+      context: [
+        {opacity:.12, transform:"translateX(-26px)"},
+        {opacity:1, transform:"translateX(0)"}
+      ],
+      tension: [
+        {opacity:0, transform:"scale(.9)", filter:"blur(5px)"},
+        {opacity:1, transform:"scale(1)", filter:"blur(0)"}
+      ],
+      mechanism: [
+        {opacity:0, transform:"translateY(24px) rotateX(12deg)"},
+        {opacity:1, transform:"translateY(0) rotateX(0deg)"}
+      ],
+      evidence: [
+        {opacity:0, transform:"translateY(16px) scale(.96)"},
+        {opacity:1, transform:"translateY(0) scale(1)"}
+      ],
+      counterpoint: [
+        {opacity:0, transform:"translateX(34px)"},
+        {opacity:1, transform:"translateX(0)"}
+      ],
+      payoff: [
+        {opacity:0, transform:"translateY(26px) scale(.94)"},
+        {opacity:1, transform:"translateY(0) scale(1.025)", offset:.78},
+        {opacity:1, transform:"translateY(0) scale(1)"}
+      ]
+    };
+    if (title) play(title, titleChoreography[narrativeRole] || titleChoreography.context, {
+      duration:narrativeRole === "hook" || narrativeRole === "payoff" ? 920 : 720,
+      easing:narrativeRole === "tension" ? "cubic-bezier(.16,1,.3,1)" : "cubic-bezier(.2,.8,.2,1)"
+    });
     const cards = Array.from(root.querySelectorAll(
       (mode === "story" ? ".timeline-card, .step-card, .step-node, .timeline-step, " :
         ".metric-card, .timeline-card, .step-card, .step-node, .timeline-step, ") +
@@ -248,6 +305,40 @@ def build_motion_script(duration, mode="daily", motion="auto", transition="auto"
           {duration:Math.min(1600,duration*180),delay:250});
       } catch (_) {}
     });
+    const choreographySelectors = {
+      tension: ".versus-panel, .insight, .step-card",
+      mechanism: ".process-flow-node, .process-flow-arrow, .insight",
+      evidence: ".metric-card, .comparison-bar-row, .editorial-timeline-event, .chart-row",
+      counterpoint: ".versus-panel, .insight",
+      payoff: ".metric-spotlight-main, .news-takeaway, .metric-card"
+    };
+    const roleSelector = choreographySelectors[narrativeRole];
+    if (roleSelector) {
+      root.querySelectorAll(roleSelector).forEach((node, index) => {
+        const from = narrativeRole === "counterpoint"
+          ? {opacity:0, transform:"translateX(28px) scale(.97)"}
+          : narrativeRole === "tension"
+            ? {opacity:0, transform:"translateY(18px) scale(.92)", filter:"blur(3px)"}
+            : {opacity:0, transform:"translateY(20px) scale(.96)"};
+        const to = narrativeRole === "tension"
+          ? {opacity:1, transform:"translateY(0) scale(1)", filter:"blur(0)"}
+          : {opacity:1, transform:"translate(0) scale(1)"};
+        play(node, [from, to], {
+          duration:760,
+          delay:Math.min(index * (narrativeRole === "mechanism" ? 190 : 135), 760),
+          easing:"cubic-bezier(.16,1,.3,1)"
+        });
+      });
+    }
+    if (narrativeRole === "mechanism") {
+      root.querySelectorAll(".process-flow-arrow, .timeline-arrow").forEach((arrow, index) => {
+        play(arrow, [
+          {opacity:.15, transform:"translateX(-8px) scale(.8)"},
+          {opacity:1, transform:"translateX(0) scale(1.08)", offset:.7},
+          {opacity:1, transform:"translateX(0) scale(1)"}
+        ], {duration:620, delay:260 + index * 180});
+      });
+    }
   }
   const observer = new MutationObserver(records => {
     for (const record of records) {

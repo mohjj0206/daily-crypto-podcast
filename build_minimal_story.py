@@ -2851,6 +2851,9 @@ def main():
     print("[Visual Director] Mini Story scene plans: {}".format(
         visual_direction_report.get("scene_count", 0)
     ))
+    print("[Visual Director] Mini Story visual diversity: {}".format(
+        json.dumps(visual_direction_report.get("diagnostics") or {}, ensure_ascii=False)
+    ))
 
     if not STORY_CATCHPHRASE_CANDIDATES:
         _guidance, picked = sample_host_catchphrases()
