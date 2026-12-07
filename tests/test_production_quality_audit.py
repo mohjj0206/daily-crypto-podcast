@@ -149,6 +149,27 @@ class ProductionQualityAuditTests(unittest.TestCase):
         self.assertEqual(dimension["unique_layout_count"], 1)
         self.assertIn("visual_layout_repetition", {item["code"] for item in result["findings"]})
 
+    def test_repetitive_layout_is_a_publish_blocker_for_daily_and_mini_story(self):
+        from scripts.orchestrator import _main_visual_publish_blockers
+
+        main = {
+            "production_quality_audit": {
+                "dimensions": {
+                    "visual_layout_diversity": {
+                        "status": "warning",
+                        "unique_layout_count": 1,
+                        "adjacent_repeat_ratio": 1.0,
+                    }
+                }
+            }
+        }
+        for pipeline in ("daily", "story"):
+            with self.subTest(pipeline=pipeline):
+                blockers = _main_visual_publish_blockers(main, pipeline=pipeline)
+                self.assertIn("visual_dimension_visual_layout_diversity", {
+                    item["code"] for item in blockers
+                })
+
     def test_three_distinct_slide_layouts_pass_layout_diversity_check(self):
         manifest = self._manifest()
         layouts = ["quote_impact", "metric_cards", "timeline_visual",
