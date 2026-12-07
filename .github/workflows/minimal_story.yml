@@ -83,8 +83,6 @@ jobs:
           MINI_STORY_PREBUILT_FILE: CHATGPT_MINI_STORY.json
           GH_TOKEN: ${{ github.token }}
           GOOGLE_TTS_KEY: ${{ secrets.GOOGLE_TTS_KEY }}
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
           NOTEBOOKLM_CLIENT_ID: ${{ secrets.NOTEBOOKLM_CLIENT_ID }}
           NOTEBOOKLM_CLIENT_SECRET: ${{ secrets.NOTEBOOKLM_CLIENT_SECRET }}
           NOTEBOOKLM_REFRESH_TOKEN: ${{ secrets.NOTEBOOKLM_REFRESH_TOKEN }}
