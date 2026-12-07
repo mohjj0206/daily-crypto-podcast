@@ -72,7 +72,9 @@ def _canonical_layout(scene, text):
         return "comparison"
     if any(word in text for word in ("來源", "證據", "研究指出", "報告顯示", "數據顯示", "根據")):
         return "evidence"
-    if scene.get("lines") or scene.get("flow_steps"):
+    if scene.get("flow_steps"):
+        return "process"
+    if scene.get("lines"):
         return "evidence"
     return "quote"
 
