@@ -273,6 +273,16 @@ def _ensure_node_modules(repo_root):
     link.symlink_to(root, target_is_directory=True)
 
 
+def _frame_normalization_filter(expected_frames, fps=30):
+    """Build a deterministic CFR filter that trims/pads only within the validated tolerance."""
+    expected_frames = max(1, int(expected_frames))
+    fps = max(1, int(fps))
+    return (
+        f"fps={fps},tpad=stop_mode=clone:stop_duration=1,"
+        f"trim=end_frame={expected_frames},setpts=N/({fps}*TB),format=yuv420p"
+    )
+
+
 def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, *, reveal_seconds=None, frame_count=None, audit_path=None):
     """Render one complete visual scene; narration/audio/subtitles remain in the existing pipeline."""
     started = time.monotonic()
@@ -363,6 +373,47 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
                 expected_frames, actual_frames
             )
         )
+
+    # Revideo's inclusive project range can emit one extra B-roll frame. Never
+    # let that small discrepancy leak into the shared narration/subtitle timeline:
+    # normalize every accepted scene to the exact requested CFR frame count.
+    if actual_frames != expected_frames:
+        normalized_output = output_file.with_name(output_file.stem + ".cfr" + output_file.suffix)
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-i", str(output_file),
+                "-vf", _frame_normalization_filter(expected_frames, fps),
+                "-frames:v", str(expected_frames), "-an", "-r", str(fps),
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+                "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+                str(normalized_output),
+            ],
+            check=True, capture_output=True, timeout=120,
+        )
+        normalized_output.replace(output_file)
+        normalized_probe = subprocess.run(
+            [
+                "ffprobe", "-v", "error", "-select_streams", "v:0", "-count_frames",
+                "-show_entries", "stream=width,height,nb_read_frames,r_frame_rate,duration",
+                "-of", "json", output_path,
+            ],
+            check=True, capture_output=True, text=True, timeout=30,
+        )
+        normalized_streams = json.loads(normalized_probe.stdout or "{}").get("streams") or []
+        if not normalized_streams:
+            raise RuntimeError("Normalized Revideo MP4 has no decodable video stream.")
+        stream = normalized_streams[0]
+        actual_frames = int(stream.get("nb_read_frames") or 0)
+        if (
+            int(stream.get("width") or 0) != 1920
+            or int(stream.get("height") or 0) != 1080
+            or actual_frames != expected_frames
+        ):
+            raise RuntimeError(
+                "Revideo CFR normalization failed: expected 1920x1080 and {} frames, got {}x{} and {} frames.".format(
+                    expected_frames, stream.get("width"), stream.get("height"), actual_frames
+                )
+            )
 
     layout = _layout(slide if isinstance(slide, dict) else {})
     title_text = _text(scene_data.get("title") or scene_data.get("big"), 90)
