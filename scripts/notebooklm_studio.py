@@ -79,6 +79,15 @@ def match_studio_pages_to_scenes(slides, pages, *, threshold=0.085, min_overlap=
         slide["notebooklm_slide_page"] = int(page.get("page") or page_index + 1)
         slide["notebooklm_slide_score"] = round(score, 4)
         slide["notebooklm_slide_title"] = str(page.get("title") or "")[:120]
+        # The Studio page is an optional image fallback. Preserve chart/metric
+        # layouts and let real B-roll keep priority in the renderers.
+        layout = str(slide.get("layout") or slide.get("layout_type") or "")
+        if layout not in {
+            "chart_spotlight", "versus_clash", "process_flow",
+            "timeline_visual", "bar_comparison", "metric_spotlight",
+        }:
+            if slide.get("composition") not in {"split_panel", "side_panel"}:
+                slide["composition"] = "split_panel"
         used_pages.add(page_index)
         matches.append({
             "scene": scene_index + 1,
