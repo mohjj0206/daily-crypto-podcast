@@ -85,6 +85,9 @@ jobs:
               f"- 失敗來源：{len(report['failed_urls'])}",
               "",
               "來源匯入後仍需等待 NotebookLM 處理完成；本流程不會自動生成 NotebookLM 問答或 Audio Overview。",
+              "",
+              "### 請將以下研究指令貼入 NotebookLM 對話框",
+              report.get("research_prompt", ""),
           ]
           with open(Path(__import__("os").environ["GITHUB_STEP_SUMMARY"]), "a", encoding="utf-8") as handle:
               handle.write("\n".join(summary) + "\n")
