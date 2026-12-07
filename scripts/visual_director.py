@@ -1,33 +1,46 @@
-"""Deterministic scene-level visual direction for Daily and Mini Story.
+"""Deterministic editorial visual direction for free-first cinematic crypto videos.
 
-This layer adds editorial intent and motion metadata only. It never rewrites,
-reorders, shortens, or edits approved narration, numeric claims, or subtitles.
+The director annotates scenes only. It never rewrites, reorders, shortens, or
+edits approved narration, numeric claims, subtitles, or mascot dialogue.
 """
 import json
 import re
+from collections import Counter
 from pathlib import Path
+
+
+def _flatten(value, depth=0):
+    if depth > 3 or value is None:
+        return []
+    if isinstance(value, dict):
+        result = []
+        for key in ("text", "spoken_text", "label", "title", "value", "detail", "description", "name"):
+            if value.get(key) is not None:
+                result.extend(_flatten(value.get(key), depth + 1))
+        return result
+    if isinstance(value, (list, tuple)):
+        result = []
+        for item in value[:24]:
+            result.extend(_flatten(item, depth + 1))
+        return result
+    if isinstance(value, (str, int, float)):
+        return [str(value)]
+    return []
 
 
 def _scene_text(scene):
     scene = scene if isinstance(scene, dict) else {}
-    parts = [
-        scene.get("big"), scene.get("title"), scene.get("chapter_title"),
-        scene.get("visual_query"), scene.get("visual_prompt"),
-        *(scene.get("lines") or []),
-        *(scene.get("flow_steps") or []),
-    ]
-    dialogue = scene.get("dialogue") or scene.get("narration") or []
-    if isinstance(dialogue, str):
-        parts.append(dialogue)
-    else:
-        for item in dialogue:
-            if isinstance(item, dict):
-                parts.append(item.get("text") or item.get("spoken_text"))
-            elif isinstance(item, (list, tuple)) and item:
-                parts.append(item[-1])
-            else:
-                parts.append(item)
-    return " ".join(str(value or "") for value in parts if value)
+    fields = (
+        "big", "title", "chapter_title", "body", "summary", "text",
+        "visual_query", "visual_prompt", "overlay_text", "caption",
+        "takeaway", "source", "headline", "quote",
+    )
+    parts = []
+    for key in fields:
+        parts.extend(_flatten(scene.get(key)))
+    for key in ("lines", "flow_steps", "dialogue", "narration", "highlights", "metrics", "chart_spec", "visual_elements"):
+        parts.extend(_flatten(scene.get(key)))
+    return " ".join(parts)
 
 
 def _canonical_layout(scene, text):
@@ -39,94 +52,181 @@ def _canonical_layout(scene, text):
         "timeline_steps": "timeline", "timeline_visual": "timeline",
         "process_flow": "process", "flow": "process",
         "versus": "comparison", "versus_clash": "comparison",
-        "compare": "comparison", "bar_comparison": "comparison",
+        "versus_split": "comparison", "compare": "comparison",
+        "bar_comparison": "comparison",
         "metric_spotlight": "data", "chart_spotlight": "data",
-        "metric_cards": "data",
+        "metric_cards": "data", "metrics": "data",
+        "quote_impact": "quote", "impact_quote": "quote", "hero": "quote",
+        "news_highlight": "evidence",
     }
     hint = aliases.get(hint, hint)
     if hint in {"timeline", "process", "comparison", "data", "evidence", "quote"}:
         return hint
     if scene.get("chart") or scene.get("chart_spec") or scene.get("chart_path") or scene.get("metrics"):
         return "data"
-    if re.search(r"(?:19|20)\d{2}年|\d{1,2}月\d{1,2}日|此前|隨後|之後|演進|歷程", text):
+    if re.search(r"(?:19|20)\d{2}年|\d{1,2}月\d{1,2}日|此前|隨後|之後|演進|歷程|時間線", text):
         return "timeline"
-    if any(word in text for word in ("流程", "步驟", "如何運作", "首先", "接著", "最後", "資金流向")):
+    if any(word in text for word in ("流程", "步驟", "如何運作", "首先", "接著", "最後", "資金流向", "運作機制")):
         return "process"
     if any(word in text for word in ("比較", "對比", "差異", "相較", "優劣", " versus ", " vs ")):
         return "comparison"
+    if any(word in text for word in ("來源", "證據", "研究指出", "報告顯示", "數據顯示", "根據")):
+        return "evidence"
     if scene.get("lines") or scene.get("flow_steps"):
         return "evidence"
     return "quote"
 
 
-_MOTION_BY_LAYOUT = {
-    "timeline": "timeline",
-    "process": "process",
-    "comparison": "comparison",
-    "data": "data",
-    "evidence": "evidence",
-    "quote": "focus",
+def _narrative_role(scene, text, index, total):
+    explicit = str(scene.get("narrative_role") or "").strip().lower()
+    allowed = {"hook", "context", "tension", "mechanism", "evidence", "counterpoint", "payoff"}
+    if explicit in allowed:
+        return explicit
+    if index == 0:
+        return "hook"
+    if index == total - 1 and total >= 3:
+        return "payoff"
+    if any(word in text for word in ("然而", "但是", "相反", "反過來", "另一面", "反方", "代價")):
+        return "counterpoint"
+    if any(word in text for word in ("如何運作", "機制", "流程", "步驟", "原理", "傳導")):
+        return "mechanism"
+    if any(word in text for word in ("證據", "數據", "研究指出", "報告顯示", "統計", "資料顯示", "百分比")):
+        return "evidence"
+    if any(word in text for word in ("威脅", "危機", "風險", "衝擊", "崩跌", "攻擊", "突破", "警訊")):
+        return "tension"
+    if any(word in text for word in ("因此", "代表", "意味", "結論", "未來", "展望", "影響")):
+        return "payoff"
+    return "context"
+
+
+_LAYOUT_ROLE = {
+    "timeline": "事件演進與時間關係",
+    "process": "機制、流程或因果傳導",
+    "comparison": "雙方差異與取捨",
+    "data": "數據證據與量化變化",
+    "evidence": "主張與可追溯證據",
+    "quote": "單一核心觀點與情緒焦點",
+}
+_CAMERA_BY_ROLE = {
+    "hook": "slow_zoom_in",
+    "context": "pan_left",
+    "tension": "slow_zoom_in",
+    "mechanism": "parallax",
+    "evidence": "pan_up",
+    "counterpoint": "slow_zoom_out",
+    "payoff": "pan_right",
+}
+_BEAT_BY_ROLE = {
+    "hook": "cinematic_hook",
+    "context": "world_building",
+    "tension": "visual_conflict",
+    "mechanism": "mechanism_reveal",
+    "evidence": "evidence_reveal",
+    "counterpoint": "counterpoint_turn",
+    "payoff": "cinematic_payoff",
+}
+_DAILY_LAYOUT = {
+    "timeline": "timeline_steps", "process": "process_flow",
+    "comparison": "versus_clash", "data": "metric_cards",
+    "evidence": "news_highlight", "quote": "impact_quote",
+}
+_STORY_LAYOUT = {
+    "timeline": "timeline", "process": "process",
+    "comparison": "comparison", "data": "metrics",
+    "evidence": "evidence", "quote": "quote",
+}
+_REVEAL_BY_LAYOUT = {
+    "timeline": "timeline", "process": "process",
+    "comparison": "comparison", "data": "data",
+    "evidence": "evidence", "quote": "focus",
 }
 
 
-def build_scene_visual_direction(scene, index=0):
-    """Return a non-destructive visual direction contract for one scene."""
+def build_scene_visual_direction(scene, index=0, total=1, pipeline="unknown"):
+    """Return a scene-level story, layout, and motion contract."""
     scene = scene if isinstance(scene, dict) else {}
     text = _scene_text(scene)
     layout = _canonical_layout(scene, text)
-    role = {
-        "timeline": "事件演進與時間關係",
-        "process": "機制、流程或因果傳導",
-        "comparison": "雙方差異與取捨",
-        "data": "數據證據與量化變化",
-        "evidence": "主張與可追溯證據",
-        "quote": "單一核心觀點與情緒焦點",
-    }[layout]
-    motion = _MOTION_BY_LAYOUT[layout]
-    visual_asset = (
-        "notebooklm_studio_page" if scene.get("notebooklm_slide_path")
-        else "native_visual_or_broll"
-    )
+    role = _narrative_role(scene, text, index, total)
+    camera = _CAMERA_BY_ROLE[role]
     return {
         "scene": index + 1,
         "narrative_role": role,
-        "key_message": str(scene.get("big") or scene.get("title") or "")[:160],
+        "narrative_purpose": {
+            "hook": "建立懸念並讓觀眾知道本集核心問題",
+            "context": "補足事件背景與必要脈絡",
+            "tension": "呈現衝突、風險或關鍵變化",
+            "mechanism": "把抽象機制拆成可理解的步驟",
+            "evidence": "用可核對的數據或來源支撐主張",
+            "counterpoint": "呈現反方、限制或替代解釋",
+            "payoff": "收束故事並留下核心結論",
+        }[role],
+        "key_message": str(scene.get("big") or scene.get("title") or scene.get("headline") or "")[:160],
         "visual_type": layout,
-        "motion": motion,
+        "layout": (_DAILY_LAYOUT if pipeline == "daily" else _STORY_LAYOUT).get(layout, layout),
+        "motion": camera,
+        "reveal_motion": _REVEAL_BY_LAYOUT[layout],
+        "visual_beat": _BEAT_BY_ROLE[role],
         "motion_intent": {
-            "timeline": "由左至右揭露事件脈絡",
-            "process": "由上至下揭露步驟關係",
-            "comparison": "由中央向兩側展開對照",
-            "data": "由下而上揭露量化證據",
-            "evidence": "以清晰淡入呈現證據畫面",
-            "quote": "聚焦核心觀點，避免多餘位移",
-        }[layout],
-        "visual_asset": visual_asset,
+            "hook": "鏡頭推進，先揭露最有張力的主體",
+            "context": "平穩橫移，建立事件空間與背景",
+            "tension": "聚焦推進，強調衝突與風險",
+            "mechanism": "分層視差，配合步驟逐段解構",
+            "evidence": "穩定聚焦，讓數字與證據逐步出現",
+            "counterpoint": "拉遠視角，呈現另一面與限制",
+            "payoff": "由細節拉回全局，完成敘事收束",
+        }[role],
+        "visual_asset_policy": "free_first_broll_native_graphics",
         "narration_mutated": False,
     }
 
 
 def apply_visual_direction(scenes, *, pipeline="unknown"):
-    """Annotate scene metadata only and return a serializable editorial report."""
+    """Annotate scenes only and return sequence-level diversity diagnostics."""
     rows = scenes if isinstance(scenes, list) else []
     report = {
-        "schema_version": 1,
+        "schema_version": 2,
         "pipeline": str(pipeline or "unknown"),
         "scene_count": len(rows),
         "scenes": [],
         "narration_mutated": False,
-        "policy": "metadata_only_no_narration_rewrite",
+        "policy": "metadata_only_no_narration_rewrite_free_first_no_paid_image_generation",
     }
+    layouts, roles, motions = [], [], []
     for index, scene in enumerate(rows):
         if not isinstance(scene, dict):
             continue
-        direction = build_scene_visual_direction(scene, index)
+        direction = build_scene_visual_direction(scene, index, len(rows), pipeline)
         scene["visual_direction"] = direction
-        scene["notebooklm_motion"] = direction["motion"]
-        # Keep an upstream editorial layout if present; only supply a missing hint.
-        if not scene.get("layout") and direction["visual_type"] != "quote":
-            scene["visual_direction_layout"] = direction["visual_type"]
+        scene["notebooklm_motion"] = direction["reveal_motion"]
+        if not scene.get("motion") or str(scene.get("motion")).lower() == "auto":
+            scene["motion"] = direction["motion"]
+        if not scene.get("layout") or str(scene.get("layout")).lower() in {"auto", "quote"} and direction["visual_type"] != "quote":
+            scene["layout"] = direction["layout"]
+        scene["narrative_role"] = direction["narrative_role"]
+        scene["visual_beat"] = direction["visual_beat"]
+        layouts.append(direction["visual_type"])
+        roles.append(direction["narrative_role"])
+        motions.append(scene.get("motion"))
         report["scenes"].append(direction)
+
+    repeated = [
+        index + 1 for index in range(1, len(layouts))
+        if layouts[index] == layouts[index - 1]
+    ]
+    unique_layouts = len(set(layouts))
+    report["diagnostics"] = {
+        "unique_layout_count": unique_layouts,
+        "layout_variety_ratio": round(unique_layouts / max(1, len(layouts)), 3),
+        "layout_counts": dict(Counter(layouts)),
+        "narrative_role_counts": dict(Counter(roles)),
+        "camera_motion_counts": dict(Counter(motions)),
+        "consecutive_repeated_layout_scene_numbers": repeated,
+        "warnings": (
+            ["相鄰場景使用相同版型，應確認是否有必要連續重複。"]
+            if repeated else []
+        ),
+    }
     return report
 
 
