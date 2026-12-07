@@ -208,7 +208,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     }
   } else if (layout.includes('bar') && (scene.chart?.points?.length || 0) >= 2) {
     const points = (scene.chart?.points || []).slice(0, 5);
-    const maxValue = Math.max(1, ...points.map(point => Math.max(0, Number(point.value || 0))));
+    const maxValue = Math.max(1, ...points.map(point => Math.abs(Number(point.value || 0))));
     const chartWidth = Math.min(1450, points.length * 245);
     const gap = points.length > 1 ? chartWidth / points.length : 0;
     const baseY = 260;
