@@ -43,6 +43,23 @@ class VisualQATests(unittest.TestCase):
         self.assertEqual(result["longest_still_run_start_seconds"], 12.0)
         self.assertEqual(result["longest_still_run_end_seconds"], 21.0)
 
+    def test_high_overall_similarity_is_observation_not_visual_defect(self):
+        # Deliberate slow motion can produce many similar adjacent samples.
+        # The overall ratio alone must not flag a scene; continuous-run
+        # duration is evaluated separately by analyze_rendered_video.
+        values = [40] * 20 + [42] + [40] * 20
+        result = self._analyze(values, interval=1.0)
+
+        self.assertIn(
+            "high_near_duplicate_ratio",
+            {item["code"] for item in result["observations"]},
+        )
+        self.assertNotIn(
+            "visual_stall_suspected",
+            {item["code"] for item in result["warnings"]},
+        )
+        self.assertEqual(result["status"], "ok")
+
     def test_consecutive_dark_samples_remain_a_blocking_warning(self):
         values = [20, 22, 0, 0, 24, 26]
         result = self._analyze(values)
