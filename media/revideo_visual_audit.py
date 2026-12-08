@@ -10,6 +10,13 @@ import subprocess
 import tempfile
 
 
+# Tesseract may emit isolated punctuation/edge noise at low confidence.
+# Preserve raw detections for diagnostics, but require stronger evidence before
+# a pixel coordinate can hard-fail a production slide.
+OCR_METRIC_MIN_CONFIDENCE = 35.0
+OCR_EDGE_MIN_CONFIDENCE = 75.0
+
+
 def audit_revideo_pixels(video_path, duration_seconds, *, media_role="native",
                          width=1920, height=1080):
     result = {
@@ -25,6 +32,8 @@ def audit_revideo_pixels(video_path, duration_seconds, *, media_role="native",
         "median_glyph_height_px_estimate": None,
         "small_text_count": 0,
         "edge_risk": False,
+        "edge_evidence_count": 0,
+        "low_confidence_ocr_ignored_count": 0,
         "subtitle_safe_zone_overlap": False,
         "passed": None,
         "warnings": [],
@@ -55,6 +64,7 @@ def audit_revideo_pixels(video_path, duration_seconds, *, media_role="native",
             )
         rows = csv.DictReader(io.StringIO(completed.stdout), delimiter="\t")
         boxes, confidences, heights, text_items = [], [], [], []
+        raw_boxes, edge_boxes = [], []
         for row in rows:
             if row.get("level") != "5" or not (row.get("text") or "").strip():
                 continue
@@ -64,23 +74,40 @@ def audit_revideo_pixels(video_path, duration_seconds, *, media_role="native",
                 box_width, box_height = int(row["width"]), int(row["height"])
             except (TypeError, ValueError, KeyError):
                 continue
-            if confidence < 0 or box_width <= 0 or box_height <= 0:
+            text = (row.get("text") or "").strip()
+            if confidence < 0 or box_width <= 0 or box_height <= 0 or not text:
                 continue
-            boxes.append((left, top, left + box_width, top + box_height))
-            confidences.append(confidence)
-            heights.append(box_height)
+            box = (left, top, left + box_width, top + box_height)
+            raw_boxes.append(box)
             text_items.append({
-                "text": (row.get("text") or "").strip(),
+                "text": text,
                 "confidence": round(confidence, 2),
                 "bbox": {
                     "left": left, "top": top,
                     "right": left + box_width, "bottom": top + box_height,
                     "width": box_width, "height": box_height,
                 },
+                "used_for_layout_metrics": confidence >= OCR_METRIC_MIN_CONFIDENCE,
+                "used_for_edge_failure": (
+                    confidence >= OCR_EDGE_MIN_CONFIDENCE
+                    and (len(text) >= 2 or box_height >= 24)
+                ),
             })
+            if confidence >= OCR_METRIC_MIN_CONFIDENCE:
+                boxes.append(box)
+                confidences.append(confidence)
+                heights.append(box_height)
+            if (
+                confidence >= OCR_EDGE_MIN_CONFIDENCE
+                and (len(text) >= 2 or box_height >= 24)
+            ):
+                edge_boxes.append(box)
 
         result["available"] = True
-        result["ocr_word_count"] = len(boxes)
+        result["ocr_word_count"] = len(raw_boxes)
+        result["ocr_metric_word_count"] = len(boxes)
+        result["low_confidence_ocr_ignored_count"] = len(raw_boxes) - len(boxes)
+        result["edge_evidence_count"] = len(edge_boxes)
         result["ocr_text_items"] = text_items
         is_layout_slide = str(media_role or "native").lower() in {
             "native", "chart", "notebooklm",
@@ -105,10 +132,13 @@ def audit_revideo_pixels(video_path, duration_seconds, *, media_role="native",
                 result["minimum_glyph_height_px_estimate"] = min(heights)
                 result["median_glyph_height_px_estimate"] = sorted(heights)[len(heights) // 2]
                 result["small_text_count"] = sum(1 for value in heights if value < 18)
+                # A single weak OCR token is not enough to prove clipping.
+                # Hard-fail only on high-confidence, meaningful text at an edge;
+                # retain every raw OCR item above for post-render diagnosis.
                 result["edge_risk"] = any(
                     box[0] < 12 or box[1] < 12
                     or box[2] > width - 12 or box[3] > height - 12
-                    for box in boxes
+                    for box in edge_boxes
                 )
                 result["subtitle_safe_zone_overlap"] = bottom > int(height * 0.80)
         if not boxes and is_layout_slide:
