@@ -9,13 +9,16 @@ one versioned-at-build GHCR container image:
 - Image publisher: `.github/workflows/build-production-image.yml`
 
 The validation workflow remains on GitHub-hosted Ubuntu and uses
-`.github/actions/setup-production-env` with the lightweight `test` profile.
+`.github/actions/setup-production-env` with the `test` profile. It installs only
+core dependencies; NotebookLM SDK and PDF conversion dependencies are reserved
+for the production profile because unit tests do not call the external NotebookLM client.
 This keeps ordinary syntax/unit validation independent of the large production
 image.
 
 ## What's inside the production image
 
-- Python 3.11 and `requirements.txt`
+- Python 3.11 and core `requirements.txt`
+- Optional NotebookLM Q&A / Studio dependencies from `requirements-notebooklm.txt`
 - CPU-only PyTorch 2.5.1 / torchvision 0.20.1
 - OpenCLIP 2.32.0 and faster-whisper 1.1.1
 - Playwright Chromium and its Linux runtime libraries

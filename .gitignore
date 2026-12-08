@@ -66,3 +66,7 @@ revideo_smoke_background.png
 revideo_smoke_background.mp4
 
 revideo_smoke_native_chart.mp4
+
+# Historical snapshots are kept on the archive branch; main tracks only the index.
+backups/*
+!backups/README.md

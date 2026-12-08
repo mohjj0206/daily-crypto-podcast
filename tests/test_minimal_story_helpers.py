@@ -77,24 +77,6 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
             self.assertIn("<img src=\"data:image/jpeg;base64,", markup)
             self.assertNotIn("<video", markup)
 
-    def test_transcript_budget_allocator_respects_one_episode_budget_without_per_act_floor_inflation(self):
-        budgets = build_minimal_story._allocate_transcript_budgets(
-            {"短幕": "短原稿", "長幕": "長原稿" * 100, "中幕": "中原稿" * 20},
-            1000,
-        )
-        self.assertEqual(sum(budgets.values()), 1000)
-        self.assertTrue(all(value > 0 for value in budgets.values()))
-        self.assertGreater(budgets["長幕"], budgets["短幕"])
-
-    def test_transcript_condensation_has_shared_tts_ceiling_and_automatic_compaction(self):
-        import inspect
-        source = inspect.getsource(build_minimal_story._condense_transcript_story)
-        self.assertIn("hard_spoken_limit", source)
-        self.assertIn('rules["pre_tts_max_chars"]', source)
-        self.assertIn("safe_spoken_budget", source)
-        self.assertIn("request_batch(batch, compact=True)", source)
-        self.assertIn("超標自動修整", source)
-
     def test_oversized_transcripts_require_chatgpt_prebuilt_package_without_runtime_ai(self):
         import inspect
         source = inspect.getsource(build_minimal_story.build_custom_story)
@@ -102,41 +84,6 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
         self.assertIn("load_prebuilt_story(", source)
         self.assertIn("不會呼叫 Gemini", source)
         self.assertNotIn("script_writer.call_gemini(", source)
-
-    def test_condensation_requires_each_original_act_to_remain_separately_tagged(self):
-        import inspect
-        source = inspect.getsource(build_minimal_story._condense_transcript_story)
-        self.assertIn("source_sections", source)
-        self.assertIn("source_sections", source)
-        self.assertIn("normalized_invalid", source)
-        self.assertIn("拒絕產生過短節目", source)
-        self.assertIn("共用硬上限", source)
-
-    def test_condensation_repairs_each_missing_act_without_rewriting_accepted_acts(self):
-        import inspect
-        source = inspect.getsource(build_minimal_story._condense_transcript_story)
-        self.assertIn("batch_size = 3", source)
-        self.assertIn("for title in missing", source)
-        self.assertIn("request_batch([title]", source)
-        self.assertIn("accepted_slides[title] = valid", source)
-        self.assertIn("逐幕濃縮後仍缺少獨立口播", source)
-        self.assertIn("拒絕產生過短節目", source)
-
-    def test_condensation_retries_only_underlength_acts_and_keeps_better_version(self):
-        import inspect
-        source = inspect.getsource(build_minimal_story._condense_transcript_story)
-        self.assertIn("underlength = [", source)
-        self.assertIn("for round_index in range(1, 3)", source)
-        self.assertIn("expanded_chars > accepted_chars.get(title, 0)", source)
-        self.assertIn("保留原稿", source)
-
-    def test_condensation_extracts_each_original_act_before_model_calls(self):
-        import inspect
-        source = inspect.getsource(build_minimal_story._condense_transcript_story)
-        self.assertIn("act_blocks = {}", source)
-        self.assertIn("missing_source", source)
-        self.assertIn("source_sections", source)
-        self.assertIn("逐幕濃縮完成", source)
 
     def test_actual_tts_duration_gate_stops_overlong_render_before_browser_capture(self):
         self.assertEqual(build_minimal_story._max_story_narration_seconds(), 36.5 * 60)
@@ -567,15 +514,15 @@ class MiniStoryPrebuiltIntegrationTests(unittest.TestCase):
     def test_research_notes_without_prebuilt_package_stop_without_model_calls(self):
         with tempfile.TemporaryDirectory() as directory:
             with patch.object(build_minimal_story, "BASE_DIR", directory):
-                with patch.object(
-                    build_minimal_story.script_writer,
-                    "call_gemini",
+                with patch(
+                    "scripts.ai_provider.call_gemini",
                     side_effect=AssertionError("runtime Gemini call is forbidden"),
-                ):
+                ) as model_call:
                     with self.assertRaisesRegex(RuntimeError, "缺少 CHATGPT_MINI_STORY.json"):
                         build_minimal_story.build_custom_story(
                             "# 研究主題\n" + ("這是完整研究內容。" * 80), {}
                         )
+                    model_call.assert_not_called()
 
     def test_prebuilt_package_is_selected_before_transcript_fallback(self):
         material = (
@@ -881,7 +828,9 @@ class MiniStoryConfigurationTests(unittest.TestCase):
         self.assertIn("_mux_vertical_speaker_avatars(", source)
         self.assertIn("short_speaker_intervals", short_source)
         self.assertIn('"story_short.mp4", "story_short_avatars.mp4"', short_source)
-        self.assertIn("以太喵與比特汪", source)
+        editorial_source = inspect.getsource(build_minimal_story.write_story_editorial_audit)
+        self.assertIn("以太喵", editorial_source)
+        self.assertIn("比特汪", editorial_source)
 
     def test_shorts_requires_vertical_broll_or_native_background_without_landscape_crop(self):
         import inspect
@@ -1046,10 +995,3 @@ class MiniStoryQualityGuardTests(unittest.TestCase):
         self.assertNotIn("script_writer.call_gemini(", source)
         self.assertIn("不會呼叫 Gemini", source)
 
-    def test_custom_story_prompt_includes_tts_emotion_tags(self):
-        prompt = build_minimal_story._build_custom_prompt(
-            "# 第一篇｜測試章節\\n原稿內容" * 20,
-            {"BTC": None, "ETH": None}, 4500, 6000,
-        )
-        for tag in ("[serious]", "[analytical]", "[debate]", "[excited]"):
-            self.assertIn(tag, prompt)

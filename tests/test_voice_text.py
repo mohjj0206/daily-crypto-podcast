@@ -1,0 +1,47 @@
+import unittest
+
+import presentation
+from scripts import voice_text
+
+
+class VoiceTextTests(unittest.TestCase):
+    def test_presentation_compatibility_exports_match_new_module(self):
+        for name in (
+            "sanitize_text",
+            "display_text",
+            "infer_emotion",
+            "pronounce_for_tts",
+            "build_ssml_inner",
+            "normalize_chinese_numerals",
+            "split_keeping_numbers",
+            "EXCLUDED_PLATFORMS",
+            "EXCLUDED_TERMS",
+            "_CN_DIGIT_MAP",
+            "_CN_NUMBER_CHARS",
+            "_chinese_number_to_int",
+            "_EMOTION",
+            "_EMOTION_TAG",
+            "_NUMBER",
+            "_WRONG_DOG_NAME",
+        ):
+            self.assertIs(getattr(presentation, name), getattr(voice_text, name))
+
+    def test_host_names_and_chinese_numerals_are_normalized(self):
+        self.assertEqual(
+            voice_text.sanitize_text("位元汪與以太貓持有百分之三點五"),
+            "比特汪與以太喵持有3.5%",
+        )
+
+    def test_tts_keeps_percentage_and_number_groups_readable(self):
+        spoken = voice_text.pronounce_for_tts("BTC 上漲 12.5%，成交量 1,234")
+        self.assertIn("百分之十二點五", spoken)
+        self.assertIn("1,234", spoken)
+
+    def test_ssml_retains_emotion_and_uniform_rate_contract(self):
+        ssml = voice_text.build_ssml_inner("[serious]風險仍然存在。", uniform_audio_rate=True)
+        self.assertIn('pitch="-2.8st"', ssml)
+        self.assertNotIn('rate="104%"', ssml)
+
+
+if __name__ == "__main__":
+    unittest.main()

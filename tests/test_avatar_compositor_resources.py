@@ -3,7 +3,12 @@
 import unittest
 from unittest.mock import patch
 
-from media.avatar_compositor import _full_avatar_animation_allowed, _sample_reaction_intervals
+from media.avatar_compositor import (
+    _avatar_filter_threads,
+    _cat_nod_smug_split_filter,
+    _full_avatar_animation_allowed,
+    _sample_reaction_intervals,
+)
 
 
 class AvatarCompositorResourceTests(unittest.TestCase):
@@ -37,6 +42,44 @@ class AvatarCompositorResourceTests(unittest.TestCase):
         self.assertEqual(selected[-1]["start"], 190)
         self.assertGreater(selected[1]["start"], selected[0]["start"])
         self.assertGreater(selected[-1]["start"], selected[-2]["start"])
+
+    def test_filter_graph_uses_bounded_parallelism_by_default(self):
+        with patch("media.avatar_compositor.os.cpu_count", return_value=2):
+            with patch.dict("os.environ", {}, clear=True):
+                self.assertEqual(_avatar_filter_threads(), 2)
+
+    def test_filter_graph_threads_can_be_overridden_but_never_exceed_cpu_count(self):
+        with patch("media.avatar_compositor.os.cpu_count", return_value=2):
+            with patch.dict("os.environ", {"AVATAR_FFMPEG_FILTER_THREADS": "1"}):
+                self.assertEqual(_avatar_filter_threads(), 1)
+            with patch.dict("os.environ", {"AVATAR_FFMPEG_FILTER_THREADS": "4"}):
+                self.assertEqual(_avatar_filter_threads(), 2)
+            with patch.dict("os.environ", {"AVATAR_FFMPEG_FILTER_THREADS": "invalid"}):
+                self.assertEqual(_avatar_filter_threads(), 2)
+
+    def test_nod_smug_intervals_share_one_decoded_source(self):
+        self.assertEqual(
+            _cat_nod_smug_split_filter(7, 6),
+            "[7:v]split=6[cat_nod_smug_source_0][cat_nod_smug_source_1]"
+            "[cat_nod_smug_source_2][cat_nod_smug_source_3]"
+            "[cat_nod_smug_source_4][cat_nod_smug_source_5]",
+        )
+        self.assertEqual(_cat_nod_smug_split_filter(7, 0), "")
+
+    def test_vertical_short_mux_decodes_nod_smug_source_once_and_splits_events(self):
+        import inspect
+        from media.avatar_compositor import mux_vertical_speaker_avatars
+
+        source = inspect.getsource(mux_vertical_speaker_avatars)
+        self.assertEqual(
+            source.count('command.extend(["-stream_loop", "-1", "-i", "cat_think_nod_smug_ez.mp4"])'),
+            1,
+        )
+        self.assertIn("_cat_nod_smug_split_filter(nod_smug_source_index", source)
+        self.assertIn('f"[{nod_smug_indexes[index]}]fps={video_fps},"', source)
+        self.assertIn('"-filter_complex_threads", str(filter_threads)', source)
+        self.assertIn('"short_avatar_mux"', source)
+        self.assertNotIn("for _event in cat_nod_smug_intervals:", source)
 
     def test_animation_threshold_can_be_configured(self):
         with patch.dict("os.environ", {"AVATAR_FULL_ANIMATION_MAX_SECONDS": "2400"}):

@@ -1,6 +1,6 @@
 # 專案檔案用途清冊
 
-盤點基準：`chore/project-cleanup-20261129` 整理分支。
+盤點基準：`main` 最新合併版本；歷史清理紀錄見 `docs/PROJECT_AUDIT.md`。
 本清冊以目前 Git tree 為準；未列出的執行期產物可能由程式動態產生或被 `.gitignore` 忽略。
 
 ## 分類原則
@@ -30,7 +30,7 @@
 | `market_data.py` | 市場資料相容入口；實作分散於 `data/`。 |
 | `script_writer.py` | 每日腳本組裝相容入口；AI、企劃、文字與 metadata 工具分散於 `scripts/`。 |
 | `media_engine.py` | 共用媒體相容入口；實作分散於 `media/`。 |
-| `presentation.py` | 共用簡報版型、文字格式、旁白與視覺查詢。 |
+| `presentation.py` | 簡報規劃與版型相容入口；文字／SSML 政策委派至 `scripts/voice_text.py`，金融格式委派至 `scripts/formatting.py`。 |
 | `broll_engine.py` | Pixabay B-roll 查詢、語意篩選、下載、快取與素材清單。 |
 | `chart_maker.py` | 市場技術圖、DCA 圖與教學圖。 |
 | `daily_learner.py` | 標題去重、內容品質稽核、學習資料及每日歷史紀錄。 |
@@ -63,6 +63,7 @@
 | `scripts/story_schema.py` | Mini Story 文字、KPI、圖表與逐頁結構正規化。 |
 | `scripts/text.py` | 旁白、新聞摘要、標題及術語文字清理。 |
 | `scripts/formatting.py` | 幣價、美元、MVRV、百分比、比值與大型數字的共用顯示格式。 |
+| `scripts/voice_text.py` | 共用中文數字正規化、主持人名稱、禁忌詞、TTS 語氣／SSML 與字幕數字切行；`presentation.py` 保留舊 API re-export。 |
 | `scripts/tutorial.py` | 教學稿正規化、雙主持人台詞解析、圖卡 fallback 與快取。 |
 | `scripts/youtube_metadata.py` | YouTube 標題、說明欄與章節時間軸。 |
 | `scripts/__init__.py` | Python package 標記。 |
@@ -91,6 +92,7 @@
 | `media/slide_renderer.py` | 每日動態投影片 HTML 與內容組裝。 |
 | `media/slide_capture.py` | 每日投影片 Playwright 錄影與 FFmpeg 輸出。 |
 | `media/story_slides.py` | Mini Story 投影片 HTML、B-roll 與 KPI／圖表 reveal；加大口播重點、標題、數據字級並強化背景影片上的文字對比。 |
+| `media/story_visual_query.py` | Mini Story B-roll 場景查詢品質判斷與 narration/title query 對齊；以 mapper callback 避免依賴入口模組。 |
 | `media/story_capture.py` | Mini Story Playwright 錄影、錄影驗收與轉檔。 |
 | `media/main_renderer.py` | 每日主影片合成。 |
 | `media/short_renderer.py` | 每日 Shorts 合成。 |
@@ -106,7 +108,10 @@
 | `tests/test_editorial_helpers.py` | 節目企劃、開場鉤子、頻道立場與主持人角色提示。 |
 | `tests/test_evergreen.py` | 常青課程選擇與進度回寫。 |
 | `tests/test_media_modules.py` | 媒體模組、字幕、時間軸與渲染 helper。 |
-| `tests/test_minimal_story_helpers.py` | Mini Story 流程 helper。 |\n| `tests/test_prebuilt_story.py` | Mini Story 預製片來源、章節、角色互動與頻道立場驗證。 |
+| `tests/test_minimal_story_helpers.py` | Mini Story 流程 helper。 |
+| `tests/test_story_visual_query.py` | Mini Story B-roll 場景查詢的純函式／注入測試。 |
+| `tests/test_voice_text.py` | 共用中文文字正規化、主持人名稱、TTS SSML 與舊 API 相容性。 |
+| `tests/test_prebuilt_story.py` | Mini Story 預製片來源、章節、角色互動與頻道立場驗證。 |
 | `tests/test_script_text.py` | 文字清理與正規化。 |
 | `tests/test_special_topic_helpers.py` | 單幣專題 provider 與選題邏輯。 |
 | `tests/test_story_research.py` | 研究稿章節、內容覆蓋與篇幅。 |
@@ -126,7 +131,8 @@
 | `.github/workflows/special_topic.yml` | 常青教學／單幣專題製作。 |
 | `.github/workflows/publish_youtube.yml` | 手動發布既有預覽影片。 |
 | `.github/workflows/validate.yml` | Python 語法、import smoke 與 unittest。 |
-| `requirements.txt` | 每日、Mini Story 與專題製片依賴。 |
+| `requirements.txt` | Daily、Mini Story 與專題製片核心依賴。 |
+| `requirements-notebooklm.txt` | NotebookLM Q&A／Studio 與 PDF 轉換選用依賴；只安裝於 production profile。 |
 | `requirements-youtube.txt` | 獨立 YouTube 發布依賴。 |
 | `.gitignore` | 排除快取、虛擬環境、測試暫存與影片產物。 |
 | `.cursor/rules/workflow.mdc` | Cursor 安全修改與驗證規範。 |
@@ -142,7 +148,7 @@
 | `evergreen_progress.json` | 狀態資料 | 常青教學進度。 |
 | `history_db/` | 歷史資料 | 每日節目、標題與學習紀錄。 |
 | `knowledge_base/` | 設定資料 | 自訂來源、課程、口頭禪、近期選題、腳本角度、節目格式及詞彙。 |
-| `backups/` | 歷史備份 | 研究稿、程式、Workflow 修改前備份；不得因「未被程式引用」而刪除。 |
+| `backups/README.md` | 封存索引 | main 只保留封存說明；完整歷史備份保存在獨立 Git branch `archive/historical-backups-2026-12-08`，不進入日常 checkout、runtime、CI 或程式碼搜尋。只有明確要求還原／比對時才切換該分支。 |
 | `assets/audio/` | 素材 | 背景音樂與轉場音效。 |
 | `avatar.png`、`cat_single.png`、`dog_single.png`、`dog_single.png.png` | 素材 | 通用與雙主持人頭像，包含備援路徑。 |
 | `cat_vtober.mp4`、`dor_vtober.mp4` | 素材 | 以太喵與比特汪動畫。 |
@@ -156,7 +162,7 @@
 ## 清理紀錄與待辦
 
 - 已移除確認無引用的 `dog.gif`、只有換行字元的 `moneyPrinterTurbo`，以及過時的一次性 Cursor prompt／output 日誌。
-- 相同內容的備份副本曾經去重；其餘研究原稿、帳本、歷史資料、頭像、動畫、音樂、音效與備份均保留。
+- 相同內容的備份副本曾經去重；研究原稿、帳本、歷史資料、頭像、動畫、音樂與音效均保留。程式／研究／Workflow 歷史備份已移至獨立分支 `archive/historical-backups-2026-12-08`；main 僅保留 `backups/README.md` 索引，避免每次 checkout、搜尋與架構盤點重新載入備份內容。
 - `market_data.py`、`script_writer.py`、`media_engine.py` 保留舊介面相容層；後續應逐一盤點呼叫端，確認無外部依賴後再評估是否縮減。
 - 任何檔案只有在程式、Workflow、設定、動態路徑與人工用途均確認無依賴後，才列為可刪除。
 - 本分支尚未完成與 main 的同步；未同步及 CI 未驗證前，不合併正式分支。
