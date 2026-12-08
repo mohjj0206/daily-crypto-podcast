@@ -126,6 +126,11 @@ jobs:
           python build_minimal_story.py 2>&1 | tee production_render.log
 
 
+      - name: Run Visual Quality 2.0 final-output validation
+        if: ${{ success() }}
+        run: |
+          python -m scripts.visual_quality_2 --pipeline mini_story --video story_main.mp4 --subtitles story_subs.ass --frames visual_qa_frames/mini_story
+
       - name: Persist shared production media caches
         uses: ./.github/actions/persist-production-media
         with:
@@ -180,6 +185,8 @@ jobs:
             story_short_host_reactions.json
             assets/branding/
             production_failure_report.json
+            visual_quality_2_report.json
+            visual_qa_frames/
             story_scene_preflight.json
             story_content_preflight.json
             story_subs.ass
