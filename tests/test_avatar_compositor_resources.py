@@ -66,6 +66,21 @@ class AvatarCompositorResourceTests(unittest.TestCase):
         )
         self.assertEqual(_cat_nod_smug_split_filter(7, 0), "")
 
+    def test_vertical_short_mux_decodes_nod_smug_source_once_and_splits_events(self):
+        import inspect
+        from media.avatar_compositor import mux_vertical_speaker_avatars
+
+        source = inspect.getsource(mux_vertical_speaker_avatars)
+        self.assertEqual(
+            source.count('command.extend(["-stream_loop", "-1", "-i", "cat_think_nod_smug_ez.mp4"])'),
+            1,
+        )
+        self.assertIn("_cat_nod_smug_split_filter(nod_smug_source_index", source)
+        self.assertIn('f"[{nod_smug_indexes[index]}]fps={video_fps},"', source)
+        self.assertIn('"-filter_complex_threads", str(filter_threads)', source)
+        self.assertIn('"short_avatar_mux"', source)
+        self.assertNotIn("for _event in cat_nod_smug_intervals:", source)
+
     def test_animation_threshold_can_be_configured(self):
         with patch.dict("os.environ", {"AVATAR_FULL_ANIMATION_MAX_SECONDS": "2400"}):
             self.assertTrue(_full_avatar_animation_allowed(2400))

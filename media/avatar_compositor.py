@@ -494,24 +494,28 @@ def mux_vertical_speaker_avatars(
         if reaction_videos[speaker]:
             reaction_indexes[speaker] = 5 + len(reaction_indexes)
             command.extend(["-stream_loop", "-1", "-i", reaction_videos[speaker]])
+    nod_smug_source_index = None
     nod_smug_indexes = []
     if cat_nod_smug_available:
-        for _event in cat_nod_smug_intervals:
-            input_index = 5 + len(reaction_indexes) + len(nod_smug_indexes)
-            command.extend(["-stream_loop", "-1", "-i", "cat_think_nod_smug_ez.mp4"])
-            nod_smug_indexes.append(input_index)
+        # One demux/decode input is shared by every Shorts reaction interval.
+        nod_smug_source_index = 5 + len(reaction_indexes)
+        command.extend(["-stream_loop", "-1", "-i", "cat_think_nod_smug_ez.mp4"])
+        nod_smug_indexes = [
+            f"cat_nod_smug_source_{index}"
+            for index, _event in enumerate(cat_nod_smug_intervals)
+        ]
     fallback_indexes = {}
     for speaker in ("cat", "dog"):
         if reaction_intervals.get(speaker) and not reaction_videos[speaker]:
             fallback_indexes[speaker] = (
-                5 + len(reaction_indexes) + len(nod_smug_indexes)
+                5 + len(reaction_indexes) + (1 if nod_smug_source_index is not None else 0)
                 + len(fallback_indexes)
             )
             command.extend(["-loop", "1", "-framerate", str(video_fps), "-i", assets[f"{speaker}_speaking"]])
     mask_index = None
     if reaction_indexes or nod_smug_indexes:
         mask_index = (
-            5 + len(reaction_indexes) + len(nod_smug_indexes)
+            5 + len(reaction_indexes) + (1 if nod_smug_source_index is not None else 0)
             + len(fallback_indexes)
         )
         command.extend(["-loop", "1", "-framerate", str(video_fps), "-i", assets["circle_mask"]])
@@ -537,6 +541,10 @@ def mux_vertical_speaker_avatars(
         f"cat_nod_smug_mask_{index}"
         for index in range(len(nod_smug_indexes))
     )
+    if nod_smug_source_index is not None:
+        filters.insert(
+            1, _cat_nod_smug_split_filter(nod_smug_source_index, len(nod_smug_indexes))
+        )
     if reaction_mask_labels:
         mask_source = f"[{mask_index}:v]scale={avatar_size}:{avatar_size},format=gray"
         if len(reaction_mask_labels) == 1:
@@ -573,7 +581,7 @@ def mux_vertical_speaker_avatars(
         mask_label = f"cat_nod_smug_mask_{index}"
         output_label = f"v_cat_nod_smug_{index}"
         filters.extend([
-            f"[{nod_smug_indexes[index]}:v]fps={video_fps},"
+            f"[{nod_smug_indexes[index]}]fps={video_fps},"
             f"setpts=PTS-STARTPTS+{start:.6f}/TB,"
             f"scale={avatar_size}:{avatar_size}:force_original_aspect_ratio=increase,"
             f"crop={avatar_size}:{avatar_size},setsar=1,format=rgba[{clip_label}]",
@@ -608,7 +616,9 @@ def mux_vertical_speaker_avatars(
         ])
         stage = "v_dog_pulse"
     filters.append(f"[{stage}]null[vout]")
+    filter_threads = _avatar_filter_threads()
     command.extend([
+        "-filter_complex_threads", str(filter_threads),
         "-filter_complex", ";".join(filters),
         "-map", "[vout]", "-map", "0:a:0",
         "-t", f"{float(speech_end):.4f}",
@@ -619,8 +629,29 @@ def mux_vertical_speaker_avatars(
     if movflags:
         command.extend(["-movflags", str(movflags)])
     command.extend(["-shortest", output_path])
-    result = subprocess.run(
-        command, check=not capture_output, capture_output=capture_output, text=capture_output
+    mux_started_at = time.monotonic()
+    try:
+        result = subprocess.run(
+            command, check=not capture_output, capture_output=capture_output, text=capture_output
+        )
+    except Exception:
+        record_stage(
+            "short_avatar_mux", time.monotonic() - mux_started_at,
+            target_seconds=round(float(speech_end), 3),
+            filter_threads=filter_threads,
+            nod_smug_decode_streams=1 if nod_smug_source_index is not None else 0,
+            nod_smug_events=len(nod_smug_indexes),
+            outcome="failed",
+        )
+        raise
+    outcome = "failed" if capture_output and result.returncode != 0 else "passed"
+    record_stage(
+        "short_avatar_mux", time.monotonic() - mux_started_at,
+        target_seconds=round(float(speech_end), 3),
+        filter_threads=filter_threads,
+        nod_smug_decode_streams=1 if nod_smug_source_index is not None else 0,
+        nod_smug_events=len(nod_smug_indexes),
+        outcome=outcome,
     )
     if capture_output and result.returncode != 0:
         raise subprocess.CalledProcessError(
