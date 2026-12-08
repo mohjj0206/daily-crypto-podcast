@@ -120,6 +120,11 @@ jobs:
           python build_special_topic.py 2>&1 | tee production_render.log
 
 
+      - name: Run Visual Quality 2.0 final-output validation
+        if: ${{ success() }}
+        run: |
+          python -m scripts.visual_quality_2 --pipeline tutorial --video tutorial_main.mp4 --subtitles tutorial_main.ass --frames visual_qa_frames/tutorial
+
       - name: Persist shared production media caches
         uses: ./.github/actions/persist-production-media
         with:
@@ -165,6 +170,8 @@ jobs:
             tutorial_short_host_reactions.json
             assets/branding/
             production_failure_report.json
+            visual_quality_2_report.json
+            visual_qa_frames/
           retention-days: 5
 
       - name: Commit tutorial progress
