@@ -47,7 +47,7 @@ def write_broadcast_ass(path, timed_lines, start_time, *, presentation, opencc_c
                 continue
             highlighted = highlight_ass_keywords(sub_txt, kw_pat, base_colour="&H00FFFFFF&")
             events.append(
-                f"Dialogue: 0,{fmt_ass_t(segment_cur)},{fmt_ass_t(sub_end)},Default,,0,0,0,,{{\\an2\\q2\\pos({MAIN_VIDEO_WIDTH // 2},{MAIN_VIDEO_HEIGHT - 18})}}{highlighted}"
+                f"Dialogue: 0,{fmt_ass_t(segment_cur)},{fmt_ass_t(sub_end)},Default,,0,0,0,,{{\\an2\\q2\\pos({MAIN_VIDEO_WIDTH // 2},{round(MAIN_VIDEO_HEIGHT * 0.95)})}}{highlighted}"
             )
             subtitle_timeline.append({
                 "segment": len(subtitle_timeline) + 1,
@@ -66,7 +66,7 @@ def write_broadcast_ass(path, timed_lines, start_time, *, presentation, opencc_c
         "ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, "
         "MarginL, MarginR, MarginV, Encoding\n"
         "Style: Default,Noto Sans CJK TC,66,&H00FFFFFF,&H000000FF,&H00000000,"
-        "&H99000000,0,0,0,0,100,100,0,0,1,3,0,2,315,315,60,1\n\n"
+        "&H99000000,0,0,0,0,100,100,0,0,1,4,2,2,315,315,60,1\n\n"
         "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, "
         "MarginV, Effect, Text\n"
     )
