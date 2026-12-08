@@ -24,6 +24,17 @@ class BrandingAssetTests(unittest.TestCase):
         self.assertNotIn("crop=", graph)
         self.assertIn("overlay=700:64", graph)
 
+
+    def test_topic_bridge_never_truncates_long_titles_or_subtitles(self):
+        import inspect
+        from media.branding import create_topic_bridge_video
+
+        source = inspect.getsource(create_topic_bridge_video)
+        self.assertIn("return lines", source)
+        self.assertNotIn("return lines[:2]", source)
+        self.assertIn("while len(subtitle_lines) > 3", source)
+        self.assertNotIn("strip()[:48]", source)
+
     def test_intro_animation_fits_small_canvas_without_overflow(self):
         graph, geometry = build_intro_animation_filter(1280, 720, 12, 30, 90)
         self.assertLessEqual(geometry["x"] + geometry["box"], 1280)
