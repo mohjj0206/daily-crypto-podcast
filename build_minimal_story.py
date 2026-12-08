@@ -1149,9 +1149,39 @@ def render_main_story(story, production_core=None):
                     scene_record["status"] = "passed" if preflight.get("status") == "passed" else "warning"
                     scene_record["final_check"] = preflight
                     if preflight.get("status") == "warning":
+                        frame_warnings = (
+                            (preflight.get("frame_qa") or {}).get("warnings") or []
+                        )
+                        relevance = preflight.get("scene_relevance") or {}
+                        warning_codes = sorted({
+                            str(item.get("code") or "unknown")
+                            for item in frame_warnings if isinstance(item, dict)
+                        })
+                        if preflight.get("relevance_status") in {
+                            "warning", "unavailable", "partial"
+                        }:
+                            warning_codes.append(
+                                "broll_relevance_" + str(preflight.get("relevance_status"))
+                            )
+                        scene_record["warning_codes"] = warning_codes
+                        scene_record["warning_details"] = {
+                            "frame_warning_count": len(frame_warnings),
+                            "frame_warning_codes": warning_codes,
+                            "sample_count": (preflight.get("frame_qa") or {}).get("sample_count"),
+                            "longest_still_run_seconds": (
+                                (preflight.get("frame_qa") or {}).get("longest_still_run_seconds")
+                            ),
+                            "still_run_threshold_seconds": (
+                                (preflight.get("frame_qa") or {}).get("still_run_detection_limit_seconds")
+                            ),
+                            "relevance_status": relevance.get("status"),
+                        }
                         print(
-                            f"::warning::[Mini Story Scene Preflight] 第 {scene_number} 幕有非致命視覺警告，"
-                            "保留紀錄並繼續；不因單一美學指標中止整片。"
+                            f"::warning::[Mini Story Scene Preflight] 第 {scene_number} 幕視覺警告："
+                            f"{','.join(warning_codes) or 'unspecified'}；"
+                            f"停格={scene_record['warning_details']['longest_still_run_seconds']}s/"
+                            f"{scene_record['warning_details']['still_run_threshold_seconds']}s；"
+                            f"抽樣={scene_record['warning_details']['sample_count']}。"
                         )
                     print(
                         f"[Mini Story Scene Preflight] 第 {scene_number}/{len(page_data)} 幕 "
