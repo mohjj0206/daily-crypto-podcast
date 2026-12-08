@@ -449,11 +449,11 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             title_font_size=60, subtitle_font_size=48,
             # Keep all essential branding text inside the upper 80% safe area.
             # The lower 20% is reserved for platform/subtitle/host overlays.
-            title_y=590, subtitle_y=690,
-            inner_frame={"rectangle": (606, 74, 1314, 760), "color": "#fbbf24", "width": 6},
+            title_y=690, subtitle_y=770,
+            inner_frame={"rectangle": (606, 74, 1314, 820), "color": "#fbbf24", "width": 6},
             accent_lines=(
                 {"coordinates": (60, 60, 270, 60), "color": "#38bdf8", "width": 3},
-                {"coordinates": (1650, 790, 1860, 790), "color": "#38bdf8", "width": 3},
+                {"coordinates": (1650, 840, 1860, 840), "color": "#38bdf8", "width": 3},
             ),
         )
 
