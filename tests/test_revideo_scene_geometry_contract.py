@@ -13,6 +13,15 @@ class RevideoSceneGeometryContractTests(unittest.TestCase):
         self.assertIn("so its left edge is -820", source)
         self.assertNotIn("x={-820}", source)
 
+    def test_chart_axis_dates_are_shortened_and_readable(self):
+        source = (
+            Path(__file__).resolve().parents[1]
+            / "revideo_engine" / "src" / "scenes" / "episode.tsx"
+        ).read_text(encoding="utf-8")
+        self.assertIn("const chartAxisLabel", source)
+        self.assertIn("chartAxisLabel(point.label", source)
+        self.assertIn("fontSize={20}", source)
+
     def test_timeline_labels_stay_above_subtitle_band(self):
         source = (
             Path(__file__).resolve().parents[1]
