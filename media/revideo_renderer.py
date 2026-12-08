@@ -449,7 +449,7 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
             audit_directory = os.path.dirname(os.path.abspath(audit_path))
             os.makedirs(audit_directory, exist_ok=True)
             with open(audit_path, "a", encoding="utf-8") as audit_file:
-                audit_file.write(json.dumps(failure_audit, ensure_ascii=False) + "\\n")
+                audit_file.write(json.dumps(failure_audit, ensure_ascii=False) + "\n")
         audit_summary = {
             "warnings": pixel_audit.get("warnings", []),
             "text_bbox": pixel_audit.get("text_bbox"),
