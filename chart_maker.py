@@ -25,11 +25,11 @@ def get_chart_font():
     return FontProperties(fname=font_path)
 
 
-TECH_CHART_TITLE_FONT_SIZE = 12
+TECH_CHART_TITLE_FONT_SIZE = 24
 TECH_CHART_TICK_FONT_SIZE = 18
 TECH_CHART_ANNOTATION_FONT_SIZE = 20
 TECH_CHART_LEGEND_FONT_SIZE = 18
-EDITORIAL_CHART_TITLE_FONT_SIZE = 12
+EDITORIAL_CHART_TITLE_FONT_SIZE = 26
 EDITORIAL_CHART_TICK_FONT_SIZE = 18
 # Revideo reserves the bottom 20% of every 16:9 scene for subtitles and host avatars.
 EDITORIAL_CHART_CONTENT_RECT = (0.04, 0.22, 0.98, 0.96)
@@ -484,6 +484,36 @@ def generate_editorial_chart(chart_spec, slide, mdata, output_path):
         axis.set_ylabel(y_label, color="#CBD5E1", fontproperties=font)
     title = str(spec.get("title") or (slide or {}).get("title") or "市場數據統計")
     axis.set_title(title, color="#F8FAFC", fontsize=EDITORIAL_CHART_TITLE_FONT_SIZE, fontweight="bold", fontproperties=font, pad=18)
+    # Date axes are density-aware: never render every daily date label on a 16:9 slide.
+    if dataset in {"btc_price", "eth_price", "btc_rsi", "stablecoin_mcap", "btc_spot_volume", "onchain_transfer_volume", "onchain_transactions", "btc_eth_relative"}:
+        axis.xaxis.set_major_locator(mdates.AutoDateLocator(minticks=4, maxticks=6))
+        axis.xaxis.set_major_formatter(mdates.DateFormatter("%m/%d"))
+        axis.tick_params(axis="x", labelrotation=0, pad=7)
+    # Give viewers an immediate anchor: latest value, and the strongest recent volume day.
+    if dataset in {"btc_price", "eth_price", "btc_rsi", "stablecoin_mcap", "btc_spot_volume", "onchain_transfer_volume", "onchain_transactions"} and series:
+        _label, _x_values, _y_values = series[0]
+        if _y_values:
+            _latest = float(_y_values[-1])
+            _latest_x = _x_values[-1]
+            _latest_text = f"{_latest:,.1f}" if dataset == "btc_rsi" else presentation.format_usd(_latest)
+            axis.annotate(
+                f"最新 {_latest_text}", xy=(_latest_x, _latest),
+                xytext=(-8, 14), textcoords="offset points", ha="right",
+                color="#F8FAFC", fontsize=EDITORIAL_CHART_VALUE_FONT_SIZE,
+                fontproperties=font, fontweight="bold",
+                bbox={"boxstyle": "round,pad=0.35", "fc": "#0B0F19", "ec": "#FBBF24", "alpha": 0.95},
+            )
+        if dataset == "btc_spot_volume" and len(_y_values) >= 5:
+            _peak_index = max(range(len(_y_values)), key=lambda index: float(_y_values[index]))
+            _peak_value = float(_y_values[_peak_index])
+            axis.scatter([_x_values[_peak_index]], [_peak_value], s=90, color="#FBBF24", edgecolors="#F8FAFC", zorder=7)
+            axis.annotate(
+                f"成交額峰值 {presentation.format_metric(_peak_value, 'price')}",
+                xy=(_x_values[_peak_index], _peak_value), xytext=(8, 18),
+                textcoords="offset points", color="#FBBF24",
+                fontsize=EDITORIAL_CHART_VALUE_FONT_SIZE, fontproperties=font,
+                fontweight="bold",
+            )
     axis.tick_params(colors="#CBD5E1", labelsize=EDITORIAL_CHART_TICK_FONT_SIZE)
     axis.grid(color="#263244", linewidth=0.65, alpha=0.85)
     tick_font = font.copy()
