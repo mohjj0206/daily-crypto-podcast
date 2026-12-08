@@ -104,6 +104,10 @@ def _classify_failure(build_outcome, job_status, log_text, failed_steps=None):
             "github_release_publish_failed",
             "影片製作階段已完成，但 GitHub Release 預覽資產發布失敗",
         )
+    # Revideo pixel audits are hard publish gates; classify them as layout failures,
+    # not generic Python render errors or unrelated provider/API incidents.
+    if "revideo production pixel audit failed" in text or "revideo production pixel audit is unavailable" in text:
+        return "slide_layout_validation_failed", "Revideo 實際影格未通過版面／字幕安全區驗收，已阻止發布"
     # Prefer the terminal slide-layout failure so production learning points to
     # the stage that actually stopped the render.
     if "failed final layout verification" in text or "slide layout verification" in text:
@@ -141,6 +145,28 @@ def _classify_failure(build_outcome, job_status, log_text, failed_steps=None):
         return "workflow_stage_failed", "影片工作流程在其他步驟失敗或中斷"
     return "workflow_incomplete", "影片工作流程未能正常完成"
 
+
+
+def _dedupe_findings(findings):
+    """Remove duplicate evidence rows while retaining distinct scenes/outputs."""
+    unique = []
+    seen = set()
+    for item in findings:
+        details = item.get("details") or {}
+        key = (
+            str(item.get("code") or ""),
+            str(item.get("message") or ""),
+            str(item.get("source") or ""),
+            str(details.get("output") or ""),
+            str(details.get("segment") or ""),
+            str(details.get("timestamp_seconds") or ""),
+            str(details.get("run_url") or ""),
+        )
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(item)
+    return unique
 
 def capture_failure_diagnostics(
     *,
@@ -258,6 +284,8 @@ def capture_failure_diagnostics(
             "error_lines": evidence.get("matched_error_lines", [])[-12:],
         },
     })
+
+    findings = _dedupe_findings(findings)
 
     history_path = history_path or env.get(
         "PRODUCTION_LEARNING_HISTORY", "assets/production_learning_history.json"

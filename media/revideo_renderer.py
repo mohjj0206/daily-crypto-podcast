@@ -428,10 +428,40 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
             + ", ".join(pixel_audit.get("warnings", []))
         )
     if pixel_audit.get("passed") is not True:
+        # Persist the failed frame evidence before raising. Previously this branch
+        # raised before the normal audit JSONL write, leaving only warning names in
+        # Actions logs and making the root cause impossible to diagnose afterwards.
+        failure_audit = {
+            "slide": int(slide_index),
+            "passed": False,
+            "renderer": "revideo",
+            "renderer_version": REVIDEO_RENDERER_VERSION,
+            "layout": layout,
+            "title": title_text,
+            "media_role": media_role,
+            "pixel_audit": pixel_audit,
+        }
+        failure_line = "[REVIDEO_PIXEL_AUDIT_FAILURE] " + json.dumps(
+            failure_audit, ensure_ascii=False
+        )
+        print(failure_line)
+        if audit_path:
+            audit_directory = os.path.dirname(os.path.abspath(audit_path))
+            os.makedirs(audit_directory, exist_ok=True)
+            with open(audit_path, "a", encoding="utf-8") as audit_file:
+                audit_file.write(json.dumps(failure_audit, ensure_ascii=False) + "\n")
+        audit_summary = {
+            "warnings": pixel_audit.get("warnings", []),
+            "text_bbox": pixel_audit.get("text_bbox"),
+            "text_bottom_ratio": pixel_audit.get("text_bottom_ratio"),
+            "small_text_count": pixel_audit.get("small_text_count", 0),
+            "minimum_glyph_height_px_estimate": pixel_audit.get("minimum_glyph_height_px_estimate"),
+            "ocr_text_items": (pixel_audit.get("ocr_text_items") or [])[:12],
+        }
         raise RuntimeError(
             "Revideo production pixel audit failed for slide {}: {}".format(
                 slide_index, ", ".join(pixel_audit.get("warnings", [])) or "rendered text/geometry validation failed"
-            )
+            ) + " | evidence=" + json.dumps(audit_summary, ensure_ascii=False)
         )
     overflow_details = [
         {"code": warning, "message": warning}

@@ -744,10 +744,12 @@ window.fitShortLayout = () => {{
     for (let index = 0; index < points.length; index++) {{
       const point = points[index];
       const copy = copies[index];
-      point.style.setProperty("margin", "7px 0", "important");
-      point.style.setProperty("padding", "6px 8px", "important");
-      point.style.setProperty("line-height", "1.12", "important");
-      copy.style.setProperty("line-height", "1.12", "important");
+      // Reclaim vertical space for residual 5–10px overflows without shrinking
+      // the 18px minimum copy size or removing any editorial beat.
+      point.style.setProperty("margin", "5px 0", "important");
+      point.style.setProperty("padding", "4px 8px", "important");
+      point.style.setProperty("line-height", "1.10", "important");
+      copy.style.setProperty("line-height", "1.10", "important");
     }}
   }}
   const rect = panel.getBoundingClientRect();

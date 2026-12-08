@@ -1,10 +1,31 @@
 """Regression tests for production failure classification precedence."""
 import unittest
 
-from scripts.production_failure_diagnostics import _classify_failure
+from scripts.production_failure_diagnostics import _classify_failure, _dedupe_findings
 
 
 class ProductionFailureDiagnosticsTests(unittest.TestCase):
+    def test_revideo_pixel_audit_failure_is_classified_as_slide_layout(self):
+        code, message = _classify_failure(
+            "failure",
+            "failure",
+            "RuntimeError: Revideo production pixel audit failed for slide 1: "
+            "text_overlaps_bottom_subtitle_safe_zone, small_text_detected",
+            failed_steps=[{"id": "build_video", "outcome": "failure"}],
+        )
+        self.assertEqual(code, "slide_layout_validation_failed")
+        self.assertIn("安全區", message)
+
+    def test_duplicate_workflow_failure_findings_are_counted_once(self):
+        finding = {
+            "code": "slide_layout_validation_failed",
+            "message": "Revideo pixel audit failed",
+            "source": "github_actions_workflow",
+            "details": {"run_url": "https://github.com/example/run/1"},
+        }
+        unique = _dedupe_findings([finding, dict(finding)])
+        self.assertEqual(len(unique), 1)
+
     def test_terminal_python_exception_beats_earlier_provider_rate_limit(self):
         code, message = _classify_failure(
             "failure",
