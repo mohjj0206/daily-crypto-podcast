@@ -100,6 +100,11 @@ def audit_revideo_pixels(video_path, duration_seconds, *, media_role="native",
             if (
                 confidence >= OCR_EDGE_MIN_CONFIDENCE
                 and (len(text) >= 2 or box_height >= 24)
+                and (
+                    left < 12 or top < 12
+                    or left + box_width > width - 12
+                    or top + box_height > height - 12
+                )
             ):
                 edge_boxes.append(box)
 
