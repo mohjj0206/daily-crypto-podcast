@@ -40,7 +40,8 @@ jobs:
           import json
           import os
           from pathlib import Path
-          from scripts.notebooklm_query import ask_notebooklm_research
+          from scripts.notebooklm_query import ask_notebooklm_research, build_connection_check_question
+          from scripts.notebooklm_quality import evaluate_research_quality
           from scripts.notebooklm_sync import NotebookClient, refresh_access_token
 
           notebook = os.environ.get("NOTEBOOKLM_NOTEBOOK_ID", "").strip()
@@ -71,17 +72,35 @@ jobs:
           }, ensure_ascii=False))
           result = ask_notebooklm_research(
               notebook,
-              "請只根據本筆記本目前已匯入的來源，以繁體中文簡短說明："
-              "本筆記本涵蓋哪些加密貨幣研究主題？請至少提供一項來源引用；"
-              "若來源尚未完成處理或無法確認，請直接說明。",
+              build_connection_check_question(),
           )
+          quality = evaluate_research_quality(
+              result.get("research") or {},
+              result.get("references") or [],
+          )
+          query_status = result.get("status", "unavailable")
+          status = (
+              "success"
+              if query_status == "success" and quality.get("status") == "pass"
+              else query_status
+              if query_status != "success"
+              else "quality_review"
+          )
+          reason = result.get("reason", "")
+          if status == "quality_review":
+              reason = "; ".join(quality.get("issues") or ["Research Contract quality check failed"])
           safe = {
               "official_api_status": "success",
               "official_source_count": len(official_sources or []),
-              "status": result.get("status"),
-              "reason": result.get("reason", ""),
+              "query_status": query_status,
+              "status": status,
+              "reason": reason,
               "answer_present": bool(result.get("answer")),
               "citation_count": len(result.get("references", [])),
+              "research_quality_status": quality.get("status"),
+              "research_quality_score": quality.get("score"),
+              "research_quality_checks": quality.get("checks", {}),
+              "research_quality_issues": quality.get("issues", []),
           }
           Path("notebooklm_connection_report.json").write_text(
               json.dumps(safe, ensure_ascii=False, indent=2) + "\n",
@@ -89,6 +108,9 @@ jobs:
           )
           print(json.dumps({
               "status": safe["status"],
+              "query_status": safe["query_status"],
+              "research_quality_status": safe["research_quality_status"],
+              "research_quality_score": safe["research_quality_score"],
               "citation_count": safe["citation_count"],
               "reason": safe["reason"],
           }, ensure_ascii=False))
