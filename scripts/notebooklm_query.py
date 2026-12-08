@@ -130,3 +130,27 @@ def ask_notebooklm_research(
                 type(error).__name__
             ),
         }
+
+
+
+def build_connection_check_question() -> str:
+    """Return a strict Research Contract 3.0 smoke-test prompt for NotebookLM."""
+    return """請只根據本筆記本目前已匯入、且你確實能讀取的來源，完成一次精簡的加密貨幣研究盤點。
+請使用繁體中文，且只輸出一個合法 JSON 物件；不要輸出 Markdown、程式碼圍欄、前言或結語。
+所有欄位都必須存在。沒有足夠來源支持的欄位請填空陣列 []，不可推測或捏造。
+每一筆 evidence_facts 都必須在 source 欄位填入可辨識的來源標題或 URL；若無法提供來源，請不要把該項列為事實。
+JSON 必須符合以下結構與欄位名稱：
+{
+  "core_question": "本次盤點要回答的核心問題",
+  "source_inventory": [{"title": "來源標題", "source": "來源標題或 URL", "published_at": "發布日期或未知", "coverage": "涵蓋範圍或未知"}],
+  "event_timeline": [{"date": "日期或未知", "event": "事件", "source": "來源標題或 URL"}],
+  "evidence_facts": [{"claim": "可核對主張", "value": "數值或內容", "unit": "單位或不適用", "date": "日期或未知", "source": "來源標題或 URL"}],
+  "analysis": [{"point": "分析觀點", "reasoning": "推理依據", "source": "來源標題或 URL"}],
+  "claims_to_verify": [{"claim": "仍待核實的主張", "why": "待核實原因"}],
+  "source_conflicts": [{"topic": "爭議主題", "conflict": "來源差異", "sources": ["來源 A", "來源 B"]}],
+  "editorial_recommendations": [{"angle": "可供節目使用的角度", "visual_type": "data、comparison、timeline、process 或 evidence"}],
+  "do_not_state_as_fact": [{"claim": "不能當成事實的主張", "reason": "原因"}],
+  "alternative_scenarios": [{"scenario": "替代情境", "condition": "成立條件"}],
+  "watchlist": [{"indicator": "後續觀察指標", "reason": "觀察原因"}]
+}
+請優先使用至少一項有來源依據的 evidence_facts；若來源尚未處理完成或資料不足，請如實回傳空陣列，不要編造。"""
