@@ -27,7 +27,7 @@ def get_chart_font():
 
 TECH_CHART_TITLE_FONT_SIZE = 24
 TECH_CHART_TICK_FONT_SIZE = 18
-TECH_CHART_ANNOTATION_FONT_SIZE = 20
+TECH_CHART_ANNOTATION_FONT_SIZE = 26
 TECH_CHART_LEGEND_FONT_SIZE = 18
 EDITORIAL_CHART_TITLE_FONT_SIZE = 26
 EDITORIAL_CHART_TICK_FONT_SIZE = 18
@@ -54,7 +54,11 @@ def generate_technical_charts(btc_history, btc_metrics, oversold_events):
 
         visible_start = max(0, len(btc_history) - 90)
         visible = btc_history[visible_start:]
-        dates = [row["date"] for row in visible]
+        dates = [
+            datetime.fromisoformat(row["date"].replace("Z", "+00:00"))
+            if isinstance(row["date"], str) else row["date"]
+            for row in visible
+        ]
         fig, ax = plt.subplots(figsize=(13, 7.5), dpi=300)
         fig.patch.set_facecolor(chart_color)
         ax.set_facecolor(panel_color)
@@ -129,7 +133,9 @@ def generate_technical_charts(btc_history, btc_metrics, oversold_events):
         visible_history = btc_history[visible_start:]
         visible_rsi = rsi_series[visible_start:]
         rsi_dates = [
-            row["date"] for row, value in zip(visible_history, visible_rsi)
+            datetime.fromisoformat(row["date"].replace("Z", "+00:00"))
+            if isinstance(row["date"], str) else row["date"]
+            for row, value in zip(visible_history, visible_rsi)
             if value is not None
         ]
         rsi_values = [value for value in visible_rsi if value is not None]
@@ -143,7 +149,9 @@ def generate_technical_charts(btc_history, btc_metrics, oversold_events):
         ax.axhline(30, color="#34D399", linestyle="--", linewidth=1.2, label="30 超賣")
         for index, event in enumerate(oversold_events):
             ax.scatter(
-                event["low_date"], event["low_rsi"], s=62,
+                datetime.fromisoformat(event["low_date"].replace("Z", "+00:00"))
+                if isinstance(event["low_date"], str) else event["low_date"],
+                event["low_rsi"], s=62,
                 color="#FBBF24", edgecolors="#0B0F19", linewidths=1.0,
                 zorder=5, label="歷史超賣區段低點" if index == 0 else None,
             )
@@ -152,7 +160,9 @@ def generate_technical_charts(btc_history, btc_metrics, oversold_events):
         )
         if latest_rsi is not None:
             ax.scatter(
-                btc_history[-1]["date"], latest_rsi, s=84, marker="D",
+                datetime.fromisoformat(btc_history[-1]["date"].replace("Z", "+00:00"))
+                if isinstance(btc_history[-1]["date"], str) else btc_history[-1]["date"],
+                latest_rsi, s=84, marker="D",
                 color="#FB7185", edgecolors="#F8FAFC", linewidths=0.8,
                 zorder=6, label=f"最新 RSI {latest_rsi:.1f}",
             )
@@ -520,8 +530,12 @@ def generate_editorial_chart(chart_spec, slide, mdata, output_path):
         _label, _x_values, _y_values = series[0]
         if _y_values:
             _latest = float(_y_values[-1])
-            _latest_x = _x_values[-1]
-            _latest_text = f"{_latest:,.1f}" if dataset == "btc_rsi" else presentation.format_usd(_latest)
+            _latest_x = plotted_x[-1]
+            _latest_text = (
+                f"{_latest:,.1f}" if dataset == "btc_rsi"
+                else f"{_latest:,.0f}" if dataset == "onchain_transactions"
+                else presentation.format_usd(_latest)
+            )
             axis.annotate(
                 f"最新 {_latest_text}", xy=(_latest_x, _latest),
                 xytext=(-8, 14), textcoords="offset points", ha="right",
@@ -535,7 +549,7 @@ def generate_editorial_chart(chart_spec, slide, mdata, output_path):
             axis.scatter([_x_values[_peak_index]], [_peak_value], s=90, color="#FBBF24", edgecolors="#F8FAFC", zorder=7)
             axis.annotate(
                 f"成交額峰值 {presentation.format_usd(_peak_value)}",
-                xy=(_x_values[_peak_index], _peak_value), xytext=(8, 18),
+                xy=(plotted_x[_peak_index], _peak_value), xytext=(8, 18),
                 textcoords="offset points", color="#FBBF24",
                 fontsize=EDITORIAL_CHART_VALUE_FONT_SIZE, fontproperties=font,
                 fontweight="bold",
