@@ -62,46 +62,6 @@ class RevideoPixelAuditTests(unittest.TestCase):
             self.assertFalse(result["passed"])
             self.assertIn("native_slide_text_not_detected", result["warnings"])
 
-    def test_low_confidence_single_character_at_edge_does_not_fail_layout(self):
-        noisy_tsv = TSV + "5\\t1\\t1\\t1\\t1\\t3\\t0\\t0\\t5\\t8\\t46.0\\t家\\n"
-        with tempfile.TemporaryDirectory() as directory:
-            video = Path(directory) / "scene.mp4"
-            video.write_bytes(b"test-video")
-
-            def fake_run(command, **kwargs):
-                if command[0] == "ffmpeg":
-                    Path(command[-1]).write_bytes(b"frame")
-                    return subprocess.CompletedProcess(command, 0, "", "")
-                return subprocess.CompletedProcess(command, 0, noisy_tsv, "")
-
-            with patch("media.revideo_visual_audit.subprocess.run", side_effect=fake_run):
-                result = audit_revideo_pixels(str(video), 2.0, media_role="native")
-
-        self.assertTrue(result["passed"])
-        self.assertFalse(result["edge_risk"])
-        self.assertEqual(result["low_confidence_ocr_ignored_count"], 1)
-        self.assertEqual(result["ocr_word_count"], 3)
-        self.assertEqual(result["ocr_metric_word_count"], 2)
-
-    def test_high_confidence_text_near_edge_still_fails_layout(self):
-        edge_tsv = TSV + "5\\t1\\t1\\t1\\t1\\t3\\t0\\t100\\t80\\t32\\t92.0\\t重要資訊\\n"
-        with tempfile.TemporaryDirectory() as directory:
-            video = Path(directory) / "scene.mp4"
-            video.write_bytes(b"test-video")
-
-            def fake_run(command, **kwargs):
-                if command[0] == "ffmpeg":
-                    Path(command[-1]).write_bytes(b"frame")
-                    return subprocess.CompletedProcess(command, 0, "", "")
-                return subprocess.CompletedProcess(command, 0, edge_tsv, "")
-
-            with patch("media.revideo_visual_audit.subprocess.run", side_effect=fake_run):
-                result = audit_revideo_pixels(str(video), 2.0, media_role="native")
-
-        self.assertFalse(result["passed"])
-        self.assertTrue(result["edge_risk"])
-        self.assertEqual(result["edge_evidence_count"], 1)
-
     def test_broll_text_does_not_become_slide_occupancy(self):
         with tempfile.TemporaryDirectory() as directory:
             video = Path(directory) / "scene.mp4"

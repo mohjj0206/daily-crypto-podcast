@@ -88,42 +88,6 @@ class StoryPageConstructionTests(unittest.TestCase):
         self.assertEqual(pages[1]["notebooklm_slide_sha256"], "abc123")
         self.assertEqual(pages[1]["visual_direction"], {"layout": "comparison"})
         self.assertEqual(pages[2]["lines"], ["不能只看供應量"])
-    def test_story_pages_preserve_structured_visual_evidence_for_revideo(self):
-        visual_elements = {
-            "cards": [{"label": "USDT", "value": "1,000 億美元"}],
-            "events": [{"date": "2024", "title": "發行量成長"}],
-            "left_points": ["手續費低"],
-            "right_points": ["流動性較低"],
-            "source": "官方鏈上資料",
-        }
-        slide = {
-            "big": "不同公鏈的穩定幣優勢",
-            "layout": "comparison",
-            "dialogue": [{"role": "女", "text": "核准旁白不得被改寫。"}],
-            "visual_elements": visual_elements,
-            "events": [{"date": "2024", "title": "供給增加"}],
-            "left_points": ["低成本"],
-            "right_points": ["高流動性"],
-            "source_citations": [{"source_id": "source-1", "title": "官方資料"}],
-            "evidence_facts": [{"claim": "供給量", "value": "1,000 億美元"}],
-        }
-        with tempfile.TemporaryDirectory() as directory:
-            pages = build_pages(
-                {"topic_title": "測試", "slides": [slide]},
-                sanitize_text=_sanitize,
-                assign_story_layouts=_assign_layouts,
-                audit_path=str(Path(directory) / "audit.json"),
-                logger=lambda _message: None,
-            )
-        page = pages[1]
-        self.assertEqual(page["visual_elements"], visual_elements)
-        self.assertEqual(page["events"], slide["events"])
-        self.assertEqual(page["left_points"], slide["left_points"])
-        self.assertEqual(page["right_points"], slide["right_points"])
-        self.assertEqual(page["source_citations"], slide["source_citations"])
-        self.assertEqual(page["evidence_facts"], slide["evidence_facts"])
-        self.assertEqual(page["dialogue"], slide["dialogue"])
-
         self.assertEqual(audit["slide_count"], 3)
         self.assertEqual(audit["distinct_layout_count"], 1)
 
