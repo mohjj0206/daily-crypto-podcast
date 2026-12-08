@@ -22,6 +22,18 @@ class RevideoSceneGeometryContractTests(unittest.TestCase):
         self.assertIn("chartAxisLabel(point.label", source)
         self.assertIn("fontSize={20}", source)
 
+    def test_cards_use_high_contrast_and_length_aware_font_sizing(self):
+        source = (
+            Path(__file__).resolve().parents[1]
+            / "revideo_engine" / "src" / "scenes" / "episode.tsx"
+        ).read_text(encoding="utf-8")
+        self.assertIn("const fittedFontSize", source)
+        self.assertIn("clean(heading, 36)", source)
+        self.assertIn("clean(detail, 84)", source)
+        self.assertIn("fill={'rgba(5,12,23,0.97)'}", source)
+        self.assertIn("fill={'#ffffff'}", source)
+        self.assertIn("stroke={'rgba(0,0,0,0.92)'}", source)
+
     def test_timeline_labels_stay_above_subtitle_band(self):
         source = (
             Path(__file__).resolve().parents[1]
