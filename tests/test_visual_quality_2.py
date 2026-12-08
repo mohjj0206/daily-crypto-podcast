@@ -52,11 +52,15 @@ class VisualQuality2Tests(unittest.TestCase):
     def test_shared_compositor_burns_subtitles_once_before_host_overlays(self):
         source = Path("media/avatar_compositor.py").read_text(encoding="utf-8")
         start = source.index('def mux_speaker_avatars(')
-        end = source.index('\ndef mux_tutorial_avatars(', start)
+        end = source.index('\ndef mux_vertical_speaker_avatars(', start)
         compositor = source[start:end]
         self.assertEqual(compositor.count("ass='"), 1)
         self.assertIn("[0:v]{safe_video},ass=", compositor)
         self.assertIn("[v_sub][cat_idle_scaled]overlay", compositor)
+        vertical_start = end
+        vertical_end = source.index('\ndef mux_tutorial_avatars(', vertical_start)
+        vertical = source[vertical_start:vertical_end]
+        self.assertEqual(vertical.count("ass='"), 1)
 
     def test_all_main_video_workflows_run_visual_quality_and_upload_review_frames(self):
         workflows = {
