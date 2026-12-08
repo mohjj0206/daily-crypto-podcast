@@ -62,6 +62,8 @@ jobs:
         with:
           path: |
             history_db
+            cache/mvrv_zscore_cache.json
+            cache/research_source_health.json
             assets/production_learning_history.json
             assets/broll_learning_policy.json
           key: production-learning-v1-${{ runner.os }}-seed
@@ -201,6 +203,8 @@ jobs:
         with:
           path: |
             history_db
+            cache/mvrv_zscore_cache.json
+            cache/research_source_health.json
             assets/production_learning_history.json
             assets/broll_learning_policy.json
           key: production-learning-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
