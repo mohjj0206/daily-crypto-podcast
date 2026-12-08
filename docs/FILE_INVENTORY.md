@@ -145,7 +145,7 @@
 | `evergreen_progress.json` | 狀態資料 | 常青教學進度。 |
 | `history_db/` | 歷史資料 | 每日節目、標題與學習紀錄。 |
 | `knowledge_base/` | 設定資料 | 自訂來源、課程、口頭禪、近期選題、腳本角度、節目格式及詞彙。 |
-| `backups/` | 歷史備份 | 研究稿、程式、Workflow 修改前備份；只供人工回溯，不得由 runtime import、掃描或讀取。Production Docker build context 已排除該目錄。 |
+| `backups/README.md` | 封存索引 | main 只保留封存說明；完整歷史備份保存在獨立 Git branch `archive/historical-backups-2026-12-08`，不進入日常 checkout、runtime、CI 或程式碼搜尋。只有明確要求還原／比對時才切換該分支。 |
 | `assets/audio/` | 素材 | 背景音樂與轉場音效。 |
 | `avatar.png`、`cat_single.png`、`dog_single.png`、`dog_single.png.png` | 素材 | 通用與雙主持人頭像，包含備援路徑。 |
 | `cat_vtober.mp4`、`dor_vtober.mp4` | 素材 | 以太喵與比特汪動畫。 |
@@ -159,7 +159,7 @@
 ## 清理紀錄與待辦
 
 - 已移除確認無引用的 `dog.gif`、只有換行字元的 `moneyPrinterTurbo`，以及過時的一次性 Cursor prompt／output 日誌。
-- 相同內容的備份副本曾經去重；其餘研究原稿、帳本、歷史資料、頭像、動畫、音樂、音效與備份均保留。
+- 相同內容的備份副本曾經去重；研究原稿、帳本、歷史資料、頭像、動畫、音樂與音效均保留。程式／研究／Workflow 歷史備份已移至獨立分支 `archive/historical-backups-2026-12-08`；main 僅保留 `backups/README.md` 索引，避免每次 checkout、搜尋與架構盤點重新載入備份內容。
 - `market_data.py`、`script_writer.py`、`media_engine.py` 保留舊介面相容層；後續應逐一盤點呼叫端，確認無外部依賴後再評估是否縮減。
 - 任何檔案只有在程式、Workflow、設定、動態路徑與人工用途均確認無依賴後，才列為可刪除。
 - 本分支尚未完成與 main 的同步；未同步及 CI 未驗證前，不合併正式分支。

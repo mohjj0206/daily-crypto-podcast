@@ -1,7 +1,9 @@
-# Historical archive only
+# Historical archive index
 
-Files in this directory are retained for manual rollback and historical review. They are not application source, runtime data, test fixtures, dependency inputs, or routine code-search targets.
+The full historical backup set is preserved on the dedicated Git branch:
 
-Do not import, glob, parse, index, or load files from this directory in any production workflow or normal architecture audit. Read an archived file only when a specific restoration or historical comparison is explicitly requested.
+- `archive/historical-backups-2026-12-08`
 
-The Docker build context is default-deny and admits only Dockerfile and declared requirements files. This directory is never copied into the production image. GitHub checkout may still fetch tracked files, but no runtime component reads them.
+That branch was created from the pre-cleanup main commit `42ef8c555e05bfcae4313ee3fc9ff40149c9d8a8` and retains the original `backups/` tree. The default `main` branch intentionally keeps only this index so routine checkout, code search, CI, and architecture reviews do not load archived source snapshots.
+
+Do not merge the archive branch into `main`. Switch to it only for an explicitly requested historical comparison or restoration. Archived files are never runtime dependencies and are excluded from the production Docker build context.

@@ -601,3 +601,44 @@
 - cat_think_nod_smug_ez.mp4 原先每個 reaction interval 各自開啟一份輸入；改為單一解碼來源 split 成多個 timestamped branches，保留每個事件時間軸與反應動畫。
 - 新增 filter thread policy、CPU cap 與 nod/smug split helper 測試；telemetry 記錄 filter_threads、nod_smug_decode_streams，待下一次核准的正式影片量測實際效能。
 - B-roll 搜尋／下載與 OpenCLIP 累計遠低於 reel operation 總耗時；後續優先檢查 clip preparation、ffprobe、FFmpeg reel assembly，不應直接增加網路並行或放寬素材相關性門檻。
+
+
+## 49. 專案效能與架構深度盤點（2026-12-08）
+
+### 專案體積與檔案邊界
+- GitHub repository metadata 回報約 28,601 KB；main tree 約 344 個 entries。這是整個 Git repository 的大小估值，包含 Git 歷史，不能直接視為每次影片執行都會載入的記憶體或 runtime 成本。
+- 盤點出 22 個歷史備份檔，合計 1,658,570 bytes（約 1619.7 KiB）。已建立獨立封存分支 `archive/historical-backups-2026-12-08`，其起點固定在清理前 main SHA `42ef8c555e05bfcae4313ee3fc9ff40149c9d8a8`；所有原備份均保留在該分支的 `backups/`。日常 PR 分支僅保留 `backups/README.md`，避免備份程式碼出現在 main 的預設搜尋結果與一般盤點清單。
+- 封存資料不納入 production Docker build context（`.dockerignore` default-deny），也不作 runtime import、glob、parse、index 或 load。Git 歷史與封存分支仍可供人工回溯，不代表備份內容會在製片時讀取。
+- 使用者研究輸入、DCA 帳本、歷史資料庫、knowledge base、角色頭像／動畫、音樂、音效及片頭片尾均列為保護項目；不以「沒有字面 import」作為刪除依據。
+
+### 已量測的主要程式體積（清理前）
+| 模組 | 行數 | 結構觀察 |
+|---|---:|---|
+| `build_minimal_story.py` | 3,059 | 原先入口同時承擔研究、prompt、逐幕 transcript condensation、B-roll 查詢、render 與發布；本批移除確認未使用的 runtime AI／RSS／舊濃縮路徑並抽出 `media/story_visual_query.py`。 |
+| `media/slide_renderer.py` | 1,758 | 只有 2 個 Python 函式，主要體積集中在單一 HTML/CSS/JS 組裝與 render 函式；後續應拆成模板／呈現資料／capture adapter，而非任意切行。 |
+| `broll_engine.py` | 1,621 | 37 個函式混合 Pixabay API、query ranking、跨集學習、快取、影片下載、ffprobe、re-encode 與 reel 組裝；是下一個高價值拆分目標。 |
+| `build_special_topic.py` | 1,693 | 47 個函式混合資料擷取、AI 寫稿、圖像生成、TTS、簡報、縮圖、發布及 evergreen 課程；應逐步委派到 `data/`、`scripts/`、`media/`。 |
+| `media/main_renderer.py` | 1,500 | 4 個 Python 函式，其中主 render 協調函式過大；需要把 narration/timeline、scene render、episode assembly 分離。 |
+| `presentation.py` | 1,136 | 22 個函式混合 slide planning、B-roll query、中文數字／字幕文字及 SSML；應以兼容 facade 保留舊 API，將責任移入專用模組。 |
+| `script_writer.py` | 1,034 | 5 個大型函式，主要是 generate_script 與 generate_tutorial_script；應拆出步驟協調與 prompt/context builder，避免一次改動既有內容生成行為。 |
+
+### 真正效能瓶頸（實際 Production run）
+- Run `47802999398` 的全流程耗時 3,106 秒；主片 1,395.37 秒。
+- Avatar mux 860.79 秒；17 個 scene render 合計 988.41 秒；B-roll engine operation 19 次合計 470.58 秒。
+- 該 run 早於 Revideo production activation；browser-capture 數據僅為歷史基線，不得拿來代表目前 Revideo 速度。
+- 本批已把 nod/smug reaction 素材改為單次 decode 後 split，並將 FFmpeg filter graph threads 改為 CPU cap 內最多 2 threads、可由 `AVATAR_FFMPEG_FILTER_THREADS` 設定；新增 telemetry。這是針對已量測熱點的實作改善，但真實百分比提升仍需下一次核准的正式 render telemetry 證明。
+- B-roll 19 次 operation 的總時間不能直接歸因於 API；後續需分別量測 query、download、visual scoring、ffprobe、re-encode、concat，避免盲目增加網路並行或降低語意門檻。
+
+### 本批驗收證據
+- PR head `2198f4aef8f073a82b83b0d7f9d9c0f5b9520151`：1,139 項 unittest 通過，耗時 8.751 秒。
+- Python compile、GitHub Actions actionlint、FFmpeg availability checks 通過。
+- Production Docker image build、NotebookLM optional imports（`notebooklm`、`fitz`）及 Revideo headless smoke test 通過；四種 image/video B-roll、native motion、animated chart render paths 均通過。
+- Docker runtime smoke workflow 的獨立 matrix job 顯示 skipped，但同一 Build job 內的 `Smoke-test production image` step 成功；不可把 skipped matrix job 說成執行成功。
+- 上述是 CI／smoke 驗收，不是完整 Daily 或 Mini Story 實際上傳驗收；沒有執行正式 YouTube upload。
+
+### 後續架構順序
+1. 先完成本批 Mini Story entrypoint 瘦身、NotebookLM optional dependency profile、archive isolation、avatar compositor 熱點改善。
+2. 下一批優先拆 `broll_engine.py`：Pixabay transport、asset scoring/cache、episode state/history、FFmpeg reel assembly 分層；保留舊 facade 與 API，避免 Daily／Mini Story／Special Topic 呼叫端一次改寫。
+3. 再拆 `media/slide_renderer.py` 的模板層、`media/main_renderer.py` 的流程協調層、`build_special_topic.py` 的 orchestrator，並逐步收斂 `presentation.py`／`script_writer.py` 的 compatibility facade。
+4. 每一層拆分需有純函式測試、import smoke、既有行為 contract；不得同時改變主持人動畫、字幕時間軸、B-roll 選擇策略、版型、音訊或上傳語意。
+5. 不以行數、檔案數或 PR 數作為效能成果；以實際 stage telemetry、相同輸入的 render duration、CPU／記憶體與素材命中品質比較為準。
