@@ -182,7 +182,7 @@ def run_visual_quality(pipeline, video_path, subtitle_path, output_dir):
         "status": "failed" if subtitle["status"] != "passed" or possible_duplicate_caption_frames else "passed",
         "limitations": [
             "Frame extraction verifies clean source frames and creates human-review evidence.",
-            "Chart semantic correctness, brand aesthetics and B-roll content relevance still require review of the exported frame evidence.",",
+            "Chart semantic correctness, brand aesthetics and B-roll content relevance still require review of the exported frame evidence.",
         ],
     }
     Path("visual_quality_2_report.json").write_text(
