@@ -132,9 +132,21 @@ jobs:
           asset-library-key: ${{ secrets.ASSET_LIBRARY_KEY }}
           skip-empty-media-library: "false"
 
+      - name: Check rendered preview file
+        id: preview_file
+        if: ${{ success() && inputs.test_mode != true }}
+        run: |
+          if [ -f tutorial_main.mp4 ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "主片存在，準備發布 GitHub Release 預覽。"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "主片不存在，略過 GitHub Release 預覽。"
+          fi
+
       - name: Publish preview to GitHub Releases
         id: publish_preview
-        if: ${{ success() && inputs.test_mode != true && hashFiles('tutorial_main.mp4') != '' }}
+        if: ${{ success() && inputs.test_mode != true && steps.preview_file.outputs.exists == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
