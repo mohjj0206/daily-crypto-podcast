@@ -90,8 +90,10 @@ class WorkflowSafetyContractTests(unittest.TestCase):
         }
         for path, (filename, pipeline) in expected.items():
             source = self._read(path)
-            condition = "if: " + "$" + "{{ success() && inputs.test_mode != true && hashFiles('" + filename + "') != '' }}"
-            self.assertIn(condition, source, path)
+            self.assertIn('id: preview_file', source, path)
+            self.assertIn('if [ -f ' + filename + ' ]', source, path)
+            self.assertIn("steps.preview_file.outputs.exists == 'true'", source, path)
+            self.assertNotIn("hashFiles('" + filename + "')", source, path)
             self.assertIn('id: publish_preview', source, path)
             self.assertIn(f"python3 -m scripts.publish_preview_release {pipeline}", source, path)
             self.assertNotIn("gh release create", source, path)
