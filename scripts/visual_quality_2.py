@@ -1,0 +1,251 @@
+"""Visual Quality 2.0: validate final subtitle geometry/timing and export clean review frames."""
+from __future__ import annotations
+
+import argparse
+import csv
+import io
+import json
+import os
+import re
+import subprocess
+from pathlib import Path
+
+
+def _ass_seconds(value):
+    match = re.fullmatch(r"(\d+):(\d{2}):(\d{2})\.(\d{2})", value.strip())
+    if not match:
+        raise ValueError(f"Invalid ASS timestamp: {value}")
+    hours, minutes, seconds, centiseconds = map(int, match.groups())
+    return hours * 3600 + minutes * 60 + seconds + centiseconds / 100
+
+
+def inspect_ass(path, *, min_y_ratio=0.78, max_y_ratio=0.97):
+    """Reject overlapping captions, malformed timing, and subtitle anchors outside safe area."""
+    source = Path(path).read_text(encoding="utf-8-sig")
+    width_match = re.search(r"(?im)^PlayResX:\s*(\d+)", source)
+    height_match = re.search(r"(?im)^PlayResY:\s*(\d+)", source)
+    if not width_match or not height_match:
+        raise ValueError("ASS missing PlayResX/PlayResY")
+    width, height = int(width_match.group(1)), int(height_match.group(1))
+    if width <= 0 or height <= 0:
+        raise ValueError("ASS canvas dimensions must be positive")
+
+    events = []
+    errors = []
+    for line_number, line in enumerate(source.splitlines(), 1):
+        if not line.startswith("Dialogue:"):
+            continue
+        fields = line.split(",", 9)
+        if len(fields) != 10:
+            errors.append({"code": "malformed_dialogue", "line": line_number})
+            continue
+        try:
+            start, end = _ass_seconds(fields[1]), _ass_seconds(fields[2])
+        except ValueError:
+            errors.append({"code": "invalid_timing", "line": line_number})
+            continue
+        if end <= start:
+            errors.append({"code": "non_positive_duration", "line": line_number})
+            continue
+        text = fields[9]
+        position = re.search(r"\\pos\((-?\d+),\s*(-?\d+)\)", text)
+        if not position:
+            errors.append({"code": "subtitle_position_missing", "line": line_number})
+        else:
+            x, y = map(int, position.groups())
+            if not (0.05 * width <= x <= 0.95 * width):
+                errors.append({"code": "subtitle_x_outside_safe_area", "line": line_number, "x": x})
+            if not (min_y_ratio * height <= y <= max_y_ratio * height):
+                errors.append({"code": "subtitle_y_outside_safe_area", "line": line_number, "y": y})
+        events.append({"start": start, "end": end, "text": re.sub(r"\{[^}]*\}", "", text).strip(), "line": line_number})
+
+    events.sort(key=lambda item: (item["start"], item["end"]))
+    for previous, current in zip(events, events[1:]):
+        overlap = previous["end"] - current["start"]
+        if overlap > 0.08 and previous["text"] and current["text"]:
+            errors.append({
+                "code": "overlapping_subtitle_events",
+                "lines": [previous["line"], current["line"]],
+                "overlap_seconds": round(overlap, 3),
+                "texts": [previous["text"], current["text"]],
+            })
+    return {
+        "canvas": {"width": width, "height": height},
+        "event_count": len(events),
+        "overlap_count": sum(1 for item in errors if item["code"] == "overlapping_subtitle_events"),
+        "errors": errors,
+        "status": "failed" if errors else "passed",
+    }
+
+
+def export_review_frames(video_path, output_dir, *, sample_count=8):
+    """Extract evenly distributed clean frames from the MP4 itself (never a player screenshot)."""
+    video = Path(video_path)
+    if not video.is_file() or video.stat().st_size <= 0:
+        raise FileNotFoundError(f"Rendered video not found: {video_path}")
+    duration_text = subprocess.check_output([
+        "ffprobe", "-v", "error", "-show_entries", "format=duration",
+        "-of", "default=noprint_wrappers=1:nokey=1", str(video),
+    ], text=True).strip()
+    duration = float(duration_text)
+    if duration <= 0:
+        raise ValueError("Rendered video duration must be positive")
+    target = Path(output_dir)
+    target.mkdir(parents=True, exist_ok=True)
+    frames = []
+    # Always inspect the opening/closing brand cards, even for 90-minute episodes.
+    review_fractions = (0.02, 0.08, 0.25, 0.50, 0.75, 0.90, 0.97, 0.995)
+    if sample_count == 8 and duration >= 60:
+        timestamps = [
+            min(6.0, duration * 0.02), min(12.0, duration * 0.04),
+            duration * 0.25, duration * 0.50, duration * 0.75, duration * 0.90,
+            max(0.0, duration - 12.0), max(0.0, duration - 3.0),
+        ]
+        timestamps = sorted(set(round(value, 3) for value in timestamps))
+    elif sample_count == len(review_fractions):
+        timestamps = [duration * fraction for fraction in review_fractions]
+    else:
+        timestamps = [duration * (index + 1) / (sample_count + 1) for index in range(sample_count)]
+    for index, timestamp in enumerate(timestamps):
+        output = target / f"frame_{index + 1:02d}_{timestamp:08.2f}s.jpg"
+        subprocess.run([
+            "ffmpeg", "-y", "-v", "error", "-ss", f"{timestamp:.3f}",
+            "-i", str(video), "-frames:v", "1", "-q:v", "2", str(output),
+        ], check=True, timeout=45)
+        if not output.is_file() or output.stat().st_size < 1024:
+            raise RuntimeError(f"Review frame extraction failed: {output}")
+        frames.append({"timestamp_seconds": round(timestamp, 3), "path": str(output)})
+    return {"duration_seconds": round(duration, 3), "sample_count": len(frames), "frames": frames}
+
+
+def _ocr_review_frame(frame_path, *, width=1920, height=1080):
+    """Record actual final-frame text boxes and detect multiple caption rows in the footer."""
+    result = {"available": False, "text_items": [], "footer_text_rows": 0, "edge_hits": [], "overlapping_text_pairs": []}
+    try:
+        completed = subprocess.run(
+            ["tesseract", frame_path, "stdout", "-l", "chi_tra+eng", "--psm", "11", "tsv"],
+            check=True, capture_output=True, text=True, timeout=45,
+        )
+        rows = csv.DictReader(io.StringIO(completed.stdout), delimiter="\t")
+        footer_centers = []
+        for row in rows:
+            if row.get("level") != "5" or not (row.get("text") or "").strip():
+                continue
+            try:
+                confidence = float(row.get("conf", "-1"))
+                left, top = int(row["left"]), int(row["top"])
+                box_width, box_height = int(row["width"]), int(row["height"])
+            except (TypeError, ValueError, KeyError):
+                continue
+            if confidence < 35 or box_width <= 0 or box_height <= 0:
+                continue
+            item = {
+                "text": row["text"].strip(), "confidence": round(confidence, 1),
+                "bbox": [left, top, left + box_width, top + box_height],
+            }
+            result["text_items"].append(item)
+            if left < 8 or top < 8 or left + box_width > width - 8 or top + box_height > height - 8:
+                result["edge_hits"].append(item)
+            center_y = top + box_height / 2
+            if top >= int(height * 0.80):
+                footer_centers.append(center_y)
+        grouped = []
+        for center in sorted(footer_centers):
+            if not grouped or center - grouped[-1][-1] > 18:
+                grouped.append([center])
+            else:
+                grouped[-1].append(center)
+        result["footer_text_rows"] = len(grouped)
+        # OCR word boxes must not collide; this catches overlapped chart ticks,
+        # titles, labels and captions in the final rasterized frame.
+        for index, first in enumerate(result["text_items"]):
+            first_left, first_top, first_right, first_bottom = first["bbox"]
+            for second in result["text_items"][index + 1:]:
+                second_left, second_top, second_right, second_bottom = second["bbox"]
+                overlap_width = min(first_right, second_right) - max(first_left, second_left)
+                overlap_height = min(first_bottom, second_bottom) - max(first_top, second_top)
+                if overlap_width > 3 and overlap_height > 3:
+                    result["overlapping_text_pairs"].append({
+                        "first": first["text"], "second": second["text"],
+                        "overlap_pixels": [overlap_width, overlap_height],
+                    })
+        result["available"] = True
+        result["multiple_footer_text_rows"] = len(grouped) > 1
+    except (OSError, subprocess.SubprocessError):
+        result["warning"] = "tesseract_unavailable"
+    return result
+
+
+def run_visual_quality(pipeline, video_path, subtitle_path, output_dir):
+    subtitle = inspect_ass(subtitle_path)
+    frames = export_review_frames(video_path, output_dir)
+    for frame in frames["frames"]:
+        frame["ocr"] = _ocr_review_frame(frame["path"])
+    ocr_available = [frame["ocr"] for frame in frames["frames"] if frame["ocr"]["available"]]
+    possible_duplicate_caption_frames = [
+        index + 1 for index, frame in enumerate(frames["frames"])
+        if frame["ocr"].get("multiple_footer_text_rows")
+    ]
+    ocr_edge_frames = [
+        index + 1 for index, frame in enumerate(frames["frames"])
+        if frame["ocr"].get("edge_hits")
+    ]
+    text_overlap_frames = [
+        index + 1 for index, frame in enumerate(frames["frames"])
+        if frame["ocr"].get("overlapping_text_pairs")
+    ]
+    report = {
+        "schema_version": 2,
+        "pipeline": pipeline,
+        "video": video_path,
+        "subtitle_file": subtitle_path,
+        "subtitle": subtitle,
+        "frame_review": frames,
+        "ocr_review": {
+            "available_frame_count": len(ocr_available),
+            "unavailable_frame_count": len(frames["frames"]) - len(ocr_available),
+            "possible_duplicate_caption_frames": possible_duplicate_caption_frames,
+            "text_edge_frames": ocr_edge_frames,
+            "text_overlap_frames": text_overlap_frames,
+            "method": "Tesseract OCR bounding boxes on clean MP4 frames; visual findings are evidence for review, not semantic proof",
+        },
+        "status": (
+            "failed"
+            if subtitle["status"] != "passed"
+            or possible_duplicate_caption_frames
+            or ocr_edge_frames
+            or text_overlap_frames
+            or len(ocr_available) != len(frames["frames"])
+            else "passed"
+        ),
+        "limitations": [
+            "Frame extraction verifies clean source frames and creates human-review evidence.",
+            "Chart semantic correctness, brand aesthetics and B-roll content relevance still require review of the exported frame evidence.",
+        ],
+    }
+    Path("visual_quality_2_report.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    print("[Visual Quality 2.0] " + json.dumps({
+        "pipeline": pipeline, "status": report["status"],
+        "subtitle_events": subtitle["event_count"],
+        "subtitle_errors": len(subtitle["errors"]),
+        "review_frames": frames["sample_count"],
+    }, ensure_ascii=False))
+    if report["status"] != "passed":
+        raise RuntimeError("Visual Quality 2.0 subtitle validation failed; see visual_quality_2_report.json")
+    return report
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--pipeline", required=True)
+    parser.add_argument("--video", required=True)
+    parser.add_argument("--subtitles", required=True)
+    parser.add_argument("--frames", required=True)
+    args = parser.parse_args()
+    run_visual_quality(args.pipeline, args.video, args.subtitles, args.frames)
+
+
+if __name__ == "__main__":
+    main()

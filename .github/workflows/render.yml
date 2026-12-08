@@ -146,6 +146,11 @@ jobs:
           python build_and_upload.py 2>&1 | tee production_render.log
 
 
+      - name: Run Visual Quality 2.0 final-output validation
+        if: ${{ success() }}
+        run: |
+          python -m scripts.visual_quality_2 --pipeline daily --video daily_main.mp4 --subtitles subs.ass --frames visual_qa_frames/daily
+
       - name: Persist shared production media caches
         uses: ./.github/actions/persist-production-media
         with:
@@ -153,9 +158,21 @@ jobs:
           asset-library-key: ${{ secrets.ASSET_LIBRARY_KEY }}
           skip-empty-media-library: "false"
 
+      - name: Check rendered preview file
+        id: preview_file
+        if: ${{ success() && inputs.test_mode != true }}
+        run: |
+          if [ -f daily_main.mp4 ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Daily 主片存在，準備發布 GitHub Release 預覽。"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "Daily 主片不存在，略過 GitHub Release 預覽。"
+          fi
+
       - name: Publish preview to GitHub Releases
         id: publish_preview
-        if: ${{ success() && inputs.test_mode != true && hashFiles('daily_main.mp4') != '' }}
+        if: ${{ success() && inputs.test_mode != true && steps.preview_file.outputs.exists == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -197,6 +214,8 @@ jobs:
             daily_short_host_reactions.json
             assets/branding/
             production_failure_report.json
+            visual_quality_2_report.json
+            visual_qa_frames/
             !avatar.png
             !info.mp4
             !cat_vtober.mp4

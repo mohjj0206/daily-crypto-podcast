@@ -84,12 +84,12 @@ def create_intro_frame(
 def _topic_bridge_avatar_layout(width, height):
     """Return a right-aligned two-host group that stays inside the title-safe frame."""
     width, height = int(width), int(height)
-    avatar_size = max(1, int(min(height * 0.30, width * 0.16)))
+    avatar_size = max(1, int(min(height * 0.34, width * 0.18)))
     avatar_gap = max(1, int(width * 0.018))
     avatar_margin = max(1, int(width * 0.055))
     group_width = avatar_size * 2 + avatar_gap
     start_x = width - avatar_margin - group_width
-    avatar_y = int(height * 0.31)
+    avatar_y = int(height * 0.27)
     return avatar_size, avatar_y, (start_x, start_x + avatar_size + avatar_gap)
 
 
@@ -132,10 +132,10 @@ def create_topic_bridge_video(
     draw.rectangle((inset, int(height * 0.235), inset + 12, int(height * 0.78)), fill="#fbbf24")
     font_path = get_system_font_path()
     label_font = ImageFont.truetype(font_path, max(22, int(height * 0.027)))
-    title_font_size = int(height * 0.085)
-    title_text = str(title or "本集深度解析").strip()[:48]
+    title_font_size = int(height * 0.075)
+    title_text = str(title or "本集深度解析").strip()
     title_font = ImageFont.truetype(font_path, title_font_size)
-    max_width = int(width * 0.46)
+    max_width = int(width * 0.43)
 
     def wrap_text(text, font, limit):
         lines, current = [], ""
@@ -148,27 +148,32 @@ def create_topic_bridge_video(
                 current = candidate
         if current:
             lines.append(current)
-        return lines[:2]
+        return lines
 
     title_lines = wrap_text(title_text, title_font, max_width)
-    while any(draw.textbbox((0, 0), line, font=title_font)[2] > max_width for line in title_lines) and title_font_size > 48:
+    while (len(title_lines) > 5 or any(draw.textbbox((0, 0), line, font=title_font)[2] > max_width for line in title_lines)) and title_font_size > 32:
         title_font_size -= 2
         title_font = ImageFont.truetype(font_path, title_font_size)
         title_lines = wrap_text(title_text, title_font, max_width)
 
     draw.text((int(width * 0.105), int(height * 0.255)), "本集焦點  /  DEEP DIVE", font=label_font, fill="#7dd3fc")
-    title_y = int(height * 0.37)
-    title_gap = int(title_font_size * 1.28)
+    title_y = int(height * 0.33)
+    title_gap = int(title_font_size * 1.16)
     for index, line in enumerate(title_lines):
         draw.text((int(width * 0.105), title_y + index * title_gap), line, font=title_font, fill="#f8fafc",
                   stroke_width=1, stroke_fill="#071426")
 
-    subtitle_text = str(subtitle or "以太喵 × 比特汪，帶你拆解事件背後的關鍵").strip()[:90]
-    subtitle_font = ImageFont.truetype(font_path, max(24, int(height * 0.030)))
-    subtitle_lines = wrap_text(subtitle_text, subtitle_font, int(width * 0.46))
+    subtitle_text = str(subtitle or "以太喵 × 比特汪，帶你拆解事件背後的關鍵").strip()
+    subtitle_font_size = max(22, int(height * 0.028))
+    subtitle_font = ImageFont.truetype(font_path, subtitle_font_size)
+    subtitle_lines = wrap_text(subtitle_text, subtitle_font, max_width)
+    while len(subtitle_lines) > 3 and subtitle_font_size > 22:
+        subtitle_font_size -= 2
+        subtitle_font = ImageFont.truetype(font_path, subtitle_font_size)
+        subtitle_lines = wrap_text(subtitle_text, subtitle_font, max_width)
     for line_index, line in enumerate(subtitle_lines):
         draw.text(
-            (int(width * 0.108), int(height * 0.72) + line_index * int(height * 0.043)),
+            (int(width * 0.108), int(height * 0.70) + line_index * int(height * 0.036)),
             line, font=subtitle_font, fill="#c7d8eb",
         )
     # The two hosts are visible during the hand-off, not merely named in copy.
@@ -265,9 +270,9 @@ def create_outro_frame(
     inset = max(12, int(30 * scale))
     draw.rectangle((inset, inset, width - inset, height - inset), outline=border, width=max(2, int(6 * scale)))
 
-    avatar_size = avatar_size or int(390 * scale)
+    avatar_size = avatar_size or int(440 * scale)
     if avatar_position is None:
-        avatar_position = ((width - avatar_size) // 2, int(45 * scale))
+        avatar_position = ((width - avatar_size) // 2, int(28 * scale))
     if avatar_path and os.path.exists(avatar_path):
         with Image.open(avatar_path) as avatar:
             image.paste(
@@ -280,7 +285,7 @@ def create_outro_frame(
     subtitle_font = ImageFont.truetype(fp, int(subtitle_font_size or 42 * scale))
     max_width = int(safe_width or 1740 * scale)
     title_lines = wrap_by_width(draw, title, title_font, max_width)
-    title_y = int(title_y if title_y is not None else 450 * scale)
+    title_y = int(title_y if title_y is not None else 520 * scale)
     title_gap = int(title_line_gap or 75 * scale)
     for index, line in enumerate(title_lines):
         bounds = draw.textbbox((0, 0), line, font=title_font)
@@ -288,7 +293,7 @@ def create_outro_frame(
                   line, fill=title_color, font=title_font)
 
     subtitle_lines = wrap_by_width(draw, subtitle, subtitle_font, max_width)
-    subtitle_y = int(subtitle_y if subtitle_y is not None else 600 * scale)
+    subtitle_y = int(subtitle_y if subtitle_y is not None else 675 * scale)
     subtitle_gap = int(subtitle_line_gap or 57 * scale)
     for index, line in enumerate(subtitle_lines):
         bounds = draw.textbbox((0, 0), line, font=subtitle_font)
@@ -302,8 +307,33 @@ def create_outro_frame(
             rectangle = tuple(int(value * scale) for value in panel["rectangle"])
             fill = tuple(panel.get("fill", (5, 8, 18, 185)))
             outline = tuple(panel.get("outline", (251, 191, 36, 210)))
-            overlay_draw.rectangle(rectangle, fill=fill, outline=outline, width=max(1, int(panel.get("width", 4) * scale)))
+            overlay_draw.rounded_rectangle(
+                rectangle, radius=max(4, int(panel.get("radius", 18) * scale)),
+                fill=fill, outline=outline, width=max(1, int(panel.get("width", 4) * scale)),
+            )
         image = Image.alpha_composite(image.convert("RGBA"), overlay).convert("RGB")
+        draw = ImageDraw.Draw(image)
+        for panel in panels:
+            panel_text = str(panel.get("text") or "").strip()
+            if not panel_text:
+                continue
+            left, top, right, bottom = tuple(int(value * scale) for value in panel["rectangle"])
+            panel_font_size = max(1, int(panel.get("font_size", 36) * scale))
+            panel_font = ImageFont.truetype(fp, panel_font_size)
+            panel_lines = wrap_by_width(
+                draw, panel_text, panel_font,
+                max(1, right - left - int(48 * scale)),
+            )
+            line_gap = int(panel.get("line_gap", 44) * scale)
+            total_height = max(0, len(panel_lines) - 1) * line_gap + panel_font_size
+            text_y = top + max(0, (bottom - top - total_height) // 2)
+            for line_index, line in enumerate(panel_lines):
+                bounds = draw.textbbox((0, 0), line, font=panel_font)
+                text_x = left + (right - left - (bounds[2] - bounds[0])) // 2
+                draw.text(
+                    (text_x, text_y + line_index * line_gap), line,
+                    fill=panel.get("text_color", title_color), font=panel_font,
+                )
 
     image.save(output_path)
     return output_path
@@ -422,9 +452,9 @@ def build_intro_animation_filter(width, height, duration, fps, frame_count):
     duration, fps, frame_count = float(duration), int(fps), int(frame_count)
     if min(width, height, duration, fps, frame_count) <= 0:
         raise ValueError("片頭合成尺寸、長度、FPS 與影格數都必須大於 0。")
-    box = max(2, int(min(width * 0.34, height * 0.62)) // 2 * 2)
+    box = max(2, int(min(width * 0.34, height * 0.55)) // 2 * 2)
     x = max(0, ((width - box) // 2) // 2 * 2)
-    y = max(0, int(height * 0.09) // 2 * 2)
+    y = max(0, int(height * 0.05) // 2 * 2)
     if x + box > width or y + box > height:
         raise ValueError("片頭動畫安全框超出影片畫布。")
     graph = (

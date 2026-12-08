@@ -25,11 +25,11 @@ def get_chart_font():
     return FontProperties(fname=font_path)
 
 
-TECH_CHART_TITLE_FONT_SIZE = 12
+TECH_CHART_TITLE_FONT_SIZE = 24
 TECH_CHART_TICK_FONT_SIZE = 18
-TECH_CHART_ANNOTATION_FONT_SIZE = 20
+TECH_CHART_ANNOTATION_FONT_SIZE = 26
 TECH_CHART_LEGEND_FONT_SIZE = 18
-EDITORIAL_CHART_TITLE_FONT_SIZE = 12
+EDITORIAL_CHART_TITLE_FONT_SIZE = 26
 EDITORIAL_CHART_TICK_FONT_SIZE = 18
 # Revideo reserves the bottom 20% of every 16:9 scene for subtitles and host avatars.
 EDITORIAL_CHART_CONTENT_RECT = (0.04, 0.22, 0.98, 0.96)
@@ -54,13 +54,31 @@ def generate_technical_charts(btc_history, btc_metrics, oversold_events):
 
         visible_start = max(0, len(btc_history) - 90)
         visible = btc_history[visible_start:]
-        dates = [row["date"] for row in visible]
+        dates = [
+            datetime.fromisoformat(row["date"].replace("Z", "+00:00"))
+            if isinstance(row["date"], str) else row["date"]
+            for row in visible
+        ]
         fig, ax = plt.subplots(figsize=(13, 7.5), dpi=300)
         fig.patch.set_facecolor(chart_color)
         ax.set_facecolor(panel_color)
+        visible_closes = closes[visible_start:]
+        price_trend_color = (
+            "#FB7185" if len(visible_closes) > 1 and visible_closes[-1] < visible_closes[0]
+            else "#22D3EE"
+        )
         ax.plot(
-            dates, closes[visible_start:], color="#22D3EE", linewidth=2.2,
+            dates, visible_closes, color=price_trend_color, linewidth=3.0,
             label="BTC 收盤價",
+        )
+        ax.scatter([dates[-1]], [visible_closes[-1]], s=96, color=price_trend_color,
+                   edgecolors="#F8FAFC", linewidths=1.0, zorder=7)
+        ax.annotate(
+            f"最新 {presentation.format_usd(visible_closes[-1])}",
+            xy=(dates[-1], visible_closes[-1]), xytext=(-10, 16),
+            textcoords="offset points", ha="right", color="#F8FAFC",
+            fontsize=TECH_CHART_ANNOTATION_FONT_SIZE, fontproperties=font,
+            fontweight="bold",
         )
         ax.plot(
             dates, sma_100[visible_start:], color="#FBBF24", linewidth=1.8,
@@ -115,7 +133,9 @@ def generate_technical_charts(btc_history, btc_metrics, oversold_events):
         visible_history = btc_history[visible_start:]
         visible_rsi = rsi_series[visible_start:]
         rsi_dates = [
-            row["date"] for row, value in zip(visible_history, visible_rsi)
+            datetime.fromisoformat(row["date"].replace("Z", "+00:00"))
+            if isinstance(row["date"], str) else row["date"]
+            for row, value in zip(visible_history, visible_rsi)
             if value is not None
         ]
         rsi_values = [value for value in visible_rsi if value is not None]
@@ -129,7 +149,9 @@ def generate_technical_charts(btc_history, btc_metrics, oversold_events):
         ax.axhline(30, color="#34D399", linestyle="--", linewidth=1.2, label="30 超賣")
         for index, event in enumerate(oversold_events):
             ax.scatter(
-                event["low_date"], event["low_rsi"], s=62,
+                datetime.fromisoformat(event["low_date"].replace("Z", "+00:00"))
+                if isinstance(event["low_date"], str) else event["low_date"],
+                event["low_rsi"], s=62,
                 color="#FBBF24", edgecolors="#0B0F19", linewidths=1.0,
                 zorder=5, label="歷史超賣區段低點" if index == 0 else None,
             )
@@ -138,24 +160,28 @@ def generate_technical_charts(btc_history, btc_metrics, oversold_events):
         )
         if latest_rsi is not None:
             ax.scatter(
-                btc_history[-1]["date"], latest_rsi, s=84, marker="D",
+                datetime.fromisoformat(btc_history[-1]["date"].replace("Z", "+00:00"))
+                if isinstance(btc_history[-1]["date"], str) else btc_history[-1]["date"],
+                latest_rsi, s=84, marker="D",
                 color="#FB7185", edgecolors="#F8FAFC", linewidths=0.8,
                 zorder=6, label=f"最新 RSI {latest_rsi:.1f}",
             )
         ax.set_ylim(0, 100)
         ax.set_title(
             "BTC 14 日 RSI 歷史超賣與底部對比圖", color="#F8FAFC",
-            fontsize=19, fontweight="bold", fontproperties=font, pad=16,
+            fontsize=24, fontweight="bold", fontproperties=font, pad=16,
         )
         ax.text(
             0.015, 0.97,
             f"近 180 日超賣區段 {len(oversold_events)} 次；"
             "歷史低點不代表未來價格底部",
-            transform=ax.transAxes, va="top", color="#F8FAFC", fontsize=10,
+            transform=ax.transAxes, va="top", color="#F8FAFC", fontsize=14,
             fontproperties=font,
         )
+        ax.xaxis.set_major_locator(mdates.AutoDateLocator(minticks=4, maxticks=6))
         ax.xaxis.set_major_formatter(mdates.DateFormatter("%m/%d"))
-        ax.tick_params(colors="#CBD5E1", labelsize=9)
+        ax.tick_params(axis="x", labelrotation=0, pad=7)
+        ax.tick_params(colors="#CBD5E1", labelsize=16)
         ax.grid(color=grid_color, linewidth=0.65)
         for spine in ax.spines.values():
             spine.set_color("#334155")
@@ -475,15 +501,59 @@ def generate_editorial_chart(chart_spec, slide, mdata, output_path):
                 if isinstance(value, str) else value
                 for value in x_values
             ]
+            trend_color = (
+                "#FB7185"
+                if dataset in {"btc_price", "eth_price"} and len(y_values) > 1 and float(y_values[-1]) < float(y_values[0])
+                else "#22D3EE" if dataset in {"btc_price", "eth_price", "btc_spot_volume"}
+                else None
+            )
             if chart_type == "area":
-                axis.fill_between(plotted_x, y_values, alpha=0.18)
-            axis.plot(plotted_x, y_values, linewidth=2.4, label=label)
+                axis.fill_between(plotted_x, y_values, alpha=0.18, color=trend_color)
+            axis.plot(plotted_x, y_values, linewidth=3.0, label=label, color=trend_color)
+            if dataset in {"btc_price", "eth_price"} and len(y_values) > 1 and float(y_values[-1]) < float(y_values[0]):
+                axis.fill_between(plotted_x, y_values, min(y_values), color="#FB7185", alpha=0.10)
+            axis.scatter([plotted_x[-1]], [y_values[-1]], s=72, color=trend_color or "#FBBF24",
+                         edgecolors="#F8FAFC", linewidths=0.8, zorder=6)
         legend_font = font.copy()
         legend_font.set_size(EDITORIAL_CHART_TICK_FONT_SIZE)
         axis.legend(facecolor="#1E293B", edgecolor="none", labelcolor="#E2E8F0", prop=legend_font)
         axis.set_ylabel(y_label, color="#CBD5E1", fontproperties=font)
     title = str(spec.get("title") or (slide or {}).get("title") or "市場數據統計")
     axis.set_title(title, color="#F8FAFC", fontsize=EDITORIAL_CHART_TITLE_FONT_SIZE, fontweight="bold", fontproperties=font, pad=18)
+    # Date axes are density-aware: never render every daily date label on a 16:9 slide.
+    if dataset in {"btc_price", "eth_price", "btc_rsi", "stablecoin_mcap", "btc_spot_volume", "onchain_transfer_volume", "onchain_transactions", "btc_eth_relative"}:
+        axis.xaxis.set_major_locator(mdates.AutoDateLocator(minticks=4, maxticks=6))
+        axis.xaxis.set_major_formatter(mdates.DateFormatter("%m/%d"))
+        axis.tick_params(axis="x", labelrotation=0, pad=7)
+    # Give viewers an immediate anchor: latest value, and the strongest recent volume day.
+    if dataset in {"btc_price", "eth_price", "btc_rsi", "stablecoin_mcap", "btc_spot_volume", "onchain_transfer_volume", "onchain_transactions"} and series:
+        _label, _x_values, _y_values = series[0]
+        if _y_values:
+            _latest = float(_y_values[-1])
+            _latest_x = plotted_x[-1]
+            _latest_text = (
+                f"{_latest:,.1f}" if dataset == "btc_rsi"
+                else f"{_latest:,.0f}" if dataset == "onchain_transactions"
+                else presentation.format_usd(_latest)
+            )
+            axis.annotate(
+                f"最新 {_latest_text}", xy=(_latest_x, _latest),
+                xytext=(-8, 14), textcoords="offset points", ha="right",
+                color="#F8FAFC", fontsize=EDITORIAL_CHART_VALUE_FONT_SIZE,
+                fontproperties=font, fontweight="bold",
+                bbox={"boxstyle": "round,pad=0.35", "fc": "#0B0F19", "ec": "#FBBF24", "alpha": 0.95},
+            )
+        if dataset == "btc_spot_volume" and len(_y_values) >= 5:
+            _peak_index = max(range(len(_y_values)), key=lambda index: float(_y_values[index]))
+            _peak_value = float(_y_values[_peak_index])
+            axis.scatter([_x_values[_peak_index]], [_peak_value], s=90, color="#FBBF24", edgecolors="#F8FAFC", zorder=7)
+            axis.annotate(
+                f"成交額峰值 {presentation.format_usd(_peak_value)}",
+                xy=(plotted_x[_peak_index], _peak_value), xytext=(8, 18),
+                textcoords="offset points", color="#FBBF24",
+                fontsize=EDITORIAL_CHART_VALUE_FONT_SIZE, fontproperties=font,
+                fontweight="bold",
+            )
     axis.tick_params(colors="#CBD5E1", labelsize=EDITORIAL_CHART_TICK_FONT_SIZE)
     axis.grid(color="#263244", linewidth=0.65, alpha=0.85)
     tick_font = font.copy()

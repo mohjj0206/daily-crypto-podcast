@@ -25,11 +25,11 @@ def tutorial_intro_and_outro(intro_seconds, outro_seconds, outro_pause, *, creat
         title="《幣看深潛》",
         subtitle="以太喵 × 比特汪｜加密資產深度解析",
         title_font_size=60, subtitle_font_size=51,
-        title_y=837, subtitle_y=918,
-        inner_frame={"rectangle": (606, 74, 1314, 782), "color": "#fbbf24", "width": 6},
+        title_y=690, subtitle_y=770,
+        inner_frame={"rectangle": (606, 74, 1314, 820), "color": "#fbbf24", "width": 6},
         accent_lines=(
             {"coordinates": (60, 60, 270, 60), "color": "#38bdf8", "width": 3},
-            {"coordinates": (1650, 1020, 1860, 1020), "color": "#38bdf8", "width": 3},
+            {"coordinates": (1650, 840, 1860, 840), "color": "#38bdf8", "width": 3},
         ),
     )
     frame_count = probe_video_frame_count("info.mp4")
