@@ -15,6 +15,53 @@ from scripts.prebuilt_story import _mascot_banter_metrics, load_prebuilt_story, 
 
 
 class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
+    def test_broll_scene_with_black_frame_recovers_to_native_visual(self):
+        reasons = build_minimal_story._story_scene_native_fallback_reasons(
+            {
+                "status": "failed",
+                "hard_frame_warnings": [{"code": "dark_frames_detected"}],
+                "frame_qa": {"warnings": []},
+            },
+            has_broll=True,
+        )
+        self.assertIn("black_or_undecodable_frames", reasons)
+
+    def test_broll_scene_with_sustained_static_shot_recovers_to_native_visual(self):
+        reasons = build_minimal_story._story_scene_native_fallback_reasons(
+            {
+                "status": "warning",
+                "hard_frame_warnings": [],
+                "frame_qa": {"warnings": [{
+                    "code": "long_still_run_suspected",
+                    "duration_seconds": 47.7,
+                    "threshold_seconds": 8.95,
+                }]},
+            },
+            has_broll=True,
+        )
+        self.assertIn("sustained_visual_stall", reasons)
+
+    def test_short_still_and_sampling_limit_remain_advisory(self):
+        reasons = build_minimal_story._story_scene_native_fallback_reasons(
+            {
+                "status": "warning",
+                "hard_frame_warnings": [],
+                "frame_qa": {"warnings": [
+                    {"code": "sampling_resolution_limited"},
+                    {"code": "long_still_run_suspected",
+                     "duration_seconds": 4.0, "threshold_seconds": 4.5},
+                ]},
+            },
+            has_broll=True,
+        )
+        self.assertEqual(reasons, [])
+
+    def test_native_scene_does_not_trigger_redundant_native_fallback(self):
+        reasons = build_minimal_story._story_scene_native_fallback_reasons(
+            {"status": "failed", "hard_frame_warnings": [{"code": "dark_frames_detected"}]},
+            has_broll=False,
+        )
+        self.assertEqual(reasons, [])
     def test_broll_manifest_timeline_uses_absolute_narration_origin_after_intro(self):
         self.assertEqual(
             build_minimal_story._story_visual_timeline_origin([
