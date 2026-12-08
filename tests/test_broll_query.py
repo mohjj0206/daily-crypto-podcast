@@ -312,5 +312,70 @@ class BrollQueryPlanningTests(unittest.TestCase):
         self.assertEqual(settlement["download_failures"], 1)
 
 
+    def test_stablecoin_payment_does_not_accept_generic_cash_tags_alone(self):
+        result = score_metadata_relevance(
+            {
+                "title": "Money income salary dollars counting cash payment finance",
+                "tags": "money income salary dollars counting cash payment finance currency",
+            },
+            "stablecoin payment",
+        )
+        self.assertFalse(result["accepted"])
+        self.assertEqual(result["reason"], "stablecoin_context_missing")
+
+    def test_stablecoin_scene_accepts_specific_wallet_or_blockchain_context(self):
+        wallet = score_metadata_relevance(
+            {"title": "Smartphone digital wallet payment", "tags": "smartphone mobile wallet payment app"},
+            "stablecoin payment smartphone wallet",
+        )
+        blockchain = score_metadata_relevance(
+            {"title": "Blockchain payment settlement", "tags": "blockchain network payment settlement"},
+            "stablecoin payment blockchain settlement",
+        )
+        self.assertTrue(wallet["accepted"])
+        self.assertTrue(blockchain["accepted"])
+
+    def test_stablecoin_asset_metadata_is_a_direct_match(self):
+        result = score_metadata_relevance(
+            {"title": "USDT stablecoin payment transfer", "tags": "USDT stablecoin payment transfer"},
+            "stablecoin payment",
+        )
+        self.assertTrue(result["accepted"])
+        self.assertTrue(result["entity_match"])
+
+    def test_explicit_scene_queries_append_curated_alternatives_after_authored_query(self):
+        queries = build_search_queries(
+            "stablecoin payment settlement blockchain finance documentary",
+            explicit_scenes=True,
+        )
+        self.assertEqual(
+            queries[:2],
+            [
+                "stablecoin payment settlement blockchain finance",
+                "payment settlement blockchain finance documentary",
+            ],
+        )
+        self.assertIn("digital payment terminal", queries)
+        self.assertIn("mobile wallet payment", queries)
+        self.assertIn("blockchain settlement", queries)
+        self.assertTrue(all("server room" not in query for query in queries))
+        self.assertTrue(all("trading floor" not in query for query in queries))
+
+    def test_explicit_scene_alternatives_recognize_chinese_story_terms(self):
+        queries = build_search_queries("穩定幣跨境支付匯款", explicit_scenes=True)
+        self.assertIn("digital payment terminal", queries)
+        self.assertIn("cross border remittance", queries)
+
+    def test_explicit_scene_alternatives_remain_bounded_and_specific(self):
+        queries = build_search_queries(
+            "cross border remittance small business stablecoin payment smartphone documentary",
+            max_queries=4,
+            explicit_scenes=True,
+        )
+        self.assertLessEqual(len(queries), 4)
+        self.assertIn("cross border remittance small business", queries[0])
+        self.assertTrue(any("remittance" in query for query in queries))
+        self.assertFalse(any("financial district" in query for query in queries))
+
 if __name__ == "__main__":
     unittest.main()

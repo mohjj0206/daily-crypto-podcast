@@ -185,6 +185,62 @@ class ProductionResearchTests(unittest.TestCase):
             "story-source",
         )
 
+    def test_query_preflight_distinguishes_missing_auth_from_unready_sources(self):
+        from scripts.production_research import _notebooklm_query_preflight
+
+        self.assertEqual(
+            _notebooklm_query_preflight({"sources_ready": False})["status"],
+            "skipped",
+        )
+        with patch.dict(os.environ, {}, clear=True):
+            result = _notebooklm_query_preflight({
+                "sources_ready": True,
+                "source_ids": ["source-1"],
+            })
+        self.assertEqual(result["status"], "not_configured")
+        self.assertIn("NOTEBOOKLM_AUTH_JSON", result["reason"])
+
+    def test_mini_story_source_sync_is_not_mislabeled_as_notebooklm_research(self):
+        story = {
+            "topic_title": "來源同步測試",
+            "opening": [{"role": "男", "text": "核准口播不變。"}],
+            "slides": [],
+            "closing": [],
+        }
+        with tempfile.TemporaryDirectory() as directory, patch.dict(
+            os.environ, {}, clear=True
+        ), patch(
+            "scripts.production_research._sync_notebook",
+            return_value={
+                "status": "success",
+                "sources_ready": True,
+                "source_ids": ["source-1"],
+                "source_count": 1,
+            },
+        ), patch(
+            "scripts.production_research.ask_notebooklm_research",
+            side_effect=AssertionError("Q&A must not run without browser auth"),
+        ):
+            old = os.getcwd()
+            try:
+                os.chdir(directory)
+                report = run_mini_story_research_assist("原稿", story)
+                saved = json.loads(
+                    Path(directory, "mini_story_research_assist.json").read_text(encoding="utf-8")
+                )
+            finally:
+                os.chdir(old)
+
+        self.assertEqual(report["notebooklm_sync"]["status"], "success")
+        self.assertEqual(report["notebooklm_query_status"], "not_configured")
+        self.assertEqual(report["notebooklm_execution_mode"], "source_sync_only")
+        self.assertEqual(report["research_provider"], "deterministic_source_audit")
+        self.assertIn(
+            "NOTEBOOKLM_AUTH_JSON",
+            report["research"]["notebooklm_research"]["reason"],
+        )
+        self.assertEqual(saved["notebooklm_execution_mode"], "source_sync_only")
+
     def test_mini_story_audit_is_deterministic_and_does_not_call_ai(self):
         with tempfile.TemporaryDirectory() as directory:
             story = {
