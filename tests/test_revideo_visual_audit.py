@@ -63,7 +63,7 @@ class RevideoPixelAuditTests(unittest.TestCase):
             self.assertIn("native_slide_text_not_detected", result["warnings"])
 
     def test_low_confidence_single_character_at_edge_does_not_fail_layout(self):
-        noisy_tsv = TSV + "5\\t1\\t1\\t1\\t1\\t3\\t0\\t0\\t5\\t8\\t46.0\\t家\\n"
+        noisy_tsv = TSV + "5\t1\t1\t1\t1\t3\t0\t0\t5\t8\t28.0\t家\n"
         with tempfile.TemporaryDirectory() as directory:
             video = Path(directory) / "scene.mp4"
             video.write_bytes(b"test-video")
@@ -84,7 +84,7 @@ class RevideoPixelAuditTests(unittest.TestCase):
         self.assertEqual(result["ocr_metric_word_count"], 2)
 
     def test_high_confidence_text_near_edge_still_fails_layout(self):
-        edge_tsv = TSV + "5\\t1\\t1\\t1\\t1\\t3\\t0\\t100\\t80\\t32\\t92.0\\t重要資訊\\n"
+        edge_tsv = TSV + "5\t1\t1\t1\t1\t1\t3\t0\t100\t80\t32\t92.0\t重要資訊\n"
         with tempfile.TemporaryDirectory() as directory:
             video = Path(directory) / "scene.mp4"
             video.write_bytes(b"test-video")
