@@ -9,6 +9,7 @@ from media.branding import (
     build_intro_animation_filter,
     create_short_outro_video,
     create_topic_bridge_video,
+    create_outro_video,
 )
 import media_engine
 from PIL import ImageFont
@@ -27,6 +28,34 @@ class BrandingAssetTests(unittest.TestCase):
         graph, geometry = build_intro_animation_filter(1280, 720, 12, 30, 90)
         self.assertLessEqual(geometry["x"] + geometry["box"], 1280)
         self.assertLessEqual(geometry["y"] + geometry["box"], 720)
+
+
+    def test_intro_text_positions_leave_bottom_safe_margin(self):
+        from media.branding import create_intro_frame
+
+        with tempfile.TemporaryDirectory() as directory:
+            output = os.path.join(directory, "intro.png")
+            font_stub = ImageFont.load_default()
+            with patch("PIL.ImageFont.truetype", return_value=font_stub):
+                create_intro_frame(
+                    1920, 1080, lambda: "/tmp/test-font.ttf",
+                    title="幣看深潛", subtitle="以太喵 × 比特汪",
+                    output_path=output,
+                )
+            self.assertTrue(os.path.isfile(output))
+        import inspect
+        source = inspect.getsource(create_intro_frame)
+        self.assertIn("title_y=690", source)
+        self.assertIn("subtitle_y=770", source)
+
+    def test_outro_keeps_full_frame_without_zoom_crop(self):
+        with patch("media.branding.subprocess.run") as run:
+            create_outro_video(8, 1920, 1080, 24, "20")
+        command = run.call_args.args[0]
+        video_filter = command[command.index("-vf") + 1]
+        self.assertIn("setsar=1", video_filter)
+        self.assertNotIn("zoompan", video_filter)
+        self.assertNotIn("crop=", video_filter)
 
     def test_topic_bridge_renders_a_short_animated_topic_card(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -44,6 +44,15 @@ const clean = (value: unknown, max = 180): string =>
   String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 const cleanLines = (values: unknown[], max = 90): string =>
   values.map(value => clean(value, max)).filter(Boolean).join('\n');
+ 
+const chartAxisLabel = (value: unknown): string => {
+  const label = clean(value, 28);
+  const isoDate = label.match(/^\d{4}[-/]([01]\d)[-/]([0-3]\d)$/);
+  if (isoDate) return isoDate[1] + '/' + isoDate[2];
+  const chineseDate = label.match(/^\d{4}年([01]?\d)月([0-3]?\d)日?$/);
+  if (chineseDate) return chineseDate[1].padStart(2, '0') + '/' + chineseDate[2].padStart(2, '0');
+  return label.length > 12 ? label.slice(0, 11) + '…' : label;
+};
 
 export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const variables = useScene().variables;
@@ -108,7 +117,9 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   view.add(
     <Txt
       ref={titleRef}
-      x={-820}
+      // Revideo positions Txt nodes by their center. Center the 1640px title box
+      // at x=0 so its left edge is -820 (inside the 1920px frame with margin).
+      x={0}
       y={-385}
       width={1640}
       height={130}
@@ -243,8 +254,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       view.add(
         <Txt ref={text} x={x} y={275} width={gap - 12} height={80}
           textAlign={'center'} textWrap={true} fontFamily={'Noto Sans CJK TC'}
-          fontSize={25} fontWeight={700} lineHeight={1.2} fill={'#f7f8fa'} opacity={0}>
-          {clean(point.label || ('項目 ' + (index + 1)), 28) + '\n' + clean(point.display || point.value, 24)}
+          fontSize={20} fontWeight={700} lineHeight={1.2} fill={'#f7f8fa'} opacity={0}>
+          {chartAxisLabel(point.label || ('項目 ' + (index + 1))) + '\n' + clean(point.display || point.value, 24)}
         </Txt>,
       );
     });
@@ -282,7 +293,9 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
           fill={roleAccent} stroke={'#fff4d6'} lineWidth={3} opacity={0} />,
       );
       view.add(
-        <Txt ref={text} x={x} y={199} width={Math.min(360, gap ? gap - 40 : 620)} height={220}
+        // Keep timeline labels inside the upper 80% reserved for slide content;
+        // the lower 20% is reserved for subtitles and host avatars.
+        <Txt ref={text} x={x} y={130} width={Math.min(360, gap ? gap - 40 : 620)} height={180}
           textAlign={'center'} textWrap={true} fontFamily={'Noto Sans CJK TC'}
           fontSize={27} fontWeight={700} lineHeight={1.22} fill={'#f7f8fa'} opacity={0}>
           {[item.time || item.date, item.label || item.title, item.detail || item.value]

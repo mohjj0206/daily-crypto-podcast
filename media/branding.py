@@ -16,8 +16,8 @@ def create_intro_frame(
     subtitle_font_size=42,
     # Keep intro typography inside a conservative bottom-safe area; the animated
     # zoom/pan must not push the subtitle below the 16:9 frame.
-    title_y=770,
-    subtitle_y=850,
+    title_y=690,
+    subtitle_y=770,
     background="#090d16",
     border="#fbbf24",
     accent="#38bdf8",
@@ -317,7 +317,7 @@ def create_outro_video(outro_duration, main_video_width, main_video_height, vide
     fade_out_start = max(0.0, duration - fade_out_duration)
     video_filter = (
         f"scale={int(main_video_width)}:{int(main_video_height)}:flags=lanczos,"
-        f"zoompan=z='min(zoom+0.00025,1.012)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={int(main_video_width)}x{int(main_video_height)}:fps={video_fps},"
+        f"scale={int(main_video_width)}:{int(main_video_height)}:flags=lanczos,setsar=1,"
         f"drawbox=x='-iw*0.2+(iw*1.2)*t/{duration:.4f}':y=0:w='iw*0.16':h=ih:color=0x38bdf8@0.08:t=fill,"
         f"fps={video_fps},"
         f"fade=t=in:st=0:d={fade_in_duration:g},"
