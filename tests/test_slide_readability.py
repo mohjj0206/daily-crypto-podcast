@@ -14,9 +14,11 @@ class SlideReadabilityTests(unittest.TestCase):
         from media import avatar_compositor, broadcast_subtitles, story_subtitles
         daily_subtitles = inspect.getsource(broadcast_subtitles.write_broadcast_ass)
         story_subtitle_builder = inspect.getsource(story_subtitles.build_ass)
+        story_main_builder = inspect.getsource(build_minimal_story.build_ass)
         compositor = inspect.getsource(avatar_compositor.mux_speaker_avatars)
         self.assertIn("round(MAIN_VIDEO_HEIGHT * 0.95)", daily_subtitles)
-        self.assertIn("round(int(main_height) * 0.95)", story_subtitle_builder)
+        self.assertIn("int(main_height) - int(margin_v)", story_subtitle_builder)
+        self.assertIn("round(int(MAIN_H) * 0.95)", story_main_builder)
         self.assertIn("_scale_ass_font_sizes(subtitle_path, 0.80)", compositor)
         self.assertIn("* 1.2", compositor)
         self.assertIn("1,4,2,2,315,315,60,1", daily_subtitles)
