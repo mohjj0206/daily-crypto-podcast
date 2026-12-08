@@ -28,6 +28,7 @@ from media.tts import CHANNEL_TTS_PROFILE, write_voice_delivery_audit
 from scripts.editorial import sample_host_catchphrases
 from scripts.production import is_test_mode, youtube_upload_enabled
 from scripts.production_rules import mini_story_rules, rule_int
+from scripts.story_preflight import audit_story_preflight, write_story_preflight_report
 from scripts.orchestrator import require_publish_ready
 from scripts.story_schema import (
     MAX_LINE_CHARS,
@@ -2902,6 +2903,25 @@ def main():
     )
     print("[Minimal 1/4] 依 CHATGPT.TXT 原稿整理雙人旁白與分鏡...")
     story = build_custom_story(material, prices)
+    # Run structural/editorial checks before NotebookLM, TTS, browser capture or rendering.
+    # Warnings remain advisory; only missing/invalid narration structure or the
+    # configured pre-TTS character ceiling can stop this episode.
+    story_preflight = audit_story_preflight(
+        story, max_spoken_chars=_max_story_pre_tts_chars()
+    )
+    write_story_preflight_report(story_preflight, "story_content_preflight.json")
+    print("[Mini Story Preflight] " + json.dumps({
+        "status": story_preflight.get("status"),
+        "spoken_chars": (story_preflight.get("summary") or {}).get("spoken_chars"),
+        "slide_count": (story_preflight.get("summary") or {}).get("slide_count"),
+        "blocker_count": len(story_preflight.get("blockers") or []),
+        "warning_count": len(story_preflight.get("warnings") or []),
+    }, ensure_ascii=False))
+    if story_preflight.get("status") != "passed":
+        raise RuntimeError(
+            "Mini Story 內容前置驗證失敗；已在 NotebookLM/TTS/渲染前停止："
+            + "；".join(item.get("message", "unknown") for item in story_preflight.get("blockers") or [])
+        )
     print("[Minimal 2/4] NotebookLM 來源同步與自動研究核對...")
     run_mini_story_research_assist(material, story)
     visual_direction_report = apply_visual_direction(

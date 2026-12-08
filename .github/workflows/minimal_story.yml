@@ -205,6 +205,7 @@ jobs:
             assets/branding/
             production_failure_report.json
             story_scene_preflight.json
+            story_content_preflight.json
             story_subs.ass
             story_short_subs.ass
           retention-days: 5
