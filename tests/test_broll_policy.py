@@ -726,7 +726,8 @@ class RenderedVisualQATests(unittest.TestCase):
         from types import SimpleNamespace
         from media.visual_qa import analyze_rendered_video
 
-        bright = bytes([180, 180, 180]) * 96 * 54
+        from media.visual_qa import FRAME_BYTES
+        bright = bytes([180, 180, 180]) * (FRAME_BYTES // 3)
         with tempfile.TemporaryDirectory() as directory:
             video_path = os.path.join(directory, "long.mp4")
             with open(video_path, "wb") as handle:
