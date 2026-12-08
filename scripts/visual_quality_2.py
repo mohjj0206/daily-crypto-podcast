@@ -48,8 +48,10 @@ def inspect_ass(path, *, min_y_ratio=0.78, max_y_ratio=0.97):
             errors.append({"code": "non_positive_duration", "line": line_number})
             continue
         text = fields[9]
-        position = re.search(r"\\pos\((\d+),\s*(\d+)\)", text)
-        if position:
+        position = re.search(r"\\pos\((-?\d+),\s*(-?\d+)\)", text)
+        if not position:
+            errors.append({"code": "subtitle_position_missing", "line": line_number})
+        else:
             x, y = map(int, position.groups())
             if not (0.05 * width <= x <= 0.95 * width):
                 errors.append({"code": "subtitle_x_outside_safe_area", "line": line_number, "x": x})
