@@ -58,9 +58,23 @@ def generate_technical_charts(btc_history, btc_metrics, oversold_events):
         fig, ax = plt.subplots(figsize=(13, 7.5), dpi=300)
         fig.patch.set_facecolor(chart_color)
         ax.set_facecolor(panel_color)
+        visible_closes = closes[visible_start:]
+        price_trend_color = (
+            "#FB7185" if len(visible_closes) > 1 and visible_closes[-1] < visible_closes[0]
+            else "#22D3EE"
+        )
         ax.plot(
-            dates, closes[visible_start:], color="#22D3EE", linewidth=2.2,
+            dates, visible_closes, color=price_trend_color, linewidth=3.0,
             label="BTC 收盤價",
+        )
+        ax.scatter([dates[-1]], [visible_closes[-1]], s=96, color=price_trend_color,
+                   edgecolors="#F8FAFC", linewidths=1.0, zorder=7)
+        ax.annotate(
+            f"最新 {presentation.format_usd(visible_closes[-1])}",
+            xy=(dates[-1], visible_closes[-1]), xytext=(-10, 16),
+            textcoords="offset points", ha="right", color="#F8FAFC",
+            fontsize=TECH_CHART_ANNOTATION_FONT_SIZE, fontproperties=font,
+            fontweight="bold",
         )
         ax.plot(
             dates, sma_100[visible_start:], color="#FBBF24", linewidth=1.8,
@@ -145,17 +159,19 @@ def generate_technical_charts(btc_history, btc_metrics, oversold_events):
         ax.set_ylim(0, 100)
         ax.set_title(
             "BTC 14 日 RSI 歷史超賣與底部對比圖", color="#F8FAFC",
-            fontsize=19, fontweight="bold", fontproperties=font, pad=16,
+            fontsize=24, fontweight="bold", fontproperties=font, pad=16,
         )
         ax.text(
             0.015, 0.97,
             f"近 180 日超賣區段 {len(oversold_events)} 次；"
             "歷史低點不代表未來價格底部",
-            transform=ax.transAxes, va="top", color="#F8FAFC", fontsize=10,
+            transform=ax.transAxes, va="top", color="#F8FAFC", fontsize=14,
             fontproperties=font,
         )
+        ax.xaxis.set_major_locator(mdates.AutoDateLocator(minticks=4, maxticks=6))
         ax.xaxis.set_major_formatter(mdates.DateFormatter("%m/%d"))
-        ax.tick_params(colors="#CBD5E1", labelsize=9)
+        ax.tick_params(axis="x", labelrotation=0, pad=7)
+        ax.tick_params(colors="#CBD5E1", labelsize=16)
         ax.grid(color=grid_color, linewidth=0.65)
         for spine in ax.spines.values():
             spine.set_color("#334155")
