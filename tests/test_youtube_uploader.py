@@ -248,6 +248,37 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
             },
         )
 
+    def test_short_upload_can_be_published_standalone_without_a_main_video(self):
+        youtube = object()
+        with mock.patch("youtube_uploader.verify_media_output") as verify, \
+             mock.patch("youtube_uploader.youtube_upload_enabled", return_value=True), \
+             mock.patch("youtube_uploader._write_metadata") as metadata, \
+             mock.patch("youtube_uploader._insert_video", return_value="shortVideo02") as insert, \
+             mock.patch("youtube_uploader._print_studio_links"):
+            result = youtube_uploader.upload_short_video(
+                youtube,
+                "daily_short.mp4",
+                None,
+                0,
+                0,
+                "2026-12-08",
+                short_title="今日加密市場核心焦點 #Shorts",
+                description="獨立短片，今日主片未通過製作驗收，暫無主片連結。",
+                asset="Daily Shorts standalone",
+            )
+        self.assertEqual(result, "shortVideo02")
+        verify.assert_called_once_with(
+            "daily_short.mp4", require_audio=True, expected_dimensions=(1080, 1920)
+        )
+        metadata.assert_called_once_with(
+            "Daily Shorts standalone",
+            "今日加密市場核心焦點 #Shorts",
+            "獨立短片，今日主片未通過製作驗收，暫無主片連結。",
+            "a",
+        )
+        self.assertEqual(insert.call_args.args[1], "daily_short.mp4")
+        self.assertNotIn("None", insert.call_args.args[3])
+
     def test_short_upload_accepts_programme_specific_metadata_and_privacy(self):
         youtube = object()
         description_template = "完整教學：{main_video_url}\\n#幣看深潛"
