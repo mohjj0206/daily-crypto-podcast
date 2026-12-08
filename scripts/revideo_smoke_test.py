@@ -2,9 +2,15 @@
 import json
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 from PIL import Image
+
+# Direct script execution places scripts/ on sys.path, not the repository root.
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 from media.story_capture import render_slide_video
 
