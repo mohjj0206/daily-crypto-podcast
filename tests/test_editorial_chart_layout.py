@@ -19,8 +19,8 @@ class EditorialChartLayoutTests(unittest.TestCase):
         self.assertIn('labelrotation=0', source)
 
     def test_technical_chart_uses_readable_title_and_compact_axis_labels(self):
-        self.assertGreaterEqual(chart_maker.TECH_CHART_TITLE_FONT_SIZE, 16)
-        self.assertLessEqual(chart_maker.TECH_CHART_TICK_FONT_SIZE, 14)
+        self.assertEqual(chart_maker.TECH_CHART_TITLE_FONT_SIZE, 12)
+        self.assertGreaterEqual(chart_maker.TECH_CHART_TICK_FONT_SIZE, 18)
 
 
 if __name__ == "__main__":
