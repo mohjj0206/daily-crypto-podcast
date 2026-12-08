@@ -113,7 +113,7 @@ def export_review_frames(video_path, output_dir, *, sample_count=8):
 
 def _ocr_review_frame(frame_path, *, width=1920, height=1080):
     """Record actual final-frame text boxes and detect multiple caption rows in the footer."""
-    result = {"available": False, "text_items": [], "footer_text_rows": 0, "edge_hits": []}
+    result = {"available": False, "text_items": [], "footer_text_rows": 0, "edge_hits": [], "overlapping_text_pairs": []}
     try:
         completed = subprocess.run(
             ["tesseract", frame_path, "stdout", "-l", "chi_tra+eng", "--psm", "11", "tsv"],
@@ -149,6 +149,19 @@ def _ocr_review_frame(frame_path, *, width=1920, height=1080):
             else:
                 grouped[-1].append(center)
         result["footer_text_rows"] = len(grouped)
+        # OCR word boxes must not collide; this catches overlapped chart ticks,
+        # titles, labels and captions in the final rasterized frame.
+        for index, first in enumerate(result["text_items"]):
+            first_left, first_top, first_right, first_bottom = first["bbox"]
+            for second in result["text_items"][index + 1:]:
+                second_left, second_top, second_right, second_bottom = second["bbox"]
+                overlap_width = min(first_right, second_right) - max(first_left, second_left)
+                overlap_height = min(first_bottom, second_bottom) - max(first_top, second_top)
+                if overlap_width > 3 and overlap_height > 3:
+                    result["overlapping_text_pairs"].append({
+                        "first": first["text"], "second": second["text"],
+                        "overlap_pixels": [overlap_width, overlap_height],
+                    })
         result["available"] = True
         result["multiple_footer_text_rows"] = len(grouped) > 1
     except (OSError, subprocess.SubprocessError):
@@ -170,6 +183,10 @@ def run_visual_quality(pipeline, video_path, subtitle_path, output_dir):
         index + 1 for index, frame in enumerate(frames["frames"])
         if frame["ocr"].get("edge_hits")
     ]
+    text_overlap_frames = [
+        index + 1 for index, frame in enumerate(frames["frames"])
+        if frame["ocr"].get("overlapping_text_pairs")
+    ]
     report = {
         "schema_version": 2,
         "pipeline": pipeline,
@@ -182,6 +199,7 @@ def run_visual_quality(pipeline, video_path, subtitle_path, output_dir):
             "unavailable_frame_count": len(frames["frames"]) - len(ocr_available),
             "possible_duplicate_caption_frames": possible_duplicate_caption_frames,
             "text_edge_frames": ocr_edge_frames,
+            "text_overlap_frames": text_overlap_frames,
             "method": "Tesseract OCR bounding boxes on clean MP4 frames; visual findings are evidence for review, not semantic proof",
         },
         "status": (
@@ -189,6 +207,7 @@ def run_visual_quality(pipeline, video_path, subtitle_path, output_dir):
             if subtitle["status"] != "passed"
             or possible_duplicate_caption_frames
             or ocr_edge_frames
+            or text_overlap_frames
             or len(ocr_available) != len(frames["frames"])
             else "passed"
         ),
