@@ -475,9 +475,19 @@ def generate_editorial_chart(chart_spec, slide, mdata, output_path):
                 if isinstance(value, str) else value
                 for value in x_values
             ]
+            trend_color = (
+                "#FB7185"
+                if dataset in {"btc_price", "eth_price"} and len(y_values) > 1 and float(y_values[-1]) < float(y_values[0])
+                else "#22D3EE" if dataset in {"btc_price", "eth_price", "btc_spot_volume"}
+                else None
+            )
             if chart_type == "area":
-                axis.fill_between(plotted_x, y_values, alpha=0.18)
-            axis.plot(plotted_x, y_values, linewidth=2.4, label=label)
+                axis.fill_between(plotted_x, y_values, alpha=0.18, color=trend_color)
+            axis.plot(plotted_x, y_values, linewidth=3.0, label=label, color=trend_color)
+            if dataset in {"btc_price", "eth_price"} and len(y_values) > 1 and float(y_values[-1]) < float(y_values[0]):
+                axis.fill_between(plotted_x, y_values, min(y_values), color="#FB7185", alpha=0.10)
+            axis.scatter([plotted_x[-1]], [y_values[-1]], s=72, color=trend_color or "#FBBF24",
+                         edgecolors="#F8FAFC", linewidths=0.8, zorder=6)
         legend_font = font.copy()
         legend_font.set_size(EDITORIAL_CHART_TICK_FONT_SIZE)
         axis.legend(facecolor="#1E293B", edgecolor="none", labelcolor="#E2E8F0", prop=legend_font)
@@ -508,7 +518,7 @@ def generate_editorial_chart(chart_spec, slide, mdata, output_path):
             _peak_value = float(_y_values[_peak_index])
             axis.scatter([_x_values[_peak_index]], [_peak_value], s=90, color="#FBBF24", edgecolors="#F8FAFC", zorder=7)
             axis.annotate(
-                f"成交額峰值 {presentation.format_metric(_peak_value, 'price')}",
+                f"成交額峰值 {presentation.format_usd(_peak_value)}",
                 xy=(_x_values[_peak_index], _peak_value), xytext=(8, 18),
                 textcoords="offset points", color="#FBBF24",
                 fontsize=EDITORIAL_CHART_VALUE_FONT_SIZE, fontproperties=font,
