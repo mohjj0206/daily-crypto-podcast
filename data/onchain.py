@@ -204,6 +204,9 @@ def fetch_blockchain_chart_metrics(chart_name, label):
             f"https://api.blockchain.info/charts/{chart_name}"
             "?timespan=70days&format=json",
             timeout=10,
+            # Blockchain.com chart endpoints reject unknown query parameters.
+            # Do not append the generic cache-busting "_t" parameter.
+            cache_bust_param=None,
         )
         if not isinstance(response, dict) or not isinstance(response.get("values"), list):
             raise ValueError(f"Blockchain.com returned malformed {label} history.")
