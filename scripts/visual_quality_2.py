@@ -93,9 +93,13 @@ def export_review_frames(video_path, output_dir, *, sample_count=8):
     target = Path(output_dir)
     target.mkdir(parents=True, exist_ok=True)
     frames = []
-    # Avoid the first/last transition frames; sample the actual programme content.
-    for index in range(sample_count):
-        timestamp = duration * (index + 1) / (sample_count + 1)
+    # Deliberately include the intro and outro; avoid only the exact first/last frame.
+    review_fractions = (0.02, 0.08, 0.25, 0.50, 0.75, 0.90, 0.97, 0.995)
+    if sample_count == len(review_fractions):
+        timestamps = [duration * fraction for fraction in review_fractions]
+    else:
+        timestamps = [duration * (index + 1) / (sample_count + 1) for index in range(sample_count)]
+    for index, timestamp in enumerate(timestamps):
         output = target / f"frame_{index + 1:02d}_{timestamp:08.2f}s.jpg"
         subprocess.run([
             "ffmpeg", "-y", "-v", "error", "-ss", f"{timestamp:.3f}",
