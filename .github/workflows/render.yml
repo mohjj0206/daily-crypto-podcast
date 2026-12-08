@@ -146,6 +146,11 @@ jobs:
           python build_and_upload.py 2>&1 | tee production_render.log
 
 
+      - name: Run Visual Quality 2.0 final-output validation
+        if: ${{ success() }}
+        run: |
+          python -m scripts.visual_quality_2 --pipeline daily --video daily_main.mp4 --subtitles subs.ass --frames visual_qa_frames/daily
+
       - name: Persist shared production media caches
         uses: ./.github/actions/persist-production-media
         with:
@@ -209,6 +214,8 @@ jobs:
             daily_short_host_reactions.json
             assets/branding/
             production_failure_report.json
+            visual_quality_2_report.json
+            visual_qa_frames/
             !avatar.png
             !info.mp4
             !cat_vtober.mp4
