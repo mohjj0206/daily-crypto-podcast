@@ -97,5 +97,14 @@ class VisualQuality2Tests(unittest.TestCase):
         self.assertIn("subtitle_position_missing", {item["code"] for item in result["errors"]})
 
 
+    def test_all_shared_intro_callers_use_the_compositor_safe_band(self):
+        for path in ("build_minimal_story.py", "build_special_topic.py", "media/tutorial_assets.py"):
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn("title_y=590, subtitle_y=690", source, path)
+            self.assertIn("(1650, 790, 1860, 790)", source, path)
+            self.assertNotIn("title_y=837, subtitle_y=918", source, path)
+            self.assertNotIn("(1650, 1020, 1860, 1020)", source, path)
+
+
 if __name__ == "__main__":
     unittest.main()
