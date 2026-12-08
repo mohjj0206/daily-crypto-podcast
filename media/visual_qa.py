@@ -135,10 +135,17 @@ def analyze_frame_samples(frame_bytes, *, width=FRAME_WIDTH, height=FRAME_HEIGHT
             "message": "連續或占比明顯的近乎全黑畫面，需要修正",
         })
     if len(differences) >= 3 and duplicate_ratio >= stall_ratio_threshold:
-        warnings.append({
-            "code": "visual_stall_suspected", "count": duplicate_count,
+        # A high episode-wide duplicate ratio is not proof of one sustained
+        # freeze: slow pans, fades and deliberate holds naturally contain
+        # many similar adjacent samples. Keep it as diagnostic evidence.
+        # Only a measured continuous still run may become a visual warning
+        # in analyze_rendered_video, where the effective sample interval is known.
+        observations.append({
+            "code": "high_near_duplicate_ratio",
+            "count": duplicate_count,
             "ratio": round(duplicate_ratio, 4),
-            "message": "多數相鄰抽樣影格幾乎相同，可能存在長時間靜止畫面",
+            "longest_still_run_samples": longest_still_run,
+            "message": "整體抽樣畫面相似度偏高；需搭配最長連續停格時間判斷，不單獨視為畫面缺陷",
         })
 
     return {
@@ -210,11 +217,11 @@ def analyze_rendered_video(path, duration_seconds, *, pipeline="unknown", label=
         still_limit = _still_run_warning_threshold(profile, effective_interval)
         sampling_limited = effective_interval > interval + 0.001
         if sampling_limited:
-            metrics["warnings"].append({
+            metrics["observations"].append({
                 "code": "sampling_resolution_limited",
                 "requested_interval_seconds": round(interval, 3),
                 "actual_interval_seconds": round(effective_interval, 3),
-                "message": "影片長度超出目前抽樣上限可維持的解析度；本次停格檢查的偵測能力受限",
+                "message": "影片長度超出目前抽樣上限可維持的解析度；此為檢查能力限制，不代表已觀察到畫面缺陷",
             })
         if still_run_seconds >= still_limit:
             metrics["warnings"].append({
