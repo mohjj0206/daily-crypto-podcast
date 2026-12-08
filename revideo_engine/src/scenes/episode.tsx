@@ -156,6 +156,12 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     cardTargetY.push(y);
     textTargetX.push(x);
     textTargetY.push(y);
+    const safeHeading = clean(heading, 36);
+    const safeDetail = clean(detail, 84);
+    const combinedLength = safeHeading.length + safeDetail.length;
+    const fittedFontSize = combinedLength > 104 ? 23
+      : combinedLength > 82 ? 25
+        : combinedLength > 60 ? 28 : 32;
     const entranceX = revealMotion === 'comparison' ? (index % 2 === 0 ? -84 : 84) : 0;
     const entranceY = revealMotion === 'process' ? 48
       : revealMotion === 'timeline' ? 34 : 24;
@@ -167,7 +173,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         width={w}
         height={h}
         radius={24}
-        fill={'rgba(9,17,28,0.88)'}
+        fill={'rgba(5,12,23,0.97)'}
         stroke={accent}
         lineWidth={3}
         opacity={0}
@@ -183,13 +189,15 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         textAlign={'center'}
         textWrap={true}
         fontFamily={'Noto Sans CJK TC'}
-        fontSize={index === 0 ? 34 : 27}
-        fontWeight={750}
-        lineHeight={1.25}
-        fill={'#f7f8fa'}
+        fontSize={fittedFontSize}
+        fontWeight={800}
+        lineHeight={1.2}
+        fill={'#ffffff'}
+        stroke={'rgba(0,0,0,0.92)'}
+        lineWidth={1.5}
         opacity={0}
       >
-        {detail ? heading + '\n' + detail : heading}
+        {safeDetail ? safeHeading + '\n' + safeDetail : safeHeading}
       </Txt>,
     );
   };
