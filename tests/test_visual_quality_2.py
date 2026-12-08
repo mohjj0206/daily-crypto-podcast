@@ -85,7 +85,7 @@ class VisualQuality2Tests(unittest.TestCase):
 
     def test_brand_intro_animation_leaves_room_for_title_and_outro_hosts_are_larger(self):
         source = Path("media/branding.py").read_text(encoding="utf-8")
-        self.assertIn("height * 0.48", source)
+        self.assertIn("height * 0.55", source)
         self.assertIn("int(440 * scale)", source)
         self.assertIn("else 520 * scale", source)
 
@@ -104,8 +104,8 @@ class VisualQuality2Tests(unittest.TestCase):
     def test_all_shared_intro_callers_use_the_compositor_safe_band(self):
         for path in ("build_minimal_story.py", "build_special_topic.py", "media/tutorial_assets.py"):
             source = Path(path).read_text(encoding="utf-8")
-            self.assertIn("title_y=590, subtitle_y=690", source, path)
-            self.assertIn("(1650, 790, 1860, 790)", source, path)
+            self.assertIn("title_y=690, subtitle_y=770", source, path)
+            self.assertIn("(1650, 840, 1860, 840)", source, path)
             self.assertNotIn("title_y=837, subtitle_y=918", source, path)
             self.assertNotIn("(1650, 1020, 1860, 1020)", source, path)
 
