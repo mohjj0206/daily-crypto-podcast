@@ -979,6 +979,9 @@ class MiniStoryScenePreflightTests(unittest.TestCase):
             self.assertEqual(saved["completed_scenes"], 2)
             self.assertEqual(saved["fallback_scene_count"], 1)
             self.assertEqual(saved["failed_scene_count"], 0)
+            self.assertEqual(saved["warning_scene_count"], 1)
+            self.assertEqual(saved["warning_code_counts"], {})
+            self.assertEqual(saved["scene_pass_rate"], 0.5)
             self.assertFalse(os.path.exists(path + ".tmp"))
 
     def test_scene_preflight_rejects_unreadable_or_wrong_duration_segment(self):
@@ -991,6 +994,29 @@ class MiniStoryScenePreflightTests(unittest.TestCase):
                     "scene.mp4", 12.0, "bitcoin mining hardware", "full_bleed",
                     has_broll=True,
                 )
+
+    def test_scene_preflight_does_not_call_unavailable_diagnostics_visual_defects(self):
+        with patch("media.ffmpeg_utils.verify_media_output", return_value=12.0), patch(
+            "media.visual_qa.analyze_rendered_video",
+            return_value={
+                "status": "unverified", "sample_count": 0,
+                "warnings": [],
+                "observations": [{"code": "sampling_resolution_limited"}],
+            },
+        ):
+            result = build_minimal_story._audit_story_scene_preflight(
+                "scene.mp4", 12.0, "", "full_bleed", has_broll=False,
+            )
+        self.assertEqual(result["status"], "passed")
+        self.assertEqual(result["diagnostic_state"], "unverified")
+        self.assertEqual(result["frame_warning_codes"], [])
+
+    def test_story_scene_warning_codes_are_specific_and_deduplicated(self):
+        result = build_minimal_story._story_scene_warning_codes({
+            "frame_warning_codes": ["long_still_run_suspected", "long_still_run_suspected"],
+            "scene_relevance": {"status": "rejected", "rejected": 1},
+        })
+        self.assertEqual(result, ["long_still_run_suspected", "broll_relevance_rejected"])
 
     def test_scene_preflight_keeps_motion_warning_advisory_but_reports_it(self):
         with patch("media.ffmpeg_utils.verify_media_output", return_value=12.0), patch(
