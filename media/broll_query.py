@@ -297,7 +297,7 @@ def score_metadata_relevance(hit, query):
 
     entity_match = bool(query_assets & hit_assets)
     stablecoin_query = "stablecoin" in query_assets
-    stablecoin_context = matched_scenes - {
+    stablecoin_context = set(matched_scenes) - {
         "stablecoin", "payment", "money", "corporate_finance", "liquidity",
     }
     stablecoin_context_missing = (
