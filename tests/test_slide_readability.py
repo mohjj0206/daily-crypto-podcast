@@ -10,6 +10,25 @@ from media import story_capture, story_slides
 
 
 class SlideReadabilityTests(unittest.TestCase):
+    def test_daily_and_ministory_main_captions_use_readable_safe_baselines(self):
+        from media import avatar_compositor, broadcast_subtitles, story_subtitles
+        daily_subtitles = inspect.getsource(broadcast_subtitles.write_broadcast_ass)
+        story_subtitle_builder = inspect.getsource(story_subtitles.build_ass)
+        compositor = inspect.getsource(avatar_compositor.mux_speaker_avatars)
+        self.assertIn("round(MAIN_VIDEO_HEIGHT * 0.95)", daily_subtitles)
+        self.assertIn("round(int(main_height) * 0.95)", story_subtitle_builder)
+        self.assertIn("_scale_ass_font_sizes(subtitle_path, 0.80)", compositor)
+        self.assertIn("* 1.2", compositor)
+        self.assertIn("1,4,2,2,315,315,60,1", daily_subtitles)
+        self.assertIn("1,4,2,2,120,120,{margin_v},1", story_subtitle_builder)
+
+    def test_daily_and_ministory_main_titles_are_reduced_without_changing_layout_families(self):
+        daily_renderer = inspect.getsource(slide_renderer.render_animated_slide)
+        self.assertIn("font-size:clamp(24px,2.8vw,46px) !important", daily_renderer)
+        self.assertIn(".stage .big", story_slides.CINEMATIC_STORY_CSS)
+        self.assertIn("font-size:clamp(46px,3.7vw,73px)!important", story_slides.CINEMATIC_STORY_CSS)
+        self.assertIn(".stage.layout-quote .big { font-size:clamp(55px,4.7vw,92px)!important; }", story_slides.CINEMATIC_STORY_CSS)
+
     def test_story_renderer_uses_cinematic_full_frame_scenes_not_generic_cards(self):
         css = story_slides.CINEMATIC_STORY_CSS
         self.assertIn(".stage.has-broll::after", css)
