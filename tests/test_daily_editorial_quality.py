@@ -82,8 +82,8 @@ class DailyEditorialQualityTests(unittest.TestCase):
             TECH_CHART_ANNOTATION_FONT_SIZE, EDITORIAL_CHART_TITLE_FONT_SIZE,
             EDITORIAL_CHART_TICK_FONT_SIZE,
         )
-        self.assertEqual(TECH_CHART_TITLE_FONT_SIZE, 12)
-        self.assertEqual(EDITORIAL_CHART_TITLE_FONT_SIZE, 12)
+        self.assertEqual(TECH_CHART_TITLE_FONT_SIZE, 24)
+        self.assertEqual(EDITORIAL_CHART_TITLE_FONT_SIZE, 26)
         self.assertGreaterEqual(TECH_CHART_TICK_FONT_SIZE, 18)
         self.assertGreaterEqual(EDITORIAL_CHART_TICK_FONT_SIZE, 18)
         self.assertGreater(TECH_CHART_ANNOTATION_FONT_SIZE, TECH_CHART_TITLE_FONT_SIZE)
