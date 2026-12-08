@@ -90,6 +90,7 @@ jobs:
             media/broll_query.py \
             media/broll_visual_relevance.py \
             media/broll_policy.py \
+            media/visual_timeline.py \
             media/production_quality_audit.py \
             media/revideo_renderer.py \
             media/revideo_visual_audit.py \
@@ -170,7 +171,7 @@ jobs:
             media/ffmpeg_utils.py \
             media/tutorial_assets.py \
             media/tutorial_short.py
-          python -c "import media_asset_library, media.crypto_visuals, media.storyboard, media.story_visual_query, media.slide_design, media.visual_composition; assert callable(media_asset_library.pick_assets) and callable(media.crypto_visuals.build_coin_badges_html) and callable(media.storyboard.normalize_storyboard) and callable(media.slide_design.normalize_slide_design) and callable(media.visual_composition.build_visual_panel_markup)"
+          python -c "import media.visual_timeline; import media_asset_library, media.crypto_visuals, media.storyboard, media.story_visual_query, media.slide_design, media.visual_composition; assert callable(media_asset_library.pick_assets) and callable(media.crypto_visuals.build_coin_badges_html) and callable(media.storyboard.normalize_storyboard) and callable(media.slide_design.normalize_slide_design) and callable(media.visual_composition.build_visual_panel_markup)"
           python -c "from media.story_subtitles import fmt_ass as story_fmt_ass; assert story_fmt_ass(1.0) == '0:00:01.00'"
           python -c "from media.visual_qa import audit_rendered_scene_relevance, analyze_rendered_video; assert callable(audit_rendered_scene_relevance) and callable(analyze_rendered_video)"
           python -c "from media.emotional_reactions import build_reaction_intervals, write_reaction_report; assert callable(build_reaction_intervals) and callable(write_reaction_report)"
