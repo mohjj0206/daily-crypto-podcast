@@ -86,5 +86,16 @@ class VisualQuality2Tests(unittest.TestCase):
         self.assertIn("else 520 * scale", source)
 
 
+    def test_rejects_caption_without_explicit_safe_position(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "captions.ass"
+            path.write_text(_ass([
+                "Dialogue: 0,0:00:01.00,0:00:02.00,Main,,0,0,0,,沒有位置標記"
+            ]), encoding="utf-8")
+            result = inspect_ass(path)
+        self.assertEqual(result["status"], "failed")
+        self.assertIn("subtitle_position_missing", {item["code"] for item in result["errors"]})
+
+
 if __name__ == "__main__":
     unittest.main()
