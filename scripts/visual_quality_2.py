@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import argparse
+import csv
+import io
 import json
 import os
 import re
@@ -103,9 +105,65 @@ def export_review_frames(video_path, output_dir, *, sample_count=8):
     return {"duration_seconds": round(duration, 3), "sample_count": len(frames), "frames": frames}
 
 
+def _ocr_review_frame(frame_path, *, width=1920, height=1080):
+    """Record actual final-frame text boxes and detect multiple caption rows in the footer."""
+    result = {"available": False, "text_items": [], "footer_text_rows": 0, "edge_hits": []}
+    try:
+        completed = subprocess.run(
+            ["tesseract", frame_path, "stdout", "-l", "chi_tra+eng", "--psm", "11", "tsv"],
+            check=True, capture_output=True, text=True, timeout=45,
+        )
+        rows = csv.DictReader(io.StringIO(completed.stdout), delimiter="\\t")
+        footer_centers = []
+        for row in rows:
+            if row.get("level") != "5" or not (row.get("text") or "").strip():
+                continue
+            try:
+                confidence = float(row.get("conf", "-1"))
+                left, top = int(row["left"]), int(row["top"])
+                box_width, box_height = int(row["width"]), int(row["height"])
+            except (TypeError, ValueError, KeyError):
+                continue
+            if confidence < 35 or box_width <= 0 or box_height <= 0:
+                continue
+            item = {
+                "text": row["text"].strip(), "confidence": round(confidence, 1),
+                "bbox": [left, top, left + box_width, top + box_height],
+            }
+            result["text_items"].append(item)
+            if left < 8 or top < 8 or left + box_width > width - 8 or top + box_height > height - 8:
+                result["edge_hits"].append(item)
+            center_y = top + box_height / 2
+            if top >= int(height * 0.80):
+                footer_centers.append(center_y)
+        grouped = []
+        for center in sorted(footer_centers):
+            if not grouped or center - grouped[-1][-1] > 18:
+                grouped.append([center])
+            else:
+                grouped[-1].append(center)
+        result["footer_text_rows"] = len(grouped)
+        result["available"] = True
+        result["multiple_footer_text_rows"] = len(grouped) > 1
+    except (OSError, subprocess.SubprocessError):
+        result["warning"] = "tesseract_unavailable"
+    return result
+
+
 def run_visual_quality(pipeline, video_path, subtitle_path, output_dir):
     subtitle = inspect_ass(subtitle_path)
     frames = export_review_frames(video_path, output_dir)
+    for frame in frames["frames"]:
+        frame["ocr"] = _ocr_review_frame(frame["path"])
+    ocr_available = [frame["ocr"] for frame in frames["frames"] if frame["ocr"]["available"]]
+    possible_duplicate_caption_frames = [
+        index + 1 for index, frame in enumerate(frames["frames"])
+        if frame["ocr"].get("multiple_footer_text_rows")
+    ]
+    ocr_edge_frames = [
+        index + 1 for index, frame in enumerate(frames["frames"])
+        if frame["ocr"].get("edge_hits")
+    ]
     report = {
         "schema_version": 2,
         "pipeline": pipeline,
@@ -113,10 +171,16 @@ def run_visual_quality(pipeline, video_path, subtitle_path, output_dir):
         "subtitle_file": subtitle_path,
         "subtitle": subtitle,
         "frame_review": frames,
-        "status": "failed" if subtitle["status"] != "passed" else "passed",
+        "ocr_review": {
+            "available_frame_count": len(ocr_available),
+            "possible_duplicate_caption_frames": possible_duplicate_caption_frames,
+            "text_edge_frames": ocr_edge_frames,
+            "method": "Tesseract OCR bounding boxes on clean MP4 frames; visual findings are evidence for review, not semantic proof",
+        },
+        "status": "failed" if subtitle["status"] != "passed" or possible_duplicate_caption_frames else "passed",
         "limitations": [
             "Frame extraction verifies clean source frames and creates human-review evidence.",
-            "OCR/semantic judgement of chart overlap, brand composition and B-roll occlusion is not inferred from player UI or low-resolution luma metrics.",
+            Chart semantic correctness, brand aesthetics and B-roll content relevance still require review of the exported frame evidence.",
         ],
     }
     Path("visual_quality_2_report.json").write_text(
