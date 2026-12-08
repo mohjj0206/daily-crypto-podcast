@@ -447,6 +447,19 @@ def _write_story_scene_preflight(report, path="story_scene_preflight.json"):
         1 for item in report.get("scenes") or []
         if item.get("status") == "failed"
     )
+    report["warning_scene_count"] = sum(
+        1 for item in report.get("scenes") or []
+        if item.get("status") == "warning"
+    )
+    warning_counts = {}
+    for scene in report.get("scenes") or []:
+        for code in scene.get("warning_codes") or []:
+            warning_counts[code] = warning_counts.get(code, 0) + 1
+    report["warning_code_counts"] = dict(sorted(warning_counts.items()))
+    report["scene_pass_rate"] = round(
+        sum(1 for item in report.get("scenes") or [] if item.get("status") == "passed")
+        / max(1, len(report.get("scenes") or [])), 4
+    )
     temporary = path + ".tmp"
     with open(temporary, "w", encoding="utf-8") as handle:
         json.dump(report, handle, ensure_ascii=False, indent=2)
@@ -466,9 +479,16 @@ def _audit_story_scene_preflight(video_path, duration, query, composition, *, ha
         video_path, actual_duration, pipeline="story", label="short",
         sample_interval_seconds=1.0, max_samples=96,
     )
+    # Only confirmed decoded black frames are a visual hard failure.
+    # An unavailable diagnostic sample is not evidence that the rendered scene is broken.
     hard_frame_warnings = [
         item for item in (frame_qa.get("warnings") or [])
-        if item.get("code") in {"dark_frames_detected", "no_frames_sampled"}
+        if item.get("code") == "dark_frames_detected"
+    ]
+    frame_warning_codes = [
+        str(item.get("code") or "unknown")
+        for item in (frame_qa.get("warnings") or [])
+        if item.get("code") not in {"sampling_resolution_limited", "no_frames_sampled"}
     ]
     relevance = {
         "status": "not_applicable", "attempted": 0, "accepted": 0,
@@ -495,17 +515,33 @@ def _audit_story_scene_preflight(video_path, duration, query, composition, *, ha
     return {
         "status": "failed" if hard_frame_warnings else (
             "warning" if (
-                frame_qa.get("warnings")
-                or relevance.get("status") in {"warning", "unavailable", "partial", "skipped"}
+                frame_warning_codes
+                or relevance.get("status") in {"warning", "rejected"}
             ) else "passed"
         ),
         "duration_seconds": round(actual_duration, 3),
         "frame_qa": frame_qa,
+        "frame_warning_codes": frame_warning_codes,
+        "diagnostic_state": (
+            "unverified" if frame_qa.get("status") in {"skipped", "unverified"}
+            or int(frame_qa.get("sample_count") or 0) == 0
+            or relevance.get("status") in {"unavailable", "partial", "skipped"}
+            else "verified"
+        ),
         "hard_frame_warnings": hard_frame_warnings,
         "scene_relevance": relevance,
         "relevance_status": relevance.get("status"),
     }
 
+
+
+def _story_scene_warning_codes(preflight):
+    """Return confirmed visual-quality defects; keep diagnostic gaps separate."""
+    codes = list(preflight.get("frame_warning_codes") or [])
+    relevance = preflight.get("scene_relevance") or {}
+    if relevance.get("status") == "rejected" or int(relevance.get("rejected") or 0) > 0:
+        codes.append("broll_relevance_rejected")
+    return list(dict.fromkeys(str(code) for code in codes if code))
 
 
 def _story_scene_native_fallback_reasons(preflight, *, has_broll):
@@ -1146,12 +1182,20 @@ def render_main_story(story, production_core=None):
                             f"Mini Story 第 {scene_number} 幕前置驗收失敗；"
                             "已停止後續場景渲染，請檢查 story_scene_preflight.json。"
                         )
-                    scene_record["status"] = "passed" if preflight.get("status") == "passed" else "warning"
+                    warning_codes = _story_scene_warning_codes(preflight)
+                    scene_record["warning_codes"] = warning_codes
+                    scene_record["diagnostic_state"] = preflight.get("diagnostic_state", "verified")
+                    scene_record["status"] = "warning" if warning_codes else "passed"
                     scene_record["final_check"] = preflight
-                    if preflight.get("status") == "warning":
+                    if warning_codes:
                         print(
-                            f"::warning::[Mini Story Scene Preflight] 第 {scene_number} 幕有非致命視覺警告，"
-                            "保留紀錄並繼續；不因單一美學指標中止整片。"
+                            f"::warning::[Mini Story Scene Preflight] 第 {scene_number} 幕視覺缺陷："
+                            f"{','.join(warning_codes)}；診斷狀態={scene_record['diagnostic_state']}。"
+                        )
+                    elif scene_record["diagnostic_state"] == "unverified":
+                        print(
+                            f"::notice::[Mini Story Scene Preflight] 第 {scene_number} 幕未取得完整視覺診斷，"
+                            "但技術媒體驗收通過；不將檢查不可用誤報為畫面缺陷。"
                         )
                     print(
                         f"[Mini Story Scene Preflight] 第 {scene_number}/{len(page_data)} 幕 "

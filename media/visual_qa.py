@@ -6,8 +6,8 @@ import subprocess
 import tempfile
 
 
-FRAME_WIDTH = 96
-FRAME_HEIGHT = 54
+FRAME_WIDTH = 160
+FRAME_HEIGHT = 90
 FRAME_BYTES = FRAME_WIDTH * FRAME_HEIGHT * 3
 
 # Each format keeps its own editorial rhythm. These are sampling cadences,
@@ -135,10 +135,14 @@ def analyze_frame_samples(frame_bytes, *, width=FRAME_WIDTH, height=FRAME_HEIGHT
             "message": "連續或占比明顯的近乎全黑畫面，需要修正",
         })
     if len(differences) >= 3 and duplicate_ratio >= stall_ratio_threshold:
-        warnings.append({
-            "code": "visual_stall_suspected", "count": duplicate_count,
+        # An episode-wide ratio cannot distinguish slow pans/holds from a
+        # continuous freeze. Keep it as context; only a sustained consecutive
+        # run is promoted to a visual warning by analyze_rendered_video().
+        observations.append({
+            "code": "high_near_duplicate_ratio",
+            "count": duplicate_count,
             "ratio": round(duplicate_ratio, 4),
-            "message": "多數相鄰抽樣影格幾乎相同，可能存在長時間靜止畫面",
+            "message": "整體相鄰影格相似度偏高；需搭配連續靜止時長判斷，不單獨視為停格缺陷",
         })
 
     return {
@@ -210,11 +214,11 @@ def analyze_rendered_video(path, duration_seconds, *, pipeline="unknown", label=
         still_limit = _still_run_warning_threshold(profile, effective_interval)
         sampling_limited = effective_interval > interval + 0.001
         if sampling_limited:
-            metrics["warnings"].append({
+            metrics.setdefault("observations", []).append({
                 "code": "sampling_resolution_limited",
                 "requested_interval_seconds": round(interval, 3),
                 "actual_interval_seconds": round(effective_interval, 3),
-                "message": "影片長度超出目前抽樣上限可維持的解析度；本次停格檢查的偵測能力受限",
+                "message": "影片長度超出抽樣上限可維持的解析度；這代表檢查能力受限，不代表畫面本身有缺陷",
             })
         if still_run_seconds >= still_limit:
             metrics["warnings"].append({
@@ -238,6 +242,10 @@ def analyze_rendered_video(path, duration_seconds, *, pipeline="unknown", label=
         metrics["warning_count"] = len(metrics["warnings"])
         if metrics["warnings"]:
             metrics["status"] = "warning"
+        elif metrics.get("sample_count", 0) == 0:
+            metrics["status"] = "unverified"
+        else:
+            metrics["status"] = "ok"
         return metrics
     except (OSError, subprocess.SubprocessError, ValueError) as error:
         return {
