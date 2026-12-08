@@ -84,7 +84,7 @@ class RevideoPixelAuditTests(unittest.TestCase):
         self.assertEqual(result["ocr_metric_word_count"], 2)
 
     def test_high_confidence_text_near_edge_still_fails_layout(self):
-        edge_tsv = TSV + "5\t1\t1\t1\t1\t1\t3\t0\t100\t80\t32\t92.0\t重要資訊\n"
+        edge_tsv = TSV + "5\t1\t1\t1\t1\t3\t0\t100\t80\t32\t92.0\t重要資訊\n"
         with tempfile.TemporaryDirectory() as directory:
             video = Path(directory) / "scene.mp4"
             video.write_bytes(b"test-video")
