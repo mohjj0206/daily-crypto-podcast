@@ -19,6 +19,44 @@ class VisualDirectorTests(unittest.TestCase):
             self.assertEqual(direction["reveal_motion"], expected_motion)
             self.assertIn(direction["motion"], {"slow_zoom_in", "slow_zoom_out", "pan_left", "pan_right", "pan_up", "pan_down", "parallax"})
 
+    def test_structured_content_overrides_generic_model_layout_labels(self):
+        cases = [
+            (
+                {"big": "Ethereum 與 Tron 供給", "layout": "comparison",
+                 "metrics": [{"label": "ETH", "value": "$120B"}]},
+                "data",
+            ),
+            (
+                {"big": "費用如何回到代幣", "layout": "evidence",
+                 "flow_steps": ["支付 Gas", "費用分配", "代幣價值捕捉"]},
+                "process",
+            ),
+            (
+                {"big": "市場事件演進", "layout": "evidence",
+                 "events": [{"date": "2024"}, {"date": "2025"}]},
+                "timeline",
+            ),
+            (
+                {"big": "優勢與風險", "layout": "evidence",
+                 "left_points": ["低成本"], "right_points": ["流動性風險"]},
+                "comparison",
+            ),
+        ]
+        for scene, expected in cases:
+            with self.subTest(scene=scene["big"]):
+                self.assertEqual(build_scene_visual_direction(scene)["visual_type"], expected)
+
+    def test_metrics_and_chart_data_are_not_hidden_by_generic_comparison_label(self):
+        scene = {
+            "big": "主要公鏈穩定幣供給",
+            "layout": "comparison",
+            "metrics": [{"label": "Ethereum", "value": "$127B"}],
+            "chart": {"labels": ["Ethereum", "Tron"], "values": [127, 92]},
+        }
+        direction = build_scene_visual_direction(scene)
+        self.assertEqual(direction["visual_type"], "data")
+        self.assertEqual(direction["layout"], "metrics")
+
     def test_apply_only_adds_metadata_and_never_changes_narration(self):
         scenes = [{
             "big": "量子威脅",

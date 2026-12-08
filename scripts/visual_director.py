@@ -60,10 +60,33 @@ def _canonical_layout(scene, text):
         "news_highlight": "evidence",
     }
     hint = aliases.get(hint, hint)
+
+    # Treat generic model labels as hints, not immutable instructions. The
+    # previous early return made 11/15 evidence and 4/15 comparison labels
+    # dominate even when the scene actually contained metric cards or charts.
+    has_comparison_sides = any(
+        scene.get(key) for key in (
+            "left_points", "right_points", "compare_positive", "compare_risk",
+        )
+    )
+    if scene.get("chart") or scene.get("chart_spec") or scene.get("chart_path"):
+        return "data"
+    if scene.get("flow_steps") or scene.get("steps"):
+        return "process"
+    if scene.get("events") or scene.get("timeline_events"):
+        return "timeline"
+    if scene.get("metrics") and not has_comparison_sides:
+        return "data"
+    if has_comparison_sides:
+        return "comparison"
+    if re.search(r"(?:19|20)\d{2}年|\d{1,2}月\d{1,2}日|此前|隨後|之後|演進|歷程|時間線", text):
+        return "timeline"
+    if any(word in text for word in ("流程", "步驟", "如何運作", "首先", "接著", "最後", "資金流向", "運作機制", "費用如何", "傳導機制")):
+        return "process"
+    if any(word in text for word in ("比較", "對比", "差異", "相較", "優劣", "取決於", " versus ", " vs ")):
+        return "comparison"
     if hint in {"timeline", "process", "comparison", "data", "evidence", "quote"}:
         return hint
-    if scene.get("chart") or scene.get("chart_spec") or scene.get("chart_path") or scene.get("metrics"):
-        return "data"
     if re.search(r"(?:19|20)\d{2}年|\d{1,2}月\d{1,2}日|此前|隨後|之後|演進|歷程|時間線", text):
         return "timeline"
     if any(word in text for word in ("流程", "步驟", "如何運作", "首先", "接著", "最後", "資金流向", "運作機制")):
@@ -72,8 +95,6 @@ def _canonical_layout(scene, text):
         return "comparison"
     if any(word in text for word in ("來源", "證據", "研究指出", "報告顯示", "數據顯示", "根據")):
         return "evidence"
-    if scene.get("flow_steps"):
-        return "process"
     if scene.get("lines"):
         return "evidence"
     return "quote"
