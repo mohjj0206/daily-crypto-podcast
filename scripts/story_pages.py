@@ -64,6 +64,22 @@ def build_pages(
             "transition": slide.get("transition") or "",
             "dialogue": slide.get("dialogue") or [],
         })
+        # Preserve the complete authored visual brief. Revideo consumes these
+        # fields to build data cards, timelines, process flows, evidence panels
+        # and two-sided comparisons. Dropping them here collapsed rich source
+        # scenes into generic title/body slides.
+        for content_key in (
+            "title", "body", "summary", "takeaway", "headline", "quote",
+            "source", "source_name", "source_sections", "supporting_points",
+            "highlights", "cards", "ticker_items", "steps", "events",
+            "timeline_events", "left_points", "right_points",
+            "compare_positive", "compare_risk", "compare_positive_label",
+            "compare_risk_label", "chart_spec", "chart_path",
+            "visual_elements", "evidence_facts", "source_citations",
+            "counterpoint", "alternative_scenarios", "watchlist",
+        ):
+            if content_key in slide:
+                pages[-1][content_key] = slide[content_key]
         # Preserve NotebookLM Studio identity, score and provenance across
         # the story -> render-page boundary.
         for metadata_key in (
