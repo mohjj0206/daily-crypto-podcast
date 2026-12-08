@@ -642,3 +642,13 @@
 3. 再拆 `media/slide_renderer.py` 的模板層、`media/main_renderer.py` 的流程協調層、`build_special_topic.py` 的 orchestrator，並逐步收斂 `presentation.py`／`script_writer.py` 的 compatibility facade。
 4. 每一層拆分需有純函式測試、import smoke、既有行為 contract；不得同時改變主持人動畫、字幕時間軸、B-roll 選擇策略、版型、音訊或上傳語意。
 5. 不以行數、檔案數或 PR 數作為效能成果；以實際 stage telemetry、相同輸入的 render duration、CPU／記憶體與素材命中品質比較為準。
+
+
+## 50. 共用文字／TTS 政策與簡報規劃分層（2026-12-08）
+
+- 將原本集中在 `presentation.py` 的共用中文數字正規化、主持人名稱修正、禁忌詞清理、情緒判斷、TTS 發音轉換、SSML 生成及數字安全字幕切行，抽出至 `scripts/voice_text.py`。
+- `presentation.py` 保留原有公開及相容名稱，從新模組 re-export；Daily、Mini Story、Special Topic 與既有第三方呼叫端不需要一次改寫，避免改變字幕／語音行為。
+- `presentation.py` 從 1,136 行降至約 850 行；新模組約 341 行。這是責任分層，不是刪掉原有功能。
+- `validate.yml` 加入新模組 py_compile 與 import smoke；新增 `tests/test_voice_text.py`，驗證相容 API、主持人名字與中文數字、百分比讀法，以及 uniform SSML 不覆寫既有 speaking rate。
+- 新模組不 import `presentation.py`，避免 circular import；`presentation.py` 仍 re-export `EXCLUDED_PLATFORMS`、`EXCLUDED_TERMS`、`_NUMBER` 與原有函式名稱。
+- 本節是程式碼分層記錄；實際是否無行為回歸，以 PR 最新 head 的完整 unittest、compile 與 import smoke 為準。

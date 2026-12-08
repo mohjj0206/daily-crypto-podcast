@@ -1,5 +1,4 @@
 """播報層共用格式、禁忌詞與 SSML。畫面與口播只走這裡，不在各檔各寫一套。"""
-import html
 import re
 from scripts.formatting import (
     format_coin_price,
@@ -9,39 +8,24 @@ from scripts.formatting import (
     format_usd_price,
     round_usd,
 )
+from scripts.voice_text import (
+    EXCLUDED_PLATFORMS,
+    EXCLUDED_TERMS,
+    _EMOTION,
+    _EMOTION_TAG,
+    _NUMBER,
+    _WRONG_DOG_NAME,
+    build_ssml_inner,
+    display_text,
+    infer_emotion,
+    normalize_chinese_numerals,
+    pronounce_for_tts,
+    sanitize_text,
+    split_keeping_numbers,
+    strip_bracket_tags,
+)
 
-# 增刪平台、媒體與禁忌詞只改這一份。較長的詞要排在前面，避免短詞先切掉長詞。
-EXCLUDED_PLATFORMS = [
-    "動區動趨",
-    "BlockTempo",
-    "Cointelegraph",
-    "CoinDesk",
-    "The Block",
-    "Blockcast",
-    "Decrypt",
-    "Bloomberg",
-    "Reuters",
-    "區塊客",
-    "鏈新聞",
-    "彭博",
-    "路透",
-    "動區",
-    "幣安",
-    "Binance",
-    "Coinbase",
-    "Bybit",
-    "Bitget",
-    "Kraken",
-    "Uniswap",
-    "火幣",
-    "HTX",
-    "OKX",
-    "HODLer",
-    "HODL",
-    "AI",
-]
 
-EXCLUDED_TERMS = list(EXCLUDED_PLATFORMS)
 
 # 全片強制深邃暗底：注入到所有投影片 HTML 最頂端，避免網頁載入空檔露出
 # 瀏覽器預設白底造成「整片反白」。從第 0 秒到最後一秒都維持護眼暗底。
@@ -64,20 +48,7 @@ def dark_css(has_broll=False):
     """依該頁是否有 B-Roll 底片，回傳透明或實心暗底的頂層 CSS。"""
     return GLOBAL_TRANSPARENT_CSS if has_broll else GLOBAL_DARK_CSS
 
-# 男主播唯一名稱為「比特汪」。任何「位元汪／位元犬」等錯誤譯名一律強制修正。
-_WRONG_DOG_NAME = re.compile(r"位元[汪犬]")
 
-# B 方案：一般分析接近 1.2x；重要數據與嚴肅風險保留較長閱讀／理解節奏。
-# 速度與音高／停頓一起調整，避免只加快語速卻失去角色情緒。
-_EMOTION = {
-    "excited": {"rate": "120%", "pitch": "+4.0st", "break": "90ms"},
-    "serious": {"rate": "104%", "pitch": "-2.8st", "break": "360ms"},
-    "data": {"rate": "102%", "pitch": "-0.5st", "break": "310ms"},
-    "analytical": {"rate": "120%", "pitch": "+1.2st", "break": "190ms"},
-    "debate": {"rate": "112%", "pitch": "+3.4st", "break": "100ms"},
-}
-_EMOTION_TAG = re.compile(r"\[(excited|serious|data|analytical|debate)\]")
-_NUMBER = re.compile(r"\$?\d{1,3}(?:,\d{3})+(?:\.\d+)?%?|\$?\d+(?:\.\d+)?%?")
 
 
 def tutorial_badge(ep_id):
@@ -775,9 +746,7 @@ def build_tutorial_cards(sections, lesson=None):
 
 # 金融數據格式集中於 scripts.formatting；此處匯入以保留舊呼叫介面。
 
-def strip_bracket_tags(text):
-    """畫面、字幕與縮圖不得留下 [serious] 這類控制標籤。"""
-    return re.sub(r"\[[^\]]*\]", "", str(text or "")).strip()
+
 
 
 def fit_complete_phrase(text, low, high, fallback):
@@ -854,282 +823,27 @@ def limit_slide_body(body):
     return "\n".join(condensed)
 
 
-_CN_DIGIT_MAP = {
-    "零": "0", "〇": "0", "一": "1", "二": "2", "兩": "2", "三": "3",
-    "四": "4", "五": "5", "六": "6", "七": "7", "八": "8", "九": "9",
-}
-_CN_NUMBER_CHARS = "零〇一二兩三四五六七八九十百千"
 
 
-def _chinese_number_to_int(token):
-    """將明確的中文數字片段轉為整數；純數字序列保留逐位讀法。"""
-    raw = str(token or "")
-    if not raw:
-        return None
-    if all(char in _CN_DIGIT_MAP for char in raw):
-        return int("".join(_CN_DIGIT_MAP[char] for char in raw))
-    section = 0
-    number = 0
-    units = {"十": 10, "百": 100, "千": 1000}
-    for char in raw:
-        if char in _CN_DIGIT_MAP:
-            number = int(_CN_DIGIT_MAP[char])
-        elif char in units:
-            unit = units[char]
-            section += (number if number else 1) * unit
-            number = 0
-        else:
-            return None
-    return section + number
 
 
-def normalize_chinese_numerals(text):
-    """字幕與簡報中的中文數字轉為阿拉伯數字，避免零點五八七等寫法。"""
-    value = str(text or "")
-    digit_chars = "零〇一二兩三四五六七八九"
-
-    percent_pattern = re.compile(
-        rf"百分之([{_CN_NUMBER_CHARS}]+)(?:點([{digit_chars}]+))?"
-    )
-
-    def percent_replacement(match):
-        whole = _chinese_number_to_int(match.group(1))
-        if whole is None:
-            return match.group(0)
-        fraction = match.group(2)
-        return (
-            f"{whole}.{''.join(_CN_DIGIT_MAP[ch] for ch in fraction)}%"
-            if fraction else f"{whole}%"
-        )
-
-    value = percent_pattern.sub(percent_replacement, value)
-
-    decimal_pattern = re.compile(
-        rf"([{_CN_NUMBER_CHARS}]+)點([{digit_chars}]+)"
-    )
-
-    def decimal_replacement(match):
-        whole = _chinese_number_to_int(match.group(1))
-        fraction = "".join(_CN_DIGIT_MAP[ch] for ch in match.group(2))
-        return f"{whole}.{fraction}" if whole is not None else match.group(0)
-
-    value = decimal_pattern.sub(decimal_replacement, value)
-
-    unit_pattern = re.compile(
-        rf"([{_CN_NUMBER_CHARS}]+)(?=(?:年|月|日|枚|顆|美元|倍|週|周|天|小時|分鐘|秒|個|次|位|項|家|筆|%))"
-    )
-
-    def unit_replacement(match):
-        number = _chinese_number_to_int(match.group(1))
-        return str(number) if number is not None else match.group(0)
-
-    return unit_pattern.sub(unit_replacement, value)
 
 
-def sanitize_text(text):
-    """腳本、字幕、簡報共用的後處理：角色名、禁忌詞、台幣字樣。"""
-    cleaned = strip_bracket_tags(text)
-    for wrong, right in (
-        ("比特王", "比特汪"),
-        ("比特旺", "比特汪"),
-        ("比特網", "比特汪"),
-        ("位元汪", "比特汪"),
-        ("位元犬", "比特汪"),
-        ("以太貓", "以太喵"),
-        ("以太猫", "以太喵"),
-    ):
-        cleaned = cleaned.replace(wrong, right)
-    cleaned = _WRONG_DOG_NAME.sub("比特汪", cleaned)
-    cleaned = re.sub(r"\bHODLers?\b", "長期持有者", cleaned, flags=re.I)
-    cleaned = re.sub(r"\bHODL\b", "長期持有", cleaned, flags=re.I)
-    for term in sorted(EXCLUDED_PLATFORMS, key=len, reverse=True):
-        if term.lower() in {"hodl", "hodler", "ai"}:
-            continue
-        cleaned = re.sub(re.escape(term), "公開資訊", cleaned, flags=re.I)
-    cleaned = re.sub(r"(?<![A-Za-z])AI(?![A-Za-z])", "自動化", cleaned)
-    cleaned = re.sub(r"(?:新台幣|台幣)", "美元", cleaned)
-    cleaned = re.sub(r"NT\$\s*", "$", cleaned)
-    cleaned = re.sub(r"\bTWD\b", "USD", cleaned, flags=re.I)
-    cleaned = re.sub(r"(公開資訊\s*){2,}", "公開資訊", cleaned)
-    cleaned = re.sub(r"第\s*\d+\s*則\s*新聞", "最新消息", cleaned)
-    cleaned = re.sub(r"新聞\s*\d+[、：:，]?", "最新消息", cleaned)
-    cleaned = re.sub(r"(?:本|這|該)?新聞\s*[一二三四五六七八九十\d]+", "最新消息", cleaned)
-    cleaned = normalize_chinese_numerals(cleaned)
-    return re.sub(r"[ \t]{2,}", " ", cleaned).strip()
 
 
-def display_text(text):
-    return sanitize_text(text)
 
 
-def infer_emotion(raw):
-    """依語意判斷嚴肅、驚喜、質疑或分析語氣。"""
-    found = _EMOTION_TAG.findall(raw)
-    if found:
-        return found[0]
-    if re.search(r"下跌|暴跌|回撤|跌破|下殺|風險|謹慎|浮虧|恐慌|走弱|"
-                 r"警訊|警告|不代表|未必|尚未|代價|損失|漏洞|攻擊", raw):
-        return "serious"
-    # 先判斷修辭語氣，再判斷數字；否則帶有數字的反問／突破句會被一律念成數據報告。
-    if re.search(r"難道|真的嗎|問題是|可是|但是|反過來|為什麼|憑什麼|"
-                 r"質疑|矛盾|反例|究竟|嗎[？?]?$|呢[？?]?$", raw):
-        return "debate"
-    if re.search(r"上漲|大漲|上攻|突破|站上|強勢|反彈|走強|"
-                 r"驚人|令人驚訝|令人震驚|出乎意料|沒想到|難以置信|意外|超出預期|創紀錄|新高|暴增|飆升", raw):
-        return "excited"
-    # 純數據句才使用 data 語氣，避免數字關鍵詞蓋過句子的情緒與重點。
-    if re.search(r"\d+(?:\.\d+)?\s*(?:%|美元|美金|倍|年|月|日|萬|億)?|"
-                 r"數據|指標|百分比|均線|市值|成交量|費用率|年化|供給量|流通量", raw):
-        return "data"
-    return "analytical"
 
 
-def pronounce_for_tts(text):
-    """將百分比與小數轉成明確中文讀法，避免 TTS 吞掉小數尾數或百分號。"""
-    s = str(text or "")
-    if not s:
-        return s
-
-    digits = "零一二三四五六七八九"
-
-    def integer_spoken(value):
-        number = int(value)
-        if number == 0:
-            return "零"
-        if number < 10:
-            return digits[number]
-        if number < 20:
-            return "十" + (digits[number % 10] if number % 10 else "")
-        if number < 100:
-            return digits[number // 10] + "十" + (digits[number % 10] if number % 10 else "")
-        if number < 10000:
-            units = ("", "十", "百", "千")
-            parts = []
-            zero_pending = False
-            for unit_index in range(3, -1, -1):
-                digit = (number // (10 ** unit_index)) % 10
-                if digit:
-                    if zero_pending:
-                        parts.append("零")
-                        zero_pending = False
-                    parts.append(digits[digit] + units[unit_index])
-                elif parts and number % (10 ** unit_index):
-                    zero_pending = True
-            return "".join(parts)
-        return str(number)
-
-    def decimal_spoken(value):
-        whole, fraction = value.split(".", 1)
-        return integer_spoken(whole) + "點" + "".join(digits[int(ch)] for ch in fraction)
-
-    def percent_spoken(match):
-        value = match.group(1).replace(",", "")
-        spoken = decimal_spoken(value) if "." in value else integer_spoken(value)
-        return "百分之" + spoken
-
-    # Handle the complete percentage first: 46.75% -> 百分之四十六點七五.
-    s = re.sub(r"(?<![\d.])(\d[\d,]*(?:\.\d+)?)\s*%", percent_spoken, s)
-
-    def ratio_spoken(match):
-        left, right = match.group(1), match.group(2)
-        left = decimal_spoken(left) if "." in left else integer_spoken(left)
-        right = decimal_spoken(right) if "." in right else integer_spoken(right)
-        return f"{left}比{right}"
-
-    s = re.sub(r"(?<!\d)(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)(?!\d)", ratio_spoken, s)
-    s = re.sub(
-        r"(?<![\d.])(\d+\.\d+)(?![\d.])",
-        lambda match: decimal_spoken(match.group(1)),
-        s,
-    )
-    return s
-
-def build_ssml_inner(text, uniform_audio_rate=False):
-    """Build emotion-aware SSML; Daily can leave rate control to audioConfig."""
-    raw = str(text or "")
-    rendered = []
-
-    def render_clause(clause, explicit_emotion):
-        emotion = explicit_emotion or infer_emotion(clause)
-        spoken = sanitize_text(clause)
-        if not spoken:
-            return
-        spoken = _NUMBER.sub(
-            lambda match: match.group(0).replace(",", "").replace("$", ""), spoken
-        )
-        spoken = html.escape(spoken, quote=False)
-        spoken = re.sub(
-            r"(\d{3,}(?:\.\d+)?|\d+\.\d+)",
-            r'<break time="160ms"/><emphasis level="moderate"><say-as interpret-as="cardinal">\1</say-as></emphasis>',
-            spoken,
-        )
-        spoken = re.sub(
-            r"(關鍵在於|真正重要的是|不能忽略|核心問題|"
-            r"但這不代表|反過來看|值得注意的是|最重要的是|"
-            r"原因在於|真正的問題|換句話說|需要注意的是)",
-            r'<emphasis level="strong">\1</emphasis>',
-            spoken,
-        )
-        # 反問句與疑問句要有可聽見的句尾抬升；仍保留每句統一 1.2x 的速度。
-        is_question = bool(re.search(r"(?:嗎|呢|為什麼|難道)[？?]?$|[？?]$", clause.strip()))
-        style = _EMOTION[emotion]
-        pitch = "+2.0st" if is_question and emotion != "debate" else style["pitch"]
-        prosody = (
-            f'<prosody pitch="{pitch}">'
-            if uniform_audio_rate else
-            f'<prosody rate="{style["rate"]}" pitch="{pitch}">'
-        )
-        spoken = re.sub(r"([，、])", r'\1<break time="110ms"/>', spoken)
-        spoken = re.sub(r"([。！？!?])", r'\1<break time="240ms"/>', spoken)
-        rendered.append(
-            prosody + f'<break time="{style["break"]}"/>{spoken}</prosody>'
-        )
-
-    for paragraph in raw.splitlines() or [raw]:
-        paragraph = paragraph.strip()
-        if not paragraph:
-            continue
-        active_emotion = None
-        # Split at every explicit marker, not only at the beginning of a line.
-        # The active marker remains in force until another marker appears.
-        segments = _EMOTION_TAG.split(paragraph)
-        for index, segment in enumerate(segments):
-            if not segment:
-                continue
-            if index % 2 == 1:
-                active_emotion = segment
-                continue
-            clauses = [
-                part for part in re.split(r"(?<=[。！？!?；;])", segment)
-                if part.strip()
-            ]
-            if not clauses and segment.strip():
-                clauses = [segment]
-            for clause in clauses:
-                render_clause(clause, active_emotion)
-    return "".join(rendered)
 
 
-def split_keeping_numbers(segment, limit=20):
-    """字幕斷行不得切斷完整數字。"""
-    tokens = re.findall(
-        r"\$?\d{1,3}(?:,\d{3})+(?:\.\d+)?%?|\$?\d+(?:\.\d+)?%?|[A-Za-z]{2,10}|\s+|\S",
-        segment,
-    )
-    lines = []
-    current = ""
-    for token in tokens:
-        if len(token) > limit:
-            if current.strip():
-                lines.append(current.strip())
-            lines.append(token.strip())
-            current = ""
-            continue
-        if current and len(current) + len(token) > limit:
-            lines.append(current.strip())
-            current = token.lstrip()
-        else:
-            current += token
-    if current.strip():
-        lines.append(current.strip())
-    return lines or [segment.strip()]
+
+
+
+
+
+
+
+
+
+

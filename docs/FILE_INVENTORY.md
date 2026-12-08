@@ -30,7 +30,7 @@
 | `market_data.py` | 市場資料相容入口；實作分散於 `data/`。 |
 | `script_writer.py` | 每日腳本組裝相容入口；AI、企劃、文字與 metadata 工具分散於 `scripts/`。 |
 | `media_engine.py` | 共用媒體相容入口；實作分散於 `media/`。 |
-| `presentation.py` | 共用簡報版型、文字格式、旁白與視覺查詢。 |
+| `presentation.py` | 簡報規劃與版型相容入口；文字／SSML 政策委派至 `scripts/voice_text.py`，金融格式委派至 `scripts/formatting.py`。 |
 | `broll_engine.py` | Pixabay B-roll 查詢、語意篩選、下載、快取與素材清單。 |
 | `chart_maker.py` | 市場技術圖、DCA 圖與教學圖。 |
 | `daily_learner.py` | 標題去重、內容品質稽核、學習資料及每日歷史紀錄。 |
@@ -63,6 +63,7 @@
 | `scripts/story_schema.py` | Mini Story 文字、KPI、圖表與逐頁結構正規化。 |
 | `scripts/text.py` | 旁白、新聞摘要、標題及術語文字清理。 |
 | `scripts/formatting.py` | 幣價、美元、MVRV、百分比、比值與大型數字的共用顯示格式。 |
+| `scripts/voice_text.py` | 共用中文數字正規化、主持人名稱、禁忌詞、TTS 語氣／SSML 與字幕數字切行；`presentation.py` 保留舊 API re-export。 |
 | `scripts/tutorial.py` | 教學稿正規化、雙主持人台詞解析、圖卡 fallback 與快取。 |
 | `scripts/youtube_metadata.py` | YouTube 標題、說明欄與章節時間軸。 |
 | `scripts/__init__.py` | Python package 標記。 |
@@ -108,7 +109,8 @@
 | `tests/test_evergreen.py` | 常青課程選擇與進度回寫。 |
 | `tests/test_media_modules.py` | 媒體模組、字幕、時間軸與渲染 helper。 |
 | `tests/test_minimal_story_helpers.py` | Mini Story 流程 helper。 |
-| `tests/test_story_visual_query.py` | Mini Story B-roll 場景查詢的純函式／注入測試。 |\n| `tests/test_prebuilt_story.py` | Mini Story 預製片來源、章節、角色互動與頻道立場驗證。 |
+| `tests/test_story_visual_query.py` | Mini Story B-roll 場景查詢的純函式／注入測試。 |
+| `tests/test_voice_text.py` | 共用中文文字正規化、主持人名稱、TTS SSML 與舊 API 相容性。 |\n| `tests/test_prebuilt_story.py` | Mini Story 預製片來源、章節、角色互動與頻道立場驗證。 |
 | `tests/test_script_text.py` | 文字清理與正規化。 |
 | `tests/test_special_topic_helpers.py` | 單幣專題 provider 與選題邏輯。 |
 | `tests/test_story_research.py` | 研究稿章節、內容覆蓋與篇幅。 |
