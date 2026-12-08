@@ -593,13 +593,11 @@
 - Mini Story、Special Topic 與 Tutorial 主片／Shorts 新增逐句 voice delivery audit；Daily 保留原有報告。報告中的時長來自 TTS 後 ffprobe 實測值，供檢查語氣分布及時間軸輸入。
 
 
-## 47. Mini Story 舊生成路徑清理與相依套件分層（2026-12-08）
+## 48. 實際 Mini Story 渲染效能基線與主持人合成優化（2026-12-08）
 
-- 以目前正式入口的呼叫關係重新盤點 Mini Story：main() 只讀取 CHATGPT.TXT 與預製 CHATGPT_MINI_STORY.json，不再呼叫 RSS／Gemini 寫稿或逐幕濃縮。
-- 移除沒有正式呼叫者的舊 RSS gather_news()、Gemini build_story()／_build_story_prompt()、_build_custom_prompt()、舊逐幕濃縮 _condense_transcript_story() 及其僅供舊濃縮流程使用的字數配置 helper；保留目前仍在用的原稿章節驗證、預製 JSON 驗證、逐字稿長度與 TTS 前置檢查。
-- 同步移除只被舊路徑使用的 import，刪除只驗證已退出流程之舊程式碼的測試；保留預製 JSON、章節覆蓋、主持人互動、字幕、B-roll、TTS 與發布測試。
-- 將 notebooklm-py 與 PyMuPDF 從核心依賴拆至 requirements-notebooklm.txt。NotebookLM 問答與 Studio 使用延遲匯入，核心單元測試不需要這兩個套件；正式 Docker／production profile 仍會安裝，功能不會被停用。
-- 將 Mini Story 的 B-roll 場景查詢規則移至 media/story_visual_query.py，透過 callback 注入既有 presentation mapper；原入口保留相容函式名稱，避免改動既有呼叫端。
-- 更新 Docker build context allowlist、image build path trigger、production environment cache dependency 與 README／CI 文件。
-- 備份、人工研究原稿、帳本、歷史資料、主持人素材與影片流程未刪除；.dockerignore 原本就排除整個 repo context（只允許 Dockerfile 與依賴檔），因此備份資料不會被複製進 production image，也不會成為 Python import。
-- 驗收要求：全套 unittest、py_compile、import smoke、Docker production image build 與 NotebookLM optional dependency import smoke 必須在最新 commit 通過；尚未通過前不得宣稱完成。
+- 從 Run 47802999398 的 production_stage_timings.jsonl 量測：Workflow 3,106 秒；主片 1,395.37 秒。Avatar mux 860.79 秒、17 個 scene render 合計 988.41 秒、B-roll engine operation 19 次合計 470.58 秒。
+- 該 run 發生於 PR #304 Revideo production activation 之前；目前 Daily／Mini Story workflow 已設定 REVIDEO_ENABLED=true。舊 browser capture／motion capture 數據只作為歷史基線，不得宣稱是 Revideo 上線後的效能。
+- Avatar compositor 不依賴 Revideo，仍是重要耗時點：將 FFmpeg filter graph 從固定單執行緒改為 CPU 數量上限內的 bounded parallelism，預設最多 2 threads，並可用 AVATAR_FFMPEG_FILTER_THREADS 調整。
+- cat_think_nod_smug_ez.mp4 原先每個 reaction interval 各自開啟一份輸入；改為單一解碼來源 split 成多個 timestamped branches，保留每個事件時間軸與反應動畫。
+- 新增 filter thread policy、CPU cap 與 nod/smug split helper 測試；telemetry 記錄 filter_threads、nod_smug_decode_streams，待下一次核准的正式影片量測實際效能。
+- B-roll 搜尋／下載與 OpenCLIP 累計遠低於 reel operation 總耗時；後續優先檢查 clip preparation、ffprobe、FFmpeg reel assembly，不應直接增加網路並行或放寬素材相關性門檻。

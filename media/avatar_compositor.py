@@ -75,6 +75,31 @@ def _sample_reaction_intervals(items, limit):
     return [rows[index] for index in indexes]
 
 
+def _avatar_filter_threads():
+    """Use bounded FFmpeg filter parallelism, configurable for runner memory/CPU."""
+    cpu_count = max(1, int(os.cpu_count() or 1))
+    default_threads = max(1, min(2, cpu_count))
+    raw = os.getenv("AVATAR_FFMPEG_FILTER_THREADS", "").strip()
+    if not raw:
+        return default_threads
+    try:
+        requested = int(raw)
+    except (TypeError, ValueError):
+        return default_threads
+    return max(1, min(4, cpu_count, requested))
+
+
+def _cat_nod_smug_split_filter(input_index, branch_count):
+    """Fan out one decoded nod/smug source to all reaction intervals."""
+    count = max(0, int(branch_count or 0))
+    if not count:
+        return ""
+    outputs = "".join(
+        f"[cat_nod_smug_source_{index}]" for index in range(count)
+    )
+    return f"[{int(input_index)}:v]split={count}{outputs}"
+
+
 def mux_speaker_avatars(
     video_path,
     audio_path,
@@ -165,10 +190,13 @@ def mux_speaker_avatars(
             add_input(f"{speaker}_reaction", reaction_videos[speaker], True)
     cat_nod_smug_inputs = []
     if cat_nod_smug_available:
-        for index, _event in enumerate(cat_nod_smug_intervals):
-            input_name = f"cat_nod_smug_{index}"
-            add_input(input_name, "cat_think_nod_smug_ez.mp4", True)
-            cat_nod_smug_inputs.append(input_name)
+        # Decode the same reaction asset once; split the decoded stream into
+        # independent timestamped branches instead of opening N duplicate inputs.
+        add_input("cat_nod_smug_source", "cat_think_nod_smug_ez.mp4", True)
+        cat_nod_smug_inputs = [
+            f"cat_nod_smug_source_{index}"
+            for index, _event in enumerate(cat_nod_smug_intervals)
+        ]
     fallback_reactions = {}
     for speaker in ("cat", "dog"):
         if reaction_intervals.get(speaker) and not reaction_videos[speaker]:
@@ -225,6 +253,12 @@ def mux_speaker_avatars(
         else:
             outputs = "".join(f"[{label}]" for label in mask_labels)
             filters.append(f"{mask_source},split={len(mask_labels)}{outputs}")
+    if cat_nod_smug_inputs:
+        filters.append(
+            _cat_nod_smug_split_filter(
+                indexes["cat_nod_smug_source"], len(cat_nod_smug_inputs)
+            )
+        )
     for speaker in active:
         filters.append(
             f"[{indexes[f'{speaker}_talk']}:v]{_VIDEO_RANGE_NORMALIZATION},fps={video_fps},"
@@ -290,7 +324,7 @@ def mux_speaker_avatars(
         mask_label = f"cat_nod_smug_mask_{index}"
         output_label = f"v_cat_nod_smug_{index}"
         filters.append(
-            f"[{indexes[input_name]}:v]{_VIDEO_RANGE_NORMALIZATION},fps={video_fps},"
+            f"[{input_name}]{_VIDEO_RANGE_NORMALIZATION},fps={video_fps},"
             f"setpts=PTS-STARTPTS+{start:.6f}/TB,"
             f"scale={avatar_size}:{avatar_size}:force_original_aspect_ratio=increase,"
             f"crop={avatar_size}:{avatar_size},setsar=1,format=rgba[{clip_label}];"
@@ -343,8 +377,9 @@ def mux_speaker_avatars(
         )
         stage = "v_dog_speaking"
     filters.append(f"[{stage}]null[v_out]")
+    filter_threads = _avatar_filter_threads()
     command.extend([
-        "-filter_complex_threads", "1",
+        "-filter_complex_threads", str(filter_threads),
         "-filter_complex", ";".join(filters),
         "-map", "[v_out]", "-map", "1:a:0",
         "-c:v", "libx264", "-preset", "veryfast", "-crf", str(video_crf),
@@ -378,14 +413,14 @@ def mux_speaker_avatars(
         record_stage(
             "final_avatar_mux", time.monotonic() - mux_started_at,
             output=os.path.basename(output_path), target_seconds=round(base_duration, 3),
-            preset="veryfast", outcome="failed",
+            preset="veryfast", filter_threads=filter_threads, nod_smug_decode_streams=1 if cat_nod_smug_inputs else 0, outcome="failed",
         )
         raise
     outcome = "failed" if capture_output and result.returncode != 0 else "passed"
     record_stage(
         "final_avatar_mux", time.monotonic() - mux_started_at,
         output=os.path.basename(output_path), target_seconds=round(base_duration, 3),
-        preset="veryfast", outcome=outcome,
+        preset="veryfast", filter_threads=filter_threads, nod_smug_decode_streams=1 if cat_nod_smug_inputs else 0, outcome=outcome,
     )
     if capture_output and result.returncode != 0:
         raise subprocess.CalledProcessError(

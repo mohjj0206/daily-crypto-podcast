@@ -43,3 +43,26 @@ The post-render quality audit distinguishes a successful scene check from unavai
 ## B-roll scene QA samples the actual B-roll window
 
 A rendered slide can combine a Pixabay clip with a native-motion tail. Scene relevance QA now samples the midpoint of the recorded B-roll interval, not the midpoint of the entire slide, so it does not accidentally judge the native tail against the B-roll search query. A scene explicitly reporting zero B-roll seconds is excluded from CLIP scene checks.
+
+
+## Measured Mini Story baseline and avatar compositor tuning (2026-12-08)
+
+Run 47802999398 rendered a 23:15 main episode and an 86-second Short. The complete GitHub Actions run took 3,106 seconds (about 51.8 minutes). Its nested stage telemetry recorded:
+
+| Stage | Total time |
+|---|---:|
+| Final avatar mux / host composite | 860.79 s (14.3 min) |
+| Scene render (17 scenes) | 988.41 s (16.5 min) |
+| Browser capture (18 captures) | 761.02 s (12.7 min) |
+| Motion capture (18 captures) | 730.03 s (12.2 min) |
+| B-roll engine operation (19 calls) | 470.58 s (7.8 min) |
+| OpenCLIP screening (72 samples) | 69.19 s |
+| Pixabay search (12 calls) | 2.63 s |
+| Asset download (22 calls) | 9.48 s |
+| TTS synthesis | 16.17 s |
+
+These stages are nested and overlap; their totals must not be added to estimate wall-clock time. This run predates the Revideo production activation merged in PR #304. The current Daily and Mini Story workflows set REVIDEO_ENABLED=true, so the old browser/motion-capture numbers are a pre-Revideo baseline, not a measurement of the current renderer. The Revideo production smoke proves its four renderer paths work, but it is not a full-episode performance benchmark. No end-to-end speedup is claimed until a later approved full render is measured.
+
+The avatar mux is independent of the slide renderer and remains a material cost. The previous FFmpeg graph forced filter_complex_threads=1 and opened a separate copy of cat_think_nod_smug_ez.mp4 for each selected reaction. The compositor now uses bounded filter-graph parallelism (default up to two threads, capped by detected CPU count and configurable with AVATAR_FFMPEG_FILTER_THREADS) and decodes the shared nod/smug source once before splitting it into per-event branches. Reaction intervals, both hosts, subtitles, video duration, and the existing long-episode reaction policy remain intact. The stage report now records filter_threads and nod_smug_decode_streams so the next approved render can measure the actual impact.
+
+The B-roll telemetry also shows that raw Pixabay search/download latency is small compared with total reel-operation time. Future B-roll speed work should profile local clip preparation, probing, and FFmpeg reel assembly rather than simply raising network concurrency or weakening OpenCLIP relevance checks.
