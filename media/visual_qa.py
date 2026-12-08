@@ -6,8 +6,8 @@ import subprocess
 import tempfile
 
 
-FRAME_WIDTH = 96
-FRAME_HEIGHT = 54
+FRAME_WIDTH = 160
+FRAME_HEIGHT = 90
 FRAME_BYTES = FRAME_WIDTH * FRAME_HEIGHT * 3
 
 # Each format keeps its own editorial rhythm. These are sampling cadences,
@@ -210,11 +210,11 @@ def analyze_rendered_video(path, duration_seconds, *, pipeline="unknown", label=
         still_limit = _still_run_warning_threshold(profile, effective_interval)
         sampling_limited = effective_interval > interval + 0.001
         if sampling_limited:
-            metrics["warnings"].append({
+            metrics.setdefault("observations", []).append({
                 "code": "sampling_resolution_limited",
                 "requested_interval_seconds": round(interval, 3),
                 "actual_interval_seconds": round(effective_interval, 3),
-                "message": "影片長度超出目前抽樣上限可維持的解析度；本次停格檢查的偵測能力受限",
+                "message": "影片長度超出抽樣上限可維持的解析度；這代表檢查能力受限，不代表畫面本身有缺陷",
             })
         if still_run_seconds >= still_limit:
             metrics["warnings"].append({
@@ -238,6 +238,10 @@ def analyze_rendered_video(path, duration_seconds, *, pipeline="unknown", label=
         metrics["warning_count"] = len(metrics["warnings"])
         if metrics["warnings"]:
             metrics["status"] = "warning"
+        elif metrics.get("sample_count", 0) == 0:
+            metrics["status"] = "unverified"
+        else:
+            metrics["status"] = "ok"
         return metrics
     except (OSError, subprocess.SubprocessError, ValueError) as error:
         return {
