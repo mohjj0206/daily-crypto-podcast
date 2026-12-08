@@ -1,9 +1,7 @@
 # 專案結構盤點與整理執行紀錄
 
-盤點日期：2026-11-29
-最新執行進度：已完成空殼／重複備份清理，並將 media_engine.py 從 4,007 行縮減至 363 行，拆出 19 個專責媒體模組；新增模組 import／純函式 unittest 與 CI py_compile 清單。最新整理分支 head 尚無對應 Actions check-run，故不宣稱最新版本測試通過。
-盤點分支起點：main @ 85843142d85688117406f06ab9df025651bba6aa；後續已同步 main 的安全修正
-本文件目的：記錄可追溯的檔案用途、依賴關係、風險與分階段重整方案。
+盤點日期：2026-12-08
+最新執行進度：main 已完成第一輪 Mini Story 瘦身、共用文字政策抽離、歷史備份分支隔離及 Avatar 合成優化。第二輪正在處理 Daily／Mini Story 的 Revideo runtime 重複安裝與大型入口模組拆分；完整 Daily／Mini Story 端到端影片驗收尚未完成。最新狀態以 GitHub Actions run 與本文件「Production architecture and performance plan」為準。
 
 > 本次只進行低風險、可由 Git 歷史還原的整理。沒有改寫製片入口、研究原稿、素材或狀態資料；有調整 `validate.yml` 與 `special_topic.yml`。只執行 Python 驗證工作流程，沒有執行製片、排程或 YouTube 上傳。
 
