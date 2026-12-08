@@ -14,7 +14,7 @@ class SlideReadabilityTests(unittest.TestCase):
         from media import avatar_compositor, broadcast_subtitles, story_subtitles
         daily_subtitles = inspect.getsource(broadcast_subtitles.write_broadcast_ass)
         story_subtitle_builder = inspect.getsource(story_subtitles.build_ass)
-        story_main_builder = inspect.getsource(build_minimal_story.build_ass)
+        story_main_builder = inspect.getsource(build_minimal_story.render_main_story)
         compositor = inspect.getsource(avatar_compositor.mux_speaker_avatars)
         self.assertIn("round(MAIN_VIDEO_HEIGHT * 0.95)", daily_subtitles)
         self.assertIn("int(main_height) - int(margin_v)", story_subtitle_builder)
