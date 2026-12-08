@@ -307,8 +307,33 @@ def create_outro_frame(
             rectangle = tuple(int(value * scale) for value in panel["rectangle"])
             fill = tuple(panel.get("fill", (5, 8, 18, 185)))
             outline = tuple(panel.get("outline", (251, 191, 36, 210)))
-            overlay_draw.rectangle(rectangle, fill=fill, outline=outline, width=max(1, int(panel.get("width", 4) * scale)))
+            overlay_draw.rounded_rectangle(
+                rectangle, radius=max(4, int(panel.get("radius", 18) * scale)),
+                fill=fill, outline=outline, width=max(1, int(panel.get("width", 4) * scale)),
+            )
         image = Image.alpha_composite(image.convert("RGBA"), overlay).convert("RGB")
+        draw = ImageDraw.Draw(image)
+        for panel in panels:
+            panel_text = str(panel.get("text") or "").strip()
+            if not panel_text:
+                continue
+            left, top, right, bottom = tuple(int(value * scale) for value in panel["rectangle"])
+            panel_font_size = max(1, int(panel.get("font_size", 36) * scale))
+            panel_font = ImageFont.truetype(fp, panel_font_size)
+            panel_lines = wrap_by_width(
+                draw, panel_text, panel_font,
+                max(1, right - left - int(48 * scale)),
+            )
+            line_gap = int(panel.get("line_gap", 44) * scale)
+            total_height = max(0, len(panel_lines) - 1) * line_gap + panel_font_size
+            text_y = top + max(0, (bottom - top - total_height) // 2)
+            for line_index, line in enumerate(panel_lines):
+                bounds = draw.textbbox((0, 0), line, font=panel_font)
+                text_x = left + (right - left - (bounds[2] - bounds[0])) // 2
+                draw.text(
+                    (text_x, text_y + line_index * line_gap), line,
+                    fill=panel.get("text_color", title_color), font=panel_font,
+                )
 
     image.save(output_path)
     return output_path
