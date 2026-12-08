@@ -91,11 +91,14 @@ def generate_technical_charts(btc_history, btc_metrics, oversold_events):
             transform=ax.transAxes, va="top", color="#F8FAFC", fontsize=TECH_CHART_ANNOTATION_FONT_SIZE,
             fontproperties=font,
         )
+        # 90-day BTC chart: keep 4–6 evenly spaced ticks so date labels never collide.
+        ax.xaxis.set_major_locator(mdates.AutoDateLocator(minticks=4, maxticks=6))
         ax.xaxis.set_major_formatter(mdates.DateFormatter("%m/%d"))
+        ax.tick_params(axis="x", labelrotation=0, pad=8)
         ax.yaxis.set_major_formatter(
             plt.FuncFormatter(lambda value, _: presentation.format_usd(value))
         )
-        ax.tick_params(colors="#CBD5E1", labelsize=TECH_CHART_TICK_FONT_SIZE)
+        ax.tick_params(colors="#E2E8F0", labelsize=TECH_CHART_TICK_FONT_SIZE)
         ax.grid(color=grid_color, linewidth=0.65)
         for spine in ax.spines.values():
             spine.set_color("#334155")

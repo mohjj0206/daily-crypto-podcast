@@ -48,6 +48,17 @@ class BrandingAssetTests(unittest.TestCase):
         self.assertIn("title_y=690", source)
         self.assertIn("subtitle_y=770", source)
 
+    def test_daily_intro_callsite_keeps_text_and_decoration_above_lower_safe_band(self):
+        from pathlib import Path
+
+        source = (
+            Path(__file__).resolve().parents[1] / "media" / "main_renderer.py"
+        ).read_text(encoding="utf-8")
+        self.assertIn("title_y=590, subtitle_y=690", source)
+        self.assertNotIn("title_y=770, subtitle_y=850", source)
+        self.assertIn('(1650, 790, 1860, 790)', source)
+        self.assertNotIn('(1650, 1020, 1860, 1020)', source)
+
     def test_outro_keeps_full_frame_without_zoom_crop(self):
         with patch("media.branding.subprocess.run") as run:
             create_outro_video(8, 1920, 1080, 24, "20")

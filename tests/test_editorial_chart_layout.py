@@ -12,8 +12,15 @@ class EditorialChartLayoutTests(unittest.TestCase):
         self.assertLess(right, 1.0)
         self.assertLess(top, 1.0)
 
-    def test_editorial_chart_title_keeps_the_existing_compact_hierarchy(self):
-        self.assertEqual(chart_maker.EDITORIAL_CHART_TITLE_FONT_SIZE, 12)
+    def test_technical_chart_limits_date_ticks_and_uses_short_labels(self):
+        source = __import__("inspect").getsource(chart_maker.generate_technical_charts)
+        self.assertIn("AutoDateLocator(minticks=4, maxticks=6)", source)
+        self.assertIn('DateFormatter("%m/%d")', source)
+        self.assertIn('labelrotation=0', source)
+
+    def test_technical_chart_uses_readable_title_and_compact_axis_labels(self):
+        self.assertEqual(chart_maker.TECH_CHART_TITLE_FONT_SIZE, 12)
+        self.assertGreaterEqual(chart_maker.TECH_CHART_TICK_FONT_SIZE, 18)
 
 
 if __name__ == "__main__":
