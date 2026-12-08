@@ -128,5 +128,12 @@ class VisualQuality2Tests(unittest.TestCase):
         self.assertIn("Deliberately include the intro and outro", source)
 
 
+    def test_final_frame_ocr_checks_overlapping_text_boxes(self):
+        source = Path("scripts/visual_quality_2.py").read_text(encoding="utf-8")
+        self.assertIn("overlapping_text_pairs", source)
+        self.assertIn("overlap_width > 3 and overlap_height > 3", source)
+        self.assertIn('"text_overlap_frames": text_overlap_frames', source)
+
+
 if __name__ == "__main__":
     unittest.main()
