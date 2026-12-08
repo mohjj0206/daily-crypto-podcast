@@ -65,6 +65,7 @@
 | `scripts/formatting.py` | 幣價、美元、MVRV、百分比、比值與大型數字的共用顯示格式。 |
 | `scripts/voice_text.py` | 共用中文數字正規化、主持人名稱、禁忌詞、TTS 語氣／SSML 與字幕數字切行；`presentation.py` 保留舊 API re-export。 |
 | `scripts/production_runtime_check.py` | 驗證不可變 production container 的 Revideo／Node 全域套件版本與模組解析；只檢查、不安裝套件。 |
+| `scripts/story_pages.py` | Mini Story 純頁面資料轉換、版型 QA 報告及 NotebookLM 場景素材來源資訊保留；不依賴渲染器。 |
 | `scripts/tutorial.py` | 教學稿正規化、雙主持人台詞解析、圖卡 fallback 與快取。 |
 | `scripts/youtube_metadata.py` | YouTube 標題、說明欄與章節時間軸。 |
 | `scripts/__init__.py` | Python package 標記。 |
