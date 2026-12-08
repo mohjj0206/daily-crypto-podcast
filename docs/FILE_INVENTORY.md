@@ -76,6 +76,8 @@
 |---|---|
 | `media/audio.py` | 背景音、轉場音效與旁白混音。 |
 | `media/timeline.py` | 對話解析、投影片時長與 reveal 時間。 |
+| `media/visual_timeline.py` | 跨節目視覺／字幕時間軸正規化、素材重複、動態多樣性、效果覆蓋與旁白對齊 QA；純資料處理。 |
+| `media/broll_policy.py` | B-roll 取得政策、統一 manifest／報告、輸出驗收及授權標註；維持 visual_timeline 舊 API 相容匯出。 |
 | `media/subtitles.py` | ASS 時間、字幕寬度、Shorts 斷句與換行。 |
 | `media/story_subtitles.py` | Mini Story ASS 字幕清理、切行與時間分配。 |
 | `media/broadcast_subtitles.py` | 教學／廣播 ASS 字幕輸出。 |
