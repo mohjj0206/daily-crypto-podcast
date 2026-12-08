@@ -34,7 +34,11 @@ def audit_revideo_pixels(video_path, duration_seconds, *, media_role="native",
         return result
     try:
         duration = max(0.0, float(duration_seconds or 0.0))
-        timestamp = max(0.0, duration - min(0.08, duration * 0.05))
+        # Audit a stable interior frame, not the final 80 ms. Revideo scenes
+        # may still be transitioning or clipping an animated element at the
+        # last frame; that transient must not decide whether the whole scene
+        # is publishable. The frame is sampled at 50% of the actual duration.
+        timestamp = max(0.0, duration * 0.5)
         result["sample_timestamp_seconds"] = round(timestamp, 3)
         with tempfile.TemporaryDirectory(prefix="revideo_pixel_audit_") as directory:
             frame = os.path.join(directory, "frame.png")
