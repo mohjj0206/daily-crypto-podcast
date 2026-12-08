@@ -49,5 +49,42 @@ class VisualQuality2Tests(unittest.TestCase):
         self.assertIn("subtitle_y_outside_safe_area", codes)
 
 
+    def test_shared_compositor_burns_subtitles_once_before_host_overlays(self):
+        source = Path("media/avatar_compositor.py").read_text(encoding="utf-8")
+        start = source.index('def mux_speaker_avatars(')
+        end = source.index('\ndef mux_tutorial_avatars(', start)
+        compositor = source[start:end]
+        self.assertEqual(compositor.count("ass='"), 1)
+        self.assertIn("[0:v]{safe_video},ass=", compositor)
+        self.assertIn("[v_sub][cat_idle_scaled]overlay", compositor)
+
+    def test_all_main_video_workflows_run_visual_quality_and_upload_review_frames(self):
+        workflows = {
+            ".github/workflows/render.yml": ("daily_main.mp4", "subs.ass"),
+            ".github/workflows/minimal_story.yml": ("story_main.mp4", "story_subs.ass"),
+            ".github/workflows/special_topic.yml": ("tutorial_main.mp4", "tutorial_main.ass"),
+        }
+        for workflow, (video, subtitles) in workflows.items():
+            source = Path(workflow).read_text(encoding="utf-8")
+            self.assertIn("scripts.visual_quality_2", source, workflow)
+            self.assertIn(video, source, workflow)
+            self.assertIn(subtitles, source, workflow)
+            self.assertIn("visual_quality_2_report.json", source, workflow)
+            self.assertIn("visual_qa_frames/", source, workflow)
+
+    def test_editorial_charts_have_readable_titles_date_sampling_and_volume_peak(self):
+        source = Path("chart_maker.py").read_text(encoding="utf-8")
+        self.assertIn("EDITORIAL_CHART_TITLE_FONT_SIZE = 26", source)
+        self.assertIn("AutoDateLocator(minticks=4, maxticks=6)", source)
+        self.assertIn("成交額峰值", source)
+        self.assertIn("#FB7185", source)
+
+    def test_brand_intro_animation_leaves_room_for_title_and_outro_hosts_are_larger(self):
+        source = Path("media/branding.py").read_text(encoding="utf-8")
+        self.assertIn("height * 0.48", source)
+        self.assertIn("int(440 * scale)", source)
+        self.assertIn("else 520 * scale", source)
+
+
 if __name__ == "__main__":
     unittest.main()
