@@ -38,6 +38,10 @@ from scripts.story_schema import (
     _normalize_metrics,
     _normalize_story,
 )
+from scripts.story_pages import (
+    build_pages as _build_story_pages_impl,
+    split_summary_lines as _split_story_summary_lines_impl,
+)
 
 from media.story_slides import (
     _broll_background_html, _slide_html, dedupe_slide_lines,
@@ -355,16 +359,7 @@ def build_ass(events, out_path, **options):
 
 # ── 把開場＋各頁整理成統一頁面列表 ────────────────────────
 def _split_summary_lines(summary):
-    summary = presentation.sanitize_text(summary or "")
-    if not summary:
-        return ["今日最關鍵的一件事"]
-    parts = [p for p in re.split(r"[，。；、,;\n]+", summary) if p.strip()]
-    lines = []
-    for part in parts:
-        piece = part.strip()
-        if piece:
-            lines.append(piece)
-    return lines or [summary]
+    return _split_story_summary_lines_impl(summary, presentation.sanitize_text)
 
 
 def _resolve_story_broll_query(page):
@@ -372,97 +367,12 @@ def _resolve_story_broll_query(page):
 
 
 def build_pages(story):
-    # 防呆：story 若為 None／非 dict（上游漏回傳）一律降級為空 dict，確保 .get 不崩潰。
-    if not isinstance(story, dict):
-        story = {}
-    # 防呆：topic_title／各字串欄位若為 None（模型漏填）不得拋出 TypeError。
-    topic_title = (
-        story.get("topic_title") or story.get("title") or "今日市場深度聚焦"
-    ).strip()
-    pages = []
-    pages.append(
-        {
-            "big": topic_title,
-            "lines": _split_summary_lines(story.get("topic_summary") or ""),
-            "dialogue": story.get("opening") or [],
-        }
+    """Compatibility entry point; page transformation lives in scripts.story_pages."""
+    return _build_story_pages_impl(
+        story,
+        sanitize_text=presentation.sanitize_text,
+        assign_story_layouts=assign_story_layouts,
     )
-    for slide in story.get("slides") or []:
-        visual_type = slide.get("visual_type") or "broll"
-        composition = str(slide.get("composition") or "").strip().lower()
-        if composition not in {"full_bleed", "split_panel", "chart_support", "none"}:
-            composition = "none" if visual_type in {"chart", "native"} or slide.get("chart") else "full_bleed"
-        pages.append(
-            {
-                "big": (slide.get("big") or "").strip(),
-                "lines": slide.get("flow_steps") or slide.get("lines") or [],
-                "layout": slide.get("layout") or "",
-                "flow_steps": slide.get("flow_steps") or [],
-                "motion": slide.get("motion") or "auto",
-                "metrics": slide.get("metrics") or [],
-                "chart": slide.get("chart"),
-                # Preserve AI-authored visual direction; dropping these fields here
-                # forced the renderer to guess generic Bitcoin/finance searches.
-                "visual_type": visual_type,
-                "composition": composition,
-                "visual_query": slide.get("visual_query") or slide.get("broll_query") or "",
-                "visual_prompt": slide.get("visual_prompt") or "",
-                "overlay_text": slide.get("overlay_text") or "",
-                "emphasis_words": slide.get("emphasis_words") or [],
-                "transition": slide.get("transition") or "",
-                "dialogue": slide.get("dialogue") or [],
-            }
-        )
-        # NotebookLM Studio matching happens on story["slides"]. Preserve its
-        # page identity, score and content hash through this second page-building
-        # boundary; otherwise the renderer silently drops every matched page.
-        for metadata_key in (
-            "notebooklm_slide_path", "notebooklm_slide_sha256",
-            "notebooklm_slide_page", "notebooklm_slide_score",
-            "notebooklm_slide_score_components", "notebooklm_slide_title",
-            "notebooklm_motion", "visual_direction", "narrative_role", "visual_beat",
-        ):
-            if metadata_key in slide:
-                pages[-1][metadata_key] = slide[metadata_key]
-    closing = story.get("closing") or []
-    if closing:
-        # Closing dialogue belongs exclusively to the narration/subtitle timeline.
-        # Never reuse spoken sentences as slide copy; the closing card shows its
-        # editorial title only unless a separate, explicitly authored summary exists.
-        closing_summary = story.get("closing_summary") or ""
-        pages.append({
-            "big": story.get("closing_title") or "本集最後判斷",
-            "lines": _split_summary_lines(closing_summary) if closing_summary else [],
-            "metrics": [], "chart": None, "dialogue": closing,
-        })
-
-    # Include opening and closing cards in the episode-level visual distribution.
-    layout_counts = assign_story_layouts(pages)
-    distinct_layouts = len(layout_counts)
-    print(
-        "[Minimal Layout QA] 本集版型分布："
-        + json.dumps(layout_counts, ensure_ascii=False)
-        + f"｜共 {distinct_layouts} 種版型"
-    )
-    if len(pages) >= 5 and distinct_layouts < 3:
-        print(
-            "[Minimal Layout QA] 品質提醒：本集可用頁數已達 5 頁，"
-            "但可辨識版型少於 3 種；請檢查 AI 是否忽略場景與內容版型指示。"
-        )
-    with open("story_layout_audit.json", "w", encoding="utf-8") as handle:
-        json.dump({
-            "slide_count": len(pages),
-            "distinct_layout_count": distinct_layouts,
-            "layout_distribution": layout_counts,
-            "slides": [
-                {"slide": index, "title": page.get("big", ""), "layout": page.get("layout", "quote")}
-                for index, page in enumerate(pages, 1)
-            ],
-            "warning": bool(len(pages) >= 5 and distinct_layouts < 3),
-        }, handle, ensure_ascii=False, indent=2)
-        handle.write("\n")
-    return pages
-
 
 def _max_story_narration_seconds():
     """Return the configurable hard safety ceiling for measured Mini Story TTS."""
