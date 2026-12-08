@@ -26,7 +26,7 @@
 - **Daily**：先同步當集資料，待來源可用後向 NotebookLM 提問，取得有引用的研究報告；若 NotebookLM 未設定或失敗，才回退到既有 Gemini Provider。報告會清楚標示實際使用的提供者。
 - **Mini Story**：以 `CHATGPT.TXT` 作為唯一原稿來源，將當集研究資料同步後向 NotebookLM 提問；結果只作旁證、引用及編輯核對，另保留數字／日期確定性比對。Mini Story 不使用 Gemini 改寫旁白；NotebookLM 不得改寫、縮短、覆蓋已核准的 JSON 旁白。
 - **影片不中斷**：來源處理輪詢有時間上限；NotebookLM 或 Gemini 研究服務失敗只會產生降級報告，不會阻止 TTS、字幕、簡報、B-roll、影片合成或 YouTube 上傳。
-- **可稽核輸出**：研究 JSON/Markdown 報告記錄來源同步狀態、問答提供者、NotebookLM 原始回答、來源引用及失敗原因（不含認證內容）。Mini Story 另記錄原稿比對結果；Daily 與 Mini Story 都會輸出 `notebooklm_visual_usage_*.json`，區分 Studio 頁「已配對」與「實際被最終場景選用」。
+- **可稽核輸出**：正式製片的研究 JSON/Markdown 報告記錄來源同步狀態、問答提供者、NotebookLM 回答、來源引用及失敗原因（不含認證內容）。獨立連線檢查 Artifact 僅保存脫敏的狀態、引用數及 Research Contract 品質檢查結果，不保存完整回答或任何 Cookie。Mini Story 另記錄原稿比對結果；Daily 與 Mini Story 都會輸出 `notebooklm_visual_usage_*.json`，區分 Studio 頁「已配對」與「實際被最終場景選用」。
 - **獨立驗證**：新增 GitHub Actions → **NotebookLM Connection Check**，不需要製作影片即可同時驗證官方 Notebook API OAuth／來源讀取，以及 NotebookLM Web 問答與引用回傳；只通過其中一條認證路徑，不代表正式製片已可使用 NotebookLM。
 
 ### 必要的新增 GitHub Secret：`NOTEBOOKLM_AUTH_JSON`
@@ -165,7 +165,7 @@ OAuth refresh token 與 client secret 僅存 GitHub Secrets，不可放入程式
 
 1. 先依上方步驟新增 `NOTEBOOKLM_AUTH_JSON` Secret。
 2. 到 GitHub → Actions → **NotebookLM Connection Check** → Run workflow。
-3. 檢查執行摘要是否為成功，並確認 Artifact 中有 NotebookLM 回答及來源引用。
+3. 檢查執行摘要是否成功；必須同時通過 JSON 結構解析、Research Contract 3.0 必要欄位、至少一項具來源標示的 evidence_fact、NotebookLM 引用及研究品質檢查。Artifact 只保存脫敏驗證摘要，不包含完整回答或 Cookie。
 4. 若登入失效，重新登入並更新 Secret；不要把 Cookie 貼到對話或 Issue。
 
 ### Daily／Mini Story 自動製片
