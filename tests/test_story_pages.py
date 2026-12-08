@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.story_pages import build_pages, split_summary_lines
+from scripts.story_pages import build_pages, prepare_native_fallback_page, split_summary_lines
 
 
 def _sanitize(value):
@@ -17,6 +17,30 @@ def _assign_layouts(pages):
 
 
 class StoryPageConstructionTests(unittest.TestCase):
+    def test_native_fallback_clears_stale_broll_selection_but_preserves_scene_content(self):
+        original = {
+            "big": "Ethereum 的 DeFi 與穩定幣",
+            "lines": ["穩定幣供應量與 DeFi 使用情境"],
+            "visual_type": "broll",
+            "composition": "split_panel",
+            "_visual_asset_path": "assets/rejected-broll.mp4",
+            "_visual_asset_source": "pixabay",
+            "_broll_composition_assigned": True,
+            "notebooklm_slide_path": "notebooklm_studio/page-5.png",
+            "dialogue": [{"role": "男", "text": "原生動態版必須保留原本口播。"}],
+        }
+        fallback = prepare_native_fallback_page(original)
+
+        self.assertEqual(fallback["composition"], "full_bleed")
+        self.assertIsNone(fallback["_visual_asset_path"])
+        self.assertEqual(fallback["_visual_asset_source"], "native")
+        self.assertNotIn("_broll_composition_assigned", fallback)
+        self.assertEqual(fallback["big"], original["big"])
+        self.assertEqual(fallback["lines"], original["lines"])
+        self.assertEqual(fallback["dialogue"], original["dialogue"])
+        self.assertEqual(fallback["notebooklm_slide_path"], original["notebooklm_slide_path"])
+        self.assertEqual(original["_visual_asset_path"], "assets/rejected-broll.mp4")
+
     def test_summary_is_split_without_empty_fragments(self):
         self.assertEqual(
             split_summary_lines("第一點，第二點。；第三點", _sanitize),
