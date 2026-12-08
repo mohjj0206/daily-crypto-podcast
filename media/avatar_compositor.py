@@ -209,7 +209,7 @@ def mux_speaker_avatars(
             add_input(f"{speaker}_ring", assets[f"{speaker}_ring"])
 
     safe_video = "crop=iw:trunc(ih*0.8/2)*2:0:0,pad=iw:ih*1.25:0:0:color=0x090d16"
-    _scale_ass_font_sizes(subtitle_path, 0.88)
+    _scale_ass_font_sizes(subtitle_path, 0.80)
     subtitle = escape_filter_path(subtitle_path)
     filters = [f"[0:v]{safe_video},ass='{subtitle}'[v_sub]"]
     avatar_size = int(round((avatar_size or max(72, round(int(video_height) * 0.135))) * 1.2))

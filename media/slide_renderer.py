@@ -1105,7 +1105,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
 .slide-stage .frame h1 {{
   margin:0 0 22px !important; padding:0 !important; border:0 !important;
   background:transparent !important; box-shadow:none !important;
-  font-size:clamp(34px,4vw,66px) !important; line-height:1.16 !important;
+  font-size:clamp(24px,2.8vw,46px) !important; line-height:1.18 !important;
   text-shadow:0 3px 18px rgba(0,0,0,.82) !important;
   animation:none !important; opacity:1 !important; transform:none !important;
 }}
