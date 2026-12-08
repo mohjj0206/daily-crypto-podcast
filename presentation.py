@@ -1,4 +1,4 @@
-"""播報層共用格式、禁忌詞與 SSML。畫面與口播只走這裡，不在各檔各寫一套。"""
+"""簡報規劃與版型相容入口；共用文字／TTS 政策由 scripts.voice_text 維護。"""
 import re
 from scripts.formatting import (
     format_coin_price,

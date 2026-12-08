@@ -110,7 +110,8 @@
 | `tests/test_media_modules.py` | 媒體模組、字幕、時間軸與渲染 helper。 |
 | `tests/test_minimal_story_helpers.py` | Mini Story 流程 helper。 |
 | `tests/test_story_visual_query.py` | Mini Story B-roll 場景查詢的純函式／注入測試。 |
-| `tests/test_voice_text.py` | 共用中文文字正規化、主持人名稱、TTS SSML 與舊 API 相容性。 |\n| `tests/test_prebuilt_story.py` | Mini Story 預製片來源、章節、角色互動與頻道立場驗證。 |
+| `tests/test_voice_text.py` | 共用中文文字正規化、主持人名稱、TTS SSML 與舊 API 相容性。 |
+| `tests/test_prebuilt_story.py` | Mini Story 預製片來源、章節、角色互動與頻道立場驗證。 |
 | `tests/test_script_text.py` | 文字清理與正規化。 |
 | `tests/test_special_topic_helpers.py` | 單幣專題 provider 與選題邏輯。 |
 | `tests/test_story_research.py` | 研究稿章節、內容覆蓋與篇幅。 |
