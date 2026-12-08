@@ -666,7 +666,8 @@ class RenderedVisualQATests(unittest.TestCase):
         self.assertEqual(result["black_frame_count"], 1)
         self.assertIn("dark_frames_detected", [item["code"] for item in result["warnings"]])
         self.assertEqual(stalled["near_duplicate_pair_count"], 3)
-        self.assertIn("visual_stall_suspected", [item["code"] for item in stalled["warnings"]])
+        self.assertIn("high_near_duplicate_ratio", [item["code"] for item in stalled["observations"]])
+        self.assertNotIn("visual_stall_suspected", [item["code"] for item in stalled["warnings"]])
 
     def test_frame_analyzer_accepts_varied_non_black_scenes(self):
         frames = b"".join(
@@ -714,9 +715,12 @@ class RenderedVisualQATests(unittest.TestCase):
                     video_path, 3600.0, pipeline="daily_main", label="main"
                 )
         self.assertTrue(result["sampling_resolution_limited"])
-        self.assertEqual(result["status"], "warning")
-        self.assertEqual(result["warning_count"], 1)
-        self.assertEqual(result["warnings"][0]["code"], "sampling_resolution_limited")
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["warning_count"], 0)
+        self.assertIn(
+            "sampling_resolution_limited",
+            [item["code"] for item in result["observations"]],
+        )
 
     def test_long_video_qa_reports_sampling_resolution_and_scaled_still_threshold(self):
         from types import SimpleNamespace
