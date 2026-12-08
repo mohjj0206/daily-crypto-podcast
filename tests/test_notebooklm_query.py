@@ -24,6 +24,14 @@ class NotebookLmQueryTests(unittest.TestCase):
     def test_returns_none_for_non_json_answer(self):
         self.assertIsNone(parse_research_answer("目前來源不足，無法確認。"))
 
+    def test_connection_check_prompt_requires_research_contract_json(self):
+        prompt = build_connection_check_question()
+        self.assertIn("只輸出一個合法 JSON 物件", prompt)
+        self.assertIn("evidence_facts", prompt)
+        self.assertIn("editorial_recommendations", prompt)
+        self.assertIn("source_conflicts", prompt)
+        self.assertIn("source 欄位", prompt)
+
     def test_normalises_official_notebook_resource_name(self):
         self.assertEqual(_normalise_notebook_id("notebooks/abc123"), "abc123")
         self.assertEqual(_normalise_notebook_id("abc123"), "abc123")
