@@ -12,6 +12,9 @@ _ASSET_ALIASES = {
     "xrp": {"xrp", "ripple"},
     "cardano": {"cardano", "ada"},
     "zcash": {"zcash", "zec"},
+    # Treat stablecoins as a distinct asset class: a generic "payment" tag alone
+    # must not make arbitrary cash footage a strong match for USDT/USDC scenes.
+    "stablecoin": {"stablecoin", "stablecoins", "usdt", "usdc", "usde", "usds", "dai", "tether"},
 }
 
 # A concept is a visual scene, not a literal keyword.  These aliases deliberately
@@ -21,7 +24,7 @@ _SCENE_ALIASES = {
     "chart": {"chart", "charts", "graph", "graphs", "candlestick", "pricechart", "marketdata"},
     "central_bank": {"central", "bank", "federalreserve", "fed", "boj", "bankofjapan", "centralbank"},
     "rates": {"interest", "rate", "rates", "monetary", "policy", "meeting"},
-    "computer": {"computer", "monitor", "monitors", "screen", "screens", "terminal", "keyboard"},
+    "computer": {"computer", "monitor", "monitors", "screen", "screens", "terminal", "keyboard", "smartphone", "mobile", "tablet"},
     "people": {"person", "people", "crowd", "office", "professional", "analyst", "investor", "advisor"},
     "security": {"security", "cybersecurity", "cyber", "hacker", "hacking", "phishing", "malware", "breach"},
     "server": {"server", "servers", "datacenter", "datacentre", "rack", "racks", "infrastructure"},
@@ -29,6 +32,7 @@ _SCENE_ALIASES = {
     "blockchain": {"blockchain", "ledger", "network", "node", "nodes", "decentralized", "distributed"},
     "wallet": {"wallet", "address", "custody", "key", "keys", "vault"},
     "payment": {"payment", "payments", "fintech", "transfer", "transaction", "transactions", "checkout"},
+    "stablecoin": {"stablecoin", "stablecoins", "usdt", "usdc", "usde", "usds", "dai", "tether"},
     "portfolio": {"portfolio", "allocation", "investment", "investments", "planning", "wealth"},
     "sentiment": {"sentiment", "emotion", "fear", "greed", "panic", "confidence", "psychology"},
     "volatility": {"volatility", "volatile", "crash", "selloff", "rally", "surge", "decline", "downtrend", "uptrend"},
@@ -44,6 +48,23 @@ _SCENE_ALIASES = {
     "legal_regulatory": {"regulation", "regulatory", "sec", "filing", "court", "lawsuit", "compliance", "government", "policy"},
     "merger": {"merger", "acquisition", "acquire", "deal", "partnership", "contract", "negotiation"},
 }
+
+# Curated scene-specific alternatives are appended only after the authored query.
+# They improve recall without falling back to generic trading floors/server rooms.
+_EXPLICIT_SCENE_ALTERNATIVES = (
+    ({"stablecoin", "usdt", "usdc", "tether", "payment", "settlement", "支付", "穩定幣"},
+     ("digital payment terminal", "mobile wallet payment", "blockchain settlement")),
+    ({"cross", "border", "remittance", "匯款", "跨境"},
+     ("cross border remittance", "international money transfer")),
+    ({"exchange", "order", "book", "orderbook", "交易所"},
+     ("cryptocurrency exchange trading screen", "order book trading monitor")),
+    ({"layer", "rollup", "arbitrum", "base", "optimism", "擴容", "二層"},
+     ("layer two blockchain network", "rollup transaction dashboard")),
+    ({"issuer", "reserve", "audit", "redemption", "compliance", "儲備", "凍結"},
+     ("stablecoin reserve audit", "financial compliance office")),
+    ({"fee", "staking", "validator", "gas", "burn", "費用", "質押", "驗證者"},
+     ("blockchain validator staking", "network transaction fees")),
+)
 
 _STOP = {
     "the", "and", "for", "with", "from", "into", "over", "under", "about", "of", "in", "at", "by", "to", "on",
@@ -175,9 +196,23 @@ def build_search_queries(keywords, max_queries=8, *, explicit_scenes=False):
                 break
 
     if explicit_scenes:
-        # Append variants only after all authored scene seeds, preserving scene order.
+        # Preserve every authored query window first. Only then add tightly scoped
+        # visual alternatives for scenes where stock footage may use different tags.
         for phrase in deferred:
             add(output, phrase)
+        for raw in raw_values:
+            raw_lower = raw.lower()
+            raw_words = _tokens(raw)
+            for terms, phrases in _EXPLICIT_SCENE_ALTERNATIVES:
+                matched = any(
+                    (term in raw_lower)
+                    if re.search(r"[\u3400-\u9fff\uf900-\ufaff]", term)
+                    else bool(_tokens(term) & raw_words)
+                    for term in terms
+                )
+                if matched:
+                    for phrase in phrases:
+                        add(output, phrase)
         return output[:max_queries]
 
     for phrase in expansions:
@@ -261,6 +296,16 @@ def score_metadata_relevance(hit, query):
         )
 
     entity_match = bool(query_assets & hit_assets)
+    stablecoin_query = "stablecoin" in query_assets
+    stablecoin_context = matched_scenes - {
+        "stablecoin", "payment", "money", "corporate_finance", "liquidity",
+    }
+    stablecoin_context_missing = (
+        stablecoin_query and not entity_match and not stablecoin_context
+    )
+    if stablecoin_context_missing:
+        accepted = False
+        reason = "stablecoin_context_missing"
     score = min(1.0, coverage * 0.85 + (0.15 if entity_match else 0.0))
     return {
         "accepted": accepted,
