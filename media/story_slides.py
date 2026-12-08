@@ -50,7 +50,7 @@ CINEMATIC_STORY_CSS = r"""
 .stage .headline { position:relative; z-index:3; flex:0 0 auto; max-width:88%; margin:0!important; }
 .stage .big {
   max-width:100%!important; color:#fff!important;
-  font-size:clamp(66px,5.3vw,104px)!important; line-height:1.06!important;
+  font-size:clamp(46px,3.7vw,73px)!important; line-height:1.10!important;
   font-weight:950!important; letter-spacing:-.025em!important;
   text-shadow:0 5px 28px rgba(0,0,0,.96),0 1px 3px rgba(0,0,0,.9)!important;
 }
@@ -120,7 +120,7 @@ CINEMATIC_STORY_CSS = r"""
 /* A different visual grammar per story beat; no generic rounded-card grid. */
 .stage.layout-quote .content { justify-content:center!important; }
 .stage.layout-quote .headline { max-width:94%; }
-.stage.layout-quote .big { font-size:clamp(78px,6.7vw,132px)!important; }
+.stage.layout-quote .big { font-size:clamp(55px,4.7vw,92px)!important; }
 .stage.layout-quote .insights { grid-template-columns:1fr!important; max-width:78%; }
 .stage.layout-quote .insight {
   border-left:0!important; border-bottom:2px solid rgba(251,191,36,.72)!important;
