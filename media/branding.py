@@ -132,10 +132,10 @@ def create_topic_bridge_video(
     draw.rectangle((inset, int(height * 0.235), inset + 12, int(height * 0.78)), fill="#fbbf24")
     font_path = get_system_font_path()
     label_font = ImageFont.truetype(font_path, max(22, int(height * 0.027)))
-    title_font_size = int(height * 0.085)
+    title_font_size = int(height * 0.075)
     title_text = str(title or "本集深度解析").strip()[:48]
     title_font = ImageFont.truetype(font_path, title_font_size)
-    max_width = int(width * 0.46)
+    max_width = int(width * 0.43)
 
     def wrap_text(text, font, limit):
         lines, current = [], ""
@@ -148,27 +148,32 @@ def create_topic_bridge_video(
                 current = candidate
         if current:
             lines.append(current)
-        return lines[:2]
+        return lines
 
     title_lines = wrap_text(title_text, title_font, max_width)
-    while any(draw.textbbox((0, 0), line, font=title_font)[2] > max_width for line in title_lines) and title_font_size > 48:
+    while (len(title_lines) > 3 or any(draw.textbbox((0, 0), line, font=title_font)[2] > max_width for line in title_lines)) and title_font_size > 48:
         title_font_size -= 2
         title_font = ImageFont.truetype(font_path, title_font_size)
         title_lines = wrap_text(title_text, title_font, max_width)
 
     draw.text((int(width * 0.105), int(height * 0.255)), "本集焦點  /  DEEP DIVE", font=label_font, fill="#7dd3fc")
-    title_y = int(height * 0.37)
-    title_gap = int(title_font_size * 1.28)
+    title_y = int(height * 0.33)
+    title_gap = int(title_font_size * 1.16)
     for index, line in enumerate(title_lines):
         draw.text((int(width * 0.105), title_y + index * title_gap), line, font=title_font, fill="#f8fafc",
                   stroke_width=1, stroke_fill="#071426")
 
-    subtitle_text = str(subtitle or "以太喵 × 比特汪，帶你拆解事件背後的關鍵").strip()[:90]
-    subtitle_font = ImageFont.truetype(font_path, max(24, int(height * 0.030)))
-    subtitle_lines = wrap_text(subtitle_text, subtitle_font, int(width * 0.46))
+    subtitle_text = str(subtitle or "以太喵 × 比特汪，帶你拆解事件背後的關鍵").strip()[:48]
+    subtitle_font_size = max(24, int(height * 0.028))
+    subtitle_font = ImageFont.truetype(font_path, subtitle_font_size)
+    subtitle_lines = wrap_text(subtitle_text, subtitle_font, max_width)
+    while len(subtitle_lines) > 2 and subtitle_font_size > 24:
+        subtitle_font_size -= 2
+        subtitle_font = ImageFont.truetype(font_path, subtitle_font_size)
+        subtitle_lines = wrap_text(subtitle_text, subtitle_font, max_width)
     for line_index, line in enumerate(subtitle_lines):
         draw.text(
-            (int(width * 0.108), int(height * 0.72) + line_index * int(height * 0.043)),
+            (int(width * 0.108), int(height * 0.70) + line_index * int(height * 0.036)),
             line, font=subtitle_font, fill="#c7d8eb",
         )
     # The two hosts are visible during the hand-off, not merely named in copy.
