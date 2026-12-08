@@ -7,6 +7,7 @@ from scripts.notebooklm_query import (
     _normalise_notebook_id,
     ask_notebooklm_research,
     parse_research_answer,
+    build_connection_check_question,
 )
 
 
