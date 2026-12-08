@@ -113,7 +113,7 @@ def _ocr_review_frame(frame_path, *, width=1920, height=1080):
             ["tesseract", frame_path, "stdout", "-l", "chi_tra+eng", "--psm", "11", "tsv"],
             check=True, capture_output=True, text=True, timeout=45,
         )
-        rows = csv.DictReader(io.StringIO(completed.stdout), delimiter="\\t")
+        rows = csv.DictReader(io.StringIO(completed.stdout), delimiter="\t")
         footer_centers = []
         for row in rows:
             if row.get("level") != "5" or not (row.get("text") or "").strip():
