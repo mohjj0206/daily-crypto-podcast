@@ -452,9 +452,9 @@ def build_intro_animation_filter(width, height, duration, fps, frame_count):
     duration, fps, frame_count = float(duration), int(fps), int(frame_count)
     if min(width, height, duration, fps, frame_count) <= 0:
         raise ValueError("片頭合成尺寸、長度、FPS 與影格數都必須大於 0。")
-    box = max(2, int(min(width * 0.28, height * 0.48)) // 2 * 2)
+    box = max(2, int(min(width * 0.34, height * 0.55)) // 2 * 2)
     x = max(0, ((width - box) // 2) // 2 * 2)
-    y = max(0, int(height * 0.06) // 2 * 2)
+    y = max(0, int(height * 0.05) // 2 * 2)
     if x + box > width or y + box > height:
         raise ValueError("片頭動畫安全框超出影片畫布。")
     graph = (
