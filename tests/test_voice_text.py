@@ -15,6 +15,14 @@ class VoiceTextTests(unittest.TestCase):
             "normalize_chinese_numerals",
             "split_keeping_numbers",
             "EXCLUDED_PLATFORMS",
+            "EXCLUDED_TERMS",
+            "_CN_DIGIT_MAP",
+            "_CN_NUMBER_CHARS",
+            "_chinese_number_to_int",
+            "_EMOTION",
+            "_EMOTION_TAG",
+            "_NUMBER",
+            "_WRONG_DOG_NAME",
         ):
             self.assertIs(getattr(presentation, name), getattr(voice_text, name))
 
