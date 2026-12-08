@@ -18,6 +18,40 @@ def _notebooklm_sync_status(source_ids, failed_urls, sources_ready):
     return "success" if sources_ready else "pending"
 
 
+def _notebooklm_query_preflight(sync):
+    """Distinguish source ingestion from an actual automated NotebookLM chat query."""
+    sync = sync if isinstance(sync, dict) else {}
+    if not sync.get("sources_ready"):
+        return {
+            "status": "skipped",
+            "reason": "NotebookLM sources are not ready; automated Q&A was not run.",
+        }
+    if not os.getenv("NOTEBOOKLM_AUTH_JSON", "").strip():
+        return {
+            "status": "not_configured",
+            "reason": (
+                "NOTEBOOKLM_AUTH_JSON secret is not configured. Sources were synced, "
+                "but no automated NotebookLM Q&A or Studio generation was run."
+            ),
+        }
+    if not os.getenv("NOTEBOOKLM_NOTEBOOK_ID", "").strip():
+        return {
+            "status": "not_configured",
+            "reason": "NOTEBOOKLM_NOTEBOOK_ID is not configured.",
+        }
+    return None
+
+
+def _notebooklm_execution_mode(sync, query):
+    """Expose exactly which NotebookLM capabilities ran for this episode."""
+    query_status = str((query or {}).get("status") or "unknown")
+    if query_status == "success":
+        return "source_sync_and_grounded_query"
+    if query_status in ("not_configured", "skipped"):
+        return "source_sync_only" if (sync or {}).get("source_ids") else "unavailable"
+    return "source_sync_and_query_attempted"
+
+
 def _sync_notebook(pipeline, title, source_text, urls):
     """Sync this episode and return only its source IDs for grounded Q&A."""
     values = [os.getenv(k, "").strip() for k in (
@@ -228,8 +262,8 @@ def run_research_assist(pipeline,title,source_text,story=None):
     report={"schema_version":3,"pipeline":pipeline,"topic_title":title,"source_url_count":len(urls),
             "source_urls":urls,"notebooklm_sync":sync,"research_provider":"none",
             "status":"degraded","research":{}}
-    notebook_query = {"status": "skipped", "reason": "episode sources are not ready"}
-    if sync.get("sources_ready") and os.getenv("NOTEBOOKLM_AUTH_JSON", "").strip():
+    notebook_query = _notebooklm_query_preflight(sync)
+    if notebook_query is None:
         notebook_query = ask_notebooklm_research(
             os.getenv("NOTEBOOKLM_NOTEBOOK_ID", ""),
             _research_prompt(pipeline, title, source_text, urls, story),
@@ -239,6 +273,7 @@ def run_research_assist(pipeline,title,source_text,story=None):
         key: value for key, value in notebook_query.items()
         if key not in ("answer", "research")
     }
+    report["notebooklm_execution_mode"] = _notebooklm_execution_mode(sync, notebook_query)
     if notebook_query.get("answer"):
         report["notebooklm_attempt"] = {
             "status": notebook_query.get("status"),
@@ -271,7 +306,12 @@ def run_research_assist(pipeline,title,source_text,story=None):
             report["research_error"] = "{}: {}".format(type(error).__name__, error)[:900]
             report["research_fallback_reason"] = notebook_query.get("reason", notebook_query.get("status"))
             print("[Research Assist] NotebookLM/Gemini 研究核對未完成，影片流程繼續：" + report["research_error"])
-    studio_report = {"status": "skipped", "pipeline": pipeline, "pages": []}
+    studio_report = {
+        "status": "skipped",
+        "pipeline": pipeline,
+        "pages": [],
+        "reason": notebook_query.get("reason") or "NotebookLM Q&A did not return a usable cited answer.",
+    }
     if notebook_query.get("status") == "success":
         studio_report = generate_notebooklm_studio_deck(
             os.getenv("NOTEBOOKLM_NOTEBOOK_ID", ""),
@@ -292,6 +332,8 @@ def run_research_assist(pipeline,title,source_text,story=None):
     data=report["research"]
     lines=["# 幣看深潛｜{} 自動研究核對".format(pipeline),
            "- 狀態："+report["status"],"- NotebookLM 同步："+sync.get("status","unknown"),
+           "- NotebookLM 自動問答："+str(notebook_query.get("status","unknown")),
+           "- NotebookLM 執行模式："+report["notebooklm_execution_mode"],
            "- 主題："+title,
            "- 實際研究提供者："+str(report.get("research_provider","none")),
            "- NotebookLM Studio："+str((report.get("notebooklm_studio") or {}).get("status","unknown"))+
@@ -329,6 +371,8 @@ def run_research_assist(pipeline,title,source_text,story=None):
         summary=["## 自動研究輔助｜{}".format(pipeline),
                  "- 研究核對：{}".format(report["status"]),
                  "- NotebookLM 來源同步：{}".format(sync.get("status","unknown")),
+                 "- NotebookLM 自動問答：{}".format(notebook_query.get("status","unknown")),
+                 "- NotebookLM 執行模式：{}".format(report["notebooklm_execution_mode"]),
                  "- 參考網址：{} 筆".format(len(urls)),
                  "- 研究提供者：{}".format(report.get("research_provider","none")),
                  "- 研究品質診斷：{}（{}/100）".format(
@@ -406,8 +450,8 @@ def run_mini_story_research_assist(material,story):
             "unmatched_tokens":unmatched,
         },
     }
-    notebook_query = {"status": "skipped", "reason": "episode sources are not ready"}
-    if sync.get("sources_ready") and os.getenv("NOTEBOOKLM_AUTH_JSON", "").strip():
+    notebook_query = _notebooklm_query_preflight(sync)
+    if notebook_query is None:
         notebook_query = ask_notebooklm_research(
             os.getenv("NOTEBOOKLM_NOTEBOOK_ID", ""),
             _research_prompt("mini_story", title, source_text, urls, story),
@@ -424,7 +468,12 @@ def run_mini_story_research_assist(material,story):
     research["research_quality"] = evaluate_research_quality(
         notebook_query.get("research") or {}, notebook_query.get("references") or []
     )
-    studio_report = {"status": "skipped", "pipeline": "mini_story", "pages": []}
+    studio_report = {
+        "status": "skipped",
+        "pipeline": "mini_story",
+        "pages": [],
+        "reason": notebook_query.get("reason") or "NotebookLM Q&A did not return a usable cited answer.",
+    }
     if notebook_query.get("status") == "success":
         studio_report = generate_notebooklm_studio_deck(
             os.getenv("NOTEBOOKLM_NOTEBOOK_ID", ""),
@@ -451,6 +500,7 @@ def run_mini_story_research_assist(material,story):
         "research_provider":"notebooklm_py_plus_deterministic_source_audit"
             if notebook_query.get("status") == "success" else "deterministic_source_audit",
         "notebooklm_query_status":notebook_query.get("status"),
+        "notebooklm_execution_mode":_notebooklm_execution_mode(sync, notebook_query),
         "status":"completed","research":research,
     }
     Path("mini_story_research_assist.json").write_text(
@@ -460,6 +510,8 @@ def run_mini_story_research_assist(material,story):
         "# 幣看深潛｜Mini Story 自動研究核對",
         "- 狀態：完成（確定性來源比對，非 AI 問答）",
         "- NotebookLM 同步："+sync.get("status","unknown"),
+        "- NotebookLM 自動問答："+str(notebook_query.get("status","unknown")),
+        "- NotebookLM 執行模式："+report["notebooklm_execution_mode"],
         "- 主題："+title,
         "- 口播數字／日期："+str(len(tokens)),
         "- 原稿可定位："+str(len(matched)),
@@ -488,6 +540,8 @@ def run_mini_story_research_assist(material,story):
             "## 自動研究輔助｜Mini Story",
             "- 研究核對：completed（確定性來源比對）",
             "- NotebookLM 來源同步："+sync.get("status","unknown"),
+            "- NotebookLM 自動問答："+str(notebook_query.get("status","unknown")),
+            "- NotebookLM 執行模式："+report["notebooklm_execution_mode"],
             "- 口播數字／日期：{}；原稿可定位：{}；待核對：{}".format(len(tokens),len(matched),len(unmatched)),
             "- 報告已保存為本次 Workflow Artifact。",
         ]
@@ -495,6 +549,8 @@ def run_mini_story_research_assist(material,story):
             handle.write("\n".join(summary)+"\n")
     print("[Research Assist] "+json.dumps({
         "pipeline":"mini_story","status":"completed","notebooklm_sync":sync.get("status"),
+        "notebooklm_query_status":notebook_query.get("status"),
+        "notebooklm_execution_mode":report["notebooklm_execution_mode"],
         "numeric_tokens":len(tokens),"unmatched_tokens":len(unmatched),
     },ensure_ascii=False))
     return report
