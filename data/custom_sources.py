@@ -2,8 +2,10 @@
 
 import html
 import json
+import os
 import re
 import urllib.error
+from urllib.parse import urlsplit
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -19,6 +21,62 @@ from data.news import (
 
 
 CUSTOM_SOURCES_PATH = "knowledge_base/custom_sources.json"
+SOURCE_HEALTH_PATH = os.path.join("cache", "research_source_health.json")
+HTTP_403_COOLDOWN = timedelta(hours=24)
+
+
+def _load_source_health():
+    try:
+        with open(SOURCE_HEALTH_PATH, encoding="utf-8") as handle:
+            payload = json.load(handle)
+        return payload if isinstance(payload, dict) else {}
+    except (OSError, ValueError, json.JSONDecodeError):
+        return {}
+
+
+def _save_source_health(health):
+    os.makedirs(os.path.dirname(SOURCE_HEALTH_PATH), exist_ok=True)
+    temporary_path = SOURCE_HEALTH_PATH + ".tmp"
+    with open(temporary_path, "w", encoding="utf-8") as handle:
+        json.dump(health, handle, ensure_ascii=False, indent=2)
+    os.replace(temporary_path, SOURCE_HEALTH_PATH)
+
+
+def _source_is_cooling_down(source_id, now=None):
+    now = now or datetime.now(timezone.utc)
+    state = _load_source_health().get(str(source_id), {})
+    until = state.get("cooldown_until")
+    if not until:
+        return False
+    try:
+        cooldown_until = datetime.fromisoformat(str(until).replace("Z", "+00:00"))
+        if cooldown_until.tzinfo is None:
+            cooldown_until = cooldown_until.replace(tzinfo=timezone.utc)
+        return now.astimezone(timezone.utc) < cooldown_until.astimezone(timezone.utc)
+    except (TypeError, ValueError):
+        return False
+
+
+def _record_source_result(health, source_id, *, status, error=None, now=None):
+    now = now or datetime.now(timezone.utc)
+    key = str(source_id)
+    previous = health.get(key, {})
+    state = {
+        "last_checked_at": now.astimezone(timezone.utc).isoformat(),
+        "last_status": int(status) if isinstance(status, int) else str(status),
+        "consecutive_failures": int(previous.get("consecutive_failures") or 0),
+    }
+    if status == 200:
+        state["consecutive_failures"] = 0
+        state["last_success_at"] = state["last_checked_at"]
+        state["cooldown_until"] = None
+        state["last_error"] = None
+    else:
+        state["consecutive_failures"] += 1
+        state["last_error"] = str(error or "")[:300]
+        if status == 403:
+            state["cooldown_until"] = (now.astimezone(timezone.utc) + HTTP_403_COOLDOWN).isoformat()
+    health[key] = state
 
 
 def _html_to_text(raw):
@@ -135,9 +193,17 @@ def fetch_custom_sources(tw_tz=None):
         tw_tz = ZoneInfo("Asia/Taipei")
     now_utc = datetime.now(timezone.utc)
     references = []
+    health = _load_source_health()
     for source in _load_enabled_custom_sources():
         kind = str(source.get("type") or "").strip().lower()
         source_id = source.get("id") or source.get("url")
+        if _source_is_cooling_down(source_id, now_utc):
+            state = health.get(str(source_id), {})
+            print(
+                f"[RSS Research Health] {source_id}: skipped during HTTP 403 cooldown "
+                f"until {state.get('cooldown_until')}; other research sources remain active."
+            )
+            continue
         try:
             if kind == "rss":
                 references.extend(_custom_rss_items(source, tw_tz, now_utc))
@@ -150,10 +216,31 @@ def fetch_custom_sources(tw_tz=None):
                     references.append(page)
             else:
                 print(f"custom source {source_id} 類型不支援，已跳過。")
+                continue
+            _record_source_result(health, source_id, status=200, now=now_utc)
         except urllib.error.HTTPError as error:
-            print(f"custom source {source_id} HTTP {error.code}，本次無法讀取：{error}")
+            _record_source_result(
+                health, source_id, status=error.code, error=error, now=now_utc
+            )
+            host = urlsplit(str(source.get("url") or "")).netloc or "unknown-host"
+            if error.code == 403:
+                print(
+                    f"[RSS Research Health] {source_id} ({host}) HTTP 403: "
+                    "provider denied this runner; no retry. Cooldown 24h to avoid repeated requests. "
+                    "This is a provider access restriction, not an RSS parser failure."
+                )
+            else:
+                print(f"[RSS Research Health] {source_id} ({host}) HTTP {error.code}: {error}")
         except Exception as error:
-            print(f"custom source {source_id} 已跳過：{error}")
+            _record_source_result(
+                health, source_id, status="error", error=error, now=now_utc
+            )
+            host = urlsplit(str(source.get("url") or "")).netloc or "unknown-host"
+            print(f"[RSS Research Health] {source_id} ({host}) fetch failed: {error}")
+    try:
+        _save_source_health(health)
+    except OSError as error:
+        print(f"[RSS Research Health] health cache could not be saved: {error}")
     enabled_count = len(_load_enabled_custom_sources())
     rss_reference_count = sum(1 for item in references if item.get("source_type") == "rss")
     print(

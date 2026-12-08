@@ -38,8 +38,13 @@ from data.news import (
     rss_content_length,
 )
 from data.onchain import (
+    fetch_blockchain_chart_metrics,
     format_oversold_report,
     format_stablecoin_market_cap_report,
+)
+from data.custom_sources import (
+    _record_source_result,
+    _source_is_cooling_down,
 )
 from data.prices import (
     parse_source_datetime,
@@ -509,6 +514,55 @@ class SpecialTopicHelperTests(unittest.TestCase):
         self.assertIsNone(calc_special_rsi([1, 2, 3], 3))
 
 
+
+
+
+class ExternalSourceResilienceTests(unittest.TestCase):
+    @patch("data.onchain.fetch_json")
+    def test_blockchain_chart_endpoint_disables_generic_cache_busting(self, fetch_json_mock):
+        now = datetime.now(timezone.utc).date()
+        values = [
+            {
+                "x": int(datetime.combine(now - timedelta(days=offset), datetime.min.time(), timezone.utc).timestamp()),
+                "y": 100.0 + offset,
+            }
+            for offset in range(69, -1, -1)
+        ]
+        fetch_json_mock.return_value = {"values": values}
+
+        result = fetch_blockchain_chart_metrics("n-transactions", "鏈上交易筆數")
+
+        self.assertIsNotNone(result)
+        self.assertIsNone(fetch_json_mock.call_args.kwargs["cache_bust_param"])
+        self.assertIn("timespan=70days&format=json", fetch_json_mock.call_args.args[0])
+
+    def test_http_403_source_failure_enters_a_bounded_cooldown(self):
+        now = datetime(2026, 12, 8, 8, 0, tzinfo=timezone.utc)
+        health = {}
+        _record_source_result(
+            health, "blocked-provider", status=403,
+            error="HTTP Error 403: Forbidden", now=now,
+        )
+        with patch("data.custom_sources._load_source_health", return_value=health):
+            self.assertTrue(_source_is_cooling_down("blocked-provider", now))
+            self.assertFalse(_source_is_cooling_down(
+                "blocked-provider", now + timedelta(hours=25)
+            ))
+        self.assertEqual(health["blocked-provider"]["last_status"], 403)
+        self.assertEqual(health["blocked-provider"]["consecutive_failures"], 1)
+
+    def test_successful_source_result_clears_previous_cooldown(self):
+        now = datetime(2026, 12, 8, 8, 0, tzinfo=timezone.utc)
+        health = {
+            "research-feed": {
+                "consecutive_failures": 3,
+                "cooldown_until": (now + timedelta(hours=12)).isoformat(),
+            }
+        }
+        _record_source_result(health, "research-feed", status=200, now=now)
+        self.assertEqual(health["research-feed"]["consecutive_failures"], 0)
+        self.assertIsNone(health["research-feed"]["cooldown_until"])
+        self.assertIsNone(health["research-feed"]["last_error"])
 
 
 if __name__ == "__main__":
