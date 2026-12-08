@@ -84,7 +84,7 @@ class ShortSubtitleTests(unittest.TestCase):
                 )
             with open(output, "r", encoding="utf-8") as handle:
                 ass = handle.read()
-        self.assertIn(r"Main,,0,0,0,,{\\an2\\q2\\pos(960,1026)}", ass)
+        self.assertIn(r"Main,,0,0,0,,{\an2\q2\pos(960,1026)}", ass)
 
     def test_shorts_caption_baseline_stays_above_platform_overlay_zone(self):
         self.assertEqual(SHORTS_SUBTITLE_BASELINE_RATIO, 0.78)
