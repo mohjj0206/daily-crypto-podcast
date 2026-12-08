@@ -175,11 +175,19 @@ def run_visual_quality(pipeline, video_path, subtitle_path, output_dir):
         "frame_review": frames,
         "ocr_review": {
             "available_frame_count": len(ocr_available),
+            "unavailable_frame_count": len(frames["frames"]) - len(ocr_available),
             "possible_duplicate_caption_frames": possible_duplicate_caption_frames,
             "text_edge_frames": ocr_edge_frames,
             "method": "Tesseract OCR bounding boxes on clean MP4 frames; visual findings are evidence for review, not semantic proof",
         },
-        "status": "failed" if subtitle["status"] != "passed" or possible_duplicate_caption_frames else "passed",
+        "status": (
+            "failed"
+            if subtitle["status"] != "passed"
+            or possible_duplicate_caption_frames
+            or ocr_edge_frames
+            or len(ocr_available) != len(frames["frames"])
+            else "passed"
+        ),
         "limitations": [
             "Frame extraction verifies clean source frames and creates human-review evidence.",
             "Chart semantic correctness, brand aesthetics and B-roll content relevance still require review of the exported frame evidence.",
