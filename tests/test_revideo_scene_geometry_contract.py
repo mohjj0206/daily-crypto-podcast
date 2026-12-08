@@ -1,0 +1,27 @@
+"""Regression guards for the shared Revideo scene's frame geometry."""
+import unittest
+from pathlib import Path
+
+
+class RevideoSceneGeometryContractTests(unittest.TestCase):
+    def test_title_text_box_is_centered_inside_frame(self):
+        source = (
+            Path(__file__).resolve().parents[1]
+            / "revideo_engine" / "src" / "scenes" / "episode.tsx"
+        ).read_text(encoding="utf-8")
+        self.assertIn("x={0}", source)
+        self.assertIn("the left edge is -820", source)
+        self.assertNotIn("x={-820}", source)
+
+    def test_timeline_labels_stay_above_subtitle_band(self):
+        source = (
+            Path(__file__).resolve().parents[1]
+            / "revideo_engine" / "src" / "scenes" / "episode.tsx"
+        ).read_text(encoding="utf-8")
+        self.assertIn("x={x} y={130}", source)
+        self.assertIn("height={180}", source)
+        self.assertNotIn("x={x} y={199}", source)
+
+
+if __name__ == "__main__":
+    unittest.main()
