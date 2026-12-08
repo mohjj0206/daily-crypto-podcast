@@ -116,8 +116,8 @@ jobs:
           }, ensure_ascii=False))
           if safe["status"] != "success":
               raise SystemExit(
-                  "NotebookLM connection check did not return a structured answer. "
-                  "See the redacted report artifact."
+                  "NotebookLM connection check failed the Research Contract "
+                  "or citation quality checks. See the redacted report artifact."
               )
           PY
 
