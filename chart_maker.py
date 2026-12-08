@@ -31,6 +31,8 @@ TECH_CHART_ANNOTATION_FONT_SIZE = 20
 TECH_CHART_LEGEND_FONT_SIZE = 18
 EDITORIAL_CHART_TITLE_FONT_SIZE = 12
 EDITORIAL_CHART_TICK_FONT_SIZE = 18
+# Revideo reserves the bottom 20% of every 16:9 scene for subtitles and host avatars.
+EDITORIAL_CHART_CONTENT_RECT = (0.04, 0.22, 0.98, 0.96)
 EDITORIAL_CHART_VALUE_FONT_SIZE = 20
 EDITORIAL_CHART_FOOTNOTE_FONT_SIZE = 14
 
@@ -487,9 +489,10 @@ def generate_editorial_chart(chart_spec, slide, mdata, output_path):
         label.set_fontproperties(tick_font)
     for spine in axis.spines.values():
         spine.set_color("#334155")
-    fig.text(0.02, 0.025, f"資料集：{dataset}｜期間：{period_label}｜依專案實際抓取資料繪製",
-             color="#94A3B8", fontsize=EDITORIAL_CHART_FOOTNOTE_FONT_SIZE, fontproperties=font)
-    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    # Keep all chart labels and axes above the subtitle/host safe zone.
+    # Data provenance and period remain in the production audit, not as tiny
+    # footer text burned into the bottom of the video frame.
+    fig.tight_layout(rect=EDITORIAL_CHART_CONTENT_RECT)
     fig.savefig(output_path, facecolor="#0B0F19")
     plt.close(fig)
     return output_path
