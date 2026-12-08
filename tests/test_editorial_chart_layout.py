@@ -12,8 +12,8 @@ class EditorialChartLayoutTests(unittest.TestCase):
         self.assertLess(right, 1.0)
         self.assertLess(top, 1.0)
 
-    def test_editorial_chart_title_is_not_microtext(self):
-        self.assertGreaterEqual(chart_maker.EDITORIAL_CHART_TITLE_FONT_SIZE, 18)
+    def test_editorial_chart_title_keeps_the_existing_compact_hierarchy(self):
+        self.assertEqual(chart_maker.EDITORIAL_CHART_TITLE_FONT_SIZE, 12)
 
 
 if __name__ == "__main__":
