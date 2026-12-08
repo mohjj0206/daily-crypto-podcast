@@ -1,0 +1,147 @@
+"""Visual Quality 2.0: validate final subtitle geometry/timing and export clean review frames."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+from pathlib import Path
+
+
+def _ass_seconds(value):
+    match = re.fullmatch(r"(\d+):(\d{2}):(\d{2})\.(\d{2})", value.strip())
+    if not match:
+        raise ValueError(f"Invalid ASS timestamp: {value}")
+    hours, minutes, seconds, centiseconds = map(int, match.groups())
+    return hours * 3600 + minutes * 60 + seconds + centiseconds / 100
+
+
+def inspect_ass(path, *, min_y_ratio=0.78, max_y_ratio=0.97):
+    """Reject overlapping captions, malformed timing, and subtitle anchors outside safe area."""
+    source = Path(path).read_text(encoding="utf-8-sig")
+    width_match = re.search(r"(?im)^PlayResX:\s*(\d+)", source)
+    height_match = re.search(r"(?im)^PlayResY:\s*(\d+)", source)
+    if not width_match or not height_match:
+        raise ValueError("ASS missing PlayResX/PlayResY")
+    width, height = int(width_match.group(1)), int(height_match.group(1))
+    if width <= 0 or height <= 0:
+        raise ValueError("ASS canvas dimensions must be positive")
+
+    events = []
+    errors = []
+    for line_number, line in enumerate(source.splitlines(), 1):
+        if not line.startswith("Dialogue:"):
+            continue
+        fields = line.split(",", 9)
+        if len(fields) != 10:
+            errors.append({"code": "malformed_dialogue", "line": line_number})
+            continue
+        try:
+            start, end = _ass_seconds(fields[1]), _ass_seconds(fields[2])
+        except ValueError:
+            errors.append({"code": "invalid_timing", "line": line_number})
+            continue
+        if end <= start:
+            errors.append({"code": "non_positive_duration", "line": line_number})
+            continue
+        text = fields[9]
+        position = re.search(r"\\pos\((\d+),\s*(\d+)\)", text)
+        if position:
+            x, y = map(int, position.groups())
+            if not (0.05 * width <= x <= 0.95 * width):
+                errors.append({"code": "subtitle_x_outside_safe_area", "line": line_number, "x": x})
+            if not (min_y_ratio * height <= y <= max_y_ratio * height):
+                errors.append({"code": "subtitle_y_outside_safe_area", "line": line_number, "y": y})
+        events.append({"start": start, "end": end, "text": re.sub(r"\{[^}]*\}", "", text).strip(), "line": line_number})
+
+    events.sort(key=lambda item: (item["start"], item["end"]))
+    for previous, current in zip(events, events[1:]):
+        overlap = previous["end"] - current["start"]
+        if overlap > 0.08 and previous["text"] and current["text"]:
+            errors.append({
+                "code": "overlapping_subtitle_events",
+                "lines": [previous["line"], current["line"]],
+                "overlap_seconds": round(overlap, 3),
+                "texts": [previous["text"], current["text"]],
+            })
+    return {
+        "canvas": {"width": width, "height": height},
+        "event_count": len(events),
+        "overlap_count": sum(1 for item in errors if item["code"] == "overlapping_subtitle_events"),
+        "errors": errors,
+        "status": "failed" if errors else "passed",
+    }
+
+
+def export_review_frames(video_path, output_dir, *, sample_count=8):
+    """Extract evenly distributed clean frames from the MP4 itself (never a player screenshot)."""
+    video = Path(video_path)
+    if not video.is_file() or video.stat().st_size <= 0:
+        raise FileNotFoundError(f"Rendered video not found: {video_path}")
+    duration_text = subprocess.check_output([
+        "ffprobe", "-v", "error", "-show_entries", "format=duration",
+        "-of", "default=noprint_wrappers=1:nokey=1", str(video),
+    ], text=True).strip()
+    duration = float(duration_text)
+    if duration <= 0:
+        raise ValueError("Rendered video duration must be positive")
+    target = Path(output_dir)
+    target.mkdir(parents=True, exist_ok=True)
+    frames = []
+    # Avoid the first/last transition frames; sample the actual programme content.
+    for index in range(sample_count):
+        timestamp = duration * (index + 1) / (sample_count + 1)
+        output = target / f"frame_{index + 1:02d}_{timestamp:08.2f}s.jpg"
+        subprocess.run([
+            "ffmpeg", "-y", "-v", "error", "-ss", f"{timestamp:.3f}",
+            "-i", str(video), "-frames:v", "1", "-q:v", "2", str(output),
+        ], check=True, timeout=45)
+        if not output.is_file() or output.stat().st_size < 1024:
+            raise RuntimeError(f"Review frame extraction failed: {output}")
+        frames.append({"timestamp_seconds": round(timestamp, 3), "path": str(output)})
+    return {"duration_seconds": round(duration, 3), "sample_count": len(frames), "frames": frames}
+
+
+def run_visual_quality(pipeline, video_path, subtitle_path, output_dir):
+    subtitle = inspect_ass(subtitle_path)
+    frames = export_review_frames(video_path, output_dir)
+    report = {
+        "schema_version": 2,
+        "pipeline": pipeline,
+        "video": video_path,
+        "subtitle_file": subtitle_path,
+        "subtitle": subtitle,
+        "frame_review": frames,
+        "status": "failed" if subtitle["status"] != "passed" else "passed",
+        "limitations": [
+            "Frame extraction verifies clean source frames and creates human-review evidence.",
+            "OCR/semantic judgement of chart overlap, brand composition and B-roll occlusion is not inferred from player UI or low-resolution luma metrics.",
+        ],
+    }
+    Path("visual_quality_2_report.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    print("[Visual Quality 2.0] " + json.dumps({
+        "pipeline": pipeline, "status": report["status"],
+        "subtitle_events": subtitle["event_count"],
+        "subtitle_errors": len(subtitle["errors"]),
+        "review_frames": frames["sample_count"],
+    }, ensure_ascii=False))
+    if report["status"] != "passed":
+        raise RuntimeError("Visual Quality 2.0 subtitle validation failed; see visual_quality_2_report.json")
+    return report
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--pipeline", required=True)
+    parser.add_argument("--video", required=True)
+    parser.add_argument("--subtitles", required=True)
+    parser.add_argument("--frames", required=True)
+    args = parser.parse_args()
+    run_visual_quality(args.pipeline, args.video, args.subtitles, args.frames)
+
+
+if __name__ == "__main__":
+    main()
