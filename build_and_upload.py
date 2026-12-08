@@ -201,45 +201,105 @@ def main():
     # ── 4. 語音合成、簡報渲染與 FFmpeg 影音多工合成 ───────────
     print("[4/5] 渲染 1080p 主片與 9:16 Shorts 短片...")
     production_core = ProductionCore("daily", broll_engine=broll_engine)
+    short_render_validation = {}
+    short_render_status = {}
+    short_video_path = production_core.render_optional_output(
+        lambda: media_engine.render_short_video(
+            sdata, mdata, config, production_core=production_core
+        ),
+        "short.mp4",
+        "Daily Shorts",
+        validate=lambda path: short_render_validation.update(
+            result=_validate_video_output(path, "每日 Shorts", production_core)
+        ),
+        on_status=lambda payload: short_render_status.update(payload),
+    )
+    if short_video_path:
+        print(f"[Shorts] 短片渲染完成：{short_video_path}")
+        # Persist a stable artifact immediately. A later main-video QA failure
+        # must not erase the independently completed Shorts deliverable.
+        import shutil
+        shutil.copyfile(short_video_path, "daily_short.mp4")
+    else:
+        short_render_status.setdefault("label", "Daily Shorts")
+        short_render_status.setdefault("status", "failed_or_no_output")
+        short_render_status.setdefault("reason", "No short_video_path returned")
+    short_report = {
+        "schema_version": 1,
+        "pipeline": "daily",
+        "main_render_completed": False,
+        "main_render_status": "pending",
+        "short_render": short_render_status,
+        "short_validation": short_render_validation.get("result"),
+        "publishable_short_file": bool(short_video_path and os.path.isfile(short_video_path)),
+        "short_upload": {"status": "pending_main_render", "video_id": None},
+    }
+    def _write_short_report():
+        with open("daily_shorts_status.json", "w", encoding="utf-8") as status_file:
+            json.dump(short_report, status_file, ensure_ascii=False, indent=2)
+            status_file.write("\n")
+        print("[Daily Shorts Status] " + json.dumps(short_report, ensure_ascii=False))
+    _write_short_report()
+
     try:
         main_render = media_engine.render_main_video(
             sdata, mdata, dca_data, chart_paths, config,
             production_core=production_core,
         )
-        short_render_validation = {}
-        short_render_status = {}
-        short_video_path = production_core.render_optional_output(
-            lambda: media_engine.render_short_video(
-                sdata, mdata, config, production_core=production_core
-            ),
-            "short.mp4",
-            "Daily Shorts",
-            validate=lambda path: short_render_validation.update(
-                result=_validate_video_output(path, "每日 Shorts", production_core)
-            ),
-            on_status=lambda payload: short_render_status.update(payload),
-        )
-        if short_video_path:
-            print(f"[Shorts] 短片渲染完成：{short_video_path}")
-        else:
-            short_render_status.setdefault("label", "Daily Shorts")
-            short_render_status.setdefault("status", "failed_or_no_output")
-            short_render_status.setdefault("reason", "No short_video_path returned")
-        short_report = {
-            "schema_version": 1,
-            "pipeline": "daily",
-            "main_render_completed": True,
-            "short_render": short_render_status,
-            "short_validation": short_render_validation.get("result"),
-            "publishable_short_file": bool(short_video_path and os.path.isfile(short_video_path)),
+        short_report["main_render_completed"] = True
+        short_report["main_render_status"] = "passed"
+        _write_short_report()
+    except Exception as main_render_error:
+        short_report["main_render_status"] = "failed"
+        short_report["main_render_error"] = {
+            "type": type(main_render_error).__name__,
+            "message": str(main_render_error),
         }
-        with open("daily_shorts_status.json", "w", encoding="utf-8") as status_file:
-            json.dump(short_report, status_file, ensure_ascii=False, indent=2)
-            status_file.write("\n")
-        print("[Daily Shorts Status] " + json.dumps(short_report, ensure_ascii=False))
+        if short_video_path and os.path.isfile(short_video_path):
+            try:
+                if youtube_upload_enabled(default=True, test_mode=is_test):
+                    standalone_youtube = youtube_uploader.build_youtube_client()
+                    standalone_description = (
+                        f"{today_str} 幣圈市場主題快訊。\\n\\n"
+                        "本短片為獨立內容；今日主片尚未通過製作驗收，因此暫不提供主片連結。\\n\\n"
+                        "本內容為公開資訊整理，不構成投資建議。加密貨幣波動劇烈，請審慎評估風險。\\n"
+                        "#Shorts #比特幣 #BTC #以太幣 #ETH #幣看深潛"
+                    )
+                    standalone_id = youtube_uploader.upload_short_video(
+                        standalone_youtube,
+                        short_path=short_video_path,
+                        main_video_id=None,
+                        cur_p=mdata["cur_p"],
+                        fng_num=mdata["fng_num"],
+                        today_str=today_str,
+                        short_title=youtube_uploader.build_daily_short_title(sdata),
+                        description=standalone_description,
+                        asset="Daily Shorts（主片失敗時獨立發布）",
+                    )
+                    short_report["short_upload"] = {
+                        "status": "uploaded_standalone", "video_id": standalone_id,
+                        "reason": "main_render_failed",
+                    }
+                else:
+                    short_report["short_upload"] = {
+                        "status": "not_attempted_upload_disabled", "video_id": None,
+                        "reason": "TEST_MODE 或 ENABLE_YOUTUBE_UPLOAD=false",
+                    }
+            except Exception as short_upload_error:
+                short_report["short_upload"] = {
+                    "status": "failed", "video_id": None,
+                    "error": {"type": type(short_upload_error).__name__, "message": str(short_upload_error)},
+                }
+                print(
+                    "::warning::Daily Shorts 已保留成品，但主片失敗後的獨立上傳也失敗："
+                    f"{type(short_upload_error).__name__}: {short_upload_error}"
+                )
+        _write_short_report()
+        raise
     finally:
         tech_chart_dir.cleanup()
         editorial_chart_dir.cleanup()
+
 
     # Both outputs are registered by their renderers; the core owns the episode aggregate.
     broll_report = production_core.write_broll_episode_report("daily_broll_manifest.json")
