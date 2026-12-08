@@ -128,7 +128,7 @@ def build_ass(events, out_path, *, main_width, main_height, media_engine, presen
             weight_fn=lambda chunk: len(presentation.pronounce_for_tts(chunk)),
         )
         center_x = int(main_width / 2)
-        event_baseline_y = int(baseline_y) if baseline_y is not None else round(int(main_height) * 0.95)
+        event_baseline_y = int(baseline_y) if baseline_y is not None else int(main_height) - int(margin_v)
         for chunk, chunk_start, chunk_end in timed_chunks:
             safe_chunk = re.sub(r"[\r\n]+", " ", chunk).strip()
             if not safe_chunk:

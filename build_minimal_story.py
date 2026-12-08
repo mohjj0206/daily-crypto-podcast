@@ -1471,7 +1471,11 @@ def render_main_story(story, production_core=None):
     )
 
     # 5. 字幕 + 雙頭像 + 混音合成：改由 Daily 與 Mini Story 共用的 ProductionCore 統一執行。
-    ass_path = build_ass(subtitle_events, "story_subs.ass")
+    ass_path = build_ass(
+        subtitle_events,
+        "story_subs.ass",
+        baseline_y=round(int(MAIN_H) * 0.95),
+    )
     _ensure_nonempty_file("story_base.mp4", "主片底片")
     _ensure_nonempty_file(ass_path, "字幕檔")
     transition_times = [item["start"] for item in page_data[1:]]

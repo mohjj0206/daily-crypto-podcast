@@ -70,6 +70,22 @@ class ShortSubtitleTests(unittest.TestCase):
                 ass = handle.read()
         self.assertIn(r"Main,,0,0,0,,{\an2\q2\pos(540,1902)}", ass)
 
+    def test_ass_explicit_baseline_overrides_legacy_margin(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = os.path.join(directory, "main-safe.ass")
+            with patch.object(story_subtitles.ImageFont, "truetype", return_value=_FakeFont()), patch("media_engine.get_system_font_path", return_value="fake-font"):
+                story_subtitles.build_ass(
+                    [(0.0, 2.5, "主片安全字幕位置")], output,
+                    main_width=1920, main_height=1080,
+                    media_engine=__import__("media_engine"),
+                    presentation=__import__("presentation"),
+                    font_size=54, max_width=1200, margin_v=18,
+                    baseline_y=round(1080 * 0.95),
+                )
+            with open(output, "r", encoding="utf-8") as handle:
+                ass = handle.read()
+        self.assertIn(r"Main,,0,0,0,,{\an2\q2\pos(960,1026)}", ass)
+
     def test_shorts_caption_baseline_stays_above_platform_overlay_zone(self):
         self.assertEqual(SHORTS_SUBTITLE_BASELINE_RATIO, 0.78)
         self.assertEqual(shorts_subtitle_baseline_y(1920), 1498)
