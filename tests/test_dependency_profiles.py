@@ -25,6 +25,11 @@ class DependencyProfileTests(unittest.TestCase):
         self.assertIn("pip install --no-cache-dir -r /tmp/requirements-notebooklm.txt", dockerfile)
         self.assertIn("notebooklm, fitz", workflow)
 
+    def test_historical_backups_are_ignored_except_for_the_main_branch_index(self):
+        gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
+        self.assertIn("backups/*", gitignore)
+        self.assertIn("!backups/README.md", gitignore)
+
     def test_docker_context_is_default_deny_and_never_includes_backups(self):
         dockerignore = (ROOT / ".dockerignore").read_text(encoding="utf-8")
         self.assertIn("**", dockerignore)
