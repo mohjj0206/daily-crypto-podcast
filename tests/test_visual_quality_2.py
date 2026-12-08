@@ -124,8 +124,10 @@ class VisualQuality2Tests(unittest.TestCase):
 
     def test_review_frames_sample_opening_and_closing_brand_cards(self):
         source = Path("scripts/visual_quality_2.py").read_text(encoding="utf-8")
-        self.assertIn("review_fractions = (0.02, 0.08, 0.25, 0.50, 0.75, 0.90, 0.97, 0.995)", source)
-        self.assertIn("Deliberately include the intro and outro", source)
+        self.assertIn("min(6.0, duration * 0.02)", source)
+        self.assertIn("max(0.0, duration - 12.0)", source)
+        self.assertIn("max(0.0, duration - 3.0)", source)
+        self.assertIn("Always inspect the opening/closing brand cards", source)
 
 
     def test_final_frame_ocr_checks_overlapping_text_boxes(self):
