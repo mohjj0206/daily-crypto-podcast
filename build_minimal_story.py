@@ -41,6 +41,7 @@ from scripts.story_schema import (
 from scripts.story_pages import (
     build_pages as _build_story_pages_impl,
     split_summary_lines as _split_story_summary_lines_impl,
+    prepare_native_fallback_page as _prepare_native_fallback_page,
 )
 
 from media.story_slides import (
@@ -1108,8 +1109,7 @@ def render_main_story(story, production_core=None):
                             f"驗收未達標（{','.join(fallback_reasons)}）；"
                             "立即改用原生動態版重製本幕，不等整片完成。"
                         )
-                        item["page"]["composition"] = "full_bleed"
-                        item["page"].pop("_broll_composition_assigned", None)
+                        item["page"] = _prepare_native_fallback_page(item["page"])
                         fallback_out = render_slide_video(
                             i, item["page"], item["dur"], item["reveal"],
                             None, browser, label,

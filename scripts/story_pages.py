@@ -116,3 +116,17 @@ def build_pages(
         }, handle, ensure_ascii=False, indent=2)
         handle.write("\n")
     return pages
+
+
+
+def prepare_native_fallback_page(page):
+    """Remove stale selected B-roll media before rendering a native recovery scene."""
+    fallback_page = dict(page or {})
+    fallback_page["composition"] = "full_bleed"
+    # Revideo gives an explicitly selected asset precedence over its broll_path
+    # argument. Leaving the previous B-roll selection here silently reuses the
+    # rejected clip even when render_slide_video(..., broll_path=None) is called.
+    fallback_page["_visual_asset_path"] = None
+    fallback_page["_visual_asset_source"] = "native"
+    fallback_page.pop("_broll_composition_assigned", None)
+    return fallback_page
