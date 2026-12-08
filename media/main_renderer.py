@@ -446,12 +446,14 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             MAIN_VIDEO_WIDTH, MAIN_VIDEO_HEIGHT, get_system_font_path,
             title="《幣看深潛》",
             subtitle="以太喵 × 比特汪｜加密資產深度解析",
-            title_font_size=60, subtitle_font_size=51,
-            title_y=770, subtitle_y=850,
-            inner_frame={"rectangle": (606, 74, 1314, 782), "color": "#fbbf24", "width": 6},
+            title_font_size=60, subtitle_font_size=48,
+            # Keep all essential branding text inside the upper 80% safe area.
+            # The lower 20% is reserved for platform/subtitle/host overlays.
+            title_y=590, subtitle_y=690,
+            inner_frame={"rectangle": (606, 74, 1314, 760), "color": "#fbbf24", "width": 6},
             accent_lines=(
                 {"coordinates": (60, 60, 270, 60), "color": "#38bdf8", "width": 3},
-                {"coordinates": (1650, 1020, 1860, 1020), "color": "#38bdf8", "width": 3},
+                {"coordinates": (1650, 790, 1860, 790), "color": "#38bdf8", "width": 3},
             ),
         )
 
