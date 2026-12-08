@@ -524,6 +524,7 @@ def _audit_story_scene_preflight(video_path, duration, query, composition, *, ha
         "frame_warning_codes": frame_warning_codes,
         "diagnostic_state": (
             "unverified" if frame_qa.get("status") in {"skipped", "unverified"}
+            or int(frame_qa.get("sample_count") or 0) == 0
             or relevance.get("status") in {"unavailable", "partial", "skipped"}
             else "verified"
         ),
