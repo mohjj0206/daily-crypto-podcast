@@ -237,7 +237,7 @@ def main():
     def _write_short_report():
         with open("daily_shorts_status.json", "w", encoding="utf-8") as status_file:
             json.dump(short_report, status_file, ensure_ascii=False, indent=2)
-            status_file.write("\\n")
+            status_file.write("\n")
         print("[Daily Shorts Status] " + json.dumps(short_report, ensure_ascii=False))
     _write_short_report()
 
