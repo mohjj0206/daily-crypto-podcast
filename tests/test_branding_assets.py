@@ -18,11 +18,11 @@ from PIL import ImageFont
 class BrandingAssetTests(unittest.TestCase):
     def test_intro_animation_preserves_aspect_ratio_and_fits_safe_area(self):
         graph, geometry = build_intro_animation_filter(1920, 1080, 15, 24, 120)
-        self.assertEqual(geometry, {"box": 518, "x": 700, "y": 64})
+        self.assertEqual(geometry, {"box": 594, "x": 662, "y": 54})
         self.assertIn("force_original_aspect_ratio=decrease", graph)
-        self.assertIn("pad=518:518:(ow-iw)/2:(oh-ih)/2", graph)
+        self.assertIn("pad=594:594:(ow-iw)/2:(oh-ih)/2", graph)
         self.assertNotIn("crop=", graph)
-        self.assertIn("overlay=700:64", graph)
+        self.assertIn("overlay=662:54", graph)
 
 
     def test_topic_bridge_never_truncates_long_titles_or_subtitles(self):
@@ -65,9 +65,9 @@ class BrandingAssetTests(unittest.TestCase):
         source = (
             Path(__file__).resolve().parents[1] / "media" / "main_renderer.py"
         ).read_text(encoding="utf-8")
-        self.assertIn("title_y=590, subtitle_y=690", source)
+        self.assertIn("title_y=690, subtitle_y=770", source)
         self.assertNotIn("title_y=770, subtitle_y=850", source)
-        self.assertIn('(1650, 790, 1860, 790)', source)
+        self.assertIn('(1650, 840, 1860, 840)', source)
         self.assertNotIn('(1650, 1020, 1860, 1020)', source)
 
     def test_outro_keeps_full_frame_without_zoom_crop(self):
