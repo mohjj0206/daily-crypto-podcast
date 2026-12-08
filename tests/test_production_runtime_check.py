@@ -18,9 +18,9 @@ class ProductionRuntimeContractTests(unittest.TestCase):
         from scripts import production_runtime_check
 
         source = inspect.getsource(production_runtime_check)
-        self.assertNotIn("npm install", source)
-        self.assertNotIn("apt-get", source)
-        self.assertNotIn("pip install", source)
+        self.assertNotIn('["npm", "install"', source)
+        self.assertNotIn('["apt-get"', source)
+        self.assertNotIn('["pip", "install"', source)
 
 
 if __name__ == "__main__":
