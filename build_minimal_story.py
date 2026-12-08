@@ -463,7 +463,7 @@ def _audit_story_scene_preflight(video_path, duration, query, composition, *, ha
     )
     frame_qa = analyze_rendered_video(
         video_path, actual_duration, pipeline="story", label="short",
-        sample_interval_seconds=1.0, max_samples=24,
+        sample_interval_seconds=1.0, max_samples=96,
     )
     hard_frame_warnings = [
         item for item in (frame_qa.get("warnings") or [])
@@ -505,6 +505,51 @@ def _audit_story_scene_preflight(video_path, duration, query, composition, *, ha
         "relevance_status": relevance.get("status"),
     }
 
+
+
+def _story_scene_native_fallback_reasons(preflight, *, has_broll):
+    """Return recoverable B-roll QA failures that should use the native animated slide."""
+    if not has_broll:
+        return []
+
+    reasons = []
+    hard_codes = {
+        str(item.get("code") or "")
+        for item in (preflight.get("hard_frame_warnings") or [])
+        if isinstance(item, dict)
+    }
+    if hard_codes.intersection({"dark_frames_detected", "no_frames_sampled"}):
+        reasons.append("black_or_undecodable_frames")
+
+    frame_warnings = (
+        (preflight.get("frame_qa") or {}).get("warnings") or []
+    )
+    for warning in frame_warnings:
+        if not isinstance(warning, dict):
+            continue
+        if warning.get("code") != "long_still_run_suspected":
+            continue
+        try:
+            still_seconds = float(warning.get("duration_seconds") or 0)
+            threshold_seconds = float(warning.get("threshold_seconds") or 0)
+        except (TypeError, ValueError):
+            continue
+        # A long, nearly unchanged shot is unsuitable as the only visual for
+        # a narrated scene. Ignore short/static transitions and sampling limits.
+        if still_seconds >= max(12.0, threshold_seconds * 2.0):
+            reasons.append("sustained_visual_stall")
+            break
+
+    relevance = preflight.get("scene_relevance") or {}
+    if (
+        preflight.get("relevance_status") == "warning"
+        and int(relevance.get("rejected") or 0) > 0
+    ):
+        reasons.append("broll_relevance_rejected")
+
+    if preflight.get("status") == "failed" and not reasons:
+        reasons.append("broll_scene_preflight_failed")
+    return reasons
 
 def _synthesize_story_dialogue_with_checkpoint(production_core, dialogue_groups, checkpoint):
     """Persist utterance cache files before later audio assembly or scene rendering."""
@@ -1054,14 +1099,14 @@ def render_main_story(story, production_core=None):
                         has_broll=has_broll_visual,
                     )
                     scene_record["initial_check"] = preflight
-                    if (
-                        has_broll_visual
-                        and preflight.get("relevance_status") == "warning"
-                        and int((preflight.get("scene_relevance") or {}).get("rejected") or 0) > 0
-                    ):
+                    fallback_reasons = _story_scene_native_fallback_reasons(
+                        preflight, has_broll=has_broll_visual,
+                    )
+                    if fallback_reasons:
                         print(
                             f"[Mini Story Scene Preflight] 第 {scene_number}/{len(page_data)} 幕 B-roll "
-                            "成片相關性未達標；立即改用原生動態版重製本幕，不等整片完成。"
+                            f"驗收未達標（{','.join(fallback_reasons)}）；"
+                            "立即改用原生動態版重製本幕，不等整片完成。"
                         )
                         item["page"]["composition"] = "full_bleed"
                         item["page"].pop("_broll_composition_assigned", None)
