@@ -93,9 +93,16 @@ def export_review_frames(video_path, output_dir, *, sample_count=8):
     target = Path(output_dir)
     target.mkdir(parents=True, exist_ok=True)
     frames = []
-    # Deliberately include the intro and outro; avoid only the exact first/last frame.
+    # Always inspect the opening/closing brand cards, even for 90-minute episodes.
     review_fractions = (0.02, 0.08, 0.25, 0.50, 0.75, 0.90, 0.97, 0.995)
-    if sample_count == len(review_fractions):
+    if sample_count == 8 and duration >= 60:
+        timestamps = [
+            min(6.0, duration * 0.02), min(12.0, duration * 0.04),
+            duration * 0.25, duration * 0.50, duration * 0.75, duration * 0.90,
+            max(0.0, duration - 12.0), max(0.0, duration - 3.0),
+        ]
+        timestamps = sorted(set(round(value, 3) for value in timestamps))
+    elif sample_count == len(review_fractions):
         timestamps = [duration * fraction for fraction in review_fractions]
     else:
         timestamps = [duration * (index + 1) / (sample_count + 1) for index in range(sample_count)]
