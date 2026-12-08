@@ -84,12 +84,12 @@ def create_intro_frame(
 def _topic_bridge_avatar_layout(width, height):
     """Return a right-aligned two-host group that stays inside the title-safe frame."""
     width, height = int(width), int(height)
-    avatar_size = max(1, int(min(height * 0.30, width * 0.16)))
+    avatar_size = max(1, int(min(height * 0.34, width * 0.18)))
     avatar_gap = max(1, int(width * 0.018))
     avatar_margin = max(1, int(width * 0.055))
     group_width = avatar_size * 2 + avatar_gap
     start_x = width - avatar_margin - group_width
-    avatar_y = int(height * 0.31)
+    avatar_y = int(height * 0.27)
     return avatar_size, avatar_y, (start_x, start_x + avatar_size + avatar_gap)
 
 
@@ -265,9 +265,9 @@ def create_outro_frame(
     inset = max(12, int(30 * scale))
     draw.rectangle((inset, inset, width - inset, height - inset), outline=border, width=max(2, int(6 * scale)))
 
-    avatar_size = avatar_size or int(390 * scale)
+    avatar_size = avatar_size or int(440 * scale)
     if avatar_position is None:
-        avatar_position = ((width - avatar_size) // 2, int(45 * scale))
+        avatar_position = ((width - avatar_size) // 2, int(28 * scale))
     if avatar_path and os.path.exists(avatar_path):
         with Image.open(avatar_path) as avatar:
             image.paste(
@@ -280,7 +280,7 @@ def create_outro_frame(
     subtitle_font = ImageFont.truetype(fp, int(subtitle_font_size or 42 * scale))
     max_width = int(safe_width or 1740 * scale)
     title_lines = wrap_by_width(draw, title, title_font, max_width)
-    title_y = int(title_y if title_y is not None else 450 * scale)
+    title_y = int(title_y if title_y is not None else 520 * scale)
     title_gap = int(title_line_gap or 75 * scale)
     for index, line in enumerate(title_lines):
         bounds = draw.textbbox((0, 0), line, font=title_font)
@@ -288,7 +288,7 @@ def create_outro_frame(
                   line, fill=title_color, font=title_font)
 
     subtitle_lines = wrap_by_width(draw, subtitle, subtitle_font, max_width)
-    subtitle_y = int(subtitle_y if subtitle_y is not None else 600 * scale)
+    subtitle_y = int(subtitle_y if subtitle_y is not None else 675 * scale)
     subtitle_gap = int(subtitle_line_gap or 57 * scale)
     for index, line in enumerate(subtitle_lines):
         bounds = draw.textbbox((0, 0), line, font=subtitle_font)
@@ -422,9 +422,9 @@ def build_intro_animation_filter(width, height, duration, fps, frame_count):
     duration, fps, frame_count = float(duration), int(fps), int(frame_count)
     if min(width, height, duration, fps, frame_count) <= 0:
         raise ValueError("片頭合成尺寸、長度、FPS 與影格數都必須大於 0。")
-    box = max(2, int(min(width * 0.34, height * 0.62)) // 2 * 2)
+    box = max(2, int(min(width * 0.28, height * 0.48)) // 2 * 2)
     x = max(0, ((width - box) // 2) // 2 * 2)
-    y = max(0, int(height * 0.09) // 2 * 2)
+    y = max(0, int(height * 0.06) // 2 * 2)
     if x + box > width or y + box > height:
         raise ValueError("片頭動畫安全框超出影片畫布。")
     graph = (
