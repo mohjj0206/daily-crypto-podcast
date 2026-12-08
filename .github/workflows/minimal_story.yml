@@ -45,6 +45,18 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Restore cross-run production learning history
+        id: restore_learning_history
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            history_db
+            assets/production_learning_history.json
+            assets/broll_learning_policy.json
+          key: production-learning-v1-${{ runner.os }}-seed
+          restore-keys: |
+            production-learning-v1-${{ runner.os }}-
+
       - name: Verify pinned Revideo production runtime (no runtime installation)
         run: |
           set -euo pipefail
