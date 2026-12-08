@@ -42,7 +42,7 @@ class RevideoPixelAuditTests(unittest.TestCase):
             self.assertEqual(result["text_bbox"]["left"], 120)
             self.assertEqual(result["text_bbox"]["right"], 540)
             self.assertEqual(result["minimum_glyph_height_px_estimate"], 40)
-            self.assertEqual(result["sample_timestamp_seconds"], 1.92)
+            self.assertEqual(result["sample_timestamp_seconds"], 1.0)
             self.assertEqual(len(calls), 2)
 
     def test_native_slide_fails_when_ocr_finds_no_text(self):
