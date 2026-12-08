@@ -18,11 +18,11 @@ from PIL import ImageFont
 class BrandingAssetTests(unittest.TestCase):
     def test_intro_animation_preserves_aspect_ratio_and_fits_safe_area(self):
         graph, geometry = build_intro_animation_filter(1920, 1080, 15, 24, 120)
-        self.assertEqual(geometry, {"box": 652, "x": 634, "y": 96})
+        self.assertEqual(geometry, {"box": 518, "x": 701, "y": 64})
         self.assertIn("force_original_aspect_ratio=decrease", graph)
-        self.assertIn("pad=652:652:(ow-iw)/2:(oh-ih)/2", graph)
+        self.assertIn("pad=518:518:(ow-iw)/2:(oh-ih)/2", graph)
         self.assertNotIn("crop=", graph)
-        self.assertIn("overlay=634:96", graph)
+        self.assertIn("overlay=701:64", graph)
 
     def test_intro_animation_fits_small_canvas_without_overflow(self):
         graph, geometry = build_intro_animation_filter(1280, 720, 12, 30, 90)
