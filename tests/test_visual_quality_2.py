@@ -106,5 +106,17 @@ class VisualQuality2Tests(unittest.TestCase):
             self.assertNotIn("(1650, 1020, 1860, 1020)", source, path)
 
 
+    def test_special_topic_outro_has_visible_cta_panels_inside_safe_zone(self):
+        branding = Path("media/branding.py").read_text(encoding="utf-8")
+        special = Path("build_special_topic.py").read_text(encoding="utf-8")
+        self.assertIn('panel_text = str(panel.get("text") or "").strip()', branding)
+        self.assertIn('draw.text(', branding)
+        self.assertIn('"text": "按讚・訂閱・開啟小鈴鐺"', special)
+        self.assertIn('"text": "留言告訴我們下一集主題"', special)
+        self.assertIn('"rectangle": (90, 735, 900, 855)', special)
+        self.assertIn('"rectangle": (1020, 735, 1830, 855)', special)
+        self.assertIn('title="感謝收聽《幣看深潛》', special)
+
+
 if __name__ == "__main__":
     unittest.main()
