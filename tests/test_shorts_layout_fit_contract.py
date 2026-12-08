@@ -23,8 +23,9 @@ class DailyShortsAdaptiveLayoutContractTests(unittest.TestCase):
             'point.style.setProperty("padding", "8px 10px", "important")',
             'point.style.setProperty("line-height", "1.18", "important")',
             'panel.style.setProperty("padding", "8px 12px", "important")',
-            'point.style.setProperty("margin", "7px 0", "important")',
-            'point.style.setProperty("line-height", "1.12", "important")',
+            'point.style.setProperty("margin", "5px 0", "important")',
+            'point.style.setProperty("padding", "4px 8px", "important")',
+            'point.style.setProperty("line-height", "1.10", "important")',
         ):
             self.assertIn(declaration, source)
         self.assertIn("panel.scrollHeight <= panel.clientHeight + 1", source)
