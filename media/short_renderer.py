@@ -735,6 +735,21 @@ window.fitShortLayout = () => {{
       }}
     }}
   }}
+  // A final micro-fit handles small residual overflows (for example 7px) without
+  // reducing readable text below 18px or removing any editorial beat.
+  if (panel.scrollHeight > panel.clientHeight + 1) {{
+    panel.style.setProperty("padding", "8px 12px", "important");
+    const symbol = panel.querySelector(".symbol");
+    if (symbol) symbol.style.setProperty("margin", "0 0 2px", "important");
+    for (let index = 0; index < points.length; index++) {{
+      const point = points[index];
+      const copy = copies[index];
+      point.style.setProperty("margin", "7px 0", "important");
+      point.style.setProperty("padding", "6px 8px", "important");
+      point.style.setProperty("line-height", "1.12", "important");
+      copy.style.setProperty("line-height", "1.12", "important");
+    }}
+  }}
   const rect = panel.getBoundingClientRect();
   return document.documentElement.scrollWidth <= {SHORT_VIDEO_WIDTH} &&
     document.documentElement.scrollHeight <= {SHORT_VIDEO_HEIGHT} &&
