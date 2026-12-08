@@ -225,6 +225,9 @@ class ProductionResearchTests(unittest.TestCase):
             try:
                 os.chdir(directory)
                 report = run_mini_story_research_assist("原稿", story)
+                saved = json.loads(
+                    Path(directory, "mini_story_research_assist.json").read_text(encoding="utf-8")
+                )
             finally:
                 os.chdir(old)
 
@@ -235,9 +238,6 @@ class ProductionResearchTests(unittest.TestCase):
         self.assertIn(
             "NOTEBOOKLM_AUTH_JSON",
             report["research"]["notebooklm_research"]["reason"],
-        )
-        saved = json.loads(
-            Path(directory, "mini_story_research_assist.json").read_text(encoding="utf-8")
         )
         self.assertEqual(saved["notebooklm_execution_mode"], "source_sync_only")
 
