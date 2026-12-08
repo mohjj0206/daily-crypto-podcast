@@ -6,8 +6,3 @@ opencc-python-reimplemented
 google-api-python-client
 google-auth-oauthlib
 playwright
-# Optional NotebookLM Q&A adapter; uses NOTEBOOKLM_AUTH_JSON only when configured.
-notebooklm-py==0.8.7
-
-# Optional NotebookLM Studio PDF-to-image conversion (used only after a successful cited answer).
-PyMuPDF>=1.24,<2

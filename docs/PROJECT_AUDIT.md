@@ -591,3 +591,15 @@
 - Daily 原有設定保留；Mini Story、單幣 Special Topic、Evergreen Tutorial 主片及 Shorts 均明確傳入同一份頻道 TTS profile。
 - 五種語氣（excited／serious／data／analytical／debate）由共同 SSML builder 控制音高、段落停頓與重點強調；uniform rate 模式下不覆寫 1.2 倍語速。
 - Mini Story、Special Topic 與 Tutorial 主片／Shorts 新增逐句 voice delivery audit；Daily 保留原有報告。報告中的時長來自 TTS 後 ffprobe 實測值，供檢查語氣分布及時間軸輸入。
+
+
+## 47. Mini Story 舊生成路徑清理與相依套件分層（2026-12-08）
+
+- 以目前正式入口的呼叫關係重新盤點 Mini Story：main() 只讀取 CHATGPT.TXT 與預製 CHATGPT_MINI_STORY.json，不再呼叫 RSS／Gemini 寫稿或逐幕濃縮。
+- 移除沒有正式呼叫者的舊 RSS gather_news()、Gemini build_story()／_build_story_prompt()、_build_custom_prompt()、舊逐幕濃縮 _condense_transcript_story() 及其僅供舊濃縮流程使用的字數配置 helper；保留目前仍在用的原稿章節驗證、預製 JSON 驗證、逐字稿長度與 TTS 前置檢查。
+- 同步移除只被舊路徑使用的 import，刪除只驗證已退出流程之舊程式碼的測試；保留預製 JSON、章節覆蓋、主持人互動、字幕、B-roll、TTS 與發布測試。
+- 將 notebooklm-py 與 PyMuPDF 從核心依賴拆至 requirements-notebooklm.txt。NotebookLM 問答與 Studio 使用延遲匯入，核心單元測試不需要這兩個套件；正式 Docker／production profile 仍會安裝，功能不會被停用。
+- 將 Mini Story 的 B-roll 場景查詢規則移至 media/story_visual_query.py，透過 callback 注入既有 presentation mapper；原入口保留相容函式名稱，避免改動既有呼叫端。
+- 更新 Docker build context allowlist、image build path trigger、production environment cache dependency 與 README／CI 文件。
+- 備份、人工研究原稿、帳本、歷史資料、主持人素材與影片流程未刪除；.dockerignore 原本就排除整個 repo context（只允許 Dockerfile 與依賴檔），因此備份資料不會被複製進 production image，也不會成為 Python import。
+- 驗收要求：全套 unittest、py_compile、import smoke、Docker production image build 與 NotebookLM optional dependency import smoke 必須在最新 commit 通過；尚未通過前不得宣稱完成。

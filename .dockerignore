@@ -1,3 +1,5 @@
+# Dependency-only Docker context: default deny. Repository source, backups, media and caches are never sent to this image build.
 **
 !Dockerfile
 !requirements.txt
+!requirements-notebooklm.txt

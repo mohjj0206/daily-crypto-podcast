@@ -40,7 +40,7 @@
 
 ## 開發與驗證
 
-使用 Python 3.11。一般製片相依套件集中於 `requirements.txt`；獨立 YouTube 發布流程使用較精簡的 `requirements-youtube.txt`。
+使用 Python 3.11。一般製片核心相依套件集中於 `requirements.txt`；NotebookLM 問答／Studio 與 PDF 轉換的選用相依套件獨立放在 `requirements-notebooklm.txt`；獨立 YouTube 發布流程使用較精簡的 `requirements-youtube.txt`。
 
 本機驗證：
 
@@ -76,13 +76,15 @@ python -m unittest discover -s tests -v
 
 ### Python 套件
 
-一般製片工作使用 `requirements.txt`：
+一般製片核心工作使用 `requirements.txt`：
 
 - `feedparser`：RSS 新聞來源解析。
 - `Pillow`：圖片處理。
 - `matplotlib`：圖表繪製。
 - `opencc-python-reimplemented`：中文簡繁轉換。
 - `playwright`：瀏覽器自動化與 Chromium 控制。
+
+NotebookLM 自動問答與 Studio 簡報是選用功能，正式 Production image 另外安裝 `requirements-notebooklm.txt`（`notebooklm-py`、`PyMuPDF`）。單元測試不安裝這組額外套件，避免把非必要的 NotebookLM SDK 與 PDF 工具帶進一般驗證環境。
 - `google-api-python-client`、`google-auth-oauthlib`：Google／YouTube API 與 OAuth。
 
 正式 production image 另外安裝以下固定版本的運算與語音／視覺套件：

@@ -7,6 +7,7 @@ on:
     paths:
       - "Dockerfile"
       - "requirements.txt"
+      - "requirements-notebooklm.txt"
       - ".github/workflows/build-production-image.yml"
       - "revideo_engine/**"
       - "media/revideo_renderer.py"
@@ -21,6 +22,7 @@ on:
     paths:
       - "Dockerfile"
       - "requirements.txt"
+      - "requirements-notebooklm.txt"
       - ".github/workflows/build-production-image.yml"
       - "revideo_engine/**"
       - "media/revideo_renderer.py"
@@ -86,7 +88,7 @@ jobs:
         run: |
           set -euo pipefail
           docker run --rm -v "$GITHUB_WORKSPACE:/workspace" -w /workspace "$IMAGE" bash -lc '
-            python -c "import torch, torchvision, open_clip, faster_whisper, playwright; print(\"Python ML and browser packages: OK\")"
+            python -c "import torch, torchvision, open_clip, faster_whisper, playwright, notebooklm, fitz; print(\"Python ML, browser and optional NotebookLM packages: OK\")"
             ffmpeg -version | head -n 1
             gh --version | head -n 1
             node --version

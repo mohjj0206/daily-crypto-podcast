@@ -45,11 +45,13 @@ RUN apt-get update \
 WORKDIR /opt/podcast
 
 COPY requirements.txt /tmp/requirements.txt
+COPY requirements-notebooklm.txt /tmp/requirements-notebooklm.txt
 
 # Keep the same CPU-only ML stack and package versions used by the current
 # production workflows. The image is immutable once published under a SHA tag.
 RUN python -m pip install --no-cache-dir --upgrade pip \
     && python -m pip install --no-cache-dir -r /tmp/requirements.txt \
+    && python -m pip install --no-cache-dir -r /tmp/requirements-notebooklm.txt \
     && python -m pip install --no-cache-dir \
        torch==2.5.1 torchvision==0.20.1 \
        --index-url https://download.pytorch.org/whl/cpu \

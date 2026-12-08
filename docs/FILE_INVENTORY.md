@@ -1,6 +1,6 @@
 # 專案檔案用途清冊
 
-盤點基準：`chore/project-cleanup-20261129` 整理分支。
+盤點基準：`main` 最新合併版本；歷史清理紀錄見 `docs/PROJECT_AUDIT.md`。
 本清冊以目前 Git tree 為準；未列出的執行期產物可能由程式動態產生或被 `.gitignore` 忽略。
 
 ## 分類原則
@@ -91,6 +91,7 @@
 | `media/slide_renderer.py` | 每日動態投影片 HTML 與內容組裝。 |
 | `media/slide_capture.py` | 每日投影片 Playwright 錄影與 FFmpeg 輸出。 |
 | `media/story_slides.py` | Mini Story 投影片 HTML、B-roll 與 KPI／圖表 reveal；加大口播重點、標題、數據字級並強化背景影片上的文字對比。 |
+| `media/story_visual_query.py` | Mini Story B-roll 場景查詢品質判斷與 narration/title query 對齊；以 mapper callback 避免依賴入口模組。 |
 | `media/story_capture.py` | Mini Story Playwright 錄影、錄影驗收與轉檔。 |
 | `media/main_renderer.py` | 每日主影片合成。 |
 | `media/short_renderer.py` | 每日 Shorts 合成。 |
@@ -106,7 +107,8 @@
 | `tests/test_editorial_helpers.py` | 節目企劃、開場鉤子、頻道立場與主持人角色提示。 |
 | `tests/test_evergreen.py` | 常青課程選擇與進度回寫。 |
 | `tests/test_media_modules.py` | 媒體模組、字幕、時間軸與渲染 helper。 |
-| `tests/test_minimal_story_helpers.py` | Mini Story 流程 helper。 |\n| `tests/test_prebuilt_story.py` | Mini Story 預製片來源、章節、角色互動與頻道立場驗證。 |
+| `tests/test_minimal_story_helpers.py` | Mini Story 流程 helper。 |
+| `tests/test_story_visual_query.py` | Mini Story B-roll 場景查詢的純函式／注入測試。 |\n| `tests/test_prebuilt_story.py` | Mini Story 預製片來源、章節、角色互動與頻道立場驗證。 |
 | `tests/test_script_text.py` | 文字清理與正規化。 |
 | `tests/test_special_topic_helpers.py` | 單幣專題 provider 與選題邏輯。 |
 | `tests/test_story_research.py` | 研究稿章節、內容覆蓋與篇幅。 |
@@ -126,7 +128,8 @@
 | `.github/workflows/special_topic.yml` | 常青教學／單幣專題製作。 |
 | `.github/workflows/publish_youtube.yml` | 手動發布既有預覽影片。 |
 | `.github/workflows/validate.yml` | Python 語法、import smoke 與 unittest。 |
-| `requirements.txt` | 每日、Mini Story 與專題製片依賴。 |
+| `requirements.txt` | Daily、Mini Story 與專題製片核心依賴。 |
+| `requirements-notebooklm.txt` | NotebookLM Q&A／Studio 與 PDF 轉換選用依賴；只安裝於 production profile。 |
 | `requirements-youtube.txt` | 獨立 YouTube 發布依賴。 |
 | `.gitignore` | 排除快取、虛擬環境、測試暫存與影片產物。 |
 | `.cursor/rules/workflow.mdc` | Cursor 安全修改與驗證規範。 |
@@ -142,7 +145,7 @@
 | `evergreen_progress.json` | 狀態資料 | 常青教學進度。 |
 | `history_db/` | 歷史資料 | 每日節目、標題與學習紀錄。 |
 | `knowledge_base/` | 設定資料 | 自訂來源、課程、口頭禪、近期選題、腳本角度、節目格式及詞彙。 |
-| `backups/` | 歷史備份 | 研究稿、程式、Workflow 修改前備份；不得因「未被程式引用」而刪除。 |
+| `backups/` | 歷史備份 | 研究稿、程式、Workflow 修改前備份；只供人工回溯，不得由 runtime import、掃描或讀取。Production Docker build context 已排除該目錄。 |
 | `assets/audio/` | 素材 | 背景音樂與轉場音效。 |
 | `avatar.png`、`cat_single.png`、`dog_single.png`、`dog_single.png.png` | 素材 | 通用與雙主持人頭像，包含備援路徑。 |
 | `cat_vtober.mp4`、`dor_vtober.mp4` | 素材 | 以太喵與比特汪動畫。 |
