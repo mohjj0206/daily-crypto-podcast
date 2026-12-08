@@ -116,6 +116,7 @@ jobs:
             scripts/text.py \
             scripts/formatting.py \
             scripts/voice_text.py \
+            scripts/production_runtime_check.py \
             scripts/ai_provider.py \
             scripts/notebooklm_query.py \
             scripts/notebooklm_quality.py \
