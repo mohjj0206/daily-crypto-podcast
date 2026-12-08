@@ -122,5 +122,11 @@ class VisualQuality2Tests(unittest.TestCase):
         self.assertIn('title="感謝收聽《幣看深潛》', special)
 
 
+    def test_review_frames_sample_opening_and_closing_brand_cards(self):
+        source = Path("scripts/visual_quality_2.py").read_text(encoding="utf-8")
+        self.assertIn("review_fractions = (0.02, 0.08, 0.25, 0.50, 0.75, 0.90, 0.97, 0.995)", source)
+        self.assertIn("Deliberately include the intro and outro", source)
+
+
 if __name__ == "__main__":
     unittest.main()
