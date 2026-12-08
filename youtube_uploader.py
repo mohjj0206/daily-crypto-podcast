@@ -535,7 +535,10 @@ def upload_short_video(
         require_audio=True,
         expected_dimensions=(1080, 1920),
     )
-    main_video_url = f"https://www.youtube.com/watch?v={main_video_id}"
+    main_video_url = (
+        f"https://www.youtube.com/watch?v={main_video_id}"
+        if is_real_video_id(main_video_id) else ""
+    )
     short_title = str(short_title or "").strip()
     if not short_title:
         raise RuntimeError("上傳 Shorts 前必須提供與短片主題一致的標題。")
@@ -543,8 +546,8 @@ def upload_short_video(
         short_description = (
             f"{today_str} 幣圈市場 50 秒快訊。\n\n"
             "📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：https://is.gd/2JOYTF\n\n"
-            f"▶️ 完整 15 分鐘市場解析：{main_video_url}\n\n"
-            "本內容為公開資訊整理，不構成投資建議。加密貨幣波動劇烈，請審慎評估風險。\n"
+            + (f"▶️ 完整市場解析：{main_video_url}\n\n" if main_video_url else "")
+            + "本內容為公開資訊整理，不構成投資建議。加密貨幣波動劇烈，請審慎評估風險。\n"
             + (str(description_suffix or "").strip() + "\n" if description_suffix else "")
             + "#Shorts #比特幣 #BTC #以太幣 #ETH #幣看趨勢"
         )
@@ -569,10 +572,10 @@ def upload_short_video(
         print("=" * 50 + "\n")
         return "TEST_SHORT_VIDEO_ID"
 
-    if not is_real_video_id(main_video_id):
+    if main_video_id and not is_real_video_id(main_video_id):
         _fail_upload(
             asset,
-            RuntimeError(f"主片沒有有效 video_id，無法上傳 Shorts：{main_video_id!r}，成片已保留：{short_path}"),
+            RuntimeError(f"主片 video_id 格式無效，無法關聯 Shorts：{main_video_id!r}，成片已保留：{short_path}"),
         )
 
     short_id = _insert_video(
