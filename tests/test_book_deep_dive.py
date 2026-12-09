@@ -118,6 +118,74 @@ class BookDeepDivePreflightTests(unittest.TestCase):
             self.assertIn("book-manual-image-window", markup)
             self.assertIn("data:image/jpeg;base64,", markup)
 
+    def test_selected_book_cover_is_composed_into_episode_thumbnail(self):
+        import tempfile
+        from unittest.mock import patch
+        from PIL import Image
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            episode_id = "demo"
+            asset_dir = root / "assets" / "book_deep_dive" / episode_id
+            asset_dir.mkdir(parents=True)
+            cover_path = asset_dir / "cover.jpg"
+            Image.new("RGB", (600, 900), (180, 40, 40)).save(cover_path)
+            (asset_dir / "assets.json").write_text(json.dumps({
+                "schema_version": 1,
+                "episode_id": episode_id,
+                "assets": [{
+                    "id": "book_cover",
+                    "type": "book_cover",
+                    "file": f"assets/book_deep_dive/{episode_id}/cover.jpg",
+                    "use_as_thumbnail": True,
+                }],
+            }), encoding="utf-8")
+            output = root / "output"
+            output.mkdir()
+            Image.new("RGB", (1280, 720), (20, 30, 50)).save(output / "book_deep_dive_thumb.jpg")
+            research = root / "research.json"
+            research.write_text(json.dumps({
+                "book": {"title_zh": "加密貨幣之王", "title_original": "Kings of Crypto", "author": "Jeff John Roberts"}
+            }), encoding="utf-8")
+            with patch.object(book_deep_dive, "ROOT", root), \
+                 patch.object(book_deep_dive, "OUTPUT_DIR", output), \
+                 patch.object(book_deep_dive, "RESEARCH_PATH", research):
+                audit = book_deep_dive._apply_book_cover_thumbnail({"episode_id": episode_id})
+            self.assertEqual(audit["status"], "applied")
+            self.assertEqual(audit["layout"], "title_left_cover_right")
+            with Image.open(output / "book_deep_dive_thumb.jpg") as result:
+                self.assertEqual(result.size, (1280, 720))
+                # The cover is rendered into the reserved right-side region.
+                self.assertGreater(result.getpixel((1050, 360))[0], 80)
+
+    def test_thumbnail_rejects_multiple_selected_book_covers(self):
+        import tempfile
+        from unittest.mock import patch
+        from PIL import Image
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            folder = root / "assets" / "book_deep_dive" / "demo"
+            folder.mkdir(parents=True)
+            Image.new("RGB", (100, 150), "red").save(folder / "one.jpg")
+            Image.new("RGB", (100, 150), "blue").save(folder / "two.jpg")
+            (folder / "assets.json").write_text(json.dumps({
+                "schema_version": 1, "episode_id": "demo", "assets": [
+                    {"id": "one", "type": "book_cover", "file": "assets/book_deep_dive/demo/one.jpg", "use_as_thumbnail": True},
+                    {"id": "two", "type": "book_cover", "file": "assets/book_deep_dive/demo/two.jpg", "use_as_thumbnail": True},
+                ],
+            }), encoding="utf-8")
+            output = root / "output"
+            output.mkdir()
+            Image.new("RGB", (1280, 720), "black").save(output / "book_deep_dive_thumb.jpg")
+            research = root / "research.json"
+            research.write_text(json.dumps({"book": {}}), encoding="utf-8")
+            with patch.object(book_deep_dive, "ROOT", root), \
+                 patch.object(book_deep_dive, "OUTPUT_DIR", output), \
+                 patch.object(book_deep_dive, "RESEARCH_PATH", research):
+                with self.assertRaisesRegex(ValueError, "只能指定一張"):
+                    book_deep_dive._apply_book_cover_thumbnail({"episode_id": "demo"})
+
     def test_broll_quality_requires_two_rendered_assets_and_thirty_percent_match(self):
         passed = book_deep_dive.audit_broll_quality({
             "asset_lifecycle": {
