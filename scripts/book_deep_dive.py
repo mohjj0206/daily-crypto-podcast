@@ -240,12 +240,43 @@ def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
     return package, report
 
 
+def _validate_renderer_package(script_text: str, package: dict) -> dict:
+    """Run the exact Mini Story prebuilt-package contract before starting TTS."""
+    from scripts.prebuilt_story import load_prebuilt_story
+    from scripts.story_research import _extract_transcript_act_sections
+    from scripts.story_schema import _normalize_story
+
+    with tempfile.TemporaryDirectory(prefix="book-deep-dive-preflight-") as temp:
+        source_path = Path(temp) / "CHATGPT.TXT"
+        package_path = Path(temp) / "BOOK_DEEP_DIVE.json"
+        source_path.write_text(script_text, encoding="utf-8")
+        package_path.write_text(
+            json.dumps(package, ensure_ascii=False, indent=2) + "\\n",
+            encoding="utf-8",
+        )
+        normalized, audit = load_prebuilt_story(
+            script_text,
+            str(source_path),
+            str(package_path),
+            {},
+            _extract_transcript_act_sections(script_text),
+            TARGET_MIN_CHARS,
+            TARGET_MAX_CHARS,
+            _normalize_story,
+        )
+        if len(normalized.get("slides") or []) != 6:
+            raise ValueError("Mini Story 正規化後分鏡數量不是 6 幕")
+        return audit
+
+
 def prepare() -> tuple[dict, dict]:
     if not SCRIPT_PATH.is_file() or not RESEARCH_PATH.is_file():
         raise FileNotFoundError("缺少 BOOK_DEEP_DIVE_SCRIPT.TXT 或 BOOK_DEEP_DIVE_RESEARCH.json")
     script_text = SCRIPT_PATH.read_text(encoding="utf-8-sig")
     research = _read_json(RESEARCH_PATH)
     package, report = _build_package(script_text, research)
+    renderer_audit = _validate_renderer_package(script_text, package)
+    report["renderer_package_audit"] = renderer_audit
     target = int(os.environ.get("BOOK_DEEP_DIVE_TARGET_MINUTES", report["target_minutes"]))
     report["target_minutes"] = target
     if target < 15 or target > 30:
