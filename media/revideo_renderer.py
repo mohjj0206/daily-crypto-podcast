@@ -448,9 +448,9 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
 
     scene_data = dict(slide) if isinstance(slide, dict) else {}
     manual_assets = scene_data.get("manual_visual_assets")
-    if not isinstance(manual_assets, list):
+    if not isinstance(manual_assets, list) or not manual_assets:
         manual_assets = scene_data.get("book_manual_images")
-    if not isinstance(manual_assets, list):
+    if not isinstance(manual_assets, list) or not manual_assets:
         legacy_manual = scene_data.get("book_manual_image")
         manual_assets = [legacy_manual] if isinstance(legacy_manual, dict) else []
     manual_assets = [dict(item) for item in manual_assets if isinstance(item, dict)]
