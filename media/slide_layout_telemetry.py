@@ -171,7 +171,7 @@ def build_revideo_text_layout(scene, slide_index):
     if media_role == "native":
         roles = [item.get("role") for item in elements]
         if "comparison" in layout or "versus" in layout:
-            if not scene.get("left") or not scene.get("right"):
+            if not any(_clean(value) for value in (scene.get("left") or [])) or not any(_clean(value) for value in (scene.get("right") or [])):
                 empty_required.append("comparison_requires_both_sides")
             if roles.count("comparison_left") != 1 or roles.count("comparison_right") != 1:
                 empty_required.append("comparison_card_content_missing")
@@ -198,7 +198,11 @@ def build_revideo_text_layout(scene, slide_index):
                     empty_required.append("metric_card_missing_value_or_detail:" + str(index + 1))
         elif "bar" in layout:
             points = (scene.get("chart") or {}).get("points") or []
-            if len(points) < 2 or roles.count("chart_label_value") < min(5, len(points)):
+            if (
+                len(points) < 2
+                or roles.count("chart_label_value") < min(5, len(points))
+                or any(not _clean(point.get("display") or point.get("value")) for point in points[:5])
+            ):
                 empty_required.append("chart_missing_label_or_value")
         elif "evidence" in layout or "news" in layout:
             if not (scene.get("supporting") or scene.get("body")):
