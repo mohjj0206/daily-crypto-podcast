@@ -158,7 +158,8 @@ class BookDeepDivePreflightTests(unittest.TestCase):
                  patch.object(book_deep_dive, "OUTPUT_DIR", output), \
                  patch.object(book_deep_dive, "RESEARCH_PATH", research), \
                  patch("media_engine.get_system_font_path", return_value="test-font"), \
-                 patch("PIL.ImageFont.truetype", side_effect=lambda *args, **kwargs: ImageFont.load_default()), \
+            default_font = ImageFont.load_default()
+                 patch("PIL.ImageFont.truetype", return_value=default_font), \
                  patch("PIL.ImageDraw.ImageDraw.text", return_value=None):
                 audit = book_deep_dive._apply_book_cover_thumbnail({"episode_id": episode_id})
             self.assertEqual(audit["status"], "applied")
