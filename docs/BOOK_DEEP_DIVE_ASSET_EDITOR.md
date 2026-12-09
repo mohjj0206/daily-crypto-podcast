@@ -101,7 +101,7 @@ Episode ID 是這一集的唯一識別碼，不是影片標題，也不是中文
 
 如果顯示錯誤，先看本文件最後面的「常見問題」。
 
-## 第三部分：認識編輯器畫面
+\n## 共用 Cache 素材庫：搜尋、預覽與加入時間軸\n\n編輯器左側新增「共用 Cache 素材庫」。這裡顯示 Pixabay 採集流程已下載、完成視覺／授權篩選並存入加密 Actions Cache 的素材。原始影片與圖片不會放進公開 Repository，也不會透過素材清單下載到瀏覽器；網頁只取得低解析度預覽圖、關鍵字與來源／授權 metadata。\n\n### 第一次建立／更新清單\n\n1. 到 GitHub Actions，執行 **Collect Pixabay B-roll Assets**。\n2. 等待工作流程成功完成。它會在加密 Cache 保存素材庫，並額外產生名為 `media-library-index` 的 artifact（只含素材 metadata 與小型預覽圖）。\n3. 回到編輯器，按「更新清單」。編輯器會讀取最近一次成功採集的索引。\n4. 輸入關鍵字搜尋，或切換影片／圖片類型。\n\n若編輯器顯示 403，請確認 Fine-grained Token 的 Actions 權限為 **Read-only**；若顯示找不到索引，請先成功執行一次素材採集 workflow。\n\n### 把 Cache 素材插入影片\n\n1. 在素材卡片確認畫面、標題及關鍵字。\n2. 按「加入本集素材」。\n3. 在右側設定章節、唯一旁白錨點（或明確起始秒數）、顯示秒數、左右位置與呈現方式。\n4. 按「套用設定」，再按「保存本集至 GitHub」。\n5. 執行 Book Deep Dive 製片流程。渲染端會依素材 ID 從解密後的 Cache 取回原始檔，核對 SHA-256 與授權狀態，再放入指定時間軸；不會再次呼叫 Pixabay，也不會重新下載素材。\n\n素材卡片只列出 `auto_reuse=true` 且授權狀態不是 `blocked`／`review_required` 的素材。找不到檔案、授權不允許或 SHA-256 不符時，製片會明確停止，不會靜默替換成其他素材。素材庫仍受既有 250 MB 容量與 Actions Cache 保留期限限制；重要素材不可把 Actions Cache 當永久備份。\n\n## 第三部分：認識編輯器畫面
 
 編輯器主要分成四個區域：
 
