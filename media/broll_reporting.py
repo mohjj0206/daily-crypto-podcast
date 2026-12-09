@@ -166,8 +166,23 @@ def _build_asset_lifecycle(source_assets, audit, timeline):
             "rejected" if row.get("rejection_reason") else "observed"
         )
     rows = sorted(assets.values(), key=lambda item: item["asset_id"])
+    visual_screen_events = [
+        event for event in (audit or [])
+        if event.get("event") in ("pixabay_visual_screen", "library_visual_screen")
+    ]
     return {
         "schema_version": 1,
+        "visual_screen_event_count": len(visual_screen_events),
+        "visual_accepted_event_count": sum(
+            bool((event.get("visual_relevance") or {}).get("accepted"))
+            for event in visual_screen_events
+        ),
+        "visual_rejected_event_count": sum(
+            not bool((event.get("visual_relevance") or {}).get("accepted"))
+            for event in visual_screen_events
+        ),
+        "selected_event_count": sum(event.get("event") == "selected" for event in (audit or [])),
+        "download_failed_event_count": sum(event.get("event") == "download_failed" for event in (audit or [])),
         "asset_count": len(rows),
         "accepted_count": sum(bool(item.get("accepted")) for item in rows),
         "downloaded_count": sum(bool(item.get("downloaded")) for item in rows),
