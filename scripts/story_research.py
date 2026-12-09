@@ -35,6 +35,12 @@ def _extract_source_sections(material):
     # 若已找到真正含主持人口播的幕次，這份逐字稿就是本集的口播來源。
     # 後段研究附錄中的 H1／中文編號標題不能混入「必須口播」清單。
     if sections:
+        # Book Deep Dive deliberately creates a dedicated spoken slide for
+        # the explicit 【書本簡介】 preface. Keep it in the same source-section
+        # contract as the authored acts so the shared Mini Story renderer
+        # validates the exact same chapter set as Book Deep Dive preflight.
+        if re.search(r"^\\s*【書本簡介】\\s*$", material or "", re.M):
+            return ["書本簡介"] + sections
         return sections
 
     fallback_subsections = []
