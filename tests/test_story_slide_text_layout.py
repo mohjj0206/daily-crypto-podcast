@@ -61,3 +61,11 @@ class StorySlideTextLayoutTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_revideo_explicitly_wraps_cjk_text_before_creating_text_nodes(self):
+        from pathlib import Path
+        source = Path('revideo_engine/src/scenes/episode.tsx').read_text(encoding='utf-8')
+        self.assertIn('const wrapForBox =', source)
+        self.assertIn('{wrapForBox(title, 1580, titleFontSize, 2)}', source)
+        self.assertIn('const cardText =', source)
+        self.assertIn('Math.min(360, gap ? gap - 40 : 620), 27, 5', source)
