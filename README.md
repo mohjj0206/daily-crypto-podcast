@@ -7,7 +7,8 @@
 | Workflow | 用途 | 入口程式 |
 |---|---|---|
 | `.github/workflows/render.yml` | 每日市場晨報、主影片與 Shorts | `build_and_upload.py` |
-| `.github/workflows/minimal_story.yml` | 手動製作 Mini Story 深度影片 | `build_minimal_story.py` |\n| `.github/workflows/book_deep_dive.yml` | 好書深潛：書籍研究、雙主持人播報與 20 分鐘影片 | `scripts/book_deep_dive.py`（重用 Mini Story 媒體引擎） |
+| `.github/workflows/minimal_story.yml` | 手動製作 Mini Story 深度影片 | `build_minimal_story.py` |
+| `.github/workflows/book_deep_dive.yml` | 好書深潛：書籍研究、雙主持人播報與 20 分鐘影片 | `scripts/book_deep_dive.py`（重用 Mini Story 媒體引擎） |
 | `.github/workflows/special_topic.yml` | 排程或手動製作單幣／常青教學專題 | `build_special_topic.py` |
 | `.github/workflows/publish_youtube.yml` | 將已產生的預覽成片發布至 YouTube | `publish_preview_to_youtube.py` |
 | `.github/workflows/youtube_analytics.yml` | 每週唯讀擷取 CTR、觀看時間與留存資料 | `scripts/youtube_analytics.py` |
@@ -24,7 +25,16 @@
 - Daily、Mini Story、Special Topic 與常青教學的寫稿提示共用上述品牌準則；比特幣為核心主題的 Mini Story 另有前置檢查，未自然表達頻道長期立場會在 TTS／渲染前停止。
 - 頻道立場不等於價格保證；所有危機、技術風險與市場判斷仍需保留證據、反方與未知。
 
-## 好書深潛（Book Deep Dive）\n\n- 獨立 Workflow：`.github/workflows/book_deep_dive.yml`。\n- 本集研究：`BOOK_DEEP_DIVE_RESEARCH.json`；完整雙主持人逐字稿：`BOOK_DEEP_DIVE_SCRIPT.TXT`。\n- 前置驗證會檢查來源 URL、主張來源對應、六幕完整性、雙主持人互動與 4,500～6,500 字元口播。\n- 渲染時將腳本與預製分鏡放進暫存工作目錄，呼叫既有 Mini Story 媒體引擎；不覆寫 `CHATGPT.TXT`、`CHATGPT_MINI_STORY.json` 或 Mini Story Release。\n- 影片、字幕、縮圖、章節時間戳與 QA 輸出至 `book_deep_dive_output/`。預設 TEST_MODE=true、YouTube 上傳關閉；正式上傳必須另外關閉測試模式並明確啟用。\n- 詳細規格見 [好書深潛製片規格](docs/BOOK_DEEP_DIVE_PRODUCTION.md)。\n\n## 程式架構
+## 好書深潛（Book Deep Dive）
+
+- 獨立 Workflow：`.github/workflows/book_deep_dive.yml`。
+- 本集研究：`BOOK_DEEP_DIVE_RESEARCH.json`；完整雙主持人逐字稿：`BOOK_DEEP_DIVE_SCRIPT.TXT`。
+- 前置驗證會檢查來源 URL、主張來源對應、六幕完整性、雙主持人互動與 4,500～6,500 字元口播。
+- 渲染時將腳本與預製分鏡放進暫存工作目錄，呼叫既有 Mini Story 媒體引擎；不覆寫 `CHATGPT.TXT`、`CHATGPT_MINI_STORY.json` 或 Mini Story Release。
+- 影片、字幕、縮圖、章節時間戳與 QA 輸出至 `book_deep_dive_output/`。預設 TEST_MODE=true、YouTube 上傳關閉；正式上傳必須另外關閉測試模式並明確啟用。
+- 詳細規格見 [好書深潛製片規格](docs/BOOK_DEEP_DIVE_PRODUCTION.md)。
+
+## 程式架構
 
 - 根目錄的 `build_*.py`：各節目入口與流程協調。
 - `script_writer.py`：每日節目腳本組裝；`scripts/ai_provider.py`：Gemini／OpenRouter API 備援。
