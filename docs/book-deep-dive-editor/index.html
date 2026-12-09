@@ -75,7 +75,31 @@ function syncChapterSelection(){const index=Number($("chapter").value);document.
 function populateChapters(){const s=$("chapter"),previous=s.value;s.innerHTML="";chapters.forEach((c,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=$("pipeline").value==="mini_story"?(i+1)+". "+c.title:(i===0?"書本簡介":i+". "+c.title);s.append(o)});if(previous!==""&&chapters[Number(previous)])s.value=previous;else if(chapters.length)s.value="0";$("timeline").innerHTML="";chapters.forEach((c,i)=>{const el=document.createElement("div");el.className="chapter";el.dataset.index=i;el.innerHTML="<strong>"+(i+1)+". "+escapeHtml(c.title)+"</strong><small>"+(assets.filter(a=>Number(a.chapter)===i).length?"已配置素材":"尚無素材")+"</small>";el.onclick=()=>{$("chapter").value=String(i);syncChapterSelection();if(selected>=0)preview()};$("timeline").append(el)});syncChapterSelection()}
 function renderChapterText(){const box=$("chapterText");if(!box)return;box.innerHTML="";const c=chapters[Number($("chapter").value)];const lines=c?.dialogue||[];if(!lines.length){const empty=document.createElement("div");empty.className="hint";empty.textContent="此章節沒有解析到主持人口播，請確認逐字稿格式是否為「主持人 A：」或「主持人 B：」。";box.append(empty);return}lines.forEach((line,index)=>{const b=document.createElement("button");b.type="button";b.className="quote";b.textContent=(index+1)+". "+line;b.title="點選後帶入旁白錨點欄位";b.onclick=()=>{$("anchor").value=line;setStatus("已帶入第 "+(index+1)+" 句主持人口播；可在旁白錨點欄位縮短成獨特片語")};box.append(b)})}
 function escapeHtml(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function ensureJSZip(){
+  if(window.JSZip&&typeof window.JSZip.loadAsync==="function")return Promise.resolve(window.JSZip);
+  if(window.__bookDeepDiveJSZipPromise)return window.__bookDeepDiveJSZipPromise;
+  const sources=["https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js","https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js","https://unpkg.com/jszip@3.10.1/dist/jszip.min.js"];
+  window.__bookDeepDiveJSZipPromise=(async()=>{
+    const errors=[];
+    for(const src of sources){
+      try{
+        await new Promise((resolve,reject)=>{
+          const script=document.createElement("script");let settled=false;
+          const finish=error=>{if(settled)return;settled=true;clearTimeout(timer);script.onload=null;script.onerror=null;if(error){script.remove();reject(error)}else resolve()};
+          const timer=setTimeout(()=>finish(new Error("載入逾時："+src)),12000);
+          script.src=src;script.async=true;script.onload=()=>finish();script.onerror=()=>finish(new Error("載入失敗："+src));document.head.appendChild(script);
+        });
+        if(window.JSZip&&typeof window.JSZip.loadAsync==="function")return window.JSZip;
+        errors.push(src+"：載入後找不到 JSZip");
+      }catch(error){errors.push(error.message)}
+    }
+    throw new Error("無法載入 ZIP 解壓元件。已嘗試 jsDelivr、cdnjs、unpkg；請確認網路未封鎖 CDN。"+errors.join("；"));
+  })();
+  return window.__bookDeepDiveJSZipPromise;
+}
 async function loadLibrary(){
+  $("libraryStatus").textContent="正在準備素材清單解壓元件…";
+  await ensureJSZip();
   $("libraryStatus").textContent="正在讀取最近一次 Pixabay 素材採集結果…";
   $("libraryList").innerHTML="";
   for(const url of libraryPreviewUrls)URL.revokeObjectURL(url);
@@ -94,8 +118,7 @@ async function loadLibrary(){
   if(!selectedArtifact)throw new Error("找不到素材庫索引；請先執行 Collect Pixabay B-roll Assets 工作流程");
   const download=await fetch(API+"/repos/"+OWNER+"/"+REPO+"/actions/artifacts/"+selectedArtifact.id+"/zip",{headers:headers()});
   if(!download.ok)throw new Error("下載素材清單失敗（"+download.status+"）");
-  if(!window.JSZip)throw new Error("素材清單解壓元件載入失敗，請重新整理頁面");
-  const zip=await JSZip.loadAsync(await download.blob());
+  const zip=await window.JSZip.loadAsync(await download.blob());
   const indexName=Object.keys(zip.files).find(name=>name==="index.json"||name.endsWith("/index.json"));
   if(!indexName)throw new Error("素材清單壓縮檔缺少 index.json");
   const index=JSON.parse(await zip.file(indexName).async("string"));
