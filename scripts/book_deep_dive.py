@@ -665,13 +665,13 @@ def render() -> dict:
         _copy_root_into_workspace(workspace)
         pixabay_downloads = _materialize_pixabay_assets(package, workspace)
         (workspace / "BOOK_DEEP_DIVE.json").write_text(
-            json.dumps(package, ensure_ascii=False, indent=2) + "\\n",
+            json.dumps(package, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
         if pixabay_downloads:
             report["pixabay_video_assets"] = pixabay_downloads
             PRECHECK_PATH.write_text(
-                json.dumps(report, ensure_ascii=False, indent=2) + "\\n",
+                json.dumps(report, ensure_ascii=False, indent=2) + "\n",
                 encoding="utf-8",
             )
         env = os.environ.copy()
