@@ -77,13 +77,37 @@ def _supplement_prompt(script_text: str, research: dict, needed_chars: int, max_
     )
 
 
+def _fit_dialogue_to_budget(text: str, budget: int) -> str:
+    """Keep a complete, sentence-bounded utterance inside its allocated character budget."""
+    value = re.sub(r"\\s+", " ", str(text or "")).strip()
+    budget = max(0, int(budget))
+    if len(value) <= budget:
+        return value
+    if budget < 60:
+        return ""
+    candidate = value[:budget]
+    boundaries = [match.end() for match in re.finditer(r"[。！？!?；;]", candidate)]
+    safe_end = max((position for position in boundaries if position >= 60), default=0)
+    if safe_end:
+        return candidate[:safe_end].rstrip()
+    # Some generated Chinese narration contains long unpunctuated clauses.
+    # A hard character boundary is safer than discarding the entire valid pair.
+    return candidate.rstrip(" ，、：:") + "。"
+
+
 def _apply_additions(script_text: str, payload: dict, *, max_added_chars: int | None = None) -> tuple[str, int]:
+    """Apply only complete alternating A/B exchanges, clipping them to the exact budget."""
     additions = payload.get("additions")
     if not isinstance(additions, list) or not additions:
         raise ValueError("AI 補稿回應缺少 additions")
     valid_sections = [match.group(1) for match in ACT_RE.finditer(script_text)]
     inserted = {}
     added_chars = 0
+    original_chars = 0
+    budget = int(max_added_chars) if max_added_chars is not None else None
+    if budget is not None and budget < 120:
+        raise ValueError("本次補稿預算不足 120 字，拒絕產生不完整對話")
+
     for block in additions:
         if not isinstance(block, dict):
             raise ValueError("AI 補稿章節格式錯誤")
@@ -91,34 +115,57 @@ def _apply_additions(script_text: str, payload: dict, *, max_added_chars: int | 
         if section not in valid_sections:
             raise ValueError(f"AI 補稿使用未知章節：{section[:80]}")
         dialogue = block.get("dialogue")
-        if not isinstance(dialogue, list):
-            raise ValueError(f"{section} 缺少 dialogue 陣列")
-        lines = []
-        previous = None
-        for item in dialogue:
-            if not isinstance(item, dict):
-                raise ValueError("AI 補稿對白格式錯誤")
-            speaker = str(item.get("speaker") or "").strip().upper()
-            text = re.sub(r"\s+", " ", str(item.get("text") or "")).strip()
-            if speaker not in ("A", "B") or speaker == previous:
-                raise ValueError("AI 補稿主持人必須使用 A/B 並交替發言")
-            if not 60 <= len(text) <= 260:
-                raise ValueError("AI 補稿每段對白必須介於 60～260 字元")
-            if re.search(r"\b(?:TODO|TBD|lorem ipsum)\b", text, re.I):
-                raise ValueError("AI 補稿含有未完成占位文字")
-            lines.append(f"主持人 {speaker}：{text}")
-            added_chars += len(text)
-            previous = speaker
-        if len(lines) < 2:
+        if not isinstance(dialogue, list) or len(dialogue) < 2:
             raise ValueError(f"{section} 至少需要一組雙主持人對話")
-        inserted.setdefault(section, []).extend(lines)
+        accepted_lines = []
+        previous = None
+        # Never keep a one-sided exchange: process A/B in complete pairs.
+        for pair_start in range(0, len(dialogue) - 1, 2):
+            pair = dialogue[pair_start:pair_start + 2]
+            normalized = []
+            for item in pair:
+                if not isinstance(item, dict):
+                    raise ValueError("AI 補稿對白格式錯誤")
+                speaker = str(item.get("speaker") or "").strip().upper()
+                text = re.sub(r"\\s+", " ", str(item.get("text") or "")).strip()
+                if speaker not in ("A", "B") or speaker == previous:
+                    raise ValueError("AI 補稿主持人必須使用 A/B 並交替發言")
+                if len(text) < 60 or re.search(r"\\b(?:TODO|TBD|lorem ipsum)\\b", text, re.I):
+                    raise ValueError("AI 補稿每段對白至少 60 字且不可含未完成占位文字")
+                normalized.append((speaker, text))
+                previous = speaker
+                original_chars += len(text)
+
+            remaining = budget - added_chars if budget is not None else 520
+            if remaining < 120:
+                break
+            first_budget = min(260, max(60, remaining // 2))
+            first_text = _fit_dialogue_to_budget(normalized[0][1], first_budget)
+            second_budget = min(260, remaining - len(first_text))
+            second_text = _fit_dialogue_to_budget(normalized[1][1], second_budget)
+            # If the first utterance was short, give its unused allocation to B.
+            if len(first_text) < first_budget and len(second_text) < len(normalized[1][1]):
+                second_text = _fit_dialogue_to_budget(
+                    normalized[1][1], min(260, remaining - len(first_text))
+                )
+            if len(first_text) < 60 or len(second_text) < 60:
+                break
+            accepted_lines.extend([
+                f"主持人 {normalized[0][0]}：{first_text}",
+                f"主持人 {normalized[1][0]}：{second_text}",
+            ])
+            added_chars += len(first_text) + len(second_text)
+            if budget is not None and added_chars >= budget:
+                break
+        if accepted_lines:
+            inserted.setdefault(section, []).extend(accepted_lines)
+        if budget is not None and added_chars >= budget:
+            break
+
     if added_chars < 120:
         raise ValueError("AI 補稿內容量不足，拒絕以少量文字假裝完成補稿")
-    if max_added_chars is not None and added_chars > int(max_added_chars):
-        raise SupplementBudgetExceeded(
-            f"AI 補稿超出本次字數預算：實際 {added_chars} 字，"
-            f"硬性上限 {int(max_added_chars)} 字；整批拒絕，不寫入原稿。"
-        )
+    if budget is not None and added_chars > budget:
+        raise RuntimeError("內部錯誤：補稿裁切後仍超出字數預算")
 
     lines = script_text.splitlines()
     output = []
@@ -133,7 +180,7 @@ def _apply_additions(script_text: str, payload: dict, *, max_added_chars: int | 
         output.extend(inserted.pop(current_section))
     if inserted:
         raise ValueError(f"補稿章節未成功插入：{sorted(inserted)}")
-    return "\n".join(output).rstrip() + "\n", added_chars
+    return "\\n".join(output).rstrip() + "\\n", added_chars
 
 
 def prepare_duration_script(
@@ -285,7 +332,7 @@ def prepare_duration_script(
         "supplement_attempts": attempts,
         "supplement_attempt_count": len(attempts),
         "max_supplement_attempts": max_attempts,
-        "remaining_supplement_needed": final_seconds < target_final_seconds - 45,
+        "remaining_supplement_needed": final_seconds < target_final_seconds - 45,\n        "minimum_duration_met": final_seconds >= min_final_seconds,
     }
     if estimated > max_speech:
         raise RuntimeError(
