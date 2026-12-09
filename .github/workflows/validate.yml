@@ -72,6 +72,20 @@ jobs:
       - name: Verify FFmpeg is available for media smoke tests
         run: ffmpeg -version | head -n 1
 
+      - name: Validate Book Deep Dive editor JavaScript
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("docs/book-deep-dive-editor/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script(?:\\s+[^>]*)?>(.*?)</script>", html, re.S | re.I)
+          inline = [item for item in scripts if item.strip()]
+          if not inline:
+              raise SystemExit("Book Deep Dive Editor inline JavaScript not found")
+          Path("/tmp/book-deep-dive-editor.js").write_text("\\n".join(inline), encoding="utf-8")
+          PY
+          node --check /tmp/book-deep-dive-editor.js
+
       - name: Compile core production modules
         run: |
           python -m py_compile \
@@ -80,6 +94,7 @@ jobs:
             build_minimal_story.py \
             scripts/book_deep_dive.py \
             scripts/book_deep_dive_assets.py \
+            scripts/export_media_library_index.py \
             scripts/pixabay_manual_video.py \
             script_writer.py \
             media_engine.py \
