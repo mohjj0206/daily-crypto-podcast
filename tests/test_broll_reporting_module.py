@@ -68,7 +68,7 @@ class BrollReportingModuleTests(unittest.TestCase):
                 },
             }
             with open(timings, "w", encoding="utf-8") as handle:
-                handle.write(json.dumps(event) + "\\n")
+                handle.write(json.dumps(event) + "\n")
             class Engine:
                 def get_episode_manifest(self):
                     return [{
