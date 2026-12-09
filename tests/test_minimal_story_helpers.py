@@ -91,11 +91,11 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
     def test_broll_asset_ids_are_resolved_before_scene_record_serialization(self):
         import inspect
         source = inspect.getsource(build_minimal_story.render_main_story)
-        lifecycle = source.index('record_stage(\\n                    "broll_scene_asset_lifecycle"')
-        asset_ids = source.index("scene_asset_ids = [", lifecycle)
-        scene_update = source.index('scene_record.update({', source.index("broll_scene_asset_lifecycle"))
-        self.assertLess(lifecycle, asset_ids)
-        self.assertLess(asset_ids, scene_update)
+        asset_ids = source.index("scene_asset_ids = [")
+        lifecycle = source.index('"broll_scene_asset_lifecycle"')
+        scene_update = source.index('scene_record.update({', lifecycle)
+        self.assertLess(asset_ids, lifecycle)
+        self.assertLess(lifecycle, scene_update)
         self.assertIn('"source_asset_seconds":', source[scene_update:scene_update + 900])
 
     def test_final_story_duration_gate_remains_strict(self):
