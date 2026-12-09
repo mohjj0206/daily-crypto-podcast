@@ -1244,10 +1244,17 @@ def fetch_pixabay_broll_reel(
             _audit_broll("search_skipped", provider="Pixabay", query=query, orientation=orient, reason="missing_api_key")
     if len(selected) < required and _api_key():
         for query_index, query in enumerate(queries[:_MAX_QUERIES_PER_REEL]):
-            if len(candidate_hits) >= candidate_target:
+            if (
+                len(candidate_hits) >= candidate_target
+                and query_index + 1 >= query_diversity_target
+            ):
                 break
             query_start_count = len(candidate_hits)
-            query_goal = min(per_query_target, candidate_target - len(candidate_hits))
+            # Keep at least one probe on each diversity query, even if an earlier
+            # broad query already filled the nominal candidate target.
+            query_goal = max(1, min(
+                per_query_target, max(0, candidate_target - len(candidate_hits))
+            ))
             # Reuse already fetched, still-unused episode candidates before making another provider request.
             pool_hits = _episode_pool_candidates(query, orient, limit=query_goal)
             for hit, relevance, origin_query in pool_hits:
