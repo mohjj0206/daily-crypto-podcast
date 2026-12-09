@@ -2280,31 +2280,41 @@ def main():
     # A changed CHATGPT.TXT produces a different manifest namespace and cannot
     # accidentally reuse last episode's manually uploaded media.
     story_source_hash = str(story.get("_source_sha256") or source_sha256(chatgpt_path))
-    mini_episode_id = "mini_story_" + story_source_hash[:16]
-    from scripts.book_deep_dive_assets import apply_manual_media_assets
-    manual_package = {"episode_id": mini_episode_id, "story": story}
-    manual_asset_audit = apply_manual_media_assets(
-        manual_package,
-        root=Path(BASE_DIR),
-        episode_id=mini_episode_id,
-        pipeline="mini_story",
-        source_sha256=story_source_hash,
-    )
-    story["slides"] = manual_package["story"]["slides"]
+    # Book Deep Dive has already loaded its own episode-scoped manifest in
+    # scripts/book_deep_dive.py. Never cross-load a Mini Story manifest even
+    # when both programmes happen to share the same source transcript hash.
+    is_book_deep_dive = os.getenv("MINI_STORY_PREBUILT_FILE", "").strip().upper() == "BOOK_DEEP_DIVE.JSON"
+    if is_book_deep_dive:
+        manual_asset_audit = {
+            "status": "loaded_by_book_deep_dive_preflight",
+            "asset_count": sum(len(slide.get("manual_visual_assets") or []) for slide in story.get("slides") or []),
+        }
+    else:
+        mini_episode_id = "mini_story_" + story_source_hash[:16]
+        from scripts.book_deep_dive_assets import apply_manual_media_assets
+        manual_package = {"episode_id": mini_episode_id, "story": story}
+        manual_asset_audit = apply_manual_media_assets(
+            manual_package,
+            root=Path(BASE_DIR),
+            episode_id=mini_episode_id,
+            pipeline="mini_story",
+            source_sha256=story_source_hash,
+        )
+        story["slides"] = manual_package["story"]["slides"]
+        if manual_asset_audit.get("asset_count"):
+            _materialize_mini_story_pixabay_assets(story, mini_episode_id)
+        with open("mini_story_manual_asset_audit.json", "w", encoding="utf-8") as audit_file:
+            json.dump(manual_asset_audit, audit_file, ensure_ascii=False, indent=2)
+            audit_file.write("\n")
+        print(
+            "[Mini Story Manual Visuals] "
+            + json.dumps({
+                "episode_id": mini_episode_id,
+                "assigned_assets": manual_asset_audit.get("asset_count", 0),
+                "unassigned_scenes_keep_automatic_visuals": True,
+            }, ensure_ascii=False)
+        )
     story["_manual_asset_audit"] = manual_asset_audit
-    if manual_asset_audit.get("asset_count"):
-        _materialize_mini_story_pixabay_assets(story, mini_episode_id)
-    with open("mini_story_manual_asset_audit.json", "w", encoding="utf-8") as audit_file:
-        json.dump(manual_asset_audit, audit_file, ensure_ascii=False, indent=2)
-        audit_file.write("\n")
-    print(
-        "[Mini Story Manual Visuals] "
-        + json.dumps({
-            "episode_id": mini_episode_id,
-            "assigned_assets": manual_asset_audit.get("asset_count", 0),
-            "unassigned_scenes_keep_automatic_visuals": True,
-        }, ensure_ascii=False)
-    )
     # Run structural/editorial checks before NotebookLM, TTS, browser capture or rendering.
     # Warnings remain advisory; only missing/invalid narration structure or the
     # configured pre-TTS character ceiling can stop this episode.
