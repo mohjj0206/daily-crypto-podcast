@@ -152,7 +152,7 @@ def assign_broll_query(slide):
         # When a slide compares ECDSA/Schnorr with SHA-256, signature security is
         # the visual subject; keep this rule ahead of the mining/hash rule.
         (("ecdsa", "schnorr", "signature", "簽章", "私鑰", "橢圓曲線"),
-         "elliptic curve cryptography for digital signature verification, cryptographic key signing, software security code"),
+         "digital signature verification, cryptographic key signing, software security code"),
         (("sha-256", "sha256", "hash", "雜湊", "nonce", "hashing"),
          "bitcoin mining hardware, bitcoin hash calculation, bitcoin mining facility"),
         (("巨鯨", "鏈上", "錢包", "地址", "轉帳", "轉賬", "onchain", "whale", "wallet"),
