@@ -143,7 +143,7 @@ class StoryResearchTests(unittest.TestCase):
         self.assertEqual(sections, ["第一幕：真正的第一幕", "第二幕：真正的第二幕"])
 
     def test_book_intro_with_host_dialogue_is_a_required_source_section(self):
-        material = "\\n".join([
+        material = "\n".join([
             "主題：好書深潛測試",
             "【開場】",
             "主持人 A：今天開始介紹一本書。",
