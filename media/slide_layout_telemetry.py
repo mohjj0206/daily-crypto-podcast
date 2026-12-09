@@ -167,6 +167,27 @@ def build_revideo_text_layout(scene, slide_index):
     else:
         add("quote", _clean(scene.get("quote") or scene.get("body") or title), 0, 30, 1372, 320, 32)
 
+    overlap_pairs = []
+    for index, first in enumerate(elements):
+        a = first["bounds_px"]
+        for second in elements[index + 1:]:
+            b = second["bounds_px"]
+            overlap_width = min(a["right"], b["right"]) - max(a["left"], b["left"])
+            overlap_height = min(a["bottom"], b["bottom"]) - max(a["top"], b["top"])
+            if overlap_width <= 0 or overlap_height <= 0:
+                continue
+            intersection = overlap_width * overlap_height
+            area_a = max(1.0, a["width"] * a["height"])
+            area_b = max(1.0, b["width"] * b["height"])
+            ratio = intersection / min(area_a, area_b)
+            if overlap_width >= 4 and overlap_height >= 4 and ratio >= 0.10:
+                overlap_pairs.append({
+                    "first_role": first["role"], "second_role": second["role"],
+                    "first_text": first["text"], "second_text": second["text"],
+                    "overlap_pixels": [round(overlap_width, 1), round(overlap_height, 1)],
+                    "overlap_ratio_of_smaller_box": round(ratio, 3),
+                })
+
     empty_required = []
     if media_role == "native":
         roles = [item.get("role") for item in elements]
@@ -213,10 +234,12 @@ def build_revideo_text_layout(scene, slide_index):
         "schema_version": 1, "slide": int(slide_index), "renderer": "revideo",
         "layout": layout, "media_role": media_role, "elements": elements,
         "element_count": len(elements),
+        "overlap_count": len(overlap_pairs),
+        "overlap_pairs": overlap_pairs,
         "empty_required_content": empty_required,
         "low_contrast_count": sum(item["contrast_status"] == "low" for item in elements),
         "unknown_contrast_count": sum(item["contrast_status"] == "unknown" for item in elements),
-        "coordinate_space": "1920x1080; x/y are center coordinates relative to canvas center",
+        "coordinate_space": "1920x1080; coordinates_px x/y are absolute canvas pixel centers",
         "measurement": "renderer-declared text and geometry; OCR pixel bounds remain in pixel_audit",
     }
 
@@ -246,6 +269,7 @@ def append_layout_summary(audit_path, layout):
         "slide_count": len(rows), "text_element_count": len(elements),
         "low_contrast_count": sum(item.get("contrast_status") == "low" for item in elements),
         "unknown_contrast_count": sum(item.get("contrast_status") == "unknown" for item in elements),
+        "overlap_count": sum(row.get("overlap_count", 0) for row in rows),
         "empty_content_slide_count": sum(bool(row.get("empty_required_content")) for row in rows),
         "empty_content_findings": [
             {"slide": row.get("slide"), "issues": row.get("empty_required_content")}
@@ -256,6 +280,7 @@ def append_layout_summary(audit_path, layout):
             "element_count": row.get("element_count"),
             "low_contrast_count": row.get("low_contrast_count"),
             "unknown_contrast_count": row.get("unknown_contrast_count"),
+            "overlap_count": row.get("overlap_count"),
             "empty_required_content": row.get("empty_required_content"),
         } for row in rows],
     }
