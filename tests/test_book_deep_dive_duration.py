@@ -94,8 +94,17 @@ class BookDeepDiveDurationTests(unittest.TestCase):
             ],
         }]}
         script, added = _apply_additions(BASE, payload, max_added_chars=220)
-        added_lines = [line for line in script.splitlines() if line.startswith("主持人 ") and "補充" in line]
+        added_lines = [
+            line for line in script.splitlines()
+            if line.startswith("主持人 ") and (
+                "有效補充內容" in line or "另一個角度補充" in line
+                or "不應單獨保留" in line
+            )
+        ]
         self.assertEqual(len(added_lines), 2)
+        self.assertTrue(any(line.startswith("主持人 A：") for line in added_lines))
+        self.assertTrue(any(line.startswith("主持人 B：") for line in added_lines))
+        self.assertFalse(any("不應單獨保留" in line for line in added_lines))
         self.assertLessEqual(added, 220)
 
     def test_supplement_prompt_states_non_negotiable_cap(self):
