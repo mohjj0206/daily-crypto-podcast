@@ -42,6 +42,33 @@ type ScenePayload = {
 
 const clean = (value: unknown, max = 180): string =>
   String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+
+// Revideo canvas textWrap does not reliably break long CJK runs without spaces.
+// Wrap by glyph-width budget before creating Txt nodes, not after clipping.
+const wrapForBox = (value: unknown, width: number, fontSize: number, maxLines: number): string => {
+  const source = String(value ?? '').replace(/\r/g, '').trim();
+  if (!source) return '';
+  const maxWidth = Math.max(fontSize * 4, width - fontSize * 0.9);
+  const glyphWidth = (char: string): number => /[\u3400-\u9fff\uf900-\ufaff]/.test(char)
+    ? fontSize : /[MW@#%]/.test(char) ? fontSize * 0.88
+      : /[A-Z0-9]/.test(char) ? fontSize * 0.64 : fontSize * 0.56;
+  const lines: string[] = [];
+  for (const paragraph of source.split(/\n+/)) {
+    let line = ''; let used = 0;
+    for (const char of Array.from(paragraph)) {
+      const next = glyphWidth(char);
+      if (line && used + next > maxWidth) { lines.push(line); line = char; used = next; }
+      else { line += char; used += next; }
+    }
+    if (line) lines.push(line);
+  }
+  if (lines.length > maxLines) {
+    const clipped = lines.slice(0, maxLines);
+    clipped[maxLines - 1] = clipped[maxLines - 1].replace(/[，、；：,;:]?$/, '…');
+    return clipped.join('\n');
+  }
+  return lines.join('\n');
+};
 const cleanLines = (values: unknown[], max = 90): string =>
   values.map(value => clean(value, max)).filter(Boolean).join('\n');
  
@@ -132,7 +159,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       opacity={0}
       scale={titleScaleStart}
     >
-      {title}
+      {wrapForBox(title, 1580, titleFontSize, 2)}
     </Txt>,
   );
 
@@ -156,12 +183,17 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     cardTargetY.push(y);
     textTargetX.push(x);
     textTargetY.push(y);
-    const safeHeading = clean(heading, 36);
-    const safeDetail = clean(detail, 84);
+    const safeHeading = clean(heading, 52);
+    const safeDetail = clean(detail, 120);
     const combinedLength = safeHeading.length + safeDetail.length;
     const fittedFontSize = combinedLength > 104 ? 23
       : combinedLength > 82 ? 25
         : combinedLength > 60 ? 28 : 32;
+    const fittedHeading = wrapForBox(safeHeading, w - 64, fittedFontSize, 2);
+    const headingLineCount = fittedHeading ? fittedHeading.split('\n').length : 0;
+    const availableTextLines = Math.max(1, Math.min(8, Math.floor((h - 64) / (fittedFontSize * 1.2))));
+    const fittedDetail = wrapForBox(safeDetail, w - 64, fittedFontSize, Math.max(1, availableTextLines - headingLineCount));
+    const cardText = [fittedHeading, fittedDetail].filter(Boolean).join('\n');
     const entranceX = revealMotion === 'comparison' ? (index % 2 === 0 ? -84 : 84) : 0;
     const entranceY = revealMotion === 'process' ? 48
       : revealMotion === 'timeline' ? 34 : 24;
@@ -197,7 +229,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         lineWidth={1.5}
         opacity={0}
       >
-        {safeDetail ? safeHeading + '\n' + safeDetail : safeHeading}
+        {cardText}
       </Txt>,
     );
   };
@@ -263,7 +295,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         <Txt ref={text} x={x} y={275} width={gap - 12} height={80}
           textAlign={'center'} textWrap={true} fontFamily={'Noto Sans CJK TC'}
           fontSize={20} fontWeight={700} lineHeight={1.2} fill={'#f7f8fa'} opacity={0}>
-          {chartAxisLabel(point.label || ('項目 ' + (index + 1))) + '\n' + clean(point.display || point.value, 24)}
+          {wrapForBox(chartAxisLabel(point.label || ('項目 ' + (index + 1))) + '\n' + clean(point.display || point.value, 24), gap - 12, 20, 3)}
         </Txt>,
       );
     });
@@ -306,8 +338,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         <Txt ref={text} x={x} y={130} width={Math.min(360, gap ? gap - 40 : 620)} height={180}
           textAlign={'center'} textWrap={true} fontFamily={'Noto Sans CJK TC'}
           fontSize={27} fontWeight={700} lineHeight={1.22} fill={'#f7f8fa'} opacity={0}>
-          {[item.time || item.date, item.label || item.title, item.detail || item.value]
-            .map(value => clean(value, 70)).filter(Boolean).join('\n')}
+          {wrapForBox([item.time || item.date, item.label || item.title, item.detail || item.value].map(value => clean(value, 70)).filter(Boolean).join('\n'), Math.min(360, gap ? gap - 40 : 620), 27, 5)}
         </Txt>,
       );
     });

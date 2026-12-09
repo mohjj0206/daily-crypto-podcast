@@ -155,5 +155,13 @@ class BrandingAssetTests(unittest.TestCase):
             self.assertIn("3.000", command)
 
 
+    def test_brand_intro_inner_frame_clears_host_subtitle_in_all_main_pipelines(self):
+        from pathlib import Path
+        for path in ("build_minimal_story.py", "media/main_renderer.py", "build_special_topic.py", "media/tutorial_assets.py"):
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertIn('inner_frame={"rectangle": (606, 74, 1314, 620)', source, path)
+            self.assertNotIn('inner_frame={"rectangle": (606, 74, 1314, 820)', source, path)
+
+
 if __name__ == "__main__":
     unittest.main()

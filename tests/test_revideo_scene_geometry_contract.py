@@ -28,8 +28,10 @@ class RevideoSceneGeometryContractTests(unittest.TestCase):
             / "revideo_engine" / "src" / "scenes" / "episode.tsx"
         ).read_text(encoding="utf-8")
         self.assertIn("const fittedFontSize", source)
-        self.assertIn("clean(heading, 36)", source)
-        self.assertIn("clean(detail, 84)", source)
+        self.assertIn("const fittedHeading = wrapForBox", source)
+        self.assertIn("const fittedDetail = wrapForBox", source)
+        self.assertIn("clean(heading, 52)", source)
+        self.assertIn("clean(detail, 120)", source)
         self.assertIn("fill={'rgba(5,12,23,0.97)'}", source)
         self.assertIn("fill={'#ffffff'}", source)
         self.assertIn("stroke={'rgba(0,0,0,0.92)'}", source)
