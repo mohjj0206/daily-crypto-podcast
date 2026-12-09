@@ -47,7 +47,8 @@ class BrollQueryPlanningTests(unittest.TestCase):
         })
         self.assertIn("digital signature verification", query)
         self.assertIn("cryptographic key signing", query)
-        self.assertIn("elliptic curve cryptography", query)
+        self.assertNotIn("elliptic curve cryptography", query)
+        self.assertNotIn("curve", query.lower())
 
     def test_asset_allocation_story_gets_portfolio_scenes(self):
         queries = build_search_queries(
