@@ -22,6 +22,10 @@ class BookDeepDivePreflightTests(unittest.TestCase):
         self.assertEqual(len({slide["layout"] for slide in package["story"]["slides"]}), 5)
         self.assertEqual(package["source"]["file"], "CHATGPT.TXT")
         self.assertEqual(len(package["source"]["sha256"]), 64)
+        renderer_audit = book_deep_dive._validate_renderer_package(script, package)
+        self.assertEqual(renderer_audit["spoken_chars"], 5499)
+        self.assertEqual(renderer_audit["section_count"], 6)
+        self.assertEqual(renderer_audit["slide_count"], 6)
 
     def test_broll_quality_requires_two_rendered_assets_and_thirty_percent_match(self):
         passed = book_deep_dive.audit_broll_quality({
