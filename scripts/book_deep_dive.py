@@ -376,7 +376,7 @@ def audit_broll_quality(broll_audit: dict, *, min_match_ratio: float = 0.30, min
         "reason": (
             "rendered_broll_visual_match_meets_threshold" if passed else
             "insufficient_rendered_broll_assets" if not enough_assets else
-            "missing_visual_acceptance_evidence" if ratio is None else
+            "missing_visual_acceptance_evidence" if not screened else
             "rendered_broll_visual_match_below_threshold"
         ),
     }
