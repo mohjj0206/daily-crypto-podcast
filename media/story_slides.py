@@ -403,6 +403,11 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
     coin_context_text = " ".join([str(slide.get("big") or ""), " ".join(visual_lines)])
     coin_badges = build_coin_badges_html(coin_context_text, fallback_text=coin_context)
     lines = dedupe_slide_lines(big, slide.get("flow_steps") or slide.get("lines") or [])
+    # Choose a readable layout from actual rendered copy, not only the nominal layout.
+    max_line_chars = max((len(str(line)) for line in lines), default=0)
+    density_class = "content-dense" if len(lines) >= 3 else ""
+    if max_line_chars >= 34:
+        density_class = "content-long"
     metrics = slide.get("metrics") or []
     chart = slide.get("chart")
     # 不在正文旁插入 01/02 等裝飾序號，避免被誤認為內容殘留的孤立數字。
@@ -872,9 +877,29 @@ html, body {{ margin:0; padding:0; width:{MAIN_W}px; height:{MAIN_H}px; overflow
 .stage.layout-timeline.layout-variant-2 .insights {{
   grid-template-columns:repeat(2,minmax(0,1fr))!important;
 }}
+/* Dense/long Chinese copy uses a single readable column instead of shrinking into cards. */
+.stage.content-dense .insights,
+.stage.content-long .insights {{
+  grid-template-columns:minmax(0,1fr)!important;
+  max-width:100%!important;
+  gap:clamp(12px,1.2vw,22px)!important;
+}}
+.stage.content-dense .insight,
+.stage.content-long .insight {{
+  min-height:0!important;
+  height:auto!important;
+  padding:clamp(16px,1.35vw,26px) clamp(18px,1.6vw,30px)!important;
+  font-size:clamp(30px,2.05vw,40px)!important;
+  line-height:1.28!important;
+  overflow:visible!important;
+}}
+.stage.content-long .insight > span {{
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+}}
 </style></head>
 <body>
-<div class="stage layout-{layout_variant} layout-variant-{(int(page_label) - 1) % 3 if str(page_label).isdigit() else 0}{' has-broll' if background_markup else ''}" {scene_motion_attributes} style="--slide-duration:{max(0.1, float(slide_duration)):.3f}s;">
+<div class="stage layout-{layout_variant} layout-variant-{(int(page_label) - 1) % 3 if str(page_label).isdigit() else 0} {density_class}{' has-broll' if background_markup else ''}" {scene_motion_attributes} style="--slide-duration:{max(0.1, float(slide_duration)):.3f}s;">
   {background_markup}
   {coin_badges}
   {visual_overlay}
