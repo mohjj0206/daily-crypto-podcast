@@ -81,7 +81,7 @@ def _supplement_prompt(script_text: str, research: dict, needed_chars: int, max_
 
 def _fit_dialogue_to_budget(text: str, budget: int) -> str:
     """Keep a complete, sentence-bounded utterance inside its allocated character budget."""
-    value = re.sub(r"\\s+", " ", str(text or "")).strip()
+    value = re.sub(r"\s+", " ", str(text or "")).strip()
     budget = max(0, int(budget))
     if len(value) <= budget:
         return value
@@ -102,7 +102,7 @@ def _apply_additions(script_text: str, payload: dict, *, max_added_chars: int | 
     additions = payload.get("additions")
     if not isinstance(additions, list) or not additions:
         raise ValueError("AI 補稿回應缺少 additions")
-    valid_sections = [match.group(1) for match in ACT_RE.finditer(script_text)]
+    valid_sections = [line.strip() for line in script_text.splitlines() if re.match(r"^第.+幕[：:].+$", line.strip())]
     inserted = {}
     added_chars = 0
     original_chars = 0
@@ -129,10 +129,10 @@ def _apply_additions(script_text: str, payload: dict, *, max_added_chars: int | 
                 if not isinstance(item, dict):
                     raise ValueError("AI 補稿對白格式錯誤")
                 speaker = str(item.get("speaker") or "").strip().upper()
-                text = re.sub(r"\\s+", " ", str(item.get("text") or "")).strip()
+                text = re.sub(r"\s+", " ", str(item.get("text") or "")).strip()
                 if speaker not in ("A", "B") or speaker == previous:
                     raise ValueError("AI 補稿主持人必須使用 A/B 並交替發言")
-                if len(text) < 60 or re.search(r"\\b(?:TODO|TBD|lorem ipsum)\\b", text, re.I):
+                if len(text) < 60 or re.search(r"\b(?:TODO|TBD|lorem ipsum)\b", text, re.I):
                     raise ValueError("AI 補稿每段對白至少 60 字且不可含未完成占位文字")
                 normalized.append((speaker, text))
                 previous = speaker
@@ -173,7 +173,7 @@ def _apply_additions(script_text: str, payload: dict, *, max_added_chars: int | 
     output = []
     current_section = None
     for line in lines:
-        if ACT_RE.match(line.strip()):
+        if re.match(r"^第.+幕[：:].+$", line.strip()):
             if current_section in inserted:
                 output.extend(inserted.pop(current_section))
             current_section = line.strip()
@@ -182,7 +182,7 @@ def _apply_additions(script_text: str, payload: dict, *, max_added_chars: int | 
         output.extend(inserted.pop(current_section))
     if inserted:
         raise ValueError(f"補稿章節未成功插入：{sorted(inserted)}")
-    return "\\n".join(output).rstrip() + "\\n", added_chars
+    return "\n".join(output).rstrip() + "\n", added_chars
 
 
 def prepare_duration_script(
