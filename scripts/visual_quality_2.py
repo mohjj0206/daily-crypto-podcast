@@ -199,6 +199,25 @@ def _ocr_review_frame(frame_path, *, width=1920, height=1080):
                         "overlap_pixels": [iw, ih],
                         "overlap_ratio_of_smaller_box": round(overlap_ratio, 3),
                     })
+        footer_caption_centers = []
+        for line in grouped_lines:
+            left, top, right, bottom = line["bbox"]
+            center_x = (left + right) / 2
+            if (
+                top >= int(height * 0.82)
+                and bottom <= int(height * 0.95)
+                and 0.20 * width <= center_x <= 0.80 * width
+                and ((right - left) >= int(width * 0.18) or len(line["text"]) >= 10)
+            ):
+                footer_caption_centers.append((top + bottom) / 2)
+        footer_caption_rows = []
+        for center in sorted(footer_caption_centers):
+            if not footer_caption_rows or center - footer_caption_rows[-1][-1] > 18:
+                footer_caption_rows.append([center])
+            else:
+                footer_caption_rows[-1].append(center)
+        result["footer_text_rows"] = len(footer_caption_rows)
+        result["multiple_footer_text_rows"] = len(footer_caption_rows) > 1
         result["text_line_groups"] = grouped_lines
         result["available"] = True
         result["multiple_footer_text_rows"] = len(grouped) > 1
