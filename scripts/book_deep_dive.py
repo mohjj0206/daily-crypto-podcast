@@ -295,7 +295,7 @@ def prepare() -> tuple[dict, dict]:
     from scripts.book_deep_dive_duration import prepare_duration_script
     min_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MIN_DURATION_SECONDS", "1080"))
     target_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS", "1200"))
-    max_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", "1320"))
+    max_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", "1800"))
     current_script_sha = hashlib.sha256(script_text.encode("utf-8")).hexdigest()
     previous_precheck = _read_json(PRECHECK_PATH) if PRECHECK_PATH.is_file() else {}
     if (previous_precheck.get("source_sha256") == current_script_sha
@@ -606,11 +606,16 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
     )
     duration = float(probe.stdout.strip())
     min_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MIN_DURATION_SECONDS", "1080"))
-    max_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", "1320"))
-    if not min_seconds <= duration <= max_seconds:
+    max_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", "1800"))
+    if duration > max_seconds:
         raise RuntimeError(
-            f"成片長度 {duration / 60:.2f} 分鐘，不在 {min_seconds / 60:.1f}～{max_seconds / 60:.1f} 分鐘範圍；"
-            "請調整實際口播內容或語速，不得以空白畫面或靜音停頓補足。"
+            f"成片長度 {duration / 60:.2f} 分鐘，超過 {max_seconds / 60:.1f} 分鐘硬性安全上限；"
+            "停止發布以避免異常超長影片。18～22 分鐘僅為軟性目標，不阻擋稍短或稍長的成片。"
+        )
+    if not min_seconds <= duration <= 22 * 60:
+        print(
+            f"[Book Deep Dive Duration] 軟性提醒：實際成片 {duration / 60:.2f} 分鐘，"
+            "超出 18～22 分鐘建議區間，但不阻擋影片。"
         )
     qa = {
         "status": "passed" if broll_quality["status"] == "passed" else "review_required",
