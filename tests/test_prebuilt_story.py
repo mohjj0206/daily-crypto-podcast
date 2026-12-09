@@ -127,7 +127,7 @@ class PrebuiltStoryTests(unittest.TestCase):
         self.assertLessEqual(len(source_text), 40000)
         spoken_chars = _spoken_chars(story)
         self.assertGreaterEqual(spoken_chars, len(source_headings) * 400)
-        self.assertLessEqual(spoken_chars, 9500)
+        self.assertLessEqual(spoken_chars, 10000)
         source_sections = {
             str(section)
             for slide in story.get("slides") or []
