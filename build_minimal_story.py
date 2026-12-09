@@ -1271,6 +1271,7 @@ def render_main_story(story, production_core=None):
                         "provider": asset.get("provider"),
                         "local_file": asset.get("local_file"),
                         "asset_type": asset.get("asset_type"),
+                        "segment_seconds": asset.get("segment_seconds"),
                         "visual_relevance": asset.get("visual_relevance"),
                     } for asset in scene_assets],
                     asset_ids=scene_asset_ids,
