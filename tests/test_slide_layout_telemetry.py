@@ -1,8 +1,9 @@
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
-from media.slide_layout_telemetry import build_revideo_text_layout, append_layout_summary
+from media.slide_layout_telemetry import build_revideo_text_layout, append_layout_summary, append_stage_layout_summary
 
 
 class RevideoTextLayoutTelemetryTests(unittest.TestCase):
@@ -61,6 +62,30 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
             self.assertEqual(summary["slide_count"], 2)
             self.assertEqual(summary["empty_content_slide_count"], 1)
             self.assertEqual(summary["text_element_count"], 5)
+
+
+    def test_stage_summary_aggregates_playwright_and_revideo_events(self):
+        with tempfile.TemporaryDirectory() as directory:
+            timings = Path(directory) / "production_stage_timings.jsonl"
+            events = [
+                {"stage": "slide_text_layout", "details": {
+                    "slide": 1, "text_elements": [{"text": "標題"}],
+                    "low_contrast_count": 1, "text_overlap_count": 0,
+                }},
+                {"stage": "slide_text_layout", "details": {
+                    "slide": 2, "renderer": "revideo", "elements": [{"text": "內容"}],
+                    "unknown_contrast_count": 1, "empty_required_content": ["empty"],
+                }},
+            ]
+            import json
+            timings.write_text("".join(json.dumps(item) + "\\n" for item in events), encoding="utf-8")
+            with patch.dict("os.environ", {"PRODUCTION_STAGE_TIMINGS": str(timings)}):
+                summary = append_stage_layout_summary()
+            self.assertEqual(summary["slide_count"], 2)
+            self.assertEqual(summary["text_element_count"], 2)
+            self.assertEqual(summary["low_contrast_count"], 1)
+            self.assertEqual(summary["unknown_contrast_count"], 1)
+            self.assertEqual(summary["empty_content_slide_count"], 1)
 
 
 if __name__ == "__main__":
