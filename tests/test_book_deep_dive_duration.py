@@ -66,16 +66,37 @@ class BookDeepDiveDurationTests(unittest.TestCase):
         self.assertIn("estimated_final_minutes", report)
         self.assertEqual(report["accepted_final_minutes"], [18, 22])
 
-    def test_ai_additions_cannot_exceed_hard_character_budget(self):
+    def test_oversized_ai_additions_are_trimmed_to_budget_as_complete_pairs(self):
         payload = {"additions": [{
             "section": "第一幕：測試章節",
             "dialogue": [
-                {"speaker": "A", "text": "有效補充內容。" * 10},
-                {"speaker": "B", "text": "另一個角度補充。" * 10},
+                {"speaker": "A", "text": "第一段補充先說明背景與證據。這裡提供具體資料分析。" * 12},
+                {"speaker": "B", "text": "第二段補充從不同角度檢視限制。並說明可能的反方觀點。" * 12},
+                {"speaker": "A", "text": "第三段補充進一步拆解產業影響。再提出可以驗證的觀察。" * 12},
+                {"speaker": "B", "text": "第四段補充整理成可操作的判斷框架。並提醒資料的邊界。" * 12},
             ],
         }]}
-        with self.assertRaisesRegex(ValueError, "硬性上限"):
-            _apply_additions(BASE, payload, max_added_chars=120)
+        script, added = _apply_additions(BASE, payload, max_added_chars=766)
+        self.assertLessEqual(added, 766)
+        self.assertGreaterEqual(added, 120)
+        self.assertEqual(script.count("主持人 A：第一段補充"), 1)
+        self.assertIn("主持人 B：第二段補充", script)
+        self.assertIn("主持人 A：第三段補充", script)
+        self.assertIn("主持人 B：第四段補充", script)
+
+    def test_dialogue_budget_never_keeps_an_unpaired_host_turn(self):
+        payload = {"additions": [{
+            "section": "第一幕：測試章節",
+            "dialogue": [
+                {"speaker": "A", "text": "有效補充內容。" * 20},
+                {"speaker": "B", "text": "另一個角度補充。" * 20},
+                {"speaker": "A", "text": "不應單獨保留的第三段。" * 10},
+            ],
+        }]}
+        script, added = _apply_additions(BASE, payload, max_added_chars=220)
+        added_lines = [line for line in script.splitlines() if line.startswith("主持人 ") and "補充" in line]
+        self.assertEqual(len(added_lines), 2)
+        self.assertLessEqual(added, 220)
 
     def test_supplement_prompt_states_non_negotiable_cap(self):
         prompt = _supplement_prompt(BASE, {}, 500, 520)
