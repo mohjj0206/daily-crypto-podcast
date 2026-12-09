@@ -41,6 +41,25 @@ class VisualTimelineModuleTests(unittest.TestCase):
         self.assertEqual(result["warning_count"], 1)
         self.assertEqual(result["warnings"][0]["code"], "subtitle_before_narration")
 
+    def test_manual_visual_seconds_are_not_misclassified_as_native_fallback(self):
+        rows = visual_timeline.normalize_visual_timeline([{
+            "slide": 2,
+            "start_seconds": 5.0,
+            "duration_seconds": 20.0,
+            "source": "manual_visual_asset",
+            "pixabay_seconds": 0.0,
+            "manual_visual_asset_seconds": 12.0,
+            "manual_visual_asset_ids": ["user-selected-1", "user-selected-2"],
+            "manual_visual_asset_count": 2,
+            "native_fallback_seconds": 8.0,
+        }])
+        self.assertEqual(rows[0]["manual_visual_asset_seconds"], 12.0)
+        self.assertEqual(rows[0]["manual_visual_asset_count"], 2)
+        self.assertEqual(rows[0]["native_fallback_seconds"], 8.0)
+        summary = visual_timeline.build_visual_timeline_summary(rows)
+        self.assertEqual(summary["manual_visual_asset_seconds"], 12.0)
+        self.assertEqual(summary["pixabay_plus_manual_visual_seconds"], 12.0)
+
 
 if __name__ == "__main__":
     unittest.main()
