@@ -29,7 +29,7 @@ class RevideoSceneGeometryContractTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("const fittedFontSize", source)
         self.assertIn("const fittedHeading = wrapForBox", source)
-        self.assertIn("const fittedDetail = wrapForBox", source)
+        self.assertIn("const fittedDetail = safeDetail", source)
         self.assertIn("clean(heading, 52)", source)
         self.assertIn("clean(detail, 120)", source)
         self.assertIn("fill={'rgba(5,12,23,0.97)'}", source)
@@ -47,7 +47,7 @@ class RevideoSceneGeometryContractTests(unittest.TestCase):
         self.assertIn("const detailHeight =", source)
         self.assertIn("textWrap={false}", source)
         self.assertIn("detailTargetY.push(detailY)", source)
-        self.assertIn("detailRefs[index]().y(detailTargetY[index]", source)
+        self.assertIn("detailRefs[index]!().y(detailTargetY[index]", source)
         self.assertNotIn("const cardText =", source)
 
     def test_timeline_labels_stay_above_subtitle_band(self):
