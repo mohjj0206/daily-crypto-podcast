@@ -355,7 +355,7 @@ Coinbase 在二零二一年四月十四日於 Nasdaq 完成直接上市
 
 編輯器會：
 
-1. 先把新增或替換的圖片／影片檔上傳到 GitHub。
+1. 只把新增或替換的圖片、自備 MP4 檔上傳到 GitHub；Pixabay 影片只保存來源網址，不上傳影片本體。
 2. 再把本集的素材設定寫入 `assets/book_deep_dive/crypto_king/assets.json`。
 3. 顯示保存完成訊息。
 
@@ -420,7 +420,7 @@ Coinbase 在二零二一年四月十四日於 Nasdaq 完成直接上市
 assets/book_deep_dive/crypto_king/
   assets.json
   coinbase_listing.jpg
-  coinbase_listing.mp4
+  coinbase_listing.mp4  # 僅自備 MP4 才會存在
   book_cover.jpg
 ```
 
