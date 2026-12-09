@@ -720,6 +720,25 @@ def render_main_story(story, production_core=None):
     grouped_synth = _synthesize_story_dialogue_with_checkpoint(
         production_core, dialogue_groups, checkpoint
     )
+    # Book Deep Dive sets these optional bounds so an off-target TTS script
+    # fails before expensive Revideo/Playwright scene rendering. Existing
+    # Mini Story runs are unchanged when the variables are absent.
+    if (
+        os.getenv("BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS")
+        or os.getenv("BOOK_DEEP_DIVE_MAX_SPEECH_SECONDS")
+    ):
+        from scripts.book_deep_dive import validate_speech_duration
+
+        measured_speech_seconds = validate_speech_duration(
+            grouped_synth,
+            min_seconds=os.getenv("BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS") or None,
+            max_seconds=os.getenv("BOOK_DEEP_DIVE_MAX_SPEECH_SECONDS") or None,
+        )
+        print(
+            "[Book Deep Dive TTS Gate] 通過："
+            f"{measured_speech_seconds / 60:.2f} 分鐘；"
+            "開始 Revideo／Playwright 場景渲染。"
+        )
     for page_index, (page, groups, synth) in enumerate(
         zip(pages, dialogue_groups, grouped_synth)
     ):
