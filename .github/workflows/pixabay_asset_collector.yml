@@ -133,6 +133,21 @@ jobs:
           path: .asset-library-cache/
           key: media-library-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
 
+      - name: Build browser media library index
+        if: ${{ success() }}
+        run: |
+          set -euo pipefail
+          python scripts/export_media_library_index.py --output-dir media-library-index
+
+      - name: Upload browser media library index
+        if: ${{ success() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: media-library-index
+          path: media-library-index/
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Publish collector summary
         if: ${{ always() }}
         run: |
