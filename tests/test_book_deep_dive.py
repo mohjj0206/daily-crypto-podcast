@@ -1,0 +1,70 @@
+"""Contract tests for the Book Deep Dive programme and its isolated renderer adapter."""
+import json
+import os
+import unittest
+from pathlib import Path
+
+from scripts import book_deep_dive
+
+
+class BookDeepDivePreflightTests(unittest.TestCase):
+    def test_episode_one_is_a_complete_twenty_minute_preproduction_package(self):
+        script = book_deep_dive.SCRIPT_PATH.read_text(encoding="utf-8")
+        research = book_deep_dive._read_json(book_deep_dive.RESEARCH_PATH)
+        package, report = book_deep_dive._build_package(script, research)
+
+        self.assertEqual(report["target_minutes"], 20)
+        self.assertEqual(report["chapter_count"], 6)
+        self.assertEqual(report["spoken_chars"], 5499)
+        self.assertGreaterEqual(report["spoken_chars"], book_deep_dive.TARGET_MIN_CHARS)
+        self.assertLessEqual(report["spoken_chars"], book_deep_dive.TARGET_MAX_CHARS)
+        self.assertEqual(len(package["story"]["slides"]), 6)
+        self.assertEqual(len({slide["layout"] for slide in package["story"]["slides"]}), 5)
+        self.assertEqual(package["source"]["file"], "CHATGPT.TXT")
+        self.assertEqual(len(package["source"]["sha256"]), 64)
+
+    def test_research_claims_are_linked_to_declared_sources(self):
+        research = book_deep_dive._read_json(book_deep_dive.RESEARCH_PATH)
+        report = book_deep_dive._validate_research(research)
+        self.assertGreaterEqual(report["source_count"], 4)
+        source_ids = {item["id"] for item in research["sources"]}
+        for claim in research["claims"]:
+            self.assertTrue(set(claim["source_ids"]).issubset(source_ids))
+
+    def test_script_has_six_chapters_and_distinct_opening_and_closing(self):
+        script = book_deep_dive.SCRIPT_PATH.read_text(encoding="utf-8")
+        opening, closing, acts, topic = book_deep_dive._parse_script(script)
+        self.assertEqual(len(acts), 6)
+        self.assertGreaterEqual(len(opening), 2)
+        self.assertGreaterEqual(len(closing), 2)
+        self.assertIn("加密貨幣之王", topic)
+        self.assertTrue(all(sum(len(line["text"]) for line in act["dialogue"]) >= 500 for act in acts))
+
+    def test_renderer_isolated_from_existing_mini_story_inputs_and_release(self):
+        source = Path("scripts/book_deep_dive.py").read_text(encoding="utf-8")
+        self.assertIn('"CHATGPT.TXT", "CHATGPT.txt", "CHATGPT_MINI_STORY.json"', source)
+        self.assertIn('"ENABLE_YOUTUBE_UPLOAD": "false"', source)
+        self.assertIn('"MINI_STORY_PREBUILT_FILE": "BOOK_DEEP_DIVE.json"', source)
+        self.assertIn('TemporaryDirectory(prefix=".book_deep_dive_"', source)
+        self.assertNotIn("publish_preview_release", source)
+
+    def test_youtube_publish_requires_video_and_visual_qa(self):
+        source = Path("scripts/book_deep_dive.py").read_text(encoding="utf-8")
+        self.assertIn('if qa.get("status") != "passed" or visual.get("status") != "passed"', source)
+        self.assertIn('TEST_MODE=true 禁止 YouTube 上傳', source)
+        self.assertIn('ENABLE_YOUTUBE_UPLOAD=true', source)
+
+    def test_workflow_defaults_to_safe_preview_and_runs_visual_qa_before_publish(self):
+        workflow = Path(".github/workflows/book_deep_dive.yml").read_text(encoding="utf-8")
+        self.assertIn("default: true", workflow)
+        self.assertIn("default: false", workflow)
+        self.assertIn("scripts.visual_quality_2", workflow)
+        self.assertIn("if: ${{ success() && inputs.test_mode != true && inputs.enable_youtube_upload == true }}", workflow)
+        self.assertLess(
+            workflow.index("Run final Visual Quality 2.0 validation"),
+            workflow.index("Publish to YouTube after all QA gates pass"),
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
