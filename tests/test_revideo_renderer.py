@@ -308,6 +308,13 @@ class RevideoRendererTests(unittest.TestCase):
                 {"id": "second", "start_seconds": 4, "duration_seconds": 3},
             ], 20)
 
+    def test_manual_visual_assets_in_one_scene_must_share_panel_position(self):
+        with self.assertRaisesRegex(ValueError, "相同左右位置"):
+            _manual_asset_schedule([
+                {"id": "left", "start_seconds": 1, "duration_seconds": 2, "position": "left"},
+                {"id": "right", "start_seconds": 5, "duration_seconds": 2, "position": "right"},
+            ], 20)
+
 
 if __name__ == "__main__":
     unittest.main()
