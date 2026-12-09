@@ -339,7 +339,9 @@ def capture_slide_video(
               const topicTerms = cjkBigrams(topic);
               const matchedTopicTerms = topicTerms.filter(term => slideCopy.includes(term));
               const topicOverlap = topicTerms.length ? matchedTopicTerms.length / topicTerms.length : null;
-              return {viewport:{width:innerWidth,height:innerHeight,stage_scale:stageScale},
+              const slideBackgroundNode = document.querySelector('.slide-stage, .stage, body');
+              const slideBackgroundColor = slideBackgroundNode ? getComputedStyle(slideBackgroundNode).backgroundColor : 'unknown';
+              return {viewport:{width:innerWidth,height:innerHeight,stage_scale:stageScale,background_color:slideBackgroundColor},
                 slide_metadata:slideMetadata,
                 typography:{text_elements:textElements,
                   text_element_count:textElements.length,
@@ -414,7 +416,7 @@ def capture_slide_video(
                 text_overlap_pairs=typography.get("text_overlap_pairs") or [],
                 low_contrast_count=typography.get("low_contrast_count", 0),
                 unknown_contrast_count=typography.get("unknown_contrast_count", 0),
-                layout_audit_path=audit_path,
+                layout_audit_path="daily_slide_layout_audit.jsonl",
             )
             if not layout_audit["passed"]:
                 raise RuntimeError(
