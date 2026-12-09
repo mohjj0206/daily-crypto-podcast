@@ -215,7 +215,7 @@ class SlideReadabilityTests(unittest.TestCase):
         rendered = story_slides._slide_html(
             pages[1], [0.0, 2.0, 4.0], None, "流程測試", slide_duration=8.0
         )
-        self.assertRegex(rendered, r'class="stage layout-process(?: layout-variant-[0-2])?"')
+        self.assertRegex(rendered, r'class="stage layout-process(?: layout-variant-[0-2])?(?: content-(?:dense|long))?"')
         self.assertIn("發起交易", rendered)
         self.assertIn("驗證簽章", rendered)
         self.assertIn("寫入區塊", rendered)
