@@ -1,6 +1,8 @@
 {
   "schema_version": 1,
+  "pipeline": "book_deep_dive",
   "episode_id": "crypto_king",
+  "source_sha256": null,
   "assets": [
     {
       "id": "book_cover",
@@ -40,6 +42,23 @@
       "chapter": 4,
       "anchor_text": "接著產業進入另一個階段。比特幣不再是唯一受到關注的加密資產",
       "duration_seconds": 5,
+      "start_seconds": null,
+      "source_start_seconds": 0,
+      "source_end_seconds": null,
+      "position": "right",
+      "fit": "contain",
+      "motion": "evidence",
+      "use_as_thumbnail": false
+    },
+    {
+      "id": "Book2",
+      "type": "document",
+      "media_type": "video",
+      "media_source": "pixabay",
+      "source_url": "https://pixabay.com/videos/open-book-reading-page-page-turning-84005/",
+      "chapter": 6,
+      "anchor_text": "那這本書適合誰？如果你想理解 Coinbase 的創業故事、加密貨幣如何從小眾技術走進金融市場，或想知道產業早期的理想與商業現實如何衝突，這本書很適合當作入門的歷史讀物。如果你期待的是完整的區塊鏈技術教學、最新法規整理，或可以直接照做的短線交易策略，那它就不是那種類型的書。讀完之後，最好再搭配官方文件、監管資料和近期產業研究，補上出版後的發展。",
+      "duration_seconds": 8,
       "start_seconds": null,
       "source_start_seconds": 0,
       "source_end_seconds": null,
