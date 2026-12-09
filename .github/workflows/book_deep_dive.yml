@@ -197,3 +197,15 @@ jobs:
           Path("book_deep_dive_failure_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
           print(json.dumps(report, ensure_ascii=False))
           PY
+
+      - name: Upload Book Deep Dive failure diagnostics
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: book-deep-dive-diagnostics-${{ github.run_number }}
+          path: |
+            book_deep_dive_failure_report.json
+            book_deep_dive_workflow.log
+            book_deep_dive_output/production_render.log
+          if-no-files-found: ignore
+          retention-days: 14
