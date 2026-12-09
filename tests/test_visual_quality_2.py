@@ -145,9 +145,9 @@ class VisualQuality2Tests(unittest.TestCase):
 
     def test_ocr_does_not_flag_adjacent_cjk_tokens_on_same_line(self):
         tsv = (
-            "level\\tpage_num\\tblock_num\\tpar_num\\tline_num\\tword_num\\tleft\\ttop\\twidth\\theight\\tconf\\ttext\\n"
-            "5\\t1\\t1\\t1\\t1\\t1\\t100\\t100\\t80\\t40\\t96\\t比特\\n"
-            "5\\t1\\t1\\t1\\t1\\t2\\t175\\t100\\t80\\t40\\t95\\t幣看\\n"
+            "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n"
+            "5\t1\t1\t1\t1\t1\t100\t100\t80\t40\t96\t比特\n"
+            "5\t1\t1\t1\t1\t2\t175\t100\t80\t40\t95\t幣看\n"
         )
         with patch("scripts.visual_quality_2.subprocess.run", return_value=subprocess.CompletedProcess([], 0, tsv, "")):
             result = _ocr_review_frame("frame.jpg")
@@ -157,9 +157,9 @@ class VisualQuality2Tests(unittest.TestCase):
 
     def test_ocr_detects_material_overlap_between_distinct_lines(self):
         tsv = (
-            "level\\tpage_num\\tblock_num\\tpar_num\\tline_num\\tword_num\\tleft\\ttop\\twidth\\theight\\tconf\\ttext\\n"
-            "5\\t1\\t1\\t1\\t1\\t1\\t100\\t100\\t200\\t60\\t96\\t第一行\\n"
-            "5\\t1\\t1\\t1\\t2\\t1\\t130\\t120\\t200\\t60\\t96\\t第二行\\n"
+            "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n"
+            "5\t1\t1\t1\t1\t1\t100\t100\t200\t60\t96\t第一行\n"
+            "5\t1\t1\t1\t2\t1\t130\t120\t200\t60\t96\t第二行\n"
         )
         with patch("scripts.visual_quality_2.subprocess.run", return_value=subprocess.CompletedProcess([], 0, tsv, "")):
             result = _ocr_review_frame("frame.jpg")
