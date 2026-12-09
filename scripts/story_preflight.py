@@ -41,7 +41,7 @@ def _spoken_char_count(story):
     return total
 
 
-def audit_story_preflight(story, *, max_spoken_chars=9500):
+def audit_story_preflight(story, *, max_spoken_chars=10000):
     """Return blockers and advisory warnings without mutating the approved script."""
     data = story if isinstance(story, dict) else {}
     slides = data.get("slides") if isinstance(data.get("slides"), list) else []
@@ -66,7 +66,7 @@ def audit_story_preflight(story, *, max_spoken_chars=9500):
     try:
         limit = max(1, int(max_spoken_chars))
     except (TypeError, ValueError):
-        limit = 9500
+        limit = 10000
     if spoken_chars <= 0:
         block("empty_narration", "故事沒有可供 TTS 合成的口播內容。")
     if spoken_chars > limit:
