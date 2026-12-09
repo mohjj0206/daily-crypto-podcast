@@ -1157,8 +1157,20 @@ def render_main_story(story, production_core=None):
                         if cached_entry else os.path.basename(broll_path) if broll_path else None
                     ),
                     "composition": item["page"].get("composition", "full_bleed"),
+                    "manual_visual_assets": [{
+                        "id": asset.get("id"),
+                        "source_url": asset.get("source_url"),
+                        "media_type": asset.get("media_type"),
+                        "start_seconds": asset.get("start_seconds"),
+                        "start_fraction": asset.get("start_fraction"),
+                        "duration_seconds": asset.get("duration_seconds"),
+                    } for asset in (item["page"].get("manual_visual_assets") or [])],
                     "status": "checking",
-                    "decision": "reuse_cached_scene" if cached_entry else "keep_selected_visual",
+                    "decision": (
+                        "reuse_cached_scene_with_manual_visuals" if cached_entry and item["page"].get("manual_visual_assets")
+                        else "use_manual_visual_assets" if item["page"].get("manual_visual_assets")
+                        else "reuse_cached_scene" if cached_entry else "keep_selected_visual"
+                    ),
                 })
                 try:
                     preflight = _audit_story_scene_preflight(
@@ -1281,7 +1293,14 @@ def render_main_story(story, production_core=None):
                 # A short source clip is looped by the renderer; it is not replaced
                 # by a static/native card after the first few seconds.
                 pixabay_seconds = segment_duration if broll_path else 0.0
-                native_fallback_seconds = max(0.0, segment_duration - pixabay_seconds)
+                manual_assets_for_scene = item["page"].get("manual_visual_assets") or []
+                manual_visual_seconds = min(
+                    segment_duration,
+                    sum(max(0.0, float(asset.get("duration_seconds") or 0)) for asset in manual_assets_for_scene),
+                )
+                native_fallback_seconds = max(
+                    0.0, segment_duration - pixabay_seconds - manual_visual_seconds
+                )
                 scene_asset_ids = [
                     str(asset.get("asset_id") or "") for asset in scene_assets
                     if str(asset.get("asset_id") or "")
@@ -1304,6 +1323,9 @@ def render_main_story(story, production_core=None):
                     timeline_allocated_seconds=round(pixabay_seconds, 3),
                     final_rendered=bool(broll_path and has_broll_visual),
                     final_rendered_asset=os.path.basename(broll_path) if broll_path and has_broll_visual else None,
+                    manual_visual_asset_count=len(manual_assets_for_scene),
+                    manual_visual_asset_ids=[str(asset.get("id") or "") for asset in manual_assets_for_scene],
+                    manual_visual_seconds=round(manual_visual_seconds, 3),
                     native_fallback_seconds=round(native_fallback_seconds, 3),
                     preflight_decision=scene_record.get("decision"),
                 )
