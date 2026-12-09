@@ -97,13 +97,6 @@ jobs:
           set -euo pipefail
           python scripts/book_deep_dive.py --validate-only
 
-      - name: Save Pixabay video metadata cache
-        if: ${{ always() }}
-        uses: actions/cache/save@v4
-        with:
-          path: .cache/pixabay_manual_video
-          key: pixabay-manual-video-v1-${{ runner.os }}-${{ github.run_id }}
-
       - name: Render Book Deep Dive with shared Mini Story media engine
         id: render
         env:
@@ -130,6 +123,13 @@ jobs:
         run: |
           set -o pipefail
           python scripts/book_deep_dive.py --render 2>&1 | tee book_deep_dive_workflow.log
+
+      - name: Save Pixabay video metadata cache
+        if: ${{ always() }}
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/pixabay_manual_video
+          key: pixabay-manual-video-v1-${{ runner.os }}-${{ github.run_id }}
 
       - name: Run final Visual Quality 2.0 validation
         if: ${{ success() }}
