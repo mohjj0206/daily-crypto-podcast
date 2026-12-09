@@ -171,8 +171,9 @@ class VisualQuality2Tests(unittest.TestCase):
         source = Path("scripts/visual_quality_2.py").read_text(encoding="utf-8")
         self.assertIn("overlapping_text_pairs", source)
         self.assertIn("line_boxes.setdefault(line_key, []).append(item)", source)
-        self.assertIn("overlap_ratio >= 0.18", source)
+        self.assertIn("for index, first in enumerate(grouped_lines)", source)
         self.assertIn("text_line_groups", source)
+        self.assertIn("Do not compare word-level OCR boxes on the same baseline", source)
         self.assertIn('"text_overlap_frames": text_overlap_frames', source)
 
 
@@ -188,7 +189,7 @@ class VisualQuality2Tests(unittest.TestCase):
         self.assertEqual(result["text_line_groups"][0]["word_count"], 2)
         self.assertEqual(result["overlapping_text_pairs"], [])
 
-    def test_ocr_detects_material_overlap_between_tokens_on_the_same_line(self):
+    def test_ocr_does_not_fail_on_overlapping_word_boxes_within_one_cjk_line(self):
         tsv = (
             "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n"
             "5\t1\t1\t1\t1\t1\t100\t100\t140\t50\t96\t第一段文字\n"
@@ -196,8 +197,9 @@ class VisualQuality2Tests(unittest.TestCase):
         )
         with patch("scripts.visual_quality_2.subprocess.run", return_value=subprocess.CompletedProcess([], 0, tsv, "")):
             result = _ocr_review_frame("frame.jpg")
-        self.assertEqual(len(result["overlapping_text_pairs"]), 1)
-        self.assertEqual(result["overlapping_text_pairs"][0]["collision_scope"], "same_line_tokens")
+        # Chinese OCR word boxes can overlap within one continuous rendered line.
+        # Only collisions between distinct line regions should be blocking.
+        self.assertEqual(result["overlapping_text_pairs"], [])
 
     def test_ocr_detects_material_overlap_between_distinct_lines(self):
         tsv = (

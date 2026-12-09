@@ -250,45 +250,12 @@ def _ocr_review_frame(frame_path, *, width=1920, height=1080):
                 ],
                 "word_count": len(items),
             })
-        # Detect collisions between distinct OCR tokens on the SAME baseline.
-        # The previous implementation collapsed every line into one union box,
-        # making intra-line collisions mathematically invisible.
-        for line_key, items in line_boxes.items():
-            ordered = sorted(items, key=lambda item: (item["bbox"][0], item["bbox"][1]))
-            for item_index, first_item in enumerate(ordered):
-                fl, ft, fr, fb = first_item["bbox"]
-                first_text = re.sub(r"[\W_]+", "", first_item["text"], flags=re.UNICODE)
-                for second_item in ordered[item_index + 1:]:
-                    sl, st, sr, sb = second_item["bbox"]
-                    if sl >= fr:
-                        break
-                    second_text = re.sub(r"[\W_]+", "", second_item["text"], flags=re.UNICODE)
-                    if not first_text or not second_text:
-                        continue
-                    iw = min(fr, sr) - max(fl, sl)
-                    ih = min(fb, sb) - max(ft, st)
-                    if iw < 8 or ih < 5:
-                        continue
-                    first_area = max(1, (fr - fl) * (fb - ft))
-                    second_area = max(1, (sr - sl) * (sb - st))
-                    overlap_ratio = iw * ih / float(min(first_area, second_area))
-                    # Ignore nested OCR alternatives (a whole word plus a
-                    # duplicate character/substring recognized inside it).
-                    nested = (
-                        first_text in second_text or second_text in first_text
-                    ) and overlap_ratio >= 0.72
-                    if nested or overlap_ratio < 0.22:
-                        continue
-                    result["overlapping_text_pairs"].append({
-                        "first": first_item["text"],
-                        "second": second_item["text"],
-                        "first_bbox": first_item["bbox"],
-                        "second_bbox": second_item["bbox"],
-                        "overlap_pixels": [iw, ih],
-                        "overlap_ratio_of_smaller_box": round(overlap_ratio, 3),
-                        "collision_scope": "same_line_tokens",
-                        "line_key": list(line_key),
-                    })
+        # Do not compare word-level OCR boxes on the same baseline. Tesseract's
+        # Chinese model frequently emits overlapping/nested token boxes for one
+        # visually continuous CJK line (especially mixed Chinese/English titles).
+        # Treat each Tesseract line as one text region and only test collisions
+        # between distinct line regions below. Real cross-line overlaps remain
+        # blocking; same-line token geometry is retained in text_items for review.
 
         for index, first in enumerate(grouped_lines):
             fl, ft, fr, fb = first["bbox"]
@@ -403,7 +370,7 @@ def run_visual_quality(pipeline, video_path, subtitle_path, output_dir):
             "text_overlap_frames": text_overlap_frames,
             "hard_text_overlap_frames": hard_text_overlap_frames,
             "outro_branding_overlap_advisory_frames": outro_branding_overlap_frames,
-            "method": "Tesseract TSV checks partial token collisions within the same line and intersections between distinct lines; nested OCR alternatives and lower subtitle/avatar band are excluded; outro logo collisions are advisory",
+            "method": "Tesseract TSV groups tokens by recognized line and checks intersections only between distinct text lines; same-line CJK token boxes are advisory data, lower subtitle/avatar band is excluded; outro logo collisions are advisory",
         },
         "status": (
             "failed"
@@ -429,7 +396,7 @@ def run_visual_quality(pipeline, video_path, subtitle_path, output_dir):
         "review_frames": frames["sample_count"],
     }, ensure_ascii=False))
     if report["status"] != "passed":
-        raise RuntimeError("Visual Quality 2.0 subtitle validation failed; see visual_quality_2_report.json")
+        raise RuntimeError("Visual Quality 2.0 frame/subtitle validation failed; see visual_quality_2_report.json")
     return report
 
 
