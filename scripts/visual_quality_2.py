@@ -257,12 +257,12 @@ def _ocr_review_frame(frame_path, *, width=1920, height=1080):
             ordered = sorted(items, key=lambda item: (item["bbox"][0], item["bbox"][1]))
             for item_index, first_item in enumerate(ordered):
                 fl, ft, fr, fb = first_item["bbox"]
-                first_text = re.sub(r"[\\W_]+", "", first_item["text"], flags=re.UNICODE)
+                first_text = re.sub(r"[\W_]+", "", first_item["text"], flags=re.UNICODE)
                 for second_item in ordered[item_index + 1:]:
                     sl, st, sr, sb = second_item["bbox"]
                     if sl >= fr:
                         break
-                    second_text = re.sub(r"[\\W_]+", "", second_item["text"], flags=re.UNICODE)
+                    second_text = re.sub(r"[\W_]+", "", second_item["text"], flags=re.UNICODE)
                     if not first_text or not second_text:
                         continue
                     iw = min(fr, sr) - max(fl, sl)
