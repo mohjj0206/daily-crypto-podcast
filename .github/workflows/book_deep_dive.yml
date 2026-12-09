@@ -119,12 +119,18 @@ jobs:
         if: ${{ success() }}
         run: |
           set -euo pipefail
+          qa_status=0
           python -m scripts.visual_quality_2 \
             --pipeline book_deep_dive \
             --video book_deep_dive_output/book_deep_dive_main.mp4 \
             --subtitles book_deep_dive_output/book_deep_dive_subs.ass \
-            --frames book_deep_dive_output/visual_qa_frames
-          cp visual_quality_2_report.json book_deep_dive_output/visual_quality_2_report.json
+            --frames book_deep_dive_output/visual_qa_frames || qa_status=$?
+          if [ -f visual_quality_2_report.json ]; then
+            cp visual_quality_2_report.json book_deep_dive_output/visual_quality_2_report.json
+          fi
+          if [ "$qa_status" -ne 0 ]; then
+            exit "$qa_status"
+          fi
           python - <<'PY'
           import json
           from pathlib import Path
