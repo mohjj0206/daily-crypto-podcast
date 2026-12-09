@@ -221,7 +221,7 @@
           "不提供 Taproot Key Path 花費",
           "不是完整後量子簽章方案"
         ],
-        "layout": "process",
+        "layout": "process_flow",
         "flow_steps": [],
         "metrics": [],
         "chart": null,
@@ -276,7 +276,7 @@
           "Phase A：160,000 區塊，約三年",
           "Phase B：再兩年後限制 ECDSA／Schnorr"
         ],
-        "layout": "timeline",
+        "layout": "timeline_steps",
         "flow_steps": [],
         "metrics": [],
         "chart": null,
@@ -331,7 +331,7 @@
           "P2PK 缺乏已知知識不對稱救援路徑",
           "凍結與救援都會帶來權利爭議"
         ],
-        "layout": "risk_matrix",
+        "layout": "evidence",
         "flow_steps": [],
         "metrics": [],
         "chart": null,
@@ -386,7 +386,7 @@
           "礦工歸屬推論不等於身份證明",
           "沉睡不等於遺失或永久不可花費"
         ],
-        "layout": "evidence",
+        "layout": "data",
         "flow_steps": [],
         "metrics": [],
         "chart": null,
@@ -441,7 +441,7 @@
           "避免地址重複使用與種子外洩",
           "只採用正式錢包與協議支援"
         ],
-        "layout": "process",
+        "layout": "process_flow",
         "flow_steps": [],
         "metrics": [],
         "chart": null,
