@@ -1016,10 +1016,18 @@ def render_main_story(story, production_core=None):
                     broll_path = requested_broll if requested_broll else None
                     cached_scene = None
                     has_broll_visual = bool(broll_path)
-                visual_asset_info = resolve_story_visual_asset(
-                    item["page"],
-                    "cached-broll" if has_broll_visual and cached_entry else broll_path,
-                )
+                manual_assets_for_scene = item["page"].get("manual_visual_assets") or []
+                if manual_assets_for_scene:
+                    visual_asset_info = {
+                        "path": manual_assets_for_scene[0].get("path"),
+                        "source": "manual_visual_asset",
+                        "reason": "Explicitly assigned scene assets take priority over automatic retrieval",
+                    }
+                else:
+                    visual_asset_info = resolve_story_visual_asset(
+                        item["page"],
+                        "cached-broll" if has_broll_visual and cached_entry else broll_path,
+                    )
                 # The Revideo adapter consumes the same selected asset as the
                 # legacy HTML renderer; do not merely attach a Studio path and
                 # accidentally let it override a native chart or an ineligible page.
@@ -1293,7 +1301,6 @@ def render_main_story(story, production_core=None):
                 # A short source clip is looped by the renderer; it is not replaced
                 # by a static/native card after the first few seconds.
                 pixabay_seconds = segment_duration if broll_path else 0.0
-                manual_assets_for_scene = item["page"].get("manual_visual_assets") or []
                 manual_visual_seconds = min(
                     segment_duration,
                     sum(max(0.0, float(asset.get("duration_seconds") or 0)) for asset in manual_assets_for_scene),
@@ -1384,9 +1391,12 @@ def render_main_story(story, production_core=None):
                         if cached_entry else os.path.basename(broll_path) if broll_path else None
                     ),
                     "source": (
-                        cached_broll_record.get("source")
-                        if cached_entry else "Pixabay" if pixabay_seconds > 0 else "native_fallback"
+                        "manual_visual_asset" if manual_assets_for_scene else
+                        cached_broll_record.get("source") if cached_entry else
+                        "Pixabay" if pixabay_seconds > 0 else "native_fallback"
                     ),
+                    "manual_visual_asset_ids": [str(asset.get("id") or "") for asset in manual_assets_for_scene],
+                    "manual_visual_asset_seconds": round(manual_visual_seconds, 3),
                     "pixabay_seconds": round(pixabay_seconds, 3),
                     "pixabay_video_seconds": round(pixabay_video_seconds, 3),
                     "pixabay_image_seconds": round(pixabay_image_seconds, 3),
