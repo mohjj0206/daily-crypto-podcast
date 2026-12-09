@@ -18,7 +18,8 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
             "right": ["交易量 1.0B", "仍需驗證"],
         }
         result = build_revideo_text_layout(scene, 3)
-        self.assertEqual(result["element_count"], 3)
+        self.assertEqual(result["element_count"], 4)
+        self.assertIn("VS", [item["text"] for item in result["elements"]])
         title = next(item for item in result["elements"] if item["role"] == "title")
         self.assertEqual(title["text_color"], "#fff4d6")
         self.assertIn("font_size", title)
@@ -61,7 +62,7 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
             summary = append_layout_summary(str(path), rows[-1]["text_layout"])
             self.assertEqual(summary["slide_count"], 2)
             self.assertEqual(summary["empty_content_slide_count"], 1)
-            self.assertEqual(summary["text_element_count"], 5)
+            self.assertEqual(summary["text_element_count"], 7)
 
 
     def test_stage_summary_aggregates_playwright_and_revideo_events(self):
@@ -86,6 +87,19 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
             self.assertEqual(summary["low_contrast_count"], 1)
             self.assertEqual(summary["unknown_contrast_count"], 1)
             self.assertEqual(summary["empty_content_slide_count"], 1)
+
+
+    def test_process_layout_logs_connector_glyph_as_a_text_element(self):
+        result = build_revideo_text_layout({
+            "title": "處理流程", "layout": "process_flow", "mediaRole": "native",
+            "steps": [{"label": "收集", "detail": "資料"}, {"label": "驗證", "detail": "來源"}],
+        }, 5)
+        arrows = [item for item in result["elements"] if item["role"] == "process_arrow"]
+        self.assertEqual(len(arrows), 1)
+        self.assertEqual(arrows[0]["text"], "›")
+        self.assertEqual(arrows[0]["text_color"], "#e7b65c")
+        self.assertIn("line_height", arrows[0])
+        self.assertIn("letter_spacing", arrows[0])
 
 
 if __name__ == "__main__":
