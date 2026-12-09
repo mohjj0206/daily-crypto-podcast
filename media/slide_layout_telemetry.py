@@ -59,10 +59,10 @@ def _luminance(rgb):
 
 def _chart_axis_label(value):
     label = _clean(value)[:28]
-    iso_date = re.match(r"^\\d{4}[-/]([01]\\d)[-/]([0-3]\\d)$", label)
+    iso_date = re.match(r"^\d{4}[-/]([01]\d)[-/]([0-3]\d)$", label)
     if iso_date:
         return iso_date.group(1) + "/" + iso_date.group(2)
-    chinese_date = re.match(r"^\\d{4}年([01]?\\d)月([0-3]?\\d)日?$", label)
+    chinese_date = re.match(r"^\d{4}年([01]?\d)月([0-3]?\d)日?$", label)
     if chinese_date:
         return chinese_date.group(1).zfill(2) + "/" + chinese_date.group(2).zfill(2)
     return label if len(label) <= 12 else label[:11] + "…"
@@ -138,7 +138,7 @@ def build_revideo_text_layout(scene, slide_index):
             value = _clean(point.get("display") or point.get("value"))[:24]
             add("chart_label_value", label + "\n" + value,
                 x, 275, gap - 12, 80, 20, "#f7f8fa", "#080b12", "native_canvas", 700)
-    elif "comparison" in layout or "versus" in layout:
+    elif ("comparison" in layout or "versus" in layout) and "bar" not in layout:
         for role, x, heading, values, fallback in (
             ("comparison_left", -430, scene.get("leftTitle") or "支持因素", scene.get("left") or [], "目前可確認的支持因素"),
             ("comparison_right", 430, scene.get("rightTitle") or "限制與風險", scene.get("right") or [], "仍需留意的限制與風險"),
