@@ -56,6 +56,39 @@ class BookDeepDivePreflightTests(unittest.TestCase):
             self.assertIn("book_manual_image", package["story"]["slides"][1])
             self.assertGreater(package["story"]["slides"][1]["book_manual_image"]["start_fraction"], 0)
 
+    def test_pixabay_video_url_binds_without_committing_a_video_file(self):
+        import tempfile
+        from scripts.book_deep_dive_assets import apply_manual_image_assets
+        package = {"episode_id": "demo", "story": {"slides": [
+            {"dialogue": [{"text": "書本簡介與作者背景。"}]},
+            {"dialogue": [{"text": "主持人介紹圖書館閱讀清單的影像。"}]},
+        ]}}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            manifest = root / "assets" / "book_deep_dive" / "demo" / "assets.json"
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text(json.dumps({
+                "schema_version": 1,
+                "episode_id": "demo",
+                "assets": [{
+                    "id": "library_clip",
+                    "source_url": "https://pixabay.com/videos/reading-list-at-library-library-book-122230/",
+                    "anchor_text": "圖書館閱讀清單",
+                    "chapter": 1,
+                    "duration_seconds": 8,
+                    "source_start_seconds": 2,
+                    "source_end_seconds": 10,
+                }],
+            }), encoding="utf-8")
+            audit = apply_manual_image_assets(package, manifest, root)
+            manual = package["story"]["slides"][1]["book_manual_image"]
+            self.assertEqual(audit["asset_count"], 1)
+            self.assertIsNone(audit["assets"][0]["file"])
+            self.assertEqual(manual["media_type"], "video")
+            self.assertEqual(manual["source_url"], "https://pixabay.com/videos/reading-list-at-library-library-book-122230/")
+            self.assertEqual(manual["path"], "assets/book_deep_dive/demo/.pixabay_122230.mp4")
+            self.assertFalse((root / manual["path"]).exists())
+
     def test_manual_mp4_assets_bind_to_narration_and_preserve_source_trim(self):
         import tempfile
         from scripts.book_deep_dive_assets import apply_manual_image_assets
