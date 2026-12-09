@@ -235,3 +235,55 @@ def append_layout_summary(audit_path, layout):
         json.dump(summary, handle, ensure_ascii=False, indent=2)
         handle.write("\n")
     return summary
+
+def append_stage_layout_summary():
+    """Aggregate slide_text_layout telemetry across Playwright and Revideo renderers."""
+    timings_path = os.environ.get("PRODUCTION_STAGE_TIMINGS", "production_stage_timings.jsonl")
+    rows = []
+    try:
+        with open(timings_path, "r", encoding="utf-8") as handle:
+            for line in handle:
+                if not line.strip():
+                    continue
+                try:
+                    event = json.loads(line)
+                except ValueError:
+                    continue
+                if event.get("stage") == "slide_text_layout":
+                    rows.append(event.get("details") or {})
+    except OSError:
+        rows = []
+    all_elements = []
+    slide_rows = []
+    for row in rows:
+        elements = row.get("elements") or row.get("text_elements") or []
+        all_elements.extend(elements)
+        slide_rows.append({
+            "slide": row.get("slide"),
+            "renderer": row.get("renderer") or ("playwright" if row.get("text_elements") is not None else "revideo"),
+            "text_element_count": len(elements),
+            "low_contrast_count": int(row.get("low_contrast_count") or sum(
+                item.get("contrast_status") == "low" for item in elements
+            )),
+            "unknown_contrast_count": int(row.get("unknown_contrast_count") or sum(
+                item.get("contrast_status") == "unknown" for item in elements
+            )),
+            "overlap_count": int(row.get("text_overlap_count") or 0),
+            "empty_required_content": row.get("empty_required_content") or [],
+        })
+    summary = {
+        "schema_version": 1,
+        "slide_count": len(slide_rows),
+        "text_element_count": len(all_elements),
+        "low_contrast_count": sum(item["low_contrast_count"] for item in slide_rows),
+        "unknown_contrast_count": sum(item["unknown_contrast_count"] for item in slide_rows),
+        "overlap_count": sum(item["overlap_count"] for item in slide_rows),
+        "empty_content_slide_count": sum(bool(item["empty_required_content"]) for item in slide_rows),
+        "slides": slide_rows,
+        "source": timings_path,
+    }
+    output = "slide_layout_cross_scene_summary.json"
+    with open(output, "w", encoding="utf-8") as handle:
+        json.dump(summary, handle, ensure_ascii=False, indent=2)
+        handle.write("\\n")
+    return summary
