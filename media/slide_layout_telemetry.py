@@ -22,7 +22,7 @@ def _clean(value):
         return "；".join(_clean(item) for item in value if _clean(item))
     if isinstance(value, dict):
         return _clean(value.get("text") or value.get("detail") or value.get("label"))
-    return " ".join(str(value).split())
+    return "\n".join(" ".join(line.split()) for line in str(value).splitlines()).strip()
 
 
 def _rgb(value):
@@ -99,7 +99,7 @@ def build_revideo_text_layout(scene, slide_index):
             },
         })
 
-    if title:
+    if title and media_role not in ("chart", "notebooklm"):
         add("title", title, 0, -330, 1640, 130,
             36 if len(title) > 36 else 42 if len(title) > 28 else 48 if len(title) > 18 else 58,
             TITLE_COLOR, "#080b12" if media_role == "native" else None,
@@ -119,6 +119,7 @@ def build_revideo_text_layout(scene, slide_index):
             add(role, text, x, 35, 712, 340, 32, WHITE, DARK_CARD, "declared_card_fill")
     elif "timeline" in layout:
         items = scene.get("events") or scene.get("steps") or []
+        values = items[:4] if items else [{"label": "關鍵節點", "detail": scene.get("body") or title}]
         span = 1400
         gap = span / (len(items) - 1) if len(items) > 1 else 0
         for index, item in enumerate(items[:4]):
@@ -126,7 +127,8 @@ def build_revideo_text_layout(scene, slide_index):
             text = "\n".join(_clean(item.get(key)) for key in ("time", "label", "detail") if _clean(item.get(key)))
             add("timeline_item", text, x, 130, min(360, gap - 40 if gap else 620), 180, 27)
     elif "process" in layout:
-        items = (scene.get("steps") or scene.get("events") or [])[:4]
+        source_items = scene.get("steps") or scene.get("events") or []
+        items = source_items[:4] if source_items else [{"label": "核心脈絡", "detail": scene.get("body") or title}]
         width = 370 if len(items) >= 4 else 470 if len(items) == 3 else 590
         gap = 28
         total = len(items) * width + max(0, len(items) - 1) * gap
@@ -147,7 +149,10 @@ def build_revideo_text_layout(scene, slide_index):
                 add("chart_label_value", _clean(point.get("label")) + "\n" + _clean(point.get("display") or point.get("value")),
                     x, 275, gap - 12, 80, 20, WHITE, None, "native_canvas", 700)
         else:
-            items = (scene.get("cards") or [])[:4]
+            source_items = scene.get("cards") or []
+            items = source_items[:4] if source_items else [{
+                "label": scene.get("body") or title, "value": "", "detail": scene.get("source") or ""
+            }]
             width = 370 if len(items) >= 4 else 470 if len(items) == 3 else 590
             gap = 28
             total = len(items) * width + max(0, len(items) - 1) * gap
@@ -165,7 +170,8 @@ def build_revideo_text_layout(scene, slide_index):
         add("evidence_quote", quote, -410, 25, 802, 320, 32)
         add("evidence_support", support_text or _clean(scene.get("body")), 465, 25, 522, 320, 32)
     else:
-        add("quote", _clean(scene.get("quote") or scene.get("body") or title), 0, 30, 1372, 320, 32)
+        quote_text = "\\n".join(value for value in (_clean(scene.get("quote") or scene.get("body") or title), _clean(scene.get("source"))) if value)
+        add("quote", quote_text, 0, 30, 1372, 320, 32)
 
     overlap_pairs = []
     for index, first in enumerate(elements):
