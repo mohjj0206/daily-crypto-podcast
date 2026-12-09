@@ -528,9 +528,14 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
             start_at = manual.get("start_seconds")
             if start_at is None:
                 start_at = float(manual.get("start_fraction") or 0) * float(slide_duration)
+            start_at = max(0.0, min(float(start_at), max(0.0, float(slide_duration) - 0.5)))
+            display_duration = max(0.5, min(
+                float(manual.get("duration_seconds") or 8),
+                max(0.5, float(slide_duration) - start_at),
+            ))
             manual_windows.append((
-                float(start_at),
-                float(start_at) + float(manual.get("duration_seconds") or 8),
+                start_at,
+                start_at + display_duration,
                 str(manual.get("position") or "right"),
                 str(manual.get("id") or "unknown"),
             ))
@@ -560,7 +565,11 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
             start_at = manual.get("start_seconds")
             if start_at is None:
                 start_at = float(manual.get("start_fraction") or 0) * float(slide_duration)
-            duration = float(manual.get("duration_seconds") or 8)
+            start_at = max(0.0, min(float(start_at), max(0.0, float(slide_duration) - 0.5)))
+            duration = max(0.5, min(
+                float(manual.get("duration_seconds") or 8),
+                max(0.5, float(slide_duration) - start_at),
+            ))
             classes = ["book-manual-image-window"]
             if manual.get("position") == "left":
                 classes.append("book-manual-image--left")
