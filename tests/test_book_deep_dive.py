@@ -23,6 +23,33 @@ class BookDeepDivePreflightTests(unittest.TestCase):
         self.assertEqual(package["source"]["file"], "CHATGPT.TXT")
         self.assertEqual(len(package["source"]["sha256"]), 64)
 
+    def test_tts_duration_gate_rejects_off_target_before_visual_render(self):
+        measured = book_deep_dive.validate_speech_duration(
+            [[(0, "a.mp3", "spoken", 45.0), (1, "b.mp3", "spoken", 55.0)]],
+            min_seconds=90,
+            max_seconds=120,
+        )
+        self.assertEqual(measured, 100.0)
+        with self.assertRaisesRegex(RuntimeError, "Revideo／Playwright"):
+            book_deep_dive.validate_speech_duration(
+                [[(0, "a.mp3", "spoken", 30.0)]],
+                min_seconds=90,
+                max_seconds=120,
+            )
+        with self.assertRaisesRegex(RuntimeError, "超過視覺渲染前置上限"):
+            book_deep_dive.validate_speech_duration(
+                [[(0, "a.mp3", "spoken", 150.0)]],
+                min_seconds=90,
+                max_seconds=120,
+            )
+
+    def test_shared_renderer_runs_book_tts_gate_before_scene_capture(self):
+        source = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        gate = source.index("validate_speech_duration(")
+        scene_render = source.index("# 2. 用 Revideo 逐幕產生動態畫面")
+        self.assertLess(gate, scene_render)
+        self.assertIn("BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS", source)
+
     def test_research_claims_are_linked_to_declared_sources(self):
         research = book_deep_dive._read_json(book_deep_dive.RESEARCH_PATH)
         report = book_deep_dive._validate_research(research)
