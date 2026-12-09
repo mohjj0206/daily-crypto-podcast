@@ -6,6 +6,7 @@ media-backed backgrounds are explicitly marked unknown rather than guessed.
 """
 import json
 import os
+import re
 
 
 WIDTH = 1920
@@ -21,7 +22,9 @@ def _clean(value):
     if isinstance(value, (list, tuple)):
         return "；".join(_clean(item) for item in value if _clean(item))
     if isinstance(value, dict):
-        return _clean(value.get("text") or value.get("detail") or value.get("label"))
+        for key in ("text", "detail", "label", "title", "value"):
+            if value.get(key) is not None:
+                return _clean(value.get(key))
     return "\n".join(" ".join(line.split()) for line in str(value).splitlines()).strip()
 
 
@@ -52,6 +55,17 @@ def _luminance(rgb):
     for channel in rgb:
         values.append(channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4)
     return 0.2126 * values[0] + 0.7152 * values[1] + 0.0722 * values[2]
+
+
+def _chart_axis_label(value):
+    label = _clean(value)[:28]
+    iso_date = re.match(r"^\\d{4}[-/]([01]\\d)[-/]([0-3]\\d)$", label)
+    if iso_date:
+        return iso_date.group(1) + "/" + iso_date.group(2)
+    chinese_date = re.match(r"^\\d{4}年([01]?\\d)月([0-3]?\\d)日?$", label)
+    if chinese_date:
+        return chinese_date.group(1).zfill(2) + "/" + chinese_date.group(2).zfill(2)
+    return label if len(label) <= 12 else label[:11] + "…"
 
 
 def _contrast(foreground, background):
@@ -106,13 +120,24 @@ def build_revideo_text_layout(scene, slide_index):
         add("title", title, 0, -330, 1640, 130,
             36 if len(title) > 36 else 42 if len(title) > 28 else 48 if len(title) > 18 else 58,
             TITLE_COLOR, "#080b12" if media_role == "native" else None,
-            "native_canvas" if media_role == "native" else "media_backdrop_unknown", 900)
+            "native_canvas" if media_role == "native" else "media_backdrop_unknown", 900,
+            text_align="left")
 
     if media_role != "native":
         caption = _clean(scene.get("body") or scene.get("quote"))
         if media_role == "broll" and caption:
             add("media_caption", caption, -600, 175, 1040, 150, 32,
                 WHITE, None, "video_or_image_backdrop_unknown", 750, text_align="left")
+    elif "bar" in layout and len((scene.get("chart") or {}).get("points") or []) >= 2:
+        points = ((scene.get("chart") or {}).get("points") or [])[:5]
+        chart_width = min(1450, len(points) * 245)
+        gap = chart_width / len(points)
+        for index, point in enumerate(points):
+            x = -chart_width / 2 + gap * (index + 0.5)
+            label = _chart_axis_label(point.get("label") or ("項目 " + str(index + 1)))
+            value = _clean(point.get("display") or point.get("value"))[:24]
+            add("chart_label_value", label + "\n" + value,
+                x, 275, gap - 12, 80, 20, "#f7f8fa", "#080b12", "native_canvas", 700)
     elif "comparison" in layout or "versus" in layout:
         for role, x, heading, values, fallback in (
             ("comparison_left", -430, scene.get("leftTitle") or "支持因素", scene.get("left") or [], "目前可確認的支持因素"),
@@ -158,31 +183,21 @@ def build_revideo_text_layout(scene, slide_index):
                 add("process_arrow", "›", x + width / 2 + gap / 2, 45, 48, 80, 42,
                     "#e7b65c", "#080b12", "native_canvas", 900)
     elif "metric" in layout or layout == "data" or "chart" in layout or "bar" in layout:
-        chart = (scene.get("chart") or {}).get("points") or []
-        if "bar" in layout and len(chart) >= 2:
-            width = min(1450, len(chart) * 245)
-            gap = width / len(chart)
-            for index, point in enumerate(chart[:5]):
-                x = -width / 2 + gap * (index + 0.5)
-                add("chart_label_value",
-                    _clean(point.get("label")) + "\n" + _clean(point.get("display") or point.get("value")),
-                    x, 275, gap - 12, 80, 20, "#f7f8fa", "#080b12", "native_canvas", 700)
-        else:
-            source_items = scene.get("cards") or []
-            items = source_items[:4] if source_items else [{
-                "label": scene.get("body") or title, "value": "", "detail": scene.get("source") or ""
-            }]
-            width = 370 if len(items) >= 4 else 470 if len(items) == 3 else 590
-            gap = 28
-            total = len(items) * width + max(0, len(items) - 1) * gap
-            for index, item in enumerate(items):
-                x = -total / 2 + width / 2 + index * (width + gap)
-                has_heading = bool(item.get("label") or item.get("title"))
-                heading = item.get("label") or item.get("title") or item.get("value") or item.get("detail") or "關鍵數據"
-                detail = "\n".join(_clean(value) for value in (item.get("value"), item.get("detail")) if _clean(value)) if has_heading else ""
-                text = "\n".join(value for value in (_clean(heading), detail) if value)
-                size = 23 if len(text) > 104 else 25 if len(text) > 82 else 28 if len(text) > 60 else 32
-                add("metric_card", text, x, 35, width - 48, 290, size)
+        source_items = scene.get("cards") or []
+        items = source_items[:4] if source_items else [{
+            "label": scene.get("body") or title, "value": "", "detail": scene.get("source") or ""
+        }]
+        width = 370 if len(items) >= 4 else 470 if len(items) == 3 else 590
+        gap = 28
+        total = len(items) * width + max(0, len(items) - 1) * gap
+        for index, item in enumerate(items):
+            x = -total / 2 + width / 2 + index * (width + gap)
+            has_heading = bool(item.get("label") or item.get("title"))
+            heading = item.get("label") or item.get("title") or item.get("value") or item.get("detail") or "關鍵數據"
+            detail = "\n".join(_clean(value) for value in (item.get("value"), item.get("detail")) if _clean(value)) if has_heading else ""
+            text = "\n".join(value for value in (_clean(heading), detail) if value)
+            size = 23 if len(text) > 104 else 25 if len(text) > 82 else 28 if len(text) > 60 else 32
+            add("metric_card", text, x, 35, width - 48, 290, size)
     elif "evidence" in layout or "news" in layout:
         quote = _clean(scene.get("quote") or scene.get("title"))
         supporting = scene.get("supporting") or []
@@ -229,7 +244,14 @@ def build_revideo_text_layout(scene, slide_index):
     empty_required = []
     if media_role == "native":
         roles = [item.get("role") for item in elements]
-        if "comparison" in layout or "versus" in layout:
+        chart_points = ((scene.get("chart") or {}).get("points") or [])
+        if "bar" in layout and len(chart_points) >= 2:
+            if (
+                roles.count("chart_label_value") < min(5, len(chart_points))
+                or any(not _clean(point.get("display") or point.get("value")) for point in chart_points[:5])
+            ):
+                empty_required.append("chart_missing_label_or_value")
+        elif "comparison" in layout or "versus" in layout:
             if not any(_clean(value) for value in (scene.get("left") or [])) or not any(_clean(value) for value in (scene.get("right") or [])):
                 empty_required.append("comparison_requires_both_sides")
             if roles.count("comparison_left") != 1 or roles.count("comparison_right") != 1:
@@ -248,7 +270,7 @@ def build_revideo_text_layout(scene, slide_index):
                 empty_required.append("process_requires_steps")
             if roles.count("process_card") < min(4, len(items)):
                 empty_required.append("process_contains_empty_card")
-        elif ("metric" in layout or "chart" in layout or layout == "data") and "bar" not in layout:
+        elif "metric" in layout or "chart" in layout or layout == "data" or "bar" in layout:
             items = scene.get("cards") or []
             if not items:
                 empty_required.append("metrics_requires_data_cards")
@@ -257,14 +279,6 @@ def build_revideo_text_layout(scene, slide_index):
             for index, item in enumerate(items[:4]):
                 if not (_clean(item.get("value")) or _clean(item.get("detail"))):
                     empty_required.append("metric_card_missing_value_or_detail:" + str(index + 1))
-        elif "bar" in layout:
-            points = (scene.get("chart") or {}).get("points") or []
-            if (
-                len(points) < 2
-                or roles.count("chart_label_value") < min(5, len(points))
-                or any(not _clean(point.get("display") or point.get("value")) for point in points[:5])
-            ):
-                empty_required.append("chart_missing_label_or_value")
         elif "evidence" in layout or "news" in layout:
             has_supporting_text = any(
                 any(_clean(item.get(key)) for key in ("detail", "value", "label"))
