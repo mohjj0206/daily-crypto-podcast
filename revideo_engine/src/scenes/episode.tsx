@@ -235,6 +235,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const cardTargetY: number[] = [];
   const textTargetX: number[] = [];
   const textTargetY: number[] = [];
+  const detailTargetY: number[] = [];
   const addCard = (x: number, y: number, w: number, h: number, heading: string, detail: string, accent: string, index: number) => {
     const card = createRef<Rect>();
     const headingRef = createRef<Txt>();
@@ -245,7 +246,6 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     cardTargetX.push(x);
     cardTargetY.push(y);
     textTargetX.push(x);
-    textTargetY.push(y);
     const safeHeading = clean(heading, 52);
     const safeDetail = clean(detail, 120);
     const fittedFontSize = safeHeading.length > 42 ? 27 : safeHeading.length > 28 ? 29 : 32;
@@ -263,6 +263,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     const headingHeight = Math.max(58, headingLineCount * fittedFontSize * 1.3 + 12);
     const detailLineCount = fittedDetail ? fittedDetail.split('\\n').length : 0;
     const detailHeight = Math.max(48, detailLineCount * detailFontSize * 1.3 + 12);
+    textTargetY.push(headingY);
+    detailTargetY.push(detailY);
     const entranceX = revealMotion === 'comparison' ? (index % 2 === 0 ? -84 : 84) : 0;
     const entranceY = revealMotion === 'process' ? 48
       : revealMotion === 'timeline' ? 34 : 24;
@@ -514,7 +516,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       textRefs[index]().y(textTargetY[index], cardDuration),
       ...(detailRefs[index] ? [detailRefs[index]().opacity(1, cardDuration)] : []),
       ...(detailRefs[index] ? [detailRefs[index]().x(textTargetX[index], cardDuration)] : []),
-      ...(detailRefs[index] ? [detailRefs[index]().y(textTargetY[index] + Math.min(92, 380 * 0.23), cardDuration)] : []),
+      ...(detailRefs[index] ? [detailRefs[index]().y(detailTargetY[index], cardDuration)] : []),
     );
   })());
   const mediaCaptionJob = mediaCaptionEnabled
