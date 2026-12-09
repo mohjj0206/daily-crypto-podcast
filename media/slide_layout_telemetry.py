@@ -86,7 +86,7 @@ def build_revideo_text_layout(scene, slide_index):
             "contrast_ratio": ratio,
             "contrast_status": "unknown" if ratio is None else "pass" if ratio >= 4.5 else "low",
             "coordinates_px": {
-                "x": round(center_x, 1), "y": round(center_y, 1),
+                "x": round(center_x + WIDTH / 2, 1), "y": round(center_y + HEIGHT / 2, 1),
                 "width": round(width, 1), "height": round(height, 1),
             },
             "bounds_px": {
@@ -115,7 +115,7 @@ def build_revideo_text_layout(scene, slide_index):
             ("comparison_left", -430, scene.get("leftTitle"), scene.get("left") or [], "#36bfa5"),
             ("comparison_right", 430, scene.get("rightTitle"), scene.get("right") or [], "#e77d67"),
         ):
-            text = "\\n".join([_clean(heading)] + [_clean(value) for value in values if _clean(value)])
+            text = "\n".join([_clean(heading)] + [_clean(value) for value in values if _clean(value)])
             add(role, text, x, 35, 712, 332, 32, WHITE, DARK_CARD, "declared_card_fill")
     elif "timeline" in layout:
         items = scene.get("events") or scene.get("steps") or []
@@ -123,7 +123,7 @@ def build_revideo_text_layout(scene, slide_index):
         gap = span / (len(items) - 1) if len(items) > 1 else 0
         for index, item in enumerate(items[:4]):
             x = -span / 2 + index * gap if len(items) > 1 else 0
-            text = "\\n".join(_clean(item.get(key)) for key in ("time", "label", "detail") if _clean(item.get(key)))
+            text = "\n".join(_clean(item.get(key)) for key in ("time", "label", "detail") if _clean(item.get(key)))
             add("timeline_item", text, x, 130, min(360, gap - 40 if gap else 620), 180, 27)
     elif "process" in layout:
         items = (scene.get("steps") or scene.get("events") or [])[:4]
@@ -134,7 +134,7 @@ def build_revideo_text_layout(scene, slide_index):
             x = -total / 2 + width / 2 + index * (width + gap)
             heading = item.get("label") or item.get("title") or item.get("detail") or item.get("value")
             detail = item.get("detail") or item.get("value") if item.get("label") or item.get("title") else ""
-            text = "\\n".join(value for value in (_clean(heading), _clean(detail)) if value)
+            text = "\n".join(value for value in (_clean(heading), _clean(detail)) if value)
             size = 23 if len(text) > 104 else 25 if len(text) > 82 else 28 if len(text) > 60 else 32
             add("process_card", text, x, 45, width - 48, 280, size)
     elif "metric" in layout or layout == "data" or "chart" in layout or "bar" in layout:
@@ -144,7 +144,7 @@ def build_revideo_text_layout(scene, slide_index):
             gap = width / len(chart)
             for index, point in enumerate(chart[:5]):
                 x = -width / 2 + gap * (index + 0.5)
-                add("chart_label_value", _clean(point.get("label")) + "\\n" + _clean(point.get("display") or point.get("value")),
+                add("chart_label_value", _clean(point.get("label")) + "\n" + _clean(point.get("display") or point.get("value")),
                     x, 275, gap - 12, 80, 20, WHITE, None, "native_canvas", 700)
         else:
             items = (scene.get("cards") or [])[:4]
@@ -154,14 +154,14 @@ def build_revideo_text_layout(scene, slide_index):
             for index, item in enumerate(items):
                 x = -total / 2 + width / 2 + index * (width + gap)
                 heading = item.get("label") or item.get("title") or item.get("value") or item.get("detail")
-                detail = "\\n".join(_clean(value) for value in (item.get("value"), item.get("detail")) if _clean(value))
-                text = "\\n".join(value for value in (_clean(heading), detail) if value)
+                detail = "\n".join(_clean(value) for value in (item.get("value"), item.get("detail")) if _clean(value))
+                text = "\n".join(value for value in (_clean(heading), detail) if value)
                 size = 23 if len(text) > 104 else 25 if len(text) > 82 else 28 if len(text) > 60 else 32
                 add("metric_card", text, x, 35, width - 48, 290, size)
     elif "evidence" in layout or "news" in layout:
         quote = _clean(scene.get("quote") or scene.get("title"))
         supporting = scene.get("supporting") or []
-        support_text = "\\n".join(_clean(item.get("detail") or item.get("value") or item.get("label")) for item in supporting if _clean(item.get("detail") or item.get("value") or item.get("label")))
+        support_text = "\n".join(_clean(item.get("detail") or item.get("value") or item.get("label")) for item in supporting if _clean(item.get("detail") or item.get("value") or item.get("label")))
         add("evidence_quote", quote, -410, 25, 802, 320, 32)
         add("evidence_support", support_text or _clean(scene.get("body")), 465, 25, 522, 320, 32)
     else:
@@ -233,5 +233,5 @@ def append_layout_summary(audit_path, layout):
     output = os.path.join(os.path.dirname(path) or ".", "story_slide_layout_summary.json")
     with open(output, "w", encoding="utf-8") as handle:
         json.dump(summary, handle, ensure_ascii=False, indent=2)
-        handle.write("\\n")
+        handle.write("\n")
     return summary
