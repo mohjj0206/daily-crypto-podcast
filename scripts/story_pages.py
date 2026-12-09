@@ -91,6 +91,8 @@ def build_pages(
         ):
             if metadata_key in slide:
                 pages[-1][metadata_key] = slide[metadata_key]
+        if not pages[-1].get("manual_visual_assets") and isinstance(slide.get("book_manual_image"), dict):
+            pages[-1]["manual_visual_assets"] = [dict(slide["book_manual_image"])]
 
     closing = story.get("closing") or []
     if closing:
