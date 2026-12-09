@@ -107,7 +107,7 @@ class PrebuiltStoryTests(unittest.TestCase):
     def _identity_normalizer(raw, _news, _prices, require_source=False):
         return json.loads(raw)
 
-    def test_checked_in_stablecoin_story_package_has_matching_source_and_mascot_banter(self):
+    def test_checked_in_quantum_story_package_has_matching_source_and_mascot_banter(self):
         root = os.path.dirname(os.path.dirname(__file__))
         source = os.path.join(root, "CHATGPT.TXT")
         prebuilt = os.path.join(root, "CHATGPT_MINI_STORY.json")
@@ -127,13 +127,14 @@ class PrebuiltStoryTests(unittest.TestCase):
         self.assertLessEqual(len(source_text), 40000)
         spoken_chars = _spoken_chars(story)
         self.assertGreaterEqual(spoken_chars, len(source_headings) * 400)
-        self.assertLessEqual(spoken_chars, 9500)
+        self.assertGreaterEqual(spoken_chars, 3000)
+        self.assertLessEqual(spoken_chars, 10000)
         source_sections = {
             str(section)
             for slide in story.get("slides") or []
             for section in slide.get("source_sections") or []
         }
-        self.assertGreaterEqual(len(source_headings), 10)
+        self.assertEqual(len(source_headings), 8)
         self.assertEqual(len(source_sections), len(source_headings))
         self.assertEqual(len(story.get("slides") or []), len(source_headings))
         for slide in story.get("slides") or []:
@@ -142,8 +143,8 @@ class PrebuiltStoryTests(unittest.TestCase):
         for section in source_sections:
             self.assertIn(section, source_text)
         stance_metrics = validate_channel_stance(story)
-        self.assertFalse(stance_metrics["channel_stance_required"])
-        self.assertIsNone(stance_metrics["channel_stance_present"])
+        self.assertTrue(stance_metrics["channel_stance_required"])
+        self.assertTrue(stance_metrics["channel_stance_present"])
         metrics = _mascot_banter_metrics(package["story"])
         self.assertGreaterEqual(metrics["mascot_moment_count"], 3)
         self.assertGreaterEqual(metrics["banter_exchange_count"], 2)

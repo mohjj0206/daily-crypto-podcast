@@ -11,10 +11,11 @@ class ProductionRulesTests(unittest.TestCase):
     def test_mini_story_defaults_match_current_production_thresholds(self):
         rules = production_rules.mini_story_rules()
         self.assertEqual(rules["source_min_chars"], 100)
-        self.assertEqual(rules["long_max"], 9500)
+        self.assertEqual(rules["long_min"], 3000)
+        self.assertEqual(rules["long_max"], 10000)
         self.assertEqual(rules["minimum_ratio"], 0.85)
-        self.assertEqual(rules["maximum_overrun_percent"], 20.0)
-        self.assertEqual(rules["pre_tts_max_chars"], 9500)
+        self.assertEqual(rules["maximum_overrun_percent"], 0.0)
+        self.assertEqual(rules["pre_tts_max_chars"], 10000)
         self.assertEqual(rules["max_narration_minutes"], 36.5)
         self.assertEqual(rules["job_timeout_minutes"], 120)
 
