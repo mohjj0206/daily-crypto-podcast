@@ -50,21 +50,79 @@ def _build_asset_lifecycle(source_assets, audit, timeline):
 
     timeline_items = timeline if isinstance(timeline, list) else []
     for item in timeline_items:
-        ids = item.get("asset_ids") or ([item.get("asset_id")] if item.get("asset_id") else [])
-        seconds = item.get("playback_seconds", item.get("duration", item.get("segment_seconds", 0)))
-        try:
-            seconds = max(0.0, float(seconds or 0))
-        except (TypeError, ValueError):
-            seconds = 0.0
-        for asset_id in ids:
-            key = str(asset_id or "").strip()
-            if key:
+        source_seconds = item.get("source_asset_seconds") or []
+        if source_seconds:
+            for source in source_seconds:
+                key = str(source.get("asset_id") or "").strip()
+                if not key:
+                    continue
                 row = assets.setdefault(key, {"asset_id": key})
+                try:
+                    seconds = max(0.0, float(source.get("segment_seconds") or 0))
+                except (TypeError, ValueError):
+                    seconds = 0.0
                 row["timeline_allocated_seconds"] = round(
                     float(row.get("timeline_allocated_seconds") or 0) + seconds, 3
                 )
                 row["timeline_segments"] = int(row.get("timeline_segments") or 0) + 1
+        else:
+            ids = item.get("asset_ids") or ([item.get("asset_id")] if item.get("asset_id") else [])
+            seconds = item.get("playback_seconds", item.get("duration", item.get("segment_seconds", 0)))
+            try:
+                seconds = max(0.0, float(seconds or 0))
+            except (TypeError, ValueError):
+                seconds = 0.0
+            for asset_id in ids:
+                key = str(asset_id or "").strip()
+                if key:
+                    row = assets.setdefault(key, {"asset_id": key})
+                    row["timeline_allocated_seconds"] = round(
+                        float(row.get("timeline_allocated_seconds") or 0) + seconds, 3
+                    )
+                    row["timeline_segments"] = int(row.get("timeline_segments") or 0) + 1
 
+    lifecycle_events = []
+    try:
+        with open(timings_path, "r", encoding="utf-8") as handle:
+            for line in handle:
+                if not line.strip():
+                    continue
+                try:
+                    event = json.loads(line)
+                except ValueError:
+                    continue
+                if event.get("stage") == "broll_scene_asset_lifecycle":
+                    lifecycle_events.append(event.get("details") or {})
+    except OSError:
+        pass
+    for event in lifecycle_events:
+        accepted_downloaded = event.get("accepted_downloaded_assets") or []
+        source_by_id = {
+            str(item.get("asset_id") or ""): item
+            for item in accepted_downloaded if item.get("asset_id")
+        }
+        for asset_id in event.get("asset_ids") or []:
+            key = str(asset_id or "").strip()
+            if not key:
+                continue
+            row = assets.setdefault(key, {"asset_id": key})
+            source = source_by_id.get(key) or {}
+            if source:
+                row["downloaded"] = bool(source.get("local_file"))
+                row["local_file"] = row.get("local_file") or source.get("local_file")
+                row["provider"] = row.get("provider") or source.get("provider")
+                row["asset_type"] = row.get("asset_type") or source.get("asset_type")
+                row["visual_relevance"] = source.get("visual_relevance")
+            if event.get("final_rendered"):
+                row["final_rendered"] = True
+                row["rendered_scene_count"] = int(row.get("rendered_scene_count") or 0) + 1
+                try:
+                    source_seconds = max(0.0, float(source.get("segment_seconds") or 0))
+                except (TypeError, ValueError):
+                    source_seconds = 0.0
+                row["rendered_seconds"] = round(
+                    float(row.get("rendered_seconds") or 0) + source_seconds, 3
+                )
     render_rows = []
     timings_path = os.environ.get("PRODUCTION_STAGE_TIMINGS", "production_stage_timings.jsonl")
     try:
@@ -89,11 +147,11 @@ def _build_asset_lifecycle(source_assets, audit, timeline):
             )
     for row in assets.values():
         filename = str(row.get("local_file") or "").strip()
-        rendered_seconds = rendered_by_file.get(filename, 0.0)
-        row["downloaded"] = bool(filename and not row.get("download_failed"))
+        rendered_seconds = float(row.get("rendered_seconds") or 0.0)
+        row["downloaded"] = bool(row.get("downloaded") or (filename and not row.get("download_failed")))
         row["timeline_allocated_seconds"] = round(float(row.get("timeline_allocated_seconds") or 0), 3)
         row["rendered_seconds"] = round(rendered_seconds, 3)
-        row["final_rendered"] = rendered_seconds > 0
+        row["final_rendered"] = bool(row.get("final_rendered") or rendered_seconds > 0)
         row["accepted"] = bool(row.get("visual_accepted") or row.get("selected"))
         row["unused_after_acceptance"] = bool(
             row["accepted"] and row["downloaded"]
@@ -119,6 +177,7 @@ def _build_asset_lifecycle(source_assets, audit, timeline):
         "final_rendered_seconds": round(sum(item.get("rendered_seconds", 0) for item in rows), 3),
         "assets": rows,
         "render_event_count": len(render_rows),
+        "scene_lifecycle_event_count": len(lifecycle_events),
         "render_event_source": timings_path,
     }
 
