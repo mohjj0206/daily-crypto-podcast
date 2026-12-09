@@ -70,6 +70,30 @@ class BookDeepDivePreflightTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "唯一對應一幕"):
                 apply_manual_image_assets(package, manifest, root)
 
+    def test_manual_image_renderer_uses_timed_side_panel_and_preserves_duration(self):
+        import tempfile
+        from media.story_slides import _slide_html
+        with tempfile.TemporaryDirectory() as directory:
+            image = Path(directory) / "cover.jpg"
+            image.write_bytes(b"test-image-bytes")
+            slide = {
+                "big": "書籍封面",
+                "lines": ["本集閱讀的書籍", "加密貨幣產業歷史"],
+                "layout": "evidence",
+                "book_manual_image": {
+                    "path": str(image),
+                    "start_fraction": 0.25,
+                    "duration_seconds": 8,
+                    "position": "right",
+                    "fit": "contain",
+                    "motion": "evidence",
+                },
+            }
+            markup = _slide_html(slide, [], None, "01", slide_duration=20)
+            self.assertIn("bookManualImageWindow 8.000s linear 5.000s both", markup)
+            self.assertIn("book-manual-image-window", markup)
+            self.assertIn("data:image/jpeg;base64,", markup)
+
     def test_broll_quality_requires_two_rendered_assets_and_thirty_percent_match(self):
         passed = book_deep_dive.audit_broll_quality({
             "asset_lifecycle": {
