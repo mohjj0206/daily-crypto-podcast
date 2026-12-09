@@ -191,7 +191,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         : combinedLength > 60 ? 28 : 32;
     const fittedHeading = wrapForBox(safeHeading, w - 64, fittedFontSize, 2);
     const headingLineCount = fittedHeading ? fittedHeading.split('\n').length : 0;
-    const fittedDetail = wrapForBox(safeDetail, w - 64, fittedFontSize, Math.max(1, 6 - headingLineCount));
+    const availableTextLines = Math.max(1, Math.min(8, Math.floor((h - 64) / (fittedFontSize * 1.2))));
+    const fittedDetail = wrapForBox(safeDetail, w - 64, fittedFontSize, Math.max(1, availableTextLines - headingLineCount));
     const cardText = [fittedHeading, fittedDetail].filter(Boolean).join('\n');
     const entranceX = revealMotion === 'comparison' ? (index % 2 === 0 ? -84 : 84) : 0;
     const entranceY = revealMotion === 'process' ? 48
