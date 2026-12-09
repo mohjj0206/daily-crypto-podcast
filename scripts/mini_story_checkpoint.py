@@ -66,6 +66,9 @@ def _renderer_fingerprint(pipeline="mini_story"):
             root / "media" / "visual_composition.py",
             root / "media" / "crypto_visuals.py",
             root / "media" / "slide_capture.py",
+            root / "media" / "story_visual_query.py",
+            root / "scripts" / "story_pages.py",
+            root / "broll_engine.py",
             root / "media_engine.py",
         )
     digest = hashlib.sha256()
