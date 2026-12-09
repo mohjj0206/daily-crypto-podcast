@@ -22,6 +22,7 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
         self.assertIn("VS", [item["text"] for item in result["elements"]])
         title = next(item for item in result["elements"] if item["role"] == "title")
         self.assertEqual(title["text_color"], "#fff4d6")
+        self.assertEqual(title["text_align"], "left")
         self.assertIn("font_size", title)
         self.assertIn("coordinates_px", title)
         self.assertIn("bounds_normalized", title)
@@ -100,6 +101,24 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
         self.assertEqual(arrows[0]["text_color"], "#e7b65c")
         self.assertIn("line_height", arrows[0])
         self.assertIn("letter_spacing", arrows[0])
+
+
+    def test_bar_comparison_is_logged_as_chart_not_as_empty_comparison_cards(self):
+        result = build_revideo_text_layout({
+            "title": "各公鏈穩定幣供應量",
+            "layout": "bar_comparison",
+            "mediaRole": "native",
+            "chart": {"points": [
+                {"label": "Ethereum", "value": 120, "display": "120B"},
+                {"label": "Tron", "value": 75, "display": "75B"},
+            ]},
+        }, 6)
+        self.assertEqual(result["empty_required_content"], [])
+        self.assertEqual(result["element_count"], 3)
+        self.assertEqual(
+            [item["role"] for item in result["elements"]],
+            ["title", "chart_label_value", "chart_label_value"],
+        )
 
 
 if __name__ == "__main__":
