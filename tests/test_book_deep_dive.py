@@ -53,7 +53,7 @@ class BookDeepDivePreflightTests(unittest.TestCase):
     def test_manual_image_manifest_rejects_non_unique_anchor(self):
         import tempfile
         from scripts.book_deep_dive_assets import apply_manual_image_assets
-        package = {"story": {"slides": [
+        package = {"episode_id": "demo", "story": {"slides": [
             {"dialogue": [{"text": "重複錨點"}]},
             {"dialogue": [{"text": "重複錨點"}]},
         ]}}
@@ -63,7 +63,7 @@ class BookDeepDivePreflightTests(unittest.TestCase):
             image.parent.mkdir(parents=True)
             image.write_bytes(b"fake-image-bytes")
             manifest = root / "BOOK_DEEP_DIVE_ASSETS.json"
-            manifest.write_text(json.dumps({"schema_version": 1, "assets": [{
+            manifest.write_text(json.dumps({"schema_version": 1, "episode_id": "demo", "assets": [{
                 "id": "cover", "file": "assets/book_deep_dive/demo/cover.jpg",
                 "anchor_text": "重複錨點",
             }]}), encoding="utf-8")
