@@ -45,8 +45,10 @@ class BrollQueryPlanningTests(unittest.TestCase):
             "title": "ECDSA 與 Schnorr",
             "body": "橢圓曲線數位簽章與私鑰",
         })
-        self.assertIn("elliptic curve cryptography", query)
         self.assertIn("digital signature verification", query)
+        self.assertIn("cryptographic key signing", query)
+        self.assertNotIn("elliptic curve cryptography", query)
+        self.assertNotIn("curve", query.lower())
 
     def test_asset_allocation_story_gets_portfolio_scenes(self):
         queries = build_search_queries(
@@ -271,10 +273,10 @@ class BrollQueryPlanningTests(unittest.TestCase):
             "candidate_target": 4, "query_diversity_target": 1, "per_query_target": 4,
         })
         self.assertEqual(several_queries, {
-            "candidate_target": 4, "query_diversity_target": 2, "per_query_target": 2,
+            "candidate_target": 4, "query_diversity_target": 3, "per_query_target": 2,
         })
         self.assertEqual(long_scene, {
-            "candidate_target": 8, "query_diversity_target": 2, "per_query_target": 4,
+            "candidate_target": 8, "query_diversity_target": 3, "per_query_target": 3,
         })
 
     def test_episode_summary_reports_query_conversion_rates_and_failure_stages(self):

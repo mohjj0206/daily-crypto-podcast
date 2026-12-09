@@ -58,7 +58,7 @@ IMAGE_FALLBACK_IN_REEL = True
 
 # 每個 API 請求的逾時秒數與重試次數。
 _REQUEST_TIMEOUT = 8
-_MAX_RETRIES = 0
+_MAX_RETRIES = 2
 _MAX_QUERIES_PER_REEL = 8
 _MAX_CANDIDATES_PER_REEL = 16
 
@@ -754,14 +754,24 @@ def _query_pixabay(keyword, orientation):
             else:
                 _episode_query_cooldown.add(cache_key)
             return [dict(item) for item in hits]
-        except Exception as exc:  # noqa: BLE001 - 任何錯誤都退回空清單
+        except Exception as exc:  # noqa: BLE001 - 搜尋逾時／暫時性網路錯誤可有限重試
             last_error = str(exc) or exc.__class__.__name__
             if attempt >= _MAX_RETRIES:
                 _LAST_QUERY_ERROR = last_error
                 _LAST_QUERY_SOURCE = "network"
                 _episode_query_cooldown.add(cache_key)
+                _audit_broll(
+                    "search_failed", provider="Pixabay", query=keyword,
+                    attempts=attempt + 1, error=last_error,
+                )
                 return []
-            time.sleep(0.6 * (attempt + 1))
+            delay = min(2.4, 0.6 * (2 ** attempt))
+            _audit_broll(
+                "search_retry", provider="Pixabay", query=keyword,
+                attempt=attempt + 1, max_retries=_MAX_RETRIES,
+                error=last_error, retry_in_seconds=delay,
+            )
+            time.sleep(delay)
     _LAST_QUERY_ERROR = last_error
     return []
 
@@ -1087,7 +1097,7 @@ def _candidate_search_plan(remaining_needed, query_count):
     remaining = max(1, int(remaining_needed or 1))
     available_queries = max(1, int(query_count or 1))
     candidate_target = min(_MAX_CANDIDATES_PER_REEL, max(4, min(8, remaining * 2)))
-    query_diversity_target = min(2, available_queries)
+    query_diversity_target = min(3, available_queries)
     per_query_target = max(
         1, (candidate_target + query_diversity_target - 1) // query_diversity_target
     )
@@ -1234,10 +1244,17 @@ def fetch_pixabay_broll_reel(
             _audit_broll("search_skipped", provider="Pixabay", query=query, orientation=orient, reason="missing_api_key")
     if len(selected) < required and _api_key():
         for query_index, query in enumerate(queries[:_MAX_QUERIES_PER_REEL]):
-            if len(candidate_hits) >= candidate_target:
+            if (
+                len(candidate_hits) >= candidate_target
+                and query_index + 1 >= query_diversity_target
+            ):
                 break
             query_start_count = len(candidate_hits)
-            query_goal = min(per_query_target, candidate_target - len(candidate_hits))
+            # Keep at least one probe on each diversity query, even if an earlier
+            # broad query already filled the nominal candidate target.
+            query_goal = max(1, min(
+                per_query_target, max(0, candidate_target - len(candidate_hits))
+            ))
             # Reuse already fetched, still-unused episode candidates before making another provider request.
             pool_hits = _episode_pool_candidates(query, orient, limit=query_goal)
             for hit, relevance, origin_query in pool_hits:
