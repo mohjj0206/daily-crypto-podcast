@@ -1,0 +1,74 @@
+# 好書深潛｜Book Deep Dive 製片規格
+
+## 目標
+
+好書深潛是一條獨立節目產線，以一本書作為入口，結合作者觀點、可查證的歷史資料、人物故事與今日產業延伸。它不是逐章朗讀，也不是把書籍摘要拉長。
+
+第一集：
+- 中文書名：《加密貨幣之王：從矽谷到華爾街，虛擬貨幣如何顛覆金融秩序》
+- 原文書名：Kings of Crypto: One Startup's Quest to Take Cryptocurrency out of Silicon Valley and Onto Wall Street
+- 作者：Jeff John Roberts
+- 出版社：Harvard Business Review Press
+- 出版日期：2020-12-15
+- 主要敘事主線：Coinbase 的創業與成長，以及加密貨幣產業和主流金融的磨合。
+
+## 檔案契約
+
+| 檔案 | 用途 |
+|---|---|
+| `BOOK_DEEP_DIVE_SUBJECT.TXT` | 系列與單集企劃指示 |
+| `BOOK_DEEP_DIVE_RESEARCH.json` | 書籍資料、可追溯來源、主張及事實界線 |
+| `BOOK_DEEP_DIVE_SCRIPT.TXT` | 完整雙主持人口播逐字稿 |
+| `BOOK_DEEP_DIVE.json` | 由 preflight 依逐字稿確定性產生的 renderer package |
+| `BOOK_DEEP_DIVE_PRECHECK.json` | 口播字數、章節、來源及角色互動驗收 |
+| `book_deep_dive_output/` | 渲染影片、字幕、縮圖、章節 metadata 與 QA 報告 |
+
+研究資料與口播稿分離。研究附錄不會自動念出；只有腳本中的主持人對白會進入 TTS。
+
+## 編輯規則
+
+1. 先確認書名、作者、版本、出版社、出版日期及可取得的目錄資訊。
+2. 區分「作者在出版時寫下的觀點」、「可查證的歷史事實」與「出版後的更新」。
+3. 每個重要事實主張必須連到研究來源；來源不足時標記未知，不自行補造。
+4. 以摘要、轉述、評論和延伸分析為主，不大量複製書籍原文或逐章重述。
+5. 以太喵與比特汪都要有實質分析、質疑與互動；角色梗服務於內容，不可犧牲研究密度。
+6. 每幕至少有 500 字元實際口播；第一集為六幕。
+7. 口播字元初始範圍為 4,500～6,500，實際片長以 TTS 產生後的 FFprobe 數據為準。
+8. 不得以重複台詞、靜音、空白畫面或無意義停頓填滿片長。
+
+## Workflow
+
+入口：`.github/workflows/book_deep_dive.yml`
+
+1. 研究與腳本 preflight：來源 URL、主張來源對應、章節、角色互動、字數及 SHA-256。
+2. 使用暫存工作目錄，將本集腳本轉成 Mini Story 相容的預製分鏡資料。
+3. 呼叫既有 `build_minimal_story.py`，共用 TTS、雙主持人、B-roll、Revideo、字幕、FFmpeg 與既有場景 QA。
+4. 把產物複製到 `book_deep_dive_output/`，不覆寫 Mini Story 原稿、JSON、Release 或根目錄產物。
+5. TTS 全部合成後先檢查實際語音秒數；未達成片時間範圍時，在昂貴的 Revideo／Playwright 場景渲染前停止。\n6. FFprobe 檢查影音串流及成片時間；初始 20 分鐘目標容許 18～22 分鐘。
+6. 執行 Visual Quality 2.0；失敗不得發布。
+7. YouTube 上傳預設關閉。必須同時關閉 TEST_MODE、明確開啟上傳，並通過影片與視覺 QA；上傳隱私預設 unlisted。
+
+## 共用引擎與隔離
+
+- 共用：TTS、主持人動畫、字幕、B-roll、分鏡渲染、FFmpeg 合成、ASR／視覺 QA。
+- 獨立：書籍研究格式、腳本格式、節目 metadata、輸出資料夾與 Workflow。
+- Mini Story 既有輸入檔及 Release 不會被 Book Deep Dive 取代。
+- 渲染工作目錄使用暫存資料夾；資產、快取與歷史資料複製到隔離工作區，避免本集製作回寫既有節目資料。
+
+## 第一集內容架構
+
+1. 金融危機之後，為什麼矽谷開始重新想像貨幣？
+2. Brian Armstrong 與 Coinbase，讓一般人也能買到比特幣
+3. 草莽時代的代價：安全、託管與信任危機
+4. 從比特幣到 ICO 熱潮：市場繁榮如何變成泡沫？
+5. 華爾街與監管走進來：Coinbase 如何成為金融入口？
+6. 讀完這本書，我們今天應該帶走什麼？
+
+## 發布前必須確認
+
+- 成片時間符合 Workflow 選定的範圍。
+- 主片、音軌、字幕及縮圖均存在且非空。
+- Visual Quality 2.0 通過。
+- 章節時間戳取自實際播報視覺時間軸，不以企劃預估時間冒充實際時間。
+- 描述欄保留書籍資料與研究來源。
+- Shorts 為可選輸出；Shorts 失敗不應推翻已通過的主片。

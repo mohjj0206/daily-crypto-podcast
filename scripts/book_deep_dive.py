@@ -1,0 +1,631 @@
+"""Book Deep Dive preflight and isolated Mini Story renderer adapter.
+
+The episode script/research remain programme-specific. Narration, subtitles,
+B-roll, host animation, Revideo capture, FFmpeg assembly and media QA are reused
+from the existing Mini Story engine inside a temporary, isolated workspace.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+OUTPUT_DIR = ROOT / "book_deep_dive_output"
+SCRIPT_PATH = ROOT / "BOOK_DEEP_DIVE_SCRIPT.TXT"
+RESEARCH_PATH = ROOT / "BOOK_DEEP_DIVE_RESEARCH.json"
+PACKAGE_PATH = ROOT / "BOOK_DEEP_DIVE.json"
+PRECHECK_PATH = ROOT / "BOOK_DEEP_DIVE_PRECHECK.json"
+
+TARGET_MIN_CHARS = 4500
+TARGET_MAX_CHARS = 6500
+DEFAULT_TARGET_MINUTES = 20
+LAYOUTS = (
+    "timeline_steps",
+    "process_flow",
+    "evidence",
+    "comparison",
+    "timeline_steps",
+    "quote",
+)
+VISUALS = (
+    ("2008 financial crisis Wall Street trading floor archival footage Bitcoin genesis block", "timeline_steps"),
+    ("Silicon Valley startup office early 2010s technology founders laptop", "process_flow"),
+    ("cryptocurrency exchange server room cold storage security digital assets", "evidence"),
+    ("Bitcoin Ethereum ICO boom 2017 cryptocurrency market trading screens", "comparison"),
+    ("Nasdaq stock exchange Wall Street financial market direct listing", "timeline_steps"),
+    ("global digital finance blockchain infrastructure institutional finance", "quote"),
+)
+OUTPUT_FILES = (
+    "story_main.mp4", "story_short.mp4", "story_thumb.jpg", "story_subs.ass",
+    "story_short_subs.ass",
+    "production_qa_report.json", "production_failure_report.json",
+    "story_broll_manifest.json", "story_broll_audit.json",
+    "story_visual_timeline.json", "story_layout_audit.json",
+    "story_slide_layout_audit.jsonl", "story_slide_layout_summary.json",
+    "slide_layout_cross_scene_summary.json", "story_design_audit.json",
+    "story_editorial_audit.json", "story_scene_preflight.json",
+    "story_content_preflight.json", "story_voice_delivery_audit.json",
+    "story_host_reactions.json", "story_short_host_reactions.json",
+    "visual_direction_mini_story.json", "visual_quality_2_report.json",
+    "production_learning_report.json", "production_stage_timings.jsonl",
+    "ai_provider_usage.jsonl", "production_telemetry_summary.json",
+    "content_integrity_report.json", "mini_story_research_assist.json",
+    "mini_story_research_assist.md", "production_render.log",
+)
+SPEAKER_RE = re.compile(r"^主持人\s*([AB])(?:（[^）]*）|\([^)]*\))?[：:]\s*(.*)$")
+ACT_RE = re.compile(r"^(第[一二三四五六七八九十百零〇\d]+幕[：:].+)$")
+
+
+def _read_json(path: Path) -> dict:
+    try:
+        value = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise ValueError(f"無法讀取 {path.name}：{error}") from error
+    if not isinstance(value, dict):
+        raise ValueError(f"{path.name} 根節點必須是 JSON 物件")
+    return value
+
+
+def _parse_script(text: str) -> tuple[list[dict], list[dict], list[dict], str]:
+    opening: list[dict] = []
+    closing: list[dict] = []
+    acts: list[dict] = []
+    current = None
+    section = "metadata"
+    topic = ""
+
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if line.startswith("主題：") or line.startswith("主題:"):
+            topic = line.split("：", 1)[-1].split(":", 1)[-1].strip()
+        if line == "【開場】":
+            section = "opening"
+            continue
+        if line == "【結尾】":
+            section = "closing"
+            current = None
+            continue
+        if line.startswith("【研究來源與資料使用說明】"):
+            break
+        heading = ACT_RE.match(line)
+        if heading:
+            section = "act"
+            current = {"title": heading.group(1), "dialogue": []}
+            acts.append(current)
+            continue
+        speaker = SPEAKER_RE.match(line)
+        if not speaker:
+            continue
+        role = "男" if speaker.group(1) == "A" else "女"
+        spoken = speaker.group(2).strip()
+        if not spoken:
+            continue
+        entry = {"role": role, "text": spoken}
+        if section == "opening":
+            opening.append(entry)
+        elif section == "closing":
+            closing.append(entry)
+        elif section == "act" and current is not None:
+            current["dialogue"].append(entry)
+
+    if not topic:
+        raise ValueError("腳本缺少「主題：」欄位")
+    if len(acts) != 6:
+        raise ValueError(f"好書深潛第一版必須有 6 幕，實際找到 {len(acts)} 幕")
+    if not opening or not closing:
+        raise ValueError("腳本必須包含【開場】與【結尾】兩段主持人口播")
+    for index, act in enumerate(acts, 1):
+        if len(act["dialogue"]) < 4:
+            raise ValueError(f"{act['title']} 對白不足，至少需要 4 段雙主持人對話")
+        if sum(len(item["text"]) for item in act["dialogue"]) < 500:
+            raise ValueError(f"{act['title']} 口播不足 500 字元，請補足內容深度")
+    return opening, closing, acts, topic
+
+
+def _validate_research(research: dict) -> dict:
+    if research.get("schema_version") != 1:
+        raise ValueError("BOOK_DEEP_DIVE_RESEARCH.json schema_version 必須為 1")
+    book = research.get("book") or {}
+    for key in ("title_zh", "title_original", "author", "publisher", "publication_date"):
+        if not str(book.get(key) or "").strip():
+            raise ValueError(f"研究資料缺少 book.{key}")
+    sources = research.get("sources") or []
+    if len(sources) < 4:
+        raise ValueError("研究資料至少需要 4 個可追溯來源")
+    source_ids = set()
+    for source in sources:
+        source_id = str(source.get("id") or "").strip()
+        url = str(source.get("url") or "").strip()
+        if not source_id or source_id in source_ids:
+            raise ValueError("研究來源 id 不可空白或重複")
+        if not url.startswith("https://"):
+            raise ValueError(f"研究來源 {source_id} 缺少 HTTPS URL")
+        source_ids.add(source_id)
+    for claim in research.get("claims") or []:
+        missing = set(claim.get("source_ids") or []) - source_ids
+        if not claim.get("claim") or missing:
+            raise ValueError(f"研究主張缺少內容或來源：{sorted(missing)}")
+    if len(research.get("fact_check_notes") or []) < 3:
+        raise ValueError("研究資料至少需要 3 條事實界線／編輯注意事項")
+    return {
+        "source_count": len(sources),
+        "claim_count": len(research.get("claims") or []),
+        "research_as_of": research.get("research_as_of"),
+    }
+
+
+def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
+    research_metrics = _validate_research(research)
+    opening, closing, acts, topic = _parse_script(script_text)
+    spoken_chars = sum(len(line["text"]) for line in opening + closing)
+    spoken_chars += sum(
+        len(line["text"]) for act in acts for line in act["dialogue"]
+    )
+    if not TARGET_MIN_CHARS <= spoken_chars <= TARGET_MAX_CHARS:
+        raise ValueError(
+            f"口播共 {spoken_chars:,} 字元，不符合 {TARGET_MIN_CHARS:,}～{TARGET_MAX_CHARS:,} "
+            "的 20 分鐘初始稿件範圍；請在腳本階段補寫或精簡，不得靠拉長停頓充時。"
+        )
+
+    slides = []
+    for index, act in enumerate(acts):
+        query, layout = VISUALS[index]
+        title = re.sub(r"^第[一二三四五六七八九十百零〇\d]+幕[：:]\s*", "", act["title"])
+        slides.append({
+            "big": title[:32],
+            "chapter_title": title,
+            "lines": [title, "書中敘事 × 歷史脈絡 × 今日延伸"],
+            "layout": layout,
+            "visual_type": "broll",
+            "composition": "side_panel",
+            "visual_query": query,
+            "motion": "slow_zoom_in" if index % 2 == 0 else "pan_left",
+            "source_sections": [act["title"]],
+            "dialogue": act["dialogue"],
+        })
+
+    story = {
+        "topic_title": topic[:40],
+        "topic_summary": "以《Kings of Crypto》為起點，理解 Coinbase、加密貨幣產業與主流金融的碰撞。",
+        "broll_keywords": "Bitcoin Coinbase Silicon Valley Wall Street cryptocurrency history",
+        "yt_title": "好書深潛 EP01｜加密貨幣之王：從矽谷到華爾街",
+        "opening": opening,
+        "closing_title": "讀完《加密貨幣之王》，今天應該帶走什麼？",
+        "closing": closing,
+        "slides": slides,
+    }
+    from scripts.prebuilt_story import _mascot_banter_metrics, validate_channel_stance
+
+    mascot = _mascot_banter_metrics(story)
+    if mascot["mascot_moment_count"] < 3 or mascot["banter_exchange_count"] < 2:
+        raise ValueError(
+            "本集以太喵／比特汪互動不足："
+            f"mascot={mascot['mascot_moment_count']}, banter={mascot['banter_exchange_count']}"
+        )
+    validate_channel_stance(story)
+
+    digest = hashlib.sha256(script_text.encode("utf-8")).hexdigest()
+    package = {
+        "schema_version": 1,
+        "prepared_by": "Book Deep Dive preflight",
+        "source": {"file": "CHATGPT.TXT", "sha256": digest},
+        "story": story,
+    }
+    report = {
+        "status": "passed",
+        "episode_id": research.get("episode_id"),
+        "topic": topic,
+        "target_minutes": int((research.get("editorial_policy") or {}).get("target_minutes") or DEFAULT_TARGET_MINUTES),
+        "spoken_chars": spoken_chars,
+        "chapter_count": len(acts),
+        "source_count": research_metrics["source_count"],
+        "claim_count": research_metrics["claim_count"],
+        "mascot_moments": mascot["mascot_moment_count"],
+        "banter_exchanges": mascot["banter_exchange_count"],
+        "source_sha256": digest,
+    }
+    return package, report
+
+
+def _validate_renderer_package(script_text: str, package: dict) -> dict:
+    """Run the exact Mini Story prebuilt-package contract before starting TTS."""
+    from scripts.prebuilt_story import load_prebuilt_story
+    from scripts.story_research import _extract_transcript_act_sections
+    from scripts.story_schema import _normalize_story
+
+    with tempfile.TemporaryDirectory(prefix="book-deep-dive-preflight-") as temp:
+        source_path = Path(temp) / "CHATGPT.TXT"
+        package_path = Path(temp) / "BOOK_DEEP_DIVE.json"
+        source_path.write_text(script_text, encoding="utf-8")
+        package_path.write_text(
+            json.dumps(package, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        normalized, audit = load_prebuilt_story(
+            script_text,
+            str(source_path),
+            str(package_path),
+            {},
+            _extract_transcript_act_sections(script_text),
+            TARGET_MIN_CHARS,
+            TARGET_MAX_CHARS,
+            _normalize_story,
+        )
+        if len(normalized.get("slides") or []) != 6:
+            raise ValueError("Mini Story 正規化後分鏡數量不是 6 幕")
+        return audit
+
+
+def prepare() -> tuple[dict, dict]:
+    if not SCRIPT_PATH.is_file() or not RESEARCH_PATH.is_file():
+        raise FileNotFoundError("缺少 BOOK_DEEP_DIVE_SCRIPT.TXT 或 BOOK_DEEP_DIVE_RESEARCH.json")
+    script_text = SCRIPT_PATH.read_text(encoding="utf-8-sig")
+    research = _read_json(RESEARCH_PATH)
+    package, report = _build_package(script_text, research)
+    renderer_audit = _validate_renderer_package(script_text, package)
+    report["renderer_package_audit"] = renderer_audit
+    target = int(os.environ.get("BOOK_DEEP_DIVE_TARGET_MINUTES", report["target_minutes"]))
+    report["target_minutes"] = target
+    if target < 15 or target > 30:
+        raise ValueError("好書深潛 target_minutes 必須介於 15～30 分鐘")
+    PACKAGE_PATH.write_text(json.dumps(package, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    PRECHECK_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return package, report
+
+
+def _copy_root_into_workspace(workspace: Path) -> None:
+    skip_dirs = {".git", ".github", ".pytest_cache", "__pycache__", "backups", "book_deep_dive_output"}
+    for item in ROOT.iterdir():
+        if item.name in skip_dirs or item.name.startswith(".book_deep_dive_"):
+            continue
+        destination = workspace / item.name
+        if item.name == "build_minimal_story.py":
+            shutil.copy2(item, destination)
+        elif item.name in {"CHATGPT.TXT", "CHATGPT.txt", "CHATGPT_MINI_STORY.json", "BOOK_DEEP_DIVE.json", "BOOK_DEEP_DIVE_SCRIPT.TXT", "BOOK_DEEP_DIVE_RESEARCH.json", "BOOK_DEEP_DIVE_PRECHECK.json"}:
+            continue
+        elif item.name in {"assets", "history_db", "cache", ".cache"} and item.is_dir():
+            shutil.copytree(item, destination, dirs_exist_ok=True)
+        elif item.is_dir():
+            destination.symlink_to(item, target_is_directory=True)
+        elif item.is_file():
+            destination.symlink_to(item)
+    # The shared renderer must resolve these names relative to its own BASE_DIR.
+    (workspace / "CHATGPT.TXT").write_text(SCRIPT_PATH.read_text(encoding="utf-8-sig"), encoding="utf-8")
+    (workspace / "BOOK_DEEP_DIVE.json").write_text(
+        PACKAGE_PATH.read_text(encoding="utf-8"), encoding="utf-8"
+    )
+
+
+def validate_speech_duration(grouped_synth, *, min_seconds=None, max_seconds=None) -> float:
+    """Reject an off-target TTS script before the expensive visual-render stage."""
+    durations = []
+    for group in grouped_synth or []:
+        for item in group or []:
+            if not isinstance(item, (list, tuple)) or len(item) < 4:
+                raise ValueError("TTS 合成結果缺少實際片段秒數，無法驗收 20 分鐘節目時長")
+            duration = float(item[3])
+            if duration <= 0:
+                raise ValueError("TTS 片段時長必須大於 0 秒")
+            durations.append(duration)
+    total = sum(durations)
+    if not durations:
+        raise ValueError("TTS 沒有產生任何可驗證的語音片段")
+    if min_seconds is not None and total < float(min_seconds):
+        raise RuntimeError(
+            f"Book Deep Dive TTS 只有 {total / 60:.2f} 分鐘，"
+            f"低於視覺渲染前置下限 {float(min_seconds) / 60:.2f} 分鐘；"
+            "已在 Revideo／Playwright 場景渲染前停止。請補充有效內容，不以靜音填充。"
+        )
+    if max_seconds is not None and total > float(max_seconds):
+        raise RuntimeError(
+            f"Book Deep Dive TTS 達 {total / 60:.2f} 分鐘，"
+            f"超過視覺渲染前置上限 {float(max_seconds) / 60:.2f} 分鐘；"
+            "請先調整逐字稿，不在影片合成後才發現超長。"
+        )
+    return total
+
+
+def audit_broll_quality(broll_audit: dict, *, min_match_ratio: float = 0.30, min_rendered_assets: int = 2) -> dict:
+    """Measure rendered B-roll seconds backed by explicit visual-acceptance evidence."""
+    lifecycle = (broll_audit or {}).get("asset_lifecycle") or {}
+    assets = lifecycle.get("assets") or []
+    rendered = [
+        item for item in assets
+        if item.get("final_rendered") and float(item.get("rendered_seconds") or 0) > 0
+    ]
+    screened = []
+    for item in rendered:
+        accepted = item.get("visual_accepted")
+        if accepted is None:
+            relevance = item.get("visual_relevance") or {}
+            accepted = relevance.get("accepted") if "accepted" in relevance else None
+        if accepted is not None:
+            screened.append((item, bool(accepted)))
+    total_rendered_seconds = sum(float(item.get("rendered_seconds") or 0) for item in rendered)
+    screened_seconds = sum(float(item.get("rendered_seconds") or 0) for item, _ in screened)
+    matched_seconds = sum(
+        float(item.get("rendered_seconds") or 0)
+        for item, accepted in screened if accepted
+    )
+    ratio = matched_seconds / total_rendered_seconds if total_rendered_seconds else None
+    minimum = float(min_match_ratio)
+    enough_assets = len(rendered) >= int(min_rendered_assets)
+    passed = enough_assets and ratio is not None and ratio >= minimum
+    return {
+        "status": "passed" if passed else "review_required",
+        "minimum_match_ratio": minimum,
+        "visual_match_ratio": round(ratio, 4) if ratio is not None else None,
+        "rendered_asset_count": len(rendered),
+        "visually_screened_asset_count": len(screened),
+        "matched_rendered_seconds": round(matched_seconds, 3),
+        "screened_rendered_seconds": round(screened_seconds, 3),
+        "total_rendered_seconds": round(total_rendered_seconds, 3),
+        "reason": (
+            "rendered_broll_visual_match_meets_threshold" if passed else
+            "insufficient_rendered_broll_assets" if not enough_assets else
+            "missing_visual_acceptance_evidence" if not screened else
+            "rendered_broll_visual_match_below_threshold"
+        ),
+    }
+
+
+def _copy_outputs(workspace: Path, report: dict) -> dict:
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    mapping = {
+        "story_main.mp4": "book_deep_dive_main.mp4",
+        "story_short.mp4": "book_deep_dive_short.mp4",
+        "story_thumb.jpg": "book_deep_dive_thumb.jpg",
+        "story_subs.ass": "book_deep_dive_subs.ass",
+        "story_short_subs.ass": "book_deep_dive_short_subs.ass",
+    }
+    copied = []
+    for source_name in OUTPUT_FILES:
+        source = workspace / source_name
+        if source.is_file():
+            target_name = mapping.get(source_name, source_name)
+            shutil.copy2(source, OUTPUT_DIR / target_name)
+            copied.append(target_name)
+    for directory_name in ("visual_qa_frames", "assets/branding"):
+        source_dir = workspace / directory_name
+        if source_dir.is_dir():
+            target_dir = OUTPUT_DIR / directory_name.replace("/", "_")
+            shutil.copytree(source_dir, target_dir, dirs_exist_ok=True)
+    if "book_deep_dive_main.mp4" not in copied:
+        raise RuntimeError("Mini Story 共用引擎沒有產生 story_main.mp4")
+    if "book_deep_dive_subs.ass" not in copied:
+        raise RuntimeError("Mini Story 共用引擎沒有產生 story_subs.ass")
+
+    research = _read_json(RESEARCH_PATH)
+    package = _read_json(PACKAGE_PATH)
+    broll_manifest_path = OUTPUT_DIR / "story_broll_manifest.json"
+    broll_manifest = _read_json(broll_manifest_path) if broll_manifest_path.is_file() else {}
+    broll_quality = audit_broll_quality(
+        broll_manifest,
+        min_match_ratio=float(os.environ.get("BOOK_DEEP_DIVE_MIN_BROLL_MATCH_RATIO", "0.30")),
+        min_rendered_assets=2,
+    )
+    timeline_path = OUTPUT_DIR / "story_visual_timeline.json"
+    timeline = json.loads(timeline_path.read_text(encoding="utf-8")) if timeline_path.is_file() else []
+    slide_titles = [
+        str(slide.get("chapter_title") or slide.get("big") or "")
+        for slide in (package.get("story") or {}).get("slides") or []
+    ]
+    if len(timeline) != len(slide_titles):
+        raise RuntimeError(
+            f"章節時間軸不完整：分鏡 {len(slide_titles)} 幕、實際時間軸 {len(timeline)} 幕；"
+            "不輸出缺少章節時間戳的正式 metadata。"
+        )
+    start_seconds = [float(item.get("start_seconds") or 0) for item in timeline]
+    if any(value <= 0 for value in start_seconds) or any(
+        current <= previous for previous, current in zip(start_seconds, start_seconds[1:])
+    ):
+        raise RuntimeError("章節時間戳必須大於 0 且嚴格遞增")
+    chapters = [{"time": "00:00", "title": "開場：一本書，看懂加密金融的崛起"}]
+    for index, item in enumerate(timeline):
+        if index >= len(slide_titles):
+            break
+        seconds = max(0, int(float(item.get("start_seconds") or 0)))
+        timestamp = f"{seconds // 3600:02d}:{(seconds % 3600) // 60:02d}:{seconds % 60:02d}" if seconds >= 3600 else f"{seconds // 60:02d}:{seconds % 60:02d}"
+        chapters.append({"time": timestamp, "title": slide_titles[index]})
+    sources = research.get("sources") or []
+    metadata_lines = [
+        "好書深潛 EP01｜加密貨幣之王：從矽谷到華爾街",
+        "原著：Kings of Crypto",
+        "作者：Jeff John Roberts",
+        "出版社：Harvard Business Review Press｜出版日期：2020-12-15",
+        "",
+        "本集章節（依實際播報時間軸產生）：",
+    ]
+    metadata_lines.extend(f"{chapter['time']} {chapter['title']}" for chapter in chapters)
+    metadata_lines.extend([
+        "",
+        "本集以書籍評論、歷史脈絡與延伸分析為主，作者於 2020 年出版時的敘事，與其後發生的事件分開說明。",
+        "本節目為教育與資訊分享，不構成投資建議。",
+        "",
+        "參考資料：",
+    ])
+    metadata_lines.extend(f"- {source.get('title')}: {source.get('url')}" for source in sources)
+    (OUTPUT_DIR / "BOOK_DEEP_DIVE_METADATA.txt").write_text("\n".join(metadata_lines) + "\n", encoding="utf-8")
+
+    video = OUTPUT_DIR / "book_deep_dive_main.mp4"
+    probe = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(video)],
+        check=True, capture_output=True, text=True,
+    )
+    duration = float(probe.stdout.strip())
+    min_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MIN_DURATION_SECONDS", "1080"))
+    max_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", "1320"))
+    if not min_seconds <= duration <= max_seconds:
+        raise RuntimeError(
+            f"成片長度 {duration / 60:.2f} 分鐘，不在 {min_seconds / 60:.1f}～{max_seconds / 60:.1f} 分鐘範圍；"
+            "請調整實際口播內容或語速，不得以空白畫面或靜音停頓補足。"
+        )
+    qa = {
+        "status": "passed" if broll_quality["status"] == "passed" else "review_required",
+        "episode_id": report.get("episode_id"),
+        "target_minutes": report.get("target_minutes", DEFAULT_TARGET_MINUTES),
+        "spoken_chars": report.get("spoken_chars"),
+        "duration_seconds": round(duration, 3),
+        "duration_minutes": round(duration / 60, 3),
+        "chapter_count": report.get("chapter_count"),
+        "chapter_timestamps": chapters,
+        "source_count": report.get("source_count"),
+        "broll_quality": broll_quality,
+        "subtitle_file": "book_deep_dive_subs.ass",
+        "video_file": "book_deep_dive_main.mp4",
+        "copied_outputs": copied,
+        "upload_enabled": False,
+    }
+    (OUTPUT_DIR / "BOOK_DEEP_DIVE_QA.json").write_text(
+        json.dumps(qa, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    return qa
+
+
+def render() -> dict:
+    package, report = prepare()
+    if OUTPUT_DIR.exists():
+        shutil.rmtree(OUTPUT_DIR)
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".book_deep_dive_", dir=str(ROOT)) as temp:
+        workspace = Path(temp)
+        _copy_root_into_workspace(workspace)
+        env = os.environ.copy()
+        min_final_seconds = int(env.get("BOOK_DEEP_DIVE_MIN_DURATION_SECONDS", "1080"))
+        max_final_seconds = int(env.get("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", "1320"))
+        fixed_branding_seconds = 31.5
+        env.update({
+            "BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS": str(max(1, min_final_seconds - fixed_branding_seconds)),
+            "BOOK_DEEP_DIVE_MAX_SPEECH_SECONDS": str(max(1, max_final_seconds - fixed_branding_seconds)),
+            "PYTHONPATH": str(ROOT) + os.pathsep + env.get("PYTHONPATH", ""),
+            "PYTHONDONTWRITEBYTECODE": "1",
+            "TORCH_HOME": str(workspace / ".cache" / "torch"),
+            "HF_HOME": str(workspace / ".cache" / "huggingface"),
+            "TEST_MODE": "true",
+            "ENABLE_YOUTUBE_UPLOAD": "false",
+            "MINI_STORY_PREBUILT_FILE": "BOOK_DEEP_DIVE.json",
+            "MINI_STORY_TARGET_SMALL_SOURCE_MAX": "30000",
+            "MINI_STORY_TARGET_MEDIUM_SOURCE_MAX": "60000",
+            "MINI_STORY_TARGET_LONG_SOURCE_MAX": "90000",
+            "MINI_STORY_TARGET_SMALL_MIN_CHARS": str(TARGET_MIN_CHARS),
+            "MINI_STORY_TARGET_SMALL_MAX_CHARS": str(TARGET_MAX_CHARS),
+            "MINI_STORY_TARGET_MEDIUM_MIN_CHARS": str(TARGET_MIN_CHARS),
+            "MINI_STORY_TARGET_MEDIUM_MAX_CHARS": str(TARGET_MAX_CHARS),
+            "MINI_STORY_TARGET_LONG_MIN_CHARS": str(TARGET_MIN_CHARS),
+            "MINI_STORY_TARGET_LONG_MAX_CHARS": str(TARGET_MAX_CHARS),
+            "MINI_STORY_TARGET_VERY_LONG_MIN_CHARS": str(TARGET_MIN_CHARS),
+            "MINI_STORY_TARGET_VERY_LONG_MAX_CHARS": str(TARGET_MAX_CHARS),
+            "MINI_STORY_MAX_PRE_TTS_CHARS": str(TARGET_MAX_CHARS),
+            "MINI_STORY_MAX_NARRATION_MINUTES": "22",
+            "MINI_STORY_JOB_TIMEOUT_MINUTES": "240",
+            "ASR_AUDIT_ENABLED": "true",
+            "REVIDEO_ENABLED": "true",
+            "ENABLE_YOUTUBE_UPLOAD": "false",
+        })
+        runner = subprocess.run(
+            [sys.executable, "build_minimal_story.py"],
+            cwd=workspace,
+            env=env,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+        )
+        (OUTPUT_DIR / "production_render.log").write_text(runner.stdout or "", encoding="utf-8")
+        if runner.returncode:
+            raise RuntimeError(
+                "共用 Mini Story 渲染失敗；完整記錄已保存於 "
+                "book_deep_dive_output/production_render.log\n"
+                + (runner.stdout or "")[-5000:]
+            )
+        qa = _copy_outputs(workspace, report)
+    return qa
+
+
+def publish() -> dict:
+    if os.environ.get("TEST_MODE", "true").strip().lower() == "true":
+        raise RuntimeError("TEST_MODE=true 禁止 YouTube 上傳")
+    if os.environ.get("ENABLE_YOUTUBE_UPLOAD", "false").strip().lower() != "true":
+        raise RuntimeError("必須明確設定 ENABLE_YOUTUBE_UPLOAD=true")
+    qa_path = OUTPUT_DIR / "BOOK_DEEP_DIVE_QA.json"
+    visual_path = OUTPUT_DIR / "visual_quality_2_report.json"
+    if not qa_path.is_file() or not visual_path.is_file():
+        raise RuntimeError("缺少影片或視覺 QA 報告，禁止發布")
+    qa = _read_json(qa_path)
+    visual = _read_json(visual_path)
+    if qa.get("status") != "passed" or visual.get("status") != "passed":
+        raise RuntimeError("影片 QA 或 Visual Quality 2.0 未通過，禁止發布")
+    video = OUTPUT_DIR / "book_deep_dive_main.mp4"
+    thumb = OUTPUT_DIR / "book_deep_dive_thumb.jpg"
+    subtitles = OUTPUT_DIR / "book_deep_dive_subs.ass"
+    for path in (video, thumb, subtitles):
+        if not path.is_file() or path.stat().st_size == 0:
+            raise RuntimeError(f"發布素材不存在或為空：{path.name}")
+    metadata = OUTPUT_DIR / "BOOK_DEEP_DIVE_METADATA.txt"
+    description = metadata.read_text(encoding="utf-8") if metadata.is_file() else ""
+    from youtube_uploader import build_youtube_client, upload_episode_outputs
+
+    youtube = build_youtube_client(default=True)
+    if youtube is None:
+        raise RuntimeError("YouTube 用戶端未建立，停止發布")
+    result = upload_episode_outputs(
+        youtube,
+        main_video_path=str(video),
+        thumb_path=str(thumb),
+        main_title="好書深潛 EP01｜加密貨幣之王：從矽谷到華爾街",
+        main_description=description,
+        tags=["好書深潛", "加密貨幣之王", "Kings of Crypto", "Coinbase", "比特幣", "加密貨幣", "幣看深潛"],
+        show_dca=False,
+        cur_p=0,
+        btc_pct=0.0,
+        fng_num=None,
+        is_test=False,
+        short_video_path=str(OUTPUT_DIR / "book_deep_dive_short.mp4") if (OUTPUT_DIR / "book_deep_dive_short.mp4").is_file() else None,
+        short_title="好書深潛 EP01｜加密貨幣之王 #Shorts",
+        today_str=datetime.now().strftime("%Y%m%d"),
+        short_description_suffix="本影片為好書分享與評論，非投資建議。",
+        short_asset="好書深潛 Shorts",
+        privacy_status=os.environ.get("BOOK_DEEP_DIVE_PRIVACY_STATUS", "unlisted"),
+        publish_engagement=False,
+        add_to_playlist=False,
+        main_asset="好書深潛主片",
+        main_thumbnail_asset="好書深潛封面",
+    )
+    (OUTPUT_DIR / "BOOK_DEEP_DIVE_UPLOAD_RESULT.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    return result
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Book Deep Dive production pipeline")
+    parser.add_argument("--validate-only", action="store_true")
+    parser.add_argument("--render", action="store_true")
+    parser.add_argument("--publish", action="store_true")
+    args = parser.parse_args()
+    if sum((args.validate_only, args.render, args.publish)) != 1:
+        parser.error("choose exactly one of --validate-only, --render, --publish")
+    if args.validate_only:
+        _package, report = prepare()
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    elif args.render:
+        print(json.dumps(render(), ensure_ascii=False, indent=2))
+    else:
+        print(json.dumps(publish(), ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
