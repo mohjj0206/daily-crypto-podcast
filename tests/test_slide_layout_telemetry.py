@@ -1,0 +1,125 @@
+import tempfile
+import unittest
+from unittest.mock import patch
+from pathlib import Path
+
+from media.slide_layout_telemetry import build_revideo_text_layout, append_layout_summary, append_stage_layout_summary
+
+
+class RevideoTextLayoutTelemetryTests(unittest.TestCase):
+    def test_records_each_text_element_style_color_coordinates_and_contrast(self):
+        scene = {
+            "title": "穩定幣支付鏈",
+            "layout": "comparison",
+            "mediaRole": "native",
+            "leftTitle": "Arc",
+            "left": ["交易量 1.8B", "用戶留存待觀察"],
+            "rightTitle": "Tempo",
+            "right": ["交易量 1.0B", "仍需驗證"],
+        }
+        result = build_revideo_text_layout(scene, 3)
+        self.assertEqual(result["element_count"], 4)
+        self.assertIn("VS", [item["text"] for item in result["elements"]])
+        title = next(item for item in result["elements"] if item["role"] == "title")
+        self.assertEqual(title["text_color"], "#fff4d6")
+        self.assertEqual(title["text_align"], "left")
+        self.assertIn("font_size", title)
+        self.assertIn("coordinates_px", title)
+        self.assertIn("bounds_normalized", title)
+        self.assertIsNotNone(title["contrast_ratio"])
+        self.assertTrue(all(item["background_color"] for item in result["elements"]))
+
+    def test_marks_media_backdrop_contrast_as_unknown_instead_of_guessing(self):
+        result = build_revideo_text_layout({
+            "title": "鏈上支付", "layout": "evidence", "mediaRole": "broll",
+            "body": "觀察實際支付使用情況",
+        }, 1)
+        title = next(item for item in result["elements"] if item["role"] == "title")
+        self.assertEqual(title["contrast_status"], "unknown")
+        self.assertEqual(result["unknown_contrast_count"], 2)
+
+    def test_empty_comparison_side_is_a_layout_defect(self):
+        result = build_revideo_text_layout({
+            "title": "比較", "layout": "comparison", "mediaRole": "native",
+            "left": ["支持證據"], "right": [],
+        }, 4)
+        self.assertIn("comparison_requires_both_sides", result["empty_required_content"])
+
+    def test_cross_scene_summary_aggregates_layout_findings(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "story_slide_layout_audit.jsonl"
+            rows = [
+                {"slide": 1, "text_layout": build_revideo_text_layout({
+                    "title": "證據", "layout": "evidence", "mediaRole": "native",
+                    "body": "資料說明", "supporting": [{"label": "來源"}],
+                }, 1)},
+                {"slide": 2, "text_layout": build_revideo_text_layout({
+                    "title": "比較", "layout": "comparison", "mediaRole": "native",
+                    "left": ["A"], "right": [],
+                }, 2)},
+            ]
+            import json
+            path.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
+            summary = append_layout_summary(str(path), rows[-1]["text_layout"])
+            self.assertEqual(summary["slide_count"], 2)
+            self.assertEqual(summary["empty_content_slide_count"], 1)
+            self.assertEqual(summary["text_element_count"], 7)
+
+
+    def test_stage_summary_aggregates_playwright_and_revideo_events(self):
+        with tempfile.TemporaryDirectory() as directory:
+            timings = Path(directory) / "production_stage_timings.jsonl"
+            events = [
+                {"stage": "slide_text_layout", "details": {
+                    "slide": 1, "text_elements": [{"text": "標題"}],
+                    "low_contrast_count": 1, "text_overlap_count": 0,
+                }},
+                {"stage": "slide_text_layout", "details": {
+                    "slide": 2, "renderer": "revideo", "elements": [{"text": "內容"}],
+                    "unknown_contrast_count": 1, "empty_required_content": ["empty"],
+                }},
+            ]
+            import json
+            timings.write_text("".join(json.dumps(item) + "\n" for item in events), encoding="utf-8")
+            with patch.dict("os.environ", {"PRODUCTION_STAGE_TIMINGS": str(timings)}):
+                summary = append_stage_layout_summary()
+            self.assertEqual(summary["slide_count"], 2)
+            self.assertEqual(summary["text_element_count"], 2)
+            self.assertEqual(summary["low_contrast_count"], 1)
+            self.assertEqual(summary["unknown_contrast_count"], 1)
+            self.assertEqual(summary["empty_content_slide_count"], 1)
+
+
+    def test_process_layout_logs_connector_glyph_as_a_text_element(self):
+        result = build_revideo_text_layout({
+            "title": "處理流程", "layout": "process_flow", "mediaRole": "native",
+            "steps": [{"label": "收集", "detail": "資料"}, {"label": "驗證", "detail": "來源"}],
+        }, 5)
+        arrows = [item for item in result["elements"] if item["role"] == "process_arrow"]
+        self.assertEqual(len(arrows), 1)
+        self.assertEqual(arrows[0]["text"], "›")
+        self.assertEqual(arrows[0]["text_color"], "#e7b65c")
+        self.assertIn("line_height", arrows[0])
+        self.assertIn("letter_spacing", arrows[0])
+
+
+    def test_bar_comparison_is_logged_as_chart_not_as_empty_comparison_cards(self):
+        result = build_revideo_text_layout({
+            "title": "各公鏈穩定幣供應量",
+            "layout": "bar_comparison",
+            "mediaRole": "native",
+            "chart": {"points": [
+                {"label": "Ethereum", "value": 120, "display": "120B"},
+                {"label": "Tron", "value": 75, "display": "75B"},
+            ]},
+        }, 6)
+        self.assertEqual(result["empty_required_content"], [])
+        self.assertEqual(result["element_count"], 3)
+        self.assertEqual(
+            [item["role"] for item in result["elements"]],
+            ["title", "chart_label_value", "chart_label_value"],
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

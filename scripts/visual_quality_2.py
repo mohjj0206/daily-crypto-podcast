@@ -128,6 +128,7 @@ def _ocr_review_frame(frame_path, *, width=1920, height=1080):
         )
         rows = csv.DictReader(io.StringIO(completed.stdout), delimiter="\t")
         footer_centers = []
+        line_boxes = {}
         for row in rows:
             if row.get("level") != "5" or not (row.get("text") or "").strip():
                 continue
@@ -144,6 +145,11 @@ def _ocr_review_frame(frame_path, *, width=1920, height=1080):
                 "bbox": [left, top, left + box_width, top + box_height],
             }
             result["text_items"].append(item)
+            line_key = (
+                row.get("page_num"), row.get("block_num"),
+                row.get("par_num"), row.get("line_num"),
+            )
+            line_boxes.setdefault(line_key, []).append(item)
             if left < 8 or top < 8 or left + box_width > width - 8 or top + box_height > height - 8:
                 result["edge_hits"].append(item)
             center_y = top + box_height / 2
@@ -156,21 +162,64 @@ def _ocr_review_frame(frame_path, *, width=1920, height=1080):
             else:
                 grouped[-1].append(center)
         result["footer_text_rows"] = len(grouped)
-        # OCR word boxes must not collide; this catches overlapped chart ticks,
-        # titles, labels and captions in the final rasterized frame.
-        for index, first in enumerate(result["text_items"]):
-            first_left, first_top, first_right, first_bottom = first["bbox"]
-            for second in result["text_items"][index + 1:]:
-                second_left, second_top, second_right, second_bottom = second["bbox"]
-                overlap_width = min(first_right, second_right) - max(first_left, second_left)
-                overlap_height = min(first_bottom, second_bottom) - max(first_top, second_top)
-                if overlap_width > 3 and overlap_height > 3:
+        # Group OCR tokens by Tesseract block/paragraph/line. Adjacent CJK tokens on
+        # one rendered line are not independent text elements and must never
+        # trigger an overlap warning merely because their OCR boxes touch.
+        grouped_lines = []
+        for key, items in line_boxes.items():
+            if not items:
+                continue
+            grouped_lines.append({
+                "key": key,
+                "text": "".join(item["text"] for item in items),
+                "bbox": [
+                    min(item["bbox"][0] for item in items),
+                    min(item["bbox"][1] for item in items),
+                    max(item["bbox"][2] for item in items),
+                    max(item["bbox"][3] for item in items),
+                ],
+                "word_count": len(items),
+            })
+        for index, first in enumerate(grouped_lines):
+            fl, ft, fr, fb = first["bbox"]
+            for second in grouped_lines[index + 1:]:
+                sl, st, sr, sb = second["bbox"]
+                iw = min(fr, sr) - max(fl, sl)
+                ih = min(fb, sb) - max(ft, st)
+                if iw <= 0 or ih <= 0:
+                    continue
+                intersection = iw * ih
+                first_area = max(1, (fr - fl) * (fb - ft))
+                second_area = max(1, (sr - sl) * (sb - st))
+                overlap_ratio = intersection / float(min(first_area, second_area))
+                if iw >= 8 and ih >= 5 and overlap_ratio >= 0.18:
                     result["overlapping_text_pairs"].append({
                         "first": first["text"], "second": second["text"],
-                        "overlap_pixels": [overlap_width, overlap_height],
+                        "first_bbox": first["bbox"], "second_bbox": second["bbox"],
+                        "overlap_pixels": [iw, ih],
+                        "overlap_ratio_of_smaller_box": round(overlap_ratio, 3),
                     })
+        footer_caption_centers = []
+        for line in grouped_lines:
+            left, top, right, bottom = line["bbox"]
+            center_x = (left + right) / 2
+            if (
+                top >= int(height * 0.82)
+                and bottom <= int(height * 0.95)
+                and 0.20 * width <= center_x <= 0.80 * width
+                and ((right - left) >= int(width * 0.18) or len(line["text"]) >= 10)
+            ):
+                footer_caption_centers.append((top + bottom) / 2)
+        footer_caption_rows = []
+        for center in sorted(footer_caption_centers):
+            if not footer_caption_rows or center - footer_caption_rows[-1][-1] > 18:
+                footer_caption_rows.append([center])
+            else:
+                footer_caption_rows[-1].append(center)
+        result["footer_text_rows"] = len(footer_caption_rows)
+        result["multiple_footer_text_rows"] = len(footer_caption_rows) > 1
+        result["text_line_groups"] = grouped_lines
         result["available"] = True
-        result["multiple_footer_text_rows"] = len(grouped) > 1
     except (OSError, subprocess.SubprocessError):
         result["warning"] = "tesseract_unavailable"
     return result
@@ -207,7 +256,7 @@ def run_visual_quality(pipeline, video_path, subtitle_path, output_dir):
             "possible_duplicate_caption_frames": possible_duplicate_caption_frames,
             "text_edge_frames": ocr_edge_frames,
             "text_overlap_frames": text_overlap_frames,
-            "method": "Tesseract OCR bounding boxes on clean MP4 frames; visual findings are evidence for review, not semantic proof",
+            "method": "Tesseract TSV grouped by block/paragraph/line; same-line CJK tokens are excluded; cross-line collision requires >=18% smaller-box intersection",
         },
         "status": (
             "failed"

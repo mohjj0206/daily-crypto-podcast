@@ -1,0 +1,401 @@
+"""Declared text layout telemetry for Revideo scenes.
+
+Coordinates describe the final Revideo 1920x1080 composition in pixel and
+normalized canvas space. Text/background colors are renderer declarations;
+media-backed backgrounds are explicitly marked unknown rather than guessed.
+"""
+import json
+import os
+import re
+
+
+WIDTH = 1920
+HEIGHT = 1080
+DARK_CARD = "rgba(5,12,23,0.97)"
+WHITE = "#ffffff"
+TITLE_COLOR = "#fff4d6"
+
+
+def _clean(value):
+    if value is None:
+        return ""
+    if isinstance(value, (list, tuple)):
+        return "；".join(_clean(item) for item in value if _clean(item))
+    if isinstance(value, dict):
+        for key in ("text", "detail", "label", "title", "value"):
+            if value.get(key) is not None:
+                return _clean(value.get(key))
+    return "\n".join(" ".join(line.split()) for line in str(value).splitlines()).strip()
+
+
+def _rgb(value):
+    value = str(value or "").strip().lower()
+    if value.startswith("#") and len(value) in (4, 7):
+        raw = value[1:]
+        if len(raw) == 3:
+            raw = "".join(char * 2 for char in raw)
+        try:
+            return tuple(int(raw[index:index + 2], 16) / 255.0 for index in (0, 2, 4))
+        except ValueError:
+            return None
+    if value.startswith("rgba("):
+        try:
+            parts = [float(part.strip()) for part in value[5:-1].split(",")]
+            if len(parts) == 4:
+                return tuple(max(0.0, min(1.0, part / 255.0)) for part in parts[:3])
+        except (ValueError, TypeError):
+            return None
+    return None
+
+
+def _luminance(rgb):
+    if rgb is None:
+        return None
+    values = []
+    for channel in rgb:
+        values.append(channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4)
+    return 0.2126 * values[0] + 0.7152 * values[1] + 0.0722 * values[2]
+
+
+def _chart_axis_label(value):
+    label = _clean(value)[:28]
+    iso_date = re.match(r"^\d{4}[-/]([01]\d)[-/]([0-3]\d)$", label)
+    if iso_date:
+        return iso_date.group(1) + "/" + iso_date.group(2)
+    chinese_date = re.match(r"^\d{4}年([01]?\d)月([0-3]?\d)日?$", label)
+    if chinese_date:
+        return chinese_date.group(1).zfill(2) + "/" + chinese_date.group(2).zfill(2)
+    return label if len(label) <= 12 else label[:11] + "…"
+
+
+def _contrast(foreground, background):
+    fg, bg = _luminance(_rgb(foreground)), _luminance(_rgb(background))
+    if fg is None or bg is None:
+        return None
+    lighter, darker = max(fg, bg), min(fg, bg)
+    return round((lighter + 0.05) / (darker + 0.05), 2)
+
+
+def build_revideo_text_layout(scene, slide_index):
+    scene = scene if isinstance(scene, dict) else {}
+    layout = str(scene.get("layout") or "evidence").lower()
+    media_role = str(scene.get("mediaRole") or "native")
+    title = _clean(scene.get("title"))
+    elements = []
+
+    def add(role, text, center_x, center_y, width, height, font_size,
+            color=WHITE, background=DARK_CARD, background_source="declared_card_fill",
+            weight=800, family="Noto Sans CJK TC", line_height=1.2,
+            letter_spacing=0.0, opacity=1.0, text_align="center"):
+        text = _clean(text)
+        if not text:
+            return
+        left, top = center_x + WIDTH / 2 - width / 2, center_y + HEIGHT / 2 - height / 2
+        right, bottom = left + width, top + height
+        ratio = _contrast(color, background)
+        elements.append({
+            "slide": int(slide_index), "role": role, "text": text,
+            "font_family": family, "font_size": int(font_size), "font_weight": int(weight),
+            "line_height": float(line_height), "letter_spacing": float(letter_spacing),
+            "opacity": float(opacity), "text_align": text_align,
+            "text_color": color, "background_color": background,
+            "background_source": background_source,
+            "contrast_ratio": ratio,
+            "contrast_status": "unknown" if ratio is None else "pass" if ratio >= 4.5 else "low",
+            "coordinates_px": {
+                "x": round(center_x + WIDTH / 2, 1), "y": round(center_y + HEIGHT / 2, 1),
+                "width": round(width, 1), "height": round(height, 1),
+            },
+            "bounds_px": {
+                "left": round(left, 1), "top": round(top, 1),
+                "right": round(right, 1), "bottom": round(bottom, 1),
+            },
+            "bounds_normalized": {
+                "left": round(left / WIDTH, 5), "top": round(top / HEIGHT, 5),
+                "right": round(right / WIDTH, 5), "bottom": round(bottom / HEIGHT, 5),
+            },
+        })
+
+    if title and media_role not in ("chart", "notebooklm"):
+        add("title", title, 0, -330, 1640, 130,
+            36 if len(title) > 36 else 42 if len(title) > 28 else 48 if len(title) > 18 else 58,
+            TITLE_COLOR, "#080b12" if media_role == "native" else None,
+            "native_canvas" if media_role == "native" else "media_backdrop_unknown", 900,
+            text_align="left")
+
+    if media_role != "native":
+        caption = _clean(scene.get("body") or scene.get("quote"))
+        if media_role == "broll" and caption:
+            add("media_caption", caption, -600, 175, 1040, 150, 32,
+                WHITE, None, "video_or_image_backdrop_unknown", 750, text_align="left")
+    elif "bar" in layout and len((scene.get("chart") or {}).get("points") or []) >= 2:
+        points = ((scene.get("chart") or {}).get("points") or [])[:5]
+        chart_width = min(1450, len(points) * 245)
+        gap = chart_width / len(points)
+        for index, point in enumerate(points):
+            x = -chart_width / 2 + gap * (index + 0.5)
+            label = _chart_axis_label(point.get("label") or ("項目 " + str(index + 1)))
+            value = _clean(point.get("display") or point.get("value"))[:24]
+            add("chart_label_value", label + "\n" + value,
+                x, 275, gap - 12, 80, 20, "#f7f8fa", "#080b12", "native_canvas", 700)
+    elif ("comparison" in layout or "versus" in layout) and "bar" not in layout:
+        for role, x, heading, values, fallback in (
+            ("comparison_left", -430, scene.get("leftTitle") or "支持因素", scene.get("left") or [], "目前可確認的支持因素"),
+            ("comparison_right", 430, scene.get("rightTitle") or "限制與風險", scene.get("right") or [], "仍需留意的限制與風險"),
+        ):
+            detail = "；".join(_clean(value) for value in values if _clean(value))
+            text = "\n".join(value for value in (_clean(heading), _clean(detail or fallback)) if value)
+            add(role, text, x, 35, 712, 340, 32, WHITE, DARK_CARD, "declared_card_fill")
+        add("comparison_versus", "VS", 0, 35, 120, 100, 58,
+            "#f5c56b", "#080b12", "native_canvas", 900)
+    elif "timeline" in layout:
+        source_items = scene.get("events") or scene.get("steps") or []
+        items = source_items[:4] if source_items else [
+            {"label": "關鍵節點", "detail": scene.get("body") or title}
+        ]
+        span = 1400
+        gap = span / (len(items) - 1) if len(items) > 1 else 0
+        for index, item in enumerate(items):
+            x = -span / 2 + index * gap if len(items) > 1 else 0
+            text = "\n".join(
+                _clean(item.get(key)) for key in ("time", "date", "label", "title", "detail", "value")
+                if _clean(item.get(key))
+            )
+            add("timeline_item", text, x, 130, min(360, gap - 40 if gap else 620), 180, 27,
+                "#f7f8fa", "#080b12", "native_canvas", 700)
+    elif "process" in layout:
+        source_items = scene.get("steps") or scene.get("events") or []
+        items = source_items[:4] if source_items else [
+            {"label": "核心脈絡", "detail": scene.get("body") or title}
+        ]
+        width = 370 if len(items) >= 4 else 470 if len(items) == 3 else 590
+        gap = 28
+        total = len(items) * width + max(0, len(items) - 1) * gap
+        for index, item in enumerate(items):
+            x = -total / 2 + width / 2 + index * (width + gap)
+            has_heading = bool(item.get("label") or item.get("title"))
+            heading = item.get("label") or item.get("title") or item.get("detail") or item.get("value") or "核心步驟"
+            detail = (item.get("detail") or item.get("value") or "") if has_heading else ""
+            text = "\n".join(value for value in (_clean(heading), _clean(detail)) if value)
+            size = 23 if len(text) > 104 else 25 if len(text) > 82 else 28 if len(text) > 60 else 32
+            add("process_card", text, x, 45, width - 48, 280, size)
+            if index < len(items) - 1:
+                add("process_arrow", "›", x + width / 2 + gap / 2, 45, 48, 80, 42,
+                    "#e7b65c", "#080b12", "native_canvas", 900)
+    elif "metric" in layout or layout == "data" or "chart" in layout or "bar" in layout:
+        source_items = scene.get("cards") or []
+        items = source_items[:4] if source_items else [{
+            "label": scene.get("body") or title, "value": "", "detail": scene.get("source") or ""
+        }]
+        width = 370 if len(items) >= 4 else 470 if len(items) == 3 else 590
+        gap = 28
+        total = len(items) * width + max(0, len(items) - 1) * gap
+        for index, item in enumerate(items):
+            x = -total / 2 + width / 2 + index * (width + gap)
+            has_heading = bool(item.get("label") or item.get("title"))
+            heading = item.get("label") or item.get("title") or item.get("value") or item.get("detail") or "關鍵數據"
+            detail = "\n".join(_clean(value) for value in (item.get("value"), item.get("detail")) if _clean(value)) if has_heading else ""
+            text = "\n".join(value for value in (_clean(heading), detail) if value)
+            size = 23 if len(text) > 104 else 25 if len(text) > 82 else 28 if len(text) > 60 else 32
+            add("metric_card", text, x, 35, width - 48, 290, size)
+    elif "evidence" in layout or "news" in layout:
+        quote = _clean(scene.get("quote") or scene.get("title"))
+        supporting = scene.get("supporting") or []
+        support_detail = "\n".join(
+            _clean(item.get("detail") or item.get("value") or item.get("label"))
+            for item in supporting
+            if _clean(item.get("detail") or item.get("value") or item.get("label"))
+        )
+        quote_text = "\n".join(value for value in (quote, _clean(scene.get("source"))) if value)
+        support_text = "\n".join(
+            value for value in ("可核對資料", support_detail or _clean(scene.get("body")) or "依來源資料交叉核對")
+            if value
+        )
+        add("evidence_quote", quote_text, -410, 25, 802, 320, 32)
+        add("evidence_support", support_text, 465, 25, 522, 320, 32)
+    else:
+        quote_text = "\n".join(
+            value for value in (_clean(scene.get("quote") or scene.get("body") or title), _clean(scene.get("source")))
+            if value
+        )
+        add("quote", quote_text, 0, 30, 1372, 320, 32)
+
+    overlap_pairs = []
+    for index, first in enumerate(elements):
+        a = first["bounds_px"]
+        for second in elements[index + 1:]:
+            b = second["bounds_px"]
+            overlap_width = min(a["right"], b["right"]) - max(a["left"], b["left"])
+            overlap_height = min(a["bottom"], b["bottom"]) - max(a["top"], b["top"])
+            if overlap_width <= 0 or overlap_height <= 0:
+                continue
+            intersection = overlap_width * overlap_height
+            area_a = max(1.0, a["width"] * a["height"])
+            area_b = max(1.0, b["width"] * b["height"])
+            ratio = intersection / min(area_a, area_b)
+            if overlap_width >= 4 and overlap_height >= 4 and ratio >= 0.10:
+                overlap_pairs.append({
+                    "first_role": first["role"], "second_role": second["role"],
+                    "first_text": first["text"], "second_text": second["text"],
+                    "overlap_pixels": [round(overlap_width, 1), round(overlap_height, 1)],
+                    "overlap_ratio_of_smaller_box": round(ratio, 3),
+                })
+
+    empty_required = []
+    if media_role == "native":
+        roles = [item.get("role") for item in elements]
+        chart_points = ((scene.get("chart") or {}).get("points") or [])
+        if "bar" in layout and len(chart_points) >= 2:
+            if (
+                roles.count("chart_label_value") < min(5, len(chart_points))
+                or any(not _clean(point.get("display") or point.get("value")) for point in chart_points[:5])
+            ):
+                empty_required.append("chart_missing_label_or_value")
+        elif "comparison" in layout or "versus" in layout:
+            if not any(_clean(value) for value in (scene.get("left") or [])) or not any(_clean(value) for value in (scene.get("right") or [])):
+                empty_required.append("comparison_requires_both_sides")
+            if roles.count("comparison_left") != 1 or roles.count("comparison_right") != 1:
+                empty_required.append("comparison_card_content_missing")
+        elif "timeline" in layout:
+            items = scene.get("events") or scene.get("steps") or []
+            if not items:
+                empty_required.append("timeline_requires_events")
+            if roles.count("timeline_item") < min(4, len(items)):
+                empty_required.append("timeline_contains_empty_item")
+            if any(not any(_clean(item.get(key)) for key in ("label", "title", "detail", "value")) for item in items[:4]):
+                empty_required.append("timeline_event_missing_explanation")
+        elif "process" in layout:
+            items = scene.get("steps") or scene.get("events") or []
+            if not items:
+                empty_required.append("process_requires_steps")
+            if roles.count("process_card") < min(4, len(items)):
+                empty_required.append("process_contains_empty_card")
+        elif "metric" in layout or "chart" in layout or layout == "data" or "bar" in layout:
+            items = scene.get("cards") or []
+            if not items:
+                empty_required.append("metrics_requires_data_cards")
+            if roles.count("metric_card") < min(4, len(items)):
+                empty_required.append("metrics_contains_empty_card")
+            for index, item in enumerate(items[:4]):
+                if not (_clean(item.get("value")) or _clean(item.get("detail"))):
+                    empty_required.append("metric_card_missing_value_or_detail:" + str(index + 1))
+        elif "evidence" in layout or "news" in layout:
+            has_supporting_text = any(
+                any(_clean(item.get(key)) for key in ("detail", "value", "label"))
+                for item in (scene.get("supporting") or [])
+            )
+            if not (has_supporting_text or _clean(scene.get("body"))):
+                empty_required.append("evidence_requires_supporting_content")
+            if roles.count("evidence_quote") != 1 or roles.count("evidence_support") != 1:
+                empty_required.append("evidence_card_content_missing")
+    return {
+        "schema_version": 1, "slide": int(slide_index), "renderer": "revideo",
+        "layout": layout, "media_role": media_role, "elements": elements,
+        "element_count": len(elements),
+        "overlap_count": len(overlap_pairs),
+        "overlap_pairs": overlap_pairs,
+        "empty_required_content": empty_required,
+        "low_contrast_count": sum(item["contrast_status"] == "low" for item in elements),
+        "unknown_contrast_count": sum(item["contrast_status"] == "unknown" for item in elements),
+        "coordinate_space": "1920x1080; coordinates_px x/y are absolute canvas pixel centers",
+        "measurement": "renderer-declared text and geometry; OCR pixel bounds remain in pixel_audit",
+    }
+
+
+def append_layout_summary(audit_path, layout):
+    if not audit_path:
+        return None
+    path = os.path.abspath(audit_path)
+    rows = []
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            for line in handle:
+                if not line.strip():
+                    continue
+                try:
+                    item = json.loads(line)
+                except ValueError:
+                    continue
+                telemetry = item.get("text_layout")
+                if isinstance(telemetry, dict):
+                    rows.append(telemetry)
+    except OSError:
+        rows = []
+    elements = [element for row in rows for element in row.get("elements", [])]
+    summary = {
+        "schema_version": 1, "renderer": "revideo",
+        "slide_count": len(rows), "text_element_count": len(elements),
+        "low_contrast_count": sum(item.get("contrast_status") == "low" for item in elements),
+        "unknown_contrast_count": sum(item.get("contrast_status") == "unknown" for item in elements),
+        "overlap_count": sum(row.get("overlap_count", 0) for row in rows),
+        "empty_content_slide_count": sum(bool(row.get("empty_required_content")) for row in rows),
+        "empty_content_findings": [
+            {"slide": row.get("slide"), "issues": row.get("empty_required_content")}
+            for row in rows if row.get("empty_required_content")
+        ],
+        "slides": [{
+            "slide": row.get("slide"), "layout": row.get("layout"),
+            "element_count": row.get("element_count"),
+            "low_contrast_count": row.get("low_contrast_count"),
+            "unknown_contrast_count": row.get("unknown_contrast_count"),
+            "overlap_count": row.get("overlap_count"),
+            "empty_required_content": row.get("empty_required_content"),
+        } for row in rows],
+    }
+    output = os.path.join(os.path.dirname(path) or ".", "story_slide_layout_summary.json")
+    with open(output, "w", encoding="utf-8") as handle:
+        json.dump(summary, handle, ensure_ascii=False, indent=2)
+        handle.write("\n")
+    return summary
+
+def append_stage_layout_summary():
+    """Aggregate slide_text_layout telemetry across Playwright and Revideo renderers."""
+    timings_path = os.environ.get("PRODUCTION_STAGE_TIMINGS", "production_stage_timings.jsonl")
+    rows = []
+    try:
+        with open(timings_path, "r", encoding="utf-8") as handle:
+            for line in handle:
+                if not line.strip():
+                    continue
+                try:
+                    event = json.loads(line)
+                except ValueError:
+                    continue
+                if event.get("stage") == "slide_text_layout":
+                    rows.append(event.get("details") or {})
+    except OSError:
+        rows = []
+    all_elements = []
+    slide_rows = []
+    for row in rows:
+        elements = row.get("elements") or row.get("text_elements") or []
+        all_elements.extend(elements)
+        slide_rows.append({
+            "slide": row.get("slide"),
+            "renderer": row.get("renderer") or ("playwright" if row.get("text_elements") is not None else "revideo"),
+            "text_element_count": len(elements),
+            "low_contrast_count": int(row.get("low_contrast_count") or sum(
+                item.get("contrast_status") == "low" for item in elements
+            )),
+            "unknown_contrast_count": int(row.get("unknown_contrast_count") or sum(
+                item.get("contrast_status") == "unknown" for item in elements
+            )),
+            "overlap_count": int(row.get("text_overlap_count") or 0),
+            "empty_required_content": row.get("empty_required_content") or [],
+        })
+    summary = {
+        "schema_version": 1,
+        "slide_count": len(slide_rows),
+        "text_element_count": len(all_elements),
+        "low_contrast_count": sum(item["low_contrast_count"] for item in slide_rows),
+        "unknown_contrast_count": sum(item["unknown_contrast_count"] for item in slide_rows),
+        "overlap_count": sum(item["overlap_count"] for item in slide_rows),
+        "empty_content_slide_count": sum(bool(item["empty_required_content"]) for item in slide_rows),
+        "slides": slide_rows,
+        "source": timings_path,
+    }
+    output = "slide_layout_cross_scene_summary.json"
+    with open(output, "w", encoding="utf-8") as handle:
+        json.dump(summary, handle, ensure_ascii=False, indent=2)
+        handle.write("\n")
+    return summary

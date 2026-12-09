@@ -16,6 +16,188 @@ from media.visual_timeline import (
     build_narration_visual_alignment,
 )
 
+def _build_asset_lifecycle(source_assets, audit, timeline):
+    """Join candidate acceptance, selected/downloaded assets, timeline allocation and final scene renders."""
+    assets = {}
+    for item in source_assets or []:
+        asset_id = str(item.get("asset_id") or "").strip()
+        if asset_id:
+            assets.setdefault(asset_id, {"asset_id": asset_id}).update({
+                "provider": item.get("provider"),
+                "title": item.get("title"),
+                "local_file": item.get("local_file"),
+                "asset_type": item.get("asset_type"),
+                "query": item.get("search_query"),
+            })
+    for event in audit or []:
+        asset_id = str(event.get("asset_id") or event.get("id") or "").strip()
+        if not asset_id:
+            continue
+        row = assets.setdefault(asset_id, {"asset_id": asset_id})
+        row.setdefault("provider", event.get("provider"))
+        row.setdefault("title", event.get("title"))
+        row.setdefault("query", event.get("query"))
+        if event.get("event") in ("pixabay_visual_screen", "library_visual_screen"):
+            row["visual_accepted"] = bool((event.get("visual_relevance") or {}).get("accepted"))
+            row["visual_score"] = (event.get("visual_relevance") or {}).get("score")
+            row["rejection_reason"] = (event.get("visual_relevance") or {}).get("reason")
+        elif event.get("event") == "selected":
+            row["selected"] = True
+        elif event.get("event") in ("candidate_rejected", "library_rejected", "metadata_rejected"):
+            row.setdefault("rejection_reason", event.get("reason"))
+        elif event.get("event") == "download_failed":
+            row["download_failed"] = True
+
+    timeline_items = timeline if isinstance(timeline, list) else []
+    for item in timeline_items:
+        source_seconds = item.get("source_asset_seconds") or []
+        if source_seconds:
+            for source in source_seconds:
+                key = str(source.get("asset_id") or "").strip()
+                if not key:
+                    continue
+                row = assets.setdefault(key, {"asset_id": key})
+                try:
+                    seconds = max(0.0, float(source.get("segment_seconds") or 0))
+                except (TypeError, ValueError):
+                    seconds = 0.0
+                row["timeline_allocated_seconds"] = round(
+                    float(row.get("timeline_allocated_seconds") or 0) + seconds, 3
+                )
+                row["timeline_segments"] = int(row.get("timeline_segments") or 0) + 1
+        else:
+            ids = item.get("asset_ids") or ([item.get("asset_id")] if item.get("asset_id") else [])
+            seconds = item.get("playback_seconds", item.get("duration", item.get("segment_seconds", 0)))
+            try:
+                seconds = max(0.0, float(seconds or 0))
+            except (TypeError, ValueError):
+                seconds = 0.0
+            for asset_id in ids:
+                key = str(asset_id or "").strip()
+                if key:
+                    row = assets.setdefault(key, {"asset_id": key})
+                    row["timeline_allocated_seconds"] = round(
+                        float(row.get("timeline_allocated_seconds") or 0) + seconds, 3
+                    )
+                    row["timeline_segments"] = int(row.get("timeline_segments") or 0) + 1
+
+    lifecycle_events = []
+    timings_path = os.environ.get("PRODUCTION_STAGE_TIMINGS", "production_stage_timings.jsonl")
+    try:
+        with open(timings_path, "r", encoding="utf-8") as handle:
+            for line in handle:
+                if not line.strip():
+                    continue
+                try:
+                    event = json.loads(line)
+                except ValueError:
+                    continue
+                if event.get("stage") == "broll_scene_asset_lifecycle":
+                    lifecycle_events.append(event.get("details") or {})
+    except OSError:
+        pass
+    for event in lifecycle_events:
+        accepted_downloaded = event.get("accepted_downloaded_assets") or []
+        source_by_id = {
+            str(item.get("asset_id") or ""): item
+            for item in accepted_downloaded if item.get("asset_id")
+        }
+        for asset_id in event.get("asset_ids") or []:
+            key = str(asset_id or "").strip()
+            if not key:
+                continue
+            row = assets.setdefault(key, {"asset_id": key})
+            source = source_by_id.get(key) or {}
+            if source:
+                row["downloaded"] = bool(source.get("local_file"))
+                row["local_file"] = row.get("local_file") or source.get("local_file")
+                row["provider"] = row.get("provider") or source.get("provider")
+                row["asset_type"] = row.get("asset_type") or source.get("asset_type")
+                row["visual_relevance"] = source.get("visual_relevance")
+            if event.get("final_rendered"):
+                row["final_rendered"] = True
+                row["rendered_scene_count"] = int(row.get("rendered_scene_count") or 0) + 1
+                try:
+                    source_seconds = max(0.0, float(source.get("segment_seconds") or 0))
+                except (TypeError, ValueError):
+                    source_seconds = 0.0
+                row["rendered_seconds"] = round(
+                    float(row.get("rendered_seconds") or 0) + source_seconds, 3
+                )
+    render_rows = []
+    timings_path = os.environ.get("PRODUCTION_STAGE_TIMINGS", "production_stage_timings.jsonl")
+    try:
+        with open(timings_path, "r", encoding="utf-8") as handle:
+            for line in handle:
+                if not line.strip():
+                    continue
+                try:
+                    event = json.loads(line)
+                except ValueError:
+                    continue
+                if event.get("stage") == "broll_scene_render_result":
+                    render_rows.append(event.get("details") or {})
+    except OSError:
+        pass
+    rendered_by_file = {}
+    for event in render_rows:
+        filename = str(event.get("rendered_asset") or "").strip()
+        if filename and event.get("rendered_source") == "broll":
+            rendered_by_file[filename] = rendered_by_file.get(filename, 0.0) + float(
+                event.get("rendered_seconds") or 0.0
+            )
+    for row in assets.values():
+        filename = str(row.get("local_file") or "").strip()
+        rendered_seconds = float(row.get("rendered_seconds") or 0.0)
+        row["downloaded"] = bool(row.get("downloaded") or (filename and not row.get("download_failed")))
+        row["timeline_allocated_seconds"] = round(float(row.get("timeline_allocated_seconds") or 0), 3)
+        row["rendered_seconds"] = round(rendered_seconds, 3)
+        row["final_rendered"] = bool(row.get("final_rendered") or rendered_seconds > 0)
+        row["accepted"] = bool(row.get("visual_accepted") or row.get("selected"))
+        row["unused_after_acceptance"] = bool(
+            row["accepted"] and row["downloaded"]
+            and row["timeline_allocated_seconds"] <= 0 and not row["final_rendered"]
+        )
+        row["status"] = (
+            "rendered" if row["final_rendered"] else
+            "allocated_not_rendered" if row["timeline_allocated_seconds"] > 0 else
+            "downloaded_not_allocated" if row["downloaded"] else
+            "accepted_not_downloaded" if row["accepted"] else
+            "rejected" if row.get("rejection_reason") else "observed"
+        )
+    rows = sorted(assets.values(), key=lambda item: item["asset_id"])
+    visual_screen_events = [
+        event for event in (audit or [])
+        if event.get("event") in ("pixabay_visual_screen", "library_visual_screen")
+    ]
+    return {
+        "schema_version": 1,
+        "visual_screen_event_count": len(visual_screen_events),
+        "visual_accepted_event_count": sum(
+            bool((event.get("visual_relevance") or {}).get("accepted"))
+            for event in visual_screen_events
+        ),
+        "visual_rejected_event_count": sum(
+            not bool((event.get("visual_relevance") or {}).get("accepted"))
+            for event in visual_screen_events
+        ),
+        "selected_event_count": sum(event.get("event") == "selected" for event in (audit or [])),
+        "download_failed_event_count": sum(event.get("event") == "download_failed" for event in (audit or [])),
+        "asset_count": len(rows),
+        "accepted_count": sum(bool(item.get("accepted")) for item in rows),
+        "downloaded_count": sum(bool(item.get("downloaded")) for item in rows),
+        "timeline_allocated_count": sum(item.get("timeline_allocated_seconds", 0) > 0 for item in rows),
+        "final_rendered_count": sum(bool(item.get("final_rendered")) for item in rows),
+        "unused_after_acceptance_count": sum(bool(item.get("unused_after_acceptance")) for item in rows),
+        "timeline_allocated_seconds": round(sum(item.get("timeline_allocated_seconds", 0) for item in rows), 3),
+        "final_rendered_seconds": round(sum(item.get("rendered_seconds", 0) for item in rows), 3),
+        "assets": rows,
+        "render_event_count": len(render_rows),
+        "scene_lifecycle_event_count": len(lifecycle_events),
+        "render_event_source": timings_path,
+    }
+
+
 def build_broll_report(
     engine,
     pipeline,
@@ -59,6 +241,7 @@ def build_broll_report(
         ),
     }
     if timeline is not None:
+        report["asset_lifecycle"] = _build_asset_lifecycle(sources, audit, timeline)
         report["timeline"] = timeline
         visual_timeline = normalize_visual_timeline(timeline)
         report["visual_timeline_schema_version"] = 1

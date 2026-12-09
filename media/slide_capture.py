@@ -418,6 +418,8 @@ def capture_slide_video(
                 unknown_contrast_count=typography.get("unknown_contrast_count", 0),
                 layout_audit_path="daily_slide_layout_audit.jsonl",
             )
+            from media.slide_layout_telemetry import append_stage_layout_summary
+            append_stage_layout_summary()
             if not layout_audit["passed"]:
                 raise RuntimeError(
                     f"Slide {idx} failed final layout verification; "

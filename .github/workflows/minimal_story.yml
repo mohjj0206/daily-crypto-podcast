@@ -178,6 +178,8 @@ jobs:
             story_visual_timeline.json
             story_layout_audit.json
             story_slide_layout_audit.jsonl
+            story_slide_layout_summary.json
+            slide_layout_cross_scene_summary.json
             story_design_audit.json
             story_editorial_audit.json
             mini_story_research_assist.json

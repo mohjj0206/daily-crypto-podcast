@@ -112,10 +112,15 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_
         design.get("right_points") or design.get("right") or scene.get("right_points")
         or ([scene.get("compare_risk")] if scene.get("compare_risk") else [])
     )
-    if isinstance(lines, list):
-        if not left and len(lines) >= 2:
+    if isinstance(lines, list) and len(lines) >= 2:
+        # A two-point comparison is a valid left/right pair; do not populate
+        # only the left card and leave the right container as generic filler.
+        if not left and not right:
+            split_at = max(1, (len(lines) + 1) // 2)
+            left, right = lines[:split_at], lines[split_at:]
+        elif not left:
             left = lines[:2]
-        if not right and len(lines) >= 4:
+        elif not right and len(lines) >= 4:
             right = lines[2:4]
     supporting_source = design.get("supporting_points")
     if not supporting_source:
@@ -305,14 +310,16 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
     )
     output_path = str(Path(output_path).resolve())
     Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+    scene_payload = _scene_payload(scene_data, target_duration, media_url, reveal_seconds, media_role)
     payload = {
-        "scene": _scene_payload(
-            scene_data, target_duration, media_url, reveal_seconds, media_role
-        ),
-        "duration": target_duration,
-        "output": output_path,
-        "chromium": _chromium_path(),
+        "scene": scene_payload, "duration": target_duration,
+        "output": output_path, "chromium": _chromium_path(),
     }
+    from media.production_telemetry import record_stage
+    record_stage("broll_timeline_allocation", target_duration,
+        slide=int(slide_index) + 1, requested_asset=os.path.basename(broll_path) if broll_path else None,
+        selected_source=media_role,
+        allocated_seconds=round(target_duration if media_role == "broll" else 0.0, 3))
     engine_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(
         mode="w", encoding="utf-8", suffix=".json",
@@ -418,16 +425,38 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
     layout = _layout(slide if isinstance(slide, dict) else {})
     title_text = _text(scene_data.get("title") or scene_data.get("big"), 90)
     from media.revideo_visual_audit import audit_revideo_pixels
+    from media.slide_layout_telemetry import build_revideo_text_layout, append_layout_summary
+    text_layout = build_revideo_text_layout(scene_payload, int(slide_index) + 1)
     pixel_audit = audit_revideo_pixels(
         output_path, actual_frames / float(fps), media_role=media_role,
     )
     pixel_audit_available = bool(pixel_audit.get("available"))
+    record_stage("slide_text_layout", 0, slide=int(slide_index) + 1, renderer="revideo",
+        element_count=text_layout["element_count"], elements=text_layout["elements"],
+        low_contrast_count=text_layout["low_contrast_count"],
+        unknown_contrast_count=text_layout["unknown_contrast_count"],
+        text_overlap_count=text_layout["overlap_count"],
+        text_overlap_pairs=text_layout["overlap_pairs"],
+        empty_required_content=text_layout["empty_required_content"])
+    from media.slide_layout_telemetry import append_stage_layout_summary
+    append_stage_layout_summary()
     if not pixel_audit_available:
+        unavailable_audit = {
+            "slide": int(slide_index), "passed": False, "renderer": "revideo",
+            "layout": layout, "title": title_text, "media_role": media_role,
+            "pixel_audit": pixel_audit, "text_layout": text_layout,
+        }
+        if audit_path:
+            audit_directory = os.path.dirname(os.path.abspath(audit_path))
+            os.makedirs(audit_directory, exist_ok=True)
+            with open(audit_path, "a", encoding="utf-8") as audit_file:
+                audit_file.write(json.dumps(unavailable_audit, ensure_ascii=False) + "\n")
+            append_layout_summary(audit_path, text_layout)
         raise RuntimeError(
             "Revideo production pixel audit is unavailable; refusing to publish an unverified scene: "
             + ", ".join(pixel_audit.get("warnings", []))
         )
-    if pixel_audit.get("passed") is not True:
+    if pixel_audit.get("passed") is not True or text_layout.get("empty_required_content"):
         # Persist the failed frame evidence before raising. Previously this branch
         # raised before the normal audit JSONL write, leaving only warning names in
         # Actions logs and making the root cause impossible to diagnose afterwards.
@@ -440,6 +469,7 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
             "title": title_text,
             "media_role": media_role,
             "pixel_audit": pixel_audit,
+            "text_layout": text_layout,
         }
         failure_line = "[REVIDEO_PIXEL_AUDIT_FAILURE] " + json.dumps(
             failure_audit, ensure_ascii=False
@@ -450,6 +480,7 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
             os.makedirs(audit_directory, exist_ok=True)
             with open(audit_path, "a", encoding="utf-8") as audit_file:
                 audit_file.write(json.dumps(failure_audit, ensure_ascii=False) + "\n")
+            append_layout_summary(audit_path, text_layout)
         audit_summary = {
             "warnings": pixel_audit.get("warnings", []),
             "text_bbox": pixel_audit.get("text_bbox"),
@@ -459,9 +490,9 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
             "ocr_text_items": (pixel_audit.get("ocr_text_items") or [])[:12],
         }
         raise RuntimeError(
-            "Revideo production pixel audit failed for slide {}: {}".format(
+            "Revideo production visual/content audit failed for slide {}: {}".format(
                 slide_index, ", ".join(pixel_audit.get("warnings", [])) or "rendered text/geometry validation failed"
-            ) + " | evidence=" + json.dumps(audit_summary, ensure_ascii=False)
+            ) + " | empty_content=" + json.dumps(text_layout.get("empty_required_content") or [], ensure_ascii=False) + " | evidence=" + json.dumps(audit_summary, ensure_ascii=False)
         )
     overflow_details = [
         {"code": warning, "message": warning}
@@ -474,6 +505,7 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
     ]
     title_font_size = 36 if len(title_text) > 36 else 42 if len(title_text) > 28 else 48 if len(title_text) > 18 else 58
     audit = {
+        "text_layout": text_layout,
         "slide": int(slide_index),
         "passed": pixel_audit.get("passed") is not False,
         "renderer": "revideo",
@@ -535,6 +567,19 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
     if audit_path:
         with open(audit_path, "a", encoding="utf-8") as audit_file:
             audit_file.write(json.dumps(audit, ensure_ascii=False) + "\n")
+        summary = append_layout_summary(audit_path, text_layout)
+        if summary is not None:
+            record_stage("slide_layout_cross_scene_summary", 0,
+                slide_count=summary["slide_count"],
+                text_element_count=summary["text_element_count"],
+                low_contrast_count=summary["low_contrast_count"],
+                unknown_contrast_count=summary["unknown_contrast_count"],
+                empty_content_slide_count=summary["empty_content_slide_count"])
+    record_stage("broll_scene_render_result", 0, slide=int(slide_index) + 1,
+        requested_asset=os.path.basename(broll_path) if broll_path else None,
+        rendered_source=media_role, rendered_asset=os.path.basename(source_media) if source_media else None,
+        rendered_seconds=round(actual_frames / float(fps), 3) if media_role == "broll" else 0.0,
+        output=os.path.basename(output_path))
     print("[STORY_SLIDE_LAYOUT_AUDIT] " + json.dumps(audit, ensure_ascii=False))
     from media.production_telemetry import record_stage
     elapsed = time.monotonic() - started

@@ -68,6 +68,7 @@ from media.story_visual_query import (
 from media.crypto_visuals import build_coin_badges_html, coin_icon_credit
 from media.story_capture import render_slide_video, _story_frame_count, _story_frame_counts, concat_story_segments
 from media.revideo_renderer import REVIDEO_RENDERER_VERSION
+from media.production_telemetry import record_stage
 from media.avatar_compositor import (mux_speaker_avatars as _mux_speaker_avatars, mux_vertical_speaker_avatars as _mux_vertical_speaker_avatars)
 
 from scripts.content_integrity import build_integrity_report, write_integrity_report, update_integrity_report
@@ -820,6 +821,7 @@ def render_main_story(story, production_core=None):
             broll_manifest = []
             write_visual_usage_report("mini_story", broll_manifest, status="in_progress")
             broll_reel_metrics = {}
+            broll_reel_assets = {}
             # B-roll manifest timestamps must share the narration clock. The first
             # slide starts after the intro; zero-based B-roll time shifts every
             # scene early and makes the final narration appear visually uncovered.
@@ -1125,6 +1127,15 @@ def render_main_story(story, production_core=None):
                         cached_broll_record.get("asset")
                         if cached_entry else os.path.basename(broll_path) if broll_path else None
                     ),
+                    "asset_ids": scene_asset_ids or list(cached_broll_record.get("asset_ids") or []),
+                    "source_asset_seconds": (
+                        [{
+                            "asset_id": asset.get("asset_id"),
+                            "segment_seconds": round(float(asset.get("segment_seconds") or 0.0), 3),
+                            "asset_type": asset.get("asset_type"),
+                        } for asset in scene_assets]
+                        if scene_assets else list(cached_broll_record.get("source_asset_seconds") or [])
+                    ),
                     "composition": item["page"].get("composition", "full_bleed"),
                     "status": "checking",
                     "decision": "reuse_cached_scene" if cached_entry else "keep_selected_visual",
@@ -1216,6 +1227,7 @@ def render_main_story(story, production_core=None):
                 slide_videos.append(out)
                 pixabay_video_seconds = 0.0
                 pixabay_image_seconds = 0.0
+                scene_assets = []
                 if cached_entry:
                     try:
                         pixabay_video_seconds = max(0.0, float(cached_broll_record.get("pixabay_video_seconds") or 0.0))
@@ -1228,6 +1240,7 @@ def render_main_story(story, production_core=None):
                     if cached_metrics:
                         pixabay_video_seconds = cached_metrics["video_seconds"]
                         pixabay_image_seconds = cached_metrics["image_seconds"]
+                        scene_assets = list(broll_reel_assets.get(reel_key) or [])
                     else:
                         scene_assets = production_core.get_broll_manifest()[broll_manifest_start:]
                         for asset in scene_assets:
@@ -1243,11 +1256,37 @@ def render_main_story(story, production_core=None):
                             "video_seconds": pixabay_video_seconds,
                             "image_seconds": pixabay_image_seconds,
                         }
+                        broll_reel_assets[reel_key] = list(scene_assets)
                 # Full-bleed footage now remains on screen for the entire scene.
                 # A short source clip is looped by the renderer; it is not replaced
                 # by a static/native card after the first few seconds.
                 pixabay_seconds = segment_duration if broll_path else 0.0
                 native_fallback_seconds = max(0.0, segment_duration - pixabay_seconds)
+                scene_asset_ids = [
+                    str(asset.get("asset_id") or "") for asset in scene_assets
+                    if str(asset.get("asset_id") or "")
+                ]
+                if cached_entry:
+                    scene_asset_ids = list(cached_broll_record.get("asset_ids") or [])
+                record_stage(
+                    "broll_scene_asset_lifecycle", 0,
+                    slide=scene_number, query=page_broll_query or "",
+                    selected_reel=os.path.basename(broll_path) if broll_path else None,
+                    accepted_downloaded_assets=[{
+                        "asset_id": asset.get("asset_id"),
+                        "provider": asset.get("provider"),
+                        "local_file": asset.get("local_file"),
+                        "asset_type": asset.get("asset_type"),
+                        "segment_seconds": asset.get("segment_seconds"),
+                        "visual_relevance": asset.get("visual_relevance"),
+                    } for asset in scene_assets],
+                    asset_ids=scene_asset_ids,
+                    timeline_allocated_seconds=round(pixabay_seconds, 3),
+                    final_rendered=bool(broll_path and has_broll_visual),
+                    final_rendered_asset=os.path.basename(broll_path) if broll_path and has_broll_visual else None,
+                    native_fallback_seconds=round(native_fallback_seconds, 3),
+                    preflight_decision=scene_record.get("decision"),
+                )
                 broll_asset_extension = (
                     os.path.splitext(str(broll_path or ""))[1].lower()
                 )

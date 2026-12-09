@@ -208,6 +208,7 @@ jobs:
             daily_voice_delivery_audit.json
             production_learning_report.json
             production_stage_timings.jsonl
+            slide_layout_cross_scene_summary.json
             ai_provider_usage.jsonl
             production_telemetry_summary.json
             main_host_reactions.json
