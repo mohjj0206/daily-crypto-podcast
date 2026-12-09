@@ -128,7 +128,7 @@ class BookDeepDivePreflightTests(unittest.TestCase):
     def test_selected_book_cover_is_composed_into_episode_thumbnail(self):
         import tempfile
         from unittest.mock import patch
-        from PIL import Image
+        from PIL import Image, ImageFont
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
