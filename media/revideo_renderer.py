@@ -344,6 +344,9 @@ def _manual_asset_schedule(manual_assets, duration):
         length = max(0.5, min(float(item.get("duration_seconds") or 8), total - start))
         rows.append({"asset": dict(item), "start": start, "end": start + length, "duration": length})
     rows.sort(key=lambda row: (row["start"], str(row["asset"].get("id") or "")))
+    positions = {str(row["asset"].get("position") or "right") for row in rows}
+    if len(positions) > 1:
+        raise ValueError("同一幕的多筆人工素材必須使用相同左右位置；請統一設定為左側或右側")
     for previous, current in zip(rows, rows[1:]):
         if current["start"] < previous["end"] - 0.05:
             raise ValueError(
