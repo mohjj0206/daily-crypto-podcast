@@ -193,8 +193,13 @@ CINEMATIC_STORY_CSS = r"""
   border:0!important; border-radius:0!important;
   background:rgba(3,10,24,.42)!important; backdrop-filter:blur(4px);
 }
+@keyframes bookManualImageWindow { 0%,100% { opacity:0; } 3%,97% { opacity:1; } }
+.book-manual-image-window { animation-fill-mode:both!important; }
+.book-manual-image-window.book-manual-image--left { order:-1; }
+.book-manual-image-window.book-manual-fit-cover .visual-panel__media img { object-fit:cover!important; }
 @media (prefers-reduced-motion: reduce) {
   .stage .broll-image { animation:none!important; }
+  .book-manual-image-window { animation:none!important; opacity:1!important; }
 }
 """
 
@@ -458,6 +463,10 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
     reveal_json = json.dumps([round(x, 3) for x in reveal_seconds])
     notebooklm_slide_path = slide.get("notebooklm_slide_path")
     visual_asset = resolve_story_visual_asset(slide, broll_path)
+    manual_image = slide.get("book_manual_image") if isinstance(slide.get("book_manual_image"), dict) else None
+    manual_path = str((manual_image or {}).get("path") or "").strip()
+    if manual_path and os.path.isfile(manual_path) and os.path.getsize(manual_path) > 0:
+        visual_asset = {"path": manual_path, "source": "book_manual", "visual_type": "photo", "reason": "Episode-authored image takes priority over automatic B-roll"}
     selected_visual_path = visual_asset["path"]
     visual_type = visual_asset["visual_type"]
     layout_variant = resolve_story_layout_variant(slide)
@@ -472,7 +481,7 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
     # only when the editorial plan explicitly asks for it on non-chart scenes.
     use_visual_panel = (
         bool(selected_visual_path) and (
-            composition == "split_panel" or visual_asset["source"] == "notebooklm_studio"
+            composition == "split_panel" or visual_asset["source"] in {"notebooklm_studio", "book_manual"}
         )
         and layout_variant in {"comparison", "evidence", "process", "timeline", "quote", "metrics", "data"}
         and not chart_markup
@@ -490,6 +499,22 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
         )
         if use_visual_panel else ""
     )
+    if visual_panel_markup and visual_asset["source"] == "book_manual":
+        start = (manual_image or {}).get("start_seconds")
+        if start is None:
+            start = float((manual_image or {}).get("start_fraction") or 0) * float(slide_duration)
+        duration = float((manual_image or {}).get("duration_seconds") or 8)
+        classes = ["book-manual-image-window"]
+        if (manual_image or {}).get("position") == "left":
+            classes.append("book-manual-image--left")
+        if (manual_image or {}).get("fit") == "cover":
+            classes.append("book-manual-fit-cover")
+        style = f"animation:bookManualImageWindow {duration:.3f}s linear {float(start):.3f}s both;"
+        visual_panel_markup = visual_panel_markup.replace(
+            '<aside class="visual-panel',
+            '<aside class="visual-panel ' + " ".join(classes) + '" style="' + style + '"',
+            1,
+        )
     background_markup = (
         _broll_background_html(broll_path)
         if broll_path and not visual_panel_markup else ""
