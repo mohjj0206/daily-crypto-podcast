@@ -110,35 +110,50 @@ def build_revideo_text_layout(scene, slide_index):
         if media_role == "broll" and caption:
             add("media_caption", caption, -600, 175, 1040, 150, 32,
                 WHITE, None, "video_or_image_backdrop_unknown", 750)
-    elif layout in ("comparison", "versus", "versus_split") or "comparison" in layout:
-        for role, x, heading, values, accent in (
-            ("comparison_left", -430, scene.get("leftTitle"), scene.get("left") or [], "#36bfa5"),
-            ("comparison_right", 430, scene.get("rightTitle"), scene.get("right") or [], "#e77d67"),
+    elif "comparison" in layout or "versus" in layout:
+        for role, x, heading, values, fallback in (
+            ("comparison_left", -430, scene.get("leftTitle") or "支持因素", scene.get("left") or [], "目前可確認的支持因素"),
+            ("comparison_right", 430, scene.get("rightTitle") or "限制與風險", scene.get("right") or [], "仍需留意的限制與風險"),
         ):
-            text = "\n".join([_clean(heading)] + [_clean(value) for value in values if _clean(value)])
+            detail = "；".join(_clean(value) for value in values if _clean(value))
+            text = "\n".join(value for value in (_clean(heading), _clean(detail or fallback)) if value)
             add(role, text, x, 35, 712, 340, 32, WHITE, DARK_CARD, "declared_card_fill")
+        add("comparison_versus", "VS", 0, 35, 120, 100, 58,
+            "#f5c56b", "#080b12", "native_canvas", 900)
     elif "timeline" in layout:
-        items = scene.get("events") or scene.get("steps") or []
-        values = items[:4] if items else [{"label": "關鍵節點", "detail": scene.get("body") or title}]
+        source_items = scene.get("events") or scene.get("steps") or []
+        items = source_items[:4] if source_items else [
+            {"label": "關鍵節點", "detail": scene.get("body") or title}
+        ]
         span = 1400
         gap = span / (len(items) - 1) if len(items) > 1 else 0
-        for index, item in enumerate(items[:4]):
+        for index, item in enumerate(items):
             x = -span / 2 + index * gap if len(items) > 1 else 0
-            text = "\n".join(_clean(item.get(key)) for key in ("time", "label", "detail") if _clean(item.get(key)))
-            add("timeline_item", text, x, 130, min(360, gap - 40 if gap else 620), 180, 27)
+            text = "\n".join(
+                _clean(item.get(key)) for key in ("time", "date", "label", "title", "detail", "value")
+                if _clean(item.get(key))
+            )
+            add("timeline_item", text, x, 130, min(360, gap - 40 if gap else 620), 180, 27,
+                "#f7f8fa", "#080b12", "native_canvas", 700)
     elif "process" in layout:
         source_items = scene.get("steps") or scene.get("events") or []
-        items = source_items[:4] if source_items else [{"label": "核心脈絡", "detail": scene.get("body") or title}]
+        items = source_items[:4] if source_items else [
+            {"label": "核心脈絡", "detail": scene.get("body") or title}
+        ]
         width = 370 if len(items) >= 4 else 470 if len(items) == 3 else 590
         gap = 28
         total = len(items) * width + max(0, len(items) - 1) * gap
         for index, item in enumerate(items):
             x = -total / 2 + width / 2 + index * (width + gap)
-            heading = item.get("label") or item.get("title") or item.get("detail") or item.get("value")
-            detail = item.get("detail") or item.get("value") if item.get("label") or item.get("title") else ""
+            has_heading = bool(item.get("label") or item.get("title"))
+            heading = item.get("label") or item.get("title") or item.get("detail") or item.get("value") or "核心步驟"
+            detail = (item.get("detail") or item.get("value") or "") if has_heading else ""
             text = "\n".join(value for value in (_clean(heading), _clean(detail)) if value)
             size = 23 if len(text) > 104 else 25 if len(text) > 82 else 28 if len(text) > 60 else 32
             add("process_card", text, x, 45, width - 48, 280, size)
+            if index < len(items) - 1:
+                add("process_arrow", "›", x + width / 2 + gap / 2, 45, 48, 80, 42,
+                    "#e7b65c", "#080b12", "native_canvas", 900)
     elif "metric" in layout or layout == "data" or "chart" in layout or "bar" in layout:
         chart = (scene.get("chart") or {}).get("points") or []
         if "bar" in layout and len(chart) >= 2:
@@ -146,8 +161,9 @@ def build_revideo_text_layout(scene, slide_index):
             gap = width / len(chart)
             for index, point in enumerate(chart[:5]):
                 x = -width / 2 + gap * (index + 0.5)
-                add("chart_label_value", _clean(point.get("label")) + "\n" + _clean(point.get("display") or point.get("value")),
-                    x, 275, gap - 12, 80, 20, WHITE, None, "native_canvas", 700)
+                add("chart_label_value",
+                    _clean(point.get("label")) + "\n" + _clean(point.get("display") or point.get("value")),
+                    x, 275, gap - 12, 80, 20, "#f7f8fa", "#080b12", "native_canvas", 700)
         else:
             source_items = scene.get("cards") or []
             items = source_items[:4] if source_items else [{
@@ -158,19 +174,32 @@ def build_revideo_text_layout(scene, slide_index):
             total = len(items) * width + max(0, len(items) - 1) * gap
             for index, item in enumerate(items):
                 x = -total / 2 + width / 2 + index * (width + gap)
-                heading = item.get("label") or item.get("title") or item.get("value") or item.get("detail")
-                detail = "\n".join(_clean(value) for value in (item.get("value"), item.get("detail")) if _clean(value))
+                has_heading = bool(item.get("label") or item.get("title"))
+                heading = item.get("label") or item.get("title") or item.get("value") or item.get("detail") or "關鍵數據"
+                detail = "\n".join(_clean(value) for value in (item.get("value"), item.get("detail")) if _clean(value)) if has_heading else ""
                 text = "\n".join(value for value in (_clean(heading), detail) if value)
                 size = 23 if len(text) > 104 else 25 if len(text) > 82 else 28 if len(text) > 60 else 32
                 add("metric_card", text, x, 35, width - 48, 290, size)
     elif "evidence" in layout or "news" in layout:
         quote = _clean(scene.get("quote") or scene.get("title"))
         supporting = scene.get("supporting") or []
-        support_text = "\n".join(_clean(item.get("detail") or item.get("value") or item.get("label")) for item in supporting if _clean(item.get("detail") or item.get("value") or item.get("label")))
-        add("evidence_quote", quote, -410, 25, 802, 320, 32)
-        add("evidence_support", support_text or _clean(scene.get("body")), 465, 25, 522, 320, 32)
+        support_detail = "\n".join(
+            _clean(item.get("detail") or item.get("value") or item.get("label"))
+            for item in supporting
+            if _clean(item.get("detail") or item.get("value") or item.get("label"))
+        )
+        quote_text = "\n".join(value for value in (quote, _clean(scene.get("source"))) if value)
+        support_text = "\n".join(
+            value for value in ("可核對資料", support_detail or _clean(scene.get("body")) or "依來源資料交叉核對")
+            if value
+        )
+        add("evidence_quote", quote_text, -410, 25, 802, 320, 32)
+        add("evidence_support", support_text, 465, 25, 522, 320, 32)
     else:
-        quote_text = "\\n".join(value for value in (_clean(scene.get("quote") or scene.get("body") or title), _clean(scene.get("source"))) if value)
+        quote_text = "\n".join(
+            value for value in (_clean(scene.get("quote") or scene.get("body") or title), _clean(scene.get("source")))
+            if value
+        )
         add("quote", quote_text, 0, 30, 1372, 320, 32)
 
     overlap_pairs = []
