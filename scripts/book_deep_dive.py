@@ -614,46 +614,50 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
 
 
 def _materialize_pixabay_assets(package: dict, workspace: Path) -> list[dict]:
-    """Resolve Pixabay page URLs into short-lived files inside the isolated render workspace."""
+    """Resolve every explicitly selected Pixabay clip into the isolated render workspace."""
     from scripts.pixabay_manual_video import materialize_pixabay_video
 
     api_key = (os.environ.get("PIXABAY_API_KEY") or "").strip()
     downloads = []
+    episode_id = str(package.get("episode_id") or "")
     for index, slide in enumerate((package.get("story") or {}).get("slides") or []):
-        manual = slide.get("book_manual_image")
-        if not isinstance(manual, dict) or not manual.get("source_url"):
-            continue
-        relative = str(manual.get("path") or "").strip()
-        if not relative.startswith(f"assets/book_deep_dive/{package.get('episode_id')}/"):
-            raise ValueError("Pixabay 手動影片的暫存路徑不在本集素材目錄")
-        output_path = (workspace / relative).resolve()
-        allowed_root = (workspace / "assets" / "book_deep_dive").resolve()
-        if allowed_root not in output_path.parents:
-            raise ValueError("Pixabay 手動影片暫存路徑越界")
-        metadata = materialize_pixabay_video(
-            manual["source_url"],
-            output_path,
-            api_key,
-            ROOT / ".cache" / "pixabay_manual_video",
-        )
-        manual["path"] = relative
-        manual["pixabay_metadata"] = {
-            key: metadata.get(key)
-            for key in ("pixabay_id", "quality", "size_bytes", "title", "creator", "duration_seconds", "license_name", "license_url")
-        }
-        downloads.append({
-            "slide": index,
-            "id": manual.get("id"),
-            "source_url": manual.get("source_url"),
-            **manual["pixabay_metadata"],
-            "status": "downloaded_to_temporary_workspace",
-        })
-        print(
-            f"[Book Deep Dive] Pixabay 素材已暫存：{manual.get('id')} "
-            f"({metadata.get('size_bytes', 0) // 1024} KB; {metadata.get('quality')})"
-        )
+        manual_assets = slide.get("manual_visual_assets")
+        if not isinstance(manual_assets, list):
+            legacy = slide.get("book_manual_image")
+            manual_assets = [legacy] if isinstance(legacy, dict) else []
+        for manual in manual_assets:
+            if not isinstance(manual, dict) or not manual.get("source_url"):
+                continue
+            relative = str(manual.get("path") or "").strip()
+            if not relative.startswith(f"assets/book_deep_dive/{episode_id}/"):
+                raise ValueError("Pixabay 手動影片的暫存路徑不在本集素材目錄")
+            output_path = (workspace / relative).resolve()
+            allowed_root = (workspace / "assets" / "book_deep_dive").resolve()
+            if allowed_root not in output_path.parents:
+                raise ValueError("Pixabay 手動影片暫存路徑越界")
+            metadata = materialize_pixabay_video(
+                manual["source_url"],
+                output_path,
+                api_key,
+                ROOT / ".cache" / "pixabay_manual_video",
+            )
+            manual["path"] = relative
+            manual["pixabay_metadata"] = {
+                key: metadata.get(key)
+                for key in ("pixabay_id", "quality", "size_bytes", "title", "creator", "duration_seconds", "license_name", "license_url")
+            }
+            downloads.append({
+                "slide": index,
+                "id": manual.get("id"),
+                "source_url": manual.get("source_url"),
+                **manual["pixabay_metadata"],
+                "status": "downloaded_to_temporary_workspace",
+            })
+            print(
+                f"[Book Deep Dive] Pixabay 素材已暫存：{manual.get('id')} "
+                f"({metadata.get('size_bytes', 0) // 1024} KB; {metadata.get('quality')})"
+            )
     return downloads
-
 
 def render() -> dict:
     package, report = prepare()

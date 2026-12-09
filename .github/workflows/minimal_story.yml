@@ -91,6 +91,13 @@ jobs:
           restore-keys: |
             clip-vit-b32-laion-v1-
 
+      - name: Restore Pixabay manual video metadata cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/pixabay_manual_video
+          key: pixabay-manual-video-v1-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            pixabay-manual-video-v1-${{ runner.os }}-
 
       - name: Build minimal story
         id: build_video
@@ -208,10 +215,19 @@ jobs:
             visual_quality_2_report.json
             visual_qa_frames/
             story_scene_preflight.json
+            mini_story_manual_asset_audit.json
+            manual_visual_schedule_audit.json
             story_content_preflight.json
             story_subs.ass
             story_short_subs.ass
           retention-days: 5
+
+      - name: Save Pixabay manual video metadata cache
+        if: ${{ always() && hashFiles('.cache/pixabay_manual_video/*.json') != '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/pixabay_manual_video
+          key: pixabay-manual-video-v1-${{ runner.os }}-${{ github.run_id }}
 
       - name: Capture final workflow failure diagnostics
         id: final_failure_diagnostics

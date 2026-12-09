@@ -96,6 +96,7 @@ class StoryPageConstructionTests(unittest.TestCase):
         self.assertEqual(pages[1]["notebooklm_slide_sha256"], "abc123")
         self.assertEqual(pages[1]["visual_direction"], {"layout": "comparison"})
         self.assertEqual(pages[1]["book_manual_image"]["media_type"], "video")
+        self.assertEqual(pages[1]["manual_visual_assets"][0]["id"], "manual_clip")
         self.assertEqual(pages[1]["book_manual_image"]["source_start_seconds"], 2)
         self.assertEqual(pages[2]["lines"], ["不能只看供應量"])
         self.assertEqual(audit["slide_count"], 3)
@@ -149,6 +150,25 @@ class StoryPageConstructionTests(unittest.TestCase):
         self.assertEqual(len(pages), 1)
         self.assertEqual(pages[0]["big"], "今日市場深度聚焦")
         self.assertEqual(pages[0]["lines"], ["今日最關鍵的一件事"])
+
+    def test_multiple_manual_visual_assets_survive_story_page_construction(self):
+        story = {
+            "topic_title": "測試",
+            "slides": [{
+                "big": "同一幕多素材",
+                "lines": ["第一個證據", "第二個證據"],
+                "dialogue": [("女", "第一個錨點"), ("男", "第二個錨點")],
+                "manual_visual_assets": [
+                    {"id": "one", "path": "one.jpg", "start_seconds": 1},
+                    {"id": "two", "path": "two.jpg", "start_seconds": 8},
+                ],
+            }],
+        }
+        pages = build_pages(story, sanitize_text=lambda value: value,
+            assign_story_layouts=lambda _pages: {"evidence": 1},
+            audit_path=str(Path(tempfile.gettempdir()) / "story-pages-manual-assets-test.json"),
+            logger=lambda _message: None)
+        self.assertEqual([item["id"] for item in pages[1]["manual_visual_assets"]], ["one", "two"])
 
 
 if __name__ == "__main__":

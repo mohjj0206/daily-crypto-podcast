@@ -169,6 +169,12 @@ def _normalize_story(raw, news_items, prices, require_source=False):
             "visual_query": scene["visual_query"],
             "visual_prompt": scene["visual_prompt"],
         }
+        manual_visual_assets = [
+            dict(item) for item in (slide.get("manual_visual_assets") or [])
+            if isinstance(item, dict)
+        ]
+        if not manual_visual_assets and isinstance(slide.get("book_manual_image"), dict):
+            manual_visual_assets = [dict(slide["book_manual_image"])]
         slides.append(
             {
                 "big": big,
@@ -190,7 +196,8 @@ def _normalize_story(raw, news_items, prices, require_source=False):
                 "overlay_text": scene["overlay_text"],
                 "emphasis_words": scene["emphasis_words"],
                 "transition": scene["transition"],
-                "book_manual_image": dict(slide.get("book_manual_image")) if isinstance(slide.get("book_manual_image"), dict) else None,
+                "book_manual_image": dict(manual_visual_assets[0]) if manual_visual_assets else None,
+                "manual_visual_assets": manual_visual_assets,
                 "source_sections": [
                     _clean_text(section) for section in (slide.get("source_sections") or [])
                     if str(section).strip()

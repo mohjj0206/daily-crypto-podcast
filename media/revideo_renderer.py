@@ -330,6 +330,112 @@ def _frame_normalization_filter(expected_frames, fps=30):
     )
 
 
+def _manual_asset_schedule(manual_assets, duration):
+    """Normalize per-scene manual asset windows and reject visual collisions."""
+    rows = []
+    total = max(0.5, float(duration))
+    for item in manual_assets or []:
+        if not isinstance(item, dict):
+            continue
+        start = item.get("start_seconds")
+        if start is None:
+            start = float(item.get("start_fraction") or 0) * total
+        start = max(0.0, min(float(start), max(0.0, total - 0.5)))
+        length = max(0.5, min(float(item.get("duration_seconds") or 8), total - start))
+        rows.append({"asset": dict(item), "start": start, "end": start + length, "duration": length})
+    rows.sort(key=lambda row: (row["start"], str(row["asset"].get("id") or "")))
+    positions = {str(row["asset"].get("position") or "right") for row in rows}
+    if len(positions) > 1:
+        raise ValueError("同一幕的多筆人工素材必須使用相同左右位置；請統一設定為左側或右側")
+    for previous, current in zip(rows, rows[1:]):
+        if current["start"] < previous["end"] - 0.05:
+            raise ValueError(
+                "同一幕的人工素材顯示時間重疊："
+                + str(previous["asset"].get("id") or "unknown")
+                + " / " + str(current["asset"].get("id") or "unknown")
+                + "；請調整旁白錨點或顯示秒數，避免畫面互相覆蓋"
+            )
+    return rows
+
+
+def _compose_manual_visual_timeline(engine_dir, schedule, duration):
+    """Compose multiple manually selected images/videos into one silent side-panel timeline."""
+    if not schedule:
+        return None
+    target_dir = engine_dir / "public" / "production-assets"
+    target_dir.mkdir(parents=True, exist_ok=True)
+    staged = []
+    for row in schedule:
+        item = row["asset"]
+        source = str(item.get("path") or "").strip()
+        if not source or not os.path.isfile(source):
+            raise RuntimeError("人工指定素材不存在：" + (str(item.get("id") or source) or "(empty path)"))
+        staged_path = _copy_media(
+            engine_dir, source,
+            source_start_seconds=item.get("source_start_seconds", 0),
+            source_end_seconds=item.get("source_end_seconds"),
+            panel=True, fit=item.get("fit", "contain"),
+        )
+        if not staged_path:
+            raise RuntimeError("人工指定素材格式不支援：" + str(item.get("id") or source))
+        staged.append((row, engine_dir / "public" / staged_path.lstrip("/")))
+
+    segments = []
+    cursor = 0.0
+    for row, staged_path in staged:
+        if row["start"] > cursor + 0.01:
+            segments.append(("gap", None, row["start"] - cursor))
+        segments.append(("media", staged_path, row["duration"]))
+        cursor = row["end"]
+    total = max(0.5, float(duration))
+    if cursor < total - 0.01:
+        segments.append(("gap", None, total - cursor))
+
+    command = ["ffmpeg", "-y"]
+    filters = []
+    labels = []
+    for index, (kind, path, seconds) in enumerate(segments):
+        if kind == "gap":
+            command.extend([
+                "-f", "lavfi", "-t", f"{seconds:.3f}",
+                "-i", "color=c=0x080d16:s=720x600:r=30",
+            ])
+        elif _media_type(str(path)) == "image":
+            command.extend([
+                "-loop", "1", "-framerate", "30", "-t", f"{seconds:.3f}",
+                "-i", str(path),
+            ])
+        else:
+            command.extend(["-stream_loop", "-1", "-i", str(path)])
+        label = f"manual{index}"
+        filters.append(
+            f"[{index}:v]scale=720:600:force_original_aspect_ratio=decrease,"
+            f"pad=720:600:(ow-iw)/2:(oh-ih)/2:color=0x080d16,"
+            f"setsar=1,fps=30,trim=duration={seconds:.3f},"
+            f"setpts=PTS-STARTPTS[{label}]"
+        )
+        labels.append(f"[{label}]")
+    if not labels:
+        return None
+    filters.append("".join(labels) + f"concat=n={len(labels)}:v=1:a=0[outv]")
+    digest = hashlib.sha256(json.dumps([
+        {"id": row["asset"].get("id"), "start": round(row["start"], 3),
+         "duration": round(row["duration"], 3), "path": str(path)}
+        for row, path in staged
+    ], ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:18]
+    output = target_dir / (digest + ".manual-timeline.mp4")
+    command.extend([
+        "-filter_complex", ";".join(filters), "-map", "[outv]", "-an",
+        "-t", f"{total:.3f}", "-r", "30", "-c:v", "libx264",
+        "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p",
+        "-movflags", "+faststart", str(output),
+    ])
+    subprocess.run(command, check=True, capture_output=True, timeout=max(120, int(total * 4)))
+    if not output.is_file() or output.stat().st_size < 1024:
+        raise RuntimeError("FFmpeg 未產生有效的多素材時間軸影片")
+    return str(output)
+
+
 def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, *, reveal_seconds=None, frame_count=None, audit_path=None):
     """Render one complete visual scene; narration/audio/subtitles remain in the existing pipeline."""
     started = time.monotonic()
@@ -341,14 +447,39 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
     _ensure_node_modules(repo_root)
 
     scene_data = dict(slide) if isinstance(slide, dict) else {}
-    manual_media = scene_data.get("book_manual_image")
-    if isinstance(manual_media, dict):
+    manual_assets = scene_data.get("manual_visual_assets")
+    if not isinstance(manual_assets, list) or not manual_assets:
+        manual_assets = scene_data.get("book_manual_images")
+    if not isinstance(manual_assets, list) or not manual_assets:
+        legacy_manual = scene_data.get("book_manual_image")
+        manual_assets = [legacy_manual] if isinstance(legacy_manual, dict) else []
+    manual_assets = [dict(item) for item in manual_assets if isinstance(item, dict)]
+    manual_media = None
+    if manual_assets:
+        schedule = _manual_asset_schedule(manual_assets, duration)
+        if len(schedule) > 1:
+            composite_path = _compose_manual_visual_timeline(engine_dir, schedule, duration)
+            manual_media = {
+                "id": "manual_visual_timeline",
+                "path": composite_path,
+                "media_type": "video",
+                "start_seconds": 0,
+                "duration_seconds": float(duration),
+                "position": schedule[0]["asset"].get("position") or "right",
+                "fit": "contain",
+                "source_start_seconds": 0,
+                "source_end_seconds": None,
+            }
+        else:
+            manual_media = dict(schedule[0]["asset"])
+            manual_media["start_seconds"] = schedule[0]["start"]
+            manual_media["duration_seconds"] = schedule[0]["duration"]
         manual_path = str(manual_media.get("path") or "").strip()
         if not manual_path or not os.path.isfile(manual_path):
-            raise RuntimeError("Book Deep Dive 手動圖片／影片素材不存在：" + (manual_path or "(empty path)"))
+            raise RuntimeError("人工圖片／影片素材不存在：" + (manual_path or "(empty path)"))
         scene_data["_visual_asset_path"] = manual_path
         scene_data["_visual_asset_source"] = "book_manual"
-        scene_data["_book_manual_media"] = dict(manual_media)
+        scene_data["_book_manual_media"] = manual_media
     source_media, media_role = _select_source_media(scene_data, broll_path)
     if media_role == "book_manual":
         media_url = _copy_media(

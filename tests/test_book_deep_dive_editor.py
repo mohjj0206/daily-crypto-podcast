@@ -49,6 +49,20 @@ class BookDeepDiveEditorTests(unittest.TestCase):
         self.assertIn('$("chapter").onchange=syncChapterSelection', html)
         self.assertIn('syncChapterSelection();if(selected>=0)preview()', html)
 
+    def test_editor_supports_mini_story_source_bound_asset_manifests(self):
+        html = EDITOR.read_text(encoding="utf-8")
+        self.assertIn('id="pipeline"', html)
+        self.assertIn('value="mini_story"', html)
+        self.assertIn('CHATGPT_MINI_STORY.json', html)
+        self.assertIn('source.sha256', html)
+        self.assertIn('assets/"+$("pipeline").value+"/"+ep()+"/"', html)
+
+    def test_editor_allows_multiple_assets_per_scene_and_keeps_anchor_identity(self):
+        html = EDITOR.read_text(encoding="utf-8")
+        self.assertIn('同一幕可指定多筆素材', html)
+        self.assertIn('duplicateAnchor', html)
+        self.assertNotIn('此幕已有手動視覺素材', html)
+
 
 if __name__ == "__main__":
     unittest.main()

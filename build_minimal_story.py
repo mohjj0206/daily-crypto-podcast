@@ -9,12 +9,14 @@
 輸出：story_main.mp4、story_short.mp4、story_thumb.jpg、story_metadata.txt。
 """
 
+import hashlib
 import html
 import json
 import os
 import re
 import subprocess
 import tempfile
+from pathlib import Path
 from contextlib import nullcontext
 from datetime import datetime, timedelta, timezone
 from concurrent.futures import ThreadPoolExecutor
@@ -73,7 +75,7 @@ from media.avatar_compositor import (mux_speaker_avatars as _mux_speaker_avatars
 
 from scripts.content_integrity import build_integrity_report, write_integrity_report, update_integrity_report
 
-from scripts.prebuilt_story import load_prebuilt_story, _mascot_banter_metrics, validate_channel_stance
+from scripts.prebuilt_story import load_prebuilt_story, _mascot_banter_metrics, validate_channel_stance, source_sha256
 from scripts.production_research import run_mini_story_research_assist
 from scripts.notebooklm_studio import write_visual_usage_report
 from scripts.visual_director import apply_visual_direction, write_visual_direction_report
@@ -227,6 +229,14 @@ def _transcript_section_has_dedicated_narration(title, slides):
     return False
 
 
+def _source_sha256_for_material(material):
+    """Prefer the exact source file bytes; fall back to supplied text for isolated tests."""
+    source_path = _chatgpt_path()
+    if os.path.isfile(source_path):
+        return source_sha256(source_path)
+    return hashlib.sha256(str(material or "").encode("utf-8")).hexdigest()
+
+
 def build_custom_story(material, prices):
     """只接受 ChatGPT 預製片 JSON；完整且未超長的逐字稿可沿用確定性分鏡。
 
@@ -247,6 +257,7 @@ def build_custom_story(material, prices):
             target_max_chars=target_max_chars,
             normalizer=_normalize_story,
         )
+        story["_source_sha256"] = str(audit.get("source_sha256") or _source_sha256_for_material(material))
         print(
             "[Minimal] ChatGPT 預製片 JSON 驗證通過："
             f"{audit['section_count']} 幕、{audit['slide_count']} 頁、"
@@ -272,6 +283,7 @@ def build_custom_story(material, prices):
             json.dumps(data, ensure_ascii=False), [], prices, require_source=True
         )
         stance_metrics = validate_channel_stance(story)
+        story["_source_sha256"] = _source_sha256_for_material(material)
         print(
             "[Minimal] 頻道立場檢查："
             + ("本集涉及比特幣，已自然表達長期立場。" if stance_metrics["channel_stance_required"] else "本集主題不需硬帶入比特幣立場。")
@@ -790,6 +802,35 @@ def render_main_story(story, production_core=None):
         f"上限 {max_narration_seconds / 60:.1f} 分鐘。"
     )
 
+    # Resolve actual TTS durations before B-roll search; reject overlapping manual
+    # visual windows early so a bad schedule never wastes the long render stage.
+    from media.revideo_renderer import _manual_asset_schedule
+    manual_schedule_audit = []
+    for page_index, item in enumerate(page_data, 1):
+        manual_assets = item["page"].get("manual_visual_assets") or []
+        if not manual_assets:
+            continue
+        schedule = _manual_asset_schedule(manual_assets, item["dur"])
+        manual_schedule_audit.append({
+            "page": page_index,
+            "title": str(item["page"].get("big") or ""),
+            "duration_seconds": round(float(item["dur"]), 3),
+            "assets": [{
+                "id": row["asset"].get("id"),
+                "start_seconds": round(row["start"], 3),
+                "end_seconds": round(row["end"], 3),
+                "duration_seconds": round(row["duration"], 3),
+                "position": row["asset"].get("position") or "right",
+            } for row in schedule],
+        })
+        print(
+            f"[Mini Story Manual Visuals] 第 {page_index} 頁已排程 "
+            f"{len(schedule)} 筆人工素材；時間無重疊。"
+        )
+    with open("manual_visual_schedule_audit.json", "w", encoding="utf-8") as schedule_file:
+        json.dump(manual_schedule_audit, schedule_file, ensure_ascii=False, indent=2)
+        schedule_file.write("\n")
+
     # 輸出口播／畫面時間軸，方便逐頁核對資料卡是否在正確口播進度浮現。
     visual_timeline = []
     for page_index, item in enumerate(page_data, 1):
@@ -967,7 +1008,14 @@ def render_main_story(story, production_core=None):
                         cached_broll_record = {}
                         preferred_image_types = ("photo",)
                         has_native_chart = bool(item["page"].get("chart"))
-                        if scene["visual_type"] in ("chart", "native") and has_native_chart:
+                        has_manual_visuals = bool(item["page"].get("manual_visual_assets"))
+                        if has_manual_visuals:
+                            requested_broll = None
+                            print(
+                                f"[Mini Story] 第 {i + 1} 幕已有 {len(item['page'].get('manual_visual_assets') or [])} "
+                                "筆人工指定素材；略過自動搜尋，避免覆蓋使用者選擇。"
+                            )
+                        elif scene["visual_type"] in ("chart", "native") and has_native_chart:
                             requested_broll = None
                             print(f"[Minimal] 第 {i + 1} 頁使用原生數據圖表作為主視覺，不疊加泛用素材。")
                         elif not page_broll_query:
@@ -1006,10 +1054,18 @@ def render_main_story(story, production_core=None):
                     broll_path = requested_broll if requested_broll else None
                     cached_scene = None
                     has_broll_visual = bool(broll_path)
-                visual_asset_info = resolve_story_visual_asset(
-                    item["page"],
-                    "cached-broll" if has_broll_visual and cached_entry else broll_path,
-                )
+                manual_assets_for_scene = item["page"].get("manual_visual_assets") or []
+                if manual_assets_for_scene:
+                    visual_asset_info = {
+                        "path": manual_assets_for_scene[0].get("path"),
+                        "source": "manual_visual_asset",
+                        "reason": "Explicitly assigned scene assets take priority over automatic retrieval",
+                    }
+                else:
+                    visual_asset_info = resolve_story_visual_asset(
+                        item["page"],
+                        "cached-broll" if has_broll_visual and cached_entry else broll_path,
+                    )
                 # The Revideo adapter consumes the same selected asset as the
                 # legacy HTML renderer; do not merely attach a Studio path and
                 # accidentally let it override a native chart or an ineligible page.
@@ -1147,8 +1203,20 @@ def render_main_story(story, production_core=None):
                         if cached_entry else os.path.basename(broll_path) if broll_path else None
                     ),
                     "composition": item["page"].get("composition", "full_bleed"),
+                    "manual_visual_assets": [{
+                        "id": asset.get("id"),
+                        "source_url": asset.get("source_url"),
+                        "media_type": asset.get("media_type"),
+                        "start_seconds": asset.get("start_seconds"),
+                        "start_fraction": asset.get("start_fraction"),
+                        "duration_seconds": asset.get("duration_seconds"),
+                    } for asset in (item["page"].get("manual_visual_assets") or [])],
                     "status": "checking",
-                    "decision": "reuse_cached_scene" if cached_entry else "keep_selected_visual",
+                    "decision": (
+                        "reuse_cached_scene_with_manual_visuals" if cached_entry and item["page"].get("manual_visual_assets")
+                        else "use_manual_visual_assets" if item["page"].get("manual_visual_assets")
+                        else "reuse_cached_scene" if cached_entry else "keep_selected_visual"
+                    ),
                 })
                 try:
                     preflight = _audit_story_scene_preflight(
@@ -1271,7 +1339,14 @@ def render_main_story(story, production_core=None):
                 # A short source clip is looped by the renderer; it is not replaced
                 # by a static/native card after the first few seconds.
                 pixabay_seconds = segment_duration if broll_path else 0.0
-                native_fallback_seconds = max(0.0, segment_duration - pixabay_seconds)
+                manual_schedule_rows = (
+                    _manual_asset_schedule(manual_assets_for_scene, segment_duration)
+                    if manual_assets_for_scene else []
+                )
+                manual_visual_seconds = sum(row["duration"] for row in manual_schedule_rows)
+                native_fallback_seconds = max(
+                    0.0, segment_duration - pixabay_seconds - manual_visual_seconds
+                )
                 scene_asset_ids = [
                     str(asset.get("asset_id") or "") for asset in scene_assets
                     if str(asset.get("asset_id") or "")
@@ -1294,6 +1369,9 @@ def render_main_story(story, production_core=None):
                     timeline_allocated_seconds=round(pixabay_seconds, 3),
                     final_rendered=bool(broll_path and has_broll_visual),
                     final_rendered_asset=os.path.basename(broll_path) if broll_path and has_broll_visual else None,
+                    manual_visual_asset_count=len(manual_assets_for_scene),
+                    manual_visual_asset_ids=[str(asset.get("id") or "") for asset in manual_assets_for_scene],
+                    manual_visual_seconds=round(manual_visual_seconds, 3),
                     native_fallback_seconds=round(native_fallback_seconds, 3),
                     preflight_decision=scene_record.get("decision"),
                 )
@@ -1352,9 +1430,12 @@ def render_main_story(story, production_core=None):
                         if cached_entry else os.path.basename(broll_path) if broll_path else None
                     ),
                     "source": (
-                        cached_broll_record.get("source")
-                        if cached_entry else "Pixabay" if pixabay_seconds > 0 else "native_fallback"
+                        "manual_visual_asset" if manual_assets_for_scene else
+                        cached_broll_record.get("source") if cached_entry else
+                        "Pixabay" if pixabay_seconds > 0 else "native_fallback"
                     ),
+                    "manual_visual_asset_ids": [str(asset.get("id") or "") for asset in manual_assets_for_scene],
+                    "manual_visual_asset_seconds": round(manual_visual_seconds, 3),
                     "pixabay_seconds": round(pixabay_seconds, 3),
                     "pixabay_video_seconds": round(pixabay_video_seconds, 3),
                     "pixabay_image_seconds": round(pixabay_image_seconds, 3),
@@ -2177,6 +2258,58 @@ def write_metadata(story, main_result, production_core=None):
 
 
 # ── 主流程 ───────────────────────────────────────────────
+def _materialize_mini_story_pixabay_assets(story, episode_id):
+    """Download only explicitly selected Pixabay clips to an ephemeral runner directory."""
+    import atexit
+    import shutil
+    from pathlib import Path
+    from scripts.pixabay_manual_video import materialize_pixabay_video
+
+    api_key = (os.environ.get("PIXABAY_API_KEY") or "").strip()
+    if not api_key:
+        raise RuntimeError("Mini Story 有指定 Pixabay 素材，但缺少 PIXABAY_API_KEY")
+    temp_root = Path(tempfile.gettempdir()) / "mini_story_manual_visuals" / episode_id
+    if temp_root.exists():
+        shutil.rmtree(temp_root)
+    temp_root.mkdir(parents=True, exist_ok=True)
+    atexit.register(shutil.rmtree, temp_root, ignore_errors=True)
+    cache_root = Path(BASE_DIR) / ".cache" / "pixabay_manual_video"
+    downloads = []
+    for slide_index, slide in enumerate((story.get("slides") or [])):
+        for manual in slide.get("manual_visual_assets") or []:
+            if not isinstance(manual, dict) or not manual.get("source_url"):
+                continue
+            relative = str(manual.get("path") or "").replace("\\", "/")
+            expected = f"assets/mini_story/{episode_id}/"
+            if not relative.startswith(expected) or ".." in Path(relative).parts:
+                raise ValueError("Mini Story Pixabay 手動素材暫存路徑不在本集目錄")
+            output_path = (temp_root / relative).resolve()
+            if temp_root.resolve() not in output_path.parents:
+                raise ValueError("Mini Story Pixabay 手動素材暫存路徑越界")
+            metadata = materialize_pixabay_video(
+                manual["source_url"], output_path, api_key, cache_root
+            )
+            manual["path"] = str(output_path)
+            manual["pixabay_metadata"] = {
+                key: metadata.get(key) for key in (
+                    "pixabay_id", "quality", "size_bytes", "title", "creator",
+                    "duration_seconds", "license_name", "license_url",
+                )
+            }
+            downloads.append({
+                "scene": slide_index + 1, "id": manual.get("id"),
+                "source_url": manual.get("source_url"),
+                **manual["pixabay_metadata"],
+                "status": "downloaded_to_temporary_workspace",
+            })
+            print(
+                f"[Mini Story Manual Visuals] Pixabay 素材已暫存："
+                f"{manual.get('id')} ({metadata.get('size_bytes', 0) // 1024} KB)"
+            )
+    story["_manual_pixabay_downloads"] = downloads
+    return downloads
+
+
 def main():
     # 正式故事影片完成後預設上傳；測試模式永遠只產生預覽。
     enable_yt = youtube_upload_enabled(default=True, test_mode=IS_TEST)
@@ -2192,6 +2325,45 @@ def main():
     )
     print("[Minimal 1/4] 依 CHATGPT.TXT 原稿整理雙人旁白與分鏡...")
     story = build_custom_story(material, prices)
+    # Bind optional human-selected visuals to this exact approved Mini Story source.
+    # A changed CHATGPT.TXT produces a different manifest namespace and cannot
+    # accidentally reuse last episode's manually uploaded media.
+    story_source_hash = str(story.get("_source_sha256") or source_sha256(chatgpt_path))
+    # Book Deep Dive has already loaded its own episode-scoped manifest in
+    # scripts/book_deep_dive.py. Never cross-load a Mini Story manifest even
+    # when both programmes happen to share the same source transcript hash.
+    is_book_deep_dive = os.getenv("MINI_STORY_PREBUILT_FILE", "").strip().upper() == "BOOK_DEEP_DIVE.JSON"
+    if is_book_deep_dive:
+        manual_asset_audit = {
+            "status": "loaded_by_book_deep_dive_preflight",
+            "asset_count": sum(len(slide.get("manual_visual_assets") or []) for slide in story.get("slides") or []),
+        }
+    else:
+        mini_episode_id = "mini_story_" + story_source_hash[:16]
+        from scripts.book_deep_dive_assets import apply_manual_media_assets
+        manual_package = {"episode_id": mini_episode_id, "story": story}
+        manual_asset_audit = apply_manual_media_assets(
+            manual_package,
+            root=Path(BASE_DIR),
+            episode_id=mini_episode_id,
+            pipeline="mini_story",
+            source_sha256=story_source_hash,
+        )
+        story["slides"] = manual_package["story"]["slides"]
+        if manual_asset_audit.get("asset_count"):
+            _materialize_mini_story_pixabay_assets(story, mini_episode_id)
+        with open("mini_story_manual_asset_audit.json", "w", encoding="utf-8") as audit_file:
+            json.dump(manual_asset_audit, audit_file, ensure_ascii=False, indent=2)
+            audit_file.write("\n")
+        print(
+            "[Mini Story Manual Visuals] "
+            + json.dumps({
+                "episode_id": mini_episode_id,
+                "assigned_assets": manual_asset_audit.get("asset_count", 0),
+                "unassigned_scenes_keep_automatic_visuals": True,
+            }, ensure_ascii=False)
+        )
+    story["_manual_asset_audit"] = manual_asset_audit
     # Run structural/editorial checks before NotebookLM, TTS, browser capture or rendering.
     # Warnings remain advisory; only missing/invalid narration structure or the
     # configured pre-TTS character ceiling can stop this episode.
