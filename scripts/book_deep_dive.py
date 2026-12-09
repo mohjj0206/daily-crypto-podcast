@@ -655,7 +655,40 @@ def _materialize_pixabay_assets(package: dict, workspace: Path) -> list[dict]:
             legacy = slide.get("book_manual_image")
             manual_assets = [legacy] if isinstance(legacy, dict) else []
         for manual in manual_assets:
-            if not isinstance(manual, dict) or not manual.get("source_url"):
+            if not isinstance(manual, dict):
+                continue
+            library_key = str(manual.get("library_asset_key") or "").strip().lower()
+            if library_key:
+                if len(library_key) != 32 or any(ch not in "0123456789abcdef" for ch in library_key):
+                    raise ValueError(f"素材庫素材 {manual.get('id')} 的 asset key 格式不合法")
+                relative = str(manual.get("path") or "").strip().replace("\\\\", "/")
+                if not relative.startswith("assets/media_library/files/") or ".." in Path(relative).parts:
+                    raise ValueError("素材庫素材路徑不在共用素材庫目錄")
+                output_path = (workspace / relative).resolve()
+                allowed_root = (workspace / "assets" / "media_library").resolve()
+                if allowed_root not in output_path.parents or not output_path.is_file():
+                    raise ValueError(f"素材庫素材 {manual.get('id')} 在渲染工作區不存在")
+                expected_digest = str(manual.get("content_sha256") or "").strip().lower()
+                if expected_digest:
+                    digest = hashlib.sha256(output_path.read_bytes()).hexdigest()
+                    if digest != expected_digest:
+                        raise ValueError(f"素材庫素材 {manual.get('id')} SHA-256 不符，拒絕渲染")
+                metadata = manual.get("library_metadata") or {}
+                downloads.append({
+                    "slide": index,
+                    "id": manual.get("id"),
+                    "library_asset_key": library_key,
+                    "provider": metadata.get("provider"),
+                    "source_id": metadata.get("source_id"),
+                    "title": metadata.get("title"),
+                    "creator": metadata.get("creator"),
+                    "license": metadata.get("license"),
+                    "license_url": metadata.get("license_url"),
+                    "status": "reused_from_encrypted_media_library",
+                })
+                print(f"[Book Deep Dive] 已從加密素材庫取用：{manual.get('id')} ({library_key})")
+                continue
+            if not manual.get("source_url"):
                 continue
             relative = str(manual.get("path") or "").strip()
             if not relative.startswith(f"assets/book_deep_dive/{episode_id}/"):
