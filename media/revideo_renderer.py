@@ -546,7 +546,7 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
     }
     if audit_path:
         with open(audit_path, "a", encoding="utf-8") as audit_file:
-            audit_file.write(json.dumps(audit, ensure_ascii=False) + "\\n")
+            audit_file.write(json.dumps(audit, ensure_ascii=False) + "\n")
         summary = append_layout_summary(audit_path, text_layout)
         if summary is not None:
             record_stage("slide_layout_cross_scene_summary", 0,
