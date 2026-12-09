@@ -536,7 +536,7 @@ class BookDeepDivePreflightTests(unittest.TestCase):
             "開場：一本書，看懂加密金融的崛起", *titles,
         ])
         self.assertEqual([item["time"] for item in chapters], [
-            "00:00", "1:15", "2:43", "5:50", "9:08",
+            "00:00", "01:15", "02:43", "05:50", "09:08",
         ])
 
     def test_book_chapter_timestamps_reject_missing_or_extra_render_scenes(self):
