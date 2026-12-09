@@ -78,6 +78,52 @@ def inspect_ass(path, *, min_y_ratio=0.78, max_y_ratio=0.97):
     }
 
 
+def _timeline_review_samples(timeline_path, duration, *, max_samples=24):
+    """Sample each rendered slide after its final text reveal, not just fixed video quarters."""
+    path = Path(timeline_path) if timeline_path else None
+    if path is None or not path.is_file():
+        return []
+    try:
+        timeline = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+    if not isinstance(timeline, list):
+        return []
+    candidates = []
+    for item in timeline:
+        if not isinstance(item, dict):
+            continue
+        try:
+            start = float(item.get("start_seconds") or 0.0)
+            scene_duration = float(item.get("duration_seconds") or 0.0)
+            reveals = [
+                float(value) for value in (item.get("insight_reveal_seconds") or [])
+                if value is not None
+            ]
+        except (TypeError, ValueError):
+            continue
+        if scene_duration <= 0 or start < 0:
+            continue
+        offset = max(reveals) + 0.45 if reveals else scene_duration * 0.72
+        timestamp = min(start + max(0.5, offset), start + scene_duration - 0.15, duration - 0.15)
+        if timestamp < 0 or timestamp >= duration:
+            continue
+        candidates.append({
+            "timestamp_seconds": round(timestamp, 3),
+            "page": item.get("page"),
+            "kind": "slide_after_final_reveal",
+        })
+    candidates.sort(key=lambda item: item["timestamp_seconds"])
+    # Bound OCR/runtime cost on long episodes while preserving coverage across the deck.
+    if len(candidates) > max_samples:
+        indexes = [
+            round(index * (len(candidates) - 1) / max(1, max_samples - 1))
+            for index in range(max_samples)
+        ]
+        candidates = [candidates[index] for index in sorted(set(indexes))]
+    return candidates
+
+
 def export_review_frames(video_path, output_dir, *, sample_count=8):
     """Extract evenly distributed clean frames from the MP4 itself (never a player screenshot)."""
     video = Path(video_path)
@@ -106,6 +152,13 @@ def export_review_frames(video_path, output_dir, *, sample_count=8):
         timestamps = [duration * fraction for fraction in review_fractions]
     else:
         timestamps = [duration * (index + 1) / (sample_count + 1) for index in range(sample_count)]
+    timeline_path = Path("story_visual_timeline.json")
+    timeline_samples = _timeline_review_samples(timeline_path, duration)
+    frame_metadata = {}
+    for sample in timeline_samples:
+        key = round(float(sample["timestamp_seconds"]), 3)
+        frame_metadata[key] = {key: value for key, value in sample.items() if key != "timestamp_seconds"}
+    timestamps = sorted(set(timestamps) | set(frame_metadata))
     for index, timestamp in enumerate(timestamps):
         output = target / f"frame_{index + 1:02d}_{timestamp:08.2f}s.jpg"
         subprocess.run([
@@ -114,8 +167,17 @@ def export_review_frames(video_path, output_dir, *, sample_count=8):
         ], check=True, timeout=45)
         if not output.is_file() or output.stat().st_size < 1024:
             raise RuntimeError(f"Review frame extraction failed: {output}")
-        frames.append({"timestamp_seconds": round(timestamp, 3), "path": str(output)})
-    return {"duration_seconds": round(duration, 3), "sample_count": len(frames), "frames": frames}
+        frames.append({
+            "timestamp_seconds": round(timestamp, 3),
+            "path": str(output),
+            **frame_metadata.get(round(timestamp, 3), {"kind": "fixed_interval"}),
+        })
+    return {
+        "duration_seconds": round(duration, 3),
+        "sample_count": len(frames),
+        "timeline_sample_count": len(timeline_samples),
+        "frames": frames,
+    }
 
 
 def _ocr_review_frame(frame_path, *, width=1920, height=1080):
