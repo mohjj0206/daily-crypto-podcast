@@ -477,6 +477,7 @@ class BookDeepDivePreflightTests(unittest.TestCase):
             bound = package["story"]["slides"][0]["manual_visual_assets"]
             self.assertEqual(audit["asset_count"], 2)
             self.assertEqual([item["id"] for item in bound], ["listing", "founder"])
+            self.assertTrue(all(len(item["content_sha256"]) == 64 for item in bound))
             self.assertEqual(package["story"]["slides"][0]["book_manual_image"]["id"], "listing")
 
     def test_mini_story_manual_assets_are_bound_to_source_hash_and_slide_index(self):
@@ -509,6 +510,7 @@ class BookDeepDivePreflightTests(unittest.TestCase):
             self.assertEqual(audit["asset_count"], 1)
             self.assertEqual(package["story"]["slides"][0]["manual_visual_assets"][0]["id"], "founder")
             self.assertEqual(package["story"]["slides"][0]["book_manual_image"]["id"], "founder")
+            self.assertEqual(len(package["story"]["slides"][0]["manual_visual_assets"][0]["content_sha256"]), 64)
             with self.assertRaisesRegex(ValueError, "原稿版本不符"):
                 apply_manual_media_assets(
                     {"episode_id": episode_id, "story": {"slides": [
