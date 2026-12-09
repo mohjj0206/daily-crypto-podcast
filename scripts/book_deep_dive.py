@@ -408,10 +408,10 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
 
     research = _read_json(RESEARCH_PATH)
     package = _read_json(PACKAGE_PATH)
-    broll_audit_path = OUTPUT_DIR / "story_broll_audit.json"
-    broll_audit = _read_json(broll_audit_path) if broll_audit_path.is_file() else {}
+    broll_manifest_path = OUTPUT_DIR / "story_broll_manifest.json"
+    broll_manifest = _read_json(broll_manifest_path) if broll_manifest_path.is_file() else {}
     broll_quality = audit_broll_quality(
-        broll_audit,
+        broll_manifest,
         min_match_ratio=float(os.environ.get("BOOK_DEEP_DIVE_MIN_BROLL_MATCH_RATIO", "0.30")),
         min_rendered_assets=2,
     )
