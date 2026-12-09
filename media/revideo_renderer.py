@@ -112,10 +112,15 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_
         design.get("right_points") or design.get("right") or scene.get("right_points")
         or ([scene.get("compare_risk")] if scene.get("compare_risk") else [])
     )
-    if isinstance(lines, list):
-        if not left and len(lines) >= 2:
+    if isinstance(lines, list) and len(lines) >= 2:
+        # A two-point comparison is a valid left/right pair; do not populate
+        # only the left card and leave the right container as generic filler.
+        if not left and not right:
+            split_at = max(1, (len(lines) + 1) // 2)
+            left, right = lines[:split_at], lines[split_at:]
+        elif not left:
             left = lines[:2]
-        if not right and len(lines) >= 4:
+        elif not right and len(lines) >= 4:
             right = lines[2:4]
     supporting_source = design.get("supporting_points")
     if not supporting_source:
@@ -426,6 +431,11 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
         output_path, actual_frames / float(fps), media_role=media_role,
     )
     pixel_audit_available = bool(pixel_audit.get("available"))
+    record_stage("slide_text_layout", 0, slide=int(slide_index), renderer="revideo",
+        element_count=text_layout["element_count"], elements=text_layout["elements"],
+        low_contrast_count=text_layout["low_contrast_count"],
+        unknown_contrast_count=text_layout["unknown_contrast_count"],
+        empty_required_content=text_layout["empty_required_content"])
     if not pixel_audit_available:
         unavailable_audit = {
             "slide": int(slide_index), "passed": False, "renderer": "revideo",
@@ -478,7 +488,7 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
         raise RuntimeError(
             "Revideo production visual/content audit failed for slide {}: {}".format(
                 slide_index, ", ".join(pixel_audit.get("warnings", [])) or "rendered text/geometry validation failed"
-            ) + " | evidence=" + json.dumps(audit_summary, ensure_ascii=False)
+            ) + " | empty_content=" + json.dumps(text_layout.get("empty_required_content") or [], ensure_ascii=False) + " | evidence=" + json.dumps(audit_summary, ensure_ascii=False)
         )
     overflow_details = [
         {"code": warning, "message": warning}
@@ -561,11 +571,6 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
                 low_contrast_count=summary["low_contrast_count"],
                 unknown_contrast_count=summary["unknown_contrast_count"],
                 empty_content_slide_count=summary["empty_content_slide_count"])
-    record_stage("slide_text_layout", 0, slide=int(slide_index), renderer="revideo",
-        element_count=text_layout["element_count"], elements=text_layout["elements"],
-        low_contrast_count=text_layout["low_contrast_count"],
-        unknown_contrast_count=text_layout["unknown_contrast_count"],
-        empty_required_content=text_layout["empty_required_content"])
     record_stage("broll_scene_render_result", 0, slide=int(slide_index),
         requested_asset=os.path.basename(broll_path) if broll_path else None,
         rendered_source=media_role, rendered_asset=os.path.basename(source_media) if source_media else None,
