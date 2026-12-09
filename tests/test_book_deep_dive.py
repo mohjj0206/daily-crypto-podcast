@@ -15,23 +15,28 @@ class BookDeepDivePreflightTests(unittest.TestCase):
 
         self.assertEqual(report["target_minutes"], 20)
         self.assertEqual(report["chapter_count"], 6)
-        self.assertEqual(report["spoken_chars"], 5499)
+        self.assertGreater(report["spoken_chars"], 5499)
+        self.assertTrue(report["book_intro_required"])
+        self.assertGreaterEqual(report["book_intro_dialogue_count"], 4)
         self.assertGreaterEqual(report["spoken_chars"], book_deep_dive.TARGET_MIN_CHARS)
         self.assertLessEqual(report["spoken_chars"], book_deep_dive.TARGET_MAX_CHARS)
-        self.assertEqual(len(package["story"]["slides"]), 6)
+        self.assertEqual(len(package["story"]["slides"]), 7)
+        self.assertEqual(package["story"]["slides"][0]["chapter_title"], "書本簡介")
+        self.assertEqual(package["story"]["slides"][0]["source_sections"], ["書本簡介"])
         self.assertEqual(len({slide["layout"] for slide in package["story"]["slides"]}), 5)
         self.assertEqual(package["source"]["file"], "CHATGPT.TXT")
         self.assertEqual(len(package["source"]["sha256"]), 64)
         renderer_audit = book_deep_dive._validate_renderer_package(script, package)
-        self.assertEqual(renderer_audit["spoken_chars"], 5499)
-        self.assertEqual(renderer_audit["section_count"], 6)
-        self.assertEqual(renderer_audit["slide_count"], 6)
+        self.assertEqual(renderer_audit["spoken_chars"], report["spoken_chars"])
+        self.assertEqual(renderer_audit["section_count"], 7)
+        self.assertEqual(renderer_audit["slide_count"], 7)
 
     def test_manual_image_assets_bind_to_unique_narration_anchor(self):
         import tempfile
         from scripts.book_deep_dive_assets import apply_manual_image_assets
         package = {"episode_id": "demo", "story": {"slides": [
-            {"dialogue": [{"text": "開場介紹加密貨幣之王這本書。"}]},
+            {"dialogue": [{"text": "書本簡介與作者背景。"}]},
+            {"dialogue": [{"text": "第一幕談加密貨幣之王這本書。"}]},
             {"dialogue": [{"text": "接著談 Coinbase 的創業歷程。"}]},
         ]}}
         with tempfile.TemporaryDirectory() as directory:
@@ -42,18 +47,20 @@ class BookDeepDivePreflightTests(unittest.TestCase):
             manifest = root / "BOOK_DEEP_DIVE_ASSETS.json"
             manifest.write_text(json.dumps({"schema_version": 1, "episode_id": "demo", "assets": [{
                 "id": "cover", "file": "assets/book_deep_dive/demo/cover.jpg",
-                "anchor_text": "加密貨幣之王", "duration_seconds": 8,
+                "anchor_text": "加密貨幣之王", "chapter": 1, "duration_seconds": 8,
             }]}), encoding="utf-8")
             audit = apply_manual_image_assets(package, manifest, root)
             self.assertEqual(audit["asset_count"], 1)
             self.assertEqual(audit["assets"][0]["chapter"], 1)
-            self.assertGreater(package["story"]["slides"][0]["book_manual_image"]["start_fraction"], 0)
-            self.assertNotIn("book_manual_image", package["story"]["slides"][1])
+            self.assertNotIn("book_manual_image", package["story"]["slides"][0])
+            self.assertIn("book_manual_image", package["story"]["slides"][1])
+            self.assertGreater(package["story"]["slides"][1]["book_manual_image"]["start_fraction"], 0)
 
     def test_episode_scoped_manifest_is_loaded_without_cross_episode_leakage(self):
         import tempfile
         from scripts.book_deep_dive_assets import apply_manual_image_assets
         package = {"episode_id": "demo_ep02", "story": {"slides": [
+            {"dialogue": [{"text": "第二集書本簡介。"}]},
             {"dialogue": [{"text": "第二集介紹新的交易所歷史。"}]},
         ]}}
         with tempfile.TemporaryDirectory() as directory:
@@ -117,6 +124,78 @@ class BookDeepDivePreflightTests(unittest.TestCase):
             self.assertIn("bookManualImageWindow 8.000s linear 5.000s both", markup)
             self.assertIn("book-manual-image-window", markup)
             self.assertIn("data:image/jpeg;base64,", markup)
+
+    def test_selected_book_cover_is_composed_into_episode_thumbnail(self):
+        import tempfile
+        from unittest.mock import patch
+        from PIL import Image, ImageFont
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            episode_id = "demo"
+            asset_dir = root / "assets" / "book_deep_dive" / episode_id
+            asset_dir.mkdir(parents=True)
+            cover_path = asset_dir / "cover.jpg"
+            Image.new("RGB", (600, 900), (180, 40, 40)).save(cover_path)
+            (asset_dir / "assets.json").write_text(json.dumps({
+                "schema_version": 1,
+                "episode_id": episode_id,
+                "assets": [{
+                    "id": "book_cover",
+                    "type": "book_cover",
+                    "file": f"assets/book_deep_dive/{episode_id}/cover.jpg",
+                    "use_as_thumbnail": True,
+                }],
+            }), encoding="utf-8")
+            output = root / "output"
+            output.mkdir()
+            Image.new("RGB", (1280, 720), (20, 30, 50)).save(output / "book_deep_dive_thumb.jpg")
+            research = root / "research.json"
+            research.write_text(json.dumps({
+                "book": {"title_zh": "加密貨幣之王", "title_original": "Kings of Crypto", "author": "Jeff John Roberts"}
+            }), encoding="utf-8")
+            default_font = ImageFont.load_default()
+            with patch.object(book_deep_dive, "ROOT", root), \
+                 patch.object(book_deep_dive, "OUTPUT_DIR", output), \
+                 patch.object(book_deep_dive, "RESEARCH_PATH", research), \
+                 patch("media_engine.get_system_font_path", return_value="test-font"), \
+                 patch("PIL.ImageFont.truetype", return_value=default_font), \
+                 patch("PIL.ImageDraw.ImageDraw.text", return_value=None):
+                audit = book_deep_dive._apply_book_cover_thumbnail({"episode_id": episode_id})
+            self.assertEqual(audit["status"], "applied")
+            self.assertEqual(audit["layout"], "title_left_cover_right")
+            with Image.open(output / "book_deep_dive_thumb.jpg") as result:
+                self.assertEqual(result.size, (1280, 720))
+                # The cover is rendered into the reserved right-side region.
+                self.assertGreater(result.getpixel((1050, 360))[0], 80)
+
+    def test_thumbnail_rejects_multiple_selected_book_covers(self):
+        import tempfile
+        from unittest.mock import patch
+        from PIL import Image
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            folder = root / "assets" / "book_deep_dive" / "demo"
+            folder.mkdir(parents=True)
+            Image.new("RGB", (100, 150), "red").save(folder / "one.jpg")
+            Image.new("RGB", (100, 150), "blue").save(folder / "two.jpg")
+            (folder / "assets.json").write_text(json.dumps({
+                "schema_version": 1, "episode_id": "demo", "assets": [
+                    {"id": "one", "type": "book_cover", "file": "assets/book_deep_dive/demo/one.jpg", "use_as_thumbnail": True},
+                    {"id": "two", "type": "book_cover", "file": "assets/book_deep_dive/demo/two.jpg", "use_as_thumbnail": True},
+                ],
+            }), encoding="utf-8")
+            output = root / "output"
+            output.mkdir()
+            Image.new("RGB", (1280, 720), "black").save(output / "book_deep_dive_thumb.jpg")
+            research = root / "research.json"
+            research.write_text(json.dumps({"book": {}}), encoding="utf-8")
+            with patch.object(book_deep_dive, "ROOT", root), \
+                 patch.object(book_deep_dive, "OUTPUT_DIR", output), \
+                 patch.object(book_deep_dive, "RESEARCH_PATH", research):
+                with self.assertRaisesRegex(ValueError, "只能指定一張"):
+                    book_deep_dive._apply_book_cover_thumbnail({"episode_id": "demo"})
 
     def test_broll_quality_requires_two_rendered_assets_and_thirty_percent_match(self):
         passed = book_deep_dive.audit_broll_quality({
@@ -193,9 +272,11 @@ class BookDeepDivePreflightTests(unittest.TestCase):
 
     def test_script_has_six_chapters_and_distinct_opening_and_closing(self):
         script = book_deep_dive.SCRIPT_PATH.read_text(encoding="utf-8")
-        opening, closing, acts, topic = book_deep_dive._parse_script(script)
+        opening, book_intro, closing, acts, topic = book_deep_dive._parse_script(script)
         self.assertEqual(len(acts), 6)
         self.assertGreaterEqual(len(opening), 2)
+        self.assertGreaterEqual(len(book_intro), 4)
+        self.assertGreaterEqual(sum(len(line["text"]) for line in book_intro), 300)
         self.assertGreaterEqual(len(closing), 2)
         self.assertIn("加密貨幣之王", topic)
         self.assertTrue(all(sum(len(line["text"]) for line in act["dialogue"]) >= 500 for act in acts))
