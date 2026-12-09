@@ -71,7 +71,8 @@ def build_revideo_text_layout(scene, slide_index):
 
     def add(role, text, center_x, center_y, width, height, font_size,
             color=WHITE, background=DARK_CARD, background_source="declared_card_fill",
-            weight=800, family="Noto Sans CJK TC"):
+            weight=800, family="Noto Sans CJK TC", line_height=1.2,
+            letter_spacing=0.0, opacity=1.0, text_align="center"):
         text = _clean(text)
         if not text:
             return
@@ -81,6 +82,8 @@ def build_revideo_text_layout(scene, slide_index):
         elements.append({
             "slide": int(slide_index), "role": role, "text": text,
             "font_family": family, "font_size": int(font_size), "font_weight": int(weight),
+            "line_height": float(line_height), "letter_spacing": float(letter_spacing),
+            "opacity": float(opacity), "text_align": text_align,
             "text_color": color, "background_color": background,
             "background_source": background_source,
             "contrast_ratio": ratio,
@@ -109,7 +112,7 @@ def build_revideo_text_layout(scene, slide_index):
         caption = _clean(scene.get("body") or scene.get("quote"))
         if media_role == "broll" and caption:
             add("media_caption", caption, -600, 175, 1040, 150, 32,
-                WHITE, None, "video_or_image_backdrop_unknown", 750)
+                WHITE, None, "video_or_image_backdrop_unknown", 750, text_align="left")
     elif "comparison" in layout or "versus" in layout:
         for role, x, heading, values, fallback in (
             ("comparison_left", -430, scene.get("leftTitle") or "支持因素", scene.get("left") or [], "目前可確認的支持因素"),
