@@ -168,9 +168,12 @@ def apply_manual_image_assets(
             "fit": fit,
             "motion": motion,
         }
-        slide.setdefault("manual_visual_assets", []).append(manual_asset)
+        if not isinstance(slide.get("manual_visual_assets"), list):
+            slide["manual_visual_assets"] = []
+        slide["manual_visual_assets"].append(manual_asset)
         # Keep the legacy single-asset field for old consumers and manifests.
-        slide.setdefault("book_manual_image", manual_asset)
+        if not isinstance(slide.get("book_manual_image"), dict):
+            slide["book_manual_image"] = manual_asset
         audit.append({
             "id": asset_id,
             "file": relative if not source_url else None,
