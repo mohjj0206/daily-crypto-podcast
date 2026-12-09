@@ -30,6 +30,23 @@
       "motion": "evidence",
       "file": "assets/book_deep_dive/crypto_king/122230-724743694_medium.mp4",
       "use_as_thumbnail": false
+    },
+    {
+      "id": "btccoin_01",
+      "type": "company",
+      "media_type": "video",
+      "media_source": "pixabay",
+      "source_url": "https://pixabay.com/videos/bitcoin-cryptocurrency-blockchain-298815/",
+      "chapter": 4,
+      "anchor_text": "接著產業進入另一個階段。比特幣不再是唯一受到關注的加密資產",
+      "duration_seconds": 5,
+      "start_seconds": null,
+      "source_start_seconds": 0,
+      "source_end_seconds": null,
+      "position": "right",
+      "fit": "contain",
+      "motion": "evidence",
+      "use_as_thumbnail": false
     }
   ]
 }
