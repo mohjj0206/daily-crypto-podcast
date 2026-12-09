@@ -45,8 +45,12 @@ class BookDeepDiveDurationTests(unittest.TestCase):
             return {"additions": [{
                 "section": "第一幕：測試章節",
                 "dialogue": [
-                    {"speaker": "A", "text": "補充一段具有具體分析價值的內容。" * 8},
-                    {"speaker": "B", "text": "再從另一個角度解釋這項分析的限制。" * 8},
+                    {"speaker": "A", "text": "補充一段具有具體分析價值的內容。" * 15},
+                    {"speaker": "B", "text": "再從另一個角度解釋這項分析的限制。" * 15},
+                    {"speaker": "A", "text": "進一步拆解研究資料能支持的因果關係與證據邊界。" * 12},
+                    {"speaker": "B", "text": "同時說明其他可能解釋，以及哪些結論仍然不能確定。" * 12},
+                    {"speaker": "A", "text": "從產業發展脈絡來看，這個案例還能帶出哪些值得觀察的變化。" * 10},
+                    {"speaker": "B", "text": "最後把這些觀察整理成觀眾可以實際使用的判斷框架。" * 10},
                 ],
             }]}
         script, report = prepare_duration_script(
