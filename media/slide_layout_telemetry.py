@@ -1,0 +1,237 @@
+"""Declared text layout telemetry for Revideo scenes.
+
+Coordinates describe the final Revideo 1920x1080 composition in pixel and
+normalized canvas space. Text/background colors are renderer declarations;
+media-backed backgrounds are explicitly marked unknown rather than guessed.
+"""
+import json
+import os
+
+
+WIDTH = 1920
+HEIGHT = 1080
+DARK_CARD = "rgba(5,12,23,0.97)"
+WHITE = "#ffffff"
+TITLE_COLOR = "#fff4d6"
+
+
+def _clean(value):
+    if value is None:
+        return ""
+    if isinstance(value, (list, tuple)):
+        return "；".join(_clean(item) for item in value if _clean(item))
+    if isinstance(value, dict):
+        return _clean(value.get("text") or value.get("detail") or value.get("label"))
+    return " ".join(str(value).split())
+
+
+def _rgb(value):
+    value = str(value or "").strip().lower()
+    if value.startswith("#") and len(value) in (4, 7):
+        raw = value[1:]
+        if len(raw) == 3:
+            raw = "".join(char * 2 for char in raw)
+        try:
+            return tuple(int(raw[index:index + 2], 16) / 255.0 for index in (0, 2, 4))
+        except ValueError:
+            return None
+    if value.startswith("rgba("):
+        try:
+            parts = [float(part.strip()) for part in value[5:-1].split(",")]
+            if len(parts) == 4:
+                return tuple(max(0.0, min(1.0, part / 255.0)) for part in parts[:3])
+        except (ValueError, TypeError):
+            return None
+    return None
+
+
+def _luminance(rgb):
+    if rgb is None:
+        return None
+    values = []
+    for channel in rgb:
+        values.append(channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4)
+    return 0.2126 * values[0] + 0.7152 * values[1] + 0.0722 * values[2]
+
+
+def _contrast(foreground, background):
+    fg, bg = _luminance(_rgb(foreground)), _luminance(_rgb(background))
+    if fg is None or bg is None:
+        return None
+    lighter, darker = max(fg, bg), min(fg, bg)
+    return round((lighter + 0.05) / (darker + 0.05), 2)
+
+
+def build_revideo_text_layout(scene, slide_index):
+    scene = scene if isinstance(scene, dict) else {}
+    layout = str(scene.get("layout") or "evidence").lower()
+    media_role = str(scene.get("mediaRole") or "native")
+    title = _clean(scene.get("title"))
+    elements = []
+
+    def add(role, text, center_x, center_y, width, height, font_size,
+            color=WHITE, background=DARK_CARD, background_source="declared_card_fill",
+            weight=800, family="Noto Sans CJK TC"):
+        text = _clean(text)
+        if not text:
+            return
+        left, top = center_x + WIDTH / 2 - width / 2, center_y + HEIGHT / 2 - height / 2
+        right, bottom = left + width, top + height
+        ratio = _contrast(color, background)
+        elements.append({
+            "slide": int(slide_index), "role": role, "text": text,
+            "font_family": family, "font_size": int(font_size), "font_weight": int(weight),
+            "text_color": color, "background_color": background,
+            "background_source": background_source,
+            "contrast_ratio": ratio,
+            "contrast_status": "unknown" if ratio is None else "pass" if ratio >= 4.5 else "low",
+            "coordinates_px": {
+                "x": round(center_x, 1), "y": round(center_y, 1),
+                "width": round(width, 1), "height": round(height, 1),
+            },
+            "bounds_px": {
+                "left": round(left, 1), "top": round(top, 1),
+                "right": round(right, 1), "bottom": round(bottom, 1),
+            },
+            "bounds_normalized": {
+                "left": round(left / WIDTH, 5), "top": round(top / HEIGHT, 5),
+                "right": round(right / WIDTH, 5), "bottom": round(bottom / HEIGHT, 5),
+            },
+        })
+
+    if title:
+        add("title", title, 0, -330, 1640, 130,
+            36 if len(title) > 36 else 42 if len(title) > 28 else 48 if len(title) > 18 else 58,
+            TITLE_COLOR, "#080b12" if media_role == "native" else None,
+            "native_canvas" if media_role == "native" else "media_backdrop_unknown", 900)
+
+    if media_role != "native":
+        caption = _clean(scene.get("body") or scene.get("quote"))
+        if media_role == "broll" and caption:
+            add("media_caption", caption, -600, 175, 1040, 150, 32,
+                WHITE, None, "video_or_image_backdrop_unknown", 750)
+    elif layout in ("comparison", "versus", "versus_split") or "comparison" in layout:
+        for role, x, heading, values, accent in (
+            ("comparison_left", -430, scene.get("leftTitle"), scene.get("left") or [], "#36bfa5"),
+            ("comparison_right", 430, scene.get("rightTitle"), scene.get("right") or [], "#e77d67"),
+        ):
+            text = "\\n".join([_clean(heading)] + [_clean(value) for value in values if _clean(value)])
+            add(role, text, x, 35, 712, 332, 32, WHITE, DARK_CARD, "declared_card_fill")
+    elif "timeline" in layout:
+        items = scene.get("events") or scene.get("steps") or []
+        span = 1400
+        gap = span / (len(items) - 1) if len(items) > 1 else 0
+        for index, item in enumerate(items[:4]):
+            x = -span / 2 + index * gap if len(items) > 1 else 0
+            text = "\\n".join(_clean(item.get(key)) for key in ("time", "label", "detail") if _clean(item.get(key)))
+            add("timeline_item", text, x, 130, min(360, gap - 40 if gap else 620), 180, 27)
+    elif "process" in layout:
+        items = (scene.get("steps") or scene.get("events") or [])[:4]
+        width = 370 if len(items) >= 4 else 470 if len(items) == 3 else 590
+        gap = 28
+        total = len(items) * width + max(0, len(items) - 1) * gap
+        for index, item in enumerate(items):
+            x = -total / 2 + width / 2 + index * (width + gap)
+            heading = item.get("label") or item.get("title") or item.get("detail") or item.get("value")
+            detail = item.get("detail") or item.get("value") if item.get("label") or item.get("title") else ""
+            text = "\\n".join(value for value in (_clean(heading), _clean(detail)) if value)
+            size = 23 if len(text) > 104 else 25 if len(text) > 82 else 28 if len(text) > 60 else 32
+            add("process_card", text, x, 45, width - 48, 280, size)
+    elif "metric" in layout or layout == "data" or "chart" in layout or "bar" in layout:
+        chart = (scene.get("chart") or {}).get("points") or []
+        if "bar" in layout and len(chart) >= 2:
+            width = min(1450, len(chart) * 245)
+            gap = width / len(chart)
+            for index, point in enumerate(chart[:5]):
+                x = -width / 2 + gap * (index + 0.5)
+                add("chart_label_value", _clean(point.get("label")) + "\\n" + _clean(point.get("display") or point.get("value")),
+                    x, 275, gap - 12, 80, 20, WHITE, None, "native_canvas", 700)
+        else:
+            items = (scene.get("cards") or [])[:4]
+            width = 370 if len(items) >= 4 else 470 if len(items) == 3 else 590
+            gap = 28
+            total = len(items) * width + max(0, len(items) - 1) * gap
+            for index, item in enumerate(items):
+                x = -total / 2 + width / 2 + index * (width + gap)
+                heading = item.get("label") or item.get("title") or item.get("value") or item.get("detail")
+                detail = "\\n".join(_clean(value) for value in (item.get("value"), item.get("detail")) if _clean(value))
+                text = "\\n".join(value for value in (_clean(heading), detail) if value)
+                size = 23 if len(text) > 104 else 25 if len(text) > 82 else 28 if len(text) > 60 else 32
+                add("metric_card", text, x, 35, width - 48, 290, size)
+    elif "evidence" in layout or "news" in layout:
+        quote = _clean(scene.get("quote") or scene.get("title"))
+        supporting = scene.get("supporting") or []
+        support_text = "\\n".join(_clean(item.get("detail") or item.get("value") or item.get("label")) for item in supporting if _clean(item.get("detail") or item.get("value") or item.get("label")))
+        add("evidence_quote", quote, -410, 25, 802, 320, 32)
+        add("evidence_support", support_text or _clean(scene.get("body")), 465, 25, 522, 320, 32)
+    else:
+        add("quote", _clean(scene.get("quote") or scene.get("body") or title), 0, 30, 1372, 320, 32)
+
+    empty_required = []
+    if media_role == "native":
+        if "comparison" in layout or "versus" in layout:
+            if not scene.get("left") or not scene.get("right"):
+                empty_required.append("comparison_requires_both_sides")
+        elif "timeline" in layout and not (scene.get("events") or scene.get("steps")):
+            empty_required.append("timeline_requires_events")
+        elif "process" in layout and not (scene.get("steps") or scene.get("events")):
+            empty_required.append("process_requires_steps")
+        elif ("metric" in layout or layout == "data") and not scene.get("cards"):
+            empty_required.append("metrics_requires_data_cards")
+        elif ("evidence" in layout or "news" in layout) and not (scene.get("supporting") or scene.get("body")):
+            empty_required.append("evidence_requires_supporting_content")
+    return {
+        "schema_version": 1, "slide": int(slide_index), "renderer": "revideo",
+        "layout": layout, "media_role": media_role, "elements": elements,
+        "element_count": len(elements),
+        "empty_required_content": empty_required,
+        "low_contrast_count": sum(item["contrast_status"] == "low" for item in elements),
+        "unknown_contrast_count": sum(item["contrast_status"] == "unknown" for item in elements),
+        "coordinate_space": "1920x1080; x/y are center coordinates relative to canvas center",
+        "measurement": "renderer-declared text and geometry; OCR pixel bounds remain in pixel_audit",
+    }
+
+
+def append_layout_summary(audit_path, layout):
+    if not audit_path:
+        return None
+    path = os.path.abspath(audit_path)
+    rows = []
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            for line in handle:
+                if not line.strip():
+                    continue
+                try:
+                    item = json.loads(line)
+                except ValueError:
+                    continue
+                telemetry = item.get("text_layout")
+                if isinstance(telemetry, dict):
+                    rows.append(telemetry)
+    except OSError:
+        rows = []
+    elements = [element for row in rows for element in row.get("elements", [])]
+    summary = {
+        "schema_version": 1, "renderer": "revideo",
+        "slide_count": len(rows), "text_element_count": len(elements),
+        "low_contrast_count": sum(item.get("contrast_status") == "low" for item in elements),
+        "unknown_contrast_count": sum(item.get("contrast_status") == "unknown" for item in elements),
+        "empty_content_slide_count": sum(bool(row.get("empty_required_content")) for row in rows),
+        "empty_content_findings": [
+            {"slide": row.get("slide"), "issues": row.get("empty_required_content")}
+            for row in rows if row.get("empty_required_content")
+        ],
+        "slides": [{
+            "slide": row.get("slide"), "layout": row.get("layout"),
+            "element_count": row.get("element_count"),
+            "low_contrast_count": row.get("low_contrast_count"),
+            "unknown_contrast_count": row.get("unknown_contrast_count"),
+            "empty_required_content": row.get("empty_required_content"),
+        } for row in rows],
+    }
+    output = os.path.join(os.path.dirname(path) or ".", "story_slide_layout_summary.json")
+    with open(output, "w", encoding="utf-8") as handle:
+        json.dump(summary, handle, ensure_ascii=False, indent=2)
+        handle.write("\\n")
+    return summary
