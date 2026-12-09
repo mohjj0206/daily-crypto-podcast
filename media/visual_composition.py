@@ -81,8 +81,11 @@ VISUAL_PANEL_CSS = """
 """
 
 
-def build_visual_panel_markup(video_path, *, title="", visual_type="broll", show_caption=True, motion=""):
-    """Embed a verified local video or image as a framed editorial panel."""
+def build_visual_panel_markup(
+    video_path, *, title="", visual_type="broll", show_caption=True, motion="",
+    source_start_seconds=0.0, source_end_seconds=None,
+):
+    """Embed a verified local image or muted MP4, optionally trimming its source window."""
     if not video_path or not os.path.isfile(video_path) or os.path.getsize(video_path) <= 0:
         return ""
     kind = re.sub(r"[^a-z0-9_-]", "", str(visual_type or "visual").lower())[:24] or "visual"
@@ -97,11 +100,20 @@ def build_visual_panel_markup(video_path, *, title="", visual_type="broll", show
     caption = f'<div class="visual-panel__caption">{label}</div>' if show_caption and label else ""
     if mime_type and mime_type.startswith("image/"):
         media_markup = f'<img src="data:{mime_type};base64,{encoded}" alt="">'
-    else:
+    elif mime_type == "video/mp4":
+        start = max(0.0, float(source_start_seconds or 0.0))
+        end = float(source_end_seconds) if source_end_seconds is not None else 0.0
+        if end and end <= start:
+            raise ValueError("手動影片來源結束秒數必須大於來源起始秒數")
         media_markup = (
             '<video autoplay muted playsinline preload="auto" loop '
+            f'data-source-start="{start:.3f}" data-source-end="{end:.3f}" '
+            'onloadedmetadata="this.currentTime=Number(this.dataset.sourceStart||0)" '
+            'ontimeupdate="if(Number(this.dataset.sourceEnd)>0&&this.currentTime>=Number(this.dataset.sourceEnd)){this.currentTime=Number(this.dataset.sourceStart||0)}" '
             f'src="data:video/mp4;base64,{encoded}"></video>'
         )
+    else:
+        raise ValueError(f"不支援的手動視覺素材格式：{mime_type or os.path.splitext(video_path)[1]}")
     return (
         f'<aside class="visual-panel visual-panel--{kind}" data-motion="{motion_name}" aria-label="{kind_label}">'
         f'<span class="visual-panel__kind">{kind_label}</span>'
