@@ -435,6 +435,8 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
         element_count=text_layout["element_count"], elements=text_layout["elements"],
         low_contrast_count=text_layout["low_contrast_count"],
         unknown_contrast_count=text_layout["unknown_contrast_count"],
+        text_overlap_count=text_layout["overlap_count"],
+        text_overlap_pairs=text_layout["overlap_pairs"],
         empty_required_content=text_layout["empty_required_content"])
     from media.slide_layout_telemetry import append_stage_layout_summary
     append_stage_layout_summary()
