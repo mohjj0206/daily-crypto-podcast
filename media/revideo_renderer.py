@@ -436,6 +436,8 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
         low_contrast_count=text_layout["low_contrast_count"],
         unknown_contrast_count=text_layout["unknown_contrast_count"],
         empty_required_content=text_layout["empty_required_content"])
+    from media.slide_layout_telemetry import append_stage_layout_summary
+    append_stage_layout_summary()
     if not pixel_audit_available:
         unavailable_audit = {
             "slide": int(slide_index), "passed": False, "renderer": "revideo",
