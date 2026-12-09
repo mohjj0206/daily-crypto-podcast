@@ -76,7 +76,7 @@
 
 ## 自訂圖片素材與旁白時間軸
 
-每集可在 `assets/book_deep_dive/<episode_id>/` 放入自有圖片，並在根目錄的 `BOOK_DEEP_DIVE_ASSETS.json` 登記。支援 JPG/JPEG、PNG、WebP；每集最多 30 張。建議圖片寬度至少 1280px。
+每集可透過[視覺素材網頁編輯器](BOOK_DEEP_DIVE_ASSET_EDITOR.md)管理圖片。素材與設定依 `assets/book_deep_dive/<episode_id>/` 分集保存；舊版根目錄 `BOOK_DEEP_DIVE_ASSETS.json` 僅作 EP01 相容讀取。支援 JPG/JPEG、PNG、WebP；每集最多 30 張。建議圖片寬度至少 1280px。
 
 範例：
 
@@ -105,4 +105,4 @@
 
 手動圖片優先於該幕自動 Pixabay B-roll；沒有指定圖片的場景維持原有素材流程。圖片以側邊視覺面板呈現，不覆蓋字幕與底部主持人區域。
 
-操作步驟：建立 `assets/book_deep_dive/crypto_king/`、上傳圖片、編輯 `BOOK_DEEP_DIVE_ASSETS.json`、執行安全測試（test_mode=true 且關閉 YouTube upload），再查看 `BOOK_DEEP_DIVE_PRECHECK.json` 的 `manual_image_audit` 並預覽成片。未設定圖片時，流程維持原狀。
+操作步驟：開啟網頁編輯器、連接具 Contents read/write 權限的 Fine-grained Token、選擇 Episode ID、上傳與定位圖片、保存本集設定，再執行安全測試（test_mode=true 且關閉 YouTube upload），查看 `BOOK_DEEP_DIVE_PRECHECK.json` 的 `manual_image_audit` 並預覽成片。未設定圖片時，流程維持原狀。詳見[編輯器操作與安全說明](BOOK_DEEP_DIVE_ASSET_EDITOR.md)。
