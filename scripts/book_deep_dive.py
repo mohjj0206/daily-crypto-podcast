@@ -263,7 +263,7 @@ def _copy_root_into_workspace(workspace: Path) -> None:
             shutil.copy2(item, destination)
         elif item.name in {"CHATGPT.TXT", "CHATGPT.txt", "CHATGPT_MINI_STORY.json", "BOOK_DEEP_DIVE.json", "BOOK_DEEP_DIVE_SCRIPT.TXT", "BOOK_DEEP_DIVE_RESEARCH.json", "BOOK_DEEP_DIVE_PRECHECK.json"}:
             continue
-        elif item.name in {"assets", "history_db", "cache"} and item.is_dir():
+        elif item.name in {"assets", "history_db", "cache", ".cache"} and item.is_dir():
             shutil.copytree(item, destination, dirs_exist_ok=True)
         elif item.is_dir():
             destination.symlink_to(item, target_is_directory=True)
@@ -416,6 +416,8 @@ def render() -> dict:
             "BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS": str(max(1, min_final_seconds - fixed_branding_seconds)),
             "BOOK_DEEP_DIVE_MAX_SPEECH_SECONDS": str(max(1, max_final_seconds - fixed_branding_seconds)),
             "PYTHONPATH": str(ROOT) + os.pathsep + env.get("PYTHONPATH", ""),
+            "TORCH_HOME": str(workspace / ".cache" / "torch"),
+            "HF_HOME": str(workspace / ".cache" / "huggingface"),
             "TEST_MODE": "true",
             "ENABLE_YOUTUBE_UPLOAD": "false",
             "MINI_STORY_PREBUILT_FILE": "BOOK_DEEP_DIVE.json",
