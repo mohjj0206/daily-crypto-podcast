@@ -68,6 +68,7 @@ from media.story_visual_query import (
 from media.crypto_visuals import build_coin_badges_html, coin_icon_credit
 from media.story_capture import render_slide_video, _story_frame_count, _story_frame_counts, concat_story_segments
 from media.revideo_renderer import REVIDEO_RENDERER_VERSION
+from media.production_telemetry import record_stage
 from media.avatar_compositor import (mux_speaker_avatars as _mux_speaker_avatars, mux_vertical_speaker_avatars as _mux_vertical_speaker_avatars)
 
 from scripts.content_integrity import build_integrity_report, write_integrity_report, update_integrity_report
@@ -1216,6 +1217,7 @@ def render_main_story(story, production_core=None):
                 slide_videos.append(out)
                 pixabay_video_seconds = 0.0
                 pixabay_image_seconds = 0.0
+                scene_assets = []
                 if cached_entry:
                     try:
                         pixabay_video_seconds = max(0.0, float(cached_broll_record.get("pixabay_video_seconds") or 0.0))
@@ -1248,6 +1250,30 @@ def render_main_story(story, production_core=None):
                 # by a static/native card after the first few seconds.
                 pixabay_seconds = segment_duration if broll_path else 0.0
                 native_fallback_seconds = max(0.0, segment_duration - pixabay_seconds)
+                scene_asset_ids = [
+                    str(asset.get("asset_id") or "") for asset in scene_assets
+                    if str(asset.get("asset_id") or "")
+                ]
+                if cached_entry:
+                    scene_asset_ids = list(cached_broll_record.get("asset_ids") or [])
+                record_stage(
+                    "broll_scene_asset_lifecycle", 0,
+                    slide=scene_number, query=page_broll_query or "",
+                    selected_reel=os.path.basename(broll_path) if broll_path else None,
+                    accepted_downloaded_assets=[{
+                        "asset_id": asset.get("asset_id"),
+                        "provider": asset.get("provider"),
+                        "local_file": asset.get("local_file"),
+                        "asset_type": asset.get("asset_type"),
+                        "visual_relevance": asset.get("visual_relevance"),
+                    } for asset in scene_assets],
+                    asset_ids=scene_asset_ids,
+                    timeline_allocated_seconds=round(pixabay_seconds, 3),
+                    final_rendered=bool(broll_path and has_broll_visual),
+                    final_rendered_asset=os.path.basename(broll_path) if broll_path and has_broll_visual else None,
+                    native_fallback_seconds=round(native_fallback_seconds, 3),
+                    preflight_decision=scene_record.get("decision"),
+                )
                 broll_asset_extension = (
                     os.path.splitext(str(broll_path or ""))[1].lower()
                 )
