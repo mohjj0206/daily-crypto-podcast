@@ -82,6 +82,7 @@ def _build_asset_lifecycle(source_assets, audit, timeline):
                     row["timeline_segments"] = int(row.get("timeline_segments") or 0) + 1
 
     lifecycle_events = []
+    timings_path = os.environ.get("PRODUCTION_STAGE_TIMINGS", "production_stage_timings.jsonl")
     try:
         with open(timings_path, "r", encoding="utf-8") as handle:
             for line in handle:
