@@ -100,7 +100,7 @@ def build_visual_panel_markup(
     caption = f'<div class="visual-panel__caption">{label}</div>' if show_caption and label else ""
     if mime_type and mime_type.startswith("image/"):
         media_markup = f'<img src="data:{mime_type};base64,{encoded}" alt="">'
-    elif mime_type == "video/mp4":
+    elif mime_type == "video/mp4" or not mime_type:
         start = max(0.0, float(source_start_seconds or 0.0))
         end = float(source_end_seconds) if source_end_seconds is not None else 0.0
         if end and end <= start:
