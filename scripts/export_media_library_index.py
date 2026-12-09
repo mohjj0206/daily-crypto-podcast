@@ -54,7 +54,7 @@ def export_index(output_dir: Path, root: Path = ROOT) -> dict:
             continue
         if not record.get("auto_reuse", True):
             continue
-        if record.get("license_status") in ("blocked", "review_required"):
+        if record.get("license_status") not in ("commercial_allowed_with_restrictions", "original"):
             continue
         key = str(record.get("asset_key") or "")
         if len(key) != 32 or any(ch not in "0123456789abcdef" for ch in key.lower()):
