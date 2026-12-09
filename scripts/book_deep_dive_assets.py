@@ -1,6 +1,7 @@
 """Manual image/video assets and narration anchors for Book Deep Dive episodes."""
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -153,9 +154,17 @@ def apply_manual_image_assets(
         if anchor and joined.count(anchor) != 1:
             raise ValueError(f"素材 {asset_id} 的旁白錨點必須在該幕口播中只出現一次")
         fraction = joined.find(anchor) / max(1, len(joined)) if anchor else 0.0
+        content_sha256 = None
+        if media_path is not None:
+            digest = hashlib.sha256()
+            with media_path.open("rb") as media_file:
+                for chunk in iter(lambda: media_file.read(1024 * 1024), b""):
+                    digest.update(chunk)
+            content_sha256 = digest.hexdigest()
         manual_asset = {
             "id": asset_id,
             "path": relative,
+            "content_sha256": content_sha256,
             "media_type": media_type,
             "source_url": source_url or None,
             "anchor_text": anchor,
@@ -177,6 +186,7 @@ def apply_manual_image_assets(
         audit.append({
             "id": asset_id,
             "file": relative if not source_url else None,
+            "content_sha256": content_sha256,
             "source_url": source_url or None,
             "media_type": media_type,
             "chapter": matches[0][0],
