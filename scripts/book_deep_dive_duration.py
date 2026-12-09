@@ -334,7 +334,8 @@ def prepare_duration_script(
         "supplement_attempts": attempts,
         "supplement_attempt_count": len(attempts),
         "max_supplement_attempts": max_attempts,
-        "remaining_supplement_needed": final_seconds < target_final_seconds - 45,\n        "minimum_duration_met": final_seconds >= min_final_seconds,
+        "remaining_supplement_needed": final_seconds < target_final_seconds - 45,
+        "minimum_duration_met": final_seconds >= min_final_seconds,
         "maximum_duration_met": final_seconds <= max_final_seconds,
     }
     if estimated > max_speech:
