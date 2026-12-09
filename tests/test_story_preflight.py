@@ -61,6 +61,14 @@ class StoryPreflightTests(unittest.TestCase):
             {item["code"] for item in report["blockers"]},
         )
 
+    def test_default_pre_tts_limit_accepts_narration_between_9500_and_10000(self):
+        story = _story()
+        story["opening"] = [("女", "量" * 9600)]
+        report = audit_story_preflight(story)
+        self.assertEqual(report["status"], "passed")
+        self.assertEqual(report["summary"]["max_spoken_chars"], 10000)
+        self.assertGreater(report["summary"]["spoken_chars"], 9500)
+
     def test_pre_tts_character_ceiling_is_a_hard_blocker(self):
         story = _story()
         report = audit_story_preflight(story, max_spoken_chars=20)
