@@ -76,7 +76,11 @@ class BrollReportingModuleTests(unittest.TestCase):
                         "local_file": "clip-a1.mp4", "segment_seconds": 3.25,
                     }]
                 def get_episode_audit(self):
-                    return [{"event": "selected", "asset_id": "a1"}]
+                    return [
+                    {"event": "selected", "asset_id": "a1"},
+                    {"event": "pixabay_visual_screen", "asset_id": "a1", "visual_relevance": {"accepted": True, "score": 0.31}},
+                    {"event": "pixabay_visual_screen", "asset_id": "a2", "visual_relevance": {"accepted": False, "score": 0.12, "reason": "topic_mismatch"}},
+                ]
                 def get_episode_audit_summary(self):
                     return {}
                 def get_episode_stats(self):
@@ -90,6 +94,9 @@ class BrollReportingModuleTests(unittest.TestCase):
                 )
             lifecycle = report["asset_lifecycle"]
             self.assertEqual(lifecycle["accepted_count"], 1)
+            self.assertEqual(lifecycle["visual_screen_event_count"], 2)
+            self.assertEqual(lifecycle["visual_accepted_event_count"], 1)
+            self.assertEqual(lifecycle["visual_rejected_event_count"], 1)
             self.assertEqual(lifecycle["downloaded_count"], 1)
             self.assertEqual(lifecycle["final_rendered_count"], 1)
             self.assertEqual(lifecycle["final_rendered_seconds"], 3.25)
