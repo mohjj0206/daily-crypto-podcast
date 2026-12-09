@@ -62,7 +62,7 @@ def apply_manual_image_assets(
         raise ValueError("每集視覺素材必須是陣列，最多 30 筆")
     story_data = package.get("story") if isinstance(package.get("story"), dict) else package
     slides = (story_data or {}).get("slides") or []
-    seen, audit = set(), []
+    seen, seen_anchors, audit = set(), set(), []
     for entry in entries:
         if not isinstance(entry, dict):
             raise ValueError("視覺素材每筆設定都必須是 JSON 物件")
@@ -109,6 +109,11 @@ def apply_manual_image_assets(
             raise ValueError(f"素材 {asset_id} 的章節或時間設定必須是數字")
         if chapter is not None and not 0 <= chapter < len(slides):
             raise ValueError(f"素材 {asset_id} 的 chapter 超出分鏡範圍")
+        if anchor:
+            anchor_key = (chapter, anchor)
+            if anchor_key in seen_anchors:
+                raise ValueError(f"同一幕不可重複使用相同旁白錨點：{asset_id}")
+            seen_anchors.add(anchor_key)
         if not 0.5 <= duration <= 180:
             raise ValueError(f"素材 {asset_id} duration_seconds 必須介於 0.5～180 秒")
         if start_seconds is not None and not 0 <= start_seconds <= 1800:
