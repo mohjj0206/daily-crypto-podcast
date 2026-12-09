@@ -39,7 +39,7 @@ def _extract_source_sections(material):
         # the explicit 【書本簡介】 preface. Keep it in the same source-section
         # contract as the authored acts so the shared Mini Story renderer
         # validates the exact same chapter set as Book Deep Dive preflight.
-        if re.search(r"^\\s*【書本簡介】\\s*$", material or "", re.M):
+        if re.search(r"^\s*【書本簡介】\s*$", material or "", re.M):
             return ["書本簡介"] + sections
         return sections
 
