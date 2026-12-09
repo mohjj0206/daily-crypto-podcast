@@ -153,6 +153,53 @@ class RevideoRendererTests(unittest.TestCase):
         self.assertEqual(path, "/broll/clip.mp4")
         self.assertEqual(role, "broll")
 
+    def test_book_manual_asset_has_priority_over_broll_and_forwards_timing(self):
+        path, role = _select_source_media({
+            "_visual_asset_path": "/manual/clip.mp4",
+            "_visual_asset_source": "book_manual",
+            "book_manual_image": {"path": "/manual/clip.mp4"},
+        }, "/broll/automatic.mp4")
+        self.assertEqual(path, "/manual/clip.mp4")
+        self.assertEqual(role, "book_manual")
+        payload = _scene_payload({
+            "title": "Coinbase 歷史",
+            "_book_manual_media": {
+                "start_seconds": 5,
+                "duration_seconds": 7,
+                "position": "left",
+                "fit": "cover",
+            },
+        }, 20, "/production-assets/manual.mp4", media_role="book_manual")
+        self.assertEqual(payload["manualMediaStart"], 5)
+        self.assertEqual(payload["manualMediaDuration"], 7)
+        self.assertEqual(payload["manualMediaPosition"], "left")
+        self.assertEqual(payload["manualMediaFit"], "cover")
+        self.assertEqual(payload["mediaRole"], "book_manual")
+
+    def test_manual_mp4_copy_trims_source_and_normalizes_silent_panel(self):
+        import tempfile
+        from media.revideo_renderer import _copy_media
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "source.mp4"
+            source.write_bytes(b"fake-mp4-source")
+            engine = root / "revideo_engine"
+            commands = []
+            def fake_ffmpeg(command, **kwargs):
+                commands.append(command)
+                Path(command[-1]).write_bytes(b"x" * 2048)
+            with patch("media.revideo_renderer.subprocess.run", side_effect=fake_ffmpeg):
+                url = _copy_media(
+                    engine, source, source_start_seconds=3.5,
+                    source_end_seconds=11.5, panel=True, fit="cover",
+                )
+            self.assertTrue(url.endswith(".h264-v2.mp4"))
+            command = commands[0]
+            self.assertEqual(command[command.index("-ss") + 1], "3.500")
+            self.assertEqual(command[command.index("-t") + 1], "8.000")
+            self.assertIn("crop=720:600", command[command.index("-vf") + 1])
+            self.assertIn("-an", command)
+
     def test_selected_studio_page_is_used_when_no_broll_exists(self):
         path, role = _select_source_media({
             "_visual_asset_path": "/studio/page.png",

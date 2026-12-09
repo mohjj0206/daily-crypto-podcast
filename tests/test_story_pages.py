@@ -65,6 +65,14 @@ class StoryPageConstructionTests(unittest.TestCase):
                 "notebooklm_slide_page": 1,
                 "notebooklm_slide_score": 0.82,
                 "visual_direction": {"layout": "comparison"},
+                "book_manual_image": {
+                    "id": "manual_clip",
+                    "path": "assets/book_deep_dive/demo/clip.mp4",
+                    "media_type": "video",
+                    "duration_seconds": 8,
+                    "source_start_seconds": 2,
+                    "source_end_seconds": 10,
+                },
             }],
             "closing_title": "真正的受益者",
             "closing_summary": "不能只看供應量。",
@@ -87,6 +95,8 @@ class StoryPageConstructionTests(unittest.TestCase):
         self.assertEqual(pages[1]["notebooklm_slide_path"], "notebooklm_studio/page-1.png")
         self.assertEqual(pages[1]["notebooklm_slide_sha256"], "abc123")
         self.assertEqual(pages[1]["visual_direction"], {"layout": "comparison"})
+        self.assertEqual(pages[1]["book_manual_image"]["media_type"], "video")
+        self.assertEqual(pages[1]["book_manual_image"]["source_start_seconds"], 2)
         self.assertEqual(pages[2]["lines"], ["不能只看供應量"])
         self.assertEqual(audit["slide_count"], 3)
         self.assertEqual(audit["distinct_layout_count"], 1)

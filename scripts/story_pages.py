@@ -87,6 +87,7 @@ def build_pages(
             "notebooklm_slide_page", "notebooklm_slide_score",
             "notebooklm_slide_score_components", "notebooklm_slide_title",
             "notebooklm_motion", "visual_direction", "narrative_role", "visual_beat",
+            "book_manual_image",
         ):
             if metadata_key in slide:
                 pages[-1][metadata_key] = slide[metadata_key]

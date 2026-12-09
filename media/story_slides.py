@@ -196,7 +196,8 @@ CINEMATIC_STORY_CSS = r"""
 @keyframes bookManualImageWindow { 0%,100% { opacity:0; } 3%,97% { opacity:1; } }
 .book-manual-image-window { animation-fill-mode:both!important; }
 .book-manual-image-window.book-manual-image--left { order:-1; }
-.book-manual-image-window.book-manual-fit-cover .visual-panel__media img { object-fit:cover!important; }
+.book-manual-image-window.book-manual-fit-cover .visual-panel__media img,
+.book-manual-image-window.book-manual-fit-cover .visual-panel__media video { object-fit:cover!important; }
 @media (prefers-reduced-motion: reduce) {
   .stage .broll-image { animation:none!important; }
   .book-manual-image-window { animation:none!important; opacity:1!important; }
@@ -479,7 +480,15 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
     manual_image = slide.get("book_manual_image") if isinstance(slide.get("book_manual_image"), dict) else None
     manual_path = str((manual_image or {}).get("path") or "").strip()
     if manual_path and os.path.isfile(manual_path) and os.path.getsize(manual_path) > 0:
-        visual_asset = {"path": manual_path, "source": "book_manual", "visual_type": "photo", "reason": "Episode-authored image takes priority over automatic B-roll"}
+        manual_media_type = str((manual_image or {}).get("media_type") or "").lower()
+        if not manual_media_type:
+            manual_media_type = "video" if os.path.splitext(manual_path)[1].lower() == ".mp4" else "image"
+        visual_asset = {
+            "path": manual_path,
+            "source": "book_manual",
+            "visual_type": "video" if manual_media_type == "video" else "photo",
+            "reason": "Episode-authored video/image takes priority over automatic B-roll",
+        }
     selected_visual_path = visual_asset["path"]
     visual_type = visual_asset["visual_type"]
     layout_variant = resolve_story_layout_variant(slide)
@@ -509,6 +518,8 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
                 (manual_image or {}).get("motion") if visual_asset["source"] == "book_manual"
                 else slide.get("notebooklm_motion") if visual_asset["source"] == "notebooklm_studio" else ""
             ),
+            source_start_seconds=(manual_image or {}).get("source_start_seconds", 0),
+            source_end_seconds=(manual_image or {}).get("source_end_seconds"),
         )
         if use_visual_panel else ""
     )

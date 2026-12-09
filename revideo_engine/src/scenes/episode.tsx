@@ -24,7 +24,7 @@ type ScenePayload = {
   quote?: string;
   media?: string;
   mediaType?: 'video' | 'image';
-  mediaRole?: 'broll' | 'chart' | 'notebooklm' | 'native';
+  mediaRole?: 'broll' | 'chart' | 'notebooklm' | 'native' | 'book_manual';
   motion?: string;
   visualBeat?: string;
   revealMotion?: string;
@@ -38,6 +38,10 @@ type ScenePayload = {
   rightTitle?: string;
   supporting?: VisualItem[];
   revealTimestamps?: number[];
+  manualMediaStart?: number;
+  manualMediaDuration?: number;
+  manualMediaPosition?: 'left' | 'right';
+  manualMediaFit?: 'contain' | 'cover';
 };
 
 const clean = (value: unknown, max = 180): string =>
@@ -112,16 +116,68 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   view.fill('#080b12');
   const mediaVideoRef = createRef<Video>();
   const mediaImageRef = createRef<Img>();
-  if (scene.media && scene.mediaType === 'video') {
-    // Production media is normalized to silent H.264 MP4 and served from
-    // Vite's public directory. Use WebCodecs: Revideo 0.11's FFmpeg frame
-    // bridge depends on HMR and is not available in production headless mode.
-    const decoder = 'web';
+  const manualPanelRef = createRef<Rect>();
+  const isManualMedia = scene.mediaRole === 'book_manual';
+  const manualPanelX = scene.manualMediaPosition === 'left' ? -540 : 540;
+  const manualMediaStart = Math.min(
+    Math.max(0, Number(scene.manualMediaStart || 0)),
+    Math.max(0, duration - 0.5),
+  );
+  const manualMediaDuration = Math.max(
+    0.5,
+    Math.min(Number(scene.manualMediaDuration || 8), Math.max(0.5, duration - manualMediaStart)),
+  );
+  if (isManualMedia && scene.media && scene.mediaType) {
+    view.add(
+      <Rect
+        ref={manualPanelRef}
+        x={manualPanelX}
+        y={15}
+        width={740}
+        height={640}
+        radius={18}
+        fill={'#080d16'}
+        stroke={'rgba(245,197,107,0.82)'}
+        lineWidth={3}
+        opacity={0}
+      />,
+    );
+    if (scene.mediaType === 'video') {
+      // The source interval is pre-trimmed to silent H.264 MP4 by Python.
+      // Playback starts at the narration anchor, not at the beginning of the scene.
+      yield view.add(
+        <Video
+          ref={mediaVideoRef}
+          src={scene.media}
+          decoder={'web'}
+          play={false}
+          loop={true}
+          volume={0}
+          x={manualPanelX}
+          y={15}
+          size={[700, 600]}
+          opacity={0}
+        />,
+      );
+    } else {
+      yield view.add(
+        <Img
+          ref={mediaImageRef}
+          src={scene.media}
+          x={manualPanelX}
+          y={15}
+          size={[700, 600]}
+          opacity={0}
+        />,
+      );
+    }
+  } else if (scene.media && scene.mediaType === 'video') {
+    // Production B-roll remains full-bleed and muted.
     yield view.add(
       <Video
         ref={mediaVideoRef}
         src={scene.media}
-        decoder={decoder}
+        decoder={'web'}
         play={true}
         loop={true}
         volume={0}
@@ -170,8 +226,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   // of repeating the same sentence twice on one frame.
   const duplicateQuoteTitle = layout === 'quote' && clean(scene.quote || body, 220) === title;
   const titleEnabled = scene.mediaRole !== 'chart' && scene.mediaRole !== 'notebooklm' && !duplicateQuoteTitle;
-  const mediaCaptionEnabled = scene.mediaRole === 'broll'
-    && Boolean(clean(scene.body || scene.quote || '', 75));
+  const mediaCaptionEnabled = (scene.mediaRole === 'broll' || isManualMedia)
+    && Boolean(clean(scene.body || scene.quote || '', 110));
   const cardRefs: Array<ReturnType<typeof createRef<Rect>>> = [];
   const textRefs: Array<ReturnType<typeof createRef<Txt>>> = [];
   const cardTargetX: number[] = [];
@@ -247,9 +303,9 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       view.add(
         <Txt
           ref={mediaCaptionRef}
-          x={-600}
+          x={isManualMedia ? (scene.manualMediaPosition === 'left' ? 540 : -540) : -600}
           y={175}
-          width={1040}
+          width={isManualMedia ? 760 : 1040}
           height={150}
           textAlign={'left'}
           textWrap={true}
@@ -425,13 +481,37 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     );
   })());
   const mediaCaptionJob = mediaCaptionEnabled
-    ? mediaCaptionRef().opacity(1, titleDuration)
+    ? isManualMedia
+      ? (function* () {
+          yield* waitFor(manualMediaStart);
+          yield* mediaCaptionRef().opacity(1, titleDuration);
+        })()
+      : mediaCaptionRef().opacity(1, titleDuration)
+    : waitFor(0.001);
+  const manualMediaJob = isManualMedia
+    ? (function* () {
+        yield* waitFor(manualMediaStart);
+        const target = scene.mediaType === 'video' ? mediaVideoRef() : mediaImageRef();
+        yield* all(
+          manualPanelRef().opacity(1, 0.2),
+          target.opacity(1, 0.2),
+        );
+        if (scene.mediaType === 'video') mediaVideoRef().play();
+        yield* waitFor(Math.max(0.001, manualMediaDuration - 0.4));
+        if (scene.mediaType === 'video') mediaVideoRef().pause();
+        yield* all(
+          manualPanelRef().opacity(0, 0.2),
+          target.opacity(0, 0.2),
+          ...(mediaCaptionEnabled ? [mediaCaptionRef().opacity(0, 0.2)] : []),
+        );
+      })()
     : waitFor(0.001);
   yield* all(
     titleRef().opacity(titleEnabled ? 1 : 0, titleDuration),
     titleRef().y(-330, titleDuration),
     titleRef().scale(1, titleDuration),
     mediaCaptionJob,
+    manualMediaJob,
     ...revealJobs,
     ...cameraJobs,
   );
