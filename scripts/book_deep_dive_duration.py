@@ -61,7 +61,7 @@ def _supplement_prompt(script_text: str, research: dict, needed_chars: int, max_
     return (
         "你是《幣看深潛》的專業節目編劇。請為既有 Book Deep Dive 逐字稿補充"
         "有分析價值的雙主持人對話，目的是補足實際語音時間，不是灌水。\n"
-        f"本次最多新增 {needed_chars} 個口播字元，這是硬性上限，不得超過；若無法在預算內完成，請少量補充。\n"
+        f"本次目標新增 {needed_chars} 個口播字元；硬性上限 {int(max_added_chars if max_added_chars is not None else needed_chars)} 個字元，絕不可超過。\n"
         "只可使用下方研究資料；沒有來源支持的事實、數字、引言、日期一律不可新增。"
         "可以增加解釋、因果拆解、不同觀點、限制、反方問題與觀眾可帶走的判斷框架，"
         "但必須清楚區分事實與分析。不得重複原稿、空泛寒暄、重述結論或用停頓充時。\n"
@@ -214,7 +214,7 @@ def prepare_duration_script(
             candidate_script, added = _apply_additions(
                 current, payload, max_added_chars=max_added_chars
             )
-        except (SupplementBudgetExceeded, json.JSONDecodeError) as error:
+        except (ValueError, TypeError, json.JSONDecodeError) as error:
             attempts.append({
                 "attempt": attempt + 1,
                 "status": "rejected",
