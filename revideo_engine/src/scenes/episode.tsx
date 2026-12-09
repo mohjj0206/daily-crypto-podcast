@@ -514,9 +514,9 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       textRefs[index]().opacity(1, cardDuration),
       textRefs[index]().x(textTargetX[index], cardDuration),
       textRefs[index]().y(textTargetY[index], cardDuration),
-      ...(detailRefs[index] ? [detailRefs[index]().opacity(1, cardDuration)] : []),
-      ...(detailRefs[index] ? [detailRefs[index]().x(textTargetX[index], cardDuration)] : []),
-      ...(detailRefs[index] ? [detailRefs[index]().y(detailTargetY[index], cardDuration)] : []),
+      ...(detailRefs[index] ? [detailRefs[index]!().opacity(1, cardDuration)] : []),
+      ...(detailRefs[index] ? [detailRefs[index]!().x(textTargetX[index], cardDuration)] : []),
+      ...(detailRefs[index] ? [detailRefs[index]!().y(detailTargetY[index], cardDuration)] : []),
     );
   })());
   const mediaCaptionJob = mediaCaptionEnabled
