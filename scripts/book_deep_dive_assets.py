@@ -66,8 +66,8 @@ def apply_manual_image_assets(package: dict, manifest_path: Path | None = None, 
             start_seconds = float(entry["start_seconds"]) if entry.get("start_seconds") is not None else None
         except (TypeError, ValueError):
             raise ValueError(f"圖片 {asset_id} 的章節或時間設定必須是數字")
-        if chapter is not None and not 1 <= chapter <= len(slides):
-            raise ValueError(f"圖片 {asset_id} 的 chapter 超出分鏡範圍")
+        if chapter is not None and not 0 <= chapter < len(slides):
+            raise ValueError(f"圖片 {asset_id} 的 chapter 超出分鏡範圍；0 代表書本簡介，1～6 代表六個主章節")
         if not 0.5 <= duration <= 180:
             raise ValueError(f"圖片 {asset_id} duration_seconds 必須介於 0.5～180 秒")
         if start_seconds is not None and not 0 <= start_seconds <= 1800:
@@ -78,7 +78,7 @@ def apply_manual_image_assets(package: dict, manifest_path: Path | None = None, 
         if position not in ALLOWED_POSITIONS or fit not in {"contain", "cover"} or motion not in ALLOWED_MOTIONS:
             raise ValueError(f"圖片 {asset_id} 的 position/fit/motion 設定不支援")
         matches = []
-        for index, slide in enumerate(slides, 1):
+        for index, slide in enumerate(slides):
             if chapter is not None and chapter != index:
                 continue
             dialogue = slide.get("dialogue") or []
