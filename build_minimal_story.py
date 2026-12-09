@@ -793,6 +793,35 @@ def render_main_story(story, production_core=None):
         f"上限 {max_narration_seconds / 60:.1f} 分鐘。"
     )
 
+    # Resolve actual TTS durations before B-roll search; reject overlapping manual
+    # visual windows early so a bad schedule never wastes the long render stage.
+    from media.revideo_renderer import _manual_asset_schedule
+    manual_schedule_audit = []
+    for page_index, item in enumerate(page_data, 1):
+        manual_assets = item["page"].get("manual_visual_assets") or []
+        if not manual_assets:
+            continue
+        schedule = _manual_asset_schedule(manual_assets, item["dur"])
+        manual_schedule_audit.append({
+            "page": page_index,
+            "title": str(item["page"].get("big") or ""),
+            "duration_seconds": round(float(item["dur"]), 3),
+            "assets": [{
+                "id": row["asset"].get("id"),
+                "start_seconds": round(row["start"], 3),
+                "end_seconds": round(row["end"], 3),
+                "duration_seconds": round(row["duration"], 3),
+                "position": row["asset"].get("position") or "right",
+            } for row in schedule],
+        })
+        print(
+            f"[Mini Story Manual Visuals] 第 {page_index} 頁已排程 "
+            f"{len(schedule)} 筆人工素材；時間無重疊。"
+        )
+    with open("manual_visual_schedule_audit.json", "w", encoding="utf-8") as schedule_file:
+        json.dump(manual_schedule_audit, schedule_file, ensure_ascii=False, indent=2)
+        schedule_file.write("\n")
+
     # 輸出口播／畫面時間軸，方便逐頁核對資料卡是否在正確口播進度浮現。
     visual_timeline = []
     for page_index, item in enumerate(page_data, 1):
