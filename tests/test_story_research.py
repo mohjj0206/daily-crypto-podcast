@@ -142,6 +142,22 @@ class StoryResearchTests(unittest.TestCase):
         sections = _extract_source_sections(material)
         self.assertEqual(sections, ["第一幕：真正的第一幕", "第二幕：真正的第二幕"])
 
+    def test_book_intro_with_host_dialogue_is_a_required_source_section(self):
+        material = "\\n".join([
+            "主題：好書深潛測試",
+            "【開場】",
+            "主持人 A：今天開始介紹一本書。",
+            "【書本簡介】",
+            "主持人 A（比特汪）：這本書的作者與出版背景值得先交代。",
+            "主持人 B（以太喵）：本喵先整理它的核心主題與閱讀價值。",
+            "第一幕：真正的第一幕",
+            "主持人 A：第一幕的完整口播內容。",
+        ])
+        self.assertEqual(
+            _extract_source_sections(material),
+            ["書本簡介", "第一幕：真正的第一幕"],
+        )
+
     def test_extracts_and_parses_host_aliases_in_authored_transcript(self):
         first = "這是比特汪完整的逐字稿內容，必須保留。 " * 45
         second = "這是以太喵完整的逐字稿內容，也必須保留。 " * 45
