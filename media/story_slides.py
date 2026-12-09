@@ -899,7 +899,7 @@ html, body {{ margin:0; padding:0; width:{MAIN_W}px; height:{MAIN_H}px; overflow
 }}
 </style></head>
 <body>
-<div class="stage ${' '.join(class_name for class_name in (f'layout-{layout_variant}', f'layout-variant-{(int(page_label) - 1) % 3 if str(page_label).isdigit() else 0}', density_class, 'has-broll' if background_markup else '') if class_name)}" {scene_motion_attributes} style="--slide-duration:{max(0.1, float(slide_duration)):.3f}s;">
+<div class="stage {' '.join(class_name for class_name in (f'layout-{layout_variant}', f'layout-variant-{(int(page_label) - 1) % 3 if str(page_label).isdigit() else 0}', density_class, 'has-broll' if background_markup else '') if class_name)}" {scene_motion_attributes} style="--slide-duration:{max(0.1, float(slide_duration)):.3f}s;">
   {background_markup}
   {coin_badges}
   {visual_overlay}
