@@ -78,6 +78,7 @@ jobs:
             build_and_upload.py \
             build_special_topic.py \
             build_minimal_story.py \
+            scripts/book_deep_dive.py \
             script_writer.py \
             media_engine.py \
             daily_learner.py \
