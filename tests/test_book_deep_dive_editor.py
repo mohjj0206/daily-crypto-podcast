@@ -37,6 +37,18 @@ class BookDeepDiveEditorTests(unittest.TestCase):
             )
         self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
 
+    def test_chapter_selection_is_preserved_when_options_are_rebuilt(self):
+        html = EDITOR.read_text(encoding="utf-8")
+        self.assertIn('const s=$("chapter"),previous=s.value', html)
+        self.assertIn('s.value=previous', html)
+        self.assertIn('else if(chapters.length)s.value="0"', html)
+
+    def test_chapter_dropdown_and_timeline_share_selection_state(self):
+        html = EDITOR.read_text(encoding="utf-8")
+        self.assertIn('function syncChapterSelection()', html)
+        self.assertIn('$("chapter").onchange=syncChapterSelection', html)
+        self.assertIn('syncChapterSelection();if(selected>=0)preview()', html)
+
 
 if __name__ == "__main__":
     unittest.main()
