@@ -305,14 +305,16 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
     )
     output_path = str(Path(output_path).resolve())
     Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+    scene_payload = _scene_payload(scene_data, target_duration, media_url, reveal_seconds, media_role)
     payload = {
-        "scene": _scene_payload(
-            scene_data, target_duration, media_url, reveal_seconds, media_role
-        ),
-        "duration": target_duration,
-        "output": output_path,
-        "chromium": _chromium_path(),
+        "scene": scene_payload, "duration": target_duration,
+        "output": output_path, "chromium": _chromium_path(),
     }
+    from media.production_telemetry import record_stage
+    record_stage("broll_timeline_allocation", target_duration,
+        slide=int(slide_index), requested_asset=os.path.basename(broll_path) if broll_path else None,
+        selected_source=media_role,
+        allocated_seconds=round(target_duration if media_role == "broll" else 0.0, 3))
     engine_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(
         mode="w", encoding="utf-8", suffix=".json",
@@ -418,6 +420,8 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
     layout = _layout(slide if isinstance(slide, dict) else {})
     title_text = _text(scene_data.get("title") or scene_data.get("big"), 90)
     from media.revideo_visual_audit import audit_revideo_pixels
+    from media.slide_layout_telemetry import build_revideo_text_layout, append_layout_summary
+    text_layout = build_revideo_text_layout(scene_payload, slide_index)
     pixel_audit = audit_revideo_pixels(
         output_path, actual_frames / float(fps), media_role=media_role,
     )
@@ -440,6 +444,7 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
             "title": title_text,
             "media_role": media_role,
             "pixel_audit": pixel_audit,
+            "text_layout": text_layout,
         }
         failure_line = "[REVIDEO_PIXEL_AUDIT_FAILURE] " + json.dumps(
             failure_audit, ensure_ascii=False
@@ -474,6 +479,7 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
     ]
     title_font_size = 36 if len(title_text) > 36 else 42 if len(title_text) > 28 else 48 if len(title_text) > 18 else 58
     audit = {
+        "text_layout": text_layout,
         "slide": int(slide_index),
         "passed": pixel_audit.get("passed") is not False,
         "renderer": "revideo",
@@ -534,7 +540,25 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
     }
     if audit_path:
         with open(audit_path, "a", encoding="utf-8") as audit_file:
-            audit_file.write(json.dumps(audit, ensure_ascii=False) + "\n")
+            audit_file.write(json.dumps(audit, ensure_ascii=False) + "\\n")
+        summary = append_layout_summary(audit_path, text_layout)
+        if summary is not None:
+            record_stage("slide_layout_cross_scene_summary", 0,
+                slide_count=summary["slide_count"],
+                text_element_count=summary["text_element_count"],
+                low_contrast_count=summary["low_contrast_count"],
+                unknown_contrast_count=summary["unknown_contrast_count"],
+                empty_content_slide_count=summary["empty_content_slide_count"])
+    record_stage("slide_text_layout", 0, slide=int(slide_index), renderer="revideo",
+        element_count=text_layout["element_count"], elements=text_layout["elements"],
+        low_contrast_count=text_layout["low_contrast_count"],
+        unknown_contrast_count=text_layout["unknown_contrast_count"],
+        empty_required_content=text_layout["empty_required_content"])
+    record_stage("broll_scene_render_result", 0, slide=int(slide_index),
+        requested_asset=os.path.basename(broll_path) if broll_path else None,
+        rendered_source=media_role, rendered_asset=os.path.basename(source_media) if source_media else None,
+        rendered_seconds=round(actual_frames / float(fps), 3) if media_role == "broll" else 0.0,
+        output=os.path.basename(output_path))
     print("[STORY_SLIDE_LAYOUT_AUDIT] " + json.dumps(audit, ensure_ascii=False))
     from media.production_telemetry import record_stage
     elapsed = time.monotonic() - started
