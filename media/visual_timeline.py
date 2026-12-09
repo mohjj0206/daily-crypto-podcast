@@ -76,13 +76,19 @@ def normalize_visual_timeline(timeline):
             pixabay_seconds = min(duration, max(0.0, float(pixabay_value or 0.0)))
         except (TypeError, ValueError):
             pixabay_seconds = duration if source.lower() == "pixabay" else 0.0
+        manual_visual_seconds = min(
+            duration, _safe_nonnegative_seconds(item.get("manual_visual_asset_seconds"))
+        )
         native_value = item.get("native_fallback_seconds")
         if native_value is None:
-            native_value = max(0.0, duration - pixabay_seconds)
+            native_value = max(0.0, duration - pixabay_seconds - manual_visual_seconds)
         try:
             native_seconds = min(duration, max(0.0, float(native_value or 0.0)))
         except (TypeError, ValueError):
-            native_seconds = max(0.0, duration - pixabay_seconds)
+            native_seconds = max(0.0, duration - pixabay_seconds - manual_visual_seconds)
+        manual_asset_values = item.get("manual_visual_asset_ids") or []
+        if isinstance(manual_asset_values, str):
+            manual_asset_values = [manual_asset_values]
         normalized.append({
             "segment": item.get("segment", item.get("slide", index)),
             "start_seconds": round(start, 3),
@@ -100,6 +106,9 @@ def normalize_visual_timeline(timeline):
             "motion": item.get("motion") or "",
             "overlay_text": item.get("overlay_text") or "",
             "pixabay_seconds": round(pixabay_seconds, 3),
+            "manual_visual_asset_seconds": round(manual_visual_seconds, 3),
+            "manual_visual_asset_ids": sorted({str(value).strip() for value in manual_asset_values if str(value).strip()}),
+            "manual_visual_asset_count": max(0, int(item.get("manual_visual_asset_count") or len(manual_asset_values))),
             "pixabay_video_seconds": (
                 _safe_nonnegative_seconds(item.get("pixabay_video_seconds"))
                 if item.get("pixabay_video_seconds") is not None else None
@@ -446,6 +455,7 @@ def build_visual_timeline_summary(visual_timeline):
         )
         for item in visual_timeline
     )
+    manual_visual_seconds = sum(item.get("manual_visual_asset_seconds", 0.0) for item in visual_timeline)
     native_fallback_seconds = sum(
         item.get(
             "native_fallback_seconds",
@@ -459,6 +469,9 @@ def build_visual_timeline_summary(visual_timeline):
         "total_visual_seconds": round(total_seconds, 3),
         "pixabay_segment_seconds": round(pixabay_seconds, 3),
         "native_fallback_seconds": round(native_fallback_seconds, 3),
+        "manual_visual_asset_seconds": round(manual_visual_seconds, 3),
+        "externally_selected_visual_seconds": round(pixabay_seconds + manual_visual_seconds, 3),
+        "manual_visual_asset_time_coverage": round(manual_visual_seconds / total_seconds, 4) if total_seconds else 0.0,
         "pixabay_segment_time_coverage": round(
             pixabay_seconds / total_seconds, 4
         ) if total_seconds else 0.0,
