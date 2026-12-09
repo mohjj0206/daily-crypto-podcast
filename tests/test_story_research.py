@@ -31,6 +31,23 @@ class StoryResearchTests(unittest.TestCase):
             ["第一篇｜成本斷層", "第二篇｜休眠地址"],
         )
 
+    def test_book_intro_is_required_when_transcript_has_dedicated_book_intro(self):
+        material = "\n".join([
+            "【書本簡介】",
+            "主持人 A：本集要介紹這本書的背景與作者。",
+            "主持人 B：我們也會說明本書的核心主張。",
+            "第一幕：作者與產業背景",
+            "主持人 A：第一幕的完整口播內容。",
+            "主持人 B：補充第一幕的分析。",
+            "第二幕：產業發展與市場影響",
+            "主持人 A：第二幕的完整口播內容。",
+            "主持人 B：補充第二幕的分析。",
+        ])
+        self.assertEqual(
+            _extract_source_sections(material),
+            ["書本簡介", "第一幕：作者與產業背景", "第二幕：產業發展與市場影響"],
+        )
+
     def test_editorial_appendices_are_not_required_as_spoken_chapters(self):
         material = (
             "二十七、主要風險\n"
