@@ -35,7 +35,22 @@ def _extract_source_sections(material):
     # 若已找到真正含主持人口播的幕次，這份逐字稿就是本集的口播來源。
     # 後段研究附錄中的 H1／中文編號標題不能混入「必須口播」清單。
     if sections:
-        return sections
+        # Book Deep Dive has an authored, narrated introduction before its numbered acts.
+        # It is a real source section with its own dedicated slide, not an editorial appendix.
+        intro_has_dialogue = False
+        in_book_intro = False
+        for line in (material or "").splitlines():
+            stripped = line.strip()
+            if stripped == "【書本簡介】":
+                in_book_intro = True
+                continue
+            if in_book_intro and re.match(r"^第[一二三四五六七八九十百零〇\\d]+幕[：:]", stripped):
+                break
+            if in_book_intro:
+                speaker = _parse_transcript_speaker_line(stripped)
+                if speaker and str(speaker[1] or "").strip():
+                    intro_has_dialogue = True
+        return (["書本簡介"] + sections) if intro_has_dialogue else sections
 
     fallback_subsections = []
     for line in (material or "").splitlines():
