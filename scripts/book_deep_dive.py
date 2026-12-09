@@ -305,6 +305,48 @@ def validate_speech_duration(grouped_synth, *, min_seconds=None, max_seconds=Non
     return total
 
 
+def audit_broll_quality(broll_audit: dict, *, min_match_ratio: float = 0.30, min_rendered_assets: int = 2) -> dict:
+    """Measure rendered B-roll seconds backed by explicit visual-acceptance evidence."""
+    lifecycle = (broll_audit or {}).get("asset_lifecycle") or {}
+    assets = lifecycle.get("assets") or []
+    rendered = [
+        item for item in assets
+        if item.get("final_rendered") and float(item.get("rendered_seconds") or 0) > 0
+    ]
+    screened = []
+    for item in rendered:
+        accepted = item.get("visual_accepted")
+        if accepted is None:
+            relevance = item.get("visual_relevance") or {}
+            accepted = relevance.get("accepted") if "accepted" in relevance else None
+        if accepted is not None:
+            screened.append((item, bool(accepted)))
+    screened_seconds = sum(float(item.get("rendered_seconds") or 0) for item, _ in screened)
+    matched_seconds = sum(
+        float(item.get("rendered_seconds") or 0)
+        for item, accepted in screened if accepted
+    )
+    ratio = matched_seconds / screened_seconds if screened_seconds else None
+    minimum = float(min_match_ratio)
+    enough_assets = len(rendered) >= int(min_rendered_assets)
+    passed = enough_assets and ratio is not None and ratio >= minimum
+    return {
+        "status": "passed" if passed else "review_required",
+        "minimum_match_ratio": minimum,
+        "visual_match_ratio": round(ratio, 4) if ratio is not None else None,
+        "rendered_asset_count": len(rendered),
+        "visually_screened_asset_count": len(screened),
+        "matched_rendered_seconds": round(matched_seconds, 3),
+        "screened_rendered_seconds": round(screened_seconds, 3),
+        "reason": (
+            "rendered_broll_visual_match_meets_threshold" if passed else
+            "insufficient_rendered_broll_assets" if not enough_assets else
+            "missing_visual_acceptance_evidence" if ratio is None else
+            "rendered_broll_visual_match_below_threshold"
+        ),
+    }
+
+
 def _copy_outputs(workspace: Path, report: dict) -> dict:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     mapping = {
@@ -333,6 +375,13 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
 
     research = _read_json(RESEARCH_PATH)
     package = _read_json(PACKAGE_PATH)
+    broll_audit_path = OUTPUT_DIR / "story_broll_audit.json"
+    broll_audit = _read_json(broll_audit_path) if broll_audit_path.is_file() else {}
+    broll_quality = audit_broll_quality(
+        broll_audit,
+        min_match_ratio=float(os.environ.get("BOOK_DEEP_DIVE_MIN_BROLL_MATCH_RATIO", "0.30")),
+        min_rendered_assets=2,
+    )
     timeline_path = OUTPUT_DIR / "story_visual_timeline.json"
     timeline = json.loads(timeline_path.read_text(encoding="utf-8")) if timeline_path.is_file() else []
     slide_titles = [
@@ -390,7 +439,7 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
             "請調整實際口播內容或語速，不得以空白畫面或靜音停頓補足。"
         )
     qa = {
-        "status": "passed",
+        "status": "passed" if broll_quality["status"] == "passed" else "review_required",
         "episode_id": report.get("episode_id"),
         "target_minutes": report.get("target_minutes", DEFAULT_TARGET_MINUTES),
         "spoken_chars": report.get("spoken_chars"),
@@ -399,6 +448,7 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
         "chapter_count": report.get("chapter_count"),
         "chapter_timestamps": chapters,
         "source_count": report.get("source_count"),
+        "broll_quality": broll_quality,
         "subtitle_file": "book_deep_dive_subs.ass",
         "video_file": "book_deep_dive_main.mp4",
         "copied_outputs": copied,
