@@ -190,9 +190,9 @@ class VisualQuality2Tests(unittest.TestCase):
 
     def test_ocr_detects_material_overlap_between_tokens_on_the_same_line(self):
         tsv = (
-            "level\\tpage_num\\tblock_num\\tpar_num\\tline_num\\tword_num\\tleft\\ttop\\twidth\\theight\\tconf\\ttext\\n"
-            "5\\t1\\t1\\t1\\t1\\t1\\t100\\t100\\t140\\t50\\t96\\t第一段文字\\n"
-            "5\\t1\\t1\\t1\\t1\\t2\\t190\\t100\\t140\\t50\\t96\\t第二段文字\\n"
+            "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n"
+            "5\t1\t1\t1\t1\t1\t100\t100\t140\t50\t96\t第一段文字\n"
+            "5\t1\t1\t1\t1\t2\t190\t100\t140\t50\t96\t第二段文字\n"
         )
         with patch("scripts.visual_quality_2.subprocess.run", return_value=subprocess.CompletedProcess([], 0, tsv, "")):
             result = _ocr_review_frame("frame.jpg")
