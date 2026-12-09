@@ -9,6 +9,7 @@
 輸出：story_main.mp4、story_short.mp4、story_thumb.jpg、story_metadata.txt。
 """
 
+import hashlib
 import html
 import json
 import os
@@ -228,6 +229,14 @@ def _transcript_section_has_dedicated_narration(title, slides):
     return False
 
 
+def _source_sha256_for_material(material):
+    """Prefer the exact source file bytes; fall back to supplied text for isolated tests."""
+    source_path = _chatgpt_path()
+    if os.path.isfile(source_path):
+        return source_sha256(source_path)
+    return hashlib.sha256(str(material or "").encode("utf-8")).hexdigest()
+
+
 def build_custom_story(material, prices):
     """只接受 ChatGPT 預製片 JSON；完整且未超長的逐字稿可沿用確定性分鏡。
 
@@ -248,7 +257,7 @@ def build_custom_story(material, prices):
             target_max_chars=target_max_chars,
             normalizer=_normalize_story,
         )
-        story["_source_sha256"] = audit["source_sha256"]
+        story["_source_sha256"] = str(audit.get("source_sha256") or _source_sha256_for_material(material))
         print(
             "[Minimal] ChatGPT 預製片 JSON 驗證通過："
             f"{audit['section_count']} 幕、{audit['slide_count']} 頁、"
@@ -274,7 +283,7 @@ def build_custom_story(material, prices):
             json.dumps(data, ensure_ascii=False), [], prices, require_source=True
         )
         stance_metrics = validate_channel_stance(story)
-        story["_source_sha256"] = source_sha256(_chatgpt_path())
+        story["_source_sha256"] = _source_sha256_for_material(material)
         print(
             "[Minimal] 頻道立場檢查："
             + ("本集涉及比特幣，已自然表達長期立場。" if stance_metrics["channel_stance_required"] else "本集主題不需硬帶入比特幣立場。")
