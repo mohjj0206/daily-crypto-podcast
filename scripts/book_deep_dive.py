@@ -77,8 +77,9 @@ def _read_json(path: Path) -> dict:
     return value
 
 
-def _parse_script(text: str) -> tuple[list[dict], list[dict], list[dict], str]:
+def _parse_script(text: str) -> tuple[list[dict], list[dict], list[dict], list[dict], str]:
     opening: list[dict] = []
+    book_intro: list[dict] = []
     closing: list[dict] = []
     acts: list[dict] = []
     current = None
@@ -93,6 +94,10 @@ def _parse_script(text: str) -> tuple[list[dict], list[dict], list[dict], str]:
             topic = line.split("：", 1)[-1].split(":", 1)[-1].strip()
         if line == "【開場】":
             section = "opening"
+            continue
+        if line == "【書本簡介】":
+            section = "book_intro"
+            current = None
             continue
         if line == "【結尾】":
             section = "closing"
@@ -116,6 +121,8 @@ def _parse_script(text: str) -> tuple[list[dict], list[dict], list[dict], str]:
         entry = {"role": role, "text": spoken}
         if section == "opening":
             opening.append(entry)
+        elif section == "book_intro":
+            book_intro.append(entry)
         elif section == "closing":
             closing.append(entry)
         elif section == "act" and current is not None:
@@ -127,12 +134,14 @@ def _parse_script(text: str) -> tuple[list[dict], list[dict], list[dict], str]:
         raise ValueError(f"好書深潛第一版必須有 6 幕，實際找到 {len(acts)} 幕")
     if not opening or not closing:
         raise ValueError("腳本必須包含【開場】與【結尾】兩段主持人口播")
+    if len(book_intro) < 4 or sum(len(item["text"]) for item in book_intro) < 300:
+        raise ValueError("腳本必須在片頭後、第一幕前提供【書本簡介】，至少 4 段雙主持人口播且不少於 300 字元")
     for index, act in enumerate(acts, 1):
         if len(act["dialogue"]) < 4:
             raise ValueError(f"{act['title']} 對白不足，至少需要 4 段雙主持人對話")
         if sum(len(item["text"]) for item in act["dialogue"]) < 500:
             raise ValueError(f"{act['title']} 口播不足 500 字元，請補足內容深度")
-    return opening, closing, acts, topic
+    return opening, book_intro, closing, acts, topic
 
 
 def _validate_research(research: dict) -> dict:
@@ -169,8 +178,8 @@ def _validate_research(research: dict) -> dict:
 
 def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
     research_metrics = _validate_research(research)
-    opening, closing, acts, topic = _parse_script(script_text)
-    spoken_chars = sum(len(line["text"]) for line in opening + closing)
+    opening, book_intro, closing, acts, topic = _parse_script(script_text)
+    spoken_chars = sum(len(line["text"]) for line in opening + book_intro + closing)
     spoken_chars += sum(
         len(line["text"]) for act in acts for line in act["dialogue"]
     )
@@ -180,7 +189,13 @@ def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
             "的 20 分鐘初始稿件範圍；請在腳本階段補寫或精簡，不得靠拉長停頓充時。"
         )
 
-    slides = []
+    slides = [{
+        "big": "書本簡介", "chapter_title": "書本簡介",
+        "lines": [str((research.get("book") or {}).get("title_zh") or "本集選書"), "作者、出版背景、內容主軸與閱讀價值"],
+        "layout": "evidence", "visual_type": "broll", "composition": "side_panel",
+        "visual_query": "book cover close up author book publishing literary nonfiction reading desk",
+        "motion": "slow_zoom_in", "source_sections": ["書本簡介"], "dialogue": book_intro,
+    }]
     for index, act in enumerate(acts):
         query, layout = VISUALS[index]
         title = re.sub(r"^第[一二三四五六七八九十百零〇\d]+幕[：:]\s*", "", act["title"])
@@ -232,6 +247,8 @@ def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
         "target_minutes": int((research.get("editorial_policy") or {}).get("target_minutes") or DEFAULT_TARGET_MINUTES),
         "spoken_chars": spoken_chars,
         "chapter_count": len(acts),
+        "book_intro_required": True,
+        "book_intro_dialogue_count": len(book_intro),
         "source_count": research_metrics["source_count"],
         "claim_count": research_metrics["claim_count"],
         "mascot_moments": mascot["mascot_moment_count"],
@@ -260,13 +277,13 @@ def _validate_renderer_package(script_text: str, package: dict) -> dict:
             str(source_path),
             str(package_path),
             {},
-            _extract_transcript_act_sections(script_text),
+            ["書本簡介"] + _extract_transcript_act_sections(script_text),
             TARGET_MIN_CHARS,
             TARGET_MAX_CHARS,
             _normalize_story,
         )
-        if len(normalized.get("slides") or []) != 6:
-            raise ValueError("Mini Story 正規化後分鏡數量不是 6 幕")
+        if len(normalized.get("slides") or []) != 7:
+            raise ValueError("Mini Story 正規化後必須包含 1 個「書本簡介」及 6 幕主章節，共 7 段")
         return audit
 
 
