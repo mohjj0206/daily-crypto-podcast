@@ -275,6 +275,8 @@ def prepare() -> tuple[dict, dict]:
     script_text = SCRIPT_PATH.read_text(encoding="utf-8-sig")
     research = _read_json(RESEARCH_PATH)
     package, report = _build_package(script_text, research)
+    from scripts.book_deep_dive_assets import apply_manual_image_assets
+    report["manual_image_audit"] = apply_manual_image_assets(package)
     renderer_audit = _validate_renderer_package(script_text, package)
     report["renderer_package_audit"] = renderer_audit
     target = int(os.environ.get("BOOK_DEEP_DIVE_TARGET_MINUTES", report["target_minutes"]))

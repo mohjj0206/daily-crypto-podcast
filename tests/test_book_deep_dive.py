@@ -27,6 +27,73 @@ class BookDeepDivePreflightTests(unittest.TestCase):
         self.assertEqual(renderer_audit["section_count"], 6)
         self.assertEqual(renderer_audit["slide_count"], 6)
 
+    def test_manual_image_assets_bind_to_unique_narration_anchor(self):
+        import tempfile
+        from scripts.book_deep_dive_assets import apply_manual_image_assets
+        package = {"story": {"slides": [
+            {"dialogue": [{"text": "開場介紹加密貨幣之王這本書。"}]},
+            {"dialogue": [{"text": "接著談 Coinbase 的創業歷程。"}]},
+        ]}}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            image = root / "assets/book_deep_dive/demo/cover.jpg"
+            image.parent.mkdir(parents=True)
+            image.write_bytes(b"fake-image-bytes")
+            manifest = root / "BOOK_DEEP_DIVE_ASSETS.json"
+            manifest.write_text(json.dumps({"schema_version": 1, "assets": [{
+                "id": "cover", "file": "assets/book_deep_dive/demo/cover.jpg",
+                "anchor_text": "加密貨幣之王", "duration_seconds": 8,
+            }]}), encoding="utf-8")
+            audit = apply_manual_image_assets(package, manifest, root)
+            self.assertEqual(audit["asset_count"], 1)
+            self.assertEqual(audit["assets"][0]["chapter"], 1)
+            self.assertGreater(package["story"]["slides"][0]["book_manual_image"]["start_fraction"], 0)
+            self.assertNotIn("book_manual_image", package["story"]["slides"][1])
+
+    def test_manual_image_manifest_rejects_non_unique_anchor(self):
+        import tempfile
+        from scripts.book_deep_dive_assets import apply_manual_image_assets
+        package = {"story": {"slides": [
+            {"dialogue": [{"text": "重複錨點"}]},
+            {"dialogue": [{"text": "重複錨點"}]},
+        ]}}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            image = root / "assets/book_deep_dive/demo/cover.jpg"
+            image.parent.mkdir(parents=True)
+            image.write_bytes(b"fake-image-bytes")
+            manifest = root / "BOOK_DEEP_DIVE_ASSETS.json"
+            manifest.write_text(json.dumps({"schema_version": 1, "assets": [{
+                "id": "cover", "file": "assets/book_deep_dive/demo/cover.jpg",
+                "anchor_text": "重複錨點",
+            }]}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "唯一對應一幕"):
+                apply_manual_image_assets(package, manifest, root)
+
+    def test_manual_image_renderer_uses_timed_side_panel_and_preserves_duration(self):
+        import tempfile
+        from media.story_slides import _slide_html
+        with tempfile.TemporaryDirectory() as directory:
+            image = Path(directory) / "cover.jpg"
+            image.write_bytes(b"test-image-bytes")
+            slide = {
+                "big": "書籍封面",
+                "lines": ["本集閱讀的書籍", "加密貨幣產業歷史"],
+                "layout": "evidence",
+                "book_manual_image": {
+                    "path": str(image),
+                    "start_fraction": 0.25,
+                    "duration_seconds": 8,
+                    "position": "right",
+                    "fit": "contain",
+                    "motion": "evidence",
+                },
+            }
+            markup = _slide_html(slide, [], None, "01", slide_duration=20)
+            self.assertIn("bookManualImageWindow 8.000s linear 5.000s both", markup)
+            self.assertIn("book-manual-image-window", markup)
+            self.assertIn("data:image/jpeg;base64,", markup)
+
     def test_broll_quality_requires_two_rendered_assets_and_thirty_percent_match(self):
         passed = book_deep_dive.audit_broll_quality({
             "asset_lifecycle": {
