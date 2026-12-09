@@ -190,6 +190,7 @@ def _normalize_story(raw, news_items, prices, require_source=False):
                 "overlay_text": scene["overlay_text"],
                 "emphasis_words": scene["emphasis_words"],
                 "transition": scene["transition"],
+                "book_manual_image": dict(slide.get("book_manual_image")) if isinstance(slide.get("book_manual_image"), dict) else None,
                 "source_sections": [
                     _clean_text(section) for section in (slide.get("source_sections") or [])
                     if str(section).strip()
