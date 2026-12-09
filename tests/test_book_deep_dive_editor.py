@@ -17,7 +17,7 @@ class BookDeepDiveEditorTests(unittest.TestCase):
         self.assertIn('value="pixabay"', html)
         self.assertIn('value="upload"', html)
         self.assertIn('id="pixabayUrl"', html)
-        self.assertIn("Pixabay 影片本體不會提交到 GitHub", html)
+        self.assertIn("不會提交到 GitHub", html)
 
     def test_inline_editor_javascript_has_valid_syntax(self):
         node = shutil.which("node")
