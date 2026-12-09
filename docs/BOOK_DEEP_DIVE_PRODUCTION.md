@@ -115,6 +115,14 @@
 
 手動素材優先於該幕自動 Pixabay B-roll；影片播放時強制靜音，避免蓋過主持人口播。沒有指定手動素材的場景維持原有素材流程。圖片及手動影片以側邊視覺面板呈現，不覆蓋字幕與底部主持人區域。
 
+### 共用 Cache 素材庫選材
+
+Book Deep Dive Editor 可直接選取已收錄於 `assets/media_library/` 的 Pixabay 影片與照片。每筆設定以 `library_asset_key`（素材 SHA-256 前 32 位）引用素材，不複製原始檔到 Repository，也不把素材原檔提供給 GitHub Pages。素材索引 artifact 只包含授權合格素材的 metadata 與低解析度預覽圖。
+
+製片 preflight 會重新查詢解密後的素材庫 catalog，確認 `auto_reuse`、授權狀態、媒體類型、檔案路徑及 SHA-256；渲染工作區沿用已還原的素材檔案，不重新呼叫 Pixabay、不重新下載。素材不存在、授權狀態不允許或雜湊不符時直接失敗，不會靜默替換素材。
+
+素材清單由 `Collect Pixabay B-roll Assets` workflow 產生 `media-library-index` artifact；編輯器需要 Repository Contents Read/Write 與 Actions Read-only 的 Fine-grained Token。原始素材仍只存於加密 Actions Cache，受既有容量與保留期限限制。
+
 ### 影片來源策略：Pixabay URL 優先，自備 MP4 備用
 
 每筆影片素材可擇一使用：
