@@ -1,0 +1,42 @@
+import re
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+EDITOR = ROOT / "docs" / "book-deep-dive-editor" / "index.html"
+
+
+class BookDeepDiveEditorTests(unittest.TestCase):
+    def test_editor_offers_pixabay_url_and_local_mp4_modes(self):
+        html = EDITOR.read_text(encoding="utf-8")
+        self.assertIn('id="mediaSource"', html)
+        self.assertIn('value="pixabay"', html)
+        self.assertIn('value="upload"', html)
+        self.assertIn('id="pixabayUrl"', html)
+        self.assertIn("Pixabay 影片本體不會提交到 GitHub", html)
+
+    def test_inline_editor_javascript_has_valid_syntax(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node.js is not installed in this test environment")
+        html = EDITOR.read_text(encoding="utf-8")
+        scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
+        self.assertTrue(scripts, "editor inline JavaScript block was not found")
+        with tempfile.TemporaryDirectory() as directory:
+            script_path = Path(directory) / "book-deep-dive-editor.js"
+            script_path.write_text("\n".join(scripts), encoding="utf-8")
+            result = subprocess.run(
+                [node, "--check", str(script_path)],
+                capture_output=True,
+                text=True,
+                timeout=20,
+            )
+        self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()
