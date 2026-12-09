@@ -343,7 +343,7 @@ class BrandingModuleTests(unittest.TestCase):
                 "composition": "side_panel",
                 "visual_prompt": "UTXO transaction flow documentary footage",
             }, [], path, "01", slide_duration=8)
-            self.assertRegex(markup, r'class="stage layout-[a-z-]+ has-broll"')
+            self.assertRegex(markup, r'class="stage layout-[a-z-]+(?: layout-variant-[0-2])? has-broll"')
             self.assertIn('<video class="broll" autoplay muted loop playsinline', markup)
             self.assertIn(".stage.has-broll::after", markup)
             self.assertNotIn('<div class="story-composition"', markup)
