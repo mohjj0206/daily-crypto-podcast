@@ -85,6 +85,6 @@ assets/mini_story/mini_story_<source_sha256前16碼>/
 - Test mode：開啟
 - Enable YouTube upload：關閉
 
-完成後檢查 Artifact 中的 `mini_story_manual_asset_audit.json`，確認人工素材數量、分鏡索引、來源網址與驗證狀態，再預覽影片。也要檢查未指定人工素材的分鏡是否仍有正常自動 B-roll。
+完成後檢查 Artifact 中的 `mini_story_manual_asset_audit.json` 與 `manual_visual_schedule_audit.json`，確認人工素材數量、分鏡索引、來源網址、實際排程起訖時間與驗證狀態，再預覽影片。時間重疊會在 TTS 完成後、B-roll 搜尋及逐幕渲染前先行攔截。也要檢查未指定人工素材的分鏡是否仍有正常自動 B-roll。
 
 注意：編輯器的「套用設定」只更新瀏覽器中的暫存素材清單；一定要再按「保存本集至 GitHub」，製片流程才會讀到新設定。
