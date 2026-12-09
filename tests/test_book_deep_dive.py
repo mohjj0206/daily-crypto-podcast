@@ -486,8 +486,8 @@ class BookDeepDivePreflightTests(unittest.TestCase):
         source_hash = "a" * 64
         episode_id = "mini_story_" + source_hash[:16]
         package = {"episode_id": episode_id, "story": {"slides": [
-            {"dialogue": [{"text": "第一幕介紹 Coinbase 的創立。"}]},
-            {"dialogue": [{"text": "第二幕介紹交易所上市。"}]},
+            {"dialogue": [("女", "第一幕介紹 Coinbase 的創立。")]},
+            {"dialogue": [("男", "第二幕介紹交易所上市。")]},
         ]}}
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -511,7 +511,7 @@ class BookDeepDivePreflightTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "原稿版本不符"):
                 apply_manual_media_assets(
                     {"episode_id": episode_id, "story": {"slides": [
-                        {"dialogue": [{"text": "第一幕介紹 Coinbase 的創立。"}]},
+                        {"dialogue": [("女", "第一幕介紹 Coinbase 的創立。")]},
                     ]}},
                     root=root, episode_id=episode_id, pipeline="mini_story",
                     source_sha256="b" * 64,
