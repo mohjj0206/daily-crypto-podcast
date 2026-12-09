@@ -14,6 +14,22 @@
       "motion": "evidence",
       "file": "assets/book_deep_dive/crypto_king/book_cover.jpg",
       "use_as_thumbnail": true
+    },
+    {
+      "id": "122230-724743694_medium",
+      "type": "other",
+      "media_type": "video",
+      "chapter": 6,
+      "anchor_text": "回到今天，這本書在二零二零年出版",
+      "duration_seconds": 8,
+      "start_seconds": null,
+      "source_start_seconds": 0,
+      "source_end_seconds": null,
+      "position": "right",
+      "fit": "contain",
+      "motion": "evidence",
+      "file": "assets/book_deep_dive/crypto_king/122230-724743694_medium.mp4",
+      "use_as_thumbnail": false
     }
   ]
 }
