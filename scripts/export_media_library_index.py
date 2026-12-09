@@ -102,7 +102,7 @@ def export_index(output_dir: Path, root: Path = ROOT) -> dict:
         "assets": assets,
     }
     (output_dir / "index.json").write_text(
-        json.dumps(index, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     print(f"[Media Library Index] 已輸出 {len(assets)} 筆可人工挑選素材；原始素材未匯出。")
     return index
