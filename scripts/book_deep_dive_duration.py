@@ -33,7 +33,7 @@ def _spoken_chars(script_text: str) -> int:
     )
 
 
-def _supplement_prompt(script_text: str, research: dict, needed_chars: int) -> str:
+def _supplement_prompt(script_text: str, research: dict, needed_chars: int, max_added_chars: int | None = None) -> str:
     book = research.get("book") or {}
     claims = research.get("claims") or []
     facts = research.get("evidence_facts") or []
@@ -70,7 +70,7 @@ def _supplement_prompt(script_text: str, research: dict, needed_chars: int) -> s
     )
 
 
-def _apply_additions(script_text: str, payload: dict) -> tuple[str, int]:
+def _apply_additions(script_text: str, payload: dict, *, max_added_chars: int | None = None) -> tuple[str, int]:
     additions = payload.get("additions")
     if not isinstance(additions, list) or not additions:
         raise ValueError("AI 補稿回應缺少 additions")
@@ -107,6 +107,11 @@ def _apply_additions(script_text: str, payload: dict) -> tuple[str, int]:
         inserted.setdefault(section, []).extend(lines)
     if added_chars < 120:
         raise ValueError("AI 補稿內容量不足，拒絕以少量文字假裝完成補稿")
+    if max_added_chars is not None and added_chars > int(max_added_chars):
+        raise ValueError(
+            f"AI 補稿超出本次字數預算：實際 {added_chars} 字，"
+            f"硬性上限 {int(max_added_chars)} 字；整批拒絕，不寫入原稿。"
+        )
 
     lines = script_text.splitlines()
     output = []
@@ -135,52 +140,120 @@ def prepare_duration_script(
     generator=None,
     max_attempts: int = MAX_SUPPLEMENT_ATTEMPTS,
 ) -> tuple[str, dict]:
-    """Estimate narration before TTS; add grounded dialogue at most twice."""
+    """Estimate narration and enforce a hard, per-attempt AI supplement budget."""
     if not (min_final_seconds < target_final_seconds < max_final_seconds):
         raise ValueError("片長設定必須符合 18 分鐘下限 < 20 分鐘目標 < 22 分鐘上限")
+    if branding_seconds < 0 or branding_seconds >= min_final_seconds:
+        raise ValueError("固定片頭片尾時間必須大於等於 0 且短於成片下限")
     min_speech = min_final_seconds - branding_seconds
     target_speech = target_final_seconds - branding_seconds
     max_speech = max_final_seconds - branding_seconds
     rate = float(os.getenv("BOOK_DEEP_DIVE_ESTIMATED_CHARS_PER_SECOND", DEFAULT_CHARS_PER_SECOND))
     if rate <= 0:
         raise ValueError("BOOK_DEEP_DIVE_ESTIMATED_CHARS_PER_SECOND 必須大於 0")
+
+    # The target is 20 minutes; the hard ceiling is the 22-minute final cut
+    # minus fixed intro/outro. Reserve the full ceiling before asking any model.
+    hard_max_spoken_chars = math.floor(max_speech * rate)
+    target_spoken_chars = math.floor(target_speech * rate)
     generator = generator or _default_generator
     attempts = []
     current = script_text
-    for attempt in range(max(0, min(int(max_attempts), MAX_SUPPLEMENT_ATTEMPTS)) + 1):
+    max_attempts = max(0, min(int(max_attempts), MAX_SUPPLEMENT_ATTEMPTS))
+
+    for attempt in range(max_attempts + 1):
         chars = _spoken_chars(current)
         estimated = estimate_speech_seconds(chars, rate)
-        if estimated > max_speech:
+        if chars > hard_max_spoken_chars or estimated > max_speech:
             raise RuntimeError(
-                f"原稿預估口播 {estimated / 60:.2f} 分鐘，超過 22 分鐘成片上限；"
-                "請先精簡內容，不會自動刪改已核准稿件。"
+                f"原稿預估成片 {(estimated + branding_seconds) / 60:.2f} 分鐘，"
+                "已超過 22 分鐘上限；保留原稿，不自動刪改已核准內容。"
             )
+        # Stop near the 20-minute target (15-second tolerance), but never
+        # request more than either the target gap or remaining hard capacity.
         if estimated >= target_speech - 15:
             break
         if attempt >= max_attempts:
             break
-        needed = max(120, math.ceil((target_speech - estimated) * rate))
+
+        target_gap_chars = max(0, target_spoken_chars - chars)
+        hard_remaining_chars = max(0, hard_max_spoken_chars - chars)
+        max_added_chars = min(target_gap_chars, hard_remaining_chars)
+        if max_added_chars < 120:
+            print(
+                "[Book Deep Dive Duration] 剩餘可補字數不足 120 字；"
+                "不呼叫 AI，避免超出成片上限。"
+            )
+            break
+        needed = min(max_added_chars, max(120, target_gap_chars))
         print(
-            f"[Book Deep Dive Duration] 原稿預估 {estimated / 60:.2f} 分鐘，"
-            f"低於 20 分鐘目標；啟動第 {attempt + 1}/{max_attempts} 次內容補充，"
-            f"預計新增約 {needed} 字。"
+            f"[Book Deep Dive Duration] 原稿 {chars:,} 字／預估成片 "
+            f"{(estimated + branding_seconds) / 60:.2f} 分鐘；"
+            f"第 {attempt + 1}/{max_attempts} 次補稿，"
+            f"目標新增 {needed:,} 字，硬性上限 {max_added_chars:,} 字，"
+            f"剩餘上限容量 {hard_remaining_chars:,} 字。"
         )
-        payload = generator(_supplement_prompt(current, research, needed))
-        if isinstance(payload, str):
-            candidate = payload.strip()
-            fenced = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", candidate, re.S | re.I)
-            if fenced:
-                candidate = fenced.group(1).strip()
-            payload = json.loads(candidate)
-        current, added = _apply_additions(current, payload)
+
+        try:
+            payload = generator(
+                _supplement_prompt(current, research, needed, max_added_chars)
+            )
+            if isinstance(payload, str):
+                candidate = payload.strip()
+                fenced = re.fullmatch(r"\x60\x60\x60(?:json)?\s*(.*?)\s*\x60\x60\x60", candidate, re.S | re.I)
+                if fenced:
+                    candidate = fenced.group(1).strip()
+                payload = json.loads(candidate)
+            candidate_script, added = _apply_additions(
+                current, payload, max_added_chars=max_added_chars
+            )
+        except (ValueError, TypeError, json.JSONDecodeError) as error:
+            attempts.append({
+                "attempt": attempt + 1,
+                "status": "rejected",
+                "max_added_chars": max_added_chars,
+                "reason": str(error)[:500],
+                "spoken_chars_before": chars,
+                "estimated_final_minutes_before": round((estimated + branding_seconds) / 60, 3),
+            })
+            print(
+                f"[Book Deep Dive Duration] 第 {attempt + 1} 次補稿未採用：{error}；"
+                "原稿保持不變，剩餘補稿次數可重新生成。"
+            )
+            continue
+
+        candidate_chars = _spoken_chars(candidate_script)
+        candidate_estimated = estimate_speech_seconds(candidate_chars, rate)
+        if candidate_chars > hard_max_spoken_chars or candidate_estimated > max_speech:
+            # Defensive second gate: never commit a candidate that breaches the
+            # hard ceiling, even if the character accounting changes later.
+            attempts.append({
+                "attempt": attempt + 1,
+                "status": "rejected",
+                "added_chars": added,
+                "max_added_chars": max_added_chars,
+                "reason": "candidate_exceeds_hard_duration_ceiling",
+                "spoken_chars_before": chars,
+                "spoken_chars_after": candidate_chars,
+            })
+            continue
+
+        current = candidate_script
         attempts.append({
             "attempt": attempt + 1,
+            "status": "accepted",
             "added_chars": added,
-            "estimated_speech_seconds_after": round(estimate_speech_seconds(_spoken_chars(current), rate), 3),
+            "max_added_chars": max_added_chars,
+            "remaining_hard_chars": max(0, hard_max_spoken_chars - candidate_chars),
+            "estimated_speech_seconds_after": round(candidate_estimated, 3),
+            "estimated_final_minutes_after": round(
+                (candidate_estimated + branding_seconds) / 60, 3
+            ),
         })
 
     chars = _spoken_chars(current)
     estimated = estimate_speech_seconds(chars, rate)
+    final_seconds = estimated + branding_seconds
     report = {
         "status": "passed" if min_speech <= estimated <= max_speech else "failed",
         "target_final_minutes": TARGET_MINUTES,
@@ -188,17 +261,21 @@ def prepare_duration_script(
         "branding_seconds_reserved": branding_seconds,
         "estimated_chars_per_second": rate,
         "spoken_chars": chars,
+        "hard_max_spoken_chars": hard_max_spoken_chars,
+        "remaining_hard_spoken_chars": max(0, hard_max_spoken_chars - chars),
+        "target_spoken_chars": target_spoken_chars,
         "estimated_speech_seconds": round(estimated, 3),
-        "estimated_final_seconds": round(estimated + branding_seconds, 3),
-        "estimated_final_minutes": round((estimated + branding_seconds) / 60, 3),
+        "estimated_final_seconds": round(final_seconds, 3),
+        "estimated_final_minutes": round(final_seconds / 60, 3),
         "supplement_attempts": attempts,
+        "supplement_attempt_count": len(attempts),
         "max_supplement_attempts": max_attempts,
         "remaining_supplement_needed": estimated < min_speech,
     }
     if not min_speech <= estimated <= max_speech:
         raise RuntimeError(
-            f"原稿經 {len(attempts)} 次補充後預估成片 "
-            f"{(estimated + branding_seconds) / 60:.2f} 分鐘，仍不在 18～22 分鐘；"
+            f"原稿經 {max_attempts} 次補稿機會後預估成片 "
+            f"{final_seconds / 60:.2f} 分鐘，仍不在 18～22 分鐘；"
             "停止 TTS 與 Revideo，請檢查研究資料或人工補稿。"
         )
     return current, report
