@@ -1,0 +1,195 @@
+name: Book Deep Dive
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_minutes:
+        description: '目標片長（分鐘；實際成片仍以 FFprobe 驗收）'
+        required: true
+        default: '20'
+        type: choice
+        options:
+          - '18'
+          - '20'
+          - '22'
+      test_mode:
+        description: '安全測試模式（預設開啟；不更新正式快取、不上傳）'
+        required: true
+        default: true
+        type: boolean
+      enable_youtube_upload:
+        description: '通過影片與視覺 QA 後上傳 YouTube（預設關閉）'
+        required: true
+        default: false
+        type: boolean
+      privacy_status:
+        description: 'YouTube 上傳隱私狀態'
+        required: true
+        default: unlisted
+        type: choice
+        options:
+          - unlisted
+          - private
+
+concurrency:
+  group: video-production-book-deep-dive
+  cancel-in-progress: false
+
+jobs:
+  book-deep-dive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 260
+    container:
+      image: ghcr.io/mohjj0206/daily-crypto-podcast:production
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    defaults:
+      run:
+        shell: bash
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure Git safe directory
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git -C "$GITHUB_WORKSPACE" rev-parse --show-toplevel >/dev/null
+
+      - name: Prepare shared production environment
+        uses: ./.github/actions/prepare-production-environment
+        with:
+          asset-library-key: ${{ secrets.ASSET_LIBRARY_KEY }}
+
+      - name: Restore CLIP visual model cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .cache/torch
+            .cache/huggingface
+          key: clip-vit-b32-laion-v1-${{ runner.os }}
+          restore-keys: |
+            clip-vit-b32-laion-v1-
+
+      - name: Verify pinned Revideo runtime
+        run: |
+          set -euo pipefail
+          python scripts/production_runtime_check.py --revideo
+          python scripts/revideo_smoke_test.py
+
+      - name: Validate book research and complete narration before TTS
+        id: preflight
+        env:
+          BOOK_DEEP_DIVE_TARGET_MINUTES: ${{ inputs.target_minutes }}
+        run: |
+          set -euo pipefail
+          python scripts/book_deep_dive.py --validate-only
+
+      - name: Render Book Deep Dive with shared Mini Story media engine
+        id: render
+        env:
+          TEST_MODE: ${{ inputs.test_mode && 'true' || 'false' }}
+          ENABLE_YOUTUBE_UPLOAD: 'false'
+          BOOK_DEEP_DIVE_TARGET_MINUTES: ${{ inputs.target_minutes }}
+          BOOK_DEEP_DIVE_MIN_DURATION_SECONDS: ${{ inputs.target_minutes == '18' && '960' || inputs.target_minutes == '22' && '1200' || '1080' }}
+          BOOK_DEEP_DIVE_MAX_DURATION_SECONDS: ${{ inputs.target_minutes == '18' && '1200' || inputs.target_minutes == '22' && '1440' || '1320' }}
+          ASR_AUDIT_ENABLED: 'true'
+          ASR_MODEL: base
+          ASR_SAMPLE_COUNT: '3'
+          REVIDEO_ENABLED: 'true'
+          GOOGLE_TTS_KEY: ${{ secrets.GOOGLE_TTS_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          NOTEBOOKLM_CLIENT_ID: ${{ secrets.NOTEBOOKLM_CLIENT_ID }}
+          NOTEBOOKLM_CLIENT_SECRET: ${{ secrets.NOTEBOOKLM_CLIENT_SECRET }}
+          NOTEBOOKLM_REFRESH_TOKEN: ${{ secrets.NOTEBOOKLM_REFRESH_TOKEN }}
+          NOTEBOOKLM_PROJECT_ID: ${{ secrets.NOTEBOOKLM_PROJECT_ID }}
+          NOTEBOOKLM_NOTEBOOK_ID: ${{ secrets.NOTEBOOKLM_NOTEBOOK_ID }}
+          NOTEBOOKLM_AUTH_JSON: ${{ secrets.NOTEBOOKLM_AUTH_JSON }}
+          TORCH_HOME: ${{ github.workspace }}/.cache/torch
+          HF_HOME: ${{ github.workspace }}/.cache/huggingface
+        run: |
+          set -o pipefail
+          python scripts/book_deep_dive.py --render 2>&1 | tee book_deep_dive_workflow.log
+
+      - name: Run final Visual Quality 2.0 validation
+        if: ${{ success() }}
+        run: |
+          set -euo pipefail
+          python -m scripts.visual_quality_2 \
+            --pipeline book_deep_dive \
+            --video book_deep_dive_output/book_deep_dive_main.mp4 \
+            --subtitles book_deep_dive_output/book_deep_dive_subs.ass \
+            --frames book_deep_dive_output/visual_qa_frames
+          cp visual_quality_2_report.json book_deep_dive_output/visual_quality_2_report.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("book_deep_dive_output/visual_quality_2_report.json").read_text(encoding="utf-8"))
+          if report.get("status") != "passed":
+              raise SystemExit("Visual Quality 2.0 未通過，禁止發布")
+          print("Book Deep Dive Visual Quality 2.0: passed")
+          PY
+
+      - name: Upload Book Deep Dive preview and QA artifacts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: book-deep-dive-ep01-${{ github.run_number }}
+          path: |
+            BOOK_DEEP_DIVE_SCRIPT.TXT
+            BOOK_DEEP_DIVE_RESEARCH.json
+            BOOK_DEEP_DIVE.json
+            BOOK_DEEP_DIVE_PRECHECK.json
+            book_deep_dive_output/
+            book_deep_dive_workflow.log
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Publish to YouTube after all QA gates pass
+        if: ${{ success() && inputs.test_mode != true && inputs.enable_youtube_upload == true }}
+        env:
+          TEST_MODE: 'false'
+          ENABLE_YOUTUBE_UPLOAD: 'true'
+          BOOK_DEEP_DIVE_PRIVACY_STATUS: ${{ inputs.privacy_status }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          set -euo pipefail
+          python scripts/book_deep_dive.py --publish
+
+      - name: Explain skipped YouTube upload
+        if: ${{ success() && (inputs.test_mode == true || inputs.enable_youtube_upload != true) }}
+        run: |
+          {
+            echo "### YouTube upload skipped"
+            echo "- TEST_MODE: ${{ inputs.test_mode }}"
+            echo "- enable_youtube_upload: ${{ inputs.enable_youtube_upload }}"
+            echo "- Preview and QA artifacts are available for review."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Capture Book Deep Dive failure diagnostics
+        if: ${{ failure() }}
+        continue-on-error: true
+        env:
+          JOB_STATUS: ${{ job.status }}
+          PIPELINE: book_deep_dive
+        run: |
+          python - <<'PY'
+          import json, os, traceback
+          from pathlib import Path
+          report = {
+              "pipeline": "book_deep_dive",
+              "job_status": os.environ.get("JOB_STATUS"),
+              "workflow_log_exists": Path("book_deep_dive_workflow.log").is_file(),
+              "output_files": sorted(p.name for p in Path("book_deep_dive_output").glob("*")) if Path("book_deep_dive_output").is_dir() else [],
+          }
+          Path("book_deep_dive_failure_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          print(json.dumps(report, ensure_ascii=False))
+          PY
