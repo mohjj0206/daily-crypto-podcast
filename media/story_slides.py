@@ -493,8 +493,8 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
             visual_type=visual_type,
             show_caption=False,
             motion=(
-                slide.get("notebooklm_motion")
-                if visual_asset["source"] == "notebooklm_studio" else ""
+                (manual_image or {}).get("motion") if visual_asset["source"] == "book_manual"
+                else slide.get("notebooklm_motion") if visual_asset["source"] == "notebooklm_studio" else ""
             ),
         )
         if use_visual_panel else ""
