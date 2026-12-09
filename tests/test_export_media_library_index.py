@@ -25,8 +25,12 @@ class ExportMediaLibraryIndexTests(unittest.TestCase):
                  "media_type": "image", "title": "Review only",
                  "license_status": "review_required", "auto_reuse": True},
             ]
+            def create_preview(source, destination, media_type):
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                destination.write_bytes(b"tiny-preview")
+                return True
             with patch("media_asset_library._read_records", return_value=records), patch.object(
-                exporter, "_preview_image", return_value=True
+                exporter, "_preview_image", side_effect=create_preview
             ):
                 index = exporter.export_index(root / "out", root=root)
             self.assertEqual(index["asset_count"], 1)
