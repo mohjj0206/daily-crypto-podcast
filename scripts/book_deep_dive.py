@@ -385,6 +385,102 @@ def audit_broll_quality(broll_audit: dict, *, min_match_ratio: float = 0.30, min
     }
 
 
+def _apply_book_cover_thumbnail(report: dict) -> dict:
+    """Compose the selected book cover into a dedicated, readable 16:9 episode thumbnail."""
+    manifest_path = ROOT / "assets" / "book_deep_dive" / str(report.get("episode_id") or "") / "assets.json"
+    if not manifest_path.is_file():
+        return {"status": "not_configured"}
+    manifest = _read_json(manifest_path)
+    selected = [item for item in manifest.get("assets", []) if isinstance(item, dict) and item.get("use_as_thumbnail")]
+    if not selected:
+        return {"status": "not_configured"}
+    if len(selected) != 1:
+        raise ValueError("每集影片縮圖只能指定一張書籍封面")
+    asset = selected[0]
+    if str(asset.get("type") or "") != "book_cover":
+        raise ValueError("縮圖素材必須使用「書籍封面」分類")
+    relative = str(asset.get("file") or "").replace("\\", "/")
+    expected = f"assets/book_deep_dive/{report.get('episode_id')}/"
+    if not relative.startswith(expected) or ".." in Path(relative).parts:
+        raise ValueError("書籍封面路徑不在本集素材目錄")
+    cover_path = (ROOT / relative).resolve()
+    asset_root = (ROOT / "assets" / "book_deep_dive").resolve()
+    if asset_root not in cover_path.parents or not cover_path.is_file():
+        raise FileNotFoundError(f"找不到本集書籍封面：{relative}")
+
+    from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageFilter
+    from media_engine import get_system_font_path
+
+    thumb_path = OUTPUT_DIR / "book_deep_dive_thumb.jpg"
+    if not thumb_path.is_file():
+        raise FileNotFoundError("縮圖原圖不存在，無法合成書籍封面")
+    with Image.open(thumb_path) as source:
+        canvas = source.convert("RGB").resize((1280, 720), Image.Resampling.LANCZOS)
+    # Preserve the generated episode artwork as a darkened backdrop, but reserve
+    # a fixed right-side safe zone for the real cover so text never overlaps it.
+    canvas = canvas.filter(ImageFilter.GaussianBlur(radius=2))
+    shade = Image.new("RGBA", canvas.size, (3, 8, 18, 118))
+    canvas = Image.alpha_composite(canvas.convert("RGBA"), shade)
+    draw = ImageDraw.Draw(canvas)
+    draw.rounded_rectangle((36, 36, 825, 684), radius=30, fill=(5, 12, 26, 218), outline=(245, 158, 11, 210), width=4)
+
+    research = _read_json(RESEARCH_PATH)
+    book = research.get("book") or {}
+    title = str(book.get("title_zh") or report.get("topic") or "本集好書")
+    subtitle = str(book.get("title_original") or "")
+    author = str(book.get("author") or "")
+    font_path = get_system_font_path()
+
+    def wrap(text: str, font, max_width: int, max_lines: int = 3):
+        lines, current = [], ""
+        for char in str(text or ""):
+            candidate = current + char
+            if current and draw.textbbox((0, 0), candidate, font=font)[2] > max_width:
+                lines.append(current)
+                current = char
+            else:
+                current = candidate
+        if current:
+            lines.append(current)
+        if len(lines) > max_lines:
+            lines = lines[:max_lines]
+            while lines[-1] and draw.textbbox((0, 0), lines[-1] + "…", font=font)[2] > max_width:
+                lines[-1] = lines[-1][:-1]
+            lines[-1] += "…"
+        return lines
+
+    kicker_font = ImageFont.truetype(font_path, 34)
+    draw.text((82, 92), "幣看深潛  BOOK DEEP DIVE", font=kicker_font, fill=(245, 158, 11, 255))
+    title_font = ImageFont.truetype(font_path, 82)
+    title_lines = wrap(title, title_font, 680, 3)
+    while len(title_lines) > 3 or any(draw.textbbox((0, 0), line, font=title_font)[2] > 680 for line in title_lines):
+        title_font = ImageFont.truetype(font_path, max(42, title_font.size - 4))
+        title_lines = wrap(title, title_font, 680, 3)
+        if title_font.size <= 42:
+            break
+    y = 205
+    for line in title_lines:
+        draw.text((82, y), line, font=title_font, fill=(255, 255, 255, 255), stroke_width=2, stroke_fill=(0, 0, 0, 210))
+        y += int(title_font.size * 1.22)
+    if author:
+        author_font = ImageFont.truetype(font_path, 34)
+        draw.text((84, min(590, y + 26)), "作者｜" + author[:32], font=author_font, fill=(218, 228, 240, 255))
+    # Keep the book cover proportional; never stretch or crop its title/artwork.
+    with Image.open(cover_path) as raw_cover:
+        cover = ImageOps.contain(raw_cover.convert("RGB"), (330, 500), method=Image.Resampling.LANCZOS)
+    cover_x = 900 + (330 - cover.width) // 2
+    cover_y = 110 + (500 - cover.height) // 2
+    shadow = Image.new("RGBA", (cover.width + 36, cover.height + 36), (0, 0, 0, 0))
+    shadow_draw = ImageDraw.Draw(shadow)
+    shadow_draw.rounded_rectangle((12, 12, cover.width + 24, cover.height + 24), radius=12, fill=(0, 0, 0, 190))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(12))
+    canvas.alpha_composite(shadow, (cover_x - 18, cover_y - 18))
+    canvas.alpha_composite(cover.convert("RGBA"), (cover_x, cover_y))
+    ImageDraw.Draw(canvas).rounded_rectangle((cover_x - 3, cover_y - 3, cover_x + cover.width + 3, cover_y + cover.height + 3), radius=5, outline=(255, 255, 255, 230), width=3)
+    canvas.convert("RGB").save(thumb_path, "JPEG", quality=94, optimize=True)
+    return {"status": "applied", "asset_id": asset.get("id"), "file": relative, "thumbnail": str(thumb_path.name), "layout": "title_left_cover_right", "dimensions": "1280x720"}
+
+
 def _copy_outputs(workspace: Path, report: dict) -> dict:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     mapping = {
@@ -413,6 +509,7 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
 
     research = _read_json(RESEARCH_PATH)
     package = _read_json(PACKAGE_PATH)
+    thumbnail_cover_audit = _apply_book_cover_thumbnail(report)
     broll_manifest_path = OUTPUT_DIR / "story_broll_manifest.json"
     broll_manifest = _read_json(broll_manifest_path) if broll_manifest_path.is_file() else {}
     broll_quality = audit_broll_quality(
@@ -490,6 +587,7 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
         "subtitle_file": "book_deep_dive_subs.ass",
         "video_file": "book_deep_dive_main.mp4",
         "copied_outputs": copied,
+        "thumbnail_cover": thumbnail_cover_audit,
         "upload_enabled": False,
     }
     (OUTPUT_DIR / "BOOK_DEEP_DIVE_QA.json").write_text(
