@@ -810,13 +810,20 @@ def publish() -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Book Deep Dive production pipeline")
-    parser.add_argument("--validate-only", action="store_true")
+    parser.add_argument("--validate-only", action="store_true", help="Validate package contracts without AI generation or rendering")
+    parser.add_argument("--preflight", action="store_true", help="Estimate duration and perform at most two source-grounded script expansions")
     parser.add_argument("--render", action="store_true")
     parser.add_argument("--publish", action="store_true")
     args = parser.parse_args()
-    if sum((args.validate_only, args.render, args.publish)) != 1:
-        parser.error("choose exactly one of --validate-only, --render, --publish")
+    if sum((args.validate_only, args.preflight, args.render, args.publish)) != 1:
+        parser.error("choose exactly one of --validate-only, --preflight, --render, --publish")
     if args.validate_only:
+        script_text = SCRIPT_PATH.read_text(encoding="utf-8-sig")
+        research = _read_json(RESEARCH_PATH)
+        package, report = _build_package(script_text, research)
+        report["renderer_package_audit"] = _validate_renderer_package(script_text, package)
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    elif args.preflight:
         _package, report = prepare()
         print(json.dumps(report, ensure_ascii=False, indent=2))
     elif args.render:
