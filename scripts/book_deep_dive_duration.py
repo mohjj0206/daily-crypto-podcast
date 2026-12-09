@@ -8,7 +8,8 @@ import re
 
 TARGET_MINUTES = 20
 MIN_FINAL_MINUTES = 18
-MAX_FINAL_MINUTES = 22
+MAX_FINAL_MINUTES = 22  # Soft target band; not a publish blocker.
+HARD_MAX_FINAL_MINUTES = 30  # Safety ceiling against runaway scripts.
 BRANDING_SECONDS = 31.5
 DEFAULT_CHARS_PER_SECOND = 5.85
 MAX_SUPPLEMENT_ATTEMPTS = 2
@@ -130,17 +131,19 @@ def prepare_duration_script(
     *,
     min_final_seconds: float = MIN_FINAL_MINUTES * 60,
     target_final_seconds: float = TARGET_MINUTES * 60,
-    max_final_seconds: float = MAX_FINAL_MINUTES * 60,
+    max_final_seconds: float = HARD_MAX_FINAL_MINUTES * 60,
     branding_seconds: float = BRANDING_SECONDS,
     generator=None,
     max_attempts: int = MAX_SUPPLEMENT_ATTEMPTS,
 ) -> tuple[str, dict]:
     """Estimate narration before TTS; add grounded dialogue at most twice."""
-    if not (min_final_seconds < target_final_seconds < max_final_seconds):
-        raise ValueError("片長設定必須符合 18 分鐘下限 < 20 分鐘目標 < 22 分鐘上限")
+    if not (0 < min_final_seconds < target_final_seconds < max_final_seconds):
+        raise ValueError("片長設定必須符合正數下限 < 目標 < 硬性安全上限")
     min_speech = min_final_seconds - branding_seconds
     target_speech = target_final_seconds - branding_seconds
     max_speech = max_final_seconds - branding_seconds
+    soft_min_final_seconds = min_final_seconds
+    soft_max_final_seconds = MAX_FINAL_MINUTES * 60
     rate = float(os.getenv("BOOK_DEEP_DIVE_ESTIMATED_CHARS_PER_SECOND", DEFAULT_CHARS_PER_SECOND))
     if rate <= 0:
         raise ValueError("BOOK_DEEP_DIVE_ESTIMATED_CHARS_PER_SECOND 必須大於 0")
@@ -152,14 +155,22 @@ def prepare_duration_script(
         estimated = estimate_speech_seconds(chars, rate)
         if estimated > max_speech:
             raise RuntimeError(
-                f"原稿預估口播 {estimated / 60:.2f} 分鐘，超過 22 分鐘成片上限；"
-                "請先精簡內容，不會自動刪改已核准稿件。"
+                f"原稿預估成片 {(estimated + branding_seconds) / 60:.2f} 分鐘，"
+                f"超過 {max_final_seconds / 60:.0f} 分鐘硬性安全上限；"
+                "為避免失控的超長影片，停止後續 TTS／渲染。"
             )
-        if estimated >= target_speech - 15:
+        # 18–22 minutes is a soft target band. Never reject a usable script
+        # merely because it is slightly short/long; supplement only when it is
+        # meaningfully below the 20-minute target.
+        if estimated >= target_speech - 45:
             break
         if attempt >= max_attempts:
             break
-        needed = max(120, math.ceil((target_speech - estimated) * rate))
+        # Reserve headroom to the hard ceiling and cap each model response.
+        remaining_hard_chars = max(0, math.floor((max_speech - estimated) * rate))
+        needed = min(remaining_hard_chars, max(120, math.ceil((target_speech - estimated) * rate)))
+        if needed < 120:
+            break
         print(
             f"[Book Deep Dive Duration] 原稿預估 {estimated / 60:.2f} 分鐘，"
             f"低於 20 分鐘目標；啟動第 {attempt + 1}/{max_attempts} 次內容補充，"
@@ -172,17 +183,36 @@ def prepare_duration_script(
             if fenced:
                 candidate = fenced.group(1).strip()
             payload = json.loads(candidate)
-        current, added = _apply_additions(current, payload)
+        candidate, added = _apply_additions(current, payload)
+        candidate_seconds = estimate_speech_seconds(_spoken_chars(candidate), rate)
+        if candidate_seconds > max_speech:
+            attempts.append({
+                "attempt": attempt + 1,
+                "added_chars": added,
+                "rejected": True,
+                "reason": "candidate_exceeds_hard_duration_budget",
+                "estimated_final_minutes": round((candidate_seconds + branding_seconds) / 60, 3),
+                "hard_max_final_minutes": round(max_final_seconds / 60, 3),
+            })
+            print("[Book Deep Dive Duration] 補稿超過硬性預算，拒絕本次候選稿；保留原稿並繼續安全檢查。")
+            continue
+        current = candidate
         attempts.append({
             "attempt": attempt + 1,
             "added_chars": added,
             "estimated_speech_seconds_after": round(estimate_speech_seconds(_spoken_chars(current), rate), 3),
+            "remaining_hard_budget_chars": max(0, math.floor((max_speech - estimate_speech_seconds(_spoken_chars(current), rate)) * rate)),
         })
 
     chars = _spoken_chars(current)
     estimated = estimate_speech_seconds(chars, rate)
     report = {
-        "status": "passed" if min_speech <= estimated <= max_speech else "failed",
+        "status": "passed" if estimated <= max_speech else "failed",
+        "duration_policy": "soft_target_with_hard_safety_ceiling",
+        "soft_target_band_minutes": [MIN_FINAL_MINUTES, MAX_FINAL_MINUTES],
+        "soft_target_warning": not (soft_min_final_seconds <= estimated + branding_seconds <= soft_max_final_seconds),
+        "soft_target_note": "18–22 分鐘為建議區間，超出不阻擋影片；僅超過硬性安全上限才停止。",
+        "hard_max_final_minutes": round(max_final_seconds / 60, 3),
         "target_final_minutes": TARGET_MINUTES,
         "accepted_final_minutes": [MIN_FINAL_MINUTES, MAX_FINAL_MINUTES],
         "branding_seconds_reserved": branding_seconds,
@@ -193,13 +223,19 @@ def prepare_duration_script(
         "estimated_final_minutes": round((estimated + branding_seconds) / 60, 3),
         "supplement_attempts": attempts,
         "max_supplement_attempts": max_attempts,
-        "remaining_supplement_needed": estimated < min_speech,
+        "remaining_supplement_needed": estimated + branding_seconds < target_final_seconds - 45,
     }
-    if not min_speech <= estimated <= max_speech:
+    if estimated > max_speech:
         raise RuntimeError(
             f"原稿經 {len(attempts)} 次補充後預估成片 "
-            f"{(estimated + branding_seconds) / 60:.2f} 分鐘，仍不在 18～22 分鐘；"
-            "停止 TTS 與 Revideo，請檢查研究資料或人工補稿。"
+            f"{(estimated + branding_seconds) / 60:.2f} 分鐘，超過 "
+            f"{max_final_seconds / 60:.0f} 分鐘硬性安全上限；停止 TTS 與 Revideo。"
+        )
+    if report["soft_target_warning"]:
+        print(
+            f"[Book Deep Dive Duration] 軟性提醒：預估成片 "
+            f"{report['estimated_final_minutes']:.2f} 分鐘，"
+            "超出 18–22 分鐘建議區間，但不阻擋影片製作。"
         )
     return current, report
 
