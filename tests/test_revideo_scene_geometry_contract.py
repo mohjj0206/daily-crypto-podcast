@@ -36,6 +36,20 @@ class RevideoSceneGeometryContractTests(unittest.TestCase):
         self.assertIn("fill={'#ffffff'}", source)
         self.assertIn("stroke={'rgba(0,0,0,0.92)'}", source)
 
+    def test_card_heading_and_detail_use_independent_measured_text_nodes(self):
+        source = (
+            Path(__file__).resolve().parents[1]
+            / "revideo_engine" / "src" / "scenes" / "episode.tsx"
+        ).read_text(encoding="utf-8")
+        self.assertIn("const headingRef = createRef<Txt>()", source)
+        self.assertIn("const detailRef = detail ? createRef<Txt>() : null", source)
+        self.assertIn("const headingHeight =", source)
+        self.assertIn("const detailHeight =", source)
+        self.assertIn("textWrap={false}", source)
+        self.assertIn("detailTargetY.push(detailY)", source)
+        self.assertIn("detailRefs[index]().y(detailTargetY[index]", source)
+        self.assertNotIn("const cardText =", source)
+
     def test_timeline_labels_stay_above_subtitle_band(self):
         source = (
             Path(__file__).resolve().parents[1]
