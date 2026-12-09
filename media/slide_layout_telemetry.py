@@ -285,5 +285,5 @@ def append_stage_layout_summary():
     output = "slide_layout_cross_scene_summary.json"
     with open(output, "w", encoding="utf-8") as handle:
         json.dump(summary, handle, ensure_ascii=False, indent=2)
-        handle.write("\\n")
+        handle.write("\n")
     return summary
