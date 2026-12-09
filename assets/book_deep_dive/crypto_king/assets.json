@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "episode_id": "crypto_king",
+  "assets": [
+    {
+      "id": "book_cover",
+      "type": "book_cover",
+      "chapter": 0,
+      "anchor_text": "先認識今天的主角。這本《加密貨幣之王》",
+      "duration_seconds": 16,
+      "start_seconds": null,
+      "position": "right",
+      "fit": "contain",
+      "motion": "evidence",
+      "file": "assets/book_deep_dive/crypto_king/book_cover.jpg",
+      "use_as_thumbnail": true
+    }
+  ]
+}
