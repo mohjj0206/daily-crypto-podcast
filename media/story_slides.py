@@ -194,7 +194,7 @@ CINEMATIC_STORY_CSS = r"""
   background:rgba(3,10,24,.42)!important; backdrop-filter:blur(4px);
 }
 @keyframes bookManualImageWindow { 0%,100% { opacity:0; } 3%,97% { opacity:1; } }
-.book-manual-image-window { animation-fill-mode:both!important; }
+.book-manual-image-window { animation-fill-mode:both!important; }\n.manual-visual-stack { position:relative!important; width:100%; height:100%; min-width:0; min-height:0; overflow:hidden; }\n.manual-visual-stack > .visual-panel { position:absolute!important; inset:0!important; width:100%!important; height:100%!important; min-height:0!important; opacity:0; }
 .book-manual-image-window.book-manual-image--left { order:-1; }
 .book-manual-image-window.book-manual-fit-cover .visual-panel__media img,
 .book-manual-image-window.book-manual-fit-cover .visual-panel__media video { object-fit:cover!important; }
@@ -477,17 +477,31 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
     reveal_json = json.dumps([round(x, 3) for x in reveal_seconds])
     notebooklm_slide_path = slide.get("notebooklm_slide_path")
     visual_asset = resolve_story_visual_asset(slide, broll_path)
-    manual_image = slide.get("book_manual_image") if isinstance(slide.get("book_manual_image"), dict) else None
-    manual_path = str((manual_image or {}).get("path") or "").strip()
-    if manual_path and os.path.isfile(manual_path) and os.path.getsize(manual_path) > 0:
-        manual_media_type = str((manual_image or {}).get("media_type") or "").lower()
+    manual_assets = slide.get("manual_visual_assets")
+    if not isinstance(manual_assets, list):
+        manual_assets = slide.get("book_manual_images")
+    if not isinstance(manual_assets, list):
+        legacy_manual = slide.get("book_manual_image")
+        manual_assets = [legacy_manual] if isinstance(legacy_manual, dict) else []
+    manual_assets = [dict(item) for item in manual_assets if isinstance(item, dict)]
+    for manual in manual_assets:
+        manual_path = str(manual.get("path") or "").strip()
+        if not manual_path or not os.path.isfile(manual_path) or os.path.getsize(manual_path) <= 0:
+            raise RuntimeError(
+                "人工指定的視覺素材不存在或為空檔："
+                + str(manual.get("id") or manual_path or "(missing path)")
+            )
+    if manual_assets:
+        first_manual = manual_assets[0]
+        manual_path = str(first_manual.get("path") or "").strip()
+        manual_media_type = str(first_manual.get("media_type") or "").lower()
         if not manual_media_type:
             manual_media_type = "video" if os.path.splitext(manual_path)[1].lower() == ".mp4" else "image"
         visual_asset = {
             "path": manual_path,
-            "source": "book_manual",
+            "source": "manual_visual_asset",
             "visual_type": "video" if manual_media_type == "video" else "photo",
-            "reason": "Episode-authored video/image takes priority over automatic B-roll",
+            "reason": "Explicitly assigned episode assets take priority over automatic B-roll",
         }
     selected_visual_path = visual_asset["path"]
     visual_type = visual_asset["visual_type"]
@@ -497,51 +511,71 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
         "side_panel" if visual_type in {"photo", "infographic"}
         else "full_bleed"
     ))
-    # Side-panel media was the default for many AI-authored scenes, which
-    # reduced real footage to a small decorative tile beside another card grid.
-    # Full-bleed is now the default cinematic language. Keep split composition
-    # only when the editorial plan explicitly asks for it on non-chart scenes.
+    # Side-panel media is only selected when the editorial plan requests it,
+    # except explicitly assigned manual assets which always receive their own
+    # timed visual slot. Automatic B-roll remains active behind those slots.
     use_visual_panel = (
         bool(selected_visual_path) and (
-            composition == "split_panel" or visual_asset["source"] in {"notebooklm_studio", "book_manual"}
+            composition == "split_panel"
+            or visual_asset["source"] in {"notebooklm_studio", "book_manual", "manual_visual_asset"}
         )
         and layout_variant in {"comparison", "evidence", "process", "timeline", "quote", "metrics", "data"}
-        and (not chart_markup or visual_asset["source"] == "book_manual")
+        and (not chart_markup or visual_asset["source"] in {"book_manual", "manual_visual_asset"})
     )
-    visual_panel_markup = (
-        build_visual_panel_markup(
-            selected_visual_path,
-            title=slide.get("visual_prompt") or slide.get("visual_query") or big,
-            visual_type=visual_type,
-            show_caption=False,
-            motion=(
-                (manual_image or {}).get("motion") if visual_asset["source"] == "book_manual"
-                else slide.get("notebooklm_motion") if visual_asset["source"] == "notebooklm_studio" else ""
-            ),
-            source_start_seconds=(manual_image or {}).get("source_start_seconds", 0),
-            source_end_seconds=(manual_image or {}).get("source_end_seconds"),
+    if manual_assets:
+        panel_items = []
+        for manual_index, manual in enumerate(manual_assets):
+            manual_path = str(manual.get("path") or "").strip()
+            manual_media_type = str(manual.get("media_type") or "").lower()
+            if not manual_media_type:
+                manual_media_type = "video" if os.path.splitext(manual_path)[1].lower() == ".mp4" else "image"
+            panel = build_visual_panel_markup(
+                manual_path,
+                title=manual.get("title") or slide.get("visual_prompt") or slide.get("visual_query") or big,
+                visual_type="video" if manual_media_type == "video" else "photo",
+                show_caption=False,
+                motion=manual.get("motion") or "",
+                source_start_seconds=manual.get("source_start_seconds", 0),
+                source_end_seconds=manual.get("source_end_seconds"),
+            )
+            start_at = manual.get("start_seconds")
+            if start_at is None:
+                start_at = float(manual.get("start_fraction") or 0) * float(slide_duration)
+            duration = float(manual.get("duration_seconds") or 8)
+            classes = ["book-manual-image-window"]
+            if manual.get("position") == "left":
+                classes.append("book-manual-image--left")
+            if manual.get("fit") == "cover":
+                classes.append("book-manual-fit-cover")
+            style = (
+                f"animation:bookManualImageWindow {duration:.3f}s linear "
+                f"{float(start_at):.3f}s both;z-index:{10 + manual_index};"
+            )
+            panel = panel.replace(
+                '<aside class="visual-panel',
+                '<aside class="visual-panel ' + " ".join(classes) + '" style="' + style + '"',
+                1,
+            )
+            panel_items.append(panel)
+        visual_panel_markup = (
+            '<div class="manual-visual-stack">' + "".join(panel_items) + '</div>'
         )
-        if use_visual_panel else ""
-    )
-    if visual_panel_markup and visual_asset["source"] == "book_manual":
-        start = (manual_image or {}).get("start_seconds")
-        if start is None:
-            start = float((manual_image or {}).get("start_fraction") or 0) * float(slide_duration)
-        duration = float((manual_image or {}).get("duration_seconds") or 8)
-        classes = ["book-manual-image-window"]
-        if (manual_image or {}).get("position") == "left":
-            classes.append("book-manual-image--left")
-        if (manual_image or {}).get("fit") == "cover":
-            classes.append("book-manual-fit-cover")
-        style = f"animation:bookManualImageWindow {duration:.3f}s linear {float(start):.3f}s both;"
-        visual_panel_markup = visual_panel_markup.replace(
-            '<aside class="visual-panel',
-            '<aside class="visual-panel ' + " ".join(classes) + '" style="' + style + '"',
-            1,
+    else:
+        visual_panel_markup = (
+            build_visual_panel_markup(
+                selected_visual_path,
+                title=slide.get("visual_prompt") or slide.get("visual_query") or big,
+                visual_type=visual_type,
+                show_caption=False,
+                motion=(
+                    slide.get("notebooklm_motion") if visual_asset["source"] == "notebooklm_studio" else ""
+                ),
+            )
+            if use_visual_panel else ""
         )
     background_markup = (
         _broll_background_html(broll_path)
-        if broll_path and (not visual_panel_markup or visual_asset["source"] == "book_manual") else ""
+        if broll_path and (not visual_panel_markup or visual_asset["source"] in {"book_manual", "manual_visual_asset"}) else ""
     )
     content_markup = f"""<div class="content">
     <div class="headline"><div class="big">{big}</div></div>
