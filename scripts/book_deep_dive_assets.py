@@ -70,6 +70,7 @@ def apply_manual_image_assets(
         asset_id = str(entry.get("id") or "").strip()
         relative = str(entry.get("file") or "").strip().replace("\\", "/")
         source_url = str(entry.get("source_url") or "").strip()
+        library_asset_key = str(entry.get("library_asset_key") or "").strip().lower()
         anchor = str(entry.get("anchor_text") or "").strip()
         if not asset_id or asset_id in seen:
             raise ValueError("視覺素材 id 不可空白或重複")
@@ -77,7 +78,32 @@ def apply_manual_image_assets(
         expected_prefix = f"assets/{pipeline}/{episode_id}/"
         asset_root = (root / "assets" / pipeline).resolve()
         media_path = None
-        if source_url:
+        library_record = None
+        if library_asset_key:
+            if source_url or relative:
+                raise ValueError(f"素材庫素材 {asset_id} 不可同時指定 file 或 source_url")
+            if len(library_asset_key) != 32 or any(ch not in "0123456789abcdef" for ch in library_asset_key):
+                raise ValueError(f"素材 {asset_id} 的 library_asset_key 格式不合法")
+            import media_asset_library
+            library_record = next(
+                (item for item in media_asset_library._read_records()
+                 if str(item.get("asset_key") or "") == library_asset_key),
+                None,
+            )
+            if not library_record:
+                raise ValueError(f"素材庫找不到素材 {library_asset_key}；請重新載入素材清單")
+            if not library_record.get("auto_reuse", True) or library_record.get("license_status") in ("blocked", "review_required"):
+                raise ValueError(f"素材 {asset_id} 的授權狀態不允許人工使用")
+            library_relative = str(library_record.get("relative_path") or "").replace("\\\\", "/")
+            library_root = (root / "assets" / "media_library").resolve()
+            media_path = (root / "assets" / "media_library" / library_relative).resolve()
+            if library_root not in media_path.parents or not media_path.is_file():
+                raise ValueError(f"素材庫素材 {asset_id} 的快取檔案不存在或路徑不合法")
+            relative = "assets/media_library/" + library_relative
+            media_type = str(library_record.get("media_type") or "")
+            if media_type not in ("video", "image"):
+                raise ValueError(f"素材庫素材 {asset_id} 的媒體類型不支援")
+        elif source_url:
             if relative:
                 raise ValueError(f"Pixabay 素材 {asset_id} 不可同時指定 file 與 source_url")
             from scripts.pixabay_manual_video import parse_pixabay_video_url
@@ -95,6 +121,7 @@ def apply_manual_image_assets(
             if not media_path.is_file() or media_path.stat().st_size <= 0:
                 raise ValueError(f"素材 {asset_id} 不存在或為空檔：{relative}")
             media_type = "video" if extension in VIDEO_EXTENSIONS else "image"
+        if media_path is not None:
             size_limit = 25 * 1024 * 1024 if media_type == "video" else 10 * 1024 * 1024
             if media_path.stat().st_size > size_limit:
                 raise ValueError(
@@ -167,6 +194,8 @@ def apply_manual_image_assets(
             "content_sha256": content_sha256,
             "media_type": media_type,
             "source_url": source_url or None,
+            "library_asset_key": library_asset_key or None,
+            "library_metadata": ({key: library_record.get(key) for key in ("provider", "source_id", "title", "creator", "license", "license_url", "license_status", "search_query", "tags")} if library_record else None),
             "anchor_text": anchor,
             "start_fraction": round(fraction, 5),
             "start_seconds": start_seconds,
@@ -188,6 +217,7 @@ def apply_manual_image_assets(
             "file": relative if not source_url else None,
             "content_sha256": content_sha256,
             "source_url": source_url or None,
+            "library_asset_key": library_asset_key or None,
             "media_type": media_type,
             "chapter": matches[0][0],
             "anchor_text": anchor,
