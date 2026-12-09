@@ -240,18 +240,67 @@ def capture_slide_video(
                   const minimum = role === 'title' ? Math.max(28, innerHeight * 0.03) :
                     role === 'label' ? Math.max(16, innerHeight * 0.014) :
                     Math.max(22, innerHeight * 0.022);
+                  const rgba = value => {
+                    const match = String(value || '').match(/rgba?\\(([^)]+)\\)/i);
+                    if (!match) return null;
+                    const parts = match[1].split(',').map(part => parseFloat(part.trim()));
+                    return {r:parts[0],g:parts[1],b:parts[2],a:parts.length>3?parts[3]:1};
+                  };
+                  const luminance = color => {
+                    if (!color) return null;
+                    const channel = value => {
+                      const v = Math.max(0,Math.min(255,value))/255;
+                      return v <= 0.04045 ? v/12.92 : Math.pow((v+0.055)/1.055,2.4);
+                    };
+                    return 0.2126*channel(color.r)+0.7152*channel(color.g)+0.0722*channel(color.b);
+                  };
+                  let background = null, backgroundSource = 'unknown', ancestor = el;
+                  while (ancestor && !background) {
+                    const candidate = rgba(getComputedStyle(ancestor).backgroundColor);
+                    if (candidate && candidate.a > 0.05) {
+                      background = candidate; backgroundSource = ancestor.tagName.toLowerCase() + '.' + String(ancestor.className || '');
+                    }
+                    ancestor = ancestor.parentElement;
+                  }
+                  if (!background) {
+                    const stage = document.querySelector('.slide-stage, .stage, body');
+                    background = stage ? rgba(getComputedStyle(stage).backgroundColor) : null;
+                    backgroundSource = 'stage_fallback';
+                  }
+                  const foreground = rgba(style.color);
+                  const fgL = luminance(foreground), bgL = luminance(background);
+                  const contrastRatio = fgL === null || bgL === null ? null :
+                    +((Math.max(fgL,bgL)+0.05)/(Math.min(fgL,bgL)+0.05)).toFixed(2);
+                  const bounds = rect(el);
                   return {
                     role, tag:el.tagName.toLowerCase(), class_name:className,
-                    text, font_size_px:+fontSize.toFixed(1),
+                    text, font_family:style.fontFamily, font_size_px:+fontSize.toFixed(1),
                     rendered_font_size_px:+renderedFontSize.toFixed(1),
                     line_height:style.lineHeight, font_weight:style.fontWeight,
                     letter_spacing:style.letterSpacing,
+                    text_color:style.color, text_opacity:style.opacity,
+                    background_color:background ? 'rgba('+[background.r,background.g,background.b,background.a].join(',')+')' : 'unknown',
+                    background_source:backgroundSource, contrast_ratio:contrastRatio,
+                    contrast_status:contrastRatio===null?'unknown':contrastRatio>=4.5?'pass':contrastRatio>=3?'large_text_only':'low',
                     readability_status:renderedFontSize >= minimum ? 'readable_by_size' : 'small_for_role',
                     recommended_min_font_size_px:+minimum.toFixed(1),
                     visible_at_capture:isVisibleContent(el),
-                    bounds:rect(el)
+                    bounds,
+                    normalized_bounds:bounds ? {x:+(bounds.left/innerWidth).toFixed(5),y:+(bounds.top/innerHeight).toFixed(5),width:+(bounds.width/innerWidth).toFixed(5),height:+(bounds.height/innerHeight).toFixed(5)} : null
                   };
                 });
+              const visibleGeometry = textElements.filter(item => item.visible_at_capture && item.bounds && item.bounds.width>0 && item.bounds.height>0);
+              const textOverlapPairs = [];
+              for (let i=0;i<visibleGeometry.length;i++) for (let j=i+1;j<visibleGeometry.length;j++) {
+                const a=visibleGeometry[i].bounds,b=visibleGeometry[j].bounds;
+                const overlapWidth=Math.min(a.right,b.right)-Math.max(a.left,b.left);
+                const overlapHeight=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);
+                if (overlapWidth>3 && overlapHeight>3) textOverlapPairs.push({
+                  first_text:visibleGeometry[i].text,second_text:visibleGeometry[j].text,
+                  first_class:visibleGeometry[i].class_name,second_class:visibleGeometry[j].class_name,
+                  overlap_px:{width:+overlapWidth.toFixed(1),height:+overlapHeight.toFixed(1)}
+                });
+              }
               const contentBounds = content ? content.getBoundingClientRect() : null;
               const visibleTextItems = textElements.filter(item => item.visible_at_capture);
               const visibleTextBounds = visibleTextItems.reduce((bounds, item) => {
@@ -290,12 +339,17 @@ def capture_slide_video(
               const topicTerms = cjkBigrams(topic);
               const matchedTopicTerms = topicTerms.filter(term => slideCopy.includes(term));
               const topicOverlap = topicTerms.length ? matchedTopicTerms.length / topicTerms.length : null;
-              return {viewport:{width:innerWidth,height:innerHeight,stage_scale:stageScale},
+              const slideBackgroundNode = document.querySelector('.slide-stage, .stage, body');
+              const slideBackgroundColor = slideBackgroundNode ? getComputedStyle(slideBackgroundNode).backgroundColor : 'unknown';
+              return {viewport:{width:innerWidth,height:innerHeight,stage_scale:stageScale,background_color:slideBackgroundColor},
                 slide_metadata:slideMetadata,
                 typography:{text_elements:textElements,
                   text_element_count:textElements.length,
                   visible_text_element_count:visibleTextItems.length,
                   small_text_count:textElements.filter(item=>item.readability_status==='small_for_role').length,
+                  low_contrast_count:textElements.filter(item=>item.visible_at_capture && item.contrast_status==='low').length,
+                  unknown_contrast_count:textElements.filter(item=>item.visible_at_capture && item.contrast_status==='unknown').length,
+                  text_overlap_count:textOverlapPairs.length,text_overlap_pairs:textOverlapPairs,
                   minimum_body_font_size_px:Math.max(22,innerHeight*0.022),
                   minimum_title_font_size_px:Math.max(28,innerHeight*0.03)},
                 occupancy:{content_bounds:rect(content),text_occupied_bounds:occupiedBounds,
@@ -349,6 +403,21 @@ def capture_slide_video(
             with open("daily_slide_layout_audit.jsonl", "a", encoding="utf-8") as audit_file:
                 audit_file.write(json.dumps(layout_audit, ensure_ascii=False) + "\n")
             print("[SLIDE_LAYOUT_AUDIT] " + json.dumps(layout_audit, ensure_ascii=False))
+            # Persist full per-element text/style/geometry/color telemetry as JSONL.
+            # This is diagnostic evidence; it never changes render pass/fail by itself.
+            typography = layout_audit.get("typography") or {}
+            record_stage(
+                "slide_text_layout",
+                0,
+                slide=idx,
+                canvas=layout_audit.get("viewport") or {},
+                text_elements=typography.get("text_elements") or [],
+                text_overlap_count=typography.get("text_overlap_count", 0),
+                text_overlap_pairs=typography.get("text_overlap_pairs") or [],
+                low_contrast_count=typography.get("low_contrast_count", 0),
+                unknown_contrast_count=typography.get("unknown_contrast_count", 0),
+                layout_audit_path="daily_slide_layout_audit.jsonl",
+            )
             if not layout_audit["passed"]:
                 raise RuntimeError(
                     f"Slide {idx} failed final layout verification; "
