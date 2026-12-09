@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from media.revideo_renderer import _chart_payload, _frame_normalization_filter, _layout, _media_type, _scene_payload, _select_source_media
+from media.revideo_renderer import _chart_payload, _frame_normalization_filter, _layout, _manual_asset_schedule, _media_type, _scene_payload, _select_source_media
 from media.story_capture import render_slide_video
 
 
@@ -290,6 +290,23 @@ class RevideoRendererTests(unittest.TestCase):
         self.assertEqual(_media_type("clip.mp4"), "video")
         self.assertEqual(_media_type("chart.png"), "image")
         self.assertIsNone(_media_type("document.pdf"))
+
+    def test_manual_visual_assets_are_scheduled_sequentially_with_gaps(self):
+        schedule = _manual_asset_schedule([
+            {"id": "second", "start_seconds": 8, "duration_seconds": 3},
+            {"id": "first", "start_seconds": 1, "duration_seconds": 4},
+        ], 20)
+        self.assertEqual([row["asset"]["id"] for row in schedule], ["first", "second"])
+        self.assertEqual(schedule[0]["start"], 1)
+        self.assertEqual(schedule[0]["end"], 5)
+        self.assertEqual(schedule[1]["start"], 8)
+
+    def test_manual_visual_asset_schedule_rejects_overlapping_windows(self):
+        with self.assertRaisesRegex(ValueError, "顯示時間重疊"):
+            _manual_asset_schedule([
+                {"id": "first", "start_seconds": 1, "duration_seconds": 5},
+                {"id": "second", "start_seconds": 4, "duration_seconds": 3},
+            ], 20)
 
 
 if __name__ == "__main__":
