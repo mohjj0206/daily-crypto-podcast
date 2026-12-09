@@ -431,7 +431,7 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
             "Revideo production pixel audit is unavailable; refusing to publish an unverified scene: "
             + ", ".join(pixel_audit.get("warnings", []))
         )
-    if pixel_audit.get("passed") is not True:
+    if pixel_audit.get("passed") is not True or text_layout.get("empty_required_content"):
         # Persist the failed frame evidence before raising. Previously this branch
         # raised before the normal audit JSONL write, leaving only warning names in
         # Actions logs and making the root cause impossible to diagnose afterwards.
@@ -455,6 +455,12 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
             os.makedirs(audit_directory, exist_ok=True)
             with open(audit_path, "a", encoding="utf-8") as audit_file:
                 audit_file.write(json.dumps(failure_audit, ensure_ascii=False) + "\n")
+            append_layout_summary(audit_path, text_layout)
+        record_stage("slide_text_layout", 0, slide=int(slide_index), renderer="revideo",
+            element_count=text_layout["element_count"], elements=text_layout["elements"],
+            low_contrast_count=text_layout["low_contrast_count"],
+            unknown_contrast_count=text_layout["unknown_contrast_count"],
+            empty_required_content=text_layout["empty_required_content"])
         audit_summary = {
             "warnings": pixel_audit.get("warnings", []),
             "text_bbox": pixel_audit.get("text_bbox"),
@@ -464,7 +470,7 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
             "ocr_text_items": (pixel_audit.get("ocr_text_items") or [])[:12],
         }
         raise RuntimeError(
-            "Revideo production pixel audit failed for slide {}: {}".format(
+            "Revideo production visual/content audit failed for slide {}: {}".format(
                 slide_index, ", ".join(pixel_audit.get("warnings", [])) or "rendered text/geometry validation failed"
             ) + " | evidence=" + json.dumps(audit_summary, ensure_ascii=False)
         )
