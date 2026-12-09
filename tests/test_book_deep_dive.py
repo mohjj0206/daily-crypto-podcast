@@ -15,17 +15,21 @@ class BookDeepDivePreflightTests(unittest.TestCase):
 
         self.assertEqual(report["target_minutes"], 20)
         self.assertEqual(report["chapter_count"], 6)
-        self.assertEqual(report["spoken_chars"], 5499)
+        self.assertGreater(report["spoken_chars"], 5499)
+        self.assertTrue(report["book_intro_required"])
+        self.assertGreaterEqual(report["book_intro_dialogue_count"], 4)
         self.assertGreaterEqual(report["spoken_chars"], book_deep_dive.TARGET_MIN_CHARS)
         self.assertLessEqual(report["spoken_chars"], book_deep_dive.TARGET_MAX_CHARS)
-        self.assertEqual(len(package["story"]["slides"]), 6)
+        self.assertEqual(len(package["story"]["slides"]), 7)
+        self.assertEqual(package["story"]["slides"][0]["chapter_title"], "書本簡介")
+        self.assertEqual(package["story"]["slides"][0]["source_sections"], ["書本簡介"])
         self.assertEqual(len({slide["layout"] for slide in package["story"]["slides"]}), 5)
         self.assertEqual(package["source"]["file"], "CHATGPT.TXT")
         self.assertEqual(len(package["source"]["sha256"]), 64)
         renderer_audit = book_deep_dive._validate_renderer_package(script, package)
-        self.assertEqual(renderer_audit["spoken_chars"], 5499)
-        self.assertEqual(renderer_audit["section_count"], 6)
-        self.assertEqual(renderer_audit["slide_count"], 6)
+        self.assertEqual(renderer_audit["spoken_chars"], report["spoken_chars"])
+        self.assertEqual(renderer_audit["section_count"], 7)
+        self.assertEqual(renderer_audit["slide_count"], 7)
 
     def test_manual_image_assets_bind_to_unique_narration_anchor(self):
         import tempfile
@@ -261,9 +265,11 @@ class BookDeepDivePreflightTests(unittest.TestCase):
 
     def test_script_has_six_chapters_and_distinct_opening_and_closing(self):
         script = book_deep_dive.SCRIPT_PATH.read_text(encoding="utf-8")
-        opening, closing, acts, topic = book_deep_dive._parse_script(script)
+        opening, book_intro, closing, acts, topic = book_deep_dive._parse_script(script)
         self.assertEqual(len(acts), 6)
         self.assertGreaterEqual(len(opening), 2)
+        self.assertGreaterEqual(len(book_intro), 4)
+        self.assertGreaterEqual(sum(len(line["text"]) for line in book_intro), 300)
         self.assertGreaterEqual(len(closing), 2)
         self.assertIn("加密貨幣之王", topic)
         self.assertTrue(all(sum(len(line["text"]) for line in act["dialogue"]) >= 500 for act in acts))
