@@ -406,7 +406,7 @@ Coinbase 在二零二一年四月十四日於 Nasdaq 完成直接上市
 - 第五幕：Coinbase 上市相關照片
 - 第六幕：總結圖
 
-這樣每一幕各有一張圖片，是目前渲染器支援的方式。
+同一幕可以依不同旁白錨點安排多張圖片／影片，渲染器會依時間順序輪播。
 
 如果同一幕已有素材，仍可新增其他素材；請為每筆素材設定不同的旁白錨點或起始秒數。製片會檢查時間重疊，若素材會互相覆蓋就停止該次渲染並指出素材 ID。
 
@@ -511,7 +511,7 @@ episodes/<episode_id>/BOOK_DEEP_DIVE_SCRIPT.TXT
 
 ## Mini Story 人工指定素材
 
-同一個編輯器也支援 Mini Story。請將「製片類型」切換成 **Mini Story**，再按「連線並載入」。編輯器會讀取根目錄的 `CHATGPT_MINI_STORY.json)，並依其中的 `source.sha256` 自動產生素材 Episode ID。
+同一個編輯器也支援 Mini Story。請將「製片類型」切換成 **Mini Story**，再按「連線並載入」。編輯器會讀取根目錄的 `CHATGPT_MINI_STORY.json`，並依其中的 `source.sha256` 自動產生素材 Episode ID。
 
 Mini Story 可逐幕指定多筆圖片／影片。已指定人工素材的分鏡優先使用人工素材並略過該幕自動 Pixabay 搜尋；**沒有指定素材的分鏡仍走原本自動 B-roll／NotebookLM／原生視覺流程**，不會關閉整集自動找素材。
 
