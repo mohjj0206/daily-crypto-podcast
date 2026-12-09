@@ -19,7 +19,7 @@
 <div id="status" class="status" role="status">尚未連線</div>
 </section>
 <div class="layout">
-<section class="panel"><strong>2. 本集素材庫</strong><div class="hint">選取素材以編輯；支援 JPG、PNG、WebP 圖片及 MP4 影片。</div>
+<section class="panel"><strong>2. 本集素材庫</strong><div class="hint">選取素材以編輯；圖片支援 JPG、PNG、WebP；影片優先貼上 Pixabay 網址，也可備用上傳 MP4。</div>
 <div class="actions"><button id="newAsset">＋ 新增素材</button><button id="uploadFiles">上傳圖片／影片</button><input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp,video/mp4" multiple class="hidden"></div>
 <div id="assetList" class="assetlist"></div><div class="drop" id="drop">拖曳圖片或 MP4 影片到此處，或按「上傳圖片／影片」</div>
 </section>
@@ -37,7 +37,7 @@
 <label>旁白錨點（從逐字稿選取或貼上唯一片語）</label><input id="anchor" placeholder="例如：Coinbase 的第一個交易平台">
 <div class="fieldrow"><div><label>章節</label><select id="chapter"></select></div><div><label>顯示秒數</label><input id="duration" type="number" min=".5" max="180" step=".5" value="8"></div></div>
 <div class="fieldrow"><div><label>章節開始後秒數（留白＝依錨點估算）</label><input id="start" type="number" min="0" max="1800" step=".1" placeholder="自動"></div><div><label>位置</label><select id="position"><option value="right">右側</option><option value="left">左側</option></select></div></div>
-<div class="fieldrow"><div><label>圖片填滿</label><select id="fit"><option value="contain">完整顯示（不裁切）</option><option value="cover">填滿裁切</option></select></div><div><label>動態效果</label><select id="motion"><option value="evidence">證據呈現</option><option value="focus">重點聚焦</option><option value="timeline">時間軸</option><option value="process">流程</option><option value="comparison">比較</option><option value="data">數據</option><option value="">靜態</option></select></div></div>
+<div class="fieldrow"><div><label>圖片／影片填滿</label><select id="fit"><option value="contain">完整顯示（不裁切）</option><option value="cover">填滿裁切</option></select></div><div><label>動態效果</label><select id="motion"><option value="evidence">證據呈現</option><option value="focus">重點聚焦</option><option value="timeline">時間軸</option><option value="process">流程</option><option value="comparison">比較</option><option value="data">數據</option><option value="">靜態</option></select></div></div>
 <div class="fieldrow"><div><label>影片來源起點（秒；圖片留白）</label><input id="sourceStart" type="number" min="0" max="3600" step=".1" value="0"></div><div><label>影片來源終點（秒；留白＝片尾）</label><input id="sourceEnd" type="number" min="0" max="3600" step=".1" placeholder="片尾"></div></div><label>素材檔案</label><div class="hint" id="fileName">尚未選擇圖片或影片</div><div class="hint">影片會在成片中自動靜音；「顯示秒數」控制它在本幕出現多久，「來源起點／終點」控制使用原始 MP4 的哪一段。</div>
 <label><input id="useAsThumbnail" type="checkbox" style="width:auto;margin-right:8px">同時用於本集影片縮圖（請選「書籍封面」分類）</label><div class="hint">勾選後，這張封面會另外排入 16:9 YouTube 縮圖；不會取代章節中的圖片顯示。</div>
 <div class="actions"><button id="replaceFile">替換圖片／影片</button><button id="deleteAsset" class="danger">刪除素材</button><button id="saveAsset" class="primary">套用設定</button></div>
@@ -45,7 +45,7 @@
 <div class="hint">保存會先上傳圖片檔，再提交本集 JSON 設定；設定檔最後提交，避免製片流程讀到尚未上傳完的素材。每一幕目前最多指定一筆手動視覺素材（圖片或影片），避免既有渲染器互相覆蓋。</div>
 </section>
 </div>
-<p class="foot">安全提示：請勿使用 Classic PAT 或含有其他 Repository 權限的 Token。圖片會保存於 assets/book_deep_dive/&lt;episode_id&gt;/，設定保存於同目錄 assets.json。</p>
+<p class="foot">安全提示：請勿使用 Classic PAT 或含有其他 Repository 權限的 Token。圖片及自備 MP4 會保存於 assets/book_deep_dive/&lt;episode_id&gt;/；Pixabay 影片只保存網址與定位設定，不會把影片本體提交到 GitHub。所有設定保存於同目錄 assets.json。</p>
 </main>
 <script>
 (() => {
