@@ -1,6 +1,6 @@
 # 幣看深潛｜Daily Crypto Podcast
 
-本專案以 GitHub Actions 自動製作加密貨幣市場節目，包含每日市場晨報、Mini Story 深度專題、單幣／常青教學專題，以及獨立的 YouTube 預覽發布流程。
+本專案以 GitHub Actions 自動製作加密貨幣市場節目，包含每日市場晨報、Mini Story 深度專題、好書深潛、單幣／常青教學專題，以及獨立的 YouTube 預覽發布流程。
 
 ## 自動化流程
 
@@ -28,7 +28,7 @@
 ## 好書深潛（Book Deep Dive）
 
 - 獨立 Workflow：`.github/workflows/book_deep_dive.yml`。
-- 本集研究：`BOOK_DEEP_DIVE_RESEARCH.json`；完整雙主持人逐字稿：`BOOK_DEEP_DIVE_SCRIPT.TXT`。
+- 系列規格：`BOOK_DEEP_DIVE_SUBJECT.TXT`；本集研究：`BOOK_DEEP_DIVE_RESEARCH.json`；完整雙主持人逐字稿：`BOOK_DEEP_DIVE_SCRIPT.TXT`。
 - 前置驗證會檢查來源 URL、主張來源對應、六幕完整性、雙主持人互動與 4,500～6,500 字元口播。
 - 渲染時將腳本與預製分鏡放進暫存工作目錄，呼叫既有 Mini Story 媒體引擎；不覆寫 `CHATGPT.TXT`、`CHATGPT_MINI_STORY.json` 或 Mini Story Release。
 - 影片、字幕、縮圖、章節時間戳與 QA 輸出至 `book_deep_dive_output/`。預設 TEST_MODE=true、YouTube 上傳關閉；正式上傳必須另外關閉測試模式並明確啟用。
