@@ -58,6 +58,36 @@ class StorySlideTextLayoutTests(unittest.TestCase):
         self.assertIn("min(100%,380px)", rendered)
         self.assertIn("layout-variant-0", rendered)
 
+    def test_dense_and_long_copy_switch_to_single_readable_column(self):
+        dense = _slide_html(
+            {
+                "big": "量子運算的安全影響",
+                "lines": ["第一個完整證據與來源", "第二個完整證據與限制", "第三個完整證據與後續觀察"],
+                "layout": "comparison",
+                "metrics": [],
+            },
+            [0.0, 2.0, 4.0],
+            None,
+            2,
+            slide_duration=8.0,
+        )
+        self.assertIn("content-dense", dense)
+        self.assertIn(".stage.content-dense .insights", dense)
+        long_copy = _slide_html(
+            {
+                "big": "量子威脅",
+                "lines": ["這是一段較長的中文說明，必須完整換行並保留足夠的閱讀尺寸，不可擠進狹窄卡片。"],
+                "layout": "timeline",
+                "metrics": [],
+            },
+            [0.0],
+            None,
+            3,
+            slide_duration=8.0,
+        )
+        self.assertIn("content-long", long_copy)
+        self.assertIn(".stage.content-long .insight > span", long_copy)
+
     def test_revideo_explicitly_wraps_cjk_text_before_creating_text_nodes(self):
         from pathlib import Path
         source = Path('revideo_engine/src/scenes/episode.tsx').read_text(encoding='utf-8')

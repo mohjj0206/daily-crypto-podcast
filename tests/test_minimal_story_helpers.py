@@ -1066,15 +1066,17 @@ class MiniStoryScenePreflightTests(unittest.TestCase):
         self.assertEqual(result["status"], "failed")
         self.assertEqual(result["hard_frame_warnings"][0]["code"], "dark_frames_detected")
 
-    def test_manual_visual_story_scenes_skip_automatic_pixabay_search(self):
+    def test_manual_visual_story_scenes_keep_manual_foreground_and_search_background_broll(self):
         import inspect
         source = inspect.getsource(build_minimal_story.render_main_story)
         manual_branch = source.index("has_manual_visuals = bool(item[\"page\"].get(\"manual_visual_assets\"))")
         automatic_search = source.index("production_core.resolve_scene_asset(", manual_branch)
-        skip_branch = source[manual_branch:automatic_search]
-        self.assertIn("if has_manual_visuals:", skip_branch)
-        self.assertIn("requested_broll = None", skip_branch)
-        self.assertIn("略過自動搜尋", skip_branch)
+        manual_block = source[manual_branch:automatic_search + 900]
+        self.assertIn("if has_manual_visuals:", manual_block)
+        self.assertIn("保留人工素材前景", manual_block)
+        self.assertIn("另搜尋相關 B-roll", manual_block)
+        slide_source = inspect.getsource(_slide_html)
+        self.assertIn('visual_asset["source"] in {"book_manual", "manual_visual_asset"}', slide_source)
 
 
 if __name__ == "__main__":

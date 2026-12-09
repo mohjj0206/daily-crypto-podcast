@@ -12,7 +12,7 @@ import tempfile
 from pathlib import Path
 
 CHECKPOINT_VERSION = 1
-RENDERER_VERSION = "mini-story-scene-v3-cache-before-broll"
+RENDERER_VERSION = "mini-story-scene-v4-qa-gated-cache"
 DEFAULT_ROOT = ".mini-story-checkpoint"
 
 
@@ -66,6 +66,9 @@ def _renderer_fingerprint(pipeline="mini_story"):
             root / "media" / "visual_composition.py",
             root / "media" / "crypto_visuals.py",
             root / "media" / "slide_capture.py",
+            root / "media" / "story_visual_query.py",
+            root / "scripts" / "story_pages.py",
+            root / "broll_engine.py",
             root / "media_engine.py",
         )
     digest = hashlib.sha256()
@@ -323,9 +326,28 @@ class StoryCheckpoint:
             return None
         scene_record = entry.get("scene_record")
         broll_record = entry.get("broll_record")
+        if not isinstance(scene_record, dict):
+            print(f"[Mini Story Checkpoint] 第 {scene_number} 幕缺少場景 QA 紀錄，拒絕重用舊快取。")
+            return None
+        # Only cleanly passed scenes may be reused. Warning scenes must render again.
+        if str(scene_record.get("status") or "").strip().lower() != "passed":
+            print("[Mini Story Checkpoint] 第 {} 幕上次驗收狀態不是 passed，拒絕重用並重新製作。".format(scene_number))
+            return None
+        final_check = scene_record.get("final_check") or {}
+        warning_codes = set(scene_record.get("warning_codes") or [])
+        warning_codes.update(scene_record.get("frame_warning_codes") or [])
+        warning_codes.update(final_check.get("frame_warning_codes") or [])
+        warning_codes.update(
+            str(item.get("code") or "")
+            for item in (final_check.get("frame_qa") or {}).get("warnings") or []
+            if isinstance(item, dict)
+        )
+        if warning_codes:
+            print("[Mini Story Checkpoint] 第 {} 幕含視覺警告 {}，拒絕重用並重新製作。".format(scene_number, ", ".join(sorted(warning_codes))))
+            return None
         return {
             "path": str(path),
-            "scene_record": dict(scene_record) if isinstance(scene_record, dict) else {},
+            "scene_record": dict(scene_record),
             "broll_record": dict(broll_record) if isinstance(broll_record, dict) else {},
         }
 

@@ -60,6 +60,33 @@ class MiniStoryCheckpointTests(unittest.TestCase):
             second = manager.scene_key(page, 12.0, [2.0], 360, "asset-b.mp4")
             self.assertEqual(first, second)
 
+    def test_scene_cache_rejects_warning_status_and_long_still_warning(self):
+        with tempfile.TemporaryDirectory() as root:
+            manager = StoryCheckpoint({"topic_title": "測試"}, enabled=False, root=root)
+            source = Path(root) / "rendered.mp4"
+            source.write_bytes(b"test-video-bytes")
+            key = manager.scene_key({"big": "A"}, 1.0, [], 30)
+            manager.save_scene(1, key, source, scene_record={"status": "warning", "warning_codes": ["long_still_run_suspected"]}, broll_record={})
+            self.assertIsNone(manager.load_scene_entry(1, key))
+
+    def test_scene_cache_rejects_passed_status_with_nested_frame_warning(self):
+        with tempfile.TemporaryDirectory() as root:
+            manager = StoryCheckpoint({"topic_title": "測試"}, enabled=False, root=root)
+            source = Path(root) / "rendered.mp4"
+            source.write_bytes(b"test-video-bytes")
+            key = manager.scene_key({"big": "A"}, 1.0, [], 30)
+            manager.save_scene(1, key, source, scene_record={"status": "passed", "final_check": {"frame_qa": {"warnings": [{"code": "long_still_run_suspected"}]}}}, broll_record={})
+            self.assertIsNone(manager.load_scene_entry(1, key))
+
+    def test_scene_cache_rejects_legacy_entries_without_qa_status(self):
+        with tempfile.TemporaryDirectory() as root:
+            manager = StoryCheckpoint({"topic_title": "測試"}, enabled=False, root=root)
+            source = Path(root) / "rendered.mp4"
+            source.write_bytes(b"test-video-bytes")
+            key = manager.scene_key({"big": "A"}, 1.0, [], 30)
+            manager.save_scene(1, key, source, scene_record={}, broll_record={})
+            self.assertIsNone(manager.load_scene_entry(1, key))
+
     def test_load_scene_entry_restores_scene_and_broll_metadata(self):
         with tempfile.TemporaryDirectory() as root:
             manager = StoryCheckpoint({"topic_title": "測試"}, enabled=False, root=root)
