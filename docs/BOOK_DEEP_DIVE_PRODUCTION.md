@@ -83,7 +83,7 @@
 
 ## 自訂圖片素材與旁白時間軸
 
-每集可透過[視覺素材網頁編輯器](BOOK_DEEP_DIVE_ASSET_EDITOR.md)管理圖片。素材與設定依 `assets/book_deep_dive/<episode_id>/` 分集保存；舊版根目錄 `BOOK_DEEP_DIVE_ASSETS.json` 僅作 EP01 相容讀取。支援 JPG/JPEG、PNG、WebP；每集最多 30 張。建議圖片寬度至少 1280px。
+每集可透過[視覺素材網頁編輯器](BOOK_DEEP_DIVE_ASSET_EDITOR.md)管理圖片與 MP4 影片。素材與設定依 `assets/book_deep_dive/<episode_id>/` 分集保存；舊版根目錄 `BOOK_DEEP_DIVE_ASSETS.json` 僅作 EP01 相容讀取。支援 JPG/JPEG、PNG、WebP 圖片（每張最多 10 MB）及 MP4 影片（每段最多 25 MB）；每集最多 30 筆視覺素材。建議圖片寬度至少 1280px，影片採用 H.264 MP4。
 
 範例：
 
@@ -98,6 +98,9 @@
       "anchor_text": "加密貨幣之王",
       "chapter": 1,
       "duration_seconds": 8,
+      "media_type": "video",
+      "source_start_seconds": 3,
+      "source_end_seconds": 11,
       "position": "right",
       "fit": "contain",
       "motion": "evidence"
@@ -106,10 +109,10 @@
 }
 ```
 
-欄位：`id` 是本集唯一識別碼；`file` 必須位於 `assets/book_deep_dive/`；`anchor_text` 是逐字稿中的唯一旁白片語；`chapter` 可選，1 起算；`duration_seconds` 預設 8 秒、允許 0.5～180 秒；`start_seconds` 可選，指定該幕開始後幾秒顯示；`position` 支援 right/left；`fit` 支援 contain/cover；`motion` 支援 timeline、process、comparison、data、evidence、focus。
+欄位：`id` 是本集唯一識別碼；`file` 必須位於 `assets/book_deep_dive/`；圖片依副檔名辨識，影片限 MP4；`anchor_text` 是逐字稿中的唯一旁白片語；`chapter` 可選，1 起算；`duration_seconds` 預設 8 秒、允許 0.5～180 秒；影片另可用 `source_start_seconds`／`source_end_seconds` 指定原始 MP4 的取用區間；`start_seconds` 可選，指定該幕開始後幾秒顯示；`position` 支援 right/left；`fit` 支援 contain/cover；`motion` 支援 timeline、process、comparison、data、evidence、focus。
 
 **定位規則：** anchor_text 必須唯一對應一幕，否則 preflight 直接失敗。預設起始時間依錨點在該幕旁白中的字元比例估算；如需精確調整，使用 start_seconds（相對於該幕開始，不是整支影片的絕對秒數）。由於 TTS 語速與停頓不同，字元比例是估算，正式成片仍應預覽確認。
 
-手動圖片優先於該幕自動 Pixabay B-roll；沒有指定圖片的場景維持原有素材流程。圖片以側邊視覺面板呈現，不覆蓋字幕與底部主持人區域。
+手動圖片或 MP4 影片優先於該幕自動 Pixabay B-roll；影片播放時強制靜音，避免蓋過主持人口播。沒有指定圖片的場景維持原有素材流程。圖片以側邊視覺面板呈現，不覆蓋字幕與底部主持人區域。
 
 操作步驟：開啟網頁編輯器、連接具 Contents read/write 權限的 Fine-grained Token、選擇 Episode ID、上傳與定位圖片、保存本集設定，再執行安全測試（test_mode=true 且關閉 YouTube upload），查看 `BOOK_DEEP_DIVE_PRECHECK.json` 的 `manual_image_audit` 並預覽成片。未設定圖片時，流程維持原狀。詳見[編輯器操作與安全說明](BOOK_DEEP_DIVE_ASSET_EDITOR.md)。
