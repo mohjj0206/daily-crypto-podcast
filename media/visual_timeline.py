@@ -470,7 +470,7 @@ def build_visual_timeline_summary(visual_timeline):
         "pixabay_segment_seconds": round(pixabay_seconds, 3),
         "native_fallback_seconds": round(native_fallback_seconds, 3),
         "manual_visual_asset_seconds": round(manual_visual_seconds, 3),
-        "externally_selected_visual_seconds": round(pixabay_seconds + manual_visual_seconds, 3),
+        "pixabay_plus_manual_visual_seconds": round(pixabay_seconds + manual_visual_seconds, 3),
         "manual_visual_asset_time_coverage": round(manual_visual_seconds / total_seconds, 4) if total_seconds else 0.0,
         "pixabay_segment_time_coverage": round(
             pixabay_seconds / total_seconds, 4
