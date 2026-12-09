@@ -555,5 +555,22 @@ class BookDeepDivePreflightTests(unittest.TestCase):
 
 
 
+    def test_episode_one_loads_all_editor_configured_manual_assets(self):
+        script = book_deep_dive.SCRIPT_PATH.read_text(encoding="utf-8")
+        research = book_deep_dive._read_json(book_deep_dive.RESEARCH_PATH)
+        package, _report = book_deep_dive._build_package(script, research)
+        from scripts.book_deep_dive_assets import apply_manual_image_assets
+
+        audit = apply_manual_image_assets(package, episode_id=research["episode_id"])
+        self.assertEqual(research["episode_id"], "crypto_king")
+        self.assertEqual(audit["status"], "passed")
+        self.assertEqual(audit["manifest"], "assets/book_deep_dive/crypto_king/assets.json")
+        self.assertEqual(audit["asset_count"], 4)
+        self.assertEqual(
+            {asset["id"] for asset in audit["assets"]},
+            {"book_cover", "122230-724743694_medium", "btccoin_01", "Book2"},
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
