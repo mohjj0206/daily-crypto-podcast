@@ -141,6 +141,30 @@ class BookDeepDivePreflightTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "格式不允許"):
                 apply_manual_image_assets(package, manifest, root)
 
+    def test_manual_mp4_cannot_be_used_as_thumbnail(self):
+        import tempfile
+        from scripts.book_deep_dive_assets import apply_manual_image_assets
+        package = {"episode_id": "demo", "story": {"slides": [
+            {"dialogue": [{"text": "書本簡介。"}]},
+            {"dialogue": [{"text": "Coinbase 上市歷史。"}]},
+        ]}}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            video = root / "assets/book_deep_dive/demo/clip.mp4"
+            video.parent.mkdir(parents=True)
+            video.write_bytes(b"fake-mp4-bytes")
+            manifest = root / "assets.json"
+            manifest.write_text(json.dumps({
+                "schema_version": 1, "episode_id": "demo", "assets": [{
+                    "id": "clip", "type": "book_cover",
+                    "file": "assets/book_deep_dive/demo/clip.mp4",
+                    "anchor_text": "Coinbase", "chapter": 1,
+                    "use_as_thumbnail": True,
+                }],
+            }), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "不可直接用作 YouTube 縮圖"):
+                apply_manual_image_assets(package, manifest, root)
+
     def test_episode_scoped_manifest_is_loaded_without_cross_episode_leakage(self):
         import tempfile
         from scripts.book_deep_dive_assets import apply_manual_image_assets
