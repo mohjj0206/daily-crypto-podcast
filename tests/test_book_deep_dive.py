@@ -56,6 +56,91 @@ class BookDeepDivePreflightTests(unittest.TestCase):
             self.assertIn("book_manual_image", package["story"]["slides"][1])
             self.assertGreater(package["story"]["slides"][1]["book_manual_image"]["start_fraction"], 0)
 
+    def test_manual_mp4_assets_bind_to_narration_and_preserve_source_trim(self):
+        import tempfile
+        from scripts.book_deep_dive_assets import apply_manual_image_assets
+        package = {"episode_id": "demo", "story": {"slides": [
+            {"dialogue": [{"text": "書本簡介與作者背景。"}]},
+            {"dialogue": [{"text": "主持人介紹 Coinbase 交易平台的發展歷史。"}]},
+        ]}}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            video = root / "assets/book_deep_dive/demo/coinbase.mp4"
+            video.parent.mkdir(parents=True)
+            video.write_bytes(b"fake-mp4-bytes")
+            manifest = root / "assets/book_deep_dive/demo/assets.json"
+            manifest.write_text(json.dumps({
+                "schema_version": 1,
+                "episode_id": "demo",
+                "assets": [{
+                    "id": "coinbase_clip",
+                    "file": "assets/book_deep_dive/demo/coinbase.mp4",
+                    "anchor_text": "Coinbase 交易平台",
+                    "chapter": 1,
+                    "duration_seconds": 8,
+                    "source_start_seconds": 3.5,
+                    "source_end_seconds": 11.5,
+                }],
+            }), encoding="utf-8")
+            audit = apply_manual_image_assets(package, root=root)
+            bound = package["story"]["slides"][1]["book_manual_image"]
+            self.assertEqual(audit["assets"][0]["media_type"], "video")
+            self.assertEqual(bound["media_type"], "video")
+            self.assertEqual(bound["source_start_seconds"], 3.5)
+            self.assertEqual(bound["source_end_seconds"], 11.5)
+            self.assertEqual(bound["duration_seconds"], 8)
+
+    def test_manual_mp4_renders_muted_with_source_trim_and_display_window(self):
+        import tempfile
+        from media.story_slides import _slide_html
+        with tempfile.TemporaryDirectory() as directory:
+            video = Path(directory) / "clip.mp4"
+            video.write_bytes(b"fake-mp4-bytes")
+            slide = {
+                "big": "Coinbase 上市",
+                "lines": ["交易平台的發展"],
+                "layout": "evidence",
+                "book_manual_image": {
+                    "path": str(video),
+                    "media_type": "video",
+                    "start_seconds": 4,
+                    "duration_seconds": 8,
+                    "source_start_seconds": 3.5,
+                    "source_end_seconds": 11.5,
+                    "position": "right",
+                    "fit": "contain",
+                    "motion": "evidence",
+                },
+            }
+            markup = _slide_html(slide, [], None, "01", slide_duration=20)
+            self.assertIn("bookManualImageWindow 8.000s linear 4.000s both", markup)
+            self.assertIn("data:video/mp4;base64,", markup)
+            self.assertIn("autoplay muted playsinline", markup)
+            self.assertIn('data-source-start="3.500"', markup)
+            self.assertIn('data-source-end="11.500"', markup)
+
+    def test_manual_video_rejects_non_mp4_and_thumbnail_video(self):
+        import tempfile
+        from scripts.book_deep_dive_assets import apply_manual_image_assets
+        package = {"episode_id": "demo", "story": {"slides": [
+            {"dialogue": [{"text": "作者介紹。"}]},
+            {"dialogue": [{"text": "Coinbase 的發展歷史。"}]},
+        ]}}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            video = root / "assets/book_deep_dive/demo/clip.mov"
+            video.parent.mkdir(parents=True)
+            video.write_bytes(b"fake-video")
+            manifest = root / "assets.json"
+            manifest.write_text(json.dumps({
+                "schema_version": 1, "episode_id": "demo", "assets": [{
+                    "id": "clip", "file": "assets/book_deep_dive/demo/clip.mov",
+                    "anchor_text": "Coinbase", "chapter": 1,
+                }],
+            }), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "格式不允許"):
+                apply_manual_image_assets(package, manifest, root)
+
     def test_episode_scoped_manifest_is_loaded_without_cross_episode_leakage(self):
         import tempfile
         from scripts.book_deep_dive_assets import apply_manual_image_assets
