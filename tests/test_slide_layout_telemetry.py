@@ -56,7 +56,7 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
                 }, 2)},
             ]
             import json
-            path.write_text("".join(json.dumps(row, ensure_ascii=False) + "\\n" for row in rows), encoding="utf-8")
+            path.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
             summary = append_layout_summary(str(path), rows[-1]["text_layout"])
             self.assertEqual(summary["slide_count"], 2)
             self.assertEqual(summary["empty_content_slide_count"], 1)
