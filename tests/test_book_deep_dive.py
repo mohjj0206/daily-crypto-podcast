@@ -508,6 +508,7 @@ class BookDeepDivePreflightTests(unittest.TestCase):
             )
             self.assertEqual(audit["asset_count"], 1)
             self.assertEqual(package["story"]["slides"][0]["manual_visual_assets"][0]["id"], "founder")
+            self.assertEqual(package["story"]["slides"][0]["book_manual_image"]["id"], "founder")
             with self.assertRaisesRegex(ValueError, "原稿版本不符"):
                 apply_manual_media_assets(
                     {"episode_id": episode_id, "story": {"slides": [
