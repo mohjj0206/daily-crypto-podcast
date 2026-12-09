@@ -220,6 +220,7 @@ def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
     digest = hashlib.sha256(script_text.encode("utf-8")).hexdigest()
     package = {
         "schema_version": 1,
+        "episode_id": str(research.get("episode_id") or "crypto_king"),
         "prepared_by": "Book Deep Dive preflight",
         "source": {"file": "CHATGPT.TXT", "sha256": digest},
         "story": story,
@@ -276,7 +277,7 @@ def prepare() -> tuple[dict, dict]:
     research = _read_json(RESEARCH_PATH)
     package, report = _build_package(script_text, research)
     from scripts.book_deep_dive_assets import apply_manual_image_assets
-    report["manual_image_audit"] = apply_manual_image_assets(package)
+    report["manual_image_audit"] = apply_manual_image_assets(package, episode_id=report["episode_id"])
     renderer_audit = _validate_renderer_package(script_text, package)
     report["renderer_package_audit"] = renderer_audit
     target = int(os.environ.get("BOOK_DEEP_DIVE_TARGET_MINUTES", report["target_minutes"]))
