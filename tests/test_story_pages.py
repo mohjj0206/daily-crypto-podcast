@@ -96,6 +96,7 @@ class StoryPageConstructionTests(unittest.TestCase):
         self.assertEqual(pages[1]["notebooklm_slide_sha256"], "abc123")
         self.assertEqual(pages[1]["visual_direction"], {"layout": "comparison"})
         self.assertEqual(pages[1]["book_manual_image"]["media_type"], "video")
+        self.assertEqual(pages[1]["manual_visual_assets"][0]["id"], "manual_clip")
         self.assertEqual(pages[1]["book_manual_image"]["source_start_seconds"], 2)
         self.assertEqual(pages[2]["lines"], ["不能只看供應量"])
         self.assertEqual(audit["slide_count"], 3)
