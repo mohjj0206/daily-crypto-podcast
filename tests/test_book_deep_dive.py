@@ -30,7 +30,7 @@ class BookDeepDivePreflightTests(unittest.TestCase):
     def test_manual_image_assets_bind_to_unique_narration_anchor(self):
         import tempfile
         from scripts.book_deep_dive_assets import apply_manual_image_assets
-        package = {"story": {"slides": [
+        package = {"episode_id": "demo", "story": {"slides": [
             {"dialogue": [{"text": "開場介紹加密貨幣之王這本書。"}]},
             {"dialogue": [{"text": "接著談 Coinbase 的創業歷程。"}]},
         ]}}
@@ -40,7 +40,7 @@ class BookDeepDivePreflightTests(unittest.TestCase):
             image.parent.mkdir(parents=True)
             image.write_bytes(b"fake-image-bytes")
             manifest = root / "BOOK_DEEP_DIVE_ASSETS.json"
-            manifest.write_text(json.dumps({"schema_version": 1, "assets": [{
+            manifest.write_text(json.dumps({"schema_version": 1, "episode_id": "demo", "assets": [{
                 "id": "cover", "file": "assets/book_deep_dive/demo/cover.jpg",
                 "anchor_text": "加密貨幣之王", "duration_seconds": 8,
             }]}), encoding="utf-8")
