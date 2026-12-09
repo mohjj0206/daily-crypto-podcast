@@ -208,7 +208,7 @@ def _ocr_review_frame(frame_path, *, width=1920, height=1080):
             # evidence of colliding editorial text, so exclude them up front.
             if box_height < 14 or box_width < 12:
                 continue
-            if re.fullmatch(r"[\\W_]+", text_value, flags=re.UNICODE) and box_width < 64:
+            if re.fullmatch(r"[\W_]+", text_value, flags=re.UNICODE) and box_width < 64:
                 continue
             item = {
                 "text": text_value, "confidence": round(confidence, 1),
@@ -260,8 +260,8 @@ def _ocr_review_frame(frame_path, *, width=1920, height=1080):
                 # inspect_ass(), so do not treat that band as slide-text collision.
                 if (ft + fb) / 2 >= height * 0.80 or (st + sb) / 2 >= height * 0.80:
                     continue
-                first_text = re.sub(r"[\\W_]+", "", first["text"], flags=re.UNICODE)
-                second_text = re.sub(r"[\\W_]+", "", second["text"], flags=re.UNICODE)
+                first_text = re.sub(r"[\W_]+", "", first["text"], flags=re.UNICODE)
+                second_text = re.sub(r"[\W_]+", "", second["text"], flags=re.UNICODE)
                 # OCR can split one visual phrase into nested/duplicated boxes
                 # on adjacent baselines. This is a recognizer artifact, not two
                 # independent text blocks colliding on the rendered frame.
