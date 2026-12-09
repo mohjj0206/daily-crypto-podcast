@@ -251,7 +251,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     const fittedFontSize = safeHeading.length > 42 ? 27 : safeHeading.length > 28 ? 29 : 32;
     const detailFontSize = safeDetail.length > 92 ? 23 : safeDetail.length > 58 ? 25 : 27;
     const fittedHeading = wrapForBox(safeHeading, w - 72, fittedFontSize, 2);
-    const headingLineCount = fittedHeading ? fittedHeading.split('\\n').length : 0;
+    const headingLineCount = fittedHeading ? fittedHeading.split('\n').length : 0;
     const detailMaxLines = safeDetail
       ? Math.max(1, Math.min(4, Math.floor((h * 0.48) / (detailFontSize * 1.28))))
       : 0;
@@ -261,7 +261,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     const headingY = y + (fittedDetail ? -Math.min(88, h * 0.22) : 0);
     const detailY = y + Math.min(92, h * 0.23);
     const headingHeight = Math.max(58, headingLineCount * fittedFontSize * 1.3 + 12);
-    const detailLineCount = fittedDetail ? fittedDetail.split('\\n').length : 0;
+    const detailLineCount = fittedDetail ? fittedDetail.split('\n').length : 0;
     const detailHeight = Math.max(48, detailLineCount * detailFontSize * 1.3 + 12);
     textTargetY.push(headingY);
     detailTargetY.push(detailY);
