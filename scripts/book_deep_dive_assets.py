@@ -84,12 +84,17 @@ def apply_manual_image_assets(
                 raise ValueError(f"素材庫素材 {asset_id} 不可同時指定 file 或 source_url")
             if len(library_asset_key) != 32 or any(ch not in "0123456789abcdef" for ch in library_asset_key):
                 raise ValueError(f"素材 {asset_id} 的 library_asset_key 格式不合法")
-            import media_asset_library
-            library_record = next(
-                (item for item in media_asset_library._read_records()
-                 if str(item.get("asset_key") or "") == library_asset_key),
-                None,
-            )
+            catalog_root = (root / "assets" / "media_library" / "catalog").resolve()
+            library_record = None
+            if catalog_root.is_dir():
+                for catalog_file in catalog_root.glob("*.json"):
+                    try:
+                        candidate = json.loads(catalog_file.read_text(encoding="utf-8"))
+                    except (OSError, UnicodeError, json.JSONDecodeError):
+                        continue
+                    if isinstance(candidate, dict) and str(candidate.get("asset_key") or "") == library_asset_key:
+                        library_record = candidate
+                        break
             if not library_record:
                 raise ValueError(f"素材庫找不到素材 {library_asset_key}；請重新載入素材清單")
             if not library_record.get("auto_reuse", True) or library_record.get("license_status") in ("blocked", "review_required"):
