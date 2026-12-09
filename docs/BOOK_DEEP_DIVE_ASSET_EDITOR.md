@@ -61,7 +61,7 @@ GitHub 會顯示一串很長的 Token：
 2. 暫時貼在自己安全的地方，或直接準備貼到編輯器。
 3. **不要把 Token 傳給別人、貼到聊天室、放進文件或提交到 GitHub。**
 
-注意：GitHub 通常只在建立時顯示完整 Token。若忘記或遺失，請重新建立一個，不要嘗試找回舊 Token。
+注意：GitHub 通常只在建立時顯示完整 Token。若忘記或遺失，請重新建立一個，不要嘗試找回舊 Token。\n**Token 保存方式與安全提醒**\n\n- 使用瀏覽器 Web Crypto 的 AES-GCM 加密，金鑰以不可匯出的 CryptoKey 形式保存在 IndexedDB；密文也保存在 IndexedDB。\n- 不會把 Token 明文寫入 LocalStorage、Cookie 或 GitHub Repository。\n- 這是降低本機明文暴露風險，不代表能抵禦此網站同源 JavaScript 遭惡意竄改或瀏覽器本身遭入侵；請只授予 `daily-crypto-podcast` 的必要 Contents 權限，並設定到期日。\n- 按「清除此瀏覽器記住的 Token」會刪除本機保存資料；若清除瀏覽器網站資料、改用其他瀏覽器或裝置，也需要重新輸入。\n- GitHub 不會再次顯示已建立 Token 的完整值；如果從未在任何裝置保存且已遺失，才需要撤銷舊 Token 並建立新 Token。\n
 
 ## 第二部分：連線並載入第一集
 
@@ -77,7 +77,7 @@ GitHub 會顯示一串很長的 Token：
 
 在 **Fine-grained Personal Access Token** 欄位貼上剛才複製的 Token。
 
-這個欄位會以圓點隱藏內容，這是正常的。
+這個欄位會以圓點隱藏內容，這是正常的。第一次輸入時，請勾選 **在此瀏覽器記住 Token（使用 Web Crypto 加密保存）**。成功連線後，Token 會加密保存在目前瀏覽器；之後重新整理、按 `Ctrl+Shift+R` 或關閉再開此網站，都會自動還原並重新連線，不必重新申請 Token。
 
 ### 步驟 3：輸入 Episode ID
 
@@ -107,7 +107,7 @@ Episode ID 是這一集的唯一識別碼，不是影片標題，也不是中文
 
 ### 區域 1：連接 GitHub
 
-放 Token 和 Episode ID 的地方。每次重新開啟網頁，都需要重新貼上 Token 並連線；這是刻意的安全設計。
+放 Token 和 Episode ID 的地方。第一次輸入 Token 時勾選「在此瀏覽器記住 Token」，成功連線後便會在此瀏覽器加密保存；重新整理或重新開啟網頁會自動還原並連線。若使用公用或共用電腦，請不要勾選。
 
 ### 區域 2：本集素材庫
 
