@@ -9,16 +9,33 @@ ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 ALLOWED_POSITIONS = {"left", "right"}
 ALLOWED_MOTIONS = {"", "timeline", "process", "comparison", "data", "evidence", "focus"}
 
-def apply_manual_image_assets(package: dict, manifest_path: Path = DEFAULT_MANIFEST, root: Path = ROOT) -> dict:
-    """Validate manual image files and bind them to a unique spoken-text anchor."""
+def apply_manual_image_assets(package: dict, manifest_path: Path | None = None, root: Path = ROOT, episode_id: str | None = None) -> dict:
+    """Load an episode-scoped manifest (with a legacy EP01 fallback) and bind images to narration."""
+    episode_id = str(episode_id or package.get("episode_id") or "").strip()
+    if not episode_id or not all(ch.isalnum() or ch in "_-" for ch in episode_id):
+        raise ValueError("Book Deep Dive episode_id 缺少或格式不合法")
+    if manifest_path is None:
+        episode_manifest = root / "assets" / "book_deep_dive" / episode_id / "assets.json"
+        if episode_manifest.is_file():
+            manifest_path = episode_manifest
+        elif DEFAULT_MANIFEST.is_file():
+            legacy = json.loads(DEFAULT_MANIFEST.read_text(encoding="utf-8-sig"))
+            if legacy.get("episode_id") == episode_id:
+                manifest_path = DEFAULT_MANIFEST
+            else:
+                return {"status": "not_configured", "episode_id": episode_id, "asset_count": 0, "assets": []}
+        else:
+            return {"status": "not_configured", "episode_id": episode_id, "asset_count": 0, "assets": []}
     if not manifest_path.is_file():
-        return {"status": "not_configured", "asset_count": 0, "assets": []}
+        return {"status": "not_configured", "episode_id": episode_id, "asset_count": 0, "assets": []}
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise ValueError(f"圖片素材設定檔無法讀取：{exc}") from exc
     if not isinstance(manifest, dict) or manifest.get("schema_version") != 1:
-        raise ValueError("BOOK_DEEP_DIVE_ASSETS.json schema_version 必須為 1")
+        raise ValueError("素材設定 schema_version 必須為 1")
+    if manifest.get("episode_id") != episode_id:
+        raise ValueError(f"素材設定 episode_id 不符：預期 {episode_id}，實際 {manifest.get('episode_id')}")
     entries = manifest.get("assets") or []
     if not isinstance(entries, list) or len(entries) > 30:
         raise ValueError("每集圖片素材必須是陣列，最多 30 張")
@@ -34,8 +51,9 @@ def apply_manual_image_assets(package: dict, manifest_path: Path = DEFAULT_MANIF
             raise ValueError("圖片素材 id 不可空白或重複")
         seen.add(asset_id)
         rel_parts = Path(relative).parts
-        if not relative.startswith("assets/book_deep_dive/") or ".." in rel_parts:
-            raise ValueError(f"圖片 {asset_id} 必須放在 assets/book_deep_dive/ 之下")
+        expected_prefix = f"assets/book_deep_dive/{episode_id}/"
+        if not relative.startswith(expected_prefix) or ".." in rel_parts:
+            raise ValueError(f"圖片 {asset_id} 必須放在 {expected_prefix} 之下")
         image_path = (root / relative).resolve()
         asset_root = (root / "assets" / "book_deep_dive").resolve()
         if asset_root not in image_path.parents or image_path.suffix.lower() not in ALLOWED_EXTENSIONS:
@@ -84,4 +102,4 @@ def apply_manual_image_assets(package: dict, manifest_path: Path = DEFAULT_MANIF
             "start_seconds_override": start_seconds, "duration_seconds": duration,
             "position": position, "fit": fit, "status": "validated",
         })
-    return {"status": "passed", "asset_count": len(audit), "assets": audit}
+    return {"status": "passed", "episode_id": episode_id, "manifest": str(manifest_path.relative_to(root)), "asset_count": len(audit), "assets": audit}

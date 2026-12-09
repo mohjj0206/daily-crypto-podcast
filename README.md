@@ -27,6 +27,8 @@
 
 ## 好書深潛（Book Deep Dive）
 
+- **視覺素材網頁編輯器**：[操作說明](docs/BOOK_DEEP_DIVE_ASSET_EDITOR.md)；部署後入口為 `https://mohjj0206.github.io/daily-crypto-podcast/book-deep-dive-editor/`。每集可獨立管理圖片、旁白錨點、顯示秒數與版面設定，不必手動編輯 JSON。
+
 - 獨立 Workflow：`.github/workflows/book_deep_dive.yml`。
 - 系列規格：`BOOK_DEEP_DIVE_SUBJECT.TXT`；本集研究：`BOOK_DEEP_DIVE_RESEARCH.json`；完整雙主持人逐字稿：`BOOK_DEEP_DIVE_SCRIPT.TXT`。
 - 前置驗證會檢查來源 URL、主張來源對應、六幕完整性、雙主持人互動與 4,500～6,500 字元口播。
