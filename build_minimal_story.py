@@ -2197,7 +2197,10 @@ def _materialize_mini_story_pixabay_assets(story, episode_id):
     api_key = (os.environ.get("PIXABAY_API_KEY") or "").strip()
     if not api_key:
         raise RuntimeError("Mini Story 有指定 Pixabay 素材，但缺少 PIXABAY_API_KEY")
-    temp_root = Path(tempfile.mkdtemp(prefix="mini_story_manual_visuals_"))
+    temp_root = Path(tempfile.gettempdir()) / "mini_story_manual_visuals" / episode_id
+    if temp_root.exists():
+        shutil.rmtree(temp_root)
+    temp_root.mkdir(parents=True, exist_ok=True)
     atexit.register(shutil.rmtree, temp_root, ignore_errors=True)
     cache_root = Path(BASE_DIR) / ".cache" / "pixabay_manual_video"
     downloads = []
