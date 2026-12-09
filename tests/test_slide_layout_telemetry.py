@@ -78,7 +78,7 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
                 }},
             ]
             import json
-            timings.write_text("".join(json.dumps(item) + "\\n" for item in events), encoding="utf-8")
+            timings.write_text("".join(json.dumps(item) + "\n" for item in events), encoding="utf-8")
             with patch.dict("os.environ", {"PRODUCTION_STAGE_TIMINGS": str(timings)}):
                 summary = append_stage_layout_summary()
             self.assertEqual(summary["slide_count"], 2)
