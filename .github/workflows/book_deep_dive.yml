@@ -101,7 +101,7 @@ jobs:
           COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          python scripts/book_deep_dive.py --validate-only
+          python scripts/book_deep_dive.py --preflight
 
       - name: Render Book Deep Dive with shared Mini Story media engine
         id: render
