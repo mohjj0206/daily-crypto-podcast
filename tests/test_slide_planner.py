@@ -73,7 +73,7 @@ class SlidePlannerTests(unittest.TestCase):
         }
         self.assertEqual(resolve_story_layout_variant(slide), "comparison")
         rendered = _slide_html(slide, [0, 3], None, "1", slide_duration=8)
-        self.assertIn('class="stage layout-comparison"', rendered)
+        self.assertRegex(rendered, r'class="stage layout-comparison(?: layout-variant-[0-2])?"')
         self.assertIn("background:transparent!important", rendered)
         self.assertIn(".stage.layout-comparison .insights", rendered)
         self.assertIn('content:"VS"', rendered)
