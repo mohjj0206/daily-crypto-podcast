@@ -208,6 +208,7 @@ jobs:
             visual_quality_2_report.json
             visual_qa_frames/
             story_scene_preflight.json
+            mini_story_manual_asset_audit.json
             story_content_preflight.json
             story_subs.ass
             story_short_subs.ass
