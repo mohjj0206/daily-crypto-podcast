@@ -116,7 +116,7 @@ def build_revideo_text_layout(scene, slide_index):
             ("comparison_right", 430, scene.get("rightTitle"), scene.get("right") or [], "#e77d67"),
         ):
             text = "\n".join([_clean(heading)] + [_clean(value) for value in values if _clean(value)])
-            add(role, text, x, 35, 712, 332, 32, WHITE, DARK_CARD, "declared_card_fill")
+            add(role, text, x, 35, 712, 340, 32, WHITE, DARK_CARD, "declared_card_fill")
     elif "timeline" in layout:
         items = scene.get("events") or scene.get("steps") or []
         span = 1400
@@ -169,17 +169,42 @@ def build_revideo_text_layout(scene, slide_index):
 
     empty_required = []
     if media_role == "native":
+        roles = [item.get("role") for item in elements]
         if "comparison" in layout or "versus" in layout:
             if not scene.get("left") or not scene.get("right"):
                 empty_required.append("comparison_requires_both_sides")
-        elif "timeline" in layout and not (scene.get("events") or scene.get("steps")):
-            empty_required.append("timeline_requires_events")
-        elif "process" in layout and not (scene.get("steps") or scene.get("events")):
-            empty_required.append("process_requires_steps")
-        elif ("metric" in layout or layout == "data") and not scene.get("cards"):
-            empty_required.append("metrics_requires_data_cards")
-        elif ("evidence" in layout or "news" in layout) and not (scene.get("supporting") or scene.get("body")):
-            empty_required.append("evidence_requires_supporting_content")
+            if roles.count("comparison_left") != 1 or roles.count("comparison_right") != 1:
+                empty_required.append("comparison_card_content_missing")
+        elif "timeline" in layout:
+            items = scene.get("events") or scene.get("steps") or []
+            if not items:
+                empty_required.append("timeline_requires_events")
+            if roles.count("timeline_item") < min(4, len(items)):
+                empty_required.append("timeline_contains_empty_item")
+        elif "process" in layout:
+            items = scene.get("steps") or scene.get("events") or []
+            if not items:
+                empty_required.append("process_requires_steps")
+            if roles.count("process_card") < min(4, len(items)):
+                empty_required.append("process_contains_empty_card")
+        elif ("metric" in layout or layout == "data") and "bar" not in layout:
+            items = scene.get("cards") or []
+            if not items:
+                empty_required.append("metrics_requires_data_cards")
+            if roles.count("metric_card") < min(4, len(items)):
+                empty_required.append("metrics_contains_empty_card")
+            for index, item in enumerate(items[:4]):
+                if not (_clean(item.get("value")) or _clean(item.get("detail"))):
+                    empty_required.append("metric_card_missing_value_or_detail:" + str(index + 1))
+        elif "bar" in layout:
+            points = (scene.get("chart") or {}).get("points") or []
+            if len(points) < 2 or roles.count("chart_label_value") < min(5, len(points)):
+                empty_required.append("chart_missing_label_or_value")
+        elif "evidence" in layout or "news" in layout:
+            if not (scene.get("supporting") or scene.get("body")):
+                empty_required.append("evidence_requires_supporting_content")
+            if roles.count("evidence_quote") != 1 or roles.count("evidence_support") != 1:
+                empty_required.append("evidence_card_content_missing")
     return {
         "schema_version": 1, "slide": int(slide_index), "renderer": "revideo",
         "layout": layout, "media_role": media_role, "elements": elements,
