@@ -451,6 +451,72 @@ class BookDeepDivePreflightTests(unittest.TestCase):
             workflow.index("Publish to YouTube after all QA gates pass"),
         )
 
+    def test_multiple_manual_assets_can_target_the_same_scene(self):
+        import tempfile
+        from scripts.book_deep_dive_assets import apply_manual_media_assets
+
+        package = {"episode_id": "demo", "story": {"slides": [
+            {"dialogue": [{"text": "Coinbase 完成上市，創辦人站在交易所大廳。"}]},
+        ]}}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            folder = root / "assets/book_deep_dive/demo"
+            folder.mkdir(parents=True)
+            (folder / "listing.jpg").write_bytes(b"image-one")
+            (folder / "founder.jpg").write_bytes(b"image-two")
+            manifest = folder / "assets.json"
+            manifest.write_text(json.dumps({
+                "schema_version": 1, "episode_id": "demo", "assets": [
+                    {"id": "listing", "file": "assets/book_deep_dive/demo/listing.jpg",
+                     "chapter": 0, "anchor_text": "Coinbase 完成上市", "duration_seconds": 4},
+                    {"id": "founder", "file": "assets/book_deep_dive/demo/founder.jpg",
+                     "chapter": 0, "anchor_text": "創辦人站在交易所大廳", "duration_seconds": 5},
+                ],
+            }), encoding="utf-8")
+            audit = apply_manual_media_assets(package, manifest, root)
+            bound = package["story"]["slides"][0]["manual_visual_assets"]
+            self.assertEqual(audit["asset_count"], 2)
+            self.assertEqual([item["id"] for item in bound], ["listing", "founder"])
+            self.assertEqual(package["story"]["slides"][0]["book_manual_image"]["id"], "listing")
+
+    def test_mini_story_manual_assets_are_bound_to_source_hash_and_slide_index(self):
+        import tempfile
+        from scripts.book_deep_dive_assets import apply_manual_media_assets
+
+        source_hash = "a" * 64
+        episode_id = "mini_story_" + source_hash[:16]
+        package = {"episode_id": episode_id, "story": {"slides": [
+            {"dialogue": [{"text": "第一幕介紹 Coinbase 的創立。"}]},
+            {"dialogue": [{"text": "第二幕介紹交易所上市。"}]},
+        ]}}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            folder = root / "assets/mini_story" / episode_id
+            folder.mkdir(parents=True)
+            (folder / "founder.jpg").write_bytes(b"image")
+            (folder / "assets.json").write_text(json.dumps({
+                "schema_version": 1, "pipeline": "mini_story",
+                "episode_id": episode_id, "source_sha256": source_hash,
+                "assets": [{
+                    "id": "founder", "file": f"assets/mini_story/{episode_id}/founder.jpg",
+                    "chapter": 0, "anchor_text": "Coinbase 的創立", "duration_seconds": 6,
+                }],
+            }), encoding="utf-8")
+            audit = apply_manual_media_assets(
+                package, root=root, episode_id=episode_id,
+                pipeline="mini_story", source_sha256=source_hash,
+            )
+            self.assertEqual(audit["asset_count"], 1)
+            self.assertEqual(package["story"]["slides"][0]["manual_visual_assets"][0]["id"], "founder")
+            with self.assertRaisesRegex(ValueError, "原稿版本不符"):
+                apply_manual_media_assets(
+                    {"episode_id": episode_id, "story": {"slides": [
+                        {"dialogue": [{"text": "第一幕介紹 Coinbase 的創立。"}]},
+                    ]}},
+                    root=root, episode_id=episode_id, pipeline="mini_story",
+                    source_sha256="b" * 64,
+                )
+
 
 if __name__ == "__main__":
     unittest.main()
