@@ -115,7 +115,7 @@ def _apply_additions(script_text: str, payload: dict, *, max_added_chars: int | 
         raise ValueError("AI 補稿內容量不足，拒絕以少量文字假裝完成補稿")
     if max_added_chars is not None and added_chars > int(max_added_chars):
         raise SupplementBudgetExceeded(
-            f"AI 補稿超出本次字數預算：實際 {added_chars} 字，
+            f"AI 補稿超出本次字數預算：實際 {added_chars} 字，"
             f"硬性上限 {int(max_added_chars)} 字；整批拒絕，不寫入原稿。"
         )
 
