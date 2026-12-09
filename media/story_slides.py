@@ -484,7 +484,7 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
             composition == "split_panel" or visual_asset["source"] in {"notebooklm_studio", "book_manual"}
         )
         and layout_variant in {"comparison", "evidence", "process", "timeline", "quote", "metrics", "data"}
-        and not chart_markup
+        and (not chart_markup or visual_asset["source"] == "book_manual")
     )
     visual_panel_markup = (
         build_visual_panel_markup(
