@@ -54,8 +54,7 @@ class BookDeepDivePreflightTests(unittest.TestCase):
             self.assertEqual(audit["assets"][0]["chapter"], 1)
             self.assertNotIn("book_manual_image", package["story"]["slides"][0])
             self.assertIn("book_manual_image", package["story"]["slides"][1])
-            self.assertGreater(package["story"]["slides"][0]["book_manual_image"]["start_fraction"], 0)
-            self.assertNotIn("book_manual_image", package["story"]["slides"][1])
+            self.assertGreater(package["story"]["slides"][1]["book_manual_image"]["start_fraction"], 0)
 
     def test_episode_scoped_manifest_is_loaded_without_cross_episode_leakage(self):
         import tempfile
