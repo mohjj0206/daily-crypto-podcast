@@ -214,7 +214,7 @@ def prepare_duration_script(
             candidate_script, added = _apply_additions(
                 current, payload, max_added_chars=max_added_chars
             )
-        except (ValueError, TypeError, json.JSONDecodeError) as error:
+        except (SupplementBudgetExceeded, json.JSONDecodeError) as error:
             attempts.append({
                 "attempt": attempt + 1,
                 "status": "rejected",
