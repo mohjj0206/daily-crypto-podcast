@@ -12,6 +12,12 @@ MAX_FINAL_MINUTES = 22
 BRANDING_SECONDS = 31.5
 DEFAULT_CHARS_PER_SECOND = 5.85
 MAX_SUPPLEMENT_ATTEMPTS = 2
+
+
+class SupplementBudgetExceeded(ValueError):
+    """An AI response exceeded its precomputed hard character allowance."""
+
+
 ACT_RE = re.compile(r"^(第[一二三四五六七八九十百零〇\d]+幕[：:].+)$", re.M)
 
 
@@ -108,8 +114,8 @@ def _apply_additions(script_text: str, payload: dict, *, max_added_chars: int | 
     if added_chars < 120:
         raise ValueError("AI 補稿內容量不足，拒絕以少量文字假裝完成補稿")
     if max_added_chars is not None and added_chars > int(max_added_chars):
-        raise ValueError(
-            f"AI 補稿超出本次字數預算：實際 {added_chars} 字，"
+        raise SupplementBudgetExceeded(
+            f"AI 補稿超出本次字數預算：實際 {added_chars} 字，
             f"硬性上限 {int(max_added_chars)} 字；整批拒絕，不寫入原稿。"
         )
 
@@ -207,7 +213,7 @@ def prepare_duration_script(
             candidate_script, added = _apply_additions(
                 current, payload, max_added_chars=max_added_chars
             )
-        except (ValueError, TypeError, json.JSONDecodeError) as error:
+        except (SupplementBudgetExceeded, json.JSONDecodeError) as error:
             attempts.append({
                 "attempt": attempt + 1,
                 "status": "rejected",
