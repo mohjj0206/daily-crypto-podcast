@@ -415,6 +415,7 @@ def render() -> dict:
             "BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS": str(max(1, min_final_seconds - fixed_branding_seconds)),
             "BOOK_DEEP_DIVE_MAX_SPEECH_SECONDS": str(max(1, max_final_seconds - fixed_branding_seconds)),
             "PYTHONPATH": str(ROOT) + os.pathsep + env.get("PYTHONPATH", ""),
+            "PYTHONDONTWRITEBYTECODE": "1",
             "TORCH_HOME": str(workspace / ".cache" / "torch"),
             "HF_HOME": str(workspace / ".cache" / "huggingface"),
             "TEST_MODE": "true",
