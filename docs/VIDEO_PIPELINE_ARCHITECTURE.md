@@ -9,7 +9,8 @@ All program formats use one production core. A program may choose its editorial 
 | Program | Entry point | Main output | Short output |
 |---|---|---|---|
 | Daily podcast | `build_and_upload.py` → `media_engine.render_main_video` | Daily 16:9 | `media_engine.render_short_video` |
-| Minimal Story | `build_minimal_story.py` | `story_main.mp4` | `story_short.mp4` |\n| Book Deep Dive | `scripts/book_deep_dive.py` → isolated Mini Story adapter | `book_deep_dive_main.mp4` | `book_deep_dive_short.mp4` |
+| Minimal Story | `build_minimal_story.py` | `story_main.mp4` | `story_short.mp4` |
+| Book Deep Dive | `scripts/book_deep_dive.py` → isolated Mini Story adapter | `book_deep_dive_main.mp4` | `book_deep_dive_short.mp4` |
 | Special Topic | `build_special_topic.py` | `output_topic.mp4` | Topic short path |
 | Evergreen Tutorial | `build_special_topic.py` → `media_engine.render_tutorial_episode` | `tutorial_main.mp4` | `tutorial_short.mp4` |
 
