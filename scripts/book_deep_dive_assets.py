@@ -31,12 +31,12 @@ def apply_manual_image_assets(
         raise ValueError("不支援的人工素材 pipeline")
     episode_id = str(episode_id or package.get("episode_id") or "").strip()
     if not episode_id or not all(ch.isalnum() or ch in "_-" for ch in episode_id):
-        raise ValueError("Book Deep Dive episode_id 缺少或格式不合法")
+        raise ValueError("人工素材 episode_id 缺少或格式不合法")
     if manifest_path is None:
         episode_manifest = root / "assets" / pipeline / episode_id / "assets.json"
         if episode_manifest.is_file():
             manifest_path = episode_manifest
-        elif DEFAULT_MANIFEST.is_file():
+        elif pipeline == "book_deep_dive" and DEFAULT_MANIFEST.is_file():
             legacy = json.loads(DEFAULT_MANIFEST.read_text(encoding="utf-8-sig"))
             if legacy.get("episode_id") == episode_id:
                 manifest_path = DEFAULT_MANIFEST
@@ -124,6 +124,8 @@ def apply_manual_image_assets(
         motion = str(entry.get("motion") or "evidence").lower()
         if position not in ALLOWED_POSITIONS or fit not in {"contain", "cover"} or motion not in ALLOWED_MOTIONS:
             raise ValueError(f"素材 {asset_id} 的 position/fit/motion 設定不支援")
+        if pipeline == "mini_story" and entry.get("use_as_thumbnail"):
+            raise ValueError(f"Mini Story 素材 {asset_id} 不支援書籍封面縮圖設定")
         if entry.get("use_as_thumbnail") and media_type != "image":
             raise ValueError(f"影片 {asset_id} 目前不可直接用作 YouTube 縮圖，請另外上傳封面圖片")
         matches = []
