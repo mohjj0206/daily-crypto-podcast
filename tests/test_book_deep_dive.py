@@ -23,6 +23,44 @@ class BookDeepDivePreflightTests(unittest.TestCase):
         self.assertEqual(package["source"]["file"], "CHATGPT.TXT")
         self.assertEqual(len(package["source"]["sha256"]), 64)
 
+    def test_broll_quality_requires_two_rendered_assets_and_thirty_percent_match(self):
+        passed = book_deep_dive.audit_broll_quality({
+            "asset_lifecycle": {
+                "assets": [
+                    {"final_rendered": True, "rendered_seconds": 60, "visual_accepted": True},
+                    {"final_rendered": True, "rendered_seconds": 60, "visual_accepted": False},
+                    {"final_rendered": True, "rendered_seconds": 60, "visual_accepted": False},
+                ]
+            }
+        })
+        self.assertEqual(passed["status"], "passed")
+        self.assertAlmostEqual(passed["visual_match_ratio"], 1 / 3, places=3)
+
+        failed = book_deep_dive.audit_broll_quality({
+            "asset_lifecycle": {
+                "assets": [
+                    {"final_rendered": True, "rendered_seconds": 60, "visual_accepted": True},
+                    {"final_rendered": True, "rendered_seconds": 60, "visual_accepted": False},
+                    {"final_rendered": True, "rendered_seconds": 60, "visual_accepted": False},
+                    {"final_rendered": True, "rendered_seconds": 60, "visual_accepted": False},
+                ]
+            }
+        })
+        self.assertEqual(failed["status"], "review_required")
+        self.assertEqual(failed["reason"], "rendered_broll_visual_match_below_threshold")
+
+    def test_broll_without_visual_acceptance_evidence_cannot_pass(self):
+        result = book_deep_dive.audit_broll_quality({
+            "asset_lifecycle": {
+                "assets": [
+                    {"final_rendered": True, "rendered_seconds": 30, "selected": True},
+                    {"final_rendered": True, "rendered_seconds": 30, "selected": True},
+                ]
+            }
+        })
+        self.assertEqual(result["status"], "review_required")
+        self.assertEqual(result["reason"], "missing_visual_acceptance_evidence")
+
     def test_tts_duration_gate_rejects_off_target_before_visual_render(self):
         measured = book_deep_dive.validate_speech_duration(
             [[(0, "a.mp3", "spoken", 45.0), (1, "b.mp3", "spoken", 55.0)]],
@@ -88,6 +126,7 @@ class BookDeepDivePreflightTests(unittest.TestCase):
         self.assertIn("default: true", workflow)
         self.assertIn("default: false", workflow)
         self.assertIn("scripts.visual_quality_2", workflow)
+        self.assertIn("BOOK_DEEP_DIVE_MIN_BROLL_MATCH_RATIO", workflow)
         self.assertIn("if: ${{ success() && inputs.test_mode != true && inputs.enable_youtube_upload == true }}", workflow)
         self.assertLess(
             workflow.index("Run final Visual Quality 2.0 validation"),
