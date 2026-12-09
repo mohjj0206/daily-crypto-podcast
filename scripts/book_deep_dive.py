@@ -244,7 +244,8 @@ def prepare() -> tuple[dict, dict]:
     script_text = SCRIPT_PATH.read_text(encoding="utf-8-sig")
     research = _read_json(RESEARCH_PATH)
     package, report = _build_package(script_text, research)
-    target = int(report["target_minutes"])
+    target = int(os.environ.get("BOOK_DEEP_DIVE_TARGET_MINUTES", report["target_minutes"]))
+    report["target_minutes"] = target
     if target < 15 or target > 30:
         raise ValueError("好書深潛 target_minutes 必須介於 15～30 分鐘")
     PACKAGE_PATH.write_text(json.dumps(package, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -262,7 +263,7 @@ def _copy_root_into_workspace(workspace: Path) -> None:
             shutil.copy2(item, destination)
         elif item.name in {"CHATGPT.TXT", "CHATGPT.txt", "CHATGPT_MINI_STORY.json", "BOOK_DEEP_DIVE.json", "BOOK_DEEP_DIVE_SCRIPT.TXT", "BOOK_DEEP_DIVE_RESEARCH.json", "BOOK_DEEP_DIVE_PRECHECK.json"}:
             continue
-        elif item.name == "assets" and item.is_dir():
+        elif item.name in {"assets", "history_db", "cache"} and item.is_dir():
             shutil.copytree(item, destination, dirs_exist_ok=True)
         elif item.is_dir():
             destination.symlink_to(item, target_is_directory=True)
@@ -301,6 +302,41 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
         raise RuntimeError("Mini Story 共用引擎沒有產生 story_main.mp4")
     if "book_deep_dive_subs.ass" not in copied:
         raise RuntimeError("Mini Story 共用引擎沒有產生 story_subs.ass")
+
+    research = _read_json(RESEARCH_PATH)
+    package = _read_json(PACKAGE_PATH)
+    timeline_path = OUTPUT_DIR / "story_visual_timeline.json"
+    timeline = json.loads(timeline_path.read_text(encoding="utf-8")) if timeline_path.is_file() else []
+    slide_titles = [
+        str(slide.get("chapter_title") or slide.get("big") or "")
+        for slide in (package.get("story") or {}).get("slides") or []
+    ]
+    chapters = [{"time": "00:00", "title": "開場：一本書，看懂加密金融的崛起"}]
+    for index, item in enumerate(timeline):
+        if index >= len(slide_titles):
+            break
+        seconds = max(0, int(float(item.get("start_seconds") or 0)))
+        timestamp = f"{seconds // 3600:02d}:{(seconds % 3600) // 60:02d}:{seconds % 60:02d}" if seconds >= 3600 else f"{seconds // 60:02d}:{seconds % 60:02d}"
+        chapters.append({"time": timestamp, "title": slide_titles[index]})
+    sources = research.get("sources") or []
+    metadata_lines = [
+        "好書深潛 EP01｜加密貨幣之王：從矽谷到華爾街",
+        "原著：Kings of Crypto",
+        "作者：Jeff John Roberts",
+        "出版社：Harvard Business Review Press｜出版日期：2020-12-15",
+        "",
+        "本集章節（依實際播報時間軸產生）：",
+    ]
+    metadata_lines.extend(f"{chapter['time']} {chapter['title']}" for chapter in chapters)
+    metadata_lines.extend([
+        "",
+        "本集以書籍評論、歷史脈絡與延伸分析為主，作者於 2020 年出版時的敘事，與其後發生的事件分開說明。",
+        "本節目為教育與資訊分享，不構成投資建議。",
+        "",
+        "參考資料：",
+    ])
+    metadata_lines.extend(f"- {source.get('title')}: {source.get('url')}" for source in sources)
+    (OUTPUT_DIR / "BOOK_DEEP_DIVE_METADATA.txt").write_text("\\n".join(metadata_lines) + "\\n", encoding="utf-8")
 
     video = OUTPUT_DIR / "book_deep_dive_main.mp4"
     probe = subprocess.run(
@@ -405,7 +441,7 @@ def publish() -> dict:
     for path in (video, thumb, subtitles):
         if not path.is_file() or path.stat().st_size == 0:
             raise RuntimeError(f"發布素材不存在或為空：{path.name}")
-    metadata = OUTPUT_DIR / "book_deep_dive_metadata.txt"
+    metadata = OUTPUT_DIR / "BOOK_DEEP_DIVE_METADATA.txt"
     description = metadata.read_text(encoding="utf-8") if metadata.is_file() else ""
     from youtube_uploader import build_youtube_client, upload_episode_outputs
 
