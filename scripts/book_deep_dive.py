@@ -28,7 +28,7 @@ PACKAGE_PATH = ROOT / "BOOK_DEEP_DIVE.json"
 PRECHECK_PATH = ROOT / "BOOK_DEEP_DIVE_PRECHECK.json"
 
 TARGET_MIN_CHARS = 4500
-TARGET_MAX_CHARS = 6500
+TARGET_MAX_CHARS = 8000
 DEFAULT_TARGET_MINUTES = 20
 LAYOUTS = (
     "timeline_steps",
@@ -292,15 +292,37 @@ def prepare() -> tuple[dict, dict]:
         raise FileNotFoundError("缺少 BOOK_DEEP_DIVE_SCRIPT.TXT 或 BOOK_DEEP_DIVE_RESEARCH.json")
     script_text = SCRIPT_PATH.read_text(encoding="utf-8-sig")
     research = _read_json(RESEARCH_PATH)
+    from scripts.book_deep_dive_duration import prepare_duration_script
+    min_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MIN_DURATION_SECONDS", "1080"))
+    target_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS", "1200"))
+    max_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", "1320"))
+    current_script_sha = hashlib.sha256(script_text.encode("utf-8")).hexdigest()
+    previous_precheck = _read_json(PRECHECK_PATH) if PRECHECK_PATH.is_file() else {}
+    if (previous_precheck.get("source_sha256") == current_script_sha
+            and isinstance(previous_precheck.get("duration_estimate"), dict)
+            and previous_precheck["duration_estimate"].get("status") == "passed"):
+        duration_estimate = previous_precheck["duration_estimate"]
+        print("[Book Deep Dive Duration] 沿用本次執行已驗證的預估與補稿結果，不重複呼叫 AI。")
+    else:
+        script_text, duration_estimate = prepare_duration_script(
+            script_text, research,
+            min_final_seconds=min_final_seconds,
+            target_final_seconds=target_final_seconds,
+            max_final_seconds=max_final_seconds,
+        )
+    if script_text != SCRIPT_PATH.read_text(encoding="utf-8-sig"):
+        SCRIPT_PATH.write_text(script_text, encoding="utf-8")
     package, report = _build_package(script_text, research)
+    report["duration_estimate"] = duration_estimate
+    report["target_minutes"] = 20
+    report["accepted_duration_minutes"] = [18, 22]
     from scripts.book_deep_dive_assets import apply_manual_image_assets
     report["manual_image_audit"] = apply_manual_image_assets(package, episode_id=report["episode_id"])
     renderer_audit = _validate_renderer_package(script_text, package)
     report["renderer_package_audit"] = renderer_audit
-    target = int(os.environ.get("BOOK_DEEP_DIVE_TARGET_MINUTES", report["target_minutes"]))
-    report["target_minutes"] = target
-    if target < 15 or target > 30:
-        raise ValueError("好書深潛 target_minutes 必須介於 15～30 分鐘")
+    target = int(os.environ.get("BOOK_DEEP_DIVE_TARGET_MINUTES", "20"))
+    if target != 20:
+        raise ValueError("好書深潛目標固定為 20 分鐘；成片驗收區間固定為 18～22 分鐘")
     PACKAGE_PATH.write_text(json.dumps(package, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     PRECHECK_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return package, report
@@ -593,7 +615,9 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
     qa = {
         "status": "passed" if broll_quality["status"] == "passed" else "review_required",
         "episode_id": report.get("episode_id"),
-        "target_minutes": report.get("target_minutes", DEFAULT_TARGET_MINUTES),
+        "target_minutes": 20,
+        "accepted_duration_minutes": [18, 22],
+        "estimated_duration": report.get("duration_estimate"),
         "spoken_chars": report.get("spoken_chars"),
         "duration_seconds": round(duration, 3),
         "duration_minutes": round(duration / 60, 3),
@@ -786,13 +810,20 @@ def publish() -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Book Deep Dive production pipeline")
-    parser.add_argument("--validate-only", action="store_true")
+    parser.add_argument("--validate-only", action="store_true", help="Validate package contracts without AI generation or rendering")
+    parser.add_argument("--preflight", action="store_true", help="Estimate duration and perform at most two source-grounded script expansions")
     parser.add_argument("--render", action="store_true")
     parser.add_argument("--publish", action="store_true")
     args = parser.parse_args()
-    if sum((args.validate_only, args.render, args.publish)) != 1:
-        parser.error("choose exactly one of --validate-only, --render, --publish")
+    if sum((args.validate_only, args.preflight, args.render, args.publish)) != 1:
+        parser.error("choose exactly one of --validate-only, --preflight, --render, --publish")
     if args.validate_only:
+        script_text = SCRIPT_PATH.read_text(encoding="utf-8-sig")
+        research = _read_json(RESEARCH_PATH)
+        package, report = _build_package(script_text, research)
+        report["renderer_package_audit"] = _validate_renderer_package(script_text, package)
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    elif args.preflight:
         _package, report = prepare()
         print(json.dumps(report, ensure_ascii=False, indent=2))
     elif args.render:

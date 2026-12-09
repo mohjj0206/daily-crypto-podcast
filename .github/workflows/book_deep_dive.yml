@@ -92,19 +92,29 @@ jobs:
       - name: Validate book research and complete narration before TTS
         id: preflight
         env:
-          BOOK_DEEP_DIVE_TARGET_MINUTES: ${{ inputs.target_minutes }}
+          TEST_MODE: 'true'
+          BOOK_DEEP_DIVE_TARGET_MINUTES: '20'
+          BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS: '1200'
+          BOOK_DEEP_DIVE_MIN_DURATION_SECONDS: '1080'
+          BOOK_DEEP_DIVE_MAX_DURATION_SECONDS: '1320'
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
           set -euo pipefail
-          python scripts/book_deep_dive.py --validate-only
+          python scripts/book_deep_dive.py --preflight
 
       - name: Render Book Deep Dive with shared Mini Story media engine
         id: render
         env:
           TEST_MODE: ${{ inputs.test_mode && 'true' || 'false' }}
           ENABLE_YOUTUBE_UPLOAD: 'false'
-          BOOK_DEEP_DIVE_TARGET_MINUTES: ${{ inputs.target_minutes }}
-          BOOK_DEEP_DIVE_MIN_DURATION_SECONDS: ${{ inputs.target_minutes == '18' && '960' || inputs.target_minutes == '22' && '1200' || '1080' }}
-          BOOK_DEEP_DIVE_MAX_DURATION_SECONDS: ${{ inputs.target_minutes == '18' && '1200' || inputs.target_minutes == '22' && '1440' || '1320' }}
+          BOOK_DEEP_DIVE_TARGET_MINUTES: '20'
+          BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS: '1200'
+          BOOK_DEEP_DIVE_MIN_DURATION_SECONDS: '1080'
+          BOOK_DEEP_DIVE_MAX_DURATION_SECONDS: '1320'
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
           BOOK_DEEP_DIVE_MIN_BROLL_MATCH_RATIO: '0.30'
           ASR_AUDIT_ENABLED: 'true'
           ASR_MODEL: base

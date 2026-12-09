@@ -749,6 +749,7 @@ def render_main_story(story, production_core=None):
         print(
             "[Book Deep Dive TTS Gate] 通過："
             f"{measured_speech_seconds / 60:.2f} 分鐘；"
+            "成片固定驗收 18～22 分鐘、目標 20 分鐘；"
             "開始 Revideo／Playwright 場景渲染。"
         )
     for page_index, (page, groups, synth) in enumerate(
