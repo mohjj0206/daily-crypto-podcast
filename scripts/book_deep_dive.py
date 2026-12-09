@@ -416,7 +416,7 @@ def render() -> dict:
             "BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS": str(max(1, min_final_seconds - fixed_branding_seconds)),
             "BOOK_DEEP_DIVE_MAX_SPEECH_SECONDS": str(max(1, max_final_seconds - fixed_branding_seconds)),
             "PYTHONPATH": str(ROOT) + os.pathsep + env.get("PYTHONPATH", ""),
-            "TEST_MODE": env.get("TEST_MODE", "true"),
+            "TEST_MODE": "true",
             "ENABLE_YOUTUBE_UPLOAD": "false",
             "MINI_STORY_PREBUILT_FILE": "BOOK_DEEP_DIVE.json",
             "MINI_STORY_TARGET_SMALL_SOURCE_MAX": "30000",
