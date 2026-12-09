@@ -478,9 +478,9 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
     notebooklm_slide_path = slide.get("notebooklm_slide_path")
     visual_asset = resolve_story_visual_asset(slide, broll_path)
     manual_assets = slide.get("manual_visual_assets")
-    if not isinstance(manual_assets, list):
+    if not isinstance(manual_assets, list) or not manual_assets:
         manual_assets = slide.get("book_manual_images")
-    if not isinstance(manual_assets, list):
+    if not isinstance(manual_assets, list) or not manual_assets:
         legacy_manual = slide.get("book_manual_image")
         manual_assets = [legacy_manual] if isinstance(legacy_manual, dict) else []
     manual_assets = [dict(item) for item in manual_assets if isinstance(item, dict)]
