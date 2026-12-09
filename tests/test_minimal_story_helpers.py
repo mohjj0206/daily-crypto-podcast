@@ -324,7 +324,7 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
             "title": "ECDSA、Schnorr 與 SHA-256，三種東西不能混成一團",
             "body": "",
         })
-        self.assertIn("elliptic curve cryptography", query.lower())
+        self.assertNotIn("elliptic curve", query.lower())
         self.assertIn("digital signature verification", query.lower())
         self.assertIn("cryptographic key signing", query.lower())
         self.assertNotIn("mining hardware", query.lower())
