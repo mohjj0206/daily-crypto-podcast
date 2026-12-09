@@ -821,6 +821,7 @@ def render_main_story(story, production_core=None):
             broll_manifest = []
             write_visual_usage_report("mini_story", broll_manifest, status="in_progress")
             broll_reel_metrics = {}
+            broll_reel_assets = {}
             # B-roll manifest timestamps must share the narration clock. The first
             # slide starts after the intro; zero-based B-roll time shifts every
             # scene early and makes the final narration appear visually uncovered.
@@ -1239,6 +1240,7 @@ def render_main_story(story, production_core=None):
                     if cached_metrics:
                         pixabay_video_seconds = cached_metrics["video_seconds"]
                         pixabay_image_seconds = cached_metrics["image_seconds"]
+                        scene_assets = list(broll_reel_assets.get(reel_key) or [])
                     else:
                         scene_assets = production_core.get_broll_manifest()[broll_manifest_start:]
                         for asset in scene_assets:
@@ -1254,6 +1256,7 @@ def render_main_story(story, production_core=None):
                             "video_seconds": pixabay_video_seconds,
                             "image_seconds": pixabay_image_seconds,
                         }
+                        broll_reel_assets[reel_key] = list(scene_assets)
                 # Full-bleed footage now remains on screen for the entire scene.
                 # A short source clip is looped by the renderer; it is not replaced
                 # by a static/native card after the first few seconds.
