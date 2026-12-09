@@ -196,7 +196,8 @@ CINEMATIC_STORY_CSS = r"""
 @keyframes bookManualImageWindow { 0%,100% { opacity:0; } 3%,97% { opacity:1; } }
 .book-manual-image-window { animation-fill-mode:both!important; }
 .book-manual-image-window.book-manual-image--left { order:-1; }
-.book-manual-image-window.book-manual-fit-cover .visual-panel__media img { object-fit:cover!important; }
+.book-manual-image-window.book-manual-fit-cover .visual-panel__media img,
+.book-manual-image-window.book-manual-fit-cover .visual-panel__media video { object-fit:cover!important; }
 @media (prefers-reduced-motion: reduce) {
   .stage .broll-image { animation:none!important; }
   .book-manual-image-window { animation:none!important; opacity:1!important; }
