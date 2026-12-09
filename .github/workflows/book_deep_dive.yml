@@ -153,6 +153,8 @@ jobs:
           path: |
             BOOK_DEEP_DIVE_SCRIPT.TXT
             BOOK_DEEP_DIVE_RESEARCH.json
+            BOOK_DEEP_DIVE_ASSETS.json
+            assets/book_deep_dive/
             BOOK_DEEP_DIVE.json
             BOOK_DEEP_DIVE_PRECHECK.json
             book_deep_dive_output/
