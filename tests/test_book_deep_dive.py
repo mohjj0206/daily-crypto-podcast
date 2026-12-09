@@ -50,6 +50,30 @@ class BookDeepDivePreflightTests(unittest.TestCase):
             self.assertGreater(package["story"]["slides"][0]["book_manual_image"]["start_fraction"], 0)
             self.assertNotIn("book_manual_image", package["story"]["slides"][1])
 
+    def test_episode_scoped_manifest_is_loaded_without_cross_episode_leakage(self):
+        import tempfile
+        from scripts.book_deep_dive_assets import apply_manual_image_assets
+        package = {"episode_id": "demo_ep02", "story": {"slides": [
+            {"dialogue": [{"text": "第二集介紹新的交易所歷史。"}]},
+        ]}}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            folder = root / "assets/book_deep_dive/demo_ep02"
+            folder.mkdir(parents=True)
+            image = folder / "exchange.jpg"
+            image.write_bytes(b"image")
+            (folder / "assets.json").write_text(json.dumps({
+                "schema_version": 1, "episode_id": "demo_ep02", "assets": [{
+                    "id": "exchange", "file": "assets/book_deep_dive/demo_ep02/exchange.jpg",
+                    "chapter": 1, "anchor_text": "交易所歷史", "duration_seconds": 6,
+                }],
+            }), encoding="utf-8")
+            audit = apply_manual_image_assets(package, root=root)
+            self.assertEqual(audit["status"], "passed")
+            self.assertEqual(audit["episode_id"], "demo_ep02")
+            self.assertEqual(audit["manifest"], "assets/book_deep_dive/demo_ep02/assets.json")
+            self.assertEqual(audit["asset_count"], 1)
+
     def test_manual_image_manifest_rejects_non_unique_anchor(self):
         import tempfile
         from scripts.book_deep_dive_assets import apply_manual_image_assets
