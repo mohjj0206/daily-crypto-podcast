@@ -296,12 +296,20 @@ def prepare() -> tuple[dict, dict]:
     min_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MIN_DURATION_SECONDS", "1080"))
     target_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS", "1200"))
     max_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", "1320"))
-    script_text, duration_estimate = prepare_duration_script(
-        script_text, research,
-        min_final_seconds=min_final_seconds,
-        target_final_seconds=target_final_seconds,
-        max_final_seconds=max_final_seconds,
-    )
+    current_script_sha = hashlib.sha256(script_text.encode("utf-8")).hexdigest()
+    previous_precheck = _read_json(PRECHECK_PATH) if PRECHECK_PATH.is_file() else {}
+    if (previous_precheck.get("source_sha256") == current_script_sha
+            and isinstance(previous_precheck.get("duration_estimate"), dict)
+            and previous_precheck["duration_estimate"].get("status") == "passed"):
+        duration_estimate = previous_precheck["duration_estimate"]
+        print("[Book Deep Dive Duration] 沿用本次執行已驗證的預估與補稿結果，不重複呼叫 AI。")
+    else:
+        script_text, duration_estimate = prepare_duration_script(
+            script_text, research,
+            min_final_seconds=min_final_seconds,
+            target_final_seconds=target_final_seconds,
+            max_final_seconds=max_final_seconds,
+        )
     if script_text != SCRIPT_PATH.read_text(encoding="utf-8-sig"):
         SCRIPT_PATH.write_text(script_text, encoding="utf-8")
     package, report = _build_package(script_text, research)
