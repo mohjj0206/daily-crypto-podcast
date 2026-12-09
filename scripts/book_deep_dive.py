@@ -276,6 +276,35 @@ def _copy_root_into_workspace(workspace: Path) -> None:
     )
 
 
+def validate_speech_duration(grouped_synth, *, min_seconds=None, max_seconds=None) -> float:
+    """Reject an off-target TTS script before the expensive visual-render stage."""
+    durations = []
+    for group in grouped_synth or []:
+        for item in group or []:
+            if not isinstance(item, (list, tuple)) or len(item) < 4:
+                raise ValueError("TTS 合成結果缺少實際片段秒數，無法驗收 20 分鐘節目時長")
+            duration = float(item[3])
+            if duration <= 0:
+                raise ValueError("TTS 片段時長必須大於 0 秒")
+            durations.append(duration)
+    total = sum(durations)
+    if not durations:
+        raise ValueError("TTS 沒有產生任何可驗證的語音片段")
+    if min_seconds is not None and total < float(min_seconds):
+        raise RuntimeError(
+            f"Book Deep Dive TTS 只有 {total / 60:.2f} 分鐘，"
+            f"低於視覺渲染前置下限 {float(min_seconds) / 60:.2f} 分鐘；"
+            "已在 Revideo／Playwright 場景渲染前停止。請補充有效內容，不以靜音填充。"
+        )
+    if max_seconds is not None and total > float(max_seconds):
+        raise RuntimeError(
+            f"Book Deep Dive TTS 達 {total / 60:.2f} 分鐘，"
+            f"超過視覺渲染前置上限 {float(max_seconds) / 60:.2f} 分鐘；"
+            "請先調整逐字稿，不在影片合成後才發現超長。"
+        )
+    return total
+
+
 def _copy_outputs(workspace: Path, report: dict) -> dict:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     mapping = {
@@ -380,7 +409,12 @@ def render() -> dict:
         workspace = Path(temp)
         _copy_root_into_workspace(workspace)
         env = os.environ.copy()
+        min_final_seconds = int(env.get("BOOK_DEEP_DIVE_MIN_DURATION_SECONDS", "1080"))
+        max_final_seconds = int(env.get("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", "1320"))
+        fixed_branding_seconds = 31.5
         env.update({
+            "BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS": str(max(1, min_final_seconds - fixed_branding_seconds)),
+            "BOOK_DEEP_DIVE_MAX_SPEECH_SECONDS": str(max(1, max_final_seconds - fixed_branding_seconds)),
             "PYTHONPATH": str(ROOT) + os.pathsep + env.get("PYTHONPATH", ""),
             "TEST_MODE": env.get("TEST_MODE", "true"),
             "ENABLE_YOUTUBE_UPLOAD": "false",
