@@ -1127,15 +1127,6 @@ def render_main_story(story, production_core=None):
                         cached_broll_record.get("asset")
                         if cached_entry else os.path.basename(broll_path) if broll_path else None
                     ),
-                    "asset_ids": scene_asset_ids or list(cached_broll_record.get("asset_ids") or []),
-                    "source_asset_seconds": (
-                        [{
-                            "asset_id": asset.get("asset_id"),
-                            "segment_seconds": round(float(asset.get("segment_seconds") or 0.0), 3),
-                            "asset_type": asset.get("asset_type"),
-                        } for asset in scene_assets]
-                        if scene_assets else list(cached_broll_record.get("source_asset_seconds") or [])
-                    ),
                     "composition": item["page"].get("composition", "full_bleed"),
                     "status": "checking",
                     "decision": "reuse_cached_scene" if cached_entry else "keep_selected_visual",
@@ -1287,6 +1278,17 @@ def render_main_story(story, production_core=None):
                     native_fallback_seconds=round(native_fallback_seconds, 3),
                     preflight_decision=scene_record.get("decision"),
                 )
+                scene_record.update({
+                    "asset_ids": scene_asset_ids or list(cached_broll_record.get("asset_ids") or []),
+                    "source_asset_seconds": (
+                        [{
+                            "asset_id": asset.get("asset_id"),
+                            "segment_seconds": round(float(asset.get("segment_seconds") or 0.0), 3),
+                            "asset_type": asset.get("asset_type"),
+                        } for asset in scene_assets]
+                        if scene_assets else list(cached_broll_record.get("source_asset_seconds") or [])
+                    ),
+                })
                 broll_asset_extension = (
                     os.path.splitext(str(broll_path or ""))[1].lower()
                 )
