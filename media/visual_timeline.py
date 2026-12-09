@@ -89,6 +89,9 @@ def normalize_visual_timeline(timeline):
         manual_asset_values = item.get("manual_visual_asset_ids") or []
         if isinstance(manual_asset_values, str):
             manual_asset_values = [manual_asset_values]
+        # Manual and automatically retrieved assets both contribute to visual
+        # diversity, while their time coverage remains reported separately.
+        asset_values = list(asset_values) + list(manual_asset_values)
         normalized.append({
             "segment": item.get("segment", item.get("slide", index)),
             "start_seconds": round(start, 3),
