@@ -251,7 +251,7 @@ def _validate_renderer_package(script_text: str, package: dict) -> dict:
         package_path = Path(temp) / "BOOK_DEEP_DIVE.json"
         source_path.write_text(script_text, encoding="utf-8")
         package_path.write_text(
-            json.dumps(package, ensure_ascii=False, indent=2) + "\\n",
+            json.dumps(package, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
         normalized, audit = load_prebuilt_story(
