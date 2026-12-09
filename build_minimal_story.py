@@ -15,6 +15,7 @@ import os
 import re
 import subprocess
 import tempfile
+from pathlib import Path
 from contextlib import nullcontext
 from datetime import datetime, timedelta, timezone
 from concurrent.futures import ThreadPoolExecutor
@@ -969,7 +970,14 @@ def render_main_story(story, production_core=None):
                         cached_broll_record = {}
                         preferred_image_types = ("photo",)
                         has_native_chart = bool(item["page"].get("chart"))
-                        if scene["visual_type"] in ("chart", "native") and has_native_chart:
+                        has_manual_visuals = bool(item["page"].get("manual_visual_assets"))
+                        if has_manual_visuals:
+                            requested_broll = None
+                            print(
+                                f"[Mini Story] 第 {i + 1} 幕已有 {len(item['page'].get('manual_visual_assets') or [])} "
+                                "筆人工指定素材；略過自動搜尋，避免覆蓋使用者選擇。"
+                            )
+                        elif scene["visual_type"] in ("chart", "native") and has_native_chart:
                             requested_broll = None
                             print(f"[Minimal] 第 {i + 1} 頁使用原生數據圖表作為主視覺，不疊加泛用素材。")
                         elif not page_broll_query:
