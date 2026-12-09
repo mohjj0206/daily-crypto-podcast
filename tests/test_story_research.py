@@ -32,7 +32,7 @@ class StoryResearchTests(unittest.TestCase):
         )
 
     def test_book_intro_is_required_when_transcript_has_dedicated_book_intro(self):
-        material = "\\n".join([
+        material = "\n".join([
             "【書本簡介】",
             "主持人 A：本集要介紹這本書的背景與作者。",
             "主持人 B：我們也會說明本書的核心主張。",
