@@ -209,48 +209,84 @@ def _media_type(path):
     return None
 
 
-def _copy_media(engine_dir, source):
-    """Stage media as browser-decodable assets served by Vite.
-
-    Revideo 0.11's FFmpeg decoder uses its HMR-only ImageCommunication path,
-    which is unavailable in production headless rendering. Normalize every
-    video to silent H.264 MP4 and load it through Vite's public URL so the
-    production WebCodecs decoder can read it.
-    """
+def _copy_media(
+    engine_dir, source, *, source_start_seconds=0.0, source_end_seconds=None,
+    panel=False, fit="contain",
+):
+    """Stage media for Revideo; manual clips are trimmed, framed and always silent."""
     if not source or not os.path.isfile(source):
         return None
     kind = _media_type(source)
     if kind is None:
         return None
     source = Path(source)
+    source_start = max(0.0, float(source_start_seconds or 0.0))
+    source_end = float(source_end_seconds) if source_end_seconds is not None else None
+    fit = str(fit or "contain").lower()
     digest_builder = hashlib.sha256()
     with source.open("rb") as source_handle:
         for chunk in iter(lambda: source_handle.read(1024 * 1024), b""):
             digest_builder.update(chunk)
+    digest_builder.update(
+        json.dumps({
+            "start": round(source_start, 3),
+            "end": round(source_end, 3) if source_end is not None else None,
+            "panel": bool(panel),
+            "fit": fit,
+        }, sort_keys=True).encode("utf-8")
+    )
     digest = digest_builder.hexdigest()[:16]
     target_dir = engine_dir / "public" / "production-assets"
     target_dir.mkdir(parents=True, exist_ok=True)
 
     if kind == "video":
-        # Always normalize the container/codec; extensions alone do not prove
-        # that Chromium can decode an asset. No source audio enters the render.
-        target = target_dir / (digest + ".h264-v1.mp4")
+        # Normalize to silent H.264 MP4. Trim the original source before encoding;
+        # Revideo then loops only the selected source interval during its display window.
+        target = target_dir / (digest + ".h264-v2.mp4")
         if not target.is_file() or target.stat().st_size < 1024:
-            normalized = target_dir / (digest + ".h264-v1.normalized.mp4")
-            command = [
-                "ffmpeg", "-y", "-i", str(source), "-map", "0:v:0",
-                "-vf", "scale=w='min(1920,iw)':h='min(1080,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2",
+            normalized = target_dir / (digest + ".h264-v2.normalized.mp4")
+            if panel:
+                if fit == "cover":
+                    video_filter = "scale=720:600:force_original_aspect_ratio=increase,crop=720:600"
+                else:
+                    video_filter = "scale=720:600:force_original_aspect_ratio=decrease,pad=720:600:(ow-iw)/2:(oh-ih)/2:color=black"
+            else:
+                video_filter = "scale=w='min(1920,iw)':h='min(1080,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2"
+            command = ["ffmpeg", "-y"]
+            if source_start > 0:
+                command.extend(["-ss", f"{source_start:.3f}"])
+            command.extend(["-i", str(source)])
+            if source_end is not None:
+                if source_end <= source_start:
+                    raise ValueError("手動影片來源結束秒數必須大於來源起始秒數")
+                command.extend(["-t", f"{source_end - source_start:.3f}"])
+            command.extend([
+                "-map", "0:v:0", "-vf", video_filter,
                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
                 "-pix_fmt", "yuv420p", "-an", "-movflags", "+faststart",
                 str(normalized),
-            ]
+            ])
             try:
                 subprocess.run(command, check=True, capture_output=True, timeout=180)
                 if not normalized.is_file() or normalized.stat().st_size < 1024:
-                    raise RuntimeError("FFmpeg did not produce a usable normalized B-roll MP4.")
+                    raise RuntimeError("FFmpeg did not produce a usable normalized MP4 clip.")
                 normalized.replace(target)
             finally:
                 normalized.unlink(missing_ok=True)
+        return "/production-assets/" + target.name
+
+    if panel:
+        target = target_dir / (digest + ".panel.jpg")
+        if not target.is_file() or target.stat().st_size < 1024:
+            if fit == "cover":
+                image_filter = "scale=720:600:force_original_aspect_ratio=increase,crop=720:600"
+            else:
+                image_filter = "scale=720:600:force_original_aspect_ratio=decrease,pad=720:600:(ow-iw)/2:(oh-ih)/2:color=black"
+            subprocess.run(
+                ["ffmpeg", "-y", "-i", str(source), "-vf", image_filter,
+                 "-frames:v", "1", "-q:v", "2", str(target)],
+                check=True, capture_output=True, timeout=60,
+            )
         return "/production-assets/" + target.name
 
     target = target_dir / (digest + source.suffix.lower())
