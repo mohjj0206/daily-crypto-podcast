@@ -220,7 +220,6 @@ def _ocr_review_frame(frame_path, *, width=1920, height=1080):
         result["multiple_footer_text_rows"] = len(footer_caption_rows) > 1
         result["text_line_groups"] = grouped_lines
         result["available"] = True
-        result["multiple_footer_text_rows"] = len(grouped) > 1
     except (OSError, subprocess.SubprocessError):
         result["warning"] = "tesseract_unavailable"
     return result
