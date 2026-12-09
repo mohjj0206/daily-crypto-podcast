@@ -2,6 +2,8 @@ import unittest
 from unittest.mock import patch
 
 from scripts.book_deep_dive_duration import (
+    _apply_additions,
+    _supplement_prompt,
     estimate_speech_seconds,
     prepare_duration_script,
 )
@@ -63,6 +65,22 @@ class BookDeepDiveDurationTests(unittest.TestCase):
         self.assertGreater(len(script), len(BASE))
         self.assertIn("estimated_final_minutes", report)
         self.assertEqual(report["accepted_final_minutes"], [18, 22])
+
+    def test_ai_additions_cannot_exceed_hard_character_budget(self):
+        payload = {"additions": [{
+            "section": "第一幕：測試章節",
+            "dialogue": [
+                {"speaker": "A", "text": "有效補充內容。" * 10},
+                {"speaker": "B", "text": "另一個角度補充。" * 10},
+            ],
+        }]}
+        with self.assertRaisesRegex(ValueError, "硬性上限"):
+            _apply_additions(BASE, payload, max_added_chars=120)
+
+    def test_supplement_prompt_states_non_negotiable_cap(self):
+        prompt = _supplement_prompt(BASE, {}, 500, 520)
+        self.assertIn("硬性上限 520 個字元", prompt)
+        self.assertIn("絕不可超過", prompt)
 
     def test_invalid_speaker_sequence_is_rejected(self):
         def generator(_prompt):
