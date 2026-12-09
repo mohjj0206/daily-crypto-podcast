@@ -46,7 +46,7 @@ VISUALS = (
 )
 OUTPUT_FILES = (
     "story_main.mp4", "story_short.mp4", "story_thumb.jpg", "story_subs.ass",
-    "story_short_subs.ass", "story_metadata.txt", "publish_bundle.json",
+    "story_short_subs.ass",
     "production_qa_report.json", "production_failure_report.json",
     "story_broll_manifest.json", "story_broll_audit.json",
     "story_visual_timeline.json", "story_layout_audit.json",
@@ -313,7 +313,6 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
         "story_thumb.jpg": "book_deep_dive_thumb.jpg",
         "story_subs.ass": "book_deep_dive_subs.ass",
         "story_short_subs.ass": "book_deep_dive_short_subs.ass",
-        "story_metadata.txt": "book_deep_dive_metadata.txt",
     }
     copied = []
     for source_name in OUTPUT_FILES:
