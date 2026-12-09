@@ -136,11 +136,11 @@ class VisualQuality2Tests(unittest.TestCase):
 
     def test_ocr_ignores_punctuation_artifacts_and_footer_avatar_band(self):
         tsv = (
-            "level\\tpage_num\\tblock_num\\tpar_num\\tline_num\\tword_num\\tleft\\ttop\\twidth\\theight\\tconf\\ttext\\n"
-            "5\\t1\\t1\\t1\\t1\\t1\\t589\\t392\\t20\\t6\\t96\\t=\\n"
-            "5\\t1\\t1\\t1\\t2\\t1\\t600\\t393\\t284\\t30\\t96\\tFIRSAshnorr\\n"
-            "5\\t1\\t1\\t1\\t3\\t1\\t1702\\t899\\t44\\t106\\t96\\t(\\n"
-            "5\\t1\\t1\\t1\\t4\\t1\\t1718\\t975\\t26\\t32\\t96\\t八\\n"
+            "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n"
+            "5\t1\t1\t1\t1\t1\t589\t392\t20\t6\t96\t=\n"
+            "5\t1\t1\t1\t2\t1\t600\t393\t284\t30\t96\tFIRSAshnorr\n"
+            "5\t1\t1\t1\t3\t1\t1702\t899\t44\t106\t96\t(\n"
+            "5\t1\t1\t1\t4\t1\t1718\t975\t26\t32\t96\t八\n"
         )
         with patch("scripts.visual_quality_2.subprocess.run", return_value=subprocess.CompletedProcess([], 0, tsv, "")):
             result = _ocr_review_frame("frame.jpg")
@@ -149,9 +149,9 @@ class VisualQuality2Tests(unittest.TestCase):
 
     def test_ocr_ignores_nested_duplicate_recognition_on_adjacent_baselines(self):
         tsv = (
-            "level\\tpage_num\\tblock_num\\tpar_num\\tline_num\\tword_num\\tleft\\ttop\\twidth\\theight\\tconf\\ttext\\n"
-            "5\\t1\\t1\\t1\\t1\\t1\\t1443\\t397\\t60\\t29\\t96\\t與治理\\n"
-            "5\\t1\\t1\\t1\\t2\\t1\\t1428\\t414\\t40\\t13\\t96\\t與治\\n"
+            "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n"
+            "5\t1\t1\t1\t1\t1\t1443\t397\t60\t29\t96\t與治理\n"
+            "5\t1\t1\t1\t2\t1\t1428\t414\t40\t13\t96\t與治\n"
         )
         with patch("scripts.visual_quality_2.subprocess.run", return_value=subprocess.CompletedProcess([], 0, tsv, "")):
             result = _ocr_review_frame("frame.jpg")
