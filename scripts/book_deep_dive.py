@@ -339,6 +339,16 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
         str(slide.get("chapter_title") or slide.get("big") or "")
         for slide in (package.get("story") or {}).get("slides") or []
     ]
+    if len(timeline) != len(slide_titles):
+        raise RuntimeError(
+            f"章節時間軸不完整：分鏡 {len(slide_titles)} 幕、實際時間軸 {len(timeline)} 幕；"
+            "不輸出缺少章節時間戳的正式 metadata。"
+        )
+    start_seconds = [float(item.get("start_seconds") or 0) for item in timeline]
+    if any(value <= 0 for value in start_seconds) or any(
+        current <= previous for previous, current in zip(start_seconds, start_seconds[1:])
+    ):
+        raise RuntimeError("章節時間戳必須大於 0 且嚴格遞增")
     chapters = [{"time": "00:00", "title": "開場：一本書，看懂加密金融的崛起"}]
     for index, item in enumerate(timeline):
         if index >= len(slide_titles):
@@ -387,6 +397,7 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
         "duration_seconds": round(duration, 3),
         "duration_minutes": round(duration / 60, 3),
         "chapter_count": report.get("chapter_count"),
+        "chapter_timestamps": chapters,
         "source_count": report.get("source_count"),
         "subtitle_file": "book_deep_dive_subs.ass",
         "video_file": "book_deep_dive_main.mp4",
