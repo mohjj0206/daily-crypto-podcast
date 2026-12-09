@@ -73,7 +73,7 @@ from media.avatar_compositor import (mux_speaker_avatars as _mux_speaker_avatars
 
 from scripts.content_integrity import build_integrity_report, write_integrity_report, update_integrity_report
 
-from scripts.prebuilt_story import load_prebuilt_story, _mascot_banter_metrics, validate_channel_stance
+from scripts.prebuilt_story import load_prebuilt_story, _mascot_banter_metrics, validate_channel_stance, source_sha256
 from scripts.production_research import run_mini_story_research_assist
 from scripts.notebooklm_studio import write_visual_usage_report
 from scripts.visual_director import apply_visual_direction, write_visual_direction_report
@@ -247,6 +247,7 @@ def build_custom_story(material, prices):
             target_max_chars=target_max_chars,
             normalizer=_normalize_story,
         )
+        story["_source_sha256"] = audit["source_sha256"]
         print(
             "[Minimal] ChatGPT 預製片 JSON 驗證通過："
             f"{audit['section_count']} 幕、{audit['slide_count']} 頁、"
@@ -272,6 +273,7 @@ def build_custom_story(material, prices):
             json.dumps(data, ensure_ascii=False), [], prices, require_source=True
         )
         stance_metrics = validate_channel_stance(story)
+        story["_source_sha256"] = source_sha256(_chatgpt_path())
         print(
             "[Minimal] 頻道立場檢查："
             + ("本集涉及比特幣，已自然表達長期立場。" if stance_metrics["channel_stance_required"] else "本集主題不需硬帶入比特幣立場。")
@@ -2177,6 +2179,55 @@ def write_metadata(story, main_result, production_core=None):
 
 
 # ── 主流程 ───────────────────────────────────────────────
+def _materialize_mini_story_pixabay_assets(story, episode_id):
+    """Download only explicitly selected Pixabay clips to an ephemeral runner directory."""
+    import atexit
+    import shutil
+    from pathlib import Path
+    from scripts.pixabay_manual_video import materialize_pixabay_video
+
+    api_key = (os.environ.get("PIXABAY_API_KEY") or "").strip()
+    if not api_key:
+        raise RuntimeError("Mini Story 有指定 Pixabay 素材，但缺少 PIXABAY_API_KEY")
+    temp_root = Path(tempfile.mkdtemp(prefix="mini_story_manual_visuals_"))
+    atexit.register(shutil.rmtree, temp_root, ignore_errors=True)
+    cache_root = Path(BASE_DIR) / ".cache" / "pixabay_manual_video"
+    downloads = []
+    for slide_index, slide in enumerate((story.get("slides") or [])):
+        for manual in slide.get("manual_visual_assets") or []:
+            if not isinstance(manual, dict) or not manual.get("source_url"):
+                continue
+            relative = str(manual.get("path") or "").replace("\\", "/")
+            expected = f"assets/mini_story/{episode_id}/"
+            if not relative.startswith(expected) or ".." in Path(relative).parts:
+                raise ValueError("Mini Story Pixabay 手動素材暫存路徑不在本集目錄")
+            output_path = (temp_root / relative).resolve()
+            if temp_root.resolve() not in output_path.parents:
+                raise ValueError("Mini Story Pixabay 手動素材暫存路徑越界")
+            metadata = materialize_pixabay_video(
+                manual["source_url"], output_path, api_key, cache_root
+            )
+            manual["path"] = str(output_path)
+            manual["pixabay_metadata"] = {
+                key: metadata.get(key) for key in (
+                    "pixabay_id", "quality", "size_bytes", "title", "creator",
+                    "duration_seconds", "license_name", "license_url",
+                )
+            }
+            downloads.append({
+                "scene": slide_index + 1, "id": manual.get("id"),
+                "source_url": manual.get("source_url"),
+                **manual["pixabay_metadata"],
+                "status": "downloaded_to_temporary_workspace",
+            })
+            print(
+                f"[Mini Story Manual Visuals] Pixabay 素材已暫存："
+                f"{manual.get('id')} ({metadata.get('size_bytes', 0) // 1024} KB)"
+            )
+    story["_manual_pixabay_downloads"] = downloads
+    return downloads
+
+
 def main():
     # 正式故事影片完成後預設上傳；測試模式永遠只產生預覽。
     enable_yt = youtube_upload_enabled(default=True, test_mode=IS_TEST)
@@ -2192,6 +2243,35 @@ def main():
     )
     print("[Minimal 1/4] 依 CHATGPT.TXT 原稿整理雙人旁白與分鏡...")
     story = build_custom_story(material, prices)
+    # Bind optional human-selected visuals to this exact approved Mini Story source.
+    # A changed CHATGPT.TXT produces a different manifest namespace and cannot
+    # accidentally reuse last episode's manually uploaded media.
+    story_source_hash = str(story.get("_source_sha256") or source_sha256(chatgpt_path))
+    mini_episode_id = "mini_story_" + story_source_hash[:16]
+    from scripts.book_deep_dive_assets import apply_manual_media_assets
+    manual_package = {"episode_id": mini_episode_id, "story": story}
+    manual_asset_audit = apply_manual_media_assets(
+        manual_package,
+        root=Path(BASE_DIR),
+        episode_id=mini_episode_id,
+        pipeline="mini_story",
+        source_sha256=story_source_hash,
+    )
+    story["slides"] = manual_package["story"]["slides"]
+    story["_manual_asset_audit"] = manual_asset_audit
+    if manual_asset_audit.get("asset_count"):
+        _materialize_mini_story_pixabay_assets(story, mini_episode_id)
+    with open("mini_story_manual_asset_audit.json", "w", encoding="utf-8") as audit_file:
+        json.dump(manual_asset_audit, audit_file, ensure_ascii=False, indent=2)
+        audit_file.write("\n")
+    print(
+        "[Mini Story Manual Visuals] "
+        + json.dumps({
+            "episode_id": mini_episode_id,
+            "assigned_assets": manual_asset_audit.get("asset_count", 0),
+            "unassigned_scenes_keep_automatic_visuals": True,
+        }, ensure_ascii=False)
+    )
     # Run structural/editorial checks before NotebookLM, TTS, browser capture or rendering.
     # Warnings remain advisory; only missing/invalid narration structure or the
     # configured pre-TTS character ceiling can stop this episode.
