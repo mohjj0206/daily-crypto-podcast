@@ -240,13 +240,15 @@ def build_revideo_text_layout(scene, slide_index):
                 empty_required.append("timeline_requires_events")
             if roles.count("timeline_item") < min(4, len(items)):
                 empty_required.append("timeline_contains_empty_item")
+            if any(not any(_clean(item.get(key)) for key in ("label", "title", "detail", "value")) for item in items[:4]):
+                empty_required.append("timeline_event_missing_explanation")
         elif "process" in layout:
             items = scene.get("steps") or scene.get("events") or []
             if not items:
                 empty_required.append("process_requires_steps")
             if roles.count("process_card") < min(4, len(items)):
                 empty_required.append("process_contains_empty_card")
-        elif ("metric" in layout or layout == "data") and "bar" not in layout:
+        elif ("metric" in layout or "chart" in layout or layout == "data") and "bar" not in layout:
             items = scene.get("cards") or []
             if not items:
                 empty_required.append("metrics_requires_data_cards")
@@ -264,7 +266,11 @@ def build_revideo_text_layout(scene, slide_index):
             ):
                 empty_required.append("chart_missing_label_or_value")
         elif "evidence" in layout or "news" in layout:
-            if not (scene.get("supporting") or scene.get("body")):
+            has_supporting_text = any(
+                any(_clean(item.get(key)) for key in ("detail", "value", "label"))
+                for item in (scene.get("supporting") or [])
+            )
+            if not (has_supporting_text or _clean(scene.get("body"))):
                 empty_required.append("evidence_requires_supporting_content")
             if roles.count("evidence_quote") != 1 or roles.count("evidence_support") != 1:
                 empty_required.append("evidence_card_content_missing")
