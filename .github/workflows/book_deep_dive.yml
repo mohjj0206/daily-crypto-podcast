@@ -75,6 +75,14 @@ jobs:
           restore-keys: |
             clip-vit-b32-laion-v1-
 
+      - name: Restore Pixabay video metadata cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/pixabay_manual_video
+          key: pixabay-manual-video-v1-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            pixabay-manual-video-v1-${{ runner.os }}-
+
       - name: Verify pinned Revideo runtime
         run: |
           set -euo pipefail
@@ -115,6 +123,13 @@ jobs:
         run: |
           set -o pipefail
           python scripts/book_deep_dive.py --render 2>&1 | tee book_deep_dive_workflow.log
+
+      - name: Save Pixabay video metadata cache
+        if: ${{ always() }}
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/pixabay_manual_video
+          key: pixabay-manual-video-v1-${{ runner.os }}-${{ github.run_id }}
 
       - name: Run final Visual Quality 2.0 validation
         if: ${{ success() }}

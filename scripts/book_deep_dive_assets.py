@@ -59,27 +59,37 @@ def apply_manual_image_assets(
             raise ValueError("視覺素材每筆設定都必須是 JSON 物件")
         asset_id = str(entry.get("id") or "").strip()
         relative = str(entry.get("file") or "").strip().replace("\\", "/")
+        source_url = str(entry.get("source_url") or "").strip()
         anchor = str(entry.get("anchor_text") or "").strip()
         if not asset_id or asset_id in seen:
             raise ValueError("視覺素材 id 不可空白或重複")
         seen.add(asset_id)
-        rel_parts = Path(relative).parts
         expected_prefix = f"assets/book_deep_dive/{episode_id}/"
-        if not relative.startswith(expected_prefix) or ".." in rel_parts:
-            raise ValueError(f"素材 {asset_id} 必須放在 {expected_prefix} 之下")
-        media_path = (root / relative).resolve()
         asset_root = (root / "assets" / "book_deep_dive").resolve()
-        extension = media_path.suffix.lower()
-        if asset_root not in media_path.parents or extension not in ALLOWED_EXTENSIONS:
-            raise ValueError(f"素材 {asset_id} 路徑或格式不允許：{relative}")
-        if not media_path.is_file() or media_path.stat().st_size <= 0:
-            raise ValueError(f"素材 {asset_id} 不存在或為空檔：{relative}")
-        media_type = "video" if extension in VIDEO_EXTENSIONS else "image"
-        size_limit = 25 * 1024 * 1024 if media_type == "video" else 10 * 1024 * 1024
-        if media_path.stat().st_size > size_limit:
-            raise ValueError(
-                f"素材 {asset_id} 超過大小上限：{media_type} 最多 {size_limit // (1024 * 1024)} MB"
-            )
+        media_path = None
+        if source_url:
+            if relative:
+                raise ValueError(f"Pixabay 素材 {asset_id} 不可同時指定 file 與 source_url")
+            from scripts.pixabay_manual_video import parse_pixabay_video_url
+            video_id = parse_pixabay_video_url(source_url)
+            relative = f"{expected_prefix}.pixabay_{video_id}.mp4"
+            media_type = "video"
+        else:
+            rel_parts = Path(relative).parts
+            if not relative.startswith(expected_prefix) or ".." in rel_parts:
+                raise ValueError(f"素材 {asset_id} 必須放在 {expected_prefix} 之下")
+            media_path = (root / relative).resolve()
+            extension = media_path.suffix.lower()
+            if asset_root not in media_path.parents or extension not in ALLOWED_EXTENSIONS:
+                raise ValueError(f"素材 {asset_id} 路徑或格式不允許：{relative}")
+            if not media_path.is_file() or media_path.stat().st_size <= 0:
+                raise ValueError(f"素材 {asset_id} 不存在或為空檔：{relative}")
+            media_type = "video" if extension in VIDEO_EXTENSIONS else "image"
+            size_limit = 25 * 1024 * 1024 if media_type == "video" else 10 * 1024 * 1024
+            if media_path.stat().st_size > size_limit:
+                raise ValueError(
+                    f"素材 {asset_id} 超過大小上限：{media_type} 最多 {size_limit // (1024 * 1024)} MB"
+                )
         try:
             chapter = int(entry["chapter"]) if entry.get("chapter") is not None else None
             duration = float(entry.get("duration_seconds", 8))
@@ -125,6 +135,7 @@ def apply_manual_image_assets(
             "id": asset_id,
             "path": relative,
             "media_type": media_type,
+            "source_url": source_url or None,
             "anchor_text": anchor,
             "start_fraction": round(fraction, 5),
             "start_seconds": start_seconds,
@@ -137,7 +148,8 @@ def apply_manual_image_assets(
         }
         audit.append({
             "id": asset_id,
-            "file": relative,
+            "file": relative if not source_url else None,
+            "source_url": source_url or None,
             "media_type": media_type,
             "chapter": matches[0][0],
             "anchor_text": anchor,

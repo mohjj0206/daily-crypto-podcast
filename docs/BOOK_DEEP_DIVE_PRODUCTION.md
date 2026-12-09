@@ -113,6 +113,35 @@
 
 **定位規則：** anchor_text 必須唯一對應一幕，否則 preflight 直接失敗。預設起始時間依錨點在該幕旁白中的字元比例估算；如需精確調整，使用 start_seconds（相對於該幕開始，不是整支影片的絕對秒數）。由於 TTS 語速與停頓不同，字元比例是估算，正式成片仍應預覽確認。
 
-手動圖片或 MP4 影片優先於該幕自動 Pixabay B-roll；影片播放時強制靜音，避免蓋過主持人口播。沒有指定圖片的場景維持原有素材流程。圖片以側邊視覺面板呈現，不覆蓋字幕與底部主持人區域。
+手動素材優先於該幕自動 Pixabay B-roll；影片播放時強制靜音，避免蓋過主持人口播。沒有指定手動素材的場景維持原有素材流程。圖片及手動影片以側邊視覺面板呈現，不覆蓋字幕與底部主持人區域。
+
+### 影片來源策略：Pixabay URL 優先，自備 MP4 備用
+
+每筆影片素材可擇一使用：
+1. `source_url`：Pixabay 影片頁面網址，例如 `https://pixabay.com/videos/reading-list-at-library-library-book-122230/`。只把 URL、影片 ID 與定位設定存入 `assets.json`；不將 MP4 提交至 Git。
+2. `file`：自備 MP4 相對路徑，檔案才會存在 Repository，限每段 25 MB。
+
+Pixabay URL 由 `scripts/pixabay_manual_video.py` 驗證網域及影片 ID，再使用 `PIXABAY_API_KEY` 呼叫官方 `/api/videos/?id=<video_id>` 精確取得該影片。metadata cache TTL 為 24 小時；影片本體預設下載 medium MP4 至 Book Deep Dive 暫存 workspace，僅供 FFmpeg／Revideo 本次渲染，Workflow 結束後清除。不得寫入 Repository、Release 或長期資產庫。原始影片下載限制 300 MB，超限或 API 無法取得時應明確失敗，不得靜默改用其他影片。
+
+兩種影片來源共用 `anchor_text`、`chapter`、`duration_seconds`、`source_start_seconds`、`source_end_seconds`、`position`、`fit`。成片一律靜音。Pixabay URL 素材保留 `source_url` 作來源追溯，並將 Pixabay ID、創作者、解析度及授權資訊寫入 precheck audit。
+
+Pixabay manifest 範例：
+
+```json
+{
+  "id": "library_reading_clip",
+  "source_url": "https://pixabay.com/videos/reading-list-at-library-library-book-122230/",
+  "media_type": "video",
+  "anchor_text": "圖書館的閱讀清單",
+  "chapter": 1,
+  "duration_seconds": 8,
+  "source_start_seconds": 2,
+  "source_end_seconds": 10,
+  "position": "right",
+  "fit": "contain"
+}
+```
+
+自備 MP4 manifest 則保留原本的 `file` 欄位，不填 `source_url`。
 
 操作步驟：開啟網頁編輯器、連接具 Contents read/write 權限的 Fine-grained Token、選擇 Episode ID、上傳與定位圖片／影片、保存本集設定，再執行安全測試（test_mode=true 且關閉 YouTube upload），查看 `BOOK_DEEP_DIVE_PRECHECK.json` 的 `manual_image_audit` 並預覽成片。未設定圖片時，流程維持原狀。詳見[編輯器操作與安全說明](BOOK_DEEP_DIVE_ASSET_EDITOR.md)。

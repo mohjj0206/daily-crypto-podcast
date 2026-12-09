@@ -613,6 +613,48 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
     return qa
 
 
+def _materialize_pixabay_assets(package: dict, workspace: Path) -> list[dict]:
+    """Resolve Pixabay page URLs into short-lived files inside the isolated render workspace."""
+    from scripts.pixabay_manual_video import materialize_pixabay_video
+
+    api_key = (os.environ.get("PIXABAY_API_KEY") or "").strip()
+    downloads = []
+    for index, slide in enumerate((package.get("story") or {}).get("slides") or []):
+        manual = slide.get("book_manual_image")
+        if not isinstance(manual, dict) or not manual.get("source_url"):
+            continue
+        relative = str(manual.get("path") or "").strip()
+        if not relative.startswith(f"assets/book_deep_dive/{package.get('episode_id')}/"):
+            raise ValueError("Pixabay 手動影片的暫存路徑不在本集素材目錄")
+        output_path = (workspace / relative).resolve()
+        allowed_root = (workspace / "assets" / "book_deep_dive").resolve()
+        if allowed_root not in output_path.parents:
+            raise ValueError("Pixabay 手動影片暫存路徑越界")
+        metadata = materialize_pixabay_video(
+            manual["source_url"],
+            output_path,
+            api_key,
+            ROOT / ".cache" / "pixabay_manual_video",
+        )
+        manual["path"] = relative
+        manual["pixabay_metadata"] = {
+            key: metadata.get(key)
+            for key in ("pixabay_id", "quality", "size_bytes", "title", "creator", "duration_seconds", "license_name", "license_url")
+        }
+        downloads.append({
+            "slide": index,
+            "id": manual.get("id"),
+            "source_url": manual.get("source_url"),
+            **manual["pixabay_metadata"],
+            "status": "downloaded_to_temporary_workspace",
+        })
+        print(
+            f"[Book Deep Dive] Pixabay 素材已暫存：{manual.get('id')} "
+            f"({metadata.get('size_bytes', 0) // 1024} KB; {metadata.get('quality')})"
+        )
+    return downloads
+
+
 def render() -> dict:
     package, report = prepare()
     if OUTPUT_DIR.exists():
@@ -621,6 +663,17 @@ def render() -> dict:
     with tempfile.TemporaryDirectory(prefix=".book_deep_dive_", dir=str(ROOT)) as temp:
         workspace = Path(temp)
         _copy_root_into_workspace(workspace)
+        pixabay_downloads = _materialize_pixabay_assets(package, workspace)
+        (workspace / "BOOK_DEEP_DIVE.json").write_text(
+            json.dumps(package, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        if pixabay_downloads:
+            report["pixabay_video_assets"] = pixabay_downloads
+            PRECHECK_PATH.write_text(
+                json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
         env = os.environ.copy()
         min_final_seconds = int(env.get("BOOK_DEEP_DIVE_MIN_DURATION_SECONDS", "1080"))
         max_final_seconds = int(env.get("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", "1320"))
