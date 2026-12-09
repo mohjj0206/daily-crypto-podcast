@@ -517,7 +517,7 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
         )
     background_markup = (
         _broll_background_html(broll_path)
-        if broll_path and not visual_panel_markup else ""
+        if broll_path and (not visual_panel_markup or visual_asset["source"] == "book_manual") else ""
     )
     content_markup = f"""<div class="content">
     <div class="headline"><div class="big">{big}</div></div>
