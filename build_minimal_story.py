@@ -1011,11 +1011,32 @@ def render_main_story(story, production_core=None):
                         has_native_chart = bool(item["page"].get("chart"))
                         has_manual_visuals = bool(item["page"].get("manual_visual_assets"))
                         if has_manual_visuals:
-                            requested_broll = None
-                            print(
-                                f"[Mini Story] 第 {i + 1} 幕已有 {len(item['page'].get('manual_visual_assets') or [])} "
-                                "筆人工指定素材；略過自動搜尋，避免覆蓋使用者選擇。"
-                            )
+                            # Keep user-assigned assets as timed foreground overlays,
+                            # while searching a separate B-roll background for the
+                            # rest of the narration interval. _slide_html preserves
+                            # manual asset priority and places this footage beneath it.
+                            if page_broll_query:
+                                requested_broll = production_core.resolve_scene_asset(
+                                    page_broll_query, item["dur"],
+                                    orientation=broll_engine.HORIZONTAL,
+                                    clip_seconds=5.0, max_clips=3,
+                                    context=f"Mini Story Manual Background S{i + 1}",
+                                    image_types=preferred_image_types,
+                                    motion=scene["motion"],
+                                    cache_success=True,
+                                    explicit_scenes=True,
+                                )
+                                reused = production_core.last_asset_reused
+                                print(
+                                    f"[Mini Story] 第 {i + 1} 幕保留人工素材前景，"
+                                    "另搜尋相關 B-roll 作為未覆蓋時段的背景。"
+                                )
+                            else:
+                                requested_broll = None
+                                print(
+                                    f"[Mini Story] 第 {i + 1} 幕已有人工素材，但缺少具體 B-roll 查詢詞；"
+                                    "保留人工素材，其餘時間使用原生動態背景。"
+                                )
                         elif scene["visual_type"] in ("chart", "native") and has_native_chart:
                             requested_broll = None
                             print(f"[Minimal] 第 {i + 1} 頁使用原生數據圖表作為主視覺，不疊加泛用素材。")
