@@ -10,6 +10,14 @@ import json
 import subprocess
 from pathlib import Path
 
+import sys
+
+# Running this script by path sets sys.path[0] to scripts/, not the checkout root.
+# Add the repository root so the shared media_asset_library module is importable.
+_REPOSITORY_ROOT = str(Path(__file__).resolve().parents[1])
+if _REPOSITORY_ROOT not in sys.path:
+    sys.path.insert(0, _REPOSITORY_ROOT)
+
 ROOT = Path(__file__).resolve().parents[1]
 PREVIEW_SIZE = (320, 180)
 MAX_PREVIEW_BYTES = 90 * 1024
