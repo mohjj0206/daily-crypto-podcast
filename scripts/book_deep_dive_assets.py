@@ -108,6 +108,14 @@ def apply_manual_image_assets(
             media_type = str(library_record.get("media_type") or "")
             if media_type not in ("video", "image"):
                 raise ValueError(f"素材庫素材 {asset_id} 的媒體類型不支援")
+            expected_digest = str(library_record.get("sha256") or "").strip().lower()
+            if expected_digest:
+                digest = hashlib.sha256()
+                with media_path.open("rb") as media_file:
+                    for chunk in iter(lambda: media_file.read(1024 * 1024), b""):
+                        digest.update(chunk)
+                if digest.hexdigest() != expected_digest:
+                    raise ValueError(f"素材庫素材 {asset_id} 與 catalog SHA-256 不符")
         elif source_url:
             if relative:
                 raise ValueError(f"Pixabay 素材 {asset_id} 不可同時指定 file 與 source_url")
@@ -200,7 +208,7 @@ def apply_manual_image_assets(
             "media_type": media_type,
             "source_url": source_url or None,
             "library_asset_key": library_asset_key or None,
-            "library_metadata": ({key: library_record.get(key) for key in ("provider", "source_id", "title", "creator", "license", "license_url", "license_status", "search_query", "tags")} if library_record else None),
+            "library_metadata": ({key: library_record.get(key) for key in ("provider", "source_id", "title", "creator", "source_url", "license", "license_url", "license_status", "search_query", "tags")} if library_record else None),
             "anchor_text": anchor,
             "start_fraction": round(fraction, 5),
             "start_seconds": start_seconds,
