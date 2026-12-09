@@ -736,69 +736,69 @@ html, body {{ margin:0; padding:0; width:{MAIN_W}px; height:{MAIN_H}px; overflow
 {MOTION_CSS}
 /* Final text-layout guard: keep this AFTER shared motion CSS so animation styles
    cannot silently restore nowrap/fixed-width behavior on flex children. */
-.stage .insights { min-width:0!important; max-width:100%!important; overflow:visible!important; }
-.stage .insight {
+.stage .insights {{ min-width:0!important; max-width:100%!important; overflow:visible!important; }}
+.stage .insight {{
   min-width:0!important; max-width:100%!important; height:auto!important;
   white-space:normal!important; overflow-wrap:anywhere!important;
   word-break:normal!important; line-height:1.32!important;
-}
-.stage .insight > span {
+}}
+.stage .insight > span {{
   display:block!important; flex:1 1 100%!important;
   width:100%!important; min-width:0!important; max-width:100%!important;
   white-space:normal!important; overflow-wrap:anywhere!important;
   word-break:break-word!important;
-}
-.stage.layout-comparison .insights {
+}}
+.stage.layout-comparison .insights {{
   gap:clamp(22px,2.4vw,44px)!important;
   align-content:center!important; align-items:stretch!important;
-}
-.stage.layout-comparison .insight {
+}}
+.stage.layout-comparison .insight {{
   min-height:0!important; height:auto!important; align-self:stretch!important;
   justify-content:center!important; padding:clamp(22px,2vw,38px)!important;
   font-size:clamp(30px,2.1vw,42px)!important;
-}
-.stage.layout-comparison .insights::after { pointer-events:none; }
-.stage.layout-timeline .insights {
+}}
+.stage.layout-comparison .insights::after {{ pointer-events:none; }}
+.stage.layout-timeline .insights {{
   grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))!important;
   gap:24px 30px!important; align-content:center!important;
   padding-top:48px!important; background:none!important;
-}
-.stage.layout-timeline .insights::before { top:18px!important; }
-.stage.layout-timeline .insight {
+}}
+.stage.layout-timeline .insights::before {{ top:18px!important; }}
+.stage.layout-timeline .insight {{
   min-height:0!important; height:auto!important;
   padding:24px 22px!important; border:0!important;
   border-left:4px solid #38bdf8!important;
   background:linear-gradient(90deg,rgba(8,75,108,.42),rgba(8,21,40,.16))!important;
-}
-.stage.layout-timeline .insight::before { top:-38px!important; }
-.stage.layout-process .insights {
+}}
+.stage.layout-timeline .insight::before {{ top:-38px!important; }}
+.stage.layout-process .insights {{
   grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))!important;
-}
-.stage.layout-evidence .insights {
+}}
+.stage.layout-evidence .insights {{
   grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))!important;
-}
+}}
 /* Repeatable semantic layouts get controlled composition variations to avoid
    consecutive identical two-card / four-node screens. */
-.stage.layout-comparison.layout-variant-1 .insights {
+.stage.layout-comparison.layout-variant-1 .insights {{
   grid-template-columns:1fr!important; max-width:88%; margin:0 auto;
-}
-.stage.layout-comparison.layout-variant-1 .insights::after { display:none!important; }
-.stage.layout-comparison.layout-variant-1 .insight {
+}}
+.stage.layout-comparison.layout-variant-1 .insights::after {{ display:none!important; }}
+.stage.layout-comparison.layout-variant-1 .insight {{
   min-height:0!important; border:0!important; border-left:6px solid #38bdf8!important;
   background:linear-gradient(90deg,rgba(8,75,108,.48),transparent)!important;
-}
-.stage.layout-comparison.layout-variant-1 .insight:nth-child(even) {
+}}
+.stage.layout-comparison.layout-variant-1 .insight:nth-child(even) {{
   border-left-color:#fb7185!important; background:linear-gradient(90deg,rgba(103,35,54,.42),transparent)!important;
-}
-.stage.layout-comparison.layout-variant-2 .insights::after {
+}}
+.stage.layout-comparison.layout-variant-2 .insights::after {{
   width:54px!important; height:54px!important; font-size:20px!important;
-}
-.stage.layout-timeline.layout-variant-1 .insights {
+}}
+.stage.layout-timeline.layout-variant-1 .insights {{
   grid-template-columns:1fr!important; max-width:88%; margin:0 auto;
-}
-.stage.layout-timeline.layout-variant-2 .insights {
+}}
+.stage.layout-timeline.layout-variant-2 .insights {{
   grid-template-columns:repeat(2,minmax(0,1fr))!important;
-}
+}}
 </style></head>
 <body>
 <div class="stage layout-{layout_variant} layout-variant-{(int(page_label) - 1) % 3 if str(page_label).isdigit() else 0}{' has-broll' if background_markup else ''}" {scene_motion_attributes} style="--slide-duration:{max(0.1, float(slide_duration)):.3f}s;">
