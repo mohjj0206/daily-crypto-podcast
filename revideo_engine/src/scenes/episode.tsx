@@ -230,30 +230,39 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     && Boolean(clean(scene.body || scene.quote || '', 110));
   const cardRefs: Array<ReturnType<typeof createRef<Rect>>> = [];
   const textRefs: Array<ReturnType<typeof createRef<Txt>>> = [];
+  const detailRefs: Array<ReturnType<typeof createRef<Txt>> | null> = [];
   const cardTargetX: number[] = [];
   const cardTargetY: number[] = [];
   const textTargetX: number[] = [];
   const textTargetY: number[] = [];
   const addCard = (x: number, y: number, w: number, h: number, heading: string, detail: string, accent: string, index: number) => {
     const card = createRef<Rect>();
-    const text = createRef<Txt>();
+    const headingRef = createRef<Txt>();
+    const detailRef = detail ? createRef<Txt>() : null;
     cardRefs.push(card);
-    textRefs.push(text);
+    textRefs.push(headingRef);
+    detailRefs.push(detailRef);
     cardTargetX.push(x);
     cardTargetY.push(y);
     textTargetX.push(x);
     textTargetY.push(y);
     const safeHeading = clean(heading, 52);
     const safeDetail = clean(detail, 120);
-    const combinedLength = safeHeading.length + safeDetail.length;
-    const fittedFontSize = combinedLength > 104 ? 23
-      : combinedLength > 82 ? 25
-        : combinedLength > 60 ? 28 : 32;
-    const fittedHeading = wrapForBox(safeHeading, w - 64, fittedFontSize, 2);
-    const headingLineCount = fittedHeading ? fittedHeading.split('\n').length : 0;
-    const availableTextLines = Math.max(1, Math.min(8, Math.floor((h - 64) / (fittedFontSize * 1.2))));
-    const fittedDetail = wrapForBox(safeDetail, w - 64, fittedFontSize, Math.max(1, availableTextLines - headingLineCount));
-    const cardText = [fittedHeading, fittedDetail].filter(Boolean).join('\n');
+    const fittedFontSize = safeHeading.length > 42 ? 27 : safeHeading.length > 28 ? 29 : 32;
+    const detailFontSize = safeDetail.length > 92 ? 23 : safeDetail.length > 58 ? 25 : 27;
+    const fittedHeading = wrapForBox(safeHeading, w - 72, fittedFontSize, 2);
+    const headingLineCount = fittedHeading ? fittedHeading.split('\\n').length : 0;
+    const detailMaxLines = safeDetail
+      ? Math.max(1, Math.min(4, Math.floor((h * 0.48) / (detailFontSize * 1.28))))
+      : 0;
+    const fittedDetail = safeDetail
+      ? wrapForBox(safeDetail, w - 72, detailFontSize, detailMaxLines)
+      : '';
+    const headingY = y + (fittedDetail ? -Math.min(88, h * 0.22) : 0);
+    const detailY = y + Math.min(92, h * 0.23);
+    const headingHeight = Math.max(58, headingLineCount * fittedFontSize * 1.3 + 12);
+    const detailLineCount = fittedDetail ? fittedDetail.split('\\n').length : 0;
+    const detailHeight = Math.max(48, detailLineCount * detailFontSize * 1.3 + 12);
     const entranceX = revealMotion === 'comparison' ? (index % 2 === 0 ? -84 : 84) : 0;
     const entranceY = revealMotion === 'process' ? 48
       : revealMotion === 'timeline' ? 34 : 24;
@@ -271,27 +280,52 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         opacity={0}
       />,
     );
+    // Heading and body are separate scene nodes with independent measured boxes.
+    // A single multiline Txt previously hid intra-element collisions from geometry QA.
     view.add(
       <Txt
-        ref={text}
+        ref={headingRef}
         x={x + entranceX}
-        y={y + entranceY}
-        width={w - 48}
-        height={h - 40}
+        y={headingY + entranceY}
+        width={w - 72}
+        height={headingHeight}
         textAlign={'center'}
-        textWrap={true}
+        textWrap={false}
         fontFamily={'Noto Sans CJK TC'}
         fontSize={fittedFontSize}
         fontWeight={800}
-        lineHeight={1.2}
+        lineHeight={1.3}
         fill={'#ffffff'}
         stroke={'rgba(0,0,0,0.92)'}
         lineWidth={1.5}
         opacity={0}
       >
-        {cardText}
+        {fittedHeading}
       </Txt>,
     );
+    if (detailRef && fittedDetail) {
+      view.add(
+        <Txt
+          ref={detailRef}
+          x={x + entranceX}
+          y={detailY + entranceY}
+          width={w - 72}
+          height={detailHeight}
+          textAlign={'center'}
+          textWrap={false}
+          fontFamily={'Noto Sans CJK TC'}
+          fontSize={detailFontSize}
+          fontWeight={650}
+          lineHeight={1.3}
+          fill={'#e8edf5'}
+          stroke={'rgba(0,0,0,0.88)'}
+          lineWidth={1}
+          opacity={0}
+        >
+          {fittedDetail}
+        </Txt>,
+      );
+    }
   };
 
   if (scene.mediaRole !== 'native') {
@@ -478,6 +512,9 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       textRefs[index]().opacity(1, cardDuration),
       textRefs[index]().x(textTargetX[index], cardDuration),
       textRefs[index]().y(textTargetY[index], cardDuration),
+      ...(detailRefs[index] ? [detailRefs[index]().opacity(1, cardDuration)] : []),
+      ...(detailRefs[index] ? [detailRefs[index]().x(textTargetX[index], cardDuration)] : []),
+      ...(detailRefs[index] ? [detailRefs[index]().y(textTargetY[index] + Math.min(92, 380 * 0.23), cardDuration)] : []),
     );
   })());
   const mediaCaptionJob = mediaCaptionEnabled
