@@ -128,15 +128,12 @@ class BookDeepDiveDurationTests(unittest.TestCase):
                     {"speaker": "B", "text": "不同角度的補充。" * 12},
                 ],
             }]}
-        script, report = prepare_duration_script(
-            BASE, {}, generator=generator, max_attempts=2,
-            min_final_seconds=1800, target_final_seconds=1900,
-            max_final_seconds=2100,
-        )
-        self.assertGreater(len(script), len(BASE))
-        self.assertEqual(report["status"], "passed")
-        self.assertTrue(report["soft_target_warning"])
-        self.assertEqual(report["duration_policy"], "soft_target_with_hard_safety_ceiling")
+        with self.assertRaisesRegex(RuntimeError, "低於 18 分鐘最低驗收線"):
+            prepare_duration_script(
+                BASE, {}, generator=generator, max_attempts=2,
+                min_final_seconds=1800, target_final_seconds=1900,
+                max_final_seconds=2100,
+            )
 
 
 if __name__ == "__main__":
