@@ -520,6 +520,46 @@ def _apply_book_cover_thumbnail(report: dict) -> dict:
     return {"status": "applied", "asset_id": asset.get("id"), "file": relative, "thumbnail": str(thumb_path.name), "layout": "title_left_cover_right", "dimensions": "1280x720"}
 
 
+def _build_book_chapter_timestamps(slide_titles: list[str], timeline: list[dict]) -> list[dict]:
+    """Map chapter slides to render scenes, excluding the dedicated opening/closing scenes.
+
+    The shared renderer's visual timeline contains one scene for the spoken opening,
+    one scene per authored slide, and one scene for the spoken closing. Book Deep Dive
+    metadata must expose the authored slides as chapters, not mislabel the opening
+    scene as chapter one or silently truncate the final chapters.
+    """
+    if not isinstance(timeline, list) or not timeline:
+        raise RuntimeError("章節時間軸不存在或格式錯誤，無法產生正式 metadata")
+    expected = len(slide_titles) + 2
+    if len(timeline) != expected:
+        raise RuntimeError(
+            f"章節時間軸結構不符：章節 {len(slide_titles)} 幕，"
+            f"預期含開場與結尾共 {expected} 幕，實際 {len(timeline)} 幕；"
+            "不輸出缺少章節時間戳的正式 metadata。"
+        )
+    scene_times = [float(item.get("start_seconds") or 0) for item in timeline]
+    if any(value < 0 for value in scene_times) or any(
+        current <= previous for previous, current in zip(scene_times, scene_times[1:])
+    ):
+        raise RuntimeError("完整畫面時間軸必須從非負時間開始且嚴格遞增")
+    chapter_scenes = timeline[1:-1]
+    if len(chapter_scenes) != len(slide_titles):
+        raise RuntimeError("章節畫面數量與原始章節數量不一致")
+    chapters = [{"time": "00:00", "title": "開場：一本書，看懂加密金融的崛起"}]
+    previous_seconds = -1
+    for title, item in zip(slide_titles, chapter_scenes):
+        seconds = int(float(item.get("start_seconds") or 0))
+        if seconds <= previous_seconds:
+            raise RuntimeError("章節時間戳必須嚴格遞增")
+        previous_seconds = seconds
+        timestamp = (
+            f"{seconds // 3600:02d}:{(seconds % 3600) // 60:02d}:{seconds % 60:02d}"
+            if seconds >= 3600 else f"{seconds // 60:02d}:{seconds % 60:02d}"
+        )
+        chapters.append({"time": timestamp, "title": title})
+    return chapters
+
+
 def _copy_outputs(workspace: Path, report: dict) -> dict:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     mapping = {
@@ -562,23 +602,7 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
         str(slide.get("chapter_title") or slide.get("big") or "")
         for slide in (package.get("story") or {}).get("slides") or []
     ]
-    if len(timeline) != len(slide_titles):
-        raise RuntimeError(
-            f"章節時間軸不完整：分鏡 {len(slide_titles)} 幕、實際時間軸 {len(timeline)} 幕；"
-            "不輸出缺少章節時間戳的正式 metadata。"
-        )
-    start_seconds = [float(item.get("start_seconds") or 0) for item in timeline]
-    if any(value <= 0 for value in start_seconds) or any(
-        current <= previous for previous, current in zip(start_seconds, start_seconds[1:])
-    ):
-        raise RuntimeError("章節時間戳必須大於 0 且嚴格遞增")
-    chapters = [{"time": "00:00", "title": "開場：一本書，看懂加密金融的崛起"}]
-    for index, item in enumerate(timeline):
-        if index >= len(slide_titles):
-            break
-        seconds = max(0, int(float(item.get("start_seconds") or 0)))
-        timestamp = f"{seconds // 3600:02d}:{(seconds % 3600) // 60:02d}:{seconds % 60:02d}" if seconds >= 3600 else f"{seconds // 60:02d}:{seconds % 60:02d}"
-        chapters.append({"time": timestamp, "title": slide_titles[index]})
+    chapters = _build_book_chapter_timestamps(slide_titles, timeline)
     sources = research.get("sources") or []
     metadata_lines = [
         "好書深潛 EP01｜加密貨幣之王：從矽谷到華爾街",

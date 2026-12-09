@@ -521,5 +521,39 @@ class BookDeepDivePreflightTests(unittest.TestCase):
                 )
 
 
+    def test_book_chapter_timestamps_exclude_opening_and_closing_render_scenes(self):
+        titles = ["書本簡介", "第一章", "第二章", "第三章"]
+        timeline = [
+            {"start_seconds": 19.56, "title": "開場"},
+            {"start_seconds": 75.768, "title": "書本簡介"},
+            {"start_seconds": 163.416, "title": "第一章"},
+            {"start_seconds": 350.568, "title": "第二章"},
+            {"start_seconds": 548.160, "title": "第三章"},
+            {"start_seconds": 610.464, "title": "結尾"},
+        ]
+        chapters = book_deep_dive._build_book_chapter_timestamps(titles, timeline)
+        self.assertEqual([item["title"] for item in chapters], [
+            "開場：一本書，看懂加密金融的崛起", *titles,
+        ])
+        self.assertEqual([item["time"] for item in chapters], [
+            "00:00", "01:15", "02:43", "05:50", "09:08",
+        ])
+
+    def test_book_chapter_timestamps_reject_missing_or_extra_render_scenes(self):
+        titles = ["書本簡介", "第一章"]
+        with self.assertRaisesRegex(RuntimeError, "預期含開場與結尾"):
+            book_deep_dive._build_book_chapter_timestamps(
+                titles, [{"start_seconds": 0}, {"start_seconds": 10}],
+            )
+        with self.assertRaisesRegex(RuntimeError, "嚴格遞增"):
+            book_deep_dive._build_book_chapter_timestamps(
+                titles, [
+                    {"start_seconds": 0}, {"start_seconds": 10},
+                    {"start_seconds": 10}, {"start_seconds": 30},
+                ],
+            )
+
+
+
 if __name__ == "__main__":
     unittest.main()
