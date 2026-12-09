@@ -157,7 +157,9 @@ class BookDeepDivePreflightTests(unittest.TestCase):
             }), encoding="utf-8")
             with patch.object(book_deep_dive, "ROOT", root), \
                  patch.object(book_deep_dive, "OUTPUT_DIR", output), \
-                 patch.object(book_deep_dive, "RESEARCH_PATH", research):
+                 patch.object(book_deep_dive, "RESEARCH_PATH", research), \
+                 patch("media_engine.get_system_font_path", return_value="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"), \
+                 patch("PIL.ImageDraw.ImageDraw.text", return_value=None):
                 audit = book_deep_dive._apply_book_cover_thumbnail({"episode_id": episode_id})
             self.assertEqual(audit["status"], "applied")
             self.assertEqual(audit["layout"], "title_left_cover_right")
