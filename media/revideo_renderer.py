@@ -174,6 +174,7 @@ def _select_source_media(scene_data, broll_path=None):
         and selected_source == "native"
     )
     source_media = (
+        selected_asset if selected_source == "book_manual" else
         broll_path
         or (None if animated_native_chart else selected_asset)
         or (scene_data.get("chart_path") if has_selected_asset and selected_source == "native" and not animated_native_chart else None)
@@ -183,6 +184,7 @@ def _select_source_media(scene_data, broll_path=None):
         )
     )
     media_role = (
+        "book_manual" if source_media and selected_source == "book_manual" else
         "broll" if broll_path else
         "notebooklm" if source_media and selected_source == "notebooklm_studio" else
         "chart" if source_media and scene_data.get("chart_path") and source_media == scene_data.get("chart_path") else
