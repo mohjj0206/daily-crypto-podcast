@@ -13,7 +13,7 @@ BASE = """主題：測試
 【書本簡介】
 主持人 A：書籍簡介內容。
 主持人 B：書籍簡介補充內容。
-第ㄧ幕：測試章節
+第一幕：測試章節
 主持人 A：""" + ("原始內容。" * 600) + """
 主持人 B：""" + ("另一段原始內容。" * 600) + """
 第二幕：測試章節二
@@ -43,7 +43,7 @@ class BookDeepDiveDurationTests(unittest.TestCase):
     def test_two_round_supplement_reaches_target_and_records_audit(self):
         def generator(_prompt):
             return {"additions": [{
-                "section": "第ㄧ幕：測試章節",
+                "section": "第一幕：測試章節",
                 "dialogue": [
                     {"speaker": "A", "text": "補充一段具有具體分析價值的內容。" * 8},
                     {"speaker": "B", "text": "再從另一個角度解釋這項分析的限制。" * 8},
@@ -63,7 +63,7 @@ class BookDeepDiveDurationTests(unittest.TestCase):
     def test_invalid_speaker_sequence_is_rejected(self):
         def generator(_prompt):
             return {"additions": [{
-                "section": "第ㄧ幕：測試章節",
+                "section": "第一幕：測試章節",
                 "dialogue": [
                     {"speaker": "A", "text": "有效補充內容。" * 20},
                     {"speaker": "A", "text": "重複主持人內容。" * 20},
@@ -79,7 +79,7 @@ class BookDeepDiveDurationTests(unittest.TestCase):
     def test_fails_closed_after_two_insufficient_attempts(self):
         def generator(_prompt):
             return {"additions": [{
-                "section": "第ㄧ幕：測試章節",
+                "section": "第一幕：測試章節",
                 "dialogue": [
                     {"speaker": "A", "text": "有意義的補充。" * 12},
                     {"speaker": "B", "text": "不同角度的補充。" * 12},
