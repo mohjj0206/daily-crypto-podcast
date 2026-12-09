@@ -57,7 +57,7 @@ def apply_manual_image_assets(
         raise ValueError(f"素材設定 episode_id 不符：預期 {episode_id}，實際 {manifest.get('episode_id')}")
     declared_source_hash = str(manifest.get("source_sha256") or "").strip().lower()
     if pipeline == "mini_story" and (not source_sha256 or declared_source_hash != str(source_sha256).lower()):
-        raise ValueError("Mini Story 人工素材與目前 CHATGPT_MINI_STORY.json 來源版本不符；請重新載入編輯器並確認素材")
+        raise ValueError("Mini Story 人工素材與目前原稿版本不符（CHATGPT_MINI_STORY.json source.sha256 不一致）；請重新載入編輯器並確認素材")
     entries = manifest.get("assets") or []
     if not isinstance(entries, list) or len(entries) > 30:
         raise ValueError("每集視覺素材必須是陣列，最多 30 筆")
