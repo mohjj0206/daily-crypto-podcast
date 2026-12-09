@@ -12,7 +12,7 @@ MAX_FINAL_MINUTES = 22
 BRANDING_SECONDS = 31.5
 DEFAULT_CHARS_PER_SECOND = 5.85
 MAX_SUPPLEMENT_ATTEMPTS = 2
-ACT_RE = re.compile(r"^(第[一二三四五六七八九十百零〇\\d]+幕[：:].+)$", re.M)
+ACT_RE = re.compile(r"^(第[一二三四五六七八九十百零〇\d]+幕[：:].+)$", re.M)
 
 
 def estimate_speech_seconds(spoken_chars: int, chars_per_second: float | None = None) -> float:
@@ -25,7 +25,7 @@ def estimate_speech_seconds(spoken_chars: int, chars_per_second: float | None = 
 
 
 def _spoken_chars(script_text: str) -> int:
-    speaker = re.compile(r"^主持人\\s*[AB](?:（[^）]*）|\\([^)]*\\))?[：:]\\s*(.*)$")
+    speaker = re.compile(r"^主持人\s*[AB](?:（[^）]*）|\([^)]*\))?[：:]\s*(.*)$")
     return sum(
         len(match.group(1).strip())
         for line in str(script_text or "").splitlines()
