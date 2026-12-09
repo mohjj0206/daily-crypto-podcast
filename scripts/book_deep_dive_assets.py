@@ -150,6 +150,8 @@ def apply_manual_image_assets(
         if len(matches) != 1:
             raise ValueError(f"素材 {asset_id} 的 anchor_text 必須唯一對應一幕；目前找到 {len(matches)} 幕")
         _, slide, joined = matches[0]
+        if anchor and joined.count(anchor) != 1:
+            raise ValueError(f"素材 {asset_id} 的旁白錨點必須在該幕口播中只出現一次")
         fraction = joined.find(anchor) / max(1, len(joined)) if anchor else 0.0
         manual_asset = {
             "id": asset_id,
