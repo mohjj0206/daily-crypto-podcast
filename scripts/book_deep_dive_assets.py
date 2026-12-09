@@ -18,17 +18,22 @@ def apply_manual_image_assets(
     manifest_path: Path | None = None,
     root: Path = ROOT,
     episode_id: str | None = None,
+    pipeline: str = "book_deep_dive",
+    source_sha256: str | None = None,
 ) -> dict:
     """Load episode-scoped manual media and bind it to a unique narration anchor.
 
     The historic function name is retained for compatibility with existing callers;
     entries may now be JPG/PNG/WebP images or MP4 video clips.
     """
+    pipeline = str(pipeline or "book_deep_dive").strip().lower()
+    if pipeline not in {"book_deep_dive", "mini_story"}:
+        raise ValueError("不支援的人工素材 pipeline")
     episode_id = str(episode_id or package.get("episode_id") or "").strip()
     if not episode_id or not all(ch.isalnum() or ch in "_-" for ch in episode_id):
         raise ValueError("Book Deep Dive episode_id 缺少或格式不合法")
     if manifest_path is None:
-        episode_manifest = root / "assets" / "book_deep_dive" / episode_id / "assets.json"
+        episode_manifest = root / "assets" / pipeline / episode_id / "assets.json"
         if episode_manifest.is_file():
             manifest_path = episode_manifest
         elif DEFAULT_MANIFEST.is_file():
@@ -49,10 +54,14 @@ def apply_manual_image_assets(
         raise ValueError("素材設定 schema_version 必須為 1")
     if manifest.get("episode_id") != episode_id:
         raise ValueError(f"素材設定 episode_id 不符：預期 {episode_id}，實際 {manifest.get('episode_id')}")
+    declared_source_hash = str(manifest.get("source_sha256") or "").strip().lower()
+    if pipeline == "mini_story" and (not source_sha256 or declared_source_hash != str(source_sha256).lower()):
+        raise ValueError("Mini Story 人工素材與目前 CHATGPT_MINI_STORY.json 來源版本不符；請重新載入編輯器並確認素材")
     entries = manifest.get("assets") or []
     if not isinstance(entries, list) or len(entries) > 30:
         raise ValueError("每集視覺素材必須是陣列，最多 30 筆")
-    slides = (package.get("story") or {}).get("slides") or []
+    story_data = package.get("story") if isinstance(package.get("story"), dict) else package
+    slides = (story_data or {}).get("slides") or []
     seen, audit = set(), []
     for entry in entries:
         if not isinstance(entry, dict):
@@ -64,8 +73,8 @@ def apply_manual_image_assets(
         if not asset_id or asset_id in seen:
             raise ValueError("視覺素材 id 不可空白或重複")
         seen.add(asset_id)
-        expected_prefix = f"assets/book_deep_dive/{episode_id}/"
-        asset_root = (root / "assets" / "book_deep_dive").resolve()
+        expected_prefix = f"assets/{pipeline}/{episode_id}/"
+        asset_root = (root / "assets" / pipeline).resolve()
         media_path = None
         if source_url:
             if relative:
@@ -99,7 +108,7 @@ def apply_manual_image_assets(
         except (TypeError, ValueError):
             raise ValueError(f"素材 {asset_id} 的章節或時間設定必須是數字")
         if chapter is not None and not 0 <= chapter < len(slides):
-            raise ValueError(f"素材 {asset_id} 的 chapter 超出分鏡範圍；0 代表書本簡介，1～6 代表六個主章節")
+            raise ValueError(f"素材 {asset_id} 的 chapter 超出分鏡範圍")
         if not 0.5 <= duration <= 180:
             raise ValueError(f"素材 {asset_id} duration_seconds 必須介於 0.5～180 秒")
         if start_seconds is not None and not 0 <= start_seconds <= 1800:
@@ -129,9 +138,7 @@ def apply_manual_image_assets(
             raise ValueError(f"素材 {asset_id} 的 anchor_text 必須唯一對應一幕；目前找到 {len(matches)} 幕")
         _, slide, joined = matches[0]
         fraction = joined.find(anchor) / max(1, len(joined)) if anchor else 0.0
-        if slide.get("book_manual_image"):
-            raise ValueError(f"同一幕目前只允許指定一筆手動視覺素材：{asset_id}")
-        slide["book_manual_image"] = {
+        manual_asset = {
             "id": asset_id,
             "path": relative,
             "media_type": media_type,
@@ -146,6 +153,9 @@ def apply_manual_image_assets(
             "fit": fit,
             "motion": motion,
         }
+        slide.setdefault("manual_visual_assets", []).append(manual_asset)
+        # Keep the legacy single-asset field for old consumers and manifests.
+        slide.setdefault("book_manual_image", manual_asset)
         audit.append({
             "id": asset_id,
             "file": relative if not source_url else None,
@@ -165,6 +175,8 @@ def apply_manual_image_assets(
     return {
         "status": "passed",
         "episode_id": episode_id,
+        "pipeline": pipeline,
+        "source_sha256": source_sha256,
         "manifest": str(manifest_path.relative_to(root)),
         "asset_count": len(audit),
         "assets": audit,
