@@ -9,9 +9,7 @@ on:
         default: '20'
         type: choice
         options:
-          - '18'
           - '20'
-          - '22'
       test_mode:
         description: '安全測試模式（預設開啟；不更新正式快取、不上傳）'
         required: true
