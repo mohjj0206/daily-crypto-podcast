@@ -138,7 +138,13 @@ def apply_manual_image_assets(
             if chapter is not None and chapter != index:
                 continue
             dialogue = slide.get("dialogue") or []
-            joined = " ".join(str(line.get("text") or "") for line in dialogue if isinstance(line, dict))
+            dialogue_text = []
+            for line in dialogue:
+                if isinstance(line, dict):
+                    dialogue_text.append(str(line.get("text") or ""))
+                elif isinstance(line, (list, tuple)) and len(line) >= 2:
+                    dialogue_text.append(str(line[1] or ""))
+            joined = " ".join(dialogue_text)
             if (anchor and anchor in joined) or (not anchor and chapter == index):
                 matches.append((index, slide, joined))
         if len(matches) != 1:
