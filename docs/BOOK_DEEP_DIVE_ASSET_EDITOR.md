@@ -47,9 +47,9 @@ Token 可以理解為一把「允許這個網頁替你讀取及保存本專案�
 
 找到 **Repository permissions**：
 
-1. 找到 **Contents**。
-2. 將它設定成 **Read and write**。
-3. 其他權限維持 **No access**，不需要開啟 Actions、Administration 或 Secrets。
+1. 找到 **Contents**，設定成 **Read and write**。
+2. 找到 **Actions**，設定成 **Read-only**（只讀取素材採集流程產生的索引 artifact，不會啟動或修改 workflow）。
+3. 其他權限維持 **No access**，不需要開啟 Administration 或 Secrets。
 
 接著按下 **Generate token**。
 
