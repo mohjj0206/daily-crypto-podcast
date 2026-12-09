@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "pipeline": "mini_story",
+  "episode_id": "mini_story_938656ada9a0a53e",
+  "source_sha256": "938656ada9a0a53e19e43b3d8061db603c327e11f93696be69feb3736ed3cc58",
+  "assets": [
+    {
+      "id": "cache_1bcad347e035",
+      "type": "other",
+      "media_type": "video",
+      "media_source": "library",
+      "library_asset_key": "1bcad347e035c168f500ddb7fc4b9cdb",
+      "library_metadata": {
+        "provider": "Pixabay",
+        "source_id": "pixabay:127348:horizontal",
+        "title": "coins, bit, bitcoin, exchange, business, digital, internet, market, financial, currency, electronic, net, virtual, pay, payment, e-commerce, commerce, blockchain, crypto, cryptography, economy, btc, background",
+        "creator": "Bernard_Townsend",
+        "license": "Pixabay Content License",
+        "license_url": "https://pixabay.com/service/license/",
+        "license_status": "commercial_allowed_with_restrictions",
+        "search_query": "cryptocurrency exchange trading screen",
+        "tags": "coins, bit, bitcoin, exchange, business, digital, internet, market, financial, currency, electronic, net, virtual, pay, payment, e-commerce, commerce, blockchain, crypto, cryptography, economy, btc, background"
+      },
+      "chapter": 0,
+      "anchor_text": "比特幣現在主要使用橢圓曲線密碼學，包含 ECDSA，Taproot 也使用 Schnorr。量子運算最常被提到的風險，是 Shor 演算法在足夠強大的容錯量子電腦上，可能從公開金鑰推導出對應私鑰。這不是一般電腦單純變快，而是計算模型出現根本差異。",
+      "duration_seconds": 5,
+      "start_seconds": null,
+      "source_start_seconds": 0,
+      "source_end_seconds": null,
+      "position": "right",
+      "fit": "contain",
+      "motion": "evidence",
+      "use_as_thumbnail": false
+    }
+  ]
+}
