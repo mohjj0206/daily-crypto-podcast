@@ -153,6 +153,10 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_
         "rightTitle": _text(design.get("right_title") or scene.get("compare_risk_label") or "反方檢驗", 48),
         "media": media_path or "",
         "mediaType": _media_type(media_path),
+        "manualMediaStart": round(float((scene.get("_book_manual_media") or {}).get("start_seconds") if (scene.get("_book_manual_media") or {}).get("start_seconds") is not None else float((scene.get("_book_manual_media") or {}).get("start_fraction") or 0) * float(duration)), 3),
+        "manualMediaDuration": round(float((scene.get("_book_manual_media") or {}).get("duration_seconds") or 8), 3),
+        "manualMediaPosition": str((scene.get("_book_manual_media") or {}).get("position") or "right"),
+        "manualMediaFit": str((scene.get("_book_manual_media") or {}).get("fit") or "contain"),
         "revealTimestamps": [
             round(float(value), 3)
             for value in (reveal_seconds or [])
