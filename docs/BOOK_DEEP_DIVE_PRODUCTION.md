@@ -44,7 +44,7 @@
 2. 使用暫存工作目錄，將本集腳本轉成 Mini Story 相容的預製分鏡資料。
 3. 呼叫既有 `build_minimal_story.py`，共用 TTS、雙主持人、B-roll、Revideo、字幕、FFmpeg 與既有場景 QA。
 4. 把產物複製到 `book_deep_dive_output/`，不覆寫 Mini Story 原稿、JSON、Release 或根目錄產物。
-5. FFprobe 檢查影音串流及成片時間；初始 20 分鐘目標容許 18～22 分鐘。
+5. TTS 全部合成後先檢查實際語音秒數；未達成片時間範圍時，在昂貴的 Revideo／Playwright 場景渲染前停止。\n6. FFprobe 檢查影音串流及成片時間；初始 20 分鐘目標容許 18～22 分鐘。
 6. 執行 Visual Quality 2.0；失敗不得發布。
 7. YouTube 上傳預設關閉。必須同時關閉 TEST_MODE、明確開啟上傳，並通過影片與視覺 QA；上傳隱私預設 unlisted。
 
