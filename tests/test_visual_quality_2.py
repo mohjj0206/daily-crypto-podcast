@@ -134,6 +134,39 @@ class VisualQuality2Tests(unittest.TestCase):
         self.assertIn("Always inspect the opening/closing brand cards", source)
 
 
+    def test_ocr_ignores_punctuation_artifacts_and_footer_avatar_band(self):
+        tsv = (
+            "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n"
+            "5\t1\t1\t1\t1\t1\t589\t392\t20\t6\t96\t=\n"
+            "5\t1\t1\t1\t2\t1\t600\t393\t284\t30\t96\tFIRSAshnorr\n"
+            "5\t1\t1\t1\t3\t1\t1702\t899\t44\t106\t96\t(\n"
+            "5\t1\t1\t1\t4\t1\t1718\t975\t26\t32\t96\t八\n"
+        )
+        with patch("scripts.visual_quality_2.subprocess.run", return_value=subprocess.CompletedProcess([], 0, tsv, "")):
+            result = _ocr_review_frame("frame.jpg")
+        self.assertTrue(result["available"])
+        self.assertEqual(result["overlapping_text_pairs"], [])
+
+    def test_ocr_ignores_nested_duplicate_recognition_on_adjacent_baselines(self):
+        tsv = (
+            "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n"
+            "5\t1\t1\t1\t1\t1\t1443\t397\t60\t29\t96\t與治理\n"
+            "5\t1\t1\t1\t2\t1\t1428\t414\t40\t13\t96\t與治\n"
+        )
+        with patch("scripts.visual_quality_2.subprocess.run", return_value=subprocess.CompletedProcess([], 0, tsv, "")):
+            result = _ocr_review_frame("frame.jpg")
+        self.assertEqual(result["overlapping_text_pairs"], [])
+
+    def test_final_outro_branding_overlap_is_advisory_not_a_hard_failure(self):
+        from scripts.visual_quality_2 import _is_outro_branding_frame
+        self.assertTrue(_is_outro_branding_frame({"timestamp_seconds": 932.867}, 935.867))
+        self.assertFalse(_is_outro_branding_frame({"timestamp_seconds": 902.77}, 935.867))
+
+    def test_quote_layout_hides_duplicate_title_when_quote_repeats_it(self):
+        source = Path("revideo_engine/src/scenes/episode.tsx").read_text(encoding="utf-8")
+        self.assertIn("layout === 'quote' && clean(scene.quote || body, 220) === title", source)
+        self.assertIn("&& !duplicateQuoteTitle", source)
+
     def test_final_frame_ocr_checks_overlapping_text_boxes(self):
         source = Path("scripts/visual_quality_2.py").read_text(encoding="utf-8")
         self.assertIn("overlapping_text_pairs", source)

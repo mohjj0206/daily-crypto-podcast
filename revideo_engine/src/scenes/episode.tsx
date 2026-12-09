@@ -165,7 +165,11 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
 
   view.add(<Rect x={-690} y={-245} width={260} height={8} radius={4} fill={roleAccent} />);
   const mediaCaptionRef = createRef<Txt>();
-  const titleEnabled = scene.mediaRole !== 'chart' && scene.mediaRole !== 'notebooklm';
+  // Quote layouts already show the full thesis in the central quote card.
+  // When the generated title is identical, hide the duplicate header instead
+  // of repeating the same sentence twice on one frame.
+  const duplicateQuoteTitle = layout === 'quote' && clean(scene.quote || body, 220) === title;
+  const titleEnabled = scene.mediaRole !== 'chart' && scene.mediaRole !== 'notebooklm' && !duplicateQuoteTitle;
   const mediaCaptionEnabled = scene.mediaRole === 'broll'
     && Boolean(clean(scene.body || scene.quote || '', 75));
   const cardRefs: Array<ReturnType<typeof createRef<Rect>>> = [];

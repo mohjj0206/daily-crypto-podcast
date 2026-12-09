@@ -200,10 +200,18 @@ def _ocr_review_frame(frame_path, *, width=1920, height=1080):
                 box_width, box_height = int(row["width"]), int(row["height"])
             except (TypeError, ValueError, KeyError):
                 continue
+            text_value = row["text"].strip()
             if confidence < 35 or box_width <= 0 or box_height <= 0:
                 continue
+            # Tesseract often turns decorative strokes, border corners and tiny
+            # compression artifacts into punctuation. They are not reliable
+            # evidence of colliding editorial text, so exclude them up front.
+            if box_height < 14 or box_width < 12:
+                continue
+            if re.fullmatch(r"[\W_]+", text_value, flags=re.UNICODE) and box_width < 64:
+                continue
             item = {
-                "text": row["text"].strip(), "confidence": round(confidence, 1),
+                "text": text_value, "confidence": round(confidence, 1),
                 "bbox": [left, top, left + box_width, top + box_height],
             }
             result["text_items"].append(item)
@@ -246,6 +254,21 @@ def _ocr_review_frame(frame_path, *, width=1920, height=1080):
             fl, ft, fr, fb = first["bbox"]
             for second in grouped_lines[index + 1:]:
                 sl, st, sr, sb = second["bbox"]
+                # The lower 20% is reserved for subtitle/host composition.
+                # Avatar artwork and burned subtitles routinely overlap OCR
+                # boxes there; subtitle geometry is validated independently by
+                # inspect_ass(), so do not treat that band as slide-text collision.
+                if (ft + fb) / 2 >= height * 0.80 or (st + sb) / 2 >= height * 0.80:
+                    continue
+                first_text = re.sub(r"[\W_]+", "", first["text"], flags=re.UNICODE)
+                second_text = re.sub(r"[\W_]+", "", second["text"], flags=re.UNICODE)
+                # OCR can split one visual phrase into nested/duplicated boxes
+                # on adjacent baselines. This is a recognizer artifact, not two
+                # independent text blocks colliding on the rendered frame.
+                if (first_text and second_text and
+                    (first_text in second_text or second_text in first_text) and
+                    abs((ft + fb) / 2 - (st + sb) / 2) <= 18):
+                    continue
                 iw = min(fr, sr) - max(fl, sl)
                 ih = min(fb, sb) - max(ft, st)
                 if iw <= 0 or ih <= 0:
@@ -287,6 +310,14 @@ def _ocr_review_frame(frame_path, *, width=1920, height=1080):
     return result
 
 
+def _is_outro_branding_frame(frame, duration):
+    """The final five seconds are the branded outro; logo text is not slide copy."""
+    try:
+        return float(frame.get("timestamp_seconds", 0)) >= max(0.0, float(duration) - 5.0)
+    except (TypeError, ValueError):
+        return False
+
+
 def run_visual_quality(pipeline, video_path, subtitle_path, output_dir):
     subtitle = inspect_ass(subtitle_path)
     frames = export_review_frames(video_path, output_dir)
@@ -305,6 +336,18 @@ def run_visual_quality(pipeline, video_path, subtitle_path, output_dir):
         index + 1 for index, frame in enumerate(frames["frames"])
         if frame["ocr"].get("overlapping_text_pairs")
     ]
+    # Branded logo artwork in the outro can be OCR'd as intersecting words.
+    # Keep those findings in the report for transparency, but do not fail a
+    # production run on text embedded in the channel mascot/logo image.
+    outro_branding_overlap_frames = [
+        index + 1 for index, frame in enumerate(frames["frames"])
+        if frame["ocr"].get("overlapping_text_pairs")
+        and _is_outro_branding_frame(frame, frames["duration_seconds"])
+    ]
+    hard_text_overlap_frames = [
+        frame_index for frame_index in text_overlap_frames
+        if frame_index not in outro_branding_overlap_frames
+    ]
     report = {
         "schema_version": 2,
         "pipeline": pipeline,
@@ -318,14 +361,16 @@ def run_visual_quality(pipeline, video_path, subtitle_path, output_dir):
             "possible_duplicate_caption_frames": possible_duplicate_caption_frames,
             "text_edge_frames": ocr_edge_frames,
             "text_overlap_frames": text_overlap_frames,
-            "method": "Tesseract TSV grouped by block/paragraph/line; same-line CJK tokens are excluded; cross-line collision requires >=18% smaller-box intersection",
+            "hard_text_overlap_frames": hard_text_overlap_frames,
+            "outro_branding_overlap_advisory_frames": outro_branding_overlap_frames,
+            "method": "Tesseract TSV grouped by block/paragraph/line; punctuation artifacts and lower subtitle/avatar band excluded; nested OCR fragments on adjacent baselines ignored; outro logo collisions are advisory; remaining cross-line collision requires >=18% smaller-box intersection",
         },
         "status": (
             "failed"
             if subtitle["status"] != "passed"
             or possible_duplicate_caption_frames
             or ocr_edge_frames
-            or text_overlap_frames
+            or hard_text_overlap_frames
             or len(ocr_available) != len(frames["frames"])
             else "passed"
         ),
