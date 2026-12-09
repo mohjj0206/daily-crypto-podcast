@@ -75,6 +75,11 @@ def apply_manual_image_assets(
         if not media_path.is_file() or media_path.stat().st_size <= 0:
             raise ValueError(f"素材 {asset_id} 不存在或為空檔：{relative}")
         media_type = "video" if extension in VIDEO_EXTENSIONS else "image"
+        size_limit = 25 * 1024 * 1024 if media_type == "video" else 10 * 1024 * 1024
+        if media_path.stat().st_size > size_limit:
+            raise ValueError(
+                f"素材 {asset_id} 超過大小上限：{media_type} 最多 {size_limit // (1024 * 1024)} MB"
+            )
         try:
             chapter = int(entry["chapter"]) if entry.get("chapter") is not None else None
             duration = float(entry.get("duration_seconds", 8))
