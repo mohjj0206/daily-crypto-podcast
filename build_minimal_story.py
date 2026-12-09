@@ -1330,10 +1330,11 @@ def render_main_story(story, production_core=None):
                 # A short source clip is looped by the renderer; it is not replaced
                 # by a static/native card after the first few seconds.
                 pixabay_seconds = segment_duration if broll_path else 0.0
-                manual_visual_seconds = min(
-                    segment_duration,
-                    sum(max(0.0, float(asset.get("duration_seconds") or 0)) for asset in manual_assets_for_scene),
+                manual_schedule_rows = (
+                    _manual_asset_schedule(manual_assets_for_scene, segment_duration)
+                    if manual_assets_for_scene else []
                 )
+                manual_visual_seconds = sum(row["duration"] for row in manual_schedule_rows)
                 native_fallback_seconds = max(
                     0.0, segment_duration - pixabay_seconds - manual_visual_seconds
                 )
