@@ -35,22 +35,22 @@
 | target_small_source_max | 8,000 | 小型原稿分段邊界 |
 | target_medium_source_max | 16,000 | 中型原稿分段邊界 |
 | target_long_source_max | 30,000 | 大型原稿分段邊界；超過為超大型 |
-| target_small_min_chars / target_small_max_chars | 5,000 / 7,000 | 小型原稿口播目標 |
-| target_medium_min_chars / target_medium_max_chars | 7,600 / 9,300 | 中型原稿口播目標 |
-| target_long_min_chars / target_long_max_chars | 8,200 / 9,500 | 大型原稿口播目標 |
-| target_very_long_min_chars / target_very_long_max_chars | 8,200 / 9,500 | 超大型原稿口播目標 |
+| target_small_min_chars / target_small_max_chars | 3,000 / 10,000 | 小型原稿口播目標 |
+| target_medium_min_chars / target_medium_max_chars | 3,000 / 10,000 | 中型原稿口播目標 |
+| target_long_min_chars / target_long_max_chars | 3,000 / 10,000 | 大型原稿口播目標 |
+| target_very_long_min_chars / target_very_long_max_chars | 3,000 / 10,000 | 超大型原稿口播目標 |
 
 ### 會直接阻擋逐幕濃縮或語音合成的門檻
 
 | Workflow 表單欄位 | 預設 | 作用／失敗條件 |
 |---|---:|---|
 | transcript_min_ratio | 0.85 | 濃縮後口播低於目標下限的此比例即停止 |
-| transcript_max_overrun_percent | 20 | 濃縮後口播超過目標上限此百分比即停止 |
-| pre_tts_max_chars | 9,500 | 開始 TTS 前的口播字數上限；超過即停止 |
+| transcript_max_overrun_percent | 0 | 不允許超過本集口播目標上限 |
+| pre_tts_max_chars | 10,000 | 開始 TTS 前的口播字數硬上限；超過即停止 |
 | max_narration_minutes | 36.5 | 以實際合成語音時長再次檢查 |
 | job_timeout_minutes | 120 | GitHub Actions 工作最長執行時間 |
 
-**重要：字數關卡是分開計算的。** 例如大型原稿目標上限 9,500 字、允許超出 20%，逐幕濃縮最多可到 11,400 字；但若 TTS 前字數上限仍是 9,500，11,401 字即使通過逐幕濃縮，也會在 TTS 前被第二道規則擋下。若要讓較長內容繼續，必須一起評估「超出比例、TTS 前字數、實際口播分鐘數、Workflow timeout」，不可只調其中一個。
+**重要：一般模式統一使用 3,000～10,000 字元。** 四種原稿規模只用來區分原稿長度，不再套用不同的口播字數區間；一般模式不允許超出 10,000 字元，TTS 前也會再做一次 10,000 字元硬上限檢查。實際旁白時間與 Workflow timeout 仍獨立檢查。
 
 ## 3. 如何調整
 
@@ -104,4 +104,4 @@ Minimal Story 的 Run workflow 表單新增 `long_narration`，預設為 `false)
 | 實際旁白最長時間 | 90 分鐘 |
 | GitHub Actions 工作上限 | 240 分鐘 |
 
-一般模式維持原本 8,200～9,500 字元超大型口播目標、9,500 字元 TTS 前上限、36.5 分鐘旁白及 120 分鐘工作上限。長篇模式仍必須通過來源 SHA-256、章節覆蓋、JSON 結構、角色梗、TTS 與成片品質檢查；它只放寬本次長篇所需的字數與時間，不會略過任何品質閘門。測試時仍使用 `test_mode=true`、`enable_youtube_upload=false`。
+一般模式統一使用 3,000～10,000 字元口播目標、10,000 字元 TTS 前上限、36.5 分鐘旁白及 120 分鐘工作上限。長篇模式仍必須通過來源 SHA-256、章節覆蓋、JSON 結構、角色梗、TTS 與成片品質檢查；它只放寬本次長篇所需的字數與時間，不會略過任何品質閘門。測試時仍使用 `test_mode=true`、`enable_youtube_upload=false`。
