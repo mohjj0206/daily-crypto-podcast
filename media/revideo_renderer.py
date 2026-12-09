@@ -340,9 +340,27 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
         raise FileNotFoundError("Revideo engine source is missing: " + str(render_script))
     _ensure_node_modules(repo_root)
 
-    scene_data = slide if isinstance(slide, dict) else {}
+    scene_data = dict(slide) if isinstance(slide, dict) else {}
+    manual_media = scene_data.get("book_manual_image")
+    if isinstance(manual_media, dict):
+        manual_path = str(manual_media.get("path") or "").strip()
+        if not manual_path or not os.path.isfile(manual_path):
+            raise RuntimeError("Book Deep Dive 手動圖片／影片素材不存在：" + (manual_path or "(empty path)"))
+        scene_data["_visual_asset_path"] = manual_path
+        scene_data["_visual_asset_source"] = "book_manual"
+        scene_data["_book_manual_media"] = dict(manual_media)
     source_media, media_role = _select_source_media(scene_data, broll_path)
-    media_url = _copy_media(engine_dir, source_media)
+    if media_role == "book_manual":
+        media_url = _copy_media(
+            engine_dir,
+            source_media,
+            source_start_seconds=(manual_media or {}).get("source_start_seconds", 0),
+            source_end_seconds=(manual_media or {}).get("source_end_seconds"),
+            panel=True,
+            fit=(manual_media or {}).get("fit", "contain"),
+        )
+    else:
+        media_url = _copy_media(engine_dir, source_media)
     if source_media and not media_url:
         raise RuntimeError("Revideo received a missing or unsupported visual asset: " + str(source_media))
     fps = 30
