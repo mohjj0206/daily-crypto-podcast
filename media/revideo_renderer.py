@@ -317,7 +317,7 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
     }
     from media.production_telemetry import record_stage
     record_stage("broll_timeline_allocation", target_duration,
-        slide=int(slide_index), requested_asset=os.path.basename(broll_path) if broll_path else None,
+        slide=int(slide_index) + 1, requested_asset=os.path.basename(broll_path) if broll_path else None,
         selected_source=media_role,
         allocated_seconds=round(target_duration if media_role == "broll" else 0.0, 3))
     engine_dir.mkdir(parents=True, exist_ok=True)
@@ -426,12 +426,12 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
     title_text = _text(scene_data.get("title") or scene_data.get("big"), 90)
     from media.revideo_visual_audit import audit_revideo_pixels
     from media.slide_layout_telemetry import build_revideo_text_layout, append_layout_summary
-    text_layout = build_revideo_text_layout(scene_payload, slide_index)
+    text_layout = build_revideo_text_layout(scene_payload, int(slide_index) + 1)
     pixel_audit = audit_revideo_pixels(
         output_path, actual_frames / float(fps), media_role=media_role,
     )
     pixel_audit_available = bool(pixel_audit.get("available"))
-    record_stage("slide_text_layout", 0, slide=int(slide_index), renderer="revideo",
+    record_stage("slide_text_layout", 0, slide=int(slide_index) + 1, renderer="revideo",
         element_count=text_layout["element_count"], elements=text_layout["elements"],
         low_contrast_count=text_layout["low_contrast_count"],
         unknown_contrast_count=text_layout["unknown_contrast_count"],
@@ -573,7 +573,7 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
                 low_contrast_count=summary["low_contrast_count"],
                 unknown_contrast_count=summary["unknown_contrast_count"],
                 empty_content_slide_count=summary["empty_content_slide_count"])
-    record_stage("broll_scene_render_result", 0, slide=int(slide_index),
+    record_stage("broll_scene_render_result", 0, slide=int(slide_index) + 1,
         requested_asset=os.path.basename(broll_path) if broll_path else None,
         rendered_source=media_role, rendered_asset=os.path.basename(source_media) if source_media else None,
         rendered_seconds=round(actual_frames / float(fps), 3) if media_role == "broll" else 0.0,
