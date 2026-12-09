@@ -106,10 +106,10 @@ def build_visual_panel_markup(
         if end and end <= start:
             raise ValueError("手動影片來源結束秒數必須大於來源起始秒數")
         media_markup = (
-            '<video autoplay muted playsinline preload="auto" loop '
+            '<video autoplay muted playsinline preload="auto" '
             f'data-source-start="{start:.3f}" data-source-end="{end:.3f}" '
-            'onloadedmetadata="this.currentTime=Number(this.dataset.sourceStart||0)" '
-            'ontimeupdate="if(Number(this.dataset.sourceEnd)>0&&this.currentTime>=Number(this.dataset.sourceEnd)){this.currentTime=Number(this.dataset.sourceStart||0)}" '
+            'onloadedmetadata="const s=Number(this.dataset.sourceStart||0);this.dataset.sourceStart=String(Math.min(s,Math.max(0,this.duration-.1)));if(Number(this.dataset.sourceEnd)>0){this.dataset.sourceEnd=String(Math.min(Number(this.dataset.sourceEnd),this.duration))}this.currentTime=Number(this.dataset.sourceStart||0)" '
+            'ontimeupdate="const e=Number(this.dataset.sourceEnd)>0?Number(this.dataset.sourceEnd):this.duration;if(this.currentTime>=e-.05){this.currentTime=Number(this.dataset.sourceStart||0)}" '
             f'src="data:video/mp4;base64,{encoded}"></video>'
         )
     else:
