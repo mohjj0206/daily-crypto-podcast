@@ -354,12 +354,13 @@ def audit_broll_quality(broll_audit: dict, *, min_match_ratio: float = 0.30, min
             accepted = relevance.get("accepted") if "accepted" in relevance else None
         if accepted is not None:
             screened.append((item, bool(accepted)))
+    total_rendered_seconds = sum(float(item.get("rendered_seconds") or 0) for item in rendered)
     screened_seconds = sum(float(item.get("rendered_seconds") or 0) for item, _ in screened)
     matched_seconds = sum(
         float(item.get("rendered_seconds") or 0)
         for item, accepted in screened if accepted
     )
-    ratio = matched_seconds / screened_seconds if screened_seconds else None
+    ratio = matched_seconds / total_rendered_seconds if total_rendered_seconds else None
     minimum = float(min_match_ratio)
     enough_assets = len(rendered) >= int(min_rendered_assets)
     passed = enough_assets and ratio is not None and ratio >= minimum
@@ -371,6 +372,7 @@ def audit_broll_quality(broll_audit: dict, *, min_match_ratio: float = 0.30, min
         "visually_screened_asset_count": len(screened),
         "matched_rendered_seconds": round(matched_seconds, 3),
         "screened_rendered_seconds": round(screened_seconds, 3),
+        "total_rendered_seconds": round(total_rendered_seconds, 3),
         "reason": (
             "rendered_broll_visual_match_meets_threshold" if passed else
             "insufficient_rendered_broll_assets" if not enough_assets else
