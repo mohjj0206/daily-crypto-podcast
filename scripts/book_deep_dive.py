@@ -19,6 +19,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 OUTPUT_DIR = ROOT / "book_deep_dive_output"
 SCRIPT_PATH = ROOT / "BOOK_DEEP_DIVE_SCRIPT.TXT"
 RESEARCH_PATH = ROOT / "BOOK_DEEP_DIVE_RESEARCH.json"
