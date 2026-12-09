@@ -35,7 +35,8 @@ class BookDeepDivePreflightTests(unittest.TestCase):
         import tempfile
         from scripts.book_deep_dive_assets import apply_manual_image_assets
         package = {"episode_id": "demo", "story": {"slides": [
-            {"dialogue": [{"text": "開場介紹加密貨幣之王這本書。"}]},
+            {"dialogue": [{"text": "書本簡介與作者背景。"}]},
+            {"dialogue": [{"text": "第一幕談加密貨幣之王這本書。"}]},
             {"dialogue": [{"text": "接著談 Coinbase 的創業歷程。"}]},
         ]}}
         with tempfile.TemporaryDirectory() as directory:
@@ -46,11 +47,13 @@ class BookDeepDivePreflightTests(unittest.TestCase):
             manifest = root / "BOOK_DEEP_DIVE_ASSETS.json"
             manifest.write_text(json.dumps({"schema_version": 1, "episode_id": "demo", "assets": [{
                 "id": "cover", "file": "assets/book_deep_dive/demo/cover.jpg",
-                "anchor_text": "加密貨幣之王", "duration_seconds": 8,
+                "anchor_text": "加密貨幣之王", "chapter": 1, "duration_seconds": 8,
             }]}), encoding="utf-8")
             audit = apply_manual_image_assets(package, manifest, root)
             self.assertEqual(audit["asset_count"], 1)
             self.assertEqual(audit["assets"][0]["chapter"], 1)
+            self.assertNotIn("book_manual_image", package["story"]["slides"][0])
+            self.assertIn("book_manual_image", package["story"]["slides"][1])
             self.assertGreater(package["story"]["slides"][0]["book_manual_image"]["start_fraction"], 0)
             self.assertNotIn("book_manual_image", package["story"]["slides"][1])
 
@@ -58,6 +61,7 @@ class BookDeepDivePreflightTests(unittest.TestCase):
         import tempfile
         from scripts.book_deep_dive_assets import apply_manual_image_assets
         package = {"episode_id": "demo_ep02", "story": {"slides": [
+            {"dialogue": [{"text": "第二集書本簡介。"}]},
             {"dialogue": [{"text": "第二集介紹新的交易所歷史。"}]},
         ]}}
         with tempfile.TemporaryDirectory() as directory:
