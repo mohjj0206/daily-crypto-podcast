@@ -405,7 +405,7 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
     lines = dedupe_slide_lines(big, slide.get("flow_steps") or slide.get("lines") or [])
     # Choose a readable layout from actual rendered copy, not only the nominal layout.
     max_line_chars = max((len(str(line)) for line in lines), default=0)
-    density_class = "content-dense" if len(lines) >= 3 else ""
+    density_class = "content-dense" if len(lines) >= 4 or (len(lines) >= 3 and sum(len(str(line)) for line in lines) / len(lines) >= 24) else ""
     if max_line_chars >= 34:
         density_class = "content-long"
     metrics = slide.get("metrics") or []
