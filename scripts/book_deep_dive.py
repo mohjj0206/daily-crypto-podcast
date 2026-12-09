@@ -295,7 +295,7 @@ def prepare() -> tuple[dict, dict]:
     from scripts.book_deep_dive_duration import prepare_duration_script
     min_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MIN_DURATION_SECONDS", "1080"))
     target_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS", "1200"))
-    max_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", "1320"))
+    max_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", "1800"))
     current_script_sha = hashlib.sha256(script_text.encode("utf-8")).hexdigest()
     previous_precheck = _read_json(PRECHECK_PATH) if PRECHECK_PATH.is_file() else {}
     if (previous_precheck.get("source_sha256") == current_script_sha
