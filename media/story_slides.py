@@ -523,6 +523,25 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
         and (not chart_markup or visual_asset["source"] in {"book_manual", "manual_visual_asset"})
     )
     if manual_assets:
+        manual_windows = []
+        for manual in manual_assets:
+            start_at = manual.get("start_seconds")
+            if start_at is None:
+                start_at = float(manual.get("start_fraction") or 0) * float(slide_duration)
+            manual_windows.append((
+                float(start_at),
+                float(start_at) + float(manual.get("duration_seconds") or 8),
+                str(manual.get("position") or "right"),
+                str(manual.get("id") or "unknown"),
+            ))
+        manual_windows.sort(key=lambda item: item[0])
+        if len({item[2] for item in manual_windows}) > 1:
+            raise ValueError("同一幕的多筆人工素材必須使用相同左右位置")
+        for previous, current in zip(manual_windows, manual_windows[1:]):
+            if current[0] < previous[1] - 0.05:
+                raise ValueError(
+                    "同一幕的人工素材顯示時間重疊：" + previous[3] + " / " + current[3]
+                )
         panel_items = []
         for manual_index, manual in enumerate(manual_assets):
             manual_path = str(manual.get("path") or "").strip()
@@ -558,7 +577,7 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
             )
             panel_items.append(panel)
         visual_panel_markup = (
-            '<div class="manual-visual-stack">' + "".join(panel_items) + '</div>'
+            '<div class="visual-panel manual-visual-stack">' + "".join(panel_items) + '</div>'
         )
     else:
         visual_panel_markup = (
