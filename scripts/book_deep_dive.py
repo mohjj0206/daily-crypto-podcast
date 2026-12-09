@@ -336,7 +336,7 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
         "參考資料：",
     ])
     metadata_lines.extend(f"- {source.get('title')}: {source.get('url')}" for source in sources)
-    (OUTPUT_DIR / "BOOK_DEEP_DIVE_METADATA.txt").write_text("\\n".join(metadata_lines) + "\\n", encoding="utf-8")
+    (OUTPUT_DIR / "BOOK_DEEP_DIVE_METADATA.txt").write_text("\n".join(metadata_lines) + "\n", encoding="utf-8")
 
     video = OUTPUT_DIR / "book_deep_dive_main.mp4"
     probe = subprocess.run(
