@@ -6,9 +6,7 @@ remain inside the encrypted Actions cache and are never published to GitHub Page
 from __future__ import annotations
 
 import argparse
-import base64
 import json
-import os
 import subprocess
 from pathlib import Path
 
@@ -61,7 +59,7 @@ def export_index(output_dir: Path, root: Path = ROOT) -> dict:
         key = str(record.get("asset_key") or "")
         if len(key) != 32 or any(ch not in "0123456789abcdef" for ch in key.lower()):
             continue
-        relative = str(record.get("relative_path") or "").replace("\\\\", "/")
+        relative = str(record.get("relative_path") or "").replace("\\", "/")
         source = (root / "assets" / "media_library" / relative).resolve()
         library_root = (root / "assets" / "media_library").resolve()
         if library_root not in source.parents or not source.is_file():
