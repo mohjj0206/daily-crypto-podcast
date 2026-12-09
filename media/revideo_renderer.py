@@ -427,6 +427,17 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
     )
     pixel_audit_available = bool(pixel_audit.get("available"))
     if not pixel_audit_available:
+        unavailable_audit = {
+            "slide": int(slide_index), "passed": False, "renderer": "revideo",
+            "layout": layout, "title": title_text, "media_role": media_role,
+            "pixel_audit": pixel_audit, "text_layout": text_layout,
+        }
+        if audit_path:
+            audit_directory = os.path.dirname(os.path.abspath(audit_path))
+            os.makedirs(audit_directory, exist_ok=True)
+            with open(audit_path, "a", encoding="utf-8") as audit_file:
+                audit_file.write(json.dumps(unavailable_audit, ensure_ascii=False) + "\\n")
+            append_layout_summary(audit_path, text_layout)
         raise RuntimeError(
             "Revideo production pixel audit is unavailable; refusing to publish an unverified scene: "
             + ", ".join(pixel_audit.get("warnings", []))
@@ -456,11 +467,6 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
             with open(audit_path, "a", encoding="utf-8") as audit_file:
                 audit_file.write(json.dumps(failure_audit, ensure_ascii=False) + "\n")
             append_layout_summary(audit_path, text_layout)
-        record_stage("slide_text_layout", 0, slide=int(slide_index), renderer="revideo",
-            element_count=text_layout["element_count"], elements=text_layout["elements"],
-            low_contrast_count=text_layout["low_contrast_count"],
-            unknown_contrast_count=text_layout["unknown_contrast_count"],
-            empty_required_content=text_layout["empty_required_content"])
         audit_summary = {
             "warnings": pixel_audit.get("warnings", []),
             "text_bbox": pixel_audit.get("text_bbox"),
