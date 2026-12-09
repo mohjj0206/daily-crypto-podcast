@@ -25,10 +25,11 @@ def estimate_speech_seconds(spoken_chars: int, chars_per_second: float | None = 
 
 
 def _spoken_chars(script_text: str) -> int:
-    from scripts.book_deep_dive import _parse_script
-    opening, intro, closing, acts, _topic = _parse_script(script_text)
-    return sum(len(item["text"]) for item in opening + intro + closing) + sum(
-        len(item["text"]) for act in acts for item in act["dialogue"]
+    speaker = re.compile(r"^主持人\\s*[AB](?:（[^）]*）|\\([^)]*\\))?[：:]\\s*(.*)$")
+    return sum(
+        len(match.group(1).strip())
+        for line in str(script_text or "").splitlines()
+        if (match := speaker.match(line.strip()))
     )
 
 
