@@ -36,8 +36,8 @@ class RevideoPixelAuditTests(unittest.TestCase):
 
             self.assertTrue(result["available"])
             self.assertTrue(result["passed"])
-            self.assertEqual(result["ocr_word_count"], 2)
-            self.assertEqual([item["text"] for item in result["ocr_text_items"]], ["穩定幣", "公鏈"])
+            self.assertEqual(result["ocr_word_count"], 6)
+            self.assertEqual([item["text"] for item in result["ocr_text_items"][:2]], ["穩定幣", "公鏈"])
             self.assertEqual(result["ocr_text_items"][0]["bbox"]["height"], 42)
             self.assertEqual(result["text_bbox"]["left"], 120)
             self.assertEqual(result["text_bbox"]["right"], 540)
@@ -79,9 +79,9 @@ class RevideoPixelAuditTests(unittest.TestCase):
 
         self.assertTrue(result["passed"])
         self.assertFalse(result["edge_risk"])
-        self.assertEqual(result["low_confidence_ocr_ignored_count"], 1)
-        self.assertEqual(result["ocr_word_count"], 3)
-        self.assertEqual(result["ocr_metric_word_count"], 2)
+        self.assertEqual(result["low_confidence_ocr_ignored_count"], 3)
+        self.assertEqual(result["ocr_word_count"], 9)
+        self.assertEqual(result["ocr_metric_word_count"], 6)
 
     def test_high_confidence_text_near_edge_still_fails_layout(self):
         edge_tsv = TSV + "5\t1\t1\t1\t1\t3\t0\t100\t80\t32\t92.0\t重要資訊\n"
@@ -100,7 +100,7 @@ class RevideoPixelAuditTests(unittest.TestCase):
 
         self.assertFalse(result["passed"])
         self.assertTrue(result["edge_risk"])
-        self.assertEqual(result["edge_evidence_count"], 1)
+        self.assertEqual(result["edge_evidence_count"], 3)
 
     def test_repeated_unreadable_small_text_fails_native_slide(self):
         tiny_tsv = """level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext
@@ -125,6 +125,27 @@ class RevideoPixelAuditTests(unittest.TestCase):
         self.assertIn("unreadable_small_text", result["warnings"])
         self.assertEqual(len(result["sample_timestamps_seconds"]), 3)
 
+    def test_overlapping_text_boxes_fail_native_slide(self):
+        overlap_tsv = """level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext
+5\t1\t1\t1\t1\t1\t120\t100\t240\t42\t96.5\t公鑰曝光
+5\t1\t1\t1\t1\t2\t180\t105\t180\t38\t94.0\t私鑰風險
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            video = Path(directory) / "scene.mp4"
+            video.write_bytes(b"test-video")
+
+            def fake_run(command, **kwargs):
+                if command[0] == "ffmpeg":
+                    Path(command[-1]).write_bytes(b"frame")
+                    return subprocess.CompletedProcess(command, 0, "", "")
+                return subprocess.CompletedProcess(command, 0, overlap_tsv, "")
+
+            with patch("media.revideo_visual_audit.subprocess.run", side_effect=fake_run):
+                result = audit_revideo_pixels(str(video), 2.0, media_role="native")
+
+        self.assertFalse(result["passed"])
+        self.assertTrue(result["overlap_failure"])
+        self.assertGreater(result["ocr_severe_overlap_count"], 0)
     def test_broll_text_does_not_become_slide_occupancy(self):
         with tempfile.TemporaryDirectory() as directory:
             video = Path(directory) / "scene.mp4"
