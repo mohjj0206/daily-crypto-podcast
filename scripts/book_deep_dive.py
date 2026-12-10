@@ -925,7 +925,7 @@ def _shared_renderer_contract(research: dict) -> dict:
     minimum = TARGET_MIN_CHARS if is_legacy_ep01 else int(narration.get("min") or TARGET_MIN_CHARS)
     maximum = 100000  # Technical parser guard only; no editorial upper limit.
     max_minutes = accepted.get("max")
-    if minimum < 500 or maximum < minimum or maximum > 30000:
+    if minimum < 500 or maximum < minimum or maximum > 100000:
         raise ValueError("本集口播字元範圍不符合共用 Mini Story 引擎限制")
     if max_minutes is not None and (float(max_minutes) < 10 or float(max_minutes) > 10000):
         raise ValueError("本集語音分鐘數設定不合法")
