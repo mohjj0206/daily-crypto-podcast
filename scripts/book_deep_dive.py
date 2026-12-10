@@ -206,6 +206,12 @@ def _validate_research(research: dict) -> dict:
 
 
 def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
+    research_episode_id = str(research.get("episode_id") or "crypto_king")
+    if research_episode_id != EPISODE_ID:
+        raise ValueError(
+            f"集數資料不一致：目前選擇 {EPISODE_ID}，研究檔標記為 {research_episode_id}；"
+            "禁止混用不同集數的腳本與研究資料。"
+        )
     research_metrics = _validate_research(research)
     opening, book_intro, closing, acts, topic = _parse_script(script_text)
     spoken_chars = sum(len(line["text"]) for line in opening + book_intro + closing)
