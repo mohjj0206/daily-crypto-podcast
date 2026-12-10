@@ -477,7 +477,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         );
       }
       view.add(
-        <Txt          ref={mediaCaptionRef}
+        <Txt
+          ref={mediaCaptionRef}
           x={isManualMedia ? manualTextX : brollFrame.textX}
           y={isManualMedia ? 175 : brollFrame.textY}
           width={isManualMedia ? manualTextWidth : brollFrame.textWidth}
