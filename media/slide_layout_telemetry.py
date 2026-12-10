@@ -230,16 +230,16 @@ def build_revideo_text_layout(scene, slide_index):
             size = 23 if len(text) > 104 else 25 if len(text) > 82 else 28 if len(text) > 60 else 32
             add("metric_card", text, x, 35, width - 48, 290, size)
     elif "evidence" in layout or "news" in layout:
-        quote = _clean(scene.get("quote") or scene.get("title"))
-        source = _clean(scene.get("source"))
+        quote = _clean(scene.get("quote") or scene.get("title"))[:170]
+        source = _clean(scene.get("source"))[:72]
         supporting = scene.get("supporting") or []
         support_detail = "\n".join(
-            str(index + 1) + ". " + _clean(item.get("detail") or item.get("value") or item.get("label"))
+            str(index + 1) + ". " + _clean(item.get("detail") or item.get("value") or item.get("label"))[:45]
             for index, item in enumerate(supporting)
             if _clean(item.get("detail") or item.get("value") or item.get("label"))
         )
         quote_text = "\n".join(value for value in (quote, "來源：" + source if source else "") if value)
-        support_text = support_detail or _clean(scene.get("body")) or "依來源資料交叉核對"
+        support_text = support_detail or _clean(scene.get("body"))[:180] or "依來源資料交叉核對"
         # Match episode.tsx dedicated Evidence cards and validate their actual
         # text-safe rectangles rather than estimating pixel text from OCR output.
         inner_height, heading_height, text_gap = 312, 52, 16
