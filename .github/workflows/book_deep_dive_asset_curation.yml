@@ -49,8 +49,8 @@ jobs:
       - name: Resolve episode and mode
         id: target
         env:
-          INPUT_EPISODE_ID: ${{ inputs.episode_id }}
-          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_EPISODE_ID: ${{ github.event.inputs.episode_id }}
+          INPUT_MODE: ${{ github.event.inputs.mode }}
         run: |
           set -euo pipefail
           if [ -n "$INPUT_EPISODE_ID" ]; then
