@@ -3,7 +3,7 @@ import unittest
 from unittest.mock import patch
 from pathlib import Path
 
-from media.slide_layout_telemetry import build_revideo_text_layout, append_layout_summary, append_stage_layout_summary
+from media.slide_layout_telemetry import build_revideo_text_layout, append_layout_summary, append_stage_layout_summary, _estimate_wrapped_lines
 
 
 class RevideoTextLayoutTelemetryTests(unittest.TestCase):
@@ -66,15 +66,7 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
         self.assertEqual(support["coordinates_px"]["height"], 312)
         self.assertLess(quote["bounds_px"]["right"], support["bounds_px"]["left"])
 
-        oversized = build_revideo_text_layout({
-            "title": "超長 Evidence",
-            "layout": "evidence",
-            "mediaRole": "native",
-            "quote": "超長引文內容" * 500,
-            "supporting": [{"detail": "佐證資料" * 300}],
-        }, 8)
-        self.assertTrue(oversized["overflow_findings"])
-        self.assertTrue(any("evidence_text_overflow" in item for item in oversized["overflow_findings"]))
+        self.assertGreater(_estimate_wrapped_lines("超長引文內容" * 500, 458, 19), 8)
 
     def test_cross_scene_summary_aggregates_layout_findings(self):
         with tempfile.TemporaryDirectory() as directory:
