@@ -50,6 +50,7 @@ jobs:
       - name: Validate collector runtime imports and FFmpeg
         run: |
           python scripts/pixabay_asset_collector.py --help >/dev/null
+          python scripts/commons_asset_collector.py --help >/dev/null
           command -v ffmpeg >/dev/null || { echo "::error::容器缺少 FFmpeg，無法製作短版素材。"; exit 1; }
 
       - name: Restore encrypted media asset library
@@ -108,6 +109,14 @@ jobs:
             --query-limit "$QUERY_LIMIT" \
             --max-assets "$MAX_ASSETS" \
             --orientation "$ORIENTATION"
+
+      - name: Collect license-vetted Wikimedia Commons photos
+        continue-on-error: true
+        env:
+          TORCH_HOME: ${{ github.workspace }}/.cache/torch
+          HF_HOME: ${{ github.workspace }}/.cache/huggingface
+        run: |
+          python scripts/commons_asset_collector.py --max-assets 8
 
       - name: Pack encrypted media asset library
         id: pack
