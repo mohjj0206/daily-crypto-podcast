@@ -12,8 +12,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-import broll_engine
 import media_asset_library
+from media.broll_visual_relevance import score_image_relevance
 
 API = "https://commons.wikimedia.org/w/api.php"
 LICENSE_URL = "https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia"
@@ -107,7 +107,7 @@ def collect(keywords_path, max_assets=8):
                         if not _download(image_url, image_path):
                             rejected += 1
                             continue
-                        visual = broll_engine._score_image_relevance(image_path, query)
+                        visual = score_image_relevance(image_path, query)
                         if not visual.get("accepted"):
                             rejected += 1
                             print(f"[Commons] 視覺關聯未通過：{query} / {page.get('title')}")
