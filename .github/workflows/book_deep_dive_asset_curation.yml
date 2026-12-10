@@ -56,7 +56,7 @@ jobs:
           if [ -n "$INPUT_EPISODE_ID" ]; then
             episode_id="$INPUT_EPISODE_ID"
           else
-            episode_id="$(git diff-tree --no-commit-id --name-only -r "$GITHUB_SHA" | sed -n 's#^episodes/\([^/]*\)/BOOK_DEEP_DIVE_SCRIPT\.TXT$#\1#p' | head -n 1)"
+            episode_id="$(git diff --name-only "$GITHUB_SHA^1" "$GITHUB_SHA" | sed -n 's#^episodes/\([^/]*\)/BOOK_DEEP_DIVE_SCRIPT\.TXT$#\1#p' | head -n 1)"
           fi
           if [ -z "$episode_id" ]; then
             echo "::error::無法從觸發事件解析 Episode ID。"
