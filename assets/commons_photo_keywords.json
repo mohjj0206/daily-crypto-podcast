@@ -1,0 +1,8 @@
+{
+  "groups": [
+    {"name": "crypto_founders", "queries": ["Brian Armstrong Coinbase", "Tim Draper cryptocurrency investor", "Coinbase early history founders"]},
+    {"name": "silicon_valley", "queries": ["Silicon Valley startup office", "Y Combinator startup accelerator", "San Francisco technology startup"]},
+    {"name": "crypto_history", "queries": ["Bitcoin early conference", "cryptocurrency exchange history", "Bitcoin developer conference"]},
+    {"name": "finance_security", "queries": ["data center server room", "financial trading floor", "cybersecurity conference"]}
+  ]
+}
