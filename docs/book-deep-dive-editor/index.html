@@ -181,7 +181,7 @@ function previewLibraryAsset(item){
 function addLibraryAsset(key){
   const source=libraryAssets.find(item=>item.asset_key===key);if(!source)throw new Error("找不到選取的 Cache 素材");
   const id="cache_"+key.slice(0,12);if(assets.some(item=>item.id===id))throw new Error("這筆素材已經加入本集");
-  const chapter=Number($("chapter").value||0),paragraph=selectedParagraphIndex>=0?chapters[chapter]?.dialogue?.[selectedParagraphIndex]||"":"";
+  const chapter=Number($("chapter").value||0);const paragraph=selectedParagraphIndex>=0?chapters[chapter]?.dialogue?.[selectedParagraphIndex]||"":"";
   const item={id,type:"other",media_type:source.media_type,media_source:"library",library_asset_key:key,library_metadata:{provider:source.provider,source_id:source.source_id,title:source.title,creator:source.creator,license:source.license,license_url:source.license_url,license_status:source.license_status,search_query:source.search_query,tags:source.tags},chapter,anchor_text:paragraph,duration_seconds:Math.min(180,Math.max(.5,Number(source.duration_seconds)||8)),start_seconds:null,source_start_seconds:0,source_end_seconds:null,position:"right",fit:"contain",motion:"evidence",_url:source._preview_url};
   assets.push(item);selected=assets.length-1;dirty=true;renderList();selectAsset(selected);
   $("mediaSource").value="library";$("pixabaySourceFields").classList.add("hidden");
