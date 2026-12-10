@@ -40,7 +40,8 @@ type ScenePayload = {
   revealTimestamps?: number[];
   manualMediaStart?: number;
   manualMediaDuration?: number;
-  manualMediaPosition?: 'left' | 'right';
+  manualMediaPosition?: 'left' | 'right' | 'left_wide' | 'right_wide' | 'full_background' | 'full_overlay';
+  manualMediaMotion?: string;
   manualMediaFit?: 'contain' | 'cover';
 };
 
@@ -118,7 +119,34 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const mediaImageRef = createRef<Img>();
   const manualPanelRef = createRef<Rect>();
   const isManualMedia = scene.mediaRole === 'book_manual';
-  const manualPanelX = scene.manualMediaPosition === 'left' ? -540 : 540;
+  const manualLayout = scene.manualMediaPosition || 'right';
+  const isFullBleedManual = manualLayout === 'full_background' || manualLayout === 'full_overlay';
+  const manualPanelX = manualLayout === 'left' ? -540
+    : manualLayout === 'left_wide' ? -430
+      : manualLayout === 'right_wide' ? 430
+        : isFullBleedManual ? 0 : 540;
+  const manualPanelY = isFullBleedManual ? 0 : 15;
+  const manualPanelWidth = isFullBleedManual ? 1920
+    : manualLayout === 'left_wide' || manualLayout === 'right_wide' ? 980 : 740;
+  const manualPanelHeight = isFullBleedManual ? 1080
+    : manualLayout === 'left_wide' || manualLayout === 'right_wide' ? 700 : 640;
+  const manualMediaSize: [number, number] = [
+    Math.max(1, manualPanelWidth - (isFullBleedManual ? 0 : 40)),
+    Math.max(1, manualPanelHeight - (isFullBleedManual ? 0 : 40)),
+  ];
+  const manualMediaTargetOpacity = manualLayout === 'full_overlay' ? 0.34 : 1;
+  const manualMediaMotion = scene.manualMediaMotion ?? 'evidence';
+  const manualMotionOffsetX = manualMediaMotion === 'timeline' ? -64 : 0;
+  const manualMotionOffsetY = manualMediaMotion === 'process' ? -56
+    : manualMediaMotion === 'data' ? 56 : 0;
+  const manualMotionScale = manualMediaMotion === 'focus' ? 0.84
+    : manualMediaMotion === 'comparison' ? 0.92 : 1;
+  const manualTextX = manualLayout === 'left' ? 540
+    : manualLayout === 'left_wide' ? 650
+      : manualLayout === 'right' ? -540
+        : manualLayout === 'right_wide' ? -650 : 0;
+  const manualTextWidth = manualLayout === 'left_wide' || manualLayout === 'right_wide' ? 620
+    : manualLayout === 'left' || manualLayout === 'right' ? 760 : 1540;
   const manualMediaStart = Math.min(
     Math.max(0, Number(scene.manualMediaStart || 0)),
     Math.max(0, duration - 0.5),
@@ -132,13 +160,13 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       <Rect
         ref={manualPanelRef}
         x={manualPanelX}
-        y={15}
-        width={740}
-        height={640}
-        radius={18}
+        y={manualPanelY}
+        width={manualPanelWidth}
+        height={manualPanelHeight}
+        radius={isFullBleedManual ? 0 : 18}
         fill={'#080d16'}
-        stroke={'rgba(245,197,107,0.82)'}
-        lineWidth={3}
+        stroke={isFullBleedManual ? 'rgba(0,0,0,0)' : 'rgba(245,197,107,0.82)'}
+        lineWidth={isFullBleedManual ? 0 : 3}
         opacity={0}
       />,
     );
@@ -153,9 +181,10 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
           play={false}
           loop={true}
           volume={0}
-          x={manualPanelX}
-          y={15}
-          size={[700, 600]}
+          x={manualPanelX + manualMotionOffsetX}
+          y={manualPanelY + manualMotionOffsetY}
+          size={manualMediaSize}
+          scale={manualMotionScale}
           opacity={0}
         />,
       );
@@ -164,9 +193,10 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         <Img
           ref={mediaImageRef}
           src={scene.media}
-          x={manualPanelX}
-          y={15}
-          size={[700, 600]}
+          x={manualPanelX + manualMotionOffsetX}
+          y={manualPanelY + manualMotionOffsetY}
+          size={manualMediaSize}
+          scale={manualMotionScale}
           opacity={0}
         />,
       );
@@ -202,9 +232,9 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       ref={titleRef}
       // Revideo positions Txt nodes by their center. Center the 1640px title box
       // at x=0 so its left edge is -820 (inside the 1920px frame with margin).
-      x={0}
+      x={isManualMedia ? manualTextX : 0}
       y={-385}
-      width={1640}
+      width={isManualMedia ? manualTextWidth : 1640}
       height={130}
       textAlign={'left'}
       textWrap={true}
@@ -215,7 +245,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       opacity={0}
       scale={titleScaleStart}
     >
-      {wrapForBox(title, 1580, titleFontSize, 2)}
+      {wrapForBox(title, isManualMedia ? manualTextWidth - 60 : 1580, titleFontSize, 2)}
     </Txt>,
   );
 
@@ -362,9 +392,9 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       view.add(
         <Txt
           ref={mediaCaptionRef}
-          x={isManualMedia ? (scene.manualMediaPosition === 'left' ? 540 : -540) : -600}
+          x={isManualMedia ? manualTextX : -600}
           y={175}
-          width={isManualMedia ? 760 : 1040}
+          width={isManualMedia ? manualTextWidth : 1040}
           height={150}
           textAlign={'left'}
           textWrap={true}
@@ -556,7 +586,10 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         const target = scene.mediaType === 'video' ? mediaVideoRef() : mediaImageRef();
         yield* all(
           manualPanelRef().opacity(1, 0.2),
-          target.opacity(1, 0.2),
+          target.opacity(manualMediaTargetOpacity, 0.2),
+          target.x(manualPanelX, 0.38),
+          target.y(manualPanelY, 0.38),
+          target.scale(1, 0.38),
         );
         if (scene.mediaType === 'video') mediaVideoRef().play();
         yield* waitFor(Math.max(0.001, manualMediaDuration - 0.4));
