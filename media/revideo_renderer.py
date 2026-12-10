@@ -635,83 +635,55 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
         output_path, actual_frames / float(fps), media_role=media_role,
     )
     pixel_audit_available = bool(pixel_audit.get("available"))
+    # OCR is retained as a diagnostic signal only. It cannot prove text overlap,
+    # clipping or readability, so OCR confidence/availability never decides
+    # whether a scene is publishable. Renderer-declared geometry is authoritative.
     record_stage("slide_text_layout", 0, slide=int(slide_index) + 1, renderer="revideo",
         element_count=text_layout["element_count"], elements=text_layout["elements"],
         low_contrast_count=text_layout["low_contrast_count"],
         unknown_contrast_count=text_layout["unknown_contrast_count"],
         text_overlap_count=text_layout["overlap_count"],
         text_overlap_pairs=text_layout["overlap_pairs"],
-        empty_required_content=text_layout["empty_required_content"])
+        empty_required_content=text_layout["empty_required_content"],
+        overflow_findings=text_layout.get("overflow_findings", []))
     from media.slide_layout_telemetry import append_stage_layout_summary
     append_stage_layout_summary()
-    if not pixel_audit_available:
-        unavailable_audit = {
+    geometry_failures = (
+        text_layout.get("empty_required_content")
+        or text_layout.get("overlap_count", 0)
+        or text_layout.get("overflow_findings")
+    )
+    if geometry_failures:
+        failure_audit = {
             "slide": int(slide_index), "passed": False, "renderer": "revideo",
-            "layout": layout, "title": title_text, "media_role": media_role,
+            "renderer_version": REVIDEO_RENDERER_VERSION, "layout": layout,
+            "title": title_text, "media_role": media_role,
             "pixel_audit": pixel_audit, "text_layout": text_layout,
         }
-        if audit_path:
-            audit_directory = os.path.dirname(os.path.abspath(audit_path))
-            os.makedirs(audit_directory, exist_ok=True)
-            with open(audit_path, "a", encoding="utf-8") as audit_file:
-                audit_file.write(json.dumps(unavailable_audit, ensure_ascii=False) + "\n")
-            append_layout_summary(audit_path, text_layout)
-        raise RuntimeError(
-            "Revideo production pixel audit is unavailable; refusing to publish an unverified scene: "
-            + ", ".join(pixel_audit.get("warnings", []))
-        )
-    if pixel_audit.get("passed") is not True or text_layout.get("empty_required_content"):
-        # Persist the failed frame evidence before raising. Previously this branch
-        # raised before the normal audit JSONL write, leaving only warning names in
-        # Actions logs and making the root cause impossible to diagnose afterwards.
-        failure_audit = {
-            "slide": int(slide_index),
-            "passed": False,
-            "renderer": "revideo",
-            "renderer_version": REVIDEO_RENDERER_VERSION,
-            "layout": layout,
-            "title": title_text,
-            "media_role": media_role,
-            "pixel_audit": pixel_audit,
-            "text_layout": text_layout,
-        }
-        failure_line = "[REVIDEO_PIXEL_AUDIT_FAILURE] " + json.dumps(
-            failure_audit, ensure_ascii=False
-        )
-        print(failure_line)
+        print("[REVIDEO_LAYOUT_GEOMETRY_FAILURE] " + json.dumps(failure_audit, ensure_ascii=False))
         if audit_path:
             audit_directory = os.path.dirname(os.path.abspath(audit_path))
             os.makedirs(audit_directory, exist_ok=True)
             with open(audit_path, "a", encoding="utf-8") as audit_file:
                 audit_file.write(json.dumps(failure_audit, ensure_ascii=False) + "\n")
             append_layout_summary(audit_path, text_layout)
-        audit_summary = {
-            "warnings": pixel_audit.get("warnings", []),
-            "text_bbox": pixel_audit.get("text_bbox"),
-            "text_bottom_ratio": pixel_audit.get("text_bottom_ratio"),
-            "small_text_count": pixel_audit.get("small_text_count", 0),
-            "minimum_glyph_height_px_estimate": pixel_audit.get("minimum_glyph_height_px_estimate"),
-            "ocr_text_items": (pixel_audit.get("ocr_text_items") or [])[:12],
-        }
         raise RuntimeError(
-            "Revideo production visual/content audit failed for slide {}: {}".format(
-                slide_index, ", ".join(pixel_audit.get("warnings", [])) or "rendered text/geometry validation failed"
-            ) + " | empty_content=" + json.dumps(text_layout.get("empty_required_content") or [], ensure_ascii=False) + " | evidence=" + json.dumps(audit_summary, ensure_ascii=False)
+            "Revideo renderer geometry validation failed for slide {}: ".format(slide_index)
+            + json.dumps({
+                "empty_required_content": text_layout.get("empty_required_content") or [],
+                "overlap_count": text_layout.get("overlap_count", 0),
+                "overflow_findings": text_layout.get("overflow_findings") or [],
+            }, ensure_ascii=False)
         )
     overflow_details = [
-        {"code": warning, "message": warning}
-        for warning in pixel_audit.get("warnings", [])
-        if warning in {
-            "text_near_frame_edge",
-            "text_overlaps_bottom_subtitle_safe_zone",
-            "native_slide_text_not_detected",
-        }
+        {"code": finding, "message": finding}
+        for finding in (text_layout.get("overflow_findings") or [])
     ]
     title_font_size = 36 if len(title_text) > 36 else 42 if len(title_text) > 28 else 48 if len(title_text) > 18 else 58
     audit = {
         "text_layout": text_layout,
         "slide": int(slide_index),
-        "passed": pixel_audit.get("passed") is not False,
+        "passed": True,
         "renderer": "revideo",
         "renderer_version": REVIDEO_RENDERER_VERSION,
         "audio_policy": "source_audio_stripped; final narration mixed by existing FFmpeg pipeline",
@@ -752,16 +724,10 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
             "topic_terms_checked": 0,
             "matched_terms": [],
         },
-        "audit_method": (
-            "revideo_tesseract_pixel_sample" if pixel_audit_available
-            else "revideo_fixed_geometry_contract"
-        ),
+        "audit_method": "revideo_renderer_geometry_with_optional_ocr_diagnostics",
         "pixel_audit": pixel_audit,
         "overflowDetails": overflow_details,
-        "quality_scope": (
-            "render_integrity_actual_frame_ocr_bbox_and_declared_geometry"
-            if pixel_audit_available else "render_integrity_and_declared_geometry_only"
-        ),
+        "quality_scope": "render_integrity_and_renderer_declared_text_geometry; OCR is non-blocking diagnostics",
         "media": {"source": media_role, "media_type": _media_type(source_media)},
         "media_role": media_role,
         "resolution": "1920x1080",

@@ -189,5 +189,31 @@ class RevideoPixelAuditTests(unittest.TestCase):
             self.assertEqual(result["ocr_word_count"], 6)
 
 
+    def test_low_confidence_ocr_overlap_is_diagnostic_not_a_layout_failure(self):
+        noisy_overlap_tsv = TSV + (
+            "5\t1\t1\t1\t1\t3\t500\t300\t56\t14\t44.0\tSEAS\n"
+            "5\t1\t1\t1\t1\t4\t500\t286\t56\t22\t42.0\tpeat\n"
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            video = Path(directory) / "scene.mp4"
+            video.write_bytes(b"test-video")
+
+            def fake_run(command, **kwargs):
+                if command[0] == "ffmpeg":
+                    Path(command[-1]).write_bytes(b"frame")
+                    return subprocess.CompletedProcess(command, 0, "", "")
+                return subprocess.CompletedProcess(command, 0, noisy_overlap_tsv, "")
+
+            with patch("media.revideo_visual_audit.subprocess.run", side_effect=fake_run):
+                result = audit_revideo_pixels(str(video), 2.0, media_role="native")
+
+        self.assertTrue(result["passed"])
+        self.assertFalse(result["small_text_failure"])
+        self.assertFalse(result["overlap_failure"])
+        self.assertEqual(result["ocr_severe_overlap_count"], 0)
+        self.assertEqual(result["low_confidence_ocr_ignored_count"], 0)
+        self.assertEqual(result["ocr_metric_word_count"], 12)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -385,6 +385,62 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     }
   };
 
+  const addEvidenceCard = (
+    x: number, y: number, w: number, h: number,
+    heading: string, detail: string, accent: string,
+    detailFontSize: number, detailMaxLines: number,
+  ) => {
+    const card = createRef<Rect>();
+    const headingRef = createRef<Txt>();
+    const detailRef = detail ? createRef<Txt>() : null;
+    cardRefs.push(card);
+    textRefs.push(headingRef);
+    detailRefs.push(detailRef);
+    cardTargetX.push(x);
+    cardTargetY.push(y);
+    textTargetX.push(x);
+    const innerWidth = Math.max(120, w - 112);
+    const innerHeight = Math.max(100, h - 88);
+    const headingFontSize = 28;
+    const headingHeight = headingFontSize * 1.42 + 12;
+    const textGap = detail ? 16 : 0;
+    const fittedDetail = wrapForBox(detail, innerWidth, detailFontSize, detailMaxLines);
+    const detailLineCount = fittedDetail ? fittedDetail.split('\n').length : 0;
+    const detailHeight = detailLineCount ? detailLineCount * detailFontSize * 1.34 + 12 : 0;
+    if (headingHeight + textGap + detailHeight > innerHeight) {
+      throw new Error(
+        'Evidence 文字配置超出卡片高度：' + heading + ' (' +
+        (headingHeight + textGap + detailHeight) + 'px > ' + innerHeight + 'px)',
+      );
+    }
+    const groupTop = y - (headingHeight + textGap + detailHeight) / 2;
+    const headingY = groupTop + headingHeight / 2;
+    const detailY = groupTop + headingHeight + textGap + detailHeight / 2;
+    textTargetY.push(headingY);
+    detailTargetY.push(detailY);
+    const entranceY = 24;
+    view.add(
+      <Rect ref={card} x={x} y={y + entranceY} width={w} height={h}
+        radius={24} fill={'rgba(5,12,23,0.97)'} stroke={accent} lineWidth={3} opacity={0} />,
+    );
+    view.add(
+      <Txt ref={headingRef} x={x} y={headingY + entranceY} width={innerWidth}
+        height={headingHeight} textAlign={'center'} textWrap={false}
+        fontFamily={'Noto Sans CJK TC'} fontSize={headingFontSize} fontWeight={850}
+        lineHeight={1.3} fill={'#ffffff'} stroke={'rgba(0,0,0,0.92)'}
+        lineWidth={1.5} opacity={0}>{heading}</Txt>,
+    );
+    if (detailRef && fittedDetail) {
+      view.add(
+        <Txt ref={detailRef} x={x} y={detailY + entranceY} width={innerWidth}
+          height={detailHeight} textAlign={'center'} textWrap={false}
+          fontFamily={'Noto Sans CJK TC'} fontSize={detailFontSize} fontWeight={650}
+          lineHeight={1.28} fill={'#e8edf5'} stroke={'rgba(0,0,0,0.88)'}
+          lineWidth={1} opacity={0}>{fittedDetail}</Txt>,
+      );
+    }
+  };
+
   if (scene.mediaRole !== 'native') {
     // Real footage, chart images and NotebookLM pages stay visually dominant.
     // Only a small editorial caption is overlaid; never cover the media with a
@@ -520,13 +576,19 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     view.add(<Txt x={0} y={35} fontSize={58} fontWeight={900} fill={'#f5c56b'}>VS</Txt>);
   } else if (layout.includes('evidence') || layout.includes('news')) {
     const quote = clean(scene.quote || title, 170);
+    const source = clean(scene.source || '', 72);
     const supporting = (scene.supporting || [])
       .map(item => clean(item.detail || item.value || item.label, 45))
       .filter(Boolean)
-      .slice(0, 4)
-      .join('\n');
-    addCard(-410, 25, 850, 360, quote, clean(scene.source || '', 72), roleAccent, 0);
-    addCard(465, 25, 570, 360, '可核對資料', supporting || clean(body, 150) || '依來源資料交叉核對', '#39c6b0', 1);
+      .slice(0, 4);
+    const quoteCopy = [quote, source ? '來源：' + source : ''].filter(Boolean).join('\n');
+    const supportCopy = supporting.length
+      ? supporting.map((item, index) => (index + 1) + '. ' + item).join('\n')
+      : clean(body, 180) || '依來源資料交叉核對';
+    // Evidence uses dedicated body-copy typography rather than forcing long
+    // quotes and four supporting points into the generic heading/detail card.
+    addEvidenceCard(-400, 20, 900, 400, '核心證據', quoteCopy, roleAccent, 21, 8);
+    addEvidenceCard(480, 20, 620, 400, '可核對資料', supportCopy, '#39c6b0', 19, 8);
   } else {
     const quote = clean(scene.quote || body || title, 220);
     addCard(0, 30, 1420, 360, quote, clean(scene.source || '', 90), roleAccent, 0);

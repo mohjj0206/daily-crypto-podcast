@@ -68,6 +68,36 @@ def _chart_axis_label(value):
     return label if len(label) <= 12 else label[:11] + "…"
 
 
+def _estimate_wrapped_lines(value, width, font_size):
+    """Mirror the renderer's CJK/Latin glyph-width budget for preflight checks."""
+    text = str(value or "").replace("\r", "").strip()
+    if not text:
+        return 0
+    max_width = max(font_size * 4, width - font_size * 1.5)
+    total = 0
+    for paragraph in text.split("\n") or [text]:
+        used = 0.0
+        has_chars = False
+        for char in paragraph:
+            if "\u3400" <= char <= "\u9fff" or "\uf900" <= char <= "\ufaff":
+                advance = font_size * 1.04
+            elif char in "MW@#%":
+                advance = font_size * 0.9
+            elif char.isascii() and (char.isupper() or char.isdigit()):
+                advance = font_size * 0.64
+            else:
+                advance = font_size * 0.56
+            if has_chars and used + advance > max_width:
+                total += 1
+                used = advance
+            else:
+                used += advance
+            has_chars = True
+        if has_chars:
+            total += 1
+    return total
+
+
 def _contrast(foreground, background):
     fg, bg = _luminance(_rgb(foreground)), _luminance(_rgb(background))
     if fg is None or bg is None:
@@ -82,6 +112,7 @@ def build_revideo_text_layout(scene, slide_index):
     media_role = str(scene.get("mediaRole") or "native")
     title = _clean(scene.get("title"))
     elements = []
+    overflow_findings = []
 
     def add(role, text, center_x, center_y, width, height, font_size,
             color=WHITE, background=DARK_CARD, background_source="declared_card_fill",
@@ -199,20 +230,34 @@ def build_revideo_text_layout(scene, slide_index):
             size = 23 if len(text) > 104 else 25 if len(text) > 82 else 28 if len(text) > 60 else 32
             add("metric_card", text, x, 35, width - 48, 290, size)
     elif "evidence" in layout or "news" in layout:
-        quote = _clean(scene.get("quote") or scene.get("title"))
+        quote = _clean(scene.get("quote") or scene.get("title"))[:170]
+        source = _clean(scene.get("source"))[:72]
         supporting = scene.get("supporting") or []
         support_detail = "\n".join(
-            _clean(item.get("detail") or item.get("value") or item.get("label"))
-            for item in supporting
+            str(index + 1) + ". " + _clean(item.get("detail") or item.get("value") or item.get("label"))[:45]
+            for index, item in enumerate(supporting)
             if _clean(item.get("detail") or item.get("value") or item.get("label"))
         )
-        quote_text = "\n".join(value for value in (quote, _clean(scene.get("source"))) if value)
-        support_text = "\n".join(
-            value for value in ("可核對資料", support_detail or _clean(scene.get("body")) or "依來源資料交叉核對")
-            if value
-        )
-        add("evidence_quote", quote_text, -410, 25, 802, 320, 32)
-        add("evidence_support", support_text, 465, 25, 522, 320, 32)
+        quote_text = "\n".join(value for value in (quote, "來源：" + source if source else "") if value)
+        support_text = support_detail or _clean(scene.get("body"))[:180] or "依來源資料交叉核對"
+        # Match episode.tsx dedicated Evidence cards and validate their actual
+        # text-safe rectangles rather than estimating pixel text from OCR output.
+        inner_height, heading_height, text_gap = 312, 52, 16
+        for role, x, card_width, text, font_size, max_lines in (
+            ("evidence_quote", -400, 900, quote_text, 21, 8),
+            ("evidence_support", 480, 620, support_text, 19, 8),
+        ):
+            inner_width = card_width - 112
+            line_count = _estimate_wrapped_lines(text, inner_width, font_size)
+            detail_height = line_count * font_size * 1.34 + 12 if line_count else 0
+            required_height = heading_height + (text_gap if line_count else 0) + detail_height
+            if line_count > max_lines or required_height > inner_height:
+                overflow_findings.append(
+                    "evidence_text_overflow:" + role + ":"
+                    + str(line_count) + "_lines/" + str(max_lines) + "_max"
+                )
+            add(role, text, x, 20, inner_width, inner_height, font_size,
+                WHITE, DARK_CARD, "declared_card_fill", 650)
     else:
         quote_text = "\n".join(
             value for value in (_clean(scene.get("quote") or scene.get("body") or title), _clean(scene.get("source")))
@@ -295,6 +340,7 @@ def build_revideo_text_layout(scene, slide_index):
         "overlap_count": len(overlap_pairs),
         "overlap_pairs": overlap_pairs,
         "empty_required_content": empty_required,
+        "overflow_findings": overflow_findings,
         "low_contrast_count": sum(item["contrast_status"] == "low" for item in elements),
         "unknown_contrast_count": sum(item["contrast_status"] == "unknown" for item in elements),
         "coordinate_space": "1920x1080; coordinates_px x/y are absolute canvas pixel centers",

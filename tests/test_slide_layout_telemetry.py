@@ -3,7 +3,7 @@ import unittest
 from unittest.mock import patch
 from pathlib import Path
 
-from media.slide_layout_telemetry import build_revideo_text_layout, append_layout_summary, append_stage_layout_summary
+from media.slide_layout_telemetry import build_revideo_text_layout, append_layout_summary, append_stage_layout_summary, _estimate_wrapped_lines
 
 
 class RevideoTextLayoutTelemetryTests(unittest.TestCase):
@@ -44,6 +44,29 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
             "left": ["支持證據"], "right": [],
         }, 4)
         self.assertIn("comparison_requires_both_sides", result["empty_required_content"])
+
+    def test_evidence_uses_separate_text_regions_and_flags_overflow(self):
+        normal = build_revideo_text_layout({
+            "title": "市場證據",
+            "layout": "evidence",
+            "mediaRole": "native",
+            "quote": "這是一段用來驗證 Evidence 引文自動換行與文字區域配置的內容。" * 3,
+            "source": "來源：公開資料與鏈上數據",
+            "supporting": [
+                {"detail": "第一項可以獨立核對的佐證資料"},
+                {"detail": "第二項可以獨立核對的佐證資料"},
+                {"detail": "第三項可以獨立核對的佐證資料"},
+                {"detail": "第四項可以獨立核對的佐證資料"},
+            ],
+        }, 7)
+        self.assertEqual(normal["overflow_findings"], [])
+        quote = next(item for item in normal["elements"] if item["role"] == "evidence_quote")
+        support = next(item for item in normal["elements"] if item["role"] == "evidence_support")
+        self.assertEqual(quote["coordinates_px"]["height"], 312)
+        self.assertEqual(support["coordinates_px"]["height"], 312)
+        self.assertLess(quote["bounds_px"]["right"], support["bounds_px"]["left"])
+
+        self.assertGreater(_estimate_wrapped_lines("超長引文內容" * 500, 458, 19), 8)
 
     def test_cross_scene_summary_aggregates_layout_findings(self):
         with tempfile.TemporaryDirectory() as directory:
