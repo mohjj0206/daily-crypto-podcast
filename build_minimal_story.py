@@ -1916,13 +1916,14 @@ def _mux_short_story_avatars(video_path, output_path, speaker_intervals, speech_
         raise
 
 
-def _select_minimal_short_story_pages(all_pages, max_duration=90.0):
-    """Select a continuous opening-to-ending excerpt that fits the Shorts limit.
+def _select_minimal_short_story_pages(all_pages, max_duration=172.0):
+    """Select a continuous, complete-page excerpt that leaves room for branding.
 
-    Keep the opening and the dedicated conclusion mandatory. Add consecutive
-    middle pages only while the complete sequence still fits; never truncate a
-    narration page or jump over an oversized middle page to create a misleading
-    discontinuous summary.
+    Shorts are a self-contained excerpt, not a compressed copy of the full episode.
+    Keep the episode opening when it fits, then add consecutive complete pages.
+    The dedicated long-form closing is included only when it fits; otherwise the
+    Short ends with its own on-screen CTA and shared silent brand outro. Never
+    truncate narration or skip over an oversized page after the excerpt begins.
     """
     if not all_pages:
         raise RuntimeError("[Minimal Shorts] 沒有可用的故事頁面。")
@@ -1930,28 +1931,46 @@ def _select_minimal_short_story_pages(all_pages, max_duration=90.0):
     limit = float(max_duration)
     opening = all_pages[0]
     closing = all_pages[-1] if len(all_pages) > 1 else None
-    mandatory_duration = float(opening["dur"])
-    if closing is not None:
-        mandatory_duration += float(closing["dur"])
-    if mandatory_duration > limit + 0.001:
+    middle_pages = all_pages[1:-1] if closing is not None else all_pages[1:]
+    selected = []
+    selected_duration = 0.0
+    next_middle_index = 0
+
+    opening_duration = float(opening["dur"])
+    if opening_duration <= limit + 0.001:
+        selected.append(opening)
+        selected_duration = opening_duration
+    else:
+        # If the long-form opening is itself too long, start at the first complete
+        # body page that fits. This is still a contiguous excerpt from that point.
+        for index, page in enumerate(middle_pages):
+            duration = float(page["dur"])
+            if duration <= limit + 0.001:
+                selected.append(page)
+                selected_duration = duration
+                next_middle_index = index + 1
+                break
+
+    if not selected:
         raise RuntimeError(
-            f"[Minimal Shorts] 開場與完整結尾本身需要 {mandatory_duration:.1f}s，"
-            f"已超過 {limit:.0f}s 上限；必須縮寫旁白，不能截斷語音。"
+            f"[Minimal Shorts] 找不到可完整容納於 {limit:.0f}s 的單一旁白段落；"
+            "Shorts 略過，不截斷語音。"
         )
 
-    selected = [opening]
-    selected_duration = float(opening["dur"])
-    middle_pages = all_pages[1:-1] if closing is not None else []
-    for page in middle_pages:
-        candidate_duration = selected_duration + float(page["dur"])
-        if closing is not None:
-            candidate_duration += float(closing["dur"])
-        if candidate_duration > limit + 0.001:
+    # When the opening was selected, begin with the first body page. When a later
+    # body page was selected as the excerpt start, continue immediately after it.
+    if selected[0] is opening:
+        next_middle_index = 0
+    for page in middle_pages[next_middle_index:]:
+        duration = float(page["dur"])
+        if selected_duration + duration > limit + 0.001:
             break
         selected.append(page)
-        selected_duration += float(page["dur"])
+        selected_duration += duration
 
-    if closing is not None:
+    # The full long-form closing is optional; the Shorts CTA/outro remains complete
+    # even when this dedicated closing narration cannot fit.
+    if closing is not None and selected_duration + float(closing["dur"]) <= limit + 0.001:
         selected.append(closing)
     return selected
 
@@ -1963,17 +1982,20 @@ def render_short_story(story, main_result, production_core=None):
     short_broll_scope = production_core.begin_broll_output("short")
     W, H = media_engine.SHORT_VIDEO_WIDTH, media_engine.SHORT_VIDEO_HEIGHT
     all_pages = main_result["pages"]
-    # Preserve a continuous story arc and its complete ending within 90 seconds.
-    # Add consecutive evidence pages only when their full narration fits.
-    short_pages = _select_minimal_short_story_pages(all_pages, max_duration=90.0)
+    # YouTube Shorts supports up to 180 seconds; reserve the shared 3-second outro
+    # plus a 5-second safety margin. The selector keeps full narration pages intact.
+    short_narration_budget = max(1.0, 180.0 - SHORT_OUTRO_DURATION - 5.0)
+    short_pages = _select_minimal_short_story_pages(
+        all_pages, max_duration=short_narration_budget
+    )
     short_total = sum(float(item["dur"]) for item in short_pages)
     selected_titles = [
         str(item.get("page", {}).get("big", f"第 {index + 1} 頁"))
         for index, item in enumerate(short_pages)
     ]
     print(
-        f"[Minimal Shorts] 依 90 秒上限選取 {len(short_pages)} 頁，"
-        f"完整口播 {short_total:.1f}s；保留開場與結尾：{selected_titles}"
+        f"[Minimal Shorts] 依 {short_narration_budget:.0f}s 旁白預算選取 {len(short_pages)} 頁，"
+        f"完整口播 {short_total:.1f}s；保留完整段落、不截斷語音，結尾以 Shorts CTA／品牌片尾收束：{selected_titles}"
     )
     subtitle_events = main_result.get("subtitle_events") or []
     remaining = short_total
