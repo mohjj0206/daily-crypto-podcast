@@ -743,7 +743,7 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
     metadata_lines.extend(f"{chapter['time']} {chapter['title']}" for chapter in chapters)
     metadata_lines.extend([
         "",
-        "本集以書籍評論、歷史脈絡與延伸分析為主，作者於 2020 年出版時的敘事，與其後發生的事件分開說明。",
+        "本集以書籍評論、歷史脈絡與延伸分析為主；書中出版時的敘事，與其後發生的事件分開說明。",
         "本節目為教育與資訊分享，不構成投資建議。",
         "",
         "參考資料：",
