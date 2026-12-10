@@ -165,6 +165,20 @@ _REVEAL_BY_LAYOUT = {
 }
 
 
+_MEDIA_COMPOSITIONS = {
+    "timeline": ("top_band", "split_right", "split_left", "full_bleed"),
+    "process": ("split_left", "split_right", "inset", "top_band"),
+    "comparison": ("split_left", "split_right", "full_bleed", "inset"),
+    "data": ("inset", "top_band", "split_right", "split_left"),
+    "evidence": ("full_bleed", "split_right", "split_left", "lower_band"),
+    "quote": ("full_bleed", "inset", "lower_band", "split_right"),
+}
+
+def _media_composition(layout, index):
+    """Choose a content-led frame composition and rotate variants between scenes."""
+    choices = _MEDIA_COMPOSITIONS.get(layout, _MEDIA_COMPOSITIONS["quote"])
+    return choices[index % len(choices)]
+
 def build_scene_visual_direction(scene, index=0, total=1, pipeline="unknown"):
     """Return a scene-level story, layout, and motion contract."""
     scene = scene if isinstance(scene, dict) else {}
@@ -186,6 +200,7 @@ def build_scene_visual_direction(scene, index=0, total=1, pipeline="unknown"):
         }[role],
         "key_message": str(scene.get("big") or scene.get("title") or scene.get("headline") or "")[:160],
         "visual_type": layout,
+        "media_composition": _media_composition(layout, index),
         "layout": (_DAILY_LAYOUT if pipeline == "daily" else _STORY_LAYOUT).get(layout, layout),
         "motion": camera,
         "reveal_motion": _REVEAL_BY_LAYOUT[layout],
@@ -216,7 +231,7 @@ def apply_visual_direction(scenes, *, pipeline="unknown"):
         "narration_mutated": False,
         "policy": "metadata_only_no_narration_rewrite_free_first_no_paid_image_generation",
     }
-    layouts, roles, motions = [], [], []
+    layouts, roles, motions, compositions = [], [], [], []
     for index, scene in enumerate(rows):
         if not isinstance(scene, dict):
             continue
@@ -232,6 +247,7 @@ def apply_visual_direction(scenes, *, pipeline="unknown"):
         layouts.append(direction["visual_type"])
         roles.append(direction["narrative_role"])
         motions.append(scene.get("motion"))
+        compositions.append(direction["media_composition"])
         report["scenes"].append(direction)
 
     repeated = [
@@ -245,6 +261,11 @@ def apply_visual_direction(scenes, *, pipeline="unknown"):
         "layout_counts": dict(Counter(layouts)),
         "narrative_role_counts": dict(Counter(roles)),
         "camera_motion_counts": dict(Counter(motions)),
+        "media_composition_counts": dict(Counter(compositions)),
+        "consecutive_repeated_composition_scene_numbers": [
+            index + 1 for index in range(1, len(compositions))
+            if compositions[index] == compositions[index - 1]
+        ],
         "consecutive_repeated_layout_scene_numbers": repeated,
         "warnings": (
             ["相鄰場景使用相同版型，應確認是否有必要連續重複。"]
