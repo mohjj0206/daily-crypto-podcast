@@ -1171,6 +1171,16 @@ class MiniStoryScenePreflightTests(unittest.TestCase):
         self.assertIn('visual_asset["source"] in {"book_manual", "manual_visual_asset"}', slide_source)
 
 
+    def test_final_visual_timeline_preserves_manual_asset_render_metrics(self):
+        import inspect
+        source = inspect.getsource(build_minimal_story.render_main_story)
+        self.assertIn('timeline_item["manual_visual_asset_ids"]', source)
+        self.assertIn('timeline_item["manual_visual_asset_seconds"]', source)
+        self.assertIn('visual_record.get("manual_visual_asset_ids")', source)
+        self.assertIn('visual_record.get("manual_visual_asset_seconds")', source)
+        self.assertIn('timeline_item["manual_visual_asset_count"]', source)
+
+
 if __name__ == "__main__":
     unittest.main()
 
