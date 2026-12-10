@@ -158,8 +158,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         height={manualPanelHeight}
         radius={isFullBleedManual ? 0 : 18}
         fill={'#080d16'}
-        stroke={'rgba(245,197,107,0.82)'}
-        lineWidth={3}
+        stroke={isFullBleedManual ? 'rgba(0,0,0,0)' : 'rgba(245,197,107,0.82)'}
+        lineWidth={isFullBleedManual ? 0 : 3}
         opacity={0}
       />,
     );
@@ -236,7 +236,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       opacity={0}
       scale={titleScaleStart}
     >
-      {wrapForBox(title, 1580, titleFontSize, 2)}
+      {wrapForBox(title, isManualMedia ? manualTextWidth - 60 : 1580, titleFontSize, 2)}
     </Txt>,
   );
 
