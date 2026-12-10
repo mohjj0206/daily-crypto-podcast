@@ -401,6 +401,11 @@ def audit_broll_quality(broll_audit: dict, *, min_match_ratio: float = 0.30, min
             screened.append((item, bool(accepted)))
     total_rendered_seconds = sum(float(item.get("rendered_seconds") or 0) for item in rendered)
     screened_seconds = sum(float(item.get("rendered_seconds") or 0) for item, _ in screened)
+    accepted_unallocated = [
+        item for item in assets
+        if item.get("accepted")
+        and float(item.get("timeline_allocated_seconds") or 0) <= 0
+    ]
     matched_seconds = sum(
         float(item.get("rendered_seconds") or 0)
         for item, accepted in screened if accepted
@@ -420,6 +425,16 @@ def audit_broll_quality(broll_audit: dict, *, min_match_ratio: float = 0.30, min
         "unused_after_acceptance_count": int(lifecycle.get("unused_after_acceptance_count") or 0),
         "render_event_count": int(lifecycle.get("render_event_count") or 0),
         "scene_lifecycle_event_count": int(lifecycle.get("scene_lifecycle_event_count") or 0),
+        "accepted_but_unallocated_asset_count": len(accepted_unallocated),
+        "accepted_but_unallocated_assets": [
+            {
+                "asset_id": item.get("asset_id"),
+                "provider": item.get("provider"),
+                "query": item.get("query"),
+                "title": str(item.get("title") or "")[:180],
+            }
+            for item in accepted_unallocated[:12]
+        ],
         "rendered_asset_count": len(rendered),
         "visually_screened_asset_count": len(screened),
         "matched_rendered_seconds": round(matched_seconds, 3),
@@ -925,6 +940,9 @@ def publish() -> dict:
         raise RuntimeError("缺少影片或視覺 QA 報告，禁止發布")
     qa = _read_json(qa_path)
     visual = _read_json(visual_path)
+    manual_visual = qa.get("manual_visual_quality") or {}
+    if manual_visual.get("status") not in {"passed", "not_configured"}:
+        raise RuntimeError("人工指定素材未通過成片時間軸驗收，禁止發布")
     if qa.get("status") != "passed" or visual.get("status") != "passed":
         raise RuntimeError("影片 QA 或 Visual Quality 2.0 未通過，禁止發布")
     video = OUTPUT_DIR / "book_deep_dive_main.mp4"
