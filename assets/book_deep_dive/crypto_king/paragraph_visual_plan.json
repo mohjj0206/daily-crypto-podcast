@@ -1,0 +1,1605 @@
+{
+  "schema_version": 1,
+  "episode_id": "crypto_king",
+  "source_script": "episodes/crypto_king/BOOK_DEEP_DIVE_SCRIPT.TXT",
+  "paragraph_count": 54,
+  "coverage_policy": "Every host narration paragraph has one assigned visual treatment. Planned slides are not represented as downloaded stock media. B-roll candidates require retrieval, preview and license checks before approval.",
+  "records": [
+    {
+      "id": "crypto_king_c0_p01",
+      "episode_id": "crypto_king",
+      "chapter": 0,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 1,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "想像一下，你相信一種新貨幣可以不靠銀行運作。它沒有分行、沒有客服，也沒有一個中央機構替你保管帳本。這個想法聽起來很自由，但問題來了：如果你想把它買下來，該去哪裡？如果你弄丟密碼，誰幫你找回？如果你想把它換成美元，哪家銀行",
+      "narration_text": "想像一下，你相信一種新貨幣可以不靠銀行運作。它沒有分行、沒有客服，也沒有一個中央機構替你保管帳本。這個想法聽起來很自由，但問題來了：如果你想把它買下來，該去哪裡？如果你弄丟密碼，誰幫你找回？如果你想把它換成美元，哪家銀行願意跟你合作？",
+      "visual_category": "money_history",
+      "layout": "timeline",
+      "visual_title": "貨幣制度與價值演變",
+      "slide_content": {
+        "headline": "貨幣制度與價值演變",
+        "points": [
+          "歷史節點",
+          "制度變化",
+          "優勢",
+          "限制"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c0_p02",
+      "episode_id": "crypto_king",
+      "chapter": 0,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 2,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "這就是今天這本書最有意思的地方。它不是從比特幣價格開始，也不是教你看 K 線，而是把鏡頭對準一家公司：Coinbase。它想把一種原本只有少數技術愛好者熟悉的貨幣，變成普通人也能買、能存、能交易的東西。但要做到這件事，它",
+      "narration_text": "這就是今天這本書最有意思的地方。它不是從比特幣價格開始，也不是教你看 K 線，而是把鏡頭對準一家公司：Coinbase。它想把一種原本只有少數技術愛好者熟悉的貨幣，變成普通人也能買、能存、能交易的東西。但要做到這件事，它得一邊擁抱去中心化的理想，一邊和銀行、投資人、監管機關打交道。",
+      "visual_category": "money_history",
+      "layout": "timeline",
+      "visual_title": "貨幣制度與價值演變",
+      "slide_content": {
+        "headline": "貨幣制度與價值演變",
+        "points": [
+          "歷史節點",
+          "制度變化",
+          "優勢",
+          "限制"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c0_p03",
+      "episode_id": "crypto_king",
+      "chapter": 0,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 3,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "換句話說，這不是「比特幣怎麼漲到今天」的故事，而是「一個反對傳統金融的產業，如何開始需要傳統金融」的故事。這個矛盾，才是《加密貨幣之王》真正值得我們深挖的核心。",
+      "narration_text": "換句話說，這不是「比特幣怎麼漲到今天」的故事，而是「一個反對傳統金融的產業，如何開始需要傳統金融」的故事。這個矛盾，才是《加密貨幣之王》真正值得我們深挖的核心。",
+      "visual_category": "money_history",
+      "layout": "timeline",
+      "visual_title": "貨幣制度與價值演變",
+      "slide_content": {
+        "headline": "貨幣制度與價值演變",
+        "points": [
+          "歷史節點",
+          "制度變化",
+          "優勢",
+          "限制"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c0_p04",
+      "episode_id": "crypto_king",
+      "chapter": 0,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 4,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "今天我們會跟著書中的人物走過創業、衝突、泡沫和寒冬，也會拆解作者透過這些事件呈現的問題：當新技術想改變舊制度，最後究竟是新技術改變了制度，還是制度把新技術改造成自己的樣子？",
+      "narration_text": "今天我們會跟著書中的人物走過創業、衝突、泡沫和寒冬，也會拆解作者透過這些事件呈現的問題：當新技術想改變舊制度，最後究竟是新技術改變了制度，還是制度把新技術改造成自己的樣子？",
+      "visual_category": "market_cycles",
+      "layout": "funnel",
+      "visual_title": "市場熱潮與風險檢核",
+      "slide_content": {
+        "headline": "市場熱潮與風險檢核",
+        "points": [
+          "敘事與募資",
+          "產品驗證",
+          "實際使用",
+          "風險"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "cryptocurrency market trading financial charts investment volatility office",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c0_p05",
+      "episode_id": "crypto_king",
+      "chapter": 0,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 5,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "先把書的身分交代清楚。《加密貨幣之王》的英文原名是 Kings of Crypto: One Startup's Quest to Take Cryptocurrency out of Silicon Valley an",
+      "narration_text": "先把書的身分交代清楚。《加密貨幣之王》的英文原名是 Kings of Crypto: One Startup's Quest to Take Cryptocurrency out of Silicon Valley and Onto Wall Street，作者 Jeff John Roberts，是一位長期報導科技、法律與金融議題的記者。全書由 Harvard Business Review Press 出版，二零二零年十二月十五日出版，共二百五十六頁。它屬於商業與科技產業紀實，不是區塊鏈技術教科書，也不是投資操作指南。",
+      "visual_category": "bitcoin_network",
+      "layout": "process_flow",
+      "visual_title": "比特幣網路運作流程",
+      "slide_content": {
+        "headline": "比特幣網路運作流程",
+        "points": [
+          "交易廣播",
+          "節點驗證",
+          "區塊打包",
+          "工作量證明"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "bitcoin mining ASIC data center blockchain node server network close up",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "book_cover",
+        "book_reading_context"
+      ],
+      "asset_status": "existing_anchor_match",
+      "production_note": "已有素材錨點；仍需實際下載、預覽與畫面相關性驗收。"
+    },
+    {
+      "id": "crypto_king_c0_p06",
+      "episode_id": "crypto_king",
+      "chapter": 0,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 6,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "書名副標題其實已經把故事方向講出來了：一家新創公司，試圖把加密貨幣從矽谷帶到華爾街。作者選擇 Coinbase 作為主線，跟著共同創辦人 Brian Armstrong，以及公司內部、產業周邊的關鍵人物，寫出這家公司如何",
+      "narration_text": "書名副標題其實已經把故事方向講出來了：一家新創公司，試圖把加密貨幣從矽谷帶到華爾街。作者選擇 Coinbase 作為主線，跟著共同創辦人 Brian Armstrong，以及公司內部、產業周邊的關鍵人物，寫出這家公司如何在駭客、資金、銀行合作、監管調查和產業內鬥之間求生。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "華爾街投資入口與金融工具",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c0_p07",
+      "episode_id": "crypto_king",
+      "chapter": 0,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 7,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "它的篇章不是單純按照「比特幣、以太坊、ICO、監管」排列知識點，而是分成三個階段：第一部分從地下文化走向內部衝突；第二部分經歷市場繁榮、泡沫和崩跌；第三部分則進入加密寒冬，思考產業的下一步。目錄裡甚至直接出現「Civil",
+      "narration_text": "它的篇章不是單純按照「比特幣、以太坊、ICO、監管」排列知識點，而是分成三個階段：第一部分從地下文化走向內部衝突；第二部分經歷市場繁榮、泡沫和崩跌；第三部分則進入加密寒冬，思考產業的下一步。目錄裡甚至直接出現「Civil War」、「Initial Coin Insanity」和「The Future of Finance」這類標題，讓你看到作者要講的不只是公司成長，而是整個產業的價值觀衝突。",
+      "visual_category": "crypto_industry",
+      "layout": "stakeholder_map",
+      "visual_title": "加密產業與制度關係",
+      "slide_content": {
+        "headline": "加密產業與制度關係",
+        "points": [
+          "公司",
+          "使用者",
+          "銀行／託管",
+          "監管機關"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c0_p08",
+      "episode_id": "crypto_king",
+      "chapter": 0,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 8,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "所以讀這本書，不要只把它當成 Coinbase 的成功傳記。它真正提供的是一個觀察窗口：一間公司要把新技術帶進大眾市場，就必須做出選擇。哪些理想要堅持？哪些規則要接受？哪些商業妥協是必要的？哪些妥協又可能背叛了原本的初衷",
+      "narration_text": "所以讀這本書，不要只把它當成 Coinbase 的成功傳記。它真正提供的是一個觀察窗口：一間公司要把新技術帶進大眾市場，就必須做出選擇。哪些理想要堅持？哪些規則要接受？哪些商業妥協是必要的？哪些妥協又可能背叛了原本的初衷？",
+      "visual_category": "crypto_industry",
+      "layout": "stakeholder_map",
+      "visual_title": "加密產業與制度關係",
+      "slide_content": {
+        "headline": "加密產業與制度關係",
+        "points": [
+          "公司",
+          "使用者",
+          "銀行／託管",
+          "監管機關"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c0_p09",
+      "episode_id": "crypto_king",
+      "chapter": 0,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 9,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "這本書適合想理解加密產業早期歷史、Coinbase 創業過程，以及科技新創如何面對金融制度的讀者。如果你想學會如何操作錢包、研究最新監管規定，或尋找買賣訊號，它就不是那種書。本集會以書中可確認的敘事主線為基礎，再把出版後",
+      "narration_text": "這本書適合想理解加密產業早期歷史、Coinbase 創業過程，以及科技新創如何面對金融制度的讀者。如果你想學會如何操作錢包、研究最新監管規定，或尋找買賣訊號，它就不是那種書。本集會以書中可確認的敘事主線為基礎，再把出版後事件另外標示，不把二零二一年以後的發展假裝成作者當年已經預見。",
+      "visual_category": "self_custody",
+      "layout": "security_checklist",
+      "visual_title": "錢包與資產控制權",
+      "slide_content": {
+        "headline": "錢包與資產控制權",
+        "points": [
+          "控制權",
+          "備份",
+          "簽章",
+          "常見風險"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "hardware cryptocurrency wallet secure seed phrase desk cybersecurity closeup",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c1_p01",
+      "episode_id": "crypto_king",
+      "chapter": 1,
+      "chapter_title": "第一幕：一個理想，為什麼需要一家公司？",
+      "paragraph_index": 1,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "故事的起點，是比特幣提出的那個大膽承諾：價值可以在網路上點對點移動，不必先經過銀行批准。對早期支持者來說，這不只是一種新資產，而是一種對金融權力的重新想像。你不必把帳本交給某一家機構，交易紀錄由網路參與者依照共同規則驗證",
+      "narration_text": "故事的起點，是比特幣提出的那個大膽承諾：價值可以在網路上點對點移動，不必先經過銀行批准。對早期支持者來說，這不只是一種新資產，而是一種對金融權力的重新想像。你不必把帳本交給某一家機構，交易紀錄由網路參與者依照共同規則驗證。",
+      "visual_category": "crypto_industry",
+      "layout": "stakeholder_map",
+      "visual_title": "加密產業與制度關係",
+      "slide_content": {
+        "headline": "加密產業與制度關係",
+        "points": [
+          "公司",
+          "使用者",
+          "銀行／託管",
+          "監管機關"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "bitcoin_network_origin"
+      ],
+      "asset_status": "existing_anchor_match",
+      "production_note": "已有素材錨點；仍需實際下載、預覽與畫面相關性驗收。"
+    },
+    {
+      "id": "crypto_king_c1_p02",
+      "episode_id": "crypto_king",
+      "chapter": 1,
+      "chapter_title": "第一幕：一個理想，為什麼需要一家公司？",
+      "paragraph_index": 2,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "但理想碰到生活，問題馬上出現。一般人不會因為讀完白皮書，就突然懂得管理私鑰。你要買比特幣，得先找到交易管道；要保存它，得理解錢包；要把它換回法幣，又得面對銀行轉帳和身分驗證。技術上可以不依賴銀行，不代表使用者已經能輕鬆離",
+      "narration_text": "但理想碰到生活，問題馬上出現。一般人不會因為讀完白皮書，就突然懂得管理私鑰。你要買比特幣，得先找到交易管道；要保存它，得理解錢包；要把它換回法幣，又得面對銀行轉帳和身分驗證。技術上可以不依賴銀行，不代表使用者已經能輕鬆離開銀行。",
+      "visual_category": "self_custody",
+      "layout": "security_checklist",
+      "visual_title": "錢包與資產控制權",
+      "slide_content": {
+        "headline": "錢包與資產控制權",
+        "points": [
+          "控制權",
+          "備份",
+          "簽章",
+          "常見風險"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "hardware cryptocurrency wallet secure seed phrase desk cybersecurity closeup",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "private_key_user_friction"
+      ],
+      "asset_status": "existing_anchor_match",
+      "production_note": "已有素材錨點；仍需實際下載、預覽與畫面相關性驗收。"
+    },
+    {
+      "id": "crypto_king_c1_p03",
+      "episode_id": "crypto_king",
+      "chapter": 1,
+      "chapter_title": "第一幕：一個理想，為什麼需要一家公司？",
+      "paragraph_index": 3,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "這就是 Coinbase 出現的市場空隙。它在二零一二年成立，最初要解決的問題可以濃縮成一句話：讓比特幣變得更容易使用。這聽起來不像什麼革命宣言，卻可能比喊出「顛覆金融」更重要。因為真正改變使用習慣的，往往不是最宏大的口",
+      "narration_text": "這就是 Coinbase 出現的市場空隙。它在二零一二年成立，最初要解決的問題可以濃縮成一句話：讓比特幣變得更容易使用。這聽起來不像什麼革命宣言，卻可能比喊出「顛覆金融」更重要。因為真正改變使用習慣的，往往不是最宏大的口號，而是把一件原本很難的事，變成一般人願意每天使用的服務。",
+      "visual_category": "crypto_industry",
+      "layout": "stakeholder_map",
+      "visual_title": "加密產業與制度關係",
+      "slide_content": {
+        "headline": "加密產業與制度關係",
+        "points": [
+          "公司",
+          "使用者",
+          "銀行／託管",
+          "監管機關"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c1_p04",
+      "episode_id": "crypto_king",
+      "chapter": 1,
+      "chapter_title": "第一幕：一個理想，為什麼需要一家公司？",
+      "paragraph_index": 4,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "作者把這段創業歷程寫成一連串現實考驗。產品介面只是門面，背後還要有銀行願意接收資金、交易系統能承受流量、客服能回答使用者問題、資產保管有安全流程，公司也要知道自己在哪些地方需要牌照或遵守規則。這些事情都不浪漫，但少了任何",
+      "narration_text": "作者把這段創業歷程寫成一連串現實考驗。產品介面只是門面，背後還要有銀行願意接收資金、交易系統能承受流量、客服能回答使用者問題、資產保管有安全流程，公司也要知道自己在哪些地方需要牌照或遵守規則。這些事情都不浪漫，但少了任何一項，使用者就可能在第一次交易時離開。",
+      "visual_category": "crypto_industry",
+      "layout": "stakeholder_map",
+      "visual_title": "加密產業與制度關係",
+      "slide_content": {
+        "headline": "加密產業與制度關係",
+        "points": [
+          "公司",
+          "使用者",
+          "銀行／託管",
+          "監管機關"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c1_p05",
+      "episode_id": "crypto_king",
+      "chapter": 1,
+      "chapter_title": "第一幕：一個理想，為什麼需要一家公司？",
+      "paragraph_index": 5,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "所以第一個值得記住的論點是：新技術不會只靠技術本身普及。它需要入口、服務、信任和制度接口。比特幣可以設計成不需要中央管理者，但大多數人仍然需要一個能理解、能使用、出了問題知道找誰的入口。本汪講白一點，技術再革命，第一次買",
+      "narration_text": "所以第一個值得記住的論點是：新技術不會只靠技術本身普及。它需要入口、服務、信任和制度接口。比特幣可以設計成不需要中央管理者，但大多數人仍然需要一個能理解、能使用、出了問題知道找誰的入口。本汪講白一點，技術再革命，第一次買幣找不到按鈕，觀眾還是會先革命性地關掉網頁。",
+      "visual_category": "bitcoin_asset",
+      "layout": "evidence",
+      "visual_title": "比特幣資產定位",
+      "slide_content": {
+        "headline": "比特幣資產定位",
+        "points": [
+          "固定供給",
+          "可轉移性",
+          "市場需求",
+          "反方風險"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "bitcoin physical coin digital gold gold bullion cryptocurrency closeup",
+      "visual_treatment": "broll_plus_original_slide",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c1_p06",
+      "episode_id": "crypto_king",
+      "chapter": 1,
+      "chapter_title": "第一幕：一個理想，為什麼需要一家公司？",
+      "paragraph_index": 6,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "這裡也埋下整本書的第一個矛盾：Coinbase 越成功，就越可能成為加密世界裡新的中心。它讓更多人接觸比特幣，同時也集中了一部分使用者、交易和資產保管的權力。去中心化的網路，和中心化的入口，並不是互相排斥，而是可能同時存",
+      "narration_text": "這裡也埋下整本書的第一個矛盾：Coinbase 越成功，就越可能成為加密世界裡新的中心。它讓更多人接觸比特幣，同時也集中了一部分使用者、交易和資產保管的權力。去中心化的網路，和中心化的入口，並不是互相排斥，而是可能同時存在。本喵補一句：門口可以很方便，但別忘了問問，鑰匙到底在誰手上。",
+      "visual_category": "crypto_industry",
+      "layout": "stakeholder_map",
+      "visual_title": "加密產業與制度關係",
+      "slide_content": {
+        "headline": "加密產業與制度關係",
+        "points": [
+          "公司",
+          "使用者",
+          "銀行／託管",
+          "監管機關"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c2_p01",
+      "episode_id": "crypto_king",
+      "chapter": 2,
+      "chapter_title": "第二幕：從「讓比特幣更簡單」到「把公司做大」的代價",
+      "paragraph_index": 1,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "接著看 Brian Armstrong 和 Coinbase 的創業選擇。早期新創最重要的任務，是證明有人真的需要產品。但金融產品和一般社群 App 不一樣：使用者把錢交給你，就不只是測試一個新功能，而是在測試你能不能保",
+      "narration_text": "接著看 Brian Armstrong 和 Coinbase 的創業選擇。早期新創最重要的任務，是證明有人真的需要產品。但金融產品和一般社群 App 不一樣：使用者把錢交給你，就不只是測試一個新功能，而是在測試你能不能保護他的資產。公司成長越快，責任也越重。",
+      "visual_category": "crypto_industry",
+      "layout": "stakeholder_map",
+      "visual_title": "加密產業與制度關係",
+      "slide_content": {
+        "headline": "加密產業與制度關係",
+        "points": [
+          "公司",
+          "使用者",
+          "銀行／託管",
+          "監管機關"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c2_p02",
+      "episode_id": "crypto_king",
+      "chapter": 2,
+      "chapter_title": "第二幕：從「讓比特幣更簡單」到「把公司做大」的代價",
+      "paragraph_index": 2,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "這裡有一個很容易被忽略的商業現實。交易平台的使用者增加，不代表工作只是多開幾台伺服器。你必須處理銀行關係、資金流、身分審查、詐騙、資安事件、客戶申訴和監管要求。每增加一個市場、每增加一種資產、每增加一種服務，都可能帶來新",
+      "narration_text": "這裡有一個很容易被忽略的商業現實。交易平台的使用者增加，不代表工作只是多開幾台伺服器。你必須處理銀行關係、資金流、身分審查、詐騙、資安事件、客戶申訴和監管要求。每增加一個市場、每增加一種資產、每增加一種服務，都可能帶來新的風險和成本。",
+      "visual_category": "crypto_industry",
+      "layout": "stakeholder_map",
+      "visual_title": "加密產業與制度關係",
+      "slide_content": {
+        "headline": "加密產業與制度關係",
+        "points": [
+          "公司",
+          "使用者",
+          "銀行／託管",
+          "監管機關"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "coinbase_security_infrastructure"
+      ],
+      "asset_status": "existing_anchor_match",
+      "production_note": "已有素材錨點；仍需實際下載、預覽與畫面相關性驗收。"
+    },
+    {
+      "id": "crypto_king_c2_p03",
+      "episode_id": "crypto_king",
+      "chapter": 2,
+      "chapter_title": "第二幕：從「讓比特幣更簡單」到「把公司做大」的代價",
+      "paragraph_index": 3,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "作者的敘事也讓我們看到，公司內部不會永遠只有一種聲音。創辦人想要速度和方向，產品團隊想要把體驗做好，交易業務要處理專業客戶，法遵與法律團隊要降低制度風險，投資人則會問公司何時能擴大規模。當這些目標不一致，衝突就不只是個性",
+      "narration_text": "作者的敘事也讓我們看到，公司內部不會永遠只有一種聲音。創辦人想要速度和方向，產品團隊想要把體驗做好，交易業務要處理專業客戶，法遵與法律團隊要降低制度風險，投資人則會問公司何時能擴大規模。當這些目標不一致，衝突就不只是個性不合，而是公司究竟要成為什麼樣的企業。",
+      "visual_category": "investment_risk",
+      "layout": "decision_framework",
+      "visual_title": "長期投資與風險管理",
+      "slide_content": {
+        "headline": "長期投資與風險管理",
+        "points": [
+          "投資假設",
+          "波動承受度",
+          "部位管理",
+          "檢核指標"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "financial portfolio risk management analyst reviewing charts investment planning",
+      "visual_treatment": "original_slide",
+      "existing_asset_ids": [
+        "startup_internal_conflict"
+      ],
+      "asset_status": "existing_anchor_match",
+      "production_note": "已有素材錨點；仍需實際下載、預覽與畫面相關性驗收。"
+    },
+    {
+      "id": "crypto_king_c2_p04",
+      "episode_id": "crypto_king",
+      "chapter": 2,
+      "chapter_title": "第二幕：從「讓比特幣更簡單」到「把公司做大」的代價",
+      "paragraph_index": 4,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "書中第一部分以「從公開秘密到內戰」為題，後面接著「撞破高牆」、「破產危機」、「艱難時刻」和「內戰」。光看這個章節安排，就知道作者沒有把創業寫成一路向上的勵志故事。所謂撞破高牆，背後是新創想進入一個高度受監管、又不完全理解",
+      "narration_text": "書中第一部分以「從公開秘密到內戰」為題，後面接著「撞破高牆」、「破產危機」、「艱難時刻」和「內戰」。光看這個章節安排，就知道作者沒有把創業寫成一路向上的勵志故事。所謂撞破高牆，背後是新創想進入一個高度受監管、又不完全理解新技術的產業；而所謂內戰，提醒我們外部競爭之外，公司內部對方向的分歧同樣可能決定命運。",
+      "visual_category": "crypto_industry",
+      "layout": "stakeholder_map",
+      "visual_title": "加密產業與制度關係",
+      "slide_content": {
+        "headline": "加密產業與制度關係",
+        "points": [
+          "公司",
+          "使用者",
+          "銀行／託管",
+          "監管機關"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c2_p05",
+      "episode_id": "crypto_king",
+      "chapter": 2,
+      "chapter_title": "第二幕：從「讓比特幣更簡單」到「把公司做大」的代價",
+      "paragraph_index": 5,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "這裡可以帶走第二個觀點：創業公司的使命，會在規模擴大後受到考驗。早期大家可以為同一個理想熬夜、冒險；等到公司有員工、有客戶、有投資人、有監管責任，決策就不能只靠創辦人的信念。你要把價值觀變成流程，把承諾變成制度，否則公司",
+      "narration_text": "這裡可以帶走第二個觀點：創業公司的使命，會在規模擴大後受到考驗。早期大家可以為同一個理想熬夜、冒險；等到公司有員工、有客戶、有投資人、有監管責任，決策就不能只靠創辦人的信念。你要把價值觀變成流程，把承諾變成制度，否則公司說的理想，可能只停留在簡報上。",
+      "visual_category": "crypto_industry",
+      "layout": "stakeholder_map",
+      "visual_title": "加密產業與制度關係",
+      "slide_content": {
+        "headline": "加密產業與制度關係",
+        "points": [
+          "公司",
+          "使用者",
+          "銀行／託管",
+          "監管機關"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c2_p06",
+      "episode_id": "crypto_king",
+      "chapter": 2,
+      "chapter_title": "第二幕：從「讓比特幣更簡單」到「把公司做大」的代價",
+      "paragraph_index": 6,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "本汪想追問：如果一家公司為了服務更多人，必須接受更多規則、建立更多控制，這算不算背叛去中心化？我的答案是，不能只看它有沒有中心化，而要看它集中哪些權力、如何使用這些權力，以及使用者有沒有選擇離開的能力。方便不是免費的，信",
+      "narration_text": "本汪想追問：如果一家公司為了服務更多人，必須接受更多規則、建立更多控制，這算不算背叛去中心化？我的答案是，不能只看它有沒有中心化，而要看它集中哪些權力、如何使用這些權力，以及使用者有沒有選擇離開的能力。方便不是免費的，信任也不是喊口號就會出現。",
+      "visual_category": "crypto_industry",
+      "layout": "stakeholder_map",
+      "visual_title": "加密產業與制度關係",
+      "slide_content": {
+        "headline": "加密產業與制度關係",
+        "points": [
+          "公司",
+          "使用者",
+          "銀行／託管",
+          "監管機關"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c2_p07",
+      "episode_id": "crypto_king",
+      "chapter": 2,
+      "chapter_title": "第二幕：從「讓比特幣更簡單」到「把公司做大」的代價",
+      "paragraph_index": 7,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "這就是這本書比一般企業成功學更值得看的地方：它讓你看見一個新產業的制度，是在具體的商業決策和內部衝突裡慢慢長出來的。",
+      "narration_text": "這就是這本書比一般企業成功學更值得看的地方：它讓你看見一個新產業的制度，是在具體的商業決策和內部衝突裡慢慢長出來的。",
+      "visual_category": "self_custody",
+      "layout": "security_checklist",
+      "visual_title": "錢包與資產控制權",
+      "slide_content": {
+        "headline": "錢包與資產控制權",
+        "points": [
+          "控制權",
+          "備份",
+          "簽章",
+          "常見風險"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "hardware cryptocurrency wallet secure seed phrase desk cybersecurity closeup",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c3_p01",
+      "episode_id": "crypto_king",
+      "chapter": 3,
+      "chapter_title": "第三幕：當華爾街敲門，雙方其實都在試探對方",
+      "paragraph_index": 1,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "當 Coinbase 開始擴大規模，故事就不再只發生在矽谷。華爾街開始注意加密貨幣，因為這裡出現新的交易需求、新的資產類別，也可能形成新的金融服務。但華爾街不是看到新技術就會立刻擁抱它。傳統金融機構最在意的是交易對手、資",
+      "narration_text": "當 Coinbase 開始擴大規模，故事就不再只發生在矽谷。華爾街開始注意加密貨幣，因為這裡出現新的交易需求、新的資產類別，也可能形成新的金融服務。但華爾街不是看到新技術就會立刻擁抱它。傳統金融機構最在意的是交易對手、資產保管、流動性、法律責任和聲譽風險。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "華爾街投資入口與金融工具",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "wall_street_arrival"
+      ],
+      "asset_status": "existing_anchor_match",
+      "production_note": "已有素材錨點；仍需實際下載、預覽與畫面相關性驗收。"
+    },
+    {
+      "id": "crypto_king_c3_p02",
+      "episode_id": "crypto_king",
+      "chapter": 3,
+      "chapter_title": "第三幕：當華爾街敲門，雙方其實都在試探對方",
+      "paragraph_index": 2,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "書中第二部分有一個很有畫面感的轉折，章節直接叫做「華爾街來敲門」。作者透過 Coinbase 與傳統金融圈的接觸，呈現兩種文化的差異。矽谷新創習慣先做出產品，再快速修正；華爾街則會先問流程、責任和風險誰承擔。對新創來說，",
+      "narration_text": "書中第二部分有一個很有畫面感的轉折，章節直接叫做「華爾街來敲門」。作者透過 Coinbase 與傳統金融圈的接觸，呈現兩種文化的差異。矽谷新創習慣先做出產品，再快速修正；華爾街則會先問流程、責任和風險誰承擔。對新創來說，這些問題可能像一道道阻礙；對金融機構來說，沒有答案就不能把客戶資產放進去。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "華爾街投資入口與金融工具",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "institutional_market_data"
+      ],
+      "asset_status": "existing_anchor_match",
+      "production_note": "已有素材錨點；仍需實際下載、預覽與畫面相關性驗收。"
+    },
+    {
+      "id": "crypto_king_c3_p03",
+      "episode_id": "crypto_king",
+      "chapter": 3,
+      "chapter_title": "第三幕：當華爾街敲門，雙方其實都在試探對方",
+      "paragraph_index": 3,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "這種碰撞不是誰比較先進，而是雙方對失敗的定義不同。軟體產品出錯，可能更新版本；金融服務出錯，可能讓客戶失去資產，甚至引發法律責任。金融機構的保守，有時確實會拖慢創新，但它也源自一個現實：金融系統的錯誤，成本可能由完全不知",
+      "narration_text": "這種碰撞不是誰比較先進，而是雙方對失敗的定義不同。軟體產品出錯，可能更新版本；金融服務出錯，可能讓客戶失去資產，甚至引發法律責任。金融機構的保守，有時確實會拖慢創新，但它也源自一個現實：金融系統的錯誤，成本可能由完全不知情的客戶承擔。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "華爾街投資入口與金融工具",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c3_p04",
+      "episode_id": "crypto_king",
+      "chapter": 3,
+      "chapter_title": "第三幕：當華爾街敲門，雙方其實都在試探對方",
+      "paragraph_index": 4,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "書中也把鏡頭放在 Coinbase 的專業交易服務和機構客戶。這些業務意味著公司不只服務第一次買比特幣的散戶，也得面對更成熟的交易者與資金管理者。當服務對象改變，產品要求就會改變：報價、流動性、交易穩定性、資產保管和內控",
+      "narration_text": "書中也把鏡頭放在 Coinbase 的專業交易服務和機構客戶。這些業務意味著公司不只服務第一次買比特幣的散戶，也得面對更成熟的交易者與資金管理者。當服務對象改變，產品要求就會改變：報價、流動性、交易穩定性、資產保管和內控，都不再只是加分項，而是客戶願不願意合作的基本條件。",
+      "visual_category": "crypto_industry",
+      "layout": "stakeholder_map",
+      "visual_title": "加密產業與制度關係",
+      "slide_content": {
+        "headline": "加密產業與制度關係",
+        "points": [
+          "公司",
+          "使用者",
+          "銀行／託管",
+          "監管機關"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c3_p05",
+      "episode_id": "crypto_king",
+      "chapter": 3,
+      "chapter_title": "第三幕：當華爾街敲門，雙方其實都在試探對方",
+      "paragraph_index": 5,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "所以這一幕的關鍵不是「華爾街終於承認比特幣」，而是加密公司開始發現，要讓機構使用自己的服務，就必須接受機構對可信度的檢驗。反過來，傳統金融也得學習一種沒有單一發行者、全天候運作、跨境流通的新型資產。",
+      "narration_text": "所以這一幕的關鍵不是「華爾街終於承認比特幣」，而是加密公司開始發現，要讓機構使用自己的服務，就必須接受機構對可信度的檢驗。反過來，傳統金融也得學習一種沒有單一發行者、全天候運作、跨境流通的新型資產。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "華爾街投資入口與金融工具",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c3_p06",
+      "episode_id": "crypto_king",
+      "chapter": 3,
+      "chapter_title": "第三幕：當華爾街敲門，雙方其實都在試探對方",
+      "paragraph_index": 6,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "這帶出第三個觀點：金融創新不只是在舊系統外面蓋一套新系統，也可能是新舊系統彼此改造。當加密公司追求機構客戶，它會學習傳統金融的治理；當傳統機構研究區塊鏈，它也可能重新思考資產如何移轉和結算。真正的改變，常常發生在雙方都不",
+      "narration_text": "這帶出第三個觀點：金融創新不只是在舊系統外面蓋一套新系統，也可能是新舊系統彼此改造。當加密公司追求機構客戶，它會學習傳統金融的治理；當傳統機構研究區塊鏈，它也可能重新思考資產如何移轉和結算。真正的改變，常常發生在雙方都不得不調整的地方。",
+      "visual_category": "bitcoin_network",
+      "layout": "process_flow",
+      "visual_title": "比特幣網路運作流程",
+      "slide_content": {
+        "headline": "比特幣網路運作流程",
+        "points": [
+          "交易廣播",
+          "節點驗證",
+          "區塊打包",
+          "工作量證明"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "bitcoin mining ASIC data center blockchain node server network close up",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c4_p01",
+      "episode_id": "crypto_king",
+      "chapter": 4,
+      "chapter_title": "第四幕：以太坊、ICO 與泡沫，熱潮最容易掩蓋什麼？",
+      "paragraph_index": 1,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "接下來，市場不再只有比特幣。以太坊帶來智能合約的想像，讓區塊鏈不只記錄價值轉移，也能承載程式化的規則和應用。這讓整個產業的故事突然變大：不只是數位貨幣，還可能有新的募資方式、新的網路服務和新的資產形式。",
+      "narration_text": "接下來，市場不再只有比特幣。以太坊帶來智能合約的想像，讓區塊鏈不只記錄價值轉移，也能承載程式化的規則和應用。這讓整個產業的故事突然變大：不只是數位貨幣，還可能有新的募資方式、新的網路服務和新的資產形式。",
+      "visual_category": "bitcoin_network",
+      "layout": "process_flow",
+      "visual_title": "比特幣網路運作流程",
+      "slide_content": {
+        "headline": "比特幣網路運作流程",
+        "points": [
+          "交易廣播",
+          "節點驗證",
+          "區塊打包",
+          "工作量證明"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "bitcoin mining ASIC data center blockchain node server network close up",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "ethereum_smart_contracts"
+      ],
+      "asset_status": "existing_anchor_match",
+      "production_note": "已有素材錨點；仍需實際下載、預覽與畫面相關性驗收。"
+    },
+    {
+      "id": "crypto_king_c4_p02",
+      "episode_id": "crypto_king",
+      "chapter": 4,
+      "chapter_title": "第四幕：以太坊、ICO 與泡沫，熱潮最容易掩蓋什麼？",
+      "paragraph_index": 2,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "但市場故事變大，投機也會跟著變大。二零一七年前後，ICO 熱潮讓許多團隊可以透過發行代幣募資。這個模式有創新的一面：專案能在早期向支持者募集資金，也能設計代幣作為網路使用或治理的一部分。問題是，當市場情緒高漲，募資速度可",
+      "narration_text": "但市場故事變大，投機也會跟著變大。二零一七年前後，ICO 熱潮讓許多團隊可以透過發行代幣募資。這個模式有創新的一面：專案能在早期向支持者募集資金，也能設計代幣作為網路使用或治理的一部分。問題是，當市場情緒高漲，募資速度可能跑在產品和治理之前。白皮書寫得漂亮，不代表程式已經完成；代幣有一個名字，也不代表它真的需要存在。",
+      "visual_category": "market_cycles",
+      "layout": "funnel",
+      "visual_title": "市場熱潮與風險檢核",
+      "slide_content": {
+        "headline": "市場熱潮與風險檢核",
+        "points": [
+          "敘事與募資",
+          "產品驗證",
+          "實際使用",
+          "風險"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "cryptocurrency market trading financial charts investment volatility office",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "ico_market_frenzy"
+      ],
+      "asset_status": "existing_anchor_match",
+      "production_note": "已有素材錨點；仍需實際下載、預覽與畫面相關性驗收。"
+    },
+    {
+      "id": "crypto_king_c4_p03",
+      "episode_id": "crypto_king",
+      "chapter": 4,
+      "chapter_title": "第四幕：以太坊、ICO 與泡沫，熱潮最容易掩蓋什麼？",
+      "paragraph_index": 3,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "作者把這一段命名為「Initial Coin Insanity」，也就是代幣發行狂熱。這個標題本身就帶著批判意味：當每個人都急著把想法變成代幣，市場就可能忘記追問最基本的事。這個專案解決什麼問題？誰會使用？為什麼需要區塊",
+      "narration_text": "作者把這一段命名為「Initial Coin Insanity」，也就是代幣發行狂熱。這個標題本身就帶著批判意味：當每個人都急著把想法變成代幣，市場就可能忘記追問最基本的事。這個專案解決什麼問題？誰會使用？為什麼需要區塊鏈？代幣和產品之間有什麼必要關係？如果沒有持續使用者，募到的錢最後要靠什麼創造價值？本喵的問題很簡單：白皮書可以寫得像史詩，產品總不能還在施工中吧？",
+      "visual_category": "bitcoin_network",
+      "layout": "process_flow",
+      "visual_title": "比特幣網路運作流程",
+      "slide_content": {
+        "headline": "比特幣網路運作流程",
+        "points": [
+          "交易廣播",
+          "節點驗證",
+          "區塊打包",
+          "工作量證明"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "bitcoin mining ASIC data center blockchain node server network close up",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c4_p04",
+      "episode_id": "crypto_king",
+      "chapter": 4,
+      "chapter_title": "第四幕：以太坊、ICO 與泡沫，熱潮最容易掩蓋什麼？",
+      "paragraph_index": 4,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "這裡我要特別提醒：不是所有 ICO 都是詐騙，也不是所有代幣專案都沒有技術價值。真正要批判的是一種把募資當成產品、把價格當成驗證、把社群熱度當成商業模式的心態。市場越熱，越需要有人問冷靜的問題。本汪認真提醒：募資成功不是",
+      "narration_text": "這裡我要特別提醒：不是所有 ICO 都是詐騙，也不是所有代幣專案都沒有技術價值。真正要批判的是一種把募資當成產品、把價格當成驗證、把社群熱度當成商業模式的心態。市場越熱，越需要有人問冷靜的問題。本汪認真提醒：募資成功不是畢業證書，頂多只是拿到一張開始寫作業的通知單。",
+      "visual_category": "market_cycles",
+      "layout": "funnel",
+      "visual_title": "市場熱潮與風險檢核",
+      "slide_content": {
+        "headline": "市場熱潮與風險檢核",
+        "points": [
+          "敘事與募資",
+          "產品驗證",
+          "實際使用",
+          "風險"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "cryptocurrency market trading financial charts investment volatility office",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c4_p05",
+      "episode_id": "crypto_king",
+      "chapter": 4,
+      "chapter_title": "第四幕：以太坊、ICO 與泡沫，熱潮最容易掩蓋什麼？",
+      "paragraph_index": 5,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "書的第二部分把「繁榮、泡沫、崩跌」放在同一個敘事裡，因為作者要我們看到它們不是三件無關的事。繁榮時，資金和注意力快速湧入；泡沫時，估值開始脫離實際使用；崩跌時，才知道哪些團隊有真正的產品、哪些公司有現金和紀律、哪些只是靠",
+      "narration_text": "書的第二部分把「繁榮、泡沫、崩跌」放在同一個敘事裡，因為作者要我們看到它們不是三件無關的事。繁榮時，資金和注意力快速湧入；泡沫時，估值開始脫離實際使用；崩跌時，才知道哪些團隊有真正的產品、哪些公司有現金和紀律、哪些只是靠下一輪資金續命。",
+      "visual_category": "market_cycles",
+      "layout": "funnel",
+      "visual_title": "市場熱潮與風險檢核",
+      "slide_content": {
+        "headline": "市場熱潮與風險檢核",
+        "points": [
+          "敘事與募資",
+          "產品驗證",
+          "實際使用",
+          "風險"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "cryptocurrency market trading financial charts investment volatility office",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c4_p06",
+      "episode_id": "crypto_king",
+      "chapter": 4,
+      "chapter_title": "第四幕：以太坊、ICO 與泡沫，熱潮最容易掩蓋什麼？",
+      "paragraph_index": 6,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "對 Coinbase 來說，這種市場週期也不是旁觀者的故事。交易熱度能帶來收入和新使用者，但市場過熱也會帶來系統壓力、客服壓力和外界期待。當價格下跌，收入和市場信心可能一起降溫。公司不能只在牛市證明自己會成長，還得在寒冬",
+      "narration_text": "對 Coinbase 來說，這種市場週期也不是旁觀者的故事。交易熱度能帶來收入和新使用者，但市場過熱也會帶來系統壓力、客服壓力和外界期待。當價格下跌，收入和市場信心可能一起降溫。公司不能只在牛市證明自己會成長，還得在寒冬證明自己能活下來。",
+      "visual_category": "crypto_industry",
+      "layout": "stakeholder_map",
+      "visual_title": "加密產業與制度關係",
+      "slide_content": {
+        "headline": "加密產業與制度關係",
+        "points": [
+          "公司",
+          "使用者",
+          "銀行／託管",
+          "監管機關"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c4_p07",
+      "episode_id": "crypto_king",
+      "chapter": 4,
+      "chapter_title": "第四幕：以太坊、ICO 與泡沫，熱潮最容易掩蓋什麼？",
+      "paragraph_index": 7,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "所以第四個觀點是：技術有前景，不等於每個商業模式都有前景；市場有流動性，不等於產品有需求。這本書提醒我們，把技術、代幣、公司和價格拆開來看。它們會互相影響，但不是同一件事。",
+      "narration_text": "所以第四個觀點是：技術有前景，不等於每個商業模式都有前景；市場有流動性，不等於產品有需求。這本書提醒我們，把技術、代幣、公司和價格拆開來看。它們會互相影響，但不是同一件事。",
+      "visual_category": "market_cycles",
+      "layout": "funnel",
+      "visual_title": "市場熱潮與風險檢核",
+      "slide_content": {
+        "headline": "市場熱潮與風險檢核",
+        "points": [
+          "敘事與募資",
+          "產品驗證",
+          "實際使用",
+          "風險"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "cryptocurrency market trading financial charts investment volatility office",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c5_p01",
+      "episode_id": "crypto_king",
+      "chapter": 5,
+      "chapter_title": "第五幕：監管者走進來，真正的問題是誰要為風險負責？",
+      "paragraph_index": 1,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "當市場規模變大，監管者就不可能只站在場外看。對監管機關來說，問題不是比特幣的理念好不好，而是有人提供交易、保管或金融服務時，客戶的錢由誰負責？風險有沒有揭露？交易紀錄能不能查？出現詐欺或資產損失時，誰要承擔責任？",
+      "narration_text": "當市場規模變大，監管者就不可能只站在場外看。對監管機關來說，問題不是比特幣的理念好不好，而是有人提供交易、保管或金融服務時，客戶的錢由誰負責？風險有沒有揭露？交易紀錄能不能查？出現詐欺或資產損失時，誰要承擔責任？",
+      "visual_category": "crypto_industry",
+      "layout": "stakeholder_map",
+      "visual_title": "加密產業與制度關係",
+      "slide_content": {
+        "headline": "加密產業與制度關係",
+        "points": [
+          "公司",
+          "使用者",
+          "銀行／託管",
+          "監管機關"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "regulation_scales"
+      ],
+      "asset_status": "existing_anchor_match",
+      "production_note": "已有素材錨點；仍需實際下載、預覽與畫面相關性驗收。"
+    },
+    {
+      "id": "crypto_king_c5_p02",
+      "episode_id": "crypto_king",
+      "chapter": 5,
+      "chapter_title": "第五幕：監管者走進來，真正的問題是誰要為風險負責？",
+      "paragraph_index": 2,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "書中有一個章節叫「Uncle Sam Comes Calling」，意思就是政府機關開始正式敲門。這段故事的重要性在於，監管不再是創業者簡報最後一頁的小字，而是直接影響公司能不能繼續提供服務、能不能和銀行合作、能不能取得",
+      "narration_text": "書中有一個章節叫「Uncle Sam Comes Calling」，意思就是政府機關開始正式敲門。這段故事的重要性在於，監管不再是創業者簡報最後一頁的小字，而是直接影響公司能不能繼續提供服務、能不能和銀行合作、能不能取得機構客戶信任的核心問題。",
+      "visual_category": "crypto_industry",
+      "layout": "stakeholder_map",
+      "visual_title": "加密產業與制度關係",
+      "slide_content": {
+        "headline": "加密產業與制度關係",
+        "points": [
+          "公司",
+          "使用者",
+          "銀行／託管",
+          "監管機關"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "government_oversight"
+      ],
+      "asset_status": "existing_anchor_match",
+      "production_note": "已有素材錨點；仍需實際下載、預覽與畫面相關性驗收。"
+    },
+    {
+      "id": "crypto_king_c5_p03",
+      "episode_id": "crypto_king",
+      "chapter": 5,
+      "chapter_title": "第五幕：監管者走進來，真正的問題是誰要為風險負責？",
+      "paragraph_index": 3,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "加密產業常批評規則不清楚、舊法規不適合新技術，這些批評有值得討論的地方。但監管者也有一個無法迴避的責任：當企業把產品賣給一般大眾，就不能只用「技術很新」來免除保護客戶的義務。創新可以挑戰規則，但不能把所有風險都丟給使用者",
+      "narration_text": "加密產業常批評規則不清楚、舊法規不適合新技術，這些批評有值得討論的地方。但監管者也有一個無法迴避的責任：當企業把產品賣給一般大眾，就不能只用「技術很新」來免除保護客戶的義務。創新可以挑戰規則，但不能把所有風險都丟給使用者。",
+      "visual_category": "crypto_industry",
+      "layout": "stakeholder_map",
+      "visual_title": "加密產業與制度關係",
+      "slide_content": {
+        "headline": "加密產業與制度關係",
+        "points": [
+          "公司",
+          "使用者",
+          "銀行／託管",
+          "監管機關"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c5_p04",
+      "episode_id": "crypto_king",
+      "chapter": 5,
+      "chapter_title": "第五幕：監管者走進來，真正的問題是誰要為風險負責？",
+      "paragraph_index": 4,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "這裡也要回到書中的另一個主題：信任。比特幣想用公開規則降低對單一機構的信任需求；但當使用者透過交易平台買賣和保管資產，他們又必須相信平台的內控、資安和公司治理。信任沒有消失，只是從銀行轉移到協議、程式、交易平台和監管制度",
+      "narration_text": "這裡也要回到書中的另一個主題：信任。比特幣想用公開規則降低對單一機構的信任需求；但當使用者透過交易平台買賣和保管資產，他們又必須相信平台的內控、資安和公司治理。信任沒有消失，只是從銀行轉移到協議、程式、交易平台和監管制度之間。",
+      "visual_category": "crypto_industry",
+      "layout": "stakeholder_map",
+      "visual_title": "加密產業與制度關係",
+      "slide_content": {
+        "headline": "加密產業與制度關係",
+        "points": [
+          "公司",
+          "使用者",
+          "銀行／託管",
+          "監管機關"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c5_p05",
+      "episode_id": "crypto_king",
+      "chapter": 5,
+      "chapter_title": "第五幕：監管者走進來，真正的問題是誰要為風險負責？",
+      "paragraph_index": 5,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "那麼，中心化平台是不是違背加密貨幣精神？這個問題沒有一句口號就能回答。你可以選擇自己管理私鑰，也可以使用平台提供的託管服務；但每一種選擇都要清楚知道權限在哪裡、風險由誰承擔、出事時有沒有救濟。真正成熟的市場，不是宣稱自己",
+      "narration_text": "那麼，中心化平台是不是違背加密貨幣精神？這個問題沒有一句口號就能回答。你可以選擇自己管理私鑰，也可以使用平台提供的託管服務；但每一種選擇都要清楚知道權限在哪裡、風險由誰承擔、出事時有沒有救濟。真正成熟的市場，不是宣稱自己完全沒有風險，而是把風險說清楚並承擔責任。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "華爾街投資入口與金融工具",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c5_p06",
+      "episode_id": "crypto_king",
+      "chapter": 5,
+      "chapter_title": "第五幕：監管者走進來，真正的問題是誰要為風險負責？",
+      "paragraph_index": 6,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "這也是作者把創業故事寫成產業故事的原因。Coinbase 面對的不是單純的法規障礙，而是整個加密產業必須回答的問題：如果你希望一般人和大型機構使用你的服務，你願不願意接受更高的透明度、治理要求和責任？",
+      "narration_text": "這也是作者把創業故事寫成產業故事的原因。Coinbase 面對的不是單純的法規障礙，而是整個加密產業必須回答的問題：如果你希望一般人和大型機構使用你的服務，你願不願意接受更高的透明度、治理要求和責任？",
+      "visual_category": "crypto_industry",
+      "layout": "stakeholder_map",
+      "visual_title": "加密產業與制度關係",
+      "slide_content": {
+        "headline": "加密產業與制度關係",
+        "points": [
+          "公司",
+          "使用者",
+          "銀行／託管",
+          "監管機關"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c6_p01",
+      "episode_id": "crypto_king",
+      "chapter": 6,
+      "chapter_title": "第六幕：寒冬之後，留下來的才是產業真正的考題",
+      "paragraph_index": 1,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "書的最後一部分叫做「從加密寒冬走向加密未來」。這個安排很重要，因為作者沒有在泡沫破裂時就結束故事。市場降溫後，問題變成：當投機熱度退去，哪些人還願意留下來？哪些產品仍然有人使用？哪些公司有能力調整組織、控制成本，並繼續投",
+      "narration_text": "書的最後一部分叫做「從加密寒冬走向加密未來」。這個安排很重要，因為作者沒有在泡沫破裂時就結束故事。市場降溫後，問題變成：當投機熱度退去，哪些人還願意留下來？哪些產品仍然有人使用？哪些公司有能力調整組織、控制成本，並繼續投資基礎設施？",
+      "visual_category": "market_cycles",
+      "layout": "funnel",
+      "visual_title": "市場熱潮與風險檢核",
+      "slide_content": {
+        "headline": "市場熱潮與風險檢核",
+        "points": [
+          "敘事與募資",
+          "產品驗證",
+          "實際使用",
+          "風險"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "cryptocurrency market trading financial charts investment volatility office",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c6_p02",
+      "episode_id": "crypto_king",
+      "chapter": 6,
+      "chapter_title": "第六幕：寒冬之後，留下來的才是產業真正的考題",
+      "paragraph_index": 2,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "這時候，產業內部的權力關係也會重新洗牌。牛市裡，每個人都可以講自己的願景；寒冬裡，公司必須決定有限資源要放在哪裡。是繼續追求快速擴張，還是先把安全和合規做好？是服務更多散戶，還是爭取機構客戶？是把公司做成交易入口，還是把",
+      "narration_text": "這時候，產業內部的權力關係也會重新洗牌。牛市裡，每個人都可以講自己的願景；寒冬裡，公司必須決定有限資源要放在哪裡。是繼續追求快速擴張，還是先把安全和合規做好？是服務更多散戶，還是爭取機構客戶？是把公司做成交易入口，還是把它變成更廣泛的金融基礎設施？這些選擇會決定它下一階段的樣子。",
+      "visual_category": "bitcoin_network",
+      "layout": "process_flow",
+      "visual_title": "比特幣網路運作流程",
+      "slide_content": {
+        "headline": "比特幣網路運作流程",
+        "points": [
+          "交易廣播",
+          "節點驗證",
+          "區塊打包",
+          "工作量證明"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "bitcoin mining ASIC data center blockchain node server network close up",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c6_p03",
+      "episode_id": "crypto_king",
+      "chapter": 6,
+      "chapter_title": "第六幕：寒冬之後，留下來的才是產業真正的考題",
+      "paragraph_index": 3,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "作者在書末把視角拉回「金融的未來」。這不是說比特幣已經取代銀行，也不是宣告加密貨幣從此不再有泡沫。更值得思考的是，區塊鏈和加密資產是否能在某些環節提供新的選擇，例如資產移轉、交易接入、託管方式或跨境流通。哪些應用能真正降",
+      "narration_text": "作者在書末把視角拉回「金融的未來」。這不是說比特幣已經取代銀行，也不是宣告加密貨幣從此不再有泡沫。更值得思考的是，區塊鏈和加密資產是否能在某些環節提供新的選擇，例如資產移轉、交易接入、託管方式或跨境流通。哪些應用能真正降低成本、提高透明度，哪些只是把舊的投機包裝成新名詞，還需要時間驗證。",
+      "visual_category": "bitcoin_network",
+      "layout": "process_flow",
+      "visual_title": "比特幣網路運作流程",
+      "slide_content": {
+        "headline": "比特幣網路運作流程",
+        "points": [
+          "交易廣播",
+          "節點驗證",
+          "區塊打包",
+          "工作量證明"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "bitcoin mining ASIC data center blockchain node server network close up",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "global_finance_future",
+        "financial_network_transformation"
+      ],
+      "asset_status": "existing_anchor_match",
+      "production_note": "已有素材錨點；仍需實際下載、預覽與畫面相關性驗收。"
+    },
+    {
+      "id": "crypto_king_c6_p04",
+      "episode_id": "crypto_king",
+      "chapter": 6,
+      "chapter_title": "第六幕：寒冬之後，留下來的才是產業真正的考題",
+      "paragraph_index": 4,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "出版後的歷史也提供一個重要註腳：Coinbase 在二零二一年四月於 Nasdaq 直接上市。這是本書出版之後的事件，不是原書敘事的一部分。它讓我們看到，當年試圖把加密貨幣帶進華爾街的公司，後來自己也成為公開市場的一員。",
+      "narration_text": "出版後的歷史也提供一個重要註腳：Coinbase 在二零二一年四月於 Nasdaq 直接上市。這是本書出版之後的事件，不是原書敘事的一部分。它讓我們看到，當年試圖把加密貨幣帶進華爾街的公司，後來自己也成為公開市場的一員。但上市不代表監管問題已經解決，更不代表所有加密資產都得到認可；它只是故事繼續往前走的一個節點。",
+      "visual_category": "bitcoin_network",
+      "layout": "process_flow",
+      "visual_title": "比特幣網路運作流程",
+      "slide_content": {
+        "headline": "比特幣網路運作流程",
+        "points": [
+          "交易廣播",
+          "節點驗證",
+          "區塊打包",
+          "工作量證明"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "bitcoin mining ASIC data center blockchain node server network close up",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "122230-724743694_medium"
+      ],
+      "asset_status": "existing_anchor_match",
+      "production_note": "已有素材錨點；仍需實際下載、預覽與畫面相關性驗收。"
+    },
+    {
+      "id": "crypto_king_c6_p05",
+      "episode_id": "crypto_king",
+      "chapter": 6,
+      "chapter_title": "第六幕：寒冬之後，留下來的才是產業真正的考題",
+      "paragraph_index": 5,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "如果把全書濃縮成一句話，我會說：加密貨幣的歷史，不只是新技術如何挑戰舊金融，也是新創公司如何在追求規模的過程中，重新面對權力、信任和責任。技術能打開新的可能性，但要讓可能性成為長期服務，還得靠制度、組織和使用者願意相信它",
+      "narration_text": "如果把全書濃縮成一句話，我會說：加密貨幣的歷史，不只是新技術如何挑戰舊金融，也是新創公司如何在追求規模的過程中，重新面對權力、信任和責任。技術能打開新的可能性，但要讓可能性成為長期服務，還得靠制度、組織和使用者願意相信它。",
+      "visual_category": "money_history",
+      "layout": "timeline",
+      "visual_title": "貨幣制度與價值演變",
+      "slide_content": {
+        "headline": "貨幣制度與價值演變",
+        "points": [
+          "歷史節點",
+          "制度變化",
+          "優勢",
+          "限制"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "Book2"
+      ],
+      "asset_status": "existing_anchor_match",
+      "production_note": "已有素材錨點；仍需實際下載、預覽與畫面相關性驗收。"
+    },
+    {
+      "id": "crypto_king_c6_p06",
+      "episode_id": "crypto_king",
+      "chapter": 6,
+      "chapter_title": "第六幕：寒冬之後，留下來的才是產業真正的考題",
+      "paragraph_index": 6,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "而這也是讀完這本書，我認為最值得帶走的三個問題。第一，產品到底解決了什麼真實問題？第二，公司掌握了使用者哪些權力，又如何受到約束？第三，當市場熱度消失，它還有沒有持續存在的理由？這三個問題不只可以拿來看 Coinbase",
+      "narration_text": "而這也是讀完這本書，我認為最值得帶走的三個問題。第一，產品到底解決了什麼真實問題？第二，公司掌握了使用者哪些權力，又如何受到約束？第三，當市場熱度消失，它還有沒有持續存在的理由？這三個問題不只可以拿來看 Coinbase，也可以拿來檢查今天任何一家加密公司或任何一個熱門專案。",
+      "visual_category": "crypto_industry",
+      "layout": "stakeholder_map",
+      "visual_title": "加密產業與制度關係",
+      "slide_content": {
+        "headline": "加密產業與制度關係",
+        "points": [
+          "公司",
+          "使用者",
+          "銀行／託管",
+          "監管機關"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c6_p07",
+      "episode_id": "crypto_king",
+      "chapter": 6,
+      "chapter_title": "第六幕：寒冬之後，留下來的才是產業真正的考題",
+      "paragraph_index": 7,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "最後給這本書一個定位。它不是一本教你買哪個幣的書，而是一部以 Coinbase 為主線的加密產業創業紀實。它最有價值的地方，是把抽象的產業口號放回真實人物和商業選擇裡：創業者如何突破障礙、公司如何處理內部衝突、資金如何改",
+      "narration_text": "最後給這本書一個定位。它不是一本教你買哪個幣的書，而是一部以 Coinbase 為主線的加密產業創業紀實。它最有價值的地方，是把抽象的產業口號放回真實人物和商業選擇裡：創業者如何突破障礙、公司如何處理內部衝突、資金如何改變市場、監管如何重新定義遊戲規則。",
+      "visual_category": "crypto_industry",
+      "layout": "stakeholder_map",
+      "visual_title": "加密產業與制度關係",
+      "slide_content": {
+        "headline": "加密產業與制度關係",
+        "points": [
+          "公司",
+          "使用者",
+          "銀行／託管",
+          "監管機關"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c6_p08",
+      "episode_id": "crypto_king",
+      "chapter": 6,
+      "chapter_title": "第六幕：寒冬之後，留下來的才是產業真正的考題",
+      "paragraph_index": 8,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "如果你是剛接觸加密貨幣，這本書能幫你理解產業早期為什麼會出現 Coinbase，以及一般人如何從少數技術玩家走進加密市場。如果你已經在市場裡一段時間，它則值得你重新思考：我們常說去中心化、自由和金融革命，但當資產真的交到",
+      "narration_text": "如果你是剛接觸加密貨幣，這本書能幫你理解產業早期為什麼會出現 Coinbase，以及一般人如何從少數技術玩家走進加密市場。如果你已經在市場裡一段時間，它則值得你重新思考：我們常說去中心化、自由和金融革命，但當資產真的交到平台手上時，我們有沒有看清楚權力和責任？",
+      "visual_category": "money_history",
+      "layout": "timeline",
+      "visual_title": "貨幣制度與價值演變",
+      "slide_content": {
+        "headline": "貨幣制度與價值演變",
+        "points": [
+          "歷史節點",
+          "制度變化",
+          "優勢",
+          "限制"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c6_p09",
+      "episode_id": "crypto_king",
+      "chapter": 6,
+      "chapter_title": "第六幕：寒冬之後，留下來的才是產業真正的考題",
+      "paragraph_index": 9,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "本喵的讀後提醒是：不要只記得誰在牛市賺到錢，也要記得誰在寒冬裡還願意把產品做好。真正值得研究的，不只是價格曲線，而是曲線背後的公司、制度和人。",
+      "narration_text": "本喵的讀後提醒是：不要只記得誰在牛市賺到錢，也要記得誰在寒冬裡還願意把產品做好。真正值得研究的，不只是價格曲線，而是曲線背後的公司、制度和人。",
+      "visual_category": "crypto_industry",
+      "layout": "stakeholder_map",
+      "visual_title": "加密產業與制度關係",
+      "slide_content": {
+        "headline": "加密產業與制度關係",
+        "points": [
+          "公司",
+          "使用者",
+          "銀行／託管",
+          "監管機關"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c6_p10",
+      "episode_id": "crypto_king",
+      "chapter": 6,
+      "chapter_title": "第六幕：寒冬之後，留下來的才是產業真正的考題",
+      "paragraph_index": 10,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "那今天就把問題留給大家：你認為加密貨幣走向主流，最大的代價是什麼？是必須接受監管、必須依賴中心化入口，還是市場熱潮讓原本的理想變了形？歡迎留言分享你的看法。",
+      "narration_text": "那今天就把問題留給大家：你認為加密貨幣走向主流，最大的代價是什麼？是必須接受監管、必須依賴中心化入口，還是市場熱潮讓原本的理想變了形？歡迎留言分享你的看法。",
+      "visual_category": "money_history",
+      "layout": "timeline",
+      "visual_title": "貨幣制度與價值演變",
+      "slide_content": {
+        "headline": "貨幣制度與價值演變",
+        "points": [
+          "歷史節點",
+          "制度變化",
+          "優勢",
+          "限制"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c6_p11",
+      "episode_id": "crypto_king",
+      "chapter": 6,
+      "chapter_title": "第六幕：寒冬之後，留下來的才是產業真正的考題",
+      "paragraph_index": 11,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "如果你喜歡這種把一本書講成一段產業故事、再從故事裡拆出觀點的深度分享，記得按讚、訂閱《幣看深潛》，也歡迎推薦下一本想聽的書。",
+      "narration_text": "如果你喜歡這種把一本書講成一段產業故事、再從故事裡拆出觀點的深度分享，記得按讚、訂閱《幣看深潛》，也歡迎推薦下一本想聽的書。",
+      "visual_category": "crypto_industry",
+      "layout": "stakeholder_map",
+      "visual_title": "加密產業與制度關係",
+      "slide_content": {
+        "headline": "加密產業與制度關係",
+        "points": [
+          "公司",
+          "使用者",
+          "銀行／託管",
+          "監管機關"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c6_p12",
+      "episode_id": "crypto_king",
+      "chapter": 6,
+      "chapter_title": "第六幕：寒冬之後，留下來的才是產業真正的考題",
+      "paragraph_index": 12,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "這裡是《幣看深潛》，我是比特汪。",
+      "narration_text": "這裡是《幣看深潛》，我是比特汪。",
+      "visual_category": "market_cycles",
+      "layout": "funnel",
+      "visual_title": "市場熱潮與風險檢核",
+      "slide_content": {
+        "headline": "市場熱潮與風險檢核",
+        "points": [
+          "敘事與募資",
+          "產品驗證",
+          "實際使用",
+          "風險"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "cryptocurrency market trading financial charts investment volatility office",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_king_c6_p13",
+      "episode_id": "crypto_king",
+      "chapter": 6,
+      "chapter_title": "第六幕：寒冬之後，留下來的才是產業真正的考題",
+      "paragraph_index": 13,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "我是以太喵。我們下集見！",
+      "narration_text": "我是以太喵。我們下集見！",
+      "visual_category": "quantum_security",
+      "layout": "risk_matrix",
+      "visual_title": "密碼學安全與量子風險",
+      "slide_content": {
+        "headline": "密碼學安全與量子風險",
+        "points": [
+          "攻擊條件",
+          "受影響的密碼學",
+          "遷移狀態",
+          "不可誇大的結論"
+        ],
+        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+      },
+      "broll_query": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    }
+  ]
+}
