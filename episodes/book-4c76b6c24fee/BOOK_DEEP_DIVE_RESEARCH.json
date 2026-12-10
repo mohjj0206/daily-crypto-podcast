@@ -34,7 +34,8 @@
       "claim": "博客來商品頁列示本書作者 Zac W、Dave C，出版社知果文化，出版日期 2026-06-20，ISBN 9786269791491；定價 NT$480、頁面優惠價 NT$360（價格會變動）。",
       "classification": "book_catalog_metadata",
       "source_ids": [
-        "books_com_tw"
+        "books_com_tw",
+        "sanmin_catalog"
       ]
     },
     {
@@ -136,7 +137,7 @@
       "id": "bis_tokenisation_2025",
       "title": "BIS Annual Economic Report 2025: The next-generation monetary and financial system",
       "publisher": "Bank for International Settlements",
-      "url": "https://www.bis.org/publ/arpdf/ar2025e3.htm",
+      "url": "https://www.bis.org/media-releases/20250624-next-generation-monetary-and-financial-system-takes-shape-based-tokenised-unified-ledger-bis",
       "source_type": "international_policy_research",
       "used_for": [
         "代幣化資產",
@@ -169,6 +170,20 @@
         "目前未有公開實際破解證據的報導"
       ],
       "limitations": "新聞報導；不可將同期價格變動全數歸因於單一消息，也不可視為技術安全審計。"
+    },
+    {
+      "id": "sanmin_catalog",
+      "title": "三民網路書店：下一輪財富浪潮：加密貨幣投資全解析",
+      "publisher": "三民網路書店",
+      "url": "https://www.sanmin.com.tw/product/index/015605838",
+      "source_type": "book_catalog_cross_check",
+      "used_for": [
+        "ISBN",
+        "頁數",
+        "作者",
+        "出版社"
+      ],
+      "limitations": "商品目錄資料；出版日期與其他零售通路標示略有差異，以博客來書籍頁為本集採用日期。"
     }
   ],
   "fact_check_notes": [
@@ -182,6 +197,7 @@
     "2025 年 GENIUS Act 與 2026 年 Federal Reserve 研究屬本書出版後的政策更新，不得冒稱為作者原書已涵蓋內容。",
     "量子運算是密碼學長期風險與遷移議題；截至本集研究基準日，所引用報導未提供公開證據證明比特幣已遭實際量子破解。",
     "市場價格下跌與量子安全消息同期發生，不代表全部跌幅都由量子消息造成；避免使用單一因果解釋。",
-    "本集的投資研究框架屬主持人整理與評論，不構成個別資產買賣建議。"
+    "本集的投資研究框架屬主持人整理與評論，不構成個別資產買賣建議。",
+    "零售通路對出版日的標示有差異：博客來列 2026-06-20，三民列 2026-07-13；本集採用博客來商品頁日期，並保留來源差異，不將日期當成書籍論點。"
   ]
 }
