@@ -198,7 +198,7 @@ def _find_candidate(query: str, used_keys: set[str], fallback_query: str = "") -
         candidates = []
         for media_type in ("video", "image"):
             candidates.extend(media_asset_library.find_assets(
-                search_query, media_type=media_type, orientation="horizontal", limit=20
+                search_query, media_type=media_type, orientation="horizontal", limit=8
             ))
         candidates.sort(key=lambda item: (
             item.get("asset_key") in used_keys,
