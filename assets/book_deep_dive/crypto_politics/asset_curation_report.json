@@ -1,0 +1,35 @@
+{
+  "episode_id": "crypto_politics",
+  "mode": "missing_only",
+  "paragraph_count": 99,
+  "assigned_count": 85,
+  "approved_count": 71,
+  "new_count": 71,
+  "missing_count": 14,
+  "missing_paragraph_ids": [
+    "crypto_politics_c0_p01",
+    "crypto_politics_c0_p05",
+    "crypto_politics_c0_p06",
+    "crypto_politics_c3_p04",
+    "crypto_politics_c4_p08",
+    "crypto_politics_c5_p04",
+    "crypto_politics_c5_p06",
+    "crypto_politics_c5_p08",
+    "crypto_politics_c6_p03",
+    "crypto_politics_c6_p04",
+    "crypto_politics_c6_p05",
+    "crypto_politics_c6_p10",
+    "crypto_politics_c6_p13",
+    "crypto_politics_c6_p15"
+  ],
+  "manifest": "assets/book_deep_dive/crypto_politics/assets.json",
+  "visual_plan": "assets/book_deep_dive/crypto_politics/paragraph_visual_plan.json",
+  "library": {
+    "assets": 274,
+    "videos": 183,
+    "images": 91,
+    "bytes": 255092820
+  },
+  "pixabay_videos_collected": 0,
+  "wikimedia_commons_collected": 0
+}
