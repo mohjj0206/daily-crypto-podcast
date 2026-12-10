@@ -604,7 +604,10 @@ class BookDeepDivePreflightTests(unittest.TestCase):
                 "timeline_allocated_count": 0, "final_rendered_count": 0,
                 "unused_after_acceptance_count": 15,
                 "render_event_count": 20, "scene_lifecycle_event_count": 9,
-                "assets": [],
+                "assets": [
+                    {"asset_id": "selected-1", "accepted": True, "timeline_allocated_seconds": 0},
+                    {"asset_id": "selected-2", "accepted": True, "timeline_allocated_seconds": 4},
+                ],
             }
         })
         self.assertEqual(result["status"], "review_required")
@@ -612,6 +615,8 @@ class BookDeepDivePreflightTests(unittest.TestCase):
         self.assertEqual(result["downloaded_asset_count"], 22)
         self.assertEqual(result["timeline_allocated_asset_count"], 0)
         self.assertEqual(result["final_rendered_asset_count"], 0)
+        self.assertEqual(result["accepted_but_unallocated_asset_count"], 1)
+        self.assertEqual(result["accepted_but_unallocated_assets"][0]["asset_id"], "selected-1")
         self.assertEqual(result["reason"], "insufficient_rendered_broll_assets")
 
 
