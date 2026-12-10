@@ -1,0 +1,204 @@
+name: Book Deep Dive Auto Asset Curation
+
+on:
+  workflow_dispatch:
+    inputs:
+      episode_id:
+        description: "Episode ID from episodes/catalog.json"
+        required: true
+        type: string
+      mode:
+        description: "missing_only preserves all existing assets; refresh_auto replaces only AI-generated entries"
+        required: true
+        default: missing_only
+        type: choice
+        options:
+          - missing_only
+          - refresh_auto
+  push:
+    branches: [main]
+    paths:
+      - "episodes/*/BOOK_DEEP_DIVE_SCRIPT.TXT"
+
+concurrency:
+  group: book-deep-dive-assets-${{ github.event.inputs.episode_id || github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  packages: read
+
+jobs:
+  curate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    container:
+      image: ghcr.io/mohjj0206/daily-crypto-podcast:production
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve episode and mode
+        id: target
+        env:
+          INPUT_EPISODE_ID: ${{ inputs.episode_id }}
+          INPUT_MODE: ${{ inputs.mode }}
+        run: |
+          set -euo pipefail
+          if [ -n "$INPUT_EPISODE_ID" ]; then
+            episode_id="$INPUT_EPISODE_ID"
+          else
+            episode_id="$(git diff-tree --no-commit-id --name-only -r "$GITHUB_SHA" | sed -n 's#^episodes/\([^/]*\)/BOOK_DEEP_DIVE_SCRIPT\.TXT$#\1#p' | head -n 1)"
+          fi
+          if [ -z "$episode_id" ]; then
+            echo "::error::無法從觸發事件解析 Episode ID。"
+            exit 1
+          fi
+          python scripts/book_deep_dive_catalog.py --list | python -c 'import json,sys; d=json.load(sys.stdin); e=sys.argv[1]; assert any(x.get("episode_id")==e for x in d.get("episodes",[])), "Episode ID 不在 catalog: "+e' "$episode_id"
+          mode="${INPUT_MODE:-missing_only}"
+          echo "episode_id=$episode_id" >> "$GITHUB_OUTPUT"
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "本次自動補素材：$episode_id ($mode)"
+
+      - name: Restore encrypted shared media library
+        uses: actions/cache/restore@v4
+        with:
+          path: .asset-library-cache/
+          key: media-library-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            media-library-v1-${{ runner.os }}-
+
+      - name: Unlock shared media library
+        env:
+          ASSET_LIBRARY_KEY: ${{ secrets.ASSET_LIBRARY_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p .asset-library-cache assets/media_library assets/coin_icons
+          if [ -z "$ASSET_LIBRARY_KEY" ]; then
+            echo "::error::未設定 ASSET_LIBRARY_KEY，拒絕以非持久方式完成素材策展。"
+            exit 1
+          fi
+          if [ -s .asset-library-cache/library.tar.gz.enc ] && [ -s .asset-library-cache/library.tar.gz.enc.hmac ]; then
+            expected="$(cat .asset-library-cache/library.tar.gz.enc.hmac)"
+            actual="$(openssl dgst -sha256 -hmac "$ASSET_LIBRARY_KEY" .asset-library-cache/library.tar.gz.enc | awk '{print $NF}')"
+            if [ "$expected" != "$actual" ]; then
+              echo "::error::素材庫完整性驗證失敗；停止以免覆蓋既有素材。"
+              exit 1
+            fi
+            openssl enc -d -aes-256-cbc -pbkdf2 -in .asset-library-cache/library.tar.gz.enc -out .asset-library-cache/library.tar.gz -pass env:ASSET_LIBRARY_KEY
+            tar -xzf .asset-library-cache/library.tar.gz -C .
+            rm -f .asset-library-cache/library.tar.gz
+          else
+            echo "::notice::目前沒有共用素材快取，將直接採集並建立第一版。"
+          fi
+
+      - name: Restore OpenCLIP model cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .cache/torch
+            .cache/huggingface
+          key: clip-vit-b32-laion-v1-${{ runner.os }}
+          restore-keys: |
+            clip-vit-b32-laion-v1-
+
+      - name: Curate every narration paragraph
+        id: curation
+        env:
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          TORCH_HOME: ${{ github.workspace }}/.cache/torch
+          HF_HOME: ${{ github.workspace }}/.cache/huggingface
+          BROLL_MAX_IMAGE_API_REQUESTS: "64"
+          BROLL_MAX_IMAGE_SCORES: "220"
+          BROLL_MAX_DOWNLOADS: "120"
+          BROLL_MAX_SECONDS: "1800"
+          EPISODE_ID: ${{ steps.target.outputs.episode_id }}
+          CURATION_MODE: ${{ steps.target.outputs.mode }}
+        run: |
+          set -euo pipefail
+          python scripts/book_deep_dive_asset_curation.py --episode-id "$EPISODE_ID" --mode "$CURATION_MODE" --max-new 120 | tee book_deep_dive_asset_curation.log
+
+      - name: Export browser preview index
+        run: |
+          set -euo pipefail
+          python scripts/export_media_library_index.py --output-dir media-library-index
+
+      - name: Pack encrypted shared media library
+        id: pack
+        if: ${{ always() }}
+        env:
+          ASSET_LIBRARY_KEY: ${{ secrets.ASSET_LIBRARY_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p .asset-library-cache
+          if [ -d assets/media_library/catalog ]; then
+            rm -f .asset-library-cache/library.tar.gz .asset-library-cache/library.tar.gz.enc .asset-library-cache/library.tar.gz.enc.hmac
+            tar -czf .asset-library-cache/library.tar.gz assets/media_library assets/coin_icons
+            openssl enc -aes-256-cbc -pbkdf2 -salt -in .asset-library-cache/library.tar.gz -out .asset-library-cache/library.tar.gz.enc -pass env:ASSET_LIBRARY_KEY
+            openssl dgst -sha256 -hmac "$ASSET_LIBRARY_KEY" .asset-library-cache/library.tar.gz.enc | awk '{print $NF}' > .asset-library-cache/library.tar.gz.enc.hmac
+            rm -f .asset-library-cache/library.tar.gz
+            echo "encrypted=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Save encrypted shared media library
+        if: ${{ success() && steps.pack.outputs.encrypted == 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: .asset-library-cache/
+          key: media-library-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Commit episode asset manifest and paragraph plans
+        if: ${{ success() }}
+        env:
+          EPISODE_ID: ${{ steps.target.outputs.episode_id }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "assets/book_deep_dive/$EPISODE_ID/assets.json" "assets/book_deep_dive/$EPISODE_ID/paragraph_visual_plan.json" "assets/book_deep_dive/$EPISODE_ID/asset_curation_report.json"
+          if git diff --cached --quiet; then
+            echo "素材設定沒有變更，不需提交。"
+          else
+            git commit -m "Auto-curate Book Deep Dive assets for $EPISODE_ID"
+            git push origin HEAD:main
+          fi
+
+      - name: Upload media library index and curation report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: media-library-index
+          path: |
+            media-library-index/
+            book_deep_dive_asset_curation.log
+            assets/book_deep_dive/${{ steps.target.outputs.episode_id }}/asset_curation_report.json
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Publish curation coverage summary
+        if: ${{ always() }}
+        env:
+          EPISODE_ID: ${{ steps.target.outputs.episode_id }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          path = Path("assets/book_deep_dive") / os.environ.get("EPISODE_ID", "") / "asset_curation_report.json"
+          if path.is_file():
+              data = json.loads(path.read_text(encoding="utf-8"))
+              print("## Book Deep Dive 逐段素材補齊結果")
+              print(f"- 集數：{data.get('episode_id')}")
+              print(f"- 口播段落：{data.get('paragraph_count')}")
+              print(f"- 已有／新增素材：{data.get('assigned_count')}（本次新增 {data.get('new_count')}）")
+              print(f"- 尚待補素材：{data.get('missing_count')}")
+              for item in data.get("missing_paragraph_ids", []):
+                  print("- 待補：" + item)
+          PY
