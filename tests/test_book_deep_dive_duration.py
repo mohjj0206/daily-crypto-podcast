@@ -107,6 +107,34 @@ class BookDeepDiveDurationTests(unittest.TestCase):
         self.assertFalse(any("不應單獨保留" in line for line in added_lines))
         self.assertLessEqual(added, 220)
 
+    def test_invalid_ai_supplement_is_rejected_and_retried(self):
+        responses = iter([
+            {"additions": [{
+                "section": "第一幕：測試章節",
+                "dialogue": [
+                    {"speaker": "A", "text": "太短"},
+                    {"speaker": "B", "text": "這段也太短"},
+                ],
+            }]},
+            {"additions": [{
+                "section": "第一幕：測試章節",
+                "dialogue": [
+                    {"speaker": "A", "text": "補充具體背景、研究證據與分析限制，並說明這些資訊如何影響本集討論的核心問題。" * 2},
+                    {"speaker": "B", "text": "從另一個角度檢視這項主張，區分已知事實、合理推論，以及目前仍缺乏證據的部分。" * 2},
+                ],
+            }]},
+        ])
+        script, report = prepare_duration_script(
+            BASE, {"book": {}, "claims": [], "sources": []},
+            generator=lambda _prompt: next(responses), max_attempts=2,
+            min_final_seconds=1080, target_final_seconds=1200,
+            max_final_seconds=1320,
+        )
+        self.assertGreater(len(script), len(BASE))
+        self.assertEqual(report["supplement_attempts"][0]["status"], "rejected")
+        self.assertIn("至少 60 字", report["supplement_attempts"][0]["reason"])
+        self.assertEqual(report["supplement_attempts"][1]["status"], "accepted")
+
     def test_supplement_prompt_states_non_negotiable_cap(self):
         prompt = _supplement_prompt(BASE, {}, 500, 520)
         self.assertIn("硬性上限 520 個字元", prompt)
