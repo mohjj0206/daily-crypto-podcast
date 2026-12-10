@@ -194,7 +194,9 @@ CINEMATIC_STORY_CSS = r"""
   background:rgba(3,10,24,.42)!important; backdrop-filter:blur(4px);
 }
 @keyframes bookManualImageWindow { 0%,100% { opacity:0; } 3%,97% { opacity:1; } }
-.book-manual-image-window { animation-fill-mode:both!important; }\n.manual-visual-stack { position:relative!important; width:100%; height:100%; min-width:0; min-height:0; overflow:hidden; }\n.manual-visual-stack > .visual-panel { position:absolute!important; inset:0!important; width:100%!important; height:100%!important; min-height:0!important; opacity:0; }
+.book-manual-image-window { animation-fill-mode:both!important; }
+.manual-visual-stack { position:relative!important; width:100%; height:100%; min-width:0; min-height:0; overflow:hidden; }
+.manual-visual-stack > .visual-panel { position:absolute!important; inset:0!important; width:100%!important; height:100%!important; min-height:0!important; opacity:0; }
 .book-manual-image-window.book-manual-image--left { order:-1; }
 .book-manual-image-window.book-manual-fit-cover .visual-panel__media img,
 .book-manual-image-window.book-manual-fit-cover .visual-panel__media video { object-fit:cover!important; }
