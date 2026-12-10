@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "episode_id": "crypto_king",
-  "research_as_of": "2026-12-09",
+  "research_as_of": "2026-12-10",
   "book": {
     "title_zh": "加密貨幣之王：從矽谷到華爾街，虛擬貨幣如何顛覆金融秩序",
     "title_original": "Kings of Crypto: One Startup's Quest to Take Cryptocurrency out of Silicon Valley and Onto Wall Street",
@@ -10,7 +10,7 @@
     "publication_date": "2020-12-15",
     "pages": 256,
     "isbn": "9781647820190",
-    "editorial_focus": "以 Coinbase 的創業與成長為主要敘事線，觀察加密貨幣產業如何由小眾實驗走向主流金融。"
+    "editorial_focus": "以 Coinbase 的創業與成長為故事主線，透過公司內部衝突、華爾街接觸、監管壓力、ICO 泡沫與加密寒冬，分析加密產業如何在去中心化理想與主流金融制度之間尋找位置。"
   },
   "editorial_policy": {
     "format": "book_deep_dive",
@@ -61,6 +61,35 @@
       "classification": "historical_interpretation",
       "source_ids": [
         "federal_reserve_bitcoin"
+      ]
+    },
+    {
+      "claim": "本書全書分為三個部分：從早期加密圈走向內部衝突、從市場繁榮走向泡沫與崩跌、再到加密寒冬與金融未來；目錄包含 Ethereum、華爾街、監管機關、ICO 與 Coinbase 內部衝突等章節。",
+      "classification": "publisher_catalog_table_of_contents",
+      "source_ids": [
+        "oreilly_contents"
+      ]
+    },
+    {
+      "claim": "出版社簡介將本書定位為追蹤 Coinbase 從 Y Combinator 新創走向加密產業重要平台的紀實，核心人物包括 Brian Armstrong，並涉及駭客、政府調查與華爾街接觸。",
+      "classification": "publisher_description",
+      "source_ids": [
+        "hbr_book",
+        "oreilly_book"
+      ]
+    },
+    {
+      "claim": "Publishers Weekly 書評指出 Coinbase 於 2012 年以讓比特幣更容易使用為使命起步，並描述其在 2017 年成長、2018 年加密寒冬中持續營運的歷程。",
+      "classification": "independent_book_review",
+      "source_ids": [
+        "publishers_weekly"
+      ]
+    },
+    {
+      "claim": "Jeff John Roberts 在 Fortune 刊出的原書節錄，描寫 Coinbase 早期員工 Adam White 與傳統金融機構 Cantor Fitzgerald 接觸時的文化落差。",
+      "classification": "author_book_excerpt",
+      "source_ids": [
+        "fortune_book_excerpt"
       ]
     }
   ],
@@ -128,6 +157,42 @@
         "直接上市的公開申報背景"
       ],
       "limitations": "SEC 公司申報索引；正式引用應以對應申報文件內容為準。"
+    },
+    {
+      "id": "oreilly_contents",
+      "title": "Kings of Crypto — Table of Contents",
+      "publisher": "O'Reilly",
+      "url": "https://www.oreilly.com/library/view/kings-of-crypto/9781647820190/Text/05_Contents.html",
+      "source_type": "book_catalog_table_of_contents",
+      "used_for": [
+        "全書三部分結構",
+        "章節主題：早期產業衝突、Ethereum、華爾街、監管、ICO、加密寒冬與金融未來"
+      ],
+      "limitations": "僅用於確認目錄與敘事結構，不推定章節內未公開細節。"
+    },
+    {
+      "id": "publishers_weekly",
+      "title": "Kings of Crypto — Publishers Weekly Review",
+      "publisher": "Publishers Weekly",
+      "url": "https://www.publishersweekly.com/9781647820183",
+      "source_type": "independent_book_review",
+      "used_for": [
+        "Coinbase 2012 年創立及讓比特幣更容易使用的使命",
+        "2017 年公司成長與 2018 年加密寒冬的評論性概述"
+      ],
+      "limitations": "書評為第三方評論摘要，不等同原書全文。"
+    },
+    {
+      "id": "fortune_book_excerpt",
+      "title": "Wall Street culture clash: When Coinbase met Cantor Fitzgerald",
+      "publisher": "Fortune / Jeff John Roberts",
+      "url": "https://www.fortune.com/2020/12/03/kings-of-crypto-book-excerpt-jeff-john-roberts-coinbase-cantor-fitzgerald/",
+      "source_type": "author_book_excerpt",
+      "used_for": [
+        "Coinbase 早期員工 Adam White",
+        "Coinbase 與 Cantor Fitzgerald 接觸時的矽谷／華爾街文化差異"
+      ],
+      "limitations": "原書節錄僅涵蓋特定場景，不據此推論全書所有人物或事件。"
     }
   ],
   "fact_check_notes": [
