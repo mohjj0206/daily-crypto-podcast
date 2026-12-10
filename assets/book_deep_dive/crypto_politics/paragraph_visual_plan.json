@@ -610,8 +610,8 @@
       "existing_asset_ids": [
         "ep02_gold_bullion"
       ],
-      "asset_status": "existing_anchor_match",
-      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+      "asset_status": "asset_candidate_pending_download",
+      "production_note": "已找到對應 Pixabay 單支影片頁面；渲染前仍須由官方 API 取得 MP4、核對 metadata 並通過視覺驗收。"
     },
     {
       "id": "crypto_politics_c1_p05",
@@ -649,8 +649,8 @@
       "existing_asset_ids": [
         "ep02_fiat_currency"
       ],
-      "asset_status": "existing_anchor_match",
-      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+      "asset_status": "asset_candidate_pending_download",
+      "production_note": "已找到對應 Pixabay 單支影片頁面；渲染前仍須由官方 API 取得 MP4、核對 metadata 並通過視覺驗收。"
     },
     {
       "id": "crypto_politics_c1_p06",
@@ -683,9 +683,11 @@
       },
       "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
-      "asset_status": "visual_plan_only",
-      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+      "existing_asset_ids": [
+        "ep02_dollar_currency_closeup"
+      ],
+      "asset_status": "asset_candidate_pending_download",
+      "production_note": "已找到對應 Pixabay 單支影片頁面；渲染前仍須由官方 API 取得 MP4、核對 metadata 並通過視覺驗收。"
     },
     {
       "id": "crypto_politics_c1_p07",
@@ -720,9 +722,11 @@
       },
       "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
-      "asset_status": "visual_plan_only",
-      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+      "existing_asset_ids": [
+        "ep02_gold_cash_comparison"
+      ],
+      "asset_status": "asset_candidate_pending_download",
+      "production_note": "已找到對應 Pixabay 單支影片頁面；渲染前仍須由官方 API 取得 MP4、核對 metadata 並通過視覺驗收。"
     },
     {
       "id": "crypto_politics_c1_p08",
@@ -1108,8 +1112,8 @@
       "existing_asset_ids": [
         "ep02_blockchain_network"
       ],
-      "asset_status": "existing_anchor_match",
-      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+      "asset_status": "asset_candidate_pending_download",
+      "production_note": "已找到對應 Pixabay 單支影片頁面；渲染前仍須由官方 API 取得 MP4、核對 metadata 並通過視覺驗收。"
     },
     {
       "id": "crypto_politics_c2_p05",
@@ -1147,8 +1151,8 @@
       "existing_asset_ids": [
         "ep02_bitcoin_mining"
       ],
-      "asset_status": "existing_anchor_match",
-      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+      "asset_status": "asset_candidate_pending_download",
+      "production_note": "已找到對應 Pixabay 單支影片頁面；渲染前仍須由官方 API 取得 MP4、核對 metadata 並通過視覺驗收。"
     },
     {
       "id": "crypto_politics_c2_p06",
@@ -1219,9 +1223,11 @@
       },
       "broll_query": "bitcoin mining ASIC data center blockchain node server network close up",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
-      "asset_status": "visual_plan_only",
-      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+      "existing_asset_ids": [
+        "ep02_blockchain_data_network"
+      ],
+      "asset_status": "asset_candidate_pending_download",
+      "production_note": "已找到對應 Pixabay 單支影片頁面；渲染前仍須由官方 API 取得 MP4、核對 metadata 並通過視覺驗收。"
     },
     {
       "id": "crypto_politics_c2_p08",
@@ -1678,8 +1684,8 @@
       "existing_asset_ids": [
         "ep02_wall_street_market"
       ],
-      "asset_status": "existing_anchor_match",
-      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+      "asset_status": "asset_candidate_pending_download",
+      "production_note": "已找到對應 Pixabay 單支影片頁面；渲染前仍須由官方 API 取得 MP4、核對 metadata 並通過視覺驗收。"
     },
     {
       "id": "crypto_politics_c3_p02",
@@ -1750,9 +1756,11 @@
       },
       "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
-      "asset_status": "visual_plan_only",
-      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+      "existing_asset_ids": [
+        "ep02_institutional_market_analytics"
+      ],
+      "asset_status": "asset_candidate_pending_download",
+      "production_note": "已找到對應 Pixabay 單支影片頁面；渲染前仍須由官方 API 取得 MP4、核對 metadata 並通過視覺驗收。"
     },
     {
       "id": "crypto_politics_c3_p04",
@@ -2154,8 +2162,8 @@
       "existing_asset_ids": [
         "ep02_digital_gold"
       ],
-      "asset_status": "existing_anchor_match",
-      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+      "asset_status": "asset_candidate_pending_download",
+      "production_note": "已找到對應 Pixabay 單支影片頁面；渲染前仍須由官方 API 取得 MP4、核對 metadata 並通過視覺驗收。"
     },
     {
       "id": "crypto_politics_c4_p02",
@@ -2225,9 +2233,11 @@
       },
       "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
-      "asset_status": "visual_plan_only",
-      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+      "existing_asset_ids": [
+        "ep02_bitcoin_coin_detail"
+      ],
+      "asset_status": "asset_candidate_pending_download",
+      "production_note": "已找到對應 Pixabay 單支影片頁面；渲染前仍須由官方 API 取得 MP4、核對 metadata 並通過視覺驗收。"
     },
     {
       "id": "crypto_politics_c4_p04",
@@ -2616,8 +2626,8 @@
       "existing_asset_ids": [
         "ep02_crypto_wallet"
       ],
-      "asset_status": "existing_anchor_match",
-      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+      "asset_status": "asset_candidate_pending_download",
+      "production_note": "已找到對應 Pixabay 單支影片頁面；渲染前仍須由官方 API 取得 MP4、核對 metadata 並通過視覺驗收。"
     },
     {
       "id": "crypto_politics_c5_p03",
@@ -3070,8 +3080,8 @@
       "existing_asset_ids": [
         "ep02_market_risk"
       ],
-      "asset_status": "existing_anchor_match",
-      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+      "asset_status": "asset_candidate_pending_download",
+      "production_note": "已找到對應 Pixabay 單支影片頁面；渲染前仍須由官方 API 取得 MP4、核對 metadata 並通過視覺驗收。"
     },
     {
       "id": "crypto_politics_c6_p03",
@@ -3246,8 +3256,8 @@
       "existing_asset_ids": [
         "ep02_security_infrastructure"
       ],
-      "asset_status": "existing_anchor_match",
-      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+      "asset_status": "asset_candidate_pending_download",
+      "production_note": "已找到對應 Pixabay 單支影片頁面；渲染前仍須由官方 API 取得 MP4、核對 metadata 並通過視覺驗收。"
     },
     {
       "id": "crypto_politics_c6_p08",
