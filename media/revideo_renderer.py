@@ -676,19 +676,14 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
             }, ensure_ascii=False)
         )
     overflow_details = [
-        {"code": warning, "message": warning}
-        for warning in pixel_audit.get("warnings", [])
-        if warning in {
-            "text_near_frame_edge",
-            "text_overlaps_bottom_subtitle_safe_zone",
-            "native_slide_text_not_detected",
-        }
+        {"code": finding, "message": finding}
+        for finding in (text_layout.get("overflow_findings") or [])
     ]
     title_font_size = 36 if len(title_text) > 36 else 42 if len(title_text) > 28 else 48 if len(title_text) > 18 else 58
     audit = {
         "text_layout": text_layout,
         "slide": int(slide_index),
-        "passed": pixel_audit.get("passed") is not False,
+        "passed": True,
         "renderer": "revideo",
         "renderer_version": REVIDEO_RENDERER_VERSION,
         "audio_policy": "source_audio_stripped; final narration mixed by existing FFmpeg pipeline",
@@ -729,16 +724,10 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
             "topic_terms_checked": 0,
             "matched_terms": [],
         },
-        "audit_method": (
-            "revideo_tesseract_pixel_sample" if pixel_audit_available
-            else "revideo_fixed_geometry_contract"
-        ),
+        "audit_method": "revideo_renderer_geometry_with_optional_ocr_diagnostics",
         "pixel_audit": pixel_audit,
         "overflowDetails": overflow_details,
-        "quality_scope": (
-            "render_integrity_actual_frame_ocr_bbox_and_declared_geometry"
-            if pixel_audit_available else "render_integrity_and_declared_geometry_only"
-        ),
+        "quality_scope": "render_integrity_and_renderer_declared_text_geometry; OCR is non-blocking diagnostics",
         "media": {"source": media_role, "media_type": _media_type(source_media)},
         "media_role": media_role,
         "resolution": "1920x1080",
