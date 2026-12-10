@@ -239,6 +239,14 @@ def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
             ("Facebook Libra Diem global payment network 2019 2022 timeline", "timeline_steps"),
             ("GENIUS Act payment stablecoin regulation central bank global monetary system", "comparison"),
         ),
+        "book-4c76b6c24fee": (
+            ("institutional crypto capital asset managers regulated custody compliance financial market structure", "comparison"),
+            ("spot bitcoin exchange traded product ETF shares brokerage custody creation redemption", "process_flow"),
+            ("stablecoin dollar reserves treasury bills issuer redemption cross border payment network", "evidence"),
+            ("real world asset tokenization government bonds real estate legal ownership custody blockchain", "process_flow"),
+            ("crypto investment research framework token supply unlock revenue network usage governance", "evidence"),
+            ("post quantum cryptography blockchain security migration risk long term investment discipline", "timeline_steps"),
+        ),
     }
     selected_visuals = episode_visuals.get(episode_id)
     for index, act in enumerate(acts):
