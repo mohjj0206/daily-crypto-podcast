@@ -358,6 +358,31 @@ def _validate_renderer_package(
         return audit
 
 
+def _audit_paragraph_asset_coverage(package: dict, episode_id: str) -> dict:
+    from scripts.book_deep_dive_paragraph_assets import _paragraphs, _covered
+
+    manifest_path = ROOT / "assets" / "book_deep_dive" / episode_id / "assets.json"
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        entries = manifest.get("assets") or []
+    except (OSError, json.JSONDecodeError):
+        entries = []
+    paragraphs = _paragraphs(package)
+    missing = [
+        {"chapter": item["chapter"], "paragraph_index": item["paragraph_index"],
+         "speaker": item["speaker"], "text": item["text"][:240]}
+        for item in paragraphs if not _covered(entries, item)
+    ]
+    return {
+        "episode_id": episode_id,
+        "total_paragraphs": len(paragraphs),
+        "covered_paragraphs": len(paragraphs) - len(missing),
+        "missing_count": len(missing),
+        "missing": missing,
+        "coverage_ratio": round((len(paragraphs) - len(missing)) / len(paragraphs), 4) if paragraphs else 0,
+    }
+
+
 def prepare() -> tuple[dict, dict]:
     if not SCRIPT_PATH.is_file() or not RESEARCH_PATH.is_file():
         raise FileNotFoundError("缺少 BOOK_DEEP_DIVE_SCRIPT.TXT 或 BOOK_DEEP_DIVE_RESEARCH.json")

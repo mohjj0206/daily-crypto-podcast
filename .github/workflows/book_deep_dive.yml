@@ -115,6 +115,7 @@ jobs:
           BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS: ${{ inputs.target_minutes == '40' && '2400' || '1200' }}
           BOOK_DEEP_DIVE_MIN_DURATION_SECONDS: ${{ inputs.target_minutes == '40' && '2160' || '600' }}
           BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS: ${{ inputs.target_minutes == '40' && '2128.5' || '568.5' }}
+          BOOK_DEEP_DIVE_REQUIRE_PARAGRAPH_ASSETS: 'true'
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
