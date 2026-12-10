@@ -13,7 +13,6 @@ class BookDeepDiveBrandingContractTests(unittest.TestCase):
 
     def test_original_minimal_story_audio_is_preserved_without_duplicate_music(self):
         source = Path("media/book_deep_dive_branding.py").read_text(encoding="utf-8")
-        self.assertIn('" -c:a copy"', source.replace("-c:a copy", '" -c:a copy"') if False else source)
         self.assertIn('"-c:a", "copy"', source)
         self.assertIn('"0:a?"', source)
         self.assertIn("exact Mini Story audio stream", source)
