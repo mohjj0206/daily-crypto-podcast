@@ -43,26 +43,35 @@ def audit_revideo_pixels(video_path, duration_seconds, *, media_role="native",
         return result
     try:
         duration = max(0.0, float(duration_seconds or 0.0))
-        # Audit a stable interior frame, not the final 80 ms. Revideo scenes
-        # may still be transitioning or clipping an animated element at the
-        # last frame; that transient must not decide whether the whole scene
-        # is publishable. The frame is sampled at 50% of the actual duration.
-        timestamp = max(0.0, duration * 0.5)
-        result["sample_timestamp_seconds"] = round(timestamp, 3)
+        # A single midpoint misses text that appears during reveal/transition.
+        # Inspect three stable interior frames and aggregate the worst evidence.
+        sample_times = sorted(set(
+            round(max(0.0, min(duration, duration * ratio)), 3)
+            for ratio in (0.20, 0.50, 0.80)
+        ))
+        result["sample_timestamp_seconds"] = sample_times[1] if sample_times else 0.0
+        result["sample_timestamps_seconds"] = sample_times
+        rows = []
+        per_frame_boxes = []
         with tempfile.TemporaryDirectory(prefix="revideo_pixel_audit_") as directory:
-            frame = os.path.join(directory, "frame.png")
-            subprocess.run(
-                ["ffmpeg", "-v", "error", "-ss", f"{timestamp:.3f}",
-                 "-i", video_path, "-frames:v", "1", "-vf",
-                 f"scale={int(width)}:{int(height)}", frame],
-                check=True, capture_output=True, timeout=30,
-            )
-            completed = subprocess.run(
-                ["tesseract", frame, "stdout", "-l", "chi_tra+eng",
-                 "--psm", "11", "tsv"],
-                check=True, capture_output=True, text=True, timeout=45,
-            )
-        rows = csv.DictReader(io.StringIO(completed.stdout), delimiter="\t")
+            for sample_index, timestamp in enumerate(sample_times):
+                frame = os.path.join(directory, f"frame_{sample_index}.png")
+                subprocess.run(
+                    ["ffmpeg", "-v", "error", "-ss", f"{timestamp:.3f}",
+                     "-i", video_path, "-frames:v", "1", "-vf",
+                     f"scale={int(width)}:{int(height)}", frame],
+                    check=True, capture_output=True, timeout=30,
+                )
+                completed = subprocess.run(
+                    ["tesseract", frame, "stdout", "-l", "chi_tra+eng",
+                     "--psm", "11", "tsv"],
+                    check=True, capture_output=True, text=True, timeout=45,
+                )
+                frame_rows = list(csv.DictReader(
+                    io.StringIO(completed.stdout), delimiter="\t"
+                ))
+                rows.extend(frame_rows)
+                per_frame_boxes.append(frame_rows)
         boxes, confidences, heights, text_items = [], [], [], []
         raw_boxes, edge_boxes = [], []
         for row in rows:
@@ -113,6 +122,45 @@ def audit_revideo_pixels(video_path, duration_seconds, *, media_role="native",
         result["ocr_metric_word_count"] = len(boxes)
         result["low_confidence_ocr_ignored_count"] = len(raw_boxes) - len(boxes)
         result["edge_evidence_count"] = len(edge_boxes)
+        # Detect OCR word-box collisions within each sampled frame. Never
+        # compare boxes across different timestamps (they are different layouts).
+        severe_overlaps = []
+        for frame_index, frame_rows in enumerate(per_frame_boxes):
+            frame_boxes = []
+            for row in frame_rows:
+                if row.get("level") != "5" or not (row.get("text") or "").strip():
+                    continue
+                try:
+                    confidence = float(row.get("conf", "-1"))
+                    x1, y1 = int(row["left"]), int(row["top"])
+                    x2, y2 = x1 + int(row["width"]), y1 + int(row["height"])
+                except (TypeError, ValueError, KeyError):
+                    continue
+                if confidence >= OCR_METRIC_MIN_CONFIDENCE and x2 > x1 and y2 > y1:
+                    frame_boxes.append((x1, y1, x2, y2, (row.get("text") or "").strip()))
+            for i, first in enumerate(frame_boxes):
+                for second in frame_boxes[i + 1:]:
+                    # OCR sometimes emits overlapping boxes for adjacent CJK
+                    # glyphs on the same baseline (one merged token plus a
+                    # second partial token). That is not a text collision.
+                    first_center_y = (first[1] + first[3]) / 2
+                    second_center_y = (second[1] + second[3]) / 2
+                    min_height = min(first[3] - first[1], second[3] - second[1])
+                    if abs(first_center_y - second_center_y) <= min_height * 0.35:
+                        continue
+                    iw = max(0, min(first[2], second[2]) - max(first[0], second[0]))
+                    ih = max(0, min(first[3], second[3]) - max(first[1], second[1]))
+                    intersection = iw * ih
+                    smaller = min((first[2]-first[0])*(first[3]-first[1]),
+                                  (second[2]-second[0])*(second[3]-second[1]))
+                    if smaller and intersection / smaller >= 0.35:
+                        severe_overlaps.append({
+                            "frame_index": frame_index,
+                            "first_text": first[4], "second_text": second[4],
+                            "overlap_ratio": round(intersection / smaller, 3),
+                        })
+        result["ocr_severe_overlap_count"] = len(severe_overlaps)
+        result["ocr_severe_overlaps"] = severe_overlaps[:20]
         result["ocr_text_items"] = text_items
         is_layout_slide = str(media_role or "native").lower() in {
             "native", "chart", "notebooklm",
@@ -154,9 +202,25 @@ def audit_revideo_pixels(video_path, duration_seconds, *, media_role="native",
             result["warnings"].append("text_overlaps_bottom_subtitle_safe_zone")
         if result["small_text_count"]:
             result["warnings"].append("small_text_detected")
+        # Tiny text was previously warning-only, so unreadable slides could pass.
+        result["small_text_failure"] = (
+            is_layout_slide and (
+                result["small_text_count"] >= 2
+                or (
+                    result["minimum_glyph_height_px_estimate"] is not None
+                    and result["minimum_glyph_height_px_estimate"] < 12
+                    and len(boxes) >= 4
+                )
+            )
+        )
+        if result["small_text_failure"]:
+            result["warnings"].append("unreadable_small_text")
+        result["overlap_failure"] = is_layout_slide and bool(severe_overlaps)
+        if result["overlap_failure"]:
+            result["warnings"].append("ocr_text_overlap")
         result["passed"] = (
             bool(boxes) if is_layout_slide else True
-        ) and not result["edge_risk"] and not result["subtitle_safe_zone_overlap"]
+        ) and not result["edge_risk"] and not result["subtitle_safe_zone_overlap"] and not result["small_text_failure"] and not result["overlap_failure"]
         return result
     except (OSError, subprocess.SubprocessError, ValueError) as error:
         result["warnings"].append("pixel_audit_unavailable:" + type(error).__name__)
