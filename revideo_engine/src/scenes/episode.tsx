@@ -50,7 +50,7 @@ const clean = (value: unknown, max = 180): string =>
 
 // Revideo canvas textWrap does not reliably break long CJK runs without spaces.
 // Wrap by glyph-width budget before creating Txt nodes, not after clipping.
-const wrapForBox = (value: unknown, width: number, fontSize: number, maxLines: number): string => {
+const wrapForBox = (value: unknown, width: number, fontSize: number, maxLines: number, rejectOverflow = false): string => {
   const source = String(value ?? '').replace(/\r/g, '').trim();
   if (!source) return '';
   const maxWidth = Math.max(fontSize * 4, width - fontSize * 1.5);
@@ -68,6 +68,9 @@ const wrapForBox = (value: unknown, width: number, fontSize: number, maxLines: n
     if (line) lines.push(line);
   }
   if (lines.length > maxLines) {
+    if (rejectOverflow) {
+      throw new Error('Evidence 文字超出可用行數：' + lines.length + ' 行 > ' + maxLines + ' 行');
+    }
     const clipped = lines.slice(0, maxLines);
     clipped[maxLines - 1] = clipped[maxLines - 1].replace(/[，、；：,;:]?$/, '…');
     return clipped.join('\n');
@@ -404,7 +407,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     const headingFontSize = 28;
     const headingHeight = headingFontSize * 1.42 + 12;
     const textGap = detail ? 16 : 0;
-    const fittedDetail = wrapForBox(detail, innerWidth, detailFontSize, detailMaxLines);
+    const fittedDetail = wrapForBox(detail, innerWidth, detailFontSize, detailMaxLines, true);
     const detailLineCount = fittedDetail ? fittedDetail.split('\n').length : 0;
     const detailHeight = detailLineCount ? detailLineCount * detailFontSize * 1.34 + 12 : 0;
     if (headingHeight + textGap + detailHeight > innerHeight) {
