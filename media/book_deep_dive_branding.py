@@ -144,21 +144,65 @@ def render_brand_assets(workspace: Path) -> dict:
     }
 
 
+def _probe_media(path: Path) -> dict:
+    result = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(path)],
+        check=True, capture_output=True, text=True,
+    )
+    return json.loads(result.stdout)
+
+
+def _stream_duration(stream: dict, fallback: float) -> float:
+    value = stream.get("duration")
+    return float(value) if value not in (None, "N/A", "") else fallback
+
+
 def apply_brand_assets(workspace: Path, main_video: Path) -> dict:
-    """Replace only the visual bookends; keep the original Mini Story audio bit-for-bit."""
+    """Replace the visual bookends while stream-copying the original Mini Story audio."""
     workspace = workspace.resolve()
     main_video = main_video.resolve()
+    if not main_video.is_file() or main_video.stat().st_size <= 0:
+        raise FileNotFoundError(f"找不到 Book Deep Dive 主片：{main_video}")
+
+    source_probe = _probe_media(main_video)
+    source_format = source_probe.get("format") or {}
+    source_streams = source_probe.get("streams") or []
+    video_streams = [item for item in source_streams if item.get("codec_type") == "video"]
+    audio_streams = [item for item in source_streams if item.get("codec_type") == "audio"]
+    if not video_streams:
+        raise RuntimeError("Book Deep Dive 原始主片缺少影像串流，禁止套用品牌片頭片尾。")
+    if not audio_streams:
+        raise RuntimeError("Book Deep Dive 原始主片缺少音訊串流；無法確認 Mini Story 主題音樂，禁止輸出。")
+
+    total = float(source_format.get("duration") or 0)
+    if total <= INTRO_SECONDS + OUTRO_SECONDS + 1:
+        raise RuntimeError(f"Book Deep Dive 成片太短，無法置換品牌片頭片尾：{total:.2f}s")
+    source_audio_duration = _stream_duration(audio_streams[0], total)
+    if abs(source_audio_duration - total) > 0.75:
+        raise RuntimeError(
+            f"原始音訊長度 {source_audio_duration:.2f}s 與主片 {total:.2f}s 差距過大；"
+            "為避免片尾音樂或旁白被截斷，停止合成。"
+        )
+
     assets = render_brand_assets(workspace)
-    probe = subprocess.run([
-        "ffprobe", "-v", "error", "-show_entries", "format=duration",
-        "-of", "default=noprint_wrappers=1:nokey=1", str(main_video),
-    ], check=True, capture_output=True, text=True)
-    total = float(probe.stdout.strip())
+    for key, expected in (("intro", INTRO_SECONDS), ("outro", OUTRO_SECONDS)):
+        asset_path = Path(assets[key])
+        if not asset_path.is_file() or asset_path.stat().st_size <= 0:
+            raise RuntimeError(f"Book Deep Dive 固定品牌素材未產生：{key}")
+        asset_probe = _probe_media(asset_path)
+        asset_format = asset_probe.get("format") or {}
+        asset_video = next(
+            (item for item in asset_probe.get("streams", []) if item.get("codec_type") == "video"),
+            None,
+        )
+        actual = float(asset_format.get("duration") or 0)
+        if asset_video is None or abs(actual - expected) > 0.15:
+            raise RuntimeError(
+                f"Book Deep Dive {key} 素材規格錯誤：預期 {expected:.2f}s，實際 {actual:.2f}s"
+            )
+
     middle_start = INTRO_SECONDS
     middle_end = total - OUTRO_SECONDS
-    if middle_end <= middle_start:
-        raise RuntimeError(f"Book Deep Dive 成片太短，無法置換品牌片頭片尾：{total:.2f}s")
-    branding = workspace / "assets" / "branding"
     temporary = main_video.with_name(main_video.stem + ".book-branding.tmp.mp4")
     subprocess.run([
         "ffmpeg", "-y", "-i", str(main_video),
@@ -168,23 +212,58 @@ def apply_brand_assets(workspace: Path, main_video: Path) -> dict:
          f"[0:v]fps={FPS},trim=start={middle_start:.3f}:end={middle_end:.3f},setpts=PTS-STARTPTS[middle];"
          f"[2:v]fps={FPS},scale={WIDTH}:{HEIGHT},setsar=1,setpts=PTS-STARTPTS[outro];"
          "[intro][middle][outro]concat=n=3:v=1:a=0[video]"),
-        "-map", "[video]", "-map", "0:a?",
+        "-map", "[video]", "-map", "0:a:0",
         "-c:v", "libx264", "-preset", "medium", "-crf", "18",
         "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart",
         str(temporary),
     ], check=True)
+
+    output_probe = _probe_media(temporary)
+    output_format = output_probe.get("format") or {}
+    output_streams = output_probe.get("streams") or []
+    output_video = next((item for item in output_streams if item.get("codec_type") == "video"), None)
+    output_audio = next((item for item in output_streams if item.get("codec_type") == "audio"), None)
+    output_duration = float(output_format.get("duration") or 0)
+    output_audio_duration = _stream_duration(output_audio or {}, output_duration)
+    if output_video is None or output_audio is None:
+        temporary.unlink(missing_ok=True)
+        raise RuntimeError("品牌片頭片尾合成後缺少影像或原始音訊串流。")
+    if output_audio.get("codec_name") != audio_streams[0].get("codec_name"):
+        temporary.unlink(missing_ok=True)
+        raise RuntimeError("品牌合成意外改變音訊編碼；原始 Mini Story 音訊必須以 stream copy 保留。")
+    if abs(output_audio_duration - source_audio_duration) > 0.15:
+        temporary.unlink(missing_ok=True)
+        raise RuntimeError(
+            f"品牌合成前後音訊長度不一致：{source_audio_duration:.3f}s → "
+            f"{output_audio_duration:.3f}s，拒絕交付。"
+        )
+    if abs(output_duration - total) > 0.75:
+        temporary.unlink(missing_ok=True)
+        raise RuntimeError(
+            f"品牌合成前後影片長度差異過大：{total:.3f}s → {output_duration:.3f}s。"
+        )
+
     temporary.replace(main_video)
+    branding = workspace / "assets" / "branding"
     output_dir = main_video.parent
     output_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(branding / "book_deep_dive_intro.mp4", output_dir / "book_deep_dive_intro.mp4")
-    shutil.copy2(branding / "book_deep_dive_outro.mp4", output_dir / "book_deep_dive_outro.mp4")
-    shutil.copy2(branding / "book_deep_dive_intro_frame.png", output_dir / "book_deep_dive_intro_frame.png")
-    shutil.copy2(branding / "book_deep_dive_outro_frame.png", output_dir / "book_deep_dive_outro_frame.png")
+    for name in (
+        "book_deep_dive_intro.mp4", "book_deep_dive_outro.mp4",
+        "book_deep_dive_intro_frame.png", "book_deep_dive_outro_frame.png",
+    ):
+        shutil.copy2(branding / name, output_dir / name)
+
     return {
         "status": "passed",
         "intro_seconds": INTRO_SECONDS,
         "outro_seconds": OUTRO_SECONDS,
         "audio_preserved": True,
-        "music_source": "the exact Mini Story audio stream already mixed into story_main.mp4",
+        "audio_codec": audio_streams[0].get("codec_name"),
+        "source_audio_seconds": round(source_audio_duration, 3),
+        "output_audio_seconds": round(output_audio_duration, 3),
+        "source_video_seconds": round(total, 3),
+        "output_video_seconds": round(output_duration, 3),
+        "audio_policy": "original Mini Story audio stream copied without re-encoding; no second music track",
+        "music_source": "the exact Mini Story mixed audio stream, including its existing intro/outro music",
         "assets": ["book_deep_dive_intro.mp4", "book_deep_dive_outro.mp4"],
     }
