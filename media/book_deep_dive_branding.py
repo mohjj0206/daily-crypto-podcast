@@ -130,6 +130,12 @@ def render_brand_assets(workspace: Path) -> dict:
     root = workspace.resolve()
     branding = root / "assets" / "branding"
     branding.mkdir(parents=True, exist_ok=True)
+    required_hosts = (root / "cat_single.png", root / "dog_single.png")
+    missing_hosts = [path.name for path in required_hosts if not path.is_file()]
+    if missing_hosts:
+        raise FileNotFoundError(
+            "Book Deep Dive 固定品牌片頭片尾缺少雙主持人素材：" + "、".join(missing_hosts)
+        )
     intro_frame = branding / "book_deep_dive_intro_frame.png"
     outro_frame = branding / "book_deep_dive_outro_frame.png"
     intro = branding / "book_deep_dive_intro.mp4"
