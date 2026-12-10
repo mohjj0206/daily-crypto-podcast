@@ -108,6 +108,30 @@ def _generate_plan(episode_id: str, script_text: str, digest: str) -> dict:
     }
 
 
+def _collect_episode_pixabay(plan: dict) -> dict:
+    """Collect a targeted batch of short Pixabay video derivatives for this episode."""
+    queries = list(dict.fromkeys(
+        str(item.get("broll_query") or "").strip()
+        for item in plan.get("records") or []
+        if str(item.get("broll_query") or "").strip()
+    ))
+    if not queries or not (os.environ.get("PIXABAY_API_KEY") or "").strip():
+        return {"collected": [], "status": "no_queries_or_api_key"}
+    payload = {"groups": [{"name": "book_deep_dive_episode", "queries": queries[:32]}]}
+    try:
+        from scripts.pixabay_asset_collector import collect as collect_pixabay
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".json", delete=False) as handle:
+            json.dump(payload, handle, ensure_ascii=False)
+            keywords_path = handle.name
+        try:
+            return collect_pixabay(keywords_path, query_limit=min(8, len(queries)), max_assets=12, orientation="horizontal")
+        finally:
+            Path(keywords_path).unlink(missing_ok=True)
+    except Exception as error:
+        print(f"[Asset Curation] Pixabay 本集影片採集暫時失敗：{type(error).__name__}: {error}")
+        return {"collected": [], "error": type(error).__name__}
+
+
 def _collect_episode_commons(plan: dict) -> dict:
     """Collect a small, episode-targeted batch of license-vetted Commons photos."""
     queries = list(dict.fromkeys(
@@ -247,6 +271,7 @@ def curate_episode(episode_id: str, mode: str = "missing_only", max_new: int = 1
         **generated_plan,
         "records": merged_records,
     }
+    pixabay_summary = _collect_episode_pixabay(plan)
     commons_summary = _collect_episode_commons(plan)
     manifest_path = asset_dir / "assets.json"
     manifest = _json(manifest_path, {})
@@ -349,6 +374,7 @@ def curate_episode(episode_id: str, mode: str = "missing_only", max_new: int = 1
         "manifest": str(manifest_path.relative_to(ROOT)),
         "visual_plan": str(plan_path.relative_to(ROOT)),
         "library": media_asset_library.library_stats(),
+        "pixabay_videos_collected": len(pixabay_summary.get("collected") or []),
         "wikimedia_commons_collected": len(commons_summary.get("collected") or []),
     }
     report_path = asset_dir / "asset_curation_report.json"
