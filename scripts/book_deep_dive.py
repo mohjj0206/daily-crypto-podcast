@@ -21,11 +21,11 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from media.story_slides import resolve_manual_visual_assets
-
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+
+from media.story_slides import resolve_manual_visual_assets
 OUTPUT_DIR = ROOT / "book_deep_dive_output" / "crypto_king"
 SCRIPT_PATH = ROOT / "episodes" / "crypto_king" / "BOOK_DEEP_DIVE_SCRIPT.TXT"
 RESEARCH_PATH = ROOT / "episodes" / "crypto_king" / "BOOK_DEEP_DIVE_RESEARCH.json"
