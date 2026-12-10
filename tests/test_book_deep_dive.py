@@ -665,6 +665,21 @@ class BookDeepDivePreflightTests(unittest.TestCase):
         self.assertEqual(failed["status"], "failed")
         self.assertEqual(failed["missing_asset_ids"], ["coinbase"])
 
+    def test_manual_visual_timeline_gate_accepts_legacy_asset_field_names(self):
+        for field, value in (
+            ("book_manual_image", {"id": "legacy-single", "duration_seconds": 5}),
+            ("book_manual_images", [{"id": "legacy-list", "duration_seconds": 6}]),
+        ):
+            with self.subTest(field=field):
+                package = {"story": {"slides": [{field: value}]}}
+                result = book_deep_dive.audit_manual_visual_assets(package, [{
+                    "page": 1,
+                    "manual_visual_asset_ids": [value["id"]] if isinstance(value, dict) else [value[0]["id"]],
+                    "manual_visual_asset_seconds": 5 if isinstance(value, dict) else 6,
+                }])
+                self.assertEqual(result["status"], "passed")
+                self.assertEqual(result["expected_asset_count"], 1)
+
     def test_manual_visual_timeline_gate_accepts_no_assets_as_not_configured(self):
         result = book_deep_dive.audit_manual_visual_assets({"story": {"slides": []}}, [])
         self.assertEqual(result["status"], "not_configured")
