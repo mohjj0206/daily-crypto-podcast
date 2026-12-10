@@ -9,7 +9,7 @@ class RevideoSceneGeometryContractTests(unittest.TestCase):
             Path(__file__).resolve().parents[1]
             / "revideo_engine" / "src" / "scenes" / "episode.tsx"
         ).read_text(encoding="utf-8")
-        self.assertIn("x={0}", source)
+        self.assertIn("x={isManualMedia ? manualTextX : 0}", source)
         self.assertIn("so its left edge is -820", source)
         self.assertNotIn("x={-820}", source)
 
@@ -49,6 +49,22 @@ class RevideoSceneGeometryContractTests(unittest.TestCase):
         self.assertIn("detailTargetY.push(detailY)", source)
         self.assertIn("detailRefs[index]!().y(detailTargetY[index]", source)
         self.assertNotIn("const cardText =", source)
+
+
+    def test_manual_media_supports_six_layout_geometries(self):
+        source = (
+            Path(__file__).resolve().parents[1]
+            / "revideo_engine" / "src" / "scenes" / "episode.tsx"
+        ).read_text(encoding="utf-8")
+        for layout in ("left_wide", "right_wide", "full_background", "full_overlay"):
+            self.assertIn("'" + layout + "'", source)
+        self.assertIn("manualPanelWidth", source)
+        self.assertIn("manualPanelHeight", source)
+        self.assertIn("manualMediaTargetOpacity", source)
+        self.assertIn("manualMediaMotion", source)
+        self.assertIn("manualMotionOffsetX", source)
+        self.assertIn("manualMotionOffsetY", source)
+        self.assertIn("manualTextWidth", source)
 
     def test_timeline_labels_stay_above_subtitle_band(self):
         source = (

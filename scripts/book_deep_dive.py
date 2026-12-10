@@ -24,6 +24,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+
+from media.story_slides import resolve_manual_visual_assets
 OUTPUT_DIR = ROOT / "book_deep_dive_output" / "crypto_king"
 SCRIPT_PATH = ROOT / "episodes" / "crypto_king" / "BOOK_DEEP_DIVE_SCRIPT.TXT"
 RESEARCH_PATH = ROOT / "episodes" / "crypto_king" / "BOOK_DEEP_DIVE_RESEARCH.json"
@@ -644,10 +646,7 @@ def audit_manual_visual_assets(package: dict, timeline: list[dict]) -> dict:
     slides = (package.get("story") or {}).get("slides") or []
     expected = []
     for slide_index, slide in enumerate(slides, 1):
-        assets = slide.get("manual_visual_assets")
-        if not isinstance(assets, list) or not assets:
-            legacy = slide.get("book_manual_image")
-            assets = [legacy] if isinstance(legacy, dict) else []
+        assets = resolve_manual_visual_assets(slide)
         for asset in assets:
             if isinstance(asset, dict) and str(asset.get("id") or "").strip():
                 expected.append({
@@ -818,10 +817,7 @@ def _materialize_pixabay_assets(package: dict, workspace: Path) -> list[dict]:
     downloads = []
     episode_id = str(package.get("episode_id") or "")
     for index, slide in enumerate((package.get("story") or {}).get("slides") or []):
-        manual_assets = slide.get("manual_visual_assets")
-        if not isinstance(manual_assets, list):
-            legacy = slide.get("book_manual_image")
-            manual_assets = [legacy] if isinstance(legacy, dict) else []
+        manual_assets = resolve_manual_visual_assets(slide)
         for manual in manual_assets:
             if not isinstance(manual, dict):
                 continue

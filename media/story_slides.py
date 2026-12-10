@@ -194,7 +194,9 @@ CINEMATIC_STORY_CSS = r"""
   background:rgba(3,10,24,.42)!important; backdrop-filter:blur(4px);
 }
 @keyframes bookManualImageWindow { 0%,100% { opacity:0; } 3%,97% { opacity:1; } }
-.book-manual-image-window { animation-fill-mode:both!important; }\n.manual-visual-stack { position:relative!important; width:100%; height:100%; min-width:0; min-height:0; overflow:hidden; }\n.manual-visual-stack > .visual-panel { position:absolute!important; inset:0!important; width:100%!important; height:100%!important; min-height:0!important; opacity:0; }
+.book-manual-image-window { animation-fill-mode:both!important; }
+.manual-visual-stack { position:relative!important; width:100%; height:100%; min-width:0; min-height:0; overflow:hidden; }
+.manual-visual-stack > .visual-panel { position:absolute!important; inset:0!important; width:100%!important; height:100%!important; min-height:0!important; opacity:0; }
 .book-manual-image-window.book-manual-image--left { order:-1; }
 .book-manual-image-window.book-manual-fit-cover .visual-panel__media img,
 .book-manual-image-window.book-manual-fit-cover .visual-panel__media video { object-fit:cover!important; }
@@ -203,6 +205,19 @@ CINEMATIC_STORY_CSS = r"""
   .book-manual-image-window { animation:none!important; opacity:1!important; }
 }
 """
+
+
+def resolve_manual_visual_assets(slide):
+    """Normalize current and legacy manual visual asset fields to one list."""
+    if not isinstance(slide, dict):
+        return []
+    manual_assets = slide.get("manual_visual_assets")
+    if not isinstance(manual_assets, list) or not manual_assets:
+        manual_assets = slide.get("book_manual_images")
+    if not isinstance(manual_assets, list) or not manual_assets:
+        legacy_manual = slide.get("book_manual_image")
+        manual_assets = [legacy_manual] if isinstance(legacy_manual, dict) else []
+    return [dict(item) for item in manual_assets if isinstance(item, dict)]
 
 
 def _broll_background_html(broll_path):
@@ -482,13 +497,7 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
     reveal_json = json.dumps([round(x, 3) for x in reveal_seconds])
     notebooklm_slide_path = slide.get("notebooklm_slide_path")
     visual_asset = resolve_story_visual_asset(slide, broll_path)
-    manual_assets = slide.get("manual_visual_assets")
-    if not isinstance(manual_assets, list) or not manual_assets:
-        manual_assets = slide.get("book_manual_images")
-    if not isinstance(manual_assets, list) or not manual_assets:
-        legacy_manual = slide.get("book_manual_image")
-        manual_assets = [legacy_manual] if isinstance(legacy_manual, dict) else []
-    manual_assets = [dict(item) for item in manual_assets if isinstance(item, dict)]
+    manual_assets = resolve_manual_visual_assets(slide)
     for manual in manual_assets:
         manual_path = str(manual.get("path") or "").strip()
         if not manual_path or not os.path.isfile(manual_path) or os.path.getsize(manual_path) <= 0:
@@ -545,8 +554,15 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
                 str(manual.get("id") or "unknown"),
             ))
         manual_windows.sort(key=lambda item: item[0])
+        allowed_positions = {
+            "right", "left", "left_wide", "right_wide",
+            "full_background", "full_overlay",
+        }
+        requested_position = str(manual_windows[0][2] or "right")
+        if requested_position not in allowed_positions:
+            raise ValueError("不支援的人工素材版型：" + requested_position)
         if len({item[2] for item in manual_windows}) > 1:
-            raise ValueError("同一幕的多筆人工素材必須使用相同左右位置")
+            raise ValueError("同一幕的多筆人工素材必須使用相同畫面版型")
         for previous, current in zip(manual_windows, manual_windows[1:]):
             if current[0] < previous[1] - 0.05:
                 raise ValueError(
@@ -619,8 +635,14 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
     </div>
   </div>"""
     if visual_panel_markup:
+        composition_position = str(manual_assets[0].get("position") or "right") if manual_assets else "right"
+        if composition_position not in {
+            "right", "left", "left_wide", "right_wide", "full_background", "full_overlay"
+        }:
+            composition_position = "right"
         composition_markup = (
-            '<div class="story-composition"><div class="story-composition__content">'
+            '<div class="story-composition story-composition--' + composition_position
+            + '"><div class="story-composition__content">'
             + content_markup + '</div>' + visual_panel_markup + '</div>'
         )
     else:
@@ -653,6 +675,20 @@ html, body {{ margin:0; padding:0; width:{MAIN_W}px; height:{MAIN_H}px; overflow
 .story-composition__content {{ min-width:0; min-height:0; overflow:hidden; }}
 .story-composition__content > .content {{ position:relative; left:auto !important; right:auto !important; top:auto !important; width:100% !important; height:100%; max-height:none !important; overflow:hidden; padding:28px 30px; }}
 .story-composition .visual-panel {{ min-height:0; border-radius:22px; overflow:hidden; }}
+.story-composition--left {{ grid-template-columns:minmax(280px,.75fr) minmax(0,1.25fr); }}
+.story-composition--left > .manual-visual-stack {{ grid-column:1; grid-row:1; }}
+.story-composition--left > .story-composition__content {{ grid-column:2; grid-row:1; }}
+.story-composition--left_wide {{ grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr); }}
+.story-composition--left_wide > .manual-visual-stack {{ grid-column:1; grid-row:1; }}
+.story-composition--left_wide > .story-composition__content {{ grid-column:2; grid-row:1; }}
+.story-composition--right_wide {{ grid-template-columns:minmax(280px,.85fr) minmax(0,1.15fr); }}
+.story-composition--full_background,.story-composition--full_overlay {{ display:block; left:0;right:0;top:0;width:100%;height:100%; }}
+.story-composition--full_background > .manual-visual-stack,.story-composition--full_overlay > .manual-visual-stack {{ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border-radius:0!important; }}
+.story-composition--full_background > .story-composition__content {{ position:absolute;z-index:2;left:5%;right:5%;top:7%;bottom:24%;padding:0;background:rgba(5,14,27,.80);border:1px solid rgba(255,255,255,.18);border-radius:20px;box-shadow:0 12px 38px #0008; }}
+.story-composition--full_background .story-composition__content > .content {{ background:transparent!important;border:0!important;box-shadow:none!important; }}
+.story-composition--full_overlay > .manual-visual-stack {{ z-index:4;opacity:.34; }}
+.story-composition--full_overlay > .story-composition__content {{ position:absolute;z-index:5;left:5%;right:5%;top:5%;bottom:24%;padding:0;background:rgba(5,14,27,.26);border:1px solid rgba(255,255,255,.12);border-radius:20px; }}
+.story-composition--full_overlay .story-composition__content > .content {{ background:rgba(5,14,27,.42)!important;border:0!important;box-shadow:none!important; }}
 .headline {{ display:flex; align-items:flex-start; gap:16px; min-width:0; }}
 .big {{ min-width:0; color:#fff; font-size:clamp(68px,4.1vw,82px); font-weight:900; animation:none !important; opacity:1 !important; line-height:1.13; letter-spacing:.2px; max-width:100%; overflow-wrap:anywhere; text-shadow:0 3px 16px rgba(0,0,0,.55); }}
 .metrics {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; min-height:0; }}

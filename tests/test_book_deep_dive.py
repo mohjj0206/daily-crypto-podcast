@@ -572,6 +572,79 @@ class BookDeepDivePreflightTests(unittest.TestCase):
         )
 
 
+
+    def test_manual_visual_asset_resolver_supports_current_and_legacy_fields(self):
+        from media.story_slides import resolve_manual_visual_assets
+
+        self.assertEqual(
+            [item["id"] for item in resolve_manual_visual_assets({
+                "manual_visual_assets": [{"id": "modern"}],
+            })],
+            ["modern"],
+        )
+        self.assertEqual(
+            [item["id"] for item in resolve_manual_visual_assets({
+                "book_manual_images": [{"id": "legacy-list"}],
+            })],
+            ["legacy-list"],
+        )
+        self.assertEqual(
+            [item["id"] for item in resolve_manual_visual_assets({
+                "book_manual_image": {"id": "legacy-single"},
+            })],
+            ["legacy-single"],
+        )
+        self.assertEqual(resolve_manual_visual_assets({"book_manual_image": "invalid"}), [])
+
+    def test_manual_asset_supports_all_six_layouts_and_full_source_duration(self):
+        import tempfile
+        from scripts.book_deep_dive_assets import apply_manual_media_assets
+        from media.story_slides import _slide_html
+
+        positions = ["right", "left", "left_wide", "right_wide", "full_background", "full_overlay"]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            folder = root / "assets/book_deep_dive/layout_demo"
+            folder.mkdir(parents=True)
+            slides = []
+            entries = []
+            for index, position in enumerate(positions):
+                anchor = "錨點" + str(index)
+                filename = "asset" + str(index) + ".jpg"
+                (folder / filename).write_bytes(b"image-" + str(index).encode("ascii"))
+                slides.append({"dialogue": [{"text": "這是" + anchor + "的測試段落"}]})
+                entries.append({
+                    "id": "asset" + str(index),
+                    "file": "assets/book_deep_dive/layout_demo/" + filename,
+                    "chapter": index,
+                    "anchor_text": anchor,
+                    "duration_seconds": 3600,
+                    "position": position,
+                })
+            manifest = folder / "assets.json"
+            manifest.write_text(json.dumps({
+                "schema_version": 1, "episode_id": "layout_demo", "assets": entries,
+            }), encoding="utf-8")
+            package = {"episode_id": "layout_demo", "story": {"slides": slides}}
+            audit = apply_manual_media_assets(package, manifest, root)
+            self.assertEqual(audit["asset_count"], 6)
+            for index, position in enumerate(positions):
+                bound = package["story"]["slides"][index]["manual_visual_assets"][0]
+                self.assertEqual(bound["position"], position)
+                self.assertEqual(bound["duration_seconds"], 3600)
+                markup = _slide_html({
+                    "big": "版型測試",
+                    "lines": ["測試文字"],
+                    "manual_visual_assets": [{
+                        "id": "preview" + str(index),
+                        "path": str(folder / ("asset" + str(index) + ".jpg")),
+                        "media_type": "image",
+                        "duration_seconds": 8,
+                        "position": position,
+                    }],
+                }, [], None, "01", slide_duration=20)
+                self.assertIn("story-composition--" + position, markup)
+
     def test_manual_visual_timeline_gate_requires_every_editor_asset(self):
         package = {"story": {"slides": [
             {"manual_visual_assets": [{"id": "cover", "duration_seconds": 8}]},
@@ -591,6 +664,21 @@ class BookDeepDivePreflightTests(unittest.TestCase):
         ])
         self.assertEqual(failed["status"], "failed")
         self.assertEqual(failed["missing_asset_ids"], ["coinbase"])
+
+    def test_manual_visual_timeline_gate_accepts_legacy_asset_field_names(self):
+        for field, value in (
+            ("book_manual_image", {"id": "legacy-single", "duration_seconds": 5}),
+            ("book_manual_images", [{"id": "legacy-list", "duration_seconds": 6}]),
+        ):
+            with self.subTest(field=field):
+                package = {"story": {"slides": [{field: value}]}}
+                result = book_deep_dive.audit_manual_visual_assets(package, [{
+                    "page": 1,
+                    "manual_visual_asset_ids": [value["id"]] if isinstance(value, dict) else [value[0]["id"]],
+                    "manual_visual_asset_seconds": 5 if isinstance(value, dict) else 6,
+                }])
+                self.assertEqual(result["status"], "passed")
+                self.assertEqual(result["expected_asset_count"], 1)
 
     def test_manual_visual_timeline_gate_accepts_no_assets_as_not_configured(self):
         result = book_deep_dive.audit_manual_visual_assets({"story": {"slides": []}}, [])

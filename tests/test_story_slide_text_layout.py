@@ -92,7 +92,7 @@ class StorySlideTextLayoutTests(unittest.TestCase):
         from pathlib import Path
         source = Path('revideo_engine/src/scenes/episode.tsx').read_text(encoding='utf-8')
         self.assertIn('const wrapForBox =', source)
-        self.assertIn('{wrapForBox(title, 1580, titleFontSize, 2)}', source)
+        self.assertIn('{wrapForBox(title, isManualMedia ? manualTextWidth - 60 : 1580, titleFontSize, 2)}', source)
         self.assertIn('const headingRef = createRef<Txt>()', source)
         self.assertIn('const detailRef = detail ? createRef<Txt>() : null', source)
         self.assertIn('textWrap={false}', source)

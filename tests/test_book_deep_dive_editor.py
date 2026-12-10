@@ -11,6 +11,19 @@ EDITOR = ROOT / "docs" / "book-deep-dive-editor" / "index.html"
 
 
 class BookDeepDiveEditorTests(unittest.TestCase):
+    def test_visual_layout_duration_motion_and_category_controls_are_explained(self):
+        html = EDITOR.read_text(encoding="utf-8")
+        for value in ("left_wide", "right_wide", "full_background", "full_overlay"):
+            self.assertIn('value="' + value + '"', html)
+        self.assertIn('id="positionDemo"', html)
+        self.assertIn('id="motionDemo"', html)
+        self.assertIn('id="motionHelp"', html)
+        self.assertIn('id="categoryHelp"', html)
+        self.assertIn('id="playFullVideo"', html)
+        self.assertIn("detectVideoDuration", html)
+        self.assertIn("source_duration_seconds", html)
+        self.assertIn("完整素材", html)
+
     def test_editor_offers_pixabay_url_and_local_mp4_modes(self):
         html = EDITOR.read_text(encoding="utf-8")
         self.assertIn('id="mediaSource"', html)
