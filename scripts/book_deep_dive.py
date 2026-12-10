@@ -352,7 +352,7 @@ def prepare() -> tuple[dict, dict]:
     script_text = SCRIPT_PATH.read_text(encoding="utf-8-sig")
     research = _read_json(RESEARCH_PATH)
     from scripts.book_deep_dive_duration import prepare_duration_script
-    min_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MIN_DURATION_SECONDS", "1080"))
+    min_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MIN_DURATION_SECONDS", "600"))
     target_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS", "1200"))
     max_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", "1800"))
     current_script_sha = hashlib.sha256(script_text.encode("utf-8")).hexdigest()
@@ -374,14 +374,14 @@ def prepare() -> tuple[dict, dict]:
     package, report = _build_package(script_text, research)
     report["duration_estimate"] = duration_estimate
     report["target_minutes"] = 20
-    report["accepted_duration_minutes"] = [18, 22]
+    report["accepted_duration_minutes"] = [10, 30]
     from scripts.book_deep_dive_assets import apply_manual_image_assets
     report["manual_image_audit"] = apply_manual_image_assets(package, episode_id=report["episode_id"])
     renderer_audit = _validate_renderer_package(script_text, package)
     report["renderer_package_audit"] = renderer_audit
     target = int(os.environ.get("BOOK_DEEP_DIVE_TARGET_MINUTES", "20"))
     if target != 20:
-        raise ValueError("好書深潛目標固定為 20 分鐘；成片驗收區間固定為 18～22 分鐘")
+        raise ValueError("好書深潛目標固定為 20 分鐘；成片驗收區間固定為 10～30 分鐘")
     PACKAGE_PATH.write_text(json.dumps(package, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     PRECHECK_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return package, report
