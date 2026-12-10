@@ -118,6 +118,16 @@ class BookDeepDiveEditorTests(unittest.TestCase):
         self.assertIn('$("chapter").onchange=syncChapterSelection', html)
         self.assertIn('syncChapterSelection();if(selected>=0)preview()', html)
 
+    def test_mini_story_hides_book_episode_selector_and_loads_by_source_hash(self):
+        html = EDITOR.read_text(encoding="utf-8")
+        self.assertIn('id="episodeField"', html)
+        self.assertIn("function syncPipelineEpisodeControls()", html)
+        self.assertIn('$("episodeField").classList.toggle("hidden",mini)', html)
+        self.assertIn('$("loadEpisode").classList.toggle("hidden",mini)', html)
+        self.assertIn("Mini Story 版本（依原稿 SHA-256 自動識別，不需選集）", html)
+        self.assertIn("Mini Story 不使用 EP01／EP02 選集", html)
+        self.assertIn('$("pipeline").value==="mini_story"', html)
+
     def test_editor_supports_mini_story_source_bound_asset_manifests(self):
         html = EDITOR.read_text(encoding="utf-8")
         self.assertIn('id="pipeline"', html)
