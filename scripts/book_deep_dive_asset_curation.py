@@ -285,16 +285,33 @@ def curate_episode(episode_id: str, mode: str = "missing_only", max_new: int = 1
     )
     pixabay_summary = _collect_episode_pixabay(plan) if has_gaps else {"collected": []}
     commons_summary = _collect_episode_commons(plan) if has_gaps else {"collected": []}
+    available_library_keys = {
+        str(record.get("asset_key") or "")
+        for record in media_asset_library._read_records()
+        if record.get("asset_key") and os.path.isfile(os.path.join(media_asset_library.ROOT, record.get("relative_path", "")))
+    }
+    # If a previously auto-generated cache reference has expired, remove only that
+    # generated entry so the missing-only pass can replace it; keep human entries.
+    entries = [
+        item for item in entries
+        if not (item.get("auto_generated") and item.get("library_asset_key")
+                and str(item.get("library_asset_key")) not in available_library_keys)
+    ]
     used_keys = {str(item.get("library_asset_key") or "") for item in entries if item.get("library_asset_key")}
     assigned = 0
+    approved = 0
     missing = []
     added = []
     for item in plan["records"]:
         matched_entry = next((existing for existing in entries if _paragraph_is_assigned(existing, item)), None)
         if matched_entry:
             assigned += 1
-            if matched_entry.get("library_asset_key") or matched_entry.get("file"):
+            if matched_entry.get("library_asset_key") and str(matched_entry.get("library_asset_key")) in available_library_keys:
                 item["asset_status"] = "acquired_and_approved"
+                approved += 1
+            elif matched_entry.get("file") and (ROOT / str(matched_entry.get("file"))).is_file():
+                item["asset_status"] = "acquired_and_approved"
+                approved += 1
             elif matched_entry.get("source_url"):
                 item["asset_status"] = "asset_candidate_pending_download"
                 item["production_note"] = "已有來源網址候選；正式製片仍須下載並通過畫面驗收。"
@@ -354,6 +371,7 @@ def curate_episode(episode_id: str, mode: str = "missing_only", max_new: int = 1
         item["production_note"] = f"已自動取得 {record.get('provider')} 素材並通過視覺相關性檢查。"
         media_asset_library.mark_asset_used(record)
         assigned += 1
+        approved += 1
         print(f"[Asset Curation] {item.get('id')} <- {record.get('provider')} {record.get('title')} ({key})")
     manifest["assets"] = entries
     manifest["schema_version"] = 1
@@ -364,6 +382,7 @@ def curate_episode(episode_id: str, mode: str = "missing_only", max_new: int = 1
         "source_sha256": digest,
         "paragraph_count": len(plan["records"]),
         "assigned_count": assigned,
+        "approved_count": approved,
         "new_count": len(added),
         "missing_count": len(missing),
         "missing_paragraph_ids": missing,
@@ -373,7 +392,7 @@ def curate_episode(episode_id: str, mode: str = "missing_only", max_new: int = 1
     summary = {
         "episode_id": episode_id, "mode": mode,
         "paragraph_count": len(plan["records"]),
-        "assigned_count": assigned, "new_count": len(added),
+        "assigned_count": assigned, "approved_count": approved, "new_count": len(added),
         "missing_count": len(missing), "missing_paragraph_ids": missing,
         "manifest": str(manifest_path.relative_to(ROOT)),
         "visual_plan": str(plan_path.relative_to(ROOT)),
