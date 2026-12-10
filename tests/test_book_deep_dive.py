@@ -572,5 +572,95 @@ class BookDeepDivePreflightTests(unittest.TestCase):
         )
 
 
+    def test_manual_visual_timeline_gate_requires_every_editor_asset(self):
+        package = {"story": {"slides": [
+            {"manual_visual_assets": [{"id": "cover", "duration_seconds": 8}]},
+            {"manual_visual_assets": [{"id": "coinbase", "duration_seconds": 6}]},
+        ]}}
+        passed = book_deep_dive.audit_manual_visual_assets(package, [
+            {"page": 2, "manual_visual_asset_ids": ["cover"], "manual_visual_asset_seconds": 8},
+            {"page": 5, "manual_visual_asset_ids": ["coinbase"], "manual_visual_asset_seconds": 6},
+        ])
+        self.assertEqual(passed["status"], "passed")
+        self.assertEqual(passed["expected_asset_count"], 2)
+        self.assertEqual(passed["rendered_asset_count"], 2)
+        self.assertEqual(passed["rendered_seconds"], 14)
+
+        failed = book_deep_dive.audit_manual_visual_assets(package, [
+            {"page": 2, "manual_visual_asset_ids": ["cover"], "manual_visual_asset_seconds": 8},
+        ])
+        self.assertEqual(failed["status"], "failed")
+        self.assertEqual(failed["missing_asset_ids"], ["coinbase"])
+
+    def test_manual_visual_timeline_gate_accepts_no_assets_as_not_configured(self):
+        result = book_deep_dive.audit_manual_visual_assets({"story": {"slides": []}}, [])
+        self.assertEqual(result["status"], "not_configured")
+        self.assertEqual(result["expected_asset_count"], 0)
+
+    def test_broll_quality_reports_accepted_but_unallocated_assets(self):
+        result = book_deep_dive.audit_broll_quality({
+            "asset_lifecycle": {
+                "accepted_count": 17, "downloaded_count": 22,
+                "timeline_allocated_count": 0, "final_rendered_count": 0,
+                "unused_after_acceptance_count": 15,
+                "render_event_count": 20, "scene_lifecycle_event_count": 9,
+                "assets": [
+                    {"asset_id": "selected-1", "accepted": True, "timeline_allocated_seconds": 0},
+                    {"asset_id": "selected-2", "accepted": True, "timeline_allocated_seconds": 4},
+                ],
+            }
+        })
+        self.assertEqual(result["status"], "review_required")
+        self.assertEqual(result["accepted_asset_count"], 17)
+        self.assertEqual(result["downloaded_asset_count"], 22)
+        self.assertEqual(result["timeline_allocated_asset_count"], 0)
+        self.assertEqual(result["final_rendered_asset_count"], 0)
+        self.assertEqual(result["accepted_but_unallocated_asset_count"], 1)
+        self.assertEqual(result["accepted_but_unallocated_assets"][0]["asset_id"], "selected-1")
+        self.assertEqual(result["reason"], "insufficient_rendered_broll_assets")
+
+
+    def test_manual_visual_timeline_gate_requires_every_editor_asset(self):
+        package = {"story": {"slides": [
+            {"manual_visual_assets": [{"id": "cover", "duration_seconds": 8}]},
+            {"manual_visual_assets": [{"id": "coinbase", "duration_seconds": 6}]},
+        ]}}
+        passed = book_deep_dive.audit_manual_visual_assets(package, [
+            {"page": 2, "manual_visual_asset_ids": ["cover"], "manual_visual_asset_seconds": 8},
+            {"page": 5, "manual_visual_asset_ids": ["coinbase"], "manual_visual_asset_seconds": 6},
+        ])
+        self.assertEqual(passed["status"], "passed")
+        self.assertEqual(passed["expected_asset_count"], 2)
+        self.assertEqual(passed["rendered_asset_count"], 2)
+        self.assertEqual(passed["rendered_seconds"], 14)
+        failed = book_deep_dive.audit_manual_visual_assets(package, [
+            {"page": 2, "manual_visual_asset_ids": ["cover"], "manual_visual_asset_seconds": 8},
+        ])
+        self.assertEqual(failed["status"], "failed")
+        self.assertEqual(failed["missing_asset_ids"], ["coinbase"])
+
+    def test_manual_visual_timeline_gate_accepts_no_assets_as_not_configured(self):
+        result = book_deep_dive.audit_manual_visual_assets({"story": {"slides": []}}, [])
+        self.assertEqual(result["status"], "not_configured")
+        self.assertEqual(result["expected_asset_count"], 0)
+
+    def test_broll_quality_reports_accepted_but_unallocated_assets(self):
+        result = book_deep_dive.audit_broll_quality({
+            "asset_lifecycle": {
+                "accepted_count": 17, "downloaded_count": 22,
+                "timeline_allocated_count": 0, "final_rendered_count": 0,
+                "unused_after_acceptance_count": 15,
+                "render_event_count": 20, "scene_lifecycle_event_count": 9,
+                "assets": [],
+            }
+        })
+        self.assertEqual(result["status"], "review_required")
+        self.assertEqual(result["accepted_asset_count"], 17)
+        self.assertEqual(result["downloaded_asset_count"], 22)
+        self.assertEqual(result["timeline_allocated_asset_count"], 0)
+        self.assertEqual(result["final_rendered_asset_count"], 0)
+        self.assertEqual(result["reason"], "insufficient_rendered_broll_assets")
+
+
 if __name__ == "__main__":
     unittest.main()

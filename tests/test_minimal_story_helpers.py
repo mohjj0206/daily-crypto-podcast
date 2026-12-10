@@ -15,6 +15,67 @@ from scripts.prebuilt_story import _mascot_banter_metrics, load_prebuilt_story, 
 
 
 class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
+    def test_broll_still_warning_after_short_insert_is_expected_static_tail(self):
+        codes, ignored = build_minimal_story._story_frame_warning_codes(
+            {"warnings": [{
+                "code": "long_still_run_suspected",
+                "duration_seconds": 66.0,
+                "start_seconds": 21.0,
+                "end_seconds": 87.0,
+                "threshold_seconds": 4.5,
+            }]},
+            has_broll=True,
+            broll_window_seconds=4.2,
+        )
+        self.assertEqual(codes, [])
+        self.assertEqual(len(ignored), 1)
+        self.assertEqual(ignored[0]["reason"], "below_still_threshold_within_broll_window")
+        self.assertEqual(ignored[0]["overlap_seconds"], 0.0)
+
+    def test_broll_still_warning_inside_insert_remains_a_hard_recovery_signal(self):
+        codes, ignored = build_minimal_story._story_frame_warning_codes(
+            {"warnings": [{
+                "code": "long_still_run_suspected",
+                "duration_seconds": 20.0,
+                "start_seconds": 0.0,
+                "end_seconds": 20.0,
+                "threshold_seconds": 4.0,
+            }]},
+            has_broll=True,
+            broll_window_seconds=25.0,
+        )
+        self.assertIn("long_still_run_suspected", codes)
+        self.assertEqual(ignored, [])
+
+    def test_static_tail_long_run_is_not_counted_as_long_still_inside_short_broll_insert(self):
+        codes, ignored = build_minimal_story._story_frame_warning_codes(
+            {"warnings": [{
+                "code": "long_still_run_suspected",
+                "duration_seconds": 66.0,
+                "start_seconds": 0.0,
+                "end_seconds": 66.0,
+                "threshold_seconds": 4.5,
+            }]},
+            has_broll=True,
+            broll_window_seconds=4.2,
+        )
+        self.assertEqual(codes, [])
+        self.assertEqual(ignored[0]["overlap_seconds"], 4.2)
+
+    def test_side_panel_broll_still_check_covers_full_scene_window(self):
+        codes, ignored = build_minimal_story._story_frame_warning_codes(
+            {"warnings": [{
+                "code": "long_still_run_suspected",
+                "duration_seconds": 70.0,
+                "start_seconds": 20.0,
+                "end_seconds": 90.0,
+            }]},
+            has_broll=True,
+            broll_window_seconds=90.0,
+        )
+        self.assertIn("long_still_run_suspected", codes)
+        self.assertEqual(ignored, [])
+
     def test_broll_scene_with_black_frame_recovers_to_native_visual(self):
         reasons = build_minimal_story._story_scene_native_fallback_reasons(
             {
@@ -51,6 +112,26 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
                     {"code": "long_still_run_suspected",
                      "duration_seconds": 4.0, "threshold_seconds": 4.5},
                 ]},
+            },
+            has_broll=True,
+        )
+        self.assertEqual(reasons, [])
+
+    def test_expected_static_tail_does_not_remove_a_valid_short_broll_insert(self):
+        reasons = build_minimal_story._story_scene_native_fallback_reasons(
+            {
+                "status": "passed",
+                "frame_warning_codes": [],
+                "hard_frame_warnings": [],
+                "frame_qa": {"warnings": [{
+                    "code": "long_still_run_suspected",
+                    "duration_seconds": 66.0,
+                    "start_seconds": 21.0,
+                    "end_seconds": 87.0,
+                    "threshold_seconds": 4.5,
+                }]},
+                "relevance_status": "ok",
+                "scene_relevance": {"status": "ok", "accepted": 1, "rejected": 0},
             },
             has_broll=True,
         )

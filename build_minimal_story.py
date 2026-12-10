@@ -480,6 +480,50 @@ def _write_story_scene_preflight(report, path="story_scene_preflight.json"):
     os.replace(temporary, path)
 
 
+def _story_frame_warning_codes(frame_qa, *, has_broll, broll_window_seconds):
+    """Keep motion warnings scoped to the interval where B-roll is actually displayed."""
+    codes = []
+    expected_static_tail = []
+    for warning in (frame_qa or {}).get("warnings") or []:
+        if not isinstance(warning, dict):
+            continue
+        code = str(warning.get("code") or "unknown")
+        if code in {"sampling_resolution_limited", "no_frames_sampled"}:
+            continue
+        if code == "long_still_run_suspected" and has_broll:
+            try:
+                start = float(warning.get("start_seconds")) if warning.get("start_seconds") is not None else None
+                end = float(warning.get("end_seconds")) if warning.get("end_seconds") is not None else None
+            except (TypeError, ValueError):
+                start = end = None
+            # Full-bleed B-roll is intentionally a short opening insert followed
+            # by the authored information slide. Only the still-run overlap with
+            # the B-roll window is relevant; the static slide tail is expected.
+            if start is not None and end is not None:
+                overlap_seconds = max(
+                    0.0,
+                    min(end, float(broll_window_seconds)) - max(start, 0.0),
+                )
+                try:
+                    still_threshold = max(
+                        12.0, float(warning.get("threshold_seconds") or 0) * 2.0
+                    )
+                except (TypeError, ValueError):
+                    still_threshold = 12.0
+                if overlap_seconds < still_threshold:
+                    expected_static_tail.append({
+                        "code": code,
+                        "start_seconds": start,
+                        "end_seconds": end,
+                        "overlap_seconds": round(overlap_seconds, 3),
+                        "required_still_seconds": round(still_threshold, 3),
+                        "reason": "below_still_threshold_within_broll_window",
+                    })
+                    continue
+        codes.append(code)
+    return list(dict.fromkeys(codes)), expected_static_tail
+
+
 def _audit_story_scene_preflight(video_path, duration, query, composition, *, has_broll):
     """Fast per-slide gate: validate the encoded segment, detect black frames, and score B-roll."""
     from media.ffmpeg_utils import verify_media_output
@@ -498,11 +542,15 @@ def _audit_story_scene_preflight(video_path, duration, query, composition, *, ha
         item for item in (frame_qa.get("warnings") or [])
         if item.get("code") == "dark_frames_detected"
     ]
-    frame_warning_codes = [
-        str(item.get("code") or "unknown")
-        for item in (frame_qa.get("warnings") or [])
-        if item.get("code") not in {"sampling_resolution_limited", "no_frames_sampled"}
-    ]
+    broll_window_seconds = (
+        float(actual_duration)
+        if str(composition or "").lower() == "side_panel"
+        else min(float(actual_duration), 4.2, max(1.8, float(duration) * 0.32))
+    ) if has_broll else 0.0
+    frame_warning_codes, expected_static_tail_warnings = _story_frame_warning_codes(
+        frame_qa, has_broll=has_broll,
+        broll_window_seconds=broll_window_seconds,
+    )
     relevance = {
         "status": "not_applicable", "attempted": 0, "accepted": 0,
         "rejected": 0, "unavailable": 0, "scenes": [],
@@ -516,11 +564,7 @@ def _audit_story_scene_preflight(video_path, duration, query, composition, *, ha
                 "query": query,
                 "start_seconds": 0.0,
                 "end_seconds": float(actual_duration),
-                "pixabay_seconds": (
-                    float(actual_duration)
-                    if str(composition or "").lower() == "side_panel"
-                    else min(float(actual_duration), 4.2, max(1.8, float(duration) * 0.32))
-                ),
+                "pixabay_seconds": broll_window_seconds,
                 "composition": composition,
             }],
             max_scenes=1,
@@ -535,6 +579,8 @@ def _audit_story_scene_preflight(video_path, duration, query, composition, *, ha
         "duration_seconds": round(actual_duration, 3),
         "frame_qa": frame_qa,
         "frame_warning_codes": frame_warning_codes,
+        "expected_static_tail_warnings": expected_static_tail_warnings,
+        "broll_display_window_seconds": round(broll_window_seconds, 3),
         "diagnostic_state": (
             "unverified" if frame_qa.get("status") in {"skipped", "unverified"}
             or int(frame_qa.get("sample_count") or 0) == 0
@@ -574,10 +620,19 @@ def _story_scene_native_fallback_reasons(preflight, *, has_broll):
     frame_warnings = (
         (preflight.get("frame_qa") or {}).get("warnings") or []
     )
+    active_frame_warning_codes = preflight.get("frame_warning_codes")
+    if active_frame_warning_codes is None:
+        active_frame_warning_codes = [
+            str(item.get("code") or "") for item in frame_warnings
+            if isinstance(item, dict)
+        ]
     for warning in frame_warnings:
         if not isinstance(warning, dict):
             continue
-        if warning.get("code") != "long_still_run_suspected":
+        if (
+            warning.get("code") != "long_still_run_suspected"
+            or "long_still_run_suspected" not in active_frame_warning_codes
+        ):
             continue
         try:
             still_seconds = float(warning.get("duration_seconds") or 0)
