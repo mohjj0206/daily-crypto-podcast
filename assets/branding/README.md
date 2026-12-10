@@ -26,4 +26,5 @@ Book Deep Dive 會使用獨立於 Mini Story 的系列品牌畫面；正文仍�
 - `book_deep_dive_intro.mp4`：19.5 秒、16:9，既有以太喵／比特汪角色素材搭配「好書拆解室」識別、書本與金融網絡視覺。
 - `book_deep_dive_outro.mp4`：12 秒、16:9，系列識別、雙主持人與訂閱提示。
 - 設計底圖 PNG 會隨影片一併輸出，供檢查與調整。
-- 音訊直接保留 Mini Story 已混入成片的原始音軌，不另外疊加音樂；因此片頭與片尾音樂和 Mini Story 完全一致，也不會重複播放。
+- 兩支獨立 MP4 都含音樂音軌：片頭使用 `info.mp3`，沿用 Mini Story `prepare_intro_audio` 的 19.5 秒、24 kHz 單聲道、64 kbps 與 1.5 秒淡出規格；片尾使用 `outro.mp3`，沿用 Mini Story `create_outro_audio` 的音量、淡入淡出、10.5 秒音樂＋1.5 秒靜音前導規格。
+- 主片合成時只取原始 Mini Story 混音音軌，不取兩支品牌 MP4 的音軌，因此不會把同一首音樂重複疊加。
