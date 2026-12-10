@@ -352,7 +352,7 @@ def prepare() -> tuple[dict, dict]:
     script_text = SCRIPT_PATH.read_text(encoding="utf-8-sig")
     research = _read_json(RESEARCH_PATH)
     from scripts.book_deep_dive_duration import prepare_duration_script
-    min_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MIN_DURATION_SECONDS", "1080"))
+    min_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MIN_DURATION_SECONDS", "600"))
     target_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS", "1200"))
     max_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", "1800"))
     current_script_sha = hashlib.sha256(script_text.encode("utf-8")).hexdigest()
@@ -381,7 +381,7 @@ def prepare() -> tuple[dict, dict]:
     report["renderer_package_audit"] = renderer_audit
     target = int(os.environ.get("BOOK_DEEP_DIVE_TARGET_MINUTES", "20"))
     if target != 20:
-        raise ValueError("好書深潛目標固定為 20 分鐘；成片驗收區間固定為 18～22 分鐘")
+        raise ValueError("好書深潛目標固定為 20 分鐘；成片驗收區間固定為 10～30 分鐘")
     PACKAGE_PATH.write_text(json.dumps(package, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     PRECHECK_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return package, report
@@ -770,23 +770,23 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
         check=True, capture_output=True, text=True,
     )
     duration = float(probe.stdout.strip())
-    min_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MIN_DURATION_SECONDS", "1080"))
+    min_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MIN_DURATION_SECONDS", "600"))
     max_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", "1800"))
     if duration > max_seconds:
         raise RuntimeError(
             f"成片長度 {duration / 60:.2f} 分鐘，超過 {max_seconds / 60:.1f} 分鐘硬性安全上限；"
-            "停止發布以避免異常超長影片。18～22 分鐘僅為軟性目標，不阻擋稍短或稍長的成片。"
+            "停止發布以避免異常超長影片。正式驗收範圍為 10～30 分鐘。"
         )
-    if not min_seconds <= duration <= 22 * 60:
-        print(
-            f"[Book Deep Dive Duration] 軟性提醒：實際成片 {duration / 60:.2f} 分鐘，"
-            "超出 18～22 分鐘建議區間，但不阻擋影片。"
+    if duration < min_seconds:
+        raise RuntimeError(
+            f"成片長度 {duration / 60:.2f} 分鐘，低於 {min_seconds / 60:.1f} 分鐘正式驗收下限；"
+            "停止發布。"
         )
     qa = {
         "status": "passed" if broll_quality["status"] == "passed" else "review_required",
         "episode_id": report.get("episode_id"),
         "target_minutes": 20,
-        "accepted_duration_minutes": [18, 22],
+        "accepted_duration_minutes": [10, 30],
         "estimated_duration": report.get("duration_estimate"),
         "spoken_chars": report.get("spoken_chars"),
         "duration_seconds": round(duration, 3),
@@ -905,8 +905,8 @@ def render() -> dict:
                 encoding="utf-8",
             )
         env = os.environ.copy()
-        min_final_seconds = int(env.get("BOOK_DEEP_DIVE_MIN_DURATION_SECONDS", "1080"))
-        max_final_seconds = int(env.get("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", "1320"))
+        min_final_seconds = int(env.get("BOOK_DEEP_DIVE_MIN_DURATION_SECONDS", "600"))
+        max_final_seconds = int(env.get("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", "1800"))
         fixed_branding_seconds = 31.5
         env.update({
             "BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS": str(max(1, min_final_seconds - fixed_branding_seconds)),
