@@ -27,6 +27,16 @@ class BookDeepDiveBrandingContractTests(unittest.TestCase):
         self.assertLess(apply_at, duration_qa_at)
         self.assertIn('"branding_assets": branding_audit', source)
 
+    def test_episode_selection_uses_isolated_paths_and_preserves_ep01(self):
+        from scripts import book_deep_dive as pipeline
+        pipeline.configure_episode("crypto_politics")
+        self.assertEqual(pipeline.EPISODE_ID, "crypto_politics")
+        self.assertTrue(str(pipeline.SCRIPT_PATH).endswith("episodes/crypto_politics/BOOK_DEEP_DIVE_SCRIPT.TXT"))
+        self.assertTrue(str(pipeline.OUTPUT_DIR).endswith("book_deep_dive_output/crypto_politics"))
+        pipeline.configure_episode("crypto_king")
+        self.assertTrue(str(pipeline.SCRIPT_PATH).endswith("BOOK_DEEP_DIVE_SCRIPT.TXT"))
+        self.assertTrue(str(pipeline.OUTPUT_DIR).endswith("book_deep_dive_output"))
+
     def test_standalone_workflow_builds_and_uploads_both_mp4_files(self):
         workflow = Path(".github/workflows/build_book_deep_dive_branding.yml").read_text(encoding="utf-8")
         self.assertIn("python scripts/build_book_deep_dive_branding.py", workflow)
