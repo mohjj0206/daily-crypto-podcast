@@ -136,12 +136,15 @@ class BookDeepDiveDurationTests(unittest.TestCase):
                         {"speaker": "A", "text": "錯誤的重複主持人內容。" * 20},
                     ],
                 }]}
+            dialogue = []
+            for index in range(4):
+                dialogue.extend([
+                    {"speaker": "A", "text": ("這段補充會先交代研究證據，再解釋它對市場結構造成的具體影響，並區分可以確認的事實與仍待驗證的推論。" * 4)},
+                    {"speaker": "B", "text": ("接著從另一個角度檢查推論限制，說明不同參與者的誘因，以及觀眾可以如何使用資料驗證這項觀察。" * 4)},
+                ])
             return {"additions": [{
                 "section": "第一幕：測試章節",
-                "dialogue": [
-                    {"speaker": "A", "text": "這段補充會先交代研究證據，再解釋它對市場結構造成的具體影響。" * 4},
-                    {"speaker": "B", "text": "接著從另一個角度檢查推論限制，並說明觀眾可以如何驗證這項觀察。" * 4},
-                ],
+                "dialogue": dialogue,
             }]}
 
         script, report = prepare_duration_script(
