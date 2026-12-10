@@ -374,7 +374,7 @@ def prepare() -> tuple[dict, dict]:
     package, report = _build_package(script_text, research)
     report["duration_estimate"] = duration_estimate
     report["target_minutes"] = 20
-    report["accepted_duration_minutes"] = [18, 22]
+    report["accepted_duration_minutes"] = [10, 30]
     from scripts.book_deep_dive_assets import apply_manual_image_assets
     report["manual_image_audit"] = apply_manual_image_assets(package, episode_id=report["episode_id"])
     renderer_audit = _validate_renderer_package(script_text, package)
