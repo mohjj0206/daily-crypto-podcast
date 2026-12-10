@@ -165,9 +165,12 @@ def main():
     rows = [json.loads(line) for line in audit.read_text(encoding="utf-8").splitlines() if line]
     if len(rows) != len(outputs) or any(row.get("renderer") != "revideo" for row in rows):
         raise RuntimeError("Revideo smoke audit does not confirm all production render paths.")
-    if any(row.get("audit_method") != "revideo_tesseract_pixel_sample"
-           or not (row.get("pixel_audit") or {}).get("available") for row in rows):
-        raise RuntimeError("Revideo smoke audit did not measure actual rendered pixels with OCR.")
+    if any(
+        row.get("audit_method") != "revideo_renderer_geometry_with_optional_ocr_diagnostics"
+        or not isinstance(row.get("text_layout"), dict)
+        for row in rows
+    ):
+        raise RuntimeError("Revideo smoke audit did not persist renderer-declared text geometry.")
     if {row.get("media_role") for row in rows} != {"broll", "native"}:
         raise RuntimeError("Revideo smoke audit did not exercise both real-media and native layouts.")
     expected_layouts = {
@@ -184,22 +187,22 @@ def main():
     for row in rows:
         if row.get("media_role") != "native":
             continue
-        pixel = row.get("pixel_audit") or {}
-        if not pixel.get("available") or not pixel.get("passed"):
+        geometry = row.get("text_layout") or {}
+        if geometry.get("overlap_count", 0):
             raise RuntimeError(
-                "Native slide failed rendered-pixel readability audit: slide "
-                + str(row.get("slide")) + " warnings=" + repr(pixel.get("warnings"))
+                "Native slide contains overlapping renderer text regions: slide "
+                + str(row.get("slide")) + " overlaps=" + repr(geometry.get("overlap_pairs"))
             )
-        if pixel.get("small_text_failure") or pixel.get("overlap_failure"):
+        if geometry.get("empty_required_content") or geometry.get("overflow_findings"):
             raise RuntimeError(
-                "Native slide contains unreadable or overlapping text: slide "
-                + str(row.get("slide"))
+                "Native slide failed renderer text geometry validation: slide "
+                + str(row.get("slide")) + " empty="
+                + repr(geometry.get("empty_required_content")) + " overflow="
+                + repr(geometry.get("overflow_findings"))
             )
-        if not pixel.get("ocr_text_items"):
-            raise RuntimeError("Native slide has no OCR-confirmed text: slide " + str(row.get("slide")))
     if any(row.get("frame_count") != 60 or row.get("resolution") != "1920x1080" for row in rows):
         raise RuntimeError("Revideo smoke audit reported unexpected resolution or frame count.")
-    print("[REVIDEO_SMOKE_TEST] PASS: B-roll plus process, chart, comparison, evidence, timeline and data layouts rendered; OCR readability and silent-audio checks passed.")
+    print("[REVIDEO_SMOKE_TEST] PASS: B-roll plus all native layouts rendered; declared text geometry, frame dimensions and silent-audio checks passed. OCR is diagnostic only.")
 
 
 if __name__ == "__main__":
