@@ -175,3 +175,16 @@ jobs:
               print("- Pixabay #" + str(item.get("id")) + "｜" + str(item.get("query")) + "｜" + str(round((item.get("size_bytes") or 0) / 1024)) + " KB")
           PY
           fi
+          if [ -f assets/media_library/commons_collector_last_run.json ]; then
+            python - <<'PY'
+          import json
+          with open("assets/media_library/commons_collector_last_run.json", encoding="utf-8") as f:
+              data = json.load(f)
+          print("## Wikimedia Commons 素材採集結果")
+          print("- 搜尋關鍵字：" + "、".join(data.get("queries", [])))
+          print("- 成功收錄：" + str(len(data.get("collected", []))))
+          print("- 未通過／失敗：" + str(data.get("rejected", 0)))
+          for item in data.get("collected", []):
+              print("- Commons｜" + str(item.get("title")) + "｜" + str(item.get("license")) + "｜" + str(item.get("source_url")))
+          PY
+          fi
