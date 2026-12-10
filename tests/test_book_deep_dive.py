@@ -9,6 +9,13 @@ from scripts import book_deep_dive
 
 
 class BookDeepDivePreflightTests(unittest.TestCase):
+    def test_shorts_is_a_required_vertical_output_and_links_to_full_episode(self):
+        source = (Path(__file__).resolve().parents[1] / "scripts" / "book_deep_dive.py").read_text(encoding="utf-8")
+        self.assertIn("book_deep_dive_short.mp4", source)
+        self.assertIn("Book Deep Dive 必須產生 Shorts", source)
+        self.assertIn("expected_dimensions=(1080, 1920)", source)
+        self.assertIn("{main_video_url}", source)
+
     def test_episode_one_is_a_complete_twenty_minute_preproduction_package(self):
         script = book_deep_dive.SCRIPT_PATH.read_text(encoding="utf-8")
         research = book_deep_dive._read_json(book_deep_dive.RESEARCH_PATH)
@@ -41,18 +48,18 @@ class BookDeepDivePreflightTests(unittest.TestCase):
             package, report = book_deep_dive._build_package(script, research)
             self.assertEqual(report["target_minutes"], 40)
             self.assertEqual(report["narration_target_chars"], [13000, 15000])
-            self.assertEqual(research["editorial_policy"]["accepted_duration_minutes"], {"min": 36, "max": 44})
+            self.assertEqual(research["editorial_policy"]["accepted_duration_minutes"], {"min": 10, "max": None})
             renderer_env = book_deep_dive._shared_renderer_contract(research)
             self.assertEqual(renderer_env["MINI_STORY_TARGET_SMALL_MIN_CHARS"], "13000")
-            self.assertEqual(renderer_env["MINI_STORY_TARGET_SMALL_MAX_CHARS"], "15000")
-            self.assertEqual(renderer_env["MINI_STORY_MAX_PRE_TTS_CHARS"], "15000")
-            self.assertEqual(renderer_env["MINI_STORY_MAX_NARRATION_MINUTES"], "44.0")
+            self.assertEqual(renderer_env["MINI_STORY_TARGET_SMALL_MAX_CHARS"], "100000")
+            self.assertEqual(renderer_env["MINI_STORY_MAX_PRE_TTS_CHARS"], "100000")
+            self.assertEqual(renderer_env["MINI_STORY_MAX_NARRATION_MINUTES"], "unlimited")
             book_deep_dive.configure_episode("crypto_king")
             ep01_research = book_deep_dive._read_json(book_deep_dive.RESEARCH_PATH)
             ep01_renderer_env = book_deep_dive._shared_renderer_contract(ep01_research)
             self.assertEqual(ep01_renderer_env["MINI_STORY_TARGET_SMALL_MIN_CHARS"], "4500")
-            self.assertEqual(ep01_renderer_env["MINI_STORY_TARGET_SMALL_MAX_CHARS"], "8000")
-            self.assertEqual(ep01_renderer_env["MINI_STORY_MAX_NARRATION_MINUTES"], "22.0")
+            self.assertEqual(ep01_renderer_env["MINI_STORY_TARGET_SMALL_MAX_CHARS"], "100000")
+            self.assertEqual(ep01_renderer_env["MINI_STORY_MAX_NARRATION_MINUTES"], "unlimited")
             book_deep_dive.configure_episode("crypto_politics")
             self.assertGreaterEqual(report["spoken_chars"], 13000)
             self.assertLessEqual(report["spoken_chars"], 15000)
@@ -71,9 +78,9 @@ class BookDeepDivePreflightTests(unittest.TestCase):
         self.assertIn("- '40'", workflow)
         self.assertIn("default: '40'", workflow)
         self.assertIn("BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS", workflow)
-        self.assertIn("BOOK_DEEP_DIVE_MAX_SPEECH_SECONDS", workflow)
-        self.assertIn("inputs.target_minutes == '40' && '2160' || '600'", workflow)
-        self.assertIn("inputs.target_minutes == '40' && '2640' || '1800'", workflow)
+        self.assertNotIn("BOOK_DEEP_DIVE_MAX_SPEECH_SECONDS", workflow)
+        self.assertNotIn("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", workflow)
+        self.assertIn("BOOK_DEEP_DIVE_MIN_DURATION_SECONDS", workflow)
 
     def test_manual_image_assets_bind_to_unique_narration_anchor(self):
         import tempfile

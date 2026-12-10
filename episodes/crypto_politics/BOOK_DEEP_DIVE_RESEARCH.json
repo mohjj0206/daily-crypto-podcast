@@ -18,8 +18,8 @@
     "format": "book_deep_dive",
     "target_minutes": 40,
     "accepted_duration_minutes": {
-      "min": 36,
-      "max": 44
+      "min": 10,
+      "max": null
     },
     "narration_target_chars": {
       "min": 13000,
@@ -36,7 +36,8 @@
       "2026-12-09 加密產業抗量子安全共同承諾"
     ],
     "paraphrase_and_commentary_only": true,
-    "no_long_copyrighted_excerpts": true
+    "no_long_copyrighted_excerpts": true,
+    "duration_acceptance": "minimum_only_no_upper_limit"
   },
   "claims": [
     {

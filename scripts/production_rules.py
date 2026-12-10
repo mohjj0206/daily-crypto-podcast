@@ -44,17 +44,20 @@ def mini_story_rules():
         "medium_source_max": rule_int("MINI_STORY_TARGET_MEDIUM_SOURCE_MAX", 16000, 1001, 100000),
         "long_source_max": rule_int("MINI_STORY_TARGET_LONG_SOURCE_MAX", 30000, 1002, 100000),
         "small_min": rule_int("MINI_STORY_TARGET_SMALL_MIN_CHARS", 3000, 500, 30000),
-        "small_max": rule_int("MINI_STORY_TARGET_SMALL_MAX_CHARS", 10000, 500, 30000),
+        "small_max": rule_int("MINI_STORY_TARGET_SMALL_MAX_CHARS", 10000, 500, 100000),
         "medium_min": rule_int("MINI_STORY_TARGET_MEDIUM_MIN_CHARS", 3000, 500, 30000),
-        "medium_max": rule_int("MINI_STORY_TARGET_MEDIUM_MAX_CHARS", 10000, 500, 30000),
+        "medium_max": rule_int("MINI_STORY_TARGET_MEDIUM_MAX_CHARS", 10000, 500, 100000),
         "long_min": rule_int("MINI_STORY_TARGET_LONG_MIN_CHARS", 3000, 500, 30000),
-        "long_max": rule_int("MINI_STORY_TARGET_LONG_MAX_CHARS", 10000, 500, 30000),
+        "long_max": rule_int("MINI_STORY_TARGET_LONG_MAX_CHARS", 10000, 500, 100000),
         "very_long_min": rule_int("MINI_STORY_TARGET_VERY_LONG_MIN_CHARS", 3000, 500, 30000),
-        "very_long_max": rule_int("MINI_STORY_TARGET_VERY_LONG_MAX_CHARS", 10000, 500, 30000),
+        "very_long_max": rule_int("MINI_STORY_TARGET_VERY_LONG_MAX_CHARS", 10000, 500, 100000),
         "minimum_ratio": rule_float("MINI_STORY_TRANSCRIPT_MIN_RATIO", 0.85, 0.50, 1.00),
         "maximum_overrun_percent": rule_float("MINI_STORY_TRANSCRIPT_MAX_OVERRUN_PERCENT", 0.0, 0.0, 100.0),
-        "pre_tts_max_chars": rule_int("MINI_STORY_MAX_PRE_TTS_CHARS", 10000, 3000, 30000),
-        "max_narration_minutes": rule_float("MINI_STORY_MAX_NARRATION_MINUTES", 36.5, 20.0, 90.0),
+        "pre_tts_max_chars": rule_int("MINI_STORY_MAX_PRE_TTS_CHARS", 10000, 3000, 100000),
+        "max_narration_minutes": (
+            None if _raw("MINI_STORY_MAX_NARRATION_MINUTES").strip().lower() in {"unlimited", "none", "off"}
+            else rule_float("MINI_STORY_MAX_NARRATION_MINUTES", 36.5, 20.0, 10000.0)
+        ),
         "job_timeout_minutes": rule_int("MINI_STORY_JOB_TIMEOUT_MINUTES", 120, 30, 360),
     }
     if not (rules["small_source_max"] < rules["medium_source_max"] < rules["long_source_max"]):
@@ -134,7 +137,7 @@ def render_summary(pipeline):
             ("逐幕濃縮最低完成比例", f'{r["minimum_ratio"]:.0%}', "低於目標下限比例即停止"),
             ("逐幕濃縮最高超出比例", f'{r["maximum_overrun_percent"]:.0f}%', "僅作目標容許值；實際硬上限與 TTS 前字數上限取較低值"),
             ("TTS 前口播字數上限", r["pre_tts_max_chars"], "逐幕濃縮與 TTS 共用硬上限；超過會在產生語音前停止"),
-            ("實際 TTS 最長時間", f'{r["max_narration_minutes"]:g} 分鐘', "依實際合成音訊時間再次檢查"),
+            ("實際 TTS 最長時間", (f'{r["max_narration_minutes"]:g} 分鐘' if r["max_narration_minutes"] is not None else "不設上限"), "Book Deep Dive 可不設上限；其他流程沿用各自設定"),
             ("Workflow 最長執行時間", f'{r["job_timeout_minutes"]} 分鐘', "超時由 GitHub Actions 終止"),
         ]
         heading = "Minimal Story｜本次有效製片規則"

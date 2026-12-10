@@ -15,6 +15,10 @@ from scripts.prebuilt_story import _mascot_banter_metrics, load_prebuilt_story, 
 
 
 class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
+    def test_book_deep_dive_unlimited_narration_mode_has_no_tts_ceiling(self):
+        with patch.dict(os.environ, {"MINI_STORY_MAX_NARRATION_MINUTES": "unlimited"}):
+            self.assertIsNone(build_minimal_story._max_story_narration_seconds())
+
     def test_broll_still_warning_after_short_insert_is_expected_static_tail(self):
         codes, ignored = build_minimal_story._story_frame_warning_codes(
             {"warnings": [{

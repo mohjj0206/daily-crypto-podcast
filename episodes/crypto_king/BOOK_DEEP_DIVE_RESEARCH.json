@@ -23,7 +23,12 @@
     "host_b": "以太喵",
     "separate_book_narrative_from_post_publication_updates": true,
     "paraphrase_and_commentary_only": true,
-    "no_long_copyrighted_excerpts": true
+    "no_long_copyrighted_excerpts": true,
+    "accepted_duration_minutes": {
+      "min": 10,
+      "max": null
+    },
+    "duration_acceptance": "minimum_only_no_upper_limit"
   },
   "claims": [
     {
