@@ -148,7 +148,7 @@ class BookDeepDiveDurationTests(unittest.TestCase):
             }]}
 
         # This regression test isolates retry behavior, not the separate
-        # 18–22 minute production acceptance policy. Keep the test's target
+        # 10–30 minute production acceptance policy. Keep the test's target
         # close enough that one valid retry can satisfy its deliberately small
         # synthetic fixture; production defaults remain unchanged.
         script, report = prepare_duration_script(
@@ -170,7 +170,7 @@ class BookDeepDiveDurationTests(unittest.TestCase):
                     {"speaker": "B", "text": "不同角度的補充。" * 12},
                 ],
             }]}
-        with self.assertRaisesRegex(RuntimeError, "低於 18 分鐘最低驗收線"):
+        with self.assertRaisesRegex(RuntimeError, "低於 30 分鐘最低驗收線"):
             prepare_duration_script(
                 BASE, {}, generator=generator, max_attempts=2,
                 min_final_seconds=1800, target_final_seconds=1900,
