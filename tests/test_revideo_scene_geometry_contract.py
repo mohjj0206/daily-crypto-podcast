@@ -50,6 +50,19 @@ class RevideoSceneGeometryContractTests(unittest.TestCase):
         self.assertIn("detailRefs[index]!().y(detailTargetY[index]", source)
         self.assertNotIn("const cardText =", source)
 
+
+    def test_manual_media_supports_six_layout_geometries(self):
+        source = (
+            Path(__file__).resolve().parents[1]
+            / "revideo_engine" / "src" / "scenes" / "episode.tsx"
+        ).read_text(encoding="utf-8")
+        for layout in ("left_wide", "right_wide", "full_background", "full_overlay"):
+            self.assertIn("'" + layout + "'", source)
+        self.assertIn("manualPanelWidth", source)
+        self.assertIn("manualPanelHeight", source)
+        self.assertIn("manualMediaTargetOpacity", source)
+        self.assertIn("manualTextWidth", source)
+
     def test_timeline_labels_stay_above_subtitle_band(self):
         source = (
             Path(__file__).resolve().parents[1]
