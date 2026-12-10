@@ -32,6 +32,10 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: docs
+      # GitHub Pages can briefly lag behind upload-pages-artifact when listing
+      # the newly-created artifact. Wait for artifact metadata to propagate.
+      - name: Wait for Pages artifact registration
+        run: sleep 10
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
