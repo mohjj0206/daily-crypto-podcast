@@ -164,9 +164,9 @@ def apply_brand_assets(workspace: Path, main_video: Path) -> dict:
         "ffmpeg", "-y", "-i", str(main_video),
         "-i", assets["intro"], "-i", assets["outro"],
         "-filter_complex",
-        (f"[1:v]setpts=PTS-STARTPTS[intro];"
-         f"[0:v]trim=start={middle_start:.3f}:end={middle_end:.3f},setpts=PTS-STARTPTS[middle];"
-         f"[2:v]setpts=PTS-STARTPTS[outro];"
+        (f"[1:v]fps={FPS},scale={WIDTH}:{HEIGHT},setsar=1,setpts=PTS-STARTPTS[intro];"
+         f"[0:v]fps={FPS},trim=start={middle_start:.3f}:end={middle_end:.3f},setpts=PTS-STARTPTS[middle];"
+         f"[2:v]fps={FPS},scale={WIDTH}:{HEIGHT},setsar=1,setpts=PTS-STARTPTS[outro];"
          "[intro][middle][outro]concat=n=3:v=1:a=0[video]"),
         "-map", "[video]", "-map", "0:a?",
         "-c:v", "libx264", "-preset", "medium", "-crf", "18",
