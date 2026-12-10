@@ -195,6 +195,7 @@ def prepare_duration_script(
     branding_seconds: float = BRANDING_SECONDS,
     generator=None,
     max_attempts: int = MAX_SUPPLEMENT_ATTEMPTS,
+    chars_per_second: float | None = None,
 ) -> tuple[str, dict]:
     """Estimate narration and strictly budget each AI supplement against the hard ceiling."""
     if not (0 < min_final_seconds < target_final_seconds < max_final_seconds):
@@ -207,7 +208,7 @@ def prepare_duration_script(
     max_speech = max_final_seconds - branding_seconds
     soft_min_final_seconds = min_final_seconds
     soft_max_final_seconds = max_final_seconds
-    rate = float(os.getenv("BOOK_DEEP_DIVE_ESTIMATED_CHARS_PER_SECOND", DEFAULT_CHARS_PER_SECOND))
+    rate = float(chars_per_second or os.getenv("BOOK_DEEP_DIVE_ESTIMATED_CHARS_PER_SECOND", DEFAULT_CHARS_PER_SECOND))
     if rate <= 0:
         raise ValueError("BOOK_DEEP_DIVE_ESTIMATED_CHARS_PER_SECOND 必須大於 0")
 
@@ -360,8 +361,8 @@ def prepare_duration_script(
         )
     if soft_target_warning:
         print(
-            f"[Book Deep Dive Duration] 片長在 10～30 分鐘正式驗收區間內，"
-            f"但偏離 20 分鐘目標：{final_seconds / 60:.2f} 分鐘。"
+            f"[Book Deep Dive Duration] 片長在 {min_final_seconds / 60:.0f}～{max_final_seconds / 60:.0f} 分鐘正式驗收區間內，"
+            f"但偏離 {target_final_seconds / 60:.0f} 分鐘目標：{final_seconds / 60:.2f} 分鐘。"
         )
     return current, report
 

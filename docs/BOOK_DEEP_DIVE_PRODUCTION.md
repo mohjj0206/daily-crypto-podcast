@@ -64,7 +64,8 @@ EP 編號、書名與 Episode ID 只由 catalog 管理。製片器不得再為 E
 2. 使用暫存工作目錄，將本集腳本轉成 Mini Story 相容的預製分鏡資料。
 3. 呼叫既有 `build_minimal_story.py`，共用 TTS、雙主持人、B-roll、Revideo、字幕、FFmpeg 與既有場景 QA。
 4. 把產物複製到 `book_deep_dive_output/<episode_id>/`，不覆寫 Mini Story 原稿、JSON、Release 或根目錄產物。
-5. TTS 全部合成後先檢查實際語音秒數（扣除品牌片頭片尾預留時間）；未達本集研究資料設定的語音範圍時，在昂貴的 Revideo／Playwright 場景渲染前停止。\n6. FFprobe 檢查影音串流及成片時間；目標與正式驗收範圍依每集 `editorial_policy.target_minutes`、`accepted_duration_minutes` 設定。EP01 維持 20 分鐘目標／10～30 分鐘驗收；新版 EP02 為 40 分鐘目標／36～44 分鐘驗收。
+5. TTS 全部合成後先檢查實際語音秒數（扣除品牌片頭片尾預留時間）；未達本集研究資料設定的語音範圍時，在昂貴的 Revideo／Playwright 場景渲染前停止。
+6. FFprobe 檢查影音串流及成片時間；目標與正式驗收範圍依每集 `editorial_policy.target_minutes`、`accepted_duration_minutes` 設定。EP01 維持 20 分鐘目標／10～30 分鐘驗收；新版 EP02 為 40 分鐘目標／36～44 分鐘驗收。
 6. 執行 Visual Quality 2.0；失敗不得發布。
 7. YouTube 上傳預設關閉。必須同時關閉 TEST_MODE、明確開啟上傳，並通過影片與視覺 QA；上傳隱私預設 unlisted。
 

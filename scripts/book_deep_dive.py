@@ -382,6 +382,8 @@ def prepare() -> tuple[dict, dict]:
             min_final_seconds=min_final_seconds,
             target_final_seconds=target_final_seconds,
             max_final_seconds=max_final_seconds,
+            branding_seconds=float(editorial_policy.get("branding_seconds_reserved") or 31.5),
+            chars_per_second=float(editorial_policy.get("estimated_chars_per_second") or 5.85),
         )
     if script_text != SCRIPT_PATH.read_text(encoding="utf-8-sig"):
         SCRIPT_PATH.write_text(script_text, encoding="utf-8")
