@@ -86,6 +86,9 @@ jobs:
           PY
           node --check /tmp/book-deep-dive-editor.js
 
+      - name: Run Book Deep Dive regression tests
+        run: python -m unittest discover -s tests -p 'test_book_deep_dive.py' -v
+
       - name: Compile core production modules
         run: |
           python -m py_compile \
