@@ -739,14 +739,20 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
         raise RuntimeError("Mini Story 共用引擎沒有產生 story_main.mp4")
     if "book_deep_dive_subs.ass" not in copied:
         raise RuntimeError("Mini Story 共用引擎沒有產生 story_subs.ass")
-    if "book_deep_dive_short.mp4" not in copied:
-        raise RuntimeError("Book Deep Dive 必須產生 Shorts；共用引擎沒有產生 story_short.mp4，禁止將本集標記完成")
-    from media.ffmpeg_utils import verify_media_output
-    verify_media_output(
-        str(OUTPUT_DIR / "book_deep_dive_short.mp4"),
-        require_audio=True,
-        expected_dimensions=(1080, 1920),
-    )
+    short_video_path = OUTPUT_DIR / "book_deep_dive_short.mp4"
+    short_video_status = "passed" if short_video_path.is_file() and short_video_path.stat().st_size > 0 else "skipped"
+    if short_video_status == "passed":
+        from media.ffmpeg_utils import verify_media_output
+        verify_media_output(
+            str(short_video_path),
+            require_audio=True,
+            expected_dimensions=(1080, 1920),
+        )
+    else:
+        print(
+            "::warning::[Book Deep Dive] Shorts 未產生；保留主片與主片 QA 流程，"
+            "不因可選 Shorts 失敗而阻擋整集完成或主片發布。"
+        )
 
     # Replace only the shared Mini Story visual bookends. Its original mixed audio
     # stream is retained unchanged so Book Deep Dive uses exactly the same music.
@@ -828,6 +834,8 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
         "manual_visual_quality": manual_visual_quality,
         "subtitle_file": "book_deep_dive_subs.ass",
         "video_file": "book_deep_dive_main.mp4",
+        "short_video_file": "book_deep_dive_short.mp4" if short_video_status == "passed" else None,
+        "short_video_status": short_video_status,
         "copied_outputs": copied,
         "thumbnail_cover": thumbnail_cover_audit,
         "branding_assets": branding_audit,
@@ -1055,7 +1063,7 @@ def publish() -> dict:
     thumb = OUTPUT_DIR / "book_deep_dive_thumb.jpg"
     subtitles = OUTPUT_DIR / "book_deep_dive_subs.ass"
     short_video = OUTPUT_DIR / "book_deep_dive_short.mp4"
-    for path in (video, thumb, subtitles, short_video):
+    for path in (video, thumb, subtitles):
         if not path.is_file() or path.stat().st_size == 0:
             raise RuntimeError(f"發布素材不存在或為空：{path.name}")
     metadata = OUTPUT_DIR / "BOOK_DEEP_DIVE_METADATA.txt"

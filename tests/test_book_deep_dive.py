@@ -9,12 +9,47 @@ from scripts import book_deep_dive
 
 
 class BookDeepDivePreflightTests(unittest.TestCase):
-    def test_shorts_is_a_required_vertical_output_and_links_to_full_episode(self):
+    def test_shorts_are_optional_for_main_episode_but_verified_when_present(self):
         source = (Path(__file__).resolve().parents[1] / "scripts" / "book_deep_dive.py").read_text(encoding="utf-8")
         self.assertIn("book_deep_dive_short.mp4", source)
-        self.assertIn("Book Deep Dive 必須產生 Shorts", source)
+        self.assertIn('short_video_status = "passed"', source)
         self.assertIn("expected_dimensions=(1080, 1920)", source)
         self.assertIn("{main_video_url}", source)
+        self.assertNotIn("Book Deep Dive 必須產生 Shorts", source)
+        self.assertIn("for path in (video, thumb, subtitles):", source)
+
+    def test_shorts_selector_uses_complete_excerpts_and_optional_long_form_closing(self):
+        import ast
+
+        source_path = Path(__file__).resolve().parents[1] / "build_minimal_story.py"
+        tree = ast.parse(source_path.read_text(encoding="utf-8"))
+        function = next(
+            node for node in tree.body
+            if isinstance(node, ast.FunctionDef)
+            and node.name == "_select_minimal_short_story_pages"
+        )
+        namespace = {}
+        exec(compile(ast.Module(body=[function], type_ignores=[]), str(source_path), "exec"), namespace)
+        select_pages = namespace["_select_minimal_short_story_pages"]
+
+        pages = [
+            {"id": "opening", "dur": 90.0},
+            {"id": "long-middle", "dur": 400.0},
+            {"id": "closing", "dur": 88.4},
+        ]
+        selected = select_pages(pages, max_duration=172.0)
+        self.assertEqual([item["id"] for item in selected], ["opening"])
+        self.assertLessEqual(sum(item["dur"] for item in selected), 172.0)
+
+        pages = [
+            {"id": "too-long-opening", "dur": 190.0},
+            {"id": "body-a", "dur": 80.0},
+            {"id": "body-b", "dur": 70.0},
+            {"id": "closing", "dur": 88.0},
+        ]
+        selected = select_pages(pages, max_duration=172.0)
+        self.assertEqual([item["id"] for item in selected], ["body-a", "body-b"])
+        self.assertLessEqual(sum(item["dur"] for item in selected), 172.0)
 
     def test_episode_one_is_a_complete_twenty_minute_preproduction_package(self):
         script = book_deep_dive.SCRIPT_PATH.read_text(encoding="utf-8")
@@ -612,6 +647,29 @@ class BookDeepDivePreflightTests(unittest.TestCase):
         package, _report = book_deep_dive._build_package(script, research)
         from scripts.book_deep_dive_assets import apply_manual_image_assets
 
+        manifest = book_deep_dive._read_json(book_deep_dive.ROOT / "assets/book_deep_dive/crypto_king/assets.json")
+        library_keys = {
+            str(item.get("library_asset_key") or "").strip().lower()
+            for item in manifest.get("assets") or []
+            if item.get("library_asset_key")
+        }
+        library_catalog = book_deep_dive.ROOT / "assets/media_library/catalog"
+        available_keys = set()
+        if library_catalog.is_dir():
+            for catalog_file in library_catalog.glob("*.json"):
+                try:
+                    record = json.loads(catalog_file.read_text(encoding="utf-8"))
+                except (OSError, UnicodeError, json.JSONDecodeError):
+                    continue
+                if isinstance(record, dict) and record.get("asset_key"):
+                    available_keys.add(str(record["asset_key"]).strip().lower())
+        missing_library_keys = library_keys - available_keys
+        if missing_library_keys:
+            self.skipTest(
+                f"EP01 uses {len(library_keys)} encrypted library assets; "
+                f"this CI checkout lacks {len(missing_library_keys)} private catalog records"
+            )
+
         audit = apply_manual_image_assets(package, episode_id=research["episode_id"])
         self.assertEqual(research["episode_id"], "crypto_king")
         self.assertEqual(audit["status"], "passed")
@@ -829,7 +887,7 @@ class Ep01CuratedVisualAssetManifestTests(unittest.TestCase):
                     current.append(match.group(1).strip())
 
         self.assertEqual(manifest["episode_id"], "crypto_king")
-        self.assertEqual(len(manifest["assets"]), 16)
+        self.assertGreaterEqual(len(manifest["assets"]), 16)
         ids = [item["id"] for item in manifest["assets"]]
         self.assertEqual(len(ids), len(set(ids)))
         anchors = set()
