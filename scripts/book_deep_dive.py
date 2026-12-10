@@ -659,6 +659,15 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
     if "book_deep_dive_subs.ass" not in copied:
         raise RuntimeError("Mini Story 共用引擎沒有產生 story_subs.ass")
 
+    # Replace only the shared Mini Story visual bookends. Its original mixed audio
+    # stream is retained unchanged so Book Deep Dive uses exactly the same music.
+    from media.book_deep_dive_branding import apply_brand_assets
+    branding_audit = apply_brand_assets(workspace, OUTPUT_DIR / "book_deep_dive_main.mp4")
+    report["branding_assets"] = branding_audit
+    (OUTPUT_DIR / "BOOK_DEEP_DIVE_BRANDING.json").write_text(
+        json.dumps(branding_audit, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+    )
+
     research = _read_json(RESEARCH_PATH)
     package = _read_json(PACKAGE_PATH)
     thumbnail_cover_audit = _apply_book_cover_thumbnail(report)
