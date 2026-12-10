@@ -108,10 +108,11 @@ def _generate_plan(episode_id: str, script_text: str, digest: str) -> dict:
 
 
 def _paragraph_is_assigned(entry: dict, plan: dict) -> bool:
-    return (
-        int(entry.get("chapter", -1)) == int(plan.get("chapter", -2))
-        and str(entry.get("anchor_text") or "").strip() == str(plan.get("anchor_text") or "").strip()
-    )
+    if int(entry.get("chapter", -1)) != int(plan.get("chapter", -2)):
+        return False
+    anchor = re.sub(r"\\s+", " ", str(entry.get("anchor_text") or "").strip()).casefold()
+    narration = re.sub(r"\\s+", " ", str(plan.get("narration_text") or plan.get("anchor_text") or "").strip()).casefold()
+    return bool(anchor and narration and anchor in narration)
 
 
 def _screen(record: dict, query: str) -> dict | None:
@@ -142,30 +143,33 @@ def _screen(record: dict, query: str) -> dict | None:
     return evidence if evidence.get("available") and evidence.get("accepted") else None
 
 
-def _find_candidate(query: str, used_keys: set[str]) -> tuple[dict, dict] | None:
-    candidates = []
-    for media_type in ("video", "image"):
-        candidates.extend(media_asset_library.find_assets(
-            query, media_type=media_type, orientation="horizontal", limit=20
+def _find_candidate(query: str, used_keys: set[str], fallback_query: str = "") -> tuple[dict, dict] | None:
+    queries = list(dict.fromkeys(value.strip() for value in (query, fallback_query) if value and value.strip()))
+    for search_query in queries:
+        candidates = []
+        for media_type in ("video", "image"):
+            candidates.extend(media_asset_library.find_assets(
+                search_query, media_type=media_type, orientation="horizontal", limit=20
+            ))
+        candidates.sort(key=lambda item: (
+            item.get("asset_key") in used_keys,
+            -float(item.get("match_score") or 0),
+            int(item.get("usage_count") or 0),
         ))
-    candidates.sort(key=lambda item: (
-        item.get("asset_key") in used_keys,
-        -float(item.get("match_score") or 0),
-        int(item.get("usage_count") or 0),
-    ))
-    for record in candidates:
-        evidence = _screen(record, query)
-        if evidence:
-            return record, evidence
-    # If the shared library has no suitable still image, search Pixabay and
-    # register only an image that passes the same visual relevance gate.
-    image_path = media_asset_library.fetch_pixabay_image(query, orientation="horizontal")
+        for record in candidates:
+            evidence = _screen(record, search_query)
+            if evidence:
+                return record, evidence
+    # If the shared library has no suitable media, search Pixabay and register
+    # only an image that passes the same visual relevance gate.
+    image_path = media_asset_library.fetch_pixabay_image(queries, orientation="horizontal")
     if image_path:
         for record in media_asset_library._read_records():
             if os.path.abspath(os.path.join(media_asset_library.ROOT, record.get("relative_path", ""))) == os.path.abspath(image_path):
-                evidence = _screen({**record, "path": image_path}, query)
+                record_with_path = {**record, "path": image_path}
+                evidence = _screen(record_with_path, queries[0] if queries else query)
                 if evidence:
-                    return {**record, "path": image_path}, evidence
+                    return record_with_path, evidence
     return None
 
 
@@ -222,7 +226,8 @@ def curate_episode(episode_id: str, mode: str = "missing_only", max_new: int = 1
             missing.append(item["id"])
             continue
         query = str(item.get("broll_query") or _query(item.get("narration_text", ""), item.get("chapter_title", "")))
-        candidate = _find_candidate(query, used_keys)
+        fallback_query = _query(item.get("narration_text", ""), item.get("chapter_title", ""))
+        candidate = _find_candidate(query, used_keys, fallback_query)
         if not candidate:
             missing.append(item["id"])
             item["asset_status"] = "visual_plan_only"
