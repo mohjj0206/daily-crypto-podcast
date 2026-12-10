@@ -280,10 +280,12 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     const safeDetail = clean(detail, 120);
     // Fit both text blocks into one shared vertical budget. The old fixed
     // heading/detail anchors could crowd the card when either block wrapped.
-    let fittedFontSize = safeHeading.length > 42 ? 25 : safeHeading.length > 28 ? 27 : 30;
-    let detailFontSize = safeDetail.length > 92 ? 20 : safeDetail.length > 58 ? 22 : 24;
-    const innerWidth = Math.max(120, w - 96);
-    const innerHeight = Math.max(100, h - 76);
+    // Keep comparison/evidence card copy readable at 1080p. Never shrink
+    // body copy into the 18-20px range to force an overlong paragraph into a card.
+    let fittedFontSize = safeHeading.length > 42 ? 26 : safeHeading.length > 28 ? 28 : 30;
+    let detailFontSize = safeDetail.length > 92 ? 22 : safeDetail.length > 58 ? 23 : 25;
+    const innerWidth = Math.max(120, w - 112);
+    const innerHeight = Math.max(100, h - 88);
     let fittedHeading = '';
     let fittedDetail = '';
     let headingLineCount = 0;
@@ -295,7 +297,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     for (let attempt = 0; attempt < 10; attempt++) {
       fittedHeading = wrapForBox(safeHeading, innerWidth, fittedFontSize, 2);
       fittedDetail = safeDetail
-        ? wrapForBox(safeDetail, innerWidth, detailFontSize, 3)
+        ? wrapForBox(safeDetail, innerWidth, detailFontSize, 4)
         : '';
       headingLineCount = fittedHeading ? fittedHeading.split('\n').length : 0;
       detailLineCount = fittedDetail ? fittedDetail.split('\n').length : 0;
@@ -306,8 +308,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       textGap = fittedDetail ? Math.max(20, Math.round(Math.max(fittedFontSize, detailFontSize) * 0.72)) : 0;
       totalTextHeight = headingHeight + textGap + detailHeight;
       if (totalTextHeight <= innerHeight) break;
-      if (detailFontSize > 18) detailFontSize -= 1;
-      else if (fittedFontSize > 22) fittedFontSize -= 1;
+      if (detailFontSize > 22) detailFontSize -= 1;
+      else if (fittedFontSize > 25) fittedFontSize -= 1;
       else break;
     }
     // Keep the complete heading/body group centered and non-intersecting.
