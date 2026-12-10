@@ -533,3 +533,13 @@ Mini Story 素材設定與操作細節，請參閱[Mini Story 人工指定視覺
 9. 重新執行 Book Deep Dive 製片，檢查 `book_deep_dive_output/<episode_id>/book_deep_dive_thumb.jpg`。
 
 確認這張圖片能重新載入後，再逐幕增加其他素材。
+
+
+## 逐段自動補齊素材
+
+- 新集數的 `BOOK_DEEP_DIVE_SCRIPT.TXT` 推送到 main 後，會自動觸發 `Book Deep Dive Auto Asset Curation`，依每個口播段落搜尋素材、檢查授權與視覺相關性，將結果保存至 `assets/book_deep_dive/<episode_id>/assets.json`。
+- 編輯器章節總覽會直接顯示每段已配對素材縮圖；尚無合格媒體時會顯示原創圖卡預案與待補狀態。
+- 點擊「自動補齊缺少素材」會重新執行缺口補作。預設只補缺少段落，不覆蓋現有人工素材或人工修改。
+- 按「重新整理狀態」會重新讀取 GitHub 上的最新 manifest 與素材索引。
+- 編輯器 Token 需有 Contents: Read and write、Actions: Read and write 權限；Actions: Read 用於讀取素材預覽索引。
+- 自動策展只會採用授權允許且通過視覺相關性檢查的素材；找不到合格素材時保留原創圖卡，不會拿無關畫面硬湊。
