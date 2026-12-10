@@ -337,7 +337,7 @@ async function loadLibrary(){
     item._preview_url=URL.createObjectURL(blob);libraryPreviewUrls.push(item._preview_url);
     libraryAssets.push(item);
   }
-  for(const asset of assets){const pixabayMatch=String(asset.source_url||"").match(/-(\d+)\/?(?:\?.*)?$/);const cached=libraryAssets.find(item=>(asset.library_asset_key&&item.asset_key===asset.library_asset_key)||(asset.source_url&&item.source_url===asset.source_url)||(pixabayMatch&&new RegExp("(?:pixabay:)?"+pixabayMatch[1]+"(?:[:/]|$)").test(String(item.source_id||"")));if(cached){asset._url=cached._preview_url;asset.thumbnail_url=cached.thumbnail_url||cached.preview_url||cached._preview_url;asset.title=asset.title||cached.title;asset.media_type=asset.media_type||cached.media_type}}
+  for(const asset of assets){const cached=libraryAssets.find(item=>(asset.library_asset_key&&item.asset_key===asset.library_asset_key)||(asset.source_url&&item.source_url===asset.source_url));if(cached){asset._url=cached._preview_url;asset.thumbnail_url=cached.thumbnail_url||cached.preview_url||cached._preview_url;asset.title=asset.title||cached.title;asset.media_type=asset.media_type||cached.media_type}}
   $("libraryStatus").textContent="已載入 "+libraryAssets.length+" 筆素材｜採集工作流程："+selectedArtifact.id+"｜索引時間："+(index.generated_at||"未知");
   renderLibrary();renderList();if(selected>=0)selectAsset(selected);
 }
