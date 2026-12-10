@@ -207,6 +207,19 @@ CINEMATIC_STORY_CSS = r"""
 """
 
 
+def resolve_manual_visual_assets(slide):
+    """Normalize current and legacy manual visual asset fields to one list."""
+    if not isinstance(slide, dict):
+        return []
+    manual_assets = slide.get("manual_visual_assets")
+    if not isinstance(manual_assets, list) or not manual_assets:
+        manual_assets = slide.get("book_manual_images")
+    if not isinstance(manual_assets, list) or not manual_assets:
+        legacy_manual = slide.get("book_manual_image")
+        manual_assets = [legacy_manual] if isinstance(legacy_manual, dict) else []
+    return [dict(item) for item in manual_assets if isinstance(item, dict)]
+
+
 def _broll_background_html(broll_path):
     """Embed verified video or image B-roll without mislabeling photos as MP4."""
     if not broll_path:
@@ -484,13 +497,7 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
     reveal_json = json.dumps([round(x, 3) for x in reveal_seconds])
     notebooklm_slide_path = slide.get("notebooklm_slide_path")
     visual_asset = resolve_story_visual_asset(slide, broll_path)
-    manual_assets = slide.get("manual_visual_assets")
-    if not isinstance(manual_assets, list) or not manual_assets:
-        manual_assets = slide.get("book_manual_images")
-    if not isinstance(manual_assets, list) or not manual_assets:
-        legacy_manual = slide.get("book_manual_image")
-        manual_assets = [legacy_manual] if isinstance(legacy_manual, dict) else []
-    manual_assets = [dict(item) for item in manual_assets if isinstance(item, dict)]
+    manual_assets = resolve_manual_visual_assets(slide)
     for manual in manual_assets:
         manual_path = str(manual.get("path") or "").strip()
         if not manual_path or not os.path.isfile(manual_path) or os.path.getsize(manual_path) <= 0:
