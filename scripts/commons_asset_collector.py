@@ -1,0 +1,159 @@
+"""Collect license-vetted Wikimedia Commons photographs into the encrypted media library."""
+import argparse
+import json
+import os
+import re
+import sys
+import tempfile
+import urllib.parse
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
+import media_asset_library
+from media.broll_visual_relevance import score_image_relevance
+
+API = "https://commons.wikimedia.org/w/api.php"
+LICENSE_URL = "https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia"
+MODEL_ID = "open_clip:ViT-B-32:laion2b_s34b_b79k"
+ALLOWED_LICENSES = (
+    "cc0", "cc by 1.0", "cc by 2.0", "cc by 2.5", "cc by 3.0",
+    "cc by 4.0", "cc by-sa 1.0", "cc by-sa 2.0", "cc by-sa 2.5",
+    "cc by-sa 3.0", "cc by-sa 4.0", "public domain",
+)
+
+
+def _api(params):
+    query = urllib.parse.urlencode({"format": "json", "formatversion": 2, **params})
+    request = urllib.request.Request(
+        API + "?" + query,
+        headers={"User-Agent": "DailyCryptoPodcastMediaBot/1.0 (Wikimedia Commons asset research)"},
+    )
+    with urllib.request.urlopen(request, timeout=25) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+
+def _license(metadata):
+    short = str((metadata or {}).get("LicenseShortName", {}).get("value") or "").strip()
+    normalized = re.sub(r"\\s+", " ", short.lower())
+    if not any(normalized.startswith(item) for item in ALLOWED_LICENSES):
+        return None
+    if "noncommercial" in normalized or "no derivatives" in normalized or "nd" == normalized[-2:]:
+        return None
+    return short
+
+
+def search_commons(query, limit=12):
+    payload = _api({
+        "action": "query",
+        "generator": "search",
+        "gsrsearch": "filetype:bitmap " + query,
+        "gsrnamespace": 6,
+        "gsrlimit": max(1, min(int(limit), 30)),
+        "prop": "imageinfo",
+        "iiprop": "url|extmetadata",
+        "iiurlwidth": 1600,
+    })
+    pages = (payload.get("query") or {}).get("pages") or []
+    return pages if isinstance(pages, list) else list(pages.values())
+
+
+def _download(url, path):
+    request = urllib.request.Request(url, headers={"User-Agent": "DailyCryptoPodcastMediaBot/1.0"})
+    with urllib.request.urlopen(request, timeout=30) as response, open(path, "wb") as target:
+        target.write(response.read())
+    return os.path.isfile(path) and 0 < os.path.getsize(path) <= media_asset_library.MAX_SINGLE_ASSET_BYTES
+
+
+def collect(keywords_path, max_assets=8):
+    with open(keywords_path, "r", encoding="utf-8") as handle:
+        groups = json.load(handle).get("groups", [])
+    existing = {
+        str(item.get("source_id") or "")
+        for item in media_asset_library._read_records()
+        if item.get("provider") == "Wikimedia Commons"
+    }
+    collected, rejected, queries = [], 0, []
+    for group in groups:
+        group_name = str(group.get("name") or "general")
+        for query in group.get("queries") or []:
+            if len(collected) >= max(1, int(max_assets)):
+                break
+            queries.append(query)
+            try:
+                pages = search_commons(query)
+            except Exception as error:
+                print(f"[Commons] 搜尋失敗 {query}: {type(error).__name__}")
+                continue
+            for page in pages:
+                if len(collected) >= max_assets:
+                    break
+                info = ((page.get("imageinfo") or [{}])[0])
+                meta = info.get("extmetadata") or {}
+                license_name = _license(meta)
+                source_id = "commons:" + str(page.get("pageid") or "")
+                if not license_name or source_id in existing:
+                    rejected += 1
+                    continue
+                image_url = info.get("thumburl") or info.get("url") or ""
+                source_url = "https://commons.wikimedia.org/wiki/" + urllib.parse.quote(str(page.get("title") or "").replace(" ", "_"))
+                creator = str(meta.get("Artist", {}).get("value") or "")
+                creator = re.sub(r"<[^>]+>", "", creator).strip()
+                try:
+                    with tempfile.TemporaryDirectory(prefix="commons_asset_") as temp:
+                        image_path = os.path.join(temp, "commons.jpg")
+                        if not _download(image_url, image_path):
+                            rejected += 1
+                            continue
+                        visual = score_image_relevance(image_path, query)
+                        if not visual.get("accepted"):
+                            rejected += 1
+                            print(f"[Commons] 視覺關聯未通過：{query} / {page.get('title')}")
+                            continue
+                        record = media_asset_library.register_asset_file(
+                            image_path, media_type="image", provider="Wikimedia Commons",
+                            source_id=source_id, title=str(page.get("title") or query),
+                            creator=creator, source_url=source_url, search_query=query,
+                            tags=str(page.get("title") or query), orientation="horizontal",
+                            license_name=license_name, license_url=LICENSE_URL,
+                            license_status="commercial_allowed_with_restrictions",
+                            attribution_required=not license_name.lower().startswith("cc0"),
+                            auto_reuse=True, editorial_group=group_name,
+                        )
+                        if record:
+                            media_asset_library.set_visual_screening(record, query, visual, MODEL_ID)
+                            collected.append({
+                                "title": page.get("title"), "query": query,
+                                "creator": creator, "license": license_name,
+                                "source_url": source_url, "visual_score": visual.get("score"),
+                            })
+                            existing.add(source_id)
+                            print(f"[Commons] 已收錄：{page.get('title')} / {license_name}")
+                except Exception as error:
+                    rejected += 1
+                    print(f"[Commons] 素材處理失敗：{type(error).__name__}: {error}")
+        if len(collected) >= max_assets:
+            break
+    media_asset_library.prune_library()
+    summary = {"provider": "Wikimedia Commons", "queries": queries,
+               "collected": collected, "rejected": rejected}
+    output = os.path.join(media_asset_library.ROOT, "commons_collector_last_run.json")
+    os.makedirs(os.path.dirname(output), exist_ok=True)
+    with open(output, "w", encoding="utf-8") as handle:
+        json.dump(summary, handle, ensure_ascii=False, indent=2)
+    print("[Commons] 採集摘要：" + json.dumps(summary, ensure_ascii=False))
+    return summary
+
+
+def main():
+    parser = argparse.ArgumentParser(description="License-vetted Wikimedia Commons photo collector")
+    parser.add_argument("--keywords", default="assets/commons_photo_keywords.json")
+    parser.add_argument("--max-assets", type=int, default=8)
+    args = parser.parse_args()
+    collect(args.keywords, args.max_assets)
+
+
+if __name__ == "__main__":
+    main()
