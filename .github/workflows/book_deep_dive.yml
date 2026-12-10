@@ -3,11 +3,14 @@ name: Book Deep Dive
 on:
   workflow_dispatch:
     inputs:
-      book_title:
-        description: '輸入已登錄的中文書名或原文書名；Episode ID 由書籍目錄自動解析'
+      episode:
+        description: '選擇要製作的 Book Deep Dive 集數'
         required: true
-        default: '比特幣從頭學：比特幣投資家帶你看懂華爾街怎麼解讀比特幣及未來的投資布局'
-        type: string
+        default: 'EP01｜加密貨幣之王'
+        type: choice
+        options:
+          - 'EP01｜加密貨幣之王'
+          - 'EP02｜比特幣從頭學'
       target_minutes:
         description: '製作目標片長（分鐘；只驗收至少 10 分鐘，不設上限）'
         required: true
@@ -60,15 +63,32 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Resolve book title to registered episode
+      - name: Resolve selected episode from catalog
         id: resolve_episode
         env:
-          BOOK_TITLE: ${{ inputs.book_title }}
+          SELECTED_EPISODE: ${{ inputs.episode }}
         run: |
           set -euo pipefail
-          episode_id="$(python scripts/book_deep_dive_catalog.py --resolve-title "$BOOK_TITLE")"
+          episode_id="$(python - <<'PY'
+          import os
+          from scripts.book_deep_dive_catalog import load_catalog
+
+          selected = os.environ["SELECTED_EPISODE"]
+          episode_number = int(selected[2:4])
+          matches = [
+              item for item in load_catalog()["episodes"]
+              if int(item.get("episode_number") or 0) == episode_number
+          ]
+          if len(matches) != 1:
+              raise SystemExit(f"找不到唯一的集數：{selected}")
+          episode = matches[0]
+          if episode.get("status") != "ready":
+              raise SystemExit(f"集數尚未 ready，禁止製作：{selected} ({episode.get('status')})")
+          print(episode["episode_id"])
+          PY
+          )"
           echo "episode_id=$episode_id" >> "$GITHUB_OUTPUT"
-          echo "Book title resolved to isolated episode: $episode_id"
+          echo "Selected episode: $SELECTED_EPISODE -> $episode_id"
           test -d "episodes/$episode_id"
 
       - name: Configure Git safe directory
