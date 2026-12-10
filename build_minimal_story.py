@@ -1545,6 +1545,26 @@ def render_main_story(story, production_core=None):
                 timeline_item["composition"] = actual_composition
                 visual_record = broll_manifest[timeline_index]
                 timeline_item["visual_asset_source"] = visual_record.get("visual_asset_source", "native")
+                # Preserve the actual manual-asset render lifecycle in the final
+                # timeline. Book Deep Dive's publication gate reads these fields;
+                # omitting them makes every editor-selected asset look missing
+                # even though the Revideo scene rendered the manual overlays.
+                timeline_item["manual_visual_asset_ids"] = list(
+                    visual_record.get("manual_visual_asset_ids") or []
+                )
+                timeline_item["manual_visual_asset_seconds"] = round(
+                    float(visual_record.get("manual_visual_asset_seconds") or 0.0), 3
+                )
+                timeline_item["manual_visual_asset_count"] = int(
+                    visual_record.get("manual_visual_asset_count")
+                    or len(timeline_item["manual_visual_asset_ids"])
+                )
+                timeline_item["pixabay_seconds"] = round(
+                    float(visual_record.get("pixabay_seconds") or 0.0), 3
+                )
+                timeline_item["native_fallback_seconds"] = round(
+                    float(visual_record.get("native_fallback_seconds") or 0.0), 3
+                )
                 timeline_item["notebooklm_slide_attached"] = visual_record.get("notebooklm_slide_attached", False)
                 timeline_item["notebooklm_visual_selected"] = visual_record.get("notebooklm_visual_selected", False)
                 timeline_item["notebooklm_slide_page"] = visual_record.get("notebooklm_slide_page")
