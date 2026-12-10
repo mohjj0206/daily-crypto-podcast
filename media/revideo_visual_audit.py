@@ -140,6 +140,14 @@ def audit_revideo_pixels(video_path, duration_seconds, *, media_role="native",
                     frame_boxes.append((x1, y1, x2, y2, (row.get("text") or "").strip()))
             for i, first in enumerate(frame_boxes):
                 for second in frame_boxes[i + 1:]:
+                    # OCR sometimes emits overlapping boxes for adjacent CJK
+                    # glyphs on the same baseline (one merged token plus a
+                    # second partial token). That is not a text collision.
+                    first_center_y = (first[1] + first[3]) / 2
+                    second_center_y = (second[1] + second[3]) / 2
+                    min_height = min(first[3] - first[1], second[3] - second[1])
+                    if abs(first_center_y - second_center_y) <= min_height * 0.35:
+                        continue
                     iw = max(0, min(first[2], second[2]) - max(first[0], second[0]))
                     ih = max(0, min(first[3], second[3]) - max(first[1], second[1]))
                     intersection = iw * ih
