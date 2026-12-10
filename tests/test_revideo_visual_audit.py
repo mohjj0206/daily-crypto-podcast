@@ -211,7 +211,8 @@ class RevideoPixelAuditTests(unittest.TestCase):
         self.assertFalse(result["small_text_failure"])
         self.assertFalse(result["overlap_failure"])
         self.assertEqual(result["ocr_severe_overlap_count"], 0)
-        self.assertEqual(result["low_confidence_ocr_ignored_count"], 6)
+        self.assertEqual(result["low_confidence_ocr_ignored_count"], 0)
+        self.assertEqual(result["ocr_metric_word_count"], 12)
 
 
 if __name__ == "__main__":
