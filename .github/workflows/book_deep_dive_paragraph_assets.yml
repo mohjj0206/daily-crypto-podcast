@@ -1,0 +1,138 @@
+name: Curate Book Deep Dive Paragraph Assets
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/book_deep_dive_paragraph_assets.py"
+      - ".github/workflows/book_deep_dive_paragraph_assets.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: book-deep-dive-paragraph-asset-curation
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  packages: read
+
+jobs:
+  curate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 260
+    container:
+      image: ghcr.io/mohjj0206/daily-crypto-podcast:production
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    defaults:
+      run:
+        shell: bash
+    permissions:
+      contents: write
+      packages: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure Git safe directory
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git -C "$GITHUB_WORKSPACE" rev-parse --show-toplevel >/dev/null
+
+      - name: Prepare shared production environment
+        uses: ./.github/actions/prepare-production-environment
+        with:
+          asset-library-key: ${{ secrets.ASSET_LIBRARY_KEY }}
+
+      - name: Restore CLIP visual model cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .cache/torch
+            .cache/huggingface
+          key: clip-vit-b32-laion-v1-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            clip-vit-b32-laion-v1-${{ runner.os }}-
+
+      - name: Curate every EP01 and EP02 narration paragraph
+        id: curate
+        env:
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          BROLL_MAX_API_REQUESTS: '600'
+          BROLL_MAX_DOWNLOADS: '600'
+          BROLL_MAX_VIDEO_SCORES: '1400'
+          BROLL_MAX_IMAGE_SCORES: '500'
+          BROLL_MAX_SECONDS: '21600'
+        run: |
+          set +e
+          python scripts/book_deep_dive_paragraph_assets.py --episode-id crypto_king --require-complete
+          ep01_status=$?
+          python scripts/book_deep_dive_paragraph_assets.py --episode-id crypto_politics --require-complete
+          ep02_status=$?
+          echo "ep01_status=$ep01_status" >> "$GITHUB_OUTPUT"
+          echo "ep02_status=$ep02_status" >> "$GITHUB_OUTPUT"
+          echo "EP01 curation exit: $ep01_status"
+          echo "EP02 curation exit: $ep02_status"
+          exit 0
+
+      - name: Persist curated EP01 and EP02 manifests
+        if: always()
+        run: |
+          set -euo pipefail
+          git add assets/book_deep_dive/crypto_king/assets.json assets/book_deep_dive/crypto_politics/assets.json
+          if git diff --cached --quiet; then
+            echo "No paragraph asset manifest changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Curate paragraph-level visuals for Book Deep Dive EP01 and EP02"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Export preview index for Book Deep Dive Editor
+        if: always()
+        run: |
+          set -euo pipefail
+          python scripts/export_media_library_index.py --output-dir media-library-index
+
+      - name: Upload reusable media preview index
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: media-library-index
+          path: media-library-index/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload paragraph curation reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: book-deep-dive-paragraph-asset-reports
+          path: book_deep_dive_asset_curation_report_*.json
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Persist encrypted reusable media library
+        if: always()
+        uses: ./.github/actions/persist-production-media
+        with:
+          test-mode: 'false'
+          asset-library-key: ${{ secrets.ASSET_LIBRARY_KEY }}
+          skip-empty-media-library: 'true'
+
+      - name: Require complete paragraph coverage
+        if: always()
+        env:
+          EP01_STATUS: ${{ steps.curate.outputs.ep01_status }}
+          EP02_STATUS: ${{ steps.curate.outputs.ep02_status }}
+        run: |
+          set -euo pipefail
+          if [ "${EP01_STATUS:-1}" != "0" ] || [ "${EP02_STATUS:-1}" != "0" ]; then
+            echo "::error::EP01/EP02 尚未達到 100% 口播段落素材覆蓋。已保存可用素材與缺口報告；請檢查 artifact 後重新執行。"
+            exit 1
+          fi

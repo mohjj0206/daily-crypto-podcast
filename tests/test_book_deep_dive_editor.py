@@ -88,6 +88,12 @@ class BookDeepDiveEditorTests(unittest.TestCase):
         self.assertIn('尚無可用預覽圖', html)
         self.assertIn('width:160px;height:104px', html)
 
+    def test_editor_loads_media_library_preview_artifact_from_curator_workflow(self):
+        html = EDITOR.read_text(encoding="utf-8")
+        self.assertIn("book_deep_dive_paragraph_assets.yml", html)
+        self.assertIn("pixabay_asset_collector.yml", html)
+        self.assertIn("status=completed", html)
+
     def test_inline_editor_javascript_has_valid_syntax(self):
         node = shutil.which("node")
         if not node:
