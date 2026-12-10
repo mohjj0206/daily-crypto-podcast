@@ -92,6 +92,14 @@ class RevideoRendererTests(unittest.TestCase):
         self.assertEqual(payload["leftTitle"], "公鏈使用量")
         self.assertEqual(payload["rightTitle"], "代幣價值捕捉")
 
+    def test_visual_director_media_composition_is_forwarded_to_revideo(self):
+        payload = _scene_payload({
+            "title": "資金流向",
+            "layout": "process_flow",
+            "visual_direction": {"layout": "process_flow", "media_composition": "split_right"},
+        }, 8, "/production-assets/demo.mp4", media_role="broll")
+        self.assertEqual(payload["mediaComposition"], "split_right")
+
     def test_visual_director_motion_and_beat_are_forwarded_to_renderer(self):
         payload = _scene_payload({
             "title": "資金流向",
