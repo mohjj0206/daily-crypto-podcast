@@ -135,7 +135,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     Math.max(1, manualPanelHeight - (isFullBleedManual ? 0 : 40)),
   ];
   const manualMediaTargetOpacity = manualLayout === 'full_overlay' ? 0.34 : 1;
-  const manualMediaMotion = scene.manualMediaMotion || 'evidence';
+  const manualMediaMotion = scene.manualMediaMotion ?? 'evidence';
   const manualMotionOffsetX = manualMediaMotion === 'timeline' ? -64 : 0;
   const manualMotionOffsetY = manualMediaMotion === 'process' ? -56
     : manualMediaMotion === 'data' ? 56 : 0;
