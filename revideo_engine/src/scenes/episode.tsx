@@ -52,9 +52,9 @@ const clean = (value: unknown, max = 180): string =>
 const wrapForBox = (value: unknown, width: number, fontSize: number, maxLines: number): string => {
   const source = String(value ?? '').replace(/\r/g, '').trim();
   if (!source) return '';
-  const maxWidth = Math.max(fontSize * 4, width - fontSize * 0.9);
+  const maxWidth = Math.max(fontSize * 4, width - fontSize * 1.5);
   const glyphWidth = (char: string): number => /[\u3400-\u9fff\uf900-\ufaff]/.test(char)
-    ? fontSize : /[MW@#%]/.test(char) ? fontSize * 0.88
+    ? fontSize * 1.04 : /[MW@#%]/.test(char) ? fontSize * 0.9
       : /[A-Z0-9]/.test(char) ? fontSize * 0.64 : fontSize * 0.56;
   const lines: string[] = [];
   for (const paragraph of source.split(/\n+/)) {
@@ -248,23 +248,44 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     textTargetX.push(x);
     const safeHeading = clean(heading, 52);
     const safeDetail = clean(detail, 120);
-    const fittedFontSize = safeHeading.length > 42 ? 27 : safeHeading.length > 28 ? 29 : 32;
-    const detailFontSize = safeDetail.length > 92 ? 23 : safeDetail.length > 58 ? 25 : 27;
-    const fittedHeading = wrapForBox(safeHeading, w - 72, fittedFontSize, 2);
-    const headingLineCount = fittedHeading ? fittedHeading.split('\n').length : 0;
-    const detailMaxLines = safeDetail
-      ? Math.max(1, Math.min(4, Math.floor((h * 0.48) / (detailFontSize * 1.28))))
-      : 0;
-    const fittedDetail = safeDetail
-      ? wrapForBox(safeDetail, w - 72, detailFontSize, detailMaxLines)
-      : '';
-    const headingY = y + (fittedDetail ? -Math.min(88, h * 0.22) : 0);
-    const detailY = y + Math.min(92, h * 0.23);
-    const headingHeight = Math.max(58, headingLineCount * fittedFontSize * 1.3 + 12);
-    const detailLineCount = fittedDetail ? fittedDetail.split('\n').length : 0;
-    const detailHeight = Math.max(48, detailLineCount * detailFontSize * 1.3 + 12);
-    textTargetY.push(headingY);
-    detailTargetY.push(detailY);
+    // Fit both text blocks into one shared vertical budget. The old fixed
+    // heading/detail anchors could crowd the card when either block wrapped.
+    let fittedFontSize = safeHeading.length > 42 ? 25 : safeHeading.length > 28 ? 27 : 30;
+    let detailFontSize = safeDetail.length > 92 ? 20 : safeDetail.length > 58 ? 22 : 24;
+    const innerWidth = Math.max(120, w - 96);
+    const innerHeight = Math.max(100, h - 76);
+    let fittedHeading = '';
+    let fittedDetail = '';
+    let headingLineCount = 0;
+    let detailLineCount = 0;
+    let headingHeight = 0;
+    let detailHeight = 0;
+    let textGap = safeDetail ? 20 : 0;
+    let totalTextHeight = 0;
+    for (let attempt = 0; attempt < 10; attempt++) {
+      fittedHeading = wrapForBox(safeHeading, innerWidth, fittedFontSize, 2);
+      fittedDetail = safeDetail
+        ? wrapForBox(safeDetail, innerWidth, detailFontSize, 3)
+        : '';
+      headingLineCount = fittedHeading ? fittedHeading.split('\\n').length : 0;
+      detailLineCount = fittedDetail ? fittedDetail.split('\\n').length : 0;
+      // Reserve extra leading around CJK glyphs; Txt's visual glyph bounds can
+      // exceed its nominal font-size line box on the production font.
+      headingHeight = Math.max(0, headingLineCount * fittedFontSize * 1.48 + 14);
+      detailHeight = Math.max(0, detailLineCount * detailFontSize * 1.48 + 14);
+      textGap = fittedDetail ? Math.max(20, Math.round(Math.max(fittedFontSize, detailFontSize) * 0.72)) : 0;
+      totalTextHeight = headingHeight + textGap + detailHeight;
+      if (totalTextHeight <= innerHeight) break;
+      if (detailFontSize > 18) detailFontSize -= 1;
+      else if (fittedFontSize > 22) fittedFontSize -= 1;
+      else break;
+    }
+    // Keep the complete heading/body group centered and non-intersecting.
+    const groupTop = y - totalTextHeight / 2;
+    const headingY = fittedDetail
+      ? groupTop + headingHeight / 2
+      : y;
+    const detailY = groupTop + headingHeight + textGap + detailHeight / 2;
     const entranceX = revealMotion === 'comparison' ? (index % 2 === 0 ? -84 : 84) : 0;
     const entranceY = revealMotion === 'process' ? 48
       : revealMotion === 'timeline' ? 34 : 24;
