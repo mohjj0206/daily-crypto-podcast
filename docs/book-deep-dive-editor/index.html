@@ -508,7 +508,7 @@ function initVisualWorkspace(){
  $("closeDetailDialog").onclick=closeVisualAssetDetails;
  $("saveAsset").onclick=()=>{try{applyForm();closeVisualAssetDetails()}catch(error){setStatus(error.message,true)}};
  $("detailDialog").addEventListener("close",()=>{if(document.body.classList.contains("visual-workspace"))renderVisualEpisodeOverview()});
- $("position").onchange=refreshVisualControlHelp;$("motion").onchange=refreshVisualControlHelp;$("assetType").onchange=refreshVisualControlHelp;$("playFullVideo").onchange=()=>{if($("playFullVideo").checked){const a=selected>=0?assets[selected]:null;$("duration").value=String(Math.min(3600,Number(a?.source_duration_seconds)||3600));$("sourceEnd").value="";}refreshVisualControlHelp()};$("sourceEnd").oninput=()=>{if($("sourceEnd").value!=="")$("playFullVideo").checked=false;refreshVisualControlHelp()};refreshVisualControlHelp();
+ $("position").onchange=()=>{if(["full_background","full_overlay"].includes($("position").value)&&$("fit").value==="contain")$("fit").value="cover";refreshVisualControlHelp()};$("motion").onchange=refreshVisualControlHelp;$("assetType").onchange=refreshVisualControlHelp;$("playFullVideo").onchange=()=>{if($("playFullVideo").checked){const a=selected>=0?assets[selected]:null;$("duration").value=String(Math.min(3600,Number(a?.source_duration_seconds)||3600));$("sourceEnd").value="";}refreshVisualControlHelp()};$("sourceEnd").oninput=()=>{if($("sourceEnd").value!=="")$("playFullVideo").checked=false;refreshVisualControlHelp()};refreshVisualControlHelp();
  $("pipeline").addEventListener("change",()=>{if($("pipeline").value!=="book_deep_dive"){document.body.classList.remove("visual-workspace","workspace-open")}});
 }
 initVisualWorkspace();
