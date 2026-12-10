@@ -190,8 +190,8 @@ def audit_revideo_pixels(video_path, duration_seconds, *, media_role="native",
                     ((right - left) * (bottom - top)) / float(width * height), 5
                 )
                 result["text_bottom_ratio"] = round(bottom / float(height), 4)
-                result["minimum_glyph_height_px_estimate"] = min(heights)
-                result["median_glyph_height_px_estimate"] = sorted(heights)[len(heights) // 2]
+                result["minimum_glyph_height_px_estimate"] = min(heights) if heights else None
+                result["median_glyph_height_px_estimate"] = sorted(heights)[len(heights) // 2] if heights else None
                 result["small_text_count"] = sum(1 for value in heights if value < 18)
                 # A single weak OCR token is not enough to prove clipping.
                 # Hard-fail only on high-confidence, meaningful text at an edge;
