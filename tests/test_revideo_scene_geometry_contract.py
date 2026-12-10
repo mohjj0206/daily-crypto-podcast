@@ -61,6 +61,9 @@ class RevideoSceneGeometryContractTests(unittest.TestCase):
         self.assertIn("manualPanelWidth", source)
         self.assertIn("manualPanelHeight", source)
         self.assertIn("manualMediaTargetOpacity", source)
+        self.assertIn("manualMediaMotion", source)
+        self.assertIn("manualMotionOffsetX", source)
+        self.assertIn("manualMotionOffsetY", source)
         self.assertIn("manualTextWidth", source)
 
     def test_timeline_labels_stay_above_subtitle_band(self):
