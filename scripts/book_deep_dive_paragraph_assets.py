@@ -14,6 +14,7 @@ import tempfile
 import time
 import unicodedata
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_ID = "open_clip:ViT-B-32:laion2b_s34b_b79k"
@@ -121,6 +122,7 @@ def _pick_pixabay(queries: list[str], api_key: str, used_source_ids: set[str]) -
     for query in queries[:4]:
         try:
             hits = search_pixabay(query, api_key, orientation="horizontal")
+            time.sleep(0.65)  # Stay below Pixabay's per-minute request limit.
         except Exception as error:
             print(f"[Paragraph Asset Curator] Pixabay 搜尋失敗：{query} ({type(error).__name__})")
             continue
@@ -135,7 +137,7 @@ def _pick_pixabay(queries: list[str], api_key: str, used_source_ids: set[str]) -
                 ranked.append((float(relevance.get("score") or 0), hit, source_id))
         ranked.sort(key=lambda row: row[0], reverse=True)
 
-        for _, hit, source_id in ranked[:8]:
+        for _, hit, source_id in ranked[:3]:
             video_url, quality = _best_video_url(hit)
             if not video_url:
                 continue
@@ -228,11 +230,16 @@ def curate_paragraph_assets(package: dict, episode_id: str, *, root: Path = ROOT
         str(item.get("source_id") or "")
         for item in records if str(item.get("asset_key") or "") in used_keys
     }
+    for entry in entries:
+        source_path = urlparse(str(entry.get("source_url") or "")).path
+        video_id = source_path.rsplit("-", 1)[-1].rstrip("/")
+        if video_id.isdigit():
+            used_source_ids.add(f"pixabay:{video_id}:horizontal")
 
     paragraph_queries = [_queries(paragraph) for paragraph in paragraphs]
     all_queries = list(dict.fromkeys(query for group in paragraph_queries for query in group))
     video_matches = media_asset_library.find_assets_many(
-        all_queries, media_type="video", orientation="horizontal", limit=20
+        all_queries, media_type="video", orientation="horizontal", limit=4
     )
     image_matches = media_asset_library.find_assets_many(
         all_queries, media_type="image", orientation="", limit=20
@@ -279,7 +286,7 @@ def curate_paragraph_assets(package: dict, episode_id: str, *, root: Path = ROOT
             "media_source": "library",
             "library_asset_key": key,
             "media_type": media_type,
-            "duration_seconds": float(record.get("duration_seconds") or (4.0 if media_type == "video" else 6.0)),
+            "duration_seconds": (min(4.0, max(1.0, len(_normalize(paragraph['text'])) / 5.85 * 0.75)) if media_type == "video" else 4.0),
             "position": "right_wide",
             "fit": "cover" if media_type == "video" else "contain",
             "motion": "evidence",

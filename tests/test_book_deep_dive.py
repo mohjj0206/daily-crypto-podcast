@@ -9,6 +9,13 @@ from scripts import book_deep_dive
 
 
 class BookDeepDivePreflightTests(unittest.TestCase):
+    def test_every_spoken_paragraph_is_a_preflight_requirement_when_enabled(self):
+        source = (Path(__file__).resolve().parents[1] / "scripts" / "book_deep_dive.py").read_text(encoding="utf-8")
+        workflow = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "book_deep_dive.yml").read_text(encoding="utf-8")
+        self.assertIn("BOOK_DEEP_DIVE_REQUIRE_PARAGRAPH_ASSETS", source)
+        self.assertIn("missing_count", source)
+        self.assertIn("BOOK_DEEP_DIVE_REQUIRE_PARAGRAPH_ASSETS: 'true'", workflow)
+
     def test_shorts_is_a_required_vertical_output_and_links_to_full_episode(self):
         source = (Path(__file__).resolve().parents[1] / "scripts" / "book_deep_dive.py").read_text(encoding="utf-8")
         self.assertIn("book_deep_dive_short.mp4", source)

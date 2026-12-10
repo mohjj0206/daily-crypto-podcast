@@ -104,7 +104,7 @@ EP 編號、書名與 Episode ID 只由 catalog 管理。製片器不得再為 E
 
 ## 自訂圖片素材與旁白時間軸
 
-每集可透過[視覺素材網頁編輯器](BOOK_DEEP_DIVE_ASSET_EDITOR.md)管理圖片與 MP4 影片。素材與設定依 `assets/book_deep_dive/<episode_id>/` 分集保存；EP01、EP02 與未來集數均使用相同的分集素材結構。支援 JPG/JPEG、PNG、WebP 圖片（每張最多 10 MB）及 MP4 影片（每段最多 25 MB）；每集最多 30 筆視覺素材。建議圖片寬度至少 1280px，影片採用 H.264 MP4。
+每集可透過[視覺素材網頁編輯器](BOOK_DEEP_DIVE_ASSET_EDITOR.md)管理圖片與 MP4 影片。素材與設定依 `assets/book_deep_dive/<episode_id>/` 分集保存；EP01、EP02 與未來集數均使用相同的分集素材結構。支援 JPG/JPEG、PNG、WebP 圖片（每張最多 10 MB）及 MP4 影片（每段最多 25 MB）；素材數量依口播段落需求擴充，不設 30 筆固定上限。建議圖片寬度至少 1280px，影片採用 H.264 MP4。
 
 範例：
 
