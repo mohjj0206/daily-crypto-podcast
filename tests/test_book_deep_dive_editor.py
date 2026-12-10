@@ -49,7 +49,7 @@ class BookDeepDiveEditorTests(unittest.TestCase):
             self.assertNotIn(key, anchors)
             anchors.add(key)
             if item.get("media_source") == "pixabay":
-                self.assertRegex(item["source_url"], r"^https://pixabay\\.com/videos/.+-[0-9]+/$")
+                self.assertRegex(item["source_url"], r"^https://pixabay\.com/videos/.+-[0-9]+/$")
                 self.assertEqual(item.get("license_name"), "Pixabay Content License")
             chapter = item["chapter"]
             if chapter in positions:
@@ -95,7 +95,7 @@ class BookDeepDiveEditorTests(unittest.TestCase):
         self.assertIn('value="mini_story"', html)
         self.assertIn('CHATGPT_MINI_STORY.json', html)
         self.assertIn('source.sha256', html)
-        self.assertIn('assets/"+$("pipeline").value+"/"+ep()+"/"', html)
+        self.assertIn('assets/"+$("pipeline").value+"/"+ep()+"/', html)
 
 
     def test_cache_library_uses_fullscreen_dialog_and_wide_responsive_grid(self):
