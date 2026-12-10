@@ -454,7 +454,8 @@ function refreshVisualControlHelp(){
  if($("categoryHelp"))$("categoryHelp").textContent=categories[$("assetType").value]||categories.other;
  if($("motionDemo"))$("motionDemo").dataset.motion=$("motion").value||"static";
  if($("duration"))$("duration").max=$("pipeline").value==="book_deep_dive"?3600:180;
- if($("playFullVideo"))$("playFullVideo").disabled=$("pipeline").value!=="book_deep_dive";\n if($("durationHelp"))$("durationHelp").textContent=$("pipeline").value!=="book_deep_dive"?"Mini Story 保持原本最多 180 秒的手動顯示時間；完整素材播放選項只供 Book Deep Dive 使用。":($("playFullVideo").checked?"完整播放：使用偵測到的素材秒數；若無法讀取秒數，會以章節可用的最長時間安排，影片來源終點留白即播放到片尾。圖片預設 8 秒。":"圖片預設 8 秒；影片可手動輸入顯示秒數。影片來源終點留白代表來源影片播放到片尾。");
+ if($("playFullVideo"))$("playFullVideo").disabled=$("pipeline").value!=="book_deep_dive";
+ if($("durationHelp"))$("durationHelp").textContent=$("pipeline").value!=="book_deep_dive"?"Mini Story 保持原本最多 180 秒的手動顯示時間；完整素材播放選項只供 Book Deep Dive 使用。":($("playFullVideo").checked?"完整播放：使用偵測到的素材秒數；若無法讀取秒數，會以章節可用的最長時間安排，影片來源終點留白即播放到片尾。圖片預設 8 秒。":"圖片預設 8 秒；影片可手動輸入顯示秒數。影片來源終點留白代表來源影片播放到片尾。");
 }
 function visualAssigned(chapterIndex,paragraphIndex){const line=chapters[chapterIndex]?.dialogue?.[paragraphIndex]||"";return assets.map((a,i)=>({asset:a,index:i})).filter(x=>Number(x.asset.chapter)===chapterIndex&&String(x.asset.anchor_text||"")===line)}
 let visualCurrent={chapter:-1,paragraph:-1,keyword:""};
