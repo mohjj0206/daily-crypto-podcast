@@ -20,7 +20,7 @@ class RevideoSceneGeometryContractTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("const chartAxisLabel", source)
         self.assertIn("chartAxisLabel(point.label", source)
-        self.assertIn("fontSize={20}", source)
+        self.assertIn("fontSize={26}", source)
 
     def test_cards_use_high_contrast_and_length_aware_font_sizing(self):
         source = (
@@ -57,7 +57,7 @@ class RevideoSceneGeometryContractTests(unittest.TestCase):
             Path(__file__).resolve().parents[1]
             / "revideo_engine" / "src" / "scenes" / "episode.tsx"
         ).read_text(encoding="utf-8")
-        self.assertIn("const innerHeight = Math.max(100, h - 76)", source)
+        self.assertIn("const innerHeight = Math.max(100, h - 88)", source)
         self.assertIn("totalTextHeight <= innerHeight", source)
         self.assertIn("const groupTop = y - totalTextHeight / 2", source)
         self.assertIn("textGap = fittedDetail ? Math.max(20", source)
