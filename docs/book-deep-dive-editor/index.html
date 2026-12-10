@@ -169,8 +169,8 @@ body.visual-workspace.workspace-open #visualParagraphWorkspace{display:block}
 </style>
 </head>
 <body><main class="shell">
-<header class="top"><div><h1>幣看深潛｜視覺素材編輯器</h1><div class="muted">章節／段落視覺化素材工作台</div></div><a class="homeLink" href="/daily-crypto-podcast/" aria-label="返回主頁">⌂ 返回主頁</a></header>
-<a id="visualHomeDock" class="homeLink" href="/daily-crypto-podcast/">⌂ 主頁</a>
+<header class="top"><div><h1>幣看深潛｜視覺素材編輯器</h1><div class="muted">章節／段落視覺化素材工作台</div></div><a class="homeLink" href="https://mohjj0206.github.io/daily-crypto-podcast/book-deep-dive-editor/" aria-label="返回主頁">⌂ 返回主頁</a></header>
+<a id="visualHomeDock" class="homeLink" href="https://mohjj0206.github.io/daily-crypto-podcast/book-deep-dive-editor/">⌂ 主頁</a>
 
 <section class="wizardIntro" id="wizardIntro">
   <h2 class="wizardStepTitle" id="wizardTitle">Book Deep Dive 製作精靈</h2>
@@ -475,6 +475,8 @@ function renderVisualEpisodeOverview(){
 }
 function openVisualParagraph(ci,pi){
  visualCurrent={chapter:ci,paragraph:pi,keyword:""};document.body.classList.add("workspace-open");
+ // The workspace has an inline display:none attribute; explicitly switch it here.
+ $("visualDashboard").style.display="none";$("visualParagraphWorkspace").style.display="block";
  const line=chapters[ci]?.dialogue?.[pi]||"";
  $("visualWorkspaceTitle").textContent=(ci===0?"書本簡介":"第 "+ci+" 章")+"｜"+chapters[ci].title+" · 段落 "+(pi+1);
  $("visualSpeech").textContent=line;
