@@ -247,10 +247,8 @@ jobs:
           python - <<'PY'
           import json, os, traceback
           from pathlib import Path
-          output_dir = Path("book_deep_dive_output")
-          episode_id = os.environ.get("BOOK_DEEP_DIVE_EPISODE_ID", "crypto_king")
-          if episode_id != "crypto_king":
-              output_dir = output_dir / episode_id
+          episode_id = os.environ.get("BOOK_DEEP_DIVE_EPISODE_ID", "")
+          output_dir = Path("book_deep_dive_output") / episode_id
           report = {
               "pipeline": "book_deep_dive",
               "episode_id": episode_id,
@@ -270,7 +268,6 @@ jobs:
           path: |
             book_deep_dive_failure_report.json
             book_deep_dive_workflow.log
-            book_deep_dive_output/production_render.log
-            book_deep_dive_output/crypto_politics/production_render.log
+            book_deep_dive_output/${{ steps.resolve_episode.outputs.episode_id }}/production_render.log
           if-no-files-found: ignore
           retention-days: 14
