@@ -222,6 +222,7 @@ def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
     narration_range = editorial_policy.get("narration_target_chars") or {}
     is_legacy_ep01 = str(research.get("episode_id") or "") == "crypto_king"
     min_spoken_chars = TARGET_MIN_CHARS if is_legacy_ep01 else int(narration_range.get("min") or TARGET_MIN_CHARS)
+    editorial_max_spoken_chars = TARGET_MAX_CHARS if is_legacy_ep01 else int(narration_range.get("max") or TARGET_MAX_CHARS)
     max_spoken_chars = 100000  # Technical parser guard only; Book Deep Dive has no duration ceiling.
     target_minutes = int(editorial_policy.get("target_minutes") or DEFAULT_TARGET_MINUTES)
     if not min_spoken_chars <= spoken_chars <= max_spoken_chars:
@@ -311,7 +312,7 @@ def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
         "topic": topic,
         "target_minutes": int((research.get("editorial_policy") or {}).get("target_minutes") or DEFAULT_TARGET_MINUTES),
         "spoken_chars": spoken_chars,
-        "narration_target_chars": [min_spoken_chars, max_spoken_chars],
+        "narration_target_chars": [min_spoken_chars, editorial_max_spoken_chars],
         "chapter_count": len(acts),
         "book_intro_required": True,
         "book_intro_dialogue_count": len(book_intro),
@@ -1085,7 +1086,7 @@ def publish() -> dict:
         short_video_path=str(OUTPUT_DIR / "book_deep_dive_short.mp4") if (OUTPUT_DIR / "book_deep_dive_short.mp4").is_file() else None,
         short_title=f"好書深潛 EP{episode_number}｜{episode_title} #Shorts",
         today_str=datetime.now().strftime("%Y%m%d"),
-        short_description_suffix=(f"想看完整內容，請接著觀看本頻道《幣看深潛》EP{episode_number} 正片。正片連結會自動附在 Shorts 說明欄。\n\n本影片為好書分享與評論，非投資建議。"),
+        short_description=(f"📚 想看完整內容，請觀看本頻道《幣看深潛》EP{episode_number} 正片。\n▶️ 完整正片：{{main_video_url}}\n\n本影片為好書分享與評論，非投資建議。\n#Shorts #好書深潛 #比特幣 #幣看深潛"),
         short_asset="好書深潛 Shorts",
         privacy_status=os.environ.get("BOOK_DEEP_DIVE_PRIVACY_STATUS", "unlisted"),
         publish_engagement=False,
