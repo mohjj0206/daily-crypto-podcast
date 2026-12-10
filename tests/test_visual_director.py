@@ -110,6 +110,9 @@ class VisualDirectorTests(unittest.TestCase):
         report = apply_visual_direction(scenes, pipeline="mini_story")
         compositions = [scene["visual_direction"]["media_composition"] for scene in scenes]
         self.assertGreaterEqual(len(set(compositions)), 4)
+        self.assertTrue(all(a != b for a, b in zip(compositions, compositions[1:])))
+        motions = [scene["visual_direction"]["motion"] for scene in scenes]
+        self.assertTrue(all(a != b for a, b in zip(motions, motions[1:])))
         self.assertEqual(sum(report["diagnostics"]["media_composition_counts"].values()), 6)
         self.assertTrue(all(value in {
             "full_bleed", "split_left", "split_right", "top_band", "inset", "lower_band"
