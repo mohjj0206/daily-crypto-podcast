@@ -186,7 +186,7 @@ class MediaAssetLibraryTests(unittest.TestCase):
         record = next(item for item in media_asset_library._read_records()
                       if item.get("source_id") == "commons:12345")
         self.assertEqual(record["provider"], "Wikimedia Commons")
-        self.assertEqual(record["license_name"], "CC BY 4.0")
+        self.assertEqual(record["license"], "CC BY 4.0")
 
     def test_pixabay_image_lookup_reuses_local_image_before_network(self):
         image_path = self._video("bitcoin.jpg", b"image-bytes")
