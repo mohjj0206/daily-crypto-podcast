@@ -86,8 +86,10 @@ jobs:
           PY
           node --check /tmp/book-deep-dive-editor.js
 
-      - name: Run Book Deep Dive regression tests
-        run: python -m unittest discover -s tests -p 'test_book_deep_dive.py' -v
+      - name: Run Book Deep Dive and B-roll regression tests
+        run: |
+          python -m unittest discover -s tests -p 'test_book_deep_dive.py' -v
+          python -m unittest discover -s tests -p 'test_minimal_story_helpers.py' -v
 
       - name: Compile core production modules
         run: |
