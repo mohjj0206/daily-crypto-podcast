@@ -11,11 +11,14 @@ class BookDeepDiveBrandingContractTests(unittest.TestCase):
         self.assertIn("book_deep_dive_intro.mp4", source)
         self.assertIn("book_deep_dive_outro.mp4", source)
 
-    def test_original_minimal_story_audio_is_preserved_without_duplicate_music(self):
+    def test_original_minimal_story_audio_is_required_and_stream_copied(self):
         source = Path("media/book_deep_dive_branding.py").read_text(encoding="utf-8")
+        self.assertIn('"-map", "0:a:0"', source)
         self.assertIn('"-c:a", "copy"', source)
-        self.assertIn('"0:a?"', source)
-        self.assertIn("exact Mini Story audio stream", source)
+        self.assertIn("if not audio_streams:", source)
+        self.assertIn("output_audio_duration - source_audio_duration", source)
+        self.assertIn("audio_codec", source)
+        self.assertIn("no second music track", source)
 
     def test_book_pipeline_applies_branding_before_final_duration_qa(self):
         source = Path("scripts/book_deep_dive.py").read_text(encoding="utf-8")
@@ -23,6 +26,13 @@ class BookDeepDiveBrandingContractTests(unittest.TestCase):
         duration_qa_at = source.index('probe = subprocess.run(', source.index("def _copy_outputs"))
         self.assertLess(apply_at, duration_qa_at)
         self.assertIn('"branding_assets": branding_audit', source)
+
+    def test_standalone_workflow_builds_and_uploads_both_mp4_files(self):
+        workflow = Path(".github/workflows/build_book_deep_dive_branding.yml").read_text(encoding="utf-8")
+        self.assertIn("python scripts/build_book_deep_dive_branding.py", workflow)
+        self.assertIn("book_deep_dive_intro.mp4", workflow)
+        self.assertIn("book_deep_dive_outro.mp4", workflow)
+        self.assertIn("actions/upload-artifact@v4", workflow)
 
 
 if __name__ == "__main__":
