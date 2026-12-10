@@ -150,11 +150,11 @@ async function loadLibrary(){
 }
 function renderLibrary(){
   const box=$("libraryList");box.innerHTML="";
-  const query=$("librarySearch").value.trim().toLowerCase(),type=$("libraryType").value;
+  const query=$("librarySearch").value.trim().toLowerCase(),terms=query.split(/\\s+/).filter(Boolean),type=$("libraryType").value;
   const matches=libraryAssets.filter(item=>{
     if(type!=="all"&&item.media_type!==type)return false;
     const text=[item.title,item.tags,item.search_query,(item.keywords||[]).join(" "),item.creator].join(" ").toLowerCase();
-    return !query||text.includes(query);
+    return !terms.length||terms.some(term=>text.includes(term));
   });
   for(const item of matches){
     const card=document.createElement("div");card.className="libraryCard";
