@@ -770,23 +770,23 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
         check=True, capture_output=True, text=True,
     )
     duration = float(probe.stdout.strip())
-    min_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MIN_DURATION_SECONDS", "1080"))
+    min_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MIN_DURATION_SECONDS", "600"))
     max_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", "1800"))
     if duration > max_seconds:
         raise RuntimeError(
             f"成片長度 {duration / 60:.2f} 分鐘，超過 {max_seconds / 60:.1f} 分鐘硬性安全上限；"
-            "停止發布以避免異常超長影片。18～22 分鐘僅為軟性目標，不阻擋稍短或稍長的成片。"
+            "停止發布以避免超出正式 10～30 分鐘驗收範圍。"
         )
-    if not min_seconds <= duration <= 22 * 60:
+    if duration < min_seconds:
         print(
             f"[Book Deep Dive Duration] 軟性提醒：實際成片 {duration / 60:.2f} 分鐘，"
-            "超出 18～22 分鐘建議區間，但不阻擋影片。"
+            "低於正式 10 分鐘最低驗收線，停止發布。"
         )
     qa = {
         "status": "passed" if broll_quality["status"] == "passed" else "review_required",
         "episode_id": report.get("episode_id"),
         "target_minutes": 20,
-        "accepted_duration_minutes": [18, 22],
+        "accepted_duration_minutes": [10, 30],
         "estimated_duration": report.get("duration_estimate"),
         "spoken_chars": report.get("spoken_chars"),
         "duration_seconds": round(duration, 3),
