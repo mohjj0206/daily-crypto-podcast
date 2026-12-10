@@ -741,13 +741,12 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
         raise RuntimeError("Mini Story 共用引擎沒有產生 story_subs.ass")
     if "book_deep_dive_short.mp4" not in copied:
         raise RuntimeError("Book Deep Dive 必須產生 Shorts；共用引擎沒有產生 story_short.mp4，禁止將本集標記完成")
-    short_probe = subprocess.run(
-        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
-         "-of", "csv=s=x:p=0", str(OUTPUT_DIR / "book_deep_dive_short.mp4")],
-        check=True, capture_output=True, text=True,
+    from media.ffmpeg_utils import verify_media_output
+    verify_media_output(
+        str(OUTPUT_DIR / "book_deep_dive_short.mp4"),
+        require_audio=True,
+        expected_dimensions=(1080, 1920),
     )
-    if short_probe.stdout.strip() != "1080x1920":
-        raise RuntimeError(f"Book Deep Dive Shorts 必須為 1080x1920 直式影片，實際為 {short_probe.stdout.strip()}")
 
     # Replace only the shared Mini Story visual bookends. Its original mixed audio
     # stream is retained unchanged so Book Deep Dive uses exactly the same music.
