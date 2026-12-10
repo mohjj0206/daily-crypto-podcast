@@ -312,7 +312,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         ref={headingRef}
         x={x + entranceX}
         y={headingY + entranceY}
-        width={w - 72}
+        width={innerWidth}
         height={headingHeight}
         textAlign={'center'}
         textWrap={false}
@@ -334,7 +334,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
           ref={detailRef}
           x={x + entranceX}
           y={detailY + entranceY}
-          width={w - 72}
+          width={innerWidth}
           height={detailHeight}
           textAlign={'center'}
           textWrap={false}
