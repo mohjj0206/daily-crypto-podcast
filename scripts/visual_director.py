@@ -139,6 +139,20 @@ _CAMERA_BY_ROLE = {
     "counterpoint": "slow_zoom_out",
     "payoff": "pan_right",
 }
+_CAMERA_VARIANTS = {
+    "hook": ("slow_zoom_in", "pan_right", "parallax"),
+    "context": ("pan_left", "slow_zoom_out", "pan_down"),
+    "tension": ("slow_zoom_in", "pan_up", "pan_right"),
+    "mechanism": ("parallax", "pan_left", "slow_zoom_in"),
+    "evidence": ("pan_up", "slow_zoom_out", "pan_right"),
+    "counterpoint": ("slow_zoom_out", "pan_left", "pan_down"),
+    "payoff": ("pan_right", "slow_zoom_in", "parallax"),
+}
+
+def _camera_motion(role, index):
+    choices = _CAMERA_VARIANTS.get(role, ("slow_zoom_in", "pan_left", "parallax"))
+    return choices[index % len(choices)]
+
 _BEAT_BY_ROLE = {
     "hook": "cinematic_hook",
     "context": "world_building",
@@ -185,7 +199,7 @@ def build_scene_visual_direction(scene, index=0, total=1, pipeline="unknown"):
     text = _scene_text(scene)
     layout = _canonical_layout(scene, text)
     role = _narrative_role(scene, text, index, total)
-    camera = _CAMERA_BY_ROLE[role]
+    camera = _camera_motion(role, index)
     return {
         "scene": index + 1,
         "narrative_role": role,
