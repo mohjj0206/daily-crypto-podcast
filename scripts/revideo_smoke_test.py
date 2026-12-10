@@ -106,20 +106,24 @@ def main():
         ("comparison", {
             "title": "比特幣與以太坊的核心差異",
             "layout": "comparison",
-            "leftTitle": "比特幣",
-            "rightTitle": "以太坊",
-            "left": ["供給上限明確", "以價值儲存為主要定位"],
-            "right": ["支援智慧合約", "以應用生態與結算為核心"],
+            "visual_elements": {
+                "left_title": "比特幣",
+                "right_title": "以太坊",
+                "left_points": ["供給上限明確", "以價值儲存為主要定位"],
+                "right_points": ["支援智慧合約", "以應用生態與結算為核心"],
+            },
         }),
         ("evidence", {
             "title": "市場數據需要交叉驗證",
             "layout": "evidence",
             "quote": "單一指標不能代表整體市場趨勢",
             "source": "交叉比對鏈上數據與公開報告",
-            "supporting": [
-                {"label": "鏈上資料", "detail": "檢查實際資金流向"},
-                {"label": "公開報告", "detail": "核對統計口徑與時間"},
-            ],
+            "visual_elements": {
+                "supporting_points": [
+                    {"label": "鏈上資料", "detail": "檢查實際資金流向"},
+                    {"label": "公開報告", "detail": "核對統計口徑與時間"},
+                ],
+            },
         }),
         ("timeline", {
             "title": "區塊鏈發展的重要節點",
@@ -133,11 +137,13 @@ def main():
         ("data", {
             "title": "穩定幣市場觀察重點",
             "layout": "data",
-            "cards": [
-                {"label": "供應規模", "value": "US$180B", "detail": "觀察整體市場容量"},
-                {"label": "鏈上流動", "value": "持續追蹤", "detail": "比較主要公鏈變化"},
-                {"label": "風險指標", "value": "儲備透明度", "detail": "核對發行方公開資訊"},
-            ],
+            "visual_elements": {
+                "cards": [
+                    {"label": "供應規模", "value": "US$180B", "detail": "觀察整體市場容量"},
+                    {"label": "鏈上流動", "value": "持續追蹤", "detail": "比較主要公鏈變化"},
+                    {"label": "風險指標", "value": "儲備透明度", "detail": "核對發行方公開資訊"},
+                ],
+            },
         }),
     ]
     layout_outputs = []
