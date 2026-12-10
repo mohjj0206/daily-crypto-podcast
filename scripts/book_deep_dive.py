@@ -909,6 +909,27 @@ def _materialize_pixabay_assets(package: dict, workspace: Path) -> list[dict]:
             )
     return downloads
 
+def _shared_renderer_contract(research: dict) -> dict:
+    """Pass each book's narration limits into the shared Mini Story parser and TTS engine."""
+    policy = (research or {}).get("editorial_policy") or {}
+    narration = policy.get("narration_target_chars") or {}
+    accepted = policy.get("accepted_duration_minutes") or {}
+    minimum = int(narration.get("min") or TARGET_MIN_CHARS)
+    maximum = int(narration.get("max") or TARGET_MAX_CHARS)
+    max_minutes = float(accepted.get("max", 30 if int(policy.get("target_minutes") or 20) == 20 else 44))
+    if minimum < 500 or maximum < minimum or maximum > 30000:
+        raise ValueError("本集口播字元範圍不符合共用 Mini Story 引擎限制")
+    if max_minutes < 20 or max_minutes > 90:
+        raise ValueError("本集最大語音分鐘數不符合共用 Mini Story 引擎限制")
+    values = {}
+    for label in ("SMALL", "MEDIUM", "LONG", "VERY_LONG"):
+        values[f"MINI_STORY_TARGET_{label}_MIN_CHARS"] = str(minimum)
+        values[f"MINI_STORY_TARGET_{label}_MAX_CHARS"] = str(maximum)
+    values["MINI_STORY_MAX_PRE_TTS_CHARS"] = str(maximum)
+    values["MINI_STORY_MAX_NARRATION_MINUTES"] = str(max_minutes)
+    return values
+
+
 def render() -> dict:
     package, report = prepare()
     if OUTPUT_DIR.exists():
@@ -945,21 +966,12 @@ def render() -> dict:
             "MINI_STORY_TARGET_SMALL_SOURCE_MAX": "30000",
             "MINI_STORY_TARGET_MEDIUM_SOURCE_MAX": "60000",
             "MINI_STORY_TARGET_LONG_SOURCE_MAX": "90000",
-            "MINI_STORY_TARGET_SMALL_MIN_CHARS": str(TARGET_MIN_CHARS),
-            "MINI_STORY_TARGET_SMALL_MAX_CHARS": str(TARGET_MAX_CHARS),
-            "MINI_STORY_TARGET_MEDIUM_MIN_CHARS": str(TARGET_MIN_CHARS),
-            "MINI_STORY_TARGET_MEDIUM_MAX_CHARS": str(TARGET_MAX_CHARS),
-            "MINI_STORY_TARGET_LONG_MIN_CHARS": str(TARGET_MIN_CHARS),
-            "MINI_STORY_TARGET_LONG_MAX_CHARS": str(TARGET_MAX_CHARS),
-            "MINI_STORY_TARGET_VERY_LONG_MIN_CHARS": str(TARGET_MIN_CHARS),
-            "MINI_STORY_TARGET_VERY_LONG_MAX_CHARS": str(TARGET_MAX_CHARS),
-            "MINI_STORY_MAX_PRE_TTS_CHARS": str(TARGET_MAX_CHARS),
-            "MINI_STORY_MAX_NARRATION_MINUTES": "22",
             "MINI_STORY_JOB_TIMEOUT_MINUTES": "240",
             "ASR_AUDIT_ENABLED": "true",
             "REVIDEO_ENABLED": "true",
             "ENABLE_YOUTUBE_UPLOAD": "false",
         })
+        env.update(_shared_renderer_contract(_read_json(RESEARCH_PATH)))
         env["PYTHONUNBUFFERED"] = "1"
         command = [sys.executable, "-u", "build_minimal_story.py"]
         started = time.monotonic()
