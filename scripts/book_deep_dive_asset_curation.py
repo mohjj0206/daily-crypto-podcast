@@ -185,7 +185,24 @@ def curate_episode(episode_id: str, mode: str = "missing_only", max_new: int = 1
     asset_dir.mkdir(parents=True, exist_ok=True)
     plan_path = asset_dir / "paragraph_visual_plan.json"
     existing_plan = _json(plan_path, {})
-    generated_plan = _generate_plan(episode_id, script_text, digest)
+    try:
+        generated_plan = _generate_plan(episode_id, script_text, digest)
+    except ValueError as error:
+        # Registering a new book may first push a blank script template. Do not
+        # fail the creation workflow; wait for the completed six-act narration.
+        if len(script_text.strip()) < 5000 or "【結尾】" not in script_text:
+            summary = {
+                "episode_id": episode_id, "status": "script_not_ready",
+                "message": str(error), "paragraph_count": 0,
+                "assigned_count": 0, "new_count": 0, "missing_count": 0,
+                "missing_paragraph_ids": [],
+            }
+            (asset_dir / "asset_curation_report.json").write_text(
+                json.dumps(summary, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+            )
+            print("[Asset Curation] 腳本尚未完成，等待完整六幕逐字稿再次觸發：" + str(error))
+            return summary
+        raise
     old_records = existing_plan.get("records") if isinstance(existing_plan, dict) else []
     old_by_anchor = {
         (int(item.get("chapter", -1)), str(item.get("anchor_text") or "").strip()): item
