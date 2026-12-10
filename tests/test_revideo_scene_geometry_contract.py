@@ -9,7 +9,7 @@ class RevideoSceneGeometryContractTests(unittest.TestCase):
             Path(__file__).resolve().parents[1]
             / "revideo_engine" / "src" / "scenes" / "episode.tsx"
         ).read_text(encoding="utf-8")
-        self.assertIn("x={0}", source)
+        self.assertIn("x={isManualMedia ? manualTextX : 0}", source)
         self.assertIn("so its left edge is -820", source)
         self.assertNotIn("x={-820}", source)
 
