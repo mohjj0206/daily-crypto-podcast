@@ -174,7 +174,7 @@ def apply_brand_assets(workspace: Path, main_video: Path) -> dict:
         str(temporary),
     ], check=True)
     temporary.replace(main_video)
-    output_dir = ROOT_OUTPUT = workspace / "book_deep_dive_output"
+    output_dir = main_video.parent
     output_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy2(branding / "book_deep_dive_intro.mp4", output_dir / "book_deep_dive_intro.mp4")
     shutil.copy2(branding / "book_deep_dive_outro.mp4", output_dir / "book_deep_dive_outro.mp4")
