@@ -99,28 +99,101 @@ def main():
         "Revideo native layout smoke", frame_count=60,
         output_path=str(native_output), audit_path=str(audit),
     )
-    outputs = (image_output, video_output, native_output, chart_output)
+    # Exercise every native slide family with real 1080p frames. This catches
+    # typography regressions in comparison/evidence/timeline/data cards before
+    # a full episode render is attempted.
+    layout_scenes = [
+        ("comparison", {
+            "title": "比特幣與以太坊的核心差異",
+            "layout": "comparison",
+            "leftTitle": "比特幣",
+            "rightTitle": "以太坊",
+            "left": ["供給上限明確", "以價值儲存為主要定位"],
+            "right": ["支援智慧合約", "以應用生態與結算為核心"],
+        }),
+        ("evidence", {
+            "title": "市場數據需要交叉驗證",
+            "layout": "evidence",
+            "quote": "單一指標不能代表整體市場趨勢",
+            "source": "交叉比對鏈上數據與公開報告",
+            "supporting": [
+                {"label": "鏈上資料", "detail": "檢查實際資金流向"},
+                {"label": "公開報告", "detail": "核對統計口徑與時間"},
+            ],
+        }),
+        ("timeline", {
+            "title": "區塊鏈發展的重要節點",
+            "layout": "timeline",
+            "events": [
+                {"date": "2009", "label": "比特幣啟動", "detail": "去中心化帳本"},
+                {"date": "2015", "label": "以太坊上線", "detail": "智慧合約"},
+                {"date": "2022", "label": "共識轉換", "detail": "轉向權益證明"},
+            ],
+        }),
+        ("data", {
+            "title": "穩定幣市場觀察重點",
+            "layout": "data",
+            "cards": [
+                {"label": "供應規模", "value": "US$180B", "detail": "觀察整體市場容量"},
+                {"label": "鏈上流動", "value": "持續追蹤", "detail": "比較主要公鏈變化"},
+                {"label": "風險指標", "value": "儲備透明度", "detail": "核對發行方公開資訊"},
+            ],
+        }),
+    ]
+    layout_outputs = []
+    for index, (layout_name, layout_scene) in enumerate(layout_scenes, start=10):
+        output = root / ("revideo_smoke_" + layout_name + ".mp4")
+        render_slide_video(
+            index, layout_scene, 2.0, [0.2, 0.8, 1.4], None, None,
+            "Revideo native typography matrix", frame_count=60,
+            output_path=str(output), audit_path=str(audit),
+        )
+        layout_outputs.append(output)
+
+    outputs = (image_output, video_output, native_output, chart_output, *layout_outputs)
     for output in outputs:
         if not output.is_file() or output.stat().st_size < 1024:
             raise RuntimeError("Revideo smoke render did not produce an MP4: " + str(output))
     if any(_has_audio(output) for output in outputs):
         raise RuntimeError("Revideo scene retained an audio track; narration must be mixed only once.")
     rows = [json.loads(line) for line in audit.read_text(encoding="utf-8").splitlines() if line]
-    if len(rows) != 4 or any(row.get("renderer") != "revideo" for row in rows):
+    if len(rows) != len(outputs) or any(row.get("renderer") != "revideo" for row in rows):
         raise RuntimeError("Revideo smoke audit does not confirm all production render paths.")
     if any(row.get("audit_method") != "revideo_tesseract_pixel_sample"
            or not (row.get("pixel_audit") or {}).get("available") for row in rows):
         raise RuntimeError("Revideo smoke audit did not measure actual rendered pixels with OCR.")
     if {row.get("media_role") for row in rows} != {"broll", "native"}:
         raise RuntimeError("Revideo smoke audit did not exercise both real-media and native layouts.")
-    if not any(
-        row.get("slide_metadata", {}).get("effective_layout") == "bar_comparison"
-        for row in rows
-    ):
-        raise RuntimeError("Revideo smoke audit did not confirm the native animated bar-chart layout.")
+    expected_layouts = {
+        "bar_comparison", "process_flow", "comparison", "evidence", "timeline", "data",
+    }
+    observed_layouts = {
+        row.get("slide_metadata", {}).get("effective_layout") for row in rows
+    }
+    if not expected_layouts.issubset(observed_layouts):
+        raise RuntimeError(
+            "Revideo smoke audit missed native layout families: "
+            + ", ".join(sorted(expected_layouts - observed_layouts))
+        )
+    for row in rows:
+        if row.get("media_role") != "native":
+            continue
+        pixel = row.get("pixel_audit") or {}
+        if not pixel.get("available") or not pixel.get("passed"):
+            raise RuntimeError(
+                "Native slide failed rendered-pixel readability audit: slide "
+                + str(row.get("slide")) + " warnings=" + repr(pixel.get("warnings"))
+            )
+        if pixel.get("small_text_failure") or pixel.get("overlap_failure"):
+            raise RuntimeError(
+                "Native slide contains unreadable or overlapping text: slide "
+                + str(row.get("slide"))
+            )
+        if not pixel.get("ocr_text_items"):
+            raise RuntimeError("Native slide has no OCR-confirmed text: slide " + str(row.get("slide")))
     if any(row.get("frame_count") != 60 or row.get("resolution") != "1920x1080" for row in rows):
         raise RuntimeError("Revideo smoke audit reported unexpected resolution or frame count.")
-    print("[REVIDEO_SMOKE_TEST] PASS: image/video B-roll, native motion and animated chart rendered; audio is silent.")
+    print("[REVIDEO_SMOKE_TEST] PASS: B-roll plus process, chart, comparison, evidence, timeline and data layouts rendered; OCR readability and silent-audio checks passed.")
 
 
 if __name__ == "__main__":
