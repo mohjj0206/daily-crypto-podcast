@@ -665,7 +665,7 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
     branding_audit = apply_brand_assets(workspace, OUTPUT_DIR / "book_deep_dive_main.mp4")
     report["branding_assets"] = branding_audit
     (OUTPUT_DIR / "BOOK_DEEP_DIVE_BRANDING.json").write_text(
-        json.dumps(branding_audit, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(branding_audit, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
 
     research = _read_json(RESEARCH_PATH)
@@ -744,6 +744,7 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
         "video_file": "book_deep_dive_main.mp4",
         "copied_outputs": copied,
         "thumbnail_cover": thumbnail_cover_audit,
+        "branding_assets": branding_audit,
         "upload_enabled": False,
     }
     (OUTPUT_DIR / "BOOK_DEEP_DIVE_QA.json").write_text(
