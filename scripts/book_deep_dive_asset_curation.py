@@ -298,6 +298,10 @@ def curate_episode(episode_id: str, mode: str = "missing_only", max_new: int = 1
     pixabay_summary = _collect_episode_pixabay(plan) if has_gaps else {"collected": []}
     commons_summary = _collect_episode_commons(plan) if has_gaps else {"collected": []}
     used_keys = {str(item.get("library_asset_key") or "") for item in entries if item.get("library_asset_key")}
+    chapter_positions = {}
+    for existing in entries:
+        if existing.get("chapter") is not None:
+            chapter_positions.setdefault(int(existing["chapter"]), existing.get("position") or "right")
     assigned = 0
     approved = 0
     missing = []
@@ -353,7 +357,7 @@ def curate_episode(episode_id: str, mode: str = "missing_only", max_new: int = 1
             "start_seconds": None,
             "source_start_seconds": 0,
             "source_end_seconds": None,
-            "position": "right",
+            "position": chapter_positions.setdefault(int(item["chapter"]), "right"),
             "fit": "contain",
             "motion": "evidence",
             "auto_generated": True,
