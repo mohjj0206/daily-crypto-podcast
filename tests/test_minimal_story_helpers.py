@@ -993,7 +993,7 @@ class MiniStoryConfigurationTests(unittest.TestCase):
         self.assertIn("_select_minimal_short_story_pages", source)
         self.assertIn("short_offset + max(0.0, start - page_start)", source)
 
-    def test_short_story_selection_keeps_full_ending_under_90_seconds(self):
+    def test_short_story_selection_uses_complete_pages_and_optional_ending(self):
         pages = [
             {"dur": 20.0, "page": {"big": "開場"}},
             {"dur": 25.0, "page": {"big": "核心證據"}},
@@ -1001,13 +1001,15 @@ class MiniStoryConfigurationTests(unittest.TestCase):
             {"dur": 25.0, "page": {"big": "結論"}},
         ]
 
-        selected = build_minimal_story._select_minimal_short_story_pages(pages)
+        selected = build_minimal_story._select_minimal_short_story_pages(
+            pages, max_duration=90.0
+        )
 
         self.assertEqual([item["page"]["big"] for item in selected],
-                         ["開場", "核心證據", "結論"])
-        self.assertEqual(sum(item["dur"] for item in selected), 70.0)
+                         ["開場", "核心證據", "補充分析"])
+        self.assertEqual(sum(item["dur"] for item in selected), 75.0)
 
-    def test_short_story_selection_stops_before_oversized_middle_page(self):
+    def test_short_story_selection_stops_at_first_oversized_middle_page(self):
         pages = [
             {"dur": 20.0, "page": {"big": "開場"}},
             {"dur": 55.0, "page": {"big": "過長核心"}},
@@ -1015,20 +1017,25 @@ class MiniStoryConfigurationTests(unittest.TestCase):
             {"dur": 25.0, "page": {"big": "結論"}},
         ]
 
-        selected = build_minimal_story._select_minimal_short_story_pages(pages)
+        selected = build_minimal_story._select_minimal_short_story_pages(
+            pages, max_duration=80.0
+        )
 
         self.assertEqual([item["page"]["big"] for item in selected],
-                         ["開場", "結論"])
-        self.assertEqual(sum(item["dur"] for item in selected), 45.0)
+                         ["開場", "過長核心"])
+        self.assertEqual(sum(item["dur"] for item in selected), 75.0)
 
-    def test_short_story_selection_rejects_opening_and_ending_over_limit(self):
+    def test_short_story_selection_does_not_require_long_form_closing(self):
         pages = [
             {"dur": 50.0, "page": {"big": "開場"}},
             {"dur": 45.0, "page": {"big": "結論"}},
         ]
 
-        with self.assertRaisesRegex(RuntimeError, "必須縮寫旁白"):
-            build_minimal_story._select_minimal_short_story_pages(pages)
+        selected = build_minimal_story._select_minimal_short_story_pages(
+            pages, max_duration=90.0
+        )
+        self.assertEqual([item["page"]["big"] for item in selected], ["開場"])
+        self.assertEqual(sum(item["dur"] for item in selected), 50.0)
 
     def test_reveal_timeline_starts_after_capture_assets_are_ready(self):
         import inspect
