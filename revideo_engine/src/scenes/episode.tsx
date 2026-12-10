@@ -286,6 +286,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       ? groupTop + headingHeight / 2
       : y;
     const detailY = groupTop + headingHeight + textGap + detailHeight / 2;
+    textTargetY.push(headingY);
+    detailTargetY.push(detailY);
     const entranceX = revealMotion === 'comparison' ? (index % 2 === 0 ? -84 : 84) : 0;
     const entranceY = revealMotion === 'process' ? 48
       : revealMotion === 'timeline' ? 34 : 24;
