@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import tarfile
 import tempfile
+import time
 from pathlib import Path
 
 CHECKPOINT_VERSION = 1
@@ -40,6 +41,21 @@ def _is_missing_release_error(result):
         "no release found",
         "could not find release",
         "http 404: not found",
+    ))
+
+
+def _is_transient_github_error(result):
+    """Recognize temporary transport/service failures without masking real 404/403 errors."""
+    message = "\n".join((
+        str(getattr(result, "stdout", "") or ""),
+        str(getattr(result, "stderr", "") or ""),
+    )).strip().lower()
+    return any(token in message for token in (
+        "connection reset", "connection refused", "connection aborted",
+        "temporary failure", "timed out", "timeout", "unexpected eof",
+        "remote end closed", "tls handshake", "http 500", "http 502",
+        "http 503", "http 504", "bad gateway", "service unavailable",
+        "gateway timeout",
     ))
 
 
@@ -226,13 +242,36 @@ class StoryCheckpoint:
             ["gh"] + list(args), check=check, capture_output=True, text=True, env=env
         )
 
+    def _run_gh_with_retry(self, args, *, check=True, attempts=4, base_delay=2.0):
+        """Retry transient GitHub transport failures with bounded exponential backoff."""
+        result = None
+        for attempt in range(1, max(1, int(attempts)) + 1):
+            result = self._run_gh(args, check=False)
+            if result.returncode == 0:
+                return result
+            if not _is_transient_github_error(result) or attempt >= attempts:
+                break
+            delay = float(base_delay) * (2 ** (attempt - 1))
+            detail = (result.stderr or result.stdout or "temporary GitHub error").strip()[:240]
+            print(
+                f"::warning::[Mini Story Checkpoint] GitHub 暫時性錯誤，"
+                f"{delay:.0f}s 後重試（{attempt}/{attempts}）：{detail}"
+            )
+            time.sleep(delay)
+        if check:
+            raise subprocess.CalledProcessError(
+                result.returncode, ["gh"] + list(args),
+                output=result.stdout, stderr=result.stderr,
+            )
+        return result
+
     def restore(self):
         """Download all checkpoint batches for this story and verify each scene hash."""
         if not self.enabled:
             print("[Mini Story Checkpoint] 未啟用跨次 Release 保存（測試模式或缺少 GH_TOKEN）。")
             return 0
         with tempfile.TemporaryDirectory(prefix="mini-story-restore-") as download_dir:
-            result = self._run_gh(
+            result = self._run_gh_with_retry(
                 ["release", "download", self.release_tag, "--dir", download_dir],
                 check=False,
             )
@@ -414,12 +453,12 @@ class StoryCheckpoint:
                     if item.is_file():
                         bundle.add(item, arcname=str(item.relative_to(stage)))
             try:
-                view = self._run_gh(["release", "view", self.release_tag], check=False)
+                view = self._run_gh_with_retry(["release", "view", self.release_tag], check=False)
                 if view.returncode:
                     if not _is_missing_release_error(view):
                         detail = (view.stderr or view.stdout or "unknown GitHub CLI error").strip()[:500]
                         raise RuntimeError(f"無法確認 Mini Story checkpoint Release 狀態：{detail}")
-                    self._run_gh([
+                    self._run_gh_with_retry([
                         "release", "create", self.release_tag,
                         "--title", f"Mini Story Checkpoint {self.story_id}",
                         "--notes", (
@@ -428,7 +467,7 @@ class StoryCheckpoint:
                             "此 Release 僅供同一主題的中斷續製與素材重用。"
                         ),
                     ])
-                self._run_gh([
+                self._run_gh_with_retry([
                     "release", "upload", self.release_tag, str(archive), "--clobber"
                 ])
             except Exception as error:
