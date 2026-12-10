@@ -1,0 +1,301 @@
+"""Automatically curate paragraph-level Book Deep Dive visuals.
+
+The workflow preserves human-edited entries, fills missing narration anchors from the
+shared encrypted media library, and writes a renderer-compatible per-episode manifest.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import media_asset_library
+from scripts.book_deep_dive_catalog import load_catalog
+from scripts.book_deep_dive import configure_episode, _parse_script
+from media.broll_visual_relevance import score_image_relevance
+
+LICENSE_OK = {"commercial_allowed_with_restrictions", "original"}
+KEYWORDS = [
+    (("比特幣", "bitcoin", "btc"), "Bitcoin BTC cryptocurrency"),
+    (("以太坊", "ethereum", "eth"), "Ethereum smart contracts"),
+    (("區塊鏈", "blockchain"), "blockchain distributed ledger"),
+    (("交易所", "coinbase", "交易平台"), "cryptocurrency exchange trading platform"),
+    (("創業", "新創", "矽谷", "startup"), "Silicon Valley technology startup founders"),
+    (("投資人", "創投", "募資", "venture"), "venture capital investors startup funding"),
+    (("銀行", "貨幣", "美元", "央行", "金融"), "banking global finance monetary system"),
+    (("黃金", "gold"), "gold bullion monetary history"),
+    (("監管", "法規", "sec", "政府"), "cryptocurrency regulation government oversight"),
+    (("駭客", "資安", "安全", "私鑰"), "cybersecurity data security server"),
+    (("錢包", "保管", "託管"), "cryptocurrency wallet digital asset custody"),
+    (("量子", "密碼學", "quantum"), "quantum computing cryptography cybersecurity research"),
+    (("穩定幣", "stablecoin"), "stablecoin digital dollar payment"),
+    (("etf", "期貨"), "bitcoin ETF futures financial market"),
+    (("市場", "價格", "波動", "暴跌"), "financial market price volatility trading"),
+    (("支付", "跨境", "匯款"), "cross border digital payment remittance"),
+    (("礦工", "挖礦", "mining"), "bitcoin mining data center"),
+]
+LAYOUTS = ("evidence", "timeline", "process", "comparison", "risk_matrix", "stakeholder_map")
+
+
+def _json(path: Path, fallback):
+    try:
+        return json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        return fallback
+
+
+def _query(text: str, chapter_title: str = "") -> str:
+    haystack = (text + " " + chapter_title).lower()
+    terms = []
+    for needles, phrase in KEYWORDS:
+        if any(str(needle).lower() in haystack for needle in needles):
+            terms.append(phrase)
+    if not terms:
+        terms = ["cryptocurrency finance technology industry"]
+    return " ".join(terms[:3])
+
+
+def _generate_plan(episode_id: str, script_text: str, digest: str) -> dict:
+    opening, intro, closing, acts, _topic = _parse_script(script_text)
+    chapters = [("書本簡介", intro)] + [(act["title"], act["dialogue"]) for act in acts]
+    records = []
+    for chapter_index, (chapter_title, dialogue) in enumerate(chapters):
+        for paragraph_index, item in enumerate(dialogue, 1):
+            narration = str(item.get("text") or "").strip()
+            query = _query(narration, chapter_title)
+            terms = [phrase.split()[0] for needles, phrase in KEYWORDS
+                     if any(str(needle).lower() in (narration + " " + chapter_title).lower() for needle in needles)]
+            records.append({
+                "id": f"{episode_id}_c{chapter_index}_p{paragraph_index:02d}",
+                "episode_id": episode_id,
+                "chapter": chapter_index,
+                "chapter_title": chapter_title,
+                "paragraph_index": paragraph_index,
+                "host": "A" if item.get("role") == "男" else "B",
+                "anchor_text": narration,
+                "narration_text": narration,
+                "visual_category": "crypto_finance",
+                "layout": LAYOUTS[(chapter_index + paragraph_index - 1) % len(LAYOUTS)],
+                "visual_title": chapter_title[:48],
+                "slide_content": {
+                    "headline": narration[:72],
+                    "points": terms[:4] or ["核心概念", "制度背景", "影響", "風險"],
+                    "key_terms": terms[:6],
+                    "visual_prompt": query,
+                    "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+                },
+                "broll_query": query,
+                "visual_treatment": "original_slide_plus_broll",
+                "existing_asset_ids": [],
+                "asset_status": "visual_plan_only",
+                "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+            })
+    return {
+        "schema_version": 1,
+        "episode_id": episode_id,
+        "source_sha256": digest,
+        "generated_by": "book_deep_dive_asset_curation",
+        "records": records,
+    }
+
+
+def _paragraph_is_assigned(entry: dict, plan: dict) -> bool:
+    return (
+        int(entry.get("chapter", -1)) == int(plan.get("chapter", -2))
+        and str(entry.get("anchor_text") or "").strip() == str(plan.get("anchor_text") or "").strip()
+    )
+
+
+def _screen(record: dict, query: str) -> dict | None:
+    if not isinstance(record, dict) or record.get("license_status") not in LICENSE_OK:
+        return None
+    path = str(record.get("path") or "")
+    if not path or not os.path.isfile(path):
+        return None
+    try:
+        if record.get("media_type") == "video":
+            import broll_engine
+            evidence = broll_engine._score_video_relevance(path, query, record)
+        elif record.get("media_type") == "image":
+            evidence = media_asset_library.get_visual_screening(
+                record, query, "open_clip:ViT-B-32:laion2b_s34b_b79k"
+            )
+            if evidence is None:
+                evidence = score_image_relevance(path, query)
+                if evidence.get("available"):
+                    media_asset_library.set_visual_screening(
+                        record, query, evidence, "open_clip:ViT-B-32:laion2b_s34b_b79k"
+                    )
+        else:
+            return None
+    except Exception as error:
+        print(f"[Asset Curation] 視覺驗證失敗 {record.get('asset_key')}: {type(error).__name__}")
+        return None
+    return evidence if evidence.get("available") and evidence.get("accepted") else None
+
+
+def _find_candidate(query: str, used_keys: set[str]) -> tuple[dict, dict] | None:
+    candidates = []
+    for media_type in ("video", "image"):
+        candidates.extend(media_asset_library.find_assets(
+            query, media_type=media_type, orientation="horizontal", limit=20
+        ))
+    candidates.sort(key=lambda item: (
+        item.get("asset_key") in used_keys,
+        -float(item.get("match_score") or 0),
+        int(item.get("usage_count") or 0),
+    ))
+    for record in candidates:
+        evidence = _screen(record, query)
+        if evidence:
+            return record, evidence
+    # If the shared library has no suitable still image, search Pixabay and
+    # register only an image that passes the same visual relevance gate.
+    image_path = media_asset_library.fetch_pixabay_image(query, orientation="horizontal")
+    if image_path:
+        for record in media_asset_library._read_records():
+            if os.path.abspath(os.path.join(ROOT, record.get("relative_path", ""))) == os.path.abspath(image_path):
+                evidence = _screen({**record, "path": image_path}, query)
+                if evidence:
+                    return {**record, "path": image_path}, evidence
+    return None
+
+
+def curate_episode(episode_id: str, mode: str = "missing_only", max_new: int = 120) -> dict:
+    if mode not in {"missing_only", "refresh_auto"}:
+        raise ValueError("mode 必須是 missing_only 或 refresh_auto")
+    configure_episode(episode_id)
+    episode_dir = ROOT / "episodes" / episode_id
+    script_path = episode_dir / "BOOK_DEEP_DIVE_SCRIPT.TXT"
+    script_text = script_path.read_text(encoding="utf-8-sig")
+    digest = hashlib.sha256(script_text.encode("utf-8")).hexdigest()
+    asset_dir = ROOT / "assets" / "book_deep_dive" / episode_id
+    asset_dir.mkdir(parents=True, exist_ok=True)
+    plan_path = asset_dir / "paragraph_visual_plan.json"
+    plan = _json(plan_path, {})
+    if not isinstance(plan, dict) or plan.get("episode_id") != episode_id or not isinstance(plan.get("records"), list) or not plan["records"]:
+        plan = _generate_plan(episode_id, script_text, digest)
+    else:
+        plan["source_sha256"] = digest
+    manifest_path = asset_dir / "assets.json"
+    manifest = _json(manifest_path, {})
+    if not isinstance(manifest, dict) or manifest.get("episode_id") != episode_id:
+        manifest = {"schema_version": 1, "pipeline": "book_deep_dive", "episode_id": episode_id, "assets": []}
+    entries = list(manifest.get("assets") or [])
+    # Human-authored entries are never removed or replaced by automated reruns.
+    if mode == "refresh_auto":
+        entries = [item for item in entries if not item.get("auto_generated")]
+    used_keys = {str(item.get("library_asset_key") or "") for item in entries if item.get("library_asset_key")}
+    assigned = 0
+    missing = []
+    added = []
+    for item in plan["records"]:
+        if any(_paragraph_is_assigned(existing, item) for existing in entries):
+            assigned += 1
+            item["asset_status"] = "acquired_and_approved"
+            continue
+        if len(added) >= max(1, int(max_new)):
+            missing.append(item["id"])
+            continue
+        query = str(item.get("broll_query") or _query(item.get("narration_text", ""), item.get("chapter_title", "")))
+        candidate = _find_candidate(query, used_keys)
+        if not candidate:
+            missing.append(item["id"])
+            item["asset_status"] = "visual_plan_only"
+            item["production_note"] = "未找到通過授權與視覺相關性檢查的媒體；保留原創圖卡，不以無關素材填補。"
+            continue
+        record, evidence = candidate
+        key = str(record.get("asset_key") or "")
+        if not re.fullmatch(r"[a-f0-9]{32}", key):
+            missing.append(item["id"])
+            continue
+        media_type = str(record.get("media_type") or "")
+        duration = min(8.0, float(record.get("duration_seconds") or 8.0)) if media_type == "video" else 8.0
+        asset_id = re.sub(r"[^a-zA-Z0-9_-]", "_", str(item.get("id") or "auto_asset"))[:56]
+        entry = {
+            "id": asset_id,
+            "type": "other",
+            "media_type": media_type,
+            "media_source": "library",
+            "library_asset_key": key,
+            "library_metadata": {field: record.get(field) for field in (
+                "provider", "source_id", "title", "creator", "source_url",
+                "license", "license_url", "license_status", "search_query", "tags"
+            )},
+            "chapter": int(item["chapter"]),
+            "anchor_text": str(item["anchor_text"]),
+            "duration_seconds": duration,
+            "source_duration_seconds": record.get("duration_seconds"),
+            "play_full_source": False,
+            "start_seconds": None,
+            "source_start_seconds": 0,
+            "source_end_seconds": None,
+            "position": "right",
+            "fit": "contain",
+            "motion": "evidence",
+            "auto_generated": True,
+            "asset_origin": "ai_auto",
+            "human_edited": False,
+            "search_query": query,
+            "match_score": round(float(record.get("match_score") or evidence.get("score") or 0), 4),
+            "match_reason": "素材庫 metadata + OpenCLIP 視覺相關性通過",
+        }
+        entries.append(entry)
+        added.append(asset_id)
+        used_keys.add(key)
+        item["existing_asset_ids"] = [asset_id]
+        item["asset_status"] = "acquired_and_approved"
+        item["production_note"] = f"已自動取得 {record.get('provider')} 素材並通過視覺相關性檢查。"
+        media_asset_library.mark_asset_used(record)
+        assigned += 1
+        print(f"[Asset Curation] {item.get('id')} <- {record.get('provider')} {record.get('title')} ({key})")
+    manifest["assets"] = entries
+    manifest["schema_version"] = 1
+    manifest["pipeline"] = "book_deep_dive"
+    manifest["episode_id"] = episode_id
+    manifest["curation"] = {
+        "mode": mode,
+        "source_sha256": digest,
+        "paragraph_count": len(plan["records"]),
+        "assigned_count": assigned,
+        "new_count": len(added),
+        "missing_count": len(missing),
+        "missing_paragraph_ids": missing,
+    }
+    plan_path.write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    summary = {
+        "episode_id": episode_id, "mode": mode,
+        "paragraph_count": len(plan["records"]),
+        "assigned_count": assigned, "new_count": len(added),
+        "missing_count": len(missing), "missing_paragraph_ids": missing,
+        "manifest": str(manifest_path.relative_to(ROOT)),
+        "visual_plan": str(plan_path.relative_to(ROOT)),
+        "library": media_asset_library.library_stats(),
+    }
+    report_path = asset_dir / "asset_curation_report.json"
+    report_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print("[Asset Curation] " + json.dumps(summary, ensure_ascii=False))
+    return summary
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Auto-curate Book Deep Dive paragraph visuals")
+    parser.add_argument("--episode-id", required=True)
+    parser.add_argument("--mode", choices=("missing_only", "refresh_auto"), default="missing_only")
+    parser.add_argument("--max-new", type=int, default=120)
+    args = parser.parse_args()
+    result = curate_episode(args.episode_id, args.mode, args.max_new)
+    return 0 if result["missing_count"] == 0 else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
