@@ -52,6 +52,7 @@ def audit_revideo_pixels(video_path, duration_seconds, *, media_role="native",
         result["sample_timestamp_seconds"] = sample_times[1] if sample_times else 0.0
         result["sample_timestamps_seconds"] = sample_times
         rows = []
+        per_frame_boxes = []
         with tempfile.TemporaryDirectory(prefix="revideo_pixel_audit_") as directory:
             for sample_index, timestamp in enumerate(sample_times):
                 frame = os.path.join(directory, f"frame_{sample_index}.png")
@@ -66,9 +67,11 @@ def audit_revideo_pixels(video_path, duration_seconds, *, media_role="native",
                      "--psm", "11", "tsv"],
                     check=True, capture_output=True, text=True, timeout=45,
                 )
-                rows.extend(list(csv.DictReader(
-                    io.StringIO(completed.stdout), delimiter="\\t"
-                )))
+                frame_rows = list(csv.DictReader(
+                    io.StringIO(completed.stdout), delimiter="\t"
+                ))
+                rows.extend(frame_rows)
+                per_frame_boxes.append(frame_rows)
         boxes, confidences, heights, text_items = [], [], [], []
         raw_boxes, edge_boxes = [], []
         for row in rows:
@@ -119,6 +122,37 @@ def audit_revideo_pixels(video_path, duration_seconds, *, media_role="native",
         result["ocr_metric_word_count"] = len(boxes)
         result["low_confidence_ocr_ignored_count"] = len(raw_boxes) - len(boxes)
         result["edge_evidence_count"] = len(edge_boxes)
+        # Detect OCR word-box collisions within each sampled frame. Never
+        # compare boxes across different timestamps (they are different layouts).
+        severe_overlaps = []
+        for frame_index, frame_rows in enumerate(per_frame_boxes):
+            frame_boxes = []
+            for row in frame_rows:
+                if row.get("level") != "5" or not (row.get("text") or "").strip():
+                    continue
+                try:
+                    confidence = float(row.get("conf", "-1"))
+                    x1, y1 = int(row["left"]), int(row["top"])
+                    x2, y2 = x1 + int(row["width"]), y1 + int(row["height"])
+                except (TypeError, ValueError, KeyError):
+                    continue
+                if confidence >= OCR_METRIC_MIN_CONFIDENCE and x2 > x1 and y2 > y1:
+                    frame_boxes.append((x1, y1, x2, y2, (row.get("text") or "").strip()))
+            for i, first in enumerate(frame_boxes):
+                for second in frame_boxes[i + 1:]:
+                    iw = max(0, min(first[2], second[2]) - max(first[0], second[0]))
+                    ih = max(0, min(first[3], second[3]) - max(first[1], second[1]))
+                    intersection = iw * ih
+                    smaller = min((first[2]-first[0])*(first[3]-first[1]),
+                                  (second[2]-second[0])*(second[3]-second[1]))
+                    if smaller and intersection / smaller >= 0.35:
+                        severe_overlaps.append({
+                            "frame_index": frame_index,
+                            "first_text": first[4], "second_text": second[4],
+                            "overlap_ratio": round(intersection / smaller, 3),
+                        })
+        result["ocr_severe_overlap_count"] = len(severe_overlaps)
+        result["ocr_severe_overlaps"] = severe_overlaps[:20]
         result["ocr_text_items"] = text_items
         is_layout_slide = str(media_role or "native").lower() in {
             "native", "chart", "notebooklm",
@@ -173,9 +207,12 @@ def audit_revideo_pixels(video_path, duration_seconds, *, media_role="native",
         )
         if result["small_text_failure"]:
             result["warnings"].append("unreadable_small_text")
+        result["overlap_failure"] = is_layout_slide and bool(severe_overlaps)
+        if result["overlap_failure"]:
+            result["warnings"].append("ocr_text_overlap")
         result["passed"] = (
             bool(boxes) if is_layout_slide else True
-        ) and not result["edge_risk"] and not result["subtitle_safe_zone_overlap"] and not result["small_text_failure"]
+        ) and not result["edge_risk"] and not result["subtitle_safe_zone_overlap"] and not result["small_text_failure"] and not result["overlap_failure"]
         return result
     except (OSError, subprocess.SubprocessError, ValueError) as error:
         result["warnings"].append("pixel_audit_unavailable:" + type(error).__name__)
