@@ -180,6 +180,8 @@ jobs:
             media/thumbnails.py \
             media/avatars.py \
             media/branding.py \
+            media/book_deep_dive_branding.py \
+            scripts/build_book_deep_dive_branding.py \
             media/tutorial_cards.py \
             media/tutorial_render.py \
             media/topic_art.py \
