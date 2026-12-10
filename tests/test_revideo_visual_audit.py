@@ -128,7 +128,7 @@ class RevideoPixelAuditTests(unittest.TestCase):
     def test_overlapping_text_boxes_fail_native_slide(self):
         overlap_tsv = """level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext
 5\t1\t1\t1\t1\t1\t120\t100\t240\t42\t96.5\t公鑰曝光
-5\t1\t1\t1\t1\t2\t180\t105\t180\t38\t94.0\t私鑰風險
+5\t1\t1\t1\t1\t2\t180\t120\t180\t42\t94.0\t私鑰風險
 """
         with tempfile.TemporaryDirectory() as directory:
             video = Path(directory) / "scene.mp4"
