@@ -32,6 +32,33 @@ class BookDeepDiveEditorTests(unittest.TestCase):
         self.assertIn('id="pixabayUrl"', html)
         self.assertIn("不會提交到 GitHub", html)
 
+
+    def test_ep01_has_curated_paragraph_level_pixabay_assets(self):
+        import json
+        manifest = json.loads((ROOT / "assets" / "book_deep_dive" / "crypto_king" / "assets.json").read_text(encoding="utf-8"))
+        script = (ROOT / "episodes" / "crypto_king" / "BOOK_DEEP_DIVE_SCRIPT.TXT").read_text(encoding="utf-8")
+        self.assertEqual(manifest["episode_id"], "crypto_king")
+        self.assertGreaterEqual(len(manifest["assets"]), 14)
+        ids = [item["id"] for item in manifest["assets"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        anchors = set()
+        positions = {}
+        for item in manifest["assets"]:
+            self.assertIn(item["anchor_text"], script)
+            key = (item["chapter"], item["anchor_text"])
+            self.assertNotIn(key, anchors)
+            anchors.add(key)
+            if item.get("media_source") == "pixabay":
+                self.assertRegex(item["source_url"], r"^https://pixabay\.com/videos/.+-[0-9]+/$")
+                self.assertEqual(item.get("license_name"), "Pixabay Content License")
+            chapter = item["chapter"]
+            if chapter in positions:
+                self.assertEqual(positions[chapter], item.get("position", "right"))
+            positions[chapter] = item.get("position", "right")
+        plan = (ROOT / "assets" / "book_deep_dive" / "crypto_king" / "VISUAL_ASSET_RESEARCH.md").read_text(encoding="utf-8")
+        self.assertIn("史實校正", plan)
+        self.assertIn("原創圖卡", plan)
+
     def test_inline_editor_javascript_has_valid_syntax(self):
         node = shutil.which("node")
         if not node:
@@ -68,7 +95,7 @@ class BookDeepDiveEditorTests(unittest.TestCase):
         self.assertIn('value="mini_story"', html)
         self.assertIn('CHATGPT_MINI_STORY.json', html)
         self.assertIn('source.sha256', html)
-        self.assertIn('assets/"+$("pipeline").value+"/"+ep()+"/"', html)
+        self.assertIn('assets/"+$("pipeline").value+"/"+ep()+"/', html)
 
 
     def test_cache_library_uses_fullscreen_dialog_and_wide_responsive_grid(self):

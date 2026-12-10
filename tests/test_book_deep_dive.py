@@ -1,6 +1,7 @@
 """Contract tests for the Book Deep Dive programme and its isolated renderer adapter."""
 import json
 import os
+import re
 import unittest
 from pathlib import Path
 
@@ -565,11 +566,10 @@ class BookDeepDivePreflightTests(unittest.TestCase):
         self.assertEqual(research["episode_id"], "crypto_king")
         self.assertEqual(audit["status"], "passed")
         self.assertEqual(audit["manifest"], "assets/book_deep_dive/crypto_king/assets.json")
-        self.assertEqual(audit["asset_count"], 4)
-        self.assertEqual(
-            {asset["id"] for asset in audit["assets"]},
-            {"book_cover", "122230-724743694_medium", "btccoin_01", "Book2"},
-        )
+        manifest = book_deep_dive._read_json(book_deep_dive.ROOT / "assets/book_deep_dive/crypto_king/assets.json")
+        expected_ids = {asset["id"] for asset in manifest["assets"]}
+        self.assertEqual(audit["asset_count"], len(expected_ids))
+        self.assertEqual({asset["id"] for asset in audit["assets"]}, expected_ids)
 
 
 
@@ -748,6 +748,61 @@ class BookDeepDivePreflightTests(unittest.TestCase):
         self.assertEqual(result["timeline_allocated_asset_count"], 0)
         self.assertEqual(result["final_rendered_asset_count"], 0)
         self.assertEqual(result["reason"], "insufficient_rendered_broll_assets")
+
+
+
+class Ep01CuratedVisualAssetManifestTests(unittest.TestCase):
+    def test_ep01_assets_are_bound_to_unique_chapter_anchors(self):
+        root = Path(__file__).resolve().parents[1]
+        manifest = json.loads((root / "assets/book_deep_dive/crypto_king/assets.json").read_text(encoding="utf-8"))
+        script = (root / "episodes/crypto_king/BOOK_DEEP_DIVE_SCRIPT.TXT").read_text(encoding="utf-8")
+        chapters = []
+        current = None
+        active = False
+        for line in script.splitlines():
+            trimmed = line.strip()
+            if trimmed == "【書本簡介】":
+                current = []
+                chapters.append(current)
+                active = True
+                continue
+            if re.match(r"^第[一二三四五六七八九十百零〇\d]+幕[：:].+", trimmed):
+                current = []
+                chapters.append(current)
+                active = True
+                continue
+            if trimmed.startswith("【結尾】"):
+                active = False
+            if active:
+                match = re.match(r"^主持人\s*[AB](?:（[^）]*）|\([^)]*\))?[：:]\s*(.*)$", line)
+                if match and current is not None:
+                    current.append(match.group(1).strip())
+
+        self.assertEqual(manifest["episode_id"], "crypto_king")
+        self.assertEqual(len(manifest["assets"]), 16)
+        ids = [item["id"] for item in manifest["assets"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        anchors = set()
+        positions = {}
+        for item in manifest["assets"]:
+            chapter = item["chapter"]
+            self.assertGreaterEqual(chapter, 0)
+            self.assertLess(chapter, len(chapters))
+            speech = " ".join(chapters[chapter])
+            anchor = item["anchor_text"]
+            self.assertIn(anchor, speech, item["id"])
+            self.assertEqual(speech.count(anchor), 1, item["id"])
+            key = (chapter, anchor)
+            self.assertNotIn(key, anchors)
+            anchors.add(key)
+            position = item.get("position", "right")
+            self.assertEqual(positions.setdefault(chapter, position), position)
+            if item.get("media_source") == "pixabay":
+                self.assertTrue(item["source_url"].startswith("https://pixabay.com/videos/"))
+                self.assertEqual(item.get("license_name"), "Pixabay Content License")
+                if item.get("visual_grade") == "C":
+                    self.assertEqual(item.get("duration_seconds"), 6)
+                    self.assertFalse(item.get("play_full_source", False))
 
 
 if __name__ == "__main__":
