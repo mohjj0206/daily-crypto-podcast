@@ -13,7 +13,7 @@ class BookDeepDivePreflightTests(unittest.TestCase):
         source = (Path(__file__).resolve().parents[1] / "scripts" / "book_deep_dive.py").read_text(encoding="utf-8")
         self.assertIn("book_deep_dive_short.mp4", source)
         self.assertIn("Book Deep Dive 必須產生 Shorts", source)
-        self.assertIn("1080x1920", source)
+        self.assertIn("expected_dimensions=(1080, 1920)", source)
         self.assertIn("{main_video_url}", source)
 
     def test_episode_one_is_a_complete_twenty_minute_preproduction_package(self):
