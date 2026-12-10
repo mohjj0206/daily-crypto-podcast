@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "episode_id": "book-4c76b6c24fee",
+  "research_as_of": "2026-12-10",
+  "book": {
+    "title_zh": "下一輪財富浪潮：加密貨幣投資全解析",
+    "title_original": "未提供（以中文出版書名為準）",
+    "author": "Zac W、Dave C",
+    "publisher": "知果文化",
+    "publication_date": "2026-06-20",
+    "isbn": "9786269791491",
+    "pages": 208,
+    "retail_price_twd": 480,
+    "books_com_discount_price_twd": 360,
+    "editorial_focus": "制度化資金、現貨 ETF、穩定幣、RWA 與投資研究框架；以風險與長期紀律檢視加密市場的金融化。"
+  },
+  "editorial_policy": {
+    "format": "book_deep_dive",
+    "target_minutes": 20,
+    "narration_target_chars": {
+      "min": 4500,
+      "max": 8000
+    },
+    "host_a": "比特汪",
+    "host_b": "以太喵",
+    "separate_book_narrative_from_post_publication_updates": true,
+    "paraphrase_and_commentary_only": true,
+    "no_long_copyrighted_excerpts": true,
+    "book_text_access": "未取得原書全文；本集依書籍商品頁簡介及使用者提供的主題架構編輯，不宣稱逐章讀過原書。",
+    "quantum_risk_language": "區分理論風險、實際可用設備及已證實攻擊；不得宣稱比特幣已遭量子破解。"
+  },
+  "claims": [
+    {
+      "claim": "博客來商品頁列示本書作者 Zac W、Dave C，出版社知果文化，出版日期 2026-06-20，ISBN 9786269791491；定價 NT$480、頁面優惠價 NT$360（價格會變動）。",
+      "classification": "book_catalog_metadata",
+      "source_ids": [
+        "books_com_tw",
+        "sanmin_catalog"
+      ]
+    },
+    {
+      "claim": "本書出版簡介聚焦加密市場由早期散戶與敘事驅動，轉向制度化資金、合規機構，並涵蓋 ETF、穩定幣、資產上鏈及投資研究框架。",
+      "classification": "publisher_book_description",
+      "source_ids": [
+        "books_com_tw"
+      ]
+    },
+    {
+      "claim": "美國 SEC 於 2024-01-10 批准多項現貨比特幣 ETP 上市交易；SEC 當時同時聲明該核准不等於對比特幣背書。",
+      "classification": "regulatory_primary_source",
+      "source_ids": [
+        "sec_spot_btc_etp"
+      ]
+    },
+    {
+      "claim": "Federal Reserve 2026-03-30 研究支付穩定幣與跨境支付及貨幣政策影響，並說明美國 2025 年通過 GENIUS Act 建立支付穩定幣框架。",
+      "classification": "post_publication_central_bank_research",
+      "source_ids": [
+        "fed_stablecoin_2026"
+      ]
+    },
+    {
+      "claim": "BIS 2025 年報告討論代幣化如何整合訊息、對帳與資產移轉，也指出代幣化貨幣與資產需要穩健治理及風險管理。",
+      "classification": "post_publication_international_policy_research",
+      "source_ids": [
+        "bis_tokenisation_2025"
+      ]
+    },
+    {
+      "claim": "FSB 2025 摘要指出代幣化可能提高效率、降低成本、增加透明度，但效益仍有待驗證，並可能帶來操作複雜度、流動性壓力與監管不確定性。",
+      "classification": "post_publication_financial_stability_research",
+      "source_ids": [
+        "fsb_tokenisation_2025"
+      ]
+    },
+    {
+      "claim": "Reuters 2026-12-03 報導市場因量子安全消息出現波動，但報導同時指出尚無公開證據顯示已發生可實際破解比特幣密碼學的攻擊。",
+      "classification": "current_news_with_qualification",
+      "source_ids": [
+        "reuters_quantum_2026"
+      ]
+    },
+    {
+      "claim": "機構參與、ETF 資金流入或市場產品增加，不能單獨證明加密資產長期價值、價格穩定或投資人必然獲利。",
+      "classification": "editorial_analysis",
+      "source_ids": [
+        "sec_spot_btc_etp",
+        "fed_stablecoin_2026"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "books_com_tw",
+      "title": "博客來：下一輪財富浪潮：加密貨幣投資全解析",
+      "publisher": "博客來",
+      "url": "https://www.books.com.tw/products/0011055761",
+      "source_type": "book_catalog",
+      "used_for": [
+        "中文書名",
+        "作者",
+        "出版社",
+        "出版日期",
+        "ISBN",
+        "出版簡介",
+        "定價及頁面優惠價"
+      ],
+      "limitations": "商品頁與出版簡介，不代表取得原書全文；優惠價格可能變動。"
+    },
+    {
+      "id": "sec_spot_btc_etp",
+      "title": "Statement on the Approval of Spot Bitcoin Exchange-Traded Products",
+      "publisher": "U.S. Securities and Exchange Commission",
+      "url": "https://www.sec.gov/newsroom/speeches-statements/gensler-statement-spot-bitcoin-011023",
+      "source_type": "regulatory_primary_source",
+      "used_for": [
+        "2024-01-10 現貨比特幣 ETP 核准",
+        "SEC 核准不等於背書"
+      ],
+      "limitations": "美國監管決定；不可推論所有國家或所有產品均相同。"
+    },
+    {
+      "id": "fed_stablecoin_2026",
+      "title": "Payment Stablecoins and Cross Border Payments: Benefits and Implications for Monetary Policy Implementation",
+      "publisher": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/payment-stablecoins-and-cross-border-payments-benefits-and-implications-for-monetary-policy-20260330.html",
+      "source_type": "central_bank_research",
+      "used_for": [
+        "2025 GENIUS Act 背景",
+        "支付穩定幣",
+        "跨境支付",
+        "貨幣政策"
+      ],
+      "limitations": "美國政策與研究脈絡，不代表其他司法管轄區的法規。"
+    },
+    {
+      "id": "bis_tokenisation_2025",
+      "title": "BIS Annual Economic Report 2025: The next-generation monetary and financial system",
+      "publisher": "Bank for International Settlements",
+      "url": "https://www.bis.org/media-releases/20250624-next-generation-monetary-and-financial-system-takes-shape-based-tokenised-unified-ledger-bis",
+      "source_type": "international_policy_research",
+      "used_for": [
+        "代幣化資產",
+        "統一帳本",
+        "支付與證券市場結算"
+      ],
+      "limitations": "國際政策研究與設計願景，不代表所有代幣化專案已實際落地。"
+    },
+    {
+      "id": "fsb_tokenisation_2025",
+      "title": "Financial stability implications of tokenisation - Executive Summary",
+      "publisher": "Financial Stability Board",
+      "url": "https://www.bis.org/fsi/fsisummaries/exsum_23905.htm",
+      "source_type": "financial_stability_research",
+      "used_for": [
+        "代幣化資產的潛在效益",
+        "流動性與操作風險",
+        "監管不確定性"
+      ],
+      "limitations": "金融穩定風險摘要，不構成個別專案的安全審查。"
+    },
+    {
+      "id": "reuters_quantum_2026",
+      "title": "Crypto prices sink as US tech companies sound quantum-security alarm",
+      "publisher": "Reuters",
+      "url": "https://www.reuters.com/legal/government/crypto-prices-sink-us-tech-companies-sound-quantum-security-alarm-2026-12-03/",
+      "source_type": "current_news",
+      "used_for": [
+        "2026-12-03 量子安全消息與市場波動",
+        "目前未有公開實際破解證據的報導"
+      ],
+      "limitations": "新聞報導；不可將同期價格變動全數歸因於單一消息，也不可視為技術安全審計。"
+    },
+    {
+      "id": "sanmin_catalog",
+      "title": "三民網路書店：下一輪財富浪潮：加密貨幣投資全解析",
+      "publisher": "三民網路書店",
+      "url": "https://www.sanmin.com.tw/product/index/015605838",
+      "source_type": "book_catalog_cross_check",
+      "used_for": [
+        "ISBN",
+        "頁數",
+        "作者",
+        "出版社"
+      ],
+      "limitations": "商品目錄資料；出版日期與其他零售通路標示略有差異，以博客來書籍頁為本集採用日期。"
+    }
+  ],
+  "fact_check_notes": [
+    "未取得原書全文；腳本只將博客來出版簡介可確認的主題歸於本書，細部分析均標示為本集延伸解讀，不虛構章節標題或作者原句。",
+    "博客來頁面列示出版日期 2026-06-20、定價 NT$480、優惠價 NT$360；售價與優惠期限會變動，不作為長期固定資料。",
+    "現貨比特幣 ETP 的核准是特定產品上市交易的監管決定，不代表 SEC 認可比特幣或保證投資績效。",
+    "ETF 持有人持有基金／信託產品權益，不等同於直接掌握鏈上私鑰與自行轉移底層比特幣。",
+    "穩定幣需區分儲備型、加密資產抵押型與演算法機制；錨定目標不等於沒有儲備、贖回、流動性或對手方風險。",
+    "代幣化資產的代幣不必然等於底層資產的直接法律所有權；必須檢查契約、託管、登記、司法管轄與破產時權利。",
+    "代幣化的效率與成本效益仍有待不同市場實際驗證；需同時呈現流動性、互聯性、操作和監管風險。",
+    "2025 年 GENIUS Act 與 2026 年 Federal Reserve 研究屬本書出版後的政策更新，不得冒稱為作者原書已涵蓋內容。",
+    "量子運算是密碼學長期風險與遷移議題；截至本集研究基準日，所引用報導未提供公開證據證明比特幣已遭實際量子破解。",
+    "市場價格下跌與量子安全消息同期發生，不代表全部跌幅都由量子消息造成；避免使用單一因果解釋。",
+    "本集的投資研究框架屬主持人整理與評論，不構成個別資產買賣建議。",
+    "零售通路對出版日的標示有差異：博客來列 2026-06-20，三民列 2026-07-13；本集採用博客來商品頁日期，並保留來源差異，不將日期當成書籍論點。"
+  ]
+}
