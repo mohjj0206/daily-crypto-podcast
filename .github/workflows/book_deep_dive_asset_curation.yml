@@ -161,17 +161,25 @@ jobs:
           EPISODE_ID: ${{ steps.target.outputs.episode_id }}
         run: |
           set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "assets/book_deep_dive/$EPISODE_ID/assets.json"
+          # Container jobs may start shell steps outside the checkout's Git worktree.
+          # Always address Git through the explicit Actions workspace path.
+          if [ -z "${GITHUB_WORKSPACE:-}" ] || [ ! -d "$GITHUB_WORKSPACE/.git" ]; then
+            echo "::error::找不到 Checkout Git worktree：${GITHUB_WORKSPACE:-<unset>}"
+            pwd
+            ls -la "${GITHUB_WORKSPACE:-.}" || true
+            exit 1
+          fi
+          git -C "$GITHUB_WORKSPACE" config user.name "github-actions[bot]"
+          git -C "$GITHUB_WORKSPACE" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$GITHUB_WORKSPACE" add "assets/book_deep_dive/$EPISODE_ID/assets.json"
           for file in "assets/book_deep_dive/$EPISODE_ID/paragraph_visual_plan.json" "assets/book_deep_dive/$EPISODE_ID/asset_curation_report.json"; do
-            if [ -f "$file" ]; then git add "$file"; fi
+            if [ -f "$GITHUB_WORKSPACE/$file" ]; then git -C "$GITHUB_WORKSPACE" add "$file"; fi
           done
-          if git diff --cached --quiet; then
+          if git -C "$GITHUB_WORKSPACE" diff --cached --quiet; then
             echo "素材設定沒有變更，不需提交。"
           else
-            git commit -m "Auto-curate Book Deep Dive assets for $EPISODE_ID"
-            git push origin HEAD:main
+            git -C "$GITHUB_WORKSPACE" commit -m "Auto-curate Book Deep Dive assets for $EPISODE_ID"
+            git -C "$GITHUB_WORKSPACE" push origin HEAD:main
           fi
 
       - name: Upload media library index and curation report
