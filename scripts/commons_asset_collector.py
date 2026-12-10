@@ -76,10 +76,13 @@ def collect(keywords_path, max_assets=8):
         if item.get("provider") == "Wikimedia Commons"
     }
     collected, rejected, queries = [], 0, []
+    total_limit = max(1, int(max_assets))
+    per_group_limit = max(1, (total_limit + max(1, len(groups)) - 1) // max(1, len(groups)))
     for group in groups:
         group_name = str(group.get("name") or "general")
+        group_collected = 0
         for query in group.get("queries") or []:
-            if len(collected) >= max(1, int(max_assets)):
+            if len(collected) >= total_limit or group_collected >= per_group_limit:
                 break
             queries.append(query)
             try:
@@ -88,7 +91,7 @@ def collect(keywords_path, max_assets=8):
                 print(f"[Commons] 搜尋失敗 {query}: {type(error).__name__}")
                 continue
             for page in pages:
-                if len(collected) >= max_assets:
+                if len(collected) >= total_limit or group_collected >= per_group_limit:
                     break
                 info = ((page.get("imageinfo") or [{}])[0])
                 meta = info.get("extmetadata") or {}
@@ -130,11 +133,12 @@ def collect(keywords_path, max_assets=8):
                                 "source_url": source_url, "visual_score": visual.get("score"),
                             })
                             existing.add(source_id)
+                            group_collected += 1
                             print(f"[Commons] 已收錄：{page.get('title')} / {license_name}")
                 except Exception as error:
                     rejected += 1
                     print(f"[Commons] 素材處理失敗：{type(error).__name__}: {error}")
-        if len(collected) >= max_assets:
+        if len(collected) >= total_limit:
             break
     media_asset_library.prune_library()
     summary = {"provider": "Wikimedia Commons", "queries": queries,
