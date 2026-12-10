@@ -9,12 +9,47 @@ from scripts import book_deep_dive
 
 
 class BookDeepDivePreflightTests(unittest.TestCase):
-    def test_shorts_is_a_required_vertical_output_and_links_to_full_episode(self):
+    def test_shorts_are_optional_for_main_episode_but_verified_when_present(self):
         source = (Path(__file__).resolve().parents[1] / "scripts" / "book_deep_dive.py").read_text(encoding="utf-8")
         self.assertIn("book_deep_dive_short.mp4", source)
-        self.assertIn("Book Deep Dive 必須產生 Shorts", source)
+        self.assertIn('short_video_status = "passed"', source)
         self.assertIn("expected_dimensions=(1080, 1920)", source)
         self.assertIn("{main_video_url}", source)
+        self.assertNotIn("Book Deep Dive 必須產生 Shorts", source)
+        self.assertIn("for path in (video, thumb, subtitles):", source)
+
+    def test_shorts_selector_uses_complete_excerpts_and_optional_long_form_closing(self):
+        import ast
+
+        source_path = Path(__file__).resolve().parents[1] / "build_minimal_story.py"
+        tree = ast.parse(source_path.read_text(encoding="utf-8"))
+        function = next(
+            node for node in tree.body
+            if isinstance(node, ast.FunctionDef)
+            and node.name == "_select_minimal_short_story_pages"
+        )
+        namespace = {}
+        exec(compile(ast.Module(body=[function], type_ignores=[]), str(source_path), "exec"), namespace)
+        select_pages = namespace["_select_minimal_short_story_pages"]
+
+        pages = [
+            {"id": "opening", "dur": 90.0},
+            {"id": "long-middle", "dur": 400.0},
+            {"id": "closing", "dur": 88.4},
+        ]
+        selected = select_pages(pages, max_duration=172.0)
+        self.assertEqual([item["id"] for item in selected], ["opening"])
+        self.assertLessEqual(sum(item["dur"] for item in selected), 172.0)
+
+        pages = [
+            {"id": "too-long-opening", "dur": 190.0},
+            {"id": "body-a", "dur": 80.0},
+            {"id": "body-b", "dur": 70.0},
+            {"id": "closing", "dur": 88.0},
+        ]
+        selected = select_pages(pages, max_duration=172.0)
+        self.assertEqual([item["id"] for item in selected], ["body-a", "body-b"])
+        self.assertLessEqual(sum(item["dur"] for item in selected), 172.0)
 
     def test_episode_one_is_a_complete_twenty_minute_preproduction_package(self):
         script = book_deep_dive.SCRIPT_PATH.read_text(encoding="utf-8")
