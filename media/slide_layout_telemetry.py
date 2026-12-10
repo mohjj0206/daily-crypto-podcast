@@ -234,8 +234,8 @@ def build_revideo_text_layout(scene, slide_index):
         source = _clean(scene.get("source"))
         supporting = scene.get("supporting") or []
         support_detail = "\n".join(
-            _clean(item.get("detail") or item.get("value") or item.get("label"))
-            for item in supporting
+            str(index + 1) + ". " + _clean(item.get("detail") or item.get("value") or item.get("label"))
+            for index, item in enumerate(supporting)
             if _clean(item.get("detail") or item.get("value") or item.get("label"))
         )
         quote_text = "\n".join(value for value in (quote, "來源：" + source if source else "") if value)
