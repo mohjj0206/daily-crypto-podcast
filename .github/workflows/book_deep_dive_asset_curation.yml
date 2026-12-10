@@ -200,7 +200,11 @@ jobs:
               print("## Book Deep Dive 逐段素材補齊結果")
               print(f"- 集數：{data.get('episode_id')}")
               print(f"- 口播段落：{data.get('paragraph_count')}")
-              print(f"- 已有／新增素材：{data.get('assigned_count')}（本次新增 {data.get('new_count')}）")
+              print(f"- 已有素材錨點：{data.get('assigned_count')}")
+              print(f"- 已驗證可用素材：{data.get('approved_count')}")
+              print(f"- 本次新增素材：{data.get('new_count')}")
+              print(f"- Pixabay 影片採集：{data.get('pixabay_videos_collected', 0)}")
+              print(f"- Wikimedia 照片採集：{data.get('wikimedia_commons_collected', 0)}")
               print(f"- 尚待補素材：{data.get('missing_count')}")
               for item in data.get("missing_paragraph_ids", []):
                   print("- 待補：" + item)
