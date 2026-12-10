@@ -207,6 +207,29 @@ class RevideoRendererTests(unittest.TestCase):
             self.assertIn("crop=720:600", command[command.index("-vf") + 1])
             self.assertIn("-an", command)
 
+    def test_manual_media_normalization_matches_fullscreen_and_wide_layout_sizes(self):
+        import tempfile
+        from media.revideo_renderer import _copy_media
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "source.mp4"
+            source.write_bytes(b"fake-mp4-source")
+            engine = root / "revideo_engine"
+            commands = []
+
+            def fake_ffmpeg(command, **kwargs):
+                commands.append(command)
+                Path(command[-1]).write_bytes(b"x" * 2048)
+
+            with patch("media.revideo_renderer.subprocess.run", side_effect=fake_ffmpeg):
+                _copy_media(engine, source, panel=True, fit="cover", panel_size=(1920, 1080))
+                _copy_media(engine, source, panel=True, fit="cover", panel_size=(940, 660))
+
+            filters = [command[command.index("-vf") + 1] for command in commands]
+            self.assertIn("crop=1920:1080", filters[0])
+            self.assertIn("crop=940:660", filters[1])
+
     def test_selected_studio_page_is_used_when_no_broll_exists(self):
         path, role = _select_source_media({
             "_visual_asset_path": "/studio/page.png",
