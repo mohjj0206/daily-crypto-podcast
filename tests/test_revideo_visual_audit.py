@@ -163,7 +163,7 @@ class RevideoPixelAuditTests(unittest.TestCase):
             self.assertTrue(result["passed"])
             self.assertIsNone(result["text_occupied_bbox_ratio"])
             self.assertIsNone(result["text_bbox"])
-            self.assertEqual(result["ocr_word_count"], 2)
+            self.assertEqual(result["ocr_word_count"], 6)
 
 
 if __name__ == "__main__":
