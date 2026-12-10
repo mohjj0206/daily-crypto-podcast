@@ -112,6 +112,7 @@ def build_revideo_text_layout(scene, slide_index):
     media_role = str(scene.get("mediaRole") or "native")
     title = _clean(scene.get("title"))
     elements = []
+    overflow_findings = []
 
     def add(role, text, center_x, center_y, width, height, font_size,
             color=WHITE, background=DARK_CARD, background_source="declared_card_fill",
@@ -251,7 +252,7 @@ def build_revideo_text_layout(scene, slide_index):
             detail_height = line_count * font_size * 1.34 + 12 if line_count else 0
             required_height = heading_height + (text_gap if line_count else 0) + detail_height
             if line_count > max_lines or required_height > inner_height:
-                empty_required.append(
+                overflow_findings.append(
                     "evidence_text_overflow:" + role + ":"
                     + str(line_count) + "_lines/" + str(max_lines) + "_max"
                 )
@@ -339,7 +340,7 @@ def build_revideo_text_layout(scene, slide_index):
         "overlap_count": len(overlap_pairs),
         "overlap_pairs": overlap_pairs,
         "empty_required_content": empty_required,
-        "overflow_findings": [item for item in empty_required if "overflow" in item],
+        "overflow_findings": overflow_findings,
         "low_contrast_count": sum(item["contrast_status"] == "low" for item in elements),
         "unknown_contrast_count": sum(item["contrast_status"] == "unknown" for item in elements),
         "coordinate_space": "1920x1080; coordinates_px x/y are absolute canvas pixel centers",
