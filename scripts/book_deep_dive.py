@@ -778,9 +778,9 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
             "停止發布以避免超出正式 10～30 分鐘驗收範圍。"
         )
     if duration < min_seconds:
-        print(
-            f"[Book Deep Dive Duration] 軟性提醒：實際成片 {duration / 60:.2f} 分鐘，"
-            "低於正式 10 分鐘最低驗收線，停止發布。"
+        raise RuntimeError(
+            f"成片長度 {duration / 60:.2f} 分鐘，低於 {min_seconds / 60:.1f} 分鐘正式驗收下限；"
+            "停止發布。"
         )
     qa = {
         "status": "passed" if broll_quality["status"] == "passed" else "review_required",
@@ -905,8 +905,8 @@ def render() -> dict:
                 encoding="utf-8",
             )
         env = os.environ.copy()
-        min_final_seconds = int(env.get("BOOK_DEEP_DIVE_MIN_DURATION_SECONDS", "1080"))
-        max_final_seconds = int(env.get("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", "1320"))
+        min_final_seconds = int(env.get("BOOK_DEEP_DIVE_MIN_DURATION_SECONDS", "600"))
+        max_final_seconds = int(env.get("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", "1800"))
         fixed_branding_seconds = 31.5
         env.update({
             "BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS": str(max(1, min_final_seconds - fixed_branding_seconds)),
