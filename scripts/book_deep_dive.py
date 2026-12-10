@@ -220,8 +220,9 @@ def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
     )
     editorial_policy = research.get("editorial_policy") or {}
     narration_range = editorial_policy.get("narration_target_chars") or {}
-    min_spoken_chars = int(narration_range.get("min") or TARGET_MIN_CHARS)
-    max_spoken_chars = int(narration_range.get("max") or TARGET_MAX_CHARS)
+    is_legacy_ep01 = str(research.get("episode_id") or "") == "crypto_king"
+    min_spoken_chars = TARGET_MIN_CHARS if is_legacy_ep01 else int(narration_range.get("min") or TARGET_MIN_CHARS)
+    max_spoken_chars = TARGET_MAX_CHARS if is_legacy_ep01 else int(narration_range.get("max") or TARGET_MAX_CHARS)
     target_minutes = int(editorial_policy.get("target_minutes") or DEFAULT_TARGET_MINUTES)
     if not min_spoken_chars <= spoken_chars <= max_spoken_chars:
         raise ValueError(
@@ -400,10 +401,11 @@ def prepare() -> tuple[dict, dict]:
     from scripts.book_deep_dive_assets import apply_manual_image_assets
     report["manual_image_audit"] = apply_manual_image_assets(package, episode_id=report["episode_id"])
     narration_range = editorial_policy.get("narration_target_chars") or {}
+    is_legacy_ep01 = str(research.get("episode_id") or "") == "crypto_king"
     renderer_audit = _validate_renderer_package(
         script_text, package,
-        target_min_chars=int(narration_range.get("min") or TARGET_MIN_CHARS),
-        target_max_chars=int(narration_range.get("max") or TARGET_MAX_CHARS),
+        target_min_chars=TARGET_MIN_CHARS if is_legacy_ep01 else int(narration_range.get("min") or TARGET_MIN_CHARS),
+        target_max_chars=TARGET_MAX_CHARS if is_legacy_ep01 else int(narration_range.get("max") or TARGET_MAX_CHARS),
     )
     report["renderer_package_audit"] = renderer_audit
     PACKAGE_PATH.write_text(json.dumps(package, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -914,9 +916,10 @@ def _shared_renderer_contract(research: dict) -> dict:
     policy = (research or {}).get("editorial_policy") or {}
     narration = policy.get("narration_target_chars") or {}
     accepted = policy.get("accepted_duration_minutes") or {}
-    minimum = int(narration.get("min") or TARGET_MIN_CHARS)
-    maximum = int(narration.get("max") or TARGET_MAX_CHARS)
-    max_minutes = float(accepted.get("max", 30 if int(policy.get("target_minutes") or 20) == 20 else 44))
+    is_legacy_ep01 = str((research or {}).get("episode_id") or "") == "crypto_king"
+    minimum = TARGET_MIN_CHARS if is_legacy_ep01 else int(narration.get("min") or TARGET_MIN_CHARS)
+    maximum = TARGET_MAX_CHARS if is_legacy_ep01 else int(narration.get("max") or TARGET_MAX_CHARS)
+    max_minutes = float(accepted.get("max", 22 if is_legacy_ep01 else (30 if int(policy.get("target_minutes") or 20) == 20 else 44)))
     if minimum < 500 or maximum < minimum or maximum > 30000:
         raise ValueError("本集口播字元範圍不符合共用 Mini Story 引擎限制")
     if max_minutes < 20 or max_minutes > 90:
