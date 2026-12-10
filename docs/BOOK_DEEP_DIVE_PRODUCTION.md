@@ -38,7 +38,7 @@
 4. 以摘要、轉述、評論和延伸分析為主，不大量複製書籍原文或逐章重述。
 5. 以太喵與比特汪都要有實質分析、質疑與互動；角色梗服務於內容，不可犧牲研究密度。
 6. 「書本簡介」至少 300 字元、4 段主持人口播；六個主章節每幕至少有 500 字元實際口播。
-7. 口播字元初始範圍為 4,500～6,500，實際片長以 TTS 產生後的 FFprobe 數據為準。
+7. 口播字元範圍由每集 `BOOK_DEEP_DIVE_RESEARCH.json` 的 `editorial_policy.narration_target_chars` 決定；實際片長以 TTS 合成秒數及 FFprobe 成片秒數雙重驗收為準。不得以全系列固定字數推定不同片長。
 8. 不得以重複台詞、靜音、空白畫面或無意義停頓填滿片長。
 
 ## 統一集數資料架構
@@ -64,7 +64,8 @@ EP 編號、書名與 Episode ID 只由 catalog 管理。製片器不得再為 E
 2. 使用暫存工作目錄，將本集腳本轉成 Mini Story 相容的預製分鏡資料。
 3. 呼叫既有 `build_minimal_story.py`，共用 TTS、雙主持人、B-roll、Revideo、字幕、FFmpeg 與既有場景 QA。
 4. 把產物複製到 `book_deep_dive_output/<episode_id>/`，不覆寫 Mini Story 原稿、JSON、Release 或根目錄產物。
-5. TTS 全部合成後先檢查實際語音秒數；未達成片時間範圍時，在昂貴的 Revideo／Playwright 場景渲染前停止。\n6. FFprobe 檢查影音串流及成片時間；正式成片驗收範圍為 10～30 分鐘，製作目標維持 20 分鐘。
+5. TTS 全部合成後先檢查實際語音秒數（扣除品牌片頭片尾預留時間）；未達本集研究資料設定的語音範圍時，在昂貴的 Revideo／Playwright 場景渲染前停止。
+6. FFprobe 檢查影音串流及成片時間；目標與正式驗收範圍依每集 `editorial_policy.target_minutes`、`accepted_duration_minutes` 設定。EP01 維持 20 分鐘目標／10～30 分鐘驗收；新版 EP02 為 40 分鐘目標／36～44 分鐘驗收。
 6. 執行 Visual Quality 2.0；失敗不得發布。
 7. YouTube 上傳預設關閉。必須同時關閉 TEST_MODE、明確開啟上傳，並通過影片與視覺 QA；上傳隱私預設 unlisted。
 

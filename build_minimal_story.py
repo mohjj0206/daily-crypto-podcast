@@ -803,8 +803,10 @@ def render_main_story(story, production_core=None):
         )
         print(
             "[Book Deep Dive TTS Gate] 通過："
-            f"{measured_speech_seconds / 60:.2f} 分鐘；"
-            "成片正式驗收 10～30 分鐘、製作目標 20 分鐘；"
+            f"實際語音 {measured_speech_seconds / 60:.2f} 分鐘；"
+            f"語音驗收 {float(os.getenv('BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS') or 0) / 60:.2f}～"
+            f"{float(os.getenv('BOOK_DEEP_DIVE_MAX_SPEECH_SECONDS') or 0) / 60:.2f} 分鐘；"
+            f"成片目標 {os.getenv('BOOK_DEEP_DIVE_TARGET_MINUTES', '20')} 分鐘；"
             "開始 Revideo／Playwright 場景渲染。"
         )
     for page_index, (page, groups, synth) in enumerate(

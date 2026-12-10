@@ -32,6 +32,49 @@ class BookDeepDivePreflightTests(unittest.TestCase):
         self.assertEqual(renderer_audit["section_count"], 7)
         self.assertEqual(renderer_audit["slide_count"], 7)
 
+    def test_episode_two_uses_forty_minute_book_specific_contract(self):
+        original_id = book_deep_dive.EPISODE_ID
+        try:
+            book_deep_dive.configure_episode("crypto_politics")
+            script = book_deep_dive.SCRIPT_PATH.read_text(encoding="utf-8")
+            research = book_deep_dive._read_json(book_deep_dive.RESEARCH_PATH)
+            package, report = book_deep_dive._build_package(script, research)
+            self.assertEqual(report["target_minutes"], 40)
+            self.assertEqual(report["narration_target_chars"], [13000, 15000])
+            self.assertEqual(research["editorial_policy"]["accepted_duration_minutes"], {"min": 36, "max": 44})
+            renderer_env = book_deep_dive._shared_renderer_contract(research)
+            self.assertEqual(renderer_env["MINI_STORY_TARGET_SMALL_MIN_CHARS"], "13000")
+            self.assertEqual(renderer_env["MINI_STORY_TARGET_SMALL_MAX_CHARS"], "15000")
+            self.assertEqual(renderer_env["MINI_STORY_MAX_PRE_TTS_CHARS"], "15000")
+            self.assertEqual(renderer_env["MINI_STORY_MAX_NARRATION_MINUTES"], "44.0")
+            book_deep_dive.configure_episode("crypto_king")
+            ep01_research = book_deep_dive._read_json(book_deep_dive.RESEARCH_PATH)
+            ep01_renderer_env = book_deep_dive._shared_renderer_contract(ep01_research)
+            self.assertEqual(ep01_renderer_env["MINI_STORY_TARGET_SMALL_MIN_CHARS"], "4500")
+            self.assertEqual(ep01_renderer_env["MINI_STORY_TARGET_SMALL_MAX_CHARS"], "8000")
+            self.assertEqual(ep01_renderer_env["MINI_STORY_MAX_NARRATION_MINUTES"], "22.0")
+            book_deep_dive.configure_episode("crypto_politics")
+            self.assertGreaterEqual(report["spoken_chars"], 13000)
+            self.assertLessEqual(report["spoken_chars"], 15000)
+            self.assertEqual(len(package["story"]["slides"]), 7)
+            self.assertEqual(package["story"]["slides"][0]["chapter_title"], "書本簡介")
+            renderer_audit = book_deep_dive._validate_renderer_package(
+                script, package, target_min_chars=13000, target_max_chars=15000
+            )
+            self.assertEqual(renderer_audit["spoken_chars"], report["spoken_chars"])
+        finally:
+            book_deep_dive.configure_episode(original_id)
+
+    def test_book_deep_dive_workflow_exposes_twenty_and_forty_minute_modes(self):
+        workflow = Path(".github/workflows/book_deep_dive.yml").read_text(encoding="utf-8")
+        self.assertIn("- '20'", workflow)
+        self.assertIn("- '40'", workflow)
+        self.assertIn("default: '40'", workflow)
+        self.assertIn("BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS", workflow)
+        self.assertIn("BOOK_DEEP_DIVE_MAX_SPEECH_SECONDS", workflow)
+        self.assertIn("inputs.target_minutes == '40' && '2160' || '600'", workflow)
+        self.assertIn("inputs.target_minutes == '40' && '2640' || '1800'", workflow)
+
     def test_manual_image_assets_bind_to_unique_narration_anchor(self):
         import tempfile
         from scripts.book_deep_dive_assets import apply_manual_image_assets

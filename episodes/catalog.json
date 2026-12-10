@@ -17,9 +17,9 @@
     {
       "episode_id": "crypto_politics",
       "episode_number": 2,
-      "title_zh": "加密貨幣的政治與經濟：比特幣、以太坊、穩定幣和臉書幣將如何改變全球金融系統",
-      "title_original": "Cryptocurrency: How Digital Money Could Transform Finance",
-      "author": "Gian Volpicelli",
+      "title_zh": "比特幣從頭學：比特幣投資家帶你看懂華爾街怎麼解讀比特幣及未來的投資布局",
+      "title_original": "The Little Book of Bitcoin: What You Need to Know that Wall Street Has Already Figured Out",
+      "author": "安東尼．史卡拉穆奇（Anthony Scaramucci）",
       "status": "ready",
       "paths": {
         "episode": "episodes/crypto_politics",

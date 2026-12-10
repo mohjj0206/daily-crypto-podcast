@@ -195,10 +195,11 @@ def prepare_duration_script(
     branding_seconds: float = BRANDING_SECONDS,
     generator=None,
     max_attempts: int = MAX_SUPPLEMENT_ATTEMPTS,
+    chars_per_second: float | None = None,
 ) -> tuple[str, dict]:
     """Estimate narration and strictly budget each AI supplement against the hard ceiling."""
     if not (0 < min_final_seconds < target_final_seconds < max_final_seconds):
-        raise ValueError("片長設定必須符合正數下限 < 20 分鐘目標 < 硬性安全上限")
+        raise ValueError("片長設定必須符合正數下限 < 本集目標片長 < 硬性安全上限")
     if branding_seconds < 0 or branding_seconds >= min_final_seconds:
         raise ValueError("固定片頭片尾時間必須大於等於 0 且短於成片下限")
 
@@ -207,7 +208,7 @@ def prepare_duration_script(
     max_speech = max_final_seconds - branding_seconds
     soft_min_final_seconds = min_final_seconds
     soft_max_final_seconds = max_final_seconds
-    rate = float(os.getenv("BOOK_DEEP_DIVE_ESTIMATED_CHARS_PER_SECOND", DEFAULT_CHARS_PER_SECOND))
+    rate = float(chars_per_second or os.getenv("BOOK_DEEP_DIVE_ESTIMATED_CHARS_PER_SECOND", DEFAULT_CHARS_PER_SECOND))
     if rate <= 0:
         raise ValueError("BOOK_DEEP_DIVE_ESTIMATED_CHARS_PER_SECOND 必須大於 0")
 
@@ -228,7 +229,7 @@ def prepare_duration_script(
                 "停止後續 TTS／渲染，不自動刪改已核准內容。"
             )
 
-        # 20 minutes remains the editorial target; the formal acceptance range is 10–30 minutes.
+        # The selected episode target and acceptance range are supplied by its editorial policy.
         if estimated >= target_speech - 45:
             break
         if attempt >= max_attempts:
@@ -246,7 +247,7 @@ def prepare_duration_script(
             f"{(estimated + branding_seconds) / 60:.2f} 分鐘；"
             f"第 {attempt + 1}/{max_attempts} 次補稿，"
             f"目標新增 {needed:,} 字，硬性上限 {max_added_chars:,} 字，"
-            f"剩餘 30 分鐘安全容量 {hard_remaining_chars:,} 字。"
+            f"剩餘 {max_final_seconds / 60:.0f} 分鐘安全容量 {hard_remaining_chars:,} 字。"
         )
 
         try:
@@ -314,12 +315,16 @@ def prepare_duration_script(
     )
     report = {
         "status": "passed" if estimated <= max_speech else "failed",
-        "duration_policy": "20_minute_target_with_10_30_minute_acceptance",
+        "duration_policy": "episode_target_with_configured_acceptance",
         "soft_target_band_minutes": [round(min_final_seconds / 60, 3), round(max_final_seconds / 60, 3)],
         "soft_target_warning": soft_target_warning,
-        "soft_target_note": "20 分鐘為製作目標；正式成片驗收範圍為 10～30 分鐘，預估超界時在 TTS 前停止。",
+        "soft_target_note": (
+            f"{target_final_seconds / 60:.0f} 分鐘為本集製作目標；"
+            f"正式成片驗收範圍為 {min_final_seconds / 60:.0f}～{max_final_seconds / 60:.0f} 分鐘，"
+            "預估超界時在 TTS 前停止。"
+        ),
         "hard_max_final_minutes": round(max_final_seconds / 60, 3),
-        "target_final_minutes": TARGET_MINUTES,
+        "target_final_minutes": round(target_final_seconds / 60, 3),
         "accepted_final_minutes": [round(min_final_seconds / 60, 3), round(max_final_seconds / 60, 3)],
         "branding_seconds_reserved": branding_seconds,
         "estimated_chars_per_second": rate,
@@ -356,8 +361,8 @@ def prepare_duration_script(
         )
     if soft_target_warning:
         print(
-            f"[Book Deep Dive Duration] 片長在 10～30 分鐘正式驗收區間內，"
-            f"但偏離 20 分鐘目標：{final_seconds / 60:.2f} 分鐘。"
+            f"[Book Deep Dive Duration] 片長在 {min_final_seconds / 60:.0f}～{max_final_seconds / 60:.0f} 分鐘正式驗收區間內，"
+            f"但偏離 {target_final_seconds / 60:.0f} 分鐘目標：{final_seconds / 60:.2f} 分鐘。"
         )
     return current, report
 

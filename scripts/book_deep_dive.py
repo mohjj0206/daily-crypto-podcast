@@ -218,10 +218,16 @@ def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
     spoken_chars += sum(
         len(line["text"]) for act in acts for line in act["dialogue"]
     )
-    if not TARGET_MIN_CHARS <= spoken_chars <= TARGET_MAX_CHARS:
+    editorial_policy = research.get("editorial_policy") or {}
+    narration_range = editorial_policy.get("narration_target_chars") or {}
+    is_legacy_ep01 = str(research.get("episode_id") or "") == "crypto_king"
+    min_spoken_chars = TARGET_MIN_CHARS if is_legacy_ep01 else int(narration_range.get("min") or TARGET_MIN_CHARS)
+    max_spoken_chars = TARGET_MAX_CHARS if is_legacy_ep01 else int(narration_range.get("max") or TARGET_MAX_CHARS)
+    target_minutes = int(editorial_policy.get("target_minutes") or DEFAULT_TARGET_MINUTES)
+    if not min_spoken_chars <= spoken_chars <= max_spoken_chars:
         raise ValueError(
-            f"口播共 {spoken_chars:,} 字元，不符合 {TARGET_MIN_CHARS:,}～{TARGET_MAX_CHARS:,} "
-            "的 20 分鐘初始稿件範圍；請在腳本階段補寫或精簡，不得靠拉長停頓充時。"
+            f"口播共 {spoken_chars:,} 字元，不符合本集 {min_spoken_chars:,}～{max_spoken_chars:,} "
+            f"字元範圍（目標 {target_minutes} 分鐘）；請在腳本階段補寫或精簡，不得靠拉長停頓充時。"
         )
 
     slides = [{
@@ -234,12 +240,12 @@ def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
     episode_id = str(research.get("episode_id") or EPISODE_ID)
     episode_visuals = {
         "crypto_politics": (
-            ("Bitcoin cypherpunk 2008 whitepaper public ledger cryptography network nodes", "timeline_steps"),
-            ("Ethereum smart contracts decentralized applications blockchain code interface", "process_flow"),
-            ("2017 ICO token sale DAO governance voting SEC regulatory document", "evidence"),
-            ("stablecoin reserve assets redemption banking DeFi lending liquidation", "evidence"),
-            ("Facebook Libra Diem global payment network 2019 2022 timeline", "timeline_steps"),
-            ("GENIUS Act payment stablecoin regulation central bank global monetary system", "comparison"),
+            ("gold standard Bretton Woods 1971 US dollar currency history Federal Reserve archival footage", "timeline_steps"),
+            ("bitcoin mining data center blockchain nodes cryptographic hash quantum computing laboratory", "process_flow"),
+            ("Wall Street institutional investors financial research asset management bitcoin custody trading floor", "comparison"),
+            ("gold bullion bitcoin ethereum digital asset market volatility energy mining", "evidence"),
+            ("bitcoin hardware wallet self custody spot bitcoin ETF futures brokerage trading", "process_flow"),
+            ("post quantum cryptography NIST cybersecurity research long term investing risk management", "timeline_steps"),
         ),
         "book-4c76b6c24fee": (
             ("institutional crypto capital asset managers regulated custody compliance financial market structure", "comparison"),
@@ -305,6 +311,7 @@ def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
         "topic": topic,
         "target_minutes": int((research.get("editorial_policy") or {}).get("target_minutes") or DEFAULT_TARGET_MINUTES),
         "spoken_chars": spoken_chars,
+        "narration_target_chars": [min_spoken_chars, max_spoken_chars],
         "chapter_count": len(acts),
         "book_intro_required": True,
         "book_intro_dialogue_count": len(book_intro),
@@ -317,7 +324,11 @@ def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
     return package, report
 
 
-def _validate_renderer_package(script_text: str, package: dict) -> dict:
+def _validate_renderer_package(
+    script_text: str, package: dict, *,
+    target_min_chars: int | None = None,
+    target_max_chars: int | None = None,
+) -> dict:
     """Run the exact Mini Story prebuilt-package contract before starting TTS."""
     from scripts.prebuilt_story import load_prebuilt_story
     from scripts.story_research import _extract_transcript_act_sections
@@ -337,8 +348,8 @@ def _validate_renderer_package(script_text: str, package: dict) -> dict:
             str(package_path),
             {},
             ["書本簡介"] + _extract_transcript_act_sections(script_text),
-            TARGET_MIN_CHARS,
-            TARGET_MAX_CHARS,
+            int(target_min_chars if target_min_chars is not None else TARGET_MIN_CHARS),
+            int(target_max_chars if target_max_chars is not None else TARGET_MAX_CHARS),
             _normalize_story,
         )
         if len(normalized.get("slides") or []) != 7:
@@ -352,9 +363,14 @@ def prepare() -> tuple[dict, dict]:
     script_text = SCRIPT_PATH.read_text(encoding="utf-8-sig")
     research = _read_json(RESEARCH_PATH)
     from scripts.book_deep_dive_duration import prepare_duration_script
-    min_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MIN_DURATION_SECONDS", "600"))
-    target_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS", "1200"))
-    max_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", "1800"))
+    editorial_policy = research.get("editorial_policy") or {}
+    policy_target_minutes = int(editorial_policy.get("target_minutes") or DEFAULT_TARGET_MINUTES)
+    accepted = editorial_policy.get("accepted_duration_minutes") or {}
+    min_default = int(float(accepted.get("min", 10 if policy_target_minutes == 20 else policy_target_minutes * 0.9)) * 60)
+    max_default = int(float(accepted.get("max", 30 if policy_target_minutes == 20 else policy_target_minutes * 1.1)) * 60)
+    min_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MIN_DURATION_SECONDS", str(min_default)))
+    target_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS", str(policy_target_minutes * 60)))
+    max_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", str(max_default)))
     current_script_sha = hashlib.sha256(script_text.encode("utf-8")).hexdigest()
     previous_precheck = _read_json(PRECHECK_PATH) if PRECHECK_PATH.is_file() else {}
     if (previous_precheck.get("source_sha256") == current_script_sha
@@ -368,20 +384,31 @@ def prepare() -> tuple[dict, dict]:
             min_final_seconds=min_final_seconds,
             target_final_seconds=target_final_seconds,
             max_final_seconds=max_final_seconds,
+            branding_seconds=float(editorial_policy.get("branding_seconds_reserved") or 31.5),
+            chars_per_second=float(editorial_policy.get("estimated_chars_per_second") or 5.85),
         )
     if script_text != SCRIPT_PATH.read_text(encoding="utf-8-sig"):
         SCRIPT_PATH.write_text(script_text, encoding="utf-8")
     package, report = _build_package(script_text, research)
     report["duration_estimate"] = duration_estimate
-    report["target_minutes"] = 20
-    report["accepted_duration_minutes"] = [10, 30]
+    target = int(os.environ.get("BOOK_DEEP_DIVE_TARGET_MINUTES", str(policy_target_minutes)))
+    if target != policy_target_minutes:
+        raise ValueError(
+            f"Workflow 選擇 {target} 分鐘，但本集研究規格設定為 {policy_target_minutes} 分鐘；"
+            "請先同步本集 editorial_policy，避免錯用片長驗收。"
+        )
+    report["target_minutes"] = target
+    report["accepted_duration_minutes"] = [round(min_final_seconds / 60, 3), round(max_final_seconds / 60, 3)]
     from scripts.book_deep_dive_assets import apply_manual_image_assets
     report["manual_image_audit"] = apply_manual_image_assets(package, episode_id=report["episode_id"])
-    renderer_audit = _validate_renderer_package(script_text, package)
+    narration_range = editorial_policy.get("narration_target_chars") or {}
+    is_legacy_ep01 = str(research.get("episode_id") or "") == "crypto_king"
+    renderer_audit = _validate_renderer_package(
+        script_text, package,
+        target_min_chars=TARGET_MIN_CHARS if is_legacy_ep01 else int(narration_range.get("min") or TARGET_MIN_CHARS),
+        target_max_chars=TARGET_MAX_CHARS if is_legacy_ep01 else int(narration_range.get("max") or TARGET_MAX_CHARS),
+    )
     report["renderer_package_audit"] = renderer_audit
-    target = int(os.environ.get("BOOK_DEEP_DIVE_TARGET_MINUTES", "20"))
-    if target != 20:
-        raise ValueError("好書深潛目標固定為 20 分鐘；成片驗收區間固定為 10～30 分鐘")
     PACKAGE_PATH.write_text(json.dumps(package, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     PRECHECK_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return package, report
@@ -416,7 +443,7 @@ def validate_speech_duration(grouped_synth, *, min_seconds=None, max_seconds=Non
     for group in grouped_synth or []:
         for item in group or []:
             if not isinstance(item, (list, tuple)) or len(item) < 4:
-                raise ValueError("TTS 合成結果缺少實際片段秒數，無法驗收 20 分鐘節目時長")
+                raise ValueError("TTS 合成結果缺少實際片段秒數，無法驗收節目時長")
             duration = float(item[3])
             if duration <= 0:
                 raise ValueError("TTS 片段時長必須大於 0 秒")
@@ -775,7 +802,7 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
     if duration > max_seconds:
         raise RuntimeError(
             f"成片長度 {duration / 60:.2f} 分鐘，超過 {max_seconds / 60:.1f} 分鐘硬性安全上限；"
-            "停止發布以避免超出正式 10～30 分鐘驗收範圍。"
+            "停止發布以避免超出本集正式成片驗收範圍。"
         )
     if duration < min_seconds:
         raise RuntimeError(
@@ -785,8 +812,8 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
     qa = {
         "status": "passed" if broll_quality["status"] == "passed" else "review_required",
         "episode_id": report.get("episode_id"),
-        "target_minutes": 20,
-        "accepted_duration_minutes": [10, 30],
+        "target_minutes": int(report.get("target_minutes") or 20),
+        "accepted_duration_minutes": report.get("accepted_duration_minutes") or [10, 30],
         "estimated_duration": report.get("duration_estimate"),
         "spoken_chars": report.get("spoken_chars"),
         "duration_seconds": round(duration, 3),
@@ -885,6 +912,28 @@ def _materialize_pixabay_assets(package: dict, workspace: Path) -> list[dict]:
             )
     return downloads
 
+def _shared_renderer_contract(research: dict) -> dict:
+    """Pass each book's narration limits into the shared Mini Story parser and TTS engine."""
+    policy = (research or {}).get("editorial_policy") or {}
+    narration = policy.get("narration_target_chars") or {}
+    accepted = policy.get("accepted_duration_minutes") or {}
+    is_legacy_ep01 = str((research or {}).get("episode_id") or "") == "crypto_king"
+    minimum = TARGET_MIN_CHARS if is_legacy_ep01 else int(narration.get("min") or TARGET_MIN_CHARS)
+    maximum = TARGET_MAX_CHARS if is_legacy_ep01 else int(narration.get("max") or TARGET_MAX_CHARS)
+    max_minutes = float(accepted.get("max", 22 if is_legacy_ep01 else (30 if int(policy.get("target_minutes") or 20) == 20 else 44)))
+    if minimum < 500 or maximum < minimum or maximum > 30000:
+        raise ValueError("本集口播字元範圍不符合共用 Mini Story 引擎限制")
+    if max_minutes < 20 or max_minutes > 90:
+        raise ValueError("本集最大語音分鐘數不符合共用 Mini Story 引擎限制")
+    values = {}
+    for label in ("SMALL", "MEDIUM", "LONG", "VERY_LONG"):
+        values[f"MINI_STORY_TARGET_{label}_MIN_CHARS"] = str(minimum)
+        values[f"MINI_STORY_TARGET_{label}_MAX_CHARS"] = str(maximum)
+    values["MINI_STORY_MAX_PRE_TTS_CHARS"] = str(maximum)
+    values["MINI_STORY_MAX_NARRATION_MINUTES"] = str(max_minutes)
+    return values
+
+
 def render() -> dict:
     package, report = prepare()
     if OUTPUT_DIR.exists():
@@ -921,21 +970,12 @@ def render() -> dict:
             "MINI_STORY_TARGET_SMALL_SOURCE_MAX": "30000",
             "MINI_STORY_TARGET_MEDIUM_SOURCE_MAX": "60000",
             "MINI_STORY_TARGET_LONG_SOURCE_MAX": "90000",
-            "MINI_STORY_TARGET_SMALL_MIN_CHARS": str(TARGET_MIN_CHARS),
-            "MINI_STORY_TARGET_SMALL_MAX_CHARS": str(TARGET_MAX_CHARS),
-            "MINI_STORY_TARGET_MEDIUM_MIN_CHARS": str(TARGET_MIN_CHARS),
-            "MINI_STORY_TARGET_MEDIUM_MAX_CHARS": str(TARGET_MAX_CHARS),
-            "MINI_STORY_TARGET_LONG_MIN_CHARS": str(TARGET_MIN_CHARS),
-            "MINI_STORY_TARGET_LONG_MAX_CHARS": str(TARGET_MAX_CHARS),
-            "MINI_STORY_TARGET_VERY_LONG_MIN_CHARS": str(TARGET_MIN_CHARS),
-            "MINI_STORY_TARGET_VERY_LONG_MAX_CHARS": str(TARGET_MAX_CHARS),
-            "MINI_STORY_MAX_PRE_TTS_CHARS": str(TARGET_MAX_CHARS),
-            "MINI_STORY_MAX_NARRATION_MINUTES": "22",
             "MINI_STORY_JOB_TIMEOUT_MINUTES": "240",
             "ASR_AUDIT_ENABLED": "true",
             "REVIDEO_ENABLED": "true",
             "ENABLE_YOUTUBE_UPLOAD": "false",
         })
+        env.update(_shared_renderer_contract(_read_json(RESEARCH_PATH)))
         env["PYTHONUNBUFFERED"] = "1"
         command = [sys.executable, "-u", "build_minimal_story.py"]
         started = time.monotonic()
@@ -1074,7 +1114,12 @@ def main() -> int:
         script_text = SCRIPT_PATH.read_text(encoding="utf-8-sig")
         research = _read_json(RESEARCH_PATH)
         package, report = _build_package(script_text, research)
-        report["renderer_package_audit"] = _validate_renderer_package(script_text, package)
+        narration_range = report.get("narration_target_chars") or [TARGET_MIN_CHARS, TARGET_MAX_CHARS]
+        report["renderer_package_audit"] = _validate_renderer_package(
+            script_text, package,
+            target_min_chars=int(narration_range[0]),
+            target_max_chars=int(narration_range[1]),
+        )
         print(json.dumps(report, ensure_ascii=False, indent=2))
     elif args.preflight:
         _package, report = prepare()

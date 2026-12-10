@@ -1,6 +1,7 @@
 import unittest
 from unittest.mock import patch
 
+from scripts import book_deep_dive
 from scripts.book_deep_dive_duration import (
     _apply_additions,
     _supplement_prompt,
@@ -39,6 +40,28 @@ BASE = """主題：測試
 
 
 class BookDeepDiveDurationTests(unittest.TestCase):
+    def test_forty_minute_acceptance_uses_real_ep02_script_and_configured_bounds(self):
+        original_id = book_deep_dive.EPISODE_ID
+        try:
+            book_deep_dive.configure_episode("crypto_politics")
+            script = book_deep_dive.SCRIPT_PATH.read_text(encoding="utf-8")
+            research = book_deep_dive._read_json(book_deep_dive.RESEARCH_PATH)
+            prepared, report = prepare_duration_script(
+                script, research,
+                min_final_seconds=2160,
+                target_final_seconds=2400,
+                max_final_seconds=2640,
+                max_attempts=0,
+            )
+            self.assertEqual(prepared, script)
+            self.assertEqual(report["target_final_minutes"], 40)
+            self.assertEqual(report["accepted_final_minutes"], [36, 44])
+            self.assertEqual(report["duration_policy"], "episode_target_with_configured_acceptance")
+            self.assertGreaterEqual(report["estimated_final_minutes"], 36)
+            self.assertLessEqual(report["estimated_final_minutes"], 44)
+        finally:
+            book_deep_dive.configure_episode(original_id)
+
     def test_estimate_uses_actual_configured_rate(self):
         self.assertAlmostEqual(estimate_speech_seconds(5850, 5.85), 1000)
 

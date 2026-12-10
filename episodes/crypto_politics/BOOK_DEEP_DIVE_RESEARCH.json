@@ -3,146 +3,193 @@
   "episode_id": "crypto_politics",
   "research_as_of": "2026-12-10",
   "book": {
-    "title_zh": "加密貨幣的政治與經濟：比特幣、以太坊、穩定幣和臉書幣將如何改變全球金融系統",
-    "title_original": "Cryptocurrency: How Digital Money Could Transform Finance",
-    "author": "Gian Volpicelli",
-    "translator": "翁尚均",
-    "publisher": "真文化",
-    "publication_date": "2021-11-10",
-    "isbn": "9789860678338",
-    "pages": 200,
-    "editorial_focus": "從比特幣、以太坊、ICO、穩定幣與 Libra／Diem，分析加密貨幣如何改變金融服務、企業治理與國家監管。"
+    "title_zh": "比特幣從頭學：比特幣投資家帶你看懂華爾街怎麼解讀比特幣及未來的投資布局",
+    "title_original": "The Little Book of Bitcoin: What You Need to Know that Wall Street Has Already Figured Out",
+    "author": "安東尼．史卡拉穆奇（Anthony Scaramucci）",
+    "foreword_author": "麥可．塞勒（Michael Saylor）",
+    "publisher": "商業周刊",
+    "publication_date": "2026-02-09",
+    "english_publisher": "Wiley",
+    "english_isbn": "9781394286645",
+    "taiwan_edition_isbn": null,
+    "editorial_focus": "以華爾街投資人的視角，將比特幣放進貨幣歷史、技術運作、機構採用、期貨與 ETF、投資起步及風險管理的脈絡中；以書中觀點為入口，另行更新 2026 年量子密碼學安全議題。"
   },
   "editorial_policy": {
     "format": "book_deep_dive",
-    "target_minutes": 20,
-    "narration_target_chars": {
-      "min": 4500,
-      "max": 8000
+    "target_minutes": 40,
+    "accepted_duration_minutes": {
+      "min": 36,
+      "max": 44
     },
+    "narration_target_chars": {
+      "min": 13000,
+      "max": 15000
+    },
+    "estimated_chars_per_second": 5.85,
+    "branding_seconds_reserved": 31.5,
     "host_a": "比特汪",
     "host_b": "以太喵",
     "separate_book_narrative_from_post_publication_updates": true,
+    "post_publication_update_topics": [
+      "2026 年橢圓曲線密碼學量子資源估算",
+      "2026-12-03 市場量子安全消息與波動",
+      "2026-12-09 加密產業抗量子安全共同承諾"
+    ],
     "paraphrase_and_commentary_only": true,
     "no_long_copyrighted_excerpts": true
   },
   "claims": [
     {
-      "claim": "中文版由 Gian Volpicelli 著、翁尚均譯，真文化於 2021-11-10 出版，ISBN 9789860678338；目錄涵蓋比特幣、以太坊、ICO、穩定幣、DeFi 與天秤幣。",
+      "claim": "台灣繁體中文版由商業周刊於 2026-02-09 出版，作者為 Anthony Scaramucci；出版社頁面列出本書主題、目錄及 Michael Saylor 推薦序。",
       "classification": "publisher_catalog_metadata",
       "source_ids": [
-        "books_com_tw",
-        "eslite_catalog",
-        "cite_catalog"
+        "businessweekly_book"
       ]
     },
     {
-      "claim": "比特幣白皮書於 2008 年提出點對點電子現金系統，以公開網路與工作量證明處理雙重支付問題。",
-      "classification": "primary_source",
+      "claim": "英文版由 Wiley 出版，作者 Anthony Scaramucci，Michael Saylor 撰寫前言，ISBN 9781394286645，英文版於 2025 年 2 月出版。",
+      "classification": "publisher_catalog_metadata",
       "source_ids": [
-        "bitcoin_whitepaper"
+        "wiley_book"
       ]
     },
     {
-      "claim": "以太坊原始白皮書提出智慧合約與去中心化應用平台；智慧合約是部署在區塊鏈上的程式，並不自動解決現實世界資料與法律責任問題。",
-      "classification": "primary_source_and_technical_documentation",
+      "claim": "出版社目錄涵蓋比特幣技術、貨幣歷史、機構採用、華爾街、期貨、ETF 與投資起步等主題；本集六幕為編輯整理而非原書章名逐字照搬。",
+      "classification": "publisher_table_of_contents",
       "source_ids": [
-        "ethereum_whitepaper",
-        "ethereum_smart_contracts"
+        "businessweekly_book",
+        "wiley_book"
       ]
     },
     {
-      "claim": "美國 SEC 於 2017-07-25 發布 The DAO 調查報告，指出 DAO token 依具體交易事實可能構成證券；不能據此推論所有代幣一律屬於證券。",
-      "classification": "regulatory_primary_source",
+      "claim": "Google Quantum AI 等研究人員於 2026 年發表 secp256k1 等橢圓曲線密碼學的量子資源估算與緩解研究；研究估算不等於已有實用量子電腦成功破解比特幣。",
+      "classification": "post_publication_technical_research",
       "source_ids": [
-        "sec_dao_report"
+        "google_quantum_paper"
       ]
     },
     {
-      "claim": "Libra 於 2019-06-18 公布，計畫提出由儲備資產支持的全球支付系統；Libra Association 後於 2020-12-01 更名 Diem Association。",
-      "classification": "project_primary_source",
+      "claim": "NIST 於 2024-08-13 核准 FIPS 203、204、205 抗量子密碼學標準；標準存在不代表 Bitcoin protocol 已採用這些演算法。",
+      "classification": "cryptography_standards",
       "source_ids": [
-        "libra_launch",
-        "diem_reserve"
+        "nist_pqc_standards"
       ]
     },
     {
-      "claim": "Diem Association 於 2022-01-31 宣布出售與 Diem Payment Network 有關的智慧財產及資產給 Silvergate。",
-      "classification": "project_primary_source",
+      "claim": "Reuters 於 2026-12-03 報導，美國科技企業呼籲加速採用抗量子密碼學後，比特幣價格出現下跌；該報導並未證明比特幣簽章已遭實際量子攻擊。",
+      "classification": "post_publication_market_event",
       "source_ids": [
-        "diem_asset_sale"
+        "reuters_dec03"
       ]
     },
     {
-      "claim": "Tether 官方透明度頁面說明其代幣與儲備安排；該頁面屬發行方揭露，讀者仍須檢視報告範圍、儲備構成與贖回條件。",
-      "classification": "issuer_disclosure",
+      "claim": "Reuters 於 2026-12-09 報導 Blockchain Association 與 83 家加密及區塊鏈相關企業共同承諾支持抗量子研究、技術合作及路線圖。",
+      "classification": "post_publication_industry_development",
       "source_ids": [
-        "tether_transparency"
+        "reuters_dec09"
       ]
     },
     {
-      "claim": "美國 2025 年通過 GENIUS Act，建立支付穩定幣聯邦監管框架；2026 年 Federal Reserve 研究仍分析支付穩定幣、跨境支付與貨幣政策影響。",
-      "classification": "post_publication_regulatory_update",
+      "claim": "比特幣、現貨 ETF 與期貨提供不同法律權利、託管安排、交易時間、費用與市場風險；不能視為完全相同的持有方式。",
+      "classification": "financial_product_structure",
       "source_ids": [
-        "federal_reserve_2026",
-        "congress_genius_act"
+        "sec_spot_bitcoin_etf",
+        "cme_bitcoin_futures"
       ]
     },
     {
-      "claim": "穩定幣的穩定性與儲備品質、流動性、贖回權及壓力情境下的信心有關，可能面臨擠兌風險。",
-      "classification": "regulatory_risk_analysis",
+      "claim": "比特幣固定供給規則與稀缺性不保證價格上漲或實質購買力；價格仍受需求、流動性、宏觀環境、監管和市場風險偏好影響。",
+      "classification": "editorial_analysis",
       "source_ids": [
-        "us_treasury_stablecoin_report",
-        "federal_reserve_stablecoin_speech"
+        "bitcoin_whitepaper",
+        "businessweekly_book"
       ]
     }
   ],
   "sources": [
     {
-      "id": "books_com_tw",
-      "title": "博客來：加密貨幣的政治與經濟",
-      "publisher": "博客來",
-      "url": "https://www.books.com.tw/products/0010907388",
-      "source_type": "book_catalog",
+      "id": "businessweekly_book",
+      "title": "商周 Store：比特幣從頭學",
+      "publisher": "商業周刊",
+      "url": "https://www.businessweekly.com.tw/bookshop/book/product?prodNo=PROD000020842",
+      "source_type": "publisher_catalog",
       "used_for": [
-        "中文書名",
+        "繁中書名",
         "作者",
-        "譯者",
         "出版社",
         "出版日期",
-        "ISBN",
+        "內容簡介",
+        "完整目錄",
+        "推薦序資訊"
+      ],
+      "limitations": "出版社商品頁；未提供台灣版 ISBN，故不自行填寫。"
+    },
+    {
+      "id": "wiley_book",
+      "title": "The Little Book of Bitcoin",
+      "publisher": "Wiley",
+      "url": "https://www.wiley.com/en-us/-p-9781394286645",
+      "source_type": "publisher_catalog",
+      "used_for": [
+        "英文原名",
+        "作者",
+        "Michael Saylor foreword",
+        "英文版 ISBN",
+        "英文版出版月份",
         "目錄"
       ],
-      "limitations": "書籍商品與目錄資料，不代表取得原書全文。"
+      "limitations": "英文版出版資訊，不能代替台灣版 ISBN 或出版日期。"
     },
     {
-      "id": "eslite_catalog",
-      "title": "誠品線上：加密貨幣的政治與經濟",
-      "publisher": "誠品線上",
-      "url": "https://www.eslite.com/product/1001308512682089735004",
-      "source_type": "book_catalog",
+      "id": "google_quantum_paper",
+      "title": "Securing Elliptic Curve Cryptocurrencies against Quantum Vulnerabilities: Resource Estimates and Mitigations",
+      "publisher": "Google Quantum AI / PRX Quantum",
+      "url": "https://research.google/pubs/securing-elliptic-curve-cryptocurrencies-against-quantum-vulnerabilities-resource-estimates-and-mitigations-2/",
+      "source_type": "peer_reviewed_research",
       "used_for": [
-        "目錄",
-        "作者介紹",
-        "內容範圍"
+        "secp256k1 量子資源估算",
+        "橢圓曲線簽章風險",
+        "緩解與遷移議題"
       ],
-      "limitations": "書籍目錄與作者簡介。"
+      "limitations": "研究估算與威脅模型，不代表目前存在能執行該攻擊的實用量子電腦。"
     },
     {
-      "id": "cite_catalog",
-      "title": "城邦讀書花園：加密貨幣的政治與經濟",
-      "publisher": "城邦讀書花園",
-      "url": "https://www.cite.com.tw/book?id=90322",
-      "source_type": "book_catalog",
+      "id": "nist_pqc_standards",
+      "title": "Announcing Approval of Three Federal Information Processing Standards for Post-Quantum Cryptography",
+      "publisher": "NIST",
+      "url": "https://csrc.nist.gov/news/2024/postquantum-cryptography-fips-approved",
+      "source_type": "government_standard",
       "used_for": [
-        "ISBN",
-        "作者",
-        "譯者",
-        "出版社",
-        "出版日期",
-        "頁數"
+        "FIPS 203",
+        "FIPS 204",
+        "FIPS 205",
+        "抗量子密碼學標準化"
       ],
-      "limitations": "書籍基本資料。"
+      "limitations": "通用密碼學標準，不代表 Bitcoin 已完成協議遷移。"
+    },
+    {
+      "id": "reuters_dec03",
+      "title": "Crypto prices sink as US tech companies sound quantum-security alarm",
+      "publisher": "Reuters",
+      "url": "https://www.reuters.com/legal/government/crypto-prices-sink-us-tech-companies-sound-quantum-security-alarm-2026-12-03/",
+      "source_type": "news_reporting",
+      "used_for": [
+        "2026-12-03 市場波動背景",
+        "美國科技企業抗量子呼籲"
+      ],
+      "limitations": "新聞報導市場反應；不能單獨證明價格變動由單一因素造成。"
+    },
+    {
+      "id": "reuters_dec09",
+      "title": "More than 80 crypto firms jointly commit to developing post-quantum security measures",
+      "publisher": "Reuters",
+      "url": "https://www.reuters.com/business/more-than-80-crypto-firms-jointly-commit-developing-post-quantum-security-2026-12-09/",
+      "source_type": "news_reporting",
+      "used_for": [
+        "83 家加密相關企業承諾",
+        "抗量子研究合作與路線圖"
+      ],
+      "limitations": "報導共同承諾；不能推論已完成協議升級或已有統一技術方案。"
     },
     {
       "id": "bitcoin_whitepaper",
@@ -151,155 +198,133 @@
       "url": "https://bitcoin.org/bitcoin.pdf",
       "source_type": "primary_source",
       "used_for": [
-        "比特幣白皮書目標",
         "點對點電子現金",
-        "雙重支付與工作量證明"
+        "雙重支付問題",
+        "工作量證明"
       ],
-      "limitations": "原始白皮書，不代表所有後續比特幣治理與市場發展。"
+      "limitations": "2008 年原始白皮書，不代表後續所有協議治理與市場發展。"
     },
     {
-      "id": "ethereum_whitepaper",
-      "title": "Ethereum Whitepaper",
-      "publisher": "Ethereum.org",
-      "url": "https://ethereum.org/whitepaper/",
-      "source_type": "primary_source",
-      "used_for": [
-        "以太坊原始願景",
-        "智慧合約",
-        "去中心化應用"
-      ],
-      "limitations": "官方保留的 2014 年原始白皮書；頁面明確提醒它不完整反映今日以太坊。"
-    },
-    {
-      "id": "ethereum_smart_contracts",
-      "title": "Introduction to smart contracts",
-      "publisher": "Ethereum.org",
-      "url": "https://ethereum.org/developers/docs/smart-contracts/",
-      "source_type": "technical_documentation",
-      "used_for": [
-        "智慧合約定義",
-        "不可逆執行",
-        "外部資料限制"
-      ],
-      "limitations": "技術文件，不構成法律意見。"
-    },
-    {
-      "id": "sec_dao_report",
-      "title": "SEC Issues Investigative Report Concluding DAO Tokens Were Securities",
+      "id": "sec_spot_bitcoin_etf",
+      "title": "Statement on the Approval of Spot Bitcoin Exchange-Traded Products",
       "publisher": "U.S. Securities and Exchange Commission",
-      "url": "https://www.sec.gov/newsroom/press-releases/2017-131",
+      "url": "https://www.sec.gov/newsroom/speeches-statements/gensler-statement-spot-bitcoin-011023",
       "source_type": "regulatory_primary_source",
       "used_for": [
-        "The DAO 調查報告",
-        "代幣依經濟實質判斷證券法適用"
+        "現貨比特幣 ETP 核准背景",
+        "投資商品與直接持幣差異"
       ],
-      "limitations": "特定調查報告，不可推論所有代幣具有相同法律分類。"
+      "limitations": "監管聲明；具體產品權利仍須閱讀基金公開說明書。"
     },
     {
-      "id": "libra_launch",
-      "title": "Introducing Libra",
-      "publisher": "Diem Association",
-      "url": "https://www.diem.com/en-us/updates/introducing-libra/",
-      "source_type": "project_primary_source",
+      "id": "cme_bitcoin_futures",
+      "title": "Bitcoin Futures",
+      "publisher": "CME Group",
+      "url": "https://www.cmegroup.com/markets/cryptocurrencies/bitcoin/bitcoin.html",
+      "source_type": "exchange_product_documentation",
       "used_for": [
-        "2019 年 Libra 計畫公布",
-        "原始全球支付系統構想"
+        "比特幣期貨合約",
+        "期貨市場機制"
       ],
-      "limitations": "專案方原始發布資料，反映計畫設計而非實際落地成果。"
-    },
-    {
-      "id": "diem_reserve",
-      "title": "Economics and the Reserve",
-      "publisher": "Diem Association",
-      "url": "https://www.diem.com/en-us/economics-and-the-reserve/",
-      "source_type": "project_primary_source",
-      "used_for": [
-        "Libra Association 更名 Diem Association",
-        "儲備設計與監管諮詢背景"
-      ],
-      "limitations": "專案方文件；頁面註明 2020-12-01 更名及白皮書版本背景。"
-    },
-    {
-      "id": "diem_asset_sale",
-      "title": "Statement on the Sale of the Diem Group’s Assets to Silvergate",
-      "publisher": "Diem Association",
-      "url": "https://www.diem.com/en-us/updates/stuart-levey-statement-diem-asset-sale/",
-      "source_type": "project_primary_source",
-      "used_for": [
-        "2022-01-31 出售 Diem Payment Network 相關資產"
-      ],
-      "limitations": "專案方新聞稿，說明資產出售，不代表所有技術後續發展。"
-    },
-    {
-      "id": "tether_transparency",
-      "title": "Transparency",
-      "publisher": "Tether",
-      "url": "https://tether.to/en/transparency/",
-      "source_type": "issuer_disclosure",
-      "used_for": [
-        "Tether 發行方對儲備與流通量的揭露"
-      ],
-      "limitations": "發行方自行揭露；應閱讀其報告範圍、資產組成與贖回條件。"
-    },
-    {
-      "id": "federal_reserve_2026",
-      "title": "Payment Stablecoins and Cross Border Payments: Benefits and Implications for Monetary Policy Implementation",
-      "publisher": "Federal Reserve",
-      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/payment-stablecoins-and-cross-border-payments-benefits-and-implications-for-monetary-policy-20260330.html",
-      "source_type": "central_bank_research",
-      "used_for": [
-        "2026 年支付穩定幣研究",
-        "跨境支付",
-        "貨幣政策與監管框架"
-      ],
-      "limitations": "2026 年出版後更新；用於延伸分析，不是原書內容。"
-    },
-    {
-      "id": "congress_genius_act",
-      "title": "GENIUS Act legislative information",
-      "publisher": "U.S. Congress",
-      "url": "https://www.congress.gov/bill/119th-congress/senate-bill/1582",
-      "source_type": "legislation",
-      "used_for": [
-        "2025 年美國支付穩定幣立法更新"
-      ],
-      "limitations": "法案立法資料；法規實施細節仍應依主管機關後續規則。"
-    },
-    {
-      "id": "us_treasury_stablecoin_report",
-      "title": "Report on Stablecoins",
-      "publisher": "U.S. Department of the Treasury",
-      "url": "https://home.treasury.gov/system/files/136/StableCoinReport_Nov1_508.pdf",
-      "source_type": "government_report",
-      "used_for": [
-        "穩定幣儲備",
-        "贖回",
-        "擠兌與金融穩定風險"
-      ],
-      "limitations": "2021 年政策報告，反映當時政策分析。"
-    },
-    {
-      "id": "federal_reserve_stablecoin_speech",
-      "title": "Speech by Governor Barr on stablecoins",
-      "publisher": "Federal Reserve",
-      "url": "https://www.federalreserve.gov/newsevents/speech/barr20251016a.htm",
-      "source_type": "central_bank_speech",
-      "used_for": [
-        "穩定幣儲備品質",
-        "贖回風險",
-        "擠兌與流動性風險"
-      ],
-      "limitations": "2025 年出版後政策觀點，不等同於法律條文。"
+      "limitations": "交易所產品資料；不同期貨合約規格與投資人所在地規則可能不同。"
     }
   ],
   "fact_check_notes": [
-    "書籍目錄只用於確認議題範圍；本稿以評論與轉述為主，不複製原書段落。",
-    "Libra 在 2020 年 12 月更名 Diem；Diem Association 於 2022 年 1 月宣布出售相關支付網路資產，不能說 Libra 已成為全球流通貨幣。",
-    "SEC 2017 年 DAO 報告針對特定代幣與交易事實，不代表所有代幣都自動屬於證券。",
-    "智慧合約是程式，不是自動完整的法律契約；程式漏洞、外部資料、權限與責任仍需處理。",
-    "穩定幣不是單一風險類型；法幣儲備、加密資產抵押與演算法機制不可混為一談。",
-    "Tether 透明度頁面是發行方揭露，不可描述為政府替所有儲備背書。",
-    "2025 年 GENIUS Act 與 2026 年 Federal Reserve 研究均屬於原書出版後的延伸更新。",
-    "本集不推論私人穩定幣必然取代主權貨幣，也不把監管一概描述為利空或利多。"
+    "不要把量子計算研究估算寫成已經攻破比特幣；截至研究基準日，公開來源沒有證明實用量子電腦已成功破解 Bitcoin 簽章。",
+    "2026 年 12 月市場波動不能只歸因於量子消息；Reuters 報導市場背景，腳本避免將單一因素寫成唯一原因。",
+    "NIST 已發布抗量子密碼學標準，不代表比特幣已經採用；協議升級仍涉及技術選擇、測試、錢包支援與社群共識。",
+    "比特幣固定供給不等於保本、抗所有通膨或價格必然上漲；需同時討論需求、波動、流動性與監管風險。",
+    "現貨 ETF 股份、期貨合約與鏈上 BTC 是不同金融權利，不可混稱為完全相同的持幣方式。",
+    "英文版 ISBN 9781394286645 不得標成台灣繁中版 ISBN；出版社商品頁未提供台灣版 ISBN，故標示未確認。",
+    "書中作者與推薦序作者觀點需標明為作者／推薦者立場，不代表全體華爾街或所有投資人的共識。",
+    "本集為書籍評論與教育內容，不提供特定價格目標、買賣時點或個人化投資建議。"
+  ],
+  "event_timeline": [
+    {
+      "date": "2008-10-31",
+      "event": "Bitcoin 白皮書公開",
+      "source_ids": [
+        "bitcoin_whitepaper"
+      ],
+      "classification": "historical_primary_source"
+    },
+    {
+      "date": "2024-08-13",
+      "event": "NIST 核准 FIPS 203、204、205 抗量子密碼學標準",
+      "source_ids": [
+        "nist_pqc_standards"
+      ],
+      "classification": "post_publication_update"
+    },
+    {
+      "date": "2025-02",
+      "event": "Wiley 英文版出版",
+      "source_ids": [
+        "wiley_book"
+      ],
+      "classification": "book_publication"
+    },
+    {
+      "date": "2026-02-09",
+      "event": "商業周刊繁體中文版出版",
+      "source_ids": [
+        "businessweekly_book"
+      ],
+      "classification": "book_publication"
+    },
+    {
+      "date": "2026-12-03",
+      "event": "Reuters 報導美國科技企業抗量子安全呼籲後市場波動",
+      "source_ids": [
+        "reuters_dec03"
+      ],
+      "classification": "post_publication_update"
+    },
+    {
+      "date": "2026-12-09",
+      "event": "Reuters 報導 83 家加密相關企業共同承諾支持抗量子安全工作",
+      "source_ids": [
+        "reuters_dec09"
+      ],
+      "classification": "post_publication_update"
+    }
+  ],
+  "visual_direction": [
+    {
+      "chapter": 0,
+      "layout": "evidence",
+      "query": "The Little Book of Bitcoin Anthony Scaramucci book cover publisher author portrait reading desk",
+      "note": "書封與作者資料優先使用出版社正式圖；無法確認授權的圖片不得當成已核准素材。"
+    },
+    {
+      "chapter": 1,
+      "layout": "timeline_steps",
+      "query": "gold standard Bretton Woods 1971 US dollar Federal Reserve currency history archival footage"
+    },
+    {
+      "chapter": 2,
+      "layout": "process_flow",
+      "query": "bitcoin mining data center blockchain nodes cryptographic hash computer security quantum computing laboratory"
+    },
+    {
+      "chapter": 3,
+      "layout": "comparison",
+      "query": "Wall Street institutional investors financial research asset management bitcoin ETF trading floor"
+    },
+    {
+      "chapter": 4,
+      "layout": "evidence",
+      "query": "gold bullion bitcoin coin ethereum digital asset market volatility energy mining"
+    },
+    {
+      "chapter": 5,
+      "layout": "process_flow",
+      "query": "bitcoin hardware wallet custody exchange spot ETF futures financial brokerage"
+    },
+    {
+      "chapter": 6,
+      "layout": "timeline_steps",
+      "query": "post quantum cryptography research NIST cybersecurity hardware wallet long term investing risk management"
+    }
   ]
 }

@@ -92,6 +92,7 @@ jobs:
       - name: Run Book Deep Dive and B-roll regression tests
         run: |
           python -m unittest discover -s tests -p 'test_book_deep_dive.py' -v
+          python -m unittest discover -s tests -p 'test_book_deep_dive_duration.py' -v
           python -m unittest discover -s tests -p 'test_minimal_story_helpers.py' -v
 
       - name: Compile core production modules
@@ -101,6 +102,7 @@ jobs:
             build_special_topic.py \
             build_minimal_story.py \
             scripts/book_deep_dive.py \
+            scripts/book_deep_dive_duration.py \
             scripts/book_deep_dive_assets.py \
             scripts/export_media_library_index.py \
             scripts/pixabay_manual_video.py \
