@@ -196,7 +196,7 @@ body.visual-workspace.workspace-open #visualParagraphWorkspace{display:block}
 <dialog id="libraryDialog" class="libraryDialog" aria-labelledby="libraryDialogTitle"><div class="libraryDialogInner"><header class="libraryHeader"><div><h2 id="libraryDialogTitle">共用 Cache 素材庫</h2><p>大型瀏覽模式 · 點擊縮圖可放大預覽，確認後加入本集</p></div><button type="button" id="closeLibrary">關閉視窗 ✕</button></header><div class="libraryTools"><input id="librarySearch" type="search" placeholder="搜尋關鍵字、標題或作者"><select id="libraryType"><option value="all">全部類型</option><option value="video">影片</option><option value="image">圖片</option></select><button type="button" id="refreshLibrary" class="primary">重新整理素材</button></div><div id="libraryList" class="libraryList" aria-live="polite"></div></div></dialog><dialog id="libraryPreviewDialog" class="libraryPreviewDialog" aria-label="素材放大預覽"><div class="libraryPreviewStage" id="libraryPreviewStage"></div><footer class="libraryPreviewFooter"><span id="libraryPreviewTitle"></span><button type="button" id="closeLibraryPreview">返回素材清單</button></footer></dialog>
 
 <section id="visualDashboard" class="visualDashboard" style="display:none">
- <div class="visualDashHead"><div><h2>本集章節與段落總覽</h2><p class="hint">每張段落卡都會標示素材配置狀態；點選段落即可開始挑選素材。</p></div><div class="actions"><button type="button" id="visualRefresh">重新整理狀態</button><button type="button" id="visualSaveAll" class="primary">保存本集全部素材</button></div></div>
+ <div class="visualDashHead"><div><h2>本集章節與段落總覽</h2><p class="hint">每張段落卡都會標示素材配置狀態；點選段落即可開始挑選素材。</p></div><div class="actions"><button type="button" id="visualAutoCurate" class="primary">自動補齊缺少素材</button><button type="button" id="visualRefresh">重新整理狀態</button><button type="button" id="visualSaveAll">保存本集全部素材</button></div></div>
  <div id="visualEpisodeSummary" class="hint"></div>
  <div id="visualChapterGrid" class="visualChapterGrid"></div>
 </section>
@@ -313,18 +313,23 @@ async function loadLibrary(){
   $("libraryList").innerHTML="";
   for(const url of libraryPreviewUrls)URL.revokeObjectURL(url);
   libraryPreviewUrls=[];libraryAssets=[];
-  const runsResponse=await fetch(API+"/repos/"+OWNER+"/"+REPO+"/actions/workflows/pixabay_asset_collector.yml/runs?status=success&per_page=10",{headers:headers()});
-  if(!runsResponse.ok)throw new Error("讀取素材採集紀錄失敗（"+runsResponse.status+"）；Token 需增加 Actions: Read-only 權限");
-  const runs=(await runsResponse.json()).workflow_runs||[];
-  let selectedArtifact=null;
-  for(const run of runs){
-    const response=await fetch(API+"/repos/"+OWNER+"/"+REPO+"/actions/runs/"+run.id+"/artifacts?per_page=100",{headers:headers()});
-    if(!response.ok)continue;
-    const artifacts=(await response.json()).artifacts||[];
-    selectedArtifact=artifacts.find(item=>item.name==="media-library-index"&&!item.expired);
-    if(selectedArtifact)break;
+  const workflowPaths=["book_deep_dive_asset_curation.yml","pixabay_asset_collector.yml"];
+  const runCandidates=[];
+  for(const workflowPath of workflowPaths){
+    const runsResponse=await fetch(API+"/repos/"+OWNER+"/"+REPO+"/actions/workflows/"+workflowPath+"/runs?status=success&per_page=10",{headers:headers()});
+    if(!runsResponse.ok)continue;
+    const runs=(await runsResponse.json()).workflow_runs||[];
+    for(const run of runs){
+      const response=await fetch(API+"/repos/"+OWNER+"/"+REPO+"/actions/runs/"+run.id+"/artifacts?per_page=100",{headers:headers()});
+      if(!response.ok)continue;
+      const artifacts=(await response.json()).artifacts||[];
+      const artifact=artifacts.find(item=>item.name==="media-library-index"&&!item.expired);
+      if(artifact)runCandidates.push({run,artifact,workflowPath});
+    }
   }
-  if(!selectedArtifact)throw new Error("找不到素材庫索引；請先執行 Collect Pixabay B-roll Assets 工作流程");
+  runCandidates.sort((a,b)=>String(b.run.updated_at||b.run.created_at||"").localeCompare(String(a.run.updated_at||a.run.created_at||"")));
+  const selectedArtifact=runCandidates[0]?.artifact||null;
+  if(!selectedArtifact)throw new Error("找不到素材庫預覽索引；請先執行素材採集或本集自動補作工作流程");
   const download=await fetch(API+"/repos/"+OWNER+"/"+REPO+"/actions/artifacts/"+selectedArtifact.id+"/zip",{headers:headers()});
   if(!download.ok)throw new Error("下載素材清單失敗（"+download.status+"）");
   const zip=await window.JSZip.loadAsync(await download.blob());
@@ -393,6 +398,22 @@ function extFromName(n){const e=(n.match(/\.[^.]+$/)||[".jpg"])[0].toLowerCase()
 function newAsset(){selected=-1;$("assetId").value="";$("assetType").value="other";$("anchor").value="";$("mediaSource").value="pixabay";$("pixabayUrl").value="";$("pixabaySourceFields").classList.remove("hidden");$("duration").value=$("pipeline").value==="book_deep_dive"?3600:8;$("playFullVideo").checked=$("pipeline").value==="book_deep_dive";$("start").value="";$("sourceStart").value=0;$("sourceEnd").value="";$("position").value="right";$("fit").value="contain";$("motion").value="evidence";refreshVisualControlHelp();$("useAsThumbnail").checked=false;$("fileName").textContent="尚未設定 Pixabay 網址或上傳檔案";if(chapters.length&&!chapters[Number($("chapter").value)])$("chapter").value=$("pipeline").value==="mini_story"?"0":"1";preview();renderList()}
 async function connect(){token=$("token").value.trim();if(!token)throw new Error("請輸入 GitHub Token");const user=await fetch(API+"/user",{headers:headers()});if(!user.ok){if($("rememberToken").checked)await forgetStoredToken();throw new Error("Token 驗證失敗或已失效；請檢查 Token 權限／到期日並重新輸入")}const repo=await fetch(API+"/repos/"+OWNER+"/"+REPO,{headers:headers()});if(!repo.ok)throw new Error("無法讀取指定 Repository");if($("rememberToken").checked){await rememberToken(token);setStatus("Token 已加密保存；GitHub 已連線。")}else{await forgetStoredToken()}if($("pipeline").value==="book_deep_dive"){await loadBookCatalog();setStatus("GitHub 已連線。請選擇 EP，再按「載入本集」；連線不會自動讀取腳本或素材。");return}await loadScript();if(!chapters.length)throw new Error("找不到 Mini Story 原稿或章節格式不符");await readManifest();try{await loadLibrary()}catch(libraryError){$("libraryStatus").textContent="素材庫暫時無法載入："+libraryError.message}$("fileName").textContent="已載入 "+scriptPath;setStatus("已連線並載入 Mini Story："+ep());wizardGo(1)}
 async function loadSelectedEpisode(){if(!token)throw new Error("請先連線 GitHub");if(!ep())throw new Error("請先選擇 EP01／EP02");chapters=[];assets=[];visualPlan=[];selected=-1;selectedParagraphIndex=-1;scriptPath="";$("visualDashboard").style.display="none";$("visualParagraphWorkspace").style.display="none";await loadScript();if(!chapters.length)throw new Error("找不到本集逐字稿或章節格式不符");await readManifest();await readVisualPlan();try{await loadLibrary()}catch(libraryError){$("libraryStatus").textContent="素材庫暫時無法載入："+libraryError.message}$("fileName").textContent="已載入 "+scriptPath;populateChapters();renderVisualEpisodeOverview();setStatus("已手動載入 "+ep()+"："+chapters.length+" 個章節、"+assets.length+" 筆素材、"+visualPlan.length+" 段視覺規劃。")}
+async function dispatchAutoCuration(){
+ if($("pipeline").value!=="book_deep_dive")throw new Error("逐段自動補作僅適用 Book Deep Dive");
+ if(!token)throw new Error("請先連線 GitHub");
+ if(!ep())throw new Error("請先選擇並載入集數");
+ const button=$("visualAutoCurate");button.disabled=true;button.textContent="正在排入補作工作流程…";
+ try{
+  const response=await fetch(API+"/repos/"+OWNER+"/"+REPO+"/actions/workflows/book_deep_dive_asset_curation.yml/dispatches",{
+   method:"POST",headers:{...headers(),"Content-Type":"application/json"},
+   body:JSON.stringify({ref:"main",inputs:{episode_id:ep(),mode:"missing_only"}})
+  });
+  if(!response.ok){const detail=await response.text();throw new Error("啟動自動補作失敗（"+response.status+"）。請確認 Token 有 Actions: Read and write 權限。"+detail.slice(0,220))}
+  setStatus("已排入 "+ep()+" 的逐段素材補作工作流程。完成後按「重新整理狀態」，新素材就會出現在各段落。");
+  $("libraryStatus").textContent="補作工作流程已啟動；可在 GitHub Actions 查看執行進度。";
+ }finally{button.disabled=false;button.textContent="自動補齊缺少素材"}
+}
+
 async function saveAll(){if(selected>=0)applyForm();if(!token)throw new Error("尚未連線");if(!scriptPath)throw new Error("尚未載入逐字稿");if(!assets.length)throw new Error("本集尚無素材");const ids=new Set(),anchors=new Set(),positions=new Map();for(const a of assets){if(ids.has(a.id))throw new Error("素材 ID 重複："+a.id);ids.add(a.id);const scenePosition=positions.get(Number(a.chapter));if(scenePosition&&scenePosition!==(a.position||"right"))throw new Error("同一幕的多筆素材必須使用相同畫面版型");positions.set(Number(a.chapter),a.position||"right");if(a.media_source==="pixabay"){if(!a.source_url)throw new Error("素材 "+a.id+" 缺少 Pixabay 網址");}else if(a.media_source==="library"){if(!/^[a-f0-9]{32}$/.test(String(a.library_asset_key||"")))throw new Error("素材 "+a.id+" 缺少有效 Cache 素材 ID");}else if(!a.file)throw new Error("素材 "+a.id+" 尚未上傳圖片或影片");const speech=(chapters[a.chapter]?.dialogue||[]).join(" ");if(!a.anchor_text&&a.start_seconds==null)throw new Error("素材 "+a.id+" 必須設定旁白錨點或明確起始秒數");if(a.anchor_text&&!speech.includes(a.anchor_text))throw new Error("素材 "+a.id+" 的旁白錨點不在所選章節");if(a.anchor_text&&speech.split(a.anchor_text).length-1!==1)throw new Error("素材 "+a.id+" 的旁白錨點在該幕出現多次");if(a.anchor_text){const anchorKey=String(a.chapter)+":"+String(a.anchor_text).trim();if(anchors.has(anchorKey))throw new Error("同一幕不可重複使用相同旁白錨點："+a.id);anchors.add(anchorKey)}}
 const pixabayCount=assets.filter(a=>a.media_source==="pixabay").length,libraryCount=assets.filter(a=>a.media_source==="library").length;if(!confirm("即將上傳 "+stagedFiles.size+" 個自備圖片／MP4 檔、保存 "+pixabayCount+" 個 Pixabay 網址、引用 "+libraryCount+" 筆加密 Cache 素材及 "+assets.length+" 筆素材設定。Cache 原始素材不會公開或提交 Git。確定繼續？"))return;
 let count=0;for(const [id,f] of stagedFiles){const a=assets.find(x=>x.id===id);let old=null;try{old=await api(a.file)}catch(e){if(!String(e).includes("404"))throw e}const body={message:"Upload visual asset "+$("pipeline").value+" "+ep()+"/"+id,content:f.base64,branch:"main"};if(old)body.sha=old.sha;await api(a.file,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});count++;setStatus("素材上傳 "+count+"/"+stagedFiles.size+"："+id)}
@@ -469,7 +490,9 @@ let visualCurrent={chapter:-1,paragraph:-1,keyword:""};
 function renderVisualEpisodeOverview(){
  document.body.classList.add("visual-workspace");document.body.classList.remove("workspace-open");
  $("visualDashboard").style.display="block";$("visualParagraphWorkspace").style.display="none";
- $("visualEpisodeSummary").textContent="EP："+($("episode").selectedOptions[0]?.textContent||ep())+"｜"+chapters.length+" 個章節｜"+assets.length+" 筆素材｜"+visualPlan.length+" 段逐段視覺規劃。系統依旁白錨點自動對應已保存素材；綠色代表已有素材錨點，黃色代表已有簡報設計但媒體素材尚未取得，橘色代表尚無配置。";
+ const totalParagraphs=chapters.reduce((sum,chapter)=>sum+(chapter.dialogue||[]).length,0);
+ const coveredParagraphs=chapters.reduce((sum,chapter,ci)=>sum+(chapter.dialogue||[]).filter((line,pi)=>visualAssigned(ci,pi).length>0).length,0);
+ $("visualEpisodeSummary").textContent="EP："+($("episode").selectedOptions[0]?.textContent||ep())+"｜"+chapters.length+" 個章節｜"+coveredParagraphs+"/"+totalParagraphs+" 個口播段落已有素材｜"+assets.length+" 筆素材｜"+visualPlan.length+" 段視覺規劃。綠色代表已有素材，黃色代表已有原創簡報設計但尚無媒體素材，橘色代表尚無配置。";
  const grid=$("visualChapterGrid");grid.innerHTML="";
  chapters.forEach((chapter,ci)=>{const card=document.createElement("section");card.className="visualChapter";
  const title=document.createElement("h3");title.textContent=(ci===0?"書本簡介":"第 "+ci+" 章")+"｜"+chapter.title;
@@ -509,7 +532,8 @@ function initVisualWorkspace(){
  document.body.classList.add("visual-workspace");
  const panel=$("settingsPanel");$("detailDialog").append(panel);
  $("visualBackHome").onclick=()=>renderVisualEpisodeOverview();
- $("visualRefresh").onclick=renderVisualEpisodeOverview;
+ $("visualRefresh").onclick=()=>loadSelectedEpisode().catch(e=>setStatus("重新載入失敗："+e.message,true));
+ $("visualAutoCurate").onclick=()=>dispatchAutoCuration().catch(e=>setStatus(e.message,true));
  $("visualSaveAll").onclick=()=>saveAll().then(()=>renderVisualEpisodeOverview()).catch(e=>setStatus(e.message,true));
  $("visualSearchAll").onclick=()=>{const line=chapters[visualCurrent.chapter]?.dialogue?.[visualCurrent.paragraph]||"";openLibraryForParagraph(visualCurrent.chapter,visualCurrent.paragraph,suggestedKeywords(line).join(" "))};
  $("visualUploadOwn").onclick=()=>{newAsset();$("chapter").value=String(visualCurrent.chapter);$("anchor").value=chapters[visualCurrent.chapter].dialogue[visualCurrent.paragraph];$("fileInput").click();$("detailDialog").showModal()};
