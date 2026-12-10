@@ -445,8 +445,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       view.add(
         <Txt ref={text} x={x} y={275} width={gap - 12} height={80}
           textAlign={'center'} textWrap={true} fontFamily={'Noto Sans CJK TC'}
-          fontSize={20} fontWeight={700} lineHeight={1.2} fill={'#f7f8fa'} opacity={0}>
-          {wrapForBox(chartAxisLabel(point.label || ('項目 ' + (index + 1))) + '\n' + clean(point.display || point.value, 24), gap - 12, 20, 3)}
+          fontSize={26} fontWeight={700} lineHeight={1.2} fill={'#f7f8fa'} opacity={0}>
+          {wrapForBox(chartAxisLabel(point.label || ('項目 ' + (index + 1))) + '\n' + clean(point.display || point.value, 24), gap - 12, 26, 3)}
         </Txt>,
       );
     });
