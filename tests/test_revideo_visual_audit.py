@@ -191,8 +191,8 @@ class RevideoPixelAuditTests(unittest.TestCase):
 
     def test_low_confidence_ocr_overlap_is_diagnostic_not_a_layout_failure(self):
         noisy_overlap_tsv = TSV + (
-            "5\\t1\\t1\\t1\\t1\\t3\\t500\\t300\\t56\\t14\\t44.0\\tSEAS\\n"
-            "5\\t1\\t1\\t1\\t1\\t4\\t500\\t286\\t56\\t22\\t42.0\\tpeat\\n"
+            "5\t1\t1\t1\t1\t3\t500\t300\t56\t14\t44.0\tSEAS\n"
+            "5\t1\t1\t1\t1\t4\t500\t286\t56\t22\t42.0\tpeat\n"
         )
         with tempfile.TemporaryDirectory() as directory:
             video = Path(directory) / "scene.mp4"
