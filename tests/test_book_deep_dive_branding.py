@@ -22,7 +22,7 @@ class BookDeepDiveBrandingContractTests(unittest.TestCase):
         self.assertIn("if not audio_streams:", source)
         self.assertIn("output_audio_duration - source_audio_duration", source)
         self.assertIn("audio_codec", source)
-        self.assertIn("no second music track", source)
+        self.assertIn("never mixes the MP4 music a second time", source)
         self.assertIn('any(item.get("codec_type") == "audio"', source)
 
     def test_book_pipeline_applies_branding_before_final_duration_qa(self):
