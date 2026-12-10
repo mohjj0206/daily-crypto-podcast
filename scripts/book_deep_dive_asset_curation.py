@@ -218,9 +218,14 @@ def curate_episode(episode_id: str, mode: str = "missing_only", max_new: int = 1
     missing = []
     added = []
     for item in plan["records"]:
-        if any(_paragraph_is_assigned(existing, item) for existing in entries):
+        matched_entry = next((existing for existing in entries if _paragraph_is_assigned(existing, item)), None)
+        if matched_entry:
             assigned += 1
-            item["asset_status"] = "acquired_and_approved"
+            if matched_entry.get("library_asset_key") or matched_entry.get("file"):
+                item["asset_status"] = "acquired_and_approved"
+            elif matched_entry.get("source_url"):
+                item["asset_status"] = "asset_candidate_pending_download"
+                item["production_note"] = "已有來源網址候選；正式製片仍須下載並通過畫面驗收。"
             continue
         if len(added) >= max(1, int(max_new)):
             missing.append(item["id"])
