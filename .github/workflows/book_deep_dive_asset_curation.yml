@@ -21,7 +21,7 @@ on:
       - "episodes/*/BOOK_DEEP_DIVE_SCRIPT.TXT"
 
 concurrency:
-  group: book-deep-dive-assets-${{ github.event.inputs.episode_id || github.ref }}
+  group: book-deep-dive-asset-curation
   cancel-in-progress: false
 
 permissions:
