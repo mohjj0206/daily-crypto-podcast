@@ -110,8 +110,8 @@ def _generate_plan(episode_id: str, script_text: str, digest: str) -> dict:
 def _paragraph_is_assigned(entry: dict, plan: dict) -> bool:
     if int(entry.get("chapter", -1)) != int(plan.get("chapter", -2)):
         return False
-    anchor = re.sub(r"\\s+", " ", str(entry.get("anchor_text") or "").strip()).casefold()
-    narration = re.sub(r"\\s+", " ", str(plan.get("narration_text") or plan.get("anchor_text") or "").strip()).casefold()
+    anchor = re.sub(r"\s+", " ", str(entry.get("anchor_text") or "").strip()).casefold()
+    narration = re.sub(r"\s+", " ", str(plan.get("narration_text") or plan.get("anchor_text") or "").strip()).casefold()
     return bool(anchor and narration and anchor in narration)
 
 
