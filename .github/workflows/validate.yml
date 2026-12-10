@@ -214,4 +214,5 @@ jobs:
           python -c "import scripts.story_pages; import build_minimal_story, media.story_slides, media.story_capture; assert callable(build_minimal_story.distribute_reveal); assert callable(media.story_slides._slide_html); assert callable(media.story_capture.render_slide_video)"
           python scripts/book_deep_dive.py --validate-only
           python scripts/book_deep_dive.py --validate-only --episode-id crypto_politics
+          python scripts/book_deep_dive.py --validate-only --episode-id book-4c76b6c24fee
           python -m unittest discover -s tests -v
