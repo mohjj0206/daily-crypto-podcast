@@ -9,7 +9,7 @@ on:
         default: '比特幣從頭學：比特幣投資家帶你看懂華爾街怎麼解讀比特幣及未來的投資布局'
         type: string
       target_minutes:
-        description: '目標片長（分鐘；實際成片仍以 FFprobe 驗收）'
+        description: '製作目標片長（分鐘；只驗收至少 10 分鐘，不設上限）'
         required: true
         default: '40'
         type: choice
@@ -114,9 +114,7 @@ jobs:
           BOOK_DEEP_DIVE_TARGET_MINUTES: ${{ inputs.target_minutes }}
           BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS: ${{ inputs.target_minutes == '40' && '2400' || '1200' }}
           BOOK_DEEP_DIVE_MIN_DURATION_SECONDS: ${{ inputs.target_minutes == '40' && '2160' || '600' }}
-          BOOK_DEEP_DIVE_MAX_DURATION_SECONDS: ${{ inputs.target_minutes == '40' && '2640' || '1800' }}
           BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS: ${{ inputs.target_minutes == '40' && '2128.5' || '568.5' }}
-          BOOK_DEEP_DIVE_MAX_SPEECH_SECONDS: ${{ inputs.target_minutes == '40' && '2608.5' || '1768.5' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
@@ -132,9 +130,7 @@ jobs:
           BOOK_DEEP_DIVE_TARGET_MINUTES: ${{ inputs.target_minutes }}
           BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS: ${{ inputs.target_minutes == '40' && '2400' || '1200' }}
           BOOK_DEEP_DIVE_MIN_DURATION_SECONDS: ${{ inputs.target_minutes == '40' && '2160' || '600' }}
-          BOOK_DEEP_DIVE_MAX_DURATION_SECONDS: ${{ inputs.target_minutes == '40' && '2640' || '1800' }}
           BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS: ${{ inputs.target_minutes == '40' && '2128.5' || '568.5' }}
-          BOOK_DEEP_DIVE_MAX_SPEECH_SECONDS: ${{ inputs.target_minutes == '40' && '2608.5' || '1768.5' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}

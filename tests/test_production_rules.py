@@ -8,6 +8,10 @@ from scripts.story_research import _custom_target_range
 
 
 class ProductionRulesTests(unittest.TestCase):
+    def test_unlimited_narration_limit_is_supported_for_book_deep_dive_adapter(self):
+        with patch.dict(os.environ, {"MINI_STORY_MAX_NARRATION_MINUTES": "unlimited"}):
+            self.assertIsNone(production_rules.mini_story_rules()["max_narration_minutes"])
+
     def test_mini_story_defaults_match_current_production_thresholds(self):
         rules = production_rules.mini_story_rules()
         self.assertEqual(rules["source_min_chars"], 100)

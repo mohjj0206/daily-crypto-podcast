@@ -184,6 +184,15 @@ class BookDeepDiveDurationTests(unittest.TestCase):
         self.assertEqual(report["supplement_attempts"][1]["status"], "accepted")
         self.assertIn("這段補充會先交代研究證據", script)
 
+    def test_unbounded_duration_accepts_longer_than_thirty_minutes(self):
+        _, report = prepare_duration_script(
+            BASE, {}, min_final_seconds=600, target_final_seconds=1200,
+            max_final_seconds=None, max_attempts=0, chars_per_second=0.5,
+        )
+        self.assertGreater(report["estimated_final_minutes"], 30)
+        self.assertIsNone(report["hard_max_final_minutes"])
+        self.assertEqual(report["accepted_final_minutes"], [10, None])
+
     def test_fails_closed_after_two_insufficient_attempts(self):
         def generator(_prompt):
             return {"additions": [{

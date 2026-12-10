@@ -310,27 +310,27 @@ def prepare_duration_script(
     chars = _spoken_chars(current)
     estimated = estimate_speech_seconds(chars, rate)
     final_seconds = estimated + branding_seconds
-    soft_target_warning = not (
-        soft_min_final_seconds <= final_seconds <= soft_max_final_seconds
+    soft_target_warning = (
+        not (min_final_seconds <= final_seconds <= max_final_seconds)
+        if max_final_seconds is not None else final_seconds < target_final_seconds - 45
     )
     report = {
-        "status": "passed" if estimated <= max_speech else "failed",
+        "status": "passed" if final_seconds >= min_final_seconds and (max_final_seconds is None or final_seconds <= max_final_seconds) else "failed",
         "duration_policy": "episode_target_with_configured_acceptance",
-        "soft_target_band_minutes": [round(min_final_seconds / 60, 3), round(max_final_seconds / 60, 3)],
+        "soft_target_band_minutes": [round(min_final_seconds / 60, 3), (round(max_final_seconds / 60, 3) if max_final_seconds is not None else None)],
         "soft_target_warning": soft_target_warning,
         "soft_target_note": (
             f"{target_final_seconds / 60:.0f} 分鐘為本集製作目標；"
-            f"正式成片驗收範圍為 {min_final_seconds / 60:.0f}～{max_final_seconds / 60:.0f} 分鐘，"
-            "預估超界時在 TTS 前停止。"
+            (f"正式成片驗收範圍為 {min_final_seconds / 60:.0f}～{max_final_seconds / 60:.0f} 分鐘。" if max_final_seconds is not None else f"正式成片只要求至少 {min_final_seconds / 60:.0f} 分鐘，不設上限。")
         ),
-        "hard_max_final_minutes": round(max_final_seconds / 60, 3),
+        "hard_max_final_minutes": (round(max_final_seconds / 60, 3) if max_final_seconds is not None else None),
         "target_final_minutes": round(target_final_seconds / 60, 3),
-        "accepted_final_minutes": [round(min_final_seconds / 60, 3), round(max_final_seconds / 60, 3)],
+        "accepted_final_minutes": [round(min_final_seconds / 60, 3), (round(max_final_seconds / 60, 3) if max_final_seconds is not None else None)],
         "branding_seconds_reserved": branding_seconds,
         "estimated_chars_per_second": rate,
         "spoken_chars": chars,
         "hard_max_spoken_chars": hard_max_spoken_chars,
-        "remaining_hard_spoken_chars": max(0, hard_max_spoken_chars - chars),
+        "remaining_hard_spoken_chars": (max(0, hard_max_spoken_chars - chars) if hard_max_spoken_chars is not None else None),
         "target_spoken_chars": target_spoken_chars,
         "estimated_speech_seconds": round(estimated, 3),
         "estimated_final_seconds": round(final_seconds, 3),
@@ -342,27 +342,21 @@ def prepare_duration_script(
         "minimum_duration_met": final_seconds >= min_final_seconds,
         "maximum_duration_met": final_seconds <= max_final_seconds,
     }
-    if estimated > max_speech:
-        raise RuntimeError(
-            f"原稿經 {max_attempts} 次補稿機會後預估成片 "
-            f"{final_seconds / 60:.2f} 分鐘，超過 "
-            f"{max_final_seconds / 60:.0f} 分鐘硬性安全上限；停止 TTS 與 Revideo。"
-        )
     if final_seconds < min_final_seconds:
         raise RuntimeError(
             f"Book Deep Dive 經 {len(attempts)} 次補稿後，預估成片仍只有 "
             f"{final_seconds / 60:.2f} 分鐘，低於 {min_final_seconds / 60:.0f} 分鐘最低驗收線；"
             "在 TTS／Revideo 前停止，避免浪費渲染時間。"
         )
-    if final_seconds > max_final_seconds:
+    if max_final_seconds is not None and final_seconds > max_final_seconds:
         raise RuntimeError(
             f"Book Deep Dive 預估成片 {final_seconds / 60:.2f} 分鐘，"
-            f"超過 {max_final_seconds / 60:.0f} 分鐘最高驗收線；在 TTS／Revideo 前停止。"
+            f"超過明確設定的 {max_final_seconds / 60:.0f} 分鐘上限；在 TTS／Revideo 前停止。"
         )
     if soft_target_warning:
         print(
-            f"[Book Deep Dive Duration] 片長在 {min_final_seconds / 60:.0f}～{max_final_seconds / 60:.0f} 分鐘正式驗收區間內，"
-            f"但偏離 {target_final_seconds / 60:.0f} 分鐘目標：{final_seconds / 60:.2f} 分鐘。"
+            f"[Book Deep Dive Duration] 已達最低 {min_final_seconds / 60:.0f} 分鐘；"
+            f"實際預估 {final_seconds / 60:.2f} 分鐘，超過目標不構成失敗。"
         )
     return current, report
 

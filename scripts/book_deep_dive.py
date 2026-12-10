@@ -222,7 +222,7 @@ def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
     narration_range = editorial_policy.get("narration_target_chars") or {}
     is_legacy_ep01 = str(research.get("episode_id") or "") == "crypto_king"
     min_spoken_chars = TARGET_MIN_CHARS if is_legacy_ep01 else int(narration_range.get("min") or TARGET_MIN_CHARS)
-    max_spoken_chars = TARGET_MAX_CHARS if is_legacy_ep01 else int(narration_range.get("max") or TARGET_MAX_CHARS)
+    max_spoken_chars = 100000  # Technical parser guard only; Book Deep Dive has no duration ceiling.
     target_minutes = int(editorial_policy.get("target_minutes") or DEFAULT_TARGET_MINUTES)
     if not min_spoken_chars <= spoken_chars <= max_spoken_chars:
         raise ValueError(
@@ -367,10 +367,10 @@ def prepare() -> tuple[dict, dict]:
     policy_target_minutes = int(editorial_policy.get("target_minutes") or DEFAULT_TARGET_MINUTES)
     accepted = editorial_policy.get("accepted_duration_minutes") or {}
     min_default = int(float(accepted.get("min", 10 if policy_target_minutes == 20 else policy_target_minutes * 0.9)) * 60)
-    max_default = int(float(accepted.get("max", 30 if policy_target_minutes == 20 else policy_target_minutes * 1.1)) * 60)
     min_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MIN_DURATION_SECONDS", str(min_default)))
     target_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS", str(policy_target_minutes * 60)))
-    max_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", str(max_default)))
+    max_raw = os.environ.get("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", "").strip()
+    max_final_seconds = int(max_raw) if max_raw else None
     current_script_sha = hashlib.sha256(script_text.encode("utf-8")).hexdigest()
     previous_precheck = _read_json(PRECHECK_PATH) if PRECHECK_PATH.is_file() else {}
     if (previous_precheck.get("source_sha256") == current_script_sha
@@ -398,7 +398,7 @@ def prepare() -> tuple[dict, dict]:
             "請先同步本集 editorial_policy，避免錯用片長驗收。"
         )
     report["target_minutes"] = target
-    report["accepted_duration_minutes"] = [round(min_final_seconds / 60, 3), round(max_final_seconds / 60, 3)]
+    report["accepted_duration_minutes"] = [round(min_final_seconds / 60, 3), None]
     from scripts.book_deep_dive_assets import apply_manual_image_assets
     report["manual_image_audit"] = apply_manual_image_assets(package, episode_id=report["episode_id"])
     narration_range = editorial_policy.get("narration_target_chars") or {}
@@ -406,7 +406,7 @@ def prepare() -> tuple[dict, dict]:
     renderer_audit = _validate_renderer_package(
         script_text, package,
         target_min_chars=TARGET_MIN_CHARS if is_legacy_ep01 else int(narration_range.get("min") or TARGET_MIN_CHARS),
-        target_max_chars=TARGET_MAX_CHARS if is_legacy_ep01 else int(narration_range.get("max") or TARGET_MAX_CHARS),
+        target_max_chars=100000,
     )
     report["renderer_package_audit"] = renderer_audit
     PACKAGE_PATH.write_text(json.dumps(package, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -738,6 +738,15 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
         raise RuntimeError("Mini Story 共用引擎沒有產生 story_main.mp4")
     if "book_deep_dive_subs.ass" not in copied:
         raise RuntimeError("Mini Story 共用引擎沒有產生 story_subs.ass")
+    if "book_deep_dive_short.mp4" not in copied:
+        raise RuntimeError("Book Deep Dive 必須產生 Shorts；共用引擎沒有產生 story_short.mp4，禁止將本集標記完成")
+    short_probe = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
+         "-of", "csv=s=x:p=0", str(OUTPUT_DIR / "book_deep_dive_short.mp4")],
+        check=True, capture_output=True, text=True,
+    )
+    if short_probe.stdout.strip() != "1080x1920":
+        raise RuntimeError(f"Book Deep Dive Shorts 必須為 1080x1920 直式影片，實際為 {short_probe.stdout.strip()}")
 
     # Replace only the shared Mini Story visual bookends. Its original mixed audio
     # stream is retained unchanged so Book Deep Dive uses exactly the same music.
@@ -798,12 +807,6 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
     )
     duration = float(probe.stdout.strip())
     min_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MIN_DURATION_SECONDS", "600"))
-    max_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", "1800"))
-    if duration > max_seconds:
-        raise RuntimeError(
-            f"成片長度 {duration / 60:.2f} 分鐘，超過 {max_seconds / 60:.1f} 分鐘硬性安全上限；"
-            "停止發布以避免超出本集正式成片驗收範圍。"
-        )
     if duration < min_seconds:
         raise RuntimeError(
             f"成片長度 {duration / 60:.2f} 分鐘，低於 {min_seconds / 60:.1f} 分鐘正式驗收下限；"
@@ -813,7 +816,7 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
         "status": "passed" if broll_quality["status"] == "passed" else "review_required",
         "episode_id": report.get("episode_id"),
         "target_minutes": int(report.get("target_minutes") or 20),
-        "accepted_duration_minutes": report.get("accepted_duration_minutes") or [10, 30],
+        "accepted_duration_minutes": report.get("accepted_duration_minutes") or [10, None],
         "estimated_duration": report.get("duration_estimate"),
         "spoken_chars": report.get("spoken_chars"),
         "duration_seconds": round(duration, 3),
@@ -919,18 +922,18 @@ def _shared_renderer_contract(research: dict) -> dict:
     accepted = policy.get("accepted_duration_minutes") or {}
     is_legacy_ep01 = str((research or {}).get("episode_id") or "") == "crypto_king"
     minimum = TARGET_MIN_CHARS if is_legacy_ep01 else int(narration.get("min") or TARGET_MIN_CHARS)
-    maximum = TARGET_MAX_CHARS if is_legacy_ep01 else int(narration.get("max") or TARGET_MAX_CHARS)
-    max_minutes = float(accepted.get("max", 22 if is_legacy_ep01 else (30 if int(policy.get("target_minutes") or 20) == 20 else 44)))
+    maximum = 100000  # Technical parser guard only; no editorial upper limit.
+    max_minutes = accepted.get("max")
     if minimum < 500 or maximum < minimum or maximum > 30000:
         raise ValueError("本集口播字元範圍不符合共用 Mini Story 引擎限制")
-    if max_minutes < 20 or max_minutes > 90:
-        raise ValueError("本集最大語音分鐘數不符合共用 Mini Story 引擎限制")
+    if max_minutes is not None and (float(max_minutes) < 10 or float(max_minutes) > 10000):
+        raise ValueError("本集語音分鐘數設定不合法")
     values = {}
     for label in ("SMALL", "MEDIUM", "LONG", "VERY_LONG"):
         values[f"MINI_STORY_TARGET_{label}_MIN_CHARS"] = str(minimum)
         values[f"MINI_STORY_TARGET_{label}_MAX_CHARS"] = str(maximum)
-    values["MINI_STORY_MAX_PRE_TTS_CHARS"] = str(maximum)
-    values["MINI_STORY_MAX_NARRATION_MINUTES"] = str(max_minutes)
+    values["MINI_STORY_MAX_PRE_TTS_CHARS"] = "100000"
+    values["MINI_STORY_MAX_NARRATION_MINUTES"] = str(max_minutes) if max_minutes is not None else "unlimited"
     return values
 
 
@@ -955,11 +958,11 @@ def render() -> dict:
             )
         env = os.environ.copy()
         min_final_seconds = int(env.get("BOOK_DEEP_DIVE_MIN_DURATION_SECONDS", "600"))
-        max_final_seconds = int(env.get("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", "1800"))
+        env.pop("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", None)
+        env.pop("BOOK_DEEP_DIVE_MAX_SPEECH_SECONDS", None)
         fixed_branding_seconds = 31.5
         env.update({
             "BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS": str(max(1, min_final_seconds - fixed_branding_seconds)),
-            "BOOK_DEEP_DIVE_MAX_SPEECH_SECONDS": str(max(1, max_final_seconds - fixed_branding_seconds)),
             "PYTHONPATH": str(ROOT) + os.pathsep + env.get("PYTHONPATH", ""),
             "PYTHONDONTWRITEBYTECODE": "1",
             "TORCH_HOME": str(workspace / ".cache" / "torch"),
@@ -1051,7 +1054,8 @@ def publish() -> dict:
     video = OUTPUT_DIR / "book_deep_dive_main.mp4"
     thumb = OUTPUT_DIR / "book_deep_dive_thumb.jpg"
     subtitles = OUTPUT_DIR / "book_deep_dive_subs.ass"
-    for path in (video, thumb, subtitles):
+    short_video = OUTPUT_DIR / "book_deep_dive_short.mp4"
+    for path in (video, thumb, subtitles, short_video):
         if not path.is_file() or path.stat().st_size == 0:
             raise RuntimeError(f"發布素材不存在或為空：{path.name}")
     metadata = OUTPUT_DIR / "BOOK_DEEP_DIVE_METADATA.txt"
@@ -1081,7 +1085,7 @@ def publish() -> dict:
         short_video_path=str(OUTPUT_DIR / "book_deep_dive_short.mp4") if (OUTPUT_DIR / "book_deep_dive_short.mp4").is_file() else None,
         short_title=f"好書深潛 EP{episode_number}｜{episode_title} #Shorts",
         today_str=datetime.now().strftime("%Y%m%d"),
-        short_description_suffix="本影片為好書分享與評論，非投資建議。",
+        short_description_suffix=(f"想看完整內容，請接著觀看本頻道《幣看深潛》EP{episode_number} 正片。正片連結會自動附在 Shorts 說明欄。\n\n本影片為好書分享與評論，非投資建議。"),
         short_asset="好書深潛 Shorts",
         privacy_status=os.environ.get("BOOK_DEEP_DIVE_PRIVACY_STATUS", "unlisted"),
         publish_engagement=False,

@@ -71,6 +71,23 @@ class BookDeepDiveEditorTests(unittest.TestCase):
         self.assertTrue(all(item["anchor_text"] for item in chapter_one))
         self.assertIn("系統依旁白錨點自動對應已保存素材", html)
 
+    def test_book_deep_dive_connects_first_but_requires_manual_episode_load(self):
+        html = EDITOR.read_text(encoding="utf-8")
+        self.assertIn('id="loadEpisode"', html)
+        self.assertIn('連線 GitHub', html)
+        self.assertIn('請選擇要載入的集數', html)
+        self.assertIn('async function loadSelectedEpisode()', html)
+        self.assertIn('連線不會自動讀取腳本或素材', html)
+        self.assertIn('集數已變更，尚未載入。', html)
+
+    def test_selected_paragraph_materials_show_image_and_video_previews(self):
+        html = EDITOR.read_text(encoding="utf-8")
+        self.assertIn('media.controls=true', html)
+        self.assertIn('media.poster=asset.thumbnail_url', html)
+        self.assertIn('asset._url||asset.preview_url||asset.thumbnail_url', html)
+        self.assertIn('尚無可用預覽圖', html)
+        self.assertIn('width:160px;height:104px', html)
+
     def test_inline_editor_javascript_has_valid_syntax(self):
         node = shutil.which("node")
         if not node:

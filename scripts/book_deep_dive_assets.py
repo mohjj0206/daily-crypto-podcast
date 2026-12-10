@@ -59,8 +59,8 @@ def apply_manual_image_assets(
     if pipeline == "mini_story" and (not source_sha256 or declared_source_hash != str(source_sha256).lower()):
         raise ValueError("Mini Story 人工素材與目前原稿版本不符（CHATGPT_MINI_STORY.json source.sha256 不一致）；請重新載入編輯器並確認素材")
     entries = manifest.get("assets") or []
-    if not isinstance(entries, list) or len(entries) > 30:
-        raise ValueError("每集視覺素材必須是陣列，最多 30 筆")
+    if not isinstance(entries, list):
+        raise ValueError("每集視覺素材必須是陣列")
     story_data = package.get("story") if isinstance(package.get("story"), dict) else package
     slides = (story_data or {}).get("slides") or []
     seen, seen_anchors, audit = set(), set(), []

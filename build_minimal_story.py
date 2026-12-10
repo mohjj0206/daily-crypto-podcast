@@ -391,7 +391,7 @@ def build_pages(story):
 def _max_story_narration_seconds():
     """Return the configurable hard safety ceiling for measured Mini Story TTS."""
     minutes = mini_story_rules()["max_narration_minutes"]
-    return minutes * 60.0
+    return minutes * 60.0 if minutes is not None else None
 
 
 def _story_visual_timeline_origin(page_data):
@@ -849,7 +849,7 @@ def render_main_story(story, production_core=None):
 
     dialogue_end = narration_timeline.cursor
     max_narration_seconds = _max_story_narration_seconds()
-    if dialogue_end > max_narration_seconds:
+    if max_narration_seconds is not None and dialogue_end > max_narration_seconds:
         raise RuntimeError(
             f"[Minimal] TTS 實際旁白 {dialogue_end / 60:.1f} 分鐘，"
             f"超過安全上限 {max_narration_seconds / 60:.1f} 分鐘；"
@@ -857,7 +857,7 @@ def render_main_story(story, production_core=None):
         )
     print(
         f"[Minimal] TTS 時長閘門通過：{dialogue_end / 60:.1f} 分鐘，"
-        f"上限 {max_narration_seconds / 60:.1f} 分鐘。"
+        + (f"上限 {max_narration_seconds / 60:.1f} 分鐘。" if max_narration_seconds is not None else "Book Deep Dive 不設 TTS 時長上限。")
     )
 
     # Resolve actual TTS durations before B-roll search; reject overlapping manual
