@@ -231,7 +231,7 @@ def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
             ("Bitcoin cypherpunk 2008 whitepaper public ledger cryptography network nodes", "timeline_steps"),
             ("Ethereum smart contracts decentralized applications blockchain code interface", "process_flow"),
             ("2017 ICO token sale DAO governance voting SEC regulatory document", "evidence"),
-            ("stablecoin reserve assets redemption banking DeFi lending liquidation", "risk_breakdown"),
+            ("stablecoin reserve assets redemption banking DeFi lending liquidation", "evidence"),
             ("Facebook Libra Diem global payment network 2019 2022 timeline", "timeline_steps"),
             ("GENIUS Act payment stablecoin regulation central bank global monetary system", "comparison"),
         ),
