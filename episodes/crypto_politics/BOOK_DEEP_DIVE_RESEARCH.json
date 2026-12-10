@@ -1,0 +1,305 @@
+{
+  "schema_version": 1,
+  "episode_id": "crypto_politics",
+  "research_as_of": "2026-12-10",
+  "book": {
+    "title_zh": "加密貨幣的政治與經濟：比特幣、以太坊、穩定幣和臉書幣將如何改變全球金融系統",
+    "title_original": "Cryptocurrency: How Digital Money Could Transform Finance",
+    "author": "Gian Volpicelli",
+    "translator": "翁尚均",
+    "publisher": "真文化",
+    "publication_date": "2021-11-10",
+    "isbn": "9789860678338",
+    "pages": 200,
+    "editorial_focus": "從比特幣、以太坊、ICO、穩定幣與 Libra／Diem，分析加密貨幣如何改變金融服務、企業治理與國家監管。"
+  },
+  "editorial_policy": {
+    "format": "book_deep_dive",
+    "target_minutes": 20,
+    "narration_target_chars": {
+      "min": 4500,
+      "max": 8000
+    },
+    "host_a": "比特汪",
+    "host_b": "以太喵",
+    "separate_book_narrative_from_post_publication_updates": true,
+    "paraphrase_and_commentary_only": true,
+    "no_long_copyrighted_excerpts": true
+  },
+  "claims": [
+    {
+      "claim": "中文版由 Gian Volpicelli 著、翁尚均譯，真文化於 2021-11-10 出版，ISBN 9789860678338；目錄涵蓋比特幣、以太坊、ICO、穩定幣、DeFi 與天秤幣。",
+      "classification": "publisher_catalog_metadata",
+      "source_ids": [
+        "books_com_tw",
+        "eslite_catalog",
+        "cite_catalog"
+      ]
+    },
+    {
+      "claim": "比特幣白皮書於 2008 年提出點對點電子現金系統，以公開網路與工作量證明處理雙重支付問題。",
+      "classification": "primary_source",
+      "source_ids": [
+        "bitcoin_whitepaper"
+      ]
+    },
+    {
+      "claim": "以太坊原始白皮書提出智慧合約與去中心化應用平台；智慧合約是部署在區塊鏈上的程式，並不自動解決現實世界資料與法律責任問題。",
+      "classification": "primary_source_and_technical_documentation",
+      "source_ids": [
+        "ethereum_whitepaper",
+        "ethereum_smart_contracts"
+      ]
+    },
+    {
+      "claim": "美國 SEC 於 2017-07-25 發布 The DAO 調查報告，指出 DAO token 依具體交易事實可能構成證券；不能據此推論所有代幣一律屬於證券。",
+      "classification": "regulatory_primary_source",
+      "source_ids": [
+        "sec_dao_report"
+      ]
+    },
+    {
+      "claim": "Libra 於 2019-06-18 公布，計畫提出由儲備資產支持的全球支付系統；Libra Association 後於 2020-12-01 更名 Diem Association。",
+      "classification": "project_primary_source",
+      "source_ids": [
+        "libra_launch",
+        "diem_reserve"
+      ]
+    },
+    {
+      "claim": "Diem Association 於 2022-01-31 宣布出售與 Diem Payment Network 有關的智慧財產及資產給 Silvergate。",
+      "classification": "project_primary_source",
+      "source_ids": [
+        "diem_asset_sale"
+      ]
+    },
+    {
+      "claim": "Tether 官方透明度頁面說明其代幣與儲備安排；該頁面屬發行方揭露，讀者仍須檢視報告範圍、儲備構成與贖回條件。",
+      "classification": "issuer_disclosure",
+      "source_ids": [
+        "tether_transparency"
+      ]
+    },
+    {
+      "claim": "美國 2025 年通過 GENIUS Act，建立支付穩定幣聯邦監管框架；2026 年 Federal Reserve 研究仍分析支付穩定幣、跨境支付與貨幣政策影響。",
+      "classification": "post_publication_regulatory_update",
+      "source_ids": [
+        "federal_reserve_2026",
+        "congress_genius_act"
+      ]
+    },
+    {
+      "claim": "穩定幣的穩定性與儲備品質、流動性、贖回權及壓力情境下的信心有關，可能面臨擠兌風險。",
+      "classification": "regulatory_risk_analysis",
+      "source_ids": [
+        "us_treasury_stablecoin_report",
+        "federal_reserve_stablecoin_speech"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "books_com_tw",
+      "title": "博客來：加密貨幣的政治與經濟",
+      "publisher": "博客來",
+      "url": "https://www.books.com.tw/products/0010907388",
+      "source_type": "book_catalog",
+      "used_for": [
+        "中文書名",
+        "作者",
+        "譯者",
+        "出版社",
+        "出版日期",
+        "ISBN",
+        "目錄"
+      ],
+      "limitations": "書籍商品與目錄資料，不代表取得原書全文。"
+    },
+    {
+      "id": "eslite_catalog",
+      "title": "誠品線上：加密貨幣的政治與經濟",
+      "publisher": "誠品線上",
+      "url": "https://www.eslite.com/product/1001308512682089735004",
+      "source_type": "book_catalog",
+      "used_for": [
+        "目錄",
+        "作者介紹",
+        "內容範圍"
+      ],
+      "limitations": "書籍目錄與作者簡介。"
+    },
+    {
+      "id": "cite_catalog",
+      "title": "城邦讀書花園：加密貨幣的政治與經濟",
+      "publisher": "城邦讀書花園",
+      "url": "https://www.cite.com.tw/book?id=90322",
+      "source_type": "book_catalog",
+      "used_for": [
+        "ISBN",
+        "作者",
+        "譯者",
+        "出版社",
+        "出版日期",
+        "頁數"
+      ],
+      "limitations": "書籍基本資料。"
+    },
+    {
+      "id": "bitcoin_whitepaper",
+      "title": "Bitcoin: A Peer-to-Peer Electronic Cash System",
+      "publisher": "Bitcoin.org",
+      "url": "https://bitcoin.org/bitcoin.pdf",
+      "source_type": "primary_source",
+      "used_for": [
+        "比特幣白皮書目標",
+        "點對點電子現金",
+        "雙重支付與工作量證明"
+      ],
+      "limitations": "原始白皮書，不代表所有後續比特幣治理與市場發展。"
+    },
+    {
+      "id": "ethereum_whitepaper",
+      "title": "Ethereum Whitepaper",
+      "publisher": "Ethereum.org",
+      "url": "https://ethereum.org/whitepaper/",
+      "source_type": "primary_source",
+      "used_for": [
+        "以太坊原始願景",
+        "智慧合約",
+        "去中心化應用"
+      ],
+      "limitations": "官方保留的 2014 年原始白皮書；頁面明確提醒它不完整反映今日以太坊。"
+    },
+    {
+      "id": "ethereum_smart_contracts",
+      "title": "Introduction to smart contracts",
+      "publisher": "Ethereum.org",
+      "url": "https://ethereum.org/developers/docs/smart-contracts/",
+      "source_type": "technical_documentation",
+      "used_for": [
+        "智慧合約定義",
+        "不可逆執行",
+        "外部資料限制"
+      ],
+      "limitations": "技術文件，不構成法律意見。"
+    },
+    {
+      "id": "sec_dao_report",
+      "title": "SEC Issues Investigative Report Concluding DAO Tokens Were Securities",
+      "publisher": "U.S. Securities and Exchange Commission",
+      "url": "https://www.sec.gov/newsroom/press-releases/2017-131",
+      "source_type": "regulatory_primary_source",
+      "used_for": [
+        "The DAO 調查報告",
+        "代幣依經濟實質判斷證券法適用"
+      ],
+      "limitations": "特定調查報告，不可推論所有代幣具有相同法律分類。"
+    },
+    {
+      "id": "libra_launch",
+      "title": "Introducing Libra",
+      "publisher": "Diem Association",
+      "url": "https://www.diem.com/en-us/updates/introducing-libra/",
+      "source_type": "project_primary_source",
+      "used_for": [
+        "2019 年 Libra 計畫公布",
+        "原始全球支付系統構想"
+      ],
+      "limitations": "專案方原始發布資料，反映計畫設計而非實際落地成果。"
+    },
+    {
+      "id": "diem_reserve",
+      "title": "Economics and the Reserve",
+      "publisher": "Diem Association",
+      "url": "https://www.diem.com/en-us/economics-and-the-reserve/",
+      "source_type": "project_primary_source",
+      "used_for": [
+        "Libra Association 更名 Diem Association",
+        "儲備設計與監管諮詢背景"
+      ],
+      "limitations": "專案方文件；頁面註明 2020-12-01 更名及白皮書版本背景。"
+    },
+    {
+      "id": "diem_asset_sale",
+      "title": "Statement on the Sale of the Diem Group’s Assets to Silvergate",
+      "publisher": "Diem Association",
+      "url": "https://www.diem.com/en-us/updates/stuart-levey-statement-diem-asset-sale/",
+      "source_type": "project_primary_source",
+      "used_for": [
+        "2022-01-31 出售 Diem Payment Network 相關資產"
+      ],
+      "limitations": "專案方新聞稿，說明資產出售，不代表所有技術後續發展。"
+    },
+    {
+      "id": "tether_transparency",
+      "title": "Transparency",
+      "publisher": "Tether",
+      "url": "https://tether.to/en/transparency/",
+      "source_type": "issuer_disclosure",
+      "used_for": [
+        "Tether 發行方對儲備與流通量的揭露"
+      ],
+      "limitations": "發行方自行揭露；應閱讀其報告範圍、資產組成與贖回條件。"
+    },
+    {
+      "id": "federal_reserve_2026",
+      "title": "Payment Stablecoins and Cross Border Payments: Benefits and Implications for Monetary Policy Implementation",
+      "publisher": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/payment-stablecoins-and-cross-border-payments-benefits-and-implications-for-monetary-policy-20260330.html",
+      "source_type": "central_bank_research",
+      "used_for": [
+        "2026 年支付穩定幣研究",
+        "跨境支付",
+        "貨幣政策與監管框架"
+      ],
+      "limitations": "2026 年出版後更新；用於延伸分析，不是原書內容。"
+    },
+    {
+      "id": "congress_genius_act",
+      "title": "GENIUS Act legislative information",
+      "publisher": "U.S. Congress",
+      "url": "https://www.congress.gov/bill/119th-congress/senate-bill/1582",
+      "source_type": "legislation",
+      "used_for": [
+        "2025 年美國支付穩定幣立法更新"
+      ],
+      "limitations": "法案立法資料；法規實施細節仍應依主管機關後續規則。"
+    },
+    {
+      "id": "us_treasury_stablecoin_report",
+      "title": "Report on Stablecoins",
+      "publisher": "U.S. Department of the Treasury",
+      "url": "https://home.treasury.gov/system/files/136/StableCoinReport_Nov1_508.pdf",
+      "source_type": "government_report",
+      "used_for": [
+        "穩定幣儲備",
+        "贖回",
+        "擠兌與金融穩定風險"
+      ],
+      "limitations": "2021 年政策報告，反映當時政策分析。"
+    },
+    {
+      "id": "federal_reserve_stablecoin_speech",
+      "title": "Speech by Governor Barr on stablecoins",
+      "publisher": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/newsevents/speech/barr20251016a.htm",
+      "source_type": "central_bank_speech",
+      "used_for": [
+        "穩定幣儲備品質",
+        "贖回風險",
+        "擠兌與流動性風險"
+      ],
+      "limitations": "2025 年出版後政策觀點，不等同於法律條文。"
+    }
+  ],
+  "fact_check_notes": [
+    "書籍目錄只用於確認議題範圍；本稿以評論與轉述為主，不複製原書段落。",
+    "Libra 在 2020 年 12 月更名 Diem；Diem Association 於 2022 年 1 月宣布出售相關支付網路資產，不能說 Libra 已成為全球流通貨幣。",
+    "SEC 2017 年 DAO 報告針對特定代幣與交易事實，不代表所有代幣都自動屬於證券。",
+    "智慧合約是程式，不是自動完整的法律契約；程式漏洞、外部資料、權限與責任仍需處理。",
+    "穩定幣不是單一風險類型；法幣儲備、加密資產抵押與演算法機制不可混為一談。",
+    "Tether 透明度頁面是發行方揭露，不可描述為政府替所有儲備背書。",
+    "2025 年 GENIUS Act 與 2026 年 Federal Reserve 研究均屬於原書出版後的延伸更新。",
+    "本集不推論私人穩定幣必然取代主權貨幣，也不把監管一概描述為利空或利多。"
+  ]
+}

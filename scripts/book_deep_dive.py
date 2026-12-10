@@ -29,6 +29,32 @@ SCRIPT_PATH = ROOT / "BOOK_DEEP_DIVE_SCRIPT.TXT"
 RESEARCH_PATH = ROOT / "BOOK_DEEP_DIVE_RESEARCH.json"
 PACKAGE_PATH = ROOT / "BOOK_DEEP_DIVE.json"
 PRECHECK_PATH = ROOT / "BOOK_DEEP_DIVE_PRECHECK.json"
+EPISODE_ID = "crypto_king"
+
+
+def configure_episode(episode_id: str) -> None:
+    """Resolve isolated episode inputs/outputs while preserving legacy EP01 paths."""
+    global EPISODE_ID, OUTPUT_DIR, SCRIPT_PATH, RESEARCH_PATH, PACKAGE_PATH, PRECHECK_PATH
+    episode_id = str(episode_id or "crypto_king").strip().lower()
+    if not re.fullmatch(r"[a-z0-9_-]{2,64}", episode_id):
+        raise ValueError(f"不合法的 Book Deep Dive episode_id：{episode_id!r}")
+    EPISODE_ID = episode_id
+    if episode_id == "crypto_king":
+        OUTPUT_DIR = ROOT / "book_deep_dive_output"
+        SCRIPT_PATH = ROOT / "BOOK_DEEP_DIVE_SCRIPT.TXT"
+        RESEARCH_PATH = ROOT / "BOOK_DEEP_DIVE_RESEARCH.json"
+        PACKAGE_PATH = ROOT / "BOOK_DEEP_DIVE.json"
+        PRECHECK_PATH = ROOT / "BOOK_DEEP_DIVE_PRECHECK.json"
+        return
+    episode_dir = ROOT / "episodes" / episode_id
+    SCRIPT_PATH = episode_dir / "BOOK_DEEP_DIVE_SCRIPT.TXT"
+    RESEARCH_PATH = episode_dir / "BOOK_DEEP_DIVE_RESEARCH.json"
+    PACKAGE_PATH = episode_dir / "BOOK_DEEP_DIVE_PACKAGE.json"
+    PRECHECK_PATH = episode_dir / "BOOK_DEEP_DIVE_PRECHECK.json"
+    OUTPUT_DIR = ROOT / "book_deep_dive_output" / episode_id
+    for required in (SCRIPT_PATH, RESEARCH_PATH):
+        if not required.is_file():
+            raise FileNotFoundError(f"EPISODE {episode_id} 缺少必要檔案：{required.relative_to(ROOT)}")
 
 TARGET_MIN_CHARS = 4500
 TARGET_MAX_CHARS = 8000
@@ -180,6 +206,12 @@ def _validate_research(research: dict) -> dict:
 
 
 def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
+    research_episode_id = str(research.get("episode_id") or "crypto_king")
+    if research_episode_id != EPISODE_ID:
+        raise ValueError(
+            f"集數資料不一致：目前選擇 {EPISODE_ID}，研究檔標記為 {research_episode_id}；"
+            "禁止混用不同集數的腳本與研究資料。"
+        )
     research_metrics = _validate_research(research)
     opening, book_intro, closing, acts, topic = _parse_script(script_text)
     spoken_chars = sum(len(line["text"]) for line in opening + book_intro + closing)
@@ -199,8 +231,20 @@ def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
         "visual_query": "book cover close up author book publishing literary nonfiction reading desk",
         "motion": "slow_zoom_in", "source_sections": ["書本簡介"], "dialogue": book_intro,
     }]
+    episode_id = str(research.get("episode_id") or EPISODE_ID)
+    episode_visuals = {
+        "crypto_politics": (
+            ("Bitcoin cypherpunk 2008 whitepaper public ledger cryptography network nodes", "timeline_steps"),
+            ("Ethereum smart contracts decentralized applications blockchain code interface", "process_flow"),
+            ("2017 ICO token sale DAO governance voting SEC regulatory document", "evidence"),
+            ("stablecoin reserve assets redemption banking DeFi lending liquidation", "evidence"),
+            ("Facebook Libra Diem global payment network 2019 2022 timeline", "timeline_steps"),
+            ("GENIUS Act payment stablecoin regulation central bank global monetary system", "comparison"),
+        ),
+    }
+    selected_visuals = episode_visuals.get(episode_id)
     for index, act in enumerate(acts):
-        query, layout = VISUALS[index]
+        query, layout = selected_visuals[index] if selected_visuals else VISUALS[index]
         title = re.sub(r"^第[一二三四五六七八九十百零〇\d]+幕[：:]\s*", "", act["title"])
         slides.append({
             "big": title[:32],
@@ -215,13 +259,16 @@ def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
             "dialogue": act["dialogue"],
         })
 
+    book = research.get("book") or {}
+    book_title = str(book.get("title_zh") or topic)
+    episode_number = "01" if episode_id == "crypto_king" else ("02" if episode_id == "crypto_politics" else episode_id)
     story = {
         "topic_title": topic[:40],
-        "topic_summary": "以《Kings of Crypto》為起點，理解 Coinbase、加密貨幣產業與主流金融的碰撞。",
-        "broll_keywords": "Bitcoin Coinbase Silicon Valley Wall Street cryptocurrency history",
-        "yt_title": "好書深潛 EP01｜加密貨幣之王：從矽谷到華爾街",
+        "topic_summary": str(book.get("editorial_focus") or f"從《{book_title}》出發，理解加密產業、金融制度與全球監管的交會。"),
+        "broll_keywords": f"{book_title} Bitcoin Ethereum cryptocurrency finance regulation",
+        "yt_title": f"好書深潛 EP{episode_number}｜{book_title}",
         "opening": opening,
-        "closing_title": "讀完《加密貨幣之王》，今天應該帶走什麼？",
+        "closing_title": f"讀完《{book_title}》，今天應該帶走什麼？",
         "closing": closing,
         "slides": slides,
     }
@@ -238,14 +285,14 @@ def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
     digest = hashlib.sha256(script_text.encode("utf-8")).hexdigest()
     package = {
         "schema_version": 1,
-        "episode_id": str(research.get("episode_id") or "crypto_king"),
+        "episode_id": episode_id,
         "prepared_by": "Book Deep Dive preflight",
         "source": {"file": "CHATGPT.TXT", "sha256": digest},
         "story": story,
     }
     report = {
         "status": "passed",
-        "episode_id": research.get("episode_id"),
+        "episode_id": episode_id,
         "topic": topic,
         "target_minutes": int((research.get("editorial_policy") or {}).get("target_minutes") or DEFAULT_TARGET_MINUTES),
         "spoken_chars": spoken_chars,
@@ -659,6 +706,15 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
     if "book_deep_dive_subs.ass" not in copied:
         raise RuntimeError("Mini Story 共用引擎沒有產生 story_subs.ass")
 
+    # Replace only the shared Mini Story visual bookends. Its original mixed audio
+    # stream is retained unchanged so Book Deep Dive uses exactly the same music.
+    from media.book_deep_dive_branding import apply_brand_assets
+    branding_audit = apply_brand_assets(workspace, OUTPUT_DIR / "book_deep_dive_main.mp4")
+    report["branding_assets"] = branding_audit
+    (OUTPUT_DIR / "BOOK_DEEP_DIVE_BRANDING.json").write_text(
+        json.dumps(branding_audit, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
     research = _read_json(RESEARCH_PATH)
     package = _read_json(PACKAGE_PATH)
     thumbnail_cover_audit = _apply_book_cover_thumbnail(report)
@@ -680,18 +736,20 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
     ]
     chapters = _build_book_chapter_timestamps(slide_titles, timeline)
     sources = research.get("sources") or []
+    book = research.get("book") or {}
+    episode_number = "01" if report.get("episode_id") == "crypto_king" else ("02" if report.get("episode_id") == "crypto_politics" else str(report.get("episode_id")))
     metadata_lines = [
-        "好書深潛 EP01｜加密貨幣之王：從矽谷到華爾街",
-        "原著：Kings of Crypto",
-        "作者：Jeff John Roberts",
-        "出版社：Harvard Business Review Press｜出版日期：2020-12-15",
+        f"好書深潛 EP{episode_number}｜{book.get('title_zh') or report.get('topic')}",
+        f"原著：{book.get('title_original') or ''}",
+        f"作者：{book.get('author') or ''}",
+        f"出版社：{book.get('publisher') or ''}｜出版日期：{book.get('publication_date') or ''}",
         "",
         "本集章節（依實際播報時間軸產生）：",
     ]
     metadata_lines.extend(f"{chapter['time']} {chapter['title']}" for chapter in chapters)
     metadata_lines.extend([
         "",
-        "本集以書籍評論、歷史脈絡與延伸分析為主，作者於 2020 年出版時的敘事，與其後發生的事件分開說明。",
+        "本集以書籍評論、歷史脈絡與延伸分析為主；書中出版時的敘事，與其後發生的事件分開說明。",
         "本節目為教育與資訊分享，不構成投資建議。",
         "",
         "參考資料：",
@@ -735,6 +793,7 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
         "video_file": "book_deep_dive_main.mp4",
         "copied_outputs": copied,
         "thumbnail_cover": thumbnail_cover_audit,
+        "branding_assets": branding_audit,
         "upload_enabled": False,
     }
     (OUTPUT_DIR / "BOOK_DEEP_DIVE_QA.json").write_text(
@@ -958,20 +1017,24 @@ def publish() -> dict:
     youtube = build_youtube_client(default=True)
     if youtube is None:
         raise RuntimeError("YouTube 用戶端未建立，停止發布")
+    research = _read_json(RESEARCH_PATH)
+    book = research.get("book") or {}
+    episode_number = "01" if EPISODE_ID == "crypto_king" else ("02" if EPISODE_ID == "crypto_politics" else EPISODE_ID)
+    episode_title = str(book.get("title_zh") or "好書深潛")
     result = upload_episode_outputs(
         youtube,
         main_video_path=str(video),
         thumb_path=str(thumb),
-        main_title="好書深潛 EP01｜加密貨幣之王：從矽谷到華爾街",
+        main_title=f"好書深潛 EP{episode_number}｜{episode_title}",
         main_description=description,
-        tags=["好書深潛", "加密貨幣之王", "Kings of Crypto", "Coinbase", "比特幣", "加密貨幣", "幣看深潛"],
+        tags=["好書深潛", episode_title, str(book.get("title_original") or ""), "比特幣", "以太坊", "穩定幣", "幣看深潛"],
         show_dca=False,
         cur_p=0,
         btc_pct=0.0,
         fng_num=None,
         is_test=False,
         short_video_path=str(OUTPUT_DIR / "book_deep_dive_short.mp4") if (OUTPUT_DIR / "book_deep_dive_short.mp4").is_file() else None,
-        short_title="好書深潛 EP01｜加密貨幣之王 #Shorts",
+        short_title=f"好書深潛 EP{episode_number}｜{episode_title} #Shorts",
         today_str=datetime.now().strftime("%Y%m%d"),
         short_description_suffix="本影片為好書分享與評論，非投資建議。",
         short_asset="好書深潛 Shorts",
@@ -993,7 +1056,13 @@ def main() -> int:
     parser.add_argument("--preflight", action="store_true", help="Estimate duration and perform at most two source-grounded script expansions")
     parser.add_argument("--render", action="store_true")
     parser.add_argument("--publish", action="store_true")
+    parser.add_argument(
+        "--episode-id",
+        default=os.environ.get("BOOK_DEEP_DIVE_EPISODE_ID", "crypto_king"),
+        help="指定 episodes/<episode-id>/ 內的獨立集數資料；crypto_king 保持 EP01 舊路徑。",
+    )
     args = parser.parse_args()
+    configure_episode(args.episode_id)
     if sum((args.validate_only, args.preflight, args.render, args.publish)) != 1:
         parser.error("choose exactly one of --validate-only, --preflight, --render, --publish")
     if args.validate_only:

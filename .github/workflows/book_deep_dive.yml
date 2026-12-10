@@ -3,6 +3,14 @@ name: Book Deep Dive
 on:
   workflow_dispatch:
     inputs:
+      episode_id:
+        description: '選擇製作集數（每集使用獨立腳本、研究資料與輸出目錄）'
+        required: true
+        default: crypto_king
+        type: choice
+        options:
+          - crypto_king
+          - crypto_politics
       target_minutes:
         description: '目標片長（分鐘；實際成片仍以 FFprobe 驗收）'
         required: true
@@ -93,6 +101,7 @@ jobs:
         id: preflight
         env:
           TEST_MODE: 'true'
+          BOOK_DEEP_DIVE_EPISODE_ID: ${{ inputs.episode_id }}
           BOOK_DEEP_DIVE_TARGET_MINUTES: '20'
           BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS: '1200'
           BOOK_DEEP_DIVE_MIN_DURATION_SECONDS: '1080'
@@ -101,12 +110,13 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
           set -euo pipefail
-          python scripts/book_deep_dive.py --preflight
+          python scripts/book_deep_dive.py --preflight --episode-id "${BOOK_DEEP_DIVE_EPISODE_ID}"
 
       - name: Render Book Deep Dive with shared Mini Story media engine
         id: render
         env:
           TEST_MODE: ${{ inputs.test_mode && 'true' || 'false' }}
+          BOOK_DEEP_DIVE_EPISODE_ID: ${{ inputs.episode_id }}
           ENABLE_YOUTUBE_UPLOAD: 'false'
           BOOK_DEEP_DIVE_TARGET_MINUTES: '20'
           BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS: '1200'
@@ -132,7 +142,7 @@ jobs:
           HF_HOME: ${{ github.workspace }}/.cache/huggingface
         run: |
           set -o pipefail
-          python scripts/book_deep_dive.py --render 2>&1 | tee book_deep_dive_workflow.log
+          python scripts/book_deep_dive.py --render --episode-id "${BOOK_DEEP_DIVE_EPISODE_ID}" 2>&1 | tee book_deep_dive_workflow.log
 
       - name: Save Pixabay video metadata cache
         if: ${{ always() }}
@@ -143,16 +153,22 @@ jobs:
 
       - name: Run final Visual Quality 2.0 validation
         if: ${{ success() }}
+        env:
+          BOOK_DEEP_DIVE_EPISODE_ID: ${{ inputs.episode_id }}
         run: |
           set -euo pipefail
           qa_status=0
+          output_dir="book_deep_dive_output"
+          if [[ "${{ inputs.episode_id }}" != "crypto_king" ]]; then
+            output_dir="$output_dir/${{ inputs.episode_id }}"
+          fi
           python -m scripts.visual_quality_2 \
             --pipeline book_deep_dive \
-            --video book_deep_dive_output/book_deep_dive_main.mp4 \
-            --subtitles book_deep_dive_output/book_deep_dive_subs.ass \
-            --frames book_deep_dive_output/visual_qa_frames || qa_status=$?
+            --video "$output_dir/book_deep_dive_main.mp4" \
+            --subtitles "$output_dir/book_deep_dive_subs.ass" \
+            --frames "$output_dir/visual_qa_frames" || qa_status=$?
           if [ -f visual_quality_2_report.json ]; then
-            cp visual_quality_2_report.json book_deep_dive_output/visual_quality_2_report.json
+            cp visual_quality_2_report.json "$output_dir/visual_quality_2_report.json"
           fi
           if [ "$qa_status" -ne 0 ]; then
             exit "$qa_status"
@@ -160,10 +176,15 @@ jobs:
           python - <<'PY'
           import json
           from pathlib import Path
-          report = json.loads(Path("book_deep_dive_output/visual_quality_2_report.json").read_text(encoding="utf-8"))
+          import os
+          output_dir = Path("book_deep_dive_output")
+          episode_id = os.environ.get("BOOK_DEEP_DIVE_EPISODE_ID", "crypto_king")
+          if episode_id != "crypto_king":
+              output_dir = output_dir / episode_id
+          report = json.loads((output_dir / "visual_quality_2_report.json").read_text(encoding="utf-8"))
           if report.get("status") != "passed":
               raise SystemExit("Visual Quality 2.0 未通過，禁止發布")
-          book_qa = json.loads(Path("book_deep_dive_output/BOOK_DEEP_DIVE_QA.json").read_text(encoding="utf-8"))
+          book_qa = json.loads((output_dir / "BOOK_DEEP_DIVE_QA.json").read_text(encoding="utf-8"))
           if book_qa.get("status") != "passed":
               broll = book_qa.get("broll_quality") or {}
               raise SystemExit(f"Book Deep Dive B-roll 品質未達標，禁止發布：{broll}")
@@ -174,11 +195,12 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: book-deep-dive-ep01-${{ github.run_number }}
+          name: book-deep-dive-${{ inputs.episode_id }}-${{ github.run_number }}
           path: |
             BOOK_DEEP_DIVE_SCRIPT.TXT
             BOOK_DEEP_DIVE_RESEARCH.json
             BOOK_DEEP_DIVE_ASSETS.json
+            episodes/${{ inputs.episode_id }}/
             assets/book_deep_dive/
             BOOK_DEEP_DIVE.json
             BOOK_DEEP_DIVE_PRECHECK.json
@@ -192,13 +214,14 @@ jobs:
         env:
           TEST_MODE: 'false'
           ENABLE_YOUTUBE_UPLOAD: 'true'
+          BOOK_DEEP_DIVE_EPISODE_ID: ${{ inputs.episode_id }}
           BOOK_DEEP_DIVE_PRIVACY_STATUS: ${{ inputs.privacy_status }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: |
           set -euo pipefail
-          python scripts/book_deep_dive.py --publish
+          python scripts/book_deep_dive.py --publish --episode-id "${BOOK_DEEP_DIVE_EPISODE_ID}"
 
       - name: Explain skipped YouTube upload
         if: ${{ success() && (inputs.test_mode == true || inputs.enable_youtube_upload != true) }}
@@ -216,15 +239,21 @@ jobs:
         env:
           JOB_STATUS: ${{ job.status }}
           PIPELINE: book_deep_dive
+          BOOK_DEEP_DIVE_EPISODE_ID: ${{ inputs.episode_id }}
         run: |
           python - <<'PY'
           import json, os, traceback
           from pathlib import Path
+          output_dir = Path("book_deep_dive_output")
+          episode_id = os.environ.get("BOOK_DEEP_DIVE_EPISODE_ID", "crypto_king")
+          if episode_id != "crypto_king":
+              output_dir = output_dir / episode_id
           report = {
               "pipeline": "book_deep_dive",
+              "episode_id": episode_id,
               "job_status": os.environ.get("JOB_STATUS"),
               "workflow_log_exists": Path("book_deep_dive_workflow.log").is_file(),
-              "output_files": sorted(p.name for p in Path("book_deep_dive_output").glob("*")) if Path("book_deep_dive_output").is_dir() else [],
+              "output_files": sorted(p.name for p in output_dir.glob("*")) if output_dir.is_dir() else [],
           }
           Path("book_deep_dive_failure_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
           print(json.dumps(report, ensure_ascii=False))
@@ -239,5 +268,6 @@ jobs:
             book_deep_dive_failure_report.json
             book_deep_dive_workflow.log
             book_deep_dive_output/production_render.log
+            book_deep_dive_output/crypto_politics/production_render.log
           if-no-files-found: ignore
           retention-days: 14
