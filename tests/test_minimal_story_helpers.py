@@ -29,7 +29,8 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
         )
         self.assertEqual(codes, [])
         self.assertEqual(len(ignored), 1)
-        self.assertEqual(ignored[0]["reason"], "outside_broll_display_window")
+        self.assertEqual(ignored[0]["reason"], "below_still_threshold_within_broll_window")
+        self.assertEqual(ignored[0]["overlap_seconds"], 4.2)
 
     def test_broll_still_warning_inside_insert_remains_a_hard_recovery_signal(self):
         codes, ignored = build_minimal_story._story_frame_warning_codes(
