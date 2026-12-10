@@ -405,7 +405,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     const headingHeight = headingFontSize * 1.42 + 12;
     const textGap = detail ? 16 : 0;
     const fittedDetail = wrapForBox(detail, innerWidth, detailFontSize, detailMaxLines);
-    const detailLineCount = fittedDetail ? fittedDetail.split('\\n').length : 0;
+    const detailLineCount = fittedDetail ? fittedDetail.split('\n').length : 0;
     const detailHeight = detailLineCount ? detailLineCount * detailFontSize * 1.34 + 12 : 0;
     if (headingHeight + textGap + detailHeight > innerHeight) {
       throw new Error(
@@ -581,9 +581,9 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       .map(item => clean(item.detail || item.value || item.label, 45))
       .filter(Boolean)
       .slice(0, 4);
-    const quoteCopy = [quote, source ? '來源：' + source : ''].filter(Boolean).join('\\n');
+    const quoteCopy = [quote, source ? '來源：' + source : ''].filter(Boolean).join('\n');
     const supportCopy = supporting.length
-      ? supporting.map((item, index) => (index + 1) + '. ' + item).join('\\n')
+      ? supporting.map((item, index) => (index + 1) + '. ' + item).join('\n')
       : clean(body, 180) || '依來源資料交叉核對';
     // Evidence uses dedicated body-copy typography rather than forcing long
     // quotes and four supporting points into the generic heading/detail card.
