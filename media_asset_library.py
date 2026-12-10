@@ -412,7 +412,7 @@ def fetch_pixabay_image(
     keywords, *, orientation="", image_types=("photo",),
     cache_dir="assets/image_cache", exclude_keys=None, exclude_source_ids=None,
 ):
-    """只搜尋 Pixabay 真實照片；候選必須通過 OpenCLIP 語意檢查。"""
+    """優先重用已審核的 Pixabay／Wikimedia 真實照片，再補抓 Pixabay。"""
     queries = [str(keywords)] if isinstance(keywords, str) else list(keywords or [])
     queries = [str(value).strip() for value in queries if str(value).strip()]
     valid_types = ("photo",)
@@ -430,8 +430,20 @@ def fetch_pixabay_image(
                 query, media_type="image", orientation=orientation, count=12,
                 exclude_keys=excluded_keys,
             )
-            if str(item.get("source_id") or "").startswith("pixabay-image:photo:")
-            and str(item.get("source_id") or "") not in excluded_sources
+            if (
+                str(item.get("media_type") or "") == "image"
+                and str(item.get("source_id") or "") not in excluded_sources
+                and (
+                    (
+                        str(item.get("provider") or "").lower() == "pixabay"
+                        and str(item.get("source_id") or "").startswith("pixabay-image:photo:")
+                    )
+                    or (
+                        str(item.get("provider") or "").lower() == "wikimedia commons"
+                        and str(item.get("source_id") or "").startswith("commons:")
+                    )
+                )
+            )
         ]
         for item in cached:
             model_id = "open_clip:ViT-B-32:laion2b_s34b_b79k"

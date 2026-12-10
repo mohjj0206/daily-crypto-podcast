@@ -12,6 +12,11 @@ class CommonsCollectorTests(unittest.TestCase):
         self.assertIsNone(collector._license({"LicenseShortName": {"value": "CC BY-ND 4.0"}}))
         self.assertIsNone(collector._license({"LicenseShortName": {"value": "Unknown"}}))
 
+    def test_license_normalization_accepts_whitespace_and_rejects_nc_nd(self):
+        self.assertEqual(collector._license({"LicenseShortName": {"value": "CC BY 4.0"}}), "CC BY 4.0")
+        self.assertIsNone(collector._license({"LicenseShortName": {"value": "CC BY-NC 4.0"}}))
+        self.assertIsNone(collector._license({"LicenseShortName": {"value": "CC BY-ND 4.0"}}))
+
     def test_search_uses_commons_file_namespace_and_query(self):
         with patch.object(collector, "_api", return_value={"query": {"pages": []}}) as api:
             self.assertEqual(collector.search_commons("Brian Armstrong"), [])

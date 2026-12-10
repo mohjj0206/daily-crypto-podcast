@@ -162,6 +162,32 @@ class MediaAssetLibraryTests(unittest.TestCase):
         self.assertTrue(os.path.isfile(result))
         self.assertTrue(result.lower().endswith(".jpg"))
 
+    def test_wikimedia_commons_photo_is_reused_by_shared_image_fallback(self):
+        image_path = self._video("commons-brian-armstrong.jpg", b"commons-image-bytes")
+        media_asset_library.register_asset_file(
+            image_path, media_type="image", provider="Wikimedia Commons",
+            source_id="commons:12345", title="Brian Armstrong speaking at technology conference",
+            creator="Photographer", source_url="https://commons.wikimedia.org/wiki/File:Brian_Armstrong.jpg",
+            search_query="Brian Armstrong Coinbase",
+            tags="Brian Armstrong Coinbase speaking technology conference",
+            orientation="horizontal", license_name="CC BY 4.0",
+            license_url="https://creativecommons.org/licenses/by/4.0/",
+            license_status="commercial_allowed_with_restrictions",
+            attribution_required=True, auto_reuse=True,
+        )
+        with patch.dict(os.environ, {"PIXABAY_API_KEY": ""}):
+            with patch("media.broll_visual_relevance.score_image_relevance",
+                       return_value={"available": True, "accepted": True, "score": 0.42}):
+                result = media_asset_library.fetch_pixabay_image(
+                    "Brian Armstrong Coinbase", orientation="horizontal"
+                )
+        self.assertEqual(result, os.path.join(self.root, "files", os.path.basename(result)))
+        self.assertTrue(os.path.isfile(result))
+        record = next(item for item in media_asset_library._read_records()
+                      if item.get("source_id") == "commons:12345")
+        self.assertEqual(record["provider"], "Wikimedia Commons")
+        self.assertEqual(record["license"], "CC BY 4.0")
+
     def test_pixabay_image_lookup_reuses_local_image_before_network(self):
         image_path = self._video("bitcoin.jpg", b"image-bytes")
         media_asset_library.register_asset_file(

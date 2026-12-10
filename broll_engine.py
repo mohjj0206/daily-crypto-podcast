@@ -344,14 +344,17 @@ def fetch_pixabay_image_reel(
         for item in _episode_manifest
     ):
         _episode_manifest.append({
-            "provider": "Pixabay",
+            "provider": image_record.get("provider") or "unknown",
             "asset_id": image_id,
             "asset_key": image_record.get("asset_key", ""),
             "asset_type": "image",
             "title": image_record.get("title") or str(keywords),
             "creator": image_record.get("creator") or "",
             "source_url": image_record.get("source_url") or "",
-            "license_url": image_record.get("license_url") or "https://pixabay.com/service/license/",
+            "license": image_record.get("license_name") or image_record.get("license") or "",
+            "license_status": image_record.get("license_status") or "",
+            "attribution_required": bool(image_record.get("attribution_required")),
+            "license_url": image_record.get("license_url") or "",
             "search_query": selected_image_query,
             "orientation": orientation,
             "local_file": os.path.basename(image_path),
@@ -366,7 +369,7 @@ def fetch_pixabay_image_reel(
             _episode_used_ids.add("library:" + str(image_record["asset_key"]))
         _record_query_feedback(learned_query, "selected")
         _audit_broll(
-            "image_selected", provider="Pixabay", query=learned_query,
+            "image_selected", provider=image_record.get("provider") or "unknown", query=learned_query,
             asset_id=image_id, path=os.path.basename(image_path),
         )
     return output
