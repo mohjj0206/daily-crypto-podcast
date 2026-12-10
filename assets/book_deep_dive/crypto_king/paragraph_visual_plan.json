@@ -19,14 +19,21 @@
       "layout": "timeline",
       "visual_title": "貨幣制度與價值演變",
       "slide_content": {
-        "headline": "貨幣制度與價值演變",
+        "headline": "想像一下，你相信一種新貨幣可以不靠銀行運作",
         "points": [
           "歷史節點",
           "制度變化",
           "優勢",
           "限制"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "貨幣",
+          "美元",
+          "機構",
+          "銀行"
+        ],
+        "visual_prompt": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
       "visual_treatment": "original_slide_plus_broll",
@@ -48,14 +55,22 @@
       "layout": "timeline",
       "visual_title": "貨幣制度與價值演變",
       "slide_content": {
-        "headline": "貨幣制度與價值演變",
+        "headline": "這就是今天這本書最有意思的地方",
         "points": [
           "歷史節點",
           "制度變化",
           "優勢",
           "限制"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "貨幣",
+          "比特幣",
+          "監管",
+          "Coinbase",
+          "銀行"
+        ],
+        "visual_prompt": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
       "visual_treatment": "original_slide_plus_broll",
@@ -77,14 +92,19 @@
       "layout": "timeline",
       "visual_title": "貨幣制度與價值演變",
       "slide_content": {
-        "headline": "貨幣制度與價值演變",
+        "headline": "換句話說，這不是「比特幣怎麼漲到今天」的故事，而是「一個反對傳統金融的產業，如何開始需要傳統金融",
         "points": [
           "歷史節點",
           "制度變化",
           "優勢",
           "限制"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "貨幣",
+          "比特幣"
+        ],
+        "visual_prompt": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
       "visual_treatment": "original_slide_plus_broll",
@@ -106,14 +126,19 @@
       "layout": "funnel",
       "visual_title": "市場熱潮與風險檢核",
       "slide_content": {
-        "headline": "市場熱潮與風險檢核",
+        "headline": "今天我們會跟著書中的人物走過創業、衝突、泡沫和寒冬，也會拆解作者透過這些事件呈現的問題：當新技術",
         "points": [
           "敘事與募資",
           "產品驗證",
           "實際使用",
           "風險"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "泡沫",
+          "寒冬"
+        ],
+        "visual_prompt": "cryptocurrency market trading financial charts investment volatility office",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "cryptocurrency market trading financial charts investment volatility office",
       "visual_treatment": "original_slide_plus_broll",
@@ -135,14 +160,19 @@
       "layout": "process_flow",
       "visual_title": "比特幣網路運作流程",
       "slide_content": {
-        "headline": "比特幣網路運作流程",
+        "headline": "先把書的身分交代清楚",
         "points": [
           "交易廣播",
           "節點驗證",
           "區塊打包",
           "工作量證明"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "貨幣",
+          "區塊鏈"
+        ],
+        "visual_prompt": "bitcoin mining ASIC data center blockchain node server network close up",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "bitcoin mining ASIC data center blockchain node server network close up",
       "visual_treatment": "original_slide_plus_broll",
@@ -167,14 +197,22 @@
       "layout": "comparison",
       "visual_title": "華爾街投資入口與金融工具",
       "slide_content": {
-        "headline": "華爾街投資入口與金融工具",
+        "headline": "書名副標題其實已經把故事方向講出來了：一家新創公司，試圖把加密貨幣從矽谷帶到華爾街",
         "points": [
           "直接持幣",
           "ETF／期貨",
           "託管關係",
           "權利與風險"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "貨幣",
+          "華爾街",
+          "監管",
+          "Coinbase",
+          "銀行"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
       "visual_treatment": "original_slide_plus_broll",
@@ -196,14 +234,22 @@
       "layout": "stakeholder_map",
       "visual_title": "加密產業與制度關係",
       "slide_content": {
-        "headline": "加密產業與制度關係",
+        "headline": "它的篇章不是單純按照「比特幣、以太坊、ICO、監管」排列知識點，而是分成三個階段：第一部分從地下",
         "points": [
           "公司",
           "使用者",
           "銀行／託管",
           "監管機關"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "比特幣",
+          "監管",
+          "ICO",
+          "泡沫",
+          "寒冬"
+        ],
+        "visual_prompt": "technology startup office meeting New York Wall Street bank compliance courthouse",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
       "visual_treatment": "original_slide_plus_broll",
@@ -225,14 +271,18 @@
       "layout": "stakeholder_map",
       "visual_title": "加密產業與制度關係",
       "slide_content": {
-        "headline": "加密產業與制度關係",
+        "headline": "所以讀這本書，不要只把它當成 Coinbase 的成功傳記",
         "points": [
           "公司",
           "使用者",
           "銀行／託管",
           "監管機關"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "Coinbase"
+        ],
+        "visual_prompt": "technology startup office meeting New York Wall Street bank compliance courthouse",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
       "visual_treatment": "original_slide_plus_broll",
@@ -254,14 +304,19 @@
       "layout": "security_checklist",
       "visual_title": "錢包與資產控制權",
       "slide_content": {
-        "headline": "錢包與資產控制權",
+        "headline": "這本書適合想理解加密產業早期歷史、Coinbase 創業過程，以及科技新創如何面對金融制度的讀者",
         "points": [
           "控制權",
           "備份",
           "簽章",
           "常見風險"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "監管",
+          "Coinbase"
+        ],
+        "visual_prompt": "hardware cryptocurrency wallet secure seed phrase desk cybersecurity closeup",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "hardware cryptocurrency wallet secure seed phrase desk cybersecurity closeup",
       "visual_treatment": "original_slide_plus_broll",
@@ -283,14 +338,21 @@
       "layout": "stakeholder_map",
       "visual_title": "加密產業與制度關係",
       "slide_content": {
-        "headline": "加密產業與制度關係",
+        "headline": "故事的起點，是比特幣提出的那個大膽承諾：價值可以在網路上點對點移動，不必先經過銀行批准",
         "points": [
           "公司",
           "使用者",
           "銀行／託管",
           "監管機關"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "比特幣",
+          "點對點",
+          "機構",
+          "銀行"
+        ],
+        "visual_prompt": "technology startup office meeting New York Wall Street bank compliance courthouse",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
       "visual_treatment": "original_slide_plus_broll",
@@ -314,14 +376,21 @@
       "layout": "security_checklist",
       "visual_title": "錢包與資產控制權",
       "slide_content": {
-        "headline": "錢包與資產控制權",
+        "headline": "但理想碰到生活，問題馬上出現",
         "points": [
           "控制權",
           "備份",
           "簽章",
           "常見風險"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "比特幣",
+          "白皮書",
+          "私鑰",
+          "銀行"
+        ],
+        "visual_prompt": "hardware cryptocurrency wallet secure seed phrase desk cybersecurity closeup",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "hardware cryptocurrency wallet secure seed phrase desk cybersecurity closeup",
       "visual_treatment": "original_slide_plus_broll",
@@ -345,14 +414,19 @@
       "layout": "stakeholder_map",
       "visual_title": "加密產業與制度關係",
       "slide_content": {
-        "headline": "加密產業與制度關係",
+        "headline": "這就是 Coinbase 出現的市場空隙",
         "points": [
           "公司",
           "使用者",
           "銀行／託管",
           "監管機關"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "比特幣",
+          "Coinbase"
+        ],
+        "visual_prompt": "technology startup office meeting New York Wall Street bank compliance courthouse",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
       "visual_treatment": "original_slide_plus_broll",
@@ -374,14 +448,18 @@
       "layout": "stakeholder_map",
       "visual_title": "加密產業與制度關係",
       "slide_content": {
-        "headline": "加密產業與制度關係",
+        "headline": "作者把這段創業歷程寫成一連串現實考驗",
         "points": [
           "公司",
           "使用者",
           "銀行／託管",
           "監管機關"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "銀行"
+        ],
+        "visual_prompt": "technology startup office meeting New York Wall Street bank compliance courthouse",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
       "visual_treatment": "original_slide_plus_broll",
@@ -403,14 +481,18 @@
       "layout": "evidence",
       "visual_title": "比特幣資產定位",
       "slide_content": {
-        "headline": "比特幣資產定位",
+        "headline": "所以第一個值得記住的論點是：新技術不會只靠技術本身普及",
         "points": [
           "固定供給",
           "可轉移性",
           "市場需求",
           "反方風險"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "比特幣"
+        ],
+        "visual_prompt": "bitcoin physical coin digital gold gold bullion cryptocurrency closeup",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "bitcoin physical coin digital gold gold bullion cryptocurrency closeup",
       "visual_treatment": "broll_plus_original_slide",
@@ -432,14 +514,19 @@
       "layout": "stakeholder_map",
       "visual_title": "加密產業與制度關係",
       "slide_content": {
-        "headline": "加密產業與制度關係",
+        "headline": "這裡也埋下整本書的第一個矛盾：Coinbase 越成功，就越可能成為加密世界裡新的中心",
         "points": [
           "公司",
           "使用者",
           "銀行／託管",
           "監管機關"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "比特幣",
+          "Coinbase"
+        ],
+        "visual_prompt": "technology startup office meeting New York Wall Street bank compliance courthouse",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
       "visual_treatment": "original_slide_plus_broll",
@@ -461,14 +548,18 @@
       "layout": "stakeholder_map",
       "visual_title": "加密產業與制度關係",
       "slide_content": {
-        "headline": "加密產業與制度關係",
+        "headline": "接著看 Brian Armstrong 和 Coinbase 的創業選擇",
         "points": [
           "公司",
           "使用者",
           "銀行／託管",
           "監管機關"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "Coinbase"
+        ],
+        "visual_prompt": "technology startup office meeting New York Wall Street bank compliance courthouse",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
       "visual_treatment": "original_slide_plus_broll",
@@ -490,14 +581,20 @@
       "layout": "stakeholder_map",
       "visual_title": "加密產業與制度關係",
       "slide_content": {
-        "headline": "加密產業與制度關係",
+        "headline": "這裡有一個很容易被忽略的商業現實",
         "points": [
           "公司",
           "使用者",
           "銀行／託管",
           "監管機關"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "風險",
+          "監管",
+          "銀行"
+        ],
+        "visual_prompt": "technology startup office meeting New York Wall Street bank compliance courthouse",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
       "visual_treatment": "original_slide_plus_broll",
@@ -521,14 +618,18 @@
       "layout": "decision_framework",
       "visual_title": "長期投資與風險管理",
       "slide_content": {
-        "headline": "長期投資與風險管理",
+        "headline": "作者的敘事也讓我們看到，公司內部不會永遠只有一種聲音",
         "points": [
           "投資假設",
           "波動承受度",
           "部位管理",
           "檢核指標"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "風險"
+        ],
+        "visual_prompt": "financial portfolio risk management analyst reviewing charts investment planning",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "financial portfolio risk management analyst reviewing charts investment planning",
       "visual_treatment": "original_slide",
@@ -552,14 +653,18 @@
       "layout": "stakeholder_map",
       "visual_title": "加密產業與制度關係",
       "slide_content": {
-        "headline": "加密產業與制度關係",
+        "headline": "書中第一部分以「從公開秘密到內戰」為題，後面接著「撞破高牆」、「破產危機」、「艱難時刻」和「內戰",
         "points": [
           "公司",
           "使用者",
           "銀行／託管",
           "監管機關"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "監管"
+        ],
+        "visual_prompt": "technology startup office meeting New York Wall Street bank compliance courthouse",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
       "visual_treatment": "original_slide_plus_broll",
@@ -581,14 +686,18 @@
       "layout": "stakeholder_map",
       "visual_title": "加密產業與制度關係",
       "slide_content": {
-        "headline": "加密產業與制度關係",
+        "headline": "這裡可以帶走第二個觀點：創業公司的使命，會在規模擴大後受到考驗",
         "points": [
           "公司",
           "使用者",
           "銀行／託管",
           "監管機關"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "監管"
+        ],
+        "visual_prompt": "technology startup office meeting New York Wall Street bank compliance courthouse",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
       "visual_treatment": "original_slide_plus_broll",
@@ -610,14 +719,16 @@
       "layout": "stakeholder_map",
       "visual_title": "加密產業與制度關係",
       "slide_content": {
-        "headline": "加密產業與制度關係",
+        "headline": "本汪想追問：如果一家公司為了服務更多人，必須接受更多規則、建立更多控制，這算不算背叛去中心化",
         "points": [
           "公司",
           "使用者",
           "銀行／託管",
           "監管機關"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [],
+        "visual_prompt": "technology startup office meeting New York Wall Street bank compliance courthouse",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
       "visual_treatment": "original_slide_plus_broll",
@@ -639,14 +750,16 @@
       "layout": "security_checklist",
       "visual_title": "錢包與資產控制權",
       "slide_content": {
-        "headline": "錢包與資產控制權",
+        "headline": "這就是這本書比一般企業成功學更值得看的地方：它讓你看見一個新產業的制度，是在具體的商業決策和內部",
         "points": [
           "控制權",
           "備份",
           "簽章",
           "常見風險"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [],
+        "visual_prompt": "hardware cryptocurrency wallet secure seed phrase desk cybersecurity closeup",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "hardware cryptocurrency wallet secure seed phrase desk cybersecurity closeup",
       "visual_treatment": "original_slide_plus_broll",
@@ -668,14 +781,22 @@
       "layout": "comparison",
       "visual_title": "華爾街投資入口與金融工具",
       "slide_content": {
-        "headline": "華爾街投資入口與金融工具",
+        "headline": "當 Coinbase 開始擴大規模，故事就不再只發生在矽谷",
         "points": [
           "直接持幣",
           "ETF／期貨",
           "託管關係",
           "權利與風險"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "貨幣",
+          "華爾街",
+          "機構",
+          "風險",
+          "Coinbase"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
       "visual_treatment": "original_slide_plus_broll",
@@ -699,14 +820,21 @@
       "layout": "comparison",
       "visual_title": "華爾街投資入口與金融工具",
       "slide_content": {
-        "headline": "華爾街投資入口與金融工具",
+        "headline": "書中第二部分有一個很有畫面感的轉折，章節直接叫做「華爾街來敲門」",
         "points": [
           "直接持幣",
           "ETF／期貨",
           "託管關係",
           "權利與風險"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "華爾街",
+          "機構",
+          "風險",
+          "Coinbase"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
       "visual_treatment": "original_slide_plus_broll",
@@ -730,14 +858,18 @@
       "layout": "comparison",
       "visual_title": "華爾街投資入口與金融工具",
       "slide_content": {
-        "headline": "華爾街投資入口與金融工具",
+        "headline": "這種碰撞不是誰比較先進，而是雙方對失敗的定義不同",
         "points": [
           "直接持幣",
           "ETF／期貨",
           "託管關係",
           "權利與風險"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "機構"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
       "visual_treatment": "original_slide_plus_broll",
@@ -759,14 +891,20 @@
       "layout": "stakeholder_map",
       "visual_title": "加密產業與制度關係",
       "slide_content": {
-        "headline": "加密產業與制度關係",
+        "headline": "書中也把鏡頭放在 Coinbase 的專業交易服務和機構客戶",
         "points": [
           "公司",
           "使用者",
           "銀行／託管",
           "監管機關"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "比特幣",
+          "機構",
+          "Coinbase"
+        ],
+        "visual_prompt": "technology startup office meeting New York Wall Street bank compliance courthouse",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
       "visual_treatment": "original_slide_plus_broll",
@@ -788,14 +926,20 @@
       "layout": "comparison",
       "visual_title": "華爾街投資入口與金融工具",
       "slide_content": {
-        "headline": "華爾街投資入口與金融工具",
+        "headline": "所以這一幕的關鍵不是「華爾街終於承認比特幣」，而是加密公司開始發現，要讓機構使用自己的服務，就必",
         "points": [
           "直接持幣",
           "ETF／期貨",
           "託管關係",
           "權利與風險"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "比特幣",
+          "華爾街",
+          "機構"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
       "visual_treatment": "original_slide_plus_broll",
@@ -817,14 +961,19 @@
       "layout": "process_flow",
       "visual_title": "比特幣網路運作流程",
       "slide_content": {
-        "headline": "比特幣網路運作流程",
+        "headline": "這帶出第三個觀點：金融創新不只是在舊系統外面蓋一套新系統，也可能是新舊系統彼此改造",
         "points": [
           "交易廣播",
           "節點驗證",
           "區塊打包",
           "工作量證明"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "區塊鏈",
+          "機構"
+        ],
+        "visual_prompt": "bitcoin mining ASIC data center blockchain node server network close up",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "bitcoin mining ASIC data center blockchain node server network close up",
       "visual_treatment": "original_slide_plus_broll",
@@ -846,14 +995,21 @@
       "layout": "process_flow",
       "visual_title": "比特幣網路運作流程",
       "slide_content": {
-        "headline": "比特幣網路運作流程",
+        "headline": "接下來，市場不再只有比特幣",
         "points": [
           "交易廣播",
           "節點驗證",
           "區塊打包",
           "工作量證明"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "貨幣",
+          "比特幣",
+          "區塊鏈",
+          "募資"
+        ],
+        "visual_prompt": "bitcoin mining ASIC data center blockchain node server network close up",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "bitcoin mining ASIC data center blockchain node server network close up",
       "visual_treatment": "original_slide_plus_broll",
@@ -877,14 +1033,20 @@
       "layout": "funnel",
       "visual_title": "市場熱潮與風險檢核",
       "slide_content": {
-        "headline": "市場熱潮與風險檢核",
+        "headline": "但市場故事變大，投機也會跟著變大",
         "points": [
           "敘事與募資",
           "產品驗證",
           "實際使用",
           "風險"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "白皮書",
+          "ICO",
+          "募資"
+        ],
+        "visual_prompt": "cryptocurrency market trading financial charts investment volatility office",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "cryptocurrency market trading financial charts investment volatility office",
       "visual_treatment": "original_slide_plus_broll",
@@ -908,14 +1070,19 @@
       "layout": "process_flow",
       "visual_title": "比特幣網路運作流程",
       "slide_content": {
-        "headline": "比特幣網路運作流程",
+        "headline": "作者把這一段命名為「Initial Coin Insanity」，也就是代幣發行狂熱",
         "points": [
           "交易廣播",
           "節點驗證",
           "區塊打包",
           "工作量證明"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "白皮書",
+          "區塊鏈"
+        ],
+        "visual_prompt": "bitcoin mining ASIC data center blockchain node server network close up",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "bitcoin mining ASIC data center blockchain node server network close up",
       "visual_treatment": "original_slide_plus_broll",
@@ -937,14 +1104,19 @@
       "layout": "funnel",
       "visual_title": "市場熱潮與風險檢核",
       "slide_content": {
-        "headline": "市場熱潮與風險檢核",
+        "headline": "這裡我要特別提醒：不是所有 ICO 都是詐騙，也不是所有代幣專案都沒有技術價值",
         "points": [
           "敘事與募資",
           "產品驗證",
           "實際使用",
           "風險"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "ICO",
+          "募資"
+        ],
+        "visual_prompt": "cryptocurrency market trading financial charts investment volatility office",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "cryptocurrency market trading financial charts investment volatility office",
       "visual_treatment": "original_slide_plus_broll",
@@ -966,14 +1138,18 @@
       "layout": "funnel",
       "visual_title": "市場熱潮與風險檢核",
       "slide_content": {
-        "headline": "市場熱潮與風險檢核",
+        "headline": "書的第二部分把「繁榮、泡沫、崩跌」放在同一個敘事裡，因為作者要我們看到它們不是三件無關的事",
         "points": [
           "敘事與募資",
           "產品驗證",
           "實際使用",
           "風險"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "泡沫"
+        ],
+        "visual_prompt": "cryptocurrency market trading financial charts investment volatility office",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "cryptocurrency market trading financial charts investment volatility office",
       "visual_treatment": "original_slide_plus_broll",
@@ -995,14 +1171,19 @@
       "layout": "stakeholder_map",
       "visual_title": "加密產業與制度關係",
       "slide_content": {
-        "headline": "加密產業與制度關係",
+        "headline": "對 Coinbase 來說，這種市場週期也不是旁觀者的故事",
         "points": [
           "公司",
           "使用者",
           "銀行／託管",
           "監管機關"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "Coinbase",
+          "寒冬"
+        ],
+        "visual_prompt": "technology startup office meeting New York Wall Street bank compliance courthouse",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
       "visual_treatment": "original_slide_plus_broll",
@@ -1024,14 +1205,16 @@
       "layout": "funnel",
       "visual_title": "市場熱潮與風險檢核",
       "slide_content": {
-        "headline": "市場熱潮與風險檢核",
+        "headline": "所以第四個觀點是：技術有前景，不等於每個商業模式都有前景",
         "points": [
           "敘事與募資",
           "產品驗證",
           "實際使用",
           "風險"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency market trading financial charts investment volatility office",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "cryptocurrency market trading financial charts investment volatility office",
       "visual_treatment": "original_slide_plus_broll",
@@ -1053,14 +1236,20 @@
       "layout": "stakeholder_map",
       "visual_title": "加密產業與制度關係",
       "slide_content": {
-        "headline": "加密產業與制度關係",
+        "headline": "當市場規模變大，監管者就不可能只站在場外看",
         "points": [
           "公司",
           "使用者",
           "銀行／託管",
           "監管機關"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "比特幣",
+          "風險",
+          "監管"
+        ],
+        "visual_prompt": "technology startup office meeting New York Wall Street bank compliance courthouse",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
       "visual_treatment": "original_slide_plus_broll",
@@ -1084,14 +1273,20 @@
       "layout": "stakeholder_map",
       "visual_title": "加密產業與制度關係",
       "slide_content": {
-        "headline": "加密產業與制度關係",
+        "headline": "書中有一個章節叫「Uncle Sam Comes Calling」，意思就是政府機關開始正式敲門",
         "points": [
           "公司",
           "使用者",
           "銀行／託管",
           "監管機關"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "機構",
+          "監管",
+          "銀行"
+        ],
+        "visual_prompt": "technology startup office meeting New York Wall Street bank compliance courthouse",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
       "visual_treatment": "original_slide_plus_broll",
@@ -1115,14 +1310,19 @@
       "layout": "stakeholder_map",
       "visual_title": "加密產業與制度關係",
       "slide_content": {
-        "headline": "加密產業與制度關係",
+        "headline": "加密產業常批評規則不清楚、舊法規不適合新技術，這些批評有值得討論的地方",
         "points": [
           "公司",
           "使用者",
           "銀行／託管",
           "監管機關"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "風險",
+          "監管"
+        ],
+        "visual_prompt": "technology startup office meeting New York Wall Street bank compliance courthouse",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
       "visual_treatment": "original_slide_plus_broll",
@@ -1144,14 +1344,21 @@
       "layout": "stakeholder_map",
       "visual_title": "加密產業與制度關係",
       "slide_content": {
-        "headline": "加密產業與制度關係",
+        "headline": "這裡也要回到書中的另一個主題：信任",
         "points": [
           "公司",
           "使用者",
           "銀行／託管",
           "監管機關"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "比特幣",
+          "機構",
+          "監管",
+          "銀行"
+        ],
+        "visual_prompt": "technology startup office meeting New York Wall Street bank compliance courthouse",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
       "visual_treatment": "original_slide_plus_broll",
@@ -1173,14 +1380,21 @@
       "layout": "comparison",
       "visual_title": "華爾街投資入口與金融工具",
       "slide_content": {
-        "headline": "華爾街投資入口與金融工具",
+        "headline": "那麼，中心化平台是不是違背加密貨幣精神",
         "points": [
           "直接持幣",
           "ETF／期貨",
           "託管關係",
           "權利與風險"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "貨幣",
+          "私鑰",
+          "託管",
+          "風險"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
       "visual_treatment": "original_slide_plus_broll",
@@ -1202,14 +1416,19 @@
       "layout": "stakeholder_map",
       "visual_title": "加密產業與制度關係",
       "slide_content": {
-        "headline": "加密產業與制度關係",
+        "headline": "這也是作者把創業故事寫成產業故事的原因",
         "points": [
           "公司",
           "使用者",
           "銀行／託管",
           "監管機關"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "機構",
+          "Coinbase"
+        ],
+        "visual_prompt": "technology startup office meeting New York Wall Street bank compliance courthouse",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
       "visual_treatment": "original_slide_plus_broll",
@@ -1231,14 +1450,19 @@
       "layout": "funnel",
       "visual_title": "市場熱潮與風險檢核",
       "slide_content": {
-        "headline": "市場熱潮與風險檢核",
+        "headline": "書的最後一部分叫做「從加密寒冬走向加密未來」",
         "points": [
           "敘事與募資",
           "產品驗證",
           "實際使用",
           "風險"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "泡沫",
+          "寒冬"
+        ],
+        "visual_prompt": "cryptocurrency market trading financial charts investment volatility office",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "cryptocurrency market trading financial charts investment volatility office",
       "visual_treatment": "original_slide_plus_broll",
@@ -1260,14 +1484,19 @@
       "layout": "process_flow",
       "visual_title": "比特幣網路運作流程",
       "slide_content": {
-        "headline": "比特幣網路運作流程",
+        "headline": "這時候，產業內部的權力關係也會重新洗牌",
         "points": [
           "交易廣播",
           "節點驗證",
           "區塊打包",
           "工作量證明"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "機構",
+          "寒冬"
+        ],
+        "visual_prompt": "bitcoin mining ASIC data center blockchain node server network close up",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "bitcoin mining ASIC data center blockchain node server network close up",
       "visual_treatment": "original_slide_plus_broll",
@@ -1289,14 +1518,23 @@
       "layout": "process_flow",
       "visual_title": "比特幣網路運作流程",
       "slide_content": {
-        "headline": "比特幣網路運作流程",
+        "headline": "作者在書末把視角拉回「金融的未來」",
         "points": [
           "交易廣播",
           "節點驗證",
           "區塊打包",
           "工作量證明"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "貨幣",
+          "比特幣",
+          "區塊鏈",
+          "託管",
+          "銀行",
+          "泡沫"
+        ],
+        "visual_prompt": "bitcoin mining ASIC data center blockchain node server network close up",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "bitcoin mining ASIC data center blockchain node server network close up",
       "visual_treatment": "original_slide_plus_broll",
@@ -1321,14 +1559,22 @@
       "layout": "process_flow",
       "visual_title": "比特幣網路運作流程",
       "slide_content": {
-        "headline": "比特幣網路運作流程",
+        "headline": "出版後的歷史也提供一個重要註腳：Coinbase 在二零二一年四月於 Nasdaq 直接上市",
         "points": [
           "交易廣播",
           "節點驗證",
           "區塊打包",
           "工作量證明"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "貨幣",
+          "節點",
+          "華爾街",
+          "監管",
+          "Coinbase"
+        ],
+        "visual_prompt": "bitcoin mining ASIC data center blockchain node server network close up",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "bitcoin mining ASIC data center blockchain node server network close up",
       "visual_treatment": "original_slide_plus_broll",
@@ -1352,14 +1598,18 @@
       "layout": "timeline",
       "visual_title": "貨幣制度與價值演變",
       "slide_content": {
-        "headline": "貨幣制度與價值演變",
+        "headline": "如果把全書濃縮成一句話，我會說：加密貨幣的歷史，不只是新技術如何挑戰舊金融，也是新創公司如何在追",
         "points": [
           "歷史節點",
           "制度變化",
           "優勢",
           "限制"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "貨幣"
+        ],
+        "visual_prompt": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
       "visual_treatment": "original_slide_plus_broll",
@@ -1383,14 +1633,18 @@
       "layout": "stakeholder_map",
       "visual_title": "加密產業與制度關係",
       "slide_content": {
-        "headline": "加密產業與制度關係",
+        "headline": "而這也是讀完這本書，我認為最值得帶走的三個問題",
         "points": [
           "公司",
           "使用者",
           "銀行／託管",
           "監管機關"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "Coinbase"
+        ],
+        "visual_prompt": "technology startup office meeting New York Wall Street bank compliance courthouse",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
       "visual_treatment": "original_slide_plus_broll",
@@ -1412,14 +1666,19 @@
       "layout": "stakeholder_map",
       "visual_title": "加密產業與制度關係",
       "slide_content": {
-        "headline": "加密產業與制度關係",
+        "headline": "最後給這本書一個定位",
         "points": [
           "公司",
           "使用者",
           "銀行／託管",
           "監管機關"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "監管",
+          "Coinbase"
+        ],
+        "visual_prompt": "technology startup office meeting New York Wall Street bank compliance courthouse",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
       "visual_treatment": "original_slide_plus_broll",
@@ -1441,14 +1700,19 @@
       "layout": "timeline",
       "visual_title": "貨幣制度與價值演變",
       "slide_content": {
-        "headline": "貨幣制度與價值演變",
+        "headline": "如果你是剛接觸加密貨幣，這本書能幫你理解產業早期為什麼會出現 Coinbase，以及一般人如何從",
         "points": [
           "歷史節點",
           "制度變化",
           "優勢",
           "限制"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "貨幣",
+          "Coinbase"
+        ],
+        "visual_prompt": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
       "visual_treatment": "original_slide_plus_broll",
@@ -1470,14 +1734,18 @@
       "layout": "stakeholder_map",
       "visual_title": "加密產業與制度關係",
       "slide_content": {
-        "headline": "加密產業與制度關係",
+        "headline": "本喵的讀後提醒是：不要只記得誰在牛市賺到錢，也要記得誰在寒冬裡還願意把產品做好",
         "points": [
           "公司",
           "使用者",
           "銀行／託管",
           "監管機關"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "寒冬"
+        ],
+        "visual_prompt": "technology startup office meeting New York Wall Street bank compliance courthouse",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
       "visual_treatment": "original_slide_plus_broll",
@@ -1499,14 +1767,19 @@
       "layout": "timeline",
       "visual_title": "貨幣制度與價值演變",
       "slide_content": {
-        "headline": "貨幣制度與價值演變",
+        "headline": "那今天就把問題留給大家：你認為加密貨幣走向主流，最大的代價是什麼",
         "points": [
           "歷史節點",
           "制度變化",
           "優勢",
           "限制"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [
+          "貨幣",
+          "監管"
+        ],
+        "visual_prompt": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
       "visual_treatment": "original_slide_plus_broll",
@@ -1528,14 +1801,16 @@
       "layout": "stakeholder_map",
       "visual_title": "加密產業與制度關係",
       "slide_content": {
-        "headline": "加密產業與制度關係",
+        "headline": "如果你喜歡這種把一本書講成一段產業故事、再從故事裡拆出觀點的深度分享，記得按讚、訂閱《幣看深潛》",
         "points": [
           "公司",
           "使用者",
           "銀行／託管",
           "監管機關"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [],
+        "visual_prompt": "technology startup office meeting New York Wall Street bank compliance courthouse",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
       "visual_treatment": "original_slide_plus_broll",
@@ -1557,14 +1832,16 @@
       "layout": "funnel",
       "visual_title": "市場熱潮與風險檢核",
       "slide_content": {
-        "headline": "市場熱潮與風險檢核",
+        "headline": "這裡是《幣看深潛》，我是比特汪",
         "points": [
           "敘事與募資",
           "產品驗證",
           "實際使用",
           "風險"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency market trading financial charts investment volatility office",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "cryptocurrency market trading financial charts investment volatility office",
       "visual_treatment": "original_slide_plus_broll",
@@ -1586,14 +1863,16 @@
       "layout": "risk_matrix",
       "visual_title": "密碼學安全與量子風險",
       "slide_content": {
-        "headline": "密碼學安全與量子風險",
+        "headline": "我是以太喵",
         "points": [
           "攻擊條件",
           "受影響的密碼學",
           "遷移狀態",
           "不可誇大的結論"
         ],
-        "source_note": "圖卡數據須以本集研究檔可追溯來源為準；不得補造數字或將推論寫成事實。"
+        "key_terms": [],
+        "visual_prompt": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
       },
       "broll_query": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
       "visual_treatment": "original_slide_plus_broll",
@@ -1601,5 +1880,8 @@
       "asset_status": "visual_plan_only",
       "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
     }
-  ]
+  ],
+  "asset_count": 16,
+  "paragraphs_with_existing_asset_anchors": 14,
+  "paragraphs_with_visual_plan_only": 40
 }
