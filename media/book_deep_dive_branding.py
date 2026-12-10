@@ -167,7 +167,7 @@ def _prepare_matching_outro_music(root: Path, branding: Path, ffmpeg: str = "ffm
     ], check=True)
     listing = branding / "book_deep_dive_outro_audio.txt"
     listing.write_text(
-        f"file '{pause.as_posix()}'\\nfile '{music.as_posix()}'\\n",
+        f"file '{pause.as_posix()}'\nfile '{music.as_posix()}'\n",
         encoding="utf-8",
     )
     subprocess.run([
