@@ -91,6 +91,13 @@ class VisualDirectorTests(unittest.TestCase):
         self.assertIn("studio_visual_eligible", source)
         self.assertIn('"composition": slide_composition', source)
 
+    def test_repeated_narrative_roles_receive_different_camera_moves(self):
+        motions = [
+            build_scene_visual_direction({"big": "開場", "narrative_role": "hook"}, index, 3)["motion"]
+            for index in range(3)
+        ]
+        self.assertEqual(len(set(motions)), 3)
+
     def test_visual_director_assigns_multiple_media_compositions(self):
         scenes = [
             {"big": "時間演進", "events": [{"date": "2024"}, {"date": "2025"}]},
