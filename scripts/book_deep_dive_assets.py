@@ -155,8 +155,11 @@ def apply_manual_image_assets(
             if anchor_key in seen_anchors:
                 raise ValueError(f"同一幕不可重複使用相同旁白錨點：{asset_id}")
             seen_anchors.add(anchor_key)
-        if not 0.5 <= duration <= 3600:
-            raise ValueError(f"素材 {asset_id} duration_seconds 必須介於 0.5～3600 秒")
+        max_duration = 3600 if pipeline == "book_deep_dive" else 180
+        if not 0.5 <= duration <= max_duration:
+            raise ValueError(
+                f"素材 {asset_id} duration_seconds 必須介於 0.5～{max_duration} 秒"
+            )
         if start_seconds is not None and not 0 <= start_seconds <= 1800:
             raise ValueError(f"素材 {asset_id} start_seconds 必須介於 0～1800 秒")
         if media_type == "image" and (source_start > 0 or source_end is not None):
