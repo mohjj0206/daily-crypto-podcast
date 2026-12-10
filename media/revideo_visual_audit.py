@@ -14,6 +14,9 @@ import tempfile
 # Preserve raw detections for diagnostics, but require stronger evidence before
 # a pixel coordinate can hard-fail a production slide.
 OCR_METRIC_MIN_CONFIDENCE = 35.0
+# Typography decisions need stronger OCR evidence than text-presence diagnostics.
+# Low-confidence fragments remain visible in diagnostics but cannot fail a slide.
+OCR_TYPOGRAPHY_MIN_CONFIDENCE = 75.0
 OCR_EDGE_MIN_CONFIDENCE = 75.0
 
 
@@ -109,7 +112,7 @@ def audit_revideo_pixels(video_path, duration_seconds, *, media_role="native",
                 # separators and antialiasing fragments as 4-8px "words".
                 # Preserve those detections in ocr_text_items for diagnostics,
                 # but do not treat sub-10px fragments as actual typography.
-                if box_height >= 10:
+                if confidence >= OCR_TYPOGRAPHY_MIN_CONFIDENCE and box_height >= 10:
                     heights.append(box_height)
             if (
                 confidence >= OCR_EDGE_MIN_CONFIDENCE
@@ -141,7 +144,7 @@ def audit_revideo_pixels(video_path, duration_seconds, *, media_role="native",
                     x2, y2 = x1 + int(row["width"]), y1 + int(row["height"])
                 except (TypeError, ValueError, KeyError):
                     continue
-                if confidence >= OCR_METRIC_MIN_CONFIDENCE and x2 > x1 and y2 > y1:
+                if confidence >= OCR_TYPOGRAPHY_MIN_CONFIDENCE and x2 > x1 and y2 > y1:
                     frame_boxes.append((x1, y1, x2, y2, (row.get("text") or "").strip()))
             for i, first in enumerate(frame_boxes):
                 for second in frame_boxes[i + 1:]:
