@@ -121,7 +121,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       : mediaComposition === 'top_band'
         ? {x: 0, y: -235, width: 1920, height: 500, textX: 0, textY: 275, textWidth: 1500, textHeight: 170}
         : mediaComposition === 'lower_band'
-          ? {x: 0, y: 10, width: 1920, height: 620, textX: 0, textY: 350, textWidth: 1500, textHeight: 150}
+          ? {x: 0, y: -120, width: 1920, height: 480, textX: 0, textY: 350, textWidth: 1500, textHeight: 150}
           : mediaComposition === 'inset'
             ? {x: 250, y: 30, width: 1160, height: 700, textX: -540, textY: 40, textWidth: 650, textHeight: 360}
             : {x: 0, y: 0, width: 1920, height: 1080, textX: -600, textY: 175, textWidth: 1040, textHeight: 150};
@@ -634,14 +634,16 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   } else if (cameraTarget && cameraMotion === 'slow_zoom_out') {
     cameraJobs.push(cameraTarget.scale(1.0, duration));
   } else if (cameraTarget && cameraMotion === 'pan_left') {
-    cameraJobs.push(cameraTarget.x(-32, duration));
+    cameraJobs.push(cameraTarget.x(brollFrame.x - 32, duration));
   } else if (cameraTarget && cameraMotion === 'pan_right') {
-    cameraJobs.push(cameraTarget.x(32, duration));
+    cameraJobs.push(cameraTarget.x(brollFrame.x + 32, duration));
   } else if (cameraTarget && cameraMotion === 'pan_up') {
-    cameraJobs.push(cameraTarget.y(-24, duration));
+    cameraJobs.push(cameraTarget.y(brollFrame.y - 24, duration));
+  } else if (cameraTarget && cameraMotion === 'pan_down') {
+    cameraJobs.push(cameraTarget.y(brollFrame.y + 24, duration));
   } else if (cameraTarget && cameraMotion === 'parallax') {
     cameraJobs.push(cameraTarget.scale(1.08, duration));
-    cameraJobs.push(cameraTarget.x(-18, duration));
+    cameraJobs.push(cameraTarget.x(brollFrame.x - 18, duration));
   }
   const suppliedTimes = (scene.revealTimestamps || []).map(Number).filter(Number.isFinite);
   const latestStart = Math.max(0, duration - cardDuration);
