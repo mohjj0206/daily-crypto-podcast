@@ -1,0 +1,3882 @@
+{
+  "schema_version": 1,
+  "episode_id": "crypto_politics",
+  "source_script": "episodes/crypto_politics/BOOK_DEEP_DIVE_SCRIPT.TXT",
+  "paragraph_count": 109,
+  "coverage_policy": "Every host narration paragraph has one assigned visual treatment. Planned slides are not represented as downloaded stock media. B-roll candidates require retrieval, preview and license checks before approval.",
+  "records": [
+    {
+      "id": "crypto_politics_c0_p01",
+      "episode_id": "crypto_politics",
+      "chapter": 0,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 1,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "歡迎回到《幣看深潛》好書拆解室。上一集我們從 Coinbase 的創業故事，看見加密貨幣怎麼從矽谷走進華爾街。這一集，我們換一個角度，不先問哪家公司會成功，也不先問比特幣明天漲還是跌，而是直接走進傳統金融圈的腦袋：華爾街",
+      "narration_text": "歡迎回到《幣看深潛》好書拆解室。上一集我們從 Coinbase 的創業故事，看見加密貨幣怎麼從矽谷走進華爾街。這一集，我們換一個角度，不先問哪家公司會成功，也不先問比特幣明天漲還是跌，而是直接走進傳統金融圈的腦袋：華爾街到底怎麼理解比特幣？它為什麼從一個被很多人當成網路玩具的東西，逐漸變成投資組合裡需要被認真討論的資產？",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "歡迎回到《幣看深潛》好書拆解室",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "貨幣",
+          "比特幣",
+          "華爾街",
+          "Coinbase",
+          "投資組合"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c0_p02",
+      "episode_id": "crypto_politics",
+      "chapter": 0,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 2,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "今天的選書是《比特幣從頭學》，作者安東尼・史卡拉穆奇，天橋資本創辦人，曾經在白宮任職，也長期參與傳統金融與數位資產市場。這本書的特色，是把比特幣放進貨幣史、金融市場、投資人心理和華爾街機構採用的脈絡裡，而不是只從程式碼或",
+      "narration_text": "今天的選書是《比特幣從頭學》，作者安東尼・史卡拉穆奇，天橋資本創辦人，曾經在白宮任職，也長期參與傳統金融與數位資產市場。這本書的特色，是把比特幣放進貨幣史、金融市場、投資人心理和華爾街機構採用的脈絡裡，而不是只從程式碼或幣價出發。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "今天的選書是《比特幣從頭學》，作者安東尼・史卡拉穆奇，天橋資本創辦人，曾經在白宮任職，也長期參與",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "貨幣",
+          "比特幣",
+          "華爾街",
+          "機構"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c0_p03",
+      "episode_id": "crypto_politics",
+      "chapter": 0,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 3,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "不過今天這集有一個很特別的現實背景。十二月初，市場因為量子計算與密碼學安全的消息出現劇烈波動。十二月九日，Reuters 又報導，八十多家加密產業公司共同承諾支持抗量子安全研究與技術合作。這代表風險值得正視，但不等於比特",
+      "narration_text": "不過今天這集有一個很特別的現實背景。十二月初，市場因為量子計算與密碼學安全的消息出現劇烈波動。十二月九日，Reuters 又報導，八十多家加密產業公司共同承諾支持抗量子安全研究與技術合作。這代表風險值得正視，但不等於比特幣已經被量子電腦破解。這兩件事不能混為一談。",
+      "visual_category": "quantum_security",
+      "layout": "risk_matrix",
+      "visual_title": "密碼學安全與量子風險",
+      "slide_content": {
+        "headline": "不過今天這集有一個很特別的現實背景",
+        "points": [
+          "攻擊條件",
+          "受影響的密碼學",
+          "遷移狀態",
+          "不可誇大的結論"
+        ],
+        "key_terms": [
+          "比特幣",
+          "量子",
+          "抗量子",
+          "波動",
+          "風險"
+        ],
+        "visual_prompt": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c0_p04",
+      "episode_id": "crypto_politics",
+      "chapter": 0,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 4,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "所以我們會用這本書的主軸，先理解比特幣為什麼出現、如何運作、華爾街為什麼願意研究它，再把量子密碼學放在出版後的最新風險章節來討論。書中作者的看法，不等於所有市場參與者的共識；華爾街有人買進，也不代表價格不會大跌。比特汪，",
+      "narration_text": "所以我們會用這本書的主軸，先理解比特幣為什麼出現、如何運作、華爾街為什麼願意研究它，再把量子密碼學放在出版後的最新風險章節來討論。書中作者的看法，不等於所有市場參與者的共識；華爾街有人買進，也不代表價格不會大跌。比特汪，今天你負責當那個一直追問風險的人。",
+      "visual_category": "quantum_security",
+      "layout": "risk_matrix",
+      "visual_title": "密碼學安全與量子風險",
+      "slide_content": {
+        "headline": "所以我們會用這本書的主軸，先理解比特幣為什麼出現、如何運作、華爾街為什麼願意研究它，再把量子密碼",
+        "points": [
+          "攻擊條件",
+          "受影響的密碼學",
+          "遷移狀態",
+          "不可誇大的結論"
+        ],
+        "key_terms": [
+          "比特幣",
+          "量子",
+          "華爾街",
+          "風險"
+        ],
+        "visual_prompt": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c0_p05",
+      "episode_id": "crypto_politics",
+      "chapter": 0,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 5,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "這個角色本汪很熟。只要聽到「這次不一樣」、「長期一定會漲」，我的耳朵就會自動豎起來。今天我們不做價格預測，也不把一本書當成買進指令。我們要做的是把概念拆開，讓觀眾知道自己在相信什麼、承擔什麼，以及哪些問題還沒有答案。",
+      "narration_text": "這個角色本汪很熟。只要聽到「這次不一樣」、「長期一定會漲」，我的耳朵就會自動豎起來。今天我們不做價格預測，也不把一本書當成買進指令。我們要做的是把概念拆開，讓觀眾知道自己在相信什麼、承擔什麼，以及哪些問題還沒有答案。",
+      "visual_category": "investment_risk",
+      "layout": "decision_framework",
+      "visual_title": "長期投資與風險管理",
+      "slide_content": {
+        "headline": "這個角色本汪很熟",
+        "points": [
+          "投資假設",
+          "波動承受度",
+          "部位管理",
+          "檢核指標"
+        ],
+        "key_terms": [],
+        "visual_prompt": "financial portfolio risk management analyst reviewing charts investment planning",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "financial portfolio risk management analyst reviewing charts investment planning",
+      "visual_treatment": "original_slide",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c0_p06",
+      "episode_id": "crypto_politics",
+      "chapter": 0,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 6,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "先把書交代清楚。《比特幣從頭學》的英文原名是 The Little Book of Bitcoin: What You Need to Know that Wall Street Has Already Figured ",
+      "narration_text": "先把書交代清楚。《比特幣從頭學》的英文原名是 The Little Book of Bitcoin: What You Need to Know that Wall Street Has Already Figured Out，作者 Anthony Scaramucci，英文版由 Wiley 出版，中文版由商業周刊出版，台灣版出版日期是二零二六年二月九日。出版社資料列出的內容，從比特幣的起源、貨幣歷史、技術原理，一路談到華爾街機構、期貨、ETF，以及一般投資人如何開始理解這項資產。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "先把書交代清楚",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "貨幣",
+          "比特幣",
+          "華爾街",
+          "機構",
+          "ETF",
+          "期貨"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c0_p07",
+      "episode_id": "crypto_politics",
+      "chapter": 0,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 7,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "這本書的推薦序作者是 Michael Saylor，也就是微策略的代表性人物之一。這個安排很有意思，因為塞勒長期公開支持比特幣，而史卡拉穆奇則是從傳統投資與避險基金的經驗出發。讀者會看到一種相當鮮明的比特幣多頭論述：它可",
+      "narration_text": "這本書的推薦序作者是 Michael Saylor，也就是微策略的代表性人物之一。這個安排很有意思，因為塞勒長期公開支持比特幣，而史卡拉穆奇則是從傳統投資與避險基金的經驗出發。讀者會看到一種相當鮮明的比特幣多頭論述：它可能成為數位時代的價值儲存工具，也可能改變資本與金融服務的流動方式。",
+      "visual_category": "investment_risk",
+      "layout": "decision_framework",
+      "visual_title": "長期投資與風險管理",
+      "slide_content": {
+        "headline": "這本書的推薦序作者是 Michael Saylor，也就是微策略的代表性人物之一",
+        "points": [
+          "投資假設",
+          "波動承受度",
+          "部位管理",
+          "檢核指標"
+        ],
+        "key_terms": [
+          "比特幣"
+        ],
+        "visual_prompt": "financial portfolio risk management analyst reviewing charts investment planning",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "financial portfolio risk management analyst reviewing charts investment planning",
+      "visual_treatment": "original_slide",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c0_p08",
+      "episode_id": "crypto_politics",
+      "chapter": 0,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 8,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "但我們要先提醒，這不是一份完全中立、沒有立場的教科書。作者本身是比特幣投資者，書中也收錄不少支持比特幣的華爾街人士觀點。這讓它很適合用來理解支持者如何建立投資論述，卻不代表每個論點都已經被證明。尤其是「抗通膨」、「數位黃",
+      "narration_text": "但我們要先提醒，這不是一份完全中立、沒有立場的教科書。作者本身是比特幣投資者，書中也收錄不少支持比特幣的華爾街人士觀點。這讓它很適合用來理解支持者如何建立投資論述，卻不代表每個論點都已經被證明。尤其是「抗通膨」、「數位黃金」和「長期保值」這些說法，必須同時檢查歷史表現、供需條件、波動與使用者真正承擔的風險。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "但我們要先提醒，這不是一份完全中立、沒有立場的教科書",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "黃金",
+          "通膨",
+          "比特幣",
+          "華爾街",
+          "數位黃金",
+          "波動",
+          "風險"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c0_p09",
+      "episode_id": "crypto_politics",
+      "chapter": 0,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 9,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "我看這本書的目錄，從第一章作者自己的起點，接著談比特幣如何顛覆金融業、去中心化金融革命、比特幣像數位黃金的理由，再走到貨幣史、監管、保管、保羅・都鐸・瓊斯效應、馬斯克、SALT 研討會、華爾街分析師、期貨、ETF，最後才",
+      "narration_text": "我看這本書的目錄，從第一章作者自己的起點，接著談比特幣如何顛覆金融業、去中心化金融革命、比特幣像數位黃金的理由，再走到貨幣史、監管、保管、保羅・都鐸・瓊斯效應、馬斯克、SALT 研討會、華爾街分析師、期貨、ETF，最後才是投資起步與個人旅程。它不是只講技術，也不是只講買賣，而是把比特幣放在一段金融制度轉變的故事裡。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "我看這本書的目錄，從第一章作者自己的起點，接著談比特幣如何顛覆金融業、去中心化金融革命、比特幣像",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "貨幣",
+          "黃金",
+          "比特幣",
+          "華爾街",
+          "ETF",
+          "期貨",
+          "數位黃金"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c0_p10",
+      "episode_id": "crypto_politics",
+      "chapter": 0,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 10,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "因此本集會把十七章整理成六個主題，不會逐章照念。第一，貨幣為什麼會演變到比特幣；第二，比特幣的技術到底在做什麼；第三，華爾街如何從懷疑走向參與；第四，數位黃金這個定位有哪些支持與反對理由；第五，直接持幣、ETF 和期貨有",
+      "narration_text": "因此本集會把十七章整理成六個主題，不會逐章照念。第一，貨幣為什麼會演變到比特幣；第二，比特幣的技術到底在做什麼；第三，華爾街如何從懷疑走向參與；第四，數位黃金這個定位有哪些支持與反對理由；第五，直接持幣、ETF 和期貨有什麼不同；第六，長期投資人如何管理波動、託管和新興技術風險。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "因此本集會把十七章整理成六個主題，不會逐章照念",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "貨幣",
+          "黃金",
+          "比特幣",
+          "華爾街",
+          "ETF",
+          "期貨",
+          "託管"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c0_p11",
+      "episode_id": "crypto_politics",
+      "chapter": 0,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 11,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "這本書適合剛開始理解比特幣、想知道機構投資人為什麼關注它的人，也適合已經持有加密資產、想把投資工具和貨幣理論放在一起思考的讀者。不過，如果你要的是最新量子安全技術、最新 ETF 規則、即時市場數據或個人化投資配置，二零二",
+      "narration_text": "這本書適合剛開始理解比特幣、想知道機構投資人為什麼關注它的人，也適合已經持有加密資產、想把投資工具和貨幣理論放在一起思考的讀者。不過，如果你要的是最新量子安全技術、最新 ETF 規則、即時市場數據或個人化投資配置，二零二六年的資訊必須另外查證。書籍提供思考框架，不會替你完成今天的風險評估。",
+      "visual_category": "quantum_security",
+      "layout": "risk_matrix",
+      "visual_title": "密碼學安全與量子風險",
+      "slide_content": {
+        "headline": "這本書適合剛開始理解比特幣、想知道機構投資人為什麼關注它的人，也適合已經持有加密資產、想把投資工",
+        "points": [
+          "攻擊條件",
+          "受影響的密碼學",
+          "遷移狀態",
+          "不可誇大的結論"
+        ],
+        "key_terms": [
+          "貨幣",
+          "比特幣",
+          "量子",
+          "機構",
+          "ETF",
+          "風險"
+        ],
+        "visual_prompt": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c0_p12",
+      "episode_id": "crypto_politics",
+      "chapter": 0,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 12,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "還有一個閱讀上的小提醒：書中部分數據與市場案例，反映的是作者寫作與出版時的環境。今天我們會明確區分「書中當時的觀點」和「截至二零二六年十二月的延伸更新」。尤其量子計算這個議題，是近年的技術進展與產業準備，不應倒過來說成作",
+      "narration_text": "還有一個閱讀上的小提醒：書中部分數據與市場案例，反映的是作者寫作與出版時的環境。今天我們會明確區分「書中當時的觀點」和「截至二零二六年十二月的延伸更新」。尤其量子計算這個議題，是近年的技術進展與產業準備，不應倒過來說成作者在原書裡已經完整預測。",
+      "visual_category": "quantum_security",
+      "layout": "risk_matrix",
+      "visual_title": "密碼學安全與量子風險",
+      "slide_content": {
+        "headline": "還有一個閱讀上的小提醒：書中部分數據與市場案例，反映的是作者寫作與出版時的環境",
+        "points": [
+          "攻擊條件",
+          "受影響的密碼學",
+          "遷移狀態",
+          "不可誇大的結論"
+        ],
+        "key_terms": [
+          "量子"
+        ],
+        "visual_prompt": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c0_p13",
+      "episode_id": "crypto_politics",
+      "chapter": 0,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 13,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "好，書本資料先放在這裡。接下來我們從一個看似簡單、其實很難回答的問題開始：錢到底是什麼？如果一張紙、一串銀行帳戶數字，甚至一段程式碼都能被人接受為價值，那我們究竟是相信它本身，還是相信背後那套制度？",
+      "narration_text": "好，書本資料先放在這裡。接下來我們從一個看似簡單、其實很難回答的問題開始：錢到底是什麼？如果一張紙、一串銀行帳戶數字，甚至一段程式碼都能被人接受為價值，那我們究竟是相信它本身，還是相信背後那套制度？",
+      "visual_category": "crypto_industry",
+      "layout": "stakeholder_map",
+      "visual_title": "加密產業與制度關係",
+      "slide_content": {
+        "headline": "好，書本資料先放在這裡",
+        "points": [
+          "公司",
+          "使用者",
+          "銀行／託管",
+          "監管機關"
+        ],
+        "key_terms": [
+          "銀行"
+        ],
+        "visual_prompt": "technology startup office meeting New York Wall Street bank compliance courthouse",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c1_p01",
+      "episode_id": "crypto_politics",
+      "chapter": 1,
+      "chapter_title": "第一幕：貨幣的演變——比特幣為什麼會被提出？",
+      "paragraph_index": 1,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "以太喵，先問最基本的。人類為什麼需要貨幣？如果我有一袋米，你有一台腳踏車，我們直接交換不就好了？為什麼還要多一個大家都認可的東西，讓交易繞一圈？",
+      "narration_text": "以太喵，先問最基本的。人類為什麼需要貨幣？如果我有一袋米，你有一台腳踏車，我們直接交換不就好了？為什麼還要多一個大家都認可的東西，讓交易繞一圈？",
+      "visual_category": "money_history",
+      "layout": "timeline",
+      "visual_title": "貨幣制度與價值演變",
+      "slide_content": {
+        "headline": "以太喵，先問最基本的",
+        "points": [
+          "歷史節點",
+          "制度變化",
+          "優勢",
+          "限制"
+        ],
+        "key_terms": [
+          "貨幣"
+        ],
+        "visual_prompt": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c1_p02",
+      "episode_id": "crypto_politics",
+      "chapter": 1,
+      "chapter_title": "第一幕：貨幣的演變——比特幣為什麼會被提出？",
+      "paragraph_index": 2,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "因為直接以物易物會遇到需求必須剛好互相吻合的問題。你要我的米，我也要你的腳踏車，交換才有可能發生。貨幣讓價值可以先被保存，再拿去換取其他商品與服務。它通常需要具備幾個特性：容易辨識、可以分割、方便攜帶、耐久，而且大家願意",
+      "narration_text": "因為直接以物易物會遇到需求必須剛好互相吻合的問題。你要我的米，我也要你的腳踏車，交換才有可能發生。貨幣讓價值可以先被保存，再拿去換取其他商品與服務。它通常需要具備幾個特性：容易辨識、可以分割、方便攜帶、耐久，而且大家願意接受。不同時代使用過貝殼、金屬、紙幣、銀行存款，背後其實都是社會逐漸建立共同信任的過程。",
+      "visual_category": "money_history",
+      "layout": "timeline",
+      "visual_title": "貨幣制度與價值演變",
+      "slide_content": {
+        "headline": "因為直接以物易物會遇到需求必須剛好互相吻合的問題",
+        "points": [
+          "歷史節點",
+          "制度變化",
+          "優勢",
+          "限制"
+        ],
+        "key_terms": [
+          "貨幣",
+          "銀行"
+        ],
+        "visual_prompt": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c1_p03",
+      "episode_id": "crypto_politics",
+      "chapter": 1,
+      "chapter_title": "第一幕：貨幣的演變——比特幣為什麼會被提出？",
+      "paragraph_index": 3,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "所以貨幣不是因為某個東西天生有魔法，而是因為大家願意拿它來計價、交換和儲存價值。那黃金為什麼曾經成為重要的貨幣？它又重又難搬，拿去買早餐還得先切一小塊，感覺店家會先把我請出去。",
+      "narration_text": "所以貨幣不是因為某個東西天生有魔法，而是因為大家願意拿它來計價、交換和儲存價值。那黃金為什麼曾經成為重要的貨幣？它又重又難搬，拿去買早餐還得先切一小塊，感覺店家會先把我請出去。",
+      "visual_category": "money_history",
+      "layout": "timeline",
+      "visual_title": "貨幣制度與價值演變",
+      "slide_content": {
+        "headline": "所以貨幣不是因為某個東西天生有魔法，而是因為大家願意拿它來計價、交換和儲存價值",
+        "points": [
+          "歷史節點",
+          "制度變化",
+          "優勢",
+          "限制"
+        ],
+        "key_terms": [
+          "貨幣",
+          "黃金"
+        ],
+        "visual_prompt": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c1_p04",
+      "episode_id": "crypto_politics",
+      "chapter": 1,
+      "chapter_title": "第一幕：貨幣的演變——比特幣為什麼會被提出？",
+      "paragraph_index": 4,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "黃金的優勢是稀缺、耐久、相對容易辨識，也很難大量憑空製造。它在很長的歷史裡被不同文明接受，逐漸成為價值儲存和貨幣制度的重要基礎。但黃金也有缺點，開採供給會變動，運輸、保管和跨境結算都需要成本。現代金融體系後來發展出銀行存",
+      "narration_text": "黃金的優勢是稀缺、耐久、相對容易辨識，也很難大量憑空製造。它在很長的歷史裡被不同文明接受，逐漸成為價值儲存和貨幣制度的重要基礎。但黃金也有缺點，開採供給會變動，運輸、保管和跨境結算都需要成本。現代金融體系後來發展出銀行存款、紙幣與中央銀行制度，讓支付更有效率，也讓貨幣供給與信用創造變得更有彈性。",
+      "visual_category": "money_history",
+      "layout": "timeline",
+      "visual_title": "貨幣制度與價值演變",
+      "slide_content": {
+        "headline": "黃金的優勢是稀缺、耐久、相對容易辨識，也很難大量憑空製造",
+        "points": [
+          "歷史節點",
+          "制度變化",
+          "優勢",
+          "限制"
+        ],
+        "key_terms": [
+          "貨幣",
+          "黃金",
+          "稀缺",
+          "銀行"
+        ],
+        "visual_prompt": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "ep02_gold_bullion"
+      ],
+      "asset_status": "existing_anchor_match",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c1_p05",
+      "episode_id": "crypto_politics",
+      "chapter": 1,
+      "chapter_title": "第一幕：貨幣的演變——比特幣為什麼會被提出？",
+      "paragraph_index": 5,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "接著就來到美元和金本位。很多人會把一九七一年當成一個轉折點，因為美國停止美元對外兌換黃金，布列敦森林體系走向終結。從那之後，主要貨幣不再承諾按固定比例兌換黃金，而是依靠政府信用、中央銀行制度、經濟能力和市場信心。這不等於",
+      "narration_text": "接著就來到美元和金本位。很多人會把一九七一年當成一個轉折點，因為美國停止美元對外兌換黃金，布列敦森林體系走向終結。從那之後，主要貨幣不再承諾按固定比例兌換黃金，而是依靠政府信用、中央銀行制度、經濟能力和市場信心。這不等於貨幣從此毫無價值，而是價值的支撐方式改變了。",
+      "visual_category": "money_history",
+      "layout": "timeline",
+      "visual_title": "貨幣制度與價值演變",
+      "slide_content": {
+        "headline": "接著就來到美元和金本位",
+        "points": [
+          "歷史節點",
+          "制度變化",
+          "優勢",
+          "限制"
+        ],
+        "key_terms": [
+          "貨幣",
+          "黃金",
+          "美元",
+          "金本位",
+          "銀行"
+        ],
+        "visual_prompt": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "ep02_fiat_currency"
+      ],
+      "asset_status": "existing_anchor_match",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c1_p06",
+      "episode_id": "crypto_politics",
+      "chapter": 1,
+      "chapter_title": "第一幕：貨幣的演變——比特幣為什麼會被提出？",
+      "paragraph_index": 6,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "對。信用貨幣的優點，是政府與央行能在金融危機、經濟衰退或支付系統壓力下調整流動性，也能透過利率和資產負債表政策穩定經濟。但彈性同時帶來政策風險。如果財政赤字長期擴大、貨幣供給與信用快速成長，或者市場對制度失去信心，貨幣購",
+      "narration_text": "對。信用貨幣的優點，是政府與央行能在金融危機、經濟衰退或支付系統壓力下調整流動性，也能透過利率和資產負債表政策穩定經濟。但彈性同時帶來政策風險。如果財政赤字長期擴大、貨幣供給與信用快速成長，或者市場對制度失去信心，貨幣購買力就可能受到侵蝕。這些問題不是每個國家都一樣，也不能把所有通膨都簡化成央行印鈔一個原因。",
+      "visual_category": "money_history",
+      "layout": "timeline",
+      "visual_title": "貨幣制度與價值演變",
+      "slide_content": {
+        "headline": "對",
+        "points": [
+          "歷史節點",
+          "制度變化",
+          "優勢",
+          "限制"
+        ],
+        "key_terms": [
+          "貨幣",
+          "通膨",
+          "風險"
+        ],
+        "visual_prompt": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c1_p07",
+      "episode_id": "crypto_politics",
+      "chapter": 1,
+      "chapter_title": "第一幕：貨幣的演變——比特幣為什麼會被提出？",
+      "paragraph_index": 7,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "這個地方本汪要插一句。看到網路圖表說「美元九成購買力消失」，大家很容易直接得出「所以比特幣一定上漲」。但中間其實跳過好多步。物價上漲、資產價格、貨幣供給、利率、經濟生產力和投資需求都會影響結果。美元購買力長期變化，可以說",
+      "narration_text": "這個地方本汪要插一句。看到網路圖表說「美元九成購買力消失」，大家很容易直接得出「所以比特幣一定上漲」。但中間其實跳過好多步。物價上漲、資產價格、貨幣供給、利率、經濟生產力和投資需求都會影響結果。美元購買力長期變化，可以說明持有現金有通膨風險，卻不能單獨證明某一種資產就是最好的解答。",
+      "visual_category": "money_history",
+      "layout": "timeline",
+      "visual_title": "貨幣制度與價值演變",
+      "slide_content": {
+        "headline": "這個地方本汪要插一句",
+        "points": [
+          "歷史節點",
+          "制度變化",
+          "優勢",
+          "限制"
+        ],
+        "key_terms": [
+          "貨幣",
+          "美元",
+          "通膨",
+          "比特幣",
+          "風險"
+        ],
+        "visual_prompt": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c1_p08",
+      "episode_id": "crypto_politics",
+      "chapter": 1,
+      "chapter_title": "第一幕：貨幣的演變——比特幣為什麼會被提出？",
+      "paragraph_index": 8,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "完全正確。還要區分名目價格與實質購買力。假設十年前一百元可以買到一份餐點，今天要一百五十元，這代表一般物價水準上升；但如果你的薪資、投資收益或其他資產也變化，就必須一起看。貨幣購買力下降是真實的經濟議題，卻不能直接拿某一",
+      "narration_text": "完全正確。還要區分名目價格與實質購買力。假設十年前一百元可以買到一份餐點，今天要一百五十元，這代表一般物價水準上升；但如果你的薪資、投資收益或其他資產也變化，就必須一起看。貨幣購買力下降是真實的經濟議題，卻不能直接拿某一張長期曲線，替所有人的生活經驗下結論。",
+      "visual_category": "money_history",
+      "layout": "timeline",
+      "visual_title": "貨幣制度與價值演變",
+      "slide_content": {
+        "headline": "完全正確",
+        "points": [
+          "歷史節點",
+          "制度變化",
+          "優勢",
+          "限制"
+        ],
+        "key_terms": [
+          "貨幣"
+        ],
+        "visual_prompt": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c1_p09",
+      "episode_id": "crypto_politics",
+      "chapter": 1,
+      "chapter_title": "第一幕：貨幣的演變——比特幣為什麼會被提出？",
+      "paragraph_index": 9,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "那比特幣提出了什麼不同的答案？二零零八年，中本聰發布白皮書，提出點對點電子現金系統。它想處理的核心問題之一，是網路上數位資料可以被複製，怎麼避免同一筆錢被花兩次？如果不讓銀行或某個中央機構維護唯一帳本，參與者要如何對交易",
+      "narration_text": "那比特幣提出了什麼不同的答案？二零零八年，中本聰發布白皮書，提出點對點電子現金系統。它想處理的核心問題之一，是網路上數位資料可以被複製，怎麼避免同一筆錢被花兩次？如果不讓銀行或某個中央機構維護唯一帳本，參與者要如何對交易順序形成共識？",
+      "visual_category": "crypto_industry",
+      "layout": "stakeholder_map",
+      "visual_title": "加密產業與制度關係",
+      "slide_content": {
+        "headline": "那比特幣提出了什麼不同的答案",
+        "points": [
+          "公司",
+          "使用者",
+          "銀行／託管",
+          "監管機關"
+        ],
+        "key_terms": [
+          "比特幣",
+          "白皮書",
+          "點對點",
+          "機構",
+          "銀行"
+        ],
+        "visual_prompt": "technology startup office meeting New York Wall Street bank compliance courthouse",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c1_p10",
+      "episode_id": "crypto_politics",
+      "chapter": 1,
+      "chapter_title": "第一幕：貨幣的演變——比特幣為什麼會被提出？",
+      "paragraph_index": 10,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "比特幣的回答，是讓網路參與者共同維護公開帳本，使用密碼學簽章證明交易授權，再透過工作量證明與共識規則，讓大家對交易歷史形成可驗證的紀錄。它把一部分信任從單一記帳機構，轉移到公開規則、分散式節點和經濟誘因上。這是制度設計上",
+      "narration_text": "比特幣的回答，是讓網路參與者共同維護公開帳本，使用密碼學簽章證明交易授權，再透過工作量證明與共識規則，讓大家對交易歷史形成可驗證的紀錄。它把一部分信任從單一記帳機構，轉移到公開規則、分散式節點和經濟誘因上。這是制度設計上的創新，不是說從此不需要信任，也不是說每個使用者都能完全避開所有中介。",
+      "visual_category": "bitcoin_network",
+      "layout": "process_flow",
+      "visual_title": "比特幣網路運作流程",
+      "slide_content": {
+        "headline": "比特幣的回答，是讓網路參與者共同維護公開帳本，使用密碼學簽章證明交易授權，再透過工作量證明與共識",
+        "points": [
+          "交易廣播",
+          "節點驗證",
+          "區塊打包",
+          "工作量證明"
+        ],
+        "key_terms": [
+          "比特幣",
+          "工作量證明",
+          "節點",
+          "機構"
+        ],
+        "visual_prompt": "bitcoin mining ASIC data center blockchain node server network close up",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "bitcoin mining ASIC data center blockchain node server network close up",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c1_p11",
+      "episode_id": "crypto_politics",
+      "chapter": 1,
+      "chapter_title": "第一幕：貨幣的演變——比特幣為什麼會被提出？",
+      "paragraph_index": 11,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "再來是二千一百萬枚的供給上限。這個數字讓比特幣跟可以依政策調整供給的法幣很不一樣。但本汪想確認，固定供給是不是就代表價格一定上漲？如果全世界都不想要比特幣，即使數量有限，也不會憑空產生需求吧？",
+      "narration_text": "再來是二千一百萬枚的供給上限。這個數字讓比特幣跟可以依政策調整供給的法幣很不一樣。但本汪想確認，固定供給是不是就代表價格一定上漲？如果全世界都不想要比特幣，即使數量有限，也不會憑空產生需求吧？",
+      "visual_category": "bitcoin_network",
+      "layout": "process_flow",
+      "visual_title": "比特幣網路運作流程",
+      "slide_content": {
+        "headline": "再來是二千一百萬枚的供給上限",
+        "points": [
+          "交易廣播",
+          "節點驗證",
+          "區塊打包",
+          "工作量證明"
+        ],
+        "key_terms": [
+          "比特幣"
+        ],
+        "visual_prompt": "bitcoin mining ASIC data center blockchain node server network close up",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "bitcoin mining ASIC data center blockchain node server network close up",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c1_p12",
+      "episode_id": "crypto_politics",
+      "chapter": 1,
+      "chapter_title": "第一幕：貨幣的演變——比特幣為什麼會被提出？",
+      "paragraph_index": 12,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "這就是關鍵。稀缺只是價值形成的其中一個條件，不是價值保證。商品可以很稀有，但如果沒有使用需求、沒有市場流動性，也可能不值錢。比特幣的支持者認為，它同時具備可驗證的稀缺性、全球可轉移性、公開結算網路和不依賴單一發行者的特徵",
+      "narration_text": "這就是關鍵。稀缺只是價值形成的其中一個條件，不是價值保證。商品可以很稀有，但如果沒有使用需求、沒有市場流動性，也可能不值錢。比特幣的支持者認為，它同時具備可驗證的稀缺性、全球可轉移性、公開結算網路和不依賴單一發行者的特徵，因此可能成為數位價值儲存工具。反方則會追問波動、監管、能源成本、交易吞吐量和替代技術。",
+      "visual_category": "crypto_industry",
+      "layout": "stakeholder_map",
+      "visual_title": "加密產業與制度關係",
+      "slide_content": {
+        "headline": "這就是關鍵",
+        "points": [
+          "公司",
+          "使用者",
+          "銀行／託管",
+          "監管機關"
+        ],
+        "key_terms": [
+          "比特幣",
+          "稀缺",
+          "波動",
+          "監管"
+        ],
+        "visual_prompt": "technology startup office meeting New York Wall Street bank compliance courthouse",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c1_p13",
+      "episode_id": "crypto_politics",
+      "chapter": 1,
+      "chapter_title": "第一幕：貨幣的演變——比特幣為什麼會被提出？",
+      "paragraph_index": 13,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "所以我們不要把貨幣史講成一條直線，好像黃金退場、美元接棒、比特幣就一定是下一站。更合理的看法是，不同貨幣和支付工具會在不同情境競爭。銀行存款適合日常支付和信用體系，美元在全球貿易和金融市場仍有強大網絡效應，黃金有長期歷史",
+      "narration_text": "所以我們不要把貨幣史講成一條直線，好像黃金退場、美元接棒、比特幣就一定是下一站。更合理的看法是，不同貨幣和支付工具會在不同情境競爭。銀行存款適合日常支付和信用體系，美元在全球貿易和金融市場仍有強大網絡效應，黃金有長期歷史地位，比特幣則提供一套新的數位稀缺資產設計。",
+      "visual_category": "money_history",
+      "layout": "timeline",
+      "visual_title": "貨幣制度與價值演變",
+      "slide_content": {
+        "headline": "所以我們不要把貨幣史講成一條直線，好像黃金退場、美元接棒、比特幣就一定是下一站",
+        "points": [
+          "歷史節點",
+          "制度變化",
+          "優勢",
+          "限制"
+        ],
+        "key_terms": [
+          "貨幣",
+          "黃金",
+          "美元",
+          "比特幣",
+          "稀缺",
+          "銀行"
+        ],
+        "visual_prompt": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c1_p14",
+      "episode_id": "crypto_politics",
+      "chapter": 1,
+      "chapter_title": "第一幕：貨幣的演變——比特幣為什麼會被提出？",
+      "paragraph_index": 14,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "第一幕要帶走的結論是：比特幣不是單純因為價格會漲才有人研究，而是它對貨幣發行、帳本維護和價值轉移提出了另一種制度選擇。但它能不能長期成為重要資產，仍取決於使用需求、網路安全、治理能力、監管環境與市場信任。理解它的起點，應",
+      "narration_text": "第一幕要帶走的結論是：比特幣不是單純因為價格會漲才有人研究，而是它對貨幣發行、帳本維護和價值轉移提出了另一種制度選擇。但它能不能長期成為重要資產，仍取決於使用需求、網路安全、治理能力、監管環境與市場信任。理解它的起點，應該是理解它想解決什麼問題，而不是先相信某個價格目標。",
+      "visual_category": "money_history",
+      "layout": "timeline",
+      "visual_title": "貨幣制度與價值演變",
+      "slide_content": {
+        "headline": "第一幕要帶走的結論是：比特幣不是單純因為價格會漲才有人研究，而是它對貨幣發行、帳本維護和價值轉移",
+        "points": [
+          "歷史節點",
+          "制度變化",
+          "優勢",
+          "限制"
+        ],
+        "key_terms": [
+          "貨幣",
+          "比特幣",
+          "監管"
+        ],
+        "visual_prompt": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c2_p01",
+      "episode_id": "crypto_politics",
+      "chapter": 2,
+      "chapter_title": "第二幕：比特幣的技術——雜湊、區塊鏈、挖礦如何合作？",
+      "paragraph_index": 1,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "接著進入書中很有特色的技術比喻。出版社介紹特別提到，雜湊值、區塊鏈和挖礦像一個同步運作的管弦樂團。這個比喻適合入門，但我們要把每個聲部拆開，才不會只記得一張漂亮的交響樂團圖片。",
+      "narration_text": "接著進入書中很有特色的技術比喻。出版社介紹特別提到，雜湊值、區塊鏈和挖礦像一個同步運作的管弦樂團。這個比喻適合入門，但我們要把每個聲部拆開，才不會只記得一張漂亮的交響樂團圖片。",
+      "visual_category": "bitcoin_network",
+      "layout": "process_flow",
+      "visual_title": "比特幣網路運作流程",
+      "slide_content": {
+        "headline": "接著進入書中很有特色的技術比喻",
+        "points": [
+          "交易廣播",
+          "節點驗證",
+          "區塊打包",
+          "工作量證明"
+        ],
+        "key_terms": [
+          "雜湊",
+          "區塊鏈",
+          "挖礦"
+        ],
+        "visual_prompt": "bitcoin mining ASIC data center blockchain node server network close up",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "bitcoin mining ASIC data center blockchain node server network close up",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c2_p02",
+      "episode_id": "crypto_politics",
+      "chapter": 2,
+      "chapter_title": "第二幕：比特幣的技術——雜湊、區塊鏈、挖礦如何合作？",
+      "paragraph_index": 2,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "先從雜湊開始。很多人聽到 SHA-256 就想關掉影片，本汪保證今天不考數學。可以把雜湊想成一台固定規則的指紋機：輸入一段資料，就會得到一串固定長度的結果。即使原始資料只改一個字，輸出的結果也會大幅不同。它可以幫助我們檢",
+      "narration_text": "先從雜湊開始。很多人聽到 SHA-256 就想關掉影片，本汪保證今天不考數學。可以把雜湊想成一台固定規則的指紋機：輸入一段資料，就會得到一串固定長度的結果。即使原始資料只改一個字，輸出的結果也會大幅不同。它可以幫助我們檢查資料是否被改動，但它不是把資料加密起來讓人看不懂。",
+      "visual_category": "bitcoin_network",
+      "layout": "process_flow",
+      "visual_title": "比特幣網路運作流程",
+      "slide_content": {
+        "headline": "先從雜湊開始",
+        "points": [
+          "交易廣播",
+          "節點驗證",
+          "區塊打包",
+          "工作量證明"
+        ],
+        "key_terms": [
+          "雜湊"
+        ],
+        "visual_prompt": "bitcoin mining ASIC data center blockchain node server network close up",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "bitcoin mining ASIC data center blockchain node server network close up",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c2_p03",
+      "episode_id": "crypto_politics",
+      "chapter": 2,
+      "chapter_title": "第二幕：比特幣的技術——雜湊、區塊鏈、挖礦如何合作？",
+      "paragraph_index": 3,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "這個區分非常重要。雜湊通常是單向摘要，不是加密後再解密。比特幣使用雜湊函數，把交易資料和區塊標頭納入計算，也把前一個區塊的摘要連到下一個區塊。當有人想偷偷改寫過去交易，後續區塊連結和工作量證明就會受到影響，網路會依照共識",
+      "narration_text": "這個區分非常重要。雜湊通常是單向摘要，不是加密後再解密。比特幣使用雜湊函數，把交易資料和區塊標頭納入計算，也把前一個區塊的摘要連到下一個區塊。當有人想偷偷改寫過去交易，後續區塊連結和工作量證明就會受到影響，網路會依照共識規則判斷哪一條鏈是有效的歷史。",
+      "visual_category": "bitcoin_network",
+      "layout": "process_flow",
+      "visual_title": "比特幣網路運作流程",
+      "slide_content": {
+        "headline": "這個區分非常重要",
+        "points": [
+          "交易廣播",
+          "節點驗證",
+          "區塊打包",
+          "工作量證明"
+        ],
+        "key_terms": [
+          "比特幣",
+          "雜湊",
+          "工作量證明"
+        ],
+        "visual_prompt": "bitcoin mining ASIC data center blockchain node server network close up",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "bitcoin mining ASIC data center blockchain node server network close up",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c2_p04",
+      "episode_id": "crypto_politics",
+      "chapter": 2,
+      "chapter_title": "第二幕：比特幣的技術——雜湊、區塊鏈、挖礦如何合作？",
+      "paragraph_index": 4,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "第二個聲部是區塊鏈。大家常看到一格一格的方塊接成長鏈，這個圖像很直覺。每個區塊包含一批交易，以及讓它接到前一個區塊的資訊。節點會驗證交易格式、簽章、餘額和協議規則，再把有效資料納入自己維護的帳本。任何人都可以下載或查詢公",
+      "narration_text": "第二個聲部是區塊鏈。大家常看到一格一格的方塊接成長鏈，這個圖像很直覺。每個區塊包含一批交易，以及讓它接到前一個區塊的資訊。節點會驗證交易格式、簽章、餘額和協議規則，再把有效資料納入自己維護的帳本。任何人都可以下載或查詢公開資料，但要真正驗證，還是要依照軟體規則檢查。",
+      "visual_category": "bitcoin_network",
+      "layout": "process_flow",
+      "visual_title": "比特幣網路運作流程",
+      "slide_content": {
+        "headline": "第二個聲部是區塊鏈",
+        "points": [
+          "交易廣播",
+          "節點驗證",
+          "區塊打包",
+          "工作量證明"
+        ],
+        "key_terms": [
+          "區塊鏈",
+          "節點"
+        ],
+        "visual_prompt": "bitcoin mining ASIC data center blockchain node server network close up",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "bitcoin mining ASIC data center blockchain node server network close up",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "ep02_blockchain_network"
+      ],
+      "asset_status": "existing_anchor_match",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c2_p05",
+      "episode_id": "crypto_politics",
+      "chapter": 2,
+      "chapter_title": "第二幕：比特幣的技術——雜湊、區塊鏈、挖礦如何合作？",
+      "paragraph_index": 5,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "第三個聲部是挖礦。比特幣採用工作量證明，礦工不斷嘗試不同的區塊標頭數值，尋找符合難度目標的雜湊結果。這個過程需要投入硬體、電力和營運成本。成功找到區塊的礦工可以依協議取得區塊補貼和交易手續費，但其他節點仍會獨立驗證這個區",
+      "narration_text": "第三個聲部是挖礦。比特幣採用工作量證明，礦工不斷嘗試不同的區塊標頭數值，尋找符合難度目標的雜湊結果。這個過程需要投入硬體、電力和營運成本。成功找到區塊的礦工可以依協議取得區塊補貼和交易手續費，但其他節點仍會獨立驗證這個區塊是否符合規則。",
+      "visual_category": "bitcoin_network",
+      "layout": "process_flow",
+      "visual_title": "比特幣網路運作流程",
+      "slide_content": {
+        "headline": "第三個聲部是挖礦",
+        "points": [
+          "交易廣播",
+          "節點驗證",
+          "區塊打包",
+          "工作量證明"
+        ],
+        "key_terms": [
+          "比特幣",
+          "雜湊",
+          "挖礦",
+          "工作量證明",
+          "節點"
+        ],
+        "visual_prompt": "bitcoin mining ASIC data center blockchain node server network close up",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "bitcoin mining ASIC data center blockchain node server network close up",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "ep02_bitcoin_mining"
+      ],
+      "asset_status": "existing_anchor_match",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c2_p06",
+      "episode_id": "crypto_politics",
+      "chapter": 2,
+      "chapter_title": "第二幕：比特幣的技術——雜湊、區塊鏈、挖礦如何合作？",
+      "paragraph_index": 6,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "所以礦工不是想記什麼就記什麼。就算他算力很大，也不能隨便把一百枚不存在的比特幣塞進自己的帳戶，因為其他節點會拒絕不符合規則的區塊。算力主要影響區塊競爭和改寫歷史的成本，不是讓礦工獲得任意發行貨幣的權力。",
+      "narration_text": "所以礦工不是想記什麼就記什麼。就算他算力很大，也不能隨便把一百枚不存在的比特幣塞進自己的帳戶，因為其他節點會拒絕不符合規則的區塊。算力主要影響區塊競爭和改寫歷史的成本，不是讓礦工獲得任意發行貨幣的權力。",
+      "visual_category": "bitcoin_network",
+      "layout": "process_flow",
+      "visual_title": "比特幣網路運作流程",
+      "slide_content": {
+        "headline": "所以礦工不是想記什麼就記什麼",
+        "points": [
+          "交易廣播",
+          "節點驗證",
+          "區塊打包",
+          "工作量證明"
+        ],
+        "key_terms": [
+          "貨幣",
+          "比特幣",
+          "節點"
+        ],
+        "visual_prompt": "bitcoin mining ASIC data center blockchain node server network close up",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "bitcoin mining ASIC data center blockchain node server network close up",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c2_p07",
+      "episode_id": "crypto_politics",
+      "chapter": 2,
+      "chapter_title": "第二幕：比特幣的技術——雜湊、區塊鏈、挖礦如何合作？",
+      "paragraph_index": 7,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "可以把三個聲部整理成一個流程：雜湊提供資料指紋與連結方式；區塊鏈把交易按順序組成可驗證的歷史；挖礦則透過工作量證明，讓區塊產生和交易排序具有經濟成本。節點負責驗證規則，錢包負責管理金鑰和建立交易。這些角色互相配合，才構成",
+      "narration_text": "可以把三個聲部整理成一個流程：雜湊提供資料指紋與連結方式；區塊鏈把交易按順序組成可驗證的歷史；挖礦則透過工作量證明，讓區塊產生和交易排序具有經濟成本。節點負責驗證規則，錢包負責管理金鑰和建立交易。這些角色互相配合，才構成比特幣網路。",
+      "visual_category": "bitcoin_network",
+      "layout": "process_flow",
+      "visual_title": "比特幣網路運作流程",
+      "slide_content": {
+        "headline": "可以把三個聲部整理成一個流程：雜湊提供資料指紋與連結方式",
+        "points": [
+          "交易廣播",
+          "節點驗證",
+          "區塊打包",
+          "工作量證明"
+        ],
+        "key_terms": [
+          "比特幣",
+          "雜湊",
+          "區塊鏈",
+          "挖礦",
+          "工作量證明",
+          "節點"
+        ],
+        "visual_prompt": "bitcoin mining ASIC data center blockchain node server network close up",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "bitcoin mining ASIC data center blockchain node server network close up",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c2_p08",
+      "episode_id": "crypto_politics",
+      "chapter": 2,
+      "chapter_title": "第二幕：比特幣的技術——雜湊、區塊鏈、挖礦如何合作？",
+      "paragraph_index": 8,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "但這裡還有一個容易搞錯的地方：比特幣地址、公開金鑰、私密金鑰不是同一個東西。私鑰用來產生簽章，證明你有權授權某筆交易；公開金鑰則讓其他人能驗證簽章。地址通常是由公開資訊經過編碼或雜湊後形成的收款識別。把私鑰交給別人，就像",
+      "narration_text": "但這裡還有一個容易搞錯的地方：比特幣地址、公開金鑰、私密金鑰不是同一個東西。私鑰用來產生簽章，證明你有權授權某筆交易；公開金鑰則讓其他人能驗證簽章。地址通常是由公開資訊經過編碼或雜湊後形成的收款識別。把私鑰交給別人，就像把能動用資產的控制權交出去。",
+      "visual_category": "bitcoin_network",
+      "layout": "process_flow",
+      "visual_title": "比特幣網路運作流程",
+      "slide_content": {
+        "headline": "但這裡還有一個容易搞錯的地方：比特幣地址、公開金鑰、私密金鑰不是同一個東西",
+        "points": [
+          "交易廣播",
+          "節點驗證",
+          "區塊打包",
+          "工作量證明"
+        ],
+        "key_terms": [
+          "比特幣",
+          "雜湊",
+          "私鑰"
+        ],
+        "visual_prompt": "bitcoin mining ASIC data center blockchain node server network close up",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "bitcoin mining ASIC data center blockchain node server network close up",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c2_p09",
+      "episode_id": "crypto_politics",
+      "chapter": 2,
+      "chapter_title": "第二幕：比特幣的技術——雜湊、區塊鏈、挖礦如何合作？",
+      "paragraph_index": 9,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "而且不同地址類型和交易形式，公開金鑰暴露的時間與方式也不同。不能用一句「所有地址都安全」或「所有地址都已暴露」概括。一般使用者最重要的實務，是確認錢包軟體可靠、助記詞離線備份、不要在陌生網站輸入私密資訊，也不要把任何人傳",
+      "narration_text": "而且不同地址類型和交易形式，公開金鑰暴露的時間與方式也不同。不能用一句「所有地址都安全」或「所有地址都已暴露」概括。一般使用者最重要的實務，是確認錢包軟體可靠、助記詞離線備份、不要在陌生網站輸入私密資訊，也不要把任何人傳來的恢復連結當成官方通知。",
+      "visual_category": "self_custody",
+      "layout": "security_checklist",
+      "visual_title": "錢包與資產控制權",
+      "slide_content": {
+        "headline": "而且不同地址類型和交易形式，公開金鑰暴露的時間與方式也不同",
+        "points": [
+          "控制權",
+          "備份",
+          "簽章",
+          "常見風險"
+        ],
+        "key_terms": [
+          "助記詞"
+        ],
+        "visual_prompt": "hardware cryptocurrency wallet secure seed phrase desk cybersecurity closeup",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "hardware cryptocurrency wallet secure seed phrase desk cybersecurity closeup",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c2_p10",
+      "episode_id": "crypto_politics",
+      "chapter": 2,
+      "chapter_title": "第二幕：比特幣的技術——雜湊、區塊鏈、挖礦如何合作？",
+      "paragraph_index": 10,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "現在來談量子電腦。這一段要特別仔細，因為十二月初市場的劇烈下跌，讓很多人把「未來可能威脅密碼學」直接理解成「現在就能破解比特幣」。量子計算不是一般電腦速度加快一百倍那麼簡單，它使用不同的計算模型；特定演算法在特定問題上，",
+      "narration_text": "現在來談量子電腦。這一段要特別仔細，因為十二月初市場的劇烈下跌，讓很多人把「未來可能威脅密碼學」直接理解成「現在就能破解比特幣」。量子計算不是一般電腦速度加快一百倍那麼簡單，它使用不同的計算模型；特定演算法在特定問題上，理論上可能大幅改變所需計算資源。",
+      "visual_category": "quantum_security",
+      "layout": "risk_matrix",
+      "visual_title": "密碼學安全與量子風險",
+      "slide_content": {
+        "headline": "現在來談量子電腦",
+        "points": [
+          "攻擊條件",
+          "受影響的密碼學",
+          "遷移狀態",
+          "不可誇大的結論"
+        ],
+        "key_terms": [
+          "比特幣",
+          "量子"
+        ],
+        "visual_prompt": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c2_p11",
+      "episode_id": "crypto_politics",
+      "chapter": 2,
+      "chapter_title": "第二幕：比特幣的技術——雜湊、區塊鏈、挖礦如何合作？",
+      "paragraph_index": 11,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "對比特幣最常被討論的風險，是足夠強大的、具備糾錯能力的量子電腦，未來可能利用 Shor 演算法處理橢圓曲線離散對數問題，進而威脅某些簽章系統。這跟 SHA-256 雜湊受到的影響並不完全相同。把所有密碼學統稱為「加密」，",
+      "narration_text": "對比特幣最常被討論的風險，是足夠強大的、具備糾錯能力的量子電腦，未來可能利用 Shor 演算法處理橢圓曲線離散對數問題，進而威脅某些簽章系統。這跟 SHA-256 雜湊受到的影響並不完全相同。把所有密碼學統稱為「加密」，就會讓風險分析失焦。",
+      "visual_category": "quantum_security",
+      "layout": "risk_matrix",
+      "visual_title": "密碼學安全與量子風險",
+      "slide_content": {
+        "headline": "對比特幣最常被討論的風險，是足夠強大的、具備糾錯能力的量子電腦，未來可能利用 Shor 演算法處",
+        "points": [
+          "攻擊條件",
+          "受影響的密碼學",
+          "遷移狀態",
+          "不可誇大的結論"
+        ],
+        "key_terms": [
+          "比特幣",
+          "雜湊",
+          "量子",
+          "Shor",
+          "風險"
+        ],
+        "visual_prompt": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c2_p12",
+      "episode_id": "crypto_politics",
+      "chapter": 2,
+      "chapter_title": "第二幕：比特幣的技術——雜湊、區塊鏈、挖礦如何合作？",
+      "paragraph_index": 12,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "Google Quantum AI 等研究人員在二零二六年發表了針對 secp256k1 等橢圓曲線密碼學的資源估算，提醒產業需要準備抗量子遷移。但這種研究估算，不代表研究團隊已經拿一台現有量子電腦破解了比特幣，也不代表",
+      "narration_text": "Google Quantum AI 等研究人員在二零二六年發表了針對 secp256k1 等橢圓曲線密碼學的資源估算，提醒產業需要準備抗量子遷移。但這種研究估算，不代表研究團隊已經拿一台現有量子電腦破解了比特幣，也不代表今天有人能從任意地址直接算出私鑰。理論攻擊所需的邏輯量子位元、錯誤修正、實體硬體和執行時間，都必須一起看。",
+      "visual_category": "quantum_security",
+      "layout": "risk_matrix",
+      "visual_title": "密碼學安全與量子風險",
+      "slide_content": {
+        "headline": "Google Quantum AI 等研究人員在二零二六年發表了針對 secp256k1 等橢圓",
+        "points": [
+          "攻擊條件",
+          "受影響的密碼學",
+          "遷移狀態",
+          "不可誇大的結論"
+        ],
+        "key_terms": [
+          "比特幣",
+          "私鑰",
+          "量子",
+          "抗量子"
+        ],
+        "visual_prompt": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c2_p13",
+      "episode_id": "crypto_politics",
+      "chapter": 2,
+      "chapter_title": "第二幕：比特幣的技術——雜湊、區塊鏈、挖礦如何合作？",
+      "paragraph_index": 13,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "此外，風險也不是每種比特幣輸出都完全一樣。公開金鑰是否曾經揭露、資產是否長期停留在某種輸出形式、交易在記憶池等待確認的時間，都可能影響攻擊面。這也是為什麼研究者會討論已暴露公鑰的舊地址、長期未動用資產，以及未來交易簽章的",
+      "narration_text": "此外，風險也不是每種比特幣輸出都完全一樣。公開金鑰是否曾經揭露、資產是否長期停留在某種輸出形式、交易在記憶池等待確認的時間，都可能影響攻擊面。這也是為什麼研究者會討論已暴露公鑰的舊地址、長期未動用資產，以及未來交易簽章的遷移安排。這不是一句「換個新地址就全部解決」能說完的問題。",
+      "visual_category": "investment_risk",
+      "layout": "decision_framework",
+      "visual_title": "長期投資與風險管理",
+      "slide_content": {
+        "headline": "此外，風險也不是每種比特幣輸出都完全一樣",
+        "points": [
+          "投資假設",
+          "波動承受度",
+          "部位管理",
+          "檢核指標"
+        ],
+        "key_terms": [
+          "比特幣",
+          "公鑰",
+          "風險"
+        ],
+        "visual_prompt": "financial portfolio risk management analyst reviewing charts investment planning",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "financial portfolio risk management analyst reviewing charts investment planning",
+      "visual_treatment": "original_slide",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c2_p14",
+      "episode_id": "crypto_politics",
+      "chapter": 2,
+      "chapter_title": "第二幕：比特幣的技術——雜湊、區塊鏈、挖礦如何合作？",
+      "paragraph_index": 14,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "那比特幣能不能升級？答案是軟體協議可以提出變更，但沒有一家公司可以按下按鈕，就命令全世界所有節點同時更新。開發者可以提出方案，礦工、節點、錢包、交易所和使用者需要評估並採用。抗量子簽章也可能帶來資料大小、費用、效能、地址",
+      "narration_text": "那比特幣能不能升級？答案是軟體協議可以提出變更，但沒有一家公司可以按下按鈕，就命令全世界所有節點同時更新。開發者可以提出方案，礦工、節點、錢包、交易所和使用者需要評估並採用。抗量子簽章也可能帶來資料大小、費用、效能、地址相容性和舊資產處理等新問題。",
+      "visual_category": "quantum_security",
+      "layout": "risk_matrix",
+      "visual_title": "密碼學安全與量子風險",
+      "slide_content": {
+        "headline": "那比特幣能不能升級",
+        "points": [
+          "攻擊條件",
+          "受影響的密碼學",
+          "遷移狀態",
+          "不可誇大的結論"
+        ],
+        "key_terms": [
+          "比特幣",
+          "節點",
+          "量子",
+          "抗量子",
+          "交易所"
+        ],
+        "visual_prompt": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c2_p15",
+      "episode_id": "crypto_politics",
+      "chapter": 2,
+      "chapter_title": "第二幕：比特幣的技術——雜湊、區塊鏈、挖礦如何合作？",
+      "paragraph_index": 15,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "值得注意的是，抗量子密碼學並不是只有研究論文。美國 NIST 在二零二四年正式核准 FIPS 203、204、205 等標準，涵蓋金鑰建立與數位簽章等抗量子演算法。這代表整個資訊安全產業已經開始規劃遷移。但標準存在，不代",
+      "narration_text": "值得注意的是，抗量子密碼學並不是只有研究論文。美國 NIST 在二零二四年正式核准 FIPS 203、204、205 等標準，涵蓋金鑰建立與數位簽章等抗量子演算法。這代表整個資訊安全產業已經開始規劃遷移。但標準存在，不代表比特幣已經採用；每個區塊鏈都還需要處理自己的協議設計和社群共識。",
+      "visual_category": "quantum_security",
+      "layout": "risk_matrix",
+      "visual_title": "密碼學安全與量子風險",
+      "slide_content": {
+        "headline": "值得注意的是，抗量子密碼學並不是只有研究論文",
+        "points": [
+          "攻擊條件",
+          "受影響的密碼學",
+          "遷移狀態",
+          "不可誇大的結論"
+        ],
+        "key_terms": [
+          "比特幣",
+          "區塊鏈",
+          "量子",
+          "NIST",
+          "抗量子"
+        ],
+        "visual_prompt": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c2_p16",
+      "episode_id": "crypto_politics",
+      "chapter": 2,
+      "chapter_title": "第二幕：比特幣的技術——雜湊、區塊鏈、挖礦如何合作？",
+      "paragraph_index": 16,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "所以本汪的結論是：量子風險不能當笑話，也不能拿來當末日倒數。投資人應該關注研究進展、正式提案、測試網、主網升級和錢包支援，而不是只看一張量子電腦照片就決定全部賣掉。市場情緒可能先反應，技術風險卻需要看實際能力與遷移進度。",
+      "narration_text": "所以本汪的結論是：量子風險不能當笑話，也不能拿來當末日倒數。投資人應該關注研究進展、正式提案、測試網、主網升級和錢包支援，而不是只看一張量子電腦照片就決定全部賣掉。市場情緒可能先反應，技術風險卻需要看實際能力與遷移進度。",
+      "visual_category": "quantum_security",
+      "layout": "risk_matrix",
+      "visual_title": "密碼學安全與量子風險",
+      "slide_content": {
+        "headline": "所以本汪的結論是：量子風險不能當笑話，也不能拿來當末日倒數",
+        "points": [
+          "攻擊條件",
+          "受影響的密碼學",
+          "遷移狀態",
+          "不可誇大的結論"
+        ],
+        "key_terms": [
+          "量子",
+          "風險"
+        ],
+        "visual_prompt": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c2_p17",
+      "episode_id": "crypto_politics",
+      "chapter": 2,
+      "chapter_title": "第二幕：比特幣的技術——雜湊、區塊鏈、挖礦如何合作？",
+      "paragraph_index": 17,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "第二幕最後留下一個判斷框架：先問攻擊的是哪一種密碼學，再問需要什麼規模的量子硬體，接著看哪些地址和交易形式暴露在風險中，最後追蹤協議社群是否有可行的遷移路線。這比「量子電腦很可怕」或「比特幣永遠不會有事」都更接近真正的風",
+      "narration_text": "第二幕最後留下一個判斷框架：先問攻擊的是哪一種密碼學，再問需要什麼規模的量子硬體，接著看哪些地址和交易形式暴露在風險中，最後追蹤協議社群是否有可行的遷移路線。這比「量子電腦很可怕」或「比特幣永遠不會有事」都更接近真正的風險管理。",
+      "visual_category": "quantum_security",
+      "layout": "risk_matrix",
+      "visual_title": "密碼學安全與量子風險",
+      "slide_content": {
+        "headline": "第二幕最後留下一個判斷框架：先問攻擊的是哪一種密碼學，再問需要什麼規模的量子硬體，接著看哪些地址",
+        "points": [
+          "攻擊條件",
+          "受影響的密碼學",
+          "遷移狀態",
+          "不可誇大的結論"
+        ],
+        "key_terms": [
+          "比特幣",
+          "量子",
+          "風險"
+        ],
+        "visual_prompt": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c2_p18",
+      "episode_id": "crypto_politics",
+      "chapter": 2,
+      "chapter_title": "第二幕：比特幣的技術——雜湊、區塊鏈、挖礦如何合作？",
+      "paragraph_index": 18,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "再補充一個實際使用者常忽略的觀念：比特幣交易被廣播出去，不代表立刻完成最終結算。交易會先進入記憶池，等待礦工選擇打包；區塊產生後，後面又會累積新的區塊。確認數越多，想要改寫這段歷史通常需要付出更高成本，但這不是法律意義上",
+      "narration_text": "再補充一個實際使用者常忽略的觀念：比特幣交易被廣播出去，不代表立刻完成最終結算。交易會先進入記憶池，等待礦工選擇打包；區塊產生後，後面又會累積新的區塊。確認數越多，想要改寫這段歷史通常需要付出更高成本，但這不是法律意義上的絕對不可逆，也不是每一筆交易都要等待相同時間。使用者要依金額、交易情境和平台規則判斷需要多少確認。",
+      "visual_category": "bitcoin_network",
+      "layout": "process_flow",
+      "visual_title": "比特幣網路運作流程",
+      "slide_content": {
+        "headline": "再補充一個實際使用者常忽略的觀念：比特幣交易被廣播出去，不代表立刻完成最終結算",
+        "points": [
+          "交易廣播",
+          "節點驗證",
+          "區塊打包",
+          "工作量證明"
+        ],
+        "key_terms": [
+          "比特幣"
+        ],
+        "visual_prompt": "bitcoin mining ASIC data center blockchain node server network close up",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "bitcoin mining ASIC data center blockchain node server network close up",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c2_p19",
+      "episode_id": "crypto_politics",
+      "chapter": 2,
+      "chapter_title": "第二幕：比特幣的技術——雜湊、區塊鏈、挖礦如何合作？",
+      "paragraph_index": 19,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "而手續費也不是固定價目表。使用者支付的費用通常與交易資料大小、當時記憶池需求和自己設定的費率有關。網路繁忙時，低費率交易可能等待更久；網路較空閒時，費用可能下降。這提醒我們，比特幣的安全性和使用體驗是兩個不同層次：工作量",
+      "narration_text": "而手續費也不是固定價目表。使用者支付的費用通常與交易資料大小、當時記憶池需求和自己設定的費率有關。網路繁忙時，低費率交易可能等待更久；網路較空閒時，費用可能下降。這提醒我們，比特幣的安全性和使用體驗是兩個不同層次：工作量證明維護共識，但區塊空間仍然有限，擴容方案與第二層網路才會影響更多日常支付情境。",
+      "visual_category": "bitcoin_network",
+      "layout": "process_flow",
+      "visual_title": "比特幣網路運作流程",
+      "slide_content": {
+        "headline": "而手續費也不是固定價目表",
+        "points": [
+          "交易廣播",
+          "節點驗證",
+          "區塊打包",
+          "工作量證明"
+        ],
+        "key_terms": [
+          "比特幣",
+          "工作量證明"
+        ],
+        "visual_prompt": "bitcoin mining ASIC data center blockchain node server network close up",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "bitcoin mining ASIC data center blockchain node server network close up",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c3_p01",
+      "episode_id": "crypto_politics",
+      "chapter": 3,
+      "chapter_title": "第三幕：華爾街的轉變——從懷疑、觀望到建立投資入口",
+      "paragraph_index": 1,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "技術原理弄清楚之後，我們進入作者最熟悉的領域：華爾街。為什麼一開始很多傳統投資人看不起比特幣，後來卻有基金經理人、上市公司、交易所和大型資產管理公司陸續投入？這不是一夜之間突然集體開悟，而是市場基礎設施逐漸成熟，投資人也",
+      "narration_text": "技術原理弄清楚之後，我們進入作者最熟悉的領域：華爾街。為什麼一開始很多傳統投資人看不起比特幣，後來卻有基金經理人、上市公司、交易所和大型資產管理公司陸續投入？這不是一夜之間突然集體開悟，而是市場基礎設施逐漸成熟，投資人也找到新的評估角度。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "技術原理弄清楚之後，我們進入作者最熟悉的領域：華爾街",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "比特幣",
+          "華爾街",
+          "資產管理",
+          "交易所"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "ep02_wall_street_market"
+      ],
+      "asset_status": "existing_anchor_match",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c3_p02",
+      "episode_id": "crypto_politics",
+      "chapter": 3,
+      "chapter_title": "第三幕：華爾街的轉變——從懷疑、觀望到建立投資入口",
+      "paragraph_index": 2,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "早期的懷疑有它的理由。比特幣沒有傳統企業那樣的營收、獲利、董事會和股息，價格波動又非常大。用分析一家製造業公司的方式去評估它，很容易得出「沒有現金流，所以沒有價值」的結論。但支持者會反問：如果它被當成貨幣或價值儲存資產，",
+      "narration_text": "早期的懷疑有它的理由。比特幣沒有傳統企業那樣的營收、獲利、董事會和股息，價格波動又非常大。用分析一家製造業公司的方式去評估它，很容易得出「沒有現金流，所以沒有價值」的結論。但支持者會反問：如果它被當成貨幣或價值儲存資產，是否應該使用不同的分析框架？黃金也不會像公司一樣公布每季營收。",
+      "visual_category": "money_history",
+      "layout": "timeline",
+      "visual_title": "貨幣制度與價值演變",
+      "slide_content": {
+        "headline": "早期的懷疑有它的理由",
+        "points": [
+          "歷史節點",
+          "制度變化",
+          "優勢",
+          "限制"
+        ],
+        "key_terms": [
+          "貨幣",
+          "黃金",
+          "比特幣",
+          "波動"
+        ],
+        "visual_prompt": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c3_p03",
+      "episode_id": "crypto_politics",
+      "chapter": 3,
+      "chapter_title": "第三幕：華爾街的轉變——從懷疑、觀望到建立投資入口",
+      "paragraph_index": 3,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "書裡提到保羅・都鐸・瓊斯效應，這位知名避險基金經理人公開談到比特幣與通膨風險，讓更多傳統投資人開始認真研究。這類機構訊號的影響，不只是某個名人買了多少，而是他們願意把比特幣放進投資研究、風險控管和資產配置的討論裡。當市場",
+      "narration_text": "書裡提到保羅・都鐸・瓊斯效應，這位知名避險基金經理人公開談到比特幣與通膨風險，讓更多傳統投資人開始認真研究。這類機構訊號的影響，不只是某個名人買了多少，而是他們願意把比特幣放進投資研究、風險控管和資產配置的討論裡。當市場開始有研究員、交易工具和託管服務，其他機構才有條件評估。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "書裡提到保羅・都鐸・瓊斯效應，這位知名避險基金經理人公開談到比特幣與通膨風險，讓更多傳統投資人開",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "通膨",
+          "比特幣",
+          "機構",
+          "託管",
+          "風險"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c3_p04",
+      "episode_id": "crypto_politics",
+      "chapter": 3,
+      "chapter_title": "第三幕：華爾街的轉變——從懷疑、觀望到建立投資入口",
+      "paragraph_index": 4,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "但要提醒，名人背書不是投資證據。每位投資人的負債、資金期限、風險承受能力和投資策略都不同。某位基金經理人願意承擔高波動，不代表一般家庭也應該照做。機構持有比特幣，可能是策略配置、風險分散、客戶需求，也可能是企業資本結構的",
+      "narration_text": "但要提醒，名人背書不是投資證據。每位投資人的負債、資金期限、風險承受能力和投資策略都不同。某位基金經理人願意承擔高波動，不代表一般家庭也應該照做。機構持有比特幣，可能是策略配置、風險分散、客戶需求，也可能是企業資本結構的一部分，不能簡化成「聰明錢都在買」。",
+      "visual_category": "investment_risk",
+      "layout": "decision_framework",
+      "visual_title": "長期投資與風險管理",
+      "slide_content": {
+        "headline": "但要提醒，名人背書不是投資證據",
+        "points": [
+          "投資假設",
+          "波動承受度",
+          "部位管理",
+          "檢核指標"
+        ],
+        "key_terms": [
+          "比特幣",
+          "機構",
+          "波動",
+          "風險"
+        ],
+        "visual_prompt": "financial portfolio risk management analyst reviewing charts investment planning",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "financial portfolio risk management analyst reviewing charts investment planning",
+      "visual_treatment": "original_slide",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c3_p05",
+      "episode_id": "crypto_politics",
+      "chapter": 3,
+      "chapter_title": "第三幕：華爾街的轉變——從懷疑、觀望到建立投資入口",
+      "paragraph_index": 5,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "接著是馬斯克與企業採用的故事。書中談到特斯拉買進比特幣、接受比特幣付款的討論，以及後來市場對能源使用和公司風險的爭議。這個案例讓我們看到，企業採用不只是買進資產那麼簡單，還涉及會計處理、流動性、品牌、支付體驗、環境爭議和",
+      "narration_text": "接著是馬斯克與企業採用的故事。書中談到特斯拉買進比特幣、接受比特幣付款的討論，以及後來市場對能源使用和公司風險的爭議。這個案例讓我們看到，企業採用不只是買進資產那麼簡單，還涉及會計處理、流動性、品牌、支付體驗、環境爭議和董事會責任。",
+      "visual_category": "investment_risk",
+      "layout": "decision_framework",
+      "visual_title": "長期投資與風險管理",
+      "slide_content": {
+        "headline": "接著是馬斯克與企業採用的故事",
+        "points": [
+          "投資假設",
+          "波動承受度",
+          "部位管理",
+          "檢核指標"
+        ],
+        "key_terms": [
+          "比特幣",
+          "風險"
+        ],
+        "visual_prompt": "financial portfolio risk management analyst reviewing charts investment planning",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "financial portfolio risk management analyst reviewing charts investment planning",
+      "visual_treatment": "original_slide",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c3_p06",
+      "episode_id": "crypto_politics",
+      "chapter": 3,
+      "chapter_title": "第三幕：華爾街的轉變——從懷疑、觀望到建立投資入口",
+      "paragraph_index": 6,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "而且企業買進比特幣，也不等於比特幣已經成為日常支付的主流工具。企業可以把它當成資產儲備，消費者卻未必願意用波動很大的資產付日常帳單。支付、價值儲存和投資配置，是三個不同的使用情境。某項資產在其中一個情境有吸引力，不代表其",
+      "narration_text": "而且企業買進比特幣，也不等於比特幣已經成為日常支付的主流工具。企業可以把它當成資產儲備，消費者卻未必願意用波動很大的資產付日常帳單。支付、價值儲存和投資配置，是三個不同的使用情境。某項資產在其中一個情境有吸引力，不代表其他情境也自然成立。",
+      "visual_category": "investment_risk",
+      "layout": "decision_framework",
+      "visual_title": "長期投資與風險管理",
+      "slide_content": {
+        "headline": "而且企業買進比特幣，也不等於比特幣已經成為日常支付的主流工具",
+        "points": [
+          "投資假設",
+          "波動承受度",
+          "部位管理",
+          "檢核指標"
+        ],
+        "key_terms": [
+          "比特幣",
+          "波動"
+        ],
+        "visual_prompt": "financial portfolio risk management analyst reviewing charts investment planning",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "financial portfolio risk management analyst reviewing charts investment planning",
+      "visual_treatment": "original_slide",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c3_p07",
+      "episode_id": "crypto_politics",
+      "chapter": 3,
+      "chapter_title": "第三幕：華爾街的轉變——從懷疑、觀望到建立投資入口",
+      "paragraph_index": 7,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "SALT 研討會和華爾街分析師的故事，則讓比特幣逐漸從網路社群走進傳統投資人的會議室。當研究機構開始討論供給、流動性、投資組合相關性和託管風險，市場就多了一種制度化的參與方式。但研究報告也可能有偏誤，尤其當研究者或發行商",
+      "narration_text": "SALT 研討會和華爾街分析師的故事，則讓比特幣逐漸從網路社群走進傳統投資人的會議室。當研究機構開始討論供給、流動性、投資組合相關性和託管風險，市場就多了一種制度化的參與方式。但研究報告也可能有偏誤，尤其當研究者或發行商本身有商業利益時，讀者要看假設、方法和利益關係。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "SALT 研討會和華爾街分析師的故事，則讓比特幣逐漸從網路社群走進傳統投資人的會議室",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "比特幣",
+          "華爾街",
+          "機構",
+          "託管",
+          "風險",
+          "投資組合"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c3_p08",
+      "episode_id": "crypto_politics",
+      "chapter": 3,
+      "chapter_title": "第三幕：華爾街的轉變——從懷疑、觀望到建立投資入口",
+      "paragraph_index": 8,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "這裡還有一個重要的林迪效應概念。簡單說，某些事物存在的時間越長，市場可能越願意相信它還能繼續存在。但這不是數學定律，也不是保證。比特幣經歷多輪市場週期，確實累積了網路運作時間、開發者經驗和使用者基礎；可是過去存活下來，不",
+      "narration_text": "這裡還有一個重要的林迪效應概念。簡單說，某些事物存在的時間越長，市場可能越願意相信它還能繼續存在。但這不是數學定律，也不是保證。比特幣經歷多輪市場週期，確實累積了網路運作時間、開發者經驗和使用者基礎；可是過去存活下來，不能證明未來不會遇到新的技術、監管或競爭挑戰。",
+      "visual_category": "crypto_industry",
+      "layout": "stakeholder_map",
+      "visual_title": "加密產業與制度關係",
+      "slide_content": {
+        "headline": "這裡還有一個重要的林迪效應概念",
+        "points": [
+          "公司",
+          "使用者",
+          "銀行／託管",
+          "監管機關"
+        ],
+        "key_terms": [
+          "比特幣",
+          "監管"
+        ],
+        "visual_prompt": "technology startup office meeting New York Wall Street bank compliance courthouse",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c3_p09",
+      "episode_id": "crypto_politics",
+      "chapter": 3,
+      "chapter_title": "第三幕：華爾街的轉變——從懷疑、觀望到建立投資入口",
+      "paragraph_index": 9,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "那華爾街為什麼需要交易所、託管、會計和監管框架？因為大型機構不是把一組助記詞放在抽屜就可以交差。它們需要權限分離、資產隔離、審計軌跡、合規流程、風險限額和營運持續計畫。比特幣的協議可以去中心化，但機構使用比特幣的入口仍然",
+      "narration_text": "那華爾街為什麼需要交易所、託管、會計和監管框架？因為大型機構不是把一組助記詞放在抽屜就可以交差。它們需要權限分離、資產隔離、審計軌跡、合規流程、風險限額和營運持續計畫。比特幣的協議可以去中心化，但機構使用比特幣的入口仍然可能高度依賴中心化服務商。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "那華爾街為什麼需要交易所、託管、會計和監管框架",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "比特幣",
+          "助記詞",
+          "華爾街",
+          "機構",
+          "託管",
+          "交易所",
+          "風險"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c3_p10",
+      "episode_id": "crypto_politics",
+      "chapter": 3,
+      "chapter_title": "第三幕：華爾街的轉變——從懷疑、觀望到建立投資入口",
+      "paragraph_index": 10,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "所以我們要把「比特幣網路的去中心化」和「投資人透過什麼管道持有比特幣」分開。你買現貨 ETF，通常持有的是基金受益權或股份，不是自己直接控制鏈上的私鑰；你把幣放在交易所，則要承擔平台託管和營運風險；你自行保管，控制權提高",
+      "narration_text": "所以我們要把「比特幣網路的去中心化」和「投資人透過什麼管道持有比特幣」分開。你買現貨 ETF，通常持有的是基金受益權或股份，不是自己直接控制鏈上的私鑰；你把幣放在交易所，則要承擔平台託管和營運風險；你自行保管，控制權提高，但操作錯誤和備份遺失的責任也回到自己身上。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "所以我們要把「比特幣網路的去中心化」和「投資人透過什麼管道持有比特幣」分開",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "比特幣",
+          "私鑰",
+          "ETF",
+          "託管",
+          "交易所",
+          "風險"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c3_p11",
+      "episode_id": "crypto_politics",
+      "chapter": 3,
+      "chapter_title": "第三幕：華爾街的轉變——從懷疑、觀望到建立投資入口",
+      "paragraph_index": 11,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "第三幕的結論是，華爾街的參與不是一張「比特幣已經安全」的保證書，而是金融市場開始建立能夠研究、交易、保管和分配這種資產的基礎設施。機構進場讓參與門檻降低，也讓比特幣更深地連結傳統金融市場，未來可能因此更容易受到利率、流動",
+      "narration_text": "第三幕的結論是，華爾街的參與不是一張「比特幣已經安全」的保證書，而是金融市場開始建立能夠研究、交易、保管和分配這種資產的基礎設施。機構進場讓參與門檻降低，也讓比特幣更深地連結傳統金融市場，未來可能因此更容易受到利率、流動性和風險偏好影響。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "第三幕的結論是，華爾街的參與不是一張「比特幣已經安全」的保證書，而是金融市場開始建立能夠研究、交",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "比特幣",
+          "華爾街",
+          "機構",
+          "風險"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c3_p12",
+      "episode_id": "crypto_politics",
+      "chapter": 3,
+      "chapter_title": "第三幕：華爾街的轉變——從懷疑、觀望到建立投資入口",
+      "paragraph_index": 12,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "機構採用還有一個容易被忽略的推進器，就是投資產品和託管基礎設施。大型基金通常需要有合格保管人、估值流程、交易對手審查和內部風險委員會。即使投資委員會認同比特幣值得研究，如果沒有符合內控要求的保管與交易機制，也不一定能真正",
+      "narration_text": "機構採用還有一個容易被忽略的推進器，就是投資產品和託管基礎設施。大型基金通常需要有合格保管人、估值流程、交易對手審查和內部風險委員會。即使投資委員會認同比特幣值得研究，如果沒有符合內控要求的保管與交易機制，也不一定能真正下單。因此，市場基礎設施成熟，可能比某一位名人公開喊多更能解釋機構參與如何擴大。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "機構採用還有一個容易被忽略的推進器，就是投資產品和託管基礎設施",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "比特幣",
+          "機構",
+          "託管",
+          "風險"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c3_p13",
+      "episode_id": "crypto_politics",
+      "chapter": 3,
+      "chapter_title": "第三幕：華爾街的轉變——從懷疑、觀望到建立投資入口",
+      "paragraph_index": 13,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "但基礎設施成熟也會帶來新的連結。當更多投資人透過 ETF、期貨和券商帳戶接觸比特幣，它就更容易進入傳統資產配置流程，也可能受到基金申贖、期貨基差、融資成本和整體風險偏好的影響。這不是說機構化一定讓波動變大或變小，而是比特",
+      "narration_text": "但基礎設施成熟也會帶來新的連結。當更多投資人透過 ETF、期貨和券商帳戶接觸比特幣，它就更容易進入傳統資產配置流程，也可能受到基金申贖、期貨基差、融資成本和整體風險偏好的影響。這不是說機構化一定讓波動變大或變小，而是比特幣的市場結構正在變複雜，不能再只用早期小型交易所的市場經驗理解今天的價格。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "但基礎設施成熟也會帶來新的連結",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "比特幣",
+          "機構",
+          "ETF",
+          "期貨",
+          "交易所",
+          "波動",
+          "風險"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c4_p01",
+      "episode_id": "crypto_politics",
+      "chapter": 4,
+      "chapter_title": "第四幕：數位黃金與資產定位——比特幣的優勢，真的沒有代價嗎？",
+      "paragraph_index": 1,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "接下來談「數位黃金」。這個標籤很有吸引力，因為黃金長期被視為價值儲存工具，而比特幣也有稀缺、可分割、可驗證和不依賴單一發行者等特性。但要讓這個比喻有意義，不能只比較總量，還要比較供給彈性、交易便利性、保管方式、價格波動和",
+      "narration_text": "接下來談「數位黃金」。這個標籤很有吸引力，因為黃金長期被視為價值儲存工具，而比特幣也有稀缺、可分割、可驗證和不依賴單一發行者等特性。但要讓這個比喻有意義，不能只比較總量，還要比較供給彈性、交易便利性、保管方式、價格波動和市場接受度。",
+      "visual_category": "money_history",
+      "layout": "timeline",
+      "visual_title": "貨幣制度與價值演變",
+      "slide_content": {
+        "headline": "接下來談「數位黃金」",
+        "points": [
+          "歷史節點",
+          "制度變化",
+          "優勢",
+          "限制"
+        ],
+        "key_terms": [
+          "黃金",
+          "比特幣",
+          "稀缺",
+          "數位黃金",
+          "波動"
+        ],
+        "visual_prompt": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "ep02_digital_gold"
+      ],
+      "asset_status": "existing_anchor_match",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c4_p02",
+      "episode_id": "crypto_politics",
+      "chapter": 4,
+      "chapter_title": "第四幕：數位黃金與資產定位——比特幣的優勢，真的沒有代價嗎？",
+      "paragraph_index": 2,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "黃金有幾千年的文化和金融歷史，實體需求包括珠寶、工業與央行儲備。比特幣則是數位原生資產，跨境傳輸和驗證相對方便，也不需要運送實體金條。可是黃金不會因為忘記密碼就突然無法拿出來，比特幣的自我保管則必須依賴私鑰管理。兩者的優",
+      "narration_text": "黃金有幾千年的文化和金融歷史，實體需求包括珠寶、工業與央行儲備。比特幣則是數位原生資產，跨境傳輸和驗證相對方便，也不需要運送實體金條。可是黃金不會因為忘記密碼就突然無法拿出來，比特幣的自我保管則必須依賴私鑰管理。兩者的優勢並不相同，不能說數位版就自動全面勝出。",
+      "visual_category": "self_custody",
+      "layout": "security_checklist",
+      "visual_title": "錢包與資產控制權",
+      "slide_content": {
+        "headline": "黃金有幾千年的文化和金融歷史，實體需求包括珠寶、工業與央行儲備",
+        "points": [
+          "控制權",
+          "備份",
+          "簽章",
+          "常見風險"
+        ],
+        "key_terms": [
+          "黃金",
+          "比特幣",
+          "私鑰"
+        ],
+        "visual_prompt": "hardware cryptocurrency wallet secure seed phrase desk cybersecurity closeup",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "hardware cryptocurrency wallet secure seed phrase desk cybersecurity closeup",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c4_p03",
+      "episode_id": "crypto_politics",
+      "chapter": 4,
+      "chapter_title": "第四幕：數位黃金與資產定位——比特幣的優勢，真的沒有代價嗎？",
+      "paragraph_index": 3,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "比特幣供給上限是協議規則，市場普遍把它視為稀缺性的核心。但供給固定，不等於價格固定。需求變化、投資者槓桿、交易所流動性、監管消息、宏觀利率和替代資產，都可能讓價格出現大幅波動。真正要討論的是，市場願意為這種稀缺性和網路效",
+      "narration_text": "比特幣供給上限是協議規則，市場普遍把它視為稀缺性的核心。但供給固定，不等於價格固定。需求變化、投資者槓桿、交易所流動性、監管消息、宏觀利率和替代資產，都可能讓價格出現大幅波動。真正要討論的是，市場願意為這種稀缺性和網路效用付出多少價格，而不是只看二千一百萬這個數字。",
+      "visual_category": "crypto_industry",
+      "layout": "stakeholder_map",
+      "visual_title": "加密產業與制度關係",
+      "slide_content": {
+        "headline": "比特幣供給上限是協議規則，市場普遍把它視為稀缺性的核心",
+        "points": [
+          "公司",
+          "使用者",
+          "銀行／託管",
+          "監管機關"
+        ],
+        "key_terms": [
+          "比特幣",
+          "稀缺",
+          "交易所",
+          "波動",
+          "監管"
+        ],
+        "visual_prompt": "technology startup office meeting New York Wall Street bank compliance courthouse",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c4_p04",
+      "episode_id": "crypto_politics",
+      "chapter": 4,
+      "chapter_title": "第四幕：數位黃金與資產定位——比特幣的優勢，真的沒有代價嗎？",
+      "paragraph_index": 4,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "書裡也會拿比特幣和以太幣等其他加密資產比較。這裡本汪想先釐清，不是所有加密貨幣都在爭同一個位置。比特幣主要強調貨幣政策可預期、價值轉移和安全的公開帳本；以太坊則提供智慧合約執行環境，讓開發者建立金融應用和其他鏈上服務。兩",
+      "narration_text": "書裡也會拿比特幣和以太幣等其他加密資產比較。這裡本汪想先釐清，不是所有加密貨幣都在爭同一個位置。比特幣主要強調貨幣政策可預期、價值轉移和安全的公開帳本；以太坊則提供智慧合約執行環境，讓開發者建立金融應用和其他鏈上服務。兩者的設計目標不同。",
+      "visual_category": "money_history",
+      "layout": "timeline",
+      "visual_title": "貨幣制度與價值演變",
+      "slide_content": {
+        "headline": "書裡也會拿比特幣和以太幣等其他加密資產比較",
+        "points": [
+          "歷史節點",
+          "制度變化",
+          "優勢",
+          "限制"
+        ],
+        "key_terms": [
+          "貨幣",
+          "比特幣"
+        ],
+        "visual_prompt": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c4_p05",
+      "episode_id": "crypto_politics",
+      "chapter": 4,
+      "chapter_title": "第四幕：數位黃金與資產定位——比特幣的優勢，真的沒有代價嗎？",
+      "paragraph_index": 5,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "所以比較時不能只問誰漲得比較多。要看網路安全模型、治理方式、供給機制、開發者生態、使用者需求、費用、可擴展性和監管風險。比特幣追求相對保守的協議變更，這有助於規則穩定，但也可能讓新功能導入更慢；以太坊功能更廣，能支援多樣",
+      "narration_text": "所以比較時不能只問誰漲得比較多。要看網路安全模型、治理方式、供給機制、開發者生態、使用者需求、費用、可擴展性和監管風險。比特幣追求相對保守的協議變更，這有助於規則穩定，但也可能讓新功能導入更慢；以太坊功能更廣，能支援多樣化應用，但複雜度也帶來更多合約、治理和技術風險。",
+      "visual_category": "crypto_industry",
+      "layout": "stakeholder_map",
+      "visual_title": "加密產業與制度關係",
+      "slide_content": {
+        "headline": "所以比較時不能只問誰漲得比較多",
+        "points": [
+          "公司",
+          "使用者",
+          "銀行／託管",
+          "監管機關"
+        ],
+        "key_terms": [
+          "比特幣",
+          "風險",
+          "監管"
+        ],
+        "visual_prompt": "technology startup office meeting New York Wall Street bank compliance courthouse",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c4_p06",
+      "episode_id": "crypto_politics",
+      "chapter": 4,
+      "chapter_title": "第四幕：數位黃金與資產定位——比特幣的優勢，真的沒有代價嗎？",
+      "paragraph_index": 6,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "另外，書裡把比特幣跟網飛這類顛覆式創新做類比，這個比喻可以幫助讀者理解新技術如何改變既有產業，但金融資產和串流服務不是同一種商品。網飛可以靠訂閱收入和內容投資形成企業現金流，比特幣沒有公司股權，也沒有可分配給股東的營業利",
+      "narration_text": "另外，書裡把比特幣跟網飛這類顛覆式創新做類比，這個比喻可以幫助讀者理解新技術如何改變既有產業，但金融資產和串流服務不是同一種商品。網飛可以靠訂閱收入和內容投資形成企業現金流，比特幣沒有公司股權，也沒有可分配給股東的營業利潤。兩者的價值評估方式不能直接互換。",
+      "visual_category": "investment_risk",
+      "layout": "decision_framework",
+      "visual_title": "長期投資與風險管理",
+      "slide_content": {
+        "headline": "另外，書裡把比特幣跟網飛這類顛覆式創新做類比，這個比喻可以幫助讀者理解新技術如何改變既有產業，但",
+        "points": [
+          "投資假設",
+          "波動承受度",
+          "部位管理",
+          "檢核指標"
+        ],
+        "key_terms": [
+          "比特幣"
+        ],
+        "visual_prompt": "financial portfolio risk management analyst reviewing charts investment planning",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "financial portfolio risk management analyst reviewing charts investment planning",
+      "visual_treatment": "original_slide",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c4_p07",
+      "episode_id": "crypto_politics",
+      "chapter": 4,
+      "chapter_title": "第四幕：數位黃金與資產定位——比特幣的優勢，真的沒有代價嗎？",
+      "paragraph_index": 7,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "對。比特幣的估值論述通常會討論貨幣溢價、網路效應、稀缺性、採用程度和替代資產需求，而不是傳統企業的本益比。這些框架可以幫助思考，但沒有一個被普遍接受、能精準算出唯一合理價格的模型。當有人用一條線畫出未來市值時，應該追問他",
+      "narration_text": "對。比特幣的估值論述通常會討論貨幣溢價、網路效應、稀缺性、採用程度和替代資產需求，而不是傳統企業的本益比。這些框架可以幫助思考，但沒有一個被普遍接受、能精準算出唯一合理價格的模型。當有人用一條線畫出未來市值時，應該追問他的假設是什麼，哪些變數可能讓模型失效。",
+      "visual_category": "money_history",
+      "layout": "timeline",
+      "visual_title": "貨幣制度與價值演變",
+      "slide_content": {
+        "headline": "對",
+        "points": [
+          "歷史節點",
+          "制度變化",
+          "優勢",
+          "限制"
+        ],
+        "key_terms": [
+          "貨幣",
+          "比特幣",
+          "稀缺"
+        ],
+        "visual_prompt": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c4_p08",
+      "episode_id": "crypto_politics",
+      "chapter": 4,
+      "chapter_title": "第四幕：數位黃金與資產定位——比特幣的優勢，真的沒有代價嗎？",
+      "paragraph_index": 8,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "那比特幣是不是避險資產？有些投資人把它當成對抗貨幣貶值的工具，但在市場流動性緊縮時，它也可能跟科技股等風險資產一起下跌。這代表它的相關性會隨時間和市場情境改變。你不能只拿某一段期間的低相關性，就認定它永遠能在股市下跌時保",
+      "narration_text": "那比特幣是不是避險資產？有些投資人把它當成對抗貨幣貶值的工具，但在市場流動性緊縮時，它也可能跟科技股等風險資產一起下跌。這代表它的相關性會隨時間和市場情境改變。你不能只拿某一段期間的低相關性，就認定它永遠能在股市下跌時保護投資組合。",
+      "visual_category": "money_history",
+      "layout": "timeline",
+      "visual_title": "貨幣制度與價值演變",
+      "slide_content": {
+        "headline": "那比特幣是不是避險資產",
+        "points": [
+          "歷史節點",
+          "制度變化",
+          "優勢",
+          "限制"
+        ],
+        "key_terms": [
+          "貨幣",
+          "比特幣",
+          "風險",
+          "投資組合"
+        ],
+        "visual_prompt": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c4_p09",
+      "episode_id": "crypto_politics",
+      "chapter": 4,
+      "chapter_title": "第四幕：數位黃金與資產定位——比特幣的優勢，真的沒有代價嗎？",
+      "paragraph_index": 9,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "而且「抗通膨」要分清楚機制和結果。固定供給是協議層的供給規則；市場價格能不能在通膨環境中維持購買力，還要看需求、持有者行為、流動性和市場信心。某項資產可以在長期供給稀缺，短期仍然大跌。這兩件事並不矛盾。",
+      "narration_text": "而且「抗通膨」要分清楚機制和結果。固定供給是協議層的供給規則；市場價格能不能在通膨環境中維持購買力，還要看需求、持有者行為、流動性和市場信心。某項資產可以在長期供給稀缺，短期仍然大跌。這兩件事並不矛盾。",
+      "visual_category": "money_history",
+      "layout": "timeline",
+      "visual_title": "貨幣制度與價值演變",
+      "slide_content": {
+        "headline": "而且「抗通膨」要分清楚機制和結果",
+        "points": [
+          "歷史節點",
+          "制度變化",
+          "優勢",
+          "限制"
+        ],
+        "key_terms": [
+          "通膨",
+          "稀缺"
+        ],
+        "visual_prompt": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c4_p10",
+      "episode_id": "crypto_politics",
+      "chapter": 4,
+      "chapter_title": "第四幕：數位黃金與資產定位——比特幣的優勢，真的沒有代價嗎？",
+      "paragraph_index": 10,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "第四幕的結論是：數位黃金是一個有解釋力的定位，但它不是保本承諾。比特幣的數位可攜性和可驗證稀缺性，確實與黃金不同；它的價格波動、私鑰管理和技術治理，也有黃金沒有的風險。投資人要知道自己買的是哪一種特性，而不是只買一個好聽",
+      "narration_text": "第四幕的結論是：數位黃金是一個有解釋力的定位，但它不是保本承諾。比特幣的數位可攜性和可驗證稀缺性，確實與黃金不同；它的價格波動、私鑰管理和技術治理，也有黃金沒有的風險。投資人要知道自己買的是哪一種特性，而不是只買一個好聽的名字。",
+      "visual_category": "self_custody",
+      "layout": "security_checklist",
+      "visual_title": "錢包與資產控制權",
+      "slide_content": {
+        "headline": "第四幕的結論是：數位黃金是一個有解釋力的定位，但它不是保本承諾",
+        "points": [
+          "控制權",
+          "備份",
+          "簽章",
+          "常見風險"
+        ],
+        "key_terms": [
+          "黃金",
+          "比特幣",
+          "稀缺",
+          "私鑰",
+          "數位黃金",
+          "波動",
+          "風險"
+        ],
+        "visual_prompt": "hardware cryptocurrency wallet secure seed phrase desk cybersecurity closeup",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "hardware cryptocurrency wallet secure seed phrase desk cybersecurity closeup",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c4_p11",
+      "episode_id": "crypto_politics",
+      "chapter": 4,
+      "chapter_title": "第四幕：數位黃金與資產定位——比特幣的優勢，真的沒有代價嗎？",
+      "paragraph_index": 11,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "我們還可以從貨幣功能來檢查數位黃金這個稱號。貨幣通常有交換媒介、計價單位和價值儲存三種功能。比特幣在全球轉移和價值儲存的討論上很突出，但日常商品是否普遍用它標價、商家是否願意承擔波動、使用者是否能低成本完成付款，則是另一",
+      "narration_text": "我們還可以從貨幣功能來檢查數位黃金這個稱號。貨幣通常有交換媒介、計價單位和價值儲存三種功能。比特幣在全球轉移和價值儲存的討論上很突出，但日常商品是否普遍用它標價、商家是否願意承擔波動、使用者是否能低成本完成付款，則是另一組問題。不要因為它在某一個功能上有優勢，就直接推論三種功能都已經成熟。",
+      "visual_category": "money_history",
+      "layout": "timeline",
+      "visual_title": "貨幣制度與價值演變",
+      "slide_content": {
+        "headline": "我們還可以從貨幣功能來檢查數位黃金這個稱號",
+        "points": [
+          "歷史節點",
+          "制度變化",
+          "優勢",
+          "限制"
+        ],
+        "key_terms": [
+          "貨幣",
+          "黃金",
+          "比特幣",
+          "數位黃金",
+          "波動"
+        ],
+        "visual_prompt": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "gold bullion historical banknotes US dollar Federal Reserve currency history archival",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c4_p12",
+      "episode_id": "crypto_politics",
+      "chapter": 4,
+      "chapter_title": "第四幕：數位黃金與資產定位——比特幣的優勢，真的沒有代價嗎？",
+      "paragraph_index": 12,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "還有能源議題。工作量證明需要真實能源投入，支持者會指出能源成本是攻擊網路的經濟門檻，也會討論礦工使用再生能源、擱置能源或協助電網調節的案例；批評者則會關注總耗電、碳排、地區電力結構和機會成本。這些問題需要依據實際能源來源",
+      "narration_text": "還有能源議題。工作量證明需要真實能源投入，支持者會指出能源成本是攻擊網路的經濟門檻，也會討論礦工使用再生能源、擱置能源或協助電網調節的案例；批評者則會關注總耗電、碳排、地區電力結構和機會成本。這些問題需要依據實際能源來源和時間區間評估，不能只用一個總耗電數字就判定好壞，也不能用少數綠能案例代表全體礦業。",
+      "visual_category": "bitcoin_network",
+      "layout": "process_flow",
+      "visual_title": "比特幣網路運作流程",
+      "slide_content": {
+        "headline": "還有能源議題",
+        "points": [
+          "交易廣播",
+          "節點驗證",
+          "區塊打包",
+          "工作量證明"
+        ],
+        "key_terms": [
+          "工作量證明"
+        ],
+        "visual_prompt": "bitcoin mining ASIC data center blockchain node server network close up",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "bitcoin mining ASIC data center blockchain node server network close up",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c5_p01",
+      "episode_id": "crypto_politics",
+      "chapter": 5,
+      "chapter_title": "第五幕：直接持幣、ETF 與期貨——買到的究竟是哪一種權利？",
+      "paragraph_index": 1,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "現在進入非常實用的一幕。假設我想增加比特幣曝險，眼前可能有幾種選擇：直接買 BTC、透過交易所買、買現貨 ETF，或使用期貨。表面上它們都跟比特幣價格有關，但實際上買到的權利、成本、交易時間、保管方式和風險完全不同。",
+      "narration_text": "現在進入非常實用的一幕。假設我想增加比特幣曝險，眼前可能有幾種選擇：直接買 BTC、透過交易所買、買現貨 ETF，或使用期貨。表面上它們都跟比特幣價格有關，但實際上買到的權利、成本、交易時間、保管方式和風險完全不同。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "現在進入非常實用的一幕",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "比特幣",
+          "ETF",
+          "期貨",
+          "交易所",
+          "風險"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c5_p02",
+      "episode_id": "crypto_politics",
+      "chapter": 5,
+      "chapter_title": "第五幕：直接持幣、ETF 與期貨——買到的究竟是哪一種權利？",
+      "paragraph_index": 2,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "先說直接持有。你透過交易所買入後，可以選擇把資產留在平台，也可以提領到自己控制的錢包。自己保管的優點，是不必完全依賴交易平台持續營運；缺點是你要負責私鑰、助記詞、備份、設備安全和繼承安排。若轉錯地址、助記詞遺失或遭到釣魚",
+      "narration_text": "先說直接持有。你透過交易所買入後，可以選擇把資產留在平台，也可以提領到自己控制的錢包。自己保管的優點，是不必完全依賴交易平台持續營運；缺點是你要負責私鑰、助記詞、備份、設備安全和繼承安排。若轉錯地址、助記詞遺失或遭到釣魚攻擊，通常沒有客服可以替你撤銷鏈上交易。",
+      "visual_category": "self_custody",
+      "layout": "security_checklist",
+      "visual_title": "錢包與資產控制權",
+      "slide_content": {
+        "headline": "先說直接持有",
+        "points": [
+          "控制權",
+          "備份",
+          "簽章",
+          "常見風險"
+        ],
+        "key_terms": [
+          "私鑰",
+          "助記詞",
+          "交易所"
+        ],
+        "visual_prompt": "hardware cryptocurrency wallet secure seed phrase desk cybersecurity closeup",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "hardware cryptocurrency wallet secure seed phrase desk cybersecurity closeup",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "ep02_crypto_wallet"
+      ],
+      "asset_status": "existing_anchor_match",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c5_p03",
+      "episode_id": "crypto_politics",
+      "chapter": 5,
+      "chapter_title": "第五幕：直接持幣、ETF 與期貨——買到的究竟是哪一種權利？",
+      "paragraph_index": 3,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "這就是 Not your keys, not your coins。這句話常被拿來提醒託管風險，但也不要把它變成另一種口號。自行保管並不等於沒有風險。對沒有做好備份、沒有理解簽章流程的人來說，自己保管也可能比使用受監管的",
+      "narration_text": "這就是 Not your keys, not your coins。這句話常被拿來提醒託管風險，但也不要把它變成另一種口號。自行保管並不等於沒有風險。對沒有做好備份、沒有理解簽章流程的人來說，自己保管也可能比使用受監管的託管服務更容易出錯。重點是風險要與自己的能力匹配。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "這就是 Not your keys, not your coins",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "託管",
+          "風險",
+          "監管"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c5_p04",
+      "episode_id": "crypto_politics",
+      "chapter": 5,
+      "chapter_title": "第五幕：直接持幣、ETF 與期貨——買到的究竟是哪一種權利？",
+      "paragraph_index": 4,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "第二種是現貨比特幣 ETF。投資人透過證券帳戶買賣基金股份，基金依照產品設計持有比特幣或相關資產，投資人不必自己管理鏈上私鑰，也能在傳統證券市場的交易流程中取得價格曝險。可是 ETF 持有人持有的是基金股份，不是直接持有",
+      "narration_text": "第二種是現貨比特幣 ETF。投資人透過證券帳戶買賣基金股份，基金依照產品設計持有比特幣或相關資產，投資人不必自己管理鏈上私鑰，也能在傳統證券市場的交易流程中取得價格曝險。可是 ETF 持有人持有的是基金股份，不是直接持有某個比特幣地址裡的幣；還要考慮管理費、交易時段、追蹤誤差、基金結構和保管安排。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "第二種是現貨比特幣 ETF",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "比特幣",
+          "私鑰",
+          "ETF"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c5_p05",
+      "episode_id": "crypto_politics",
+      "chapter": 5,
+      "chapter_title": "第五幕：直接持幣、ETF 與期貨——買到的究竟是哪一種權利？",
+      "paragraph_index": 5,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "還有一個容易被忽略的地方，ETF 交易時間和比特幣網路交易時間不同。比特幣市場全年全天候運作，證券交易所則有自己的交易時段和假日安排。當週末出現重大消息，ETF 不能像鏈上資產一樣隨時交易，開盤時可能出現價格跳空。這不一",
+      "narration_text": "還有一個容易被忽略的地方，ETF 交易時間和比特幣網路交易時間不同。比特幣市場全年全天候運作，證券交易所則有自己的交易時段和假日安排。當週末出現重大消息，ETF 不能像鏈上資產一樣隨時交易，開盤時可能出現價格跳空。這不一定是產品缺陷，但投資人要知道兩種市場的節奏不一樣。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "還有一個容易被忽略的地方，ETF 交易時間和比特幣網路交易時間不同",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "比特幣",
+          "ETF",
+          "交易所"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c5_p06",
+      "episode_id": "crypto_politics",
+      "chapter": 5,
+      "chapter_title": "第五幕：直接持幣、ETF 與期貨——買到的究竟是哪一種權利？",
+      "paragraph_index": 6,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "第三種是期貨。期貨合約讓投資人對未來某個結算條件下的價格變化建立曝險，可以用來避險，也可以用來投機。它可能涉及保證金、槓桿、到期結算和轉倉成本。期貨價格與現貨價格可能因資金成本、供需和市場結構而出現基差，因此長期持有期貨",
+      "narration_text": "第三種是期貨。期貨合約讓投資人對未來某個結算條件下的價格變化建立曝險，可以用來避險，也可以用來投機。它可能涉及保證金、槓桿、到期結算和轉倉成本。期貨價格與現貨價格可能因資金成本、供需和市場結構而出現基差，因此長期持有期貨曝險，結果不一定等於直接持有現貨。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "第三種是期貨",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "期貨"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c5_p07",
+      "episode_id": "crypto_politics",
+      "chapter": 5,
+      "chapter_title": "第五幕：直接持幣、ETF 與期貨——買到的究竟是哪一種權利？",
+      "paragraph_index": 7,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "所以如果有人說「我買的是比特幣 ETF，跟自己持有 BTC 完全一樣」，這句話就不精確。它們的價格曝險可能接近，但法律權利、託管責任、交易時間和使用方式不同。你不能用 ETF 直接在鏈上付款，也不能把基金股份提領成助記詞",
+      "narration_text": "所以如果有人說「我買的是比特幣 ETF，跟自己持有 BTC 完全一樣」，這句話就不精確。它們的價格曝險可能接近，但法律權利、託管責任、交易時間和使用方式不同。你不能用 ETF 直接在鏈上付款，也不能把基金股份提領成助記詞。工具選擇要先看目的，而不是只看哪一個代碼比較容易買。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "所以如果有人說「我買的是比特幣 ETF，跟自己持有 BTC 完全一樣」，這句話就不精確",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "比特幣",
+          "助記詞",
+          "ETF",
+          "託管"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c5_p08",
+      "episode_id": "crypto_politics",
+      "chapter": 5,
+      "chapter_title": "第五幕：直接持幣、ETF 與期貨——買到的究竟是哪一種權利？",
+      "paragraph_index": 8,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "這裡可以用四個問題來整理。第一，你要的是價格曝險，還是能實際轉移和使用鏈上資產？第二，你願意自己保管私鑰，還是偏好由機構託管？第三，你能不能承受槓桿、基差和到期結算風險？第四，你是否理解基金費用、交易時段和產品文件？這四",
+      "narration_text": "這裡可以用四個問題來整理。第一，你要的是價格曝險，還是能實際轉移和使用鏈上資產？第二，你願意自己保管私鑰，還是偏好由機構託管？第三，你能不能承受槓桿、基差和到期結算風險？第四，你是否理解基金費用、交易時段和產品文件？這四題比「哪個比較方便」更重要。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "這裡可以用四個問題來整理",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "私鑰",
+          "機構",
+          "託管",
+          "風險"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c5_p09",
+      "episode_id": "crypto_politics",
+      "chapter": 5,
+      "chapter_title": "第五幕：直接持幣、ETF 與期貨——買到的究竟是哪一種權利？",
+      "paragraph_index": 9,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "書裡也談到投資起步，不是要求每個人一開始就買很大部位。對一般投資人來說，先理解產品，再用能承受損失的資金建立曝險，比因為害怕錯過而一次投入更合理。尤其比特幣歷史波動很大，投資期限、緊急預備金、負債和收入穩定度，都會影響適",
+      "narration_text": "書裡也談到投資起步，不是要求每個人一開始就買很大部位。對一般投資人來說，先理解產品，再用能承受損失的資金建立曝險，比因為害怕錯過而一次投入更合理。尤其比特幣歷史波動很大，投資期限、緊急預備金、負債和收入穩定度，都會影響適合的部位大小。",
+      "visual_category": "investment_risk",
+      "layout": "decision_framework",
+      "visual_title": "長期投資與風險管理",
+      "slide_content": {
+        "headline": "書裡也談到投資起步，不是要求每個人一開始就買很大部位",
+        "points": [
+          "投資假設",
+          "波動承受度",
+          "部位管理",
+          "檢核指標"
+        ],
+        "key_terms": [
+          "比特幣",
+          "波動"
+        ],
+        "visual_prompt": "financial portfolio risk management analyst reviewing charts investment planning",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "financial portfolio risk management analyst reviewing charts investment planning",
+      "visual_treatment": "original_slide",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c5_p10",
+      "episode_id": "crypto_politics",
+      "chapter": 5,
+      "chapter_title": "第五幕：直接持幣、ETF 與期貨——買到的究竟是哪一種權利？",
+      "paragraph_index": 10,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "另外，直接持有、ETF 和期貨不應被簡單排成高低階。它們是不同工具，各自解決不同需求，也各自留下不同風險。機構可能因為內部規範而選 ETF，技術使用者可能因為需要鏈上轉移而直接持幣，專業交易者可能用期貨避險。一般人要做的",
+      "narration_text": "另外，直接持有、ETF 和期貨不應被簡單排成高低階。它們是不同工具，各自解決不同需求，也各自留下不同風險。機構可能因為內部規範而選 ETF，技術使用者可能因為需要鏈上轉移而直接持幣，專業交易者可能用期貨避險。一般人要做的是先說清楚自己的目的，再選擇自己能理解和管理的方式。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "另外，直接持有、ETF 和期貨不應被簡單排成高低階",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "機構",
+          "ETF",
+          "期貨",
+          "風險"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c5_p11",
+      "episode_id": "crypto_politics",
+      "chapter": 5,
+      "chapter_title": "第五幕：直接持幣、ETF 與期貨——買到的究竟是哪一種權利？",
+      "paragraph_index": 11,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "第五幕的結論是：你買到的不是只有一個價格，而是一整套權利和責任。直接持幣要管理金鑰，ETF 要理解基金結構和託管，期貨要理解槓桿、基差與結算。產品名稱裡都有比特幣，不代表風險就相同。",
+      "narration_text": "第五幕的結論是：你買到的不是只有一個價格，而是一整套權利和責任。直接持幣要管理金鑰，ETF 要理解基金結構和託管，期貨要理解槓桿、基差與結算。產品名稱裡都有比特幣，不代表風險就相同。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "第五幕的結論是：你買到的不是只有一個價格，而是一整套權利和責任",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "比特幣",
+          "ETF",
+          "期貨",
+          "託管",
+          "風險"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c5_p12",
+      "episode_id": "crypto_politics",
+      "chapter": 5,
+      "chapter_title": "第五幕：直接持幣、ETF 與期貨——買到的究竟是哪一種權利？",
+      "paragraph_index": 12,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "稅務和法律也不能忽略。不同國家對直接持有加密資產、基金股份、期貨損益和交易所得，可能採取不同課稅方式；基金的法律結構、註冊地和投資人所在地也會影響適用規則。這裡我們不替任何觀眾判斷個人稅務，因為同一個產品對不同居住地、帳",
+      "narration_text": "稅務和法律也不能忽略。不同國家對直接持有加密資產、基金股份、期貨損益和交易所得，可能採取不同課稅方式；基金的法律結構、註冊地和投資人所在地也會影響適用規則。這裡我們不替任何觀眾判斷個人稅務，因為同一個產品對不同居住地、帳戶類型和交易行為，可能有不同結果。購買前應該閱讀公開說明書和所在地規定。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "稅務和法律也不能忽略",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "期貨",
+          "交易所"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c5_p13",
+      "episode_id": "crypto_politics",
+      "chapter": 5,
+      "chapter_title": "第五幕：直接持幣、ETF 與期貨——買到的究竟是哪一種權利？",
+      "paragraph_index": 13,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "還要看產品費用之外的隱性差異。例如交易所買賣價差、提領網路費用、基金管理費、期貨轉倉成本，以及市場流動性不足時可能出現的滑價。比較工具時，不應只看畫面上顯示的手續費百分比，而要估算自己實際持有期間會付出的總成本。方便不一",
+      "narration_text": "還要看產品費用之外的隱性差異。例如交易所買賣價差、提領網路費用、基金管理費、期貨轉倉成本，以及市場流動性不足時可能出現的滑價。比較工具時，不應只看畫面上顯示的手續費百分比，而要估算自己實際持有期間會付出的總成本。方便不一定最便宜，費用低也不一定符合你的使用目的。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "還要看產品費用之外的隱性差異",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "期貨",
+          "交易所"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c6_p01",
+      "episode_id": "crypto_politics",
+      "chapter": 6,
+      "chapter_title": "第六幕：長期投資與風險防禦——在波動、託管與量子遷移中保持紀律",
+      "paragraph_index": 1,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "最後一幕，我們把書中的投資起步和個人旅程，跟今天的市場環境放在一起。長期持有不是一句「放著不要看」就完成了。你需要先確認資金期限、部位大小、保管方式、風險承受能力，以及什麼情況下原本的投資論點需要重新檢查。",
+      "narration_text": "最後一幕，我們把書中的投資起步和個人旅程，跟今天的市場環境放在一起。長期持有不是一句「放著不要看」就完成了。你需要先確認資金期限、部位大小、保管方式、風險承受能力，以及什麼情況下原本的投資論點需要重新檢查。",
+      "visual_category": "investment_risk",
+      "layout": "decision_framework",
+      "visual_title": "長期投資與風險管理",
+      "slide_content": {
+        "headline": "最後一幕，我們把書中的投資起步和個人旅程，跟今天的市場環境放在一起",
+        "points": [
+          "投資假設",
+          "波動承受度",
+          "部位管理",
+          "檢核指標"
+        ],
+        "key_terms": [
+          "風險"
+        ],
+        "visual_prompt": "financial portfolio risk management analyst reviewing charts investment planning",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "financial portfolio risk management analyst reviewing charts investment planning",
+      "visual_treatment": "original_slide",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c6_p02",
+      "episode_id": "crypto_politics",
+      "chapter": 6,
+      "chapter_title": "第六幕：長期投資與風險防禦——在波動、託管與量子遷移中保持紀律",
+      "paragraph_index": 2,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "第一道防線，是資金不能影響生活。不要拿短期要繳的房租、房貸、學費或緊急預備金去承擔高波動資產。比特幣可以在幾天內大幅回檔，市場也可能長時間低迷。只要你使用的是必須在特定日期拿回來的錢，價格下跌就可能迫使你在最不想賣的時候",
+      "narration_text": "第一道防線，是資金不能影響生活。不要拿短期要繳的房租、房貸、學費或緊急預備金去承擔高波動資產。比特幣可以在幾天內大幅回檔，市場也可能長時間低迷。只要你使用的是必須在特定日期拿回來的錢，價格下跌就可能迫使你在最不想賣的時候賣出。",
+      "visual_category": "investment_risk",
+      "layout": "decision_framework",
+      "visual_title": "長期投資與風險管理",
+      "slide_content": {
+        "headline": "第一道防線，是資金不能影響生活",
+        "points": [
+          "投資假設",
+          "波動承受度",
+          "部位管理",
+          "檢核指標"
+        ],
+        "key_terms": [
+          "比特幣",
+          "波動"
+        ],
+        "visual_prompt": "financial portfolio risk management analyst reviewing charts investment planning",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "financial portfolio risk management analyst reviewing charts investment planning",
+      "visual_treatment": "original_slide",
+      "existing_asset_ids": [
+        "ep02_market_risk"
+      ],
+      "asset_status": "existing_anchor_match",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c6_p03",
+      "episode_id": "crypto_politics",
+      "chapter": 6,
+      "chapter_title": "第六幕：長期投資與風險防禦——在波動、託管與量子遷移中保持紀律",
+      "paragraph_index": 3,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "第二道防線，是不要用槓桿假裝自己有更長的投資期限。借款、融資和合約槓桿會把價格波動轉化成清算風險。你可能看對長期方向，卻因為短期價格路徑不符合保證金要求而被迫出場。長期投資最重要的不是預測每一次回檔，而是讓自己的資金結構",
+      "narration_text": "第二道防線，是不要用槓桿假裝自己有更長的投資期限。借款、融資和合約槓桿會把價格波動轉化成清算風險。你可能看對長期方向，卻因為短期價格路徑不符合保證金要求而被迫出場。長期投資最重要的不是預測每一次回檔，而是讓自己的資金結構有能力穿越回檔。",
+      "visual_category": "investment_risk",
+      "layout": "decision_framework",
+      "visual_title": "長期投資與風險管理",
+      "slide_content": {
+        "headline": "第二道防線，是不要用槓桿假裝自己有更長的投資期限",
+        "points": [
+          "投資假設",
+          "波動承受度",
+          "部位管理",
+          "檢核指標"
+        ],
+        "key_terms": [
+          "波動",
+          "風險",
+          "長期投資"
+        ],
+        "visual_prompt": "financial portfolio risk management analyst reviewing charts investment planning",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "financial portfolio risk management analyst reviewing charts investment planning",
+      "visual_treatment": "original_slide",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c6_p04",
+      "episode_id": "crypto_politics",
+      "chapter": 6,
+      "chapter_title": "第六幕：長期投資與風險防禦——在波動、託管與量子遷移中保持紀律",
+      "paragraph_index": 4,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "第三道防線，是把保管當成投資的一部分。若使用交易所，要確認平台的監管狀態、資產隔離、提款政策、雙重驗證和帳戶復原流程；若使用冷錢包，則要確認設備來源、韌體更新、助記詞離線備份和恢復演練。助記詞不能拍照放雲端，也不能交給任",
+      "narration_text": "第三道防線，是把保管當成投資的一部分。若使用交易所，要確認平台的監管狀態、資產隔離、提款政策、雙重驗證和帳戶復原流程；若使用冷錢包，則要確認設備來源、韌體更新、助記詞離線備份和恢復演練。助記詞不能拍照放雲端，也不能交給任何自稱客服的人。",
+      "visual_category": "self_custody",
+      "layout": "security_checklist",
+      "visual_title": "錢包與資產控制權",
+      "slide_content": {
+        "headline": "第三道防線，是把保管當成投資的一部分",
+        "points": [
+          "控制權",
+          "備份",
+          "簽章",
+          "常見風險"
+        ],
+        "key_terms": [
+          "助記詞",
+          "交易所",
+          "監管"
+        ],
+        "visual_prompt": "hardware cryptocurrency wallet secure seed phrase desk cybersecurity closeup",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "hardware cryptocurrency wallet secure seed phrase desk cybersecurity closeup",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c6_p05",
+      "episode_id": "crypto_politics",
+      "chapter": 6,
+      "chapter_title": "第六幕：長期投資與風險防禦——在波動、託管與量子遷移中保持紀律",
+      "paragraph_index": 5,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "這裡也要避免另一種極端：把所有資產放進一個冷錢包，就覺得風險全部消失。硬體故障、備份遺失、家人不知道如何繼承、地址操作錯誤，都是現實風險。資產保管需要有流程，包括備份位置、權限、緊急聯絡方式和定期檢查。安全不是買一個裝置",
+      "narration_text": "這裡也要避免另一種極端：把所有資產放進一個冷錢包，就覺得風險全部消失。硬體故障、備份遺失、家人不知道如何繼承、地址操作錯誤，都是現實風險。資產保管需要有流程，包括備份位置、權限、緊急聯絡方式和定期檢查。安全不是買一個裝置就結束，而是一套持續維護的習慣。",
+      "visual_category": "self_custody",
+      "layout": "security_checklist",
+      "visual_title": "錢包與資產控制權",
+      "slide_content": {
+        "headline": "這裡也要避免另一種極端：把所有資產放進一個冷錢包，就覺得風險全部消失",
+        "points": [
+          "控制權",
+          "備份",
+          "簽章",
+          "常見風險"
+        ],
+        "key_terms": [
+          "風險"
+        ],
+        "visual_prompt": "hardware cryptocurrency wallet secure seed phrase desk cybersecurity closeup",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "hardware cryptocurrency wallet secure seed phrase desk cybersecurity closeup",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c6_p06",
+      "episode_id": "crypto_politics",
+      "chapter": 6,
+      "chapter_title": "第六幕：長期投資與風險防禦——在波動、託管與量子遷移中保持紀律",
+      "paragraph_index": 6,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "第四道防線，是把價格波動和投資論點分開。價格下跌不必然代表網路失效，價格上漲也不代表所有風險都消失。但如果核心假設改變，例如協議安全出現重大缺陷、監管讓主要使用場景受限、流動性結構長期惡化，或替代技術帶來更好的解決方案，",
+      "narration_text": "第四道防線，是把價格波動和投資論點分開。價格下跌不必然代表網路失效，價格上漲也不代表所有風險都消失。但如果核心假設改變，例如協議安全出現重大缺陷、監管讓主要使用場景受限、流動性結構長期惡化，或替代技術帶來更好的解決方案，就應該重新評估，而不是用「長期持有」拒絕所有新證據。",
+      "visual_category": "crypto_industry",
+      "layout": "stakeholder_map",
+      "visual_title": "加密產業與制度關係",
+      "slide_content": {
+        "headline": "第四道防線，是把價格波動和投資論點分開",
+        "points": [
+          "公司",
+          "使用者",
+          "銀行／託管",
+          "監管機關"
+        ],
+        "key_terms": [
+          "波動",
+          "風險",
+          "監管"
+        ],
+        "visual_prompt": "technology startup office meeting New York Wall Street bank compliance courthouse",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "technology startup office meeting New York Wall Street bank compliance courthouse",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c6_p07",
+      "episode_id": "crypto_politics",
+      "chapter": 6,
+      "chapter_title": "第六幕：長期投資與風險防禦——在波動、託管與量子遷移中保持紀律",
+      "paragraph_index": 7,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "這就連到今天的量子風險。十二月三日，美國科技企業呼籲加速採用抗量子密碼學後，比特幣市場出現明顯下跌；十二月九日，Reuters 報導 Blockchain Association 與八十三家加密相關企業共同承諾支持抗量子",
+      "narration_text": "這就連到今天的量子風險。十二月三日，美國科技企業呼籲加速採用抗量子密碼學後，比特幣市場出現明顯下跌；十二月九日，Reuters 報導 Blockchain Association 與八十三家加密相關企業共同承諾支持抗量子安全研究和路線圖。這些是值得追蹤的產業動態，但目前公開資料並沒有證明一台實用量子電腦已經破解比特幣簽章。",
+      "visual_category": "quantum_security",
+      "layout": "risk_matrix",
+      "visual_title": "密碼學安全與量子風險",
+      "slide_content": {
+        "headline": "這就連到今天的量子風險",
+        "points": [
+          "攻擊條件",
+          "受影響的密碼學",
+          "遷移狀態",
+          "不可誇大的結論"
+        ],
+        "key_terms": [
+          "比特幣",
+          "量子",
+          "抗量子",
+          "風險"
+        ],
+        "visual_prompt": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "ep02_security_infrastructure"
+      ],
+      "asset_status": "existing_anchor_match",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c6_p08",
+      "episode_id": "crypto_politics",
+      "chapter": 6,
+      "chapter_title": "第六幕：長期投資與風險防禦——在波動、託管與量子遷移中保持紀律",
+      "paragraph_index": 8,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "我們應該追蹤哪些具體進度？第一，研究估算是否有新的硬體實證；第二，比特幣開發者是否提出可供社群討論的技術提案；第三，抗量子簽章的資料大小、驗證成本和錢包相容性如何；第四，舊地址和長期未動用資產要怎麼處理；第五，交易所、硬",
+      "narration_text": "我們應該追蹤哪些具體進度？第一，研究估算是否有新的硬體實證；第二，比特幣開發者是否提出可供社群討論的技術提案；第三，抗量子簽章的資料大小、驗證成本和錢包相容性如何；第四，舊地址和長期未動用資產要怎麼處理；第五，交易所、硬體錢包和託管機構是否提供遷移工具。這些比一個聳動標題更有用。",
+      "visual_category": "quantum_security",
+      "layout": "risk_matrix",
+      "visual_title": "密碼學安全與量子風險",
+      "slide_content": {
+        "headline": "我們應該追蹤哪些具體進度",
+        "points": [
+          "攻擊條件",
+          "受影響的密碼學",
+          "遷移狀態",
+          "不可誇大的結論"
+        ],
+        "key_terms": [
+          "比特幣",
+          "量子",
+          "抗量子",
+          "機構",
+          "託管",
+          "交易所"
+        ],
+        "visual_prompt": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c6_p09",
+      "episode_id": "crypto_politics",
+      "chapter": 6,
+      "chapter_title": "第六幕：長期投資與風險防禦——在波動、託管與量子遷移中保持紀律",
+      "paragraph_index": 9,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "還要記住，協議升級牽涉治理。比特幣沒有一個中央管理者，可以在某一天宣布所有人必須換地址。開發者提出程式碼，節點營運者、礦工、交易所、錢包服務商和使用者需要理解改變，並決定是否採用。這個過程可能很慢，但也正是去中心化系統必",
+      "narration_text": "還要記住，協議升級牽涉治理。比特幣沒有一個中央管理者，可以在某一天宣布所有人必須換地址。開發者提出程式碼，節點營運者、礦工、交易所、錢包服務商和使用者需要理解改變，並決定是否採用。這個過程可能很慢，但也正是去中心化系統必須面對的協調成本。",
+      "visual_category": "bitcoin_network",
+      "layout": "process_flow",
+      "visual_title": "比特幣網路運作流程",
+      "slide_content": {
+        "headline": "還要記住，協議升級牽涉治理",
+        "points": [
+          "交易廣播",
+          "節點驗證",
+          "區塊打包",
+          "工作量證明"
+        ],
+        "key_terms": [
+          "比特幣",
+          "節點",
+          "交易所"
+        ],
+        "visual_prompt": "bitcoin mining ASIC data center blockchain node server network close up",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "bitcoin mining ASIC data center blockchain node server network close up",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c6_p10",
+      "episode_id": "crypto_politics",
+      "chapter": 6,
+      "chapter_title": "第六幕：長期投資與風險防禦——在波動、託管與量子遷移中保持紀律",
+      "paragraph_index": 10,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "第五道防線，是不要把「機構買進」當成自己不用研究的理由。華爾街的研究員、基金經理人和企業董事會有自己的資訊、資金成本和風險承受能力。一般投資人看到大型機構持有，就直接照比例複製，可能忽略了自己沒有同樣的避險工具、現金流和",
+      "narration_text": "第五道防線，是不要把「機構買進」當成自己不用研究的理由。華爾街的研究員、基金經理人和企業董事會有自己的資訊、資金成本和風險承受能力。一般投資人看到大型機構持有，就直接照比例複製，可能忽略了自己沒有同樣的避險工具、現金流和風險管理制度。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "第五道防線，是不要把「機構買進」當成自己不用研究的理由",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "華爾街",
+          "機構",
+          "風險"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c6_p11",
+      "episode_id": "crypto_politics",
+      "chapter": 6,
+      "chapter_title": "第六幕：長期投資與風險防禦——在波動、託管與量子遷移中保持紀律",
+      "paragraph_index": 11,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "最後，我們把長期主義說得更精確一點。長期不是永遠看多，也不是遇到壞消息就說市場在洗盤。長期是願意用更長的時間尺度觀察資產，同時保留檢查論點的紀律。你可以相信比特幣的某些特性，也可以承認它有波動、治理和技術風險。真正成熟的",
+      "narration_text": "最後，我們把長期主義說得更精確一點。長期不是永遠看多，也不是遇到壞消息就說市場在洗盤。長期是願意用更長的時間尺度觀察資產，同時保留檢查論點的紀律。你可以相信比特幣的某些特性，也可以承認它有波動、治理和技術風險。真正成熟的信念，不需要靠否認風險來維持。",
+      "visual_category": "investment_risk",
+      "layout": "decision_framework",
+      "visual_title": "長期投資與風險管理",
+      "slide_content": {
+        "headline": "最後，我們把長期主義說得更精確一點",
+        "points": [
+          "投資假設",
+          "波動承受度",
+          "部位管理",
+          "檢核指標"
+        ],
+        "key_terms": [
+          "比特幣",
+          "波動",
+          "風險"
+        ],
+        "visual_prompt": "financial portfolio risk management analyst reviewing charts investment planning",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "financial portfolio risk management analyst reviewing charts investment planning",
+      "visual_treatment": "original_slide",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c6_p12",
+      "episode_id": "crypto_politics",
+      "chapter": 6,
+      "chapter_title": "第六幕：長期投資與風險防禦——在波動、託管與量子遷移中保持紀律",
+      "paragraph_index": 12,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "本汪想把這六幕濃縮成一張檢查表：我知道自己買的是什麼；我理解它靠什麼維持安全；我知道直接持幣和金融商品的差異；我用的是不影響生活的資金；我沒有用槓桿逼自己猜短線；我也知道哪些新證據會讓我重新評估。六個問題如果答不出來，先",
+      "narration_text": "本汪想把這六幕濃縮成一張檢查表：我知道自己買的是什麼；我理解它靠什麼維持安全；我知道直接持幣和金融商品的差異；我用的是不影響生活的資金；我沒有用槓桿逼自己猜短線；我也知道哪些新證據會讓我重新評估。六個問題如果答不出來，先不要急著加碼，回去補功課比追價格重要。",
+      "visual_category": "quantum_security",
+      "layout": "risk_matrix",
+      "visual_title": "密碼學安全與量子風險",
+      "slide_content": {
+        "headline": "本汪想把這六幕濃縮成一張檢查表：我知道自己買的是什麼",
+        "points": [
+          "攻擊條件",
+          "受影響的密碼學",
+          "遷移狀態",
+          "不可誇大的結論"
+        ],
+        "key_terms": [],
+        "visual_prompt": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c6_p13",
+      "episode_id": "crypto_politics",
+      "chapter": 6,
+      "chapter_title": "第六幕：長期投資與風險防禦——在波動、託管與量子遷移中保持紀律",
+      "paragraph_index": 13,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "還有一個長期投資人可以定期檢查的清單：網路是否持續正常出塊？開發者是否仍能公開討論並審查程式變更？主要交易平台和託管服務是否維持足夠的安全與透明度？監管規則是否改變主要市場的參與方式？這些指標不會直接告訴我們明天的價格，",
+      "narration_text": "還有一個長期投資人可以定期檢查的清單：網路是否持續正常出塊？開發者是否仍能公開討論並審查程式變更？主要交易平台和託管服務是否維持足夠的安全與透明度？監管規則是否改變主要市場的參與方式？這些指標不會直接告訴我們明天的價格，但可以幫助判斷原本的投資論點是否仍然成立。觀察指標要事先定義，避免只挑對自己有利的新聞。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "還有一個長期投資人可以定期檢查的清單：網路是否持續正常出塊",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "託管",
+          "監管",
+          "長期投資"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c6_p14",
+      "episode_id": "crypto_politics",
+      "chapter": 6,
+      "chapter_title": "第六幕：長期投資與風險防禦——在波動、託管與量子遷移中保持紀律",
+      "paragraph_index": 14,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "而且檢查清單要允許答案改變。假設某項技術風險被證明可以透過升級處理，我們就應該更新風險評估；如果某個交易入口出現託管問題，也不能因為看好底層協議，就忽略平台本身的責任。把風險拆成協議、保管、交易、監管和個人資金五個層次，",
+      "narration_text": "而且檢查清單要允許答案改變。假設某項技術風險被證明可以透過升級處理，我們就應該更新風險評估；如果某個交易入口出現託管問題，也不能因為看好底層協議，就忽略平台本身的責任。把風險拆成協議、保管、交易、監管和個人資金五個層次，才不會把所有事情都混成「比特幣安全」或「比特幣不安全」兩個極端答案。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "而且檢查清單要允許答案改變",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "比特幣",
+          "託管",
+          "風險",
+          "監管"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c6_p15",
+      "episode_id": "crypto_politics",
+      "chapter": 6,
+      "chapter_title": "第六幕：長期投資與風險防禦——在波動、託管與量子遷移中保持紀律",
+      "paragraph_index": 15,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "最後還有一個心理層面的問題。當市場上漲時，人很容易把上漲歸因於自己的判斷；當市場下跌時，又很容易把責任全部推給新聞或操縱者。比較可靠的方法，是在買進之前就寫下自己的理由、持有期限、部位上限和退出條件。之後遇到消息，先檢查",
+      "narration_text": "最後還有一個心理層面的問題。當市場上漲時，人很容易把上漲歸因於自己的判斷；當市場下跌時，又很容易把責任全部推給新聞或操縱者。比較可靠的方法，是在買進之前就寫下自己的理由、持有期限、部位上限和退出條件。之後遇到消息，先檢查它是否改變原本假設，再決定是否調整，而不是讓每一則社群貼文替自己下指令。",
+      "visual_category": "bitcoin_asset",
+      "layout": "evidence",
+      "visual_title": "比特幣資產定位",
+      "slide_content": {
+        "headline": "最後還有一個心理層面的問題",
+        "points": [
+          "固定供給",
+          "可轉移性",
+          "市場需求",
+          "反方風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "bitcoin physical coin digital gold gold bullion cryptocurrency closeup",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "bitcoin physical coin digital gold gold bullion cryptocurrency closeup",
+      "visual_treatment": "broll_plus_original_slide",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c6_p16",
+      "episode_id": "crypto_politics",
+      "chapter": 6,
+      "chapter_title": "第六幕：長期投資與風險防禦——在波動、託管與量子遷移中保持紀律",
+      "paragraph_index": 16,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "這也是閱讀投資書最好的方式：不是把作者的結論背起來，而是學會如何提出問題。史卡拉穆奇的華爾街經驗，提供了理解機構視角的入口；但每位讀者仍要檢查證據、理解工具，並對自己的決策負責。",
+      "narration_text": "這也是閱讀投資書最好的方式：不是把作者的結論背起來，而是學會如何提出問題。史卡拉穆奇的華爾街經驗，提供了理解機構視角的入口；但每位讀者仍要檢查證據、理解工具，並對自己的決策負責。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "這也是閱讀投資書最好的方式：不是把作者的結論背起來，而是學會如何提出問題",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "華爾街",
+          "機構"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c6_p17",
+      "episode_id": "crypto_politics",
+      "chapter": 6,
+      "chapter_title": "第六幕：長期投資與風險防禦——在波動、託管與量子遷移中保持紀律",
+      "paragraph_index": 17,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "頻道的立場是支持比特幣長期價值的研究與理解，但支持不等於保證價格，也不代表每個人都適合持有；我們重視的是它的公開規則、稀缺設計與長期網路效用，同時保留重新評估風險的空間。",
+      "narration_text": "頻道的立場是支持比特幣長期價值的研究與理解，但支持不等於保證價格，也不代表每個人都適合持有；我們重視的是它的公開規則、稀缺設計與長期網路效用，同時保留重新評估風險的空間。",
+      "visual_category": "investment_risk",
+      "layout": "decision_framework",
+      "visual_title": "長期投資與風險管理",
+      "slide_content": {
+        "headline": "頻道的立場是支持比特幣長期價值的研究與理解，但支持不等於保證價格，也不代表每個人都適合持有",
+        "points": [
+          "投資假設",
+          "波動承受度",
+          "部位管理",
+          "檢核指標"
+        ],
+        "key_terms": [
+          "比特幣",
+          "稀缺",
+          "風險"
+        ],
+        "visual_prompt": "financial portfolio risk management analyst reviewing charts investment planning",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "financial portfolio risk management analyst reviewing charts investment planning",
+      "visual_treatment": "original_slide",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c6_p18",
+      "episode_id": "crypto_politics",
+      "chapter": 6,
+      "chapter_title": "第六幕：長期投資與風險防禦——在波動、託管與量子遷移中保持紀律",
+      "paragraph_index": 18,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "而這也是《比特幣從頭學》最值得拿來討論的地方。它試著讓一般讀者理解華爾街如何看待比特幣，並把貨幣史、技術、機構採用和投資工具連成一條線。讀者不必接受作者每一個樂觀判斷，但可以透過這些問題，建立自己評估比特幣的框架。",
+      "narration_text": "而這也是《比特幣從頭學》最值得拿來討論的地方。它試著讓一般讀者理解華爾街如何看待比特幣，並把貨幣史、技術、機構採用和投資工具連成一條線。讀者不必接受作者每一個樂觀判斷，但可以透過這些問題，建立自己評估比特幣的框架。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "而這也是《比特幣從頭學》最值得拿來討論的地方",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "貨幣",
+          "比特幣",
+          "華爾街",
+          "機構"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c6_p19",
+      "episode_id": "crypto_politics",
+      "chapter": 6,
+      "chapter_title": "第六幕：長期投資與風險防禦——在波動、託管與量子遷移中保持紀律",
+      "paragraph_index": 19,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "風險檢查還可以分成三個時間尺度。短期看流動性、槓桿和交易對手風險；中期看監管、託管、產品結構和市場採用；長期看密碼學、協議治理、能源、競爭與使用需求。不同時間尺度需要不同證據，不能拿一則短期新聞就推翻十年的技術假設，也不",
+      "narration_text": "風險檢查還可以分成三個時間尺度。短期看流動性、槓桿和交易對手風險；中期看監管、託管、產品結構和市場採用；長期看密碼學、協議治理、能源、競爭與使用需求。不同時間尺度需要不同證據，不能拿一則短期新聞就推翻十年的技術假設，也不能拿十年的歷史表現，忽略眼前已經出現的安全問題。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "風險檢查還可以分成三個時間尺度",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "託管",
+          "風險",
+          "監管"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c6_p20",
+      "episode_id": "crypto_politics",
+      "chapter": 6,
+      "chapter_title": "第六幕：長期投資與風險防禦——在波動、託管與量子遷移中保持紀律",
+      "paragraph_index": 20,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "最後談投資組合。比特幣的波動可能很大，因此配置比例不應只由「我有多看好」決定，還要考慮整體資產、收入穩定性、負債、投資期限和最大可承受回撤。即使長期看好，也可以透過事先設定的比例、再平衡規則和分批投入方式，避免每次情緒起",
+      "narration_text": "最後談投資組合。比特幣的波動可能很大，因此配置比例不應只由「我有多看好」決定，還要考慮整體資產、收入穩定性、負債、投資期限和最大可承受回撤。即使長期看好，也可以透過事先設定的比例、再平衡規則和分批投入方式，避免每次情緒起伏都改變策略。規則的目的不是保證獲利，而是讓決策不必每次都從零開始。",
+      "visual_category": "investment_risk",
+      "layout": "decision_framework",
+      "visual_title": "長期投資與風險管理",
+      "slide_content": {
+        "headline": "最後談投資組合",
+        "points": [
+          "投資假設",
+          "波動承受度",
+          "部位管理",
+          "檢核指標"
+        ],
+        "key_terms": [
+          "比特幣",
+          "波動",
+          "投資組合"
+        ],
+        "visual_prompt": "financial portfolio risk management analyst reviewing charts investment planning",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "financial portfolio risk management analyst reviewing charts investment planning",
+      "visual_treatment": "original_slide",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c6_p21",
+      "episode_id": "crypto_politics",
+      "chapter": 6,
+      "chapter_title": "第六幕：長期投資與風險防禦——在波動、託管與量子遷移中保持紀律",
+      "paragraph_index": 21,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "今天我們從貨幣歷史談到比特幣的技術，從華爾街的機構參與談到數位黃金，再比較直接持幣、ETF 和期貨，最後回到量子密碼學與長期投資的風險管理。這四十分鐘不是要你看完就立刻買進，也不是要你因為一則新聞就全部賣出，而是希望你能",
+      "narration_text": "今天我們從貨幣歷史談到比特幣的技術，從華爾街的機構參與談到數位黃金，再比較直接持幣、ETF 和期貨，最後回到量子密碼學與長期投資的風險管理。這四十分鐘不是要你看完就立刻買進，也不是要你因為一則新聞就全部賣出，而是希望你能分辨一個資產的投資敘事、技術能力和真正的風險。",
+      "visual_category": "quantum_security",
+      "layout": "risk_matrix",
+      "visual_title": "密碼學安全與量子風險",
+      "slide_content": {
+        "headline": "今天我們從貨幣歷史談到比特幣的技術，從華爾街的機構參與談到數位黃金，再比較直接持幣、ETF 和期",
+        "points": [
+          "攻擊條件",
+          "受影響的密碼學",
+          "遷移狀態",
+          "不可誇大的結論"
+        ],
+        "key_terms": [
+          "貨幣",
+          "黃金",
+          "比特幣",
+          "量子",
+          "華爾街",
+          "機構",
+          "ETF"
+        ],
+        "visual_prompt": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c6_p22",
+      "episode_id": "crypto_politics",
+      "chapter": 6,
+      "chapter_title": "第六幕：長期投資與風險防禦——在波動、託管與量子遷移中保持紀律",
+      "paragraph_index": 22,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "如果要用一句話總結，我會說：理解比特幣，不是只記住二千一百萬枚，也不是只看華爾街誰買了多少，而是要理解貨幣制度、公開網路、金鑰管理、金融商品和治理協調如何共同影響它的價值。書籍可以提供入口，最新研究和實際證據則要持續更新",
+      "narration_text": "如果要用一句話總結，我會說：理解比特幣，不是只記住二千一百萬枚，也不是只看華爾街誰買了多少，而是要理解貨幣制度、公開網路、金鑰管理、金融商品和治理協調如何共同影響它的價值。書籍可以提供入口，最新研究和實際證據則要持續更新。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "如果要用一句話總結，我會說：理解比特幣，不是只記住二千一百萬枚，也不是只看華爾街誰買了多少，而是",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [
+          "貨幣",
+          "比特幣",
+          "華爾街"
+        ],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c6_p23",
+      "episode_id": "crypto_politics",
+      "chapter": 6,
+      "chapter_title": "第六幕：長期投資與風險防禦——在波動、託管與量子遷移中保持紀律",
+      "paragraph_index": 23,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "如果你已經持有比特幣，可以在留言區分享，你最在意的是價格波動、託管安全，還是量子計算帶來的長期技術挑戰？如果你還沒有持有，也歡迎分享你認為比特幣最需要被證明的一件事。請記得，討論風險不是唱衰，承認優點也不是盲目看多。",
+      "narration_text": "如果你已經持有比特幣，可以在留言區分享，你最在意的是價格波動、託管安全，還是量子計算帶來的長期技術挑戰？如果你還沒有持有，也歡迎分享你認為比特幣最需要被證明的一件事。請記得，討論風險不是唱衰，承認優點也不是盲目看多。",
+      "visual_category": "quantum_security",
+      "layout": "risk_matrix",
+      "visual_title": "密碼學安全與量子風險",
+      "slide_content": {
+        "headline": "如果你已經持有比特幣，可以在留言區分享，你最在意的是價格波動、託管安全，還是量子計算帶來的長期技",
+        "points": [
+          "攻擊條件",
+          "受影響的密碼學",
+          "遷移狀態",
+          "不可誇大的結論"
+        ],
+        "key_terms": [
+          "比特幣",
+          "量子",
+          "託管",
+          "波動",
+          "風險"
+        ],
+        "visual_prompt": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "post quantum cryptography laboratory quantum computer cybersecurity research NIST standards",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c6_p24",
+      "episode_id": "crypto_politics",
+      "chapter": 6,
+      "chapter_title": "第六幕：長期投資與風險防禦——在波動、託管與量子遷移中保持紀律",
+      "paragraph_index": 24,
+      "host": "B",
+      "mascot": "以太喵",
+      "anchor_text": "我是以太喵。",
+      "narration_text": "我是以太喵。",
+      "visual_category": "institutional_finance",
+      "layout": "comparison",
+      "visual_title": "華爾街投資入口與金融工具",
+      "slide_content": {
+        "headline": "我是以太喵",
+        "points": [
+          "直接持幣",
+          "ETF／期貨",
+          "託管關係",
+          "權利與風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "Wall Street institutional investors asset management bitcoin ETF trading floor financial district",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    },
+    {
+      "id": "crypto_politics_c6_p25",
+      "episode_id": "crypto_politics",
+      "chapter": 6,
+      "chapter_title": "第六幕：長期投資與風險防禦——在波動、託管與量子遷移中保持紀律",
+      "paragraph_index": 25,
+      "host": "A",
+      "mascot": "比特汪",
+      "anchor_text": "我是比特汪。這裡是《幣看深潛》好書拆解室。如果你喜歡這種把書本觀點、歷史脈絡和最新研究放在一起拆解的內容，歡迎訂閱、按讚，也把影片分享給正在研究比特幣的朋友。我們下一本好書見。",
+      "narration_text": "我是比特汪。這裡是《幣看深潛》好書拆解室。如果你喜歡這種把書本觀點、歷史脈絡和最新研究放在一起拆解的內容，歡迎訂閱、按讚，也把影片分享給正在研究比特幣的朋友。我們下一本好書見。",
+      "visual_category": "bitcoin_asset",
+      "layout": "evidence",
+      "visual_title": "比特幣資產定位",
+      "slide_content": {
+        "headline": "我是比特汪",
+        "points": [
+          "固定供給",
+          "可轉移性",
+          "市場需求",
+          "反方風險"
+        ],
+        "key_terms": [
+          "比特幣"
+        ],
+        "visual_prompt": "bitcoin physical coin digital gold gold bullion cryptocurrency closeup",
+        "source_note": "數據、日期與人物資訊只引用本集研究檔；沒有可追溯來源時改為概念示意，不顯示數值。"
+      },
+      "broll_query": "bitcoin physical coin digital gold gold bullion cryptocurrency closeup",
+      "visual_treatment": "broll_plus_original_slide",
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "尚未取得已核准媒體檔；以原創簡報圖卡作確定性視覺底稿，B-roll 搜尋結果僅列候選。"
+    }
+  ],
+  "asset_count": 9,
+  "paragraphs_with_existing_asset_anchors": 9,
+  "paragraphs_with_visual_plan_only": 100
+}
