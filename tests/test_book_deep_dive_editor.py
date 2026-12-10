@@ -57,6 +57,28 @@ class BookDeepDiveEditorTests(unittest.TestCase):
         self.assertIn('source.sha256', html)
         self.assertIn('assets/"+$("pipeline").value+"/"+ep()+"/"', html)
 
+
+    def test_cache_library_uses_fullscreen_dialog_and_wide_responsive_grid(self):
+        html = EDITOR.read_text(encoding="utf-8")
+        self.assertIn('id="libraryDialog" class="libraryDialog"', html)
+        self.assertIn('id="openLibrary"', html)
+        self.assertIn('grid-template-columns:repeat(5,minmax(0,1fr))', html)
+        self.assertIn('width:min(96vw,1780px)', html)
+        self.assertNotIn('max-height:420px', html)
+
+    def test_cache_library_supports_large_preview_dialog_and_video_controls(self):
+        html = EDITOR.read_text(encoding="utf-8")
+        self.assertIn('id="libraryPreviewDialog"', html)
+        self.assertIn('function previewLibraryAsset(item)', html)
+        self.assertIn('media.controls=true', html)
+        self.assertIn('image.onclick=()=>previewLibraryAsset(item)', html)
+
+    def test_cache_library_cards_show_added_state_and_lazy_load_previews(self):
+        html = EDITOR.read_text(encoding="utf-8")
+        self.assertIn('image.loading="lazy"', html)
+        self.assertIn('button.disabled=assets.some', html)
+        self.assertIn('已加入本集', html)
+
     def test_editor_allows_multiple_assets_per_scene_and_keeps_anchor_identity(self):
         html = EDITOR.read_text(encoding="utf-8")
         self.assertIn('同一幕可指定多筆素材', html)
