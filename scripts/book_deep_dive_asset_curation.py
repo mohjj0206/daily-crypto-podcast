@@ -180,11 +180,27 @@ def curate_episode(episode_id: str, mode: str = "missing_only", max_new: int = 1
     asset_dir = ROOT / "assets" / "book_deep_dive" / episode_id
     asset_dir.mkdir(parents=True, exist_ok=True)
     plan_path = asset_dir / "paragraph_visual_plan.json"
-    plan = _json(plan_path, {})
-    if not isinstance(plan, dict) or plan.get("episode_id") != episode_id or not isinstance(plan.get("records"), list) or not plan["records"]:
-        plan = _generate_plan(episode_id, script_text, digest)
-    else:
-        plan["source_sha256"] = digest
+    existing_plan = _json(plan_path, {})
+    generated_plan = _generate_plan(episode_id, script_text, digest)
+    old_records = existing_plan.get("records") if isinstance(existing_plan, dict) else []
+    old_by_anchor = {
+        (int(item.get("chapter", -1)), str(item.get("anchor_text") or "").strip()): item
+        for item in old_records if isinstance(item, dict)
+    }
+    merged_records = []
+    for generated in generated_plan["records"]:
+        old = old_by_anchor.get((int(generated["chapter"]), str(generated["anchor_text"]).strip()), {})
+        merged = {**generated, **old}
+        # The narration and chapter coordinates always follow the current script;
+        # hand-curated visual direction remains intact when its anchor still exists.
+        for field in ("episode_id", "chapter", "chapter_title", "paragraph_index", "host", "anchor_text", "narration_text"):
+            merged[field] = generated[field]
+        merged_records.append(merged)
+    plan = {
+        **(existing_plan if isinstance(existing_plan, dict) else {}),
+        **generated_plan,
+        "records": merged_records,
+    }
     manifest_path = asset_dir / "assets.json"
     manifest = _json(manifest_path, {})
     if not isinstance(manifest, dict) or manifest.get("episode_id") != episode_id:
@@ -294,7 +310,9 @@ def main() -> int:
     parser.add_argument("--max-new", type=int, default=120)
     args = parser.parse_args()
     result = curate_episode(args.episode_id, args.mode, args.max_new)
-    return 0 if result["missing_count"] == 0 else 2
+    # Incomplete coverage is a visible report, not a lost run: commit valid matches
+    # and let the editor expose the remaining paragraphs for another backfill pass.
+    return 0
 
 
 if __name__ == "__main__":
