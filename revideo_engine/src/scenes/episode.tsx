@@ -133,7 +133,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     Math.max(1, manualPanelWidth - (isFullBleedManual ? 0 : 40)),
     Math.max(1, manualPanelHeight - (isFullBleedManual ? 0 : 40)),
   ];
-  const manualMediaOpacity = manualLayout === 'full_overlay' ? 0.34 : 1;
+  const manualMediaTargetOpacity = manualLayout === 'full_overlay' ? 0.34 : 1;
   const manualTextX = manualLayout === 'left' ? 540
     : manualLayout === 'left_wide' ? 650
       : manualLayout === 'right' ? -540
@@ -177,7 +177,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
           x={manualPanelX}
           y={manualPanelY}
           size={manualMediaSize}
-          opacity={manualMediaOpacity}
+          opacity={0}
         />,
       );
     } else {
@@ -554,7 +554,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         const target = scene.mediaType === 'video' ? mediaVideoRef() : mediaImageRef();
         yield* all(
           manualPanelRef().opacity(1, 0.2),
-          target.opacity(1, 0.2),
+          target.opacity(manualMediaTargetOpacity, 0.2),
         );
         if (scene.mediaType === 'video') mediaVideoRef().play();
         yield* waitFor(Math.max(0.001, manualMediaDuration - 0.4));
