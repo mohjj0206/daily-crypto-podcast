@@ -1131,7 +1131,18 @@ def render_main_story(story, production_core=None):
                     broll_path = requested_broll if requested_broll else None
                     cached_scene = None
                     has_broll_visual = bool(broll_path)
-                manual_assets_for_scene = item["page"].get("manual_visual_assets") or []
+                manual_assets_for_scene = item["page"].get("manual_visual_assets")
+                if not isinstance(manual_assets_for_scene, list) or not manual_assets_for_scene:
+                    manual_assets_for_scene = item["page"].get("book_manual_images")
+                if not isinstance(manual_assets_for_scene, list) or not manual_assets_for_scene:
+                    legacy_manual_asset = item["page"].get("book_manual_image")
+                    manual_assets_for_scene = (
+                        [legacy_manual_asset] if isinstance(legacy_manual_asset, dict) else []
+                    )
+                manual_assets_for_scene = [
+                    dict(asset) for asset in manual_assets_for_scene
+                    if isinstance(asset, dict)
+                ]
                 if manual_assets_for_scene:
                     visual_asset_info = {
                         "path": manual_assets_for_scene[0].get("path"),
