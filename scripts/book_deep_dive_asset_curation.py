@@ -279,12 +279,6 @@ def curate_episode(episode_id: str, mode: str = "missing_only", max_new: int = 1
     # Human-authored entries are never removed or replaced by automated reruns.
     if mode == "refresh_auto":
         entries = [item for item in entries if not item.get("auto_generated")]
-    has_gaps = any(
-        not any(_paragraph_is_assigned(existing, item) for existing in entries)
-        for item in plan["records"]
-    )
-    pixabay_summary = _collect_episode_pixabay(plan) if has_gaps else {"collected": []}
-    commons_summary = _collect_episode_commons(plan) if has_gaps else {"collected": []}
     available_library_keys = {
         str(record.get("asset_key") or "")
         for record in media_asset_library._read_records()
@@ -297,6 +291,12 @@ def curate_episode(episode_id: str, mode: str = "missing_only", max_new: int = 1
         if not (item.get("auto_generated") and item.get("library_asset_key")
                 and str(item.get("library_asset_key")) not in available_library_keys)
     ]
+    has_gaps = any(
+        not any(_paragraph_is_assigned(existing, item) for existing in entries)
+        for item in plan["records"]
+    )
+    pixabay_summary = _collect_episode_pixabay(plan) if has_gaps else {"collected": []}
+    commons_summary = _collect_episode_commons(plan) if has_gaps else {"collected": []}
     used_keys = {str(item.get("library_asset_key") or "") for item in entries if item.get("library_asset_key")}
     assigned = 0
     approved = 0
