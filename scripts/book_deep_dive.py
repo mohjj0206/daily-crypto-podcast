@@ -10,11 +10,14 @@ import argparse
 import hashlib
 import json
 import os
+import queue
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -410,6 +413,13 @@ def audit_broll_quality(broll_audit: dict, *, min_match_ratio: float = 0.30, min
         "status": "passed" if passed else "review_required",
         "minimum_match_ratio": minimum,
         "visual_match_ratio": round(ratio, 4) if ratio is not None else None,
+        "accepted_asset_count": int(lifecycle.get("accepted_count") or 0),
+        "downloaded_asset_count": int(lifecycle.get("downloaded_count") or 0),
+        "timeline_allocated_asset_count": int(lifecycle.get("timeline_allocated_count") or 0),
+        "final_rendered_asset_count": int(lifecycle.get("final_rendered_count") or 0),
+        "unused_after_acceptance_count": int(lifecycle.get("unused_after_acceptance_count") or 0),
+        "render_event_count": int(lifecycle.get("render_event_count") or 0),
+        "scene_lifecycle_event_count": int(lifecycle.get("scene_lifecycle_event_count") or 0),
         "rendered_asset_count": len(rendered),
         "visually_screened_asset_count": len(screened),
         "matched_rendered_seconds": round(matched_seconds, 3),
@@ -560,6 +570,54 @@ def _build_book_chapter_timestamps(slide_titles: list[str], timeline: list[dict]
     return chapters
 
 
+def audit_manual_visual_assets(package: dict, timeline: list[dict]) -> dict:
+    """Require every editor-selected asset to survive into the rendered visual timeline."""
+    slides = (package.get("story") or {}).get("slides") or []
+    expected = []
+    for slide_index, slide in enumerate(slides, 1):
+        assets = slide.get("manual_visual_assets")
+        if not isinstance(assets, list) or not assets:
+            legacy = slide.get("book_manual_image")
+            assets = [legacy] if isinstance(legacy, dict) else []
+        for asset in assets:
+            if isinstance(asset, dict) and str(asset.get("id") or "").strip():
+                expected.append({
+                    "id": str(asset["id"]).strip(),
+                    "slide": slide_index,
+                    "duration_seconds": float(asset.get("duration_seconds") or 8),
+                })
+    if not expected:
+        return {"status": "not_configured", "expected_asset_count": 0,
+                "rendered_asset_count": 0, "missing_asset_ids": [],
+                "rendered_seconds": 0.0, "scenes": []}
+    rendered = {}
+    scenes = []
+    for row in timeline or []:
+        ids = [str(value).strip() for value in (row.get("manual_visual_asset_ids") or []) if str(value).strip()]
+        seconds = float(row.get("manual_visual_asset_seconds") or 0)
+        for asset_id in ids:
+            rendered[asset_id] = rendered.get(asset_id, 0.0) + seconds / max(1, len(ids))
+        if ids:
+            scenes.append({"slide": row.get("page") or row.get("slide"),
+                           "asset_ids": ids, "rendered_seconds": round(seconds, 3),
+                           "visual_source": row.get("source") or row.get("visual_asset_source")})
+    expected_ids = {item["id"] for item in expected}
+    missing = sorted(expected_ids - set(rendered))
+    zero_duration = sorted(asset_id for asset_id in expected_ids if rendered.get(asset_id, 0.0) <= 0)
+    return {
+        "status": "passed" if not missing and not zero_duration else "failed",
+        "expected_asset_count": len(expected_ids),
+        "rendered_asset_count": len(expected_ids - set(missing)),
+        "missing_asset_ids": missing,
+        "zero_duration_asset_ids": zero_duration,
+        "rendered_seconds": round(sum(rendered.values()), 3),
+        "assets": [{**item, "rendered_seconds": round(rendered.get(item["id"], 0.0), 3),
+                    "status": "rendered" if rendered.get(item["id"], 0.0) > 0 else "missing"}
+                   for item in expected],
+        "scenes": scenes,
+    }
+
+
 def _copy_outputs(workspace: Path, report: dict) -> dict:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     mapping = {
@@ -598,6 +656,9 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
     )
     timeline_path = OUTPUT_DIR / "story_visual_timeline.json"
     timeline = json.loads(timeline_path.read_text(encoding="utf-8")) if timeline_path.is_file() else []
+    manual_visual_quality = audit_manual_visual_assets(package, timeline)
+    if manual_visual_quality["status"] == "failed":
+        raise RuntimeError("Book Deep Dive 人工指定素材未完整進入最終視覺時間軸，禁止發布：" + json.dumps(manual_visual_quality, ensure_ascii=False))
     slide_titles = [
         str(slide.get("chapter_title") or slide.get("big") or "")
         for slide in (package.get("story") or {}).get("slides") or []
@@ -654,6 +715,7 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
         "chapter_timestamps": chapters,
         "source_count": report.get("source_count"),
         "broll_quality": broll_quality,
+        "manual_visual_quality": manual_visual_quality,
         "subtitle_file": "book_deep_dive_subs.ass",
         "video_file": "book_deep_dive_main.mp4",
         "copied_outputs": copied,
@@ -796,20 +858,57 @@ def render() -> dict:
             "REVIDEO_ENABLED": "true",
             "ENABLE_YOUTUBE_UPLOAD": "false",
         })
-        runner = subprocess.run(
-            [sys.executable, "build_minimal_story.py"],
-            cwd=workspace,
-            env=env,
-            text=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-        )
-        (OUTPUT_DIR / "production_render.log").write_text(runner.stdout or "", encoding="utf-8")
-        if runner.returncode:
+        env["PYTHONUNBUFFERED"] = "1"
+        command = [sys.executable, "-u", "build_minimal_story.py"]
+        started = time.monotonic()
+        last_output = started
+        output_tail = []
+        with (OUTPUT_DIR / "production_render.log").open("w", encoding="utf-8") as log_file:
+            runner = subprocess.Popen(
+                command, cwd=workspace, env=env, text=True,
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, bufsize=1,
+            )
+            lines = queue.Queue()
+            def _pump_renderer_output():
+                try:
+                    for line in runner.stdout:
+                        lines.put(line)
+                finally:
+                    lines.put(None)
+            reader = threading.Thread(target=_pump_renderer_output, daemon=True)
+            reader.start()
+            stream_closed = False
+            while not stream_closed or runner.poll() is None:
+                try:
+                    line = lines.get(timeout=60)
+                except queue.Empty:
+                    elapsed = int(time.monotonic() - started)
+                    silent = int(time.monotonic() - last_output)
+                    heartbeat = (
+                        f"[Book Deep Dive Heartbeat] renderer_running=true "
+                        f"elapsed_seconds={elapsed} seconds_since_last_log={silent}\\n"
+                    )
+                    log_file.write(heartbeat)
+                    log_file.flush()
+                    print(heartbeat, end="", flush=True)
+                    continue
+                if line is None:
+                    stream_closed = True
+                    continue
+                last_output = time.monotonic()
+                log_file.write(line)
+                log_file.flush()
+                print(line, end="", flush=True)
+                output_tail.append(line)
+                if len(output_tail) > 160:
+                    output_tail.pop(0)
+            return_code = runner.wait()
+            reader.join(timeout=5)
+        if return_code:
             raise RuntimeError(
                 "共用 Mini Story 渲染失敗；完整記錄已保存於 "
-                "book_deep_dive_output/production_render.log\n"
-                + (runner.stdout or "")[-5000:]
+                "book_deep_dive_output/production_render.log\\n"
+                + "".join(output_tail)[-5000:]
             )
         qa = _copy_outputs(workspace, report)
     return qa
