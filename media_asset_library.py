@@ -431,9 +431,18 @@ def fetch_pixabay_image(
                 exclude_keys=excluded_keys,
             )
             if (
-                str(item.get("provider") or "").lower() in {"pixabay", "wikimedia commons"}
-                and str(item.get("media_type") or "") == "image"
+                str(item.get("media_type") or "") == "image"
                 and str(item.get("source_id") or "") not in excluded_sources
+                and (
+                    (
+                        str(item.get("provider") or "").lower() == "pixabay"
+                        and str(item.get("source_id") or "").startswith("pixabay-image:photo:")
+                    )
+                    or (
+                        str(item.get("provider") or "").lower() == "wikimedia commons"
+                        and str(item.get("source_id") or "").startswith("commons:")
+                    )
+                )
             )
         ]
         for item in cached:
