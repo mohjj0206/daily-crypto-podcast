@@ -41,15 +41,14 @@
       "source_url": "https://pixabay.com/videos/open-book-reading-page-page-turning-84005/",
       "chapter": 6,
       "anchor_text": "如果把全書濃縮成一句話，我會說：",
-      "duration_seconds": 6,
+      "duration_seconds": 8,
       "start_seconds": null,
       "source_start_seconds": 0,
       "source_end_seconds": null,
       "position": "right",
       "fit": "contain",
       "motion": "evidence",
-      "use_as_thumbnail": false,
-      "play_full_source": false
+      "use_as_thumbnail": false
     },
     {
       "id": "ethereum_smart_contracts",
