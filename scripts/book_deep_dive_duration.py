@@ -8,8 +8,8 @@ import re
 
 TARGET_MINUTES = 20
 MIN_FINAL_MINUTES = 10
-MAX_FINAL_MINUTES = 30  # Formal final-video acceptance ceiling.
-HARD_MAX_FINAL_MINUTES = 30  # Must match the 10–30 minute final-video acceptance window.
+MAX_FINAL_MINUTES = None  # No upper duration limit for Book Deep Dive.
+HARD_MAX_FINAL_MINUTES = None  # Compatibility alias; no duration ceiling.
 BRANDING_SECONDS = 31.5
 DEFAULT_CHARS_PER_SECOND = 5.85
 MAX_SUPPLEMENT_ATTEMPTS = 2
@@ -191,28 +191,29 @@ def prepare_duration_script(
     *,
     min_final_seconds: float = MIN_FINAL_MINUTES * 60,
     target_final_seconds: float = TARGET_MINUTES * 60,
-    max_final_seconds: float = HARD_MAX_FINAL_MINUTES * 60,
+    max_final_seconds: float | None = None,
     branding_seconds: float = BRANDING_SECONDS,
     generator=None,
     max_attempts: int = MAX_SUPPLEMENT_ATTEMPTS,
     chars_per_second: float | None = None,
 ) -> tuple[str, dict]:
     """Estimate narration and strictly budget each AI supplement against the hard ceiling."""
-    if not (0 < min_final_seconds < target_final_seconds < max_final_seconds):
-        raise ValueError("片長設定必須符合正數下限 < 本集目標片長 < 硬性安全上限")
+    if not (0 < min_final_seconds < target_final_seconds):
+        raise ValueError("片長設定必須符合 0 < 最低片長 < 本集目標片長")
+    if max_final_seconds is not None and not target_final_seconds < max_final_seconds:
+        raise ValueError("若有設定上限，必須高於本集目標片長")
     if branding_seconds < 0 or branding_seconds >= min_final_seconds:
         raise ValueError("固定片頭片尾時間必須大於等於 0 且短於成片下限")
 
     min_speech = min_final_seconds - branding_seconds
     target_speech = target_final_seconds - branding_seconds
-    max_speech = max_final_seconds - branding_seconds
+    max_speech = max_final_seconds - branding_seconds if max_final_seconds is not None else None
     soft_min_final_seconds = min_final_seconds
-    soft_max_final_seconds = max_final_seconds
     rate = float(chars_per_second or os.getenv("BOOK_DEEP_DIVE_ESTIMATED_CHARS_PER_SECOND", DEFAULT_CHARS_PER_SECOND))
     if rate <= 0:
         raise ValueError("BOOK_DEEP_DIVE_ESTIMATED_CHARS_PER_SECOND 必須大於 0")
 
-    hard_max_spoken_chars = math.floor(max_speech * rate)
+    hard_max_spoken_chars = math.floor(max_speech * rate) if max_speech is not None else None
     target_spoken_chars = math.floor(target_speech * rate)
     generator = generator or _default_generator
     attempts = []
@@ -222,12 +223,8 @@ def prepare_duration_script(
     for attempt in range(max_attempts + 1):
         chars = _spoken_chars(current)
         estimated = estimate_speech_seconds(chars, rate)
-        if chars > hard_max_spoken_chars or estimated > max_speech:
-            raise RuntimeError(
-                f"原稿預估成片 {(estimated + branding_seconds) / 60:.2f} 分鐘，"
-                f"超過 {max_final_seconds / 60:.0f} 分鐘硬性安全上限；"
-                "停止後續 TTS／渲染，不自動刪改已核准內容。"
-            )
+        if max_speech is not None and (chars > hard_max_spoken_chars or estimated > max_speech):
+            raise RuntimeError("原稿超過明確設定的片長上限；停止後續 TTS／渲染，不自動刪改已核准內容。")
 
         # The selected episode target and acceptance range are supplied by its editorial policy.
         if estimated >= target_speech - 45:
@@ -236,18 +233,21 @@ def prepare_duration_script(
             break
 
         target_gap_chars = max(0, target_spoken_chars - chars)
-        hard_remaining_chars = max(0, hard_max_spoken_chars - chars)
+        hard_remaining_chars = max(0, hard_max_spoken_chars - chars) if hard_max_spoken_chars is not None else target_gap_chars
         max_added_chars = min(target_gap_chars, hard_remaining_chars)
         if max_added_chars < 120:
             print("[Book Deep Dive Duration] 剩餘可補字數不足 120 字；不再呼叫 AI。")
             break
         needed = max_added_chars
+        budget_note = (
+            f"剩餘上限容量 {hard_remaining_chars:,} 字。"
+            if hard_max_spoken_chars is not None else "本集不設片長上限。"
+        )
         print(
             f"[Book Deep Dive Duration] 原稿 {chars:,} 字／預估成片 "
             f"{(estimated + branding_seconds) / 60:.2f} 分鐘；"
-            f"第 {attempt + 1}/{max_attempts} 次補稿，"
-            f"目標新增 {needed:,} 字，硬性上限 {max_added_chars:,} 字，"
-            f"剩餘 {max_final_seconds / 60:.0f} 分鐘安全容量 {hard_remaining_chars:,} 字。"
+            f"第 {attempt + 1}/{max_attempts} 次補稿，目標新增 {needed:,} 字。"
+            + budget_note
         )
 
         try:
@@ -282,7 +282,7 @@ def prepare_duration_script(
 
         candidate_chars = _spoken_chars(candidate_script)
         candidate_estimated = estimate_speech_seconds(candidate_chars, rate)
-        if candidate_chars > hard_max_spoken_chars or candidate_estimated > max_speech:
+        if max_speech is not None and (candidate_chars > hard_max_spoken_chars or candidate_estimated > max_speech):
             attempts.append({
                 "attempt": attempt + 1,
                 "status": "rejected",
@@ -300,7 +300,7 @@ def prepare_duration_script(
             "status": "accepted",
             "added_chars": added,
             "max_added_chars": max_added_chars,
-            "remaining_hard_budget_chars": max(0, hard_max_spoken_chars - candidate_chars),
+            "remaining_hard_budget_chars": (max(0, hard_max_spoken_chars - candidate_chars) if hard_max_spoken_chars is not None else None),
             "estimated_speech_seconds_after": round(candidate_estimated, 3),
             "estimated_final_minutes_after": round(
                 (candidate_estimated + branding_seconds) / 60, 3
@@ -321,7 +321,8 @@ def prepare_duration_script(
         "soft_target_warning": soft_target_warning,
         "soft_target_note": (
             f"{target_final_seconds / 60:.0f} 分鐘為本集製作目標；"
-            (f"正式成片驗收範圍為 {min_final_seconds / 60:.0f}～{max_final_seconds / 60:.0f} 分鐘。" if max_final_seconds is not None else f"正式成片只要求至少 {min_final_seconds / 60:.0f} 分鐘，不設上限。")
+            + (f"正式成片驗收範圍為 {min_final_seconds / 60:.0f}～{max_final_seconds / 60:.0f} 分鐘。"
+               if max_final_seconds is not None else f"正式成片只要求至少 {min_final_seconds / 60:.0f} 分鐘，不設上限。")
         ),
         "hard_max_final_minutes": (round(max_final_seconds / 60, 3) if max_final_seconds is not None else None),
         "target_final_minutes": round(target_final_seconds / 60, 3),
@@ -340,7 +341,7 @@ def prepare_duration_script(
         "max_supplement_attempts": max_attempts,
         "remaining_supplement_needed": final_seconds < target_final_seconds - 45,
         "minimum_duration_met": final_seconds >= min_final_seconds,
-        "maximum_duration_met": final_seconds <= max_final_seconds,
+        "maximum_duration_met": (final_seconds <= max_final_seconds if max_final_seconds is not None else None),
     }
     if final_seconds < min_final_seconds:
         raise RuntimeError(
