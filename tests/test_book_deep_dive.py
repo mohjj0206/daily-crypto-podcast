@@ -648,10 +648,27 @@ class BookDeepDivePreflightTests(unittest.TestCase):
         from scripts.book_deep_dive_assets import apply_manual_image_assets
 
         manifest = book_deep_dive._read_json(book_deep_dive.ROOT / "assets/book_deep_dive/crypto_king/assets.json")
-        has_encrypted_library_assets = any(item.get("library_asset_key") for item in manifest.get("assets") or [])
+        library_keys = {
+            str(item.get("library_asset_key") or "").strip().lower()
+            for item in manifest.get("assets") or []
+            if item.get("library_asset_key")
+        }
         library_catalog = book_deep_dive.ROOT / "assets/media_library/catalog"
-        if has_encrypted_library_assets and not library_catalog.is_dir():
-            self.skipTest("EP01 manifest references encrypted media-library assets; CI has no restored private catalog")
+        available_keys = set()
+        if library_catalog.is_dir():
+            for catalog_file in library_catalog.glob("*.json"):
+                try:
+                    record = json.loads(catalog_file.read_text(encoding="utf-8"))
+                except (OSError, UnicodeError, json.JSONDecodeError):
+                    continue
+                if isinstance(record, dict) and record.get("asset_key"):
+                    available_keys.add(str(record["asset_key"]).strip().lower())
+        missing_library_keys = library_keys - available_keys
+        if missing_library_keys:
+            self.skipTest(
+                f"EP01 uses {len(library_keys)} encrypted library assets; "
+                f"this CI checkout lacks {len(missing_library_keys)} private catalog records"
+            )
 
         audit = apply_manual_image_assets(package, episode_id=research["episode_id"])
         self.assertEqual(research["episode_id"], "crypto_king")
