@@ -16,12 +16,12 @@
 
 | 檔案 | 用途 |
 |---|---|
-| `BOOK_DEEP_DIVE_SUBJECT.TXT` | 系列與單集企劃指示 |
-| `BOOK_DEEP_DIVE_RESEARCH.json` | 書籍資料、可追溯來源、主張及事實界線 |
-| `BOOK_DEEP_DIVE_SCRIPT.TXT` | 完整雙主持人口播逐字稿 |
-| `BOOK_DEEP_DIVE.json` | 由 preflight 依逐字稿確定性產生的 renderer package |
-| `BOOK_DEEP_DIVE_PRECHECK.json` | 口播字數、章節、來源及角色互動驗收 |
-| `book_deep_dive_output/` | 渲染影片、字幕、縮圖、章節 metadata 與 QA 報告 |
+| `episodes/catalog.json` | 全系列書籍目錄、EP 編號與 Episode ID 對照 |\n| `episodes/<episode_id>/BOOK_DEEP_DIVE_SUBJECT.TXT` | 本集企劃指示 |
+| `episodes/<episode_id>/BOOK_DEEP_DIVE_RESEARCH.json` | 書籍資料、可追溯來源、主張及事實界線 |
+| `episodes/<episode_id>/BOOK_DEEP_DIVE_SCRIPT.TXT` | 完整雙主持人口播逐字稿 |
+| `episodes/<episode_id>/BOOK_DEEP_DIVE_PACKAGE.json` | 由 preflight 依逐字稿確定性產生的 renderer package |
+| `episodes/<episode_id>/BOOK_DEEP_DIVE_PRECHECK.json` | 口播字數、章節、來源及角色互動驗收 |
+| `book_deep_dive_output/<episode_id>/` | 本集影片、字幕、縮圖、章節 metadata 與 QA 報告 |
 
 研究資料與口播稿分離。研究附錄不會自動念出；只有腳本中的主持人對白會進入 TTS。
 
@@ -35,6 +35,21 @@
 6. 「書本簡介」至少 300 字元、4 段主持人口播；六個主章節每幕至少有 500 字元實際口播。
 7. 口播字元初始範圍為 4,500～6,500，實際片長以 TTS 產生後的 FFprobe 數據為準。
 8. 不得以重複台詞、靜音、空白畫面或無意義停頓填滿片長。
+
+## 統一集數資料架構
+
+唯一目錄為 `episodes/catalog.json`。EP01、EP02 已統一位於 `episodes/crypto_king/`、`episodes/crypto_politics/`；新集數透過 `python scripts/book_deep_dive_catalog.py --register-title "書名" --original-title "Original Title" --author "作者"` 建立。程式依書名產生穩定 Episode ID：英文書名轉小寫 slug；純中文書名使用書名 SHA-256 指紋。並自動建立本集腳本、研究資料與素材目錄。
+
+每集固定資料位置：
+- `episodes/<episode_id>/BOOK_DEEP_DIVE_SUBJECT.TXT`
+- `episodes/<episode_id>/BOOK_DEEP_DIVE_RESEARCH.json`
+- `episodes/<episode_id>/BOOK_DEEP_DIVE_SCRIPT.TXT`
+- `episodes/<episode_id>/BOOK_DEEP_DIVE_PACKAGE.json`（自動產生）
+- `episodes/<episode_id>/BOOK_DEEP_DIVE_PRECHECK.json`（自動產生）
+- `assets/book_deep_dive/<episode_id>/assets.json` 與本集素材
+- `book_deep_dive_output/<episode_id>/`（影片、字幕、QA、metadata）
+
+EP 編號、書名與 Episode ID 只由 catalog 管理。製片器不得再為 EP01／EP02 寫特殊路徑分支；所有輸出與清理只作用於目前集數目錄。根目錄舊版 EP01 腳本／研究檔保留作歷史副本，不再作為製片輸入。
 
 ## Workflow
 
@@ -83,7 +98,7 @@
 
 ## 自訂圖片素材與旁白時間軸
 
-每集可透過[視覺素材網頁編輯器](BOOK_DEEP_DIVE_ASSET_EDITOR.md)管理圖片與 MP4 影片。素材與設定依 `assets/book_deep_dive/<episode_id>/` 分集保存；舊版根目錄 `BOOK_DEEP_DIVE_ASSETS.json` 僅作 EP01 相容讀取。支援 JPG/JPEG、PNG、WebP 圖片（每張最多 10 MB）及 MP4 影片（每段最多 25 MB）；每集最多 30 筆視覺素材。建議圖片寬度至少 1280px，影片採用 H.264 MP4。
+每集可透過[視覺素材網頁編輯器](BOOK_DEEP_DIVE_ASSET_EDITOR.md)管理圖片與 MP4 影片。素材與設定依 `assets/book_deep_dive/<episode_id>/` 分集保存；EP01、EP02 與未來集數均使用相同的分集素材結構。支援 JPG/JPEG、PNG、WebP 圖片（每張最多 10 MB）及 MP4 影片（每段最多 25 MB）；每集最多 30 筆視覺素材。建議圖片寬度至少 1280px，影片採用 H.264 MP4。
 
 範例：
 
