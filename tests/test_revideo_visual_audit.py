@@ -43,7 +43,7 @@ class RevideoPixelAuditTests(unittest.TestCase):
             self.assertEqual(result["text_bbox"]["right"], 540)
             self.assertEqual(result["minimum_glyph_height_px_estimate"], 40)
             self.assertEqual(result["sample_timestamp_seconds"], 1.0)
-            self.assertEqual(len(calls), 2)
+            self.assertEqual(len(calls), 6)
 
     def test_native_slide_fails_when_ocr_finds_no_text(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -101,6 +101,29 @@ class RevideoPixelAuditTests(unittest.TestCase):
         self.assertFalse(result["passed"])
         self.assertTrue(result["edge_risk"])
         self.assertEqual(result["edge_evidence_count"], 1)
+
+    def test_repeated_unreadable_small_text_fails_native_slide(self):
+        tiny_tsv = """level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext
+5\t1\t1\t1\t1\t1\t120\t100\t90\t10\t96.0\t黑字
+5\t1\t1\t1\t1\t2\t220\t100\t90\t10\t94.0\t重疊
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            video = Path(directory) / "scene.mp4"
+            video.write_bytes(b"test-video")
+
+            def fake_run(command, **kwargs):
+                if command[0] == "ffmpeg":
+                    Path(command[-1]).write_bytes(b"frame")
+                    return subprocess.CompletedProcess(command, 0, "", "")
+                return subprocess.CompletedProcess(command, 0, tiny_tsv, "")
+
+            with patch("media.revideo_visual_audit.subprocess.run", side_effect=fake_run):
+                result = audit_revideo_pixels(str(video), 2.0, media_role="native")
+
+        self.assertFalse(result["passed"])
+        self.assertTrue(result["small_text_failure"])
+        self.assertIn("unreadable_small_text", result["warnings"])
+        self.assertEqual(len(result["sample_timestamps_seconds"]), 3)
 
     def test_broll_text_does_not_become_slide_occupancy(self):
         with tempfile.TemporaryDirectory() as directory:
