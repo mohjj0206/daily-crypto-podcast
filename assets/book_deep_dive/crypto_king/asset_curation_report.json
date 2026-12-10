@@ -1,0 +1,26 @@
+{
+  "episode_id": "crypto_king",
+  "mode": "missing_only",
+  "paragraph_count": 43,
+  "assigned_count": 38,
+  "approved_count": 26,
+  "new_count": 24,
+  "missing_count": 5,
+  "missing_paragraph_ids": [
+    "crypto_king_c0_p02",
+    "crypto_king_c0_p05",
+    "crypto_king_c2_p04",
+    "crypto_king_c2_p05",
+    "crypto_king_c4_p04"
+  ],
+  "manifest": "assets/book_deep_dive/crypto_king/assets.json",
+  "visual_plan": "assets/book_deep_dive/crypto_king/paragraph_visual_plan.json",
+  "library": {
+    "assets": 273,
+    "videos": 183,
+    "images": 90,
+    "bytes": 254886917
+  },
+  "pixabay_videos_collected": 1,
+  "wikimedia_commons_collected": 0
+}
