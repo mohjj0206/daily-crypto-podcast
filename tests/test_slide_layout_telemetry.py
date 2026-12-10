@@ -7,6 +7,26 @@ from media.slide_layout_telemetry import build_revideo_text_layout, append_layou
 
 
 class RevideoTextLayoutTelemetryTests(unittest.TestCase):
+    def test_broll_caption_geometry_tracks_scene_specific_composition(self):
+        expected = {
+            "split_left": (560, 45, 650, 360),
+            "split_right": (-560, 45, 650, 360),
+            "top_band": (0, 275, 1500, 170),
+            "lower_band": (0, 350, 1500, 150),
+            "inset": (-540, 40, 650, 360),
+        }
+        for composition, (x, y, width, height) in expected.items():
+            with self.subTest(composition=composition):
+                audit = build_revideo_text_layout({
+                    "mediaRole": "broll", "mediaComposition": composition,
+                    "body": "素材搭配的重點說明", "layout": "evidence",
+                }, 1)
+                caption = next(item for item in audit["elements"] if item["role"] == "media_caption")
+                self.assertEqual(caption["coordinates_px"]["x"], x + 960)
+                self.assertEqual(caption["coordinates_px"]["y"], y + 540)
+                self.assertEqual(caption["coordinates_px"]["width"], width)
+                self.assertEqual(caption["coordinates_px"]["height"], height)
+
     def test_records_each_text_element_style_color_coordinates_and_contrast(self):
         scene = {
             "title": "穩定幣支付鏈",
