@@ -267,8 +267,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       fittedDetail = safeDetail
         ? wrapForBox(safeDetail, innerWidth, detailFontSize, 3)
         : '';
-      headingLineCount = fittedHeading ? fittedHeading.split('\\n').length : 0;
-      detailLineCount = fittedDetail ? fittedDetail.split('\\n').length : 0;
+      headingLineCount = fittedHeading ? fittedHeading.split('\n').length : 0;
+      detailLineCount = fittedDetail ? fittedDetail.split('\n').length : 0;
       // Reserve extra leading around CJK glyphs; Txt's visual glyph bounds can
       // exceed its nominal font-size line box on the production font.
       headingHeight = Math.max(0, headingLineCount * fittedFontSize * 1.48 + 14);
