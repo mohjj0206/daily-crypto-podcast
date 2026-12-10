@@ -137,6 +137,7 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_
         "revealMotion": _text(direction.get("reveal_motion") or scene.get("reveal_motion"), 32),
         "visualBeat": _text(direction.get("visual_beat") or scene.get("visual_beat"), 48),
         "mediaRole": media_role,
+        "mediaComposition": _text(direction.get("media_composition") or scene.get("media_composition") or "full_bleed", 24),
         "source": _text(design.get("source") or scene.get("source") or scene.get("source_name"), 90),
         "quote": _text(
             design.get("quote") or design.get("headline") or scene.get("quote")
