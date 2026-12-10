@@ -156,7 +156,7 @@ Episode ID 是這一集的唯一識別碼，不是影片標題，也不是中文
 3. 在右側找到 **同時用於本集影片縮圖**，勾選它。
 4. 仍要照一般素材方式選擇章節、設定有效旁白錨點或明確起始秒數，因為這筆素材也會保留章節內的顯示功能。
 5. 按「套用設定」，再按「保存本集至 GitHub」。
-6. 重新執行本集 Book Deep Dive 製片流程。新產生的 `book_deep_dive_output/book_deep_dive_thumb.jpg` 就會包含書籍封面。
+6. 重新執行本集 Book Deep Dive 製片流程。新產生的 `book_deep_dive_output/<episode_id>/book_deep_dive_thumb.jpg` 就會包含書籍封面。
 
 每集只能勾選一張封面作為縮圖。若沒有勾選，縮圖維持原本自動產生方式；若勾選兩張，製片前置流程會明確報錯，不會任意挑一張。
 
@@ -530,6 +530,6 @@ Mini Story 素材設定與操作細節，請參閱[Mini Story 人工指定視覺
 6. 套用設定，再保存本集。
 7. 重新整理網頁、重新連線，確認圖片和設定仍然存在。
 8. 如果要把封面放進縮圖，選取封面素材、分類選「書籍封面」、勾選「同時用於本集影片縮圖」，再套用並保存。
-9. 重新執行 Book Deep Dive 製片，檢查 `book_deep_dive_output/book_deep_dive_thumb.jpg`。
+9. 重新執行 Book Deep Dive 製片，檢查 `book_deep_dive_output/<episode_id>/book_deep_dive_thumb.jpg`。
 
 確認這張圖片能重新載入後，再逐幕增加其他素材。
