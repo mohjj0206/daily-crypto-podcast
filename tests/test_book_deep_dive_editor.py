@@ -79,6 +79,27 @@ class BookDeepDiveEditorTests(unittest.TestCase):
         self.assertIn('button.disabled=assets.some', html)
         self.assertIn('已加入本集', html)
 
+    def test_editor_uses_chapter_and_paragraph_first_asset_workflow(self):
+        html = EDITOR.read_text(encoding="utf-8")
+        self.assertIn('id="chapterNav"', html)
+        self.assertIn('id="paragraphGrid"', html)
+        self.assertIn("先選章節與段落，再挑選素材", html)
+        self.assertIn('function openLibraryForParagraph(chapterIndex,paragraphIndex,query)', html)
+        self.assertIn('selectedParagraphIndex=paragraphIndex', html)
+
+    def test_each_paragraph_displays_keyword_suggestions_and_quick_asset_search(self):
+        html = EDITOR.read_text(encoding="utf-8")
+        self.assertIn("function suggestedKeywords(text)", html)
+        self.assertIn("建議搜尋關鍵詞", html)
+        self.assertIn("依此段找素材", html)
+        self.assertIn("KEYWORD_RULES", html)
+
+    def test_cache_asset_is_bound_to_the_selected_paragraph(self):
+        html = EDITOR.read_text(encoding="utf-8")
+        self.assertIn('const paragraph=selectedParagraphIndex>=0?chapters[chapter]?.dialogue?.[selectedParagraphIndex]||"":"";', html)
+        self.assertIn('chapter,anchor_text:paragraph', html)
+        self.assertIn('terms.some(term=>text.includes(term))', html)
+
     def test_editor_allows_multiple_assets_per_scene_and_keeps_anchor_identity(self):
         html = EDITOR.read_text(encoding="utf-8")
         self.assertIn('同一幕可指定多筆素材', html)
