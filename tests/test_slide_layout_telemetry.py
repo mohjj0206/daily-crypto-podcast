@@ -45,6 +45,37 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
         }, 4)
         self.assertIn("comparison_requires_both_sides", result["empty_required_content"])
 
+    def test_evidence_uses_separate_text_regions_and_flags_overflow(self):
+        normal = build_revideo_text_layout({
+            "title": "市場證據",
+            "layout": "evidence",
+            "mediaRole": "native",
+            "quote": "這是一段用來驗證 Evidence 引文自動換行與文字區域配置的內容。" * 3,
+            "source": "來源：公開資料與鏈上數據",
+            "supporting": [
+                {"detail": "第一項可以獨立核對的佐證資料"},
+                {"detail": "第二項可以獨立核對的佐證資料"},
+                {"detail": "第三項可以獨立核對的佐證資料"},
+                {"detail": "第四項可以獨立核對的佐證資料"},
+            ],
+        }, 7)
+        self.assertEqual(normal["overflow_findings"], [])
+        quote = next(item for item in normal["elements"] if item["role"] == "evidence_quote")
+        support = next(item for item in normal["elements"] if item["role"] == "evidence_support")
+        self.assertEqual(quote["coordinates_px"]["height"], 312)
+        self.assertEqual(support["coordinates_px"]["height"], 312)
+        self.assertLess(quote["bounds_px"]["right"], support["bounds_px"]["left"])
+
+        oversized = build_revideo_text_layout({
+            "title": "超長 Evidence",
+            "layout": "evidence",
+            "mediaRole": "native",
+            "quote": "超長引文內容" * 500,
+            "supporting": [{"detail": "佐證資料" * 300}],
+        }, 8)
+        self.assertTrue(oversized["overflow_findings"])
+        self.assertTrue(any("evidence_text_overflow" in item for item in oversized["overflow_findings"]))
+
     def test_cross_scene_summary_aggregates_layout_findings(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "story_slide_layout_audit.jsonl"
