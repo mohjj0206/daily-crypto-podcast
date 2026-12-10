@@ -112,21 +112,47 @@ class BookDeepDiveDurationTests(unittest.TestCase):
         self.assertIn("硬性上限 520 個字元", prompt)
         self.assertIn("絕不可超過", prompt)
 
-    def test_invalid_speaker_sequence_is_rejected(self):
+    def test_invalid_speaker_sequence_is_rejected_by_addition_validator(self):
+        payload = {"additions": [{
+            "section": "第一幕：測試章節",
+            "dialogue": [
+                {"speaker": "A", "text": "有效補充內容。" * 20},
+                {"speaker": "A", "text": "重複主持人內容。" * 20},
+            ],
+        }]}
+        with self.assertRaisesRegex(ValueError, "交替發言"):
+            _apply_additions(BASE, payload, max_added_chars=300)
+
+    def test_invalid_ai_supplement_is_retried_before_preflight_fails(self):
+        calls = []
+
         def generator(_prompt):
+            calls.append(len(calls) + 1)
+            if len(calls) == 1:
+                return {"additions": [{
+                    "section": "第一幕：測試章節",
+                    "dialogue": [
+                        {"speaker": "A", "text": "有效補充內容。" * 20},
+                        {"speaker": "A", "text": "錯誤的重複主持人內容。" * 20},
+                    ],
+                }]}
             return {"additions": [{
                 "section": "第一幕：測試章節",
                 "dialogue": [
-                    {"speaker": "A", "text": "有效補充內容。" * 20},
-                    {"speaker": "A", "text": "重複主持人內容。" * 20},
+                    {"speaker": "A", "text": "這段補充會先交代研究證據，再解釋它對市場結構造成的具體影響。" * 4},
+                    {"speaker": "B", "text": "接著從另一個角度檢查推論限制，並說明觀眾可以如何驗證這項觀察。" * 4},
                 ],
             }]}
-        with self.assertRaisesRegex(ValueError, "交替發言"):
-            prepare_duration_script(
-                BASE, {}, generator=generator, max_attempts=1,
-                min_final_seconds=1200, target_final_seconds=1300,
-                max_final_seconds=1500,
-            )
+
+        script, report = prepare_duration_script(
+            BASE, {}, generator=generator, max_attempts=2,
+            min_final_seconds=1080, target_final_seconds=1200,
+            max_final_seconds=1320,
+        )
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(report["supplement_attempts"][0]["status"], "rejected")
+        self.assertEqual(report["supplement_attempts"][1]["status"], "accepted")
+        self.assertIn("這段補充會先交代研究證據", script)
 
     def test_fails_closed_after_two_insufficient_attempts(self):
         def generator(_prompt):
