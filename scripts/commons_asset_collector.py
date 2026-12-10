@@ -37,7 +37,7 @@ def _api(params):
 
 def _license(metadata):
     short = str((metadata or {}).get("LicenseShortName", {}).get("value") or "").strip()
-    normalized = re.sub(r"\\s+", " ", short.lower())
+    normalized = re.sub(r"\s+", " ", short.lower())
     if not any(normalized.startswith(item) for item in ALLOWED_LICENSES):
         return None
     if "noncommercial" in normalized or "no derivatives" in normalized or "nd" == normalized[-2:]:
