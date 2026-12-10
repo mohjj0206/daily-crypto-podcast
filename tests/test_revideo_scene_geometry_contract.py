@@ -59,7 +59,7 @@ class RevideoSceneGeometryContractTests(unittest.TestCase):
         self.assertIn("totalTextHeight <= innerHeight", source)
         self.assertIn("const groupTop = y - totalTextHeight / 2", source)
         self.assertIn("textGap = fittedDetail ? Math.max(20", source)
-        self.assertIn("width={innerWidth}", source)
+        self.assertIn("width={w - 72}", source)
         self.assertNotIn("y + (fittedDetail ? -Math.min(88", source)
         self.assertNotIn("y + Math.min(92, h * 0.23)", source)
 
