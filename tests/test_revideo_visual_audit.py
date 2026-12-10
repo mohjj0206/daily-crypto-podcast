@@ -127,8 +127,9 @@ class RevideoPixelAuditTests(unittest.TestCase):
 
     def test_sub_ten_pixel_ocr_fragments_do_not_count_as_typography(self):
         tiny_tsv = """level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext
-5\t1\t1\t1\t1\t1\t120\t100\t30\t6\t96.0\t—
-5\t1\t1\t1\t1\t2\t220\t100\t25\t7\t94.0\t·
+5\t1\t1\t1\t1\t1\t120\t100\t240\t40\t96.0\t正常標題
+5\t1\t1\t1\t1\t2\t420\t100\t30\t6\t96.0\t—
+5\t1\t1\t1\t1\t3\t520\t100\t25\t7\t94.0\t·
 """
         with tempfile.TemporaryDirectory() as directory:
             video = Path(directory) / "scene.mp4"
@@ -145,8 +146,8 @@ class RevideoPixelAuditTests(unittest.TestCase):
 
         self.assertTrue(result["passed"])
         self.assertEqual(result["small_text_count"], 0)
-        self.assertIsNone(result["minimum_glyph_height_px_estimate"])
-        self.assertEqual(len(result["ocr_text_items"]), 6)
+        self.assertEqual(result["minimum_glyph_height_px_estimate"], 40)
+        self.assertEqual(len(result["ocr_text_items"]), 9)
     def test_overlapping_text_boxes_fail_native_slide(self):
         overlap_tsv = """level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext
 5\t1\t1\t1\t1\t1\t120\t100\t240\t42\t96.5\t公鑰曝光
