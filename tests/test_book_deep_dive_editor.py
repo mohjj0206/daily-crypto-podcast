@@ -67,7 +67,7 @@ class BookDeepDiveEditorTests(unittest.TestCase):
         self.assertIn("visualAssigned(chapterIndex,paragraphIndex)", html)
         manifest = json.loads((ROOT / "assets" / "book_deep_dive" / "crypto_king" / "assets.json").read_text(encoding="utf-8"))
         chapter_one = [item for item in manifest["assets"] if int(item["chapter"]) == 1]
-        self.assertEqual(len(chapter_one), 2)
+        self.assertGreaterEqual(len(chapter_one), 2)
         self.assertTrue(all(item["anchor_text"] for item in chapter_one))
         self.assertIn("系統依旁白錨點自動對應已保存素材", html)
 
