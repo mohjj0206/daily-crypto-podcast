@@ -199,7 +199,7 @@ def prepare_duration_script(
 ) -> tuple[str, dict]:
     """Estimate narration and strictly budget each AI supplement against the hard ceiling."""
     if not (0 < min_final_seconds < target_final_seconds < max_final_seconds):
-        raise ValueError("片長設定必須符合正數下限 < 20 分鐘目標 < 硬性安全上限")
+        raise ValueError("片長設定必須符合正數下限 < 本集目標片長 < 硬性安全上限")
     if branding_seconds < 0 or branding_seconds >= min_final_seconds:
         raise ValueError("固定片頭片尾時間必須大於等於 0 且短於成片下限")
 

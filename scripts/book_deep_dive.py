@@ -801,7 +801,7 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
     if duration > max_seconds:
         raise RuntimeError(
             f"成片長度 {duration / 60:.2f} 分鐘，超過 {max_seconds / 60:.1f} 分鐘硬性安全上限；"
-            "停止發布以避免超出正式 10～30 分鐘驗收範圍。"
+            "停止發布以避免超出本集正式成片驗收範圍。"
         )
     if duration < min_seconds:
         raise RuntimeError(
