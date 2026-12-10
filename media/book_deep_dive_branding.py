@@ -8,12 +8,15 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 INTRO_SECONDS = 19.5
 OUTRO_SECONDS = 12.0
+OUTRO_PAUSE_SECONDS = 1.5
+OUTRO_MUSIC_SECONDS = OUTRO_SECONDS - OUTRO_PAUSE_SECONDS
 FPS = 24
 WIDTH = 1920
 HEIGHT = 1080
@@ -126,6 +129,54 @@ def _render_still(image_path: Path, output_path: Path, duration: float, ffmpeg: 
     ], check=True)
 
 
+def _mux_music(video_path: Path, music_path: Path, output_path: Path, ffmpeg: str = "ffmpeg"):
+    subprocess.run([
+        ffmpeg, "-y", "-i", str(video_path), "-i", str(music_path),
+        "-map", "0:v:0", "-map", "1:a:0",
+        "-c:v", "copy", "-c:a", "aac", "-b:a", "96k",
+        "-t", f"{float(_probe_media(video_path)['format']['duration']):.3f}",
+        "-movflags", "+faststart", str(output_path),
+    ], check=True)
+
+
+def _prepare_matching_outro_music(root: Path, branding: Path, ffmpeg: str = "ffmpeg") -> Path:
+    # Mirrors media.tts.create_outro_audio(): same source preference, volume,
+    # fade-in/out, sample rate, mono channel and 64 kbps MP3 settings.
+    source = next((path for path in (root / "outro.mp3", root / "info.mp3") if path.is_file()), None)
+    if source is None:
+        raise FileNotFoundError("Book Deep Dive 片尾缺少 Mini Story 共用 outro.mp3／info.mp3")
+    music = branding / "book_deep_dive_outro_music.mp3"
+    pause = branding / "book_deep_dive_outro_pause.mp3"
+    combined = branding / "book_deep_dive_outro_audio.mp3"
+    fade_duration = min(2.0, OUTRO_MUSIC_SECONDS)
+    fade_start = max(0.0, OUTRO_MUSIC_SECONDS - fade_duration)
+    audio_filter = (
+        f"volume=0.35,apad=whole_dur={OUTRO_MUSIC_SECONDS:g},"
+        "afade=t=in:st=0:d=1,"
+        f"afade=t=out:st={fade_start:g}:d={fade_duration:g}"
+    )
+    subprocess.run([
+        ffmpeg, "-y", "-i", str(source), "-t", f"{OUTRO_MUSIC_SECONDS:g}",
+        "-af", audio_filter, "-ar", "24000", "-ac", "1",
+        "-c:a", "libmp3lame", "-b:a", "64k", str(music),
+    ], check=True)
+    subprocess.run([
+        ffmpeg, "-y", "-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono",
+        "-t", f"{OUTRO_PAUSE_SECONDS:g}", "-ar", "24000", "-ac", "1",
+        "-c:a", "libmp3lame", "-b:a", "64k", str(pause),
+    ], check=True)
+    listing = branding / "book_deep_dive_outro_audio.txt"
+    listing.write_text(
+        f"file '{pause.as_posix()}'\\nfile '{music.as_posix()}'\\n",
+        encoding="utf-8",
+    )
+    subprocess.run([
+        ffmpeg, "-y", "-f", "concat", "-safe", "0", "-i", str(listing),
+        "-c", "copy", str(combined),
+    ], check=True)
+    return combined
+
+
 def render_brand_assets(workspace: Path) -> dict:
     root = workspace.resolve()
     branding = root / "assets" / "branding"
@@ -136,18 +187,40 @@ def render_brand_assets(workspace: Path) -> dict:
         raise FileNotFoundError(
             "Book Deep Dive 固定品牌片頭片尾缺少雙主持人素材：" + "、".join(missing_hosts)
         )
+    intro_source = root / "info.mp3"
+    outro_source = root / "outro.mp3"
+    if not intro_source.is_file() or not (outro_source.is_file() or intro_source.is_file()):
+        raise FileNotFoundError("Book Deep Dive 固定品牌影音缺少 Mini Story 共用 info.mp3／outro.mp3")
+
     intro_frame = branding / "book_deep_dive_intro_frame.png"
     outro_frame = branding / "book_deep_dive_outro_frame.png"
     intro = branding / "book_deep_dive_intro.mp4"
     outro = branding / "book_deep_dive_outro.mp4"
+    intro_music = branding / "book_deep_dive_intro_music.mp3"
+    from media.branding import prepare_intro_audio
+    prepare_intro_audio(
+        str(intro_source), str(intro_music),
+        target_duration=INTRO_SECONDS, fade_duration=1.5,
+        sample_rate=24000, channels=1, bitrate="64k", loop_source=True,
+    )
+    outro_audio = _prepare_matching_outro_music(root, branding)
+
     _make_intro_frame(root, intro_frame)
     _make_outro_frame(root, outro_frame)
-    _render_still(intro_frame, intro, INTRO_SECONDS)
-    _render_still(outro_frame, outro, OUTRO_SECONDS)
+    with tempfile.TemporaryDirectory(prefix="book-deep-dive-brand-") as temp:
+        silent_intro = Path(temp) / "intro_silent.mp4"
+        silent_outro = Path(temp) / "outro_silent.mp4"
+        _render_still(intro_frame, silent_intro, INTRO_SECONDS)
+        _render_still(outro_frame, silent_outro, OUTRO_SECONDS)
+        _mux_music(silent_intro, intro_music, intro)
+        _mux_music(silent_outro, outro_audio, outro)
+
     return {
         "intro": str(intro), "outro": str(outro),
         "intro_seconds": INTRO_SECONDS, "outro_seconds": OUTRO_SECONDS,
-        "audio_policy": "preserve Mini Story renderer audio stream unchanged; no duplicate music track",
+        "intro_music_source": "info.mp3 processed with Mini Story prepare_intro_audio settings",
+        "outro_music_source": "outro.mp3 processed with Mini Story create_outro_audio settings",
+        "audio_policy": "both standalone MP4 assets contain the matching Mini Story music; final episode keeps only the original mixed audio stream",
     }
 
 
@@ -203,9 +276,9 @@ def apply_brand_assets(workspace: Path, main_video: Path) -> dict:
             None,
         )
         actual = float(asset_format.get("duration") or 0)
-        if asset_video is None or abs(actual - expected) > 0.15:
+        if asset_video is None or not any(item.get("codec_type") == "audio" for item in asset_probe.get("streams", [])) or abs(actual - expected) > 0.15:
             raise RuntimeError(
-                f"Book Deep Dive {key} 素材規格錯誤：預期 {expected:.2f}s，實際 {actual:.2f}s"
+                f"Book Deep Dive {key} 素材規格錯誤（必須含音樂音軌）：預期 {expected:.2f}s，實際 {actual:.2f}s"
             )
 
     middle_start = INTRO_SECONDS
@@ -270,7 +343,7 @@ def apply_brand_assets(workspace: Path, main_video: Path) -> dict:
         "output_audio_seconds": round(output_audio_duration, 3),
         "source_video_seconds": round(total, 3),
         "output_video_seconds": round(output_duration, 3),
-        "audio_policy": "original Mini Story audio stream copied without re-encoding; no second music track",
-        "music_source": "the exact Mini Story mixed audio stream, including its existing intro/outro music",
+        "audio_policy": "standalone intro/outro MP4s include Mini Story-matched music; final episode copies original mixed audio only, never mixes the MP4 music a second time",
+        "music_source": "info.mp3 intro and outro.mp3 outro processed with the same Mini Story audio filters; final video retains its original mixed audio stream",
         "assets": ["book_deep_dive_intro.mp4", "book_deep_dive_outro.mp4"],
     }
