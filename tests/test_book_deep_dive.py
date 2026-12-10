@@ -573,6 +573,29 @@ class BookDeepDivePreflightTests(unittest.TestCase):
 
 
 
+    def test_manual_visual_asset_resolver_supports_current_and_legacy_fields(self):
+        from media.story_slides import resolve_manual_visual_assets
+
+        self.assertEqual(
+            [item["id"] for item in resolve_manual_visual_assets({
+                "manual_visual_assets": [{"id": "modern"}],
+            })],
+            ["modern"],
+        )
+        self.assertEqual(
+            [item["id"] for item in resolve_manual_visual_assets({
+                "book_manual_images": [{"id": "legacy-list"}],
+            })],
+            ["legacy-list"],
+        )
+        self.assertEqual(
+            [item["id"] for item in resolve_manual_visual_assets({
+                "book_manual_image": {"id": "legacy-single"},
+            })],
+            ["legacy-single"],
+        )
+        self.assertEqual(resolve_manual_visual_assets({"book_manual_image": "invalid"}), [])
+
     def test_manual_asset_supports_all_six_layouts_and_full_source_duration(self):
         import tempfile
         from scripts.book_deep_dive_assets import apply_manual_media_assets
