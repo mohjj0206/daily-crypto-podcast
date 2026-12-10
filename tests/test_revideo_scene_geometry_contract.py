@@ -27,9 +27,9 @@ class RevideoSceneGeometryContractTests(unittest.TestCase):
             Path(__file__).resolve().parents[1]
             / "revideo_engine" / "src" / "scenes" / "episode.tsx"
         ).read_text(encoding="utf-8")
-        self.assertIn("const fittedFontSize", source)
+        self.assertIn("let fittedFontSize", source)
         self.assertIn("const fittedHeading = wrapForBox", source)
-        self.assertIn("const fittedDetail = safeDetail", source)
+        self.assertIn("fittedDetail = safeDetail", source)
         self.assertIn("clean(heading, 52)", source)
         self.assertIn("clean(detail, 120)", source)
         self.assertIn("fill={'rgba(5,12,23,0.97)'}", source)
@@ -43,12 +43,33 @@ class RevideoSceneGeometryContractTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("const headingRef = createRef<Txt>()", source)
         self.assertIn("const detailRef = detail ? createRef<Txt>() : null", source)
-        self.assertIn("const headingHeight =", source)
-        self.assertIn("const detailHeight =", source)
+        self.assertIn("headingHeight =", source)
+        self.assertIn("detailHeight =", source)
         self.assertIn("textWrap={false}", source)
         self.assertIn("detailTargetY.push(detailY)", source)
         self.assertIn("detailRefs[index]!().y(detailTargetY[index]", source)
         self.assertNotIn("const cardText =", source)
+
+    def test_card_text_uses_shared_vertical_budget_and_centered_non_overlapping_group(self):
+        source = (
+            Path(__file__).resolve().parents[1]
+            / "revideo_engine" / "src" / "scenes" / "episode.tsx"
+        ).read_text(encoding="utf-8")
+        self.assertIn("const innerHeight = Math.max(100, h - 76)", source)
+        self.assertIn("totalTextHeight <= innerHeight", source)
+        self.assertIn("const groupTop = y - totalTextHeight / 2", source)
+        self.assertIn("const textGap = fittedDetail", source)
+        self.assertIn("width={innerWidth}", source)
+        self.assertNotIn("y + (fittedDetail ? -Math.min(88", source)
+        self.assertNotIn("y + Math.min(92, h * 0.23)", source)
+
+    def test_cjk_wrapping_uses_conservative_glyph_width_and_horizontal_padding(self):
+        source = (
+            Path(__file__).resolve().parents[1]
+            / "revideo_engine" / "src" / "scenes" / "episode.tsx"
+        ).read_text(encoding="utf-8")
+        self.assertIn("width - fontSize * 1.5", source)
+        self.assertIn("fontSize * 1.04", source)
 
     def test_timeline_labels_stay_above_subtitle_band(self):
         source = (
