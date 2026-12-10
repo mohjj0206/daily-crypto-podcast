@@ -497,23 +497,29 @@ def _story_frame_warning_codes(frame_qa, *, has_broll, broll_window_seconds):
             except (TypeError, ValueError):
                 start = end = None
             # Full-bleed B-roll is intentionally a short opening insert followed
-            # by the authored information slide. A still run wholly after that
-            # insert is expected, not evidence that the B-roll itself is frozen.
-            if start is not None and start >= float(broll_window_seconds) - 0.05:
-                expected_static_tail.append({
-                    "code": code,
-                    "start_seconds": start,
-                    "end_seconds": end,
-                    "duration_seconds": warning.get("duration_seconds"),
-                    "reason": "outside_broll_display_window",
-                })
-                continue
-            if end is not None and end <= 0:
-                expected_static_tail.append({
-                    "code": code, "start_seconds": start, "end_seconds": end,
-                    "reason": "outside_broll_display_window",
-                })
-                continue
+            # by the authored information slide. Only the still-run overlap with
+            # the B-roll window is relevant; the static slide tail is expected.
+            if start is not None and end is not None:
+                overlap_seconds = max(
+                    0.0,
+                    min(end, float(broll_window_seconds)) - max(start, 0.0),
+                )
+                try:
+                    still_threshold = max(
+                        12.0, float(warning.get("threshold_seconds") or 0) * 2.0
+                    )
+                except (TypeError, ValueError):
+                    still_threshold = 12.0
+                if overlap_seconds < still_threshold:
+                    expected_static_tail.append({
+                        "code": code,
+                        "start_seconds": start,
+                        "end_seconds": end,
+                        "overlap_seconds": round(overlap_seconds, 3),
+                        "required_still_seconds": round(still_threshold, 3),
+                        "reason": "below_still_threshold_within_broll_window",
+                    })
+                    continue
         codes.append(code)
     return list(dict.fromkeys(codes)), expected_static_tail
 
