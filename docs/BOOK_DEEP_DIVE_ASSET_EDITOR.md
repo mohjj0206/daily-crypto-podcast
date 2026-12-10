@@ -463,7 +463,7 @@ assets/book_deep_dive/crypto_king_ep02/
 crypto_king
 ```
 
-第一集逐字稿目前位於專案根目錄的 `BOOK_DEEP_DIVE_SCRIPT.TXT`。逐字稿必須有「【書本簡介】」獨立章節，且放在開場後、第一幕前。如果輸入其他 Episode ID，則必須先有：
+所有集數逐字稿統一位於 `episodes/<episode_id>/BOOK_DEEP_DIVE_SCRIPT.TXT`。編輯器會讀取 `episodes/catalog.json`，以書名選集並自動帶入 Episode ID，不必手動輸入。逐字稿必須有「【書本簡介】」獨立章節，且放在開場後、第一幕前。每集資料需有：
 
 ```text
 episodes/<episode_id>/BOOK_DEEP_DIVE_SCRIPT.TXT
