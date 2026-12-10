@@ -1,0 +1,44 @@
+name: Build Book Deep Dive Branding Assets
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  build-branding:
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/mohjj0206/daily-crypto-podcast:production
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build fixed Book Deep Dive intro and outro MP4
+        run: |
+          set -euo pipefail
+          python scripts/build_book_deep_dive_branding.py
+          for file in assets/branding/book_deep_dive_intro.mp4 assets/branding/book_deep_dive_outro.mp4; do
+            test -s "$file"
+            ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$file"
+          done
+
+      - name: Upload reusable Book Deep Dive branding assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: book-deep-dive-branding
+          path: |
+            assets/branding/book_deep_dive_intro.mp4
+            assets/branding/book_deep_dive_outro.mp4
+            assets/branding/book_deep_dive_intro_frame.png
+            assets/branding/book_deep_dive_outro_frame.png
+          if-no-files-found: error
+          retention-days: 90
