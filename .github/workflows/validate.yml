@@ -14,6 +14,8 @@ on:
       - "requirements*.txt"
       - "CHATGPT.TXT"
       - "CHATGPT_MINI_STORY.json"
+      - "BOOK_DEEP_DIVE_SCRIPT.TXT"
+      - "BOOK_DEEP_DIVE_RESEARCH.json"
       - "MINI_STORY_SUBJECT.TXT"
       - "CHANNEL_STANCE.md"
       - "HOST_PERSONA_BIBLE.md"
