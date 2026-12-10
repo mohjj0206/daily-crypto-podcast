@@ -105,7 +105,12 @@ def audit_revideo_pixels(video_path, duration_seconds, *, media_role="native",
             if confidence >= OCR_METRIC_MIN_CONFIDENCE:
                 boxes.append(box)
                 confidences.append(confidence)
-                heights.append(box_height)
+                # Tesseract can label thin decorative strokes, card borders,
+                # separators and antialiasing fragments as 4-8px "words".
+                # Preserve those detections in ocr_text_items for diagnostics,
+                # but do not treat sub-10px fragments as actual typography.
+                if box_height >= 10:
+                    heights.append(box_height)
             if (
                 confidence >= OCR_EDGE_MIN_CONFIDENCE
                 and (len(text) >= 2 or box_height >= 24)
