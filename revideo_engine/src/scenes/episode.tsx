@@ -193,10 +193,11 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         <Img
           ref={mediaImageRef}
           src={scene.media}
-          x={manualPanelX}
-          y={manualPanelY}
+          x={manualPanelX + manualMotionOffsetX}
+          y={manualPanelY + manualMotionOffsetY}
           size={manualMediaSize}
-          opacity={manualMediaOpacity}
+          scale={manualMotionScale}
+          opacity={0}
         />,
       );
     }
