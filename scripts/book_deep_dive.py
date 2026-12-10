@@ -20,7 +20,9 @@ import threading
 import time
 from datetime import datetime
 from pathlib import Path
-\nfrom media.story_slides import resolve_manual_visual_assets\n
+
+from media.story_slides import resolve_manual_visual_assets
+
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
