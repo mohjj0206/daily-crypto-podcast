@@ -157,8 +157,19 @@ def build_revideo_text_layout(scene, slide_index):
     if media_role != "native":
         caption = _clean(scene.get("body") or scene.get("quote"))
         if media_role == "broll" and caption:
-            add("media_caption", caption, -600, 175, 1040, 150, 32,
-                WHITE, None, "video_or_image_backdrop_unknown", 750, text_align="left")
+            composition = str(scene.get("mediaComposition") or "full_bleed")
+            frame = {
+                "split_left": (560, 45, 650, 360),
+                "split_right": (-560, 45, 650, 360),
+                "top_band": (0, 275, 1500, 170),
+                "lower_band": (0, 350, 1500, 150),
+                "inset": (-540, 40, 650, 360),
+            }.get(composition, (-600, 175, 1040, 150))
+            center_x, center_y, width, height = frame
+            panel_background = DARK_CARD if composition != "full_bleed" else None
+            background_source = "declared_caption_panel" if composition != "full_bleed" else "video_or_image_backdrop_unknown"
+            add("media_caption", caption, center_x, center_y, width, height, 32,
+                WHITE, panel_background, background_source, 750, text_align="left")
     elif "bar" in layout and len((scene.get("chart") or {}).get("points") or []) >= 2:
         points = ((scene.get("chart") or {}).get("points") or [])[:5]
         chart_width = min(1450, len(points) * 245)
