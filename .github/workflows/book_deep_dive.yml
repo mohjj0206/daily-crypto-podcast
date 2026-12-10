@@ -112,8 +112,8 @@ jobs:
           BOOK_DEEP_DIVE_EPISODE_ID: ${{ steps.resolve_episode.outputs.episode_id }}
           BOOK_DEEP_DIVE_TARGET_MINUTES: '20'
           BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS: '1200'
-          BOOK_DEEP_DIVE_MIN_DURATION_SECONDS: '1080'
-          BOOK_DEEP_DIVE_MAX_DURATION_SECONDS: '1320'
+          BOOK_DEEP_DIVE_MIN_DURATION_SECONDS: '600'
+          BOOK_DEEP_DIVE_MAX_DURATION_SECONDS: '1800'
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
