@@ -346,7 +346,7 @@ def _manual_asset_schedule(manual_assets, duration):
     rows.sort(key=lambda row: (row["start"], str(row["asset"].get("id") or "")))
     positions = {str(row["asset"].get("position") or "right") for row in rows}
     if len(positions) > 1:
-        raise ValueError("同一幕的多筆人工素材必須使用相同左右位置；請統一設定為左側或右側")
+        raise ValueError("同一幕的多筆人工素材必須使用相同畫面版型；請統一設定位置")
     for previous, current in zip(rows, rows[1:]):
         if current["start"] < previous["end"] - 0.05:
             raise ValueError(
