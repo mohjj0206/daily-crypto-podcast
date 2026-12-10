@@ -175,6 +175,13 @@ class RevideoRendererTests(unittest.TestCase):
         self.assertEqual(payload["manualMediaPosition"], "left")
         self.assertEqual(payload["manualMediaFit"], "cover")
         self.assertEqual(payload["mediaRole"], "book_manual")
+        for position in ("right", "left", "left_wide", "right_wide", "full_background", "full_overlay"):
+            with self.subTest(position=position):
+                positioned = _scene_payload({
+                    "_book_manual_media": {"position": position, "duration_seconds": 3600},
+                }, 20, "/production-assets/manual.mp4", media_role="book_manual")
+                self.assertEqual(positioned["manualMediaPosition"], position)
+                self.assertEqual(positioned["manualMediaDuration"], 3600)
 
     def test_manual_mp4_copy_trims_source_and_normalizes_silent_panel(self):
         import tempfile
