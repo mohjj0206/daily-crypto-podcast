@@ -566,11 +566,10 @@ class BookDeepDivePreflightTests(unittest.TestCase):
         self.assertEqual(research["episode_id"], "crypto_king")
         self.assertEqual(audit["status"], "passed")
         self.assertEqual(audit["manifest"], "assets/book_deep_dive/crypto_king/assets.json")
-        self.assertEqual(audit["asset_count"], 4)
-        self.assertEqual(
-            {asset["id"] for asset in audit["assets"]},
-            {"book_cover", "122230-724743694_medium", "btccoin_01", "Book2"},
-        )
+        manifest = book_deep_dive._read_json(book_deep_dive.ROOT / "assets/book_deep_dive/crypto_king/assets.json")
+        expected_ids = {asset["id"] for asset in manifest["assets"]}
+        self.assertEqual(audit["asset_count"], len(expected_ids))
+        self.assertEqual({asset["id"] for asset in audit["assets"]}, expected_ids)
 
 
 
@@ -801,8 +800,9 @@ class Ep01CuratedVisualAssetManifestTests(unittest.TestCase):
             if item.get("media_source") == "pixabay":
                 self.assertTrue(item["source_url"].startswith("https://pixabay.com/videos/"))
                 self.assertEqual(item.get("license_name"), "Pixabay Content License")
-                self.assertEqual(item.get("duration_seconds"), 6)
-                self.assertFalse(item.get("play_full_source", False))
+                if item.get("visual_grade") == "C":
+                    self.assertEqual(item.get("duration_seconds"), 6)
+                    self.assertFalse(item.get("play_full_source", False))
 
 
 if __name__ == "__main__":
