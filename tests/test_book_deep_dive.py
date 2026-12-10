@@ -48,7 +48,7 @@ class BookDeepDivePreflightTests(unittest.TestCase):
             package, report = book_deep_dive._build_package(script, research)
             self.assertEqual(report["target_minutes"], 40)
             self.assertEqual(report["narration_target_chars"], [13000, 15000])
-            self.assertEqual(research["editorial_policy"]["accepted_duration_minutes"], {"min": 36, "max": 44})
+            self.assertEqual(research["editorial_policy"]["accepted_duration_minutes"], {"min": 10, "max": None})
             renderer_env = book_deep_dive._shared_renderer_contract(research)
             self.assertEqual(renderer_env["MINI_STORY_TARGET_SMALL_MIN_CHARS"], "13000")
             self.assertEqual(renderer_env["MINI_STORY_TARGET_SMALL_MAX_CHARS"], "100000")
@@ -78,9 +78,9 @@ class BookDeepDivePreflightTests(unittest.TestCase):
         self.assertIn("- '40'", workflow)
         self.assertIn("default: '40'", workflow)
         self.assertIn("BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS", workflow)
-        self.assertIn("BOOK_DEEP_DIVE_MAX_SPEECH_SECONDS", workflow)
-        self.assertIn("inputs.target_minutes == '40' && '2160' || '600'", workflow)
-        self.assertIn("inputs.target_minutes == '40' && '2640' || '1800'", workflow)
+        self.assertNotIn("BOOK_DEEP_DIVE_MAX_SPEECH_SECONDS", workflow)
+        self.assertNotIn("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", workflow)
+        self.assertIn("BOOK_DEEP_DIVE_MIN_DURATION_SECONDS", workflow)
 
     def test_manual_image_assets_bind_to_unique_narration_anchor(self):
         import tempfile
