@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "episode_id": "crypto_king",
+  "research_as_of": "2026-12-10",
+  "book": {
+    "title_zh": "加密貨幣之王：從矽谷到華爾街，虛擬貨幣如何顛覆金融秩序",
+    "title_original": "Kings of Crypto: One Startup's Quest to Take Cryptocurrency out of Silicon Valley and Onto Wall Street",
+    "author": "Jeff John Roberts",
+    "publisher": "Harvard Business Review Press",
+    "publication_date": "2020-12-15",
+    "pages": 256,
+    "isbn": "9781647820190",
+    "editorial_focus": "以 Coinbase 的創業與成長為故事主線，透過公司內部衝突、華爾街接觸、監管壓力、ICO 泡沫與加密寒冬，分析加密產業如何在去中心化理想與主流金融制度之間尋找位置。"
+  },
+  "editorial_policy": {
+    "format": "book_deep_dive",
+    "target_minutes": 20,
+    "narration_target_chars": {
+      "min": 4500,
+      "max": 6500
+    },
+    "host_a": "比特汪",
+    "host_b": "以太喵",
+    "separate_book_narrative_from_post_publication_updates": true,
+    "paraphrase_and_commentary_only": true,
+    "no_long_copyrighted_excerpts": true
+  },
+  "claims": [
+    {
+      "claim": "本書由 Jeff John Roberts 撰寫，Harvard Business Review Press 於 2020 年 12 月出版，256 頁。",
+      "classification": "publisher_metadata",
+      "source_ids": [
+        "hbr_book",
+        "oreilly_book"
+      ]
+    },
+    {
+      "claim": "本書以 Coinbase 從 Y Combinator 新創走向加密產業重要平台的歷程為核心，並描寫 Brian Armstrong 與產業人物。",
+      "classification": "publisher_description",
+      "source_ids": [
+        "hbr_book",
+        "oreilly_book"
+      ]
+    },
+    {
+      "claim": "Coinbase 於 2012 年成立，並於 2021 年 4 月 14 日完成 Nasdaq 直接上市。",
+      "classification": "primary_company_filing",
+      "source_ids": [
+        "coinbase_sec_2023"
+      ]
+    },
+    {
+      "claim": "比特幣網路於 2009 年啟動；早期交易平台和產業事件應與底層協議分開理解。",
+      "classification": "academic_historical_reference",
+      "source_ids": [
+        "federal_reserve_bitcoin"
+      ]
+    },
+    {
+      "claim": "Mt. Gox 事件說明交易平台託管與營運風險，不能直接等同於比特幣協議失效。",
+      "classification": "historical_interpretation",
+      "source_ids": [
+        "federal_reserve_bitcoin"
+      ]
+    },
+    {
+      "claim": "本書全書分為三個部分：從早期加密圈走向內部衝突、從市場繁榮走向泡沫與崩跌、再到加密寒冬與金融未來；目錄包含 Ethereum、華爾街、監管機關、ICO 與 Coinbase 內部衝突等章節。",
+      "classification": "publisher_catalog_table_of_contents",
+      "source_ids": [
+        "oreilly_contents"
+      ]
+    },
+    {
+      "claim": "出版社簡介將本書定位為追蹤 Coinbase 從 Y Combinator 新創走向加密產業重要平台的紀實，核心人物包括 Brian Armstrong，並涉及駭客、政府調查與華爾街接觸。",
+      "classification": "publisher_description",
+      "source_ids": [
+        "hbr_book",
+        "oreilly_book"
+      ]
+    },
+    {
+      "claim": "Publishers Weekly 書評指出 Coinbase 於 2012 年以讓比特幣更容易使用為使命起步，並描述其在 2017 年成長、2018 年加密寒冬中持續營運的歷程。",
+      "classification": "independent_book_review",
+      "source_ids": [
+        "publishers_weekly"
+      ]
+    },
+    {
+      "claim": "Jeff John Roberts 在 Fortune 刊出的原書節錄，描寫 Coinbase 早期員工 Adam White 與傳統金融機構 Cantor Fitzgerald 接觸時的文化落差。",
+      "classification": "author_book_excerpt",
+      "source_ids": [
+        "fortune_book_excerpt"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "hbr_book",
+      "title": "Kings of Crypto — Harvard Business Review Press",
+      "publisher": "Harvard Business Review Press",
+      "url": "https://store.hbr.org/product/kings-of-crypto-one-startup-s-quest-to-take-cryptocurrency-out-of-silicon-valley-and-onto-wall-street/10436",
+      "source_type": "publisher",
+      "used_for": [
+        "書名",
+        "作者",
+        "出版日期",
+        "頁數",
+        "出版社簡介"
+      ],
+      "limitations": "出版商商品頁與簡介，不代表已取得原書全文。"
+    },
+    {
+      "id": "oreilly_book",
+      "title": "Kings of Crypto — O'Reilly book listing and contents",
+      "publisher": "O'Reilly",
+      "url": "https://www.oreilly.com/library/view/kings-of-crypto/9781647820190/",
+      "source_type": "book_catalog",
+      "used_for": [
+        "書籍基本資料",
+        "目錄結構",
+        "作者與 Coinbase 故事主線"
+      ],
+      "limitations": "目錄與書籍簡介，不用來推定未公開的逐章全文。"
+    },
+    {
+      "id": "coinbase_sec_2023",
+      "title": "Coinbase Global, Inc. 2023 Annual Report — SEC filing",
+      "publisher": "U.S. Securities and Exchange Commission",
+      "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978824000082/coinbaseglobalinc-2023ars.pdf",
+      "source_type": "regulatory_filing",
+      "used_for": [
+        "Coinbase 成立年份",
+        "2021 年 Nasdaq 直接上市日期",
+        "公司業務描述"
+      ],
+      "limitations": "公司申報文件中的公司陳述；用於核對公司事件，不代表投資評價。"
+    },
+    {
+      "id": "federal_reserve_bitcoin",
+      "title": "Bitcoin: Technical Background and Data Analysis",
+      "publisher": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/econresdata/feds/2014/files/2014104pap.pdf",
+      "source_type": "central_bank_research",
+      "used_for": [
+        "比特幣早期歷史時間線",
+        "交易平台與協議層區分的歷史背景"
+      ],
+      "limitations": "2014 年研究，僅用於歷史背景，不代表當前市場狀況。"
+    },
+    {
+      "id": "coinbase_sec_2021",
+      "title": "Coinbase Global, Inc. registration statements and 2021 public listing records",
+      "publisher": "U.S. Securities and Exchange Commission",
+      "url": "https://www.sec.gov/edgar/browse/?CIK=1679788&owner=exclude",
+      "source_type": "regulatory_filing_index",
+      "used_for": [
+        "直接上市的公開申報背景"
+      ],
+      "limitations": "SEC 公司申報索引；正式引用應以對應申報文件內容為準。"
+    },
+    {
+      "id": "oreilly_contents",
+      "title": "Kings of Crypto — Table of Contents",
+      "publisher": "O'Reilly",
+      "url": "https://www.oreilly.com/library/view/kings-of-crypto/9781647820190/Text/05_Contents.html",
+      "source_type": "book_catalog_table_of_contents",
+      "used_for": [
+        "全書三部分結構",
+        "章節主題：早期產業衝突、Ethereum、華爾街、監管、ICO、加密寒冬與金融未來"
+      ],
+      "limitations": "僅用於確認目錄與敘事結構，不推定章節內未公開細節。"
+    },
+    {
+      "id": "publishers_weekly",
+      "title": "Kings of Crypto — Publishers Weekly Review",
+      "publisher": "Publishers Weekly",
+      "url": "https://www.publishersweekly.com/9781647820183",
+      "source_type": "independent_book_review",
+      "used_for": [
+        "Coinbase 2012 年創立及讓比特幣更容易使用的使命",
+        "2017 年公司成長與 2018 年加密寒冬的評論性概述"
+      ],
+      "limitations": "書評為第三方評論摘要，不等同原書全文。"
+    },
+    {
+      "id": "fortune_book_excerpt",
+      "title": "Wall Street culture clash: When Coinbase met Cantor Fitzgerald",
+      "publisher": "Fortune / Jeff John Roberts",
+      "url": "https://www.fortune.com/2020/12/03/kings-of-crypto-book-excerpt-jeff-john-roberts-coinbase-cantor-fitzgerald/",
+      "source_type": "author_book_excerpt",
+      "used_for": [
+        "Coinbase 早期員工 Adam White",
+        "Coinbase 與 Cantor Fitzgerald 接觸時的矽谷／華爾街文化差異"
+      ],
+      "limitations": "原書節錄僅涵蓋特定場景，不據此推論全書所有人物或事件。"
+    }
+  ],
+  "fact_check_notes": [
+    "本集明確區分 2020 年原書敘事與 2021 年 Coinbase 直接上市等出版後事件。",
+    "Coinbase 的 Nasdaq 直接上市不等於 SEC 對所有加密資產或平台產品背書。",
+    "Mt. Gox 是交易平台營運與託管事件，不應描述成比特幣共識協議遭到攻破。",
+    "本集不把 2017 年 ICO 市場所有專案一概描述為詐騙，也不把所有新創都視為成功創新。",
+    "原書的篇章標題只作為編輯理解，不複製大量受著作權保護的原文。",
+    "如需補充 2021 年後的 ETF、穩定幣或監管進展，必須另行新增有日期的官方來源。"
+  ]
+}

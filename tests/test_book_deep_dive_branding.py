@@ -39,8 +39,8 @@ class BookDeepDiveBrandingContractTests(unittest.TestCase):
         self.assertTrue(str(pipeline.SCRIPT_PATH).endswith("episodes/crypto_politics/BOOK_DEEP_DIVE_SCRIPT.TXT"))
         self.assertTrue(str(pipeline.OUTPUT_DIR).endswith("book_deep_dive_output/crypto_politics"))
         pipeline.configure_episode("crypto_king")
-        self.assertTrue(str(pipeline.SCRIPT_PATH).endswith("BOOK_DEEP_DIVE_SCRIPT.TXT"))
-        self.assertTrue(str(pipeline.OUTPUT_DIR).endswith("book_deep_dive_output"))
+        self.assertTrue(str(pipeline.SCRIPT_PATH).endswith("episodes/crypto_king/BOOK_DEEP_DIVE_SCRIPT.TXT"))
+        self.assertTrue(str(pipeline.OUTPUT_DIR).endswith("book_deep_dive_output/crypto_king"))
 
     def test_standalone_workflow_builds_and_uploads_both_mp4_files(self):
         workflow = Path(".github/workflows/build_book_deep_dive_branding.yml").read_text(encoding="utf-8")

@@ -24,28 +24,26 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-OUTPUT_DIR = ROOT / "book_deep_dive_output"
-SCRIPT_PATH = ROOT / "BOOK_DEEP_DIVE_SCRIPT.TXT"
-RESEARCH_PATH = ROOT / "BOOK_DEEP_DIVE_RESEARCH.json"
-PACKAGE_PATH = ROOT / "BOOK_DEEP_DIVE.json"
-PRECHECK_PATH = ROOT / "BOOK_DEEP_DIVE_PRECHECK.json"
+OUTPUT_DIR = ROOT / "book_deep_dive_output" / "crypto_king"
+SCRIPT_PATH = ROOT / "episodes" / "crypto_king" / "BOOK_DEEP_DIVE_SCRIPT.TXT"
+RESEARCH_PATH = ROOT / "episodes" / "crypto_king" / "BOOK_DEEP_DIVE_RESEARCH.json"
+PACKAGE_PATH = ROOT / "episodes" / "crypto_king" / "BOOK_DEEP_DIVE_PACKAGE.json"
+PRECHECK_PATH = ROOT / "episodes" / "crypto_king" / "BOOK_DEEP_DIVE_PRECHECK.json"
 EPISODE_ID = "crypto_king"
 
 
 def configure_episode(episode_id: str) -> None:
-    """Resolve isolated episode inputs/outputs while preserving legacy EP01 paths."""
+    """Resolve every episode through the catalog; no episode-specific path exceptions."""
     global EPISODE_ID, OUTPUT_DIR, SCRIPT_PATH, RESEARCH_PATH, PACKAGE_PATH, PRECHECK_PATH
-    episode_id = str(episode_id or "crypto_king").strip().lower()
+    from scripts.book_deep_dive_catalog import load_catalog
+
+    episode_id = str(episode_id or "").strip().lower()
     if not re.fullmatch(r"[a-z0-9_-]{2,64}", episode_id):
         raise ValueError(f"不合法的 Book Deep Dive episode_id：{episode_id!r}")
+    entries = {str(item.get("episode_id")): item for item in load_catalog()["episodes"]}
+    if episode_id not in entries:
+        raise ValueError(f"Episode ID 未登錄於 episodes/catalog.json：{episode_id}")
     EPISODE_ID = episode_id
-    if episode_id == "crypto_king":
-        OUTPUT_DIR = ROOT / "book_deep_dive_output"
-        SCRIPT_PATH = ROOT / "BOOK_DEEP_DIVE_SCRIPT.TXT"
-        RESEARCH_PATH = ROOT / "BOOK_DEEP_DIVE_RESEARCH.json"
-        PACKAGE_PATH = ROOT / "BOOK_DEEP_DIVE.json"
-        PRECHECK_PATH = ROOT / "BOOK_DEEP_DIVE_PRECHECK.json"
-        return
     episode_dir = ROOT / "episodes" / episode_id
     SCRIPT_PATH = episode_dir / "BOOK_DEEP_DIVE_SCRIPT.TXT"
     RESEARCH_PATH = episode_dir / "BOOK_DEEP_DIVE_RESEARCH.json"
@@ -261,7 +259,8 @@ def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
 
     book = research.get("book") or {}
     book_title = str(book.get("title_zh") or topic)
-    episode_number = "01" if episode_id == "crypto_king" else ("02" if episode_id == "crypto_politics" else episode_id)
+    from scripts.book_deep_dive_catalog import episode_number as catalog_episode_number
+    episode_number = catalog_episode_number(episode_id)
     story = {
         "topic_title": topic[:40],
         "topic_summary": str(book.get("editorial_focus") or f"從《{book_title}》出發，理解加密產業、金融制度與全球監管的交會。"),
@@ -737,7 +736,8 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
     chapters = _build_book_chapter_timestamps(slide_titles, timeline)
     sources = research.get("sources") or []
     book = research.get("book") or {}
-    episode_number = "01" if report.get("episode_id") == "crypto_king" else ("02" if report.get("episode_id") == "crypto_politics" else str(report.get("episode_id")))
+    from scripts.book_deep_dive_catalog import episode_number as catalog_episode_number
+    episode_number = catalog_episode_number(str(report.get("episode_id")))
     metadata_lines = [
         f"好書深潛 EP{episode_number}｜{book.get('title_zh') or report.get('topic')}",
         f"原著：{book.get('title_original') or ''}",
@@ -1019,7 +1019,8 @@ def publish() -> dict:
         raise RuntimeError("YouTube 用戶端未建立，停止發布")
     research = _read_json(RESEARCH_PATH)
     book = research.get("book") or {}
-    episode_number = "01" if EPISODE_ID == "crypto_king" else ("02" if EPISODE_ID == "crypto_politics" else EPISODE_ID)
+    from scripts.book_deep_dive_catalog import episode_number as catalog_episode_number
+    episode_number = catalog_episode_number(EPISODE_ID)
     episode_title = str(book.get("title_zh") or "好書深潛")
     result = upload_episode_outputs(
         youtube,
@@ -1056,12 +1057,12 @@ def main() -> int:
     parser.add_argument("--preflight", action="store_true", help="Estimate duration and perform at most two source-grounded script expansions")
     parser.add_argument("--render", action="store_true")
     parser.add_argument("--publish", action="store_true")
-    parser.add_argument(
-        "--episode-id",
-        default=os.environ.get("BOOK_DEEP_DIVE_EPISODE_ID", "crypto_king"),
-        help="指定 episodes/<episode-id>/ 內的獨立集數資料；crypto_king 保持 EP01 舊路徑。",
-    )
+    parser.add_argument("--episode-id", default=os.environ.get("BOOK_DEEP_DIVE_EPISODE_ID", "crypto_king"))
+    parser.add_argument("--book-title", default=os.environ.get("BOOK_DEEP_DIVE_BOOK_TITLE", ""))
     args = parser.parse_args()
+    if args.book_title:
+        from scripts.book_deep_dive_catalog import resolve_episode
+        args.episode_id = resolve_episode(args.book_title)["episode_id"]
     configure_episode(args.episode_id)
     if sum((args.validate_only, args.preflight, args.render, args.publish)) != 1:
         parser.error("choose exactly one of --validate-only, --preflight, --render, --publish")
