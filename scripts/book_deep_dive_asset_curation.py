@@ -162,7 +162,7 @@ def _find_candidate(query: str, used_keys: set[str]) -> tuple[dict, dict] | None
     image_path = media_asset_library.fetch_pixabay_image(query, orientation="horizontal")
     if image_path:
         for record in media_asset_library._read_records():
-            if os.path.abspath(os.path.join(ROOT, record.get("relative_path", ""))) == os.path.abspath(image_path):
+            if os.path.abspath(os.path.join(media_asset_library.ROOT, record.get("relative_path", ""))) == os.path.abspath(image_path):
                 evidence = _screen({**record, "path": image_path}, query)
                 if evidence:
                     return {**record, "path": image_path}, evidence
