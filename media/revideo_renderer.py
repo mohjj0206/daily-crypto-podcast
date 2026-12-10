@@ -215,7 +215,7 @@ def _media_type(path):
 
 def _copy_media(
     engine_dir, source, *, source_start_seconds=0.0, source_end_seconds=None,
-    panel=False, fit="contain",
+    panel=False, fit="contain", panel_size=(720, 600),
 ):
     """Stage media for Revideo; manual clips are trimmed, framed and always silent."""
     if not source or not os.path.isfile(source):
@@ -227,6 +227,9 @@ def _copy_media(
     source_start = max(0.0, float(source_start_seconds or 0.0))
     source_end = float(source_end_seconds) if source_end_seconds is not None else None
     fit = str(fit or "contain").lower()
+    panel_width, panel_height = (int(panel_size[0]), int(panel_size[1])) if panel else (720, 600)
+    panel_width = max(1, min(1920, panel_width))
+    panel_height = max(1, min(1080, panel_height))
     digest_builder = hashlib.sha256()
     with source.open("rb") as source_handle:
         for chunk in iter(lambda: source_handle.read(1024 * 1024), b""):
@@ -236,6 +239,7 @@ def _copy_media(
             "start": round(source_start, 3),
             "end": round(source_end, 3) if source_end is not None else None,
             "panel": bool(panel),
+            "panel_size": [panel_width, panel_height],
             "fit": fit,
         }, sort_keys=True).encode("utf-8")
     )
@@ -251,9 +255,9 @@ def _copy_media(
             normalized = target_dir / (digest + ".h264-v2.normalized.mp4")
             if panel:
                 if fit == "cover":
-                    video_filter = "scale=720:600:force_original_aspect_ratio=increase,crop=720:600"
+                    video_filter = f"scale={panel_width}:{panel_height}:force_original_aspect_ratio=increase,crop={panel_width}:{panel_height}"
                 else:
-                    video_filter = "scale=720:600:force_original_aspect_ratio=decrease,pad=720:600:(ow-iw)/2:(oh-ih)/2:color=black"
+                    video_filter = f"scale={panel_width}:{panel_height}:force_original_aspect_ratio=decrease,pad={panel_width}:{panel_height}:(ow-iw)/2:(oh-ih)/2:color=black"
             else:
                 video_filter = "scale=w='min(1920,iw)':h='min(1080,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2"
             command = ["ffmpeg", "-y"]
@@ -283,9 +287,9 @@ def _copy_media(
         target = target_dir / (digest + ".panel.jpg")
         if not target.is_file() or target.stat().st_size < 1024:
             if fit == "cover":
-                image_filter = "scale=720:600:force_original_aspect_ratio=increase,crop=720:600"
+                image_filter = f"scale={panel_width}:{panel_height}:force_original_aspect_ratio=increase,crop={panel_width}:{panel_height}"
             else:
-                image_filter = "scale=720:600:force_original_aspect_ratio=decrease,pad=720:600:(ow-iw)/2:(oh-ih)/2:color=black"
+                image_filter = f"scale={panel_width}:{panel_height}:force_original_aspect_ratio=decrease,pad={panel_width}:{panel_height}:(ow-iw)/2:(oh-ih)/2:color=black"
             subprocess.run(
                 ["ffmpeg", "-y", "-i", str(source), "-vf", image_filter,
                  "-frames:v", "1", "-q:v", "2", str(target)],
@@ -482,6 +486,13 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
         scene_data["_book_manual_media"] = manual_media
     source_media, media_role = _select_source_media(scene_data, broll_path)
     if media_role == "book_manual":
+        manual_layout = str((manual_media or {}).get("position") or "right")
+        if manual_layout in {"full_background", "full_overlay"}:
+            manual_panel_size = (1920, 1080)
+        elif manual_layout in {"left_wide", "right_wide"}:
+            manual_panel_size = (940, 660)
+        else:
+            manual_panel_size = (720, 600)
         media_url = _copy_media(
             engine_dir,
             source_media,
@@ -489,6 +500,7 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
             source_end_seconds=(manual_media or {}).get("source_end_seconds"),
             panel=True,
             fit=(manual_media or {}).get("fit", "contain"),
+            panel_size=manual_panel_size,
         )
     else:
         media_url = _copy_media(engine_dir, source_media)
