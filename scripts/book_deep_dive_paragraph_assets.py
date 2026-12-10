@@ -186,6 +186,65 @@ def _pick_pixabay(queries: list[str], api_key: str, used_source_ids: set[str]) -
     return None
 
 
+def _migrate_existing_pixabay_entries(entries: list[dict], api_key: str, used_keys: set[str]) -> list[dict]:
+    """Move previously hand-picked Pixabay links into the encrypted library for editor previews."""
+    if not api_key:
+        return []
+    import media_asset_library
+    from scripts.pixabay_manual_video import fetch_pixabay_video, parse_pixabay_video_url
+    from scripts.pixabay_asset_collector import _best_video_url, _render_short_clip
+
+    migrated = []
+    cache_dir = ROOT / ".cache" / "pixabay_manual_video"
+    for entry in entries:
+        source_url = str(entry.get("source_url") or "").strip()
+        if not source_url or entry.get("library_asset_key"):
+            continue
+        try:
+            video_id = parse_pixabay_video_url(source_url)
+            source_id = f"pixabay:{video_id}:horizontal"
+            hit = fetch_pixabay_video(video_id, api_key, cache_dir)
+            video_url, _ = _best_video_url(hit)
+            if not video_url:
+                continue
+            with tempfile.TemporaryDirectory(prefix="book_deep_dive_migrate_") as temp:
+                clip_path = Path(temp) / "manual_asset_preview.mp4"
+                if not _render_short_clip(video_url, str(clip_path), "horizontal"):
+                    continue
+                record = media_asset_library.register_asset_file(
+                    str(clip_path), media_type="video", provider="Pixabay",
+                    source_id=source_id, title=str(hit.get("tags") or entry.get("id") or video_id),
+                    creator=str(hit.get("user") or ""), source_url=str(hit.get("pageURL") or source_url),
+                    search_query=str(entry.get("research_notes") or entry.get("anchor_text") or hit.get("tags") or ""),
+                    tags=str(hit.get("tags") or ""), orientation="horizontal", duration_seconds=4.0,
+                    license_name="Pixabay Content License", license_url=LICENSE_URL,
+                    license_status="commercial_allowed_with_restrictions",
+                    attribution_required=False, auto_reuse=True,
+                    editorial_group="book_deep_dive_paragraphs",
+                )
+                if not record:
+                    continue
+                media_asset_library.mark_asset_used(record)
+                key = str(record.get("asset_key") or "")
+                if not key:
+                    continue
+                entry["media_source"] = "library"
+                entry["library_asset_key"] = key
+                entry["media_type"] = "video"
+                entry["duration_seconds"] = 4.0
+                entry["title"] = str(record.get("title") or entry.get("id") or video_id)
+                entry["license_name"] = "Pixabay Content License"
+                entry["license_url"] = LICENSE_URL
+                entry.pop("source_url", None)
+                entry.pop("file", None)
+                used_keys.add(key)
+                migrated.append({"id": entry.get("id"), "asset_key": key, "source_id": source_id})
+                print(f"[Paragraph Asset Curator] 已將人工挑選素材匯入預覽庫：{entry.get('id')}")
+        except Exception as error:
+            print(f"[Paragraph Asset Curator] 舊素材預覽匯入失敗：{entry.get('id')} ({type(error).__name__})")
+    return migrated
+
+
 def curate_paragraph_assets(package: dict, episode_id: str, *, root: Path = ROOT,
                             require_complete: bool = False) -> dict:
     """Fill missing paragraph anchors with unique, licensed, CLIP-screened media."""

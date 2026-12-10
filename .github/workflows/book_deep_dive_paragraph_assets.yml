@@ -43,6 +43,13 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git -C "$GITHUB_WORKSPACE" rev-parse --show-toplevel >/dev/null
 
+      - name: Verify persistent media library key
+        env:
+          ASSET_LIBRARY_KEY: ${{ secrets.ASSET_LIBRARY_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$ASSET_LIBRARY_KEY" || { echo "::error::ASSET_LIBRARY_KEY 未設定，不能保存跨次素材。"; exit 1; }
+
       - name: Prepare shared production environment
         uses: ./.github/actions/prepare-production-environment
         with:
