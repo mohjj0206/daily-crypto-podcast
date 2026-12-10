@@ -123,10 +123,52 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 body.wizard-mode .mobileQuickNav{display:none}
 @media(max-width:700px){.wizardIntro{padding:12px}.wizardProgress{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.wizardProgress button{min-width:0;padding:9px}.wizardActions{bottom:calc(6px + env(safe-area-inset-bottom))}.wizardStepTitle{font-size:18px}}
 
+
+/* Episode-wide visual asset workspace */
+body.visual-workspace .wizardIntro{display:none}
+body.visual-workspace #chapterBrowser,body.visual-workspace .layout{display:none}
+body.visual-workspace #visualDashboard{display:block}
+body.visual-workspace #visualParagraphWorkspace{display:none}
+body.visual-workspace.workspace-open #visualDashboard{display:none}
+body.visual-workspace.workspace-open #visualParagraphWorkspace{display:block}
+.homeLink{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--text);background:var(--panel);white-space:nowrap}
+.top{align-items:center}
+.visualDashboard,.visualWorkspace{margin:16px 0;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.visualDashHead,.visualWorkspaceHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.visualChapterGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:16px}
+.visualChapter{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel2);min-width:0}
+.visualChapter h3{margin:0 0 8px;font-size:17px}
+.visualChapterMeta{color:var(--muted);font-size:12px;margin-bottom:10px}
+.visualParagraphList{display:grid;gap:8px}
+.visualParagraph{width:100%;text-align:left;display:grid;gap:7px;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text)}
+.visualParagraph:hover{border-color:var(--accent)}
+.visualParagraphTop{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.visualParagraphText{font-size:13px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.materialStatus{font-size:11px;padding:3px 7px;border-radius:20px;background:#263b36;color:#a8e0c6;white-space:nowrap}
+.materialStatus.empty{background:#49352c;color:#ffc6a8}
+.visualWorkspaceHead{margin-bottom:14px}
+.selectedSpeech{padding:15px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);line-height:1.8;margin:12px 0}
+.visualKeywords{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.visualKeywords button{border:1px solid var(--line);border-radius:20px;padding:8px 12px;background:var(--panel2);color:var(--text)}
+.visualKeywords button.active{border-color:var(--accent);background:#203c3a}
+.paragraphMaterialList{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:12px 0}
+.paragraphMaterial{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.paragraphMaterial img,.paragraphMaterial video{width:66px;height:52px;object-fit:cover;border-radius:7px;background:#111}
+.paragraphMaterial small{display:block;color:var(--muted)}
+.visualWorkspaceActions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.visualWorkspaceActions button{min-height:42px}
+#detailDialog{width:min(900px,96vw);max-height:92vh;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--text);padding:16px}
+#detailDialog::backdrop{background:#000b}
+#detailDialog .panel{border:0;padding:4px;box-shadow:none}
+#detailDialogHeader{display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:-16px;background:var(--bg);padding:8px 0;z-index:2}
+#visualHomeDock{position:fixed;right:14px;top:14px;z-index:30}
+@media(max-width:700px){.visualDashboard,.visualWorkspace{padding:12px}.visualChapterGrid{grid-template-columns:1fr}.visualParagraphTop{align-items:flex-start}.homeLink{padding:8px 10px}}
+
 </style>
 </head>
 <body><main class="shell">
-<header class="top"><div><h1>幣看深潛｜視覺素材編輯器</h1><div class="muted">跨集素材管理・旁白錨點・時間軸・畫面預覽</div></div><span class="pill">Book Deep Dive + Mini Story Asset Studio</span></header>
+<header class="top"><div><h1>幣看深潛｜視覺素材編輯器</h1><div class="muted">章節／段落視覺化素材工作台</div></div><a class="homeLink" href="/daily-crypto-podcast/" aria-label="返回主頁">⌂ 返回主頁</a></header>
+<a id="visualHomeDock" class="homeLink" href="/daily-crypto-podcast/">⌂ 主頁</a>
 
 <section class="wizardIntro" id="wizardIntro">
   <h2 class="wizardStepTitle" id="wizardTitle">Book Deep Dive 製作精靈</h2>
@@ -150,6 +192,22 @@ body.wizard-mode .mobileQuickNav{display:none}
 <div id="status" class="status" role="status">尚未連線</div>
 </section>
 <dialog id="libraryDialog" class="libraryDialog" aria-labelledby="libraryDialogTitle"><div class="libraryDialogInner"><header class="libraryHeader"><div><h2 id="libraryDialogTitle">共用 Cache 素材庫</h2><p>大型瀏覽模式 · 點擊縮圖可放大預覽，確認後加入本集</p></div><button type="button" id="closeLibrary">關閉視窗 ✕</button></header><div class="libraryTools"><input id="librarySearch" type="search" placeholder="搜尋關鍵字、標題或作者"><select id="libraryType"><option value="all">全部類型</option><option value="video">影片</option><option value="image">圖片</option></select><button type="button" id="refreshLibrary" class="primary">重新整理素材</button></div><div id="libraryList" class="libraryList" aria-live="polite"></div></div></dialog><dialog id="libraryPreviewDialog" class="libraryPreviewDialog" aria-label="素材放大預覽"><div class="libraryPreviewStage" id="libraryPreviewStage"></div><footer class="libraryPreviewFooter"><span id="libraryPreviewTitle"></span><button type="button" id="closeLibraryPreview">返回素材清單</button></footer></dialog>
+
+<section id="visualDashboard" class="visualDashboard" style="display:none">
+ <div class="visualDashHead"><div><h2>本集章節與段落總覽</h2><p class="hint">每張段落卡都會標示素材配置狀態；點選段落即可開始挑選素材。</p></div><div class="actions"><button type="button" id="visualRefresh">重新整理狀態</button><button type="button" id="visualSaveAll" class="primary">保存本集全部素材</button></div></div>
+ <div id="visualEpisodeSummary" class="hint"></div>
+ <div id="visualChapterGrid" class="visualChapterGrid"></div>
+</section>
+<section id="visualParagraphWorkspace" class="visualWorkspace" style="display:none">
+ <div class="visualWorkspaceHead"><div><h2 id="visualWorkspaceTitle">段落素材配置</h2><p class="hint">選擇關鍵字搜尋素材，加入後設定素材細節。</p></div><button type="button" id="visualBackHome">← 回到本集章節／段落總覽</button></div>
+ <div id="visualSpeech" class="selectedSpeech"></div>
+ <h3>建議搜尋關鍵字</h3><div id="visualKeywordList" class="visualKeywords"></div>
+ <div class="visualWorkspaceActions"><button type="button" id="visualSearchAll" class="primary">用全部建議關鍵字搜尋</button><button type="button" id="visualUploadOwn">上傳自備圖片／影片</button></div>
+ <h3>這個段落已選素材</h3><div id="visualParagraphMaterials" class="paragraphMaterialList"></div>
+ <p class="hint">選取素材後會開啟細節設定；套用設定後自動返回本集總覽。未配置素材的段落會清楚標示，方便逐段補齊。</p>
+</section>
+<dialog id="detailDialog"><div id="detailDialogHeader"><strong>設定素材細節</strong><button type="button" id="closeDetailDialog">✕ 關閉</button></div></dialog>
+
 <section class="chapterBrowser" id="chapterBrowser"><div class="chapterBrowserHead"><div><h2>2. 先選章節與段落，再挑選素材</h2><p>逐段顯示口播內容、建議搜尋關鍵詞及已配置素材；點擊「依此段找素材」會自動帶入關鍵詞。</p></div><span id="paragraphSummary" class="pill">等待載入逐字稿</span></div><nav id="chapterNav" class="chapterNav" aria-label="章節選擇"></nav><div id="paragraphGrid" class="paragraphGrid"><div class="paragraphEmpty">連接 GitHub 並載入逐字稿後，這裡會列出每一章的每一段。</div></div></section>
 <div class="layout"><section class="panel"><strong>3. 共用 Cache 素材庫</strong><div class="libraryLauncher"><div class="hint">已收集並通過授權檢查的素材集中在獨立瀏覽視窗；可放大預覽、搜尋篩選，再加入本集。</div><button type="button" id="openLibrary" class="primary">開啟大型素材瀏覽器</button><div id="libraryStatus" class="libraryStatus" role="status">連線後載入最近一次素材採集結果。</div></div></section>
 <section class="panel" id="assetPanel"><strong>4. 本集素材庫</strong><div class="hint">選取素材以編輯；圖片支援 JPG、PNG、WebP；影片優先貼上 Pixabay 網址，也可備用上傳 MP4。</div>
@@ -328,7 +386,7 @@ async function stageFiles(files){const replaceSelected=replaceSelectedOnNextUplo
 function extFor(t){return t==="image/png"?".png":t==="image/webp"?".webp":t==="video/mp4"?".mp4":".jpg"}
 function extFromName(n){const e=(n.match(/\.[^.]+$/)||[".jpg"])[0].toLowerCase();return [".jpg",".jpeg",".png",".webp",".mp4"].includes(e)?(e===".jpeg"?".jpg":e):".jpg"}
 function newAsset(){selected=-1;$("assetId").value="";$("assetType").value="other";$("anchor").value="";$("mediaSource").value="pixabay";$("pixabayUrl").value="";$("pixabaySourceFields").classList.remove("hidden");$("duration").value=8;$("start").value="";$("sourceStart").value=0;$("sourceEnd").value="";$("position").value="right";$("fit").value="contain";$("motion").value="evidence";$("useAsThumbnail").checked=false;$("fileName").textContent="尚未設定 Pixabay 網址或上傳檔案";if(chapters.length&&!chapters[Number($("chapter").value)])$("chapter").value=$("pipeline").value==="mini_story"?"0":"1";preview();renderList()}
-async function connect(){token=$("token").value.trim();if(!token)throw new Error("請輸入 GitHub Token");if($("pipeline").value==="book_deep_dive"&&!ep())throw new Error("Episode ID 僅能使用英數、底線與連字號");const user=await fetch(API+"/user",{headers:headers()});if(!user.ok){if($("rememberToken").checked)await forgetStoredToken();throw new Error("Token 驗證失敗或已失效；請檢查 Token 權限／到期日並重新輸入")}const repo=await fetch(API+"/repos/"+OWNER+"/"+REPO,{headers:headers()});if(!repo.ok)throw new Error("無法讀取指定 Repository");if($("rememberToken").checked){await rememberToken(token);setStatus("Token 已加密保存於此瀏覽器；正在載入素材…")}else{await forgetStoredToken()}if($("pipeline").value==="book_deep_dive")await loadBookCatalog();await loadScript();if(!ep())throw new Error("Episode ID 僅能使用英數、底線與連字號");if(!chapters.length)throw new Error("找不到本集逐字稿或章節格式不符；請先將腳本放入根目錄或 episodes/<episode_id>/");await readManifest();try{await loadLibrary()}catch(libraryError){if($("libraryStatus"))$("libraryStatus").textContent="素材庫暫時無法載入："+libraryError.message}$("fileName").textContent="已載入 "+scriptPath;setStatus("已連線："+ep()+"｜讀取 "+chapters.length+" 幕"+($("pipeline").value==="mini_story"?"｜素材綁定原稿 SHA-256":""));wizardGo(1)}
+async function connect(){token=$("token").value.trim();if(!token)throw new Error("請輸入 GitHub Token");if($("pipeline").value==="book_deep_dive"&&!ep())throw new Error("Episode ID 僅能使用英數、底線與連字號");const user=await fetch(API+"/user",{headers:headers()});if(!user.ok){if($("rememberToken").checked)await forgetStoredToken();throw new Error("Token 驗證失敗或已失效；請檢查 Token 權限／到期日並重新輸入")}const repo=await fetch(API+"/repos/"+OWNER+"/"+REPO,{headers:headers()});if(!repo.ok)throw new Error("無法讀取指定 Repository");if($("rememberToken").checked){await rememberToken(token);setStatus("Token 已加密保存於此瀏覽器；正在載入素材…")}else{await forgetStoredToken()}if($("pipeline").value==="book_deep_dive")await loadBookCatalog();await loadScript();if(!ep())throw new Error("Episode ID 僅能使用英數、底線與連字號");if(!chapters.length)throw new Error("找不到本集逐字稿或章節格式不符；請先將腳本放入根目錄或 episodes/<episode_id>/");await readManifest();try{await loadLibrary()}catch(libraryError){if($("libraryStatus"))$("libraryStatus").textContent="素材庫暫時無法載入："+libraryError.message}$("fileName").textContent="已載入 "+scriptPath;setStatus("已連線："+ep()+"｜讀取 "+chapters.length+" 幕"+($("pipeline").value==="mini_story"?"｜素材綁定原稿 SHA-256":""));if($("pipeline").value==="book_deep_dive")renderVisualEpisodeOverview();else wizardGo(1)}
 async function saveAll(){if(selected>=0)applyForm();if(!token)throw new Error("尚未連線");if(!scriptPath)throw new Error("尚未載入逐字稿");if(!assets.length)throw new Error("本集尚無素材");if(assets.length>30)throw new Error("每集最多 30 筆圖片／影片");const ids=new Set(),anchors=new Set(),positions=new Map();for(const a of assets){if(ids.has(a.id))throw new Error("素材 ID 重複："+a.id);ids.add(a.id);const scenePosition=positions.get(Number(a.chapter));if(scenePosition&&scenePosition!==(a.position||"right"))throw new Error("同一幕的多筆素材必須使用相同左右位置");positions.set(Number(a.chapter),a.position||"right");if(a.media_source==="pixabay"){if(!a.source_url)throw new Error("素材 "+a.id+" 缺少 Pixabay 網址");}else if(a.media_source==="library"){if(!/^[a-f0-9]{32}$/.test(String(a.library_asset_key||"")))throw new Error("素材 "+a.id+" 缺少有效 Cache 素材 ID");}else if(!a.file)throw new Error("素材 "+a.id+" 尚未上傳圖片或影片");const speech=(chapters[a.chapter]?.dialogue||[]).join(" ");if(!a.anchor_text&&a.start_seconds==null)throw new Error("素材 "+a.id+" 必須設定旁白錨點或明確起始秒數");if(a.anchor_text&&!speech.includes(a.anchor_text))throw new Error("素材 "+a.id+" 的旁白錨點不在所選章節");if(a.anchor_text&&speech.split(a.anchor_text).length-1!==1)throw new Error("素材 "+a.id+" 的旁白錨點在該幕出現多次");if(a.anchor_text){const anchorKey=String(a.chapter)+":"+String(a.anchor_text).trim();if(anchors.has(anchorKey))throw new Error("同一幕不可重複使用相同旁白錨點："+a.id);anchors.add(anchorKey)}}
 const pixabayCount=assets.filter(a=>a.media_source==="pixabay").length,libraryCount=assets.filter(a=>a.media_source==="library").length;if(!confirm("即將上傳 "+stagedFiles.size+" 個自備圖片／MP4 檔、保存 "+pixabayCount+" 個 Pixabay 網址、引用 "+libraryCount+" 筆加密 Cache 素材及 "+assets.length+" 筆素材設定。Cache 原始素材不會公開或提交 Git。確定繼續？"))return;
 let count=0;for(const [id,f] of stagedFiles){const a=assets.find(x=>x.id===id);let old=null;try{old=await api(a.file)}catch(e){if(!String(e).includes("404"))throw e}const body={message:"Upload visual asset "+$("pipeline").value+" "+ep()+"/"+id,content:f.base64,branch:"main"};if(old)body.sha=old.sha;await api(a.file,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});count++;setStatus("素材上傳 "+count+"/"+stagedFiles.size+"："+id)}
@@ -380,7 +438,57 @@ function wizardGo(step){
  window.scrollTo({top:0,behavior:"smooth"});
 }
 
-initWizard();
+function visualAssigned(chapterIndex,paragraphIndex){const line=chapters[chapterIndex]?.dialogue?.[paragraphIndex]||"";return assets.map((a,i)=>({asset:a,index:i})).filter(x=>Number(x.asset.chapter)===chapterIndex&&String(x.asset.anchor_text||"")===line)}
+let visualCurrent={chapter:-1,paragraph:-1,keyword:""};
+function renderVisualEpisodeOverview(){
+ document.body.classList.add("visual-workspace");document.body.classList.remove("workspace-open");
+ $("visualDashboard").style.display="block";$("visualParagraphWorkspace").style.display="none";
+ $("visualEpisodeSummary").textContent="EP："+($("episode").selectedOptions[0]?.textContent||ep())+"｜"+chapters.length+" 個章節｜"+assets.length+" 筆素材。綠色代表已配置，橘色代表尚未配置。";
+ const grid=$("visualChapterGrid");grid.innerHTML="";
+ chapters.forEach((chapter,ci)=>{const card=document.createElement("section");card.className="visualChapter";
+ const title=document.createElement("h3");title.textContent=(ci===0?"書本簡介":"第 "+ci+" 章")+"｜"+chapter.title;
+ const meta=document.createElement("div");meta.className="visualChapterMeta";const count=assets.filter(a=>Number(a.chapter)===ci).length;meta.textContent=(chapter.dialogue||[]).length+" 個口播段落 · "+count+" 筆素材";
+ const list=document.createElement("div");list.className="visualParagraphList";
+ (chapter.dialogue||[]).forEach((line,pi)=>{const assigned=visualAssigned(ci,pi);const btn=document.createElement("button");btn.type="button";btn.className="visualParagraph";const top=document.createElement("div");top.className="visualParagraphTop";const n=document.createElement("strong");n.textContent="段落 "+(pi+1);const status=document.createElement("span");status.className="materialStatus"+(assigned.length?"":" empty");status.textContent=assigned.length?"已配置 "+assigned.length+" 筆":"尚未配置素材";top.append(n,status);const text=document.createElement("div");text.className="visualParagraphText";text.textContent=line;btn.append(top,text);btn.onclick=()=>openVisualParagraph(ci,pi);list.append(btn)});
+ card.append(title,meta,list);grid.append(card)});
+}
+function openVisualParagraph(ci,pi){
+ visualCurrent={chapter:ci,paragraph:pi,keyword:""};document.body.classList.add("workspace-open");
+ const line=chapters[ci]?.dialogue?.[pi]||"";
+ $("visualWorkspaceTitle").textContent=(ci===0?"書本簡介":"第 "+ci+" 章")+"｜"+chapters[ci].title+" · 段落 "+(pi+1);
+ $("visualSpeech").textContent=line;
+ const kw=$("visualKeywordList");kw.innerHTML="";
+ const terms=suggestedKeywords(line);terms.forEach(term=>{const b=document.createElement("button");b.type="button";b.textContent=term;b.onclick=()=>{visualCurrent.keyword=term;kw.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));openLibraryForParagraph(ci,pi,term)};kw.append(b)});
+ renderVisualParagraphMaterials();
+}
+function renderVisualParagraphMaterials(){
+ const box=$("visualParagraphMaterials");box.innerHTML="";
+ const items=visualAssigned(visualCurrent.chapter,visualCurrent.paragraph);
+ if(!items.length){const empty=document.createElement("div");empty.className="hint";empty.textContent="這個段落目前沒有素材。請選擇上方關鍵字開始搜尋。";box.append(empty);return}
+ items.forEach(({asset,index})=>{const card=document.createElement("div");card.className="paragraphMaterial";const src=asset._url||asset.preview_url||(asset.file?"https://raw.githubusercontent.com/"+OWNER+"/"+REPO+"/main/"+asset.file:"");if(src){const media=document.createElement(asset.media_type==="video"?"video":"img");media.src=src;if(media.tagName==="VIDEO"){media.muted=true;media.preload="metadata"}card.append(media)}const info=document.createElement("div");const name=document.createElement("strong");name.textContent=asset.id;const detail=document.createElement("small");detail.textContent=(asset.media_type==="video"?"影片":"圖片")+" · "+(asset.duration_seconds||8)+" 秒 · "+(asset.type||"other");const edit=document.createElement("button");edit.type="button";edit.textContent="設定細節";edit.onclick=()=>openVisualAssetDetails(index);info.append(name,detail,edit);card.append(info);box.append(card)});
+}
+function openVisualAssetDetails(index){
+ selected=index;selectAsset(index);
+ const panel=$("settingsPanel");if(panel.parentElement!==$("detailDialog"))$("detailDialog").append(panel);
+ $("detailDialog").showModal();
+}
+function closeVisualAssetDetails(){
+ if($("detailDialog").open)$("detailDialog").close();
+ renderVisualEpisodeOverview();
+}
+function initVisualWorkspace(){
+ document.body.classList.add("visual-workspace");
+ const panel=$("settingsPanel");$("detailDialog").append(panel);
+ $("visualBackHome").onclick=()=>renderVisualEpisodeOverview();
+ $("visualRefresh").onclick=renderVisualEpisodeOverview;
+ $("visualSaveAll").onclick=()=>saveAll().then(()=>renderVisualEpisodeOverview()).catch(e=>setStatus(e.message,true));
+ $("visualSearchAll").onclick=()=>{const line=chapters[visualCurrent.chapter]?.dialogue?.[visualCurrent.paragraph]||"";openLibraryForParagraph(visualCurrent.chapter,visualCurrent.paragraph,suggestedKeywords(line).join(" "))};
+ $("visualUploadOwn").onclick=()=>{newAsset();$("chapter").value=String(visualCurrent.chapter);$("anchor").value=chapters[visualCurrent.chapter].dialogue[visualCurrent.paragraph];$("fileInput").click();$("detailDialog").showModal()};
+ $("closeDetailDialog").onclick=closeVisualAssetDetails;
+ $("saveAsset").addEventListener("click",()=>{setTimeout(()=>{if(!dirty)closeVisualAssetDetails()},0)});
+ $("pipeline").addEventListener("change",()=>{if($("pipeline").value!=="book_deep_dive"){document.body.classList.remove("visual-workspace","workspace-open")}});
+}
+initVisualWorkspace();
 restoreRememberedToken();
 })();
 </script></body></html>
