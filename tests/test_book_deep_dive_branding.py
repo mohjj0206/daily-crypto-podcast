@@ -10,6 +10,10 @@ class BookDeepDiveBrandingContractTests(unittest.TestCase):
         self.assertIn("好書拆解室", source)
         self.assertIn("book_deep_dive_intro.mp4", source)
         self.assertIn("book_deep_dive_outro.mp4", source)
+        self.assertIn("prepare_intro_audio(", source)
+        self.assertIn("_prepare_matching_outro_music(", source)
+        self.assertIn("_mux_music(silent_intro, intro_music, intro)", source)
+        self.assertIn("_mux_music(silent_outro, outro_audio, outro)", source)
 
     def test_original_minimal_story_audio_is_required_and_stream_copied(self):
         source = Path("media/book_deep_dive_branding.py").read_text(encoding="utf-8")
@@ -19,6 +23,7 @@ class BookDeepDiveBrandingContractTests(unittest.TestCase):
         self.assertIn("output_audio_duration - source_audio_duration", source)
         self.assertIn("audio_codec", source)
         self.assertIn("no second music track", source)
+        self.assertIn('any(item.get("codec_type") == "audio"', source)
 
     def test_book_pipeline_applies_branding_before_final_duration_qa(self):
         source = Path("scripts/book_deep_dive.py").read_text(encoding="utf-8")
