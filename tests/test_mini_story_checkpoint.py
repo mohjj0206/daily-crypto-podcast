@@ -133,6 +133,44 @@ class MiniStoryCheckpointTests(unittest.TestCase):
             manager.manifest["scenes"] = ["invalid-container"]
             self.assertIsNone(manager.load_scene_entry(1, "any-key"))
 
+    def test_restore_retries_transient_github_connection_reset(self):
+        import os
+        import subprocess
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as root:
+            with patch.dict(os.environ, {"GH_TOKEN": "test-token", "GITHUB_REPOSITORY": "owner/repo"}):
+                manager = StoryCheckpoint({"topic_title": "測試"}, enabled=True, root=root)
+                transient = subprocess.CompletedProcess(
+                    ["gh", "release", "download"], 1, "",
+                    "read tcp 172.18.0.2:443: read: connection reset by peer",
+                )
+                success = subprocess.CompletedProcess(
+                    ["gh", "release", "download"], 0, "", ""
+                )
+                with patch.object(manager, "_run_gh", side_effect=[transient, success]) as run_gh:
+                    with patch("scripts.mini_story_checkpoint.time.sleep") as sleep:
+                        self.assertEqual(manager.restore(), 0)
+                self.assertEqual(run_gh.call_count, 2)
+                sleep.assert_called_once_with(2.0)
+
+    def test_restore_does_not_retry_confirmed_missing_release(self):
+        import os
+        import subprocess
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as root:
+            with patch.dict(os.environ, {"GH_TOKEN": "test-token", "GITHUB_REPOSITORY": "owner/repo"}):
+                manager = StoryCheckpoint({"topic_title": "測試"}, enabled=True, root=root)
+                missing = subprocess.CompletedProcess(
+                    ["gh", "release", "download"], 1, "", "release not found"
+                )
+                with patch.object(manager, "_run_gh", return_value=missing) as run_gh:
+                    with patch("scripts.mini_story_checkpoint.time.sleep") as sleep:
+                        self.assertEqual(manager.restore(), 0)
+                run_gh.assert_called_once()
+                sleep.assert_not_called()
+
     def test_restore_distinguishes_missing_release_from_access_failure(self):
         import os
         import subprocess
