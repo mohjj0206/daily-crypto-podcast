@@ -119,6 +119,14 @@ class BookDeepDiveEditorTests(unittest.TestCase):
         self.assertIn('button.disabled=assets.some', html)
         self.assertIn('已加入本集', html)
 
+    def test_visual_workspace_navigation_and_paragraph_click_are_wired(self):
+        html = EDITOR.read_text(encoding="utf-8")
+        editor_url = "https://mohjj0206.github.io/daily-crypto-podcast/book-deep-dive-editor/"
+        self.assertGreaterEqual(html.count('href="' + editor_url + '"'), 2)
+        self.assertIn('$("visualDashboard").style.display="none";$("visualParagraphWorkspace").style.display="block";', html)
+        self.assertIn('btn.onclick=()=>openVisualParagraph(ci,pi)', html)
+        self.assertIn('$("visualBackHome").onclick=()=>renderVisualEpisodeOverview()', html)
+
     def test_editor_uses_chapter_and_paragraph_first_asset_workflow(self):
         html = EDITOR.read_text(encoding="utf-8")
         self.assertIn('id="chapterNav"', html)
