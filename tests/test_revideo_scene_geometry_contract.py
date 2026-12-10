@@ -28,7 +28,7 @@ class RevideoSceneGeometryContractTests(unittest.TestCase):
             / "revideo_engine" / "src" / "scenes" / "episode.tsx"
         ).read_text(encoding="utf-8")
         self.assertIn("let fittedFontSize", source)
-        self.assertIn("const fittedHeading = wrapForBox", source)
+        self.assertIn("fittedHeading = wrapForBox", source)
         self.assertIn("fittedDetail = safeDetail", source)
         self.assertIn("clean(heading, 52)", source)
         self.assertIn("clean(detail, 120)", source)
