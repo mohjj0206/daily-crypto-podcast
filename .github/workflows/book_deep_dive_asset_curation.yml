@@ -161,25 +161,31 @@ jobs:
           EPISODE_ID: ${{ steps.target.outputs.episode_id }}
         run: |
           set -euo pipefail
-          # Container jobs may start shell steps outside the checkout's Git worktree.
-          # Always address Git through the explicit Actions workspace path.
-          if [ -z "${GITHUB_WORKSPACE:-}" ] || [ ! -d "$GITHUB_WORKSPACE/.git" ]; then
-            echo "::error::找不到 Checkout Git worktree：${GITHUB_WORKSPACE:-<unset>}"
-            pwd
-            ls -la "${GITHUB_WORKSPACE:-.}" || true
+          # Container jobs can inherit a Git context that points outside the mounted
+          # checkout. Pin both Git paths explicitly and clear ambient Git overrides.
+          workspace="${GITHUB_WORKSPACE:-$PWD}"
+          if [ ! -d "$workspace/.git" ]; then
+            echo "::error::找不到 Checkout Git metadata：$workspace/.git"
+            printf 'PWD=%s\nGITHUB_WORKSPACE=%s\n' "$PWD" "${GITHUB_WORKSPACE:-<unset>}"
+            ls -la "$workspace" || true
             exit 1
           fi
-          git -C "$GITHUB_WORKSPACE" config user.name "github-actions[bot]"
-          git -C "$GITHUB_WORKSPACE" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C "$GITHUB_WORKSPACE" add "assets/book_deep_dive/$EPISODE_ID/assets.json"
+          unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+          git_cmd() {
+            git --git-dir="$workspace/.git" --work-tree="$workspace" "$@"
+          }
+          git_cmd rev-parse --show-toplevel
+          git_cmd config user.name "github-actions[bot]"
+          git_cmd config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git_cmd add "assets/book_deep_dive/$EPISODE_ID/assets.json"
           for file in "assets/book_deep_dive/$EPISODE_ID/paragraph_visual_plan.json" "assets/book_deep_dive/$EPISODE_ID/asset_curation_report.json"; do
-            if [ -f "$GITHUB_WORKSPACE/$file" ]; then git -C "$GITHUB_WORKSPACE" add "$file"; fi
+            if [ -f "$workspace/$file" ]; then git_cmd add "$file"; fi
           done
-          if git -C "$GITHUB_WORKSPACE" diff --cached --quiet; then
+          if git_cmd diff --cached --quiet; then
             echo "素材設定沒有變更，不需提交。"
           else
-            git -C "$GITHUB_WORKSPACE" commit -m "Auto-curate Book Deep Dive assets for $EPISODE_ID"
-            git -C "$GITHUB_WORKSPACE" push origin HEAD:main
+            git_cmd commit -m "Auto-curate Book Deep Dive assets for $EPISODE_ID"
+            git_cmd push origin HEAD:main
           fi
 
       - name: Upload media library index and curation report
