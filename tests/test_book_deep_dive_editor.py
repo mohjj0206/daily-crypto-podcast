@@ -15,6 +15,7 @@ class BookDeepDiveEditorTests(unittest.TestCase):
         html = EDITOR.read_text(encoding="utf-8")
         for value in ("left_wide", "right_wide", "full_background", "full_overlay"):
             self.assertIn('value="' + value + '"', html)
+        self.assertIn('id="positionDemo"', html)
         self.assertIn('id="motionDemo"', html)
         self.assertIn('id="motionHelp"', html)
         self.assertIn('id="categoryHelp"', html)
