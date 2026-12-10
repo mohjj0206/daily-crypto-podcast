@@ -3,14 +3,11 @@ name: Book Deep Dive
 on:
   workflow_dispatch:
     inputs:
-      episode_id:
-        description: '選擇製作集數（每集使用獨立腳本、研究資料與輸出目錄）'
+      book_title:
+        description: '輸入已登錄的中文書名或原文書名；Episode ID 由書籍目錄自動解析'
         required: true
-        default: crypto_king
-        type: choice
-        options:
-          - crypto_king
-          - crypto_politics
+        default: '加密貨幣之王：從矽谷到華爾街，虛擬貨幣如何顛覆金融秩序'
+        type: string
       target_minutes:
         description: '目標片長（分鐘；實際成片仍以 FFprobe 驗收）'
         required: true
@@ -62,6 +59,17 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Resolve book title to registered episode
+        id: resolve_episode
+        env:
+          BOOK_TITLE: ${{ inputs.book_title }}
+        run: |
+          set -euo pipefail
+          episode_id="$(python scripts/book_deep_dive_catalog.py --resolve-title "$BOOK_TITLE")"
+          echo "episode_id=$episode_id" >> "$GITHUB_OUTPUT"
+          echo "Book title resolved to isolated episode: $episode_id"
+          test -d "episodes/$episode_id"
+
       - name: Configure Git safe directory
         run: |
           set -euo pipefail
@@ -101,7 +109,7 @@ jobs:
         id: preflight
         env:
           TEST_MODE: 'true'
-          BOOK_DEEP_DIVE_EPISODE_ID: ${{ inputs.episode_id }}
+          BOOK_DEEP_DIVE_EPISODE_ID: ${{ steps.resolve_episode.outputs.episode_id }}
           BOOK_DEEP_DIVE_TARGET_MINUTES: '20'
           BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS: '1200'
           BOOK_DEEP_DIVE_MIN_DURATION_SECONDS: '1080'
@@ -116,7 +124,7 @@ jobs:
         id: render
         env:
           TEST_MODE: ${{ inputs.test_mode && 'true' || 'false' }}
-          BOOK_DEEP_DIVE_EPISODE_ID: ${{ inputs.episode_id }}
+          BOOK_DEEP_DIVE_EPISODE_ID: ${{ steps.resolve_episode.outputs.episode_id }}
           ENABLE_YOUTUBE_UPLOAD: 'false'
           BOOK_DEEP_DIVE_TARGET_MINUTES: '20'
           BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS: '1200'
@@ -154,14 +162,11 @@ jobs:
       - name: Run final Visual Quality 2.0 validation
         if: ${{ success() }}
         env:
-          BOOK_DEEP_DIVE_EPISODE_ID: ${{ inputs.episode_id }}
+          BOOK_DEEP_DIVE_EPISODE_ID: ${{ steps.resolve_episode.outputs.episode_id }}
         run: |
           set -euo pipefail
           qa_status=0
-          output_dir="book_deep_dive_output"
-          if [[ "${{ inputs.episode_id }}" != "crypto_king" ]]; then
-            output_dir="$output_dir/${{ inputs.episode_id }}"
-          fi
+          output_dir="book_deep_dive_output/${{ steps.resolve_episode.outputs.episode_id }}"
           python -m scripts.visual_quality_2 \
             --pipeline book_deep_dive \
             --video "$output_dir/book_deep_dive_main.mp4" \
@@ -177,10 +182,8 @@ jobs:
           import json
           from pathlib import Path
           import os
-          output_dir = Path("book_deep_dive_output")
-          episode_id = os.environ.get("BOOK_DEEP_DIVE_EPISODE_ID", "crypto_king")
-          if episode_id != "crypto_king":
-              output_dir = output_dir / episode_id
+          episode_id = os.environ.get("BOOK_DEEP_DIVE_EPISODE_ID", "")
+          output_dir = Path("book_deep_dive_output") / episode_id
           report = json.loads((output_dir / "visual_quality_2_report.json").read_text(encoding="utf-8"))
           if report.get("status") != "passed":
               raise SystemExit("Visual Quality 2.0 未通過，禁止發布")
@@ -195,12 +198,12 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: book-deep-dive-${{ inputs.episode_id }}-${{ github.run_number }}
+          name: book-deep-dive-${{ steps.resolve_episode.outputs.episode_id }}-${{ github.run_number }}
           path: |
             BOOK_DEEP_DIVE_SCRIPT.TXT
             BOOK_DEEP_DIVE_RESEARCH.json
             BOOK_DEEP_DIVE_ASSETS.json
-            episodes/${{ inputs.episode_id }}/
+            episodes/${{ steps.resolve_episode.outputs.episode_id }}/
             assets/book_deep_dive/
             BOOK_DEEP_DIVE.json
             BOOK_DEEP_DIVE_PRECHECK.json
@@ -214,7 +217,7 @@ jobs:
         env:
           TEST_MODE: 'false'
           ENABLE_YOUTUBE_UPLOAD: 'true'
-          BOOK_DEEP_DIVE_EPISODE_ID: ${{ inputs.episode_id }}
+          BOOK_DEEP_DIVE_EPISODE_ID: ${{ steps.resolve_episode.outputs.episode_id }}
           BOOK_DEEP_DIVE_PRIVACY_STATUS: ${{ inputs.privacy_status }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
@@ -239,7 +242,7 @@ jobs:
         env:
           JOB_STATUS: ${{ job.status }}
           PIPELINE: book_deep_dive
-          BOOK_DEEP_DIVE_EPISODE_ID: ${{ inputs.episode_id }}
+          BOOK_DEEP_DIVE_EPISODE_ID: ${{ steps.resolve_episode.outputs.episode_id }}
         run: |
           python - <<'PY'
           import json, os, traceback
