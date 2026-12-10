@@ -139,7 +139,9 @@ class BookDeepDiveEditorTests(unittest.TestCase):
         html = EDITOR.read_text(encoding="utf-8")
         self.assertIn('id="libraryPreviewDialog"', html)
         self.assertIn('function previewLibraryAsset(item)', html)
-        self.assertIn('media.controls=true', html)
+        self.assertIn('function previewLibraryAsset(item)', html)
+        self.assertIn('const media=document.createElement("img");', html)
+        self.assertIn('media.src=item._preview_url', html)
         self.assertIn('image.onclick=()=>previewLibraryAsset(item)', html)
 
     def test_cache_library_cards_show_added_state_and_lazy_load_previews(self):
@@ -182,6 +184,24 @@ class BookDeepDiveEditorTests(unittest.TestCase):
         self.assertIn('同一幕可指定多筆素材', html)
         self.assertIn('duplicateAnchor', html)
         self.assertNotIn('此幕已有手動視覺素材', html)
+
+
+    def test_editor_has_one_click_missing_asset_backfill(self):
+        html = EDITOR.read_text(encoding="utf-8")
+        self.assertIn('id="visualAutoCurate"', html)
+        self.assertIn("dispatchAutoCuration()", html)
+        self.assertIn('mode:"missing_only"', html)
+        self.assertIn("Actions: Read and write", html)
+
+    def test_editor_overview_shows_per_paragraph_media_previews_and_coverage(self):
+        html = EDITOR.read_text(encoding="utf-8")
+        self.assertIn("visualParagraphPreviews", html)
+        self.assertIn("coveredParagraphs", html)
+        self.assertIn("自動補齊缺少素材", html)
+
+    def test_editor_loads_preview_index_from_asset_curation_workflow(self):
+        html = EDITOR.read_text(encoding="utf-8")
+        self.assertIn('"book_deep_dive_asset_curation.yml","pixabay_asset_collector.yml"', html)
 
 
 if __name__ == "__main__":

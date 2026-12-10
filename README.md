@@ -29,7 +29,7 @@
 
 - **視覺素材網頁編輯器**：[操作說明](docs/BOOK_DEEP_DIVE_ASSET_EDITOR.md)；部署後入口為 `https://mohjj0206.github.io/daily-crypto-podcast/book-deep-dive-editor/`。每集可獨立管理圖片、旁白錨點、顯示秒數與版面設定，不必手動編輯 JSON。
 
-- 獨立 Workflow：`.github/workflows/book_deep_dive.yml`。
+- 獨立 Workflow：`.github/workflows/book_deep_dive.yml`。新集數完整逐字稿提交後會自動觸發 `.github/workflows/book_deep_dive_asset_curation.yml`，逐段搜尋／驗證素材並寫入該集 manifest；編輯器亦提供「自動補齊缺少素材」按鈕，可手動補跑。
 - 全系列書籍目錄：`episodes/catalog.json`；每本書的研究、企劃與雙主持人逐字稿統一存放於 `episodes/<episode_id>/`。Episode ID 由書名自動產生，Workflow 與素材編輯器均依書名選集。
 - 前置驗證會檢查來源 URL、主張來源對應、六幕完整性、雙主持人互動與 4,500～6,500 字元口播。
 - 渲染時將腳本與預製分鏡放進暫存工作目錄，呼叫既有 Mini Story 媒體引擎；不覆寫 `CHATGPT.TXT`、`CHATGPT_MINI_STORY.json` 或 Mini Story Release。
