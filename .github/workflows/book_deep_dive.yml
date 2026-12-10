@@ -153,6 +153,8 @@ jobs:
 
       - name: Run final Visual Quality 2.0 validation
         if: ${{ success() }}
+        env:
+          BOOK_DEEP_DIVE_EPISODE_ID: ${{ inputs.episode_id }}
         run: |
           set -euo pipefail
           qa_status=0
