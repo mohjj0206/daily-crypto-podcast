@@ -14,7 +14,7 @@ CATALOG_PATH = ROOT / "episodes" / "catalog.json"
 
 
 def normalize_title(title: str) -> str:
-    return re.sub(r"\\s+", " ", unicodedata.normalize("NFKC", str(title or "")).strip()).casefold()
+    return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", str(title or "")).strip()).casefold()
 
 
 def make_episode_id(title: str) -> str:
@@ -108,27 +108,27 @@ def register_episode(title: str, original_title: str = "", author: str = "") -> 
         "fact_check_notes": [],
     }
     (episode_dir / "BOOK_DEEP_DIVE_RESEARCH.json").write_text(
-        json.dumps(research, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(research, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     (episode_dir / "BOOK_DEEP_DIVE_SUBJECT.TXT").write_text(
-        f"好書深潛新集數企劃\\n書名：{title}\\n原文書名：{original_title}\\n作者：{author}\\n"
-        "目標片長：20 分鐘\\n固定結構：開場、書本簡介、六幕主章節、結尾。\\n",
+        f"好書深潛新集數企劃\n書名：{title}\n原文書名：{original_title}\n作者：{author}\n"
+        "目標片長：20 分鐘\n固定結構：開場、書本簡介、六幕主章節、結尾。\n",
         encoding="utf-8",
     )
     (episode_dir / "BOOK_DEEP_DIVE_SCRIPT.TXT").write_text(
-        f"主題：好書深潛 EP{number:02d}｜{title}\\n書名：{title}\\n原著：{original_title}\\n作者：{author}\\n"
-        "目標片長：20 分鐘\\n\\n【開場】\\n\\n【書本簡介】\\n\\n"
-        "第一幕：待編輯\\n\\n第二幕：待編輯\\n\\n第三幕：待編輯\\n\\n"
-        "第四幕：待編輯\\n\\n第五幕：待編輯\\n\\n第六幕：待編輯\\n\\n【結尾】\\n",
+        f"主題：好書深潛 EP{number:02d}｜{title}\n書名：{title}\n原著：{original_title}\n作者：{author}\n"
+        "目標片長：20 分鐘\n\n【開場】\n\n【書本簡介】\n\n"
+        "第一幕：待編輯\n\n第二幕：待編輯\n\n第三幕：待編輯\n\n"
+        "第四幕：待編輯\n\n第五幕：待編輯\n\n第六幕：待編輯\n\n【結尾】\n",
         encoding="utf-8",
     )
     (asset_dir / "assets.json").write_text(
         json.dumps({"schema_version": 1, "pipeline": "book_deep_dive", "episode_id": episode_id, "assets": []},
-                   ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+                   ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     catalog["episodes"].append(entry)
     CATALOG_PATH.parent.mkdir(parents=True, exist_ok=True)
-    CATALOG_PATH.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    CATALOG_PATH.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return entry
 
 
