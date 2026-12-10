@@ -260,7 +260,7 @@ def apply_visual_direction(scenes, *, pipeline="unknown"):
         scene["visual_beat"] = direction["visual_beat"]
         layouts.append(direction["visual_type"])
         roles.append(direction["narrative_role"])
-        motions.append(scene.get("motion"))
+        motions.append(direction["motion"])
         compositions.append(direction["media_composition"])
         report["scenes"].append(direction)
 
