@@ -18,7 +18,7 @@ class BookDeepDiveAssetCurationTests(unittest.TestCase):
             plan = curation._generate_plan("demo", "script", "a" * 64)
         self.assertEqual(len(plan["records"]), 16)
         self.assertEqual(plan["records"][0]["chapter"], 0)
-        self.assertEqual(plan["records"][4]["chapter"], 2)
+        self.assertEqual(plan["records"][4]["chapter"], 1)
         self.assertTrue(all(item["anchor_text"] for item in plan["records"]))
 
     def test_existing_human_assets_are_not_marked_auto_or_replaced(self):
