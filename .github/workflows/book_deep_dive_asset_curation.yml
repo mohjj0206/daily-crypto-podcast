@@ -163,7 +163,10 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "assets/book_deep_dive/$EPISODE_ID/assets.json" "assets/book_deep_dive/$EPISODE_ID/paragraph_visual_plan.json" "assets/book_deep_dive/$EPISODE_ID/asset_curation_report.json"
+          git add "assets/book_deep_dive/$EPISODE_ID/assets.json"
+          for file in "assets/book_deep_dive/$EPISODE_ID/paragraph_visual_plan.json" "assets/book_deep_dive/$EPISODE_ID/asset_curation_report.json"; do
+            if [ -f "$file" ]; then git add "$file"; fi
+          done
           if git diff --cached --quiet; then
             echo "素材設定沒有變更，不需提交。"
           else
