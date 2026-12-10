@@ -311,6 +311,7 @@ def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
         "topic": topic,
         "target_minutes": int((research.get("editorial_policy") or {}).get("target_minutes") or DEFAULT_TARGET_MINUTES),
         "spoken_chars": spoken_chars,
+        "narration_target_chars": [min_spoken_chars, max_spoken_chars],
         "chapter_count": len(acts),
         "book_intro_required": True,
         "book_intro_dialogue_count": len(book_intro),
@@ -1113,7 +1114,12 @@ def main() -> int:
         script_text = SCRIPT_PATH.read_text(encoding="utf-8-sig")
         research = _read_json(RESEARCH_PATH)
         package, report = _build_package(script_text, research)
-        report["renderer_package_audit"] = _validate_renderer_package(script_text, package)
+        narration_range = report.get("narration_target_chars") or [TARGET_MIN_CHARS, TARGET_MAX_CHARS]
+        report["renderer_package_audit"] = _validate_renderer_package(
+            script_text, package,
+            target_min_chars=int(narration_range[0]),
+            target_max_chars=int(narration_range[1]),
+        )
         print(json.dumps(report, ensure_ascii=False, indent=2))
     elif args.preflight:
         _package, report = prepare()

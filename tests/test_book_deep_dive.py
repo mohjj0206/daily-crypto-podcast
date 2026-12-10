@@ -40,6 +40,7 @@ class BookDeepDivePreflightTests(unittest.TestCase):
             research = book_deep_dive._read_json(book_deep_dive.RESEARCH_PATH)
             package, report = book_deep_dive._build_package(script, research)
             self.assertEqual(report["target_minutes"], 40)
+            self.assertEqual(report["narration_target_chars"], [13000, 15000])
             self.assertEqual(research["editorial_policy"]["accepted_duration_minutes"], {"min": 36, "max": 44})
             renderer_env = book_deep_dive._shared_renderer_contract(research)
             self.assertEqual(renderer_env["MINI_STORY_TARGET_SMALL_MIN_CHARS"], "13000")
