@@ -43,26 +43,32 @@ def audit_revideo_pixels(video_path, duration_seconds, *, media_role="native",
         return result
     try:
         duration = max(0.0, float(duration_seconds or 0.0))
-        # Audit a stable interior frame, not the final 80 ms. Revideo scenes
-        # may still be transitioning or clipping an animated element at the
-        # last frame; that transient must not decide whether the whole scene
-        # is publishable. The frame is sampled at 50% of the actual duration.
-        timestamp = max(0.0, duration * 0.5)
-        result["sample_timestamp_seconds"] = round(timestamp, 3)
+        # A single midpoint misses text that appears during reveal/transition.
+        # Inspect three stable interior frames and aggregate the worst evidence.
+        sample_times = sorted(set(
+            round(max(0.0, min(duration, duration * ratio)), 3)
+            for ratio in (0.20, 0.50, 0.80)
+        ))
+        result["sample_timestamp_seconds"] = sample_times[1] if sample_times else 0.0
+        result["sample_timestamps_seconds"] = sample_times
+        rows = []
         with tempfile.TemporaryDirectory(prefix="revideo_pixel_audit_") as directory:
-            frame = os.path.join(directory, "frame.png")
-            subprocess.run(
-                ["ffmpeg", "-v", "error", "-ss", f"{timestamp:.3f}",
-                 "-i", video_path, "-frames:v", "1", "-vf",
-                 f"scale={int(width)}:{int(height)}", frame],
-                check=True, capture_output=True, timeout=30,
-            )
-            completed = subprocess.run(
-                ["tesseract", frame, "stdout", "-l", "chi_tra+eng",
-                 "--psm", "11", "tsv"],
-                check=True, capture_output=True, text=True, timeout=45,
-            )
-        rows = csv.DictReader(io.StringIO(completed.stdout), delimiter="\t")
+            for sample_index, timestamp in enumerate(sample_times):
+                frame = os.path.join(directory, f"frame_{sample_index}.png")
+                subprocess.run(
+                    ["ffmpeg", "-v", "error", "-ss", f"{timestamp:.3f}",
+                     "-i", video_path, "-frames:v", "1", "-vf",
+                     f"scale={int(width)}:{int(height)}", frame],
+                    check=True, capture_output=True, timeout=30,
+                )
+                completed = subprocess.run(
+                    ["tesseract", frame, "stdout", "-l", "chi_tra+eng",
+                     "--psm", "11", "tsv"],
+                    check=True, capture_output=True, text=True, timeout=45,
+                )
+                rows.extend(list(csv.DictReader(
+                    io.StringIO(completed.stdout), delimiter="\\t"
+                )))
         boxes, confidences, heights, text_items = [], [], [], []
         raw_boxes, edge_boxes = [], []
         for row in rows:
@@ -154,9 +160,22 @@ def audit_revideo_pixels(video_path, duration_seconds, *, media_role="native",
             result["warnings"].append("text_overlaps_bottom_subtitle_safe_zone")
         if result["small_text_count"]:
             result["warnings"].append("small_text_detected")
+        # Tiny text was previously warning-only, so unreadable slides could pass.
+        result["small_text_failure"] = (
+            is_layout_slide and (
+                result["small_text_count"] >= 2
+                or (
+                    result["minimum_glyph_height_px_estimate"] is not None
+                    and result["minimum_glyph_height_px_estimate"] < 12
+                    and len(boxes) >= 4
+                )
+            )
+        )
+        if result["small_text_failure"]:
+            result["warnings"].append("unreadable_small_text")
         result["passed"] = (
             bool(boxes) if is_layout_slide else True
-        ) and not result["edge_risk"] and not result["subtitle_safe_zone_overlap"]
+        ) and not result["edge_risk"] and not result["subtitle_safe_zone_overlap"] and not result["small_text_failure"]
         return result
     except (OSError, subprocess.SubprocessError, ValueError) as error:
         result["warnings"].append("pixel_audit_unavailable:" + type(error).__name__)
