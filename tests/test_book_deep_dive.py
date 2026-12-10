@@ -766,7 +766,7 @@ class Ep01CuratedVisualAssetManifestTests(unittest.TestCase):
                 chapters.append(current)
                 active = True
                 continue
-            if re.match(r"^第[一二三四五六七八九十百零〇\\d]+幕[：:].+", trimmed):
+            if re.match(r"^第[一二三四五六七八九十百零〇\d]+幕[：:].+", trimmed):
                 current = []
                 chapters.append(current)
                 active = True
@@ -774,7 +774,7 @@ class Ep01CuratedVisualAssetManifestTests(unittest.TestCase):
             if trimmed.startswith("【結尾】"):
                 active = False
             if active:
-                match = re.match(r"^主持人\\s*[AB](?:（[^）]*）|\\([^)]*\\))?[：:]\\s*(.*)$", line)
+                match = re.match(r"^主持人\s*[AB](?:（[^）]*）|\([^)]*\))?[：:]\s*(.*)$", line)
                 if match and current is not None:
                     current.append(match.group(1).strip())
 
