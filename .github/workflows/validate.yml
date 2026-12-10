@@ -208,4 +208,5 @@ jobs:
           python -c "import build_special_topic; assert callable(build_special_topic.select_coin); assert callable(build_special_topic.run_coin_special); assert callable(build_special_topic.select_evergreen_lesson)"
           python -c "import scripts.story_pages; import build_minimal_story, media.story_slides, media.story_capture; assert callable(build_minimal_story.distribute_reveal); assert callable(media.story_slides._slide_html); assert callable(media.story_capture.render_slide_video)"
           python scripts/book_deep_dive.py --validate-only
+          python scripts/book_deep_dive.py --validate-only --episode-id crypto_politics
           python -m unittest discover -s tests -v
