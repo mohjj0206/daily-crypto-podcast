@@ -59,6 +59,18 @@ class BookDeepDiveEditorTests(unittest.TestCase):
         self.assertIn("史實校正", plan)
         self.assertIn("原創圖卡", plan)
 
+    def test_saved_assets_match_paragraphs_by_anchor_substring(self):
+        import json
+        html = EDITOR.read_text(encoding="utf-8")
+        self.assertIn("function assetMatchesParagraph(asset,line,chapterIndex)", html)
+        self.assertIn("normalizeAnchorText(line).includes(anchor)", html)
+        self.assertIn("visualAssigned(chapterIndex,paragraphIndex)", html)
+        manifest = json.loads((ROOT / "assets" / "book_deep_dive" / "crypto_king" / "assets.json").read_text(encoding="utf-8"))
+        chapter_one = [item for item in manifest["assets"] if int(item["chapter"]) == 1]
+        self.assertEqual(len(chapter_one), 2)
+        self.assertTrue(all(item["anchor_text"] for item in chapter_one))
+        self.assertIn("系統依旁白錨點自動對應已保存素材", html)
+
     def test_inline_editor_javascript_has_valid_syntax(self):
         node = shutil.which("node")
         if not node:
