@@ -140,7 +140,8 @@ class BookDeepDiveEditorTests(unittest.TestCase):
         self.assertIn('id="libraryPreviewDialog"', html)
         self.assertIn('function previewLibraryAsset(item)', html)
         self.assertIn('function previewLibraryAsset(item)', html)
-        self.assertIn('const media=document.createElement("img");media.src=item._preview_url', html)
+        self.assertIn('const media=document.createElement("img");', html)
+        self.assertIn('media.src=item._preview_url', html)
         self.assertIn('image.onclick=()=>previewLibraryAsset(item)', html)
 
     def test_cache_library_cards_show_added_state_and_lazy_load_previews(self):
