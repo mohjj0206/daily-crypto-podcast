@@ -58,13 +58,13 @@ class BookDeepDiveDurationTests(unittest.TestCase):
         script, report = prepare_duration_script(
             BASE, {"book": {}, "claims": [], "sources": []},
             generator=generator, max_attempts=2,
-            min_final_seconds=1080, target_final_seconds=1200,
-            max_final_seconds=1320,
+            min_final_seconds=600, target_final_seconds=1200,
+            max_final_seconds=1800,
         )
         self.assertLessEqual(len(report["supplement_attempts"]), 2)
         self.assertGreater(len(script), len(BASE))
         self.assertIn("estimated_final_minutes", report)
-        self.assertEqual(report["accepted_final_minutes"], [18, 22])
+        self.assertEqual(report["accepted_final_minutes"], [10, 30])
 
     def test_oversized_ai_additions_are_trimmed_to_budget_as_complete_pairs(self):
         payload = {"additions": [{
@@ -127,8 +127,8 @@ class BookDeepDiveDurationTests(unittest.TestCase):
         script, report = prepare_duration_script(
             BASE, {"book": {}, "claims": [], "sources": []},
             generator=lambda _prompt: next(responses), max_attempts=2,
-            min_final_seconds=1080, target_final_seconds=1200,
-            max_final_seconds=1320,
+            min_final_seconds=600, target_final_seconds=1200,
+            max_final_seconds=1800,
         )
         self.assertGreater(len(script), len(BASE))
         self.assertEqual(report["supplement_attempts"][0]["status"], "rejected")
@@ -149,12 +149,14 @@ class BookDeepDiveDurationTests(unittest.TestCase):
                     {"speaker": "A", "text": "重複主持人內容。" * 20},
                 ],
             }]}
-        with self.assertRaisesRegex(ValueError, "交替發言"):
-            prepare_duration_script(
-                BASE, {}, generator=generator, max_attempts=1,
-                min_final_seconds=1200, target_final_seconds=1300,
-                max_final_seconds=1500,
-            )
+        script, report = prepare_duration_script(
+            BASE, {}, generator=generator, max_attempts=1,
+            min_final_seconds=600, target_final_seconds=1200,
+            max_final_seconds=1800,
+        )
+        self.assertEqual(script, BASE)
+        self.assertEqual(report["supplement_attempts"][0]["status"], "rejected")
+        self.assertIn("交替發言", report["supplement_attempts"][0]["reason"])
 
     def test_fails_closed_after_two_insufficient_attempts(self):
         def generator(_prompt):
@@ -165,7 +167,7 @@ class BookDeepDiveDurationTests(unittest.TestCase):
                     {"speaker": "B", "text": "不同角度的補充。" * 12},
                 ],
             }]}
-        with self.assertRaisesRegex(RuntimeError, "低於 18 分鐘最低驗收線"):
+        with self.assertRaisesRegex(RuntimeError, "低於 30 分鐘最低驗收線"):
             prepare_duration_script(
                 BASE, {}, generator=generator, max_attempts=2,
                 min_final_seconds=1800, target_final_seconds=1900,
