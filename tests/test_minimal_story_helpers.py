@@ -35,16 +35,31 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
         codes, ignored = build_minimal_story._story_frame_warning_codes(
             {"warnings": [{
                 "code": "long_still_run_suspected",
-                "duration_seconds": 4.0,
+                "duration_seconds": 20.0,
                 "start_seconds": 0.0,
-                "end_seconds": 4.0,
-                "threshold_seconds": 1.0,
+                "end_seconds": 20.0,
+                "threshold_seconds": 4.0,
+            }]},
+            has_broll=True,
+            broll_window_seconds=25.0,
+        )
+        self.assertIn("long_still_run_suspected", codes)
+        self.assertEqual(ignored, [])
+
+    def test_static_tail_long_run_is_not_counted_as_long_still_inside_short_broll_insert(self):
+        codes, ignored = build_minimal_story._story_frame_warning_codes(
+            {"warnings": [{
+                "code": "long_still_run_suspected",
+                "duration_seconds": 66.0,
+                "start_seconds": 0.0,
+                "end_seconds": 66.0,
+                "threshold_seconds": 4.5,
             }]},
             has_broll=True,
             broll_window_seconds=4.2,
         )
-        self.assertIn("long_still_run_suspected", codes)
-        self.assertEqual(ignored, [])
+        self.assertEqual(codes, [])
+        self.assertEqual(ignored[0]["overlap_seconds"], 4.2)
 
     def test_side_panel_broll_still_check_covers_full_scene_window(self):
         codes, ignored = build_minimal_story._story_frame_warning_codes(
