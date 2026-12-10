@@ -469,7 +469,7 @@ let visualCurrent={chapter:-1,paragraph:-1,keyword:""};
 function renderVisualEpisodeOverview(){
  document.body.classList.add("visual-workspace");document.body.classList.remove("workspace-open");
  $("visualDashboard").style.display="block";$("visualParagraphWorkspace").style.display="none";
- $("visualEpisodeSummary").textContent="EP："+($("episode").selectedOptions[0]?.textContent||ep())+"｜"+chapters.length+" 個章節｜"+assets.length+" 筆素材｜"+visualPlan.length+" 段逐段視覺規劃。綠色代表已有素材錨點，黃色代表已有簡報設計但媒體素材尚未取得，橘色代表尚無配置。";
+ $("visualEpisodeSummary").textContent="EP："+($("episode").selectedOptions[0]?.textContent||ep())+"｜"+chapters.length+" 個章節｜"+assets.length+" 筆素材｜"+visualPlan.length+" 段逐段視覺規劃。系統依旁白錨點自動對應已保存素材；綠色代表已有素材錨點，黃色代表已有簡報設計但媒體素材尚未取得，橘色代表尚無配置。";
  const grid=$("visualChapterGrid");grid.innerHTML="";
  chapters.forEach((chapter,ci)=>{const card=document.createElement("section");card.className="visualChapter";
  const title=document.createElement("h3");title.textContent=(ci===0?"書本簡介":"第 "+ci+" 章")+"｜"+chapter.title;
