@@ -1,6 +1,7 @@
 """Contract tests for the Book Deep Dive programme and its isolated renderer adapter."""
 import json
 import os
+import re
 import unittest
 from pathlib import Path
 
