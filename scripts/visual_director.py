@@ -250,6 +250,28 @@ def apply_visual_direction(scenes, *, pipeline="unknown"):
         if not isinstance(scene, dict):
             continue
         direction = build_scene_visual_direction(scene, index, len(rows), pipeline)
+        if report["scenes"]:
+            previous = report["scenes"][-1]
+            if direction["motion"] == previous.get("motion"):
+                camera_choices = _CAMERA_VARIANTS.get(
+                    direction["narrative_role"], ("slow_zoom_in", "pan_left", "parallax")
+                )
+                direction["motion"] = next(
+                    (camera_choices[(index + offset) % len(camera_choices)]
+                     for offset in range(1, len(camera_choices) + 1)
+                     if camera_choices[(index + offset) % len(camera_choices)] != previous.get("motion")),
+                    direction["motion"],
+                )
+            if direction["media_composition"] == previous.get("media_composition"):
+                composition_choices = _MEDIA_COMPOSITIONS.get(
+                    direction["visual_type"], _MEDIA_COMPOSITIONS["quote"]
+                )
+                direction["media_composition"] = next(
+                    (composition_choices[(index + offset) % len(composition_choices)]
+                     for offset in range(1, len(composition_choices) + 1)
+                     if composition_choices[(index + offset) % len(composition_choices)] != previous.get("media_composition")),
+                    direction["media_composition"],
+                )
         scene["visual_direction"] = direction
         scene["notebooklm_motion"] = direction["reveal_motion"]
         if not scene.get("motion") or str(scene.get("motion")).lower() == "auto":
