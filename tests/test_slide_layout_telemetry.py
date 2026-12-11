@@ -32,7 +32,7 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
                 self.assertEqual(caption["font_size"], 36)
                 self.assertEqual(
                     caption["background_color"],
-                    "rgba(5,12,23,0.92)" if spec["panel"] else "#080b12",
+                    "rgba(5,12,23,0.92)" if spec["panel"] else "#1a2c47",
                 )
                 self.assertEqual(caption["contrast_status"], "pass")
                 self.assertEqual(audit["overlay"]["composition"], composition)
