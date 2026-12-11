@@ -119,9 +119,9 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     : mediaComposition === 'split_right'
       ? {x: 390, y: 35, width: 980, height: 552, textX: -560, textY: 45, textWidth: 650, textHeight: 360}
       : mediaComposition === 'top_band'
-        ? {x: 0, y: -230, width: 1500, height: 844, textX: 0, textY: 350, textWidth: 1500, textHeight: 170}
+        ? {x: 0, y: -230, width: 1500, height: 844, textX: 0, textY: 220, textWidth: 1500, textHeight: 170}
         : mediaComposition === 'lower_band'
-          ? {x: 0, y: 360, width: 1244, height: 700, textX: 0, textY: -120, textWidth: 1500, textHeight: 150}
+          ? {x: 0, y: 360, width: 1244, height: 700, textX: 0, textY: 220, textWidth: 1500, textHeight: 150}
           : mediaComposition === 'inset'
             ? {x: 250, y: 70, width: 1160, height: 652, textX: -540, textY: 40, textWidth: 650, textHeight: 360}
             : {x: 0, y: 0, width: 1920, height: 1080, textX: -600, textY: 175, textWidth: 1040, textHeight: 200};
