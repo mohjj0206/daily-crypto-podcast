@@ -26,6 +26,11 @@ from scripts.wiki_entity_assets import collect_wiki_entity_assets, extract_named
 from media.broll_visual_relevance import score_image_relevance
 
 LICENSE_OK = {"commercial_allowed_with_restrictions", "original"}
+
+# 自動補齊素材預設開啟：編輯器載入本集後自動補齊、Workflow 在腳本更新時
+# 自動執行；預設模式 missing_only 只補缺少段落，不動人工素材。
+AUTO_CURATE_DEFAULT = True
+AUTO_CURATE_DEFAULT_MODE = "missing_only"
 KEYWORDS = [
     (("比特幣", "bitcoin", "btc"), "Bitcoin BTC cryptocurrency"),
     (("以太坊", "ethereum", "eth"), "Ethereum smart contracts"),
@@ -289,7 +294,11 @@ def _find_candidate(
     return None
 
 
-def curate_episode(episode_id: str, mode: str = "missing_only", max_new: int = 120) -> dict:
+def curate_episode(episode_id: str, mode: str = AUTO_CURATE_DEFAULT_MODE, max_new: int = 120) -> dict:
+    """自動補齊本集缺少的段落素材；預設開啟（AUTO_CURATE_DEFAULT=True）。
+
+    預設 missing_only 只補缺少段落，人工素材永不被移除或取代。
+    """
     if mode not in {"missing_only", "refresh_auto"}:
         raise ValueError("mode 必須是 missing_only 或 refresh_auto")
     configure_episode(episode_id)
@@ -488,7 +497,7 @@ def curate_episode(episode_id: str, mode: str = "missing_only", max_new: int = 1
 def main() -> int:
     parser = argparse.ArgumentParser(description="Auto-curate Book Deep Dive paragraph visuals")
     parser.add_argument("--episode-id", required=True)
-    parser.add_argument("--mode", choices=("missing_only", "refresh_auto"), default="missing_only")
+    parser.add_argument("--mode", choices=("missing_only", "refresh_auto"), default=AUTO_CURATE_DEFAULT_MODE)
     parser.add_argument("--max-new", type=int, default=120)
     args = parser.parse_args()
     result = curate_episode(args.episode_id, args.mode, args.max_new)
