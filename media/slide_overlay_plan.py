@@ -317,6 +317,37 @@ def _cap_slide_numbers(title, point_rows, beats, max_numbers=3):
     return kept_points, kept_beats
 
 
+def _step_text(step):
+    """All text a process/timeline card would show for one step."""
+    if isinstance(step, dict):
+        return " ".join(
+            str(step.get(key) or "")
+            for key in ("label", "title", "detail", "value", "time", "date")
+        )
+    return str(step or "")
+
+
+def cap_process_steps(title, steps, max_numbers=MAX_VISIBLE_NUMBERS_PER_SLIDE):
+    """Apply the slide number cap to process-flow steps.
+
+    ``_cap_slide_numbers`` only covers title/point rows/beats, but a process
+    layout renders ``steps`` directly (episode.tsx reads scene.steps, not the
+    overlay plan), so an overview slide could still show 6+ numbers
+    (MVRV S1: date 2026/12/11 + EP02 + cold/hot zones). Same rule as the
+    slide cap: title numbers count first, steps are kept in order, whole
+    steps that would push the distinct-number total over the cap are dropped.
+    Dropped numbers stay in the narration audio.
+    """
+    seen = _visible_numbers(title)
+    kept = []
+    for step in steps or []:
+        numbers = _visible_numbers(_step_text(step))
+        if len(seen | numbers) <= max_numbers:
+            seen |= numbers
+            kept.append(step)
+    return kept
+
+
 def dedupe_points(points, title="", limit=MAX_POINTS):
     """整理投影片重點：去除空白、與標題重複、彼此重複的項目，保留原始索引。"""
     rows = []
