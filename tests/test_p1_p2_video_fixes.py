@@ -183,6 +183,31 @@ class SlideDensityTests(unittest.TestCase):
         self.assertFalse(audit["passed"])
         self.assertEqual(audit["action"], "split_slide_or_move_numbers_to_narration")
 
+    def test_range_chart_numbers_do_not_count_toward_slide_number_cap(self):
+        from media.slide_design import (
+            audit_slide_density,
+            count_visible_numbers,
+        )
+
+        # MVRV S4：4 個區間邊界本身就是教學內容，硬壓到 3 個會破壞內容；
+        # 改走區間圖後，邊界數字在圖上（圖表軸線），不計入投影片文字數字上限。
+        design = {
+            "visual_elements": {
+                "headline": "冷熱區間：低於 1、高於 3.5，各自代表什麼",
+                "range_chart": {
+                    "boundaries": [1, 2.4, 3.5],
+                    "zones": [
+                        {"label": "平均虧損"},
+                        {"label": "溫和獲利"},
+                        {"label": "獲利偏高"},
+                        {"label": "極端獲利"},
+                    ],
+                },
+            },
+        }
+        self.assertEqual(count_visible_numbers(design), 2)
+        self.assertTrue(audit_slide_density(design)["passed"])
+
 
 class ChapterTests(unittest.TestCase):
     """Item 07: chapters in publish_bundle.json, first chapter at 00:00."""
@@ -562,6 +587,53 @@ class EndingCtaTests(unittest.TestCase):
 
         self.assertIn("ENDING_CTA_TITLE", inspect.getsource(create_outro_frame))
 
+    def test_outro_frame_draws_ledger_url_below_subtitle(self):
+        from PIL import Image
+
+        import media_engine
+        from media.branding import create_outro_frame
+
+        with tempfile.TemporaryDirectory() as directory:
+            with_url = os.path.join(directory, "with_url.png")
+            without_url = os.path.join(directory, "without_url.png")
+            create_outro_frame(
+                480, 270, media_engine.get_system_font_path,
+                media_engine.wrap_by_width,
+                url="https://github.com/mohjj0206/daily-crypto-podcast",
+                output_path=with_url,
+            )
+            create_outro_frame(
+                480, 270, media_engine.get_system_font_path,
+                media_engine.wrap_by_width,
+                output_path=without_url,
+            )
+
+            def url_band_lit_pixels(path):
+                with Image.open(path) as image:
+                    pixels = image.convert("RGB")
+                    # URL 帶：y=820*scale（scale=0.25 → 205），取中段避開邊框。
+                    lit = 0
+                    for y in range(200, 232):
+                        for x in range(100, 381, 2):
+                            r, g, b = pixels.getpixel((x, y))
+                            if b > 120 and (r + g + b) > 250:
+                                lit += 1
+                    return lit
+
+            self.assertGreater(url_band_lit_pixels(with_url), 20)
+            self.assertEqual(url_band_lit_pixels(without_url), 0)
+
+    def test_mini_story_outro_frame_passes_ledger_url(self):
+        import inspect
+
+        import build_minimal_story
+
+        source = inspect.getsource(build_minimal_story)
+        self.assertIn(
+            "media_engine.create_outro_frame(url=youtube_uploader.LEDGER_URL)",
+            source,
+        )
+
 
 class AudioQaTests(unittest.TestCase):
     """Item 12: loudness -14 LUFS±1, true peak, silence gaps, subtitle track."""
@@ -638,6 +710,118 @@ class AudioQaTests(unittest.TestCase):
             self.assertEqual(missing["status"], "missing")
             no_path = check_subtitle_track(None)
             self.assertEqual(no_path["status"], "not_checked")
+
+    def test_ass_to_srt_strips_override_tags_and_converts_times(self):
+        from media.audio import convert_ass_to_srt, parse_ass_events
+
+        ass_text = (
+            "[Script Info]\nScriptType: v4.00+\n\n[Events]\n"
+            "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
+            "Dialogue: 0,0:00:01.50,0:00:04.20,Main,,0,0,0,,{\\an2\\q2\\pos(960,1020)}你好，世界\n"
+            "Dialogue: 0,0:00:05.00,0:00:09.00,Main,,0,0,0,,{\\an2}第二行{\\i1}重點{\\i0}\n"
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            ass_path = os.path.join(directory, "subs.ass")
+            srt_path = os.path.join(directory, "subs.srt")
+            with open(ass_path, "w", encoding="utf-8") as handle:
+                handle.write(ass_text)
+            events = parse_ass_events(ass_path)
+            self.assertEqual(
+                events,
+                [(1.5, 4.2, "你好，世界"), (5.0, 9.0, "第二行重點")],
+            )
+            self.assertEqual(convert_ass_to_srt(ass_path, srt_path), 2)
+            with open(srt_path, encoding="utf-8") as handle:
+                srt_text = handle.read()
+            self.assertIn("00:00:01,500 --> 00:00:04,200", srt_text)
+            self.assertIn("00:00:05,000 --> 00:00:09,000", srt_text)
+            self.assertNotIn("{\\an2", srt_text)
+
+    def test_embed_subtitle_track_muxes_mov_text_without_reencoding(self):
+        import json
+        import shutil
+        import subprocess
+
+        if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
+            self.skipTest("ffmpeg/ffprobe 不可用，跳過真實混流測試")
+        from media.audio import embed_subtitle_track, probe_embedded_subtitle_streams
+
+        with tempfile.TemporaryDirectory() as directory:
+            video_path = os.path.join(directory, "clip.mp4")
+            subprocess.run(
+                [
+                    "ffmpeg", "-y", "-f", "lavfi",
+                    "-i", "testsrc=duration=2:size=320x240:rate=30",
+                    "-f", "lavfi", "-i", "sine=frequency=440:duration=2",
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                    "-c:a", "aac", "-shortest", video_path,
+                ],
+                capture_output=True, check=True, timeout=120,
+            )
+            ass_path = os.path.join(directory, "subs.ass")
+            with open(ass_path, "w", encoding="utf-8") as handle:
+                handle.write(
+                    "[Events]\n"
+                    "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
+                    "Dialogue: 0,0:00:00.10,0:00:01.00,Main,,0,0,0,,第一行\n"
+                    "Dialogue: 0,0:00:01.10,0:00:01.90,Main,,0,0,0,,第二行\n"
+                )
+            result = embed_subtitle_track(video_path, ass_path)
+            self.assertEqual(result["status"], "ok", result)
+            self.assertEqual(result["event_count"], 2)
+            self.assertEqual(result["embedded_stream_count"], 1)
+            self.assertEqual(result["embedded_codecs"], ["mov_text"])
+            probe = probe_embedded_subtitle_streams(video_path)
+            self.assertEqual(len(probe["streams"]), 1)
+            self.assertEqual(probe["streams"][0]["codec_name"], "mov_text")
+            self.assertEqual(probe["streams"][0]["language"], "zho")
+            # 影音軌原樣保留（stream copy，不重編碼）。
+            full = subprocess.run(
+                ["ffprobe", "-v", "quiet", "-show_streams", "-of", "json", video_path],
+                capture_output=True, text=True, check=True, timeout=60,
+            )
+            codecs = {
+                stream["codec_type"]: stream["codec_name"]
+                for stream in json.loads(full.stdout)["streams"]
+            }
+            self.assertEqual(codecs["video"], "h264")
+            self.assertEqual(codecs["audio"], "aac")
+            self.assertEqual(codecs["subtitle"], "mov_text")
+
+    def test_audio_qa_reports_embedded_subtitle_track(self):
+        from media.audio import audit_audio_qa
+
+        fake_loudness = {
+            "status": "ok", "integrated_loudness_lufs": -14.0,
+            "true_peak_dbfs": -2.0, "reason": None,
+        }
+        with patch("media.audio.measure_audio_loudness", return_value=fake_loudness), \
+                patch("media.audio.detect_silence_gaps",
+                      return_value={"status": "ok", "gaps": [], "reason": None}), \
+                patch("media.audio._probe_media", return_value={}), \
+                patch("media.audio._probe_duration_seconds", return_value=60.0), \
+                patch("media.audio._probe_video_stream",
+                      return_value={"width": 1920, "height": 1080, "fps": 30.0}), \
+                patch("media.audio.probe_embedded_subtitle_streams",
+                      return_value={"streams": [{"index": 2, "codec_name": "mov_text", "language": "zh"}], "reason": None}):
+            result = audit_audio_qa("/tmp/fake.mp4")
+        self.assertEqual(result["status"], "passed")
+        self.assertTrue(result["subtitle_track"]["embedded"])
+        self.assertEqual(result["subtitle_track"]["embedded_stream_count"], 1)
+        self.assertEqual(result["subtitle_track"]["embedded_codecs"], ["mov_text"])
+        self.assertNotIn(
+            "subtitle_track_missing",
+            [item["code"] for item in result["findings"]],
+        )
+
+    def test_mini_story_muxes_subtitles_into_main_and_shorts(self):
+        import inspect
+
+        import build_minimal_story
+
+        source = inspect.getsource(build_minimal_story)
+        self.assertIn('embed_subtitle_track("story_main.mp4", ass_path)', source)
+        self.assertIn('embed_subtitle_track("story_short.mp4", short_ass_path)', source)
 
     def test_audio_qa_without_media_is_not_checked_not_passed(self):
         from media.audio import audit_audio_qa
