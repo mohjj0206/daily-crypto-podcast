@@ -12,6 +12,7 @@ on:
           - 'EP01｜加密貨幣之王'
           - 'EP02｜比特幣從頭學'
           - 'EP03｜下一輪財富浪潮'
+          - 'EP04｜比特幣標準'
       target_minutes:
         description: '製作目標片長（分鐘；每集 15–20 分鐘，超過 20 分鐘走拆集邏輯）'
         required: true
