@@ -27,6 +27,17 @@ class VisualQuality2Tests(unittest.TestCase):
         self.assertEqual(result["status"], "passed")
         self.assertEqual(result["event_count"], 1)
 
+    def test_accepts_daily_renderer_bottom_center_anchor_at_1062(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "captions.ass"
+            path.write_text(_ass([
+                r"Dialogue: 0,0:00:01.00,0:00:02.00,Default,,0,0,0,,{\\an2\\q2\\pos(960,1062)}每日主片字幕"
+            ]), encoding="utf-8")
+            result = inspect_ass(path)
+        self.assertEqual(result["status"], "passed")
+        self.assertEqual(result["event_count"], 1)
+        self.assertEqual(result["errors"], [])
+
     def test_rejects_overlapping_caption_events(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "captions.ass"
