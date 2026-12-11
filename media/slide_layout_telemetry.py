@@ -179,7 +179,7 @@ def build_revideo_text_layout(scene, slide_index):
             label = _chart_axis_label(point.get("label") or ("項目 " + str(index + 1)))
             value = _clean(point.get("display") or point.get("value"))[:24]
             add("chart_label_value", label + "\n" + value,
-                x, 275, gap - 12, 80, 20, "#f7f8fa", "#080b12", "native_canvas", 700)
+                x, 275, gap - 12, 90, 26, "#f7f8fa", "#080b12", "native_canvas", 700)
     elif ("comparison" in layout or "versus" in layout) and "bar" not in layout:
         for role, x, heading, values, fallback in (
             ("comparison_left", -430, scene.get("leftTitle") or "支持因素", scene.get("left") or [], "目前可確認的支持因素"),
@@ -238,7 +238,7 @@ def build_revideo_text_layout(scene, slide_index):
             heading = item.get("label") or item.get("title") or item.get("value") or item.get("detail") or "關鍵數據"
             detail = "\n".join(_clean(value) for value in (item.get("value"), item.get("detail")) if _clean(value)) if has_heading else ""
             text = "\n".join(value for value in (_clean(heading), detail) if value)
-            size = 23 if len(text) > 104 else 25 if len(text) > 82 else 28 if len(text) > 60 else 32
+            size = 26 if len(text) > 104 else 28 if len(text) > 82 else 30 if len(text) > 60 else 34
             add("metric_card", text, x, 35, width - 48, 290, size)
     elif "evidence" in layout or "news" in layout:
         quote = _clean(scene.get("quote") or scene.get("title"))[:170]
