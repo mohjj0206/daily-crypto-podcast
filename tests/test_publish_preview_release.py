@@ -62,7 +62,9 @@ class PublishPreviewReleaseTests(unittest.TestCase):
             create = calls[1][0]
             self.assertEqual(create[:4], ["gh", "release", "create", "latest-preview-daily"])
             self.assertIn("每日晨報 Preview", create)
-            self.assertIn("Pipeline: daily\nRun: https://github.com/mohjj0206/daily-crypto-podcast/actions/runs/123456\nCommit: abc123", create)
+            notes = create[create.index("--notes") + 1]
+            self.assertIn("Pipeline: daily\nRun: https://github.com/mohjj0206/daily-crypto-podcast/actions/runs/123456\nCommit: abc123", notes)
+            self.assertNotIn("\\n", notes)
 
     def test_story_and_tutorial_keep_separate_release_profiles(self):
         cases = (
@@ -89,7 +91,14 @@ class PublishPreviewReleaseTests(unittest.TestCase):
                     [Path(asset).name for asset in uploader.call_args.args[1]],
                     [main_name, short_name],
                 )
-                self.assertEqual(len(calls), 1)
+                # An existing Release is no longer left stale: its notes are
+                # refreshed to the current run before assets are uploaded.
+                self.assertEqual(len(calls), 2)
+                edit = calls[1][0]
+                self.assertEqual(edit[:4], ["gh", "release", "edit", tag])
+                notes = edit[edit.index("--notes") + 1]
+                self.assertIn("actions/runs/123456", notes)
+                self.assertNotIn("\\n", notes)
 
     def test_missing_required_main_skips_release_creation_and_upload(self):
         with tempfile.TemporaryDirectory() as directory:
