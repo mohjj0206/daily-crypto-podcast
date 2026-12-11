@@ -66,6 +66,12 @@ _EXPLICIT_SCENE_ALTERNATIVES = (
      ("stablecoin reserve audit", "financial compliance office")),
     ({"fee", "staking", "validator", "gas", "burn", "費用", "質押", "驗證者"},
      ("blockchain validator staking", "network transaction fees")),
+    # 統計／常態分佈（Z-Score）：「curve + monitor」這類詞會被 Pixabay 解讀成
+    # 心電圖監測儀，必須補上 bell curve／normal distribution 這種具辨識度
+    # 的查詢，否則整幕只剩醫療畫面或交易螢幕。
+    ({"bell", "curve", "statistics", "statistic", "deviation", "distribution",
+      "normal", "z-score", "zscore", "standard", "標準差", "常態", "鐘形", "統計"},
+     ("normal distribution bell curve chart", "statistics data graph")),
 )
 
 _STOP = {
@@ -322,9 +328,14 @@ def score_metadata_relevance(hit, query):
 
 # ── 素材編輯器同款關鍵字評分 ───────────────────────────────
 # 規則逐字對齊 docs/book-deep-dive-editor/index.html 的 dispatchAutoCuration
-# （Mini Story 自動補齊）：候選池是整個共用素材庫；haystack 為
-# title + tags + search_query + keywords + creator；每個建議詞完整命中 +4、
-# 每個 ≥4 字元單詞命中 +1；最高分 ≥2 接受；授權檢查由呼叫端負責。
+# （Mini Story 自動補齊），只有一點不同：haystack 不含 search_query。
+# 編輯器裡 search_query 是人工搜尋時輸入的查詢（人工策展訊號）；程式端
+# search_query 是當初從 Pixabay 撈到這筆素材用的查詢——把它放進 haystack
+# 會讓素材自我認證（「我是被這個查詢找到的，所以我符合這個查詢」）：
+# MVRV 一集的心電圖影片就是這樣以 9 分通過（完整詞組 +4 與三個單詞分
+# 全來自它自己的 search_query），明明標題／標籤一個查詢詞都沒有。
+# 因此程式端 haystack 只用 title + tags + keywords + creator；完整詞組
+# +4、每個 ≥4 字元單詞 +1；最高分 ≥2 接受；授權檢查由呼叫端負責。
 # 完全不用 CLIP。程式端過去用 OpenCLIP 硬門檻 0.22 當接受條件，但實測
 # 影像素材的 CLIP 相似度分佈多半落在門檻之下（MVRV 一集 42 個候選被擋
 # 33 個、平均 0.1788），導致半支影片只剩原生底圖；編輯器手動使用時卻
@@ -455,7 +466,11 @@ def _editor_terms(terms):
 
 
 def _editor_haystack(asset):
-    """The editor's match surface: title/tags/search_query/keywords/creator."""
+    """程式端比對面：title/tags/keywords/creator，不含 search_query。
+
+    編輯器原規則含 search_query，但那是人工搜尋輸入；程式端儲存的
+    search_query 是當初撈到素材用的查詢，放進來會自我認證（見上註解）。
+    """
     asset = asset or {}
     keywords = asset.get("keywords")
     if isinstance(keywords, (list, tuple, set)):
@@ -463,11 +478,43 @@ def _editor_haystack(asset):
     parts = [
         asset.get("title") or "",
         asset.get("tags") or "",
-        asset.get("search_query") or "",
         keywords or "",
         asset.get("creator") or "",
     ]
     return " ".join(str(part) for part in parts).lower()
+
+
+# 醫療領域詞彙：心電圖、手術、住院等畫面出現在財經影片永遠是錯配。
+# 只有在場景本身不含任何醫療詞時才否決（醫療主題的書／節目不受影響）。
+MEDICAL_DOMAIN_TERMS = frozenset({
+    "ecg", "ekg", "electrocardiogram", "electrocardiograph", "cardiology",
+    "cardiac", "cardiologist", "heartbeat", "heart-rhythm", "heart rhythm",
+    "hospital", "medical", "healthcare", "clinical", "diagnostics",
+    "diagnostic", "patient", "doctor", "nurse", "surgery", "surgical",
+    "stethoscope", "x-ray", "xray", "mri", "ultrasound", "ambulance",
+    "pharmacy", "vaccine", "vaccination", "disease", "illness", "therapy",
+    "treatment", "medicine", "medicinal", "physician", "clinic",
+})
+
+
+def asset_has_medical_domain(asset):
+    """標題／標籤是否明顯屬於醫療領域（至少兩個醫療詞，避免誤殺）。"""
+    asset = asset or {}
+    text = " ".join([
+        str(asset.get("title") or ""),
+        str(asset.get("tags") or ""),
+    ]).lower()
+    words = set(re.findall(r"[a-z0-9][a-z0-9\-]*", text))
+    return len(words & MEDICAL_DOMAIN_TERMS) >= 2
+
+
+def query_has_medical_domain(query, terms=None):
+    """查詢或編輯器建議詞是否本身就是醫療主題。"""
+    texts = [str(query or "")]
+    texts.extend(str(term or "") for term in (terms or []))
+    joined = " ".join(texts).lower()
+    words = set(re.findall(r"[a-z0-9][a-z0-9\-]*", joined))
+    return bool(words & MEDICAL_DOMAIN_TERMS)
 
 
 def score_editor_keyword_match(asset, terms):
