@@ -104,7 +104,7 @@ def _extract_transcript_act_sections(material):
     current_title = None
     has_dialogue = False
     heading_re = re.compile(
-        r"^【?(第[一二三四五六七八九十百零〇\\d]+[幕章][：:｜|].+?)(?:】)?$"
+        r"^【?(第[一二三四五六七八九十百零〇\d]+[幕章][：:｜|].+?)(?:】)?$"
     )
 
     def flush():
