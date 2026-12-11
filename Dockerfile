@@ -31,7 +31,7 @@ RUN apt-get update \
     && apt-get update \
     && apt-get install -y --no-install-recommends \
        bash ca-certificates curl ffmpeg fonts-noto-cjk git gh openssl nodejs \
-       build-essential nscd pkg-config tesseract-ocr tesseract-ocr-chi-tra tesseract-ocr-eng \
+       build-essential nscd pkg-config \
     && npm install --global @github/copilot \
     # Revideo's vite-plugin resolves mp4-wasm from its own package ancestry.
     # Install it as a direct global dependency alongside the Revideo packages,
