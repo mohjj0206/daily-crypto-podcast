@@ -27,9 +27,9 @@
       "start_seconds": null,
       "source_start_seconds": 0,
       "source_end_seconds": null,
-      "position": "right",
+      "position": "left",
       "fit": "contain",
-      "motion": "evidence",
+      "motion": "comparison",
       "use_as_thumbnail": false,
       "_preview_is_image": true,
       "thumbnail_url": "blob:https://mohjj0206.github.io/c99fbee0-65c2-43e0-83cd-5f4a5daa1b41",
@@ -60,7 +60,7 @@
       "start_seconds": null,
       "source_start_seconds": 0,
       "source_end_seconds": null,
-      "position": "right",
+      "position": "left",
       "fit": "contain",
       "motion": "focus",
       "_preview_is_image": true
@@ -90,7 +90,7 @@
       "start_seconds": null,
       "source_start_seconds": 0,
       "source_end_seconds": null,
-      "position": "right",
+      "position": "left",
       "fit": "contain",
       "motion": "focus",
       "_preview_is_image": true
@@ -120,7 +120,7 @@
       "start_seconds": null,
       "source_start_seconds": 0,
       "source_end_seconds": null,
-      "position": "right",
+      "position": "left",
       "fit": "contain",
       "motion": "evidence",
       "_preview_is_image": true
@@ -150,9 +150,9 @@
       "start_seconds": null,
       "source_start_seconds": 0,
       "source_end_seconds": null,
-      "position": "right",
+      "position": "left",
       "fit": "contain",
-      "motion": "focus",
+      "motion": "comparison",
       "_preview_is_image": true
     },
     {
@@ -242,7 +242,7 @@
       "source_end_seconds": null,
       "position": "right",
       "fit": "contain",
-      "motion": "focus",
+      "motion": "evidence",
       "_preview_is_image": true
     },
     {
@@ -270,7 +270,7 @@
       "start_seconds": null,
       "source_start_seconds": 0,
       "source_end_seconds": null,
-      "position": "right",
+      "position": "left",
       "fit": "contain",
       "motion": "evidence",
       "_preview_is_image": true
@@ -300,7 +300,7 @@
       "start_seconds": null,
       "source_start_seconds": 0,
       "source_end_seconds": null,
-      "position": "right",
+      "position": "left",
       "fit": "contain",
       "motion": "focus",
       "_preview_is_image": true
@@ -330,7 +330,7 @@
       "start_seconds": null,
       "source_start_seconds": 0,
       "source_end_seconds": null,
-      "position": "right",
+      "position": "left",
       "fit": "contain",
       "motion": "focus",
       "_preview_is_image": true
@@ -422,7 +422,7 @@
       "source_end_seconds": null,
       "position": "right",
       "fit": "contain",
-      "motion": "evidence",
+      "motion": "focus",
       "_preview_is_image": true
     },
     {
@@ -452,7 +452,7 @@
       "source_end_seconds": null,
       "position": "right",
       "fit": "contain",
-      "motion": "focus",
+      "motion": "process",
       "_preview_is_image": true
     },
     {
@@ -482,7 +482,7 @@
       "source_end_seconds": null,
       "position": "right",
       "fit": "contain",
-      "motion": "evidence",
+      "motion": "focus",
       "_preview_is_image": true
     },
     {
@@ -570,9 +570,9 @@
       "start_seconds": null,
       "source_start_seconds": 0,
       "source_end_seconds": null,
-      "position": "right",
+      "position": "left",
       "fit": "contain",
-      "motion": "evidence",
+      "motion": "data",
       "_preview_is_image": true
     },
     {
@@ -600,9 +600,9 @@
       "start_seconds": null,
       "source_start_seconds": 0,
       "source_end_seconds": null,
-      "position": "right",
+      "position": "left",
       "fit": "contain",
-      "motion": "focus",
+      "motion": "evidence",
       "_preview_is_image": true
     },
     {
@@ -630,9 +630,9 @@
       "start_seconds": null,
       "source_start_seconds": 0,
       "source_end_seconds": null,
-      "position": "right",
+      "position": "left",
       "fit": "contain",
-      "motion": "focus",
+      "motion": "evidence",
       "_preview_is_image": true
     },
     {
@@ -660,7 +660,7 @@
       "start_seconds": null,
       "source_start_seconds": 0,
       "source_end_seconds": null,
-      "position": "right",
+      "position": "left",
       "fit": "contain",
       "motion": "focus",
       "_preview_is_image": true
@@ -690,9 +690,9 @@
       "start_seconds": null,
       "source_start_seconds": 0,
       "source_end_seconds": null,
-      "position": "right",
+      "position": "left",
       "fit": "contain",
-      "motion": "evidence",
+      "motion": "timeline",
       "_preview_is_image": true
     },
     {
@@ -720,9 +720,9 @@
       "start_seconds": null,
       "source_start_seconds": 0,
       "source_end_seconds": null,
-      "position": "right",
+      "position": "left",
       "fit": "contain",
-      "motion": "focus",
+      "motion": "evidence",
       "_preview_is_image": true
     }
   ]
