@@ -674,6 +674,7 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
                 "empty_required_content": text_layout.get("empty_required_content") or [],
                 "overlap_count": text_layout.get("overlap_count", 0),
                 "overflow_findings": text_layout.get("overflow_findings") or [],
+                "small_text_count": text_layout.get("small_text_count", 0),
                 "low_contrast_count": text_layout.get("low_contrast_count", 0),
                 "unknown_contrast_count": text_layout.get("unknown_contrast_count", 0),
             }, ensure_ascii=False)
@@ -732,8 +733,7 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
     }
     if audit_path:
         with open(audit_path, "a", encoding="utf-8") as audit_file:
-            audit_file.write(json.dumps(audit, ensure_ascii=False) + "
-")
+            audit_file.write(json.dumps(audit, ensure_ascii=False) + "\n")
         summary = append_layout_summary(audit_path, text_layout)
         if summary is not None:
             record_stage("slide_layout_cross_scene_summary", 0,
