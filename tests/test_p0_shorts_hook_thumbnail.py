@@ -160,6 +160,33 @@ class HookCardTests(unittest.TestCase):
         self.assertIn("hook_card_title(intro_topic)", source)
         self.assertIn("box_width_ratio=0.40, box_height_ratio=0.62", source)
 
+    def test_mini_story_intro_uses_hook_card_before_brand_animation(self):
+        from pathlib import Path
+
+        source = Path("build_minimal_story.py").read_text(encoding="utf-8")
+        self.assertIn("render_intro_with_hook_card(", source)
+        # Hook title comes from the draft opening's first slide headline, so
+        # the viewer learns the topic in the first 3 seconds; the brand card
+        # itself is untouched and total intro length is unchanged.
+        self.assertIn('hook_title=hook_title', source)
+        self.assertIn('pages[0].get("big")', source)
+        self.assertIn("duration=intro_animation_duration", source)
+
+    def test_mini_story_hook_card_renders_the_mvrv_opening_line(self):
+        if not os.path.isfile(DEJAVU):
+            self.skipTest("DejaVu test font unavailable")
+        with tempfile.TemporaryDirectory() as directory:
+            output = os.path.join(directory, "hook.png")
+            _, audit = create_hook_card_frame(
+                1920, 1080, lambda: DEJAVU,
+                title="先分清楚：MVRV 是溫度計，不是水晶球",
+                stat_line="MVRV 估值溫度計：市值除以實現市值，到底在量什麼？",
+                output_path=output,
+            )
+            self.assertTrue(os.path.isfile(output))
+            self.assertEqual(audit["title"], "先分清楚：MVRV 是溫度計，不是水晶球")
+            self.assertGreaterEqual(audit["title_font_size"], 130)
+
 
 class ThumbnailReadabilityTests(unittest.TestCase):
     def test_long_fragment_hook_falls_back_to_a_complete_data_sentence(self):
