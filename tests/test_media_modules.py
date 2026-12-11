@@ -513,6 +513,10 @@ class BrandingModuleTests(unittest.TestCase):
         tutorial = Path("media/tutorial_assets.py").read_text(encoding="utf-8")
         for source in (daily, special, tutorial):
             self.assertIn("prepare_intro_audio", source)
+        # P0：Daily 片頭改走共用 Hook 卡（內部仍呼叫 render_intro_video），
+        # 其餘節目維持直接呼叫 render_intro_video。
+        self.assertIn("render_intro_with_hook_card", daily)
+        for source in (special, tutorial):
             self.assertIn("render_intro_video", source)
 
 
