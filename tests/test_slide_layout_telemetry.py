@@ -14,7 +14,7 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
             "top_band": (0, 220, 1500, 170),
             "lower_band": (0, 220, 1500, 150),
             "inset": (-540, 40, 650, 360),
-            "full_bleed": (-600, 175, 1040, 200),
+            "full_bleed": (-300, 175, 1040, 240),
         }
         for composition, (x, y, width, height) in expected.items():
             with self.subTest(composition=composition):
@@ -31,6 +31,29 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
                 self.assertEqual(caption["font_size"], 36)
                 self.assertEqual(caption["background_color"], "rgba(5,12,23,0.97)")
                 self.assertEqual(caption["contrast_status"], "pass")
+
+    def test_full_bleed_broll_caption_fits_four_lines_inside_canvas(self):
+        caption_text = (
+            "以華爾街投資人的視角；將比特幣放進貨幣歷史；技術運作；"
+            "機構採用；期貨與 ETF；投資起步及風險管理的脈絡中；"
+            "以書中觀點為入口；另行更新 2026 年量子密碼學安全議題"
+        )
+        result = build_revideo_text_layout({
+            "title": "EP02",
+            "layout": "timeline_steps",
+            "mediaRole": "broll",
+            "mediaComposition": "full_bleed",
+            "body": caption_text,
+        }, 1)
+        caption = next(item for item in result["elements"] if item["role"] == "media_caption")
+        bounds = caption["bounds_px"]
+        self.assertEqual(caption["coordinates_px"]["x"], 660)
+        self.assertEqual(caption["coordinates_px"]["height"], 240)
+        self.assertGreaterEqual(bounds["left"], 0)
+        self.assertLessEqual(bounds["right"], 1920)
+        self.assertLessEqual(bounds["bottom"], 864)
+        self.assertEqual(_estimate_wrapped_lines(caption_text, 970, 36), 4)
+        self.assertEqual(result["overflow_findings"], [])
 
     def test_records_each_text_element_style_color_coordinates_and_contrast(self):
         scene = {
