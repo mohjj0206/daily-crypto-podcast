@@ -17,8 +17,14 @@ def _ass_seconds(value):
     return hours * 3600 + minutes * 60 + seconds + centiseconds / 100
 
 
-def inspect_ass(path, *, min_y_ratio=0.78, max_y_ratio=0.97):
-    """Reject overlapping captions, malformed timing, and subtitle anchors outside safe area."""
+def inspect_ass(path, *, min_y_ratio=0.78, max_y_ratio=0.99):
+    """Reject overlapping captions, malformed timing, and subtitle anchors outside safe area.
+
+    ASS \\pos coordinates identify the alignment anchor, not the glyph's visual
+    center. The daily renderer uses bottom-center alignment at y=1062/1080;
+    allowing the anchor through 99% preserves its 18px bottom inset while
+    still rejecting anchors at or beyond the frame edge.
+    """
     source = Path(path).read_text(encoding="utf-8-sig")
     width_match = re.search(r"(?im)^PlayResX:\s*(\d+)", source)
     height_match = re.search(r"(?im)^PlayResY:\s*(\d+)", source)
