@@ -2,6 +2,61 @@
 
 import os
 import re
+
+# 主品牌統一為幣看深潛；縮圖主標最多 5 個大字。
+BRAND_NAME = "幣看深潛"
+THUMB_MAIN_TITLE_MAX_CHARS = 5
+
+
+def truncate_thumb_main_title(text, max_chars=THUMB_MAIN_TITLE_MAX_CHARS):
+    """強制縮圖主標最多 max_chars 個大字；超過就截斷並記錄（不靜默通過）。"""
+    raw = re.sub(r"\s+", " ", str(text or "")).strip()
+    if len(raw) <= max_chars:
+        return raw, False
+    truncated = raw[:max_chars]
+    print(
+        f"[Thumbnail] 縮圖主標 {len(raw)} 字超過 {max_chars} 字上限，"
+        f"已截斷為「{truncated}」；請改用更短的主標。"
+    )
+    return truncated, True
+
+
+def validate_thumb_mobile_readability(image, hook=None):
+    """用 mobile_thumb_preview（360px）做手機預覽可讀檢查。
+
+    不通過就回傳 ok=False 與原因，不靜默通過。檢查項目：360px 預覽可產出、
+    封面尺寸不小於 1280x720、縮圖主標不超過 5 字且不為空。
+    """
+    reasons = []
+    try:
+        preview = mobile_thumb_preview(image)
+    except Exception as error:
+        return {
+            "ok": False, "preview_width": None, "preview_height": None,
+            "hook_chars": None, "reasons": [f"手機預覽縮圖失敗：{error}"],
+        }
+    width, height = image.size
+    if width < 1280 or height < 720:
+        reasons.append(f"封面尺寸 {width}x{height}，小於建議 1280x720")
+    hook_chars = None
+    if hook is not None:
+        hook_text = re.sub(r"\s+", " ", str(hook or "")).strip()
+        hook_chars = len(hook_text)
+        if not hook_text:
+            reasons.append("縮圖主標為空")
+        elif hook_chars > THUMB_MAIN_TITLE_MAX_CHARS:
+            reasons.append(
+                f"縮圖主標 {hook_chars} 字，超過 {THUMB_MAIN_TITLE_MAX_CHARS} 字上限"
+            )
+    return {
+        "ok": not reasons,
+        "preview_width": preview.size[0],
+        "preview_height": preview.size[1],
+        "hook_chars": hook_chars,
+        "reasons": reasons,
+    }
+
+
 def split_thumb_title(text, font, draw, max_width, max_lines=3):
     """Wrap the complete title by measured pixel width; never discard trailing text."""
     raw = re.sub(r"\s+", " ", str(text or "")).strip()
@@ -33,6 +88,38 @@ def _fit_cjk_hook(text, fallback):
     return fallback
 
 
+def _data_thumb_hook(mdata):
+    """市場數據兜底標題：編輯主題被截到剩片段時，改用可驗證的數據講一句完整話。"""
+    mdata = mdata if isinstance(mdata, dict) else {}
+    fng_num = mdata.get("fng_num")
+    btc_pct = mdata.get("btc_pct")
+    if isinstance(fng_num, (int, float)) and fng_num <= 10:
+        mood = f"極度恐慌FNG{int(fng_num)}"
+    elif isinstance(fng_num, (int, float)) and fng_num >= 90:
+        mood = f"極度貪婪FNG{int(fng_num)}"
+    else:
+        return None
+    if isinstance(btc_pct, (int, float)):
+        direction = "BTC下跌" if btc_pct < 0 else "BTC上漲" if btc_pct > 0 else "BTC震盪"
+        return mood + direction
+    return mood
+
+
+def _clause_thumb_hook(title, max_len=16):
+    """從標題取第一個 8-16 字的完整子句；子句本身就是完整意思，不會截到一半。"""
+    raw = re.sub(r"\s+", " ", str(title or "")).strip()
+    if not raw:
+        return None
+    for clause in re.split(r"[，。！？、；：]", raw):
+        compact = "".join(
+            char for char in clause
+            if char.isalnum() or 0x3400 <= ord(char) <= 0x9fff
+        )
+        if 8 <= len(compact) <= max_len:
+            return compact
+    return None
+
+
 def _daily_thumb_hook(mdata, sdata):
     """Use this episode's editorial subject; market figures belong in fixed badges."""
     sdata = sdata if isinstance(sdata, dict) else {}
@@ -58,16 +145,51 @@ def _daily_thumb_hook(mdata, sdata):
                 char for char in title
                 if char.isalnum() or 0x3400 <= ord(char) <= 0x9fff
             )
-            if len(compact) > 16:
-                compact = compact[:16]
-            if len(compact) >= 5:
+            if 5 <= len(compact) <= 16:
                 return compact
+            if len(compact) < 5:
+                continue
+            # P0：超過 16 字不直接砍到一半。先找完整子句；找不到就改用數據兜底，
+            # 不要讓「在極度恐慌FNG 5與近30日現貨」這種沒結論的片段上線。
+            clause = _clause_thumb_hook(title)
+            if clause:
+                return clause
+            data_hook = _data_thumb_hook(mdata)
+            if data_hook:
+                return data_hook
+            return compact[:12]
     return "今天市場在怕什麼？"
 
 
-def _draw_impact_thumb(image, hook, badges, avatar_box, get_system_font_path, background_path=None):
+def build_daily_thumb_bottom_stats(price_text, pct_text, fng_num):
+    """P0：封面底部橫條的數據。只留一個最大數字徽章（BTC 現價），其餘兩項
+    （24H 漲跌、恐慌貪婪）改為橫條裡的一般文字，不再各占一個右側徽章。"""
+    stats = [(f"BTC {price_text}", "#0f766e", True)]
+    stats.append((f"24H {pct_text}", "#475569", False))
+    if isinstance(fng_num, (int, float)):
+        stats.append((f"恐慌貪婪 {int(fng_num)}", "#0369a1", False))
+    else:
+        stats.append(("恐慌貪婪 資料未取得", "#475569", False))
+    return stats
+
+
+def mobile_thumb_preview(image, width=360):
+    """P0：把封面縮到 360px 手機寬度做實測，發布前先看小縮圖讀不讀得到。"""
+    from PIL import Image
+
+    source_width, source_height = image.size
+    if source_width <= 0 or source_height <= 0:
+        raise ValueError("封面尺寸必須大於 0。")
+    height = max(1, round(source_height * width / source_width))
+    return image.resize((int(width), height), Image.LANCZOS)
+
+
+def _draw_impact_thumb(image, hook, badges, avatar_box, get_system_font_path, background_path=None, bottom_stats=None):
     from PIL import Image, ImageDraw, ImageFont, ImageOps
     import subprocess
+
+    # 縮圖主標強制最多 5 個大字：超過就截斷並記錄，不讓長標題上線。
+    hook, _thumb_truncated = truncate_thumb_main_title(hook)
 
     draw = ImageDraw.Draw(image)
     width, height = image.size
@@ -166,6 +288,45 @@ def _draw_impact_thumb(image, hook, badges, avatar_box, get_system_font_path, ba
             label, font=font, fill="#ffffff",
         )
         badge_y += badge_height + badge_gap
+    # P0：右側徽章欄改到底部橫條。只留一個最大數字徽章，其餘數據放橫條，
+    # 徽章不再疊在人臉或主持人頭像上；橫條位於畫面底部，避開頭像區。
+    if bottom_stats:
+        bar_height = max(56, int(height * 0.085))
+        bar_y = height - bar_height - max(12, int(height * 0.025))
+        bar_right = width - int(width * 0.04)
+        draw.rounded_rectangle(
+            (text_x, bar_y, bar_right, bar_y + bar_height),
+            radius=18, fill="#0f172a", outline="#f59e0b", width=3,
+        )
+        cursor_x = text_x + 24
+        for index, (label, fill, prominent) in enumerate(bottom_stats):
+            if index:
+                sep_font = ImageFont.truetype(font_path, max(24, int(height * 0.038)))
+                draw.text(
+                    (cursor_x, bar_y + (bar_height - sep_font.size) // 2),
+                    "・", font=sep_font, fill="#94a3b8",
+                )
+                cursor_x += draw.textbbox((0, 0), "・", font=sep_font)[2] + 12
+            font_size = max(30, int(height * 0.05)) if prominent else max(24, int(height * 0.038))
+            font = ImageFont.truetype(font_path, font_size)
+            text = str(label or "")
+            while (
+                text
+                and draw.textbbox((0, 0), text, font=font)[2] > max(40, bar_right - cursor_x - 24)
+                and font.size > 18
+            ):
+                font = ImageFont.truetype(font_path, font.size - 2)
+            text_width = draw.textbbox((0, 0), text, font=font)[2]
+            if prominent:
+                draw.rounded_rectangle(
+                    (cursor_x - 8, bar_y + 10, cursor_x + text_width + 24, bar_y + bar_height - 10),
+                    radius=14, fill=fill,
+                )
+            draw.text(
+                (cursor_x + (8 if prominent else 0), bar_y + (bar_height - font.size) // 2),
+                text, font=font, fill="#ffffff" if prominent else "#e2e8f0",
+            )
+            cursor_x += text_width + (32 if prominent else 12)
     if avatar_box and not background_applied and os.path.exists("avatar.png"):
         left, top, box_w, box_h = avatar_box
         with Image.open("avatar.png") as avatar:
@@ -175,6 +336,10 @@ def _draw_impact_thumb(image, hook, badges, avatar_box, get_system_font_path, ba
             (left - 8, top - 8, left + box_w + 8, top + box_h + 8),
             radius=28, outline="#f59e0b", width=8,
         )
+    # 成圖後跑一次手機預覽可讀檢查；不通過只記錄警告，不靜默通過。
+    readability = validate_thumb_mobile_readability(image, hook)
+    if not readability["ok"]:
+        print(f"[Thumbnail] 手機可讀檢查未通過：{'；'.join(readability['reasons'])}")
 
 
 
@@ -187,7 +352,7 @@ def write_tutorial_thumb(tutorial, *, presentation, get_system_font_path):
     image = Image.new("RGB", (1280, 720), "#070b14")
     _draw_impact_thumb(
         image, hook,
-        [(str(tutorial.get("ep_id") or "深潛"), "#d97706")],
+        [(str(tutorial.get("ep_id") or BRAND_NAME), "#d97706")],
         (860, 36, 360, 360) if os.path.exists("avatar.png") else None,
     )
     image.save("thumb_tutorial.jpg", "JPEG", quality=92)
