@@ -372,7 +372,11 @@ def curate_episode(episode_id: str, mode: str = AUTO_CURATE_DEFAULT_MODE, max_ne
         merged = {**generated, **old}
         # The narration and chapter coordinates always follow the current script;
         # hand-curated visual direction remains intact when its anchor still exists.
-        for field in ("episode_id", "chapter", "chapter_title", "paragraph_index", "host", "anchor_text", "narration_text"):
+        # The id must follow the current script too: without it, a paragraph that
+        # shifted by one position keeps its old id and collides with the paragraph
+        # now sitting at that position (run 48839999332: c0_p05/c8_p03/c8_p09
+        # each appeared twice in assets.json and the render hard-failed).
+        for field in ("id", "episode_id", "chapter", "chapter_title", "paragraph_index", "host", "anchor_text", "narration_text"):
             merged[field] = generated[field]
         merged_records.append(merged)
     plan = {
@@ -453,6 +457,40 @@ def curate_episode(episode_id: str, mode: str = AUTO_CURATE_DEFAULT_MODE, max_ne
         media_type = str(record.get("media_type") or "")
         duration = min(8.0, float(record.get("duration_seconds") or 8.0)) if media_type == "video" else 8.0
         asset_id = re.sub(r"[^a-zA-Z0-9_-]", "_", str(item.get("id") or "auto_asset"))[:56]
+        # A re-curation after a script edit can reuse an id that an older auto
+        # entry still holds (paragraph shifted, anchor changed). Never append a
+        # second entry with the same id: the render hard-fails on duplicate ids
+        # (run 48839999332). Keep the older auto entry under its current
+        # positional id so its media binding survives; a manual entry's id is
+        # never touched, so the new auto entry takes a suffixed id instead.
+        existing_same_id = next(
+            (existing for existing in entries if str(existing.get("id") or "") == asset_id),
+            None,
+        )
+        if existing_same_id is not None:
+            if existing_same_id.get("auto_generated"):
+                old_chapter = existing_same_id.get("chapter")
+                old_paragraph = existing_same_id.get("paragraph_index")
+                if isinstance(old_chapter, int) and isinstance(old_paragraph, int):
+                    renamed = f"{episode_id}_c{old_chapter}_p{old_paragraph:02d}"
+                else:
+                    renamed = asset_id
+                taken_ids = {str(existing.get("id") or "") for existing in entries}
+                candidate = renamed
+                suffix = 2
+                while candidate in taken_ids:
+                    candidate = f"{renamed}-{suffix}"
+                    suffix += 1
+                existing_same_id["id"] = candidate
+                print(f"[Asset Curation] 自動素材 {asset_id} 已由新錨點取代，舊筆改名為 {candidate}（段落位移）")
+            else:
+                taken_ids = {str(existing.get("id") or "") for existing in entries}
+                candidate = asset_id
+                suffix = 2
+                while candidate in taken_ids:
+                    candidate = f"{asset_id}-{suffix}"
+                    suffix += 1
+                asset_id = candidate
         entry = {
             "id": asset_id,
             "type": "other",
