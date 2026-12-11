@@ -104,6 +104,15 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_
         steps = lines
     if not events and "timeline" in layout:
         events = steps
+    if "process" in layout and steps:
+        # 流程卡片直接用 scene.steps 渲染，不走疊層計畫的密度上限：
+        # 總覽頁曾一次出現 6 個數字（日期＋EP02＋冷熱區間）。同一規則套到
+        # steps（標題先計、依序保留、超標整列捨去），數字仍留在口播裡。
+        # 同時最多 3 張卡片：4 張時卡寬 370px、42px 下標題只剩約 6 字一行，
+        # 流程句一定被截斷；3 張卡寬 470px，標題可用 3 行才放得下。
+        from media.slide_overlay_plan import cap_process_steps
+        title_text = scene.get("title") or scene.get("big") or scene.get("chapter_title") or ""
+        steps = cap_process_steps(title_text, steps)
     left = (
         design.get("left_points") or design.get("left") or scene.get("left_points")
         or ([scene.get("compare_positive")] if scene.get("compare_positive") else [])
@@ -175,7 +184,7 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_
         "supporting": _items(supporting_source, 4),
         "cards": _items(cards),
         "chart": _chart_payload(scene.get("chart")),
-        "steps": _items(steps),
+        "steps": _items(steps, 3),
         "events": _items(events),
         "left": [_text(item, 90) for item in left[:3]] if isinstance(left, list) else [],
         "right": [_text(item, 90) for item in right[:3]] if isinstance(right, list) else [],
