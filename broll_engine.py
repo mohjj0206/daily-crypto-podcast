@@ -21,11 +21,14 @@ from functools import wraps
 import media_asset_library
 from media.broll_query import (
     EDITOR_GENERIC_TERMS,
+    asset_has_grocery_domain,
     asset_has_medical_domain,
     build_search_queries,
+    query_has_grocery_domain,
     query_has_medical_domain,
     score_editor_keyword_match,
     score_metadata_relevance,
+    statistics_evidence_missing,
     suggested_editor_keywords,
 )
 from media.broll_visual_relevance import score_video_relevance, is_video_score_cached
@@ -903,8 +906,21 @@ def _editor_keyword_decision(fields, query, visual=None, terms=None):
         asset_has_medical_domain(fields)
         and not query_has_medical_domain(query, terms)
     )
+    # 超市領域錯配否決：supermarket 購物車畫面是 market 一詞多義誤配
+    #（Pixabay 47600、47601），同樣只在場景本身不含超市詞時否決。
+    grocery_mismatch = (
+        asset_has_grocery_domain(fields)
+        and not query_has_grocery_domain(query, terms)
+    )
+    # 統計證據缺失否決：場景明確要求鐘形曲線／統計圖表時，藍色抽象背景
+    #（Pixabay 45902、45903）只有 data 一詞、沒有任何統計證據，不得入選。
+    statistics_mismatch = statistics_evidence_missing(fields, query, terms)
     if medical_mismatch:
         reason = "medical_domain_mismatch"
+    elif grocery_mismatch:
+        reason = "grocery_domain_mismatch"
+    elif statistics_mismatch:
+        reason = "statistics_evidence_missing"
     elif direction_mismatch:
         reason = "direction_mismatch"
     elif not keyword.get("accepted"):
@@ -920,6 +936,8 @@ def _editor_keyword_decision(fields, query, visual=None, terms=None):
         "clip_score": clip_score,
         "direction_mismatch": direction_mismatch,
         "medical_mismatch": medical_mismatch,
+        "grocery_mismatch": grocery_mismatch,
+        "statistics_mismatch": statistics_mismatch,
         "reason": reason,
     }
 
