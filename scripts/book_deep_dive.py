@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import queue
 import re
@@ -1444,13 +1445,19 @@ def _materialize_pixabay_assets(package: dict, workspace: Path) -> list[dict]:
             )
     return downloads
 
-def _shared_renderer_contract(research: dict) -> dict:
-    """Pass each book's narration limits into the shared Mini Story parser and TTS engine."""
+def _shared_renderer_contract(research: dict, *, min_chars: int | None = None) -> dict:
+    """Pass each book's narration limits into the shared Mini Story parser and TTS engine.
+
+    min_chars overrides the full-episode minimum: a split part only carries its
+    own share of the episode, so render() passes a proportional share here.
+    Without an override the full-episode minimum applies (single-part episodes).
+    """
     policy = (research or {}).get("editorial_policy") or {}
     narration = policy.get("narration_target_chars") or {}
     accepted = policy.get("accepted_duration_minutes") or {}
     is_legacy_ep01 = str((research or {}).get("episode_id") or "") == "crypto_king"
-    minimum = TARGET_MIN_CHARS if is_legacy_ep01 else int(narration.get("min") or TARGET_MIN_CHARS)
+    full_minimum = TARGET_MIN_CHARS if is_legacy_ep01 else int(narration.get("min") or TARGET_MIN_CHARS)
+    minimum = int(min_chars) if min_chars is not None else full_minimum
     maximum = 100000  # Technical parser guard only; no editorial upper limit.
     max_minutes = accepted.get("max")
     if minimum < 500 or maximum < minimum or maximum > 100000:
@@ -1466,12 +1473,14 @@ def _shared_renderer_contract(research: dict) -> dict:
     return values
 
 
-def _render_single_part(report: dict) -> dict:
+def _render_single_part(report: dict, *, min_chars: int | None = None) -> dict:
     """用共用 Mini Story 引擎渲染一個部分。
 
     呼叫前呼叫端須先把模組全域 OUTPUT_DIR、SCRIPT_PATH、PACKAGE_PATH
     指到該部分的輸出目錄與稿件／package 檔（單集時即為全集目錄與原檔，
     行為與舊版 render() 完全相同）；渲染完畢由呼叫端還原。
+    min_chars 是該部分的口播字數下限：拆集時 render() 依該部分佔全集
+    的口播比例傳入，否則沿用全集下限。
     """
     if OUTPUT_DIR.exists():
         shutil.rmtree(OUTPUT_DIR)
@@ -1513,7 +1522,7 @@ def _render_single_part(report: dict) -> dict:
             "REVIDEO_ENABLED": "true",
             "ENABLE_YOUTUBE_UPLOAD": "false",
         })
-        env.update(_shared_renderer_contract(_read_json(RESEARCH_PATH)))
+        env.update(_shared_renderer_contract(_read_json(RESEARCH_PATH), min_chars=min_chars))
         env["PYTHONUNBUFFERED"] = "1"
         command = [sys.executable, "-u", "build_minimal_story.py"]
         started = time.monotonic()
@@ -1591,9 +1600,22 @@ def render() -> dict:
     from scripts.book_deep_dive_catalog import episode_number as catalog_episode_number
     episode_number = catalog_episode_number(EPISODE_ID)
     results: list[dict] = []
+    # 拆集時每部分只佔全集一部分口播：把全集口播下限按各部分口播佔比
+    # 拆分後傳給共用引擎，否則（上）集約 6,700 字會被全集 12,000 字下限擋下。
+    total_spoken = sum(int(part["spoken_chars"]) for part in parts)
+    full_minimum = int(
+        _shared_renderer_contract(research)["MINI_STORY_TARGET_SMALL_MIN_CHARS"]
+    )
     try:
         for part in parts:
             split = len(parts) > 1
+            if split and total_spoken > 0:
+                part_min_chars = max(
+                    500,
+                    math.ceil(full_minimum * int(part["spoken_chars"]) / total_spoken),
+                )
+            else:
+                part_min_chars = None
             part_output_dir = base_output_dir / f"part-{part['part_number']}" if split else base_output_dir
             if split:
                 part_script_path = base_output_dir / f"part-{part['part_number']}-script.txt"
@@ -1611,7 +1633,7 @@ def render() -> dict:
                 f"{part['part_title']}（約 {part['estimated_minutes']} 分鐘）"
                 + ("；仍超過 20 分鐘，需人工確認" if part.get("needs_manual_review") else "")
             )
-            qa = _render_single_part(report)
+            qa = _render_single_part(report, min_chars=part_min_chars)
             manifest = {
                 "episode_id": EPISODE_ID,
                 "part_number": part["part_number"],
