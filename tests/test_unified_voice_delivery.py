@@ -25,20 +25,24 @@ class UnifiedVoiceDeliveryTests(unittest.TestCase):
         self.assertEqual(female["primary_voice"], "cmn-TW-Wavenet-A")
 
     def test_emotion_changes_ssml_pitch_rate_and_pauses_with_uniform_audio_base(self):
-        # C 方案：audioConfig 基準統一 1.2x，情緒起伏由逐句 SSML 承擔。
+        # D 方案：audioConfig 基準統一 1.2x，情緒起伏由逐句 SSML 承擔。
         from media.tts import emotion_speaking_rate
         for tag in ("[excited]", "[serious]", "[data]", "[analytical]", "[debate]"):
             self.assertEqual(emotion_speaking_rate(f"{tag}測試", 1.2), 1.2)
+        # 單句樣本（抖動序號 0）直接對應情緒表。
+        serious = presentation.build_ssml_inner("[serious]這個風險不能忽略。")
+        self.assertIn('rate="84%"', serious)
+        self.assertIn('pitch="-5.0st"', serious)
+        debate = presentation.build_ssml_inner("[debate]難道趨勢真的反轉了嗎？")
+        self.assertIn('rate="96%"', debate)
+        self.assertIn('pitch="+5.0st"', debate)
+        excited = presentation.build_ssml_inner("[excited]市場出現超出預期的突破！")
+        self.assertIn('rate="105%"', excited)
+        self.assertIn('pitch="+6.0st"', excited)
         ssml = presentation.build_ssml_inner(
             "[serious]這個風險不能忽略。[debate]難道趨勢真的反轉了嗎？"
             "[excited]市場出現超出預期的突破！",
         )
-        self.assertIn('rate="84%"', ssml)
-        self.assertIn('rate="96%"', ssml)
-        self.assertIn('rate="105%"', ssml)
-        self.assertIn('pitch="-3.5st"', ssml)
-        self.assertIn('pitch="+4.0st"', ssml)
-        self.assertIn('pitch="+5.0st"', ssml)
         self.assertIn('<break time="360ms"/>', ssml)
         self.assertIn('<break time="100ms"/>', ssml)
         self.assertIn('<emphasis level="strong">', presentation.build_ssml_inner(
