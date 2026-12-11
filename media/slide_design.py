@@ -25,7 +25,14 @@ MIN_TITLE_FONT_PX = 48
 _NUMBER_PATTERN = re.compile(r"\$?\d[\d,]*(?:\.\d+)?%?")
 
 def count_visible_numbers(design):
-    """Count distinct numbers visible on one slide (cards, points, body text)."""
+    """Count distinct numbers visible on one slide (cards, points, body text).
+
+    Numbers drawn ON a chart (bars, range-chart boundaries, chart values)
+    are chart graphics, not slide text: a reader reads them off the graphic
+    the way they read an axis, so they do not count toward the 3-number cap.
+    A 4-zone teaching chart (e.g. MVRV cold-hot ranges) therefore keeps its
+    boundaries on the bar while the slide text stays within the cap.
+    """
     elements = design.get("visual_elements") if isinstance(design, dict) else {}
     elements = elements if isinstance(elements, dict) else {}
     texts = []
@@ -42,6 +49,8 @@ def count_visible_numbers(design):
             for field in ("label", "value", "trend", "detail"):
                 if isinstance(card.get(field), str):
                     texts.append(card[field])
+    # Deliberately NOT scanned: "chart", "range_chart", "bars" — their
+    # numbers are chart graphics (see module docstring above).
     seen = set()
     for text in texts:
         for match in _NUMBER_PATTERN.findall(text):
