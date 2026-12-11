@@ -74,6 +74,40 @@ class BookDeepDivePreflightTests(unittest.TestCase):
         self.assertEqual(renderer_audit["section_count"], 7)
         self.assertEqual(renderer_audit["slide_count"], 7)
 
+    def test_chapter_slide_points_are_excerpts_of_that_chapters_narration(self):
+        original_id = book_deep_dive.EPISODE_ID
+        try:
+            for episode_id in ("crypto_king", "crypto_politics"):
+                book_deep_dive.configure_episode(episode_id)
+                script = book_deep_dive.SCRIPT_PATH.read_text(encoding="utf-8")
+                research = book_deep_dive._read_json(book_deep_dive.RESEARCH_PATH)
+                package, _report = book_deep_dive._build_package(script, research)
+                slides = package["story"]["slides"]
+                self.assertEqual(slides[0]["chapter_title"], "書本簡介")
+                seen = set()
+                for slide in slides[1:]:
+                    with self.subTest(episode=episode_id, chapter=slide["chapter_title"]):
+                        spoken = "".join(
+                            re.sub(r"\[[A-Za-z_ -]{2,24}\]", "", turn["text"] if isinstance(turn, dict) else turn[1])
+                            for turn in slide["dialogue"]
+                        )
+                        spoken = re.sub(r"\s+", " ", spoken)
+                        lines = slide["lines"]
+                        self.assertGreaterEqual(len(lines), 2)
+                        self.assertLessEqual(len(lines), 3)
+                        # 每一幕都顯示同一句通用標語，正是「畫面重點與口播不吻合」的來源。
+                        self.assertNotIn("書中敘事 × 歷史脈絡 × 今日延伸", lines)
+                        for line in lines:
+                            self.assertLessEqual(len(line), 28)
+                            self.assertIn(line.rstrip("…"), spoken)
+                            self.assertNotIn(line, seen)
+                            seen.add(line)
+                        # 重點順序與口播順序一致，畫面才能跟著講述內容逐一點亮。
+                        positions = [spoken.index(line.rstrip("…")) for line in lines]
+                        self.assertEqual(positions, sorted(positions))
+        finally:
+            book_deep_dive.configure_episode(original_id)
+
     def test_episode_two_uses_forty_minute_book_specific_contract(self):
         original_id = book_deep_dive.EPISODE_ID
         try:

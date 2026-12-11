@@ -836,6 +836,11 @@ def render_main_story(story, production_core=None):
         reveal = distribute_reveal(
             len(page["lines"]), page_dur, reveal_segments
         )
+        # 逐句口播文字與實際 TTS 秒數（頁內時間）。Revideo 文字疊層用它把
+        # 「投影片重點」對齊到真正講到該重點的時間，並摘錄逐句口播重點；
+        # 只做摘錄與對齊，不會改寫口播內容。
+        from scripts.narration_beats import normalize_segments as _normalize_narration_segments
+        page["_narration_segments"] = _normalize_narration_segments(reveal_segments)
         page_data.append(
             {
                 "page": page,

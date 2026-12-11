@@ -354,6 +354,154 @@ class RevideoRendererTests(unittest.TestCase):
                 {"id": "right", "start_seconds": 5, "duration_seconds": 2, "position": "right"},
             ], 20)
 
+    def test_overlay_plan_is_attached_only_to_broll_and_manual_scenes(self):
+        scene = {
+            "big": "公鑰是否曝光，決定風險類型",
+            "lines": ["P2PK、P2TR：公鑰可直接在鏈上看見", "重複使用地址會增加長期暴露"],
+            "visual_direction": {"media_composition": "split_left", "narrative_role": "mechanism"},
+            "_narration_segments": [
+                {"text": "P2PK 和 P2TR 的公鑰可以直接在鏈上看見。", "start": 0.0, "duration": 9.0},
+                {"text": "重複使用地址會增加長期暴露的風險。", "start": 9.0, "duration": 9.0},
+            ],
+        }
+        native = _scene_payload(scene, 18)
+        self.assertIsNone(native["overlay"])
+        broll = _scene_payload(scene, 18, "/production-assets/clip.mp4", [1.0, 2.0], "broll")
+        overlay = broll["overlay"]
+        self.assertEqual(overlay["composition"], "split_left")
+        self.assertEqual(overlay["mode"], "points")
+        self.assertEqual(overlay["timingSource"], "narration_aligned")
+        self.assertEqual(overlay["accent"], "#39c6b0")
+        self.assertEqual(overlay["findings"], [])
+        self.assertEqual(
+            [item["raw"] for item in overlay["texts"]],
+            ["公鑰是否曝光，決定風險類型"] + scene["lines"],
+        )
+        # 口播內容不會被排版流程改寫或回寫到 payload 的其他欄位。
+        self.assertEqual(scene["_narration_segments"][0]["text"], "P2PK 和 P2TR 的公鑰可以直接在鏈上看見。")
+        import json
+        json.dumps(broll, ensure_ascii=False)
+
+    def test_manual_windows_and_gap_fill_state_are_forwarded(self):
+        payload = _scene_payload({
+            "title": "Coinbase 歷史",
+            "_book_manual_media": {
+                "position": "right_wide", "gap_fill": True,
+                "windows": [
+                    {"start": 2, "end": 9.5, "motion": "timeline", "id": "a"},
+                    {"start": 14, "end": 20, "id": "b"},
+                    "invalid",
+                ],
+            },
+        }, 30, "/production-assets/manual.mp4", media_role="book_manual")
+        self.assertEqual(payload["manualWindows"], [
+            {"start": 2.0, "end": 9.5, "motion": "timeline"},
+            {"start": 14.0, "end": 20.0, "motion": "evidence"},
+        ])
+        self.assertTrue(payload["manualGapFill"])
+        panel = payload["overlay"]["manualPanel"]
+        self.assertEqual((panel["mediaWidth"], panel["mediaHeight"]), (940, 600))
+        self.assertEqual(payload["overlay"]["composition"], "right_wide")
+        plain = _scene_payload({"title": "一般頁"}, 10)
+        self.assertEqual(plain["manualWindows"], [])
+        self.assertFalse(plain["manualGapFill"])
+
+    def test_manual_timeline_gaps_are_filled_with_scene_broll_at_panel_size(self):
+        from media.revideo_renderer import _manual_timeline_command, _manual_timeline_segments
+
+        schedule = _manual_asset_schedule([
+            {"id": "first", "start_seconds": 4, "duration_seconds": 6},
+            {"id": "second", "start_seconds": 15, "duration_seconds": 5},
+        ], 30)
+        segments = _manual_timeline_segments(
+            [(schedule[0], Path("first.png")), (schedule[1], Path("second.mp4"))], 30,
+        )
+        self.assertEqual(
+            [(kind, round(seconds, 3), round(start, 3)) for kind, _, seconds, start in segments],
+            [("gap", 4.0, 0.0), ("media", 6.0, 4.0), ("gap", 5.0, 10.0), ("media", 5.0, 15.0), ("gap", 10.0, 20.0)],
+        )
+        self.assertAlmostEqual(sum(seconds for _, _, seconds, _ in segments), 30.0)
+
+        filled = _manual_timeline_command(segments, (940, 600), "out.mp4", 30, gap_fill_path="reel.mp4")
+        graph = filled[filled.index("-filter_complex") + 1]
+        self.assertEqual(filled.count("reel.mp4"), 3)
+        # 空檔依本幕時間軸位置從 B-roll 取段，而不是每次都從頭播放。
+        seeks = [filled[index + 1] for index, value in enumerate(filled) if value == "-ss"]
+        self.assertEqual(seeks, ["0.000", "10.000", "20.000"])
+        self.assertIn("scale=940:600:force_original_aspect_ratio=increase,crop=940:600", graph)
+        self.assertIn("concat=n=5:v=1:a=0[outv]", graph)
+        self.assertNotIn("color=c=0x080d16:s=940x600", " ".join(filled))
+        self.assertIn("fade=t=in", graph)
+        self.assertIn("-an", filled)
+        self.assertEqual(filled[filled.index("-t", filled.index("-filter_complex")) + 1], "30.000")
+
+        plain = _manual_timeline_command(segments, (700, 600), "out.mp4", 30)
+        self.assertEqual(" ".join(plain).count("color=c=0x080d16:s=700x600:r=30"), 3)
+        self.assertNotIn("reel.mp4", plain)
+
+    def test_single_manual_asset_is_composited_at_the_on_screen_panel_size(self):
+        import tempfile
+        from media.revideo_renderer import _compose_manual_visual_timeline
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "figure.mp4"
+            source.write_bytes(b"fake-mp4-source")
+            reel = root / "reel.mp4"
+            reel.write_bytes(b"fake-broll-reel")
+            commands = []
+
+            def fake_ffmpeg(command, **kwargs):
+                commands.append(command)
+                Path(command[-1]).write_bytes(b"x" * 2048)
+
+            schedule = _manual_asset_schedule([
+                {"id": "figure", "path": str(source), "start_seconds": 5, "duration_seconds": 8, "fit": "cover"},
+            ], 40)
+            with patch("media.revideo_renderer.subprocess.run", side_effect=fake_ffmpeg):
+                result = _compose_manual_visual_timeline(
+                    root / "revideo_engine", schedule, 40, panel_size=(940, 600), gap_fill_path=str(reel),
+                )
+            self.assertTrue(result["gap_fill"])
+            self.assertTrue(result["path"].endswith(".manual-timeline.mp4"))
+            # 第一道指令依素材自己的 fit=cover 轉成素材框尺寸；第二道合成整幕時間軸。
+            self.assertIn("crop=940:600", commands[0][commands[0].index("-vf") + 1])
+            timeline = commands[-1]
+            self.assertEqual(timeline.count(str(reel)), 2)
+            self.assertIn("concat=n=3:v=1:a=0[outv]", timeline[timeline.index("-filter_complex") + 1])
+
+    def test_manual_timeline_falls_back_to_dark_gaps_when_broll_fill_fails(self):
+        import subprocess
+        import tempfile
+        from media.revideo_renderer import _compose_manual_visual_timeline
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "figure.mp4"
+            source.write_bytes(b"fake-mp4-source")
+            reel = root / "reel.mp4"
+            reel.write_bytes(b"fake-broll-reel")
+            timeline_commands = []
+
+            def fake_ffmpeg(command, **kwargs):
+                if "-filter_complex" in command:
+                    timeline_commands.append(command)
+                    if str(reel) in command:
+                        raise subprocess.CalledProcessError(1, command)
+                Path(command[-1]).write_bytes(b"x" * 2048)
+
+            schedule = _manual_asset_schedule([
+                {"id": "figure", "path": str(source), "start_seconds": 5, "duration_seconds": 8},
+            ], 40)
+            with patch("media.revideo_renderer.subprocess.run", side_effect=fake_ffmpeg):
+                with patch("builtins.print"):
+                    result = _compose_manual_visual_timeline(
+                        root / "revideo_engine", schedule, 40, panel_size=(700, 600), gap_fill_path=str(reel),
+                    )
+            self.assertFalse(result["gap_fill"])
+            self.assertEqual(len(timeline_commands), 2)
+            self.assertNotIn(str(reel), timeline_commands[-1])
+
 
 if __name__ == "__main__":
     unittest.main()

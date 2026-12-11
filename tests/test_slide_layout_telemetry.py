@@ -8,29 +8,86 @@ from media.slide_layout_telemetry import build_revideo_text_layout, append_layou
 
 class RevideoTextLayoutTelemetryTests(unittest.TestCase):
     def test_broll_caption_geometry_tracks_scene_specific_composition(self):
-        expected = {
-            "split_left": (560, 45, 650, 360),
-            "split_right": (-560, 45, 650, 360),
-            "top_band": (0, 220, 1500, 170),
-            "lower_band": (0, 220, 1500, 150),
-            "inset": (-540, 40, 650, 360),
-            "full_bleed": (-600, 175, 1040, 200),
-        }
-        for composition, (x, y, width, height) in expected.items():
+        from media.slide_overlay_plan import _BROLL_SPECS, SAFE_BOTTOM, build_overlay_plan
+
+        # 文字區 (左, 右, 上, 下) 來自共用的疊層計畫；遙測量到的文字框必須落在其中，
+        # 且不得與該版型的媒體框重疊（全幅版型除外，文字放在不透明底板上）。
+        for composition, spec in _BROLL_SPECS.items():
             with self.subTest(composition=composition):
-                audit = build_revideo_text_layout({
+                scene = {
                     "mediaRole": "broll", "mediaComposition": composition,
-                    "body": "素材搭配的重點說明", "layout": "evidence",
-                }, 1)
+                    "body": "素材搭配的重點說明", "layout": "evidence", "duration": 12,
+                }
+                audit = build_revideo_text_layout(scene, 1)
                 caption = next(item for item in audit["elements"] if item["role"] == "media_caption")
-                self.assertEqual(caption["coordinates_px"]["x"], x + 960)
-                self.assertEqual(caption["coordinates_px"]["y"], y + 540)
-                self.assertEqual(caption["coordinates_px"]["width"], width)
-                self.assertEqual(caption["coordinates_px"]["height"], height)
-                self.assertNotIn("broll_caption_subtitle_safe_zone_overlap", audit["overflow_findings"])
+                bounds = caption["bounds_px"]
+                left, right, top, bottom = spec["area"]
+                self.assertGreaterEqual(bounds["left"], left + 960)
+                self.assertLessEqual(bounds["right"], right + 960)
+                self.assertGreaterEqual(bounds["top"], top + 540)
+                self.assertLessEqual(bounds["bottom"], bottom + 540)
+                self.assertLessEqual(bounds["bottom"], SAFE_BOTTOM + 540)
+                self.assertEqual(audit["overflow_findings"], [])
+                self.assertEqual(audit["overlap_count"], 0)
                 self.assertEqual(caption["font_size"], 36)
-                self.assertEqual(caption["background_color"], "rgba(5,12,23,0.97)")
+                self.assertEqual(
+                    caption["background_color"],
+                    "rgba(5,12,23,0.92)" if spec["panel"] else "#080b12",
+                )
                 self.assertEqual(caption["contrast_status"], "pass")
+                self.assertEqual(audit["overlay"]["composition"], composition)
+                plan = build_overlay_plan(
+                    body=scene["body"], media_role="broll", composition=composition, duration=12,
+                )
+                frame = plan["mediaFrame"]
+                if frame["framed"]:
+                    media_left = frame["x"] - frame["width"] / 2 + 960
+                    media_right = frame["x"] + frame["width"] / 2 + 960
+                    self.assertTrue(bounds["right"] <= media_left or bounds["left"] >= media_right)
+                for mask in plan["masks"]:
+                    if mask["id"] == "band_mask":
+                        # 橫帶版型：文字完全落在遮住素材的不透明色帶內。
+                        self.assertGreaterEqual(bounds["top"], mask["y"] - mask["height"] / 2 + 540)
+                        self.assertLessEqual(bounds["bottom"], mask["y"] + mask["height"] / 2 + 540)
+
+    def test_overlay_contrast_is_measured_against_worst_case_backdrop(self):
+        from media.slide_layout_telemetry import _overlay_contrast
+
+        # 半透明底板疊在最亮的素材上、文字處於最暗的預告狀態，仍須達到可讀對比。
+        dim_on_media = _overlay_contrast("#ffffff", "rgba(5,12,23,0.92)", 0.55, "media")
+        bright_on_media = _overlay_contrast("#ffffff", "rgba(5,12,23,0.92)", 1.0, "media")
+        self.assertGreaterEqual(dim_on_media, 4.5)
+        self.assertGreater(bright_on_media, dim_on_media)
+        # 幾乎透明的底板壓在亮色素材上必須被判定為不合格，而不是當成深色底。
+        self.assertLess(_overlay_contrast("#ffffff", "rgba(5,12,23,0.2)", 1.0, "media"), 3.0)
+
+    def test_rolling_narration_pages_reuse_space_without_counting_as_overlap(self):
+        segments = [
+            {"text": "比特幣供給上限是協議規則，市場普遍把它視為稀缺性的核心。", "duration": 14.0},
+            {"text": "稀缺只是價值形成的其中一個條件，不是價值保證。", "duration": 14.0},
+            {"text": "託管風險代表使用者必須自己保管私鑰，否則資產控制權在平台手上。", "duration": 14.0},
+            {"text": "監管差異會導致不同市場的流動性成本不同。", "duration": 14.0},
+            {"text": "量子遷移的關鍵是公鑰是否已經曝光，這決定風險類型。", "duration": 14.0},
+            {"text": "長期投資最重要的不是預測每一次回檔，而是控制部位風險。", "duration": 14.0},
+        ]
+        from media.slide_overlay_plan import build_overlay_plan
+
+        plan = build_overlay_plan(
+            title="數位黃金的代價", points=[], duration=84.0, media_role="book_manual",
+            manual_position="right", narration_segments=segments,
+        )
+        self.assertEqual(plan["mode"], "beats")
+        self.assertGreaterEqual(plan["pageCount"], 2)
+        audit = build_revideo_text_layout({
+            "title": "數位黃金的代價", "mediaRole": "book_manual", "manualMediaPosition": "right",
+            "layout": "evidence", "duration": 84.0, "overlay": plan,
+        }, 2)
+        # 不同頁的重點使用同一塊版面，但顯示時段不重疊，不能算成文字互相覆蓋。
+        self.assertEqual(audit["overlap_count"], 0)
+        self.assertEqual(audit["overflow_findings"], [])
+        self.assertEqual(audit["low_contrast_count"], 0)
+        self.assertEqual(audit["overlay"]["mode"], "beats")
+        self.assertEqual(audit["overlay"]["page_count"], plan["pageCount"])
 
     def test_records_each_text_element_style_color_coordinates_and_contrast(self):
         scene = {
