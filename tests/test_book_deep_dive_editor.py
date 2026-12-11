@@ -273,8 +273,8 @@ class BookDeepDiveEditorTests(unittest.TestCase):
         self.assertIn("量子恐慌讓市場重新定價", chapters[0]["title"])
         self.assertIn("財富浪潮不是投資保證書", chapters[1]["title"])
         self.assertIn("資本結構換手", chapters[2]["title"])
-        self.assertIn("長期主義", chapters[7]["title"])
-        self.assertIn("EP01", chapters[8]["dialogue"][-1] if chapters[8]["dialogue"] else "")
+        self.assertIn("長期主義", chapters[6]["title"])
+        self.assertIn("下本好書見", chapters[8]["dialogue"][-1] if chapters[8]["dialogue"] else "")
         self.assertTrue(all(item["dialogue"] for item in chapters))
         self.assertFalse(any("研究來源與資料使用說明" in item["full"] for item in chapters))
 
