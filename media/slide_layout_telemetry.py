@@ -155,7 +155,7 @@ def build_revideo_text_layout(scene, slide_index):
             text_align="left")
 
     if media_role != "native":
-        caption = _clean(scene.get("body") or scene.get("quote"))
+        caption = _clean(scene.get("body") or scene.get("quote"))[:75].rstrip()
         if media_role == "broll" and caption:
             composition = str(scene.get("mediaComposition") or "full_bleed")
             frame = {
@@ -164,7 +164,7 @@ def build_revideo_text_layout(scene, slide_index):
                 "top_band": (0, 220, 1500, 170),
                 "lower_band": (0, 220, 1500, 150),
                 "inset": (-540, 40, 650, 360),
-            }.get(composition, (-600, 175, 1040, 200))
+            }.get(composition, (-300, 175, 1040, 240))
             center_x, center_y, width, height = frame
             panel_background = DARK_CARD
             background_source = "declared_caption_panel"
@@ -177,6 +177,19 @@ def build_revideo_text_layout(scene, slide_index):
                 overflow_findings.append("broll_caption_subtitle_safe_zone_overlap")
             add("media_caption", caption, center_x, center_y, width, height, caption_font_size,
                 WHITE, panel_background, background_source, 750, text_align="left")
+            # Revideo scene nodes use centered coordinates (origin at canvas
+            # center), while the QA bounds contract is expressed in absolute
+            # pixel coordinates. Convert before comparing with 0..WIDTH/HEIGHT.
+            caption_bounds_px = (
+                center_x + WIDTH / 2 - width / 2,
+                center_y + HEIGHT / 2 - height / 2,
+                center_x + WIDTH / 2 + width / 2,
+                center_y + HEIGHT / 2 + height / 2,
+            )
+            if caption_bounds_px[0] < 0 or caption_bounds_px[2] > WIDTH:
+                overflow_findings.append("broll_caption_horizontal_canvas_overflow")
+            if caption_bounds_px[1] < 0 or caption_bounds_px[3] > HEIGHT:
+                overflow_findings.append("broll_caption_vertical_canvas_overflow")
     elif "bar" in layout and len((scene.get("chart") or {}).get("points") or []) >= 2:
         points = ((scene.get("chart") or {}).get("points") or [])[:5]
         chart_width = min(1450, len(points) * 245)
