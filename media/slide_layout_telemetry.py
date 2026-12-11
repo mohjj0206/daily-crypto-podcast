@@ -168,7 +168,12 @@ def build_revideo_text_layout(scene, slide_index):
             center_x, center_y, width, height = frame
             panel_background = DARK_CARD
             background_source = "declared_caption_panel"
-            caption_font_size = 36\n            caption_lines = _estimate_wrapped_lines(caption, max(120, width - 70), caption_font_size)\n            available_lines = max(1, int((height - 54) / (caption_font_size * 1.22)))\n            if caption_lines > available_lines:\n                overflow_findings.append("broll_caption_overflow:" + str(caption_lines) + "_lines/" + str(available_lines) + "_available")\n            add("media_caption", caption, center_x, center_y, width, height, caption_font_size,
+            caption_font_size = 36
+            caption_lines = _estimate_wrapped_lines(caption, max(120, width - 70), caption_font_size)
+            available_lines = max(1, int((height - 54) / (caption_font_size * 1.22)))
+            if caption_lines > available_lines:
+                overflow_findings.append("broll_caption_overflow:" + str(caption_lines) + "_lines/" + str(available_lines) + "_available")
+            add("media_caption", caption, center_x, center_y, width, height, caption_font_size,
                 WHITE, panel_background, background_source, 750, text_align="left")
     elif "bar" in layout and len((scene.get("chart") or {}).get("points") or []) >= 2:
         points = ((scene.get("chart") or {}).get("points") or [])[:5]
