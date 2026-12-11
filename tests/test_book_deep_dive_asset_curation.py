@@ -60,6 +60,47 @@ class BookDeepDiveAssetCurationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             curation.curate_episode("demo", "overwrite_everything")
 
+    def test_first_curation_without_existing_visual_plan_does_not_crash(self):
+        # Run 48801332949 回歸：EP04 首次策展時
+        # assets/book_deep_dive/demo/paragraph_visual_plan.json 尚未存在，
+        # existing_plan 為 {}，.get("records") 回傳 None，舊程式直接對
+        # None 做 dict comprehension 而以 TypeError 失敗。
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            episode_dir = root / "episodes" / "demo"
+            episode_dir.mkdir(parents=True)
+            (episode_dir / "BOOK_DEEP_DIVE_SCRIPT.TXT").write_text(
+                "測試腳本", encoding="utf-8"
+            )
+            fake_plan = {"records": [
+                {"id": "demo_c0_p01", "episode_id": "demo", "chapter": 0,
+                 "paragraph_index": 1,
+                 "anchor_text": "開場段落", "narration_text": "開場段落",
+                 "chapter_title": "開場", "host": "A"},
+                {"id": "demo_c8_p01", "episode_id": "demo", "chapter": 8,
+                 "paragraph_index": 1,
+                 "anchor_text": "結尾段落", "narration_text": "結尾段落",
+                 "chapter_title": "結尾", "host": "B"},
+            ]}
+            with patch.object(curation, "ROOT", root), \
+                 patch.object(curation, "configure_episode", lambda episode_id: None), \
+                 patch.object(curation, "_find_episode_meta", return_value={}), \
+                 patch.object(curation, "_generate_plan", return_value=fake_plan), \
+                 patch.object(curation, "_collect_episode_wiki_entities", return_value={"collected": []}), \
+                 patch.object(curation, "_collect_episode_pixabay", return_value={"collected": []}), \
+                 patch.object(curation, "_collect_episode_commons", return_value={"collected": []}), \
+                 patch.object(curation, "_find_candidate", return_value=None):
+                result = curation.curate_episode("demo", "missing_only")
+            self.assertEqual(result["paragraph_count"], 2)
+            self.assertEqual(result["missing_count"], 2)
+            saved = json.loads(
+                (root / "assets" / "book_deep_dive" / "demo"
+                 / "paragraph_visual_plan.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(len(saved["records"]), 2)
+
+
+
 
 class CurationScreenEditorRuleTests(unittest.TestCase):
     """_screen follows the asset editor: keyword score decides, CLIP vetoes."""
