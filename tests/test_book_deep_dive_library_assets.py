@@ -58,6 +58,115 @@ class BookDeepDiveLibraryAssetTests(unittest.TestCase):
             self.assertEqual(manual["path"], "assets/media_library/files/" + media.name)
             self.assertEqual(manual["content_sha256"], digest)
 
+    def _write_library_video(self, root, key):
+        library = root / "assets" / "media_library"
+        files = library / "files"
+        catalog = library / "catalog"
+        files.mkdir(parents=True)
+        catalog.mkdir(parents=True)
+        media = files / (key + ".mp4")
+        media.write_bytes(b"cached-video-content")
+        import hashlib
+        digest = hashlib.sha256(media.read_bytes()).hexdigest()
+        (catalog / (key + ".json")).write_text(json.dumps({
+            "asset_key": key,
+            "sha256": digest,
+            "relative_path": "files/" + media.name,
+            "media_type": "video",
+            "provider": "Pixabay",
+            "source_id": "pixabay:123",
+            "title": "Bitcoin exchange",
+            "creator": "creator",
+            "license": "Pixabay Content License",
+            "license_url": "https://pixabay.com/service/license/",
+            "license_status": "commercial_allowed_with_restrictions",
+            "auto_reuse": True,
+        }), encoding="utf-8")
+        return digest
+
+    def test_auto_mini_story_asset_with_missing_library_key_is_skipped(self):
+        # run 48892059024：Mini Story 核准稿 mini_auto_c4_p2 參照的素材庫
+        # key 064bec37… 已不在 Actions 快取還原的素材庫裡，整支製片在開頭
+        # 即硬失敗。自動策展素材應跳過並記錄、改用自動視覺，不擋整支片。
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            good_key = "a" * 32
+            self._write_library_video(root, good_key)
+            source_hash = "0" * 64
+            manifest = root / "assets" / "mini_story" / "mini_story_0123456789abcdef" / "assets.json"
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text(json.dumps({
+                "schema_version": 1,
+                "episode_id": "mini_story_0123456789abcdef",
+                "source_sha256": source_hash,
+                "assets": [
+                    {"id": "mini_auto_c1_p1", "library_asset_key": good_key,
+                     "chapter": 0, "anchor_text": "Bitcoin exchange",
+                     "duration_seconds": 6},
+                    {"id": "mini_auto_c4_p2", "library_asset_key": "0" * 31 + "1",
+                     "chapter": 0, "anchor_text": "Bitcoin exchange",
+                     "duration_seconds": 8},
+                ],
+            }), encoding="utf-8")
+            package = {"episode_id": "mini_story_0123456789abcdef", "story": {"slides": [{
+                "dialogue": [{"text": "Bitcoin exchange brings the market together."}]
+            }]}}
+            audit = apply_manual_image_assets(
+                package, root=root, episode_id="mini_story_0123456789abcdef",
+                pipeline="mini_story", source_sha256=source_hash)
+            self.assertEqual(audit["status"], "passed")
+            self.assertEqual(audit["asset_count"], 1)
+            skipped = audit["skipped_stale_auto_assets"]
+            self.assertEqual(len(skipped), 1)
+            self.assertEqual(skipped[0]["id"], "mini_auto_c4_p2")
+            self.assertEqual(skipped[0]["reason"], "library_asset_not_found")
+
+    def test_manual_asset_with_missing_library_key_still_fails(self):
+        # 人工指定的素材參照不到素材庫仍是設定錯誤，維持硬失敗。
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            manifest = root / "assets" / "book_deep_dive" / "ep01" / "assets.json"
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text(json.dumps({
+                "schema_version": 1, "episode_id": "ep01",
+                "assets": [{"id": "handpicked", "library_asset_key": "c" * 32,
+                            "chapter": 0, "anchor_text": "Bitcoin exchange"}],
+            }), encoding="utf-8")
+            package = {"episode_id": "ep01", "story": {"slides": [{
+                "dialogue": [{"text": "Bitcoin exchange"}]
+            }]}}
+            with self.assertRaisesRegex(ValueError, "素材庫找不到素材"):
+                apply_manual_image_assets(package, root=root, episode_id="ep01")
+
+    def test_auto_asset_with_stale_anchor_is_skipped(self):
+        # 移植 main 的過期錨點跳過邏輯：自動素材錨點對不上任何一幕時跳過；
+        # 人工素材錨點對不上仍硬失敗。
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            good_key = "e" * 32
+            self._write_library_video(root, good_key)
+            manifest = root / "assets" / "mini_story" / "mini_story_0123456789abcdef" / "assets.json"
+            manifest.parent.mkdir(parents=True)
+            source_hash = "0" * 64
+            manifest.write_text(json.dumps({
+                "schema_version": 1,
+                "episode_id": "mini_story_0123456789abcdef",
+                "source_sha256": source_hash,
+                "assets": [{"id": "mini_auto_c1_p9", "library_asset_key": good_key,
+                            "chapter": 0, "anchor_text": "這句話不在口播裡",
+                            "duration_seconds": 8}],
+            }), encoding="utf-8")
+            package = {"episode_id": "mini_story_0123456789abcdef", "story": {"slides": [{
+                "dialogue": [{"text": "Bitcoin exchange brings the market together."}]
+            }]}}
+            audit = apply_manual_image_assets(
+                package, root=root, episode_id="mini_story_0123456789abcdef",
+                pipeline="mini_story", source_sha256=source_hash)
+            self.assertEqual(audit["status"], "passed")
+            self.assertEqual(audit["asset_count"], 0)
+            self.assertEqual(
+                audit["skipped_stale_auto_assets"][0]["reason"], "anchor_matches_0")
+
     def test_rejects_review_required_cached_asset(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
