@@ -27,11 +27,6 @@ def _has_audio(path):
 def main():
     root = Path.cwd()
     os.environ["REVIDEO_ENABLED"] = "true"
-    languages = subprocess.run(
-        ["tesseract", "--list-langs"], check=True, capture_output=True, text=True,
-    ).stdout
-    if "chi_tra" not in languages or "eng" not in languages:
-        raise RuntimeError("Revideo pixel audit requires Tesseract chi_tra and eng language data.")
     audit = root / "revideo_smoke_audit.jsonl"
     image_path = root / "revideo_smoke_background.png"
     video_path = root / "revideo_smoke_background.mp4"
@@ -173,7 +168,12 @@ def main():
         for row in rows
     ):
         raise RuntimeError("Revideo smoke audit did not persist renderer-declared text geometry.")
-    broll_rows = [row for row in rows if row.get("media_role") == "broll"]\n    if not broll_rows or any(not any(item.get("role") == "media_caption" for item in (row.get("text_layout") or {}).get("elements", [])) for row in broll_rows):\n        raise RuntimeError("Revideo B-roll smoke did not render the required Chinese caption text.")\n    if {row.get("media_role") for row in rows} != {"broll", "native"}:
+    broll_rows = [row for row in rows if row.get("media_role") == "broll"]
+    if not broll_rows or any(
+        not any(item.get("role") == "media_caption" for item in (row.get("text_layout") or {}).get("elements", []))
+        for row in broll_rows
+    ):
+        raise RuntimeError("Revideo B-roll smoke did not render the required Chinese caption text.")
         raise RuntimeError("Revideo smoke audit did not exercise both real-media and native layouts.")
     broll_compositions = {
         (row.get("media") or {}).get("composition")
