@@ -769,6 +769,175 @@ def _parse_subtitle_events(path):
     return events
 
 
+def _ass_timestamp_to_seconds(text):
+    parts = str(text or "").strip().split(":")
+    try:
+        values = [float(part) for part in parts]
+    except ValueError:
+        return None
+    if len(values) == 3:
+        hours, minutes, seconds = values
+    elif len(values) == 2:
+        hours, minutes, seconds = 0.0, values[0], values[1]
+    else:
+        return None
+    return hours * 3600 + minutes * 60 + seconds
+
+
+def _srt_timestamp(seconds):
+    total_ms = max(0, int(round(float(seconds) * 1000)))
+    hours, remainder = divmod(total_ms, 3_600_000)
+    minutes, remainder = divmod(remainder, 60_000)
+    secs, millis = divmod(remainder, 1000)
+    return f"{hours:02d}:{minutes:02d}:{secs:02d},{millis:03d}"
+
+
+def parse_ass_events(path):
+    """Parse .ass Dialogue events into (start, end, text) triples.
+
+    Override tags ({\\an2\\pos(...)}, {\\i1}, ...) are stripped: the
+    embedded mov_text track carries plain text; positioning stays in the
+    burned-in .ass render.
+    """
+    try:
+        with open(path, encoding="utf-8-sig", errors="replace") as handle:
+            lines = handle.read().splitlines()
+    except OSError:
+        return None
+    events = []
+    for line in lines:
+        if not line.startswith("Dialogue:"):
+            continue
+        fields = line[len("Dialogue:"):].strip().split(",", 9)
+        if len(fields) < 10:
+            continue
+        start = _ass_timestamp_to_seconds(fields[1])
+        end = _ass_timestamp_to_seconds(fields[2])
+        if start is None or end is None or end <= start:
+            continue
+        text = re.sub(r"\{[^}]*\}", "", fields[9])
+        text = text.replace("\\N", " ").replace("\\n", " ").strip()
+        if not text:
+            continue
+        events.append((start, end, text))
+    return events
+
+
+def convert_ass_to_srt(ass_path, srt_path):
+    """Convert an .ass subtitle file to .srt. Returns the event count, or None on failure."""
+    events = parse_ass_events(ass_path)
+    if events is None:
+        return None
+    with open(srt_path, "w", encoding="utf-8") as handle:
+        for index, (start, end, text) in enumerate(events, start=1):
+            handle.write(
+                f"{index}\n{_srt_timestamp(start)} --> {_srt_timestamp(end)}\n{text}\n\n"
+            )
+    return len(events)
+
+
+def probe_embedded_subtitle_streams(path):
+    """List subtitle streams embedded in a video file (ffprobe).
+
+    Runs its own probe: the shared _probe_media only requests video
+    dimensions/frame-rate, so it carries no codec_name or language tags.
+    """
+    if not path or not os.path.isfile(path):
+        return {"streams": [], "reason": "missing_media"}
+    try:
+        result = subprocess.run(
+            [
+                "ffprobe", "-v", "error",
+                "-show_entries", "stream=index,codec_type,codec_name:stream_tags=language",
+                "-of", "json", str(path),
+            ],
+            capture_output=True, text=True, timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError) as error:
+        return {"streams": [], "reason": f"ffprobe_unavailable:{type(error).__name__}"}
+    if result.returncode != 0:
+        return {"streams": [], "reason": "probe_failed"}
+    try:
+        probe = json.loads(result.stdout or "{}")
+    except ValueError:
+        return {"streams": [], "reason": "probe_unparseable"}
+    streams = [
+        {
+            "index": stream.get("index"),
+            "codec_name": stream.get("codec_name"),
+            "language": (stream.get("tags") or {}).get("language"),
+        }
+        for stream in probe.get("streams") or []
+        if stream.get("codec_type") == "subtitle"
+    ]
+    return {"streams": streams, "reason": None}
+
+
+def embed_subtitle_track(video_path, subtitle_path, *, language="zho"):
+    """Mux a subtitle file into an mp4 as a mov_text track (in place).
+
+    .ass is converted to .srt first (ffmpeg's mov_text muxer takes .srt);
+    video and audio streams are copied untouched, so the mux is fast and
+    lossless. Any previously embedded subtitle stream is replaced.
+    Returns a result dict; never raises on a failed mux.
+    """
+    empty = {"status": "failed", "embedded": False, "embedded_stream_count": 0,
+             "event_count": 0, "reason": None}
+    if not video_path or not os.path.isfile(video_path):
+        return {**empty, "reason": "missing_video"}
+    if not subtitle_path or not os.path.isfile(subtitle_path):
+        return {**empty, "reason": "missing_subtitle"}
+    video_dir = os.path.dirname(os.path.abspath(video_path))
+    video_base = os.path.basename(video_path)
+    temp_video = os.path.join(video_dir, f".{video_base}.submux.mp4")
+    try:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            srt_path = subtitle_path
+            if str(subtitle_path).lower().endswith(".ass"):
+                srt_path = os.path.join(temp_dir, "subtitles.srt")
+                event_count = convert_ass_to_srt(subtitle_path, srt_path)
+                if event_count is None or event_count == 0:
+                    return {**empty, "reason": "subtitle_parse_failed"}
+            else:
+                events = _parse_subtitle_events(subtitle_path)
+                event_count = len(events) if events else 0
+                if event_count == 0:
+                    return {**empty, "reason": "subtitle_file_empty"}
+            command = [
+                "ffmpeg", "-y", "-i", str(video_path), "-i", str(srt_path),
+                "-map", "0:v", "-map", "0:a", "-map", "1:0",
+                "-c:v", "copy", "-c:a", "copy", "-c:s", "mov_text",
+                "-metadata:s:s:0", f"language={language}",
+                temp_video,
+            ]
+            result = subprocess.run(command, capture_output=True, text=True, timeout=300)
+            if result.returncode != 0:
+                if os.path.isfile(temp_video):
+                    try:
+                        os.remove(temp_video)
+                    except OSError:
+                        pass
+                return {**empty, "event_count": event_count, "reason": "ffmpeg_mux_failed"}
+        os.replace(temp_video, video_path)
+    except (OSError, subprocess.SubprocessError) as error:
+        if os.path.isfile(temp_video):
+            try:
+                os.remove(temp_video)
+            except OSError:
+                pass
+        return {**empty, "reason": f"ffmpeg_unavailable:{type(error).__name__}"}
+    embedded = probe_embedded_subtitle_streams(video_path)
+    streams = embedded.get("streams") or []
+    if not streams:
+        return {**empty, "event_count": event_count, "reason": "subtitle_stream_not_found_after_mux"}
+    return {
+        "status": "ok", "embedded": True,
+        "embedded_stream_count": len(streams),
+        "embedded_codecs": [stream.get("codec_name") for stream in streams],
+        "event_count": event_count, "reason": None,
+    }
+
+
 def check_subtitle_track(subtitle_path, *, duration_seconds=None):
     """Check a subtitle file exists, has events and covers the episode."""
     if not subtitle_path:
@@ -819,6 +988,18 @@ def audit_audio_qa(path, *, subtitle_path=None, duration_seconds=None):
     silence = detect_silence_gaps(path)
     video = _probe_video_stream(path, probe)
     subtitles = check_subtitle_track(subtitle_path, duration_seconds=duration)
+    embedded = probe_embedded_subtitle_streams(path)
+    embedded_streams = embedded.get("streams") or []
+    subtitles = {
+        **subtitles,
+        "embedded": bool(embedded_streams),
+        "embedded_stream_count": len(embedded_streams),
+        "embedded_codecs": [stream.get("codec_name") for stream in embedded_streams],
+    }
+    # An embedded mov_text track satisfies the subtitle requirement even when
+    # no separate subtitle file was passed (the orchestrator QA path).
+    if embedded_streams and subtitles["status"] in ("not_checked", "missing"):
+        subtitles = {**subtitles, "status": "ok", "exists": True, "reason": None}
     findings = []
 
     loudness_ok = False
