@@ -95,8 +95,8 @@ def _generate_plan(episode_id: str, script_text: str, digest: str, *, episode_me
             entities = extract_named_entities(
                 f"{chapter_title}\n{narration}",
                 title=str(meta.get("title_zh") or "") if chapter_index == 1 and paragraph_index == 1 else "",
-                title_original=str(meta.get("title_original") or "") if chapter_index == 0 and paragraph_index == 1 else "",
-                author=str(meta.get("author") or "") if chapter_index == 0 and paragraph_index == 1 else "",
+                title_original=str(meta.get("title_original") or "") if chapter_index == 1 and paragraph_index == 1 else "",
+                author=str(meta.get("author") or "") if chapter_index == 1 and paragraph_index == 1 else "",
                 max_entities=4,
             )
             entity_queries = [str(ent.get("query") or ent.get("name") or "").strip() for ent in entities if ent.get("query") or ent.get("name")]
