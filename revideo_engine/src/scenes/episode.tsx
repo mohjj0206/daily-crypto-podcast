@@ -249,6 +249,9 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     : scene.mediaRole === 'notebooklm' || scene.mediaRole === 'chart' ? 0.08 : 0.18;
   view.add(<Rect width={1920} height={1080} fill={`rgba(5,8,14,${mediaDimmer})`} />);
 
+  if (scene.mediaRole !== 'native' && scene.mediaRole !== 'chart' && scene.mediaRole !== 'notebooklm') {
+    view.add(<Rect x={0} y={-385} width={1720} height={150} radius={18} fill={'rgba(5,12,23,0.88)'} stroke={'rgba(255,255,255,0.14)'} lineWidth={1} />);
+  }
   view.add(
     <Txt
       ref={titleRef}
@@ -469,7 +472,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     // second slide/card layout.
     const caption = clean(scene.body || scene.quote || '', 75);
     if (mediaCaptionEnabled) {
-      if (!isManualMedia && mediaComposition !== 'full_bleed') {
+      if (!isManualMedia) {
         view.add(
           <Rect x={brollFrame.textX} y={brollFrame.textY} width={brollFrame.textWidth + 70}
             height={brollFrame.textHeight + 54} radius={24}
@@ -616,8 +619,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       : clean(body, 180) || '依來源資料交叉核對';
     // Evidence uses dedicated body-copy typography rather than forcing long
     // quotes and four supporting points into the generic heading/detail card.
-    addEvidenceCard(-400, 20, 900, 400, '核心證據', quoteCopy, roleAccent, 21, 8);
-    addEvidenceCard(480, 20, 620, 400, '可核對資料', supportCopy, '#39c6b0', 19, 8);
+    addEvidenceCard(-400, 20, 900, 400, '核心證據', quoteCopy, roleAccent, 24, 8);
+    addEvidenceCard(480, 20, 620, 400, '可核對資料', supportCopy, '#39c6b0', 22, 8);
   } else {
     const quote = clean(scene.quote || body || title, 220);
     addCard(0, 30, 1420, 360, quote, clean(scene.source || '', 90), roleAccent, 0);
