@@ -249,8 +249,14 @@ def build_custom_story(material, prices):
     Mini Story 的 GitHub Actions 不再負責編劇、濃縮、補寫或修復 JSON，
     避免執行時消耗 Gemini/OpenRouter 額度，也避免不同模型改寫已核准的研究稿。
     """
-    prebuilt_name = os.path.basename(os.environ.get("MINI_STORY_PREBUILT_FILE", "CHATGPT_MINI_STORY.json"))
-    prebuilt_path = os.path.join(BASE_DIR, prebuilt_name)
+    prebuilt_raw = os.environ.get("MINI_STORY_PREBUILT_FILE", "CHATGPT_MINI_STORY.json").strip()
+    prebuilt_name = os.path.basename(prebuilt_raw)
+    # 允許指定 mini_story_drafts/ 下的草稿相對路徑；否則沿用檔名放專案根目錄的舊行為。
+    prebuilt_path = (
+        os.path.join(BASE_DIR, prebuilt_raw)
+        if ("/" in prebuilt_raw or os.sep in prebuilt_raw)
+        else os.path.join(BASE_DIR, prebuilt_name)
+    )
     if os.path.isfile(prebuilt_path):
         # 草稿預覽（測試模式專用）：MINI_STORY_DRAFT_PREVIEW=true 且檔名為
         # mini_story_draft_*.json 時，直接讀取研究草稿，不做 CHATGPT.TXT 的
