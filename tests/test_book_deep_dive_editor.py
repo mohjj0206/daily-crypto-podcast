@@ -213,6 +213,31 @@ class BookDeepDiveEditorTests(unittest.TestCase):
         html = EDITOR.read_text(encoding="utf-8")
         self.assertIn('"book_deep_dive_asset_curation.yml","pixabay_asset_collector.yml"', html)
 
+    def test_mini_story_uses_same_visual_dashboard_and_paragraph_plan(self):
+        html = EDITOR.read_text(encoding="utf-8")
+        self.assertIn('await readVisualPlan();', html)
+        self.assertIn('window.__miniStoryRaw=JSON.stringify(pkg)', html)
+        self.assertIn('document.body.classList.add("visual-workspace")', html)
+        self.assertIn('populateChapters();renderVisualEpisodeOverview()', html)
+        self.assertIn('if($("pipeline").value==="mini_story"){const pkg=JSON.parse(window.__miniStoryRaw||"{}")', html)
+
+    def test_mini_story_auto_backfill_uses_only_unassigned_licensed_cache_assets(self):
+        html = EDITOR.read_text(encoding="utf-8")
+        self.assertIn('const mini=$("pipeline").value==="mini_story",button=$("visualAutoCurate")', html)
+        self.assertIn('if(visualAssigned(ci,pi).length||seenAnchors.has(anchorKey))return', html)
+        self.assertIn('!used.has(item.asset_key)&&licenseOk.has(item.license_status)', html)
+        self.assertIn('best.score<2', html)
+        self.assertIn('await saveAll()', html)
+        self.assertIn('library_asset_key:key', html)
+
+    def test_mini_story_auto_layout_preserves_pipeline_and_supported_positions(self):
+        html = EDITOR.read_text(encoding="utf-8")
+        self.assertIn('const mini=$("pipeline").value==="mini_story"', html)
+        self.assertIn('pipeline:$("pipeline").value', html)
+        self.assertIn('timeline:"left",process:"right",comparison:"left"', html)
+        self.assertIn('安全檢查失敗：編排過程意外改動素材來源或段落指派', html)
+        self.assertIn('請先保存，再執行自動編排', html)
+        self.assertIn('但尚未保存至 GitHub', html)
 
 if __name__ == "__main__":
     unittest.main()
