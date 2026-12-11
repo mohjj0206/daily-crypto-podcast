@@ -198,6 +198,9 @@ def build_revideo_text_layout(scene, slide_index):
             detail = "；".join(_clean(value) for value in values if _clean(value))
             text = "
 ".join(value for value in (_clean(heading), _clean(detail or fallback)) if value)
+                _clean(item.get(key)) for key in ("time", "date", "label", "title", "detail", "value")
+                if _clean(item.get(key))
+            )
             add(role, text, x, 35, 712, 340, 32, WHITE, DARK_CARD, "declared_card_fill")
         add("comparison_versus", "VS", 0, 35, 120, 100, 58,
             "#f5c56b", "#080b12", "native_canvas", 900)
@@ -267,9 +270,9 @@ def build_revideo_text_layout(scene, slide_index):
         )
         quote_text = "
 ".join(value for value in (quote, "來源：" + source if source else "") if value)
-        support_text = support_detail or _clean(scene.get("body"))[:180] or "依來源資料交叉核對"
-        # Match episode.tsx dedicated Evidence cards and validate their actual
-        # text-safe rectangles rather than estimating pixel text from OCR output.
+            value for value in (_clean(scene.get("quote") or scene.get("body") or title), _clean(scene.get("source")))
+            if value
+        )
         inner_height, heading_height, text_gap = 412, 52, 16
         for role, x, card_width, text, font_size, max_lines in (
             ("evidence_quote", -400, 900, quote_text, 32, 8),
