@@ -349,8 +349,9 @@ def build_metric_cards_markup(elements, keywords):
 
 SLIDE_DESIGN_CSS = """
 .process-flow-layout{display:flex;align-items:stretch;justify-content:space-between;gap:12px;padding:12px 4px;width:100%}
-.process-flow-node{flex:1 1 0;min-width:0;min-height:260px;padding:22px 20px;border:1px solid rgba(56,189,248,.58);border-top:6px solid #38bdf8;border-radius:16px;background:rgba(8,22,42,.94);display:flex;flex-direction:column;gap:18px;justify-content:flex-start;animation:heroPop calc(var(--pace)*1.5) cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--step-idx)*var(--pace)*.8)}
-.process-flow-number{display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:50%;background:rgba(14,116,144,.35);border:1px solid rgba(56,189,248,.75);color:#bae6fd;font-size:24px;font-weight:950;font-variant-numeric:tabular-nums}
+.process-flow-node{flex:1 1 0;min-width:0;min-height:260px;padding:22px 20px;border:1px solid rgba(56,189,248,.62);border-top:6px solid #38bdf8;border-radius:16px;background:linear-gradient(155deg,rgba(8,22,42,.96),rgba(13,27,48,.88));box-shadow:0 16px 38px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.08);display:flex;flex-direction:column;gap:18px;justify-content:flex-start;animation:heroPop calc(var(--pace)*1.5) cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--step-idx)*var(--pace)*.8);transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s ease}
+.process-flow-node.is-active{transform:translateY(-4px);box-shadow:0 22px 48px rgba(0,0,0,.46),0 0 26px rgba(56,189,248,.22),inset 0 1px 0 rgba(255,255,255,.16)}
+.process-flow-number{display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(56,189,248,.48),rgba(14,116,144,.32));border:1px solid rgba(56,189,248,.82);box-shadow:0 0 18px rgba(56,189,248,.28);color:#e0f2fe;font-size:24px;font-weight:950;font-variant-numeric:tabular-nums}
 .process-flow-label{display:block;color:#fff;font-size:clamp(19px,1.25vw,25px);line-height:1.3;font-weight:900}
 .process-flow-detail{margin:10px 0 0;color:#dbeafe;font-size:clamp(16px,1.05vw,21px);line-height:1.48;font-weight:600;overflow-wrap:anywhere}
 .process-flow-node:nth-of-type(3n+2){border-top-color:#34d399}.process-flow-node:nth-of-type(3n){border-top-color:#fbbf24}
@@ -368,26 +369,27 @@ SLIDE_DESIGN_CSS = """
 .metric-cards-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-content:center}
 /* Reserve a real bottom safe area: the active card may stretch to the grid row height. */
 .metric-cards-layout{padding:0 0 20px;box-sizing:border-box}
-.metric-card{min-width:0;min-height:190px;padding:22px 26px;border:1px solid rgba(56,189,248,.52);border-top:6px solid #38bdf8;background:linear-gradient(145deg,rgba(8,24,45,.94),rgba(15,23,42,.84));box-shadow:0 12px 34px rgba(0,0,0,.28);display:flex;flex-direction:column;justify-content:center;gap:10px}
+.metric-card{min-width:0;min-height:190px;padding:22px 26px;border:1px solid rgba(56,189,248,.56);border-top:6px solid #38bdf8;border-radius:14px;background:linear-gradient(145deg,rgba(8,24,45,.96),rgba(15,23,42,.88));box-shadow:0 16px 38px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.08);display:flex;flex-direction:column;justify-content:center;gap:10px;transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s ease}
+.metric-card.is-active{transform:translateY(-4px);box-shadow:0 22px 46px rgba(0,0,0,.48),0 0 28px rgba(251,191,36,.22)}
 .metric-label{color:#bae6fd;font-size:20px;font-weight:800;letter-spacing:.04em}
-.metric-value{color:#fff;font-size:clamp(40px,3.2vw,60px);line-height:1.05;font-weight:950;font-variant-numeric:tabular-nums}
+.metric-value{color:#fff;font-size:clamp(40px,3.2vw,60px);line-height:1.05;font-weight:950;font-variant-numeric:tabular-nums;text-shadow:0 4px 22px rgba(56,189,248,.24)}
 .metric-trend{color:#fbbf24;font-size:21px;font-weight:850}
 .metric-detail{margin:0;color:#cbd5e1;font-size:19px;line-height:1.4}
 .metric-card:nth-child(2){border-top-color:#34d399}.metric-card:nth-child(3){border-top-color:#fbbf24}.metric-card:nth-child(4){border-top-color:#fb7185}
 .editorial-timeline-layout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:18px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;padding:18px 4px}
-.editorial-timeline-event{position:relative;min-width:0;max-width:100%;box-sizing:border-box;min-height:280px;padding:24px 20px 22px;border:1px solid rgba(56,189,248,.48);border-top:6px solid #38bdf8;border-radius:18px;background:linear-gradient(155deg,rgba(9,25,46,.96),rgba(15,23,42,.88));display:flex;flex-direction:column;gap:14px}
-.editorial-timeline-event:not(:last-child)::after{content:"";position:absolute;top:48px;right:-20px;width:20px;height:3px;background:#fbbf24;z-index:3}
-.editorial-timeline-index{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#fbbf24;color:#111827;font-size:21px;font-weight:950}
+.editorial-timeline-event{position:relative;min-width:0;max-width:100%;box-sizing:border-box;min-height:280px;padding:24px 20px 22px;border:1px solid rgba(56,189,248,.54);border-top:6px solid #38bdf8;border-radius:18px;background:linear-gradient(155deg,rgba(9,25,46,.97),rgba(15,23,42,.90));box-shadow:0 16px 36px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.08);display:flex;flex-direction:column;gap:14px}
+.editorial-timeline-event:not(:last-child)::after{content:"";position:absolute;top:48px;right:-20px;width:20px;height:3px;background:linear-gradient(90deg,#fbbf24,#fde68a);box-shadow:0 0 10px rgba(251,191,36,.5);z-index:3}
+.editorial-timeline-index{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#fbbf24,#f59e0b);box-shadow:0 0 18px rgba(251,191,36,.42);color:#111827;font-size:21px;font-weight:950}
 .editorial-timeline-time{color:#7dd3fc;font-size:19px;font-weight:850}
 .editorial-timeline-title{display:block;min-width:0;max-width:100%;box-sizing:border-box;color:#fff;font-size:clamp(22px,1.55vw,30px);line-height:1.28;font-weight:950;overflow-wrap:anywhere;word-break:break-word}
 .editorial-timeline-detail{min-width:0;max-width:100%;box-sizing:border-box;margin:0;color:#dbeafe;font-size:clamp(17px,1.15vw,22px);line-height:1.48;overflow-wrap:anywhere;word-break:break-word}
 .bar-comparison-layout{display:flex;flex-direction:column;justify-content:center;gap:24px;width:100%;max-width:1500px;margin:0 auto;padding:18px 5%}
-.comparison-bar-row{min-width:0;padding:16px 20px;border:1px solid rgba(148,163,184,.28);border-radius:14px;background:rgba(8,22,42,.82)}
+.comparison-bar-row{min-width:0;padding:16px 20px;border:1px solid rgba(148,163,184,.32);border-radius:14px;background:linear-gradient(135deg,rgba(8,22,42,.90),rgba(15,23,42,.82));box-shadow:0 12px 30px rgba(0,0,0,.32)}
 .comparison-bar-heading{display:flex;justify-content:space-between;align-items:baseline;gap:20px;margin-bottom:12px;color:#e2e8f0;font-size:clamp(19px,1.35vw,25px)}
 .comparison-bar-heading strong{font-weight:900}.comparison-bar-heading span{color:#fff;font-size:clamp(24px,1.8vw,34px);font-weight:950;font-variant-numeric:tabular-nums}
-.comparison-bar-track{height:24px;border-radius:99px;background:rgba(71,85,105,.48);overflow:hidden}
+.comparison-bar-track{height:24px;border-radius:99px;background:rgba(71,85,105,.48);overflow:hidden;box-shadow:inset 0 2px 6px rgba(0,0,0,.4)}
 .comparison-bar-track i{display:block;width:var(--bar-width);height:100%;border-radius:99px;transform-origin:left center;transform:scaleX(0)}
-.comparison-bar-track i.positive{background:linear-gradient(90deg,#0f766e,#34d399)}.comparison-bar-track i.negative{background:linear-gradient(90deg,#9f1239,#fb7185)}
+.comparison-bar-track i.positive{background:linear-gradient(90deg,#0f766e,#34d399,#a7f3d0);box-shadow:0 0 18px rgba(52,211,153,.42)}.comparison-bar-track i.negative{background:linear-gradient(90deg,#9f1239,#fb7185,#fecdd3);box-shadow:0 0 18px rgba(251,113,133,.42)}
 .comparison-bar-row small{display:block;margin-top:8px;color:#94a3b8;font-size:16px}
 @keyframes comparisonBarGrow{from{transform:scaleX(.02)}to{transform:scaleX(1)}}
 .metric-spotlight-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.7fr);grid-template-rows:auto auto;align-items:center;gap:20px 34px;width:100%;padding:20px 5%}
