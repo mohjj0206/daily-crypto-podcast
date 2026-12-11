@@ -43,6 +43,7 @@ def main():
     )
     scene = {
         "title": "Revideo 自動化渲染驗證",
+        "body": "這是實際中文說明文字，用來驗證字體大小、深色底板、文字範圍與版面不重疊。",
         "layout": "process_flow",
         "visual_direction": {
             "layout": "process_flow",
