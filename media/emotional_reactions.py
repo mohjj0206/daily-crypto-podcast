@@ -4,6 +4,19 @@ import json
 import os
 import re
 
+from media.host_expressions import HOST_EXPRESSION_MAP, MISSING_EXPRESSIONS, expression_for
+
+# 觸發規則 → 主持人表現情境（media/host_expressions.py 對照表）。
+# 驚訝類用驚訝短片；重大風險用嚴肅情境（沒有專屬短片，只切說話／聆聽，
+# 絕不套驚訝或得意）；判斷獲驗證用得意（只有貓有短片）。
+SCENARIO_FOR_TRIGGER = {
+    "market_drop": "surprised",
+    "breakout_or_surge": "surprised",
+    "unexpected_data": "surprised",
+    "critical_risk": "serious_risk",
+    "cat_nod_smug": "smug",
+}
+
 
 REACTION_RULES = (
     ("market_drop", re.compile(
@@ -139,11 +152,18 @@ def build_reaction_intervals(
                         max(overlap_end, reaction_start + float(reaction_duration)),
                     )
                     if reaction_end - reaction_start >= 0.35:
+                        scenario = next(
+                            (SCENARIO_FOR_TRIGGER[name] for name in standard_matches
+                             if name in SCENARIO_FOR_TRIGGER),
+                            "surprised",
+                        )
                         candidates.append({
                             "speaker": speaker_name,
                             "start": reaction_start,
                             "end": reaction_end,
                             "triggers": standard_matches,
+                            "scenario": scenario,
+                            "expression": expression_for(scenario, speaker_name),
                             "text": text[:120],
                         })
 
@@ -162,6 +182,8 @@ def build_reaction_intervals(
                             "start": nod_start,
                             "end": nod_end,
                             "triggers": ["cat_nod_smug"],
+                            "scenario": "smug",
+                            "expression": expression_for("smug", "cat"),
                             "text": text[:120],
                         })
                         nod_candidate_added = True
@@ -207,6 +229,11 @@ def write_reaction_report(path, pipeline, reaction_intervals):
             "cat_shocked_react.mp4": os.path.isfile("cat_shocked_react.mp4"),
             "dog_shocked_react.mp4": os.path.isfile("dog_shocked_react.mp4"),
             "cat_think_nod_smug_ez.mp4": os.path.isfile("cat_think_nod_smug_ez.mp4"),
+        },
+        # 表情對照表（media/host_expressions.py）：哪些情境有專屬素材、缺哪些。
+        "expression_map": {
+            "scenarios": sorted(HOST_EXPRESSION_MAP),
+            "missing_expressions": MISSING_EXPRESSIONS,
         },
         "reactions": {
             name: list(intervals.get(name, []))
