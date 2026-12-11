@@ -2,6 +2,7 @@ import unittest
 from unittest.mock import patch
 
 from scripts import book_deep_dive
+from scripts.story_research import _extract_transcript_act_sections
 from scripts.book_deep_dive_duration import (
     _apply_additions,
     _supplement_prompt,
@@ -226,6 +227,39 @@ class BookDeepDiveDurationTests(unittest.TestCase):
                 min_final_seconds=1800, target_final_seconds=1900,
                 max_final_seconds=2100,
             )
+
+
+    def test_transcript_section_extractor_accepts_bracketed_chapter_headings(self):
+        script = "\n".join(
+            f"【第{number}章｜章節標題 {number}】\n主持人 A（比特汪）：本章口播內容。"
+            for number in ("一", "二", "三", "四", "五", "六")
+        )
+        self.assertEqual(
+            _extract_transcript_act_sections(script),
+            [f"第{number}章｜章節標題 {number}" for number in ("一", "二", "三", "四", "五", "六")],
+        )
+
+    def test_ep03_flagship_script_matches_forty_minute_target_without_hard_ceiling(self):
+        original_id = book_deep_dive.EPISODE_ID
+        try:
+            book_deep_dive.configure_episode("book-4c76b6c24fee")
+            script = book_deep_dive.SCRIPT_PATH.read_text(encoding="utf-8")
+            research = book_deep_dive._read_json(book_deep_dive.RESEARCH_PATH)
+            prepared, report = prepare_duration_script(
+                script, research,
+                min_final_seconds=600,
+                target_final_seconds=2400,
+                max_final_seconds=None,
+                max_attempts=0,
+            )
+            self.assertEqual(prepared, script)
+            self.assertEqual(report["target_final_minutes"], 40)
+            self.assertEqual(report["accepted_final_minutes"], [10, None])
+            self.assertIsNone(report["hard_max_final_minutes"])
+            self.assertGreaterEqual(report["estimated_final_minutes"], 35)
+            self.assertLessEqual(report["estimated_final_minutes"], 42)
+        finally:
+            book_deep_dive.configure_episode(original_id)
 
 
 if __name__ == "__main__":

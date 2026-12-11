@@ -98,11 +98,14 @@ def _parse_transcript_speaker_line(line):
 
 
 def _extract_transcript_act_sections(material):
-    """辨識已寫成主持人口播逐字稿的「第X幕」章節，排除前言中的故事大綱。"""
+    """辨識已寫成主持人口播逐字稿的「第X幕／章」章節，排除前言中的故事大綱。"""
     lines = (material or "").splitlines()
     sections = []
     current_title = None
     has_dialogue = False
+    heading_re = re.compile(
+        r"^【?(第[一二三四五六七八九十百零〇\d]+[幕章][：:｜|].+?)(?:】)?$"
+    )
 
     def flush():
         if current_title and has_dialogue and current_title not in sections:
@@ -110,9 +113,10 @@ def _extract_transcript_act_sections(material):
 
     for line in lines:
         stripped = line.strip()
-        if stripped.startswith("第") and ("幕：" in stripped or "幕:" in stripped):
+        heading = heading_re.match(stripped)
+        if heading:
             flush()
-            current_title = stripped
+            current_title = heading.group(1).strip()
             has_dialogue = False
             continue
         if current_title and _parse_transcript_speaker_line(stripped):

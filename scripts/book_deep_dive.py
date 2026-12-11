@@ -94,7 +94,7 @@ OUTPUT_FILES = (
     "mini_story_research_assist.md", "production_render.log",
 )
 SPEAKER_RE = re.compile(r"^主持人\s*([AB])(?:（[^）]*）|\([^)]*\))?[：:]\s*(.*)$")
-ACT_RE = re.compile(r"^(第[一二三四五六七八九十百零〇\d]+幕[：:].+)$")
+ACT_RE = re.compile(r"^(?:【)?(第[一二三四五六七八九十百零〇\d]+[幕章][：:｜|].+?)(?:】)?$")
 
 
 def _read_json(path: Path) -> dict:
@@ -122,14 +122,14 @@ def _parse_script(text: str) -> tuple[list[dict], list[dict], list[dict], list[d
             continue
         if line.startswith("主題：") or line.startswith("主題:"):
             topic = line.split("：", 1)[-1].split(":", 1)[-1].strip()
-        if line == "【開場】":
+        if line.startswith("【開場") and line.endswith("】"):
             section = "opening"
             continue
-        if line == "【書本簡介】":
+        if line.startswith("【書本簡介") and line.endswith("】"):
             section = "book_intro"
             current = None
             continue
-        if line == "【結尾】":
+        if (line.startswith("【結尾") or line.startswith("【結語")) and line.endswith("】"):
             section = "closing"
             current = None
             continue
