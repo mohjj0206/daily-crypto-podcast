@@ -165,12 +165,29 @@ class HookCardTests(unittest.TestCase):
 
         source = Path("build_minimal_story.py").read_text(encoding="utf-8")
         self.assertIn("render_intro_with_hook_card(", source)
-        # Hook title comes from the draft opening's first slide headline, so
-        # the viewer learns the topic in the first 3 seconds; the brand card
-        # itself is untouched and total intro length is unchanged.
+        # Hook title comes from the FIRST CONTENT slide headline, not the
+        # title page (pages[0] is the topic page, so its big is the topic
+        # title); the viewer learns the topic in the first 3 seconds; the
+        # brand card itself is untouched and total intro length is unchanged.
         self.assertIn('hook_title=hook_title', source)
-        self.assertIn('pages[0].get("big")', source)
+        self.assertIn("hook_title = _mini_story_hook_title(pages, topic_title)", source)
         self.assertIn("duration=intro_animation_duration", source)
+
+    def test_mini_story_hook_title_uses_first_content_slide_not_title_page(self):
+        from build_minimal_story import _mini_story_hook_title
+
+        topic = "MVRV 估值溫度計：市值除以實現市值，到底在量什麼？"
+        pages = [
+            {"big": topic},
+            {"big": "先分清楚：MVRV 是溫度計，不是水晶球"},
+            {"big": "2個市值，差在哪裡？"},
+        ]
+        self.assertEqual(
+            _mini_story_hook_title(pages, topic),
+            "先分清楚：MVRV 是溫度計，不是水晶球",
+        )
+        self.assertEqual(_mini_story_hook_title([{"big": topic}], topic), topic)
+        self.assertEqual(_mini_story_hook_title([], topic), topic)
 
     def test_mini_story_hook_card_renders_the_mvrv_opening_line(self):
         if not os.path.isfile(DEJAVU):
