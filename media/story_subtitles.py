@@ -4,10 +4,30 @@ import re
 from PIL import ImageFont
 
 from media.subtitles import (
+    NUMERIC_CORE_PATTERN,
+    NUMERIC_UNIT_PATTERN,
     allocate_single_line_caption_events,
+    build_caption_lines,
     clean_caption_text,
     split_caption_sentences,
 )
+
+_STORY_TOKEN_RE = re.compile(
+    rf"{NUMERIC_CORE_PATTERN}(?:{NUMERIC_UNIT_PATTERN})?"
+    r"|[A-Za-z]+(?:[A-Za-z0-9._-]*[A-Za-z0-9])?|.",
+    re.IGNORECASE,
+)
+_STORY_NUMERIC_CORE_RE = re.compile(rf"^{NUMERIC_CORE_PATTERN}$", re.IGNORECASE)
+_STORY_NUMERIC_WITH_UNIT_RE = re.compile(
+    rf"^({NUMERIC_CORE_PATTERN})({NUMERIC_UNIT_PATTERN})$",
+    re.IGNORECASE,
+)
+_STORY_CONNECTOR_PREFIXES = (
+    "但是", "不過", "然而", "因此", "所以", "同時", "而且", "此外",
+    "另外", "接著", "反而", "因為", "如果", "雖然", "並且", "可是",
+    "但", "而", "且", "或", "則",
+)
+_STORY_NO_START_PARTICLES = set("的了嗎呢吧啊呀哦喔嘛元萬億枚顆倍點%％")
 
 
 def fmt_ass(seconds):
@@ -40,31 +60,30 @@ def latest_complete_subtitle_end(events, max_duration=60.0):
 
 
 def split_ass_subtitle(text, max_width, media_engine, font_size=54):
-    """依字型實際寬度切成畫面換行片段；不改變原口播事件時間。"""
+    """依字型實際寬度切成畫面換行片段；保護數字與單位不被拆斷，並避免孤兒字。"""
     font = ImageFont.truetype(media_engine.get_system_font_path(), font_size)
-    tokens = re.findall(
-        r"(?:NT\$|US\$|USD\$|\$)?[-+]?\d+(?:[,，]\d+)*(?:\.\d+)?%?|"
-        r"[A-Za-z]+(?:[A-Za-z0-9._-]*[A-Za-z0-9])?|.",
-        text,
-    )
+    tokens = _STORY_TOKEN_RE.findall(str(text or ""))
     chunks = []
     current = ""
-    for token in tokens:
+
+    def append_token(token):
+        nonlocal current
         # A single long Latin token (URL, ticker, technical identifier) must not
         # bypass the width guard simply because current is empty.
         if font.getlength(token) > max_width:
-            if re.fullmatch(
-                r"(?:NT\$|US\$|USD\$|\$)?[-+]?\d+(?:[,，]\d+)*(?:\.\d+)?%?",
-                token,
-                re.IGNORECASE,
-            ):
+            unit_match = _STORY_NUMERIC_WITH_UNIT_RE.fullmatch(token)
+            if unit_match:
+                append_token(unit_match.group(1))
+                append_token(unit_match.group(2))
+                return
+            if _STORY_NUMERIC_CORE_RE.fullmatch(token):
                 if current.strip():
                     chunks.append(current.strip())
                     current = ""
                 # Numeric values are semantic units: keep them intact even if
                 # the configured width is temporarily too small.
                 chunks.append(token)
-                continue
+                return
             if current.strip():
                 chunks.append(current.strip())
                 current = ""
@@ -75,16 +94,43 @@ def split_ass_subtitle(text, max_width, media_engine, font_size=54):
                     current = char
                 else:
                     current = candidate
-            continue
+            return
         candidate = current + token
         if current and font.getlength(candidate) > max_width:
             if current.strip():
                 chunks.append(current.strip())
-            current = token.strip()
+            current = token.lstrip()
         else:
             current = candidate
+
+    for token in tokens:
+        append_token(token)
     if current.strip():
         chunks.append(current.strip())
+
+    if len(chunks) == 2 and all(font.getlength(tok) <= max_width for tok in tokens):
+        best = None
+        for index in range(1, len(tokens)):
+            left = "".join(tokens[:index]).strip()
+            right = "".join(tokens[index:]).strip()
+            if not left or not right:
+                continue
+            lw = font.getlength(left)
+            rw = font.getlength(right)
+            if lw > max_width or rw > max_width:
+                continue
+            cost = abs(lw - rw)
+            if tokens[index - 1].isspace() or tokens[index].isspace():
+                cost -= max_width * 0.24
+            elif any(right.startswith(prefix) for prefix in _STORY_CONNECTOR_PREFIXES):
+                cost -= max_width * 0.18
+            if right[0] in _STORY_NO_START_PARTICLES:
+                cost += max_width * 0.30
+            if best is None or cost < best[0]:
+                best = (cost, [left, right])
+        if best is not None:
+            return best[1]
+
     return chunks
 
 
@@ -105,22 +151,24 @@ def build_ass(events, out_path, *, main_width, main_height, media_engine, presen
     )
     lines = []
     max_width = max_width or max(400, main_width - 560)
+    font = ImageFont.truetype(media_engine.get_system_font_path(), int(font_size))
     for start, end, spoken in events:
         if float(end) <= float(start):
             continue
         clean = clean_subtitle_text(spoken, presentation)
         if not clean:
             continue
-        clauses = [
-            clean_caption_text(part)
-            for part in split_caption_sentences(str(spoken or ""))
-        ]
-        chunks = []
-        for clause in clauses:
-            if clause:
-                chunks.extend(
-                    split_ass_subtitle(clause, max_width, media_engine, font_size=int(font_size))
-                )
+        spoken_source = presentation.strip_bracket_tags(
+            presentation.sanitize_text(str(spoken or ""))
+        )
+        chunks = build_caption_lines(
+            spoken_source,
+            font.getlength,
+            max_width,
+            wrap_fn=lambda chunk: split_ass_subtitle(
+                chunk, max_width, media_engine, font_size=int(font_size)
+            ),
+        )
         timed_chunks = allocate_single_line_caption_events(
             chunks,
             start,

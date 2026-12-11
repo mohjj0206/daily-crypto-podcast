@@ -17,6 +17,35 @@ SHORT_SUBTITLE_CONNECTORS = re.compile(
 SHORT_SUBTITLE_EDGE_PUNCTUATION = re.compile(
     r"^[，、,。！？!?；;：:]+|[，、,。！？!?；;：:]+$"
 )
+NUMERIC_CORE_PATTERN = (
+    r"(?:NT\$|US\$|USD\$|\$)?[-+]?\d+(?:[,，]\d+)*(?:\.\d+)?%?"
+)
+NUMERIC_UNIT_PATTERN = (
+    r"(?:萬美元|億美元|萬枚|億枚|萬元|億元|美元|美金|美分|"
+    r"萬|億|兆|元|枚|顆|倍|點|筆|家|人|次|個|項|位|年|月|週|周|日|天|小時|分鐘|秒)"
+)
+_CAPTION_TOKEN_RE = re.compile(
+    rf"{NUMERIC_CORE_PATTERN}(?:{NUMERIC_UNIT_PATTERN})?"
+    r"|[A-Za-z]+(?:[A-Za-z0-9._-]*[A-Za-z0-9])?|.",
+    re.IGNORECASE,
+)
+_NUMERIC_CORE_RE = re.compile(rf"^{NUMERIC_CORE_PATTERN}$", re.IGNORECASE)
+_NUMERIC_WITH_UNIT_RE = re.compile(
+    rf"^({NUMERIC_CORE_PATTERN})({NUMERIC_UNIT_PATTERN})$",
+    re.IGNORECASE,
+)
+_CAPTION_CONNECTOR_PREFIXES = (
+    "但是", "不過", "然而", "因此", "所以", "同時", "而且", "此外",
+    "另外", "接著", "反而", "因為", "如果", "雖然", "並且", "可是",
+    "只要", "除非", "甚至", "其實", "但", "而", "且", "或", "則",
+)
+_NO_BREAK_AFTER_NUMERIC_LEAD = ("大約", "總共", "高達", "達到", "超過", "跌破", "突破", "接近", "不到", "約", "近", "達")
+_NO_START_PARTICLES = set("的了嗎呢吧啊呀哦喔嘛元萬億枚顆倍點%％")
+
+
+def _normalize_numeric_commas(text):
+    """消除數字群組逗號兩側空白，同時保留原本半形／全形逗號寫法。"""
+    return re.sub(r"(?<=\d)\s*([，,])\s*(?=\d)", r"\1", str(text or ""))
 
 
 def clean_caption_text(text):
@@ -26,7 +55,7 @@ def clean_caption_text(text):
     # 只移除字幕開頭的角色前綴，不影響正文中的正常冒號與數字格式。
     value = re.sub(r"^\s*(?:(?:男|女)\s*[：:]\s*)+", "", value)
     # Normalize whitespace around numeric grouping punctuation before cleanup.
-    value = re.sub(r"(?<=\d)\s*[，,]\s*(?=\d)", "，", value)
+    value = _normalize_numeric_commas(value)
     cleaned = []
     for index, char in enumerate(value):
         if unicodedata.category(char).startswith("P"):
@@ -97,9 +126,62 @@ def split_caption_sentences(text):
     """Split spoken subtitle sentences while retaining meaningful full-width Chinese colons."""
     return [
         part.strip()
-        for part in re.split(r"(?<!\d)[，、,]|[，、,](?!\d)|[。！？；…!?;\n]+", re.sub(r"(?<=\d)\s*[，,]\s*(?=\d)", "，", str(text or "")))
+        for part in re.split(
+            r"(?<!\d)[，、,]|[，、,](?!\d)|[。！？；…!?;\n]+",
+            _normalize_numeric_commas(text),
+        )
         if part.strip()
     ]
+
+
+def build_caption_lines(text, measure_fn, max_width, *, wrap_fn=None):
+    """將同一句口播盡量保留在同一行，不隨意把短句切碎，也絕不切斷數字與單位。"""
+    source = _normalize_numeric_commas(text)
+    sentences = [
+        part.strip()
+        for part in re.split(r"[。！？!?；;…\n]+", source)
+        if part.strip()
+    ]
+    if not sentences:
+        cleaned = clean_caption_text(source)
+        return [cleaned] if cleaned else []
+
+    lines = []
+    for sentence in sentences:
+        full_cleaned = clean_caption_text(sentence)
+        if not full_cleaned:
+            continue
+        if measure_fn(full_cleaned) <= max_width:
+            lines.append(full_cleaned)
+            continue
+
+        clauses = [
+            clean_caption_text(part)
+            for part in re.split(r"(?<!\d)[，、,]|[，、,](?!\d)", sentence)
+        ]
+        clauses = [clause for clause in clauses if clause]
+        if not clauses:
+            continue
+
+        packed = []
+        current = ""
+        for clause in clauses:
+            candidate = f"{current} {clause}".strip() if current else clause
+            if current and measure_fn(candidate) <= max_width:
+                current = candidate
+            else:
+                if current:
+                    packed.append(current)
+                current = clause
+        if current:
+            packed.append(current)
+
+        for chunk in packed:
+            if measure_fn(chunk) <= max_width or wrap_fn is None:
+                lines.append(chunk)
+            else:
+                lines.extend(wrap_fn(chunk))
+    return [re.sub(r"\s+", " ", line).strip() for line in lines if str(line or "").strip()]
 
 def fmt_ass_t(sec):
     h, r = divmod(sec, 3600)
@@ -165,8 +247,9 @@ def split_short_subtitle_text(text, max_width=None, shrink_limit=None):
         number_spans = [
             (match.start(), match.end())
             for match in re.finditer(
-                r"(?:NT\$|US\$|USD\$|\$)?[-+]?\d{1,3}(?:[,，]\d{3})+(?:\.\d+)?%?|(?:NT\$|US\$|USD\$|\$)?[-+]?\d+(?:\.\d+)?%?",
+                rf"{NUMERIC_CORE_PATTERN}(?:{NUMERIC_UNIT_PATTERN})?",
                 value,
+                re.IGNORECASE,
             )
         ]
         boundaries = []
@@ -224,12 +307,9 @@ def split_short_subtitle_text(text, max_width=None, shrink_limit=None):
 
 
 def split_caption_by_pixel_width(draw, text, font, max_width):
-    """Wrap subtitle text using the actual font metrics; never leave an overwide token intact."""
+    """Wrap subtitle text using the actual font metrics; never split numeric+unit tokens or leave orphans."""
     text = clean_caption_text(text)
-    tokens = re.findall(
-        r"(?:NT\$|US\$|USD\$|\$)?[-+]?\d+(?:[,，]\d+)*(?:\.\d+)?%?|[A-Za-z]+(?:[A-Za-z0-9._-]*[A-Za-z0-9])?|.",
-        str(text or ""),
-    )
+    tokens = _CAPTION_TOKEN_RE.findall(str(text or ""))
     lines = []
     current = ""
 
@@ -242,8 +322,14 @@ def split_caption_by_pixel_width(draw, text, font, max_width):
     def append_token(token):
         nonlocal current
         if width(token) > max_width:
+            # 數值＋單位若整體略超寬度，只允許把單位拆到下一行，數字本體絕不從中截斷。
+            unit_match = _NUMERIC_WITH_UNIT_RE.fullmatch(token)
+            if unit_match:
+                append_token(unit_match.group(1))
+                append_token(unit_match.group(2))
+                return
             # A numeric token is indivisible: never split a value across two captions.
-            if re.fullmatch(r"(?:NT\$|US\$|USD\$|\$)?[-+]?\d+(?:[,，]\d+)*(?:\.\d+)?%?", token, re.IGNORECASE):
+            if _NUMERIC_CORE_RE.fullmatch(token):
                 if current.strip():
                     lines.append(current.strip())
                     current = ""
@@ -272,6 +358,36 @@ def split_caption_by_pixel_width(draw, text, font, max_width):
         append_token(token)
     if current.strip():
         lines.append(current.strip())
+
+    # 若剛好拆成兩行，嘗試在語意自然處做平衡斷行，避免第二行只剩一兩個孤兒字。
+    if len(lines) == 2 and all(width(tok) <= max_width for tok in tokens):
+        best = None
+        for index in range(1, len(tokens)):
+            left = "".join(tokens[:index]).strip()
+            right = "".join(tokens[index:]).strip()
+            if not left or not right:
+                continue
+            lw = width(left)
+            rw = width(right)
+            if lw > max_width or rw > max_width:
+                continue
+            cost = abs(lw - rw)
+            if tokens[index - 1].isspace() or tokens[index].isspace():
+                cost -= max_width * 0.24
+            elif any(right.startswith(prefix) for prefix in _CAPTION_CONNECTOR_PREFIXES):
+                cost -= max_width * 0.18
+            if right[0] in _NO_START_PARTICLES:
+                cost += max_width * 0.30
+            if (
+                any(left.endswith(lead) for lead in _NO_BREAK_AFTER_NUMERIC_LEAD)
+                and _NUMERIC_CORE_RE.match(tokens[index])
+            ):
+                cost += max_width * 0.22
+            if best is None or cost < best[0]:
+                best = (cost, [left, right])
+        if best is not None:
+            return best[1]
+
     return lines or ([str(text).strip()] if str(text or "").strip() else [])
 
 

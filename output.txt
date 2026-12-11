@@ -1,0 +1,114 @@
+# 影片產製問題修正與視覺製片優化執行報告
+
+- **執行日期**：2026-12-11
+- **工作分支**：`feat/cinematic-presentation-sfx-20261211`（未更動或推送 `main`，未觸發製片／TTS／FFmpeg／Playwright／YouTube 上傳流程）
+- **任務來源**：`.cursor/rules/prompt.txt`（項目 `(a)` 至 `(f)`）
+
+---
+
+## 一、各項修正內容與根因說明
+
+### (a) 修正 TTS 語音播報漏唸小數、百分比與金額數字（如「總共0.99億元」→「總共 億元」、「大約45.35%」→「大約 百分比」）
+
+- **根因定位**：
+  1. `media/tts.py` 呼叫 `pronounce_for_tts()` 將 `0.99` 轉為 `零點九九`、`45.35%` 轉為 `百分之四十五點三五`。
+  2. 緊接著 `scripts/voice_text.py` 的 `build_ssml_inner()` 再次執行 `sanitize_text()`，內部呼叫 `normalize_chinese_numerals()` 將剛轉好的中文讀音「還原」成阿拉伯小數 `0.99`、`45.35%`，並用 `<say-as interpret-as="cardinal">0.99</say-as>` 包裹。
+  3. Google Cloud TTS（`cmn-TW`）遇到 `<say-as interpret-as="cardinal">` 內含小數點時會直接跳過數字發音，造成「總共 億元」「大約 百分比」的斷字漏唸現象。
+- **修改檔案**：
+  - `scripts/voice_text.py`：
+    - 為 `sanitize_text()` 新增 `normalize_numerals=True` 參數；`build_ssml_inner()` 改以 `sanitize_text(clause, normalize_numerals=False)` 清理後再以具冪等性的 `pronounce_for_tts()` 轉成穩定中文口語讀音。
+    - 升級 `pronounce_for_tts()`：完整支援負號／正號小數與百分比（如 `-12.5%`、`+0.99`）、千分位逗號小數（含半形 `,` 與全形 `，` 如 `9,425.74萬元`）及至「億」位之中文讀法。
+    - 移除會導致小數消失的 `<say-as interpret-as="cardinal">` 標籤，改對純多數位整數套用溫和語氣停頓與強調（`<break time="160ms"/><emphasis level="moderate">...</emphasis>`）。
+  - `media/tts.py`：
+    - 將 TTS 快取版本升至 `version: 2`，並把 `scripts/voice_text.py` 的 SHA-256 納入快取鍵，確保舊有漏唸數字的音檔快取自動失效並重新合成。
+
+---
+
+### (b) 修正字幕數字遭拆行（如「9,425,74萬元」分成兩行）與同句被過度切碎問題
+
+- **根因定位**：
+  1. `media/short_renderer.py` 直接以 `re.split(r"[，,、。！？!?；;：:…\n]+", ...)` 切句，將數字內部逗號誤判為斷句點，直接把 `9,425,74萬元` 切開成 `9,425` 與 `74萬元`。
+  2. `media/main_renderer.py` 在產生字幕後以寬鬆標點正規表達式 `punct_pat` 清除標點，容易破壞數字分隔符；且各管線（Main / Shorts / Broadcast / Mini Story / Special Topic）皆在每個逗號就強制換行，導致短句被迫拆成多條零碎字幕。
+  3. `media/subtitles.py` 的 `split_short_subtitle_text` 與 `split_caption_by_pixel_width` 僅匹配標準千分位 `\d{1,3}(?:[,，]\d{3})+`，未把「不規則逗號群組數字＋緊接單位（如 `9,425,74萬元`）」視為單一不可分割詞元，也缺少兩行平衡斷行策略。
+- **修改檔案**：
+  - `media/subtitles.py`：
+    - 定義共用原子數字與單位規則 `NUMERIC_CORE_PATTERN`、`NUMERIC_UNIT_PATTERN`，統一保護所有帶半形／全形逗號、小數、幣別、百分比與量詞單位（`萬元`、`億元`、`美元`、`萬枚`、`倍` 等）的完整數值不被切斷。
+    - 新增 `build_caption_lines(text, measure_fn, max_width, *, wrap_fn=None)`：先依強句界（`。！？!?；;…\n`）切分，整句若能放入單行寬度即完整保留同一行；超寬時再依「非數字逗號」切出子句並將同句相鄰子句盡量併回同一行，徹底消除同一句被無故拆碎的問題。
+    - 升級 `split_caption_by_pixel_width()` 與 `split_short_subtitle_text()`：將「數字＋單位」鎖定為不可分割 token（僅在極端窄寬時允許拆開數字本體與單位，絕不從數字內部切斷），並加入兩行平衡語意斷行（優先於空白或轉折連詞前斷行、避免行首出現孤兒助詞／單位）。
+  - `scripts/voice_text.py`：升級 `split_keeping_numbers()`，同步保護含不規則逗號群組的數字＋單位。
+  - `media/main_renderer.py`、`media/short_renderer.py`、`media/broadcast_subtitles.py`、`media/story_subtitles.py`、`build_special_topic.py`：全部改用 `build_caption_lines` 與 `clean_caption_text`（並升級 `split_ass_subtitle` 保護數字＋單位與兩行平衡斷行）。
+
+---
+
+### (c) 移除 `Render and Upload Podcast` 字幕局部關鍵字變色提醒功能
+
+- **根因與處理**：
+  - `Render and Upload Podcast`（`.github/workflows/render.yml` → `generate_podcast.py`）對應的每日主片（`media/main_renderer.py`）與每日 Shorts（`media/short_renderer.py`）原本使用固定清單 `highlight_ass_keywords()`，造成只有少數固定詞彙突然變色、視覺效果不完整且干擾閱讀。
+- **修改檔案**：
+  - `media/main_renderer.py`：移除 `highlight_ass_keywords(sub_txt, kw_pat, ...)` 呼叫，主片字幕統一維持高對比純白樣式。
+  - `media/short_renderer.py`：移除 `highlight_ass_keywords(chunk, keyword_pattern)` 呼叫，Shorts 字幕維持一致配色。
+  - `media/subtitles.py` 保留 `highlight_ass_keywords` 函式定義以維持其他工具相容性。
+  - `tests/test_caption_and_layout_guards.py`、`tests/test_production_orchestrator.py`：更新合約測試，明確鎖定 `main_renderer.py` 與 `short_renderer.py` 不再注入局部關鍵字變色標籤。
+
+---
+
+### (d) 資深 YouTube 製片師視角：畫面排版、視覺衝擊與重點資料呈現優化
+
+- **修改檔案**：
+  - `media/slide_overlay_plan.py`：
+    - 新增 `_extract_hero_metric(title, points, body)`，自動從標題與重點抽取最具視覺衝擊力的核心 KPI 數字（如 `$68,400`、`45.35%`、`0.99億元`、`9,425,74萬元`）與簡短指標標籤，輸出為 `overlay["heroMetric"]`（不侵占原有 `overlay["texts"]` 幾何結構，維持零重疊與零溢出）。
+    - 為側欄人工素材場景輸出 `overlay["ambientFocal"]`（角色徽章、主題重點與核心數據）。
+  - `revideo_engine/src/scenes/episode.tsx`：
+    - **全幅實景導視暗層**：在 `full_bleed` 場景左側文字區加入柔和導視暗層，強化前景標題／重點與背景實景的景深分離，同時保持右側主視覺畫面通透。
+    - **全幅關鍵數據焦點膠囊（Hero KPI Callout Pill）**：於 `full_bleed` 場景右側留白安全區（`x: 580, y: 185`，完全避開左側文案面板與下方 20% 字幕／頭像安全區）以彈性緩動進場放大呈現 `overlay.heroMetric`，讓觀眾第一秒就抓住關鍵數字。
+    - **右上安全邊距角色標籤徽章**：將節目段落角色標籤（如「重點脈絡」「數據焦點」「風險提示」）固定於右上安全邊距（`y: -474`），建立清楚章節識別感且不干擾主標題與媒體區。
+    - **原生數據卡 KPI 大字級強化**：在 `metric` / `data` 版型中，針對含數值與標籤的卡片以 `44–56px` 高對比主題強調色放大主數字，並以共享垂直預算計算位置，確保高視覺衝擊且零重疊。
+
+---
+
+### (e) 消除素材播放結束後留下的「空方框」問題
+
+- **根因定位**：
+  1. 在 `revideo_engine/src/scenes/episode.tsx` 中，側欄人工素材的四角定位線（`addCornerBrackets`）原本以固定 `opacity={0.9}` 靜態繪製，當 `!manualGapFill` 且素材播放完畢使 `manualPanelRef` 淡出為 `0` 時，8 條角框線仍留在畫面上形成明顯空方框；同時素材退場後該側欄區域形成空白缺口。
+  2. 在 `media/story_slides.py`（HTML 版面備援渲染器）中，`.story-composition` 採用固定雙欄 Grid，當 `.book-manual-image-window` 尚未開始或已播放結束時，`.manual-visual-stack` 仍佔據固定寬度呈現空白保留區。
+- **修改檔案**：
+  - `revideo_engine/src/scenes/episode.tsx`：
+    - 改寫 `addCornerBrackets()` 支援 `initialOpacity` 並回傳建立的 `<Rect>` ref 陣列；人工素材角框線 `manualBracketRefs` 預設 `opacity={0}`，在 `manualMediaJob` 中與 `manualPanelRef` 嚴格同步進退場，素材一結束即完全消失，不再殘留任何外框線。
+    - 新增 **無框編輯焦點舞台（Ambient Visual Focal Stage，`manualIdleRefs`）**：當側欄人工素材尚未進場或播放完畢且無 B-roll 補檔（`!manualGapFill`）時，平滑淡入無邊框柔光光暈＋段落徽章＋核心 KPI 數字或主旨焦點；當下一段素材進場時再平滑淡出，使畫面全程飽滿平衡、完全沒有空框或死白區塊。
+  - `media/story_slides.py`：
+    - 為每個 `.book-manual-image-window` 標註 `data-window-start` 與 `data-window-end`。
+    - 新增 CSS `.story-composition--media-idle` 與時間軸腳本即時判斷：當下無任何人工素材在播放時，自動平滑收合 `.manual-visual-stack` 並將投影片內容區展開至 100% 寬度，杜絕空保留框。
+
+---
+
+### (f) 擴充自動素材採集：針對人名、書名、特定建築物自動查詢維基百科與公開資料
+
+- **新增核心模組**：
+  - `scripts/wiki_entity_assets.py`：
+    - `extract_named_entities(text, *, title="", author="", title_original="")`：整合中英雙語財經／加密人物、經典書籍與特定建築物地標字典，並結合通用規則（`《書名》` 並排除節目名／法條、`中文（English Name）`、中文音譯間隔號人名、中英文建築地標專名後綴）精準抽取 `person`、`book`、`building` 三類實體。
+    - `resolve_wikipedia_entity_image(entity)`：
+      - 依語系查詢 `en.wikipedia.org` 與 `zh.wikipedia.org`（`prop=pageimages|pageprops|info`）取得權威條目主圖與 Wikidata QID。
+      - 書籍類型同步向公開資料集 Open Library（`https://openlibrary.org/search.json`）查詢標準書名與作者以提升命中率。
+      - 若 Wikipedia 條目無 `pageimage`，自動回退查詢 Wikidata `P18` 主圖。
+      - **嚴格商用授權驗證**：所有候選圖片皆必須回查 `commons.wikimedia.org` 的 `extmetadata`，經 `commons_asset_collector._license()` 驗證僅接受 `CC0`、`CC BY`、`CC BY-SA`、`Public domain`，嚴格拒收合理使用（Fair Use）、`NC`、`ND` 與非相片 `.svg`。
+    - `collect_wiki_entity_assets()`：維基主圖未命中商用授權時（如現代書封多屬版權圖片），自動回退 Wikimedia Commons 搜尋該人物／書籍展覽／特定建築實景商用相片並通過 OpenCLIP 視覺關聯篩選，最後註冊至加密素材庫（`editorial_group=wiki_person / wiki_book / wiki_building`，含雙語搜尋標籤與完整授權標示）。
+    - `fetch_wiki_entity_image_for_text()`：先查本地素材庫中已快取的對應實體相片，未命中時再進行有上限的即時維基／Commons 抓取（離線時靜默退回，不中斷製片）。
+- **串接管線**：
+  - `scripts/commons_asset_collector.py`：新增 `collect_for_entities()` 與 CLI 參數 `--text-file`、`--scan-catalog`（保留既有 `collect()` 介面完全相容）。
+  - `scripts/book_deep_dive_asset_curation.py`：讀取 `episodes/catalog.json` 本集書名與作者中繼資料，在 `_generate_plan()` 逐段標註 `named_entities` 與 `entity_queries`；在 `curate_episode()` 新增 `_collect_episode_wiki_entities()` 批次採集本集人物／書籍／特定建築素材，並在 `_find_candidate()` 優先配對實體查詢結果。
+  - `broll_engine.py`：在 `fetch_pixabay_image_reel()` 中，若查詢文案包含人名、書名或特定建築物，優先透過 `fetch_wiki_entity_image_for_text()` 取得真實維基／Wikimedia Commons 授權素材，未命中再回退 Pixabay 通用圖庫。
+
+---
+
+## 二、驗證與測試結果
+
+1. **語法編譯檢查（`py -3 -m py_compile`）**：
+   - 針對本次所有 17 個修改與新增 Python 檔案全數通過（Exit code `0`）。
+2. **Import Smoke Test**：
+   - 匯入驗證 `scripts.voice_text`、`media.tts`、`media.subtitles`、`media.main_renderer`、`media.short_renderer`、`media.broadcast_subtitles`、`media.story_subtitles`、`media.slide_overlay_plan`、`media.story_slides`、`scripts.wiki_entity_assets`、`scripts.commons_asset_collector`、`scripts.book_deep_dive_asset_curation`、`broll_engine` 全數成功（`IMPORT_SMOKE_OK`）。
+3. **單元測試（`py -3 -m unittest`）**：
+   - 新增 `tests/test_video_production_fixes.py`，涵蓋 `(a)`–`(f)` 全部核心案例（含 `0.99億元`、`45.35%`、`9,425,74萬元`、同句單行保留、移除關鍵字變色、`heroMetric`／`ambientFocal`、角框線同步退場與無框焦點舞台、HTML 側欄收合、維基／Wikidata／Open Library／Commons 授權驗證與非商用拒收、好書深潛實體抽取）。
+   - 實測通過 **21 個測試模組，共 228 項測試全數通過（`Ran 228 tests in 4.473s — OK (skipped=4)`）**。
+4. **補充說明**：
+   - 本機環境未安裝 `revideo_engine/node_modules` 與 `tsc`，故 `revideo_engine/src/scenes/episode.tsx` 以契約測試（`test_revideo_scene_geometry_contract`、`test_cinematic_presentation_and_sfx`、`test_video_production_fixes`）完成結構與動畫狀態檢核；正式 CI 環境建置時將執行完整 TypeScript 編譯與影片渲染。
+   - 工作目錄已清理測試過程產生的暫存檔，僅保留本次任務修改與新增之程式碼及測試。

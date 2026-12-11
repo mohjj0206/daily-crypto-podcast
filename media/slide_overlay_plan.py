@@ -460,6 +460,36 @@ _BROLL_SPECS = {
 }
 
 
+_HERO_METRIC_RE = re.compile(
+    r"(?:US\$|NT\$|\$)\s*\d[\d,，]*(?:\.\d+)?(?:\s*(?:億|萬|兆|B|M|K))?"
+    r"|[+-]?\d[\d,，]*(?:\.\d+)?\s*(?:%|％|億美元|萬美元|億元|萬元|萬枚|億枚|兆美元|兆元|倍)"
+)
+
+
+def _extract_hero_metric(title, points, body):
+    """從投影片文案抽取最具視覺衝擊力的關鍵數字，供全幅或空檔焦點卡放大呈現。"""
+    candidates = [title] + [
+        (item.get("text") if isinstance(item, dict) else item)
+        for item in (points or [])
+    ] + [body]
+    for raw in candidates:
+        cleaned = clean_spoken(raw)[:120]
+        if not cleaned:
+            continue
+        match = _HERO_METRIC_RE.search(cleaned)
+        if not match:
+            continue
+        value = re.sub(r"\s+", "", match.group(0))
+        if len(value) > 14:
+            continue
+        prefix = cleaned[:match.start()].strip(" ：:，,。-—")
+        suffix = cleaned[match.end():].strip(" ：:，,。-—")
+        context = prefix[-12:] if len(prefix) >= 2 else suffix[:12]
+        label = clean_spoken(context or title)[:14]
+        return {"value": value, "label": label}
+    return None
+
+
 def _manual_geometry(position):
     position = str(position or "right").strip().lower()
     if position in ("full_background", "full_overlay"):
@@ -813,12 +843,25 @@ def build_overlay_plan(
         center_x, center_y, width, height = spec["media"]
         media_frame = {"x": center_x, "y": center_y, "width": width, "height": height,
                        "framed": width < CANVAS_WIDTH}
+    hero_metric = _extract_hero_metric(title, point_rows, body)
+    ambient_focal = None
+    if manual and not manual["full"]:
+        ambient_focal = {
+            "badge": palette["badge"],
+            "headline": clean_spoken(title)[:26],
+            "metricValue": hero_metric["value"] if hero_metric else "",
+            "metricLabel": hero_metric["label"] if hero_metric else "",
+            "accent": accent,
+            "accentSoft": accent_soft,
+        }
     return {
         "version": 2,
         "mode": mode,
         "composition": manual["position"] if manual else composition,
         "accent": accent,
         "theme": palette,
+        "heroMetric": hero_metric,
+        "ambientFocal": ambient_focal,
         "cinematicScrim": bool(
             (manual and manual["full"]) or (not manual and composition in ("full_bleed", "inset"))
         ),

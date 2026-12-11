@@ -1,9 +1,14 @@
 """教學與廣播口播字幕的 ASS 檔案產生。"""
 
 import re
-from media.subtitles import clean_caption_text, highlight_ass_keywords, split_caption_sentences
-
-from media.subtitles import allocate_single_line_caption_events, split_caption_by_pixel_width
+from media.subtitles import (
+    allocate_single_line_caption_events,
+    build_caption_lines,
+    clean_caption_text,
+    highlight_ass_keywords,
+    split_caption_by_pixel_width,
+    split_caption_sentences,
+)
 
 
 def write_broadcast_ass(path, timed_lines, start_time, *, presentation, opencc_class, image_class, image_draw_class, image_font_class, get_system_font_path, main_video_width, main_video_height, punctuation_pattern, keyword_pattern, fmt_ass_t):
@@ -22,14 +27,19 @@ def write_broadcast_ass(path, timed_lines, start_time, *, presentation, opencc_c
     clock = start_time
     for spoken, duration in timed_lines:
         text = presentation.strip_bracket_tags(presentation.display_text(spoken))
-        segments = split_caption_sentences(cc.convert(text))
-        pieces = []
-        for segment in segments:
-            pieces.extend(
-                split_caption_by_pixel_width(
-                    caption_measure, segment, caption_font, caption_max_width
-                )
-            )
+
+        def _measure_broadcast_caption(value):
+            box = caption_measure.textbbox((0, 0), value, font=caption_font)
+            return box[2] - box[0]
+
+        pieces = build_caption_lines(
+            cc.convert(text),
+            _measure_broadcast_caption,
+            caption_max_width,
+            wrap_fn=lambda segment: split_caption_by_pixel_width(
+                caption_measure, segment, caption_font, caption_max_width
+            ),
+        )
         pieces = [re.sub(r"\s+", " ", piece).strip() for piece in pieces if piece.strip()]
         if duration <= 0 or not pieces:
             clock += max(duration, 0)

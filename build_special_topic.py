@@ -46,7 +46,7 @@ import youtube_uploader
 from media.broll_policy import format_broll_attribution
 from media.ffmpeg_utils import verify_media_output
 from media.timeline import NarrationTimeline
-from media.subtitles import allocate_single_line_caption_events
+from media.subtitles import allocate_single_line_caption_events, build_caption_lines, clean_caption_text
 from media.subtitles import highlight_ass_keywords
 from media.storyboard import normalize_scene
 from media.avatars import create_speaker_avatars
@@ -830,18 +830,12 @@ def write_audio_and_subtitles(results, intro_duration, dialogues):
     for dialogue_index, _, spoken_text, duration in results:
         current_time, dialogue_segment_end = dialogue_intervals[dialogue_index]
         text = converter.convert(clean_txt(spoken_text))
-        chunks = [
-            chunk.strip()
-            for chunk in re.split(r"[，。！？、；：…!?;\n]+", text)
-            if chunk.strip()
-        ]
-        segments = []
-        for chunk in chunks:
-            segments.extend(
-                chunk[index:index + 20]
-                for index in range(0, len(chunk), 20)
-                if chunk[index:index + 20].strip()
-            )
+        segments = build_caption_lines(
+            text,
+            lambda value: len(value),
+            20,
+            wrap_fn=lambda chunk: presentation.split_keeping_numbers(chunk, limit=20),
+        )
         timed_segments = allocate_single_line_caption_events(
             segments,
             current_time,
@@ -849,8 +843,7 @@ def write_audio_and_subtitles(results, intro_duration, dialogues):
             weight_fn=lambda segment: len(segment),
         )
         for index, (segment, segment_time, end_time) in enumerate(timed_segments):
-            clean_segment = re.sub(r"[，。！？、；：「」『』（）【】《》—…!?;:\(\)\[\]]+", " ", segment)
-            clean_segment = re.sub(r"\s+", " ", clean_segment).strip()
+            clean_segment = clean_caption_text(segment)
             highlighted = highlight_ass_keywords(
                 clean_segment,
                 r"(\$[\d,.]+|\b\d+(?:,\d+)*(?:\.\d+)?%?\b|比特幣|以太幣|以太坊|BTC|ETH|SOL|XRP|ADA|ZEC|RSI|均線|風險提醒|投資建議)",

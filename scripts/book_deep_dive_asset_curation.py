@@ -21,6 +21,7 @@ if str(ROOT) not in sys.path:
 import media_asset_library
 from scripts.book_deep_dive_catalog import load_catalog
 from scripts.book_deep_dive import configure_episode, _parse_script
+from scripts.wiki_entity_assets import collect_wiki_entity_assets, extract_named_entities
 from media.broll_visual_relevance import score_image_relevance
 
 LICENSE_OK = {"commercial_allowed_with_restrictions", "original"}
@@ -64,14 +65,24 @@ def _query(text: str, chapter_title: str = "") -> str:
     return " ".join(terms[:3])
 
 
-def _generate_plan(episode_id: str, script_text: str, digest: str) -> dict:
+def _generate_plan(episode_id: str, script_text: str, digest: str, *, episode_meta: dict | None = None) -> dict:
     opening, intro, closing, acts, _topic = _parse_script(script_text)
     chapters = [("書本簡介", intro)] + [(act["title"], act["dialogue"]) for act in acts]
+    meta = episode_meta if isinstance(episode_meta, dict) else {}
     records = []
     for chapter_index, (chapter_title, dialogue) in enumerate(chapters):
         for paragraph_index, item in enumerate(dialogue, 1):
             narration = str(item.get("text") or "").strip()
             query = _query(narration, chapter_title)
+            entities = extract_named_entities(
+                f"{chapter_title}\n{narration}",
+                title=str(meta.get("title_zh") or "") if chapter_index == 0 and paragraph_index == 1 else "",
+                title_original=str(meta.get("title_original") or "") if chapter_index == 0 and paragraph_index == 1 else "",
+                author=str(meta.get("author") or "") if chapter_index == 0 and paragraph_index == 1 else "",
+                max_entities=4,
+            )
+            entity_queries = [str(ent.get("query") or ent.get("name") or "").strip() for ent in entities if ent.get("query") or ent.get("name")]
+            primary_query = entity_queries[0] if entity_queries else query
             terms = [phrase.split()[0] for needles, phrase in KEYWORDS
                      if any(str(needle).lower() in (narration + " " + chapter_title).lower() for needle in needles)]
             records.append({
@@ -90,10 +101,15 @@ def _generate_plan(episode_id: str, script_text: str, digest: str) -> dict:
                     "headline": narration[:72],
                     "points": terms[:4] or ["核心概念", "制度背景", "影響", "風險"],
                     "key_terms": terms[:6],
-                    "visual_prompt": query,
+                    "visual_prompt": primary_query,
                     "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
                 },
-                "broll_query": query,
+                "named_entities": [
+                    {"entity_type": ent["entity_type"], "name": ent["name"], "zh_name": ent.get("zh_name", ""), "query": ent["query"]}
+                    for ent in entities
+                ],
+                "entity_queries": entity_queries,
+                "broll_query": primary_query,
                 "visual_treatment": "original_slide_plus_broll",
                 "existing_asset_ids": [],
                 "asset_status": "visual_plan_only",
@@ -156,6 +172,29 @@ def _collect_episode_commons(plan: dict) -> dict:
         return {"collected": [], "error": type(error).__name__}
 
 
+def _collect_episode_wiki_entities(plan: dict, episode_meta: dict | None = None) -> dict:
+    """從本集書目中繼資料與逐段旁白抽取人物、書籍、特定建築物，自維基百科／公開資料集採集授權圖片。"""
+    meta = episode_meta if isinstance(episode_meta, dict) else {}
+    combined_text = "\n".join(
+        str(item.get("narration_text") or item.get("anchor_text") or "")
+        for item in plan.get("records") or []
+    )
+    entities = extract_named_entities(
+        combined_text,
+        title=str(meta.get("title_zh") or ""),
+        title_original=str(meta.get("title_original") or ""),
+        author=str(meta.get("author") or ""),
+        max_entities=16,
+    )
+    if not entities:
+        return {"collected": [], "entity_count": 0}
+    try:
+        return collect_wiki_entity_assets(entities, max_assets=12, score_visual=True)
+    except Exception as error:
+        print(f"[Asset Curation] 維基百科實體素材採集暫時失敗：{type(error).__name__}: {error}")
+        return {"collected": [], "error": type(error).__name__}
+
+
 def _paragraph_is_assigned(entry: dict, plan: dict) -> bool:
     if int(entry.get("chapter", -1)) != int(plan.get("chapter", -2)):
         return False
@@ -192,8 +231,14 @@ def _screen(record: dict, query: str) -> dict | None:
     return evidence if evidence.get("available") and evidence.get("accepted") else None
 
 
-def _find_candidate(query: str, used_keys: set[str], fallback_query: str = "") -> tuple[dict, dict] | None:
-    queries = list(dict.fromkeys(value.strip() for value in (query, fallback_query) if value and value.strip()))
+def _find_candidate(
+    query: str,
+    used_keys: set[str],
+    fallback_query: str = "",
+    entity_queries: list[str] | None = None,
+) -> tuple[dict, dict] | None:
+    raw_queries = list(entity_queries or []) + [query, fallback_query]
+    queries = list(dict.fromkeys(str(value or "").strip() for value in raw_queries if value and str(value).strip()))
     for search_query in queries:
         candidates = []
         for media_type in ("video", "image"):
@@ -234,8 +279,12 @@ def curate_episode(episode_id: str, mode: str = "missing_only", max_new: int = 1
     asset_dir.mkdir(parents=True, exist_ok=True)
     plan_path = asset_dir / "paragraph_visual_plan.json"
     existing_plan = _json(plan_path, {})
+    episode_meta = next(
+        (entry for entry in load_catalog() if str(entry.get("id") or "") == str(episode_id)),
+        {},
+    )
     try:
-        generated_plan = _generate_plan(episode_id, script_text, digest)
+        generated_plan = _generate_plan(episode_id, script_text, digest, episode_meta=episode_meta)
     except ValueError as error:
         # Registering a new book may first push a blank script template. Do not
         # fail the creation workflow; wait for the completed six-act narration.
@@ -295,6 +344,7 @@ def curate_episode(episode_id: str, mode: str = "missing_only", max_new: int = 1
         not any(_paragraph_is_assigned(existing, item) for existing in entries)
         for item in plan["records"]
     )
+    wiki_summary = _collect_episode_wiki_entities(plan, episode_meta=episode_meta) if has_gaps else {"collected": []}
     pixabay_summary = _collect_episode_pixabay(plan) if has_gaps else {"collected": []}
     commons_summary = _collect_episode_commons(plan) if has_gaps else {"collected": []}
     used_keys = {str(item.get("library_asset_key") or "") for item in entries if item.get("library_asset_key")}
@@ -325,7 +375,8 @@ def curate_episode(episode_id: str, mode: str = "missing_only", max_new: int = 1
             continue
         query = str(item.get("broll_query") or _query(item.get("narration_text", ""), item.get("chapter_title", "")))
         fallback_query = _query(item.get("narration_text", ""), item.get("chapter_title", ""))
-        candidate = _find_candidate(query, used_keys, fallback_query)
+        entity_queries = [str(q).strip() for q in (item.get("entity_queries") or []) if str(q).strip()]
+        candidate = _find_candidate(query, used_keys, fallback_query, entity_queries=entity_queries)
         if not candidate:
             missing.append(item["id"])
             item["asset_status"] = "visual_plan_only"
@@ -403,6 +454,7 @@ def curate_episode(episode_id: str, mode: str = "missing_only", max_new: int = 1
         "library": media_asset_library.library_stats(),
         "pixabay_videos_collected": len(pixabay_summary.get("collected") or []),
         "wikimedia_commons_collected": len(commons_summary.get("collected") or []),
+        "wiki_entities_collected": len(wiki_summary.get("collected") or []),
     }
     report_path = asset_dir / "asset_curation_report.json"
     report_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

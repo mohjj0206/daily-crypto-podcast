@@ -151,12 +151,42 @@ def collect(keywords_path, max_assets=8):
     return summary
 
 
+def collect_for_entities(text="", *, title="", author="", title_original="", max_assets=12):
+    """從文字／書目資料抽取人物、書籍、特定建築物，並透過維基百科與 Wikimedia Commons 採集授權素材。"""
+    from scripts.wiki_entity_assets import collect_wiki_entity_assets, extract_named_entities
+    entities = extract_named_entities(
+        text, title=title, author=author, title_original=title_original, max_entities=max(12, int(max_assets) * 2)
+    )
+    if not entities:
+        return {"provider": "Wikipedia/Wikimedia Commons", "entity_count": 0, "collected": [], "rejected": 0}
+    return collect_wiki_entity_assets(entities, max_assets=max_assets, score_visual=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description="License-vetted Wikimedia Commons photo collector")
     parser.add_argument("--keywords", default="assets/commons_photo_keywords.json")
     parser.add_argument("--max-assets", type=int, default=8)
+    parser.add_argument("--text-file", default="", help="從指定文字／腳本抽取人名、書名與特定建築並自維基百科採集")
+    parser.add_argument("--scan-catalog", action="store_true", help="掃描 episodes/catalog.json 書籍與作者並自維基百科採集")
     args = parser.parse_args()
-    collect(args.keywords, args.max_assets)
+    if args.text_file:
+        with open(args.text_file, "r", encoding="utf-8-sig") as handle:
+            collect_for_entities(handle.read(), max_assets=args.max_assets)
+    elif args.scan_catalog:
+        from scripts.book_deep_dive_catalog import load_catalog
+        from scripts.wiki_entity_assets import collect_wiki_entity_assets, extract_named_entities
+        all_entities = []
+        for ep in load_catalog():
+            all_entities.extend(extract_named_entities(
+                "",
+                title=str(ep.get("title_zh") or ""),
+                title_original=str(ep.get("title_original") or ""),
+                author=str(ep.get("author") or ""),
+                max_entities=6,
+            ))
+        collect_wiki_entity_assets(all_entities, max_assets=args.max_assets, score_visual=True)
+    else:
+        collect(args.keywords, args.max_assets)
 
 
 if __name__ == "__main__":
