@@ -4,10 +4,13 @@ import unittest
 from media.slide_layout_telemetry import build_revideo_text_layout
 from media.slide_overlay_plan import (
     _BROLL_SPECS,
+    BEAT_FONTS,
+    BODY_FONTS,
     BODY_LINE_HEIGHT,
     PAST_OPACITY,
     PENDING_OPACITY,
     SAFE_BOTTOM,
+    _cap_slide_numbers,
     build_overlay_plan,
     dedupe_points,
     fit_text,
@@ -340,6 +343,71 @@ class OverlayPlanTimingTests(unittest.TestCase):
         for item in plan["texts"]:
             self.assertTrue(1.2 <= item["lineHeight"] <= 1.5)
         self.assertEqual(BODY_LINE_HEIGHT, 1.38)
+
+
+class SlideDensityAndFontFloorTests(unittest.TestCase):
+    """一張投影片最多 3 個數字、內文下限 42px：套用到 Mini Story 疊層路徑。"""
+
+    def test_body_fonts_floor_at_42px(self):
+        # 內文不再往下縮字級：fit 函式在 42px 截斷文案，而不是縮小字。
+        self.assertEqual(BODY_FONTS, (42,))
+        self.assertEqual(BEAT_FONTS, (42,))
+
+    def test_cap_slide_numbers_keeps_first_three_and_drops_whole_rows(self):
+        points = [
+            {"text": "MVRV 高於 3.0 偏熱"},
+            {"text": "2017 年高點約 5.5"},
+            {"text": "2021 年高點約 3.2"},
+            {"text": "低於 1.0 偏冷"},
+        ]
+        beats = [
+            {"text": "冷區在 1.0 以下", "at": 1.0, "score": 1.0},
+            {"text": "溫度計只是參考", "at": 5.0, "score": 1.0},
+        ]
+        kept_points, kept_beats = _cap_slide_numbers("MVRV 溫度計", points, beats)
+        # 第一列帶 3.0（1 個），第二列帶 2017、5.5（共 3 個）保留；
+        # 第三列的 2021、3.2 會推到 5 個，整列捨去；第四列的 1.0 也超過。
+        self.assertEqual(
+            [row["text"] for row in kept_points],
+            ["MVRV 高於 3.0 偏熱", "2017 年高點約 5.5"],
+        )
+        # beats 依序接在後面：帶 1.0 的節拍會推到 4 個而捨去，無數字的保留。
+        self.assertEqual(
+            [beat["text"] for beat in kept_beats], ["溫度計只是參考"]
+        )
+
+    def test_cap_slide_numbers_keeps_rows_without_new_numbers(self):
+        points = [
+            {"text": "MVRV 高於 3.0 偏熱"},
+            {"text": "溫度計只是參考不是水晶球"},
+            {"text": "低於 1.0 偏冷"},
+        ]
+        kept_points, _ = _cap_slide_numbers("MVRV 溫度計", points, [])
+        # 第一列帶 3.0（1 個數字），第二列無數字保留，第三列帶 1.0（第 2 個）。
+        self.assertEqual(len(kept_points), 3)
+
+    def test_overlay_plan_caps_numbers_and_uses_42px_body(self):
+        import re
+
+        number = re.compile(r"\$?\d[\d,]*(?:\.\d+)?%?")
+        points = [
+            "2013 年高點 MVRV 約 5.4",
+            "2017 年高點約 5.5",
+            "2021 年高點約 3.2",
+            "2024 年高點約 2.8",
+        ]
+        plan = build_overlay_plan(
+            title="MVRV 冷熱區間", points=points, duration=48.0,
+            media_role="broll",
+        )
+        seen = set()
+        for item in plan["texts"]:
+            for line in item.get("lines") or [item.get("text", "")]:
+                for match in number.findall(str(line)):
+                    seen.add(match.strip("$").replace(",", ""))
+            if item["kind"] in ("point", "beat"):
+                self.assertEqual(item["fontSize"], 42)
+        self.assertLessEqual(len(seen), 3)
 
 
 if __name__ == "__main__":
