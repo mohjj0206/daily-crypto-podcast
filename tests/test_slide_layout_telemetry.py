@@ -26,6 +26,7 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
                 self.assertEqual(caption["coordinates_px"]["y"], y + 540)
                 self.assertEqual(caption["coordinates_px"]["width"], width)
                 self.assertEqual(caption["coordinates_px"]["height"], height)
+                self.assertEqual(caption["font_size"], 36)
                 self.assertEqual(caption["background_color"], "rgba(5,12,23,0.97)")
                 self.assertEqual(caption["contrast_status"], "pass")
 
@@ -61,6 +62,8 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
         self.assertEqual(title["contrast_status"], "pass")
         self.assertEqual(caption["contrast_status"], "pass")
         self.assertEqual(result["unknown_contrast_count"], 0)
+        self.assertEqual(title["font_size"], 58)
+        self.assertEqual(caption["font_size"], 36)
 
     def test_empty_comparison_side_is_a_layout_defect(self):
         result = build_revideo_text_layout({
