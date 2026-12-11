@@ -154,9 +154,10 @@ from media.branding import (
 )
 
 
-def create_outro_frame():
+def create_outro_frame(url=None):
     return _create_outro_frame_impl(
-        MAIN_VIDEO_WIDTH, MAIN_VIDEO_HEIGHT, get_system_font_path, wrap_by_width
+        MAIN_VIDEO_WIDTH, MAIN_VIDEO_HEIGHT, get_system_font_path, wrap_by_width,
+        url=url,
     )
 
 
