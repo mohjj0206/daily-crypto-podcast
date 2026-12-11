@@ -35,11 +35,14 @@ def fetch_broll_reel(
     image_types=None,
     motion="slow_zoom_in",
     explicit_scenes=False,
+    source_text=None,
 ):
     """統一 B-Roll 取得、例外處理與檔案驗證；無素材交由版型做動態備援。
 
     explicit_scenes is reserved for storyboard-authored scene alternatives (Mini Story).
     Reel keyword seeds keep the legacy taxonomy expansion by default.
+    source_text: 該場景的中文口播／投影片文字；有提供時評分詞彙改用編輯器
+    的 suggested_editor_keywords(source_text)，圖片備援也改用它抽實體。
     """
     try:
         duration = float(duration_seconds)
@@ -63,6 +66,8 @@ def fetch_broll_reel(
         }
         if explicit_scenes:
             engine_kwargs["explicit_scenes"] = True
+        if source_text:
+            engine_kwargs["source_text"] = source_text
         path = engine.fetch_pixabay_broll_reel(
             search_queries, duration, **engine_kwargs,
         )
@@ -85,6 +90,8 @@ def fetch_broll_reel(
                 image_kwargs.update(image_types=("photo",), motion=motion)
             if explicit_scenes:
                 image_kwargs["explicit_scenes"] = True
+            if source_text:
+                image_kwargs["source_text"] = source_text
             path = engine.fetch_pixabay_image_reel(
                 search_queries, duration, **image_kwargs,
             )
