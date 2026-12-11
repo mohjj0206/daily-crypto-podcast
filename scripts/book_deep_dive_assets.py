@@ -75,7 +75,18 @@ def apply_manual_image_assets(
     story_data = package.get("story") if isinstance(package.get("story"), dict) else package
     slides = (story_data or {}).get("slides") or []
     seen, seen_anchors, audit, skipped = set(), set(), [], []
-    for entry in entries:
+    # 自動策展重跑時段落位移會讓同一 id 出現兩次：舊筆錨點已過期、新筆
+    # 才對得上目前腳本（run 48839999332 即因此整支失敗）。自動素材以
+    # 後出現者為準，舊筆跳過不擋整支片；人工素材 id 重複仍是設定錯誤，
+    # 維持硬失敗。
+    last_auto_index = {}
+    for index, item in enumerate(entries):
+        if isinstance(item, dict):
+            item_id = str(item.get("id") or "").strip()
+            if item_id and (item.get("auto_generated") is True
+                            or str(item.get("asset_origin") or "") == "ai_auto"):
+                last_auto_index[item_id] = index
+    for entry_index, entry in enumerate(entries):
         if not isinstance(entry, dict):
             raise ValueError("視覺素材每筆設定都必須是 JSON 物件")
         asset_id = str(entry.get("id") or "").strip()
@@ -86,7 +97,13 @@ def apply_manual_image_assets(
         # 自動策展產生的素材（auto_generated / ai_auto）錨點會隨腳本修改而過期；
         # 過期時跳過並記錄，不擋整支片。人工指定的素材錨點對不上仍是硬錯誤。
         is_auto = entry.get("auto_generated") is True or str(entry.get("asset_origin") or "") == "ai_auto"
-        if not asset_id or asset_id in seen:
+        if not asset_id:
+            raise ValueError("視覺素材 id 不可空白或重複")
+        if is_auto and last_auto_index.get(asset_id) != entry_index:
+            skipped.append({"id": asset_id, "chapter": entry.get("chapter"), "anchor_text": anchor, "reason": "duplicate_auto_id_superseded"})
+            print(f"[Manual Assets] 跳過被取代的自動素材 {asset_id}：同一 id 已由較新的策展紀錄取代")
+            continue
+        if asset_id in seen:
             raise ValueError("視覺素材 id 不可空白或重複")
         seen.add(asset_id)
         expected_prefix = f"assets/{pipeline}/{episode_id}/"
