@@ -1326,6 +1326,10 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
         "參考資料：",
     ])
     metadata_lines.extend(f"- {source.get('title')}: {source.get('url')}" for source in sources)
+    from media.audio import bgm_attribution_text
+    bgm_credit = bgm_attribution_text()
+    if bgm_credit:
+        metadata_lines.append(bgm_credit.strip())
     (OUTPUT_DIR / "BOOK_DEEP_DIVE_METADATA.txt").write_text("\n".join(metadata_lines) + "\n", encoding="utf-8")
 
     video = OUTPUT_DIR / "book_deep_dive_main.mp4"
