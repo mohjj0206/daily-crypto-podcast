@@ -489,7 +489,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
           textAlign={'left'}
           textWrap={true}
           fontFamily={'Noto Sans CJK TC'}
-          fontSize={32}
+          fontSize={36}
           fontWeight={750}
           lineHeight={1.22}
           fill={'#ffffff'}
