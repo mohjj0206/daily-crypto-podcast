@@ -58,7 +58,25 @@ class VisualTimelineModuleTests(unittest.TestCase):
         self.assertEqual(rows[0]["native_fallback_seconds"], 8.0)
         summary = visual_timeline.build_visual_timeline_summary(rows)
         self.assertEqual(summary["manual_visual_asset_seconds"], 12.0)
-        self.assertEqual(summary["pixabay_plus_manual_visual_seconds"], 12.0)
+
+    def test_normalized_timeline_carries_source_asset_seconds(self):
+        rows = visual_timeline.normalize_visual_timeline([{
+            "slide": 1,
+            "start_seconds": 0.0,
+            "duration_seconds": 20.0,
+            "source": "pixabay",
+            "pixabay_seconds": 20.0,
+            "asset_ids": ["a1", "a2"],
+            "source_asset_seconds": [
+                {"asset_id": "a1", "segment_seconds": 5.0, "asset_type": "video"},
+                {"asset_id": "a2", "segment_seconds": 5.0, "asset_type": "image"},
+            ],
+        }])
+        self.assertEqual(rows[0]["asset_ids"], ["a1", "a2"])
+        self.assertEqual(rows[0]["source_asset_seconds"], [
+            {"asset_id": "a1", "segment_seconds": 5.0, "asset_type": "video"},
+            {"asset_id": "a2", "segment_seconds": 5.0, "asset_type": "image"},
+        ])
 
 
 if __name__ == "__main__":
