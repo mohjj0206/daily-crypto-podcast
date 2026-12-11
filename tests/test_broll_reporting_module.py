@@ -103,5 +103,132 @@ class BrollReportingModuleTests(unittest.TestCase):
             self.assertEqual(lifecycle["assets"][0]["status"], "rendered")
 
 
+    def test_timeline_allocation_reconciles_rendered_seconds_by_slide_not_reel_filename(self):
+        """Reel filenames never match a source local_file; the per-slide
+        broll_timeline_allocation event is the rendered-seconds truth."""
+        with tempfile.TemporaryDirectory() as directory:
+            timings = os.path.join(directory, "production_stage_timings.jsonl")
+            events = [
+                {"stage": "broll_scene_asset_lifecycle", "details": {
+                    "slide": 1, "asset_ids": ["a1", "a2"], "final_rendered": True,
+                    "accepted_downloaded_assets": [
+                        {"asset_id": "a1", "provider": "Pixabay", "local_file": "clip-a1.mp4", "segment_seconds": 5.0},
+                        {"asset_id": "a2", "provider": "Pixabay", "local_file": "clip-a2.mp4", "segment_seconds": 5.0},
+                    ],
+                }},
+                {"stage": "broll_timeline_allocation", "details": {
+                    "slide": 1, "requested_asset": "reel_horizontal_1765000000000_0.mp4",
+                    "selected_source": "broll", "allocated_seconds": 12.0,
+                }},
+                {"stage": "broll_scene_render_result", "details": {
+                    "slide": 1, "rendered_source": "broll",
+                    "rendered_asset": "reel_horizontal_1765000000000_0.mp4",
+                    "rendered_seconds": 12.0,
+                }},
+            ]
+            with open(timings, "w", encoding="utf-8") as handle:
+                for event in events:
+                    handle.write(json.dumps(event) + "\n")
+            with patch.dict(os.environ, {"PRODUCTION_STAGE_TIMINGS": timings}):
+                lifecycle = broll_reporting._build_asset_lifecycle(
+                    [
+                        {"provider": "Pixabay", "asset_id": "a1", "local_file": "clip-a1.mp4"},
+                        {"provider": "Pixabay", "asset_id": "a2", "local_file": "clip-a2.mp4"},
+                    ],
+                    [
+                        {"event": "selected", "asset_id": "a1"},
+                        {"event": "selected", "asset_id": "a2"},
+                    ],
+                    [{"slide": 1, "source_asset_seconds": [
+                        {"asset_id": "a1", "segment_seconds": 5.0},
+                        {"asset_id": "a2", "segment_seconds": 5.0},
+                    ]}],
+                )
+            self.assertEqual(lifecycle["final_rendered_count"], 2)
+            self.assertEqual(lifecycle["final_rendered_seconds"], 12.0)
+            self.assertEqual(lifecycle["broll_timeline_allocation_event_count"], 1)
+            rows = {item["asset_id"]: item for item in lifecycle["assets"]}
+            self.assertEqual(rows["a1"]["rendered_seconds"], 6.0)
+            self.assertEqual(rows["a2"]["rendered_seconds"], 6.0)
+            self.assertEqual(rows["a1"]["status"], "rendered")
+
+    def test_image_selected_and_library_rows_are_accepted(self):
+        with tempfile.TemporaryDirectory() as directory:
+            timings = os.path.join(directory, "production_stage_timings.jsonl")
+            with open(timings, "w", encoding="utf-8"):
+                pass
+            with patch.dict(os.environ, {"PRODUCTION_STAGE_TIMINGS": timings}):
+                lifecycle = broll_reporting._build_asset_lifecycle(
+                    [
+                        {"provider": "Pixabay", "asset_id": "img-7", "asset_type": "image",
+                         "local_file": "img-7.jpg",
+                         "visual_relevance": {"accepted": True, "method": "OpenCLIP image screening"}},
+                        {"provider": "asset_library", "asset_id": "library:lib-1",
+                         "local_file": "lib-1.mp4",
+                         "visual_relevance": {"accepted": True, "score": 0.31}},
+                        {"provider": "Pixabay", "asset_id": "1001", "local_file": "clip-1001.mp4"},
+                    ],
+                    [
+                        {"event": "image_selected", "asset_id": "img-7"},
+                        {"event": "library_visual_screen", "asset_key": "lib-1",
+                         "visual_relevance": {"accepted": True, "score": 0.31}},
+                        {"event": "library_candidate", "asset_key": "lib-1",
+                         "relevance": {"accepted": True, "score": 3}},
+                        {"event": "pixabay_visual_screen", "asset_id": "1001",
+                         "visual_relevance": {"accepted": False, "score": 0.18,
+                                              "reason": "visual_similarity_below_threshold"}},
+                        {"event": "selected", "asset_id": "1001",
+                         "relevance": {"accepted": True, "score": 4, "reason": "editor_keyword_match"}},
+                    ],
+                    [],
+                )
+        rows = {item["asset_id"]: item for item in lifecycle["assets"]}
+        self.assertTrue(rows["img-7"]["selected"])
+        self.assertTrue(rows["img-7"]["accepted"])
+        self.assertEqual(rows["img-7"]["visual_relevance"]["accepted"], True)
+        self.assertTrue(rows["library:lib-1"]["visual_accepted"])
+        self.assertEqual(rows["library:lib-1"]["visual_score"], 0.31)
+        self.assertTrue(rows["library:lib-1"]["editor_keyword_accepted"])
+        # Editor-accepted beats a strict-CLIP screen rejection: the clip
+        # stays accepted and the stale rejection reason is cleared.
+        self.assertTrue(rows["1001"]["visual_accepted"])
+        self.assertTrue(rows["1001"]["accepted"])
+        self.assertIsNone(rows["1001"].get("rejection_reason"))
+
+    def test_preflight_rejected_assets_stay_in_the_ledger(self):
+        with tempfile.TemporaryDirectory() as directory:
+            timings = os.path.join(directory, "production_stage_timings.jsonl")
+            event = {
+                "stage": "broll_scene_asset_lifecycle",
+                "details": {
+                    "slide": 3, "asset_ids": [], "final_rendered": False,
+                    "accepted_downloaded_assets": [{
+                        "asset_id": "r1", "provider": "Pixabay",
+                        "local_file": "clip-r1.mp4", "segment_seconds": 5.0,
+                    }],
+                    "preflight_rejected_asset_ids": ["r1"],
+                    "preflight_rejected_reasons": ["broll_relevance_rejected"],
+                },
+            }
+            with open(timings, "w", encoding="utf-8") as handle:
+                handle.write(json.dumps(event) + "\n")
+            with patch.dict(os.environ, {"PRODUCTION_STAGE_TIMINGS": timings}):
+                lifecycle = broll_reporting._build_asset_lifecycle(
+                    [{"provider": "Pixabay", "asset_id": "r1", "local_file": "clip-r1.mp4"}],
+                    [],
+                    [{"slide": 3, "pixabay_seconds": 0,
+                      "preflight_rejected_asset_ids": ["r1"],
+                      "preflight_rejected_reasons": ["broll_relevance_rejected"]}],
+                )
+            rows = {item["asset_id"]: item for item in lifecycle["assets"]}
+            self.assertTrue(rows["r1"]["preflight_rejected"])
+            self.assertTrue(rows["r1"]["downloaded"])
+            self.assertFalse(rows["r1"]["final_rendered"])
+            self.assertEqual(rows["r1"]["timeline_allocated_seconds"], 0)
+            self.assertEqual(rows["r1"]["rejection_reason"], "broll_relevance_rejected")
+            self.assertEqual(lifecycle["preflight_rejected_asset_count"], 1)
+            self.assertEqual(lifecycle["final_rendered_count"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()
