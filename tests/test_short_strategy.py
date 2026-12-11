@@ -62,6 +62,16 @@ class ShortStrategyTests(unittest.TestCase):
         self.assertIn("ECDSA／Schnorr", signature[-1])
         self.assertFalse(any(line.endswith("章") and len(line) == 1 for line in title))
 
+    def test_display_wrap_hangs_trailing_punctuation_instead_of_splitting_a_word(self):
+        # MVRV Shorts Hook：舊版在「溫度計」前斷行（「MVRV是溫度／計，不是水晶球」），
+        # 因為下一行不能以「，」開頭，演算法寧可拆詞。修正後允許「，」懸掛在行尾。
+        lines = wrap_short_display_lines("先分清楚：MVRV是溫度計，不是水晶球", 7, max_lines=3)
+        self.assertEqual(lines, ["先分清楚：", "MVRV是溫度計，", "不是水晶球"])
+        self.assertFalse(any(line.startswith("，") for line in lines))
+        self.assertNotIn("溫度", lines)
+        spaced = wrap_short_display_lines("先分清楚：MVRV 是溫度計，不是水晶球", 7, max_lines=3)
+        self.assertEqual(spaced, ["先分清楚：", "MVRV 是溫度計，", "不是水晶球"])
+
 
 if __name__ == "__main__":
     unittest.main()
