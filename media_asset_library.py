@@ -411,15 +411,31 @@ def prune_library(max_bytes=MAX_LIBRARY_BYTES):
 def fetch_pixabay_image(
     keywords, *, orientation="", image_types=("photo",),
     cache_dir="assets/image_cache", exclude_keys=None, exclude_source_ids=None,
+    source_text=None,
 ):
-    """優先重用已審核的 Pixabay／Wikimedia 真實照片，再補抓 Pixabay。"""
+    """優先重用已審核的 Pixabay／Wikimedia 真實照片，再補抓 Pixabay。
+
+    source_text: 該場景的中文口播／投影片文字；有提供時評分詞彙改用
+    編輯器的 suggested_editor_keywords(source_text)，沒有時維持以搜尋
+    查詢本身為唯一詞彙的舊行為。
+    """
     queries = [str(keywords)] if isinstance(keywords, str) else list(keywords or [])
     queries = [str(value).strip() for value in queries if str(value).strip()]
     valid_types = ("photo",)
     if not queries or not valid_types:
         return None
     from media.broll_visual_relevance import score_image_relevance, is_image_score_cached
-    from media.broll_query import score_editor_keyword_match
+    from media.broll_query import (
+        EDITOR_GENERIC_TERMS,
+        score_editor_keyword_match,
+        suggested_editor_keywords,
+    )
+
+    editor_terms = None
+    if source_text and str(source_text).strip():
+        editor_terms = suggested_editor_keywords(source_text)
+        if not [term for term in editor_terms if term not in EDITOR_GENERIC_TERMS]:
+            editor_terms = None
 
     excluded_keys = {str(value) for value in (exclude_keys or []) if str(value)}
     excluded_sources = {str(value) for value in (exclude_source_ids or []) if str(value)}
@@ -448,7 +464,9 @@ def fetch_pixabay_image(
         for item in cached:
             # Editor rule first: keyword score decides acceptance; CLIP only
             # vetoes a clearly unrelated image (mean similarity < 0.10).
-            keyword = score_editor_keyword_match(item, [query])
+            keyword = score_editor_keyword_match(
+                item, list(editor_terms) if editor_terms else [query]
+            )
             if not keyword.get("accepted"):
                 continue
             model_id = "open_clip:ViT-B-32:laion2b_s34b_b79k"
@@ -506,7 +524,7 @@ def fetch_pixabay_image(
                 hit_tags = str(hit.get("tags") or "")
                 keyword = score_editor_keyword_match(
                     {"title": hit_tags, "tags": hit_tags, "creator": hit.get("user")},
-                    [query],
+                    list(editor_terms) if editor_terms else [query],
                 )
                 if not keyword.get("accepted"):
                     continue
