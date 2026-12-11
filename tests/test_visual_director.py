@@ -91,6 +91,33 @@ class VisualDirectorTests(unittest.TestCase):
         self.assertIn("studio_visual_eligible", source)
         self.assertIn('"composition": slide_composition', source)
 
+    def test_repeated_narrative_roles_receive_different_camera_moves(self):
+        motions = [
+            build_scene_visual_direction({"big": "開場", "narrative_role": "hook"}, index, 3)["motion"]
+            for index in range(3)
+        ]
+        self.assertEqual(len(set(motions)), 3)
+
+    def test_visual_director_assigns_multiple_media_compositions(self):
+        scenes = [
+            {"big": "時間演進", "events": [{"date": "2024"}, {"date": "2025"}]},
+            {"big": "流程機制", "flow_steps": ["發行", "流通"]},
+            {"big": "兩方比較", "left_points": ["A"], "right_points": ["B"]},
+            {"big": "市場數據", "metrics": [{"label": "BTC", "value": "1"}]},
+            {"big": "來源證據", "lines": ["研究指出"]},
+            {"big": "核心觀點", "body": "重要結論"},
+        ]
+        report = apply_visual_direction(scenes, pipeline="mini_story")
+        compositions = [scene["visual_direction"]["media_composition"] for scene in scenes]
+        self.assertGreaterEqual(len(set(compositions)), 4)
+        self.assertTrue(all(a != b for a, b in zip(compositions, compositions[1:])))
+        motions = [scene["visual_direction"]["motion"] for scene in scenes]
+        self.assertTrue(all(a != b for a, b in zip(motions, motions[1:])))
+        self.assertEqual(sum(report["diagnostics"]["media_composition_counts"].values()), 6)
+        self.assertTrue(all(value in {
+            "full_bleed", "split_left", "split_right", "top_band", "inset", "lower_band"
+        } for value in compositions))
+
     def test_notebooklm_asset_is_marked_as_reference_not_replacement(self):
         scene = {"big": "ETF 資金流", "notebooklm_slide_path": "/tmp/slide.png"}
         direction = build_scene_visual_direction(scene)

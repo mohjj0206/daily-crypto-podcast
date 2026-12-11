@@ -139,6 +139,20 @@ _CAMERA_BY_ROLE = {
     "counterpoint": "slow_zoom_out",
     "payoff": "pan_right",
 }
+_CAMERA_VARIANTS = {
+    "hook": ("slow_zoom_in", "pan_right", "parallax"),
+    "context": ("pan_left", "slow_zoom_out", "pan_down"),
+    "tension": ("slow_zoom_in", "pan_up", "pan_right"),
+    "mechanism": ("parallax", "pan_left", "slow_zoom_in"),
+    "evidence": ("pan_up", "slow_zoom_out", "pan_right"),
+    "counterpoint": ("slow_zoom_out", "pan_left", "pan_down"),
+    "payoff": ("pan_right", "slow_zoom_in", "parallax"),
+}
+
+def _camera_motion(role, index):
+    choices = _CAMERA_VARIANTS.get(role, ("slow_zoom_in", "pan_left", "parallax"))
+    return choices[index % len(choices)]
+
 _BEAT_BY_ROLE = {
     "hook": "cinematic_hook",
     "context": "world_building",
@@ -165,13 +179,27 @@ _REVEAL_BY_LAYOUT = {
 }
 
 
+_MEDIA_COMPOSITIONS = {
+    "timeline": ("top_band", "split_right", "split_left", "full_bleed"),
+    "process": ("split_left", "split_right", "inset", "top_band"),
+    "comparison": ("split_left", "split_right", "full_bleed", "inset"),
+    "data": ("inset", "top_band", "split_right", "split_left"),
+    "evidence": ("full_bleed", "split_right", "split_left", "lower_band"),
+    "quote": ("full_bleed", "inset", "lower_band", "split_right"),
+}
+
+def _media_composition(layout, index):
+    """Choose a content-led frame composition and rotate variants between scenes."""
+    choices = _MEDIA_COMPOSITIONS.get(layout, _MEDIA_COMPOSITIONS["quote"])
+    return choices[index % len(choices)]
+
 def build_scene_visual_direction(scene, index=0, total=1, pipeline="unknown"):
     """Return a scene-level story, layout, and motion contract."""
     scene = scene if isinstance(scene, dict) else {}
     text = _scene_text(scene)
     layout = _canonical_layout(scene, text)
     role = _narrative_role(scene, text, index, total)
-    camera = _CAMERA_BY_ROLE[role]
+    camera = _camera_motion(role, index)
     return {
         "scene": index + 1,
         "narrative_role": role,
@@ -186,6 +214,7 @@ def build_scene_visual_direction(scene, index=0, total=1, pipeline="unknown"):
         }[role],
         "key_message": str(scene.get("big") or scene.get("title") or scene.get("headline") or "")[:160],
         "visual_type": layout,
+        "media_composition": _media_composition(layout, index),
         "layout": (_DAILY_LAYOUT if pipeline == "daily" else _STORY_LAYOUT).get(layout, layout),
         "motion": camera,
         "reveal_motion": _REVEAL_BY_LAYOUT[layout],
@@ -216,11 +245,33 @@ def apply_visual_direction(scenes, *, pipeline="unknown"):
         "narration_mutated": False,
         "policy": "metadata_only_no_narration_rewrite_free_first_no_paid_image_generation",
     }
-    layouts, roles, motions = [], [], []
+    layouts, roles, motions, compositions = [], [], [], []
     for index, scene in enumerate(rows):
         if not isinstance(scene, dict):
             continue
         direction = build_scene_visual_direction(scene, index, len(rows), pipeline)
+        if report["scenes"]:
+            previous = report["scenes"][-1]
+            if direction["motion"] == previous.get("motion"):
+                camera_choices = _CAMERA_VARIANTS.get(
+                    direction["narrative_role"], ("slow_zoom_in", "pan_left", "parallax")
+                )
+                direction["motion"] = next(
+                    (camera_choices[(index + offset) % len(camera_choices)]
+                     for offset in range(1, len(camera_choices) + 1)
+                     if camera_choices[(index + offset) % len(camera_choices)] != previous.get("motion")),
+                    direction["motion"],
+                )
+            if direction["media_composition"] == previous.get("media_composition"):
+                composition_choices = _MEDIA_COMPOSITIONS.get(
+                    direction["visual_type"], _MEDIA_COMPOSITIONS["quote"]
+                )
+                direction["media_composition"] = next(
+                    (composition_choices[(index + offset) % len(composition_choices)]
+                     for offset in range(1, len(composition_choices) + 1)
+                     if composition_choices[(index + offset) % len(composition_choices)] != previous.get("media_composition")),
+                    direction["media_composition"],
+                )
         scene["visual_direction"] = direction
         scene["notebooklm_motion"] = direction["reveal_motion"]
         if not scene.get("motion") or str(scene.get("motion")).lower() == "auto":
@@ -231,7 +282,8 @@ def apply_visual_direction(scenes, *, pipeline="unknown"):
         scene["visual_beat"] = direction["visual_beat"]
         layouts.append(direction["visual_type"])
         roles.append(direction["narrative_role"])
-        motions.append(scene.get("motion"))
+        motions.append(direction["motion"])
+        compositions.append(direction["media_composition"])
         report["scenes"].append(direction)
 
     repeated = [
@@ -245,6 +297,11 @@ def apply_visual_direction(scenes, *, pipeline="unknown"):
         "layout_counts": dict(Counter(layouts)),
         "narrative_role_counts": dict(Counter(roles)),
         "camera_motion_counts": dict(Counter(motions)),
+        "media_composition_counts": dict(Counter(compositions)),
+        "consecutive_repeated_composition_scene_numbers": [
+            index + 1 for index in range(1, len(compositions))
+            if compositions[index] == compositions[index - 1]
+        ],
         "consecutive_repeated_layout_scene_numbers": repeated,
         "warnings": (
             ["相鄰場景使用相同版型，應確認是否有必要連續重複。"]

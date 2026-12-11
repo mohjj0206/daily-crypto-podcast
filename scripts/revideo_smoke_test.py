@@ -70,8 +70,10 @@ def main():
         frame_count=60, output_path=str(image_output), audit_path=str(audit),
     )
     video_output = root / "revideo_smoke_video_broll.mp4"
+    video_scene = dict(scene)
+    video_scene["visual_direction"] = dict(scene["visual_direction"], media_composition="split_right")
     render_slide_video(
-        2, scene, 2.0, [0.2, 0.8, 1.4], str(video_path), None,
+        2, video_scene, 2.0, [0.2, 0.8, 1.4], str(video_path), None,
         "Revideo production smoke", frame_count=60,
         output_path=str(video_output), audit_path=str(audit),
     )
@@ -173,6 +175,12 @@ def main():
         raise RuntimeError("Revideo smoke audit did not persist renderer-declared text geometry.")
     if {row.get("media_role") for row in rows} != {"broll", "native"}:
         raise RuntimeError("Revideo smoke audit did not exercise both real-media and native layouts.")
+    broll_compositions = {
+        (row.get("media") or {}).get("composition")
+        for row in rows if row.get("media_role") == "broll"
+    }
+    if not {"full_bleed", "split_right"}.issubset(broll_compositions):
+        raise RuntimeError("Revideo smoke audit did not exercise multiple B-roll compositions: " + repr(broll_compositions))
     expected_layouts = {
         "bar_comparison", "process_flow", "comparison", "evidence", "timeline", "data",
     }

@@ -25,6 +25,7 @@ type ScenePayload = {
   media?: string;
   mediaType?: 'video' | 'image';
   mediaRole?: 'broll' | 'chart' | 'notebooklm' | 'native' | 'book_manual';
+  mediaComposition?: 'full_bleed' | 'split_left' | 'split_right' | 'top_band' | 'inset' | 'lower_band';
   motion?: string;
   visualBeat?: string;
   revealMotion?: string;
@@ -112,6 +113,18 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       ? '#39c6b0'
       : '#e7b65c';
   const cameraMotion = scene.mediaRole === 'broll' ? clean(scene.motion || 'static', 32) : 'static';
+  const mediaComposition = scene.mediaRole === 'broll' ? clean(scene.mediaComposition || 'full_bleed', 24) : 'full_bleed';
+  const brollFrame = mediaComposition === 'split_left'
+    ? {x: -390, y: 35, width: 980, height: 552, textX: 560, textY: 45, textWidth: 650, textHeight: 360}
+    : mediaComposition === 'split_right'
+      ? {x: 390, y: 35, width: 980, height: 552, textX: -560, textY: 45, textWidth: 650, textHeight: 360}
+      : mediaComposition === 'top_band'
+        ? {x: 0, y: -230, width: 1500, height: 844, textX: 0, textY: 350, textWidth: 1500, textHeight: 170}
+        : mediaComposition === 'lower_band'
+          ? {x: 0, y: 360, width: 1244, height: 700, textX: 0, textY: -120, textWidth: 1500, textHeight: 150}
+          : mediaComposition === 'inset'
+            ? {x: 250, y: 70, width: 1160, height: 652, textX: -540, textY: 40, textWidth: 650, textHeight: 360}
+            : {x: 0, y: 0, width: 1920, height: 1080, textX: -600, textY: 175, textWidth: 1040, textHeight: 150};
   const mediaInitialScale = scene.mediaRole === 'broll'
     && ['slow_zoom_out', 'pan_left', 'pan_right', 'pan_up', 'parallax'].includes(cameraMotion)
     ? 1.05 : 1;
@@ -205,7 +218,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       );
     }
   } else if (scene.media && scene.mediaType === 'video') {
-    // Production B-roll remains full-bleed and muted.
+    // B-roll frame geometry is selected per scene by the visual director.
     yield view.add(
       <Video
         ref={mediaVideoRef}
@@ -214,12 +227,18 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         play={true}
         loop={true}
         volume={0}
+        x={brollFrame.x}
+        y={brollFrame.y}
         scale={mediaInitialScale}
-        size={['100%', '100%']}
+        size={[brollFrame.width, brollFrame.height]}
       />,
     );
   } else if (scene.media && scene.mediaType === 'image') {
-    yield view.add(<Img ref={mediaImageRef} src={scene.media} scale={mediaInitialScale} size={['100%', '100%']} />);
+    yield view.add(
+      <Img ref={mediaImageRef} src={scene.media}
+        x={brollFrame.x} y={brollFrame.y}
+        scale={mediaInitialScale} size={[brollFrame.width, brollFrame.height]} />
+    );
   } else {
     // Purpose-built dark editorial canvas; not a generic blue placeholder.
     view.add(<Rect width={1920} height={1080} fill={'#080b12'} />);
@@ -230,6 +249,9 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     : scene.mediaRole === 'notebooklm' || scene.mediaRole === 'chart' ? 0.08 : 0.18;
   view.add(<Rect width={1920} height={1080} fill={`rgba(5,8,14,${mediaDimmer})`} />);
 
+  if (scene.mediaRole !== 'native' && scene.mediaRole !== 'chart' && scene.mediaRole !== 'notebooklm') {
+    view.add(<Rect x={0} y={-385} width={1720} height={150} radius={18} fill={'rgba(5,12,23,0.88)'} stroke={'rgba(255,255,255,0.14)'} lineWidth={1} />);
+  }
   view.add(
     <Txt
       ref={titleRef}
@@ -450,13 +472,20 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     // second slide/card layout.
     const caption = clean(scene.body || scene.quote || '', 75);
     if (mediaCaptionEnabled) {
+      if (!isManualMedia) {
+        view.add(
+          <Rect x={brollFrame.textX} y={brollFrame.textY} width={brollFrame.textWidth + 70}
+            height={brollFrame.textHeight + 54} radius={24}
+            fill={'rgba(5,12,23,0.88)'} stroke={'rgba(255,255,255,0.18)'} lineWidth={2} />
+        );
+      }
       view.add(
         <Txt
           ref={mediaCaptionRef}
-          x={isManualMedia ? manualTextX : -600}
-          y={175}
-          width={isManualMedia ? manualTextWidth : 1040}
-          height={150}
+          x={isManualMedia ? manualTextX : brollFrame.textX}
+          y={isManualMedia ? 175 : brollFrame.textY}
+          width={isManualMedia ? manualTextWidth : brollFrame.textWidth}
+          height={isManualMedia ? 150 : brollFrame.textHeight}
           textAlign={'left'}
           textWrap={true}
           fontFamily={'Noto Sans CJK TC'}
@@ -590,8 +619,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       : clean(body, 180) || '依來源資料交叉核對';
     // Evidence uses dedicated body-copy typography rather than forcing long
     // quotes and four supporting points into the generic heading/detail card.
-    addEvidenceCard(-400, 20, 900, 400, '核心證據', quoteCopy, roleAccent, 21, 8);
-    addEvidenceCard(480, 20, 620, 400, '可核對資料', supportCopy, '#39c6b0', 19, 8);
+    addEvidenceCard(-400, 20, 900, 400, '核心證據', quoteCopy, roleAccent, 24, 8);
+    addEvidenceCard(480, 20, 620, 400, '可核對資料', supportCopy, '#39c6b0', 22, 8);
   } else {
     const quote = clean(scene.quote || body || title, 220);
     addCard(0, 30, 1420, 360, quote, clean(scene.source || '', 90), roleAccent, 0);
@@ -609,14 +638,16 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   } else if (cameraTarget && cameraMotion === 'slow_zoom_out') {
     cameraJobs.push(cameraTarget.scale(1.0, duration));
   } else if (cameraTarget && cameraMotion === 'pan_left') {
-    cameraJobs.push(cameraTarget.x(-32, duration));
+    cameraJobs.push(cameraTarget.x(brollFrame.x - 32, duration));
   } else if (cameraTarget && cameraMotion === 'pan_right') {
-    cameraJobs.push(cameraTarget.x(32, duration));
+    cameraJobs.push(cameraTarget.x(brollFrame.x + 32, duration));
   } else if (cameraTarget && cameraMotion === 'pan_up') {
-    cameraJobs.push(cameraTarget.y(-24, duration));
+    cameraJobs.push(cameraTarget.y(brollFrame.y - 24, duration));
+  } else if (cameraTarget && cameraMotion === 'pan_down') {
+    cameraJobs.push(cameraTarget.y(brollFrame.y + 24, duration));
   } else if (cameraTarget && cameraMotion === 'parallax') {
     cameraJobs.push(cameraTarget.scale(1.08, duration));
-    cameraJobs.push(cameraTarget.x(-18, duration));
+    cameraJobs.push(cameraTarget.x(brollFrame.x - 18, duration));
   }
   const suppliedTimes = (scene.revealTimestamps || []).map(Number).filter(Number.isFinite);
   const latestStart = Math.max(0, duration - cardDuration);

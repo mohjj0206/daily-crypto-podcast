@@ -137,6 +137,7 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_
         "revealMotion": _text(direction.get("reveal_motion") or scene.get("reveal_motion"), 32),
         "visualBeat": _text(direction.get("visual_beat") or scene.get("visual_beat"), 48),
         "mediaRole": media_role,
+        "mediaComposition": _text(direction.get("media_composition") or scene.get("media_composition") or "full_bleed", 24),
         "source": _text(design.get("source") or scene.get("source") or scene.get("source_name"), 90),
         "quote": _text(
             design.get("quote") or design.get("headline") or scene.get("quote")
@@ -652,6 +653,8 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
         text_layout.get("empty_required_content")
         or text_layout.get("overlap_count", 0)
         or text_layout.get("overflow_findings")
+        or text_layout.get("low_contrast_count", 0)
+        or text_layout.get("unknown_contrast_count", 0)
     )
     if geometry_failures:
         failure_audit = {
@@ -673,6 +676,8 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
                 "empty_required_content": text_layout.get("empty_required_content") or [],
                 "overlap_count": text_layout.get("overlap_count", 0),
                 "overflow_findings": text_layout.get("overflow_findings") or [],
+                "low_contrast_count": text_layout.get("low_contrast_count", 0),
+                "unknown_contrast_count": text_layout.get("unknown_contrast_count", 0),
             }, ensure_ascii=False)
         )
     overflow_details = [
@@ -728,7 +733,7 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
         "pixel_audit": pixel_audit,
         "overflowDetails": overflow_details,
         "quality_scope": "render_integrity_and_renderer_declared_text_geometry; OCR is non-blocking diagnostics",
-        "media": {"source": media_role, "media_type": _media_type(source_media)},
+        "media": {"source": media_role, "media_type": _media_type(source_media), "composition": scene_payload.get("mediaComposition")},
         "media_role": media_role,
         "resolution": "1920x1080",
         "duration_seconds": round(actual_frames / float(fps), 3),
