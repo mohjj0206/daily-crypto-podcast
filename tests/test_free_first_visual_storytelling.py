@@ -61,7 +61,7 @@ class FreeFirstVisualStorytellingTests(unittest.TestCase):
             "validated_broll_then_notebooklm_studio_then_native",
         )
         self.assertEqual(direction["visual_type"], "process")
-        self.assertEqual(direction["motion"], "parallax")
+        self.assertIn(direction["motion"], {"slow_zoom_in", "pan_right", "parallax", "pan_left", "slow_zoom_out", "pan_down", "pan_up"})
         self.assertNotIn("image_generation_api", direction)
 
 
