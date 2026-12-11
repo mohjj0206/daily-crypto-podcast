@@ -76,7 +76,13 @@ class SubtitleWrappingAndCoherenceTests(unittest.TestCase):
 
     def test_story_ass_subtitle_keeps_grouped_number_intact(self):
         text = "市場今日總成交金額達到9,425,74萬元以上"
-        chunks = split_ass_subtitle(text, 760, media_engine, font_size=54)
+        # 使用固定寬度的假字型，避免 CI runner 是否安裝 CJK 系統字型影響純切行邏輯測試。
+        class FixedFont:
+            def getlength(self, value):
+                return len(value) * 24
+
+        with mock.patch("media.story_subtitles.ImageFont.truetype", return_value=FixedFont()):
+            chunks = split_ass_subtitle(text, 760, media_engine, font_size=54)
         self.assertTrue(any("9,425,74萬元" in chunk for chunk in chunks), chunks)
 
     def test_complete_sentence_stays_on_one_line_when_it_fits(self):
