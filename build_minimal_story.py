@@ -2704,6 +2704,17 @@ def _materialize_mini_story_pixabay_assets(story, episode_id):
     return downloads
 
 
+def is_draft_preview_story(story) -> bool:
+    """研究草稿預覽是否跳過人工素材綁定。
+
+    草稿預覽用的口播來自 mini_story_drafts/ 的研究草稿，但人工素材清單
+    是按核准稿 CHATGPT.TXT 的 SHA-256 綁定的（上一個已核准故事的素材），
+    其 anchor_text 在草稿的分鏡裡根本找不到，硬綁定會直接報錯中斷製片。
+    草稿預覽只用自動視覺即可，人工素材只屬於已核准稿。
+    """
+    return bool(isinstance(story, dict) and story.get("_draft_preview"))
+
+
 def main():
     # 正式故事影片完成後預設上傳；測試模式永遠只產生預覽。
     enable_yt = youtube_upload_enabled(default=True, test_mode=IS_TEST)
@@ -2719,20 +2730,38 @@ def main():
     )
     print("[Minimal 1/4] 依 CHATGPT.TXT 原稿整理雙人旁白與分鏡...")
     story = build_custom_story(material, prices)
+    # 研究草稿預覽不綁定人工素材：人工素材是按核准稿 CHATGPT.TXT 綁定的，
+    # 其 anchor_text 在草稿分鏡裡找不到，硬綁定會報錯中斷製片。
+    # 草稿預覽只用自動視覺，人工素材只屬於已核准稿。
+    if is_draft_preview_story(story):
+        manual_asset_audit = {
+            "status": "skipped_draft_preview",
+            "asset_count": 0,
+            "assets": [],
+            "reason": "研究草稿預覽不使用核准稿的人工素材，改用自動視覺",
+        }
+        print(
+            "[Mini Story Manual Visuals] "
+            + json.dumps(
+                {
+                    "episode_id": None,
+                    "assigned_assets": 0,
+                    "unassigned_scenes_keep_automatic_visuals": True,
+                    "skipped": "draft_preview",
+                },
+                ensure_ascii=False,
+            )
+        )
     # Bind optional human-selected visuals to this exact approved Mini Story source.
     # A changed CHATGPT.TXT produces a different manifest namespace and cannot
     # accidentally reuse last episode's manually uploaded media.
-    story_source_hash = str(story.get("_source_sha256") or source_sha256(chatgpt_path))
-    # Book Deep Dive has already loaded its own episode-scoped manifest in
-    # scripts/book_deep_dive.py. Never cross-load a Mini Story manifest even
-    # when both programmes happen to share the same source transcript hash.
-    is_book_deep_dive = os.getenv("MINI_STORY_PREBUILT_FILE", "").strip().upper() == "BOOK_DEEP_DIVE.JSON"
-    if is_book_deep_dive:
+    elif os.getenv("MINI_STORY_PREBUILT_FILE", "").strip().upper() == "BOOK_DEEP_DIVE.JSON":
         manual_asset_audit = {
             "status": "loaded_by_book_deep_dive_preflight",
             "asset_count": sum(len(slide.get("manual_visual_assets") or []) for slide in story.get("slides") or []),
         }
     else:
+        story_source_hash = str(story.get("_source_sha256") or source_sha256(chatgpt_path))
         mini_episode_id = "mini_story_" + story_source_hash[:16]
         from scripts.book_deep_dive_assets import apply_manual_media_assets
         manual_package = {"episode_id": mini_episode_id, "story": story}
