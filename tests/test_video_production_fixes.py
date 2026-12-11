@@ -304,11 +304,13 @@ class WikiEntityAssetsTests(unittest.TestCase):
             )
         records = plan["records"]
         self.assertGreaterEqual(len(records), 2)
-        first_entities = {item["name"] for item in records[0]["named_entities"]}
+        self.assertEqual(records[0]["chapter_title"], "開場")
+        self.assertEqual(records[1]["chapter_title"], "書本簡介")
+        first_entities = {item["name"] for item in records[1]["named_entities"]}
         self.assertIn("Digital Gold", first_entities)
         self.assertIn("Satoshi Nakamoto", first_entities)
         self.assertIn("New York Stock Exchange Building", first_entities)
-        second_entities = {item["name"] for item in records[1]["named_entities"]}
+        second_entities = {item["name"] for item in records[2]["named_entities"]}
         self.assertIn("Brian Armstrong (businessman)", second_entities)
 
 

@@ -12,6 +12,7 @@ import os
 import re
 import sys
 import tempfile
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -84,7 +85,7 @@ def _query(text: str, chapter_title: str = "") -> str:
 
 def _generate_plan(episode_id: str, script_text: str, digest: str, *, episode_meta: dict | None = None) -> dict:
     opening, intro, closing, acts, _topic = _parse_script(script_text)
-    chapters = [("書本簡介", intro)] + [(act["title"], act["dialogue"]) for act in acts]
+    chapters = [("開場", opening), ("書本簡介", intro)] + [(act["title"], act["dialogue"]) for act in acts] + [("結尾", closing)]
     meta = episode_meta if isinstance(episode_meta, dict) else {}
     records = []
     for chapter_index, (chapter_title, dialogue) in enumerate(chapters):
@@ -93,9 +94,9 @@ def _generate_plan(episode_id: str, script_text: str, digest: str, *, episode_me
             query = _query(narration, chapter_title)
             entities = extract_named_entities(
                 f"{chapter_title}\n{narration}",
-                title=str(meta.get("title_zh") or "") if chapter_index == 0 and paragraph_index == 1 else "",
-                title_original=str(meta.get("title_original") or "") if chapter_index == 0 and paragraph_index == 1 else "",
-                author=str(meta.get("author") or "") if chapter_index == 0 and paragraph_index == 1 else "",
+                title=str(meta.get("title_zh") or "") if chapter_index == 1 and paragraph_index == 1 else "",
+                title_original=str(meta.get("title_original") or "") if chapter_index == 1 and paragraph_index == 1 else "",
+                author=str(meta.get("author") or "") if chapter_index == 1 and paragraph_index == 1 else "",
                 max_entities=4,
             )
             entity_queries = [str(ent.get("query") or ent.get("name") or "").strip() for ent in entities if ent.get("query") or ent.get("name")]
@@ -212,13 +213,17 @@ def _collect_episode_wiki_entities(plan: dict, episode_meta: dict | None = None)
         return {"collected": [], "error": type(error).__name__}
 
 
-def _paragraph_is_assigned(entry: dict, plan: dict) -> bool:
-    if int(entry.get("chapter", -1)) != int(plan.get("chapter", -2)):
-        return False
-    anchor = re.sub(r"\s+", " ", str(entry.get("anchor_text") or "").strip()).casefold()
-    narration = re.sub(r"\s+", " ", str(plan.get("narration_text") or plan.get("anchor_text") or "").strip()).casefold()
-    return bool(anchor and narration and anchor in narration)
+def _normalize_anchor(value: str) -> str:
+    value = unicodedata.normalize("NFKC", str(value or "")).casefold()
+    return re.sub(r"[\s\W_]+", "", value, flags=re.UNICODE)
 
+
+def _paragraph_is_assigned(entry: dict, plan: dict) -> bool:
+    # Chapter numbers are presentation coordinates and may change when an
+    # opening/closing section is added. The narration anchor is the stable key.
+    anchor = _normalize_anchor(entry.get("anchor_text") or "")
+    narration = _normalize_anchor(plan.get("narration_text") or plan.get("anchor_text") or "")
+    return bool(anchor and narration and anchor in narration)
 
 def _screen(record: dict, query: str) -> dict | None:
     if not isinstance(record, dict) or record.get("license_status") not in LICENSE_OK:
@@ -317,12 +322,12 @@ def curate_episode(episode_id: str, mode: str = "missing_only", max_new: int = 1
         raise
     old_records = existing_plan.get("records") if isinstance(existing_plan, dict) else []
     old_by_anchor = {
-        (int(item.get("chapter", -1)), str(item.get("anchor_text") or "").strip()): item
-        for item in old_records if isinstance(item, dict)
+        _normalize_anchor(item.get("anchor_text") or ""): item
+        for item in old_records if isinstance(item, dict) and _normalize_anchor(item.get("anchor_text") or "")
     }
     merged_records = []
     for generated in generated_plan["records"]:
-        old = old_by_anchor.get((int(generated["chapter"]), str(generated["anchor_text"]).strip()), {})
+        old = old_by_anchor.get(_normalize_anchor(generated["anchor_text"]), {})
         merged = {**generated, **old}
         # The narration and chapter coordinates always follow the current script;
         # hand-curated visual direction remains intact when its anchor still exists.
@@ -373,6 +378,9 @@ def curate_episode(episode_id: str, mode: str = "missing_only", max_new: int = 1
     for item in plan["records"]:
         matched_entry = next((existing for existing in entries if _paragraph_is_assigned(existing, item)), None)
         if matched_entry:
+            # Migrate legacy chapter coordinates to the current script index.
+            matched_entry["chapter"] = int(item["chapter"])
+            matched_entry["paragraph_index"] = int(item["paragraph_index"])
             assigned += 1
             if matched_entry.get("library_asset_key") and str(matched_entry.get("library_asset_key")) in available_library_keys:
                 item["asset_status"] = "acquired_and_approved"
@@ -415,6 +423,7 @@ def curate_episode(episode_id: str, mode: str = "missing_only", max_new: int = 1
                 "license", "license_url", "license_status", "search_query", "tags"
             )},
             "chapter": int(item["chapter"]),
+            "paragraph_index": int(item["paragraph_index"]),
             "anchor_text": str(item["anchor_text"]),
             "duration_seconds": duration,
             "source_duration_seconds": record.get("duration_seconds"),

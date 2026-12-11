@@ -9,16 +9,22 @@ from scripts import book_deep_dive_asset_curation as curation
 
 class BookDeepDiveAssetCurationTests(unittest.TestCase):
     def test_generates_one_visual_plan_record_per_narration_paragraph(self):
+        opening = [{"role": "男", "text": "開場段落"}]
         intro = [{"role": "男", "text": "書本簡介段落 " + str(i)} for i in range(4)]
+        closing = [{"role": "女", "text": "結尾段落 " + str(i)} for i in range(2)]
         acts = [{"title": "第" + str(i) + "幕：測試", "dialogue": [
             {"role": "男", "text": "比特幣段落 " + str(i)},
             {"role": "女", "text": "區塊鏈段落 " + str(i)},
         ]} for i in range(1, 7)]
-        with patch.object(curation, "_parse_script", return_value=([], intro, [], acts, "測試")):
+        with patch.object(curation, "_parse_script", return_value=(opening, intro, closing, acts, "測試")):
             plan = curation._generate_plan("demo", "script", "a" * 64)
-        self.assertEqual(len(plan["records"]), 16)
+        self.assertEqual(len(plan["records"]), 19)
         self.assertEqual(plan["records"][0]["chapter"], 0)
-        self.assertEqual(plan["records"][4]["chapter"], 1)
+        self.assertEqual(plan["records"][0]["chapter_title"], "開場")
+        self.assertEqual(plan["records"][1]["chapter"], 1)
+        self.assertEqual(plan["records"][1]["chapter_title"], "書本簡介")
+        self.assertEqual(plan["records"][-1]["chapter"], 8)
+        self.assertEqual(plan["records"][-1]["chapter_title"], "結尾")
         self.assertTrue(all(item["anchor_text"] for item in plan["records"]))
 
     def test_existing_human_assets_are_not_marked_auto_or_replaced(self):
@@ -26,6 +32,11 @@ class BookDeepDiveAssetCurationTests(unittest.TestCase):
         plan = {"chapter": 1, "anchor_text": "human anchor"}
         self.assertTrue(curation._paragraph_is_assigned(entry, plan))
         self.assertFalse(entry.get("auto_generated", False))
+
+    def test_existing_asset_anchor_matches_after_chapter_index_shift(self):
+        entry = {"chapter": 0, "anchor_text": "這是一段既有口播旁白。"}
+        current_plan = {"chapter": 1, "anchor_text": "這是一段既有口播旁白。"}
+        self.assertTrue(curation._paragraph_is_assigned(entry, current_plan))
 
     def test_episode_metadata_lookup_uses_catalog_episodes_and_episode_id(self):
         with patch.object(curation, "load_catalog", return_value={
