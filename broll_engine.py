@@ -20,9 +20,11 @@ from functools import wraps
 
 import media_asset_library
 from media.broll_query import (
+    EDITOR_GENERIC_TERMS,
     build_search_queries,
     score_editor_keyword_match,
     score_metadata_relevance,
+    suggested_editor_keywords,
 )
 from media.broll_visual_relevance import score_video_relevance, is_video_score_cached
 from media import broll_budget
@@ -275,9 +277,14 @@ def _build_image_motion_filter(width, height, motion="slow_zoom_in", duration_se
 @broll_budget.track_operation
 def fetch_pixabay_image_reel(
     keywords, duration_seconds, orientation=HORIZONTAL, image_types=None,
-    motion='slow_zoom_in', explicit_scenes=False,
+    motion='slow_zoom_in', explicit_scenes=False, source_text=None,
 ):
-    """將通過 OpenCLIP 驗證的 Pixabay 照片製成慢速推鏡影片。"""
+    """將通過 OpenCLIP 驗證的 Pixabay 照片製成慢速推鏡影片。
+
+    source_text: 該場景的中文口播／投影片文字；有提供時，維基實體查詢
+    改用它抽人名／書名／建築（中文實體抽取），Pixabay 圖片評分也改用
+    編輯器建議詞；沒有時維持以搜尋查詢為準的舊行為。
+    """
     try:
         duration = max(1.0, min(float(duration_seconds), 180.0))
     except (TypeError, ValueError):
@@ -305,7 +312,11 @@ def fetch_pixabay_image_reel(
     # 未命中時再回退至 Pixabay 通用實景素材庫。
     try:
         from scripts.wiki_entity_assets import fetch_wiki_entity_image_for_text
-        raw_text = " ".join(keywords) if isinstance(keywords, (list, tuple)) else str(keywords or "")
+        raw_text = (
+            str(source_text)
+            if source_text and str(source_text).strip()
+            else (" ".join(keywords) if isinstance(keywords, (list, tuple)) else str(keywords or ""))
+        )
         image_path = fetch_wiki_entity_image_for_text(
             raw_text,
             orientation=orientation,
@@ -315,10 +326,14 @@ def fetch_pixabay_image_reel(
     except Exception:
         image_path = None
     if not image_path or not os.path.isfile(image_path):
+        image_kwargs = {}
+        if source_text:
+            image_kwargs["source_text"] = source_text
         image_path = media_asset_library.fetch_pixabay_image(
             image_search_keywords, orientation=orientation, image_types=("photo",),
             exclude_keys=excluded_image_keys,
             exclude_source_ids=excluded_image_sources,
+            **image_kwargs,
         )
     if not image_path or not os.path.isfile(image_path):
         for image_query in image_queries:
@@ -605,7 +620,7 @@ def _api_key():
 
 
 @_timed_broll_stage("broll_episode_candidate_reuse")
-def _episode_pool_candidates(query, orientation, *, limit=10):
+def _episode_pool_candidates(query, orientation, *, limit=10, terms=None):
     """Reuse unspent episode candidates discovered by earlier scene searches."""
     selected = []
     seen = set()
@@ -616,7 +631,7 @@ def _episode_pool_candidates(query, orientation, *, limit=10):
         asset_id = str(hit.get("id") or "")
         if not asset_id or asset_id in seen or asset_id in _episode_used_ids or asset_id in _history_used_ids:
             continue
-        relevance = _editor_keyword_decision(_candidate_fields(hit), query)
+        relevance = _editor_keyword_decision(_candidate_fields(hit), query, terms=terms)
         if not relevance.get("accepted"):
             continue
         selected.append((hit, relevance, item.get("origin_query") or ""))
@@ -852,11 +867,14 @@ def _candidate_fields(candidate):
     }
 
 
-def _editor_keyword_decision(fields, query, visual=None):
+def _editor_keyword_decision(fields, query, visual=None, terms=None):
     """Accept exactly like the asset editor, with CLIP only as a veto.
 
     fields: candidate metadata (title/tags/search_query/keywords/creator).
     visual: CLIP evidence dict, or None when not screened yet.
+    terms: the scene's editor suggested keywords (from the Chinese narration
+    via suggested_editor_keywords); when None, the single search query is
+    the only term, exactly as the first keyword-rule implementation did.
     Accepted when the editor keyword score is >= 2, the bull/bear direction
     does not mismatch, and no CLIP veto applies (available mean similarity
     below CLIP_EDITOR_VETO_FLOOR). A missing CLIP result cannot veto: the
@@ -866,7 +884,7 @@ def _editor_keyword_decision(fields, query, visual=None):
     fields = fields or {}
     metadata = score_metadata_relevance(fields, query)
     direction_mismatch = metadata.get("reason") == "direction_mismatch"
-    keyword = score_editor_keyword_match(fields, [query])
+    keyword = score_editor_keyword_match(fields, list(terms) if terms else [query])
     clip_score = None
     if isinstance(visual, dict) and visual.get("available"):
         try:
@@ -891,7 +909,7 @@ def _editor_keyword_decision(fields, query, visual=None):
     }
 
 
-def _pick_best_editor_clip(shortlist, query, screen):
+def _pick_best_editor_clip(shortlist, query, screen, terms=None):
     """Rank keyword-accepted candidates by CLIP score and return the best.
 
     shortlist: [(key, fields, screen_arg)] already filtered by the keyword
@@ -906,7 +924,7 @@ def _pick_best_editor_clip(shortlist, query, screen):
             _audit_broll("candidate_processing_stopped", reason="episode_budget_exhausted", budget=broll_budget.snapshot())
             break
         visual = screen(arg, query)
-        decision = _editor_keyword_decision(fields, query, visual)
+        decision = _editor_keyword_decision(fields, query, visual, terms=terms)
         _audit_broll(
             "editor_visual_screen", query=query,
             asset_key=str(key), visual_relevance=visual,
@@ -1007,7 +1025,7 @@ def _save_short_library_clip(source_path, metadata, orient, query, visual_releva
 
 @broll_budget.track_operation
 @_timed_broll_stage("broll_reel_total")
-def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/broll_cache"):
+def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/broll_cache", source_text=None):
     """取得一支 1080p 實景動態影片的本地快取路徑。
 
     參數：
@@ -1015,6 +1033,9 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
                   若沒有剩餘的有效主題詞，直接回傳 None，不使用無關通用素材。
         orientation: "horizontal"（16:9）或 "vertical"（9:16）。
         cache_dir: 快取資料夾。
+        source_text: 該場景的中文口播／投影片文字；有提供時評分詞彙改用
+            編輯器的 suggested_editor_keywords(source_text)，沒有時維持
+            以搜尋查詢本身為唯一詞彙的舊行為。
 
     回傳：
         成功時回傳本地 MP4 檔案路徑並印出成功日誌；無金鑰、查無結果、API 錯誤
@@ -1024,6 +1045,11 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
     _episode_stats[orient]["requested"] += 1
     cache_path = _cache_dir(cache_dir)
     used = _episode_used[orient]
+    editor_terms = None
+    if source_text and str(source_text).strip():
+        editor_terms = suggested_editor_keywords(source_text)
+        if not [term for term in editor_terms if term not in EDITOR_GENERIC_TERMS]:
+            editor_terms = None
 
     # 先查本地素材庫；只要有足夠相關素材，就不必呼叫 Pixabay API。
     queries = _rank_queries_by_history(_clean_keywords(keywords))
@@ -1070,7 +1096,7 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
             if candidate.get("asset_key") in excluded_library:
                 continue
             candidate_relevance = _editor_keyword_decision(
-                _candidate_fields(candidate), query
+                _candidate_fields(candidate), query, terms=editor_terms
             )
             _audit_broll("library_candidate", query=query, asset_key=candidate.get("asset_key"), title=candidate.get("title", ""), tags=candidate.get("tags", ""), relevance=candidate_relevance)
             if candidate_relevance["accepted"]:
@@ -1088,6 +1114,7 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
                 [(candidate.get("asset_key"), _candidate_fields(candidate), candidate) for candidate, _ in shortlist],
                 query,
                 lambda candidate, query: _score_video_relevance(candidate["path"], query, candidate),
+                terms=editor_terms,
             )
             if best_key is not None:
                 record = next(
@@ -1154,7 +1181,7 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
             if video_id in _episode_used_ids or str(video_id) in _history_used_ids:
                 _audit_broll("candidate_skipped", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), tags=str(hit.get("tags") or ""), reason="already_used")
                 continue
-            relevance = _editor_keyword_decision(_candidate_fields(hit), query)
+            relevance = _editor_keyword_decision(_candidate_fields(hit), query, terms=editor_terms)
             _audit_broll("candidate", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), tags=str(hit.get("tags") or ""), source_url=str(hit.get("pageURL") or ""), relevance=relevance)
             if not relevance["accepted"]:
                 _audit_broll("metadata_rejected", provider="Pixabay", query=query,
@@ -1180,7 +1207,7 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
                 title=str(hit.get("title") or ""), source_url=str(hit.get("pageURL") or ""),
                 visual_relevance=visual,
             )
-            relevance = _editor_keyword_decision(_candidate_fields(hit), query, visual)
+            relevance = _editor_keyword_decision(_candidate_fields(hit), query, visual, terms=editor_terms)
             if not relevance.get("accepted"):
                 last_reason = relevance.get("reason", "視覺關聯性未達門檻")
                 _audit_broll(
@@ -1253,13 +1280,27 @@ def fetch_pixabay_broll_reel(
     clip_seconds=4.0,
     max_clips=4,
     explicit_scenes=False,
+    source_text=None,
 ):
-    """建立不循環的動態背景串接：每個來源只取約 4 秒，素材不夠時接原生動態底片。"""
+    """建立動態背景串接：每個來源取約 4-5 秒；同一來源可取多段不同偏移
+    （開頭、5 秒處、10 秒處…），素材不足時才以圖片、原生動態底片補尾。
+
+    source_text: 該場景的中文口播／投影片文字；有提供時，評分詞彙改用
+    編輯器的 suggested_editor_keywords(source_text)（與素材編輯器同一套
+    查表規則），且前三個非 generic 建議詞也會加入 Pixabay 搜尋查詢，
+    讓搜尋本身就找得到編輯器會接受的素材。沒有 source_text 時維持
+    以搜尋查詢本身為唯一詞彙的舊行為。
+    """
     orient = _orientation(orientation)
     target_duration = max(0.1, float(duration_seconds or 0.1))
     clip_seconds = max(3.0, min(5.0, float(clip_seconds)))
     max_clips = max(1, min(24, int(max_clips)))
     required = min(max_clips, max(1, int((target_duration + clip_seconds - 0.001) // clip_seconds)))
+    editor_terms = None
+    if source_text and str(source_text).strip():
+        editor_terms = suggested_editor_keywords(source_text)
+        if not [term for term in editor_terms if term not in EDITOR_GENERIC_TERMS]:
+            editor_terms = None
 
     # 先用最多 6 組口播主題查詢；只有辨識出相同場景類型時，
     # 才補最多 2 組同題材備援，避免每頁都搜尋交易螢幕／行情圖。
@@ -1273,6 +1314,15 @@ def fetch_pixabay_broll_reel(
         for fallback_query in _contextual_fallback_queries(specific_queries, limit=2):
             if fallback_query.lower() not in {item.lower() for item in queries}:
                 queries.append(fallback_query)
+    if editor_terms:
+        # 編輯器建議詞是 Pixabay 友善的短詞（Bitcoin、market data），放前面
+        # 讓主題素材優先被搜到與選上；描述性查詢仍保留在後面補充畫面概念。
+        lead_terms = [
+            term for term in editor_terms
+            if term not in EDITOR_GENERIC_TERMS
+        ][:3]
+        lowered = {item.lower() for item in queries}
+        queries = [term for term in lead_terms if term.lower() not in lowered] + queries
     queries = queries[:_MAX_QUERIES_PER_REEL]
     _audit_broll("search_plan", orientation=orient, query_count=len(queries), queries=queries, required_clips=required)
     if not queries:
@@ -1310,7 +1360,7 @@ def fetch_pixabay_broll_reel(
             key = str(record.get("asset_key") or "")
             if key in selected_library_keys or key in previously_used_library:
                 continue
-            relevance = _editor_keyword_decision(_candidate_fields(record), query)
+            relevance = _editor_keyword_decision(_candidate_fields(record), query, terms=editor_terms)
             _audit_broll("library_candidate", query=query, asset_key=key, title=record.get("title", ""), tags=record.get("tags", ""), relevance=relevance)
             if not relevance["accepted"]:
                 _audit_broll("metadata_rejected", provider="asset_library", query=query,
@@ -1325,6 +1375,7 @@ def fetch_pixabay_broll_reel(
             [(record.get("asset_key"), _candidate_fields(record), record) for record, _ in shortlist],
             query,
             lambda record, query: _score_video_relevance(record["path"], query, record),
+            terms=editor_terms,
         )
         if best_key is None:
             for record, _ in shortlist:
@@ -1410,7 +1461,7 @@ def fetch_pixabay_broll_reel(
                 per_query_target, max(0, candidate_target - len(candidate_hits))
             ))
             # Reuse already fetched, still-unused episode candidates before making another provider request.
-            pool_hits = _episode_pool_candidates(query, orient, limit=query_goal)
+            pool_hits = _episode_pool_candidates(query, orient, limit=query_goal, terms=editor_terms)
             for hit, relevance, origin_query in pool_hits:
                 asset_id = hit.get("id")
                 if asset_id is None or str(asset_id) in query_by_id:
@@ -1447,7 +1498,7 @@ def fetch_pixabay_broll_reel(
                                      asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""),
                                      tags=str(hit.get("tags") or ""), reason="already_used_or_duplicate")
                         continue
-                    relevance = _editor_keyword_decision(_candidate_fields(hit), query)
+                    relevance = _editor_keyword_decision(_candidate_fields(hit), query, terms=editor_terms)
                     _audit_broll("candidate", provider="Pixabay", query=query, query_index=query_index + 1,
                                  asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""),
                                  tags=str(hit.get("tags") or ""), source_url=str(hit.get("pageURL") or ""),
@@ -1497,7 +1548,7 @@ def fetch_pixabay_broll_reel(
             title=str(hit.get("title") or hit.get("tags") or ""),
             source_url=str(hit.get("pageURL") or ""), visual_relevance=visual,
         )
-        decision = _editor_keyword_decision(_candidate_fields(hit), source_query, visual)
+        decision = _editor_keyword_decision(_candidate_fields(hit), source_query, visual, terms=editor_terms)
         if not decision.get("accepted"):
             if decision.get("reason") == "clip_unrelated_below_floor":
                 _record_query_feedback(source_query, "visual_rejected")
@@ -1527,6 +1578,8 @@ def fetch_pixabay_broll_reel(
                 image_kwargs = {"orientation": orient, "motion": image_motion}
                 if explicit_scenes:
                     image_kwargs["explicit_scenes"] = True
+                if source_text:
+                    image_kwargs["source_text"] = source_text
                 image_reel = fetch_pixabay_image_reel(
                     queries, image_target_duration, **image_kwargs,
                 )
@@ -1602,28 +1655,46 @@ def fetch_pixabay_broll_reel(
     )
     successful_segments = 0
     segment_manifest = []
+    # 同一來源只取開頭 4-5 秒會讓一集 9 幕、每幕 80-120 秒的背景幾乎全是
+    # 原生格子：每幕最多 3-4 支片 x 5 秒只有約 15 秒實景。Pixabay 來源多半
+    # 10-30 秒，改以多偏移取段：第一輪取開頭，第二輪起取 [n*clip_seconds,
+    # (n+1)*clip_seconds) 的不同片段，同一支來源最多貢獻 4 段、整段最多
+    # 24 段；同一來源的不同偏移是不同畫面，不算重複使用。額度／耗時上限
+    # 仍由 broll_budget 把關，耗盡時直接停在原生補尾。
+    max_reel_segments = 24
+    max_offsets_per_source = 4
     with tempfile.TemporaryDirectory(prefix="broll_reel_") as work:
         segment_paths = []
+        segment_counter = 0
         elapsed = 0.0
-        for index, (source_path, hit, video_id, source_query, from_library, visual) in enumerate(selected):
+
+        def cut_segment(source_path, hit, video_id, source_query, from_library, visual, offset):
+            """Trim one clip_seconds window at `offset` from one source.
+
+            Returns the seconds actually appended (0 when skipped). Library
+            registration and visual screening are recorded only for the
+            first window (offset == 0); later windows reuse the same asset.
+            """
+            nonlocal elapsed, successful_segments, segment_counter
             if broll_budget.exhausted("elapsed_seconds"):
                 _audit_broll("render_stopped", reason="episode_time_budget_exhausted", budget=broll_budget.snapshot())
-                break
+                return 0.0
             remaining = target_duration - elapsed
-            if remaining <= 0:
-                break
+            if remaining <= 0 or len(segment_paths) >= max_reel_segments:
+                return 0.0
             # Pixabay API 的 duration 可能是舊資料或四捨五入值；以下載檔案實測長度為準。
             source_duration = _probe_media_duration(source_path)
             if source_duration is None:
                 print(f"[Pixabay B-Roll] 無法確認素材實際長度，略過：{os.path.basename(source_path)}")
-                continue
-            segment_duration = min(clip_seconds, remaining, source_duration)
+                return 0.0
+            segment_duration = min(clip_seconds, remaining, source_duration - offset)
             # 只採用至少 3 秒的完整片段；尾端不足 3 秒改由原生動態背景補齊。
             if segment_duration < 3.0:
-                continue
-            segment_path = os.path.join(work, f"segment_{index:02d}.mp4")
+                return 0.0
+            segment_path = os.path.join(work, f"segment_{segment_counter:02d}.mp4")
+            segment_counter += 1
             command = [
-                "ffmpeg", "-y", "-i", source_path,
+                "ffmpeg", "-y", "-ss", f"{offset:.3f}", "-i", source_path,
                 "-t", f"{segment_duration:.3f}",
                 "-vf",
                 f"scale={width}:{height}:force_original_aspect_ratio=increase,"
@@ -1634,62 +1705,78 @@ def fetch_pixabay_broll_reel(
             try:
                 subprocess.run(command, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=25)
             except (OSError, subprocess.SubprocessError):
-                continue
-            if os.path.isfile(segment_path) and os.path.getsize(segment_path) > 0:
-                segment_paths.append(segment_path)
-                elapsed += segment_duration
-                successful_segments += 1
-                if not from_library:
-                    library_record = media_asset_library.register_asset_file(
-                        segment_path,
-                        media_type="video",
-                        provider="Pixabay",
-                        source_id=f"pixabay:{video_id}:{orient}",
-                        title=str(hit.get("tags") or source_query or ""),
-                        creator=str(hit.get("user") or ""),
-                        source_url=str(hit.get("pageURL") or ""),
-                        search_query=str(source_query or ""),
-                        tags=str(hit.get("tags") or ""),
-                        orientation=orient,
-                        duration_seconds=round(segment_duration, 3),
-                        license_name="Pixabay Content License",
-                        license_url="https://pixabay.com/service/license/",
-                        license_status="commercial_allowed_with_restrictions",
-                        attribution_required=False,
-                        auto_reuse=True,
+                return 0.0
+            if not (os.path.isfile(segment_path) and os.path.getsize(segment_path) > 0):
+                return 0.0
+            segment_paths.append(segment_path)
+            elapsed += segment_duration
+            successful_segments += 1
+            if offset == 0 and not from_library:
+                library_record = media_asset_library.register_asset_file(
+                    segment_path,
+                    media_type="video",
+                    provider="Pixabay",
+                    source_id=f"pixabay:{video_id}:{orient}",
+                    title=str(hit.get("tags") or source_query or ""),
+                    creator=str(hit.get("user") or ""),
+                    source_url=str(hit.get("pageURL") or ""),
+                    search_query=str(source_query or ""),
+                    tags=str(hit.get("tags") or ""),
+                    orientation=orient,
+                    duration_seconds=round(segment_duration, 3),
+                    license_name="Pixabay Content License",
+                    license_url="https://pixabay.com/service/license/",
+                    license_status="commercial_allowed_with_restrictions",
+                    attribution_required=False,
+                    auto_reuse=True,
+                )
+                library_key = (library_record or {}).get("asset_key", "")
+                if library_record:
+                    media_asset_library.set_visual_screening(
+                        library_record, source_query, visual,
+                        "open_clip:ViT-B-32:laion2b_s34b_b79k",
                     )
-                    library_key = (library_record or {}).get("asset_key", "")
-                    if library_record:
-                        media_asset_library.set_visual_screening(
-                            library_record, source_query, visual,
-                            "open_clip:ViT-B-32:laion2b_s34b_b79k",
-                        )
-                        media_asset_library.mark_asset_used(library_record)
-                else:
-                    library_key = str(hit.get("library_asset_key") or "")
-                relevance = _score_hit_relevance(hit, source_query)
-                segment_manifest.append({
-                    "provider": hit.get("provider", "Pixabay"),
-                    "asset_id": str(video_id),
-                    "title": str(hit.get("tags") or source_query or "").strip(),
-                    "creator": str(hit.get("user") or "").strip(),
-                    "source_url": str(hit.get("pageURL") or "").strip(),
-                    "search_query": str(source_query or ""),
-                    "orientation": orient,
-                    "duration_seconds": hit.get("duration"),
-                    "tags": str(hit.get("tags") or "").strip(),
-                    "local_file": os.path.basename(source_path),
-                    "license": hit.get("license") or "Pixabay Content License",
-                    "license_url": hit.get("license_url") or "https://pixabay.com/service/license/",
-                    "attribution_required_by_provider": False,
-                    "segment_seconds": round(segment_duration, 3),
-                    "library_asset_key": library_key,
-                    "reused_from_library": bool(from_library),
-                    "relevance_score": relevance["score"],
-                    "relevance_reason": relevance["reason"],
-                    "visual_relevance": visual,
-                })
-                _audit_broll("selected", query=source_query, provider=hit.get("provider", "Pixabay"), asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), relevance=relevance, visual_relevance=visual)
+                    media_asset_library.mark_asset_used(library_record)
+            elif from_library:
+                library_key = str(hit.get("library_asset_key") or "")
+            else:
+                library_key = ""
+            relevance = _score_hit_relevance(hit, source_query)
+            segment_manifest.append({
+                "provider": hit.get("provider", "Pixabay"),
+                "asset_id": str(video_id),
+                "title": str(hit.get("tags") or source_query or "").strip(),
+                "creator": str(hit.get("user") or "").strip(),
+                "source_url": str(hit.get("pageURL") or "").strip(),
+                "search_query": str(source_query or ""),
+                "orientation": orient,
+                "duration_seconds": hit.get("duration"),
+                "tags": str(hit.get("tags") or "").strip(),
+                "local_file": os.path.basename(source_path),
+                "license": hit.get("license") or "Pixabay Content License",
+                "license_url": hit.get("license_url") or "https://pixabay.com/service/license/",
+                "attribution_required_by_provider": False,
+                "segment_seconds": round(segment_duration, 3),
+                "segment_offset_seconds": round(offset, 3),
+                "library_asset_key": library_key,
+                "reused_from_library": bool(from_library),
+                "relevance_score": relevance["score"],
+                "relevance_reason": relevance["reason"],
+                "visual_relevance": visual,
+            })
+            _audit_broll("selected", query=source_query, provider=hit.get("provider", "Pixabay"), asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), relevance=relevance, visual_relevance=visual)
+            return segment_duration
+
+        for offset_pass in range(max_offsets_per_source):
+            if elapsed >= target_duration or len(segment_paths) >= max_reel_segments:
+                break
+            offset = offset_pass * clip_seconds
+            for source_path, hit, video_id, source_query, from_library, visual in selected:
+                if elapsed >= target_duration or len(segment_paths) >= max_reel_segments:
+                    break
+                if broll_budget.exhausted("elapsed_seconds"):
+                    break
+                cut_segment(source_path, hit, video_id, source_query, from_library, visual, offset)
 
         if not segment_paths:
             _episode_stats[orient]["failed"] += required
@@ -1718,6 +1805,8 @@ def fetch_pixabay_broll_reel(
                 image_kwargs = {"orientation": orient, "motion": "slow_zoom_in"}
                 if explicit_scenes:
                     image_kwargs["explicit_scenes"] = True
+                if source_text:
+                    image_kwargs["source_text"] = source_text
                 image_reel = fetch_pixabay_image_reel(
                     queries, image_duration, **image_kwargs,
                 )
@@ -1787,7 +1876,7 @@ def fetch_pixabay_broll_reel(
     _episode_manifest.extend(segment_manifest)
     _record_history(segment_manifest)
     print(
-        f"[Pixabay B-Roll] 已建立 {len(segment_paths)} 段不重複素材串接，"
+        f"[Pixabay B-Roll] 已建立 {len(segment_paths)} 段素材串接（同一來源多偏移取段），"
         f"實測 {final_duration:.1f}s / 目標 {target_duration:.1f}s。"
     )
     return reel_path
