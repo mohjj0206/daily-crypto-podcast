@@ -532,7 +532,7 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
         topic_alignment = item.get("topic_alignment") or {}
         geometry_only_methods = {
             "revideo_fixed_geometry_contract",
-            "revideo_renderer_geometry_with_optional_ocr_diagnostics",
+            "revideo_renderer_geometry_with_optional_ocr_diagnostics",\n            "revideo_renderer_geometry_only",
         }
         geometry_only = item.get("audit_method") in geometry_only_methods
         if geometry_only:
@@ -605,7 +605,7 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
         "small_text_element_count": small_text_total,
         "topic_relevance_review_count": topic_review_count,
         "slides": design_rows,
-        "method": "legacy HTML DOM metrics or Revideo rendered-frame Tesseract OCR bounding boxes; OCR is a clipping/readability screen, not semantic proof",
+        "method": "legacy HTML DOM metrics or Revideo renderer-declared text geometry, font-size thresholds, contrast panels and overflow checks; OCR disabled",
     }
     if design_status == "warning":
         finding(
