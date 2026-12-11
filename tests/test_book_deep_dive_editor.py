@@ -224,7 +224,7 @@ class BookDeepDiveEditorTests(unittest.TestCase):
     def test_mini_story_auto_backfill_uses_only_unassigned_licensed_cache_assets(self):
         html = EDITOR.read_text(encoding="utf-8")
         self.assertIn('const mini=$("pipeline").value==="mini_story",button=$("visualAutoCurate")', html)
-        self.assertIn('if(visualAssigned(ci,pi).length)return', html)
+        self.assertIn('if(visualAssigned(ci,pi).length||seenAnchors.has(anchorKey))return', html)
         self.assertIn('!used.has(item.asset_key)&&licenseOk.has(item.license_status)', html)
         self.assertIn('best.score<2', html)
         self.assertIn('await saveAll()', html)
