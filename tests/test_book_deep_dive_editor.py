@@ -236,6 +236,8 @@ class BookDeepDiveEditorTests(unittest.TestCase):
         self.assertIn('pipeline:$("pipeline").value', html)
         self.assertIn('timeline:"left",process:"right",comparison:"left"', html)
         self.assertIn('安全檢查失敗：編排過程意外改動素材來源或段落指派', html)
+        self.assertIn('請先保存，再執行自動編排', html)
+        self.assertIn('但尚未保存至 GitHub', html)
 
 if __name__ == "__main__":
     unittest.main()
