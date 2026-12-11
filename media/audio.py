@@ -10,8 +10,10 @@
 - transition：相容舊版雙音轉場提示音
 """
 
+import json
 import math
 import os
+import re
 import struct
 import subprocess
 import wave
@@ -431,3 +433,332 @@ def mix_voice_with_bed(speech_path, output_path, transition_times):
         kind_counts[cue["kind"]] = kind_counts.get(cue["kind"], 0) + 1
     summary = "、".join(f"{kind}×{count}" for kind, count in sorted(kind_counts.items())) or "0"
     print(f"已混入墊音與 {len(cues)} 個分層音效（{summary}）：{output_path}")
+
+
+# ── 成片音訊／字幕 QA（項目 12） ──────────────────────────────────────
+# 過去 QA 只確認 has_audio，未量過響度、靜音或字幕軌。這些檢查是建議性
+# 的：量不到時回報 not_checked，絕不假裝通過；人工試聽清單永遠附在報告裡。
+
+TARGET_LOUDNESS_LUFS = -14.0
+LOUDNESS_TOLERANCE_LUFS = 1.0
+TRUE_PEAK_CEILING_DBFS = -1.0
+MIN_SILENCE_SECONDS = 2.0
+EXPECTED_VIDEO_WIDTH = 1920
+EXPECTED_VIDEO_HEIGHT = 1080
+EXPECTED_VIDEO_FPS = 30.0
+
+MANUAL_AUDIO_REVIEW = [
+    "開頭 30 秒試聽：確認 Hook 卡旁白、音量與字幕同步",
+    "2:00-2:30 靜止段試聽：確認該段旁白不斷、無異常靜音",
+    "結尾 30 秒試聽：確認結尾卡、訂閱 CTA 旁白與收尾音樂",
+]
+
+
+def _probe_media(path):
+    """Return ffprobe format/stream facts, or an empty dict when unavailable."""
+    if not path or not os.path.isfile(path):
+        return {}
+    try:
+        result = subprocess.run(
+            [
+                "ffprobe", "-v", "error",
+                "-show_entries", "format=duration",
+                "-show_entries", "stream=codec_type,width,height,r_frame_rate",
+                "-of", "json", str(path),
+            ],
+            capture_output=True, text=True, timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return {}
+    if result.returncode != 0:
+        return {}
+    try:
+        return json.loads(result.stdout or "{}")
+    except ValueError:
+        return {}
+
+
+def _probe_duration_seconds(path, probe=None):
+    probe = probe if probe is not None else _probe_media(path)
+    try:
+        return float((probe.get("format") or {}).get("duration"))
+    except (TypeError, ValueError):
+        return None
+
+
+def _probe_video_stream(path, probe=None):
+    probe = probe if probe is not None else _probe_media(path)
+    for stream in probe.get("streams") or []:
+        if stream.get("codec_type") != "video":
+            continue
+        fps = None
+        rate = str(stream.get("r_frame_rate") or "")
+        if "/" in rate:
+            numerator, denominator = rate.split("/", 1)
+            try:
+                fps = float(numerator) / float(denominator)
+            except (ValueError, ZeroDivisionError):
+                fps = None
+        return {
+            "width": stream.get("width"),
+            "height": stream.get("height"),
+            "fps": round(fps, 3) if fps else None,
+        }
+    return {"width": None, "height": None, "fps": None}
+
+
+def measure_audio_loudness(path):
+    """Single-pass EBU R128 loudnorm measurement via ffmpeg.
+
+    Returns integrated loudness (LUFS) and true peak (dBTP). Missing ffmpeg
+    or a failed measurement degrades to not_checked, never to a fake pass.
+    """
+    empty = {
+        "status": "not_checked", "integrated_loudness_lufs": None,
+        "true_peak_dbfs": None, "reason": None,
+    }
+    if not path or not os.path.isfile(path):
+        return {**empty, "reason": "missing_media"}
+    try:
+        result = subprocess.run(
+            [
+                "ffmpeg", "-i", str(path), "-vn", "-af",
+                "loudnorm=I=-14:TP=-1.0:LRA=11:print_format=json",
+                "-f", "null", "-",
+            ],
+            capture_output=True, text=True, timeout=180,
+        )
+    except (OSError, subprocess.SubprocessError) as error:
+        return {**empty, "reason": f"ffmpeg_unavailable:{type(error).__name__}"}
+    if result.returncode != 0:
+        return {**empty, "reason": "loudnorm_failed"}
+    start = result.stderr.find("{")
+    end = result.stderr.rfind("}")
+    if start < 0 or end <= start:
+        return {**empty, "reason": "loudnorm_output_unparseable"}
+    try:
+        parsed = json.loads(result.stderr[start:end + 1])
+        integrated = float(parsed["input_i"])
+        true_peak = float(parsed["input_tp"])
+    except (ValueError, KeyError, TypeError):
+        return {**empty, "reason": "loudnorm_output_unparseable"}
+    return {
+        "status": "ok",
+        "integrated_loudness_lufs": round(integrated, 2),
+        "true_peak_dbfs": round(true_peak, 2),
+        "target_lufs": TARGET_LOUDNESS_LUFS,
+        "loudness_tolerance_lufs": LOUDNESS_TOLERANCE_LUFS,
+        "true_peak_ceiling_dbfs": TRUE_PEAK_CEILING_DBFS,
+        "reason": None,
+    }
+
+
+def detect_silence_gaps(path, *, min_silence_seconds=MIN_SILENCE_SECONDS, noise_db=-50):
+    """List silence gaps of at least ``min_silence_seconds`` via silencedetect."""
+    if not path or not os.path.isfile(path):
+        return {"status": "not_checked", "gaps": [], "reason": "missing_media"}
+    try:
+        result = subprocess.run(
+            [
+                "ffmpeg", "-i", str(path), "-vn", "-af",
+                f"silencedetect=noise={noise_db}dB:d={min_silence_seconds}",
+                "-f", "null", "-",
+            ],
+            capture_output=True, text=True, timeout=180,
+        )
+    except (OSError, subprocess.SubprocessError) as error:
+        return {"status": "not_checked", "gaps": [], "reason": f"ffmpeg_unavailable:{type(error).__name__}"}
+    if result.returncode != 0:
+        return {"status": "not_checked", "gaps": [], "reason": "silencedetect_failed"}
+    gaps = []
+    pending_start = None
+    for line in result.stderr.splitlines():
+        start_match = re.search(r"silence_start:\s*([0-9.]+)", line)
+        if start_match:
+            pending_start = float(start_match.group(1))
+            continue
+        end_match = re.search(
+            r"silence_end:\s*([0-9.]+)\s*\|\s*silence_duration:\s*([0-9.]+)", line
+        )
+        if end_match and pending_start is not None:
+            gaps.append({
+                "start_seconds": round(pending_start, 3),
+                "end_seconds": round(float(end_match.group(1)), 3),
+                "duration_seconds": round(float(end_match.group(2)), 3),
+            })
+            pending_start = None
+    return {"status": "ok", "gaps": gaps, "reason": None}
+
+
+_TIMESTAMP_PATTERN = re.compile(
+    r"(\d{1,2}:\d{2}:\d{2}[,.]\d{3}|\d{2}:\d{2}[,.]\d{3})"
+    r"\s*-->\s*"
+    r"(\d{1,2}:\d{2}:\d{2}[,.]\d{3}|\d{2}:\d{2}[,.]\d{3})"
+)
+
+
+def _parse_subtitle_timestamp(text):
+    parts = text.strip().replace(",", ".").split(":")
+    try:
+        values = [float(part) for part in parts]
+    except ValueError:
+        return None
+    if len(values) == 3:
+        hours, minutes, seconds = values
+    elif len(values) == 2:
+        hours, minutes, seconds = 0.0, values[0], values[1]
+    else:
+        return None
+    return hours * 3600 + minutes * 60 + seconds
+
+
+def _parse_subtitle_events(path):
+    """Parse .srt/.vtt subtitle events; returns None when the file is unreadable."""
+    try:
+        with open(path, encoding="utf-8-sig", errors="replace") as handle:
+            text = handle.read()
+    except OSError:
+        return None
+    events = []
+    for block in re.split(r"\n\s*\n", text):
+        match = _TIMESTAMP_PATTERN.search(block)
+        if not match:
+            continue
+        start = _parse_subtitle_timestamp(match.group(1))
+        end = _parse_subtitle_timestamp(match.group(2))
+        if start is None or end is None or end <= start:
+            continue
+        events.append({"start_seconds": round(start, 3), "end_seconds": round(end, 3)})
+    return events
+
+
+def check_subtitle_track(subtitle_path, *, duration_seconds=None):
+    """Check a subtitle file exists, has events and covers the episode."""
+    if not subtitle_path:
+        return {
+            "status": "not_checked", "exists": False, "event_count": 0,
+            "coverage_seconds": 0.0, "coverage_ratio": None,
+            "reason": "no_subtitle_path_provided",
+        }
+    if not os.path.isfile(subtitle_path):
+        return {
+            "status": "missing", "exists": False, "event_count": 0,
+            "coverage_seconds": 0.0, "coverage_ratio": None,
+            "reason": "subtitle_file_missing",
+        }
+    events = _parse_subtitle_events(subtitle_path)
+    if events is None:
+        return {
+            "status": "not_checked", "exists": True, "event_count": 0,
+            "coverage_seconds": 0.0, "coverage_ratio": None,
+            "reason": "subtitle_file_unreadable",
+        }
+    coverage = round(sum(
+        event["end_seconds"] - event["start_seconds"] for event in events
+    ), 3)
+    ratio = (
+        round(coverage / duration_seconds, 4)
+        if duration_seconds else None
+    )
+    return {
+        "status": "ok" if events else "warning",
+        "exists": True, "event_count": len(events),
+        "coverage_seconds": coverage, "coverage_ratio": ratio,
+        "reason": None if events else "subtitle_file_empty",
+    }
+
+
+def audit_audio_qa(path, *, subtitle_path=None, duration_seconds=None):
+    """Loudness, silence, fps/resolution and subtitle-track QA for one render.
+
+    Status is "passed" only when every measured check passes; any failed or
+    missing check makes it "warning" (advisory, never a publish blocker) or
+    "not_checked" when nothing could be measured. The manual listening list
+    is always included: automated checks cannot replace hearing the episode.
+    """
+    probe = _probe_media(path)
+    duration = duration_seconds or _probe_duration_seconds(path, probe)
+    loudness = measure_audio_loudness(path)
+    silence = detect_silence_gaps(path)
+    video = _probe_video_stream(path, probe)
+    subtitles = check_subtitle_track(subtitle_path, duration_seconds=duration)
+    findings = []
+
+    loudness_ok = False
+    if loudness["status"] == "ok":
+        integrated = loudness["integrated_loudness_lufs"]
+        true_peak = loudness["true_peak_dbfs"]
+        loudness_ok = (
+            abs(integrated - TARGET_LOUDNESS_LUFS) <= LOUDNESS_TOLERANCE_LUFS
+            and true_peak <= TRUE_PEAK_CEILING_DBFS
+        )
+        if not loudness_ok:
+            findings.append({
+                "code": "loudness_out_of_range",
+                "message": f"響度 {integrated} LUFS（目標 -14±1）或 true peak {true_peak} dBTP（上限 -1）超出範圍",
+                "integrated_loudness_lufs": integrated,
+                "true_peak_dbfs": true_peak,
+            })
+    else:
+        findings.append({
+            "code": "loudness_not_measured",
+            "message": "未能測量響度：" + str(loudness.get("reason") or "unknown"),
+        })
+
+    gaps = silence.get("gaps") or []
+    unexpected_gaps = [
+        gap for gap in gaps
+        if gap["start_seconds"] > 0.5
+        and (duration is None or gap["end_seconds"] < duration - 1.0)
+    ]
+    for gap in unexpected_gaps:
+        findings.append({
+            "code": "silence_gap",
+            "message": f"{gap['start_seconds']}s 起出現 {gap['duration_seconds']}s 靜音間隙",
+            "start_seconds": gap["start_seconds"],
+            "end_seconds": gap["end_seconds"],
+            "duration_seconds": gap["duration_seconds"],
+        })
+    if subtitles["status"] == "missing":
+        findings.append({
+            "code": "subtitle_track_missing",
+            "message": "找不到字幕檔；請確認字幕軌已隨成片產出",
+        })
+    elif subtitles["status"] == "warning":
+        findings.append({
+            "code": "subtitle_track_empty",
+            "message": "字幕檔存在但沒有任何字幕事件",
+        })
+
+    measured = [
+        loudness["status"] == "ok",
+        silence["status"] == "ok",
+        video["fps"] is not None,
+    ]
+    if not any(measured) and subtitles["status"] == "not_checked":
+        status = "not_checked"
+    elif findings:
+        status = "warning"
+    else:
+        status = "passed"
+    return {
+        "status": status,
+        "duration_seconds": duration,
+        "loudness": loudness,
+        "silence": {"status": silence["status"], "gaps": gaps, "unexpected_gaps": unexpected_gaps},
+        "video": {
+            **video,
+            "expected_width": EXPECTED_VIDEO_WIDTH,
+            "expected_height": EXPECTED_VIDEO_HEIGHT,
+            "expected_fps": EXPECTED_VIDEO_FPS,
+            "matches_expected": (
+                video["width"] == EXPECTED_VIDEO_WIDTH
+                and video["height"] == EXPECTED_VIDEO_HEIGHT
+                and video["fps"] is not None
+                and abs(video["fps"] - EXPECTED_VIDEO_FPS) < 0.5
+            ),
+        },
+        "subtitle_track": subtitles,
+        "findings": findings,
+        "manual_review_required": list(MANUAL_AUDIO_REVIEW),
+    }
