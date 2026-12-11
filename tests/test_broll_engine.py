@@ -433,8 +433,10 @@ class BrollLocalLibraryTests(unittest.TestCase):
                 ),
                 patch.object(broll_engine, "_api_key", return_value=""),
                 patch.object(broll_engine, "score_video_relevance", return_value={
-                    "available": True, "accepted": False, "score": 0.11,
-                    "frame_scores": [0.10, 0.12, 0.11],
+                    # Below the editor-rule CLIP veto floor (0.10): keyword match
+                    # alone cannot rescue a clip whose frames are unrelated.
+                    "available": True, "accepted": False, "score": 0.05,
+                    "frame_scores": [0.04, 0.06, 0.05],
                     "reason": "visual_similarity_below_threshold", "model": "test",
                 }),
             ):
@@ -500,8 +502,10 @@ class BrollVisualCandidateRefillTests(unittest.TestCase):
              "videos": {"large": {"url": "https://example.test/third.mp4"}}},
         ]
         visual_results = [
-            {"available": True, "accepted": False, "score": 0.10,
-             "frame_scores": [0.09, 0.10, 0.11], "reason": "visual_similarity_below_threshold"},
+            # First candidate is vetoed only when CLIP falls below the 0.10
+            # unrelatedness floor; a merely mediocre 0.18 would now be kept.
+            {"available": True, "accepted": False, "score": 0.05,
+             "frame_scores": [0.04, 0.05, 0.06], "reason": "visual_similarity_below_threshold"},
             {"available": True, "accepted": True, "score": 0.28,
              "frame_scores": [0.27, 0.29, 0.28], "reason": "visual_match"},
         ]
@@ -1083,3 +1087,193 @@ class BrollContextualFallbackTests(unittest.TestCase):
                 )
         self.assertEqual(image.call_args.args[1], 7.0)
         self.assertEqual(image.call_args.kwargs["motion"], "slow_zoom_in")
+
+
+class EditorKeywordMatchTests(unittest.TestCase):
+    """The program must match B-roll exactly like the asset editor does.
+
+    Editor rule (docs/book-deep-dive-editor/index.html, dispatchAutoCuration):
+    haystack = title + tags + search_query + keywords + creator; a whole
+    suggested term hit scores +4, each >=4-char word hit +1; score >= 2
+    accepts; generic fallback terms never score; license is enforced by the
+    caller, not the scorer.
+    """
+
+    def setUp(self):
+        from media.broll_query import score_editor_keyword_match
+        self.score = score_editor_keyword_match
+
+    def test_whole_term_match_scores_four_points(self):
+        asset = {
+            "title": "financial market chart",
+            "tags": "stock market",
+            "search_query": "financial market chart",
+            "keywords": ["chart"],
+            "creator": "photographer",
+        }
+        result = self.score(asset, ["financial market chart"])
+        self.assertEqual(result["score"], 4 + 3)  # term +4, financial/market/chart +1 each
+        self.assertTrue(result["accepted"])
+        self.assertEqual(result["matched_terms"], ["financial market chart"])
+
+    def test_word_match_scores_one_point_per_word(self):
+        asset = {"title": "thermometer gauge", "tags": "", "search_query": "", "creator": ""}
+        result = self.score(asset, ["thermometer gauge temperature"])
+        # Whole phrase is absent; thermometer + gauge each +1, temperature misses.
+        self.assertEqual(result["score"], 2)
+        self.assertTrue(result["accepted"])
+        self.assertEqual(result["matched_words"], ["gauge", "thermometer"])
+
+    def test_below_threshold_is_rejected(self):
+        asset = {"title": "tropical beach sunset", "tags": "ocean", "search_query": "", "creator": ""}
+        result = self.score(asset, ["bitcoin mining"])
+        self.assertEqual(result["score"], 0)
+        self.assertFalse(result["accepted"])
+        self.assertEqual(result["reason"], "editor_keyword_below_threshold")
+
+    def test_generic_fallback_terms_never_score(self):
+        asset = {
+            "title": "cryptocurrency industry startup",
+            "tags": "digital finance",
+            "search_query": "technology startup",
+            "creator": "",
+        }
+        result = self.score(
+            asset,
+            ["cryptocurrency industry", "digital finance", "technology startup"],
+        )
+        self.assertEqual(result["score"], 0)
+        self.assertFalse(result["accepted"])
+
+    def test_short_words_do_not_score(self):
+        asset = {"title": "btc eth wallet", "tags": "", "search_query": "", "creator": ""}
+        # "btc" and "eth" are under 4 chars so they never earn word points;
+        # only "wallet" scores, which stays below the threshold.
+        result = self.score(asset, ["btc wallet"])
+        self.assertEqual(result["score"], 1)
+        self.assertFalse(result["accepted"])
+
+    def test_keywords_list_is_part_of_haystack(self):
+        asset = {"title": "", "tags": "", "search_query": "", "keywords": ["blockchain", "ledger"], "creator": ""}
+        result = self.score(asset, ["blockchain network"])
+        self.assertEqual(result["score"], 1)  # blockchain +1; network misses
+        self.assertFalse(result["accepted"])
+
+
+class EditorKeywordDecisionTests(unittest.TestCase):
+    """Keyword acceptance + CLIP veto, as wired into broll_engine."""
+
+    def _decision(self, fields, query, clip_score):
+        visual = (
+            {"available": True, "accepted": clip_score >= 0.22, "score": clip_score,
+             "reason": "visual_match"}
+            if clip_score is not None else {"available": False, "accepted": False, "score": 0.0}
+        )
+        return broll_engine._editor_keyword_decision(fields, query, visual)
+
+    def test_mediocre_clip_with_strong_keywords_is_accepted(self):
+        fields = {"title": "financial market chart", "tags": "stock market trading", "creator": ""}
+        decision = self._decision(fields, "financial market chart", 0.18)
+        self.assertTrue(decision["accepted"])
+        self.assertEqual(decision["reason"], "editor_keyword_match")
+        self.assertEqual(decision["score"], 7)
+
+    def test_unrelated_clip_below_veto_floor_is_rejected(self):
+        fields = {"title": "bitcoin mining rig", "tags": "bitcoin mining rig", "creator": ""}
+        decision = self._decision(fields, "bitcoin mining rigs", 0.05)
+        self.assertFalse(decision["accepted"])
+        self.assertEqual(decision["reason"], "clip_unrelated_below_floor")
+
+    def test_no_keywords_and_low_clip_is_rejected(self):
+        fields = {"title": "tropical beach sunset", "tags": "ocean waves", "creator": ""}
+        decision = self._decision(fields, "bitcoin mining", 0.05)
+        self.assertFalse(decision["accepted"])
+        self.assertEqual(decision["reason"], "editor_keyword_below_threshold")
+
+    def test_direction_mismatch_is_rejected_even_with_keywords(self):
+        fields = {"title": "bitcoin bull rally surge", "tags": "bull market rally", "creator": ""}
+        decision = self._decision(fields, "bitcoin crash selloff", 0.28)
+        self.assertFalse(decision["accepted"])
+        self.assertEqual(decision["reason"], "direction_mismatch")
+
+    def test_missing_clip_evidence_cannot_veto(self):
+        fields = {"title": "bitcoin mining rig", "tags": "bitcoin mining", "creator": ""}
+        decision = self._decision(fields, "bitcoin mining", None)
+        self.assertTrue(decision["accepted"])
+
+
+class EditorKeywordSelectionTests(unittest.TestCase):
+    """End-to-end selection through fetch_pixabay_broll (library path)."""
+
+    def _record(self, directory, filename, title, tags):
+        path = os.path.join(directory, filename)
+        with open(path, "wb") as handle:
+            handle.write(b"cached-video")
+        return {
+            "asset_key": filename.replace(".mp4", ""),
+            "source_id": f"pixabay:{filename}:horizontal",
+            "path": path, "provider": "Pixabay", "creator": "creator",
+            "source_url": "https://pixabay.com/videos/example/",
+            "title": title, "tags": tags,
+            "license": "Pixabay Content License",
+            "license_status": "commercial_allowed_with_restrictions",
+            "duration_seconds": 4,
+        }
+
+    def test_low_clip_score_with_keyword_match_is_selected(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as directory:
+            record = self._record(
+                directory, "chart1.mp4",
+                "financial market chart", "financial market chart stock trading",
+            )
+            broll_engine.reset_episode_rotation()
+            with (
+                patch.object(
+                    broll_engine.media_asset_library, "find_assets_many",
+                    side_effect=lambda queries, **kwargs: {query: [record] for query in queries},
+                ),
+                patch.object(broll_engine, "_api_key", return_value=""),
+                patch.object(broll_engine, "score_video_relevance", return_value={
+                    "available": True, "accepted": False, "score": 0.18,
+                    "frame_scores": [0.17, 0.18, 0.19],
+                    "reason": "visual_similarity_below_threshold", "model": "test",
+                }),
+            ):
+                result = broll_engine.fetch_pixabay_broll(
+                    "financial market chart", cache_dir=directory
+                )
+            self.assertEqual(result, record["path"])
+            self.assertEqual(len(broll_engine.get_episode_manifest()), 1)
+
+    def test_keyword_match_but_clip_below_veto_is_rejected(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as directory:
+            record = self._record(
+                directory, "rig1.mp4",
+                "bitcoin mining rig", "bitcoin mining rig",
+            )
+            broll_engine.reset_episode_rotation()
+            with (
+                patch.object(
+                    broll_engine.media_asset_library, "find_assets_many",
+                    side_effect=lambda queries, **kwargs: {query: [record] for query in queries},
+                ),
+                patch.object(broll_engine, "_api_key", return_value=""),
+                patch.object(broll_engine, "score_video_relevance", return_value={
+                    "available": True, "accepted": False, "score": 0.05,
+                    "frame_scores": [0.04, 0.05, 0.06],
+                    "reason": "visual_similarity_below_threshold", "model": "test",
+                }),
+            ):
+                result = broll_engine.fetch_pixabay_broll(
+                    "bitcoin mining rigs", cache_dir=directory
+                )
+            self.assertIsNone(result)
+            self.assertEqual(broll_engine.get_episode_manifest(), [])
+            self.assertTrue(any(
+                item.get("event") == "library_rejected"
+                for item in broll_engine.get_episode_audit()
+            ))
