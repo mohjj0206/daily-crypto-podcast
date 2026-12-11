@@ -29,7 +29,7 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
                 self.assertLessEqual(bounds["bottom"], SAFE_BOTTOM + 540)
                 self.assertEqual(audit["overflow_findings"], [])
                 self.assertEqual(audit["overlap_count"], 0)
-                self.assertEqual(caption["font_size"], 36)
+                self.assertEqual(caption["font_size"], 42)  # 內文字級下限 42px（第三輪修正，舊值 36 已過時）
                 self.assertEqual(
                     caption["background_color"],
                     "rgba(5,12,23,0.92)" if spec["panel"] else "#1a2c47",
@@ -183,9 +183,9 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
         self.assertEqual(caption["contrast_status"], "pass")
         self.assertEqual(result["unknown_contrast_count"], 0)
         self.assertEqual(title["font_size"], 58)
-        self.assertEqual(caption["font_size"], 36)
+        self.assertEqual(caption["font_size"], 42)  # 內文字級下限 42px（第三輪修正，舊值 36 已過時）
         self.assertEqual(title["font_size"], 58)
-        self.assertEqual(caption["font_size"], 36)
+        self.assertEqual(caption["font_size"], 42)  # 內文字級下限 42px（第三輪修正，舊值 36 已過時）
 
     def test_empty_comparison_side_is_a_layout_defect(self):
         result = build_revideo_text_layout({
