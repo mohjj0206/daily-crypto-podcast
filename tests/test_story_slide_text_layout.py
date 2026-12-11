@@ -58,6 +58,49 @@ class StorySlideTextLayoutTests(unittest.TestCase):
         self.assertIn("min(100%,380px)", rendered)
         self.assertIn("layout-variant-0", rendered)
 
+    def test_range_chart_renders_zone_bar_with_boundary_ticks(self):
+        from media.story_slides import _range_chart_markup, resolve_story_layout_variant
+
+        slide = {
+            "big": "冷熱區間：低於 1、高於 3.5，各自代表什麼",
+            "lines": ["平均虧損：熊市末段常出現", "溫和獲利：復甦盤整", "獲利偏高：留意賣壓", "極端獲利：頂部附近"],
+            "flow_steps": [],
+            "dialogue": [],
+            "layout": "comparison",
+            "metrics": [],
+            "range_chart": {
+                "boundaries": [1, 2.4, 3.5],
+                "edge_left": "＜1",
+                "edge_right": "＞3.5",
+                "zones": [
+                    {"label": "平均虧損"},
+                    {"label": "溫和獲利"},
+                    {"label": "獲利偏高"},
+                    {"label": "極端獲利"},
+                ],
+            },
+        }
+        markup = _range_chart_markup(slide)
+        self.assertIn("range-chart", markup)
+        for label in ("平均虧損", "溫和獲利", "獲利偏高", "極端獲利"):
+            self.assertIn(label, markup)
+        for tick in ("1", "2.4", "3.5"):
+            self.assertIn(f">{tick}<", markup)
+        # 區間圖改走 evidence 版式，不套 comparison 的 VS 對比版式。
+        self.assertEqual(resolve_story_layout_variant(slide), "evidence")
+        rendered = _slide_html(slide, [0.0, 3.0], None, 4, slide_duration=8.0)
+        self.assertIn("range-chart", rendered)
+        self.assertIn("layout-evidence", rendered)
+
+    def test_range_chart_markup_is_empty_without_a_valid_spec(self):
+        from media.story_slides import _range_chart_markup
+
+        self.assertEqual(_range_chart_markup({"big": "標題"}), "")
+        self.assertEqual(
+            _range_chart_markup({"range_chart": {"boundaries": [1], "zones": [{"label": "只有一區"}]}}),
+            "",
+        )
+
     def test_dense_and_long_copy_switch_to_single_readable_column(self):
         dense = _slide_html(
             {
