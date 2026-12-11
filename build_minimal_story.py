@@ -68,7 +68,7 @@ from media.story_visual_query import (
     story_visual_query_is_specific as _story_visual_query_is_specific,
 )
 from media.crypto_visuals import build_coin_badges_html, coin_icon_credit
-from media.story_capture import render_slide_video, _story_frame_count, _story_frame_counts, concat_story_segments
+from media.story_capture import render_slide_video, _story_frame_count, _story_frame_counts, concat_story_segments, _capture_offset_from_recording_duration, _probe_recording_duration
 from media.revideo_renderer import REVIDEO_RENDERER_VERSION
 from media.production_telemetry import record_stage
 from media.avatar_compositor import (mux_speaker_avatars as _mux_speaker_avatars, mux_vertical_speaker_avatars as _mux_vertical_speaker_avatars)
@@ -89,7 +89,7 @@ from scripts.story_research import (
 )
 
 from media.timeline import (NarrationTimeline, append_speaker_interval, rebase_speaker_intervals, distribute_reveal_timestamps as _distribute_reveal_impl)
-from media.audio import bgm_attribution_text, plan_episode_sfx_cues
+from media.audio import bgm_attribution_text, embed_subtitle_track, plan_episode_sfx_cues
 from media.production_core import ProductionCore
 from media.production_plan import ProductionPlan
 from media.short_output import finalize_short_output
@@ -1869,7 +1869,11 @@ def render_main_story(story, production_core=None):
     )
 
     # 4. 拼接所有頁面影片 + 片尾影片。
-    media_engine.create_outro_frame()
+    # 片尾卡顯示 DCA 公開帳本連結（LEDGER_URL），只在 Mini Story 主片；
+    # Daily／Book 不傳 url，片尾卡維持原樣。
+    import youtube_uploader
+
+    media_engine.create_outro_frame(url=youtube_uploader.LEDGER_URL)
     media_engine.create_outro_video(OUTRO_TOTAL_DURATION)
     concat_list = "story_video_concat.txt"
     concat_entries = [
@@ -1949,6 +1953,15 @@ def render_main_story(story, production_core=None):
             "outro_music_duration_seconds": round(OUTRO_DURATION - OUTRO_PAUSE, 3),
             "outro_audio_lead_in_seconds": round(OUTRO_PAUSE, 3),
         },
+    )
+    # 字幕軌：把 .ass 混流進 mp4（mov_text），播放器可開關字幕，QA 可直接
+    # 從成片探測字幕軌；混流失敗是成片缺陷，直接失敗不讓不合規影片出廠。
+    subtitle_mux = embed_subtitle_track("story_main.mp4", ass_path)
+    if subtitle_mux["status"] != "ok":
+        raise RuntimeError(f"主片字幕混流失敗：{subtitle_mux.get('reason')}")
+    print(
+        f"[Mini Story] 主片字幕已混流進 mp4：{subtitle_mux['event_count']} 個事件，"
+        f"{subtitle_mux['embedded_stream_count']} 條 mov_text 軌"
     )
     final_duration = finalized["verified_duration"]
     return {
@@ -2087,7 +2100,7 @@ def _short_html(page, reveal_seconds, broll_path=None, coin_context='', *, is_la
     )
     cta_markup = (
         f'<div class="short-cta" style="animation-delay:{max(0.0, float(cta_delay)):.2f}s">'
-        '<span>想看完整分析？</span><strong>觀看正片完整版・追蹤訂閱《幣看深潛》</strong></div>'
+        '<strong>觀看正片完整版・追蹤訂閱《幣看深潛》</strong></div>'
         if is_last else ""
     )
     reveal_json = json.dumps([round(x, 3) for x in reveal_seconds])
@@ -2123,7 +2136,6 @@ transition:opacity .35s,transform .35s,border-color .35s,box-shadow .35s;}}
 box-shadow:0 0 32px rgba(251,191,36,.28),0 16px 36px rgba(0,0,0,.4);}}
 .line.done{{color:#f8fafc;opacity:1;visibility:visible;transform:none;border-left-color:#38bdf8;}}
 .short-cta{{position:relative;z-index:6;display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 22px;border:2px solid rgba(251,191,36,.9);border-radius:20px;background:rgba(3,10,24,.94);color:#fff;text-align:center;opacity:0;animation:shortCtaIn .45s ease forwards;box-shadow:0 0 36px rgba(251,191,36,.22);}}
-.short-cta span{{font-size:30px;font-weight:800;color:#dbeafe;}}
 .short-cta strong{{font-size:36px;font-weight:900;color:#fbbf24;line-height:1.25;word-break:keep-all;}}
 @keyframes shortCtaIn{{to{{opacity:1;transform:translateY(0);}}}}
 </style></head><body><div class="stage{' has-broll' if broll_path and os.path.exists(broll_path) else ''}" style="--broll-cycle:{min(18.0, max(8.0, float(reveal_seconds[-1] if reveal_seconds else 18.0))):.3f}s;">{broll_markup}{coin_badges}<div class="copy">
@@ -2591,11 +2603,17 @@ def render_short_story(story, main_result, production_core=None):
                     )
                     page.wait_for_timeout(max(1, round(rec_sec * 1000)))
                     recording_path = capture.close()
+                    # 白閃修復：Playwright 錄影從 context 建立起算，開頭含
+                    # about:blank 白底前導；從 t=0 截取會把白幀留在每頁開頭。
+                    # 與主片投影片同法：探測錄影實際長度、把 trim 錨定在錄影尾端。
+                    short_capture_offset = _capture_offset_from_recording_duration(
+                        _probe_recording_duration(recording_path), rec_sec, 1.0
+                    )
                     subprocess.run(
                         [
                             "ffmpeg", "-y", "-i", recording_path,
                             "-vf", f"fps={FPS},scale={W}:{H}:flags=lanczos,"
-                                   f"trim=duration={rec_sec:.4f},setpts=PTS-STARTPTS,format=yuv420p",
+                                   f"trim=start={short_capture_offset:.4f}:duration={rec_sec:.4f},setpts=PTS-STARTPTS,format=yuv420p",
                             "-t", f"{clip_duration:.4f}", "-an", "-r", str(FPS),
                             "-c:v", "libx264", "-preset", "medium",
                             "-crf", media_engine.VIDEO_CRF, "-pix_fmt", "yuv420p", out,
@@ -2714,6 +2732,14 @@ def render_short_story(story, main_result, production_core=None):
     print(
         f"[Minimal] Shorts 完成並通過影音驗收：{verified_short_duration:.2f}s "
         f"（旁白 {short_total:.2f}s＋無音樂共用片尾 {SHORT_OUTRO_DURATION:.1f}s）"
+    )
+    # Shorts 字幕軌：與主片相同，把 .ass 混流進 mp4（mov_text）。
+    short_subtitle_mux = embed_subtitle_track("story_short.mp4", short_ass_path)
+    if short_subtitle_mux["status"] != "ok":
+        raise RuntimeError(f"Shorts 字幕混流失敗：{short_subtitle_mux.get('reason')}")
+    print(
+        f"[Minimal] Shorts 字幕已混流進 mp4：{short_subtitle_mux['event_count']} 個事件，"
+        f"{short_subtitle_mux['embedded_stream_count']} 條 mov_text 軌"
     )
     production_core.write_broll_output_report(
         "story_short_broll_manifest.json",
