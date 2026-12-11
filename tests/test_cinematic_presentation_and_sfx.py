@@ -101,6 +101,28 @@ class TestMultiLayerSfxEngine(unittest.TestCase):
         self.assertEqual(cue_map[29.0], "impact")
         self.assertEqual(cue_map[42.0], "chime")
 
+    def test_real_bgm_replaces_synthesized_pad_and_carries_credit(self):
+        # 真實錄音墊音（Kevin MacLeod《At Rest》，CC BY）取代合成正弦墊音；
+        # 說明欄必須有署名，否則授權不完整。
+        credit = audio.bgm_attribution_text()
+        self.assertIn("At Rest", credit)
+        self.assertIn("Kevin MacLeod", credit)
+        self.assertIn("CC BY", credit)
+        bgm_path = ROOT / "assets" / "audio" / "custom_bgm.mp3"
+        self.assertTrue(bgm_path.is_file(), "應提交真實墊音 custom_bgm.mp3")
+        self.assertGreater(bgm_path.stat().st_size, 1_000_000)
+        with open(bgm_path, "rb") as handle:
+            magic = handle.read(3)
+        self.assertIn(magic, (b"ID3", b"\xff\xfb", b"\xff\xf3", b"\xff\xf2"))
+
+    def test_ensure_sfx_bank_prefers_custom_bgm_when_present(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            custom = os.path.join(tmpdir, "custom_bgm.mp3")
+            with open(custom, "wb") as handle:
+                handle.write(b"ID3-fake-bgm")
+            bank = audio.ensure_sfx_bank(tmpdir)
+            self.assertEqual(bank["bgm"], custom)
+
     def test_build_mix_voice_command_bed_is_audible_and_ducked(self):
         # 迴歸測試：舊版墊音 volume=0.0398（-28 dB）混入後約 -50 dBFS，
         # 比口播間隙底噪還低，手機上完全聽不到音樂。新版墊音要清楚可聞，
