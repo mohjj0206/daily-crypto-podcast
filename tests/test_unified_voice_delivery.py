@@ -18,27 +18,39 @@ class UnifiedVoiceDeliveryTests(unittest.TestCase):
     def test_all_channel_programmes_share_taiwan_wavenet_b_a_at_native_1_2x(self):
         self.assertIs(CHANNEL_TTS_PROFILE, DAILY_TTS_PROFILE)
         self.assertEqual(CHANNEL_TTS_PROFILE["speaking_rate"], 1.2)
-        self.assertTrue(CHANNEL_TTS_PROFILE["uniform_audio_rate"])
+        self.assertNotIn("uniform_audio_rate", CHANNEL_TTS_PROFILE)
         male = _resolve_voice_settings("男", CHANNEL_TTS_PROFILE)
         female = _resolve_voice_settings("女", CHANNEL_TTS_PROFILE)
         self.assertEqual(male["primary_voice"], "cmn-TW-Wavenet-B")
         self.assertEqual(female["primary_voice"], "cmn-TW-Wavenet-A")
 
-    def test_emotion_changes_pitch_and_pauses_without_overriding_uniform_1_2x(self):
+    def test_emotion_changes_ssml_pitch_rate_and_pauses_with_uniform_audio_base(self):
+        # C 方案：audioConfig 基準統一 1.2x，情緒起伏由逐句 SSML 承擔。
+        from media.tts import emotion_speaking_rate
+        for tag in ("[excited]", "[serious]", "[data]", "[analytical]", "[debate]"):
+            self.assertEqual(emotion_speaking_rate(f"{tag}測試", 1.2), 1.2)
         ssml = presentation.build_ssml_inner(
             "[serious]這個風險不能忽略。[debate]難道趨勢真的反轉了嗎？"
             "[excited]市場出現超出預期的突破！",
-            uniform_audio_rate=True,
         )
-        self.assertNotIn('rate="', ssml)
-        self.assertIn('pitch="-2.8st"', ssml)
-        self.assertIn('pitch="+3.4st"', ssml)
+        self.assertIn('rate="84%"', ssml)
+        self.assertIn('rate="96%"', ssml)
+        self.assertIn('rate="105%"', ssml)
+        self.assertIn('pitch="-3.5st"', ssml)
         self.assertIn('pitch="+4.0st"', ssml)
+        self.assertIn('pitch="+5.0st"', ssml)
         self.assertIn('<break time="360ms"/>', ssml)
         self.assertIn('<break time="100ms"/>', ssml)
         self.assertIn('<emphasis level="strong">', presentation.build_ssml_inner(
-            "[analytical]真正重要的是資金流向。", uniform_audio_rate=True
+            "[analytical]真正重要的是資金流向。"
         ))
+
+    def test_punctuation_drives_emotion_without_explicit_tags(self):
+        self.assertEqual(presentation.infer_emotion("這次突破太驚人了！"), "excited")
+        self.assertEqual(presentation.infer_emotion("結果呢……"), "serious")
+        self.assertEqual(presentation.infer_emotion("但是，事情沒有這麼簡單。"), "debate")
+        contrast = presentation.build_ssml_inner("價格上漲了，但是成交量沒有跟上。")
+        self.assertIn('<emphasis level="strong">但是</emphasis>', contrast)
 
     def test_mini_story_and_special_topic_pass_the_shared_profile_and_ssml(self):
         mini = Path("build_minimal_story.py").read_text(encoding="utf-8")
@@ -75,7 +87,7 @@ class UnifiedVoiceDeliveryTests(unittest.TestCase):
             )
             saved = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(report["speaking_rate"], 1.2)
-        self.assertTrue(report["uniform_audio_rate"])
+        self.assertFalse(report["uniform_audio_rate"])
         self.assertEqual(report["segment_count"], 3)
         self.assertEqual(report["measured_audio_duration_seconds"], 7.0)
         self.assertEqual(report["segments_missing_duration"], 0)
