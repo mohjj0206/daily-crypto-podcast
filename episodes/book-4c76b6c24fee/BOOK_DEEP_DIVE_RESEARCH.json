@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "episode_id": "book-4c76b6c24fee",
-  "research_as_of": "2026-12-10",
+  "research_as_of": "2026-12-11",
   "book": {
     "title_zh": "下一輪財富浪潮：加密貨幣投資全解析",
     "title_original": "未提供（以中文出版書名為準）",
@@ -16,18 +16,27 @@
   },
   "editorial_policy": {
     "format": "book_deep_dive",
-    "target_minutes": 20,
+    "target_minutes": 40,
     "narration_target_chars": {
-      "min": 4500,
-      "max": 8000
+      "min": 9000,
+      "max": 16000
     },
     "host_a": "比特汪",
     "host_b": "以太喵",
     "separate_book_narrative_from_post_publication_updates": true,
     "paraphrase_and_commentary_only": true,
     "no_long_copyrighted_excerpts": true,
-    "book_text_access": "未取得原書全文；本集依書籍商品頁簡介及使用者提供的主題架構編輯，不宣稱逐章讀過原書。",
-    "quantum_risk_language": "區分理論風險、實際可用設備及已證實攻擊；不得宣稱比特幣已遭量子破解。"
+    "book_text_access": "未取得原書全文；本集依出版資訊、商品頁簡介及使用者提供的主題架構編輯。不得宣稱逐章讀過原書，不虛構作者原句或未查證章節。",
+    "quantum_risk_language": "區分理論風險、實際可用設備、已證實攻擊與遷移準備；不得宣稱比特幣已遭量子破解，也不得把市場跌幅全部歸因於量子消息。",
+    "accepted_duration_minutes": {
+      "min": 10,
+      "max": null
+    },
+    "long_form_flagship": true,
+    "narrative_style": "《幣看深潛》雙主持人深度說書：比特汪從投資人／使用者角度追問、提出反例與幽默吐槽；以太喵拆解制度、技術、歷史與風險。雙方自然交替、持續互動，不得輪流朗讀百科。",
+    "visual_direction": "六幕輪替使用證據圖、比較表、流程圖、風險拆解、研究清單與時間線；每段視覺需對應口播論點，不重複套用單一標題卡。",
+    "no_investment_guarantees": true,
+    "must_distinguish_book_topics_from_post_publication_updates": true
   },
   "claims": [
     {
@@ -198,6 +207,10 @@
     "量子運算是密碼學長期風險與遷移議題；截至本集研究基準日，所引用報導未提供公開證據證明比特幣已遭實際量子破解。",
     "市場價格下跌與量子安全消息同期發生，不代表全部跌幅都由量子消息造成；避免使用單一因果解釋。",
     "本集的投資研究框架屬主持人整理與評論，不構成個別資產買賣建議。",
-    "零售通路對出版日的標示有差異：博客來列 2026-06-20，三民列 2026-07-13；本集採用博客來商品頁日期，並保留來源差異，不將日期當成書籍論點。"
+    "零售通路對出版日的標示有差異：博客來列 2026-06-20，三民列 2026-07-13；本集採用博客來商品頁日期，並保留來源差異，不將日期當成書籍論點。",
+    "本集 40 分鐘為企劃目標；實際片長以 TTS 音訊與 FFprobe 成片長度為準。最低驗收依集數政策至少 10 分鐘，不設上限；40 分鐘目標不可變成硬性失敗門檻。",
+    "不得將制度化資金描述成一律長期持有、必然逢低買入或在暴跌中承接；機構包含套利、避險、做市、被動配置與主動交易等不同策略。",
+    "不得把比特幣、以太坊等核心協議的網路效應直接等同於所有相關代幣的價值捕捉；需分辨協議使用、企業收入、代幣需求及持有人權利。",
+    "本集六幕是節目編輯架構，不代表原書實際章節名稱；不得虛構作者逐章論點或直接引述未取得的原文。"
   ]
 }
