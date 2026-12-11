@@ -427,6 +427,7 @@ def fetch_pixabay_image(
     from media.broll_visual_relevance import score_image_relevance, is_image_score_cached
     from media.broll_query import (
         EDITOR_GENERIC_TERMS,
+        domain_mismatch_reason,
         score_editor_keyword_match,
         suggested_editor_keywords,
     )
@@ -468,6 +469,13 @@ def fetch_pixabay_image(
                 item, list(editor_terms) if editor_terms else [query]
             )
             if not keyword.get("accepted"):
+                continue
+            # Same domain vetoes as the video path: a sick-child temperature
+            # photo must not illustrate a thermometer scene just because its
+            # tags contain "temperature".
+            if domain_mismatch_reason(
+                item, query, list(editor_terms) if editor_terms else None
+            ):
                 continue
             model_id = "open_clip:ViT-B-32:laion2b_s34b_b79k"
             evidence = get_visual_screening(item, query, model_id)
@@ -527,6 +535,12 @@ def fetch_pixabay_image(
                     list(editor_terms) if editor_terms else [query],
                 )
                 if not keyword.get("accepted"):
+                    continue
+                if domain_mismatch_reason(
+                    {"title": hit_tags, "tags": hit_tags},
+                    query,
+                    list(editor_terms) if editor_terms else None,
+                ):
                     continue
                 image_url = hit.get("largeImageURL") or hit.get("webformatURL")
                 if not image_url:
