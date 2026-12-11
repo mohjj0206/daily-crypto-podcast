@@ -308,6 +308,10 @@ def create_outro_frame(
     subtitle_line_gap=None,
     safe_width=None,
     panels=(),
+    url=None,
+    url_font_size=None,
+    url_y=None,
+    url_color="#7dd3fc",
     output_path="outro_frame.png",
 ):
     """依共用品牌規則繪製片尾；各節目可調整文案與版型，不必複製繪圖流程。"""
@@ -385,6 +389,18 @@ def create_outro_frame(
                     (text_x, text_y + line_index * line_gap), line,
                     fill=panel.get("text_color", title_color), font=panel_font,
                 )
+
+    # 片尾卡連結（例如 Mini Story 的 DCA 公開帳本）：畫在副標題下方置中，
+    # 讓片尾幀本身就有可點擊／可抄寫的 URL，不只出現在留言或說明欄。
+    if url:
+        url_text = str(url).strip()
+        url_font = ImageFont.truetype(fp, int(url_font_size or 32 * scale))
+        url_top = int(url_y if url_y is not None else 820 * scale)
+        bounds = draw.textbbox((0, 0), url_text, font=url_font)
+        draw.text(
+            ((width - (bounds[2] - bounds[0])) // 2, url_top),
+            url_text, fill=url_color, font=url_font,
+        )
 
     image.save(output_path)
     return output_path
