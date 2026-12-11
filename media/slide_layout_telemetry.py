@@ -175,6 +175,8 @@ def build_revideo_text_layout(scene, slide_index):
             available_lines = max(1, int((height - 54) / (caption_font_size * 1.22)))
             if caption_lines > available_lines:
                 overflow_findings.append("broll_caption_overflow:" + str(caption_lines) + "_lines/" + str(available_lines) + "_available")
+            if center_y + height / 2 > HEIGHT * 0.30:
+                overflow_findings.append("broll_caption_subtitle_safe_zone_overlap")
             add("media_caption", caption, center_x, center_y, width, height, caption_font_size,
                 WHITE, panel_background, background_source, 750, text_align="left")
     elif "bar" in layout and len((scene.get("chart") or {}).get("points") or []) >= 2:
