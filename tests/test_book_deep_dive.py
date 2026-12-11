@@ -8,6 +8,47 @@ from pathlib import Path
 from scripts import book_deep_dive
 
 
+class _BrollGateEngine:
+    """Minimal engine stub feeding a fixed manifest/audit into build_broll_report."""
+
+    def get_episode_manifest(self):
+        return [
+            {"provider": "Pixabay", "asset_id": "1001", "local_file": "clip-1001.mp4",
+             "visual_relevance": {"accepted": False, "score": 0.18}},
+            {"provider": "Pixabay", "asset_id": "1002", "local_file": "clip-1002.mp4",
+             "visual_relevance": {"accepted": False, "score": 0.19}},
+            {"provider": "Pixabay", "asset_id": "img-7", "asset_type": "image",
+             "local_file": "img-7.jpg",
+             "visual_relevance": {"accepted": True, "method": "OpenCLIP image screening"}},
+            {"provider": "asset_library", "asset_id": "library:lib-1",
+             "local_file": "lib-1.mp4",
+             "visual_relevance": {"accepted": True, "score": 0.31}},
+        ]
+
+    def get_episode_audit(self):
+        return [
+            {"event": "pixabay_visual_screen", "asset_id": "1001",
+             "visual_relevance": {"accepted": False, "score": 0.18,
+                                  "reason": "visual_similarity_below_threshold"}},
+            {"event": "pixabay_visual_screen", "asset_id": "1002",
+             "visual_relevance": {"accepted": False, "score": 0.19,
+                                  "reason": "visual_similarity_below_threshold"}},
+            {"event": "selected", "asset_id": "1001",
+             "relevance": {"accepted": True, "score": 4, "reason": "editor_keyword_match"}},
+            {"event": "selected", "asset_id": "1002",
+             "relevance": {"accepted": True, "score": 3, "reason": "editor_keyword_match"}},
+            {"event": "image_selected", "asset_id": "img-7"},
+            {"event": "library_visual_screen", "asset_key": "lib-1",
+             "visual_relevance": {"accepted": True, "score": 0.31}},
+        ]
+
+    def get_episode_audit_summary(self):
+        return {}
+
+    def get_episode_stats(self):
+        return {}
+
+
 class BookDeepDivePreflightTests(unittest.TestCase):
     def test_shorts_are_optional_for_main_episode_but_verified_when_present(self):
         source = (Path(__file__).resolve().parents[1] / "scripts" / "book_deep_dive.py").read_text(encoding="utf-8")
@@ -542,6 +583,87 @@ class BookDeepDivePreflightTests(unittest.TestCase):
         })
         self.assertEqual(result["status"], "review_required")
         self.assertEqual(result["reason"], "missing_visual_acceptance_evidence")
+
+    def test_broll_zero_rendered_seconds_with_timeline_coverage_is_accounting_anomaly(self):
+        result = book_deep_dive.audit_broll_quality({
+            "asset_lifecycle": {
+                "accepted_count": 13,
+                "downloaded_count": 9,
+                "timeline_allocated_count": 0,
+                "final_rendered_count": 0,
+                "assets": [],
+            },
+            "timeline": [
+                {"slide": 1, "pixabay_seconds": 60.0},
+                {"slide": 2, "pixabay_seconds": 60.0},
+            ],
+        })
+        self.assertEqual(result["status"], "review_required")
+        self.assertEqual(result["reason"], "broll_rendered_seconds_accounting_missing")
+        self.assertTrue(result["accounting_anomaly"])
+        self.assertEqual(result["timeline_pixabay_seconds"], 120.0)
+        self.assertEqual(result["total_rendered_seconds"], 0)
+
+    def test_broll_gate_passes_with_reel_filename_render_events_and_image_rows(self):
+        """End to end: reel-named render events + allocation events + an
+        image row must produce rendered seconds the gate accepts."""
+        import tempfile
+        from unittest.mock import patch
+        from media import broll_reporting
+
+        with tempfile.TemporaryDirectory() as directory:
+            timings = os.path.join(directory, "production_stage_timings.jsonl")
+            events = [
+                {"stage": "broll_scene_asset_lifecycle", "details": {
+                    "slide": 1, "asset_ids": ["1001", "1002"], "final_rendered": True,
+                    "accepted_downloaded_assets": [
+                        {"asset_id": "1001", "provider": "Pixabay", "local_file": "clip-1001.mp4",
+                         "segment_seconds": 5.0, "visual_relevance": {"accepted": False, "score": 0.18}},
+                        {"asset_id": "1002", "provider": "Pixabay", "local_file": "clip-1002.mp4",
+                         "segment_seconds": 5.0, "visual_relevance": {"accepted": False, "score": 0.19}},
+                    ],
+                }},
+                {"stage": "broll_timeline_allocation", "details": {
+                    "slide": 1, "selected_source": "broll", "allocated_seconds": 20.0,
+                }},
+                {"stage": "broll_scene_render_result", "details": {
+                    "slide": 1, "rendered_source": "broll",
+                    "rendered_asset": "reel_horizontal_1765000000000_0.mp4",
+                    "rendered_seconds": 20.0,
+                }},
+                {"stage": "broll_scene_asset_lifecycle", "details": {
+                    "slide": 2, "asset_ids": ["img-7"], "final_rendered": True,
+                    "accepted_downloaded_assets": [
+                        {"asset_id": "img-7", "provider": "Pixabay", "asset_type": "image",
+                         "local_file": "img-7.jpg", "segment_seconds": 5.0,
+                         "visual_relevance": {"accepted": True, "method": "OpenCLIP image screening"}},
+                    ],
+                }},
+                {"stage": "broll_timeline_allocation", "details": {
+                    "slide": 2, "selected_source": "broll", "allocated_seconds": 15.0,
+                }},
+            ]
+            with open(timings, "w", encoding="utf-8") as handle:
+                for event in events:
+                    handle.write(json.dumps(event) + "\n")
+            with patch.dict(os.environ, {"PRODUCTION_STAGE_TIMINGS": timings}):
+                manifest = broll_reporting.build_broll_report(
+                    _BrollGateEngine(), "book_deep_dive",
+                    timeline=[
+                        {"slide": 1, "pixabay_seconds": 20.0, "source_asset_seconds": [
+                            {"asset_id": "1001", "segment_seconds": 5.0},
+                            {"asset_id": "1002", "segment_seconds": 5.0},
+                        ]},
+                        {"slide": 2, "pixabay_seconds": 15.0, "source_asset_seconds": [
+                            {"asset_id": "img-7", "segment_seconds": 5.0, "asset_type": "image"},
+                        ]},
+                    ],
+                )
+            result = book_deep_dive.audit_broll_quality(manifest)
+            self.assertEqual(result["status"], "passed")
+            self.assertEqual(result["total_rendered_seconds"], 35.0)
+            self.assertAlmostEqual(result["visual_match_ratio"], 1.0)
+            self.assertFalse(result["accounting_anomaly"])
 
     def test_tts_duration_gate_rejects_off_target_before_visual_render(self):
         measured = book_deep_dive.validate_speech_duration(
