@@ -81,7 +81,10 @@ class SubtitleWrappingAndCoherenceTests(unittest.TestCase):
             def getlength(self, value):
                 return len(value) * 24
 
-        with mock.patch("media.story_subtitles.ImageFont.truetype", return_value=FixedFont()):
+        with (
+            mock.patch("media.story_subtitles.ImageFont.truetype", return_value=FixedFont()),
+            mock.patch.object(media_engine, "get_system_font_path", return_value="ci-test-font"),
+        ):
             chunks = split_ass_subtitle(text, 760, media_engine, font_size=54)
         self.assertTrue(any("9,425,74萬元" in chunk for chunk in chunks), chunks)
 
