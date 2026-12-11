@@ -260,8 +260,8 @@ def build_revideo_text_layout(scene, slide_index):
         # text-safe rectangles rather than estimating pixel text from OCR output.
         inner_height, heading_height, text_gap = 352, 52, 16
         for role, x, card_width, text, font_size, max_lines in (
-            ("evidence_quote", -400, 900, quote_text, 24, 8),
-            ("evidence_support", 480, 620, support_text, 22, 8),
+            ("evidence_quote", -400, 900, quote_text, 32, 6),
+            ("evidence_support", 480, 620, support_text, 30, 6),
         ):
             inner_width = card_width - 112
             line_count = _estimate_wrapped_lines(text, inner_width, font_size)
