@@ -1,7 +1,9 @@
 """Narration-aware B-roll search planning and metadata relevance.
 
-The search provider needs short, concrete visual phrases.  OpenCLIP remains the
-final visual gate; metadata relevance is a recall-oriented pre-filter only.
+The search provider needs short, concrete visual phrases.  The asset editor's
+keyword rule (score_editor_keyword_match) decides acceptance; OpenCLIP is only
+a ranking signal and an unrelatedness veto below 0.10, because its typical
+score on stock footage (~0.18) sits below the old 0.22 hard gate.
 """
 import re
 
@@ -315,4 +317,90 @@ def score_metadata_relevance(hit, query):
         "query_concepts": sorted(query_scenes),
         "entity_match": entity_match,
         "reason": reason,
+    }
+
+
+# ── 素材編輯器同款關鍵字評分 ───────────────────────────────
+# 規則逐字對齊 docs/book-deep-dive-editor/index.html 的 dispatchAutoCuration
+# （Mini Story 自動補齊）：候選池是整個共用素材庫；haystack 為
+# title + tags + search_query + keywords + creator；每個建議詞完整命中 +4、
+# 每個 ≥4 字元單詞命中 +1；最高分 ≥2 接受；授權檢查由呼叫端負責。
+# 完全不用 CLIP。程式端過去用 OpenCLIP 硬門檻 0.22 當接受條件，但實測
+# 影像素材的 CLIP 相似度分佈多半落在門檻之下（MVRV 一集 42 個候選被擋
+# 33 個、平均 0.1788），導致半支影片只剩原生底圖；編輯器手動使用時卻
+# 能匹配大量素材。改為：關鍵字評分決定接受，CLIP 只排序與極低否決。
+EDITOR_GENERIC_TERMS = frozenset({
+    "cryptocurrency industry",
+    "digital finance",
+    "technology startup",
+})
+EDITOR_KEYWORD_TERM_POINTS = 4
+EDITOR_KEYWORD_WORD_POINTS = 1
+EDITOR_KEYWORD_ACCEPT_THRESHOLD = 2
+EDITOR_LICENSE_OK = frozenset({
+    "commercial_allowed_with_restrictions",
+    "original",
+})
+_EDITOR_WORD_SPLIT = re.compile(r"[^a-z0-9\u4e00-\u9fff]+")
+
+
+def _editor_terms(terms):
+    """Drop the editor's generic fallback terms; they must never score."""
+    cleaned = []
+    for term in terms or []:
+        value = str(term or "").strip().lower()
+        if not value or value in EDITOR_GENERIC_TERMS:
+            continue
+        if value not in cleaned:
+            cleaned.append(value)
+    return cleaned
+
+
+def _editor_haystack(asset):
+    """The editor's match surface: title/tags/search_query/keywords/creator."""
+    asset = asset or {}
+    keywords = asset.get("keywords")
+    if isinstance(keywords, (list, tuple, set)):
+        keywords = " ".join(str(item) for item in keywords)
+    parts = [
+        asset.get("title") or "",
+        asset.get("tags") or "",
+        asset.get("search_query") or "",
+        keywords or "",
+        asset.get("creator") or "",
+    ]
+    return " ".join(str(part) for part in parts).lower()
+
+
+def score_editor_keyword_match(asset, terms):
+    """Score one candidate exactly like the asset editor's auto-curation.
+
+    terms: the scene's suggested keywords (one query string also works: the
+    whole phrase scores +4 on substring match and each >=4-char word +1).
+    Returns {"score", "accepted", "matched_terms", "matched_words",
+    "threshold", "reason"}. License is deliberately NOT checked here; the
+    caller enforces EDITOR_LICENSE_OK on records that carry license_status.
+    """
+    haystack = _editor_haystack(asset)
+    active_terms = _editor_terms(terms)
+    score = 0
+    matched_terms = []
+    matched_words = []
+    for term in active_terms:
+        if len(term) > 2 and term in haystack:
+            score += EDITOR_KEYWORD_TERM_POINTS
+            matched_terms.append(term)
+        for word in _EDITOR_WORD_SPLIT.split(term):
+            if len(word) >= 4 and word in haystack:
+                score += EDITOR_KEYWORD_WORD_POINTS
+                if word not in matched_words:
+                    matched_words.append(word)
+    accepted = score >= EDITOR_KEYWORD_ACCEPT_THRESHOLD
+    return {
+        "score": score,
+        "accepted": accepted,
+        "matched_terms": matched_terms,
+        "matched_words": sorted(matched_words),
+        "threshold": EDITOR_KEYWORD_ACCEPT_THRESHOLD,
+        "reason": "editor_keyword_match" if accepted else "editor_keyword_below_threshold",
     }
