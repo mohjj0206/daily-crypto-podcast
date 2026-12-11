@@ -166,7 +166,7 @@ def build_revideo_text_layout(scene, slide_index):
                 "top_band": (0, 275, 1500, 170),
                 "lower_band": (0, 350, 1500, 150),
                 "inset": (-540, 40, 650, 360),
-            }.get(composition, (-600, 175, 1040, 150))
+            }.get(composition, (-600, 175, 1040, 200))
             center_x, center_y, width, height = frame
             panel_background = DARK_CARD
             background_source = "declared_caption_panel"
