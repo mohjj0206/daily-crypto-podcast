@@ -17,11 +17,15 @@ VISUAL_PANEL_CSS = """
 .visual-panel__media {
   position:relative; flex:1; min-width:0; min-height:0; overflow:hidden;
   display:flex; align-items:center; justify-content:center;
-  border-radius:0; background:#050914;
+  border-radius:14px; background:#050914;
+  border:1px solid rgba(245,197,107,.42);
+  box-shadow:0 18px 46px rgba(0,0,0,.48),0 0 24px rgba(56,189,248,.12);
 }
 .visual-panel__media::after {
   content:""; position:absolute; inset:0; pointer-events:none;
-  background:linear-gradient(180deg,rgba(2,6,23,.02),rgba(2,6,23,.16));
+  background:
+    linear-gradient(180deg,rgba(2,6,23,.06) 0%,transparent 28%,transparent 76%,rgba(2,6,23,.28) 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);
 }
 /* Every editorial asset must fit its actual panel without losing any edge. */
 .visual-panel__media video, .visual-panel__media img {
@@ -44,10 +48,11 @@ VISUAL_PANEL_CSS = """
   letter-spacing:.02em; overflow-wrap:anywhere;
 }
 .visual-panel__kind {
-  position:absolute; top:26px; left:26px; z-index:2; padding:6px 11px;
-  border:1px solid rgba(255,255,255,.25); border-radius:999px;
-  color:#fff; background:rgba(2,6,23,.72); font-size:13px; font-weight:900;
-  letter-spacing:.08em; text-transform:uppercase; backdrop-filter:blur(8px);
+  position:absolute; top:22px; left:22px; z-index:2; padding:6px 13px;
+  border:1px solid rgba(245,197,107,.52); border-radius:999px;
+  color:#fef3c7; background:rgba(5,12,23,.82); font-size:13px; font-weight:900;
+  letter-spacing:.1em; text-transform:uppercase; backdrop-filter:blur(10px);
+  box-shadow:0 6px 20px rgba(0,0,0,.4);
 }
 @keyframes visualPanelIn { from {opacity:0;transform:translateX(22px) scale(.985)} to {opacity:1;transform:none} }
 @keyframes visualPanelDrift { from {transform:scale(1.02) translateX(-.5%)} to {transform:scale(1.09) translateX(.5%)} }

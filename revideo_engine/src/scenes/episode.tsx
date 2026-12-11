@@ -22,15 +22,22 @@ type OverlayKey = [number, number];
 type OverlayRect = {
   id?: string; x: number; y: number; width: number; height: number;
   radius?: number; fill: string; stroke?: string; lineWidth?: number; keys?: OverlayKey[];
+  sweep?: boolean; progressSweep?: boolean;
 };
 type OverlayText = {
   id?: string; kind?: string; text: string; x: number; y: number; width: number; height: number;
   fontSize: number; fontWeight?: number; lineHeight?: number; fill?: string;
   align?: 'left' | 'center' | 'right'; slide?: number; keys?: OverlayKey[];
 };
+type OverlayTheme = {
+  role?: string; accent?: string; accentSoft?: string; glow?: string; badge?: string;
+};
 type OverlayPlan = {
   mode?: string;
   fadeSeconds?: number;
+  theme?: OverlayTheme;
+  cinematicScrim?: boolean;
+  cornerBrackets?: boolean;
   mediaFrame?: {x: number; y: number; width: number; height: number; framed?: boolean} | null;
   manualPanel?: {
     x: number; y: number; width: number; height: number; mediaWidth: number; mediaHeight: number;
@@ -75,9 +82,20 @@ type ScenePayload = {
   overlay?: OverlayPlan | null;
 };
 // Rect 與 Txt 都具備的動畫介面；用結構型別避免聯集型別無法呼叫 signal 的問題。
+type TimingFn = (value: number) => number;
 type Fadable = {
-  opacity: (value: number, seconds: number) => any;
-  y: (value: number, seconds: number) => any;
+  opacity: (value: number, seconds: number, timing?: TimingFn) => any;
+  y: (value: number, seconds: number, timing?: TimingFn) => any;
+  scale?: (value: number | [number, number], seconds: number, timing?: TimingFn) => any;
+};
+
+// 純數學緩動函式：零外部匯入相依，讓標題、卡片、圖表與轉場具備電影級彈性與節奏感。
+const linear: TimingFn = (value: number) => value;
+const easeOutCubic: TimingFn = (value: number) => 1 - Math.pow(1 - value, 3);
+const easeOutBack: TimingFn = (value: number) => {
+  const c1 = 1.35;
+  const c3 = c1 + 1;
+  return 1 + c3 * Math.pow(value - 1, 3) + c1 * Math.pow(value - 1, 2);
 };
 
 const clean = (value: unknown, max = 180): string =>
@@ -161,12 +179,20 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     : role === 'mechanism' || role === 'evidence'
       ? '#39c6b0'
       : '#e7b65c';
+  const isHighImpactBeat = role === 'hook' || role === 'tension' || role === 'counterpoint'
+    || visualBeat === 'cinematic_hook' || visualBeat === 'visual_conflict';
   const isManualMedia = scene.mediaRole === 'book_manual';
   // B-roll 與人工素材場景的所有文字都走疊層計畫；原生版型（卡片、圖表）維持原邏輯。
   const isOverlayScene = scene.mediaRole === 'broll' || isManualMedia;
   const overlay: OverlayPlan = isOverlayScene
     ? (scene.overlay && Array.isArray(scene.overlay.texts) ? scene.overlay : fallbackOverlay(title, titleFontSize))
     : {};
+  const roleGlow = overlay?.theme?.glow
+    || (role === 'tension' || role === 'counterpoint'
+      ? 'rgba(231,125,103,0.18)'
+      : role === 'mechanism' || role === 'evidence'
+        ? 'rgba(57,198,176,0.16)'
+        : 'rgba(245,197,107,0.15)');
   const overlayFade = Math.max(0.05, Number(overlay.fadeSeconds || 0.3));
   const cameraMotion = scene.mediaRole === 'broll' ? clean(scene.motion || 'static', 32) : 'static';
   // 媒體框由疊層計畫依版型決定（全幅、左右分割、上下橫帶），文字欄永遠落在框外或底板上。
@@ -220,11 +246,41 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const needsEditorialCanvas = !scene.media || !scene.mediaType
     || (isManualMedia && !isFullBleedManual)
     || (scene.mediaRole === 'broll' && Boolean(brollFrame.framed));
+  const addCornerBrackets = (cx: number, cy: number, width: number, height: number, color: string) => {
+    // 電影級四角定位框線：讓分割 B-roll 與人工素材像財經紀錄片證據框，不再像平貼方塊。
+    const arm = 26;
+    const thick = 3;
+    const left = cx - width / 2;
+    const right = cx + width / 2;
+    const top = cy - height / 2;
+    const bottom = cy + height / 2;
+    const corners: Array<[number, number, number, number]> = [
+      [left + arm / 2, top + thick / 2, arm, thick],
+      [left + thick / 2, top + arm / 2, thick, arm],
+      [right - arm / 2, top + thick / 2, arm, thick],
+      [right - thick / 2, top + arm / 2, thick, arm],
+      [left + arm / 2, bottom - thick / 2, arm, thick],
+      [left + thick / 2, bottom - arm / 2, thick, arm],
+      [right - arm / 2, bottom - thick / 2, arm, thick],
+      [right - thick / 2, bottom - arm / 2, thick, arm],
+    ];
+    for (const [bx, by, bw, bh] of corners) {
+      view.add(<Rect x={bx} y={by} width={bw} height={bh} radius={1} fill={color} opacity={0.9} />);
+    }
+  };
+
   if (needsEditorialCanvas) {
-    // Purpose-built dark editorial canvas; not a generic blue placeholder.
+    // 百萬級財經新聞棚深景畫布：低干擾幾何細格＋角色情緒氛圍光暈＋80% 安全區地平光線。
     view.add(<Rect width={1920} height={1080} fill={'#080b12'} />);
-    view.add(<Circle x={720} y={-260} width={720} height={720} fill={'rgba(28,105,125,0.12)'} />);
-    view.add(<Circle x={-760} y={380} width={680} height={680} fill={'rgba(184,129,49,0.10)'} />);
+    for (let gx = -720; gx <= 720; gx += 240) {
+      view.add(<Rect x={gx} y={-108} width={1} height={864} fill={'rgba(148,163,184,0.055)'} />);
+    }
+    for (let gy = -420; gy <= 260; gy += 170) {
+      view.add(<Rect x={0} y={gy} width={1820} height={1} fill={'rgba(148,163,184,0.055)'} />);
+    }
+    view.add(<Circle x={720} y={-260} width={760} height={760} fill={roleGlow} />);
+    view.add(<Circle x={-760} y={240} width={680} height={680} fill={'rgba(28,105,125,0.12)'} />);
+    view.add(<Rect x={0} y={324} width={1920} height={2} fill={'rgba(148,163,184,0.22)'} />);
   }
   if (hasManualMedia) {
     view.add(
@@ -302,6 +358,13 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   if (mediaDimmer > 0) {
     view.add(<Rect width={1920} height={1080} fill={`rgba(5,8,14,${mediaDimmer})`} />);
   }
+  // 全幅實景電影級暗角氛圍遮罩：拉開實景畫面與前景資訊層次的景深。
+  if (overlay.cinematicScrim && scene.media && scene.mediaType) {
+    view.add(<Rect x={0} y={-465} width={1920} height={150} fill={'rgba(3,7,14,0.34)'} />);
+    view.add(<Rect x={0} y={380} width={1920} height={320} fill={'rgba(3,7,14,0.42)'} />);
+    view.add(<Rect x={-890} y={0} width={140} height={1080} fill={'rgba(3,7,14,0.22)'} />);
+    view.add(<Rect x={890} y={0} width={140} height={1080} fill={'rgba(3,7,14,0.22)'} />);
+  }
   // 橫帶版型：以不透明色帶遮住素材的一部分，文字放在色帶上而不是直接壓在畫面上。
   for (const mask of overlay.masks || []) {
     view.add(<Rect x={mask.x} y={mask.y} width={mask.width} height={mask.height}
@@ -309,7 +372,13 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   }
   if (scene.mediaRole === 'broll' && brollFrame.framed && scene.media && scene.mediaType) {
     view.add(<Rect x={brollFrame.x} y={brollFrame.y} width={brollFrame.width} height={brollFrame.height}
-      fill={'rgba(0,0,0,0)'} stroke={'rgba(255,255,255,0.24)'} lineWidth={2} />);
+      fill={'rgba(0,0,0,0)'} stroke={'rgba(255,255,255,0.28)'} lineWidth={2} />);
+    if (overlay.cornerBrackets !== false) {
+      addCornerBrackets(brollFrame.x, brollFrame.y, brollFrame.width + 14, brollFrame.height + 14, roleAccent);
+    }
+  }
+  if (hasManualMedia && !isFullBleedManual && overlay.cornerBrackets !== false) {
+    addCornerBrackets(manualPanelX, manualPanelY, manualPanelWidth + 14, manualPanelHeight + 14, roleAccent);
   }
 
   // Quote layouts already show the full thesis in the central quote card.
@@ -318,6 +387,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const duplicateQuoteTitle = layout === 'quote' && clean(scene.quote || body, 220) === title;
   const titleEnabled = !isOverlayScene
     && scene.mediaRole !== 'chart' && scene.mediaRole !== 'notebooklm' && !duplicateQuoteTitle;
+  const nativeAccentRef = createRef<Rect>();
+  const nativeProgressRef = createRef<Rect>();
   if (!isOverlayScene) {
     view.add(
       <Txt
@@ -340,12 +411,17 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         {wrapForBox(title, 1580, titleFontSize, 2)}
       </Txt>,
     );
-    view.add(<Rect x={-690} y={-245} width={260} height={8} radius={4} fill={roleAccent} />);
+    view.add(<Rect ref={nativeAccentRef} x={-690} y={-245} width={260} height={8} radius={4} fill={roleAccent} scale={[0.05, 1]} />);
+    if (scene.mediaRole === 'native') {
+      // 原生簡報安全區底緣進度光軌，提供持續的視覺節奏感。
+      view.add(<Rect x={0} y={321} width={1800} height={4} radius={2} fill={'rgba(255,255,255,0.12)'} />);
+      view.add(<Rect ref={nativeProgressRef} x={-900} y={321} width={0} height={4} radius={2} fill={roleAccent} />);
+    }
   }
 
-  // 疊層文字與底板：每個節點依 keys（[秒數, 不透明度]）淡入、點亮、變暗或換頁。
+  // 疊層文字與底板：每個節點依 keys（[秒數, 不透明度]）以緩動曲線滑入、點亮、變暗或換頁。
   const overlayJobs: any[] = [];
-  const keyJob = (node: Fadable, keys: OverlayKey[] | undefined, restY: number) => (function* () {
+  const keyJob = (node: Fadable, keys: OverlayKey[] | undefined, restY: number, sweep = false) => (function* () {
     let now = 0;
     let entered = false;
     const list = (keys || []).filter(key => Array.isArray(key) && Number.isFinite(Number(key[0])));
@@ -357,9 +433,16 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       const value = Math.max(0, Math.min(1, Number(list[index][1])));
       if (!entered && value > 0) {
         entered = true;
-        yield* all(node.opacity(value, span), node.y(restY, span));
+        const enterAnims: any[] = [
+          node.opacity(value, span, easeOutCubic),
+          node.y(restY, span, easeOutCubic),
+        ];
+        if (sweep && node.scale) {
+          enterAnims.push(node.scale([1, 1], Math.min(0.42, span * 1.3), easeOutCubic));
+        }
+        yield* all(...enterAnims);
       } else {
-        yield* node.opacity(value, span);
+        yield* node.opacity(value, span, easeOutCubic);
       }
       now = at + span;
     }
@@ -367,13 +450,30 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   for (const item of overlay.rects || []) {
     const ref = createRef<Rect>();
     const animated = Boolean(item.keys && item.keys.length);
+    const isProgress = Boolean(item.progressSweep);
+    const isSweep = Boolean(item.sweep);
+    const leftEdge = item.x - item.width / 2;
     view.add(
-      <Rect ref={ref} x={item.x} y={item.y} width={item.width} height={item.height}
+      <Rect ref={ref}
+        x={isProgress ? leftEdge : item.x}
+        y={item.y}
+        width={isProgress ? 0 : item.width}
+        height={item.height}
         radius={item.radius || 0} fill={item.fill}
         stroke={item.stroke || 'rgba(0,0,0,0)'} lineWidth={item.lineWidth || 0}
+        scale={isSweep && animated ? [0.05, 1] : 1}
         opacity={animated ? 0 : 1} />,
     );
-    if (animated) overlayJobs.push(keyJob(ref() as unknown as Fadable, item.keys, item.y));
+    if (isProgress) {
+      overlayJobs.push((function* () {
+        yield* all(
+          ref().width(item.width, duration, linear),
+          ref().x(item.x, duration, linear),
+        );
+      })());
+    } else if (animated) {
+      overlayJobs.push(keyJob(ref() as unknown as Fadable, item.keys, item.y, isSweep));
+    }
   }
   for (const item of overlay.texts || []) {
     const ref = createRef<Txt>();
@@ -395,22 +495,31 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   }
 
   const cardRefs: Array<ReturnType<typeof createRef<Rect>>> = [];
+  const cardAccentRefs: Array<ReturnType<typeof createRef<Rect>> | null> = [];
   const textRefs: Array<ReturnType<typeof createRef<Txt>>> = [];
   const detailRefs: Array<ReturnType<typeof createRef<Txt>> | null> = [];
   const cardTargetX: number[] = [];
   const cardTargetY: number[] = [];
+  const cardAccentTargetX: number[] = [];
+  const cardAccentTargetY: number[] = [];
   const textTargetX: number[] = [];
   const textTargetY: number[] = [];
   const detailTargetY: number[] = [];
+  const extraMotionJobs: any[] = [];
   const addCard = (x: number, y: number, w: number, h: number, heading: string, detail: string, accent: string, index: number) => {
     const card = createRef<Rect>();
+    const topBar = createRef<Rect>();
     const headingRef = createRef<Txt>();
     const detailRef = detail ? createRef<Txt>() : null;
     cardRefs.push(card);
+    cardAccentRefs.push(topBar);
     textRefs.push(headingRef);
     detailRefs.push(detailRef);
     cardTargetX.push(x);
     cardTargetY.push(y);
+    const barY = y - h / 2 + 8;
+    cardAccentTargetX.push(x);
+    cardAccentTargetY.push(barY);
     textTargetX.push(x);
     const safeHeading = clean(heading, 52);
     const safeDetail = clean(detail, 120);
@@ -473,6 +582,19 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         opacity={0}
       />,
     );
+    // 卡片頂部發光色帶：建立強烈視覺重心，讓不同主題與風險立場一眼區分。
+    view.add(
+      <Rect
+        ref={topBar}
+        x={x + entranceX}
+        y={barY + entranceY}
+        width={Math.max(120, w - 56)}
+        height={6}
+        radius={3}
+        fill={accent}
+        opacity={0}
+      />,
+    );
     // Heading and body are separate scene nodes with independent measured boxes.
     // A single multiline Txt previously hid intra-element collisions from geometry QA.
     // 文字不再加黑色描邊：Revideo 先填色再描邊，描邊會蓋掉筆畫讓字變得又細又暗。
@@ -525,13 +647,18 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     detailFontSize: number, detailMaxLines: number,
   ) => {
     const card = createRef<Rect>();
+    const topBar = createRef<Rect>();
     const headingRef = createRef<Txt>();
     const detailRef = detail ? createRef<Txt>() : null;
     cardRefs.push(card);
+    cardAccentRefs.push(topBar);
     textRefs.push(headingRef);
     detailRefs.push(detailRef);
     cardTargetX.push(x);
     cardTargetY.push(y);
+    const barY = y - h / 2 + 8;
+    cardAccentTargetX.push(x);
+    cardAccentTargetY.push(barY);
     textTargetX.push(x);
     const innerWidth = Math.max(120, w - 112);
     const innerHeight = Math.max(100, h - 88);
@@ -556,6 +683,10 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     view.add(
       <Rect ref={card} x={x} y={y + entranceY} width={w} height={h}
         radius={24} fill={'rgba(5,12,23,0.97)'} stroke={accent} lineWidth={3} opacity={0} />,
+    );
+    view.add(
+      <Rect ref={topBar} x={x} y={barY + entranceY} width={Math.max(120, w - 56)} height={6}
+        radius={3} fill={accent} opacity={0} />,
     );
     view.add(
       <Txt ref={headingRef} x={x} y={headingY + entranceY} width={innerWidth}
@@ -584,19 +715,30 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     const gap = points.length > 1 ? chartWidth / points.length : 0;
     const baseY = 195;
     const maxBarHeight = 320;
+    // 財經圖表參考格線：建立清晰的量級對照感。
+    for (const ratio of [0.33, 0.66, 1.0]) {
+      view.add(<Rect x={0} y={baseY - Math.round(maxBarHeight * ratio)} width={chartWidth + 60} height={1} fill={'rgba(255,255,255,0.12)'} />);
+    }
     view.add(<Rect x={0} y={baseY + 2} width={chartWidth + 60} height={3} fill={'rgba(255,255,255,0.34)'} />);
     points.forEach((point, index) => {
       const x = -chartWidth / 2 + gap * (index + 0.5);
       const numericValue = Number(point.value || 0);
       const barHeight = Math.max(8, Math.abs(numericValue) / maxValue * maxBarHeight);
       const bar = createRef<Rect>();
+      const cap = createRef<Rect>();
       const text = createRef<Txt>();
+      const barColor = numericValue < 0 ? '#e77d67' : index % 2 ? '#39c6b0' : roleAccent;
       cardRefs.push(bar);
+      cardAccentRefs.push(cap);
       textRefs.push(text);
+      detailRefs.push(null);
       cardTargetX.push(x);
       cardTargetY.push(baseY - barHeight / 2);
+      cardAccentTargetX.push(x);
+      cardAccentTargetY.push(baseY - barHeight + 3);
       textTargetX.push(x);
       textTargetY.push(270);
+      detailTargetY.push(270);
       view.add(
         <Rect x={x} y={baseY - maxBarHeight / 2} width={112} height={maxBarHeight} radius={12}
           fill={'rgba(255,255,255,0.055)'} />,
@@ -604,7 +746,11 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       view.add(
         <Rect ref={bar} x={x} y={baseY - barHeight / 2} width={112} height={barHeight}
           radius={10} scale={[1, 0.01]}
-          fill={numericValue < 0 ? '#e77d67' : index % 2 ? '#39c6b0' : roleAccent} opacity={0} />,
+          fill={barColor} opacity={0} />,
+      );
+      view.add(
+        <Rect ref={cap} x={x} y={baseY} width={112} height={6} radius={3}
+          fill={'#fff7e2'} opacity={0} />,
       );
       view.add(
         // 最多三行、每行 26px × 120%：文字框 222～318，落在上方 80% 安全區內。
@@ -633,18 +779,29 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     const values = items.length ? items : [{label: '關鍵節點', detail: body || title}];
     const span = 1400;
     const gap = values.length > 1 ? span / (values.length - 1) : 0;
-    view.add(<Rect x={0} y={20} width={span} height={6} radius={3} fill={'rgba(231,182,92,0.48)'} />);
+    view.add(<Rect x={0} y={20} width={span} height={10} radius={5} fill={roleGlow} />);
+    view.add(<Rect x={0} y={20} width={span} height={4} radius={2} fill={roleAccent} />);
     values.forEach((item, index) => {
       const x = values.length > 1 ? -span / 2 + index * gap : 0;
       const node = createRef<Rect>();
+      const halo = createRef<Rect>();
       const text = createRef<Txt>();
       cardRefs.push(node);
+      cardAccentRefs.push(halo);
       textRefs.push(text);
+      detailRefs.push(null);
       cardTargetX.push(x);
       cardTargetY.push(20);
+      cardAccentTargetX.push(x);
+      cardAccentTargetY.push(20);
       textTargetX.push(x);
       // 進場後文字框為 75～255：在節點圓點（下緣 49）之下，也在上方 80% 安全區內。
       textTargetY.push(165);
+      detailTargetY.push(165);
+      view.add(
+        <Rect ref={halo} x={x} y={54} width={78} height={78} radius={39}
+          fill={roleGlow} stroke={roleAccent} lineWidth={2} opacity={0} />,
+      );
       view.add(
         <Rect ref={node} x={x} y={54} width={58} height={58} radius={29}
           fill={roleAccent} stroke={'#fff4d6'} lineWidth={3} opacity={0} />,
@@ -673,9 +830,14 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         clean(hasHeading ? (item.detail || item.value || '') : '', 75),
         '#39c6b0', index);
       if (index < values.length - 1) {
+        const arrowRef = createRef<Txt>();
         view.add(
-          <Txt x={x + width / 2 + gap / 2} y={45} fontSize={42} fill={'#e7b65c'} fontWeight={900}>›</Txt>,
+          <Txt ref={arrowRef} x={x + width / 2 + gap / 2} y={45} fontSize={42} fill={roleAccent} fontWeight={900} opacity={0}>›</Txt>,
         );
+        extraMotionJobs.push((function* () {
+          yield* waitFor(Math.min(duration * 0.7, duration * (0.22 + index * 0.09)));
+          yield* arrowRef().opacity(1, 0.28, easeOutCubic);
+        })());
       }
     });
   } else if (layout.includes('comparison') || layout.includes('versus')) {
@@ -683,7 +845,25 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     const right = (scene.right || []).slice(0, 3);
     addCard(-430, 35, 760, 380, scene.leftTitle || '支持因素', cleanLines(left, 90) || '目前可確認的支持因素', '#36bfa5', 0);
     addCard(430, 35, 760, 380, scene.rightTitle || '限制與風險', cleanLines(right, 90) || '仍需留意的限制與風險', '#e77d67', 1);
-    view.add(<Txt x={0} y={35} fontSize={58} fontWeight={900} fill={'#f5c56b'}>VS</Txt>);
+    const vsRingRef = createRef<Rect>();
+    const vsTxtRef = createRef<Txt>();
+    // 雙圈金色對決圓章：讓紅綠雙欄對比擁有明確的視覺撞擊焦點。
+    view.add(
+      <Rect ref={vsRingRef} x={0} y={35} width={114} height={114} radius={57}
+        fill={'#0b1424'} stroke={'#f5c56b'} lineWidth={4} scale={0.4} opacity={0} />,
+    );
+    view.add(
+      <Txt ref={vsTxtRef} x={0} y={35} fontSize={44} fontWeight={900} fill={'#f5c56b'} scale={0.4} opacity={0}>VS</Txt>,
+    );
+    extraMotionJobs.push((function* () {
+      yield* waitFor(Math.min(0.45, duration * 0.16));
+      yield* all(
+        vsRingRef().opacity(1, 0.36, easeOutCubic),
+        vsRingRef().scale(1, 0.42, easeOutBack),
+        vsTxtRef().opacity(1, 0.36, easeOutCubic),
+        vsTxtRef().scale(1, 0.42, easeOutBack),
+      );
+    })());
   } else if (layout.includes('evidence') || layout.includes('news')) {
     const quote = clean(scene.quote || title, 170);
     const source = clean(scene.source || '', 72);
@@ -705,7 +885,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   }
 
   const titleDuration = Math.min(0.55, duration * 0.25);
-  const cardDuration = Math.min(0.38, duration * 0.12);
+  const cardDuration = Math.min(0.44, duration * 0.14);
   const cameraJobs = [];
   const cameraTarget = scene.mediaRole === 'broll'
     ? scene.mediaType === 'video' ? mediaVideoRef()
@@ -714,22 +894,31 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   // 位移量依媒體框大小縮放，確保在 1.05 倍起始縮放的邊界內，不會露出框外底色。
   const panX = Math.round(brollFrame.width * 0.016);
   const panY = Math.round(brollFrame.height * 0.02);
-  if (cameraTarget && cameraMotion === 'slow_zoom_in') {
-    cameraJobs.push(cameraTarget.scale(1.06, duration));
+  if (cameraTarget && isHighImpactBeat && cameraMotion === 'slow_zoom_in') {
+    // 破題與張力鏡頭採用開場微衝擊推近，強化畫面第一秒吸睛力。
+    cameraJobs.push((function* () {
+      const punch = Math.min(0.45, duration * 0.16);
+      yield* cameraTarget.scale(1.035, punch, easeOutCubic);
+      if (duration > punch) {
+        yield* cameraTarget.scale(1.075, duration - punch, linear);
+      }
+    })());
+  } else if (cameraTarget && cameraMotion === 'slow_zoom_in') {
+    cameraJobs.push(cameraTarget.scale(1.06, duration, linear));
   } else if (cameraTarget && cameraMotion === 'slow_zoom_out') {
-    cameraJobs.push(cameraTarget.scale(1.0, duration));
+    cameraJobs.push(cameraTarget.scale(1.0, duration, linear));
   } else if (cameraTarget && cameraMotion === 'pan_left') {
-    cameraJobs.push(cameraTarget.x(-panX, duration));
+    cameraJobs.push(cameraTarget.x(-panX, duration, linear));
   } else if (cameraTarget && cameraMotion === 'pan_right') {
-    cameraJobs.push(cameraTarget.x(panX, duration));
+    cameraJobs.push(cameraTarget.x(panX, duration, linear));
   } else if (cameraTarget && cameraMotion === 'pan_up') {
-    cameraJobs.push(cameraTarget.y(-panY, duration));
+    cameraJobs.push(cameraTarget.y(-panY, duration, linear));
   } else if (cameraTarget && cameraMotion === 'pan_down') {
-    cameraJobs.push(cameraTarget.scale(1.05, Math.min(1, duration)));
-    cameraJobs.push(cameraTarget.y(panY, duration));
+    cameraJobs.push(cameraTarget.scale(1.05, Math.min(1, duration), easeOutCubic));
+    cameraJobs.push(cameraTarget.y(panY, duration, linear));
   } else if (cameraTarget && cameraMotion === 'parallax') {
-    cameraJobs.push(cameraTarget.scale(1.08, duration));
-    cameraJobs.push(cameraTarget.x(-Math.round(panX * 0.6), duration));
+    cameraJobs.push(cameraTarget.scale(1.08, duration, linear));
+    cameraJobs.push(cameraTarget.x(-Math.round(panX * 0.6), duration, linear));
   }
   const suppliedTimes = (scene.revealTimestamps || []).map(Number).filter(Number.isFinite);
   const latestStart = Math.max(0, duration - cardDuration);
@@ -737,19 +926,27 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     const fallback = Math.min(latestStart, duration * (0.18 + index * 0.08));
     return Math.max(0, Math.min(latestStart, suppliedTimes[index] ?? fallback));
   });
+  const useSpringReveal = layout.includes('bar') || layout.includes('timeline') || layout.includes('comparison');
+  const scaleTiming = useSpringReveal ? easeOutBack : easeOutCubic;
   const revealJobs = cardRefs.map((ref, index) => (function* () {
     yield* waitFor(revealStarts[index]);
+    const accentNode = cardAccentRefs[index];
     yield* all(
-      ref().opacity(1, cardDuration),
-      ref().scale(1.015, cardDuration),
-      ref().x(cardTargetX[index], cardDuration),
-      ref().y(cardTargetY[index], cardDuration),
-      textRefs[index]().opacity(1, cardDuration),
-      textRefs[index]().x(textTargetX[index], cardDuration),
-      textRefs[index]().y(textTargetY[index], cardDuration),
-      ...(detailRefs[index] ? [detailRefs[index]!().opacity(1, cardDuration)] : []),
-      ...(detailRefs[index] ? [detailRefs[index]!().x(textTargetX[index], cardDuration)] : []),
-      ...(detailRefs[index] ? [detailRefs[index]!().y(detailTargetY[index], cardDuration)] : []),
+      ref().opacity(1, cardDuration, easeOutCubic),
+      ref().scale(1.015, cardDuration, scaleTiming),
+      ref().x(cardTargetX[index], cardDuration, easeOutCubic),
+      ref().y(cardTargetY[index], cardDuration, easeOutCubic),
+      ...(accentNode ? [
+        accentNode().opacity(1, cardDuration, easeOutCubic),
+        accentNode().x(cardAccentTargetX[index], cardDuration, easeOutCubic),
+        accentNode().y(cardAccentTargetY[index], cardDuration, easeOutCubic),
+      ] : []),
+      textRefs[index]().opacity(1, cardDuration, easeOutCubic),
+      textRefs[index]().x(textTargetX[index], cardDuration, easeOutCubic),
+      textRefs[index]().y(textTargetY[index], cardDuration, easeOutCubic),
+      ...(detailRefs[index] ? [detailRefs[index]!().opacity(1, cardDuration, easeOutCubic)] : []),
+      ...(detailRefs[index] ? [detailRefs[index]!().x(textTargetX[index], cardDuration, easeOutCubic)] : []),
+      ...(detailRefs[index] ? [detailRefs[index]!().y(detailTargetY[index], cardDuration, easeOutCubic)] : []),
     );
   })());
   const manualMediaJob = hasManualMedia
@@ -760,8 +957,11 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         let visible = false;
         if (manualGapFill || manualWindows.length === 0) {
           // 空檔已由 B-roll 補滿（或沒有排程資訊）：素材框整幕顯示。
-          yield* all(panel.opacity(1, 0.3), target.opacity(manualMediaTargetOpacity, 0.3));
-          now = 0.3;
+          yield* all(
+            panel.opacity(1, 0.32, easeOutCubic),
+            target.opacity(manualMediaTargetOpacity, 0.32, easeOutCubic),
+          );
+          now = 0.32;
           visible = true;
         }
         for (let index = 0; index < manualWindows.length; index++) {
@@ -771,19 +971,19 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
             yield* waitFor(start - now);
             now = start;
           }
-          // 依這筆素材的 motion 參數做進場位移／縮放，再回到素材框中央。
+          // 依這筆素材的 motion 參數以彈性緩動進場位移／縮放，再回到素材框中央。
           target.x(manualPanelX + manualMotionOffsetX(slot.motion));
           target.y(manualPanelY + manualMotionOffsetY(slot.motion));
           target.scale(manualMotionScale(slot.motion));
           const enter = Math.max(0.1, Math.min(0.45, slot.end - start));
           yield* all(
             ...(visible ? [] : [
-              panel.opacity(1, Math.min(0.3, enter)),
-              target.opacity(manualMediaTargetOpacity, Math.min(0.3, enter)),
+              panel.opacity(1, Math.min(0.32, enter), easeOutCubic),
+              target.opacity(manualMediaTargetOpacity, Math.min(0.32, enter), easeOutCubic),
             ]),
-            target.x(manualPanelX, enter),
-            target.y(manualPanelY, enter),
-            target.scale(1, enter),
+            target.x(manualPanelX, enter, easeOutCubic),
+            target.y(manualPanelY, enter, easeOutCubic),
+            target.scale(1, enter, easeOutCubic),
           );
           visible = true;
           now += enter;
@@ -796,7 +996,10 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
                 yield* waitFor(end - 0.25 - now);
                 now = end - 0.25;
               }
-              yield* all(panel.opacity(0, 0.25), target.opacity(0, 0.25));
+              yield* all(
+                panel.opacity(0, 0.25, easeOutCubic),
+                target.opacity(0, 0.25, easeOutCubic),
+              );
               now += 0.25;
               visible = false;
             }
@@ -805,9 +1008,14 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       })()
     : waitFor(0.001);
   const titleJobs = isOverlayScene ? [] : [
-    titleRef().opacity(titleEnabled ? 1 : 0, titleDuration),
-    titleRef().y(-330, titleDuration),
-    titleRef().scale(1, titleDuration),
+    titleRef().opacity(titleEnabled ? 1 : 0, titleDuration, easeOutCubic),
+    titleRef().y(-330, titleDuration, easeOutCubic),
+    titleRef().scale(1, titleDuration, easeOutBack),
+    nativeAccentRef().scale([1, 1], Math.min(0.6, duration * 0.28), easeOutCubic),
+    ...(scene.mediaRole === 'native' ? [
+      nativeProgressRef().width(1800, duration, linear),
+      nativeProgressRef().x(0, duration, linear),
+    ] : []),
   ];
   // 所有動畫與整幕時間並行；render.mjs 以 range [0, duration] 決定實際輸出長度。
   yield* all(
@@ -815,6 +1023,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     manualMediaJob,
     ...overlayJobs,
     ...revealJobs,
+    ...extraMotionJobs,
     ...cameraJobs,
     waitFor(duration + 0.05),
   );

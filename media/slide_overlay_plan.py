@@ -208,13 +208,61 @@ def fit_text(text, width, fonts, max_lines):
     return font_size, lines, truncated
 
 
+_ROLE_PALETTES = {
+    "hook": {
+        "accent": "#f5c56b",
+        "accentSoft": "rgba(245,197,107,0.16)",
+        "glow": "rgba(245,197,107,0.18)",
+        "badge": "核心破題",
+    },
+    "tension": {
+        "accent": "#e77d67",
+        "accentSoft": "rgba(231,125,103,0.18)",
+        "glow": "rgba(231,125,103,0.20)",
+        "badge": "風險警訊",
+    },
+    "counterpoint": {
+        "accent": "#e77d67",
+        "accentSoft": "rgba(231,125,103,0.18)",
+        "glow": "rgba(231,125,103,0.20)",
+        "badge": "反方檢驗",
+    },
+    "mechanism": {
+        "accent": "#39c6b0",
+        "accentSoft": "rgba(57,198,176,0.16)",
+        "glow": "rgba(57,198,176,0.18)",
+        "badge": "機制拆解",
+    },
+    "evidence": {
+        "accent": "#39c6b0",
+        "accentSoft": "rgba(57,198,176,0.16)",
+        "glow": "rgba(57,198,176,0.18)",
+        "badge": "關鍵證據",
+    },
+    "payoff": {
+        "accent": "#f5c56b",
+        "accentSoft": "rgba(245,197,107,0.16)",
+        "glow": "rgba(57,198,176,0.16)",
+        "badge": "核心結論",
+    },
+    "context": {
+        "accent": "#e7b65c",
+        "accentSoft": "rgba(231,182,92,0.15)",
+        "glow": "rgba(56,189,248,0.14)",
+        "badge": "關鍵脈絡",
+    },
+}
+
+
+def _role_palette(role):
+    key = str(role or "").strip().lower()
+    palette = dict(_ROLE_PALETTES.get(key) or _ROLE_PALETTES["context"])
+    palette["role"] = key if key in _ROLE_PALETTES else "context"
+    return palette
+
+
 def _role_accent(role):
-    role = str(role or "").strip().lower()
-    if role in ("tension", "counterpoint"):
-        return "#e77d67"
-    if role in ("mechanism", "evidence"):
-        return "#39c6b0"
-    return "#e7b65c"
+    return _role_palette(role)["accent"]
 
 
 def _covered_by(text, other, threshold=0.8):
@@ -249,8 +297,8 @@ def dedupe_points(points, title="", limit=MAX_POINTS):
     return rows
 
 
-def _rect(identifier, left, top, right, bottom, *, fill, radius=0, stroke=None, line_width=0, keys=None):
-    return {
+def _rect(identifier, left, top, right, bottom, *, fill, radius=0, stroke=None, line_width=0, keys=None, extra=None):
+    payload = {
         "id": identifier,
         "x": round((left + right) / 2.0, 2), "y": round((top + bottom) / 2.0, 2),
         "width": round(right - left, 2), "height": round(bottom - top, 2),
@@ -258,6 +306,9 @@ def _rect(identifier, left, top, right, bottom, *, fill, radius=0, stroke=None, 
         "stroke": stroke or "rgba(0,0,0,0)", "lineWidth": line_width if stroke else 0,
         "keys": keys if keys is not None else [[0.0, 1.0]],
     }
+    if extra:
+        payload.update(extra)
+    return payload
 
 
 def _text_item(
@@ -332,6 +383,11 @@ def _point_keys(index, count, times, duration):
 def _marker_keys(text_keys):
     mapping = {PENDING_OPACITY: 0.35, 1.0: 1.0, PAST_OPACITY: 0.45, 0.0: 0.0}
     return [[time, mapping.get(value, value)] for time, value in text_keys]
+
+
+def _highlight_keys(text_keys):
+    """只在該重點被講到（不透明度 1.0）時亮起聚焦底卡，講完或未講前自動退場。"""
+    return [[time, 1.0 if value >= 0.99 else 0.0] for time, value in text_keys]
 
 
 def _beat_keys(page, position, duration, next_page_start):
@@ -448,7 +504,9 @@ def build_overlay_plan(
     except (TypeError, ValueError):
         duration = 12.0
     title = clean_spoken(title)
-    accent = _role_accent(role)
+    palette = _role_palette(role)
+    accent = palette["accent"]
+    accent_soft = palette["accentSoft"]
     overlay_mode = str(overlay_mode or "").strip().lower()
     rects, texts, findings = [], [], []
     manual = _manual_geometry(manual_position) if media_role == "book_manual" else None
@@ -467,6 +525,10 @@ def build_overlay_plan(
             "text_panel", column_left, manual["top"], column_right, manual["bottom"],
             fill=PANEL_FILL, radius=18, stroke=PANEL_STROKE, line_width=2,
         ))
+        rects.append(_rect(
+            "text_panel_top_bar", column_left + 18, manual["top"], column_right - 18, manual["top"] + 5,
+            fill=accent, radius=3, keys=[[0.1, 1.0]], extra={"sweep": True},
+        ))
         inner_left = column_left + pad
         inner_width = column_right - column_left - 2 * pad
         cursor = manual["top"] + pad
@@ -484,16 +546,18 @@ def build_overlay_plan(
             ))
             cursor += len(title_lines) * title_font * TITLE_LINE_HEIGHT + 18
         rects.append(_rect("accent", inner_left, cursor, inner_left + 140, cursor + 6,
-                           fill=accent, radius=3, keys=[[0.2, 1.0]]))
+                           fill=accent, radius=3, keys=[[0.2, 1.0]], extra={"sweep": True}))
         cursor += 6 + 26
         area = (column_left, column_right, cursor - 0.0, manual["bottom"])
         area_pad_x, area_pad_y = pad, 0.0
         area_bottom_pad = pad
         orient, anchor, draw_panel = "stack", "top", False
     else:
-        # 全幅／分割／橫帶版型：標題固定在上方標題列。
+        # 全幅／分割／橫帶版型：標題固定在上方標題列，左側搭配角色強調光柱。
         rects.append(_rect("title_panel", -860, -420, 860, -240, fill=PANEL_FILL, radius=18,
-                           stroke="rgba(255,255,255,0.14)", line_width=1))
+                           stroke="rgba(255,255,255,0.18)", line_width=2))
+        rects.append(_rect("title_accent_strip", -856, -402, -846, -258, fill=accent, radius=5,
+                           keys=[[0.08, 1.0]]))
         title_font = TITLE_FONTS[0]
         if title:
             title_font, title_lines, title_truncated = fit_text(title, 1640, TITLE_FONTS, 2)
@@ -504,7 +568,8 @@ def build_overlay_plan(
                 background=PANEL_FILL, background_source="declared_title_panel", backdrop="media",
                 truncated=title_truncated, duration=duration, slide=-24,
             ))
-        rects.append(_rect("accent", -820, -235, -560, -229, fill=accent, radius=3, keys=[[0.2, 1.0]]))
+        rects.append(_rect("accent", -820, -235, -560, -229, fill=accent, radius=3,
+                           keys=[[0.2, 1.0]], extra={"sweep": True}))
         if spec.get("mask"):
             left, right, top, bottom = spec["mask"]
             masks.append(_rect("band_mask", left, top, right, bottom, fill=CANVAS_FILL, keys=[]))
@@ -611,10 +676,15 @@ def build_overlay_plan(
             else:
                 top = area_top + area_pad_y
             if draw_panel:
+                panel_enter = round(max(0.3, beats[0]["at"] - 0.25), 3)
                 rects.append(_rect(
                     "caption_panel", area_left, top - area_pad_y, area_right, top + tallest + area_bottom_pad,
                     fill=PANEL_FILL, radius=22, stroke=PANEL_STROKE, line_width=2,
-                    keys=[[round(max(0.3, beats[0]["at"] - 0.25), 3), 1.0]],
+                    keys=[[panel_enter, 1.0]],
+                ))
+                rects.append(_rect(
+                    "caption_top_bar", area_left + 24, top - area_pad_y, area_right - 24, top - area_pad_y + 5,
+                    fill=accent, radius=3, keys=[[panel_enter, 1.0]], extra={"sweep": True},
                 ))
             placements = {}
             for page in pages:
@@ -631,6 +701,13 @@ def build_overlay_plan(
                 keys, visible_to = _beat_keys(page_beats, position, duration, next_start)
                 left, top_y = placements[index]
                 block = blocks[index]
+                block_height = len(block) * font_size * BODY_LINE_HEIGHT
+                rects.append(_rect(
+                    "beat%d_highlight" % index,
+                    left - 10, top_y - 6, left + column_width + 6, top_y + block_height + 6,
+                    fill=accent_soft, radius=12, stroke=accent, line_width=1,
+                    keys=_highlight_keys(keys),
+                ))
                 texts.append(_text_item(
                     "beat%d" % index, "beat", beats[index]["text"], block, left + MARKER_INDENT, top_y,
                     column_width - MARKER_INDENT, font_size, line_height=BODY_LINE_HEIGHT, fill=BODY_COLOR,
@@ -673,6 +750,10 @@ def build_overlay_plan(
                     "caption_panel", area_left, top - area_pad_y, area_right, top + total + area_bottom_pad,
                     fill=PANEL_FILL, radius=22, stroke=PANEL_STROKE, line_width=2, keys=[[0.25, 1.0]],
                 ))
+                rects.append(_rect(
+                    "caption_top_bar", area_left + 24, top - area_pad_y, area_right - 24, top - area_pad_y + 5,
+                    fill=accent, radius=3, keys=[[0.25, 1.0]], extra={"sweep": True},
+                ))
             placements = []
             cursor_y = top
             for block in blocks:
@@ -683,6 +764,14 @@ def build_overlay_plan(
         for index, (row, block) in enumerate(zip(point_rows, blocks)):
             keys = _point_keys(index, len(blocks), times, duration)
             left, top_y = placements[index]
+            block_height = len(block) * font_size * BODY_LINE_HEIGHT
+            highlight_width = (column_width if orient == "columns" else content_width)
+            rects.append(_rect(
+                "point%d_highlight" % index,
+                left - 10, top_y - 6, left + highlight_width + 6, top_y + block_height + 6,
+                fill=accent_soft, radius=12, stroke=accent, line_width=1,
+                keys=_highlight_keys(keys),
+            ))
             texts.append(_text_item(
                 "point%d" % index, "point", row["text"], block, left + MARKER_INDENT, top_y, item_width,
                 font_size, line_height=BODY_LINE_HEIGHT, fill=BODY_COLOR, weight=750, keys=keys,
@@ -694,6 +783,16 @@ def build_overlay_plan(
                 "point%d_marker" % index, left, top_y + 6, left + 6, top_y + 6 + marker_height,
                 fill=accent, radius=3, keys=_marker_keys(keys),
             ))
+
+    # 安全區底緣進度光軌：讓整幕持續推進，消滅靜止投影片的呆板感。
+    rects.append(_rect(
+        "scene_progress_track", -900, SAFE_BOTTOM - 5, 900, SAFE_BOTTOM - 1,
+        fill="rgba(255,255,255,0.12)", radius=2, keys=[],
+    ))
+    rects.append(_rect(
+        "scene_progress_fill", -900, SAFE_BOTTOM - 5, 900, SAFE_BOTTOM - 1,
+        fill=accent, radius=2, keys=[], extra={"progressSweep": True},
+    ))
 
     for item in texts:
         bottom = item["y"] + item["height"] / 2.0
@@ -715,10 +814,17 @@ def build_overlay_plan(
         media_frame = {"x": center_x, "y": center_y, "width": width, "height": height,
                        "framed": width < CANVAS_WIDTH}
     return {
-        "version": 1,
+        "version": 2,
         "mode": mode,
         "composition": manual["position"] if manual else composition,
         "accent": accent,
+        "theme": palette,
+        "cinematicScrim": bool(
+            (manual and manual["full"]) or (not manual and composition in ("full_bleed", "inset"))
+        ),
+        "cornerBrackets": bool(
+            (manual and not manual["full"]) or (media_frame and media_frame["framed"])
+        ),
         "fadeSeconds": FADE_SECONDS,
         "titleFontSize": int(title_font),
         "timingSource": timing_source,

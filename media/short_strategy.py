@@ -2,6 +2,20 @@
 import re
 
 
+# 成片目標約 60 秒：重點摘要、最後 10 秒引導看正片，再接 3 秒無聲品牌片尾。
+SHORT_TARGET_SECONDS = 60.0
+SHORT_CTA_SECONDS = 10.0
+SHORT_BRAND_OUTRO_SECONDS = 3.0
+
+
+def short_highlight_budget(
+    target_seconds=SHORT_TARGET_SECONDS,
+    cta_seconds=SHORT_CTA_SECONDS,
+    outro_seconds=SHORT_BRAND_OUTRO_SECONDS,
+):
+    """重點摘要可用的口播秒數。最後 10 秒與品牌片尾不佔這段預算。"""
+    return max(12.0, float(target_seconds) - float(cta_seconds) - float(outro_seconds))
+
 
 def ensure_short_channel_stance(script, bitcoin_topic):
     """Ensure Bitcoin-led Shorts express the channel's long-term position without price promises."""
@@ -18,8 +32,12 @@ def ensure_short_channel_stance(script, bitcoin_topic):
     line = "男：本汪支持比特幣長期發展，也鼓勵理性長期持有；風險仍要看證據。"
     return (text + "\n" + line).strip() if text else line
 
-def build_short_beats(hook, conflict, context, call_to_action, *, total_duration=45.0):
-    """Build timed, non-overlapping visual beats for a short-form story."""
+def build_short_beats(hook, conflict, context, call_to_action, *, total_duration=60.0, cta_seconds=10.0):
+    """Build timed, non-overlapping visual beats for a short-form story.
+
+    一分鐘左右的成片，最後約 10 秒固定留給引導觀眾看正片。
+    短於 16 秒的測試片段仍平均分配，避免引導卡吃掉整個鉤子。
+    """
     candidates = [("hook", hook), ("conflict", conflict), ("context", context),
                   ("call_to_action", call_to_action)]
     beats, seen = [], set()
@@ -35,7 +53,25 @@ def build_short_beats(hook, conflict, context, call_to_action, *, total_duration
         beats.append({"role": role, "text": text})
     if not beats:
         return []
-    duration = max(4.0, float(total_duration or 45.0))
+    duration = max(4.0, float(total_duration or 60.0))
+    use_fixed_cta = (
+        beats[-1]["role"] == "call_to_action"
+        and len(beats) > 1
+        and duration >= 16.0
+    )
+    if use_fixed_cta:
+        minimum_body = 4.0 * (len(beats) - 1)
+        cta_len = min(float(cta_seconds), max(4.0, duration - minimum_body))
+        body = duration - cta_len
+        slot = body / (len(beats) - 1)
+        for index, beat in enumerate(beats[:-1]):
+            beat["start_seconds"] = round(index * slot, 3)
+            beat["end_seconds"] = round((index + 1) * slot, 3)
+            beat["delay_seconds"] = beat["start_seconds"]
+        beats[-1]["start_seconds"] = round(body, 3)
+        beats[-1]["end_seconds"] = round(duration, 3)
+        beats[-1]["delay_seconds"] = beats[-1]["start_seconds"]
+        return beats
     slot = duration / len(beats)
     for index, beat in enumerate(beats):
         beat["start_seconds"] = round(index * slot, 3)

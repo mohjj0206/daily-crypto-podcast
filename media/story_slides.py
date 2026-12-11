@@ -36,8 +36,9 @@ CINEMATIC_STORY_CSS = r"""
 .stage.has-broll::after {
   content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
   background:
-    linear-gradient(90deg,rgba(2,8,20,.82) 0%,rgba(2,8,20,.52) 42%,rgba(2,8,20,.08) 100%),
-    linear-gradient(0deg,rgba(2,8,20,.64) 0%,transparent 42%,rgba(2,8,20,.24) 100%);
+    linear-gradient(90deg,rgba(2,8,20,.86) 0%,rgba(2,8,20,.54) 44%,rgba(2,8,20,.10) 100%),
+    linear-gradient(0deg,rgba(2,8,20,.72) 0%,transparent 44%,rgba(2,8,20,.30) 100%),
+    radial-gradient(ellipse at center,transparent 58%,rgba(2,6,18,.42) 100%);
 }
 .stage.has-broll > .content,
 .stage.has-broll.broll-playing > .content,

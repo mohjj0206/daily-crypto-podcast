@@ -1371,9 +1371,25 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         output_size_bytes=assembly_result["output_size_bytes"],
     )
 
-    # Add subtle cues not only at slide cuts but also at meaningful reveal beats.
-    # Keep the number bounded and deduplicated by the shared audio mixer.
-    sfx_cue_times = list(slide_start_times.values())
+    # 依章節切換、敘事角色、重點揭示與主持人反應編排分層音效（whoosh／pop／impact／chime／riser）。
+    from media.audio import plan_episode_sfx_cues
+    from media.emotional_reactions import build_reaction_intervals
+
+    ordered_slide_numbers = sorted(slide_start_times)
+    daily_slide_starts = [slide_start_times[number] for number in ordered_slide_numbers]
+    daily_scene_roles = []
+    for number in ordered_slide_numbers:
+        planned_item = (
+            planned_slides[number - 1]
+            if planned_slides and 0 <= number - 1 < len(planned_slides)
+            else {}
+        )
+        daily_scene_roles.append(
+            (planned_item.get("visual_direction") or {}).get("narrative_role")
+            or planned_item.get("narrative_role")
+            or ""
+        )
+    daily_reveal_cues = []
     for slide_number, reveal_times in (slide_reveal_map or {}).items():
         try:
             slide_origin = float(slide_start_times.get(slide_number, 0.0))
@@ -1384,8 +1400,15 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                 cue = slide_origin + float(reveal_time)
             except (TypeError, ValueError):
                 continue
-            if cue > 0:
-                sfx_cue_times.append(cue)
+            if cue > slide_origin + 0.35:
+                daily_reveal_cues.append(cue)
+    daily_reactions_for_sfx = build_reaction_intervals(subtitle_timeline, speaker_intervals)
+    sfx_cue_times = plan_episode_sfx_cues(
+        daily_slide_starts,
+        reveal_cues=daily_reveal_cues,
+        scene_roles=daily_scene_roles,
+        reaction_intervals=daily_reactions_for_sfx,
+    )
 
     # 6–7. Daily 與 Mini Story 共用同一個主片最終合成／驗收核心。
     actual_video_duration = intro_video_duration + speech_elapsed + outro_pause + outro_duration

@@ -1,10 +1,48 @@
-"""共用音訊素材生成與人聲／墊音混音功能。"""
+"""共用音訊素材生成、分層音效編排與人聲／墊音混音功能。
+
+提供百萬級 YouTube 知識型影片常用的分層音效設計（全標準庫程式化合成，
+零外部版權風險，並支援以 assets/audio/custom_sfx_<kind>.mp3 自訂覆蓋）：
+- whoosh：章節與畫面切換的空氣掃動轉場音
+- pop：重點卡片與逐句要點進場的清脆提示音
+- impact：開場鉤子、危機衝突、數據衝擊與驚訝反應的低頻撞擊音
+- chime：核心結論與論點驗證成功的晶亮收束音
+- riser：反方轉折前的短張力預告拉升音
+- transition：相容舊版雙音轉場提示音
+"""
 
 import math
 import os
 import struct
 import subprocess
 import wave
+
+
+SFX_DEFAULT_GAINS = {
+    "whoosh": 0.115,
+    "pop": 0.075,
+    "impact": 0.155,
+    "chime": 0.095,
+    "riser": 0.085,
+    "transition": 0.090,
+}
+
+SFX_PRIORITIES = {
+    "impact": 5,
+    "whoosh": 4,
+    "chime": 3,
+    "riser": 2,
+    "transition": 2,
+    "pop": 1,
+}
+
+SFX_FILENAMES = {
+    "whoosh": "sfx_whoosh.wav",
+    "pop": "sfx_pop.wav",
+    "impact": "sfx_impact.wav",
+    "chime": "sfx_chime.wav",
+    "riser": "sfx_riser.wav",
+    "transition": "sfx_transition.wav",
+}
 
 
 def _write_pcm_wav(path, samples, rate):
@@ -15,92 +53,362 @@ def _write_pcm_wav(path, samples, rate):
         handle.setframerate(rate)
         frames = bytearray()
         for sample in samples:
-            clipped = max(-1.0, min(1.0, sample))
+            clipped = max(-1.0, min(1.0, float(sample)))
             frames.extend(struct.pack("<h", int(clipped * 32767)))
         handle.writeframes(frames)
 
 
 def _ambient_pad_samples():
+    """柔和低頻溫暖墊音，帶緩慢呼吸與五度和聲，襯托口播不搶人聲。"""
     rate = 22050
     seconds = 16
     count = rate * seconds
-    tones = ((98.0, 0.22), (123.0, 0.14), (147.0, 0.09), (196.0, 0.04))
+    tones = (
+        (98.0, 0.20),
+        (123.47, 0.12),
+        (146.83, 0.10),
+        (196.0, 0.055),
+        (293.66, 0.025),
+    )
     samples = []
     for index in range(count):
         moment = index / rate
-        tremolo = 0.84 + 0.16 * math.sin(2 * math.pi * 0.125 * moment)
+        breath = 0.82 + 0.18 * math.sin(2 * math.pi * 0.125 * moment)
+        shimmer = 0.92 + 0.08 * math.sin(2 * math.pi * 0.5 * moment)
         value = 0.0
         for frequency, gain in tones:
             value += gain * math.sin(2 * math.pi * frequency * moment)
-        samples.append(value * tremolo * 0.5)
+        samples.append(value * breath * shimmer * 0.48)
     return samples, rate
 
 
 def _chime_samples():
+    """晶亮雙音和弦提示音，適合核心結論與論點獲得驗證的瞬間。"""
     rate = 44100
-    seconds = 0.35
+    seconds = 0.42
     count = int(rate * seconds)
     samples = []
     for index in range(count):
         moment = index / rate
-        first = math.sin(2 * math.pi * 740.0 * moment) * math.exp(-11 * moment)
-        second_t = max(0.0, moment - 0.12)
-        second = math.sin(2 * math.pi * 988.0 * moment) * math.exp(-10 * second_t) * (1 if moment >= 0.12 else 0)
-        samples.append((first * 0.45 + second * 0.28) * 0.7)
+        attack = min(1.0, moment / 0.008)
+        first = (
+            math.sin(2 * math.pi * 740.0 * moment) * 0.72
+            + math.sin(2 * math.pi * 1480.0 * moment) * 0.18
+        ) * math.exp(-9.5 * moment)
+        second_t = max(0.0, moment - 0.105)
+        second_env = math.exp(-8.5 * second_t) * min(1.0, second_t / 0.008) if moment >= 0.105 else 0.0
+        second = (
+            math.sin(2 * math.pi * 987.77 * moment) * 0.75
+            + math.sin(2 * math.pi * 1975.53 * moment) * 0.20
+        ) * second_env
+        samples.append((first * 0.44 + second * 0.34) * attack * 0.72)
     return samples, rate
 
 
-def ensure_broadcast_audio():
-    """缺少內建音檔時用標準庫生成。自訂 mp3 優先。"""
-    folder = os.path.join("assets", "audio")
+def _whoosh_samples():
+    """電影感空氣掃動轉場音效，讓換幕自然流暢、取代單調叮咚。"""
+    rate = 44100
+    seconds = 0.42
+    count = int(rate * seconds)
+    samples = []
+    state = 0x5A17C391
+    low1 = 0.0
+    low2 = 0.0
+    for index in range(count):
+        moment = index / rate
+        progress = moment / seconds
+        # 確定性線性同餘噪聲，保證每次產出完全一致。
+        state = (1664525 * state + 1013904223) & 0xFFFFFFFF
+        noise = (state / 2147483648.0) - 1.0
+        # 先升後降的鐘形包絡，中段 0.42 處最強。
+        envelope = math.sin(math.pi * progress) ** 1.55
+        cutoff = 0.04 + 0.24 * math.sin(math.pi * progress)
+        low1 += cutoff * (noise - low1)
+        low2 += (cutoff * 0.35) * (low1 - low2)
+        band = low1 - low2
+        sub_sweep = math.sin(2 * math.pi * (95.0 + 75.0 * progress) * moment) * 0.18
+        samples.append((band * 1.45 + sub_sweep) * envelope * 0.78)
+    return samples, rate
+
+
+def _pop_samples():
+    """清脆短促的重點進場彈跳音，讓卡片與要點出現有明確節拍感。"""
+    rate = 44100
+    seconds = 0.14
+    count = int(rate * seconds)
+    samples = []
+    phase = 0.0
+    for index in range(count):
+        moment = index / rate
+        progress = moment / seconds
+        freq = 440.0 + 520.0 * (1.0 - math.exp(-16.0 * progress))
+        phase += 2 * math.pi * freq / rate
+        attack = min(1.0, moment / 0.004)
+        decay = math.exp(-26.0 * moment)
+        overtone = 0.24 * math.sin(2.0 * phase)
+        samples.append((math.sin(phase) + overtone) * attack * decay * 0.65)
+    return samples, rate
+
+
+def _impact_samples():
+    """低頻電影撞擊音（Sub-Drop），用於破題鉤子、風險警訊與反轉高潮。"""
+    rate = 44100
+    seconds = 0.65
+    count = int(rate * seconds)
+    samples = []
+    phase = 0.0
+    state = 0x1B873593
+    transient_lp = 0.0
+    for index in range(count):
+        moment = index / rate
+        freq = 36.0 + 62.0 * math.exp(-7.5 * moment)
+        phase += 2 * math.pi * freq / rate
+        attack = min(1.0, moment / 0.006)
+        sub_env = math.exp(-4.6 * moment)
+        sub = (math.sin(phase) * 0.85 + math.sin(2.0 * phase) * 0.22) * sub_env
+
+        state = (1664525 * state + 1013904223) & 0xFFFFFFFF
+        noise = (state / 2147483648.0) - 1.0
+        transient_lp += 0.22 * (noise - transient_lp)
+        punch = transient_lp * math.exp(-38.0 * moment) * 0.55
+        samples.append((sub + punch) * attack * 0.86)
+    return samples, rate
+
+
+def _riser_samples():
+    """短張力上行拉升音，放在反方轉折或關鍵揭曉之前製造期待感。"""
+    rate = 44100
+    seconds = 0.55
+    count = int(rate * seconds)
+    samples = []
+    phase = 0.0
+    state = 0x9E3779B9
+    filtered = 0.0
+    for index in range(count):
+        moment = index / rate
+        progress = moment / seconds
+        freq = 210.0 + 340.0 * (progress ** 1.8)
+        phase += 2 * math.pi * freq / rate
+        state = (1664525 * state + 1013904223) & 0xFFFFFFFF
+        noise = (state / 2147483648.0) - 1.0
+        filtered += (0.04 + 0.22 * progress) * (noise - filtered)
+        fade_out = 1.0 if progress < 0.92 else max(0.0, (1.0 - progress) / 0.08)
+        envelope = (progress ** 1.6) * fade_out
+        samples.append((math.sin(phase) * 0.35 + filtered * 0.95) * envelope * 0.65)
+    return samples, rate
+
+
+_SFX_GENERATORS = {
+    "whoosh": _whoosh_samples,
+    "pop": _pop_samples,
+    "impact": _impact_samples,
+    "chime": _chime_samples,
+    "riser": _riser_samples,
+    "transition": _chime_samples,
+}
+
+
+def ensure_sfx_bank(folder=None):
+    """確保墊音與 6 種分層音效皆可使用；同目錄若有 custom_*.mp3 則優先採用。"""
+    folder = folder or os.path.join("assets", "audio")
     os.makedirs(folder, exist_ok=True)
+    bank = {}
     bgm_path = os.path.join(folder, "bgm_ambient.wav")
-    sfx_path = os.path.join(folder, "sfx_transition.wav")
     custom_bgm = os.path.join(folder, "custom_bgm.mp3")
-    custom_sfx = os.path.join(folder, "custom_sfx.mp3")
     if not os.path.exists(bgm_path):
         samples, rate = _ambient_pad_samples()
         _write_pcm_wav(bgm_path, samples, rate)
         print(f"已生成內建環境墊音 {bgm_path}")
-    if not os.path.exists(sfx_path):
-        samples, rate = _chime_samples()
-        _write_pcm_wav(sfx_path, samples, rate)
-        print(f"已生成內建轉場提示音 {sfx_path}")
-    return (
-        custom_bgm if os.path.exists(custom_bgm) else bgm_path,
-        custom_sfx if os.path.exists(custom_sfx) else sfx_path,
-    )
+    bank["bgm"] = custom_bgm if os.path.exists(custom_bgm) else bgm_path
+
+    for kind, filename in SFX_FILENAMES.items():
+        path = os.path.join(folder, filename)
+        if not os.path.exists(path):
+            samples, rate = _SFX_GENERATORS[kind]()
+            _write_pcm_wav(path, samples, rate)
+            print(f"已生成內建音效（{kind}）{path}")
+        custom_kind = os.path.join(folder, f"custom_sfx_{kind}.mp3")
+        custom_legacy = os.path.join(folder, "custom_sfx.mp3")
+        if os.path.exists(custom_kind):
+            bank[kind] = custom_kind
+        elif kind == "transition" and os.path.exists(custom_legacy):
+            bank[kind] = custom_legacy
+        else:
+            bank[kind] = path
+    return bank
 
 
-def mix_voice_with_bed(speech_path, output_path, transition_times):
-    """人聲維持原音量，墊音約 -28dB，轉場提示音約 -18dB。"""
-    bgm_path, sfx_path = ensure_broadcast_audio()
-    stamps = []
-    for raw in transition_times or []:
+def ensure_broadcast_audio():
+    """缺少內建音檔時用標準庫生成。自訂 mp3 優先。"""
+    bank = ensure_sfx_bank()
+    return bank["bgm"], bank["transition"]
+
+
+def normalize_sfx_cues(
+    raw_cues,
+    *,
+    default_kind="whoosh",
+    max_cues=72,
+    min_gap=0.35,
+    pop_min_gap=1.6,
+):
+    """標準化並去重音效時間軸：高優先級音效保留，避免同秒內多音打架。
+
+    接受三種格式：
+    - float / int：時間秒數（自動套用 default_kind）
+    - (time, kind) 或 (time, kind, gain)
+    - {"time": t, "kind": "whoosh"|"pop"|"impact"|"chime"|"riser"|"transition", "gain": ...}
+    """
+    parsed = []
+    for raw in raw_cues or []:
+        kind = default_kind
+        gain = None
+        if isinstance(raw, dict):
+            stamp = raw.get("time", raw.get("at", raw.get("start")))
+            kind = str(raw.get("kind") or default_kind).strip().lower()
+            gain = raw.get("gain")
+        elif isinstance(raw, (tuple, list)) and len(raw) >= 2:
+            stamp = raw[0]
+            kind = str(raw[1] or default_kind).strip().lower()
+            if len(raw) >= 3:
+                gain = raw[2]
+        else:
+            stamp = raw
         try:
-            stamp = float(raw)
+            moment = float(stamp)
         except (TypeError, ValueError):
             continue
-        if stamp < 0.05 or any(abs(stamp - old) < 0.25 for old in stamps):
+        if not math.isfinite(moment) or moment < 0.05:
             continue
-        stamps.append(stamp)
-    stamps = stamps[:40]
-    command = ["ffmpeg", "-y", "-i", speech_path, "-stream_loop", "-1", "-i", bgm_path]
-    for _stamp in stamps:
-        command.extend(["-i", sfx_path])
+        if kind not in SFX_DEFAULT_GAINS:
+            kind = default_kind if default_kind in SFX_DEFAULT_GAINS else "whoosh"
+        try:
+            resolved_gain = float(gain) if gain is not None else SFX_DEFAULT_GAINS[kind]
+        except (TypeError, ValueError):
+            resolved_gain = SFX_DEFAULT_GAINS[kind]
+        resolved_gain = max(0.01, min(0.35, resolved_gain))
+        parsed.append({
+            "time": round(moment, 3),
+            "kind": kind,
+            "gain": round(resolved_gain, 4),
+            "priority": SFX_PRIORITIES.get(kind, 1),
+        })
+
+    # 先以優先級由高到低篩選，確保 impact / whoosh 不會被早幾十毫秒的 pop 擠掉。
+    parsed.sort(key=lambda item: (-item["priority"], item["time"]))
+    accepted = []
+    for cue in parsed:
+        if any(abs(cue["time"] - kept["time"]) < min_gap for kept in accepted):
+            continue
+        if cue["kind"] == "pop" and any(
+            kept["kind"] == "pop" and abs(cue["time"] - kept["time"]) < pop_min_gap
+            for kept in accepted
+        ):
+            continue
+        accepted.append(cue)
+        if len(accepted) >= int(max_cues):
+            break
+
+    accepted.sort(key=lambda item: item["time"])
+    return [
+        {"time": item["time"], "kind": item["kind"], "gain": item["gain"]}
+        for item in accepted
+    ]
+
+
+def plan_episode_sfx_cues(
+    slide_starts,
+    *,
+    reveal_cues=None,
+    scene_roles=None,
+    reaction_intervals=None,
+    max_cues=72,
+):
+    """依章節切換、敘事角色、重點揭曉與主持人反應編排分層音效時間軸。"""
+    cues = []
+    roles = list(scene_roles or [])
+    for index, raw_start in enumerate(slide_starts or []):
+        try:
+            moment = float(raw_start)
+        except (TypeError, ValueError):
+            continue
+        if not math.isfinite(moment) or moment < 0.05:
+            continue
+        role = str(roles[index] if index < len(roles) else "").strip().lower()
+        if role in ("hook", "tension", "counterpoint"):
+            if role in ("tension", "counterpoint") and moment >= 1.2:
+                cues.append({"time": moment - 0.52, "kind": "riser"})
+            cues.append({"time": moment, "kind": "impact"})
+        elif role == "payoff":
+            cues.append({"time": moment, "kind": "chime"})
+        else:
+            cues.append({"time": moment, "kind": "whoosh"})
+
+    for raw_reveal in reveal_cues or []:
+        try:
+            moment = float(raw_reveal)
+        except (TypeError, ValueError):
+            continue
+        if math.isfinite(moment) and moment >= 0.2:
+            cues.append({"time": moment, "kind": "pop"})
+
+    reactions = reaction_intervals if isinstance(reaction_intervals, dict) else {}
+    for speaker in ("cat", "dog"):
+        for event in reactions.get(speaker) or []:
+            if isinstance(event, dict) and event.get("start") is not None:
+                cues.append({"time": event["start"], "kind": "impact"})
+    for event in reactions.get("cat_nod_smug") or []:
+        if isinstance(event, dict) and event.get("start") is not None:
+            cues.append({"time": event["start"], "kind": "chime"})
+
+    return normalize_sfx_cues(cues, default_kind="whoosh", max_cues=max_cues)
+
+
+def build_mix_voice_command(speech_path, output_path, transition_times, *, audio_folder=None):
+    """建立人聲、環境墊音與多層次分類音效的 FFmpeg 混音指令。"""
+    bank = ensure_sfx_bank(folder=audio_folder)
+    legacy_custom = os.path.exists(os.path.join(audio_folder or os.path.join("assets", "audio"), "custom_sfx.mp3"))
+    default_kind = "transition" if legacy_custom else "whoosh"
+    cues = normalize_sfx_cues(transition_times, default_kind=default_kind)
+
+    command = ["ffmpeg", "-y", "-i", speech_path, "-stream_loop", "-1", "-i", bank["bgm"]]
     filters = [
         "[0:a]aformat=sample_rates=44100:channel_layouts=stereo[speech]",
         "[1:a]volume=0.0398,aformat=sample_rates=44100:channel_layouts=stereo[bgm]",
     ]
     labels = ["[speech]", "[bgm]"]
-    for index, stamp in enumerate(stamps):
-        delay = int(round(stamp * 1000))
-        filters.append(
-            f"[{index + 2}:a]volume=0.0794,adelay={delay}|{delay},"
-            "aformat=sample_rates=44100:channel_layouts=stereo"
-            f"[sfx{index}]"
-        )
-        labels.append(f"[sfx{index}]")
+
+    # 每種音效只掛載一次 FFmpeg 輸入，再用 asplit 分流到各時間點，大幅降低開檔數與記憶體消耗。
+    cues_by_kind = {}
+    for cue in cues:
+        cues_by_kind.setdefault(cue["kind"], []).append(cue)
+
+    input_index = 2
+    sfx_counter = 0
+    for kind, group in cues_by_kind.items():
+        command.extend(["-i", bank[kind]])
+        if len(group) == 1:
+            split_labels = [f"{kind}_src0"]
+            filters.append(
+                f"[{input_index}:a]aformat=sample_rates=44100:channel_layouts=stereo[{split_labels[0]}]"
+            )
+        else:
+            split_labels = [f"{kind}_src{idx}" for idx in range(len(group))]
+            outputs = "".join(f"[{name}]" for name in split_labels)
+            filters.append(
+                f"[{input_index}:a]aformat=sample_rates=44100:channel_layouts=stereo,"
+                f"asplit={len(group)}{outputs}"
+            )
+        for src_label, cue in zip(split_labels, group):
+            delay = int(round(cue["time"] * 1000))
+            out_label = f"sfx{sfx_counter}"
+            filters.append(
+                f"[{src_label}]volume={cue['gain']:.4f},adelay={delay}|{delay}[{out_label}]"
+            )
+            labels.append(f"[{out_label}]")
+            sfx_counter += 1
+        input_index += 1
+
     filters.append(
         "".join(labels)
         + f"amix=inputs={len(labels)}:duration=first:normalize=0:dropout_transition=0[mix]"
@@ -111,5 +419,15 @@ def mix_voice_with_bed(speech_path, output_path, transition_times):
         "-c:a", "libmp3lame", "-b:a", "192k",
         output_path,
     ])
+    return command, cues
+
+
+def mix_voice_with_bed(speech_path, output_path, transition_times):
+    """人聲維持原音量，墊音約 -28dB，並依節拍混入多層次轉場／重點／衝擊音效。"""
+    command, cues = build_mix_voice_command(speech_path, output_path, transition_times)
     subprocess.run(command, check=True)
-    print(f"已混入墊音與 {len(stamps)} 個轉場提示音：{output_path}")
+    kind_counts = {}
+    for cue in cues:
+        kind_counts[cue["kind"]] = kind_counts.get(cue["kind"], 0) + 1
+    summary = "、".join(f"{kind}×{count}" for kind, count in sorted(kind_counts.items())) or "0"
+    print(f"已混入墊音與 {len(cues)} 個分層音效（{summary}）：{output_path}")

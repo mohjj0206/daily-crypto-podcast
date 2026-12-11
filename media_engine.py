@@ -4,7 +4,7 @@ from PIL import Image, ImageDraw, ImageFont
 from opencc import OpenCC
 from playwright.sync_api import sync_playwright
 
-from media.audio import mix_voice_with_bed
+from media.audio import mix_voice_with_bed, plan_episode_sfx_cues
 
 from media.timeline import (
     calculate_slide_durations,

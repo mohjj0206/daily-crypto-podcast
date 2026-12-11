@@ -89,13 +89,19 @@ from scripts.story_research import (
 )
 
 from media.timeline import (NarrationTimeline, append_speaker_interval, rebase_speaker_intervals, distribute_reveal_timestamps as _distribute_reveal_impl)
+from media.audio import plan_episode_sfx_cues
 from media.production_core import ProductionCore
 from media.production_plan import ProductionPlan
 from media.short_output import finalize_short_output
 from media.browser_capture import BrowserVideoCapture
 from media.episode_assembly import assemble_episode_segments
 from media.broll_policy import format_broll_attribution
-from media.shorts_layout import SHORTS_SUBTITLE_BASELINE_RATIO, shorts_subtitle_baseline_y
+from media.shorts_layout import (
+    SHORTS_SUBTITLE_BASELINE_RATIO,
+    shorts_subtitle_baseline_y,
+    wrap_short_display_lines,
+)
+from media.short_strategy import SHORT_CTA_SECONDS, short_highlight_budget
 from media.story_subtitles import (
     build_ass as _build_story_ass_impl,
     clean_subtitle_text as _clean_story_subtitle_impl,
@@ -1723,7 +1729,27 @@ def render_main_story(story, production_core=None):
     )
     _ensure_nonempty_file("story_base.mp4", "主片底片")
     _ensure_nonempty_file(ass_path, "字幕檔")
-    transition_times = [item["start"] for item in page_data[1:]]
+    # 依換幕敘事角色、頁內重點揭示與主持人情緒反應自動編排分層音效（whoosh／pop／impact／chime／riser）。
+    story_slide_starts = [item["start"] for item in page_data[1:]]
+    story_scene_roles = [
+        (
+            ((item.get("page") or {}).get("visual_direction") or {}).get("narrative_role")
+            or (item.get("page") or {}).get("narrative_role")
+            or ""
+        )
+        for item in page_data[1:]
+    ]
+    story_reveal_cues = [
+        float(item["start"]) + float(offset)
+        for item in page_data
+        for offset in (item.get("reveal") or [])
+        if float(offset) > 0.35
+    ]
+    transition_times = plan_episode_sfx_cues(
+        story_slide_starts,
+        reveal_cues=story_reveal_cues,
+        scene_roles=story_scene_roles,
+    )
     mixed = "story_mixed.mp3"
     # Story page clips end at the final TTS boundary; unlike Daily's last slide,
     # this renderer starts the outro immediately, so the encoded video is speech + outro.
@@ -1837,8 +1863,17 @@ def create_thumbnail(story, production_core=None):
         title_y += title_line_height
     image.save("story_thumb.jpg", "JPEG", quality=92)
 # ── Shorts 直式精華（9:16） ──────────────────────────────
+def _short_display_html(text, max_units, max_lines):
+    """先依專名斷行，再交給瀏覽器；禁止 anywhere 把最後一個字拆出去。"""
+    parts = wrap_short_display_lines(text, max_units, max_lines=max_lines)
+    return "<br>".join(html.escape(part) for part in parts)
+
+
 def _short_html(page, reveal_seconds, broll_path=None, coin_context='', *, is_last=False, cta_delay=0.0):
-    big = html.escape(page["big"])
+    title_lines = wrap_short_display_lines(page.get("big") or "", 7, max_lines=3)
+    title_size = {1: 76, 2: 64, 3: 52}.get(len(title_lines), 52)
+    big = _short_display_html(page.get("big") or "", 7, 3)
+    kicker = html.escape(str(page.get("kicker") or ("接著看正片" if is_last else "本集重點")))
     coin_context_text = " ".join([str(page.get("big") or ""), " ".join(page.get("lines") or [])])
     coin_badges = build_coin_badges_html(coin_context_text, fallback_text=coin_context)
     dialogue = page.get("dialogue") or []
@@ -1848,25 +1883,23 @@ def _short_html(page, reveal_seconds, broll_path=None, coin_context='', *, is_la
             spoken_texts.append(str(item.get("text") or ""))
         elif isinstance(item, (list, tuple)) and len(item) > 1:
             spoken_texts.append(str(item[1] or ""))
-    spoken_keys = [
+    spoken_keys = {
         "".join(ch.casefold() for ch in value if ch.isalnum())
         for value in spoken_texts if value.strip()
-    ]
+    }
     visual_lines = []
     for line in dedupe_slide_lines(page.get("big"), page.get("lines") or []):
         key = "".join(ch.casefold() for ch in line if ch.isalnum())
-        if len(key) >= 8 and any(
-            key in spoken or spoken in key
-            for spoken in spoken_keys if len(spoken) >= 8
-        ):
+        # 只拿掉與口播完全相同的卡，避免重點句被字幕整段藏掉。
+        if key and key in spoken_keys:
             continue
         visual_lines.append(line)
     line_markup = "".join(
-        f'<div class="line">{html.escape(ln)}</div>' for ln in visual_lines
+        f'<div class="line">{_short_display_html(ln, 12, 3)}</div>' for ln in visual_lines
     )
     cta_markup = (
         f'<div class="short-cta" style="animation-delay:{max(0.0, float(cta_delay)):.2f}s">'
-        '<span>想看完整分析？</span><strong>觀看完整版・追蹤訂閱《幣看深潛》</strong></div>'
+        '<span>想看完整分析？</span><strong>觀看正片完整版・追蹤訂閱《幣看深潛》</strong></div>'
         if is_last else ""
     )
     reveal_json = json.dumps([round(x, 3) for x in reveal_seconds])
@@ -1877,36 +1910,36 @@ def _short_html(page, reveal_seconds, broll_path=None, coin_context='', *, is_la
 html,body{{margin:0;width:{SW}px;height:{SH}px;overflow:hidden;background:#05070f;
 font-family:"Noto Sans CJK TC","Microsoft JhengHei",sans-serif;}}
 .stage{{position:relative;width:100%;height:100%;
-background:radial-gradient(120% 90% at 50% 20%,#0d1830 0%,#0a1122 45%,#05070f 100%);}}
+background:radial-gradient(120% 90% at 50% 18%,#12305a 0%,#0a1122 42%,#05070f 100%);}}
 .stage::before{{content:'';position:absolute;inset:-18%;z-index:1;pointer-events:none;background:radial-gradient(circle at 18% 25%,rgba(56,189,248,.28),transparent 34%),radial-gradient(circle at 82% 76%,rgba(167,139,250,.24),transparent 38%);animation:ambientDrift 7s ease-in-out infinite alternate;}}
 @keyframes ambientDrift{{from{{transform:translate3d(-5%,2%,0) scale(1);}}to{{transform:translate3d(5%,-4%,0) scale(1.12);}}}}
-.coin-dock{{position:absolute;top:110px;left:0;right:0;z-index:5;display:flex;justify-content:center;gap:18px;align-items:center;}}
+.coin-dock{{position:absolute;top:48px;left:0;right:0;z-index:5;display:flex;justify-content:center;gap:18px;align-items:center;}}
 .coin-badge{{display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff;font-size:22px;font-weight:900;text-shadow:0 2px 10px rgba(0,0,0,.95);}}
 .coin-badge img{{width:94px;height:94px;object-fit:contain;filter:drop-shadow(0 3px 12px rgba(0,0,0,.6));}}
- .broll{{position:absolute;inset:0 0 auto;width:100%;height:80%;object-fit:cover;z-index:2;opacity:1;
+ .broll{{position:absolute;inset:0 0 auto;width:100%;height:72%;object-fit:cover;z-index:2;opacity:1;
 animation:none;}}
 .dark-mask{{display:none;}}
-.center{{position:absolute;left:4%;top:38%;transform:translateY(-50%);width:92%;text-align:center;z-index:3;}}
-.stage.has-broll .center{{animation:none !important;}}
+/* 文字停在上方 70%。下方留給字幕與主持人，避免卡字壓到頭像。 */
+.copy{{position:absolute;left:52px;right:52px;top:220px;bottom:31%;z-index:4;display:flex;flex-direction:column;justify-content:center;gap:22px;text-align:center;}}
+.stage.has-broll .copy{{animation:none !important;}}
 @keyframes storyShortBroll{{0%,68%,94%,100%{{opacity:0;}}72%,90%{{opacity:1;}}}}
 @keyframes storyShortSlide{{0%,68%,94%,100%{{opacity:1;}}72%,90%{{opacity:0;}}}}
-/* Shorts 採影片持續播放，資訊卡只作為前景疊圖。 */
 .broll{{opacity:1;animation:none;transition:opacity .65s ease;}}
-.stage.has-broll .center{{animation:none !important;}}
-.big{{color:#fbbf24;font-size:88px;font-weight:900;line-height:1.12;margin-bottom:70px;max-width:100%;overflow-wrap:anywhere;white-space:normal;
-text-shadow:0 6px 40px rgba(251,191,36,.45);animation:none !important;opacity:1 !important;transform:none !important;}}
-.lines{{display:flex;flex-direction:column;gap:46px;align-items:center;}}
-.line{{font-size:62px;font-weight:800;color:#5b6675;opacity:0;visibility:hidden;max-width:100%;overflow-wrap:anywhere;text-align:center;padding:12px 20px;border:1px solid rgba(255,255,255,.18);border-radius:18px;background:rgba(5,13,27,.62);
-transition:color .35s,opacity .35s,text-shadow .35s,transform .35s;}}
-.line.active{{color:#fff;opacity:1;visibility:visible;transform:scale(1.05);
-text-shadow:0 0 26px rgba(251,191,36,.75),0 0 54px rgba(251,191,36,.4);}}
-.line.done{{color:#d2dbe8;opacity:.72;visibility:visible;transform:none;}}
-.short-cta{{position:absolute;left:6%;right:6%;bottom:22%;z-index:6;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 20px;border:1px solid rgba(251,191,36,.75);border-radius:20px;background:rgba(3,10,24,.94);color:#fff;text-align:center;opacity:0;animation:shortCtaIn .45s ease forwards;}}
+.kicker{{color:#7dd3fc;font-size:28px;font-weight:900;letter-spacing:8px;text-shadow:0 2px 12px rgba(0,0,0,.9);}}
+.big{{color:#fbbf24;font-size:{title_size}px;font-weight:900;line-height:1.18;max-width:100%;word-break:keep-all;overflow-wrap:normal;line-break:strict;white-space:normal;
+text-shadow:0 6px 28px rgba(251,191,36,.55);animation:none !important;opacity:1 !important;transform:none !important;}}
+.lines{{display:flex;flex-direction:column;gap:18px;align-items:stretch;}}
+.line{{font-size:40px;font-weight:800;color:#f8fafc;opacity:0;visibility:hidden;max-width:100%;min-height:112px;box-sizing:border-box;word-break:keep-all;overflow-wrap:normal;line-break:strict;text-align:left;line-height:1.35;padding:22px 26px 22px 28px;border:1px solid rgba(125,211,252,.4);border-left:8px solid #38bdf8;border-radius:18px;background:rgba(4,12,26,.9);box-shadow:0 16px 36px rgba(0,0,0,.35);
+transition:opacity .35s,transform .35s,border-color .35s,box-shadow .35s;}}
+.line.active{{opacity:1;visibility:visible;transform:translateY(0);border-left-color:#fbbf24;border-color:rgba(251,191,36,.85);
+box-shadow:0 0 32px rgba(251,191,36,.28),0 16px 36px rgba(0,0,0,.4);}}
+.line.done{{color:#f8fafc;opacity:1;visibility:visible;transform:none;border-left-color:#38bdf8;}}
+.short-cta{{position:relative;z-index:6;display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 22px;border:2px solid rgba(251,191,36,.9);border-radius:20px;background:rgba(3,10,24,.94);color:#fff;text-align:center;opacity:0;animation:shortCtaIn .45s ease forwards;box-shadow:0 0 36px rgba(251,191,36,.22);}}
 .short-cta span{{font-size:30px;font-weight:800;color:#dbeafe;}}
-.short-cta strong{{font-size:38px;font-weight:900;color:#fbbf24;}}
+.short-cta strong{{font-size:36px;font-weight:900;color:#fbbf24;line-height:1.25;word-break:keep-all;}}
 @keyframes shortCtaIn{{to{{opacity:1;transform:translateY(0);}}}}
-</style></head><body><div class="stage{' has-broll' if broll_path and os.path.exists(broll_path) else ''}" style="--broll-cycle:{min(18.0, max(8.0, float(reveal_seconds[-1] if reveal_seconds else 18.0))):.3f}s;">{broll_markup}{coin_badges}<div class="center">
-<div class="big">{big}</div><div class="lines">{line_markup}</div></div>{cta_markup}</div>
+</style></head><body><div class="stage{' has-broll' if broll_path and os.path.exists(broll_path) else ''}" style="--broll-cycle:{min(18.0, max(8.0, float(reveal_seconds[-1] if reveal_seconds else 18.0))):.3f}s;">{broll_markup}{coin_badges}<div class="copy">
+<div class="kicker">{kicker}</div><div class="big">{big}</div><div class="lines">{line_markup}</div>{cta_markup}</div></div>
 <script>(function(){{
 const nodes=[].slice.call(document.querySelectorAll(".line"));const times={reveal_json};
 let start=null;
@@ -2000,6 +2033,206 @@ def _select_minimal_short_story_pages(all_pages, max_duration=172.0):
     return selected
 
 
+def _short_sentence(text, limit=42):
+    """把重點收成一句順口的摘要，不在詞中間硬切。"""
+    cleaned = re.sub(r"\s+", " ", str(text or "")).strip("，。；、 ")
+    if not cleaned:
+        return ""
+    if len(cleaned) > limit:
+        cut = cleaned[:limit]
+        for mark in ("。", "！", "？", "，", "、", "；"):
+            position = cut.rfind(mark)
+            if position >= 12:
+                cut = cut[:position]
+                break
+        cleaned = cut.rstrip("，、；：")
+    if cleaned[-1:] not in "。！？":
+        cleaned += "。"
+    return cleaned
+
+
+def _story_short_claims(story, pages):
+    titles, claims = [], []
+    for slide in list((story or {}).get("slides") or []):
+        big = re.sub(r"\s+", "", str(slide.get("big") or "")).strip()
+        if big and big not in titles:
+            titles.append(big)
+        for line in slide.get("lines") or []:
+            claim = re.sub(r"\s+", " ", str(line or "")).strip()
+            if claim and claim not in claims:
+                claims.append(claim)
+    if not titles or not claims:
+        for page in pages or []:
+            payload = page.get("page") or {}
+            big = re.sub(r"\s+", "", str(payload.get("big") or "")).strip()
+            if big and big not in titles:
+                titles.append(big)
+            for line in payload.get("lines") or []:
+                claim = re.sub(r"\s+", " ", str(line or "")).strip()
+                if claim and claim not in claims:
+                    claims.append(claim)
+    topic = re.sub(r"\s+", "", str((story or {}).get("topic_title") or "")).strip()
+    return topic, titles, claims
+
+
+STORY_SHORT_CTA_DIALOGUE = (
+    ("女", "想看完整推演，請觀看今天這集正片。"),
+    ("男", "證據、限制和後續都在正片。回到頻道，把完整版看完。"),
+)
+
+
+def compose_story_short_dialogue(story, pages, *, char_budget=220):
+    """把整集收成一段順的雙人摘要，而不是從長片中間截一段。"""
+    topic, titles, claims = _story_short_claims(story, pages)
+    hook = titles[0] if titles else (topic or "這集的核心問題")
+    lines = []
+
+    def add(role, text):
+        sentence = _short_sentence(text, 42)
+        if not sentence:
+            return False
+        used = sum(len(item[1]) for item in lines)
+        if used + len(sentence) > int(char_budget):
+            return False
+        lines.append((role, sentence))
+        return True
+
+    add("男", f"今天只記一件事，{hook}")
+    if topic and topic != hook:
+        add("女", f"正片要一起回答的是，{topic}")
+    else:
+        add("女", "先看畫面上的證據，再判斷這件事現在重不重要")
+    role = "男"
+    endings = ("這是要拆開的矛盾", "先別說成已經發生", "還要看證據夠不夠")
+    for index, claim in enumerate(claims):
+        # 口播多一個收束，畫面卡才不會被當成同一句字幕而藏起來。
+        spoken = f"{claim.rstrip('。！？')}，{endings[index % len(endings)]}"
+        if not add(role, spoken):
+            break
+        role = "女" if role == "男" else "男"
+        if len(lines) >= 6:
+            break
+    for filler in (
+        "先把矛盾講清楚，再決定這件事現在要不要行動",
+        "短片只留結論，過程和反證都留在今天的正片",
+        "威脅要看的是準備時間，不是今天已經被破解",
+        "簽章、演算法和量子電腦的門檻要放在一起看",
+    ):
+        if sum(len(item[1]) for item in lines) >= 200:
+            break
+        if not add(role, filler):
+            break
+        role = "女" if role == "男" else "男"
+    roles = {item[0] for item in lines}
+    if "女" not in roles:
+        add("女", "先把證據看完，再決定這件事重不重要")
+    if "男" not in roles:
+        add("男", "今天先記住這個矛盾")
+    return lines
+
+
+def build_story_short_scenes(story, pages, *, char_budget=220):
+    """重點摘要畫面，最後一景固定是約 10 秒的正片引導。"""
+    dialogue = compose_story_short_dialogue(story, pages, char_budget=char_budget)
+    topic, titles, claims = _story_short_claims(story, pages)
+    hook = titles[0] if titles else (topic or "這集重點")
+    source_query = ""
+    if pages:
+        payload = pages[0].get("page") or {}
+        source_query = str(payload.get("visual_query") or payload.get("broll_query") or "")
+    groups = [dialogue[index:index + 2] for index in range(0, len(dialogue), 2)]
+    if not groups:
+        groups = [[("男", "今天先記住這個矛盾。")]]
+    scenes = []
+    for index, group in enumerate(groups):
+        card = claims[index] if index < len(claims) else ""
+        title = hook if index == 0 else (titles[index] if index < len(titles) else hook)
+        scenes.append({
+            "is_cta": False,
+            "dialogue": group,
+            "page": {
+                "big": title,
+                "lines": [card] if card else [],
+                "dialogue": group,
+                "visual_query": source_query,
+                "kicker": "本集重點",
+            },
+        })
+    scenes.append({
+        "is_cta": True,
+        "dialogue": list(STORY_SHORT_CTA_DIALOGUE),
+        "page": {
+            "big": "想看完整分析？",
+            "lines": ["證據、限制與推演都在正片", "回到頻道觀看這集完整版"],
+            "dialogue": list(STORY_SHORT_CTA_DIALOGUE),
+            "visual_query": source_query,
+            "kicker": "接著看正片",
+        },
+    })
+    return scenes
+
+
+def assign_story_short_timing(scenes, segment_durations, *, cta_seconds=SHORT_CTA_SECONDS):
+    """依實際口播秒數排摘要；正片引導不足 10 秒時補靜音，不裁語音。"""
+    durations = [float(item) for item in segment_durations]
+    flat = [line for scene in scenes for line in scene["dialogue"]]
+    if len(durations) != len(flat):
+        raise RuntimeError(
+            f"[Minimal Shorts] 摘要句數 {len(flat)} 與音檔 {len(durations)} 不一致。"
+        )
+    clock = 0.0
+    index = 0
+    pages = []
+    subtitles = []
+    speakers = {"F": [], "M": []}
+    narration = []
+    for scene in scenes:
+        start = clock
+        reveal = []
+        indexes = []
+        for role, text in scene["dialogue"]:
+            dur = durations[index]
+            if dur != dur or dur <= 0:
+                raise RuntimeError(f"[Minimal Shorts] 摘要第 {index + 1} 句沒有有效秒數。")
+            reveal.append(round(clock - start, 3))
+            end = clock + dur
+            subtitles.append((round(clock, 3), round(end, 3), text))
+            append_speaker_interval(speakers, role, clock, end)
+            narration.append({
+                "segment": index + 1,
+                "speaker": role,
+                "start_seconds": round(clock, 3),
+                "end_seconds": round(end, 3),
+                "text": text,
+            })
+            indexes.append(index)
+            clock += dur
+            index += 1
+        scene_dur = clock - start
+        pad = 0.0
+        if scene.get("is_cta"):
+            target = max(scene_dur, float(cta_seconds))
+            pad = target - scene_dur
+            clock += pad
+            scene_dur = target
+        pages.append({
+            "dur": round(scene_dur, 3),
+            "start": round(start, 3),
+            "reveal": reveal or [0.0],
+            "page": scene["page"],
+            "is_cta": bool(scene.get("is_cta")),
+            "segment_indexes": indexes,
+            "pad_seconds": round(pad, 3),
+        })
+    return {
+        "pages": pages,
+        "subtitle_events": subtitles,
+        "speaker_intervals": speakers,
+        "narration_segments": narration,
+        "total": round(clock, 3),
+    }
+
+
 def render_short_story(story, main_result, production_core=None):
     production_core = production_core or ProductionCore(
         "minimal_story", broll_engine=broll_engine
@@ -2007,22 +2240,59 @@ def render_short_story(story, main_result, production_core=None):
     short_broll_scope = production_core.begin_broll_output("short")
     W, H = media_engine.SHORT_VIDEO_WIDTH, media_engine.SHORT_VIDEO_HEIGHT
     all_pages = main_result["pages"]
-    # YouTube Shorts supports up to 180 seconds; reserve the shared 3-second outro
-    # plus a 5-second safety margin. The selector keeps full narration pages intact.
-    short_narration_budget = max(1.0, 180.0 - SHORT_OUTRO_DURATION - 5.0)
-    short_pages = _select_minimal_short_story_pages(
-        all_pages, max_duration=short_narration_budget
+    # 成片約 60 秒：重點摘要 + 最後 10 秒正片引導 + 3 秒無聲品牌片尾。
+    # 不再把長片前段連著截到將近 3 分鐘。
+    content_budget = short_highlight_budget(outro_seconds=SHORT_OUTRO_DURATION)
+    scenes = build_story_short_scenes(story, all_pages, char_budget=220)
+    flat_dialogue = [line for scene in scenes for line in scene["dialogue"]]
+    segments = synth_dialogues(flat_dialogue, "story_short_line", production_core)
+    prepared = assign_story_short_timing(
+        scenes, [float(segment[3]) for segment in segments], cta_seconds=SHORT_CTA_SECONDS,
     )
-    short_total = sum(float(item["dur"]) for item in short_pages)
+    content_seconds = sum(
+        float(page["dur"]) - float(page.get("pad_seconds") or 0.0)
+        for page in prepared["pages"]
+        if not page.get("is_cta")
+    )
+    if content_seconds > content_budget + 12:
+        raise RuntimeError(
+            f"[Minimal Shorts] 重點摘要口播 {content_seconds:.1f}s，"
+            f"超過約 {content_budget:.0f}s 的精華預算；拒絕截斷語音，也拒絕輸出超時 Shorts。"
+        )
+    short_pages = []
+    for index, page in enumerate(prepared["pages"]):
+        files = [segments[item][1] for item in page["segment_indexes"]]
+        audio_path = f"story_short_scene_{index}.mp3"
+        pad = float(page.get("pad_seconds") or 0.0)
+        if len(files) == 1 and pad <= 0.05:
+            audio_path = files[0]
+        else:
+            concat_audio(files, audio_path, production_core)
+            if pad > 0.05:
+                padded = f"story_short_scene_{index}_padded.mp3"
+                subprocess.run(
+                    [
+                        "ffmpeg", "-y", "-i", audio_path,
+                        "-af", f"apad=whole_dur={float(page['dur']):.3f}",
+                        "-t", f"{float(page['dur']):.3f}",
+                        "-c:a", "libmp3lame", "-q:a", "2", padded,
+                    ],
+                    check=True,
+                )
+                audio_path = padded
+        page["audio"] = audio_path
+        short_pages.append(page)
+    short_total = float(prepared["total"])
     selected_titles = [
-        str(item.get("page", {}).get("big", f"第 {index + 1} 頁"))
+        str(item.get("page", {}).get("big", f"第 {index + 1} 景"))
         for index, item in enumerate(short_pages)
     ]
     print(
-        f"[Minimal Shorts] 依 {short_narration_budget:.0f}s 旁白預算選取 {len(short_pages)} 頁，"
-        f"完整口播 {short_total:.1f}s；保留完整段落、不截斷語音，結尾以 Shorts CTA／品牌片尾收束：{selected_titles}"
+        f"[Minimal Shorts] 重點摘要 {content_seconds:.1f}s，"
+        f"最後 {SHORT_CTA_SECONDS:.0f}s 引導觀看正片，"
+        f"加上 {SHORT_OUTRO_DURATION:.0f}s 品牌片尾後約 {short_total + SHORT_OUTRO_DURATION:.0f}s："
+        f"{selected_titles}"
     )
-    subtitle_events = main_result.get("subtitle_events") or []
     remaining = short_total
     clip_durations = []
     for item in short_pages:
@@ -2108,7 +2378,7 @@ def render_short_story(story, main_result, production_core=None):
                     "layout": "short_story",
                 })
                 short_visual_cursor += clip_duration
-                doc = _short_html(item["page"], item["reveal"], short_broll_path, coin_context=story.get("topic_title", ""), is_last=(i == len(short_pages) - 1), cta_delay=max(0.0, clip_duration - 3.5))
+                doc = _short_html(item["page"], item["reveal"], short_broll_path, coin_context=story.get("topic_title", ""), is_last=bool(item.get("is_cta")), cta_delay=0.15 if item.get("is_cta") else 0.0)
                 out = f"story_short_p{i}.mp4"
                 rec_sec = clip_duration + 0.4
                 with BrowserVideoCapture(
@@ -2186,43 +2456,13 @@ def render_short_story(story, main_result, production_core=None):
         "story_short_base.mp4",
         label="Mini Story Shorts",
     )
-    short_subtitle_events = []
-    short_narration_segments = []
-    short_speaker_intervals = {"F": [], "M": []}
-    # Rebase captions, TTS utterances and speaker states onto the Shorts clock.
-    short_timeline = NarrationTimeline()
-    source_speakers = main_result.get("speaker_intervals") or {"F": [], "M": []}
-    source_narration = main_result.get("narration_segments") or []
-    for page_item in short_pages:
-        short_offset = short_timeline.cursor
-        page_start = float(page_item["start"])
-        page_end = page_start + float(page_item["dur"])
-        for start, end, spoken in subtitle_events:
-            start, end = float(start), float(end)
-            if start >= page_start - 0.001 and end <= page_end + 0.001:
-                short_subtitle_events.append((
-                    short_offset + max(0.0, start - page_start),
-                    short_offset + min(float(page_item["dur"]), end - page_start),
-                    spoken,
-                ))
-        for segment in source_narration:
-            start = float(segment.get("start_seconds", 0.0))
-            end = float(segment.get("end_seconds", 0.0))
-            if start >= page_start - 0.001 and end <= page_end + 0.001:
-                rebased = dict(segment)
-                rebased["start_seconds"] = round(short_offset + max(0.0, start - page_start), 3)
-                rebased["end_seconds"] = round(short_offset + min(float(page_item["dur"]), end - page_start), 3)
-                short_narration_segments.append(rebased)
-        rebased_speakers = rebase_speaker_intervals(
-            source_speakers, page_start, page_end, short_offset
-        )
-        for role in ("F", "M"):
-            for start, end in rebased_speakers[role]:
-                append_speaker_interval(short_speaker_intervals, role, start, end)
-        short_timeline.advance(float(page_item["dur"]))
-    if abs(short_timeline.cursor - short_total) > 0.05:
+    # 字幕與主持人跟著摘要口播，不再把長片其中一段字幕搬過來。
+    short_subtitle_events = list(prepared["subtitle_events"])
+    short_narration_segments = list(prepared["narration_segments"])
+    short_speaker_intervals = prepared["speaker_intervals"]
+    if abs(float(prepared["total"]) - short_total) > 0.05:
         raise RuntimeError(
-            f"[Minimal Shorts] 時間軸不一致：timeline={short_timeline.cursor:.3f}s，"
+            f"[Minimal Shorts] 時間軸不一致：timeline={float(prepared['total']):.3f}s，"
             f"expected={short_total:.3f}s"
         )
     if not short_subtitle_events:
@@ -2230,7 +2470,7 @@ def render_short_story(story, main_result, production_core=None):
     short_ass_path = build_ass(
         short_subtitle_events, "story_short_subs.ass",
         main_width=W, main_height=H, font_size=64,
-        max_width=W - 440, margin_v=18, max_lines=1,
+        max_width=W - 200, margin_v=18, max_lines=1,
         baseline_y=shorts_subtitle_baseline_y(H),
     )
     _ensure_nonempty_file(short_ass_path, "Shorts 字幕檔")
