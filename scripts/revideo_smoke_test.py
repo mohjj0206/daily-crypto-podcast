@@ -174,6 +174,7 @@ def main():
         for row in broll_rows
     ):
         raise RuntimeError("Revideo B-roll smoke did not render the required Chinese caption text.")
+    if {row.get("media_role") for row in rows} != {"broll", "native"}:
         raise RuntimeError("Revideo smoke audit did not exercise both real-media and native layouts.")
     broll_compositions = {
         (row.get("media") or {}).get("composition")
