@@ -255,10 +255,10 @@ class HostVoiceTests(unittest.TestCase):
         self.assertEqual(HOST_VOICE_PROFILE["language_code"], "cmn-TW")
         self.assertEqual(HOST_VOICE_PROFILE["female"], "cmn-TW-Wavenet-A")
         self.assertEqual(HOST_VOICE_PROFILE["male"], "cmn-TW-Wavenet-B")
-        # 興奮稍快、嚴肅放慢、一般不變；語音 ID 不變。
-        self.assertGreater(emotion_speaking_rate("[excited]重大突破", 1.2), 1.2)
-        self.assertLess(emotion_speaking_rate("[serious]重大風險", 1.2), 1.2)
-        self.assertLess(emotion_speaking_rate("[data]關鍵數據是 12345", 1.2), 1.2)
+        # C 方案：audioConfig 語速一律是基準 1.2x，情緒起伏由逐句 SSML 承擔；語音 ID 不變。
+        self.assertEqual(emotion_speaking_rate("[excited]重大突破", 1.2), 1.2)
+        self.assertEqual(emotion_speaking_rate("[serious]重大風險", 1.2), 1.2)
+        self.assertEqual(emotion_speaking_rate("[data]關鍵數據是 12345", 1.2), 1.2)
         self.assertEqual(emotion_speaking_rate("一般內容", 1.2), 1.2)
 
     def test_cold_joke_pause_becomes_ssml_break(self):
