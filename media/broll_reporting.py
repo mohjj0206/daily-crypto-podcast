@@ -22,15 +22,28 @@ def _build_asset_lifecycle(source_assets, audit, timeline):
     for item in source_assets or []:
         asset_id = str(item.get("asset_id") or "").strip()
         if asset_id:
-            assets.setdefault(asset_id, {"asset_id": asset_id}).update({
+            row = assets.setdefault(asset_id, {"asset_id": asset_id})
+            row.update({
                 "provider": item.get("provider"),
                 "title": item.get("title"),
                 "local_file": item.get("local_file"),
                 "asset_type": item.get("asset_type"),
                 "query": item.get("search_query"),
             })
+            # Images and library clips carry their CLIP evidence on the
+            # manifest row; keep it so the gate can screen them even when
+            # no separate audit event repeats it.
+            if item.get("visual_relevance") is not None:
+                row["visual_relevance"] = item.get("visual_relevance")
     for event in audit or []:
         asset_id = str(event.get("asset_id") or event.get("id") or "").strip()
+        asset_key = str(event.get("asset_key") or "").strip()
+        if not asset_id and asset_key:
+            # Library screens/candidates are keyed by asset_key; the
+            # manifest rows use the "library:<key>" asset_id.
+            asset_id = f"library:{asset_key}"
+        elif asset_id and event.get("provider") == "asset_library" and not asset_id.startswith("library:"):
+            asset_id = f"library:{asset_id}"
         if not asset_id:
             continue
         row = assets.setdefault(asset_id, {"asset_id": asset_id})
@@ -41,8 +54,26 @@ def _build_asset_lifecycle(source_assets, audit, timeline):
             row["visual_accepted"] = bool((event.get("visual_relevance") or {}).get("accepted"))
             row["visual_score"] = (event.get("visual_relevance") or {}).get("score")
             row["rejection_reason"] = (event.get("visual_relevance") or {}).get("reason")
-        elif event.get("event") == "selected":
+        elif event.get("event") in ("selected", "image_selected"):
             row["selected"] = True
+            # The selection-time editor decision is the acceptance rule
+            # (keyword match, CLIP only vetoes the wholly unrelated):
+            # a clip the editor accepted stays accepted even when its raw
+            # CLIP mean sits below the strict 0.22 screening threshold.
+            decision = event.get("relevance") or {}
+            if "accepted" in decision:
+                row["editor_accepted"] = bool(decision.get("accepted"))
+                if decision.get("accepted"):
+                    row["visual_accepted"] = True
+                    row["rejection_reason"] = None
+                if decision.get("score") is not None:
+                    row["editor_keyword_score"] = decision.get("score")
+        elif event.get("event") in ("candidate", "library_candidate"):
+            relevance = event.get("relevance") or {}
+            if "accepted" in relevance:
+                row["editor_keyword_accepted"] = bool(relevance.get("accepted"))
+            if relevance.get("score") is not None:
+                row["editor_keyword_score"] = relevance.get("score")
         elif event.get("event") in ("candidate_rejected", "library_rejected", "metadata_rejected"):
             row.setdefault("rejection_reason", event.get("reason"))
         elif event.get("event") == "download_failed":
@@ -80,8 +111,31 @@ def _build_asset_lifecycle(source_assets, audit, timeline):
                         float(row.get("timeline_allocated_seconds") or 0) + seconds, 3
                     )
                     row["timeline_segments"] = int(row.get("timeline_segments") or 0) + 1
+        # Assets fetched for a scene but rejected by preflight were
+        # downloaded, never allocated and never rendered. Keep the
+        # download evidence and the rejection reason instead of letting
+        # them evaporate from the ledger.
+        rejected_ids = set()
+        for source in (item.get("preflight_rejected_source_asset_seconds") or []):
+            key = str((source or {}).get("asset_id") or "").strip()
+            if key:
+                rejected_ids.add(key)
+        for asset_id in (item.get("preflight_rejected_asset_ids") or []):
+            key = str(asset_id or "").strip()
+            if key:
+                rejected_ids.add(key)
+        rejected_reasons = item.get("preflight_rejected_reasons") or []
+        for key in sorted(rejected_ids):
+            row = assets.setdefault(key, {"asset_id": key})
+            row["preflight_rejected"] = True
+            if rejected_reasons:
+                row["rejection_reason"] = row.get("rejection_reason") or "; ".join(
+                    str(reason) for reason in rejected_reasons
+                )
 
     lifecycle_events = []
+    render_rows = []
+    allocation_events = []
     timings_path = os.environ.get("PRODUCTION_STAGE_TIMINGS", "production_stage_timings.jsonl")
     try:
         with open(timings_path, "r", encoding="utf-8") as handle:
@@ -92,20 +146,58 @@ def _build_asset_lifecycle(source_assets, audit, timeline):
                     event = json.loads(line)
                 except ValueError:
                     continue
-                if event.get("stage") == "broll_scene_asset_lifecycle":
+                stage = event.get("stage")
+                if stage == "broll_scene_asset_lifecycle":
                     lifecycle_events.append(event.get("details") or {})
+                elif stage == "broll_scene_render_result":
+                    render_rows.append(event.get("details") or {})
+                elif stage == "broll_timeline_allocation":
+                    allocation_events.append(event.get("details") or {})
     except OSError:
         pass
+    # Per-slide rendered truth: the Revideo adapter records one allocation
+    # event per scene (selected_source + allocated_seconds). Reel filenames
+    # (reel_horizontal_<ms>_<n>.mp4) never match a source local_file, so
+    # filename reconciliation can only ever yield zero rendered seconds.
+    allocated_by_slide = {}
+    for event in allocation_events:
+        if event.get("selected_source") != "broll":
+            continue
+        try:
+            slide = int(event.get("slide"))
+        except (TypeError, ValueError):
+            continue
+        try:
+            seconds = max(0.0, float(event.get("allocated_seconds") or 0))
+        except (TypeError, ValueError):
+            seconds = 0.0
+        allocated_by_slide[slide] = round(allocated_by_slide.get(slide, 0.0) + seconds, 3)
+    rendered_by_slide = {}
+    for event in render_rows:
+        if event.get("rendered_source") != "broll":
+            continue
+        try:
+            slide = int(event.get("slide"))
+        except (TypeError, ValueError):
+            continue
+        try:
+            seconds = max(0.0, float(event.get("rendered_seconds") or 0))
+        except (TypeError, ValueError):
+            seconds = 0.0
+        rendered_by_slide[slide] = round(rendered_by_slide.get(slide, 0.0) + seconds, 3)
+    attributed_slides = set()
     for event in lifecycle_events:
         accepted_downloaded = event.get("accepted_downloaded_assets") or []
         source_by_id = {
             str(item.get("asset_id") or ""): item
             for item in accepted_downloaded if item.get("asset_id")
         }
-        for asset_id in event.get("asset_ids") or []:
-            key = str(asset_id or "").strip()
-            if not key:
-                continue
+        event_asset_ids = [
+            str(asset_id or "").strip()
+            for asset_id in (event.get("asset_ids") or [])
+        ]
+        event_asset_ids = [key for key in event_asset_ids if key]
+        for key in event_asset_ids:
             row = assets.setdefault(key, {"asset_id": key})
             source = source_by_id.get(key) or {}
             if source:
@@ -113,39 +205,63 @@ def _build_asset_lifecycle(source_assets, audit, timeline):
                 row["local_file"] = row.get("local_file") or source.get("local_file")
                 row["provider"] = row.get("provider") or source.get("provider")
                 row["asset_type"] = row.get("asset_type") or source.get("asset_type")
-                row["visual_relevance"] = source.get("visual_relevance")
-            if event.get("final_rendered"):
+                if source.get("visual_relevance") is not None:
+                    row["visual_relevance"] = source.get("visual_relevance")
+        rejected_ids = [
+            str(asset_id or "").strip()
+            for asset_id in (event.get("preflight_rejected_asset_ids") or [])
+        ]
+        rejected_reasons = event.get("preflight_rejected_reasons") or []
+        for key in [value for value in rejected_ids if value]:
+            row = assets.setdefault(key, {"asset_id": key})
+            row["preflight_rejected"] = True
+            if rejected_reasons:
+                row["rejection_reason"] = row.get("rejection_reason") or "; ".join(
+                    str(reason) for reason in rejected_reasons
+                )
+            source = source_by_id.get(key) or {}
+            if source:
+                row["downloaded"] = bool(source.get("local_file"))
+                row["local_file"] = row.get("local_file") or source.get("local_file")
+                row["provider"] = row.get("provider") or source.get("provider")
+                row["asset_type"] = row.get("asset_type") or source.get("asset_type")
+                if source.get("visual_relevance") is not None:
+                    row["visual_relevance"] = source.get("visual_relevance")
+        if event.get("final_rendered") and event_asset_ids:
+            try:
+                slide = int(event.get("slide"))
+            except (TypeError, ValueError):
+                slide = None
+            total = None
+            if slide is not None and slide not in attributed_slides:
+                total = allocated_by_slide.get(slide)
+                if total is None:
+                    total = rendered_by_slide.get(slide)
+                if total is not None:
+                    attributed_slides.add(slide)
+            weights = {}
+            weight_total = 0.0
+            for key in event_asset_ids:
+                source = source_by_id.get(key) or {}
+                try:
+                    weight = max(0.0, float(source.get("segment_seconds") or 0))
+                except (TypeError, ValueError):
+                    weight = 0.0
+                weights[key] = weight
+                weight_total += weight
+            if total is None:
+                total = weight_total
+            for key in event_asset_ids:
+                row = assets.setdefault(key, {"asset_id": key})
                 row["final_rendered"] = True
                 row["rendered_scene_count"] = int(row.get("rendered_scene_count") or 0) + 1
-                try:
-                    source_seconds = max(0.0, float(source.get("segment_seconds") or 0))
-                except (TypeError, ValueError):
-                    source_seconds = 0.0
+                if weight_total > 0:
+                    share = total * weights[key] / weight_total
+                else:
+                    share = total / len(event_asset_ids)
                 row["rendered_seconds"] = round(
-                    float(row.get("rendered_seconds") or 0) + source_seconds, 3
+                    float(row.get("rendered_seconds") or 0) + share, 3
                 )
-    render_rows = []
-    timings_path = os.environ.get("PRODUCTION_STAGE_TIMINGS", "production_stage_timings.jsonl")
-    try:
-        with open(timings_path, "r", encoding="utf-8") as handle:
-            for line in handle:
-                if not line.strip():
-                    continue
-                try:
-                    event = json.loads(line)
-                except ValueError:
-                    continue
-                if event.get("stage") == "broll_scene_render_result":
-                    render_rows.append(event.get("details") or {})
-    except OSError:
-        pass
-    rendered_by_file = {}
-    for event in render_rows:
-        filename = str(event.get("rendered_asset") or "").strip()
-        if filename and event.get("rendered_source") == "broll":
-            rendered_by_file[filename] = rendered_by_file.get(filename, 0.0) + float(
-                event.get("rendered_seconds") or 0.0
-            )
     for row in assets.values():
         filename = str(row.get("local_file") or "").strip()
         rendered_seconds = float(row.get("rendered_seconds") or 0.0)
@@ -193,6 +309,10 @@ def _build_asset_lifecycle(source_assets, audit, timeline):
         "final_rendered_seconds": round(sum(item.get("rendered_seconds", 0) for item in rows), 3),
         "assets": rows,
         "render_event_count": len(render_rows),
+        "broll_timeline_allocation_event_count": len(allocation_events),
+        "preflight_rejected_asset_count": sum(
+            bool(item.get("preflight_rejected")) for item in rows
+        ),
         "scene_lifecycle_event_count": len(lifecycle_events),
         "render_event_source": timings_path,
     }
