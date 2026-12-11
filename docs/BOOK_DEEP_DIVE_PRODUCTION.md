@@ -65,9 +65,20 @@ EP 編號、書名與 Episode ID 只由 catalog 管理。製片器不得再為 E
 3. 呼叫既有 `build_minimal_story.py`，共用 TTS、雙主持人、B-roll、Revideo、字幕、FFmpeg 與既有場景 QA。
 4. 把產物複製到 `book_deep_dive_output/<episode_id>/`，不覆寫 Mini Story 原稿、JSON、Release 或根目錄產物。
 5. TTS 全部合成後先檢查實際語音秒數（扣除品牌片頭片尾預留時間）；未達本集研究資料設定的語音範圍時，在昂貴的 Revideo／Playwright 場景渲染前停止。
-6. FFprobe 檢查影音串流及成片時間；正式成片只設 10 分鐘最低下限，不設時長上限。`editorial_policy.target_minutes` 僅是製作目標，不可作為超時失敗條件。TTS 實測與 FFprobe 都必須通過最低時長、音畫與視覺 QA。
+6. FFprobe 檢查影音串流及成片時間；正式成片只設 10 分鐘最低下限。`editorial_policy.target_minutes` 是 15–20 分鐘的製作目標：超過 20 分鐘不直接失敗，改走拆集邏輯（見下方片長與拆集政策）。TTS 實測與 FFprobe 都必須通過最低時長、音畫與視覺 QA。
 6. 執行 Visual Quality 2.0；失敗不得發布。
 7. YouTube 上傳預設關閉。必須同時關閉 TEST_MODE、明確開啟上傳，並通過影片與視覺 QA；上傳隱私預設 unlisted。
+
+## 片長與拆集政策（2026-12-11 起）
+
+- 每集目標片長 15–20 分鐘（`editorial_policy.target_minutes` 為 20，範圍 `[15, 20]`）。
+- 腳本超過 20 分鐘目標時，`scripts/book_deep_dive.py` 的 `split_book_episode()` 依六幕結構在幕與幕之間拆成上下集：上集保留原開場與【書本簡介】、以下集預告收尾；下集以【上集回顧】開場、原結尾收尾；各集標題加（上）／（下）後綴，章節各自完整，下集不直接從中間開始。`--split-plan` 可只印拆集計畫。
+- 集數解析走 `resolve_workflow_episode_label()`（episode_id／EP 編號標籤／書名皆可）；Workflow 選項含 EP01、EP02、EP03，EP03 以後不再選不到。
+
+## 發佈間隔政策（2026-12-11 起）
+
+- 每月 1 集：做完先存預覽 Release，隔週再發下一集，不要同一天連發。
+- `scripts/book_deep_dive.py` 的 `check_publish_interval()` 讀取 `book_deep_dive_publish_log.json`（輕量記錄檔，不寫進 history_db）；7 天內已有 Book Deep Dive 發佈時，`publish()` 改存預覽標記（`BOOK_DEEP_DIVE_PREVIEW_ONLY.json`）、不上傳 YouTube，並印出原因；成功發佈後由 `record_publish()` 寫入記錄。
 
 ## 共用引擎與隔離
 
