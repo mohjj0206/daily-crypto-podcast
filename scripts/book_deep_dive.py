@@ -993,6 +993,20 @@ def audit_broll_quality(broll_audit: dict, *, min_match_ratio: float = 0.30, min
             screened.append((item, bool(accepted)))
     total_rendered_seconds = sum(float(item.get("rendered_seconds") or 0) for item in rendered)
     screened_seconds = sum(float(item.get("rendered_seconds") or 0) for item, _ in screened)
+    timeline = (broll_audit or {}).get("timeline") or []
+    timeline_pixabay_seconds = 0.0
+    for item in timeline:
+        if not isinstance(item, dict):
+            continue
+        try:
+            timeline_pixabay_seconds += max(0.0, float(item.get("pixabay_seconds") or 0))
+        except (TypeError, ValueError):
+            continue
+    timeline_pixabay_seconds = round(timeline_pixabay_seconds, 3)
+    # Rendered seconds are booked from the same timeline that reports
+    # pixabay_seconds; zero rendered seconds against a non-zero timeline
+    # means the ledger lost the footage, not that the video lacks B-roll.
+    accounting_anomaly = total_rendered_seconds <= 0 < timeline_pixabay_seconds
     accepted_unallocated = [
         item for item in assets
         if item.get("accepted")
@@ -1032,8 +1046,11 @@ def audit_broll_quality(broll_audit: dict, *, min_match_ratio: float = 0.30, min
         "matched_rendered_seconds": round(matched_seconds, 3),
         "screened_rendered_seconds": round(screened_seconds, 3),
         "total_rendered_seconds": round(total_rendered_seconds, 3),
+        "timeline_pixabay_seconds": timeline_pixabay_seconds,
+        "accounting_anomaly": accounting_anomaly,
         "reason": (
             "rendered_broll_visual_match_meets_threshold" if passed else
+            "broll_rendered_seconds_accounting_missing" if accounting_anomaly else
             "insufficient_rendered_broll_assets" if not enough_assets else
             "missing_visual_acceptance_evidence" if not screened else
             "rendered_broll_visual_match_below_threshold"
