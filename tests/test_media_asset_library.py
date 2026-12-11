@@ -207,6 +207,52 @@ class MediaAssetLibraryTests(unittest.TestCase):
                 )
         self.assertIsNotNone(result)
         self.assertTrue(os.path.isfile(result))
+
+    def test_sick_child_temperature_photo_is_vetoed_for_a_thermometer_scene(self):
+        # MVRV Shorts：生病兒童量體溫照片（Pixabay 5186786）靠 temperature／
+        # thermometer 兩詞命中，標籤卻是 disease／flu／medication／patient／
+        # pharmacy。圖片路徑必須套用與影片路徑相同的醫療否決。
+        image_path = self._video("sick-child.jpg", b"sick-child-bytes")
+        media_asset_library.register_asset_file(
+            image_path, media_type="image", provider="Pixabay",
+            source_id="pixabay-image:photo:5186786",
+            title="sick child temperature thermometer",
+            search_query="thermometer gauge temperature measurement",
+            tags="sick child, disease, flu, medication, patient, pharmacy, thermometer, temperature, fever, ill, boy, bed",
+            orientation="vertical", license_name="Pixabay Content License",
+            license_url="https://pixabay.com/service/license/",
+            license_status="commercial_allowed_with_restrictions",
+            attribution_required=False, auto_reuse=True,
+        )
+        with patch.dict(os.environ, {"PIXABAY_API_KEY": ""}):
+            with patch("media.broll_visual_relevance.score_image_relevance",
+                       return_value={"available": True, "accepted": True, "score": 0.42}):
+                result = media_asset_library.fetch_pixabay_image(
+                    "thermometer gauge temperature measurement", orientation="vertical"
+                )
+        self.assertIsNone(result)
+
+    def test_thermometer_photo_is_not_vetoed_for_a_thermometer_scene(self):
+        image_path = self._video("thermometer.jpg", b"thermometer-bytes")
+        media_asset_library.register_asset_file(
+            image_path, media_type="image", provider="Pixabay",
+            source_id="pixabay-image:photo:6283757",
+            title="thermometer temperature gauge measurement",
+            search_query="thermometer gauge temperature measurement",
+            tags="thermometer, temperature gauge, measurement, celsius, analog dial, instrument",
+            orientation="vertical", license_name="Pixabay Content License",
+            license_url="https://pixabay.com/service/license/",
+            license_status="commercial_allowed_with_restrictions",
+            attribution_required=False, auto_reuse=True,
+        )
+        with patch.dict(os.environ, {"PIXABAY_API_KEY": ""}):
+            with patch("media.broll_visual_relevance.score_image_relevance",
+                       return_value={"available": True, "accepted": True, "score": 0.42}):
+                result = media_asset_library.fetch_pixabay_image(
+                    "thermometer gauge temperature measurement", orientation="vertical"
+                )
+        self.assertIsNotNone(result)
+        self.assertTrue(os.path.isfile(result))
     def test_cached_vector_and_illustration_assets_are_never_reused(self):
         for name, source_id in (
             ("vector.png", "pixabay-image:vector:999"),
