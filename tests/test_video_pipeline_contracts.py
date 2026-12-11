@@ -670,12 +670,12 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             for token in expected:
                 self.assertIn(token, source, path)
 
-    # Daily uses audioConfig for a uniform 1.2x rate; SSML keeps emotion pitch and pauses.
+    # Daily uses audioConfig for a uniform 1.2x base rate; SSML carries per-clause emotion rate and pitch.
     def test_daily_main_and_shorts_use_explicit_1_2x_tts_profile(self):
         tts = Path("media/tts.py").read_text(encoding="utf-8")
         daily_main = Path("media/main_renderer.py").read_text(encoding="utf-8")
         daily_shorts = Path("media/short_renderer.py").read_text(encoding="utf-8")
-        self.assertIn('DAILY_TTS_PROFILE = {"speaking_rate": 1.2, "uniform_audio_rate": True}', tts)
+        self.assertIn('DAILY_TTS_PROFILE = {"speaking_rate": 1.2}', tts)
         self.assertIn("from media.tts import DAILY_TTS_PROFILE", daily_main)
         self.assertIn("voice_profile=DAILY_TTS_PROFILE", daily_main)
         self.assertIn("from media.tts import DAILY_TTS_PROFILE", daily_shorts)
