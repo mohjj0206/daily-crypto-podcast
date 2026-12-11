@@ -62,7 +62,7 @@ class BookDeepDiveEditorTests(unittest.TestCase):
     def test_saved_assets_match_paragraphs_by_anchor_substring(self):
         import json
         html = EDITOR.read_text(encoding="utf-8")
-        self.assertIn("function assetMatchesParagraph(asset,line,chapterIndex)", html)
+        self.assertIn("function assetMatchesParagraph(asset,line)", html)
         self.assertIn("normalizeAnchorText(line).includes(anchor)", html)
         self.assertIn("visualAssigned(chapterIndex,paragraphIndex)", html)
         manifest = json.loads((ROOT / "assets" / "book_deep_dive" / "crypto_king" / "assets.json").read_text(encoding="utf-8"))
