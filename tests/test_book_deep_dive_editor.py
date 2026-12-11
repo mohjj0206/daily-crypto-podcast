@@ -239,5 +239,44 @@ class BookDeepDiveEditorTests(unittest.TestCase):
         self.assertIn('請先保存，再執行自動編排', html)
         self.assertIn('但尚未保存至 GitHub', html)
 
+
+    def test_ep03_titled_bracketed_sections_load_as_narration_chapters(self):
+        import json
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node.js is not installed in this test environment")
+        html = EDITOR.read_text(encoding="utf-8")
+        script = (ROOT / "episodes" / "book-4c76b6c24fee" / "BOOK_DEEP_DIVE_SCRIPT.TXT").read_text(encoding="utf-8")
+        match = re.search(
+            r"(function parseChapters\(text\)\{.*?\n\})\nasync function loadScript",
+            html,
+            flags=re.DOTALL,
+        )
+        self.assertIsNotNone(match, "Book Deep Dive chapter parser was not found")
+        parser_source = match.group(1) + "; return parseChapters(text);"
+        runner = (
+            "const parse = new Function('text', "
+            + json.dumps(parser_source)
+            + "); const rows = parse("
+            + json.dumps(script, ensure_ascii=False)
+            + "); process.stdout.write(JSON.stringify(rows));"
+        )
+        result = subprocess.run(
+            [node, "-e", runner],
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
+        chapters = json.loads(result.stdout)
+        self.assertEqual(len(chapters), 9, [item["full"] for item in chapters])
+        self.assertIn("量子恐慌讓市場重新定價", chapters[0]["title"])
+        self.assertIn("財富浪潮不是投資保證書", chapters[1]["title"])
+        self.assertIn("資本結構換手", chapters[2]["title"])
+        self.assertIn("長期主義", chapters[6]["title"])
+        self.assertIn("下本好書見", chapters[8]["dialogue"][-1] if chapters[8]["dialogue"] else "")
+        self.assertTrue(all(item["dialogue"] for item in chapters))
+        self.assertFalse(any("研究來源與資料使用說明" in item["full"] for item in chapters))
+
 if __name__ == "__main__":
     unittest.main()
