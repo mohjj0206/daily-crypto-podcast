@@ -209,32 +209,46 @@ jobs:
           set -euo pipefail
           qa_status=0
           output_dir="book_deep_dive_output/${{ steps.resolve_episode.outputs.episode_id }}"
-          python -m scripts.visual_quality_2 \
-            --pipeline book_deep_dive \
-            --video "$output_dir/book_deep_dive_main.mp4" \
-            --subtitles "$output_dir/book_deep_dive_subs.ass" \
-            --frames "$output_dir/visual_qa_frames" || qa_status=$?
-          if [ -f visual_quality_2_report.json ]; then
-            cp visual_quality_2_report.json "$output_dir/visual_quality_2_report.json"
+          # 拆集時每部分各有自己的影片與 QA（part-1／part-2），逐部分驗收；
+          # 單集時維持舊路徑（全集目錄）。
+          part_dirs=()
+          for candidate in "$output_dir"/part-*/; do
+            [ -d "$candidate" ] && part_dirs+=("$candidate")
+          done
+          if [ "${#part_dirs[@]}" -eq 0 ]; then
+            part_dirs=("$output_dir/")
           fi
+          for part_dir in "${part_dirs[@]}"; do
+            part_dir="${part_dir%/}"
+            echo "Visual Quality 2.0: $part_dir"
+            python -m scripts.visual_quality_2 \
+              --pipeline book_deep_dive \
+              --video "$part_dir/book_deep_dive_main.mp4" \
+              --subtitles "$part_dir/book_deep_dive_subs.ass" \
+              --frames "$part_dir/visual_qa_frames" || qa_status=$?
+            if [ -f visual_quality_2_report.json ]; then
+              cp visual_quality_2_report.json "$part_dir/visual_quality_2_report.json"
+            fi
+          done
           if [ "$qa_status" -ne 0 ]; then
             exit "$qa_status"
           fi
-          python - <<'PY'
-          import json
+          for part_dir in "${part_dirs[@]}"; do
+            part_dir="${part_dir%/}"
+            BOOK_DEEP_DIVE_PART_DIR="$part_dir" python - <<'PY'
+          import json, os
           from pathlib import Path
-          import os
-          episode_id = os.environ.get("BOOK_DEEP_DIVE_EPISODE_ID", "")
-          output_dir = Path("book_deep_dive_output") / episode_id
-          report = json.loads((output_dir / "visual_quality_2_report.json").read_text(encoding="utf-8"))
+          part_dir = Path(os.environ["BOOK_DEEP_DIVE_PART_DIR"])
+          report = json.loads((part_dir / "visual_quality_2_report.json").read_text(encoding="utf-8"))
           if report.get("status") != "passed":
-              raise SystemExit("Visual Quality 2.0 未通過，禁止發布")
-          book_qa = json.loads((output_dir / "BOOK_DEEP_DIVE_QA.json").read_text(encoding="utf-8"))
+              raise SystemExit(f"Visual Quality 2.0 未通過，禁止發布：{part_dir}")
+          book_qa = json.loads((part_dir / "BOOK_DEEP_DIVE_QA.json").read_text(encoding="utf-8"))
           if book_qa.get("status") != "passed":
               broll = book_qa.get("broll_quality") or {}
-              raise SystemExit(f"Book Deep Dive B-roll 品質未達標，禁止發布：{broll}")
-          print("Book Deep Dive Visual Quality 2.0 and B-roll match gate: passed")
+              raise SystemExit(f"Book Deep Dive B-roll 品質未達標，禁止發布：{part_dir}：{broll}")
+          print(f"Book Deep Dive Visual Quality 2.0 and B-roll match gate: passed ({part_dir})")
           PY
+          done
 
       - name: Upload Book Deep Dive preview and QA artifacts
         if: ${{ always() }}
