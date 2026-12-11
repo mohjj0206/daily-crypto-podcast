@@ -128,6 +128,17 @@ def normalize_visual_timeline(timeline):
                 for value in asset_values
                 if str(value).strip()
             }),
+            "source_asset_seconds": [
+                {
+                    "asset_id": str(source.get("asset_id") or ""),
+                    "segment_seconds": round(
+                        max(0.0, float(source.get("segment_seconds") or 0)), 3
+                    ),
+                    "asset_type": source.get("asset_type"),
+                }
+                for source in (item.get("source_asset_seconds") or [])
+                if isinstance(source, dict) and str(source.get("asset_id") or "").strip()
+            ],
             "motion": motion,
             "transition": transition,
         })
