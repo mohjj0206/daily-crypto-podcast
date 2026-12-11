@@ -458,7 +458,7 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
 .slide-stage .news-highlight-layout .reveal-node.is-active{{display:block!important;opacity:1!important;visibility:visible!important;transform:none!important;}}
 .visual-composition {{ display:grid; grid-template-columns:minmax(0,1.28fr) minmax(300px,.72fr); gap:22px; flex:1 1 auto; min-height:0; }}
 .editorial-chart-layout {{ display:grid; grid-template-columns:minmax(0,1.18fr) minmax(300px,.82fr); gap:22px; flex:1 1 auto; min-height:0; overflow:hidden; }}
-.editorial-chart-panel {{ min-width:0; min-height:0; display:flex; align-items:center; justify-content:center; overflow:hidden; border:1px solid rgba(148,163,184,.22); border-radius:16px; background:rgba(15,23,42,.88); padding:12px; }}
+.editorial-chart-panel {{ min-width:0; min-height:0; display:flex; align-items:center; justify-content:center; overflow:hidden; border:1px solid rgba(148,163,184,.22); border-radius:16px; background:rgba(26,44,71,.88); padding:12px; }}
 .editorial-chart-panel .visual.chart {{ width:100%; height:100%; display:flex; align-items:center; justify-content:center; }}
 .editorial-chart-panel img {{ display:block; width:100%; height:100%; max-width:100%; max-height:100%; object-fit:contain; }}
 .editorial-chart-notes {{ min-width:0; min-height:0; overflow:hidden; }}
@@ -522,7 +522,7 @@ body {{
 .broll-bg {{
   /* Pixabay 影片全畫面作為持續播放的底片。 */
   position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%;
-  object-fit: cover; opacity: 1; background: #050914;
+  object-fit: cover; opacity: 1; background: #1a2c47;
   animation: none;
 }}
 /* B-Roll stays as the continuous base; overlays never disappear into alternating full-screen slides. */
@@ -532,14 +532,14 @@ body {{
   animation: none !important;
 }}
 .slide-stage.has-broll .ticker {{
-  background: rgba(15, 23, 42, .42);
+  background: rgba(26, 44, 71, .42);
   backdrop-filter: blur(6px);
 }}
 .ticker {{
   position: absolute; inset: 0 0 auto; z-index: 2; height: 84px;
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: center; padding: 0 26px;
-  background: rgba(15, 23, 42, .92);
+  background: rgba(26, 44, 71, .92);
   border-bottom: 1px solid rgba(251, 191, 36, .72);
   box-shadow: 0 2px 14px rgba(251, 191, 36, .12);
   backdrop-filter: blur(12px);
@@ -566,7 +566,7 @@ body {{
   position: absolute; left: 6%; right: 6%; top: 110px; bottom: 230px;
   z-index: 3;
   padding: 24px 36px; border: 2px solid rgba(251,191,36,.72);
-  border-radius: 18px; background: rgba(11,17,32,.9);
+  border-radius: 18px; background: rgba(26,44,71,.92);
   box-shadow: 0 0 36px rgba(56,189,248,.14), inset 0 0 36px rgba(251,191,36,.04);
   display: flex; flex-direction: column; overflow: hidden;
 }}
@@ -575,7 +575,7 @@ body {{
   background:
     radial-gradient(circle at 50% 45%, rgba(245,158,11,.10), transparent 60%),
     radial-gradient(circle at 80% 20%, rgba(244,63,94,.08), transparent 45%),
-    rgba(9,13,24,.94);
+    rgba(26,44,71,.94);
   box-shadow: 0 0 46px rgba(245,158,11,.18), inset 0 0 48px rgba(244,63,94,.08);
 }}
 h1 {{
@@ -661,7 +661,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
   position: relative; width: 100%; max-width: 1520px;
   padding: 34px 48px; border-radius: 20px; text-align: center;
   border: 1px solid rgba(251, 191, 36, .42);
-  background: linear-gradient(160deg, rgba(15, 23, 42, .85), rgba(10, 15, 28, .92));
+  background: linear-gradient(160deg, rgba(26, 44, 71, .85), rgba(18, 30, 50, .92));
   box-shadow: 0 0 40px rgba(251, 191, 36, .12), inset 0 0 28px rgba(244, 63, 94, .06);
   animation: heroPop calc(var(--pace) * 1.8) cubic-bezier(.16,1,.3,1) both;
 }}
@@ -707,13 +707,13 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
 }}
 .versus-panel.bear {{
   border-color: rgba(244, 63, 94, .82);
-  background: linear-gradient(150deg, rgba(69, 10, 26, .84), rgba(15, 23, 42, .92));
+  background: linear-gradient(150deg, rgba(69, 10, 26, .84), rgba(26, 44, 71, .92));
   box-shadow: 0 0 30px rgba(244, 63, 94, .18), inset 0 0 24px rgba(244, 63, 94, .08);
   animation: compareLeft calc(var(--pace) * 1.6) cubic-bezier(.2,.8,.2,1) .15s both;
 }}
 .versus-panel.bull {{
   border-color: rgba(52, 211, 153, .82);
-  background: linear-gradient(150deg, rgba(6, 78, 59, .76), rgba(15, 23, 42, .92));
+  background: linear-gradient(150deg, rgba(6, 78, 59, .76), rgba(26, 44, 71, .92));
   box-shadow: 0 0 30px rgba(52, 211, 153, .18), inset 0 0 24px rgba(52, 211, 153, .08);
   animation: compareRight calc(var(--pace) * 1.6) cubic-bezier(.2,.8,.2,1) .45s both;
 }}
@@ -752,7 +752,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
   min-width: 0; height: 100%; display: flex; align-items: center; justify-content: center;
   padding: 12px; border-radius: 16px;
   border: 1px solid rgba(56, 189, 248, .35);
-  background: rgba(8, 13, 24, .78);
+  background: rgba(26, 44, 71, .78);
   animation: chartIn .8s cubic-bezier(.2,.8,.2,1) .25s both;
 }}
 .spotlight-visual .visual {{ max-height: 550px; height: 100%; }}
@@ -760,7 +760,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
 .spotlight-card {{
   min-width: 0; padding: 20px 22px; border-radius: 16px;
   border: 1px solid rgba(251, 191, 36, .52);
-  background: linear-gradient(170deg, rgba(15, 23, 42, .92), rgba(9, 14, 26, .95));
+  background: linear-gradient(170deg, rgba(26, 44, 71, .92), rgba(18, 30, 50, .95));
   box-shadow: 0 0 26px rgba(251, 191, 36, .12);
   display: flex; flex-direction: column; justify-content: center; gap: 14px;
 }}
@@ -921,7 +921,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
   box-shadow: none !important; filter: saturate(0.85);
 }}
 /* ── Episode-level visual systems: distinct composition per show format ── */
-.slide-stage.style-debate .ticker {{ background: linear-gradient(90deg, rgba(127,29,29,.96), rgba(15,23,42,.96) 48%, rgba(8,47,73,.96)); border-bottom: 3px solid #fb7185; }}
+.slide-stage.style-debate .ticker {{ background: linear-gradient(90deg, rgba(127,29,29,.96), rgba(26,44,71,.96) 48%, rgba(8,47,73,.96)); border-bottom: 3px solid #fb7185; }}
 .slide-stage.style-debate .frame {{ left: 70px; right: 70px; top: 118px; bottom: 330px; border: 3px solid rgba(251,113,133,.72); border-radius: 8px; background: linear-gradient(135deg, rgba(39,12,25,.94), rgba(8,24,42,.94)); }}
 .slide-stage.style-debate .versus-clash-layout {{ gap: 30px; }}
 .slide-stage.style-debate .versus-panel {{ border-radius: 8px; }}
@@ -992,7 +992,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
  /* 關鍵修正：原本 frame 的 90% 不透明底色會把整片 Pixabay 蓋掉。 */
  /* 強制覆寫各主題版型自己的高不透明底色，避免主題 CSS 再次蓋住底片。 */
  .slide-stage.has-broll .ticker {{
-   background: rgba(15, 23, 42, .40) !important;
+   background: rgba(26, 44, 71, .40) !important;
    backdrop-filter: blur(5px);
  }}
  .slide-stage.has-broll .insight-dock article,
@@ -1012,19 +1012,19 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
  }}
  /* 各種版型的內層卡片也改成半透明，避免近乎不透光的底色遮蔽影片。 */
  .slide-stage.has-broll .impact-quote-box {{
-   background: linear-gradient(160deg, rgba(15,23,42,.54), rgba(10,15,28,.60));
+   background: linear-gradient(160deg, rgba(26,44,71,.54), rgba(18,30,50,.60));
  }}
  .slide-stage.has-broll .versus-panel.bear {{
-   background: linear-gradient(150deg, rgba(69,10,26,.52), rgba(15,23,42,.58));
+   background: linear-gradient(150deg, rgba(69,10,26,.52), rgba(26,44,71,.58));
  }}
  .slide-stage.has-broll .versus-panel.bull {{
-   background: linear-gradient(150deg, rgba(6,78,59,.48), rgba(15,23,42,.58));
+   background: linear-gradient(150deg, rgba(6,78,59,.48), rgba(26,44,71,.58));
  }}
  .slide-stage.has-broll .spotlight-visual {{
    background: rgba(8,13,24,.38);
  }}
  .slide-stage.has-broll .spotlight-card {{
-   background: linear-gradient(170deg, rgba(15,23,42,.58), rgba(9,14,26,.64));
+   background: linear-gradient(170deg, rgba(26,44,71,.58), rgba(18,30,50,.64));
  }}
  .slide-stage.has-broll .timeline-card {{
    background: rgba(11,18,34,.52);
@@ -1183,29 +1183,29 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
   border: 1px solid rgba(125,211,252,.58) !important;
   border-left: 8px solid #38bdf8 !important;
   border-radius: 16px !important;
-  background: linear-gradient(110deg, rgba(7,18,38,.90), rgba(15,23,42,.70)) !important;
+  background: linear-gradient(110deg, rgba(7,18,38,.90), rgba(26,44,71,.70)) !important;
   box-shadow: 0 12px 34px rgba(0,0,0,.34), 0 0 24px rgba(56,189,248,.12) !important;
   backdrop-filter: blur(8px) !important;
 }}
 .slide-stage .impact-quote-text.reveal-node.is-active {{
   border-left-color: #fbbf24 !important;
   border-color: rgba(251,191,36,.62) !important;
-  background: linear-gradient(110deg, rgba(69,39,8,.88), rgba(15,23,42,.74)) !important;
+  background: linear-gradient(110deg, rgba(69,39,8,.88), rgba(26,44,71,.74)) !important;
 }}
 .slide-stage .impact-sub.reveal-node.is-active {{
   border-left-color: #a78bfa !important;
   border-color: rgba(167,139,250,.55) !important;
-  background: linear-gradient(110deg, rgba(46,28,82,.86), rgba(15,23,42,.72)) !important;
+  background: linear-gradient(110deg, rgba(46,28,82,.86), rgba(26,44,71,.72)) !important;
 }}
 .slide-stage .versus-panel.bear .reveal-node.is-active {{
   border-left-color: #fb7185 !important;
   border-color: rgba(251,113,133,.62) !important;
-  background: linear-gradient(110deg, rgba(76,18,36,.91), rgba(15,23,42,.76)) !important;
+  background: linear-gradient(110deg, rgba(76,18,36,.91), rgba(26,44,71,.76)) !important;
 }}
 .slide-stage .versus-panel.bull .reveal-node.is-active {{
   border-left-color: #34d399 !important;
   border-color: rgba(52,211,153,.62) !important;
-  background: linear-gradient(110deg, rgba(6,70,54,.90), rgba(15,23,42,.76)) !important;
+  background: linear-gradient(110deg, rgba(6,70,54,.90), rgba(26,44,71,.76)) !important;
 }}
 .slide-stage .spotlight-card li.reveal-node.is-active {{
   border-left-color: #38bdf8 !important;
@@ -1213,7 +1213,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
 .slide-stage .timeline-card.reveal-node.is-active {{
   border-left-color: #fbbf24 !important;
   border-color: rgba(251,191,36,.62) !important;
-  background: linear-gradient(110deg, rgba(65,45,9,.88), rgba(15,23,42,.76)) !important;
+  background: linear-gradient(110deg, rgba(65,45,9,.88), rgba(26,44,71,.76)) !important;
 }}
 .slide-stage .reveal-node.is-active strong {{
   color: #fde68a !important;
