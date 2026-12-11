@@ -181,6 +181,21 @@ class MiniStoryDraftPipelineTests(unittest.TestCase):
         rules = production_rules.mini_story_rules()
         self.assertEqual((rules["small_min"], rules["small_max"]), (3000, 10000))
 
+    def test_weekly_schedule_commits_used_topics_only(self):
+        workflow = (ROOT / ".github" / "workflows" / "minimal_story.yml").read_text(encoding="utf-8")
+        self.assertIn("Commit used-topic update back to the branch", workflow)
+        step = workflow.split("Commit used-topic update back to the branch", 1)[1]
+        step = step.split("- name:", 1)[0]
+        self.assertIn("github.event_name == 'schedule'", step)
+        self.assertIn("git add knowledge_base/mini_story_used_topics.json", step)
+        self.assertIn("git diff --cached --quiet", step)
+        self.assertIn("自動更新已用題目清單", step)
+        self.assertIn("git push", step)
+        self.assertIn("github.ref_name", step)
+        for protected in ("CHATGPT.TXT", "dca_portfolio.json", "evergreen_progress.json", "history_db"):
+            self.assertNotIn(f"git add {protected}", step)
+            self.assertNotIn(f"git add .", step)
+
     def test_weekly_workflow_schedule_and_long_form_gate(self):
         workflow = (ROOT / ".github" / "workflows" / "minimal_story.yml").read_text(encoding="utf-8")
         self.assertIn("cron: '0 2 * * 3'", workflow)
