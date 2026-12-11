@@ -22,7 +22,7 @@ from media.short_output import finalize_short_output
 from media.browser_capture import BrowserVideoCapture
 from media.storyboard import normalize_scene
 from media.short_strategy import build_short_beats, ensure_short_channel_stance
-from media.shorts_layout import SHORTS_SUBTITLE_BASELINE_RATIO, shorts_subtitle_baseline_y
+from media.shorts_layout import SHORTS_SUBTITLE_BASELINE_RATIO, shorts_subtitle_baseline_y, wrap_short_display_lines
 
 
 
@@ -78,8 +78,8 @@ def render_short_video(sdata, mdata, config, *, dependencies):
     create_speaker_avatars = dependencies["create_speaker_avatars"]
     is_test = config["is_test"]
     today_str = config["today_str"]
-    short_target_chars = 45 if is_test else 230
-    short_duration_limit = 15.0 if is_test else 60.0
+    short_target_chars = 45 if is_test else 250
+    short_duration_limit = 15.0 if is_test else 63.0
 
     headline_for_short = script_writer.clean_slide_title(
         sdata.get("editorial_lead")
@@ -125,12 +125,13 @@ def render_short_video(sdata, mdata, config, *, dependencies):
 {short_news}
 
 規格：
-1. 正式模式總長約230字，適合1.25倍速配音約45至50秒；測試模式總長約45字，控制在15秒內。
-2. 第一位主持人在開頭3秒內用反直覺問題或數據落差當鉤子。
-3. 全片只聚焦 1 個最值得觀眾理解的核心事件或數據矛盾；BTC／ETH 報價、均線、RSI 或恐慌指數只有在直接解釋這個核心問題時才可使用，不得為了每日例行格式全部塞入。
-4. 口播要形成完整微型敘事：先提出具體問題，再用本次資料中的證據解釋，最後指出一個實際影響或仍待驗證的關鍵；不可只是把長片摘要縮短。
-5. 結尾自然引導觀眾觀看完整市場解析，不得預設或宣稱固定片長；不得誇大、製造假危機或承諾價格方向。
-6. 以「男：」與「女：」自然交替，至少各說一次；只輸出逐字稿，不要標題、註解或 Markdown。"""
+1. 正式模式總長約250字，1.2倍速口播約52至58秒，加上品牌片尾後整支大約60秒；不要超過60秒口播。測試模式總長約45字，控制在15秒內。
+2. 這是整集的重點摘要，要說成一段順的微型故事，不可把長片某一段原句照搬下來。
+3. 第一位主持人在開頭3秒內用反直覺問題或數據落差當鉤子。
+4. 全片只聚焦 1 個最值得觀眾理解的核心事件或數據矛盾；BTC／ETH 報價、均線、RSI 或恐慌指數只有在直接解釋這個核心問題時才可使用，不得為了每日例行格式全部塞入。
+5. 口播要形成完整微型敘事：先提出具體問題，再用本次資料中的證據解釋，最後指出一個實際影響或仍待驗證的關鍵。
+6. 最後約10秒、大約45個字，固定引導觀眾去看今天的正片，要清楚說出「正片」或「完整版」。不得宣稱主片有固定片長，不得誇大、製造假危機或承諾價格方向。
+7. 以「男：」與「女：」自然交替，至少各說一次；只輸出逐字稿，不要標題、註解或 Markdown。"""
 
     if script_writer.reuse_script_enabled():
         raw_short_script = (
@@ -353,13 +354,23 @@ def render_short_video(sdata, mdata, config, *, dependencies):
     short_highlight_state = {"remaining": 4}
     short_beats = build_short_beats(
         headline_for_short, short_core_conflict, short_summary,
-        "完整市場解析，點擊頻道觀看",
+        "想看完整推演，請觀看今天的正片",
         total_duration=short_audio_duration,
+        cta_seconds=10.0,
     )
-    short_highlights = [
-        highlight_key_numbers(script_writer.clean_slide_text(item["text"]), short_highlight_state)
-        for item in short_beats
-    ]
+
+    def _beat_markup(text):
+        cleaned = script_writer.clean_slide_text(text)
+        parts = wrap_short_display_lines(cleaned, 11, max_lines=3) or [cleaned]
+        return "<br>".join(
+            highlight_key_numbers(part, short_highlight_state) for part in parts
+        )
+
+    short_highlights = [_beat_markup(item["text"]) for item in short_beats]
+    headline_markup = "<br>".join(
+        html.escape(line)
+        for line in (wrap_short_display_lines(headline_for_short, 8, max_lines=2) or [headline_for_short])
+    )
     highlights_markup = "".join(
         f'<li class="short-beat" data-beat="{html.escape(item["role"])}" '
         f'data-start="{item["start_seconds"]:.3f}" data-end="{item["end_seconds"]:.3f}">'
@@ -585,7 +596,8 @@ body {{
   flex:0 0 54px; display:grid; place-items:center; width:54px; height:54px;
   border-radius:50%; color:#07101f; background:#fbbf24; font-size:22px; font-weight:950;
 }}
-.short-stage .beat-copy {{ display:block; min-width:0; }}
+.short-stage .beat-copy {{ display:block; min-width:0; word-break:keep-all; overflow-wrap:normal; line-break:strict; }}
+.short-stage .symbol {{ word-break:keep-all !important; overflow-wrap:normal !important; line-break:strict !important; }}
 .short-stage .points li[data-beat="hook"] .beat-index {{ background:#38bdf8; }}
 .short-stage .points li[data-beat="conflict"] .beat-index {{ background:#fb7185; }}
 .short-stage .points li[data-beat="context"] .beat-index {{ background:#34d399; }}
@@ -607,7 +619,7 @@ body {{
 <div class="short-beat-progress"><i></i></div>
 <main class="panel">
   <div class="eyebrow">TODAY'S CRYPTO STORY</div>
-  <div class="symbol">{html.escape(headline_for_short)}</div>
+  <div class="symbol">{headline_markup}</div>
   <ul class="points">{highlights_markup}</ul>
 </main>
 </div>

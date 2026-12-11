@@ -466,8 +466,10 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
         )
         self.assertNotIn("這句口播字幕會重複", rendered)
         self.assertIn("視覺摘要", rendered)
-        self.assertIn("觀看完整版", rendered)
+        self.assertIn("觀看正片完整版", rendered)
         self.assertIn("追蹤訂閱《幣看深潛》", rendered)
+        self.assertIn("word-break:keep-all", rendered)
+        self.assertNotIn("overflow-wrap:anywhere", rendered)
 
 class MiniStoryTranscriptCoverageTests(unittest.TestCase):
     def test_short_verbatim_act_passes_with_exact_tag_and_nonempty_dialogue(self):
@@ -990,8 +992,40 @@ class MiniStoryConfigurationTests(unittest.TestCase):
         import inspect
 
         source = inspect.getsource(build_minimal_story.render_short_story)
-        self.assertIn("_select_minimal_short_story_pages", source)
-        self.assertIn("short_offset + max(0.0, start - page_start)", source)
+        self.assertIn("build_story_short_scenes", source)
+        self.assertIn("assign_story_short_timing", source)
+        self.assertIn("最後 {SHORT_CTA_SECONDS:.0f}s 引導觀看正片", source)
+        self.assertNotIn("short_offset + max(0.0, start - page_start)", source)
+
+    def test_story_short_is_a_summary_with_a_ten_second_feature_cta(self):
+        story = {
+            "topic_title": "比特幣簽章還安不安全",
+            "slides": [
+                {
+                    "big": "量子威脅瞄準橢圓曲線簽章",
+                    "lines": ["Shor 演算法可能威脅 ECDSA／Schnorr"],
+                },
+                {
+                    "big": "量子電腦還沒有今天就破解",
+                    "lines": ["需要足夠規模與容錯能力的量子電腦"],
+                },
+            ],
+        }
+        scenes = build_minimal_story.build_story_short_scenes(story, [])
+        self.assertTrue(scenes[-1]["is_cta"])
+        self.assertIn("正片", scenes[-1]["dialogue"][0][1])
+        spoken = " ".join(text for scene in scenes[:-1] for _, text in scene["dialogue"])
+        self.assertIn("量子威脅瞄準橢圓曲線簽章", spoken)
+        self.assertLessEqual(sum(len(text) for _, text in build_minimal_story.compose_story_short_dialogue(story, [])), 220)
+        roles = {role for scene in scenes for role, _ in scene["dialogue"]}
+        self.assertEqual(roles, {"男", "女"})
+        timing = build_minimal_story.assign_story_short_timing(
+            scenes, [4.0] * sum(len(scene["dialogue"]) for scene in scenes)
+        )
+        cta = timing["pages"][-1]
+        self.assertGreaterEqual(cta["dur"], 10)
+        self.assertLessEqual(timing["total"], 60)
+        self.assertEqual(timing["subtitle_events"][0][0], 0)
 
     def test_short_story_selection_uses_complete_pages_and_optional_ending(self):
         pages = [

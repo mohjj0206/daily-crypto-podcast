@@ -1,5 +1,10 @@
 import unittest
-from media.short_strategy import build_short_beats, ensure_short_channel_stance
+from media.short_strategy import (
+    build_short_beats,
+    ensure_short_channel_stance,
+    short_highlight_budget,
+)
+from media.shorts_layout import wrap_short_display_lines
 
 
 class ShortStrategyTests(unittest.TestCase):
@@ -38,6 +43,23 @@ class ShortStrategyTests(unittest.TestCase):
         self.assertEqual(delays, sorted(delays))
         self.assertLessEqual(delays[-1], 8)
         self.assertEqual(beats[-1]["end_seconds"], 8)
+
+    def test_minute_long_short_reserves_the_final_ten_seconds_for_the_cta(self):
+        beats = build_short_beats("鉤子", "矛盾", "證據", "請看正片", total_duration=60)
+        self.assertEqual(beats[-1]["role"], "call_to_action")
+        self.assertEqual(beats[-1]["start_seconds"], 50)
+        self.assertEqual(beats[-1]["end_seconds"], 60)
+        self.assertEqual(short_highlight_budget(), 47)
+
+    def test_display_wrap_keeps_signature_terms_intact(self):
+        title = wrap_short_display_lines("量子威脅瞄準橢圓曲線簽章", 8, max_lines=2)
+        self.assertEqual(title, ["量子威脅瞄準", "橢圓曲線簽章"])
+        claim = wrap_short_display_lines("需要足夠規模與容錯能力的量子電腦", 12, max_lines=2)
+        self.assertEqual(claim[-1], "量子電腦")
+        self.assertNotEqual(claim[-1], "腦")
+        signature = wrap_short_display_lines("Shor 演算法可能威脅 ECDSA／Schnorr", 12, max_lines=2)
+        self.assertIn("ECDSA／Schnorr", signature[-1])
+        self.assertFalse(any(line.endswith("章") and len(line) == 1 for line in title))
 
 
 if __name__ == "__main__":

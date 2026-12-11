@@ -500,7 +500,7 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         minimal_short = Path("build_minimal_story.py").read_text(encoding="utf-8")
         self.assertIn("subtitle_path=subtitle_path", minimal_short)
         self.assertIn("subtitle_path=short_ass_path", minimal_short)
-        self.assertIn("max_width=W - 440, margin_v=18", minimal_short)
+        self.assertIn("max_width=W - 200, margin_v=18", minimal_short)
         self.assertIn("baseline_y=shorts_subtitle_baseline_y(H)", minimal_short)
         self.assertIn("shorts_subtitle_baseline_y(1920)", tutorial_short)
         short_output = Path("media/short_output.py").read_text(encoding="utf-8")
