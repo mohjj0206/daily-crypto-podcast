@@ -26,6 +26,15 @@ from media.broll_query import build_search_queries
 from scripts.mini_story_checkpoint import StoryCheckpoint
 
 
+def _bgm_credit():
+    """背景音樂授權標示（CC BY 需署名）；無自訂墊音時回空字串。"""
+    try:
+        from media.audio import bgm_attribution_text
+        return bgm_attribution_text()
+    except Exception:
+        return ""
+
+
 def _daily_coin_context(title, body):
     """Only show coin marks when a specific asset is central to this slide."""
     title_text = str(title or "").upper()
@@ -1528,6 +1537,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         f"📊 ETH 核心數據：\n{mdata['eth_slide']}\n\n"
         f"⚠️ 免責聲明：\n本頻道所有內容均為網路公開資訊與市場數據整理分享，不構成任何形式之投資建議或買賣邀約。加密貨幣市場波動劇烈，投資前請務必自行研究並審慎評估風險。\n\n"
         f"#比特幣 #加密貨幣 #區塊鏈 #BTC #ETH #SOL #技術分析 #均線 #RSI #恐慌指數 #幣看深潛 #DCA"
+        f"{_bgm_credit()}"
     )
 
     # 9. 製作封面縮圖 thumb.jpg
