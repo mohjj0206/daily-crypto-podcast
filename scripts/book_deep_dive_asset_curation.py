@@ -230,21 +230,35 @@ def _paragraph_is_assigned(entry: dict, plan: dict) -> bool:
     narration = _normalize_anchor(plan.get("narration_text") or plan.get("anchor_text") or "")
     return bool(anchor and narration and anchor in narration)
 
-def _screen(record: dict, query: str) -> dict | None:
+def _screen(record: dict, query: str, source_text: str | None = None) -> dict | None:
     """Accept like the asset editor: keyword score decides, CLIP only vetoes.
 
     License must be in LICENSE_OK (same set as the editor). The editor keyword
     score (term +4, word +1, accept >= 2) decides acceptance; CLIP evidence is
     then only a ranking signal and an unrelatedness veto below 0.10. The old
     CLIP >= 0.22 hard gate rejected most library footage (mean ~0.18), which
-    is why curation kept finding nothing to fill.
+    is why curation kept finding nothing to fill. source_text is the
+    paragraph's Chinese narration; when given, the scoring terms come from
+    the editor's suggested_editor_keywords(source_text) instead of the
+    single search query.
     """
     from broll_engine import CLIP_EDITOR_VETO_FLOOR
-    from media.broll_query import score_editor_keyword_match
+    from media.broll_query import (
+        EDITOR_GENERIC_TERMS,
+        score_editor_keyword_match,
+        suggested_editor_keywords,
+    )
 
     if not isinstance(record, dict) or record.get("license_status") not in LICENSE_OK:
         return None
-    keyword = score_editor_keyword_match(record, [query])
+    editor_terms = None
+    if source_text and str(source_text).strip():
+        editor_terms = suggested_editor_keywords(source_text)
+        if not [term for term in editor_terms if term not in EDITOR_GENERIC_TERMS]:
+            editor_terms = None
+    keyword = score_editor_keyword_match(
+        record, list(editor_terms) if editor_terms else [query]
+    )
     if not keyword.get("accepted"):
         return None
     path = str(record.get("path") or "")
@@ -286,10 +300,20 @@ def _find_candidate(
     used_keys: set[str],
     fallback_query: str = "",
     entity_queries: list[str] | None = None,
+    source_text: str | None = None,
 ) -> tuple[dict, dict] | None:
     raw_queries = list(entity_queries or []) + [query, fallback_query]
     queries = list(dict.fromkeys(str(value or "").strip() for value in raw_queries if value and str(value).strip()))
-    from media.broll_query import score_editor_keyword_match
+    from media.broll_query import (
+        EDITOR_GENERIC_TERMS,
+        score_editor_keyword_match,
+        suggested_editor_keywords,
+    )
+    editor_terms = None
+    if source_text and str(source_text).strip():
+        editor_terms = suggested_editor_keywords(source_text)
+        if not [term for term in editor_terms if term not in EDITOR_GENERIC_TERMS]:
+            editor_terms = None
     for search_query in queries:
         candidates = []
         for media_type in ("video", "image"):
@@ -301,7 +325,7 @@ def _find_candidate(
         # count breaks ties so the same asset is not reused everywhere.
         for record in candidates:
             record["_editor_keyword_score"] = score_editor_keyword_match(
-                record, [search_query]
+                record, list(editor_terms) if editor_terms else [search_query]
             ).get("score", 0)
         candidates.sort(key=lambda item: (
             item.get("asset_key") in used_keys,
@@ -310,17 +334,22 @@ def _find_candidate(
             int(item.get("usage_count") or 0),
         ))
         for record in candidates:
-            evidence = _screen(record, search_query)
+            evidence = _screen(record, search_query, source_text=source_text)
             if evidence:
                 return record, evidence
     # If the shared library has no suitable media, search Pixabay and register
     # only an image that passes the same visual relevance gate.
-    image_path = media_asset_library.fetch_pixabay_image(queries, orientation="horizontal")
+    image_kwargs = {}
+    if source_text:
+        image_kwargs["source_text"] = source_text
+    image_path = media_asset_library.fetch_pixabay_image(
+        queries, orientation="horizontal", **image_kwargs
+    )
     if image_path:
         for record in media_asset_library._read_records():
             if os.path.abspath(os.path.join(media_asset_library.ROOT, record.get("relative_path", ""))) == os.path.abspath(image_path):
                 record_with_path = {**record, "path": image_path}
-                evidence = _screen(record_with_path, queries[0] if queries else query)
+                evidence = _screen(record_with_path, queries[0] if queries else query, source_text=source_text)
                 if evidence:
                     return record_with_path, evidence
     return None
@@ -439,7 +468,11 @@ def curate_episode(episode_id: str, mode: str = AUTO_CURATE_DEFAULT_MODE, max_ne
         query = str(item.get("broll_query") or _query(item.get("narration_text", ""), item.get("chapter_title", "")))
         fallback_query = _query(item.get("narration_text", ""), item.get("chapter_title", ""))
         entity_queries = [str(q).strip() for q in (item.get("entity_queries") or []) if str(q).strip()]
-        candidate = _find_candidate(query, used_keys, fallback_query, entity_queries=entity_queries)
+        candidate = _find_candidate(
+            query, used_keys, fallback_query,
+            entity_queries=entity_queries,
+            source_text=str(item.get("narration_text") or ""),
+        )
         if not candidate:
             missing.append(item["id"])
             item["asset_status"] = "visual_plan_only"
