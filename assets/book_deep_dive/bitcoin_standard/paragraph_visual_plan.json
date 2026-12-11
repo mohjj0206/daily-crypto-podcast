@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "episode_id": "bitcoin_standard",
-  "source_sha256": "7707f1317e281e36369ece105fbcd2a807ea93e60dadefc4054060e0f005eaf7",
+  "source_sha256": "be5ee14cd34267ae82e4379ce6e344a64f15a882ef47025a3f7fc2332c42a2ab",
   "generated_by": "book_deep_dive_asset_curation",
   "records": [
     {
@@ -78,13 +78,13 @@
       "chapter_title": "開場",
       "paragraph_index": 3,
       "host": "A",
-      "anchor_text": "所以今天要拆的這本書，開頭就把問題拉到最大：《比特幣標準》的作者說，錢的好壞，關鍵在它有多難被憑空生出來。黃金曾經勝出，政府的紙幣後來接手，而比特幣，可能是第一個用程式把供給寫死的數位版答案。",
-      "narration_text": "所以今天要拆的這本書，開頭就把問題拉到最大：《比特幣標準》的作者說，錢的好壞，關鍵在它有多難被憑空生出來。黃金曾經勝出，政府的紙幣後來接手，而比特幣，可能是第一個用程式把供給寫死的數位版答案。",
+      "anchor_text": "本汪先說一句，今天要拆的這本書，開頭就把問題拉到最大：《比特幣標準》的作者說，錢的好壞，關鍵在它有多難被憑空生出來。黃金曾經勝出，政府的紙幣後來接手，而比特幣，可能是第一個用程式把供給寫死的數位版答案。",
+      "narration_text": "本汪先說一句，今天要拆的這本書，開頭就把問題拉到最大：《比特幣標準》的作者說，錢的好壞，關鍵在它有多難被憑空生出來。黃金曾經勝出，政府的紙幣後來接手，而比特幣，可能是第一個用程式把供給寫死的數位版答案。",
       "visual_category": "crypto_finance",
       "layout": "process",
       "visual_title": "開場",
       "slide_content": {
-        "headline": "所以今天要拆的這本書，開頭就把問題拉到最大：《比特幣標準》的作者說，錢的好壞，關鍵在它有多難被憑空生出來。黃金曾經勝出，政府的紙幣後來接手，而比",
+        "headline": "本汪先說一句，今天要拆的這本書，開頭就把問題拉到最大：《比特幣標準》的作者說，錢的好壞，關鍵在它有多難被憑空生出來。黃金曾經勝出，政府的紙幣後來",
         "points": [
           "Bitcoin",
           "gold",
@@ -124,13 +124,13 @@
       "chapter_title": "開場",
       "paragraph_index": 4,
       "host": "B",
-      "anchor_text": "先提醒大家，這本書的立場非常鮮明，作者是奧地利學派的經濟學家，整本書都在替比特幣當健全貨幣辯護。今天我們不只講他說了什麼，也會講書評怎麼反駁他，哪些地方講得有道理，哪些地方要打問號。",
-      "narration_text": "先提醒大家，這本書的立場非常鮮明，作者是奧地利學派的經濟學家，整本書都在替比特幣當健全貨幣辯護。今天我們不只講他說了什麼，也會講書評怎麼反駁他，哪些地方講得有道理，哪些地方要打問號。",
+      "anchor_text": "本喵先提醒大家，這本書的立場非常鮮明，作者是奧地利學派的經濟學家，整本書都在替比特幣當健全貨幣辯護。今天我們不只講他說了什麼，也會講書評怎麼反駁他，哪些地方講得有道理，哪些地方要打問號。",
+      "narration_text": "本喵先提醒大家，這本書的立場非常鮮明，作者是奧地利學派的經濟學家，整本書都在替比特幣當健全貨幣辯護。今天我們不只講他說了什麼，也會講書評怎麼反駁他，哪些地方講得有道理，哪些地方要打問號。",
       "visual_category": "crypto_finance",
       "layout": "comparison",
       "visual_title": "開場",
       "slide_content": {
-        "headline": "先提醒大家，這本書的立場非常鮮明，作者是奧地利學派的經濟學家，整本書都在替比特幣當健全貨幣辯護。今天我們不只講他說了什麼，也會講書評怎麼反駁他，",
+        "headline": "本喵先提醒大家，這本書的立場非常鮮明，作者是奧地利學派的經濟學家，整本書都在替比特幣當健全貨幣辯護。今天我們不只講他說了什麼，也會講書評怎麼反駁",
         "points": [
           "Bitcoin",
           "banking"
@@ -146,8 +146,41 @@
       "entity_queries": [],
       "broll_query": "Bitcoin BTC cryptocurrency banking global finance monetary system",
       "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "bitcoin_standard_c0_p05",
+      "episode_id": "bitcoin_standard",
+      "chapter": 0,
+      "chapter_title": "開場",
+      "paragraph_index": 5,
+      "host": "A",
+      "anchor_text": "本汪先把頻道的立場講清楚：我們長期相信比特幣，2,100 萬枚寫死的供給、每四年一次的減半、十幾年沒有停過的網路，都是我們願意慢慢看、慢慢驗證的理由。但相信它的長期價值，不等於保證價格會漲，波動大的時候一樣會跌，這句話要先講在前面。",
+      "narration_text": "本汪先把頻道的立場講清楚：我們長期相信比特幣，2,100 萬枚寫死的供給、每四年一次的減半、十幾年沒有停過的網路，都是我們願意慢慢看、慢慢驗證的理由。但相信它的長期價值，不等於保證價格會漲，波動大的時候一樣會跌，這句話要先講在前面。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "開場",
+      "slide_content": {
+        "headline": "本汪先把頻道的立場講清楚：我們長期相信比特幣，2,100 萬枚寫死的供給、每四年一次的減半、十幾年沒有停過的網路，都是我們願意慢慢看、慢慢驗證的",
+        "points": [
+          "Bitcoin",
+          "financial"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "financial"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency financial market price volatility trading",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency financial market price volatility trading",
+      "visual_treatment": "original_slide_plus_broll",
       "existing_asset_ids": [
-        "bitcoin_standard_c0_p04"
+        "bitcoin_standard_c0_p05"
       ],
       "asset_status": "acquired_and_approved",
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
@@ -157,7 +190,7 @@
       "episode_id": "bitcoin_standard",
       "chapter": 0,
       "chapter_title": "開場",
-      "paragraph_index": 5,
+      "paragraph_index": 6,
       "host": "A",
       "anchor_text": "沒錯，本汪最在意的就是這個：把一本很有影響力的書讀完，重點不是背下它的結論，而是知道它的論證從哪裡來、邊界在哪裡。準備好了嗎？我們從一顆搬不動的石頭開始。",
       "narration_text": "沒錯，本汪最在意的就是這個：把一本很有影響力的書讀完，重點不是背下它的結論，而是知道它的論證從哪裡來、邊界在哪裡。準備好了嗎？我們從一顆搬不動的石頭開始。",
@@ -191,7 +224,7 @@
       "episode_id": "bitcoin_standard",
       "chapter": 0,
       "chapter_title": "開場",
-      "paragraph_index": 6,
+      "paragraph_index": 7,
       "host": "A",
       "anchor_text": "本汪再補一句，為什麼這本書值得用 40 分鐘拆？因為它不只講比特幣，它講的是錢本身。很多人買過比特幣，卻從來沒認真想過，自己手上的鈔票憑什麼有價值。",
       "narration_text": "本汪再補一句，為什麼這本書值得用 40 分鐘拆？因為它不只講比特幣，它講的是錢本身。很多人買過比特幣，卻從來沒認真想過，自己手上的鈔票憑什麼有價值。",
@@ -224,7 +257,7 @@
       "episode_id": "bitcoin_standard",
       "chapter": 0,
       "chapter_title": "開場",
-      "paragraph_index": 7,
+      "paragraph_index": 8,
       "host": "B",
       "anchor_text": "而且這本書的寫法很特別，它先不談技術，先談歷史和理論。讀完前七章，你會發現比特幣只是最後的應用題，前面七章才是真正的考卷。",
       "narration_text": "而且這本書的寫法很特別，它先不談技術，先談歷史和理論。讀完前七章，你會發現比特幣只是最後的應用題，前面七章才是真正的考卷。",
@@ -257,7 +290,7 @@
       "episode_id": "bitcoin_standard",
       "chapter": 0,
       "chapter_title": "開場",
-      "paragraph_index": 8,
+      "paragraph_index": 9,
       "host": "A",
       "anchor_text": "本汪再補一個背景：作者在寫這本書之前，已經在大學教了快十年的經濟學，比特幣是他在 2010 年代初就開始研究的題目。這不是一個追熱點寫的書，是一個教書的人，把自己相信的貨幣理論，完整寫成一本書。",
       "narration_text": "本汪再補一個背景：作者在寫這本書之前，已經在大學教了快十年的經濟學，比特幣是他在 2010 年代初就開始研究的題目。這不是一個追熱點寫的書，是一個教書的人，把自己相信的貨幣理論，完整寫成一本書。",
@@ -292,7 +325,7 @@
       "episode_id": "bitcoin_standard",
       "chapter": 0,
       "chapter_title": "開場",
-      "paragraph_index": 9,
+      "paragraph_index": 10,
       "host": "B",
       "anchor_text": "而且這本書的英文版在 2018 年出版之後，被翻譯成很多種語言，在比特幣圈幾乎是人手一本的程度。影響力這麼大，代表它的論證打中了很多人的疑問：錢為什麼會貶值？政府憑什麼可以印錢？有沒有另一種可能？",
       "narration_text": "而且這本書的英文版在 2018 年出版之後，被翻譯成很多種語言，在比特幣圈幾乎是人手一本的程度。影響力這麼大，代表它的論證打中了很多人的疑問：錢為什麼會貶值？政府憑什麼可以印錢？有沒有另一種可能？",
@@ -4614,9 +4647,11 @@
       "entity_queries": [],
       "broll_query": "Bitcoin BTC cryptocurrency cybersecurity data security server cryptocurrency wallet digital asset custody",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
-      "asset_status": "visual_plan_only",
-      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+      "existing_asset_ids": [
+        "bitcoin_standard_c7_p08"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
       "id": "bitcoin_standard_c7_p09",
@@ -4649,9 +4684,11 @@
       "entity_queries": [],
       "broll_query": "Bitcoin BTC cryptocurrency banking global finance monetary system financial market price volatility trading",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
-      "asset_status": "visual_plan_only",
-      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+      "existing_asset_ids": [
+        "bitcoin_standard_c7_p09"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
       "id": "bitcoin_standard_c7_p10",
@@ -4682,9 +4719,11 @@
       "entity_queries": [],
       "broll_query": "Bitcoin BTC cryptocurrency financial market price volatility trading",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
-      "asset_status": "visual_plan_only",
-      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+      "existing_asset_ids": [
+        "bitcoin_standard_c7_p10"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
       "id": "bitcoin_standard_c7_p11",
@@ -4720,9 +4759,11 @@
       "entity_queries": [],
       "broll_query": "Bitcoin BTC cryptocurrency cryptocurrency regulation government oversight cryptocurrency wallet digital asset custody",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
-      "asset_status": "visual_plan_only",
-      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+      "existing_asset_ids": [
+        "bitcoin_standard_c7_p11"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
       "id": "bitcoin_standard_c7_p12",
@@ -4753,9 +4794,11 @@
       "entity_queries": [],
       "broll_query": "Bitcoin BTC cryptocurrency financial market price volatility trading",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
-      "asset_status": "visual_plan_only",
-      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+      "existing_asset_ids": [
+        "bitcoin_standard_c7_p12"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
       "id": "bitcoin_standard_c7_p13",
@@ -4795,9 +4838,11 @@
       ],
       "broll_query": "法幣標準 book",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
-      "asset_status": "visual_plan_only",
-      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+      "existing_asset_ids": [
+        "bitcoin_standard_c7_p13"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
       "id": "bitcoin_standard_c7_p14",
@@ -4830,9 +4875,11 @@
       "entity_queries": [],
       "broll_query": "Bitcoin BTC cryptocurrency financial market price volatility trading cross border digital payment remittance",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
-      "asset_status": "visual_plan_only",
-      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+      "existing_asset_ids": [
+        "bitcoin_standard_c7_p14"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
       "id": "bitcoin_standard_c7_p15",
@@ -4865,9 +4912,11 @@
       "entity_queries": [],
       "broll_query": "Bitcoin BTC cryptocurrency banking global finance monetary system financial market price volatility trading",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
-      "asset_status": "visual_plan_only",
-      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+      "existing_asset_ids": [
+        "bitcoin_standard_c7_p15"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
       "id": "bitcoin_standard_c7_p16",
@@ -4900,9 +4949,11 @@
       "entity_queries": [],
       "broll_query": "Bitcoin BTC cryptocurrency cybersecurity data security server financial market price volatility trading",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
-      "asset_status": "visual_plan_only",
-      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+      "existing_asset_ids": [
+        "bitcoin_standard_c7_p16"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
       "id": "bitcoin_standard_c7_p17",
@@ -4944,9 +4995,11 @@
       ],
       "broll_query": "Broken Money book",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
-      "asset_status": "visual_plan_only",
-      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+      "existing_asset_ids": [
+        "bitcoin_standard_c7_p17"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
       "id": "bitcoin_standard_c7_p18",
@@ -4977,9 +5030,11 @@
       "entity_queries": [],
       "broll_query": "Bitcoin BTC cryptocurrency financial market price volatility trading",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
-      "asset_status": "visual_plan_only",
-      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+      "existing_asset_ids": [
+        "bitcoin_standard_c7_p18"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
       "id": "bitcoin_standard_c7_p19",
@@ -5012,9 +5067,11 @@
       "entity_queries": [],
       "broll_query": "Bitcoin BTC cryptocurrency banking global finance monetary system financial market price volatility trading",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
-      "asset_status": "visual_plan_only",
-      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+      "existing_asset_ids": [
+        "bitcoin_standard_c7_p19"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
       "id": "bitcoin_standard_c7_p20",
@@ -5045,9 +5102,11 @@
       "entity_queries": [],
       "broll_query": "Bitcoin BTC cryptocurrency financial market price volatility trading",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
-      "asset_status": "visual_plan_only",
-      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+      "existing_asset_ids": [
+        "bitcoin_standard_c7_p20"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
       "id": "bitcoin_standard_c7_p21",
@@ -5083,9 +5142,11 @@
       "entity_queries": [],
       "broll_query": "Bitcoin BTC cryptocurrency banking global finance monetary system stablecoin digital dollar payment",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
-      "asset_status": "visual_plan_only",
-      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+      "existing_asset_ids": [
+        "bitcoin_standard_c7_p21"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
       "id": "bitcoin_standard_c7_p22",
@@ -5116,9 +5177,11 @@
       "entity_queries": [],
       "broll_query": "Bitcoin BTC cryptocurrency financial market price volatility trading",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
-      "asset_status": "visual_plan_only",
-      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+      "existing_asset_ids": [
+        "bitcoin_standard_c7_p22"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
       "id": "bitcoin_standard_c8_p01",
@@ -5158,9 +5221,11 @@
       ],
       "broll_query": "The Bitcoin Standard book economics",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
-      "asset_status": "visual_plan_only",
-      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+      "existing_asset_ids": [
+        "bitcoin_standard_c8_p01"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
       "id": "bitcoin_standard_c8_p02",
@@ -5191,9 +5256,11 @@
       "entity_queries": [],
       "broll_query": "cryptocurrency regulation government oversight financial market price volatility trading",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
-      "asset_status": "visual_plan_only",
-      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+      "existing_asset_ids": [
+        "bitcoin_standard_c8_p02"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
       "id": "bitcoin_standard_c8_p03",
@@ -5201,6 +5268,41 @@
       "chapter": 8,
       "chapter_title": "結尾",
       "paragraph_index": 3,
+      "host": "A",
+      "anchor_text": "所以頻道的立場也很清楚：我們支持比特幣的長期發展，也願意長期持有比特幣、陪它走完驗證的過程。但長期持有是我們自己的選擇，不是叫大家跟著做，價格漲跌沒有人能保證，買之前一定要先想清楚自己能承受多大的波動。",
+      "narration_text": "所以頻道的立場也很清楚：我們支持比特幣的長期發展，也願意長期持有比特幣、陪它走完驗證的過程。但長期持有是我們自己的選擇，不是叫大家跟著做，價格漲跌沒有人能保證，買之前一定要先想清楚自己能承受多大的波動。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "結尾",
+      "slide_content": {
+        "headline": "所以頻道的立場也很清楚：我們支持比特幣的長期發展，也願意長期持有比特幣、陪它走完驗證的過程。但長期持有是我們自己的選擇，不是叫大家跟著做，價格漲",
+        "points": [
+          "Bitcoin",
+          "financial"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "financial"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency financial market price volatility trading",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency financial market price volatility trading",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "bitcoin_standard_c8_p03"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "bitcoin_standard_c8_p03",
+      "episode_id": "bitcoin_standard",
+      "chapter": 8,
+      "chapter_title": "結尾",
+      "paragraph_index": 4,
       "host": "A",
       "anchor_text": "本汪最後想留一個問題給大家：如果你同意錢應該很難被增發，那你會怎麼看比特幣？如果你不同意，你覺得貨幣政策應該扮演什麼角色？這兩個問題沒有標準答案，但問對問題，比背對答案重要。",
       "narration_text": "本汪最後想留一個問題給大家：如果你同意錢應該很難被增發，那你會怎麼看比特幣？如果你不同意，你覺得貨幣政策應該扮演什麼角色？這兩個問題沒有標準答案，但問對問題，比背對答案重要。",
@@ -5224,16 +5326,18 @@
       "entity_queries": [],
       "broll_query": "Bitcoin BTC cryptocurrency banking global finance monetary system",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
-      "asset_status": "visual_plan_only",
-      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+      "existing_asset_ids": [
+        "bitcoin_standard_c8_p03"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
       "id": "bitcoin_standard_c8_p04",
       "episode_id": "bitcoin_standard",
       "chapter": 8,
       "chapter_title": "結尾",
-      "paragraph_index": 4,
+      "paragraph_index": 5,
       "host": "B",
       "anchor_text": "這一集的內容僅供教育與研究，不構成投資建議。比特幣價格波動很大，任何投資都可能發生重大虧損，請自行評估風險承受度、資金期限與現金流，不要把任何一本書的結論當成買賣指令。",
       "narration_text": "這一集的內容僅供教育與研究，不構成投資建議。比特幣價格波動很大，任何投資都可能發生重大虧損，請自行評估風險承受度、資金期限與現金流，不要把任何一本書的結論當成買賣指令。",
@@ -5257,16 +5361,18 @@
       "entity_queries": [],
       "broll_query": "Bitcoin BTC cryptocurrency financial market price volatility trading",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
-      "asset_status": "visual_plan_only",
-      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+      "existing_asset_ids": [
+        "bitcoin_standard_c8_p04"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
       "id": "bitcoin_standard_c8_p05",
       "episode_id": "bitcoin_standard",
       "chapter": 8,
       "chapter_title": "結尾",
-      "paragraph_index": 5,
+      "paragraph_index": 6,
       "host": "A",
       "anchor_text": "如果你喜歡這種把技術爭議拆成證據、機制和風險的拆書，記得訂閱《幣看深潛》。下集我們會繼續拆下一本書，把貨幣的故事繼續講下去。",
       "narration_text": "如果你喜歡這種把技術爭議拆成證據、機制和風險的拆書，記得訂閱《幣看深潛》。下集我們會繼續拆下一本書，把貨幣的故事繼續講下去。",
@@ -5288,16 +5394,18 @@
       "entity_queries": [],
       "broll_query": "banking global finance monetary system",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
-      "asset_status": "visual_plan_only",
-      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+      "existing_asset_ids": [
+        "bitcoin_standard_c8_p05"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
       "id": "bitcoin_standard_c8_p06",
       "episode_id": "bitcoin_standard",
       "chapter": 8,
       "chapter_title": "結尾",
-      "paragraph_index": 6,
+      "paragraph_index": 7,
       "host": "B",
       "anchor_text": "這裡是比特汪與以太喵，我們下集見！",
       "narration_text": "這裡是比特汪與以太喵，我們下集見！",
@@ -5320,16 +5428,18 @@
       "entity_queries": [],
       "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
-      "asset_status": "visual_plan_only",
-      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+      "existing_asset_ids": [
+        "bitcoin_standard_c8_p06"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
       "id": "bitcoin_standard_c8_p07",
       "episode_id": "bitcoin_standard",
       "chapter": 8,
       "chapter_title": "結尾",
-      "paragraph_index": 7,
+      "paragraph_index": 8,
       "host": "A",
       "anchor_text": "本汪最後再提醒一次，中文版已經絕版，想讀原書可以找英文版或圖書館，中文版可以找二手書。買不到書也沒關係，今天的拆解，已經把核心論證和反方都講了一遍。",
       "narration_text": "本汪最後再提醒一次，中文版已經絕版，想讀原書可以找英文版或圖書館，中文版可以找二手書。買不到書也沒關係，今天的拆解，已經把核心論證和反方都講了一遍。",
@@ -5361,24 +5471,26 @@
       ],
       "broll_query": "讀原書可以找英文版或圖書館 building",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
-      "asset_status": "visual_plan_only",
-      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+      "existing_asset_ids": [
+        "bitcoin_standard_c8_p07"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
-      "id": "bitcoin_standard_c8_p08",
+      "id": "bitcoin_standard_c8_p09",
       "episode_id": "bitcoin_standard",
       "chapter": 8,
       "chapter_title": "結尾",
-      "paragraph_index": 8,
+      "paragraph_index": 9,
       "host": "B",
-      "anchor_text": "而且要記得，書評建議的對照讀物是《Broken Money》，那本書的立場比較平衡，講貨幣史的角度也不一樣。兩本對照著讀，比只讀一本更能看清楚爭議在哪裡。",
-      "narration_text": "而且要記得，書評建議的對照讀物是《Broken Money》，那本書的立場比較平衡，講貨幣史的角度也不一樣。兩本對照著讀，比只讀一本更能看清楚爭議在哪裡。",
+      "anchor_text": "本喵再提醒一句，書評建議的對照讀物是《Broken Money》，那本書的立場比較平衡，講貨幣史的角度也不一樣。兩本對照著讀，比只讀一本更能看清楚爭議在哪裡。",
+      "narration_text": "本喵再提醒一句，書評建議的對照讀物是《Broken Money》，那本書的立場比較平衡，講貨幣史的角度也不一樣。兩本對照著讀，比只讀一本更能看清楚爭議在哪裡。",
       "visual_category": "crypto_finance",
-      "layout": "comparison",
+      "layout": "risk_matrix",
       "visual_title": "結尾",
       "slide_content": {
-        "headline": "而且要記得，書評建議的對照讀物是《Broken Money》，那本書的立場比較平衡，講貨幣史的角度也不一樣。兩本對照著讀，比只讀一本更能看清楚爭",
+        "headline": "本喵再提醒一句，書評建議的對照讀物是《Broken Money》，那本書的立場比較平衡，講貨幣史的角度也不一樣。兩本對照著讀，比只讀一本更能看清",
         "points": [
           "banking"
         ],
@@ -5401,16 +5513,18 @@
       ],
       "broll_query": "Broken Money book",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
-      "asset_status": "visual_plan_only",
-      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+      "existing_asset_ids": [
+        "bitcoin_standard_c8_p09"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
       "id": "bitcoin_standard_c8_p09",
       "episode_id": "bitcoin_standard",
       "chapter": 8,
       "chapter_title": "結尾",
-      "paragraph_index": 9,
+      "paragraph_index": 10,
       "host": "A",
       "anchor_text": "本汪最後總結一下今天的六幕：第一幕講錢的標準，第二幕講黃金的勝利，第三幕講金本位的結束，第四幕講時間偏好，第五幕講比特幣的設計，第六幕講反方與問答。每一幕都有支持方的論證，也都有反方的提醒。",
       "narration_text": "本汪最後總結一下今天的六幕：第一幕講錢的標準，第二幕講黃金的勝利，第三幕講金本位的結束，第四幕講時間偏好，第五幕講比特幣的設計，第六幕講反方與問答。每一幕都有支持方的論證，也都有反方的提醒。",
@@ -5434,16 +5548,18 @@
       "entity_queries": [],
       "broll_query": "Bitcoin BTC cryptocurrency gold bullion monetary history",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
-      "asset_status": "visual_plan_only",
-      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+      "existing_asset_ids": [
+        "bitcoin_standard_c8_p09"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
       "id": "bitcoin_standard_c8_p10",
       "episode_id": "bitcoin_standard",
       "chapter": 8,
       "chapter_title": "結尾",
-      "paragraph_index": 10,
+      "paragraph_index": 11,
       "host": "B",
       "anchor_text": "如果你只能記住一句話，就記住這句：健全貨幣是一面鏡子，它照出的是貨幣規則的問題，不是投資的保證書。鏡子很好用，但照鏡子不能代替走路。",
       "narration_text": "如果你只能記住一句話，就記住這句：健全貨幣是一面鏡子，它照出的是貨幣規則的問題，不是投資的保證書。鏡子很好用，但照鏡子不能代替走路。",
@@ -5465,9 +5581,11 @@
       "entity_queries": [],
       "broll_query": "banking global finance monetary system",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
-      "asset_status": "visual_plan_only",
-      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+      "existing_asset_ids": [
+        "bitcoin_standard_c8_p10"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     }
   ]
 }
