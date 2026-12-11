@@ -541,11 +541,9 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
             contract_only_audit_count += 1
         else:
             pixel_measured_audit_count += 1
-        # OCR glyph-height estimates are diagnostic only for geometry-contract
-        # renders; they must not re-enter the publish verdict through this summary.
+        # Renderer-declared font sizes are authoritative, including geometry-only Revideo rows.
         small_text = int(typography.get("small_text_count") or 0)
-        if not geometry_only:
-            small_text_total += small_text
+        small_text_total += small_text
         state_audit = item.get("reveal_state_audit") or {}
         state_failed = int(state_audit.get("failed_state_count") or 0)
         reveal_state_failure_count += state_failed
