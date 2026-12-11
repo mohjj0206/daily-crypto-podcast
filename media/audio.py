@@ -20,13 +20,27 @@ import wave
 
 
 SFX_DEFAULT_GAINS = {
-    "whoosh": 0.115,
-    "pop": 0.075,
-    "impact": 0.155,
-    "chime": 0.095,
-    "riser": 0.085,
-    "transition": 0.090,
+    # 目標：每種音效混入後的有效均值約 -20～-26 dBFS，手機喇叭也聽得到。
+    # 內建合成取樣的實測均值：whoosh -16.5、pop -15.7、impact -13.4、
+    # chime -22.7、riser -21.0、transition -22.7 dB；增益按此換算。
+    # 舊值（0.075～0.155）混入後只剩 -35～-44 dBFS，比口播間隙的
+    # 底噪（約 -42 dBFS）還低，實際聽不到，才會以為整支片沒有音效。
+    "whoosh": 0.40,
+    "pop": 0.30,
+    "impact": 0.45,
+    "chime": 0.65,
+    "riser": 0.55,
+    "transition": 0.65,
 }
+
+# 背景墊音：手機喇叭也要聽得到的音量。墊音本身均值約 -22 dBFS，
+# 增益 0.25（-12 dB）時停頓處約 -35 dBFS，明顯高於底噪（約 -42 dBFS）；
+# 人聲出現時再用 sidechain ducking 壓低，口播永遠清楚。
+BGM_MIX_GAIN = 0.25
+BGM_DUCK_THRESHOLD = 0.02  # 約 -34 dBFS，人聲 RMS（約 -23 dBFS）穩定觸發
+BGM_DUCK_RATIO = 6
+BGM_DUCK_ATTACK_MS = 150
+BGM_DUCK_RELEASE_MS = 900  # 慢速回升：停頓處墊音自然浮現
 
 SFX_PRIORITIES = {
     "impact": 5,
@@ -288,7 +302,7 @@ def normalize_sfx_cues(
             resolved_gain = float(gain) if gain is not None else SFX_DEFAULT_GAINS[kind]
         except (TypeError, ValueError):
             resolved_gain = SFX_DEFAULT_GAINS[kind]
-        resolved_gain = max(0.01, min(0.35, resolved_gain))
+        resolved_gain = max(0.01, min(0.70, resolved_gain))
         parsed.append({
             "time": round(moment, 3),
             "kind": kind,
@@ -374,9 +388,16 @@ def build_mix_voice_command(speech_path, output_path, transition_times, *, audio
     cues = normalize_sfx_cues(transition_times, default_kind=default_kind)
 
     command = ["ffmpeg", "-y", "-i", speech_path, "-stream_loop", "-1", "-i", bank["bgm"]]
+    # 墊音先以人聲做 sidechain ducking：人聲出現時壓低、停頓時浮現，
+    # 既聽得到音樂又不搶口播。[speech] 需 asplit 才能同時進 amix 與側鏈。
     filters = [
-        "[0:a]aformat=sample_rates=44100:channel_layouts=stereo[speech]",
-        "[1:a]volume=0.0398,aformat=sample_rates=44100:channel_layouts=stereo[bgm]",
+        "[0:a]aformat=sample_rates=44100:channel_layouts=stereo[speech_raw]",
+        "[speech_raw]asplit=2[speech][speech_sc]",
+        f"[1:a]volume={BGM_MIX_GAIN:.4f},aformat=sample_rates=44100:channel_layouts=stereo[bgm_raw]",
+        "[bgm_raw][speech_sc]sidechaincompress="
+        f"threshold={BGM_DUCK_THRESHOLD}:ratio={BGM_DUCK_RATIO}:"
+        f"attack={BGM_DUCK_ATTACK_MS}:release={BGM_DUCK_RELEASE_MS}:"
+        "makeup=1:detection=rms[bgm]",
     ]
     labels = ["[speech]", "[bgm]"]
 
@@ -425,14 +446,16 @@ def build_mix_voice_command(speech_path, output_path, transition_times, *, audio
 
 
 def mix_voice_with_bed(speech_path, output_path, transition_times):
-    """人聲維持原音量，墊音約 -28dB，並依節拍混入多層次轉場／重點／衝擊音效。"""
+    """人聲維持原音量；墊音以 -12 dB 混入並用人聲側鏈 ducking：
+    停頓處約 -35 dBFS、清楚可聞，口播時自動壓低不搶人聲；
+    再依節拍混入多層次轉場／重點／衝擊音效。"""
     command, cues = build_mix_voice_command(speech_path, output_path, transition_times)
     subprocess.run(command, check=True)
     kind_counts = {}
     for cue in cues:
         kind_counts[cue["kind"]] = kind_counts.get(cue["kind"], 0) + 1
     summary = "、".join(f"{kind}×{count}" for kind, count in sorted(kind_counts.items())) or "0"
-    print(f"已混入墊音與 {len(cues)} 個分層音效（{summary}）：{output_path}")
+    print(f"已混入墊音（ducking）與 {len(cues)} 個分層音效（{summary}）：{output_path}")
 
 
 # ── 成片音訊／字幕 QA（項目 12） ──────────────────────────────────────
