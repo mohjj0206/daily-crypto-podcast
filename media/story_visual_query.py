@@ -53,4 +53,16 @@ def resolve_story_broll_query(page, assign_broll_query):
     for candidate in mapped_queries:
         if candidate:
             return candidate
-    return authored_query if story_visual_query_is_specific(authored_query) else ""
+    if story_visual_query_is_specific(authored_query):
+        return authored_query
+    # 最後備援：標題／口播沒有任何主題規則可對應時，用編輯器同一套建議詞
+    # 從標題衍生查詢，確保每幕都有可搜尋的查詢、不會整幕 0 秒 B-roll。
+    # 只取第一個非 generic 建議詞；generic 詞由評分器排除，不參與計分。
+    try:
+        from media.broll_query import EDITOR_GENERIC_TERMS, suggested_editor_keywords
+    except Exception:
+        return ""
+    for term in suggested_editor_keywords(" ".join([title, body])):
+        if term and term not in EDITOR_GENERIC_TERMS:
+            return term
+    return ""
