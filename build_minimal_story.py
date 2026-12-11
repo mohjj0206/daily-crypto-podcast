@@ -414,6 +414,39 @@ def _resolve_story_broll_query(page):
     return _resolve_story_broll_query_impl(page, presentation.assign_broll_query)
 
 
+def _page_source_text(page):
+    """一幕的中文原文（大標＋投影片行＋口播），供 B-roll 評分查表用。
+
+    編輯器的建議詞是從段落中文查表產生的；把同一段中文傳給評分器，
+    程式端才能用同一套詞彙接受素材，而不是只拿整句英文查詢比對。
+    """
+    page = page or {}
+    parts = [str(page.get("big") or "")]
+    parts.extend(str(value) for value in (page.get("lines") or []))
+    parts.extend(
+        str(group[1])
+        for group in (page.get("dialogue") or [])
+        if len(group) > 1
+    )
+    return " ".join(part for part in parts if part).strip()
+
+
+def _mini_story_hook_title(pages, topic_title):
+    """Hook 卡標題取第一幕「內容」大標，而不是主題頁標題。
+
+    pages[0] 是主題頁（大標＝主題句），第一幕內容在 pages[1] 之後；
+    MVRV：主題頁是「MVRV 估值溫度計：市值除以實現市值，到底在量什麼？」，
+    第一幕內容是「先分清楚：MVRV 是溫度計，不是水晶球」。找不到內容頁
+    時退回主題句。
+    """
+    topic_title = str(topic_title or "").strip()
+    for page in pages or []:
+        big = str((page or {}).get("big") or "").strip()
+        if big and big != topic_title:
+            return big
+    return topic_title or "本集核心議題"
+
+
 def build_pages(story):
     """Compatibility entry point; page transformation lives in scripts.story_pages."""
     return _build_story_pages_impl(
@@ -793,10 +826,7 @@ def render_main_story(story, production_core=None):
         or story.get("title")
         or "本集核心議題"
     )
-    hook_title = (
-        (pages[0].get("big") if pages and isinstance(pages[0], dict) else "")
-        or topic_title
-    )
+    hook_title = _mini_story_hook_title(pages, topic_title)
     hook_stat = (
         story.get("topic_title") or story.get("title") or ""
     )
@@ -1133,12 +1163,13 @@ def render_main_story(story, production_core=None):
                                 requested_broll = production_core.resolve_scene_asset(
                                     page_broll_query, item["dur"],
                                     orientation=broll_engine.HORIZONTAL,
-                                    clip_seconds=5.0, max_clips=3,
+                                    clip_seconds=5.0, max_clips=10,
                                     context=f"Mini Story Manual Background S{i + 1}",
                                     image_types=preferred_image_types,
                                     motion=scene["motion"],
                                     cache_success=True,
                                     explicit_scenes=True,
+                                    source_text=_page_source_text(item["page"]),
                                 )
                                 reused = production_core.last_asset_reused
                                 print(
@@ -1164,12 +1195,13 @@ def render_main_story(story, production_core=None):
                             requested_broll = production_core.resolve_scene_asset(
                                 page_broll_query, item["dur"],
                                 orientation=broll_engine.HORIZONTAL,
-                                clip_seconds=5.0, max_clips=3,
+                                clip_seconds=5.0, max_clips=10,
                                 context=f"Minimal Main S{i + 1}",
                                 image_types=preferred_image_types,
                                 motion=scene["motion"],
                                 cache_success=True,
                                 explicit_scenes=True,
+                                source_text=_page_source_text(item["page"]),
                             )
                             reused = production_core.last_asset_reused
                 except Exception as error:
@@ -2411,6 +2443,7 @@ def render_short_story(story, main_result, production_core=None):
                         context=f"Minimal Shorts S{i + 1}",
                         cache_success=True,
                         explicit_scenes=short_query_is_authored,
+                        source_text=_page_source_text(item["page"]),
                     )
                 except Exception as error:
                     print(f"[Minimal Shorts] 第 {i + 1} 段 Pixabay 搜尋失敗，改用動態背景：{error}")
