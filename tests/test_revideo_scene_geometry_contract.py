@@ -59,7 +59,14 @@ class RevideoSceneGeometryContractTests(unittest.TestCase):
             Path(__file__).resolve().parents[1]
             / "revideo_engine" / "src" / "scenes" / "episode.tsx"
         ).read_text(encoding="utf-8")
-        self.assertIn("let fittedFontSize", source)
+        # 內文字體下限 42px：卡片標題與內文固定 42px，放不下時減少內文行數，
+        # 不再縮小字級。
+        self.assertIn("const fittedFontSize = 42", source)
+        self.assertIn("const detailFontSize = 42", source)
+        self.assertIn("let detailMaxLines = 2", source)
+        self.assertIn("if (detailMaxLines > 1) detailMaxLines -= 1", source)
+        self.assertNotIn("detailFontSize -= 1", source)
+        self.assertNotIn("fittedFontSize -= 1", source)
         self.assertIn("fittedHeading = wrapForBox", source)
         self.assertIn("fittedDetail = safeDetail", source)
         self.assertIn("clean(heading, 52)", source)
@@ -125,37 +132,47 @@ class RevideoSceneGeometryContractTests(unittest.TestCase):
         self.assertIn("manualGapFill", source)
         self.assertNotIn("manualTextWidth", source)
 
-    def test_fullscreen_manual_media_is_opaque_foreground_over_slide_data(self):
+    def test_fullscreen_manual_media_is_background_under_slide_data(self):
         source = (
             Path(__file__).resolve().parents[1]
             / "revideo_engine" / "src" / "scenes" / "episode.tsx"
         ).read_text(encoding="utf-8")
-        # Full-screen media is deliberately added after all slide elements so it
-        # cannot be covered by overlay text, cards, chart panels, or backgrounds.
-        late_layer = source.index("if (hasManualMedia && isFullBleedManual)")
+        # 全螢幕人工素材改放在背景層（與非全螢幕同一位置加入），在
+        # dimmer／scrim／標題／資訊卡之前：標題與數據卡必須同時看見，
+        # 不再被不透明全幅影片蓋住。舊寫法是延後建立、置於所有簡報層之上。
+        self.assertNotIn("if (hasManualMedia && isFullBleedManual)", source)
+        self.assertNotIn("全螢幕人工素材延後建立", source)
+        background_layer = source.index("if (isFullBleedManual) {")
         overlay_text = source.index("for (const item of overlay.texts || [])")
         card_layout = source.index("const cardRefs:")
-        self.assertGreater(late_layer, overlay_text)
-        self.assertGreater(late_layer, card_layout)
+        self.assertLess(background_layer, overlay_text)
+        self.assertLess(background_layer, card_layout)
         self.assertIn("const manualMediaTargetOpacity = isFullBleedManual ? 1", source)
-        self.assertIn("if (!isFullBleedManual)", source)
-        self.assertIn("全螢幕人工素材延後建立", source)
 
-    def test_fullscreen_broll_media_is_added_after_all_slide_layers(self):
+    def test_fullscreen_broll_media_is_background_under_slide_layers(self):
         source = (
             Path(__file__).resolve().parents[1]
             / "revideo_engine" / "src" / "scenes" / "episode.tsx"
         ).read_text(encoding="utf-8")
-        self.assertIn("const isFullBleedBroll", source)
-        self.assertIn("(overlay.composition || scene.mediaComposition) === 'full_bleed'", source)
-        self.assertIn("if (!isFullBleedBroll && scene.media && scene.mediaType === 'video')", source)
-        self.assertIn("if (!isFullBleedBroll && scene.media && scene.mediaType === 'image')", source)
-        late_media = source.index("if (isFullBleedBroll)")
+        # 全螢幕 B-roll 改放在背景層，與非全螢幕同一位置加入，在
+        # dimmer／scrim／標題／數據卡之前；舊寫法最後加入 scene graph，
+        # 不透明全幅影片整場蓋住標題／重點／進度條。
+        self.assertNotIn("const isFullBleedBroll", source)
+        self.assertNotIn("if (isFullBleedBroll)", source)
+        self.assertNotIn("全螢幕 B-roll 最後加入 scene graph", source)
+        self.assertIn(
+            "} else if (scene.media && scene.mediaType === 'video') {", source
+        )
+        self.assertIn(
+            "} else if (scene.media && scene.mediaType === 'image') {", source
+        )
+        background_media = source.index(
+            "} else if (scene.media && scene.mediaType === 'video') {"
+        )
         overlay_text = source.index("for (const item of overlay.texts || [])")
         slide_cards = source.index("const cardRefs:")
-        self.assertGreater(late_media, overlay_text)
-        self.assertGreater(late_media, slide_cards)
-        self.assertIn("全螢幕 B-roll 最後加入 scene graph", source)
+        self.assertLess(background_media, overlay_text)
+        self.assertLess(background_media, slide_cards)
 
     def test_timeline_labels_stay_above_subtitle_band(self):
         source = (
