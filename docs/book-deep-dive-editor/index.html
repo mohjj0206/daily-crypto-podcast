@@ -419,7 +419,8 @@ async function dispatchAutoCuration(){
   const positionByChapter=new Map();for(const item of assets)positionByChapter.set(Number(item.chapter),item.position||"right");
   for(const item of added){if(positionByChapter.has(item.chapter))item.position=positionByChapter.get(item.chapter);else positionByChapter.set(item.chapter,item.position)}
   assets.push(...added);dirty=true;selected=-1;renderList();renderVisualEpisodeOverview();await saveAll();
-  setStatus("Mini Story 自動補齊完成：新增 "+added.length+" 筆共用素材；未找到合格素材 "+unmatched.length+" 段。"+(unmatched.length?"待補："+unmatched.join("、"):""));
+  if(dirty)setStatus("已將 "+added.length+" 筆合格素材加入暫存，但尚未保存至 GitHub；未找到合格素材 "+unmatched.length+" 段。請按「保存本集全部素材」完成保存。");
+  else setStatus("Mini Story 自動補齊並保存完成：新增 "+added.length+" 筆共用素材；未找到合格素材 "+unmatched.length+" 段。"+(unmatched.length?"待補："+unmatched.join("、"):""));
  }finally{button.disabled=false;button.textContent="自動補齊缺少素材"}
 }
 
@@ -439,7 +440,8 @@ function visualMotionForType(type,index){
 }
 async function dispatchAutoLayout(){
  const mini=$("pipeline").value==="mini_story";
- if(!token||!ep()||!scriptPath)throw new Error("請先連線 GitHub 並載入集數");
+ if(!token||!ep()||!scriptPath)throw new Error("請先連線 GitHub 並載入目前集數／版本");
+ if(dirty||stagedFiles.size)throw new Error("目前有尚未保存的素材變更；請先保存，再執行自動編排，避免遺失暫存檔案。");
  if(!assets.length)throw new Error("本集沒有既有素材可供編排；此功能不會搜尋或下載新素材");
  const button=$("visualAutoLayout");button.disabled=true;button.textContent="正在分析並編排…";
  try{
