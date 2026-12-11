@@ -40,7 +40,7 @@ BGM_MIX_GAIN = 0.25
 BGM_DUCK_THRESHOLD = 0.02  # 約 -34 dBFS，人聲 RMS（約 -23 dBFS）穩定觸發
 BGM_DUCK_RATIO = 6
 BGM_DUCK_ATTACK_MS = 150
-BGM_DUCK_RELEASE_MS = 900  # 慢速回升：停頓處墊音自然浮現
+BGM_DUCK_RELEASE_MS = 400  # 夠快，讓墊音在 0.5–1 秒的口播間隙就浮現；夠慢，不會抽動
 
 SFX_PRIORITIES = {
     "impact": 5,
@@ -222,6 +222,27 @@ _SFX_GENERATORS = {
     "riser": _riser_samples,
     "transition": _chime_samples,
 }
+
+
+def bgm_attribution_text():
+    """背景音樂授權標示：custom_bgm.mp3 是 CC BY 授權的真實錄音，
+    YouTube 說明欄必須署名。無 custom_bgm.json（沿用合成墊音）時回空字串。"""
+    sidecar = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "assets", "audio", "custom_bgm.json",
+    )
+    try:
+        with open(sidecar, encoding="utf-8") as handle:
+            info = json.load(handle)
+    except (OSError, ValueError):
+        return ""
+    title = str(info.get("title") or "").strip()
+    artist = str(info.get("artist") or "").strip()
+    source = str(info.get("source") or "").strip()
+    license_name = str(info.get("license") or "").strip()
+    if not title or not artist:
+        return ""
+    return f"\n\n🎵 背景音樂：{title} — {artist}（{source}），{license_name}"
 
 
 def ensure_sfx_bank(folder=None):
