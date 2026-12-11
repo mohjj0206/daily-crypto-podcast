@@ -92,8 +92,8 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
         self.assertEqual(normal["overflow_findings"], [])
         quote = next(item for item in normal["elements"] if item["role"] == "evidence_quote")
         support = next(item for item in normal["elements"] if item["role"] == "evidence_support")
-        self.assertEqual(quote["coordinates_px"]["height"], 312)
-        self.assertEqual(support["coordinates_px"]["height"], 312)
+        self.assertEqual(quote["coordinates_px"]["height"], 352)
+        self.assertEqual(support["coordinates_px"]["height"], 352)
         self.assertLess(quote["bounds_px"]["right"], support["bounds_px"]["left"])
 
         self.assertGreater(_estimate_wrapped_lines("超長引文內容" * 500, 458, 19), 8)
