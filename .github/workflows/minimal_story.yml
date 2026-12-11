@@ -22,6 +22,16 @@ on:
         required: false
         default: false
         type: boolean
+      draft_preview:
+        description: '草稿預覽模式（用 mini_story_drafts/ 下的研究草稿直接試渲染，不覆寫核准稿；正式製片請關閉）'
+        required: false
+        default: false
+        type: boolean
+      prebuilt_file:
+        description: '預製片 JSON（草稿預覽時填 mini_story_drafts/mini_story_draft_<topic>.json；留空用核准稿 CHATGPT_MINI_STORY.json）'
+        required: false
+        default: ''
+        type: string
 
 concurrency:
   group: video-production-${{ github.ref }}
@@ -172,7 +182,8 @@ jobs:
           MINI_STORY_MAX_NARRATION_MINUTES: '36.5'
           MINI_STORY_JOB_TIMEOUT_MINUTES: '120'
           ENABLE_YOUTUBE_UPLOAD: ${{ inputs.enable_youtube_upload }}
-          MINI_STORY_PREBUILT_FILE: CHATGPT_MINI_STORY.json
+          MINI_STORY_DRAFT_PREVIEW: ${{ inputs.draft_preview || 'false' }}
+          MINI_STORY_PREBUILT_FILE: ${{ inputs.prebuilt_file != '' && inputs.prebuilt_file || 'CHATGPT_MINI_STORY.json' }}
           GH_TOKEN: ${{ github.token }}
           GOOGLE_TTS_KEY: ${{ secrets.GOOGLE_TTS_KEY }}
           NOTEBOOKLM_CLIENT_ID: ${{ secrets.NOTEBOOKLM_CLIENT_ID }}
