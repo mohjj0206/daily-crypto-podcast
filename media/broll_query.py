@@ -440,15 +440,20 @@ def _editor_word_hit(word, haystack):
 
     Pixabay 標籤常以單數書寫，查詢詞卻是複數；編輯器的詞彙本身多為單數，
     此寬容只影響程式端查詢詞拆出的單詞，不改變詞組 +4 的精確比對。
+    必須是整詞命中：子字串比對會讓查詢詞 market 誤中 supermarket、
+    把超市購物車影片配進金融市場場景（一詞多義誤配）。
     """
-    if word in haystack:
+    tokens = set(re.findall(r"[a-z0-9]+", haystack))
+    if word in tokens:
         return True
     if (
         len(word) > 4
         and word.endswith("s")
         and not word.endswith(("ss", "us", "is", "os"))
-        and word[:-1] in haystack
+        and word[:-1] in tokens
     ):
+        return True
+    if word + "s" in tokens:
         return True
     return False
 
@@ -486,6 +491,12 @@ def _editor_haystack(asset):
 
 # 醫療領域詞彙：心電圖、手術、住院等畫面出現在財經影片永遠是錯配。
 # 只有在場景本身不含任何醫療詞時才否決（醫療主題的書／節目不受影響）。
+# 2026-12-12 補上疫情詞彙：MVRV Shorts 曾混入 COVID 量體溫影片
+#（Pixabay 39136、34579）——coronavirus／covid-19／pandemic 等詞
+# 當時不在集合內，且 34579 僅有 medical 一詞、未達兩個詞的否決門檻。
+# 注意：thermometer／temperature 不列入——MVRV 以溫度計為比喻，
+# 場景查詢本身就是 thermometer，列入會讓否決對溫度計場景失效；
+# 醫療量體溫畫面改由片語（temperature screening 等）識別。
 MEDICAL_DOMAIN_TERMS = frozenset({
     "ecg", "ekg", "electrocardiogram", "electrocardiograph", "cardiology",
     "cardiac", "cardiologist", "heartbeat", "heart-rhythm", "heart rhythm",
@@ -494,7 +505,62 @@ MEDICAL_DOMAIN_TERMS = frozenset({
     "stethoscope", "x-ray", "xray", "mri", "ultrasound", "ambulance",
     "pharmacy", "vaccine", "vaccination", "disease", "illness", "therapy",
     "treatment", "medicine", "medicinal", "physician", "clinic",
+    "coronavirus", "covid", "covid-19", "covid19", "pandemic", "epidemic",
+    "virus", "viral", "infection", "fever", "flu", "influenza",
+    "quarantine", "symptom", "cough", "sanitizer", "handwashing", "hygiene",
 })
+
+# 醫療片語：單看 health／temperature 都太泛，必須是完整片語才算醫療。
+MEDICAL_DOMAIN_PHRASES = frozenset({
+    "health check", "face mask", "temperature screening",
+    "temperature check", "infrared thermometer", "forehead thermometer",
+    "health worker", "health screening", "infection control",
+})
+
+# 超市／生鮮領域詞彙：supermarket 購物車畫面出現在金融市場場景永遠是
+# 「market」一詞多義誤配（Pixabay 47600、47601）。只有在場景本身不含
+# 任何超市詞時才否決；真正講超市／零售的節目不受影響。
+GROCERY_DOMAIN_TERMS = frozenset({
+    "supermarket", "grocery", "hypermarket", "shopping-cart", "checkout",
+    "aisle", "cashier", "trolley", "produce", "grocery-store",
+    "convenience-store", "shopping-trolley",
+})
+
+GROCERY_DOMAIN_PHRASES = frozenset({
+    "shopping cart", "grocery store", "store aisle", "supermarket aisle",
+    "grocery shopping",
+})
+
+# 統計需求詞：場景明確要鐘形曲線／統計圖表時，素材必須帶有統計證據，
+# 否則藍色抽象背景（Pixabay 45902、45903）會靠「data」一詞混進來。
+# 「data」刻意不在證據詞內——它太泛，抽象背景的標籤裡一定有 data。
+STATISTICS_DEMAND_TERMS = frozenset({
+    "bell curve", "statistics", "statistical", "standard deviation",
+    "histogram", "normal distribution", "gaussian",
+})
+
+STATISTICS_EVIDENCE_TERMS = frozenset({
+    "bell curve", "histogram", "statistics", "statistical",
+    "standard deviation", "normal distribution", "gaussian", "chart",
+    "graph", "data visualization", "bar chart", "line chart", "pie chart",
+    "scatter plot",
+})
+
+
+def _domain_words(text):
+    """領域比對用的詞集合：連字號詞同時保留整詞與拆詞兩種形式。"""
+    lowered = str(text or "").lower()
+    words = set(re.findall(r"[a-z0-9]+", lowered))
+    words |= set(re.findall(r"[a-z0-9][a-z0-9\-]*", lowered))
+    return words
+
+
+def _domain_phrase_hit(text, phrases):
+    """片語命中：連字號與空白視為等價。"""
+    normalized = re.sub(r"[^a-z0-9]+", " ", str(text or "").lower())
+    return any(
+        re.sub(r"[^a-z0-9]+", " ", phrase) in normalized for phrase in phrases
+    )
 
 
 def asset_has_medical_domain(asset):
@@ -503,9 +569,12 @@ def asset_has_medical_domain(asset):
     text = " ".join([
         str(asset.get("title") or ""),
         str(asset.get("tags") or ""),
-    ]).lower()
-    words = set(re.findall(r"[a-z0-9][a-z0-9\-]*", text))
-    return len(words & MEDICAL_DOMAIN_TERMS) >= 2
+    ])
+    words = _domain_words(text)
+    hits = len(words & MEDICAL_DOMAIN_TERMS)
+    if _domain_phrase_hit(text, MEDICAL_DOMAIN_PHRASES):
+        hits += 2
+    return hits >= 2
 
 
 def query_has_medical_domain(query, terms=None):
@@ -515,6 +584,75 @@ def query_has_medical_domain(query, terms=None):
     joined = " ".join(texts).lower()
     words = set(re.findall(r"[a-z0-9][a-z0-9\-]*", joined))
     return bool(words & MEDICAL_DOMAIN_TERMS)
+
+
+def asset_has_grocery_domain(asset):
+    """標題／標籤是否明顯屬於超市／生鮮領域（至少兩個超市詞，避免誤殺）。"""
+    asset = asset or {}
+    text = " ".join([
+        str(asset.get("title") or ""),
+        str(asset.get("tags") or ""),
+    ])
+    words = _domain_words(text)
+    hits = len(words & GROCERY_DOMAIN_TERMS)
+    if _domain_phrase_hit(text, GROCERY_DOMAIN_PHRASES):
+        hits += 2
+    return hits >= 2
+
+
+def query_has_grocery_domain(query, terms=None):
+    """查詢或編輯器建議詞是否本身就是超市／零售主題。"""
+    texts = [str(query or "")]
+    texts.extend(str(term or "") for term in (terms or []))
+    joined = " ".join(texts).lower()
+    words = set(re.findall(r"[a-z0-9][a-z0-9\-]*", joined))
+    return bool(words & GROCERY_DOMAIN_TERMS)
+
+
+def statistics_evidence_missing(asset, query, terms=None):
+    """場景明確要求統計圖表，但素材沒有任何統計證據。
+
+    只有查詢或編輯器建議詞含有統計需求詞（bell curve／statistics 等）
+    時才檢查；素材標題／標籤／關鍵字必須含有 chart／graph／statistics
+    等證據詞之一，否則視為抽象背景誤配。
+    """
+    texts = [str(query or "")]
+    texts.extend(str(term or "") for term in (terms or []))
+    demand_text = " ".join(texts).lower()
+    if not _domain_phrase_hit(demand_text, STATISTICS_DEMAND_TERMS):
+        return False
+    asset = asset or {}
+    keywords = asset.get("keywords")
+    if isinstance(keywords, (list, tuple, set)):
+        keywords = " ".join(str(item) for item in keywords)
+    haystack = " ".join([
+        str(asset.get("title") or ""),
+        str(asset.get("tags") or ""),
+        str(keywords or ""),
+    ]).lower()
+    words = _domain_words(haystack)
+    if words & {term for term in STATISTICS_EVIDENCE_TERMS if " " not in term}:
+        return False
+    return not _domain_phrase_hit(
+        haystack, {term for term in STATISTICS_EVIDENCE_TERMS if " " in term}
+    )
+
+
+def domain_mismatch_reason(asset, query, terms=None):
+    """Return the domain-mismatch reason or ''.
+
+    Shared by the video path (_editor_keyword_decision) and the image path
+    (media_asset_library.fetch_pixabay_image): the Shorts image fallback
+    must apply the same vetoes, otherwise COVID photos and supermarket
+    stills slip through the image-only keyword + CLIP screening.
+    """
+    if asset_has_medical_domain(asset) and not query_has_medical_domain(query, terms):
+        return "medical_domain_mismatch"
+    if asset_has_grocery_domain(asset) and not query_has_grocery_domain(query, terms):
+        return "grocery_domain_mismatch"
+    if statistics_evidence_missing(asset, query, terms):
+        return "statistics_evidence_missing"
+    return ""
 
 
 def score_editor_keyword_match(asset, terms):
@@ -532,9 +670,16 @@ def score_editor_keyword_match(asset, terms):
     matched_terms = []
     matched_words = []
     for term in active_terms:
-        if len(term) > 2 and term in haystack:
-            score += EDITOR_KEYWORD_TERM_POINTS
-            matched_terms.append(term)
+        if len(term) > 2:
+            # 詞組用子字串精確比對；單詞必須整詞命中，否則 market 會誤中
+            # supermarket（見 _editor_word_hit）。連字號詞先轉為空白再比對詞組。
+            if " " in term or "-" in term:
+                term_hit = term.replace("-", " ") in haystack.replace("-", " ")
+            else:
+                term_hit = _editor_word_hit(term, haystack)
+            if term_hit:
+                score += EDITOR_KEYWORD_TERM_POINTS
+                matched_terms.append(term)
         for word in _EDITOR_WORD_SPLIT.split(term):
             if len(word) >= 4 and _editor_word_hit(word, haystack):
                 score += EDITOR_KEYWORD_WORD_POINTS
