@@ -89,7 +89,7 @@ from scripts.story_research import (
 )
 
 from media.timeline import (NarrationTimeline, append_speaker_interval, rebase_speaker_intervals, distribute_reveal_timestamps as _distribute_reveal_impl)
-from media.audio import plan_episode_sfx_cues
+from media.audio import bgm_attribution_text, plan_episode_sfx_cues
 from media.production_core import ProductionCore
 from media.production_plan import ProductionPlan
 from media.short_output import finalize_short_output
@@ -671,7 +671,15 @@ def _story_scene_warning_codes(preflight):
 
 
 def _story_scene_native_fallback_reasons(preflight, *, has_broll):
-    """Return recoverable B-roll QA failures that should use the native animated slide."""
+    """Return recoverable B-roll QA failures that should use the native animated slide.
+
+    Only hard faults trigger a remake: confirmed black/undecodable frames
+    or a sustained visual stall. A CLIP relevance rejection stays a
+    warning (see _story_scene_warning_codes): the clip was already
+    accepted by the editor keyword rule at selection time, with CLIP only
+    vetoing the wholly unrelated, so a low rendered-frame CLIP mean must
+    not discard the downloaded footage and rebuild the whole scene.
+    """
     if not has_broll:
         return []
 
@@ -712,13 +720,10 @@ def _story_scene_native_fallback_reasons(preflight, *, has_broll):
             reasons.append("sustained_visual_stall")
             break
 
-    relevance = preflight.get("scene_relevance") or {}
-    if (
-        preflight.get("relevance_status") == "warning"
-        and int(relevance.get("rejected") or 0) > 0
-    ):
-        reasons.append("broll_relevance_rejected")
-
+    # A rendered-frame CLIP rejection is advisory only: the scene keeps
+    # its editor-accepted footage and the warning code is recorded by
+    # _story_scene_warning_codes. Remaking the scene natively would drop
+    # the downloaded assets from the ledger.
     if preflight.get("status") == "failed" and not reasons:
         reasons.append("broll_scene_preflight_failed")
     return reasons
@@ -1037,7 +1042,7 @@ def render_main_story(story, production_core=None):
                 "policy": {
                     "technical_failure": "stop_immediately",
                     "persistent_black_frames": "stop_immediately",
-                    "broll_relevance_failure": "rerender_this_scene_with_native_motion",
+                    "broll_relevance_failure": "record_warning_and_keep_selected_visual",
                     "motion_and_visual_relevance_warnings": "record_and_continue",
                     "final_full_video_qa": "still_required",
                 },
@@ -1060,6 +1065,8 @@ def render_main_story(story, production_core=None):
                 cached_entry = None
                 cached_broll_record = {}
                 scene_cache_key = None
+                preflight_rejected_assets = []
+                preflight_rejected_reasons = []
                 try:
                     page_broll_query = _resolve_story_broll_query(item["page"])
                     page_dialogue = " ".join(
@@ -1418,6 +1425,26 @@ def render_main_story(story, production_core=None):
                         scene_record["decision"] = "recovered_with_native_fallback"
                         scene_record["asset"] = None
                         scene_record["composition"] = "full_bleed"
+                        # Keep the downloaded footage in the ledger: it was
+                        # fetched and accepted, then rejected by preflight.
+                        # Without this the assets evaporate (asset_ids=[]).
+                        if cached_entry:
+                            preflight_rejected_assets = [{
+                                "asset_id": source.get("asset_id"),
+                                "provider": None,
+                                "local_file": None,
+                                "asset_type": source.get("asset_type"),
+                                "segment_seconds": source.get("segment_seconds"),
+                                "visual_relevance": None,
+                            } for source in (cached_broll_record.get("source_asset_seconds") or [])]
+                        elif requested_broll:
+                            rejected_reel_key = os.path.abspath(requested_broll)
+                            preflight_rejected_assets = list(broll_reel_assets.get(rejected_reel_key) or [])
+                            if not preflight_rejected_assets:
+                                preflight_rejected_assets = list(
+                                    production_core.get_broll_manifest()[broll_manifest_start:]
+                                )
+                        preflight_rejected_reasons = list(fallback_reasons)
                         broll_path = None
                         has_broll_visual = False
                         cached_entry = None
@@ -1480,6 +1507,17 @@ def render_main_story(story, production_core=None):
                         pixabay_image_seconds = max(0.0, float(cached_broll_record.get("pixabay_image_seconds") or 0.0))
                     except (TypeError, ValueError):
                         pixabay_video_seconds = pixabay_image_seconds = 0.0
+                    # A cached scene already embeds its footage; rebuild the
+                    # ledger rows from the cached record instead of leaving
+                    # scene_assets empty (final_rendered would read False).
+                    scene_assets = [{
+                        "asset_id": source.get("asset_id"),
+                        "provider": None,
+                        "local_file": None,
+                        "asset_type": source.get("asset_type"),
+                        "segment_seconds": source.get("segment_seconds"),
+                        "visual_relevance": source.get("visual_relevance"),
+                    } for source in (cached_broll_record.get("source_asset_seconds") or [])]
                 elif broll_path:
                     reel_key = os.path.abspath(broll_path)
                     cached_metrics = broll_reel_metrics.get(reel_key) if reused else None
@@ -1488,7 +1526,12 @@ def render_main_story(story, production_core=None):
                         pixabay_image_seconds = cached_metrics["image_seconds"]
                         scene_assets = list(broll_reel_assets.get(reel_key) or [])
                     else:
-                        scene_assets = production_core.get_broll_manifest()[broll_manifest_start:]
+                        # A production_core cache reuse returns the reel
+                        # without re-downloading, so the manifest slice is
+                        # empty; the reel's assets live in broll_reel_assets.
+                        scene_assets = list(broll_reel_assets.get(reel_key) or [])
+                        if not scene_assets:
+                            scene_assets = production_core.get_broll_manifest()[broll_manifest_start:]
                         for asset in scene_assets:
                             try:
                                 asset_seconds = max(0.0, float(asset.get("segment_seconds") or 0.0))
@@ -1506,7 +1549,16 @@ def render_main_story(story, production_core=None):
                 # Full-bleed footage now remains on screen for the entire scene.
                 # A short source clip is looped by the renderer; it is not replaced
                 # by a static/native card after the first few seconds.
-                pixabay_seconds = segment_duration if broll_path else 0.0
+                if cached_entry and has_broll_visual:
+                    try:
+                        cached_pixabay_seconds = float(cached_broll_record.get("pixabay_seconds") or 0.0)
+                    except (TypeError, ValueError):
+                        cached_pixabay_seconds = 0.0
+                    pixabay_seconds = (
+                        cached_pixabay_seconds if cached_pixabay_seconds > 0 else segment_duration
+                    )
+                else:
+                    pixabay_seconds = segment_duration if broll_path else 0.0
                 manual_schedule_rows = (
                     _manual_asset_schedule(manual_assets_for_scene, segment_duration)
                     if manual_assets_for_scene else []
@@ -1521,6 +1573,10 @@ def render_main_story(story, production_core=None):
                 ]
                 if cached_entry:
                     scene_asset_ids = list(cached_broll_record.get("asset_ids") or [])
+                preflight_rejected_asset_ids = [
+                    str(asset.get("asset_id") or "") for asset in preflight_rejected_assets
+                    if str(asset.get("asset_id") or "")
+                ]
                 record_stage(
                     "broll_scene_asset_lifecycle", 0,
                     slide=scene_number, query=page_broll_query or "",
@@ -1532,16 +1588,21 @@ def render_main_story(story, production_core=None):
                         "asset_type": asset.get("asset_type"),
                         "segment_seconds": asset.get("segment_seconds"),
                         "visual_relevance": asset.get("visual_relevance"),
-                    } for asset in scene_assets],
+                    } for asset in list(scene_assets) + list(preflight_rejected_assets)],
                     asset_ids=scene_asset_ids,
                     timeline_allocated_seconds=round(pixabay_seconds, 3),
-                    final_rendered=bool(broll_path and has_broll_visual),
-                    final_rendered_asset=os.path.basename(broll_path) if broll_path and has_broll_visual else None,
+                    final_rendered=bool(has_broll_visual),
+                    final_rendered_asset=(
+                        os.path.basename(broll_path) if broll_path and has_broll_visual else
+                        cached_broll_record.get("asset") if cached_entry and has_broll_visual else None
+                    ),
                     manual_visual_asset_count=len(manual_assets_for_scene),
                     manual_visual_asset_ids=[str(asset.get("id") or "") for asset in manual_assets_for_scene],
                     manual_visual_seconds=round(manual_visual_seconds, 3),
                     native_fallback_seconds=round(native_fallback_seconds, 3),
                     preflight_decision=scene_record.get("decision"),
+                    preflight_rejected_asset_ids=preflight_rejected_asset_ids,
+                    preflight_rejected_reasons=list(preflight_rejected_reasons),
                 )
                 scene_record.update({
                     "asset_ids": scene_asset_ids or list(cached_broll_record.get("asset_ids") or []),
@@ -1550,9 +1611,12 @@ def render_main_story(story, production_core=None):
                             "asset_id": asset.get("asset_id"),
                             "segment_seconds": round(float(asset.get("segment_seconds") or 0.0), 3),
                             "asset_type": asset.get("asset_type"),
+                            "visual_relevance": asset.get("visual_relevance"),
                         } for asset in scene_assets]
                         if scene_assets else list(cached_broll_record.get("source_asset_seconds") or [])
                     ),
+                    "preflight_rejected_asset_ids": preflight_rejected_asset_ids,
+                    "preflight_rejected_reasons": list(preflight_rejected_reasons),
                 })
                 broll_asset_extension = (
                     os.path.splitext(str(broll_path or ""))[1].lower()
@@ -1608,6 +1672,21 @@ def render_main_story(story, production_core=None):
                     "pixabay_video_seconds": round(pixabay_video_seconds, 3),
                     "pixabay_image_seconds": round(pixabay_image_seconds, 3),
                     "native_fallback_seconds": round(native_fallback_seconds, 3),
+                    # The ledger joins on these two fields; without them the
+                    # timeline allocation in _build_asset_lifecycle can never
+                    # add up (timeline_allocated_count stayed 0).
+                    "asset_ids": scene_asset_ids,
+                    "source_asset_seconds": (
+                        [{
+                            "asset_id": asset.get("asset_id"),
+                            "segment_seconds": round(float(asset.get("segment_seconds") or 0.0), 3),
+                            "asset_type": asset.get("asset_type"),
+                            "visual_relevance": asset.get("visual_relevance"),
+                        } for asset in scene_assets]
+                        if scene_assets else list(cached_broll_record.get("source_asset_seconds") or [])
+                    ),
+                    "preflight_rejected_asset_ids": preflight_rejected_asset_ids,
+                    "preflight_rejected_reasons": list(preflight_rejected_reasons),
                     "preflight_status": scene_record.get("status"),
                     "preflight_decision": scene_record.get("decision"),
                     "reused": reused,
@@ -1634,6 +1713,16 @@ def render_main_story(story, production_core=None):
                 timeline_item["composition"] = actual_composition
                 visual_record = broll_manifest[timeline_index]
                 timeline_item["visual_asset_source"] = visual_record.get("visual_asset_source", "native")
+                timeline_item["asset_ids"] = list(visual_record.get("asset_ids") or [])
+                timeline_item["source_asset_seconds"] = list(
+                    visual_record.get("source_asset_seconds") or []
+                )
+                timeline_item["preflight_rejected_asset_ids"] = list(
+                    visual_record.get("preflight_rejected_asset_ids") or []
+                )
+                timeline_item["preflight_rejected_reasons"] = list(
+                    visual_record.get("preflight_rejected_reasons") or []
+                )
                 # Preserve the actual manual-asset render lifecycle in the final
                 # timeline. Book Deep Dive's publication gate reads these fields;
                 # omitting them makes every editor-selected asset look missing
@@ -2706,10 +2795,12 @@ def write_metadata(story, main_result, production_core=None):
     lines.append("⏱️ 章節（依實際語音秒數）")
     cursor = float(main_result.get("intro_duration_seconds", 15.0))
     # YouTube chapters must begin at 00:00; the first story page follows the intro.
+    chapter_lines = ["00:00 主題動畫片頭"]
     lines.append("00:00 主題動畫片頭")
     for item in main_result["pages"]:
         label = item["page"]["big"] or "開場"
         m, s = divmod(int(cursor), 60)
+        chapter_lines.append(f"{m:02d}:{s:02d} {label}")
         lines.append(f"{m:02d}:{s:02d} {label}")
         cursor += item["dur"]
     lines.append("")
@@ -2718,9 +2809,13 @@ def write_metadata(story, main_result, production_core=None):
     credits = _broll_attribution_text(production_core)
     if credits:
         lines.append(credits)
+    bgm_credit = bgm_attribution_text()
+    if bgm_credit:
+        lines.append(bgm_credit.strip())
     with open("story_metadata.txt", "w", encoding="utf-8") as handle:
         handle.write("\n".join(lines) + "\n")
     print("[Minimal] Metadata 完成：story_metadata.txt")
+    return chapter_lines
 
 
 # ── 主流程 ───────────────────────────────────────────────
@@ -2949,7 +3044,7 @@ def main():
     print(f"[Minimal Render QA] 影音檔完整性通過：{render_validation}")
     require_publish_ready("production_qa_report.json", pipeline="story")
     print("[Minimal 4/4] 輸出 metadata...")
-    write_metadata(story, main_result, production_core=production_core)
+    chapter_lines = write_metadata(story, main_result, production_core=production_core)
 
     # 輸出標準化發佈清單，供雲端一鍵發佈腳本（publish_preview_to_youtube.py）使用。
     import youtube_uploader
@@ -2966,17 +3061,18 @@ def main():
         main_description=story_description,
         short_title=f"{story['yt_title']}｜{int(short_total)} 秒精華 #Shorts" if short_video_path else "",
         short_description=(
-            f"完整極簡故事：https://is.gd/2JOYTF\n\n"
-            "📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：https://is.gd/2JOYTF\n\n"
+            f"完整極簡故事：{youtube_uploader.LEDGER_URL}\n\n"
+            f"📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：{youtube_uploader.LEDGER_URL}\n\n"
             "本節目為市場資訊分享，不構成任何投資建議。"
             + _broll_attribution_text(production_core)
             + "\n#Shorts #比特幣 #加密貨幣 #幣看深潛"
         ),
         tags=["加密貨幣", "比特幣", "以太幣", "區塊鏈", "極簡故事", "幣看深潛"],
         first_comment=(
-            "📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：https://is.gd/2JOYTF\n"
+            f"📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：{youtube_uploader.LEDGER_URL}\n"
             f"你對「{story['yt_title']}」這集的看法是？留言告訴比特汪與以太喵！👇"
         ),
+        chapters=chapter_lines,
     )
 
     if not enable_yt:
