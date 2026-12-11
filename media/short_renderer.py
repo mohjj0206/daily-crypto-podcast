@@ -15,7 +15,7 @@ import time
 from media.ffmpeg_utils import verify_media_output
 from media.branding import create_short_outro_video, normalize_short_audio_for_concat
 from media.timeline import NarrationTimeline
-from media.subtitles import allocate_single_line_caption_events, clean_caption_text, highlight_ass_keywords, validate_caption_timeline, validate_caption_widths
+from media.subtitles import allocate_single_line_caption_events, build_caption_lines, clean_caption_text, validate_caption_timeline, validate_caption_widths
 from media.production_core import ProductionCore
 from media.tts import DAILY_TTS_PROFILE
 from media.short_output import finalize_short_output
@@ -244,19 +244,21 @@ def render_short_video(sdata, mdata, config, *, dependencies):
             "end_seconds": round(subtitle_time + segment_duration, 3),
             "text": spoken_text,
         })
-        clean_text = clean_caption_text(re.sub(r"[{}\\]", "", spoken_text))
-        subtitle_clauses = [
-            clean_caption_text(part)
-            for part in re.split(r"[，,、。！？!?；;：:…\n]+", str(spoken_text or ""))
-        ]
-        subtitle_chunks = [
-            line
-            for clause in subtitle_clauses if clause
-            for line in split_caption_by_pixel_width(
-                short_caption_measure, clause, short_caption_font,
+        raw_spoken = re.sub(r"[{}\\]", "", str(spoken_text or ""))
+
+        def _measure_short_caption(value):
+            box = short_caption_measure.textbbox((0, 0), value, font=short_caption_font)
+            return box[2] - box[0]
+
+        subtitle_chunks = build_caption_lines(
+            raw_spoken,
+            _measure_short_caption,
+            short_caption_max_width,
+            wrap_fn=lambda chunk: split_caption_by_pixel_width(
+                short_caption_measure, chunk, short_caption_font,
                 short_caption_max_width,
-            )
-        ]
+            ),
+        )
         caption_width_audit = validate_caption_widths(
             short_caption_measure, subtitle_chunks, short_caption_font,
             short_caption_max_width, label="Daily Shorts",
@@ -268,15 +270,15 @@ def render_short_video(sdata, mdata, config, *, dependencies):
             weight_fn=short_caption_font.getlength,
         )
         for index, (chunk, segment_time, subtitle_end) in enumerate(timed_chunks):
-            highlighted = highlight_ass_keywords(chunk, keyword_pattern)
+            # 每日 Shorts 字幕維持一致配色，移除不完整的局部關鍵字變色提醒。
             subtitle_y = shorts_subtitle_baseline_y(SHORT_VIDEO_HEIGHT)
-            highlighted = (
+            rendered_line = (
                 rf"{{\an2\q2\pos({SHORT_VIDEO_WIDTH // 2},{subtitle_y})}}"
-                + highlighted
+                + chunk
             )
             short_subtitle_events.append(
                 f"Dialogue: 0,{fmt_ass_t(segment_time)},{fmt_ass_t(subtitle_end)},"
-                f"Default,,0,0,0,,{highlighted}"
+                f"Default,,0,0,0,,{rendered_line}"
             )
             short_subtitle_timeline.append({
                 "segment": len(short_subtitle_timeline) + 1,

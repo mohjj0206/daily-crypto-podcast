@@ -14,8 +14,11 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
             rendered,
             r"{\b1\c&H0024BFFF&}1{\b0\c&H0000D7FF&}",
         )
-        source = inspect.getsource(short_renderer.render_short_video)
-        self.assertIn("highlight_ass_keywords(chunk, keyword_pattern)", source)
+        # Render and Upload Podcast（Daily Main / Daily Shorts）已移除不完整的關鍵字變色提醒。
+        short_source = inspect.getsource(short_renderer.render_short_video)
+        main_source = inspect.getsource(main_renderer.render_main_video)
+        self.assertNotIn("highlight_ass_keywords(", short_source)
+        self.assertNotIn("highlight_ass_keywords(", main_source)
 
     def test_numeric_highlight_expands_partial_decimal_matches_to_the_full_value(self):
         import re

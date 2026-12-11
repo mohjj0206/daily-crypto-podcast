@@ -603,7 +603,8 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
             )
             panel = panel.replace(
                 '<aside class="visual-panel',
-                '<aside class="visual-panel ' + " ".join(classes) + '" style="' + style + '"',
+                '<aside class="visual-panel ' + " ".join(classes)
+                + f'" data-window-start="{float(start_at):.3f}" data-window-end="{float(start_at + duration):.3f}" style="' + style + '"',
                 1,
             )
             panel_items.append(panel)
@@ -672,10 +673,14 @@ html, body {{ margin:0; padding:0; width:{MAIN_W}px; height:{MAIN_H}px; overflow
 .visual-overlay span {{ padding:8px 14px; border-radius:12px; background:rgba(2,8,23,.92); border:1px solid rgba(125,211,252,.65); color:#e0f2fe; font-size:20px; font-weight:900; }}
 .visual-overlay b {{ padding:7px 12px; border-radius:10px; background:rgba(245,158,11,.95); color:#111827; font-size:18px; font-weight:900; }}
 .stage > .content {{ position:absolute; z-index:3; left:5% !important; right:5% !important; top:2% !important; width:90% !important; height:auto; max-height:78% !important; overflow:visible; padding:30px 36px; display:flex; flex-direction:column; gap:18px; border:1px solid rgba(148,180,220,.24); border-radius:24px; background:rgba(10,25,46,.94); box-shadow:0 18px 48px rgba(0,0,0,.34); }}
-.story-composition {{ position:absolute; z-index:3; left:5%; right:5%; top:2%; width:90%; height:76%; display:grid; grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr); gap:22px; }}
+.story-composition {{ position:absolute; z-index:3; left:5%; right:5%; top:2%; width:90%; height:76%; display:grid; grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr); gap:22px; transition:grid-template-columns .35s ease, gap .35s ease; }}
 .story-composition__content {{ min-width:0; min-height:0; overflow:hidden; }}
 .story-composition__content > .content {{ position:relative; left:auto !important; right:auto !important; top:auto !important; width:100% !important; height:100%; max-height:none !important; overflow:hidden; padding:28px 30px; }}
-.story-composition .visual-panel {{ min-height:0; border-radius:22px; overflow:hidden; }}
+.story-composition .visual-panel {{ min-height:0; border-radius:22px; overflow:hidden; transition:opacity .3s ease; }}
+.story-composition--media-idle:not(.story-composition--full_background):not(.story-composition--full_overlay) {{ grid-template-columns:minmax(0,1fr) 0px !important; gap:0px !important; }}
+.story-composition--media-idle.story-composition--left,
+.story-composition--media-idle.story-composition--left_wide {{ grid-template-columns:0px minmax(0,1fr) !important; gap:0px !important; }}
+.story-composition--media-idle:not(.story-composition--full_background):not(.story-composition--full_overlay) > .manual-visual-stack {{ opacity:0 !important; pointer-events:none; border:0 !important; box-shadow:none !important; background:transparent !important; }}
 .story-composition--left {{ grid-template-columns:minmax(280px,.75fr) minmax(0,1.25fr); }}
 .story-composition--left > .manual-visual-stack {{ grid-column:1; grid-row:1; }}
 .story-composition--left > .story-composition__content {{ grid-column:2; grid-row:1; }}
@@ -964,6 +969,8 @@ html, body {{ margin:0; padding:0; width:{MAIN_W}px; height:{MAIN_H}px; overflow
       broll.style.display = "none";
     }}, {{ once: true }});
   }}
+  const composition = document.querySelector(".story-composition");
+  const manualWindows = Array.prototype.slice.call(document.querySelectorAll(".book-manual-image-window"));
   function apply(elapsed) {{
     let active = -1;
     for (let i = 0; i < times.length; i++) if (elapsed >= times[i]) active = i;
@@ -980,6 +987,15 @@ html, body {{ margin:0; padding:0; width:{MAIN_W}px; height:{MAIN_H}px; overflow
       const index = Number(node.dataset.revealIndex || 0);
       node.classList.toggle("is-revealed", elapsed >= (times[index] || 0));
     }});
+    // 素材未進場或已播完時動態收合側欄，讓投影片內容平滑延展至全寬，不留空方框。
+    if (composition && manualWindows.length > 0 && elapsed >= 0) {{
+      const anyActive = manualWindows.some((node) => {{
+        const s = Number(node.dataset.windowStart || 0);
+        const e = Number(node.dataset.windowEnd || 0);
+        return elapsed >= s - 0.12 && elapsed <= e + 0.12;
+      }});
+      composition.classList.toggle("story-composition--media-idle", !anyActive);
+    }}
   }}
   function tick(now) {{
     if (start === null) return;

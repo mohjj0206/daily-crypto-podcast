@@ -282,10 +282,20 @@ def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_te
     cache_root = os.environ.get("MINI_STORY_TTS_CACHE_DIR", "").strip()
     cache_path = None
     if cache_root and (str(file_prefix).startswith("story_line") or str(file_prefix) == "seg"):
+        voice_text_path = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            "scripts",
+            "voice_text.py",
+        )
+        voice_text_hash = (
+            hashlib.sha256(open(voice_text_path, "rb").read()).hexdigest()
+            if os.path.isfile(voice_text_path) else ""
+        )
         cache_key = hashlib.sha256(json.dumps({
-            "version": 1, "role": role, "spoken_text": tts_speak_text,
+            "version": 2, "role": role, "spoken_text": tts_speak_text,
             "chunks": chunks, "settings": settings,
             "engine": hashlib.sha256(open(__file__, "rb").read()).hexdigest(),
+            "voice_text": voice_text_hash,
         }, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
         os.makedirs(cache_root, exist_ok=True)
         cache_path = os.path.join(cache_root, cache_key + ".mp3")

@@ -299,8 +299,12 @@ class SharedTTSBatchTests(unittest.TestCase):
 
     def test_all_ass_subtitle_paths_use_the_shared_highlighter(self):
         from pathlib import Path
-        for path in ("media/main_renderer.py", "media/short_renderer.py",
-                     "media/broadcast_subtitles.py", "build_special_topic.py"):
+        # 每日主片與每日 Shorts（Render and Upload Podcast）已移除局部關鍵字變色，維持統一字幕顏色；
+        # 廣播教學與專題仍保留共用安全高亮器而不手寫裸反斜線替換。
+        for path in ("media/main_renderer.py", "media/short_renderer.py"):
+            source = Path(path).read_text(encoding="utf-8")
+            self.assertNotIn("highlight_ass_keywords(", source, path)
+        for path in ("media/broadcast_subtitles.py", "build_special_topic.py"):
             source = Path(path).read_text(encoding="utf-8")
             self.assertIn("highlight_ass_keywords(", source, path)
 

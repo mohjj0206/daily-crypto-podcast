@@ -18,8 +18,7 @@ from media.ffmpeg_utils import verify_media_output
 from media.episode_assembly import assemble_episode_segments
 from media.branding import build_intro_animation_filter, create_intro_frame, create_topic_bridge_video, prepare_intro_audio, probe_video_frame_count, render_intro_video
 from media.timeline import NarrationTimeline
-from media.subtitles import allocate_single_line_caption_events, split_caption_by_pixel_width, split_caption_sentences, validate_caption_timeline, validate_caption_widths
-from media.subtitles import highlight_ass_keywords
+from media.subtitles import allocate_single_line_caption_events, build_caption_lines, clean_caption_text, split_caption_by_pixel_width, split_caption_sentences, validate_caption_timeline, validate_caption_widths
 from media.slide_motion import resolve_slide_motion, resolve_slide_transition
 from media.production_core import ProductionCore
 from media.production_plan import ProductionPlan
@@ -361,14 +360,18 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         # OpenCC 可能把「比特汪」轉成「位元汪」，轉換後必須再跑角色名正規化。
         tw_txt = presentation.display_text(cc.convert(txt))
 
-        split_txt = split_caption_sentences(tw_txt)
-        sub_segments = []
-        for segment in split_txt:
-            sub_segments.extend(
-                split_caption_by_pixel_width(
-                    caption_measure, segment, caption_font, caption_max_width
-                )
-            )
+        def _measure_main_caption(value):
+            box = caption_measure.textbbox((0, 0), value, font=caption_font)
+            return box[2] - box[0]
+
+        sub_segments = build_caption_lines(
+            tw_txt,
+            _measure_main_caption,
+            caption_max_width,
+            wrap_fn=lambda chunk: split_caption_by_pixel_width(
+                caption_measure, chunk, caption_font, caption_max_width
+            ),
+        )
 
         sub_segments = [re.sub(r'\s+', ' ', segment).strip() for segment in sub_segments if segment.strip()]
         caption_width_audit = validate_caption_widths(
@@ -386,14 +389,15 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             weight_fn=lambda segment: len(presentation.pronounce_for_tts(segment)) + 3.0,
         )
         for index, (segment, segment_cur, sub_end) in enumerate(timed_segments):
-            sub_txt = re.sub(r'\s+', ' ', re.sub(punct_pat, ' ', segment)).strip()
+            sub_txt = clean_caption_text(segment)
             if not sub_txt:
                 continue
 
-            hl = highlight_ass_keywords(sub_txt, kw_pat, base_colour="&H00FFFFFF&")
+            # 每日節目字幕維持一致純白樣式，移除不完整的局部關鍵字變色提醒。
+            hl = sub_txt
             if idx == results[-1][0] and index == len(sub_segments) - 1:
                 # 最後一句在進入片尾前淡出，避免結尾字幕殘留在片尾畫面。
-                hl = r"{\\fad(0,600)}" + hl
+                hl = r"{\fad(0,600)}" + hl
             hl = r"{\an2\pos(960,1062)}" + hl
             evs.append(f"Dialogue: 0,{fmt_ass_t(segment_cur)},{fmt_ass_t(sub_end)},Default,,0,0,0,,{{\\q2}}{hl}")
             subtitle_timeline.append({

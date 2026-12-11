@@ -286,11 +286,26 @@ def fetch_pixabay_image_reel(
         for item in episode_image_records if item.get("asset_id")
     }
     image_search_keywords = image_queries if explicit_scenes else keywords
-    image_path = media_asset_library.fetch_pixabay_image(
-        image_search_keywords, orientation=orientation, image_types=("photo",),
-        exclude_keys=excluded_image_keys,
-        exclude_source_ids=excluded_image_sources,
-    )
+    image_path = None
+    # 若關鍵字或旁白明確提及人名、書名或特定建築物，優先查詢維基百科／Wikimedia Commons 對應實景或肖像，
+    # 未命中時再回退至 Pixabay 通用實景素材庫。
+    try:
+        from scripts.wiki_entity_assets import fetch_wiki_entity_image_for_text
+        raw_text = " ".join(keywords) if isinstance(keywords, (list, tuple)) else str(keywords or "")
+        image_path = fetch_wiki_entity_image_for_text(
+            raw_text,
+            orientation=orientation,
+            exclude_keys=excluded_image_keys,
+            exclude_source_ids=excluded_image_sources,
+        )
+    except Exception:
+        image_path = None
+    if not image_path or not os.path.isfile(image_path):
+        image_path = media_asset_library.fetch_pixabay_image(
+            image_search_keywords, orientation=orientation, image_types=("photo",),
+            exclude_keys=excluded_image_keys,
+            exclude_source_ids=excluded_image_sources,
+        )
     if not image_path or not os.path.isfile(image_path):
         for image_query in image_queries:
             _audit_broll(

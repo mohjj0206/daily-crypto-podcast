@@ -32,10 +32,20 @@ type OverlayText = {
 type OverlayTheme = {
   role?: string; accent?: string; accentSoft?: string; glow?: string; badge?: string;
 };
+type OverlayHeroMetric = {
+  value: string; label?: string;
+};
+type OverlayAmbientFocal = {
+  badge?: string; headline?: string; metricValue?: string; metricLabel?: string;
+  accent?: string; accentSoft?: string;
+};
 type OverlayPlan = {
   mode?: string;
+  composition?: string;
   fadeSeconds?: number;
   theme?: OverlayTheme;
+  heroMetric?: OverlayHeroMetric | null;
+  ambientFocal?: OverlayAmbientFocal | null;
   cinematicScrim?: boolean;
   cornerBrackets?: boolean;
   mediaFrame?: {x: number; y: number; width: number; height: number; framed?: boolean} | null;
@@ -246,8 +256,11 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const needsEditorialCanvas = !scene.media || !scene.mediaType
     || (isManualMedia && !isFullBleedManual)
     || (scene.mediaRole === 'broll' && Boolean(brollFrame.framed));
-  const addCornerBrackets = (cx: number, cy: number, width: number, height: number, color: string) => {
+  const addCornerBrackets = (
+    cx: number, cy: number, width: number, height: number, color: string, initialOpacity = 0.9,
+  ) => {
     // 電影級四角定位框線：讓分割 B-roll 與人工素材像財經紀錄片證據框，不再像平貼方塊。
+    // 回傳 ref 陣列，讓人工素材退場時能同步淡出，不在畫面上留下空框。
     const arm = 26;
     const thick = 3;
     const left = cx - width / 2;
@@ -264,9 +277,13 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       [right - arm / 2, bottom - thick / 2, arm, thick],
       [right - thick / 2, bottom - arm / 2, thick, arm],
     ];
+    const refs: Array<ReturnType<typeof createRef<Rect>>> = [];
     for (const [bx, by, bw, bh] of corners) {
-      view.add(<Rect x={bx} y={by} width={bw} height={bh} radius={1} fill={color} opacity={0.9} />);
+      const ref = createRef<Rect>();
+      refs.push(ref);
+      view.add(<Rect ref={ref} x={bx} y={by} width={bw} height={bh} radius={1} fill={color} opacity={initialOpacity} />);
     }
+    return refs;
   };
 
   if (needsEditorialCanvas) {
@@ -358,12 +375,15 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   if (mediaDimmer > 0) {
     view.add(<Rect width={1920} height={1080} fill={`rgba(5,8,14,${mediaDimmer})`} />);
   }
-  // 全幅實景電影級暗角氛圍遮罩：拉開實景畫面與前景資訊層次的景深。
+  // 全幅實景電影級暗角氛圍遮罩：拉開實景畫面與前景資訊層次的景深，左側文字區再疊柔和導視暗層。
   if (overlay.cinematicScrim && scene.media && scene.mediaType) {
     view.add(<Rect x={0} y={-465} width={1920} height={150} fill={'rgba(3,7,14,0.34)'} />);
     view.add(<Rect x={0} y={380} width={1920} height={320} fill={'rgba(3,7,14,0.42)'} />);
     view.add(<Rect x={-890} y={0} width={140} height={1080} fill={'rgba(3,7,14,0.22)'} />);
     view.add(<Rect x={890} y={0} width={140} height={1080} fill={'rgba(3,7,14,0.22)'} />);
+    if ((overlay.composition || scene.mediaComposition) === 'full_bleed') {
+      view.add(<Rect x={-420} y={0} width={1080} height={1080} fill={'rgba(4,9,18,0.16)'} />);
+    }
   }
   // 橫帶版型：以不透明色帶遮住素材的一部分，文字放在色帶上而不是直接壓在畫面上。
   for (const mask of overlay.masks || []) {
@@ -377,8 +397,162 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       addCornerBrackets(brollFrame.x, brollFrame.y, brollFrame.width + 14, brollFrame.height + 14, roleAccent);
     }
   }
-  if (hasManualMedia && !isFullBleedManual && overlay.cornerBrackets !== false) {
-    addCornerBrackets(manualPanelX, manualPanelY, manualPanelWidth + 14, manualPanelHeight + 14, roleAccent);
+  // 人工素材未播放時不顯示空外框：角框線預設 opacity=0，與素材面板同步進退場。
+  const manualBracketRefs: Array<ReturnType<typeof createRef<Rect>>> =
+    hasManualMedia && !isFullBleedManual && overlay.cornerBrackets !== false
+      ? addCornerBrackets(
+          manualPanelX, manualPanelY, manualPanelWidth + 14, manualPanelHeight + 14, roleAccent, 0,
+        )
+      : [];
+
+  // 無框編輯焦點舞台（Ambient Visual Focal）：當側欄人工素材尚未進場或播放結束且無 B-roll 補檔時，
+  // 以無邊框柔光光暈＋關鍵數據／主題標記平滑接手該視覺區，徹底消滅「空方框」或空白缺口。
+  const manualIdleRefs: Array<ReturnType<typeof createRef<any>>> = [];
+  const hasManualIdleStage = Boolean(
+    hasManualMedia && !isFullBleedManual && !manualGapFill && overlay.ambientFocal,
+  );
+  const manualIdleInitialOpacity =
+    hasManualIdleStage && manualWindows.length > 0 && manualWindows[0].start > 0.2 ? 1 : 0;
+  if (hasManualIdleStage && overlay.ambientFocal) {
+    const focal = overlay.ambientFocal;
+    const haloRef = createRef<Circle>();
+    const accentLineRef = createRef<Rect>();
+    const badgeBgRef = createRef<Rect>();
+    const badgeTxtRef = createRef<Txt>();
+    const primaryTxtRef = createRef<Txt>();
+    const secondaryTxtRef = createRef<Txt>();
+    manualIdleRefs.push(haloRef, accentLineRef, badgeBgRef, badgeTxtRef, primaryTxtRef);
+    const focalWidth = Math.max(360, manualPanelWidth - 96);
+    const hasMetric = Boolean(focal.metricValue);
+    view.add(
+      <Circle
+        ref={haloRef}
+        x={manualPanelX}
+        y={manualPanelY}
+        width={Math.min(manualPanelWidth, manualPanelHeight) * 0.88}
+        height={Math.min(manualPanelWidth, manualPanelHeight) * 0.88}
+        fill={roleGlow}
+        opacity={manualIdleInitialOpacity}
+      />,
+    );
+    view.add(
+      <Rect
+        ref={accentLineRef}
+        x={manualPanelX}
+        y={manualPanelY - 120}
+        width={120}
+        height={5}
+        radius={3}
+        fill={focal.accent || roleAccent}
+        opacity={manualIdleInitialOpacity}
+      />,
+    );
+    view.add(
+      <Rect
+        ref={badgeBgRef}
+        x={manualPanelX}
+        y={manualPanelY - 78}
+        width={210}
+        height={42}
+        radius={21}
+        fill={focal.accentSoft || 'rgba(245,197,107,0.16)'}
+        stroke={focal.accent || roleAccent}
+        lineWidth={1.5}
+        opacity={manualIdleInitialOpacity}
+      />,
+    );
+    view.add(
+      <Txt
+        ref={badgeTxtRef}
+        x={manualPanelX}
+        y={manualPanelY - 78}
+        width={190}
+        height={32}
+        textAlign={'center'}
+        fontFamily={'Noto Sans CJK TC'}
+        fontSize={22}
+        fontWeight={800}
+        fill={focal.accent || roleAccent}
+        opacity={manualIdleInitialOpacity}
+      >
+        {clean(focal.badge || '重點脈絡', 12)}
+      </Txt>,
+    );
+    view.add(
+      <Txt
+        ref={primaryTxtRef}
+        x={manualPanelX}
+        y={hasMetric ? manualPanelY + 8 : manualPanelY + 18}
+        width={focalWidth}
+        height={hasMetric ? 96 : 160}
+        textAlign={'center'}
+        textWrap={false}
+        fontFamily={'Noto Sans CJK TC'}
+        fontSize={hasMetric ? 64 : 38}
+        fontWeight={900}
+        lineHeight={'124%'}
+        fill={hasMetric ? (focal.accent || roleAccent) : '#fff4d6'}
+        opacity={manualIdleInitialOpacity}
+      >
+        {hasMetric
+          ? clean(focal.metricValue, 16)
+          : wrapForBox(focal.headline || title, focalWidth, 38, 3)}
+      </Txt>,
+    );
+    if (hasMetric && (focal.metricLabel || focal.headline)) {
+      manualIdleRefs.push(secondaryTxtRef);
+      view.add(
+        <Txt
+          ref={secondaryTxtRef}
+          x={manualPanelX}
+          y={manualPanelY + 92}
+          width={focalWidth}
+          height={78}
+          textAlign={'center'}
+          textWrap={false}
+          fontFamily={'Noto Sans CJK TC'}
+          fontSize={28}
+          fontWeight={700}
+          lineHeight={'130%'}
+          fill={'#e8edf5'}
+          opacity={manualIdleInitialOpacity}
+        >
+          {wrapForBox(focal.metricLabel || focal.headline || '', focalWidth, 28, 2)}
+        </Txt>,
+      );
+    }
+  }
+
+  // 右上安全邊距角色標籤徽章：不干擾主標題與媒體區，提升節目識別度與段落轉場感。
+  const editorialBadgeText = clean(overlay.theme?.badge || '', 12);
+  if (editorialBadgeText && scene.mediaRole !== 'chart' && scene.mediaRole !== 'notebooklm') {
+    view.add(
+      <Rect
+        x={785}
+        y={-474}
+        width={190}
+        height={38}
+        radius={19}
+        fill={'rgba(6,13,24,0.82)'}
+        stroke={roleAccent}
+        lineWidth={1.5}
+      />,
+    );
+    view.add(
+      <Txt
+        x={785}
+        y={-474}
+        width={172}
+        height={28}
+        textAlign={'center'}
+        fontFamily={'Noto Sans CJK TC'}
+        fontSize={20}
+        fontWeight={800}
+        fill={roleAccent}
+      >
+        {editorialBadgeText}
+      </Txt>,
+    );
   }
 
   // Quote layouts already show the full thesis in the central quote card.
@@ -492,6 +666,98 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       </Txt>,
     );
     if (animated) overlayJobs.push(keyJob(ref() as unknown as Fadable, item.keys, item.y));
+  }
+
+  // 全幅實景右側留白區關鍵數據焦點膠囊：在不碰觸左側字幕面板與下方 20% 字幕安全區的前提下，放大關鍵指標。
+  if (
+    isOverlayScene
+    && !hasManualMedia
+    && (overlay.composition || scene.mediaComposition) === 'full_bleed'
+    && overlay.heroMetric?.value
+  ) {
+    const kpiCardRef = createRef<Rect>();
+    const kpiBarRef = createRef<Rect>();
+    const kpiValRef = createRef<Txt>();
+    const kpiLblRef = createRef<Txt>();
+    const kpiX = 580;
+    const kpiY = 185;
+    view.add(
+      <Rect
+        ref={kpiCardRef}
+        x={kpiX}
+        y={kpiY + 20}
+        width={480}
+        height={178}
+        radius={22}
+        fill={'rgba(5,12,23,0.92)'}
+        stroke={roleAccent}
+        lineWidth={2.5}
+        scale={0.9}
+        opacity={0}
+      />,
+    );
+    view.add(
+      <Rect
+        ref={kpiBarRef}
+        x={kpiX}
+        y={kpiY - 82 + 20}
+        width={420}
+        height={5}
+        radius={3}
+        fill={roleAccent}
+        opacity={0}
+      />,
+    );
+    view.add(
+      <Txt
+        ref={kpiValRef}
+        x={kpiX}
+        y={kpiY - 16 + 20}
+        width={430}
+        height={78}
+        textAlign={'center'}
+        textWrap={false}
+        fontFamily={'Noto Sans CJK TC'}
+        fontSize={overlay.heroMetric.value.length > 9 ? 46 : 58}
+        fontWeight={900}
+        fill={roleAccent}
+        opacity={0}
+      >
+        {clean(overlay.heroMetric.value, 16)}
+      </Txt>,
+    );
+    view.add(
+      <Txt
+        ref={kpiLblRef}
+        x={kpiX}
+        y={kpiY + 46 + 20}
+        width={420}
+        height={40}
+        textAlign={'center'}
+        textWrap={false}
+        fontFamily={'Noto Sans CJK TC'}
+        fontSize={24}
+        fontWeight={700}
+        fill={'#e8edf5'}
+        opacity={0}
+      >
+        {clean(overlay.heroMetric.label || overlay.theme?.badge || '關鍵指標', 16)}
+      </Txt>,
+    );
+    overlayJobs.push((function* () {
+      yield* waitFor(Math.min(0.45, duration * 0.16));
+      yield* all(
+        kpiCardRef().opacity(1, 0.36, easeOutCubic),
+        kpiCardRef().y(kpiY, 0.36, easeOutCubic),
+        kpiCardRef().scale(1, 0.42, easeOutBack),
+        kpiBarRef().opacity(1, 0.36, easeOutCubic),
+        kpiBarRef().y(kpiY - 82, 0.36, easeOutCubic),
+        kpiValRef().opacity(1, 0.36, easeOutCubic),
+        kpiValRef().y(kpiY - 16, 0.36, easeOutCubic),
+        kpiLblRef().opacity(1, 0.36, easeOutCubic),
+        kpiLblRef().y(kpiY + 46, 0.36, easeOutCubic),
+      );
+    })());
   }
 
   const cardRefs: Array<ReturnType<typeof createRef<Rect>>> = [];
@@ -770,9 +1036,64 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     values.forEach((item, index) => {
       const x = -total / 2 + width / 2 + index * (width + gap);
       const hasHeading = Boolean(item.label || item.title);
-      addCard(x, 35, width, 400, clean(item.label || item.title || item.value || item.detail || '關鍵數據', 32),
-        clean([hasHeading ? item.value : '', hasHeading ? item.detail : ''].filter(Boolean).join('\n'), 70),
-        index % 2 ? '#39c6b0' : roleAccent, index);
+      const accent = index % 2 ? '#39c6b0' : roleAccent;
+      const heroVal = clean(item.value || '', 20);
+      const labelText = clean(item.label || item.title || '', 28);
+      const detailText = clean(item.detail || '', 60);
+      if (hasHeading && heroVal && heroVal.length <= 16) {
+        // 關鍵數據卡採用大字級 KPI 焦點排版：數字一眼奪目，標籤與補充說明保持在安全預算內不重疊。
+        const card = createRef<Rect>();
+        const topBar = createRef<Rect>();
+        const valRef = createRef<Txt>();
+        const subRef = createRef<Txt>();
+        cardRefs.push(card);
+        cardAccentRefs.push(topBar);
+        textRefs.push(valRef);
+        detailRefs.push(subRef);
+        cardTargetX.push(x);
+        cardTargetY.push(35);
+        cardAccentTargetX.push(x);
+        cardAccentTargetY.push(35 - 200 + 8);
+        textTargetX.push(x);
+        const innerW = Math.max(120, width - 84);
+        const valFont = heroVal.length > 10 ? 44 : 56;
+        const valHeight = Math.round(valFont * 1.38 + 14);
+        const subCopy = [labelText, detailText].filter(Boolean).join('\n');
+        const subWrapped = wrapForBox(subCopy, innerW, 27, 4);
+        const subLines = subWrapped ? subWrapped.split('\n').length : 1;
+        const subHeight = Math.round(subLines * 27 * 1.44 + 14);
+        const groupTop = 35 - (valHeight + 22 + subHeight) / 2;
+        const valY = groupTop + valHeight / 2;
+        const subY = groupTop + valHeight + 22 + subHeight / 2;
+        textTargetY.push(valY);
+        detailTargetY.push(subY);
+        view.add(
+          <Rect ref={card} x={x} y={35 + 26} width={width} height={400} radius={24}
+            fill={'rgba(5,12,23,0.97)'} stroke={accent} lineWidth={3} opacity={0} />,
+        );
+        view.add(
+          <Rect ref={topBar} x={x} y={35 - 200 + 8 + 26} width={Math.max(120, width - 56)} height={6}
+            radius={3} fill={accent} opacity={0} />,
+        );
+        view.add(
+          <Txt ref={valRef} x={x} y={valY + 26} width={innerW} height={valHeight}
+            textAlign={'center'} textWrap={false} fontFamily={'Noto Sans CJK TC'}
+            fontSize={valFont} fontWeight={900} lineHeight={'124%'} fill={accent} opacity={0}>
+            {heroVal}
+          </Txt>,
+        );
+        view.add(
+          <Txt ref={subRef} x={x} y={subY + 26} width={innerW} height={subHeight}
+            textAlign={'center'} textWrap={false} fontFamily={'Noto Sans CJK TC'}
+            fontSize={27} fontWeight={700} lineHeight={'134%'} fill={'#edf2f7'} opacity={0}>
+            {subWrapped}
+          </Txt>,
+        );
+      } else {
+        addCard(x, 35, width, 400, clean(item.label || item.title || item.value || item.detail || '關鍵數據', 32),
+          clean([hasHeading ? item.value : '', hasHeading ? item.detail : ''].filter(Boolean).join('\n'), 70),
+          accent, index);
+      }
     });
   } else if (layout.includes('timeline')) {
     const items = (scene.events?.length ? scene.events : scene.steps || []).slice(0, 4);
@@ -956,10 +1277,12 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         let now = 0;
         let visible = false;
         if (manualGapFill || manualWindows.length === 0) {
-          // 空檔已由 B-roll 補滿（或沒有排程資訊）：素材框整幕顯示。
+          // 空檔已由 B-roll 補滿（或沒有排程資訊）：素材框與角框線整幕同步顯示。
           yield* all(
             panel.opacity(1, 0.32, easeOutCubic),
             target.opacity(manualMediaTargetOpacity, 0.32, easeOutCubic),
+            ...manualBracketRefs.map(ref => ref().opacity(0.9, 0.32, easeOutCubic)),
+            ...manualIdleRefs.map(ref => ref().opacity(0, 0.25, easeOutCubic)),
           );
           now = 0.32;
           visible = true;
@@ -980,6 +1303,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
             ...(visible ? [] : [
               panel.opacity(1, Math.min(0.32, enter), easeOutCubic),
               target.opacity(manualMediaTargetOpacity, Math.min(0.32, enter), easeOutCubic),
+              ...manualBracketRefs.map(ref => ref().opacity(0.9, Math.min(0.32, enter), easeOutCubic)),
+              ...manualIdleRefs.map(ref => ref().opacity(0, Math.min(0.24, enter), easeOutCubic)),
             ]),
             target.x(manualPanelX, enter, easeOutCubic),
             target.y(manualPanelY, enter, easeOutCubic),
@@ -988,7 +1313,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
           visible = true;
           now += enter;
           if (!manualGapFill) {
-            // 沒有 B-roll 可補空檔時，素材播完就把素材框淡出，不留一個空框在畫面上。
+            // 沒有 B-roll 可補空檔時，素材播完同步淡出素材框與四角定位線，
+            // 並切回無框編輯焦點舞台（Ambient Focal），絕不在畫面留下空方框。
             const nextStart = index + 1 < manualWindows.length ? manualWindows[index + 1].start : Infinity;
             const end = Math.min(duration, slot.end);
             if (nextStart - end > 0.6 && end < duration - 0.3) {
@@ -999,6 +1325,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
               yield* all(
                 panel.opacity(0, 0.25, easeOutCubic),
                 target.opacity(0, 0.25, easeOutCubic),
+                ...manualBracketRefs.map(ref => ref().opacity(0, 0.25, easeOutCubic)),
+                ...manualIdleRefs.map(ref => ref().opacity(1, 0.32, easeOutCubic)),
               );
               now += 0.25;
               visible = false;

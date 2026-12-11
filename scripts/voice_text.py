@@ -130,7 +130,7 @@ def normalize_chinese_numerals(text):
     return unit_pattern.sub(unit_replacement, value)
 
 
-def sanitize_text(text):
+def sanitize_text(text, normalize_numerals=True):
     """腳本、字幕、簡報共用的後處理：角色名、禁忌詞、台幣字樣。"""
     cleaned = strip_bracket_tags(text)
     for wrong, right in (
@@ -158,7 +158,8 @@ def sanitize_text(text):
     cleaned = re.sub(r"第\s*\d+\s*則\s*新聞", "最新消息", cleaned)
     cleaned = re.sub(r"新聞\s*\d+[、：:，]?", "最新消息", cleaned)
     cleaned = re.sub(r"(?:本|這|該)?新聞\s*[一二三四五六七八九十\d]+", "最新消息", cleaned)
-    cleaned = normalize_chinese_numerals(cleaned)
+    if normalize_numerals:
+        cleaned = normalize_chinese_numerals(cleaned)
     return re.sub(r"[ \t]{2,}", " ", cleaned).strip()
 
 
@@ -196,8 +197,7 @@ def pronounce_for_tts(text):
 
     digits = "零一二三四五六七八九"
 
-    def integer_spoken(value):
-        number = int(value)
+    def _under_10000(number):
         if number == 0:
             return "零"
         if number < 10:
@@ -206,33 +206,65 @@ def pronounce_for_tts(text):
             return "十" + (digits[number % 10] if number % 10 else "")
         if number < 100:
             return digits[number // 10] + "十" + (digits[number % 10] if number % 10 else "")
+        units = ("", "十", "百", "千")
+        parts = []
+        zero_pending = False
+        for unit_index in range(3, -1, -1):
+            digit = (number // (10 ** unit_index)) % 10
+            if digit:
+                if zero_pending:
+                    parts.append("零")
+                    zero_pending = False
+                parts.append(digits[digit] + units[unit_index])
+            elif parts and number % (10 ** unit_index):
+                zero_pending = True
+        return "".join(parts)
+
+    def integer_spoken(value):
+        number = int(value)
+        if number < 0:
+            return "負" + integer_spoken(-number)
         if number < 10000:
-            units = ("", "十", "百", "千")
-            parts = []
-            zero_pending = False
-            for unit_index in range(3, -1, -1):
-                digit = (number // (10 ** unit_index)) % 10
-                if digit:
-                    if zero_pending:
-                        parts.append("零")
-                        zero_pending = False
-                    parts.append(digits[digit] + units[unit_index])
-                elif parts and number % (10 ** unit_index):
-                    zero_pending = True
-            return "".join(parts)
+            return _under_10000(number)
+        if number < 100_000_000:
+            wan, rem = divmod(number, 10000)
+            if rem == 0:
+                return _under_10000(wan) + "萬"
+            sep = "零" if rem < 1000 else ""
+            return _under_10000(wan) + "萬" + sep + _under_10000(rem)
+        if number < 1_000_000_000_000:
+            yi, rem = divmod(number, 100_000_000)
+            if rem == 0:
+                return integer_spoken(yi) + "億"
+            sep = "零" if rem < 10_000_000 else ""
+            return integer_spoken(yi) + "億" + sep + integer_spoken(rem)
         return str(number)
 
     def decimal_spoken(value):
-        whole, fraction = value.split(".", 1)
-        return integer_spoken(whole) + "點" + "".join(digits[int(ch)] for ch in fraction)
+        clean_value = str(value).replace(",", "").replace("，", "")
+        prefix = ""
+        if clean_value.startswith("-"):
+            prefix = "負"
+            clean_value = clean_value[1:]
+        elif clean_value.startswith("+"):
+            prefix = "正"
+            clean_value = clean_value[1:]
+        whole, fraction = clean_value.split(".", 1)
+        return prefix + integer_spoken(whole) + "點" + "".join(digits[int(ch)] for ch in fraction)
 
     def percent_spoken(match):
-        value = match.group(1).replace(",", "")
+        sign = match.group(1) or ""
+        value = match.group(2).replace(",", "").replace("，", "")
         spoken = decimal_spoken(value) if "." in value else integer_spoken(value)
-        return "百分之" + spoken
+        prefix = "負" if sign == "-" else "正" if sign == "+" else ""
+        return prefix + "百分之" + spoken
 
     # Handle the complete percentage first: 46.75% -> 百分之四十六點七五.
-    s = re.sub(r"(?<![\d.])(\d[\d,]*(?:\.\d+)?)\s*%", percent_spoken, s)
+    s = re.sub(
+        r"(?<![\d.A-Za-z])([+-])?(\d[\d,，]*(?:\.\d+)?)\s*[%％]",
+        percent_spoken,
+        s,
+    )
 
     def ratio_spoken(match):
         left, right = match.group(1), match.group(2)
@@ -242,8 +274,8 @@ def pronounce_for_tts(text):
 
     s = re.sub(r"(?<!\d)(\d+(?:\.\d+)?)\s*[:：]\s*(\d+(?:\.\d+)?)(?!\d)", ratio_spoken, s)
     s = re.sub(
-        r"(?<![\d.])(\d+\.\d+)(?![\d.])",
-        lambda match: decimal_spoken(match.group(1)),
+        r"(?<![\d.A-Za-z])([+-])?(\d+(?:[,，]\d+)*\.\d+)(?![\d.])",
+        lambda match: decimal_spoken((match.group(1) or "") + match.group(2)),
         s,
     )
     return s
@@ -256,16 +288,21 @@ def build_ssml_inner(text, uniform_audio_rate=False):
 
     def render_clause(clause, explicit_emotion):
         emotion = explicit_emotion or infer_emotion(clause)
-        spoken = sanitize_text(clause)
+        # 禁止在此處把已轉成中文讀法的小數／百分比還原回阿拉伯數字，
+        # 否則 Google Cloud TTS 遇到小數或 <say-as interpret-as="cardinal"> 會吞掉數值。
+        spoken = sanitize_text(clause, normalize_numerals=False)
         if not spoken:
             return
+        spoken = pronounce_for_tts(spoken)
         spoken = _NUMBER.sub(
-            lambda match: match.group(0).replace(",", "").replace("$", ""), spoken
+            lambda match: match.group(0).replace(",", "").replace("，", "").replace("$", ""), spoken
         )
         spoken = html.escape(spoken, quote=False)
+        # 僅對純整數套用適度停頓與強調，不使用 <say-as interpret-as="cardinal">，
+        # 避免 Google Cloud TTS（cmn-TW）在相鄰小數或中文單位時靜默略過數字。
         spoken = re.sub(
-            r"(\d{3,}(?:\.\d+)?|\d+\.\d+)",
-            r'<break time="160ms"/><emphasis level="moderate"><say-as interpret-as="cardinal">\1</say-as></emphasis>',
+            r"(?<![.\d])(\d{3,})(?![.\d])",
+            r'<break time="160ms"/><emphasis level="moderate">\1</emphasis>',
             spoken,
         )
         spoken = re.sub(
@@ -316,9 +353,11 @@ def build_ssml_inner(text, uniform_audio_rate=False):
 
 
 def split_keeping_numbers(segment, limit=20):
-    """字幕斷行不得切斷完整數字。"""
+    """字幕斷行不得切斷完整數字與緊鄰單位。"""
     tokens = re.findall(
-        r"\$?\d{1,3}(?:,\d{3})+(?:\.\d+)?%?|\$?\d+(?:\.\d+)?%?|[A-Za-z]{2,10}|\s+|\S",
+        r"(?:NT\$|US\$|USD\$|\$)?[-+]?\d+(?:[,，]\d+)*(?:\.\d+)?%?"
+        r"(?:萬美元|億美元|萬枚|億枚|萬元|億元|美元|美金|萬|億|兆|元|枚|顆|倍|點|筆|家|人|次|個|項|位|年|月|週|周|日|天|小時|分鐘|秒)?"
+        r"|[A-Za-z]{2,14}|\s+|\S",
         segment,
     )
     lines = []
