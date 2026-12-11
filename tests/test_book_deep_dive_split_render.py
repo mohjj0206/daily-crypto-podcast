@@ -1,6 +1,7 @@
 """Tests for Book Deep Dive item 1 (true split render/publish) and item 2
 (EP02 upper-part dialogue-level trim to under 20 minutes)."""
 import json
+import math
 import re
 import tempfile
 import unittest
@@ -205,7 +206,7 @@ class SplitRenderTests(unittest.TestCase):
             path for path in (book_deep_dive.PACKAGE_PATH, book_deep_dive.PRECHECK_PATH)
             if not path.is_file()
         ]
-        def fake_render_single(report):
+        def fake_render_single(report, min_chars=None):
             output = book_deep_dive.OUTPUT_DIR
             output.mkdir(parents=True, exist_ok=True)
             return {
@@ -242,6 +243,68 @@ class SplitRenderTests(unittest.TestCase):
         for path in created:
             path.unlink(missing_ok=True)
 
+    def test_render_passes_scaled_min_chars_to_split_parts(self):
+        # Run 48797994171 回歸：EP04（上）口播約 6,744 字，被全集 12,000 字
+        # 下限擋下。拆集時每部分應拿到按口播佔比拆分的下限，而非全集下限。
+        book_deep_dive.configure_episode("bitcoin_standard")
+        script, research = _load_episode("bitcoin_standard")
+        parts = _trimmed_parts("bitcoin_standard")
+        self.assertEqual(len(parts), 2)
+        full_minimum = int(
+            book_deep_dive._shared_renderer_contract(research)[
+                "MINI_STORY_TARGET_SMALL_MIN_CHARS"
+            ]
+        )
+        self.assertEqual(full_minimum, 12000)
+        total_spoken = sum(int(part["spoken_chars"]) for part in parts)
+        for part in parts:
+            scaled = max(
+                500,
+                math.ceil(full_minimum * int(part["spoken_chars"]) / total_spoken),
+            )
+            self.assertLess(scaled, int(part["spoken_chars"]),
+                            f"{part['part_title']} 的拆分下限 {scaled} 仍高於實際口播")
+        # override 本身：合約接受拆分後的下限，且不改其他欄位
+        contract = book_deep_dive._shared_renderer_contract(research, min_chars=6000)
+        self.assertEqual(contract["MINI_STORY_TARGET_SMALL_MIN_CHARS"], "6000")
+        self.assertEqual(contract["MINI_STORY_TARGET_SMALL_MAX_CHARS"], "100000")
+
+    def test_render_passes_scaled_min_chars_per_part(self):
+        book_deep_dive.configure_episode("crypto_politics")
+        base_output = book_deep_dive.OUTPUT_DIR
+        created = [
+            path for path in (book_deep_dive.PACKAGE_PATH, book_deep_dive.PRECHECK_PATH)
+            if not path.is_file()
+        ]
+        seen_min_chars = []
+
+        def fake_render_single(report, min_chars=None):
+            seen_min_chars.append(min_chars)
+            book_deep_dive.OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+            return {
+                "status": "passed", "duration_minutes": 19.0,
+                "video_file": "book_deep_dive_main.mp4",
+                "subtitle_file": "book_deep_dive_subs.ass",
+            }
+
+        with patch(
+            "scripts.book_deep_dive_duration.prepare_duration_script",
+            return_value=(book_deep_dive.SCRIPT_PATH.read_text(encoding="utf-8"), {"status": "passed"}),
+        ), patch(
+            "scripts.book_deep_dive_assets.apply_manual_image_assets",
+            return_value={"status": "not_configured"},
+        ), patch.object(book_deep_dive, "_render_single_part", side_effect=fake_render_single):
+            result = book_deep_dive.render()
+        self.assertEqual(len(seen_min_chars), 2)
+        # EP02 全集下限 13,000 字：兩部分拿到的下限都應小於全集下限，
+        # 且合計約等於全集下限（按口播佔比拆分）
+        self.assertTrue(all(500 <= value < 13000 for value in seen_min_chars))
+        self.assertAlmostEqual(sum(seen_min_chars), 13000, delta=1)
+        import shutil
+        shutil.rmtree(base_output, ignore_errors=True)
+        for path in created:
+            path.unlink(missing_ok=True)
+
     def test_render_single_part_episode_writes_one_manifest(self):
         book_deep_dive.configure_episode("crypto_king")
         base_output = book_deep_dive.OUTPUT_DIR
@@ -249,7 +312,7 @@ class SplitRenderTests(unittest.TestCase):
             path for path in (book_deep_dive.PACKAGE_PATH, book_deep_dive.PRECHECK_PATH)
             if not path.is_file()
         ]
-        def fake_render_single(report):
+        def fake_render_single(report, min_chars=None):
             book_deep_dive.OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
             return {
                 "status": "passed", "duration_minutes": 18.5,
