@@ -7,6 +7,37 @@ SHORT_TARGET_SECONDS = 60.0
 SHORT_CTA_SECONDS = 10.0
 SHORT_BRAND_OUTRO_SECONDS = 3.0
 
+# P0：Shorts 直式面板的安全區預算。1080 寬的畫面上一支短片最多 3 個重點，
+# 每個重點顯示文案最多 36 字（約 3 行 × 11 單位），避免 4 個重點把面板撐爆；
+# 顯示字體下限 28px，低於這個尺寸在手機上不可讀，寧可截短文案也不要縮字硬塞。
+SHORT_MAX_BEATS = 3
+SHORT_MAX_BEAT_CHARS = 36
+SHORT_MIN_BEAT_FONT_PX = 28
+
+
+def shorten_short_beat_text(text, max_chars=SHORT_MAX_BEAT_CHARS):
+    """把 Shorts 單一重點截短到顯示預算內，優先在句讀處斷句不斷詞。"""
+    cleaned = re.sub(r"\s+", " ", str(text or "")).strip()
+    if len(cleaned) <= max_chars:
+        return cleaned
+    cut = cleaned[:max_chars]
+    for boundary in ("，", "。", "！", "？", "、", "；", "："):
+        index = cut.rfind(boundary)
+        if index >= 8:
+            return cut[: index + 1].rstrip("，。！？、；： ")
+    return cut.rstrip("，。！？、；： ")
+
+
+def trim_short_beats(beats, max_beats=SHORT_MAX_BEATS):
+    """把 Shorts 視覺重點壓到上限以內：先捨棄 context，只留鉤子、矛盾與行動呼籲。"""
+    ordered = list(beats or [])
+    if len(ordered) <= max_beats:
+        return ordered
+    keep = [beat for beat in ordered if beat.get("role") != "context"]
+    if len(keep) > max_beats:
+        keep = keep[: max_beats - 1] + [keep[-1]] if keep[-1].get("role") == "call_to_action" else keep[:max_beats]
+    return keep[:max_beats]
+
 
 def short_highlight_budget(
     target_seconds=SHORT_TARGET_SECONDS,
@@ -45,12 +76,14 @@ def build_short_beats(hook, conflict, context, call_to_action, *, total_duration
         text = re.sub(r"\s+", " ", str(raw or "")).strip()
         if not text:
             continue
-        text = text[:54].rstrip("，。！？：；、 ")
+        # 顯示預算：單一重點最多 36 字，超過就先截短再排版，不要把整段塞進面板。
+        text = shorten_short_beat_text(text)
         key = re.sub(r"[\W_]+", "", text.lower())
         if not key or key in seen:
             continue
         seen.add(key)
         beats.append({"role": role, "text": text})
+    beats = trim_short_beats(beats)
     if not beats:
         return []
     duration = max(4.0, float(total_duration or 60.0))

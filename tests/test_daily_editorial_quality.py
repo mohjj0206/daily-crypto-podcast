@@ -65,12 +65,18 @@ class DailyEditorialQualityTests(unittest.TestCase):
         self.assertTrue(title)
 
     def test_daily_thumbnail_badges_keep_btc_price_change_and_fear_greed(self):
+        # P0：封面只留一個最大數字徽章（BTC 現價）放底部橫條；24H 漲跌與恐慌貪婪
+        # 改為橫條裡的一般文字，不再各占一個右側徽章、遮住人臉。
         from pathlib import Path
-        source = Path("media/main_renderer.py").read_text(encoding="utf-8")
-        self.assertIn('price_text = presentation.format_usd(price_value)', source)
-        self.assertIn('(f"24H {pct_text}", pct_fill)', source)
-        self.assertIn('f"恐慌貪婪 {int(fng_num)}"', source)
-        self.assertNotIn('elif fng_num is not None:', source)
+        renderer = Path("media/main_renderer.py").read_text(encoding="utf-8")
+        thumbnails = Path("media/thumbnails.py").read_text(encoding="utf-8")
+        self.assertIn('price_text = presentation.format_usd(price_value)', renderer)
+        self.assertIn("build_daily_thumb_bottom_stats(price_text, pct_text, fng_num)", renderer)
+        self.assertIn('bottom_stats=bottom_stats', renderer)
+        self.assertIn('(f"24H {pct_text}", "#475569", False)', thumbnails)
+        self.assertIn('f"恐慌貪婪 {int(fng_num)}"', thumbnails)
+        self.assertNotIn('(f"24H {pct_text}", pct_fill)', renderer)
+        self.assertNotIn("thumbnail_broll_path", renderer)
 
     def test_daily_tts_preserves_decimal_percentage_digits(self):
         spoken = presentation.pronounce_for_tts("回撤達到46.75%的殘酷跌勢")

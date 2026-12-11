@@ -1,0 +1,5 @@
+{
+  "note": "已用過的 Mini Story 題目 id 清單；選題時跳過，避免重複。由 scripts/mini_story_topic_pipeline.py --mark-used 更新，人工提交進版控。",
+  "schema_version": 1,
+  "used_topic_ids": []
+}

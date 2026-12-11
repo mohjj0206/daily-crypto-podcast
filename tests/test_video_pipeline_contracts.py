@@ -610,8 +610,15 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("build_reaction_intervals", core)
         self.assertIn("write_reaction_report", core)
         compositor = Path("media/avatar_compositor.py").read_text(encoding="utf-8")
-        self.assertIn("cat_shocked_react.mp4", compositor)
-        self.assertIn("dog_shocked_react.mp4", compositor)
+        # 驚訝／得意短片檔名集中在 media/host_expressions.py 對照表；
+        # 合成器改由 reaction_asset_for／speaking_asset_for 解析，不再各自寫死檔名。
+        self.assertIn("from media.host_expressions import", compositor)
+        self.assertIn("reaction_asset_for", compositor)
+        self.assertIn("speaking_asset_for", compositor)
+        expressions = Path("media/host_expressions.py").read_text(encoding="utf-8")
+        self.assertIn("cat_shocked_react.mp4", expressions)
+        self.assertIn("dog_shocked_react.mp4", expressions)
+        self.assertIn("cat_think_nod_smug_ez.mp4", expressions)
         self.assertIn("cat_think_nod_smug_ez.mp4", compositor)
         reactions = Path("media/emotional_reactions.py").read_text(encoding="utf-8")
         self.assertIn("cat_nod_smug", reactions)

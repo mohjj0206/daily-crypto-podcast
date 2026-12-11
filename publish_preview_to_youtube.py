@@ -3,7 +3,7 @@
 讀取同目錄下的 publish_bundle.json 與對應的 .mp4／.jpg 檔，依序：
   1. 上傳主片並套用標題、說明、標籤與隱私狀態；
   2. 上傳自訂封面縮圖；
-  3. 加入播放清單（若頻道內有「幣看趨勢」清單或設定 YOUTUBE_PLAYLIST_ID）；
+  3. 加入播放清單（若頻道內有「幣看深潛」清單或設定 YOUTUBE_PLAYLIST_ID）；
   4. 發佈置頂第一則留言（含帳本短網址 https://is.gd/2JOYTF）；
   5. 若存在 Shorts 成片，上傳並在說明欄回填主片連結 https://youtu.be/<id>。
 
@@ -119,7 +119,7 @@ def main():
         short_video_path=short_path,
         short_title=bundle.get("short_title") or "精華 Shorts #Shorts",
         short_description=short_description,
-        short_tags=bundle.get("tags") or ["Shorts", "比特幣", "幣看趨勢"],
+        short_tags=bundle.get("tags") or ["Shorts", "比特幣", "幣看深潛"],
         short_asset="Shorts",
         short_upload_asset="Shorts",
         privacy_status=privacy,

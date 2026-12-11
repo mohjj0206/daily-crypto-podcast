@@ -11,14 +11,16 @@ on:
         options:
           - 'EP01｜加密貨幣之王'
           - 'EP02｜比特幣從頭學'
+          - 'EP03｜下一輪財富浪潮'
+          - 'EP04｜比特幣標準'
       target_minutes:
-        description: '製作目標片長（分鐘；只驗收至少 10 分鐘，不設上限）'
+        description: '製作目標片長（分鐘；每集 15–20 分鐘，超過 20 分鐘走拆集邏輯）'
         required: true
-        default: '40'
+        default: '20'
         type: choice
         options:
+          - '15'
           - '20'
-          - '40'
       test_mode:
         description: '安全測試模式（預設開啟；不更新正式快取、不上傳）'
         required: true
@@ -71,17 +73,13 @@ jobs:
           set -euo pipefail
           episode_id="$(python - <<'PY'
           import os
+          from scripts.book_deep_dive import resolve_workflow_episode_label
           from scripts.book_deep_dive_catalog import load_catalog
 
+          # 集數解析走 catalog 統一入口（episode_id／EP 編號標籤／書名皆可）；
+          # 舊寫法只認 EP01／EP02 的標籤切片格式，EP03 以後選不到。
           selected = os.environ["SELECTED_EPISODE"]
-          episode_number = int(selected[2:4])
-          matches = [
-              item for item in load_catalog()["episodes"]
-              if int(item.get("episode_number") or 0) == episode_number
-          ]
-          if len(matches) != 1:
-              raise SystemExit(f"找不到唯一的集數：{selected}")
-          episode = matches[0]
+          episode = resolve_workflow_episode_label(selected)
           if episode.get("status") != "ready":
               raise SystemExit(f"集數尚未 ready，禁止製作：{selected} ({episode.get('status')})")
           print(episode["episode_id"])
@@ -156,7 +154,7 @@ jobs:
           TEST_MODE: 'true'
           BOOK_DEEP_DIVE_EPISODE_ID: ${{ steps.resolve_episode.outputs.episode_id }}
           BOOK_DEEP_DIVE_TARGET_MINUTES: ${{ inputs.target_minutes }}
-          BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS: ${{ inputs.target_minutes == '40' && '2400' || '1200' }}
+          BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS: ${{ inputs.target_minutes == '20' && '1200' || '900' }}
           BOOK_DEEP_DIVE_MIN_DURATION_SECONDS: ${{ steps.resolve_episode.outputs.min_duration_seconds }}
           BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS: ${{ steps.resolve_episode.outputs.min_speech_seconds }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -172,7 +170,7 @@ jobs:
           BOOK_DEEP_DIVE_EPISODE_ID: ${{ steps.resolve_episode.outputs.episode_id }}
           ENABLE_YOUTUBE_UPLOAD: 'false'
           BOOK_DEEP_DIVE_TARGET_MINUTES: ${{ inputs.target_minutes }}
-          BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS: ${{ inputs.target_minutes == '40' && '2400' || '1200' }}
+          BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS: ${{ inputs.target_minutes == '20' && '1200' || '900' }}
           BOOK_DEEP_DIVE_MIN_DURATION_SECONDS: ${{ steps.resolve_episode.outputs.min_duration_seconds }}
           BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS: ${{ steps.resolve_episode.outputs.min_speech_seconds }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -212,32 +210,46 @@ jobs:
           set -euo pipefail
           qa_status=0
           output_dir="book_deep_dive_output/${{ steps.resolve_episode.outputs.episode_id }}"
-          python -m scripts.visual_quality_2 \
-            --pipeline book_deep_dive \
-            --video "$output_dir/book_deep_dive_main.mp4" \
-            --subtitles "$output_dir/book_deep_dive_subs.ass" \
-            --frames "$output_dir/visual_qa_frames" || qa_status=$?
-          if [ -f visual_quality_2_report.json ]; then
-            cp visual_quality_2_report.json "$output_dir/visual_quality_2_report.json"
+          # 拆集時每部分各有自己的影片與 QA（part-1／part-2），逐部分驗收；
+          # 單集時維持舊路徑（全集目錄）。
+          part_dirs=()
+          for candidate in "$output_dir"/part-*/; do
+            [ -d "$candidate" ] && part_dirs+=("$candidate")
+          done
+          if [ "${#part_dirs[@]}" -eq 0 ]; then
+            part_dirs=("$output_dir/")
           fi
+          for part_dir in "${part_dirs[@]}"; do
+            part_dir="${part_dir%/}"
+            echo "Visual Quality 2.0: $part_dir"
+            python -m scripts.visual_quality_2 \
+              --pipeline book_deep_dive \
+              --video "$part_dir/book_deep_dive_main.mp4" \
+              --subtitles "$part_dir/book_deep_dive_subs.ass" \
+              --frames "$part_dir/visual_qa_frames" || qa_status=$?
+            if [ -f visual_quality_2_report.json ]; then
+              cp visual_quality_2_report.json "$part_dir/visual_quality_2_report.json"
+            fi
+          done
           if [ "$qa_status" -ne 0 ]; then
             exit "$qa_status"
           fi
-          python - <<'PY'
-          import json
+          for part_dir in "${part_dirs[@]}"; do
+            part_dir="${part_dir%/}"
+            BOOK_DEEP_DIVE_PART_DIR="$part_dir" python - <<'PY'
+          import json, os
           from pathlib import Path
-          import os
-          episode_id = os.environ.get("BOOK_DEEP_DIVE_EPISODE_ID", "")
-          output_dir = Path("book_deep_dive_output") / episode_id
-          report = json.loads((output_dir / "visual_quality_2_report.json").read_text(encoding="utf-8"))
+          part_dir = Path(os.environ["BOOK_DEEP_DIVE_PART_DIR"])
+          report = json.loads((part_dir / "visual_quality_2_report.json").read_text(encoding="utf-8"))
           if report.get("status") != "passed":
-              raise SystemExit("Visual Quality 2.0 未通過，禁止發布")
-          book_qa = json.loads((output_dir / "BOOK_DEEP_DIVE_QA.json").read_text(encoding="utf-8"))
+              raise SystemExit(f"Visual Quality 2.0 未通過，禁止發布：{part_dir}")
+          book_qa = json.loads((part_dir / "BOOK_DEEP_DIVE_QA.json").read_text(encoding="utf-8"))
           if book_qa.get("status") != "passed":
               broll = book_qa.get("broll_quality") or {}
-              raise SystemExit(f"Book Deep Dive B-roll 品質未達標，禁止發布：{broll}")
-          print("Book Deep Dive Visual Quality 2.0 and B-roll match gate: passed")
+              raise SystemExit(f"Book Deep Dive B-roll 品質未達標，禁止發布：{part_dir}：{broll}")
+          print(f"Book Deep Dive Visual Quality 2.0 and B-roll match gate: passed ({part_dir})")
           PY
+          done
 
       - name: Upload Book Deep Dive preview and QA artifacts
         if: ${{ always() }}
@@ -252,13 +264,31 @@ jobs:
             assets/book_deep_dive/
             BOOK_DEEP_DIVE.json
             BOOK_DEEP_DIVE_PRECHECK.json
+            book_deep_dive_publish_log.json
+            book_deep_dive_publish_interval.json
             book_deep_dive_output/
             book_deep_dive_workflow.log
           if-no-files-found: warn
           retention-days: 14
 
+      - name: Check Book Deep Dive publish interval (preview first, one episode per week)
+        id: publish_interval
+        # 做完先存預覽 Release、隔週再發下一集：7 天內已有 Book Deep Dive 發佈時，
+        # 本次只存預覽、不發佈 YouTube。檢查本身不失敗，只輸出 allowed 供下一步判斷。
+        env:
+          BOOK_DEEP_DIVE_EPISODE_ID: ${{ steps.resolve_episode.outputs.episode_id }}
+        run: |
+          set -euo pipefail
+          python scripts/book_deep_dive.py --check-publish-interval --episode-id "${BOOK_DEEP_DIVE_EPISODE_ID}" | tee book_deep_dive_publish_interval.json
+          if grep -q '"allowed": true' book_deep_dive_publish_interval.json; then
+            echo "allowed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "allowed=false" >> "$GITHUB_OUTPUT"
+            echo "發佈間隔未滿 7 天：本次只存預覽，不發佈 YouTube。" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Publish to YouTube after all QA gates pass
-        if: ${{ success() && inputs.test_mode != true && inputs.enable_youtube_upload == true }}
+        if: ${{ success() && inputs.test_mode != true && inputs.enable_youtube_upload == true && steps.publish_interval.outputs.allowed == 'true' }}
         env:
           TEST_MODE: 'false'
           ENABLE_YOUTUBE_UPLOAD: 'true'
@@ -279,6 +309,16 @@ jobs:
             echo "- TEST_MODE: ${{ inputs.test_mode }}"
             echo "- enable_youtube_upload: ${{ inputs.enable_youtube_upload }}"
             echo "- Preview and QA artifacts are available for review."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Explain preview-only publish (interval not met)
+        if: ${{ success() && inputs.test_mode != true && inputs.enable_youtube_upload == true && steps.publish_interval.outputs.allowed != 'true' }}
+        run: |
+          {
+            echo "### YouTube upload deferred to preview only"
+            echo "- 7 天內已有 Book Deep Dive 發佈，本次只存預覽、不發佈 YouTube。"
+            echo "- 預覽標記：book_deep_dive_output/<episode>/BOOK_DEEP_DIVE_PREVIEW_ONLY.json"
+            echo "- 隔週再發下一集；發佈記錄：book_deep_dive_publish_log.json。"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Capture Book Deep Dive failure diagnostics

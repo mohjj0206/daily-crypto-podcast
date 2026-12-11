@@ -21,10 +21,11 @@ MODEL_ID = f"open_clip:{MODEL_NAME}:{PRETRAINED}"
 _CACHE_LIMIT = 512
 _image_score_keys = OrderedDict()
 _video_score_keys = OrderedDict()
-# Small calibration adjustment: a prior production sample at 0.2182 narrowly
-# missed 0.22. Keep a two-frame floor to avoid admitting one-frame false matches.
-MIN_MEAN_SIMILARITY = 0.205
-MIN_FRAME_SIMILARITY = 0.18
+# Stricter bar (raised from 0.205/0.18): a prior production sample at 0.2182
+# is now rejected. Prefer a chart close-up or native fallback over admitting
+# a weakly related clip; keep a two-frame floor to avoid one-frame false matches.
+MIN_MEAN_SIMILARITY = 0.22
+MIN_FRAME_SIMILARITY = 0.20
 
 
 @functools.lru_cache(maxsize=1)

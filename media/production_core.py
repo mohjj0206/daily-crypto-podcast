@@ -719,7 +719,8 @@ class ProductionCore:
                 "reason": str(error),
             })
             print(
-                f"::warning::{label} 製作或驗收失敗，略過短片；主片流程繼續："
+                f"::error::{label} 製作或驗收失敗，已標記為錯誤；主片流程繼續，"
+                f"但本次執行不可視為完整成功："
                 f"{type(error).__name__}: {error}"
             )
             return None

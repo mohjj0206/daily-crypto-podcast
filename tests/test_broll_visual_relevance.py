@@ -41,8 +41,8 @@ class BrollVisualRelevanceTests(unittest.TestCase):
         self.assertEqual(result["reason"], "visual_model_dependency_missing")
 
     def test_visual_thresholds_require_multiple_matching_frames(self):
-        self.assertEqual(visual.MIN_MEAN_SIMILARITY, 0.205)
-        self.assertEqual(visual.MIN_FRAME_SIMILARITY, 0.18)
+        self.assertEqual(visual.MIN_MEAN_SIMILARITY, 0.22)
+        self.assertEqual(visual.MIN_FRAME_SIMILARITY, 0.20)
 
     def test_audit_summary_reports_mean_selected_visual_similarity(self):
         events = [

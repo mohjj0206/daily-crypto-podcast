@@ -18,6 +18,7 @@ from scripts.research_context import build_research_context
 from scripts.notebooklm_studio import attach_notebooklm_studio_pages, write_studio_report
 from scripts.visual_director import apply_visual_direction, write_visual_direction_report
 from scripts.production import is_test_mode, youtube_upload_enabled
+from scripts.youtube_metadata import with_reporting_disclaimer
 from scripts.orchestrator import require_publish_ready
 from media.broll_policy import format_broll_attribution
 from media.ffmpeg_utils import verify_media_output
@@ -71,7 +72,7 @@ def main():
         "reuse_script": reuse_script,
     }
 
-    print(f"=== 幣看趨勢啟動 [{today_str}] (測試模式: {is_test}, DCA帳本: {show_dca}, 重用劇本: {reuse_script}) ===")
+    print(f"=== 幣看深潛啟動 [{today_str}] (測試模式: {is_test}, DCA帳本: {show_dca}, 重用劇本: {reuse_script}) ===")
     if reuse_script:
         print("[REUSE_SCRIPT] 快取存在時跳過 Gemini，只跑語音、簡報與渲染。")
 
@@ -135,6 +136,20 @@ def main():
     }, ensure_ascii=False))
     print("[3/5] 呼叫 Gemini 生成雙人對話腳本與摘要...")
     sdata = script_writer.generate_script(mdata, dca_data, config)
+    # 發布閘門接線（第 5 項補接）：淡日 preview_only，或包裝 QA／差異化檢查
+    # 阻擋時，跳過所有 YouTube 上傳，只保留 GitHub Release 預覽。
+    _packaging_check = sdata.get("packaging_check") or {}
+    publish_block_reasons = list(_packaging_check.get("block_reasons") or [])
+    if sdata.get("publish_recommendation") == "preview_only":
+        publish_block_reasons.insert(
+            0, str((sdata.get("publish_decision") or {}).get("reason") or "發布建議為 preview_only"))
+    publish_blocked = bool(
+        sdata.get("publish_recommendation") == "preview_only"
+        or _packaging_check.get("publish_blocked")
+    )
+    if publish_blocked:
+        print("[Publish Gate] 跳過 YouTube 上傳，只保留 GitHub Release 預覽："
+              + "；".join(publish_block_reasons))
     studio_report = research_report.get("notebooklm_studio") or {}
     print("[NotebookLM Studio] Daily production status: " + json.dumps({
         "status": studio_report.get("status", "unknown"),
@@ -257,12 +272,12 @@ def main():
         }
         if short_video_path and os.path.isfile(short_video_path):
             try:
-                if youtube_upload_enabled(default=True, test_mode=is_test):
+                if youtube_upload_enabled(default=True, test_mode=is_test) and not publish_blocked:
                     standalone_youtube = youtube_uploader.build_youtube_client()
-                    standalone_description = (
-                        f"{today_str} 幣圈市場主題快訊。\\n\\n"
-                        "本短片為獨立內容；今日主片尚未通過製作驗收，因此暫不提供主片連結。\\n\\n"
-                        "本內容為公開資訊整理，不構成投資建議。加密貨幣波動劇烈，請審慎評估風險。\\n"
+                    standalone_description = with_reporting_disclaimer(
+                        f"{today_str} 幣圈市場主題快訊。\n\n"
+                        "本短片為獨立內容；今日主片尚未通過製作驗收，因此暫不提供主片連結。\n\n"
+                        "本內容為公開資訊整理，不構成投資建議。加密貨幣波動劇烈，請審慎評估風險。\n"
                         "#Shorts #比特幣 #BTC #以太幣 #ETH #幣看深潛"
                     )
                     standalone_id = youtube_uploader.upload_short_video(
@@ -283,7 +298,8 @@ def main():
                 else:
                     short_report["short_upload"] = {
                         "status": "not_attempted_upload_disabled", "video_id": None,
-                        "reason": "TEST_MODE 或 ENABLE_YOUTUBE_UPLOAD=false",
+                        "reason": ("[Publish Gate] " + "；".join(publish_block_reasons)) if publish_blocked
+                        else "TEST_MODE 或 ENABLE_YOUTUBE_UPLOAD=false",
                     }
             except Exception as short_upload_error:
                 short_report["short_upload"] = {
@@ -308,7 +324,8 @@ def main():
     broll_credits = _broll_attribution(broll_manifest)
 
     # 上傳前先確認主片與 Shorts 的影音檔案完整性；技術檔案不合格時禁止上傳。
-    # 主片驗收為必要條件；Shorts 驗收獨立處理，失敗即略過短片。
+    # 主片驗收為必要條件；Shorts 驗收獨立處理，失敗時以 ::error:: 醒目標記，
+    # 不再靜默略過後仍顯示 Success，狀態寫入 daily_shorts_status.json。
     render_validation = {
         "main": _validate_video_output(main_render.get("output_path"), "每日主片", production_core),
     }
@@ -340,18 +357,22 @@ def main():
     # 章節只採用 renderer 依實際 TTS 時長算出的時間軸。
     # script_writer 的字數／固定字速估算會與動態語速後的真實音訊偏移，
     # 並可能讓說明欄第一個時間戳不是 00:00，導致 YouTube 不建立章節。
-    yt_description = (
+    yt_description = with_reporting_disclaimer(
         (f"{highlights_block}\n\n" if highlights_block else "")
-        + f"📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：https://is.gd/2JOYTF\n\n"
+        + f"📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：{youtube_uploader.LEDGER_URL}\n\n"
         + broll_credits
         + f"{main_render['v_desc']}"
     )
     short_title = youtube_uploader.build_daily_short_title(sdata)
     # 正式製片預設上傳；TEST_MODE 永遠只產生預覽，不觸發 YouTube OAuth 或上傳。
-    enable_yt = youtube_upload_enabled(default=True, test_mode=is_test)
+    # 發布閘門已阻擋（preview_only 或包裝／差異化檢查未通過）時同樣不上傳。
+    enable_yt = youtube_upload_enabled(default=True, test_mode=is_test) and not publish_blocked
     upload_result = {}
     if enable_yt:
         print("[5/5] 上傳至 YouTube 並發布頻道互動...")
+        # 發布前驗證說明欄連結確為 HTTP 200；舊 is.gd 短連結曾跳轉到 404，
+        # 不可在未驗證的情況下把壞連結發出去。
+        youtube_uploader.require_external_links_ok([youtube_uploader.LEDGER_URL])
         youtube = youtube_uploader.build_youtube_client()
         upload_result = youtube_uploader.upload_episode_outputs(
             youtube,
@@ -359,7 +380,7 @@ def main():
             thumb_path=main_render["thumb_path"],
             main_title=yt_title,
             main_description=yt_description,
-            tags=["比特幣", "加密貨幣", "BTC", "ETH", "SOL", "技術分析", "均線", "RSI", "幣看趨勢"],
+            tags=["比特幣", "加密貨幣", "BTC", "ETH", "SOL", "技術分析", "均線", "RSI", "幣看深潛"],
             show_dca=show_dca,
             cur_p=mdata["cur_p"],
             btc_pct=mdata["btc_pct"],
@@ -373,7 +394,11 @@ def main():
         )
         main_video_id = upload_result["main_video_id"]
     else:
-        print("[5/5] ENABLE_YOUTUBE_UPLOAD!=true，完全跳過 YouTube 授權與上傳，保留成片供 GitHub Releases 預覽。")
+        if publish_blocked:
+            print("[5/5] [Publish Gate] 已阻擋 YouTube 上傳，只保留成片供 GitHub Releases 預覽："
+                  + "；".join(publish_block_reasons))
+        else:
+            print("[5/5] ENABLE_YOUTUBE_UPLOAD!=true，完全跳過 YouTube 授權與上傳，保留成片供 GitHub Releases 預覽。")
         main_video_id = "PREVIEW_NO_UPLOAD"
         youtube_uploader._write_metadata("主片", yt_title, yt_description, "w")
 
@@ -395,7 +420,8 @@ def main():
         short_upload_status = {
             "status": "not_attempted_upload_disabled",
             "video_id": None,
-            "reason": "TEST_MODE 或 ENABLE_YOUTUBE_UPLOAD=false",
+            "reason": ("[Publish Gate] " + "；".join(publish_block_reasons)) if publish_blocked
+            else "TEST_MODE 或 ENABLE_YOUTUBE_UPLOAD=false",
         }
     short_report["short_upload"] = short_upload_status
     with open("daily_shorts_status.json", "w", encoding="utf-8") as status_file:
@@ -405,13 +431,13 @@ def main():
 
     # 輸出標準化發佈清單，供雲端一鍵發佈腳本（publish_preview_to_youtube.py）使用。
     main_video_url = f"https://www.youtube.com/watch?v={main_video_id}"
-    short_description = (
+    short_description = with_reporting_disclaimer(
         f"{today_str} 幣圈市場 50 秒快訊。\n\n"
-        "📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：https://is.gd/2JOYTF\n\n"
+        f"📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：{youtube_uploader.LEDGER_URL}\n\n"
         f"▶️ 完整市場解析：{main_video_url}\n\n"
         + broll_credits
         + "本內容為公開資訊整理，不構成投資建議。加密貨幣波動劇烈，請審慎評估風險。\n"
-        "#Shorts #比特幣 #BTC #以太幣 #ETH #幣看趨勢"
+        "#Shorts #比特幣 #BTC #以太幣 #ETH #幣看深潛"
     )
     youtube_uploader.write_publish_bundle(
         pipeline_type="daily",
@@ -422,10 +448,11 @@ def main():
         main_description=yt_description,
         short_title=short_title,
         short_description=short_description,
-        tags=["比特幣", "加密貨幣", "BTC", "ETH", "SOL", "技術分析", "均線", "RSI", "幣看趨勢"],
+        tags=["比特幣", "加密貨幣", "BTC", "ETH", "SOL", "技術分析", "均線", "RSI", "幣看深潛"],
         first_comment=youtube_uploader._build_engagement_comment(
             mdata["cur_p"], mdata["btc_pct"], mdata["fng_num"], show_dca
         ),
+        chapters=main_render["chapter_lines"].splitlines(),
     )
 
     # 確保產出標準預覽檔名供 GitHub Releases 發布

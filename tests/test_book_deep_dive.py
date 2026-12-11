@@ -108,14 +108,15 @@ class BookDeepDivePreflightTests(unittest.TestCase):
         finally:
             book_deep_dive.configure_episode(original_id)
 
-    def test_episode_two_uses_forty_minute_book_specific_contract(self):
+    def test_episode_two_uses_twenty_minute_target_and_splits_into_two_parts(self):
         original_id = book_deep_dive.EPISODE_ID
         try:
             book_deep_dive.configure_episode("crypto_politics")
             script = book_deep_dive.SCRIPT_PATH.read_text(encoding="utf-8")
             research = book_deep_dive._read_json(book_deep_dive.RESEARCH_PATH)
             package, report = book_deep_dive._build_package(script, research)
-            self.assertEqual(report["target_minutes"], 40)
+            self.assertEqual(report["target_minutes"], 20)
+            self.assertEqual(research["editorial_policy"]["target_minutes_range"], [15, 20])
             self.assertEqual(report["narration_target_chars"], [13000, 15000])
             self.assertEqual(research["editorial_policy"]["accepted_duration_minutes"], {"min": 10, "max": None})
             renderer_env = book_deep_dive._shared_renderer_contract(research)
@@ -138,14 +139,20 @@ class BookDeepDivePreflightTests(unittest.TestCase):
                 script, package, target_min_chars=13000, target_max_chars=15000
             )
             self.assertEqual(renderer_audit["spoken_chars"], report["spoken_chars"])
+            # 全集約 40 分鐘、超過 20 分鐘目標：走拆集邏輯，分上下集。
+            parts = book_deep_dive.split_book_episode(script, research)
+            self.assertEqual(len(parts), 2)
+            self.assertEqual([part["title_suffix"] for part in parts], ["上", "下"])
+            self.assertTrue(all(15 <= part["estimated_minutes"] <= 25 for part in parts))
         finally:
             book_deep_dive.configure_episode(original_id)
 
-    def test_book_deep_dive_workflow_exposes_twenty_and_forty_minute_modes(self):
+    def test_book_deep_dive_workflow_exposes_fifteen_and_twenty_minute_modes(self):
         workflow = Path(".github/workflows/book_deep_dive.yml").read_text(encoding="utf-8")
+        self.assertIn("- '15'", workflow)
         self.assertIn("- '20'", workflow)
-        self.assertIn("- '40'", workflow)
-        self.assertIn("default: '40'", workflow)
+        self.assertNotIn("- '40'", workflow)
+        self.assertIn("default: '20'", workflow)
         self.assertIn("BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS", workflow)
         self.assertNotIn("BOOK_DEEP_DIVE_MAX_SPEECH_SECONDS", workflow)
         self.assertNotIn("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", workflow)
@@ -604,7 +611,8 @@ class BookDeepDivePreflightTests(unittest.TestCase):
         self.assertIn("default: false", workflow)
         self.assertIn("scripts.visual_quality_2", workflow)
         self.assertIn("BOOK_DEEP_DIVE_MIN_BROLL_MATCH_RATIO", workflow)
-        self.assertIn("if: ${{ success() && inputs.test_mode != true && inputs.enable_youtube_upload == true }}", workflow)
+        self.assertIn("if: ${{ success() && inputs.test_mode != true && inputs.enable_youtube_upload == true && steps.publish_interval.outputs.allowed == 'true' }}", workflow)
+        self.assertIn("Check Book Deep Dive publish interval", workflow)
         self.assertLess(
             workflow.index("Run final Visual Quality 2.0 validation"),
             workflow.index("Publish to YouTube after all QA gates pass"),

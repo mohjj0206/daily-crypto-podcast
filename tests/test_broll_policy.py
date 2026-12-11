@@ -697,7 +697,7 @@ class RenderedVisualQATests(unittest.TestCase):
 
     def test_still_warning_threshold_respects_actual_sampling_resolution(self):
         profile = profile_for_output("daily_main", "main")
-        self.assertEqual(_still_run_warning_threshold(profile, 6.0), 24.0)
+        self.assertEqual(_still_run_warning_threshold(profile, 6.0), 18.0)
         self.assertEqual(_still_run_warning_threshold(profile, 30.0), 90.0)
 
     def test_sparse_long_video_sampling_is_reported_as_warning_without_freeze(self):
@@ -740,7 +740,7 @@ class RenderedVisualQATests(unittest.TestCase):
                 )
         self.assertEqual(result["sample_interval_seconds"], 6.0)
         self.assertTrue(result["sampling_resolution_limited"])
-        self.assertEqual(result["still_run_detection_limit_seconds"], 24.0)
+        self.assertEqual(result["still_run_detection_limit_seconds"], 18.0)
         self.assertIn(
             "long_still_run_suspected",
             [item["code"] for item in result["warnings"]],

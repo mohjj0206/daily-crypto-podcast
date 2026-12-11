@@ -675,6 +675,8 @@ window.shortLayoutDiagnostics = () => {{
     panel: [Math.round(rect.left), Math.round(rect.top), Math.round(rect.width), Math.round(rect.height)],
     panelScrollHeight: panel.scrollHeight,
     panelClientHeight: panel.clientHeight,
+    // P0：安全區餘裕（px）。本次缺產只差 8px，驗收要求至少留 16px。
+    fitMarginPx: panel.clientHeight - panel.scrollHeight,
     pointFontSizes: [...document.querySelectorAll(".beat-copy")].map(node => getComputedStyle(node).fontSize)
   }};
 }};
@@ -691,8 +693,10 @@ window.fitShortLayout = () => {{
     for (let index = 0; index < points.length; index++) {{
       const copy = copies[index];
       const size = parseFloat(getComputedStyle(copy).fontSize);
-      if (size > 20) copy.style.fontSize = Math.max(20, size - 1) + "px";
-      if (size <= 25) {{
+      // P0：顯示字體下限 28px（1080 寬）。低於這個尺寸在手機上不可讀，
+      // 寧可截短文案也不要縮字硬塞；縮字到 18px 是本次 Shorts 缺產的成因之一。
+      if (size > 28) copy.style.fontSize = Math.max(28, size - 1) + "px";
+      if (size <= 32) {{
         points[index].style.padding = "10px 12px";
         const badge = points[index].querySelector(".beat-index");
         if (badge) {{
@@ -716,7 +720,8 @@ window.fitShortLayout = () => {{
     // zero makes the absolutely-positioned cards overflow an auto-height panel.
   }}
   // Last-resort compact pass: preserve every beat but reclaim vertical space
-  // before failing the optional Shorts render. 18px remains readable at 1080x1920.
+  // before failing the optional Shorts render. 28px is the readability floor
+  // at 1080x1920; shrinking below it trades a missing Shorts for an unreadable one.
   if (panel.scrollHeight > panel.clientHeight + 1) {{
     panel.style.setProperty("top", "20%", "important");
     panel.style.setProperty("max-height", "54%", "important");
@@ -735,11 +740,7 @@ window.fitShortLayout = () => {{
       const copy = copies[index];
       point.style.setProperty("padding", "8px 10px", "important");
       point.style.setProperty("line-height", "1.18", "important");
-      copy.style.setProperty(
-        "font-size",
-        Math.min(parseFloat(getComputedStyle(copy).fontSize) || 18, 18) + "px",
-        "important"
-      );
+      copy.style.setProperty("font-size", "28px", "important");
       const badge = point.querySelector(".beat-index");
       if (badge) {{
         badge.style.width = "38px";
@@ -750,20 +751,40 @@ window.fitShortLayout = () => {{
     }}
   }}
   // A final micro-fit handles small residual overflows (for example 7px) without
-  // reducing readable text below 18px or removing any editorial beat.
+  // reducing readable text below the 28px floor or removing any editorial beat.
+  // P0：直接收回至少 24px 高度——重點卡最小高度由 210px 降為 180px（28px 字體
+  // 三行加內距仍放得下），主題字邊距歸零；本次缺產只差 8px，這一步就留出餘裕。
   if (panel.scrollHeight > panel.clientHeight + 1) {{
     panel.style.setProperty("padding", "8px 12px", "important");
+    const pointsEl = panel.querySelector(".points");
+    if (pointsEl) pointsEl.style.setProperty("min-height", "180px", "important");
     const symbol = panel.querySelector(".symbol");
-    if (symbol) symbol.style.setProperty("margin", "0 0 2px", "important");
+    if (symbol) symbol.style.setProperty("margin", "0", "important");
     for (let index = 0; index < points.length; index++) {{
       const point = points[index];
       const copy = copies[index];
       // Reclaim vertical space for residual 5–10px overflows without shrinking
-      // the 18px minimum copy size or removing any editorial beat.
+      // below the 28px minimum copy size or removing any editorial beat.
       point.style.setProperty("margin", "5px 0", "important");
       point.style.setProperty("padding", "4px 8px", "important");
       point.style.setProperty("line-height", "1.10", "important");
       copy.style.setProperty("line-height", "1.10", "important");
+    }}
+  }}
+  // P0：最後手段是截短文案，不是縮字、不是丟重點、不是整支失敗。
+  // 每次從每個重點尾端各刪 2 字加刪節號，直到塞進安全區或每段只剩 8 字為止。
+  // 敘事旁白不受影響，只有畫面上的重點卡文字會變短。
+  if (panel.scrollHeight > panel.clientHeight + 1) {{
+    for (let round = 0; round < 24 && panel.scrollHeight > panel.clientHeight + 1; round++) {{
+      let shortened = false;
+      for (const copy of copies) {{
+        const text = (copy.textContent || "").replace(/…$/, "");
+        if (text.length > 8) {{
+          copy.textContent = text.slice(0, -2) + "…";
+          shortened = true;
+        }}
+      }}
+      if (!shortened) break;
     }}
   }}
   const rect = panel.getBoundingClientRect();

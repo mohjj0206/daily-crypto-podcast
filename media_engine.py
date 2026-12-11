@@ -193,10 +193,10 @@ from media.thumbnails import (
 )
 
 
-def _draw_impact_thumb(image, hook, badges, avatar_box, background_path=None):
+def _draw_impact_thumb(image, hook, badges, avatar_box, background_path=None, bottom_stats=None):
     return _draw_impact_thumb_impl(
         image, hook, badges, avatar_box, get_system_font_path,
-        background_path=background_path,
+        background_path=background_path, bottom_stats=bottom_stats,
     )
 
 

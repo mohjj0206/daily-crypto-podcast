@@ -1,0 +1,334 @@
+{
+  "book": {
+    "author": "Saifedean Ammous",
+    "author_zh": "賽義夫丁．阿莫斯",
+    "editorial_focus": "奧地利學派貨幣理論：錢的可售性、存量流量比、時間偏好；從貝殼、石頭、金屬到金本位與法幣的貨幣史；比特幣作為數位健全貨幣的論證與反方。",
+    "isbn": "9781119473862",
+    "isbn_zh": "9789865020507",
+    "pages": 304,
+    "publication_date": "2018-03-23",
+    "publisher": "John Wiley & Sons",
+    "publisher_zh": "碁峰資訊",
+    "retail_price_twd": 480,
+    "title_original": "The Bitcoin Standard: The Decentralized Alternative to Central Banking",
+    "title_zh": "比特幣標準：中央銀行的去中心化替代方案",
+    "translator_zh": "吳國慶"
+  },
+  "claims": [
+    {
+      "claim": "原書書名 The Bitcoin Standard: The Decentralized Alternative to Central Banking，作者 Saifedean Ammous，John Wiley & Sons 出版，Google Books 列示 2018-03-23、304 頁，精裝 ISBN 9781119473862；第一版序由 Nassim Nicholas Taleb 撰寫。",
+      "classification": "book_catalog_metadata",
+      "source_ids": [
+        "google_books",
+        "timechain_wiki"
+      ]
+    },
+    {
+      "claim": "全書 10 章：第一章 Money、第二章 Primitive Moneys、第三章 Monetary Metals、第四章 Government Money、第五章 Money and Time Preference、第六章 Capitalism's Information System、第七章 Sound Money and Individual Freedom、第八章 Digital Money、第九章 What Is Bitcoin Good For?、第十章 Bitcoin Questions。",
+      "classification": "book_table_of_contents",
+      "source_ids": [
+        "google_books",
+        "sack_de"
+      ]
+    },
+    {
+      "claim": "繁體中文版《比特幣標準：中央銀行的去中心化替代方案》，吳國慶譯，碁峰資訊出版，出版日 2019-03-19（通路標示 2019-03-18 至 2019-03-21 不一），ISBN 9789865020507，定價 NT$480；三民與天瓏書店頁面標示已絕版無法訂購。",
+      "classification": "book_catalog_metadata",
+      "source_ids": [
+        "tenlong",
+        "sanmin",
+        "gotop"
+      ]
+    },
+    {
+      "claim": "作者 Saifedean Ammous 生於 1980-10-24，巴勒斯坦經濟學家；貝魯特美國大學機械工程學士、倫敦政經學院發展管理碩士、哥倫比亞大學永續發展博士；2009 至 2019 年任教於黎巴嫩美國大學經濟系。",
+      "classification": "author_biography",
+      "source_ids": [
+        "wikipedia_ammous"
+      ]
+    },
+    {
+      "claim": "本書核心框架：錢的價值取決於可售性（跨規模、跨空間、跨時間），其中跨時間可售性最關鍵；存量流量比是衡量貨幣硬度的實用指標，存量相對新增產量越高，貨幣越難被增發稀釋；黃金因存量流量比最高而勝出。",
+      "classification": "book_core_argument",
+      "source_ids": [
+        "timechain_wiki",
+        "cato_review",
+        "bitcoin_standard_21btc"
+      ]
+    },
+    {
+      "claim": "本書論證：法幣可由政府任意增發，長期貶值並推高時間偏好；健全貨幣則鼓勵儲蓄與長期思考。時間偏好是全書承載因果的關鍵機制，作者將貨幣品質與儲蓄、資本累積、創新、藝術乃至戰爭聯繫起來。",
+      "classification": "book_core_argument",
+      "source_ids": [
+        "timechain_wiki",
+        "bitcoin_standard_21btc"
+      ]
+    },
+    {
+      "claim": "比特幣部分（第八至十章）：比特幣以工作量證明讓改寫歷史成本高昂、難度調整使出塊維持約 10 分鐘、新增發行約每 4 年減半、總量上限約 2,100 萬枚；作者主張其主要用途是價值儲存，其次為無須許可的跨境轉移與國際結算層。",
+      "classification": "book_core_argument",
+      "source_ids": [
+        "timechain_wiki",
+        "bitcoin_standard_21btc"
+      ]
+    },
+    {
+      "claim": "奧地利學派期刊《Quarterly Journal of Austrian Economics》2019 年書評肯定本書把比特幣放在奧地利經濟學框架中論述，但指出三處值得商榷：貨幣理論、貨幣史與銀行理論的部分論述不夠精確。",
+      "classification": "published_criticism",
+      "source_ids": [
+        "qjae_review"
+      ]
+    },
+    {
+      "claim": "Cato Journal 書評肯定本書說明可售性、健全貨幣與存量流量比等概念的功用，但批評作者對健全貨幣的好處有誇大之處，並把法幣時代的諸多問題過度歸因於貨幣本身。",
+      "classification": "published_criticism",
+      "source_ids": [
+        "cato_review"
+      ]
+    },
+    {
+      "claim": "本書的存量流量比框架後來被匿名分析師 PlanB 延伸為明確的價格預測模型，該模型預測比特幣 2021 年 12 月約 10 萬美元，實際年底約 4.7 萬美元，此後價格與模型持續偏離；本書本身沒有做這個具體價格預測，但提供了該模型的思想支架。",
+      "classification": "published_criticism",
+      "source_ids": [
+        "nuri_review"
+      ]
+    },
+    {
+      "claim": "有書評指出，本書在保管、私鑰管理、鏈上機制與固定區塊空間的實際取捨上著墨甚少：這是一本講「為什麼健全貨幣重要」的書，不是一本講「如何實際使用比特幣」的書。",
+      "classification": "published_criticism",
+      "source_ids": [
+        "nuri_review"
+      ]
+    },
+    {
+      "claim": "據書評記載，較新版本改由 Michael Saylor 撰寫序言，先前 Taleb 的序已被撤下，兩人曾公開不合；此為書評說法，未經出版社公告確認，正式稿不得當成出版事實定論。",
+      "classification": "secondary_account_unverified",
+      "source_ids": [
+        "coingeek_review"
+      ]
+    }
+  ],
+  "editorial_policy": {
+    "accepted_duration_minutes": {
+      "max": null,
+      "min": 10
+    },
+    "book_text_access": "未取得原書全文；本集依出版資訊、目錄、出版簡介及可查證公開書評與摘要編輯。不得宣稱逐章讀過原書，不虛構作者原句或未查證章節細節。",
+    "format": "book_deep_dive",
+    "host_a": "比特汪",
+    "host_b": "以太喵",
+    "long_form_flagship": true,
+    "must_distinguish_book_topics_from_post_publication_updates": true,
+    "must_present_counterarguments": true,
+    "narration_target_chars": {
+      "max": 16000,
+      "min": 12000
+    },
+    "narrative_style": "《幣看深潛》雙主持人深度說書：比特汪從投資人／使用者角度追問、提出反例與幽默吐槽；以太喵拆解制度、技術、歷史與風險。雙方自然交替、持續互動，不得輪流朗讀百科。",
+    "no_investment_guarantees": true,
+    "no_long_copyrighted_excerpts": true,
+    "paraphrase_and_commentary_only": true,
+    "separate_book_narrative_from_post_publication_updates": true,
+    "split_at_minutes": 20,
+    "split_policy": "總長約 40 分鐘的旗艦特輯，依六幕結構拆成（上）／（下）兩集，每集 15–20 分鐘，各有完整開頭收尾；切點只在幕與幕之間",
+    "target_minutes": 20,
+    "target_minutes_range": [
+      15,
+      20
+    ],
+    "visual_direction": "六幕輪替使用證據圖、比較表、流程圖、風險拆解、研究清單與時間線；每段視覺需對應口播論點，不重複套用單一標題卡。"
+  },
+  "episode_id": "bitcoin_standard",
+  "fact_check_notes": [
+    "未取得原書全文；腳本只將出版資訊、目錄與書評可確認的主題歸於本書，細部分析均標示為本集延伸解讀，不虛構章節小節標題以外的作者原句，不直接引述未取得的原文。",
+    "出版日期以 Google Books 列示 2018-03-23 為準；TimechainWiki 寫 2018 年 4 月首次出版，兩者差異為書目列示方式不同，不影響論點。",
+    "中文版頁數各通路標示不一：天瓏 304 頁、三民 352 頁、世新大學圖書館目錄 283 面；本集採用天瓏列示 304 頁，並保留差異，不將頁數當成書籍論點。",
+    "中文版出版日各通路標示不一：碁峰 2019/03/19、天瓏 2019-03-18、三民 2019/03/20；本集以出版社碁峰日期為準，並保留差異。",
+    "中文版已絕版：三民與天瓏頁面標示絕版無法訂購；博客來與出版社新書頁亦已下架。觀眾若要閱讀，可找圖書館或二手書；本集不提供購買連結。",
+    "本書立場鮮明：作者從奧地利學派出發，為比特幣作為健全貨幣辯護。節目必須同時呈現反方：QJAE 與 Cato 的書評批評、存量流量比價格模型的失準、歷史選擇性問題；不可把作者主張當成學界共識。",
+    "存量流量比價格模型（PlanB）不是本書的預測：本書提出存量流量比框架，價格預測模型是後人延伸；預測失準的責任不應直接算在本書頭上，反之也不能用框架正確來替價格預測背書。",
+    "比特幣 2,100 萬枚上限、約 10 分鐘出塊、約 4 年減半，皆為比特幣協議公開設計，書中第八章亦有說明；本集引用時以協議事實表述，不誇大為作者獨創發現。",
+    "作者關於健全貨幣改善藝術、建築、家庭與戰爭等文化主張，屬作者推論，非實證定論；節目須標示為作者觀點，並說明相關性不等於因果。",
+    "Taleb 撤序、Saylor 寫新序的說法僅見書評二手敘述，未經出版社公告確認；正式稿與節目口播不得當成出版事實，只能說「有書評提到」。",
+    "本集六幕是節目編輯架構，不代表原書實際章節名稱；不得虛構作者逐章論點或直接引述未取得的原文。",
+    "本集的投資相關討論屬主持人整理與評論，不構成個別資產買賣建議；不提供保證獲利或價格目標。",
+    "總長 40 分鐘為企劃目標；實際片長以 TTS 音訊與 FFprobe 成片長度為準。最低驗收依集數政策至少 10 分鐘；拆成（上）／（下）後每集目標 15–20 分鐘。"
+  ],
+  "research_as_of": "2026-12-11",
+  "schema_version": 1,
+  "sources": [
+    {
+      "id": "google_books",
+      "limitations": "書目與目錄資料，不代表取得原書全文。",
+      "publisher": "Google Books",
+      "source_type": "book_catalog",
+      "title": "The Bitcoin Standard — Google Books",
+      "url": "https://books.google.com/books?id=Pw5TDwAAQBAJ&newbks=0",
+      "used_for": [
+        "原書書名",
+        "作者",
+        "出版社",
+        "出版日期",
+        "頁數",
+        "ISBN",
+        "10 章目錄"
+      ]
+    },
+    {
+      "id": "timechain_wiki",
+      "limitations": "社群編輯的參考頁，非出版社或作者官方資料；論點歸納需與目錄交叉核對。",
+      "publisher": "TimechainWiki",
+      "source_type": "book_reference",
+      "title": "The Bitcoin Standard — TimechainWiki",
+      "url": "https://timechain.wiki/wiki/the-bitcoin-standard-saifedean-ammous/",
+      "used_for": [
+        "三大部分結構",
+        "可售性與存量流量比框架",
+        "時間偏好機制",
+        "第一版 Taleb 序",
+        "2018 年 4 月首次出版"
+      ]
+    },
+    {
+      "id": "sack_de",
+      "limitations": "零售目錄資料。",
+      "publisher": "Sack.de",
+      "source_type": "book_catalog",
+      "title": "The Bitcoin Standard — Sack.de",
+      "url": "https://www.sack.de/ammous-the-bitcoin-standard/9781119473862",
+      "used_for": [
+        "ISBN 9781119473862",
+        "10 章目錄與小節"
+      ]
+    },
+    {
+      "id": "tenlong",
+      "limitations": "零售商品頁；出版日與其他通路標示略有差異。",
+      "publisher": "天瓏網路書店",
+      "source_type": "book_catalog",
+      "title": "比特幣標準｜中央銀行的去中心化替代方案 — 天瓏網路書店",
+      "url": "https://www.tenlong.com.tw/products/9789865020507",
+      "used_for": [
+        "中文書名",
+        "譯者",
+        "出版社碁峰",
+        "出版日 2019-03-18",
+        "ISBN 9789865020507",
+        "定價 NT$480",
+        "已絕版"
+      ]
+    },
+    {
+      "id": "sanmin",
+      "limitations": "零售商品頁；頁數與天瓏、圖書館標示不一致，見事實界線。",
+      "publisher": "三民網路書店",
+      "source_type": "book_catalog",
+      "title": "比特幣標準：中央銀行的去中心化替代方案 — 三民網路書店",
+      "url": "https://www.sanmin.com.tw/product/index/007142079",
+      "used_for": [
+        "中文版作者、譯者、出版社",
+        "出版日 2019/03/20",
+        "ISBN",
+        "定價 NT$480",
+        "絕版無法訂購",
+        "頁數標示 352 頁"
+      ]
+    },
+    {
+      "id": "gotop",
+      "limitations": "出版社商品頁；未列出頁數。",
+      "publisher": "碁峰資訊",
+      "source_type": "publisher_catalog",
+      "title": "比特幣標準｜中央銀行的去中心化替代方案 — 碁峰資訊",
+      "url": "https://www.gotop.com.tw/tmp/books?Types=O05&bn=ACD018100&mt=E",
+      "used_for": [
+        "中文版出版社",
+        "出版日 2019/03/19",
+        "ISBN",
+        "定價 NT$480",
+        "作者簡介"
+      ]
+    },
+    {
+      "id": "wikipedia_ammous",
+      "limitations": "公開百科，需與作者官方簡歷交叉核對重大主張；本集僅用於作者背景。",
+      "publisher": "Wikipedia",
+      "source_type": "biography_reference",
+      "title": "Saifedean Ammous — Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Saifedean_Ammous",
+      "used_for": [
+        "作者出生 1980-10-24",
+        "學歷",
+        "黎巴嫩美國大學任教經歷"
+      ]
+    },
+    {
+      "id": "bitcoin_standard_21btc",
+      "limitations": "第三方學習摘要，非原書；摘要本身註明部分論點有爭議。",
+      "publisher": "21btc",
+      "source_type": "chapter_summary",
+      "title": "The Bitcoin Standard by Saifedean Ammous: summary by chapter — 21btc",
+      "url": "https://21btc.cc/learn/bitcoin-standard",
+      "used_for": [
+        "各章論點歸納",
+        "比特幣設計：挖礦、難度調整、減半、2,100 萬上限",
+        "第九章用途",
+        "第十章常見質疑"
+      ]
+    },
+    {
+      "id": "qjae_review",
+      "limitations": "書評全文託管於 Academia.edu；本集引用的是書評摘要與結論段。",
+      "publisher": "Quarterly Journal of Austrian Economics",
+      "source_type": "published_review",
+      "title": "Book review: The Bitcoin Standard — Quarterly Journal of Austrian Economics, Vol. 22 No. 4",
+      "url": "https://www.academia.edu/42302967/Book_review_The_Bitcoin_Standard_the_decentralized_alternative_to_central_banking",
+      "used_for": [
+        "奧地利學派期刊書評",
+        "三處商榷：貨幣理論、貨幣史、銀行理論"
+      ]
+    },
+    {
+      "id": "cato_review",
+      "limitations": "書評觀點，不代表本節目立場。",
+      "publisher": "Cato Institute",
+      "source_type": "published_review",
+      "title": "Book Reviews: The Bitcoin Standard — Cato Journal",
+      "url": "https://www.cato.org/sites/cato.org/files/serials/files/cato-journal/2018/9/cj-v38n3-14.pdf",
+      "used_for": [
+        "書評肯定之處",
+        "對健全貨幣好處誇大的批評"
+      ]
+    },
+    {
+      "id": "nuri_review",
+      "limitations": "商業書評觀點；價格數字為該書評引述，正式稿引用時須標示來源。",
+      "publisher": "Nuri",
+      "source_type": "published_review",
+      "title": "The Bitcoin Standard: Genre-Defining, and Aging Unevenly — Nuri Review",
+      "url": "https://nuri.com/blog/bitcoin-standard-review",
+      "used_for": [
+        "存量流量比價格模型失準：PlanB 預測 2021 年 12 月 10 萬美元，實際約 4.7 萬美元",
+        "保管與鏈上機制著墨少",
+        "建議搭配 Broken Money 對照閱讀"
+      ]
+    },
+    {
+      "id": "coingeek_review",
+      "limitations": "二手說法，未經出版社公告確認；本集僅列為未確認傳聞，不當成出版事實。",
+      "publisher": "CoinGeek",
+      "source_type": "published_review",
+      "title": "'The Bitcoin Standard': A review — CoinGeek",
+      "url": "https://coingeek.com/the-bitcoin-standard-a-review/",
+      "used_for": [
+        "新版 Saylor 序、Taleb 撤序的書評說法"
+      ]
+    }
+  ],
+  "unverified": [
+    "中文版實際頁數：各通路標示 283 至 352 頁不一，未查證實體書。",
+    "Taleb 撤序、Saylor 新序：僅書評二手說法，未經出版社公告確認。",
+    "本書 37 種語言譯本的說法：僅見作者簡介類頁面，未逐一查證各譯本出版紀錄。",
+    "黃金與白銀的具體存量流量比數字：本集未引用具體數值，因各來源計算口徑不一；正式稿如需數字，必須回查原始統計來源。"
+  ]
+}

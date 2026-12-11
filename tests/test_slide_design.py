@@ -358,7 +358,7 @@ class SlideDesignTests(unittest.TestCase):
             "timeline",
         )
 
-    def test_metric_cards_are_bounded_to_four_and_revealed_individually(self):
+    def test_metric_cards_are_bounded_to_three_and_revealed_individually(self):
         design = normalize_slide_design({
             "layout_type": "metric_cards",
             "visual_elements": {"cards": [
@@ -370,9 +370,10 @@ class SlideDesignTests(unittest.TestCase):
             ]},
         })
         markup, count = build_metric_cards_markup(design["visual_elements"], [])
-        self.assertEqual(count, 4)
-        self.assertEqual(markup.count('class="metric-card reveal-node"'), 4)
+        self.assertEqual(count, 3)
+        self.assertEqual(markup.count('class="metric-card reveal-node"'), 3)
         self.assertNotIn("不應出現", markup)
+        self.assertNotIn("情緒", markup)
 
     def test_metric_card_active_reveal_does_not_expand_past_content_bounds(self):
         from media import slide_renderer

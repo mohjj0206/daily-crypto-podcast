@@ -30,8 +30,9 @@ class ShortStrategyTests(unittest.TestCase):
         self.assertGreater(beats[1]["start_seconds"], 0)
 
     def test_hook_conflict_context_cta_order(self):
+        # P0：Shorts 最多 3 個重點，context 先捨棄，只留鉤子、矛盾與行動呼籲。
         beats = build_short_beats("市場出現反常訊號", "資金流向與價格背離", "鏈上數據顯示交易所流入增加", "完整解析請看長片")
-        self.assertEqual([item["role"] for item in beats], ["hook", "conflict", "context", "call_to_action"])
+        self.assertEqual([item["role"] for item in beats], ["hook", "conflict", "call_to_action"])
 
     def test_empty_and_duplicate_beats_are_removed(self):
         beats = build_short_beats("同一重點", "同一重點", "", "看完整影片")

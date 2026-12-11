@@ -5,6 +5,7 @@ It creates a standalone report and keeps a bounded, idempotent run history.
 """
 import json
 import os
+import re
 from datetime import datetime, timezone
 
 from media.broll_learning import update_policy as update_broll_learning_policy
@@ -234,7 +235,12 @@ _RECOMMENDATIONS = {
         "檢查該段 TTS 與字幕事件是否使用同一 NarrationTimeline 時間基準。"
     ),
     "scene_relevance_rejected": (
-        "檢查 storyboard 的 visual_query、素材搜尋詞與實際素材；先改善查詢與素材選擇，不要直接降低相似度門檻。"
+        "檢查 storyboard 的 visual_query、素材搜尋詞與實際素材；不合格就改用圖表特寫"
+        "或原生後備畫面，不要硬套不相關素材；先改善查詢與素材選擇，不要直接降低相似度門檻。"
+    ),
+    "scene_relevance_rejected_over_limit": (
+        "同一支影片被拒超過 2 次：發布前人工逐點複查每個被拒時間點的畫面與主題，"
+        "確認改用圖表特寫或換素材後再發布。"
     ),
     "dark_frames_detected": "檢查對應時間的 FFmpeg 合成、轉場輸入與素材解碼，確認黑畫面是否只是預期轉場。",
     "visual_stall_suspected": "檢查素材是否為靜態影格、重複影格或動畫濾鏡未生效。",
@@ -288,6 +294,219 @@ def _recommendations(findings, recurring):
 
 
 
+def _title_keywords(text):
+    """與 script_writer 共用的輕量標題關鍵詞切法：去停用詞、去品牌字。"""
+    import re as _re
+    stopwords = {"今日", "今天", "最新", "市場", "焦點", "解析", "快訊", "新聞",
+                 "晨報", "每日", "幣看深潛", "幣看", "深潛"}
+    cleaned = _re.sub(r"^【[^】]*】\s*", "", str(text or "")).strip()
+    keywords = []
+    for segment in _re.split(r"[，。！？、；：\s｜|]+", cleaned):
+        for token in _re.findall(r"[A-Za-z]{2,}|[0-9]+%?|[\u4e00-\u9fff]+", segment):
+            if token in stopwords:
+                continue
+            keyword = token if len(token) <= 6 else token[:6]
+            if keyword and keyword not in keywords:
+                keywords.append(keyword)
+    return keywords[:6]
+
+
+def _read_history_episodes(history_dir="history_db", *, reference_date=None, window_days=7):
+    """讀過去 window_days 天的 history_db 日記錄（實際存在的資料來源）。
+
+    每筆回傳 {"date", "title", "slide_titles", "visual_queries"}；visual_queries
+    在 history_db 沒有儲存欄位時為空清單，呼叫端不得假裝它有資料。
+    """
+    from datetime import date as _date
+    ref = reference_date or _date.today()
+    try:
+        ref = _date.fromisoformat(str(ref)[:10])
+    except ValueError:
+        ref = _date.today()
+    episodes = []
+    if not os.path.isdir(history_dir):
+        return episodes
+    for name in sorted(os.listdir(history_dir)):
+        if not name.endswith(".json") or name == "schema.json":
+            continue
+        path = os.path.join(history_dir, name)
+        try:
+            with open(path, "r", encoding="utf-8") as handle:
+                record = json.load(handle)
+        except (OSError, ValueError):
+            continue
+        if not isinstance(record, dict):
+            continue
+        try:
+            day = _date.fromisoformat(str(record.get("date") or name[:-5])[:10])
+        except ValueError:
+            continue
+        if 0 <= (ref - day).days <= int(window_days):
+            episodes.append({
+                "date": day.isoformat(),
+                "title": str(record.get("yt_title") or record.get("title") or ""),
+                "slide_titles": [str(item) for item in (record.get("slide_titles") or [])
+                                 if str(item).strip()],
+                # history_db 目前沒有 visual_query 欄位：如實留空，不編造。
+                "visual_queries": [],
+            })
+    return episodes
+
+
+def check_episode_differentiation(title, slide_titles, *, visual_queries=None,
+                                  history_dir="history_db", reference_date=None,
+                                  title_keyword_overlap_threshold=0.6,
+                                  slide_repeat_threshold=3):
+    """新一集與過去 7 天的差異化檢查。
+
+    阻擋條件（任一成立即 blocked）：標題關鍵詞重疊率 >= 60%，或投影片標題
+    與過去 7 天重複 >= 3 張。視覺查詢因 history_db 未存 visual_query 欄位，
+    只能與過去投影片標題關鍵詞比對作輔助訊號，單獨不阻擋；重疊細節寫進
+    details，供寫稿端人工判斷。
+    """
+    episodes = _read_history_episodes(history_dir, reference_date=reference_date)
+    new_keywords = set(_title_keywords(title))
+    reasons, details = [], {"compared_episodes": len(episodes), "past_dates": [ep["date"] for ep in episodes]}
+    max_overlap, worst_date = 0.0, ""
+    for episode in episodes:
+        past_keywords = set(_title_keywords(episode["title"]))
+        if not new_keywords or not past_keywords:
+            continue
+        overlap = len(new_keywords & past_keywords) / len(new_keywords)
+        if overlap > max_overlap:
+            max_overlap, worst_date = overlap, episode["date"]
+    details["title_keyword_overlap"] = round(max_overlap, 3)
+    details["title_keyword_overlap_episode"] = worst_date
+    details["new_title_keywords"] = sorted(new_keywords)
+    if max_overlap >= float(title_keyword_overlap_threshold):
+        reasons.append(
+            f"標題關鍵詞與 {worst_date} 一集重疊 {max_overlap:.0%}（門檻 "
+            f"{float(title_keyword_overlap_threshold):.0%}），請換主軸或換切入問題"
+        )
+    past_slide_titles = []
+    for episode in episodes:
+        past_slide_titles.extend(episode["slide_titles"])
+    normalized_past = {re.sub(r"\s+", "", str(item)) for item in past_slide_titles}
+    repeated = []
+    for item in (slide_titles or []):
+        normalized = re.sub(r"\s+", "", str(item))
+        if normalized and normalized in normalized_past:
+            repeated.append(str(item))
+    # 逐字相同不滿 3 張時，再用關鍵詞重疊算「實質重複」。
+    if len(repeated) < int(slide_repeat_threshold):
+        past_keywords = set()
+        for item in past_slide_titles:
+            past_keywords.update(_title_keywords(item))
+        for item in (slide_titles or []):
+            keywords = set(_title_keywords(item))
+            if keywords and len(keywords & past_keywords) / len(keywords) >= 0.6 \
+                    and str(item) not in repeated:
+                repeated.append(str(item) + "（關鍵詞重疊）")
+    details["repeated_slide_titles"] = repeated
+    details["repeated_slide_count"] = len(repeated)
+    if len(repeated) >= int(slide_repeat_threshold):
+        reasons.append(
+            f"投影片標題與過去 7 天重複 {len(repeated)} 張（門檻 "
+            f"{int(slide_repeat_threshold)} 張）：{'、'.join(repeated[:3])}"
+        )
+    visual_overlap = []
+    for query in (visual_queries or []):
+        query_tokens = {token.lower() for token in re.findall(r"[A-Za-z]{3,}", str(query))}
+        if not query_tokens:
+            continue
+        past_keywords = set()
+        for item in past_slide_titles:
+            past_keywords.update(token.lower() for token in _title_keywords(item))
+        if past_keywords and len(query_tokens & past_keywords) / len(query_tokens) >= 0.5:
+            visual_overlap.append(str(query))
+    details["visual_query_overlap_with_past_titles"] = visual_overlap
+    details["visual_query_note"] = (
+        "history_db 未存 visual_query 欄位，本項只比對新視覺查詢與過去投影片標題關鍵詞，"
+        "不單獨阻擋發布。"
+    )
+    return {"blocked": bool(reasons), "reasons": reasons, "details": details}
+
+
+def build_audience_feedback(analytics_report=None, *, analytics_path=None):
+    """把 YouTube Analytics 建議轉成下次寫稿可讀的回流檔內容。
+
+    沒有 Studio/Analytics 數據時（本頻道目前狀態）如實回傳空清單與
+    status=not_available，不編造低 CTR 題目。
+    """
+    analytics = analytics_report
+    if analytics is None:
+        path = analytics_path or os.environ.get(
+            "YOUTUBE_ANALYTICS_REPORT", "assets/youtube_analytics_report.json")
+        analytics = _read_json(path)
+    feedback = {
+        "schema_version": 1,
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "source": "youtube_analytics",
+        "status": analytics.get("status", "not_available") if isinstance(analytics, dict) else "not_available",
+        "low_ctr_topics": [],
+        "low_ctr_title_patterns": [],
+        "downgraded_packaging_patterns": [],
+        "banned_topics_next_week": [],
+        "suggested_next_directions": [],
+        "evidence": {"low_ctr_video_ids": [], "low_retention_video_ids": []},
+    }
+    if not isinstance(analytics, dict) or analytics.get("status") != "ok":
+        feedback["reason"] = analytics.get("reason", "尚未取得 YouTube Analytics 資料") \
+            if isinstance(analytics, dict) else "尚未取得 YouTube Analytics 資料"
+        return feedback
+    videos = {str(row.get("video_id")): row for row in (analytics.get("videos") or [])
+              if isinstance(row, dict)}
+    low_ctr, low_retention = [], []
+    for item in analytics.get("recommendations") or []:
+        if not isinstance(item, dict):
+            continue
+        video = videos.get(str(item.get("video_id")) or "", {})
+        title = str(video.get("title") or "")
+        if item.get("signal") == "low_ctr" and title:
+            low_ctr.append((title, item.get("video_id")))
+        if item.get("signal") == "low_retention" and title:
+            low_retention.append((title, item.get("video_id")))
+    feedback["evidence"]["low_ctr_video_ids"] = [vid for _, vid in low_ctr]
+    feedback["evidence"]["low_retention_video_ids"] = [vid for _, vid in low_retention]
+    feedback["low_ctr_topics"] = sorted({title for title, _ in low_ctr})
+    patterns = set()
+    for title, _ in low_ctr:
+        hook = re.split(r"[，。！？、；：]", title.strip("【】"))[0].strip() if title else ""
+        hook = re.sub(r"^【[^】]*】\s*", "", hook)
+        if hook:
+            patterns.add(hook[:12])
+    feedback["low_ctr_title_patterns"] = sorted(patterns)
+    feedback["downgraded_packaging_patterns"] = sorted(patterns | {
+        title[:12] for title, _ in low_retention})
+    feedback["banned_topics_next_week"] = feedback["low_ctr_topics"]
+    benchmarks = analytics.get("format_benchmarks") or {}
+    median_ctr = (benchmarks.get("long") or {}).get("median_ctr_percent")
+    strong = [row for row in videos.values()
+              if row.get("format") == "long"
+              and row.get("ctr_percent") is not None
+              and (median_ctr is None or row["ctr_percent"] >= median_ctr)
+              and row.get("impressions", 0) >= 50]
+    strong.sort(key=lambda row: row.get("ctr_percent") or 0, reverse=True)
+    feedback["suggested_next_directions"] = [
+        f"延續高 CTR 題材（CTR {row.get('ctr_percent')}%）：{row.get('title')}"
+        for row in strong[:3]
+    ]
+    return feedback
+
+
+def _feedback_path_for(report_path, feedback_path=None):
+    if feedback_path:
+        return feedback_path
+    env_path = os.environ.get("AUDIENCE_FEEDBACK_PATH", "").strip()
+    if env_path:
+        return env_path
+    default_report = os.environ.get("PRODUCTION_LEARNING_REPORT", "production_learning_report.json")
+    if report_path and os.path.abspath(report_path) != os.path.abspath(default_report):
+        return os.path.join(os.path.dirname(os.path.abspath(report_path)) or ".",
+                            "audience_feedback.json")
+    return "assets/audience_feedback.json"
+
+
 def _audience_learning_summary(path=None):
     """Attach read-only YouTube audience evidence when the analytics workflow has run."""
     path = path or os.environ.get("YOUTUBE_ANALYTICS_REPORT", "assets/youtube_analytics_report.json")
@@ -311,6 +530,7 @@ def generate_learning_report(
     broll_audit_path=None,
     stage_timings_path="production_stage_timings.jsonl",
     policy_path=None,
+    feedback_path=None,
 ):
     """Generate one run report and update a bounded, idempotent cross-run history."""
     qa = _read_json(qa_report_path)
@@ -327,6 +547,11 @@ def generate_learning_report(
     pipeline = str(qa.get("pipeline") or "unknown")
     findings = collect_findings(qa)
     if str(os.environ.get("TEST_MODE", "false")).lower() == "true":
+        audience_feedback = build_audience_feedback(
+            {"status": "not_available",
+             "reason": "測試模式不讀取 YouTube Analytics，寫稿回流為空狀態"})
+        resolved_feedback_path = _feedback_path_for(report_path, feedback_path)
+        _atomic_json(resolved_feedback_path, audience_feedback)
         report = {
             "schema_version": SCHEMA_VERSION,
             "run_id": run_id,
@@ -337,6 +562,8 @@ def generate_learning_report(
             "recommended_actions": _recommendations(findings, []),
             "broll_learning": {"query_count": 0, "broll_audit_available": False},
             "stage_performance": {"slowest_stages": [], "stage_timings": {}},
+            "audience_feedback": audience_feedback,
+            "audience_feedback_path": resolved_feedback_path,
         }
         _atomic_json(report_path, report)
         qa["learning_report"] = report
@@ -394,6 +621,11 @@ def generate_learning_report(
     audience_learning = _audience_learning_summary()
     recommended_actions = _recommendations(findings, recurring)
     recommended_actions.extend(audience_learning.get("recommendations") or [])
+    audience_feedback = build_audience_feedback(
+        _read_json(os.environ.get("YOUTUBE_ANALYTICS_REPORT",
+                                  "assets/youtube_analytics_report.json")))
+    resolved_feedback_path = _feedback_path_for(report_path, feedback_path)
+    _atomic_json(resolved_feedback_path, audience_feedback)
 
     report = {
         "schema_version": SCHEMA_VERSION,
@@ -417,6 +649,8 @@ def generate_learning_report(
             "stage_timings": broll_learning.get("stage_timings") or {},
         },
         "audience_learning": audience_learning,
+        "audience_feedback": audience_feedback,
+        "audience_feedback_path": resolved_feedback_path,
         "automatic_source_changes": False,
         "safety_policy": (
             "本報告只歸納診斷與提出建議，不自動修改正式程式、腳本、發布設定或 API/Secrets。"

@@ -5,6 +5,47 @@ import subprocess
 
 
 
+def _wrap_title_lines(draw, title, font, max_width):
+    """把片頭主標按實測寬度換行；量不到字寬或只有一行時保持原樣。"""
+    text = str(title or "").strip()
+    if not text:
+        return []
+    try:
+        if draw.textbbox((0, 0), text, font=font)[2] <= max_width:
+            return [text]
+    except (AttributeError, TypeError, ValueError):
+        return [text]
+    lines, current = [], ""
+    for char in text:
+        candidate = current + char
+        try:
+            width = draw.textbbox((0, 0), candidate, font=font)[2]
+        except (AttributeError, TypeError, ValueError):
+            return [text]
+        if current and width > max_width:
+            lines.append(current)
+            current = char
+        else:
+            current = candidate
+    if current:
+        lines.append(current)
+    return lines or [text]
+
+
+def hook_card_title(topic, max_chars=14):
+    """從本集主題取第一個完整子句做 Hook 卡標題；沒有子句就取前 14 字。"""
+    import re
+
+    raw = re.sub(r"\s+", " ", str(topic or "")).strip()
+    if not raw:
+        return "今日加密貨幣市場深度解析"
+    for clause in re.split(r"[，。！？、；：]", raw):
+        clause = clause.strip()
+        if len(clause) >= 4:
+            return clause[:max_chars]
+    return raw[:max_chars]
+
+
 def create_intro_frame(
     width,
     height,
@@ -64,13 +105,19 @@ def create_intro_frame(
     subtitle_font = ImageFont.truetype(
         get_system_font_path(), max(1, int(subtitle_font_size * scale))
     )
-    draw.text(
-        (width // 2, int(title_y * scale)),
-        str(title),
-        fill="#f8fafc",
-        font=title_font,
-        anchor="mm",
+    title_lines = _wrap_title_lines(
+        draw, str(title), title_font, max(1, width - 2 * inset)
     )
+    title_gap = max(1, int(title_font_size * scale * 1.18))
+    title_block_top = int(title_y * scale) - (len(title_lines) - 1) * title_gap // 2
+    for line_index, line in enumerate(title_lines):
+        draw.text(
+            (width // 2, title_block_top + line_index * title_gap),
+            line,
+            fill="#f8fafc",
+            font=title_font,
+            anchor="mm",
+        )
     draw.text(
         (width // 2, int(subtitle_y * scale)),
         str(subtitle),
@@ -234,14 +281,18 @@ def create_topic_bridge_video(
 
 
 
+ENDING_CTA_TITLE = "感謝收聽《幣看深潛》｜別忘了按讚、訂閱、開啟小鈴鐺！"
+ENDING_CTA_SUBTITLE = "留言告訴以太喵與比特汪，下一集你想看哪一顆幣？"
+
+
 def create_outro_frame(
     main_video_width,
     main_video_height,
     get_system_font_path,
     wrap_by_width,
     *,
-    title="感謝收聽《幣看深潛》｜別忘了按讚、訂閱、開啟小鈴鐺！",
-    subtitle="留言告訴以太喵與比特汪，下一集你想看哪一顆幣？",
+    title=ENDING_CTA_TITLE,
+    subtitle=ENDING_CTA_SUBTITLE,
     avatar_path="avatar.png",
     background="#090d16",
     border="#fbbf24",
@@ -446,13 +497,118 @@ def prepare_intro_audio(
 
 
 
-def build_intro_animation_filter(width, height, duration, fps, frame_count):
+# P0：主片前 3 秒固定為 Hook 卡，之後才接品牌動畫；總片頭長度不變。
+HOOK_CARD_SECONDS = 3.0
+
+# 片頭 Hook 卡報導定位句（CHANNEL_STANCE）：只改範本文字，不改片頭片尾
+# 影片本身（總長、Hook 卡秒數、品牌動畫皆不變）。
+HOOK_CARD_REPORTING_LINE = "以太喵 × 比特汪｜報導與整理公開研究新聞，不構成投資建議"
+
+
+def create_hook_card_frame(
+    width,
+    height,
+    get_system_font_path,
+    *,
+    title,
+    stat_line="",
+    reporting_line=HOOK_CARD_REPORTING_LINE,
+    title_font_size=None,
+    stat_font_size=None,
+    cat_avatar_path="cat_single.png",
+    dog_avatar_path="dog_single.png",
+    background="#090d16",
+    border="#fbbf24",
+    output_path="hook_card.png",
+):
+    """P0：前 3 秒全幅主標題卡。標題字高至少佔畫面高 12%，兩位主持人合併寬度
+    超過畫面寬度三分之一，數據行直接放本集最強數字；品牌名只留小字在底部。"""
+    from PIL import Image, ImageDraw, ImageFont, ImageOps
+
+    width, height = int(width), int(height)
+    title_font_size = int(title_font_size or max(130, height * 0.12))
+    stat_font_size = int(stat_font_size or max(44, height * 0.045))
+    image = Image.new("RGB", (width, height), background)
+    draw = ImageDraw.Draw(image)
+    inset = max(12, int(width * 0.03))
+    draw.rectangle(
+        (inset, inset, width - inset, height - inset),
+        outline=border, width=max(2, int(height * 0.006)),
+    )
+    font_path = get_system_font_path()
+    title_font = ImageFont.truetype(font_path, title_font_size)
+    title_lines = _wrap_title_lines(
+        draw, str(title), title_font, max(1, width - 2 * inset - 40)
+    )
+    title_gap = int(title_font_size * 1.18)
+    title_y = int(height * 0.16)
+    for line_index, line in enumerate(title_lines):
+        draw.text(
+            (width // 2, title_y + line_index * title_gap),
+            line, fill="#f8fafc", font=title_font, anchor="mm",
+        )
+    avatar_size = max(1, int(min(height * 0.34, width * 0.18)))
+    avatar_gap = max(1, int(width * 0.02))
+    group_width = avatar_size * 2 + avatar_gap
+    avatar_y = title_y + len(title_lines) * title_gap + int(height * 0.05)
+    avatar_xs = (
+        (width - group_width) // 2,
+        (width - group_width) // 2 + avatar_size + avatar_gap,
+    )
+    for avatar_path, avatar_x in (
+        (cat_avatar_path, avatar_xs[0]),
+        (dog_avatar_path, avatar_xs[1]),
+    ):
+        if not os.path.isfile(avatar_path):
+            continue
+        with Image.open(avatar_path) as source:
+            avatar = ImageOps.fit(source.convert("RGBA"), (avatar_size, avatar_size))
+        mask = Image.new("L", (avatar_size, avatar_size), 0)
+        ImageDraw.Draw(mask).ellipse((0, 0, avatar_size - 1, avatar_size - 1), fill=255)
+        avatar.putalpha(mask)
+        image.paste(avatar, (avatar_x, avatar_y), avatar)
+        draw.ellipse(
+            (avatar_x, avatar_y, avatar_x + avatar_size - 1, avatar_y + avatar_size - 1),
+            outline=border, width=max(3, int(height * 0.004)),
+        )
+    if stat_line:
+        stat_font = ImageFont.truetype(font_path, stat_font_size)
+        stat_y = avatar_y + avatar_size + int(height * 0.06)
+        draw.text(
+            (width // 2, stat_y), str(stat_line),
+            fill="#fbbf24", font=stat_font, anchor="mm",
+        )
+    brand_font = ImageFont.truetype(font_path, max(20, int(height * 0.028)))
+    if reporting_line:
+        reporting_font = ImageFont.truetype(font_path, max(18, int(height * 0.026)))
+        draw.text(
+            (width // 2, int(height * 0.885)), str(reporting_line),
+            fill="#cbd5e1", font=reporting_font, anchor="mm",
+        )
+    draw.text(
+        (width // 2, int(height * 0.93)), "《幣看深潛》｜以太喵 × 比特汪",
+        fill="#94a3b8", font=brand_font, anchor="mm",
+    )
+    image.save(output_path)
+    return output_path, {
+        "title": str(title),
+        "title_font_size": title_font_size,
+        "title_height_ratio": round(title_font_size / float(height), 3),
+        "avatar_group_width_ratio": round(group_width / float(width), 3),
+        "stat_line": str(stat_line),
+        "reporting_line": str(reporting_line or ""),
+        "duration_seconds": HOOK_CARD_SECONDS,
+    }
+
+
+def build_intro_animation_filter(width, height, duration, fps, frame_count, *,
+                                 box_width_ratio=0.34, box_height_ratio=0.55):
     """Create a proportional, contain-only intro overlay; source frames are never cropped."""
     width, height = int(width), int(height)
     duration, fps, frame_count = float(duration), int(fps), int(frame_count)
-    if min(width, height, duration, fps, frame_count) <= 0:
+    if min(width, height, duration, fps, frame_count) <= 0 or min(box_width_ratio, box_height_ratio) <= 0:
         raise ValueError("片頭合成尺寸、長度、FPS 與影格數都必須大於 0。")
-    box = max(2, int(min(width * 0.34, height * 0.55)) // 2 * 2)
+    box = max(2, int(min(width * box_width_ratio, height * box_height_ratio)) // 2 * 2)
     x = max(0, ((width - box) // 2) // 2 * 2)
     y = max(0, int(height * 0.05) // 2 * 2)
     if x + box > width or y + box > height:
@@ -501,6 +657,66 @@ def render_intro_video(
         shutil.copy2(output_path, "assets/branding/main_intro.mp4")
     return output_path
 
+
+def render_intro_with_hook_card(
+    *,
+    width,
+    height,
+    get_system_font_path,
+    hook_title,
+    stat_line,
+    intro_input_args,
+    intro_filter,
+    duration=15.0,
+    fps=24,
+    crf="18",
+    preset="medium",
+    ffmpeg="ffmpeg",
+    output_path="intro.mp4",
+    reporting_line=HOOK_CARD_REPORTING_LINE,
+):
+    """P0：片頭前 HOOK_CARD_SECONDS 秒是全幅 Hook 卡，之後才接品牌動畫。
+
+    總片頭長度不變（預設 15 秒），下游的片頭音訊、字幕錨點與章節都不用改：
+    Hook 卡 3 秒 + 品牌動畫 (duration - 3) 秒，兩段同規格再接合。
+    """
+    duration = float(duration)
+    if duration <= HOOK_CARD_SECONDS:
+        raise ValueError("片頭總長必須大於 Hook 卡秒數。")
+    _, hook_audit = create_hook_card_frame(
+        width, height, get_system_font_path,
+        title=hook_title, stat_line=stat_line,
+        reporting_line=reporting_line,
+        output_path="hook_card.png",
+    )
+    subprocess.run(
+        [
+            ffmpeg, "-y", "-loop", "1", "-framerate", str(fps),
+            "-i", "hook_card.png", "-t", f"{HOOK_CARD_SECONDS:.3f}",
+            "-r", str(fps), "-c:v", "libx264", "-preset", str(preset),
+            "-crf", str(crf), "-pix_fmt", "yuv420p", "hook_card.mp4",
+        ],
+        check=True,
+    )
+    render_intro_video(
+        intro_input_args, intro_filter, "output", "intro_body.mp4",
+        duration=duration - HOOK_CARD_SECONDS, fps=fps, crf=crf, preset=preset,
+        ffmpeg=ffmpeg,
+    )
+    with open("intro_concat.txt", "w", encoding="utf-8") as concat_file:
+        concat_file.write("file 'hook_card.mp4'\nfile 'intro_body.mp4'\n")
+    subprocess.run(
+        [
+            ffmpeg, "-y", "-f", "concat", "-safe", "0", "-i", "intro_concat.txt",
+            "-c", "copy", output_path,
+        ],
+        check=True,
+    )
+    if output_path == "intro.mp4" and os.path.isfile(output_path):
+        os.makedirs("assets/branding", exist_ok=True)
+        import shutil
+        shutil.copy2(output_path, "assets/branding/main_intro.mp4")
+    return output_path, dict(hook_audit, intro_duration_seconds=duration)
 
 
 def create_short_outro_video(

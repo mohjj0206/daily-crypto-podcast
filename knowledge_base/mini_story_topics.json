@@ -1,0 +1,134 @@
+{
+  "cadence": "每週 1 支（週三）",
+  "note": "題目皆從已驗證題材延伸（見 related_verified_topic）；每題都要先經研究草稿核對才能寫稿，草稿不是核准稿。priority 數字越小越優先；used 題目由 knowledge_base/mini_story_used_topics.json 記錄，選題時跳過。",
+  "schema_version": 1,
+  "series": "幣看深潛｜Mini Story 常青主力",
+  "topics": [
+    {
+      "angle": "只談兩份仍是 Draft 的提案內容與分工（BIP-360 改輸出腳本結構、P2MR；BIP-361 談遷移時程與舊簽章退場），明確區分草案、已部署功能與後量子簽章方案。",
+      "audience": "聽過量子威脅但分不清提案與已上線功能的一般觀眾",
+      "id": "quantum-bip360-361",
+      "priority": 1,
+      "related_verified_topic": "CHATGPT_MINI_STORY.json：比特幣抗量子升級（BIP-360／BIP-361）與遺失私鑰",
+      "title": "BIP-360 與 BIP-361 到底改了什麼？比特幣抗量子升級的兩份草案一次看懂",
+      "why_it_matters": "「量子防護罩已裝好」是最常見的誤讀；釐清草案狀態才能避免觀眾把 Draft 當成已啟用的保護。"
+    },
+    {
+      "angle": "區分「沉睡」「遺失」「可被推測持有」三種狀態，說明 Patoshi Pattern 只是推估、不是已證實持有，以及遷移與治理難題。",
+      "audience": "對中本聰持幣與舊地址安全好奇的觀眾",
+      "id": "quantum-lost-keys-patoshi",
+      "priority": 1,
+      "related_verified_topic": "CHATGPT_MINI_STORY.json：比特幣抗量子升級（BIP-360／BIP-361）與遺失私鑰",
+      "title": "遺失私鑰的比特幣與中本聰疑似持有的百萬枚 BTC，量子時代歸誰？",
+      "why_it_matters": "把推估說成證實、把沉睡說成遺失，是這類題目最容易出錯的地方；搜尋量高但誤導也多。"
+    },
+    {
+      "angle": "以可查證的歷次「比特幣已死」宣告與之後的價格、算力、持有者結構對照，說明預言的論據與失效條件，不把長期看好講成保證。",
+      "audience": "在熊市被歸零言論影響的新手與長期持有者",
+      "id": "btc-zero-death-claims",
+      "priority": 2,
+      "related_verified_topic": "CHANNEL_STANCE.md：熊市與重大質疑的處理原則；Book Deep Dive EP02 比特幣從頭學",
+      "title": "比特幣被宣告死亡幾百次了：歸零預言每次錯在哪裡？",
+      "why_it_matters": "頻道立場文件明確要求：重大質疑要先查證據、再看回應；這題是 CHANNEL_STANCE.md 的常青應用。"
+    },
+    {
+      "angle": "拆解 RSA-2048 挑戰與比特幣 ECDSA／Schnorr 是不同的密碼學假設，說明因式分解進展與橢圓曲線離散對數的威脅不能直接互換。",
+      "audience": "看到 RSA 破解新聞就擔心比特幣的觀眾",
+      "id": "rsa-2048-btc",
+      "priority": 1,
+      "related_verified_topic": "CHATGPT_MINI_STORY.json：比特幣抗量子升級；Book Deep Dive EP02 第二幕比特幣技術",
+      "title": "RSA-2048 被破解會怎樣？為什麼它常被拿來跟比特幣安全混為一談？",
+      "why_it_matters": "這是頻道近期表現最好的長片題材（RSA-2048／BTC 暴跌主題），觀眾已有搜尋需求，但兩種密碼學常被混淆。"
+    },
+    {
+      "angle": "對照主要穩定幣發行方的儲備組成揭露與贖回流程，說明「一比一美元」在不同發行方代表的不同資產與對手風險。",
+      "audience": "把穩定幣當成數位美元使用的觀眾",
+      "id": "stablecoin-reserves-redemption",
+      "priority": 2,
+      "related_verified_topic": "evergreen EP05 穩定幣總市值流向：購買力增加不等於已經買進",
+      "title": "穩定幣的美元儲備到底是什麼？USDT、USDC 的贖回機制差在哪？",
+      "why_it_matters": "穩定幣是資金進出的入口，儲備結構直接影響脫鉤時的贖回能力；不能只看市值數字。"
+    },
+    {
+      "angle": "以歷次脫鉤事件的時間線拆解觸發條件、贖回限制與套利機制，區分短暫偏離與儲備不足兩種情況。",
+      "audience": "持有穩定幣但沒想過脫鉤風險的觀眾",
+      "id": "stablecoin-depeg-risk",
+      "priority": 3,
+      "related_verified_topic": "evergreen EP05 穩定幣總市值流向；Book Deep Dive EP03 新金融三個入口（現貨 ETF、穩定幣與 RWA）",
+      "title": "穩定幣脫鉤時真正發生了什麼？從儲備、贖回排隊到市場套利拆解",
+      "why_it_matters": "脫鉤是最常被誤解為「歸零」的事件；講清機制才能讓觀眾分辨風險等級。"
+    },
+    {
+      "angle": "說明 ETF 申購／贖回機制、授權參與者與託管持倉的關係，資金淨流入不等於散戶直接買幣，持倉變化要對照折溢價一起看。",
+      "audience": "用 ETF 資金流判斷行情的投資觀眾",
+      "id": "spot-btc-etf-flows",
+      "priority": 2,
+      "related_verified_topic": "Book Deep Dive EP02 第五幕：直接持幣、ETF 與期貨；Book Deep Dive EP03 第二章新金融入口",
+      "title": "現貨比特幣 ETF 的資金流怎麼看？申購贖回、持倉與價格的關係",
+      "why_it_matters": "機構採用是頻道立場文件列出的重點議題；資金流數字最常被單一解讀成看漲或看跌訊號。"
+    },
+    {
+      "angle": "用實現市值定義拆解 MVRV 的冷熱區間，強調它描述週期溫度、不是買賣指令，低於 1 或高於 3.5 各自的限制。",
+      "audience": "想用鏈上指標判斷週期位置的觀眾",
+      "id": "onchain-mvrv-temperature",
+      "priority": 1,
+      "related_verified_topic": "evergreen EP02 MVRV 估值溫度計（done）",
+      "title": "MVRV 估值溫度計：市值除以實現市值，到底在量什麼？",
+      "why_it_matters": "已驗證的常青課（evergreen EP02），有現成研究基礎，適合做成每週常青主力。"
+    },
+    {
+      "angle": "用 UTXO 帳本與 URPD 解釋遠古低成本幣與現代高成本籌碼的雙峰分布，澄清「還能用 1 美元買到」是誤讀。",
+      "audience": "對鏈上成本分布好奇的觀眾",
+      "id": "onchain-urpd-cost-basis",
+      "priority": 2,
+      "related_verified_topic": "evergreen EP01 鏈上大解密（done）",
+      "title": "鏈上還有成本低於 1 美元的比特幣嗎？UTXO 成本分布怎麼看？",
+      "why_it_matters": "已驗證的常青課（evergreen EP01），題目具體、有搜尋需求，且常見誤解明確。"
+    },
+    {
+      "angle": "拆解減半改變的是新增供給速度而非總量上限，對照礦工收入結構（區塊獎勵＋手續費）與歷次減半後的價格、算力變化，說明減半不是價格保證。",
+      "audience": "把減半直接等同於上漲的觀眾",
+      "id": "halving-supply-cycle",
+      "priority": 2,
+      "related_verified_topic": "evergreen EP06 比特幣百科：固定供給、減半與它實際解決的記帳問題",
+      "title": "比特幣減半到底減了什麼？供給、礦工收入與週期的關係",
+      "why_it_matters": "減半是每四年重複出現的高搜尋題材，但「減半等於上漲」是最需要糾正的因果誤讀。"
+    },
+    {
+      "angle": "對照熱錢包、冷錢包與交易所託管的風險邊界，說明助記詞外洩、遺失與備份錯誤三種失效模式，以及驗證備份的正確做法。",
+      "audience": "剛買幣、正在選保管方式的新手",
+      "id": "wallet-seed-cold-storage",
+      "priority": 1,
+      "related_verified_topic": "evergreen EP14 私鑰與助記詞、EP16 冷錢包實務；CHATGPT_MINI_STORY.json 遺失私鑰主題",
+      "title": "助記詞與冷錢包實務：離線保管解決了什麼，又留下什麼風險？",
+      "why_it_matters": "私鑰遺失是量子題的延伸，也是觀眾最容易造成不可逆損失的環節；屬於頻道必須講清楚的安全題。"
+    },
+    {
+      "angle": "以歷次交易所事件拆解託管風險，說明儲備證明能證明什麼、不能證明什麼（負債面），以及提幣測試與分散託管的實務檢查。",
+      "audience": "把幣長期放在交易所的觀眾",
+      "id": "exchange-custody-proof-of-reserves",
+      "priority": 2,
+      "related_verified_topic": "Book Deep Dive EP01 第三幕：草莽時代的代價—安全、託管與信任危機",
+      "title": "交易所倒閉學到的教訓：託管、儲備證明與提幣權限怎麼查？",
+      "why_it_matters": "草莽時代的代價是 Book Deep Dive EP01 的核心章節；觀眾需要可操作的檢查清單，而不是恐慌。"
+    },
+    {
+      "angle": "用超額抵押與清算機制拆解 DeFi 借貸與傳統借貸的差異，說明利率浮動、預言機價格與連環清算的風險傳導。",
+      "audience": "聽過 DeFi 但沒搞懂抵押與清算的觀眾",
+      "id": "defi-lending-basics",
+      "priority": 3,
+      "related_verified_topic": "Book Deep Dive EP01 第四幕：從比特幣到 ICO 熱潮；evergreen 尚未覆蓋 DeFi 基礎",
+      "title": "DeFi 借貸入門：超額抵押、清算線與利率到底怎麼運作？",
+      "why_it_matters": "DeFi 基礎是常青教學的缺口題材；借貸是最容易讓新手在波動中被清算的入口，必須先講機制再講收益。"
+    },
+    {
+      "angle": "拆解指數的組成與 0–100 的意義，說明極端讀數描述擁擠、不證明下一根價格方向，必須對照價格結構與成交一起判斷。",
+      "audience": "每天看情緒指數做決定的觀眾",
+      "id": "fear-greed-index-psychology",
+      "priority": 3,
+      "related_verified_topic": "evergreen EP03 恐慌貪婪指數心理學",
+      "title": "恐慌貪婪指數怎麼看才不會被帶著跑？情緒數字與價格結構要一起看",
+      "why_it_matters": "已驗證的常青課（evergreen EP03），情緒指標是最容易被當成買賣訊號的數字。"
+    }
+  ]
+}

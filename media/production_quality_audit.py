@@ -69,6 +69,47 @@ def _overlap_seconds(start, end, intervals):
     return total, ids
 
 
+def check_ending_cta(manifest):
+    """Verify the episode actually ends with an outro and a subscribe CTA.
+
+    Evidence comes from the render manifest's ``extra.ending`` block (outro
+    duration, closing chapter, outro CTA text). Missing evidence is reported
+    as not_checked with a manual-review instruction, never as a pass: the
+    transcript has no SLIDE_11 or ending marker, so the outro frame is the
+    only programmatic proof that a closing CTA exists.
+    """
+    manifest = manifest if isinstance(manifest, dict) else {}
+    extra = manifest.get("extra") or {}
+    ending = extra.get("ending") or {}
+    outro_seconds = ending.get("outro_duration_seconds")
+    closing_chapter = str(ending.get("closing_chapter") or "").strip()
+    cta = str(ending.get("outro_cta") or "")
+    missing = []
+    try:
+        outro_ok = outro_seconds is not None and float(outro_seconds) > 0
+    except (TypeError, ValueError):
+        outro_ok = False
+    if not outro_ok:
+        missing.append("outro_duration_seconds")
+    if not closing_chapter:
+        missing.append("closing_chapter")
+    if "訂閱" not in cta:
+        missing.append("outro_cta_subscribe")
+    if missing:
+        return {
+            "status": "not_checked",
+            "missing": missing,
+            "reason": "缺少結尾證據，需人工確認結尾卡與訂閱 CTA 再發布",
+            "manual_review": "確認結尾有片尾互動卡與「按讚、訂閱、開啟小鈴鐺」文案",
+        }
+    return {
+        "status": "passed",
+        "outro_duration_seconds": float(outro_seconds),
+        "closing_chapter": closing_chapter,
+        "outro_cta": cta,
+    }
+
+
 def audit_production_quality(manifest, output_validation, *, subtitle_text_threshold=None,
                              slide_relevance_threshold=None, timing_tolerance=None,
                              broll_coverage_threshold=None,
@@ -691,6 +732,37 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
     if scene_status == "warning":
         finding("rendered_scene_relevance_warning", "成片抽樣畫面與對應簡報主題的語意相關性不足",
                 dimensions["rendered_scene_relevance"])
+    if scene_rejected > 2:
+        rejected_scenes = [
+            scene_item for scene_item in (scene.get("scenes") or [])
+            if isinstance(scene_item, dict) and scene_item.get("status") == "rejected"
+        ]
+        finding(
+            "scene_relevance_rejected_over_limit",
+            "同一支影片 B-roll 語意被拒超過 2 次；發布前須人工逐點複查每個被拒時間點，"
+            "確認改用圖表特寫或換素材後再發布",
+            {
+                **dimensions["rendered_scene_relevance"],
+                "rejected_count": scene_rejected,
+                "rejected_timestamps_seconds": [
+                    scene_item.get("timestamp_seconds")
+                    for scene_item in rejected_scenes
+                    if scene_item.get("timestamp_seconds") is not None
+                ],
+                "rejected_segments": [
+                    scene_item.get("segment")
+                    for scene_item in rejected_scenes
+                    if scene_item.get("segment") is not None
+                ],
+            },
+        )
+
+    # 6b. Ending CTA: the transcript has no ending marker, so verify the
+    # outro evidence recorded by the renderer instead of assuming a CTA.
+    dimensions["ending_cta"] = check_ending_cta(manifest)
+    if dimensions["ending_cta"]["status"] == "not_checked":
+        finding("ending_cta_unverified", "結尾 CTA 未經證據確認，需人工檢查結尾卡再發布",
+                dimensions["ending_cta"])
 
     # 6. Independently sample the final MP4 audio track with local ASR.
     if enable_asr is None:

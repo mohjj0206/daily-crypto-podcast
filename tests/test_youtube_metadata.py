@@ -21,7 +21,7 @@ class YouTubeMetadataTests(unittest.TestCase):
             "",
             is_test=True,
         )
-        self.assertTrue(title.endswith("｜幣看趨勢"))
+        self.assertTrue(title.endswith("｜幣看深潛"))
         self.assertIn("比特幣長期持有者", title)
 
     def test_highlights_follow_actual_editorial_and_slides(self):
@@ -43,7 +43,7 @@ class YouTubeMetadataTests(unittest.TestCase):
             intro_duration=15.0,
         )
         self.assertEqual(len(chapters), 2)
-        self.assertEqual(chapters[0], "00:15 供給結構")
+        self.assertEqual(chapters[0], "00:00 供給結構")
         self.assertTrue(chapters[1].startswith("00:"))
 
 

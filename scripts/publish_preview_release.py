@@ -4,6 +4,7 @@ import argparse
 import os
 import shutil
 import subprocess
+from datetime import datetime, timezone
 from pathlib import Path
 
 from scripts.github_release_upload import upload_release_assets
@@ -61,6 +62,28 @@ _PREVIEW_PROFILES = {
 }
 
 
+def build_release_notes(pipeline, env=None):
+    """Build preview Release notes for the current run.
+
+    The notes always carry the current run id and commit, joined with real
+    newlines (never the literal two characters ``\\n``). They are applied on
+    every run, not only when the Release is first created, so the body never
+    keeps pointing at an old run.
+    """
+    env = dict(os.environ if env is None else env)
+    server_url = env.get("GITHUB_SERVER_URL", "https://github.com").rstrip("/")
+    repository = env.get("GITHUB_REPOSITORY", "")
+    run_id = env.get("GITHUB_RUN_ID", "")
+    commit_sha = env.get("GITHUB_SHA", "")
+    generated = env.get("GITHUB_RUN_DATE") or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    return "\n".join([
+        f"Pipeline: {pipeline}",
+        f"Run: {server_url}/{repository}/actions/runs/{run_id}",
+        f"Commit: {commit_sha}",
+        f"Generated: {generated} (UTC)",
+    ])
+
+
 def publish_preview_release(pipeline, *, root=".", env=None, runner=None, uploader=None):
     """Create/reuse a programme preview release and upload only existing artifacts."""
     if pipeline not in _PREVIEW_PROFILES:
@@ -90,11 +113,7 @@ def publish_preview_release(pipeline, *, root=".", env=None, runner=None, upload
     repository = env.get("GITHUB_REPOSITORY", "")
     run_id = env.get("GITHUB_RUN_ID", "")
     commit_sha = env.get("GITHUB_SHA", "")
-    notes = (
-        f"Pipeline: {pipeline}\n"
-        f"Run: {server_url}/{repository}/actions/runs/{run_id}\n"
-        f"Commit: {commit_sha}"
-    )
+    notes = build_release_notes(pipeline, env)
 
     view = runner(
         ["gh", "release", "view", profile["tag"]],
@@ -116,6 +135,26 @@ def publish_preview_release(pipeline, *, root=".", env=None, runner=None, upload
             text=True,
             env=env,
         )
+    else:
+        # The preview Release already exists: refresh its notes to this run.
+        # Previously the notes were only written at creation, so the body
+        # kept pointing at an old run id forever.
+        edit = runner(
+            [
+                "gh", "release", "edit", profile["tag"],
+                "--title", profile["title"],
+                "--notes", notes,
+            ],
+            check=False,
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        if edit.returncode != 0:
+            print(
+                "::warning::[GitHub Release] 更新預覽 Release 備註失敗，"
+                "資產仍會上傳；請檢查 gh release edit 輸出。"
+            )
 
     if uploader is None:
         upload_status = upload_release_assets(profile["tag"], assets, runner=runner)

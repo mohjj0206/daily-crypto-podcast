@@ -1,0 +1,319 @@
+"""Tests for Book Deep Dive item 1 (true split render/publish) and item 2
+(EP02 upper-part dialogue-level trim to under 20 minutes)."""
+import json
+import re
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+from scripts import book_deep_dive
+
+
+def _load_episode(episode_id):
+    book_deep_dive.configure_episode(episode_id)
+    script = book_deep_dive.SCRIPT_PATH.read_text(encoding="utf-8")
+    research = book_deep_dive._read_json(book_deep_dive.RESEARCH_PATH)
+    return script, research
+
+
+def _trimmed_parts(episode_id):
+    script, research = _load_episode(episode_id)
+    return book_deep_dive.apply_split_trim(
+        book_deep_dive.split_book_episode(script, research), research
+    )
+
+
+class DialogueTrimTests(unittest.TestCase):
+    def setUp(self):
+        self._original_id = book_deep_dive.EPISODE_ID
+
+    def tearDown(self):
+        book_deep_dive.configure_episode(self._original_id)
+
+    def test_ep02_upper_part_trims_to_under_twenty_minutes(self):
+        parts = _trimmed_parts("crypto_politics")
+        upper = parts[0]
+        self.assertEqual(upper["title_suffix"], "上")
+        self.assertLessEqual(upper["estimated_minutes"], 20)
+        self.assertGreaterEqual(upper["estimated_minutes"], 15)
+        self.assertFalse(upper["needs_manual_review"])
+        self.assertGreater(len(upper["trimmed_dialogue"]), 0)
+        self.assertGreater(upper["trimmed_chars"], 0)
+        # 每幕仍保留足夠對白與字元，六幕完整
+        self.assertEqual(len(upper["acts"]), 3)
+        for act in upper["acts"]:
+            self.assertGreaterEqual(len(act["dialogue"]), 6)
+            self.assertGreaterEqual(
+                sum(len(turn["text"]) for turn in act["dialogue"]), 800
+            )
+
+    def test_ep02_trim_removes_only_whole_non_fact_turns(self):
+        script, research = _load_episode("crypto_politics")
+        original = book_deep_dive.split_book_episode(script, research)[0]
+        original_texts = {
+            turn["text"]
+            for act in original["acts"]
+            for turn in act["dialogue"]
+        }
+        trimmed = book_deep_dive.apply_split_trim(
+            book_deep_dive.split_book_episode(script, research), research
+        )[0]
+        remaining_texts = {
+            turn["text"]
+            for act in trimmed["acts"]
+            for turn in act["dialogue"]
+        }
+        for removed in trimmed["trimmed_dialogue"]:
+            # 整段刪除：被刪的文字在原稿中完整出現，且不在剩餘口播中
+            self.assertIn(removed["text"], original_texts)
+            self.assertNotIn(removed["text"], remaining_texts)
+            # 沒有來源事實標記：不是關鍵論證
+            self.assertFalse(
+                book_deep_dive._is_sourced_fact_turn(removed["text"]),
+                f"關鍵論證不應被刪：{removed['text'][:40]}",
+            )
+            # 沒有切斷句子中間：被刪文字不以逗號、頓號收尾
+            self.assertFalse(removed["text"].rstrip().endswith(("，", "、", "：")))
+
+    def test_ep02_trim_keeps_claim_keywords_present(self):
+        script, research = _load_episode("crypto_politics")
+        trimmed = book_deep_dive.apply_split_trim(
+            book_deep_dive.split_book_episode(script, research), research
+        )
+        all_text = " ".join(
+            turn["text"]
+            for part in trimmed
+            for act in part["acts"]
+            for turn in act["dialogue"]
+        )
+        for keyword in ("布列敦", "二千一百萬", "Shor", "NIST", "Google Quantum",
+                        "ETF", "期貨", "去中心化"):
+            self.assertIn(keyword, all_text, f"裁切後遺失關鍵論證詞：{keyword}")
+
+    def test_all_critical_part_keeps_original_length_and_flags_review(self):
+        base_turns = [
+            {"role": "男", "text": "NIST 於 2024 年核准 FIPS 203 標準，這段論證有來源。"},
+            {"role": "女", "text": "Google Quantum AI 在 2026 年發表 secp256k1 估算，這段論證有來源。"},
+            {"role": "男", "text": "Reuters 於 2026-12-03 報導市場波動，這段論證有來源。"},
+            {"role": "女", "text": "ETF 與期貨的權利不同，這段論證有來源，供給上限二千一百萬。"},
+            {"role": "男", "text": "商業周刊於 2026-02-09 出版，這段論證有來源。"},
+            {"role": "女", "text": "Wiley 英文版 ISBN 9781394286645，這段論證有來源。"},
+        ]
+        part = {
+            "part_number": 1, "total_parts": 1, "title_suffix": "",
+            "part_title": "測試集", "episode_id": "crypto_king",
+            "opening": [{"role": "男", "text": "開場"}],
+            "book_intro": [{"role": "女", "text": "簡介"}],
+            "recap": [],
+            "acts": [{"title": "第一幕：測試", "dialogue": base_turns * 40}],
+            "closing": [{"role": "男", "text": "結尾"}],
+            "chapters": ["書本簡介", "第一幕：測試"],
+            "spoken_chars": 0, "estimated_minutes": 0,
+            "trimmed_dialogue": [], "trimmed_chars": 0,
+            "needs_manual_review": False, "trim_reason": "",
+        }
+        part["spoken_chars"] = sum(
+            len(turn["text"])
+            for section in (part["opening"], part["book_intro"], part["closing"])
+            for turn in section
+        ) + sum(len(turn["text"]) for act in part["acts"] for turn in act["dialogue"])
+        part["estimated_minutes"] = book_deep_dive.estimate_part_minutes(part["spoken_chars"])
+        self.assertGreater(part["estimated_minutes"], 20)
+        trimmed = book_deep_dive.trim_part_to_minutes(part)
+        self.assertTrue(trimmed["needs_manual_review"])
+        self.assertEqual(trimmed["spoken_chars"], part["spoken_chars"])
+        self.assertEqual(trimmed["trimmed_dialogue"], [])
+        self.assertIn("人工確認", trimmed["trim_reason"])
+
+    def test_under_target_part_is_unchanged(self):
+        parts = _trimmed_parts("crypto_king")
+        self.assertEqual(len(parts), 1)
+        self.assertEqual(parts[0]["estimated_minutes"], 18.53)
+        self.assertEqual(parts[0]["trimmed_dialogue"], [])
+        self.assertFalse(parts[0]["needs_manual_review"])
+
+    def test_ep03_lower_part_still_over_twenty_is_flagged_not_forced(self):
+        parts = _trimmed_parts("book-4c76b6c24fee")
+        lower = parts[1]
+        self.assertEqual(lower["title_suffix"], "下")
+        self.assertGreater(lower["estimated_minutes"], 20)
+        self.assertTrue(lower["needs_manual_review"])
+        self.assertIn("人工確認", lower["trim_reason"])
+        # 保留原長度：與未裁切的拆集結果相同
+        script, research = _load_episode("book-4c76b6c24fee")
+        original = book_deep_dive.split_book_episode(script, research)[1]
+        self.assertEqual(lower["spoken_chars"], original["spoken_chars"])
+
+
+class SplitPartPackageTests(unittest.TestCase):
+    def setUp(self):
+        self._original_id = book_deep_dive.EPISODE_ID
+
+    def tearDown(self):
+        book_deep_dive.configure_episode(self._original_id)
+
+    def test_part_package_has_own_title_chapters_and_slides(self):
+        script, research = _load_episode("crypto_politics")
+        parts = book_deep_dive.apply_split_trim(
+            book_deep_dive.split_book_episode(script, research), research
+        )
+        for part in parts:
+            package = book_deep_dive.build_part_package(part, research, episode_number=2)
+            story = package["story"]
+            self.assertIn("（上）" if part["part_number"] == 1 else "（下）", story["yt_title"])
+            self.assertEqual(package["part_number"], part["part_number"])
+            self.assertEqual(package["part_title"], part["part_title"])
+            # 投影片只含該部分章節：簡介／回顧＋該部分各幕
+            self.assertEqual(len(story["slides"]), 1 + len(part["acts"]))
+            slide_titles = [slide["chapter_title"] for slide in story["slides"]]
+            self.assertEqual(slide_titles[0], "書本簡介" if part["part_number"] == 1 else "上集回顧")
+            self.assertTrue(story["opening"])
+            self.assertTrue(story["closing"])
+
+    def test_part_script_text_contains_only_its_own_acts(self):
+        script, research = _load_episode("crypto_politics")
+        parts = book_deep_dive.apply_split_trim(
+            book_deep_dive.split_book_episode(script, research), research
+        )
+        upper_text = book_deep_dive.build_part_script_text(parts[0])
+        lower_text = book_deep_dive.build_part_script_text(parts[1])
+        # 以「幕標題行」判斷（上集收尾會預告下一集從第四幕開始，那是預告不是本集的幕）
+        upper_headings = [line for line in upper_text.splitlines() if re.match(r"^第[一二三四五六]幕：", line)]
+        lower_headings = [line for line in lower_text.splitlines() if re.match(r"^第[一二三四五六]幕：", line)]
+        self.assertEqual(len(upper_headings), 3)
+        self.assertTrue(upper_headings[0].startswith("第一幕"))
+        self.assertTrue(upper_headings[2].startswith("第三幕"))
+        self.assertEqual(len(lower_headings), 3)
+        self.assertTrue(lower_headings[0].startswith("第四幕"))
+        self.assertIn("（上）", upper_text)
+        self.assertIn("（下）", lower_text)
+
+
+class SplitRenderTests(unittest.TestCase):
+    def setUp(self):
+        self._original_id = book_deep_dive.EPISODE_ID
+
+    def tearDown(self):
+        book_deep_dive.configure_episode(self._original_id)
+
+    def test_render_loops_split_parts_with_own_output_dirs(self):
+        book_deep_dive.configure_episode("crypto_politics")
+        base_output = book_deep_dive.OUTPUT_DIR
+        created = [
+            path for path in (book_deep_dive.PACKAGE_PATH, book_deep_dive.PRECHECK_PATH)
+            if not path.is_file()
+        ]
+        def fake_render_single(report):
+            output = book_deep_dive.OUTPUT_DIR
+            output.mkdir(parents=True, exist_ok=True)
+            return {
+                "status": "passed",
+                "duration_minutes": 19.0,
+                "video_file": "book_deep_dive_main.mp4",
+                "subtitle_file": "book_deep_dive_subs.ass",
+            }
+
+        with patch(
+            "scripts.book_deep_dive_duration.prepare_duration_script",
+            return_value=(book_deep_dive.SCRIPT_PATH.read_text(encoding="utf-8"), {"status": "passed"}),
+        ), patch(
+            "scripts.book_deep_dive_assets.apply_manual_image_assets",
+            return_value={"status": "not_configured"},
+        ), patch.object(book_deep_dive, "_render_single_part", side_effect=fake_render_single):
+            result = book_deep_dive.render()
+        self.assertTrue(result["split_required"])
+        self.assertEqual(len(result["parts"]), 2)
+        self.assertIn("（上）", result["parts"][0]["part_title"])
+        self.assertIn("（下）", result["parts"][1]["part_title"])
+        self.assertEqual(result["parts"][0]["output_dir"], "book_deep_dive_output/crypto_politics/part-1")
+        self.assertEqual(result["parts"][1]["output_dir"], "book_deep_dive_output/crypto_politics/part-2")
+        for part in result["parts"]:
+            manifest_path = Path(part["output_dir"]) / "BOOK_DEEP_DIVE_PART_MANIFEST.json"
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            self.assertEqual(manifest["part_title"], part["part_title"])
+            self.assertEqual(manifest["chapters"], part["chapters"])
+        # 渲染後模組全域還原為全集目錄
+        self.assertEqual(book_deep_dive.OUTPUT_DIR, base_output)
+        # 清掉測試產生的輸出目錄與 preflight 檔案
+        import shutil
+        shutil.rmtree(base_output, ignore_errors=True)
+        for path in created:
+            path.unlink(missing_ok=True)
+
+    def test_render_single_part_episode_writes_one_manifest(self):
+        book_deep_dive.configure_episode("crypto_king")
+        base_output = book_deep_dive.OUTPUT_DIR
+        created = [
+            path for path in (book_deep_dive.PACKAGE_PATH, book_deep_dive.PRECHECK_PATH)
+            if not path.is_file()
+        ]
+        def fake_render_single(report):
+            book_deep_dive.OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+            return {
+                "status": "passed", "duration_minutes": 18.5,
+                "video_file": "book_deep_dive_main.mp4",
+                "subtitle_file": "book_deep_dive_subs.ass",
+            }
+
+        with patch(
+            "scripts.book_deep_dive_duration.prepare_duration_script",
+            return_value=(book_deep_dive.SCRIPT_PATH.read_text(encoding="utf-8"), {"status": "passed"}),
+        ), patch(
+            "scripts.book_deep_dive_assets.apply_manual_image_assets",
+            return_value={"status": "not_configured"},
+        ), patch.object(book_deep_dive, "_render_single_part", side_effect=fake_render_single):
+            result = book_deep_dive.render()
+        self.assertFalse(result["split_required"])
+        self.assertEqual(len(result["parts"]), 1)
+        self.assertEqual(result["parts"][0]["output_dir"], "book_deep_dive_output/crypto_king")
+        import shutil
+        shutil.rmtree(base_output, ignore_errors=True)
+        for path in created:
+            path.unlink(missing_ok=True)
+
+
+class SplitPublishTests(unittest.TestCase):
+    def test_over_limit_part_is_preview_only_not_uploaded(self):
+        with tempfile.TemporaryDirectory() as directory:
+            part_dir = Path(directory) / "part-2"
+            part_dir.mkdir()
+            part = {
+                "part_number": 2, "total_parts": 2, "title_suffix": "下",
+                "part_title": "測試集（下）", "estimated_minutes": 21.41,
+                "needs_manual_review": True,
+                "trim_reason": "對話層級裁切不足，保留原長度，請人工確認。",
+            }
+            result = book_deep_dive._publish_one_part(
+                part, part_dir, youtube=None, research={"book": {}}, episode_number=3
+            )
+            self.assertEqual(result["status"], "preview_only_manual_review")
+            marker = json.loads((part_dir / "BOOK_DEEP_DIVE_PREVIEW_ONLY.json").read_text(encoding="utf-8"))
+            self.assertEqual(marker["part_title"], "測試集（下）")
+            self.assertIn("人工確認", marker["reason"])
+            self.assertFalse((part_dir / "BOOK_DEEP_DIVE_UPLOAD_RESULT.json").exists())
+
+    def test_publish_records_part_number_in_log(self):
+        with tempfile.TemporaryDirectory() as directory:
+            log_path = Path(directory) / "log.json"
+            entry = book_deep_dive.record_publish(
+                "crypto_politics", {"video_id": "vid2"},
+                log_path=log_path, part_number=2, part_title="測試集（下）",
+            )
+            self.assertEqual(entry["part_number"], 2)
+            self.assertEqual(entry["part_title"], "測試集（下）")
+            log = json.loads(log_path.read_text(encoding="utf-8"))
+            self.assertEqual(log["publishes"][0]["part_number"], 2)
+
+
+class SplitWorkflowTests(unittest.TestCase):
+    def test_book_deep_dive_workflow_validates_each_part(self):
+        workflow = (ROOT / ".github" / "workflows" / "book_deep_dive.yml").read_text(encoding="utf-8")
+        self.assertIn("part-*/", workflow)
+        self.assertIn("part_dirs", workflow)
+        self.assertIn("BOOK_DEEP_DIVE_PART_DIR", workflow)
+
+
+if __name__ == "__main__":
+    unittest.main()

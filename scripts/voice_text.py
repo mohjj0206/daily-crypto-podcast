@@ -323,6 +323,11 @@ def build_ssml_inner(text, uniform_audio_rate=False):
         )
         spoken = re.sub(r"([，、])", r'\1<break time="110ms"/>', spoken)
         spoken = re.sub(r"([。！？!?])", r'\1<break time="240ms"/>', spoken)
+        # 冷笑話停頓：逐字稿用「……」表示停頓，轉成現有 SSML <break> 標記。
+        # [pause] 不是支援的標記（sanitize_text 會直接 strip 掉，不產生停頓），
+        # 不要發明新的 SSML 標籤；停頓只用「……」。
+        spoken = re.sub(r"…{2,}", '<break time="400ms"/>', spoken)
+        spoken = re.sub(r"…", '<break time="250ms"/>', spoken)
         rendered.append(
             prosody + f'<break time="{style["break"]}"/>{spoken}</prosody>'
         )

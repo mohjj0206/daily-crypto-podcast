@@ -2,8 +2,11 @@ import json
 import os
 import re
 import time
+import urllib.error
+import urllib.request
 import presentation
 from scripts.production import is_test_mode, youtube_upload_enabled
+from scripts.youtube_metadata import REPORTING_POSITIONING, with_reporting_disclaimer
 from media.ffmpeg_utils import verify_media_output
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
@@ -23,6 +26,7 @@ def write_publish_bundle(
     first_comment,
     bundle_path="publish_bundle.json",
     qa_report_path="production_qa_report.json",
+    chapters=None,
 ):
     """輸出標準化的發佈清單，供雲端一鍵發佈腳本（publish_preview_to_youtube.py）讀取。"""
     bundle = {
@@ -37,6 +41,7 @@ def write_publish_bundle(
         "tags": list(tags or []),
         "first_comment": first_comment,
         "qa_report_path": qa_report_path,
+        "chapters": validate_chapters(chapters),
     }
     with open(bundle_path, "w", encoding="utf-8") as bundle_file:
         json.dump(bundle, bundle_file, ensure_ascii=False, indent=2)
@@ -278,7 +283,7 @@ def _build_engagement_comment(cur_p, btc_pct, fng_num, show_dca):
     if show_dca:
         return (
             f"🐾 今天 BTC 站在 {presentation.format_usd(cur_p)}，DCA 帳本繼續紀律執行中！\n"
-            "📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：https://is.gd/2JOYTF\n\n"
+            f"📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：{LEDGER_URL}\n\n"
             "你這個月選擇「繼續定期定額、不管短線波動」還是「暫停一個月先觀望」？\n"
             "留言告訴比特汪與以太喵，讓我們一起追蹤你的策略！👇"
         )
@@ -287,12 +292,12 @@ def _build_engagement_comment(cur_p, btc_pct, fng_num, show_dca):
     return (
         f"🐾 今天 BTC {direction}（{btc_pct:+.2f}%）{fear_clause}！\n"
         "你現在的策略是「繼續紀律定投、逢低加碼」還是「空手觀望、等待更明確訊號」？\n"
-        "留言告訴比特汪與以太喵！👇 #幣看趨勢"
+        "留言告訴比特汪與以太喵！👇 #幣看深潛"
     )
 
 
 def _resolve_playlist_id(youtube):
-    """優先讀環境變數；若未設定則查詢頻道內含「幣看趨勢」的播放清單。查詢失敗直接拋出。"""
+    """優先讀環境變數；若未設定則查詢頻道內含「幣看深潛」的播放清單。查詢失敗直接拋出。"""
     env_id = os.environ.get("YOUTUBE_PLAYLIST_ID", "").strip()
     if env_id:
         return env_id
@@ -306,7 +311,7 @@ def _resolve_playlist_id(youtube):
         maxResults=50,
     ).execute()
     for item in pl_resp.get("items", []):
-        if "幣看趨勢" in item["snippet"].get("title", ""):
+        if "幣看深潛" in item["snippet"].get("title", ""):
             return item["id"]
     return None
 
@@ -350,7 +355,7 @@ def upload_main_video(
         video_path,
         title,
         description,
-        tags or ["比特幣", "加密貨幣", "BTC", "ETH", "SOL", "技術分析", "均線", "RSI", "幣看趨勢"],
+        tags or ["比特幣", "加密貨幣", "BTC", "ETH", "SOL", "技術分析", "均線", "RSI", "幣看深潛"],
         asset,
         privacy_status=privacy_status,
     )
@@ -512,7 +517,7 @@ def build_daily_short_title(sdata):
         topic = (sdata or {}).get("ai_title") or (sdata or {}).get("video_title") or ""
 
     topic = presentation.sanitize_text(topic)
-    topic = re.sub(r"^【幣看趨勢】\s*", "", topic)
+    topic = re.sub(r"^【幣看深潛】\s*", "", topic)
     topic = re.sub(r"\s*[（(]\d{4}年?\d{1,2}月?\d{1,2}日?[）)]\s*$", "", topic)
     topic = re.sub(r"\s+", " ", topic).strip(" ｜|：:，,。")
     if not topic:
@@ -543,13 +548,13 @@ def upload_short_video(
     if not short_title:
         raise RuntimeError("上傳 Shorts 前必須提供與短片主題一致的標題。")
     if description is None:
-        short_description = (
+        short_description = with_reporting_disclaimer(
             f"{today_str} 幣圈市場 50 秒快訊。\n\n"
-            "📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：https://is.gd/2JOYTF\n\n"
+            f"📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：{LEDGER_URL}\n\n"
             + (f"▶️ 完整市場解析：{main_video_url}\n\n" if main_video_url else "")
             + "本內容為公開資訊整理，不構成投資建議。加密貨幣波動劇烈，請審慎評估風險。\n"
             + (str(description_suffix or "").strip() + "\n" if description_suffix else "")
-            + "#Shorts #比特幣 #BTC #以太幣 #ETH #幣看趨勢"
+            + "#Shorts #比特幣 #BTC #以太幣 #ETH #幣看深潛"
         )
     else:
         short_description = (
@@ -583,7 +588,7 @@ def upload_short_video(
         short_path,
         short_title,
         short_description,
-        tags or ["Shorts", "比特幣", "BTC", "以太幣", "ETH", "幣看趨勢"],
+        tags or ["Shorts", "比特幣", "BTC", "以太幣", "ETH", "幣看深潛"],
         asset,
         privacy_status=privacy_status,
     )
@@ -593,7 +598,94 @@ def upload_short_video(
 
 
 PLAYLIST_EVERGREEN = "【幣看深潛｜加密貨幣百科】"
-LEDGER_URL = "https://is.gd/2JOYTF"
+# 2026-12-11 實測：舊短連結 https://is.gd/2JOYTF 跳轉到
+# mohjj0206.github.io/daily-crypto-podcast/ 並回 404，已停用。改連專案
+# GitHub 頁（實測 HTTP 200）。真正的 DCA 公開帳本目標連結尚未確認，
+# 待 Mo 提供後再集中改回這一個常數。
+LEDGER_URL = "https://github.com/mohjj0206/daily-crypto-podcast"
+
+
+def validate_external_links(urls, *, timeout=10, opener=None):
+    """HEAD/GET each URL and report its final status after redirects.
+
+    Returns a list of {"url", "final_url", "status", "ok", "error"} dicts.
+    Never raises for a bad link; the caller decides whether to block publish.
+    """
+    opener = opener or urllib.request.build_opener()
+    results = []
+    for url in urls or []:
+        url = str(url or "").strip()
+        if not url:
+            continue
+        request = urllib.request.Request(
+            url, method="GET", headers={"User-Agent": "Mozilla/5.0"},
+        )
+        try:
+            with opener.open(request, timeout=timeout) as response:
+                status = int(response.status)
+                results.append({
+                    "url": url, "final_url": response.geturl(),
+                    "status": status, "ok": status == 200, "error": None,
+                })
+        except urllib.error.HTTPError as error:
+            results.append({
+                "url": url, "final_url": str(error.geturl() or url),
+                "status": int(error.code), "ok": False,
+                "error": f"HTTP {error.code}",
+            })
+        except Exception as error:  # network down, DNS failure, timeout, ...
+            results.append({
+                "url": url, "final_url": url, "status": None, "ok": False,
+                "error": type(error).__name__ + ": " + str(error),
+            })
+    return results
+
+
+def require_external_links_ok(urls, *, timeout=10, opener=None):
+    """Block publish when any linked URL does not return HTTP 200."""
+    results = validate_external_links(urls, timeout=timeout, opener=opener)
+    failures = [item for item in results if not item["ok"]]
+    if failures:
+        detail = "; ".join(
+            f"{item['url']} -> {item['final_url']} "
+            f"({item['status'] or item['error']})"
+            for item in failures
+        )
+        raise RuntimeError("發布連結驗證失敗（須為 HTTP 200）：" + detail)
+    return results
+
+
+_CHAPTER_LINE = re.compile(r"^(\d{2}):(\d{2})\s+(.+)$")
+
+
+def validate_chapters(chapters):
+    """Validate a YouTube chapter list: first starts 00:00, strictly increasing.
+
+    Accepts "MM:SS title" strings. YouTube needs at least 3 chapters and the
+    first must start at 00:00, otherwise it builds no chapters at all.
+    """
+    lines = [str(line).strip() for line in (chapters or []) if str(line).strip()]
+    if not lines:
+        return []
+    if len(lines) < 3:
+        raise ValueError(f"章節至少需要 3 章，目前只有 {len(lines)} 章")
+    parsed = []
+    for line in lines:
+        match = _CHAPTER_LINE.match(line)
+        if not match:
+            raise ValueError(f"章節格式錯誤（須為 MM:SS 標題）：{line!r}")
+        minutes, seconds, title = int(match.group(1)), int(match.group(2)), match.group(3).strip()
+        if seconds >= 60:
+            raise ValueError(f"章節秒數錯誤：{line!r}")
+        if not title or title.startswith("SLIDE_") or title.startswith("段落 "):
+            raise ValueError(f"章節標題不可為空或使用投影片代號：{line!r}")
+        parsed.append((minutes * 60 + seconds, line))
+    if parsed[0][0] != 0:
+        raise ValueError(f"第一章必須從 00:00 開始，目前為 {parsed[0][1]!r}")
+    for (previous_seconds, previous), (seconds, line) in zip(parsed, parsed[1:]):
+        if seconds <= previous_seconds:
+            raise ValueError(f"章節時間必須遞增：{previous!r} 之後出現 {line!r}")
+    return [line for _, line in parsed]
 
 
 def _playlist_by_title(youtube, title):
@@ -709,8 +801,9 @@ def upload_tutorial_video(youtube, rendered, tutorial, is_test, broll_credits=""
     ep_id = tutorial.get("ep_id", "EP")
     title = f"{presentation.tutorial_badge(ep_id)}｜{tutorial.get('title', '系統教學')}"
     credits = str(broll_credits or rendered.get("broll_credits") or "").strip()
-    description = (
+    description = with_reporting_disclaimer(
         f"📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：{LEDGER_URL}\n\n"
+        f"{REPORTING_POSITIONING}\n\n"
         f"{presentation.tutorial_badge(ep_id)}\n"
         f"{tutorial.get('lesson_title') or tutorial.get('title')}\n\n"
         "本集圖表是教學結構示意，不是即時持倉普查，也不構成投資建議。\n"
@@ -719,7 +812,7 @@ def upload_tutorial_video(youtube, rendered, tutorial, is_test, broll_credits=""
         + (("\n\n" + credits) if credits else "")
     )
     short_title = f"{ep_id} 精華｜{tutorial.get('title', '系統教學')} #Shorts"
-    short_description = (
+    short_description = with_reporting_disclaimer(
         "完整教學：{main_video_url}\n"
         f"📊 公開帳本：{LEDGER_URL}\n\n"
         "結構示意，不構成投資建議。"

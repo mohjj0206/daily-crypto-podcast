@@ -125,7 +125,7 @@ class BookDeepDiveEditorTests(unittest.TestCase):
         self.assertIn('$("episodeField").classList.toggle("hidden",mini)', html)
         self.assertIn('$("loadEpisode").classList.toggle("hidden",mini)', html)
         self.assertIn("Mini Story 版本（依原稿 SHA-256 自動識別，不需選集）", html)
-        self.assertIn("Mini Story 不使用 EP01／EP02 選集", html)
+        self.assertIn("Mini Story 不使用 EP01／EP02／EP03 選集", html)
         self.assertIn('$("pipeline").value==="mini_story"', html)
 
     def test_editor_supports_mini_story_source_bound_asset_manifests(self):

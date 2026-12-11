@@ -53,6 +53,17 @@ class ProductionRulesTests(unittest.TestCase):
             self.assertEqual(rules["max_narration_minutes"], 90.0)
             self.assertEqual(rules["job_timeout_minutes"], 240)
 
+    def test_mini_story_long_form_is_disabled_by_default(self):
+        # 長篇模式預設關閉：明確要求長篇時入口拒絕；一般模式不受影響。
+        # 長篇程式碼與 env 覆寫能力保留（見上一個測試），只是不再能從入口開啟。
+        self.assertFalse(production_rules.LONG_FORM_ENABLED)
+        with patch.dict(os.environ, {"MINI_STORY_LONG_FORM_ENABLED": "true"}):
+            with self.assertRaisesRegex(ValueError, "長篇模式已關閉"):
+                production_rules.require_long_form_disabled()
+        with patch.dict(os.environ, {"MINI_STORY_LONG_FORM_ENABLED": "false"}):
+            rules = production_rules.mini_story_rules()
+            self.assertEqual(rules["max_narration_minutes"], 36.5)
+
     def test_mini_story_rejects_inconsistent_ranges(self):
         with patch.dict(os.environ, {
             "MINI_STORY_TARGET_SMALL_SOURCE_MAX": "20000",

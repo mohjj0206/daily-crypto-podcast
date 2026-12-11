@@ -1,0 +1,501 @@
+{
+  "draft": true,
+  "draft_notice": "研究草稿，非核准稿，需核對來源後才能寫正式稿。本稿只整理 2026-12-11 前可查證的公開資料；凡標示「未查證」的內容，正式寫稿前必須人工回查原始來源，不可直接當成定論。當前 MVRV 數值未寫入，正式錄製前必須以 data/mvrv.py 向 CoinMetrics 取回最新數值。",
+  "general_mode_only": true,
+  "long_form_enabled": false,
+  "prepared_at": "2026-12-11T21:50:00+08:00",
+  "prepared_by": "Muse (draft, not approved)",
+  "schema_version": 1,
+  "source": {
+    "file": "mini_story_draft",
+    "note": "草稿來源是選題簡報與公開查證，不是 CHATGPT.TXT；正式製片前必須另備核准稿。絕不覆寫 CHATGPT_MINI_STORY.json。",
+    "topic_id": "onchain-mvrv-temperature"
+  },
+  "sources": [
+    {
+      "claim": "MVRV 定義：市值除以實現市值；實現市值按每顆 UTXO 最後移動時的價格計價；MVRV 高於 1 為整體未實現獲利，低於 1 為整體未實現虧損",
+      "url": "https://www.spark.money/glossary/mvrv-ratio",
+      "verified_at": "2026-12-11"
+    },
+    {
+      "claim": "MVRV 由 Murad Mahmudov 與 David Puell 於 2018 年 10 月提出；實現市值概念由 Nic Carter 與 Antoine Le Calvez 於 2018 年提出",
+      "url": "https://www.spark.money/glossary/mvrv-ratio",
+      "verified_at": "2026-12-11"
+    },
+    {
+      "claim": "歷史區間：高於 3.5 伴隨 2013、2017、2021 頂部；低於 1 標記 2015、2018、2020、2022 底部；各週期頂部數值逐次下降",
+      "url": "https://www.trinityinsights.io/docs/metrics/onchain/mvrv-classic",
+      "verified_at": "2026-12-11"
+    },
+    {
+      "claim": "MVRV Z-Score 公式：（市值－實現市值）除以市值歷史標準差；Z 高於 7 伴隨頂部，低於 0 伴隨底部；長短期持有者以 155 天幣齡分界",
+      "url": "https://www.gate.com/crypto-wiki/article/bitcoin-mvrv-on-chain-valuation-market-cycles",
+      "verified_at": "2026-12-11"
+    },
+    {
+      "claim": "2024-2025 週期 MVRV 高點僅約 2.3-2.8，ETF 時代頂部區間可能下移；不同供應商的實現市值算法會得出略有差異的數值",
+      "url": "https://coinguan.com/en/articles/onchain-metrics-6.html",
+      "verified_at": "2026-12-11"
+    },
+    {
+      "claim": "頻道 evergreen EP02 的 MVRV 冷熱區間：低於 1、1 到 2.4、2.4 到 3.5、高於 3.5；MVRV 描述週期溫度，不是買賣指令",
+      "url": "knowledge_base/evergreen_curriculum.json (EP02, status done)",
+      "verified_at": "2026-12-11"
+    }
+  ],
+  "status": "draft_research_preview",
+  "story": {
+    "broll_keywords": "Bitcoin on-chain data dashboard, blockchain analytics charts, Bitcoin price chart cycle, cryptocurrency market temperature gauge, Bitcoin cold storage vault",
+    "closing": [
+      {
+        "role": "男",
+        "text": "[serious] 最後整理一次：MVRV 是市值除以實現市值，量的是全市場平均起來賺了多少、還是賠了多少。低於 1 是大家普遍在賠錢的區域，歷史上常出現在熊市底部附近；高於 3.5 是大家普遍賺很多的區域，歷史上常出現在週期頂部附近。"
+      },
+      {
+        "role": "女",
+        "text": "[serious] 但要記得三件事：第一，區間是歷史參考，不是固定買賣線，ETF 時代的頂部就只到 2.3 左右；第二，MVRV 不知道誰會賣、不知道什麼時候見頂；第三，不同平台算出來的數字會差一點，看趨勢比看小數點後兩位重要。"
+      },
+      {
+        "role": "男",
+        "text": "[serious] 所以正確的用法，是把 MVRV 當成溫度計，搭配恐慌貪婪指數、ETF 資金流和價格結構一起看，判斷現在是冷、是溫、還是燙，而不是看到一個數字就決定今天買或賣。"
+      },
+      {
+        "role": "女",
+        "text": "我們會持續追蹤鏈上指標的變化。下次看到有人說 MVRV 破 3.5 就一定要賣、跌破 1 就一定見底，你就知道該先問：這是哪個版本的 MVRV？用的是誰的實現市值？還有，溫度計量的是全市場，不是你手上的那一顆幣。"
+      },
+      {
+        "role": "男",
+        "text": "如果你喜歡把鏈上指標拆成定義、算法和限制來理解，記得訂閱《幣看深潛》。這裡是比特汪與以太喵，我們下集見！"
+      },
+      {
+        "role": "女",
+        "text": "本節目內容僅供教育與研究，不構成投資建議、買賣邀約或報酬保證。任何投資都可能發生重大虧損，請自行評估風險承受度、資金期限與現金流。"
+      }
+    ],
+    "closing_title": "MVRV 是溫度計，不是買賣指令；看區間、看趨勢、再看其他指標",
+    "opening": [
+      {
+        "role": "男",
+        "text": "本汪最近常看到一個詞，MVRV。有人說它跌破 1 就是抄底訊號，也有人說它衝破 3.5 就要趕快跑。這支溫度計，真的這麼神嗎？"
+      },
+      {
+        "role": "女",
+        "text": "先把結論放前面：MVRV 是一支溫度計，不是水晶球。它量的是全市場的比特幣，平均起來賺了多少、還是賠了多少。溫度計可以告訴你現在是冷還是燙，但它不會告訴你明天會不會下雨。"
+      },
+      {
+        "role": "男",
+        "text": "那本汪先問最直接的：MVRV 到底在除什麼？分子分母各是什麼？"
+      },
+      {
+        "role": "女",
+        "text": "分子是市值，就是現在的價格乘上流通中的比特幣數量。分母是實現市值，這個比較特別，它是把每一顆比特幣，都用它最後一次在鏈上移動時的價格來計價，再全部加起來。兩者一除，就是 MVRV。"
+      }
+    ],
+    "slides": [
+      {
+        "big": "先分清楚：MVRV 是溫度計，不是水晶球",
+        "chart": null,
+        "composition": "full_bleed",
+        "dialogue": [
+          {
+            "role": "男",
+            "text": "本汪先承認，我第一次看到 MVRV 跌破 1 的新聞，還以為系統直接發了一個買進訊號。下面留言還有人寫，溫度計都說可以買了，你還在等什麼？"
+          },
+          {
+            "role": "女",
+            "text": "這就是最常見的誤讀。MVRV 低於 1，只代表全市場平均起來處於虧損狀態，歷史上這種狀態常出現在熊市底部附近。但附近不是等於就是底部，它沒有保證過明天不跌，也沒有保證過幾個月一定漲回來。"
+          },
+          {
+            "role": "男",
+            "text": "那反過來呢？MVRV 衝破 3.5，是不是就代表明天一定崩？"
+          },
+          {
+            "role": "女",
+            "text": "也不是。歷史上 MVRV 高於 3.5 的時候，市場確實常處於亢奮、獲利了結壓力很大的狀態，2013、2017、2021 年的頂部附近都出現過。但頂部附近可以維持一陣子，指標先到高檔、價格後來才轉向，這中間的時間差，MVRV 不會告訴你。"
+          },
+          {
+            "role": "男",
+            "text": "所以本汪的理解是，MVRV 比較像量體溫，38 度代表發燒，但發燒不代表明天一定住院，對嗎？"
+          },
+          {
+            "role": "女",
+            "text": "這個比喻很準。體溫計量的是狀態，不是診斷。MVRV 也一樣，它量的是全市場的獲利狀態，要不要行動，還要看其他指標、看價格結構、看你自己的資金規劃。"
+          }
+        ],
+        "emphasis_words": [
+          "MVRV 是溫度計，不是水晶球",
+          "低於 1 不保證見底"
+        ],
+        "flow_steps": [],
+        "layout": "evidence",
+        "lines": [
+          "MVRV 量的是全市場平均獲利狀態",
+          "低於 1 不保證見底",
+          "高於 3.5 不代表明天必跌"
+        ],
+        "metrics": [],
+        "motion": "auto",
+        "overlay_text": "",
+        "source_sections": [
+          "第一幕：最常見的誤讀，是把溫度計當成買賣訊號"
+        ],
+        "visual_prompt": "Documentary footage of a person checking a large analog thermometer gauge on a wall, warm and cool color zones, calm analytical atmosphere, no text, no illustration, no vector art",
+        "visual_query": "thermometer gauge temperature measurement analog dial",
+        "visual_type": "broll"
+      },
+      {
+        "big": "兩個市值：現在的價錢，和最後一次移動的價錢",
+        "chart": null,
+        "composition": "full_bleed",
+        "dialogue": [
+          {
+            "role": "男",
+            "text": "好，進入正題。分母那個實現市值，到底是怎麼算出來的？本汪聽到實現兩個字，還以為是大家真的賣掉賺到的錢。"
+          },
+          {
+            "role": "女",
+            "text": "不是真的賣掉。實現市值的做法，是把每一顆比特幣，都用它最後一次在鏈上移動時的價格來計價。舉例來說，一顆幣在兩萬美元時被轉進某個錢包，之後再也沒動過，那它在實現市值裡面就一直算兩萬美元，不管現在市價是十萬還是三萬。"
+          },
+          {
+            "role": "男",
+            "text": "所以實現市值，大概就是全市場所有人買進成本的總和？"
+          },
+          {
+            "role": "女",
+            "text": "大致可以這樣理解。它不是精確的每個人成本，因為鏈上只看得到幣什麼時候移動、看不到是誰買賣、也不知道場外交易的價格。但把所有幣最後移動的價格加總，就得到一個全市場成本的近似值。這個概念是 2018 年由 Nic Carter 和 Antoine Le Calvez 提出的，同年 10 月 Murad Mahmudov 和 David Puell 再把它變成 MVRV 這個比率。"
+          },
+          {
+            "role": "男",
+            "text": "那公式就可以寫成，MVRV 等於市值除以實現市值，也等於現在的價格除以實現價格，對嗎？"
+          },
+          {
+            "role": "女",
+            "text": "完全正確。MVRV 等於 1，代表現在的價格剛好等於全市場平均成本；高於 1，代表平均起來在賺錢；低於 1，代表平均起來在賠錢。數字越大，代表市場整體浮盈越大。"
+          }
+        ],
+        "emphasis_words": [
+          "實現市值：最後移動時的價格",
+          "MVRV = 市值 ÷ 實現市值"
+        ],
+        "flow_steps": [],
+        "layout": "process_flow",
+        "lines": [
+          "市值：現在價格 × 流通量",
+          "實現市值：每顆幣最後移動價加總",
+          "MVRV = 價格 ÷ 實現價格"
+        ],
+        "metrics": [],
+        "motion": "auto",
+        "overlay_text": "",
+        "source_sections": [
+          "第二幕：MVRV 的分子與分母，實現市值怎麼算"
+        ],
+        "visual_prompt": "Documentary footage of blockchain analytics dashboards on large monitors, transaction flow visualizations, analysts reviewing on-chain data, realistic screen glow, no readable invented text",
+        "visual_query": "blockchain analytics dashboard on-chain data monitors",
+        "visual_type": "broll"
+      },
+      {
+        "big": "冷熱區間：低於 1、高於 3.5，各自代表什麼",
+        "chart": null,
+        "composition": "full_bleed",
+        "dialogue": [
+          {
+            "role": "男",
+            "text": "本汪要問區間了。我們頻道之前 evergreen 課程用的區間是，低於 1、1 到 2.4、2.4 到 3.5、高於 3.5。這四段要怎麼讀？"
+          },
+          {
+            "role": "女",
+            "text": "低於 1，是全市場平均虧損的區域，歷史上常出現在熊市末段，大家信心最差、認賠出場最多的時候。1 到 2.4，是溫和獲利區，常見於復甦初期和盤整期。2.4 到 3.5，是獲利已經明顯偏高的區域，要開始留意賣壓。超過 3.5，就是歷史上頂部附近常出現的極端獲利區。"
+          },
+          {
+            "role": "男",
+            "text": "但本汪也看過有人說頂部線是 3.7，不是 3.5。到底哪一個才對？"
+          },
+          {
+            "role": "女",
+            "text": "兩個都對，也都不絕對。3.5 和 3.7 都是不同平台、不同算法整理出來的歷史參考線，CryptoQuant 用的是 3.7 和 1，Glassnode 常用的是 Z-Score 的版本。重點不是小數點後一位，而是這些線都是從過去的週期歸納出來的，不是刻在石頭上的固定規則。"
+          },
+          {
+            "role": "男",
+            "text": "所以看 MVRV 的時候，應該看它在哪一個區間、往哪個方向走，而不是糾結今天是 2.41 還是 2.39？"
+          },
+          {
+            "role": "女",
+            "text": "對，區間和趨勢比精確數字重要。MVRV 從 0.8 爬回 1.2，和從 3.2 衝到 3.6，講的是完全不同的市場狀態。數字本身不會買賣，狀態才會影響人的行為。"
+          }
+        ],
+        "emphasis_words": [
+          "低於 1：平均虧損區",
+          "高於 3.5：極端獲利區"
+        ],
+        "flow_steps": [],
+        "layout": "comparison",
+        "lines": [
+          "低於 1：平均虧損，熊市末段常出現",
+          "1-2.4：溫和獲利，復甦盤整",
+          "2.4-3.5：獲利偏高，留意賣壓",
+          "高於 3.5：極端獲利，頂部常出現"
+        ],
+        "metrics": [],
+        "motion": "auto",
+        "overlay_text": "",
+        "source_sections": [
+          "第三幕：MVRV 的四個冷熱區間"
+        ],
+        "visual_prompt": "Photorealistic chart visualization with colored temperature zones from cool blue to hot red, a line moving through the zones, clean financial data aesthetic, no text, no illustration",
+        "visual_query": "financial chart colored zones temperature gauge line graph",
+        "visual_type": "broll"
+      },
+      {
+        "big": "歷史案例：頂部一次比一次低，底部都在 1 以下",
+        "chart": null,
+        "composition": "full_bleed",
+        "dialogue": [
+          {
+            "role": "男",
+            "text": "[serious] 來對一下歷史。MVRV 在過去幾個週期，頂部和底部大概都出現在哪些數字？"
+          },
+          {
+            "role": "女",
+            "text": "[serious] 頂部方面，2013 年兩次高點的 MVRV 大約在 5.4 到 5.7，2017 年 12 月大約 3.9，2021 年 11 月大約 3.4 到 3.7。要注意，不同供應商的算法會得出略有差異的數字，這裡給的是各家整理後的區間，不是某一家獨家的精確值。"
+          },
+          {
+            "role": "男",
+            "text": "[serious] 底部方面呢？"
+          },
+          {
+            "role": "女",
+            "text": "[serious] 2015 年 1 月跌破 1，2018 年 12 月大約 0.85，2020 年 3 月疫情崩盤時大約 0.85，2022 年 11 月 FTX 倒閉後大約 0.72。每一次 MVRV 跌破 1，都是市場上大多數人處於虧損、弱手認賠出場的時刻，之後才出現比較強的修復。"
+          },
+          {
+            "role": "男",
+            "text": "[serious] 本汪注意到一個趨勢，頂部的數字一次比一次低。2013 年可以衝到 5 以上，2021 年只到 3.7 左右。這是為什麼？"
+          },
+          {
+            "role": "女",
+            "text": "[serious] 市場長大了。越來越多資金用比較高的價格買進並長期持有，實現市值跟著墊高，同樣的漲幅能把市值推離實現市值的幅度就變小了。2024 到 2025 年這個週期更明顯，MVRV 高點只有 2.3 到 2.8 左右，價格創了新高，溫度計卻沒有衝到傳統的頂部區間。"
+          },
+          {
+            "role": "男",
+            "text": "[serious] 所以如果還在等 MVRV 衝到 3.7 才要動作，可能會等到一個市場再也不去的數字？"
+          },
+          {
+            "role": "女",
+            "text": "[serious] 很有可能。ETF 時代之後，頂部區間可能整體下移。這不是說指標壞掉了，而是市場結構變了，舊的門檻要重新校準。拿 2017 年的尺去量 2025 年的市場，量出來的結論會失真。"
+          }
+        ],
+        "emphasis_words": [
+          "頂部逐次下降：5.7 → 3.9 → 3.7",
+          "底部都在 1 以下"
+        ],
+        "flow_steps": [],
+        "layout": "timeline_steps",
+        "lines": [
+          "2013 頂部約 5.4-5.7",
+          "2017 頂部約 3.9",
+          "2021 頂部約 3.4-3.7",
+          "2022 底部約 0.72"
+        ],
+        "metrics": [],
+        "motion": "auto",
+        "overlay_text": "",
+        "source_sections": [
+          "第四幕：MVRV 的歷史頂部與底部"
+        ],
+        "visual_prompt": "Documentary footage of historical Bitcoin price charts on a screen, candles rising and falling across years, analyst pointing at cycle peaks and troughs, no readable invented text",
+        "visual_query": "bitcoin price chart history cycles peaks troughs screen",
+        "visual_type": "broll"
+      },
+      {
+        "big": "Z-Score：把差距換算成標準差，跨週期才好比較",
+        "chart": null,
+        "composition": "full_bleed",
+        "dialogue": [
+          {
+            "role": "男",
+            "text": "[serious] 本汪常看到另一個版本，MVRV Z-Score。Z-Score 又是什麼？跟剛剛的比率有什麼不同？"
+          },
+          {
+            "role": "女",
+            "text": "[serious] Z-Score 的算法是，市值減掉實現市值，再除以市值的歷史標準差。白話說，它把全市場的未實現獲利，換算成偏離正常範圍幾個標準差。市值長大之後，絕對金額的差距會跟著膨脹，Z-Score 就是為了解決這個問題，讓 2013 年的數字可以跟 2026 年的數字放在同一個尺度上比較。"
+          },
+          {
+            "role": "男",
+            "text": "[serious] 那 Z-Score 的區間怎麼讀？"
+          },
+          {
+            "role": "女",
+            "text": "[serious] 經驗上，Z-Score 高於 7 的時候，市場處於極端高估，歷史上每一次主要頂部附近都出現過；低於 0 的時候，市場處於低估，歷史上每一次主要底部附近也都出現過。Glassnode 比較推薦看 Z-Score，就是因為它跨週期比較穩定。"
+          },
+          {
+            "role": "男",
+            "text": "[serious] 2017 年和 2021 年的 Z-Score 大概是多少？"
+          },
+          {
+            "role": "女",
+            "text": "[serious] 公開整理過的數字是，2017 年 12 月頂部附近大約 9.4，2021 年 2 月大約 7.2。2022 年 6 月跌到負值附近，和 2018 年底、2015 年初的底部型態類似。但要提醒，這些數字來自不同供應商的整理，正式稿引用時要註明來源與計算方式，不要把它們寫成唯一的標準答案。"
+          }
+        ],
+        "emphasis_words": [
+          "Z-Score =（市值－實現市值）÷ 標準差",
+          "高於 7 頂部，低於 0 底部"
+        ],
+        "flow_steps": [],
+        "layout": "evidence",
+        "lines": [
+          "Z-Score 把獲利差距標準化",
+          "高於 7：極端高估",
+          "低於 0：低估，底部常出現"
+        ],
+        "metrics": [],
+        "motion": "auto",
+        "overlay_text": "",
+        "source_sections": [
+          "第五幕：MVRV Z-Score 的算法與區間"
+        ],
+        "visual_prompt": "Documentary footage of a statistician reviewing bell curve distribution charts on a monitor, standard deviation visualization, calm research atmosphere, no text, no illustration",
+        "visual_query": "statistics bell curve standard deviation chart monitor",
+        "visual_type": "broll"
+      },
+      {
+        "big": "實戰三步驟：區間、方向、再看誰在賺錢",
+        "chart": null,
+        "composition": "full_bleed",
+        "dialogue": [
+          {
+            "role": "男",
+            "text": "本汪想問實戰。打開圖表，第一步要先看什麼？"
+          },
+          {
+            "role": "女",
+            "text": "第一步看區間。先確認 MVRV 現在落在哪一段，是低於 1、1 到 2.4、2.4 到 3.5，還是高於 3.5。區間先定錨，後面才知道現在是冷、是溫、還是燙。"
+          },
+          {
+            "role": "男",
+            "text": "第二步呢？"
+          },
+          {
+            "role": "女",
+            "text": "第二步看方向和速度。MVRV 從 0.8 爬回 1.2，和從 3.2 衝到 3.6，是完全不同的狀態。前者是市場從虧損慢慢修復，後者是獲利快速堆積、賣壓正在累積。同一天看到 2.5，往上走和往下走，意思也不一樣。"
+          },
+          {
+            "role": "男",
+            "text": "第三步是什麼？"
+          },
+          {
+            "role": "女",
+            "text": "第三步看是誰在賺錢。把整體 MVRV 拆成短期持有者和長期持有者，短期持有者的 MVRV 變化很快，反映最近買進的人賺賠；長期持有者的比較慢，反映老手的成本。如果短期持有者已經大賺、長期持有者還在觀望，代表這波漲幅主要是新錢推上去的，結構比較脆弱。"
+          },
+          {
+            "role": "男",
+            "text": "舉個例子，本汪比較好記。2022 年 11 月 MVRV 大約 0.72，那時候該怎麼讀？"
+          },
+          {
+            "role": "女",
+            "text": "那時候全市場平均虧損將近三成，溫度很低，但低不代表隔天就反彈。正確的讀法是，市場已經進入歷史上底部常出現的區域，接著要去看賣壓有沒有枯竭、長期持有者有沒有開始吸籌，而不是看到 0.72 就把子彈一次打光。"
+          },
+          {
+            "role": "男",
+            "text": "反過來，2024 年 3 月 MVRV 大約 2.8，價格創歷史新高，溫度計卻沒有衝到 3.5，那又怎麼讀？"
+          },
+          {
+            "role": "女",
+            "text": "那就是 ETF 時代的訊號。價格創新高，但 MVRV 只到 2.8，代表這波漲幅有很大一部分是實現市值跟著墊高、而不是單純的投機泡沫。讀到這裡，就要小心不要拿 2017 年的尺來量，否則會一直等一個不會來的 3.7，錯過整段行情的判斷。"
+          }
+        ],
+        "emphasis_words": [
+          "第一步：看區間",
+          "第二步：看方向和速度",
+          "第三步：看誰在賺錢"
+        ],
+        "flow_steps": [],
+        "layout": "process_flow",
+        "lines": [
+          "第一步：確認落在哪個區間",
+          "第二步：看方向和速度",
+          "第三步：拆長短期持有者"
+        ],
+        "metrics": [],
+        "motion": "auto",
+        "overlay_text": "",
+        "source_sections": [
+          "第六幕：實戰讀 MVRV 的三步驟"
+        ],
+        "visual_prompt": "Documentary footage of a person reviewing an on-chain dashboard step by step, checking zones, trend direction and holder cohorts, focused analytical workflow, no readable invented text",
+        "visual_query": "analyst reviewing crypto dashboard charts step by step",
+        "visual_type": "broll"
+      },
+      {
+        "big": "限制與用法：溫度計量的是全市場，不是你手上的幣",
+        "chart": null,
+        "composition": "full_bleed",
+        "dialogue": [
+          {
+            "role": "男",
+            "text": "[serious] 最後一幕，本汪想問限制。MVRV 有哪些地方是它看不到的？"
+          },
+          {
+            "role": "女",
+            "text": "[serious] 第一個限制，是它只看平均。MVRV 告訴你全市場平均賺多少，但它不知道你的成本是多少。市場平均賺 50%，不代表你也賺 50%；市場平均賠錢，也不代表你手上的幣一定賠錢。"
+          },
+          {
+            "role": "男",
+            "text": "[serious] 第二個呢？"
+          },
+          {
+            "role": "女",
+            "text": "[serious] 第二，它不知道誰會賣。長期持有者和短期持有者的行為完全不同，Glassnode 用 155 天幣齡來分，155 天以上是長期持有者，以下是短期持有者。短期持有者的 MVRV 變化很快，長期持有者的比較慢，只看整體 MVRV，會把兩群人的行為混在一起。"
+          },
+          {
+            "role": "男",
+            "text": "[serious] 還有沉睡幣的問題對嗎？那些很久沒動的幣，在實現市值裡面是用很久以前的價格計價的。"
+          },
+          {
+            "role": "女",
+            "text": "[serious] 對。早期用很低價格買進、之後再也沒動過的幣，會一直用舊價格計入實現市值，拉低全市場的平均成本，推高 MVRV。這些幣可能早就遺失私鑰、根本不會賣，但 MVRV 算的時候還是把它們當成活著的持有人。這是實現市值方法的先天限制，正式稿要講清楚。"
+          },
+          {
+            "role": "男",
+            "text": "[serious] 所以正確的用法是什麼？"
+          },
+          {
+            "role": "女",
+            "text": "[serious] 把 MVRV 當成溫度計，搭配恐慌貪婪指數、ETF 資金流、價格結構一起看。溫度高，代表獲利了結的壓力大，要提高警覺；溫度低，代表市場普遍虧損，要去找還有沒有其他底部訊號互相確認。單一指標永遠不夠，MVRV 也不例外。"
+          }
+        ],
+        "emphasis_words": [
+          "只看平均，不知道你的成本",
+          "沉睡幣會影響實現市值"
+        ],
+        "flow_steps": [],
+        "layout": "evidence",
+        "lines": [
+          "MVRV 只看全市場平均",
+          "長短期持有者行為不同",
+          "沉睡幣拉低平均成本",
+          "搭配其他指標一起看"
+        ],
+        "metrics": [],
+        "motion": "auto",
+        "overlay_text": "",
+        "source_sections": [
+          "第七幕：MVRV 的限制與正確用法"
+        ],
+        "visual_prompt": "Photorealistic documentary still life of a hardware wallet and notebook on a desk, calm home office, soft natural light, no visible seed words or private information",
+        "visual_query": "hardware wallet notebook desk home office bitcoin",
+        "visual_type": "broll"
+      }
+    ],
+    "topic_summary": "以 2026-12-11 前可查證的公開資料，拆解 MVRV 估值溫度計：市值除以實現市值，量的是全市場平均未實現獲利；依頻道 evergreen EP02 的四個冷熱區間（低於 1、1-2.4、2.4-3.5、高於 3.5）對照歷史頂部與底部，說明頂部數值逐週期下降、ETF 時代區間可能下移；再介紹 Z-Score 的標準化算法與長短期持有者的差異，最後講清楚 MVRV 的限制：它描述週期溫度，不是買賣指令。",
+    "topic_title": "MVRV 估值溫度計：市值除以實現市值，到底在量什麼？",
+    "yt_title": "MVRV 溫度計怎麼看？市值除以實現市值，冷熱區間一次懂"
+  },
+  "topic_id": "onchain-mvrv-temperature",
+  "topic_priority": 1,
+  "unverified": [
+    "2026-12-11 當下的 MVRV 與 MVRV Z-Score 實際數值未查證：本稿未寫入當前數值，正式錄製前必須以 data/mvrv.py 向 CoinMetrics 取回最新數值，不可用舊數字代替。",
+    "各週期頂部 MVRV 精確值因供應商算法而異：2017 年頂部有 3.9、4.7、5.8 等不同說法，2021 年 11 月有 3.4、3.7 兩種說法，本稿用區間呈現，正式稿引用單一數字時須註明供應商。",
+    "2024-2025 週期 MVRV 高點約 2.3-2.8：來自次級整理（Coin Metrics 社群數據計算），非 Glassnode 或 Coin Metrics 官方發布，正式稿引用時須註明來源。",
+    "2026 年 9 月中旬 MVRV 約 1.43：來自 Learning Crypto 依公開數據的計算，為三個月前的快照，不代表 12 月現況，本稿未將其寫成當前數值。"
+  ]
+}

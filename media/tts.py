@@ -18,6 +18,52 @@ TTS_SSML_BYTE_LIMIT = 4500
 DAILY_TTS_PROFILE = {"speaking_rate": 1.2, "uniform_audio_rate": True}
 # All channel programmes share the same host voices and native Google TTS rate.
 CHANNEL_TTS_PROFILE = DAILY_TTS_PROFILE
+
+# 主持人語音設定：要換台灣語音只改這一個常數（再由 _resolve_voice_settings
+# 讀取）。現行：女聲 cmn-TW-Wavenet-A（以太喵）、男聲 cmn-TW-Wavenet-B（比特汪），
+# 備援 Standard-A/B。專案內已知的其他 cmn-TW 台灣國語選項只有男聲
+# cmn-TW-Wavenet-C 與 cmn-TW-Neural2-A/B（見 scripts/tts_voice_audition.py）；
+# Chirp 3 HD（Orus/Kore/Puck/Zephyr）官方列為 cmn-CN 中國普通話，不是台灣
+# 口音，不列入可切換選項。除上述 Wavenet／Standard／Neural2 外，Google Cloud
+# TTS 沒有其他台灣國語語音可換——不要編造不存在的語音 ID。
+HOST_VOICE_PROFILE = {
+    "language_code": "cmn-TW",
+    "female": "cmn-TW-Wavenet-A",
+    "male": "cmn-TW-Wavenet-B",
+    "fallback_female": "cmn-TW-Standard-A",
+    "fallback_male": "cmn-TW-Standard-B",
+    "alternate_male": "cmn-TW-Wavenet-C",
+    "alternate_female": "cmn-TW-Neural2-A",
+    "alternate_male_neural2": "cmn-TW-Neural2-B",
+}
+
+# 情緒語速／停頓對照（只改 media/tts.py 的這組參數，不改語音 ID）：
+# 興奮稍快、嚴肅與重大數據放慢；重大數據前後的短停頓由 SSML <break> 執行，
+# 見 scripts/voice_text.py 的 _EMOTION break（data 310ms、serious 360ms）與
+# 數字前 160ms 停頓。factor 乘上 audioConfig 基準語速（預設 1.2x）。
+EMOTION_SPEAKING_RATE_FACTOR = {
+    "excited": 1.08, "serious": 0.88, "data": 0.88, "analytical": 1.0, "debate": 0.96,
+}
+EMOTION_PAUSE_MS = {
+    "excited": 90, "serious": 360, "data": 310, "analytical": 190, "debate": 100,
+}
+
+
+def detect_emotion(text):
+    """回傳本段第一個情緒標籤（[excited]/[serious]/[data]/[analytical]/[debate]），無則 None。"""
+    found = _EMOTION_TAG.findall(str(text or ""))
+    return found[0] if found else None
+
+
+def emotion_speaking_rate(text, base_rate=1.2):
+    """依情緒標籤調整 audioConfig 語速：興奮稍快、嚴肅／數據放慢。"""
+    try:
+        base = float(base_rate)
+    except (TypeError, ValueError):
+        base = 1.2
+    emotion = detect_emotion(text)
+    factor = EMOTION_SPEAKING_RATE_FACTOR.get(emotion, 1.0) if emotion else 1.0
+    return round(min(4.0, max(0.25, base * factor)), 3)
 _EMOTION_TAG = re.compile(r"\[(excited|serious|data|analytical|debate)\]")
 
 
@@ -127,8 +173,8 @@ def _resolve_voice_settings(role, voice_profile=None):
     if input_format not in {"ssml", "text"}:
         raise ValueError(f"不支援的 Google TTS input_format：{input_format!r}")
     return {
-        "primary_voice": primary.get(role) or ("cmn-TW-Wavenet-B" if role == "男" else "cmn-TW-Wavenet-A"),
-        "fallback_voice": fallback.get(role) or ("cmn-TW-Standard-B" if role == "男" else "cmn-TW-Standard-A"),
+        "primary_voice": primary.get(role) or HOST_VOICE_PROFILE["male" if role == "男" else "female"],
+        "fallback_voice": fallback.get(role) or HOST_VOICE_PROFILE["fallback_male" if role == "男" else "fallback_female"],
         "pitch": float(pitch_by_role.get(role, -1.5 if role == "男" else 1.5)),
         "speaking_rate": float(profile.get("speaking_rate", 1.0)),
         "input_format": input_format,
@@ -233,7 +279,9 @@ def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_te
     v_name = settings["primary_voice"]
     fallback_voice = settings["fallback_voice"]
     pitch = settings["pitch"]
-    speaking_rate = settings["speaking_rate"]
+    # 依本段情緒標籤調整 audioConfig 語速（興奮稍快、嚴肅／數據放慢）；
+    # 語音 ID 不變，停頓仍由 SSML <break>（voice_text.build_ssml_inner）執行。
+    speaking_rate = emotion_speaking_rate(tts_speak_text, settings["speaking_rate"])
     input_format = settings["input_format"]
     timeout_seconds = settings["timeout_seconds"]
     chunks = (

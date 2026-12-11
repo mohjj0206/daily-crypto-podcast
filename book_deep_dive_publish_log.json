@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "min_interval_days": 7,
+  "note": "Book Deep Dive 發佈時間記錄（輕量 JSON，不寫進 history_db）。成功發佈後由 scripts/book_deep_dive.py 的 record_publish() 寫入；7 天內已有發佈時 publish() 改存預覽、不發佈。",
+  "publishes": []
+}
