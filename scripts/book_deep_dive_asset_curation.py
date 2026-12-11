@@ -231,7 +231,21 @@ def _paragraph_is_assigned(entry: dict, plan: dict) -> bool:
     return bool(anchor and narration and anchor in narration)
 
 def _screen(record: dict, query: str) -> dict | None:
+    """Accept like the asset editor: keyword score decides, CLIP only vetoes.
+
+    License must be in LICENSE_OK (same set as the editor). The editor keyword
+    score (term +4, word +1, accept >= 2) decides acceptance; CLIP evidence is
+    then only a ranking signal and an unrelatedness veto below 0.10. The old
+    CLIP >= 0.22 hard gate rejected most library footage (mean ~0.18), which
+    is why curation kept finding nothing to fill.
+    """
+    from broll_engine import CLIP_EDITOR_VETO_FLOOR
+    from media.broll_query import score_editor_keyword_match
+
     if not isinstance(record, dict) or record.get("license_status") not in LICENSE_OK:
+        return None
+    keyword = score_editor_keyword_match(record, [query])
+    if not keyword.get("accepted"):
         return None
     path = str(record.get("path") or "")
     if not path or not os.path.isfile(path):
@@ -255,7 +269,16 @@ def _screen(record: dict, query: str) -> dict | None:
     except Exception as error:
         print(f"[Asset Curation] 視覺驗證失敗 {record.get('asset_key')}: {type(error).__name__}")
         return None
-    return evidence if evidence.get("available") and evidence.get("accepted") else None
+    if not evidence.get("available"):
+        # No CLIP evidence: the editor accepts on keywords alone.
+        return {**evidence, "editor_keyword": keyword}
+    try:
+        clip_score = float(evidence.get("score") or 0.0)
+    except (TypeError, ValueError):
+        clip_score = 0.0
+    if clip_score < CLIP_EDITOR_VETO_FLOOR:
+        return None
+    return {**evidence, "editor_keyword": keyword}
 
 
 def _find_candidate(
@@ -266,14 +289,23 @@ def _find_candidate(
 ) -> tuple[dict, dict] | None:
     raw_queries = list(entity_queries or []) + [query, fallback_query]
     queries = list(dict.fromkeys(str(value or "").strip() for value in raw_queries if value and str(value).strip()))
+    from media.broll_query import score_editor_keyword_match
     for search_query in queries:
         candidates = []
         for media_type in ("video", "image"):
             candidates.extend(media_asset_library.find_assets(
-                search_query, media_type=media_type, orientation="horizontal", limit=8
+                search_query, media_type=media_type, orientation="horizontal", limit=24
             ))
+        # Rank by the editor keyword score first (CLIP only vetoes later in
+        # _screen), then by the library's own metadata match score; usage
+        # count breaks ties so the same asset is not reused everywhere.
+        for record in candidates:
+            record["_editor_keyword_score"] = score_editor_keyword_match(
+                record, [search_query]
+            ).get("score", 0)
         candidates.sort(key=lambda item: (
             item.get("asset_key") in used_keys,
+            -int(item.get("_editor_keyword_score") or 0),
             -float(item.get("match_score") or 0),
             int(item.get("usage_count") or 0),
         ))
@@ -329,7 +361,7 @@ def curate_episode(episode_id: str, mode: str = AUTO_CURATE_DEFAULT_MODE, max_ne
             print("[Asset Curation] 腳本尚未完成，等待完整六幕逐字稿再次觸發：" + str(error))
             return summary
         raise
-    old_records = existing_plan.get("records") if isinstance(existing_plan, dict) else []
+    old_records = existing_plan.get("records") or [] if isinstance(existing_plan, dict) else []
     old_by_anchor = {
         _normalize_anchor(item.get("anchor_text") or ""): item
         for item in old_records if isinstance(item, dict) and _normalize_anchor(item.get("anchor_text") or "")
