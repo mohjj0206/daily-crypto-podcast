@@ -280,11 +280,16 @@ def split_book_episode(
             "book_intro": book_intro,
             "recap": [],
             "acts": acts,
+            "act_indices": list(range(len(acts))),
             "closing": closing,
             "chapters": ["書本簡介"] + [act["title"] for act in acts],
             "spoken_chars": total_chars,
             "estimated_minutes": estimate_part_minutes(total_chars, cps),
             "split_after_act": None,
+            "trimmed_dialogue": [],
+            "trimmed_chars": 0,
+            "needs_manual_review": False,
+            "trim_reason": "",
         }]
 
     import itertools
@@ -363,11 +368,16 @@ def split_book_episode(
             "book_intro": part_intro,
             "recap": part_recap,
             "acts": part_acts,
+            "act_indices": list(range(start, end)),
             "closing": part_closing,
             "chapters": chapters,
             "spoken_chars": spoken,
             "estimated_minutes": estimate_part_minutes(spoken, cps),
             "split_after_act": end if part_index < len(bounds) - 2 else None,
+            "trimmed_dialogue": [],
+            "trimmed_chars": 0,
+            "needs_manual_review": False,
+            "trim_reason": "",
         })
     return parts
 
@@ -383,7 +393,278 @@ def split_episode_parts_summary(parts: list[dict]) -> list[dict]:
         "act_count": len(part["acts"]),
         "spoken_chars": part["spoken_chars"],
         "estimated_minutes": part["estimated_minutes"],
+        "trimmed_dialogue_count": len(part.get("trimmed_dialogue") or []),
+        "trimmed_chars": int(part.get("trimmed_chars") or 0),
+        "needs_manual_review": bool(part.get("needs_manual_review")),
+        "trim_reason": str(part.get("trim_reason") or ""),
     } for part in parts]
+
+
+# 對話層級裁切：只刪「整段」對白，絕不切斷句子中間。
+# 有來源事實標記的對白是關鍵論證，絕不刪：阿拉伯數字、年份／日期、
+# 標準與研究名稱（FIPS、Shor、secp256k1、NIST、Google Quantum、Reuters、
+# SEC、CME、Wiley、商業周刊）、中本聰／白皮書、布列敦／金本位、供給上限。
+_SOURCED_FACT_RE = re.compile(
+    r"[0-9]|FIPS|Shor|secp256k1|NIST|Google Quantum|Reuters|SEC|CME|Wiley|ETF|期貨|去中心化|私鑰"
+    r"|商業周刊|中本聰|白皮書|布列敦|金本位|供給上限|一九七一|二零零八|二千一百萬"
+)
+_SUMMARY_TURN_RE = re.compile(
+    r"^(所以|因此|換句話說|簡單說|完全正確|這就是|最後|結論|整理|框架|第一幕要帶走的|第二幕最後|第三幕的結論)"
+)
+_ASIDE_TURN_RE = re.compile(r"^(再補充|而手續費|而且企業買進|但這裡還有|現在來談)")
+_MIN_TURNS_PER_ACT_AFTER_TRIM = 6
+_MIN_CHARS_PER_ACT_AFTER_TRIM = 800
+
+
+def _is_sourced_fact_turn(text: str) -> bool:
+    return bool(_SOURCED_FACT_RE.search(str(text or "")))
+
+
+def _trim_candidate_tier(text: str, previous_text: str = "") -> int | None:
+    """可刪對白的分級：1 為幕內總結／回顧，2 為實務補充／旁支例子；其餘不可刪。
+
+    上一段以問號結尾時，本段是回答該問題的論證，不可刪（例如「固定供給
+    是不是代表價格一定上漲？」之後的「稀缺只是條件，不是保證」）。
+    """
+    text = str(text or "").strip()
+    if str(previous_text or "").strip().endswith(("？", "?")):
+        return None
+    if text.endswith(("？", "?")):
+        # 以提問收尾的對白是下一段論證的引子，刪了會讓回答無從接起。
+        return None
+    if _is_sourced_fact_turn(text):
+        return None
+    if _SUMMARY_TURN_RE.search(text):
+        return 1
+    if _ASIDE_TURN_RE.search(text):
+        return 2
+    return None
+
+
+def trim_part_to_minutes(
+    part: dict,
+    *,
+    target_minutes: int = BOOK_DEEP_DIVE_MAX_PART_MINUTES,
+    chars_per_second: float = BOOK_DEEP_DIVE_CHARS_PER_SECOND,
+) -> dict:
+    """把仍超過 20 分鐘的拆集部分，在幕內做對話層級裁切。
+
+    只整段刪除無來源事實標記的總結／旁支對白，切點永遠在段落邊界；
+    每幕至少保留 6 段對白與 800 字元。安全可刪的對白不夠時，不硬刪：
+    回傳原長度不變的 part，並標記 needs_manual_review 與原因，交人工確認。
+    """
+    import copy
+
+    trimmed = copy.deepcopy(part)
+    target_chars = int(target_minutes * 60 * float(chars_per_second))
+    spoken = int(trimmed.get("spoken_chars") or 0)
+    if spoken <= target_chars:
+        trimmed["needs_manual_review"] = False
+        trimmed["trim_reason"] = ""
+        return trimmed
+    excess = spoken - target_chars
+    candidates: list[tuple[int, int, int, int]] = []  # (tier, -chars, act_idx, turn_idx)
+    for act_idx, act in enumerate(trimmed.get("acts") or []):
+        dialogue = act.get("dialogue") or []
+        for turn_idx, turn in enumerate(dialogue):
+            previous_text = str(dialogue[turn_idx - 1].get("text") or "") if turn_idx > 0 else ""
+            tier = _trim_candidate_tier(str(turn.get("text") or ""), previous_text)
+            if tier is not None:
+                candidates.append((tier, -len(str(turn.get("text") or "")), act_idx, turn_idx))
+    candidates.sort()
+    act_turn_counts = [len(act.get("dialogue") or []) for act in trimmed.get("acts") or []]
+    act_char_counts = [
+        sum(len(str(t.get("text") or "")) for t in act.get("dialogue") or [])
+        for act in trimmed.get("acts") or []
+    ]
+    removed: list[dict] = []
+    removed_chars = 0
+    for _tier, neg_chars, act_idx, turn_idx in candidates:
+        if removed_chars >= excess:
+            break
+        chars = -neg_chars
+        if act_turn_counts[act_idx] - 1 < _MIN_TURNS_PER_ACT_AFTER_TRIM:
+            continue
+        if act_char_counts[act_idx] - chars < _MIN_CHARS_PER_ACT_AFTER_TRIM:
+            continue
+        removed.append({
+            "act_title": trimmed["acts"][act_idx]["title"],
+            "role": trimmed["acts"][act_idx]["dialogue"][turn_idx].get("role"),
+            "text": trimmed["acts"][act_idx]["dialogue"][turn_idx].get("text"),
+            "chars": chars,
+            "reason": "對話層級裁切：無來源事實標記的總結／旁支對白，整段刪除",
+        })
+        act_turn_counts[act_idx] -= 1
+        act_char_counts[act_idx] -= chars
+        removed_chars += chars
+    if removed_chars < excess:
+        trimmed["needs_manual_review"] = True
+        trimmed["trim_reason"] = (
+            f"對話層級裁切最多可安全刪除 {removed_chars} 字元，仍超過 {target_minutes} 分鐘目標 "
+            f"{excess - removed_chars} 字元（原長約 {trimmed['estimated_minutes']} 分鐘）；"
+            "剩餘對白皆含來源事實標記或低於每幕保留下限，保留原長度，請人工確認後再決定刪減或分拆。"
+        )
+        trimmed["trimmed_dialogue"] = []
+        trimmed["trimmed_chars"] = 0
+        return trimmed
+    remove_keys = {
+        (item["act_title"], item["text"])
+        for item in removed
+    }
+    for act in trimmed.get("acts") or []:
+        act["dialogue"] = [
+            turn for turn in act.get("dialogue") or []
+            if (act["title"], turn.get("text")) not in remove_keys
+        ]
+    trimmed["spoken_chars"] = spoken - removed_chars
+    trimmed["estimated_minutes"] = estimate_part_minutes(trimmed["spoken_chars"], chars_per_second)
+    trimmed["trimmed_dialogue"] = removed
+    trimmed["trimmed_chars"] = removed_chars
+    trimmed["needs_manual_review"] = False
+    trimmed["trim_reason"] = (
+        f"對話層級裁切 {len(removed)} 段、共 {removed_chars} 字元，"
+        f"由約 {estimate_part_minutes(spoken, chars_per_second)} 分鐘壓至 "
+        f"{trimmed['estimated_minutes']} 分鐘；刪除皆為無來源事實標記的總結／旁支對白，整段刪除、未切斷句子。"
+    )
+    return trimmed
+
+
+def apply_split_trim(parts: list[dict], research: dict | None = None) -> list[dict]:
+    """對拆集後的每一部分套用對話層級裁切；未超標的部分原樣回傳。"""
+    policy = (research or {}).get("editorial_policy") or {}
+    target = int(policy.get("split_at_minutes") or policy.get("target_minutes") or BOOK_DEEP_DIVE_MAX_PART_MINUTES)
+    cps = float(policy.get("estimated_chars_per_second") or BOOK_DEEP_DIVE_CHARS_PER_SECOND)
+    return [
+        trim_part_to_minutes(part, target_minutes=target, chars_per_second=cps)
+        for part in parts
+    ]
+
+
+def _episode_visuals(episode_id: str) -> dict[int, tuple[str, str]]:
+    """每幕的視覺查詢與版式：EP02／EP03 有專屬對照，其餘用預設 VISUALS。"""
+    episode_visuals = {
+        "crypto_politics": (
+            ("gold standard Bretton Woods 1971 US dollar currency history Federal Reserve archival footage", "timeline_steps"),
+            ("bitcoin mining data center blockchain nodes cryptographic hash quantum computing laboratory", "process_flow"),
+            ("Wall Street institutional investors financial research asset management bitcoin custody trading floor", "comparison"),
+            ("gold bullion bitcoin ethereum digital asset market volatility energy mining", "evidence"),
+            ("bitcoin hardware wallet self custody spot bitcoin ETF futures brokerage trading", "process_flow"),
+            ("post quantum cryptography NIST cybersecurity research long term investing risk management", "timeline_steps"),
+        ),
+        "book-4c76b6c24fee": (
+            ("institutional crypto capital asset managers regulated custody compliance financial market structure", "comparison"),
+            ("spot bitcoin exchange traded product ETF shares brokerage custody creation redemption", "process_flow"),
+            ("stablecoin dollar reserves treasury bills issuer redemption cross border payment network", "evidence"),
+            ("real world asset tokenization government bonds real estate legal ownership custody blockchain", "process_flow"),
+            ("crypto investment research framework token supply unlock revenue network usage governance", "evidence"),
+            ("post quantum cryptography blockchain security migration risk long term investment discipline", "timeline_steps"),
+        ),
+    }
+    selected = episode_visuals.get(str(episode_id) or "")
+    return {index: selected[index] for index in range(len(selected))} if selected else {}
+
+
+def build_part_script_text(part: dict) -> str:
+    """把拆集後的某一部分還原成與原稿同格式的逐字稿文字。
+
+    僅供該部分的渲染工作區使用（CHATGPT.TXT）：第一部分含原開場與書本簡介，
+    之後的部分以【上集回顧】開場；每部分都有自己的【結尾】，不跨集接續。
+    """
+    lines = [f"主題：{part['part_title']}"]
+    lines.append("")
+    lines.append("【開場】")
+    for turn in part.get("opening") or []:
+        lines.append(f"主持人{'A' if turn.get('role') == '男' else 'B'}：{turn.get('text')}")
+    if part.get("book_intro"):
+        lines.append("")
+        lines.append("【書本簡介】")
+        for turn in part["book_intro"]:
+            lines.append(f"主持人{'A' if turn.get('role') == '男' else 'B'}：{turn.get('text')}")
+    for act in part.get("acts") or []:
+        lines.append("")
+        lines.append(act["title"])
+        for turn in act.get("dialogue") or []:
+            lines.append(f"主持人{'A' if turn.get('role') == '男' else 'B'}：{turn.get('text')}")
+    lines.append("")
+    lines.append("【結尾】")
+    for turn in part.get("closing") or []:
+        lines.append(f"主持人{'A' if turn.get('role') == '男' else 'B'}：{turn.get('text')}")
+    lines.append("")
+    lines.append("【研究來源與資料使用說明】")
+    return "\n".join(lines) + "\n"
+
+
+def build_part_package(part: dict, research: dict, *, episode_number: int) -> dict:
+    """為拆集後的某一部分建構共用渲染引擎用的 package。
+
+    投影片只含該部分的章節：第一部分為「書本簡介」＋該部分各幕，
+    之後的部分為「上集回顧」＋該部分各幕；標題、章節與口播皆以該部分為準，
+    不把全集六幕塞進單一 package。
+    """
+    book = (research or {}).get("book") or {}
+    book_title = str(book.get("title_zh") or part.get("part_title") or "")
+    suffix = str(part.get("title_suffix") or "")
+    part_title = str(part.get("part_title") or book_title)
+    episode_id = str(part.get("episode_id") or research.get("episode_id") or EPISODE_ID)
+    visuals = _episode_visuals(episode_id)
+    if part.get("book_intro"):
+        slides = [{
+            "big": "書本簡介", "chapter_title": "書本簡介",
+            "lines": [book_title, "作者、出版背景、內容主軸與閱讀價值"],
+            "layout": "evidence", "visual_type": "broll", "composition": "side_panel",
+            "visual_query": "book cover close up author book publishing literary nonfiction reading desk",
+            "motion": "slow_zoom_in", "source_sections": ["書本簡介"], "dialogue": part["book_intro"],
+        }]
+    else:
+        slides = [{
+            "big": "上集回顧", "chapter_title": "上集回顧",
+            "lines": ["上一集停點", "本集從哪裡繼續"],
+            "layout": "evidence", "visual_type": "broll", "composition": "side_panel",
+            "visual_query": "book cover close up author book publishing literary nonfiction reading desk",
+            "motion": "slow_zoom_in", "source_sections": ["上集回顧"], "dialogue": part.get("recap") or part.get("opening") or [],
+        }]
+    for local_index, act in enumerate(part.get("acts") or []):
+        global_index = (part.get("act_indices") or [local_index])[local_index]
+        query, layout = visuals.get(global_index, VISUALS[global_index])
+        title = re.sub(r"^第[一二三四五六七八九十百零〇\d]+幕[：:]\s*", "", act["title"])
+        key_points = derive_key_points(
+            [str(turn.get("text") or "") for turn in act.get("dialogue") or []],
+            title=title, count=3, max_chars=28,
+        )
+        slides.append({
+            "big": title[:32],
+            "chapter_title": title,
+            "lines": key_points if len(key_points) >= 2 else [title, "書中敘事 × 歷史脈絡 × 今日延伸"],
+            "layout": layout,
+            "visual_type": "broll",
+            "composition": "side_panel",
+            "visual_query": query,
+            "motion": "slow_zoom_in" if local_index % 2 == 0 else "pan_left",
+            "source_sections": [act["title"]],
+            "dialogue": act["dialogue"],
+        })
+    story = {
+        "topic_title": part_title[:40],
+        "topic_summary": str(book.get("editorial_focus") or f"從《{book_title}》出發，理解加密產業、金融制度與全球監管的交會。"),
+        "broll_keywords": f"{book_title} Bitcoin Ethereum cryptocurrency finance regulation",
+        "yt_title": f"好書深潛 EP{episode_number}｜{book_title}（{suffix}）" if suffix else f"好書深潛 EP{episode_number}｜{book_title}",
+        "opening": part.get("opening") or [],
+        "closing_title": f"讀完《{book_title}》，今天應該帶走什麼？",
+        "closing": part.get("closing") or [],
+        "slides": slides,
+    }
+    digest = hashlib.sha256(build_part_script_text(part).encode("utf-8")).hexdigest()
+    return {
+        "schema_version": 1,
+        "episode_id": episode_id,
+        "part_number": int(part.get("part_number") or 1),
+        "total_parts": int(part.get("total_parts") or 1),
+        "title_suffix": suffix,
+        "part_title": part_title,
+        "prepared_by": "Book Deep Dive preflight (split part)",
+        "source": {"file": "CHATGPT.TXT", "sha256": digest},
+        "story": story,
+    }
 
 
 def _validate_research(research: dict) -> dict:
@@ -452,25 +733,8 @@ def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
         "motion": "slow_zoom_in", "source_sections": ["書本簡介"], "dialogue": book_intro,
     }]
     episode_id = str(research.get("episode_id") or EPISODE_ID)
-    episode_visuals = {
-        "crypto_politics": (
-            ("gold standard Bretton Woods 1971 US dollar currency history Federal Reserve archival footage", "timeline_steps"),
-            ("bitcoin mining data center blockchain nodes cryptographic hash quantum computing laboratory", "process_flow"),
-            ("Wall Street institutional investors financial research asset management bitcoin custody trading floor", "comparison"),
-            ("gold bullion bitcoin ethereum digital asset market volatility energy mining", "evidence"),
-            ("bitcoin hardware wallet self custody spot bitcoin ETF futures brokerage trading", "process_flow"),
-            ("post quantum cryptography NIST cybersecurity research long term investing risk management", "timeline_steps"),
-        ),
-        "book-4c76b6c24fee": (
-            ("institutional crypto capital asset managers regulated custody compliance financial market structure", "comparison"),
-            ("spot bitcoin exchange traded product ETF shares brokerage custody creation redemption", "process_flow"),
-            ("stablecoin dollar reserves treasury bills issuer redemption cross border payment network", "evidence"),
-            ("real world asset tokenization government bonds real estate legal ownership custody blockchain", "process_flow"),
-            ("crypto investment research framework token supply unlock revenue network usage governance", "evidence"),
-            ("post quantum cryptography blockchain security migration risk long term investment discipline", "timeline_steps"),
-        ),
-    }
-    selected_visuals = episode_visuals.get(episode_id)
+    visuals_map = _episode_visuals(episode_id)
+    selected_visuals = tuple(visuals_map[index] for index in range(6)) if visuals_map else None
     for index, act in enumerate(acts):
         query, layout = selected_visuals[index] if selected_visuals else VISUALS[index]
         title = re.sub(r"^第[一二三四五六七八九十百零〇\d]+幕[：:]\s*", "", act["title"])
@@ -617,7 +881,9 @@ def prepare() -> tuple[dict, dict]:
     package, report = _build_package(script_text, research)
     # 超過 20 分鐘目標的腳本走拆集邏輯：preflight 即產出上下集計畫，
     # 每集 15–20 分鐘、各有完整開頭收尾；不拆的集數維持單集。
-    split_parts = split_book_episode(script_text, research)
+    # 拆完仍超過 20 分鐘的部分，再做對話層級裁切；安全可刪的不夠時
+    # 保留原長度並標記 needs_manual_review，不偷偷超標。
+    split_parts = apply_split_trim(split_book_episode(script_text, research), research)
     report["split_required"] = len(split_parts) > 1
     report["split_parts"] = split_episode_parts_summary(split_parts)
     if len(split_parts) > 1:
@@ -1038,8 +1304,9 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
     book = research.get("book") or {}
     from scripts.book_deep_dive_catalog import episode_number as catalog_episode_number
     episode_number = catalog_episode_number(str(report.get("episode_id")))
+    part_title = str(package.get("part_title") or "")
     metadata_lines = [
-        f"好書深潛 EP{episode_number}｜{book.get('title_zh') or report.get('topic')}",
+        f"好書深潛 EP{episode_number}｜{part_title or book.get('title_zh') or report.get('topic')}",
         f"原著：{book.get('title_original') or ''}",
         f"作者：{book.get('author') or ''}",
         f"出版社：{book.get('publisher') or ''}｜出版日期：{book.get('publication_date') or ''}",
@@ -1072,6 +1339,9 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
     qa = {
         "status": "passed" if broll_quality["status"] == "passed" else "review_required",
         "episode_id": report.get("episode_id"),
+        "part_number": package.get("part_number"),
+        "total_parts": package.get("total_parts"),
+        "part_title": package.get("part_title"),
         "target_minutes": int(report.get("target_minutes") or 20),
         "accepted_duration_minutes": report.get("accepted_duration_minutes") or [10, None],
         "estimated_duration": report.get("duration_estimate"),
@@ -1196,11 +1466,17 @@ def _shared_renderer_contract(research: dict) -> dict:
     return values
 
 
-def render() -> dict:
-    package, report = prepare()
+def _render_single_part(report: dict) -> dict:
+    """用共用 Mini Story 引擎渲染一個部分。
+
+    呼叫前呼叫端須先把模組全域 OUTPUT_DIR、SCRIPT_PATH、PACKAGE_PATH
+    指到該部分的輸出目錄與稿件／package 檔（單集時即為全集目錄與原檔，
+    行為與舊版 render() 完全相同）；渲染完畢由呼叫端還原。
+    """
     if OUTPUT_DIR.exists():
         shutil.rmtree(OUTPUT_DIR)
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    package = _read_json(PACKAGE_PATH)
     with tempfile.TemporaryDirectory(prefix=".book_deep_dive_", dir=str(ROOT)) as temp:
         workspace = Path(temp)
         _copy_root_into_workspace(workspace)
@@ -1294,6 +1570,90 @@ def render() -> dict:
     return qa
 
 
+def render() -> dict:
+    """依拆集計畫逐部分渲染：單集維持舊行為（輸出在全集目錄）；
+    超過 20 分鐘的集數按（上）／（下）分開渲染，每部分有自己的標題、
+    章節、package 與 manifest，輸出在 book_deep_dive_output/<episode>/part-<n>/。
+    拆完仍超過 20 分鐘的部分照樣渲染出預覽片供人工確認，但 manifest
+    標記 needs_manual_review，publish() 不會直接發佈它。
+    """
+    global OUTPUT_DIR, SCRIPT_PATH, PACKAGE_PATH
+    _package, report = prepare()
+    script_text = SCRIPT_PATH.read_text(encoding="utf-8-sig")
+    research = _read_json(RESEARCH_PATH)
+    parts = apply_split_trim(split_book_episode(script_text, research), research)
+    base_output_dir = OUTPUT_DIR
+    base_script_path = SCRIPT_PATH
+    base_package_path = PACKAGE_PATH
+    if base_output_dir.exists():
+        shutil.rmtree(base_output_dir)
+    base_output_dir.mkdir(parents=True, exist_ok=True)
+    from scripts.book_deep_dive_catalog import episode_number as catalog_episode_number
+    episode_number = catalog_episode_number(EPISODE_ID)
+    results: list[dict] = []
+    try:
+        for part in parts:
+            split = len(parts) > 1
+            part_output_dir = base_output_dir / f"part-{part['part_number']}" if split else base_output_dir
+            if split:
+                part_script_path = base_output_dir / f"part-{part['part_number']}-script.txt"
+                part_package_path = base_output_dir / f"part-{part['part_number']}-package.json"
+                part_script_path.write_text(build_part_script_text(part), encoding="utf-8")
+                part_package_path.write_text(
+                    json.dumps(build_part_package(part, research, episode_number=episode_number), ensure_ascii=False, indent=2) + "\n",
+                    encoding="utf-8",
+                )
+                OUTPUT_DIR, SCRIPT_PATH, PACKAGE_PATH = part_output_dir, part_script_path, part_package_path
+            else:
+                OUTPUT_DIR, SCRIPT_PATH, PACKAGE_PATH = base_output_dir, base_script_path, base_package_path
+            print(
+                f"[Book Deep Dive Render] 第 {part['part_number']}/{part['total_parts']} 部分："
+                f"{part['part_title']}（約 {part['estimated_minutes']} 分鐘）"
+                + ("；仍超過 20 分鐘，需人工確認" if part.get("needs_manual_review") else "")
+            )
+            qa = _render_single_part(report)
+            manifest = {
+                "episode_id": EPISODE_ID,
+                "part_number": part["part_number"],
+                "total_parts": part["total_parts"],
+                "title_suffix": part["title_suffix"],
+                "part_title": part["part_title"],
+                "chapters": list(part["chapters"]),
+                "act_titles": [act["title"] for act in part["acts"]],
+                "spoken_chars": part["spoken_chars"],
+                "estimated_minutes": part["estimated_minutes"],
+                "trimmed_dialogue_count": len(part.get("trimmed_dialogue") or []),
+                "trimmed_chars": int(part.get("trimmed_chars") or 0),
+                "trim_reason": str(part.get("trim_reason") or ""),
+                "needs_manual_review": bool(part.get("needs_manual_review")),
+                "qa_status": qa.get("status"),
+                "duration_minutes": qa.get("duration_minutes"),
+                "video_file": qa.get("video_file"),
+                "subtitle_file": qa.get("subtitle_file"),
+                "output_dir": str(part_output_dir.relative_to(ROOT)),
+            }
+            (part_output_dir / "BOOK_DEEP_DIVE_PART_MANIFEST.json").write_text(
+                json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            )
+            results.append(manifest)
+    finally:
+        OUTPUT_DIR, SCRIPT_PATH, PACKAGE_PATH = base_output_dir, base_script_path, base_package_path
+    over_limit = [item for item in results if item["needs_manual_review"]]
+    if over_limit:
+        print(
+            "[Book Deep Dive Render] 以下部分拆完仍超過 20 分鐘，已渲染預覽片但標記待人工確認，"
+            "publish() 不會直接發佈："
+            + "、".join(item["part_title"] for item in over_limit)
+        )
+    return {
+        "episode_id": EPISODE_ID,
+        "split_required": len(parts) > 1,
+        "parts": results,
+        "over_limit_parts": [item["part_title"] for item in over_limit],
+        "output_dir": str(base_output_dir.relative_to(ROOT)),
+    }
+
+
 PUBLISH_LOG_PATH = ROOT / "book_deep_dive_publish_log.json"
 PUBLISH_MIN_INTERVAL_DAYS = 7
 
@@ -1375,6 +1735,9 @@ def record_publish(
     result: dict | None = None,
     now: datetime | None = None,
     log_path: Path | str | None = None,
+    *,
+    part_number: int | None = None,
+    part_title: str | None = None,
 ) -> dict:
     """成功發佈後寫入發佈時間記錄（輕量 JSON，不寫進 history_db）。"""
     path = Path(log_path) if log_path else PUBLISH_LOG_PATH
@@ -1384,6 +1747,8 @@ def record_publish(
         current = current.replace(tzinfo=timezone.utc)
     entry = {
         "episode_id": str(episode_id),
+        "part_number": part_number,
+        "part_title": part_title,
         "published_at": current.isoformat(timespec="seconds"),
         "video_id": str((result or {}).get("video_id") or (result or {}).get("main_video_id") or ""),
         "status": "published",
@@ -1399,15 +1764,32 @@ def record_publish(
     return entry
 
 
-def publish() -> dict:
-    if os.environ.get("TEST_MODE", "true").strip().lower() == "true":
-        raise RuntimeError("TEST_MODE=true 禁止 YouTube 上傳")
-    if os.environ.get("ENABLE_YOUTUBE_UPLOAD", "false").strip().lower() != "true":
-        raise RuntimeError("必須明確設定 ENABLE_YOUTUBE_UPLOAD=true")
-    qa_path = OUTPUT_DIR / "BOOK_DEEP_DIVE_QA.json"
-    visual_path = OUTPUT_DIR / "visual_quality_2_report.json"
+def _publish_one_part(part: dict, part_output_dir: Path, youtube, research: dict, episode_number: int) -> dict:
+    """發佈拆集後的某一部分：各自的影片、標題、章節與 manifest。
+
+    拆完仍超過 20 分鐘（needs_manual_review）的部分不發佈，只寫預覽標記、
+    回傳 preview_only_manual_review，等待人工確認。
+    """
+    part_title = str(part.get("part_title") or "")
+    suffix = str(part.get("title_suffix") or "")
+    qa_path = part_output_dir / "BOOK_DEEP_DIVE_QA.json"
+    visual_path = part_output_dir / "visual_quality_2_report.json"
+    if part.get("needs_manual_review"):
+        marker = {
+            "status": "preview_only_manual_review",
+            "episode_id": EPISODE_ID,
+            "part_number": part.get("part_number"),
+            "part_title": part_title,
+            "reason": str(part.get("trim_reason") or "拆集後仍超過 20 分鐘，需人工確認才可發佈。"),
+            "estimated_minutes": part.get("estimated_minutes"),
+        }
+        (part_output_dir / "BOOK_DEEP_DIVE_PREVIEW_ONLY.json").write_text(
+            json.dumps(marker, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        print(f"[Book Deep Dive Publish] {part_title} 拆完仍超過 20 分鐘，只存預覽，不發佈 YouTube。")
+        return marker
     if not qa_path.is_file() or not visual_path.is_file():
-        raise RuntimeError("缺少影片或視覺 QA 報告，禁止發布")
+        raise RuntimeError(f"缺少影片或視覺 QA 報告，禁止發布：{part_title}")
     qa = _read_json(qa_path)
     visual = _read_json(visual_path)
     manual_visual = qa.get("manual_visual_quality") or {}
@@ -1415,49 +1797,24 @@ def publish() -> dict:
         raise RuntimeError("人工指定素材未通過成片時間軸驗收，禁止發布")
     if qa.get("status") != "passed" or visual.get("status") != "passed":
         raise RuntimeError("影片 QA 或 Visual Quality 2.0 未通過，禁止發布")
-    # 發佈間隔檢查：做完先存預覽 Release、隔週再發下一集，不要同一天連發。
-    # 7 天內已有 Book Deep Dive 發佈時，本次只存預覽標記、不上傳 YouTube。
-    interval = check_publish_interval()
-    if not interval["allowed"]:
-        preview_only = {
-            "status": "preview_only",
-            "episode_id": EPISODE_ID,
-            "reason": interval["reason"],
-            "last_published_at": interval["last_published_at"],
-            "next_allowed_at": interval["next_allowed_at"],
-            "min_interval_days": interval["min_interval_days"],
-        }
-        OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-        (OUTPUT_DIR / "BOOK_DEEP_DIVE_PREVIEW_ONLY.json").write_text(
-            json.dumps(preview_only, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-        )
-        print(f"[Book Deep Dive Publish] {interval['reason']}本次只存預覽，不發佈 YouTube。")
-        return preview_only
-    print(f"[Book Deep Dive Publish] {interval['reason']}")
-    video = OUTPUT_DIR / "book_deep_dive_main.mp4"
-    thumb = OUTPUT_DIR / "book_deep_dive_thumb.jpg"
-    subtitles = OUTPUT_DIR / "book_deep_dive_subs.ass"
-    short_video = OUTPUT_DIR / "book_deep_dive_short.mp4"
+    video = part_output_dir / "book_deep_dive_main.mp4"
+    thumb = part_output_dir / "book_deep_dive_thumb.jpg"
+    subtitles = part_output_dir / "book_deep_dive_subs.ass"
     for path in (video, thumb, subtitles):
         if not path.is_file() or path.stat().st_size == 0:
             raise RuntimeError(f"發布素材不存在或為空：{path.name}")
-    metadata = OUTPUT_DIR / "BOOK_DEEP_DIVE_METADATA.txt"
+    metadata = part_output_dir / "BOOK_DEEP_DIVE_METADATA.txt"
     description = metadata.read_text(encoding="utf-8") if metadata.is_file() else ""
-    from youtube_uploader import build_youtube_client, upload_episode_outputs
-
-    youtube = build_youtube_client(default=True)
-    if youtube is None:
-        raise RuntimeError("YouTube 用戶端未建立，停止發布")
-    research = _read_json(RESEARCH_PATH)
     book = research.get("book") or {}
-    from scripts.book_deep_dive_catalog import episode_number as catalog_episode_number
-    episode_number = catalog_episode_number(EPISODE_ID)
     episode_title = str(book.get("title_zh") or "好書深潛")
+    main_title = f"好書深潛 EP{episode_number}｜{episode_title}（{suffix}）" if suffix else f"好書深潛 EP{episode_number}｜{episode_title}"
+    from youtube_uploader import upload_episode_outputs
+
     result = upload_episode_outputs(
         youtube,
         main_video_path=str(video),
         thumb_path=str(thumb),
-        main_title=f"好書深潛 EP{episode_number}｜{episode_title}",
+        main_title=main_title,
         main_description=description,
         tags=["好書深潛", episode_title, str(book.get("title_original") or ""), "比特幣", "以太坊", "穩定幣", "幣看深潛"],
         show_dca=False,
@@ -1465,8 +1822,8 @@ def publish() -> dict:
         btc_pct=0.0,
         fng_num=None,
         is_test=False,
-        short_video_path=str(OUTPUT_DIR / "book_deep_dive_short.mp4") if (OUTPUT_DIR / "book_deep_dive_short.mp4").is_file() else None,
-        short_title=f"好書深潛 EP{episode_number}｜{episode_title} #Shorts",
+        short_video_path=str(part_output_dir / "book_deep_dive_short.mp4") if (part_output_dir / "book_deep_dive_short.mp4").is_file() else None,
+        short_title=f"{main_title} #Shorts",
         today_str=datetime.now().strftime("%Y%m%d"),
         short_description=(f"📚 想看完整內容，請觀看本頻道《幣看深潛》EP{episode_number} 正片。\n▶️ 完整正片：{{main_video_url}}\n\n本影片為好書分享與評論，非投資建議。\n#Shorts #好書深潛 #比特幣 #幣看深潛"),
         short_asset="好書深潛 Shorts",
@@ -1476,11 +1833,73 @@ def publish() -> dict:
         main_asset="好書深潛主片",
         main_thumbnail_asset="好書深潛封面",
     )
-    (OUTPUT_DIR / "BOOK_DEEP_DIVE_UPLOAD_RESULT.json").write_text(
+    (part_output_dir / "BOOK_DEEP_DIVE_UPLOAD_RESULT.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    record_publish(EPISODE_ID, result if isinstance(result, dict) else {})
-    return result
+    record_publish(
+        EPISODE_ID, result if isinstance(result, dict) else {},
+        part_number=part.get("part_number"), part_title=part_title,
+    )
+    return {
+        "status": "published",
+        "episode_id": EPISODE_ID,
+        "part_number": part.get("part_number"),
+        "part_title": part_title,
+        "video_id": str((result or {}).get("video_id") or (result or {}).get("main_video_id") or ""),
+    }
+
+
+def publish() -> dict:
+    if os.environ.get("TEST_MODE", "true").strip().lower() == "true":
+        raise RuntimeError("TEST_MODE=true 禁止 YouTube 上傳")
+    if os.environ.get("ENABLE_YOUTUBE_UPLOAD", "false").strip().lower() != "true":
+        raise RuntimeError("必須明確設定 ENABLE_YOUTUBE_UPLOAD=true")
+    precheck = _read_json(PRECHECK_PATH) if PRECHECK_PATH.is_file() else {}
+    split_parts = precheck.get("split_parts") or [{
+        "part_number": 1, "total_parts": 1, "title_suffix": "",
+        "part_title": str(precheck.get("topic") or EPISODE_ID),
+        "needs_manual_review": False, "trim_reason": "",
+        "estimated_minutes": precheck.get("target_minutes"),
+    }]
+    split = len(split_parts) > 1
+    # 發佈間隔檢查：做完先存預覽 Release、隔週再發下一集，不要同一天連發。
+    # 7 天內已有 Book Deep Dive 發佈時，本次只存預覽標記、不上傳 YouTube。
+    interval = check_publish_interval()
+    if not interval["allowed"]:
+        preview_parts = []
+        for part in split_parts:
+            part_output_dir = OUTPUT_DIR / f"part-{part['part_number']}" if split else OUTPUT_DIR
+            preview_only = {
+                "status": "preview_only",
+                "episode_id": EPISODE_ID,
+                "part_number": part.get("part_number"),
+                "part_title": part.get("part_title"),
+                "reason": interval["reason"],
+                "last_published_at": interval["last_published_at"],
+                "next_allowed_at": interval["next_allowed_at"],
+                "min_interval_days": interval["min_interval_days"],
+            }
+            part_output_dir.mkdir(parents=True, exist_ok=True)
+            (part_output_dir / "BOOK_DEEP_DIVE_PREVIEW_ONLY.json").write_text(
+                json.dumps(preview_only, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            )
+            preview_parts.append(preview_only)
+        print(f"[Book Deep Dive Publish] {interval['reason']}本次只存預覽，不發佈 YouTube。")
+        return {"status": "preview_only", "episode_id": EPISODE_ID, "parts": preview_parts}
+    print(f"[Book Deep Dive Publish] {interval['reason']}")
+    from youtube_uploader import build_youtube_client
+
+    youtube = build_youtube_client(default=True)
+    if youtube is None:
+        raise RuntimeError("YouTube 用戶端未建立，停止發布")
+    research = _read_json(RESEARCH_PATH)
+    from scripts.book_deep_dive_catalog import episode_number as catalog_episode_number
+    episode_number = catalog_episode_number(EPISODE_ID)
+    results = []
+    for part in split_parts:
+        part_output_dir = OUTPUT_DIR / f"part-{part['part_number']}" if split else OUTPUT_DIR
+        results.append(_publish_one_part(part, part_output_dir, youtube, research, episode_number))
+    return {"status": "published", "episode_id": EPISODE_ID, "parts": results}
 
 
 def main() -> int:
@@ -1506,7 +1925,7 @@ def main() -> int:
     if args.split_plan:
         script_text = SCRIPT_PATH.read_text(encoding="utf-8-sig")
         research = _read_json(RESEARCH_PATH)
-        parts = split_book_episode(script_text, research)
+        parts = apply_split_trim(split_book_episode(script_text, research), research)
         print(json.dumps({
             "episode_id": EPISODE_ID,
             "target_minutes": int((research.get("editorial_policy") or {}).get("target_minutes") or DEFAULT_TARGET_MINUTES),
