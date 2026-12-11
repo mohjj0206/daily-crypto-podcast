@@ -56,7 +56,7 @@ from media.branding import (
     create_topic_bridge_video,
     prepare_intro_audio,
     probe_video_frame_count,
-    render_intro_video,
+    render_intro_with_hook_card,
     create_short_outro_video,
     normalize_short_audio_for_concat,
 )
@@ -784,17 +784,35 @@ def render_main_story(story, production_core=None):
         MAIN_W, MAIN_H, intro_animation_duration, FPS, source_frame_count
     )
     print(f"[Mini Story Intro] contain safe area: {intro_geometry}")
-    render_intro_video(
-        ["-loop", "1", "-framerate", str(FPS), "-i", "intro_frame.png", "-i", "info.mp4"],
-        intro_filter, "output", "intro.mp4",
-        duration=intro_animation_duration, fps=FPS,
-        crf=media_engine.VIDEO_CRF, preset="medium",
-    )
+    # 開頭 Hook：與每日晨報同一做法，片頭前 3 秒是本集主題鉤子卡，之後才接
+    # 品牌動畫；總片頭長度不變，下游音訊與字幕錨點不用改。鉤子句取自草稿開場
+    # 第一幕的大標（MVRV：先分清楚：MVRV 是溫度計，不是水晶球）。
     topic_title = (
         (pages[0].get("big") if pages and isinstance(pages[0], dict) else "")
         or story.get("topic_title")
         or story.get("title")
         or "本集核心議題"
+    )
+    hook_title = (
+        (pages[0].get("big") if pages and isinstance(pages[0], dict) else "")
+        or topic_title
+    )
+    hook_stat = (
+        story.get("topic_title") or story.get("title") or ""
+    )
+    render_intro_with_hook_card(
+        width=MAIN_W, height=MAIN_H,
+        get_system_font_path=media_engine.get_system_font_path,
+        hook_title=hook_title,
+        stat_line=hook_stat,
+        intro_input_args=[
+            "-loop", "1", "-framerate", str(FPS),
+            "-i", "intro_frame.png", "-i", "info.mp4",
+        ],
+        intro_filter=intro_filter,
+        duration=intro_animation_duration, fps=FPS,
+        crf=media_engine.VIDEO_CRF, preset="medium",
+        reporting_line="以太喵 × 比特汪｜整理公開研究與數據，不構成投資建議",
     )
     create_topic_bridge_video(
         topic_title,
@@ -1878,7 +1896,7 @@ def create_thumbnail(story, production_core=None):
         big_y += big_line_height
 
     title_font, title_lines = fit_thumbnail_text(
-        topic, font_path, draw, max_width=safe_width, max_height=max(120, 650 - max(300, big_y + 28)),
+        topic, font_path, draw, max_width=safe_width, max_height=max(120, 540 - max(300, big_y + 28)),
         preferred_size=78, min_size=30,
     )
     title_line_height = max(title_font.size, int(title_font.size * 1.16))
@@ -1889,6 +1907,27 @@ def create_thumbnail(story, production_core=None):
             line, fill="#ffffff", font=title_font,
         )
         title_y += title_line_height
+    # 封面固定放貓狗主持人頭像（每日封面同一做法）：左右下角圓形頭像，
+    # 標題區已收在 540 上方，不會壓到頭像。
+    from PIL import ImageOps
+    avatar_size = 150
+    avatar_y = H - avatar_size - 24
+    for avatar_path, avatar_x in (
+        ("cat_single.png", 24),
+        ("dog_single.png", W - avatar_size - 24),
+    ):
+        if not os.path.isfile(avatar_path):
+            continue
+        with Image.open(avatar_path) as source:
+            avatar = ImageOps.fit(source.convert("RGBA"), (avatar_size, avatar_size))
+        mask = Image.new("L", (avatar_size, avatar_size), 0)
+        ImageDraw.Draw(mask).ellipse((0, 0, avatar_size - 1, avatar_size - 1), fill=255)
+        avatar.putalpha(mask)
+        image.paste(avatar, (avatar_x, avatar_y), avatar)
+        draw.ellipse(
+            (avatar_x, avatar_y, avatar_x + avatar_size - 1, avatar_y + avatar_size - 1),
+            outline="#fbbf24", width=4,
+        )
     image.save("story_thumb.jpg", "JPEG", quality=92)
 # ── Shorts 直式精華（9:16） ──────────────────────────────
 def _short_display_html(text, max_units, max_lines):
