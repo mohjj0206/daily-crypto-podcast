@@ -88,6 +88,30 @@ jobs:
           PY
           )"
           echo "episode_id=$episode_id" >> "$GITHUB_OUTPUT"
+          # 片長驗收下限由每集 editorial_policy 決定；目標片長不等於最低驗收線。
+          SELECTED_EPISODE_ID="$episode_id" python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          episode_id = os.environ["SELECTED_EPISODE_ID"]
+          research = json.loads(
+              (Path("episodes") / episode_id / "BOOK_DEEP_DIVE_RESEARCH.json").read_text(encoding="utf-8")
+          )
+          policy = research.get("editorial_policy") or {}
+          accepted = policy.get("accepted_duration_minutes") or {}
+          minimum_minutes = float(accepted.get("min", 10))
+          branding_seconds = float(policy.get("branding_seconds_reserved", 31.5))
+          minimum_duration_seconds = minimum_minutes * 60
+          minimum_speech_seconds = max(0, minimum_duration_seconds - branding_seconds)
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"min_duration_seconds={minimum_duration_seconds:g}\n")
+              output.write(f"min_speech_seconds={minimum_speech_seconds:g}\n")
+          print(
+              f"Duration acceptance: minimum {minimum_minutes:g} minutes; "
+              "no maximum unless explicitly configured."
+          )
+          PY
           echo "Selected episode: $SELECTED_EPISODE -> $episode_id"
           test -d "episodes/$episode_id"
 
@@ -133,8 +157,8 @@ jobs:
           BOOK_DEEP_DIVE_EPISODE_ID: ${{ steps.resolve_episode.outputs.episode_id }}
           BOOK_DEEP_DIVE_TARGET_MINUTES: ${{ inputs.target_minutes }}
           BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS: ${{ inputs.target_minutes == '40' && '2400' || '1200' }}
-          BOOK_DEEP_DIVE_MIN_DURATION_SECONDS: ${{ inputs.target_minutes == '40' && '2160' || '600' }}
-          BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS: ${{ inputs.target_minutes == '40' && '2128.5' || '568.5' }}
+          BOOK_DEEP_DIVE_MIN_DURATION_SECONDS: ${{ steps.resolve_episode.outputs.min_duration_seconds }}
+          BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS: ${{ steps.resolve_episode.outputs.min_speech_seconds }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
@@ -149,8 +173,8 @@ jobs:
           ENABLE_YOUTUBE_UPLOAD: 'false'
           BOOK_DEEP_DIVE_TARGET_MINUTES: ${{ inputs.target_minutes }}
           BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS: ${{ inputs.target_minutes == '40' && '2400' || '1200' }}
-          BOOK_DEEP_DIVE_MIN_DURATION_SECONDS: ${{ inputs.target_minutes == '40' && '2160' || '600' }}
-          BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS: ${{ inputs.target_minutes == '40' && '2128.5' || '568.5' }}
+          BOOK_DEEP_DIVE_MIN_DURATION_SECONDS: ${{ steps.resolve_episode.outputs.min_duration_seconds }}
+          BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS: ${{ steps.resolve_episode.outputs.min_speech_seconds }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}

@@ -62,6 +62,24 @@ class BookDeepDiveDurationTests(unittest.TestCase):
         finally:
             book_deep_dive.configure_episode(original_id)
 
+    def test_forty_minute_target_keeps_ten_minute_minimum_and_no_upper_limit(self):
+        # 即使 40 分鐘只是目標，超過 10 分鐘就必須通過最低片長驗收。
+        long_enough_script = BASE + "\n主持人 A：" + ("補充分析。" * 600) + "\n"
+        _, report = prepare_duration_script(
+            long_enough_script, {},
+            min_final_seconds=600,
+            target_final_seconds=2400,
+            max_final_seconds=None,
+            max_attempts=0,
+            chars_per_second=5.85,
+        )
+        self.assertEqual(report["status"], "passed")
+        self.assertEqual(report["accepted_final_minutes"], [10, None])
+        self.assertIsNone(report["hard_max_final_minutes"])
+        self.assertTrue(report["soft_target_warning"])
+        self.assertGreaterEqual(report["estimated_final_minutes"], 10)
+        self.assertLess(report["estimated_final_minutes"], 40)
+
     def test_estimate_uses_actual_configured_rate(self):
         self.assertAlmostEqual(estimate_speech_seconds(5850, 5.85), 1000)
 
