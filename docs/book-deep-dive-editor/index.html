@@ -578,7 +578,8 @@ function initVisualWorkspace(){
  const panel=$("settingsPanel");$("detailDialog").append(panel);
  $("visualBackHome").onclick=()=>renderVisualEpisodeOverview();
  $("visualRefresh").onclick=()=>loadSelectedEpisode().catch(e=>setStatus("重新載入失敗："+e.message,true));
- $("visualAutoCurate").onclick=()=>dispatchAutoCuration().catch(e=>setStatus(e.message,true));\n $("visualAutoLayout").onclick=()=>dispatchAutoLayout().catch(e=>setStatus(e.message,true));
+ $("visualAutoCurate").onclick=()=>dispatchAutoCuration().catch(e=>setStatus(e.message,true));
+ $("visualAutoLayout").onclick=()=>dispatchAutoLayout().catch(e=>setStatus(e.message,true));
  $("visualSaveAll").onclick=()=>saveAll().then(()=>renderVisualEpisodeOverview()).catch(e=>setStatus(e.message,true));
  $("visualSearchAll").onclick=()=>{const line=chapters[visualCurrent.chapter]?.dialogue?.[visualCurrent.paragraph]||"";openLibraryForParagraph(visualCurrent.chapter,visualCurrent.paragraph,suggestedKeywords(line).join(" "))};
  $("visualUploadOwn").onclick=()=>{newAsset();$("chapter").value=String(visualCurrent.chapter);$("anchor").value=chapters[visualCurrent.chapter].dialogue[visualCurrent.paragraph];$("fileInput").click();$("detailDialog").showModal()};
