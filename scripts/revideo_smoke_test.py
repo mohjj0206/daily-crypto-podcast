@@ -168,12 +168,12 @@ def main():
     if len(rows) != len(outputs) or any(row.get("renderer") != "revideo" for row in rows):
         raise RuntimeError("Revideo smoke audit does not confirm all production render paths.")
     if any(
-        row.get("audit_method") != "revideo_renderer_geometry_with_optional_ocr_diagnostics"
+        row.get("audit_method") != "revideo_renderer_geometry_only"
         or not isinstance(row.get("text_layout"), dict)
         for row in rows
     ):
         raise RuntimeError("Revideo smoke audit did not persist renderer-declared text geometry.")
-    if {row.get("media_role") for row in rows} != {"broll", "native"}:
+    broll_rows = [row for row in rows if row.get("media_role") == "broll"]\n    if not broll_rows or any(not any(item.get("role") == "media_caption" for item in (row.get("text_layout") or {}).get("elements", [])) for row in broll_rows):\n        raise RuntimeError("Revideo B-roll smoke did not render the required Chinese caption text.")\n    if {row.get("media_role") for row in rows} != {"broll", "native"}:
         raise RuntimeError("Revideo smoke audit did not exercise both real-media and native layouts.")
     broll_compositions = {
         (row.get("media") or {}).get("composition")
@@ -210,7 +210,7 @@ def main():
             )
     if any(row.get("frame_count") != 60 or row.get("resolution") != "1920x1080" for row in rows):
         raise RuntimeError("Revideo smoke audit reported unexpected resolution or frame count.")
-    print("[REVIDEO_SMOKE_TEST] PASS: B-roll plus all native layouts rendered; declared text geometry, frame dimensions and silent-audio checks passed. OCR is diagnostic only.")
+    print("[REVIDEO_SMOKE_TEST] PASS: B-roll Chinese captions plus all native layouts rendered; geometry, typography, frame dimensions and silent-audio checks passed. OCR is disabled.")
 
 
 if __name__ == "__main__":
