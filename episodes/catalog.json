@@ -46,7 +46,7 @@
       "title_zh": "比特幣標準：中央銀行的去中心化替代方案",
       "title_original": "The Bitcoin Standard: The Decentralized Alternative to Central Banking",
       "author": "Saifedean Ammous",
-      "status": "draft",
+      "status": "ready",
       "paths": {
         "episode": "episodes/bitcoin_standard",
         "assets": "assets/book_deep_dive/bitcoin_standard",
