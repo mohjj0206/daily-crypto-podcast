@@ -68,6 +68,34 @@ class RevideoRendererTests(unittest.TestCase):
         self.assertEqual([item["label"] for item in payload["steps"]], ["發行", "進入公鏈", "支付結算"])
         self.assertTrue(all(not item["detail"] for item in payload["steps"]))
 
+    def test_process_steps_apply_the_slide_number_cap_and_max_three_cards(self):
+        # MVRV S1 總覽頁：舊版流程卡片一次出現 6 個數字（日期＋EP02＋冷熱區間），
+        # 且 4 張卡片在 42px 下一定被截斷。密度上限擴到 steps 後，超標的步驟
+        # 整列捨去（數字仍在口播裡）；卡片最多 3 張，卡寬 470px 才放得下標題。
+        payload = _scene_payload({
+            "title": "MVRV 估值溫度計：市值除以實現市值，到底在量什麼？",
+            "big": "MVRV 估值溫度計：市值除以實現市值，到底在量什麼？",
+            "layout": "process",
+            "lines": [
+                "以 2026-12-11 前可查證的公開資料",
+                "拆解 MVRV 估值溫度計：市值除以實現市值",
+                "量的是全市場平均未實現獲利",
+                "依頻道 evergreen EP02 的4個冷熱區間（低於 1 1-2.4 2.4-3.5 高於 3.5）對照歷史頂部與底部",
+                "說明頂部數值逐週期下降 ETF 時代區間可能下移",
+                "再介紹 Z-Score 的標準化算法與長短期持有者的差異",
+                "最後講清楚 MVRV 的限制：它描述週期溫度 不是買賣指令",
+            ],
+        }, 47.784)
+        labels = [item["label"] for item in payload["steps"]]
+        self.assertEqual(len(labels), 3)
+        self.assertEqual(labels[0], "以 2026-12-11 前可查證的公開資料")
+        self.assertNotIn("EP02", " ".join(labels))
+        from media.slide_overlay_plan import _visible_numbers
+        visible = set()
+        for label in labels:
+            visible |= _visible_numbers(label)
+        self.assertLessEqual(len(visible), 3)
+
     def test_narration_reveal_timestamps_and_daily_comparison_data_are_forwarded(self):
         payload = _scene_payload({
             "title": "兩種受惠定義",
