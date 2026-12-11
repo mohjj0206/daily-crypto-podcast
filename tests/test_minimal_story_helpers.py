@@ -19,6 +19,24 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
         with patch.dict(os.environ, {"MINI_STORY_MAX_NARRATION_MINUTES": "unlimited"}):
             self.assertIsNone(build_minimal_story._max_story_narration_seconds())
 
+    def test_short_cta_page_says_hook_phrase_only_once(self):
+        # run 48864577133：42s 幀「想看完整分析？」出現 2 次、46s 幀 3 次
+        # （big 標題＋CTA 框 span 重複）。CTA 框只留行動句，片語只在 big 出現一次。
+        rendered = build_minimal_story._short_html(
+            {
+                "big": "想看完整分析？",
+                "lines": ["證據、限制與推演都在正片", "回到頻道觀看這集完整版"],
+                "dialogue": [],
+                "kicker": "本集重點",
+            },
+            [0.0, 3.0, 6.0],
+            None,
+            is_last=True,
+            cta_delay=0.15,
+        )
+        self.assertEqual(rendered.count("想看完整分析？"), 1)
+        self.assertIn("觀看正片完整版・追蹤訂閱《幣看深潛》", rendered)
+
     def test_broll_still_warning_after_short_insert_is_expected_static_tail(self):
         codes, ignored = build_minimal_story._story_frame_warning_codes(
             {"warnings": [{
