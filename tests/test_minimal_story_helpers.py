@@ -106,6 +106,43 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
         )
         self.assertIn("sustained_visual_stall", reasons)
 
+    def test_broll_relevance_rejection_is_warning_not_native_remake(self):
+        # The clip was already accepted by the editor keyword rule at
+        # selection time (CLIP only vetoes the wholly unrelated), so a low
+        # rendered-frame CLIP mean must not rebuild the whole scene and
+        # drop the downloaded footage from the ledger.
+        reasons = build_minimal_story._story_scene_native_fallback_reasons(
+            {
+                "status": "warning",
+                "hard_frame_warnings": [],
+                "frame_qa": {"warnings": []},
+                "relevance_status": "warning",
+                "scene_relevance": {"status": "warning", "accepted": 0, "rejected": 1},
+            },
+            has_broll=True,
+        )
+        self.assertEqual(reasons, [])
+
+    def test_broll_record_carries_asset_ids_for_lifecycle_join(self):
+        import inspect
+        source = inspect.getsource(build_minimal_story.render_main_story)
+        record = source.index("broll_record.update({")
+        block = source[record:record + 4500]
+        self.assertIn('"asset_ids": scene_asset_ids,', block)
+        self.assertIn('"source_asset_seconds":', block)
+        self.assertIn('"preflight_rejected_asset_ids":', block)
+        lifecycle = source.index('"broll_scene_asset_lifecycle"')
+        lifecycle_block = source[lifecycle:lifecycle + 3500]
+        self.assertIn("final_rendered=bool(has_broll_visual)", lifecycle_block)
+        self.assertIn('"preflight_rejected_asset_ids":', lifecycle_block)
+        self.assertIn('"preflight_rejected_reasons":', lifecycle_block)
+
+    def test_cached_scene_keeps_pixabay_seconds_for_final_rendered(self):
+        import inspect
+        source = inspect.getsource(build_minimal_story.render_main_story)
+        self.assertIn("cached_pixabay_seconds", source)
+        self.assertIn('cached_broll_record.get("pixabay_seconds")', source)
+
     def test_short_still_and_sampling_limit_remain_advisory(self):
         reasons = build_minimal_story._story_scene_native_fallback_reasons(
             {
