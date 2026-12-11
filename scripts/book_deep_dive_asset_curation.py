@@ -329,7 +329,7 @@ def curate_episode(episode_id: str, mode: str = AUTO_CURATE_DEFAULT_MODE, max_ne
             print("[Asset Curation] 腳本尚未完成，等待完整六幕逐字稿再次觸發：" + str(error))
             return summary
         raise
-    old_records = existing_plan.get("records") if isinstance(existing_plan, dict) else []
+    old_records = existing_plan.get("records") or [] if isinstance(existing_plan, dict) else []
     old_by_anchor = {
         _normalize_anchor(item.get("anchor_text") or ""): item
         for item in old_records if isinstance(item, dict) and _normalize_anchor(item.get("anchor_text") or "")
