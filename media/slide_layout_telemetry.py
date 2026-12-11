@@ -245,7 +245,7 @@ def build_revideo_text_layout(scene, slide_index):
             heading = item.get("label") or item.get("title") or item.get("value") or item.get("detail") or "關鍵數據"
             detail = "\n".join(_clean(value) for value in (item.get("value"), item.get("detail")) if _clean(value)) if has_heading else ""
             text = "\n".join(value for value in (_clean(heading), detail) if value)
-            size = 23 if len(text) > 104 else 25 if len(text) > 82 else 28 if len(text) > 60 else 32
+            size = 26 if len(text) > 104 else 27 if len(text) > 82 else 28 if len(text) > 60 else 32
             add("metric_card", text, x, 35, width - 48, 290, size)
     elif "evidence" in layout or "news" in layout:
         quote = _clean(scene.get("quote") or scene.get("title"))[:170]
