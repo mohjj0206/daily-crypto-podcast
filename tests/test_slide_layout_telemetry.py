@@ -11,8 +11,8 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
         expected = {
             "split_left": (560, 45, 650, 360),
             "split_right": (-560, 45, 650, 360),
-            "top_band": (0, 275, 1500, 170),
-            "lower_band": (0, 350, 1500, 150),
+            "top_band": (0, 220, 1500, 170),
+            "lower_band": (0, 220, 1500, 150),
             "inset": (-540, 40, 650, 360),
             "full_bleed": (-600, 175, 1040, 200),
         }
@@ -27,7 +27,7 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
                 self.assertEqual(caption["coordinates_px"]["y"], y + 540)
                 self.assertEqual(caption["coordinates_px"]["width"], width)
                 self.assertEqual(caption["coordinates_px"]["height"], height)
-                self.assertEqual(caption["font_size"], 36)
+                self.assertEqual(caption["font_size"], 36)\n                self.assertNotIn("broll_caption_subtitle_safe_zone_overlap", audit["overflow_findings"])
                 self.assertEqual(caption["font_size"], 36)
                 self.assertEqual(caption["background_color"], "rgba(5,12,23,0.97)")
                 self.assertEqual(caption["contrast_status"], "pass")
