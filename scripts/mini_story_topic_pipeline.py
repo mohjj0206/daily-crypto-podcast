@@ -78,7 +78,7 @@ def mark_topic_used(topic_id, path=None):
     used.add(str(topic_id).strip())
     payload = {
         "schema_version": 1,
-        "note": "已用過的 Mini Story 題目 id 清單；選題時跳過，避免重複。由 scripts/mini_story_topic_pipeline.py --mark-used 更新，人工提交進版控。",
+        "note": "已用過的 Mini Story 題目 id 清單；選題時跳過，避免重複。由 scripts/mini_story_topic_pipeline.py --mark-used 更新，每週排程以 GITHUB_TOKEN 自動提交進版控。",
         "used_topic_ids": sorted(used),
     }
     used_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
