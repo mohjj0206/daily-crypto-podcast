@@ -90,7 +90,6 @@ from scripts.story_research import (
 
 from media.timeline import (NarrationTimeline, append_speaker_interval, rebase_speaker_intervals, distribute_reveal_timestamps as _distribute_reveal_impl)
 from media.audio import plan_episode_sfx_cues
-from media.emotional_reactions import build_reaction_intervals
 from media.production_core import ProductionCore
 from media.production_plan import ProductionPlan
 from media.short_output import finalize_short_output
@@ -1746,12 +1745,10 @@ def render_main_story(story, production_core=None):
         for offset in (item.get("reveal") or [])
         if float(offset) > 0.35
     ]
-    story_reactions_for_sfx = build_reaction_intervals(subtitle_events, speaker_intervals)
     transition_times = plan_episode_sfx_cues(
         story_slide_starts,
         reveal_cues=story_reveal_cues,
         scene_roles=story_scene_roles,
-        reaction_intervals=story_reactions_for_sfx,
     )
     mixed = "story_mixed.mp3"
     # Story page clips end at the final TTS boundary; unlike Daily's last slide,

@@ -179,12 +179,6 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     : role === 'mechanism' || role === 'evidence'
       ? '#39c6b0'
       : '#e7b65c';
-  const roleGlow = overlay?.theme?.glow
-    || (role === 'tension' || role === 'counterpoint'
-      ? 'rgba(231,125,103,0.18)'
-      : role === 'mechanism' || role === 'evidence'
-        ? 'rgba(57,198,176,0.16)'
-        : 'rgba(245,197,107,0.15)');
   const isHighImpactBeat = role === 'hook' || role === 'tension' || role === 'counterpoint'
     || visualBeat === 'cinematic_hook' || visualBeat === 'visual_conflict';
   const isManualMedia = scene.mediaRole === 'book_manual';
@@ -193,6 +187,12 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const overlay: OverlayPlan = isOverlayScene
     ? (scene.overlay && Array.isArray(scene.overlay.texts) ? scene.overlay : fallbackOverlay(title, titleFontSize))
     : {};
+  const roleGlow = overlay?.theme?.glow
+    || (role === 'tension' || role === 'counterpoint'
+      ? 'rgba(231,125,103,0.18)'
+      : role === 'mechanism' || role === 'evidence'
+        ? 'rgba(57,198,176,0.16)'
+        : 'rgba(245,197,107,0.15)');
   const overlayFade = Math.max(0.05, Number(overlay.fadeSeconds || 0.3));
   const cameraMotion = scene.mediaRole === 'broll' ? clean(scene.motion || 'static', 32) : 'static';
   // 媒體框由疊層計畫依版型決定（全幅、左右分割、上下橫帶），文字欄永遠落在框外或底板上。

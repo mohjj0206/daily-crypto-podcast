@@ -220,6 +220,11 @@ class TestRevideoAndPipelineContracts(unittest.TestCase):
             "isHighImpactBeat",
         ):
             self.assertIn(token, source, f"episode.tsx 缺少電影級視覺元素：{token}")
+        self.assertLess(
+            source.index("const overlay: OverlayPlan"),
+            source.index("const roleGlow = overlay?.theme?.glow"),
+            "overlay must be initialized before its theme is read",
+        )
 
     def test_main_pipelines_wire_plan_episode_sfx_cues(self):
         for rel_path in ("media_engine.py", "build_minimal_story.py", "media/main_renderer.py"):

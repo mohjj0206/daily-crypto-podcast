@@ -450,7 +450,13 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             self.assertIn("NarrationTimeline", source, path)
         minimal = Path("build_minimal_story.py").read_text(encoding="utf-8")
         tutorial_short = Path("media/tutorial_short.py").read_text(encoding="utf-8")
-        self.assertIn("short_timeline.advance", minimal)
+        # Mini Story Shorts use measured per-utterance TTS durations, not the old incremental short_timeline variable.
+        self.assertIn("def assign_story_short_timing(", minimal)
+        self.assertIn("clock += dur", minimal)
+        self.assertIn('"start_seconds": round(clock, 3)', minimal)
+        self.assertIn("prepared = assign_story_short_timing(", minimal)
+        self.assertIn('if abs(float(prepared["total"]) - short_total) > 0.05:', minimal)
+        self.assertIn('short_narration_segments = list(prepared["narration_segments"])', minimal)
         self.assertIn("short_segment_times", tutorial_short)
 
     def test_every_renderer_exports_real_tts_intervals_for_shared_av_alignment(self):
