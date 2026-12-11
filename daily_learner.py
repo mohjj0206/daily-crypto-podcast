@@ -297,7 +297,7 @@ def audit_episode(script, subtitle_path, is_test, sdata=None):
         yt_title = str(sdata.get("yt_title") or "").strip()
         if yt_title and not 24 <= len(yt_title) <= 42:
             warnings.append(f"YouTube 標題長度 {len(yt_title)}，建議控制在 24～42 字")
-        if yt_title and not yt_title.endswith("｜幣看趨勢"):
+        if yt_title and not yt_title.endswith("｜幣看深潛"):
             warnings.append("YouTube 標題缺少頻道尾綴")
         expected_slide_count = sdata.get("slide_count")
         if isinstance(expected_slide_count, int) and expected_slide_count > 0:
