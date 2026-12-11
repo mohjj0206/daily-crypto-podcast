@@ -308,7 +308,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     // Keep comparison/evidence card copy readable at 1080p. Never shrink
     // body copy into the 18-20px range to force an overlong paragraph into a card.
     let fittedFontSize = safeHeading.length > 42 ? 26 : safeHeading.length > 28 ? 28 : 30;
-    let detailFontSize = safeDetail.length > 92 ? 22 : safeDetail.length > 58 ? 23 : 25;
+    let detailFontSize = safeDetail.length > 92 ? 26 : safeDetail.length > 58 ? 27 : 28;
     const innerWidth = Math.max(120, w - 112);
     const innerHeight = Math.max(100, h - 88);
     let fittedHeading = '';
@@ -333,8 +333,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       textGap = fittedDetail ? Math.max(20, Math.round(Math.max(fittedFontSize, detailFontSize) * 0.72)) : 0;
       totalTextHeight = headingHeight + textGap + detailHeight;
       if (totalTextHeight <= innerHeight) break;
-      if (detailFontSize > 22) detailFontSize -= 1;
-      else if (fittedFontSize > 25) fittedFontSize -= 1;
+      if (detailFontSize > 26) detailFontSize -= 1;
+      else if (fittedFontSize > 26) fittedFontSize -= 1;
       else break;
     }
     // Keep the complete heading/body group centered and non-intersecting.
