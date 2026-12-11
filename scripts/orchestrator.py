@@ -321,6 +321,48 @@ def update_production_qa_report(manifest_path, *, output_path=None, integrity_pa
         else "passed" if quality_audits else "not_checked"
     )
 
+    # P2 item 12: loudness / silence / fps / subtitle QA for the main output.
+    # Advisory only: it never flips publish_ready, but its findings join the
+    # warnings and the manual listening list is recorded on the report.
+    # When the manifest carries no media path (offline fixtures), skip it.
+    main_media_path = main_output.get("path")
+    if main_media_path:
+        try:
+            from media.audio import audit_audio_qa
+            audio_qa = audit_audio_qa(
+                main_media_path,
+                duration_seconds=main_output.get("duration_seconds"),
+            )
+        except Exception as error:
+            audio_qa = {
+                "status": "not_checked",
+                "reason": f"audio_qa_error:{type(error).__name__}",
+                "findings": [],
+                "manual_review_required": [],
+            }
+        previous["audio_qa"] = audio_qa
+        previous["manual_review_required"] = audio_qa.get("manual_review_required") or []
+        for item in audio_qa.get("findings") or []:
+            warnings.append({
+                "code": item.get("code", "audio_qa"),
+                "message": item.get("message", "音訊檢查需要人工核對"),
+                "output": "main",
+                "start_seconds": item.get("start_seconds"),
+            })
+            warning_count += 1
+        stages = _upsert_stage(
+            stages,
+            "manual_audio_review",
+            "pending_manual_review" if audio_qa.get("status") in ("passed", "warning") else "not_checked",
+            {
+                "status": audio_qa.get("status"),
+                "loudness_lufs": (audio_qa.get("loudness") or {}).get("integrated_loudness_lufs"),
+                "silence_gap_count": len((audio_qa.get("silence") or {}).get("unexpected_gaps") or []),
+                "manual_review_required": audio_qa.get("manual_review_required") or [],
+            },
+        )
+        previous["stages"] = stages
+
     main_visual_blockers = _main_visual_publish_blockers(main_output, pipeline=pipeline)
     previous["main_visual_publish_blockers"] = main_visual_blockers
     previous["technical_status"] = "passed" if main_passed and not failed_required else "incomplete"
