@@ -101,6 +101,31 @@ class TestMultiLayerSfxEngine(unittest.TestCase):
         self.assertEqual(cue_map[29.0], "impact")
         self.assertEqual(cue_map[42.0], "chime")
 
+    def test_build_mix_voice_command_bed_is_audible_and_ducked(self):
+        # 迴歸測試：舊版墊音 volume=0.0398（-28 dB）混入後約 -50 dBFS，
+        # 比口播間隙底噪還低，手機上完全聽不到音樂。新版墊音要清楚可聞，
+        # 且人聲出現時用 sidechain ducking 壓低，不搶口播。
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cmd, resolved = audio.build_mix_voice_command(
+                "speech.wav",
+                "out.mp3",
+                [(4.0, "whoosh"), (8.0, "pop"), (12.0, "impact"), (20.0, "chime")],
+                audio_folder=tmpdir,
+            )
+            filter_complex = cmd[cmd.index("-filter_complex") + 1]
+            self.assertIn(f"volume={audio.BGM_MIX_GAIN:.4f}", filter_complex)
+            self.assertGreaterEqual(audio.BGM_MIX_GAIN, 0.2, "墊音增益過低，停頓處仍聽不到音樂")
+            self.assertIn("sidechaincompress", filter_complex)
+            self.assertIn(f"threshold={audio.BGM_DUCK_THRESHOLD}", filter_complex)
+            self.assertIn(f"ratio={audio.BGM_DUCK_RATIO}", filter_complex)
+            self.assertIn("[speech_sc]", filter_complex)
+            # amix 輸入數不變：人聲＋墊音＋4 個音效
+            self.assertIn("amix=inputs=6", filter_complex)
+            gains = {item["kind"]: item["gain"] for item in resolved}
+            for kind, expected in audio.SFX_DEFAULT_GAINS.items():
+                if kind in gains:
+                    self.assertEqual(gains[kind], expected, f"{kind} 增益應為新預設值")
+
     def test_build_mix_voice_command_uses_asplit_for_repeated_sfx_kinds(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             cmd, resolved = audio.build_mix_voice_command(
