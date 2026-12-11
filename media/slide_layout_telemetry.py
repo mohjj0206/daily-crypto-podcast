@@ -163,8 +163,8 @@ def build_revideo_text_layout(scene, slide_index):
             frame = {
                 "split_left": (560, 45, 650, 360),
                 "split_right": (-560, 45, 650, 360),
-                "top_band": (0, 275, 1500, 170),
-                "lower_band": (0, 350, 1500, 150),
+                "top_band": (0, 220, 1500, 170),
+                "lower_band": (0, 220, 1500, 150),
                 "inset": (-540, 40, 650, 360),
             }.get(composition, (-600, 175, 1040, 200))
             center_x, center_y, width, height = frame
