@@ -416,10 +416,10 @@ async function dispatchAutoCuration(){
 
 function classifyVisualParagraph(text){
  const value=String(text||"");
- if(/(?:19|20)\\d{2}年|\\d{1,2}月\\d{1,2}日|歷史|演進|歷程|時間線|此前|隨後/.test(value))return "timeline";
+ if(/(?:19|20)\d{2}年|\d{1,2}月\d{1,2}日|歷史|演進|歷程|時間線|此前|隨後/.test(value))return "timeline";
  if(/流程|步驟|如何運作|機制|首先|接著|最後|傳導|資金流向/.test(value))return "process";
- if(/比較|對比|差異|相較|優劣|另一方面| versus | vs\\.?/.test(value))return "comparison";
- if(/\\d+(?:\\.\\d+)?%|數據|統計|指標|市值|交易量|成長率|下降|上升/.test(value))return "data";
+ if(/比較|對比|差異|相較|優劣|另一方面| versus | vs\.?/.test(value))return "comparison";
+ if(/\d+(?:\.\d+)?%|數據|統計|指標|市值|交易量|成長率|下降|上升/.test(value))return "data";
  if(/研究|報告|來源|證據|根據|公告|文件|調查/.test(value))return "evidence";
  if(/然而|但是|風險|衝擊|問題|結論|代表|意味/.test(value))return "quote";
  return "evidence";
@@ -451,7 +451,7 @@ async function dispatchAutoLayout(){
   const after=assets.map(a=>({id:a.id,chapter:a.chapter,anchor_text:a.anchor_text,source_url:a.source_url,library_asset_key:a.library_asset_key,file:a.file,media_source:a.media_source}));
   if(JSON.stringify(original)!==JSON.stringify(after))throw new Error("安全檢查失敗：編排過程意外改動素材來源或段落指派，已停止保存");
   const manifestPath=base()+"assets.json";const manifestResponse=await api(manifestPath);const clean=assets.map(({_url,...rest})=>rest);
-  const manifest=JSON.stringify({schema_version:1,pipeline:"book_deep_dive",episode_id:ep(),source_sha256:sourceSha256||null,assets:clean},null,2)+"\\n";
+  const manifest=JSON.stringify({schema_version:1,pipeline:"book_deep_dive",episode_id:ep(),source_sha256:sourceSha256||null,assets:clean},null,2)+"\n";
   await api(manifestPath,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:"Auto-layout existing Book Deep Dive assets "+ep(),content:btoa(unescape(encodeURIComponent(manifest))),branch:"main",sha:manifestResponse.sha})});
   assets=clean;dirty=false;renderList();renderVisualEpisodeOverview();
   const types=[...new Set(assets.map(a=>classifyVisualParagraph(a.anchor_text||"")))];
