@@ -33,14 +33,16 @@ class ProductionObservabilityTests(unittest.TestCase):
         self.assertIn('"emotion_counts": dict(Counter', source)
         self.assertIn('"duration_seconds": next(', source)
 
-    def test_tts_emotion_profiles_change_pitch_without_overriding_daily_rate(self):
-        excited = presentation.build_ssml_inner("[excited]這次突破令人驚訝！", uniform_audio_rate=True)
-        debate = presentation.build_ssml_inner("[debate]難道這代表趨勢反轉了嗎？", uniform_audio_rate=True)
+    def test_tts_emotion_profiles_change_pitch_and_rate_per_clause(self):
+        excited = presentation.build_ssml_inner("[excited]這次突破令人驚訝！")
+        debate = presentation.build_ssml_inner("[debate]難道這代表趨勢反轉了嗎？")
         question = presentation.build_ssml_inner("[analytical]這件事真的重要嗎？", uniform_audio_rate=True)
-        self.assertIn('pitch="+4.0st"', excited)
-        self.assertIn('pitch="+3.4st"', debate)
+        self.assertIn('pitch="+5.0st"', excited)
+        self.assertIn('rate="105%"', excited)
+        self.assertIn('pitch="+4.0st"', debate)
+        self.assertIn('rate="96%"', debate)
         self.assertIn('pitch="+2.0st"', question)
-        self.assertNotIn("rate=", excited)
+        self.assertNotIn("rate=", question)
         self.assertIn('<emphasis level="strong">', presentation.build_ssml_inner(
             "真正重要的是風險是否已經改變。", uniform_audio_rate=True
         ))
