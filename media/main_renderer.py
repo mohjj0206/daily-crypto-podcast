@@ -16,7 +16,7 @@ from media.tts import DAILY_TTS_PROFILE
 
 from media.ffmpeg_utils import verify_media_output
 from media.episode_assembly import assemble_episode_segments
-from media.branding import build_intro_animation_filter, create_intro_frame, create_topic_bridge_video, prepare_intro_audio, probe_video_frame_count, render_intro_video
+from media.branding import ENDING_CTA_TITLE, build_intro_animation_filter, create_intro_frame, create_topic_bridge_video, hook_card_title, prepare_intro_audio, probe_video_frame_count, render_intro_with_hook_card
 from media.timeline import NarrationTimeline
 from media.subtitles import allocate_single_line_caption_events, build_caption_lines, clean_caption_text, split_caption_by_pixel_width, split_caption_sentences, validate_caption_timeline, validate_caption_widths
 from media.slide_motion import resolve_slide_motion, resolve_slide_transition
@@ -666,7 +666,6 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
 
     main_visual_timeline = []
     write_visual_usage_report("daily", main_visual_timeline, status="in_progress")
-    thumbnail_broll_path = None
     revideo_enabled = os.getenv("REVIDEO_ENABLED", "false").strip().lower() in {"1", "true", "yes", "on"}
     playwright_context = nullcontext(None) if revideo_enabled else sync_playwright()
     with playwright_context as playwright:
@@ -824,8 +823,6 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                         cache_success=False,
                     )
                     if broll_path:
-                        if thumbnail_broll_path is None:
-                            thumbnail_broll_path = broll_path
                         print(
                             f"[Pixabay B-Roll] 第 {idx} 頁已下載素材："
                             f"{os.path.basename(broll_path)}"
@@ -1083,7 +1080,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "metrics": story_metrics,
                     "chart": story_chart,
                     "layout": story_layout_hint,
-                    "label": f"幣看趨勢｜比特幣與加密貨幣情報　{today_str}",
+                    "label": f"幣看深潛｜每日晨報　{today_str}",
                     "title": title,
                     "topic_title": str(sdata.get("video_title") or sdata.get("topic_title") or sdata.get("title") or today_str),
                     "_narration_text": str(planned_item.get("_narration_text") or planned_item.get("narration_text") or body),
@@ -1248,6 +1245,13 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     print("[Daily Layout Diversity] " + json.dumps(layout_diversity_report, ensure_ascii=False))
 
     # 主片投影片時間軸品質紀錄：保留旁白錨點、停留時間、版型與 B-Roll 實際來源。
+    # 靜止切點計畫：單張投影片超過 15 秒就排一次圖表特寫／B-roll／數字動畫，
+    # 避免 Run 48762566872 的 30 秒靜止段重演；計畫寫進 manifest 供 QA 核對。
+    from media.visual_qa import plan_still_breaks
+    still_break_plan = plan_still_breaks(
+        [item["start"] for item in main_visual_timeline],
+        [item["duration_seconds"] for item in main_visual_timeline],
+    )
     total_slide_seconds = sum(item["duration_seconds"] for item in main_visual_timeline)
     broll_seconds = sum(
         float(item.get("pixabay_seconds") or 0.0)
@@ -1280,6 +1284,17 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                 max((item["duration_seconds"] for item in main_visual_timeline), default=0.0),
                 3,
             ),
+            "still_break_plan": still_break_plan,
+            "slides_over_still_limit": sum(
+                1 for item in main_visual_timeline
+                if float(item["duration_seconds"]) > 15.0
+            ),
+            # 結尾證據：片尾長度、結尾章節與訂閱 CTA 文案，供 QA 核對結尾卡。
+            "ending": {
+                "outro_duration_seconds": round(outro_duration, 3),
+                "closing_chapter": "片尾互動與推薦影片",
+                "outro_cta": ENDING_CTA_TITLE,
+            },
             "timeline_source": "NarrationTimeline slide anchors + TTS durations",
             "subtitle_timeline": subtitle_timeline,
             "narration_segments": narration_segments,
@@ -1308,6 +1323,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         if total_slide_seconds else
         "[Visual QA] 主片時間軸為空，請檢查投影片錨點。"
     )
+    if still_break_plan:
+        print("[Visual QA] 靜止切點計畫：" + json.dumps(still_break_plan, ensure_ascii=False))
 
     # 覆蓋率只作為品質觀察，不作為製片阻擋條件。
     # Pixabay API/金鑰/配額屬外部依賴；失敗時已由每頁原生動態簡報接手。
@@ -1330,14 +1347,36 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     create_outro_frame()
     if has_intro_video:
         source_frame_count = probe_video_frame_count("info.mp4")
+        # P0：主持人動畫框放大到畫面寬度三分之一以上（0.40 × 0.62），不再是小圖。
         intro_filter, intro_geometry = build_intro_animation_filter(
             MAIN_VIDEO_WIDTH, MAIN_VIDEO_HEIGHT, intro_animation_duration,
             VIDEO_FPS, source_frame_count,
+            box_width_ratio=0.40, box_height_ratio=0.62,
         )
         print(f"[Intro] contain safe area: {intro_geometry}")
-        render_intro_video(
-            ["-loop", "1", "-framerate", str(VIDEO_FPS), "-i", "intro_frame.png", "-i", "info.mp4"],
-            intro_filter, "output", "intro.mp4",
+        # P0：片頭前 3 秒是全幅 Hook 卡（本集最強數字做大標），之後才接品牌動畫；
+        # 總片頭長度不變，下游音訊與字幕錨點不用改。
+        hook_stat = ""
+        fng_value = mdata.get("fng_num")
+        btc_price = mdata.get("cur_p")
+        btc_change = mdata.get("btc_pct")
+        if isinstance(fng_value, (int, float)):
+            hook_stat = f"恐慌貪婪 {int(fng_value)}"
+        if btc_price not in (None, ""):
+            btc_part = f"BTC {presentation.format_usd(btc_price)}"
+            if isinstance(btc_change, (int, float)):
+                btc_part += f"（{btc_change:+.2f}%）"
+            hook_stat = f"{btc_part}・{hook_stat}" if hook_stat else btc_part
+        render_intro_with_hook_card(
+            width=MAIN_VIDEO_WIDTH, height=MAIN_VIDEO_HEIGHT,
+            get_system_font_path=get_system_font_path,
+            hook_title=hook_card_title(intro_topic),
+            stat_line=hook_stat,
+            intro_input_args=[
+                "-loop", "1", "-framerate", str(VIDEO_FPS),
+                "-i", "intro_frame.png", "-i", "info.mp4",
+            ],
+            intro_filter=intro_filter,
             duration=intro_animation_duration, fps=VIDEO_FPS, crf=VIDEO_CRF, preset="medium",
         )
         create_topic_bridge_video(
@@ -1449,14 +1488,19 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         minutes, seconds = divmod(sec, 60)
         return f"{minutes:02d}:{seconds:02d}"
 
-    chapter_indexes = [1]
-    chapter_entries = [(0.0, "主題動畫片頭")] if has_intro_video else []
+    # YouTube 章節第一章必須從 00:00 開始，否則整組章節不會建立。沒有片頭
+    # 影片時，第一章就是第一張投影片，起點同樣固定在 00:00。
+    chapter_indexes = [1] if has_intro_video else []
+    chapter_entries = [(0.0, "主題動畫片頭")] if has_intro_video else [(0.0, slides_cfg[0][0])]
     if has_intro_video:
         chapter_entries.append((intro_animation_duration, "本集主題導讀"))
     for slide_number in range(2, slide_count + 1):
+        previous_start = (
+            slide_start_times[chapter_indexes[-1]] if chapter_indexes else 0.0
+        )
         if (
             round(slide_start_times[slide_number])
-            - round(slide_start_times[chapter_indexes[-1]]) >= 10
+            - round(previous_start) >= 10
         ):
             chapter_indexes.append(slide_number)
     for slide_number in chapter_indexes:
@@ -1477,36 +1521,37 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         if show_dca else ""
     )
     v_desc = (
-        f"歡迎收聽【幣看趨勢｜比特幣與加密貨幣情報】！本集為您彙整 {today_str} 最新市場指標與網路公開重點議題，"
-        f"由「以太喵」與「比特汪」帶你透過多空理性打折視角掌握幣圈脈動！頻道以長期持有與紀律DCA為核心，不鼓勵盲目短線或高槓桿交易。\n\n"
+        f"歡迎收聽【幣看深潛｜每日晨報】！本集由「以太喵」與「比特汪」以報導與整理研究新聞的角色，為您彙整 {today_str} 最新市場指標與網路公開重點議題，"
+        f"帶你透過多空理性打折視角掌握幣圈脈動！本內容為教育與研究整理，不構成投資建議；數據來自公開來源，請自行查核。頻道以長期持有與紀律DCA為核心，不鼓勵盲目短線或高槓桿交易。\n\n"
         f"⏱️ 本集簡報章節（依{slide_count}張圖卡時間對齊，含12秒動態片尾）：\n{chapter_lines}\n\n"
         f"📊 BTC 核心數據：\n{mdata['s1']}{dca_description_section}\n\n"
         f"📊 ETH 核心數據：\n{mdata['eth_slide']}\n\n"
         f"⚠️ 免責聲明：\n本頻道所有內容均為網路公開資訊與市場數據整理分享，不構成任何形式之投資建議或買賣邀約。加密貨幣市場波動劇烈，投資前請務必自行研究並審慎評估風險。\n\n"
-        f"#比特幣 #加密貨幣 #區塊鏈 #BTC #ETH #SOL #技術分析 #均線 #RSI #恐慌指數 #幣看趨勢 #DCA"
+        f"#比特幣 #加密貨幣 #區塊鏈 #BTC #ETH #SOL #技術分析 #均線 #RSI #恐慌指數 #幣看深潛 #DCA"
     )
 
     # 9. 製作封面縮圖 thumb.jpg
     hook = _daily_thumb_hook(mdata, sdata)
     pct_value = mdata.get("btc_pct")
-    pct_fill = "#16a34a" if isinstance(pct_value, (int, float)) and pct_value >= 0 else "#dc2626" if isinstance(pct_value, (int, float)) else "#475569"
     price_value = mdata.get("cur_p")
     price_text = presentation.format_usd(price_value) if price_value not in (None, "") else "資料未取得"
     pct_text = f"{float(pct_value):+.2f}%" if isinstance(pct_value, (int, float)) else "資料未取得"
-    # Daily 縮圖固定保留 BTC 現價、24H 漲跌與恐慌貪婪指數；不再以 MVRV 取代情緒指數。
-    badges = [
-        (f"BTC {price_text}", "#0f766e"),
-        (f"24H {pct_text}", pct_fill),
-        (f"恐慌貪婪 {int(fng_num)}" if isinstance(fng_num, (int, float)) else "恐慌貪婪 資料未取得", "#0369a1"),
-    ]
+    # P0：封面不再用右側三徽章，也不再拿無關的 Pixabay 素材照片當封面底圖。
+    # 只留一個最大數字徽章（BTC 現價）放底部橫條，其餘數據跟著進橫條；
+    # 右側固定放主持人頭像 avatar.png，建立頻道品牌識別。
+    from media.thumbnails import build_daily_thumb_bottom_stats, mobile_thumb_preview
+
+    bottom_stats = build_daily_thumb_bottom_stats(price_text, pct_text, fng_num)
     t_img = Image.new("RGB", (MAIN_VIDEO_WIDTH, MAIN_VIDEO_HEIGHT), "#070b14")
     _draw_impact_thumb(
-        t_img, hook, badges,
-        (1280, 80, 560, 560) if os.path.exists("avatar.png") and not thumbnail_broll_path else None,
-        background_path=thumbnail_broll_path,
+        t_img, hook, [],
+        (1280, 80, 560, 560) if os.path.exists("avatar.png") else None,
+        bottom_stats=bottom_stats,
     )
     thumb_path = "thumb.jpg"
     t_img.save(thumb_path, "JPEG", quality=92)
+    # P0：同步產出 360px 手機縮圖，發布前先看小圖能不能讀出標題與最大數字。
+    mobile_thumb_preview(t_img).save("thumb_mobile_360.jpg", "JPEG", quality=90)
     record_stage(
         "main_render_total", time.monotonic() - render_started_at,
         slide_count=slide_count,
