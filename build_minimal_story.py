@@ -252,6 +252,28 @@ def build_custom_story(material, prices):
     prebuilt_name = os.path.basename(os.environ.get("MINI_STORY_PREBUILT_FILE", "CHATGPT_MINI_STORY.json"))
     prebuilt_path = os.path.join(BASE_DIR, prebuilt_name)
     if os.path.isfile(prebuilt_path):
+        # 草稿預覽（測試模式專用）：MINI_STORY_DRAFT_PREVIEW=true 且檔名為
+        # mini_story_draft_*.json 時，直接讀取研究草稿，不做 CHATGPT.TXT 的
+        # SHA-256 綁定。未開啟該變數時，草稿仍走下方核准稿驗證（SHA 不符即失敗），
+        # 核准稿流程與 CHATGPT.TXT 最低字數停工門檻不變。
+        if (
+            os.environ.get("MINI_STORY_DRAFT_PREVIEW", "").strip().lower() == "true"
+            and prebuilt_name.startswith("mini_story_draft_")
+            and prebuilt_name.endswith(".json")
+        ):
+            from scripts.mini_story_topic_pipeline import load_draft_preview_json
+
+            draft = load_draft_preview_json(prebuilt_path)
+            story = _normalize_story(
+                json.dumps(draft["story"], ensure_ascii=False), [], prices, require_source=False
+            )
+            story["_draft_preview"] = True
+            story["_source_sha256"] = str((draft.get("source") or {}).get("sha256") or "")
+            print(
+                "[Minimal] 草稿預覽模式：使用研究草稿 "
+                f"{draft.get('topic_id')}（未核准，僅供測試預覽）。"
+            )
+            return story
         target_min_chars, target_max_chars = _custom_target_range(material)
         story, audit = load_prebuilt_story(
             material=material,
@@ -2841,9 +2863,9 @@ def main():
             "📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：https://is.gd/2JOYTF\n\n"
             "本節目為市場資訊分享，不構成任何投資建議。"
             + _broll_attribution_text(production_core)
-            + "\n#Shorts #比特幣 #加密貨幣 #幣看趨勢"
+            + "\n#Shorts #比特幣 #加密貨幣 #幣看深潛"
         ),
-        tags=["加密貨幣", "比特幣", "以太幣", "區塊鏈", "極簡故事", "幣看趨勢"],
+        tags=["加密貨幣", "比特幣", "以太幣", "區塊鏈", "極簡故事", "幣看深潛"],
         first_comment=(
             "📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：https://is.gd/2JOYTF\n"
             f"你對「{story['yt_title']}」這集的看法是？留言告訴比特汪與以太喵！👇"
@@ -2866,7 +2888,7 @@ def main():
         thumb_path="story_thumb.jpg",
         main_title=story["yt_title"],
         main_description=description,
-        tags=["加密貨幣", "比特幣", "以太幣", "區塊鏈", "極簡故事", "幣看趨勢"],
+        tags=["加密貨幣", "比特幣", "以太幣", "區塊鏈", "極簡故事", "幣看深潛"],
         show_dca=False,
         cur_p=0,
         btc_pct=0.0,
