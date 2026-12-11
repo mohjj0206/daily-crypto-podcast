@@ -270,15 +270,85 @@ class SplitRenderTests(unittest.TestCase):
             slides = [
                 {"dialogue": turns}
                 for title, turns in sections.items()
-                if title not in ("開場", "書本簡介", "結尾", "研究來源與資料使用說明")
+                # （下）的開場是【上集回顧】，與【開場】同屬開場口播，不列為投影片
+                if title not in ("開場", "上集回顧", "書本簡介", "結尾", "研究來源與資料使用說明")
             ]
             story = {
                 "topic_title": part["part_title"],
-                "opening": sections.get("開場", []),
+                "opening": sections.get("開場", []) + sections.get("上集回顧", []),
                 "closing": sections.get("結尾", []),
                 "slides": slides,
             }
             validate_channel_stance(story)  # 不應拋出 ValueError
+
+    def test_ep04_split_parts_each_pass_prebuilt_banter_check(self):
+        # Run 48806394358 回歸：EP04 拆集後（上）（下）各只有 1 組雙主持人
+        # 接梗互動，被 load_prebuilt_story 的 banter 門檻（至少 2 組）擋下。
+        # 開場加了本汪／本喵接梗、結語加了本喵提醒後，兩集各自都要通過
+        # 與 Actions 渲染完全相同的驗證（含章節覆蓋與按佔比拆分的口播下限）。
+        from scripts.prebuilt_story import _mascot_banter_metrics, load_prebuilt_story
+        from scripts.story_research import _extract_source_sections
+        from scripts.story_schema import _normalize_story
+
+        book_deep_dive.configure_episode("bitcoin_standard")
+        script, research = _load_episode("bitcoin_standard")
+        parts = _trimmed_parts("bitcoin_standard")
+        self.assertEqual(len(parts), 2)
+        full_minimum = int(
+            book_deep_dive._shared_renderer_contract(research)[
+                "MINI_STORY_TARGET_SMALL_MIN_CHARS"
+            ]
+        )
+        total_spoken = sum(int(part["spoken_chars"]) for part in parts)
+        for part in parts:
+            package = book_deep_dive.build_part_package(part, research, episode_number=4)
+            metrics = _mascot_banter_metrics(package["story"])
+            self.assertGreaterEqual(
+                metrics["banter_exchange_count"], 2,
+                f"{part['part_title']} 接梗互動不足：{metrics}",
+            )
+            part_text = book_deep_dive.build_part_script_text(part)
+            part_min_chars = max(
+                500,
+                math.ceil(full_minimum * int(part["spoken_chars"]) / total_spoken),
+            )
+            with tempfile.TemporaryDirectory() as directory:
+                source_path = Path(directory) / "CHATGPT.TXT"
+                package_path = Path(directory) / "BOOK_DEEP_DIVE.json"
+                source_path.write_text(part_text, encoding="utf-8")
+                package_path.write_text(
+                    json.dumps(package, ensure_ascii=False), encoding="utf-8"
+                )
+                _normalized, audit = load_prebuilt_story(
+                    part_text,
+                    str(source_path),
+                    str(package_path),
+                    {},
+                    _extract_source_sections(part_text),
+                    part_min_chars,
+                    book_deep_dive.TARGET_MAX_CHARS,
+                    _normalize_story,
+                )
+                self.assertEqual(audit["slide_count"], 1 + len(part["acts"]))
+
+    def test_lower_part_script_declares_recap_section(self):
+        # Run 48806394358 之後的潛在失敗：（下）的回顧投影片標記
+        # source_sections「上集回顧」，但原稿文字沒有該章節，章節驗證
+        # 會先擋下。拆集（下）的 part script 必須以【上集回顧】開場，
+        # 且章節萃取要把它列為原稿章節。
+        from scripts.story_research import _extract_source_sections
+
+        book_deep_dive.configure_episode("bitcoin_standard")
+        script, research = _load_episode("bitcoin_standard")
+        parts = _trimmed_parts("bitcoin_standard")
+        lower_text = book_deep_dive.build_part_script_text(parts[1])
+        self.assertIn("【上集回顧】", lower_text)
+        sections = _extract_source_sections(lower_text)
+        self.assertEqual(sections[0], "上集回顧")
+        package = book_deep_dive.build_part_package(parts[1], research, episode_number=4)
+        self.assertEqual(
+            package["story"]["slides"][0]["source_sections"], ["上集回顧"]
+        )
 
     def test_render_passes_scaled_min_chars_to_split_parts(self):
         # Run 48797994171 回歸：EP04（上）口播約 6,744 字，被全集 12,000 字
