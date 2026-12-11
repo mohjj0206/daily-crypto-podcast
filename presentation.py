@@ -104,6 +104,12 @@ def assign_broll_query(slide):
 
     # 事件／場景優先於幣種名稱：提到 BTC 的駭客事件，應找資安畫面而非一般幣價圖。
     topic_rules = (
+        # 溫度計／儀表是具體可見的視覺主題：MVRV 這類估值溫度計的總覽頁
+        # 若無此規則會因標題沒有幣種與事件詞而得不到查詢、整幕 0 秒 B-roll。
+        # 只用「溫度計」等專指詞，不用 bare「溫度」，避免把市場情緒文案也
+        # 導向溫度計畫面（情緒規則在後面仍可接手）。
+        (("溫度計", "體溫計", "thermometer", "gauge", "儀表板", "儀表"),
+         "thermometer gauge temperature measurement, temperature gauge dial"),
         # 先辨識貸款抵押與槓桿清算，避免長段口播裡偶爾提到「礦工」
         # 就把整頁金融風險事件錯配成挖礦機房素材。
         (("質押借款", "抵押借款", "抵押品", "抵押", "借款", "貸款", "bitcoin-backed loan", "collateral loan", "lending"),
