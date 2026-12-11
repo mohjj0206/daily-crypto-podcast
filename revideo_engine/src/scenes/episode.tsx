@@ -547,7 +547,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     values.forEach((item, index) => {
       const x = -total / 2 + width / 2 + index * (width + gap);
       const hasHeading = Boolean(item.label || item.title);
-      addCard(x, 35, width, 330, clean(item.label || item.title || item.value || item.detail || '關鍵數據', 32),
+      addCard(x, 35, width, 400, clean(item.label || item.title || item.value || item.detail || '關鍵數據', 32),
         clean([hasHeading ? item.value : '', hasHeading ? item.detail : ''].filter(Boolean).join('\n'), 70),
         index % 2 ? '#39c6b0' : roleAccent, index);
     });
