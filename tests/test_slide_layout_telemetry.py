@@ -14,6 +14,7 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
             "top_band": (0, 275, 1500, 170),
             "lower_band": (0, 350, 1500, 150),
             "inset": (-540, 40, 650, 360),
+            "full_bleed": (-600, 175, 1040, 200),
         }
         for composition, (x, y, width, height) in expected.items():
             with self.subTest(composition=composition):
