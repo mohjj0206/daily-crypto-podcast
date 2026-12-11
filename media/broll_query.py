@@ -344,6 +344,104 @@ EDITOR_LICENSE_OK = frozenset({
 _EDITOR_WORD_SPLIT = re.compile(r"[^a-z0-9\u4e00-\u9fff]+")
 
 
+# 與素材編輯器 docs/book-deep-dive-editor/index.html 的 KEYWORD_RULES 完全
+# 相同的中文段落詞彙對照表：suggestedKeywords(text) 用段落文字查表產出建議
+# 搜尋詞；程式端過去沒有這層映射，只能拿整句英文查詢當唯一詞彙，導致
+# 多字查詢在 Pixabay 逗號分隔的標籤裡幾乎命中不了（MVRV 一集 242 個候選
+# 被關鍵字門檻擋掉 220 個）。此表是編輯器規則的一部分，隨編輯器同步更新。
+EDITOR_KEYWORD_RULES = (
+    ("Coinbase", ("Coinbase", "cryptocurrency exchange", "San Francisco startup")),
+    ("Brian Armstrong", ("Brian Armstrong", "Coinbase founder", "tech entrepreneur")),
+    ("比特幣", ("Bitcoin", "BTC", "cryptocurrency")),
+    ("以太坊", ("Ethereum", "ETH", "smart contract")),
+    ("區塊鏈", ("blockchain", "distributed ledger")),
+    ("去中心化", ("decentralization", "peer-to-peer network")),
+    ("中心化", ("centralized exchange", "custody platform")),
+    ("銀行", ("bank", "traditional banking", "bank transfer")),
+    ("華爾街", ("Wall Street", "New York Stock Exchange", "institutional finance")),
+    ("監管", ("cryptocurrency regulation", "SEC", "government oversight")),
+    ("政府", ("US government", "regulatory agency")),
+    ("ICO", ("initial coin offering", "token sale")),
+    ("代幣", ("crypto token", "token launch")),
+    ("泡沫", ("crypto market bubble", "bull market")),
+    ("崩跌", ("crypto market crash", "bear market")),
+    ("寒冬", ("crypto winter", "bear market")),
+    ("駭客", ("crypto hacking", "cybersecurity")),
+    ("資安", ("cybersecurity", "data security")),
+    ("錢包", ("cryptocurrency wallet", "private key")),
+    ("私鑰", ("private key", "hardware wallet")),
+    ("交易所", ("cryptocurrency exchange", "trading platform")),
+    ("交易平台", ("crypto trading platform", "exchange interface")),
+    ("上市", ("Coinbase Nasdaq listing", "stock exchange")),
+    ("Nasdaq", ("Nasdaq", "Coinbase direct listing")),
+    ("募資", ("venture capital", "startup fundraising")),
+    ("投資人", ("venture capital investor", "startup funding")),
+    ("新創", ("technology startup", "startup office")),
+    ("創業", ("startup founder", "entrepreneurship")),
+    ("產品", ("software product", "product development")),
+    ("使用者", ("people using smartphone", "mobile app")),
+    ("客戶", ("customer support", "financial services")),
+    ("信任", ("trust", "financial security")),
+    ("風險", ("financial risk", "risk management")),
+    ("資產保管", ("crypto custody", "digital asset vault")),
+    ("流動性", ("market liquidity", "trading screen")),
+    ("價格", ("cryptocurrency price chart", "market data")),
+    ("白皮書", ("crypto whitepaper", "technical document")),
+    ("程式", ("software code", "computer programming")),
+    ("智能合約", ("smart contract", "Ethereum blockchain")),
+    ("跨境", ("cross-border payment", "international transfer")),
+    ("金融", ("financial services", "global finance")),
+    ("矽谷", ("Silicon Valley", "technology campus")),
+    ("團隊", ("startup team meeting", "office collaboration")),
+    ("內戰", ("corporate conflict", "business meeting")),
+    ("破產", ("bankruptcy", "financial distress")),
+    ("交易紀錄", ("financial transaction records", "blockchain explorer")),
+    ("法遵", ("financial compliance", "KYC identity verification")),
+    ("身分驗證", ("identity verification", "KYC")),
+    ("客服", ("customer support agent", "call center")),
+    ("流量", ("website traffic", "data center servers")),
+)
+
+
+def suggested_editor_keywords(text):
+    """與編輯器 suggestedKeywords(text) 完全相同的建議詞產生器。
+
+    段落文字命中任一中文詞就帶入該列英文詞彙，去重；不足 4 個才補三個
+    generic 詞，最多回傳 7 個。generic 詞由評分器排除，不參與計分。
+    """
+    source = str(text or "").lower()
+    found = []
+    for term, keywords in EDITOR_KEYWORD_RULES:
+        if term.lower() in source:
+            found.extend(keywords)
+    unique = list(dict.fromkeys(found))
+    if len(unique) < 4:
+        unique.extend([
+            "cryptocurrency industry",
+            "digital finance",
+            "technology startup",
+        ])
+    return unique[:7]
+
+
+def _editor_word_hit(word, haystack):
+    """單詞命中：完全一致，或僅差一個複數字尾 s（flows/flow、zones/zone）。
+
+    Pixabay 標籤常以單數書寫，查詢詞卻是複數；編輯器的詞彙本身多為單數，
+    此寬容只影響程式端查詢詞拆出的單詞，不改變詞組 +4 的精確比對。
+    """
+    if word in haystack:
+        return True
+    if (
+        len(word) > 4
+        and word.endswith("s")
+        and not word.endswith(("ss", "us", "is", "os"))
+        and word[:-1] in haystack
+    ):
+        return True
+    return False
+
+
 def _editor_terms(terms):
     """Drop the editor's generic fallback terms; they must never score."""
     cleaned = []
@@ -391,7 +489,7 @@ def score_editor_keyword_match(asset, terms):
             score += EDITOR_KEYWORD_TERM_POINTS
             matched_terms.append(term)
         for word in _EDITOR_WORD_SPLIT.split(term):
-            if len(word) >= 4 and word in haystack:
+            if len(word) >= 4 and _editor_word_hit(word, haystack):
                 score += EDITOR_KEYWORD_WORD_POINTS
                 if word not in matched_words:
                     matched_words.append(word)
