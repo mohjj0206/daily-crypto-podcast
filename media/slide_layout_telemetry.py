@@ -177,10 +177,18 @@ def build_revideo_text_layout(scene, slide_index):
                 overflow_findings.append("broll_caption_subtitle_safe_zone_overlap")
             add("media_caption", caption, center_x, center_y, width, height, caption_font_size,
                 WHITE, panel_background, background_source, 750, text_align="left")
-            caption_bounds = (center_x - width / 2, center_y - height / 2, center_x + width / 2, center_y + height / 2)
-            if caption_bounds[0] < 0 or caption_bounds[2] > WIDTH:
+            # Revideo scene nodes use centered coordinates (origin at canvas
+            # center), while the QA bounds contract is expressed in absolute
+            # pixel coordinates. Convert before comparing with 0..WIDTH/HEIGHT.
+            caption_bounds_px = (
+                center_x + WIDTH / 2 - width / 2,
+                center_y + HEIGHT / 2 - height / 2,
+                center_x + WIDTH / 2 + width / 2,
+                center_y + HEIGHT / 2 + height / 2,
+            )
+            if caption_bounds_px[0] < 0 or caption_bounds_px[2] > WIDTH:
                 overflow_findings.append("broll_caption_horizontal_canvas_overflow")
-            if caption_bounds[1] < 0 or caption_bounds[3] > HEIGHT:
+            if caption_bounds_px[1] < 0 or caption_bounds_px[3] > HEIGHT:
                 overflow_findings.append("broll_caption_vertical_canvas_overflow")
     elif "bar" in layout and len((scene.get("chart") or {}).get("points") or []) >= 2:
         points = ((scene.get("chart") or {}).get("points") or [])[:5]
