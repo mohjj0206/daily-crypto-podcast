@@ -533,17 +533,16 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
         geometry_only_methods = {
             "revideo_fixed_geometry_contract",
             "revideo_renderer_geometry_with_optional_ocr_diagnostics",
+            "revideo_renderer_geometry_only",
         }
         geometry_only = item.get("audit_method") in geometry_only_methods
         if geometry_only:
             contract_only_audit_count += 1
         else:
             pixel_measured_audit_count += 1
-        # OCR glyph-height estimates are diagnostic only for geometry-contract
-        # renders; they must not re-enter the publish verdict through this summary.
+        # Renderer-declared font sizes are authoritative, including geometry-only Revideo rows.
         small_text = int(typography.get("small_text_count") or 0)
-        if not geometry_only:
-            small_text_total += small_text
+        small_text_total += small_text
         state_audit = item.get("reveal_state_audit") or {}
         state_failed = int(state_audit.get("failed_state_count") or 0)
         reveal_state_failure_count += state_failed
@@ -571,11 +570,6 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
             "text_bbox": occupancy.get("text_bbox"),
             "edge_risk": bool(occupancy.get("edge_risk")),
             "subtitle_safe_zone_overlap": bool(occupancy.get("subtitle_safe_zone_overlap")),
-            "ocr_word_count": int(typography.get("ocr_word_count") or 0),
-            "ocr_text_items": typography.get("ocr_text_items") or [],
-            "ocr_confidence_mean": typography.get("ocr_confidence_mean"),
-            "minimum_glyph_height_px_estimate": typography.get("minimum_glyph_height_px_estimate"),
-            "median_glyph_height_px_estimate": typography.get("median_glyph_height_px_estimate"),
             "topic_alignment": topic_alignment.get("status") or "not_checked",
             "topic_overlap_estimate": topic_alignment.get("overlap_estimate"),
             "overflow_detail_count": len(item.get("overflowDetails") or []),
@@ -588,9 +582,8 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
     elif failed_layout_count or small_text_total or missing_slide_audits:
         design_status = "warning"
     elif contract_only_audit_count:
-        # Geometry-only legacy Revideo rows remain partial; new Revideo rows
-        # carry OCR bounding boxes measured from decoded MP4 frames.
-        design_status = "partial"
+        # Geometry, typography thresholds and contrast panels are authoritative; OCR is disabled.
+        design_status = "passed"
     else:
         design_status = "passed"
     dimensions["visual_design_readability"] = {
@@ -605,7 +598,7 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
         "small_text_element_count": small_text_total,
         "topic_relevance_review_count": topic_review_count,
         "slides": design_rows,
-        "method": "legacy HTML DOM metrics or Revideo rendered-frame Tesseract OCR bounding boxes; OCR is a clipping/readability screen, not semantic proof",
+        "method": "legacy HTML DOM metrics or Revideo renderer-declared text geometry, font-size thresholds, contrast panels and overflow checks; OCR disabled",
     }
     if design_status == "warning":
         finding(

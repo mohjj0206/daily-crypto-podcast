@@ -11,9 +11,10 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
         expected = {
             "split_left": (560, 45, 650, 360),
             "split_right": (-560, 45, 650, 360),
-            "top_band": (0, 275, 1500, 170),
-            "lower_band": (0, 350, 1500, 150),
+            "top_band": (0, 220, 1500, 170),
+            "lower_band": (0, 220, 1500, 150),
             "inset": (-540, 40, 650, 360),
+            "full_bleed": (-600, 175, 1040, 200),
         }
         for composition, (x, y, width, height) in expected.items():
             with self.subTest(composition=composition):
@@ -26,6 +27,8 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
                 self.assertEqual(caption["coordinates_px"]["y"], y + 540)
                 self.assertEqual(caption["coordinates_px"]["width"], width)
                 self.assertEqual(caption["coordinates_px"]["height"], height)
+                self.assertNotIn("broll_caption_subtitle_safe_zone_overlap", audit["overflow_findings"])
+                self.assertEqual(caption["font_size"], 36)
                 self.assertEqual(caption["background_color"], "rgba(5,12,23,0.97)")
                 self.assertEqual(caption["contrast_status"], "pass")
 
@@ -61,6 +64,10 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
         self.assertEqual(title["contrast_status"], "pass")
         self.assertEqual(caption["contrast_status"], "pass")
         self.assertEqual(result["unknown_contrast_count"], 0)
+        self.assertEqual(title["font_size"], 58)
+        self.assertEqual(caption["font_size"], 36)
+        self.assertEqual(title["font_size"], 58)
+        self.assertEqual(caption["font_size"], 36)
 
     def test_empty_comparison_side_is_a_layout_defect(self):
         result = build_revideo_text_layout({
@@ -86,8 +93,8 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
         self.assertEqual(normal["overflow_findings"], [])
         quote = next(item for item in normal["elements"] if item["role"] == "evidence_quote")
         support = next(item for item in normal["elements"] if item["role"] == "evidence_support")
-        self.assertEqual(quote["coordinates_px"]["height"], 312)
-        self.assertEqual(support["coordinates_px"]["height"], 312)
+        self.assertEqual(quote["coordinates_px"]["height"], 412)
+        self.assertEqual(support["coordinates_px"]["height"], 412)
         self.assertLess(quote["bounds_px"]["right"], support["bounds_px"]["left"])
 
         self.assertGreater(_estimate_wrapped_lines("超長引文內容" * 500, 458, 19), 8)

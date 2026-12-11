@@ -119,12 +119,12 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     : mediaComposition === 'split_right'
       ? {x: 390, y: 35, width: 980, height: 552, textX: -560, textY: 45, textWidth: 650, textHeight: 360}
       : mediaComposition === 'top_band'
-        ? {x: 0, y: -230, width: 1500, height: 844, textX: 0, textY: 350, textWidth: 1500, textHeight: 170}
+        ? {x: 0, y: -230, width: 1500, height: 844, textX: 0, textY: 220, textWidth: 1500, textHeight: 170}
         : mediaComposition === 'lower_band'
-          ? {x: 0, y: 360, width: 1244, height: 700, textX: 0, textY: -120, textWidth: 1500, textHeight: 150}
+          ? {x: 0, y: 360, width: 1244, height: 700, textX: 0, textY: 220, textWidth: 1500, textHeight: 150}
           : mediaComposition === 'inset'
             ? {x: 250, y: 70, width: 1160, height: 652, textX: -540, textY: 40, textWidth: 650, textHeight: 360}
-            : {x: 0, y: 0, width: 1920, height: 1080, textX: -600, textY: 175, textWidth: 1040, textHeight: 150};
+            : {x: 0, y: 0, width: 1920, height: 1080, textX: -600, textY: 175, textWidth: 1040, textHeight: 200};
   const mediaInitialScale = scene.mediaRole === 'broll'
     && ['slow_zoom_out', 'pan_left', 'pan_right', 'pan_up', 'parallax'].includes(cameraMotion)
     ? 1.05 : 1;
@@ -250,7 +250,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   view.add(<Rect width={1920} height={1080} fill={`rgba(5,8,14,${mediaDimmer})`} />);
 
   if (scene.mediaRole !== 'native' && scene.mediaRole !== 'chart' && scene.mediaRole !== 'notebooklm') {
-    view.add(<Rect x={0} y={-385} width={1720} height={150} radius={18} fill={'rgba(5,12,23,0.88)'} stroke={'rgba(255,255,255,0.14)'} lineWidth={1} />);
+    view.add(<Rect x={0} y={-330} width={1720} height={180} radius={18} fill={'rgba(5,12,23,0.88)'} stroke={'rgba(255,255,255,0.14)'} lineWidth={1} />);
   }
   view.add(
     <Txt
@@ -308,7 +308,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     // Keep comparison/evidence card copy readable at 1080p. Never shrink
     // body copy into the 18-20px range to force an overlong paragraph into a card.
     let fittedFontSize = safeHeading.length > 42 ? 26 : safeHeading.length > 28 ? 28 : 30;
-    let detailFontSize = safeDetail.length > 92 ? 22 : safeDetail.length > 58 ? 23 : 25;
+    let detailFontSize = safeDetail.length > 92 ? 26 : safeDetail.length > 58 ? 27 : 28;
     const innerWidth = Math.max(120, w - 112);
     const innerHeight = Math.max(100, h - 88);
     let fittedHeading = '';
@@ -333,8 +333,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       textGap = fittedDetail ? Math.max(20, Math.round(Math.max(fittedFontSize, detailFontSize) * 0.72)) : 0;
       totalTextHeight = headingHeight + textGap + detailHeight;
       if (totalTextHeight <= innerHeight) break;
-      if (detailFontSize > 22) detailFontSize -= 1;
-      else if (fittedFontSize > 25) fittedFontSize -= 1;
+      if (detailFontSize > 26) detailFontSize -= 1;
+      else if (fittedFontSize > 26) fittedFontSize -= 1;
       else break;
     }
     // Keep the complete heading/body group centered and non-intersecting.
@@ -489,7 +489,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
           textAlign={'left'}
           textWrap={true}
           fontFamily={'Noto Sans CJK TC'}
-          fontSize={32}
+          fontSize={36}
           fontWeight={750}
           lineHeight={1.22}
           fill={'#ffffff'}
@@ -547,7 +547,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     values.forEach((item, index) => {
       const x = -total / 2 + width / 2 + index * (width + gap);
       const hasHeading = Boolean(item.label || item.title);
-      addCard(x, 35, width, 330, clean(item.label || item.title || item.value || item.detail || '關鍵數據', 32),
+      addCard(x, 35, width, 400, clean(item.label || item.title || item.value || item.detail || '關鍵數據', 32),
         clean([hasHeading ? item.value : '', hasHeading ? item.detail : ''].filter(Boolean).join('\n'), 70),
         index % 2 ? '#39c6b0' : roleAccent, index);
     });
@@ -619,8 +619,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       : clean(body, 180) || '依來源資料交叉核對';
     // Evidence uses dedicated body-copy typography rather than forcing long
     // quotes and four supporting points into the generic heading/detail card.
-    addEvidenceCard(-400, 20, 900, 400, '核心證據', quoteCopy, roleAccent, 24, 8);
-    addEvidenceCard(480, 20, 620, 400, '可核對資料', supportCopy, '#39c6b0', 22, 8);
+    addEvidenceCard(-400, 20, 900, 500, '核心證據', quoteCopy, roleAccent, 32, 8);
+    addEvidenceCard(480, 20, 620, 500, '可核對資料', supportCopy, '#39c6b0', 30, 8);
   } else {
     const quote = clean(scene.quote || body || title, 220);
     addCard(0, 30, 1420, 360, quote, clean(scene.source || '', 90), roleAccent, 0);

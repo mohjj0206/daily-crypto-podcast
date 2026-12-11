@@ -635,10 +635,7 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
     pixel_audit = audit_revideo_pixels(
         output_path, actual_frames / float(fps), media_role=media_role,
     )
-    pixel_audit_available = bool(pixel_audit.get("available"))
-    # OCR is retained as a diagnostic signal only. It cannot prove text overlap,
-    # clipping or readability, so OCR confidence/availability never decides
-    # whether a scene is publishable. Renderer-declared geometry is authoritative.
+    # OCR is disabled; renderer-declared geometry is authoritative.
     record_stage("slide_text_layout", 0, slide=int(slide_index) + 1, renderer="revideo",
         element_count=text_layout["element_count"], elements=text_layout["elements"],
         low_contrast_count=text_layout["low_contrast_count"],
@@ -653,6 +650,7 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
         text_layout.get("empty_required_content")
         or text_layout.get("overlap_count", 0)
         or text_layout.get("overflow_findings")
+        or text_layout.get("small_text_count", 0)
         or text_layout.get("low_contrast_count", 0)
         or text_layout.get("unknown_contrast_count", 0)
     )
@@ -676,6 +674,7 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
                 "empty_required_content": text_layout.get("empty_required_content") or [],
                 "overlap_count": text_layout.get("overlap_count", 0),
                 "overflow_findings": text_layout.get("overflow_findings") or [],
+                "small_text_count": text_layout.get("small_text_count", 0),
                 "low_contrast_count": text_layout.get("low_contrast_count", 0),
                 "unknown_contrast_count": text_layout.get("unknown_contrast_count", 0),
             }, ensure_ascii=False)
@@ -698,16 +697,12 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
         "typography": {
             "title_font_size": title_font_size,
             "text_engine": "revideo",
-            "measurement": (
-                "rendered_frame_tesseract_ocr" if pixel_audit_available
-                else "declared_scene_style_not_pixel_sampling"
-            ),
-            "ocr_word_count": pixel_audit.get("ocr_word_count", 0),
-            "ocr_text_items": pixel_audit.get("ocr_text_items", []),
-            "ocr_confidence_mean": pixel_audit.get("ocr_confidence_mean"),
-            "minimum_glyph_height_px_estimate": pixel_audit.get("minimum_glyph_height_px_estimate"),
-            "median_glyph_height_px_estimate": pixel_audit.get("median_glyph_height_px_estimate"),
-            "small_text_count": pixel_audit.get("small_text_count", 0),
+            "measurement": "renderer_declared_font_size_and_text_geometry",
+            "ocr_enabled": False,
+            "text_element_count": text_layout.get("element_count", 0),
+            "minimum_body_font_size_px": min((item.get("font_size", 999) for item in text_layout.get("elements", []) if item.get("role") != "title"), default=None),
+            "small_text_count": text_layout.get("small_text_count", 0),
+            "minimum_title_font_size_px": title_font_size,
         },
         "occupancy": {
             "text_occupied_bbox_ratio": pixel_audit.get("text_occupied_bbox_ratio"),
@@ -717,10 +712,7 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
             "subtitle_safe_zone_overlap": pixel_audit.get("subtitle_safe_zone_overlap", False),
             "content_bottom_ratio": pixel_audit.get("text_bottom_ratio"),
             "safe_bottom_ratio": 0.80,
-            "measurement": (
-                "actual_rendered_frame_ocr_bbox" if pixel_audit_available
-                else "fixed_scene_contract_not_pixel_sampling"
-            ),
+            "measurement": "fixed_scene_contract_not_pixel_sampling",
         },
         "topic_alignment": {
             "topic_reference": title_text,
@@ -729,10 +721,10 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
             "topic_terms_checked": 0,
             "matched_terms": [],
         },
-        "audit_method": "revideo_renderer_geometry_with_optional_ocr_diagnostics",
+        "audit_method": "revideo_renderer_geometry_only",
         "pixel_audit": pixel_audit,
         "overflowDetails": overflow_details,
-        "quality_scope": "render_integrity_and_renderer_declared_text_geometry; OCR is non-blocking diagnostics",
+        "quality_scope": "render_integrity_and_renderer_declared_text_geometry; OCR is disabled and not required",
         "media": {"source": media_role, "media_type": _media_type(source_media), "composition": scene_payload.get("mediaComposition")},
         "media_role": media_role,
         "resolution": "1920x1080",

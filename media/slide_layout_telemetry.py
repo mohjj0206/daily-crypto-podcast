@@ -161,14 +161,21 @@ def build_revideo_text_layout(scene, slide_index):
             frame = {
                 "split_left": (560, 45, 650, 360),
                 "split_right": (-560, 45, 650, 360),
-                "top_band": (0, 275, 1500, 170),
-                "lower_band": (0, 350, 1500, 150),
+                "top_band": (0, 220, 1500, 170),
+                "lower_band": (0, 220, 1500, 150),
                 "inset": (-540, 40, 650, 360),
-            }.get(composition, (-600, 175, 1040, 150))
+            }.get(composition, (-600, 175, 1040, 200))
             center_x, center_y, width, height = frame
             panel_background = DARK_CARD
             background_source = "declared_caption_panel"
-            add("media_caption", caption, center_x, center_y, width, height, 32,
+            caption_font_size = 36
+            caption_lines = _estimate_wrapped_lines(caption, max(120, width - 70), caption_font_size)
+            available_lines = max(1, int((height - 54) / (caption_font_size * 1.22)))
+            if caption_lines > available_lines:
+                overflow_findings.append("broll_caption_overflow:" + str(caption_lines) + "_lines/" + str(available_lines) + "_available")
+            if center_y + height / 2 > HEIGHT * 0.30:
+                overflow_findings.append("broll_caption_subtitle_safe_zone_overlap")
+            add("media_caption", caption, center_x, center_y, width, height, caption_font_size,
                 WHITE, panel_background, background_source, 750, text_align="left")
     elif "bar" in layout and len((scene.get("chart") or {}).get("points") or []) >= 2:
         points = ((scene.get("chart") or {}).get("points") or [])[:5]
@@ -179,7 +186,7 @@ def build_revideo_text_layout(scene, slide_index):
             label = _chart_axis_label(point.get("label") or ("項目 " + str(index + 1)))
             value = _clean(point.get("display") or point.get("value"))[:24]
             add("chart_label_value", label + "\n" + value,
-                x, 275, gap - 12, 80, 20, "#f7f8fa", "#080b12", "native_canvas", 700)
+                x, 275, gap - 12, 90, 26, "#f7f8fa", "#080b12", "native_canvas", 700)
     elif ("comparison" in layout or "versus" in layout) and "bar" not in layout:
         for role, x, heading, values, fallback in (
             ("comparison_left", -430, scene.get("leftTitle") or "支持因素", scene.get("left") or [], "目前可確認的支持因素"),
@@ -203,7 +210,7 @@ def build_revideo_text_layout(scene, slide_index):
                 _clean(item.get(key)) for key in ("time", "date", "label", "title", "detail", "value")
                 if _clean(item.get(key))
             )
-            add("timeline_item", text, x, 130, min(360, gap - 40 if gap else 620), 180, 27,
+            add("timeline_item", text, x, 130, min(360, gap - 40 if gap else 620), 190, 30,
                 "#f7f8fa", "#080b12", "native_canvas", 700)
     elif "process" in layout:
         source_items = scene.get("steps") or scene.get("events") or []
@@ -219,7 +226,7 @@ def build_revideo_text_layout(scene, slide_index):
             heading = item.get("label") or item.get("title") or item.get("detail") or item.get("value") or "核心步驟"
             detail = (item.get("detail") or item.get("value") or "") if has_heading else ""
             text = "\n".join(value for value in (_clean(heading), _clean(detail)) if value)
-            size = 23 if len(text) > 104 else 25 if len(text) > 82 else 28 if len(text) > 60 else 32
+            size = 26 if len(text) > 104 else 28 if len(text) > 82 else 30 if len(text) > 60 else 34
             add("process_card", text, x, 45, width - 48, 280, size)
             if index < len(items) - 1:
                 add("process_arrow", "›", x + width / 2 + gap / 2, 45, 48, 80, 42,
@@ -238,7 +245,7 @@ def build_revideo_text_layout(scene, slide_index):
             heading = item.get("label") or item.get("title") or item.get("value") or item.get("detail") or "關鍵數據"
             detail = "\n".join(_clean(value) for value in (item.get("value"), item.get("detail")) if _clean(value)) if has_heading else ""
             text = "\n".join(value for value in (_clean(heading), detail) if value)
-            size = 23 if len(text) > 104 else 25 if len(text) > 82 else 28 if len(text) > 60 else 32
+            size = 26 if len(text) > 104 else 27 if len(text) > 82 else 28 if len(text) > 60 else 32
             add("metric_card", text, x, 35, width - 48, 290, size)
     elif "evidence" in layout or "news" in layout:
         quote = _clean(scene.get("quote") or scene.get("title"))[:170]
@@ -253,10 +260,10 @@ def build_revideo_text_layout(scene, slide_index):
         support_text = support_detail or _clean(scene.get("body"))[:180] or "依來源資料交叉核對"
         # Match episode.tsx dedicated Evidence cards and validate their actual
         # text-safe rectangles rather than estimating pixel text from OCR output.
-        inner_height, heading_height, text_gap = 312, 52, 16
+        inner_height, heading_height, text_gap = 412, 52, 16
         for role, x, card_width, text, font_size, max_lines in (
-            ("evidence_quote", -400, 900, quote_text, 24, 8),
-            ("evidence_support", 480, 620, support_text, 22, 8),
+            ("evidence_quote", -400, 900, quote_text, 32, 8),
+            ("evidence_support", 480, 620, support_text, 30, 8),
         ):
             inner_width = card_width - 112
             line_count = _estimate_wrapped_lines(text, inner_width, font_size)
@@ -352,10 +359,11 @@ def build_revideo_text_layout(scene, slide_index):
         "overlap_pairs": overlap_pairs,
         "empty_required_content": empty_required,
         "overflow_findings": overflow_findings,
+        "small_text_count": sum(item["font_size"] < 26 and item["role"] != "title" for item in elements),
         "low_contrast_count": sum(item["contrast_status"] == "low" for item in elements),
         "unknown_contrast_count": sum(item["contrast_status"] == "unknown" for item in elements),
         "coordinate_space": "1920x1080; coordinates_px x/y are absolute canvas pixel centers",
-        "measurement": "renderer-declared text and geometry; OCR pixel bounds remain in pixel_audit",
+        "measurement": "renderer-declared text and geometry; OCR disabled",
     }
 
 

@@ -27,11 +27,6 @@ def _has_audio(path):
 def main():
     root = Path.cwd()
     os.environ["REVIDEO_ENABLED"] = "true"
-    languages = subprocess.run(
-        ["tesseract", "--list-langs"], check=True, capture_output=True, text=True,
-    ).stdout
-    if "chi_tra" not in languages or "eng" not in languages:
-        raise RuntimeError("Revideo pixel audit requires Tesseract chi_tra and eng language data.")
     audit = root / "revideo_smoke_audit.jsonl"
     image_path = root / "revideo_smoke_background.png"
     video_path = root / "revideo_smoke_background.mp4"
@@ -48,6 +43,7 @@ def main():
     )
     scene = {
         "title": "Revideo 自動化渲染驗證",
+        "body": "這是實際中文說明文字，用來驗證字體大小、深色底板、文字範圍與版面不重疊。",
         "layout": "process_flow",
         "visual_direction": {
             "layout": "process_flow",
@@ -168,11 +164,17 @@ def main():
     if len(rows) != len(outputs) or any(row.get("renderer") != "revideo" for row in rows):
         raise RuntimeError("Revideo smoke audit does not confirm all production render paths.")
     if any(
-        row.get("audit_method") != "revideo_renderer_geometry_with_optional_ocr_diagnostics"
+        row.get("audit_method") != "revideo_renderer_geometry_only"
         or not isinstance(row.get("text_layout"), dict)
         for row in rows
     ):
         raise RuntimeError("Revideo smoke audit did not persist renderer-declared text geometry.")
+    broll_rows = [row for row in rows if row.get("media_role") == "broll"]
+    if not broll_rows or any(
+        not any(item.get("role") == "media_caption" for item in (row.get("text_layout") or {}).get("elements", []))
+        for row in broll_rows
+    ):
+        raise RuntimeError("Revideo B-roll smoke did not render the required Chinese caption text.")
     if {row.get("media_role") for row in rows} != {"broll", "native"}:
         raise RuntimeError("Revideo smoke audit did not exercise both real-media and native layouts.")
     broll_compositions = {
@@ -193,24 +195,33 @@ def main():
             + ", ".join(sorted(expected_layouts - observed_layouts))
         )
     for row in rows:
-        if row.get("media_role") != "native":
-            continue
         geometry = row.get("text_layout") or {}
+        label = "slide " + str(row.get("slide")) + " (" + str(row.get("slide_metadata", {}).get("effective_layout")) + ")"
         if geometry.get("overlap_count", 0):
             raise RuntimeError(
-                "Native slide contains overlapping renderer text regions: slide "
-                + str(row.get("slide")) + " overlaps=" + repr(geometry.get("overlap_pairs"))
+                "Revideo slide contains overlapping renderer text regions: "
+                + label + " overlaps=" + repr(geometry.get("overlap_pairs"))
             )
         if geometry.get("empty_required_content") or geometry.get("overflow_findings"):
             raise RuntimeError(
-                "Native slide failed renderer text geometry validation: slide "
-                + str(row.get("slide")) + " empty="
-                + repr(geometry.get("empty_required_content")) + " overflow="
-                + repr(geometry.get("overflow_findings"))
+                "Revideo slide failed renderer text geometry validation: " + label
+                + " empty=" + repr(geometry.get("empty_required_content"))
+                + " overflow=" + repr(geometry.get("overflow_findings"))
+            )
+        if geometry.get("small_text_count", 0):
+            raise RuntimeError(
+                "Revideo slide contains undersized body text: " + label
+                + " count=" + str(geometry.get("small_text_count"))
+            )
+        if geometry.get("low_contrast_count", 0) or geometry.get("unknown_contrast_count", 0):
+            raise RuntimeError(
+                "Revideo slide has unreadable or unverifiable text/background contrast: " + label
+                + " low=" + str(geometry.get("low_contrast_count", 0))
+                + " unknown=" + str(geometry.get("unknown_contrast_count", 0))
             )
     if any(row.get("frame_count") != 60 or row.get("resolution") != "1920x1080" for row in rows):
         raise RuntimeError("Revideo smoke audit reported unexpected resolution or frame count.")
-    print("[REVIDEO_SMOKE_TEST] PASS: B-roll plus all native layouts rendered; declared text geometry, frame dimensions and silent-audio checks passed. OCR is diagnostic only.")
+    print("[REVIDEO_SMOKE_TEST] PASS: B-roll captions and all native layouts rendered; geometry, minimum font size, contrast, frame dimensions and silent-audio checks passed. OCR is disabled.")
 
 
 if __name__ == "__main__":

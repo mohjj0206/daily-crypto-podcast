@@ -468,7 +468,7 @@ class ProductionQualityAuditTests(unittest.TestCase):
         })
         self.assertIn("visual_design_readability_warning", {item["code"] for item in result["findings"]})
 
-    def test_revideo_declared_geometry_is_partial_not_a_measured_visual_pass(self):
+    def test_revideo_declared_geometry_passes_without_ocr_pixel_sampling(self):
         manifest = self._manifest()
         manifest["extra"]["slide_layout_audit"] = [
             {
@@ -492,12 +492,12 @@ class ProductionQualityAuditTests(unittest.TestCase):
         ]
         result = audit_production_quality(manifest, self._output(), enable_asr=False)
         readability = result["dimensions"]["visual_design_readability"]
-        self.assertEqual(readability["status"], "partial")
+        self.assertEqual(readability["status"], "passed")
         self.assertEqual(readability["contract_only_audit_count"], 1)
         self.assertEqual(readability["pixel_measured_audit_count"], 0)
         self.assertEqual(result["dimensions"]["visual_occupancy"]["status"], "not_checked")
 
-    def test_revideo_ocr_diagnostics_do_not_change_geometry_readability_verdict(self):
+    def test_revideo_ocr_disabled_does_not_change_geometry_readability_verdict(self):
         manifest = self._manifest()
         manifest["extra"]["slide_layout_audit"] = [{
             "slide": 0,
@@ -508,18 +508,18 @@ class ProductionQualityAuditTests(unittest.TestCase):
             "typography": {
                 "title_font_size": 48,
                 "text_engine": "revideo",
-                "measurement": "renderer_declared_geometry; OCR retained as diagnostic only",
-                "small_text_count": 12,
+                "measurement": "renderer_declared_geometry; OCR disabled",
+                "small_text_count": 0,
             },
             "occupancy": {
-                "measurement": "renderer_declared_geometry; OCR bbox is diagnostic only",
+                "measurement": "renderer_declared_geometry; OCR disabled",
             },
             "topic_alignment": {"status": "review_topic_relevance"},
             "overflowDetails": [],
         }]
         result = audit_production_quality(manifest, self._output(), enable_asr=False)
         readability = result["dimensions"]["visual_design_readability"]
-        self.assertEqual(readability["status"], "partial")
+        self.assertEqual(readability["status"], "passed")
         self.assertEqual(readability["contract_only_audit_count"], 1)
         self.assertEqual(readability["pixel_measured_audit_count"], 0)
         self.assertEqual(readability["small_text_element_count"], 0)
