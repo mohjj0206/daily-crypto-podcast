@@ -942,6 +942,56 @@ class ThumbnailModuleTests(unittest.TestCase):
             self.assertLessEqual(bbox[2], 1280)
             self.assertLessEqual(bbox[2] - bbox[0], 1088)
 
+    def test_mini_story_thumbnail_never_splits_negation_pairs(self):
+        from PIL import Image, ImageDraw
+        from media.story_thumbnail import fit_thumbnail_text
+
+        font_path = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
+        if not os.path.isfile(font_path):
+            self.skipTest("Noto CJK test font unavailable")
+        image = Image.new("RGB", (1280, 720), "#000000")
+        draw = ImageDraw.Draw(image)
+        source = "先分清楚：MVRV 是溫度計，不是水晶球"
+        font, lines = fit_thumbnail_text(
+            source, font_path, draw,
+            max_width=500, max_height=600,
+            preferred_size=96, min_size=30,
+        )
+        self.assertEqual("".join(lines), source)
+        self.assertGreater(len(lines), 1)
+        for first, second in zip(lines, lines[1:]):
+            self.assertFalse(
+                first.endswith("不") and second.startswith("是"),
+                f"「不是」被拆散：{lines!r}",
+            )
+
+    def test_mini_story_thumbnail_includes_host_avatars(self):
+        import build_minimal_story
+        from PIL import Image
+
+        story = {
+            "topic_title": "MVRV 估值溫度計：市值除以實現市值，到底在量什麼？",
+            "slides": [{"big": "先分清楚：MVRV 是溫度計，不是水晶球"}],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            previous = os.getcwd()
+            os.chdir(directory)
+            try:
+                Image.new("RGB", (200, 200), (220, 40, 40)).save("cat_single.png")
+                Image.new("RGB", (200, 200), (40, 180, 60)).save("dog_single.png")
+                build_minimal_story.create_thumbnail(story)
+                output = os.path.join(directory, "story_thumb.jpg")
+                self.assertTrue(os.path.isfile(output))
+                with Image.open(output) as thumb:
+                    self.assertEqual(thumb.size, (1280, 720))
+                    cat = thumb.getpixel((99, 621))
+                    dog = thumb.getpixel((1181, 621))
+                # Avatar centers must show the host art, not the dark backdrop.
+                self.assertGreater(cat[0], 150)
+                self.assertGreater(dog[1], 120)
+            finally:
+                os.chdir(previous)
+
     def test_cjk_hook_fitting(self):
         self.assertEqual(_fit_cjk_hook("比特幣市場觀察今天", "備用標題"), "比特幣市場觀察今天")
         self.assertEqual(_fit_cjk_hook("BTC", "備用標題"), "備用標題")

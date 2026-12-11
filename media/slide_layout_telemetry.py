@@ -8,6 +8,8 @@ import json
 import os
 import re
 
+from media.slide_overlay_plan import CANVAS_FILL
+
 
 WIDTH = 1920
 HEIGHT = 1080
@@ -129,7 +131,7 @@ def _overlay_contrast(foreground, background, opacity, backdrop):
     fg, bg = _rgb(foreground), _rgb(background)
     if fg is None or bg is None:
         return None
-    behind = (1.0, 1.0, 1.0) if backdrop == "media" else _rgb("#080b12")
+    behind = (1.0, 1.0, 1.0) if backdrop == "media" else _rgb(CANVAS_FILL)
     effective_background = _blend(bg, behind, _alpha(background))
     effective_foreground = _blend(fg, effective_background, max(0.0, min(1.0, float(opacity))))
     first, second = _luminance(effective_foreground), _luminance(effective_background)
@@ -220,7 +222,7 @@ def build_revideo_text_layout(scene, slide_index):
     elif title and media_role == "native":
         add("title", title, 0, -330, 1640, 130,
             36 if len(title) > 36 else 42 if len(title) > 28 else 48 if len(title) > 18 else 58,
-            TITLE_COLOR, "#080b12", "native_canvas", 900, text_align="left")
+            TITLE_COLOR, CANVAS_FILL, "native_canvas", 900, text_align="left")
 
     if media_role != "native":
         pass
@@ -233,7 +235,7 @@ def build_revideo_text_layout(scene, slide_index):
             label = _chart_axis_label(point.get("label") or ("項目 " + str(index + 1)))
             value = _clean(point.get("display") or point.get("value"))[:24]
             add("chart_label_value", label + "\n" + value,
-                x, 270, gap - 12, 96, 26, "#f7f8fa", "#080b12", "native_canvas", 700)
+                x, 270, gap - 12, 96, 26, "#f7f8fa", CANVAS_FILL, "native_canvas", 700)
     elif ("comparison" in layout or "versus" in layout) and "bar" not in layout:
         for role, x, heading, values, fallback in (
             ("comparison_left", -430, scene.get("leftTitle") or "支持因素", scene.get("left") or [], "目前可確認的支持因素"),
@@ -243,7 +245,7 @@ def build_revideo_text_layout(scene, slide_index):
             text = "\n".join(value for value in (_clean(heading), _clean(detail or fallback)) if value)
             add(role, text, x, 35, 712, 340, 32, WHITE, DARK_CARD, "declared_card_fill")
         add("comparison_versus", "VS", 0, 35, 120, 100, 58,
-            "#f5c56b", "#080b12", "native_canvas", 900)
+            "#f5c56b", CANVAS_FILL, "native_canvas", 900)
     elif "timeline" in layout:
         source_items = scene.get("events") or scene.get("steps") or []
         items = source_items[:4] if source_items else [
@@ -258,7 +260,7 @@ def build_revideo_text_layout(scene, slide_index):
                 if _clean(item.get(key))
             )
             add("timeline_item", text, x, 130, min(360, gap - 40 if gap else 620), 190, 30,
-                "#f7f8fa", "#080b12", "native_canvas", 700)
+                "#f7f8fa", CANVAS_FILL, "native_canvas", 700)
     elif "process" in layout:
         source_items = scene.get("steps") or scene.get("events") or []
         items = source_items[:4] if source_items else [
@@ -277,7 +279,7 @@ def build_revideo_text_layout(scene, slide_index):
             add("process_card", text, x, 45, width - 48, 280, size)
             if index < len(items) - 1:
                 add("process_arrow", "›", x + width / 2 + gap / 2, 45, 48, 80, 42,
-                    "#e7b65c", "#080b12", "native_canvas", 900)
+                    "#e7b65c", CANVAS_FILL, "native_canvas", 900)
     elif "metric" in layout or layout == "data" or "chart" in layout or "bar" in layout:
         source_items = scene.get("cards") or []
         items = source_items[:4] if source_items else [{

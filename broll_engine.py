@@ -19,7 +19,11 @@ import tempfile
 from functools import wraps
 
 import media_asset_library
-from media.broll_query import build_search_queries, score_metadata_relevance
+from media.broll_query import (
+    build_search_queries,
+    score_editor_keyword_match,
+    score_metadata_relevance,
+)
 from media.broll_visual_relevance import score_video_relevance, is_video_score_cached
 from media import broll_budget
 from media.production_telemetry import record_stage
@@ -61,6 +65,16 @@ _REQUEST_TIMEOUT = 8
 _MAX_RETRIES = 2
 _MAX_QUERIES_PER_REEL = 8
 _MAX_CANDIDATES_PER_REEL = 16
+
+# 素材接受規則與編輯器一致：關鍵字評分決定接受，CLIP 只排序與極低否決。
+# 過去 CLIP 硬門檻 0.22 擋掉了多數影像素材（實測平均相似度約 0.18）；
+# 0.10 以下才代表與主題完全無關。
+CLIP_EDITOR_VETO_FLOOR = 0.10
+CLIP_CLEAR_MATCH_SCORE = 0.22
+_EDITOR_SHORTLIST_PER_QUERY = 4
+# 原生動態底圖基底色：配合全頻道亮度下限（平均 40），不再用接近全黑的底色。
+NATIVE_FALLBACK_BASE_COLOR = "#1a2c47"
+NATIVE_FALLBACK_GRID_COLOR = "0x4a6a8a@0.5"
 
 # 同集輪換狀態：記錄每個版型已用過的清單，避免重複。
 _episode_used = {HORIZONTAL: [], VERTICAL: []}
@@ -602,7 +616,7 @@ def _episode_pool_candidates(query, orientation, *, limit=10):
         asset_id = str(hit.get("id") or "")
         if not asset_id or asset_id in seen or asset_id in _episode_used_ids or asset_id in _history_used_ids:
             continue
-        relevance = _score_hit_relevance(hit, query)
+        relevance = _editor_keyword_decision(_candidate_fields(hit), query)
         if not relevance.get("accepted"):
             continue
         selected.append((hit, relevance, item.get("origin_query") or ""))
@@ -822,8 +836,95 @@ def _clean_keywords(keywords, *, explicit_scenes=False):
 
 
 def _score_hit_relevance(hit, query):
-    """Metadata is a recall-oriented pre-filter; OpenCLIP remains the visual gate."""
+    """Metadata relevance only; acceptance now follows the editor keyword rule."""
     return score_metadata_relevance(hit, query)
+
+
+def _candidate_fields(candidate):
+    """The editor's match surface for one library/Pixabay candidate."""
+    candidate = candidate or {}
+    return {
+        "title": candidate.get("title"),
+        "tags": candidate.get("tags"),
+        "search_query": candidate.get("search_query"),
+        "keywords": candidate.get("keywords"),
+        "creator": candidate.get("creator") or candidate.get("user"),
+    }
+
+
+def _editor_keyword_decision(fields, query, visual=None):
+    """Accept exactly like the asset editor, with CLIP only as a veto.
+
+    fields: candidate metadata (title/tags/search_query/keywords/creator).
+    visual: CLIP evidence dict, or None when not screened yet.
+    Accepted when the editor keyword score is >= 2, the bull/bear direction
+    does not mismatch, and no CLIP veto applies (available mean similarity
+    below CLIP_EDITOR_VETO_FLOOR). A missing CLIP result cannot veto: the
+    editor accepts on keywords alone. Returns {"accepted", "score" (editor
+    keyword points), "keyword", "clip_score", "direction_mismatch", "reason"}.
+    """
+    fields = fields or {}
+    metadata = score_metadata_relevance(fields, query)
+    direction_mismatch = metadata.get("reason") == "direction_mismatch"
+    keyword = score_editor_keyword_match(fields, [query])
+    clip_score = None
+    if isinstance(visual, dict) and visual.get("available"):
+        try:
+            clip_score = float(visual.get("score") or 0.0)
+        except (TypeError, ValueError):
+            clip_score = 0.0
+    if direction_mismatch:
+        reason = "direction_mismatch"
+    elif not keyword.get("accepted"):
+        reason = keyword.get("reason") or "editor_keyword_below_threshold"
+    elif clip_score is not None and clip_score < CLIP_EDITOR_VETO_FLOOR:
+        reason = "clip_unrelated_below_floor"
+    else:
+        reason = "editor_keyword_match"
+    return {
+        "accepted": reason == "editor_keyword_match",
+        "score": int(keyword.get("score") or 0),
+        "keyword": keyword,
+        "clip_score": clip_score,
+        "direction_mismatch": direction_mismatch,
+        "reason": reason,
+    }
+
+
+def _pick_best_editor_clip(shortlist, query, screen):
+    """Rank keyword-accepted candidates by CLIP score and return the best.
+
+    shortlist: [(key, fields, screen_arg)] already filtered by the keyword
+    rule. screen(screen_arg, query) returns the CLIP evidence dict. Stops
+    early once a clearly related clip (CLIP >= CLIP_CLEAR_MATCH_SCORE) is
+    found, so ranking never costs more than _EDITOR_SHORTLIST_PER_QUERY
+    screenings per query. Returns (key, visual, decision) or (None, None, None).
+    """
+    best = None
+    for key, fields, arg in shortlist:
+        if broll_budget.exhausted("video_scores"):
+            _audit_broll("candidate_processing_stopped", reason="episode_budget_exhausted", budget=broll_budget.snapshot())
+            break
+        visual = screen(arg, query)
+        decision = _editor_keyword_decision(fields, query, visual)
+        _audit_broll(
+            "editor_visual_screen", query=query,
+            asset_key=str(key), visual_relevance=visual,
+            keyword_score=decision.get("score"), decision=decision.get("reason"),
+        )
+        if not decision.get("accepted"):
+            continue
+        clip_score = decision.get("clip_score")
+        if best is None or (
+            clip_score is not None
+            and (best[2].get("clip_score") is None or clip_score > best[2]["clip_score"])
+        ):
+            best = (key, visual, decision)
+        if clip_score is not None and clip_score >= CLIP_CLEAR_MATCH_SCORE:
+            break
+    if best is None:
+        return None, None, None
+    return best
 
 
 def _hit_matches_query(hit, query):
@@ -960,39 +1061,55 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
         }
         record = None
         relevance = None
+        visual = None
+        shortlist = []
         for candidate in cached:
             if broll_budget.exhausted("video_scores"):
                 _audit_broll("candidate_processing_stopped", reason="episode_budget_exhausted", budget=broll_budget.snapshot())
                 break
             if candidate.get("asset_key") in excluded_library:
                 continue
-            candidate_relevance = _score_hit_relevance(
-                {"title": candidate.get("title"), "tags": candidate.get("tags")}, query
+            candidate_relevance = _editor_keyword_decision(
+                _candidate_fields(candidate), query
             )
             _audit_broll("library_candidate", query=query, asset_key=candidate.get("asset_key"), title=candidate.get("title", ""), tags=candidate.get("tags", ""), relevance=candidate_relevance)
             if candidate_relevance["accepted"]:
-                record, relevance = candidate, candidate_relevance
-                break
+                shortlist.append((candidate, candidate_relevance))
+                if len(shortlist) >= _EDITOR_SHORTLIST_PER_QUERY:
+                    break
+                continue
             _audit_broll(
                 "metadata_rejected", provider="asset_library", query=query,
                 asset_id=str(candidate.get("asset_key") or ""),
                 reason=candidate_relevance.get("reason"), relevance=candidate_relevance,
             )
+        if shortlist:
+            best_key, best_visual, best_decision = _pick_best_editor_clip(
+                [(candidate.get("asset_key"), _candidate_fields(candidate), candidate) for candidate, _ in shortlist],
+                query,
+                lambda candidate, query: _score_video_relevance(candidate["path"], query, candidate),
+            )
+            if best_key is not None:
+                record = next(
+                    candidate for candidate, _ in shortlist
+                    if str(candidate.get("asset_key")) == str(best_key)
+                )
+                relevance, visual = best_decision, best_visual
+            else:
+                for candidate, _ in shortlist:
+                    _audit_broll(
+                        "library_rejected", query=query,
+                        asset_key=candidate.get("asset_key"),
+                        reason="clip_unrelated_below_floor",
+                    )
+                continue
         if record:
             local = record["path"]
-            visual = _score_video_relevance(local, query, record)
             _audit_broll(
                 "library_visual_screen", query=query,
                 asset_key=record.get("asset_key"), title=record.get("title", ""),
                 visual_relevance=visual,
             )
-            if not visual.get("accepted"):
-                _audit_broll(
-                    "library_rejected", query=query,
-                    asset_key=record.get("asset_key"),
-                    reason=visual.get("reason"), visual_relevance=visual,
-                )
-                continue
             media_asset_library.mark_asset_used(record)
             library_id = f"library:{record['asset_key']}"
             _episode_used_ids.add(library_id)
@@ -1037,7 +1154,7 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
             if video_id in _episode_used_ids or str(video_id) in _history_used_ids:
                 _audit_broll("candidate_skipped", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), tags=str(hit.get("tags") or ""), reason="already_used")
                 continue
-            relevance = _score_hit_relevance(hit, query)
+            relevance = _editor_keyword_decision(_candidate_fields(hit), query)
             _audit_broll("candidate", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), tags=str(hit.get("tags") or ""), source_url=str(hit.get("pageURL") or ""), relevance=relevance)
             if not relevance["accepted"]:
                 _audit_broll("metadata_rejected", provider="Pixabay", query=query,
@@ -1063,8 +1180,9 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
                 title=str(hit.get("title") or ""), source_url=str(hit.get("pageURL") or ""),
                 visual_relevance=visual,
             )
-            if not visual.get("accepted"):
-                last_reason = visual.get("reason", "視覺關聯性未達門檻")
+            relevance = _editor_keyword_decision(_candidate_fields(hit), query, visual)
+            if not relevance.get("accepted"):
+                last_reason = relevance.get("reason", "視覺關聯性未達門檻")
                 _audit_broll(
                     "candidate_rejected", query=query, asset_id=str(video_id),
                     reason=last_reason, visual_relevance=visual,
@@ -1111,7 +1229,7 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
     return None
 
 def _candidate_search_plan(remaining_needed, query_count):
-    """Oversample metadata candidates so CLIP can reject false positives safely."""
+    """Oversample candidates so the editor keyword rule has a real pool to pick from."""
     remaining = max(1, int(remaining_needed or 1))
     available_queries = max(1, int(query_count or 1))
     candidate_target = min(_MAX_CANDIDATES_PER_REEL, max(4, min(8, remaining * 2)))
@@ -1184,6 +1302,7 @@ def fetch_pixabay_broll_reel(
             for value in _episode_used_ids
             if str(value).startswith("library:")
         }
+        shortlist = []
         for record in cached_items:
             if broll_budget.exhausted("video_scores"):
                 _audit_broll("candidate_processing_stopped", reason="episode_budget_exhausted", budget=broll_budget.snapshot())
@@ -1191,56 +1310,73 @@ def fetch_pixabay_broll_reel(
             key = str(record.get("asset_key") or "")
             if key in selected_library_keys or key in previously_used_library:
                 continue
-            relevance = _score_hit_relevance({"title": record.get("title"), "tags": record.get("tags")}, query)
+            relevance = _editor_keyword_decision(_candidate_fields(record), query)
             _audit_broll("library_candidate", query=query, asset_key=key, title=record.get("title", ""), tags=record.get("tags", ""), relevance=relevance)
             if not relevance["accepted"]:
                 _audit_broll("metadata_rejected", provider="asset_library", query=query,
                              asset_id=key, reason=relevance.get("reason"), relevance=relevance)
                 continue
-            visual = _score_video_relevance(record["path"], query, record)
-            _audit_broll(
-                "library_visual_screen", query=query, asset_key=key,
-                title=record.get("title", ""), visual_relevance=visual,
-            )
-            if not visual.get("accepted"):
-                _audit_broll(
-                    "library_rejected", query=query, asset_key=key,
-                    reason=visual.get("reason"), visual_relevance=visual,
-                )
-                continue
-            media_asset_library.mark_asset_used(record)
-            selected_library_keys.add(key)
-            _episode_used_ids.add(f"library:{key}")
-            _episode_used[orient].append(f"library:{key}")
-            selected.append((
-                record["path"],
-                {
-                    "id": record.get("source_id") or key,
-                    "tags": record.get("tags", ""),
-                    "user": record.get("creator", ""),
-                    "pageURL": record.get("source_url", ""),
-                    "duration": record.get("duration_seconds"),
-                    "provider": record.get("provider", "unknown"),
-                    "license": record.get("license", ""),
-                    "license_url": record.get("license_url", ""),
-                    "library_asset_key": key,
-                    "reused_from_library": True,
-                },
-                f"library:{key}",
-                query,
-                True,
-                visual,
-            ))
-            if len(selected) >= required:
+            shortlist.append((record, relevance))
+            if len(shortlist) >= _EDITOR_SHORTLIST_PER_QUERY:
                 break
+        if not shortlist:
+            continue
+        best_key, best_visual, best_decision = _pick_best_editor_clip(
+            [(record.get("asset_key"), _candidate_fields(record), record) for record, _ in shortlist],
+            query,
+            lambda record, query: _score_video_relevance(record["path"], query, record),
+        )
+        if best_key is None:
+            for record, _ in shortlist:
+                _audit_broll(
+                    "library_rejected", query=query,
+                    asset_key=str(record.get("asset_key") or ""),
+                    reason="clip_unrelated_below_floor",
+                )
+            continue
+        record = next(
+            item for item, _ in shortlist
+            if str(item.get("asset_key")) == str(best_key)
+        )
+        visual = best_visual
+        relevance = best_decision
+        _audit_broll(
+            "library_visual_screen", query=query, asset_key=str(record.get("asset_key") or ""),
+            title=record.get("title", ""), visual_relevance=visual,
+        )
+        media_asset_library.mark_asset_used(record)
+        selected_library_keys.add(str(record.get("asset_key") or ""))
+        _episode_used_ids.add(f"library:{record.get('asset_key')}")
+        _episode_used[orient].append(f"library:{record.get('asset_key')}")
+        selected.append((
+            record["path"],
+            {
+                "id": record.get("source_id") or str(record.get("asset_key") or ""),
+                "tags": record.get("tags", ""),
+                "user": record.get("creator", ""),
+                "pageURL": record.get("source_url", ""),
+                "duration": record.get("duration_seconds"),
+                "provider": record.get("provider", "unknown"),
+                "license": record.get("license", ""),
+                "license_url": record.get("license_url", ""),
+                "library_asset_key": str(record.get("asset_key") or ""),
+                "reused_from_library": True,
+            },
+            f"library:{record.get('asset_key')}",
+            query,
+            True,
+            visual,
+        ))
+        if len(selected) >= required:
+            break
     if selected:
         print(f"[Asset Library] 已從本地素材庫先取得 {len(selected)}/{required} 段。")
 
     candidate_hits = []
     query_by_id = {}
-    # CLIP 是最後一道視覺門檻；只取「每個缺口一個 metadata 候選」會讓
-    # 第一組搜尋命中的無關影片耗盡候選池。最多保留 16 個候選，跨至少兩組
-    # 場景查詢分散來源，讓 CLIP 有足夠選擇，同時維持既有全片預算。
+    # 關鍵字規則決定接受、CLIP 只否決完全無關者；只取「每個缺口一個候選」
+    # 會讓第一組搜尋命中的影片耗盡候選池。最多保留 24 個候選，跨至少兩組
+    # 場景查詢分散來源，同時維持既有全片預算。
     remaining_needed = max(0, required - len(selected))
     search_plan = _candidate_search_plan(remaining_needed, len(queries))
     candidate_target = search_plan["candidate_target"]
@@ -1311,7 +1447,7 @@ def fetch_pixabay_broll_reel(
                                      asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""),
                                      tags=str(hit.get("tags") or ""), reason="already_used_or_duplicate")
                         continue
-                    relevance = _score_hit_relevance(hit, query)
+                    relevance = _editor_keyword_decision(_candidate_fields(hit), query)
                     _audit_broll("candidate", provider="Pixabay", query=query, query_index=query_index + 1,
                                  asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""),
                                  tags=str(hit.get("tags") or ""), source_url=str(hit.get("pageURL") or ""),
@@ -1361,11 +1497,13 @@ def fetch_pixabay_broll_reel(
             title=str(hit.get("title") or hit.get("tags") or ""),
             source_url=str(hit.get("pageURL") or ""), visual_relevance=visual,
         )
-        if not visual.get("accepted"):
-            _record_query_feedback(source_query, "visual_rejected")
+        decision = _editor_keyword_decision(_candidate_fields(hit), source_query, visual)
+        if not decision.get("accepted"):
+            if decision.get("reason") == "clip_unrelated_below_floor":
+                _record_query_feedback(source_query, "visual_rejected")
             _audit_broll(
                 "candidate_rejected", query=source_query, asset_id=str(video_id),
-                reason=visual.get("reason"), visual_relevance=visual,
+                reason=decision.get("reason"), visual_relevance=visual,
             )
             continue
         _episode_used[orient].append(video_id)
@@ -1422,9 +1560,9 @@ def fetch_pixabay_broll_reel(
                         subprocess.run(
                             [
                                 "ffmpeg", "-y", "-f", "lavfi", "-i",
-                                f"color=c=#07101f:s={width}x{height}:r=24:d={remainder:.3f}",
+                                f"color=c={NATIVE_FALLBACK_BASE_COLOR}:s={width}x{height}:r=24:d={remainder:.3f}",
                                 "-vf",
-                                "drawgrid=width=72:height=72:thickness=1:color=0x355070@0.42,"
+                                f"drawgrid=width=72:height=72:thickness=1:color={NATIVE_FALLBACK_GRID_COLOR},"
                                 "zoompan=z='min(zoom+0.00035,1.04)':d=1:"
                                 f"s={width}x{height}:fps=24,format=yuv420p",
                                 "-an", "-c:v", "libx264", "-preset", "ultrafast",
@@ -1602,9 +1740,9 @@ def fetch_pixabay_broll_reel(
                 subprocess.run(
                     [
                         "ffmpeg", "-y", "-f", "lavfi", "-i",
-                        f"color=c=#07101f:s={width}x{height}:r=24:d={remainder:.3f}",
+                        f"color=c={NATIVE_FALLBACK_BASE_COLOR}:s={width}x{height}:r=24:d={remainder:.3f}",
                         "-vf",
-                        "drawgrid=width=72:height=72:thickness=1:color=0x355070@0.42,"
+                        f"drawgrid=width=72:height=72:thickness=1:color={NATIVE_FALLBACK_GRID_COLOR},"
                         "zoompan=z='min(zoom+0.00035,1.04)':d=1:"
                         f"s={width}x{height}:fps=24,format=yuv420p",
                         "-an", "-c:v", "libx264", "-preset", "ultrafast",

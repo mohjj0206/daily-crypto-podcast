@@ -3,6 +3,47 @@
 from PIL import ImageFont
 
 
+# 斷行時不可拆散的雙字詞：上一行結尾不能只剩前一個字（例如「不是」不能
+# 拆成行尾「不」＋下一行開頭「是」；MVRV 封面黃字曾因此斷在「不」字中間）。
+_NO_SPLIT_PAIRS = ("不是", "沒有", "不能", "不會", "不要", "不可")
+
+
+def _apply_no_split_pairs(lines):
+    """Move a dangling first char of a no-split pair to the next line."""
+    lines = list(lines)
+    for _ in range(3):
+        changed = False
+        for index in range(len(lines) - 1):
+            current, following = lines[index], lines[index + 1]
+            if not current or not following:
+                continue
+            for pair in _NO_SPLIT_PAIRS:
+                if current.endswith(pair[0]) and following.startswith(pair[1]):
+                    lines[index] = current[:-1]
+                    lines[index + 1] = pair[0] + following
+                    changed = True
+                    break
+        if not changed:
+            break
+    return [line for line in lines if line]
+
+
+def _wrap_lines(value, draw, font, max_width):
+    """Wrap char-by-char by measured width, then repair no-split pairs."""
+    lines = []
+    current = ""
+    for char in value:
+        candidate = current + char
+        if current and _text_width(draw, candidate, font) > max_width:
+            lines.append(current)
+            current = char
+        else:
+            current = candidate
+    if current:
+        lines.append(current)
+    return _apply_no_split_pairs(lines)
+
+
 def _text_width(draw, text, font):
     bbox = draw.textbbox((0, 0), text, font=font)
     return bbox[2] - bbox[0]
@@ -26,17 +67,7 @@ def fit_thumbnail_text(
 
     for size in range(int(preferred_size), int(min_size) - 1, -2):
         font = ImageFont.truetype(font_path, size)
-        lines = []
-        current = ""
-        for char in value:
-            candidate = current + char
-            if current and _text_width(draw, candidate, font) > max_width:
-                lines.append(current)
-                current = char
-            else:
-                current = candidate
-        if current:
-            lines.append(current)
+        lines = _wrap_lines(value, draw, font, max_width)
 
         line_height = max(size, int(size * line_spacing))
         if len(lines) * line_height <= max_height and all(
@@ -47,18 +78,7 @@ def fit_thumbnail_text(
     # Last-resort small font: preserve every character and allow additional
     # lines; the caller places this in a dedicated text region with safe margins.
     font = ImageFont.truetype(font_path, int(min_size))
-    lines = []
-    current = ""
-    for char in value:
-        candidate = current + char
-        if current and _text_width(draw, candidate, font) > max_width:
-            lines.append(current)
-            current = char
-        else:
-            current = candidate
-    if current:
-        lines.append(current)
-    return font, lines
+    return font, _wrap_lines(value, draw, font, max_width)
 
 
 def centered_text_position(draw, text, font, canvas_width, top):

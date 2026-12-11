@@ -1,6 +1,7 @@
 """Tests for Book Deep Dive item 1 (true split render/publish) and item 2
 (EP02 upper-part dialogue-level trim to under 20 minutes)."""
 import json
+import math
 import re
 import tempfile
 import unittest
@@ -205,7 +206,7 @@ class SplitRenderTests(unittest.TestCase):
             path for path in (book_deep_dive.PACKAGE_PATH, book_deep_dive.PRECHECK_PATH)
             if not path.is_file()
         ]
-        def fake_render_single(report):
+        def fake_render_single(report, min_chars=None):
             output = book_deep_dive.OUTPUT_DIR
             output.mkdir(parents=True, exist_ok=True)
             return {
@@ -242,6 +243,175 @@ class SplitRenderTests(unittest.TestCase):
         for path in created:
             path.unlink(missing_ok=True)
 
+    def test_ep04_split_parts_each_carry_channel_stance(self):
+        # Run 48801013534 回歸：EP04（上）預製片缺少頻道對比特幣長期價值的
+        # 立場表述，被 validate_channel_stance 擋下。開場的立場段落隨上集、
+        # 結語的立場段落隨下集，兩集各自都要通過同一檢查。
+        from scripts.prebuilt_story import validate_channel_stance
+        book_deep_dive.configure_episode("bitcoin_standard")
+        script, research = _load_episode("bitcoin_standard")
+        parts = _trimmed_parts("bitcoin_standard")
+        self.assertEqual(len(parts), 2)
+        for part in parts:
+            part_text = book_deep_dive.build_part_script_text(part)
+            # _parse_script 要求全集 6 幕，不適用於單集文字；改以章節標題
+            # 直接切出開場／結尾／各幕對白，再跑同一立場檢查。
+            sections: dict[str, list[dict]] = {}
+            current = None
+            for line in part_text.splitlines():
+                heading = re.match(r"^【(.+)】$", line.strip())
+                if heading:
+                    current = heading.group(1)
+                    sections.setdefault(current, [])
+                    continue
+                turn = re.match(r"^主持人[AB]：(.+)$", line.strip())
+                if turn and current is not None:
+                    sections[current].append({"role": "男", "text": turn.group(1)})
+            slides = [
+                {"dialogue": turns}
+                for title, turns in sections.items()
+                # （下）的開場是【上集回顧】，與【開場】同屬開場口播，不列為投影片
+                if title not in ("開場", "上集回顧", "書本簡介", "結尾", "研究來源與資料使用說明")
+            ]
+            story = {
+                "topic_title": part["part_title"],
+                "opening": sections.get("開場", []) + sections.get("上集回顧", []),
+                "closing": sections.get("結尾", []),
+                "slides": slides,
+            }
+            validate_channel_stance(story)  # 不應拋出 ValueError
+
+    def test_ep04_split_parts_each_pass_prebuilt_banter_check(self):
+        # Run 48806394358 回歸：EP04 拆集後（上）（下）各只有 1 組雙主持人
+        # 接梗互動，被 load_prebuilt_story 的 banter 門檻（至少 2 組）擋下。
+        # 開場加了本汪／本喵接梗、結語加了本喵提醒後，兩集各自都要通過
+        # 與 Actions 渲染完全相同的驗證（含章節覆蓋與按佔比拆分的口播下限）。
+        from scripts.prebuilt_story import _mascot_banter_metrics, load_prebuilt_story
+        from scripts.story_research import _extract_source_sections
+        from scripts.story_schema import _normalize_story
+
+        book_deep_dive.configure_episode("bitcoin_standard")
+        script, research = _load_episode("bitcoin_standard")
+        parts = _trimmed_parts("bitcoin_standard")
+        self.assertEqual(len(parts), 2)
+        full_minimum = int(
+            book_deep_dive._shared_renderer_contract(research)[
+                "MINI_STORY_TARGET_SMALL_MIN_CHARS"
+            ]
+        )
+        total_spoken = sum(int(part["spoken_chars"]) for part in parts)
+        for part in parts:
+            package = book_deep_dive.build_part_package(part, research, episode_number=4)
+            metrics = _mascot_banter_metrics(package["story"])
+            self.assertGreaterEqual(
+                metrics["banter_exchange_count"], 2,
+                f"{part['part_title']} 接梗互動不足：{metrics}",
+            )
+            part_text = book_deep_dive.build_part_script_text(part)
+            part_min_chars = max(
+                500,
+                math.ceil(full_minimum * int(part["spoken_chars"]) / total_spoken),
+            )
+            with tempfile.TemporaryDirectory() as directory:
+                source_path = Path(directory) / "CHATGPT.TXT"
+                package_path = Path(directory) / "BOOK_DEEP_DIVE.json"
+                source_path.write_text(part_text, encoding="utf-8")
+                package_path.write_text(
+                    json.dumps(package, ensure_ascii=False), encoding="utf-8"
+                )
+                _normalized, audit = load_prebuilt_story(
+                    part_text,
+                    str(source_path),
+                    str(package_path),
+                    {},
+                    _extract_source_sections(part_text),
+                    part_min_chars,
+                    book_deep_dive.TARGET_MAX_CHARS,
+                    _normalize_story,
+                )
+                self.assertEqual(audit["slide_count"], 1 + len(part["acts"]))
+
+    def test_lower_part_script_declares_recap_section(self):
+        # Run 48806394358 之後的潛在失敗：（下）的回顧投影片標記
+        # source_sections「上集回顧」，但原稿文字沒有該章節，章節驗證
+        # 會先擋下。拆集（下）的 part script 必須以【上集回顧】開場，
+        # 且章節萃取要把它列為原稿章節。
+        from scripts.story_research import _extract_source_sections
+
+        book_deep_dive.configure_episode("bitcoin_standard")
+        script, research = _load_episode("bitcoin_standard")
+        parts = _trimmed_parts("bitcoin_standard")
+        lower_text = book_deep_dive.build_part_script_text(parts[1])
+        self.assertIn("【上集回顧】", lower_text)
+        sections = _extract_source_sections(lower_text)
+        self.assertEqual(sections[0], "上集回顧")
+        package = book_deep_dive.build_part_package(parts[1], research, episode_number=4)
+        self.assertEqual(
+            package["story"]["slides"][0]["source_sections"], ["上集回顧"]
+        )
+
+    def test_render_passes_scaled_min_chars_to_split_parts(self):
+        # Run 48797994171 回歸：EP04（上）口播約 6,744 字，被全集 12,000 字
+        # 下限擋下。拆集時每部分應拿到按口播佔比拆分的下限，而非全集下限。
+        book_deep_dive.configure_episode("bitcoin_standard")
+        script, research = _load_episode("bitcoin_standard")
+        parts = _trimmed_parts("bitcoin_standard")
+        self.assertEqual(len(parts), 2)
+        full_minimum = int(
+            book_deep_dive._shared_renderer_contract(research)[
+                "MINI_STORY_TARGET_SMALL_MIN_CHARS"
+            ]
+        )
+        self.assertEqual(full_minimum, 12000)
+        total_spoken = sum(int(part["spoken_chars"]) for part in parts)
+        for part in parts:
+            scaled = max(
+                500,
+                math.ceil(full_minimum * int(part["spoken_chars"]) / total_spoken),
+            )
+            self.assertLess(scaled, int(part["spoken_chars"]),
+                            f"{part['part_title']} 的拆分下限 {scaled} 仍高於實際口播")
+        # override 本身：合約接受拆分後的下限，且不改其他欄位
+        contract = book_deep_dive._shared_renderer_contract(research, min_chars=6000)
+        self.assertEqual(contract["MINI_STORY_TARGET_SMALL_MIN_CHARS"], "6000")
+        self.assertEqual(contract["MINI_STORY_TARGET_SMALL_MAX_CHARS"], "100000")
+
+    def test_render_passes_scaled_min_chars_per_part(self):
+        book_deep_dive.configure_episode("crypto_politics")
+        base_output = book_deep_dive.OUTPUT_DIR
+        created = [
+            path for path in (book_deep_dive.PACKAGE_PATH, book_deep_dive.PRECHECK_PATH)
+            if not path.is_file()
+        ]
+        seen_min_chars = []
+
+        def fake_render_single(report, min_chars=None):
+            seen_min_chars.append(min_chars)
+            book_deep_dive.OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+            return {
+                "status": "passed", "duration_minutes": 19.0,
+                "video_file": "book_deep_dive_main.mp4",
+                "subtitle_file": "book_deep_dive_subs.ass",
+            }
+
+        with patch(
+            "scripts.book_deep_dive_duration.prepare_duration_script",
+            return_value=(book_deep_dive.SCRIPT_PATH.read_text(encoding="utf-8"), {"status": "passed"}),
+        ), patch(
+            "scripts.book_deep_dive_assets.apply_manual_image_assets",
+            return_value={"status": "not_configured"},
+        ), patch.object(book_deep_dive, "_render_single_part", side_effect=fake_render_single):
+            result = book_deep_dive.render()
+        self.assertEqual(len(seen_min_chars), 2)
+        # EP02 全集下限 13,000 字：兩部分拿到的下限都應小於全集下限，
+        # 且合計約等於全集下限（按口播佔比拆分）
+        self.assertTrue(all(500 <= value < 13000 for value in seen_min_chars))
+        self.assertAlmostEqual(sum(seen_min_chars), 13000, delta=1)
+        import shutil
+        shutil.rmtree(base_output, ignore_errors=True)
+        for path in created:
+            path.unlink(missing_ok=True)
+
     def test_render_single_part_episode_writes_one_manifest(self):
         book_deep_dive.configure_episode("crypto_king")
         base_output = book_deep_dive.OUTPUT_DIR
@@ -249,7 +419,7 @@ class SplitRenderTests(unittest.TestCase):
             path for path in (book_deep_dive.PACKAGE_PATH, book_deep_dive.PRECHECK_PATH)
             if not path.is_file()
         ]
-        def fake_render_single(report):
+        def fake_render_single(report, min_chars=None):
             book_deep_dive.OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
             return {
                 "status": "passed", "duration_minutes": 18.5,

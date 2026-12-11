@@ -419,7 +419,7 @@ def fetch_pixabay_image(
     if not queries or not valid_types:
         return None
     from media.broll_visual_relevance import score_image_relevance, is_image_score_cached
-    from media.broll_query import score_metadata_relevance
+    from media.broll_query import score_editor_keyword_match
 
     excluded_keys = {str(value) for value in (exclude_keys or []) if str(value)}
     excluded_sources = {str(value) for value in (exclude_source_ids or []) if str(value)}
@@ -446,6 +446,11 @@ def fetch_pixabay_image(
             )
         ]
         for item in cached:
+            # Editor rule first: keyword score decides acceptance; CLIP only
+            # vetoes a clearly unrelated image (mean similarity < 0.10).
+            keyword = score_editor_keyword_match(item, [query])
+            if not keyword.get("accepted"):
+                continue
             model_id = "open_clip:ViT-B-32:laion2b_s34b_b79k"
             evidence = get_visual_screening(item, query, model_id)
             if evidence is None:
@@ -457,9 +462,11 @@ def fetch_pixabay_image(
                 evidence = score_image_relevance(item["path"], query)
                 if evidence.get("available"):
                     set_visual_screening(item, query, evidence, model_id)
-            if evidence.get("available") and evidence.get("accepted"):
-                print(f"[Asset Library] 命中語意驗證圖片：{query} -> {os.path.basename(item['path'])}")
-                return item["path"]
+            if evidence.get("available") and float(evidence.get("score") or 0.0) < 0.10:
+                print(f"[Asset Library] 圖片與主題完全無關（CLIP {evidence.get('score')}），跳過：{query} -> {os.path.basename(item['path'])}")
+                continue
+            print(f"[Asset Library] 命中語意驗證圖片：{query} -> {os.path.basename(item['path'])}")
+            return item["path"]
 
     api_key = (os.environ.get("PIXABAY_API_KEY") or "").strip()
     if not api_key:
@@ -497,10 +504,11 @@ def fetch_pixabay_image(
                 if candidate_source_id in excluded_sources:
                     continue
                 hit_tags = str(hit.get("tags") or "")
-                metadata = score_metadata_relevance(
-                    {"title": hit_tags, "tags": hit_tags}, query,
+                keyword = score_editor_keyword_match(
+                    {"title": hit_tags, "tags": hit_tags, "creator": hit.get("user")},
+                    [query],
                 )
-                if not metadata.get("accepted"):
+                if not keyword.get("accepted"):
                     continue
                 image_url = hit.get("largeImageURL") or hit.get("webformatURL")
                 if not image_url:
@@ -526,7 +534,7 @@ def fetch_pixabay_image(
                         print(f"[Asset Library] 圖片視覺驗證額度已用完：{reason}")
                         return None
                     evidence = score_image_relevance(temporary, query)
-                    if not evidence.get("available") or not evidence.get("accepted"):
+                    if evidence.get("available") and float(evidence.get("score") or 0.0) < 0.10:
                         print(f"[Asset Library] 拒絕不相關的 {image_type}：{hit.get('tags', '')}")
                         continue
                     record = register_asset_file(

@@ -56,7 +56,7 @@ from media.branding import (
     create_topic_bridge_video,
     prepare_intro_audio,
     probe_video_frame_count,
-    render_intro_video,
+    render_intro_with_hook_card,
     create_short_outro_video,
     normalize_short_audio_for_concat,
 )
@@ -784,17 +784,35 @@ def render_main_story(story, production_core=None):
         MAIN_W, MAIN_H, intro_animation_duration, FPS, source_frame_count
     )
     print(f"[Mini Story Intro] contain safe area: {intro_geometry}")
-    render_intro_video(
-        ["-loop", "1", "-framerate", str(FPS), "-i", "intro_frame.png", "-i", "info.mp4"],
-        intro_filter, "output", "intro.mp4",
-        duration=intro_animation_duration, fps=FPS,
-        crf=media_engine.VIDEO_CRF, preset="medium",
-    )
+    # 開頭 Hook：與每日晨報同一做法，片頭前 3 秒是本集主題鉤子卡，之後才接
+    # 品牌動畫；總片頭長度不變，下游音訊與字幕錨點不用改。鉤子句取自草稿開場
+    # 第一幕的大標（MVRV：先分清楚：MVRV 是溫度計，不是水晶球）。
     topic_title = (
         (pages[0].get("big") if pages and isinstance(pages[0], dict) else "")
         or story.get("topic_title")
         or story.get("title")
         or "本集核心議題"
+    )
+    hook_title = (
+        (pages[0].get("big") if pages and isinstance(pages[0], dict) else "")
+        or topic_title
+    )
+    hook_stat = (
+        story.get("topic_title") or story.get("title") or ""
+    )
+    render_intro_with_hook_card(
+        width=MAIN_W, height=MAIN_H,
+        get_system_font_path=media_engine.get_system_font_path,
+        hook_title=hook_title,
+        stat_line=hook_stat,
+        intro_input_args=[
+            "-loop", "1", "-framerate", str(FPS),
+            "-i", "intro_frame.png", "-i", "info.mp4",
+        ],
+        intro_filter=intro_filter,
+        duration=intro_animation_duration, fps=FPS,
+        crf=media_engine.VIDEO_CRF, preset="medium",
+        reporting_line="以太喵 × 比特汪｜整理公開研究與數據，不構成投資建議",
     )
     create_topic_bridge_video(
         topic_title,
@@ -1878,7 +1896,7 @@ def create_thumbnail(story, production_core=None):
         big_y += big_line_height
 
     title_font, title_lines = fit_thumbnail_text(
-        topic, font_path, draw, max_width=safe_width, max_height=max(120, 650 - max(300, big_y + 28)),
+        topic, font_path, draw, max_width=safe_width, max_height=max(120, 540 - max(300, big_y + 28)),
         preferred_size=78, min_size=30,
     )
     title_line_height = max(title_font.size, int(title_font.size * 1.16))
@@ -1889,6 +1907,27 @@ def create_thumbnail(story, production_core=None):
             line, fill="#ffffff", font=title_font,
         )
         title_y += title_line_height
+    # 封面固定放貓狗主持人頭像（每日封面同一做法）：左右下角圓形頭像，
+    # 標題區已收在 540 上方，不會壓到頭像。
+    from PIL import ImageOps
+    avatar_size = 150
+    avatar_y = H - avatar_size - 24
+    for avatar_path, avatar_x in (
+        ("cat_single.png", 24),
+        ("dog_single.png", W - avatar_size - 24),
+    ):
+        if not os.path.isfile(avatar_path):
+            continue
+        with Image.open(avatar_path) as source:
+            avatar = ImageOps.fit(source.convert("RGBA"), (avatar_size, avatar_size))
+        mask = Image.new("L", (avatar_size, avatar_size), 0)
+        ImageDraw.Draw(mask).ellipse((0, 0, avatar_size - 1, avatar_size - 1), fill=255)
+        avatar.putalpha(mask)
+        image.paste(avatar, (avatar_x, avatar_y), avatar)
+        draw.ellipse(
+            (avatar_x, avatar_y, avatar_x + avatar_size - 1, avatar_y + avatar_size - 1),
+            outline="#fbbf24", width=4,
+        )
     image.save("story_thumb.jpg", "JPEG", quality=92)
 # ── Shorts 直式精華（9:16） ──────────────────────────────
 def _short_display_html(text, max_units, max_lines):
@@ -2704,6 +2743,17 @@ def _materialize_mini_story_pixabay_assets(story, episode_id):
     return downloads
 
 
+def is_draft_preview_story(story) -> bool:
+    """研究草稿預覽是否跳過人工素材綁定。
+
+    草稿預覽用的口播來自 mini_story_drafts/ 的研究草稿，但人工素材清單
+    是按核准稿 CHATGPT.TXT 的 SHA-256 綁定的（上一個已核准故事的素材），
+    其 anchor_text 在草稿的分鏡裡根本找不到，硬綁定會直接報錯中斷製片。
+    草稿預覽只用自動視覺即可，人工素材只屬於已核准稿。
+    """
+    return bool(isinstance(story, dict) and story.get("_draft_preview"))
+
+
 def main():
     # 正式故事影片完成後預設上傳；測試模式永遠只產生預覽。
     enable_yt = youtube_upload_enabled(default=True, test_mode=IS_TEST)
@@ -2719,20 +2769,38 @@ def main():
     )
     print("[Minimal 1/4] 依 CHATGPT.TXT 原稿整理雙人旁白與分鏡...")
     story = build_custom_story(material, prices)
+    # 研究草稿預覽不綁定人工素材：人工素材是按核准稿 CHATGPT.TXT 綁定的，
+    # 其 anchor_text 在草稿分鏡裡找不到，硬綁定會報錯中斷製片。
+    # 草稿預覽只用自動視覺，人工素材只屬於已核准稿。
+    if is_draft_preview_story(story):
+        manual_asset_audit = {
+            "status": "skipped_draft_preview",
+            "asset_count": 0,
+            "assets": [],
+            "reason": "研究草稿預覽不使用核准稿的人工素材，改用自動視覺",
+        }
+        print(
+            "[Mini Story Manual Visuals] "
+            + json.dumps(
+                {
+                    "episode_id": None,
+                    "assigned_assets": 0,
+                    "unassigned_scenes_keep_automatic_visuals": True,
+                    "skipped": "draft_preview",
+                },
+                ensure_ascii=False,
+            )
+        )
     # Bind optional human-selected visuals to this exact approved Mini Story source.
     # A changed CHATGPT.TXT produces a different manifest namespace and cannot
     # accidentally reuse last episode's manually uploaded media.
-    story_source_hash = str(story.get("_source_sha256") or source_sha256(chatgpt_path))
-    # Book Deep Dive has already loaded its own episode-scoped manifest in
-    # scripts/book_deep_dive.py. Never cross-load a Mini Story manifest even
-    # when both programmes happen to share the same source transcript hash.
-    is_book_deep_dive = os.getenv("MINI_STORY_PREBUILT_FILE", "").strip().upper() == "BOOK_DEEP_DIVE.JSON"
-    if is_book_deep_dive:
+    elif os.getenv("MINI_STORY_PREBUILT_FILE", "").strip().upper() == "BOOK_DEEP_DIVE.JSON":
         manual_asset_audit = {
             "status": "loaded_by_book_deep_dive_preflight",
             "asset_count": sum(len(slide.get("manual_visual_assets") or []) for slide in story.get("slides") or []),
         }
     else:
+        story_source_hash = str(story.get("_source_sha256") or source_sha256(chatgpt_path))
         mini_episode_id = "mini_story_" + story_source_hash[:16]
         from scripts.book_deep_dive_assets import apply_manual_media_assets
         manual_package = {"episode_id": mini_episode_id, "story": story}

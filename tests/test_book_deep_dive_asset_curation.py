@@ -100,5 +100,67 @@ class BookDeepDiveAssetCurationTests(unittest.TestCase):
             self.assertEqual(len(saved["records"]), 2)
 
 
+class CurationScreenEditorRuleTests(unittest.TestCase):
+    """_screen follows the asset editor: keyword score decides, CLIP vetoes."""
+
+    def _record(self, directory, title, tags, license_status="commercial_allowed_with_restrictions"):
+        import os
+
+        path = os.path.join(directory, "shot.jpg")
+        with open(path, "wb") as handle:
+            handle.write(b"fake-image")
+        return {
+            "asset_key": "shot1",
+            "media_type": "image",
+            "path": path,
+            "title": title,
+            "tags": tags,
+            "search_query": title,
+            "creator": "photographer",
+            "license_status": license_status,
+        }
+
+    def test_keyword_match_with_mediocre_clip_is_accepted(self):
+        with tempfile.TemporaryDirectory() as directory:
+            record = self._record(directory, "financial market chart", "stock market trading")
+            with patch.object(curation, "score_image_relevance", return_value={
+                "available": True, "accepted": False, "score": 0.18,
+                "reason": "visual_similarity_below_threshold",
+            }):
+                evidence = curation._screen(record, "financial market chart")
+            self.assertIsNotNone(evidence)
+            self.assertEqual(evidence["editor_keyword"]["score"], 7)
+
+    def test_keyword_match_with_clip_below_veto_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            record = self._record(directory, "bitcoin mining rig", "bitcoin mining rig")
+            with patch.object(curation, "score_image_relevance", return_value={
+                "available": True, "accepted": False, "score": 0.05,
+                "reason": "visual_similarity_below_threshold",
+            }):
+                self.assertIsNone(curation._screen(record, "bitcoin mining rigs"))
+
+    def test_no_keyword_match_is_rejected_even_with_high_clip(self):
+        with tempfile.TemporaryDirectory() as directory:
+            record = self._record(directory, "tropical beach sunset", "ocean waves")
+            with patch.object(curation, "score_image_relevance", return_value={
+                "available": True, "accepted": True, "score": 0.28,
+                "reason": "visual_match",
+            }):
+                self.assertIsNone(curation._screen(record, "bitcoin mining"))
+
+    def test_unlicensed_record_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            record = self._record(
+                directory, "financial market chart", "stock market",
+                license_status="review_required",
+            )
+            with patch.object(curation, "score_image_relevance", return_value={
+                "available": True, "accepted": True, "score": 0.28,
+                "reason": "visual_match",
+            }):
+                self.assertIsNone(curation._screen(record, "financial market chart"))
+
+
 if __name__ == "__main__":
     unittest.main()
