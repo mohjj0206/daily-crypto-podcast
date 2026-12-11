@@ -573,7 +573,10 @@ def build_part_script_text(part: dict) -> str:
     """
     lines = [f"主題：{part['part_title']}"]
     lines.append("")
-    lines.append("【開場】")
+    # 之後的部分以【上集回顧】開場（見 split_book_episode 說明）：
+    # 渲染引擎用原稿章節驗證 package 投影片，【上集回顧】必須在原稿
+    # 顯式成章，否則（下）的回顧投影片會被「原稿不存在的章節」擋下。
+    lines.append("【上集回顧】" if int(part.get("part_number") or 1) > 1 else "【開場】")
     for turn in part.get("opening") or []:
         lines.append(f"主持人{'A' if turn.get('role') == '男' else 'B'}：{turn.get('text')}")
     if part.get("book_intro"):
