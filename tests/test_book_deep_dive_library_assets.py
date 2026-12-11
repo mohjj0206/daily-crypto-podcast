@@ -1,3 +1,4 @@
+import hashlib
 import json
 import tempfile
 import unittest
@@ -84,6 +85,94 @@ class BookDeepDiveLibraryAssetTests(unittest.TestCase):
                 "dialogue": [{"text": "Bitcoin exchange"}]
             }]}}
             with self.assertRaisesRegex(ValueError, "授權狀態"):
+                apply_manual_image_assets(package, root=root, episode_id="ep01")
+    def test_stale_auto_generated_asset_is_skipped_not_failed(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            library = root / "assets" / "media_library"
+            files, catalog = library / "files", library / "catalog"
+            files.mkdir(parents=True)
+            catalog.mkdir(parents=True)
+            records = {}
+            for key in ("a" * 32, "b" * 32):
+                media = files / (key + ".mp4")
+                media.write_bytes(b"cached-video-" + key.encode())
+                digest = hashlib.sha256(media.read_bytes()).hexdigest()
+                records[key] = digest
+                (catalog / (key + ".json")).write_text(json.dumps({
+                    "asset_key": key, "sha256": digest,
+                    "relative_path": "files/" + media.name,
+                    "media_type": "video", "provider": "Pixabay",
+                    "source_id": "pixabay:123", "title": "Bitcoin exchange",
+                    "creator": "creator", "license": "Pixabay Content License",
+                    "license_url": "https://pixabay.com/service/license/",
+                    "license_status": "commercial_allowed_with_restrictions",
+                    "auto_reuse": True,
+                }), encoding="utf-8")
+            manifest = root / "assets" / "book_deep_dive" / "ep01" / "assets.json"
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text(json.dumps({
+                "schema_version": 1, "episode_id": "ep01",
+                "assets": [
+                    {"id": "good_auto", "library_asset_key": "a" * 32,
+                     "chapter": 0, "anchor_text": "Bitcoin exchange",
+                     "duration_seconds": 6, "auto_generated": True,
+                     "asset_origin": "ai_auto"},
+                    {"id": "stale_auto", "library_asset_key": "b" * 32,
+                     "chapter": 0, "anchor_text": "This line was removed from the script",
+                     "duration_seconds": 6, "auto_generated": True,
+                     "asset_origin": "ai_auto"},
+                ],
+            }), encoding="utf-8")
+            package = {"episode_id": "ep01", "story": {"slides": [{
+                "dialogue": [{"text": "Bitcoin exchange brings the market together."}]
+            }]}}
+            audit = apply_manual_image_assets(package, root=root, episode_id="ep01")
+            self.assertEqual(audit["status"], "passed")
+            self.assertEqual(audit["asset_count"], 1)
+            self.assertEqual(
+                [item["id"] for item in audit["skipped_stale_auto_assets"]],
+                ["stale_auto"],
+            )
+            self.assertEqual(
+                package["story"]["slides"][0]["manual_visual_assets"][0]["id"],
+                "good_auto",
+            )
+
+    def test_stale_manual_asset_still_raises(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            library = root / "assets" / "media_library"
+            files, catalog = library / "files", library / "catalog"
+            files.mkdir(parents=True)
+            catalog.mkdir(parents=True)
+            key = "c" * 32
+            media = files / (key + ".mp4")
+            media.write_bytes(b"cached-video")
+            digest = hashlib.sha256(media.read_bytes()).hexdigest()
+            (catalog / (key + ".json")).write_text(json.dumps({
+                "asset_key": key, "sha256": digest,
+                "relative_path": "files/" + media.name,
+                "media_type": "video", "provider": "Pixabay",
+                "source_id": "pixabay:123", "title": "Bitcoin exchange",
+                "creator": "creator", "license": "Pixabay Content License",
+                "license_url": "https://pixabay.com/service/license/",
+                "license_status": "commercial_allowed_with_restrictions",
+                "auto_reuse": True,
+            }), encoding="utf-8")
+            manifest = root / "assets" / "book_deep_dive" / "ep01" / "assets.json"
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text(json.dumps({
+                "schema_version": 1, "episode_id": "ep01",
+                "assets": [{"id": "manual_stale", "library_asset_key": key,
+                            "chapter": 0,
+                            "anchor_text": "This line was removed from the script",
+                            "duration_seconds": 6}],
+            }), encoding="utf-8")
+            package = {"episode_id": "ep01", "story": {"slides": [{
+                "dialogue": [{"text": "Bitcoin exchange brings the market together."}]
+            }]}}
+            with self.assertRaisesRegex(ValueError, "必須唯一對應一幕"):
                 apply_manual_image_assets(package, root=root, episode_id="ep01")
 
 
