@@ -2936,15 +2936,15 @@ def main():
         main_description=story_description,
         short_title=f"{story['yt_title']}｜{int(short_total)} 秒精華 #Shorts" if short_video_path else "",
         short_description=(
-            f"完整極簡故事：https://is.gd/2JOYTF\n\n"
-            "📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：https://is.gd/2JOYTF\n\n"
+            f"完整極簡故事：{youtube_uploader.LEDGER_URL}\n\n"
+            f"📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：{youtube_uploader.LEDGER_URL}\n\n"
             "本節目為市場資訊分享，不構成任何投資建議。"
             + _broll_attribution_text(production_core)
             + "\n#Shorts #比特幣 #加密貨幣 #幣看深潛"
         ),
         tags=["加密貨幣", "比特幣", "以太幣", "區塊鏈", "極簡故事", "幣看深潛"],
         first_comment=(
-            "📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：https://is.gd/2JOYTF\n"
+            f"📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：{youtube_uploader.LEDGER_URL}\n"
             f"你對「{story['yt_title']}」這集的看法是？留言告訴比特汪與以太喵！👇"
         ),
     )
