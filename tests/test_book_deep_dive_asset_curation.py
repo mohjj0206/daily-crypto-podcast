@@ -27,6 +27,24 @@ class BookDeepDiveAssetCurationTests(unittest.TestCase):
         self.assertTrue(curation._paragraph_is_assigned(entry, plan))
         self.assertFalse(entry.get("auto_generated", False))
 
+    def test_episode_metadata_lookup_uses_catalog_episodes_and_episode_id(self):
+        with patch.object(curation, "load_catalog", return_value={
+            "schema_version": 1,
+            "episodes": [
+                {"episode_id": "book-4c76b6c24fee", "title_zh": "EP03"},
+                {"episode_id": "crypto_king", "title_zh": "EP01"},
+            ],
+        }):
+            metadata = curation._find_episode_meta("book-4c76b6c24fee")
+        self.assertEqual(metadata["title_zh"], "EP03")
+
+    def test_episode_metadata_lookup_keeps_legacy_list_compatibility(self):
+        with patch.object(curation, "load_catalog", return_value=[
+            {"id": "legacy", "title_zh": "Legacy"}
+        ]):
+            metadata = curation._find_episode_meta("legacy")
+        self.assertEqual(metadata["title_zh"], "Legacy")
+
     def test_missing_only_and_refresh_auto_are_explicit_modes(self):
         with self.assertRaises(ValueError):
             curation.curate_episode("demo", "overwrite_everything")

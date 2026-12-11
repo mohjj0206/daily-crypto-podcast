@@ -54,6 +54,23 @@ def _json(path: Path, fallback):
         return fallback
 
 
+
+def _find_episode_meta(episode_id: str) -> dict:
+    """Resolve episode metadata from the canonical catalog schema."""
+    catalog = load_catalog()
+    entries = catalog.get("episodes", []) if isinstance(catalog, dict) else catalog
+    if not isinstance(entries, list):
+        raise ValueError("episodes/catalog.json 缺少 episodes 清單")
+    return next(
+        (
+            entry for entry in entries
+            if isinstance(entry, dict)
+            and str(entry.get("episode_id") or entry.get("id") or "") == str(episode_id)
+        ),
+        {},
+    )
+
+
 def _query(text: str, chapter_title: str = "") -> str:
     haystack = (text + " " + chapter_title).lower()
     terms = []
@@ -279,10 +296,7 @@ def curate_episode(episode_id: str, mode: str = "missing_only", max_new: int = 1
     asset_dir.mkdir(parents=True, exist_ok=True)
     plan_path = asset_dir / "paragraph_visual_plan.json"
     existing_plan = _json(plan_path, {})
-    episode_meta = next(
-        (entry for entry in load_catalog() if str(entry.get("id") or "") == str(episode_id)),
-        {},
-    )
+    episode_meta = _find_episode_meta(episode_id)
     try:
         generated_plan = _generate_plan(episode_id, script_text, digest, episode_meta=episode_meta)
     except ValueError as error:
