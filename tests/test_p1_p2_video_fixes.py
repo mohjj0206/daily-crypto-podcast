@@ -357,6 +357,26 @@ class LedgerLinkTests(unittest.TestCase):
             ]
             self.assertEqual(live_lines, [], module.__name__)
 
+    def test_minimal_story_and_preview_paths_use_ledger_url(self):
+        # build_minimal_story / build_special_topic / publish_preview_to_youtube
+        # cannot be imported in the syntax env (optional deps), so check source
+        # text directly. They previously hardcoded the dead is.gd short link
+        # instead of youtube_uploader.LEDGER_URL (MVRV run 48814147393 CTA 404).
+        from pathlib import Path
+
+        repo_root = Path(__file__).resolve().parent.parent
+        for name in (
+            "build_minimal_story.py",
+            "build_special_topic.py",
+            "publish_preview_to_youtube.py",
+        ):
+            source = (repo_root / name).read_text(encoding="utf-8")
+            live_lines = [
+                line for line in source.splitlines()
+                if "is.gd" in line and not line.strip().startswith("#")
+            ]
+            self.assertEqual(live_lines, [], name)
+
     def test_engagement_comment_uses_ledger_url(self):
         from youtube_uploader import _build_engagement_comment, LEDGER_URL
 
