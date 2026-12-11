@@ -243,6 +243,43 @@ class SplitRenderTests(unittest.TestCase):
         for path in created:
             path.unlink(missing_ok=True)
 
+    def test_ep04_split_parts_each_carry_channel_stance(self):
+        # Run 48801013534 回歸：EP04（上）預製片缺少頻道對比特幣長期價值的
+        # 立場表述，被 validate_channel_stance 擋下。開場的立場段落隨上集、
+        # 結語的立場段落隨下集，兩集各自都要通過同一檢查。
+        from scripts.prebuilt_story import validate_channel_stance
+        book_deep_dive.configure_episode("bitcoin_standard")
+        script, research = _load_episode("bitcoin_standard")
+        parts = _trimmed_parts("bitcoin_standard")
+        self.assertEqual(len(parts), 2)
+        for part in parts:
+            part_text = book_deep_dive.build_part_script_text(part)
+            # _parse_script 要求全集 6 幕，不適用於單集文字；改以章節標題
+            # 直接切出開場／結尾／各幕對白，再跑同一立場檢查。
+            sections: dict[str, list[dict]] = {}
+            current = None
+            for line in part_text.splitlines():
+                heading = re.match(r"^【(.+)】$", line.strip())
+                if heading:
+                    current = heading.group(1)
+                    sections.setdefault(current, [])
+                    continue
+                turn = re.match(r"^主持人[AB]：(.+)$", line.strip())
+                if turn and current is not None:
+                    sections[current].append({"role": "男", "text": turn.group(1)})
+            slides = [
+                {"dialogue": turns}
+                for title, turns in sections.items()
+                if title not in ("開場", "書本簡介", "結尾", "研究來源與資料使用說明")
+            ]
+            story = {
+                "topic_title": part["part_title"],
+                "opening": sections.get("開場", []),
+                "closing": sections.get("結尾", []),
+                "slides": slides,
+            }
+            validate_channel_stance(story)  # 不應拋出 ValueError
+
     def test_render_passes_scaled_min_chars_to_split_parts(self):
         # Run 48797994171 回歸：EP04（上）口播約 6,744 字，被全集 12,000 字
         # 下限擋下。拆集時每部分應拿到按口播佔比拆分的下限，而非全集下限。
