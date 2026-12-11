@@ -45,6 +45,16 @@ def _scale_ass_font_sizes(path, factor=0.88):
 import subprocess
 
 from media.ffmpeg_utils import escape_filter_path, verify_media_output
+from media.host_expressions import reaction_asset_for, speaking_asset_for
+
+
+def _existing_path(asset, checker):
+    """對照表給檔名、合成器自己的 os 判斷存在與否。
+
+    沿用原本的分工：說話動畫用 os.path.exists、反應短片用 os.path.isfile；
+    測試 mock 的就是這裡的 os，不要改到別的模組去查。
+    """
+    return asset if asset and checker(asset) else None
 
 # Auto-detect legacy full-range yuvj inputs and normalize before scaling.
 _VIDEO_RANGE_NORMALIZATION = "scale=iw:ih:in_range=auto:out_range=tv"
@@ -138,9 +148,11 @@ def mux_speaker_avatars(
             f"{base_duration / 60:.1f} 分鐘超過逐句口型動畫門檻；"
             "停用高成本逐句口型，但保留精簡情境反應時間軸。"
         )
+    # 說話動畫與驚訝反應素材改由 media/host_expressions.py 對照表解析；
+    # 檔案不存在時回傳 None，呼叫端改用靜態頭像，不編造檔名。
     talk_videos = {
-        "cat": "cat_vtober.mp4" if os.path.exists("cat_vtober.mp4") else None,
-        "dog": "dor_vtober.mp4" if os.path.exists("dor_vtober.mp4") else None,
+        "cat": _existing_path(speaking_asset_for("cat"), os.path.exists),
+        "dog": _existing_path(speaking_asset_for("dog"), os.path.exists),
     }
     if not full_animation_enabled:
         talk_videos = {"cat": None, "dog": None}
@@ -154,12 +166,13 @@ def mux_speaker_avatars(
         reaction_intervals.get("cat_nod_smug"), 6
     )
     reaction_videos = {
-        "cat": "cat_shocked_react.mp4" if cat_reaction_intervals and os.path.isfile("cat_shocked_react.mp4") else None,
-        "dog": "dog_shocked_react.mp4" if dog_reaction_intervals and os.path.isfile("dog_shocked_react.mp4") else None,
+        "cat": _existing_path(reaction_asset_for("cat", "surprised"), os.path.isfile)
+        if cat_reaction_intervals else None,
+        "dog": _existing_path(reaction_asset_for("dog", "surprised"), os.path.isfile)
+        if dog_reaction_intervals else None,
     }
-    cat_nod_smug_available = bool(cat_nod_smug_intervals) and os.path.isfile(
-        "cat_think_nod_smug_ez.mp4"
-    )
+    cat_nod_smug_asset = _existing_path(reaction_asset_for("cat", "smug"), os.path.isfile)
+    cat_nod_smug_available = bool(cat_nod_smug_intervals) and bool(cat_nod_smug_asset)
     cat_reacting = _interval_expression([
         (item["start"], item["end"]) for item in cat_reaction_intervals
     ]) if reaction_animation_enabled else "0"
@@ -192,7 +205,7 @@ def mux_speaker_avatars(
     if cat_nod_smug_available:
         # Decode the same reaction asset once; split the decoded stream into
         # independent timestamped branches instead of opening N duplicate inputs.
-        add_input("cat_nod_smug_source", "cat_think_nod_smug_ez.mp4", True)
+        add_input("cat_nod_smug_source", cat_nod_smug_asset, True)
         cat_nod_smug_inputs = [
             f"cat_nod_smug_source_{index}"
             for index, _event in enumerate(cat_nod_smug_intervals)
@@ -452,19 +465,20 @@ def mux_vertical_speaker_avatars(
 ):
     """直式 Shorts 使用同一套主持人素材、口播與情境反應時間軸。"""
     talk_videos = {
-        "cat": "cat_vtober.mp4" if os.path.exists("cat_vtober.mp4") else None,
-        "dog": "dor_vtober.mp4" if os.path.exists("dor_vtober.mp4") else None,
+        "cat": _existing_path(speaking_asset_for("cat"), os.path.exists),
+        "dog": _existing_path(speaking_asset_for("dog"), os.path.exists),
     }
     assets = create_speaker_avatars(talk_videos)
     reaction_intervals = reaction_intervals or {"cat": [], "dog": []}
     reaction_videos = {
-        "cat": "cat_shocked_react.mp4" if reaction_intervals.get("cat") and os.path.isfile("cat_shocked_react.mp4") else None,
-        "dog": "dog_shocked_react.mp4" if reaction_intervals.get("dog") and os.path.isfile("dog_shocked_react.mp4") else None,
+        "cat": _existing_path(reaction_asset_for("cat", "surprised"), os.path.isfile)
+        if reaction_intervals.get("cat") else None,
+        "dog": _existing_path(reaction_asset_for("dog", "surprised"), os.path.isfile)
+        if reaction_intervals.get("dog") else None,
     }
     cat_nod_smug_intervals = list(reaction_intervals.get("cat_nod_smug", []))
-    cat_nod_smug_available = bool(cat_nod_smug_intervals) and os.path.isfile(
-        "cat_think_nod_smug_ez.mp4"
-    )
+    cat_nod_smug_asset = _existing_path(reaction_asset_for("cat", "smug"), os.path.isfile)
+    cat_nod_smug_available = bool(cat_nod_smug_intervals) and bool(cat_nod_smug_asset)
     cat_reacting = _interval_expression([
         (item["start"], item["end"]) for item in reaction_intervals.get("cat", [])
     ])
