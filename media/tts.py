@@ -13,9 +13,10 @@ import urllib.request
 
 TTS_SSML_BYTE_LIMIT = 4500
 
-# Daily 主影片與 Shorts 統一使用 1.2 倍 Google Cloud TTS 語速。
-# 情緒保留 pitch 與停頓，但不再覆蓋逐句語速。
-DAILY_TTS_PROFILE = {"speaking_rate": 1.2, "uniform_audio_rate": True}
+# Daily 主影片與 Shorts 統一使用 1.2 倍 Google Cloud TTS 基準語速。
+# C 方案（2026-12-12）：情緒的語速起伏由逐句 SSML prosody 承擔，
+# audioConfig 只給統一基準，不再依情緒加乘（見 EMOTION_SPEAKING_RATE_FACTOR）。
+DAILY_TTS_PROFILE = {"speaking_rate": 1.2}
 # All channel programmes share the same host voices and native Google TTS rate.
 CHANNEL_TTS_PROFILE = DAILY_TTS_PROFILE
 
@@ -38,11 +39,14 @@ HOST_VOICE_PROFILE = {
 }
 
 # 情緒語速／停頓對照（只改 media/tts.py 的這組參數，不改語音 ID）：
+# C 方案：audioConfig 語速一律是基準 1.2x，不再依情緒加乘，否則會與
+# SSML 逐句 rate 雙重疊加（興奮句衝到 1.4x 以上）。情緒的語速起伏
+# 全部由 scripts/voice_text.py 的 _EMOTION SSML rate 承擔；
 # 興奮稍快、嚴肅與重大數據放慢；重大數據前後的短停頓由 SSML <break> 執行，
 # 見 scripts/voice_text.py 的 _EMOTION break（data 310ms、serious 360ms）與
 # 數字前 160ms 停頓。factor 乘上 audioConfig 基準語速（預設 1.2x）。
 EMOTION_SPEAKING_RATE_FACTOR = {
-    "excited": 1.08, "serious": 0.88, "data": 0.88, "analytical": 1.0, "debate": 0.96,
+    "excited": 1.0, "serious": 1.0, "data": 1.0, "analytical": 1.0, "debate": 1.0,
 }
 EMOTION_PAUSE_MS = {
     "excited": 90, "serious": 360, "data": 310, "analytical": 190, "debate": 100,
@@ -56,7 +60,8 @@ def detect_emotion(text):
 
 
 def emotion_speaking_rate(text, base_rate=1.2):
-    """依情緒標籤調整 audioConfig 語速：興奮稍快、嚴肅／數據放慢。"""
+    """audioConfig 語速一律是基準語速（C 方案）：情緒的語速起伏由逐句
+    SSML prosody 承擔，這裡不再依情緒加乘，避免雙重疊加。"""
     try:
         base = float(base_rate)
     except (TypeError, ValueError):
@@ -236,7 +241,7 @@ def write_voice_delivery_audit(report_path, pipeline, dialogues, results, voice_
         "speaking_rate": float(profile.get("speaking_rate", 1.0)),
         "uniform_audio_rate": bool(profile.get("uniform_audio_rate", False)),
         "input_format": str(profile.get("input_format") or "ssml"),
-        "emotion_control": "SSML prosody pitch, clause pauses and emphasis; uniform audioConfig speaking rate",
+        "emotion_control": "SSML prosody pitch+rate per clause, clause pauses and emphasis; audioConfig base rate uniform 1.2x",
         "emotion_counts": dict(Counter(item["emotion"] for item in segments)),
         "speaker_counts": dict(Counter(item["speaker"] for item in segments)),
         "segment_count": len(segments),
@@ -279,8 +284,9 @@ def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_te
     v_name = settings["primary_voice"]
     fallback_voice = settings["fallback_voice"]
     pitch = settings["pitch"]
-    # 依本段情緒標籤調整 audioConfig 語速（興奮稍快、嚴肅／數據放慢）；
-    # 語音 ID 不變，停頓仍由 SSML <break>（voice_text.build_ssml_inner）執行。
+    # audioConfig 語速一律是基準 1.2x（C 方案）；情緒的語速與音高起伏
+    # 由逐句 SSML prosody 承擔。語音 ID 不變，停頓仍由 SSML <break>
+    #（voice_text.build_ssml_inner）執行。
     speaking_rate = emotion_speaking_rate(tts_speak_text, settings["speaking_rate"])
     input_format = settings["input_format"]
     timeout_seconds = settings["timeout_seconds"]
