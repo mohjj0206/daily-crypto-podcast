@@ -139,7 +139,7 @@ class RevideoSceneGeometryContractTests(unittest.TestCase):
         self.assertGreater(late_layer, card_layout)
         self.assertIn("const manualMediaTargetOpacity = isFullBleedManual ? 1", source)
         self.assertIn("if (!isFullBleedManual)", source)
-        self.assertIn("素材放在所有簡報底板", source)
+        self.assertIn("全螢幕人工素材延後建立", source)
 
     def test_fullscreen_broll_media_is_added_after_all_slide_layers(self):
         source = (
