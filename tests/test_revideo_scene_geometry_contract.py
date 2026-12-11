@@ -141,6 +141,22 @@ class RevideoSceneGeometryContractTests(unittest.TestCase):
         self.assertIn("if (!isFullBleedManual)", source)
         self.assertIn("素材放在所有簡報底板", source)
 
+    def test_fullscreen_broll_media_is_added_after_all_slide_layers(self):
+        source = (
+            Path(__file__).resolve().parents[1]
+            / "revideo_engine" / "src" / "scenes" / "episode.tsx"
+        ).read_text(encoding="utf-8")
+        self.assertIn("const isFullBleedBroll", source)
+        self.assertIn("(overlay.composition || scene.mediaComposition) === 'full_bleed'", source)
+        self.assertIn("if (!isFullBleedBroll && scene.media && scene.mediaType === 'video')", source)
+        self.assertIn("if (!isFullBleedBroll && scene.media && scene.mediaType === 'image')", source)
+        late_media = source.index("if (isFullBleedBroll)")
+        overlay_text = source.index("for (const item of overlay.texts || [])")
+        slide_cards = source.index("const cardRefs:")
+        self.assertGreater(late_media, overlay_text)
+        self.assertGreater(late_media, slide_cards)
+        self.assertIn("全螢幕 B-roll 最後加入 scene graph", source)
+
     def test_timeline_labels_stay_above_subtitle_band(self):
         source = (
             Path(__file__).resolve().parents[1]
