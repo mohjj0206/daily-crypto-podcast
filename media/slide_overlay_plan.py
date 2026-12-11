@@ -1,0 +1,734 @@
+"""B-roll／人工素材場景的文字疊層排版計畫（純函式）。
+
+Revideo 場景（episode.tsx）與版面遙測（slide_layout_telemetry.py）共用這一份計畫，
+避免「畫面實際畫的」與「品質閘門以為畫的」不一致。本模組負責：
+
+1. 依字形寬度預先換行、挑選字級，保證文字不超出文字框，也不落入下方 20% 字幕區；
+2. 依素材版型（全幅、左右分割、上下橫帶、人工素材側欄）配置媒體框與文字欄；
+3. 依口播時間產生每個文字區塊的出現／變暗／換頁時間，讓畫面重點跟著講述內容走。
+
+文字內容只來自投影片既有重點與已核准口播的原文摘錄，不改寫、不新增事實。
+"""
+from __future__ import annotations
+
+import re
+import unicodedata
+
+from scripts.narration_beats import (
+    _terms,
+    align_points_to_narration,
+    clean_spoken,
+    extract_narration_beats,
+    normalize_segments,
+)
+
+CANVAS_WIDTH = 1920
+CANVAS_HEIGHT = 1080
+# 成片只保留投影片上方 80%，下方留給字幕與主持人頭像（置中座標 y=324）。
+SAFE_BOTTOM = 324.0
+CONTENT_BOTTOM = 306.0
+CANVAS_FILL = "#080b12"
+PANEL_FILL = "rgba(5,12,23,0.92)"
+PANEL_STROKE = "rgba(255,255,255,0.16)"
+TITLE_COLOR = "#fff4d6"
+BODY_COLOR = "#ffffff"
+FONT_FAMILY = "Noto Sans CJK TC"
+TITLE_FONTS = (58, 52, 46, 40, 36)
+COLUMN_TITLE_FONTS = (50, 46, 42, 38, 36)
+BODY_FONTS = (36, 34, 32, 30, 28)
+BEAT_FONTS = (34, 32, 30, 28)
+TITLE_LINE_HEIGHT = 1.3
+BODY_LINE_HEIGHT = 1.38
+FADE_SECONDS = 0.3
+PENDING_OPACITY = 0.55
+PAST_OPACITY = 0.72
+MARKER_INDENT = 28
+MAX_POINTS = 4
+MAX_BEATS_PER_PAGE = 3
+# 每個重點平均停留超過這個秒數時，改用「逐句口播重點」避免畫面長時間不變。
+STATIC_POINT_SECONDS = 45.0
+
+_NO_LINE_START = set("，。、；：！？）」』》〉】…—％%,.;:!?)]}·・")
+_NO_LINE_END = set("「『（《〈【([{“‘")
+_TOKEN = re.compile(
+    r"[A-Za-z0-9$#@][A-Za-z0-9._\-+/%$#@&',:]*[A-Za-z0-9%]|[A-Za-z0-9]|\s+|.", re.S
+)
+
+
+def glyph_width(char, font_size):
+    """估計單一字元寬度；全形字略為高估，寧可提早換行也不讓文字溢出。"""
+    if char == " ":
+        return font_size * 0.3
+    width_class = unicodedata.east_asian_width(char)
+    if width_class in ("W", "F"):
+        return font_size * 1.04
+    if char in "MW@#%mw":
+        return font_size * 0.9
+    if width_class == "A":
+        return font_size * 1.0
+    if char.isascii() and (char.isupper() or char.isdigit()):
+        return font_size * 0.68
+    return font_size * 0.58
+
+
+def text_width(text, font_size):
+    return sum(glyph_width(char, font_size) for char in str(text or ""))
+
+
+def wrap_text(text, width, font_size, max_lines=None):
+    """依字形寬度換行，回傳 (各行文字, 是否因行數上限而截斷)。
+
+    - 英數字串（代號、數字、百分比）不從中間斷開；
+    - 行首不放收尾標點，行尾不放開頭括號；
+    - 超過 max_lines 時在最後一行結尾加上「…」；
+    - 沒有截斷時會平衡各行長度，避免最後一行只剩一兩個字。
+    """
+    lines, truncated = _wrap_greedy(text, width, font_size, max_lines)
+    if truncated or len(lines) < 2 or "\n" in str(text or "").strip():
+        return lines, truncated
+    font_size = float(font_size)
+    widest = max(float(width), font_size * 3.0)
+    if len(lines) == 2:
+        split = _two_line_split(text, widest, font_size)
+        return (split or lines), truncated
+    if text_width(lines[-1], font_size) >= widest * 0.45:
+        return lines, truncated
+    # 在不增加行數的前提下，找出最窄的換行寬度，讓各行長度接近。
+    low = max(font_size * 3.0, sum(text_width(line, font_size) for line in lines) / len(lines))
+    high = widest
+    best = lines
+    for _ in range(12):
+        if high - low < font_size * 0.25:
+            break
+        middle = (low + high) / 2.0
+        candidate, _flag = _wrap_greedy(text, middle, font_size, None)
+        if len(candidate) <= len(lines):
+            best, high = candidate, middle
+        else:
+            low = middle
+    return best, truncated
+
+
+_PREFERRED_BREAK_AFTER = set("，、；：,;:。！？")
+
+
+def _two_line_split(text, limit, font_size):
+    """兩行文字：優先在標點後斷行，其次讓兩行長度接近；找不到合法斷點時回傳 None。"""
+    soft_limit = limit - font_size * 1.04
+    pieces = []
+    for token in _TOKEN.findall(" ".join(str(text or "").split())):
+        if token.isspace():
+            if pieces and pieces[-1] != " ":
+                pieces.append(" ")
+            continue
+        pieces.extend([token] if text_width(token, font_size) <= soft_limit else list(token))
+    best = None
+    for index in range(1, len(pieces)):
+        first = "".join(pieces[:index]).rstrip()
+        second = "".join(pieces[index:]).strip()
+        if not first or not second:
+            continue
+        if second[0] in _NO_LINE_START or first[-1] in _NO_LINE_END:
+            continue
+        widths = (text_width(first, font_size), text_width(second, font_size))
+        if widths[0] > (limit if first[-1] in _NO_LINE_START else soft_limit) or widths[1] > soft_limit:
+            continue
+        cost = abs(widths[0] - widths[1])
+        if first[-1] in _PREFERRED_BREAK_AFTER:
+            cost -= font_size * 3.2
+        elif pieces[index - 1] == " " or pieces[index] == " ":
+            # 中英文交界（空白）也是自然斷點，避免把「限制」這類詞拆到兩行。
+            cost -= font_size * 2.4
+        if min(widths) < font_size * 3.0:
+            cost += font_size * 6.0
+        if best is None or cost < best[0]:
+            best = (cost, [first, second])
+    return best[1] if best else None
+
+
+def _wrap_greedy(text, width, font_size, max_lines=None):
+    font_size = float(font_size)
+    limit = max(font_size * 3.0, float(width))
+    # 預留一個全形字寬，讓行尾標點可以懸掛而不必獨自掉到下一行。
+    soft_limit = limit - font_size * 1.04
+    lines = []
+    for paragraph in str(text or "").replace("\r", "").split("\n"):
+        paragraph = " ".join(paragraph.split())
+        if not paragraph:
+            continue
+        line = []
+        used = 0.0
+        for token in _TOKEN.findall(paragraph):
+            if token.isspace():
+                if line and line[-1] != " ":
+                    line.append(" ")
+                    used += glyph_width(" ", font_size)
+                continue
+            pieces = [token] if text_width(token, font_size) <= soft_limit else list(token)
+            for piece in pieces:
+                piece_width = text_width(piece, font_size)
+                if not line or used + piece_width <= soft_limit:
+                    line.append(piece)
+                    used += piece_width
+                    continue
+                if piece in _NO_LINE_START and used + piece_width <= limit:
+                    line.append(piece)
+                    used += piece_width
+                    continue
+                carried = []
+                while line and (line[-1] == " " or line[-1] in _NO_LINE_END):
+                    last = line.pop()
+                    if last != " ":
+                        carried.insert(0, last)
+                if line:
+                    lines.append("".join(line).rstrip())
+                line = carried + [piece]
+                used = text_width("".join(line), font_size)
+        if line:
+            lines.append("".join(line).rstrip())
+    truncated = False
+    if max_lines is not None and len(lines) > int(max_lines):
+        truncated = True
+        lines = lines[:max(1, int(max_lines))]
+        last = lines[-1].rstrip("，、；：,;:。. ")
+        while last and text_width(last + "…", font_size) > limit:
+            last = last[:-1]
+        lines[-1] = last.rstrip("，、；：,;: ") + "…"
+    return lines, truncated
+
+
+def fit_text(text, width, fonts, max_lines):
+    """由大到小挑出能在 max_lines 內排完的字級；最小字級仍排不下才截斷。"""
+    for font_size in fonts:
+        lines, _ = wrap_text(text, width, font_size)
+        if lines and len(lines) <= max_lines:
+            return font_size, lines, False
+    font_size = fonts[-1]
+    lines, truncated = wrap_text(text, width, font_size, max_lines)
+    return font_size, lines, truncated
+
+
+def _role_accent(role):
+    role = str(role or "").strip().lower()
+    if role in ("tension", "counterpoint"):
+        return "#e77d67"
+    if role in ("mechanism", "evidence"):
+        return "#39c6b0"
+    return "#e7b65c"
+
+
+def _covered_by(text, other, threshold=0.8):
+    """text 的用詞是否幾乎都已出現在 other 中（用來判斷重複內容）。"""
+    terms = _terms(text)
+    other_terms = _terms(other)
+    if not terms:
+        return True
+    if not other_terms:
+        return False
+    return len(terms & other_terms) / float(len(terms)) >= threshold
+
+
+def dedupe_points(points, title="", limit=MAX_POINTS):
+    """整理投影片重點：去除空白、與標題重複、彼此重複的項目，保留原始索引。"""
+    rows = []
+    if isinstance(points, str):
+        points = [points]
+    for index, value in enumerate(points or []):
+        if isinstance(value, dict):
+            value = value.get("text") or value.get("detail") or value.get("label") or ""
+        text = clean_spoken(value)
+        if not text:
+            continue
+        if title and _covered_by(text, title):
+            continue
+        if any(_covered_by(text, row["text"]) for row in rows):
+            continue
+        rows.append({"text": text, "source_index": index})
+        if len(rows) >= int(limit):
+            break
+    return rows
+
+
+def _rect(identifier, left, top, right, bottom, *, fill, radius=0, stroke=None, line_width=0, keys=None):
+    return {
+        "id": identifier,
+        "x": round((left + right) / 2.0, 2), "y": round((top + bottom) / 2.0, 2),
+        "width": round(right - left, 2), "height": round(bottom - top, 2),
+        "radius": radius, "fill": fill,
+        "stroke": stroke or "rgba(0,0,0,0)", "lineWidth": line_width if stroke else 0,
+        "keys": keys if keys is not None else [[0.0, 1.0]],
+    }
+
+
+def _text_item(
+    identifier, kind, raw, lines, left, top, width, font_size, *, line_height, fill, weight,
+    keys, background, background_source, backdrop, truncated=False, duration=0.0, slide=0,
+    visible_to=None,
+):
+    height = len(lines) * font_size * line_height
+    visible_from = keys[0][0] if keys else 0.0
+    return {
+        "id": identifier, "kind": kind,
+        "role": "title" if kind == "title" else "media_caption",
+        "text": "\n".join(lines), "raw": raw, "lineCount": len(lines),
+        "x": round(left + width / 2.0, 2), "y": round(top + height / 2.0, 2),
+        "width": round(width, 2), "height": round(height, 2),
+        "fontFamily": FONT_FAMILY, "fontSize": int(font_size), "fontWeight": int(weight),
+        "lineHeight": line_height, "fill": fill, "align": "left", "slide": slide,
+        "keys": keys, "truncated": bool(truncated),
+        "background": background, "backgroundSource": background_source, "backdrop": backdrop,
+        "minOpacity": round(min([value for _, value in keys if value > 0] or [1.0]), 3),
+        "visibleFrom": round(visible_from, 3),
+        "visibleTo": round(float(duration if visible_to is None else visible_to), 3),
+    }
+
+
+def _point_times(points, segments, reveal_seconds, duration):
+    """決定每個重點被「點亮」的時間：優先對齊口播，其次沿用既有 reveal 時間。"""
+    count = len(points)
+    if not count:
+        return [], "none", []
+    if segments:
+        aligned = align_points_to_narration([row["text"] for row in points], segments, duration)
+        if any(aligned["matched"]):
+            return (
+                [max(0.0, value - 0.3) for value in aligned["times"]],
+                "narration_aligned", list(aligned["matched"]),
+            )
+    supplied = []
+    for row in points:
+        index = row["source_index"]
+        value = reveal_seconds[index] if isinstance(reveal_seconds, (list, tuple)) and index < len(reveal_seconds) else None
+        supplied.append(float(value) if isinstance(value, (int, float)) and 0 <= float(value) <= duration else None)
+    if all(value is not None for value in supplied):
+        times = []
+        for value in supplied:
+            times.append(max(value, times[-1]) if times else value)
+        return times, "reveal_timestamps", [False] * count
+    return (
+        [round(duration * 0.9 * (index + 0.35) / count, 3) for index in range(count)],
+        "proportional", [False] * count,
+    )
+
+
+def _point_keys(index, count, times, duration):
+    """重點先以較暗的預告狀態出現，被講到時點亮，講完後退為次要亮度。"""
+    appear = min(0.5 + 0.2 * index, max(0.0, duration - 0.45))
+    bright_at = float(times[index])
+    keys = []
+    if bright_at <= appear + FADE_SECONDS + 0.05:
+        keys.append([round(appear, 3), 1.0])
+        bright_at = appear
+    else:
+        keys.append([round(appear, 3), PENDING_OPACITY])
+        keys.append([round(bright_at, 3), 1.0])
+    if index + 1 < count:
+        next_at = max(float(times[index + 1]), bright_at + FADE_SECONDS + 0.05)
+        if next_at < duration - 0.2:
+            keys.append([round(next_at, 3), PAST_OPACITY])
+    return keys
+
+
+def _marker_keys(text_keys):
+    mapping = {PENDING_OPACITY: 0.35, 1.0: 1.0, PAST_OPACITY: 0.45, 0.0: 0.0}
+    return [[time, mapping.get(value, value)] for time, value in text_keys]
+
+
+def _beat_keys(page, position, duration, next_page_start):
+    """逐句重點：講到時出現，下一句出現後變暗，換頁前整頁淡出。"""
+    beat = page[position]
+    keys = [[round(beat["at"], 3), 1.0]]
+    if position + 1 < len(page):
+        keys.append([round(max(page[position + 1]["at"], beat["at"] + FADE_SECONDS + 0.05), 3), PAST_OPACITY])
+    visible_to = duration
+    if next_page_start is not None:
+        leave = max(keys[-1][0] + FADE_SECONDS + 0.05, next_page_start - 0.45)
+        keys.append([round(leave, 3), 0.0])
+        visible_to = leave + FADE_SECONDS
+    return keys, visible_to
+
+
+def _stack_blocks(texts, width, height, fonts, max_lines_each):
+    """直向堆疊：找出所有項目都排得下的最大字級。"""
+    for font_size in fonts:
+        blocks = [wrap_text(text, width, font_size)[0] for text in texts]
+        if any(len(block) > max_lines_each or not block for block in blocks):
+            continue
+        gap = round(font_size * 0.62)
+        total = sum(len(block) for block in blocks) * font_size * BODY_LINE_HEIGHT + gap * (len(blocks) - 1)
+        if total <= height:
+            return font_size, blocks, [False] * len(blocks), gap, total
+    font_size = fonts[-1]
+    gap = round(font_size * 0.62)
+    kept = list(texts)
+    while kept:
+        for lines_each in range(max_lines_each, 0, -1):
+            wrapped = [wrap_text(text, width, font_size, lines_each) for text in kept]
+            blocks = [lines for lines, _ in wrapped]
+            total = sum(len(block) for block in blocks) * font_size * BODY_LINE_HEIGHT + gap * (len(blocks) - 1)
+            if total <= height:
+                return font_size, blocks, [flag for _, flag in wrapped], gap, total
+        kept.pop()
+    return font_size, [], [], gap, 0.0
+
+
+def _column_blocks(texts, column_width, height, fonts):
+    """橫向分欄：每一欄的行數不得超過橫帶可容納的高度。"""
+    for font_size in fonts:
+        allowed = max(1, int(height // (font_size * BODY_LINE_HEIGHT)))
+        blocks = [wrap_text(text, column_width, font_size)[0] for text in texts]
+        if all(block and len(block) <= allowed for block in blocks):
+            return font_size, blocks, [False] * len(blocks)
+    font_size = fonts[-1]
+    allowed = max(1, int(height // (font_size * BODY_LINE_HEIGHT)))
+    wrapped = [wrap_text(text, column_width, font_size, allowed) for text in texts]
+    return font_size, [lines for lines, _ in wrapped], [flag for _, flag in wrapped]
+
+
+_BROLL_SPECS = {
+    # media：(中心 x, 中心 y, 寬, 高)；area：文字區 (左, 右, 上, 下)。
+    "full_bleed": {"media": (0, 0, 1920, 1080), "area": (-880, 160, -200, CONTENT_BOTTOM),
+                   "orient": "stack", "anchor": "bottom", "panel": True, "backdrop": "media"},
+    "inset": {"media": (0, 0, 1920, 1080), "area": (250, 880, -200, CONTENT_BOTTOM),
+              "orient": "stack", "anchor": "center", "panel": True, "backdrop": "media"},
+    "split_left": {"media": (-400, 43, 960, 540), "area": (130, 880, -200, CONTENT_BOTTOM),
+                   "orient": "stack", "anchor": "center", "panel": True, "backdrop": "canvas"},
+    "split_right": {"media": (400, 43, 960, 540), "area": (-880, -130, -200, CONTENT_BOTTOM),
+                    "orient": "stack", "anchor": "center", "panel": True, "backdrop": "canvas"},
+    "top_band": {"media": (0, -90, 1920, 1080), "mask": (-960, 960, 60, 540),
+                 "area": (-880, 880, 84, CONTENT_BOTTOM),
+                 "orient": "columns", "panel": False, "backdrop": "canvas"},
+    "lower_band": {"media": (0, 167, 1920, 1080), "mask": (-960, 960, -540, 10),
+                   "area": (-880, 880, -205, -14),
+                   "orient": "columns", "panel": False, "backdrop": "canvas"},
+}
+
+
+def _manual_geometry(position):
+    position = str(position or "right").strip().lower()
+    if position in ("full_background", "full_overlay"):
+        return {
+            "position": position, "full": True,
+            "panel": {"x": 0, "y": 0, "width": 1920, "height": 1080,
+                      "mediaWidth": 1920, "mediaHeight": 1080, "radius": 0,
+                      "opacity": 0.34 if position == "full_overlay" else 1.0, "framed": False},
+        }
+    side = -1 if position.startswith("left") else 1
+    wide = position.endswith("_wide")
+    width, height, center_y = (980 if wide else 740), 640, -10
+    center_x = side * (900 - width / 2.0)
+    inner_edge = center_x - side * width / 2.0
+    column = (-900.0, inner_edge - 50.0) if side > 0 else (inner_edge + 50.0, 900.0)
+    return {
+        "position": position, "full": False, "column": column,
+        "top": center_y - height / 2.0, "bottom": center_y + height / 2.0,
+        "panel": {"x": center_x, "y": center_y, "width": width, "height": height,
+                  "mediaWidth": width - 40, "mediaHeight": height - 40, "radius": 18,
+                  "opacity": 1.0, "framed": True},
+    }
+
+
+def manual_media_size(position):
+    """人工素材在畫面上的實際像素尺寸；合成素材時間軸時必須使用同一尺寸。"""
+    panel = _manual_geometry(position)["panel"]
+    return int(panel["mediaWidth"]), int(panel["mediaHeight"])
+
+
+def build_overlay_plan(
+    *, title="", points=None, body="", duration=12.0, media_role="broll",
+    composition="full_bleed", manual_position="right", narration_segments=None,
+    reveal_seconds=None, role="", overlay_mode="",
+):
+    """產生 B-roll／人工素材場景的文字疊層計畫；其他場景回傳 None。"""
+    media_role = str(media_role or "native")
+    if media_role not in ("broll", "book_manual"):
+        return None
+    try:
+        duration = max(1.0 / 30.0, float(duration))
+    except (TypeError, ValueError):
+        duration = 12.0
+    title = clean_spoken(title)
+    accent = _role_accent(role)
+    overlay_mode = str(overlay_mode or "").strip().lower()
+    rects, texts, findings = [], [], []
+    manual = _manual_geometry(manual_position) if media_role == "book_manual" else None
+    composition = str(composition or "full_bleed").strip().lower()
+    if composition not in _BROLL_SPECS:
+        composition = "full_bleed"
+    spec = _BROLL_SPECS["full_bleed" if manual else composition]
+    masks = []
+    side_column = bool(manual and not manual["full"])
+
+    if side_column:
+        # 人工素材側欄版型：標題與重點放在素材另一側的同高文字欄，兩欄等高對齊。
+        column_left, column_right = manual["column"]
+        pad = 34.0
+        rects.append(_rect(
+            "text_panel", column_left, manual["top"], column_right, manual["bottom"],
+            fill=PANEL_FILL, radius=18, stroke=PANEL_STROKE, line_width=2,
+        ))
+        inner_left = column_left + pad
+        inner_width = column_right - column_left - 2 * pad
+        cursor = manual["top"] + pad
+        backdrop, background_source = "canvas", "declared_text_column_panel"
+        title_font = COLUMN_TITLE_FONTS[-1]
+        if title:
+            title_font, title_lines, title_truncated = fit_text(
+                title, inner_width, COLUMN_TITLE_FONTS, 2 if inner_width >= 900 else 3,
+            )
+            texts.append(_text_item(
+                "title", "title", title, title_lines, inner_left, cursor, inner_width, title_font,
+                line_height=TITLE_LINE_HEIGHT, fill=TITLE_COLOR, weight=900, keys=[[0.05, 1.0]],
+                background=PANEL_FILL, background_source=background_source, backdrop=backdrop,
+                truncated=title_truncated, duration=duration, slide=-20,
+            ))
+            cursor += len(title_lines) * title_font * TITLE_LINE_HEIGHT + 18
+        rects.append(_rect("accent", inner_left, cursor, inner_left + 140, cursor + 6,
+                           fill=accent, radius=3, keys=[[0.2, 1.0]]))
+        cursor += 6 + 26
+        area = (column_left, column_right, cursor - 0.0, manual["bottom"])
+        area_pad_x, area_pad_y = pad, 0.0
+        area_bottom_pad = pad
+        orient, anchor, draw_panel = "stack", "top", False
+    else:
+        # 全幅／分割／橫帶版型：標題固定在上方標題列。
+        rects.append(_rect("title_panel", -860, -420, 860, -240, fill=PANEL_FILL, radius=18,
+                           stroke="rgba(255,255,255,0.14)", line_width=1))
+        title_font = TITLE_FONTS[0]
+        if title:
+            title_font, title_lines, title_truncated = fit_text(title, 1640, TITLE_FONTS, 2)
+            title_height = len(title_lines) * title_font * TITLE_LINE_HEIGHT
+            texts.append(_text_item(
+                "title", "title", title, title_lines, -820, -330 - title_height / 2.0, 1640, title_font,
+                line_height=TITLE_LINE_HEIGHT, fill=TITLE_COLOR, weight=900, keys=[[0.05, 1.0]],
+                background=PANEL_FILL, background_source="declared_title_panel", backdrop="media",
+                truncated=title_truncated, duration=duration, slide=-24,
+            ))
+        rects.append(_rect("accent", -820, -235, -560, -229, fill=accent, radius=3, keys=[[0.2, 1.0]]))
+        if spec.get("mask"):
+            left, right, top, bottom = spec["mask"]
+            masks.append(_rect("band_mask", left, top, right, bottom, fill=CANVAS_FILL, keys=[]))
+            edge = top if composition == "top_band" else bottom - 4
+            masks.append(_rect("band_edge", left, edge, right, edge + 4, fill=accent, keys=[]))
+        area = spec["area"]
+        area_pad_x, area_pad_y = (30.0, 26.0) if spec["panel"] else (0.0, 0.0)
+        area_bottom_pad = area_pad_y
+        orient, anchor, draw_panel = spec["orient"], spec.get("anchor", "top"), spec["panel"]
+        backdrop = spec["backdrop"] if not manual else "media"
+        background_source = "declared_caption_panel" if draw_panel else "declared_band_mask"
+
+    area_left, area_right, area_top, area_bottom = area
+    content_left = area_left + area_pad_x
+    content_width = area_right - area_left - 2 * area_pad_x
+    content_height = area_bottom - area_top - area_pad_y - area_bottom_pad
+    text_background = PANEL_FILL if (draw_panel or side_column) else CANVAS_FILL
+
+    point_rows = dedupe_points(points, title)
+    segments = normalize_segments(narration_segments)
+    if segments:
+        # 逐句秒數不含句間停頓；把時間軸等比例對齊到本幕實際長度，避免越後面越提早。
+        spoken_total = segments[-1]["start"] + segments[-1]["duration"]
+        if spoken_total > 0 and 0.8 <= spoken_total / duration < 0.999:
+            stretch = duration / spoken_total
+            segments = [
+                {"text": row["text"], "start": round(row["start"] * stretch, 3),
+                 "duration": round(row["duration"] * stretch, 3)}
+                for row in segments
+            ]
+    beats = []
+    if segments and overlay_mode != "points":
+        if orient == "columns":
+            beat_width = (content_width - 2 * 44.0) / 3.0 - MARKER_INDENT
+            beat_lines = max(1, int(content_height // (BEAT_FONTS[0] * BODY_LINE_HEIGHT)))
+        else:
+            beat_width = content_width - MARKER_INDENT
+            beat_lines = 2
+        per_line = max(4, int(beat_width // (BEAT_FONTS[0] * 1.04)))
+        max_chars = max(12, min(34, min(beat_lines, 3) * per_line - 1))
+        for beat in extract_narration_beats(segments, title=title, max_chars=max_chars):
+            at = max(0.8, float(beat["start"]) - 0.2)
+            if at <= duration - 1.0:
+                beats.append({"text": beat["text"], "at": at, "score": beat["score"]})
+    use_beats = bool(beats) and (
+        overlay_mode == "beats"
+        or not point_rows
+        or (len(beats) >= 3 and duration / float(len(point_rows)) > STATIC_POINT_SECONDS)
+    )
+    if not use_beats and not point_rows:
+        point_rows = dedupe_points([body], title, 1)
+
+    mode = "title_only"
+    timing_source = "none"
+    matched = []
+    page_count = 0
+    if use_beats:
+        mode = "beats"
+        timing_source = "narration_beats"
+        if orient == "columns":
+            column_gap = 44.0
+            column_width = (content_width - 2 * column_gap) / 3.0
+            font_size, blocks, flags = _column_blocks(
+                [beat["text"] for beat in beats], column_width - MARKER_INDENT, content_height, BEAT_FONTS,
+            )
+            pages = [list(range(start, min(start + 3, len(beats)))) for start in range(0, len(beats), 3)]
+            tallest = max(len(block) for block in blocks) * font_size * BODY_LINE_HEIGHT
+            top = area_top + area_pad_y + max(0.0, (content_height - tallest) / 2.0)
+            placements = {}
+            for page in pages:
+                for slot, index in enumerate(page):
+                    placements[index] = (content_left + slot * (column_width + column_gap), top)
+        else:
+            font_size, blocks, flags = None, [], []
+            for candidate in BEAT_FONTS:
+                wrapped = [wrap_text(beat["text"], content_width - MARKER_INDENT, candidate) for beat in beats]
+                if all(len(lines) <= 2 for lines, _ in wrapped) or candidate == BEAT_FONTS[-1]:
+                    wrapped = [wrap_text(beat["text"], content_width - MARKER_INDENT, candidate, 3) for beat in beats]
+                    font_size = candidate
+                    blocks = [lines for lines, _ in wrapped]
+                    flags = [flag for _, flag in wrapped]
+                    break
+            gap = round(font_size * 0.66)
+            line_px = font_size * BODY_LINE_HEIGHT
+            pages, current, used = [], [], 0.0
+            for index, block in enumerate(blocks):
+                needed = len(block) * line_px + (gap if current else 0)
+                if current and (len(current) >= MAX_BEATS_PER_PAGE or used + needed > content_height):
+                    pages.append(current)
+                    current, used, needed = [], 0.0, len(block) * line_px
+                current.append(index)
+                used += needed
+            if current:
+                pages.append(current)
+            page_heights = [
+                sum(len(blocks[index]) for index in page) * line_px + gap * (len(page) - 1)
+                for page in pages
+            ]
+            tallest = max(page_heights)
+            if anchor == "bottom":
+                top = area_bottom - area_bottom_pad - tallest
+            elif anchor == "center":
+                top = area_top + area_pad_y + max(0.0, (content_height - tallest) / 2.0)
+            else:
+                top = area_top + area_pad_y
+            if draw_panel:
+                rects.append(_rect(
+                    "caption_panel", area_left, top - area_pad_y, area_right, top + tallest + area_bottom_pad,
+                    fill=PANEL_FILL, radius=22, stroke=PANEL_STROKE, line_width=2,
+                    keys=[[round(max(0.3, beats[0]["at"] - 0.25), 3), 1.0]],
+                ))
+            placements = {}
+            for page in pages:
+                cursor_y = top
+                for index in page:
+                    placements[index] = (content_left, cursor_y)
+                    cursor_y += len(blocks[index]) * line_px + gap
+            column_width = content_width
+        page_count = len(pages)
+        for page_number, page in enumerate(pages):
+            page_beats = [beats[index] for index in page]
+            next_start = beats[pages[page_number + 1][0]]["at"] if page_number + 1 < len(pages) else None
+            for position, index in enumerate(page):
+                keys, visible_to = _beat_keys(page_beats, position, duration, next_start)
+                left, top_y = placements[index]
+                block = blocks[index]
+                texts.append(_text_item(
+                    "beat%d" % index, "beat", beats[index]["text"], block, left + MARKER_INDENT, top_y,
+                    column_width - MARKER_INDENT, font_size, line_height=BODY_LINE_HEIGHT, fill=BODY_COLOR,
+                    weight=750, keys=keys, background=text_background, background_source=background_source,
+                    backdrop=backdrop, truncated=flags[index], duration=duration, slide=14, visible_to=visible_to,
+                ))
+                marker_height = (len(block) if orient == "columns" else 1) * font_size * BODY_LINE_HEIGHT - 12
+                rects.append(_rect(
+                    "beat%d_marker" % index, left, top_y + 6, left + 6, top_y + 6 + marker_height,
+                    fill=accent, radius=3, keys=_marker_keys(keys),
+                ))
+    elif point_rows:
+        mode = "points"
+        if orient == "columns":
+            point_rows = point_rows[:MAX_POINTS]
+            count = len(point_rows)
+            column_gap = 44.0
+            column_width = (content_width - column_gap * (count - 1)) / float(count)
+            font_size, blocks, flags = _column_blocks(
+                [row["text"] for row in point_rows], column_width - MARKER_INDENT, content_height, BODY_FONTS,
+            )
+            tallest = max(len(block) for block in blocks) * font_size * BODY_LINE_HEIGHT
+            top = area_top + area_pad_y + max(0.0, (content_height - tallest) / 2.0)
+            placements = [(content_left + slot * (column_width + column_gap), top) for slot in range(count)]
+            item_width = column_width - MARKER_INDENT
+        else:
+            font_size, blocks, flags, gap, total = _stack_blocks(
+                [row["text"] for row in point_rows], content_width - MARKER_INDENT, content_height,
+                BODY_FONTS, 3 if len(point_rows) > 1 else 6,
+            )
+            point_rows = point_rows[:len(blocks)]
+            if anchor == "bottom":
+                top = area_bottom - area_bottom_pad - total
+            elif anchor == "center":
+                top = area_top + area_pad_y + max(0.0, (content_height - total) / 2.0)
+            else:
+                top = area_top + area_pad_y
+            if draw_panel and blocks:
+                rects.append(_rect(
+                    "caption_panel", area_left, top - area_pad_y, area_right, top + total + area_bottom_pad,
+                    fill=PANEL_FILL, radius=22, stroke=PANEL_STROKE, line_width=2, keys=[[0.25, 1.0]],
+                ))
+            placements = []
+            cursor_y = top
+            for block in blocks:
+                placements.append((content_left, cursor_y))
+                cursor_y += len(block) * font_size * BODY_LINE_HEIGHT + gap
+            item_width = content_width - MARKER_INDENT
+        times, timing_source, matched = _point_times(point_rows, segments, reveal_seconds, duration)
+        for index, (row, block) in enumerate(zip(point_rows, blocks)):
+            keys = _point_keys(index, len(blocks), times, duration)
+            left, top_y = placements[index]
+            texts.append(_text_item(
+                "point%d" % index, "point", row["text"], block, left + MARKER_INDENT, top_y, item_width,
+                font_size, line_height=BODY_LINE_HEIGHT, fill=BODY_COLOR, weight=750, keys=keys,
+                background=text_background, background_source=background_source, backdrop=backdrop,
+                truncated=flags[index], duration=duration, slide=14,
+            ))
+            marker_height = (len(block) if orient == "columns" else 1) * font_size * BODY_LINE_HEIGHT - 12
+            rects.append(_rect(
+                "point%d_marker" % index, left, top_y + 6, left + 6, top_y + 6 + marker_height,
+                fill=accent, radius=3, keys=_marker_keys(keys),
+            ))
+
+    for item in texts:
+        bottom = item["y"] + item["height"] / 2.0
+        if bottom > SAFE_BOTTOM + 0.5:
+            findings.append("overlay_text_below_safe_area:" + item["id"])
+        if abs(item["x"]) + item["width"] / 2.0 > CANVAS_WIDTH / 2.0 + 0.5:
+            findings.append("overlay_text_outside_canvas:" + item["id"])
+
+    # 極短場景的保護：任何出現／變暗時間都不得晚於本幕結束。
+    latest_key = max(0.0, duration - 0.05)
+    for item in rects + texts:
+        item["keys"] = [
+            [round(min(max(0.0, float(at)), latest_key), 3), value] for at, value in item["keys"]
+        ]
+
+    media_frame = None
+    if not manual:
+        center_x, center_y, width, height = spec["media"]
+        media_frame = {"x": center_x, "y": center_y, "width": width, "height": height,
+                       "framed": width < CANVAS_WIDTH}
+    return {
+        "version": 1,
+        "mode": mode,
+        "composition": manual["position"] if manual else composition,
+        "accent": accent,
+        "fadeSeconds": FADE_SECONDS,
+        "titleFontSize": int(title_font),
+        "timingSource": timing_source,
+        "matchedPoints": matched,
+        "pageCount": page_count,
+        "truncatedCount": sum(1 for item in texts if item["truncated"]),
+        "mediaFrame": media_frame,
+        "manualPanel": manual["panel"] if manual else None,
+        "masks": masks,
+        "rects": rects,
+        "texts": texts,
+        "findings": findings,
+    }

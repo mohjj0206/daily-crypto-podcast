@@ -79,7 +79,8 @@ def _estimate_wrapped_lines(value, width, font_size):
         used = 0.0
         has_chars = False
         for char in paragraph:
-            if "\u3400" <= char <= "\u9fff" or "\uf900" <= char <= "\ufaff":
+            # 與 episode.tsx 的 wrapForBox 一致：全形標點、假名也以全形寬度計算。
+            if "\u2e80" <= char <= "\u9fff" or "\uf900" <= char <= "\ufaff" or "\uff00" <= char <= "\uffef":
                 advance = font_size * 1.04
             elif char in "MW@#%":
                 advance = font_size * 0.9
@@ -106,6 +107,36 @@ def _contrast(foreground, background):
     return round((lighter + 0.05) / (darker + 0.05), 2)
 
 
+def _alpha(value):
+    value = str(value or "").strip().lower()
+    if value.startswith("rgba("):
+        try:
+            return max(0.0, min(1.0, float(value[5:-1].split(",")[3])))
+        except (ValueError, IndexError):
+            return 1.0
+    return 1.0
+
+
+def _blend(top, bottom, alpha):
+    return tuple(alpha * a + (1.0 - alpha) * b for a, b in zip(top, bottom))
+
+
+def _overlay_contrast(foreground, background, opacity, backdrop):
+    """疊層文字的最差情況對比：半透明底板疊在素材上、文字處於最暗的顯示狀態。
+
+    backdrop="media" 時以純白素材當作底板後方的最差情況；"canvas" 則是深色畫布。
+    """
+    fg, bg = _rgb(foreground), _rgb(background)
+    if fg is None or bg is None:
+        return None
+    behind = (1.0, 1.0, 1.0) if backdrop == "media" else _rgb("#080b12")
+    effective_background = _blend(bg, behind, _alpha(background))
+    effective_foreground = _blend(fg, effective_background, max(0.0, min(1.0, float(opacity))))
+    first, second = _luminance(effective_foreground), _luminance(effective_background)
+    lighter, darker = max(first, second), min(first, second)
+    return round((lighter + 0.05) / (darker + 0.05), 2)
+
+
 def build_revideo_text_layout(scene, slide_index):
     scene = scene if isinstance(scene, dict) else {}
     layout = str(scene.get("layout") or "evidence").lower()
@@ -117,13 +148,17 @@ def build_revideo_text_layout(scene, slide_index):
     def add(role, text, center_x, center_y, width, height, font_size,
             color=WHITE, background=DARK_CARD, background_source="declared_card_fill",
             weight=800, family="Noto Sans CJK TC", line_height=1.2,
-            letter_spacing=0.0, opacity=1.0, text_align="center"):
+            letter_spacing=0.0, opacity=1.0, text_align="center",
+            backdrop=None, visible_window=None, extra=None):
         text = _clean(text)
         if not text:
             return
         left, top = center_x + WIDTH / 2 - width / 2, center_y + HEIGHT / 2 - height / 2
         right, bottom = left + width, top + height
-        ratio = _contrast(color, background)
+        ratio = (
+            _overlay_contrast(color, background, opacity, backdrop)
+            if backdrop else _contrast(color, background)
+        )
         elements.append({
             "slide": int(slide_index), "role": role, "text": text,
             "font_family": family, "font_size": int(font_size), "font_weight": int(weight),
@@ -146,50 +181,49 @@ def build_revideo_text_layout(scene, slide_index):
                 "right": round(right / WIDTH, 5), "bottom": round(bottom / HEIGHT, 5),
             },
         })
+        if visible_window is not None:
+            elements[-1]["visible_window_seconds"] = [
+                round(float(visible_window[0]), 3), round(float(visible_window[1]), 3),
+            ]
+        if extra:
+            elements[-1].update(extra)
 
-    if title and media_role not in ("chart", "notebooklm"):
+    overlay = None
+    if media_role in ("broll", "book_manual"):
+        # B-roll／人工素材場景的文字由 slide_overlay_plan 統一排版；Revideo 場景畫的
+        # 就是這份計畫，因此這裡驗證的是實際會出現在畫面上的文字框。
+        overlay = scene.get("overlay") if isinstance(scene.get("overlay"), dict) else None
+        if overlay is None:
+            from media.slide_overlay_plan import build_overlay_plan
+            overlay = build_overlay_plan(
+                title=title, points=scene.get("points") or [],
+                body=scene.get("body") or scene.get("quote") or "",
+                duration=scene.get("duration") or 12.0, media_role=media_role,
+                composition=scene.get("mediaComposition") or "full_bleed",
+                manual_position=scene.get("manualMediaPosition") or "right",
+                reveal_seconds=scene.get("revealTimestamps"), role=scene.get("role") or "",
+            )
+        for item in overlay.get("texts") or []:
+            add(item.get("role") or "media_caption", item.get("raw") or item.get("text"),
+                item["x"], item["y"], item["width"], item["height"], item["fontSize"],
+                item.get("fill") or WHITE, item.get("background") or DARK_CARD,
+                item.get("backgroundSource") or "declared_caption_panel",
+                item.get("fontWeight") or 750, line_height=item.get("lineHeight") or 1.38,
+                opacity=item.get("minOpacity", 1.0), text_align=item.get("align") or "left",
+                backdrop=item.get("backdrop") or "media",
+                visible_window=(item.get("visibleFrom", 0.0), item.get("visibleTo", 0.0)),
+                extra={
+                    "rendered_text": item.get("text"), "line_count": item.get("lineCount"),
+                    "truncated": bool(item.get("truncated")), "overlay_kind": item.get("kind"),
+                })
+        overflow_findings.extend(overlay.get("findings") or [])
+    elif title and media_role == "native":
         add("title", title, 0, -330, 1640, 130,
             36 if len(title) > 36 else 42 if len(title) > 28 else 48 if len(title) > 18 else 58,
-            TITLE_COLOR, "#080b12" if media_role == "native" else DARK_CARD,
-            "native_canvas" if media_role == "native" else "declared_title_panel", 900,
-            text_align="left")
+            TITLE_COLOR, "#080b12", "native_canvas", 900, text_align="left")
 
     if media_role != "native":
-        caption = _clean(scene.get("body") or scene.get("quote"))[:75].rstrip()
-        if media_role == "broll" and caption:
-            composition = str(scene.get("mediaComposition") or "full_bleed")
-            frame = {
-                "split_left": (560, 45, 650, 360),
-                "split_right": (-560, 45, 650, 360),
-                "top_band": (0, 220, 1500, 170),
-                "lower_band": (0, 220, 1500, 150),
-                "inset": (-540, 40, 650, 360),
-            }.get(composition, (-300, 175, 1040, 240))
-            center_x, center_y, width, height = frame
-            panel_background = DARK_CARD
-            background_source = "declared_caption_panel"
-            caption_font_size = 36
-            caption_lines = _estimate_wrapped_lines(caption, max(120, width - 70), caption_font_size)
-            available_lines = max(1, int((height - 54) / (caption_font_size * 1.22)))
-            if caption_lines > available_lines:
-                overflow_findings.append("broll_caption_overflow:" + str(caption_lines) + "_lines/" + str(available_lines) + "_available")
-            if center_y + height / 2 > HEIGHT * 0.30:
-                overflow_findings.append("broll_caption_subtitle_safe_zone_overlap")
-            add("media_caption", caption, center_x, center_y, width, height, caption_font_size,
-                WHITE, panel_background, background_source, 750, text_align="left")
-            # Revideo scene nodes use centered coordinates (origin at canvas
-            # center), while the QA bounds contract is expressed in absolute
-            # pixel coordinates. Convert before comparing with 0..WIDTH/HEIGHT.
-            caption_bounds_px = (
-                center_x + WIDTH / 2 - width / 2,
-                center_y + HEIGHT / 2 - height / 2,
-                center_x + WIDTH / 2 + width / 2,
-                center_y + HEIGHT / 2 + height / 2,
-            )
-            if caption_bounds_px[0] < 0 or caption_bounds_px[2] > WIDTH:
-                overflow_findings.append("broll_caption_horizontal_canvas_overflow")
-            if caption_bounds_px[1] < 0 or caption_bounds_px[3] > HEIGHT:
-                overflow_findings.append("broll_caption_vertical_canvas_overflow")
+        pass
     elif "bar" in layout and len((scene.get("chart") or {}).get("points") or []) >= 2:
         points = ((scene.get("chart") or {}).get("points") or [])[:5]
         chart_width = min(1450, len(points) * 245)
@@ -199,7 +233,7 @@ def build_revideo_text_layout(scene, slide_index):
             label = _chart_axis_label(point.get("label") or ("項目 " + str(index + 1)))
             value = _clean(point.get("display") or point.get("value"))[:24]
             add("chart_label_value", label + "\n" + value,
-                x, 275, gap - 12, 90, 26, "#f7f8fa", "#080b12", "native_canvas", 700)
+                x, 270, gap - 12, 96, 26, "#f7f8fa", "#080b12", "native_canvas", 700)
     elif ("comparison" in layout or "versus" in layout) and "bar" not in layout:
         for role, x, heading, values, fallback in (
             ("comparison_left", -430, scene.get("leftTitle") or "支持因素", scene.get("left") or [], "目前可確認的支持因素"),
@@ -300,6 +334,13 @@ def build_revideo_text_layout(scene, slide_index):
     for index, first in enumerate(elements):
         a = first["bounds_px"]
         for second in elements[index + 1:]:
+            first_window = first.get("visible_window_seconds")
+            second_window = second.get("visible_window_seconds")
+            if first_window and second_window and (
+                first_window[1] <= second_window[0] or second_window[1] <= first_window[0]
+            ):
+                # 逐句重點會換頁；不同時間顯示在同一位置的文字不算重疊。
+                continue
             b = second["bounds_px"]
             overlap_width = min(a["right"], b["right"]) - max(a["left"], b["left"])
             overlap_height = min(a["bottom"], b["bottom"]) - max(a["top"], b["top"])
@@ -377,6 +418,11 @@ def build_revideo_text_layout(scene, slide_index):
         "unknown_contrast_count": sum(item["contrast_status"] == "unknown" for item in elements),
         "coordinate_space": "1920x1080; coordinates_px x/y are absolute canvas pixel centers",
         "measurement": "renderer-declared text and geometry; OCR disabled",
+        "overlay": {
+            "mode": overlay.get("mode"), "composition": overlay.get("composition"),
+            "timing_source": overlay.get("timingSource"), "page_count": overlay.get("pageCount"),
+            "truncated_text_count": overlay.get("truncatedCount"),
+        } if overlay else None,
     }
 
 

@@ -26,6 +26,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from media.story_slides import resolve_manual_visual_assets
+from scripts.narration_beats import derive_key_points
 OUTPUT_DIR = ROOT / "book_deep_dive_output" / "crypto_king"
 SCRIPT_PATH = ROOT / "episodes" / "crypto_king" / "BOOK_DEEP_DIVE_SCRIPT.TXT"
 RESEARCH_PATH = ROOT / "episodes" / "crypto_king" / "BOOK_DEEP_DIVE_RESEARCH.json"
@@ -261,10 +262,19 @@ def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
     for index, act in enumerate(acts):
         query, layout = selected_visuals[index] if selected_visuals else VISUALS[index]
         title = re.sub(r"^第[一二三四五六七八九十百零〇\d]+幕[：:]\s*", "", act["title"])
+        # 投影片重點直接摘錄自本幕已核准口播的原句（前、中、後段各一句），
+        # 不再每一幕都顯示同一句與內容無關的通用標語；摘不到時才退回原本文案。
+        key_points = derive_key_points(
+            [
+                (turn.get("text") if isinstance(turn, dict) else turn[1] if isinstance(turn, (list, tuple)) and len(turn) > 1 else "")
+                for turn in act["dialogue"]
+            ],
+            title=title, count=3, max_chars=28,
+        )
         slides.append({
             "big": title[:32],
             "chapter_title": title,
-            "lines": [title, "書中敘事 × 歷史脈絡 × 今日延伸"],
+            "lines": key_points if len(key_points) >= 2 else [title, "書中敘事 × 歷史脈絡 × 今日延伸"],
             "layout": layout,
             "visual_type": "broll",
             "composition": "side_panel",

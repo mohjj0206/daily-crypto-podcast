@@ -15,6 +15,32 @@ import {
 
 type VisualItem = {label?: string; value?: string; detail?: string; title?: string; time?: string; date?: string};
 type ChartPoint = {label?: string; value?: number; display?: string};
+// 文字疊層計畫由 Python（media/slide_overlay_plan.py）產生：文字已依字寬換行、
+// 已決定字級與位置，並附上每個區塊的出現／變暗時間。這裡只負責照計畫繪製，
+// 版面遙測驗證的也是同一份計畫，因此「畫出來的」與「檢查的」不會不一致。
+type OverlayKey = [number, number];
+type OverlayRect = {
+  id?: string; x: number; y: number; width: number; height: number;
+  radius?: number; fill: string; stroke?: string; lineWidth?: number; keys?: OverlayKey[];
+};
+type OverlayText = {
+  id?: string; kind?: string; text: string; x: number; y: number; width: number; height: number;
+  fontSize: number; fontWeight?: number; lineHeight?: number; fill?: string;
+  align?: 'left' | 'center' | 'right'; slide?: number; keys?: OverlayKey[];
+};
+type OverlayPlan = {
+  mode?: string;
+  fadeSeconds?: number;
+  mediaFrame?: {x: number; y: number; width: number; height: number; framed?: boolean} | null;
+  manualPanel?: {
+    x: number; y: number; width: number; height: number; mediaWidth: number; mediaHeight: number;
+    radius?: number; opacity?: number; framed?: boolean;
+  } | null;
+  masks?: OverlayRect[];
+  rects?: OverlayRect[];
+  texts?: OverlayText[];
+};
+type ManualWindow = {start?: number; end?: number; motion?: string};
 type ScenePayload = {
   title?: string;
   body?: string;
@@ -44,6 +70,14 @@ type ScenePayload = {
   manualMediaPosition?: 'left' | 'right' | 'left_wide' | 'right_wide' | 'full_background' | 'full_overlay';
   manualMediaMotion?: string;
   manualMediaFit?: 'contain' | 'cover';
+  manualWindows?: ManualWindow[];
+  manualGapFill?: boolean;
+  overlay?: OverlayPlan | null;
+};
+// Rect 與 Txt 都具備的動畫介面；用結構型別避免聯集型別無法呼叫 signal 的問題。
+type Fadable = {
+  opacity: (value: number, seconds: number) => any;
+  y: (value: number, seconds: number) => any;
 };
 
 const clean = (value: unknown, max = 180): string =>
@@ -55,7 +89,8 @@ const wrapForBox = (value: unknown, width: number, fontSize: number, maxLines: n
   const source = String(value ?? '').replace(/\r/g, '').trim();
   if (!source) return '';
   const maxWidth = Math.max(fontSize * 4, width - fontSize * 1.5);
-  const glyphWidth = (char: string): number => /[\u3400-\u9fff\uf900-\ufaff]/.test(char)
+  // 全形標點與假名也是全形寬度；只把漢字當全形會低估行寬而溢出文字框。
+  const glyphWidth = (char: string): number => /[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]/.test(char)
     ? fontSize * 1.04 : /[MW@#%]/.test(char) ? fontSize * 0.9
       : /[A-Z0-9]/.test(char) ? fontSize * 0.64 : fontSize * 0.56;
   const lines: string[] = [];
@@ -90,6 +125,20 @@ const chartAxisLabel = (value: unknown): string => {
   return label.length > 12 ? label.slice(0, 11) + '…' : label;
 };
 
+// 舊版 payload 沒有 overlay 時的保底：至少把標題正確排在標題列上。
+const fallbackOverlay = (title: string, fontSize: number): OverlayPlan => {
+  const text = wrapForBox(title, 1640, fontSize, 2);
+  const lineCount = text ? text.split('\n').length : 0;
+  return {
+    rects: [{x: 0, y: -330, width: 1720, height: 180, radius: 18, fill: 'rgba(5,12,23,0.92)', keys: [[0, 1]]}],
+    texts: lineCount ? [{
+      id: 'title', kind: 'title', text, x: 0, y: -330, width: 1640,
+      height: lineCount * fontSize * 1.3, fontSize, fontWeight: 900, lineHeight: 1.3,
+      fill: '#fff4d6', slide: -24, keys: [[0.05, 1]],
+    }] : [],
+  };
+};
+
 export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const variables = useScene().variables;
   const scene = variables.get<ScenePayload>('scene', {})();
@@ -112,19 +161,18 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     : role === 'mechanism' || role === 'evidence'
       ? '#39c6b0'
       : '#e7b65c';
+  const isManualMedia = scene.mediaRole === 'book_manual';
+  // B-roll 與人工素材場景的所有文字都走疊層計畫；原生版型（卡片、圖表）維持原邏輯。
+  const isOverlayScene = scene.mediaRole === 'broll' || isManualMedia;
+  const overlay: OverlayPlan = isOverlayScene
+    ? (scene.overlay && Array.isArray(scene.overlay.texts) ? scene.overlay : fallbackOverlay(title, titleFontSize))
+    : {};
+  const overlayFade = Math.max(0.05, Number(overlay.fadeSeconds || 0.3));
   const cameraMotion = scene.mediaRole === 'broll' ? clean(scene.motion || 'static', 32) : 'static';
-  const mediaComposition = scene.mediaRole === 'broll' ? clean(scene.mediaComposition || 'full_bleed', 24) : 'full_bleed';
-  const brollFrame = mediaComposition === 'split_left'
-    ? {x: -390, y: 35, width: 980, height: 552, textX: 560, textY: 45, textWidth: 650, textHeight: 360}
-    : mediaComposition === 'split_right'
-      ? {x: 390, y: 35, width: 980, height: 552, textX: -560, textY: 45, textWidth: 650, textHeight: 360}
-      : mediaComposition === 'top_band'
-        ? {x: 0, y: -230, width: 1500, height: 844, textX: 0, textY: 220, textWidth: 1500, textHeight: 170}
-        : mediaComposition === 'lower_band'
-          ? {x: 0, y: 360, width: 1244, height: 700, textX: 0, textY: 220, textWidth: 1500, textHeight: 150}
-          : mediaComposition === 'inset'
-            ? {x: 250, y: 70, width: 1160, height: 652, textX: -540, textY: 40, textWidth: 650, textHeight: 360}
-            : {x: 0, y: 0, width: 1920, height: 1080, textX: -300, textY: 175, textWidth: 1040, textHeight: 240};
+  // 媒體框由疊層計畫依版型決定（全幅、左右分割、上下橫帶），文字欄永遠落在框外或底板上。
+  const brollFrame = scene.mediaRole === 'broll' && overlay.mediaFrame
+    ? overlay.mediaFrame
+    : {x: 0, y: 0, width: 1920, height: 1080, framed: false};
   const mediaInitialScale = scene.mediaRole === 'broll'
     && ['slow_zoom_out', 'pan_left', 'pan_right', 'pan_up', 'parallax'].includes(cameraMotion)
     ? 1.05 : 1;
@@ -134,44 +182,51 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const mediaVideoRef = createRef<Video>();
   const mediaImageRef = createRef<Img>();
   const manualPanelRef = createRef<Rect>();
-  const isManualMedia = scene.mediaRole === 'book_manual';
   const manualLayout = scene.manualMediaPosition || 'right';
   const isFullBleedManual = manualLayout === 'full_background' || manualLayout === 'full_overlay';
-  const manualPanelX = manualLayout === 'left' ? -540
-    : manualLayout === 'left_wide' ? -430
-      : manualLayout === 'right_wide' ? 430
-        : isFullBleedManual ? 0 : 540;
-  const manualPanelY = isFullBleedManual ? 0 : 15;
-  const manualPanelWidth = isFullBleedManual ? 1920
-    : manualLayout === 'left_wide' || manualLayout === 'right_wide' ? 980 : 740;
-  const manualPanelHeight = isFullBleedManual ? 1080
-    : manualLayout === 'left_wide' || manualLayout === 'right_wide' ? 700 : 640;
+  const manualPanelSpec = isManualMedia ? overlay.manualPanel : null;
+  const manualPanelX = manualPanelSpec?.x ?? (manualLayout === 'left' ? -530
+    : manualLayout === 'left_wide' ? -410
+      : manualLayout === 'right_wide' ? 410
+        : isFullBleedManual ? 0 : 530);
+  const manualPanelY = manualPanelSpec?.y ?? (isFullBleedManual ? 0 : -10);
+  const manualPanelWidth = manualPanelSpec?.width ?? (isFullBleedManual ? 1920
+    : manualLayout === 'left_wide' || manualLayout === 'right_wide' ? 980 : 740);
+  const manualPanelHeight = manualPanelSpec?.height ?? (isFullBleedManual ? 1080 : 640);
+  // 素材顯示尺寸必須等於 Python 合成時間軸時輸出的像素尺寸，才不會被二次縮放出黑邊。
   const manualMediaSize: [number, number] = [
-    Math.max(1, manualPanelWidth - (isFullBleedManual ? 0 : 40)),
-    Math.max(1, manualPanelHeight - (isFullBleedManual ? 0 : 40)),
+    Math.max(1, manualPanelSpec?.mediaWidth ?? (manualPanelWidth - (isFullBleedManual ? 0 : 40))),
+    Math.max(1, manualPanelSpec?.mediaHeight ?? (manualPanelHeight - (isFullBleedManual ? 0 : 40))),
   ];
-  const manualMediaTargetOpacity = manualLayout === 'full_overlay' ? 0.34 : 1;
+  const manualMediaTargetOpacity = manualPanelSpec?.opacity ?? (manualLayout === 'full_overlay' ? 0.34 : 1);
   const manualMediaMotion = scene.manualMediaMotion ?? 'evidence';
-  const manualMotionOffsetX = manualMediaMotion === 'timeline' ? -64 : 0;
-  const manualMotionOffsetY = manualMediaMotion === 'process' ? -56
-    : manualMediaMotion === 'data' ? 56 : 0;
-  const manualMotionScale = manualMediaMotion === 'focus' ? 0.84
-    : manualMediaMotion === 'comparison' ? 0.92 : 1;
-  const manualTextX = manualLayout === 'left' ? 540
-    : manualLayout === 'left_wide' ? 650
-      : manualLayout === 'right' ? -540
-        : manualLayout === 'right_wide' ? -650 : 0;
-  const manualTextWidth = manualLayout === 'left_wide' || manualLayout === 'right_wide' ? 620
-    : manualLayout === 'left' || manualLayout === 'right' ? 760 : 1540;
-  const manualMediaStart = Math.min(
-    Math.max(0, Number(scene.manualMediaStart || 0)),
-    Math.max(0, duration - 0.5),
-  );
-  const manualMediaDuration = Math.max(
-    0.5,
-    Math.min(Number(scene.manualMediaDuration || 8), Math.max(0.5, duration - manualMediaStart)),
-  );
-  if (isManualMedia && scene.media && scene.mediaType) {
+  // 每筆人工素材依自己的 motion 參數進場；位移量小於素材框內距，不會露出框外。
+  const manualMotionOffsetX = (motion: string): number => isFullBleedManual ? 0
+    : motion === 'timeline' ? -18 : motion === 'comparison' ? 18 : 0;
+  const manualMotionOffsetY = (motion: string): number => isFullBleedManual ? 0
+    : motion === 'process' ? -16 : motion === 'data' ? 16 : 0;
+  const manualMotionScale = (motion: string): number => isFullBleedManual ? 1
+    : motion === 'focus' ? 0.94 : motion === 'comparison' ? 0.97 : motion === 'evidence' ? 0.98 : 1;
+  const manualWindows = (scene.manualWindows || [])
+    .map(item => ({
+      start: Math.max(0, Number(item.start || 0)),
+      end: Math.min(duration, Number(item.end || 0)),
+      motion: clean(item.motion || manualMediaMotion, 24),
+    }))
+    .filter(item => item.end > item.start)
+    .sort((first, second) => first.start - second.start);
+  const manualGapFill = Boolean(scene.manualGapFill);
+  const hasManualMedia = isManualMedia && Boolean(scene.media && scene.mediaType);
+  const needsEditorialCanvas = !scene.media || !scene.mediaType
+    || (isManualMedia && !isFullBleedManual)
+    || (scene.mediaRole === 'broll' && Boolean(brollFrame.framed));
+  if (needsEditorialCanvas) {
+    // Purpose-built dark editorial canvas; not a generic blue placeholder.
+    view.add(<Rect width={1920} height={1080} fill={'#080b12'} />);
+    view.add(<Circle x={720} y={-260} width={720} height={720} fill={'rgba(28,105,125,0.12)'} />);
+    view.add(<Circle x={-760} y={380} width={680} height={680} fill={'rgba(184,129,49,0.10)'} />);
+  }
+  if (hasManualMedia) {
     view.add(
       <Rect
         ref={manualPanelRef}
@@ -187,20 +242,19 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       />,
     );
     if (scene.mediaType === 'video') {
-      // The source interval is pre-trimmed to silent H.264 MP4 by Python.
-      // Playback starts at the narration anchor, not at the beginning of the scene.
+      // Python 已把本幕所有人工素材（含素材之間以 B-roll 補滿的空檔）合成為
+      // 一支與本幕等長的靜音影片，所以從第 0 秒開始連續播放即可。
       yield view.add(
         <Video
           ref={mediaVideoRef}
           src={scene.media}
           decoder={'web'}
-          play={false}
+          play={true}
           loop={true}
           volume={0}
-          x={manualPanelX + manualMotionOffsetX}
-          y={manualPanelY + manualMotionOffsetY}
+          x={manualPanelX}
+          y={manualPanelY}
           size={manualMediaSize}
-          scale={manualMotionScale}
           opacity={0}
         />,
       );
@@ -209,80 +263,137 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         <Img
           ref={mediaImageRef}
           src={scene.media}
-          x={manualPanelX + manualMotionOffsetX}
-          y={manualPanelY + manualMotionOffsetY}
+          x={manualPanelX}
+          y={manualPanelY}
           size={manualMediaSize}
-          scale={manualMotionScale}
           opacity={0}
         />,
       );
     }
   } else if (scene.media && scene.mediaType === 'video') {
     // B-roll frame geometry is selected per scene by the visual director.
+    // 媒體放在裁切容器內：鏡頭推移只在框內發生，不會漂到文字欄上。
     yield view.add(
-      <Video
-        ref={mediaVideoRef}
-        src={scene.media}
-        decoder={'web'}
-        play={true}
-        loop={true}
-        volume={0}
-        x={brollFrame.x}
-        y={brollFrame.y}
-        scale={mediaInitialScale}
-        size={[brollFrame.width, brollFrame.height]}
-      />,
+      <Rect x={brollFrame.x} y={brollFrame.y} width={brollFrame.width} height={brollFrame.height} clip={true}>
+        <Video
+          ref={mediaVideoRef}
+          src={scene.media}
+          decoder={'web'}
+          play={true}
+          loop={true}
+          volume={0}
+          scale={mediaInitialScale}
+          size={[brollFrame.width, brollFrame.height]}
+        />
+      </Rect>,
     );
   } else if (scene.media && scene.mediaType === 'image') {
     yield view.add(
-      <Img ref={mediaImageRef} src={scene.media}
-        x={brollFrame.x} y={brollFrame.y}
-        scale={mediaInitialScale} size={[brollFrame.width, brollFrame.height]} />
+      <Rect x={brollFrame.x} y={brollFrame.y} width={brollFrame.width} height={brollFrame.height} clip={true}>
+        <Img ref={mediaImageRef} src={scene.media}
+          scale={mediaInitialScale} size={[brollFrame.width, brollFrame.height]} />
+      </Rect>,
     );
-  } else {
-    // Purpose-built dark editorial canvas; not a generic blue placeholder.
-    view.add(<Rect width={1920} height={1080} fill={'#080b12'} />);
-    view.add(<Circle x={720} y={-260} width={720} height={720} fill={'rgba(28,105,125,0.12)'} />);
-    view.add(<Circle x={-760} y={380} width={680} height={680} fill={'rgba(184,129,49,0.10)'} />);
   }
-  const mediaDimmer = scene.mediaRole === 'broll' ? 0.14
-    : scene.mediaRole === 'notebooklm' || scene.mediaRole === 'chart' ? 0.08 : 0.18;
-  view.add(<Rect width={1920} height={1080} fill={`rgba(5,8,14,${mediaDimmer})`} />);
-
-  if (scene.mediaRole !== 'native' && scene.mediaRole !== 'chart' && scene.mediaRole !== 'notebooklm') {
-    view.add(<Rect x={0} y={-330} width={1720} height={180} radius={18} fill={'rgba(5,12,23,0.88)'} stroke={'rgba(255,255,255,0.14)'} lineWidth={1} />);
+  // 側欄人工素材是觀眾要看的主體，不再蓋上整片暗化層。
+  const mediaDimmer = isManualMedia ? (isFullBleedManual ? 0.14 : 0)
+    : scene.mediaRole === 'broll' ? 0.14
+      : scene.mediaRole === 'notebooklm' || scene.mediaRole === 'chart' ? 0.08 : 0.18;
+  if (mediaDimmer > 0) {
+    view.add(<Rect width={1920} height={1080} fill={`rgba(5,8,14,${mediaDimmer})`} />);
   }
-  view.add(
-    <Txt
-      ref={titleRef}
-      // Revideo positions Txt nodes by their center. Center the 1640px title box
-      // at x=0 so its left edge is -820 (inside the 1920px frame with margin).
-      x={isManualMedia ? manualTextX : 0}
-      y={-385}
-      width={isManualMedia ? manualTextWidth : 1640}
-      height={130}
-      textAlign={'left'}
-      textWrap={true}
-      fontFamily={'Noto Sans CJK TC'}
-      fontSize={titleFontSize}
-      fontWeight={900}
-      fill={'#fff4d6'}
-      opacity={0}
-      scale={titleScaleStart}
-    >
-      {wrapForBox(title, isManualMedia ? manualTextWidth - 60 : 1580, titleFontSize, 2)}
-    </Txt>,
-  );
+  // 橫帶版型：以不透明色帶遮住素材的一部分，文字放在色帶上而不是直接壓在畫面上。
+  for (const mask of overlay.masks || []) {
+    view.add(<Rect x={mask.x} y={mask.y} width={mask.width} height={mask.height}
+      radius={mask.radius || 0} fill={mask.fill} />);
+  }
+  if (scene.mediaRole === 'broll' && brollFrame.framed && scene.media && scene.mediaType) {
+    view.add(<Rect x={brollFrame.x} y={brollFrame.y} width={brollFrame.width} height={brollFrame.height}
+      fill={'rgba(0,0,0,0)'} stroke={'rgba(255,255,255,0.24)'} lineWidth={2} />);
+  }
 
-  view.add(<Rect x={-690} y={-245} width={260} height={8} radius={4} fill={roleAccent} />);
-  const mediaCaptionRef = createRef<Txt>();
   // Quote layouts already show the full thesis in the central quote card.
   // When the generated title is identical, hide the duplicate header instead
   // of repeating the same sentence twice on one frame.
   const duplicateQuoteTitle = layout === 'quote' && clean(scene.quote || body, 220) === title;
-  const titleEnabled = scene.mediaRole !== 'chart' && scene.mediaRole !== 'notebooklm' && !duplicateQuoteTitle;
-  const mediaCaptionEnabled = (scene.mediaRole === 'broll' || isManualMedia)
-    && Boolean(clean(scene.body || scene.quote || '', 110));
+  const titleEnabled = !isOverlayScene
+    && scene.mediaRole !== 'chart' && scene.mediaRole !== 'notebooklm' && !duplicateQuoteTitle;
+  if (!isOverlayScene) {
+    view.add(
+      <Txt
+        ref={titleRef}
+        // Revideo positions Txt nodes by their center. Center the 1640px title box
+        // at x=0 so its left edge is -820 (inside the 1920px frame with margin).
+        x={0}
+        y={-385}
+        width={1640}
+        height={130}
+        textAlign={'left'}
+        textWrap={true}
+        fontFamily={'Noto Sans CJK TC'}
+        fontSize={titleFontSize}
+        fontWeight={900}
+        fill={'#fff4d6'}
+        opacity={0}
+        scale={titleScaleStart}
+      >
+        {wrapForBox(title, 1580, titleFontSize, 2)}
+      </Txt>,
+    );
+    view.add(<Rect x={-690} y={-245} width={260} height={8} radius={4} fill={roleAccent} />);
+  }
+
+  // 疊層文字與底板：每個節點依 keys（[秒數, 不透明度]）淡入、點亮、變暗或換頁。
+  const overlayJobs: any[] = [];
+  const keyJob = (node: Fadable, keys: OverlayKey[] | undefined, restY: number) => (function* () {
+    let now = 0;
+    let entered = false;
+    const list = (keys || []).filter(key => Array.isArray(key) && Number.isFinite(Number(key[0])));
+    for (let index = 0; index < list.length; index++) {
+      const at = Math.max(now, Math.min(duration, Number(list[index][0])));
+      const next = index + 1 < list.length ? Number(list[index + 1][0]) : duration;
+      const span = Math.max(0.05, Math.min(overlayFade, next - at));
+      if (at > now) yield* waitFor(at - now);
+      const value = Math.max(0, Math.min(1, Number(list[index][1])));
+      if (!entered && value > 0) {
+        entered = true;
+        yield* all(node.opacity(value, span), node.y(restY, span));
+      } else {
+        yield* node.opacity(value, span);
+      }
+      now = at + span;
+    }
+  })();
+  for (const item of overlay.rects || []) {
+    const ref = createRef<Rect>();
+    const animated = Boolean(item.keys && item.keys.length);
+    view.add(
+      <Rect ref={ref} x={item.x} y={item.y} width={item.width} height={item.height}
+        radius={item.radius || 0} fill={item.fill}
+        stroke={item.stroke || 'rgba(0,0,0,0)'} lineWidth={item.lineWidth || 0}
+        opacity={animated ? 0 : 1} />,
+    );
+    if (animated) overlayJobs.push(keyJob(ref() as unknown as Fadable, item.keys, item.y));
+  }
+  for (const item of overlay.texts || []) {
+    const ref = createRef<Txt>();
+    const animated = Boolean(item.keys && item.keys.length);
+    view.add(
+      // 文字已在 Python 端依字寬換行：textWrap 關閉以保留換行位置，
+      // lineHeight 必須是百分比字串——Revideo 會把數字當成像素，導致各行疊在一起。
+      <Txt ref={ref} x={item.x} y={item.y + (animated ? Number(item.slide || 0) : 0)}
+        width={item.width} height={item.height}
+        textAlign={item.align || 'left'} textWrap={false}
+        fontFamily={'Noto Sans CJK TC'} fontSize={item.fontSize}
+        fontWeight={item.fontWeight || 750}
+        lineHeight={`${Math.round((item.lineHeight || 1.38) * 100)}%`}
+        fill={item.fill || '#ffffff'} opacity={animated ? 0 : 1}>
+        {item.text}
+      </Txt>,
+    );
+    if (animated) overlayJobs.push(keyJob(ref() as unknown as Fadable, item.keys, item.y));
+  }
+
   const cardRefs: Array<ReturnType<typeof createRef<Rect>>> = [];
   const textRefs: Array<ReturnType<typeof createRef<Txt>>> = [];
   const detailRefs: Array<ReturnType<typeof createRef<Txt>> | null> = [];
@@ -364,6 +475,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     );
     // Heading and body are separate scene nodes with independent measured boxes.
     // A single multiline Txt previously hid intra-element collisions from geometry QA.
+    // 文字不再加黑色描邊：Revideo 先填色再描邊，描邊會蓋掉筆畫讓字變得又細又暗。
+    // lineHeight 使用百分比字串；數字會被當成像素，造成多行文字疊在同一行。
     view.add(
       <Txt
         ref={headingRef}
@@ -376,10 +489,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         fontFamily={'Noto Sans CJK TC'}
         fontSize={fittedFontSize}
         fontWeight={800}
-        lineHeight={1.3}
+        lineHeight={'130%'}
         fill={'#ffffff'}
-        stroke={'rgba(0,0,0,0.92)'}
-        lineWidth={1.5}
         opacity={0}
       >
         {fittedHeading}
@@ -398,10 +509,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
           fontFamily={'Noto Sans CJK TC'}
           fontSize={detailFontSize}
           fontWeight={650}
-          lineHeight={1.3}
+          lineHeight={'130%'}
           fill={'#e8edf5'}
-          stroke={'rgba(0,0,0,0.88)'}
-          lineWidth={1}
           opacity={0}
         >
           {fittedDetail}
@@ -452,55 +561,22 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       <Txt ref={headingRef} x={x} y={headingY + entranceY} width={innerWidth}
         height={headingHeight} textAlign={'center'} textWrap={false}
         fontFamily={'Noto Sans CJK TC'} fontSize={headingFontSize} fontWeight={850}
-        lineHeight={1.3} fill={'#ffffff'} stroke={'rgba(0,0,0,0.92)'}
-        lineWidth={1.5} opacity={0}>{heading}</Txt>,
+        lineHeight={'130%'} fill={'#ffffff'} opacity={0}>{heading}</Txt>,
     );
     if (detailRef && fittedDetail) {
       view.add(
         <Txt ref={detailRef} x={x} y={detailY + entranceY} width={innerWidth}
           height={detailHeight} textAlign={'center'} textWrap={false}
           fontFamily={'Noto Sans CJK TC'} fontSize={detailFontSize} fontWeight={650}
-          lineHeight={1.28} fill={'#e8edf5'} stroke={'rgba(0,0,0,0.88)'}
-          lineWidth={1} opacity={0}>{fittedDetail}</Txt>,
+          lineHeight={'128%'} fill={'#e8edf5'} opacity={0}>{fittedDetail}</Txt>,
       );
     }
   };
 
   if (scene.mediaRole !== 'native') {
     // Real footage, chart images and NotebookLM pages stay visually dominant.
-    // Only a small editorial caption is overlaid; never cover the media with a
-    // second slide/card layout.
-    const caption = clean(scene.body || scene.quote || '', 75);
-    if (mediaCaptionEnabled) {
-      if (!isManualMedia) {
-        view.add(
-          <Rect x={brollFrame.textX} y={brollFrame.textY} width={brollFrame.textWidth + 70}
-            height={brollFrame.textHeight + 54} radius={24}
-            fill={'rgba(5,12,23,0.88)'} stroke={'rgba(255,255,255,0.18)'} lineWidth={2} />
-        );
-      }
-      view.add(
-        <Txt
-          ref={mediaCaptionRef}
-          x={isManualMedia ? manualTextX : brollFrame.textX}
-          y={isManualMedia ? 175 : brollFrame.textY}
-          width={isManualMedia ? manualTextWidth : brollFrame.textWidth}
-          height={isManualMedia ? 150 : brollFrame.textHeight}
-          textAlign={'left'}
-          textWrap={true}
-          fontFamily={'Noto Sans CJK TC'}
-          fontSize={36}
-          fontWeight={750}
-          lineHeight={1.22}
-          fill={'#ffffff'}
-          stroke={'rgba(0,0,0,0.88)'}
-          lineWidth={5}
-          opacity={0}
-        >
-          {caption}
-        </Txt>,
-      );
-    }
+    // B-roll／人工素材的標題與重點已由上方的疊層計畫繪製；圖表與 NotebookLM
+    // 頁面本身就是完整版面，不再疊加第二層卡片。
   } else if (layout.includes('bar') && (scene.chart?.points?.length || 0) >= 2) {
     const points = (scene.chart?.points || []).slice(0, 5);
     const maxValue = Math.max(1, ...points.map(point => Math.abs(Number(point.value || 0))));
@@ -520,7 +596,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       cardTargetX.push(x);
       cardTargetY.push(baseY - barHeight / 2);
       textTargetX.push(x);
-      textTargetY.push(275);
+      textTargetY.push(270);
       view.add(
         <Rect x={x} y={baseY - maxBarHeight / 2} width={112} height={maxBarHeight} radius={12}
           fill={'rgba(255,255,255,0.055)'} />,
@@ -531,9 +607,10 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
           fill={numericValue < 0 ? '#e77d67' : index % 2 ? '#39c6b0' : roleAccent} opacity={0} />,
       );
       view.add(
-        <Txt ref={text} x={x} y={275} width={gap - 12} height={80}
-          textAlign={'center'} textWrap={true} fontFamily={'Noto Sans CJK TC'}
-          fontSize={26} fontWeight={700} lineHeight={1.2} fill={'#f7f8fa'} opacity={0}>
+        // 最多三行、每行 26px × 120%：文字框 222～318，落在上方 80% 安全區內。
+        <Txt ref={text} x={x} y={270} width={gap - 12} height={96}
+          textAlign={'center'} textWrap={false} fontFamily={'Noto Sans CJK TC'}
+          fontSize={26} fontWeight={700} lineHeight={'120%'} fill={'#f7f8fa'} opacity={0}>
           {wrapForBox(chartAxisLabel(point.label || ('項目 ' + (index + 1))) + '\n' + clean(point.display || point.value, 24), gap - 12, 26, 3)}
         </Txt>,
       );
@@ -566,6 +643,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       cardTargetX.push(x);
       cardTargetY.push(20);
       textTargetX.push(x);
+      // 進場後文字框為 75～255：在節點圓點（下緣 49）之下，也在上方 80% 安全區內。
       textTargetY.push(165);
       view.add(
         <Rect ref={node} x={x} y={54} width={58} height={58} radius={29}
@@ -575,8 +653,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         // Keep timeline labels inside the upper 80% reserved for slide content;
         // the lower 20% is reserved for subtitles and host avatars.
         <Txt ref={text} x={x} y={130} width={Math.min(360, gap ? gap - 40 : 620)} height={180}
-          textAlign={'center'} textWrap={true} fontFamily={'Noto Sans CJK TC'}
-          fontSize={27} fontWeight={700} lineHeight={1.22} fill={'#f7f8fa'} opacity={0}>
+          textAlign={'center'} textWrap={false} fontFamily={'Noto Sans CJK TC'}
+          fontSize={27} fontWeight={700} lineHeight={'122%'} fill={'#f7f8fa'} opacity={0}>
           {wrapForBox([item.time || item.date, item.label || item.title, item.detail || item.value].map(value => clean(value, 70)).filter(Boolean).join('\n'), Math.min(360, gap ? gap - 40 : 620), 27, 5)}
         </Txt>,
       );
@@ -633,21 +711,25 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     ? scene.mediaType === 'video' ? mediaVideoRef()
       : scene.mediaType === 'image' ? mediaImageRef() : null
     : null;
+  // 位移量依媒體框大小縮放，確保在 1.05 倍起始縮放的邊界內，不會露出框外底色。
+  const panX = Math.round(brollFrame.width * 0.016);
+  const panY = Math.round(brollFrame.height * 0.02);
   if (cameraTarget && cameraMotion === 'slow_zoom_in') {
     cameraJobs.push(cameraTarget.scale(1.06, duration));
   } else if (cameraTarget && cameraMotion === 'slow_zoom_out') {
     cameraJobs.push(cameraTarget.scale(1.0, duration));
   } else if (cameraTarget && cameraMotion === 'pan_left') {
-    cameraJobs.push(cameraTarget.x(brollFrame.x - 32, duration));
+    cameraJobs.push(cameraTarget.x(-panX, duration));
   } else if (cameraTarget && cameraMotion === 'pan_right') {
-    cameraJobs.push(cameraTarget.x(brollFrame.x + 32, duration));
+    cameraJobs.push(cameraTarget.x(panX, duration));
   } else if (cameraTarget && cameraMotion === 'pan_up') {
-    cameraJobs.push(cameraTarget.y(brollFrame.y - 24, duration));
+    cameraJobs.push(cameraTarget.y(-panY, duration));
   } else if (cameraTarget && cameraMotion === 'pan_down') {
-    cameraJobs.push(cameraTarget.y(brollFrame.y + 24, duration));
+    cameraJobs.push(cameraTarget.scale(1.05, Math.min(1, duration)));
+    cameraJobs.push(cameraTarget.y(panY, duration));
   } else if (cameraTarget && cameraMotion === 'parallax') {
     cameraJobs.push(cameraTarget.scale(1.08, duration));
-    cameraJobs.push(cameraTarget.x(brollFrame.x - 18, duration));
+    cameraJobs.push(cameraTarget.x(-Math.round(panX * 0.6), duration));
   }
   const suppliedTimes = (scene.revealTimestamps || []).map(Number).filter(Number.isFinite);
   const latestStart = Math.max(0, duration - cardDuration);
@@ -670,47 +752,70 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       ...(detailRefs[index] ? [detailRefs[index]!().y(detailTargetY[index], cardDuration)] : []),
     );
   })());
-  const mediaCaptionJob = mediaCaptionEnabled
-    ? isManualMedia
-      ? (function* () {
-          yield* waitFor(manualMediaStart);
-          yield* mediaCaptionRef().opacity(1, titleDuration);
-        })()
-      : mediaCaptionRef().opacity(1, titleDuration)
-    : waitFor(0.001);
-  const manualMediaJob = isManualMedia
+  const manualMediaJob = hasManualMedia
     ? (function* () {
-        yield* waitFor(manualMediaStart);
         const target = scene.mediaType === 'video' ? mediaVideoRef() : mediaImageRef();
-        yield* all(
-          manualPanelRef().opacity(1, 0.2),
-          target.opacity(manualMediaTargetOpacity, 0.2),
-          target.x(manualPanelX, 0.38),
-          target.y(manualPanelY, 0.38),
-          target.scale(1, 0.38),
-        );
-        if (scene.mediaType === 'video') mediaVideoRef().play();
-        yield* waitFor(Math.max(0.001, manualMediaDuration - 0.4));
-        if (scene.mediaType === 'video') mediaVideoRef().pause();
-        yield* all(
-          manualPanelRef().opacity(0, 0.2),
-          target.opacity(0, 0.2),
-          ...(mediaCaptionEnabled ? [mediaCaptionRef().opacity(0, 0.2)] : []),
-        );
+        const panel = manualPanelRef();
+        let now = 0;
+        let visible = false;
+        if (manualGapFill || manualWindows.length === 0) {
+          // 空檔已由 B-roll 補滿（或沒有排程資訊）：素材框整幕顯示。
+          yield* all(panel.opacity(1, 0.3), target.opacity(manualMediaTargetOpacity, 0.3));
+          now = 0.3;
+          visible = true;
+        }
+        for (let index = 0; index < manualWindows.length; index++) {
+          const slot = manualWindows[index];
+          const start = Math.max(now, Math.min(duration, slot.start));
+          if (start > now) {
+            yield* waitFor(start - now);
+            now = start;
+          }
+          // 依這筆素材的 motion 參數做進場位移／縮放，再回到素材框中央。
+          target.x(manualPanelX + manualMotionOffsetX(slot.motion));
+          target.y(manualPanelY + manualMotionOffsetY(slot.motion));
+          target.scale(manualMotionScale(slot.motion));
+          const enter = Math.max(0.1, Math.min(0.45, slot.end - start));
+          yield* all(
+            ...(visible ? [] : [
+              panel.opacity(1, Math.min(0.3, enter)),
+              target.opacity(manualMediaTargetOpacity, Math.min(0.3, enter)),
+            ]),
+            target.x(manualPanelX, enter),
+            target.y(manualPanelY, enter),
+            target.scale(1, enter),
+          );
+          visible = true;
+          now += enter;
+          if (!manualGapFill) {
+            // 沒有 B-roll 可補空檔時，素材播完就把素材框淡出，不留一個空框在畫面上。
+            const nextStart = index + 1 < manualWindows.length ? manualWindows[index + 1].start : Infinity;
+            const end = Math.min(duration, slot.end);
+            if (nextStart - end > 0.6 && end < duration - 0.3) {
+              if (end - 0.25 > now) {
+                yield* waitFor(end - 0.25 - now);
+                now = end - 0.25;
+              }
+              yield* all(panel.opacity(0, 0.25), target.opacity(0, 0.25));
+              now += 0.25;
+              visible = false;
+            }
+          }
+        }
       })()
     : waitFor(0.001);
-  yield* all(
+  const titleJobs = isOverlayScene ? [] : [
     titleRef().opacity(titleEnabled ? 1 : 0, titleDuration),
     titleRef().y(-330, titleDuration),
     titleRef().scale(1, titleDuration),
-    mediaCaptionJob,
+  ];
+  // 所有動畫與整幕時間並行；render.mjs 以 range [0, duration] 決定實際輸出長度。
+  yield* all(
+    ...titleJobs,
     manualMediaJob,
+    ...overlayJobs,
     ...revealJobs,
     ...cameraJobs,
+    waitFor(duration + 0.05),
   );
-  const finalVisualTime = Math.max(
-    titleDuration,
-    ...revealStarts.map(start => start + cardDuration),
-  );
-  yield* waitFor(Math.max(0.001, duration - finalVisualTime));
 });

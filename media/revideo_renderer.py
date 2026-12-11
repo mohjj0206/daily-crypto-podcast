@@ -11,7 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 
 
-REVIDEO_RENDERER_VERSION = "revideo-0.11.0-scene-v2"
+REVIDEO_RENDERER_VERSION = "revideo-0.11.0-scene-v3"
 
 
 def _text(value, limit=220):
@@ -128,7 +128,36 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_
     if not supporting_source:
         supporting_source = scene.get("highlights") or scene.get("lines") or scene.get("source_sections") or []
     direction = scene.get("visual_direction") or {}
+    manual_media = scene.get("_book_manual_media") or {}
+    overlay = None
+    if media_role in ("broll", "book_manual"):
+        # 文字疊層（標題、重點、逐句口播重點）在 Python 端先排版與配時，
+        # Revideo 只負責照計畫繪製，版面遙測也驗證同一份計畫。
+        from media.slide_overlay_plan import build_overlay_plan
+        overlay = build_overlay_plan(
+            title=scene.get("title") or scene.get("big") or scene.get("chapter_title") or "本集重點",
+            points=lines if isinstance(lines, (list, tuple)) else [],
+            body=_text(body, 220),
+            duration=duration,
+            media_role=media_role,
+            composition=direction.get("media_composition") or scene.get("media_composition") or "full_bleed",
+            manual_position=manual_media.get("position") or "right",
+            narration_segments=scene.get("_narration_segments"),
+            reveal_seconds=reveal_seconds,
+            role=direction.get("narrative_role") or scene.get("narrative_role") or "",
+            overlay_mode=scene.get("overlay_mode") or "",
+        )
     return {
+        "overlay": overlay,
+        "manualWindows": [
+            {
+                "start": round(float(row.get("start") or 0.0), 3),
+                "end": round(float(row.get("end") or 0.0), 3),
+                "motion": str(row.get("motion") or "evidence"),
+            }
+            for row in (manual_media.get("windows") or []) if isinstance(row, dict)
+        ],
+        "manualGapFill": bool(manual_media.get("gap_fill")),
         "title": _text(scene.get("title") or scene.get("big") or scene.get("chapter_title") or "本集重點", 64),
         "body": _text(body, 220),
         "layout": layout,
@@ -243,6 +272,7 @@ def _copy_media(
             "panel": bool(panel),
             "panel_size": [panel_width, panel_height],
             "fit": fit,
+            "pad": "0x080d16" if panel else None,
         }, sort_keys=True).encode("utf-8")
     )
     digest = digest_builder.hexdigest()[:16]
@@ -259,7 +289,7 @@ def _copy_media(
                 if fit == "cover":
                     video_filter = f"scale={panel_width}:{panel_height}:force_original_aspect_ratio=increase,crop={panel_width}:{panel_height}"
                 else:
-                    video_filter = f"scale={panel_width}:{panel_height}:force_original_aspect_ratio=decrease,pad={panel_width}:{panel_height}:(ow-iw)/2:(oh-ih)/2:color=black"
+                    video_filter = f"scale={panel_width}:{panel_height}:force_original_aspect_ratio=decrease,pad={panel_width}:{panel_height}:(ow-iw)/2:(oh-ih)/2:color=0x080d16"
             else:
                 video_filter = "scale=w='min(1920,iw)':h='min(1080,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2"
             command = ["ffmpeg", "-y"]
@@ -291,7 +321,7 @@ def _copy_media(
             if fit == "cover":
                 image_filter = f"scale={panel_width}:{panel_height}:force_original_aspect_ratio=increase,crop={panel_width}:{panel_height}"
             else:
-                image_filter = f"scale={panel_width}:{panel_height}:force_original_aspect_ratio=decrease,pad={panel_width}:{panel_height}:(ow-iw)/2:(oh-ih)/2:color=black"
+                image_filter = f"scale={panel_width}:{panel_height}:force_original_aspect_ratio=decrease,pad={panel_width}:{panel_height}:(ow-iw)/2:(oh-ih)/2:color=0x080d16"
             subprocess.run(
                 ["ffmpeg", "-y", "-i", str(source), "-vf", image_filter,
                  "-frames:v", "1", "-q:v", "2", str(target)],
@@ -364,10 +394,100 @@ def _manual_asset_schedule(manual_assets, duration):
     return rows
 
 
-def _compose_manual_visual_timeline(engine_dir, schedule, duration):
-    """Compose multiple manually selected images/videos into one silent side-panel timeline."""
+def _manual_timeline_segments(schedule_paths, duration):
+    """把人工素材排程展開成連續片段：素材片段之間的空檔標為 gap。
+
+    回傳 [(種類, 路徑, 秒數, 在本幕時間軸上的起點)]。
+    """
+    segments = []
+    cursor = 0.0
+    for row, staged_path in schedule_paths:
+        if row["start"] > cursor + 0.01:
+            segments.append(("gap", None, row["start"] - cursor, cursor))
+        segments.append(("media", staged_path, row["duration"], row["start"]))
+        cursor = row["end"]
+    total = max(0.5, float(duration))
+    if cursor < total - 0.01:
+        segments.append(("gap", None, total - cursor, cursor))
+    return segments
+
+
+def _manual_timeline_command(segments, panel_size, output, total, *, gap_fill_path=None):
+    """建立人工素材時間軸的 FFmpeg 指令。
+
+    - 每個片段都輸出成素材框的實際像素尺寸，Revideo 不再二次縮放而產生黑邊；
+    - gap_fill_path 存在時，素材之間的空檔改播同一幕的 B-roll（依時間軸位置取段），
+      素材框不再長時間空白；沒有 B-roll 時維持深色底。
+    - 片段交界以短淡入／淡出銜接，避免硬切。
+    """
+    width, height = int(panel_size[0]), int(panel_size[1])
+    gap_kind = _media_type(gap_fill_path) if gap_fill_path else None
+    command = ["ffmpeg", "-y"]
+    filters = []
+    labels = []
+    cover = f"scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height}"
+    contain = (
+        f"scale={width}:{height}:force_original_aspect_ratio=decrease,"
+        f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:color=0x080d16"
+    )
+    for index, (kind, path, seconds, start) in enumerate(segments):
+        if kind == "gap" and gap_kind == "video":
+            command.extend([
+                "-stream_loop", "-1", "-ss", f"{max(0.0, start):.3f}",
+                "-t", f"{seconds:.3f}", "-i", str(gap_fill_path),
+            ])
+            chain = cover
+        elif kind == "gap" and gap_kind == "image":
+            command.extend([
+                "-loop", "1", "-framerate", "30", "-t", f"{seconds:.3f}",
+                "-i", str(gap_fill_path),
+            ])
+            chain = cover
+        elif kind == "gap":
+            command.extend([
+                "-f", "lavfi", "-t", f"{seconds:.3f}",
+                "-i", f"color=c=0x080d16:s={width}x{height}:r=30",
+            ])
+            chain = contain
+        elif _media_type(str(path)) == "image":
+            command.extend([
+                "-loop", "1", "-framerate", "30", "-t", f"{seconds:.3f}",
+                "-i", str(path),
+            ])
+            chain = contain
+        else:
+            command.extend(["-stream_loop", "-1", "-i", str(path)])
+            chain = contain
+        chain += (
+            f",setsar=1,fps=30,tpad=stop_mode=clone:stop_duration={seconds:.3f},"
+            f"trim=duration={seconds:.3f},setpts=PTS-STARTPTS"
+        )
+        fade = min(0.3, seconds / 3.0)
+        if fade >= 0.1 and (kind == "media" or gap_kind):
+            chain += f",fade=t=in:st=0:d={fade:.3f}:c=0x080d16"
+            if index < len(segments) - 1:
+                chain += f",fade=t=out:st={max(0.0, seconds - fade):.3f}:d={fade:.3f}:c=0x080d16"
+        label = f"manual{index}"
+        filters.append(f"[{index}:v]{chain}[{label}]")
+        labels.append(f"[{label}]")
+    filters.append("".join(labels) + f"concat=n={len(labels)}:v=1:a=0[outv]")
+    command.extend([
+        "-filter_complex", ";".join(filters), "-map", "[outv]", "-an",
+        "-t", f"{float(total):.3f}", "-r", "30", "-c:v", "libx264",
+        "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p",
+        "-movflags", "+faststart", str(output),
+    ])
+    return command
+
+
+def _compose_manual_visual_timeline(engine_dir, schedule, duration, *, panel_size=(720, 600), gap_fill_path=None):
+    """把同一幕的人工圖片／影片合成一支靜音時間軸影片。
+
+    回傳 {"path": 影片路徑, "gap_fill": 空檔是否已用 B-roll 補滿}；沒有素材時回傳 None。
+    """
     if not schedule:
         return None
+    panel_size = (max(2, int(panel_size[0]) // 2 * 2), max(2, int(panel_size[1]) // 2 * 2))
     target_dir = engine_dir / "public" / "production-assets"
     target_dir.mkdir(parents=True, exist_ok=True)
     staged = []
@@ -376,70 +496,52 @@ def _compose_manual_visual_timeline(engine_dir, schedule, duration):
         source = str(item.get("path") or "").strip()
         if not source or not os.path.isfile(source):
             raise RuntimeError("人工指定素材不存在：" + (str(item.get("id") or source) or "(empty path)"))
+        # 依每筆素材自己的 fit 設定（contain／cover）直接輸出成素材框尺寸。
         staged_path = _copy_media(
             engine_dir, source,
             source_start_seconds=item.get("source_start_seconds", 0),
             source_end_seconds=item.get("source_end_seconds"),
-            panel=True, fit=item.get("fit", "contain"),
+            panel=True, fit=item.get("fit", "contain"), panel_size=panel_size,
         )
         if not staged_path:
             raise RuntimeError("人工指定素材格式不支援：" + str(item.get("id") or source))
         staged.append((row, engine_dir / "public" / staged_path.lstrip("/")))
 
-    segments = []
-    cursor = 0.0
-    for row, staged_path in staged:
-        if row["start"] > cursor + 0.01:
-            segments.append(("gap", None, row["start"] - cursor))
-        segments.append(("media", staged_path, row["duration"]))
-        cursor = row["end"]
-    total = max(0.5, float(duration))
-    if cursor < total - 0.01:
-        segments.append(("gap", None, total - cursor))
-
-    command = ["ffmpeg", "-y"]
-    filters = []
-    labels = []
-    for index, (kind, path, seconds) in enumerate(segments):
-        if kind == "gap":
-            command.extend([
-                "-f", "lavfi", "-t", f"{seconds:.3f}",
-                "-i", "color=c=0x080d16:s=720x600:r=30",
-            ])
-        elif _media_type(str(path)) == "image":
-            command.extend([
-                "-loop", "1", "-framerate", "30", "-t", f"{seconds:.3f}",
-                "-i", str(path),
-            ])
-        else:
-            command.extend(["-stream_loop", "-1", "-i", str(path)])
-        label = f"manual{index}"
-        filters.append(
-            f"[{index}:v]scale=720:600:force_original_aspect_ratio=decrease,"
-            f"pad=720:600:(ow-iw)/2:(oh-ih)/2:color=0x080d16,"
-            f"setsar=1,fps=30,trim=duration={seconds:.3f},"
-            f"setpts=PTS-STARTPTS[{label}]"
-        )
-        labels.append(f"[{label}]")
-    if not labels:
+    segments = _manual_timeline_segments(staged, duration)
+    if not segments:
         return None
-    filters.append("".join(labels) + f"concat=n={len(labels)}:v=1:a=0[outv]")
-    digest = hashlib.sha256(json.dumps([
-        {"id": row["asset"].get("id"), "start": round(row["start"], 3),
-         "duration": round(row["duration"], 3), "path": str(path)}
-        for row, path in staged
-    ], ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:18]
-    output = target_dir / (digest + ".manual-timeline.mp4")
-    command.extend([
-        "-filter_complex", ";".join(filters), "-map", "[outv]", "-an",
-        "-t", f"{total:.3f}", "-r", "30", "-c:v", "libx264",
-        "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p",
-        "-movflags", "+faststart", str(output),
-    ])
-    subprocess.run(command, check=True, capture_output=True, timeout=max(120, int(total * 4)))
-    if not output.is_file() or output.stat().st_size < 1024:
-        raise RuntimeError("FFmpeg 未產生有效的多素材時間軸影片")
-    return str(output)
+    total = max(0.5, float(duration))
+    if gap_fill_path and not (os.path.isfile(gap_fill_path) and _media_type(gap_fill_path)):
+        gap_fill_path = None
+    has_gap = any(kind == "gap" for kind, _, _, _ in segments)
+    attempts = [gap_fill_path, None] if gap_fill_path and has_gap else [None]
+    last_error = None
+    for fill in attempts:
+        digest = hashlib.sha256(json.dumps({
+            "assets": [
+                {"id": row["asset"].get("id"), "start": round(row["start"], 3),
+                 "duration": round(row["duration"], 3), "path": str(path)}
+                for row, path in staged
+            ],
+            "panel_size": list(panel_size), "duration": round(total, 3),
+            "gap_fill": os.path.abspath(fill) if fill else None, "contract": "manual-timeline-v2",
+        }, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:18]
+        output = target_dir / (digest + ".manual-timeline.mp4")
+        command = _manual_timeline_command(segments, panel_size, output, total, gap_fill_path=fill)
+        try:
+            subprocess.run(command, check=True, capture_output=True, timeout=max(120, int(total * 4)))
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+            # B-roll 補空檔失敗時不讓整幕失敗：退回深色底的人工素材時間軸。
+            last_error = error
+            output.unlink(missing_ok=True)
+            if fill:
+                print("[REVIDEO_MANUAL_TIMELINE] B-roll 補空檔失敗，改用深色底：" + str(error)[:300])
+                continue
+            raise
+        if not output.is_file() or output.stat().st_size < 1024:
+            raise RuntimeError("FFmpeg 未產生有效的多素材時間軸影片")
+        return {"path": str(output), "gap_fill": bool(fill)}
+    raise RuntimeError("FFmpeg 未產生有效的多素材時間軸影片：" + str(last_error))
 
 
 def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, *, reveal_seconds=None, frame_count=None, audit_path=None):
@@ -461,25 +563,43 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
         manual_assets = [legacy_manual] if isinstance(legacy_manual, dict) else []
     manual_assets = [dict(item) for item in manual_assets if isinstance(item, dict)]
     manual_media = None
+    manual_gap_fill = None
     if manual_assets:
+        from media.slide_overlay_plan import manual_media_size
         schedule = _manual_asset_schedule(manual_assets, duration)
-        if len(schedule) > 1:
-            composite_path = _compose_manual_visual_timeline(engine_dir, schedule, duration)
-            manual_media = {
-                "id": "manual_visual_timeline",
-                "path": composite_path,
-                "media_type": "video",
-                "start_seconds": 0,
-                "duration_seconds": float(duration),
-                "position": schedule[0]["asset"].get("position") or "right",
-                "fit": "contain",
-                "source_start_seconds": 0,
-                "source_end_seconds": None,
-            }
-        else:
-            manual_media = dict(schedule[0]["asset"])
-            manual_media["start_seconds"] = schedule[0]["start"]
-            manual_media["duration_seconds"] = schedule[0]["duration"]
+        manual_layout = str(schedule[0]["asset"].get("position") or "right")
+        # 不論一筆或多筆，一律合成為整幕長度的時間軸影片：尺寸等於畫面上的素材框，
+        # 素材之間的空檔以本幕 B-roll 補滿，素材框不會長時間空白。
+        manual_gap_fill = (
+            broll_path if broll_path and os.path.isfile(broll_path) and _media_type(broll_path) else None
+        )
+        composite = _compose_manual_visual_timeline(
+            engine_dir, schedule, duration,
+            panel_size=manual_media_size(manual_layout), gap_fill_path=manual_gap_fill,
+        )
+        if not composite:
+            raise RuntimeError("人工圖片／影片素材時間軸合成失敗")
+        if not composite.get("gap_fill"):
+            manual_gap_fill = None
+        manual_media = {
+            "id": "manual_visual_timeline",
+            "path": composite["path"],
+            "media_type": "video",
+            "start_seconds": 0,
+            "duration_seconds": float(duration),
+            "position": manual_layout,
+            "motion": schedule[0]["asset"].get("motion") or "evidence",
+            "fit": "cover",
+            "source_start_seconds": 0,
+            "source_end_seconds": None,
+            "gap_fill": bool(manual_gap_fill),
+            "windows": [
+                {"start": row["start"], "end": row["end"],
+                 "motion": row["asset"].get("motion") or "evidence",
+                 "id": row["asset"].get("id")}
+                for row in schedule
+            ],
+        }
         manual_path = str(manual_media.get("path") or "").strip()
         if not manual_path or not os.path.isfile(manual_path):
             raise RuntimeError("人工圖片／影片素材不存在：" + (manual_path or "(empty path)"))
@@ -487,22 +607,17 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
         scene_data["_visual_asset_source"] = "book_manual"
         scene_data["_book_manual_media"] = manual_media
     source_media, media_role = _select_source_media(scene_data, broll_path)
-    if media_role == "book_manual":
-        manual_layout = str((manual_media or {}).get("position") or "right")
-        if manual_layout in {"full_background", "full_overlay"}:
-            manual_panel_size = (1920, 1080)
-        elif manual_layout in {"left_wide", "right_wide"}:
-            manual_panel_size = (940, 660)
-        else:
-            manual_panel_size = (720, 600)
+    if media_role == "book_manual" and manual_media and source_media == manual_media.get("path"):
+        # 合成後的時間軸已位於 Revideo public 目錄且尺寸正確，不需再次轉檔。
+        media_url = "/production-assets/" + Path(source_media).name
+    elif media_role == "book_manual":
+        from media.slide_overlay_plan import manual_media_size
         media_url = _copy_media(
             engine_dir,
             source_media,
-            source_start_seconds=(manual_media or {}).get("source_start_seconds", 0),
-            source_end_seconds=(manual_media or {}).get("source_end_seconds"),
             panel=True,
-            fit=(manual_media or {}).get("fit", "contain"),
-            panel_size=manual_panel_size,
+            fit=str((scene_data.get("_book_manual_media") or {}).get("fit") or "contain"),
+            panel_size=manual_media_size((scene_data.get("_book_manual_media") or {}).get("position")),
         )
     else:
         media_url = _copy_media(engine_dir, source_media)
@@ -683,7 +798,10 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
         {"code": finding, "message": finding}
         for finding in (text_layout.get("overflow_findings") or [])
     ]
-    title_font_size = 36 if len(title_text) > 36 else 42 if len(title_text) > 28 else 48 if len(title_text) > 18 else 58
+    overlay_plan = scene_payload.get("overlay") or {}
+    title_font_size = int(overlay_plan.get("titleFontSize") or (
+        36 if len(title_text) > 36 else 42 if len(title_text) > 28 else 48 if len(title_text) > 18 else 58
+    ))
     audit = {
         "text_layout": text_layout,
         "slide": int(slide_index),
@@ -725,7 +843,17 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
         "pixel_audit": pixel_audit,
         "overflowDetails": overflow_details,
         "quality_scope": "render_integrity_and_renderer_declared_text_geometry; OCR is disabled and not required",
-        "media": {"source": media_role, "media_type": _media_type(source_media), "composition": scene_payload.get("mediaComposition")},
+        "media": {
+            "source": media_role, "media_type": _media_type(source_media),
+            "composition": scene_payload.get("mediaComposition"),
+            "manual_gap_fill": os.path.basename(manual_gap_fill) if manual_gap_fill else None,
+        },
+        "text_overlay": {
+            "mode": overlay_plan.get("mode"), "timing_source": overlay_plan.get("timingSource"),
+            "page_count": overlay_plan.get("pageCount"),
+            "text_block_count": len(overlay_plan.get("texts") or []),
+            "truncated_text_count": overlay_plan.get("truncatedCount"),
+        } if overlay_plan else None,
         "media_role": media_role,
         "resolution": "1920x1080",
         "duration_seconds": round(actual_frames / float(fps), 3),
@@ -746,6 +874,7 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
         requested_asset=os.path.basename(broll_path) if broll_path else None,
         rendered_source=media_role, rendered_asset=os.path.basename(source_media) if source_media else None,
         rendered_seconds=round(actual_frames / float(fps), 3) if media_role == "broll" else 0.0,
+        manual_gap_fill_asset=os.path.basename(manual_gap_fill) if manual_gap_fill else None,
         output=os.path.basename(output_path))
     print("[STORY_SLIDE_LAYOUT_AUDIT] " + json.dumps(audit, ensure_ascii=False))
     from media.production_telemetry import record_stage
