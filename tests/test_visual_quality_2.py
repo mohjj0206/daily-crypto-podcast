@@ -162,4 +162,7 @@ class VisualQuality2Tests(unittest.TestCase):
         self.assertIn("layout === 'quote' && clean(scene.quote || body, 220) === title", source)
         self.assertIn("&& !duplicateQuoteTitle", source)
 
-\n\nif __name__ == "__main__":\n    unittest.main()\n
+
+
+if __name__ == "__main__":
+    unittest.main()
