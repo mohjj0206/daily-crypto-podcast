@@ -48,7 +48,7 @@ def generate_technical_charts(btc_history, btc_metrics, oversold_events):
         rsi_series = btc_metrics["rsi_series"]
         chart_color = "#0B0F19"
         panel_color = "#101827"
-        grid_color = "#263244"
+        grid_color = "#3b4a63"
         price_path = os.path.join(chart_dir.name, "btc_price_structure.png")
         rsi_path = os.path.join(chart_dir.name, "btc_rsi_oversold.png")
 
@@ -68,7 +68,7 @@ def generate_technical_charts(btc_history, btc_metrics, oversold_events):
             else "#22D3EE"
         )
         ax.plot(
-            dates, visible_closes, color=price_trend_color, linewidth=3.0,
+            dates, visible_closes, color=price_trend_color, linewidth=3.6,
             label="BTC 收盤價",
         )
         ax.scatter([dates[-1]], [visible_closes[-1]], s=96, color=price_trend_color,
@@ -81,20 +81,20 @@ def generate_technical_charts(btc_history, btc_metrics, oversold_events):
             fontweight="bold",
         )
         ax.plot(
-            dates, sma_100[visible_start:], color="#FBBF24", linewidth=1.8,
+            dates, sma_100[visible_start:], color="#FBBF24", linewidth=2.4,
             label="100 日線",
         )
         ax.plot(
-            dates, sma_200[visible_start:], color="#A78BFA", linewidth=1.8,
+            dates, sma_200[visible_start:], color="#A78BFA", linewidth=2.4,
             label="200 日線",
         )
         ax.axhline(
             btc_metrics["resistance"], color="#F87171", linestyle="--",
-            linewidth=1.3, label=f"30 日壓力 {presentation.format_usd(btc_metrics['resistance'])}",
+            linewidth=2.0, label=f"30 日壓力 {presentation.format_usd(btc_metrics['resistance'])}",
         )
         ax.axhline(
             btc_metrics["support"], color="#34D399", linestyle="--",
-            linewidth=1.3, label=f"30 日支撐 {presentation.format_usd(btc_metrics['support'])}",
+            linewidth=2.0, label=f"30 日支撐 {presentation.format_usd(btc_metrics['support'])}",
         )
         ax.set_title(
             "BTC 價格結構與關鍵多空攻防圖", color="#F8FAFC",
@@ -117,7 +117,7 @@ def generate_technical_charts(btc_history, btc_metrics, oversold_events):
             plt.FuncFormatter(lambda value, _: presentation.format_usd(value))
         )
         ax.tick_params(colors="#E2E8F0", labelsize=TECH_CHART_TICK_FONT_SIZE)
-        ax.grid(color=grid_color, linewidth=0.65)
+        ax.grid(color=grid_color, linewidth=0.9)
         for spine in ax.spines.values():
             spine.set_color("#334155")
         ax.legend(
@@ -144,9 +144,9 @@ def generate_technical_charts(btc_history, btc_metrics, oversold_events):
         ax.set_facecolor(panel_color)
         ax.axhspan(70, 100, color="#EF4444", alpha=0.14)
         ax.axhspan(0, 30, color="#22C55E", alpha=0.14)
-        ax.plot(rsi_dates, rsi_values, color="#22D3EE", linewidth=2.0, label="14 日 RSI")
-        ax.axhline(70, color="#F87171", linestyle="--", linewidth=1.2, label="70 超買")
-        ax.axhline(30, color="#34D399", linestyle="--", linewidth=1.2, label="30 超賣")
+        ax.plot(rsi_dates, rsi_values, color="#22D3EE", linewidth=2.6, label="14 日 RSI")
+        ax.axhline(70, color="#F87171", linestyle="--", linewidth=1.6, label="70 超買")
+        ax.axhline(30, color="#34D399", linestyle="--", linewidth=1.6, label="30 超賣")
         for index, event in enumerate(oversold_events):
             ax.scatter(
                 datetime.fromisoformat(event["low_date"].replace("Z", "+00:00"))
@@ -182,7 +182,7 @@ def generate_technical_charts(btc_history, btc_metrics, oversold_events):
         ax.xaxis.set_major_formatter(mdates.DateFormatter("%m/%d"))
         ax.tick_params(axis="x", labelrotation=0, pad=7)
         ax.tick_params(colors="#CBD5E1", labelsize=16)
-        ax.grid(color=grid_color, linewidth=0.65)
+        ax.grid(color=grid_color, linewidth=0.9)
         for spine in ax.spines.values():
             spine.set_color("#334155")
         ax.legend(
@@ -269,7 +269,7 @@ def generate_dca_chart(portfolio, now_tw):
     axis.bar(months, market_values, color=bar_colors, alpha=0.58, label="月底資產總市值")
     axis.plot(
         months, invested_values, color="#fbbf24", marker="o",
-        linewidth=2.2, markersize=4, label="累計投入美元成本",
+        linewidth=2.8, markersize=4, label="累計投入美元成本",
     )
     axis.set_title(
         "每月投入美元與資產市值",
@@ -287,7 +287,7 @@ def generate_dca_chart(portfolio, now_tw):
     axis.tick_params(axis="y", colors="#cbd5e1", labelsize=14)
     for tick_label in axis.get_xticklabels() + axis.get_yticklabels():
         tick_label.set_fontproperties(chart_font)
-    axis.grid(axis="y", color="#334155", linewidth=0.6, alpha=0.8)
+    axis.grid(axis="y", color="#475569", linewidth=0.9, alpha=0.8)
     for spine in ("top", "right"):
         axis.spines[spine].set_visible(False)
     for spine in ("bottom", "left"):
@@ -311,8 +311,8 @@ def generate_dual_chart(cdata, output_path="chart_dual.png"):
         cl = cdata[name][0][-100:]
         ma = [sum(cl[max(0, i-19):i+1])/len(cl[max(0, i-19):i+1]) for i in range(len(cl))]
         ax.set_facecolor("#0f172a")
-        ax.plot(cl, color=col, linewidth=2.2, label=f"{name} Close")
-        ax.plot(ma, color="#fbbf24", linewidth=1.4, linestyle="--", label="20D MA")
+        ax.plot(cl, color=col, linewidth=2.8, label=f"{name} Close")
+        ax.plot(ma, color="#fbbf24", linewidth=2.0, linestyle="--", label="20D MA")
         ax.set_title(
             f"{name} 100D Trend", color="white", fontsize=18,
             fontweight="bold",
@@ -323,7 +323,7 @@ def generate_dual_chart(cdata, output_path="chart_dual.png"):
         ax.tick_params(colors="#94a3b8", labelsize=14)
         for tick_label in ax.get_xticklabels() + ax.get_yticklabels():
             tick_label.set_fontproperties(plot_tick_font)
-        ax.grid(color="#1e293b", linewidth=0.6)
+        ax.grid(color="#334155", linewidth=0.9)
         ax.legend(
             facecolor="#1e293b", edgecolor="none", labelcolor="white",
             prop=plot_tick_font,
@@ -364,7 +364,7 @@ def generate_bars_chart(cdata, output_path="chart_bars.png"):
         )
     spread = max(max(pcts) - min(pcts), 1)
     ax.set_xlim(min(0, min(pcts)) - spread * 0.2, max(0, max(pcts)) + spread * 0.2)
-    ax.axvline(0, color="#64748b", linewidth=1)
+    ax.axvline(0, color="#64748b", linewidth=1.5)
     ax.set_title(
         "24H Price Change (%)", color="white", fontsize=18,
         fontweight="bold",
@@ -509,7 +509,7 @@ def generate_editorial_chart(chart_spec, slide, mdata, output_path):
             )
             if chart_type == "area":
                 axis.fill_between(plotted_x, y_values, alpha=0.18, color=trend_color)
-            axis.plot(plotted_x, y_values, linewidth=3.0, label=label, color=trend_color)
+            axis.plot(plotted_x, y_values, linewidth=3.6, label=label, color=trend_color)
             if dataset in {"btc_price", "eth_price"} and len(y_values) > 1 and float(y_values[-1]) < float(y_values[0]):
                 axis.fill_between(plotted_x, y_values, min(y_values), color="#FB7185", alpha=0.10)
             axis.scatter([plotted_x[-1]], [y_values[-1]], s=72, color=trend_color or "#FBBF24",
