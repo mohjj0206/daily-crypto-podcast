@@ -849,10 +849,14 @@ class BrollEpisodeBudgetTests(unittest.TestCase):
         from pathlib import Path
 
         source = Path(".github/workflows/minimal_story.yml").read_text(encoding="utf-8")
+        # 長篇模式已關閉（2026-12-11 起只留一般模式 10–20 分鐘）：timeout 固定 120 分鐘，
+        # long_narration=true 時入口直接拒絕，不再以 240 分鐘 opt-in 長篇。
         self.assertRegex(
             source,
-            r"minimal-story:\n\s+runs-on: ubuntu-24.04\n\s+timeout-minutes: \$\{\{ inputs\.long_narration == true && 240 \|\| 120 \}\}(?:\n|$)",
+            r"minimal-story:\n\s+runs-on: ubuntu-24\.04\n\s+timeout-minutes: 120(?:\n|$)",
         )
+        self.assertIn("Reject long-form narration mode", source)
+        self.assertNotIn("inputs.long_narration == true && 240", source)
         self.assertIn("MINI_STORY_JOB_TIMEOUT_MINUTES:", source)
         self.assertIn("MINI_STORY_MAX_NARRATION_MINUTES:", source)
         self.assertNotIn("job_timeout_minutes:", source)
