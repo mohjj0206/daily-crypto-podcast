@@ -118,6 +118,15 @@ CINEMATIC_STORY_CSS = r"""
   color:#fff!important; font-size:clamp(20px,1.5vw,30px)!important;
   text-shadow:0 2px 12px rgba(0,0,0,.95)!important;
 }
+/* Cold-hot zone bar: boundary numbers are chart axis labels, not slide text. */
+.stage .range-chart { margin:1.0% 0 0!important; }
+.stage .range-bar { display:flex!important; height:110px!important; border-radius:14px!important; overflow:hidden!important; box-shadow:0 10px 30px rgba(0,0,0,.35)!important; }
+.stage .range-zone { display:flex!important; flex-direction:column!important; align-items:center!important; justify-content:center!important; padding:8px!important; }
+.stage .range-zone-label { color:#0b1220!important; font-size:clamp(30px,2.4vw,44px)!important; font-weight:950!important; line-height:1.1!important; text-align:center!important; }
+.stage .range-ticks { position:relative!important; height:52px!important; }
+.stage .range-tick { position:absolute!important; top:6px!important; transform:translateX(-50%)!important; color:#fff!important; font-size:clamp(26px,2vw,36px)!important; font-weight:900!important; text-shadow:0 2px 12px rgba(0,0,0,.95)!important; }
+.stage .range-tick-edge-left { left:0!important; transform:none!important; }
+.stage .range-tick-edge-right { left:100%!important; transform:translateX(-100%)!important; }
 /* A different visual grammar per story beat; no generic rounded-card grid. */
 .stage.layout-quote .content { justify-content:center!important; }
 .stage.layout-quote .headline { max-width:94%; }
@@ -255,6 +264,11 @@ def resolve_story_layout_variant(slide):
         return 'data'
     if len(metrics) >= 2:
         return 'metrics'
+    # 區間圖（冷熱區間 bar）本身就是視覺主體，數字在圖上、不在文字卡；
+    # 用 evidence 版式：圖在上、說明在下，不套 comparison 的 VS 對比版式。
+    range_chart = slide.get('range_chart') or {}
+    if len(range_chart.get('zones') or []) >= 2:
+        return 'evidence'
     # Preserve explicit editorial intent. Previously a quote/comparison/timeline
     # hint was often overwritten by the generic "two lines => evidence" fallback,
     # making nominally different layouts look almost identical in the final video.
@@ -402,6 +416,47 @@ def resolve_story_visual_asset(slide, broll_path=None):
     }
 
 
+_RANGE_CHART_ZONE_COLORS = ("#38bdf8", "#4ade80", "#fbbf24", "#f87171", "#e879f9")
+
+
+def _range_chart_markup(slide):
+    """Render a cold-hot zone bar (e.g. MVRV ranges) as a chart graphic.
+
+    The boundary numbers live ON the chart (axis labels), not in slide text
+    cards: count_visible_numbers() excludes chart numbers from the 3-number
+    slide cap, so a 4-zone teaching chart does not force content truncation.
+    Returns "" when the slide carries no range_chart spec.
+    """
+    spec = slide.get("range_chart") or {}
+    zones = [zone for zone in (spec.get("zones") or []) if isinstance(zone, dict)]
+    boundaries = list(spec.get("boundaries") or [])
+    if len(zones) < 2 or len(boundaries) < len(zones) - 1:
+        return ""
+    width = 100.0 / len(zones)
+    segments = "".join(
+        f'<div class="range-zone" style="width:{width:.2f}%;background:{_RANGE_CHART_ZONE_COLORS[index % len(_RANGE_CHART_ZONE_COLORS)]}">'
+        f'<span class="range-zone-label">{html.escape(str(zone.get("label") or ""))}</span>'
+        "</div>"
+        for index, zone in enumerate(zones)
+    )
+    ticks = "".join(
+        f'<span class="range-tick" style="left:{(index + 1) * width:.2f}%">{html.escape(str(value))}</span>'
+        for index, value in enumerate(boundaries[:len(zones) - 1])
+    )
+    edge_left = str(spec.get("edge_left") or "").strip()
+    edge_right = str(spec.get("edge_right") or "").strip()
+    if edge_left:
+        ticks += f'<span class="range-tick range-tick-edge-left">{html.escape(edge_left)}</span>'
+    if edge_right:
+        ticks += f'<span class="range-tick range-tick-edge-right">{html.escape(edge_right)}</span>'
+    return (
+        '<div class="range-chart">'
+        f'<div class="range-bar">{segments}</div>'
+        f'<div class="range-ticks">{ticks}</div>'
+        "</div>"
+    )
+
+
 def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12.0, coin_context=''):
     big = html.escape(slide["big"])
     overlay_text = html.escape(str(slide.get("overlay_text") or "").strip())
@@ -493,6 +548,9 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
         chart_markup = ""
     chart_delay = float(reveal_seconds[0]) if reveal_seconds else 0.0
     chart_life = max(0.5, float(slide_duration) - chart_delay)
+    range_chart_markup = _range_chart_markup(slide)
+    if range_chart_markup:
+        chart_markup += range_chart_markup
     if chart_markup:
         chart_markup = f'<div class="chart-timed" data-reveal-index="0">{chart_markup}</div>'
     reveal_json = json.dumps([round(x, 3) for x in reveal_seconds])
