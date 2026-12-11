@@ -28,6 +28,7 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
                 self.assertEqual(caption["coordinates_px"]["width"], width)
                 self.assertEqual(caption["coordinates_px"]["height"], height)
                 self.assertEqual(caption["font_size"], 36)\n                self.assertNotIn("broll_caption_subtitle_safe_zone_overlap", audit["overflow_findings"])
+                self.assertNotIn("broll_caption_subtitle_safe_zone_overlap", audit["overflow_findings"])
                 self.assertEqual(caption["font_size"], 36)
                 self.assertEqual(caption["background_color"], "rgba(5,12,23,0.97)")
                 self.assertEqual(caption["contrast_status"], "pass")
