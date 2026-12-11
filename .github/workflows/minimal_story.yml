@@ -1,6 +1,10 @@
 name: Minimal Story
 
+# 每週常青主力：每週三排程選題、產研究草稿（不直接渲染成片）。
+# 排程時間：每週三 02:00 UTC = 每週三 10:00 台灣時間（UTC+8）。
 on:
+  schedule:
+    - cron: '0 2 * * 3'
   workflow_dispatch:
     inputs:
       test_mode:
@@ -14,7 +18,7 @@ on:
         default: false
         type: boolean
       long_narration:
-        description: '長篇旁白模式（特殊模式；一般模式為 3,000–10,000 字元）'
+        description: '長篇旁白模式（已關閉：只留一般模式 10–20 分鐘；選 true 會直接拒絕）'
         required: false
         default: false
         type: boolean
@@ -26,7 +30,7 @@ concurrency:
 jobs:
   minimal-story:
     runs-on: ubuntu-24.04
-    timeout-minutes: ${{ inputs.long_narration == true && 240 || 120 }}
+    timeout-minutes: 120
     container:
       image: ghcr.io/mohjj0206/daily-crypto-podcast:production
       credentials:
@@ -44,6 +48,32 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Reject long-form narration mode (disabled by default)
+        # 長篇模式已關閉：Mini Story 只留一般模式 10–20 分鐘（3000–10000 字）。
+        # 長篇 20000–22000 字／90 分鐘的程式碼保留，但入口直接拒絕並印出原因。
+        if: ${{ inputs.long_narration == true }}
+        run: |
+          echo "::error::長篇模式已關閉：Mini Story 只留一般模式 10–20 分鐘（3000–10000 字）；長篇 20000–22000 字／90 分鐘不接受。"
+          exit 1
+
+      - name: Check Mini Story topic library before scheduled draft run
+        # 排程觸發時若題目庫無可用題目，明確報錯停下，不要產空片。
+        if: ${{ github.event_name == 'schedule' }}
+        run: |
+          set -euo pipefail
+          python -m scripts.mini_story_topic_pipeline --check-topics
+
+      - name: Select weekly topic and build research draft (schedule only)
+        # 每週排程只做到選題＋研究草稿＋預製片 JSON 草稿（mini_story_drafts/），
+        # 不直接渲染成片；草稿需人工核對來源、寫成核准稿後，再以手動觸發製片。
+        if: ${{ github.event_name == 'schedule' }}
+        env:
+          MINI_STORY_LONG_FORM_ENABLED: 'false'
+        run: |
+          set -euo pipefail
+          python -m scripts.mini_story_topic_pipeline --build-draft --mark-used
+          ls -l mini_story_drafts/
 
       - name: Restore cross-run production learning history
         id: restore_learning_history
@@ -101,23 +131,26 @@ jobs:
 
       - name: Build minimal story
         id: build_video
+        # 每週排程只產研究草稿，不渲染成片；成片一律手動觸發。
+        if: ${{ github.event_name != 'schedule' }}
         env:
           TEST_MODE: ${{ inputs.test_mode || 'false' }}
           ASR_AUDIT_ENABLED: 'true'
           REVIDEO_ENABLED: 'true'
           ASR_MODEL: base
           ASR_SAMPLE_COUNT: '3'
+          MINI_STORY_LONG_FORM_ENABLED: 'false'
           MINI_STORY_TARGET_SMALL_MIN_CHARS: '3000'
           MINI_STORY_TARGET_SMALL_MAX_CHARS: '10000'
           MINI_STORY_TARGET_MEDIUM_MIN_CHARS: '3000'
           MINI_STORY_TARGET_MEDIUM_MAX_CHARS: '10000'
           MINI_STORY_TARGET_LONG_MIN_CHARS: '3000'
           MINI_STORY_TARGET_LONG_MAX_CHARS: '10000'
-          MINI_STORY_TARGET_VERY_LONG_MIN_CHARS: ${{ inputs.long_narration == true && '20000' || '3000' }}
-          MINI_STORY_TARGET_VERY_LONG_MAX_CHARS: ${{ inputs.long_narration == true && '22000' || '10000' }}
-          MINI_STORY_MAX_PRE_TTS_CHARS: ${{ inputs.long_narration == true && '25000' || '10000' }}
-          MINI_STORY_MAX_NARRATION_MINUTES: ${{ inputs.long_narration == true && '90' || '36.5' }}
-          MINI_STORY_JOB_TIMEOUT_MINUTES: ${{ inputs.long_narration == true && '240' || '120' }}
+          MINI_STORY_TARGET_VERY_LONG_MIN_CHARS: '3000'
+          MINI_STORY_TARGET_VERY_LONG_MAX_CHARS: '10000'
+          MINI_STORY_MAX_PRE_TTS_CHARS: '10000'
+          MINI_STORY_MAX_NARRATION_MINUTES: '36.5'
+          MINI_STORY_JOB_TIMEOUT_MINUTES: '120'
           ENABLE_YOUTUBE_UPLOAD: ${{ inputs.enable_youtube_upload }}
           MINI_STORY_PREBUILT_FILE: CHATGPT_MINI_STORY.json
           GH_TOKEN: ${{ github.token }}
@@ -197,6 +230,8 @@ jobs:
             story_editorial_audit.json
             mini_story_research_assist.json
             mini_story_research_assist.md
+            mini_story_drafts/
+            knowledge_base/mini_story_used_topics.json
             notebooklm_studio_mini_story_report.json
             notebooklm_visual_usage_mini_story.json
             notebooklm_studio/mini_story/
