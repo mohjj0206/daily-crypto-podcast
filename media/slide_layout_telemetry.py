@@ -150,8 +150,8 @@ def build_revideo_text_layout(scene, slide_index):
     if title and media_role not in ("chart", "notebooklm"):
         add("title", title, 0, -330, 1640, 130,
             36 if len(title) > 36 else 42 if len(title) > 28 else 48 if len(title) > 18 else 58,
-            TITLE_COLOR, "#080b12" if media_role == "native" else None,
-            "native_canvas" if media_role == "native" else "media_backdrop_unknown", 900,
+            TITLE_COLOR, "#080b12" if media_role == "native" else DARK_CARD,
+            "native_canvas" if media_role == "native" else "declared_title_panel", 900,
             text_align="left")
 
     if media_role != "native":
@@ -166,8 +166,8 @@ def build_revideo_text_layout(scene, slide_index):
                 "inset": (-540, 40, 650, 360),
             }.get(composition, (-600, 175, 1040, 150))
             center_x, center_y, width, height = frame
-            panel_background = DARK_CARD if composition != "full_bleed" else None
-            background_source = "declared_caption_panel" if composition != "full_bleed" else "video_or_image_backdrop_unknown"
+            panel_background = DARK_CARD
+            background_source = "declared_caption_panel"
             add("media_caption", caption, center_x, center_y, width, height, 32,
                 WHITE, panel_background, background_source, 750, text_align="left")
     elif "bar" in layout and len((scene.get("chart") or {}).get("points") or []) >= 2:
@@ -255,8 +255,8 @@ def build_revideo_text_layout(scene, slide_index):
         # text-safe rectangles rather than estimating pixel text from OCR output.
         inner_height, heading_height, text_gap = 312, 52, 16
         for role, x, card_width, text, font_size, max_lines in (
-            ("evidence_quote", -400, 900, quote_text, 21, 8),
-            ("evidence_support", 480, 620, support_text, 19, 8),
+            ("evidence_quote", -400, 900, quote_text, 24, 8),
+            ("evidence_support", 480, 620, support_text, 22, 8),
         ):
             inner_width = card_width - 112
             line_count = _estimate_wrapped_lines(text, inner_width, font_size)
