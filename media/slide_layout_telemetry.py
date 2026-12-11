@@ -155,7 +155,7 @@ def build_revideo_text_layout(scene, slide_index):
             text_align="left")
 
     if media_role != "native":
-        caption = _clean(scene.get("body") or scene.get("quote"))
+        caption = _clean(scene.get("body") or scene.get("quote"))[:75].rstrip()
         if media_role == "broll" and caption:
             composition = str(scene.get("mediaComposition") or "full_bleed")
             frame = {
@@ -177,6 +177,11 @@ def build_revideo_text_layout(scene, slide_index):
                 overflow_findings.append("broll_caption_subtitle_safe_zone_overlap")
             add("media_caption", caption, center_x, center_y, width, height, caption_font_size,
                 WHITE, panel_background, background_source, 750, text_align="left")
+            caption_bounds = (center_x - width / 2, center_y - height / 2, center_x + width / 2, center_y + height / 2)
+            if caption_bounds[0] < 0 or caption_bounds[2] > WIDTH:
+                overflow_findings.append("broll_caption_horizontal_canvas_overflow")
+            if caption_bounds[1] < 0 or caption_bounds[3] > HEIGHT:
+                overflow_findings.append("broll_caption_vertical_canvas_overflow")
     elif "bar" in layout and len((scene.get("chart") or {}).get("points") or []) >= 2:
         points = ((scene.get("chart") or {}).get("points") or [])[:5]
         chart_width = min(1450, len(points) * 245)
