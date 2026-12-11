@@ -11,14 +11,15 @@ on:
         options:
           - 'EP01｜加密貨幣之王'
           - 'EP02｜比特幣從頭學'
+          - 'EP03｜下一輪財富浪潮'
       target_minutes:
-        description: '製作目標片長（分鐘；只驗收至少 10 分鐘，不設上限）'
+        description: '製作目標片長（分鐘；每集 15–20 分鐘，超過 20 分鐘走拆集邏輯）'
         required: true
-        default: '40'
+        default: '20'
         type: choice
         options:
+          - '15'
           - '20'
-          - '40'
       test_mode:
         description: '安全測試模式（預設開啟；不更新正式快取、不上傳）'
         required: true
@@ -71,17 +72,13 @@ jobs:
           set -euo pipefail
           episode_id="$(python - <<'PY'
           import os
+          from scripts.book_deep_dive import resolve_workflow_episode_label
           from scripts.book_deep_dive_catalog import load_catalog
 
+          # 集數解析走 catalog 統一入口（episode_id／EP 編號標籤／書名皆可）；
+          # 舊寫法只認 EP01／EP02 的標籤切片格式，EP03 以後選不到。
           selected = os.environ["SELECTED_EPISODE"]
-          episode_number = int(selected[2:4])
-          matches = [
-              item for item in load_catalog()["episodes"]
-              if int(item.get("episode_number") or 0) == episode_number
-          ]
-          if len(matches) != 1:
-              raise SystemExit(f"找不到唯一的集數：{selected}")
-          episode = matches[0]
+          episode = resolve_workflow_episode_label(selected)
           if episode.get("status") != "ready":
               raise SystemExit(f"集數尚未 ready，禁止製作：{selected} ({episode.get('status')})")
           print(episode["episode_id"])
@@ -156,7 +153,7 @@ jobs:
           TEST_MODE: 'true'
           BOOK_DEEP_DIVE_EPISODE_ID: ${{ steps.resolve_episode.outputs.episode_id }}
           BOOK_DEEP_DIVE_TARGET_MINUTES: ${{ inputs.target_minutes }}
-          BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS: ${{ inputs.target_minutes == '40' && '2400' || '1200' }}
+          BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS: ${{ inputs.target_minutes == '20' && '1200' || '900' }}
           BOOK_DEEP_DIVE_MIN_DURATION_SECONDS: ${{ steps.resolve_episode.outputs.min_duration_seconds }}
           BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS: ${{ steps.resolve_episode.outputs.min_speech_seconds }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -172,7 +169,7 @@ jobs:
           BOOK_DEEP_DIVE_EPISODE_ID: ${{ steps.resolve_episode.outputs.episode_id }}
           ENABLE_YOUTUBE_UPLOAD: 'false'
           BOOK_DEEP_DIVE_TARGET_MINUTES: ${{ inputs.target_minutes }}
-          BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS: ${{ inputs.target_minutes == '40' && '2400' || '1200' }}
+          BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS: ${{ inputs.target_minutes == '20' && '1200' || '900' }}
           BOOK_DEEP_DIVE_MIN_DURATION_SECONDS: ${{ steps.resolve_episode.outputs.min_duration_seconds }}
           BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS: ${{ steps.resolve_episode.outputs.min_speech_seconds }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -252,13 +249,31 @@ jobs:
             assets/book_deep_dive/
             BOOK_DEEP_DIVE.json
             BOOK_DEEP_DIVE_PRECHECK.json
+            book_deep_dive_publish_log.json
+            book_deep_dive_publish_interval.json
             book_deep_dive_output/
             book_deep_dive_workflow.log
           if-no-files-found: warn
           retention-days: 14
 
+      - name: Check Book Deep Dive publish interval (preview first, one episode per week)
+        id: publish_interval
+        # 做完先存預覽 Release、隔週再發下一集：7 天內已有 Book Deep Dive 發佈時，
+        # 本次只存預覽、不發佈 YouTube。檢查本身不失敗，只輸出 allowed 供下一步判斷。
+        env:
+          BOOK_DEEP_DIVE_EPISODE_ID: ${{ steps.resolve_episode.outputs.episode_id }}
+        run: |
+          set -euo pipefail
+          python scripts/book_deep_dive.py --check-publish-interval --episode-id "${BOOK_DEEP_DIVE_EPISODE_ID}" | tee book_deep_dive_publish_interval.json
+          if grep -q '"allowed": true' book_deep_dive_publish_interval.json; then
+            echo "allowed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "allowed=false" >> "$GITHUB_OUTPUT"
+            echo "發佈間隔未滿 7 天：本次只存預覽，不發佈 YouTube。" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Publish to YouTube after all QA gates pass
-        if: ${{ success() && inputs.test_mode != true && inputs.enable_youtube_upload == true }}
+        if: ${{ success() && inputs.test_mode != true && inputs.enable_youtube_upload == true && steps.publish_interval.outputs.allowed == 'true' }}
         env:
           TEST_MODE: 'false'
           ENABLE_YOUTUBE_UPLOAD: 'true'
@@ -279,6 +294,16 @@ jobs:
             echo "- TEST_MODE: ${{ inputs.test_mode }}"
             echo "- enable_youtube_upload: ${{ inputs.enable_youtube_upload }}"
             echo "- Preview and QA artifacts are available for review."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Explain preview-only publish (interval not met)
+        if: ${{ success() && inputs.test_mode != true && inputs.enable_youtube_upload == true && steps.publish_interval.outputs.allowed != 'true' }}
+        run: |
+          {
+            echo "### YouTube upload deferred to preview only"
+            echo "- 7 天內已有 Book Deep Dive 發佈，本次只存預覽、不發佈 YouTube。"
+            echo "- 預覽標記：book_deep_dive_output/<episode>/BOOK_DEEP_DIVE_PREVIEW_ONLY.json"
+            echo "- 隔週再發下一集；發佈記錄：book_deep_dive_publish_log.json。"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Capture Book Deep Dive failure diagnostics
