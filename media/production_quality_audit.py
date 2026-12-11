@@ -16,8 +16,7 @@ def _plain_text(value):
     text = re.sub(r"\[[^\]]*\]", "", text)
     text = re.sub(r"【[^】]*】", "", text)
     text = re.sub(r"<[^>]+>", "", text)
-    text = text.replace("\\N", " ").replace("\
-", " ")
+    text = text.replace("\\N", " ").replace("\\n", " ")
     text = re.sub(r"\s+", "", text).lower()
     return re.sub(r"[^0-9a-z\u3400-\u9fff]", "", text)
 
@@ -533,7 +532,7 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
         topic_alignment = item.get("topic_alignment") or {}
         geometry_only_methods = {
             "revideo_fixed_geometry_contract",
-"revideo_renderer_geometry_with_optional_ocr_diagnostics",
+            "revideo_renderer_geometry_with_optional_ocr_diagnostics",
             "revideo_renderer_geometry_only",
         }
         geometry_only = item.get("audit_method") in geometry_only_methods
