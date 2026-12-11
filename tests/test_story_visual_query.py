@@ -29,6 +29,33 @@ class StoryVisualQueryTests(unittest.TestCase):
     def test_unmapped_specific_authored_query_remains_fallback(self):
         self.assertEqual(resolve_story_broll_query({"visual_query": "quantum computer laboratory security"}, lambda _scene: ""), "quantum computer laboratory security")
 
+    def test_overview_scene_with_thermometer_title_derives_a_searchable_query(self):
+        # MVRV S1 總覽頁：標題沒有幣種與事件詞，舊版查詢為空、整幕 0 秒 B-roll。
+        # 標題含「溫度計」時應從標題衍生出具體查詢。
+        import presentation
+
+        page = {
+            "big": "MVRV 估值溫度計：市值除以實現市值，到底在量什麼？",
+            "lines": ["以 2026-12-11 前可查證的公開資料", "拆解 MVRV 估值溫度計：市值除以實現市值"],
+            "dialogue": [{"role": "男", "text": "MVRV 低於 1，只代表全市場平均起來處於虧損狀態。"}],
+        }
+        result = resolve_story_broll_query(page, presentation.assign_broll_query)
+        self.assertTrue(result)
+        self.assertTrue(story_visual_query_is_specific(result))
+        self.assertIn("thermometer", result)
+
+    def test_empty_query_falls_back_to_editor_keywords_from_the_title(self):
+        # 標題沒有主題規則可對應、也沒有作者查詢時，用編輯器建議詞衍生查詢，
+        # 不讓場景完全沒有可搜尋的查詢；完全無關鍵詞時仍回空字串。
+        self.assertEqual(
+            resolve_story_broll_query({"big": "今天價格怎麼走", "visual_query": ""}, lambda _scene: ""),
+            "cryptocurrency price chart",
+        )
+        self.assertEqual(
+            resolve_story_broll_query({"big": "隨便聊聊", "visual_query": ""}, lambda _scene: ""),
+            "",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
