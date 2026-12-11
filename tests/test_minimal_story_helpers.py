@@ -106,6 +106,43 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
         )
         self.assertIn("sustained_visual_stall", reasons)
 
+    def test_broll_relevance_rejection_is_warning_not_native_remake(self):
+        # The clip was already accepted by the editor keyword rule at
+        # selection time (CLIP only vetoes the wholly unrelated), so a low
+        # rendered-frame CLIP mean must not rebuild the whole scene and
+        # drop the downloaded footage from the ledger.
+        reasons = build_minimal_story._story_scene_native_fallback_reasons(
+            {
+                "status": "warning",
+                "hard_frame_warnings": [],
+                "frame_qa": {"warnings": []},
+                "relevance_status": "warning",
+                "scene_relevance": {"status": "warning", "accepted": 0, "rejected": 1},
+            },
+            has_broll=True,
+        )
+        self.assertEqual(reasons, [])
+
+    def test_broll_record_carries_asset_ids_for_lifecycle_join(self):
+        import inspect
+        source = inspect.getsource(build_minimal_story.render_main_story)
+        record = source.index("broll_record.update({")
+        block = source[record:record + 4500]
+        self.assertIn('"asset_ids": scene_asset_ids,', block)
+        self.assertIn('"source_asset_seconds":', block)
+        self.assertIn('"preflight_rejected_asset_ids":', block)
+        lifecycle = source.index('"broll_scene_asset_lifecycle"')
+        lifecycle_block = source[lifecycle:lifecycle + 3500]
+        self.assertIn("final_rendered=bool(has_broll_visual)", lifecycle_block)
+        self.assertIn('"preflight_rejected_asset_ids":', lifecycle_block)
+        self.assertIn('"preflight_rejected_reasons":', lifecycle_block)
+
+    def test_cached_scene_keeps_pixabay_seconds_for_final_rendered(self):
+        import inspect
+        source = inspect.getsource(build_minimal_story.render_main_story)
+        self.assertIn("cached_pixabay_seconds", source)
+        self.assertIn('cached_broll_record.get("pixabay_seconds")', source)
+
     def test_short_still_and_sampling_limit_remain_advisory(self):
         reasons = build_minimal_story._story_scene_native_fallback_reasons(
             {
@@ -829,7 +866,7 @@ class MiniStoryConfigurationTests(unittest.TestCase):
         import inspect
 
         source = inspect.getsource(build_minimal_story)
-        self.assertIn("max_clips=3", source)
+        self.assertIn("max_clips=10", source)
         self.assertIn("clip_seconds=5.0", source)
 
     def test_mini_story_shorts_validate_audio_video_and_narration_duration(self):
@@ -1197,7 +1234,9 @@ class MiniStoryScenePreflightTests(unittest.TestCase):
         source = inspect.getsource(build_minimal_story.render_main_story)
         manual_branch = source.index("has_manual_visuals = bool(item[\"page\"].get(\"manual_visual_assets\"))")
         automatic_search = source.index("production_core.resolve_scene_asset(", manual_branch)
-        manual_block = source[manual_branch:automatic_search + 900]
+        # 「另搜尋相關 B-roll」在 resolve 呼叫後約 915 字（第二批加入
+        # source_text 等參數後推過 900 字窗口）；行為不變，只放寬窗口。
+        manual_block = source[manual_branch:automatic_search + 1200]
         self.assertIn("if has_manual_visuals:", manual_block)
         self.assertIn("保留人工素材前景", manual_block)
         self.assertIn("另搜尋相關 B-roll", manual_block)
@@ -1227,4 +1266,41 @@ class MiniStoryQualityGuardTests(unittest.TestCase):
         self.assertIn("CHATGPT_MINI_STORY.json", source)
         self.assertNotIn("script_writer.call_gemini(", source)
         self.assertIn("不會呼叫 Gemini", source)
+
+
+class MiniStoryChaptersTests(unittest.TestCase):
+    """write_metadata 回傳的章節行與說明文字一致，供發佈包使用。"""
+
+    def test_write_metadata_returns_chapters_matching_description(self):
+        story = {"yt_title": "測試標題", "slides": [
+            {"big": "第一張", "lines": ["第一行"]},
+            {"big": "第二張", "lines": ["第二行"]},
+            {"big": "第三張", "lines": ["第三行"]},
+        ]}
+        main_result = {"intro_duration_seconds": 15.0, "pages": [
+            {"page": {"big": "開場"}, "dur": 90.0},
+            {"page": {"big": "冷熱區間"}, "dur": 120.0},
+            {"page": {"big": "歷史案例"}, "dur": 100.0},
+        ]}
+        with tempfile.TemporaryDirectory() as directory:
+            old_cwd = os.getcwd()
+            try:
+                os.chdir(directory)
+                chapters = build_minimal_story.write_metadata(story, main_result)
+            finally:
+                os.chdir(old_cwd)
+            with open(os.path.join(directory, "story_metadata.txt"), encoding="utf-8") as handle:
+                description = handle.read()
+        self.assertEqual(chapters, [
+            "00:00 主題動畫片頭",
+            "00:15 開場",
+            "01:45 冷熱區間",
+            "03:45 歷史案例",
+        ])
+        self.assertGreaterEqual(len(chapters), 3)
+        stamps = [line.split(" ", 1)[0] for line in chapters]
+        self.assertEqual(stamps, sorted(stamps))
+        self.assertEqual(len(set(stamps)), len(stamps))
+        for line in chapters:
+            self.assertIn(line, description)
 
