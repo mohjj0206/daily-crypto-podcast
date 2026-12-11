@@ -168,7 +168,7 @@ def build_revideo_text_layout(scene, slide_index):
             center_x, center_y, width, height = frame
             panel_background = DARK_CARD
             background_source = "declared_caption_panel"
-            add("media_caption", caption, center_x, center_y, width, height, 32,
+            caption_font_size = 36\n            caption_lines = _estimate_wrapped_lines(caption, max(120, width - 70), caption_font_size)\n            available_lines = max(1, int((height - 54) / (caption_font_size * 1.22)))\n            if caption_lines > available_lines:\n                overflow_findings.append("broll_caption_overflow:" + str(caption_lines) + "_lines/" + str(available_lines) + "_available")\n            add("media_caption", caption, center_x, center_y, width, height, caption_font_size,
                 WHITE, panel_background, background_source, 750, text_align="left")
     elif "bar" in layout and len((scene.get("chart") or {}).get("points") or []) >= 2:
         points = ((scene.get("chart") or {}).get("points") or [])[:5]
@@ -203,7 +203,7 @@ def build_revideo_text_layout(scene, slide_index):
                 _clean(item.get(key)) for key in ("time", "date", "label", "title", "detail", "value")
                 if _clean(item.get(key))
             )
-            add("timeline_item", text, x, 130, min(360, gap - 40 if gap else 620), 180, 27,
+            add("timeline_item", text, x, 130, min(360, gap - 40 if gap else 620), 190, 30,
                 "#f7f8fa", "#080b12", "native_canvas", 700)
     elif "process" in layout:
         source_items = scene.get("steps") or scene.get("events") or []
@@ -219,7 +219,7 @@ def build_revideo_text_layout(scene, slide_index):
             heading = item.get("label") or item.get("title") or item.get("detail") or item.get("value") or "核心步驟"
             detail = (item.get("detail") or item.get("value") or "") if has_heading else ""
             text = "\n".join(value for value in (_clean(heading), _clean(detail)) if value)
-            size = 23 if len(text) > 104 else 25 if len(text) > 82 else 28 if len(text) > 60 else 32
+            size = 26 if len(text) > 104 else 28 if len(text) > 82 else 30 if len(text) > 60 else 34
             add("process_card", text, x, 45, width - 48, 280, size)
             if index < len(items) - 1:
                 add("process_arrow", "›", x + width / 2 + gap / 2, 45, 48, 80, 42,
@@ -253,7 +253,7 @@ def build_revideo_text_layout(scene, slide_index):
         support_text = support_detail or _clean(scene.get("body"))[:180] or "依來源資料交叉核對"
         # Match episode.tsx dedicated Evidence cards and validate their actual
         # text-safe rectangles rather than estimating pixel text from OCR output.
-        inner_height, heading_height, text_gap = 312, 52, 16
+        inner_height, heading_height, text_gap = 352, 52, 16
         for role, x, card_width, text, font_size, max_lines in (
             ("evidence_quote", -400, 900, quote_text, 24, 8),
             ("evidence_support", 480, 620, support_text, 22, 8),
