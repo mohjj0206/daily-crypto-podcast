@@ -653,6 +653,8 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
         text_layout.get("empty_required_content")
         or text_layout.get("overlap_count", 0)
         or text_layout.get("overflow_findings")
+        or text_layout.get("low_contrast_count", 0)
+        or text_layout.get("unknown_contrast_count", 0)
     )
     if geometry_failures:
         failure_audit = {
@@ -674,6 +676,8 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
                 "empty_required_content": text_layout.get("empty_required_content") or [],
                 "overlap_count": text_layout.get("overlap_count", 0),
                 "overflow_findings": text_layout.get("overflow_findings") or [],
+                "low_contrast_count": text_layout.get("low_contrast_count", 0),
+                "unknown_contrast_count": text_layout.get("unknown_contrast_count", 0),
             }, ensure_ascii=False)
         )
     overflow_details = [
