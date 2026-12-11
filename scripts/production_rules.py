@@ -11,6 +11,22 @@ def _raw(name):
     return value.strip() if isinstance(value, str) else ""
 
 
+# 長篇模式（一般 3000–10000 字／長篇 20000–22000 字／90 分鐘）預設關閉：
+# Mini Story 只留一般模式 10–20 分鐘。長篇程式碼與 env 覆寫能力保留，
+# 但 workflow 入口與本函式會拒絕明確要求長篇的執行。
+LONG_FORM_ENABLED = False
+LONG_FORM_DISABLED_REASON = (
+    "長篇模式已關閉：Mini Story 只留一般模式 10–20 分鐘（3000–10000 字）；"
+    "長篇 20000–22000 字／90 分鐘不接受。"
+)
+
+
+def require_long_form_disabled():
+    """明確要求長篇時報錯停下；一般模式不受影響。"""
+    if _raw("MINI_STORY_LONG_FORM_ENABLED").lower() == "true":
+        raise ValueError(LONG_FORM_DISABLED_REASON)
+
+
 def rule_int(name, default, minimum, maximum):
     raw = _raw(name)
     if not raw:
@@ -38,6 +54,7 @@ def rule_float(name, default, minimum, maximum):
 
 
 def mini_story_rules():
+    require_long_form_disabled()
     rules = {
         "source_min_chars": rule_int("MINI_STORY_SOURCE_MIN_CHARS", 100, 1, 10000),
         "small_source_max": rule_int("MINI_STORY_TARGET_SMALL_SOURCE_MAX", 8000, 1000, 100000),
@@ -98,7 +115,9 @@ def visual_qa_rules():
         "black_std_threshold": rule_float("PRODUCTION_VISUAL_BLACK_STD_THRESHOLD", 5.0, 2.0, 12.0),
         "duplicate_difference_threshold": rule_float("PRODUCTION_VISUAL_DUPLICATE_DIFFERENCE_THRESHOLD", 1.0, 0.1, 5.0),
         "stall_ratio_threshold": rule_float("PRODUCTION_VISUAL_STALL_RATIO_THRESHOLD", 0.85, 0.60, 0.99),
-        "main_still_run_warning_seconds": rule_float("PRODUCTION_VISUAL_MAIN_STILL_WARNING_SECONDS", 24.0, 6.0, 90.0),
+        "main_still_run_warning_seconds": rule_float("PRODUCTION_VISUAL_MAIN_STILL_WARNING_SECONDS", 15.0, 6.0, 90.0),
+        "luma_average_floor": rule_float("PRODUCTION_VISUAL_LUMA_AVERAGE_FLOOR", 40.0, 20.0, 80.0),
+        "luma_minimum_floor": rule_float("PRODUCTION_VISUAL_LUMA_MINIMUM_FLOOR", 10.0, 5.0, 60.0),
     }
 
 
@@ -149,6 +168,8 @@ def render_summary(pipeline):
         ("相鄰影格近似差異門檻", visual["duplicate_difference_threshold"], "低於此值視為近似重複影格"),
         ("停格影格比例門檻", f'{visual["stall_ratio_threshold"]:.0%}', "近似重複影格比例達此值即警告"),
         ("主影片連續停格警告秒數", f'{visual["main_still_run_warning_seconds"]:g} 秒', "達到此時長即警告；主影片警告會阻擋發布"),
+        ("主影片平均亮度下限", f'{visual["luma_average_floor"]:g}', "平均亮度低於此值即警告（畫面偏暗）"),
+        ("主影片最低亮度下限", f'{visual["luma_minimum_floor"]:g}', "單一抽樣影格亮度低於此值即警告"),
     ])
     fixed = [
         ("原稿章節完整性", "鎖定", "不可刪除章節或以其他來源替代"),
