@@ -1,0 +1,24 @@
+{
+  "episode_id": "book-4c76b6c24fee",
+  "mode": "missing_only",
+  "paragraph_count": 97,
+  "assigned_count": 95,
+  "approved_count": 95,
+  "new_count": 95,
+  "missing_count": 2,
+  "missing_paragraph_ids": [
+    "book-4c76b6c24fee_c1_p06",
+    "book-4c76b6c24fee_c1_p09"
+  ],
+  "manifest": "assets/book_deep_dive/book-4c76b6c24fee/assets.json",
+  "visual_plan": "assets/book_deep_dive/book-4c76b6c24fee/paragraph_visual_plan.json",
+  "library": {
+    "assets": 288,
+    "videos": 194,
+    "images": 94,
+    "bytes": 262066479
+  },
+  "pixabay_videos_collected": 3,
+  "wikimedia_commons_collected": 0,
+  "wiki_entities_collected": 2
+}
