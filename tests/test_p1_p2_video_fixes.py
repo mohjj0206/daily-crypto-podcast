@@ -389,6 +389,26 @@ class LedgerLinkTests(unittest.TestCase):
             ]
             self.assertEqual(live_lines, [], module.__name__)
 
+    def test_minimal_story_and_preview_paths_use_ledger_url(self):
+        # build_minimal_story / build_special_topic / publish_preview_to_youtube
+        # cannot be imported in the syntax env (optional deps), so check source
+        # text directly. They previously hardcoded the dead is.gd short link
+        # instead of youtube_uploader.LEDGER_URL (MVRV run 48814147393 CTA 404).
+        from pathlib import Path
+
+        repo_root = Path(__file__).resolve().parent.parent
+        for name in (
+            "build_minimal_story.py",
+            "build_special_topic.py",
+            "publish_preview_to_youtube.py",
+        ):
+            source = (repo_root / name).read_text(encoding="utf-8")
+            live_lines = [
+                line for line in source.splitlines()
+                if "is.gd" in line and not line.strip().startswith("#")
+            ]
+            self.assertEqual(live_lines, [], name)
+
     def test_engagement_comment_uses_ledger_url(self):
         from youtube_uploader import _build_engagement_comment, LEDGER_URL
 
@@ -556,6 +576,40 @@ class AudioQaTests(unittest.TestCase):
         self.assertEqual(TARGET_LOUDNESS_LUFS, -14.0)
         self.assertEqual(LOUDNESS_TOLERANCE_LUFS, 1.0)
         self.assertEqual(TRUE_PEAK_CEILING_DBFS, -1.0)
+
+    def test_normalize_audio_loudness_brings_quiet_tone_to_minus_14_lufs(self):
+        """Two-pass loudnorm: a -40 LUFS tone lands at -14±1 without clipping.
+
+        A plain volume gain would clip (the old MVRV mix measured -20 LUFS
+        with true peak already -1.6 dBTP), so normalization must measure
+        first and apply loudnorm with a true-peak ceiling.
+        """
+        import subprocess
+
+        from media.audio import (
+            measure_audio_loudness,
+            normalize_audio_loudness,
+        )
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "quiet.mp3")
+            subprocess.run(
+                ["ffmpeg", "-y", "-v", "error", "-f", "lavfi",
+                 "-i", "sine=frequency=440:duration=6",
+                 "-af", "volume=0.12", path],
+                check=True,
+            )
+            before = measure_audio_loudness(path)
+            self.assertEqual(before["status"], "ok")
+            self.assertLess(before["integrated_loudness_lufs"], -20.0)
+            measured = normalize_audio_loudness(path)
+            self.assertAlmostEqual(measured, -40.65, delta=2.0)
+            after = measure_audio_loudness(path)
+            self.assertEqual(after["status"], "ok")
+            self.assertAlmostEqual(
+                after["integrated_loudness_lufs"], -14.0, delta=1.0
+            )
+            self.assertLessEqual(after["true_peak_dbfs"], -1.0)
 
     def test_manual_listening_list_covers_opening_still_segment_and_ending(self):
         from media.audio import MANUAL_AUDIO_REVIEW
