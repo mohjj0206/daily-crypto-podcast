@@ -1252,6 +1252,12 @@ class EditorKeywordMatchTests(unittest.TestCase):
     suggested term hit scores +4, each >=4-char word hit +1; score >= 2
     accepts; generic fallback terms never score; license is enforced by the
     caller, not the scorer.
+
+    One deliberate deviation: the program's haystack EXCLUDES search_query.
+    In the editor that field is a human's search (a curation signal); in the
+    program it is the retrieval query that found the asset, so including it
+    lets an asset self-certify (MVRV's ECG video scored 9 from its own
+    stored query while its title/tags matched nothing).
     """
 
     def setUp(self):
@@ -1314,6 +1320,20 @@ class EditorKeywordMatchTests(unittest.TestCase):
         self.assertEqual(result["score"], 1)  # blockchain +1; network misses
         self.assertFalse(result["accepted"])
 
+    def test_search_query_alone_cannot_self_certify_a_match(self):
+        # MVRV 心電圖影片：標題／標籤完全沒有查詢詞，舊版因 search_query
+        # 與查詢字串相同而拿到完整詞組 +4 與三個單詞分（共 9 分）；
+        # 排除 search_query 後只剩標題／標籤的真實命中（此例為 0 分）。
+        asset = {
+            "title": "electrocardiogram, ECG, cardiology, heart, heartbeat, diagnostics, medical",
+            "tags": "electrocardiogram, ECG, cardiology, heart, heartbeat, diagnostics, medical",
+            "search_query": "curve standard deviation chart monitor",
+            "creator": "",
+        }
+        result = self.score(asset, ["curve standard deviation chart monitor"])
+        self.assertEqual(result["matched_terms"], [])
+        self.assertEqual(result["score"], 0)
+
 
 class EditorKeywordDecisionTests(unittest.TestCase):
     """Keyword acceptance + CLIP veto, as wired into broll_engine."""
@@ -1350,6 +1370,32 @@ class EditorKeywordDecisionTests(unittest.TestCase):
         decision = self._decision(fields, "bitcoin crash selloff", 0.28)
         self.assertFalse(decision["accepted"])
         self.assertEqual(decision["reason"], "direction_mismatch")
+
+    def test_medical_footage_is_rejected_in_a_non_medical_scene(self):
+        # MVRV S6 Z-Score：心電圖影片靠 query 的 curve/monitor 兩詞命中
+        #（關鍵字 2 分、CLIP 0.23 都通過），畫面卻是醫療監測儀。
+        # 醫療領域錯配直接否決；交易螢幕圖（同樣 2 分）不受影響。
+        ecg = {
+            "title": "electrocardiogram, ECG, cardiology, heart, heart-rhythm, heartbeat, diagnostics, medical, hospital, healthcare, medical-device, recording, electrocardiograph, chart, paper, waveform, monitor, examination, clinical, cardiac-diagnostics",
+            "tags": "electrocardiogram, ECG, cardiology, heart, heartbeat, diagnostics, medical, hospital, monitor, chart",
+            "creator": "",
+        }
+        decision = self._decision(ecg, "curve standard deviation chart monitor", 0.23)
+        self.assertFalse(decision["accepted"])
+        self.assertEqual(decision["reason"], "medical_domain_mismatch")
+        self.assertTrue(decision["medical_mismatch"])
+        trading = {
+            "title": "stock, trading, monitor, business, finance, exchange, investment, market, trade, data, graph, economy, financial, currency, chart, information, technology",
+            "tags": "stock trading monitor chart",
+            "creator": "",
+        }
+        self.assertTrue(self._decision(trading, "curve standard deviation chart monitor", 0.18)["accepted"])
+
+    def test_medical_scene_is_not_vetoed_by_the_medical_guard(self):
+        fields = {"title": "electrocardiogram heart monitor hospital", "tags": "ECG cardiology", "creator": ""}
+        decision = self._decision(fields, "electrocardiogram heart monitor", 0.25)
+        self.assertTrue(decision["accepted"])
+        self.assertEqual(decision["reason"], "editor_keyword_match")
 
     def test_missing_clip_evidence_cannot_veto(self):
         fields = {"title": "bitcoin mining rig", "tags": "bitcoin mining", "creator": ""}
