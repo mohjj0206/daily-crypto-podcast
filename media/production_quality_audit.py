@@ -16,7 +16,8 @@ def _plain_text(value):
     text = re.sub(r"\[[^\]]*\]", "", text)
     text = re.sub(r"【[^】]*】", "", text)
     text = re.sub(r"<[^>]+>", "", text)
-    text = text.replace("\\N", " ").replace("\\n", " ")
+    text = text.replace("\\N", " ").replace("\
+", " ")
     text = re.sub(r"\s+", "", text).lower()
     return re.sub(r"[^0-9a-z\u3400-\u9fff]", "", text)
 
