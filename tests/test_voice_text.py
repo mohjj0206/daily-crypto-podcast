@@ -39,8 +39,8 @@ class VoiceTextTests(unittest.TestCase):
 
     def test_ssml_retains_emotion_and_uniform_rate_contract(self):
         ssml = voice_text.build_ssml_inner("[serious]風險仍然存在。", uniform_audio_rate=True)
-        self.assertIn('pitch="-2.8st"', ssml)
-        self.assertNotIn('rate="104%"', ssml)
+        self.assertIn('pitch="-3.5st"', ssml)
+        self.assertNotIn('rate="', ssml)
 
 
 if __name__ == "__main__":
