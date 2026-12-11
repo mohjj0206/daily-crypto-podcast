@@ -42,14 +42,18 @@ EXCLUDED_TERMS = list(EXCLUDED_PLATFORMS)
 # 男主播唯一名稱為「比特汪」。任何「位元汪／位元犬」等錯誤譯名一律強制修正。
 _WRONG_DOG_NAME = re.compile(r"位元[汪犬]")
 
-# B 方案：一般分析接近 1.2x；重要數據與嚴肅風險保留較長閱讀／理解節奏。
-# 速度與音高／停頓一起調整，避免只加快語速卻失去角色情緒。
+# C 方案（2026-12-12，取代 B 方案的統一語速）：全頻道基準語速維持 1.2x，
+# 情緒的語速起伏改由逐句 SSML prosody 承擔。SSML rate 是相對於 audioConfig
+# 1.2x 基準的相對倍率（有效語速 = 1.2 × rate），不是絕對語速；audioConfig
+# 不再依情緒另外加乘，否則興奮句會衝到 1.4x 以上。音高拉開到 8.5 個半音，
+# 讓每句的平均音高真的聽得出段落對比（舊版多半落在 analytical／data，
+# 句間平均音高標準差只有約 2 個半音，聽起來平淡）。
 _EMOTION = {
-    "excited": {"rate": "120%", "pitch": "+4.0st", "break": "90ms"},
-    "serious": {"rate": "104%", "pitch": "-2.8st", "break": "360ms"},
-    "data": {"rate": "102%", "pitch": "-0.5st", "break": "310ms"},
-    "analytical": {"rate": "120%", "pitch": "+1.2st", "break": "190ms"},
-    "debate": {"rate": "112%", "pitch": "+3.4st", "break": "100ms"},
+    "excited": {"rate": "105%", "pitch": "+5.0st", "break": "90ms"},
+    "serious": {"rate": "84%", "pitch": "-3.5st", "break": "360ms"},
+    "data": {"rate": "84%", "pitch": "-1.0st", "break": "310ms"},
+    "analytical": {"rate": "98%", "pitch": "+1.5st", "break": "190ms"},
+    "debate": {"rate": "96%", "pitch": "+4.0st", "break": "100ms"},
 }
 _EMOTION_TAG = re.compile(r"\[(excited|serious|data|analytical|debate)\]")
 _NUMBER = re.compile(r"\$?\d{1,3}(?:,\d{3})+(?:\.\d+)?%?|\$?\d+(?:\.\d+)?%?")
@@ -175,6 +179,13 @@ def infer_emotion(raw):
     if re.search(r"下跌|暴跌|回撤|跌破|下殺|風險|謹慎|浮虧|恐慌|走弱|"
                  r"警訊|警告|不代表|未必|尚未|代價|損失|漏洞|攻擊", raw):
         return "serious"
+    # 標點本身就是情緒：驚嘆號要念得興奮、拖長的「……」要念得沉緩，
+    # 即使句裡沒有情緒關鍵詞。放在嚴肅關鍵詞之後、反問之前。
+    stripped = str(raw or "").strip()
+    if stripped.endswith("！") or stripped.endswith("!"):
+        return "excited"
+    if stripped.endswith("……") or stripped.endswith("..."):
+        return "serious"
     # 先判斷修辭語氣，再判斷數字；否則帶有數字的反問／突破句會被一律念成數據報告。
     if re.search(r"難道|真的嗎|問題是|可是|但是|反過來|為什麼|憑什麼|"
                  r"質疑|矛盾|反例|究竟|嗎[？?]?$|呢[？?]?$", raw):
@@ -282,7 +293,11 @@ def pronounce_for_tts(text):
 
 
 def build_ssml_inner(text, uniform_audio_rate=False):
-    """Build emotion-aware SSML; Daily can leave rate control to audioConfig."""
+    """Build emotion-aware SSML；逐句 prosody 同時控制語速與音高。
+
+    uniform_audio_rate=True 時只保留音高（舊版 B 方案，現已無產線使用，
+    僅供測試與相容）。預設逐句都帶 rate，情緒的語速起伏由此承擔；
+    audioConfig 只給統一的 1.2x 基準，不再依情緒加乘。"""
     raw = str(text or "")
     rendered = []
 
@@ -307,12 +322,13 @@ def build_ssml_inner(text, uniform_audio_rate=False):
         )
         spoken = re.sub(
             r"(關鍵在於|真正重要的是|不能忽略|核心問題|"
-            r"但這不代表|反過來看|值得注意的是|最重要的是|"
-            r"原因在於|真正的問題|換句話說|需要注意的是)",
+            r"但這不代表|反過來看|反過來|值得注意的是|最重要的是|"
+            r"原因在於|真正的問題|換句話說|需要注意的是|"
+            r"但是|可是|不過|然而)",
             r'<emphasis level="strong">\1</emphasis>',
             spoken,
         )
-        # 反問句與疑問句要有可聽見的句尾抬升；仍保留每句統一 1.2x 的速度。
+        # 反問句與疑問句要有可聽見的句尾抬升；句尾抬升與該句情緒的音高疊加在同一 prosody 內。
         is_question = bool(re.search(r"(?:嗎|呢|為什麼|難道)[？?]?$|[？?]$", clause.strip()))
         style = _EMOTION[emotion]
         pitch = "+2.0st" if is_question and emotion != "debate" else style["pitch"]
