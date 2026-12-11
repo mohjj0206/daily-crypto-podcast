@@ -51,7 +51,7 @@ class VisualQATests(unittest.TestCase):
         self.assertIn("dark_frames_detected", {item["code"] for item in result["warnings"]})
 
     def test_rendered_scene_qa_samples_visual_panel_and_uses_two_of_three_frames(self):
-        scores = iter([0.17, 0.22, 0.24])
+        scores = iter([0.17, 0.24, 0.26])
         with patch("media.visual_qa.subprocess.run") as ffmpeg, patch(
             "media.broll_visual_relevance.score_image_relevance",
             side_effect=lambda _path, _query: {
