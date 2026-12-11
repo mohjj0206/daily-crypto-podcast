@@ -290,6 +290,38 @@ class BrightnessTests(unittest.TestCase):
         self.assertGreaterEqual(luma(NATIVE_FALLBACK_BASE_COLOR), 40.0)
         self.assertEqual(CANVAS_FILL, NATIVE_FALLBACK_BASE_COLOR)
 
+    def test_slide_panels_are_lightened_to_the_luma_floor_family(self):
+        """The slide surfaces that cover most of the frame (.frame, .ticker,
+        chart panel, .broll-bg) must use the same light #1a2c47 family as
+        the canvas; the previous run measured slide frames at ~23 luma
+        because these panels stayed near-black while only the stage
+        background had been lightened. Accent gradient tints (red/green/
+        purple first stops) are intentionally coloured and exempt."""
+        import re
+        from pathlib import Path
+
+        css = Path("media/slide_renderer.py").read_text(encoding="utf-8")
+
+        def luma(color):
+            red, green, blue = (int(part) for part in color.split(",")[:3])
+            return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+        # No near-black base colour may remain in the slide surfaces.
+        self.assertNotIn("rgba(15, 23, 42", css)
+        self.assertNotIn("rgba(15,23,42", css)
+        self.assertNotIn("rgba(11,17,32", css)
+        self.assertNotIn("rgba(9,13,24", css)
+        self.assertNotIn("#050914", css)
+        # The dominant surfaces must each clear the 40 floor.
+        for selector in (".frame", ".ticker", ".editorial-chart-panel"):
+            match = re.search(
+                re.escape(selector) + r"\s*\{[^}]*?background:\s*rgba\(([^)]+)\)",
+                css,
+            )
+            self.assertIsNotNone(match, selector)
+            self.assertGreaterEqual(luma(match.group(1)), 40.0, selector)
+        self.assertIn("background: #1a2c47;", css)
+
     def test_chart_lines_are_thickened(self):
         import inspect
 
