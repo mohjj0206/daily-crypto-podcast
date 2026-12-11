@@ -149,9 +149,9 @@ class VisualQuality2Tests(unittest.TestCase):
             previous = os.getcwd()
             try:
                 os.chdir(directory)
-                with patch("scripts.visual_quality_2.inspect_ass", return_value={"status": "passed", "event_count": 1, "errors": []}), \\
-                     patch("scripts.visual_quality_2.export_review_frames", return_value=frames):
-                    report = run_visual_quality("daily", "video.mp4", "subs.ass", "frames")
+                with patch("scripts.visual_quality_2.inspect_ass", return_value={"status": "passed", "event_count": 1, "errors": []}):
+                    with patch("scripts.visual_quality_2.export_review_frames", return_value=frames):
+                        report = run_visual_quality("daily", "video.mp4", "subs.ass", "frames")
             finally:
                 os.chdir(previous)
         self.assertEqual(report["status"], "passed")
