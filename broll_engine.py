@@ -21,7 +21,9 @@ from functools import wraps
 import media_asset_library
 from media.broll_query import (
     EDITOR_GENERIC_TERMS,
+    asset_has_medical_domain,
     build_search_queries,
+    query_has_medical_domain,
     score_editor_keyword_match,
     score_metadata_relevance,
     suggested_editor_keywords,
@@ -893,7 +895,17 @@ def _editor_keyword_decision(fields, query, visual=None, terms=None):
             clip_score = float(visual.get("score") or 0.0)
         except (TypeError, ValueError):
             clip_score = 0.0
-    if direction_mismatch:
+    # 醫療領域錯配否決：心電圖、手術、住院等畫面出現在非醫療場景永遠是錯的
+    #（MVRV Z-Score 一幕的心電圖影片就是這樣混進來的：query 的 curve/monitor
+    # 兩詞剛好都命中醫療監測儀）。只有場景本身不含醫療詞時才否決；醫療主題
+    # 的書／節目（查詢含醫療詞）不受影響。
+    medical_mismatch = (
+        asset_has_medical_domain(fields)
+        and not query_has_medical_domain(query, terms)
+    )
+    if medical_mismatch:
+        reason = "medical_domain_mismatch"
+    elif direction_mismatch:
         reason = "direction_mismatch"
     elif not keyword.get("accepted"):
         reason = keyword.get("reason") or "editor_keyword_below_threshold"
@@ -907,6 +919,7 @@ def _editor_keyword_decision(fields, query, visual=None, terms=None):
         "keyword": keyword,
         "clip_score": clip_score,
         "direction_mismatch": direction_mismatch,
+        "medical_mismatch": medical_mismatch,
         "reason": reason,
     }
 
