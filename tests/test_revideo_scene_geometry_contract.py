@@ -125,6 +125,22 @@ class RevideoSceneGeometryContractTests(unittest.TestCase):
         self.assertIn("manualGapFill", source)
         self.assertNotIn("manualTextWidth", source)
 
+    def test_fullscreen_manual_media_is_opaque_foreground_over_slide_data(self):
+        source = (
+            Path(__file__).resolve().parents[1]
+            / "revideo_engine" / "src" / "scenes" / "episode.tsx"
+        ).read_text(encoding="utf-8")
+        # Full-screen media is deliberately added after all slide elements so it
+        # cannot be covered by overlay text, cards, chart panels, or backgrounds.
+        late_layer = source.index("if (hasManualMedia && isFullBleedManual)")
+        overlay_text = source.index("for (const item of overlay.texts || [])")
+        card_layout = source.index("const cardRefs:")
+        self.assertGreater(late_layer, overlay_text)
+        self.assertGreater(late_layer, card_layout)
+        self.assertIn("const manualMediaTargetOpacity = isFullBleedManual ? 1", source)
+        self.assertIn("if (!isFullBleedManual)", source)
+        self.assertIn("素材放在所有簡報底板", source)
+
     def test_timeline_labels_stay_above_subtitle_band(self):
         source = (
             Path(__file__).resolve().parents[1]
