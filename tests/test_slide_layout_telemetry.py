@@ -90,6 +90,10 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
         self.assertEqual(audit["overlay"]["page_count"], plan["pageCount"])
 
     def test_full_bleed_broll_caption_fits_four_lines_inside_canvas(self):
+        from media.slide_overlay_plan import SAFE_BOTTOM, build_overlay_plan
+
+        # PR #397 原本以硬編碼座標與 75 字截斷保證全幅說明不越界；
+        # 現在改由疊層計畫依字寬換行與字級縮小，長句仍須完整落在畫布與安全區內。
         caption_text = (
             "以華爾街投資人的視角；將比特幣放進貨幣歷史；技術運作；"
             "機構採用；期貨與 ETF；投資起步及風險管理的脈絡中；"
@@ -104,22 +108,43 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
         }, 1)
         caption = next(item for item in result["elements"] if item["role"] == "media_caption")
         bounds = caption["bounds_px"]
-        self.assertEqual(caption["coordinates_px"]["x"], 660)
-        self.assertEqual(caption["coordinates_px"]["height"], 240)
         self.assertGreaterEqual(bounds["left"], 0)
         self.assertLessEqual(bounds["right"], 1920)
-        self.assertLessEqual(bounds["bottom"], 864)
-        self.assertEqual(_estimate_wrapped_lines(caption_text, 970, 36), 4)
+        self.assertGreaterEqual(bounds["top"], 0)
+        self.assertLessEqual(bounds["bottom"], SAFE_BOTTOM + 540)
         self.assertEqual(result["overflow_findings"], [])
-        self.assertEqual(len(caption["text"]), 75)
+        self.assertEqual(result["overlap_count"], 0)
+        self.assertEqual(caption["contrast_status"], "pass")
+        self.assertGreaterEqual(caption["font_size"], 28)
+        rendered = caption.get("rendered_text") or caption["text"]
+        self.assertGreaterEqual(len(rendered.split("\n")), 2)
+        plan = build_overlay_plan(
+            title="EP02", body=caption_text, media_role="broll",
+            composition="full_bleed", duration=12,
+        )
+        self.assertEqual(plan["composition"], "full_bleed")
+        self.assertEqual(plan["findings"], [])
 
-    def test_broll_caption_audit_uses_same_truncated_copy_as_renderer(self):
+    def test_broll_caption_audit_uses_same_text_as_overlay_plan(self):
+        # 品質閘門與渲染器共用同一份疊層計畫，不再另外做 75 字截斷。
+        body = (
+            "以華爾街投資人的視角；將比特幣放進貨幣歷史；技術運作；機構採用；"
+            "期貨與 ETF；投資起步及風險管理的脈絡中；以書中觀點為入口；"
+            "另行更新 2026 年量子密碼學安全議題"
+        )
+        from media.slide_overlay_plan import build_overlay_plan
+
+        plan = build_overlay_plan(
+            body=body, media_role="broll", composition="full_bleed", duration=12,
+        )
         result = build_revideo_text_layout({
             "mediaRole": "broll", "mediaComposition": "full_bleed",
-            "body": "以華爾街投資人的視角；將比特幣放進貨幣歷史；技術運作；機構採用；期貨與 ETF；投資起步及風險管理的脈絡中；以書中觀點為入口；另行更新 2026 年量子密碼學安全議題",
+            "body": body, "overlay": plan,
         }, 1)
         caption = next(item for item in result["elements"] if item["role"] == "media_caption")
-        self.assertEqual(caption["text"], caption["text"][:75])
+        planned = next(item for item in plan["texts"] if item["role"] == "media_caption")
+        self.assertEqual(caption.get("rendered_text") or caption["text"], planned["text"])
+        self.assertEqual(caption["text"], planned["raw"])
         self.assertGreaterEqual(caption["bounds_px"]["left"], 0)
         self.assertLessEqual(caption["bounds_px"]["right"], 1920)
         self.assertLessEqual(caption["bounds_px"]["bottom"], 864)
