@@ -13,6 +13,10 @@ SCOPES = [
 CORE_METRICS = "views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage"
 CTR_METRICS = CORE_METRICS + ",impressions,impressionsClickThroughRate"
 
+# 曝光門檻：小頻道單集曝光常低於 500；50 次曝光已足夠辨識明顯偏低的 CTR，
+# 再低則樣本太小、CTR 幾乎是雜訊。兩處 CTR 判斷共用此常數，不得只改一處。
+MIN_IMPRESSIONS_FOR_CTR = 50
+
 
 def parse_iso_duration(value):
     match = re.fullmatch(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?", str(value or "").strip())
@@ -48,7 +52,7 @@ def build_audience_insights(videos):
     benchmarks = {}
     for format_name, rows in groups.items():
         ctr_values = ([row["ctr_percent"] for row in rows
-                       if row.get("ctr_percent") is not None and row.get("impressions", 0) >= 500]
+                       if row.get("ctr_percent") is not None and row.get("impressions", 0) >= MIN_IMPRESSIONS_FOR_CTR]
                       if format_name == "long" else [])
         retention_values = [row["average_view_percentage"] for row in rows
                             if row.get("average_view_percentage") is not None]
@@ -59,7 +63,7 @@ def build_audience_insights(videos):
         }
         benchmark = benchmarks[format_name]
         for row in rows:
-            if (format_name == "long" and row.get("impressions", 0) >= 500 and row.get("ctr_percent") is not None
+            if (format_name == "long" and row.get("impressions", 0) >= MIN_IMPRESSIONS_FOR_CTR and row.get("ctr_percent") is not None
                     and benchmark["median_ctr_percent"] is not None
                     and row["ctr_percent"] < benchmark["median_ctr_percent"] * 0.75):
                 recommendations.append({
