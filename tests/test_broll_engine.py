@@ -1397,6 +1397,76 @@ class EditorKeywordDecisionTests(unittest.TestCase):
         self.assertTrue(decision["accepted"])
         self.assertEqual(decision["reason"], "editor_keyword_match")
 
+    def test_covid_temperature_footage_is_rejected_in_a_thermometer_scene(self):
+        # MVRV Shorts：COVID 量體溫影片靠 temperature／thermometer 兩詞命中
+        #（關鍵字 2 分、CLIP 0.17 通過 <0.10 否決線），畫面卻是疫情篩檢。
+        # 疫情詞彙補進醫療集合後，coronavirus／covid-19／pandemic 直接否決；
+        # 溫度計場景的查詢本身不含醫療詞，否決不受影響。
+        covid = {
+            "title": "coronavirus, COVID-19, temperature screening, infrared thermometer, health check, face mask, handwashing, hand sanitizer, hygiene, prevention, school, student, health worker, glove, entrance, queue, Vietnam, outdoor, pandemic, protective measure",
+            "tags": "coronavirus, COVID-19, temperature screening, infrared thermometer, health check, face mask, handwashing, hand sanitizer, hygiene, prevention, school, student, health worker, glove, entrance, queue, Vietnam, outdoor, pandemic, protective measure",
+            "creator": "",
+        }
+        decision = self._decision(covid, "thermometer gauge temperature measurement", 0.17)
+        self.assertFalse(decision["accepted"])
+        self.assertEqual(decision["reason"], "medical_domain_mismatch")
+        self.assertTrue(decision["medical_mismatch"])
+        thermometer = {
+            "title": "thermometer, temperature gauge, measurement, celsius, close-up, analog dial, instrument",
+            "tags": "thermometer, temperature gauge, measurement, celsius, close-up, analog dial, instrument",
+            "creator": "",
+        }
+        self.assertTrue(self._decision(thermometer, "thermometer gauge temperature measurement", 0.25)["accepted"])
+
+    def test_supermarket_cart_is_rejected_for_a_financial_market_scene(self):
+        # MVRV S2：超市購物車影片靠 market 一詞誤配（market 是 supermarket
+        # 的子字串）。整詞比對修掉子字串命中後，supermarket／grocery 領域
+        # 否決再擋一層；真正講市場的素材（financial market chart）不受影響。
+        cart = {
+            "title": "supermarket, shopping cart, store aisle, grocery aisle, retail, grocery shopping, store shelf, packaged goods, price tag, customer, household product, food, beverage, shopping, camera movement, supermarket aisle",
+            "tags": "supermarket, shopping cart, store aisle, grocery aisle, retail, grocery shopping, store shelf, packaged goods, price tag, customer, household product, food, beverage, shopping, camera movement, supermarket aisle",
+            "creator": "",
+        }
+        decision = self._decision(cart, "market data", 0.28)
+        self.assertFalse(decision["accepted"])
+        self.assertEqual(decision["reason"], "grocery_domain_mismatch")
+        self.assertTrue(decision["grocery_mismatch"])
+        market = {
+            "title": "financial market chart", "tags": "stock market trading data", "creator": "",
+        }
+        self.assertTrue(self._decision(market, "market data", 0.28)["accepted"])
+
+    def test_abstract_background_is_rejected_for_a_statistics_scene(self):
+        # MVRV S6：藍色抽象背景靠 data 一詞命中（CLIP 0.24 通過），畫面卻
+        # 不是鐘形曲線／統計圖表。統計需求場景必須有 chart／graph／statistics
+        # 等證據詞；圖表筆電素材（chart＋graph＋statistics）不受影響。
+        abstract = {
+            "title": "digital background, technology, data, network, communication, cyberspace, futuristic, abstract, blue, geometric, animation, motion graphics, interface, line, rectangle, information technology, virtual, science, global, business",
+            "tags": "digital background, technology, data, network, communication, cyberspace, futuristic, abstract, blue, geometric, animation, motion graphics, interface, line, rectangle, information technology, virtual, science, global, business",
+            "creator": "",
+        }
+        decision = self._decision(abstract, "statistics bell curve standard deviation chart monitor", 0.24)
+        self.assertFalse(decision["accepted"])
+        self.assertEqual(decision["reason"], "statistics_evidence_missing")
+        self.assertTrue(decision["statistics_mismatch"])
+        chart = {
+            "title": "business, finance, analysis, data, chart, graph, report, laptop, computer, keyboard, hand, typing, desk, office, document, statistics, accounting, planning, profit",
+            "tags": "business, finance, analysis, data, chart, graph, report, laptop, computer, keyboard, hand, typing, desk, office, document, statistics, accounting, planning, profit",
+            "creator": "",
+        }
+        self.assertTrue(self._decision(chart, "statistics bell curve standard deviation chart monitor", 0.26)["accepted"])
+
+    def test_statistics_rule_does_not_fire_without_a_statistics_query(self):
+        # 非統計場景不受統計證據規則影響：同一抽象背景在一般科技場景仍可入選。
+        abstract = {
+            "title": "digital background, technology, data, network, futuristic, abstract, blue",
+            "tags": "digital background, technology, data, network, futuristic, abstract, blue",
+            "creator": "",
+        }
+        decision = self._decision(abstract, "technology data network", 0.25)
+        self.assertTrue(decision["accepted"])
+        self.assertEqual(decision["reason"], "editor_keyword_match")
+
     def test_missing_clip_evidence_cannot_veto(self):
         fields = {"title": "bitcoin mining rig", "tags": "bitcoin mining", "creator": ""}
         decision = self._decision(fields, "bitcoin mining", None)
