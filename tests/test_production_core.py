@@ -205,6 +205,30 @@ class ProductionCoreTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "changed after acceptance"):
                 core.get_output_validation(output.name)
 
+    def test_output_validation_can_be_re_recorded_after_known_post_acceptance_change(self):
+        # run 48879650043：字幕混流在 finalize 之後原地改寫 mp4，舊驗收紀錄
+        # 失效；已知改動後重新驗證必須能登記新的驗收紀錄，而非永遠報錯。
+        core = ProductionCore("daily")
+        with tempfile.NamedTemporaryFile(suffix=".mp4") as output:
+            output.write(b"valid output")
+            output.flush()
+            with patch("media.production_core.verify_media_output", return_value=8.5):
+                core.validate_output(
+                    output.name, "test short", expected_duration=8.5, tolerance=0.35
+                )
+            with open(output.name, "ab") as handle:
+                handle.write(b"changed")
+            with self.assertRaisesRegex(RuntimeError, "changed after acceptance"):
+                core.get_output_validation(output.name)
+            with patch("media.production_core.verify_media_output", return_value=8.6) as verify:
+                duration = core.validate_output(
+                    output.name, "test short", expected_duration=8.5, tolerance=0.35
+                )
+                self.assertEqual(duration, 8.6)
+                verify.assert_called_once()
+            record = core.get_output_validation(output.name)
+            self.assertEqual(record["duration_seconds"], 8.6)
+
     def test_broll_audit_report_is_valid_json_with_real_newline(self):
         episode = {
             "schema_version": 1,
