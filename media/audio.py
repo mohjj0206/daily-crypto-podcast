@@ -16,6 +16,7 @@ import os
 import re
 import struct
 import subprocess
+import tempfile
 import wave
 
 
@@ -40,7 +41,7 @@ BGM_MIX_GAIN = 0.25
 BGM_DUCK_THRESHOLD = 0.02  # 約 -34 dBFS，人聲 RMS（約 -23 dBFS）穩定觸發
 BGM_DUCK_RATIO = 6
 BGM_DUCK_ATTACK_MS = 150
-BGM_DUCK_RELEASE_MS = 900  # 慢速回升：停頓處墊音自然浮現
+BGM_DUCK_RELEASE_MS = 400  # 夠快，讓墊音在 0.5–1 秒的口播間隙就浮現；夠慢，不會抽動
 
 SFX_PRIORITIES = {
     "impact": 5,
@@ -222,6 +223,27 @@ _SFX_GENERATORS = {
     "riser": _riser_samples,
     "transition": _chime_samples,
 }
+
+
+def bgm_attribution_text():
+    """背景音樂授權標示：custom_bgm.mp3 是 CC BY 授權的真實錄音，
+    YouTube 說明欄必須署名。無 custom_bgm.json（沿用合成墊音）時回空字串。"""
+    sidecar = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "assets", "audio", "custom_bgm.json",
+    )
+    try:
+        with open(sidecar, encoding="utf-8") as handle:
+            info = json.load(handle)
+    except (OSError, ValueError):
+        return ""
+    title = str(info.get("title") or "").strip()
+    artist = str(info.get("artist") or "").strip()
+    source = str(info.get("source") or "").strip()
+    license_name = str(info.get("license") or "").strip()
+    if not title or not artist:
+        return ""
+    return f"\n\n🎵 背景音樂：{title} — {artist}（{source}），{license_name}"
 
 
 def ensure_sfx_bank(folder=None):
@@ -448,7 +470,8 @@ def build_mix_voice_command(speech_path, output_path, transition_times, *, audio
 def mix_voice_with_bed(speech_path, output_path, transition_times):
     """人聲維持原音量；墊音以 -12 dB 混入並用人聲側鏈 ducking：
     停頓處約 -35 dBFS、清楚可聞，口播時自動壓低不搶人聲；
-    再依節拍混入多層次轉場／重點／衝擊音效。"""
+    再依節拍混入多層次轉場／重點／衝擊音效。混音完成後做兩段式
+    EBU R128 正規化到 -14 LUFS（成片實測曾只有 -20.14 LUFS）。"""
     command, cues = build_mix_voice_command(speech_path, output_path, transition_times)
     subprocess.run(command, check=True)
     kind_counts = {}
@@ -456,6 +479,97 @@ def mix_voice_with_bed(speech_path, output_path, transition_times):
         kind_counts[cue["kind"]] = kind_counts.get(cue["kind"], 0) + 1
     summary = "、".join(f"{kind}×{count}" for kind, count in sorted(kind_counts.items())) or "0"
     print(f"已混入墊音（ducking）與 {len(cues)} 個分層音效（{summary}）：{output_path}")
+    measured = normalize_audio_loudness(output_path)
+    if measured is None:
+        print("[音訊響度] 無法量測混音響度，保留未正規化混音。")
+    else:
+        print(f"[音訊響度] 混音量測 {measured:.2f} LUFS，已正規化到 {TARGET_LOUDNESS_LUFS} LUFS。")
+
+
+def _measure_loudnorm_params(path):
+    """Run the loudnorm measurement pass; return its JSON, or None."""
+    if not path or not os.path.isfile(path):
+        return None
+    try:
+        result = subprocess.run(
+            [
+                "ffmpeg", "-i", str(path), "-vn", "-af",
+                "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json",
+                "-f", "null", "-",
+            ],
+            capture_output=True, text=True, timeout=180,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if result.returncode != 0:
+        return None
+    start = result.stderr.find("{")
+    end = result.stderr.rfind("}")
+    if start < 0 or end <= start:
+        return None
+    try:
+        return json.loads(result.stderr[start:end + 1])
+    except ValueError:
+        return None
+
+
+def normalize_audio_loudness(path, output_path=None):
+    """Two-pass EBU R128 normalization to TARGET_LOUDNESS_LUFS (-14).
+
+    Measures the mix first, then applies loudnorm with the measured values
+    (linear mode) so integrated loudness lands within tolerance without
+    pushing true peak over the -1 dBTP ceiling. A plain volume gain would
+    clip: the mix measures about -20 LUFS with true peak already at -1.6
+    dBTP, so +6 dB of gain alone would push peaks past 0 dBFS.
+    Returns the pre-normalization integrated loudness, or None when the
+    measurement is unavailable (the caller keeps the unnormalized mix).
+    """
+    params = _measure_loudnorm_params(path)
+    if not params:
+        return None
+    try:
+        integrated = float(params["input_i"])
+        measured = {
+            "I": float(params["input_i"]),
+            "TP": float(params["input_tp"]),
+            "LRA": float(params["input_lra"]),
+            "thresh": float(params["input_thresh"]),
+            "offset": float(params["target_offset"]),
+        }
+    except (KeyError, TypeError, ValueError):
+        return None
+    if abs(integrated - TARGET_LOUDNESS_LUFS) <= 0.5:
+        return integrated
+    destination = output_path or path
+    directory = os.path.dirname(os.path.abspath(destination)) or "."
+    with tempfile.NamedTemporaryFile(
+        suffix=".mp3", dir=directory, delete=False
+    ) as handle:
+        temporary = handle.name
+    try:
+        loudnorm = (
+            "loudnorm=I=-14:TP=-1.5:LRA=11"
+            f":measured_I={measured['I']:.2f}"
+            f":measured_TP={measured['TP']:.2f}"
+            f":measured_LRA={measured['LRA']:.2f}"
+            f":measured_thresh={measured['thresh']:.2f}"
+            f":offset={measured['offset']:.2f}:linear=true"
+        )
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-i", str(path), "-vn", "-af", loudnorm,
+                "-c:a", "libmp3lame", "-b:a", "192k", temporary,
+            ],
+            check=True, capture_output=True, text=True, timeout=300,
+        )
+        os.replace(temporary, destination)
+    except (OSError, subprocess.SubprocessError):
+        try:
+            os.remove(temporary)
+        except OSError:
+            pass
+        return None
+    return integrated
 
 
 # ── 成片音訊／字幕 QA（項目 12） ──────────────────────────────────────
